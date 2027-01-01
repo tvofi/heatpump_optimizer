@@ -1,0 +1,8 @@
+BASE d850748c0667960b93ee2ed90d989977d239283d
+near 0.0 move None: scale by day 3/7/14/21: 0.967 0.977 0.978 0.967; folds 1007; true room 20.89; verdict first day None, at the end None, jump None; frozen None
+near 4.0 move None: scale by day 3/7/14/21: 1.146 1.239 1.244 1.224; folds 249; true room 18.50; verdict first day None, at the end None, jump None; frozen ventilation
+near 5.0 move None: scale by day 3/7/14/21: 1.176 1.29 1.304 1.286; folds 247; true room 18.50; verdict first day None, at the end None, jump None; frozen ventilation
+near 7.5 move None: scale by day 3/7/14/21: 1.251 1.42 1.441 1.439; folds 253; true room 18.50; verdict first day None, at the end None, jump None; frozen ventilation
+near 10.0 move None: scale by day 3/7/14/21: 1.315 1.541 1.604 1.613; folds 264; true room 18.50; verdict first day None, at the end None, jump None; frozen ventilation
+near 7.5 move 10: scale by day 3/7/14/21: 1.251 1.42 1.355 1.203; folds 279; true room 20.89; verdict first day None, at the end None, jump None; frozen None
+PROTOTYPE

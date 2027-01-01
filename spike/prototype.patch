@@ -1,0 +1,185 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 808ab7ae79..c390f3c51f 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -2596,6 +2596,7 @@ def _freeze_facts(coord: Any, since: datetime | None = None) -> learning_freeze.
+             key: reading.problem for key, reading in health.readings.items()
+             if reading is not None and reading.entity_id and not reading.ok
+         },
++        misplaced=coord._learned.room_trust.misplaced({} if health is None else {k: r.entity_id for k, r in health.readings.items() if r is not None}),
+         ventilation=bool(coord._learned.vent_cusum.tripped),
+         boost=boost.FREEZE_REASON if boost.space_learning_frozen(coord) else None,
+         tail=_tail_freeze(coord, since),
+diff --git a/custom_components/heatpump_optimizer/learning_freeze.py b/custom_components/heatpump_optimizer/learning_freeze.py
+index 007b0534ae..aafd2ed1e1 100644
+--- a/custom_components/heatpump_optimizer/learning_freeze.py
++++ b/custom_components/heatpump_optimizer/learning_freeze.py
+@@ -115,6 +115,8 @@ class Facts:
+     defrosted: bool = False
+     #: configured readings that are unusable: key -> problem
+     unusable: Mapping[str, str] = field(default_factory=dict)
++    #: room readings that are not the room (``room_trust``): key -> reason
++    misplaced: Mapping[str, str] = field(default_factory=dict)
+     ventilation: bool = False
+     #: the boost freeze's reason while it holds, else None
+     boost: str | None = None
+@@ -344,6 +346,8 @@ def _shared(facts: Facts, keys: tuple[str, ...], sample: Sample) -> str | None:
+         problem = facts.unusable.get(key)
+         if problem is not None:
+             return f"{problem}:{key}"
++        if sample in _ROOM_AIR_KINDS and key in facts.misplaced:
++            return f"{facts.misplaced[key]}:{key}"
+     # Ahead of "ventilation", which the heat-loss learner looks past to feed
+     # the detector: a tripped detector fed the replay of heat that never
+     # reached the room would eat hours in which nothing was observed.
+diff --git a/custom_components/heatpump_optimizer/room_trust.py b/custom_components/heatpump_optimizer/room_trust.py
+new file mode 100644
+index 0000000000..1fb61d5001
+--- /dev/null
++++ b/custom_components/heatpump_optimizer/room_trust.py
+@@ -0,0 +1,90 @@
++"""Whether a room reading is the room: one judgement, for the notice and for every learner (ADR-R13-008).
++
++Pure. When the heat into a zone steps, its air can rise at once by a bounded amount per W/m2 of its floor, whatever the
++house weighs or loses: the rest goes into surfaces (ISO 13790: 15.5 W/m2K of floor between them). A reading that jumps
++further follows the emitter, a pipe or the air it blows, not the room. Measured per step as the change of the reading's own
++trend over the change of the heat; two in three of the last :data:`KEPT` rises, and of as many falls, must pass.
++An airing, a stove or the sun hits one direction, or some steps; a light house jumps less.
++"""
++from __future__ import annotations
++
++from collections.abc import Mapping
++from dataclasses import dataclass, field
++from datetime import datetime
++from typing import Any
++
++SWINGS = "swings_with_heating"
++CEILING = 0.14                 # K per W/m2 of floor over an hour: above every true room of the spike with radiators or a floor
++CEILING_AIR = 0.21             # the same where the emitter gives all its heat to the air (a fan coil)
++CLEAR = 0.85                   # of the ceiling: a standing verdict ends under it
++STEP = 0.2                     # a step counts from this share of the zone's mean heat
++KEPT, LEAST = 24, 12           # steps kept, and needed, each way
++LONGEST_H = 1.05               # a look joins whole intervals up to one hour; a longer one is no look
++MEAN_H = 72.0                  # the mean heat's memory
++
++
++def lower_third(values: list[float]) -> float:
++    """What two in three of them pass."""
++    return sorted(values)[len(values) // 3]
++
++
++@dataclass
++class Reading:
++    """One thermometer's evidence."""
++
++    rises: list[float] = field(default_factory=list)
++    falls: list[float] = field(default_factory=list)
++    mean: float | None = None                          # W/m2, over MEAN_H
++    hours: float = 0.0
++    misplaced: bool = False
++    looks: list[tuple[float, float, bool]] = field(default_factory=list)   # the last two (reading, heat, dark); not stored
++
++    def jump(self) -> float | None:
++        """K per W/m2, the smaller of the rises' and the falls'; None until both have :data:`LEAST`."""
++        return min(lower_third(self.rises), lower_third(self.falls)) if min(len(self.rises), len(self.falls)) >= LEAST else None
++
++    def look(self, temp_c: float, heat: float, hours: float, dark: bool, ceiling: float) -> None:
++        self.hours = min(MEAN_H, self.hours + hours)
++        self.mean = heat if self.mean is None else self.mean + (heat - self.mean) * hours / self.hours
++        self.looks.append((temp_c, heat, dark))
++        if len(self.looks) < 3:
++            return
++        (r0, _, d0), (r1, h1, d1), (r2, h2, d2) = self.looks[-3:]
++        self.looks = self.looks[-2:]
++        step = h2 - h1
++        if self.hours < 24.0 or not (d0 and d1 and d2) or abs(step) <= STEP * self.mean:
++            return
++        kept = self.rises if step > 0 else self.falls
++        kept.append((r2 - 2.0 * r1 + r0) / step)
++        del kept[:-KEPT]
++        seen = self.jump()
++        if seen is not None:
++            self.misplaced = seen > ceiling * (CLEAR if self.misplaced else 1.0)
++
++
++@dataclass
++class RoomTrust:
++    """Every reading the learners take for a room, by entity; a sensor swapped for another starts anew."""
++
++    readings: dict[str, Reading] = field(default_factory=dict)
++    _open: dict[str, tuple[float, float]] = field(default_factory=dict)      # entity -> (hours, W h/m2) of the look not closed yet
++
++    def close(self, hours: float | None, seen: Mapping[str, tuple[float | None, float | None]], dark: bool, ceiling: float = CEILING) -> None:
++        """One closed interval: entity -> (reading, heat into its zone in W/m2). ``hours`` None, or a value that is None, breaks the run."""
++        self.readings = {e: r for e, r in self.readings.items() if e in seen}
++        for entity, (temp_c, heat) in seen.items():
++            kept = self.readings.setdefault(entity, Reading())
++            had, wh = self._open.pop(entity, (0.0, 0.0))
++            if hours is None or temp_c is None or heat is None or had + hours > LONGEST_H:
++                kept.looks.clear()
++            elif had + 2.0 * hours <= LONGEST_H:
++                self._open[entity] = had + hours, wh + heat * hours
++            else:
++                kept.look(temp_c, (wh + heat * hours) / (had + hours), had + hours, dark, ceiling)
++
++    def misplaced(self, entities: Mapping[str, str | None]) -> dict[str, str]:
++        """``learning_freeze.Facts.misplaced`` for settings key -> entity."""
++        return {k: SWINGS for k, e in entities.items() if e in self.readings and self.readings[e].misplaced}
++
++    def as_dict(self) -> dict[str, Any]:
++        return {e: {"rises": r.rises, "falls": r.falls, "mean": r.mean, "hours": r.hours, "misplaced": r.misplaced} for e, r in self.readings.items()}
+diff --git a/custom_components/heatpump_optimizer/thermal_learning.py b/custom_components/heatpump_optimizer/thermal_learning.py
+index a1777c4648..e78c7179d9 100644
+--- a/custom_components/heatpump_optimizer/thermal_learning.py
++++ b/custom_components/heatpump_optimizer/thermal_learning.py
+@@ -19,6 +19,7 @@ import numpy as np
+ from homeassistant.core import HomeAssistant
+ from homeassistant.util import dt as dt_util
+ 
++from . import room_trust
+ from . import (
+     cop_law, draw_range, emitter_learning, flow_meter, heat_curve, heat_energy, learning_freeze, mixing_valve, room_source,
+     valve_store, zone_learning,
+@@ -425,6 +426,7 @@ class ThermalLearning:
+         self.splits: dict[str, zone_learning.Split] = {
+             LOWER: zone_learning.Split(), **zone_learning.stored_splits({}, params.zone_groups)}
+         # #26: an open window shows as a sustained cold CHANGE in the replay residual (#2241).
++        self.room_trust = room_trust.RoomTrust()
+         self.vent_cusum = Cusum(threshold=VENT_CUSUM_THRESHOLD_C, drift=VENT_CUSUM_DRIFT_C, side=-1,
+                                 clip=VENT_CUSUM_CLIP_C, reference_hours=VENT_CUSUM_REFERENCE_HOURS)
+         self.cop_health_cusum = Cusum(threshold=COP_HEALTH_THRESHOLD, drift=COP_HEALTH_DRIFT, side=1)
+@@ -869,6 +871,22 @@ class ThermalLearning:
+             self._ports.params().buffer_tank_volume
+         )
+ 
++    def _judge_rooms(self, before, hours, power) -> None:
++        """Prototype: one house zone, heat as the drive."""
++        params, cfg, state = self._ports.params(), self._ports.config(), self._ports.state()
++        heat = self.measured_heat_kw()
++        if heat is None and power is not None and before is not None:
++            heat = power * self._ports.model().compute_cop(before.outdoor_temperature)
++        split = self._ports.commanded_split(); total = sum(split) or 1.0
++        seen = {}
++        if cfg.indoor_temp_entity:
++            area = params.heated_area_m2 * (params.upper_floor_area_ratio if params.two_floors else 1.0)
++            seen[cfg.indoor_temp_entity] = state.room_temperature, None if heat is None else 1000.0 * heat * (split[0] / total if params.two_floors else 1.0) / area
++        stood = {e for e, r in self.room_trust.readings.items() if r.misplaced}
++        self.room_trust.close(hours if before is not None else None, seen, not is_sunlit_interval(state.solar_radiation))
++        if any(r.misplaced and e not in stood for e, r in self.room_trust.readings.items()):
++            self._void((HEAT_LOSS_LEARNERS[0],), (), "its room sensor swings with the heating")
++
+     def _close_interval(self) -> FabricInterval | None:
+         """Close the elapsed interval for both fabric learners; advance the baseline.
+ 
+@@ -894,9 +912,10 @@ class ThermalLearning:
+         self._last_house_sample_time = now
+         self._ports.advance_rooms(self._ports.params().two_floors, previous_time)  # with the baseline, F1
+         zone_learning.watch_of(self, self._ports.params()).close(now)
++        dt_h = None if previous_time is None else utc_elapsed_seconds(now, previous_time) / 3600.0
++        self._judge_rooms(previous_state, dt_h, power)
+         if previous_state is None or previous_time is None or power is None:
+             return None
+-        dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
+         if dt_h < HOUSE_LOSS_MIN_SAMPLE_HOURS or dt_h > self._longest_h():
+             return None
+         return FabricInterval(previous_state, previous_time, now, dt_h, power)

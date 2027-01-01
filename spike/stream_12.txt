@@ -1,0 +1,103 @@
+limit 0.07, cycle 12 min: houses ever warned of 40 | highest value at any moment, p50 and max | days to first verdict p50 p90 | at the end
+bad .15 0.5 K sensor       keep 12  39 |  0.085  0.227 | 1.9 10.2 | 36
+bad .15 0.5 K sensor       keep 24  38 |  0.084  0.220 | 1.9 10.5 | 37
+bad .15 1 K sensor         keep 12  40 |  0.098  0.243 | 1.9 7.6 | 40
+bad .15 1 K sensor         keep 24  40 |  0.093  0.237 | 1.9 13.5 | 39
+bad .15 blocks tank        keep 12  36 |  0.103  0.192 | 1.7 2.4 | 30
+bad .15 blocks tank        keep 24  35 |  0.097  0.180 | 1.7 1.9 | 30
+bad .15 cold               keep 12  38 |  0.100  0.216 | 1.9 2.8 | 38
+bad .15 cold               keep 24  38 |  0.098  0.209 | 1.9 6.8 | 38
+bad .15 mild               keep 12  40 |  0.104  0.220 | 1.9 2.1 | 39
+bad .15 mild               keep 24  39 |  0.101  0.213 | 1.9 2.0 | 38
+bad .15 modulate           keep 12  29 |  0.081  0.218 | 1.9 1.9 | 29
+bad .15 modulate           keep 24  28 |  0.080  0.216 | 1.9 1.9 | 28
+bad .15 modulate tank      keep 12   0 | -9.000 -9.000 | - - | 0
+bad .15 modulate tank      keep 24   0 | -9.000 -9.000 | - - | 0
+bad .15 onoff              keep 12  36 |  0.094  0.212 | 2.9 5.8 | 36
+bad .15 onoff              keep 24  36 |  0.093  0.198 | 2.9 6.4 | 36
+bad .15 onoff tank         keep 12  30 |  0.082  0.189 | 2.2 6.5 | 24
+bad .15 onoff tank         keep 24  26 |  0.078  0.170 | 2.1 12.6 | 24
+bad 0.05                   keep 12   8 |  0.059  0.101 | 2.5 6.6 | 8
+bad 0.05                   keep 24   8 |  0.058  0.097 | 3.2 10.2 | 8
+bad 0.1                    keep 12  20 |  0.071  0.158 | 2.2 4.4 | 20
+bad 0.1                    keep 24  20 |  0.070  0.152 | 2.3 5.2 | 20
+bad 0.15                   keep 12  36 |  0.089  0.191 | 1.9 6.9 | 35
+bad 0.15                   keep 24  35 |  0.088  0.186 | 1.9 5.2 | 35
+bad 0.2                    keep 12  40 |  0.131  0.291 | 1.9 2.0 | 40
+bad 0.2                    keep 24  40 |  0.129  0.281 | 1.9 2.0 | 40
+bad 0.3                    keep 12  40 |  0.146  0.381 | 1.9 1.9 | 40
+bad 0.3                    keep 24  40 |  0.141  0.347 | 1.9 1.9 | 40
+fan                        keep 12   1 |  0.063  0.071 | 15.9 15.9 | 0
+fan                        keep 24   0 |  0.061  0.069 | - - | 0
+fan bad .2                 keep 12  40 |  0.101  0.200 | 1.9 2.0 | 29
+fan bad .2                 keep 24  40 |  0.099  0.190 | 1.9 2.0 | 31
+fan light                  keep 12   2 |  0.067  0.073 | 8.3 9.1 | 0
+fan light                  keep 24   1 |  0.066  0.072 | 7.7 7.7 | 0
+floor                      keep 12   0 |  0.004  0.006 | - - | 0
+floor                      keep 24   0 |  0.004  0.005 | - - | 0
+floor bad .2               keep 12   0 |  0.007  0.016 | - - | 0
+floor bad .2               keep 24   0 |  0.006  0.014 | - - | 0
+leaky light                keep 12   0 |  0.046  0.052 | - - | 0
+leaky light                keep 24   0 |  0.046  0.052 | - - | 0
+light 1 K sensor           keep 12   2 |  0.054  0.079 | 8.0 8.8 | 0
+light 1 K sensor           keep 24   0 |  0.052  0.067 | - - | 0
+light airing               keep 12   0 |  0.050  0.054 | - - | 0
+light airing               keep 24   0 |  0.048  0.053 | - - | 0
+light airing with the heat keep 12   0 |  0.034  0.045 | - - | 0
+light airing with the heat keep 24   0 |  0.033  0.043 | - - | 0
+light blocks               keep 12   0 |  0.049  0.053 | - - | 0
+light blocks               keep 24   0 |  0.047  0.052 | - - | 0
+light boost daily          keep 12   0 |  0.047  0.052 | - - | 0
+light boost daily          keep 24   0 |  0.047  0.051 | - - | 0
+light cold                 keep 12   0 |  0.046  0.053 | - - | 0
+light cold                 keep 24   0 |  0.045  0.051 | - - | 0
+light mild                 keep 12   0 |  0.048  0.052 | - - | 0
+light mild                 keep 24   0 |  0.047  0.052 | - - | 0
+light modulate             keep 12   0 | -9.000  0.042 | - - | 0
+light modulate             keep 24   0 | -9.000  0.041 | - - | 0
+light onoff                keep 12   0 |  0.046  0.052 | - - | 0
+light onoff                keep 24   0 |  0.045  0.051 | - - | 0
+light stove                keep 12   0 |  0.049  0.053 | - - | 0
+light stove                keep 24   0 |  0.048  0.052 | - - | 0
+light stove with the heat  keep 12   0 |  0.045  0.061 | - - | 0
+light stove with the heat  keep 24   0 |  0.042  0.052 | - - | 0
+light sun                  keep 12   0 |  0.048  0.053 | - - | 0
+light sun                  keep 24   0 |  0.047  0.052 | - - | 0
+light sun with the heat    keep 12   0 |  0.041  0.049 | - - | 0
+light sun with the heat    keep 24   0 |  0.039  0.046 | - - | 0
+moved                      keep 12  31 |  0.078  0.256 | 1.9 1.9 | 0 | days to clear p50 0.3 max 0.7
+moved                      keep 24  31 |  0.078  0.231 | 1.9 1.9 | 0 | days to clear p50 0.5 max 1.9
+true 0.5 K sensor          keep 12   1 |  0.046  0.073 | 11.8 11.8 | 0
+true 0.5 K sensor          keep 24   0 |  0.045  0.067 | - - | 0
+true 1 K sensor            keep 12   2 |  0.048  0.072 | 5.0 6.8 | 0
+true 1 K sensor            keep 24   0 |  0.047  0.066 | - - | 0
+true airing                keep 12   0 |  0.046  0.053 | - - | 0
+true airing                keep 24   0 |  0.044  0.051 | - - | 0
+true airing with the heat  keep 12   0 |  0.028  0.040 | - - | 0
+true airing with the heat  keep 24   0 |  0.026  0.040 | - - | 0
+true blocks                keep 12   0 |  0.045  0.051 | - - | 0
+true blocks                keep 24   0 |  0.044  0.050 | - - | 0
+true blocks tank           keep 12   0 |  0.042  0.058 | - - | 0
+true blocks tank           keep 24   0 |  0.040  0.048 | - - | 0
+true boost daily           keep 12   0 |  0.043  0.051 | - - | 0
+true boost daily           keep 24   0 |  0.043  0.052 | - - | 0
+true cold                  keep 12   0 |  0.043  0.050 | - - | 0
+true cold                  keep 24   0 |  0.042  0.050 | - - | 0
+true mild                  keep 12   0 |  0.042  0.051 | - - | 0
+true mild                  keep 24   0 |  0.041  0.050 | - - | 0
+true modulate              keep 12   0 | -9.000  0.039 | - - | 0
+true modulate              keep 24   0 | -9.000  0.039 | - - | 0
+true modulate tank         keep 12   0 | -9.000 -9.000 | - - | 0
+true modulate tank         keep 24   0 | -9.000 -9.000 | - - | 0
+true onoff                 keep 12   0 |  0.042  0.050 | - - | 0
+true onoff                 keep 24   0 |  0.042  0.051 | - - | 0
+true onoff tank            keep 12   0 |  0.040  0.045 | - - | 0
+true onoff tank            keep 24   0 |  0.037  0.044 | - - | 0
+true stove                 keep 12   0 |  0.045  0.052 | - - | 0
+true stove                 keep 24   0 |  0.044  0.051 | - - | 0
+true stove with the heat   keep 12   0 |  0.042  0.064 | - - | 0
+true stove with the heat   keep 24   0 |  0.039  0.049 | - - | 0
+true sun                   keep 12   0 |  0.043  0.051 | - - | 0
+true sun                   keep 24   0 |  0.042  0.050 | - - | 0
+true sun with the heat     keep 12   0 |  0.038  0.048 | - - | 0
+true sun with the heat     keep 24   0 |  0.035  0.045 | - - | 0

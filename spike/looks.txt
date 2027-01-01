@@ -1,0 +1,31 @@
+look (min) | set: p50, p90, max of the highest value; share warned at the line LIMIT(h) = .045 + .075 h
+ 12 radiators, good place    0.010 0.014 0.024   0.00 of 440   line 0.060
+ 12 fan coils, good place    0.031 0.041 0.043   0.00 of 80   line 0.060
+ 12 near .1                  0.030 0.049 0.095   0.05 of 40   line 0.060
+ 12 near .15                 0.044 0.081 0.102   0.28 of 40   line 0.060
+ 12 near .2                  0.062 0.134 0.169   0.53 of 40   line 0.060
+ 12 fan near .2              0.076 0.132 0.150   0.82 of 40   line 0.060
+ 24 radiators, good place    0.041 0.050 0.067   0.00 of 440   line 0.075
+ 24 fan coils, good place    0.064 0.067 0.072   0.00 of 80   line 0.075
+ 24 near .1                  0.070 0.091 0.152   0.35 of 40   line 0.075
+ 24 near .15                 0.088 0.157 0.186   0.78 of 40   line 0.075
+ 24 near .2                  0.129 0.229 0.281   1.00 of 40   line 0.075
+ 24 fan near .2              0.099 0.149 0.190   1.00 of 40   line 0.075
+ 36 radiators, good place    0.064 0.076 0.090   0.00 of 440   line 0.090
+ 36 fan coils, good place    0.096 0.100 0.104   0.82 of 80   line 0.090
+ 36 near .1                  0.108 0.146 0.215   0.97 of 40   line 0.090
+ 36 near .15                 0.136 0.227 0.282   1.00 of 40   line 0.090
+ 36 near .2                  0.195 0.344 0.423   1.00 of 40   line 0.090
+ 36 fan near .2              0.131 0.187 0.273   1.00 of 40   line 0.090
+ 48 radiators, good place    0.085 0.101 0.128   0.05 of 440   line 0.105
+ 48 fan coils, good place    0.132 0.137 0.140   1.00 of 80   line 0.105
+ 48 near .1                  0.145 0.191 0.284   1.00 of 40   line 0.105
+ 48 near .15                 0.181 0.322 0.393   1.00 of 40   line 0.105
+ 48 near .2                  0.257 0.460 0.580   1.00 of 40   line 0.105
+ 48 fan near .2              0.186 0.278 0.354   1.00 of 40   line 0.105
+ 60 radiators, good place    0.092 0.111 0.130   0.02 of 440   line 0.120
+ 60 fan coils, good place    0.158 0.171 0.176   1.00 of 80   line 0.120
+ 60 near .1                  0.173 0.238 0.381   1.00 of 40   line 0.120
+ 60 near .15                 0.215 0.390 0.461   1.00 of 40   line 0.120
+ 60 near .2                  0.324 0.564 0.701   1.00 of 40   line 0.120
+ 60 fan near .2              0.258 0.390 0.486   1.00 of 40   line 0.120
