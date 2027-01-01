@@ -655,7 +655,11 @@ class ThermalLearning:
         ) is not None
         watch = zone_learning.watch_of(self, params) if params.nzone_active else None
         now, ext, signals = dt_util.now(), self._ports.external_heat(), self._ports.signals()
-        meter = emitter_learning.CycleMeter(now.timestamp() / 3600.0, heat_kw, self.flow_bias.heat_output_kw is not None, pump_on, self._meter.attribution(split))
+        served, install = self._meter.attribution(split), probe_install(cfg)
+        # A point meter that does not see hot water reads nothing in such a run, and the run gives the store nothing.
+        known = self.flow_bias.heat_output_kw is not None or (
+            install.measured_heat and not install.heat_counter and heat_energy.hot_water_alone(served))
+        meter = emitter_learning.CycleMeter(now.timestamp() / 3600.0, heat_kw, known, pump_on, served)
         flags = emitter_learning.CycleFlags(
             self._ports.immersion_active() or immersion_over(measured, params, self._ports.commanded_power()),
             bool(self._ports.defrost_window().peek(now).any_defrost or signals.defrosting),
