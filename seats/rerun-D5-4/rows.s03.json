@@ -1,0 +1,28 @@
+[
+ {
+  "id": "D5-s4-03",
+  "harness": "dev/audit/rounds/round13/D5/s4/run_headers.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "header_commands_crashing",
+  "expected": null,
+  "got": "6",
+  "rc": 0,
+  "seconds": 224.5,
+  "reproduced": "by-hand",
+  "other": {
+   "seeded_worst_loss": "4187.2765",
+   "planned": "dhw",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "4.38",
+  "thread_factor": "1.00",
+  "direction": "down",
+  "perturbed": "5",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ }
+]
