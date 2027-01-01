@@ -21,7 +21,7 @@ from weakref import WeakKeyDictionary
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from . import fault_hold, mixing_valve, off_restore, write_door
+from . import fault_hold, mixing_valve, off_restore
 from .entry_config import EntryConfig
 from .freq_control import FrequencyWatchdog, stands_down_on_off
 from .inputs import number_reading, read_setpoint, setpoint_grid, write_setpoint, write_setpoint_c
@@ -132,7 +132,7 @@ async def command_frequency(
     try:
         sent = await off_restore.in_flight(hass, entry, FREQUENCY_RESTORE, watchdog.command(
             hz, lambda: arm_step(off_restore.async_arm(hass, entry, config, FREQUENCY_RESTORE)),
-            lambda value: write_door.call(hass, "number", "set_value", {"entity_id": entity_id, "value": value})))
+            lambda value: write_setpoint(hass, entity_id, value)))
     except Exception as err:  # noqa: BLE001 - never break the cycle
         log_held(entry, "freq_write", True, "Error commanding compressor frequency: %s", err, exc_info=err)
         return Sent.OWED

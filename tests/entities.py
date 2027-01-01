@@ -4230,11 +4230,7 @@ def _p2_registry(sources):
              match=_p2_match_literal_domain(
                  {"select", "switch", "input_select", "input_boolean", "number", "input_number"}),
              owners=["pump_arbiter.py::on_off_service"],
-             dispositions={
-                 "number_restore.py::command_frequency":
-                     "the compressor_freq slot is number-only "
-                     "(config_flow's _entity_of('number'))",
-             }),
+             dispositions={}),
         # #1644 (D1-s2-51, D1-s2-91): a cycle step owns its own failure. The
         # owner is the fence; `requires` names the steps it must still hold.
         dict(fact="fenced_cycle_step", finding="D1-s2-51",

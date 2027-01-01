@@ -915,16 +915,11 @@ def discover_sites(repo: Path | str | Package) -> list[SymbolSite]:
     }
     grouped: dict[tuple[str, str, str], tuple[str, list[CallSite]]] = {}
     for mod, (relpath, tree) in sorted(trees.items()):
-        calls = {id(n.func): n for n in ast.walk(tree) if isinstance(n, ast.Call)}
+        calls, door = {id(n.func): n for n in ast.walk(tree) if isinstance(n, ast.Call)}, census.door_names(tree)
         for n, qual in census.scoped(tree):
-            if (
-                isinstance(n, ast.Attribute)
-                and n.attr == "async_call"
-                and isinstance(n.value, ast.Attribute)
-                and n.value.attr == "services"
-            ):
+            if census.sender(n, door) is not None:
                 c = calls.get(id(n))
-                arg = c and (c.args[0] if c.args else next((k.value for k in c.keywords if k.arg == "domain"), None))
+                arg = c and census.domain_node(c, door)
                 dom = arg.value if isinstance(arg, ast.Constant) and isinstance(arg.value, str) else "?"
                 if dom in census.READ_ONLY_DOMAINS:
                     continue

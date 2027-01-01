@@ -11467,7 +11467,7 @@ R.check("the valve's and the frequency's command: landed once and told once; owe
                   ("away", "valve"): (["OWED"], 0, 0, 0), ("away", "freq"): (["OWED"], 0, 0, 0),
                   ("raises", "valve"): (["OWED", "OWED"], 1, 0, 2), ("raises", "freq"): (["OWED", "OWED"], 1, 0, 2),
                   ("not held", "valve"): (["LANDED", "LANDED", "HELD"], 1, 2, 2), ("not held", "freq"): (["LANDED", "HELD", "HELD"], 0, 1, 1),
-                  ("no step in range", "valve"): (["OWED"], 1, 0, 0), ("no step in range", "freq"): (["LANDED"], 0, 1, 1),
+                  ("no step in range", "valve"): (["OWED"], 1, 0, 0), ("no step in range", "freq"): (["HELD"], 0, 0, 0),
                   ("refused arm", "valve"): (["HELD"], 0, 0, 0), ("refused arm", "freq"): (["HELD"], 0, 0, 0)}, f"{_wd_n!r}")
 
 

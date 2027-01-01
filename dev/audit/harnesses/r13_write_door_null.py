@@ -111,7 +111,7 @@ def drive(rows, lose):
         async def call(domain, service, data=None, blocking=False, **_kw):
             entity = data.get("entity_id")
             value = data.get("payload", data.get("option", data.get("value", data.get("temperature", service))))
-            sent.append([now[0], f"{domain}.{service}", entity or data["topic"], str(value)])
+            sent.append([now[0], f"{domain}.{service}", entity or data["topic"], str(float(value) if isinstance(value, (int, float)) else value)])
             state = hass.states.get(entity) if entity else None
             if state is not None:
                 text = {"turn_on": "on", "turn_off": "off"}.get(service, str(value))

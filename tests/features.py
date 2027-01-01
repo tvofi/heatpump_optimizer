@@ -82575,7 +82575,7 @@ R.check(
 # maximum). A number's ``min``/``max``, a climate or water heater's
 # ``min_temp``/``max_temp``, in the entity's own unit; the maximum rounds
 # down onto the step and the minimum up, so the value sent is one the
-# entity accepts. A range with its ends crossed is clamped to the maximum.
+# entity accepts. Where its range holds none, ends crossed, nothing is sent (D16-s1-75).
 R.check(
     "a set-point above the entity's maximum is sent as the maximum, below its "
     "minimum as the minimum: a number's min/max and a climate's min_temp/max_temp",
@@ -82588,21 +82588,21 @@ R.check(
 )
 R.check(
     "the range ends land on the step the entity accepts: a maximum off the step "
-    "rounds down, a minimum off it rounds up; crossed ends send the maximum",
+    "rounds down, a minimum off it rounds up; crossed ends send nothing",
     _bst_sent(65.0, {"max": 63, "step": 5}) == [60]
     and _bst_sent(10.0, {"min": 22, "step": 5}) == [25]
-    and _bst_sent(50.0, {"min": 60, "max": 40}) == [40],
+    and _bst_sent(50.0, {"min": 60, "max": 40}) == [],
     f"{_bst_sent(65.0, {'max': 63, 'step': 5})} {_bst_sent(10.0, {'min': 22, 'step': 5})} "
     f"{_bst_sent(50.0, {'min': 60, 'max': 40})}",
 )
 R.check(
     "null control: a value inside the range, an entity stating no range, a "
-    "non-numeric bound and an entity with no state are sent unchanged",
+    "non-numeric bound are sent unchanged; an entity with no state is sent nothing",
     _bst_sent(45.0, {"min": 5, "max": 62}) == [45]
     and _bst_sent(65.0) == [65]
     and _bst_sent(65.0, {"max": "unknown"}) == [65]
     and (lambda h: (_bst_aio.run(_bst_in.write_setpoint(h, "number.bst_none", 65.0)),
-                    [d["value"] for _d, _s, d in h.services.calls])[1])(FakeHass({})) == [65],
+                    [d["value"] for _d, _s, d in h.services.calls])[1])(FakeHass({})) == [],
 )
 
 
@@ -82621,7 +82621,7 @@ R.check(
 
 
 def _bst_valve_sent(target_c, attrs):
-    from heatpump_optimizer import coordinator as _bst_cmod
+    from heatpump_optimizer import number_restore as _bst_cmod
     hass = FakeHass({"number.bst_valve": FakeState("40", unit="°C", attributes=attrs)})
     _bst_aio.run(_bst_cmod._valve_write_problem(hass, "number.bst_valve", target_c))
     return [data["value"] for _d, _s, data in hass.services.calls]
@@ -96422,8 +96422,8 @@ R.check(
 )
 # Roster Carry 8 of R10-ARBITER-OFF-RESTORE, live since #3405 merged: the off
 # restore's own-write refusal (_arm_space) reads the arbiter's last space
-# write, and a loop move drops that record so the move is sent (_note_sent).
-# The dropped record is the run's prev_c, kept until a write replaces it, so
+# write, and a loop move that landed replaces that record (_note_sent).
+# The record it replaced is the run's prev_c, kept until the next one, so
 # an unarmed key (an upgrade) never captures the optimizer's own 26.0 as the
 # person's baseline, after one loop move or a second one with no write
 # between. A restore ends the run with the record (_space_restored). Control:

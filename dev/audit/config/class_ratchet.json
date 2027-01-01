@@ -1740,6 +1740,20 @@
     {
      "args": [
       "--perturb",
+      "answer-dropped"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "answer-untyped"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
       "direct"
      ],
      "base": "null"
@@ -1858,7 +1872,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 19
+   "count": 17
   },
   "P2": {
    "issue": 3744,
