@@ -5,3 +5,4 @@
 1798803249 HB load 0.74; shards ended rc=0 lines=91 last=SHARD 7 done rc=0; shards2 ended rc=0 lines=91 last=SHARD 7 done rc=0
 1798803310 CKPT 70 rows measured snapshot 823b3cd4b988
 1798803326 DONE returned
+1798803342 DONE finished: 70 reproduced, 0 not reproduced, 0 not run
