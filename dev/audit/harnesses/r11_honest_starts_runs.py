@@ -671,14 +671,12 @@ def _stage_calls(solve) -> list[dict]:
     kept, calls = om._commit_runs, []
 
     def spy(opt, h, scope, relaxed, dhw, maxiter, rescope=None):
-        before = opt._space_avail
         plan, shipped = kept(opt, h, scope, relaxed, dhw, maxiter, rescope)
         if not om._engaged(opt):
             return plan, shipped
-        after, args = opt._space_avail, (() if dhw is None else (dhw,))
+        args = () if dhw is None else (dhw,)
         row = {"score": float(shipped[1](plan, *args))}
         if len(relaxed) > 1:
-            opt._space_avail = before
             alone, alone_scope = kept(opt, h, scope, relaxed[:1], dhw, maxiter, rescope)
             row["alone"] = float(alone_scope[1](alone, *args))
         lo, hi, other, _ = om._stage_box(opt, shipped[0], dhw)
@@ -691,7 +689,6 @@ def _stage_calls(solve) -> list[dict]:
                 "clip_kw": float(np.max(np.abs(clipped - first))),
                 "edges": (edges(first + other), edges(plan + other)),
             }
-        opt._space_avail = after
         calls.append(row)
         return plan, shipped
 

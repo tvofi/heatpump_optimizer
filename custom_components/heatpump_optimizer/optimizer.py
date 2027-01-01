@@ -1936,10 +1936,10 @@ def _failed(status: str) -> bool:
 
 
 def _better_objective(left: Any, right: Any) -> Any:
-    """The plan with the lower finite ``objective_value`` plus ``_ranked_dhw_breach_cost`` (else ``dhw_breach_cost``);
-    ties keep ``left``. A plan whose solve failed never displaces one that solved."""
+    """The plan, an arm's or a published one, with the lower finite ``objective_value`` plus the hot-water shortfall it is
+    ranked by; ties keep ``left``. A plan whose solve failed never displaces one that solved."""
     lo, ro = (np.inf if _failed(plan.status) else float(plan.objective_value) + (
-        r if (r := getattr(plan, "_ranked_dhw_breach_cost", None)) is not None else plan.dhw_breach_cost) for plan in (left, right))
+        plan._ranked_dhw_breach_cost if isinstance(plan, OptimizationResult) else plan.dhw_breach_cost) for plan in (left, right))
     if np.isfinite(ro) and (not np.isfinite(lo) or ro < lo - 1e-9):
         return right
     return left
@@ -2504,7 +2504,7 @@ class OptimizationResult:
     # The published walk's hot-water shortfall, money (``hot_water_breach_cost``); zero off a hot-water solve.
     # ``_ranked_dhw_breach_cost`` holds the ``dhw_alone`` shortfall under a derate for ``_better_objective``.
     dhw_breach_cost: float = 0.0
-    _ranked_dhw_breach_cost: float | None = None
+    _ranked_dhw_breach_cost: float = 0.0
     #: What the plan's hot-water build owes the tank at each step's end, degC: the line the safety release reads.
     _dhw_requirement: np.ndarray | None = field(default=None, repr=False, compare=False)
     #: The hot water's net heat into a combi store along this plan's own walk, kW per step; ``None`` off a combi store.
@@ -3940,7 +3940,7 @@ class HeatPumpOptimizer:
             pv_self_consumed_kwh=self._pv_self_consumed(total_power, h.dt),
             predictive_info=hot_water.info,
             duty_floor_kw=_duty_floor(self),
-            _ranked_dhw_breach_cost=plan.dhw_breach_cost if plan.dhw is not None else None,
+            _ranked_dhw_breach_cost=plan.dhw_breach_cost,
             _dhw_requirement=plan.requirement,
         ), h.dt)
 

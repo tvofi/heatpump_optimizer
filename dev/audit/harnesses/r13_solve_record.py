@@ -3,7 +3,7 @@
 
 The golden scenarios as tests/golden.py builds them, each tree's own copy, and ``cases``: every kind of house (zones, buffer
 tank, valve mode, hot water, three zone groups) with a start, a month's peak and an export price, then one axis at a time over
-them: emitters, learned approach, priced mode switches, minimum legs, whole runs, pins, caps, blocked channels, a second
+them: emitters, a low supply ceiling, learned approach, priced mode switches, minimum legs, whole runs, pins, caps, blocked channels, a second
 source, each combi store. 30-minute steps over ``--hours``; the golden scenarios keep their own clock. Left out are
 ``solve_time_ms`` and ``_dhw_requirement``, which one tree keeps on the optimizer.
 
@@ -76,6 +76,8 @@ def cases(steps):
         yield f"off steps, {name}", house, money, {"off_steps": [False] * sixth + [True] * sixth + [False] * (steps - 2 * sixth)}
         yield f"second source, {name}", house, money, {"second_source": 4.0, "source_cost": 0.5}
         yield f"peaks above 3, {name}", house, {**money, "peak_distinct_days": False, "peak_threshold_kw": 1.0}, {}
+        for outlet in (35.0, 30.0):
+            yield f"outlet {outlet:.0f} C, {name}", built(zones, 0.0, "none", dhw, heat_pump_max_outlet_temp=outlet), money, {}
         if dhw:
             yield f"dhw pins, {name}", house, money, {"dhw_pins": [None] * 2 + [0.0] * (2 * sixth) + [1.0] * 2 + [None] * (steps - 2 * sixth - 4)}
             yield f"dhw blocked, {name}", house, money, {"dhw_blocked": True}

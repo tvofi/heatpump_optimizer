@@ -13400,11 +13400,13 @@ def _r12_4952_dhw_pins() -> dict[str, bool]:
         humidity=None, n_steps=10, dt=0.25, store=p_combi.dhw_store,
         p_dhw_max=3.0, min_run_power=0.8, max_lead_steps=8, beside_kw=None,
     )
-    sf_none = dc.walk_to_shortfall(planner, ctx_w, np.full(11, 45.0), 0, np.zeros(10), np.zeros(10), np.full(10, 40.0), set())
+    def first_short(temps, owed):
+        return planner._dhw_shortfall(temps, np.zeros(3), 45.0, np.zeros(3), np.zeros(3), 0.25, None, owed, set())[2]
     temps_exact = np.full(4, 45.0)
     planner._dhw_extend_temps(temps_exact, 0, np.zeros(3), np.zeros(3), np.zeros(3), 0.25, None)
-    sf_bound = dc.walk_to_shortfall(planner, ctx_w, temps_exact.copy(), 0, np.zeros(3), np.zeros(3), temps_exact[1:] + dc.SHORTFALL_K, set())
-    sf_over = dc.walk_to_shortfall(planner, ctx_w, temps_exact.copy(), 0, np.zeros(3), np.zeros(3), temps_exact[1:] + dc.SHORTFALL_K + 0.02, set())
+    sf_none = first_short(temps_exact, np.full(3, 40.0))
+    sf_bound = first_short(temps_exact, temps_exact[1:] + dc.SHORTFALL_K)
+    sf_over = first_short(temps_exact, temps_exact[1:] + dc.SHORTFALL_K + 0.02)
 
     h_dp = SimpleNamespace(
         n_steps=4, dt=0.25, outdoor_temps=np.zeros(4), humidity=None,
@@ -13421,7 +13423,7 @@ def _r12_4952_dhw_pins() -> dict[str, bool]:
     )
     return {
         "dhw_charges: hold_steps & shows_a_cycle": hs_lim >= 1 and hs_plain == 0 and sc_ok and not sc_no,
-        "dhw_charges: walk_to_shortfall exact SHORTFALL_K boundary": sf_none is None and sf_bound is None and sf_over == 0,
+        "dhw_planner: _dhw_shortfall exact SHORTFALL_K boundary": sf_none is None and sf_bound is None and sf_over == 0,
         "dhw_planner: _ready_when_full, legionella plan, and LP min-cost": (
             leg_plan.due and lp_sched is not None and float(np.sum(lp_sched)) > 0.0
         ),
@@ -13908,10 +13910,9 @@ def _r12_4952_tighten_a_pins() -> dict[str, bool]:
         max_lead_steps=4, beside_kw=None,
     )
     # L506: exact requirement - temp == SHORTFALL_K (0.05 - 0.0 == 0.05 in float64)
-    temps_z = np.zeros(3)
-    with mock.patch.object(pl_c, "_dhw_extend_temps", side_effect=lambda t, *a: t.__setitem__(slice(1, 3), [0.0, 0.0])):
-        sf_eq = dc.walk_to_shortfall(pl_c, ctx_c, temps_z.copy(), 0, np.zeros(2), np.zeros(2), np.array([dc.SHORTFALL_K, 0.0]), set())
-        sf_gt = dc.walk_to_shortfall(pl_c, ctx_c, temps_z.copy(), 0, np.zeros(2), np.zeros(2), np.array([dc.SHORTFALL_K + 1e-6, 0.0]), set())
+    sf_eq, sf_gt = (pl_c._dhw_shortfall(
+        np.zeros(3), np.zeros(2), 0.0, np.zeros(2), np.zeros(2), 0.25, None, np.array([owed, 0.0]), set())[2]
+        for owed in (dc.SHORTFALL_K, dc.SHORTFALL_K + 1e-6))
     # 3. dhw_planner.py:520, 714, 735, 780, 783, 805, 1100, 1429, 1442
     p_el = replace(p_combi, dhw_elastic_legionella_enabled=True, dhw_legionella_min_interval_days=5, dhw_legionella_price_ceiling=2.0)
     pl_el = dp.DhwPlanner(ThermalModel(p_el), OptimizationConfig(time_step_minutes=15), price_known=np.ones(4, dtype=bool))
@@ -14369,15 +14370,6 @@ def _r12_4952_tighten_c_dhw_pins() -> dict[str, bool]:
     from heatpump_optimizer import dhw_charges as dc, dhw_planner as dp
     from heatpump_optimizer.thermal_model import ThermalState
 
-    n_big = dc.WALK_STEPS + 4
-    seen_lens: list[int] = []
-    def _fake_ext(_temps, _start, dhw_slice, *_a):
-        seen_lens.append(len(dhw_slice))
-        _temps[1:1 + len(dhw_slice)] = 40.0
-    pl_fake = SimpleNamespace(_dhw_extend_temps=_fake_ext)
-    ctx_fake = SimpleNamespace(outdoor_temps=np.zeros(n_big), dt=0.25, humidity=None)
-    idx_hit = dc.walk_to_shortfall(pl_fake, ctx_fake, np.full(n_big + 1, 50.0), 0, np.zeros(n_big), np.zeros(n_big), np.full(n_big, 45.0), set())
-
     p_dp = ThermalParameters(
         dhw_enabled=True, one_store=True, dhw_charge_below=0.0, buffer_tank_volume=300.0, dhw_tank_volume=200.0,
         mixing_valve_mode="smart_write", two_zone_enabled=False,
@@ -14415,7 +14407,6 @@ def _r12_4952_tighten_c_dhw_pins() -> dict[str, bool]:
     lp_res = pl_sep._build_dhw_requirements(h_sep, p_max=0.0)[0]
 
     return {
-        "dhw_charges: walk_to_shortfall chunk": seen_lens == [dc.WALK_STEPS] and idx_hit == 0,
         "dhw_planner: legionella due, run-up, ready_when_full, LP": (
             due_nooff[2] == 6 and due_off6[2] == 8
             and isinstance(ru_leaky, list)
