@@ -139,14 +139,16 @@ class GroupWatch:
         self.held: dict[str, str] = {}
 
     def observe(
-        self, state: ThermalState, params: ThermalParameters, temps: Sequence[float | None], rooms: Sequence[RoomReading],
+        self, state: ThermalState, params: ThermalParameters, temps: Sequence[tuple[float | None, bool]], rooms: Sequence[RoomReading],
     ) -> None:
-        """This cycle's readings, onto ``state``: a group nothing reads keeps the temperature it had. Nothing without groups."""
+        """This cycle's readings (``inputs.read_groups``), onto ``state``: a group nothing reads keeps the temperature it had.
+
+        Nothing without groups. ``read`` is the learners' answer, not the plan's."""
         if not params.nzone_active:
             return
         carried, _slab = zone_temperatures(params, state)
-        state.zone_temperatures = tuple(float(c if t is None else t) for t, c in zip(temps, carried.tolist()))
-        self.read, self.calls = tuple(t is not None for t in temps), group_calls(params.zone_groups, rooms)
+        state.zone_temperatures = tuple(float(c if t is None else t) for (t, _whole), c in zip(temps, carried.tolist()))
+        self.read, self.calls = tuple(whole for _t, whole in temps), group_calls(params.zone_groups, rooms)
 
     def close(self, at: datetime) -> None:
         """Keep this cycle's readings as the opening of the interval that starts ``at``."""

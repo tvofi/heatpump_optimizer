@@ -7359,6 +7359,8 @@ from heatpump_optimizer.battery import VirtualBattery as _SrBattery  # noqa: E40
 from heatpump_optimizer.defrost import derate_from_duty as _sr_derate  # noqa: E402
 from heatpump_optimizer.dhw_schedule import overlap_fraction as _sr_overlap  # noqa: E402
 from heatpump_optimizer.rooms import RoomReading as _SrRoom  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalState as _sr_State  # noqa: E402
+from heatpump_optimizer import zone_learning as _sr_zl  # noqa: E402
 from heatpump_optimizer.zone_groups import ZoneGroupSpec as _SrGroup  # noqa: E402
 
 R.section("an optional slot's failure is a problem while something stands on it, and its reading is delivered either way")
@@ -7650,11 +7652,20 @@ def _sr_zones(indoor, rooms):
     return _sr_in.read_groups(_InReader(FakeHass({"sensor.d": _ff_at("18", unit="°C")}), {}, now=lambda: _FR_NOW), _SR_ZONES, indoor, rooms)
 
 
+_sr_all = [_sr_zones(21.0, _SR_LIST), _sr_zones(None, _SR_LIST), _sr_zones(21.0, ())]
 R.check("a zone is read by its own sensor, the first by the house's, and any other by the mean of its rooms (D17-s1-03)",
-        _sr_zones(21.0, _SR_LIST) == [21.0, 21.0, None, 18.0] and _sr_zones(None, _SR_LIST) == [19.0, 21.0, None, 18.0]
-        and _sr_zones(21.0, ()) == [21.0, None, None, 18.0], str(_sr_zones(None, _SR_LIST)))
-R.check("with one of a zone's two rooms dead nothing stands for it: the other's alone would move the mean with no heat behind it",
-        [_sr_zones(21.0, (_SR_LIST[1], replace(_SR_LIST[2], problem=b)))[1] for b in (None, "stale")] == [21.0, None])
+        _sr_all == [[(21.0, True), (21.0, True), (None, False), (18.0, True)], [(19.0, True), (21.0, True), (None, False), (18.0, True)],
+                    [(21.0, True), (None, False), (None, False), (18.0, True)]], str(_sr_all))
+_sr_part = [_sr_zones(21.0, tuple(replace(r, problem="stale" if r.entity_id in dead else None) for r in _SR_LIST))
+            for dead in (("climate.c",), ("climate.b", "climate.c"), ("climate.a",))]
+R.check("with one of a zone's two rooms dead the plan starts from the other and no learner takes it; with both dead nothing stands for it; "
+        "the first zone stays the house sensor's",
+        [z[:2] for z in _sr_part] == [[(21.0, True), (20.0, False)], [(21.0, True), (None, False)], [(21.0, True), (21.0, True)]], str(_sr_part))
+_sr_zp = replace(_BrTP.from_config({}), zone_groups=_SR_ZONES)
+_sr_gw, _sr_zs = _sr_zl.GroupWatch(), _sr_State(zone_temperatures=(18.0, 18.0, 18.0, 18.0))
+_sr_gw.observe(_sr_zs, _sr_zp, _sr_part[0], ())
+R.check("the state then holds the living room's temperature, and the learners' gate is shut for that zone alone",
+        _sr_zs.zone_temperatures == (21.0, 20.0, 18.0, 18.0) and _sr_gw.read == (True, False, False, True), str((_sr_zs.zone_temperatures, _sr_gw.read)))
 
 _SR_HW = {"sensor.as": "70", "sensor.bs": "50", "sensor.ap": "1", "sensor.bp": "2", "binary_sensor.af": "on", "binary_sensor.bf": "off"}
 
