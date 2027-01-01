@@ -16,7 +16,7 @@
    "max_gap_pct": "0.9649",
    "max_gap_cell": "winter_narrow/winter_cold/two-zone/dhw/wood/24h",
    "max_flat_gap_obj": "0.521024",
-   "out_path": "/root/work/tmp/f4_wood_extra.jsonl",
+   "out_path": "$HOME/work/tmp/f4_wood_extra.jsonl",
    "wall_s": "58.540",
    "cpu_s": "58.139",
    "swapins": "0"

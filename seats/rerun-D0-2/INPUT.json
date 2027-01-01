@@ -58,9 +58,9 @@
   ],
   "report_dir": "dev/audit/rounds/round13/D0/s2",
   "judge_batch": {
-   "run": "python3 /root/rerun-D0-2/wrap.py dhw 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --cells winter_extreme/winter_mild/two-zone/dhw/plain/24h'",
-   "perturb": "python3 /root/rerun-D0-2/wrap.py dhw 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --cells winter_extreme/winter_mild/two-zone/dhw/plain/24h --price flat'",
-   "null": "python3 /root/rerun-D0-2/wrap.py dhw 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --price flat --shard 0/1'",
+   "run": "python3 $HOME/rerun-D0-2/wrap.py dhw 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --cells winter_extreme/winter_mild/two-zone/dhw/plain/24h'",
+   "perturb": "python3 $HOME/rerun-D0-2/wrap.py dhw 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --cells winter_extreme/winter_mild/two-zone/dhw/plain/24h --price flat'",
+   "null": "python3 $HOME/rerun-D0-2/wrap.py dhw 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --price flat --shard 0/1'",
    "metric": "gap_sek",
    "tolerance": "±0.05"
   }
@@ -118,8 +118,8 @@
   "class_guess": "P4",
   "report_dir": "dev/audit/rounds/round13/D0/s2-twin",
   "judge_batch": {
-   "run": "TMPDIR=/root/work/tmp; export TMPDIR; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f1_hold_schedule_coupling.py --mode open-6h --out $TMPDIR/f1_hold_6h_clean.jsonl",
-   "null": "TMPDIR=/root/work/tmp; export TMPDIR; python3 /root/rerun-D0-2/wrap.py max_gap_obj=mpc_flat_max_gap_jr 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f1_hold_schedule_coupling.py --mode mpc --mpc-cases flat/winter_cold,flat/shoulder --cadences 2,8 --out $TMPDIR/f1_hold_mpc_flat.jsonl'",
+   "run": "TMPDIR=$HOME/work/tmp; export TMPDIR; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f1_hold_schedule_coupling.py --mode open-6h --out $TMPDIR/f1_hold_6h_clean.jsonl",
+   "null": "TMPDIR=$HOME/work/tmp; export TMPDIR; python3 $HOME/rerun-D0-2/wrap.py max_gap_obj=mpc_flat_max_gap_jr 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f1_hold_schedule_coupling.py --mode mpc --mpc-cases flat/winter_cold,flat/shoulder --cadences 2,8 --out $TMPDIR/f1_hold_mpc_flat.jsonl'",
    "metric": "max_gap_obj",
    "tolerance": "±0.02"
   }
@@ -179,8 +179,8 @@
   "class_guess": "P4",
   "report_dir": "dev/audit/rounds/round13/D0/s2-twin",
   "judge_batch": {
-   "run": "TMPDIR=/root/work/tmp; export TMPDIR; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f2_commit_zero_floor.py --mode open --profiles winter_typical,winter_extreme,winter_narrow,winter_moderate,flat --weathers shoulder,winter_cold --dhw no-dhw --plants flow-setpoint-behind-valve --out $TMPDIR/f2_open_clean.jsonl",
-   "null": "TMPDIR=/root/work/tmp; export TMPDIR; python3 /root/rerun-D0-2/wrap.py max_gap_obj=max_flat_gap_obj 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f2_commit_zero_floor.py --mode open --profiles flat --weathers shoulder,winter_cold --dhw no-dhw --plants flow-setpoint-behind-valve --out $TMPDIR/f2_flat_clean.jsonl'",
+   "run": "TMPDIR=$HOME/work/tmp; export TMPDIR; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f2_commit_zero_floor.py --mode open --profiles winter_typical,winter_extreme,winter_narrow,winter_moderate,flat --weathers shoulder,winter_cold --dhw no-dhw --plants flow-setpoint-behind-valve --out $TMPDIR/f2_open_clean.jsonl",
+   "null": "TMPDIR=$HOME/work/tmp; export TMPDIR; python3 $HOME/rerun-D0-2/wrap.py max_gap_obj=max_flat_gap_obj 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f2_commit_zero_floor.py --mode open --profiles flat --weathers shoulder,winter_cold --dhw no-dhw --plants flow-setpoint-behind-valve --out $TMPDIR/f2_flat_clean.jsonl'",
    "metric": "max_gap_obj",
    "tolerance": "±0.005"
   }
@@ -232,8 +232,8 @@
   "class_guess": "P2",
   "report_dir": "dev/audit/rounds/round13/D0/s2-twin",
   "judge_batch": {
-   "run": "TMPDIR=/root/work/tmp; export TMPDIR; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f3_run_bounds_dhw_headroom.py --quick --out $TMPDIR/f3_quick.jsonl",
-   "null": "TMPDIR=/root/work/tmp; export TMPDIR; python3 /root/rerun-D0-2/wrap.py max_gap_obj=max_flat_gap_obj 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f3_run_bounds_dhw_headroom.py --quick --out $TMPDIR/f3_quick.jsonl'",
+   "run": "TMPDIR=$HOME/work/tmp; export TMPDIR; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f3_run_bounds_dhw_headroom.py --quick --out $TMPDIR/f3_quick.jsonl",
+   "null": "TMPDIR=$HOME/work/tmp; export TMPDIR; python3 $HOME/rerun-D0-2/wrap.py max_gap_obj=max_flat_gap_obj 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f3_run_bounds_dhw_headroom.py --quick --out $TMPDIR/f3_quick.jsonl'",
    "metric": "max_gap_obj",
    "tolerance": "±0.005"
   }
@@ -293,8 +293,8 @@
   "class_guess": "P2",
   "report_dir": "dev/audit/rounds/round13/D0/s2-twin",
   "judge_batch": {
-   "run": "TMPDIR=/root/work/tmp; export TMPDIR; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f4_dhw_continuation.py --profiles winter_narrow,winter_moderate,flat --weathers winter_cold --plants wood --out $TMPDIR/f4_wood_extra.jsonl",
-   "null": "TMPDIR=/root/work/tmp; export TMPDIR; python3 /root/rerun-D0-2/wrap.py max_gap_obj=max_flat_gap_obj 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f4_dhw_continuation.py --profiles winter_typical,winter_extreme,flat --weathers winter_cold --plants plain,valve-storage --out $TMPDIR/f4_dhw_cont_clean.jsonl'",
+   "run": "TMPDIR=$HOME/work/tmp; export TMPDIR; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f4_dhw_continuation.py --profiles winter_narrow,winter_moderate,flat --weathers winter_cold --plants wood --out $TMPDIR/f4_wood_extra.jsonl",
+   "null": "TMPDIR=$HOME/work/tmp; export TMPDIR; python3 $HOME/rerun-D0-2/wrap.py max_gap_obj=max_flat_gap_obj 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f4_dhw_continuation.py --profiles winter_typical,winter_extreme,flat --weathers winter_cold --plants plain,valve-storage --out $TMPDIR/f4_dhw_cont_clean.jsonl'",
    "metric": "max_gap_obj",
    "tolerance": "±0.02"
   }

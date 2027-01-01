@@ -19,7 +19,7 @@
    "max_flat_gap_obj": "0.007287",
    "max_pert_residual": "0.000000",
    "loo_min_sum": "0.172728",
-   "out_path": "/root/work/tmp/f2_open_clean.jsonl",
+   "out_path": "$HOME/work/tmp/f2_open_clean.jsonl",
    "wall_s": "134.340",
    "cpu_s": "132.512",
    "swapins": "0"

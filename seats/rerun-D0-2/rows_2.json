@@ -24,7 +24,7 @@
    "loo_mean_drop_best": "0.207628",
    "flat_max_gap_obj": "0.000000",
    "step0_differs_among_hits": "10",
-   "out_path": "/root/work/tmp/f1_hold_6h_clean.jsonl",
+   "out_path": "$HOME/work/tmp/f1_hold_6h_clean.jsonl",
    "wall_s": "86.020",
    "cpu_s": "76.371",
    "swapins": "0"

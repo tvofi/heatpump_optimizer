@@ -16,7 +16,7 @@
    "max_gap_pct": "0.0304",
    "max_gap_cell": "winter_narrow/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h",
    "max_flat_gap_obj": "0.012100",
-   "out_path": "/root/work/tmp/f3_quick.jsonl",
+   "out_path": "$HOME/work/tmp/f3_quick.jsonl",
    "wall_s": "22.624",
    "cpu_s": "22.204",
    "swapins": "0"
