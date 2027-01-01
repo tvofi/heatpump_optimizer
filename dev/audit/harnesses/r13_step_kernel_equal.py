@@ -14,6 +14,8 @@ wood tank (separate and joined) and with hot water. Each runs, in both trees:
   plan   a solved plan of 8 quarters with hot water (the hot-water houses)
 
 RESULT moved_<part>: houses with any float that differs, by its hex. 0 wanted of a pure refactor.
+RESULT capped_colder, capped_warmer: K, the most any floor's temperature at any step of the capped walk is below, and above, the base's.
+RESULT capped_less_heat: kWh, the most any house's emitters gave less over the capped walk.
 RESULT seen_nudge: houses that move when the slab transfer and the losses are one part in 1e12 larger;
 0 would mean the comparison sees nothing.
 
@@ -104,7 +106,7 @@ def measure(rows, nudge):
     from profiles import solve_inputs
 
     def told(state):
-        return None if state is None else [getattr(state, f.name) for f in fields(state)]
+        return None if state is None else {f.name: getattr(state, f.name) for f in fields(state)}
 
     def flat(value):
         if isinstance(value, dict):
@@ -171,6 +173,12 @@ def taken(tree, nudge=0.0, parts=2):
     return rows
 
 
+def rooms_and_heat(walk):
+    """The capped walk's floor temperatures, step by step, and the heat its emitters gave, kWh. ``walk`` holds five values a step."""
+    names = ("room_temperature", "upper_floor_temperature", "lower_floor_temperature")
+    return ([float.fromhex(state[name]) for state in walk[::5] for name in names], sum(map(float.fromhex, walk[4::5])))
+
+
 def main():
     ask = argparse.ArgumentParser()
     ask.add_argument("--before")
@@ -191,6 +199,11 @@ def main():
     print(f"RESULT houses={len(after)} count")
     for part in PARTS:
         print(f"RESULT moved_{part}={len(moved[part])} of {sum(part in got for got in after.values())} count")
+    capped = [(rooms_and_heat(before[name]["capped"]), rooms_and_heat(got["capped"])) for name, got in after.items() if "capped" in got]
+    gaps = [b - a for (rooms, _), (now, _) in capped for a, b in zip(rooms, now, strict=True)]
+    print(f"RESULT capped_colder={max(0.0, -min(gaps)):.4f} K")
+    print(f"RESULT capped_warmer={max(gaps):.4f} K")
+    print(f"RESULT capped_less_heat={max(0.0, max(was - now for (_, was), (_, now) in capped)):.4f} kWh")
     print(f"RESULT seen_nudge={sum(nudged[name] != after[name] for name in after)} count")
 
 
