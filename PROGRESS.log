@@ -97,3 +97,4 @@
 1798813355 HB load 0.31; s6 ended rc=0 lines=8 last=| D11-s6-06 | vacuous |  | 1 | by-hand | to_zero | 0 | moved | False | by-hand |; s7a ended rc=0 lines=6 last=| D11-s7-05 | unnoticed |  | 20 | by-hand | to_zero |  | by-hand |  | by-hand | ; s7c running 0m lines=0 last=
 1798813385 HB waits for done-never
 1798813429 HB load 4.65; s6 ended rc=0 lines=8 last=| D11-s6-06 | vacuous |  | 1 | by-hand | to_zero | 0 | moved | False | by-hand |; s7a ended rc=0 lines=6 last=| D11-s7-05 | unnoticed |  | 20 | by-hand | to_zero |  | by-hand |  | by-hand | ; s7c running 1m lines=0 last=
+1798813657 HB alive
