@@ -30,7 +30,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
-from .entity import KeyedHeatPumpOptimizerEntity, PayloadFlagMixin
+from .entity import KeyedHeatPumpOptimizerEntity, payload_gate
 from . import plan_rows
 from .payload import Payload
 from .const import finite_float
@@ -294,7 +294,7 @@ class AwayModeBinarySensor(_OptimizerBinarySensorBase):
         }
 
 
-class WoodCheaperBinarySensor(PayloadFlagMixin, _OptimizerBinarySensorBase):
+class WoodCheaperBinarySensor(_OptimizerBinarySensorBase):
     # The wood furnace is an options-page opt-in most installs never turn
     # on; the comparison is unavailable without it, so disabled rather than
     # shipped dead (#1335), with the advisor twin on the same gate.
@@ -306,7 +306,7 @@ class WoodCheaperBinarySensor(PayloadFlagMixin, _OptimizerBinarySensorBase):
     ) -> None:
         super().__init__(coordinator, entry, "wood_cheaper", "wood_cheaper")
 
-    _available_flag = ("wood_fuel", "ready")
+    _gates = (payload_gate("wood_furnace", "wood_fuel", "ready"),)
 
     @property
     def is_on(self) -> bool:

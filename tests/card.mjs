@@ -13792,32 +13792,46 @@ check("without an indoor reading the corner now label is absent",
   const pHeat = pillOf(build(withPlan(idle(), "dhw", { attributes: { active_now: true } })));
   check("UI-3 pill: a plan step active now reads heating",
     !!pHeat && pHeat.key === "heating" && pHeat.tone === "ok", JSON.stringify(pHeat));
-  const staleStates = { ...idle(), [LAST_ID]: { state: iso(FROZEN - 4 * 3600e3), attributes: {} } };
+  // The verdict is the integration's, published beside the stamp: the card
+  // computes none, whatever age or reload stamp it could read one from (#5400).
+  const solved = (minutes, attributes) => ({ ...idle(), [LAST_ID]: { state: iso(FROZEN - minutes * 60e3), attributes } });
+  const staleStates = solved(240, { plan_stale: true, plan_stale_limit_minutes: 90 });
   const pStale = pillOf(build(staleStates));
-  check("UI-3 pill: a plan last solved 4 h ago, past max(3 x 30 min, 90 min), reads stale",
-    !!pStale && pStale.key === "stale" && pStale.tone === "warn", JSON.stringify(pStale));
-  // A 20 min solve interval puts three intervals at 60 min, under the floor:
-  // 80 min old is inside the 90 min floor and must not read stale.
-  const freshStates = { ...idle(), [LAST_ID]: { state: iso(FROZEN - 80 * 60e3), attributes: {} },
-    [NEXT_ID]: { state: iso(FROZEN + 10 * 60e3), last_changed: iso(FROZEN - 10 * 60e3), attributes: {} } };
-  const pFresh = pillOf(build(freshStates));
-  check("UI-3 pill: a plan solved 80 min ago is inside the 90 min floor, not stale",
-    !!pFresh && pFresh.key === "idle", JSON.stringify(pFresh));
-  // A 120 min solve interval, read off next_optimization, lifts the limit
-  // to 360 min, so the same 4 h age is no longer stale.
-  const slowStates = { ...staleStates, [NEXT_ID]: { state: iso(FROZEN + 60 * 60e3),
-    last_changed: iso(FROZEN - 60 * 60e3), attributes: {} } };
+  check("UI-3 pill: a plan the integration calls too old reads stale, naming its limit",
+    !!pStale && pStale.key === "stale" && pStale.tone === "warn" && pStale.title.includes("more than 90 min"), JSON.stringify(pStale));
+  const slowStates = { ...solved(170, { plan_stale: false, plan_stale_limit_minutes: 180 }),
+    [NEXT_ID]: { state: iso(FROZEN - 110 * 60e3), last_changed: iso(FROZEN - 120 * 60e3), attributes: {} } };
   const pSlow = pillOf(build(slowStates));
-  check("UI-3 pill: the stale limit scales with the published solve interval",
+  check("#5400 pill: a 170 min old plan under a 180 min limit is not stale after a reload moved the next-solve stamp",
     !!pSlow && pSlow.key === "idle", JSON.stringify(pSlow));
   const halfStates = withPlan(idle(), "space", { state: "no plan" });
   const pHalf = pillOf(build(halfStates));
   check("UI-3 pill: one plan sensor still planning is not fallback",
     !!pHalf && pHalf.key === "idle", JSON.stringify(pHalf));
-  const fbStates = withPlan(withPlan(staleStates, "space", { state: "no plan" }), "dhw", { state: "no plan" });
+  const noPlans = (states) => withPlan(withPlan(states, "space", { state: "no plan" }), "dhw", { state: "no plan" });
+  const fbStates = noPlans(idle());
   const pFb = pillOf(build(fbStates));
-  check("UI-3 pill: no plan on either sensor reads fallback, ahead of stale",
+  check("UI-3 pill: no plan on either sensor reads fallback",
     !!pFb && pFb.key === "fallback" && pFb.tone === "crit", JSON.stringify(pFb));
+  const pDropped = pillOf(build(noPlans(staleStates)));
+  check("#5141 pill: plans dropped for being too old read stale, not that none was made",
+    !!pDropped && pDropped.key === "stale" && pDropped.tone === "warn", JSON.stringify(pDropped));
+  const emptyPlans = (states) => {
+    const out = noPlans(states);
+    for (const id of [DEFAULT_SPACE, DEFAULT_DHW]) out[id] = { ...out[id], attributes: { ...out[id].attributes, forecast: [], slots: [] } };
+    return out;
+  };
+  const empties = [staleStates, idle()].map((states) => {
+    const card = build(emptyPlans(states));
+    card._onCardClick({});
+    card.dialog.page = "plan";
+    card._render();
+    return dumpOf(card);
+  });
+  check("#5141: with the plan too old the card says so, on its face and on the plan page; null: a card waiting for its first plan does not",
+    empties[0].split("No new plan in more than 90 min").length > 2 && !empties[0].includes("No plan data available yet.")
+    && !empties[1].includes("No new plan in more than") && empties[1].includes("No plan data available yet."),
+    String(empties.map((e) => e.split("No new plan in more than").length)));
   const until = new Date(FROZEN + 2 * 3600e3);
   const manStates = withPlan(fbStates, "space",
     { attributes: { manual_override: { active: true, expires_at: until.toISOString() } } });
@@ -16197,7 +16211,7 @@ check("without an indoor reading the corner now label is absent",
     return at >= 0 && /_attr_entity_registry_enabled_default = False/.test(sensorPy.slice(at, next < 0 ? undefined : next));
   };
   const optClass = { wood: "WoodBurnAdvisorSensor", fuse: "MonthlyPeakSensor", frequency: "FrequencyAdvisorSensor" };
-  const optInIds = Object.keys(fn("ADVISOR_OPT_IN"));
+  const optInIds = Object.keys(fn("ADVISOR_OPT_IN")).filter((id) => optClass[id]);
   const optBad = [];
   for (const id of optInIds) if (!offByDefault(optClass[id])) optBad.push(`${id}: ${optClass[id]} is not disabled by default`);
   for (const lang of langs) {
@@ -16218,6 +16232,26 @@ check("without an indoor reading the corner now label is absent",
       if (row.includes(note) !== optInIds.includes(id)) optBad.push(`${lang} ${id}: note ${row.includes(note)}`);
     }
   }
+  // The valve's sensor comes with the valve: a row only where there is one and its sensor is off (#5128).
+  const valveBad = [];
+  for (const lang of langs) for (const [mode, sensor, want] of [["manual", false, true], ["manual", true, false], ["none", false, false], [undefined, false, false]]) {
+    const c = new Card();
+    c.setConfig({ type: "custom:heatpump-optimizer-card" });
+    const st = inboxStates();
+    const valveId = `${ADVISOR_PFX}_valve_target_recommendation`;
+    if (sensor) st[valveId] = { state: "23", attributes: { configured_target: 23, unit_of_measurement: "°C" } };
+    else delete st[valveId];
+    st[DEFAULT_SPACE] = { ...st[DEFAULT_SPACE], attributes: { ...st[DEFAULT_SPACE].attributes,
+      setup_topology: { ...(st[DEFAULT_SPACE].attributes.setup_topology || {}), valve_mode: mode } } };
+    c.hass = { states: st, language: lang, callService: async () => {} };
+    c._onCardClick({});
+    c.dialog.page = "advisor";
+    c._render();
+    const row = collect(c.shadowRoot).join("\n").split('class="fact-inbox-row').find((r) => r.includes(fn("esc")(tbl[lang]["advisor.optin_valve"])));
+    if (!!row !== want || (row && !row.includes(fn("esc")(tbl[lang]["advisor.optin_sensor_disabled"])))) valveBad.push(`${lang} ${mode} ${sensor}: ${!!row}`);
+  }
+  check("#5128: a mixing valve whose sensor was turned off gets a row that says so, in every card language; null: no row with the sensor on or without a valve",
+    valveBad.length === 0, valveBad.join("; "));
   check("user text: an opt-in advisor whose sensor is off by default says to enable it, in every card language",
     optInIds.length === 3 && optBad.length === 0, optBad.join("; "));
   build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true)); // back to English

@@ -660,8 +660,10 @@ INVENTORY: dict[str, Entry] = {
     ),
     "homeassistant.helpers.entity_registry.EntityRegistry": S(
         "a dict of entries plus a test-facing add(); upstream's creation path, "
-        "with its unique-id collision handling, is not mimicked",
-        absent=("async_get_or_create", "async_update_entity"),
+        "with its unique-id collision handling, is not mimicked. "
+        "async_update_entity takes disabled_by alone, and fires no registry event: "
+        "upstream's enabling one schedules a reload of the entry",
+        absent=("async_get_or_create",),
     ),
     "homeassistant.helpers.entity_registry.async_get": U(
         "one registry per hass, created on first use and stored on hass.data. "

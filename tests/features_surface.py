@@ -15771,13 +15771,14 @@ R.check(
     _p14_same == [True] * 5 + [False] * 9, f"{_p14_same}",
 )
 _p14_slots = {slot: _p14_hc.commanded({slot: "x/y"}) for slot in _p14_ent.ECL110_TOPIC_SLOTS}
-_p14_shown = [_p14_ent.published_displace({"ecl110_displace": 2.0, "ecl110_effective_displace": 1.5}, cfg, *key)
-              for cfg in ({_p14_c.CONF_ECL110_COMMAND_TOPIC: "x/y"}, {_p14_c.CONF_ECL110_STATE_TOPIC: "x/y"})
-              for key in ((), ("ecl110_effective_displace",))]
+_p14_shown = [show({"ecl110_displace": 2.0, "ecl110_effective_displace": 1.5}, cfg)
+              for cfg in ({_p14_c.CONF_ECL110_COMMAND_TOPIC: "x/y"}, {_p14_c.CONF_ECL110_STATE_TOPIC: "x/y"}, {})
+              for show in (_p14_ent.published_displace, _p14_ent.published_effective_displace)]
 R.check(
-    "each heat-curve output alone commands the displace, and both displacements show; null: the state topic does neither",
+    "each heat-curve output alone commands the displace, and both displacements show; the state topic shows what it "
+    "reports and commands nothing (#5129); null: no topic shows neither",
     _p14_slots == {slot: slot != _p14_c.CONF_ECL110_STATE_TOPIC for slot in _p14_slots} and len(_p14_slots) == 4
-    and _p14_shown == [2.0, 1.5, None, None],
+    and _p14_shown == [2.0, 1.5, None, 1.5, None, None],
     f"{_p14_slots} {_p14_shown}",
 )
 _p14_fix = _p14_ec.stored_repairs({

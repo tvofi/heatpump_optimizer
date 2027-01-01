@@ -32,8 +32,8 @@ from .const import (
 )
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, commanded_power_kw, publish_then_refresh
-from .entity import dhw_setpoint, effective_outdoor, live_mode, payload_number, published_displace, zone_setpoint_attributes
-from .entity import PayloadFlagMixin
+from .entity import INDOOR_READING, dhw_setpoint, effective_outdoor, live_mode, payload_number, plan_too_old, zone_setpoint_attributes
+from .entity import published_displace, published_effective_displace
 from .entry_config import EntryConfig
 
 _LOGGER = logging.getLogger(__name__)
@@ -49,15 +49,14 @@ PARALLEL_UPDATES = 1
 # temperatures shown only where something measured them, and the plan's own.
 _PUBLISHED_AS_IS: dict[str, Any] = {
     "current_price": None,
-    "predicted_savings": None,
-    "savings_percentage": None,
     "optimization_status": None,
     "ecl110_command_topic": None,
     "two_zone_enabled": False,
     "dhw_enabled": False,
     "dhw_heating_active": False,
-    "dhw_heating_cost": 0.0,
 }
+# The plan's own figures: ``None`` once it is too old, as their sensors are unavailable.
+_PLAN_FIGURES: dict[str, Any] = {"predicted_savings": None, "savings_percentage": None, "dhw_heating_cost": 0.0}
 _MEASURED_TEMPERATURES = (
     "slab_temperature", "upper_floor_temperature", "lower_floor_temperature",
     "floor_return_temperature", "dhw_temperature",
@@ -90,7 +89,7 @@ async def async_setup_entry(
     async_add_entities([HeatPumpOptimizerClimate(coordinator, entry)])
 
 
-class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, ClimateEntity):
+class HeatPumpOptimizerClimate(HeatPumpOptimizerEntity, ClimateEntity):
     """Climate entity for the Heat Pump Optimizer."""
 
     # The device's main feature: a device-named entity (name None) takes the
@@ -138,12 +137,9 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
         self._attr_min_temp = config.min_temperature
         self._attr_max_temp = config.max_temperature
 
-    # Unavailable while the indoor thermometer has not read.
-    # ``native_current_temperature`` used to return ``ThermalState.room_temperature``
-    # (21.0 °C) on a default install with no indoor entity, and the climate
-    # entity stayed available, so the thermostat card published that
-    # constructor default as a measurement (A3(e)).
-    _available_flag = ("reading_ok", "upper_floor_temperature")
+    # Unavailable while the indoor thermometer has not read: the constructor
+    # default (21.0 °C) is not a measurement the thermostat card may show (A3(e)).
+    _gates = (INDOOR_READING,)
 
     @property
     def native_current_temperature(self) -> float | None:
@@ -234,7 +230,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             "recommended_power_kw": commanded_power_kw(action),
             "heat_pump_on": action.get("heat_pump_on"),
             "ecl110_displace": published_displace(data, config),
-            "ecl110_effective_displace": published_displace(data, config, "ecl110_effective_displace"),
+            "ecl110_effective_displace": published_effective_displace(data, config),
             "outdoor_temperature": effective_outdoor(data)[0],
             "solar_heat_gain_kw": data.get("solar_heat_gain"),
             "solar_radiation_wm2": data.get("solar_radiation"),
@@ -243,6 +239,8 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
         }
         for key, absent in _PUBLISHED_AS_IS.items():
             attrs[key] = data.get(key, absent)
+        for key, absent in _PLAN_FIGURES.items():
+            attrs[key] = None if plan_too_old(data) else data.get(key, absent)
         for key in _MEASURED_TEMPERATURES:
             attrs[key] = self._measured(key)
         predictive = data.get("predictive_info", {})

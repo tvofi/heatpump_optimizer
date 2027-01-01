@@ -42,14 +42,13 @@ from .const import (
 from .coordinator import (
     HeatPumpOptimizerConfigEntry,
     HeatPumpOptimizerCoordinator,
+    plan_stale_limit_minutes,
     predicted_next_room_temp,
 )
-from .entity import ConfiguredInputMixin as _ConfiguredInputMixin
-from .entity import DHWEntityMixin as _DHWEntityMixin
+from .entity import HOT_WATER, INDOOR_READING, PLAN_IN_FORCE, Gate, enable_opened, input_gate, payload_gate, plan_too_old, reading_gate
 from .entity import HeatPumpOptimizerEntity, action_mode, commanded_power_kw
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
-from .entity import ECL110_TOPIC_SLOTS, published_displace
-from .entity import PayloadFlagMixin
+from .entity import ECL110_TOPIC_SLOTS, published_displace, published_effective_displace
 from .emitters import slabs
 from .entry_config import EntryConfig
 from .heat_curve import COMMAND_SLOTS
@@ -143,47 +142,6 @@ def _sensor_advisor_attribute(coordinator: Any) -> dict[str, Any]:
     """
     ranking = (coordinator.data or {}).get("sensor_advisor")
     return {"sensor_advisor": ranking} if ranking else {}
-
-
-def _reading_ok(coordinator: Any, key: str) -> bool:
-    """Whether the input behind a published temperature actually read OK.
-
-    The coordinator publishes one ``reading_ok`` map per cycle. A missing key
-    is ``False``: an entity that cannot find its own freshness answer must not
-    fall back to claiming the number is good.
-    """
-    data = getattr(coordinator, "data", None) or {}
-    flags = data.get("reading_ok") or {}
-    return bool(flags.get(key))
-
-
-class _MeasuredStoreMixin(_SensorMixinBase):
-    """A thermal-battery entity, gated on at least one store being sensed.
-
-    The battery view is assembled entirely from `ThermalState`: the house
-    from the indoor thermometer, the slab from the floor return, the two
-    tanks from their probes. A field there is overwritten only when its
-    entity read OK, so on an install with **no thermometer at all** -- which
-    is what the shipping config flow produces when every form is submitted
-    untouched, all six probe fields being `vol.Optional` -- state of charge
-    and stored energy are computed from 55/40/22/21 °C and published as a
-    `BATTERY` percentage and an `ENERGY_STORAGE` kWh, both `MEASUREMENT`, so
-    Home Assistant writes long-term statistics rows that survive the recorder
-    purge for a number nothing measured.
-
-    The threshold is deliberately "at least one": an install with only an
-    indoor thermometer -- the common one -- keeps the entity and every figure
-    in it unchanged, because the house is the largest store and it is then
-    genuinely sensed. Only the install where nothing at all is measured loses
-    it, and that is exactly the case where there is nothing to report.
-    """
-
-    @property
-    def available(self) -> bool:
-        battery = (getattr(self.coordinator, "data", None) or {}).get(
-            "battery"
-        ) or {}
-        return bool(super().available and battery.get("measured_components"))
 
 
 async def async_setup_entry(
@@ -286,6 +244,7 @@ async def async_setup_entry(
     if hybrid_source.configured(coordinator.effective_config):
         entities.append(HybridSourceSensor(coordinator, entry))
 
+    enable_opened(hass, entities)
     async_add_entities(entities)
 
 
@@ -328,34 +287,43 @@ class HeatPumpOptimizerSensorBase(HeatPumpOptimizerEntity, SensorEntity):
             return new + unit[len(old):]
         return unit
 
+    def _evidence_attributes(
+        self,
+        block: Literal["accuracy", "contract_comparison", "freq_control"],
+        report_key: Literal["last_diagnosis", "monthly_report"] | None = None,
+    ) -> dict[str, Any]:
+        """The payload ``block``, ``waiting_for``, and at most one ``insight`` report.
 
-class _MeasuredTemperatureMixin(_SensorMixinBase):
-    """A published temperature that is real only while its input reads OK.
+        The report rides on the sensor whose evidence it explains, and only
+        when one exists; ``report_key`` None publishes none.
+        """
+        data = self._data()
+        attrs = dict(data.get(block, {}) or {})
+        attrs["waiting_for"] = self._missing()
+        if report_key is not None:
+            report = (data.get("insight") or {}).get(report_key)
+            if report:
+                attrs[report_key] = report
+        return attrs
 
-    ``ThermalState`` is a dataclass with constructor defaults: 55.0 °C for the
-    hot water tank, 40.0 °C for the buffer, 22.0 °C for the slab, 21.0 °C for
-    either floor. The coordinator overwrites a field only when the entity
-    behind it produced a usable value this cycle, so an install with no tank
-    thermometer published a rock-steady 55.0 °C — indistinguishable, in the
-    UI, in history and in an automation, from a tank that really is at 55.0 °C
-    and holding. The same number with the same unit and the same device class,
-    with nothing anywhere saying it is a constructor default.
 
-    Availability is the mechanism Home Assistant already has for "this entity
-    has nothing to report", and it is the one every consumer already handles:
-    the history chart breaks the line rather than drawing a flat one, the
-    recorder stops writing, and a template that checks ``is_state('unknown')``
-    or ``has_value`` sees the truth.
-    """
+#: The tank's own thermometer: hot water, the probe configured (#1542), and a reading.
+_TANK_THERMOMETER = (*HOT_WATER, input_gate(CONF_DHW_TEMP_ENTITY), reading_gate("dhw_temperature"))
 
-    #: Key in the coordinator's ``reading_ok`` map that produces this value.
-    _reading_key: str = ""
+_MEASURED_POWER = payload_gate("measured_power_entity", "measured_power_available")
 
-    @property
-    def available(self) -> bool:
-        return bool(
-            super().available and _reading_ok(self.coordinator, self._reading_key)
-        )
+#: The thermal battery is built from ``ThermalState``, whose constructor defaults stand
+#: where nothing is measured: at least one of its stores must be.
+_A_STORE_MEASURED = payload_gate("temperature_reading", "battery", "measured_components")
+
+#: The source is configured but its evidence has not arrived: unavailable with the
+#: reason the entity names, rather than an "Unknown" that reads as broken.
+_EVIDENCE = Gate(lambda entity: entity._evidence_missing())
+
+#: The recommendation is computed only for a throttling valve (#1644, D8-s3-61).
+_THROTTLING_VALVE = Gate(
+    lambda entity: None if valve_throttling(entity.coordinator) else "mixing_valve", configured=True
+)
 
 
 class _PayloadNumberMixin(_SensorMixinBase):
@@ -389,56 +357,6 @@ class _PayloadNumberMixin(_SensorMixinBase):
         if value is None or self._payload_digits is None:
             return value
         return round(value, self._payload_digits)
-
-
-class _WaitsForEvidenceMixin(_SensorMixinBase):
-    """An entity whose source is configured but whose evidence has not arrived.
-
-    Three sensors were available the moment their *source* existed and then
-    published ``None`` until their first sample landed — hours for the COP
-    baseline, a full billing month for the contract comparison. Home Assistant
-    renders that as "Unknown", which is the same thing it renders for a sensor
-    whose integration has thrown, so the honest state "I have not measured this
-    yet" was indistinguishable from "this is broken". Unavailable is the state
-    that means "nothing to report", and it is the one the recorder, the history
-    chart and ``has_value`` all already understand.
-
-    ``waiting_for`` names which of the several preconditions is the missing
-    one, as a stable machine-readable code. Home Assistant suppresses extra
-    state attributes while an entity is unavailable, so its reader is whoever
-    holds the entity object — the diagnostics dump, a test, the platform —
-    plus the state written on the cycle the evidence finally arrives; the
-    value is that the reason lives in one place and is named, instead of being
-    reconstructed from three unrelated keys of the published payload.
-    """
-
-    @property
-    def _waiting_for(self) -> str | None:
-        """The missing precondition, or ``None`` when there is none."""
-        raise NotImplementedError
-
-    @property
-    def available(self) -> bool:
-        return bool(super().available and self._waiting_for is None)
-
-    def _evidence_attributes(
-        self,
-        block: Literal["accuracy", "contract_comparison", "freq_control"],
-        report_key: Literal["last_diagnosis", "monthly_report"] | None = None,
-    ) -> dict[str, Any]:
-        """The payload ``block``, ``waiting_for``, and at most one ``insight`` report.
-
-        The report rides on the sensor whose evidence it explains, and only
-        when one exists; ``report_key`` None publishes none.
-        """
-        data = self._data()
-        attrs = dict(data.get(block, {}) or {})
-        attrs["waiting_for"] = self._waiting_for
-        if report_key is not None:
-            report = (data.get("insight") or {}).get(report_key)
-            if report:
-                attrs[report_key] = report
-        return attrs
 
 
 # ---------------------------------------------------------------------------
@@ -489,6 +407,7 @@ class OptimizationStatusSensor(HeatPumpOptimizerSensorBase):
 
 
 class PredictedSavingsSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
+    _gates = (PLAN_IN_FORCE,)
     # No MONETARY device class here or on the other horizon-money sensors
     # below: Home Assistant only accepts state class TOTAL for MONETARY, and
     # these are rolling predictions re-published every solve — MEASUREMENT is
@@ -514,6 +433,7 @@ class PredictedSavingsSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
 
 
 class MonthlySavingsSensor(HeatPumpOptimizerSensorBase):
+    _gates = (Gate(lambda entity: None if entity._rows() else savings_wait_reason([])),)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 2
     # R9-UX-6: 24 receipts are about 30 KB, over the recorder's 16 KB
@@ -536,10 +456,6 @@ class MonthlySavingsSensor(HeatPumpOptimizerSensorBase):
             if isinstance(row, dict) and row.get("estimated"):
                 return payload_number(row.get("savings_sek"))
         return None
-
-    @property
-    def available(self) -> bool:  # HA drops an unavailable entity's rows and receipts
-        return bool(super().available and self._rows())
 
     @property
     def _waiting_for(self) -> str | None:
@@ -573,6 +489,7 @@ class MonthlySavingsSensor(HeatPumpOptimizerSensorBase):
 
 
 class SavingsPercentageSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
+    _gates = (PLAN_IN_FORCE,)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_suggested_display_precision = 1
@@ -597,6 +514,7 @@ class SavingsPercentageSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
 
 
 class PredictedCostSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
+    _gates = (PLAN_IN_FORCE,)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 2
 
@@ -609,6 +527,7 @@ class PredictedCostSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
 
 
 class BaselineCostSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
+    _gates = (PLAN_IN_FORCE,)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 2
 
@@ -702,7 +621,7 @@ class CurrentCOPSensor(HeatPumpOptimizerSensorBase):
         return None
 
 
-class IndoorTempSensor(_PayloadNumberMixin, _MeasuredTemperatureMixin, HeatPumpOptimizerSensorBase):
+class IndoorTempSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """Indoor temperature — unavailable while the thermometer does not read.
 
     Without the reading the coordinator writes ``coordinator.house_level``'s
@@ -713,7 +632,7 @@ class IndoorTempSensor(_PayloadNumberMixin, _MeasuredTemperatureMixin, HeatPumpO
     the indoor thermometer.
     """
 
-    _reading_key = "upper_floor_temperature"
+    _gates = (INDOOR_READING,)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_device_class = SensorDeviceClass.TEMPERATURE
@@ -868,9 +787,7 @@ class SolarIrradianceSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
         return attrs
 
 
-class SlabTempSensor(
-    _PayloadNumberMixin, _ConfiguredInputMixin, _MeasuredTemperatureMixin, HeatPumpOptimizerSensorBase
-):
+class SlabTempSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """The modelled slab temperature, while there is something modelling it.
 
     The slab is never measured. It is integrated forward from the floor
@@ -880,14 +797,11 @@ class SlabTempSensor(
     is the 22.0 °C the dataclass would have given anyway.
     """
 
-    _reading_key = "slab_temperature"
+    _gates = (input_gate(CONF_FLOOR_RETURN_TEMP_ENTITY), reading_gate("slab_temperature"))
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_device_class = SensorDeviceClass.TEMPERATURE
     _attr_suggested_display_precision = 1
-    # Integrated from the floor-return probe, which the shipping config flow
-    # leaves empty: off by default without it (#1335), on with it.
-    _input_slots = (CONF_FLOOR_RETURN_TEMP_ENTITY,)
 
     _payload_path = ("slab_temperature",)
     _payload_digits = 1
@@ -934,6 +848,17 @@ class LastOptimizationSensor(HeatPumpOptimizerSensorBase):
             return _as_datetime(self.coordinator.data.get("last_optimization"))
         return None
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Whether that plan is too old to use, and the age, in minutes, that makes one so.
+
+        Read by the card beside the stamp: this sensor answers while every plan entity is shut.
+        """
+        return {
+            "plan_stale": plan_too_old(self._data()),
+            "plan_stale_limit_minutes": plan_stale_limit_minutes(self.coordinator.effective_config),
+        }
+
 
 class HeatPumpActionSensor(HeatPumpOptimizerSensorBase):
     _attr_device_class = SensorDeviceClass.ENUM
@@ -971,6 +896,7 @@ class DutyStepSensor(HeatPumpOptimizerSensorBase):
     A day of rows as an attribute would near the recorder's 16 KiB cap. Written on
     the arbiter's close signal, never the cycle's; unavailable until a row has closed."""
 
+    _gates = (Gate(lambda entity: None if entity._log else "first_duty_step"),)
     # See OptimizationModeSensor: the options are the ledger's own verdicts.
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = list(duty_ledger.VERDICTS)
@@ -988,10 +914,6 @@ class DutyStepSensor(HeatPumpOptimizerSensorBase):
         return pump_arbiter.state_for(self.coordinator).log
 
     @property
-    def available(self) -> bool:
-        return bool(super().available and self._log)
-
-    @property
     def native_value(self) -> str | None:
         return str(self._log[-1]["verdict"]) if self._log else None
 
@@ -1003,13 +925,10 @@ class DutyStepSensor(HeatPumpOptimizerSensorBase):
 
 class HybridSourceSensor(HeatPumpOptimizerSensorBase):
     """Status and diagnostics of the hybrid second heat source (#4001)."""
+    _gates = (Gate(lambda entity: None if isinstance(entity._data().get("hybrid_source"), Mapping) else "first_refresh"),)
     _attr_device_class, _attr_entity_category = SensorDeviceClass.ENUM, EntityCategory.DIAGNOSTIC
     _attr_options, _key, _attr_translation_key = list(hybrid_source.STATES), "hybrid_source", "hybrid_source"
     _unrecorded_attributes = frozenset({"pump_heat_cost", "cheaper_steps", "step_cheaper"})
-
-    @property
-    def available(self) -> bool:
-        return bool(super().available and isinstance(self._data().get("hybrid_source"), Mapping))
 
     @property
     def native_value(self) -> str | None:
@@ -1037,6 +956,7 @@ class ScheduleSensor(HeatPumpOptimizerSensorBase):
     removing rather than adding.
     """
 
+    _gates = (PLAN_IN_FORCE,)
     # The plan sensors are the product view of the same answer and stay
     # primary (#179).
     _attr_entity_category = EntityCategory.DIAGNOSTIC
@@ -1075,6 +995,7 @@ class ScheduleStepsSensor(HeatPumpOptimizerSensorBase):
     missing was an integer a template can read, not a history.
     """
 
+    _gates = (PLAN_IN_FORCE,)
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _key, _attr_translation_key = "schedule_steps", "optimization_schedule_steps"
 
@@ -1090,7 +1011,7 @@ class ScheduleStepsSensor(HeatPumpOptimizerSensorBase):
 # ---------------------------------------------------------------------------
 
 
-class UpperFloorTempSensor(_PayloadNumberMixin, _MeasuredTemperatureMixin, HeatPumpOptimizerSensorBase):
+class UpperFloorTempSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """The upper zone's temperature — which is the indoor thermometer.
 
     There is no separate upper-floor input. The coordinator sets
@@ -1120,7 +1041,7 @@ class UpperFloorTempSensor(_PayloadNumberMixin, _MeasuredTemperatureMixin, HeatP
     and ``source`` above still names what a re-enabled card is reading.
     """
 
-    _reading_key = "upper_floor_temperature"
+    _gates = (INDOOR_READING,)
     # #1669: the duplicate ships off until the user asks for it.
     _attr_entity_registry_enabled_default = False
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -1139,9 +1060,7 @@ class UpperFloorTempSensor(_PayloadNumberMixin, _MeasuredTemperatureMixin, HeatP
         return {"source": "indoor_temperature"}
 
 
-class LowerFloorTempSensor(
-    _PayloadNumberMixin, _ConfiguredInputMixin, _MeasuredTemperatureMixin, HeatPumpOptimizerSensorBase
-):
+class LowerFloorTempSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """The lower zone's temperature, when a thermometer reports it.
 
     With no lower-floor sensor the coordinator falls back to the room
@@ -1152,37 +1071,29 @@ class LowerFloorTempSensor(
     label, and it tracks upstairs exactly.
     """
 
-    _reading_key = "lower_floor_temperature"
+    _gates = (input_gate(CONF_LOWER_FLOOR_TEMP_ENTITY), reading_gate("lower_floor_temperature"))
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_device_class = SensorDeviceClass.TEMPERATURE
     _attr_suggested_display_precision = 1
-    # The lower-floor probe is an optional field the shipping config flow
-    # leaves empty: off by default without it (#1335), on with it.
-    _input_slots = (CONF_LOWER_FLOOR_TEMP_ENTITY,)
 
     _payload_path = ("lower_floor_temperature",)
     _payload_digits = 1
     _key, _attr_translation_key = "lower_floor_temp", "lower_floor_temperature"
 
 
-class FloorReturnTempSensor(
-    _PayloadNumberMixin, _ConfiguredInputMixin, _MeasuredTemperatureMixin, HeatPumpOptimizerSensorBase
-):
+class FloorReturnTempSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """The floor heating return temperature, straight from the sensor.
 
     ``_floor_return_temp`` clears with the reading, so a sensor that dies
     mid-winter leaves this entity unavailable, never on its last temperature.
     """
 
-    _reading_key = "floor_return_temperature"
+    _gates = (input_gate(CONF_FLOOR_RETURN_TEMP_ENTITY), reading_gate("floor_return_temperature"))
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_device_class = SensorDeviceClass.TEMPERATURE
     _attr_suggested_display_precision = 1
-    # The floor-return probe is an optional field the shipping config flow
-    # leaves empty: off by default without it (#1335), on with it.
-    _input_slots = (CONF_FLOOR_RETURN_TEMP_ENTITY,)
 
     _payload_path = ("floor_return_temperature",)
     _payload_digits = 1
@@ -1213,9 +1124,7 @@ class SolarHeatGainSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
         return {}
 
 
-class BufferTankTempSensor(
-    _PayloadNumberMixin, _ConfiguredInputMixin, _MeasuredTemperatureMixin, HeatPumpOptimizerSensorBase
-):
+class BufferTankTempSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """The buffer tank temperature, while a sensor is reporting it.
 
     The buffer tank probe is optional and most installs do not have one.
@@ -1224,14 +1133,11 @@ class BufferTankTempSensor(
     install — a tank that never charges, never cools and never drifts.
     """
 
-    _reading_key = "buffer_tank_temperature"
+    _gates = (input_gate(CONF_BUFFER_TANK_TEMP_ENTITY), reading_gate("buffer_tank_temperature"))
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_device_class = SensorDeviceClass.TEMPERATURE
     _attr_suggested_display_precision = 1
-    # The buffer tank probe is optional and most installs do not have one
-    # (own docstring above): off by default without it (#1335), on with it.
-    _input_slots = (CONF_BUFFER_TANK_TEMP_ENTITY,)
 
     _payload_path = ("buffer_tank_temperature",)
     _payload_digits = 1
@@ -1243,9 +1149,7 @@ class BufferTankTempSensor(
 # ---------------------------------------------------------------------------
 
 
-class DHWTemperatureSensor(
-    _PayloadNumberMixin, _DHWEntityMixin, _MeasuredTemperatureMixin, HeatPumpOptimizerSensorBase
-):
+class DHWTemperatureSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """The hot water tank temperature, while a thermometer reports it.
 
     Without a tank sensor this published 55.0 °C — ``ThermalState``'s
@@ -1254,15 +1158,11 @@ class DHWTemperatureSensor(
     constants because it is the one a user is most likely to believe.
     """
 
-    _reading_key = "dhw_temperature"
+    _gates = _TANK_THERMOMETER
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_device_class = SensorDeviceClass.TEMPERATURE
     _attr_suggested_display_precision = 1
-    # Hot water is on from the tank volume alone, but the tank thermometer
-    # is an optional probe most installs never configure: off by default
-    # without it (#1335), on once it is configured (#1542).
-    _dhw_probe_slot = CONF_DHW_TEMP_ENTITY
 
     _payload_path = ("dhw_temperature",)
     _payload_digits = 1
@@ -1294,9 +1194,10 @@ class DHWTemperatureSensor(
         return {}
 
 
-class DHWScheduleSensor(_DHWEntityMixin, HeatPumpOptimizerSensorBase):
+class DHWScheduleSensor(HeatPumpOptimizerSensorBase):
     """Sensor showing the planned DHW heating schedule for the next 24 hours."""
 
+    _gates = (*HOT_WATER, PLAN_IN_FORCE)
     # Superseded plans are of no interest; see ScheduleSensor.
     _unrecorded_attributes = frozenset({"dhw_schedule"})
     _key, _attr_translation_key = "dhw_schedule", "dhw_heating_schedule"
@@ -1316,7 +1217,8 @@ class DHWScheduleSensor(_DHWEntityMixin, HeatPumpOptimizerSensorBase):
                 if not (isinstance(plan, dict) and isinstance(plan.get("slots"), list)):
                     return None
                 periods = len(plan["slots"])
-                return f"{periods} heating period{'s' if periods != 1 else ''}"
+                if periods:
+                    return f"{periods} heating period{'s' if periods != 1 else ''}"
             return "no schedule"
         return "no schedule"
 
@@ -1342,9 +1244,10 @@ class DHWScheduleSensor(_DHWEntityMixin, HeatPumpOptimizerSensorBase):
         return {}
 
 
-class DHWHeatingCostSensor(_PayloadNumberMixin, _DHWEntityMixin, HeatPumpOptimizerSensorBase):
+class DHWHeatingCostSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """Sensor showing the estimated DHW heating cost."""
 
+    _gates = (*HOT_WATER, PLAN_IN_FORCE)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 2
 
@@ -1433,15 +1336,14 @@ class PredictiveInsightSensor(HeatPumpOptimizerSensorBase):
         return {}
 
 
-class ECL110DisplaceSensor(_PayloadNumberMixin, _ConfiguredInputMixin, HeatPumpOptimizerSensorBase):
+class ECL110DisplaceSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """Current ECL110 displace command value."""
 
+    _gates = (input_gate(*COMMAND_SLOTS),)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_device_class = _TEMPERATURE_DELTA
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_suggested_display_precision = 1
-    # Opt-in output: unavailable unless a command topic or curve entity is configured (#1302, #4589).
-    _input_slots = COMMAND_SLOTS
     # Diagnostic like every other opt-in hardware advisory here (the
     # frequency advisor, the valve target): an opt-in path's readout belongs
     # with the machinery, not the headline (#177).
@@ -1452,20 +1354,22 @@ class ECL110DisplaceSensor(_PayloadNumberMixin, _ConfiguredInputMixin, HeatPumpO
     _key, _attr_translation_key = "ecl110_displace", "ecl110_displace"
 
 
-class ECL110EffectiveDisplaceSensor(_PayloadNumberMixin, _ConfiguredInputMixin, HeatPumpOptimizerSensorBase):
+class ECL110EffectiveDisplaceSensor(HeatPumpOptimizerSensorBase):
     """Modeled effective displace after ECL110 PI/PID dynamics."""
 
+    _gates = (input_gate(*ECL110_TOPIC_SLOTS),)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_device_class = _TEMPERATURE_DELTA
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_suggested_display_precision = 1
-    # Same opt-in hardware as ECL110 Displace above, same gate and category.
-    _input_slots = ECL110_TOPIC_SLOTS
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
-    _payload_path = ("ecl110_effective_displace",)
-    _payload_digits = 1
     _key, _attr_translation_key = "ecl110_effective_displace", "ecl110_effective_displace"
+
+    @property
+    def native_value(self) -> float | None:
+        value = payload_number(published_effective_displace(self._data(), self.coordinator.effective_config))
+        return None if value is None else round(value, 1)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -1550,7 +1454,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
 
     @property
     def _plan(self) -> dict[str, Any]:
-        if not self.coordinator.data:
+        if not self.coordinator.data or plan_too_old(self.coordinator.data):
             return {}
         plan = self.coordinator.data.get(self._plan_key)
         return plan if isinstance(plan, dict) else {}
@@ -1570,6 +1474,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         plan = self._plan
+        too_old = plan_too_old(self._data())
         # DHW attributes describe hot-water plant, so they are published
         # only on a plant that has some. The payload's own `dhw_enabled` is
         # the flag the DHW entities' availability already rides on (the
@@ -1581,7 +1486,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
         dhw_configured = bool((self._data()).get("dhw_enabled"))
         # plan_kind is emitted even with no plan yet so the card can still find
         # the entity and report *why* it is empty rather than "not found".
-        if not plan:
+        if not plan and not too_old:
             return {
                 "plan_kind": self._plan_kind,
                 "manual_override": (self._data()).get("manual_plan"),
@@ -1624,13 +1529,15 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             }
         slots = plan.get("slots", [])
         data = self._data()
-        horizon = plan_rows.horizon_of(data)
+        # A plan too old to use states nothing of its own, here as in every plan
+        # sensor; what the house is set to stays, for the card's pages and editors.
+        horizon: PlanHorizon = {} if too_old else plan_rows.horizon_of(data)
         next_slot = _next_slot_start(horizon, slots)
         # The resolved per-day schedule the plan was made against (#1260),
         # straight from the optimizer's predictive info -- None whenever no
         # override is in force, which is what keeps the attribute absent
         # and the payload byte-identical on an unchanged install.
-        resolved_spec = (data.get("predictive_info") or {}).get(
+        resolved_spec = None if too_old else (data.get("predictive_info") or {}).get(
             "dhw_windows_resolved"
         )
         return {
@@ -1642,8 +1549,8 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             "slot_count": len(slots),
             "projection": _PROJECTION,
             "horizon_hours": float((self._data()).get("horizon_hours", 24.0)),
-            "total_energy_kwh": plan.get("total_energy_kwh", 0.0),
-            "total_cost": plan.get("total_cost", 0.0), **{k: plan[k] for k in ("pv_export_price",) if k in plan},  # PV only
+            "total_energy_kwh": None if too_old else plan.get("total_energy_kwh", 0.0),
+            "total_cost": None if too_old else plan.get("total_cost", 0.0), **{k: plan[k] for k in ("pv_export_price",) if k in plan},  # PV only
             "active_now": plan.get("active_now", False),
             "next_slot_start": next_slot,
             # The schedule this plan was made against, so the card's what-if
@@ -1719,9 +1626,10 @@ class SpaceHeatingPlanSensor(_PlanSensorBase):
     _key, _attr_translation_key = "space_heating_plan", "plan_space_heating"
 
 
-class DHWHeatingPlanSensor(_DHWEntityMixin, _PlanSensorBase):
+class DHWHeatingPlanSensor(_PlanSensorBase):
     """Planned DHW heating slots for the full optimization horizon."""
 
+    _gates = HOT_WATER
     _plan_key = "dhw_plan"
     _plan_kind = "dhw"
     _key, _attr_translation_key = "dhw_heating_plan", "plan_dhw_heating"
@@ -1732,7 +1640,7 @@ class DHWHeatingPlanSensor(_DHWEntityMixin, _PlanSensorBase):
 # ---------------------------------------------------------------------------
 
 
-class MeasuredPowerSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimizerSensorBase):
+class MeasuredPowerSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """The heat pump's actual electrical draw.
 
     Deliberately named to contrast with "Recommended Power", which is what the
@@ -1741,6 +1649,7 @@ class MeasuredPowerSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimiz
     the names say which is which.
     """
 
+    _gates = (_MEASURED_POWER,)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfPower.KILO_WATT
     _attr_device_class = SensorDeviceClass.POWER
@@ -1754,8 +1663,6 @@ class MeasuredPowerSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimiz
     _payload_digits = 3
     _key, _attr_translation_key = "measured_power", "measured_power"
 
-    _available_flag = ("measured_power_available",)
-
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         data = self._data()
@@ -1766,12 +1673,11 @@ class MeasuredPowerSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimiz
         }
 
 
-class ObservedCOPSensor(
-    _PayloadNumberMixin, _WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase
-):
+class ObservedCOPSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """COP derived from measured electrical input, not from the nameplate curve; with
     COP learning off (#4002) nothing folds, so it awaits nothing and shows no latch."""
 
+    _gates = (_EVIDENCE,)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 2
 
@@ -1782,15 +1688,17 @@ class ObservedCOPSensor(
         model = getattr(self.coordinator, "thermal_model", None)
         if model is None:
             return None
-        cop = payload_number(model.compute_cop(data.get("outdoor_temperature", 5.0)))
+        outdoor_temp, _source = effective_outdoor(data)
+        if outdoor_temp is None:
+            return None
+        cop = payload_number(model.compute_cop(outdoor_temp))
         return None if cop is None else round(cop, 2)
 
     @property
     def native_value(self) -> float | None:  # a latch from before the switch is no reading of now
         return None if self._data().get("cop_refusal") == COP_REFUSED_LEARNING_OFF else super().native_value
 
-    @property
-    def _waiting_for(self) -> str | None:
+    def _evidence_missing(self) -> str | None:
         data = self._data()
         if data.get("cop_refusal") == COP_REFUSED_LEARNING_OFF:
             return None
@@ -1814,7 +1722,7 @@ class ObservedCOPSensor(
     def extra_state_attributes(self) -> dict[str, Any]:
         data = self._data()
         return {
-            "waiting_for": self._waiting_for,
+            "waiting_for": self._evidence_missing(),
             "cop_scale": data.get("cop_scale"),  # the payload's key, as the coordinator writes it
             "cop_samples": data.get("cop_samples"),
             # The latch outlives every later refusal, so its time is part of
@@ -1823,7 +1731,7 @@ class ObservedCOPSensor(
             "measured_at": data.get("measured_cop_at"),
             "last_refusal": data.get("cop_refusal"),
             "observability": data.get("cop_observability"),
-            # The modelled curve at the payload's outdoor reading, beside the observed COP.
+            # The modelled curve at the outdoor temperature every entity shows, beside the observed COP.
             "modelled_cop": self._modelled_cop(data),
             "defrost_derate": data.get("defrost_derate"),
             "defrost_samples": data.get("defrost_samples"),
@@ -1902,7 +1810,8 @@ class SpaceEnergySensor(_AccumulatingSensor):
     _key, _attr_translation_key = "space_energy", "space_heating_energy"
 
 
-class DHWEnergySensor(_DHWEntityMixin, _AccumulatingSensor):
+class DHWEnergySensor(_AccumulatingSensor):
+    _gates = HOT_WATER
     _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
     _attr_device_class = SensorDeviceClass.ENERGY
     _payload_path = ("dhw_energy_kwh",)
@@ -1940,7 +1849,8 @@ class SpaceCostSensor(_AccumulatingCostSensor):
     _key, _attr_translation_key = "space_cost", "space_heating_cost"
 
 
-class DHWCostSensor(_DHWEntityMixin, _AccumulatingCostSensor):
+class DHWCostSensor(_AccumulatingCostSensor):
+    _gates = HOT_WATER
     _payload_path = ("dhw_cost",)
     _ledger_line = "dhw"
     _key, _attr_translation_key = "dhw_cost_total", "dhw_cost"
@@ -1960,7 +1870,7 @@ class TotalCostSensor(_AccumulatingCostSensor):
 # ---------------------------------------------------------------------------
 
 
-class PredictionAccuracySensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):
+class PredictionAccuracySensor(HeatPumpOptimizerSensorBase):
     """Mean absolute error of the predicted indoor temperature.
 
     Publishing the *bias* alongside it matters more than the magnitude: an
@@ -1973,6 +1883,7 @@ class PredictionAccuracySensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBa
     about yet, and "Unknown" is what a broken sensor shows.
     """
 
+    _gates = (_EVIDENCE,)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_device_class = _TEMPERATURE_DELTA
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
@@ -1980,8 +1891,7 @@ class PredictionAccuracySensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBa
     _attr_suggested_display_precision = 2
     _key, _attr_translation_key = "prediction_accuracy", "prediction_accuracy"
 
-    @property
-    def _waiting_for(self) -> str | None:
+    def _evidence_missing(self) -> str | None:
         accuracy = (self._data()).get("accuracy") or {}
         if payload_number(accuracy.get("temperature_mae")) is None:
             # The tracker scores an interval only once its prediction can be
@@ -2004,7 +1914,7 @@ class PredictionAccuracySensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBa
         return self._evidence_attributes("accuracy", "last_diagnosis")
 
 
-class PredictedIndoorTempSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):
+class PredictedIndoorTempSensor(HeatPumpOptimizerSensorBase):
     """The room temperature the plan predicts for the next interval (R9-UX-7).
 
     The figure the accuracy tracker files and scores an interval later, so
@@ -2015,6 +1925,7 @@ class PredictedIndoorTempSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorB
     nothing acts on; ``waiting_for`` says which.
     """
 
+    _gates = (_EVIDENCE,)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_device_class = SensorDeviceClass.TEMPERATURE
@@ -2022,8 +1933,7 @@ class PredictedIndoorTempSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorB
     _attr_suggested_display_precision = 1
     _key, _attr_translation_key = "indoor_temp_predicted", "indoor_temperature_predicted"
 
-    @property
-    def _waiting_for(self) -> str | None:
+    def _evidence_missing(self) -> str | None:
         if self.native_value is not None:
             return None
         # No plan yet, or a plan that is not what runs the room this interval.
@@ -2036,7 +1946,7 @@ class PredictedIndoorTempSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorB
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"waiting_for": self._waiting_for}
+        return {"waiting_for": self._evidence_missing()}
 
 
 #: The model status sensor's states, the enum Home Assistant enforces.
@@ -2183,9 +2093,10 @@ def _sysid_outcome(view: Any) -> dict[str, Any] | None:
 # ---------------------------------------------------------------------------
 
 
-class MonthlyPeakSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimizerSensorBase):
+class MonthlyPeakSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """The peak level this month's capacity tariff is currently based on."""
 
+    _gates = (payload_gate("capacity_tariff", "peak_tariff_enabled"),)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfPower.KILO_WATT
     _attr_device_class = SensorDeviceClass.POWER
@@ -2197,8 +2108,6 @@ class MonthlyPeakSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimizer
 
     _payload_path = ("billed_peak_kw",)
     _key, _attr_translation_key = "monthly_peak", "cost_monthly_peak_power"
-
-    _available_flag = ("peak_tariff_enabled",)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -2227,9 +2136,10 @@ class MonthlyPeakSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimizer
 # ---------------------------------------------------------------------------
 
 
-class PVSurplusSensor(PayloadFlagMixin, HeatPumpOptimizerSensorBase):
+class PVSurplusSensor(HeatPumpOptimizerSensorBase):
     """Forecast solar surplus available to the heat pump."""
 
+    _gates = (payload_gate("solar_panels", "pv_enabled"),)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
     _attr_suggested_display_precision = 2
@@ -2248,8 +2158,6 @@ class PVSurplusSensor(PayloadFlagMixin, HeatPumpOptimizerSensorBase):
     # shipped dead (#1335). Existing registry entries keep their state.
     _attr_entity_registry_enabled_default = False
     _key, _attr_translation_key = "pv_surplus", "solar_surplus_forecast"
-
-    _available_flag = ("pv_enabled",)
 
     @property
     def native_value(self) -> float | None:
@@ -2272,7 +2180,7 @@ class PVSurplusSensor(PayloadFlagMixin, HeatPumpOptimizerSensorBase):
 # ---------------------------------------------------------------------------
 
 
-class ThermalBatterySensor(_MeasuredStoreMixin, HeatPumpOptimizerSensorBase):
+class ThermalBatterySensor(HeatPumpOptimizerSensorBase):
     """State of charge of the building fabric and tanks, as a battery.
 
     Reported against the comfort band rather than against absolute zero:
@@ -2280,6 +2188,7 @@ class ThermalBatterySensor(_MeasuredStoreMixin, HeatPumpOptimizerSensorBase):
     available, and counting the rest would overstate the asset.
     """
 
+    _gates = (_A_STORE_MEASURED,)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_device_class = SensorDeviceClass.BATTERY
@@ -2303,9 +2212,10 @@ class ThermalBatterySensor(_MeasuredStoreMixin, HeatPumpOptimizerSensorBase):
         return dict((self._data()).get("battery", {}) or {})
 
 
-class ThermalBatteryEnergySensor(_MeasuredStoreMixin, HeatPumpOptimizerSensorBase):
+class ThermalBatteryEnergySensor(HeatPumpOptimizerSensorBase):
     """Stored thermal energy available above the comfort floor."""
 
+    _gates = (_A_STORE_MEASURED,)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
     # Stored energy, not consumed energy. ENERGY_STORAGE is the device class
@@ -2363,29 +2273,7 @@ def valve_throttling(coordinator: Any) -> bool:
     )
 
 
-class _MixingValveGate(HeatPumpOptimizerSensorBase):
-    """A mixing-valve readout, gated on a throttling valve being configured.
-
-    On and available exactly where ``is_throttling`` holds (#1644,
-    D8-s3-61): the recommendation is computed only under such a mode, so
-    the static disabled default this sensor carried kept it hidden from the
-    very installs that had the valve, while installs without one got an
-    available sensor parked at unknown. The same two-sided shape
-    ConfiguredInputMixin and DHWEntityMixin give their opt-in readouts.
-    """
-
-    @property
-    def entity_registry_enabled_default(self) -> bool:
-        return valve_throttling(self.coordinator)
-
-    @property
-    def available(self) -> bool:
-        return bool(super().available and self.entity_registry_enabled_default)
-
-
-class ValveTargetRecommendationSensor(
-    _PayloadNumberMixin, _MixingValveGate, HeatPumpOptimizerSensorBase
-):
+class ValveTargetRecommendationSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """What to set a dumb mixing valve to, and why.
 
     Item 29 asks the integration to *recommend* a setting for a valve it
@@ -2395,6 +2283,7 @@ class ValveTargetRecommendationSensor(
     unless a mixing valve mode is configured.
     """
 
+    _gates = (_THROTTLING_VALVE,)
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_device_class = SensorDeviceClass.TEMPERATURE
     _attr_suggested_display_precision = 1
@@ -2438,9 +2327,7 @@ class ComfortWeightSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
         return dict((self._data()).get("comfort_learning", {}) or {})
 
 
-class ContractComparisonSensor(
-    _PayloadNumberMixin, _WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase
-):
+class ContractComparisonSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """This month's consumption settled under each contract type (#23).
 
     The state is the load-profile value: how many SEK/kWh below the month's
@@ -2450,6 +2337,7 @@ class ContractComparisonSensor(
     along as attributes.
     """
 
+    _gates = (_EVIDENCE,)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_suggested_display_precision = 3
@@ -2466,8 +2354,7 @@ class ContractComparisonSensor(
         )
         self._attr_native_unit_of_measurement = f"{coordinator.currency}/kWh"
 
-    @property
-    def _waiting_for(self) -> str | None:
+    def _evidence_missing(self) -> str | None:
         data = (self._data()).get("contract_comparison") or {}
         if not data:
             return "contract_comparison_configuration"
@@ -2484,7 +2371,7 @@ class ContractComparisonSensor(
         return self._evidence_attributes("contract_comparison", "monthly_report")
 
 
-class PowerHeadroomSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimizerSensorBase):
+class PowerHeadroomSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """How many kW the house can draw right now without new cost (#5).
 
     ``min(main fuse, capacity threshold) − current house draw``, clamped at
@@ -2495,6 +2382,7 @@ class PowerHeadroomSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimiz
     than saying so.
     """
 
+    _gates = (payload_gate("main_fuse_or_capacity_tariff", "power_headroom", "available"),)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfPower.KILO_WATT
     _attr_device_class = SensorDeviceClass.POWER
@@ -2508,8 +2396,6 @@ class PowerHeadroomSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimiz
     _payload_path = ("power_headroom", "headroom_kw")
     _key, _attr_translation_key = "power_headroom", "cost_power_headroom"
 
-    _available_flag = ("power_headroom", "available")
-
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         data = dict(
@@ -2519,7 +2405,7 @@ class PowerHeadroomSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimiz
         return data
 
 
-class DHWSetpointAdvisorSensor(_PayloadNumberMixin, _DHWEntityMixin, HeatPumpOptimizerSensorBase):
+class DHWSetpointAdvisorSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """The cheapest hot-water setpoint that still covers the heavy days (#9).
 
     Read-only by design: it replays candidate setpoints against everything
@@ -2528,11 +2414,12 @@ class DHWSetpointAdvisorSensor(_PayloadNumberMixin, _DHWEntityMixin, HeatPumpOpt
     each would cost per day. Whether to act on it stays the user's call.
 
     Wrapped in the DHW gate (#1461): it was the one hot-water sensor outside
-    ``_DHWEntityMixin``, so a no-DHW install shipped it enabled-by-default
+    ``HOT_WATER``, so a no-DHW install shipped it enabled-by-default
     while its ``available`` (which needs ``dhw_advisor.recommended_setpoint``)
     was False forever.
     """
 
+    _gates = (*HOT_WATER, Gate(lambda entity: None if (entity._data().get("dhw_advisor") or {}).get("recommended_setpoint") is not None else "dhw_recommendation"))
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     # An absolute tank temperature, so it converts and formats like one: a
@@ -2550,20 +2437,11 @@ class DHWSetpointAdvisorSensor(_PayloadNumberMixin, _DHWEntityMixin, HeatPumpOpt
     _key, _attr_translation_key = "dhw_setpoint_advisor", "dhw_setpoint_advisor"
 
     @property
-    def available(self) -> bool:
-        data = (self._data()).get("dhw_advisor") or {}
-        return bool(
-            super().available and data.get("recommended_setpoint") is not None
-        )
-
-    @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return dict((self._data()).get("dhw_advisor", {}) or {})
 
 
-class MixedHotWaterSensor(
-    PayloadFlagMixin, _PayloadNumberMixin, _DHWEntityMixin, _MeasuredTemperatureMixin, HeatPumpOptimizerSensorBase
-):
+class MixedHotWaterSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """The tank translated into shower terms (#28).
 
     ``V·(T_tank − T_inlet)/(40 − T_inlet)`` litres of 40 °C water. "212
@@ -2581,23 +2459,16 @@ class MixedHotWaterSensor(
     long-term statistics.
     """
 
-    #: The reading the litres are computed from; see _MeasuredTemperatureMixin.
-    _reading_key = "dhw_temperature"
-
+    _gates = (*_TANK_THERMOMETER, payload_gate("dhw_mixed", "dhw_mixed"))
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfVolume.LITERS
     # A quantity *held*, not a quantity delivered, which is exactly what
     # VOLUME_STORAGE means; VOLUME would invite HA to treat it as throughput.
     _attr_device_class = SensorDeviceClass.VOLUME_STORAGE
     _attr_suggested_display_precision = 0
-    # The tank temperature in shower clothes, so the same gate and the same
-    # probe-keyed default as DHW Temperature above (#1335, #1542).
-    _dhw_probe_slot = CONF_DHW_TEMP_ENTITY
 
     _payload_path = ("dhw_mixed", "litres_40c")
     _key, _attr_translation_key = "dhw_mixed_water", "dhw_mixed_water"
-
-    _available_flag = ("dhw_mixed",)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -2613,6 +2484,7 @@ class DHWHeavyDaySensor(HeatPumpOptimizerSensorBase):
     has a visible answer.
     """
 
+    _gates = (Gate(lambda entity: None if any((v or {}).get("events") for v in (entity._data().get("dhw_draw_stats") or {}).values()) else "first_hot_water_draw"),)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
     _attr_entity_category = EntityCategory.DIAGNOSTIC
@@ -2627,14 +2499,6 @@ class DHWHeavyDaySensor(HeatPumpOptimizerSensorBase):
     # TOTAL/TOTAL_INCREASING) and not stored energy (ENERGY_STORAGE). Bare
     # kWh + MEASUREMENT is the honest declaration; tests/entities.py pins it.
     _key, _attr_translation_key = "dhw_heavy_day", "dhw_heavy_day_demand"
-
-    @property
-    def available(self) -> bool:
-        stats = (self._data()).get("dhw_draw_stats") or {}
-        return bool(
-            super().available
-            and any((v or {}).get("events") for v in stats.values())
-        )
 
     @property
     def native_value(self) -> float | None:
@@ -2667,6 +2531,7 @@ class PlanNarrativeSensor(HeatPumpOptimizerSensorBase):
     HA language, so an automation can speak the plan aloud verbatim.
     """
 
+    _gates = (PLAN_IN_FORCE,)
     # No entity category: this is one of the card's four headline stats
     # (``stat_kind``), with Predicted Savings and Savings Percentage, and the
     # family is either all primary or all Diagnostic. Half of it buried on
@@ -2730,10 +2595,10 @@ class OptimizationScoreSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
 
     # No ``available`` override: with no overall grade the state is
     # ``unknown`` and the attributes stay readable (#2258). The waiting
-    # sensors that go unavailable instead (``_WaitsForEvidenceMixin``) lose
+    # sensors that go unavailable instead (``_EVIDENCE``) lose
     # their attributes there, and the card needs this one's ``reasons`` to
     # say why each part has no grade; ``waiting_for`` names the overall one,
-    # which is the "not measured yet, not broken" answer that mixin wants.
+    # which is the "not measured yet, not broken" answer that gate gives.
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -2754,7 +2619,7 @@ class OptimizationScoreSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
         return attrs
 
 
-class CompressorStartsSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimizerSensorBase):
+class CompressorStartsSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """Realised compressor starts, counted from the meter (#55).
 
     State: lifetime starts. TOTAL_INCREASING, so long-term statistics and
@@ -2764,6 +2629,7 @@ class CompressorStartsSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOpti
     observation.
     """
 
+    _gates = (_MEASURED_POWER,)
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     # Counted from the opt-in measured-power entity (own docstring); the
@@ -2774,8 +2640,6 @@ class CompressorStartsSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOpti
     _payload_path = ("insight", "compressor_starts", "lifetime")
     _payload_types = (int,)
     _key, _attr_translation_key = "compressor_starts", "compressor_starts"
-
-    _available_flag = ("measured_power_available",)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -2788,9 +2652,7 @@ class CompressorStartsSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOpti
         return {**starts, **duty_switch.starts_attributes(self.coordinator)}
 
 
-class FrequencyAdvisorSensor(
-    _PayloadNumberMixin, _WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase
-):
+class FrequencyAdvisorSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """What compressor frequency the plan's power asks for (T7 #61).
 
     State: the recommended Hz for the current commanded power, from the
@@ -2800,6 +2662,7 @@ class FrequencyAdvisorSensor(
     in attributes. Unavailable until a frequency entity is configured.
     """
 
+    _gates = (_EVIDENCE,)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_device_class = SensorDeviceClass.FREQUENCY
     _attr_native_unit_of_measurement = "Hz"
@@ -2812,8 +2675,7 @@ class FrequencyAdvisorSensor(
     _payload_path = ("freq_control", "recommended_hz")
     _key, _attr_translation_key = "frequency_advisor", "compressor_frequency_advisor"
 
-    @property
-    def _waiting_for(self) -> str | None:
+    def _evidence_missing(self) -> str | None:
         view = (self._data()).get("freq_control") or {}
         if view.get("mode") in (None, "unconfigured"):
             # A compressor frequency number or sensor: either one configures it.
@@ -3001,9 +2863,10 @@ class SensorGapAdvisorSensor(HeatPumpOptimizerSensorBase):
         }
 
 
-class WoodBurnAdvisorSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):
+class WoodBurnAdvisorSensor(HeatPumpOptimizerSensorBase):
     """48 h light/skip advice when the wood furnace is on (#702)."""
 
+    _gates = (payload_gate("wood_furnace", "wood_fuel", "ready"),)
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     # The wood furnace is an options-page opt-in most installs never turn
     # on; the advisor waits for it, so disabled rather than shipped dead
@@ -3015,13 +2878,6 @@ class WoodBurnAdvisorSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase)
     def _advice(self) -> dict[str, Any]:
         advice = ((self._data()).get("wood_fuel") or {}).get("night_advice")
         return dict(advice) if isinstance(advice, dict) else {}
-
-    @property
-    def _waiting_for(self) -> str | None:
-        fuel = (self._data()).get("wood_fuel") or {}
-        if not fuel.get("ready"):
-            return "wood_furnace"
-        return None
 
     @property
     def native_value(self) -> str | None:

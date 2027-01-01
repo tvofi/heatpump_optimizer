@@ -2506,7 +2506,7 @@ R.check(
 # hot-water block unconditionally, so a space-heating plan on a no-DHW
 # install advertised a hot-water schedule nobody configured. The gate is
 # the payload's own `dhw_enabled`, the flag the DHW entities' availability
-# already rides on (`_DHWEntityMixin`). The fixture below is deliberately
+# already rides on (`entity.HOT_WATER`). The fixture below is deliberately
 # hostile: the DHW values ARE in the payload, so only the gate can keep
 # them off the entity.
 _DHW_BLOCK_KEYS = (
@@ -4515,9 +4515,9 @@ def _p2_registry(sources):
              dispositions={}),
         dict(fact="evidence_attributes", finding="R10-CLONE-2238",
              match=_p2_match_node(
-                 ast.Assign, r"\['waiting_for'\] = self\._waiting_for$",
+                 ast.Assign, r"\['waiting_for'\] = self\._missing\(\)$",
                  lambda n: isinstance(n.targets[0], ast.Subscript)),
-             owners=["sensor.py::_WaitsForEvidenceMixin._evidence_attributes"],
+             owners=["sensor.py::HeatPumpOptimizerSensorBase._evidence_attributes"],
              dispositions={}),
         dict(fact="ranked_peak_lists", finding="R10-CLONE-2238",
              match=_p2_match_node(
@@ -5110,7 +5110,7 @@ _P2_PLANTS.update({
         ("plan_window_count", "n",
          "return metering_windows(np.zeros(n)).size"),
         ("evidence_attributes", "self, attrs",
-         "attrs['waiting_for'] = self._waiting_for"),
+         "attrs['waiting_for'] = self._missing()"),
         ("ranked_peak_lists", "ranked",
          "return [kw for kw, _ in ranked]"),
         ("window_partition", "window_minutes, dt_hours",
@@ -6829,7 +6829,7 @@ for _cls in (
 ):
     R.check(
         f"{_cls.__name__} is available again once hot water is configured",
-        _cls(_dhw_on_fake, ENTRY).available,
+        _cls(FakeCoordinator(DATA, _config={const.CONF_DHW_TEMP_ENTITY: "sensor.tank"}), ENTRY).available,
         "the gate must be able to open, or it is not a gate",
     )
 
@@ -6879,14 +6879,14 @@ R.check(
 )
 
 # D8-02 (#1461): the setpoint advisor is the one hot-water sensor not wrapped
-# in _DHWEntityMixin, so a no-DHW install ships it enabled-by-default while its
+# in the hot-water gates, so a no-DHW install ships it enabled-by-default while its
 # available (which needs dhw_advisor.recommended_setpoint) is False forever.
 # The wrap is the fix: the gate then provides both the availability gate and the
 # registry default, which the sibling #1398 block above already pins for the
 # other five.
 R.check(
     "the setpoint advisor is wrapped in the DHW gate like its siblings (#1461)",
-    issubclass(sensor.DHWSetpointAdvisorSensor, sensor._DHWEntityMixin),
+    set(_entity_base.HOT_WATER) <= set(sensor.DHWSetpointAdvisorSensor._gates),
     "the one hot-water sensor outside the gate ships enabled on a no-DHW install",
 )
 
@@ -6898,11 +6898,26 @@ R.check(
 # default where the probe is configured. So the population is not a list: it
 # is every entity every platform in PLATFORM_LIST registers whose subject is
 # hot water, by its translation key or by the dhw_ config slot it reads
-# (``READING_SOURCES`` via ``_reading_key``). Each takes its availability and
-# registry default from ``DHWEntityMixin`` unless named below with its reason.
+# (``READING_SOURCES`` via its reading gate). Each takes its availability and
+# registry default from ``entity.HOT_WATER`` unless named below with its reason.
 from heatpump_optimizer import boost as _boost_mod
 from heatpump_optimizer.coordinator import READING_SOURCES as _READING_SOURCES
-from heatpump_optimizer.entity import DHWEntityMixin as _DHWGate
+
+
+def _gated(entity, *gates) -> bool:
+    """Whether the entity declares every one of ``gates``."""
+    return set(gates) <= set(entity._gates)
+
+
+def _reading_key(entity) -> str:
+    """The ``reading_ok`` key the entity's reading gate asks, or ""."""
+    return next((g.reads[1] for g in entity._gates if g.reads[:1] == ("reading_ok",)), "")
+
+
+def _slots(entity) -> tuple:
+    """The config slots the entity's input gates ask."""
+    return tuple(s for g in entity._gates if g.configured for s in g.reads)
+
 
 #: Hot-water entities that keep a registry default of their own, and why.
 _DHW_GATE_EXCEPTIONS = {
@@ -6915,7 +6930,7 @@ _DHW_GATE_EXCEPTIONS = {
 
 def _dhw_subject(entity) -> bool:
     key = getattr(entity, "_attr_translation_key", None) or ""
-    slot = _READING_SOURCES.get(getattr(entity, "_reading_key", ""), "")
+    slot = _READING_SOURCES.get(_reading_key(entity), "")
     return "dhw" in key or slot.startswith("dhw_")
 
 
@@ -6946,12 +6961,12 @@ R.check(
 )
 _outside = sorted(
     n for n, e in _fam_on.items()
-    if n not in _DHW_GATE_EXCEPTIONS and not isinstance(e, _DHWGate)
+    if n not in _DHW_GATE_EXCEPTIONS and not _gated(e, *_entity_base.HOT_WATER)
 )
 R.check(
     "every hot-water entity takes the one gate (#1461, #1527)",
     not _outside,
-    f"outside DHWEntityMixin: {_outside}",
+    f"without the hot-water gates: {_outside}",
 )
 _static = sorted(
     n for n, e in _fam_on.items()
@@ -6986,22 +7001,22 @@ R.check(
 )
 _probe_off = sorted(
     n for n, e in _fam_on.items()
-    if getattr(e, "_dhw_probe_slot", "") and registry_default(e)
+    if _slots(e) and registry_default(e)
 )
 R.check(
     "a probe-keyed entity stays off by default until its probe is configured (#1335)",
-    not _probe_off and any(getattr(e, "_dhw_probe_slot", "") for e in _fam_on.values()),
+    not _probe_off and any(_slots(e) for e in _fam_on.values()),
     f"on without the probe: {_probe_off}",
 )
 _slot_mismatch = sorted(
     n for n, e in _fam_on.items()
-    if _READING_SOURCES.get(getattr(e, "_reading_key", ""), "").startswith("dhw_")
-    and getattr(e, "_dhw_probe_slot", "") != _READING_SOURCES[e._reading_key]
+    if _READING_SOURCES.get(_reading_key(e), "").startswith("dhw_")
+    and _slots(e) != (_READING_SOURCES[_reading_key(e)],)
 )
 R.check(
     "a hot-water entity reading a probe keys its default on that probe's slot",
     not _slot_mismatch,
-    f"_dhw_probe_slot disagrees with READING_SOURCES: {_slot_mismatch}",
+    f"the probe slot disagrees with READING_SOURCES: {_slot_mismatch}",
 )
 
 # The overlay end of #1527: an unavailable switch is not called by Home
@@ -14429,7 +14444,7 @@ R.check(
 )
 R.check(
     "Block DHW is gated like the DHW boost switch",
-    isinstance(dhw_block_sw, _DHWGate) and not isinstance(space_block_sw, _DHWGate),
+    _gated(dhw_block_sw, *_entity_base.HOT_WATER) and not space_block_sw._gates,
 )
 _block_persisted = []
 _block_held = _boost_mod.held_for(dhw_block_sw.coordinator)
@@ -15181,7 +15196,7 @@ R.check(
 # (the recommendation is computed and thrown away), available-but-unknown
 # where they have none. Default and availability now follow
 # mixing_valve.is_throttling(mixing_valve_mode), the gate its sibling
-# opt-in readouts take (ConfiguredInputMixin / DHWEntityMixin shape).
+# opt-in readouts take.
 class _ThrottleMode:
     mixing_valve_mode = "manual"
 
@@ -15231,10 +15246,9 @@ R.check(
 # a wider class -- an entity whose default and availability should follow an
 # input the user configures. The population is derived, not listed: every
 # entity the ordinary install ships disabled by default, plus every entity
-# whose ``_reading_key`` names a READING_SOURCES slot the ordinary install
-# leaves empty. Each takes ``ConfiguredInputMixin`` (or the hot-water gate),
+# whose reading gate names a READING_SOURCES slot the ordinary install
+# leaves empty. Each takes a gate the configuration answers,
 # or is named below with the reason its default stays its own.
-from heatpump_optimizer.entity import ConfiguredInputMixin as _InputGate
 
 _ord_config = _ord_coord._config
 _INPUT_GATE_EXCEPTIONS = {
@@ -15247,7 +15261,7 @@ _INPUT_GATE_EXCEPTIONS = {
     # Feature opt-ins keyed on an options-page choice rather than an input
     # entity slot; their default is #1335's static off, not yet ruled to
     # follow the choice (R8-P2 hand-back). ValveTargetRecommendationSensor
-    # was the fourth: its rule landed (#1644) as sensor._MixingValveGate,
+    # was the fourth: its rule landed (#1644) as sensor._THROTTLING_VALVE,
     # so it left this list for the gated set below.
     "MonthlyPeakSensor": "opt-in: capacity tariff choice",
     "PowerHeadroomSensor": "opt-in: capacity tariff or main fuse",
@@ -15262,7 +15276,7 @@ _INPUT_GATE_EXCEPTIONS = {
 }
 _input_population = {}
 for _e in _ord_entities:
-    _slot = _READING_SOURCES.get(getattr(_e, "_reading_key", ""), "")
+    _slot = _READING_SOURCES.get(_reading_key(_e), "")
     if not _ord_default_on(_e) or (_slot and not _ord_config.get(_slot)):
         _input_population[type(_e).__name__] = _e
 R.check(
@@ -15276,9 +15290,7 @@ R.check(
 _ungated = sorted(
     n for n, e in _input_population.items()
     if n not in _INPUT_GATE_EXCEPTIONS
-    and not isinstance(
-        e, (_InputGate, _DHWGate, sensor._MixingValveGate)
-    )
+    and not any(g.configured for g in e._gates)
     and not isinstance(e, button.DebugFinalizeButton)  # enabled always, so a collection started later finds it
 )
 R.check(
@@ -15289,14 +15301,14 @@ R.check(
 _stale_exc = sorted(
     n for n in _INPUT_GATE_EXCEPTIONS
     if n not in _input_population
-    or isinstance(_input_population[n], (_InputGate, _DHWGate))
+    or any(g.configured for g in _input_population[n]._gates)
 )
 R.check(
     "every named input-gate exception is still in the census and still ungated",
     not _stale_exc,
     f"stale: {_stale_exc}",
 )
-_input_members = [e for e in _input_population.values() if isinstance(e, _InputGate)]
+_input_members = [e for e in _input_population.values() if _slots(e) and not _gated(e, *_entity_base.HOT_WATER)]
 _static_inputs = sorted(
     type(e).__name__ for e in _input_members
     if any("_attr_entity_registry_enabled_default" in k.__dict__ for k in type(e).__mro__)
@@ -15308,13 +15320,13 @@ R.check(
 )
 _slot_bad = sorted(
     type(e).__name__ for e in _input_members
-    if getattr(e, "_reading_key", "")
-    and _READING_SOURCES.get(e._reading_key) not in e._input_slots
+    if _reading_key(e)
+    and _READING_SOURCES.get(_reading_key(e)) not in _slots(e)
 )
 R.check(
     "an input-gated entity reading a probe is keyed on that probe's slot",
     not _slot_bad,
-    f"_input_slots disagrees with READING_SOURCES: {_slot_bad}",
+    f"the input gate disagrees with READING_SOURCES: {_slot_bad}",
 )
 # Both ends per member: with none of its slots configured it is off and
 # unavailable (the null control -- a payload that satisfies every other
@@ -15326,7 +15338,7 @@ for _e in _input_members:
     if _bare.entity_registry_enabled_default or _bare.available:
         _off_wrong.append(_cls.__name__)
     _lit = _cls(
-        FakeCoordinator(DATA, _config={_cls._input_slots[0]: "configured"}), ENTRY
+        FakeCoordinator(DATA, _config={_slots(_e)[0]: "configured"}), ENTRY
     )
     if not (_lit.entity_registry_enabled_default and _lit.available):
         _on_wrong.append(_cls.__name__)
@@ -15760,19 +15772,18 @@ R.check(
 
 # The census the fact needs (sweep-P2 F18). Every waits-for-evidence sensor
 # the platform builds is available exactly when it has a value, on the empty,
-# the default and the rich payload. That is the mixin's contract: "not
+# the default and the rich payload. That is the evidence gate's contract: "not
 # measured yet" is unavailable, never unknown. The census asserts its reach:
 # every subclass the module defines is built here.
 _wfe_classes = {
     _c for _c in vars(sensor).values()
-    if isinstance(_c, type) and issubclass(_c, sensor._WaitsForEvidenceMixin)
-    and _c is not sensor._WaitsForEvidenceMixin
+    if isinstance(_c, type) and sensor._EVIDENCE in getattr(_c, "_gates", ())
 }
 _wfe_seen, _wfe_bad = set(), []
 _wfe_runtime = getattr(ENTRY, "runtime_data", None)
 for _wfe_data in ({}, DATA, _ATTR_RICH):
     for _wfe in collect(sensor, _wfe_data):
-        if isinstance(_wfe, sensor._WaitsForEvidenceMixin):
+        if _gated(_wfe, sensor._EVIDENCE):
             _wfe_seen.add(type(_wfe))
             if _wfe.available and _wfe.native_value is None:
                 _wfe_bad.append(f"{type(_wfe).__name__}@{len(_wfe_data)} keys")
@@ -52174,13 +52185,13 @@ R.check(
 
 # R10-CLONE-2238 (#2238, class P2) P6: an evidence sensor's attributes -- its
 # payload block, ``waiting_for`` and one insight report -- are built once, by
-# _WaitsForEvidenceMixin._evidence_attributes; the three sensors that
+# HeatPumpOptimizerSensorBase._evidence_attributes; the three sensors that
 # published them on their own copy publish the owner's dict (the frequency
 # advisor carries no report, and is the sibling the P2 registry returned).
 from unittest import mock as _c2238_mock  # noqa: E402
 
 with _c2238_mock.patch.object(
-    sensor._WaitsForEvidenceMixin, "_evidence_attributes", create=True,
+    sensor.HeatPumpOptimizerSensorBase, "_evidence_attributes", create=True,
     side_effect=lambda *_a: {"c2238": "sentinel"},
 ):
     _c2238_p6 = [
@@ -53252,8 +53263,8 @@ _mp_contract = sensor.ContractComparisonSensor(
 R.check(
     "mutpin: the contract comparison sensor without a configured comparison waits for its configuration, "
     "not for a settled month",
-    _mp_contract._waiting_for == "contract_comparison_configuration",
-    repr(_mp_contract._waiting_for),
+    _mp_contract._missing() == "contract_comparison_configuration",
+    repr(_mp_contract._missing()),
 )
 
 
@@ -53278,28 +53289,24 @@ R.check(
 )
 
 
-# The mixin's contract for a subclass that names no precondition: it fails
-# loud on `available` rather than reading as available with no evidence. A
-# subclass is a reachable input (the mixin is a base every waits-for-evidence
-# sensor builds on); every in-tree one overrides `_waiting_for`. Six since
-# MonthlySavingsSensor left the mixin: it stays available while it waits.
-class _MpNoWaitingFor(sensor._WaitsForEvidenceMixin, sensor.HeatPumpOptimizerSensorBase):
+# An evidence gate on a sensor that names no precondition fails loud on
+# ``available`` rather than reading as available with no evidence. Five since
+# the wood advisor's furnace flag became a payload gate.
+class _MpNoEvidence(sensor.HeatPumpOptimizerSensorBase):
+    _gates = (sensor._EVIDENCE,)
     _key, _attr_translation_key = "mp_no_waiting_for", "plan_narrative"
 
 
 try:
-    _mp_bare_available = _MpNoWaitingFor(FakeCoordinator(DATA), ENTRY).available
-except NotImplementedError:
-    _mp_bare_available = "NotImplementedError"
-_mp_wfe_inherit = sorted(
-    c.__name__ for c in _wfe_classes
-    if c._waiting_for is sensor._WaitsForEvidenceMixin._waiting_for
-)
+    _mp_bare_available = _MpNoEvidence(FakeCoordinator(DATA), ENTRY).available
+except AttributeError:
+    _mp_bare_available = "AttributeError"
 R.check(
-    "mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, "
-    "and every in-tree subclass overrides it",
-    _mp_bare_available == "NotImplementedError" and len(_wfe_classes) >= 6 and not _mp_wfe_inherit,
-    f"{_mp_bare_available!r}; inherit the mixin's: {_mp_wfe_inherit}",
+    "mutpin: an evidence gate on a sensor with no _evidence_missing raises on available, "
+    "and every in-tree one defines it",
+    _mp_bare_available == "AttributeError" and len(_wfe_classes) >= 5
+    and all("_evidence_missing" in vars(c) for c in _wfe_classes),
+    f"{_mp_bare_available!r}; {sorted(c.__name__ for c in _wfe_classes)}",
 )
 
 # >>> R11-CL-CENSUS: pure definitions (formerly exec'd by r11_confounded_learner_census.py, now out of tree).

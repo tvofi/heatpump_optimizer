@@ -17,17 +17,20 @@ layer; the coordinator is read through its public names only (#1739).
 from __future__ import annotations
 
 import math
-from collections.abc import Awaitable, Coroutine, Mapping
-from typing import TYPE_CHECKING, Any, Callable
+from collections.abc import Awaitable, Coroutine, Iterable, Mapping
+from typing import TYPE_CHECKING, Any, Callable, NamedTuple
 
 import numpy as np
 
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
     CONF_ECL110_STATE_TOPIC,
     DEFAULT_DEVICE_NAME,
+    DOMAIN,
     ENTITY_FAMILY_OVERRIDES,
 )
 from . import heat_curve
@@ -302,6 +305,21 @@ def _finite_foreign(value: Any) -> Any:
     return value
 
 
+class Gate(NamedTuple):
+    """One thing an entity needs before it answers, declared once (ADR-R13-011).
+
+    ``missing`` gives a stable code for what is not there, ``None`` while it is.
+    Availability and ``waiting_for`` follow every gate of an entity; its registry
+    default follows those marked ``configured``, which the configuration alone
+    answers, because the registry asks before the first refresh. ``reads`` names
+    the config slots, or the payload path, a gate asks.
+    """
+
+    missing: Callable[[Any], str | None]
+    configured: bool = False
+    reads: tuple[str, ...] = ()
+
+
 class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"]):
     """What every Heat Pump Optimizer entity has in common.
 
@@ -365,8 +383,12 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
             def scrubbed(
                 self: HeatPumpOptimizerEntity,
                 _fget: Callable[[Any], Any] = prop.fget,
+                _named: bool = name == "extra_state_attributes",
             ) -> Any:
-                return _finite(_fget(self))
+                value = _finite(_fget(self))
+                if _named and (missing := self._missing()) is not None:
+                    return {"waiting_for": missing, **(value or {})}
+                return value
 
             scrubbed.__name__ = name
             scrubbed.__doc__ = prop.fget.__doc__
@@ -386,6 +408,30 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
             ):
                 continue
             setattr(cls, old, getattr(cls, name))
+
+    #: What must hold for this entity to answer, in the order it is asked.
+    _gates: tuple[Gate, ...] = ()
+
+    def _missing(self) -> str | None:
+        """The first shut gate's code; ``None`` while every gate is open."""
+        return next((code for gate in self._gates if (code := gate.missing(self)) is not None), None)
+
+    @property
+    def available(self) -> bool:
+        """Available while the coordinator updates and every gate is open."""
+        return bool(super().available and self._missing() is None)
+
+    @property
+    def entity_registry_enabled_default(self) -> bool:
+        """The class's own default, and every gate the configuration answers open."""
+        return bool(getattr(self, "_attr_entity_registry_enabled_default", True)) and all(
+            gate.missing(self) is None for gate in self._gates if gate.configured
+        )
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """None of its own; the scrub adds ``waiting_for`` while a gate is shut."""
+        return None
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -519,15 +565,26 @@ ECL110_TOPIC_SLOTS = (*heat_curve.COMMAND_SLOTS, CONF_ECL110_STATE_TOPIC)
 
 
 def published_displace(
-    data: Mapping[str, Any], config: Mapping[str, Any], key: str = "ecl110_displace"
+    data: Mapping[str, Any], config: Mapping[str, Any]
 ) -> float | None:
-    """The heat-curve displacement every entity shows: the payload's own at ``key``.
+    """The commanded heat-curve displacement every entity shows.
 
     The payload falls back to the last displacement known where the action
     names none. Without a command output no displacement leaves the
     integration, so none is in force and none is shown (#4589).
     """
-    value: float | None = data.get(key) if heat_curve.commanded(config) else None
+    value: float | None = data.get("ecl110_displace") if heat_curve.commanded(config) else None
+    return value
+
+
+def published_effective_displace(data: Mapping[str, Any], config: Mapping[str, Any]) -> float | None:
+    """The displacement the controller has reached, as every entity shows it.
+
+    Modelled from the command, or reported over the state topic: a controller that
+    only reports has one to show too, unlike the command beside it.
+    """
+    known = any(config.get(slot) for slot in ECL110_TOPIC_SLOTS)
+    value: float | None = data.get("ecl110_effective_displace") if known else None
     return value
 
 
@@ -537,83 +594,70 @@ def dhw_setpoint(data: Mapping[str, Any]) -> float | None:
     return value
 
 
-class ConfiguredInputMixin(HeatPumpOptimizerEntity):
-    """An entity that reads an optional input, gated on that input existing.
+def input_gate(*slots: str) -> Gate:
+    """Open where any of the optional inputs ``slots`` is configured; its code is the first slot."""
+    return Gate(
+        lambda entity: None if any(input_configured(entity.coordinator, s) for s in slots) else slots[0],
+        configured=True, reads=slots,
+    )
 
-    Available, and enabled by default, exactly where one of its config
-    slots is configured. Four probe temperatures (#1542's shape) and the two
-    ECL110 readouts (#1527's) kept a static default-off, or no gate at all,
-    beside inputs the user had configured; ``tests/entities.py`` enumerates
-    every entity whose default should follow a configured input.
+
+def payload_gate(code: str, *path: str) -> Gate:
+    """Open while the payload's own flag at ``path`` is set; a missing block or flag is ``code``."""
+
+    def missing(entity: Any) -> str | None:
+        node: Any = entity._data()
+        for key in path:
+            node = (node or {}).get(key)
+        return None if node else code
+
+    return Gate(missing, reads=path)
+
+
+def reading_gate(key: str, code: str | None = None) -> Gate:
+    """Open while the input behind a published temperature reads OK.
+
+    ``ThermalState`` starts from constructor defaults (55, 40, 22 and 21 °C), and
+    the coordinator overwrites a field only when its input gave a usable value, so
+    a figure without its reading is a default nothing measured. A key the
+    ``reading_ok`` map does not carry is no reading.
     """
-
-    #: Config slots this entity reads; any one configured lights it.
-    _input_slots: tuple[str, ...] = ()
-
-    @property
-    def entity_registry_enabled_default(self) -> bool:
-        return any(input_configured(self.coordinator, s) for s in self._input_slots)
-
-    @property
-    def available(self) -> bool:
-        return bool(super().available and self.entity_registry_enabled_default)
+    return payload_gate(code or f"{key}_reading", "reading_ok", key)
 
 
-class PayloadFlagMixin(HeatPumpOptimizerEntity):
-    """An entity that answers only while one flag of the payload is set.
+#: The indoor thermometer, which the payload names the upper floor in both layouts.
+INDOOR_READING = reading_gate("upper_floor_temperature", "indoor_temperature_reading")
 
-    The flag is the coordinator's own statement that the feature has an answer:
-    a top-level key (``pv_enabled``) or one flag of one block
-    (``wood_fuel.ready``, ``power_headroom.available``, ``reading_ok.<input>``);
-    a missing block or flag is unavailable, never a default.
+#: Shut once the plan is past its limit, whether the solves fail or the mode makes
+#: none: it says nothing about now. One verdict, the coordinator's ``plan_stale``.
+PLAN_IN_FORCE = Gate(lambda entity: "new_plan" if plan_too_old(entity._data()) else None)
+
+#: A hot-water entity: on, and answering, only where the install has hot water.
+HOT_WATER = (
+    Gate(lambda entity: None if has_hot_water(entity.coordinator) else "hot_water", configured=True),
+    Gate(lambda entity: None if entity.coordinator.data else "first_refresh"),
+)
+
+
+def plan_too_old(data: Mapping[str, Any]) -> bool:
+    """Whether the payload's plan is past its limit, as the coordinator judged it."""
+    return bool(data.get("plan_stale"))
+
+
+def enable_opened(hass: HomeAssistant, entities: Iterable[HeatPumpOptimizerEntity]) -> None:
+    """Enable the registry entries whose gate the configuration has opened since.
+
+    Home Assistant reads the registry default once, at first registration, so an
+    entity whose input came later in Options stayed off. Only an entry this
+    integration disabled is enabled, never one the user did. Called before the
+    platform adds its entities, so they are added in the same set-up.
     """
-
-    #: Key path from the payload to the flag that must be truthy for the entity
-    #: to be available: ``(key,)`` or ``(block, flag)``. No default: a subclass
-    #: that forgets it raises on ``available``, never stays unavailable silently.
-    _available_flag: tuple[str, ...]
-
-    @property
-    def available(self) -> bool:
-        gate: Any = self._data()
-        for key in self._available_flag:
-            gate = (gate or {}).get(key)
-        return bool(super().available and gate)
-
-
-class DHWEntityMixin(HeatPumpOptimizerEntity):
-    """A hot-water entity, gated on the install actually having hot water.
-
-    Every entity whose subject is hot water takes its availability and its
-    registry default from here, on every platform, so a new one inherits the
-    gate by construction; ``tests/entities.py`` enumerates them and names
-    the exceptions. Two DHW Energy-dashboard meters stuck at 0.0 on a
-    no-DHW install, a sixth sensor outside the gate (#1461), and a boost
-    switch that injected hot-water power on a plant with no tank (#1527)
-    were each this gate missing from one sibling.
-
-    The default is on exactly where there is hot water (#1398), and where
-    the entity also needs an optional probe, only once that probe is
-    configured (#1542): a tank thermometer the user wired up is not hidden.
-    """
-
-    #: The config slot of an optional probe this entity reads beside hot
-    #: water, such as the tank thermometer. Empty: hot water alone gates it.
-    _dhw_probe_slot: str = ""
-
-    @property
-    def entity_registry_enabled_default(self) -> bool:
-        """On where the install has hot water and any probe it needs."""
-        if not has_hot_water(self.coordinator):
-            return False
-        if not self._dhw_probe_slot:
-            return True
-        return input_configured(self.coordinator, self._dhw_probe_slot)
-
-    @property
-    def available(self) -> bool:
-        return bool(
-            super().available
-            and self.coordinator.data
-            and has_hot_water(self.coordinator)
-        )
+    registry = er.async_get(hass)
+    for entity in entities:
+        if not (any(gate.configured for gate in entity._gates) and entity.entity_registry_enabled_default):
+            continue
+        entity_id = registry.async_get_entity_id(entity._platform_domain, DOMAIN, entity._attr_unique_id or "")
+        entry = registry.entities.get(entity_id) if entity_id else None
+        # The registry's own word for "the integration's default", beside "user" for a person's choice.
+        if entry is not None and entry.disabled_by == "integration":
+            registry.async_update_entity(entry.entity_id, disabled_by=None)

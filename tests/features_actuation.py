@@ -5030,10 +5030,10 @@ _r4589_off_ent = _rb_asyncio.run(_hc_mod.publish(
     _rb_hass({}), _rb_entry(entry_id="r4589_off"), _r4589_off_cfg, 0, {}, mode_off=True,
 ))
 R.check(
-    "unconfigured and state-topic-only installs return False from publish, keep ecl110_* keys as None, and "
-    "keep ECL110DisplaceSensor unavailable while retaining read-back sensor; null: configured returns values (#4589)",
+    "unconfigured and state-topic-only installs return False from publish, keep the commanded displace None, and "
+    "keep ECL110DisplaceSensor unavailable; the read-back shows on both its entities; null: configured returns values (#4589, #5129)",
     _r4589_min == (False, [], None, None, None, False, False, True, True, True)
-    and _r4589_state_only == (False, [], None, None, None, False, True, True, True, True)
+    and _r4589_state_only == (False, [], None, 0.0, None, False, True, True, True, True)
     and _r4589_cfg[0] is True and _r4589_cfg[2] == 2.0 and _r4589_cfg[4] == 2.0 and _r4589_cfg[5] is True
     and _r4589_off_ent is False,
     f"min={_r4589_min} st={_r4589_state_only} cfg={_r4589_cfg} off_ent={_r4589_off_ent}",
