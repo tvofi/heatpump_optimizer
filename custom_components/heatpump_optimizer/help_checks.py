@@ -2,8 +2,8 @@
 
 Pure over one evidence tree that ``help_page.gather`` fills, so no Home Assistant
 import, no solve and no write. Each row returns parts, and its result is its worst
-part. A Fine part names the keys that prove its reading was read (``proof``);
-:func:`judge_page` turns it into Cannot tell when one is missing: ``D.x`` must not be None,
+part. A Fine part names the keys that prove its reading was read (``proof``).
+:func:`judge_page` turns it into Cannot tell when one is missing. ``D.x`` must not be None.
 ``!D.x`` must be True, ``+D.x`` a count above zero or a list with something in it.
 What a coordinator holds before its first reading proves nothing. No number here is
 a limit: a verdict is the program's own, or a limit the owner set.
