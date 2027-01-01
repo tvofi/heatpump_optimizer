@@ -1,5 +1,5 @@
 diff --git a/custom_components/heatpump_optimizer/emitter_learning.py b/custom_components/heatpump_optimizer/emitter_learning.py
-index 629175afd7..e87111a0e1 100644
+index 629175afd7..350dabb81b 100644
 --- a/custom_components/heatpump_optimizer/emitter_learning.py
 +++ b/custom_components/heatpump_optimizer/emitter_learning.py
 @@ -33,7 +33,7 @@ from .const import (
@@ -7,19 +7,20 @@ index 629175afd7..e87111a0e1 100644
  from .emitters import (
      EMITTER_FLOOR, EMITTER_RADIATORS, LAWS, buffer_capacity,
 -    emitter_ends, evidence_stay, floor_slabs, heat_shares, nzone_first_ua, nzone_nameplate_uas, steepening,
-+    emitter_ends, evidence_stay, floor_slabs, heat_shares, nzone_first_ua, steepening,
++    emitter_ends, evidence_stay, floor_slabs, heat_shares, nzone_first_ua, nzone_nameplate_uas, start_uas, steepening,
      zone_conductances, zone_entries, zone_ids,
  )
  from .external_heat import wood_surplus_k
-@@ -91,7 +91,6 @@ class ZoneSpec(NamedTuple):
+@@ -91,7 +91,7 @@ class ZoneSpec(NamedTuple):
      slab_mass_kwh_per_k: float = 0.0
      slab_transfer_kw_per_k: float = 0.0
      direct_to_tank: bool = False
 -    start: float = 1.0  # the nameplate figure over the first value: the strength in use before any evidence
++    start: float = 1.0  # the strength in use before any sample: below 1 where the nameplate figure is the weaker
  
      @property
      def has_slab(self) -> bool:
-@@ -235,26 +234,18 @@ def solve_bounded(
+@@ -235,11 +235,9 @@ def solve_bounded(
      return np.asarray(x, dtype=float)
  
  
@@ -28,15 +29,18 @@ index 629175afd7..e87111a0e1 100644
 -    if first <= 0.0:
 -        return 1.0 if nameplate <= 0.0 else START_MAX
 -    return min(max(nameplate / first, START_MIN), START_MAX)
--
--
++def _start_scale(begun: float, first: float) -> float:
++    """The strength at which ``first`` gives ``begun``, kW/K; 1 where the zone has neither."""
++    return min(max(begun / first, START_MIN), START_MAX) if first > 0.0 else 1.0
+ 
+ 
  def zone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
-     """Build per-zone static specs in zone order from ``ThermalParameters``."""
+@@ -247,14 +245,14 @@ def zone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
      if p.nzone_active:
          return _nzone_specs(p)
      ids, floors, shares, entries = zone_ids(p.two_zone_enabled), floor_slabs(p), heat_shares(p), zone_entries(p)
 -    nameplate_tail, first_tail = (end[-sum(len(e) for e in entries):] for end in emitter_ends(p))
-+    first_tail = emitter_ends(p)[1][-sum(len(e) for e in entries):]
++    first_tail, starts = emitter_ends(p)[1][-sum(len(e) for e in entries):], start_uas(p)
      air_masses = (p.upper_floor_thermal_mass, p.lower_floor_thermal_mass) if p.two_zone_enabled else (p.room_thermal_mass,)
      losses = (p.upper_floor_heat_loss, p.lower_floor_heat_loss) if p.two_zone_enabled else (p.heat_loss_coefficient,)
      idx = 0
@@ -44,35 +48,29 @@ index 629175afd7..e87111a0e1 100644
      for k, (zid, z_entries, share, slab) in enumerate(zip(ids, entries, shares, floors)):
          circuits = tuple((one.kind, float(first_tail[idx + j]), LAWS[one.kind].bend) for j, one in enumerate(z_entries))
 -        nameplate = sum(nameplate_tail[idx:idx + len(z_entries)])
++        begun = sum(starts[idx:idx + len(z_entries)])
          idx += len(z_entries)
          out.append(ZoneSpec(
              zone_id=zid, first_values=circuits,
-@@ -264,7 +255,6 @@ def zone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
+@@ -264,7 +262,7 @@ def zone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
              slab_mass_kwh_per_k=float(slab.mass) if slab is not None else 0.0,
              slab_transfer_kw_per_k=float(slab.transfer) if slab is not None else 0.0,
              direct_to_tank=bool(p.slab_fed_direct and slab is not None),
 -            start=_start_scale(nameplate, sum(ua for _, ua, _ in circuits)),
++            start=_start_scale(begun, sum(ua for _, ua, _ in circuits)),
          ))
      return tuple(out)
  
-@@ -274,7 +264,7 @@ def _nzone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
-     total_loss = sum(g.ua_share for g in groups) or 1.0
-     total_area = sum(g.area_share for g in groups) or float(len(groups) or 1)
-     out: list[ZoneSpec] = []
--    for g, nameplate in zip(groups, nzone_nameplate_uas(p)):
-+    for g in groups:
-         is_slab = g.emitter_kind == "slab"
-         kind = EMITTER_FLOOR if is_slab else EMITTER_RADIATORS
-         ua1 = nzone_first_ua(p, g)
-@@ -287,7 +277,6 @@ def _nzone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
+@@ -287,7 +285,7 @@ def _nzone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
              slab_mass_kwh_per_k=float(g.slab_mass_kwh_per_k) if is_slab else 0.0,
              slab_transfer_kw_per_k=float(g.slab_transfer_kw_per_k) if is_slab else 0.0,
              direct_to_tank=bool(g.bypasses_valve),
 -            start=_start_scale(nameplate, float(ua1)),
++            start=min(1.0, _start_scale(nameplate, float(ua1))),
          ))
      return tuple(out)
  
-@@ -320,16 +309,16 @@ def seed_scales_from_evidence(raw_evidence: Any, p: ThermalParameters) -> dict[s
+@@ -320,16 +318,16 @@ def seed_scales_from_evidence(raw_evidence: Any, p: ThermalParameters) -> dict[s
  
  
  def _zone_unit_draw(
@@ -92,34 +90,7 @@ index 629175afd7..e87111a0e1 100644
          total += kw
          if kind == EMITTER_FLOOR:
              slab_kw += kw
-@@ -451,7 +440,7 @@ def build_cycle_sample(
- 
- 
- def _starts(specs: tuple[ZoneSpec, ...]) -> np.ndarray:
--    return np.array([s.start for s in specs], dtype=float)
-+    return np.ones(len(specs))
- 
- 
- def _prior_mats(prior_scales: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-@@ -825,7 +814,7 @@ class EmitterLearner:
-     def _reset_changed_zones(self, specs: tuple[ZoneSpec, ...], changed: list[int]) -> None:
-         for i in changed:
-             self._fingerprints[specs[i].zone_id] = specs[i].ua_fingerprint
--            self._prior_scales[i] = specs[i].start
-+            self._prior_scales[i] = 1.0
-             self.A[i, :] = self.A[:, i] = 0.0
-         a0, b0 = _prior_mats(self._prior_scales)
-         for i in changed:
-@@ -849,7 +838,7 @@ class EmitterLearner:
-             self.zone_ids, self._specs = ids, specs
-             self._fingerprints = {s.zone_id: s.ua_fingerprint for s in specs}
-             self._prior_scales = np.array([
--                float(np.clip(prior_override[s.zone_id], SCALE_MIN, SCALE_MAX)) if prior_override and s.zone_id in prior_override else s.start
-+                float(np.clip(prior_override[s.zone_id], SCALE_MIN, SCALE_MAX)) if prior_override and s.zone_id in prior_override else 1.0
-                 for s in specs
-             ], dtype=float)
-             self.A, self.B = _prior_mats(self._prior_scales)
-@@ -971,22 +960,11 @@ class EmitterLearner:
+@@ -971,22 +969,11 @@ class EmitterLearner:
          self.seeded_from_evidence, self.seed_position = True, min(1.0, float(raw_evidence["position"]))
          return True
  
@@ -145,7 +116,7 @@ index 629175afd7..e87111a0e1 100644
  
      def strengths(self, p: ThermalParameters) -> tuple[tuple[str, float], ...]:
          self.ensure_specs(p)
-@@ -1045,7 +1023,7 @@ class EmitterLearner:
+@@ -1045,7 +1032,7 @@ class EmitterLearner:
          if not self._specs:
              return 0.0, 0.0
          sc = self.scales if scales is None else scales
@@ -155,7 +126,7 @@ index 629175afd7..e87111a0e1 100644
          q_rad = sum(float(sc[k]) * draws[k][2] for k in range(len(self._specs)))
          total = float(h_vec @ sc)
 diff --git a/custom_components/heatpump_optimizer/emitters.py b/custom_components/heatpump_optimizer/emitters.py
-index ef5c990999..efc6ca7e47 100644
+index ef5c990999..e45b8e183d 100644
 --- a/custom_components/heatpump_optimizer/emitters.py
 +++ b/custom_components/heatpump_optimizer/emitters.py
 @@ -344,7 +344,9 @@ def slab_fields(p: ThermalParameters) -> tuple[str, ...]:
@@ -177,7 +148,7 @@ index ef5c990999..efc6ca7e47 100644
  
  
  def evidence_stay(p: ThermalParameters) -> str | None:
-@@ -501,24 +502,13 @@ def emitter_ends(p: ThermalParameters) -> tuple[tuple[float, ...], tuple[float,
+@@ -501,24 +502,25 @@ def emitter_ends(p: ThermalParameters) -> tuple[tuple[float, ...], tuple[float,
  def _raw_uas_and_bends(
      p: ThermalParameters, entries: Sequence[tuple[int, Emitter, float, Slab | None]], ids: tuple[str, ...],
  ) -> tuple[list[float], list[float], bool]:
@@ -203,12 +174,24 @@ index ef5c990999..efc6ca7e47 100644
 -        True,
 -    )
 +    learned = dict(p.emitter_output) if evidence_stay(p) is None else {}
-+    return ([first * float(learned.get(ids[zone], 1.0)) * p.emitter_open_part for (zone, _, _, _), first in zip(entries, emitter_ends(p)[1][-len(entries):])],
++    firsts, starts = emitter_ends(p)[1][-len(entries):], start_uas(p)
++    return ([(first * float(learned[ids[zone]]) if ids[zone] in learned else start) * p.emitter_open_part
++             for (zone, _, _, _), first, start in zip(entries, firsts, starts)],
 +            [LAWS[one.kind].bend for _, one, _, _ in entries], True)
++
++
++def start_uas(p: ThermalParameters) -> tuple[float, ...]:
++    """Each circuit's kW/K before any sample: the first figure, or the nameplate's where a zone's comes out weaker and no size was told."""
++    entries = _entry_circuits(p, floor_slabs(p))
++    rated, firsts = (end[-len(entries):] for end in emitter_ends(p))
++    weak = {zone for zone in {e[0] for e in entries}
++            if any(e[1].size is None for e in entries if e[0] == zone)
++            and sum(a for a, e in zip(rated, entries) if e[0] == zone) < sum(b for b, e in zip(firsts, entries) if e[0] == zone)}
++    return tuple(a if e[0] in weak else b for a, b, e in zip(rated, firsts, entries))
  
  
  def emitter_circuits(p: ThermalParameters) -> tuple[Circuit, ...]:
-@@ -549,9 +539,7 @@ def emitter_circuits(p: ThermalParameters) -> tuple[Circuit, ...]:
+@@ -549,9 +551,7 @@ def emitter_circuits(p: ThermalParameters) -> tuple[Circuit, ...]:
  
  def moved(p: ThermalParameters) -> bool:
      """Whether the circuits give anything but the nameplate figure."""
@@ -219,7 +202,7 @@ index ef5c990999..efc6ca7e47 100644
  
  
  def valve_ua(p: ThermalParameters, circuits: tuple[Circuit, ...] | None = None) -> float:
-@@ -581,7 +569,7 @@ def house_emitters(p: ThermalParameters) -> House:
+@@ -581,7 +581,7 @@ def house_emitters(p: ThermalParameters) -> House:
      """This house's :class:`House`. A slab feeds around the valve in the layout that says so."""
      key = (
          p.two_zone_enabled, p.nzone_active, p.slab_fed_direct, p.mixing_valve_mode, p.valve_flow_written,
@@ -228,7 +211,7 @@ index ef5c990999..efc6ca7e47 100644
          p.still_fans, p.room_thermal_mass, p.slab_thermal_mass, p.slab_heat_transfer_floored,
          p.upper_floor_thermal_mass, p.lower_floor_thermal_mass, p.upper_floor_area_ratio, p.heated_area_m2,
          p.upper_slab_fit, p.upper_floor_heat_loss, p.lower_floor_heat_loss, p.heat_loss_coefficient,
-@@ -599,10 +587,8 @@ def house_emitters(p: ThermalParameters) -> House:
+@@ -599,10 +599,8 @@ def house_emitters(p: ThermalParameters) -> House:
          tuple([direct and c.slab is not None for c in circuits]), tuple(circuit_masses(p, circuits)),
          len(circuits) == len(floors), max([c.bend for c in circuits]), ua, curve_ua, (), buffer_capacity(p))
      stiffness, air = _stiffness(p, house)
@@ -240,7 +223,7 @@ index ef5c990999..efc6ca7e47 100644
      return _cache_put(_HOUSE_CACHE, key, out)
  
  
-@@ -659,6 +645,7 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
+@@ -659,6 +657,7 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
          open_parts = dict(p.zone_open_parts)
          out: list[float] = []
          for group, nameplate in zip(p.zone_groups, nzone_nameplate_uas(p)):
@@ -248,12 +231,12 @@ index ef5c990999..efc6ca7e47 100644
              if not moves.get(group.group_id, True):
                  out.append(0.0)
                  continue
-@@ -666,7 +653,7 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
+@@ -666,7 +665,7 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
                  part = open_parts.get(group.group_id, p.emitter_open_part)
                  out.append(nzone_first_ua(p, group) * float(learned[group.group_id]) * part)
              else:
 -                out.append(nameplate * p.emitter_open_part)
-+                out.append((nameplate if rated else nzone_first_ua(p, group)) * p.emitter_open_part)
++                out.append((nameplate if rated else min(nameplate, nzone_first_ua(p, group))) * p.emitter_open_part)
          return out
      return zone_heat(house := house_emitters(p), [c.ua for c in house.circuits])[0]
  
