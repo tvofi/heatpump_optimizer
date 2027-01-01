@@ -174,6 +174,11 @@ def cases(m, w: World):
         "no record": (seq(), {}, "none"),
         "number 1 taken away": (put(2, good, logs), {}, "gap"),
         "a place that is no number": (seq(put(1, good, logs), put(1, good, logs, where=live.place(7, w.head, "01"))), {}, "gap"),
+        "a red number 1 deleted, a green one in its place, and no rule against it": (
+            seq(put(1, red, redlogs), w.clear, put(1, good, logs)), {"kept": frozenset()}, "kept"),
+        "a red number 2 deleted, green number 1 left, and no rule against it": (
+            seq(put(1, good, logs), put(2, red, redlogs), lambda: w.git("push", "-q", "origin", f":refs/heads/{live.place(7, w.head, 2)}")),
+            {"kept": frozenset({"non_fast_forward"})}, "kept"),
         "GitHub forbids nothing on the branches": (put(1, good, logs), {"kept": frozenset()}, "kept"),
         "GitHub forbids only to delete": (put(1, good, logs), {"kept": frozenset({"deletion"})}, "kept"),
         "no signature file": (put(1, good, logs, extra={"RECORD.sig": None}), {}, "format"),
