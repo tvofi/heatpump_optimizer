@@ -1,3 +1,4 @@
 1798839890 INIT r12-fix-r13-learn-evidence
 1798839902 HB alive
 1798839907 CKPT brief and review read snapshot 9fb07fc9c857
+1798839944 CKPT prototype ported onto the learner-laws base snapshot 35f25e4590c9
