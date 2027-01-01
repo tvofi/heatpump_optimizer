@@ -12,3 +12,4 @@
 1798781801 HB load 2.95; calls_ins ended rc=0 lines=0 last=; cpu running 15m lines=0 last=; fast ended rc=0 lines=0 last=; mutants running 25m lines=19 last=RC m02 features_actuation rc=0 s=216; own2 ended rc=0 lines=0 last=; rest running 7m lines=0 last=; slow ended rc=0 lines=0 last=
 1798782105 HB load 2.94; calls_ins ended rc=0 lines=0 last=; cpu running 20m lines=0 last=; fast ended rc=0 lines=0 last=; mutants running 30m lines=19 last=RC m02 features_actuation rc=0 s=216; own2 ended rc=0 lines=0 last=; rest running 12m lines=0 last=; slow ended rc=0 lines=0 last=
 1798782407 HB alive
+1798782410 HB load 1.04; calls_ins ended rc=0 lines=0 last=; cpu running 25m lines=0 last=; fast ended rc=0 lines=0 last=; mutants ended rc=0 lines=22 last=RC m02 features rc=1 s=1235; own2 ended rc=0 lines=0 last=; rest running 17m lines=0 last=; slow ended rc=0 lines=0 last=
