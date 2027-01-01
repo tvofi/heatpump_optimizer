@@ -275,31 +275,20 @@ _TICK = timedelta(minutes=1)
 #: Sent with the entry id when a ledger row closes (:mod:`duty_ledger`).
 DUTY_STEP_SIGNAL = "heatpump_optimizer_duty_step_{}"
 
-#: The power-feedback loop on a water set-point (R10-WATER-SETPOINT-FEEDBACK,
-#: outside report #3380): a controller that integrates on target minus inlet
-#: ramps for as long as the target sits above the water, so the open-loop
-#: inlet-plus-lift target never settles at the planned level. The window the
-#: measured draw is averaged over before it is compared with the plan; the
-#: meter updates every few seconds and the arbiter passes at least once a
-#: minute (:data:`_TICK`).
+#: The longest gap between two passes of one power-feedback run on a water set-point (:func:`_feedback`).
 FEEDBACK_WINDOW = timedelta(minutes=3)
-#: How long a run writes today's target before the loop moves it: the
-#: controller's start programme (about 3 minutes at a fixed speed, measured
-#: on the reporting install) is not a response to the target.
+#: How long a stopped pump is asked only for the lift that starts it (the reporting install's start programme
+#: takes about 3 minutes), and over which the offset moves by at most :data:`FEEDBACK_DOWN_K`.
 FEEDBACK_START_HOLD = timedelta(minutes=5)
 #: The target over the controlled temperature for each kW the draw is under the level, K.
 FEEDBACK_K_PER_KW = 1.0
 #: How far over its floor the loop aims a pump booked at or under it: at the floor it stops once the target is
 #: under its water.
 FEEDBACK_DEADBAND_SHARE = 0.1
-#: How far below the controlled temperature the loop may wind the target down, K. A controller
-#: stops a running compressor when its inlet reaches target plus its heating
-#: hysteresis, a setting whose minimum is 0.5 K on the reporting firmware
-#: (3.92.3; #3372 comment 6756915104, which also says not to assume 2 K, and
-#: that input 10107 carries the start threshold in effect); less one 0.1 K
-#: entity step and a 0.1 K inlet rise between passes, 0.3 K cannot stop it at
-#: any permitted hysteresis, because a loop write is sent even when it moves
-#: less than :data:`SETPOINT_TOLERANCE` (:func:`_note_sent`).
+#: How far below the controlled temperature the loop asks, K, before the entity's step. A controller stops its
+#: compressor at target plus its heating hysteresis, at least 0.5 K on the reporting firmware (3.92.3, #3372 comment
+#: 6756915104): 0.3 K, one 0.1 K step and a 0.1 K rise between passes stay inside it. A coarser step can pass it
+#: once in each :data:`FEEDBACK_STOP_MEMORY` (:func:`_on_asked_side`).
 FEEDBACK_DOWN_K = 0.3
 #: How long a target the pump stopped under is not asked for again.
 FEEDBACK_STOP_MEMORY = timedelta(hours=1)
@@ -888,11 +877,12 @@ def _feedback_stopped(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, 
     if was_running:
         rec.start = now
         if rec.gap_k > 0:
-            held.stop = (rec.gap_k, now)
+            held.stop_gap = (rec.gap_k, now)
     rec.sent_c = None  # a start is an ordinary write: a cut of it is no limit of the loop's
     if utc_elapsed_seconds(now, rec.start) >= FEEDBACK_START_HOLD.total_seconds():
         return base
-    lift, low_lim = _bounded(inp, "space_setpoint", _map_inputs(inp, now, False, rec=switch).floor_c), _setpoint_limits_c(inp)[0]
+    start_c, low_lim = _map_inputs(inp, now, False, rec=switch).floor_c, _setpoint_limits_c(inp)[0]
+    lift = _bounded(inp, "space_setpoint", start_c, lo=start_c)
     return base if lift is None else min(base, lift if low_lim is None else max(lift, low_lim))
 
 
@@ -912,16 +902,14 @@ def _feedback_running(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, 
 
 
 def _on_asked_side(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now: datetime, reading: float, hi: float) -> float | None:
-    """The run's target on the entity's step, on the side of the water it asks for: up from ``w_c`` to speed the pump up,
-    under the water to slow it. Rounded up alone, a step coarser than :data:`FEEDBACK_DOWN_K` never asked for less
-    (#5064). Never as far under the reading as the pump stopped within :data:`FEEDBACK_STOP_MEMORY`."""
+    """The run's target on the entity's step, on the side of the water it asks for: rounded up alone, a coarse step never
+    asked a pump over its plan for less (#5064). Not as far under as the pump stopped within :data:`FEEDBACK_STOP_MEMORY`."""
     level, least = reading + held.offset_k, _feedback_bounds(rec, inp, -math.inf)[0]
-    gap, at = held.stop or (math.inf, now)
+    gap, at = held.stop_gap or (math.inf, now)
     if utc_elapsed_seconds(now, at) < FEEDBACK_STOP_MEMORY.total_seconds():
         least = max(least, reading - gap + FEEDBACK_GATE_CLEAR_K)
-    slower = rec.w_c < level
-    out = _bounded(inp, "space_setpoint", rec.w_c, lo=None if slower else rec.w_c, hi=min(hi, level - FEEDBACK_GATE_CLEAR_K) if slower else hi)
-    floor = _bounded(inp, "space_setpoint", least, lo=least, hi=hi)
+    lo, cap = (None, min(hi, level - FEEDBACK_GATE_CLEAR_K)) if rec.w_c < level else (rec.w_c, hi)
+    out, floor = _bounded(inp, "space_setpoint", rec.w_c, lo=lo, hi=cap), _bounded(inp, "space_setpoint", least, lo=least, hi=hi)
     return None if out is None or floor is None else max(out, floor)
 
 
@@ -953,8 +941,6 @@ def _learn_offset(held: ArbiterState, rec: FeedbackRun, now: datetime, draw: flo
     A draw that went the way the last target asked says the reading is right. One that did not, or a pump that
     stopped, moves the offset the way it was asked, at most :data:`FEEDBACK_DOWN_K` in each start hold."""
     minutes = min(max(0.0, utc_elapsed_seconds(now, rec.seen)), FEEDBACK_WINDOW.total_seconds())
-    if held.written.get("space_setpoint") is None:
-        rec.ask_k = None
     ask = rec.ask_k if draw or rec.ask_k is None else FEEDBACK_DOWN_K
     if ask is not None and (not draw or ask * (draw - rec.draw_kw) <= 0):
         step = min(max(ask, -FEEDBACK_DOWN_K), FEEDBACK_DOWN_K) * minutes / FEEDBACK_START_HOLD.total_seconds()
@@ -1003,13 +989,10 @@ def _setpoint_limits_c(inp: ArbiterInputs) -> tuple[float | None, float | None]:
 def _note_sent(held: ArbiterState, rec: FeedbackRun, out: float | None, base: float | None) -> None:
     """Send a loop target whenever it moves; remember it and what it replaces.
 
-    ``_write`` skips a value within :data:`SETPOINT_TOLERANCE` of its record,
-    and a loop move is smaller than that, yet enough past the inlet to stop a
-    running compressor (:data:`FEEDBACK_DOWN_K`) or to stall the wind-down. So
-    a target that moves at all drops the record, and an equal one is still not
-    sent. The dropped record is the run's ``prev_c``, the bracket
-    :func:`_cut_of` reads, and ``held.dropped`` until a restore ends it: the
-    arbiter's last write, which :func:`_arm_space` reads after the run ended.
+    ``_write`` skips a value within :data:`SETPOINT_TOLERANCE` of its record, and a loop move can be smaller. So a
+    target that moves at all drops the record, and an equal one is still not sent. The dropped record is the run's
+    ``prev_c``, the bracket :func:`_cut_of` reads, and ``held.dropped`` until a restore ends it: the arbiter's last
+    write, which :func:`_arm_space` reads after the run ended.
     """
     recorded = held.written.get("space_setpoint")
     if out is None or (recorded is not None and recorded[0] == out):
@@ -1035,16 +1018,10 @@ def _cut_of(rec: FeedbackRun | None, value: Any, observed: Any) -> bool:
 def _clamp_cut(held: ArbiterState, slot: str, value: Any, observed: Any, at: datetime) -> bool:
     """Whether a differing reading is the controller clamping a loop write.
 
-    A reading between the record the loop write replaced and the write
-    (each within :data:`SETPOINT_TOLERANCE`) is the controller's own limit,
-    not a person: the record adopts it, the run's target stops there for
-    the rest of the run, and ``hold`` reads it as held. A cut of
-    today's target, or any other reading (a person, a revert to the
-    controller's default), is ``hold``'s as before and starts the run over.
-
-    The limits are interface inputs 10104 (parameter 979) and 10103 (parameter 87) on the reporting install,
-    clamping register 10001 (#3372 comment 6756915104). With their sensors configured the loop stays inside
-    them (:func:`_setpoint_limits_c`); here they are inferred for an install that names or publishes none.
+    A reading :func:`_cut_of` accepts is the controller's own limit, not a person: the record adopts it, the run's
+    target stops there for the rest of the run, and ``hold`` reads it as held. A cut of today's target, or any other
+    reading (a person, a revert to the controller's default), is ``hold``'s and starts the run over. With the limits'
+    own sensors configured the loop stays inside them (:func:`_setpoint_limits_c`); here they are inferred.
     """
     if slot != "space_setpoint":
         return False
@@ -1654,9 +1631,11 @@ async def _command(
     coord: Any, inp: ArbiterInputs, command: PumpCommand, now: datetime, *, release: bool = False,
 ) -> bool:
     """Write the row's slots; False while one of them is still owed."""
-    done = True
+    done, held = True, state_for(coord)
     for slot in _SLOTS:
         done = await _write(coord, inp, slot, getattr(command, slot), now, command, release=release) and done
+    if held.feedback is not None and "space_setpoint" not in held.written:
+        held.feedback.ask_k = None  # the pump never got the target, so its draw says nothing on the offset
     return done
 
 

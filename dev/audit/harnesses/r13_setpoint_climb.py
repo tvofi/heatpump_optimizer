@@ -1,97 +1,49 @@
-"""Closed loop of the power-feedback law on a flow set-point: pump, water and the production arbiter (#5064).
+"""Closed loop of the power-feedback law on a flow set-point (#5064): ``tests/plants.py``'s ``_sc_loop`` over a grid of pumps.
 
-    PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_setpoint_climb.py [--tree DIR] [--hours 3] [--grid | --case k=v ...]
+    python3 dev/audit/harnesses/r13_setpoint_climb.py [--tree DIR] [--label L] [--grid cycle|size] [k=v ...]
 
-``--tree`` runs another checkout's ``custom_components`` and ``tests/plants.py`` under the same plant, so two releases are
-compared on one physics. The plant: supply = return + 2.5 K per electrical kW (COP 4), lagged two minutes; the pump moves
-its power 0.4 kW per minute and K of (set-point less supply), stops at set-point plus ``stop_k`` and starts at set-point less
-``start_k`` after three minutes off, each start running three minutes at 1.5 kW. ``const`` holds the supply reading (the null
-control). One row per case: mean draw, energy, starts an hour, share of minutes at or over the supply, writes an hour.
+``--tree`` runs another checkout's ``custom_components`` under this tree's plant, so releases compare on one physics. ``size``
+is steps 0.1 to 2 K by sensors in tenths and whole degrees by plans 0.5 to 4 kW, with and without a minimum power;
+``cycle`` is pumps that stop 0.5 to 4 K over the set-point. ``k=v`` overrides ``_sc_loop``'s arguments; alone, one case.
 """
-import argparse, asyncio, itertools, math, random, sys
-from datetime import timedelta
+import argparse, ast, itertools, math, sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[3]
 ap = argparse.ArgumentParser()
-ap.add_argument("--tree", default=str(Path(__file__).resolve().parents[3]))
-ap.add_argument("--hours", type=float, default=3.0)
-ap.add_argument("--grid", action="store_true")
-ap.add_argument("--case", nargs="*", default=[])
+ap.add_argument("--tree", default=str(ROOT))
 ap.add_argument("--label", default="")
+ap.add_argument("--grid", choices=("cycle", "size"))
+ap.add_argument("case", nargs="*")
 args = ap.parse_args()
-for sub in ("tests/hastub", "tests", "."):
-    sys.path.insert(0, str(Path(args.tree, sub)))
-import plants as pl  # noqa: E402
-pa = pl._fb_pa
+TREE = Path(args.tree).resolve()
+sys.path[:0] = [str(TREE / d) for d in ("custom_components", "tests/hastub", "tests")]
+import plants  # noqa: E402  the tree's own fixtures, which match its production
 
-COP = 4.0  # heat per electrical kW
+if not Path(plants._fb_pa.__file__).is_relative_to(TREE):
+    sys.exit(f"the arbiter under test is not --tree's: {plants._fb_pa.__file__}")
+# This tree's plant in every tree, so releases differ in the law alone.
+_SRC = (ROOT / "tests/plants.py").read_text()
+_LOOP = next(n for n in ast.parse(_SRC).body if getattr(n, "name", "") == "_sc_loop")
+exec(compile(ast.Module([_LOOP], []), "_sc_loop", "exec"), plants.__dict__.setdefault("math", math) and plants.__dict__)
 
-
-def run(step=1.0, sensor=1.0, plan=0.5, low=0.53, top=4.0, pmin=None, stop_k=2.0, start_k=2.0, supply=45.0, kw=1.5,
-        const=False, hours=args.hours, seed=7, load=None, lo=20, hi=60, outage=None, trace=False, k=2.5, cap=1.0, bias=0.0):
-    pmin = low if pmin is None else pmin
-    rng = random.Random(seed)
-    c = pl._FbCoord(unit="flow", feedback=True, ceiling=55.0, plan_kw=plan, step=step, lift=start_k + 0.5)
-    c._optimization_result.power_schedule = [plan] * 24
-    for p in (c._thermal_model.params, c._thermal_params):
-        p.min_electrical_power = low
-    c._thermal_params.max_electrical_power = top
-    st = c.hass.states.get(pl._FB_SET); st.attributes.update(min=lo, max=hi); st.state = f"{supply:.1f}"
-    held = pa.state_for(c); held.loaded = True
-    water, sup, reg, on, off_min, prog = supply - k * kw, supply, supply, True, 9.0, 0.0
-    load = COP * max(plan, pmin) * 0.9 if load is None else load
-    frozen = supply
-    starts = at_over = ran = nw = seen = 0
-    kwh, rows = 0.0, []
-    for m in range(int(hours * 60)):
-        passes = [0] + ([rng.randint(5, 55)] if rng.random() < 0.34 else [])
-        for s in range(0, 60, 10):
-            now = pl._FB_T0 + timedelta(minutes=m, seconds=s)
-            for at in passes:
-                if s <= at < s + 10:
-                    c.power = round(kw if on else 0.0, 3)
-                    read = frozen if const else sup
-                    c.hass.states.get(pl._FB_RETURN).state = f"{math.floor(read / sensor + 0.5) * sensor:.2f}"
-                    dark = outage and outage[0] <= m < outage[1]
-                    st.state = "unavailable" if dark else f"{reg:.1f}"
-                    asyncio.run(pa._arbitrate(c, held, c.arbiter_inputs(), "control", now + timedelta(seconds=at - s)))
-                    for _d, _s, data in c.hass.services.calls[seen:]:
-                        if (data or {}).get("entity_id") == pl._FB_SET:
-                            reg = min(max(float(data["value"]), lo), hi); nw += 1
-                    seen = len(c.hass.services.calls)
-            dt = 1 / 6
-            if not on:
-                off_min += dt
-                if off_min >= 3 and sup - bias <= reg - start_k:
-                    on, prog, kw, starts = True, 3.0, max(1.5, pmin), starts + 1
-            elif prog > 0:
-                prog -= dt
-            elif sup - bias >= reg + stop_k:
-                on, off_min, kw = False, 0.0, 0.0
-            else:
-                kw = min(max(kw + 0.4 * (reg - sup + bias) * dt, pmin), top)
-            p = kw if on else 0.0
-            kwh += p * dt / 60
-            water += (COP * p - load) * dt / 60 / cap
-            sup += (water + k * p - sup) * min(1.0, dt / 2)
-        ran += on; at_over += on and reg >= sup
-        rows.append((m, round(kw if on else 0.0, 2), round(sup, 2), reg, round(getattr(held, "offset_k", 0.0), 2)))
-    if trace:
-        for r in rows[:: max(1, len(rows) // 90)]: print("   ", *r)
-    return dict(kw=kwh / hours, kwh1=sum(r[1] for r in rows[:60]) / 60, starts=starts / hours, over=at_over / max(ran, 1), writes=nw / hours,
-                last=sum(r[1] for r in rows[-60:]) / 60, maxkw=max(r[1] for r in rows), off=held.offset_k if hasattr(held, "offset_k") else 0.0)
+GRIDS = {
+    "size": [dict(step=s, sensor=r, plan=p, low=m, pmin=max(m, 0.2), top=6.0, load=4 * p + 4, bias=b, kw=max(p, 0.53)) for s, r, p, m, b in
+             itertools.product((0.1, 0.5, 1.0, 2.0), (0.1, 1.0), (0.5, 1.0, 2.0, 4.0), (0.0, 0.53), (0.0, 0.5))],
+    "cycle": [dict(step=s, stop_k=k, start_k=1.0, **x) for s, k, x in itertools.product((0.1, 0.5, 1.0, 2.0), (0.5, 1.0, 2.0, 4.0), (
+        dict(plan=0.5, load=4), dict(plan=0.5, load=8, bias=0.5), dict(plan=2, load=8)))],
+}
 
 
-def show(name, r):
-    print(f"{args.label}{name}: first hour {r['kwh1']:.2f} kWh, mean {r['kw']:.2f} kW, last hour {r['last']:.2f}, top {r['maxkw']:.2f}, starts/h {r['starts']:.1f}, "
-          f"at or over supply {r['over']:.0%}, writes/h {r['writes']:.0f}", flush=True)
+def line(case):
+    r = plants._sc_loop(**case)
+    return (f"{args.label}{' '.join(f'{k}={v}' for k, v in case.items())}: first hour {r['first']:.2f} kWh, mean {r['kw']:.2f} kW, "
+            f"top {r['top']:.2f}, starts/h {r['starts']:.1f}, writes/h {r['writes']:.0f}")
 
 
 if __name__ == "__main__":
-    kv = {k: (v == "1" if k in ("const", "trace") else tuple(map(float, v.split(','))) if k == "outage" else float(v)) for k, v in (a.split("=") for a in args.case)}
-    if args.grid:
-        for step, sensor, plan, low, stop_k in itertools.product((0.1, 0.5, 1.0, 2.0), (0.1, 1.0), (0.5, 1.0, 2.0, 4.0), (0.0, 0.53), (1.0, 2.0, 5.0)):
-            show(f"step {step} sensor {sensor} plan {plan} min {low} stop {stop_k}",
-                 run(step=step, sensor=sensor, plan=plan, low=low, pmin=max(low, 0.2), top=6.0, stop_k=stop_k, **kv))
-    else:
-        show(" ".join(args.case) or "default", run(**kv))
+    extra = {k: tuple(map(float, v.split(","))) if k == "outage" else float(v) for k, v in (a.split("=") for a in args.case)}
+    with ProcessPoolExecutor() as pool:
+        for text in pool.map(line, [{**c, **extra} for c in GRIDS[args.grid]] if args.grid else [extra]):
+            print(text, flush=True)
