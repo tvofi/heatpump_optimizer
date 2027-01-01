@@ -1,0 +1,15 @@
+docs/architecture.md#f2665a0d86	404057529c: with hot water on, the space-heating objective had silently changed	HOLDS
+docs/architecture.md#8dd900f067	hacs.json said 2024.6.0, the first release whose ConfigEntry has runtime_data	HOLDS
+docs/architecture.md#772ab5b3cc	2024.6.0 needs Python 3.12, CI ran only 3.13, and 36b71ddf56 names a user on 3.14	HOLDS
+docs/architecture.md#fa561975a2	36b71ddf56 set 2025.2.0 from Home Assistant's Python floor	HOLDS
+docs/architecture.md#283b302ddf	requires_python: 2025.2.0 >=3.13.0, 2025.1.0 and 2024.12.0 >=3.12.0	HOLDS
+docs/architecture.md#02063cb797	2025.2.0 is the lowest at >=3.13 and lies above 2024.6.0	HOLDS
+docs/architecture.md#d2361803d6	2025.6.0 requires_python >=3.13.2	HOLDS
+docs/architecture.md#23251ad25f	data_entry_flow.section is absent in 2024.6.0 and present in 2025.2.0	HOLDS
+translations/fi.json#8108905123	v5.1.6's slider ends one degree over max_temp and saves without a bound; v5.1.7's ends at it	HOLDS
+translations/fi.json#8108905123.1	v5.1.6's slider ends one degree over max_temp and saves without a bound; v5.1.7's ends at it	HOLDS
+translations/fi.json#8108905123.2	v5.1.6's slider ends one degree over max_temp and saves without a bound; v5.1.7's ends at it	HOLDS
+translations/fi.json#8108905123.3	v5.1.6's slider ends one degree over max_temp and saves without a bound; v5.1.7's ends at it	HOLDS
+translations/fi.json#8108905123.4	v5.1.6's slider ends one degree over max_temp and saves without a bound; v5.1.7's ends at it	HOLDS
+translations/fi.json#8108905123.5	v5.1.6's slider ends one degree over max_temp and saves without a bound; v5.1.7's ends at it	HOLDS
+translations/fi.json#8108905123.6	v5.1.6's slider ends one degree over max_temp and saves without a bound; v5.1.7's ends at it	HOLDS
