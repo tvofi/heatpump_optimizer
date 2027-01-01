@@ -845,8 +845,8 @@ def _current_leg(rec: _Record, now: datetime, observed: tuple[str, datetime | No
 def _planned_minutes(legs: tuple[duty_legs.Legs, ...], start: datetime, now: datetime, duty: str) -> float:
     """Minutes the plan gives the run of ``duty`` covering ``now``, idle continuing it; 0 with none, unbounded past the plan's end.
 
-    Its whole length from ``start``, where ``legs`` begin, and never what is left of it: a pass lands after the leg
-    it serves begins, by seconds (#4401) or by the minutes a cold tank or a slow solve came late (#5079).
+    Its whole length from ``start``, where ``legs`` begin, and never what is left of it. A pass lands after the leg
+    it serves begins: by seconds (#4401), or by the minutes a cold tank or a slow solve came late (#5079).
     """
     elapsed, at, begun = utc_elapsed_seconds(now, start) / 60.0, 0.0, None
     for leg, minutes in (leg for step in legs for leg in step):

@@ -5,8 +5,8 @@ A leg booked in a step that is over by then is never run, and the next plan book
 So each leg is held, in the part of a step that is over, to what the plan in force runs there; the part that is
 left is open at full power. The grid and the plan's start do not move, so an answer that lands early still covers now.
 
-The solve plans the mean of a step: :func:`space_caps` and :func:`hot_water_top` bound it, :func:`hot_water_off`
-closes a step that is over with no charge in it, and :func:`landed` turns the mean of the step the plan lands in into
+The solve plans the mean of a step. :func:`space_caps` and :func:`hot_water_top` bound it, and :func:`hot_water_off`
+closes a step that is over with no charge in it. :func:`landed` turns the mean of the step the plan lands in into
 the level for what is left of it. Where the solve takes seconds no step is held, and the plan is what it is without
 this module.
 """
@@ -31,7 +31,8 @@ def steps_over(now: datetime, lead_s: float) -> np.ndarray:
     if lead_s <= 0.0:
         return np.zeros(0)
     gone = (now.timestamp() - plan_step_start(now).timestamp() + lead_s) / PLAN_STEP.total_seconds()
-    return np.minimum(gone - np.arange(np.ceil(gone)), 1.0)
+    over: np.ndarray = np.minimum(gone - np.arange(np.ceil(gone)), 1.0)
+    return over
 
 
 def held_kw(limits: Any, in_force: Any, start: datetime, over: np.ndarray) -> np.ndarray | None:
@@ -69,7 +70,8 @@ def _top(held: np.ndarray, leg: int, n_steps: int, full_kw: float, least_kw: flo
     planned: a ceiling under it would close the step, and stop a pump that runs."""
     mean = np.minimum(held[leg], full_kw) * held[_OVER] + full_kw * (1.0 - held[_OVER])
     mean = np.where(held[_OVER] < 1.0, np.maximum(mean, np.minimum(least_kw, full_kw)), mean)
-    return np.r_[mean, np.full(n_steps, after)][:n_steps]
+    top: np.ndarray = np.r_[mean, np.full(n_steps, after)][:n_steps]
+    return top
 
 
 def space_caps(caps: np.ndarray | None, held: np.ndarray | None, n_steps: int, params: Any) -> np.ndarray | None:
@@ -103,10 +105,10 @@ def landed(result: Any, limits: Any, optimizer: Any) -> Any:
     """``result`` with each leg booked in the step it lands in raised to the level for what is left of that step, kW.
 
     The solve booked the step's mean: what ran in the part that is over, and this level in the rest. A leg is never
-    lowered under the mean it was booked at, which would stop a pump that runs, and stays at it where that is more than
-    the rest can carry at the leg's own run level: the step was opened to the lowest level. Only heating gives way, to hot water
-    under the step's ceiling, and is off where the room left is under the plan's floor. ``result`` itself where no
-    step is partly over.
+    lowered under the mean it was booked at, which would stop a pump that runs. It stays at that mean where the rest
+    cannot carry it at the leg's own run level: the step was opened to the lowest level. Only heating gives way, to
+    hot water under the step's ceiling, and is off where the room left is under the plan's floor. ``result`` itself
+    where no step is partly over.
     """
     held = limits.held_kw
     if held is None or held[_OVER, -1] >= 1.0 or len(result.power_schedule) < held.shape[1]:

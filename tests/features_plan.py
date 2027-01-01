@@ -1296,8 +1296,9 @@ from unittest import mock as _ml_mock  # noqa: E402
 
 
 def _ml_flow(space, dhw, level, kept=True, low=1.0, high=5.0):
-    """The flow set-point, °C, written for heating, ``kept`` by a minimum leg in this pass or not, in a step planned at ``space`` and ``dhw`` kW: 35 at the band's
-    lowest, the ceiling 55 at its top, ``level`` the heating level the pass maps."""
+    """The flow set-point, °C, written for heating in a step planned at ``space`` and ``dhw`` kW.
+
+    ``kept``: a minimum leg kept it in this pass. 35 is the band's lowest, 55 the ceiling, ``level`` the level mapped."""
     plan = SimpleNamespace(timestamps=[_DS_T0, _DS_T0 + timedelta(minutes=15)], power_schedule=[space, space],
                            dhw_power_schedule=[dhw, dhw], duty_floor_kw=None)
     got = SimpleNamespace(level_kw=level, low_kw=low, high_kw=high, heat_c=55.0, floor_c=35.0)
