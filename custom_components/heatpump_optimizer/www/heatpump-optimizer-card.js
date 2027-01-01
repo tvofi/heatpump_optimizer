@@ -22822,7 +22822,6 @@ class HeatpumpOptimizerCard extends PlanCard {
     // And the width the setup diagram was built for; undefined until a
     // render actually draws it, so the refit stays off its page (D4-01).
     this._setupWidthUsed = undefined;
-    this._replayWidthUsed = undefined;
     this._refitting = false;
     // The chart's last measured rectangle, a hover fallback.
     this._svgRect = null;
