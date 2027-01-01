@@ -14,3 +14,4 @@
 1798763881 INIT r13-finder-D5-s2
 1798764046 HB alive
 1798764046 HB load 2.18
+1798764350 HB load 3.18; expect LOST lines=27 last=cell r11_sysid_measured_heat.py rc 0 55.5 s; expect2 running 0m lines=3 last=cell r10_errexit_capture.py rc 0 0.5 s; m4tsv running 0m lines=0 last=
