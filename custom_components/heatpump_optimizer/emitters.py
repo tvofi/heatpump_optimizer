@@ -344,7 +344,9 @@ def slab_fields(p: ThermalParameters) -> tuple[str, ...]:
 
 def read_fields(p: ThermalParameters) -> tuple[str, ...]:
     """Those of the slab the floor-return sensor reads: the lower floor's, or the only one's. The model alone moves the other."""
-    return tuple(field for field in slab_fields(p) if len(slabs(p)) < 2 or field == "slab_temperature")
+    floors = floor_slabs(p)
+    slab = floors[0 if p.return_loop == "upper" else -1]
+    return () if slab is None else (slab.field,) if len(slabs(p)) > 1 else slab_fields(p)
 
 
 def modelled_slabs(p: ThermalParameters, unsensed: bool) -> list[str]:
@@ -422,7 +424,6 @@ class House(NamedTuple):
     c_buf: float
     stiffness: float = 0.0
     air: tuple[tuple[float, float], ...] = ()
-    today: House | None = None
 
 
 def evidence_stay(p: ThermalParameters) -> str | None:
@@ -501,24 +502,13 @@ def emitter_ends(p: ThermalParameters) -> tuple[tuple[float, ...], tuple[float, 
 def _raw_uas_and_bends(
     p: ThermalParameters, entries: Sequence[tuple[int, Emitter, float, Slab | None]], ids: tuple[str, ...],
 ) -> tuple[list[float], list[float], bool]:
-    power, design_dt, e = p.max_electrical_power * p.cop_nominal_floored, p.emitter_design_delta_t_floored, p.emitter_evidence
-    if evidence_stay(p) is not None:
+    """Each circuit's first figure times its zone's learned strength, and its kind's bend. PROTOTYPE."""
+    if p.emitters_rated or not mixing_valve.is_throttling(p.mixing_valve_mode):
+        power, design_dt = p.max_electrical_power * p.cop_nominal_floored, p.emitter_design_delta_t_floored
         return [share * power / design_dt * p.emitter_open_part for _, _, share, _ in entries], [0.0] * len(entries), False
-    learned = dict(p.emitter_output)
-    if learned:
-        firsts = emitter_ends(p)[1][-len(entries):]
-        return (
-            [float(first_ua) * float(learned.get(ids[zone], 1.0)) * p.emitter_open_part for (zone, _, _, _), first_ua in zip(entries, firsts)],
-            [LAWS[one.kind].bend * e for _, one, _, _ in entries],
-            True,
-        )
-    if e <= 0.0:
-        return [share * power / design_dt * p.emitter_open_part for _, _, share, _ in entries], [0.0] * len(entries), False
-    return (
-        [a ** (1.0 - e) * b ** e * p.emitter_open_part for a, b in zip(*emitter_ends(p))][-len(entries):],
-        [LAWS[one.kind].bend * e for _, one, _, _ in entries],
-        True,
-    )
+    learned = dict(p.emitter_output) if evidence_stay(p) is None else {}
+    return ([first * float(learned.get(ids[zone], 1.0)) * p.emitter_open_part for (zone, _, _, _), first in zip(entries, emitter_ends(p)[1][-len(entries):])],
+            [LAWS[one.kind].bend for _, one, _, _ in entries], True)
 
 
 def emitter_circuits(p: ThermalParameters) -> tuple[Circuit, ...]:
@@ -549,9 +539,7 @@ def emitter_circuits(p: ThermalParameters) -> tuple[Circuit, ...]:
 
 def moved(p: ThermalParameters) -> bool:
     """Whether the circuits give anything but the nameplate figure."""
-    return bool(p.still_fans or p.zone_water_moves) or p.emitter_open_part != 1.0 or (
-        (bool(p.emitter_output) or p.emitter_evidence > 0.0) and evidence_stay(p) is None
-    )
+    return not p.nzone_active and not p.emitters_rated and mixing_valve.is_throttling(p.mixing_valve_mode)
 
 
 def valve_ua(p: ThermalParameters, circuits: tuple[Circuit, ...] | None = None) -> float:
@@ -581,7 +569,7 @@ def house_emitters(p: ThermalParameters) -> House:
     """This house's :class:`House`. A slab feeds around the valve in the layout that says so."""
     key = (
         p.two_zone_enabled, p.nzone_active, p.slab_fed_direct, p.mixing_valve_mode, p.valve_flow_written,
-        p.emitter_evidence, p.emitter_output, p.upper_floor_emitter, p.lower_floor_emitter, p.zone_emitters,
+        p.emitters_rated, p.emitter_output, p.upper_floor_emitter, p.lower_floor_emitter, p.zone_emitters,
         p.still_fans, p.room_thermal_mass, p.slab_thermal_mass, p.slab_heat_transfer_floored,
         p.upper_floor_thermal_mass, p.lower_floor_thermal_mass, p.upper_floor_area_ratio, p.heated_area_m2,
         p.upper_slab_fit, p.upper_floor_heat_loss, p.lower_floor_heat_loss, p.heat_loss_coefficient,
@@ -599,10 +587,8 @@ def house_emitters(p: ThermalParameters) -> House:
         tuple([direct and c.slab is not None for c in circuits]), tuple(circuit_masses(p, circuits)),
         len(circuits) == len(floors), max([c.bend for c in circuits]), ua, curve_ua, (), buffer_capacity(p))
     stiffness, air = _stiffness(p, house)
-    written = p.valve_flow_written and (p.emitter_evidence > 0.0 or bool(p.emitter_output)) and evidence_stay(p) is None
     out = house._replace(
-        through=tuple(through_slabs(house, [c.share * curve_ua for c in circuits])), stiffness=stiffness, air=air,
-        today=house_emitters(replace(p, emitter_evidence=0.0, emitter_output=())) if written else None)
+        through=tuple(through_slabs(house, [c.share * curve_ua for c in circuits])), stiffness=stiffness, air=air)
     return _cache_put(_HOUSE_CACHE, key, out)
 
 
@@ -659,6 +645,7 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
         open_parts = dict(p.zone_open_parts)
         out: list[float] = []
         for group, nameplate in zip(p.zone_groups, nzone_nameplate_uas(p)):
+            rated = p.emitters_rated or not mixing_valve.is_throttling(p.mixing_valve_mode)
             if not moves.get(group.group_id, True):
                 out.append(0.0)
                 continue
@@ -666,7 +653,7 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
                 part = open_parts.get(group.group_id, p.emitter_open_part)
                 out.append(nzone_first_ua(p, group) * float(learned[group.group_id]) * part)
             else:
-                out.append(nameplate * p.emitter_open_part)
+                out.append((nameplate if rated else nzone_first_ua(p, group)) * p.emitter_open_part)
         return out
     return zone_heat(house := house_emitters(p), [c.ua for c in house.circuits])[0]
 

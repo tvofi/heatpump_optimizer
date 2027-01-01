@@ -49,7 +49,7 @@ from . import mixing_valve
 from . import presets
 from .emitters import (
     floor_slabs,
-    House, THERMAL_MASS_FLOOR, ZoneEmitters, emitter_setup, read_fields,
+    House, THERMAL_MASS_FLOOR, ZoneEmitters, emitter_setup, read_fields, slab_temp,
 )
 from .valve_store import (
     MeteredStep, SecondSource, SourceStep, StepLimits, buffer_charged,
@@ -238,7 +238,8 @@ class ThermalParameters:
     # today's delivery at the design point rather than inventing a new balance.
     emitter_design_delta_t: float = 15.0  # K
     #: How much of the emitters' figure is the house's own evidence, 0 to 1 (``emitter_learning``, spent in ``emitters``).
-    emitter_evidence: float = 0.0
+    emitters_rated: bool = False
+    return_loop: str | None = None
     #: Open fraction of valve-side emitters during replay (``zone_learning.replay_params``, section 9).
     emitter_open_part: float = 1.0
     #: Learned per-zone emitter strength multipliers from ``emitter_learning`` (empty: inert).
@@ -3043,7 +3044,7 @@ class ThermalModel:
         """The flow temperature the valve curve implies for `indoor_target` (#398): the plant's
         own behind a throttling valve at zero wind; else `flow_setpoint` on the house's loss.
         ``nameplate``: whatever the emitters' evidence says."""
-        p = replace(self.params, emitter_evidence=0.0, emitter_output=()) if nameplate and (self.params.emitter_evidence or self.params.emitter_output) else self.params
+        p = replace(self.params, emitters_rated=True, emitter_output=()) if nameplate else self.params
         if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES:
             return nzone_flow_set(p, zone_loss(self, [0.0], [0.0]), [outdoor_temp], [indoor_target])[0]
         heat_loss = self.effective_heat_loss_coefficient(p.house_heat_loss_base)
@@ -3680,11 +3681,12 @@ class ThermalModel:
         """
         if return_temp is None:
             return state
-        merged_slab = 0.7 * (return_temp + 1.0) + 0.3 * state.slab_temperature
         for field_name in read_fields(self.params):
+            held = slab_temp(state, field_name)
+            merged = 0.7 * (return_temp + 1.0) + 0.3 * (state.slab_temperature if held is None else held)
             if field_name == "slab_temperature":
-                state.slab_temperature = merged_slab
+                state.slab_temperature = merged
             else:
-                state.upper_slab_temperature = merged_slab
+                state.upper_slab_temperature = merged
         state.floor_return_temperature = return_temp
         return state
