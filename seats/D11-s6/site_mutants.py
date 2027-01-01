@@ -38,7 +38,7 @@ TOOLS = {
  P+"friction_issues.mjs": ([(787,1278)], [N(P+"friction_issues.mjs","--self-test")]),
  P+"policy_lint.mjs": ([(4125,7092)], [PL]),
  # no self-test: its declared-row roster is the control, so the lane is run as governance.yml runs it
- P+"policy_lint_envmatrix.mjs": ([], [["bash","-c",'rm -rf "$TMPDIR/em"; node tools/policy/policy_lint_envmatrix.mjs "$PWD" "$TMPDIR/em" "$(git rev-parse HEAD)"']]),
+ P+"policy_lint_envmatrix.mjs": ([], [["bash","-c",'rm -rf "$TMPDIR/em"; node ${ENVMATRIX_REPLAY:+--require "$ENVMATRIX_PRELOAD"} tools/policy/policy_lint_envmatrix.mjs "$PWD" "$TMPDIR/em" "$(git rev-parse HEAD)"']]),
  P+"policy_lint_mutants.mjs": ([], [N(P+"policy_lint_mutants.mjs")]),
  P+"render_md.mjs": ([], [PL]),
  P+"rules_sync.mjs": ([(276,451)], [N(P+"rules_sync.mjs","--self-test")]),
@@ -99,7 +99,7 @@ def make_tree(dst):
     g("checkout", "-q", "--", ".")
 
 def control(tree, cmd, tmpdir, limit=90, failfast=False):
-    env = dict(os.environ, PYTHONPATH="tests/hastub", PYTHONUNBUFFERED="1", TMPDIR=tmpdir, HPO_PLANDATA=tmpdir + "/plandata", GIT_OPTIONAL_LOCKS="0")
+    env = dict(os.environ, PYTHONPATH="tests/hastub", PYTHONUNBUFFERED="1", TMPDIR=tmpdir, HPO_PLANDATA=tmpdir + "/plandata", GIT_OPTIONAL_LOCKS="0", ENVMATRIX_PRELOAD=str(HERE / "envmatrix_replay.cjs"))
     if not os.environ.get("NOCACHE"):   # NOCACHE=1 re-takes a row without the grep cache
         cache = pathlib.Path(tree).parent / "grepcache"; cache.mkdir(exist_ok=True)
         env.update(GREPCACHE=str(cache), GREPCACHE_ROOT=os.path.realpath(tree), GREPCACHE_PATH=env["PATH"], PATH=f"{HERE}/gitshim:{env['PATH']}")
@@ -135,7 +135,8 @@ def main():
     for t in tools:
         if not TOOLS[t][1]: continue
         todo.append((t, None))
-        todo += [(t, s) for s in sites(t)]
+        only = os.environ.get("SITES", "").split(",")   # SITES=NULL: the null control alone; SITES=<line>,<line>: those sites
+        todo += [(t, s) for s in sites(t) if only == [""] or str(s["line"]) in only]
     def one(job):
         t, s = job; key = [t, s["start"] if s else -1, s["kind"] if s else "NULL"]
         if tuple(key) in done: return

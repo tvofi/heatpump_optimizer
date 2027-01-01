@@ -7,6 +7,7 @@ const src = fs.readFileSync(file, 'utf8')
 const ast = acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'module', locations: true, allowHashBang: true })
 const SINK = /bad|err|prob|fail|refus|find|viol|miss|out$|issue|why|reason|dead|stale|orphan|drift|hits/i
 const FN = /^(add|bad|die|fail|refuse|finding|report|problem|err)$/i
+// `void 0`, never `(void 0)`: with no semicolon before it the parenthesis would call the previous line
 const out = []
 const nm = n => !n ? '' : n.type === 'Identifier' ? n.name : n.type === 'MemberExpression' ? nm(n.property) : ''
 const nz = n => n && n.type === 'Literal' && typeof n.value === 'number' && n.value !== 0
@@ -21,8 +22,8 @@ function walk (n, fn, parent) {
   if (/Function/.test(n.type)) f = (n.id && n.id.name) || (parent && parent.type === 'VariableDeclarator' ? nm(parent.id) : fn)
   if (n.type === 'CallExpression') {
     const c = n.callee
-    if (c.type === 'MemberExpression' && nm(c.property) === 'push' && SINK.test(nm(c.object))) put(n, '(void 0)', 'push', f)
-    else if (c.type === 'Identifier' && FN.test(c.name)) put(n, '(void 0)', 'call-' + c.name, f)
+    if (c.type === 'MemberExpression' && nm(c.property) === 'push' && SINK.test(nm(c.object))) put(n, 'void 0', 'push', f)
+    else if (c.type === 'Identifier' && FN.test(c.name)) put(n, 'void 0', 'call-' + c.name, f)
     else if (txt(c) === 'process.exit' && n.arguments[0] && !(n.arguments[0].type === 'Literal' && n.arguments[0].value === 0)) put(n, 'process.exit(0)', 'exit', f)
   } else if (n.type === 'ThrowStatement') put(n, '{}', 'throw', f)
   else if (n.type === 'ReturnStatement' && n.argument) {
