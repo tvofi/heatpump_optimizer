@@ -1,3 +1,4 @@
 1798833951 INIT r12-join-r13-repairs
 1798834023 HB alive
 1798834023 CKPT structure, no-copies, doc_claims pass; gate running snapshot 1c82affdc700
+1798834046 HB waits for done-gate
