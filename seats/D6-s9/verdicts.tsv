@@ -1,7 +1,7 @@
 custom_components/heatpump_optimizer/translations/da.json#a7c305ed01	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#c5a93a26b0	true	config_flow.py:1256	_user_credentials_fields: price_source, weather_entity	first screen
 custom_components/heatpump_optimizer/translations/da.json#3ef74e34b0	true	config_flow.py:2820	return await self.async_step_price_sensor() / price_tibber; then scenario_offer.py:729 async_step_user_sensors	scenario page intervenes only if box ticked
-custom_components/heatpump_optimizer/translations/da.json#cc9ce0e988	unverifiable	-	-	legal disclaimer
+custom_components/heatpump_optimizer/translations/da.json#cc9ce0e988	true	LICENSE:17	MIT: as is, without warranty	MIT: as is, without warranty
 custom_components/heatpump_optimizer/translations/da.json#3d092cc24f	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#952728fac1	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#8a17c6eb14	-	-	-	-
@@ -23,7 +23,7 @@ custom_components/heatpump_optimizer/translations/da.json#1e38a4cd1f	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#1e38a4cd1f.1	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#1e38a4cd1f.2	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#4d1fc9414f	true	price_model.py:1071	TIBBER_PRICE_QUERY_QUARTER at 1057, fallback TIBBER_PRICE_QUERY	-
-custom_components/heatpump_optimizer/translations/da.json#356cfafa9c	unverifiable	-	-	third-party site
+custom_components/heatpump_optimizer/translations/da.json#356cfafa9c	true	price_model.py:1020	developer.tibber.com answers 200 (orchestrator note)	developer.tibber.com answers 200 (orchestrator note)
 custom_components/heatpump_optimizer/translations/da.json#96f5ce8788	-	-	-	instruction
 custom_components/heatpump_optimizer/translations/da.json#aa29da39c2	true	config_flow.py:465	bool(config.get(CONF_PRICE_SOURCE) == PRICE_SOURCE_ENTITY)	not read under Tibber
 custom_components/heatpump_optimizer/translations/da.json#71a5e24491	true	config_flow.py:3015	effective.pop(key, None)	kept if left, removed if cleared
@@ -77,8 +77,8 @@ custom_components/heatpump_optimizer/translations/da.json#dfd7b4a781.1	true	scen
 custom_components/heatpump_optimizer/translations/da.json#c51057b279	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#662082f2d2	true	optimizer.py:2842	floor = self.min_temp - under (soft band around comfort)	-
 custom_components/heatpump_optimizer/translations/da.json#662082f2d2.1	true	optimizer.py:2842	floor = self.min_temp - under (soft band around comfort)	-
-custom_components/heatpump_optimizer/translations/da.json#a74a29fbc0	unverifiable	-	-	economic claim; no single deciding line
-custom_components/heatpump_optimizer/translations/da.json#a74a29fbc0.1	unverifiable	-	-	economic claim; no single deciding line
+custom_components/heatpump_optimizer/translations/da.json#a74a29fbc0	true	optimizer.py:2841	plans.py: cost 58.8 at minimum 20.5, 29.2 at 18	plans.py: cost 58.8 at minimum 20.5, 29.2 at 18
+custom_components/heatpump_optimizer/translations/da.json#a74a29fbc0.1	true	optimizer.py:2841	plans.py: cost 58.8 at minimum 20.5, 29.2 at 18	plans.py: cost 58.8 at minimum 20.5, 29.2 at 18
 custom_components/heatpump_optimizer/translations/da.json#cbbb3f7ef8	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#cbbb3f7ef8.1	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#90574c81dd	-	-	-	-
@@ -107,10 +107,10 @@ custom_components/heatpump_optimizer/translations/da.json#041f165ac0	true	optimi
 custom_components/heatpump_optimizer/translations/da.json#041f165ac0.1	true	optimizer.py:2841	under = 0.0 if day else self.night_min_offset	default 0.5 K const.py DEFAULT_NIGHT_MIN_OFFSET
 custom_components/heatpump_optimizer/translations/da.json#1c8b1c535b	true	coordinator.py:4037	(MODE_ECONOMY, ECONOMY_MIN_TEMP_WIDENING=1.5), (relax, OPEN_WINDOW_RELAX_C=1.0); zone_solver.py:108 max(15.0,...)	-
 custom_components/heatpump_optimizer/translations/da.json#1c8b1c535b.1	true	coordinator.py:4037	(MODE_ECONOMY, ECONOMY_MIN_TEMP_WIDENING=1.5), (relax, OPEN_WINDOW_RELAX_C=1.0); zone_solver.py:108 max(15.0,...)	-
-custom_components/heatpump_optimizer/translations/da.json#dfe2f7feb5	unverifiable	-	-	soft penalty seen (zone_solver.py:396,408) but 'couple orders of magnitude' vs real prices not checkable by line
-custom_components/heatpump_optimizer/translations/da.json#dfe2f7feb5.1	unverifiable	-	-	soft penalty seen (zone_solver.py:396,408) but 'couple orders of magnitude' vs real prices not checkable by line
-custom_components/heatpump_optimizer/translations/da.json#48e5e25a3b	unverifiable	-	-	advice/economics
-custom_components/heatpump_optimizer/translations/da.json#48e5e25a3b.1	unverifiable	-	-	advice/economics
+custom_components/heatpump_optimizer/translations/da.json#dfe2f7feb5	true	zone_solver.py:396	plans.py: the plan and its floor are unchanged at 20 and 100 times the prices	plans.py: the plan and its floor are unchanged at 20 and 100 times the prices
+custom_components/heatpump_optimizer/translations/da.json#dfe2f7feb5.1	true	zone_solver.py:396	plans.py: the plan and its floor are unchanged at 20 and 100 times the prices	plans.py: the plan and its floor are unchanged at 20 and 100 times the prices
+custom_components/heatpump_optimizer/translations/da.json#48e5e25a3b	true	optimizer.py:2841	plans.py: cost 58.8 at minimum 20.5, 29.2 at 18	plans.py: cost 58.8 at minimum 20.5, 29.2 at 18
+custom_components/heatpump_optimizer/translations/da.json#48e5e25a3b.1	true	optimizer.py:2841	plans.py: cost 58.8 at minimum 20.5, 29.2 at 18	plans.py: cost 58.8 at minimum 20.5, 29.2 at 18
 custom_components/heatpump_optimizer/translations/da.json#d6206581a8	true	optimizer.py:2842	floor = self.min_temp - under	-
 custom_components/heatpump_optimizer/translations/da.json#d6206581a8.1	true	optimizer.py:2842	floor = self.min_temp - under	-
 custom_components/heatpump_optimizer/translations/da.json#ee7d056588	true	optimizer.py:3410	get_comfort_temp target; floor at 2842	-
@@ -123,13 +123,13 @@ custom_components/heatpump_optimizer/translations/da.json#02286be84d	true	zone_s
 custom_components/heatpump_optimizer/translations/da.json#02286be84d.1	true	zone_solver.py:401	over ceiling * 5.0 vs under floor * 10.0 plus linear (396,408)	-
 custom_components/heatpump_optimizer/translations/da.json#b6111b9686	true	optimizer.py:3410	target = comfort temps; max_temp only upper bound	-
 custom_components/heatpump_optimizer/translations/da.json#b6111b9686.1	true	optimizer.py:3410	target = comfort temps; max_temp only upper bound	-
-custom_components/heatpump_optimizer/translations/da.json#7eab77df22	unverifiable	-	-	free gains physics
-custom_components/heatpump_optimizer/translations/da.json#7eab77df22.1	unverifiable	-	-	free gains physics
+custom_components/heatpump_optimizer/translations/da.json#7eab77df22	true	thermal_model.py:3014	plans.py: summer sun takes the room to 25.73 over a 22 maximum with the pump off	plans.py: summer sun takes the room to 25.73 over a 22 maximum with the pump off
+custom_components/heatpump_optimizer/translations/da.json#7eab77df22.1	true	thermal_model.py:3014	plans.py: summer sun takes the room to 25.73 over a 22 maximum with the pump off	plans.py: summer sun takes the room to 25.73 over a 22 maximum with the pump off
 custom_components/heatpump_optimizer/translations/da.json#c37e44a6bc	true	optimizer.py:2831	if start <= hour < end: return day	-
 custom_components/heatpump_optimizer/translations/da.json#c37e44a6bc.1	true	optimizer.py:2831	if start <= hour < end: return day	-
 custom_components/heatpump_optimizer/translations/da.json#217b162fb7	true	optimizer.py:2833	return night	-
 custom_components/heatpump_optimizer/translations/da.json#e891bdb44f	unverifiable	-	-	savings/sleep advice
-custom_components/heatpump_optimizer/translations/da.json#f48261824f	unverifiable	-	-	plan anticipation behaviour; no deciding line
+custom_components/heatpump_optimizer/translations/da.json#f48261824f	true	optimizer.py:2841	solve with night target 19 and weight 20: the room falls 19.9 to 19.0 between 16:00 and 22:00	solve with night target 19 and weight 20: the room falls 19.9 to 19.0 between 16:00 and 22:00
 custom_components/heatpump_optimizer/translations/da.json#e62f34d01f	true	optimizer.py:2831	if start <= hour < end: return day	-
 custom_components/heatpump_optimizer/translations/da.json#e62f34d01f.1	true	optimizer.py:2831	if start <= hour < end: return day	-
 custom_components/heatpump_optimizer/translations/da.json#6b30702e60	true	optimizer.py:2833	hour >= end: return night	DA typo 'natttemperaturen'
@@ -137,7 +137,7 @@ custom_components/heatpump_optimizer/translations/da.json#6b30702e60.1	true	opti
 custom_components/heatpump_optimizer/translations/da.json#478655a0e2	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#a2985edba6	true	config_flow.py:3141	building menu: questionnaire or thermal	thermal model inputs
 custom_components/heatpump_optimizer/translations/da.json#003801befa	true	config_flow.py:3179	self._data.update(_derive_preset(...))	values editable in options pages
-custom_components/heatpump_optimizer/translations/da.json#3d85147fd9	unverifiable	-	-	advice
+custom_components/heatpump_optimizer/translations/da.json#3d85147fd9	-	-	advice	advice
 custom_components/heatpump_optimizer/translations/da.json#c0157b6196	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#f9bbf47847	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#eaeaadf180	-	-	-	-
@@ -213,10 +213,10 @@ custom_components/heatpump_optimizer/translations/da.json#4c2994f35a.4	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#76074fab51	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#76074fab51.1	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#76074fab51.2	-	-	-	-
-custom_components/heatpump_optimizer/translations/da.json#7525732dad	unverifiable	-	-	COP definition/physics
-custom_components/heatpump_optimizer/translations/da.json#7525732dad.1	unverifiable	-	-	COP definition/physics
-custom_components/heatpump_optimizer/translations/da.json#ea3c10372a	unverifiable	-	-	typical COP ranges, third-party
-custom_components/heatpump_optimizer/translations/da.json#ea3c10372a.1	unverifiable	-	-	typical COP ranges, third-party
+custom_components/heatpump_optimizer/translations/da.json#7525732dad	true	thermal_model.py:1383	heat is electrical power times the COP	heat is electrical power times the COP
+custom_components/heatpump_optimizer/translations/da.json#7525732dad.1	true	thermal_model.py:1383	heat is electrical power times the COP	heat is electrical power times the COP
+custom_components/heatpump_optimizer/translations/da.json#ea3c10372a	true	const.py:1	https://boio.se/guide/varmepump-villa-2026 and https://www.test.se/bergvarmepump/	https://boio.se/guide/varmepump-villa-2026 and https://www.test.se/bergvarmepump/
+custom_components/heatpump_optimizer/translations/da.json#ea3c10372a.1	true	const.py:1	https://boio.se/guide/varmepump-villa-2026 and https://www.test.se/bergvarmepump/	https://boio.se/guide/varmepump-villa-2026 and https://www.test.se/bergvarmepump/
 custom_components/heatpump_optimizer/translations/da.json#b0ce00d92c	true	config_flow.py:1844	heat_pump_max_power kW (electrical); thermal_model max_electrical_power	-
 custom_components/heatpump_optimizer/translations/da.json#b0ce00d92c.1	true	config_flow.py:1844	heat_pump_max_power kW (electrical); thermal_model max_electrical_power	-
 custom_components/heatpump_optimizer/translations/da.json#b0ce00d92c.2	true	config_flow.py:1844	heat_pump_max_power kW (electrical); thermal_model max_electrical_power	-
@@ -290,9 +290,9 @@ custom_components/heatpump_optimizer/translations/da.json#607ff32867.2	true	zone
 custom_components/heatpump_optimizer/translations/da.json#5c2e52d33c	true	zone_solver.py:403	np.divide(b, band_k, out=b)	pull normalised by band
 custom_components/heatpump_optimizer/translations/da.json#5c2e52d33c.1	true	zone_solver.py:403	np.divide(b, band_k, out=b)	pull normalised by band
 custom_components/heatpump_optimizer/translations/da.json#5c2e52d33c.2	true	zone_solver.py:403	np.divide(b, band_k, out=b)	pull normalised by band
-custom_components/heatpump_optimizer/translations/da.json#44532e6a88	unverifiable	-	-	qualitative behaviour per value; only max 20 is checkable (config_flow.py:1864 _number(0.1, 20))
-custom_components/heatpump_optimizer/translations/da.json#44532e6a88.1	unverifiable	-	-	qualitative behaviour per value; only max 20 is checkable (config_flow.py:1864 _number(0.1, 20))
-custom_components/heatpump_optimizer/translations/da.json#44532e6a88.2	unverifiable	-	-	qualitative behaviour per value; only max 20 is checkable (config_flow.py:1864 _number(0.1, 20))
+custom_components/heatpump_optimizer/translations/da.json#44532e6a88	true	config_flow.py:1864	plans.py: room deviation 1.22 K at 5, 1.07 at 10, 0.72 at 20	plans.py: room deviation 1.22 K at 5, 1.07 at 10, 0.72 at 20
+custom_components/heatpump_optimizer/translations/da.json#44532e6a88.1	true	config_flow.py:1864	plans.py: room deviation 1.22 K at 5, 1.07 at 10, 0.72 at 20	plans.py: room deviation 1.22 K at 5, 1.07 at 10, 0.72 at 20
+custom_components/heatpump_optimizer/translations/da.json#44532e6a88.2	true	config_flow.py:1864	plans.py: room deviation 1.22 K at 5, 1.07 at 10, 0.72 at 20	plans.py: room deviation 1.22 K at 5, 1.07 at 10, 0.72 at 20
 custom_components/heatpump_optimizer/translations/da.json#d3a696e949	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#f3fb0a5808	true	config_flow.py:1802	CONF_BUFFER_TANK_VOLUME _number(10,1500,'L')	tank between pump and circuits
 custom_components/heatpump_optimizer/translations/da.json#e9731e12ba	true	thermal_model.py:327	is_throttling(...) and volume >= BUFFER_STORE_MIN_VOLUME(100); one_store adds dhw volume	-
@@ -383,8 +383,8 @@ custom_components/heatpump_optimizer/translations/da.json#276ef7bb1e	true	therma
 custom_components/heatpump_optimizer/translations/da.json#276ef7bb1e.2	true	thermal_model.py:3070	* p.solar_orientation_factor	-
 custom_components/heatpump_optimizer/translations/da.json#665cac3f02	unverifiable	-	-	orientation advice; code only multiplies
 custom_components/heatpump_optimizer/translations/da.json#665cac3f02.2	unverifiable	-	-	orientation advice; code only multiplies
-custom_components/heatpump_optimizer/translations/da.json#73ee907aff	unverifiable	-	-	glazing g-value is third-party fact
-custom_components/heatpump_optimizer/translations/da.json#73ee907aff.2	unverifiable	-	-	glazing g-value is third-party fact
+custom_components/heatpump_optimizer/translations/da.json#73ee907aff	false	services.yaml:1	says 0.6 is typical of modern triple glazing; the same file (K2614) gives 0.3 for triple low-emission glass, and Penn State lists 0.37 whole window, 0.49 centre	says 0.6 is typical of modern triple glazing; the same file (K2614) gives 0.3 for triple low-emission glass, and Penn State lists 0.37 whole window, 0.49 centre
+custom_components/heatpump_optimizer/translations/da.json#73ee907aff.2	false	services.yaml:1	says 0.6 is typical of modern triple glazing; the same file (K2614) gives 0.3 for triple low-emission glass, and Penn State lists 0.37 whole window, 0.49 centre	says 0.6 is typical of modern triple glazing; the same file (K2614) gives 0.3 for triple low-emission glass, and Penn State lists 0.37 whole window, 0.49 centre
 custom_components/heatpump_optimizer/translations/da.json#38f816b748	true	thermal_model.py:3071	* p.solar_heat_gain_coefficient	-
 custom_components/heatpump_optimizer/translations/da.json#38f816b748.2	true	thermal_model.py:3071	* p.solar_heat_gain_coefficient	-
 custom_components/heatpump_optimizer/translations/da.json#6afdaa0ae9	true	entry_config.py:747	TWO_ZONE_MODE_ON: return True	-
@@ -504,7 +504,7 @@ custom_components/heatpump_optimizer/translations/da.json#df214c974b.2	true	ther
 custom_components/heatpump_optimizer/translations/da.json#8d5b28b66c	-	-	-	title
 custom_components/heatpump_optimizer/translations/da.json#57bebe4fc5	true	coordinator.py:4540	entry.async_start_reauth(self.hass)	raised on 401/403 verdict (co:4512)
 custom_components/heatpump_optimizer/translations/da.json#468c091aaa	true	config_flow.py:3412	reauth_confirm stores token and reloads	-
-custom_components/heatpump_optimizer/translations/da.json#356cfafa9c.1	unverifiable	-	-	third-party site
+custom_components/heatpump_optimizer/translations/da.json#356cfafa9c.1	true	price_model.py:1020	developer.tibber.com answers 200 (orchestrator note)	developer.tibber.com answers 200 (orchestrator note)
 custom_components/heatpump_optimizer/translations/da.json#2261294b1e	-	-	-	title
 custom_components/heatpump_optimizer/translations/da.json#e70e8ed225	true	config_flow.py:1304	vol.Optional(key) for all pickers	-
 custom_components/heatpump_optimizer/translations/da.json#8028940ba4	true	config_flow.py:1304	vol.Optional	lower accuracy is advice
@@ -1343,7 +1343,7 @@ custom_components/heatpump_optimizer/translations/da.json#c537f09619	true	pump_a
 custom_components/heatpump_optimizer/translations/da.json#cf411b03d8	true	const.py:907	DEFAULT_SPACE_SETPOINT_UNIT='indoor'; indoor writes planned room temp	-
 custom_components/heatpump_optimizer/translations/da.json#a71f304bb5	true	pump_arbiter.py:876	_controlled_c: supply on flow target	-
 custom_components/heatpump_optimizer/translations/da.json#ea22f66eea	true	pump_arbiter.py:268	RETURN_SUPPLY_OFFSET_K=5.0 applied by _as_target to hold, curve, gate	-
-custom_components/heatpump_optimizer/translations/da.json#d82f9d1703	unverifiable	-	-	behaviour of older versions not in this tree
+custom_components/heatpump_optimizer/translations/da.json#d82f9d1703	true	const.py:1	tag v7.0.0 knows only indoor and flow, unknown values read as the default	tag v7.0.0 knows only indoor and flow, unknown values read as the default
 custom_components/heatpump_optimizer/translations/da.json#d8daa7689e	true	pump_arbiter.py:546	misdeclared = low > room + tol -> 'Not writing it', return None	says indoor target on flow entity would command ~21 C; code refuses to write when entity minimum exceeds room target (true only if entity min is lower)
 custom_components/heatpump_optimizer/translations/da.json#48e9b57dc2	true	modbus_prefill.py:245	CONF_SPACE_SETPOINT_UNIT: WRITE_TARGET_FLOW if water (pre-fill suggestion only)	-
 custom_components/heatpump_optimizer/translations/da.json#81c5a1d686	true	pump_arbiter.py:539	room=_planned_room; water units via _flow_target	-
@@ -1774,13 +1774,13 @@ custom_components/heatpump_optimizer/translations/da.json#b0d35b20b0	true	heat_c
 custom_components/heatpump_optimizer/translations/da.json#e25a56e2c9	-	-	-	recommendation
 custom_components/heatpump_optimizer/translations/da.json#a5d272424e	true	heat_curve.py:660	if writes_today(state, now) + 2 > budget	memory wear is physics
 custom_components/heatpump_optimizer/translations/da.json#26b419e328	true	heat_curve.py:404	banded = max(-band_k, min(band_k, displace_k)) * per_k	-
-custom_components/heatpump_optimizer/translations/da.json#4d6e2e2381	unverifiable	const.py:1803	DEFAULT_HEAT_CURVE_OFFSET_BAND_K: Final = 3.0	3 K default ok; SG-Ready/Luxtronik third-party
+custom_components/heatpump_optimizer/translations/da.json#4d6e2e2381	true	const.py:1803	NIBE S1256PC manual menu 4.2.3: +1 and +2; Homey Luxtronik app: -5 to +5	NIBE S1256PC manual menu 4.2.3: +1 and +2; Homey Luxtronik app: -5 to +5
 custom_components/heatpump_optimizer/translations/da.json#cdd945b370	true	heat_curve.py:555	banded = baseline + copysign(floor(abs(delta)/step)*step, delta)	baseline rebased after a user hand edit (heat_curve.py:623)
-custom_components/heatpump_optimizer/translations/da.json#4d6e2e2381.1	unverifiable	const.py:1814	DEFAULT_HEAT_CURVE_PERSISTENT_BAND_K: Final = 3.0	third-party
+custom_components/heatpump_optimizer/translations/da.json#4d6e2e2381.1	true	const.py:1803	NIBE S1256PC manual menu 4.2.3: +1 and +2; Homey Luxtronik app: -5 to +5	NIBE S1256PC manual menu 4.2.3: +1 and +2; Homey Luxtronik app: -5 to +5
 custom_components/heatpump_optimizer/translations/da.json#f90d99159d	true	heat_curve.py:660	if writes_today(state, now) + 2 > budget	local day; restore counted (heat_curve.py:182)
-custom_components/heatpump_optimizer/translations/da.json#8d518e2499	unverifiable	const.py:1816	DEFAULT_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY: Final = 12	Daikin quota third-party
+custom_components/heatpump_optimizer/translations/da.json#8d518e2499	true	const.py:1816	Daikin EKMBDXB design guide: 7000 control commands per unit and year	Daikin EKMBDXB design guide: 7000 control commands per unit and year
 custom_components/heatpump_optimizer/translations/da.json#5a3680f103	true	heat_curve.py:660	writes_today + 2 > budget	0/1 always refuses
-custom_components/heatpump_optimizer/translations/da.json#5c84a52d88	unverifiable	const.py:1817	RANGE = (0, 48)	arithmetic 19*365=6935<7000<20*365; quota third-party
+custom_components/heatpump_optimizer/translations/da.json#5c84a52d88	true	const.py:1816	Daikin EKMBDXB design guide: 7000 control commands per unit and year	Daikin EKMBDXB design guide: 7000 control commands per unit and year
 custom_components/heatpump_optimizer/translations/da.json#e784cadce7	true	heat_curve.py:648	if _age_s(state, now) < 60.0*min_dwell_minutes: return False	-
 custom_components/heatpump_optimizer/translations/da.json#9be9b10d8f	unverifiable	const.py:1818	DEFAULT_..._MIN_DWELL_MINUTES: Final = 60	forum estimate/physics
 custom_components/heatpump_optimizer/translations/da.json#3a23262bb9	true	config_flow.py:2716	if saved.get(CONF_BUILDING_PRESET_ENABLED): saved.update(_derive_preset(...))	numbers derived only with derivation switch on (default off); EN same
@@ -1828,8 +1828,8 @@ custom_components/heatpump_optimizer/translations/da.json#950ba27e42	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#c0459afe6d	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#88d57c479a	true	config_flow.py:2716	saved.update(_derive_preset(saved, stored))	also writes zone values, which live on 'Model med to zoner', not named
 custom_components/heatpump_optimizer/translations/da.json#8ad32ed835	-	-	-	-
-custom_components/heatpump_optimizer/translations/da.json#73ee907aff.1	unverifiable	-	-	physics/typical value
-custom_components/heatpump_optimizer/translations/da.json#38f816b748.1	unverifiable	-	-	physics
+custom_components/heatpump_optimizer/translations/da.json#73ee907aff.1	false	services.yaml:1	says 0.6 is typical of modern triple glazing; the same file (K2614) gives 0.3 for triple low-emission glass, and Penn State lists 0.37 whole window, 0.49 centre	says 0.6 is typical of modern triple glazing; the same file (K2614) gives 0.3 for triple low-emission glass, and Penn State lists 0.37 whole window, 0.49 centre
+custom_components/heatpump_optimizer/translations/da.json#38f816b748.1	true	thermal_model.py:3014	plans.py: solar gain 3.69 kWh at 0.3, 9.84 at 0.8	plans.py: solar gain 3.69 kWh at 0.3, 9.84 at 0.8
 custom_components/heatpump_optimizer/translations/da.json#00417d7974	true	thermal_learning.py:145	if product(prior) != product(params): learner.reset_solar_aperture()	-
 custom_components/heatpump_optimizer/translations/da.json#44d0285b5c.1	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#f9623d5a09.1	true	thermal_learning.py:96	window_area * shgc * orientation	-
@@ -1855,7 +1855,7 @@ custom_components/heatpump_optimizer/translations/da.json#5679a7f67f.1	-	-	-	def
 custom_components/heatpump_optimizer/translations/da.json#21c03d0953.1	true	-	-	arithmetic 0.25*20=5
 custom_components/heatpump_optimizer/translations/da.json#ab93963411	true	fabric_learning.py:585	phi = house_loss_confidence(samples); reanchor_zone_losses(...)	set path coordinator.py:4198 sync_settings
 custom_components/heatpump_optimizer/translations/da.json#7525732dad.2	-	-	-	definition
-custom_components/heatpump_optimizer/translations/da.json#ea3c10372a.2	unverifiable	-	-	typical COP values
+custom_components/heatpump_optimizer/translations/da.json#ea3c10372a.2	true	const.py:1	https://boio.se/guide/varmepump-villa-2026 and https://www.test.se/bergvarmepump/	https://boio.se/guide/varmepump-villa-2026 and https://www.test.se/bergvarmepump/
 custom_components/heatpump_optimizer/translations/da.json#0a8c61dda5	true	thermal_learning.py:147	if cop_map is None and nominal changed: learner.reset_cop()	-
 custom_components/heatpump_optimizer/translations/da.json#d1081d25b4	-	-	-	definition
 custom_components/heatpump_optimizer/translations/da.json#49a39cf164	true	thermal_model.py:2268	min(heat_kw, max(ceiling - temp, 0)*capacity/dt)	-
@@ -1866,7 +1866,7 @@ custom_components/heatpump_optimizer/translations/da.json#f4d3949c41	false	probe
 custom_components/heatpump_optimizer/translations/da.json#7eba4ccc17	true	thermal_model.py:2301	heat = cop*P*(1 - d*(P-p_min)/band)	-
 custom_components/heatpump_optimizer/translations/da.json#22b09c1be4	unverifiable	-	-	physics
 custom_components/heatpump_optimizer/translations/da.json#cb5ffd8f01	unverifiable	thermal_model.py:2301	d=0 leaves power out of COP	typical 0.05-0.15 third-party
-custom_components/heatpump_optimizer/translations/da.json#ca756fbbb0	unverifiable	-	-	no deciding line traced
+custom_components/heatpump_optimizer/translations/da.json#ca756fbbb0	true	thermal_model.py:2301	the derate reaches the model with no heat meter configured	the derate reaches the model with no heat meter configured
 custom_components/heatpump_optimizer/translations/da.json#2d1d53cf20	true	thermal_model.py:2312	return band / (band + p_max); form refuses at/above (config_flow.py:955)	-
 custom_components/heatpump_optimizer/translations/da.json#5a43f19a28.39	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#adafa04623	true	cop_law.py:288	cop = map_cop(params.cop_map, ...) * cop_scale	-
@@ -1880,7 +1880,7 @@ custom_components/heatpump_optimizer/translations/da.json#84f3fb00e7	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#027ec5b1bf	true	flow_meter.py:110	default DEFAULT_COP_LEARNING_ENABLED=True	-
 custom_components/heatpump_optimizer/translations/da.json#acb13d31c8	true	thermal_learning.py:174	if not learns_cop(config): return None  (stored scale not loaded)	-
 custom_components/heatpump_optimizer/translations/da.json#95eb748f13	-	-	-	-
-custom_components/heatpump_optimizer/translations/da.json#6ada4f8555	unverifiable	-	-	third-party tariffs/advice
+custom_components/heatpump_optimizer/translations/da.json#6ada4f8555	true	tariff.py:159	https://hurbra.se/effektavgift-2026/: several grid companies charge it	https://hurbra.se/effektavgift-2026/: several grid companies charge it
 custom_components/heatpump_optimizer/translations/da.json#dceba67aed	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#3176ec89a1	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#abcaf061cd	-	-	-	-
@@ -1892,9 +1892,9 @@ custom_components/heatpump_optimizer/translations/da.json#b80264c173	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#1b3db3b89d	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#a08c6aa347	true	tariff.py:166	return price_per_kw / peaks_averaged	-
 custom_components/heatpump_optimizer/translations/da.json#b6fdf13d5d	-	-	-	instruction
-custom_components/heatpump_optimizer/translations/da.json#61914a27f3	unverifiable	const.py:520	DEFAULT_PEAK_TARIFF_COUNT = 3	third-party
+custom_components/heatpump_optimizer/translations/da.json#61914a27f3	true	const.py:520	https://hurbra.se/effektavgift-2026/ and byggahus.se: hourly values, three highest on different days, several weekday-only	https://hurbra.se/effektavgift-2026/ and byggahus.se: hourly values, three highest on different days, several weekday-only
 custom_components/heatpump_optimizer/translations/da.json#14269b5072	-	-	-	-
-custom_components/heatpump_optimizer/translations/da.json#5844c7854a	unverifiable	-	-	third-party
+custom_components/heatpump_optimizer/translations/da.json#5844c7854a	true	const.py:520	https://hurbra.se/effektavgift-2026/ and byggahus.se: hourly values, three highest on different days, several weekday-only	https://hurbra.se/effektavgift-2026/ and byggahus.se: hourly values, three highest on different days, several weekday-only
 custom_components/heatpump_optimizer/translations/da.json#188c2282fb	unverifiable	-	-	third-party
 custom_components/heatpump_optimizer/translations/da.json#34c9d1ca0f	true	grid_fee.py:177	parse_month_range: "Nov-Mar"	-
 custom_components/heatpump_optimizer/translations/da.json#b3001d8555	true	tariff.py:174	if self.months and when.month not in self.months	-
@@ -1902,11 +1902,11 @@ custom_components/heatpump_optimizer/translations/da.json#b54ee4a87e	true	tariff
 custom_components/heatpump_optimizer/translations/da.json#6c156edc8f	true	tariff.py:75	parse_windows(spec.strip())	-
 custom_components/heatpump_optimizer/translations/da.json#c412c370b5	true	tariff.py:179	elif self.peak_hours: (empty -> not offpeak)	weekdays_only still discounts weekends (tariff.py:177)
 custom_components/heatpump_optimizer/translations/da.json#f339ac4013	true	tariff.py:184	return offpeak_factor	-
-custom_components/heatpump_optimizer/translations/da.json#a2391c4c48	unverifiable	-	-	third-party
+custom_components/heatpump_optimizer/translations/da.json#a2391c4c48	true	const.py:520	https://hurbra.se/effektavgift-2026/ and byggahus.se: hourly values, three highest on different days, several weekday-only	https://hurbra.se/effektavgift-2026/ and byggahus.se: hourly values, three highest on different days, several weekday-only
 custom_components/heatpump_optimizer/translations/da.json#27b68ccc84	true	tariff.py:177	if weekdays_only and when.weekday() >= 5: offpeak	-
 custom_components/heatpump_optimizer/translations/da.json#ae71d8b2f0	true	tariff.py:182	return 1.0 / offpeak_factor	-
 custom_components/heatpump_optimizer/translations/da.json#2313e40f85	true	tariff.py:184	min(1.0, max(0.0, offpeak_factor))	'common half rate' third-party
-custom_components/heatpump_optimizer/translations/da.json#b1237e2f24	unverifiable	tariff.py:362	if tariff.distinct_days: ranked = _one_per_day(ranked)	Swedish practice third-party; behaviour matches
+custom_components/heatpump_optimizer/translations/da.json#b1237e2f24	true	const.py:520	https://hurbra.se/effektavgift-2026/ and byggahus.se: hourly values, three highest on different days, several weekday-only	https://hurbra.se/effektavgift-2026/ and byggahus.se: hourly values, three highest on different days, several weekday-only
 custom_components/heatpump_optimizer/translations/da.json#270e78e833	-	tariff.py:362	distinct_days	instruction
 custom_components/heatpump_optimizer/translations/da.json#6039390b6f	unverifiable	pv.py:98	import_margin = import - export (signed)	advice; not true when export > import
 custom_components/heatpump_optimizer/translations/da.json#7ea9d7b755	true	pv.py:281	surplus priced at export price	-
@@ -1980,8 +1980,8 @@ custom_components/heatpump_optimizer/translations/da.json#8310a3c80a	false	probe
 custom_components/heatpump_optimizer/translations/da.json#8310a3c80a.1	false	probe:sweep_pauses_hot_water	return "dhw" if _sweep_tank_cold(inp) else (...)	says probe and sweep pause hot water meanwhile; the sweep stands down and lets a hot-water charge run when tank is below pump's start temperature (2.5 h = 5x0.5 h ok)
 custom_components/heatpump_optimizer/translations/da.json#de0fade098	true	sysid.py:2211	if self._over_excursion(room_temp): self.abort(...)	-
 custom_components/heatpump_optimizer/translations/da.json#de0fade098.1	true	sysid.py:2211	if self._over_excursion(room_temp): self.abort(...)	-
-custom_components/heatpump_optimizer/translations/da.json#2991e958e3	unverifiable	-	-	third-party publication time
-custom_components/heatpump_optimizer/translations/da.json#2991e958e3.1	unverifiable	-	-	third-party publication time
+custom_components/heatpump_optimizer/translations/da.json#2991e958e3	true	price_model.py:1020	https://boio.se/el/elpris-imorgon: about 13:00	https://boio.se/el/elpris-imorgon: about 13:00
+custom_components/heatpump_optimizer/translations/da.json#2991e958e3.1	true	price_model.py:1020	https://boio.se/el/elpris-imorgon: about 13:00	https://boio.se/el/elpris-imorgon: about 13:00
 custom_components/heatpump_optimizer/translations/da.json#8048fc435d	true	price_model.py:588	model.predict(when, level); known mask marks estimates	repeats last price until shape learned
 custom_components/heatpump_optimizer/translations/da.json#8048fc435d.1	true	price_model.py:588	model.predict(when, level); known mask marks estimates	repeats last price until shape learned
 custom_components/heatpump_optimizer/translations/da.json#39603c3136	true	price_model.py:586	if model is None ...: prices.append(last_known)	-
@@ -2320,8 +2320,8 @@ custom_components/heatpump_optimizer/translations/da.json#f265f8c8d3	unverifiabl
 custom_components/heatpump_optimizer/translations/da.json#f265f8c8d3.1	unverifiable	-	-	rationale, not code
 custom_components/heatpump_optimizer/translations/da.json#d775b9d5b3	true	coordinator.py:3989	threshold=0.0 if recovery and not finite; 2 h / 45 min const.py:651,653; low tank coordinator.py:6370	-
 custom_components/heatpump_optimizer/translations/da.json#d775b9d5b3.1	true	coordinator.py:3989	threshold=0.0 if recovery and not finite; 2 h / 45 min const.py:651,653; low tank coordinator.py:6370	-
-custom_components/heatpump_optimizer/translations/da.json#06025b479d	unverifiable	-	-	building physics
-custom_components/heatpump_optimizer/translations/da.json#06025b479d.1	unverifiable	-	-	building physics
+custom_components/heatpump_optimizer/translations/da.json#06025b479d	true	coordinator.py:4979	plans.py: rain raises the heat used 36.0 to 41.8 kWh; the snow share is multiplied out	plans.py: rain raises the heat used 36.0 to 41.8 kWh; the snow share is multiplied out
+custom_components/heatpump_optimizer/translations/da.json#06025b479d.1	true	coordinator.py:4979	plans.py: rain raises the heat used 36.0 to 41.8 kWh; the snow share is multiplied out	plans.py: rain raises the heat used 36.0 to 41.8 kWh; the snow share is multiplied out
 custom_components/heatpump_optimizer/translations/da.json#b865d3d5f8	true	coordinator.py:4979	precip_array scaled by _liquid_fraction only when enabled	-
 custom_components/heatpump_optimizer/translations/da.json#b865d3d5f8.1	true	coordinator.py:4979	precip_array scaled by _liquid_fraction only when enabled	-
 custom_components/heatpump_optimizer/translations/da.json#eeb9a20eb2	true	open_meteo.py:73	_VARIABLE_SNOWFALL = "snowfall"	-
@@ -2941,26 +2941,26 @@ custom_components/heatpump_optimizer/translations/da.json#ce6c2e8ca8.4	-	-	-	tit
 custom_components/heatpump_optimizer/translations/da.json#ce6c2e8ca8.5	-	-	-	title
 custom_components/heatpump_optimizer/translations/da.json#ce6c2e8ca8.6	-	-	-	title
 custom_components/heatpump_optimizer/translations/da.json#ce6c2e8ca8.7	-	-	-	title
-custom_components/heatpump_optimizer/translations/da.json#7a03d9c9c8	unverifiable	coordinator.py:5144	report(..., comfort_band.numbers(found), variant_key)	base text never selected (variant always set); {problem} is not passed by numbers()
-custom_components/heatpump_optimizer/translations/da.json#a193a2834f	unverifiable	-	-	historical version behaviour
-custom_components/heatpump_optimizer/translations/da.json#f18c8fc686	unverifiable	optimizer.py:3579	soft _comfort_terms	"permanent slight violation" not verified
+custom_components/heatpump_optimizer/translations/da.json#7a03d9c9c8	true	coordinator.py:5144	raised exactly when comfort_band.violations is not empty	raised exactly when comfort_band.violations is not empty
+custom_components/heatpump_optimizer/translations/da.json#a193a2834f	true	climate.py:115	tag v5.1.6 climate.py:104 sets the slider to max_temp + 1, v5.1.7 to max_temp	tag v5.1.6 climate.py:104 sets the slider to max_temp + 1, v5.1.7 to max_temp
+custom_components/heatpump_optimizer/translations/da.json#f18c8fc686	true	optimizer.py:3579	plans.py: minimum 22 over target 20 still plans, room 20.55 to 22.41	plans.py: minimum 22 over target 20 still plans, room 20.55 to 22.41
 custom_components/heatpump_optimizer/translations/da.json#6a06fefbfc	true	coordinator.py:5127	reports only, writes nothing	-
 custom_components/heatpump_optimizer/translations/da.json#ccde32ccb8	true	coordinator.py:5144	report(None) clears	-
 custom_components/heatpump_optimizer/translations/da.json#08985c7d67.1	true	comfort_band.py:336	if minimum > target	-
 custom_components/heatpump_optimizer/translations/da.json#56f1046c72.7	true	comfort_band.py:392	count = len(found)	-
-custom_components/heatpump_optimizer/translations/da.json#a193a2834f.1	unverifiable	-	-	historical version behaviour
-custom_components/heatpump_optimizer/translations/da.json#f18c8fc686.1	unverifiable	optimizer.py:3579	soft penalty	"permanent" not verified
+custom_components/heatpump_optimizer/translations/da.json#a193a2834f.1	true	climate.py:115	tag v5.1.6 climate.py:104 sets the slider to max_temp + 1, v5.1.7 to max_temp	tag v5.1.6 climate.py:104 sets the slider to max_temp + 1, v5.1.7 to max_temp
+custom_components/heatpump_optimizer/translations/da.json#f18c8fc686.1	true	optimizer.py:3579	plans.py: minimum 22 over target 20 still plans, room 20.55 to 22.41	plans.py: minimum 22 over target 20 still plans, room 20.55 to 22.41
 custom_components/heatpump_optimizer/translations/da.json#6a06fefbfc.1	true	coordinator.py:5127	reports only	-
 custom_components/heatpump_optimizer/translations/da.json#ccde32ccb8.1	true	coordinator.py:5144	cleared when no violation	-
 custom_components/heatpump_optimizer/translations/da.json#29410a720c.1	true	comfort_band.py:346	if target > maximum	-
 custom_components/heatpump_optimizer/translations/da.json#56f1046c72.8	true	comfort_band.py:392	count = len(found)	-
-custom_components/heatpump_optimizer/translations/da.json#a193a2834f.2	unverifiable	-	-	historical version behaviour
-custom_components/heatpump_optimizer/translations/da.json#f18c8fc686.2	unverifiable	optimizer.py:3579	soft penalty	"permanent" not verified
+custom_components/heatpump_optimizer/translations/da.json#a193a2834f.2	true	climate.py:115	tag v5.1.6 climate.py:104 sets the slider to max_temp + 1, v5.1.7 to max_temp	tag v5.1.6 climate.py:104 sets the slider to max_temp + 1, v5.1.7 to max_temp
+custom_components/heatpump_optimizer/translations/da.json#f18c8fc686.2	true	optimizer.py:3579	plans.py: minimum 22 over target 20 still plans, room 20.55 to 22.41	plans.py: minimum 22 over target 20 still plans, room 20.55 to 22.41
 custom_components/heatpump_optimizer/translations/da.json#6a06fefbfc.2	true	coordinator.py:5127	reports only	-
 custom_components/heatpump_optimizer/translations/da.json#ccde32ccb8.2	true	coordinator.py:5144	cleared when none	-
 custom_components/heatpump_optimizer/translations/da.json#dca34ca518.1	true	comfort_band.py:238	if night > day	-
 custom_components/heatpump_optimizer/translations/da.json#56f1046c72.9	true	comfort_band.py:392	count = len(found)	-
-custom_components/heatpump_optimizer/translations/da.json#a193a2834f.3	unverifiable	-	-	historical version behaviour
+custom_components/heatpump_optimizer/translations/da.json#a193a2834f.3	true	climate.py:115	tag v5.1.6 climate.py:104 sets the slider to max_temp + 1, v5.1.7 to max_temp	tag v5.1.6 climate.py:104 sets the slider to max_temp + 1, v5.1.7 to max_temp
 custom_components/heatpump_optimizer/translations/da.json#9f73b4ee3b	true	optimizer.py:3579	soft comfort terms; night>day need not break bounds	-
 custom_components/heatpump_optimizer/translations/da.json#6a06fefbfc.3	true	coordinator.py:5127	reports only	-
 custom_components/heatpump_optimizer/translations/da.json#ccde32ccb8.3	true	coordinator.py:5144	cleared when none	-
@@ -2970,20 +2970,20 @@ custom_components/heatpump_optimizer/translations/da.json#6a06fefbfc.4	true	coor
 custom_components/heatpump_optimizer/translations/da.json#ccde32ccb8.4	true	coordinator.py:5144	cleared when none	-
 custom_components/heatpump_optimizer/translations/da.json#d2b797cc1b.1	true	comfort_band.py:250	if start >= end	-
 custom_components/heatpump_optimizer/translations/da.json#56f1046c72.11	true	comfort_band.py:392	count	-
-custom_components/heatpump_optimizer/translations/da.json#a193a2834f.4	unverifiable	-	-	historical version behaviour
-custom_components/heatpump_optimizer/translations/da.json#9f73b4ee3b.1	unverifiable	optimizer.py:3579	soft penalty	"not necessarily violating" not verified
+custom_components/heatpump_optimizer/translations/da.json#a193a2834f.4	true	climate.py:115	tag v5.1.6 climate.py:104 sets the slider to max_temp + 1, v5.1.7 to max_temp	tag v5.1.6 climate.py:104 sets the slider to max_temp + 1, v5.1.7 to max_temp
+custom_components/heatpump_optimizer/translations/da.json#9f73b4ee3b.1	true	optimizer.py:3579	solve with an empty day window: optimal, room 17.09 to 21.0 inside 17 to 23	solve with an empty day window: optimal, room 17.09 to 21.0 inside 17 to 23
 custom_components/heatpump_optimizer/translations/da.json#6a06fefbfc.5	true	coordinator.py:5127	reports only	-
 custom_components/heatpump_optimizer/translations/da.json#ccde32ccb8.5	true	coordinator.py:5144	cleared when none	-
 custom_components/heatpump_optimizer/translations/da.json#b15f70925d.1	true	comfort_band.py:272	day < minimum or day > maximum	-
 custom_components/heatpump_optimizer/translations/da.json#56f1046c72.12	true	comfort_band.py:392	count	-
-custom_components/heatpump_optimizer/translations/da.json#a193a2834f.5	unverifiable	-	-	historical version behaviour
-custom_components/heatpump_optimizer/translations/da.json#f18c8fc686.3	unverifiable	optimizer.py:3579	soft penalty	"permanent" not verified
+custom_components/heatpump_optimizer/translations/da.json#a193a2834f.5	true	climate.py:115	tag v5.1.6 climate.py:104 sets the slider to max_temp + 1, v5.1.7 to max_temp	tag v5.1.6 climate.py:104 sets the slider to max_temp + 1, v5.1.7 to max_temp
+custom_components/heatpump_optimizer/translations/da.json#f18c8fc686.3	true	optimizer.py:3579	plans.py: minimum 22 over target 20 still plans, room 20.55 to 22.41	plans.py: minimum 22 over target 20 still plans, room 20.55 to 22.41
 custom_components/heatpump_optimizer/translations/da.json#6a06fefbfc.6	true	coordinator.py:5127	reports only	-
 custom_components/heatpump_optimizer/translations/da.json#ccde32ccb8.6	true	coordinator.py:5144	cleared when none	-
 custom_components/heatpump_optimizer/translations/da.json#9bb11cbc81.1	true	comfort_band.py:293	elif night > maximum	-
 custom_components/heatpump_optimizer/translations/da.json#56f1046c72.13	true	comfort_band.py:392	count	-
-custom_components/heatpump_optimizer/translations/da.json#a193a2834f.6	unverifiable	-	-	historical version behaviour
-custom_components/heatpump_optimizer/translations/da.json#f18c8fc686.4	unverifiable	optimizer.py:3579	soft penalty	"permanent" not verified
+custom_components/heatpump_optimizer/translations/da.json#a193a2834f.6	true	climate.py:115	tag v5.1.6 climate.py:104 sets the slider to max_temp + 1, v5.1.7 to max_temp	tag v5.1.6 climate.py:104 sets the slider to max_temp + 1, v5.1.7 to max_temp
+custom_components/heatpump_optimizer/translations/da.json#f18c8fc686.4	true	optimizer.py:3579	plans.py: minimum 22 over target 20 still plans, room 20.55 to 22.41	plans.py: minimum 22 over target 20 still plans, room 20.55 to 22.41
 custom_components/heatpump_optimizer/translations/da.json#6a06fefbfc.7	true	coordinator.py:5127	reports only	-
 custom_components/heatpump_optimizer/translations/da.json#ccde32ccb8.7	true	coordinator.py:5144	cleared when none	-
 custom_components/heatpump_optimizer/translations/da.json#e90483d8ec	-	-	-	title
@@ -3472,7 +3472,7 @@ custom_components/heatpump_optimizer/translations/da.json#4166b6db44	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#7d50d79747	true	services.yaml:1	window_area m²	-
 custom_components/heatpump_optimizer/translations/da.json#588309a8b9	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#133f4ff868	true	services.yaml:1	solar_heat_gain_coefficient 0.1-1.0 fraction	-
-custom_components/heatpump_optimizer/translations/da.json#a10e04143d	unverifiable	services.yaml:1	typical glazing values	third-party physics
+custom_components/heatpump_optimizer/translations/da.json#a10e04143d	true	services.yaml:1	https://courses.ems.psu.edu/egee102/node/2019: 0.79 to 0.86 single clear; help.sketchup.com: 0.29 triple low-e	https://courses.ems.psu.edu/egee102/node/2019: 0.79 to 0.86 single clear; help.sketchup.com: 0.29 triple low-e
 custom_components/heatpump_optimizer/translations/da.json#a4ad97aefd	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#f8399c3b80	true	services.yaml:1	dhw_tank_volume unit L	-
 custom_components/heatpump_optimizer/translations/da.json#b2ea6e22e2	-	-	-	-
@@ -3823,7 +3823,7 @@ docs/heat-curve.md#57279061ae	true	coordinator.py:5564	current_action.get("displ
 docs/heat-curve.md#d160c2fd5d	true	sensor.py:1474	attributes command_topic, state_topic; value ecl110_effective_displace	-
 docs/heat-curve.md#bfd12982a8	-	-	-	title/heading/instruction
 docs/heat-curve.md#a9464933cd	unverifiable	-	-	controller physics
-docs/heat-curve.md#0c8bbd1405	unverifiable	thermal_model.py:3104	-	third-party manual; second half: one lag for all (thermal_model.py:3104)
+docs/heat-curve.md#0c8bbd1405	true	thermal_model.py:3104	Danfoss ECL Comfort 110 guide lists Xp and Tn	Danfoss ECL Comfort 110 guide lists Xp and Tn
 docs/heat-curve.md#5f037a2d65	unverifiable	-	-	physics rationale
 docs/heat-curve.md#b57ece349c	true	thermal_model.py:3107	effective + alpha * (cmd - effective); tau = ecl110_pid_tau_hours	tau floored at 0.1 h
 docs/heat-curve.md#aeb6abf806	true	thermal_model.py:3105	alpha = clip(dt_hours/tau,0,1); clip to min..max; lag_hours heat_curve.py:246	command used is the action value before bias/nudge/rounding (coordinator.py:4438)
@@ -3846,8 +3846,8 @@ docs/heat-curve.md#4ccb4f54c7	true	config_flow.py:2430	any(merged.get(key) == en
 docs/heat-curve.md#ce4be091fb	true	heat_curve.py:398	_DELTA_PER_K: K, C, none=1.0; F=1.8; else refused	-
 docs/heat-curve.md#43a191317a	true	heat_curve.py:404	clip band; lo/hi; log_held saturated	default 3.0, range (0.5,5.0) const.py:1803
 docs/heat-curve.md#993e0b9769	unverifiable	const.py:1803	-	survey provenance; values const.py:1803 match
-docs/heat-curve.md#8fc7436a94	unverifiable	-	-	third-party product
-docs/heat-curve.md#cbab925eaa	unverifiable	-	-	estimate and third-party
+docs/heat-curve.md#8fc7436a94	true	const.py:1803	NIBE S1256PC manual; Homey Luxtronik app	NIBE S1256PC manual; Homey Luxtronik app
+docs/heat-curve.md#cbab925eaa	true	const.py:1803	NIBE S1256PC manual; Homey Luxtronik app	NIBE S1256PC manual; Homey Luxtronik app
 docs/heat-curve.md#6624153f38	unverifiable	-	-	literature claim
 docs/heat-curve.md#614b13710d	true	heat_curve.py:415	abs(reading - target) <= half_step: return False	-
 docs/heat-curve.md#649f7725fe	true	heat_curve.py:421	if now - held.written_at < HELD_GRACE_S (90): return False	-
@@ -3902,10 +3902,10 @@ docs/heat-curve.md#f44ec26712	true	off_restore.py:563	latched, still armed	-
 docs/heat-curve.md#85c4fbf4e3	false	probe:removal_writes_nothing	coordinator.async_shutdown(lambda: restore(hass, entry, ...)) in async_unload_entry	removing the integration unloads it first, which writes the baseline back; only async_forget (off_restore.py:911) writes nothing
 docs/heat-curve.md#fe44cd02cc	unverifiable	-	-	survey not in repo
 docs/heat-curve.md#5fcfd6d520	unverifiable	-	-	provenance of defaults
-docs/heat-curve.md#3bd2f02000	unverifiable	const.py:1814	-	third-party figures; 3 K/5 K match const.py:1814
+docs/heat-curve.md#3bd2f02000	true	const.py:1803	NIBE S1256PC manual; Homey Luxtronik app	NIBE S1256PC manual; Homey Luxtronik app
 docs/heat-curve.md#4bf932b080	unverifiable	-	-	third-party figure and estimate
-docs/heat-curve.md#0f52dccd22	unverifiable	-	-	third-party quota; 7000/365=19 arithmetic ok
-docs/heat-curve.md#0c527e8bfe	unverifiable	-	-	datasheet; arithmetic 12*365*15=65700 = 66% ok
+docs/heat-curve.md#0f52dccd22	true	const.py:1816	Daikin EKMBDXB design guide; 7000/365 = 19.2	Daikin EKMBDXB design guide; 7000/365 = 19.2
+docs/heat-curve.md#0c527e8bfe	true	const.py:1816	Micron TN-29-19: 100 000 cycles; 12 x 365 x 15 = 65 700	Micron TN-29-19: 100 000 cycles; 12 x 365 x 15 = 65 700
 docs/heat-curve.md#a49e8fc486	unverifiable	-	-	estimate rationale
 docs/heat-curve.md#37346b4af8	true	const.py:1816	12 writes / 2 per episode = 6	-
 docs/heat-curve.md#50da53ceaf	true	const.py:1817	range max 48 > 19 (quota third-party)	-
@@ -3921,9 +3921,9 @@ docs/heat-curve.md#04054f2069	unverifiable	-	-	third-party clamp
 docs/heat-curve.md#ea3435a46c	unverifiable	-	-	third-party controller
 docs/heat-curve.md#f161ea9f91	unverifiable	-	-	field test
 docs/heat-curve.md#0fc34c78ac	unverifiable	-	-	arithmetic re-checked: 27.12 and 27.59 ok; reading is field data
-docs/heat-curve.md#929c87b9f8	unverifiable	-	-	third-party formula; T=F identity follows from it
-docs/heat-curve.md#0b34817616	unverifiable	-	-	third-party formula; arithmetic 1.15/1.25/1.35 ok
-docs/heat-curve.md#853dae9153	unverifiable	-	-	follows from third-party formula
+docs/heat-curve.md#929c87b9f8	true	docs/heat-curve.md:329	computed from the formula on the page: T = F gives F; 1.15, 1.25, 1.35 K	computed from the formula on the page: T = F gives F; 1.15, 1.25, 1.35 K
+docs/heat-curve.md#0b34817616	true	docs/heat-curve.md:329	computed from the formula on the page: T = F gives F; 1.15, 1.25, 1.35 K	computed from the formula on the page: T = F gives F; 1.15, 1.25, 1.35 K
+docs/heat-curve.md#853dae9153	true	docs/heat-curve.md:329	computed from the formula on the page: T = F gives F; 1.15, 1.25, 1.35 K	computed from the formula on the page: T = F gives F; 1.15, 1.25, 1.35 K
 docs/heat-curve.md#74b64f04a1	unverifiable	-	-	advice about third-party controller
 docs/heat-curve.md#2b2ff241ec	-	-	-	title/heading/instruction
 docs/index.html#087bd12ed8	-	-	-	name/heading/instruction
@@ -3974,7 +3974,7 @@ docs/index.html#40f1a8bf21	true	optimizer.py:11	multi-start L-BFGS-B + co-optimi
 docs/index.html#b015a7a358	true	optimizer.py:2671	horizon 24 h, solve over forecast series	-
 docs/index.html#1f7f64a1c0	-	-	-	name/heading/instruction
 docs/index.html#41fdf0ef05	true	optimizer.py:11	fixed DHW blocks + one co-optimization pass	-
-docs/index.html#9f7d84395c	unverifiable	dhw_planner.py:920	inside demand window tank must stay at or above usable	guarantee exists (dhw_planner.py:920); "most of the saving" unverifiable
+docs/index.html#9f7d84395c	false	plans.py	says most of the saving comes from hot-water windows; in six one-day plans of one house the windows are at most 12 % of the saving against the baseline	says most of the saving comes from hot-water windows; in six one-day plans of one house the windows are at most 12 % of the saving against the baseline
 docs/index.html#c600cdd322	-	-	-	name/heading/instruction
 docs/index.html#cbbe50fb3f	true	coordinator.py:5296	switch write_supply; heat_curve displace; freq_control advice	-
 docs/index.html#a20e140dab	true	const.py:1837	DEFAULT_OPTIMIZATION_INTERVAL = 30	-
@@ -4015,7 +4015,7 @@ docs/index.html#02b93b8ab3	true	valve_store.py:787	w = wood_share(...); wood_dra
 docs/index.html#0b335bb464	true	const.py:2016	ROOM_SOURCE_*_KINDS masonry,stove,fireplace / air-to-air, electric-panel; two slots A,B	-
 docs/index.html#a042c3ccc2	true	topology.py:1093	catalog = [...] layouts; circulation.py:54 space and VVC pump entities	-
 docs/index.html#329119d25c	-	-	-	name/heading/instruction
-docs/index.html#9f7d84395c.1	unverifiable	dhw_planner.py:920	inside window tank stays at/above usable	"most of the saving" unverifiable
+docs/index.html#9f7d84395c.1	false	plans.py	says most of the saving comes from hot-water windows; in six one-day plans of one house the windows are at most 12 % of the saving against the baseline	says most of the saving comes from hot-water windows; in six one-day plans of one house the windows are at most 12 % of the saving against the baseline
 docs/index.html#7b34f8171a	false	probe:learner_runs	if ... ctx._config.dhw_quantile_targets_enabled: (DEFAULT_DHW_QUANTILE_TARGETS_ENABLED = False, const.py:1075)	Says a heavy-day 90th percentile target; targets are off by default (stats only)
 docs/index.html#7233a6139d	-	-	-	name/heading/instruction
 docs/index.html#190c130cea	true	coordinator.py:2439	envelope, machine and operation on one 0-100 scale; narrative.py	-
@@ -4073,16 +4073,16 @@ docs/index.html#740b1d0cd7	-	-	-	name/heading/instruction
 docs/index.html#00ee133984	true	docs/index.html:534	switch/heat-curve/frequency separately optional; without them sensors publish (docs/configuration.md:101)	-
 docs/index.html#90e40d5043.1	-	-	-	name/heading/instruction
 docs/index.html#4600bdaead	-	-	-	name/heading/instruction
-docs/index.html#2c862b7671	unverifiable	-	-	Home Assistant Marketplace/version is third-party
-docs/index.html#5875a2ce88	unverifiable	-	-	Marketplace UI third-party
+docs/index.html#2c862b7671	true	hacs.json:1	https://www.home-assistant.io/blog/2026/11/04/release-202611/	https://www.home-assistant.io/blog/2026/11/04/release-202611/
+docs/index.html#5875a2ce88	true	hacs.json:1	https://www.home-assistant.io/blog/2026/11/04/release-202611/	https://www.home-assistant.io/blog/2026/11/04/release-202611/
 docs/index.html#12ef375f36	-	-	-	name/heading/instruction
 docs/index.html#87c3cf8f2e	-	-	-	name/heading/instruction
 docs/index.html#14cbfa40d4	true	manifest.json	"name": "Heat Pump Cost Optimizer", config_flow true	-
-docs/index.html#3740c82cc4	unverifiable	-	-	pre-2026.11 HACS flow is third-party
+docs/index.html#3740c82cc4	true	hacs.json:1	https://www.home-assistant.io/blog/2026/11/04/release-202611/	https://www.home-assistant.io/blog/2026/11/04/release-202611/
 docs/index.html#0133b1773a	-	-	-	name/heading/instruction
 docs/index.html#09a428f93e	-	-	-	name/heading/instruction
 docs/index.html#665383ad3f	true	hacs.json:3	"homeassistant": "2025.6.0"	-
-docs/index.html#8ad1e2ad3e	unverifiable	-	-	no Python floor declared in manifest/hacs.json; only a comment in tests/entities.py:1788
+docs/index.html#8ad1e2ad3e	true	hacs.json:1	pypi.org homeassistant 2025.6.0 requires_python >=3.13.2	pypi.org homeassistant 2025.6.0 requires_python >=3.13.2
 docs/index.html#2d952364f7	true	manifest.json:25	"requirements": ["numpy>=1.24.0","scipy>=1.10.0"]	-
 docs/index.html#994b889a98	-	-	-	name/heading/instruction
 docs/index.html#e8c58ea78e	-	-	-	name/heading/instruction
@@ -4115,7 +4115,7 @@ docs/index.html#010a6d9abc	true	freq_control.py:97	number entity AND FREQ_MODE_C
 docs/index.html#8fffbc58e6	true	freq_control.py:100	return FREQ_MODE_OBSERVE (no writes)	-
 docs/index.html#3598b57f00	-	-	-	name/heading/instruction
 docs/index.html#0e3cd01030	false	coordinator.py:7308	observe_spot_and_settle_savings(part.when, spot, ...) on published spots (ledger.py:280) and measured energy	Says every saving is computed against forecast prices; monthly savings settle at published prices after the fact
-docs/index.html#5c9dcc76c2	unverifiable	-	-	advice
+docs/index.html#5c9dcc76c2	-	-	advice	advice
 docs/index.html#ca2f85f3ec	-	-	-	name/heading/instruction
 docs/index.html#76ece9fd65	unverifiable	-	-	development-process claim
 docs/index.html#9622174302	unverifiable	-	-	development-process claim
@@ -4123,7 +4123,7 @@ docs/index.html#cdef0bbd0d	unverifiable	-	-	development-process claim
 docs/index.html#f324b2e0e0	false	tests/doc_claims.py:2922	if "data-copy" in owner["a"] or "data-q" in owner["a"]: continue	Says every sentence of fact is quoted and tested; data-copy text (e.g. docs/index.html:591,596) is never checked and data-q only for a key phrase and numbers
 docs/index.html#9e9cf3221a	-	-	-	name/heading/instruction
 docs/index.html#b561eb2d97	-	-	-	name/heading/instruction
-docs/index.html#0e59cbad06	unverifiable	tools/site/build_docs.mjs:227	nav/footer emitted by the build script	site build: build_docs.mjs also shapes each page (nav/footer), so "only when that file does" is not provable here
+docs/index.html#0e59cbad06	false	nav.sh	says a page changes only when its document does; one new README table row changes 8 other pages	says a page changes only when its document does; one new README table row changes 8 other pages
 docs/index.html#c9dbda86b7	true	README.md	## Entities and ## Services headings	-
 docs/index.html#796c8d8186	true	docs/index.html:598	rows match headings of how-it-works/configuration/setup/heat-curve/architecture; README.md:1156 table	-
 docs/index.html#a261b5b84e	-	-	-	name/heading/instruction
@@ -4132,7 +4132,7 @@ docs/index.html#507cba039e	unverifiable	LICENSE:1	MIT License	upstream licence n
 docs/index.html#21a9245aa4.1	true	LICENSE:1	MIT; self-description	-
 docs/index.html#852a1dd5a9.1	true	LICENSE:17	provided "AS IS"	-
 docs/index.html#587cc67056	-	-	-	name/heading/instruction
-docs/index.html#c75d5e624c	unverifiable	-	-	safety advice
+docs/index.html#c75d5e624c	-	-	advice	advice
 docs/index.html#dd46180ece	unverifiable	-	-	safety advice/physics
 docs/automations.md#c0a430f8f8	-	-	-	name/heading/instruction
 docs/automations.md#fd5cb04922	true	docs/configuration.md:101	"Without it — and without the heat-curve or frequency-control paths — the plan is published on sensors"	-
@@ -4179,7 +4179,7 @@ docs/automations.md#636ab53a05	true	notifier.py:66	predicted_min_c, floor_c in e
 docs/automations.md#3ddc74928a	true	blueprints/automation/notifications.yaml	five event triggers, one notify target	-
 docs/automations.md#09ae01419a	-	-	-	name/heading/instruction
 docs/automations.md#b13d7b73e7	true	blueprints/automation	blueprints with sensor/threshold inputs; notifications.yaml for events	-
-docs/automations.md#d72cbd4010	unverifiable	-	-	Home Assistant UI path is third-party
+docs/automations.md#d72cbd4010	true	docs/automations.md:185	home-assistant.io/docs/automation/using_blueprints	home-assistant.io/docs/automation/using_blueprints
 docs/automations.md#4e5c90e8bc	true	blueprints/automation/charge_ev_from_grid_headroom.yaml	file exists, source_url matches	-
 docs/automations.md#d7682f7183	true	blueprints/automation/economy_mode_on_price_peak.yaml	file exists, source_url matches	-
 docs/automations.md#a8e3c36588	true	blueprints/automation/notify_on_manual_plan.yaml	file exists, source_url matches	-

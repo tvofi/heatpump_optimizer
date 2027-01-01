@@ -8,23 +8,24 @@ Every unit the enumerator prints is a row of `LEDGER.tsv`. Helper agents located
 
 | file | no claim | true | false | unverifiable |
 |---|---|---|---|---|
-| custom_components/heatpump_optimizer/translations/da.json | 1475 | 2076 | 50 | 154 |
-| docs/heat-curve.md | 13 | 116 | 4 | 40 |
-| docs/automations.md | 8 | 40 | 8 | 1 |
-| docs/index.html | 97 | 88 | 6 | 17 |
+| custom_components/heatpump_optimizer/translations/da.json | 1476 | 2127 | 53 | 99 |
+| docs/heat-curve.md | 13 | 125 | 4 | 31 |
+| docs/automations.md | 8 | 41 | 8 | 0 |
+| docs/index.html | 99 | 92 | 9 | 8 |
 
 ## Findings
 
-### D6-s9-01 (low): da.json: 40 distinct statements contradict the code or name a label that is not shown
+### D6-s9-01 (low): da.json: 42 distinct statements contradict the code or name a label that is not shown
 
 Danish UI text states facts production contradicts: for example, a combi tank's hot-water probe earns a fire credit without a buffer probe, the disinfection switch write is retried at every update, and a power switch needs a set-point to count as on/off.
 
-Most sentences translate an English source that is wrong in the same way; others are Danish only: 'fjerne posten' for unload, 'målt gennemstrømning' for a power meter, and five captions no Danish field carries.
+Most sentences translate an English source that is wrong in the same way; others are Danish only: 'fjerne posten' for unload, 'målt gennemstrømning' for a power meter, and five captions no Danish field carries. Two call 0.6 typical of modern triple glazing, where the same file gives 0.3 for triple low-emission glass.
 
-`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py`: 28 contradicted facts (da_contradicted); 50 ledger rows false; with `--perturb` 0. Fix: Correct the sentences in en.json/strings.json and every translation; for the Danish-only ones, da.json. Resembles D6-s9-01 of the earlier record; its fact list was not available to this seat, so a fixer should merge the two.
+`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py`: 28 contradicted facts (da_contradicted); 53 ledger rows false; with `--perturb` 0. Fix: Correct the sentences in en.json/strings.json and every translation; for the Danish-only ones, da.json. Resembles D6-s9-01 of the earlier record; its fact list was not available to this seat, so a fixer should merge the two.
 
 | unit | probe or line | what differs |
 |---|---|---|
+|  config.step.zones.data_description.solar_heat_gain_coefficient (K0180, 2 units) | services.yaml:1 | says 0.6 is typical of modern triple glazing; the same file (K2614) gives 0.3 for triple low-emission glass, and Penn State lists 0.37 whole window, 0.49 centre |
 |  config.step.user_sensors.data_description.floor_return_temp_entity (K0283, 3 units) | ignored_reading_raises_notice | says >12 K reading is ignored AND raises repair; ignoring raises nothing. Repair comes only from weekly setup check on the MEDIAN over enough hours, and never for unblended tank water or no_floor_loop (sc:266-269). Radiator exemption part matches ss:80-96. English same |
 |  config.step.user_sensors.data_description.buffer_tank_temp_entity (K0293, 3 units) | combi_probe_credits_fire | says combi tank with readable hot-water probe still earns fire credit; with only the DHW probe tank_levels returns buffer=None (run: TankLevels(dhw=50.0, buffer=None)) so hp_tank_temp None and eh:520 returns, no free heat. English same |
 |  config.error.silent_mode_under_floor (K0459, 2 units) | named | DA says "stille tilstand" (schema "stille tilstand-skemaet", "effekten i stille tilstand"); da.json field caption is "Effekt bevaret i lydsvag tilstand" |
@@ -42,6 +43,7 @@ Most sentences translate an English source that is wrong in the same way; others
 |  options.step.tuning.sections.risk.data_description.confidence_margins_enabled (K1022, 2 units) | margin_is_the_error | Says floor rises by exactly the expected error (cap 0.8); code raises by expected error times (1 - trust), smaller whenever trust > 0 |
 |  options.step.tuning.sections.risk.data_description.price_tiles_enabled (K1026, 2 units) | one_tile_per_solve | Says after each scheduled optimization one tile is priced; on cap turns within 6 h (and on slow machines) none is |
 |  options.step.building_preset.sections.emitters.data_description.upper_radiators_size (K1090, 2 units) | plan_counts_on_hot_radiators | says plan counts on radiators giving more from hotter water; without a throttling mixing valve bend is 0 and size 5 vs 30 kW gives identical circuits (checked); also bend 0 until learned (emitters.py:508) |
+|  options.step.building_preset.sections.climate.data_description.solar_heat_gain_coefficient (K1106, 1 unit) | services.yaml:1 | says 0.6 is typical of modern triple glazing; the same file (K2614) gives 0.3 for triple low-emission glass, and Penn State lists 0.37 whole window, 0.49 centre |
 |  options.step.thermal_model.data_description.compressor_modulation (K1136, 1 unit) | on_off_needs_setpoint | says switch PLUS setpoint and no frequency entity counts as on/off; a power switch ALONE also does (no setpoint needed); a frequency sensor also counts as modulating |
 |  options.step.learning.data_description.system_identification_enabled (K1239, 2 units) | sweep_pauses_hot_water | says probe and sweep pause hot water meanwhile; the sweep stands down and lets a hot-water charge run when tank is below pump's start temperature (2.5 h = 5x0.5 h ok) |
 |  options.step.learning.data_description.debug_collect_enabled (K1245, 1 unit) | only_switch_text_kept | says on/off or selector states are the only text kept; 'unavailable'/'unknown' are also kept for any entity (minor) |
@@ -100,25 +102,29 @@ _power_headroom needs sample_factor(now) > 0 where no peak exists; the example's
 |  docs/automations.md#832e3118c3 (docs/automations.md#832e3118c3, 1 unit) | every_late_input_fires | Says a tracked input past its limit fires; inputs that report only on change (quiet) are excluded |
 |  docs/automations.md#6283eef291 (docs/automations.md#6283eef291, 1 unit) | once_per_release | Says once per channel for each release; key is the expiry, so a further release in the same override while earlier ones stand does not fire |
 
-### D6-s9-04 (low): index.html: 6 statements that hold only after an opt-in, or not at all
+### D6-s9-04 (low): index.html: 9 ledger sentences that hold only after an opt-in, or not at all
 
 The landing page says solar aperture, internal gains, comfort preference, curve correction and the heavy-day hot-water target are learned, and the month is settled three ways; each is off or absent at the shipped defaults.
 
-The five learners default to False and the fixed contract column needs a fixed price, default 0. Also, realised savings settle at published prices, not forecast ones, and data-copy text is exempt from the test the page says covers every sentence.
+The five learners default to False and the fixed contract column needs a fixed price, default 0. Also, realised savings settle at published prices, not forecast ones, and data-copy text is exempt from the test the page says covers every sentence. A document page also changes when README's table does (nav.sh: 8 pages changed, 0 in the control). In six one-day plans of one test house, hot-water windows make at most 12 % of the saving against the baseline (plans.py windows_share_max=0.123, 0.083 without the largest cell), where the page says most of the saving; read as the hot-water saving alone, that sentence was not tested.
 
-`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py`: 6 contradicted facts (index_contradicted); 6 ledger rows false; with `--perturb` 0. Fix: Say which learners are opt-in, and qualify the contract, savings and test sentences. Resembles D6-s9-02 of the earlier record, whose fact list was not available to this seat.
+`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py`: 6 contradicted facts (index_contradicted); 9 ledger rows false; with `--perturb` 0. Fix: Say which learners are opt-in, and qualify the contract, savings and test sentences. Resembles D6-s9-02 of the earlier record, whose fact list was not available to this seat.
 
 | unit | probe or line | what differs |
 |---|---|---|
+|  docs/index.html#9f7d84395c (docs/index.html#9f7d84395c, 1 unit) | plans.py | says most of the saving comes from hot-water windows; in six one-day plans of one house the windows are at most 12 % of the saving against the baseline |
 |  docs/index.html#0c9c1ba6e6 (docs/index.html#0c9c1ba6e6, 1 unit) | learner_runs | Says solar aperture and internal gains are estimated from your house; both learners are off by default |
 |  docs/index.html#4c15fe28c4 (docs/index.html#4c15fe28c4, 1 unit) | learner_runs | Says comfort preference and heat-curve correction are estimated; both off by default |
 |  docs/index.html#b58f9e4d44 (docs/index.html#b58f9e4d44, 1 unit) | settled_three_ways | Says month is settled three ways; by default only hourly spot and monthly average (two); peak guard also opt-in |
+|  docs/index.html#9f7d84395c.1 (docs/index.html#9f7d84395c.1, 1 unit) | plans.py | says most of the saving comes from hot-water windows; in six one-day plans of one house the windows are at most 12 % of the saving against the baseline |
 |  docs/index.html#7b34f8171a (docs/index.html#7b34f8171a, 1 unit) | learner_runs | Says a heavy-day 90th percentile target; targets are off by default (stats only) |
 |  docs/index.html#0e3cd01030 (docs/index.html#0e3cd01030, 1 unit) | custom_components/heatpump_optimizer/coordinator.py:7308 | Says every saving is computed against forecast prices; monthly savings settle at published prices after the fact |
 |  docs/index.html#f324b2e0e0 (docs/index.html#f324b2e0e0, 1 unit) | tests/doc_claims.py:2922 | Says every sentence of fact is quoted and tested; data-copy text (e.g. docs/index.html:591,596) is never checked and data-q only for a key phrase and numbers |
+|  docs/index.html#0e59cbad06 (docs/index.html#0e59cbad06, 1 unit) | nav.sh | says a page changes only when its document does; one new README table row changes 8 other pages |
 
 ## Non-findings
 
+- Plan claims hold when solved: a wider band is cheaper, a higher comfort weight holds closer, the floor stays at 100 times the prices, rain raises the heat used. `PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/plans.py`: claims_shown=9 of 10; --perturb 4. Not shown: a cooler night target saves nothing at the default comfort weight 5 in the test house (23.28 both)
 - Live Pages site equals its tag v12.0.0: landing page and the 10 generated pages. `REPO=<clone> bash dev/audit/rounds/round13/D6/s9/live.sh`: pages=11 differing=0; --perturb differing=1
 - No dead link or anchor in the three documents; GitHub-hosted links answer 200 except one this session may not read. `python3 dev/audit/rounds/round13/D6/s9/links.py`: links=60 dead_internal=0 dead_external=0 unread_external=1; --offline --perturb raises dead_internal by 2
 - Danish numbers and placeholders equal the English ones. `python3 dev/audit/rounds/round13/D6/s9/parity.py`: leaves=2378 number_mismatch=2 placeholder_mismatch=0; both mismatches read: '0.25' against '0,25' in a rule example, and a '4' written as a word; --perturb gives 3
@@ -130,7 +136,7 @@ Set aside: Flags read and set aside as holding on a fair reading (rows true): K0
 ## Not finished
 
 - D6.M1: Redispatched items naming files outside the four of this seat were not measured: other seats hold them.
-- D6.M2: 212 claim units have no deciding code in the tree (advice, physics, third-party products, field reports, history); named in not_reached, reasons in LEDGER.tsv.
+- D6.M2: 138 claim units stay undecided: advice, building physics, third-party devices, field readings. Each is named in not_reached with its obstacle.
 - D6.M2: True rows were decided by reading the deciding line, located by helper agents, not by running it; the seat compared a random 45 of 1900 distinct ones with their quoted code, and judged every flagged one.
 - D6.M2: Nine false facts rest on the anchored line alone: K0558, K0579, K0681, K0996, K2435, K2862, heat-curve.md#ac95fe41b9, index.html#0e3cd01030, index.html#f324b2e0e0.
 - D6.M2: host blocked (my.home-assistant.io, buymeacoffee.com): the HEAD check of each external link to these hosts. The orchestrator note reports my.home-assistant.io 200. It names buymeacoffee.com/rpgshcwb2tpn; the page links /rpgshcwb2tp, which stays unread.
@@ -145,7 +151,7 @@ Set aside: Flags read and set aside as holding on a fair reading (rows true): K0
 
 ## Exposure
 
-docs/index.html, docs/heat-curve.md, docs/automations.md and the live Pages site (the brief requires them); dev/audit/README.md; the known-open list in the brief. No register, GitHub record or earlier report was read.
+docs/index.html, docs/heat-curve.md, docs/automations.md and the live Pages site (the brief requires them); dev/audit/README.md; the known-open list in the brief. Web pages named in LEDGER.tsv, pypi.org and old release tags of this repository were read for claims about the outside. No register, GitHub record or earlier report was read.
 
 ## Harnesses
 
@@ -153,4 +159,6 @@ docs/index.html, docs/heat-curve.md, docs/automations.md and the live Pages site
 - `dev/audit/rounds/round13/D6/s9/parity.py`
 - `dev/audit/rounds/round13/D6/s9/links.py`
 - `dev/audit/rounds/round13/D6/s9/live.sh`
+- `dev/audit/rounds/round13/D6/s9/nav.sh`
+- `dev/audit/rounds/round13/D6/s9/plans.py`
 - `dev/audit/rounds/round13/D6/s9/make_ledger.py`

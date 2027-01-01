@@ -2,7 +2,7 @@
  "dimension": "D6",
  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
  "report_path": "dev/audit/rounds/round13/D6/s9/REPORT.md",
- "exposure": "docs/index.html, docs/heat-curve.md, docs/automations.md and the live Pages site (the brief requires them); dev/audit/README.md; the known-open list in the brief. No register, GitHub record or earlier report was read.",
+ "exposure": "docs/index.html, docs/heat-curve.md, docs/automations.md and the live Pages site (the brief requires them); dev/audit/README.md; the known-open list in the brief. Web pages named in LEDGER.tsv, pypi.org and old release tags of this repository were read for claims about the outside. No register, GitHub record or earlier report was read.",
  "coverage": [
   {
    "step": "D6.M1",
@@ -840,134 +840,128 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "LEDGER.tsv rows all 4193 units (da.json 3755, index.html 208, heat-curve.md 173, automations.md 57): 1593 no-claim, 2600 claims. The live Pages site was fetched: index.html is byte-identical to the baseline's and to tag v12.0.0's, and the 10 generated pages equal a build of the tag (live.sh: pages=11 differing=0), so the live landing page has no unit these rows lack. Redispatched ids on files outside the four are not this seat's cells."
+   "evidence": "LEDGER.tsv rows all 4193 units (da.json 3755, index.html 208, heat-curve.md 173, automations.md 57): 1596 no-claim, 2597 claims. The live Pages site was fetched: index.html is byte-identical to the baseline's and to tag v12.0.0's, and the 10 generated pages equal a build of the tag (live.sh: pages=11 differing=0), so the live landing page has no unit these rows lack. Redispatched ids on files outside the four are not this seat's cells."
   },
   {
    "step": "D6.M2",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s9 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4193,
-   "examined": 3981,
+   "examined": 4055,
    "not_reached": [
-    "da.json config.step.building: 3d85147fd9",
-    "da.json config.step.building_extras: 7525732dad, ea3c10372a, 0cea409197",
-    "da.json config.step.device_prefill: 5d5be3d757, d872fda00e",
-    "da.json config.step.dhw: 7ff6e7ca0a, 01ec392a25",
-    "da.json config.step.price_tibber: 356cfafa9c",
-    "da.json config.step.reauth_confirm: 356cfafa9c.1",
-    "da.json config.step.temperature: a74a29fbc0, dfe2f7feb5, 48e5e25a3b, 7eab77df22, e891bdb44f, f48261824f",
-    "da.json config.step.thermal: 2a71a43950, 7525732dad.1, ea3c10372a.1, 0cea409197.1, 44532e6a88",
-    "da.json config.step.user: cc9ce0e988",
-    "da.json config.step.user_sensors: 707932466e, 16fcb31a4b, bf87bf6714, 71ac178eca, 399f76b737, 707932466e.1, 16fcb31a4b.1, bf87bf6714.1, 71ac178eca.1, 399f76b737.1",
-    "da.json config.step.zones: 665cac3f02, 73ee907aff",
-    "da.json issues.accuracy_drift_rolled_back.description: d5d436b72a",
-    "da.json issues.comfort_band_contradiction.description: 7a03d9c9c8, a193a2834f, f18c8fc686",
-    "da.json issues.comfort_band_contradiction_day_outside_band.description: a193a2834f.5, f18c8fc686.3",
-    "da.json issues.comfort_band_contradiction_day_window_empty.description: a193a2834f.4, 9f73b4ee3b.1",
-    "da.json issues.comfort_band_contradiction_max_below_target.description: a193a2834f.2, f18c8fc686.2",
-    "da.json issues.comfort_band_contradiction_min_above_target.description: a193a2834f.1, f18c8fc686.1",
-    "da.json issues.comfort_band_contradiction_night_above_day.description: a193a2834f.3",
-    "da.json issues.comfort_band_contradiction_night_outside_band.description: a193a2834f.6, f18c8fc686.4",
-    "da.json issues.cop_degradation.description: 02e5419036",
-    "da.json issues.cop_degradation_no_cost.description: 02e5419036.1",
-    "da.json issues.dhw_disinfection_reverted.description: bbe8fdbda0",
-    "da.json issues.dhw_legionella_overdue.description: ba6f375bf1",
-    "da.json issues.dhw_legionella_overdue_never.description: ba6f375bf1.1",
-    "da.json issues.dhw_legionella_unreachable.description: c5b1c8fcd3",
-    "da.json issues.dhw_legionella_unreachable_bound.description: b4f17e3e06",
-    "da.json issues.freq_watchdog.description: 218302a7de",
-    "da.json issues.grid_fee_magnitude.description: 2c8e45fc57.1",
-    "da.json issues.lower_floor_modelled.description: 181c044912, 7b4f03d6dd",
-    "da.json issues.no_plan_after_start.description: b423f4d712",
-    "da.json issues.plan_below_comfort_floor_idle_capacity.description: a1c7312eeb",
-    "da.json issues.plan_below_hot_water_floor_idle_capacity.description: a1c7312eeb.1",
-    "da.json issues.pump_mode_cooling_cool.description: db7aa2e14b",
-    "da.json issues.pump_mode_cooling_cooldhw.description: db7aa2e14b.1",
-    "da.json issues.pump_write_ignored.description: e98e585af0",
-    "da.json issues.setup_check_building.description: be1bcf8fa9, c3c4d51295",
-    "da.json issues.setup_check_loop_level.description: 5adf6567a4",
-    "da.json issues.setup_check_outlet_limit.description: 069e6574be",
-    "da.json issues.setup_check_same_water.description: e36e29507b",
-    "da.json issues.solve_failures.description: d4ef311f1d",
-    "da.json issues.solve_shortened.description: 446ae842db, 4c72172156",
-    "da.json options.error.grid_fee_rules_implausible: 2c8e45fc57",
-    "da.json options.step.assistant: adf69a6ea8.1, 6935276255.1, 665cac3f02.2, 44532e6a88.2, 2ba5259f22.1, 73ee907aff.2, 1528c0356b.1, 2991e958e3.1, f265f8c8d3.1, dc088100de.1, 06025b479d.1, b3748f137a.1, c526bcad17.1",
-    "da.json options.step.away: 03281fba23",
-    "da.json options.step.building: adf69a6ea8, 83ee3ebf73, 6935276255",
-    "da.json options.step.building_preset: eaf1f6a312, 73ee907aff.1, 38f816b748.1",
-    "da.json options.step.comfort: a74a29fbc0.1, 7eab77df22.1, dfe2f7feb5.1, 48e5e25a3b.1, e891bdb44f.1, 1bbd3b0501, 4ec3dbe461",
-    "da.json options.step.entities: 707932466e.2, d82f9d1703, 03e0a91101, cf5232a20d, 852d172c7e, 024d4eb791",
-    "da.json options.step.entities_pump: abdbe4619c, c6a2342e74, 16fcb31a4b.2, bf87bf6714.2, 71ac178eca.2, 399f76b737.2, 25e885af99, 86b15359b9",
-    "da.json options.step.grid: 6ada4f8555, 61914a27f3, 5844c7854a, 188c2282fb, a2391c4c48, b1237e2f24",
-    "da.json options.step.grid_connection: 1ff9fa8be8",
-    "da.json options.step.grid_fees: 99d1398e24",
-    "da.json options.step.heat_curve: 2bc24c0bba, 4d6e2e2381, 4d6e2e2381.1, 8d518e2499, 5c84a52d88, 9be9b10d8f",
-    "da.json options.step.hot_water: 7ff6e7ca0a.1, 01ec392a25.1",
-    "da.json options.step.learning: 255bef24f5, ff92924a89, 1528c0356b, 2991e958e3",
-    "da.json options.step.learning_features: f265f8c8d3, 06025b479d, c526bcad17, b3748f137a, dc088100de",
-    "da.json options.step.modbus_prefill: 5d5be3d757.1, d872fda00e.1",
-    "da.json options.step.solar_pv: 6039390b6f",
-    "da.json options.step.thermal_model: ea3c10372a.2, 0cea409197.2, 22b09c1be4, cb5ffd8f01, ca756fbbb0",
-    "da.json options.step.thermal_model_zones: 665cac3f02.1",
-    "da.json options.step.tuning: 44532e6a88.1, 2ba5259f22",
-    "da.json services.set_thermal_parameters.fields: 55a0bfd797, a10e04143d",
-    "docs/automations.md#d72cbd4010: unverifiable",
-    "docs/heat-curve.md#00c5d067cd: unverifiable",
-    "docs/heat-curve.md#04054f2069: unverifiable",
-    "docs/heat-curve.md#096966605f: unverifiable",
-    "docs/heat-curve.md#0ac1a9aa79: unverifiable",
-    "docs/heat-curve.md#0b34817616: unverifiable",
-    "docs/heat-curve.md#0c527e8bfe: unverifiable",
-    "docs/heat-curve.md#0c8bbd1405: unverifiable",
-    "docs/heat-curve.md#0c94a87b3b: unverifiable",
-    "docs/heat-curve.md#0f52dccd22: unverifiable",
-    "docs/heat-curve.md#0fc34c78ac: unverifiable",
-    "docs/heat-curve.md#107970bf79: unverifiable",
-    "docs/heat-curve.md#210cb610d3: unverifiable",
-    "docs/heat-curve.md#29418c8d3d: unverifiable",
-    "docs/heat-curve.md#39ebdddbeb: unverifiable",
-    "docs/heat-curve.md#3bd2f02000: unverifiable",
-    "docs/heat-curve.md#4bf932b080: unverifiable",
-    "docs/heat-curve.md#4eb747ac40: unverifiable",
-    "docs/heat-curve.md#5ec0d3c9db: unverifiable",
-    "docs/heat-curve.md#5f037a2d65: unverifiable",
-    "docs/heat-curve.md#5fcfd6d520: unverifiable",
-    "docs/heat-curve.md#6624153f38: unverifiable",
-    "docs/heat-curve.md#67aaae0962: unverifiable",
-    "docs/heat-curve.md#67b7413f87: unverifiable",
-    "docs/heat-curve.md#6adb2c0e43: unverifiable",
-    "docs/heat-curve.md#74b64f04a1: unverifiable",
-    "docs/heat-curve.md#853dae9153: unverifiable",
-    "docs/heat-curve.md#8a23418c23: unverifiable",
-    "docs/heat-curve.md#8fc7436a94: unverifiable",
-    "docs/heat-curve.md#929c87b9f8: unverifiable",
-    "docs/heat-curve.md#993e0b9769: unverifiable",
-    "docs/heat-curve.md#a49e8fc486: unverifiable",
-    "docs/heat-curve.md#a9464933cd: unverifiable",
-    "docs/heat-curve.md#b2ebe8e2b1: unverifiable",
-    "docs/heat-curve.md#c291378459: unverifiable",
-    "docs/heat-curve.md#c9b5ef7713: unverifiable",
-    "docs/heat-curve.md#cbab925eaa: unverifiable",
-    "docs/heat-curve.md#ea3435a46c: unverifiable",
-    "docs/heat-curve.md#f161ea9f91: unverifiable",
-    "docs/heat-curve.md#f52b8c8289: unverifiable",
-    "docs/heat-curve.md#fe44cd02cc: unverifiable",
-    "docs/index.html#0e59cbad06: unverifiable",
-    "docs/index.html#2c862b7671: unverifiable",
-    "docs/index.html#3740c82cc4: unverifiable",
-    "docs/index.html#507cba039e: unverifiable",
-    "docs/index.html#5875a2ce88: unverifiable",
-    "docs/index.html#5c9dcc76c2: unverifiable",
-    "docs/index.html#76ece9fd65: unverifiable",
-    "docs/index.html#8ad1e2ad3e: unverifiable",
-    "docs/index.html#8e6d58db4c: unverifiable",
-    "docs/index.html#9622174302: unverifiable",
-    "docs/index.html#99a3223401: unverifiable",
-    "docs/index.html#9f7d84395c: unverifiable",
-    "docs/index.html#9f7d84395c.1: unverifiable",
-    "docs/index.html#c75d5e624c: unverifiable",
-    "docs/index.html#cdef0bbd0d: unverifiable",
-    "docs/index.html#d6772756be: unverifiable",
-    "docs/index.html#dd46180ece: unverifiable"
+    "da.json config.step.temperature.data_description.comfort_temp_night K0076: advice or rationale: no state of the code makes it true or false (savings/sleep advice)",
+    "da.json config.step.building_extras.data_description.heat_pump_min_power K0113: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (compressor cycling behaviour is pump physics)",
+    "da.json config.step.thermal.description K0116: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated ('typical Scandinavian house' not decided by code)",
+    "da.json config.step.zones.data_description.solar_orientation_factor K0179: advice or rationale: no state of the code makes it true or false (orientation advice; code only multiplies)",
+    "da.json config.step.dhw.data_description.dhw_min_temperature K0207: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (shower comfort temperature)",
+    "da.json config.step.dhw.data_description.dhw_legionella_enabled K0224: advice or rationale: no state of the code makes it true or false (local guidance / installer advice)",
+    "da.json config.step.user_sensors.data_description.outdoor_temp_entity K0265: advice or rationale: no state of the code makes it true or false (accuracy claim is advice)",
+    "da.json config.step.user_sensors.data_description.heat_pump_defrost_entity K0301: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (physics)",
+    "da.json config.step.user_sensors.data_description.heat_pump_defrost_entity K0302: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (third-party polling behaviour)",
+    "da.json config.step.user_sensors.data_description.heat_pump_online_entity K0305: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (third-party cloud behaviour)",
+    "da.json config.step.user_sensors.data_description.heat_pump_online_entity K0306: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (third-party LAN behaviour)",
+    "da.json config.step.device_prefill.description K0362: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (register 7 meaning is third-party; page title matches)",
+    "da.json config.step.device_prefill.data_description.heat_pump_fault_entity K0393: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (register warnings are third-party; read unfiltered)",
+    "da.json options.step.entities.sections.indoor.data_description.flow_min_lift_k K0691: advice or rationale: no state of the code makes it true or false (controller advice (default 5 K: const.py:934))",
+    "da.json options.step.entities.sections.indoor.data_description.flow_min_lift_k K0692: advice or rationale: no state of the code makes it true or false (assumption/advice about controllers)",
+    "da.json options.step.entities.sections.indoor.data_description.flow_heat_c K0695: advice or rationale: no state of the code makes it true or false (sizing advice)",
+    "da.json options.step.entities.sections.indoor.data_description.space_setpoint_power_feedback K0709: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (third-party controller requirements)",
+    "da.json options.step.comfort.sections.schedule.data_description.comfort_temp_night K0729: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (savings/sleep claim)",
+    "da.json options.step.comfort.sections.mold.data_description.mold_floor_breach_margin K0762: advice or rationale: no state of the code makes it true or false (rationale about hot-water-only mode; not traced)",
+    "da.json options.step.comfort.sections.mold.data_description.thermal_bridge_frsi K0764: advice or rationale: no state of the code makes it true or false (Swedish code guidance unverifiable; lower-is-more-cautious matches formula)",
+    "da.json options.step.building.sections.combi.data_description.combi_dhw_effectiveness K0865: advice or rationale: no state of the code makes it true or false (physics and manufacturer advice)",
+    "da.json options.step.building.sections.combi.data_description.dhw_combi_legionella_force K0870: advice or rationale: no state of the code makes it true or false (local guidance advice)",
+    "da.json options.step.building.sections.wood.data_description.external_heat_min_rise K0900: advice or rationale: no state of the code makes it true or false (consequence/cost judgement)",
+    "da.json options.step.tuning.sections.wear.data_description.wear_autotune_enabled K1016: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated ('insight feature' set not defined in code)",
+    "da.json options.step.heat_curve.data_description.ecl110_mqtt_qos K1049: advice or rationale: no state of the code makes it true or false (advice; default is 1, not 0)",
+    "da.json options.step.heat_curve.data_description.heat_curve_persistent_min_dwell_minutes K1070: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (forum estimate/physics)",
+    "da.json options.step.building_preset.description K1072: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (learner behaviour claim; not traced)",
+    "da.json options.step.thermal_model.data_description.heat_pump_cop_partload_derate K1138: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (physics)",
+    "da.json options.step.thermal_model.data_description.heat_pump_cop_partload_derate K1139: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (typical 0.05-0.15 third-party)",
+    "da.json options.step.grid.data_description.peak_tariff_window_minutes K1169: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (third-party)",
+    "da.json options.step.solar_pv.description K1182: advice or rationale: no state of the code makes it true or false (advice; not true when export > import)",
+    "da.json options.step.away.description K1205: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (savings claim)",
+    "da.json options.step.learning.data_description.staleness_watchdog_enabled K1230: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (physics)",
+    "da.json options.step.learning.data_description.staleness_watchdog_enabled K1231: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (general learner effect)",
+    "da.json options.step.learning.data_description.system_identification_enabled K1238: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (perceptibility)",
+    "da.json options.step.entities_pump.data_description.mode_leg_heat_min_minutes K1368: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (third-party pump protection)",
+    "da.json options.step.entities_pump.data_description.space_hysteresis_entity K1375: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (third-party Luxtronik register)",
+    "da.json options.step.entities_pump.data_description.heat_pump_backup_heater_entity K1398: advice or rationale: no state of the code makes it true or false (advice on usefulness)",
+    "da.json options.step.entities_pump.data_description.heat_pump_supply_temp_entity K1416: advice or rationale: no state of the code makes it true or false (usefulness advice; no deciding line)",
+    "da.json options.step.grid_connection.data_description.main_fuse_phases K1493: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (claim about Swedish houses; code only defaults phases=3)",
+    "da.json options.step.grid_fees.data_description.grid_fee_mode K1522: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (what Tibber / a price sensor include is third party; fee is added by grid_fee.py)",
+    "da.json options.step.learning_features.sections.weather.data_description.outage_recovery_enabled K1545: advice or rationale: no state of the code makes it true or false (rationale, not code)",
+    "da.json options.step.learning_features.sections.model.data_description.curve_learning_enabled K1560: advice or rationale: no state of the code makes it true or false (rhetoric about installers)",
+    "da.json options.step.learning_features.sections.model.data_description.internal_gains_learning_enabled K1563: advice or rationale: no state of the code makes it true or false (rationale, not code)",
+    "da.json options.step.learning_features.sections.plant.data_description.immersion_feedback_enabled K1569: advice or rationale: no state of the code makes it true or false (rationale, not code)",
+    "da.json options.step.thermal_model_zones.sections.split.data_description.solar_orientation_factor K1584: advice or rationale: no state of the code makes it true or false (glazing orientation advice)",
+    "da.json options.step.modbus_prefill.description K1591: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (meaning of register 601 value 7 is device knowledge; code only displays the value)",
+    "da.json options.error.grid_fee_rules_implausible K1680: advice or rationale: no state of the code makes it true or false (claim about real-world fee magnitudes per currency; advice)",
+    "da.json issues.cop_degradation.description K1912: advice or rationale: no state of the code makes it true or false (diagnostic advice)",
+    "da.json issues.cop_degradation_no_cost.description K1916: advice or rationale: no state of the code makes it true or false (diagnostic advice)",
+    "da.json issues.accuracy_drift_rolled_back.description K1927: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (future learner behaviour)",
+    "da.json issues.freq_watchdog.description K1931: advice or rationale: no state of the code makes it true or false (probable causes, advice)",
+    "da.json issues.no_plan_after_start.description K1935: advice or rationale: no state of the code makes it true or false (first-solve duration judgement)",
+    "da.json issues.solve_failures.description K1942: advice or rationale: no state of the code makes it true or false (probable causes)",
+    "da.json issues.solve_shortened.description K1946: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (solver outcome guarantee (temperatures/hot water kept) not provable from a line)",
+    "da.json issues.solve_shortened.description K1947: advice or rationale: no state of the code makes it true or false (advice about causes)",
+    "da.json issues.dhw_disinfection_reverted.description K2007: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (third-party pump behaviour)",
+    "da.json issues.dhw_legionella_overdue.description K2020: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (heating capacity/physics claim)",
+    "da.json issues.dhw_legionella_overdue_never.description K2028: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (heating capacity/physics claim)",
+    "da.json issues.dhw_legionella_unreachable.description K2032: advice or rationale: no state of the code makes it true or false (advice about hardware)",
+    "da.json issues.dhw_legionella_unreachable_bound.description K2050: advice or rationale: no state of the code makes it true or false (advice/physics)",
+    "da.json issues.grid_fee_magnitude.description K2098: advice or rationale: no state of the code makes it true or false (currency magnitudes/advice not decided by code)",
+    "da.json issues.lower_floor_modelled.description K2108: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (3-9 K is physics)",
+    "da.json issues.lower_floor_modelled.description K2109: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (physics/model drift)",
+    "da.json issues.pump_mode_cooling_cool.description K2185: advice or rationale: no state of the code makes it true or false (which power cut/reconnect/reset leaves a pump in cooling is third-party behaviour; advice part)",
+    "da.json issues.pump_mode_cooling_cooldhw.description K2189: advice or rationale: no state of the code makes it true or false (which power cut/reconnect/reset leaves a pump in cooling is third-party behaviour; advice part)",
+    "da.json issues.pump_write_ignored.description K2204: advice or rationale: no state of the code makes it true or false (troubleshooting advice (range, cloud, key, permissions))",
+    "da.json issues.plan_below_comfort_floor_idle_capacity.description K2239: advice or rationale: no state of the code makes it true or false (advice; physics)",
+    "da.json issues.plan_below_hot_water_floor_idle_capacity.description K2264: advice or rationale: no state of the code makes it true or false (advice; physics)",
+    "da.json issues.setup_check_building.description K2289: advice or rationale: no state of the code makes it true or false (advice about renovated house; no deciding code)",
+    "da.json issues.setup_check_building.description K2290: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (physics of unsensed stove/internal gains)",
+    "da.json issues.setup_check_loop_level.description K2303: advice or rationale: no state of the code makes it true or false (speculative cause (sensor position))",
+    "da.json issues.setup_check_outlet_limit.description K2315: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (third-party pump time limit)",
+    "da.json issues.setup_check_same_water.description K2331: building physics, a third-party device or a market fact outside the tree; not found in the web searches of this run or not searched as no figure is stated (how the plan reads a mis-placed sensor not traced to one line)",
+    "da.json services.set_thermal_parameters.fields.inter_zone_heat_transfer.description K2606: advice or rationale: no state of the code makes it true or false (building-physics advice)",
+    "docs/heat-curve.md#0ac1a9aa79: a device, forum or field reading outside the tree; web searches of this run found no source for it (industry claim)",
+    "docs/heat-curve.md#00c5d067cd: a device, forum or field reading outside the tree; web searches of this run found no source for it (history of key prefix)",
+    "docs/heat-curve.md#c9b5ef7713: advice or rationale: no state of the code makes it true or false (advice)",
+    "docs/heat-curve.md#a9464933cd: a device, forum or field reading outside the tree; web searches of this run found no source for it (controller physics)",
+    "docs/heat-curve.md#5f037a2d65: advice or rationale: no state of the code makes it true or false (physics rationale)",
+    "docs/heat-curve.md#29418c8d3d: a device, forum or field reading outside the tree; web searches of this run found no source for it (requirement on the user's entity; restart forgetting is device behaviour)",
+    "docs/heat-curve.md#6adb2c0e43: advice or rationale: no state of the code makes it true or false (advice)",
+    "docs/heat-curve.md#993e0b9769: a device, forum or field reading outside the tree; web searches of this run found no source for it (survey provenance; values const.py:1803 match)",
+    "docs/heat-curve.md#6624153f38: a device, forum or field reading outside the tree; web searches of this run found no source for it (literature claim)",
+    "docs/heat-curve.md#c291378459: a device, forum or field reading outside the tree; web searches of this run found no source for it (third-party example)",
+    "docs/heat-curve.md#4eb747ac40: a device, forum or field reading outside the tree; web searches of this run found no source for it (third-party library)",
+    "docs/heat-curve.md#f52b8c8289: a device, forum or field reading outside the tree; web searches of this run found no source for it (third-party integration)",
+    "docs/heat-curve.md#107970bf79: a device, forum or field reading outside the tree; web searches of this run found no source for it (field measurement)",
+    "docs/heat-curve.md#67b7413f87: a device, forum or field reading outside the tree; web searches of this run found no source for it (field report)",
+    "docs/heat-curve.md#5ec0d3c9db: a device, forum or field reading outside the tree; web searches of this run found no source for it (third-party restart behaviour; optimizer can write a configured pump-mode entity, not checkable for SHI mode)",
+    "docs/heat-curve.md#210cb610d3: a device, forum or field reading outside the tree; web searches of this run found no source for it (third-party controller parameters)",
+    "docs/heat-curve.md#67aaae0962: advice or rationale: no state of the code makes it true or false (advice and third-party README)",
+    "docs/heat-curve.md#fe44cd02cc: a device, forum or field reading outside the tree; web searches of this run found no source for it (survey not in repo)",
+    "docs/heat-curve.md#5fcfd6d520: a device, forum or field reading outside the tree; web searches of this run found no source for it (provenance of defaults)",
+    "docs/heat-curve.md#4bf932b080: a device, forum or field reading outside the tree; web searches of this run found no source for it (third-party figure and estimate)",
+    "docs/heat-curve.md#a49e8fc486: advice or rationale: no state of the code makes it true or false (estimate rationale)",
+    "docs/heat-curve.md#b2ebe8e2b1: a device, forum or field reading outside the tree; web searches of this run found no source for it (unverified third-party figures)",
+    "docs/heat-curve.md#39ebdddbeb: a device, forum or field reading outside the tree; web searches of this run found no source for it (third-party physics; default 60 const.py:1818)",
+    "docs/heat-curve.md#096966605f: a device, forum or field reading outside the tree; web searches of this run found no source for it (third-party controller curve)",
+    "docs/heat-curve.md#0c94a87b3b: a device, forum or field reading outside the tree; web searches of this run found no source for it (third-party controller curve)",
+    "docs/heat-curve.md#8a23418c23: a device, forum or field reading outside the tree; web searches of this run found no source for it (third-party controller curve)",
+    "docs/heat-curve.md#04054f2069: a device, forum or field reading outside the tree; web searches of this run found no source for it (third-party clamp)",
+    "docs/heat-curve.md#ea3435a46c: a device, forum or field reading outside the tree; web searches of this run found no source for it (third-party controller)",
+    "docs/heat-curve.md#f161ea9f91: a device, forum or field reading outside the tree; web searches of this run found no source for it (field test)",
+    "docs/heat-curve.md#0fc34c78ac: a device, forum or field reading outside the tree; web searches of this run found no source for it (arithmetic re-checked: 27.12 and 27.59 ok; reading is field data)",
+    "docs/heat-curve.md#74b64f04a1: advice or rationale: no state of the code makes it true or false (advice about third-party controller)",
+    "docs/index.html#d6772756be: a statement on the project, its upstream or other markets that no file in the tree decides (\"runs without\" consistent with optional schema; \"gets steadily better\" unverifiable)",
+    "docs/index.html#99a3223401: advice or rationale: no state of the code makes it true or false (market-shape judgement; capacity/grid-fee options are generic)",
+    "docs/index.html#8e6d58db4c: advice or rationale: no state of the code makes it true or false (judgement about other markets)",
+    "docs/index.html#76ece9fd65: a statement on the project, its upstream or other markets that no file in the tree decides (development-process claim)",
+    "docs/index.html#9622174302: a statement on the project, its upstream or other markets that no file in the tree decides (development-process claim)",
+    "docs/index.html#cdef0bbd0d: a statement on the project, its upstream or other markets that no file in the tree decides (development-process claim)",
+    "docs/index.html#507cba039e: a statement on the project, its upstream or other markets that no file in the tree decides (upstream licence not in tree; this repo LICENSE is MIT)",
+    "docs/index.html#dd46180ece: advice or rationale: no state of the code makes it true or false (safety advice/physics)"
    ],
    "redispatched": [
     {
@@ -1372,7 +1366,7 @@
     },
     {
      "item": "C301",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C302",
@@ -1380,7 +1374,7 @@
     },
     {
      "item": "C303",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C304",
@@ -1388,7 +1382,7 @@
     },
     {
      "item": "C305",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C306",
@@ -1396,7 +1390,7 @@
     },
     {
      "item": "C307",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C308",
@@ -1404,7 +1398,7 @@
     },
     {
      "item": "C309",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C310",
@@ -1460,7 +1454,7 @@
     },
     {
      "item": "C323",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C324",
@@ -1500,11 +1494,11 @@
     },
     {
      "item": "C333",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C334",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C335",
@@ -1512,15 +1506,15 @@
     },
     {
      "item": "C336",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C337",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C338",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C339",
@@ -1528,7 +1522,7 @@
     },
     {
      "item": "C340",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C341",
@@ -1572,7 +1566,7 @@
     },
     {
      "item": "C351",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C352",
@@ -1604,11 +1598,11 @@
     },
     {
      "item": "C359",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C360",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C361",
@@ -1616,7 +1610,7 @@
     },
     {
      "item": "C362",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C363",
@@ -1652,31 +1646,31 @@
     },
     {
      "item": "C371",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C372",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C373",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C374",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C375",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C376",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C377",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C378",
@@ -1688,27 +1682,27 @@
     },
     {
      "item": "C380",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C381",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C382",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C383",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C384",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C385",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C386",
@@ -3783,7 +3777,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "Claims: true 2320, false 68, unverifiable 212. 58 distinct false facts: 45 probes drive production for all but nine of them, which rest on the anchored line. True rows rest on reading the deciding line, which the ledger quotes, not on a run. Helper agents located those lines and proposed verdicts; the seat judged every flag and compared 45 randomly drawn true rows with their quoted code, without opening the files again, and saw none wrong; a mechanical check found the quoted identifier near the cited line in 1853 of 1900 true judgements. parity.py compares every number and placeholder of da.json with en.json. links.py: dead_internal=0, dead_external=0. Link checks to my.home-assistant.io by the orchestrator's note (200). Known open met here: D6-s9-01 and D6-s9-02 (their fact lists are not in the brief, so overlap is undetermined), D6-s1-82, D6-s1-85. Flags read and set aside as holding on a fair reading (rows true): K0009 K0011 K0409 K0687 K0700 K0713 K0985-K0987 K1112 K1402 K2628 K2803, heat-curve.md#a9e85125aa, index.html#707669ed90."
+   "evidence": "Claims: true 2385, false 74, unverifiable 138. 63 distinct false facts: 45 probes drive production for most; nine rest on the anchored line, the two glazing figures on sources, the site sentence on nav.sh, the saving sentence on plans.py. plans.py solves plans for ten further claims. Old tags (v5.1.6, v5.1.7, v7.0.0), pypi.org, home-assistant.io and web sources named in LEDGER.tsv decided others. True rows rest on reading the deciding line, which the ledger quotes, not on a run. Helper agents located those lines and proposed verdicts; the seat judged every flag and compared 45 randomly drawn true rows with their quoted code, without opening the files again, and saw none wrong; a mechanical check found the quoted identifier near the cited line in 1853 of 1900 true judgements. parity.py compares every number and placeholder of da.json with en.json. links.py: dead_internal=0, dead_external=0. Link checks to my.home-assistant.io by the orchestrator's note (200). Known open met here: D6-s9-01 and D6-s9-02 (their fact lists are not in the brief, so overlap is undetermined), D6-s1-82, D6-s1-85. Flags read and set aside as holding on a fair reading (rows true): K0009 K0011 K0409 K0687 K0700 K0713 K0985-K0987 K1112 K1402 K2628 K2803, heat-curve.md#a9e85125aa, index.html#707669ed90."
   },
   {
    "step": "D6.M3",
@@ -3807,7 +3801,7 @@
   },
   {
    "step": "D6.M2",
-   "what": "212 claim units have no deciding code in the tree (advice, physics, third-party products, field reports, history); named in not_reached, reasons in LEDGER.tsv."
+   "what": "138 claim units stay undecided: advice, building physics, third-party devices, field readings. Each is named in not_reached with its obstacle."
   },
   {
    "step": "D6.M2",
@@ -3835,15 +3829,15 @@
    "id": "D6-s9-01",
    "scope": "D6-s9",
    "step": "D6.M3",
-   "title": "da.json: 40 distinct statements contradict the code or name a label that is not shown",
+   "title": "da.json: 42 distinct statements contradict the code or name a label that is not shown",
    "severity": "low",
    "claim": "Danish UI text states facts production contradicts: for example, a combi tank's hot-water probe earns a fire credit without a buffer probe, the disinfection switch write is retried at every update, and a power switch needs a set-point to count as on/off.",
-   "mechanism": "Most sentences translate an English source that is wrong in the same way; others are Danish only: 'fjerne posten' for unload, 'målt gennemstrømning' for a power meter, and five captions no Danish field carries.",
+   "mechanism": "Most sentences translate an English source that is wrong in the same way; others are Danish only: 'fjerne posten' for unload, 'målt gennemstrømning' for a power meter, and five captions no Danish field carries. Two call 0.6 typical of modern triple glazing, where the same file gives 0.3 for triple low-emission glass.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
     "harness_path": "dev/audit/rounds/round13/D6/s9/probes.py",
     "value": 28,
-    "unit": "contradicted facts (da_contradicted); 50 ledger rows false",
+    "unit": "contradicted facts (da_contradicted); 53 ledger rows false",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "box B12, 4-core Xeon 2.10 GHz linux container",
     "cpu_or_wall": "count",
@@ -3973,15 +3967,15 @@
    "id": "D6-s9-04",
    "scope": "D6-s9",
    "step": "D6.M3",
-   "title": "index.html: 6 statements that hold only after an opt-in, or not at all",
+   "title": "index.html: 9 ledger sentences that hold only after an opt-in, or not at all",
    "severity": "low",
    "claim": "The landing page says solar aperture, internal gains, comfort preference, curve correction and the heavy-day hot-water target are learned, and the month is settled three ways; each is off or absent at the shipped defaults.",
-   "mechanism": "The five learners default to False and the fixed contract column needs a fixed price, default 0. Also, realised savings settle at published prices, not forecast ones, and data-copy text is exempt from the test the page says covers every sentence.",
+   "mechanism": "The five learners default to False and the fixed contract column needs a fixed price, default 0. Also, realised savings settle at published prices, not forecast ones, and data-copy text is exempt from the test the page says covers every sentence. A document page also changes when README's table does (nav.sh: 8 pages changed, 0 in the control). In six one-day plans of one test house, hot-water windows make at most 12 % of the saving against the baseline (plans.py windows_share_max=0.123, 0.083 without the largest cell), where the page says most of the saving; read as the hot-water saving alone, that sentence was not tested.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
     "harness_path": "dev/audit/rounds/round13/D6/s9/probes.py",
     "value": 6,
-    "unit": "contradicted facts (index_contradicted); 6 ledger rows false",
+    "unit": "contradicted facts (index_contradicted); 9 ledger rows false",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "box B12, 4-core Xeon 2.10 GHz linux container",
     "cpu_or_wall": "count",
@@ -4018,6 +4012,11 @@
  ],
  "non_findings": [
   {
+   "claim": "Plan claims hold when solved: a wider band is cheaper, a higher comfort weight holds closer, the floor stays at 100 times the prices, rain raises the heat used",
+   "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/plans.py",
+   "value": "claims_shown=9 of 10; --perturb 4. Not shown: a cooler night target saves nothing at the default comfort weight 5 in the test house (23.28 both)"
+  },
+  {
    "claim": "Live Pages site equals its tag v12.0.0: landing page and the 10 generated pages",
    "command": "REPO=<clone> bash dev/audit/rounds/round13/D6/s9/live.sh",
    "value": "pages=11 differing=0; --perturb differing=1"
@@ -4048,6 +4047,8 @@
   "dev/audit/rounds/round13/D6/s9/parity.py",
   "dev/audit/rounds/round13/D6/s9/links.py",
   "dev/audit/rounds/round13/D6/s9/live.sh",
+  "dev/audit/rounds/round13/D6/s9/nav.sh",
+  "dev/audit/rounds/round13/D6/s9/plans.py",
   "dev/audit/rounds/round13/D6/s9/make_ledger.py"
  ],
  "leads": [
