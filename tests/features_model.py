@@ -16986,6 +16986,8 @@ R.check("#5184: the scale is read from a record of the weight in force, else fro
         list(_cm_marks.values()) == [False, False, True, True, False, True, False]
         and _CmLearner().as_dict().get("per_currency") is True, repr(_cm_marks))
 _cm_kept = [_cm_cl.restated(_CmLearner.from_dict(_cm_rec, 0.5), level).per_currency for level in (1.0, _CM_EUR)] if _cm_got else []
+R.check("#5184: a configuration that names no level prices in kronor, as every caller before it",
+        getattr(OptimizationConfig(), "money_level", None) == 1.0)
 R.check("#5184: a restated learner is marked, at the krona's level too, so a later change of currency moves nothing",
         _cm_kept == [True, True], repr(_cm_kept))
 

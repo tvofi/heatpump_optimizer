@@ -15830,6 +15830,9 @@ _cl_levels = {code: _cl_cur.price_level(code) for code in ("SEK", "eur", "NOK", 
 R.check("#5184: the krona's level is exactly 1, so is an unknown code's; a rate gives the others and a code without one its round number",
         _cl_levels["SEK"] == _cl_levels["XXX"] == _cl_levels[""] == _cl_levels[None] == 1.0
         and [round(_cl_levels[c], 3) for c in ("eur", "NOK", "JPY", "TWD")] == [0.088, 0.956, 15.328, 5.0], repr(_cl_levels))
+_cl_both = {code: round(units / _cl_cur.price_level(code), 2) for code, units in _cl_cur._UNITS_PER_SEK.items()}
+R.check("#5184: the two tables of what a currency is worth agree: a round bound is 0.9 to 2.5 times the level, in every code with both",
+        len(_cl_both) == 20 and all(0.9 <= ratio <= 2.5 for ratio in _cl_both.values()), repr(_cl_both))
 _CL_EUR = _cl_cur.price_level("EUR")
 _CL_OLD = lambda c, l=None, **k: {"comfort": {"configured_weight": c, "learned_weight": l or c, "evidence": 0.0, "overrides": 0, **k}}  # noqa: E731
 
@@ -15961,9 +15964,9 @@ async def _cl_new_and_later():
     c._prices = [{"total": 0.2}]
     await _br_co._async_restate_comfort(c)
     out.append("comfort_weight" in entry.options)
-    hass, entry = _cl_home("rollback")
+    hass, entry = _cl_home("rollback", unit="NOK/kWh")
     c = await _cl_started(hass, entry)
-    c._apply_learner_payloads({"comfort": _CL_OLD(5.0, 1.0)["comfort"]})  # a snapshot from before the update
+    c._apply_learner_payloads({"comfort": _CL_OLD(5.0, 3.0)["comfort"]})  # a snapshot from before the update
     c._prices = [{"total": 0.2}]
     await _br_co._async_restate_comfort(c)
     return out, c._comfort_learner.learned_weight
@@ -15975,7 +15978,7 @@ except Exception as _cl_err:  # noqa: BLE001 - as above
     _cl_typed = repr(_cl_err)
 R.check("#5184: a weight set on the new scale is kept as typed; one an undone reset or an older snapshot brings back is "
         "restated once prices are held; a weight never stored stays unstored",
-        _cl_typed == ([(0.5, 0.5, 0.5, False)] * 2 + [((0.5, False), 5.0), False], 5.0), repr(_cl_typed))
+        _cl_typed == ([(0.5, 0.5, 0.5, False)] * 2 + [((0.5, False), 5.0), False], 3.1), repr(_cl_typed))
 
 
 async def _cl_before_the_read():
