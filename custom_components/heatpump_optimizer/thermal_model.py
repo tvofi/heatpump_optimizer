@@ -52,6 +52,7 @@ from .emitters import (
     House, THERMAL_MASS_FLOOR, ZoneEmitters, emitter_setup, read_fields,
 )
 from .valve_store import (
+    CHARGE_OFFSET_MIN_K,
     MeteredStep, SecondSource, SourceStep, StepLimits, buffer_charged,
     dhw_coil_debit, direct_limits, metered_step, source_steps, source_track,
     charging_outlet_c, dhw_heat_cap_kw, PLUMBING_ANSWERS,
@@ -2141,9 +2142,60 @@ def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather
     runs = by_step.any(axis=1).tolist()
 
     def heat(i: int, tank: np.ndarray, rows: Any) -> np.ndarray:
-        return cast(np.ndarray, by_step[i][rows] if not runs[i] else delivered_heat_kw(  # idle: no heat, whatever the COP
-            p, model._batch_cop(outdoor[i], humidity[i], tank, throttled), by_step[i][rows], factor=None if factors is None else factors[i][rows]))
+        kw, out = by_step[i][rows], np.empty(np.shape(tank))
+        at(i, rows)(tank, out, np.empty(np.shape(tank)))
+        return out if np.ndim(kw) else out
 
+    plain = type(model)._batch_cop is ThermalModel._batch_cop and "_batch_cop" not in model.__dict__ and p.cop_map is None and p.cop_flow_carnot
+    offset = p.charge_offset_space_k if p.charge_offset_space_k >= CHARGE_OFFSET_MIN_K else None
+    ref, low = p.cop_flow_reference_temp, p.cop_reference_temp - (1.0 - 0.3) / 0.025
+    ref_a, kelvin = np.array(ref), np.array(273.15)
+
+    def at(i: int, rows: Any) -> Any:
+        """The step's heat as a function of the tank: what the weather and the plan fix is worked out once."""
+        kw = by_step[i][rows]
+        if not runs[i]:
+            return lambda tank, out, work: np.copyto(out, kw)
+        part = None if factors is None else factors[i][rows]
+        if not plain:
+            return lambda tank, out, work: np.copyto(out, delivered_heat_kw(p, model._batch_cop(outdoor[i], humidity[i], tank, throttled), kw, factor=part))
+        cop = p.cop_nominal * min(max(0.3, 1.0 + 0.025 * (outdoor[i] - p.cop_reference_temp)), 1.5) * p.cop_scale
+        if p.defrost_derate is not None:
+            cop = cop * model._derate_factor(outdoor[i], humidity[i])
+        cold = (low if outdoor[i] < low else p.cop_reference_temp if outdoor[i] > p.cop_reference_temp else outdoor[i]) + 273.15
+        at_ref = (ref + 273.15) / max(ref + 273.15 - cold, 1.0)
+        top = max(p.buffer_max_temp, 95.0) + (offset or 0.0) + 273.15
+        worst = top / max(top - cold, 1.0) / at_ref  # the ratio falls as the tank warms: a floor it clears at the hottest tank never binds
+        floored = ref + 273.15 - cold < 1.0 or worst <= 1.001 * cop_law.CARNOT_RATIO_FLOOR or worst * cop <= 1.001
+        cold_a, at_ref_a, cop_a = np.array(cold), np.array(at_ref), np.array(cop)
+
+        def made(tank: np.ndarray, out: np.ndarray, work: np.ndarray) -> None:
+            if offset is None:
+                np.maximum(tank, ref_a, out=out)
+            else:
+                np.add(tank, offset, out)
+                if p.pump_max_outlet_c is not None:
+                    np.minimum(out, p.pump_max_outlet_c, out=out)
+                np.maximum(out, ref_a, out=out)
+            np.add(out, kelvin, out)
+            np.subtract(out, cold_a, work)
+            if floored:
+                np.maximum(work, 1.0, out=work)
+            np.divide(out, work, out)
+            np.divide(out, at_ref_a, out)
+            if floored:
+                np.maximum(out, cop_law.CARNOT_RATIO_FLOOR, out=out)
+            np.multiply(out, cop_a, out)
+            if floored:
+                np.maximum(out, 1.0, out=out)
+            if part is None:
+                np.multiply(out, kw, out)
+            else:
+                np.copyto(out, delivered_heat_kw(p, out, kw, factor=part))
+
+        return made
+
+    setattr(heat, "at", at)
     return heat
 
 
