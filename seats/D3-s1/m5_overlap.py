@@ -34,10 +34,11 @@ def build(d):
             if i is None or i < 0 or r.get("k") in bad or r["v"] in ("crash", "baseline"): continue
             sc = os.path.basename(r["u"])[:-3]; c = {"lives": "l", "survives": "l", "killed": "k", "unreached": "u", "disk": "d", "timeout": "t"}[r["v"]]
             o = out.setdefault(sc, {}); o[i] = c if o.get(i) in (None, "d", "u") or "/disk/" in f else o[i]
-    for f in sorted(glob.glob(d + "/m5f/*.jsonl")):
-        sc = os.path.basename(f)[:-6]; units = [u for u in json.load(open(f"{d}/reach/{sc}.json"))["units"] if u[0] != "<header>"]
+    for sc in sorted({os.path.basename(f).split(".")[0] for f in glob.glob(d + "/m5f/*.jsonl")}):
+        units = [u for u in json.load(open(f"{d}/reach/{sc}.json"))["units"] if u[0] != "<header>"]
         bad, kill, live, odd = set(), {}, C.defaultdict(set), {}
-        q = [r for r in rows(f) if r["i"] is not None]
+        # fork_drive.py's rows, and suffix_drive.py --section's from their own file (they alone carry a fork point k)
+        q = [r for t, sec in ((".jsonl", 0), (".sec.jsonl", 1)) if os.path.exists(g := f"{d}/m5f/{sc}{t}") for r in rows(g) if r["i"] is not None and ("k" in r) == bool(sec)]
         for r in q:
             if r["i"] < 0 and r["v"] != "lives": bad.add(r["u"].split("::", 1)[1])
         for r in q:

@@ -70,7 +70,7 @@ def quiet(log=os.devnull):
 def trace(script, out, section):
     """In a child: per statement its seconds and package lines; the run's own exit status last."""
     wf = out + ".worker"; open(wf, "w").close(); worker_reset(trace=wf)
-    ns, st, _lo, _sid = steps(script, section); mon, hit, rep, rc = sys.monitoring, set(), [], 0
+    ns, st, lo, _sid = steps(script, section); mon, hit, rep, rc = sys.monitoring, set(), [], 0
     mon.use_tool_id(3, "d3s1")
     def on(code, line):
         f = os.path.realpath(code.co_filename)
@@ -78,7 +78,8 @@ def trace(script, out, section):
         return mon.DISABLE
     mon.register_callback(3, mon.events.LINE, on); mon.set_events(3, mon.events.LINE)
     pos = 0
-    for c in st:
+    for k, c in enumerate(st):
+        if k and k == lo: mon.restart_events(); worker_reset(trace=wf)  # a line the prelude ran counts again
         hit.clear(); t = time.perf_counter(); stop = False
         try: exec(c, ns)
         except SystemExit as e: rc, stop = code_of(e), True
