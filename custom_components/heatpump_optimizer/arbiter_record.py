@@ -167,6 +167,8 @@ class ArbiterState:
     retry: dict[str, datetime] = field(default_factory=dict)
     step: dict[str, Any] | None = None
     log: deque[dict[str, Any]] = field(default_factory=lambda: deque(maxlen=log_steps()))
+    #: Closed rows on their way to ``log``, oldest first (``duty_ledger.Closing``); stored as its last rows.
+    closing: list[duty_ledger.Closing] = field(default_factory=list)
     #: The supply and mode writes that landed, as (when, slot, value, reason),
     #: which a closed row departing from its plan carries; never persisted.
     writes: deque[tuple[datetime, str, Any, str]] = field(default_factory=lambda: deque(maxlen=32))
@@ -344,7 +346,7 @@ async def persist_record(held: ArbiterState, store: QuarantiningStore[dict[str, 
         "dropped": dict(held.dropped),
         "night_before": dict(held.night_before),
         "low_stop": held.low_stop and held.low_stop.isoformat(),
-        "log": list(held.log),
+        "log": [*held.log, *(closing.row for closing in held.closing)],
     }))
 
 

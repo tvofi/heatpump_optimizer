@@ -1675,11 +1675,14 @@ def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: date
                                faulted=faulted, frost=held.frost_holding)
 
 
-async def _save_closed_row(held: ArbiterState, hass: Any, entry: HeatPumpOptimizerConfigEntry, row: dict[str, Any] | None) -> None:
-    """A pass that closed a ledger ``row`` saves the record and tells the duty step sensor:
-    one save per step, Observe included, as it is awaited ahead of the duty mode's return."""
-    if row is not None:
+async def _save_closed_row(
+    held: ArbiterState, hass: Any, entry: HeatPumpOptimizerConfigEntry, row: dict[str, Any] | None, closed: bool,
+) -> None:
+    """Save the record on a pass that ``closed`` a step or logged its ``row``, and tell the duty step sensor of the row.
+    Observe included, as it is awaited ahead of the duty mode's return."""
+    if closed or row is not None:
         await arbiter_record.persist_record(held, store_of(hass, entry.entry_id), entry)
+    if row is not None:
         async_dispatcher_send(hass, DUTY_STEP_SIGNAL.format(entry.entry_id))
 
 
@@ -1739,7 +1742,9 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     lapsed = commands and _leased(inp, held, served, now) != served
     # The ledger books a lapsed lease as the baseline it serves, but a dropped run (``_effective``) as planned: ``not-startable``.
     planned = None if lapsed and inp is booked else _step_duty(coord, booked, now)
-    await _save_closed_row(held, coord.hass, coord.entry, _observe(held, booked, planned, now, faulted))
+    opened = held.step
+    row = _observe(held, booked, planned, now, faulted)
+    await _save_closed_row(held, coord.hass, coord.entry, row, closed=opened is not None and held.step is not opened)
     if not commands:
         return
     if lapsed:
