@@ -16,6 +16,9 @@ second = lambda n: bool(re.match(r"(configb|readmeb|rnb)", os.path.basename(n)))
 for f in sorted(glob.glob(EV + "/*.tsv"), key=second):
     for l in open(f):
         c = (l.rstrip("\n").split("\t") + [""] * 5)[:5]
+        if c[0] not in known:  # a helper that dropped the path prefix
+            b = os.path.basename(f)
+            c[0] = ("docs/configuration.md#" if b.startswith("config") else "README.md#" if b.startswith("readme") else "RELEASE_NOTES.md#") + c[0]
         if c[0] in known and c[1] in ("NOCLAIM", "AGREE", "CONTRADICT", "UNDECIDED"):
             if not (second(f) and c[1] == "UNDECIDED" and ev.get(c[0], ["", "UNDECIDED"])[1] != "UNDECIDED"):
                 ev[c[0]] = c
@@ -24,12 +27,6 @@ for l in open(HERE + "/judged.tsv"):  # the finder's own verdicts: id, verdict, 
     if l.strip() and not l.startswith("#"):
         c = (l.rstrip("\n").split("\t") + [""] * 5)[:5]
         over[c[0]] = c
-merged = {}
-if os.path.exists(HERE + "/merges.tsv"):
-    for l in open(HERE + "/merges.tsv"):
-        c = l.rstrip("\n").split("\t")
-        if c[0] == "ROW":
-            merged[int(c[2])] = c
 
 
 @lru_cache(None)
@@ -80,13 +77,7 @@ for uid, line, _kind, sentence in units:
             cmd, res, verdict, truth = f"re-read of {e[2] or 'no citation'}", "the citation does not carry the quoted value", "unverifiable", f"not confirmed on re-read: {e[3]} {e[4]}"
     else:
         cmd, res, verdict = f"search: {e[2] or '-'}", e[3] or "no deciding code found", "unverifiable"
-        truth = f"not decided: {e[4] or e[3]}"
-        m = merged.get(int(line)) if uid.startswith("RELEASE_NOTES") else None
-        if m and m[4] == "merged" and m[5]:
-            words = lambda s: {w for w in re.findall(r"[a-z]{4,}", s.lower())}
-            common = words(sentence) & words(m[5])
-            if len(common) >= 3:
-                cmd, res, verdict, truth = f"git log --first-parent {m[1]} range", f"#{m[3]} merged there as: {m[5]}", "true", ""
+        truth = ("read both ways, so neither confirmed nor refuted: " if e[1] == "CONTRADICT" else "not decided: ") + (e[4] or e[3])
     if kind == "no-claim":
         cmd = res = truth = ""
     out.append("\t".join([uid, line, kind, clean(cmd) if kind == "claim" else "", clean(res) if kind == "claim" else "", verdict, clean(truth) if truth else ""]))

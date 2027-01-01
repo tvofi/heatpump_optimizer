@@ -16,11 +16,11 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest import mock
 sys.path[:0] = ["tests", "custom_components"]
-from harness import FakeEntry, FakeHass
-from heatpump_optimizer import config_flow as cf, const, debugger, modbus_prefill, settings_index, setup_check, setup_page, zone_answers
+from harness import FakeEntry, FakeHass, FakeState
+from heatpump_optimizer import config_flow as cf, const, coordinator, debugger, duty_ledger, inputs, pump_arbiter, pump_mode, rooms, modbus_prefill, settings_index, setup_check, setup_page, zone_answers
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
 from heatpump_optimizer.entry_config import EntryConfig
-from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState, WeatherSeries
+from heatpump_optimizer.thermal_model import duty_cycle_realizable, InstallCapability, ThermalModel, ThermalParameters, ThermalState, WeatherSeries
 
 PERT = sys.argv[sys.argv.index("--perturb") + 1] if "--perturb" in sys.argv else None
 PROBES = []
@@ -164,6 +164,102 @@ def trace_text():
     with mock.patch.object(debugger, "_TRACE_WORDS", words):
         kept = [w for w in ("unavailable", "unknown") if debugger.trace_cell("sensor.tank", w) == w]
     return bool(kept), f"text kept from a plain sensor: {kept}"
+
+
+@probe("docs/configuration.md", "fee_bound", "1767")
+def fee_bound():
+    """'A rate must be zero or above and at most 10 per kWh.'"""
+    from heatpump_optimizer import grid_fee
+    with mock.patch.object(grid_fee, "money_scale", (lambda _c=None: 1.0) if PERT == "fee_bound" else grid_fee.money_scale):
+        got = {c: float(grid_fee.fee_bound(c)) for c in ("SEK", "EUR", "HUF")}
+    return any(v != 10.0 for v in got.values()), f"largest accepted rate per kWh: {got}"
+
+
+@probe("docs/configuration.md", "potable", "1360")
+def potable():
+    """Drinking water held inside the tank: 'It adds to the store's heat capacity.'"""
+    caps = []
+    for litres in (0.0, 300.0):
+        cfg = {"dhw_enabled": True, "combi_store": "tank_in_tank", "mixing_valve_mode": "manual", "buffer_tank_volume": 400.0,
+               "dhw_tank_volume": 200.0, "combi_potable_volume_l": litres}
+        if PERT == "potable":  # the production change that would make it true: the litres join the upper part
+            cfg["dhw_tank_volume"] += litres
+        par = ThermalParameters.from_config(cfg)
+        assert par.one_store and par.combi_potable_volume_l == litres, "the store or the setting was not taken"
+        caps.append(float(par.dhw_store.capacity_kwh_per_c) + float(par.buffer_tank_thermal_mass))
+    return caps[0] == caps[1], f"store capacity at 0 L: {caps[0]:.4f} kWh/C, at 300 L: {caps[1]:.4f} kWh/C"
+
+
+@probe("docs/configuration.md", "rooms_only", "1332")
+def rooms_only():
+    """'the plan uses the rooms only with the setting below' (Let a cold room raise the planned minimum, off here)."""
+    now = datetime(2026, 1, 5, tzinfo=timezone.utc)
+    indoor = inputs.InputReading(key="indoor_temp_entity", entity_id=None)
+    seen = []
+    made = (lambda readings, two_zone, fallback_c: fallback_c) if PERT == "rooms_only" else rooms.house_c
+    with mock.patch.object(rooms, "house_c", made):
+        for c in (17.0, 23.0):
+            readings = [rooms.RoomReading(f"sensor.r{i}", c) for i in range(3)]
+            seen.append(coordinator.house_level(indoor, readings, None, False, now, 21.0))
+    return seen[0] != seen[1], f"start temperature of the plan without an indoor sensor: rooms at 17 C -> {seen[0]:g}, rooms at 23 C -> {seen[1]:g}"
+
+
+@probe("docs/configuration.md", "observe_writes", "1216")
+def observe_writes():
+    """'**Observe** writes nothing.'"""
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", "heat_pump_switch_entity": "switch.hp", "pump_duty_mode": "observe"}
+    coord, sent = HeatPumpOptimizerCoordinator(FakeHass({"switch.hp": FakeState("off")}), FakeEntry(data=cfg)), []
+
+    async def send(_hass, entity, on):
+        sent.append((entity, on))
+
+    async def nothing(*_a, **_k):
+        return None
+    quiet = mock.patch.object(pump_arbiter, "write_supply", nothing) if PERT == "observe_writes" else mock.patch.object(pump_arbiter, "PERT", 0, create=True)
+    with mock.patch.object(pump_arbiter, "_send_supply", send), quiet:
+        asyncio.run(coord._write_supply(True))
+    return bool(sent), f"switch writes of a planned on under Observe: {sent}"
+
+
+@probe("docs/configuration.md", "experiment_row", "1086-1092")
+def experiment_row():
+    """'a system-identification experiment ... all get the fallback row' (the baseline, None)."""
+    inp = mock.Mock(mode="auto", action={"mode": "system_identification", "power": 2.0})
+    with mock.patch.object(pump_arbiter, "_sweep_tank_cold", lambda _inp: False):
+        if PERT == "experiment_row":
+            with mock.patch.object(pump_arbiter, "_experiment_duty", lambda *_a: None):
+                duty = pump_arbiter._planned_duty(None, inp, datetime(2026, 1, 5, tzinfo=timezone.utc))
+        else:
+            duty = pump_arbiter._planned_duty(None, inp, datetime(2026, 1, 5, tzinfo=timezone.utc))
+    return duty is not None, f"duty served during the experiment: {duty!r} (the fallback row is None)"
+
+
+@probe("docs/configuration.md", "both_reads_dhw", "1226")
+def both_reads_dhw():
+    """'a Heating + DHW run reads as hot water' (mode select alone, no tank rise)."""
+    seen, inp = {}, mock.Mock(measured_power_kw=2.0)
+    state = SimpleNamespace(state="Heating + DHW", attributes={"options": ["Heating", "DHW (Hot Water)", "Heating + DHW"]})
+    read = (lambda _m: pump_mode.MODE_DHW) if PERT == "both_reads_dhw" else pump_mode.resolve
+    with mock.patch.multiple(pump_arbiter, _slot_state=lambda *_a: state, _reader=lambda *_a: None, _entities=lambda _c: {"dhw_setpoint": None, "mode": "select.hp"},
+                             reads_back=lambda *_a: True, ran_kw=lambda _i: 0.5, _dhw_start_below_c=lambda _i: None), \
+            mock.patch.object(pump_arbiter.pump_signals, "read_duty", lambda _r: (None,)), mock.patch.object(pump_mode, "resolve", read), \
+            mock.patch.object(duty_ledger, "observe", lambda *_a, **kw: seen.update(kw)):
+        resolved = pump_mode.resolve(state.state)
+        pump_arbiter._observe(mock.Mock(), inp, "both", datetime(2026, 1, 5, tzinfo=timezone.utc))
+    row = {"measured": True, "ran": seen["ran"], "dhw_mode": bool(seen["dhw_mode"]), "dhw_read": seen["dhw_mode"] is not None, "dhw_echo": seen["dhw_echo"]}
+    got = duty_ledger._actual(row, False, "both")
+    return got != "dhw", f"a run with the select at {resolved!r} is booked as {got!r}"
+
+
+@probe("docs/configuration.md", "switch_alone", "1489")
+def switch_alone():
+    """'**Automatic** counts a power switch plus a setpoint with no frequency entity as on/off, anything else as modulating.'"""
+    cfg = {"heat_pump_switch_entity": "switch.hp"}
+    law = InstallCapability.can_duty_cycle
+    made = (lambda self: law(self) or self.writes == frozenset({"switch"})) if PERT == "switch_alone" else law
+    with mock.patch.object(InstallCapability, "can_duty_cycle", made):
+        modulating = bool(duty_cycle_realizable(cfg))
+    return not modulating, f"a power switch with no set-point and no frequency entity reads as {'modulating' if modulating else 'on/off'}"
 
 
 @probe("docs/configuration.md", "solar_ratio", "1602")
