@@ -888,6 +888,18 @@ COP_HOLD_HORIZON_S = 7 * 86400.0
 #: draw swinging on its own across the pairs reads either way only by a
 #: three-sigma run of the coin.
 FOLLOW_BOUND_Z = 3.0
+#: The fewest pairs ``ScaleDither.verdict`` decides on where the draw follows
+#: the electrical ask: metered over asked scatters by the meter alone there.
+FOLLOW_MIN_PAIRS = 8
+
+
+def student_bound(z: float, dof: int) -> float:
+    """``z`` standard errors, widened for a deviation estimated on ``dof`` degrees of
+    freedom: Student's t at the same probability, its expansion to ``1/dof**2``, which
+    at 3 and 7 reads 4.42 for 4.53."""
+    return z + (z ** 3 + z) / (4.0 * dof) + (5.0 * z ** 5 + 16.0 * z ** 3 + 3.0 * z) / (96.0 * dof ** 2)
+
+
 #: The seed of ``ScaleDither.coin``: any fixed one. The coin has to be
 #: independent of the draw, not secret, and a fixed seed re-measures alike.
 DITHER_SEED = 3662
@@ -1108,14 +1120,16 @@ class ScaleDither:
         elif coin * math.log(first.heat_ask_kw / row.heat_ask_kw) >= FOLLOW_SLOPE_MIN * step:
             self.contrasts.append(coin * math.log(first.drawn_kw / row.drawn_kw) / step)
 
-    def verdict(self) -> str:
+    def verdict(self, draw_follows_ask: bool = False) -> str:
         """``ASK_FOLLOWS`` or ``ASK_IGNORED`` once ``MIN_SAMPLES`` rows stand
         in pairs and the mean contrast is ``FOLLOW_BOUND_Z`` standard errors
-        clear of ``FOLLOW_SLOPE_MIN`` on that side; ``ASK_PENDING`` until then."""
-        if 2 * len(self.contrasts) < MIN_SAMPLES:
+        clear of ``FOLLOW_SLOPE_MIN`` on that side; ``ASK_PENDING`` until then.
+        Where ``draw_follows_ask`` ``FOLLOW_MIN_PAIRS`` do, at :func:`student_bound`'s."""
+        pairs = len(self.contrasts)
+        if pairs < (FOLLOW_MIN_PAIRS if draw_follows_ask else MIN_SAMPLES / 2):
             return ASK_PENDING
         mean = float(np.mean(self.contrasts))
-        bound = FOLLOW_BOUND_Z * float(np.std(self.contrasts, ddof=1)) / math.sqrt(len(self.contrasts))
+        bound = (student_bound(FOLLOW_BOUND_Z, pairs - 1) if draw_follows_ask else FOLLOW_BOUND_Z) * float(np.std(self.contrasts, ddof=1)) / math.sqrt(len(self.contrasts))
         if mean - bound >= FOLLOW_SLOPE_MIN:
             return ASK_FOLLOWS
         return ASK_IGNORED if mean + bound <= FOLLOW_SLOPE_MIN else ASK_PENDING
@@ -1196,7 +1210,7 @@ class ScaleProbe:
         if capped or self.parked_at is not None:
             return ASK_PENDING
         self.dither.take(row, draw_follows_ask)
-        self.response = self.dither.verdict()
+        self.response = self.dither.verdict(draw_follows_ask)
         if self.response == ASK_PENDING:
             if self.dither.rows >= WINDOW:
                 self.parked_at = row.at

@@ -17016,6 +17016,39 @@ def _cl_pair(follows):
 
 R.check("a pair whose asks were re-priced to the same heat is void, but where the draw follows the electrical ask it reads 0: "
         "drawn over asked did not move with the scale", (_cl_pair(False), _cl_pair(True)) == ([], [0.0]), f"{_cl_pair(False)} {_cl_pair(True)}")
+def _cl_cold(heat_led, top=3.0):
+    """A cold spell on a small pump: four of five intervals asked at its maximum, which it then draws at any COP."""
+    coord, rng = _t2_coord(dhw_enabled=False, heat_pump_power_entity="sensor.kw", heat_pump_max_power=top, heat_pump_min_power=0.6), np.random.default_rng(5)
+    learner = learners_of(coord)
+    for i in range(480):
+        ask = top if i % 5 else rng.uniform(1.0, 2.0) / learner.cop_scale
+        drawn = top if i % 5 else min(ask * learner.cop_scale / 0.8 if heat_led else 0.95 * ask, top)
+        coord._current_state = ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=8.0)
+        coord._current_action, coord._measured_power = {"power": ask, "dhw_power": 0.0}, drawn
+        with mock.patch.object(_tr_dt, "now", lambda i=i: _CL_T0 + timedelta(minutes=30 * i)):
+            _cl_dr.fold(coord._accuracy.draw, drawn, (ask, 0.0), coord._thermal_params, frozen=False, distorted=False, defrost=False)
+            learner._learn_cop(coord._accuracy.draw)
+    return coord
+
+
+_cl_spell = {led: learners_of(_cl_cold(led)) for led in (True, False)}
+R.check("an interval at the pump's maximum neither votes nor folds: in a cold spell with four in five there, the pump delivering "
+        "the heat still learns its true 0.8 from the fifth, and the one drawing what it is asked keeps the configured scale",
+        _cl_spell[True].measured_cop.scale_response == _cl_dr.ASK_FOLLOWS and abs(_cl_spell[True].cop_scale - 0.8) < 0.02 and _cl_spell[True].cop_samples == 96
+        and (_cl_spell[False].measured_cop.scale_response, _cl_spell[False].cop_scale, _cl_spell[False].cop_samples) == (_cl_dr.ASK_IGNORED, 1.0, 0),
+        f"{[(v.measured_cop.scale_response, v.cop_scale, v.cop_samples) for v in _cl_spell.values()]}")
+_cl_tops, _cl_known = SimpleNamespace(max_electrical_power=4.6), _cl_dr.DrawRange()
+for _cl_i in range(12):
+    _cl_known.observe_ceiling(2.3, _CL_T0.timestamp())
+R.check("the maximum is the configured one, or the learned one where that is lower, and one dither step under it counts",
+        [_cl_dr.near_top(w, kw, _cl_tops, _CL_T0.timestamp()) for w, kw in ((_cl_dr.DrawRange(), 4.0), (_cl_dr.DrawRange(), 3.99), (_cl_known, 2.01), (_cl_known, 1.99))]
+        == [True, False, True, False])
+_cl_votes = [_cl_acc.ScaleDither(contrasts=list(c)).verdict(f) for c, f in (
+    ([1.0] * 8, True), ([1.0] * 7, True), ([0.0] * 8, True), ([1.0] * 23, False), ([1.0] * 24, False), ([0.35, 1.35] * 4, True), ([0.35, 1.35] * 20, True))]
+R.check("where the draw follows the electrical ask eight pairs that agree decide, elsewhere twenty-four; few that scatter do not, "
+        "since three deviations widen to 4.4 on eight",
+        _cl_votes == ["follows", "pending", "does_not_follow", "pending", "follows", "pending", "follows"]
+        and 4.40 < _cl_acc.student_bound(3.0, 7) < 4.53 and abs(_cl_acc.student_bound(3.0, 10 ** 6) - 3.0) < 1e-4, f"{_cl_votes} {_cl_acc.student_bound(3.0, 7)}")
 _cl_done = _cl_acc.ScaleProbe(base=1.1, dither=_cl_acc.ScaleDither(contrasts=[1.0] * 24))
 _cl_moved = _cl_acc.ScaleDither(pair=(0, 1), reading=(0, 1, True), first=_cl_row(2.0, 2.0, 1.15))
 _cl_moved.take(_cl_row(2.0, 2.0 / 1.15, 1.0))
