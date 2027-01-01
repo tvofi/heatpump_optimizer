@@ -1,0 +1,1 @@
+fix(plan): a forecast that has ended repeats its last whole day, wind included
