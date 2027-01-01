@@ -14,7 +14,7 @@ wood tank (separate and joined) and with hot water. Each runs, in both trees:
   plan   a solved plan of 8 quarters with hot water (the hot-water houses)
 
 RESULT moved_<part>: houses with any float that differs, by its hex. 0 wanted of a pure refactor.
-RESULT capped_colder, capped_warmer: K, the most any floor's temperature at any step of the capped walk is below, and above, the base's.
+RESULT capped_colder, capped_warmer: K, the most any floor's or group's temperature at any step of the capped walk is below, and above, the base's.
 RESULT capped_less_heat: kWh, the most any house's emitters gave less over the capped walk.
 RESULT seen_nudge: houses that move when the slab transfer and the losses are one part in 1e12 larger;
 0 would mean the comparison sees nothing.
@@ -216,9 +216,11 @@ def taken(tree, nudge=0.0, parts=2):
 
 
 def rooms_and_heat(walk):
-    """The capped walk's floor temperatures, step by step, and the heat its emitters gave, kWh. ``walk`` holds five values a step."""
+    """The capped walk's temperatures of floors and groups, step by step, and the heat its emitters gave, kWh. ``walk`` holds five values a step."""
     names = ("room_temperature", "upper_floor_temperature", "lower_floor_temperature")
-    return ([float.fromhex(state[name]) for state in walk[::5] for name in names], sum(map(float.fromhex, walk[4::5])))
+    groups = [state["zone_temperatures"] if isinstance(state["zone_temperatures"], list) else [] for state in walk[::5]]
+    rooms = [kelvin for state, own in zip(walk[::5], groups) for kelvin in (*(state[name] for name in names), *own)]
+    return ([float.fromhex(kelvin) for kelvin in rooms], sum(map(float.fromhex, walk[4::5])))
 
 
 def main():
