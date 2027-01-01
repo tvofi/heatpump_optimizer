@@ -5,3 +5,4 @@
 1798801697 CKPT setup done, reading task snapshot 694c2537bfd3
 1798801850 CKPT INPUT written, shard1 running snapshot 8c373278e619
 1798801857 HB waits for never-d4
+1798802000 HB load 4.26; shard1 running 2m lines=0 last=
