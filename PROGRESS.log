@@ -1,3 +1,4 @@
 1798802093 INIT r13-verify-D11-5
 1798802241 HB alive
 1798802241 HB load 2.15
+1798802375 HB REPLY reading of the brief: GitHub is read only for the PR, check-run and rule-suite records the two harnesses take as input, not for verdicts on the findings
