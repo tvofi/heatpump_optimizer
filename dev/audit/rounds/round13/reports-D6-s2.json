@@ -6,7 +6,7 @@
       "dimension": "D6",
       "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
       "report_path": "dev/audit/rounds/round13/D6/s2/REPORT.md",
-      "exposure": "docs/dashboard-card.md, docs/configuration.md and README.md, only for the lines that embed a figure of these cells. Comments in product and test code name issue numbers. No earlier report was opened. Two web searches on heat pump makers listed titles and short extracts of pull requests of this repository (3356, 3433, 1141, 1588, 4343); none was opened and no row rests on them.",
+      "exposure": "docs/dashboard-card.md, docs/configuration.md and README.md, only for the lines that embed a figure of these cells. Comments in product and test code name issue numbers. No earlier report was opened. Two web searches on heat pump makers listed titles and short extracts of pull requests of this repository (3356, 3433, 1141, 1588, 4343); none was opened and no row rests on them. Part 2: grep for GCHV printed single lines of dev/programme, dev/archive and the round 9 to 11 records (among them lines of round10/user-text/RECORD.md and round10/D6/flow-claims.md); no file of them was opened and no row rests on them. Searches also listed issue 1067 of this repository by title. Public repositories read for facts: home-assistant/core (script/hassfest), tvofi/esphome-heating-monitor, tvofi/tuya_heat_pump, the README of Bankaifan/ha-luxtronik-shi. Hosts blocked: manuals.plus, manualslib.com, taphome.com, daikin.fi, daikin-ce.com, ise.fraunhofer.de, vivavolt.de; where a row rests on a search extract, LEDGER.tsv says so.",
       "coverage": [
         {
           "step": "D6.M1",
@@ -850,35 +850,11 @@
           "step": "D6.M2",
           "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s2 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
           "universe": 4332,
-          "examined": 4305,
+          "examined": 4329,
           "not_reached": [
-            "custom_components/heatpump_optimizer/services.yaml#b2198ae84e - obstacle: hassfest is not in the Home Assistant package on PyPI, and its repository is outside this session",
-            "custom_components/heatpump_optimizer/services.yaml#8acb3a7ffb - obstacle: rests on hassfest, which is not in the Home Assistant package on PyPI",
-            "custom_components/heatpump_optimizer/strings.json#45889e57ec - obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them",
-            "custom_components/heatpump_optimizer/strings.json#e4307f3436 - obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them",
-            "custom_components/heatpump_optimizer/strings.json#bec1e06873 - obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them",
-            "custom_components/heatpump_optimizer/strings.json#705d073eea - obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them",
-            "custom_components/heatpump_optimizer/strings.json#45889e57ec.1 - obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them",
-            "custom_components/heatpump_optimizer/strings.json#e4307f3436.1 - obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them",
-            "custom_components/heatpump_optimizer/strings.json#bec1e06873.1 - obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them",
-            "custom_components/heatpump_optimizer/strings.json#705d073eea.1 - obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them",
-            "custom_components/heatpump_optimizer/strings.json#2deca6724c - obstacle: the meaning of register value 7 is the pump maker's; no published register list was found",
-            "custom_components/heatpump_optimizer/strings.json#f163589128 - obstacle: the alarm registers belong to an external package that is not in the tree",
-            "custom_components/heatpump_optimizer/strings.json#75576a060c - obstacle: the 600 s limit is described in pull requests of the SHI integrations, the 0.5 K and the silent discard are not; the maker's manual was not found",
-            "custom_components/heatpump_optimizer/strings.json#e4065bf364 - obstacle: the maker's SHI manual was not found in two searches; no source gives the \u00b15 K correction",
-            "custom_components/heatpump_optimizer/strings.json#e4065bf364.1 - obstacle: the maker's SHI manual was not found in two searches; no source gives the \u00b15 K correction",
-            "custom_components/heatpump_optimizer/strings.json#ab2e8a469d - obstacle: host blocked (www.daikin.eu); two searches show no Daikin text with 7000 writes a year",
-            "custom_components/heatpump_optimizer/strings.json#5c4fea7997 - obstacle: no Swedish company billing 15-minute peaks was found in two searches, nor a register that excludes one",
-            "custom_components/heatpump_optimizer/strings.json#45889e57ec.2 - obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them",
-            "custom_components/heatpump_optimizer/strings.json#f1281b2c6e - obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them",
-            "custom_components/heatpump_optimizer/strings.json#e4307f3436.2 - obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them",
-            "custom_components/heatpump_optimizer/strings.json#bec1e06873.2 - obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them",
-            "custom_components/heatpump_optimizer/strings.json#705d073eea.2 - obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them",
-            "custom_components/heatpump_optimizer/strings.json#2deca6724c.1 - obstacle: the meaning of register value 7 is the pump maker's; no published register list was found",
-            "custom_components/heatpump_optimizer/strings.json#f163589128.1 - obstacle: the alarm registers belong to an external package that is not in the tree",
-            "custom_components/heatpump_optimizer/strings.json#b147736704 - obstacle: makers differ (Grant runs it independent of the mode, others do not); nothing counts \"many\"",
-            "custom_components/heatpump_optimizer/strings.json#3b60954eba - obstacle: 3 to 9 K is a house measurement; no data of a real loop is in the tree",
-            "docs/img/card/make_card_figures.mjs#0d9ee93123 - obstacle: needs a recorded error history of a real house; the tree has none"
+            "custom_components/heatpump_optimizer/strings.json#f163589128 - obstacle: the package's alarm tables name 39 bits, in every version of its history, and none is marked as a warning; the maker's alarm table that lists the effect on the unit is on manualslib.com, blocked here, and four searches show none of its rows",
+            "custom_components/heatpump_optimizer/strings.json#f163589128.1 - obstacle: the package's alarm tables name 39 bits, in every version of its history, and none is marked as a warning; the maker's alarm table that lists the effect on the unit is on manualslib.com, blocked here, and four searches show none of its rows",
+            "custom_components/heatpump_optimizer/strings.json#3b60954eba - obstacle: no source measures return minus room: search extracts of the Fraunhofer WP-QS field test give mean flows of 29 to 35 \u00b0C for 16 of 20 floor systems, which fits 3 to 9 K only with an assumed 5 K spread; the report (ise.fraunhofer.de) is blocked here"
           ],
           "redispatched": [
             {
@@ -3694,7 +3670,7 @@
               "state": "examined"
             }
           ],
-          "evidence": "true 3740, false 167, stale 10, no-claim 388; 27 unverifiable rows are the not_reached items, each with the obstacle met. C879 is answered for the files of these cells only. Links: 8 of 8 answer 200. Every other handed-over item names a file in another seat's cells (en.json, README, docs, governance, instruments, product modules) and stays not_reached here. strings.json equals translations/en.json in all 2378 leaves, so the rows hold for that file too."
+          "evidence": "true 3761, false 170, stale 10, no-claim 388; 3 unverifiable rows are the not_reached items, each with the obstacle met. C879 is answered for the files of these cells only. Links: 8 of 8 answer 200. Every other handed-over item names a file in another seat's cells (en.json, README, docs, governance, instruments, product modules) and stays not_reached here. strings.json equals translations/en.json in all 2378 leaves, so the rows hold for that file too. Part 2 settled 24 of the 27 rows part 1 left open (probes_e.py and the searches named in LEDGER.tsv)."
         },
         {
           "step": "D6.M3",
@@ -3714,111 +3690,15 @@
       "unfinished": [
         {
           "step": "D6.M2",
-          "what": "host blocked (www.daikin.eu): the yearly write limit in ab2e8a469d"
+          "what": "custom_components/heatpump_optimizer/strings.json#f163589128: obstacle: the package's alarm tables name 39 bits, in every version of its history, and none is marked as a warning; the maker's alarm table that lists the effect on the unit is on manualslib.com, blocked here, and four searches show none of its rows"
         },
         {
           "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/services.yaml#b2198ae84e: obstacle: hassfest is not in the Home Assistant package on PyPI, and its repository is outside this session"
+          "what": "custom_components/heatpump_optimizer/strings.json#f163589128.1: obstacle: the package's alarm tables name 39 bits, in every version of its history, and none is marked as a warning; the maker's alarm table that lists the effect on the unit is on manualslib.com, blocked here, and four searches show none of its rows"
         },
         {
           "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/services.yaml#8acb3a7ffb: obstacle: rests on hassfest, which is not in the Home Assistant package on PyPI"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#45889e57ec: obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#e4307f3436: obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#bec1e06873: obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#705d073eea: obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#45889e57ec.1: obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#e4307f3436.1: obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#bec1e06873.1: obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#705d073eea.1: obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#2deca6724c: obstacle: the meaning of register value 7 is the pump maker's; no published register list was found"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#f163589128: obstacle: the alarm registers belong to an external package that is not in the tree"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#75576a060c: obstacle: the 600 s limit is described in pull requests of the SHI integrations, the 0.5 K and the silent discard are not; the maker's manual was not found"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#e4065bf364: obstacle: the maker's SHI manual was not found in two searches; no source gives the \u00b15 K correction"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#e4065bf364.1: obstacle: the maker's SHI manual was not found in two searches; no source gives the \u00b15 K correction"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#5c4fea7997: obstacle: no Swedish company billing 15-minute peaks was found in two searches, nor a register that excludes one"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#45889e57ec.2: obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#f1281b2c6e: obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#e4307f3436.2: obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#bec1e06873.2: obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#705d073eea.2: obstacle: concerns other makers' integrations and firmware; no source states it for \"many\" of them"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#2deca6724c.1: obstacle: the meaning of register value 7 is the pump maker's; no published register list was found"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#f163589128.1: obstacle: the alarm registers belong to an external package that is not in the tree"
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#b147736704: obstacle: makers differ (Grant runs it independent of the mode, others do not); nothing counts \"many\""
-        },
-        {
-          "step": "D6.M2",
-          "what": "custom_components/heatpump_optimizer/strings.json#3b60954eba: obstacle: 3 to 9 K is a house measurement; no data of a real loop is in the tree"
-        },
-        {
-          "step": "D6.M2",
-          "what": "docs/img/card/make_card_figures.mjs#0d9ee93123: obstacle: needs a recorded error history of a real house; the tree has none"
+          "what": "custom_components/heatpump_optimizer/strings.json#3b60954eba: obstacle: no source measures return minus room: search extracts of the Fraunhofer WP-QS field test give mean flows of 29 to 35 \u00b0C for 16 of 20 floor systems, which fits 3 to 9 K only with an assumed 5 K spread; the report (ise.fraunhofer.de) is blocked here"
         }
       ],
       "findings": [
@@ -3826,9 +3706,9 @@
           "id": "D6-s2-01",
           "scope": "D6-s2",
           "step": "D6.M3",
-          "title": "strings.json: 91 distinct sentences state what the code does not do",
+          "title": "strings.json: 92 distinct sentences state what the code does not do",
           "severity": "medium",
-          "claim": "91 distinct sentences (148 units) of strings.json contradict production; 75 of them by running it, among them: a refused disinfection switch-on is not \"retried on every update\" but written twice and then dropped for the cycle.",
+          "claim": "92 distinct sentences (150 units) of strings.json contradict production; 76 of them by running it, among them: a refused disinfection switch-on is not \"retried on every update\" but written twice and then dropped for the cycle. The backup heater text says any register value but 7 means electric heat; value 5 is \"Boiler only\" (probes_e.py backup_heater_type: 1 wrong value, 0 when the text excepts 5 too).",
           "mechanism": "Texts kept from before a change of the code, or written for the default installation and shown on all.",
           "evidence": {
             "command": "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py disinfection_retries",
@@ -3860,7 +3740,8 @@
           ],
           "proposed_fix_scope": "Correct each false sentence listed in LEDGER.tsv (and its copy in translations/en.json), or the code where the text is the intent: the disinfection retry, slab thermal mass and radiator rating that the plan ignores, the missing page name.",
           "reproduction_steps": [
-            "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py disinfection_retries"
+            "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py disinfection_retries",
+            "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes_e.py backup_heater_type"
           ]
         },
         {
@@ -4197,9 +4078,9 @@
           "id": "D6-s2-10",
           "scope": "D6-s2",
           "step": "D6.M2",
-          "title": "chart-anatomy caption puts solar behind the price; the card paints it in front",
+          "title": "Two card figure captions are wrong: solar is not behind the price, and the hot water band need not widen",
           "severity": "low",
-          "claim": "make_card_figures.mjs captions solar irradiance as \"a relative curve behind the price\"; in the drawn chart the solar path comes after the price path and covers it.",
+          "claim": "make_card_figures.mjs captions solar irradiance as \"a relative curve behind the price\"; in the drawn chart the solar path comes after the price path and covers it. chart-dashed-lines.svg says the band \"widens with lead time\"; it follows the recorded error per lead bucket, 2.0 K at 1 h and 0.4 K at 24 h on a record whose errors shrink (probes_e.py band_width_by_lead: 4 narrowing steps, 0 with a running maximum).",
           "mechanism": "Both are step areas, painted in the order of SERIES_DEFS.",
           "evidence": {
             "command": "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py solar_paint_order",
@@ -4228,9 +4109,10 @@
           "files": [
             "docs/img/card/make_card_figures.mjs"
           ],
-          "proposed_fix_scope": "Say \"a relative curve over the price\".",
+          "proposed_fix_scope": "Say \"a relative curve over the price\". Say that the band follows the recorded error at that lead time.",
           "reproduction_steps": [
-            "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py solar_paint_order"
+            "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py solar_paint_order",
+            "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes_e.py band_width_by_lead"
           ]
         }
       ],
@@ -4296,7 +4178,8 @@
         "dev/audit/rounds/round13/D6/s2/probes_c.py",
         "dev/audit/rounds/round13/D6/s2/probes_d.py",
         "dev/audit/rounds/round13/D6/s2/probe_blueprints.py",
-        "dev/audit/rounds/round13/D6/s2/black_figure.cjs"
+        "dev/audit/rounds/round13/D6/s2/black_figure.cjs",
+        "dev/audit/rounds/round13/D6/s2/probes_e.py"
       ],
       "leads": [
         {

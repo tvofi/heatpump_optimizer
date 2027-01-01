@@ -8,16 +8,18 @@ Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Cells: services.yaml, strings
 2. Statements that looked false were driven: probes*.py call the production symbol and print the value, then again under one change. Two first drafts that did not move were not used.
 3. Figures were drawn again in a scratch copy, card pages in Chromium, screenshots read by eye.
 
-Rows: true 3740, false 167, stale 10, unverifiable 27, no claim 388.
+Part 2 took up the 27 rows part 1 left unverifiable: 24 are settled (21 true, 3 false), 3 stay open. probes_e.py holds its probes; nothing of part 1 was run again.
+
+Rows: true 3761, false 170, stale 10, unverifiable 3, no claim 388.
 
 ```
 RESULT units=4332
 RESULT rows=4332
 RESULT claims=3944
-RESULT false=167
+RESULT false=170
 RESULT stale=10
-RESULT true=3740
-RESULT unverifiable=27
+RESULT true=3761
+RESULT unverifiable=3
 RESULT unrowed=0
 RESULT orphan=0
 RESULT malformed=0
@@ -26,9 +28,9 @@ RESULT plant_refused=1 planted_units=1 in blueprints/automation/charge_ev_from_g
 
 ## Findings
 
-### D6-s2-01 strings.json: 91 distinct sentences state what the code does not do (medium)
+### D6-s2-01 strings.json: 92 distinct sentences state what the code does not do (medium)
 
-91 distinct sentences (148 units) of strings.json contradict production; 75 of them by running it, among them: a refused disinfection switch-on is not "retried on every update" but written twice and then dropped for the cycle.
+92 distinct sentences (150 units) of strings.json contradict production; 76 of them by running it, among them: a refused disinfection switch-on is not "retried on every update" but written twice and then dropped for the cycle. The backup heater text says any register value but 7 means electric heat; value 5 is "Boiler only" (probes_e.py backup_heater_type: 1 wrong value, 0 when the text excepts 5 too).
 
 - Measured: 2 switch-on writes in 10 updates; with "mock.patch ON_ATTEMPTS_PER_BOOST to 100 (retry every update, as the text says)": 10
 - Command: `PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py disinfection_retries`
@@ -107,14 +109,14 @@ The hot water figure says the minimum is "guaranteed inside a frame" and the REA
 - Cause: Both floors are shortfall prices in the objective.
 - Fix: Write "aimed for inside a frame" and "comfort floor at a high price", then draw the figures again.
 
-### D6-s2-10 chart-anatomy caption puts solar behind the price; the card paints it in front (low)
+### D6-s2-10 Two card figure captions are wrong: solar is not behind the price, and the hot water band need not widen (low)
 
-make_card_figures.mjs captions solar irradiance as "a relative curve behind the price"; in the drawn chart the solar path comes after the price path and covers it.
+make_card_figures.mjs captions solar irradiance as "a relative curve behind the price"; in the drawn chart the solar path comes after the price path and covers it. chart-dashed-lines.svg says the band "widens with lead time"; it follows the recorded error per lead bucket, 2.0 K at 1 h and 0.4 K at 24 h on a record whose errors shrink (probes_e.py band_width_by_lead: 4 narrowing steps, 0 with a running maximum).
 
 - Measured: 1 solar painted after the price (1 yes); with "chart-anatomy.svg drawn in a scratch copy by a card that paints its series in reverse (HPO_ANATOMY_SVG)": 0
 - Command: `PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py solar_paint_order`
 - Cause: Both are step areas, painted in the order of SERIES_DEFS.
-- Fix: Say "a relative curve over the price".
+- Fix: Say "a relative curve over the price". Say that the band follows the recorded error at that lead time.
 
 ### The false sentences of strings.json
 
@@ -211,6 +213,7 @@ make_card_figures.mjs captions solar irradiance as "a relative curve behind the 
 | services/apply_schedule/fields/target_temperature/description | Indoor temperature the plan holds. | The plan holds the day/night comfort temperatures (optimizer.py:2838-2842), not target_temperature, which is the thermostat/reference figure (strings.json:82). | run |
 | services/restore_learned_snapshot/description | Roll every learner back to the most recent weekly snapshot that was captured while all inputs were healthy and prediction accuracy was in band. | "All inputs" is false: snapshot health checks only indoor, outdoor and power readings (plus pump/external-heat freeze conditions), not e.g. tank probes. | run |
 | services/restore_learned_snapshot/description | Nothing is lost permanently: learning simply continues from the restored point. | Restore overwrites and saves the learners with no snapshot of the current state first (coordinator.py:6782), so learning since the snapshot is lost. | run |
+| options/step/modbus_prefill/description (and config/step/device_prefill) | any value but 7 means the pump has electric heat of its own | Value 5 of register 601 is "Boiler only" in the package's option table; no electric heat. | run |
 
 ## Non-findings
 
@@ -237,46 +240,24 @@ make_card_figures.mjs captions solar irradiance as "a relative curve behind the 
 - dev/audit/rounds/round13/D6/s2/probes_d.py
 - dev/audit/rounds/round13/D6/s2/probe_blueprints.py
 - dev/audit/rounds/round13/D6/s2/black_figure.cjs
+- dev/audit/rounds/round13/D6/s2/probes_e.py (its docstring says how to fetch the sources it reads)
 
 probe_blueprints.py and the notification probe need jinja2 and pyyaml on PYTHONPATH; the others need nothing beyond the gate environment.
 
 ## Not finished
 
-- D6.M2: host blocked (www.daikin.eu): the yearly write limit in ab2e8a469d
-- D6.M2: custom_components/heatpump_optimizer/services.yaml#b2198ae84e: obstacle: hassfest is not in the Home Assistant package on PyPI, and its repository is outside this session
-- D6.M2: custom_components/heatpump_optimizer/services.yaml#8acb3a7ffb: obstacle: rests on hassfest, which is not in the Home Assistant package on PyPI
-- D6.M2: custom_components/heatpump_optimizer/strings.json#45889e57ec: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
-- D6.M2: custom_components/heatpump_optimizer/strings.json#e4307f3436: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
-- D6.M2: custom_components/heatpump_optimizer/strings.json#bec1e06873: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
-- D6.M2: custom_components/heatpump_optimizer/strings.json#705d073eea: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
-- D6.M2: custom_components/heatpump_optimizer/strings.json#45889e57ec.1: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
-- D6.M2: custom_components/heatpump_optimizer/strings.json#e4307f3436.1: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
-- D6.M2: custom_components/heatpump_optimizer/strings.json#bec1e06873.1: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
-- D6.M2: custom_components/heatpump_optimizer/strings.json#705d073eea.1: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
-- D6.M2: custom_components/heatpump_optimizer/strings.json#2deca6724c: obstacle: the meaning of register value 7 is the pump maker's; no published register list was found
-- D6.M2: custom_components/heatpump_optimizer/strings.json#f163589128: obstacle: the alarm registers belong to an external package that is not in the tree
-- D6.M2: custom_components/heatpump_optimizer/strings.json#75576a060c: obstacle: the 600 s limit is described in pull requests of the SHI integrations, the 0.5 K and the silent discard are not; the maker's manual was not found
-- D6.M2: custom_components/heatpump_optimizer/strings.json#e4065bf364: obstacle: the maker's SHI manual was not found in two searches; no source gives the ±5 K correction
-- D6.M2: custom_components/heatpump_optimizer/strings.json#e4065bf364.1: obstacle: the maker's SHI manual was not found in two searches; no source gives the ±5 K correction
-- D6.M2: custom_components/heatpump_optimizer/strings.json#5c4fea7997: obstacle: no Swedish company billing 15-minute peaks was found in two searches, nor a register that excludes one
-- D6.M2: custom_components/heatpump_optimizer/strings.json#45889e57ec.2: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
-- D6.M2: custom_components/heatpump_optimizer/strings.json#f1281b2c6e: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
-- D6.M2: custom_components/heatpump_optimizer/strings.json#e4307f3436.2: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
-- D6.M2: custom_components/heatpump_optimizer/strings.json#bec1e06873.2: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
-- D6.M2: custom_components/heatpump_optimizer/strings.json#705d073eea.2: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
-- D6.M2: custom_components/heatpump_optimizer/strings.json#2deca6724c.1: obstacle: the meaning of register value 7 is the pump maker's; no published register list was found
-- D6.M2: custom_components/heatpump_optimizer/strings.json#f163589128.1: obstacle: the alarm registers belong to an external package that is not in the tree
-- D6.M2: custom_components/heatpump_optimizer/strings.json#b147736704: obstacle: makers differ (Grant runs it independent of the mode, others do not); nothing counts "many"
-- D6.M2: custom_components/heatpump_optimizer/strings.json#3b60954eba: obstacle: 3 to 9 K is a house measurement; no data of a real loop is in the tree
-- D6.M2: docs/img/card/make_card_figures.mjs#0d9ee93123: obstacle: needs a recorded error history of a real house; the tree has none
+- D6.M2: custom_components/heatpump_optimizer/strings.json#f163589128 - obstacle: the package's alarm tables name 39 bits, in every version of its history, and none is marked as a warning; the maker's alarm table that lists the effect on the unit is on manualslib.com, blocked here, and four searches show none of its rows
+- D6.M2: custom_components/heatpump_optimizer/strings.json#f163589128.1 - obstacle: the package's alarm tables name 39 bits, in every version of its history, and none is marked as a warning; the maker's alarm table that lists the effect on the unit is on manualslib.com, blocked here, and four searches show none of its rows
+- D6.M2: custom_components/heatpump_optimizer/strings.json#3b60954eba - obstacle: no source measures return minus room: search extracts of the Fraunhofer WP-QS field test give mean flows of 29 to 35 °C for 16 of 20 floor systems, which fits 3 to 9 K only with an assumed 5 K spread; the report (ise.fraunhofer.de) is blocked here
 
 ## How far the rows reach
 
-- 2919 of 3740 true rows rest on the deciding statement found in live code (check.py), not on running it; 16 of the 91 false sentences of strings.json rest on reading as well.
+- 2919 of 3761 true rows rest on the deciding statement found in live code (check.py), not on running it; 16 of the 92 false sentences of strings.json rest on reading as well.
 - Rows marked no-claim hold no fact that code, data or a page can falsify: instructions, definitions of the user's own hardware, general physics and judgements without a measure.
 - The install levels of check_scopes.py --population were run only where a probe names one (valve, emitters, combi store, duty control); other install-dependent rows rest on the code path.
 - Solver-based probes use one or two houses and one price day each.
 - The banner was compared by eye: its generator needs five font files that are not on this box.
+- Part 2: five distinct true sentences rest on search extracts or one integration's README, not on a maker's manual (ab2e8a469d, e4065bf364, 75576a060c, f1281b2c6e, b147736704). "Many" was read as at least three makers or brands.
 
 ## Leads
 
@@ -290,4 +271,4 @@ probe_blueprints.py and the notification probe need jinja2 and pyyaml on PYTHONP
 
 ## Exposure
 
-docs/dashboard-card.md, docs/configuration.md and README.md, only for the lines that embed a figure of these cells. Comments in product and test code name issue numbers. No earlier report was opened. Two web searches on heat pump makers listed titles and short extracts of pull requests of this repository (3356, 3433, 1141, 1588, 4343); none was opened and no row rests on them.
+docs/dashboard-card.md, docs/configuration.md and README.md, only for the lines that embed a figure of these cells. Comments in product and test code name issue numbers. No earlier report was opened. Two web searches on heat pump makers listed titles and short extracts of pull requests of this repository (3356, 3433, 1141, 1588, 4343); none was opened and no row rests on them. Part 2: grep for GCHV printed single lines of dev/programme, dev/archive and the round 9 to 11 records (among them lines of round10/user-text/RECORD.md and round10/D6/flow-claims.md); no file of them was opened and no row rests on them. Searches also listed issue 1067 of this repository by title. Public repositories read for facts: home-assistant/core (script/hassfest), tvofi/esphome-heating-monitor, tvofi/tuya_heat_pump, the README of Bankaifan/ha-luxtronik-shi. Hosts blocked: manuals.plus, manualslib.com, taphome.com, daikin.fi, daikin-ce.com, ise.fraunhofer.de, vivavolt.de; where a row rests on a search extract, LEDGER.tsv says so.

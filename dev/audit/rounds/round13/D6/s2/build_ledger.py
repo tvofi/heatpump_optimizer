@@ -52,10 +52,10 @@ def main():
                 if ext.search(why): row = ('claim', cmd, 'no deciding code: ' + why, 'unverifiable', 'external: ' + why)
                 else: row = ('no-claim', '', why, '-', '')
             else:
-                verdict = {'agree': 'true', 'contradict': 'false', 'partial': 'unverifiable'}[v]
+                verdict = {'agree': 'true', 'contradict': 'false', 'partial': 'unverifiable'}.get(v, 'unverifiable')
                 if verdict != 'true': truth = why
                 if key in judge: verdict, truth = judge[key][0], judge[key][1]
-                if pr: verdict, cmd, res = pr[0], pr[1] if pr[1].startswith(('git ', 'HPO_')) else f'PYTHONPATH=tests/hastub:tools/audit python3 {R}{pr[1]}', pr[2]; truth = pr[3] if len(pr) > 3 and pr[3] else (truth or why if verdict != 'true' else truth)
+                if pr: verdict, cmd, res = pr[0], pr[1] if pr[1].startswith(('git ', 'HPO_', 'WebSearch', 'WebFetch')) else f'PYTHONPATH=tests/hastub:tools/audit python3 {R}{pr[1]}', pr[2]; truth = pr[3] if len(pr) > 3 and pr[3] else (truth or why if verdict != 'true' else truth)
                 row = ('claim', cmd, res, verdict, truth)
         out.append((uid, line, *map(clean, row))); cnt[(path.split('/')[-1] if row[3] in ('false', 'stale') else '*', row[3])] += 1
     with open(D + '/LEDGER.tsv', 'w', encoding='utf-8') as f:

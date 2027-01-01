@@ -119,3 +119,17 @@ pages.json#b4d3bb87d4.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	dig
 bcff4c336e	true	probes.py preheat_before_off	28.06 kWh in the 6 h before, 27.64 without a window, 0 inside	
 31fdd7ef41	true	git show v5.1.6:custom_components/heatpump_optimizer/climate.py (and v5.1.7)	_attr_max_temp is the warmest temperature + 1 at v5.1.6, the warmest temperature at v5.1.7	
 65c7965881@options/error/prefill_device_unreadable	false	check.py dev/audit/rounds/round13/D6/s2/evidence/b04.tsv --unit 65c7965881	live: config_flow.py: resolved = modbus_prefill.candidates(prefix)	On the options page an empty device reads the Modbus prefix; there is no setup to continue.
+services.yaml#b2198ae84e	true	probes_e.py hassfest_either_place	hassfest 2026.12.4: 4 checks for a missing name or description, 0 of them applied to a custom integration	
+services.yaml#8acb3a7ffb	true	probes_e.py hassfest_either_place	hassfest 2026.12.4: 0 comparisons of a services.yaml text with its translation	
+45889e57ec	true	probes_e.py weather_irradiance	29 of 30 weather integrations of Home Assistant 2026.12.4 name no irradiance; the weather entity has no such key	
+bec1e06873	true	probes_e.py cloud_republishes	myuplink: 0 reading sensors check the connection, which a separate binary sensor reports	
+705d073eea	true	probes_e.py lan_unavailable	5 of 5 local heat pump integrations read raise UpdateFailed on a failed read, which makes the entities unavailable; so do core modbus entities	
+e4307f3436	true	probes_e.py polled_every_few_minutes	MELCloud 15 min, Weheat 2 min per pump, Daikin Onecta 7.2 min at best (200 calls a day); "many" read as three makers	
+2deca6724c	false	probes_e.py backup_heater_type	1 register value with a wrong page text: 5; 0 when the text excepts 5 too	Value 5 is "Boiler only" in the option table of the package the page reads: a boiler, no electric heat.
+make_card_figures.mjs#0d9ee93123	false	probes_e.py band_width_by_lead	2.0 K at 1 h, 0.4 K at 24 h on a record whose errors shrink; 4 narrowing steps, 0 with a running maximum	The band follows the recorded error of the nearest lead bucket; it widens only where that record grows.
+5c4fea7997	true	WebSearch Fluvius capaciteitstarief kwartierpiek	Flanders has billed the highest quarter-hour average of the month since 2023 (stad.gent, vlaamsenutsregulator.be); a quarter-hour peak is never below the hourly mean	
+ab2e8a469d	true	WebSearch Daikin 7000 write cycles per year	two P1/P2 gateway projects quote a Daikin manual with at most 7000 setting changes a year; 12 a day is 4380, 19 is 6935, 20 is 7300. Daikin's own page is blocked here	
+e4065bf364	true	WebFetch github.com/Bankaifan/ha-luxtronik-shi	its README gives -5.0 to +5.0 K for the overall offset and says the firmware resets anything beyond; the SG-Ready step is not sourced, the text calls the 3 K an estimate	
+75576a060c	true	WebFetch github.com/Bankaifan/ha-luxtronik-shi	its README: values are dropped after 600 s without access and after a restart; error 816 (several writers) drops writes without an error code. The 0.5 K hysteresis minimum rests on pump_arbiter.py:295 only	
+f1281b2c6e	true	WebSearch heat pump low flow error on switching to hot water	an installer describes the switch to the cylinder coil choking the flow below the threshold, which raises the flow fault (bespokeheatingandcooling.co.uk, search extract)	
+b147736704	true	WebSearch disinfection only works in DHW mode	manual extracts for the MQD-8DC, Midea and Auratsu tie disinfection to the hot water mode; Grant does not. "Many" read as three brands	
