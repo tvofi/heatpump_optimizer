@@ -2,7 +2,7 @@
  "dimension": "D6",
  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
  "report_path": "dev/audit/rounds/round13/D6/s8/REPORT.md",
- "exposure": "docs/dashboard-card.md had to be read in full, as it is one of the two cells. No earlier round's findings, register or GitHub record was read, beyond the known-open list in the task. One web search for a heat pump controller returned a summary with text from a pull request of this repository and from other GitHub pages; it was not opened and decided no row.",
+ "exposure": "docs/dashboard-card.md had to be read in full, as it is one of the two cells. No earlier round's findings, register or GitHub record was read, beyond the known-open list in the task. One web search for a heat pump controller returned a summary with text from a pull request of this repository and from other GitHub pages; it was not opened and decided no row. A second session copied this work, kept its findings and ids and decided 9 of the 14 claims left open; its searches excluded github.com, though a few summaries named GitHub projects, which were not opened.",
  "coverage": [
   {
    "step": "D6.M1",
@@ -846,22 +846,13 @@
    "step": "D6.M2",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4477,
-   "examined": 4458,
+   "examined": 4470,
    "not_reached": [
-    "config/step/building_extras/data_description/heat_pump_cop_nominal: 3 units undecided, two web searches gave 4 to 5 for ground source and no source for 3 to 4 for air to water",
-    "config/step/device_prefill/description: 2 units undecided, the vendor register table was searched for and not found",
-    "options/step/entities/sections/indoor/data_description/flow_min_lift_k: 1 unit undecided, the sentence states an assumption about other makers' controllers; two searches found nothing on it",
-    "options/step/entities/sections/indoor/data_description/space_setpoint_power_feedback: 1 unit undecided, the controller interface's documents are on GitHub, which this dimension does not read; PyPI luxtronik 0.3.14 does not hold them",
-    "options/step/entities/sections/indoor/data_description/space_setpoint_low_limit_entity: 1 unit undecided, the named integration is on GitHub, which this dimension does not read, and not on PyPI",
-    "options/step/entities/sections/indoor/data_description/space_setpoint_high_limit_entity: 1 unit undecided, the named integration is on GitHub, which this dimension does not read, and not on PyPI",
-    "options/step/comfort/sections/mold/data_description/thermal_bridge_frsi: 1 unit undecided, two searches found 0.75 as a British value and no Swedish source; boverket.se cannot be reached from here",
-    "options/step/building/sections/combi/data_description/combi_dhw_effectiveness: 2 units undecided, five makers' manuals searched: limits of 60, 65 and 70 by water hardness, or only for the hot-water side",
-    "options/step/heat_curve/data_description/heat_curve_persistent_min_dwell_minutes: 1 unit undecided, the sentence rests on a forum post it does not name; not found",
-    "options/step/grid/data_description/peak_tariff_peaks_averaged: 1 unit undecided, ten companies named in three searches: four average three hours, two five, one two, three one; no count of all companies found",
-    "options/step/away/description: 1 unit undecided, ranks one saving above every other a heating system can give; no finite list to test",
-    "options/step/entities_pump/data_description/mode_leg_heat_min_minutes: 1 unit undecided, a protection inside some pumps; a search and the Home Assistant package name none",
-    "options/step/grid_connection/data_description/main_fuse_phases: 1 unit undecided, only forum posts found, no statistic",
-    "issues/pump_mode_cooling_cool/description: 2 units undecided, a search found pumps that change mode after a power cut, none that stays in cooling"
+    "config/step/device_prefill/description: 2 units undecided (6120eb37d5), register 601 of the GCHV pumps is described only in a package on GitHub, which this dimension does not read; four searches, npm and PyPI hold no table of it",
+    "options/step/entities/sections/indoor/data_description/space_setpoint_power_feedback: 1 unit undecided (ba8aab9128), the timeout, hysteresis and restart behaviour stand in vendor manual 83026900, whose host the network policy refuses",
+    "options/step/comfort/sections/mold/data_description/thermal_bridge_frsi: 1 unit undecided (fd729c07ae), searches show no fRsi in Boverket's editions, but absence needs the full text and boverket.se, rinfo.boverket.se and insu.se are refused",
+    "options/step/grid/data_description/peak_tariff_peaks_averaged: 1 unit undecided (b1ec1161e5), sources name companies averaging one, two, three or five hours and contradict each other; no full list found, pages refused",
+    "issues/pump_mode_cooling_cool/description: 2 units undecided (586d69a3d6), five searches found pumps that resume the last mode or start in heating after a power cut, none that ends up in cooling"
    ],
    "redispatched": [
     {
@@ -3677,7 +3668,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py: 2734 claim units true, 43 false, 19 undecided. Known open in these files: D6-s8-01 (sv.json) and D6-s1-96 (card document); their entries name no sentence, so whether one still reproduces could not be tested by name."
+   "evidence": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py: 2740 claim units true, 49 false, 7 undecided. Known open in these files: D6-s8-01 (sv.json) and D6-s1-96 (card document); their entries name no sentence, so whether one still reproduces could not be tested by name."
   },
   {
    "step": "D6.M3",
@@ -3697,15 +3688,15 @@
  "unfinished": [
   {
    "step": "D6.M2",
-   "what": "14 distinct claims (19 units) stay undecided, all but one after a search (the one ranks a saving above every other): they speak of other makers' pumps and controllers, tariffs, housing figures and building rules. The ledger row of each names the obstacle. boverket.se could not be reached; two integrations are documented only on GitHub, which this dimension does not read."
+   "what": "5 distinct claims (7 units) stay undecided after up to five searches each. What decides them stands on GitHub, which this dimension does not read, or on hosts this session's network policy refuses (boverket.se, rinfo.boverket.se, insu.se, the vendor manual's host, tariff pages). not_reached names the obstacle of each."
   },
   {
    "step": "D6.M2",
-   "what": "Of the 2100 distinct true claims, 57 rest on a probe that runs or reads the thing itself, 38 on a recorded outside fact or longer run (sources.json) and 2005 on the deciding statement named in evidence.tsv, which claims.py finds in executable code. Helper agents located most of those statements and the seat judged from their notes; it did not read each one. The harness shows that the statement is there, not that the whole sentence follows from it."
+   "what": "Of the 2106 distinct true claims, 57 rest on a probe that runs or reads the thing itself, 44 on a recorded outside fact or longer run (sources.json) and 2005 on the deciding statement named in evidence.tsv, which claims.py finds in executable code. Helper agents located most of those statements and the seat judged from their notes; it did not read each one. The harness shows that the statement is there, not that the whole sentence follows from it."
   },
   {
    "step": "D6.M2",
-   "what": "Facts from the web were taken from search summaries; the pages were not opened. Pictures were read by eye; pages.py compares the captions with that reading and with the file's hash."
+   "what": "Facts from the web were taken from search summaries; no page could be opened. Two of the false sentences (pump efficiency, 60 °C limit) and six true ones rest on them. Pictures were read by eye; pages.py compares the captions with that reading and with the file's hash."
   },
   {
    "step": "D6.M2",
@@ -3721,28 +3712,28 @@
    "id": "D6-s8-01",
    "scope": "D6-s8",
    "step": "D6.M2",
-   "title": "sv.json: 12 distinct sentences (20 text units) state something production does not do",
+   "title": "sv.json: 15 distinct sentences (26 text units) state something production or recorded facts contradict",
    "severity": "low",
-   "claim": "Twelve distinct Swedish sentences in sv.json, standing in 20 text units, state a behaviour, a condition or an entity name that production contradicts.",
-   "mechanism": "Nine of the sentences describe a condition or case differently from the code, three use an entity name the file does not give that entity. bfaf51a0d3: With room thermometers listed in a one-zone house their mean is used; the model only when none reads.; c81c2ec406: Only a run that takes the tank to the legionella temperature resets the timer; one to the default 55 °C set-point does not.; ab943cfd4c: A combi tank with only a hot-water probe gives no pump-side temperature either, so a fire earns no credit there too.; 7b96d89590: The bottom probe alone also turns the two-tank model on.; f9a4815794: The message also appears when the device reads but every value it maps is already set.; 6b7257aa8d: A combi tank with only a hot-water probe gives no pump-side temperature either, so a fire earns no credit there too.; 2a404a8a8d: A heat pump on/off switch with no set-point entity and no frequency entity is also taken as on/off; the set-point plays no part.; 4614ff8605: Each minute row also stores text from the optimizer's pump arbiter: the duty asked for and where the write came from.; 2a4e479187: none, no fault, heating, running and active are also taken as no fault and are not stored.; b2bac80e17: The sensor is named Kostnad avtalsjämförelse.; 93fa84b48e: The switch is named Optimeraren aktiv.; 57ec6c020a: The switch is named Optimeraren aktiv. Resembles the known open D6-s8-01 of the same file, whose entry names no sentence, so an overlap cannot be decided from it; the unit ids are listed so that it can be.",
+   "claim": "Fifteen distinct Swedish sentences in sv.json, standing in 26 text units, state something false: thirteen are contradicted by production, two by recorded outside figures (pump efficiency, primary temperature of a fresh-water station).",
+   "mechanism": "Nine of the sentences describe a condition or case differently from the code, three use an entity name the file does not give that entity, three state a figure or ranking that the model or recorded outside figures contradict. bfaf51a0d3: With room thermometers listed in a one-zone house their mean is used; the model only when none reads.; c81c2ec406: Only a run that takes the tank to the legionella temperature resets the timer; one to the default 55 °C set-point does not.; ab943cfd4c: A combi tank with only a hot-water probe gives no pump-side temperature either, so a fire earns no credit there too.; 7b96d89590: The bottom probe alone also turns the two-tank model on.; f9a4815794: The message also appears when the device reads but every value it maps is already set.; 6b7257aa8d: A combi tank with only a hot-water probe gives no pump-side temperature either, so a fire earns no credit there too.; 2a404a8a8d: A heat pump on/off switch with no set-point entity and no frequency entity is also taken as on/off; the set-point plays no part.; 4614ff8605: Each minute row also stores text from the optimizer's pump arbiter: the duty asked for and where the write came from.; 2a4e479187: none, no fault, heating, running and active are also taken as no fault and are not stored.; b2bac80e17: The sensor is named Kostnad avtalsjämförelse.; 93fa84b48e: The switch is named Optimeraren aktiv.; 57ec6c020a: The switch is named Optimeraren aktiv. 93bc793d9c: The median of models sold is 4.73 at 7/35 °C for air to water and 5.14 at 0/35 °C for ground source (recorded web figures); the model takes the entered figure at 7/35 °C. c75eef64c2: One maker's sheet allows 70 °C and another advises 60 to 70 °C; 60 °C is the limit for hard water only (recorded web figures). 55a50bd1b1: By the integration's own monthly figure, one degree lower has saved more than a week at the away temperature after five weeks. Resembles the known open D6-s8-01 of the same file, whose entry names no sentence, so an overlap cannot be decided from it; the unit ids are listed so that it can be.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py sv",
     "harness_path": "dev/audit/rounds/round13/D6/s8/claims.py",
-    "value": 12,
+    "value": 15,
     "unit": "distinct false sentences",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, x86_64, 4 CPUs, Linux 6.18",
     "cpu_or_wall": "count",
-    "contention_note": "no other measurement running; a count does not depend on load",
+    "contention_note": "a count does not depend on load",
     "tolerance": "exact",
-    "load1": 1.03,
+    "load1": 2.13,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "heatpump_optimizer.thermal_model:InstallCapability.can_duty_cycle",
    "perturbation": {
     "change": "InstallCapability.can_duty_cycle patched in memory so that a power switch without a set-point is not on/off, as the sentence says",
     "expected_direction": "down",
-    "observed_value": 11
+    "observed_value": 14
    },
    "metric_definition": "Distinct claim sentences of the file whose harness check returns false when production is driven or its named text is read at the baseline.",
    "phenomenon_property": "Every sentence of the file states what production does, in every configuration the sentence covers.",
@@ -3754,10 +3745,10 @@
    ],
    "reproduction_steps": [
     "cd to an export of the baseline",
-    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py (12 and 23 FALSE lines, each with the observed value)",
-    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py --perturb (11 and 22)"
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py (15 and 23 FALSE lines, each with the observed value)",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py --perturb (14 and 22)"
    ],
-   "proposed_fix_scope": "Correct the 12 sentences in sv.json. The English source carries the same statement for most of them; correct both together (see leads)."
+   "proposed_fix_scope": "Correct the 15 sentences in sv.json. The English source carries the same statement for most of them; correct both together (see leads)."
   },
   {
    "id": "D6-s8-02",
@@ -3854,7 +3845,7 @@
   {
    "claim": "Every text unit of the two files has a ledger row, and a planted false row is refused",
    "command": "python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s8/LEDGER.tsv --plant --seat D6-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
-   "value": "units=4477 rows=4477 claims=2796 true=2734 false=43 stale=0 unverifiable=19 unrowed=0 orphan=0 malformed=0 plant_refused=1, exit 0"
+   "value": "units=4477 rows=4477 claims=2796 true=2740 false=49 stale=0 unverifiable=7 unrowed=0 orphan=0 malformed=0 plant_refused=1, exit 0"
   },
   {
    "claim": "No true row has lost the executable statement it names; comments and docstrings do not count",
@@ -3923,7 +3914,7 @@
   {
    "owner_seat": "D6-s3",
    "file": "custom_components/heatpump_optimizer/translations/en.json",
-   "symbol": "data_description of compressor_modulation, heat_pump_fault_text_entities, dhw_temp_entity, indoor_temp_entity, buffer_tank_temp_entity, valve_outlet_temp_entity, wood_buffer_tank, debug_collect_enabled; config/error/prefill_device_unreadable",
+   "symbol": "data_description of compressor_modulation, heat_pump_fault_text_entities, dhw_temp_entity, indoor_temp_entity, buffer_tank_temp_entity, valve_outlet_temp_entity, wood_buffer_tank, debug_collect_enabled; config/error/prefill_device_unreadable; heat_pump_cop_nominal, combi_dhw_effectiveness; options/step/away/description",
    "what": "The English sentences state the same thing as the Swedish ones shown false here (D6-s8-01); read, not measured."
   },
   {

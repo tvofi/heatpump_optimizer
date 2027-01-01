@@ -12,18 +12,18 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. Steps D6.M1, D6.M2, D6.M3. 
 
 | file | true | false | undecided | no claim |
 |---|---|---|---|---|
-| sv.json, units | 2102 | 20 | 19 | 1600 |
+| sv.json, units | 2108 | 26 | 7 | 1600 |
 | card document, units | 632 | 23 | 0 | 81 |
 
-Distinct sentences false: 12 and 23. Under `--perturb`: 11 and 22.
+Distinct sentences false: 15 and 23. Under `--perturb`: 14 and 22. Two sessions did this work: the first left 14 claims open, the second decided 9 of them (3 false, 6 true).
 
 ## Findings
 
-### D6-s8-01 (low): sv.json: 12 distinct sentences (20 text units) state something production does not do
+### D6-s8-01 (low): sv.json: 15 distinct sentences (26 text units) state something production or recorded facts contradict
 
-Twelve distinct Swedish sentences in sv.json, standing in 20 text units, state a behaviour, a condition or an entity name that production contradicts. Resembles the known open D6-s8-01, whose entry names no sentence, so an overlap cannot be ruled out.
+Fifteen distinct Swedish sentences in sv.json, standing in 26 text units, state something false: thirteen are contradicted by production, two by recorded outside figures (pump efficiency, primary temperature of a fresh-water station). Resembles the known open D6-s8-01, whose entry names no sentence, so an overlap cannot be ruled out.
 
-`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py sv` gives 12; InstallCapability.can_duty_cycle patched in memory so that a power switch without a set-point is not on/off, as the sentence says: 11.
+`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py sv` gives 15; InstallCapability.can_duty_cycle patched in memory so that a power switch without a set-point is not on/off, as the sentence says: 14.
 
 | unit | line | sentence | what production does |
 |---|---|---|---|
@@ -39,6 +39,9 @@ Twelve distinct Swedish sentences in sv.json, standing in 20 text units, state a
 | b2bac80e17 | - | Sensorn Avtalsjämförelse visar då vad denna månad hade kostat med det. | The sensor is named Kostnad avtalsjämförelse. |
 | 93fa84b48e | - | Så länge Optimerare aktiv är på är optimeraren den enda som skriver till pumpen: den skickar värdet igen var femte minut, och meddelandet försvinner så snart pumpen behåller det. | The switch is named Optimeraren aktiv. |
 | 57ec6c020a | - | Stäng av Optimerare aktiv först om du vill ändra pumpen för hand. | The switch is named Optimeraren aktiv. |
+| 93bc793d9c | - | Se databladet; 3 till 4 är vanligt för luft/vatten, 4 till 5 för bergvärme. | The median of models sold is 4.73 at 7/35 °C for air to water and 5.14 at 0/35 °C for ground source (recorded web figures); the model takes the entered figure at 7/35 °C. |
+| c75eef64c2 | - | En moduls verkningsgrad sjunker när flödet ökar, så läs dess tabell vid ditt typiska flöde; tillverkarna rekommenderar högst 60 °C på primärsidan mot kalkavlagring. | One maker's sheet allows 70 °C and another advises 60 to 70 °C; 60 °C is the limit for hard water only (recorded web figures). |
+| 55a50bd1b1 | - | En vecka borta är den största enskilda besparing ett värmesystem kan ge. | By the integration's own monthly figure, one degree lower has saved more than a week at the away temperature after five weeks. |
 
 ### D6-s8-02 (low): docs/dashboard-card.md: 23 sentences contradict the card, its pictures or Home Assistant
 
@@ -80,7 +83,7 @@ The drawing docs/dashboard-card.md shows as the setup schematic for a single buf
 
 ## Non-findings
 
-- Every text unit of the two files has a ledger row, and a planted false row is refused: units=4477 rows=4477 claims=2796 true=2734 false=43 stale=0 unverifiable=19 unrowed=0 orphan=0 malformed=0 plant_refused=1, exit 0 (`python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s8/LEDGER.tsv --plant --seat D6-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`)
+- Every text unit of the two files has a ledger row, and a planted false row is refused: units=4477 rows=4477 claims=2796 true=2740 false=49 stale=0 unverifiable=7 unrowed=0 orphan=0 malformed=0 plant_refused=1, exit 0 (`python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s8/LEDGER.tsv --plant --seat D6-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`)
 - No true row has lost the executable statement it names; comments and docstrings do not count: sv_drift=0 card_drift=0 sv_gone=0 card_gone=0 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py`)
 - The learned curve bias falls at most 0.6 K in a week, as sv.json says: largest fall in any 7 days 0.60 K (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py sv`)
 - A zero-width comfort band is drawn as the document says: probe zero_band holds (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py card`)
@@ -104,18 +107,26 @@ Run from the export root with `PYTHONPATH=tests/hastub`. `HA_PYTHON`, an interpr
 
 ## Not finished
 
-- 14 distinct claims (19 units) stay undecided, all but one after a search (the one ranks a saving above every other): they speak of other makers' pumps and controllers, tariffs, housing figures and building rules. The ledger row of each names the obstacle. boverket.se could not be reached; two integrations are documented only on GitHub, which this dimension does not read.
-- Of the 2100 distinct true claims, 57 rest on a probe that runs or reads the thing itself, 38 on a recorded outside fact or longer run (sources.json) and 2005 on the deciding statement named in evidence.tsv, which claims.py finds in executable code. Helper agents located most of those statements and the seat judged from their notes; it did not read each one. The harness shows that the statement is there, not that the whole sentence follows from it.
-- Facts from the web were taken from search summaries; the pages were not opened. Pictures were read by eye; pages.py compares the captions with that reading and with the file's hash.
+- 5 distinct claims (7 units) stay undecided after up to five searches each. What decides them stands on GitHub, which this dimension does not read, or on hosts this session's network policy refuses (boverket.se, rinfo.boverket.se, insu.se, the vendor manual's host, tariff pages). not_reached names the obstacle of each.
+- Of the 2106 distinct true claims, 57 rest on a probe that runs or reads the thing itself, 44 on a recorded outside fact or longer run (sources.json) and 2005 on the deciding statement named in evidence.tsv, which claims.py finds in executable code. Helper agents located most of those statements and the seat judged from their notes; it did not read each one. The harness shows that the statement is there, not that the whole sentence follows from it.
+- Facts from the web were taken from search summaries; no page could be opened. Two of the false sentences (pump efficiency, 60 °C limit) and six true ones rest on them. Pictures were read by eye; pages.py compares the captions with that reading and with the file's hash.
 - 98 of those claims were traced as narrower or wider than the code, and judged true by the seat because the sentence holds in the case it is about. evidence.tsv has the note for each. A stricter reader could call some of them false.
 - Card claims ran on the DOM stub of tests/card_rig.mjs, not in a browser or a live Home Assistant. Install-dependent claims were not run on every level check_scopes.py --population prints.
 
+Undecided:
+
+- config/step/device_prefill/description: 2 units undecided (6120eb37d5), register 601 of the GCHV pumps is described only in a package on GitHub, which this dimension does not read; four searches, npm and PyPI hold no table of it
+- options/step/entities/sections/indoor/data_description/space_setpoint_power_feedback: 1 unit undecided (ba8aab9128), the timeout, hysteresis and restart behaviour stand in vendor manual 83026900, whose host the network policy refuses
+- options/step/comfort/sections/mold/data_description/thermal_bridge_frsi: 1 unit undecided (fd729c07ae), searches show no fRsi in Boverket's editions, but absence needs the full text and boverket.se, rinfo.boverket.se and insu.se are refused
+- options/step/grid/data_description/peak_tariff_peaks_averaged: 1 unit undecided (b1ec1161e5), sources name companies averaging one, two, three or five hours and contradict each other; no full list found, pages refused
+- issues/pump_mode_cooling_cool/description: 2 units undecided (586d69a3d6), five searches found pumps that resume the last mode or start in heating after a power cut, none that ends up in cooling
+
 ## Leads
 
-- D6-s3, `custom_components/heatpump_optimizer/translations/en.json`, data_description of compressor_modulation, heat_pump_fault_text_entities, dhw_temp_entity, indoor_temp_entity, buffer_tank_temp_entity, valve_outlet_temp_entity, wood_buffer_tank, debug_collect_enabled; config/error/prefill_device_unreadable: The English sentences state the same thing as the Swedish ones shown false here (D6-s8-01); read, not measured.
+- D6-s3, `custom_components/heatpump_optimizer/translations/en.json`, data_description of compressor_modulation, heat_pump_fault_text_entities, dhw_temp_entity, indoor_temp_entity, buffer_tank_temp_entity, valve_outlet_temp_entity, wood_buffer_tank, debug_collect_enabled; config/error/prefill_device_unreadable; heat_pump_cop_nominal, combi_dhw_effectiveness; options/step/away/description: The English sentences state the same thing as the Swedish ones shown false here (D6-s8-01); read, not measured.
 - D6-s2, `custom_components/heatpump_optimizer/strings.json`, the same keys: Source of the English sentences above; whether it carries the same wording was not checked.
 - unknown, `dev/audit/harnesses/r10_advisor_steady_bracket.py`, _solve_coord slice, EndedTask: Stops at the baseline with NameError: name 'EndedTask' is not defined, because the code it slices out of tests/features.py now uses that name; it ran once the name was supplied from outside.
 
 ## Exposure
 
-docs/dashboard-card.md had to be read in full, as it is one of the two cells. No earlier round's findings, register or GitHub record was read, beyond the known-open list in the task. One web search for a heat pump controller returned a summary with text from a pull request of this repository and from other GitHub pages; it was not opened and decided no row.
+docs/dashboard-card.md had to be read in full, as it is one of the two cells. No earlier round's findings, register or GitHub record was read, beyond the known-open list in the task. One web search for a heat pump controller returned a summary with text from a pull request of this repository and from other GitHub pages; it was not opened and decided no row. A second session copied this work, kept its findings and ids and decided 9 of the 14 claims left open; its searches excluded github.com, though a few summaries named GitHub projects, which were not opened.
