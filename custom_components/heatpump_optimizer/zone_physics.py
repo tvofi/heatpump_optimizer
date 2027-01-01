@@ -691,7 +691,7 @@ def uncoupled_dhw_tracks(
         hum_i = None if humidity is None else float(humidity[i])
         temps[i + 1] = temp = model.simulate_dhw_step(
             dhw_temp=temp, hour_of_day=float(walk.hours[i]), dt_hours=walk.dt_hours, draw_power=float(walk.draw_rates[i]),
-            dhw_power_thermal=charge_kw(model, temp, dw_i, weather.outdoor_temps[i], hum_i, level))
+            dhw_power_thermal=charge_kw(model, temp, dw_i, weather.outdoor_temps[i], hum_i, level, walk.dt_hours))
     if walk.trail is not None:
         walk.trail.states = [replace(end_state(start, run, weather), dhw_temperature=temp)]
     room, slab, upper, lower, buffer, _, wood, source, upper_slab = first_row(run)

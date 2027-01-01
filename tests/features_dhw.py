@@ -3523,7 +3523,7 @@ def _tr_stepped(model, outdoor_c):
     p, tank, hours = model.params, 22.0, 0.0
     run_kw = _tr_levels(p.max_electrical_power, p.min_electrical_power, False, None, None)[0]
     while tank < p.dhw_store.store_temp_for_tap(p.dhw_min_temp) and hours < 40.0:
-        heat = _lim_tm.dhw_charge_kw(model, tank, run_kw, outdoor_c)
+        heat = _lim_tm.dhw_charge_kw(model, tank, run_kw, outdoor_c, dt_hours=0.05)
         tank, hours = _lim_tm.store_step(p.dhw_store, tank, heat, 0.0, 20.0, 0.05)[0], hours + 0.05
     return hours
 

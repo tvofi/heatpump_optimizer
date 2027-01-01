@@ -2274,13 +2274,45 @@ def outlet_bounded_kw(
 
 def dhw_charge_kw(
     model: ThermalModel, temp: float, dhw_power_kw: float, outdoor_temp: float,
-    humidity: float | None = None, level_kw: float | None = None, reads: Any = None,
+    humidity: float | None = None, level_kw: float | None = None, dt_hours: float = 0.25,
 ) -> float:
-    """The heat a DHW draw of ``dhw_power_kw`` puts into a store at ``temp``,
-    at the DHW COP at the pump's outlet, bounded by the taper (:func:`dhw_heat_kw`):
-    the tank's charge term. ``level_kw`` is :func:`delivered_heat_kw`'s."""
-    cop = model.marginal_cop(outdoor_temp, "dhw", temp, humidity)
-    return float(dhw_heat_kw(model.params, cop, temp if reads is None else reads, dhw_power_kw, level_kw))
+    """The heat a DHW draw of ``dhw_power_kw`` puts into a store at ``temp`` in one step,
+    at the DHW COP at the pump's outlet, bounded by the taper (:func:`dhw_heat_kw`) and
+    the outlet limit (:func:`outlet_bounded_kw`): the one charge term, which every walk
+    of the tank and the objective read. ``level_kw`` is :func:`delivered_heat_kw`'s."""
+    p, cop = model.params, model.marginal_cop(outdoor_temp, "dhw", temp, humidity)
+    return outlet_bounded_kw(p, p.dhw_store, float(dhw_heat_kw(p, cop, temp, dhw_power_kw, level_kw)), temp, dt_hours)
+
+
+def dhw_charges_kw(
+    model: ThermalModel, tank: tuple[float, np.ndarray], dhw_kw: np.ndarray, weather: WeatherSeries,
+    space_kw: np.ndarray | None, dt_hours: float,
+) -> np.ndarray:
+    """Each step's hot-water charge (:func:`dhw_charge_kw`) under the plan ``dhw_kw``, kW, on the tank that plan walks.
+
+    ``tank`` is its start and its draws. ``space_kw`` holds one row per space schedule; it is read only where a part-load
+    derate prices a charge at both legs' level. Each row's tank is then its own, walked once per distinct draw beside the
+    charges, so a row reads no other row (``lockstep``)."""
+    (start_c, draws), dhw = tank, np.asarray(dhw_kw, dtype=float)
+    on = np.flatnonzero(dhw > 0.0)
+    beside = None
+    if model.params.cop_partload_derate and not weather.dhw_alone and space_kw is not None:
+        beside = np.asarray(space_kw, dtype=float)
+
+    def charges(beside_kw: np.ndarray | None) -> np.ndarray:
+        temps = model.simulate_dhw_only(
+            start_c, dhw, weather.outdoor_temps, draws, dt_hours, weather.humidity, beside_kw)
+        heat = np.zeros(dhw.size)
+        for i in on:
+            heat[i] = dhw_charge_kw(
+                model, float(temps[i]), dhw[i], float(weather.outdoor_temps[i]), step_humidity(weather.humidity, i),
+                None if beside_kw is None else dhw[i] + beside_kw[i], dt_hours)
+        return heat
+
+    if beside is None or beside.ndim == 1:
+        return charges(beside)
+    _, first, row = np.unique(beside[:, on], axis=0, return_index=True, return_inverse=True)
+    return np.stack([charges(beside[k]) for k in first])[row.reshape(-1)]
 
 
 def _top_charge_share(p: ThermalParameters) -> float:
@@ -3278,9 +3310,8 @@ class ThermalModel:
             temp = self.simulate_dhw_step(
                 dhw_temp=temp,
                 dhw_power_thermal=(self.compute_cop_dhw(outdoor[i], temp, humidity=h) * power[i] if tank_law
-                                   else dhw_heat_kw(p, self.marginal_cop(outdoor[i], "dhw", temp, h),
-                                                    temp, power[i],
-                                                    None if beside_kw is None else power[i] + beside_kw[i])),
+                                   else dhw_charge_kw(self, temp, power[i], outdoor[i], h,
+                                                      None if beside_kw is None else power[i] + beside_kw[i], dt_hours)),
                 hour_of_day=0.0,
                 dt_hours=dt_hours,
                 draw_power=draws[i],
@@ -3590,9 +3621,7 @@ class ThermalModel:
             # Both legs of a two-leg step run at the compressor's one level (#4656).
             level = sp_i + dw_i
             dhw_level, hr_i = (dw_i if dhw_alone else level), (float(hours[i]) if gains_hours_matter else None)
-            charge = dhw_charge_kw(self, state.dhw_temperature, dw_i, outdoor_temps[i], hum_i, dhw_level)
-            if self.params.pump_max_outlet_c is not None:
-                charge = outlet_bounded_kw(self.params, store, charge, state.dhw_temperature, dt_hours)
+            charge = dhw_charge_kw(self, state.dhw_temperature, dw_i, outdoor_temps[i], hum_i, dhw_level, dt_hours)
             state = self.simulate_step(
                 state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], dt_hours,
                 ext_kw[i], targets[i], hum_i, hr_i, source=lift[i], room_heat_kw=rooms[i],

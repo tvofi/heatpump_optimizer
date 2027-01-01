@@ -101,7 +101,7 @@ from .payload import (
     mark_cap_reasons,
 )
 from .wood_fuel import WOOD_SOURCE
-from .zone_physics import WalkTrail, end_state, first_row
+from .zone_physics import WalkTrail, dhw_clock_hours, end_state, first_row
 from .zone_solver import (
     Target, ZoneComfort, binding_room, binding_view, comfort_terms, held_zones, named_tracks,
     own_temperatures, shortfall_kw, steady_loss_kw, stored_heat_kwh, stores, thermostat_demand_kw, ua_mean,
@@ -109,7 +109,7 @@ from .zone_solver import (
 )
 from .thermal_model import (
     charge_below_kw,
-    dhw_heat_kw,
+    dhw_charges_kw,
     CHANNEL_ACTIVE_KW,
     DhwTracks,
     ThermalModel,
@@ -1675,22 +1675,15 @@ PRICE_MEAN_GUESS_EPS = 1e-3
 
 def _with_dhw_power(
     weather: WeatherSeries, dhw_power_kw: np.ndarray | None, model: ThermalModel,
-    space_power_kw: np.ndarray | None = None,
+    tank: tuple[float, np.ndarray], dt_hours: float, space_power_kw: np.ndarray | None = None,
 ) -> WeatherSeries:
-    """``weather`` carrying the hot-water plan's draw, and the heat its charges leave in the buffer, or as it is without one."""
+    """``weather`` carrying the hot-water plan's draw and the heat its charges leave in the buffer, or as it is without one.
+    ``tank`` is the hot-water tank's start and its draws (``thermal_model.dhw_charges_kw``)."""
     if dhw_power_kw is None:
         return weather
     p, below = model.params, None
     if p.dhw_charge_below:
-        hum = weather.humidity if weather.humidity is not None else [None] * len(dhw_power_kw)
-        # Tank minimum (not tap minimum) averaged with everyday tank max, matching dhw_planner's standing loss (F3).
-        tank_c = 0.5 * (p.dhw_store.store_temp_for_tap(p.dhw_min_temp) + p.dhw_max_temp)
-        use_space = space_power_kw is not None and not weather.dhw_alone and p.cop_partload_derate
-        levels = np.asarray(space_power_kw, dtype=float) + np.asarray(dhw_power_kw, dtype=float) if use_space else np.asarray(dhw_power_kw, dtype=float)
-        below = np.array([
-            charge_below_kw(p, dhw_heat_kw(p, model.marginal_cop(float(out), "dhw", tank_c, h), tank_c, float(kw), lev)) if kw > 0 else np.zeros_like(lev)
-            for kw, out, h, lev in zip(dhw_power_kw, weather.outdoor_temps, hum, levels.T if levels.ndim == 2 else levels)
-        ]).T
+        below = charge_below_kw(p, dhw_charges_kw(model, tank, dhw_power_kw, weather, space_power_kw, dt_hours))
     return replace(weather, dhw_power_kw=dhw_power_kw, store_below_kw=below)
 
 
@@ -1835,6 +1828,13 @@ def _self_priced_descent(
     return kept
 
 
+def _tank_under(
+    model: ThermalModel, state: ThermalState, n_steps: int, dt: float, step_hours: np.ndarray | None,
+) -> tuple[float, np.ndarray]:
+    """The hot-water tank as a solve finds it and what the taps draw from it, as the joint walk reads them."""
+    return state.dhw_temperature, model.dhw_draw_rates(dhw_clock_hours(n_steps, dt, step_hours))
+
+
 def _refused_heat(
     opt: HeatPumpOptimizer, weather: WeatherSeries, initial_state: ThermalState,
     result: OptimizationResult, dt: float, valve_targets: np.ndarray | None, step_hours: np.ndarray | None,
@@ -1845,7 +1845,8 @@ def _refused_heat(
     dhw = np.zeros_like(sched) if raw is None or len(raw) == 0 else np.asarray(raw, dtype=float)
     ref = opt.model.simulate_trajectory(
         initial_state=initial_state, power_schedule=sched, dt_hours=dt, valve_targets=valve_targets,
-        weather=_with_dhw_power(weather, dhw if dhw.any() else None, opt.model, space_power_kw=sched),
+        weather=_with_dhw_power(
+            weather, dhw if dhw.any() else None, opt.model, _tank_under(opt.model, initial_state, sched.size, dt, step_hours), dt, sched),
         step_hours=step_hours)[5]
     return sched, dhw, ref
 
@@ -5068,10 +5069,11 @@ class HeatPumpOptimizer:
         capacity = self._grid_terms(h.n_steps, dt, h.start_time)
         energy_cost_of = self._energy_cost_fn(prices, dt)
         start_cost, switch_cost = _start_cost_fn(self, h.compressor_running), _switch_cost_fn(self)
+        tank = _tank_under(self.model, initial_state, h.n_steps, dt, h.step_hours)
 
         def batch_walk(heat: np.ndarray, dhw_kw: np.ndarray | None, **how: bool) -> dict[str, np.ndarray]:
             return self.model.simulate_trajectory_batch(
-                initial_state, heat, _with_dhw_power(weather, dhw_kw, self.model, space_power_kw=heat),
+                initial_state, heat, _with_dhw_power(weather, dhw_kw, self.model, tank, dt, heat),
                 dt_hours=dt, valve_targets=h.valve_targets, step_hours=h.step_hours, **how)
 
         def objective_batch(

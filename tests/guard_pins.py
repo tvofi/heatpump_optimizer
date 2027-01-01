@@ -14872,7 +14872,7 @@ def _brc_pass3_pins() -> dict[str, bool]:
     # optimizer:1680 GUARD_OFF & :5741 GUARD_OFF
     w0 = tm.WeatherSeries(outdoor_temps=[0.0, 0.0])
     m0 = tm.ThermalModel(tm.ThermalParameters(dhw_enabled=True, dhw_charge_below=0.0))
-    w_res = opt._with_dhw_power(w0, [0.5, 0.0], m0)
+    w_res = opt._with_dhw_power(w0, [0.5, 0.0], m0, (50.0, np.zeros(2)), 0.25)
     out["optimizer._with_dhw_power zero charge_below"] = w_res.store_below_kw is None
     # optimizer:504 CMP_BOUND
     o0 = opt.HeatPumpOptimizer(m0, opt.OptimizationConfig())
@@ -14974,7 +14974,7 @@ def _brc_zero22_pins() -> dict[str, bool]:
     p_cb = tm.ThermalParameters(dhw_enabled=True, one_store=True, dhw_charge_below=0.2, buffer_tank_volume=300.0, dhw_tank_volume=100.0, mixing_valve_mode="manual")
     m_cb = tm.ThermalModel(p_cb)
     w_cb = tm.WeatherSeries(outdoor_temps=[0.0, 0.0])
-    w_out = opt._with_dhw_power(w_cb, [1.0, 0.0], m_cb)
+    w_out = opt._with_dhw_power(w_cb, [1.0, 0.0], m_cb, (50.0, np.zeros(2)), 0.25)
     out["optimizer._with_dhw_power nonzero charge_below"] = w_out.store_below_kw is not None
     # optimizer:5741 GUARD_OFF (include_dhw=True visits dhw tank)
     o_cb = opt.HeatPumpOptimizer(m_cb, opt.OptimizationConfig())
