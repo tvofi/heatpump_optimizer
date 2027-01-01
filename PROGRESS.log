@@ -1,3 +1,4 @@
 1798781192 INIT r13-verify-D6-6
 1798781349 HB load 2.11
 1798781349 HB alive
+1798781652 HB load 1.02; rerun_all ended rc=0 lines=1 last=ALLDONE
