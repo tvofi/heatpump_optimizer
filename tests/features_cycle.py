@@ -2404,7 +2404,7 @@ R.check(
 
 # The card's ask is refused without a plan and without prices, and one that a newer ask overtook solves nothing.
 async def _osb_queue():
-    bare, coord = _osb_coord(), _osb_coord()
+    unplanned, unpriced, coord = _osb_coord(), _osb_coord(), _osb_coord()
     held, solved, release = _osb_cm.whatif.state_for(coord), [], _osb_aio.Event()
 
     async def _slow(_hass, optimizer, _inputs):
@@ -2412,11 +2412,12 @@ async def _osb_queue():
         await release.wait()
         raise RuntimeError("worker exploded")
 
-    errors = [(await bare.async_simulate({})).get("error")]
+    unpriced._prices = []
+    release.set()  # only the overlapping asks wait
     with _osb_mock.patch.object(_osb_cm, "_await_optimize", _slow), _osb_mock.patch.object(
-            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
-        bare._prices = []
-        errors.append((await bare.async_simulate({})).get("error"))
+            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda c: None if c is unplanned else object())):
+        errors = [(await c.async_simulate({})).get("error") for c in (unplanned, unpriced)]
+        release.clear()
         asks = []
         for target in (20.0, 20.5, 22.0):
             held.last_at = None  # a solve longer than the limiter's interval reopens the slot
