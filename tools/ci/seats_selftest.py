@@ -255,11 +255,11 @@ def report_cases(m, d, heads):
 
 def wrong(m, repo):
     """(checks run, the labels that are not as wanted) for a copy of seats.py; repo: report_repo's directory and heads."""
-    rows = [(label, m.judge([m.Commit(*c) for c in commits], m.read_verdicts(dated(said)))[0], want)
+    rows = [(label, m.judge([m.Commit(*c[:3], *(c[3:] or (1,))) for c in commits], m.read_verdicts(dated(said)))[0], want)
             for label, commits, said, want in CASES]
     newest = dated([say(1, seat(B)), say(2, seat(A))])
     rows.append(("the newest verdict is the one standing, whatever the order read",
-                 m.judge([m.Commit(*co(1, A))], m.read_verdicts(newest[::-1]))[0], "same"))
+                 m.judge([m.Commit(*co(1, A), 1)], m.read_verdicts(newest[::-1]))[0], "same"))
     rows += [*seat_cases(m), *ask_cases(m), *report_cases(m, *repo)]
     return len(rows), [f"{label}: got {got!r}, want {want!r}" for label, got, want in rows if got != want]
 

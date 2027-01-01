@@ -67,14 +67,14 @@ class Commit(NamedTuple):
     sha: str
     author: "tuple[str, str]"                       # (name, address)
     committer: "tuple[str, str]"
-    parents: int = 1
+    parents: int
 
 
 class Verdict(NamedTuple):
     sha: str
-    seat: "str | None" = None
-    helper: bool = False
-    carried: "str | None" = None                    # the head of the verdict it was carried from
+    seat: "str | None"
+    helper: bool
+    carried: "str | None"                           # the head of the verdict it was carried from
 
 
 class Unread(Exception):
