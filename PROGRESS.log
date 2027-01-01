@@ -93,3 +93,4 @@
 1798845416 CKPT B1 fixed: 8 of 8 list and dict slots plan as on main; the silent ceiling is judged once by the live reader, polling memory kept; harness has both houses, 85 of 85 plans equal main; gate restarted snapshot 4412d2da6f7e
 1798845522 CKPT B2 was closed by the same change (fe237d1d): the ceiling is a plain number, judged once; a check repeats the states between solve and ask, red at 0c8e99a8 and green at 07c60a7d93 snapshot d2a9009ae407
 1798845527 HB waits for done-pin
+1798845584 HB waits for done-late
