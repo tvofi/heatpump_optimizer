@@ -874,7 +874,7 @@ Full theory, with every mechanism and its defaults:
 
 ## Changing settings after setup
 
-Open the integration and choose **Configure**. Instead of one long form you get a menu of 31 pages: 26 settings pages, three read-only pages (system overview, setup check, and all settings as text), one search page (**Find a setting**), and one action page (**Reset to factory defaults**). The three-level menu has seven first-level entries — six groups and **Find a setting** — and each settings page saves independently. **Find a setting** opens the page a setting
+Open the integration and choose **Configure**. Instead of one long form you get a menu of 30 pages: 25 settings pages, three read-only pages (system overview, setup check, and all settings as text), one search page (**Find a setting**), and one action page (**Reset to factory defaults**). The three-level menu has seven first-level entries — six groups and **Find a setting** — and each settings page saves independently. **Find a setting** opens the page a setting
 lives on from a word of its name, so you need not know which page holds it.
 
 Each page and what it covers is listed under

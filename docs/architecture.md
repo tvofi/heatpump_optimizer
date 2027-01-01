@@ -121,7 +121,7 @@ custom_components/heatpump_optimizer/
 │                         #   non-finite numeric leaves
 ├── store_schema.py       # What each store may hold: the declared domain of
 │                         #   every stored field
-├── config_flow.py        # Setup flow plus 31 option pages in a three-level menu
+├── config_flow.py        # Setup flow plus 30 option pages in a three-level menu
 ├── settings_index.py     # Every option field across the pages: find a setting, and all
 │                         #   settings as redacted text
 ├── schema_lib.py         # The schema library the form and service modules share, typed as

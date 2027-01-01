@@ -6,7 +6,7 @@ YAML — the integration is configured entirely through Home Assistant's UI, and
 this page follows the same order the UI does.
 
 - [Initial setup](#initial-setup) — the questions asked once, when you add the integration
-- [Changing settings later](#changing-settings-later) — the 31 options pages in a three-level menu
+- [Changing settings later](#changing-settings-later) — the 30 options pages in a three-level menu
 - [The hydronic layout catalog](#the-hydronic-layout-catalog) — which plumbing arrangements are modelled
 - [Services](#services) — every service and its fields
 
@@ -364,7 +364,7 @@ opens this screen. Enter a valid token and price updates resume.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **31 pages** in a three-level menu whose first level has seven
+There are **30 pages** in a three-level menu whose first level has seven
 entries: six groups and *Find a setting*. A group opens a menu of its pages,
 and three groups hold a further group, so a page can sit two levels down; every
 menu below the first ends with a *Back* entry. Four of the pages save

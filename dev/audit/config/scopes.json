@@ -289,7 +289,7 @@
     "mode": "cells",
     "universe": [
       "custom_components/heatpump_optimizer/www/**",
-      "custom_components/heatpump_optimizer/{config_flow,quick_setup,prefill_offer,assistant,assistant_flow,setup_check,setup_history,setup_page,settings_index,scenario_offer,zone_answers,zone_flow,repairs}.py",
+      "custom_components/heatpump_optimizer/{config_flow,quick_setup,prefill_offer,setup_check,setup_history,setup_page,settings_index,scenario_offer,zone_answers,zone_flow,repairs}.py",
       "custom_components/heatpump_optimizer/{strings,icons}.json",
       "custom_components/heatpump_optimizer/translations/*.json",
       "custom_components/heatpump_optimizer/services.yaml",
