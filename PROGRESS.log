@@ -4,3 +4,4 @@
 1798776239 HB load 2.18; v1 ended rc=0 lines=1 last=ALLDONE
 1798776541 HB alive
 1798776543 HB load 5.95; slotb running 1m lines=10 last=mut features_inputs rc=0 fails=0 marks=0 secs=72; v1 ended rc=0 lines=1 last=ALLDONE; warm running 0m lines=0 last=; warm2 running 0m lines=0 last=
+1798776850 HB load 14.30; slotb ended rc=0 lines=12 last=SLOTB-DONE; slotrest running 2m lines=1 last=mut guard_pins rc=0 fails=0 marks=0 secs=112; v1 ended rc=0 lines=1 last=ALLDONE; warm ended rc=0 lines=0 last=; warm2 ended rc=0 lines=0 last=; warm3 running 2m lines=0 last=
