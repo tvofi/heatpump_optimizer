@@ -15766,6 +15766,9 @@ async def _ar_update() -> None:
     hass = FakeHass()
     _ad_seed(hass)
     entry = FakeEntry(data=dict(_ar_stored), options={_ze_c.CONF_COMFORT_WEIGHT: 7.5}, entry_id="ar")
+    # Saved by the release that had the assistants, so at today's version.
+    entry.version = _ze_cf.HeatPumpOptimizerConfigFlow.VERSION
+    entry.minor_version = _ze_cf.HeatPumpOptimizerConfigFlow.MINOR_VERSION
     before = _ad_state(entry)
     migrated = await _fl_integ.async_migrate_entry(hass, entry)
     ok = await _fl_setup_entry(_fl_integ, hass, entry)
@@ -15784,7 +15787,6 @@ async def _ar_update() -> None:
     )
     flow = _ze_cf.HeatPumpOptimizerConfigFlow.async_get_options_flow(entry)
     flow.hass = hass
-    flow.handler = entry.entry_id
     menus, pending = [], [await flow.async_step_init()]
     while pending:
         shown = pending.pop()
