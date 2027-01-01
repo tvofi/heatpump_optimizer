@@ -33,6 +33,7 @@ VALVE = {"mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "numbe
 CURVE = {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "offset"}
 CFG = {"curve_raises": CURVE, "curve_ok": CURVE, "valve_reverts": VALVE, "valve_reverts_still": VALVE,
        "curve_refused": CURVE, "supply_refused": {"ecl110_displace_set_topic": "e/set"}, "circ_refused": {"vvc_pump_entity": "switch.vvc", "ecl110_displace_set_topic": "e/set"},
+       "slot_refused": {"pump_duty_mode": "control", "ecl110_displace_set_topic": "e/set"}, "mode_refused": {"pump_duty_mode": "control", "ecl110_displace_set_topic": "e/set"},
        "valve_person": {**VALVE, "mixing_valve_write_entity": "climate.valve"}, "valve_person_quiet": {**VALVE, "mixing_valve_write_entity": "climate.valve"},
        "vvc_motion": {"vvc_pump_entity": "switch.vvc", "ecl110_displace_set_topic": "e/set"}}[SC]
 
@@ -41,7 +42,11 @@ def climate(hass, target, current, user):
     from types import SimpleNamespace
     f = FakeState("heat", last_updated=dt_util.utcnow(), attributes={"min_temp": 15, "max_temp": 45, "target_temp_step": 0.5, "temperature": target, "current_temperature": current})
     f.context = SimpleNamespace(user_id=user, id="x", parent_id=None)
+    old = hass.states.get("climate.valve")
     hass.states.set("climate.valve", f)
+    for ids, heard in list(getattr(hass, "state_listeners", None) or []):   # the bus
+        if "climate.valve" in ids:
+            heard(SimpleNamespace(data={"entity_id": "climate.valve", "old_state": old, "new_state": f}))
 
 
 async def main():
@@ -53,7 +58,7 @@ async def main():
         v = data.get("payload", data.get("option", data.get("value", data.get("temperature", service))))
         sent.append((now[0], e or data["topic"], v))
         s = hass.states.get(e) if e else None
-        if e and {"curve_refused": "number.curve", "supply_refused": "switch.hp", "circ_refused": "switch.vvc"}.get(SC) == e:
+        if e and {"curve_refused": "number.curve", "supply_refused": "switch.hp", "circ_refused": "switch.vvc", "slot_refused": "number.dhw", "mode_refused": "select.mode"}.get(SC) == e:
             raise TimeoutError("refused")
         if e == "climate.valve":
             climate(hass, v, 20.0, None)
@@ -110,6 +115,6 @@ async def main():
             await arb.supply_tick(held, held.wiring, dt_util.now())
     k = collections.Counter(e for _, e, _v in sent)
     print(SC, f"hours={HOURS}", dict(k))
-    tgt = {"suppl": "switch.hp", "circ_": "switch.vvc", "curve": "number.curve", "valve": "climate.valve" if "person" in SC else "number.valve", "vvc_m": "switch.vvc"}[SC[:5]]
+    tgt = {"slot_": "number.dhw", "mode_": "select.mode", "suppl": "switch.hp", "circ_": "switch.vvc", "curve": "number.curve", "valve": "climate.valve" if "person" in SC else "number.valve", "vvc_m": "switch.vvc"}[SC[:5]]
     print("  first:", [(m, v) for m, e, v in sent if e == tgt][:14])
 asyncio.run(main())
