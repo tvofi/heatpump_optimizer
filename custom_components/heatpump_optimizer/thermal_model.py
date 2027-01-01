@@ -2178,7 +2178,7 @@ class DhwStore:
             return tap_c
         return self.inlet_c + (tap_c - self.inlet_c) / self.effectiveness
 
-    def tap_temp_for_store(self, store_c: float) -> float:
+    def tap_temp_for_store(self, store_c: Any) -> Any:
         """The tap temperature a store at ``store_c`` delivers."""
         if self.effectiveness == 1.0:
             return store_c
@@ -2209,10 +2209,15 @@ def dhw_probe_isolated(p: ThermalParameters) -> bool:
     return not (p.dhw_charge_below > 0.0 or (p.one_store and not p.combi_read_lower_probe))
 
 
+def _least_and_most(temp: Any) -> tuple[Callable[..., Any], Callable[..., Any]]:
+    """``min`` and ``max`` for a store at ``temp``: elementwise for a row of stores, Python's own for one."""
+    return (np.minimum, np.maximum) if isinstance(temp, np.ndarray) else (min, max)
+
+
 def store_step(
-    store: DhwStore, temp: float, heat_in_kw: float, draw_nominal_kw: float,
+    store: DhwStore, temp: Any, heat_in_kw: Any, draw_nominal_kw: float,
     ambient_temp: float, dt_hours: float,
-) -> tuple[float, float, float, float]:
+) -> tuple[Any, Any, Any, Any]:
     """One step of a hot-water store: ``(new temp, refused kW, floor-injected
     kW, draw kW)``.
 
@@ -2240,18 +2245,15 @@ def store_step(
     capacity = store.capacity_kwh_per_c
     if capacity <= 0.0:
         return temp, 0.0, 0.0, 0.0
+    least, most = _least_and_most(temp)
     draw = draw_nominal_kw * dhw_draw_scale(store.tap_temp_for_store(temp), store.inlet_c)
     d_temp = (heat_in_kw - draw - store.ua_kw_per_c * (temp - ambient_temp)) / capacity
-    cap = max(0.0, store.rating_max_temp - temp) / max(dt_hours, 1e-6)
-    refused = 0.0
-    if d_temp > cap:
-        refused, d_temp = (d_temp - cap) * capacity, cap
-    new_temp = temp + d_temp * dt_hours
+    cap = most(0.0, store.rating_max_temp - temp) / max(dt_hours, 1e-6)
+    refused = most(d_temp - cap, 0.0) * capacity
+    new_temp = temp + least(d_temp, cap) * dt_hours
     floor = min(store.inlet_c, ambient_temp)
-    injected = 0.0
-    if new_temp < floor:
-        injected, new_temp = (floor - new_temp) * capacity / max(dt_hours, 1e-6), floor
-    return new_temp, refused, injected, draw
+    injected = most(floor - new_temp, 0.0) * capacity / max(dt_hours, 1e-6)
+    return most(new_temp, floor), refused, injected, draw
 
 
 def dhw_mixed_litres(p: ThermalParameters, tank_c: float, mixed_c: float) -> float:
@@ -2266,26 +2268,28 @@ def dhw_mixed_litres(p: ThermalParameters, tank_c: float, mixed_c: float) -> flo
 
 
 def outlet_bounded_kw(
-    p: ThermalParameters, store: DhwStore, heat_kw: float, temp: float, dt_hours: float,
-) -> float:
+    p: ThermalParameters, store: DhwStore, heat_kw: Any, temp: Any, dt_hours: float,
+) -> Any:
     """``heat_kw`` of hot-water charge, no more than lifts a store at ``temp``
     to the pump's maximum outlet in this step; unbounded where none is entered."""
     ceiling = p.pump_max_outlet_c
-    if ceiling is None or not heat_kw > 0.0:
+    if ceiling is None:
         return heat_kw
-    return min(heat_kw, max(ceiling - temp, 0.0) * store.capacity_kwh_per_c / max(dt_hours, 1e-6))
+    least, most = _least_and_most(temp)
+    return least(heat_kw, most(ceiling - temp, 0.0) * store.capacity_kwh_per_c / max(dt_hours, 1e-6))
 
 
 def dhw_charge_kw(
-    model: ThermalModel, temp: float, dhw_power_kw: float, outdoor_temp: float,
-    humidity: float | None = None, level_kw: float | None = None, dt_hours: float = 0.25,
-) -> float:
+    model: ThermalModel, temp: Any, dhw_power_kw: float, outdoor_temp: float,
+    humidity: float | None = None, level_kw: Any = None, dt_hours: float = 0.25,
+) -> Any:
     """The heat a DHW draw of ``dhw_power_kw`` puts into a store at ``temp`` in one step,
     at the DHW COP at the pump's outlet, bounded by the taper (:func:`dhw_heat_kw`) and
     the outlet limit (:func:`outlet_bounded_kw`): the one charge term, which every walk
     of the tank and the objective read. ``level_kw`` is :func:`delivered_heat_kw`'s."""
-    p, cop = model.params, model.marginal_cop(outdoor_temp, "dhw", temp, humidity)
-    return outlet_bounded_kw(p, p.dhw_store, float(dhw_heat_kw(p, cop, temp, dhw_power_kw, level_kw)), temp, dt_hours)
+    p = model.params
+    heat = dhw_heat_kw(p, model.marginal_cop(outdoor_temp, "dhw", temp, humidity), temp, dhw_power_kw, level_kw)
+    return outlet_bounded_kw(p, p.dhw_store, heat if isinstance(temp, np.ndarray) else float(heat), temp, dt_hours)
 
 
 def dhw_charges_kw(
@@ -2294,29 +2298,21 @@ def dhw_charges_kw(
 ) -> np.ndarray:
     """Each step's hot-water charge (:func:`dhw_charge_kw`) under the plan ``dhw_kw``, kW, on the tank that plan walks.
 
-    ``tank`` is its start and its draws. ``space_kw`` holds one row per space schedule; it is read only where a part-load
-    derate prices a charge at both legs' level. Each row's tank is then its own, walked once per distinct draw beside the
-    charges, so a row reads no other row (``lockstep``)."""
+    ``tank`` is its start and its draws. ``space_kw`` holds the space schedule, or one row per schedule; it is read only
+    where a part-load derate prices a charge at both legs' level. Each row then charges a tank of its own, so no row
+    reads another (``lockstep``)."""
     (start_c, draws), dhw = tank, np.asarray(dhw_kw, dtype=float)
-    on = np.flatnonzero(dhw > 0.0)
-    beside = None
-    if model.params.cop_partload_derate and not weather.dhw_alone and space_kw is not None:
-        beside = np.asarray(space_kw, dtype=float)
-
-    def charges(beside_kw: np.ndarray | None) -> np.ndarray:
-        temps = model.simulate_dhw_only(
-            start_c, dhw, weather.outdoor_temps, draws, dt_hours, weather.humidity, beside_kw)
-        heat = np.zeros(dhw.size)
-        for i in on:
-            heat[i] = dhw_charge_kw(
-                model, float(temps[i]), dhw[i], float(weather.outdoor_temps[i]), step_humidity(weather.humidity, i),
-                None if beside_kw is None else dhw[i] + beside_kw[i], dt_hours)
-        return heat
-
-    if beside is None or beside.ndim == 1:
-        return charges(beside)
-    _, first, row = np.unique(beside[:, on], axis=0, return_index=True, return_inverse=True)
-    return np.stack([charges(beside[k]) for k in first])[row.reshape(-1)]
+    both = model.params.cop_partload_derate and not weather.dhw_alone and space_kw is not None
+    beside = np.asarray(space_kw, dtype=float).T if both else None
+    heat, on = np.zeros((dhw.size, *np.shape(beside)[1:])), np.flatnonzero(dhw > 0.0)
+    # Nothing past the last charge's start is read.
+    temps = model.simulate_dhw_only(
+        start_c, dhw[:on[-1]] if on.size else dhw[:0], weather.outdoor_temps, draws, dt_hours, weather.humidity, beside)
+    for i in on:
+        heat[i] = dhw_charge_kw(
+            model, temps[i], dhw[i], float(weather.outdoor_temps[i]), step_humidity(weather.humidity, i),
+            None if beside is None else dhw[i] + beside[i], dt_hours)
+    return heat.T
 
 
 def _top_charge_share(p: ThermalParameters) -> float:
@@ -2658,7 +2654,7 @@ def dhw_coil_draw_reduction(
     return reduced, draw_kw - reduced
 
 
-def dhw_draw_scale(dhw_temp: float, inlet_temp: float) -> float:
+def dhw_draw_scale(dhw_temp: Any, inlet_temp: float) -> Any:
     """The share of a nominal draw a tank at ``dhw_temp`` actually loses.
 
     A nominal draw is volume heated from the inlet to the setpoint. At or
@@ -2669,7 +2665,8 @@ def dhw_draw_scale(dhw_temp: float, inlet_temp: float) -> float:
     coil's wood debit and the planner's capacity clamp, so none can drift.
     """
     span = max(DHW_MIXED_USE_TEMP - inlet_temp, 1e-6)
-    return min(1.0, max(0.0, dhw_temp - inlet_temp) / span)
+    least, most = _least_and_most(dhw_temp)
+    return least(1.0, most(0.0, dhw_temp - inlet_temp) / span)
 
 
 def step_humidity(humidity: np.ndarray | None, i: int) -> float | None:
@@ -2910,9 +2907,9 @@ class ThermalModel:
         self,
         outdoor_temp: float,
         humidity: float | None,
-        flow_temp: float | None,
+        flow_temp: Any,
         tank: bool = False,
-    ) -> float:
+    ) -> Any:
         """:meth:`compute_cop`'s law, with ``flow_temp`` already resolved.
 
         ``tank`` marks a flow that is a store's water (a throttled buffer, the
@@ -2920,8 +2917,9 @@ class ThermalModel:
         map reads it (``cop_law.priced``).
         """
         if self.params.cop_map is not None:
-            return float(cop_law.priced(self.params, outdoor_temp, flow_temp, tank,
-                                        lambda: self._derate_factor(outdoor_temp, humidity)))
+            priced = cop_law.priced(self.params, outdoor_temp, flow_temp, tank,
+                                    lambda: self._derate_factor(outdoor_temp, humidity))
+            return priced if isinstance(flow_temp, np.ndarray) else float(priced)
         delta = outdoor_temp - self.params.cop_reference_temp
         factor = max(0.3, 1.0 + 0.025 * delta)
         cop = self.params.cop_nominal * min(factor, 1.5) * self.params.cop_scale
@@ -2945,7 +2943,7 @@ class ThermalModel:
         # price stored heat back at a COP no machine has; the flat 1.0 it
         # leaves in the floored band also stops the Carnot ratio's fall
         # from inverting the curve as outdoor rises.
-        return max(cop, 1.0)
+        return _least_and_most(flow_temp)[1](cop, 1.0)
 
     def _derate_factor(self, outdoor_temp: float, humidity: float | None) -> float:
         """The learned defrost derate at ``outdoor_temp``; the caller checks one is learned.
@@ -2969,7 +2967,7 @@ class ThermalModel:
             return self.flow_lift_factor(outdoor_temp, supply)
         return cop_law.map_lift(self.params, outdoor_temp, supply)
 
-    def flow_lift_factor(self, outdoor_temp: float, flow_temp: float) -> float:
+    def flow_lift_factor(self, outdoor_temp: float, flow_temp: Any) -> Any:
         """The Carnot COP multiplier for lifting water to ``flow_temp``.
 
         1.0 at or below the reference flow (and for a NaN flow, which
@@ -2977,17 +2975,19 @@ class ThermalModel:
         lift normalisation (#1067), so both divide by the same physics.
         """
         ref = self.params.cop_flow_reference_temp
+        if isinstance(flow_temp, np.ndarray):
+            return np.where(flow_temp > ref, cop_law.carnot_ratio(self.params.cop_reference_temp, outdoor_temp, flow_temp, ref), 1.0)
         if not flow_temp > ref:
             return 1.0
-        return cast(float, cop_law.carnot_ratio(self.params.cop_reference_temp, outdoor_temp, flow_temp, ref, max))
+        return cop_law.carnot_ratio(self.params.cop_reference_temp, outdoor_temp, flow_temp, ref, max)
 
     def marginal_cop(
         self,
         outdoor_temp: float,
         store: str,
-        store_temp: float | None = None,
+        store_temp: Any = None,
         humidity: float | None = None,
-    ) -> float:
+    ) -> Any:
         """The COP at which one more kWh actually enters a given store.
 
         One price of heat per (store, temperature, outdoor), shared by the
@@ -3023,9 +3023,9 @@ class ThermalModel:
     def compute_cop_dhw(
         self,
         outdoor_temp: float,
-        dhw_temp: float,
+        dhw_temp: Any,
         humidity: float | None = None,
-    ) -> float:
+    ) -> Any:
         """Compute heat pump COP for DHW mode.
 
         DHW requires higher supply temperature (55-65°C vs 35-45°C for space
@@ -3273,11 +3273,12 @@ class ThermalModel:
     ) -> np.ndarray:
         """Simulate the DHW tank alone (used for fast schedule planning).
 
-        Returns an array of length ``n_steps + 1`` starting at ``initial_temp``.
+        Returns an array of length ``n_steps + 1`` starting at ``initial_temp``, with a column
+        per column of ``beside_kw``, the space draw in each step: one tank for each.
         ``humidity`` is the forecast series the published trajectory uses (#1520).
         """
         schedule = np.asarray(dhw_power_schedule, dtype=float)
-        temps = np.empty(schedule.size + 1)
+        temps = np.empty((schedule.size + 1, *np.shape(beside_kw)[1:]))
         temps[0] = initial_temp
         return self.extend_dhw_temps(
             temps,
@@ -3305,22 +3306,13 @@ class ThermalModel:
         power = np.asarray(dhw_power_schedule, dtype=float)
         outdoor = np.asarray(outdoor_temps, dtype=float)
         draws = np.asarray(draw_rates, dtype=float)
-        temp, p = float(temps[from_step]), self.params
-        store = p.dhw_store
-        tank_law = (p.pump_max_outlet_c is None and not p.cop_partload_derate and not p.dhw_charge_below
-                    and charging_outlet_c(0.0, p.charge_offset_dhw_k) == 0.0)
+        temp, store = temps[from_step] if temps.ndim > 1 else float(temps[from_step]), self.params.dhw_store
         for i in range(from_step, power.size):
-            h = None if humidity is None else humidity[i]
+            heat = 0.0 if not power[i] else dhw_charge_kw(
+                self, temp, power[i], outdoor[i], None if humidity is None else humidity[i],
+                None if beside_kw is None else power[i] + beside_kw[i], dt_hours)
             temp = self.simulate_dhw_step(
-                dhw_temp=temp,
-                dhw_power_thermal=(self.compute_cop_dhw(outdoor[i], temp, humidity=h) * power[i] if tank_law
-                                   else dhw_charge_kw(self, temp, power[i], outdoor[i], h,
-                                                      None if beside_kw is None else power[i] + beside_kw[i], dt_hours)),
-                hour_of_day=0.0,
-                dt_hours=dt_hours,
-                draw_power=draws[i],
-                store=store,
-            )
+                dhw_temp=temp, dhw_power_thermal=heat, hour_of_day=0.0, dt_hours=dt_hours, draw_power=draws[i], store=store)
             temps[i + 1] = temp
         return temps
 
