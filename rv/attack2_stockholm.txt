@@ -1,0 +1,22 @@
+zone Europe/Stockholm
+reload    flush=True: quarter 12:00 held A 12-13 min, B 2-3 min -> B; rows 10:00..13:30 [950, 4750, 4750, 4750, 4750, 4750, 4750, 4750, 4433, 4750, 4750, 4750, 4750, 4750, 4117]
+reload    flush=False: quarter 12:00 held A 12-13 min, B 2-3 min -> B; rows 10:00..13:30 [950, 4750, 3800, None, None, None, None, None, 633, 4750, 4750, 4750, 4750, 4750, 4117]
+no reload flush=True: quarter 12:00 held A 12-13 min, B 2-3 min -> A; rows 10:00..13:30 [950, 4750, 4750, 4750, 4750, 4750, 4750, 4750, 4750, 4750, 4750, 4750, 4750, 4750, 3800]
+autumn clock change               10 min: quarters 104 with energy 104, each equal True, kWh 49.400 of ledger 49.400, run s 65520 of 65520
+spring clock change               10 min: quarters 104 with energy 104, each equal True, kWh 49.400 of ledger 49.400, run s 65520 of 65520
+NULL ordinary day                 10 min: quarters 104 with energy 104, each equal True, kWh 49.400 of ledger 49.400, run s 65520 of 65520
+autumn clock change               30 min: quarters 104 with energy 104, each equal True, kWh 49.400 of ledger 49.400, run s 21840 of 21840
+spring clock change               30 min: quarters 104 with energy 104, each equal True, kWh 49.400 of ledger 49.400, run s 21840 of 21840
+NULL ordinary day                 30 min: quarters 104 with energy 104, each equal True, kWh 49.400 of ledger 49.400, run s 21840 of 21840
+autumn clock change              120 min: quarters 104 with energy 104, each equal True, kWh 49.400 of ledger 49.400, run s 5460 of 5460
+spring clock change              120 min: quarters 104 with energy 104, each equal True, kWh 49.400 of ledger 49.400, run s 5460 of 5460
+NULL ordinary day                120 min: quarters 104 with energy 104, each equal True, kWh 49.400 of ledger 49.400, run s 5460 of 5460
+collect, detached : subscribers left 0
+collect, record first made after detach : subscribers left 1
+v12.0.0 room_history files: 29 | read the same by base and prototype: True | kept whole: 15 | a column refused: 14
+update: day_record file before False | loaded True | rows 0
+  file string -> empty ring True
+  file list -> empty ring True
+  file columns null -> empty ring True
+  file huge last -> empty ring True
+  file bool codes -> empty ring True

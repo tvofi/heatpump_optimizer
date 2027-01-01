@@ -1,0 +1,4 @@
+surplus None kW, export None: record 7.6000 ledger 7.6000 over 16 quarters
+surplus 0.8 kW, export 0.3: record 5.3600 ledger 5.3600 over 16 quarters
+surplus 5.0 kW, export 0.3: record 2.2800 ledger 2.2800 over 16 quarters
+surplus 0.8 kW, export -0.1: record 4.0800 ledger 4.0800 over 16 quarters

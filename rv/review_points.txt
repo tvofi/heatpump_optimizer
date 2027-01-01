@@ -1,0 +1,48 @@
+== full two weeks
+full ring, 400 days ahead     1 wrong cycles: 1344 rows, kept 1344, in the two weeks to now after three right cycles 1340
+full ring, 400 days ahead     2 wrong cycles: 1344 rows, kept 1342, in the two weeks to now after three right cycles 1336
+full ring, 400 days ahead    10 wrong cycles: 1344 rows, kept 1326, in the two weeks to now after three right cycles 1304
+full ring, 400 days behind    1 wrong cycles: 1344 rows, kept 1344, in the two weeks to now after three right cycles 1340
+full ring, 400 days behind    2 wrong cycles: 1344 rows, kept 1342, in the two weeks to now after three right cycles 1336
+full ring, 400 days behind   10 wrong cycles: 1344 rows, kept 1326, in the two weeks to now after three right cycles 1304
+full ring, 6 h behind         1 wrong cycles: 1344 rows, kept 1344, in the two weeks to now after three right cycles 1340
+full ring, 6 h behind         2 wrong cycles: 1344 rows, kept 1344, in the two weeks to now after three right cycles 1338
+full ring, 6 h behind        10 wrong cycles: 1344 rows, kept 1344, in the two weeks to now after three right cycles 1322
+full ring, 1 h ahead          1 wrong cycles: 1344 rows, kept 1338, in the two weeks to now after three right cycles 1344
+full ring, 1 h ahead          2 wrong cycles: 1344 rows, kept 1336, in the two weeks to now after three right cycles 1344
+full ring, 1 h ahead         10 wrong cycles: 1344 rows, kept 1320, in the two weeks to now after three right cycles 1344
+full ring, NULL right         1 wrong cycles: 1344 rows, kept 1342, in the two weeks to now after three right cycles 1344
+full ring, NULL right         2 wrong cycles: 1344 rows, kept 1340, in the two weeks to now after three right cycles 1344
+full ring, NULL right        10 wrong cycles: 1344 rows, kept 1324, in the two weeks to now after three right cycles 1344
+== the clock is wrong for two or more cycles
+400 days ahead, price always known (fixed price)           rows before 192, after 2 cycles on the wrong clock 194, three right cycles later 198
+400 days ahead, no price there (spot)                      rows before 192, after 2 cycles on the wrong clock 194, three right cycles later 198
+400 days behind, price always known (fixed price)          rows before 192, after 2 cycles on the wrong clock 194, three right cycles later 198
+400 days behind, no price there (spot)                     rows before 192, after 2 cycles on the wrong clock 194, three right cycles later 198
+6 h behind, price always known (fixed price)               rows before 192, after 2 cycles on the wrong clock 192, three right cycles later 196
+6 h behind, no price there (spot)                          rows before 192, after 2 cycles on the wrong clock 192, three right cycles later 196
+NULL right clock                                           rows before 192, after 2 cycles on the wrong clock 196, three right cycles later 202
+NULL one wrong cycle                                       rows before 192, after 1 cycles on the wrong clock 192, three right cycles later 196
+== share of quarters with a value, two days, room/outdoor/tank against space
+interval  10 min: {'space': '192/192', 'room': '192/192', 'outdoor': '192/192', 'tank': '192/192'}
+interval  15 min: {'space': '192/192', 'room': '192/192', 'outdoor': '192/192', 'tank': '192/192'}
+interval  30 min: {'space': '192/192', 'room': '192/192', 'outdoor': '192/192', 'tank': '192/192'}
+interval  60 min: {'space': '192/192', 'room': '192/192', 'outdoor': '192/192', 'tank': '192/192'}
+interval 120 min: {'space': '192/192', 'room': '192/192', 'outdoor': '192/192', 'tank': '192/192'}
+== the action that held a quarter longest, cut by a cycle
+A held 9 min, B 6 min, cycles at (): recorded A
+A held 9 min, B 6 min, cycles at (4,): recorded A
+A held 9 min, B 6 min, cycles at (3, 6): recorded A
+== one fault inside the record
+fault in None: {'total_energy_kwh': 0.95, 'total_cost': 1.377} | nothing raised | start counter told True | action adopted True | next prediction opened True
+fault in note_settled: {'total_energy_kwh': 0.95, 'total_cost': 1.377} | nothing raised | start counter told True | action adopted True | next prediction opened True
+fault in note_action: {'total_energy_kwh': 0.95, 'total_cost': 1.377} | cycle step raised, inside its fence;  | start counter told True | action adopted True | next prediction opened True
+fault in note_run: {'total_energy_kwh': 0.95, 'total_cost': 1.377} | nothing raised | start counter told True | action adopted True | next prediction opened True
+fault in take: {'total_energy_kwh': 0.95, 'total_cost': 1.377} | nothing raised | start counter told True | action adopted True | next prediction opened True
+fault in _settle: {'total_energy_kwh': 0.95, 'total_cost': 1.377} | nothing raised | start counter told True | action adopted True | next prediction opened True
+== one fault, then whole cycles: kWh booked over 3 h of 1.9 kW (5.7 is right)
+NULL no fault 5.7
+fault in the second of six cycles 5.7
+== debug bundle
+store_keys names the day record: True | and room_history: True
+the store document on disk carries columns: True
