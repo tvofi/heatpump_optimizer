@@ -846,33 +846,22 @@
    "step": "D6.M2",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4477,
-   "examined": 4429,
+   "examined": 4458,
    "not_reached": [
-    "sv.json config/step/building_extras: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json config/step/device_prefill: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json config/step/thermal: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json config/step/user_sensors: 10 claim rows unverifiable in LEDGER.tsv",
-    "sv.json config/step/zones: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/dhw_legionella_overdue: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/dhw_legionella_overdue_never: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/pump_mode_cooling_cool: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/pump_mode_cooling_cooldhw: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/setup_check_building: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/setup_check_outlet_limit: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/assistant: 3 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/away: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/building: 2 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/building_preset: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/comfort: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/entities: 5 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/entities_pump: 6 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/grid: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/grid_connection: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/heat_curve: 3 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/modbus_prefill: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/thermal_model: 1 claim rows unverifiable in LEDGER.tsv",
-    "docs/dashboard-card.md#2ac117be6b (line 414)",
-    "docs/dashboard-card.md#8cfc41368c (line 913)"
+    "config/step/building_extras/data_description/heat_pump_cop_nominal: 3 units undecided, two web searches gave 4 to 5 for ground source and no source for 3 to 4 for air to water",
+    "config/step/device_prefill/description: 2 units undecided, the vendor register table was searched for and not found",
+    "options/step/entities/sections/indoor/data_description/flow_min_lift_k: 1 unit undecided, the sentence states an assumption about other makers' controllers; two searches found nothing on it",
+    "options/step/entities/sections/indoor/data_description/space_setpoint_power_feedback: 1 unit undecided, the controller interface's documents are on GitHub, which this dimension does not read; PyPI luxtronik 0.3.14 does not hold them",
+    "options/step/entities/sections/indoor/data_description/space_setpoint_low_limit_entity: 1 unit undecided, the named integration is on GitHub, which this dimension does not read, and not on PyPI",
+    "options/step/entities/sections/indoor/data_description/space_setpoint_high_limit_entity: 1 unit undecided, the named integration is on GitHub, which this dimension does not read, and not on PyPI",
+    "options/step/comfort/sections/mold/data_description/thermal_bridge_frsi: 1 unit undecided, two searches found 0.75 as a British value and no Swedish source; boverket.se cannot be reached from here",
+    "options/step/building/sections/combi/data_description/combi_dhw_effectiveness: 2 units undecided, five makers' manuals searched: limits of 60, 65 and 70 by water hardness, or only for the hot-water side",
+    "options/step/heat_curve/data_description/heat_curve_persistent_min_dwell_minutes: 1 unit undecided, the sentence rests on a forum post it does not name; not found",
+    "options/step/grid/data_description/peak_tariff_peaks_averaged: 1 unit undecided, ten companies named in three searches: four average three hours, two five, one two, three one; no count of all companies found",
+    "options/step/away/description: 1 unit undecided, ranks one saving above every other a heating system can give; no finite list to test",
+    "options/step/entities_pump/data_description/mode_leg_heat_min_minutes: 1 unit undecided, a protection inside some pumps; a search and the Home Assistant package name none",
+    "options/step/grid_connection/data_description/main_fuse_phases: 1 unit undecided, only forum posts found, no statistic",
+    "issues/pump_mode_cooling_cool/description: 2 units undecided, a search found pumps that change mode after a power cut, none that stays in cooling"
    ],
    "redispatched": [
     {
@@ -3688,7 +3677,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py: 2705 claim units true, 43 false, 48 undecided. Known open in these files: D6-s8-01 (sv.json) and D6-s1-96 (card document); their entries name no sentence, so whether one still reproduces could not be tested by name."
+   "evidence": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py: 2734 claim units true, 43 false, 19 undecided. Known open in these files: D6-s8-01 (sv.json) and D6-s1-96 (card document); their entries name no sentence, so whether one still reproduces could not be tested by name."
   },
   {
    "step": "D6.M3",
@@ -3708,11 +3697,11 @@
  "unfinished": [
   {
    "step": "D6.M2",
-   "what": "28 distinct claims (48 units) stay undecided after a search or a run was tried: they speak of other makers' pumps and controllers, cloud services, an iPhone, tariffs and building rules. The ledger row of each names the obstacle. boverket.se could not be reached; two integrations are documented only on GitHub, which this dimension does not read."
+   "what": "14 distinct claims (19 units) stay undecided after a search or a run was tried: they speak of other makers' pumps and controllers, cloud services, an iPhone, tariffs and building rules. The ledger row of each names the obstacle. boverket.se could not be reached; two integrations are documented only on GitHub, which this dimension does not read."
   },
   {
    "step": "D6.M2",
-   "what": "Of the 2086 distinct true claims, 55 rest on a probe that runs or reads the thing itself, 28 on a recorded outside fact or longer run (sources.json) and 2003 on the deciding statement named in evidence.tsv, which claims.py finds in executable code. Helper agents located most of those statements and the seat judged from their notes; it did not read each one. The harness shows that the statement is there, not that the whole sentence follows from it."
+   "what": "Of the 2100 distinct true claims, 57 rest on a probe that runs or reads the thing itself, 38 on a recorded outside fact or longer run (sources.json) and 2005 on the deciding statement named in evidence.tsv, which claims.py finds in executable code. Helper agents located most of those statements and the seat judged from their notes; it did not read each one. The harness shows that the statement is there, not that the whole sentence follows from it."
   },
   {
    "step": "D6.M2",
@@ -3865,7 +3854,7 @@
   {
    "claim": "Every text unit of the two files has a ledger row, and a planted false row is refused",
    "command": "python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s8/LEDGER.tsv --plant --seat D6-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
-   "value": "units=4477 rows=4477 claims=2796 true=2705 false=43 stale=0 unverifiable=48 unrowed=0 orphan=0 malformed=0 plant_refused=1, exit 0"
+   "value": "units=4477 rows=4477 claims=2796 true=2734 false=43 stale=0 unverifiable=19 unrowed=0 orphan=0 malformed=0 plant_refused=1, exit 0"
   },
   {
    "claim": "No true row has lost the executable statement it names; comments and docstrings do not count",
@@ -3908,9 +3897,9 @@
    "value": "comfort weight -82.2 to +0.1; a hot water window +16.4 to +49.3; wood +231.8 to +352.2, one sign; the same window sent back 0.0 at every hour"
   },
   {
-   "claim": "The physical statements of the setup texts hold in the model (20 runs: heat store, loss, slab, tank, night setting, interval, drift)",
+   "claim": "The physical statements of the setup texts hold in the model (22 runs: heat store, loss, slab, tank, night setting, interval, drift)",
    "command": "PYTHONPATH=tests/hastub:tests:custom_components:dev/audit/harnesses python3 dev/audit/rounds/round13/D6/s8/runs.py",
-   "value": "20 of 20 move as the texts say; for example 0.25 kW/K at 20 K difference is 5.00 kW"
+   "value": "22 of 22 move as the texts say; for example 0.25 kW/K at 20 K difference is 5.00 kW"
   },
   {
    "claim": "The enlarged view has room for every idle reason; a small card drops them (card document)",
