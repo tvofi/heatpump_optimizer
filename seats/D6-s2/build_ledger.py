@@ -12,7 +12,7 @@ ext = re.compile(r'physic|market|judg|external|behaviour|claim|\bfact|figures|ra
 clean = lambda s: ' '.join(str(s).replace('\t', ' ').split())
 
 def main():
-    units = tsv(sys.argv[1]); paths = {i: p for i, p, _ in U.string_units()}
+    units = tsv(sys.argv[1]); paths = {i: p for i, p, _ in U.string_units()}; full = {i: t for i, _, t in U.string_units()}
     ev = {}
     for f in sorted(glob.glob(D + '/evidence/b*.tsv')):
         for r in K.rows(f): ev[r[0]] = (*r[1:], os.path.basename(f))
@@ -28,8 +28,7 @@ def main():
     for uid, line, kind, text in units:
         path, h = uid.split('#'); p = paths.get(uid); key = None
         if p is not None:
-            key = next((k for k in first[(U.is_label(p), ' '.join(text.split()))] if k in ev), None) if (U.is_label(p), ' '.join(text.split())) in first else None
-            scoped = [k for k in (h, key) if k and f"{'/'.join(p)}" ]
+            key = next((k for k in first[(U.is_label(p), full[uid])] if k in ev), None)
         else:
             b = path.split('/')[-1]; cand = f'{b}#{h}'; base = f"{b}#{h.split('.')[0]}"
             key = cand if cand in ev else base if base in ev else None

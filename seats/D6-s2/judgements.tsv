@@ -33,3 +33,8 @@ make_model_figures.py#17203ac0cc	true	The curve is normalised per kWh injected.
 make_model_figures.py#ef861af009	true	The planner the figure draws (the LP) has no cap; only the greedy fallback has.
 43a272927f	true	A diagnostic insight into the forecast; it does not name the plan.
 67ae66d80d	true	The other states have their own reasons in the same list.
+68af2f59d4	true	A short rule name; the finding text says "water, or different air".
+7bc317dae6	true	A title; its description says "different water, or different air".
+a480a26800	true	The title heads all variants of the comfort page's contradictions.
+430a992586	true	The description names the store and says "that part of what it had learned".
+0fcf549c47	true	A label; the field's help text carries the false statement and is rowed there.

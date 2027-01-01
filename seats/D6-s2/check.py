@@ -37,8 +37,10 @@ def where(ref):
 def verify(ref, quote):
     f = where(ref)
     if not f: return 'nofile'
-    q = ''.join(quote.split())
-    if len(q) < 8: return 'short'
+    q = ''.join(quote.split('  #')[0].split())
+    if len(q) < 8:  # a one-word value: it must stand on the very line named
+        n = ref.split(':')[-1]; L = open(f, encoding='utf-8').read().split('\n')
+        return 'live' if q and n.isdigit() and q in ''.join(L[int(n) - 1].split('#')[0].split()) else 'short'
     return 'live' if q in live(f) else 'absent'
 
 def rows(path):

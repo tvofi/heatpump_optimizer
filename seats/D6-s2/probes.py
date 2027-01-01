@@ -161,8 +161,53 @@ def stale_setup_screens():
              '06-prefill-result': ('device_prefill', "Read from the pump's DHW normal setpoint register (0194H), times 0.1."),
              '07-wizard-temperatures': ('temperature', 'Priced the same way as the minimum, and just as firm at any real price.')}
     stale = [k for k, (st, t) in SHOWN.items() if t not in norm(T[st]).replace('\\"', '"')]
-    print('note sentence gone from the product:', stale); out('setup_screens_with_a_sentence_gone', len(stale)); out('setup_screens_still_matching', len(SHOWN) - len(stale))
+    print('note sentence gone from the product:', stale)
+    NOW = {'04-quick-setup': 'An answer that a sensor you chose already gives is switched on', '06-prefill-result': "Suggested from the device's hot water set-point entity", '07-wizard-temperatures': 'Priced less firmly than the minimum'}
+    out('setup_screens_with_a_sentence_gone_perturbed_current_wording', sum(NOW.get(k, t) not in norm(T[st]) for k, (st, t) in SHOWN.items() if k in stale))
+    out('setup_screens_with_a_sentence_gone', len(stale)); out('setup_screens_still_matching', len(SHOWN) - len(stale))
     out('02_switch_help_ends_with_restore_sentence_now', int('it is turned back on when Home Assistant stops' in norm(T['user_sensors'])))
+
+@probe
+def soft_floors():
+    """make_model_figures.py 'guaranteed inside a frame'; make_readme_figures.py 'subject to comfort floor'."""
+    import numpy as np, probes_b as B
+    from heatpump_optimizer.coordinator import ForecastArrays
+    def run(pmax):
+        c = B._coord(heat_pump_max_power=pmax, heat_pump_min_power=0.5, dhw_enabled=True, dhw_tank_volume=300.0, house_heat_loss_coefficient=0.3)
+        z = np.zeros(96); c._ctx._current_state.dhw_temperature = 20.0
+        r = B._opt(c).optimize(inputs=c._solve_record(B.NOW, ForecastArrays(np.full(96, 1.0), np.full(96, -15.0), z, z, z, np.ones(96, dtype=bool), z)).inputs)
+        keys = [k for k in vars(r) if 'temp' in k]; dhw = next((getattr(r, k) for k in keys if 'dhw' in k and getattr(r, k)), None); room = next(getattr(r, k) for k in keys if ('room' in k or 'indoor' in k or 'predicted' in k) and 'dhw' not in k and getattr(r, k))
+        h = (12 + np.arange(len(dhw)) * 0.25) % 24; inside = (h >= 17) & (h < 22)
+        return round(float(np.min(np.array(dhw)[inside])), 1), round(float(np.min(room)), 1), c
+    lo = run(1.0); hi = run(9.0)
+    out('tank_min_inside_frame_1kW_pump', lo[0], 'C (minimum 45)'); out('tank_min_inside_frame_perturbed_9kW_pump', hi[0], 'C')
+    out('room_min_1kW_pump', lo[1], 'C (floor 18.5)'); out('room_min_perturbed_9kW_pump', hi[1], 'C')
+
+@probe
+def service_wood_price():
+    """services.yaml simulate_plan.wood_price_sek_m3: selector 1 to 10000."""
+    from heatpump_optimizer import services as V
+    n = 0
+    for v in (0, 20000, 50000):
+        try: V.SERVICE_SCHEMA_SIMULATE_PLAN({'wood_price_sek_m3': v}); n += 1
+        except Exception as e: print('note', v, repr(e)[:80])
+    out('prices_outside_the_selector_the_action_accepts', n, 'of 3')
+    import voluptuous as vol
+    tight = V.SERVICE_SCHEMA_SIMULATE_PLAN; inner = tight if hasattr(tight, 'schema') and isinstance(tight.schema, dict) else None
+    sch = vol.Schema({**inner.schema, vol.Optional('wood_price_sek_m3'): vol.All(vol.Coerce(float), vol.Range(1, 10000))}); k = 0
+    for v in (0, 20000, 50000):
+        try: sch({'wood_price_sek_m3': v}); k += 1
+        except vol.Invalid: pass
+    out('prices_accepted_perturbed_schema_1_to_10000', k, 'of 3')
+
+@probe
+def solar_paint_order():
+    """make_card_figures.mjs 'Solar irradiance, a relative curve behind the price': order of the two paths in the drawn figure."""
+    import re  # HPO_ANATOMY_SVG: the figure drawn by a card that paints its series in reverse (perturbation)
+    t = open(os.environ.get('HPO_ANATOMY_SVG', 'docs/img/card/chart-anatomy.svg')).read(); ps = re.findall(r'<path[^>]*>', t)
+    dash = [i for i, p in enumerate(ps) if 'dasharray' in p]; print('note', [p[:110] for p in ps[:4]])
+    key = [re.search(r'data-key="(\w+)"', p) for p in ps]; key = [k and k[1] for k in key]
+    out('solar_painted_after_price', int(key.index('solar') > key.index('price')), 'flag')
 
 if __name__ == '__main__':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

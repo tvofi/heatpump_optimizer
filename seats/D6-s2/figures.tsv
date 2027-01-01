@@ -1,0 +1,58 @@
+docs/img/model/dhw-demand-windows.svg	python3 docs/img/model/make_model_figures.py (scratch copy), cmp	regenerated file identical byte for byte	true	
+docs/img/model/dhw-store-decay.svg	python3 docs/img/model/make_model_figures.py (scratch copy), cmp	regenerated file identical byte for byte	true	
+docs/img/model/marginal-cop.svg	python3 docs/img/model/make_model_figures.py (scratch copy), cmp	regenerated file identical byte for byte	true	
+docs/img/model/hydronic-coil.svg	node dev/audit/rounds/round13/D6/s2/black_figure.cjs	near-black pixels 0.0 percent	true	
+docs/img/model/hydronic-two-tank.svg	node dev/audit/rounds/round13/D6/s2/black_figure.cjs	near-black pixels 0.0 percent	true	
+docs/img/model/hydronic-single-buffer.svg	node dev/audit/rounds/round13/D6/s2/black_figure.cjs	near-black pixels 58.1 percent; classes without a rule 21 of 21	false	The figure shows black boxes: its style block defines none of its classes.
+docs/img/model/card-dhw-band-weekly.png	node docs/img/model/make_card_weekly_figure.mjs (scratch copy), read by eye	same series, labels and panels; plan total 41.5 against 41.6 kWh	true	
+docs/img/card/chart-anatomy.svg	node docs/img/card/make_card_figures.mjs (scratch copy), text compare	every caption identical; curves differ by the solver run	true	
+docs/img/card/chart-dashed-lines.svg	node docs/img/card/make_card_figures.mjs (scratch copy), text compare	every caption identical; curves differ by the solver run	true	
+docs/img/card/options-hot-water-by-day.png	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_screenshot	1 sentence of the page missing in the picture	stale	The page now ends the first help text with "Emptied, the times are learned from your use."
+docs/img/setup/02-optional-sensors.png	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_setup_screens	sentence shown is no longer in the page	stale	The switch help now ends with when the pump is turned back on.
+docs/img/setup/04-quick-setup.png	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_setup_screens	sentence shown is no longer in the page	stale	The page text and both wood answers were rewritten; a throttling valve is no longer required for the furnace.
+docs/img/setup/06-prefill-result.png	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_setup_screens	sentence shown is no longer in the page	stale	The help texts shown belong to the register page, not to a chosen device.
+docs/img/setup/07-wizard-temperatures.png	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_setup_screens	sentence shown is no longer in the page	stale	The maximum is now priced less firmly than the minimum, and a night-time drop field was added.
+docs/img/setup/01-first-screen.png	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_setup_screens	sentence shown is in the page; all texts read by eye match	true	
+docs/img/setup/03-menu.png	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_setup_screens	sentence shown is in the page; all texts read by eye match	true	
+docs/img/setup/05-prefill-offer.png	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_setup_screens	sentence shown is in the page; all texts read by eye match	true	
+docs/img/setup/08-setup-overview.png	read by eye	title and description match; the body is generated for one house	unverifiable	The house behind the picture is not recorded, so its summary cannot be generated again.
+docs/img/card/card-plan-chart.png	read by eye against www/heatpump-optimizer-card.js	tiles, series, lanes and folds are the ones the card draws	true	
+docs/img/card/process-card-picker.png	read by eye against www/heatpump-optimizer-card.js	both card names as registered in window.customCards	true	
+docs/img/brand/coffee.svg	read by eye	brand mark, no statement about the product	true	
+docs/img/brand/lockup-inline-dark.svg	read by eye	brand mark, no statement about the product	true	
+docs/img/brand/lockup-inline-light.svg	read by eye	brand mark, no statement about the product	true	
+docs/img/brand/lockup-stacked-dark.svg	read by eye	brand mark, no statement about the product	true	
+docs/img/brand/lockup-stacked-light.svg	read by eye	brand mark, no statement about the product	true	
+docs/img/brand/mark-dark.svg	read by eye	brand mark, no statement about the product	true	
+docs/img/brand/mark-light.svg	read by eye	brand mark, no statement about the product	true	
+docs/img/brand/tile-dark.svg	read by eye	brand mark, no statement about the product	true	
+docs/img/brand/tile-light.svg	read by eye	brand mark, no statement about the product	true	
+docs/img/card/advisor-dark.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/advisor-light.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/health-dark.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/health-light.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/plan-dark.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/plan-light.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/plan-why-dark.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/plan-why-light.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/process-card-dark.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/process-card-light.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/process-valves-dark.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/process-valves-light.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/savings-dark.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/savings-light.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/setup-dark.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/setup-light.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/tile-dark.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/card/tile-light.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
+docs/img/readme/banner.png	HPO_FONTS=<fonts> python3 docs/img/readme/make_readme_figures.py	five font files are not on this box	unverifiable	Needs Outfit, Instrument Sans and JetBrains Mono; the strings it draws are rowed under make_readme_figures.py.
+docs/img/readme/banner.svg	HPO_FONTS=<fonts> python3 docs/img/readme/make_readme_figures.py	five font files are not on this box	unverifiable	Needs Outfit, Instrument Sans and JetBrains Mono; the strings it draws are rowed under make_readme_figures.py.
+docs/img/readme/how-it-works-dark.png	HPO_FONTS=<fonts> python3 docs/img/readme/make_readme_figures.py	five font files are not on this box	unverifiable	Needs Outfit, Instrument Sans and JetBrains Mono; the strings it draws are rowed under make_readme_figures.py.
+docs/img/readme/how-it-works-dark.svg	HPO_FONTS=<fonts> python3 docs/img/readme/make_readme_figures.py	five font files are not on this box	unverifiable	Needs Outfit, Instrument Sans and JetBrains Mono; the strings it draws are rowed under make_readme_figures.py.
+docs/img/readme/how-it-works.png	HPO_FONTS=<fonts> python3 docs/img/readme/make_readme_figures.py	five font files are not on this box	unverifiable	Needs Outfit, Instrument Sans and JetBrains Mono; the strings it draws are rowed under make_readme_figures.py.
+docs/img/readme/how-it-works.svg	HPO_FONTS=<fonts> python3 docs/img/readme/make_readme_figures.py	five font files are not on this box	unverifiable	Needs Outfit, Instrument Sans and JetBrains Mono; the strings it draws are rowed under make_readme_figures.py.
+docs/img/readme/mermaid-how-the-pieces-fit-dark.png	sha256 of the README block and the picture against mermaid_figures.json	both equal the manifest	true	
+docs/img/readme/mermaid-how-the-pieces-fit.png	sha256 of the README block and the picture against mermaid_figures.json	both equal the manifest	true	
+docs/img/readme/mermaid-setup-flow-dark.png	sha256 of the README block and the picture against mermaid_figures.json	both equal the manifest	true	
+docs/img/readme/mermaid-setup-flow.png	sha256 of the README block and the picture against mermaid_figures.json	both equal the manifest	true	
+docs/img/readme/render.mjs	read	renders SVG to PNG, no user text	true	
