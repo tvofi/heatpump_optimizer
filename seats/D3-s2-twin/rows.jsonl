@@ -202,3 +202,9 @@
 {"site": "custom_components/heatpump_optimizer/accuracy.py:plan_promise GUARD_OFF f4529abb", "script": "tests/guard_pins.py", "status": "survived", "check": "", "method": "plain", "secs": 44.6, "load": 15.84}
 {"site": "custom_components/heatpump_optimizer/accuracy.py:plan_promise CMP_BOUND f4529abb~2", "script": "tests/guard_pins.py", "status": "survived", "check": "", "method": "plain", "secs": 46.5, "load": 15.86}
 {"site": "custom_components/heatpump_optimizer/accuracy.py:measured_since CMP_BOUND 2450df54", "script": "tests/guard_pins.py", "status": "survived", "check": "", "method": "plain", "secs": 45.6, "load": 15.95}
+{"site": "custom_components/heatpump_optimizer/accuracy.py:plan_promise GUARD_OFF f4529abb", "script": "tests/setup_check.py", "status": "survived", "check": "", "method": "plain", "secs": 64.9, "load": 15.94}
+{"site": "custom_components/heatpump_optimizer/accuracy.py:plan_promise CMP_BOUND f4529abb~2", "script": "tests/setup_check.py", "status": "survived", "check": "", "method": "plain", "secs": 61.6, "load": 15.94}
+{"site": "custom_components/heatpump_optimizer/accuracy.py:measured_since CMP_BOUND 2450df54", "script": "tests/setup_check.py", "status": "survived", "check": "", "method": "plain", "secs": 66.8, "load": 16.03}
+{"site": "custom_components/heatpump_optimizer/accuracy.py:plan_promise CMP_BOUND f4529abb~2", "script": "tests/features_inputs.py", "status": "survived", "check": "", "method": "plain", "secs": 53.5, "load": 16.14}
+{"site": "custom_components/heatpump_optimizer/accuracy.py:plan_promise GUARD_OFF f4529abb", "script": "tests/features_inputs.py", "status": "survived", "check": "", "method": "plain", "secs": 54.3, "load": 16.14}
+{"site": "custom_components/heatpump_optimizer/accuracy.py:measured_since CMP_BOUND 2450df54", "script": "tests/features_inputs.py", "status": "survived", "check": "", "method": "plain", "secs": 54.3, "load": 16.05}
