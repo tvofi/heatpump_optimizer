@@ -44,12 +44,3 @@ Triage survivors (equivalent vs gap vs wrong ledger script), D3.M1/M3/M4/M5, ans
 REPORT.json (dev/audit/config/finding.schema.json), ids D3-sN-71.., check_report.mjs clean, no machine paths,
 under seats/D3-sN-twin/. Known open, do not re-report: D3-s1-01, D3-s3-02..05.
 
-## Numbers at Fri 18:55 UTC
-```
-order 7529 done 46 stale 5 (another script kills 2, follow-up open 3, candidates 0) rate/h 142 hours 0.32 other {'not run': 7389, 'unreached': 12, 'void': 73, 'error': 5, 'timeout': 4}
-nulls 40 red 0 []
-workers 19
-tracebacks 0
-rows 3511
-/dev/sda1       338G   48G  277G  15% /
-```
