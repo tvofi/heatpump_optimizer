@@ -12,7 +12,7 @@ PERTURB --drop SCRIPT leaves one script out: mutants_without_killer rises by exa
 A cell: k = killed; l = the whole script ran green; p = green in the sections driven, others that reach the
 mutant not run (min seconds named in `cap`); u = no section reaches it; d = not drivable in memory; t = hung.
 """
-import collections as C, glob, json, os, sys
+import collections as C, glob, json, os, re, sys
 H = os.path.dirname(os.path.abspath(__file__)); M = H + "/m5_matrix.json"
 
 
@@ -52,8 +52,8 @@ def build(d):
             c = "k" if i in kill else "u" if not hit else odd.get(i) or ("l" if hit <= live[i] else "p" if live[i] else None)
             if c and o.get(i) not in ("k", "l"): o[i] = c
     for v in json.load(open(H + "/verdicts.json")):  # part 1's first kill, one script per mutant
-        sc = (v.get("by") or "").split(".py::")[0]
-        if sc.startswith("tests/") and v["verdict"] == "killed": out.setdefault(sc[6:], {})[v["i"]] = "k"
+        sc = re.match(r"tests/(\w+)\.py", v.get("by") or "")
+        if sc and v["verdict"] == "killed": out.setdefault(sc[1], {})[v["i"]] = "k"
     json.dump({s: {str(i): c for i, c in sorted(o.items())} for s, o in sorted(out.items())}, open(M, "w"), separators=(",", ":"))
 
 
