@@ -95,4 +95,14 @@ probe("lane_aria", L("slots.lane_aria").includes("Press Enter to add a slot"), `
   probe("debug_row", a.debug && u.debug, `the Debug collection row is drawn: ${say("debug")}`);
   probe("assign_button", a.assign && u.assign, `the checklist's Assign button is drawn: ${say("assign")}`);
 }
+// Health: the lower floor's sentence, with heat loss learned at 1.20 and the lower floor at ratio 1.10 of it.
+{
+  const model = { "sensor.heat_pump_optimizer_learning_model_status": { state: "learned", last_updated: "t1", attributes: {
+    heat_loss_w_per_k: 142, heat_loss: { scale: 1.2, samples: 21, learned: true }, lower_floor: { ratio: 1.1, samples: 12, learned: true } } } };
+  const c = buildCard(Card, plan({ more: model }), {}, { config: { state: "RUNNING" } });
+  const html = g("healthModelHtml(__v)", c.plan);
+  const row = (html.split('<div class="health-row').find((r) => r.includes('data-model-row="lower"')) || "").replace(/^[^>]*>/, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const pcts = [...row.matchAll(/(\d+) %/g)].map((m) => Number(m[1]));
+  probe("health_own_figure", pcts.length > 0 && pcts.every((p) => [20, 120, 10, 110].includes(p)), row || "no lower floor row");
+}
 process.exit(0);

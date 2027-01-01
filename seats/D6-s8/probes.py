@@ -174,3 +174,42 @@ def savings_between_runs():
     finally:
         dt_util.freeze(None); dt_util.DEFAULT_TIME_ZONE = zone
     return got[0] is not None and got[1] is None, f"solve refused: {why}; predicted savings after the run {got[0]}, 20 min later {got[1]}"
+
+
+@lru_cache(None)
+def _runs():
+    """Every model run of runs.py, in four processes."""
+    import os, runs
+    env = {**os.environ, "PYTHONPATH": "tests/hastub:tests:custom_components:dev/audit/harnesses"}
+    jobs = [subprocess.Popen([sys.executable, str(HERE / "runs.py"), *runs.NAMES[i::4]], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for i in range(4)]
+    out = {}
+    for j in jobs:
+        text, err = j.communicate()
+        if j.returncode: raise RuntimeError(err[-800:])
+        out.update({l.split("\t")[1]: json.loads(l.split("\t")[2]) for l in text.splitlines() if l.startswith("RUN\t")})
+    return out
+
+
+def run(name): return tuple(_runs()[name])
+
+
+def page(fn, *args):
+    import pages
+    return getattr(pages, fn)(*args)
+
+
+def source(key):
+    """A fact outside this tree, or a longer run: read or run once by the seat, recorded with where and how."""
+    s = json.loads((HERE / "sources.json").read_text(encoding="utf-8"))[key]
+    return s["holds"], f"recorded ({s['how']}): {s['found']}"
+
+
+def ha_yaml():
+    """The document's YAML-mode example through Home Assistant's own schema. HA_PYTHON names an interpreter with the homeassistant package."""
+    import os, re, yaml
+    block = next(b for b in re.findall(r"```yaml\n(.*?)```", Path("docs/dashboard-card.md").read_text(encoding="utf-8"), re.S) if "lovelace:" in b)
+    py = os.environ.get("HA_PYTHON")
+    if not py: return source("ha_yaml")
+    code = "import json,sys; from homeassistant.const import __version__ as v; from homeassistant.components import lovelace as l; c = l.CONFIG_SCHEMA(json.loads(sys.argv[1]))['lovelace']; print(json.dumps([v, c['resource_mode']]))"
+    v, mode = json.loads(subprocess.run([py, "-I", "-c", code, json.dumps(yaml.safe_load(block))], capture_output=True, text=True, check=True).stdout.splitlines()[-1])
+    return mode == "yaml", f"Home Assistant {v} takes the example as resource_mode {mode!r}: resources listed in YAML load only with 'yaml'"

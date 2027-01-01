@@ -2,11 +2,11 @@
  "dimension": "D6",
  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
  "report_path": "dev/audit/rounds/round13/D6/s8/REPORT.md",
- "exposure": "docs/dashboard-card.md had to be read in full, as it is one of the two cells. No earlier round's findings, register or GitHub record was read, beyond the known-open list in the task.",
+ "exposure": "docs/dashboard-card.md had to be read in full, as it is one of the two cells. No earlier round's findings, register or GitHub record was read, beyond the known-open list in the task. One web search for a heat pump controller returned a summary with text from a pull request of this repository and from other GitHub pages; it was not opened and decided no row.",
  "coverage": [
   {
    "step": "D6.M1",
-   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s8 --repo . --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4477,
    "examined": 4477,
    "not_reached": [],
@@ -840,130 +840,39 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "Each unit split into claim or no claim: 2814 claim rows, 1663 no-claim rows (3741 units in sv.json, 736 in the card document). Redispatched items: C253 to C300 and C635 name only my two files and were examined. C197, C878, C881, C885, C890, C894 and C896 also name files or work outside them and are not_reached as whole items; their parts in my files are in LEDGER.tsv. All others name files that are not my cells."
+   "evidence": "Each unit split into claim or no claim: 2796 claim rows, 1681 no-claim rows (3741 units in sv.json, 736 in the card document). Redispatched items: C253 to C300 and C635 name only my two files and were examined. C197, C878, C881, C885, C890, C894 and C896 also name files or work outside them and are not_reached as whole items; their parts in my files are in LEDGER.tsv. All others name files that are not my cells."
   },
   {
    "step": "D6.M2",
-   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s8 --repo . --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4477,
-   "examined": 4257,
+   "examined": 4429,
    "not_reached": [
-    "sv.json config/step/building_describe: 3 claim rows unverifiable in LEDGER.tsv",
-    "sv.json config/step/building_extras: 2 claim rows unverifiable in LEDGER.tsv",
+    "sv.json config/step/building_extras: 1 claim rows unverifiable in LEDGER.tsv",
     "sv.json config/step/device_prefill: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json config/step/dhw: 5 claim rows unverifiable in LEDGER.tsv",
-    "sv.json config/step/quick_setup: 5 claim rows unverifiable in LEDGER.tsv",
-    "sv.json config/step/temperature: 4 claim rows unverifiable in LEDGER.tsv",
-    "sv.json config/step/thermal: 8 claim rows unverifiable in LEDGER.tsv",
-    "sv.json config/step/user_sensors: 16 claim rows unverifiable in LEDGER.tsv",
-    "sv.json config/step/zones: 2 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/comfort_band_contradiction: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/comfort_band_contradiction_day_outside_band: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/comfort_band_contradiction_day_window_empty: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/comfort_band_contradiction_max_below_target: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/comfort_band_contradiction_min_above_target: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/comfort_band_contradiction_night_above_day: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/comfort_band_contradiction_night_outside_band: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/dhw_legionella_mode_blocked: 1 claim rows unverifiable in LEDGER.tsv",
+    "sv.json config/step/thermal: 1 claim rows unverifiable in LEDGER.tsv",
+    "sv.json config/step/user_sensors: 10 claim rows unverifiable in LEDGER.tsv",
+    "sv.json config/step/zones: 1 claim rows unverifiable in LEDGER.tsv",
     "sv.json issues/dhw_legionella_overdue: 1 claim rows unverifiable in LEDGER.tsv",
     "sv.json issues/dhw_legionella_overdue_never: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/dhw_legionella_unreachable: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/lower_floor_modelled: 2 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/price_currency_mismatch: 1 claim rows unverifiable in LEDGER.tsv",
     "sv.json issues/pump_mode_cooling_cool: 1 claim rows unverifiable in LEDGER.tsv",
     "sv.json issues/pump_mode_cooling_cooldhw: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/scenario_external_offer: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/setup_check_building: 2 claim rows unverifiable in LEDGER.tsv",
+    "sv.json issues/setup_check_building: 1 claim rows unverifiable in LEDGER.tsv",
     "sv.json issues/setup_check_outlet_limit: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/store_version: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json issues/store_version_newer: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/assistant: 13 claim rows unverifiable in LEDGER.tsv",
+    "sv.json options/step/assistant: 3 claim rows unverifiable in LEDGER.tsv",
     "sv.json options/step/away: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/building: 5 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/building_preset: 6 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/comfort: 6 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/entities: 9 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/entities_metering: 2 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/entities_pump: 7 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/grid: 4 claim rows unverifiable in LEDGER.tsv",
+    "sv.json options/step/building: 2 claim rows unverifiable in LEDGER.tsv",
+    "sv.json options/step/building_preset: 1 claim rows unverifiable in LEDGER.tsv",
+    "sv.json options/step/comfort: 1 claim rows unverifiable in LEDGER.tsv",
+    "sv.json options/step/entities: 5 claim rows unverifiable in LEDGER.tsv",
+    "sv.json options/step/entities_pump: 6 claim rows unverifiable in LEDGER.tsv",
+    "sv.json options/step/grid: 1 claim rows unverifiable in LEDGER.tsv",
     "sv.json options/step/grid_connection: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/grid_fees: 1 claim rows unverifiable in LEDGER.tsv",
     "sv.json options/step/heat_curve: 3 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/hot_water: 2 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/hot_water_tank: 2 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/learning: 2 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/learning_features: 1 claim rows unverifiable in LEDGER.tsv",
     "sv.json options/step/modbus_prefill: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/quick_setup: 5 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/solar_pv: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/thermal_model: 8 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/thermal_model_zones: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json options/step/tuning: 1 claim rows unverifiable in LEDGER.tsv",
-    "sv.json services/set_thermal_parameters: 6 claim rows unverifiable in LEDGER.tsv",
-    "docs/dashboard-card.md#9647f54c9b (line 35)",
-    "docs/dashboard-card.md#d6dd961e04 (line 41)",
-    "docs/dashboard-card.md#98216d8c4a (line 141)",
-    "docs/dashboard-card.md#8a1398756b (line 143)",
-    "docs/dashboard-card.md#1557938637 (line 143)",
-    "docs/dashboard-card.md#f550565144 (line 143)",
-    "docs/dashboard-card.md#b3d7095f57 (line 156)",
-    "docs/dashboard-card.md#62a66e4110 (line 182)",
-    "docs/dashboard-card.md#9c2ff0a40b (line 184)",
-    "docs/dashboard-card.md#f9b194cf9b (line 184)",
-    "docs/dashboard-card.md#8137ace28a (line 184)",
-    "docs/dashboard-card.md#3b7b7f6db1 (line 184)",
-    "docs/dashboard-card.md#85d60edf73 (line 184)",
-    "docs/dashboard-card.md#934fe35d93 (line 259)",
-    "docs/dashboard-card.md#3afac2d5e3 (line 264)",
-    "docs/dashboard-card.md#a3aeb2f35e (line 289)",
-    "docs/dashboard-card.md#63dbe87005 (line 337)",
-    "docs/dashboard-card.md#54eb9ecbab (line 358)",
+    "sv.json options/step/thermal_model: 1 claim rows unverifiable in LEDGER.tsv",
     "docs/dashboard-card.md#2ac117be6b (line 414)",
-    "docs/dashboard-card.md#8b52b84e38 (line 482)",
-    "docs/dashboard-card.md#9a94f99993 (line 495)",
-    "docs/dashboard-card.md#b9ae46cb7b (line 495)",
-    "docs/dashboard-card.md#0614d137a0 (line 495)",
-    "docs/dashboard-card.md#9e59ead442 (line 495)",
-    "docs/dashboard-card.md#95fa3074fb (line 495)",
-    "docs/dashboard-card.md#173a35890d (line 517)",
-    "docs/dashboard-card.md#f2f3f22c69 (line 596)",
-    "docs/dashboard-card.md#bef81a2bea (line 617)",
-    "docs/dashboard-card.md#5ad3fde559 (line 627)",
-    "docs/dashboard-card.md#410243ae66 (line 637)",
-    "docs/dashboard-card.md#3c953e1ebc (line 644)",
-    "docs/dashboard-card.md#ecf9d00c71 (line 655)",
-    "docs/dashboard-card.md#b69326d3cd (line 661)",
-    "docs/dashboard-card.md#2c6ff992db (line 704)",
-    "docs/dashboard-card.md#ff29ff1a06 (line 709)",
-    "docs/dashboard-card.md#6768692756 (line 736)",
-    "docs/dashboard-card.md#22d496d742 (line 770)",
-    "docs/dashboard-card.md#738a91de10 (line 775)",
-    "docs/dashboard-card.md#e56a76e75a (line 782)",
-    "docs/dashboard-card.md#8c075a184d (line 788)",
-    "docs/dashboard-card.md#4470db8b22 (line 794)",
-    "docs/dashboard-card.md#a81fd9fafc (line 811)",
-    "docs/dashboard-card.md#3ca145db3d (line 850)",
-    "docs/dashboard-card.md#c72e89495a (line 873)",
-    "docs/dashboard-card.md#5e8f2eab38 (line 885)",
-    "docs/dashboard-card.md#1562bc88fe (line 886)",
-    "docs/dashboard-card.md#e3fe357e77 (line 889)",
-    "docs/dashboard-card.md#1bda10e9b6 (line 891)",
-    "docs/dashboard-card.md#57abcf6f4d (line 891)",
-    "docs/dashboard-card.md#5c42bc3535 (line 893)",
-    "docs/dashboard-card.md#8cfc41368c (line 913)",
-    "docs/dashboard-card.md#132036e091 (line 955)",
-    "docs/dashboard-card.md#72612fada8 (line 977)",
-    "docs/dashboard-card.md#dd03d8edea (line 980)",
-    "docs/dashboard-card.md#a03da2c4a7 (line 984)",
-    "docs/dashboard-card.md#da0e866a51 (line 992)",
-    "docs/dashboard-card.md#542f3c3b5d (line 996)",
-    "docs/dashboard-card.md#545c546b2a (line 1009)",
-    "docs/dashboard-card.md#e9b1f08d0b (line 1042)",
-    "docs/dashboard-card.md#9adb5227d6 (line 1052)",
-    "docs/dashboard-card.md#3c90d317f9 (line 1136)",
-    "docs/dashboard-card.md#aa3dd32b0a (line 1140)",
-    "docs/dashboard-card.md#e498f6a779 (line 1142)",
-    "docs/dashboard-card.md#be1bde62cd (line 1152)"
+    "docs/dashboard-card.md#8cfc41368c (line 913)"
    ],
    "redispatched": [
     {
@@ -3779,11 +3688,11 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py: 2558 claim units true, 36 false, 220 undecided. Known open in these files: D6-s8-01 (sv.json) and D6-s1-96 (card document); their entries name no sentence, so whether one still reproduces could not be tested by name."
+   "evidence": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py: 2705 claim units true, 43 false, 48 undecided. Known open in these files: D6-s8-01 (sv.json) and D6-s1-96 (card document); their entries name no sentence, so whether one still reproduces could not be tested by name."
   },
   {
    "step": "D6.M3",
-   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s8 --repo . --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4477,
    "examined": 4477,
    "not_reached": [],
@@ -3793,17 +3702,21 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s8/LEDGER.tsv --plant --seat D6-s8 --repo . --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 exits 0: no unrowed, orphan or malformed row, and the planted row was refused."
+   "evidence": "python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s8/LEDGER.tsv --plant --seat D6-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 exits 0: no unrowed, orphan or malformed row, and the planted row was refused."
   }
  ],
  "unfinished": [
   {
    "step": "D6.M2",
-   "what": "220 claim units (156 in sv.json, 64 in the card document) stay undecided: physics, products, the market, Home Assistant's own frontend, example YAML, advice, and sizes of figures that no check here measured. LEDGER.tsv gives the reason per row."
+   "what": "28 distinct claims (48 units) stay undecided after a search or a run was tried: they speak of other makers' pumps and controllers, cloud services, an iPhone, tariffs and building rules. The ledger row of each names the obstacle. boverket.se could not be reached; two integrations are documented only on GitHub, which this dimension does not read."
   },
   {
    "step": "D6.M2",
-   "what": "Of the 1989 distinct true claims, 2 rest on a probe that runs production and 1987 on the deciding statement named in evidence.tsv, which claims.py finds in executable code. Helper agents located most of those statements and the seat judged from their notes; it did not read each one. The harness shows that the statement is there, not that the whole sentence follows from it."
+   "what": "Of the 2086 distinct true claims, 55 rest on a probe that runs or reads the thing itself, 28 on a recorded outside fact or longer run (sources.json) and 2003 on the deciding statement named in evidence.tsv, which claims.py finds in executable code. Helper agents located most of those statements and the seat judged from their notes; it did not read each one. The harness shows that the statement is there, not that the whole sentence follows from it."
+  },
+  {
+   "step": "D6.M2",
+   "what": "Facts from the web were taken from search summaries; the pages were not opened. Pictures were read by eye; pages.py compares the captions with that reading and with the file's hash."
   },
   {
    "step": "D6.M2",
@@ -3833,7 +3746,7 @@
     "cpu_or_wall": "count",
     "contention_note": "no other measurement running; a count does not depend on load",
     "tolerance": "exact",
-    "load1": 0.82,
+    "load1": 1.03,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "heatpump_optimizer.thermal_model:InstallCapability.can_duty_cycle",
@@ -3852,8 +3765,8 @@
    ],
    "reproduction_steps": [
     "cd to an export of the baseline",
-    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py (12 and 16 FALSE lines, each with the observed value)",
-    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py --perturb (11 and 15)"
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py (12 and 23 FALSE lines, each with the observed value)",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py --perturb (11 and 22)"
    ],
    "proposed_fix_scope": "Correct the 12 sentences in sv.json. The English source carries the same statement for most of them; correct both together (see leads)."
   },
@@ -3861,28 +3774,28 @@
    "id": "D6-s8-02",
    "scope": "D6-s8",
    "step": "D6.M2",
-   "title": "docs/dashboard-card.md: 16 sentences contradict what the card draws or sends",
+   "title": "docs/dashboard-card.md: 23 sentences contradict the card, its pictures or Home Assistant",
    "severity": "low",
-   "claim": "Sixteen sentences of docs/dashboard-card.md state an order, a label, a condition or a figure that the card or the code behind it contradicts when driven.",
-   "mechanism": "line 53 (a44c253dc1): Planning… is decided before Comfort/Boost and Fallback; the table lists it after them.; line 90 (1a59aec501): The pressed pill keeps its length; Starting… is a note after the pills.; line 237 (95be861122): The savings sensors keep the last run's value between runs.; line 269 (db8a5c0960): The card tests the channel's own draw over 0.05 kW alone; a 0.08 kW step counts as heating.; line 429 (b0cce8e851): The button is labelled Undo my changes.; line 455 (af69e86acd): The label says Press Enter to add or edit a slot.; line 482 (969f5a5166): A wood change's spend is added to the schedule figure.; line 644 (e63f0ffee3): The section is headed More advice.; line 673 (0ad03aac59): The section is headed More advice.; line 690 (0a5f0ca539): Only for an administrator; for any other user the picker does not open.; line 749 (dfdf049a00): The row is drawn for administrators only.; line 754 (9d28f3e05e): The button is drawn for administrators only.; line 796 (b7f6ae7148): Only for an administrator; for any other user the picker does not open.; line 927 (186f0b48f9): The sensor is named only when it is missing, unavailable or unknown.; line 1088 (80e903bf42): Back to automatic also calls clear_manual_plan.; line 1167 (bd8d931fbd): Five series (silent and off windows, the three heat prices) get no chip at all without data. Resembles the known open D6-s1-96 (three descriptions wider or narrower than the card), whose entry names no sentence, so an overlap of up to three cannot be excluded.",
+   "claim": "Twenty-three sentences of docs/dashboard-card.md state an order, a label, a condition, a figure, the content of a picture or a configuration that the card, the picture or Home Assistant contradicts.",
+   "mechanism": "line 53 (a44c253dc1): Planning… is decided before Comfort/Boost and Fallback; the table lists it after them.; line 90 (1a59aec501): The pressed pill keeps its length; Starting… is a note after the pills.; line 143 (1557938637): The Advisor picture is of an older card: its heading reads More advice, once turned on; the shipped card's reads More advice.; line 143 (f550565144): The Advisor pictures and chart-anatomy.svg show texts the shipped card no longer has.; line 237 (95be861122): The savings sensors keep the last run's value between runs.; line 264 (3afac2d5e3): The tooltip in the picture, and the card today, give two reasons: a dearer hour and coasting above the floor. No night run, next heating run, last tank heating or next hot-water run.; line 269 (db8a5c0960): The card tests the channel's own draw over 0.05 kW alone; a 0.08 kW step counts as heating.; line 337 (63dbe87005): The picture ends at the slot lanes; no schedule editor is in it.; line 429 (b0cce8e851): The button is labelled Undo my changes.; line 455 (af69e86acd): The label says Press Enter to add or edit a slot.; line 482 (969f5a5166): A wood change's spend is added to the schedule figure.; line 644 (e63f0ffee3): The section is headed More advice.; line 673 (0ad03aac59): The section is headed More advice.; line 690 (0a5f0ca539): Only for an administrator; for any other user the picker does not open.; line 709 (ff29ff1a06): The card computes figures on this page: the lower floor's per cent is the product of two attributes, and the plan's age limit is three solve intervals.; line 749 (dfdf049a00): The row is drawn for administrators only.; line 754 (9d28f3e05e): The button is drawn for administrators only.; line 782 (e56a76e75a): The drawing shows as black boxes with no readable label: its style block is empty.; line 796 (b7f6ae7148): Only for an administrator; for any other user the picker does not open.; line 927 (186f0b48f9): The sensor is named only when it is missing, unavailable or unknown.; line 984 (a03da2c4a7): Home Assistant 2026.12.4 has removed the mode option and loads YAML resources only with resource_mode: yaml, so the example registers nothing.; line 1088 (80e903bf42): Back to automatic also calls clear_manual_plan.; line 1167 (bd8d931fbd): Five series (silent and off windows, the three heat prices) get no chip at all without data. Resembles the known open D6-s1-96 (three descriptions wider or narrower than the card), whose entry names no sentence, so an overlap of up to three cannot be excluded.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py card",
     "harness_path": "dev/audit/rounds/round13/D6/s8/claims.py",
-    "value": 16,
+    "value": 23,
     "unit": "distinct false sentences",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, x86_64, 4 CPUs, Linux 6.18",
     "cpu_or_wall": "count",
     "contention_note": "no other measurement running; a count does not depend on load",
     "tolerance": "exact",
-    "load1": 0.82,
+    "load1": 1.03,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "www/heatpump-optimizer-card.js:statusPill",
    "perturbation": {
     "change": "statusPill edited in memory so that Planning is decided where the document lists it",
     "expected_direction": "down",
-    "observed_value": 15
+    "observed_value": 22
    },
    "metric_definition": "Distinct claim sentences of the file whose harness check returns false when production is driven or its named text is read at the baseline.",
    "phenomenon_property": "Every sentence of the file states what production does, in every configuration the sentence covers.",
@@ -3894,17 +3807,65 @@
    ],
    "reproduction_steps": [
     "cd to an export of the baseline",
-    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py (12 and 16 FALSE lines, each with the observed value)",
-    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py --perturb (11 and 15)"
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py (12 and 23 FALSE lines, each with the observed value)",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py --perturb (11 and 22)"
    ],
-   "proposed_fix_scope": "Correct the 16 sentences in docs/dashboard-card.md; no code change."
+   "proposed_fix_scope": "Correct the sentences in docs/dashboard-card.md, take the pictures again with tests/card_browser.mjs and make_card_figures.mjs, and use resource_mode: yaml in the example. No code change; the black drawing is D6-s8-03."
+  },
+  {
+   "id": "D6-s8-03",
+   "scope": "D6-s8",
+   "step": "D6.M2",
+   "title": "The single-buffer setup drawing in the card document shows as black boxes",
+   "severity": "low",
+   "claim": "The drawing docs/dashboard-card.md shows as the setup schematic for a single buffer tank is painted by a browser as solid black boxes with no readable label.",
+   "mechanism": "tests/setup_qa_render.mjs cuts the setup page's style rules out of the card source with a pattern that ends at \".setup-pipe.invalid {\". The card now writes \".setup-pipe.invalid, .layout-pipe-paint.invalid {\", so the pattern matches nothing, no error is raised and the file gets an empty style block. The two sibling drawings are older and still styled; drawing them again at the baseline makes them black too. No known open id resembles it.",
+   "evidence": {
+    "command": "node dev/audit/rounds/round13/D6/s8/picture_fill.mjs",
+    "harness_path": "dev/audit/rounds/round13/D6/s8/picture_fill.mjs",
+    "value": 30,
+    "unit": "rect elements painted black",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, x86_64, 4 CPUs, Linux 6.18",
+    "cpu_or_wall": "count",
+    "contention_note": "no other measurement running; a count does not depend on load",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/setup_qa_render.mjs:styleBlock",
+   "perturbation": {
+    "change": "the single-buffer drawing is given, in memory, the style block of hydronic-two-tank.svg",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Rect elements at least 100 units wide in the committed drawing whose computed fill in Chromium is opaque black.",
+   "phenomenon_property": "Every drawing the card document shows is readable, and the renderer stops with an error when it finds no style rules in the card source.",
+   "seam_rule": "node dev/audit/rounds/round13/D6/s8/picture_fill.mjs",
+   "stop_rule_class": "bug",
+   "class_guess": "N-silent-zero",
+   "files": [
+    "docs/img/model/hydronic-single-buffer.svg",
+    "tests/setup_qa_render.mjs"
+   ],
+   "null_control": {
+    "command": "node dev/audit/rounds/round13/D6/s8/picture_fill.mjs",
+    "value": 0,
+    "note": "hydronic-two-tank.svg and hydronic-coil.svg, drawn before the change, in the same run"
+   },
+   "reproduction_steps": [
+    "cd to an export of the baseline",
+    "node dev/audit/rounds/round13/D6/s8/picture_fill.mjs (30, 0, 0; renderer_css_chars=0)",
+    "node dev/audit/rounds/round13/D6/s8/picture_fill.mjs --perturb (0, 0, 0)"
+   ],
+   "proposed_fix_scope": "Make the pattern in tests/setup_qa_render.mjs match the present rule, fail when it matches nothing, and draw the three files again."
   }
  ],
  "non_findings": [
   {
    "claim": "Every text unit of the two files has a ledger row, and a planted false row is refused",
-   "command": "python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s8/LEDGER.tsv --plant --seat D6-s8 --repo . --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
-   "value": "units=4477 rows=4477 claims=2814 true=2558 false=36 stale=0 unverifiable=220 unrowed=0 orphan=0 malformed=0 plant_refused=1, exit 0"
+   "command": "python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s8/LEDGER.tsv --plant --seat D6-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "value": "units=4477 rows=4477 claims=2796 true=2705 false=43 stale=0 unverifiable=48 unrowed=0 orphan=0 malformed=0 plant_refused=1, exit 0"
   },
   {
    "claim": "No true row has lost the executable statement it names; comments and docstrings do not count",
@@ -3933,19 +3894,38 @@
   },
   {
    "claim": "With solar surplus the lower end follows what the plan pays and the average-price end does not (card document)",
-   "command": "dev/audit/harnesses/r10_advisor_steady_bracket.py, pv mode, same way",
+   "command": "dev/audit/harnesses/r10_advisor_steady_seams.py pv",
    "value": "day-1 at 01:00: average-price end -56.0 with and without surplus; own-price end -26.2 without, -14.5 with"
   },
   {
    "claim": "A few degrees on the hot water set-point can read as a saving at one hour and a cost at another (card document)",
-   "command": "dev/audit/harnesses/r10_advisor_steady_bracket.py, pair mode, same way",
+   "command": "dev/audit/harnesses/r10_advisor_steady_seams.py pair",
    "value": "55 to 60: -8.6 a month asked at 01:00, +30.0 at 17:00"
+  },
+  {
+   "claim": "Hour by hour, the two-plan figure moves as the card document says",
+   "command": "dev/audit/harnesses/r11_advisor_measures.py alone, with EndedTask supplied",
+   "value": "comfort weight -82.2 to +0.1; a hot water window +16.4 to +49.3; wood +231.8 to +352.2, one sign; the same window sent back 0.0 at every hour"
+  },
+  {
+   "claim": "The physical statements of the setup texts hold in the model (20 runs: heat store, loss, slab, tank, night setting, interval, drift)",
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components:dev/audit/harnesses python3 dev/audit/rounds/round13/D6/s8/runs.py",
+   "value": "20 of 20 move as the texts say; for example 0.25 kW/K at 20 K difference is 5.00 kW"
+  },
+  {
+   "claim": "The enlarged view has room for every idle reason; a small card drops them (card document)",
+   "command": "HPO_PLANDATA=<plan_view.py payload> node dev/audit/rounds/round13/D6/s8/tooltip_fit.mjs",
+   "value": "0 of 53 steps trimmed at three window sizes; 53 of 53 trimmed on a 400 px card"
   }
  ],
  "harnesses": [
   "dev/audit/rounds/round13/D6/s8/claims.py",
   "dev/audit/rounds/round13/D6/s8/probes.py",
+  "dev/audit/rounds/round13/D6/s8/runs.py",
+  "dev/audit/rounds/round13/D6/s8/pages.py",
   "dev/audit/rounds/round13/D6/s8/card_probes.mjs",
+  "dev/audit/rounds/round13/D6/s8/picture_fill.mjs",
+  "dev/audit/rounds/round13/D6/s8/tooltip_fit.mjs",
   "dev/audit/rounds/round13/D6/s8/forms.py",
   "dev/audit/rounds/round13/D6/s8/worklist.py",
   "dev/audit/rounds/round13/D6/s8/build_ledger.py"

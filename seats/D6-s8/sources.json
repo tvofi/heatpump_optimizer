@@ -1,0 +1,132 @@
+{
+ "ha_yaml": {
+  "holds": false,
+  "how": "schema run with the homeassistant 2026.12.4 package; set HA_PYTHON to run it again",
+  "found": "Home Assistant 2026.12.4 logs \"The 'mode' option has been removed\" and takes the example as resource_mode 'storage'; resources listed in YAML load only with resource_mode 'yaml'"
+ },
+ "ha_unavailable": {
+  "holds": true,
+  "how": "package homeassistant 2026.12.4 or home-assistant-frontend 20261230.1 from PyPI, files read",
+  "found": "helpers/entity.py adds state and extra attributes only when the entity is available"
+ },
+ "ha_mylink": {
+  "holds": true,
+  "how": "package homeassistant 2026.12.4 or home-assistant-frontend 20261230.1 from PyPI, files read",
+  "found": "the frontend's redirect map has paths to an integration page and to starting a config flow, none to an options page; the page label is Devices & services"
+ },
+ "ha_edit": {
+  "holds": true,
+  "how": "package homeassistant 2026.12.4 or home-assistant-frontend 20261230.1 from PyPI, files read",
+  "found": "labels Edit dashboard, Add card, By card, Search cards, Save"
+ },
+ "ha_resources": {
+  "holds": true,
+  "how": "package homeassistant 2026.12.4 or home-assistant-frontend 20261230.1 from PyPI, files read",
+  "found": "the dashboards page's menu opens /config/lovelace/resources; labels Resources, Add resource, JavaScript module"
+ },
+ "ha_yaml_view": {
+  "holds": true,
+  "how": "package homeassistant 2026.12.4 or home-assistant-frontend 20261230.1 from PyPI, files read; card source read",
+  "found": "the card editor's Show code editor view is filled from the config object the visual editor sent; the card deletes options equal to their default before sending"
+ },
+ "ha_marketplace": {
+  "holds": true,
+  "how": "package homeassistant 2026.12.4 or home-assistant-frontend 20261230.1 from PyPI, files read; web search of 2027-01-01, result summary read, page not opened",
+  "found": "homeassistant/components/marketplace exists and names hacs/integration as its legacy; articles date the change to 2026.11"
+ },
+ "ha_no_irradiance": {
+  "holds": true,
+  "how": "package homeassistant 2026.12.4 or home-assistant-frontend 20261230.1 from PyPI, files read",
+  "found": "the weather component's source has no field for irradiance or solar radiation"
+ },
+ "css_container": {
+  "holds": true,
+  "how": "run in Chromium",
+  "found": "an inline box 108 px wide by its text is 0 px wide once container-type is inline-size"
+ },
+ "colours": {
+  "holds": true,
+  "how": "node tests/card.mjs at the baseline, its own checks",
+  "found": "3:1 on light and dark holds for every series; no two series of a panel are the same colour to a deuteranope, protanope or tritanope"
+ },
+ "tooltip": {
+  "holds": true,
+  "how": "tooltip_fit.mjs",
+  "found": "enlarged view at three window sizes: 0 of 53 idle steps trimmed, tallest box 264 px of 410 allowed; 400 px wide card: 53 of 53 trimmed"
+ },
+ "hours_sign": {
+  "holds": true,
+  "how": "r11_advisor_measures.py alone",
+  "found": "comfort weight 5 to 2.5: -82.2 to +0.1 a month over six hours; two quiet-hours rows change sign; largest over smallest 195"
+ },
+ "hours_window": {
+  "holds": true,
+  "how": "r11_advisor_measures.py alone",
+  "found": "dropping the morning window: +16.4 to +49.3, threefold; no windows: -60.6 to -2.5"
+ },
+ "hours_wood": {
+  "holds": true,
+  "how": "r11_advisor_measures.py alone",
+  "found": "40 l of wood: +231.8 to +352.2, one sign, 1.5 times"
+ },
+ "buffer_start": {
+  "holds": true,
+  "how": "r10_advisor_steady_seams.py fields",
+  "found": "two-zone house: the schedule estimate moves 0.15 and 0.24 with the buffer at 30 and 55 degC; other starts 0.00"
+ },
+ "degree_pair": {
+  "holds": true,
+  "how": "r10_advisor_steady_bracket.py, three price days",
+  "found": "average over twelve hours, a degree cooler and warmer: -172.2 and +172.4, -138.4 and +138.5, -40.0 and +40.0; each is averaged over its own solves"
+ },
+ "card517": {
+  "holds": true,
+  "how": "git show v5.1.7",
+  "found": "v5.1.7 card: the temperature slider has max=24 and saves its value; v5.1.7 const.py: warmest acceptable 23.0 by default"
+ },
+ "downgrade": {
+  "holds": true,
+  "how": "git show v7.1.8 and v7.1.9, entry_config.py and const.py",
+  "found": "v7.1.9 added the return choice; v7.1.8 reads any other stored value as the default, indoor"
+ },
+ "glazing": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened: courses.ems.psu.edu, help.sketchup.com",
+  "found": "single clear glass about 0.79, new triple low-e about 0.37 for the window; another table 0.29 to 0.21 for triple low-e"
+ },
+ "quarter_meters": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened: lagen.nu, regeringen.se",
+  "found": "EIFS 2023:1 defines quarter-hour values; the regulator's meter rules ask for 15-minute registration"
+ },
+ "weekday_tariffs": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened",
+  "found": "Oresundskraft and Umea Energi count weekday hours only"
+ },
+ "power_tariffs": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened",
+  "found": "several Swedish grid companies charge by the month's highest hours: Ellevio, Goteborg Energi, Oresundskraft, Umea, Skelleftea"
+ },
+ "day_ahead": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened: nordpoolgroup.com",
+  "found": "day-ahead prices come out at 12:45 CET or later, with notices up to 13:14"
+ },
+ "tibber": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened: community.home-assistant.io",
+  "found": "grid usage fee and metering fee are not in the integration's price; users add them"
+ },
+ "hp_60": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened: byggebolig.no, byggahus.se, tekniq.dk",
+  "found": "examples of heat pumps that stop near 52 to 55 degC and use the immersion heater above"
+ },
+ "shower": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened: byggahus.se",
+  "found": "38 degC is the usual mixer setting, so water at 45 degC is mixed down"
+ }
+}
