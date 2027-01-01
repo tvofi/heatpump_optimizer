@@ -1,7 +1,7 @@
 {
   "id": "r13-find-D3-s1-neon-resume",
-  "state": "claimed",
-  "worker": "cloud-5",
-  "updated_at": "2027-01-01T01:52:40Z",
-  "note": "claimed by cloud-5"
+  "state": "failed",
+  "worker": "cloud-6",
+  "updated_at": "2027-01-01T01:53:50Z",
+  "note": "1d9920234f34eb0b2f44f6191e206117ccea76d5 - blocked: baseline 6a82475ab19a02fbc2d016178f25aeb679d6cdf5 is an orphan report-only tree (no source or runner); 0 of 3270 D3.M2 sites examined; status report pushed to return ref; re-dispatch on a full-source baseline to run the sweep"
 }
