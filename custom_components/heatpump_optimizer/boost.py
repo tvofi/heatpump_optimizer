@@ -38,7 +38,7 @@ from homeassistant.util import dt as dt_util
 
 from . import away as away_mode, solve_gate, work
 from . import hybrid_source
-from . import room_source, rooms
+from . import room_source
 from . import wishes
 from .drift import utc_elapsed_seconds, utc_shift
 from .const import (
@@ -1050,11 +1050,12 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
 
 
 def _space_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> str | None:
-    """Any zone, or listed room, at its own comfort floor less economy's widening ends the block."""
+    """Any zone at its own comfort floor less economy's widening ends the block, and the room at 15 degC whatever the zones say."""
     room_k = RESUME_ROOM_K if resume else 0.0
-    if snap.room_c() is not None and any(
+    room = snap.room_c()
+    if room is not None and any(
             air <= max(ECONOMY_ABSOLUTE_FLOOR, widened_floor(floor, (ECONOMY_MIN_TEMP_WIDENING,))) + SPACE_PUMP_FLOOR_MARGIN_C + room_k
-            for air, floor in coord.floor_rails(now, rooms.readings_of(coord))):
+            for air, floor in (*coord.floor_rails(now), (float(room), ECONOMY_ABSOLUTE_FLOOR))):
         return RELEASE_ROOM
     if _cold_lease is not None and _cold_lease(snap, now, room_k, RESUME_OUTDOOR_K if resume else 0.0):
         return RELEASE_COLD
