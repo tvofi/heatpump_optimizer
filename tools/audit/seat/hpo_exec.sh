@@ -66,15 +66,19 @@ run_self_test() {
     failed=$((failed + 1))
   fi
 
-  out=$(env HPO_SEAT_ID=fixer-tariff-1 HPO_STATE_DIR="$sdir" HPO_REPO="$rdir" /bin/bash "$self" -- echo ran 2>&1)
-  cmd_rc=$?
-  if [ "$cmd_rc" -eq 2 ] && grep -qF "hpo_exec.sh: REFUSE no git name for this seat" <<<"$out" && ! grep -qx ran <<<"$out"; then
-    echo "  ok   refuses an HPO_SEAT_ID that is no id, running nothing"
-    passed=$((passed + 1))
-  else
-    echo "  FAIL refuses an HPO_SEAT_ID that is no id (rc=$cmd_rc out=$out)"
-    failed=$((failed + 1))
-  fi
+  . "$(dirname -- "$self")/seat_name.sh"
+  for want in "no id" absent fails slow; do
+    if [ "$want" = "no id" ]; then set -- HPO_SEAT_ID=fixer-tariff-1; else set -- "HPO_SEATS_PY=$(seat_name_fake "$want" "$td")"; fi
+    out=$(env "$@" HPO_STATE_DIR="$sdir" HPO_REPO="$rdir" /bin/bash "$self" 'echo "ran as $GIT_AUTHOR_NAME|$GIT_COMMITTER_NAME"; exit 7' 2>&1)
+    cmd_rc=$?
+    if [ "$cmd_rc" -eq 7 ] && grep -qx "ran as tvofi|tvofi" <<<"$out" && [ "$(grep -c '^seat name: .* plain name tvofi' <<<"$out")" = 1 ]; then
+      echo "  ok   no hash to give ($want): the command runs as tvofi, and one line says so"
+      passed=$((passed + 1))
+    else
+      echo "  FAIL no hash to give ($want): the command runs as tvofi (rc=$cmd_rc out=$out)"
+      failed=$((failed + 1))
+    fi
+  done
 
   if out=$(env -u HPO_REPO HPO_STATE_DIR="$sdir" HPO_REPO_DIR="$rdir" /bin/bash "$self" -- echo ok-exec 2>&1) \
     && [ "$out" = "ok-exec" ]; then
@@ -123,11 +127,11 @@ elif [ -x "$HPO_BIN/python3" ]; then
 fi
 
 # Identity pin (hpo-git-identity): tvofi numbered noreply, never overridden by stale shell env, with
-# this session's hash behind it (tools/ci/seats.py; an Antigravity seat gives HPO_SEAT_ID)
-WHO=$(python3 -I "$(dirname -- "$0")/../../ci/seats.py" name tvofi) || { echo "hpo_exec.sh: REFUSE no git name for this seat" >&2; exit 2; }
-export GIT_AUTHOR_NAME="$WHO"
+# this session's hash behind it (seat_name.sh; an Antigravity seat gives HPO_SEAT_ID)
+. "$(dirname -- "$0")/seat_name.sh" && seat_name tvofi
+export GIT_AUTHOR_NAME="$SEAT_WHO"
 export GIT_AUTHOR_EMAIL="70032254+tvofi@users.noreply.github.com"
-export GIT_COMMITTER_NAME="$WHO"
+export GIT_COMMITTER_NAME="$SEAT_WHO"
 export GIT_COMMITTER_EMAIL="70032254+tvofi@users.noreply.github.com"
 
 if [ "${1:-}" = "--env-only" ]; then

@@ -18,7 +18,7 @@
 # refused. update_pr.sh now calls ensure_row, which adds the row when the head
 # lacks it and adds nothing when the head carries it, with open_pr.sh's own
 # commit identity and message, because both call commit_row.
-# Sourcing defines functions, ROW_DIR and ROW_SEATS only; it runs nothing.
+# Sourcing defines functions, ROW_DIR and ROW_SEAT_DIR only; it runs nothing.
 ROW_DIR=dev/programme/delivery
 write_row() { # <worktree> <N> <line>; prints the repo-relative path written
   mkdir -p "$1/$ROW_DIR" && printf '%s\n' "$3" > "$1/$ROW_DIR/$2.md" && echo "$ROW_DIR/$2.md"
@@ -27,17 +27,17 @@ row_line() { # <N> <repo> <title> [group] -> the row's one line
   if [ -n "${4:-}" ]; then printf -- '- [#%s](https://github.com/%s/pull/%s) — **open**, %s (%s)' "$1" "$2" "$1" "$3" "$4"
   else printf -- '- [#%s](https://github.com/%s/pull/%s) — **open**, %s' "$1" "$2" "$1" "$3"; fi
 }
-ROW_SEATS=$(cd "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/../../ci/seats.py
-commit_row() { # <worktree> <N> <line>: write, add and commit the row as tvofi and this session's hash (seats.py); prints the path
-  local p who
-  who=$(python3 -I "${HPO_SEATS_PY:-$ROW_SEATS}" name tvofi) || return 1
+ROW_SEAT_DIR=$(cd "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+commit_row() { # <worktree> <N> <line>: write, add and commit the row as tvofi and this session's hash (seat_name.sh); prints the path
+  local p
+  . "$ROW_SEAT_DIR/seat_name.sh" && seat_name tvofi
   p=$(write_row "$1" "$2" "$3") || return 1
   git -C "$1" add "$p" || return 1
   # The committer through the environment and the author through --author: an
   # exported GIT_COMMITTER_NAME beats `-c user.name`, and GIT_AUTHOR_NAME beats
   # it too, so a seat's identity variables cannot re-sign the row.
-  GIT_COMMITTER_NAME=$who GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com git -C "$1" commit -q \
-    --author="$who <70032254+tvofi@users.noreply.github.com>" -m "record: the delivery row for #$2" || return 1
+  GIT_COMMITTER_NAME=$SEAT_WHO GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com git -C "$1" commit -q \
+    --author="$SEAT_WHO <70032254+tvofi@users.noreply.github.com>" -m "record: the delivery row for #$2" || return 1
   echo "$p"
 }
 has_row() { # <worktree> <N>: rc 0 when HEAD carries the row
@@ -81,8 +81,11 @@ delivery_row_self_test() ( # a subshell: the throwaway git environment stays in 
   ck "null control: a head that carries its row gains no commit, and its row file is not rewritten" $?
   ( unset CLAUDE_CODE_SESSION_ID; commit_row "$t/r" 10 row >/dev/null ) && [ "$(git -C "$t/r" log -1 --format='%an|%cn')" = "tvofi|tvofi" ]
   ck "null control: without a session id the row is committed as tvofi" $?
-  ( HPO_SEATS_PY=$t/none commit_row "$t/r" 11 row >/dev/null 2>&1 ); [ $? = 1 ] && ! has_row "$t/r" 11
-  ck "no name, no commit: a seats.py that cannot run stops the row" $?
+  for who in absent fails slow; do
+    ( . "$ROW_SEAT_DIR/seat_name.sh"; HPO_SEATS_PY=$(seat_name_fake $who "$t") commit_row "$t/r" "11$who" row >/dev/null 2> "$t/err" ) && has_row "$t/r" "11$who" \
+      && [ "$(git -C "$t/r" log -1 --format='%an|%cn')" = "tvofi|tvofi" ] && [ "$(grep -c '^seat name: .* plain name tvofi' "$t/err")" = 1 ]
+    ck "with a seats.py that is $who the row is committed as tvofi, and one line says so" $?
+  done
   [ "$(row_line 3 o/r T)" = "- [#3](https://github.com/o/r/pull/3) — **open**, T" ]
   ck "no group writes no empty parentheses" $?
   [ "$(row_line 3 o/r T G)" = "- [#3](https://github.com/o/r/pull/3) — **open**, T (G)" ]

@@ -33,7 +33,10 @@ The reader is any orchestrator or seat resuming cold.
   The hash is of the session's random id and names no person; `tools/ci/seats.py`
   tells by it whether one session wrote and reviewed. Never set the plain name
   over it. Start the relay and the train from a session's shell: they inherit its
-  id, and without one their merges name no session. Check `git log -1 --format='%an <%ae>'` after each commit.
+  id, and without one their merges name no session. A `seat name:` line says no
+  hash could be had and the plain name stands: commit on. With none of the four
+  set, `eval` the hook's `--env-lines`. Check `git log -1 --format='%an <%ae>'`
+  after each commit.
 - **Standing seats**, each on its own contract in `dev/governance/roles/`, all
   sharing the terms in `standing.md`: `standing-merge.md` (operates the train,
   never chooses what merges) and `standing-dispatch.md` (dispatch, relay,
