@@ -10712,15 +10712,16 @@ R.section("R13-HOTFIX-LIVE-1: the power-feedback law does not follow the water u
 from plants import _sc_loop  # noqa: E402
 
 
-def _sp_written(step, reading, draw, *, offset=0.0, last=None, hyst=5.0, since=600, low=0.5, stopped=None, waited=None, **limits):
+def _sp_written(step, reading, draw, *, offset=0.0, last=None, hyst=5.0, since=600, low=0.5, stopped=None, waited=None, age=None, **limits):
     """What the law writes for a pump that has run ``since`` seconds on a ``step`` grid: plan 1 kW, high limit 44; ``last`` is the
-    loop's own last value and ``hyst`` the pump's start hysteresis as read."""
+    loop's own last value and ``hyst`` the pump's start hysteresis as read; the power entity reported ``age`` s ago."""
     c = _af_coord(water=reading, flow_heat_c=45.0, step=step, power_kw=draw, space=[1.0, 1.0], floor_kw=low, p_max=6.0, **limits)
     held = _ca_pa.ArbiterState(offset_k=offset, low_stop=None if stopped is None else _AF_T0 - stopped)
     held.feedback = _ca_pa.FeedbackRun(_AF_T0, reading, _AF_T0, running=True, loop_c=last)
     held.feedback.start, held.feedback.raise_at = _AF_T0 - timedelta(seconds=since), waited and _AF_T0 - waited
     inp = c.arbiter_inputs(draw)
     inp.state.space_start_hysteresis_k = hyst
+    c.hass.states.get(_AF_POW).last_reported = None if age is None else _AF_T0 - timedelta(seconds=age)
     return _ca_pa._feedback(held, inp, _AF_T0, 40.0, True), held
 
 
@@ -10786,9 +10787,13 @@ _sp_unread = [_sp_written(st, rd, 2.5, last=la, hyst=None, stopped=ago)[0] for s
     (1.0, 36.0, 35.0, None), (1.0, 36.1, 35.0, None), (2.0, 36.0, 34.0, None), (2.0, 37.0, 36.0, None),
     (1.0, 36.0, 35.0, timedelta(0)), (1.0, 36.0, 35.0, _sp_day - timedelta(seconds=1)), (1.0, 36.0, 35.0, _sp_day), (1.0, 36.0, 35.0, timedelta(seconds=-1)))] + [
     _sp_written(1.0, 36.0, 2.5, last=35.0, stopped=ago)[0] for ago in (timedelta(0), _sp_day)]
-R.check("#5064: with the hysteresis not read the last value is kept while the water is at most 1 K over it; and for a day after a stop on a kept value, not "
+R.check("#5064: with the hysteresis not read the last value is kept while the water is at most 1 K over it, and on a 2 K step never; and for a day after a stop on a kept value, not "
         "before and not after, the hysteresis read or not, the target rounds up as in the released version",
-        _sp_unread == [35.0, 36.0, 36.0, 36.0, 36.0, 36.0, 35.0, 35.0, 36.0, 35.0], f"{_sp_unread!r}")
+        _sp_unread == [35.0, 36.0, 36.0, 38.0, 36.0, 36.0, 35.0, 35.0, 36.0, 35.0], f"{_sp_unread!r}")
+
+_sp_aged = [_sp_written(1.0, 36.0, 2.5, last=35.0, hyst=h, age=s)[0] for h in (None, 5.0) for s in (0, 120, 121, -121, 300)]
+R.check("#5064: a draw the power entity reported over 2 minutes ago may hide a stop: the target rounds up as in the released version, the hysteresis read or not",
+        _sp_aged == [35.0, 35.0, 36.0, 36.0, 36.0] * 2, f"{_sp_aged!r}")
 
 
 def _sp_stops():

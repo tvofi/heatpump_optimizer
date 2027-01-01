@@ -976,8 +976,11 @@ writes, at every 15-minute plan step:
   coarser than 0.3 K that rounding asks a pump over its level for no less and
   follows the water up, so while the draw is over the level the loop keeps its
   last value as the water rises up to 1 K past it, or up to the heating start
-  hysteresis less 0.5 K where `space_hysteresis_entity` is read (not at all
-  where that hysteresis is no larger than the step or 1 K). In the first
+  hysteresis less 0.5 K where `space_hysteresis_entity` is read. It keeps none
+  where that hysteresis is no larger than the step or 1 K, and none on a step
+  over 1 K where it is not read. This needs a power meter that reports at least
+  every 2 minutes and does not lag: without reports the set-point is rounded up,
+  and with a lag the pump may start more often. In the first
   3 minutes of a run the value is rounded up. A draw at the level or under it
   gets a higher value there after 8 minutes, or at once when it is over 0.3 kW
   under, so that a pump is not written to each minute. So a pump may draw more
