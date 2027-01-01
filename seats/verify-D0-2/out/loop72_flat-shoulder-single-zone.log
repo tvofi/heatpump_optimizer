@@ -1,0 +1,7 @@
+ROW {"arm": "zero72", "cell": "flat/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/24h", "replan": 4, "days": 1.0, "gain": 0.0040978090594663286, "bill_gain": 0.0, "pct": 0.014456551043868462, "prod": {"money": 0.0, "togo": 28.345689418115775, "J": 28.345689418115775, "cold": 0.0, "hot": 0.0, "kwh": 0.0, "starts": 0, "holds": 0, "end": [20.76, 20.76, 20.76, 21.28, 22.62]}, "fix": {"money": 0.0, "togo": 28.34159160905631, "J": 28.34159160905631, "cold": 0.0, "hot": 0.0, "kwh": 0.0, "starts": 0, "holds": 0, "end": [20.76, 20.76, 20.76, 21.28, 22.62]}}
+RESULT gain[zero72|flat/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/24h|60m|1.0d]=0.0041 SEK bill_gain=0.0000 cold 0.00->0.00 hot 0.00->0.00 holds 0->0
+RESULT wall_s=91.072 s
+RESULT cpu_s=89.106 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=3.51 load
+RESULT swapins=0 count
