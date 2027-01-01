@@ -3,3 +3,4 @@
 1798808195 HB alive
 1798808498 HB load 15.70; f1 running 4m lines=13 last=RESULT swapins=0; f2 running 4m lines=0 last=; f67 ended rc=0 lines=38 last=RESULT swapins=0
 1798808800 HB alive
+1798808802 HB load 9.83; ent_base ended rc=0 lines=12 last=RESULT swapins=0; ent_jobs ended rc=0 lines=20 last=RESULT swapins=0; ent_progs ended rc=0 lines=65 last=RESULT swapins=0; f1 running 9m lines=13 last=RESULT swapins=0; f2 ended rc=0 lines=12 last=RESULT swapins=0; f67 ended rc=0 lines=38 last=RESULT swapins=0
