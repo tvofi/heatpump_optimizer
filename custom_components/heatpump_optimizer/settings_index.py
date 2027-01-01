@@ -196,7 +196,7 @@ def refused_fields(flow: Any, step_id: str | None, schema: vol.Schema, errors: M
         _named_field(
             field_label(words, step_id, section, key, flow_type), widget,
             (None, None) if errors[key] == "stored_value_out_of_range" else accepted.get(key, (None, None)))
-        for section, marker, widget in fields(schema)
+        for section, marker, widget in schema_fields(schema)
         if errors.get(key := str(marker)) in _NAMING_ERRORS
     ]
     found = {REFUSED_PLACEHOLDER: ", ".join(named)} if named else {}
@@ -221,14 +221,14 @@ async def translated_menu(
     return {entry: translations.get(f"{prefix}{entry}") or label for entry, label in labels.items()}
 
 
-def fields(schema: vol.Schema) -> list[tuple[str | None, Any, Any]]:
+def schema_fields(schema: vol.Schema) -> list[tuple[str | None, Any, Any]]:
     """``(section, marker, widget)`` per field of a page schema, in render
     order; the after-save choice is flow control, not a setting."""
     out: list[tuple[str | None, Any, Any]] = []
     for marker, value in schema.schema.items():
         inner = getattr(value, "schema", None)
         if isinstance(inner, vol.Schema):
-            out.extend((str(marker), leaf, widget) for _none, leaf, widget in fields(inner))
+            out.extend((str(marker), leaf, widget) for _none, leaf, widget in schema_fields(inner))
         elif str(marker) != CONF_AFTER_SAVE:
             out.append((None, marker, value))
     return out
@@ -289,7 +289,7 @@ def index(
     for page in pages:
         step = f"{base}{page.step}."
         title = translations.get(f"{step}title") or page.label
-        for section, marker, widget in fields(schema_of(page.step, current, hass)):
+        for section, marker, widget in schema_fields(schema_of(page.step, current, hass)):
             key = str(marker)
             path = f"{step}sections.{section}." if section else step
             found.append(Setting(page.step, title, section and (translations.get(f"{path}name") or section), key,

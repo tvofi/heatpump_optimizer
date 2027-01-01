@@ -11312,11 +11312,11 @@ async def options_settings_index_private():
     real = config_flow._OPTION_FIELDS
     text_widget = selector.TextSelector(selector.TextSelectorConfig())
     planted = "zz-planted-4244"
-    computed, drawn = config_flow._COMPUTED, {
+    computed, drawn = config_flow._WORKED_OUT, {
         "home_echo": lambda cur, hass: f"near {hass.config.latitude}",
         "latitude": lambda cur, hass: planted,
         "planted_echo": lambda cur, hass: f"copy {planted}"}
-    config_flow._COMPUTED = {**computed, **drawn}
+    config_flow._WORKED_OUT = {**computed, **drawn}
     config_flow._OPTION_FIELDS = (*(r for r in real if r.key != const.CONF_SOLAR_LOCATION), *(
         config_flow._F("solar_pv", key, config_flow.Computed(key), text_widget) for key in drawn))
     try:
@@ -11324,7 +11324,7 @@ async def options_settings_index_private():
         hass.config.latitude = 60.987654
         text = text_lines(await flow.async_step_all_settings(None))[0]
     finally:
-        config_flow._OPTION_FIELDS, config_flow._COMPUTED = real, computed
+        config_flow._OPTION_FIELDS, config_flow._WORKED_OUT = real, computed
     check("opt_all_settings", "happy",
           "a default drawn from the home coordinates or from a redacted key is removed from every line",
           "[home_echo]: near **REDACTED**" in text and "[planted_echo]: copy **REDACTED**" in text

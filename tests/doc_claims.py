@@ -5446,7 +5446,7 @@ def check_combi_dhw_split() -> None:
     from heatpump_optimizer import entity
 
     combi = next((ln for ln in DOCS["configuration.md"].splitlines()
-                  if ln.startswith("| Combi store (shared tank for heating and hot water) |")), "")
+                  if ln.startswith("| Combi store (shared tank for heating and hot water) |") and "layered" in ln), "")
     R.check(
         "entity and docs no longer expose the deleted one-node dhw_split attribute",
         not hasattr(entity, "COMBI_DHW_SPLIT")
@@ -5579,7 +5579,7 @@ def arbiter_slot_keys() -> dict[str, str]:
 #: for either merge order. A design choice, not a tolerance: it silences
 #: nothing but that sentence while it is still the shipped one.
 _OWNED_ELSEWHERE = {
-    "options.step.entities.sections.indoor.data_description.space_setpoint_entity":
+    "options.step.entities.sections.space_setpoint.data_description.space_setpoint_entity":
         "The optimizer never writes a recommended space set-point.",
 }
 
@@ -5626,17 +5626,17 @@ def check_flow_text_claims() -> None:
     bad = flow_write_findings(texts, slots)
     R.check("no flow help says a slot the arbiter writes is never written, unless it names Control",
             not bad, "; ".join(bad))
-    indoor = planted["options"]["step"]["entities"]["sections"]["indoor"]["data_description"]
+    indoor = planted["options"]["step"]["entities"]["sections"]["space_setpoint"]["data_description"]
     indoor["space_setpoint_unit"] = "The unit is a declaration: this integration never recommends a space set-point."
     # Planted, not read from the tree: R10-HOTFIX-FLOW-SETPOINT-STUCK has replaced
     # the shipped sentence, so only a plant still proves the exemption is all that
     # hides it.
-    owned_key = "options.step.entities.sections.indoor.data_description.space_setpoint_entity"
+    owned_key = "options.step.entities.sections.space_setpoint.data_description.space_setpoint_entity"
     indoor["space_setpoint_entity"] = _OWNED_ELSEWHERE[owned_key]
     R.check("null: the other group's sentence is found once it is not exempted",
             owned_key in flow_write_findings(planted, slots, owned={}))
     R.check("null: the pre-fix space set-point unit sentence is found",
-            "options.step.entities.sections.indoor.data_description.space_setpoint_unit"
+            "options.step.entities.sections.space_setpoint.data_description.space_setpoint_unit"
             in flow_write_findings(planted, slots))
 
 

@@ -585,7 +585,7 @@ class _StoredValuesAlwaysFit:
             forwarded["errors"] = shown
         if forwarded.get("errors") and data_schema is not None:
             # Named from the declared schema: the form now carries a widened range.
-            shown = {str(marker): values[0] for _section, marker, _widget in settings_index.fields(data_schema)
+            shown = {str(marker): values[0] for _section, marker, _widget in settings_index.schema_fields(data_schema)
                      if (values := _prefilled_values(marker))}
             stored = getattr(self, "_current", None) or getattr(self, "_data", None) or {}
             if named := settings_index.refused_fields(
@@ -1235,7 +1235,7 @@ _SHOWN_IF: Final[Mapping[str, Callable[[dict[str, Any]], bool]]] = {
 }
 
 #: What a ``Computed`` default names.
-_COMPUTED: Final[Mapping[str, Callable[[dict[str, Any], HomeAssistant], Any]]] = {
+_WORKED_OUT: Final[Mapping[str, Callable[[dict[str, Any], HomeAssistant], Any]]] = {
     "solar_location": lambda current, hass: _default_location(hass, current),
     "day_overrides": lambda current, _hass: day_overrides_enabled(current),
     "combi_store": lambda current, _hass: _combi_store_shown(current),
@@ -1244,7 +1244,7 @@ _COMPUTED: Final[Mapping[str, Callable[[dict[str, Any], HomeAssistant], Any]]] =
 }
 
 #: What a ``Built`` field names, and the blocks of fields a ``DYNAMIC`` row stands for.
-_BUILT: Final[Mapping[str, Any]] = {
+_BUILT_FIELDS: Final[Mapping[str, Any]] = {
     "switch": selector.BooleanSelector(),
     "flag": _entity_of(list(setup_slots.FLAG_DOMAINS)),
     "location": selector.LocationSelector(selector.LocationSelectorConfig(radius=False)),
@@ -1271,8 +1271,8 @@ def _widget(row: setting_ranges.Row) -> Any:
             kind = selector.TextSelectorType.PASSWORD if password else selector.TextSelectorType.TEXT
             return selector.TextSelector(selector.TextSelectorConfig(type=kind, **({"multiline": True} if multiline else {})))
         case setting_ranges.Built(name):
-            return _BUILT[name]
-    return _BUILT[row.field] if row.default is DYNAMIC else row.field
+            return _BUILT_FIELDS[name]
+    return _BUILT_FIELDS[row.field] if row.default is DYNAMIC else row.field
 
 
 def _rendered(rows: Iterable[setting_ranges.Row]) -> tuple[_F, ...]:
@@ -1294,7 +1294,7 @@ def _computed(row: _F, current: dict[str, Any], hass: HomeAssistant) -> Any:
     default = row.default
     if isinstance(default, Follows):
         return current.get(row.key, current.get(default.key, default.default))
-    return _COMPUTED[default.name](current, hass)
+    return _WORKED_OUT[default.name](current, hass)
 
 
 def _field_marker(row: _F, current: dict[str, Any], hass: HomeAssistant) -> Any:

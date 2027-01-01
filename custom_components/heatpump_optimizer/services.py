@@ -629,9 +629,9 @@ def _refuse_unread_zone_fields(targets: list[tuple[str, Any]], params: Mapping[s
     """Refuse a figure of the other zone model than the one the call leaves running.
 
     One zone reads the whole house's mass and loss (``SINGLE_ZONE_HOUSE_FIELDS``), two zones each floor's and what links
-    them (``TWO_ZONE_FIELDS``); the other figure would be acknowledged and change nothing. Both are judged on the one
-    configuration the call leaves: under "auto" a floor's figure is what turns the model two-zone, so a call carrying it
-    is the switch and is taken, and a whole-house figure beside it is refused (D17-s3-72).
+    them (``TWO_ZONE_FIELDS``); the other figure would be acknowledged and change nothing. Both are judged on the
+    configuration the call leaves. Under "auto" a floor's figure is what turns the model two-zone, so a call carrying it
+    is taken. A whole-house figure beside it is refused (D17-s3-72).
     """
     asked = {key: value for key, value in params.items() if value is not None}
     for _entry_id, coord in targets:

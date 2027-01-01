@@ -137,8 +137,9 @@ in [setup.md](setup.md#quick-setup-recommended).
 | Wood furnace | off | A wood furnace heats the same water loop. |
 | Wood buffer tank | off | A second tank the wood furnace heats. On is kept without a sensor; changed to off later, it clears the tank's volume and both sensors below. |
 | Wood tank top sensor (optional) | none | Says how much a fire has left. Alone it is read as 5 °C colder than it shows, because a top probe over-reads a stratified tank; with the bottom sensor the two are averaged. |
-| Combi store (shared tank for heating and hot water) | Two separate tanks | One tank that serves the rooms and the taps, and how its water lies. It needs hot water on and a throttling mixing valve: any other answer shows the *Mixing valve* field beside it, and the page is refused until the valve fits. |
 | Wood tank bottom sensor (optional) | none | See the top sensor. Alone it gives no remaining-energy estimate. |
+| Combi store (shared tank for heating and hot water) | Two separate tanks | One tank that serves the rooms and the taps, and how its water lies. It needs hot water on and a throttling mixing valve: any other answer shows the *Mixing valve* field beside it, and the page is refused until the valve fits. |
+| Mixing valve | No mixing valve | Shown when a combi store is chosen: how the valve behind the tank is run. The choices are those under [Heating system and heat storage](#heating-system-and-heat-storage). |
 | What the house is built from | Timber frame on a concrete slab | As on [Describe your building](#describe-your-building). |
 | Roughly when it was built | 1980–2005 | As above. |
 | Foundation | Slab on ground | As above. |
