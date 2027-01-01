@@ -4304,6 +4304,24 @@ def _p2_registry(sources):
                  (ast.Name,), r"^_PEAK_TIE_BAND$",
                  lambda n: n.id == "_PEAK_TIE_BAND" and isinstance(n.ctx, ast.Load)),
              owners=["tariff.py::_tie_blend"], dispositions={}),
+        # D2-s3-76 (R13-SEAM-SOLVE-RECORD): a plan's end is its published walk's last row. The space
+        # path replayed the electric plan where the walk carried the heat under a learned approach.
+        dict(fact="plan_end_state", finding="D2-s3-76",
+             match=_p2_match_node(
+                 (ast.Call,), r"^end_state\(", lambda n: getattr(n.func, "id", None) == "end_state"),
+             owners=["optimizer.py::HeatPumpOptimizer._solve_space_only"],
+             dispositions={
+                 "zone_physics.py::uncoupled_dhw_tracks":
+                     "the coupled walk's own end, handed on with the walk that made it",
+             }),
+        # D7-s2-72 (R13-SEAM-SOLVE-RECORD): one plan's price is row 0 of the batch. The scalar twin
+        # summed the comfort and end terms itself and left the upper slab out.
+        dict(fact="objective_terms", finding="D7-s2-72",
+             match=_p2_match_node(
+                 (ast.Call,), r"\._comfort_terms(_batch)?\(",
+                 lambda n: getattr(n.func, "attr", "").startswith("_comfort_terms")),
+             owners=["optimizer.py::HeatPumpOptimizer._cost_terms_batch",
+                     "optimizer.py::HeatPumpOptimizer._cost_terms_batch.priced"], dispositions={}),
         # D7-s2-59 (R10-TARIFF, R10-ARCH-SHAPES): a range over a named cycle
         # (months, weekdays) wraps where its end precedes its start;
         # dhw_schedule.cyclic_span owns it, and grid_fee's month and weekday
