@@ -20,7 +20,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from service_calls import DOOR_SENDS, sender  # noqa: E402
 
 SEND_CALLS = {"publish", "async_publish", "async_delete_issue", "write_setpoint_c", "write_setpoint"}

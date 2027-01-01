@@ -45,7 +45,7 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from service_calls import domain_node, door_names, sender  # noqa: E402
 
 READ_ONLY_DOMAINS = frozenset({"weather", "ai_task", "recorder", "persistent_notification"})

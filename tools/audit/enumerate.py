@@ -62,7 +62,7 @@ import argparse, ast, collections, collections.abc, contextlib, dataclasses, imp
 from datetime import datetime, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "classes"))
 from service_calls import domain_node, door_names, sender  # noqa: E402
 
 PKG = "custom_components/heatpump_optimizer"

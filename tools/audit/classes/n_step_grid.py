@@ -38,7 +38,7 @@ import subprocess
 import sys
 import tempfile
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from service_calls import door_names, sent  # noqa: E402
 
 argv = sys.argv[1:]
