@@ -250,8 +250,12 @@ class _ConstState:
             sys.stderr.flush()
         except Exception:
             pass
+        import asyncio as _aio
+        _parent_loop = _aio._get_running_loop()
         pid = os.fork()
         if pid == 0:
+            if _parent_loop is not None:
+                _aio._set_running_loop(_parent_loop)
             self.active = mid
             self.active_pids.clear()
             _close_inherited_pipes(self.res_fd)
@@ -272,7 +276,29 @@ class _ConstState:
                 signal.signal(signal.SIGALRM, _on_alarm)
                 signal.alarm(self.child_timeout)
             return True
-        self.active_pids[pid] = (mid, time.monotonic())
+        if _parent_loop is not None:
+            _t0 = time.monotonic()
+            _hard = (self.child_timeout + 15) if self.child_timeout > 0 else 0
+            while True:
+                try:
+                    _got, _ = os.waitpid(pid, os.WNOHANG if _hard > 0 else 0)
+                except ChildProcessError:
+                    break
+                if _got == pid:
+                    break
+                if _hard > 0 and time.monotonic() - _t0 > _hard:
+                    try:
+                        os.kill(pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    try:
+                        os.waitpid(pid, 0)
+                    except ChildProcessError:
+                        pass
+                    break
+                time.sleep(0.005)
+        else:
+            self.active_pids[pid] = (mid, time.monotonic())
         self.maybe_progress(force=False)
         return False
 

@@ -220,8 +220,12 @@ class _RuntimeState:
             sys.stderr.flush()
         except Exception:
             pass
+        import asyncio as _aio
+        _parent_loop = _aio._get_running_loop()
         pid = os.fork()
         if pid == 0:
+            if _parent_loop is not None:
+                _aio._set_running_loop(_parent_loop)
             self.active = mid
             self.active_pids.clear()
             # Never touch inherited pipe fds belonging to parent's process_worker or Popen.
@@ -261,7 +265,46 @@ class _RuntimeState:
                 signal.alarm(self.child_timeout)
             return True
         else:
-            self.active_pids[pid] = (mid, time.monotonic())
+            if _parent_loop is not None:
+                # Parent is inside an event loop: wait synchronously so parent and
+                # child never race on shared selector/socketpair FDs.
+                _t0 = time.monotonic()
+                _hard = (self.child_timeout + 15) if self.child_timeout > 0 else 0
+                while True:
+                    try:
+                        _got, _ = os.waitpid(pid, os.WNOHANG if _hard > 0 else 0)
+                    except ChildProcessError:
+                        break
+                    if _got == pid:
+                        break
+                    if _hard > 0 and time.monotonic() - _t0 > _hard:
+                        try:
+                            os.kill(pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        try:
+                            os.waitpid(pid, 0)
+                        except ChildProcessError:
+                            pass
+                        if self.max_checks == 0 and self.max_forks == 1 and self.killed_map[mid] == 0:
+                            t = self.targets[mid]
+                            self.write_rec({
+                                "key": t["key"],
+                                "file": t["file"],
+                                "line": t["line"],
+                                "kind": t["kind"],
+                                "anchor": t["anchor"],
+                                "script": self.script,
+                                "verdict": "timeout",
+                                "reason": "hard_sigkill",
+                                "elapsed_s": round(time.monotonic() - _t0, 3),
+                                "method": "fork_schema",
+                            })
+                        break
+                    time.sleep(0.005)
+                self.reaped_count += 1
+            else:
+                self.active_pids[pid] = (mid, time.monotonic())
             self.maybe_progress(force=False)
             return False
 
