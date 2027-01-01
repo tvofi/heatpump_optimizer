@@ -1,4 +1,4 @@
-INCOMPLETE (8 of 11)
+INCOMPLETE (10 of 11)
 
 # help-r13-d11s3-7: rows for finder D11-s3, tools/pr/prepr.sh
 
@@ -39,6 +39,18 @@ Rows are as perturb.py printed them (rows.jsonl); only temporary and home paths 
 
 ```
 {"cell": "tools/pr/prepr.sh:1286:8", "path": "tools/pr/prepr.sh", "kind": "pr-tool", "rc": 0, "sec": 3373.9, "state": "green", "site": "pyexit", "fn": "raise_red", "line": "sys.exit(3)"}
+```
+
+- load at start 4.40 4.43 4.55 (2027-01-01T11:42:12Z), at end 1.94 2.09 2.27 (2027-01-01T12:34:01Z), exit 0
+
+```
+{"cell": "tools/pr/prepr.sh:1412:153", "path": "tools/pr/prepr.sh", "kind": "pr-tool", "rc": 0, "sec": 3089.2, "state": "green", "site": "return", "fn": "preflight_body", "line": "intended=$(jq -rs --rawfile body \"$body\" \"$INTENDED_JQ\" \"$dir\"/wave-r*-groups.json) || { echo \"  REFUSE   the intended list did not derive from $dir\"; return 1; }"}
+```
+
+- load at start 4.29 4.40 4.54 (2027-01-01T11:42:52Z), at end 2.52 3.96 4.29 (2027-01-01T11:53:46Z), exit 0
+
+```
+{"cell": "tools/pr/prepr.sh:1472:2", "path": "tools/pr/prepr.sh", "kind": "pr-tool", "rc": 1, "sec": 635.3, "state": "red", "site": "return", "fn": "moved_line", "line": "return 1", "tail": "CUT AT:   FAIL a new file under a landed-retired directory is refused (got 0, wanted 1)\n", "fails": ["FAIL a new file under a landed-retired directory is refused (got #, wanted #)"]}
 ```
 
 - load at start 4.21 4.36 4.52 (2027-01-01T11:43:18Z), at end 4.02 3.75 4.19 (2027-01-01T11:49:00Z), exit 0
