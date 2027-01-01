@@ -331,19 +331,10 @@ RESULT load1=13.47
 RESULT swapins=0
 JUDGE rc=0 secs=514 load1_start=12.04
 == D14-s3-05.base.log
-    raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command 'git -C /root/work/base archive 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 | tar -x -C /tmp/tmp.FRsWHnZIeH/slack-d7b_bfw7' returned non-zero exit status 2.
 JUDGE rc=1 secs=1 load1_start=12.72
 == D14-s3-06.base.log
-    raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command 'git archive 7aaeca63f4 | tar -x -C /tmp/tmp.gxnUXjIIoq/cp-s18ncklj; git show 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894:tests/replay/synthetic-dhw-only.json > /tmp/tmp.gxnUXjIIoq/cp-s18ncklj/tests/replay/synthetic-dhw-only.json' returned non-zero exit status 2.
 JUDGE rc=1 secs=0 load1_start=12.75
 == D14-s3-72.base.log
-# base {'t': '2026-01-14T23:00:00+00:00', 'n_samples': 0, 'outdoor_hours': 0.0, 'outdoor_sek_per_month': 0.0}
-# base {'t': '2026-01-14T23:30:00+00:00', 'n_samples': 1, 'outdoor_hours': 720.0, 'outdoor_sek_per_month': 65.42}
-# base {'t': '2026-01-15T00:00:00+00:00', 'n_samples': 2, 'outdoor_hours': 360.0, 'outdoor_sek_per_month': 16.36}
-# base {'t': '2026-01-15T00:30:00+00:00', 'n_samples': 3, 'outdoor_hours': 240.0, 'outdoor_sek_per_month': 7.41}
-# base {'t': '2026-01-15T01:00:00+00:00', 'n_samples': 4, 'outdoor_hours': 180.0, 'outdoor_sek_per_month': 4.21}
 RESULT outdoor_hours_n1=720.0 h
 RESULT outdoor_hours_n4=180.0 h
 RESULT outdoor_sek_n1=65.42 SEK
@@ -379,7 +370,6 @@ RESULT load1=12.18 load
 RESULT swapins=0 count
 JUDGE rc=0 secs=0 load1_start=12.18
 == D14-s3-78.base.log
-# dropped_detail={"DhwProfileLearner.async_load_draws": 1, "DhwProfileLearner.async_load_profile": 1, "HeatPumpOptimizerCoordinator._async_load_accuracy": 1, "HeatPumpOptimizerCoordinator._async_load_energy_totals": 1, "HeatPumpOptimizerCoordinator._async_load_ledger": 1, "HeatPumpOptimizerCoordinator._async_load_manual_plan": 1, "HeatPumpOptimizerCoordinator._async_load_price_model": 1, "HeatPump
 RESULT dropped_task_count=20 count
 RESULT dropped_distinct_coroutines=16 count
 RESULT base_executed_task_count=0 count

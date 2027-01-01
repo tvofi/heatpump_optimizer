@@ -1688,40 +1688,40 @@
    "id": "D11-s6-01",
    "verdict": "verified",
    "severity": "medium",
-   "value": null,
+   "value": "silent_entry_exits=11 count",
    "measured": "hand",
    "votes": "verify/medium",
    "stop_rule_class": "bug",
    "class": "I1",
    "class_mechanism": "A mutation kill miscounted, or a guard whose deletion leaves the gate green",
    "note": "",
-   "final": false
+   "final": true
   },
   {
    "id": "D11-s6-02",
    "verdict": "weakened",
    "severity": "low",
-   "value": null,
+   "value": "silent_rule_refusals=16 count",
    "measured": "hand",
    "votes": "weaken/low",
    "stop_rule_class": "bug",
    "class": "I1",
    "class_mechanism": "A mutation kill miscounted, or a guard whose deletion leaves the gate green",
    "note": "Vote weighed: The number stands. Wrong control: prepr catches the paths-file line (one FAIL row), as the finding says; entities.py whole over the rules tree prints the null tree's red rows and no other.",
-   "final": false
+   "final": true
   },
   {
    "id": "D11-s6-03",
    "verdict": "verified",
    "severity": "medium",
-   "value": null,
-   "measured": "row",
+   "value": "unheld_verdicts=4 count",
+   "measured": "hand",
    "votes": "verify/medium",
    "stop_rule_class": "bug",
    "class": "I1",
    "class_mechanism": "A mutation kill miscounted, or a guard whose deletion leaves the gate green",
    "note": "",
-   "final": false
+   "final": true
   },
   {
    "id": "D11-s6-04",

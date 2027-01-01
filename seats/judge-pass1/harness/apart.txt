@@ -1,0 +1,11 @@
+D1-s3-77 and D1-s3-86: fourteen guards and two others, no line in common. One class.
+D1-s1-01 and D1-s1-73: with the dropped refresh repaired, D1-s1-01 goes 2 to 0 and D1-s1-73 stays at 4.
+D12-s2-03 and D1-s3-71: the multi-home correction leaves 6 of the 7 malformed shapes raising.
+D17-s1-02 and D16-s1-79: one line of code, two clauses. The correction for the first (0 to 22 pauses) leaves the second at 1.
+D16-s1-05 and D16-s1-04, D16-s2-03: the import-order repair leaves 282 cells that no run can witness.
+D4-s3-07 and D4-s3-73: the width cap repairs the large end and makes the small end worse (130 to 156 texts under 12 px).
+D4-s2-06 and D17-s3-06: the repeat half goes 4 to 1, the false sentence about heating stays 1 of 1.
+D14-s3-73 and D8-s1-73: repairing the `or 45.0` line leaves D14-s3-73 at 30.
+D5-s1-08 and D6-s1-01, D5-s1-07 and D6-s6-01, D5-s1-06 and D5-s2-02: same passages in part. Changing the sentence moves only one of the two harnesses (D5-s2-02: 12 to 11), so no number joins them.
+D0-s1-01, D0-s2-01 and D0-s3-01: three ways to a dearer hot-water plan (rounding up, peak top-ups, repair stage). The perturbations are different inputs; one class.
+D2-s2-74 and D2-s2-75, D16-s2-01, D16-s2-04 and D16-s2-74, D16-s3-04 and D16-s3-75, D16-s3-01 and D16-s3-74, D13-s1-03 and D14-s1-04: same mechanism at different sites. One class each, no double.

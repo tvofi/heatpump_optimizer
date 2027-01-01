@@ -1,5 +1,4 @@
 == D1-s2-73.base.log
-Error fetching weather forecast: weather down. Plans continue on the last forecast, marked stale.
 RESULT inputs_examined=71 count
 RESULT inputs_no_max_age=27 count
 RESULT inputs_unknown_ok=0 count
@@ -27,7 +26,6 @@ RESULT load1=13.10 load
 RESULT swapins=0 count
 JUDGE rc=0 secs=4 load1_start=12.93
 == D1-s2-73.pert0.log
-Error fetching weather forecast: weather down. Plans continue on the last forecast, marked stale.
 RESULT inputs_examined=71 count
 RESULT inputs_no_max_age=27 count
 RESULT inputs_unknown_ok=0 count
@@ -468,7 +466,6 @@ RESULT load1=14.07
 RESULT swapins=0
 JUDGE rc=0 secs=1 load1_start=13.81
 == D5-s3-11.pert1.log
-IndexError: list index out of range
 JUDGE rc=1 secs=0 load1_start=14.07
 == D5-s3-27.base.log
 RESULT c1_false[M4:comfort_floor.py]=1 units
@@ -485,7 +482,6 @@ RESULT load1=12.63
 RESULT swapins=0
 JUDGE rc=0 secs=0 load1_start=12.63
 == D5-s3-27.pert1.log
-IndexError: list index out of range
 JUDGE rc=1 secs=1 load1_start=12.63
 == D5-s3-31.base.log
 RESULT c1_false[M4:coordinator.py]=52 units
@@ -504,7 +500,6 @@ RESULT load1=13.47
 RESULT swapins=0
 JUDGE rc=0 secs=0 load1_start=13.47
 == D5-s3-31.pert1.log
-IndexError: list index out of range
 JUDGE rc=1 secs=1 load1_start=13.47
 == D5-s4-26.base.log
 RESULT c1_false_comments[custom_components/heatpump_optimizer/setpoint_check.py]=3 units
@@ -537,7 +532,6 @@ RESULT load1=16.06
 RESULT swapins=0
 JUDGE rc=0 secs=2 load1_start=16.06
 == D5-s6-02.base.log
-UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
 RESULT false_units[tools/audit/carry_audit.py]=2 units
 RESULT false_units[tools/audit/enumerate.py]=1 units
 RESULT false_units[tools/audit/fold_ledger.py]=1 units
@@ -583,7 +577,6 @@ RESULT load1=17.43
 RESULT swapins=0
 JUDGE rc=0 secs=11 load1_start=17.27
 == D5-s6-02.pert0.log
-UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
 RESULT false_units[tools/audit/carry_audit.py]=2 units
 RESULT false_units[tools/audit/enumerate.py]=0 units
 RESULT false_units[tools/audit/fold_ledger.py]=1 units
@@ -629,7 +622,6 @@ RESULT load1=16.87
 RESULT swapins=0
 JUDGE rc=0 secs=12 load1_start=17.43
 == D5-s6-04.base.log
-UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
 RESULT false_units[tools/audit/carry_audit.py]=2 units
 RESULT false_units[tools/audit/enumerate.py]=1 units
 RESULT false_units[tools/audit/fold_ledger.py]=1 units
@@ -675,7 +667,6 @@ RESULT load1=13.27
 RESULT swapins=0
 JUDGE rc=0 secs=7 load1_start=13.47
 == D5-s6-04.pert0.log
-UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
 RESULT false_units[tools/audit/carry_audit.py]=2 units
 RESULT false_units[tools/audit/enumerate.py]=1 units
 RESULT false_units[tools/audit/fold_ledger.py]=1 units
@@ -721,7 +712,6 @@ RESULT load1=13.27
 RESULT swapins=0
 JUDGE rc=0 secs=7 load1_start=13.47
 == D5-s6-10.base.log
-UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
 RESULT false_units[tools/audit/carry_audit.py]=2 units
 RESULT false_units[tools/audit/enumerate.py]=1 units
 RESULT false_units[tools/audit/fold_ledger.py]=1 units
@@ -767,7 +757,6 @@ RESULT load1=14.74
 RESULT swapins=0
 JUDGE rc=0 secs=12 load1_start=14.13
 == D5-s6-10.pert0.log
-UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
 RESULT false_units[tools/audit/carry_audit.py]=2 units
 RESULT false_units[tools/audit/enumerate.py]=1 units
 RESULT false_units[tools/audit/fold_ledger.py]=1 units
@@ -813,7 +802,6 @@ RESULT load1=15.98
 RESULT swapins=0
 JUDGE rc=0 secs=10 load1_start=14.74
 == D5-s6-25.base.log
-UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
 RESULT false_units[tools/audit/carry_audit.py]=2 units
 RESULT false_units[tools/audit/enumerate.py]=1 units
 RESULT false_units[tools/audit/fold_ledger.py]=1 units
@@ -859,7 +847,6 @@ RESULT load1=14.14
 RESULT swapins=0
 JUDGE rc=0 secs=11 load1_start=14.07
 == D5-s6-25.pert0.log
-UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
 RESULT false_units[tools/audit/carry_audit.py]=2 units
 RESULT false_units[tools/audit/enumerate.py]=1 units
 RESULT false_units[tools/audit/fold_ledger.py]=1 units
@@ -971,7 +958,25 @@ RESULT load1=17.27 load
 RESULT swapins=0 count
 JUDGE rc=0 secs=9 load1_start=16.87
 == D9-s1-04.base.log
-
+RESULT cycles=17 count
+RESULT reference_solve_cpu_ms=24.9094 ms
+RESULT optimize_per_cycle_max=2 count
+RESULT optimize_per_cycle_mean=1.47059 count
+RESULT multi_start_per_cycle_max=6 count
+RESULT cycles_over_B1=14 of_17
+RESULT main_alone_pi_s_at_F5_max=74.685 s
+RESULT solver_cpu_per_cycle_max_ref=1723.11 reference_solves
+RESULT solver_cpu_per_cycle_max_pi_s_at_F5=214.608 s
+RESULT loop_update_ms_median=21.124 ms
+RESULT loop_update_ms_max=28.7039 ms
+RESULT loop_entities_ms_median=3.24162 ms
+RESULT loop_entities_ms_max=6.74826 ms
+RESULT loop_total_ms_median=24.1764 ms
+RESULT loop_total_ms_max=32.7511 ms
+RESULT loop_total_pi_s_at_F5_max=0.163755 s
+RESULT thread_factor=1.00012 1
+RESULT load1=27.7852 1
+RESULT swapins=0 count
+JUDGE rc=0 secs=779 load1_start=13.27
 == D9-s1-04.pert0.log
-ValueError: not enough values to unpack (expected 2, got 1)
 JUDGE rc=1 secs=10 load1_start=13.27

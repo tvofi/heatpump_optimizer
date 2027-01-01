@@ -65,6 +65,8 @@ MECH={}
 for l in open(H+'/work/ded/classes.txt'):
     p=l.rstrip('\n').split(' | ',2)
     if len(p)==3: MECH[p[0]]=p[2]
+PEND=set(open('/root/work/pending.txt').read().split())
+for e in rows_out: e['final']=e['id'] not in PEND
 for e in rows_out: e['class_mechanism']=e['class_mechanism'] or MECH.get(e['class'])
 json.dump(dict(round=13,**{'pass':1},verdicts=rows_out),open(OUT+'/REPORT.json','w'),indent=1,ensure_ascii=False)
 if __name__=='__main__':

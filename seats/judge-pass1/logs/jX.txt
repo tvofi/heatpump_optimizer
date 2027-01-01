@@ -1,0 +1,205 @@
+== D5-s10-18.base.log
+RESULT recorded_rows=6 units
+RESULT contradicted_units=6 units
+RESULT kind_code=5 units
+RESULT kind_path=1 units
+RESULT thread_factor=1.000
+RESULT load1=39.72
+RESULT swapins=0
+JUDGE rc=0 secs=9 load1_start=40.22
+== D5-s10-18.pert0.log
+RESULT recorded_rows=6 units
+RESULT contradicted_units=0 units
+RESULT thread_factor=1.000
+RESULT load1=38.74
+RESULT swapins=0
+JUDGE rc=0 secs=6 load1_start=39.72
+== D5-s10-33.base.log
+RESULT recorded_rows=3 units
+RESULT contradicted_units=3 units
+RESULT kind_code=3 units
+RESULT thread_factor=1.000
+RESULT load1=38.76
+RESULT swapins=0
+JUDGE rc=0 secs=6 load1_start=38.74
+== D5-s10-33.pert0.log
+RESULT recorded_rows=3 units
+RESULT contradicted_units=0 units
+RESULT thread_factor=1.000
+RESULT load1=38.86
+RESULT swapins=0
+JUDGE rc=0 secs=6 load1_start=38.76
+== D5-s4-02.base.log
+RESULT save_overlap_refuses_untouched_day=1 contradiction   (quiet_windows.py save_overlap: 'a contradiction already stored does not refuse a save that leaves it alone')
+RESULT fmt_differs_from_grammar_at_24=1 contradiction   (quiet_windows.py _fmt: "the grammar's own form")
+RESULT one_zone_draws_lower_floor=1 contradiction   (topology.py layout_edges: 'a one-zone house has no lower-floor edge, a house without a furnace has no wood chain')
+RESULT dhw_gate_below_its_floor=1 contradiction   (pump_arbiter.py DHW_GATE_C: 'The floor of the hot-water gate')
+RESULT second_hour_below_peak_is_charged=1 contradiction   (tariff.py: 'if the month already has a 9 kW peak, an 8 kW hour is free')
+RESULT catalog_rows_are_not_four_at_15=1 contradiction   (tariff.py window_factors comment: 'the four catalog rows set 15')
+RESULT slow_cooling_uses_fast_alpha=1 contradiction   (thermal_learning.py: a slowly cooling interval is absorbed by BUFFER_COOLING_ALPHA_UP)
+RESULT cop_alpha_is_faster=1 contradiction   (thermal_learning.py: 'COP learning. Slower than the house-loss learner')
+RESULT unpadded_day_is_evicted_first=1 contradiction   (price_model.py: a non-padded day 'sorts after every real day and would evict one')
+RESULT single_zone_tank_loses_heat=1 contradiction   (topology.py drawn text: the pass-through tank has 'a standing loss modelled for two zones only')
+RESULT combi_need_c=58.75 degC
+RESULT combi_written_c=55.00 degC
+RESULT combi_target_written_under_the_need=1 contradiction   (thermal_model.py dhw_step_target_c: a combi store's tap need 'is rounded up instead')
+RESULT smooth_differs_with_two_tied_windows=1 contradiction   (tariff.py peak_cost_smooth: 'Same arithmetic as peak_cost on every input with at most k windows at the peak')
+RESULT zone_box_drawn=zone_g1
+RESULT zone_group_box_position_is_refused=1 contradiction   (topology.py POSITION_PLACES: 'every place the diagram can draw a box for -- and therefore every place a saved box position may be filed under')
+RESULT contradictions_total=13 of 13
+RESULT thread_factor=1.00
+RESULT load1=38.86
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=38.86
+== D5-s4-02.pert0.log
+RESULT save_overlap_refuses_untouched_day=1 contradiction   (quiet_windows.py save_overlap: 'a contradiction already stored does not refuse a save that leaves it alone')
+RESULT fmt_differs_from_grammar_at_24=1 contradiction   (quiet_windows.py _fmt: "the grammar's own form")
+RESULT one_zone_draws_lower_floor=1 contradiction   (topology.py layout_edges: 'a one-zone house has no lower-floor edge, a house without a furnace has no wood chain')
+RESULT dhw_gate_below_its_floor=1 contradiction   (pump_arbiter.py DHW_GATE_C: 'The floor of the hot-water gate')
+RESULT second_hour_below_peak_is_charged=1 contradiction   (tariff.py: 'if the month already has a 9 kW peak, an 8 kW hour is free')
+RESULT catalog_rows_are_not_four_at_15=1 contradiction   (tariff.py window_factors comment: 'the four catalog rows set 15')
+RESULT slow_cooling_uses_fast_alpha=1 contradiction   (thermal_learning.py: a slowly cooling interval is absorbed by BUFFER_COOLING_ALPHA_UP)
+RESULT cop_alpha_is_faster=1 contradiction   (thermal_learning.py: 'COP learning. Slower than the house-loss learner')
+RESULT unpadded_day_is_evicted_first=1 contradiction   (price_model.py: a non-padded day 'sorts after every real day and would evict one')
+RESULT single_zone_tank_loses_heat=1 contradiction   (topology.py drawn text: the pass-through tank has 'a standing loss modelled for two zones only')
+RESULT combi_need_c=58.75 degC
+RESULT combi_written_c=60.00 degC
+RESULT combi_target_written_under_the_need=0 contradiction   (thermal_model.py dhw_step_target_c: a combi store's tap need 'is rounded up instead')
+RESULT smooth_differs_with_two_tied_windows=1 contradiction   (tariff.py peak_cost_smooth: 'Same arithmetic as peak_cost on every input with at most k windows at the peak')
+RESULT zone_box_drawn=zone_g1
+RESULT zone_group_box_position_is_refused=1 contradiction   (topology.py POSITION_PLACES: 'every place the diagram can draw a box for -- and therefore every place a saved box position may be filed under')
+RESULT contradictions_total=12 of 13
+RESULT thread_factor=1.00
+RESULT load1=38.95
+RESULT swapins=0
+JUDGE rc=0 secs=2 load1_start=38.86
+== D6-s2-05.base.log
+JUDGE rc=0 secs=1 load1_start=14.98
+== D6-s3-05.base.log
+
+== D6-s3-05.pert0.log
+
+== D6-s4-01.base.log
+RESULT refuted_sentences=110 count
+RESULT load1=32.61 load
+RESULT thread_factor=1.0 ratio
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=34.76
+== D6-s4-01.pert0.log
+RESULT refuted_sentences=1 count
+RESULT load1=32.61 load
+RESULT thread_factor=1.0 ratio
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=32.61
+== D9-s2-71.base.log
+RESULT mode=full name
+RESULT months=24 count
+RESULT rooms=32 count
+RESULT stale_inputs=1 flag
+RESULT rooms_stale=0 flag
+RESULT exclude_savings_months=0 flag
+RESULT entities=90 count
+RESULT data_dict_compact=88251 B
+RESULT data_dict_orjson=88253 B
+RESULT all_attrs_compact=169975 B
+RESULT rec_attrs_compact=33724 B
+RESULT rec_enabled_attrs_compact=31520 B
+RESULT rec_attrs_default_json=36466 B
+RESULT unrec_attrs_compact=136415 B
+RESULT rec_day_at_10m_compact=4856256 B
+RESULT rec_day_at_10m_enabled_compact=4538880 B
+RESULT rec_day_at_10m_default_json=5251104 B
+RESULT max_entity_rec_compact=8613 B
+RESULT max_entity_rec_name=MonthlySavingsSensor(sensor.heat_pump_optimizer_plan_monthly_savings) id
+RESULT max_entity_all_compact=37117 B
+RESULT max_entity_all_name=SpaceHeatingPlanSensor(sensor.heat_pump_optimizer_plan_space_heating) id
+RESULT top_MonthlySavingsSensor_rec=8613 B
+RESULT top_MonthlySavingsSensor_rec_default=9411 B
+RESULT top_MonthlySavingsSensor_all=28445 B
+RESULT top_InputHealthBinarySensor_rec=4039 B
+RESULT top_InputHealthBinarySensor_rec_default=4240 B
+RESULT top_InputHealthBinarySensor_all=4039 B
+RESULT top_RoomSeparabilitySensor_rec=3917 B
+RESULT top_RoomSeparabilitySensor_rec_default=4148 B
+RESULT top_RoomSeparabilitySensor_all=3917 B
+RESULT top_RoomAverageTempSensor_rec=3634 B
+RESULT top_RoomAverageTempSensor_rec_default=3928 B
+RESULT top_RoomAverageTempSensor_all=3634 B
+RESULT top_ContractComparisonSensor_rec=931 B
+RESULT top_ContractComparisonSensor_rec_default=1032 B
+RESULT top_ContractComparisonSensor_all=931 B
+RESULT top_SpaceHeatingPlanSensor_rec=928 B
+RESULT top_SpaceHeatingPlanSensor_rec_default=1072 B
+RESULT top_SpaceHeatingPlanSensor_all=37117 B
+RESULT top_ModelStatusSensor_rec=922 B
+RESULT top_ModelStatusSensor_rec_default=1009 B
+RESULT top_ModelStatusSensor_all=1835 B
+RESULT top_OptimizationScoreSensor_rec=914 B
+RESULT top_OptimizationScoreSensor_rec_default=984 B
+RESULT top_OptimizationScoreSensor_all=914 B
+RESULT top_PlanNarrativeSensor_rec=888 B
+RESULT top_PlanNarrativeSensor_rec_default=956 B
+RESULT top_PlanNarrativeSensor_all=888 B
+RESULT top_DHWHeatingPlanSensor_rec=878 B
+RESULT top_DHWHeatingPlanSensor_rec_default=1018 B
+RESULT top_DHWHeatingPlanSensor_all=36092 B
+RESULT thread_factor=1.0070 ratio
+RESULT load1=14.98 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=6 load1_start=15.07
+== D9-s2-71.pert0.log
+RESULT mode=full name
+RESULT months=24 count
+RESULT rooms=32 count
+RESULT stale_inputs=1 flag
+RESULT rooms_stale=0 flag
+RESULT exclude_savings_months=1 flag
+RESULT entities=90 count
+RESULT data_dict_compact=88251 B
+RESULT data_dict_orjson=88253 B
+RESULT all_attrs_compact=169975 B
+RESULT rec_attrs_compact=25209 B
+RESULT rec_enabled_attrs_compact=23005 B
+RESULT rec_attrs_default_json=27158 B
+RESULT unrec_attrs_compact=144930 B
+RESULT rec_day_at_10m_compact=3630096 B
+RESULT rec_day_at_10m_enabled_compact=3312720 B
+RESULT rec_day_at_10m_default_json=3910752 B
+RESULT max_entity_rec_compact=4039 B
+RESULT max_entity_rec_name=InputHealthBinarySensor(binary_sensor.heat_pump_optimizer_input_problem) id
+RESULT max_entity_all_compact=37117 B
+RESULT max_entity_all_name=SpaceHeatingPlanSensor(sensor.heat_pump_optimizer_plan_space_heating) id
+RESULT top_InputHealthBinarySensor_rec=4039 B
+RESULT top_InputHealthBinarySensor_rec_default=4240 B
+RESULT top_InputHealthBinarySensor_all=4039 B
+RESULT top_RoomSeparabilitySensor_rec=3917 B
+RESULT top_RoomSeparabilitySensor_rec_default=4148 B
+RESULT top_RoomSeparabilitySensor_all=3917 B
+RESULT top_RoomAverageTempSensor_rec=3634 B
+RESULT top_RoomAverageTempSensor_rec_default=3928 B
+RESULT top_RoomAverageTempSensor_all=3634 B
+RESULT top_ContractComparisonSensor_rec=931 B
+RESULT top_ContractComparisonSensor_rec_default=1032 B
+RESULT top_ContractComparisonSensor_all=931 B
+RESULT top_SpaceHeatingPlanSensor_rec=928 B
+RESULT top_SpaceHeatingPlanSensor_rec_default=1072 B
+RESULT top_SpaceHeatingPlanSensor_all=37117 B
+RESULT top_ModelStatusSensor_rec=922 B
+RESULT top_ModelStatusSensor_rec_default=1009 B
+RESULT top_ModelStatusSensor_all=1835 B
+RESULT top_OptimizationScoreSensor_rec=914 B
+RESULT top_OptimizationScoreSensor_rec_default=984 B
+RESULT top_OptimizationScoreSensor_all=914 B
+RESULT top_PlanNarrativeSensor_rec=888 B
+RESULT top_PlanNarrativeSensor_rec_default=956 B
+RESULT top_PlanNarrativeSensor_all=888 B
+RESULT top_DHWHeatingPlanSensor_rec=878 B
+RESULT top_DHWHeatingPlanSensor_rec_default=1018 B
+RESULT top_DHWHeatingPlanSensor_all=36092 B
+RESULT top_HeatPumpOptimizerClimate_rec=833 B
+RESULT top_HeatPumpOptimizerClimate_rec_default=890 B
+RESULT top_HeatPumpOptimizerClimate_all=833 B
+RESULT thread_factor=1.0039 ratio
+RESULT load1=14.98 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=6 load1_start=15.07

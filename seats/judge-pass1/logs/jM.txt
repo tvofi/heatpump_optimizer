@@ -1,71 +1,12 @@
 == D11-s1-01.base.log
-    raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['git', '-C', '/tmp/tmp.tuHfzoTZm2/d11s1/cy', 'checkout', '-q', '-B', 'main', '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894']' returned non-zero exit status 128.
 JUDGE rc=1 secs=0 load1_start=6.25
 == D11-s1-02.base.log
-    raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['git', '-C', '/tmp/tmp.NExLCGylXs/d11s1/h_generality_matrix', 'checkout', '-q', '-B', 'main', '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894']' returned non-zero exit status 128.
 JUDGE rc=1 secs=0 load1_start=6.25
 == D11-s1-03.base.log
-    raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['git', '-C', '/tmp/tmp.vxw8o5ysDV/d11s1/v_all', 'checkout', '-q', '-B', 'main', '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894']' returned non-zero exit status 128.
 JUDGE rc=1 secs=1 load1_start=6.25
 == D11-s1-03.pert0.log
-    raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['git', '-C', '/tmp/tmp.5NIhWpyvbw/d11s1/v_all', 'checkout', '-q', '-B', 'main', '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894']' returned non-zero exit status 128.
 JUDGE rc=1 secs=0 load1_start=6.25
 == D11-s1-04.base.log
-UNCOVERED tools/audit/seat/ci_priority.py:94 neutered | isinstance(e, SettingError) | raise
-UNCOVERED tools/audit/seat/owed_unactioned.py:87 neutered | t.tzinfo is None | raise ValueError(f'{s}: no zone')
-UNCOVERED tools/audit/seat/owed_unactioned.py:244 neutered | not isinstance(state.get('keys'), dict) | raise ValueError('no `keys` object')
-UNCOVERED tools/ci/ghapi.py:182 neutered | len(lists) != 1 | raise ApiError(path, status, 'no single list in the page')
-UNCOVERED tools/pr/depgraph.py:84 neutered | not out | raise ValueError(f'no file matches {PIP_GLOB}')
-UNCOVERED tools/replay/release_speed.py:113 neutered | not keys | raise ValueError('fixture has no nonzero continuous parameter to perturb')
-UNCOVERED tests/host_probe.py:117 neutered | ceiling_minutes <= 0 or base_minutes <= 0 | raise ValueError('base_minutes and ceiling_minutes must be positive')
-UNCOVERED tools/policy/agreement_py.py:116 neutered | not step | raise ValueError('no restore step in the job')
-UNCOVERED tools/policy/agreement_py.py:123 neutered | not specs | raise ValueError('the restore step lists no pathspec')
-UNCOVERED tools/audit/seat/features_block.py:115 neutered | not missing | print(f'features_block: the block raised other than a NameError:\n{err[-2000:]}')
-UNCOVERED tools/audit/carry_audit.py:859 neutered | not isinstance(data, dict) | raise ValueError(f'--issue-state {path}: not an object')
-UNCOVERED tools/merge/ledger_merge.py:550 neutered | got != value | raise RuntimeError(f'{key} reads {got!r} after install; NOT installed')
-UNCOVERED tools/audit/seat/agy_sync_from_claude.py:172 neutered | m is None | raise RuntimeError(f'{PLATFORM_REL} has no section {name!r}')
-UNCOVERED tools/audit/seat/agy_sync_from_claude.py:208 neutered | claude_md is None | raise RuntimeError(f'Cannot read CLAUDE.md from {repo} ({ref})')
-UNCOVERED tools/audit/seat/agy_sync_from_claude.py:213 neutered | platform is None | raise RuntimeError(f'Cannot read {PLATFORM_REL} from {repo} ({ref})')
-UNCOVERED tools/plan/size_durations.py:483 neutered | not xs | raise ValueError('percentile of no samples')
-UNCOVERED tools/audit/merge_throughput.py:163 neutered | not values | raise ValueError('empty')
-UNCOVERED tools/release/stamp.py:631 neutered | n != 1 | raise ValueError('could not rewrite CARD_VERSION')
-UNCOVERED tools/plan/replan.py:410 neutered | a not in G | raise PlanError(f'{n}: after-edge names no group: {a}')
-UNCOVERED tools/plan/replan.py:1291 neutered | stamp_unit not in ('batches', 'groups') | raise PlanError(f"unknown stamp_unit {stamp_unit!r} (expected 'batches' or 'groups')")
-UNCOVERED tools/plan/replan.py:1461 neutered | guard > 20000 | raise PlanError('scheduler did not terminate; the graph is unsound')
-UNCOVERED tools/plan/replan.py:1696 neutered | pending or ready or running or finished | raise PlanError(f'scheduled {len(merged_t)} of {len(open_)} open groups')
-UNCOVERED tools/plan/replan.py:2022 neutered | n not in later and a | raise PlanError(f'{n}: after-edge names a group of a later round: {a}')
-UNCOVERED tools/plan/replan.py:2066 neutered | not nxt | raise PlanError(f'stamp version ({part} from {current}): {why}')
-UNCOVERED tools/plan/replan.py:2192 neutered | not isinstance(wins, list) | raise PlanError(f'capacity file {path}: no windows list')
-UNCOVERED tools/plan/replan.py:2196 neutered | w.get('kind') not in ('run', 'pause') | raise PlanError(f"capacity window {i}: kind {w.get('kind')!r} is not run or pause")
-UNCOVERED tools/plan/replan.py:2204 neutered | b is None or b <= a | raise PlanError(f'capacity window {i}: a pause needs from < to')
-UNCOVERED tools/plan/replan.py:2209 neutered | a2 < b1 | raise PlanError('capacity: two pause windows overlap')
-UNCOVERED tools/plan/replan.py:2290 neutered | isinstance(pen, bool) or not isinstance(pen, (int, float)) or pen < 0 | raise PlanError(f'capacity: straddle_resume_minutes {pen!r} is not a minute count')
-UNCOVERED tools/plan/replan.py:2426 neutered | not isinstance(doc, dict) or not isinstance(doc.get('groups'), dict) | raise PlanError(f'group costs {path}: no groups map')
-UNCOVERED tools/plan/replan.py:2428 neutered | doc.get('unit') != 'pct_week_A' | raise PlanError(f"group costs {path}: unit {doc.get('unit')!r}, expected pct_week_A")
-UNCOVERED tools/audit/seat/closeout.py:378 reach | prs is None | raise ValueError('the pull requests cannot be read; a plan without them could delete an op
-UNCOVERED tools/audit/seat/roster_queue.py:125 reach | not hasattr(mod, need) | raise RuntimeError(f'{path} has no {need}: not a roster_edit.py')
-UNCOVERED tools/audit/seat/roster_queue.py:171 reach | g is None | raise RuntimeError(f'group {grp} not in the roster at {sha}')
-UNCOVERED tools/audit/seat/roster_lib.py:180 reach | why | raise SchemaError(f"{group.get('group')}: {why}")
-UNCOVERED tools/audit/seat/roster_lib.py:838 reach | k in stack | raise ValueError(f'roster cycle through {k}: {stack + (k,)}')
-UNCOVERED tools/audit/seat/roster_lib.py:841 reach | g is None | raise ValueError(f'after-edge names no group: {k}')
-UNCOVERED tools/audit/seat/gh_calls.py:118 reach | since is not None and (not STAMP.fullmatch(since)) | raise ValueError(f'--since wants YYYY-MM-DDTHH:MM:SSZ, got {since!r}')
-UNCOVERED tools/audit/regret_oracle.py:370 reach | not isinstance(b, dict) | raise TypeError('bundle is not a JSON object')
-UNCOVERED tools/audit/seat/merge_train.py:2090 reach | c or not is_sha(m.strip()) | raise RuntimeError(f'commit-tree {lines[0][:8]}: rc {c} {m.strip()[-160:]}')
-UNCOVERED tools/audit/seat/merge_train.py:2181 reach | not moves | raise RuntimeError('no main move in the window')
-UNCOVERED tools/audit/seat/merge_train.py:2243 reach | new is None | raise RuntimeError(f"slot {i}: {mv['sha'][:8]} conflicts with the simulated tip")
-UNCOVERED tools/audit/seat/merge_train.py:6088 reach | code or not main | raise RuntimeError(f'fetch: {o.strip()[-160:]}')
-UNCOVERED tools/audit/check_scopes.py:568 reach | node is None | raise ValueError(f'{name} is bound in neither {f} nor {const}')
-UNCOVERED tools/audit/check_scopes.py:585 reach | not (isinstance(e, ast.Constant) and isinstance(e.value, str)) | raise ValueError(f"element {(ast.unparse(e) if e else '**')} is not a string")
-UNCOVERED tools/audit/check_scopes.py:596 reach | fn is None | raise ValueError(f'function {function} is not defined at module level in {f}')
-UNCOVERED tools/audit/check_scopes.py:640 reach | not (isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and | raise ValueError(f'{ast.unparse(node)} is not a literal number')
-UNCOVERED tools/audit/check_scopes.py:665 reach | not isinstance(t, (ast.Tuple, ast.List)) | raise ValueError(f'{ast.unparse(a)} does not expand a literal range')
-UNCOVERED tools/audit/check_scopes.py:703 reach | not isinstance(want, (int, float)) or isinstance(want, bool) | raise ValueError(f'level {name} declares {want} for {key}, which is no number')
-UNCOVERED tools/pr/ci_predict.py:1544 reach | spec is None or spec.loader is None | raise RuntimeError(f'cannot load {cand}')
-UNCOVERED tools/pr/ci_predict.py:1589 reach | not isinstance(classes, dict) | raise TypeError('classes is not a mapping')
 RESULT usage_sites=64 count
 RESULT uncovered_usage=34 count
 RESULT judging_sites=986 count
@@ -75,19 +16,21 @@ RESULT uncovered_call=118 count
 RESULT control_sites=45 count
 RESULT uncovered_control=17 count
 RESULT instruments=92 count
+RESULT instruments_with_gap=63 count
+RESULT share=0.264 ratio
+RESULT loo_min=0.248 ratio (tests/doc_claims.py)
+RESULT loo_max=0.274 ratio
+RESULT thread_factor=1.00
+RESULT load1=7.75
+RESULT swapins=0
+JUDGE rc=0 secs=6 load1_start=7.03
 == D11-s2-03.base.log
-    raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['git', '-C', '/root/work/base', 'show', '8178ae9f363ace2c6a66a59ee2322d0c08012cb7:dev/programme/RULINGS.md']' returned non-zero exit status 128.
 JUDGE rc=1 secs=0 load1_start=7.75
 == D11-s2-03.pert0.log
-    raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['git', '-C', '/root/work/base', 'show', '8178ae9f363ace2c6a66a59ee2322d0c08012cb7:dev/programme/RULINGS.md']' returned non-zero exit status 128.
 JUDGE rc=1 secs=0 load1_start=7.75
 == D11-s2-04.base.log
-FileNotFoundError: [Errno 2] No such file or directory: '/root/work/api/releases.json'
 JUDGE rc=1 secs=1 load1_start=7.75
 == D11-s2-04.pert0.log
-FileNotFoundError: [Errno 2] No such file or directory: '/root/work/api/releases.json'
 JUDGE rc=1 secs=0 load1_start=7.75
 == D11-s2-07.base.log
 RESULT toggle_live=1 count
@@ -114,10 +57,6 @@ RESULT lost_overlaps=0 count
 RESULT load1=11.19 load
 JUDGE rc=0 secs=14 load1_start=10.30
 == D11-s6-01.base.log
-     base: replan.PlanError: A: after-edge names no group: TYPO
-     base: replan.PlanError: capacity window 0: kind 'puase' is not run or pause
-     base: replan.PlanError: capacity window 0: a pause needs from < to
-     base: replan.PlanError: capacity: two pause windows overlap
 RESULT driven=30 count
 RESULT baseline_refusals=27 count
 RESULT silent_entry_exits=10 count

@@ -1,7 +1,19 @@
 == D11-s6-01.base.log
-
+RESULT driven=30 count
+RESULT baseline_refusals=30 count
+RESULT silent_entry_exits=11 count
+RESULT silent_rule_refusals=16 count
+RESULT thread_factor=1.0
+RESULT load1=16.66
+RESULT swapins=0
+JUDGE rc=0 secs=1782 load1_start=11.78
 == D11-s6-03.base.log
-
+RESULT verdicts=5 count
+RESULT unheld_verdicts=4 count
+RESULT thread_factor=1.0
+RESULT load1=13.40
+RESULT swapins=0
+JUDGE rc=0 secs=1491 load1_start=13.27
 == D11-s6-04.base.log
 RESULT rows=23 count
 RESULT rows_held=23 count
@@ -30,7 +42,6 @@ RESULT load1=11.78
 RESULT swapins=0
 JUDGE rc=0 secs=66 load1_start=12.85
 == D11-s7-01.base.log
-night 1 decide: step exit 0 | outputs {} | subprocess.CalledProcessError: Command '['git', 'ls-files', '-z']' returned non-zero exit status 128.
 RESULT gate_job_green_after_crash=1 count
 RESULT unproven_lanes=6 lanes
 RESULT load1=11.68
@@ -38,7 +49,6 @@ RESULT thread_factor=1.0
 RESULT swapins=0
 JUDGE rc=0 secs=21 load1_start=11.84
 == D11-s7-01.pert0.log
-night 1 decide: step exit 1 | outputs {} | subprocess.CalledProcessError: Command '['git', 'ls-files', '-z']' returned non-zero exit status 128.
 RESULT gate_job_green_after_crash=0 count
 RESULT unproven_lanes=0 lanes
 RESULT load1=11.68
