@@ -1,0 +1,27 @@
+[
+ {
+  "id": "D0-s2-01",
+  "harness": "dev/audit/rounds/round13/D0/s2/dhwmove.py",
+  "flags": [],
+  "metric": "gap_sek",
+  "expected": null,
+  "got": "1.0200",
+  "rc": 0,
+  "seconds": 6.1,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0",
+   "dhw_cells": "1",
+   "dhw_cells_gt_0_0001": "1",
+   "dhw_notes": "0"
+  },
+  "held": null,
+  "load1": "1.52",
+  "thread_factor": "1.002",
+  "direction": "to_zero",
+  "perturbed": "0.0000",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0.0000"
+ }
+]
