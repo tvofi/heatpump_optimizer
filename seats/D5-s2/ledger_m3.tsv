@@ -499,7 +499,7 @@ README.md#e0d70e8b50	849	claim	comment_check.py; read beside the code	1 named an
 README.md#acb6422b44	852	claim	anchors.py	live in custom_components/heatpump_optimizer/coordinator.py: known, n_steps, step_starts, self._price_prior()	true	
 README.md#84653004e3	852	claim	anchors.py	live in custom_components/heatpump_optimizer/price_model.py: return PROFILE_WEEKEND if when.weekday() >= 5 else PROFILE_WEEKDAY	true	
 README.md#2cbcdef496	852	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: if (p.price_known === false) {	true	
-README.md#5f882f810e	855	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: The flow also refuses to proceed without a Tibber token (or price entity); weather is not the only required field.
+README.md#5f882f810e	855	claim	claims.py --file README.md	states=0 live=1	false	'one field the config flow will not proceed without'
 README.md#858d27764d	855	claim	anchors.py	live in custom_components/heatpump_optimizer/thermal_model.py: rain_factor = 1.0 + (p.rain_heat_loss_multiplier - 1.0) * rain_intensity	true	
 README.md#49d330257e	855	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: outside: what weather integrations publish
 README.md#8d5fa34632	855	claim	anchors.py	live in custom_components/heatpump_optimizer/coordinator.py: if irradiance is None and om is not None:	true	
@@ -7552,7 +7552,7 @@ docs/architecture.md#337b87f938	17	no-claim	comment_check.py; read beside the co
 docs/architecture.md#5ecb1ec407	19	claim	comment_check.py; read beside the code	27 named anchors resolve; no contradiction read	true	
 docs/architecture.md#e3e380936a	85	no-claim	comment_check.py; read beside the code	label line	-	
 docs/architecture.md#75367d47cf	87	claim	anchors.py	live in custom_components/heatpump_optimizer/open_meteo.py: session = async_get_clientsession(self._hass)	true	
-docs/architecture.md#fe8bf10e5f	87	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: Open-Meteo (and Tibber) are fetched directly over HTTP by the integration, not through a Home Assistant entity or service.
+docs/architecture.md#fe8bf10e5f	87	claim	claims.py --file docs/architecture.md	states=0 live=2	false	'Each is reached through a Home Assistant entity or service, never impo'
 docs/architecture.md#c8be7092ef	91	claim	anchors.py	live in custom_components/heatpump_optimizer/coordinator.py: extras = await self._actuate_plan()	true	
 docs/architecture.md#6381830543	91	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 docs/architecture.md#4ae126ec94	91	claim	anchors.py	live in custom_components/heatpump_optimizer/coordinator.py: verdict, payload = await pull_prices(	true	
@@ -8276,7 +8276,7 @@ docs/configuration.md#dfdd09782f	692	claim	anchors.py	live in custom_components/
 docs/configuration.md#258a8479ae	692	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: outside: external ESPHome example project
 docs/configuration.md#46a3cb49f4	704	claim	anchors.py	live in custom_components/heatpump_optimizer/config_flow.py: if self._prefill is None:	true	
 docs/configuration.md#611a8fd753	704	claim	anchors.py	live in custom_components/heatpump_optimizer/config_flow.py: return self._prefill_form(_prefill_schema(suggested, suggested, current), notes, {})	true	
-docs/configuration.md#3d5c3b06d3	704	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: When nothing is suggested but only the offer switch changed, the submit is still saved.
+docs/configuration.md#3d5c3b06d3	704	claim	claims.py --file docs/configuration.md	states=False live=True	false	'and if nothing is found, nothing is written at all'
 docs/configuration.md#d3f6ae4514	710	no-claim	comment_check.py; read beside the code	advice: rationale for keeping both routes	-	
 docs/configuration.md#b0429d0f90	710	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: outside: how the Modbus YAML package defines sensors
 docs/configuration.md#0b3d3d2e9e	710	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
@@ -9147,7 +9147,7 @@ docs/configuration.md#86f1afed06	1739	claim	anchors.py	live in custom_components
 docs/configuration.md#c7a6d6fc15	1739	no-claim	comment_check.py; read beside the code	advice: opinion on the method	-	
 docs/configuration.md#67b26c8496	1740	claim	anchors.py	live in custom_components/heatpump_optimizer/coordinator.py: entry = self._learned.capacity_envelope.get(int(np.floor(outdoor / 3.0)))	true	
 docs/configuration.md#01165a2135	1740	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
-docs/configuration.md#06c1a80690	1740	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: The capacity cap is floored at the on/off pump's minimum power (run_floor_kw), so the pump is not kept off.
+docs/configuration.md#06c1a80690	1740	claim	claims.py --file docs/configuration.md	states=True live=False	false	'On an on/off compressor whose minimum power is above that ceiling the '
 docs/configuration.md#7d3e7456e8	1741	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 docs/configuration.md#e0a9480899	1742	claim	anchors.py	live in custom_components/heatpump_optimizer/fabric_learning.py: folded[hour] = float(np.clip(g, 0.0, _internal_gains_ceiling(params)))	true	
 docs/configuration.md#554b4c3fff	1743	claim	anchors.py	live in custom_components/heatpump_optimizer/config_flow.py: bool, when=heat_curve.commanded, group="model", suggest=True),	true	
@@ -9286,7 +9286,7 @@ docs/configuration.md#071727b456	1880	claim	anchors.py	live in custom_components
 docs/configuration.md#78f2206363	1882	claim	anchors.py	live in custom_components/heatpump_optimizer/zone_groups.py: direct = layout == TOPOLOGY_VALVE_UPPER_DIRECT_SLAB and topology_layout_valid(	true	
 docs/configuration.md#31df83a1b1	1882	claim	anchors.py	live in custom_components/heatpump_optimizer/thermal_model.py: elif self.topology_layout_override and topology_layout_valid(	true	
 docs/configuration.md#2ba1869267	1888	claim	comment_check.py; read beside the code	5 named anchors resolve; no contradiction read	true	
-docs/configuration.md#1b33070272	1914	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: On a combi store the hot-water edge leaves the buffer tank, not the heat pump.
+docs/configuration.md#1b33070272	1914	claim	claims.py --file docs/configuration.md	states=0 live=1	false	'On every layout the heat pump also feeds the hot water tank directly'
 docs/configuration.md#ea5fade7a8	1914	claim	anchors.py	live in custom_components/heatpump_optimizer/topology.py: wood_chain = [("wood_tank", "buffer_tank")]	true	
 docs/configuration.md#3f1104d780	1919	no-claim	comment_check.py; read beside the code	label: table header	-	
 docs/configuration.md#bf0286176e	1921	claim	anchors.py	live in custom_components/heatpump_optimizer/zone_physics.py: stood_1d[i + 1] = b_cur	true	
@@ -9492,7 +9492,7 @@ docs/dashboard-card.md#e3aaaadb28	82	claim	anchors.py	live in custom_components/
 docs/dashboard-card.md#db9e02485d	82	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));	true	
 docs/dashboard-card.md#77dcdfa082	88	no-claim	comment_check.py; read beside the code	label: heading	-	
 docs/dashboard-card.md#2bdfa2458e	90	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: if (!sw || sw.state === "unavailable") continue;	true	
-docs/dashboard-card.md#1a59aec501	90	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: The pressed pill keeps its hour label (boost.pill); Starting… is a separate note after the pill group.
+docs/dashboard-card.md#1a59aec501	90	claim	claims.py --file docs/dashboard-card.md	states=True live=False	false	'pressed pill reads *Starting…* until'
 docs/dashboard-card.md#639614c83b	90	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	
 docs/dashboard-card.md#122cea2f6f	90	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: const capped = !!win && (win.end - win.start) / 60000 > BOOST_MAX_MIN - BOOST_EXTEND_MIN;	true	
 docs/dashboard-card.md#79bcde5ccd	90	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: .catch((err) => this._refused(channel, serviceFailureText(hass, err)));	true	
@@ -9672,7 +9672,7 @@ docs/dashboard-card.md#97329f8039	380	claim	anchors.py	live in custom_components
 docs/dashboard-card.md#6255f0343d	380	no-claim	comment_check.py; read beside the code	advice: rationale for ignoring the vertical wheel	-	
 docs/dashboard-card.md#dd7cf7c980	384	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: Math.min(dataEnd, defaultEnd),	true	
 docs/dashboard-card.md#86c45ddec4	384	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
-docs/dashboard-card.md#cf358599ba	384	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: Zoom-out is also capped at defaultSpan, the configured width; with hours shorter than the plan it stops there, not at the plan extent.
+docs/dashboard-card.md#cf358599ba	384	claim	claims.py --file docs/dashboard-card.md	states=0 live=1	false	"zooming out stops at the plan's real extent rather than at the configu"
 docs/dashboard-card.md#a36f4b555e	384	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: if (!this.range) return { start: defaultStart, end: defaultEnd };	true	
 docs/dashboard-card.md#aeb1ee7357	392	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 docs/dashboard-card.md#bd8ae477e4	392	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: spFc: hist ? [...pastOfPlan(hist.space, spFc), ...cut(spFc)] : spFc,	true	
@@ -9745,7 +9745,7 @@ docs/dashboard-card.md#8b52b84e38	482	claim	anchors.py; read beside the code	no 
 docs/dashboard-card.md#c9df17f0e1	482	claim	anchors.py	live in custom_components/heatpump_optimizer/price_tiles.py: return {"monthly_steady_cost_delta": month(mean_price), SHIFTED_KEY: month(shifted_price) if priced else None}	true	
 docs/dashboard-card.md#77cac6839e	482	claim	anchors.py	live in custom_components/heatpump_optimizer/whatif.py: return None if live_targets == sim_targets else (live_kwh, sim_kwh)	true	
 docs/dashboard-card.md#075fbb3494	482	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: low === 0 && high === 0	true	
-docs/dashboard-card.md#969f5a5166	482	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: extra is the wood fuel spend (wood_sek, passed by the coordinator), so a wood slot sent with a comfort change does add to the figure.
+docs/dashboard-card.md#969f5a5166	482	claim	claims.py --file docs/dashboard-card.md	states=0 live=1	false	'A hot water, quiet-hours or wood change sent together with a comfort c'
 docs/dashboard-card.md#a9196d89e4	493	claim	anchors.py	live in custom_components/heatpump_optimizer/coordinator.py: ) if steady and days is None else None	true	
 docs/dashboard-card.md#c9cb80852d	493	claim	anchors.py	live in custom_components/heatpump_optimizer/optimizer.py: initial_state = _held_reference(self.model, initial_state, weather, comfort_targets, self.target, dt)	true	
 docs/dashboard-card.md#d69dc96877	493	claim	anchors.py	live in custom_components/heatpump_optimizer/price_tiles.py: steady[1].predicted_cost + steady[1].deferred_energy_cost + extra	true	
@@ -9873,7 +9873,7 @@ docs/dashboard-card.md#393f00bcc1	661	claim	anchors.py	live in custom_components
 docs/dashboard-card.md#7bd093e2ac	661	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: "Nothing to do: the plan is already as cheap as your settings allow.",	true	
 docs/dashboard-card.md#5384fa4301	661	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: return `${emptyBanner}<div class="empty">${esc(startupText(this.plan, unread ? "savings.unavailable"	true	
 docs/dashboard-card.md#447fc0135f	670	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: at && Number.isFinite(at.getTime()) ? L("advisor.degree_at"	true	
-docs/dashboard-card.md#0ad03aac59	673	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: The section heading is "More advice", not "More advice, once turned on".
+docs/dashboard-card.md#0ad03aac59	673	claim	claims.py --file docs/dashboard-card.md	states='More advice, once turned on' live='More advice'	false	'**More advice, once turned on** offers the price'
 docs/dashboard-card.md#579ea96389	673	claim	anchors.py	live in custom_components/heatpump_optimizer/sensor.py: _attr_entity_registry_enabled_default = False	true	
 docs/dashboard-card.md#44d0efbcc5	673	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: if (advisor && advisor.on(host.plan)) return "";	true	
 docs/dashboard-card.md#e12c608e4e	673	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: "advisor.step_tuning": "Configure → Savings, grid & solar → Savings vs comfort",	true	
@@ -9892,7 +9892,7 @@ docs/dashboard-card.md#eee0e869d3	700	claim	anchors.py	live in custom_components
 docs/dashboard-card.md#fd5334a9bb	700	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: const n = (a.problems || []).length;	true	
 docs/dashboard-card.md#7dac457b95	700	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: return hasNoState(st) ? null : attrsOf(st);	true	
 docs/dashboard-card.md#2c6ff992db	704	claim	comment_check.py; read beside the code	9 named anchors resolve; no contradiction read	true	
-docs/dashboard-card.md#ff29ff1a06	709	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: Debug collection comes from a service response, not sensors, and the page computes figures such as the gains peak and days left.
+docs/dashboard-card.md#ff29ff1a06	709	claim	claims.py --file docs/dashboard-card.md	states=0 live=1	false	'the card computes no figure of its own'
 docs/dashboard-card.md#0ef5aae05a	712	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: <div class="health-col">${healthLearningHtml(plan)}</div>	true	
 docs/dashboard-card.md#9b85aed608	712	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 docs/dashboard-card.md#f56bcdc9af	712	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: const stale = age.minutes > age.limit;	true	
@@ -10055,7 +10055,7 @@ docs/dashboard-card.md#2cca9ee6c8	921	claim	anchors.py	live in custom_components
 docs/dashboard-card.md#511ba00c3e	921	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: :host([data-offscreen]) .pv-dots { animation: none; }	true	
 docs/dashboard-card.md#186f0b48f9	927	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: const why = [undefined, "unavailable", "unknown"].includes(this._sensorState())	true	
 docs/dashboard-card.md#a3e40958dd	930	no-claim	comment_check.py; read beside the code	label: heading	-	
-docs/dashboard-card.md#28ca37a0db	932	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: Not everything clickable is a real button: the score stat is a non-button element given role=button, and setup rows are SVG rects.
+docs/dashboard-card.md#28ca37a0db	932	claim	claims.py --file docs/dashboard-card.md	states=0 live=4	false	'Everything clickable is a real button:'
 docs/dashboard-card.md#fb6d7da741	932	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: `<button type="button" class="dlg-tab${page === id ? " active" : ""}"	true	
 docs/dashboard-card.md#c5f030c28a	932	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: "plan.show_whole_plan": "Show the whole plan",	true	
 docs/dashboard-card.md#edfb0f3883	932	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: L("whatif.window_start_aria", { n: i + 1 })	true	
@@ -10151,7 +10151,7 @@ docs/dashboard-card.md#01fd641f3b	1097	claim	comment_check.py; read beside the c
 docs/dashboard-card.md#7d3f1fde59	1097	claim	comment_check.py; read beside the code	2 named anchors resolve; no contradiction read	true	
 docs/dashboard-card.md#896d3f57b1	1105	no-claim	comment_check.py; read beside the code	advice	-	
 docs/dashboard-card.md#19ad51e961	1105	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: const byMarker = planEntityIds(states, kind)[0] || null;	true	
-docs/dashboard-card.md#b808c2b470	1108	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: An existing configured entity is used only if it is that kind of plan sensor; otherwise discovery replaces it.
+docs/dashboard-card.md#b808c2b470	1108	claim	claims.py --file docs/dashboard-card.md	states=0 live=1	false	'The id you configured, if that entity exists'
 docs/dashboard-card.md#0e7ecaa3c8	1109	claim	comment_check.py; read beside the code	5 named anchors resolve; no contradiction read	true	
 docs/dashboard-card.md#1ccfddaf6f	1109	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: return attrsOf(states[id]).plan_kind === kind;	true	
 docs/dashboard-card.md#7e58bafc8d	1112	claim	comment_check.py; read beside the code	6 named anchors resolve; no contradiction read	true	
@@ -10567,7 +10567,7 @@ docs/how-it-works.md#b6555f2fb8	528	no-claim	comment_check.py; read beside the c
 docs/how-it-works.md#0ad01856ab	530	claim	anchors.py	live in custom_components/heatpump_optimizer/strings.json: "silent_mode_windows": "Pump's own night-mode schedule",	true	
 docs/how-it-works.md#18f3321713	530	claim	anchors.py	live in custom_components/heatpump_optimizer/quiet_windows.py: out[i] = ACTION_OFF	true	
 docs/how-it-works.md#dab905f776	530	claim	anchors.py	live in custom_components/heatpump_optimizer/quiet_windows.py: for kind, others in (("hot_water", windows_for_day(dhw_weekly, day, dhw_win, day_overrides=day_overrides)),	true	
-docs/how-it-works.md#5eb89fed17	530	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: Under Control, turning the optimizer off restores the silent switch (_release_row/_return_own) and the power switch, even inside a window.
+docs/how-it-works.md#5eb89fed17	530	claim	claims.py --file docs/how-it-works.md	states=False live=True	false	'inside a window undoes nothing'
 docs/how-it-works.md#bda7d0ce7c	530	claim	anchors.py	live in custom_components/heatpump_optimizer/frost_hold.py: held.frost_holding = _active(held, inp)	true	
 docs/how-it-works.md#a9e4591da5	541	no-claim	comment_check.py; read beside the code	label: heading, table header or list lead-in	-	
 docs/how-it-works.md#00af189907	543	claim	anchors.py	live in custom_components/heatpump_optimizer/pump_arbiter.py: return None if i is None else plan_step_runs(inp.plan, i)	true	
@@ -10840,7 +10840,7 @@ docs/how-it-works.md#59906208d5	1186	claim	anchors.py	live in custom_components/
 docs/how-it-works.md#a21adb5738	1195	claim	anchors.py	live in custom_components/heatpump_optimizer/pump_signals.py: freeze = FREEZE_FAULT	true	
 docs/how-it-works.md#b8bbbe5110	1196	claim	anchors.py	live in custom_components/heatpump_optimizer/pump_signals.py: freeze = FREEZE_COOLING	true	
 docs/how-it-works.md#100a06b922	1196	claim	anchors.py	live in custom_components/heatpump_optimizer/pump_signals.py: FREEZE_COOLING = "pump_cooling"	true	
-docs/how-it-works.md#798e62a91d	1200	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: An unreadable mode entity keeps its last mode for 180 minutes, so a cooling freeze persists; unavailable is not "no evidence" there.
+docs/how-it-works.md#798e62a91d	1200	claim	claims.py --file docs/how-it-works.md	states=None live='pump_cooling'	false	'an unavailable entity, an unrecognised mode and a reading past its age'
 docs/how-it-works.md#9dfd0a6632	1200	no-claim	comment_check.py; read beside the code	opinion: design rationale	-	
 docs/how-it-works.md#a5d6016d73	1200	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: outside: integration polling and push behaviour
 docs/how-it-works.md#d814c2501f	1200	no-claim	comment_check.py; read beside the code	advice: hypothetical rationale	-	
@@ -10849,7 +10849,7 @@ docs/how-it-works.md#403b5654de	1211	no-claim	comment_check.py; read beside the 
 docs/how-it-works.md#f42978ef8a	1213	no-claim	comment_check.py; read beside the code	label: table header	-	
 docs/how-it-works.md#4f325978e8	1215	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: A power meter alone gives no real (measured) COP; a heat reading or COP sensor is also required.
 docs/how-it-works.md#1cc057b9e4	1216	claim	anchors.py	live in custom_components/heatpump_optimizer/coordinator.py: self._peak_tracker.observe(now, kw, tariff, dt_hours=dt_h)	true	
-docs/how-it-works.md#a138d80a42	1217	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: Cost accounting integrates power over time; the cumulative energy meter only feeds heat-counter spans and a sensor attribute.
+docs/how-it-works.md#a138d80a42	1217	claim	claims.py --file docs/how-it-works.md	states=True live=False	false	'Cost accounting against a real meter rather than integrated power'
 docs/how-it-works.md#71ebe8af33	1219	claim	anchors.py	live in custom_components/heatpump_optimizer/inputs.py: factor = POWER_UNIT_TO_KW.get(str(unit).strip())	true	
 docs/how-it-works.md#3ceac5be7c	1219	claim	anchors.py	live in custom_components/heatpump_optimizer/inputs.py: factor = POWER_UNIT_TO_KW.get(str(unit).strip())	true	
 docs/how-it-works.md#d8e40d1174	1219	claim	anchors.py	live in custom_components/heatpump_optimizer/sensor.py: "recommended_power": commanded_power_kw(data.get("current_action")),	true	
@@ -10866,7 +10866,7 @@ docs/how-it-works.md#36d8aa5df3	1249	claim	anchors.py	live in custom_components/
 docs/how-it-works.md#0520ec5f63	1249	claim	anchors.py	live in custom_components/heatpump_optimizer/coordinator.py: if not getattr(self, "_ctx", self)._config.heat_pump_power_entity:	true	
 docs/how-it-works.md#f404608cd6	1249	claim	anchors.py	live in custom_components/heatpump_optimizer/thermal_learning.py: self._reanchor(prior)	true	
 docs/how-it-works.md#835398be09	1257	claim	anchors.py	live in custom_components/heatpump_optimizer/coordinator.py: if self._measured_power is None or (self._immersion_active and not element.resistive_heat):	true	
-docs/how-it-works.md#6f11591daa	1257	claim	anchors.py	live in custom_components/heatpump_optimizer/thermal_model.py: power_est = _estimated(cfg.get(const.CONF_POWER_SOURCE, const.DEFAULT_METER_SOURCE)	true	
+docs/how-it-works.md#6f11591daa	1257	claim	claims.py --file docs/how-it-works.md	states='same basis' live='measured_heat / metered'	false	'decides only whether a COP counts as measured, not what the learners t'
 docs/how-it-works.md#b6a11b0fdd	1257	claim	anchors.py	live in custom_components/heatpump_optimizer/coordinator.py: if not getattr(self, "_ctx", self)._config.heat_pump_power_entity:	true	
 docs/how-it-works.md#3eab95f544	1257	no-claim	comment_check.py; read beside the code	advice: recommendation	-	
 docs/how-it-works.md#c6e8ba21fb	1265	claim	comment_check.py; read beside the code	2 named anchors resolve; no contradiction read	true	
@@ -10914,7 +10914,7 @@ docs/how-it-works.md#d68b17f09a	1372	claim	anchors.py	live in custom_components/
 docs/how-it-works.md#1b4496323c	1372	claim	anchors.py	live in custom_components/heatpump_optimizer/thermal_learning.py: if not cop_curve_dhw and heat_energy.dhw_share(	true	
 docs/how-it-works.md#27945069c8	1380	no-claim	comment_check.py; read beside the code	label: heading	-	
 docs/how-it-works.md#e329ecc193	1382	no-claim	comment_check.py; read beside the code	opinion: promotional framing	-	
-docs/how-it-works.md#870737849b	1382	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: Production fits a two-state slab-and-room model, not a first-order response; the one-state identify() is harness-only.
+docs/how-it-works.md#870737849b	1382	claim	claims.py --file docs/how-it-works.md	states='identify' live='identify_slab'	false	'runs a small deliberate heating step and fits the first-order response'
 docs/how-it-works.md#c64970ff78	1382	claim	anchors.py	live in custom_components/heatpump_optimizer/sysid.py: self.samples[-1].power_kw = house.delivered_heat(thermal_cop, self._step_power)	true	
 docs/how-it-works.md#bfef75c392	1382	claim	anchors.py	live in custom_components/heatpump_optimizer/sysid.py: self.abort("room temperature drifted beyond the allowed excursion")	true	
 docs/how-it-works.md#0419cca01f	1382	claim	anchors.py	live in custom_components/heatpump_optimizer/const.py: DEFAULT_SYSID_ENABLED: Final = False	true	
@@ -10977,7 +10977,7 @@ docs/how-it-works.md#5b2ee4b65a	1525	claim	comment_check.py; read beside the cod
 docs/how-it-works.md#dacae6f2b2	1526	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 docs/how-it-works.md#d7e83c9ee2	1527	claim	anchors.py	live in custom_components/heatpump_optimizer/curve_learning.py: missed = margin_c <= 0.0 and self.bias < 0.0	true	
 docs/how-it-works.md#78da534786	1528	claim	anchors.py	live in custom_components/heatpump_optimizer/comfort_learning.py: if abs(self.evidence) < EVIDENCE_THRESHOLD:	true	
-docs/how-it-works.md#683233583e	1529	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: Quantile reservoirs are keyed by the flat window label only; the weekday/weekend split belongs to the hourly profile.
+docs/how-it-works.md#683233583e	1529	claim	claims.py --file docs/how-it-works.md	states=True live=False	false	'Observed tank temperature drops per frame | Weekday/weekend split;'
 docs/how-it-works.md#17e680e27c	1530	claim	anchors.py	live in custom_components/heatpump_optimizer/price_model.py: return min(1.0, self.days[idx] / SHAPE_CONFIDENCE_DAYS)	true	
 docs/how-it-works.md#2a520ec23c	1532	no-claim	comment_check.py; read beside the code	label: list lead-in	-	
 docs/how-it-works.md#5bc228b46b	1534	claim	anchors.py	live in custom_components/heatpump_optimizer/thermal_learning.py: vent_changed = span_heat_kw is None and self.vent_cusum.update(now, float(residual), (	true	
@@ -11005,7 +11005,7 @@ docs/how-it-works.md#241110d8db	1592	no-claim	comment_check.py; read beside the 
 docs/how-it-works.md#147dc3fb30	1594	claim	anchors.py	live in custom_components/heatpump_optimizer/plan_rows.py: "reason": why, "pv_surplus": pv, "heat_price": hp, **extra}	true	
 docs/how-it-works.md#6a24782c89	1594	no-claim	comment_check.py; read beside the code	opinion: why reason codes matter	-	
 docs/how-it-works.md#c00c36f6c1	1594	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
-docs/how-it-works.md#c35fc081c8	1594	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: Several listed surfaces (thermal battery, accuracy bias, score grades) are not built on reason codes.
+docs/how-it-works.md#c35fc081c8	1594	claim	claims.py --file docs/how-it-works.md	states=True live=False	false	'Everything below is built on those codes'
 docs/how-it-works.md#d194c47031	1603	no-claim	comment_check.py; read beside the code	label: table header	-	
 docs/how-it-works.md#e3f8f55f26	1605	claim	anchors.py	live in custom_components/heatpump_optimizer/narrative.py: table = TEMPLATES.get(language) or TEMPLATES["en"]	true	
 docs/how-it-works.md#bf7cbc65c5	1606	claim	anchors.py	live in custom_components/heatpump_optimizer/ledger.py: if name.startswith("reason:")	true	
@@ -11045,7 +11045,7 @@ docs/how-it-works.md#9ecfef5bff	1666	claim	anchors.py	live in tests/rolling.py: 
 docs/how-it-works.md#a6db1aed81	1670	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 docs/how-it-works.md#2c3b763422	1673	claim	anchors.py	live in tests/rolling.py: overshoot < 3.0,	true	
 docs/how-it-works.md#27280660e0	1678	no-claim	comment_check.py; read beside the code	label: lead-in	-	
-docs/how-it-works.md#4b6535921f	1678	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: The test requires the scale to move more than 0.05 upward, a tighter lower bound than merely "toward the truth".
+docs/how-it-works.md#4b6535921f	1678	claim	claims.py --file docs/how-it-works.md	states=0 live=1	false	'and no lower bound tighter than'
 docs/how-it-works.md#301748af27	1678	no-claim	comment_check.py; read beside the code	opinion: documentation philosophy	-	
 docs/how-it-works.md#4e54d2ee50	1683	claim	comment_check.py; read beside the code	4 named anchors resolve; no contradiction read	true	
 docs/how-it-works.md#1b97d883fa	1688	no-claim	comment_check.py; read beside the code	label: table header	-	
@@ -11347,7 +11347,7 @@ docs/setup.md#b7a45cd3e0	271	claim	anchors.py	live in custom_components/heatpump
 docs/setup.md#ae48f1b647	271	claim	anchors.py	live in custom_components/heatpump_optimizer/config_flow.py: def _offer(self, suggested: dict[str, Any], notes: dict[str, str]) -> ConfigFlowResult:	true	
 docs/setup.md#98672106fe	276	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 docs/setup.md#03b536f8d4	278	claim	anchors.py	live in custom_components/heatpump_optimizer/strings.json: nothing is written until you submit that form.	true	
-docs/setup.md#619dc2fe51	278	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: On the quick path the wizard goes on to the Quick setup questions, not the menu.
+docs/setup.md#619dc2fe51	278	claim	claims.py --file docs/setup.md	states=False live=True	false	'clear what does not, and the wizard continues to the menu'
 docs/setup.md#a8869ed615	282	claim	anchors.py	live in custom_components/heatpump_optimizer/prefill_offer.py: return tabled > 0 or fallback_roles(resolution) >= minimum	true	
 docs/setup.md#7c800ac934	282	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 docs/setup.md#db08ed8ad9	282	claim	anchors.py	live in custom_components/heatpump_optimizer/config_flow.py: inferred = modbus_prefill.infer(snap, {**_ABSENT_FALLBACKS, **current})	true	
@@ -11371,7 +11371,7 @@ docs/setup.md#c0acd67011	302	claim	comment_check.py; read beside the code	1 name
 docs/setup.md#eed1a4ae19	304	no-claim	comment_check.py; read beside the code	label: list lead-in	-	
 docs/setup.md#ff07c95774	306	claim	anchors.py	live in custom_components/heatpump_optimizer/config_flow.py: return await self.async_step_device_prefill()	true	
 docs/setup.md#78601b7024	306	claim	anchors.py	live in custom_components/heatpump_optimizer/const.py: DEFAULT_PREFILL_OFFER: Final = False	true	
-docs/setup.md#836bfb72bf	312	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: On the quick path an empty device leads to the Quick setup questions, not the menu.
+docs/setup.md#836bfb72bf	312	claim	claims.py --file docs/setup.md	states=False live=True	false	'Nothing is written, and the flow continues to the menu'
 docs/setup.md#2f7cd3fcc6	312	claim	anchors.py	live in custom_components/heatpump_optimizer/prefill_offer.py: return tabled > 0 or fallback_roles(resolution) >= minimum	true	
 docs/setup.md#8c35bc50b5	316	no-claim	comment_check.py; read beside the code	label: heading	-	
 docs/setup.md#0265d1fbfa	318	claim	anchors.py	live in custom_components/heatpump_optimizer/config_flow.py: "temperature": "Continue setup", "finish_now": "Finish setup now"},	true	

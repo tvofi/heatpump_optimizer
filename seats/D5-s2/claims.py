@@ -59,6 +59,43 @@ def cops():
 GOV = ".github/workflows/governance.yml"
 # (file, quoted words, corrected words, what the words state, the live fact)
 P = "custom_components/heatpump_optimizer/"
+
+# ---- part 2 of the seat: facts of the rows the first part left disputed ----
+CARD = "www/heatpump-optimizer-card.js"
+def earlier(words): return next(r[4] for r in CLAIMS if r[1].startswith(words))()
+def capacity_ceiling_below_minimum():
+    """Is a capacity ceiling ever under the on/off pump's minimum, 4 kW here, on a learned 1 kW envelope?"""
+    import numpy as np
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as C
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
+    prm = ThermalParameters(max_electrical_power=6.0, min_electrical_power=4.0)
+    me = NS(_config=NS(capacity_curve_enabled=True), _thermal_params=prm, _thermal_model=ThermalModel(prm),
+            _learned=NS(capacity_envelope={0: (1.0, 999)}))
+    me._ctx = me
+    return bool((C._capacity_caps(me, np.array([1.0]), run_floor_kw=prm.min_electrical_power) < 4.0).any())
+def estimate_setting_moves_learner():
+    from heatpump_optimizer.thermal_model import heat_loss_basis
+    b = [heat_loss_basis({const.CONF_THERMAL_POWER_ENTITY: "sensor.q", const.CONF_POWER_ENTITY: "sensor.p", const.CONF_THERMAL_POWER_SOURCE: m}, True) for m in ("meter", "estimate")]
+    return "same basis" if b[0] == b[1] else " / ".join(b)
+
+def wood_in_figure():
+    """kr a wood slot adds to the schedule figure the coordinator hands the card."""
+    s = src(P + "coordinator.py")
+    return count(r"schedule_figure\((?:[^;]{0,120}?)wood_sek", s)
+def meter_in_cost():
+    """Does a module that books money read the cumulative energy meter?"""
+    read = {p.name for p in Path(P).glob("[a-z_]*.py") if re.search(r"measured_energy|CONF_ENERGY_ENTITY", code(str(p)))}
+    money = {p.name for p in Path(P).glob("[a-z_]*.py") if re.search(r"price_per_kwh|cost_sek|spot_cost", code(str(p)))}
+    return bool(read & (money - {"const.py", "config_flow.py", "coordinator.py", "sensor.py", "payload.py", "setup_slots.py", "thermal_model.py"}))
+def mode_after_dropout():
+    """The freeze an unavailable mode entity leaves ten minutes after it read cooling (production read())."""
+    from unittest import mock
+    from heatpump_optimizer import pump_signals as ps, pump_mode
+    gone = NS(ok=False, problem="unavailable", entity_id="select.hp", text=None, flag=None)
+    reader = NS(config={const.CONF_HEAT_PUMP_MODE_ENTITY: "select.hp"}, hass=NS(states=NS(get=lambda e: None)),
+                read_state=lambda *a, **k: gone, read_bool=lambda *a, **k: gone)
+    with mock.patch.object(ps, "read_duty", lambda r: (None, None)), mock.patch.object(ps, "read_electric_heat", lambda *a: None):
+        return ps.read(reader, last_good=pump_mode.capability("cooling", strict=False), last_good_age_minutes=10.0).freeze_reason
 CLAIMS = [
  ("docs/configuration.md", "Leaving the review form unchanged or clearing proposed fields writes nothing", "Clearing a proposed field writes nothing for it; submitting the form as shown writes every proposal", {},
   lambda: __import__("heatpump_optimizer.assistant_flow", fromlist=["x"])._kept_review_changes({"wind_sensitivity": 0.05}, {"wind_sensitivity"}, {"wind_sensitivity": 0.03}, lambda a, b: a == b)),
@@ -177,6 +214,34 @@ CLAIMS = [
  (H + "r10_gh_read_retry_mutants.py", "Each mutant runs `bash tools/pr/app_approve.sh --self-test`", "Each shell mutant runs it", True, lambda: "else py_selftest" not in code(H + "r10_gh_read_retry_mutants.py")),
  (H + "r10_i1_sweep_guards.py", "get_current_action's twelve sites", "get_current_action's sites", 12, lambda: sum(isinstance(n, ast.BoolOp) and isinstance(n.op, ast.And) and any(isinstance(c, ast.Compare) and isinstance(c.ops[0], ast.Lt) and "len(" in ast.unparse(c.comparators[0]) for c in n.values) for n in ast.walk(ast.parse(fn("custom_components/heatpump_optimizer/optimizer.py", "get_current_action"))))),
  (H + "r10_mandate_guard_instances.py", "`gh_comment.py post --dry-run` for #201", "`gh_comment.py post --dry-run` for the record issue", 201, lambda: ast.literal_eval(lit("tools/policy/budget_raise_gate.py", "RECORD_ISSUES"))[-1]),
+ # part 2
+ ("README.md", "one field the config flow will not proceed without", "first field the config flow will not proceed without", 0, lambda: fn(P + "config_flow.py", "_price_page").count("vol.Required(")),
+ ("docs/architecture.md", "Each is reached through a Home Assistant entity or service, never imported", "Each is reached through a Home Assistant entity or service, or, for Open-Meteo and Tibber, over HTTP", 0, lambda: count(r"session\.(?:get|post)\(", code(P + "open_meteo.py") + code(P + "price_model.py"))),
+ ("docs/configuration.md", "and if nothing is found, nothing is written at all", "and if nothing is found, only a changed offer switch is written", False, lambda: "_save_or_menu" in fn(P + "config_flow.py", "_prefill_refused")),
+ ("docs/configuration.md", "On an on/off compressor whose minimum power is above that ceiling the pump cannot run under it", "The ceiling never goes under an on/off compressor's minimum power", True, capacity_ceiling_below_minimum),
+ ("docs/configuration.md", "On every layout the heat pump also feeds the hot water tank directly", "On every layout but a combi store the heat pump also feeds the hot water tank directly", 0, lambda: count(r'bufferBox, findPlace\("dhw_tank"\)', src(P + CARD))),
+ ("docs/setup.md", "clear what does not, and the wizard continues to the menu", "clear what does not, and the wizard goes on (to the Quick setup questions on the quick path, else to the menu)", False, lambda: "async_step_quick_setup() if self._quick_path" in fn(P + "config_flow.py", "_after_device_page")),
+ ("docs/setup.md", "Nothing is written, and the flow continues to the menu", "Nothing is written, and the flow goes on (to the Quick setup questions on the quick path, else to the menu)", False, lambda: "async_step_quick_setup() if self._quick_path" in fn(P + "config_flow.py", "_after_device_page")),
+ ("docs/dashboard-card.md", "pressed pill reads *Starting…* until", "note beside the pills reads *Starting…* until", True, lambda: bool(re.search(r'<button[^`]*`?[^`]*boost\.starting[^`]*</button>', src(P + CARD)))),
+ ("docs/dashboard-card.md", "zooming out stops at the plan's real extent rather than at the configured plot width", "zooming out stops at the plan's real extent or the configured plot width, whichever is shorter", 0, lambda: count(r"Math\.min\(\s*defaultSpan\s*,", src(P + CARD))),
+ ("docs/dashboard-card.md", "A hot water, quiet-hours or wood change sent together with a comfort change adds nothing to this figure", "A hot water or quiet-hours change sent together with a comfort change adds nothing to this figure", 0, wood_in_figure),
+ ("docs/dashboard-card.md", "**More advice, once turned on** offers the price", "**More advice** offers the price", "More advice, once turned on", lambda: earlier("offered under **More advice")),
+ ("docs/dashboard-card.md", "the card computes no figure of its own", "the card computes only the gains peak of its own", 0, lambda: count(r"Math\.max\(\.\.\.kw\)", src(P + CARD))),
+ ("docs/dashboard-card.md", "Everything clickable is a real button:", "Everything clickable is a button or carries a button role:", 0, lambda: count(r'<rect[^`]*role="button"', src(P + CARD))),
+ ("docs/dashboard-card.md", "The id you configured, if that entity exists", "The id you configured, if it is that kind of plan sensor", 0, lambda: count(r"isPlanEntityForKind\(kind, configured", src(P + CARD))),
+ ("docs/how-it-works.md", "inside a window undoes nothing", "inside a window returns the pump's silent switch to its own value", False, lambda: "_return_own(" in fn(P + "pump_arbiter.py", "_release_row").split('"""')[-1]),
+ ("docs/how-it-works.md", "decides only whether a COP counts as measured, not what the learners train on", "decides whether a COP counts as measured, and for a heat reading what the heat-loss learner trains on", "same basis", estimate_setting_moves_learner),
+ ("docs/how-it-works.md", "Cost accounting against a real meter rather than integrated power", "A kWh reading beside the integrated power", True, meter_in_cost),
+ ("docs/how-it-works.md", "runs a small deliberate heating step and fits the first-order response", "runs a small deliberate heating step and fits the slab and room response", "identify", lambda: earlier("the fit degrades to the two-column")),
+ ("docs/how-it-works.md", "Observed tank temperature drops per frame | Weekday/weekend split;", "Observed tank temperature drops per frame | One store per frame;", True, lambda: earlier("whole occurrences, weekdays")),
+ ("docs/how-it-works.md", "Everything below is built on those codes", "The first two rows below are built on those codes", True, lambda: bool(re.search(r"reason", code(P + "battery.py")))),
+ (H + "r10_seat_selftests_mutants.py", "-1 skips the read-back's second half, -2 its first", "-1 and -2 no longer match the instrument", True, lambda: "if without_checks(after) != without_checks(six(rollback)):" in src("tools/ci/ruleset_cutover.py")),
+ (H + "r10_product_page.mjs", "What layout gives every element but the progress line", "What layout gives every HTML element but the progress line", 0, lambda: count(r"!\(e instanceof SVGElement\)", src(H + "r10_product_page.mjs"))),
+ ("docs/how-it-works.md", "an unavailable entity, an unrecognised mode and a reading past its age limit all mean *no evidence*", "an unrecognised mode and a reading past its age limit all mean *no evidence*", None, mode_after_dropout),
+ ("tools/pr/cancel_superseded.py", "sweep, pinned arm by arm (each names the mutant it kills)", "sweep, pinned arm by arm", True, lambda: "mutant" in "".join(re.findall(r'"(sweep[^"]*)"', src("tools/pr/cancel_superseded.py").split("(each names the mutant it kills)")[1]))),
+ ("tools/pr/prepr.sh", "no step from 3 to 3h runs a program in the foreground", "no step from 3 to 3h runs a redirected program in the foreground; 3f7 to 3f9 run short ones in a substitution", 0,
+  lambda: count(r"(?m)^[A-Z_]+=\$\((?:privacy|hazard|inline_walk)_line\)", (lambda t: t[re.search(r"(?m)^# --- 3\. ", t).start():re.search(r"(?m)^# --- 4\. ", t).start()])(src("tools/pr/prepr.sh")))),
+ ("docs/how-it-works.md", "and no lower bound tighter than", "and one lower bound, a move of 0.05 or more, beyond", 0, lambda: count(r"scale\[-1\] > scale\[0\] \+ 0\.05", src("tests/rolling.py"))),
 ]
 def main():
     only = sys.argv[sys.argv.index("--file") + 1] if "--file" in sys.argv else None
