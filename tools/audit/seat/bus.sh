@@ -1811,6 +1811,7 @@ bus-nonce: $N1b" ] && [ "$(grep -c " $N1b " "$W/state/dispatched")" = 2 ] \
   [ $rc = 0 ] && [[ $hn =~ ^[0-9a-f]{32}$ ]] && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 1))" ] \
     && grep -q "^topic:ht1 $h1 cmsg_H $hn .* sonnet\$" "$W/state/dispatched" && ! grep -q "^ht1 " "$W/state/dispatched"
   expect "dispatch-handoff at the handoff tip mints a nonce and records it under topic:<topic>, never under a pull-request number" $?
+  grep -qx -- "$hn -" "$W/state/docs-nonces"; expect "docs line: a handoff dispatch notes its nonce, so its review owes the line" $?
   out=$(seat dispatch-handoff ht1 "$h1" cmsg_H2); rc=$?
   [ $rc != 0 ] && outhas -q "already has a reviewer dispatched at $h1" && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 1))" ]
   expect "a second reviewer at the same handoff head is refused and records nothing" $?
@@ -3192,7 +3193,7 @@ G
   throwaway_git_init "$DW/origin.git" -q --bare; throwaway_git_init "$DW/seat" -q
   dg() { git -C "$DW/seat" -c user.name=t -c user.email=t@t "$@"; }
   drun() { (cd "$DW/seat" && HPO_BUS_STATE=$DW/state HPO_BUS_POSTER=$W/poster HPO_BUS_REPO=o/r HPO_BUS_LEDGER=$DW/ledger/cloud-relay.log \
-            HPO_BUS_GH="bash $W/ghstub" HPO_BUS_PACKER="bash $W/packer" HPO_CLASSIFY="bash $W/classifier" HPO_BUS_INHERITED="bash $W/inherited" \
+            HPO_BUS_GH="bash $W/ghstub" HPO_BUS_PACKER="bash ${DPACK:-$W/packer}" HPO_CLASSIFY="bash $W/classifier" HPO_BUS_INHERITED="bash $W/inherited" \
             HPO_STATE_DIR=${HPO_STATE_DIR:-$RH/.local/state/hpo} HOME=$W HPO_IDENTITY_DIR=$W/noid bash "$ROOT/tools/audit/seat/bus.sh" "$@") 2>&1; }  # home-ok: as run above
   dhead() { # <base> <shell edit> -> a commit on <base> holding the edit, on the remote
     dg checkout -q --detach "$1" && (cd "$DW/seat" && eval "$2") && dg add -A && dg commit -q -m edit && dg push -q origin "HEAD:refs/heads/h-$(dg rev-parse --short HEAD)" && dg rev-parse HEAD; }
@@ -3214,6 +3215,8 @@ G
   drefused "tools/x.py"; expect "docs line: a merge verdict on a changed default without the line is refused, naming the file and the shape, and review/7 does not move" $?
   out=$(dpost "$dh" "$dn" blocked ""); rc=$?
   drefused "no .Docs:. line"; expect "docs line: a blocked verdict without it is refused too" $?
+  out=$(HPO_VERDICT_RELAYED=1 dpost "$dh" "$dn" merge ""); rc=$?
+  drefused "no .Docs:. line"; expect "docs line: a relayed verdict owes it too" $?
   while IFS= read -r dd; do
     out=$(dpost "$dh" "$dn" merge "$dd"); rc=$?
     drefused "malformed"; expect "docs line: refused as malformed: '$dd'" $?
@@ -3226,6 +3229,10 @@ Docs: default of LIMIT 3 to 4 | LIMIT |
 Docs: | LIMIT | none
 Docs: none | none | none
 Docs: none: | none | none
+Docs: none: none | none | none
+Docs: none: None. | none | none
+Docs: none: --- | none | none
+Docs: none: <why> | none | none
 Docs: <facts> | <words searched> | <sentences, or none>
 D
   out=$(dpost "$dh" "$dn" merge "$(printf 'Docs: a default | LIMIT | none\nDocs: another | LIMIT | none')"); rc=$?
@@ -3234,6 +3241,15 @@ D
   dtook; expect "docs line null control: a whole line posts, a quoted table row in its last field included" $?
   out=$(dpost "$dh" "$dn" blocked 'Docs: none: LIMIT is read by no screen | none | none'); rc=$?
   dtook; expect "docs line null control: no noticeable fact, with its reason, posts" $?
+  while IFS= read -r dd; do
+    out=$(dpost "$dh" "$dn" merge "$dd"); rc=$?
+    dtook; expect "docs line null control: a reason with a word in it posts: '$dd'" $?
+  done <<'D'
+Docs: none: `LIMIT` is read by no screen | none | none
+Docs: none: "x" is internal | none | none
+Docs: none: (internal) | none | none
+Docs: None: internal | none | none
+D
   # In flight: the record of a nonce minted before the rule has no docs-nonces line.
   printf '7 %s cmsg_old %s 2026-12-31T00:00:00Z -\n' "$dh" "$N0" >> "$DW/state/dispatched"
   out=$(dpost "$dh" "$N0" merge ""); rc=$?
@@ -3246,7 +3262,8 @@ a change of comments and docstrings~free~printf '# a note\nfrom os import sep\n\
 a change of layout~free~printf 'from os import sep\nLIMIT = 3\ndef f():\n    """Say it."""\n    return [\n        LIMIT,\n        sep]\ndef g(a,\n      b):\n    return (a + b)\n' > tools/x.py
 a change of tests only~free~echo 'LIMIT = 2' > tests/t.py
 a pure move of a function to another file~free~printf 'from os import sep\nfrom tools.y import g\n\nLIMIT = 3\n\n\ndef f():\n    """Say it."""\n    return [LIMIT, sep]\n' > tools/x.py; printf 'from os import sep\n\nOTHER = sep\n\n\ndef g(a, b):\n    return a + b\n' > tools/y.py
-a file renamed whole~free~git mv tools/z.sh tools/w.sh
+a file renamed whole~tools/w.sh~git mv tools/z.sh tools/w.sh
+a generated closure table~free~mkdir -p tools/ci; echo '{}' > tools/ci/selftest_closures.json
 a tool's own page~free~echo text > tools/x.md
 a move that also changes the function~tools/x.py~printf 'from os import sep\nfrom tools.y import g\n\nLIMIT = 3\n\n\ndef f():\n    """Say it."""\n    return [LIMIT, sep]\n' > tools/x.py; printf 'from os import sep\n\nOTHER = sep\n\n\ndef g(a, b):\n    return a - b\n' > tools/y.py
 an import pointed at another module~tools/x.py~sed -i.b 's/from os import sep/from ntpath import sep/' tools/x.py; rm tools/x.py.b
@@ -3260,6 +3277,11 @@ D
   drh=$(dhead "$dm" 'echo "print(2)" > tools/n.py'); dh=$(dhead "$drh" 'echo "print(2)  # two" > tools/n.py'); dn=$(dnonce "$dh" cmsg_D --reviewed-head "$drh")
   out=$(dpost "$dh" "$dn" merge ""); rc=$?
   dtook; expect "docs line null control: a delta review whose delta is a comment owes none" $?
+  # The packet's scope decides: one that reads the whole change answers for the whole change.
+  printf '%s\n' 'while [ $# -gt 0 ]; do case $1 in --head) h=$2; shift 2 ;; --out) o=$2; shift 2 ;; *) shift ;; esac; done' \
+    'mkdir -p "$(dirname "$o")" && printf "# Review packet\nhead: %s\n## Review scope: full (planted)\n" "$h" > "$o"' > "$DW/fullpacker"
+  dh=$(dhead "$drh" 'echo "print(2)  # whole" > tools/n.py'); dn=$(DPACK=$DW/fullpacker dnonce "$dh" cmsg_D --reviewed-head "$drh"); out=$(dpost "$dh" "$dn" merge ""); rc=$?
+  drefused "tools/n.py"; expect "docs line: a later round whose packet scope is the whole change owes what the whole change owes" $?
   dh=$(dhead "$drh" 'echo "print(3)" > tools/n.py'); dn=$(dnonce "$dh" cmsg_D --reviewed-head "$drh"); out=$(dpost "$dh" "$dn" merge ""); rc=$?
   drefused "tools/n.py"; expect "docs line: a delta review whose delta changes the code owes it" $?
   dh=$(dhead "$drh" 'rm tools/n.py'); dn=$(dnonce "$dh" cmsg_D --reviewed-head "$drh"); out=$(dpost "$dh" "$dn" merge ""); rc=$?
