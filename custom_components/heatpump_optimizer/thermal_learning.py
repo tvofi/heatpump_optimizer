@@ -1180,6 +1180,12 @@ class ThermalLearning:
             return self._ports.model().compute_cop_dhw(outdoor, at), True, at
         return None, False, None
 
+    def end_unfed_cop_watch(self) -> None:
+        """End the efficiency watch, and its notice, where the install measures no COP any more: no sample would (D10-s2-02)."""
+        if not probe_install(self._ports.config()).cop_measured(dhw=False):
+            self.cop_health_cusum.load({})
+            self._ports.cop_watch(None)
+
     def _observe_cop_health(
         self, observed_cop: float, dhw_curve: bool = False, sensor: bool = False
     ) -> None:

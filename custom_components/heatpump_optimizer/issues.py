@@ -8,13 +8,14 @@ windows and, through them, the solver).
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.helpers import issue_registry as ir
 
-from . import plan_breach
+from . import messages, plan_breach
 from .const import (
     COMBI_STORE_UNASKED,
     DOMAIN,
@@ -26,6 +27,7 @@ from .solve_gate import SolveGate
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
+    from .setpoint_check import Finding
 
 # Manifest ``documentation`` — the URL every repair notice links to (#558 F2).
 DOCUMENTATION_URL = "https://github.com/tvofi/heatpump_optimizer"
@@ -36,26 +38,43 @@ _LOGGER = logging.getLogger(__name__)
 ISSUE_UNPLANNED = "no_plan_after_start"
 
 
-#: Per Home Assistant, each notice's holders: entry id -> what that entry raised.
-_HOLDERS: WeakKeyDictionary[Any, dict[str, dict[str, dict[str, Any]]]] = WeakKeyDictionary()
+@dataclass
+class _Standing:
+    """One entry's notices that a restart would drop."""
+
+    #: Raised since the entry was last set up.
+    raised: set[str] = field(default_factory=set)
+    #: Left up by the load before, and not raised again yet.
+    left: set[str] = field(default_factory=set)
 
 
-def _notice_holders(hass: Any, issue_id: str) -> dict[str, dict[str, Any]]:
-    """The entries that hold ``issue_id`` now."""
-    return _HOLDERS.setdefault(hass, {}).setdefault(issue_id, {})
+#: Per Home Assistant, entry id -> that entry's notices.
+_STANDING: WeakKeyDictionary[Any, dict[str, _Standing]] = WeakKeyDictionary()
+
+
+def _standing(hass: Any, entry_id: str) -> _Standing:
+    return _STANDING.setdefault(hass, {}).setdefault(entry_id, _Standing())
+
+
+def notice_id(issue_id: str, entry_id: str | None) -> str:
+    """The registry's id for ``entry_id``'s notice: each entry has its own, and its removal finds them by it."""
+    return issue_id if entry_id is None else f"{issue_id}_{entry_id}"
 
 
 def create_issue(hass: Any, domain: str, issue_id: str, entry_id: str | None = None, **kwargs: Any) -> None:
     """Raise a repair notice, defaulting the documentation link (#558 F2).
 
-    ``entry_id`` is the entry whose state it speaks of. A notice id is shared
-    by every entry, so its holders are kept (D10-s2-02): :func:`clear_issue`
-    of one entry leaves another's up, and :func:`release` drops an entry's own.
+    ``entry_id`` is the entry whose state it speaks of; without one the notice
+    is the domain's. It lasts as long as its cause: :func:`release` keeps it
+    over a reload and :func:`clear_unraised` ends it.
     """
     kwargs.setdefault("learn_more_url", DOCUMENTATION_URL)
     if entry_id is not None:
-        _notice_holders(hass, issue_id)[entry_id] = kwargs
-    ir.async_create_issue(hass, domain, issue_id, **kwargs)
+        standing = _standing(hass, entry_id)
+        standing.left.discard(issue_id)
+        if not kwargs.get("is_persistent"):
+            standing.raised.add(issue_id)
+    ir.async_create_issue(hass, domain, notice_id(issue_id, entry_id), **kwargs)
 
 
 def set_issue(
@@ -81,54 +100,108 @@ def set_issue(
     if not raise_it:
         clear_issue(hass, issue_id, entry_id)
         return
+    row = messages.row_of(translation_key or issue_id)
+    if row.urgency == "log":
+        clear_issue(hass, issue_id, entry_id)
+        _LOGGER.info("%s %s", issue_id, placeholders or "")
+        return
     kwargs: dict[str, Any] = {
         "is_fixable": fixable,
-        "severity": ir.IssueSeverity.WARNING,
+        "severity": ir.IssueSeverity.ERROR if row.urgency == "act_now" else ir.IssueSeverity.WARNING,
         "translation_key": translation_key or issue_id,
         "translation_placeholders": placeholders or {},
     }
     if persistent:
         kwargs["is_persistent"] = True
+    if fixable and entry_id is not None:  # a fix flow answers for this entry
+        data = {**(data or {}), "entry_id": entry_id}
     if data is not None:
         kwargs["data"] = data
     create_issue(hass, DOMAIN, issue_id, entry_id, **kwargs)
 
 
 def clear_issue(hass: Any, issue_id: str, entry_id: str | None = None) -> bool:
-    """Clear one repair, best-effort: a failed clear is logged, never raised, and answers False.
-
-    For ``entry_id``'s part only: while another entry holds the notice it
-    stays, showing what that entry raised. Without one, for every holder.
-    """
-    held = _notice_holders(hass, issue_id)
-    if entry_id is None:
-        held.clear()
-    mine = held.pop(entry_id, None) if entry_id is not None else None
+    """Clear one repair, best-effort: a failed clear is logged, never raised, and answers False."""
     try:
-        if not held:
-            ir.async_delete_issue(hass, DOMAIN, issue_id)
-        elif mine is not None:
-            holder, raised = list(held.items())[-1]
-            create_issue(hass, DOMAIN, issue_id, holder, **raised)
+        ir.async_delete_issue(hass, DOMAIN, notice_id(issue_id, entry_id))
     except Exception as err:  # noqa: BLE001 - clearing is best-effort
         _LOGGER.debug("Could not clear %s: %s", issue_id, err)
         return False
+    if entry_id is not None:
+        standing = _standing(hass, entry_id)
+        standing.raised.discard(issue_id)
+        standing.left.discard(issue_id)
     return True
+
+
+class ConfigNotices:
+    """The standing warnings about stored configuration, one rule for all of them.
+
+    Each is a persistent WARNING whose translation key is its issue id: the
+    configuration survives a restart unchanged, so the notice must too.
+
+    * Raised once per offending value. Re-raising every cycle refreshes the
+      issue's timestamp and buries when the bad value first appeared, so
+      ``report`` creates only when the value it is told about changes.
+    * Cleared UNCONDITIONALLY. Correcting the configuration writes options,
+      which reloads the entry and builds a new instance whose memory starts
+      empty -- a delete gated on that memory can never run, and a persistent
+      notice saying "this clears when you fix it" would stay up forever (the
+      fee audit had exactly that defect until v5.1.7). The memory only ever
+      suppresses a repeated create; deleting an absent issue is a no-op.
+    """
+
+    def __init__(self, entry_id: str | None = None) -> None:
+        self._entry_id = entry_id
+        self._raised: dict[str, object] = {}
+
+    def report(
+        self,
+        hass: Any,
+        issue_id: str,
+        offending: object | None,
+        placeholders: dict[str, str] | None = None,
+        translation_key: str | None = None,
+    ) -> None:
+        """``offending`` is what is wrong now, or ``None`` when nothing is.
+
+        ``translation_key`` names a variant of the issue's text (default: the
+        issue id); the issue, and so its clearing, stays keyed by the id.
+        """
+        if offending is None:
+            clear_issue(hass, issue_id, self._entry_id)
+            self._raised.pop(issue_id, None)
+            return
+        if self._raised.get(issue_id) == offending:
+            return
+        set_issue(
+            hass, issue_id, True, persistent=True, placeholders=placeholders,
+            translation_key=translation_key, entry_id=self._entry_id,
+        )
+        self._raised[issue_id] = offending
+
+
+def sync_findings(hass: Any, findings: Iterable[Finding], entry_id: str) -> None:
+    """Raise or clear each of a check's notices, best-effort: a refused notice costs that one alone, never a solve."""
+    for found in findings:
+        try:
+            set_issue(hass, found.issue_id, found.stands, fixable=found.fixable,
+                      placeholders=found.placeholders, data=found.data, entry_id=entry_id)
+        except Exception as err:  # noqa: BLE001 - never break a solve
+            _LOGGER.debug("Notice %s not written: %s", found.issue_id, err)
 
 
 def note_plan_breaches(hass: Any, entry: HeatPumpOptimizerConfigEntry, data: Any) -> None:
     """Raise or clear this entry's notices that its plan goes under a floor (D6-s6-01).
 
-    ``data`` is the published payload, the plan sensors' own source;
-    ``None`` clears both (the entry unloads), and so does a payload of a
-    mode that does not solve (``plan_breach.breach_of``). The ids carry the entry,
-    so one entry's recovered plan never clears another's notice.
+    ``data`` is the published payload, the plan sensors' own source; that of a
+    mode that does not solve clears both (``plan_breach.breach_of``).
     """
     for kind, issue in plan_breach.ISSUES.items():
         breach = plan_breach.breach_of(data, kind)
         key = plan_breach.notice(breach, kind)
         set_issue(
-            hass, f"{issue}_{entry.entry_id}", key is not None, translation_key=key,
+            hass, issue, key is not None, translation_key=key, entry_id=entry.entry_id,
             placeholders={"name": entry.title, "shortfall": f"{breach['floor_breach_c'] if breach else 0.0:.1f}"},
         )
 
@@ -146,18 +219,79 @@ async def async_warn_unplanned(hass: Any, gate: SolveGate, title: str, minutes: 
     gate.unplanned = lambda: clear_issue(hass, ISSUE_UNPLANNED, gate.entry_id)
 
 
+def standing(hass: Any, entry_id: str) -> dict[str, tuple[str, dict[str, str]]]:
+    """``entry_id``'s notices up now and not ignored: issue id -> its text's key and placeholders. Read from the registry."""
+    suffix = notice_id("", entry_id)
+    return {
+        issue_id.removesuffix(suffix): (found.translation_key or issue_id, found.translation_placeholders or {})
+        for (domain, issue_id), found in ir.async_get(hass).issues.items()
+        if domain == DOMAIN and issue_id.endswith(suffix) and found.active and found.dismissed_version is None
+    }
+
+
+def known(hass: Any, entry_id: str) -> set[str]:
+    """Every notice id the registry holds that may be ``entry_id``'s, up or remembered from before a restart.
+
+    Home Assistant keeps the id of a notice that was up when it stopped; up to v12.0.1 some carried no entry id.
+    """
+    return {issue_id.removesuffix(notice_id("", entry_id)) for domain, issue_id in ir.async_get(hass).issues if domain == DOMAIN}
+
+
 def release(hass: Any, entry_id: str) -> None:
-    """At an entry's release, clear the notices it holds that a restart would drop.
+    """At an entry's release, its notices stay up, for :func:`clear_unraised` of the next load to judge.
+
+    A reload changes no cause, and a deleted notice forgets that the user ignored it.
+    """
+    standing = _standing(hass, entry_id)
+    standing.left |= standing.raised
+    standing.raised.clear()
+
+
+def clear_unraised(hass: Any, entry_id: str) -> None:
+    """Clear what the load before left up and this one, a whole cycle in, has not raised again.
 
     A notice raised on a change is cleared by the instance that remembers
-    raising it. Saving an option reloads the entry, so the next instance never
-    raised it and left it up (D6-s6-03). A cause that stands raises it again.
-    A persistent notice stays: its fact is in a store or the configuration.
+    raising it, and after a reload none does (D6-s6-03). A persistent notice
+    stays: its fact is in a store or the configuration, whose reader clears it.
     """
-    for issue_id, held in dict(_HOLDERS.get(hass, {})).items():
-        if not held.get(entry_id, {"is_persistent": True}).get("is_persistent"):
-            clear_issue(hass, issue_id, entry_id)
-        held.pop(entry_id, None)
+    for issue_id in tuple(_standing(hass, entry_id).left):
+        clear_issue(hass, issue_id, entry_id)
+
+
+def withdraw(hass: Any, entry_id: str) -> None:
+    """Clear every notice of an entry being deleted, one restored from before a restart too."""
+    suffix = notice_id("", entry_id)
+    for domain, issue_id in tuple(ir.async_get(hass).issues):
+        if domain == DOMAIN and issue_id.endswith(suffix):
+            clear_issue(hass, issue_id)
+    _STANDING.get(hass, {}).pop(entry_id, None)
+
+
+#: Persistent notices of an entry that carried no entry id up to v12.0.1, the lost switches by prefix.
+_UNSCOPED = (
+    "accuracy_drift", "comfort_band_contradiction", "cop_degradation", "dhw_legionella_unreachable",
+    "dhw_legionella_unverified", "freq_watchdog", "grid_fee_magnitude", "grid_fee_sign", "lower_floor_modelled",
+    "solve_failures", "solve_worker_fallback", "valve_target_above_comfort",
+)
+_UNSCOPED_PREFIX = "dhw_disinfection_switch_lost_"
+
+
+def adopt(hass: Any, entry_ids: Iterable[str]) -> None:
+    """Give a notice an earlier version left without an entry to each of ``entry_ids``.
+
+    Nothing raises some of them again (a tank that never got hot), and which
+    of two entries raised it was not kept, so neither loses it.
+    """
+    ids = tuple(entry_ids)
+    for (domain, issue_id), old in tuple(ir.async_get(hass).issues.items()):
+        lost = issue_id.startswith(_UNSCOPED_PREFIX) and not issue_id.endswith(tuple(notice_id("", i) for i in ids))
+        if domain != DOMAIN or not (lost or issue_id in _UNSCOPED):
+            continue
+        for entry_id in ids:
+            create_issue(
+                hass, DOMAIN, issue_id, entry_id, is_fixable=False, is_persistent=True, severity=old.severity,
+                translation_key=old.translation_key, translation_placeholders=old.translation_placeholders)
+        clear_issue(hass, issue_id)
 
 
 def note_price_outage(
@@ -208,7 +342,6 @@ def sync_combi_store_issue(
         ISSUE_COMBI_STORE_LAYERED,
         bool(one_store and combi_store == COMBI_STORE_UNASKED),
         fixable=True,
-        data={"entry_id": entry_id} if entry_id is not None else None,
         entry_id=entry_id,
     )
 

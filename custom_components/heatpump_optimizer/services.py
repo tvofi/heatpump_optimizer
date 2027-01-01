@@ -1731,3 +1731,10 @@ def async_register_services(hass: HomeAssistant) -> None:
         hass, DOMAIN, SERVICE_SUGGEST_SETTINGS, partial(handle_suggest_settings, hass),
         schema=SERVICE_SCHEMA_SUGGEST_SETTINGS, supports_response=SupportsResponse.ONLY,
     )
+
+
+def offer_messages(hass: HomeAssistant, entry: Any, waiting: Any) -> None:
+    """SKETCH: the action the blueprint asks at the end of quiet hours."""
+    async def handle(call: ServiceCall) -> dict[str, Any]:
+        return {"messages": [m for m in waiting(call.data["since"]) if m["group"] in call.data["groups"]]}
+    hass.services.async_register(DOMAIN, "get_messages", handle, supports_response=SupportsResponse.ONLY)
