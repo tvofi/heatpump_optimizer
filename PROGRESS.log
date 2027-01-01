@@ -11,3 +11,4 @@
 1798801474 HB load 3.13; shard1 running 9m lines=0 last=
 1798801559 HB waits for never
 1798801779 HB load 0.26; shard1 ended rc=0 lines=11 last=| D8-s1-75 | cheap_on_flat |  | 46 | by-hand | to_zero | 0 | moved | False | 0 |
+1798801839 CKPT shard 1 done, shard 2 started
