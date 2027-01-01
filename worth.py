@@ -33,8 +33,8 @@ HOUSES = {  # kwargs of house(), overrides, weather
     "radiators": (dict(dhw=False), {"lower_floor_emitter": "radiators"}, "winter_cold"),
     "one_zone_dhw": (dict(), {}, "winter_cold"),
     "mild": (dict(), {}, "winter_mild"),
-    "two_zone": (dict(two_zone=True), {"two_zone_mode": "on"}, "winter_cold"),
-    "store": (dict(two_zone=True), {"two_zone_mode": "on", **STORE}, "winter_cold"),
+    "two_zone": (dict(two_zone=True), {"two_zone_mode": "on"}, "winter_mild"),
+    "store": (dict(two_zone=True), {"two_zone_mode": "on", **STORE}, "winter_mild"),
     "store_one": (dict(), dict(STORE), "winter_mild"),
 }
 TRUTHS = {  # heat loss, efficiency, draw, outdoor minus forecast (K), lower floor loss
