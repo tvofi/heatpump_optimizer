@@ -4,3 +4,4 @@
 1798762025 HB load 14.19; suites running 2m lines=8 last=done tests/ci_ratchet.py rc=2 lines=97
 1798762328 HB alive
 1798762331 HB load 11.38; suites running 7m lines=19 last=done tests/dom_stub.mjs rc=0 lines=0; suites2 running 3m lines=7 last=done tests/dst_checks.py rc=1 lines=227; suites_js ended rc=0 lines=7 last=done tests/md_tables.mjs rc=0 lines=7
+1798762637 HB load 8.46; suites running 12m lines=27 last=done tests/boost_drift_replay.py rc=0 lines=70; suites2 running 9m lines=12 last=done tests/card_browser.mjs rc=0 lines=172; suites3 running 0m lines=0 last=; suites_js ended rc=0 lines=7 last=done tests/md_tables.mjs rc=0 lines=7
