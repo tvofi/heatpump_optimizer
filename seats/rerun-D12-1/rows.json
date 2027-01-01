@@ -1,0 +1,187 @@
+[
+ {
+  "id": "D12-s1-01",
+  "harness": "dev/audit/rounds/round13/D12/s1/dhw_off_writes.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "parked_hours_cold",
+  "expected": null,
+  "got": "9",
+  "rc": 0,
+  "seconds": 111.1,
+  "reproduced": "by-hand",
+  "other": {
+   "written": "8",
+   "houses": "8",
+   "perturbed_written": "0",
+   "day_max_cold": "55.0",
+   "parked_hours_mild": "5",
+   "day_max_mild": "55.0",
+   "mode_words_hot_water_off": "3",
+   "mode_words_hot_water_on": "4",
+   "null_observe_writes": "0",
+   "null_unmapped_writes": "0",
+   "perturbed_parked_hours": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.83",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D12-s1-02",
+  "harness": "dev/audit/rounds/round13/D12/s1/dhw_off_repair.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "raised",
+  "expected": null,
+  "got": "8",
+  "rc": 0,
+  "seconds": 2.3,
+  "reproduced": "by-hand",
+  "other": {
+   "houses": "8",
+   "fix_writes": "8",
+   "perturbed_raised": "0",
+   "perturbed_hot_water_on_raised": "8",
+   "null_high_raised": "0",
+   "null_unmapped_raised": "0",
+   "control_on_raised": "8",
+   "control_duty_raised": "8",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.36",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D12-s1-71",
+  "harness": "dev/audit/rounds/round13/D12/s1-twin/h71_dhw_off_legionella.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_leaked_signals",
+  "expected": null,
+  "got": "4",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "null_control_legionella_active": "1",
+   "baseline_due_in_hours": "-72.0",
+   "baseline_view_extra_dhw_fields": "3",
+   "baseline_view_next_window_h": "6.0",
+   "perturbed_leaked_signals": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.33",
+  "thread_factor": "0.9999",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "1"
+ },
+ {
+  "id": "D12-s1-72",
+  "harness": "dev/audit/rounds/round13/D12/s1-twin/h72_generality_matrix_combi.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_missed_rows",
+  "expected": null,
+  "got": "36",
+  "rc": 0,
+  "seconds": 2.2,
+  "reproduced": "by-hand",
+  "other": {
+   "covering_rows": "73",
+   "baseline_ext_active": "0",
+   "baseline_coil_active": "0",
+   "baseline_tit_active": "19",
+   "perturbed_missed_rows": "0",
+   "perturbed_ext_active": "19",
+   "perturbed_coil_active": "17",
+   "full_horizon_h": "6",
+   "full_step_min": "30",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.33",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "19"
+ },
+ {
+  "id": "D12-s1-73",
+  "harness": "dev/audit/rounds/round13/D12/s1-twin/h73_objective_inventory.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "omitted_entity_fields",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 2.6,
+  "reproduced": "by-hand",
+  "other": {
+   "population_levels": "240",
+   "perturbed_omitted_entity_fields": "0",
+   "unwitnessable_axes": "10",
+   "unwitnessable_levels": "41",
+   "perturbed_unwitnessable_levels": "38",
+   "unmapped_select_keys": "10",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.28",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "240"
+ },
+ {
+  "id": "D12-s1-74",
+  "harness": "dev/audit/rounds/round13/D12/s1-twin/h74_ha2026_mqtt_import.py",
+  "flags": [
+   "tree unchecked",
+   "rc=1",
+   "load1 from batch",
+   "no thread_factor",
+   "perturb rc=1",
+   "null rc=1"
+  ],
+  "metric": "baseline_failed_modules",
+  "expected": null,
+  "got": null,
+  "rc": 1,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "1.26",
+  "thread_factor": null,
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": null
+ }
+]
