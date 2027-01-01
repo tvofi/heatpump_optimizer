@@ -34,3 +34,4 @@
 1798833888 CKPT merged main; finder harnesses both ends and per-commit equality re-measured; gate next snapshot b24f03a62b39
 1798834178 HB alive
 1798834222 HB waits for done-wk
+1798834498 HB waits for done-wk
