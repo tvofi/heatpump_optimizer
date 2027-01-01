@@ -360,6 +360,12 @@ def race():
     out("v78_gated", sum(float(go(_race(k, True, True))[2]) != 0 for k in span), "same offsets, the publish refused while the key's restore is in flight")
 
 
+def window():
+    for slow in (0, 1, 10):
+        bad = [k for k in range(40) if float(go(_race(k, True, slow=slow))[2]) != 0]
+        out(f"v78_stranded_broker_turns_{slow}", len(bad), "of 40 offsets: the window is the length of the restore's own two publishes")
+
+
 if __name__ == "__main__":
     a, b = time.process_time(), time.thread_time(); rc = 0
     for g in sys.argv[1:] or ("names", "cases", "retry", "freq", "cool", "fault", "unavail", "supply", "race"):
