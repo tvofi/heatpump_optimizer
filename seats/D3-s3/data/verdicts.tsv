@@ -984,7 +984,7 @@ config_flow.py:2811	RETURN_DEL	KILLED	tests/config_flow_steps.py	12658	4
 config_flow.py:2817	GUARD_OFF	KILLED	tests/config_flow_steps.py	12648	3
 config_flow.py:2819	GUARD_OFF	KILLED	tests/config_flow_steps.py	12648	3
 config_flow.py:2821	RETURN_DEL	KILLED	tests/features_surface.py	1654	3
-config_flow.py:2823	GUARD_OFF	UNDECIDED	tests/config_flow_steps.py		
+config_flow.py:2823	GUARD_OFF	KILLED	tests/env_drift.py		1
 config_flow.py:2833	RETURN_DEL	KILLED	tests/features_surface.py	1654	3
 config_flow.py:2840	RETURN_DEL	KILLED	tests/features_surface.py	1654	3
 config_flow.py:2848	RETURN_DEL	KILLED	tests/features_surface.py	1654	3
@@ -4608,7 +4608,7 @@ off_restore.py:112	CONST	KILLED	tests/features.py	44863	3
 off_restore.py:118	CONST	KILLED	tests/features_actuation.py	3442	3
 off_restore.py:122	CONST	KILLED	tests/features_actuation.py	8059	3
 off_restore.py:221	GUARD_OFF	UNDECIDED	tests/assistant.py		
-off_restore.py:223	GUARD_OFF	KILLED	tests/features_actuation.py	9775	
+off_restore.py:223	GUARD_OFF	KILLED	tests/features_actuation.py		1
 off_restore.py:235	GUARD_OFF	KILLED	tests/features_actuation.py	3511	3
 off_restore.py:281	GUARD_OFF	KILLED	tests/manual_plan.py	2603	4
 off_restore.py:283	GUARD_OFF	UNDECIDED	tests/block_duty.py		
@@ -4696,7 +4696,7 @@ off_restore.py:816	GUARD_OFF	KILLED	tests/manual_plan.py	2603	4
 off_restore.py:818	CMP_BOUND	KILLED	tests/guard_pins.py	8983	3
 off_restore.py:818	GUARD_OFF	KILLED	tests/guard_pins.py	8983	3
 off_restore.py:820	GUARD_OFF	KILLED	tests/features_actuation.py	9909	3
-off_restore.py:821	CLAMP_DROP	KILLED	tests/features_actuation.py	9861	
+off_restore.py:821	CLAMP_DROP	KILLED	tests/features_actuation.py		1
 off_restore.py:822	GUARD_OFF	KILLED	tests/guard_pins.py	8983	3
 off_restore.py:824	GUARD_OFF	KILLED	tests/guard_pins.py	8983	3
 off_restore.py:828	GUARD_OFF	KILLED	tests/guard_pins.py	8983	3
@@ -5233,7 +5233,7 @@ work.py:324	CLAMP_DROP	KILLED	tests/guard_pins.py	9038	3
 work.py:325	CMP_BOUND	KILLED	tests/guard_pins.py	9038	3
 work.py:325	GUARD_OFF	KILLED	tests/guard_pins.py	9038	3
 work.py:327	RETURN_DEL	KILLED	tests/guard_pins.py	9038	3
-worker_pipe.py:24	CONST	UNDECIDED	tests/assistant.py		
+worker_pipe.py:24	CONST	KILLED	tests/features.py	46925	
 worker_pipe.py:73	CONST	KILLED	tests/guard_pins.py	9038	3
 worker_pipe.py:84	GUARD_OFF	KILLED	tests/guard_pins.py	9038	4
 worker_pipe.py:91	GUARD_OFF	KILLED	tests/guard_pins.py	9038	3
