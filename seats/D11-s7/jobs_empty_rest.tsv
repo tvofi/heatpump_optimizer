@@ -18,3 +18,5 @@ tests.yml:replay	unnoticed
 tests.yml:setup-outcomes	unnoticed	
 tests.yml:lane-proofs	unnoticed	
 validate.yml:validate-hacs	unnoticed	
+release.yml:release	noticed	stamp.py: 
+selftest-absorb.yml:selftest-absorb	noticed	selftest_absorb.py: ok   --push: a refused push is PUSH-REFUSED with its reason, still rc 1 // ok   verify: a regeneration that reads CLEAN (absorbs nothing) is VERIFY-REFUSED, naming it // ok   verify: a regeneration that reads RECORD-OWED (absorbs nothing) is VERIFY-REFUSED, naming it

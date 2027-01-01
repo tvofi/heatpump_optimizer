@@ -457,3 +457,12 @@ tools/pr/ci_predict.py:1494:12	verdict	survived	1088.0	return False	rc=0 ci_pred
 tools/pr/ci_predict.py:1633:12	collect	killed	990.2	refusals.append(f"{cid}: {why}")	rc=1 ci_predict self-test: 4 failed
 tools/pr/ci_predict.py:1577:8	verdict	killed	1038.2	return f"timed out after {timeout_s}s", -124	rc=1 ci_predict self-test: 1 failed
 tools/pr/ci_predict.py:1590:12	raise	survived	1039.6	raise TypeError("classes is not a mapping")	rc=0 ci_predict self-test: 0 failed
+tools/pr/ci_predict.py:1636:12	collect	killed	937.8	refusals.append(f"{cid}: {key}={got} above recorded {rec} (#{issue}) -- "	rc=1 ci_predict self-test: 4 failed
+tools/pr/ci_predict.py:1640:12	collect	killed	941.0	refusals.append(f"{cid}: {n_seams} seam line(s) named for {key}={got}: "	rc=1 ci_predict self-test: 1 failed
+tools/pr/ci_predict.py:1701:8	raise	killed	940.8	raise SystemExit(f"ci_predict: --only {only} is not one of {', '.join(ARMS)}")	rc=1 ci_predict self-test: 1 failed
+tools/pr/ci_predict.py:1807:8	verdict	killed	971.9	return ("run `./tests/derive_closures.sh --single <script>` for each UNDER-SCOPED "	rc=1 ci_predict self-test: 1 failed
+tools/pr/ci_predict.py:1865:12	verdict	killed	933.5	return "the --single above"	rc=1 ci_predict self-test: 1 failed
+tools/pr/ci_predict.py:1863:12	verdict	killed	955.7	return "CI `closures-autofix` above"	rc=1 ci_predict self-test: 1 failed
+tools/pr/ci_predict.py:1866:8	verdict	killed	661.9	return "the --single above (within lease) or CI `closures-autofix` above (oversized)"	rc=1 ci_predict self-test: 1 failed
+tools/pr/ci_predict.py:2050:8	return	survived	645.3	return 2	rc=0 ci_predict self-test: 0 failed
+tools/pr/ci_predict.py:1977:12	verdict	killed	669.8	return f"{f}:{new} {kind}"	rc=1 ci_predict self-test: 1 failed

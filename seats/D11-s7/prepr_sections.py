@@ -3,9 +3,9 @@
 
 metric: `survived` = sites of mechanisms.py in prepr.sh (outside its self-test) whose neutralising (`return|exit N` -> 0,
         `step "x" $?` -> 0) leaves every section that names the site's function, a caller of it, or the script's own text green;
-        `no-row` = no section names it at all.
+        `no-row` = no section executes it at all (its deletion cannot turn a row red).
 hooks:  tools/pr/prepr.sh, by site
-command: python3 dev/audit/rounds/round13/D11/s7/prepr_sections.py --out F.tsv [--jobs N] [--skip SECTION,..] [--sites LINE,..] | --null [--only SECTION,..]
+command: python3 dev/audit/rounds/round13/D11/s7/prepr_sections.py --reach prepr_reach.tsv, then --out F.tsv [--jobs N] [--skip SECTION,..] [--sites LINE,..] | --null [--only SECTION,..]
 A section is a line range of the self-test block run with the block's setup lines; every other self-test line is blank, so
 line numbers hold. --null runs each unedited: 0 failed each (the null control).
 expected: REPORT.md, exact; baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: linux, 4 cpu
@@ -41,7 +41,17 @@ def callers(f):
 COST = [4241, 3089, 4389, 3978, 4530, 2864, 4771, 3219, 4453, 3930, 2396, 3345, 2503, 3604]   # cheapest first, as --null timed them
 
 
+HIT = {int(a): {int(x) for x in h.split()} for a, rc, h in (l.rstrip("\n").split("\t") for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "prepr_reach.tsv")))
+       if rc == "0"} if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "prepr_reach.tsv")) else {}
+
+
 def sections(n):
+    """The sections that can judge a site: those that execute it, where the reach run was green; those that name it, elsewhere."""
+    by_name = named(n)
+    return [s for s in sorted(SECT, key=lambda s: COST.index(s[0])) if (n in HIT[s[0]] if s[0] in HIT and owner(n) else s in by_name)]
+
+
+def named(n):
     f = owner(n)
     names = callers(f) if f else set()
     return [s for s in sorted(SECT, key=lambda s: COST.index(s[0])) if (f and any(re.search(rf"\b{g}\b", txt(*s)) for g in names)) or (not f and re.search(r"PREPR_PATH|PREPR_ABS|prepr\.sh", txt(*s)))]
@@ -62,11 +72,23 @@ def tree():
     subprocess.run(["git", "-C", t + "/t", "reset", "-q"], check=True); return t
 
 
-def run(text, s):
+def mark(l, k, t):
+    return t if k == "step" else f'{{ [ -z "${{D11S7_HITS:-}}" ] || echo {l} >> "$D11S7_HITS"; {t}; }}'
+
+
+def reach(s):
+    """The sites a section executes: each `return|exit N` records its line first. A red marked run is reported, never used."""
+    X = list(L)
+    for l, c, _, ec, k in sorted((x for x in S if x[4] != "step"), reverse=True): X[l-1] = X[l-1][:c] + mark(l, k, X[l-1][c:ec]) + X[l-1][ec:]
+    h = tempfile.mkstemp()[1]; rc, out = run("".join(X), s, {"D11S7_HITS": h}); got = sorted({int(x) for x in open(h).read().split()}); os.unlink(h)
+    return rc, out, got
+
+
+def run(text, s, more={}):
     t = T.get(); f = f"{t}/t/{P}"
     try:
         open(f, "w", encoding="utf-8").write(cut(text, s))
-        p = subprocess.run(["bash", P, "--self-test"], cwd=t + "/t", env=dict(os.environ, PYTHONPATH="tests/hastub", TMPDIR=t),
+        p = subprocess.run(["bash", P, "--self-test"], cwd=t + "/t", env=dict(os.environ, PYTHONPATH="tests/hastub", TMPDIR=t, **more),
                            capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
         return p.returncode, p.stdout + p.stderr
     finally:
@@ -100,7 +122,16 @@ if __name__ == "__main__":
     made = [tree() for _ in range(J)]; [T.put(t) for t in made]
     try:
         with cf.ThreadPoolExecutor(J) as ex:
-            if "--null" in A:
+            if "--reach" in A:
+                out = A[A.index("--reach") + 1]; done = {l.split("\t")[0] for l in open(out)} if os.path.exists(out) else set()
+                def rch(s):
+                    if str(s[0]) in done: return
+                    rc, o, got = reach(s)
+                    with lock: open(out, "a").write(f"{s[0]}\t{rc}\t{' '.join(map(str, got))}\n")
+                    print(s, "rc", rc, len(got), "sites reached", o.count("  FAIL "), "failed |", o.strip().splitlines()[-1][:100] if rc else "", flush=True)
+                if "--only" in A: SECT = [s for s in SECT if str(s[0]) in A[A.index("--only") + 1].split(",")]
+                list(ex.map(rch, sorted(SECT, key=lambda s: COST.index(s[0]))))
+            elif "--null" in A:
                 if "--only" in A: SECT = [s for s in SECT if str(s[0]) in A[A.index("--only") + 1].split(",")]
                 def nul(s):
                     t0 = time.time(); rc, out = run(SRC, s)
@@ -110,7 +141,7 @@ if __name__ == "__main__":
                 out = A[A.index("--out") + 1]; done = {l.split("\t")[0] for l in open(out)} if os.path.exists(out) else set()
                 G = {}
                 for s in S:
-                    if f"{P}:{s[0]}:{s[1]}" not in done: G.setdefault((owner(s[0]) or f"main-{s[4]}"), []).append(s)
+                    if f"{P}:{s[0]}:{s[1]}" not in done: G.setdefault((owner(s[0]) or f"main-{s[4]}", tuple(sections(s[0]))), []).append(s)
                 def one(g):
                     for s, v, why in judge(g):
                         with lock: open(out, "a").write("\t".join([f"{P}:{s[0]}:{s[1]}", s[4], v, owner(s[0]) or "main", L[s[0]-1].strip()[:120], why[:160]]) + "\n")
