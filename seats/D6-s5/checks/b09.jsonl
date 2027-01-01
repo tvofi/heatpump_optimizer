@@ -11,8 +11,8 @@
 {"u": "dev/governance/rules/comment-readback.md#aec00a4f7a", "k": "no-claim", "v": "-"}
 {"u": "dev/governance/rules/comment-readback.md#eb0eb91c06", "k": "no-claim", "v": "-"}
 {"u": "dev/governance/rules/comment-readback.md#d4c804bd37", "k": "no-claim", "v": "-"}
-{"u": "dev/governance/rules/comment-readback.md#4117aea104", "k": "claim", "v": "unverifiable", "why": "behaviour of the external gh CLI field flags; no executable code in the tree decides it"}
-{"u": "dev/governance/rules/comment-readback.md#97bc253ce7", "k": "claim", "v": "unverifiable", "why": "runtime behaviour of the external gh CLI and GitHub API"}
+{"u": "dev/governance/rules/comment-readback.md#4117aea104", "k": "claim", "v": "unverifiable", "why": "the external gh CLI's field flags", "ext": 1}
+{"u": "dev/governance/rules/comment-readback.md#97bc253ce7", "k": "claim", "v": "unverifiable", "why": "runtime behaviour of the external gh CLI and GitHub API", "ext": 1}
 {"u": "dev/governance/rules/comment-readback.md#f5849fcf0c", "k": "claim", "v": "unverifiable", "why": "history of incidents on one day"}
 {"u": "dev/governance/rules/comment-readback.md#165212b9e9", "k": "claim", "v": "unverifiable", "why": "history of seat dispatches and their compliance"}
 {"u": "dev/governance/rules/comment-readback.md#1de0e5e442", "k": "claim", "v": "unverifiable", "why": "history of seat compliance"}
@@ -62,7 +62,7 @@
 {"u": "dev/governance/rules/defect-root-cause.md#feac0cb0a6", "k": "no-claim", "v": "-"}
 {"u": "dev/governance/rules/defect-root-cause.md#fc7b9adce0", "k": "no-claim", "v": "-"}
 {"u": "dev/governance/rules/defect-root-cause.md#fbca8037b3", "k": "no-claim", "v": "-"}
-{"u": "dev/governance/rules/defect-root-cause.md#090412f969", "k": "claim", "v": "unverifiable", "why": "past behaviour of step 6d on pull requests under #2073"}
+{"u": "dev/governance/rules/defect-root-cause.md#090412f969", "k": "claim", "v": "unverifiable", "why": "pull-request history on GitHub (step 6d runs under #2073)", "ext": 1}
 {"u": "dev/governance/rules/defect-root-cause.md#4aae9686a2", "k": "no-claim", "v": "-"}
 {"u": "dev/governance/rules/defect-root-cause.md#4ac11704a7", "k": "no-claim", "v": "-"}
 {"u": "dev/governance/rules/defect-root-cause.md#aa0189d522", "k": "no-claim", "v": "-"}

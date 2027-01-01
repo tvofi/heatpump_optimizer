@@ -85,7 +85,7 @@
 {"u": "dev/programme/RULINGS.md#c7452a4aa1", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/RULINGS.md#1435ee090c", "k": "claim", "v": "true", "cmd": "grep -n '^MECHANICAL_CLASSES=' tools/audit/seat/bus.sh; grep -n 'case \\$MECHANICAL_CLASSES' tools/audit/seat/bus.sh", "want": "class-ratchet-red \".*case", "why": ""}
 {"u": "dev/programme/RULINGS.md#383af483d9", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
-{"u": "dev/programme/RULINGS.md#a3ea11e0fb", "k": "claim", "v": "unverifiable", "why": "owner words and orchestrator's reading; no tracked code compares reviewer and author models"}
+{"u": "dev/programme/RULINGS.md#a3ea11e0fb", "k": "claim", "v": "unverifiable", "why": "owner words and orchestrator's reading; no tracked code compares reviewer and author models", "ext": 1}
 {"u": "dev/programme/RULINGS.md#e8c16fbf26", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
 {"u": "dev/programme/RULINGS.md#cd7c940bfd", "k": "claim", "v": "true", "cmd": "grep -n 'Groups requiring design first' dev/governance/roles/orchestrator.md; grep -n 'size L or XL' dev/governance/roles/designer.md", "want": "design first.*size L or XL", "why": "", "ptr": 1}
 {"u": "dev/programme/RULINGS.md#730ad55ab1", "k": "no-claim", "v": "-"}

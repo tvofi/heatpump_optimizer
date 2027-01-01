@@ -1,6 +1,6 @@
 {"u": "dev/programme/HANDOVER.md#05e22f07af", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#879001ae41", "k": "no-claim", "v": "-"}
-{"u": "dev/programme/HANDOVER.md#74e892e97b", "k": "claim", "v": "unverifiable", "why": "shell process-matching behaviour at runtime; nothing in the tree decides it"}
+{"u": "dev/programme/HANDOVER.md#74e892e97b", "k": "claim", "v": "unverifiable", "why": "shell process-matching behaviour at runtime; nothing in the tree decides it", "ext": 1}
 {"u": "dev/programme/HANDOVER.md#20457ee123", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#709432c3e5", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#0586e09b85", "k": "no-claim", "v": "-"}
@@ -10,7 +10,7 @@
 {"u": "dev/programme/HANDOVER.md#779f8de57c", "k": "claim", "cmd": "grep -nE '^MANDATE_COVERS_(RAISE|POLICY|CODE_OWNED) =' tools/policy/budget_raise_gate.py", "want": "\"all\".*\"all\".*\"all\"", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#112aa39071", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#34fa110fcd", "k": "claim", "cmd": "grep -n '^MANDATE_CITE =' tools/policy/budget_raise_gate.py; grep -n -A1 'len(cited) > 1' tools/policy/budget_raise_gate.py", "want": "mandate\\(\\?: comment\\)\\?:\\? #\\?.*issuecomment-.*and one decides", "v": "true", "why": ""}
-{"u": "dev/programme/HANDOVER.md#fd53cf3fcd", "k": "claim", "cmd": "grep -nE 'Payments tried:|Architecture score: dS' tools/policy/budget_raise_gate.py | head -8; grep -n -A2 'if justify is not None' tools/policy/budget_raise_gate.py; grep -n -- '\"--diff\"' tools/audit/archscore/score.py", "want": "Raise|Payments.*Architecture score.*justify\\(\\).*--diff", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#fd53cf3fcd", "k": "claim", "cmd": "grep -nE 'Payments tried:|Architecture score: dS' tools/policy/budget_raise_gate.py | head -8; grep -n -A2 'if justify is not None' tools/policy/budget_raise_gate.py; grep -n -- '\"--diff\"' tools/audit/archscore/score.py", "want": "Payments.*Architecture score.*justify.*--diff|Architecture score.*justif.*--diff", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#b5b7e50c79", "k": "claim", "cmd": "grep -n -A3 'if justify is not None' tools/policy/budget_raise_gate.py", "want": "justify\\(\\).*a mandated approval is on this head, but", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#e4fe406980", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#ac79160b66", "k": "claim", "cmd": "grep -n '^MANDATE_REVOKED =' tools/policy/budget_raise_gate.py; grep -n 'return bool(MANDATE_REVOKED' tools/policy/budget_raise_gate.py; grep -n -A1 'revokes(c.get' tools/policy/budget_raise_gate.py", "want": "revok\", re\\.I.*\\{cid\\}.*was revoked by", "v": "true", "why": ""}
@@ -22,7 +22,7 @@
 {"u": "dev/programme/HANDOVER.md#9ff2beaf88", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#866f7d8dcd", "k": "claim", "cmd": "grep -n 'app_approve.sh --carry <verdict sha>' tools/pr/app_approve.sh; grep -n '^carry()' -A12 tools/pr/app_approve.sh | head -14; grep -n 'app_approve.sh' tools/audit/seat/review_carry.py | head -3", "want": "--carry.*carry\\(\\).*app_approve", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#96e87fa6c7", "k": "claim", "cmd": "grep -n '^## 11' -A4 dev/governance/roles/orchestrator.md", "want": "## 11\\. Before you merge.*gate. passed", "v": "true", "why": "", "ptr": 1}
-{"u": "dev/programme/HANDOVER.md#b7a966d41c", "k": "claim", "v": "unverifiable", "why": "behaviour of the gh CLI and GitHub check-run states"}
+{"u": "dev/programme/HANDOVER.md#b7a966d41c", "k": "claim", "v": "unverifiable", "why": "behaviour of the gh CLI and GitHub check-run states", "ext": 1}
 {"u": "dev/programme/HANDOVER.md#2e07350307", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#03dbb14b56", "k": "claim", "cmd": "grep -n 'is not an ancestor of\" not in o' -A10 tools/audit/seat/merge_train.py; grep -n 'is not an ancestor of \\$h' tools/pr/app_approve.sh", "want": "cls=STALE_VERDICT_CARRY.*is not an ancestor of", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#9185c1cc13", "k": "claim", "cmd": "grep -n 'comment {item.get(.verdict_comment' tools/audit/seat/merge_train.py", "want": "verdict_comment", "v": "true", "why": ""}
@@ -33,19 +33,19 @@
 {"u": "dev/programme/HANDOVER.md#de09a425b3", "k": "claim", "cmd": "grep -n -A9 'if self.overlap:' tools/audit/seat/merge_train.py | head -14; grep -n 'if self.overlap and serial' tools/audit/seat/merge_train.py; grep -n 'skip_bad=a.skip_bad, overlap=a.overlap' tools/audit/seat/merge_train.py", "want": "--overlap does not wait.*self\\.overlap and serial.*\\.batch\\(", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#bc7afde393", "k": "claim", "cmd": "grep -n -A4 'held = read_pid(self.state / QUEUE_OPEN)' tools/audit/seat/merge_train.py", "want": "one train per state dir", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#e63937ef4d", "k": "claim", "cmd": "grep -n '^# Usage: preflight.sh' tools/pr/preflight.sh; grep -n 'never a custom .--subject' dev/governance/roles/orchestrator.md; grep -n 'pr merge $PR --merge' tools/audit/seat/merge_pr.sh", "want": "intended-issue-numbers.*--subject.*--merge", "v": "true", "why": "", "ptr": 1}
-{"u": "dev/programme/HANDOVER.md#5a70bacb75", "k": "claim", "cmd": "grep -n 'add_argument\\|\"--push\"' tools/audit/seat/state_docs.py | grep -e --push | head -3; grep -n 'set-stage  *<group>' tools/audit/seat/roster_edit.py | head -1; ls tools/audit/worktree_gc.sh", "want": "--push.*set-stage.*worktree_gc\\.sh", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#5a70bacb75", "k": "claim", "cmd": "grep -n '\"--push\"' tools/audit/seat/state_docs.py | head -3; grep -n 'set-stage  *<group>' tools/audit/seat/roster_edit.py | head -1; grep -n -m2 'tools/audit/seat/record_row.py' .github/workflows/nightly.yml; ls tools/audit/worktree_gc.sh", "want": "--push.*set-stage.*record_row\\.py.*worktree_gc\\.sh", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#7eb05f6852", "k": "claim", "cmd": "grep -n -A6 'updated-for: {_uf.group(1) if _uf else .?.} is not an ancestor of \"' tests/entities.py | head; grep -n '\\^updated-for' tests/entities.py", "want": "origin/main.*updated-for", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#dcabee2819", "k": "no-claim", "v": "-"}
-{"u": "dev/programme/HANDOVER.md#f19bca2df3", "k": "claim", "cmd": "grep -n -A1 'add_argument(\"--push-key\"\\|add_argument(\"--known-hosts\"\\|add_argument(\"--round-close\"' tools/release/stamp.py; grep -n 'takes no --bump\\|not --bump major' tools/release/stamp.py | head", "want": "--round-close.*--push-key.*--known-hosts|takes no --bump.*not --bump major.*--push-key.*--known-hosts", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#f19bca2df3", "k": "claim", "cmd": "grep -n -A1 'add_argument(\"--push-key\"\\|add_argument(\"--known-hosts\"\\|add_argument(\"--round-close\"' tools/release/stamp.py; grep -n 'takes no --bump\\|not --bump major' tools/release/stamp.py | head", "want": "(?=.*--push-key)(?=.*--known-hosts)(?=.*--round-close)(?=.*takes no --bump)(?=.*not --bump major)", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#a3e09cdce8", "k": "claim", "cmd": "grep -n 'ci.yml push run.s PRODUCT' tools/release/stamp.py; grep -n -A1 '^MACHINERY_JOBS =' tools/ci/gate.py", "want": "PRODUCT.*MACHINERY_JOBS = \\(\"tests / arch-instrument\"", "v": "false", "why": "stamp rule 2 reads the ci.yml push run's PRODUCT verdict, not the gate job; a main red only in machinery jobs (gate then red) still stamps (tools/release/stamp.py:2560, tools/ci/gate.py:331)"}
 {"u": "dev/programme/HANDOVER.md#dd526ac08e", "k": "claim", "cmd": "grep -n '^CLAIMS_SELFCHECK_REF =' tools/release/stamp.py; grep -n -A1 '^def claims_selfcheck_argv' tools/release/stamp.py", "want": "CLAIMS_SELFCHECK_REF = \"HEAD\\^1\".*--claims-only", "v": "false", "why": "rule 7 runs env_drift.py --claims-only HEAD^1 on the stamp commit, not against the last tag (tools/release/stamp.py:2675-2678)"}
-{"u": "dev/programme/HANDOVER.md#3f140bbb60", "k": "claim", "v": "unverifiable", "why": "host network behaviour and GitHub's published fingerprints"}
+{"u": "dev/programme/HANDOVER.md#3f140bbb60", "k": "claim", "v": "unverifiable", "why": "host network behaviour and GitHub's published fingerprints", "ext": 1}
 {"u": "dev/programme/HANDOVER.md#b2f6b4478b", "k": "claim", "cmd": "grep -n 'out.append(f\"# claims-for: {new_version}\")' tools/release/stamp.py; grep -n -A2 'if line.strip() and not line.startswith(\"#\")' tools/release/stamp.py; grep -n '^CLAIM_FILES' -A2 tools/release/stamp.py", "want": "claims-for: \\{new_version\\}.*deleted \\+= 1", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#ff2995c2ee", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#2500756b44", "k": "claim", "cmd": "jq -c '.ruleset_objects | to_entries[] | [.key,.value.target,.value.conditions.ref_name.include]' tools/policy/fixtures/required-contexts.json", "want": "22628467\",\"branch\".*23698884\",\"branch\".*23937752\",\"tag\",\\[\"refs/tags/v\\*\"\\]", "v": "false", "why": "release-tags-protect (23937752) targets tags refs/tags/v*, not main; main has two branch rulesets (tools/policy/fixtures/required-contexts.json ruleset_objects)"}
-{"u": "dev/programme/HANDOVER.md#f60a3cb75b", "k": "claim", "v": "unverifiable", "why": "GitHub rulesets API behaviour"}
-{"u": "dev/programme/HANDOVER.md#ae259c9f08", "k": "claim", "v": "unverifiable", "why": "GitHub required-status-check behaviour"}
-{"u": "dev/programme/HANDOVER.md#8e11ffbb89", "k": "claim", "v": "unverifiable", "why": "GitHub branch-rules API behaviour"}
+{"u": "dev/programme/HANDOVER.md#f60a3cb75b", "k": "claim", "v": "unverifiable", "why": "GitHub rulesets API behaviour", "ext": 1}
+{"u": "dev/programme/HANDOVER.md#ae259c9f08", "k": "claim", "v": "unverifiable", "why": "GitHub required-status-check behaviour", "ext": 1}
+{"u": "dev/programme/HANDOVER.md#8e11ffbb89", "k": "claim", "v": "unverifiable", "why": "GitHub branch-rules API behaviour", "ext": 1}
 {"u": "dev/programme/HANDOVER.md#b1e5ea3833", "k": "claim", "cmd": "jq -c .contexts tools/policy/fixtures/required-contexts.json; grep -n 'uses: ./.github/workflows/' .github/workflows/ci.yml | head -4; grep -n 'required-contexts\\|PUTs the copy' tools/ci/ruleset_cutover.py | head -4", "want": "\\[\"gate\"\\].*uses:.*PUT", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#dca7972b84", "k": "claim", "cmd": "grep -n 'workflow run ci.yml' .github/workflows/tests.yml | head -1; grep -n 'ci.yml push run.s PRODUCT' tools/release/stamp.py", "want": "-f pr=.*-f base=.*PRODUCT", "v": "false", "why": "dispatch part holds, but the stamp precondition is the push run's PRODUCT verdict (machinery jobs excluded), not its gate job (tools/release/stamp.py:2560, tools/ci/gate.py:331)"}
 {"u": "dev/programme/HANDOVER.md#5693a1d1ee", "k": "claim", "v": "unverifiable", "why": "a pending owner/programme decision (M-3); the design refs are not in the tree"}
@@ -53,7 +53,7 @@
 {"u": "dev/programme/HANDOVER.md#271b1ac370", "k": "claim", "v": "unverifiable", "why": "owner routing ruling; no code compares reviewer and fixer models that decides it"}
 {"u": "dev/programme/HANDOVER.md#0470471058", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#669050e1ae", "k": "claim", "v": "unverifiable", "why": "the default merge body is a GitHub repository setting"}
-{"u": "dev/programme/HANDOVER.md#d619a53754", "k": "claim", "v": "unverifiable", "why": "GitHub issue-linking behaviour and issue history"}
+{"u": "dev/programme/HANDOVER.md#d619a53754", "k": "claim", "v": "unverifiable", "why": "GitHub issue-linking behaviour and issue history", "ext": 1}
 {"u": "dev/programme/HANDOVER.md#5aa8bea808", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#3c1c3d70b0", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#5d22a31c7a", "k": "claim", "cmd": "grep -n 'units.update({key: (spelt(fn)' tests/structure.py; grep -n 'seam = seam_metrics(coord_class, helpers=helpers)' tests/structure.py", "want": "units\\.update.*helpers\\.items\\(\\).*helpers=helpers", "v": "stale", "why": "since #1686 module-level helpers handed the coordinator are priced in the seam cut like methods, so _helper(self) no longer erases references at zero cost (tests/structure.py:2437,4842)"}
@@ -65,8 +65,8 @@
 {"u": "dev/programme/HANDOVER.md#b118898bb2", "k": "claim", "cmd": "grep -n 'gh api .*pulls/.*body\\|--jq .\\.body' .github/workflows/pr-contract.yml | head -3", "want": "body", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#01d7695559", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#2c6e7a66bc", "k": "no-claim", "v": "-"}
-{"u": "dev/programme/HANDOVER.md#181317a72d", "k": "claim", "v": "unverifiable", "why": "a cost judgement recorded in an issue comment"}
-{"u": "dev/programme/HANDOVER.md#276c3d620d", "k": "claim", "v": "unverifiable", "why": "a judgement about reviewer attentiveness"}
+{"u": "dev/programme/HANDOVER.md#181317a72d", "k": "claim", "v": "unverifiable", "why": "a cost judgement recorded in an issue comment", "ext": 1}
+{"u": "dev/programme/HANDOVER.md#276c3d620d", "k": "claim", "v": "unverifiable", "why": "a judgement about reviewer attentiveness", "ext": 1}
 {"u": "dev/programme/HANDOVER.md#9893360df3", "k": "claim", "cmd": "grep -n -A4 \"const VERDICT_RE = eval\\|const reKey = 'const VERDICT_RE = '\" tests/entities.py | head -8; grep -c '^const VERDICT_RE\\|const VERDICT_RE =' .claude/workflows/web-fix-wave.js", "want": "eval\\(waveText.*[1-9]", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#f31166a400", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#e9007f5ee6", "k": "claim", "cmd": "grep -n 'CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, \"heat_pump\"\\|CONF_DHW_DISINFECTION_SWITCH_ENTITY, \"dhw_tank\"\\|CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, \"heat_pump\"' custom_components/heatpump_optimizer/setup_slots.py; grep -n 'SLOTS as _SLOTS' custom_components/heatpump_optimizer/topology.py", "want": "CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY.*SLOTS as _SLOTS", "v": "stale", "why": "the wave's new keys (supply/return, capacity limited, booster, disinfection) are now card slots in setup_slots.SLOTS, which topology._SLOTS is (custom_components/heatpump_optimizer/setup_slots.py:148, topology.py:65)"}
@@ -91,18 +91,18 @@
 {"u": "dev/programme/HANDOVER.md#187902222b", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#85e21c27ab", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#d93432293a", "k": "no-claim", "v": "-"}
-{"u": "dev/programme/HANDOVER.md#70725621c7", "k": "claim", "v": "unverifiable", "why": "Home Assistant restart behaviour of last_updated at runtime"}
+{"u": "dev/programme/HANDOVER.md#70725621c7", "k": "claim", "v": "unverifiable", "why": "Home Assistant restart behaviour of last_updated at runtime", "ext": 1}
 {"u": "dev/programme/HANDOVER.md#fd3fab1522", "k": "claim", "cmd": "grep -n '^INPUT_MAX_AGE_MINUTES: Final' custom_components/heatpump_optimizer/const.py; grep -n 'table = INPUT_ON_CHANGE_MAX_AGE_MINUTES if on_change else INPUT_MAX_AGE_MINUTES' custom_components/heatpump_optimizer/inputs.py", "want": "INPUT_MAX_AGE_MINUTES: Final.*else INPUT_MAX_AGE_MINUTES", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#986a30adae", "k": "claim", "cmd": "grep -n -A5 '^OWN=' tools/audit/seat/update_pr.sh", "want": "grep \"\\^\\$PR_STATE/\".*case \\$o in \"\\$P\"/\\*\\) ;; \\*\\).*--held.*checkout -q --detach", "v": "false", "why": "update_pr.sh also detaches a retired seat's or the merge train's clean, pushed, unheld worktree under $PR_STATE, not only another instrument's (tools/audit/seat/update_pr.sh:111-116)"}
-{"u": "dev/programme/HANDOVER.md#48644110d4", "k": "claim", "v": "unverifiable", "why": "cloud service behaviour"}
+{"u": "dev/programme/HANDOVER.md#48644110d4", "k": "claim", "v": "unverifiable", "why": "cloud service behaviour", "ext": 1}
 {"u": "dev/programme/HANDOVER.md#fd2048280a", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#54958b39bc", "k": "claim", "cmd": "grep -n -A1 '^CITATION_PATHS =' tools/audit/seat/closeout.py; grep -n -B3 'retarget it to' tools/audit/seat/closeout.py; grep -n '^STEPS = ' tools/audit/seat/closeout.py", "want": "\\.claude\".*rosters.*CLAUDE\\.md.*cited bare.*STEPS = \\(\"in-main\"", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#27e56a7403", "k": "claim", "cmd": "grep -n '^KEEP_YOUNG =' tools/audit/seat/prune_refs.py; grep -n 'younger than 6 h' tools/audit/seat/prune_refs.py | head -1; grep -n 'return KEEP_YOUNG' tools/audit/seat/prune_refs.py", "want": "keep-young-tip.*return KEEP_YOUNG", "v": "true", "why": ""}
-{"u": "dev/programme/HANDOVER.md#1cb72aceeb", "k": "claim", "v": "unverifiable", "why": "cloud run API behaviour"}
+{"u": "dev/programme/HANDOVER.md#1cb72aceeb", "k": "claim", "v": "unverifiable", "why": "cloud run API behaviour", "ext": 1}
 {"u": "dev/programme/HANDOVER.md#8e4eed8300", "k": "claim", "v": "unverifiable", "why": "cloud command time bound"}
-{"u": "dev/programme/HANDOVER.md#a12e7fdbd8", "k": "claim", "v": "unverifiable", "why": "agent harness behaviour"}
+{"u": "dev/programme/HANDOVER.md#a12e7fdbd8", "k": "claim", "v": "unverifiable", "why": "agent harness behaviour", "ext": 1}
 {"u": "dev/programme/HANDOVER.md#8b65948d10", "k": "no-claim", "v": "-"}
-{"u": "dev/programme/HANDOVER.md#90ab31d403", "k": "claim", "v": "unverifiable", "why": "host process behaviour across reboots"}
+{"u": "dev/programme/HANDOVER.md#90ab31d403", "k": "claim", "v": "unverifiable", "why": "host process behaviour across reboots", "ext": 1}
 {"u": "dev/programme/HANDOVER.md#f60ebe88bf", "k": "claim", "cmd": "grep -n 'os.dup2(log.fileno(), 1)\\|log.write(_banner' tools/audit/seat/daemonize.py; grep -n -A1 'if hasattr(sys.stdout, \"reconfigure\")' tools/audit/seat/merge_train.py", "want": "_banner.*dup2.*line_buffering=True", "v": "true", "why": ""}
 {"u": "dev/programme/HANDOVER.md#73cf125730", "k": "no-claim", "v": "-"}
 {"u": "dev/programme/HANDOVER.md#b00fb39a12", "k": "claim", "cmd": "grep -n 'resume.stage./.resume.branch. are unverified claims' dev/governance/roles/standing-dispatch.md", "want": "unverified claims", "v": "true", "why": "", "ptr": 1}
