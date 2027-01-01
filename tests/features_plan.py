@@ -13981,4 +13981,33 @@ for _fr_warm, _fr_cool in (("upper", "lower"), ("lower", "upper")):
 R.check("#5066: with zone groups the limit is the named group's own, raised from that group's own setting",
         _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
 
+R.section("#5184: comfort and an unpriced start cost the same in every currency")
+# The same house and winter day with every money input times k, a power of two so that only the solver's own
+# tolerance is left: with the level k the plan costs what the krona's does. Without it, k = 1/16 pays for warmth.
+from heatpump_optimizer.optimizer import CLAMPED_DEFAULT_START_PRICE as _CM_START  # noqa: E402
+
+
+def _cm_plan(k, level=1.0, **cfg):
+    opt = _FrOpt(_FrTM(_FrTP(max_electrical_power=3.0)), _FrCfg(
+        horizon_hours=24, time_step_minutes=30, cycling_cost=0.5 * k, peak_price_per_kw=2.0 * k, pv_export_price=0.1 * k,
+        **({"money_level": level} if level != 1.0 else {}), **cfg))
+    return opt.optimize(inputs=solve_inputs(
+        initial_state=_FrState(room_temperature=20.5, slab_temperature=23.0, outdoor_temperature=-3.0),
+        prices=np.where(np.arange(48) % 24 < 12, 0.6, 2.4) * k, outdoor_temps=np.full(48, -3.0), start_time=_FR_T0))
+
+
+_cm_sek = _cm_plan(1.0)
+_cm_cost = {(k, level): _cm_plan(k, level).predicted_cost / k / _cm_sek.predicted_cost
+            for k in (1 / 16, 16.0) for level in (1.0, k)}
+try:
+    _cm_starts = [_FrCfg(clamp_planned_levels=on, cycling_cost=cost, money_level=0.09).start_price
+                  for on, cost in ((True, 0.0), (True, 0.3), (False, 0.0), (False, 0.3))]
+except TypeError as _cm_err:
+    _cm_starts = repr(_cm_err)
+R.check("#5184: money inputs times 1/16 or 16 with that level give the krona's plan at the krona's cost; "
+        "without the level the cheap unit buys warmth (the control)",
+        all(abs(_cm_cost[k, k] - 1.0) < 0.02 for k in (1 / 16, 16.0)) and _cm_cost[1 / 16, 1.0] > 1.05, repr(_cm_cost))
+R.check("#5184: only the default price of a start takes the level; a typed one is in the home's own money already",
+        _cm_starts == [_CM_START * 0.09, 0.3, 0.0, 0.3], repr(_cm_starts))
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
