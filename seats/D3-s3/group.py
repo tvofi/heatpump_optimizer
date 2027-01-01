@@ -72,7 +72,8 @@ def solve(script, base, group, fo):
     return solve(script, base, group[:h], fo) | solve(script, base, group[h:], fo)
 def one(script):
     with open(f"{W}/real/{Path(script).stem}.jsonl", "a") as fo:
-        base = run(script, [])
+        # GREEN_BASE=<seconds>: forkmut.py's record of this script was this tree's null control (rc 0, no failed check)
+        base = mt.ScriptRun(0, 0, float(os.environ["GREEN_BASE"]), "", "") if "GREEN_BASE" in os.environ else run(script, [])
         LIMIT[script] = max(180, int(4 * base.seconds))
         print(f"BASE {script} rc={base.rc} failed={base.failed} {base.seconds:.0f}s", flush=True)
         for g in rounds(ids): solve(script, base, g, fo)

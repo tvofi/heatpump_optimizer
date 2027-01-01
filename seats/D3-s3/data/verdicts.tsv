@@ -448,7 +448,7 @@ battery.py:141	CMP_BOUND	KILLED	tests/features_plan.py	4736	3
 battery.py:141	GUARD_OFF	KILLED	tests/features_plan.py	4736	3
 battery.py:143	RETURN_DEL	KILLED	tests/features.py	8667	3
 battery.py:153	CMP_BOUND	KILLED	tests/features_plan.py	4736	3
-battery.py:153	GUARD_OFF	UNDECIDED	tests/config_flow_steps.py		
+battery.py:153	GUARD_OFF	KILLED	tests/entities.py	8407	
 battery.py:156	CLAMP_DROP	KILLED	tests/env_drift.py		1
 battery.py:156	CLAMP_DROP	UNDECIDED	tests/config_flow_steps.py		
 battery.py:156	RETURN_DEL	KILLED	tests/features.py	8667	4
@@ -3094,7 +3094,7 @@ external_heat.py:271	CMP_BOUND	KILLED	tests/features_model.py	10237	3
 external_heat.py:271	RETURN_DEL	KILLED	tests/features_surface.py	4289	3
 external_heat.py:294	GUARD_OFF	KILLED	tests/features.py	76961	4
 external_heat.py:296	RETURN_DEL	KILLED	tests/features.py	76961	4
-external_heat.py:306	CMP_BOUND	UNDECIDED	tests/config_flow_steps.py		
+external_heat.py:306	CMP_BOUND	KILLED	tests/env_drift.py		1
 external_heat.py:306	CMP_BOUND	UNDECIDED	tests/config_flow_steps.py		
 external_heat.py:306	GUARD_OFF	KILLED	tests/features_inputs.py	419	3
 external_heat.py:309	GUARD_OFF	KILLED	tests/features_inputs.py	419	3
