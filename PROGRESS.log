@@ -3,3 +3,4 @@
 1798774682 HB alive
 1798774985 HB load 2.97; expect running 2m lines=27 last=cell r11_sysid_measured_heat.py rc 0 41.8 s
 1798775288 HB alive
+1798775288 HB load 0.11; expect ended rc=0 lines=82 last=RESULT swapins=0; repair ended rc=0 lines=54 last=RESULT swapins=0
