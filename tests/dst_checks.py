@@ -1204,6 +1204,7 @@ import tempfile  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import replay  # noqa: E402
+from homeassistant.helpers.storage import _reset_store_disk  # noqa: E402
 from heatpump_optimizer import coordinator as cm  # noqa: E402
 
 _PKG = "/custom_components/heatpump_optimizer/"
@@ -1396,6 +1397,7 @@ def _traced_replay(
                 path = Path(tmp) / f"dst-{label}.json"
                 path.write_text(json.dumps(fx))
                 before = dict(_WALL_SEAMS)
+                _reset_store_disk()  # each day is a home of its own, not the last one's next day
                 run = replay.run_fixture(path, 30)
                 out[label] = (
                     run["cycles"],
@@ -1446,8 +1448,14 @@ with tempfile.TemporaryDirectory() as _tmp:
                 "start": _day.isoformat(),
                 "end": (_day.astimezone(UTC) + timedelta(hours=1)).astimezone(STHLM).isoformat(),
             }
+            # The recorded day is 24 hours long and the autumn one 25. A quarter past the
+            # recording's last row has no known price, so the last price is recorded an hour on.
+            _last = _fx["states"][_fx["price_series_entity"]]
+            _last.append([(_day.astimezone(UTC) + timedelta(hours=25)).astimezone(STHLM).isoformat(),
+                          *_last[-1][1:]])
             _path = Path(_tmp) / f"walk-{_label}.json"
             _path.write_text(json.dumps(_fx))
+            _reset_store_disk()
             replay.run_fixture(_path, 30)
     finally:
         harness.FakeServices.async_call = _saved_call
