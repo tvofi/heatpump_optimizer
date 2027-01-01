@@ -25,3 +25,4 @@
 1798830895 CKPT pushed handoff-wip; tests red on base, green on fix; gate next snapshot 1270f72b5c62
 1798831264 HB waits for done-doc
 1798831408 HB alive
+1798831542 HB waits for done-doc
