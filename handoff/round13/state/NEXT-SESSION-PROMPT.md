@@ -29,9 +29,18 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R13-POLICY-full-universe (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-LOOPS-end (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-HA-DEPS (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-ASSISTANT-REMOVAL (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-HOTFIX-LIVE-1 (stage carries-open, branch `handoff-wip/r13-hotfix-setpoint-climb`): `git fetch origin handoff-wip/r13-hotfix-setpoint-climb && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-DOCS-CHANGE-FIRST (stage in-progress, branch `handoff-wip/r13-docs-change-first`): `git fetch origin handoff-wip/r13-docs-change-first && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R13-STRESS-GUARD (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-MEASURES-HONEST (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-CHECKS-SAY-RED (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-REPLAY-HOME (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-CARD-HELPERS (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-CARD-DRAWINGS (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-BLUEPRINTS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-SEAM-STEP-KERNEL (stage in-progress, branch `handoff-wip/r13-step-kernel`): `git fetch origin handoff-wip/r13-step-kernel && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R13-COMFORT-MONEY (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-FIX-FREQ-SPLIT (stage in-progress, branch `handoff-wip/r13-hotfix-freq-split`): `git fetch origin handoff-wip/r13-hotfix-freq-split && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-SEAM-WRITE-DOOR (stage in-progress, branch `handoff-wip/r13-write-door`): `git fetch origin handoff-wip/r13-write-door && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-FIX-BLOCK-FLOOR (stage in-progress, branch `handoff-wip/r13-hotfix-block-floor`): `git fetch origin handoff-wip/r13-hotfix-block-floor && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -39,6 +48,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R13-LEARNER-LAWS (stage in-progress, branch `handoff-wip/r13-learner-laws`): `git fetch origin handoff-wip/r13-learner-laws && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-FIX-LOOP-READING (stage in-progress, branch `handoff-wip/r13-hotfix-loop-reading`): `git fetch origin handoff-wip/r13-hotfix-loop-reading && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-SEAM-NOTICES (stage in-progress, branch `handoff-wip/r13-notices`): `git fetch origin handoff-wip/r13-notices && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R13-NUMBER-DOOR (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-FIX-TIBBER-HOME (stage in-progress, branch `handoff-wip/r13-hotfix-tibber-home`): `git fetch origin handoff-wip/r13-hotfix-tibber-home && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-FIX-STORE-SAVE (stage in-progress, branch `handoff-wip/r13-hotfix-store-save`): `git fetch origin handoff-wip/r13-hotfix-store-save && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-NZONE-PUBLISH (stage in-progress, branch `handoff-wip/r13-nzone-publish`): `git fetch origin handoff-wip/r13-nzone-publish && git worktree add --detach $SEAT/wt FETCH_HEAD`
