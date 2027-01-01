@@ -8968,8 +8968,82 @@ def _step_speed_prepared_plant_pins() -> dict[str, bool]:
     }
 
 
+def _solve_lead_pins() -> dict[str, bool]:
+    """The steps a slow solve's plan is held in, and the ceiling and mask it is held by (#5065).
+
+    What a whole solve makes of them is in ``tests/features_plan.py``.
+    """
+    from heatpump_optimizer import solve_gate, solve_lead
+    from heatpump_optimizer.optimizer import SolveInputs, SolveLimits
+    from heatpump_optimizer.solve_record import SolveRecord
+
+    five, pins = datetime(2026, 1, 15, 17, 0, tzinfo=timezone.utc), {}
+
+    def expected(*seconds):
+        """What a solve expects of itself after solves of ``seconds``."""
+        gate = solve_gate.SolveGate()
+        for took in seconds:
+            with mock.patch.object(solve_gate, "time", SimpleNamespace(monotonic=lambda: took)):
+                solve_gate.end_solve(gate, "auto")
+        return solve_gate.expected_s(gate)
+
+    guesses = [expected(*row) for row in (
+        (), (59.9,), (60.0,), (5.0, 900.0), (5.0, 900.0, 5.0), (900.0, 5.0, 800.0), (70.0, 300.0, 90.0),
+        (900.0, 900.0, 70.0, 80.0, 90.0), (5.0, 5.0, 900.0, 900.0))]
+    pins["a solve expects the middle one of the last three, and nothing under a minute"] = (
+        guesses == [0.0, 0.0, 60.0, 0.0, 0.0, 800.0, 90.0, 80.0, 900.0])
+
+    rows = [solve_lead.steps_over(five + timedelta(minutes=at), lead * 60.0) for at, lead in (
+        (0, 0), (14, 0), (14, 1 / 60), (0, 7.5), (0, 7.6), (10, 8), (0, 22.5), (0, 22.6), (14.9, 30), (47, 4))]
+    pins["a step with less than half of it left when the plan lands is over for it"] = rows == [0, 0, 1, 0, 1, 1, 1, 2, 3, 0]
+    autumn = datetime(2026, 10, 25, 2, 50, tzinfo=ZoneInfo("Europe/Berlin"))
+    pins["the count is of elapsed time, the autumn hour's second pass included"] = [solve_lead.steps_over(autumn.replace(fold=fold), 600.0) for fold in (0, 1)] == [1, 1]
+
+    plan = SimpleNamespace(timestamps=[five + timedelta(minutes=15 * k) for k in range(3)],
+                           power_schedule=[1.0, 2.0, 3.0], dhw_power_schedule=[4.0, 0.6, 0.0])
+
+    def held(plan, steps, start=0, **forced):
+        kept = solve_lead.held_kw(SimpleNamespace(**{"space_pins": None, "dhw_pins": None, **forced}), plan, five + timedelta(minutes=start), steps)
+        return None if kept is None else kept.tolist()
+
+    inf, nan = float("inf"), float("nan")
+    cases = [
+        ("no step held", held(plan, 0), None),
+        ("what the plan in force runs, by the clock", held(plan, 2, start=15), [[2.0, 3.0], [0.6, 0.0]]),
+        ("past its end, nothing", held(plan, 2, start=30), [[3.0, 0.0], [0.0, 0.0]]),
+        ("no plan in force, nothing", held(None, 1), [[0.0], [0.0]]),
+        ("a plan without hot water", held(SimpleNamespace(**{**vars(plan), "dhw_power_schedule": None}), 1), [[1.0], [0.0]]),
+        ("a step the user forces on stays open, one forced off or left alone does not",
+         held(plan, 2, space_pins=[0.5], dhw_pins=[0.0, 1.0, 1.0]), [[inf, 2.0], [4.0, inf]]),
+        ("a free pin", held(plan, 1, space_pins=[nan], dhw_pins=[nan]), [[1.0], [4.0]]),
+    ]
+    pins["each leg is held to what the plan in force runs"] = all(got == want for _case, got, want in cases)
+
+    kw = np.array([[1.0, inf], [2.4, 2.5]])
+
+    def bounds(kept, caps=None, off=None, n=3):
+        """The ceiling on heating and the hot-water mask under ``kept``, at 5 kW."""
+        top, mask = solve_lead.space_caps(caps, kept, n, 5.0), solve_lead.hot_water_off(off, kept, n, 5.0)
+        return None if top is None else top.tolist(), None if mask is None else list(mask)
+
+    caps, off = np.array([3.0, 0.0, 2.0]), [False, False, True]
+    pins["the ceiling and the mask: as given with none held, lowered only in the held steps, a horizon shorter than them kept"] = (
+        bounds(None, caps, off) == (caps.tolist(), off) and bounds(None) == (None, None)
+        and bounds(kw) == ([1.0, 5.0, 5.0], [True, False, False])
+        and bounds(kw, caps, off) == ([1.0, 0.0, 2.0], [True, False, True])
+        and bounds(kw, n=1) == ([1.0], [True]))
+
+    record = SolveRecord(None, None, SolveInputs(state=None, forecast=None, limits=SolveLimits(dhw_blocked=True)), None)
+    slow = solve_lead.held_record(record, plan, five, 480.0).inputs.limits
+    pins["a record is held for a slow solve, its other limits kept, and is itself for a quick one"] = (
+        solve_lead.held_record(record, plan, five, 0.0) is record and slow.dhw_blocked and slow.held_kw.tolist() == [[1.0], [4.0]])
+    return pins
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
+    for name, ok in _solve_lead_pins().items():
+        R.check(f"#5065 {name}", ok)
     for name, ok in _step_speed_prepared_plant_pins().items():
         R.check(f"STEP-SPEED {name}", ok)
     for name, ok in _r12_carries_phys_act_ledger_pins().items():
