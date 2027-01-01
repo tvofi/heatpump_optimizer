@@ -1,0 +1,15 @@
+diff --git a/custom_components/heatpump_optimizer/emitter_learning.py b/custom_components/heatpump_optimizer/emitter_learning.py
+index 5af86c3a5f..4675d8d6e8 100644
+--- a/custom_components/heatpump_optimizer/emitter_learning.py
++++ b/custom_components/heatpump_optimizer/emitter_learning.py
+@@ -676,6 +676,10 @@ def _load_learner(
+         on_r = [_finite_real(x) for x in raw.get("on_residuals", ())][-50:]
+         off_r = [_finite_real(x) for x in raw.get("off_residuals", ())][-50:]
+         if "seed_position" not in raw:
++            if p.nzone_active and ewt > 0.0:  # its samples were read by the bent law, the plan's is straight
++                a0, b0 = np.eye(len(ids)) / PRIOR_REL_SD ** 2, prior / PRIOR_REL_SD ** 2
++                bent = np.array([steepening(esum / ewt, LAWS[sp.first_values[0][0]].bend) for sp in specs])
++                a_mat, b_vec = a0 + (a_mat - a0) / np.outer(bent, bent), b0 + (b_vec - b0) / bent
+             a_mat, b_vec, prior = _moved_start(a_mat, b_vec, prior if seed_flag else None, max(0, cnt) + max(z_counts), specs)
+         seed_position = _finite_real(raw.get("seed_position", float(seed_flag)))
+         lr.zone_ids, lr._specs, lr._fingerprints = ids, specs, fps
