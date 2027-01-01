@@ -23,3 +23,4 @@
 1798842142 HB waits for done-pp
 1798842506 CKPT prepr self-test both ends, suites, precheck running snapshot 7bed56e20b33
 1798842662 HB alive
+1798843038 CKPT finder harnesses and prepr run; body next snapshot b144fa1f8f0f
