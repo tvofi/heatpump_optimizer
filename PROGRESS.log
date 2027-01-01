@@ -17,3 +17,5 @@
 1798782976 HB alive
 1798782981 HB load 4.34; queue running 40m lines=0 last=; queue2 running 34m lines=0 last=; v1drive ended rc=0 lines=23 last=ALLDONE; v1quick ended rc=0 lines=14 last=ALLDONE
 1798783284 HB load 2.25; queue running 45m lines=0 last=; queue2 running 39m lines=0 last=; v1drive ended rc=0 lines=23 last=ALLDONE; v1quick ended rc=0 lines=14 last=ALLDONE
+1798783580 HB alive
+1798783580 HB load 12.00; queue ended rc=143 lines=0 last=; queue2 ended rc=143 lines=0 last=; sa running 0m lines=0 last=; sb running 0m lines=0 last=; v1drive ended rc=0 lines=23 last=ALLDONE; v1quick ended rc=0 lines=14 last=ALLDONE
