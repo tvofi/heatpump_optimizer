@@ -175,6 +175,37 @@ class Mutator:
         if new is not None:
             m[line - 1] = new + ("\n" if lines[line - 1].endswith("\n") else "")
         return comp(lines), comp(m)
+    def const(self, f, line):
+        """The name a one-line module-level assignment at `line` binds, else None."""
+        for a, b, n in self.file(f)[1]:
+            if a <= line <= b and a == b and isinstance(n, (ast.Assign, ast.AnnAssign)):
+                t = n.targets[0] if isinstance(n, ast.Assign) else n.target
+                return t.id if isinstance(t, ast.Name) else None
+    def users(self, f, line):
+        """Package lines that read the constant: a section running one of them may notice it."""
+        import re
+        nm = self.const(f, line); out = set()
+        if nm:
+            for q in os.listdir(PKG):
+                if q.endswith(".py"):
+                    out |= {f"{q}:{k}" for k, t in enumerate(open(PKG + q), 1) if re.search(rf"\b{nm}\b", t)}
+        return out
+    def rebind(self, f, line, new):
+        """A module-level constant: its new value, in every module that imported the name. A value
+        derived from it at import keeps the old one, so such a survivor is re-run on disk."""
+        nm = self.const(f, line)
+        if not nm:
+            return "module-level"
+        mod = next(m for m in list(sys.modules.values()) if getattr(m, "__file__", None) == os.path.join(ROOT, f) or (getattr(m, "__file__", None) and os.path.realpath(m.__file__) == os.path.join(ROOT, f)))
+        if new is None:
+            return None
+        g = dict(vars(mod)); exec(compile(new.strip(), f, "exec", flags=FUT, dont_inherit=True), g)
+        old = vars(mod)[nm]; n = 0
+        for m in list(sys.modules.values()):
+            d = getattr(m, "__dict__", None)
+            if isinstance(d, dict) and nm in d and (d[nm] is old or type(d[nm]) is type(old) and isinstance(old, (int, float, str, tuple)) and d[nm] == old):
+                d[nm] = g[nm]; n += 1
+        return None if n else "module-level"
     def live(self):
         """{(file, qualname, first line): functions} of the package, scanned once per section."""
         d = collections.defaultdict(list)
@@ -186,7 +217,7 @@ class Mutator:
         """Swap live functions; returns a reason when the mutant cannot be put in force in memory."""
         o, m = self.codes(f, line, new)
         if o is None:
-            return "module-level"
+            return self.rebind(f, line, new)
         full, ch = os.path.join(ROOT, f), {}
         for k in o:
             if len(o[k]) != len(m.get(k, [])):
@@ -236,7 +267,8 @@ def drive(a):
     for i, s in enumerate(inv):
         if i in dead or (want is not None and i not in want): continue
         b = s["file"][len(P):]
-        us = set().union(*(byl.get(f"{b}:{l}", set()) for l in mu.stmt_lines(s["file"], s["line"])))
+        us = set().union(*(byl.get(f"{b}:{l}", set()) for l in mu.stmt_lines(s["file"], s["line"])),
+                         *(byl.get(l, set()) for l in mu.users(s["file"], s["line"])))
         us = sorted((u for u in us if (i, u) not in ran and a.min_unit <= secs[u] < a.max_unit), key=lambda u: secs[u])
         if a.cheapest: us = us[:a.cheapest]
         elif a.after: us = us[a.after:]
