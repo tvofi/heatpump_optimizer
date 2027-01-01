@@ -14,10 +14,6 @@ command exits nonzero AND prints them: a nonzero exit for another reason (an
 unreadable file, a crash) is no refusal of this rule. A row with a green
 command also runs it before the edit, where it must exit 0.
 
-WHAT CI READS. The rows read their programs in a scratch clone, which no trace
-follows, so this step's entry in tools/ci/selftest_closures.json names those
-directories by hand: a row over a program outside them widens it.
-
 WHAT IT DOES NOT COVER. A program that needs GitHub, and every refusal without
 a row: tools/ci/refusal_sites.py counts those.
 """
@@ -42,7 +38,7 @@ P = "tools/policy"
 ROT = f"{P}/fixtures/policy-rot/prepr"
 ZERO = "0" * 40
 Edit = Callable[[Path], None]
-# What the rows' programs read.
+# What the rows' programs read: a row whose program reads more widens it, and is red until it does.
 HOLDS = ("tools", ".claude", ".cursor", ".agents", ".github", "dev/governance", "dev/programme/rosters", "dev/programme/carries", "dev/programme/*.*",
          "dev/audit/config", "dev/audit/rounds/round6/D11/fix/codeowners_gap.py", "tests/layout.*", "tests/structure_budgets.json",
          "tests/run.sh", "custom_components/heatpump_optimizer/manifest.json", "CLAUDE.md", "AGENTS.md", "VERSION")
