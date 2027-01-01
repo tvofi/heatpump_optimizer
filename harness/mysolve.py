@@ -16,8 +16,12 @@ if os.environ.get('SPAN'): zp._SPAN_STEPS=int(os.environ['SPAN'])
 name,_,l=case.partition("@")
 spec=dict(golden.SCENARIOS[name])
 if l: spec["config_overrides"]={**spec["config_overrides"],"buffer_tank_volume":float(l)}
-if os.environ.get("LANES"): om.run_sequentially=om.run_in_order; exec(open(os.path.expanduser("~/rv/beside.py")).read())  # the starts side by side, one batch for all
+if os.environ.get("LANES"): om.run_sequentially=om.run_in_order; exec(open(os.path.expanduser("harness/beside.py")).read())  # the starts side by side, one batch for all
 b=golden.make(**spec)
+for e in filter(None,os.environ.get("EDIT","").split(",")):
+    k,_,v=e.partition("="); q=b["optimizer"].model.params; assert hasattr(q,k)
+    from heatpump_optimizer import cop_law
+    setattr(q,k,cop_law.CopMap((-15.0,-5.0,2.0,7.0,15.0),(30.0,40.0,50.0,60.0),((2.9,3.4,3.9,4.6,5.4),(2.3,2.8,3.2,3.8,4.4),(1.8,2.2,2.6,3.0,3.5),(1.4,1.7,2.0,2.4,2.8)),False) if k=="cop_map" else v if k in("tank_coupling","pump_inlet") else float(v))
 inp=solve_inputs(initial_state=b["state"],prices=b["prices"],outdoor_temps=b["outdoor"],wind_speeds=b["wind"],precipitation=b["rain"],solar_radiation=b["solar"],start_time=golden.START)
 pts=collections.Counter(); runs=[]; rows=collections.Counter(); sims=[0,0.0]; nsub=[0]
 fused,scoped,sub,sim=om._fused_value_and_gradient,om._scoped_minimize,zp.nzone_substeps,zp.simulate_nzone
@@ -33,7 +37,9 @@ def hsim(m,s,ph,w,shape,*a,**k):
 om._fused_value_and_gradient,om._scoped_minimize,zp.nzone_substeps=hf,hs,hn
 zp.simulate_nzone=hsim
 if hasattr(tm,"simulate_nzone"): tm.simulate_nzone=hsim
-import resource; reference_solve(); ref=[reference_solve()[1] for _ in range(5)]
+import resource
+if os.environ.get("BUDGET"): inp=dataclasses.replace(inp,limits=dataclasses.replace(inp.limits,work_budget=float(os.environ["BUDGET"])))
+reference_solve(); ref=[reference_solve()[1] for _ in range(5)]
 m0=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss; t,w=time.process_time(),time.time(); r=b["optimizer"].optimize(inputs=inp); cpu,wall=time.process_time()-t,time.time()-w; mem=(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss-m0)/1024
 ref+=[reference_solve()[1] for _ in range(5)]
 CLOCK=("solve_time_ms",)
@@ -52,5 +58,5 @@ for f in dataclasses.fields(r):
     h=hashlib.sha256(); enc(getattr(r,f.name),h); fd[f.name]=h.hexdigest()[:10]
 d=hashlib.sha256(json.dumps(fd).encode())
 g=sum(pts.values())
-res=dict(case=case,mem_mb=round(mem,1),peak_mb=round(m0/1024+mem),tree=os.path.basename(tree),cpu=round(cpu,2),pi=round(5*cpu,1),wall=round(wall,1),ref_ms=round(float(np.median(ref)),2),grads=g,unique=len(pts),runs=runs,ms_grad=round(1e3*cpu/max(g,1),2),sim_calls=sims[0],sim_cpu=round(sims[1],2),top_rows=rows.most_common(5),n_sub=nsub[0],digest=d.hexdigest()[:16],fields=fd)
+res=dict(case=case,edit=os.environ.get('EDIT',''),mem_mb=round(mem,1),peak_mb=round(m0/1024+mem),tree=os.path.basename(tree),cpu=round(cpu,2),pi=round(5*cpu,1),wall=round(wall,1),ref_ms=round(float(np.median(ref)),2),grads=g,unique=len(pts),runs=runs,ms_grad=round(1e3*cpu/max(g,1),2),sim_calls=sims[0],sim_cpu=round(sims[1],2),top_rows=rows.most_common(5),n_sub=nsub[0],digest=d.hexdigest()[:16],fields=fd)
 json.dump(res,open(out,"w")); print(json.dumps({k:v for k,v in res.items() if k!='fields'}))

@@ -1,6 +1,6 @@
 """prof.py <tree> <case>: where the prototype's walk spends a two-tank solve: steps free with a fixed share, free with a share per sub-step, asked; and how often a bound bound."""
 import os,sys,time
-src=open(os.path.expanduser("~/rv/mysolve.py")).read().replace("t,w=time.process_time(),time.time(); r=b[","_tap(); t,w=time.process_time(),time.time(); r=b[")
+src=open(os.path.expanduser("harness/mysolve.py")).read().replace("t,w=time.process_time(),time.time(); r=b[","_tap(); t,w=time.process_time(),time.time(); r=b[")
 from collections import Counter
 C=Counter(); T=Counter()
 def _tap():
