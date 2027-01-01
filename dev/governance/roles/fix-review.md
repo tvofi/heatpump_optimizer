@@ -7,7 +7,8 @@ Before handoff, prep vs merge base only (steps 2, 12 govern after). Publish via
 `bus.sh push-verdict <pr> <verdict> <ev>` (cloud: commit verdict + `ev/`, subject
 `verdict <pr> <head40>`, push `probe/rev-<pr>-<nonce first 8>`). Evidence names distinct
 case-insensitively. Line 1: `Fix review: merge <head40>` or `Fix review: blocked
-<head40> <class>: <reason>`, then `bus-nonce: <nonce>`.
+<head40> <class>: <reason>`, then `bus-nonce: <nonce>`, then `Seat: <hash>` from `python3 -I tools/ci/seats.py me`
+(no id: no line, and say so; a helper another session started: `Seat: <hash> helper`; restated at a new head: `Carried from <sha40>` instead). You never merge main into the head.
 **Block only on code, tests and harness** (C5): paperwork (a stale body, a carry route, a figure, a root-cause answer) is a `Note: <class>: <text>` line under `merge`; one on `custom_components/` blocks. `bus.sh post` refuses `merge` at a red (C8).
 Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: between rounds, never mid-review, by ~150 k tokens.
 
