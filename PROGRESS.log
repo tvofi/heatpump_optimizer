@@ -37,3 +37,4 @@
 1798837269 HB waits for done-probe
 1798837540 HB waits for done-probe
 1798837741 HB alive
+1798838259 CKPT top judged where it is read; finder harnesses and null repeated at the new head; gate and pins rerunning snapshot f2dfd49ea3b1
