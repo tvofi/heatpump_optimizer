@@ -1,4 +1,2 @@
 # State, fix-r13-beta-channel
-Branch handoff-wip/r13-beta-channel at e9de1a4f99.
-Done: stamp.py --trial, release.yml, pages.yml, README, self-test rows, mutants, real stamp compared on copies.
-Left: scoped gate at the head (entities, doc_claims rerun), prepr scoped, RESULT.md.
+Finished. Branch handoff-wip/r13-beta-channel at 00578b12712991cfc04ee4bc90a3c4bac638456f. Next: review.
