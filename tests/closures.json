@@ -8260,6 +8260,7 @@
    "dev/audit/harnesses/eg_b11_equiv_6840.py",
    "dev/audit/harnesses/eg_b7_seam_hubs.py",
    "dev/audit/harnesses/emitter_evidence_p1.py",
+   "dev/audit/harnesses/emitter_first_sample.py",
    "dev/audit/harnesses/enumerate_api_calls.py",
    "dev/audit/harnesses/features_freeze.py",
    "dev/audit/harnesses/follower_debounce.py",
