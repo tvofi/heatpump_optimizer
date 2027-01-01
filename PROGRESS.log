@@ -16,3 +16,4 @@
 1798801046 HB load 0.04; batch ended rc=0 lines=8 last=| D12-s1-74 | baseline_failed_modules |  |  | by-hand | to_zero |  | by-hand |  ; real74 ended rc=0 lines=36 last=RESULT swapins=0 count; real74b ended rc=0 lines=10 last=INSTALL-FAILED 2025.6.0
 1798801134 HB waits for done-never
 1798801349 HB load 0.01; batch ended rc=0 lines=8 last=| D12-s1-74 | baseline_failed_modules |  |  | by-hand | to_zero |  | by-hand |  ; real74 ended rc=0 lines=36 last=RESULT swapins=0 count; real74b ended rc=0 lines=10 last=INSTALL-FAILED 2025.6.0; real74c ended rc=0 lines=36 last=RESULT swapins=0 count
+1798801412 HB waits for done-never
