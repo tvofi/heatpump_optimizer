@@ -8,3 +8,5 @@
 1798784021 HB alive
 1798784027 HB load 3.90; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool running 16m lines=8 last=loop74_winter_typical-winter_cold-two-zone-dhw-plain rc=0 154s
 1798784330 HB load 3.75; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool running 21m lines=12 last=loop74_winter_moderate-winter_cold-two-zone-dhw-wood rc=0 643s
+1798784618 HB alive
+1798784618 HB load 3.64; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool running 26m lines=17 last=loop72_flat-shoulder-single-zone rc=0 91s; pool2 running 0m lines=0 last=
