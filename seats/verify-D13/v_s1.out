@@ -1,0 +1,46 @@
+RESULT merges=197
+RESULT 01_posted_yield=138/162=0.852
+RESULT 01_all_yield_joined=113/162=0.698
+RESULT 01_all_flipped=27
+RESULT 01_all_unposted_blocks=55
+RESULT 01_all_never_blocked_yield=109/162=0.673
+RESULT 01_strict_yield_joined=113/162=0.698
+RESULT 01_strict_flipped=27
+RESULT 01_strict_unposted_blocks=55
+RESULT 01_strict_never_blocked_yield=109/162=0.673
+RESULT 01_posted_never_blocked_yield=137
+RESULT 01_gap_loo_days=full=0.154 min=0.122 max=0.169 over 11 days
+RESULT 02_carried=17
+RESULT 02_named_by_any_pulls_row=0
+RESULT 02_named_in_a_subject=[]
+   4809 fix/r12-seam-money-tariff not-first-parent ['merge', 'blocked'] ['hpo-approver[bot]'] 2026-12-25T01:20:18Z
+   4842 fix/r12-seam-money-scenario-hybrid-pr not-first-parent ['blocked', 'merge'] [] 2026-12-23T22:32:01Z
+   4855 fix/r12-seam-inputs-freshness first-parent->(['4845'], 'Merge pull request #4845 from tvofi/fix/r12-seam-learners-dh') ['merge', 'merge'] ['tvofi', 'tvofi'] 2026-12-24T10:26:34Z
+   4857 fix/r12-seam-modes not-first-parent ['merge'] [] 2026-12-23T22:32:01Z
+   4858 fix/r12-seam-structure-counters-r2 not-first-parent [] [] 2026-12-25T01:20:18Z
+   4871 fix/r12-seam-solver-objective first-parent->(['4952'], 'Merge pull request #4952 from tvofi/fix/r12-d2-combi-v1133-p') [] [] 2026-12-29T19:31:37Z
+   4879 fix/r12-seam-plan-breach-surface first-parent->(['4915'], 'Merge pull request #4915 from tvofi/fix/r12-fix-learners-adm') ['merge'] ['tvofi'] 2026-12-24T18:18:28Z
+   4880 fix/r12-seam-climate-state first-parent->(['4915'], 'Merge pull request #4915 from tvofi/fix/r12-fix-learners-adm') ['merge', 'merge'] ['tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi', 'tvofi'] 2026-12-24T18:18:28Z
+   4896 fix/r12-eval-coverage not-first-parent ['merge'] ['tvofi'] 2026-12-26T03:19:21Z
+   4907 fix/r12-fix-4854-rebuild3-a first-parent->(['4845'], 'Merge pull request #4845 from tvofi/fix/r12-seam-learners-dh') ['merge', 'merge'] ['tvofi', 'tvofi'] 2026-12-24T10:26:34Z
+   4909 fix/r12-merge2-regret-installs first-parent->(['4915'], 'Merge pull request #4915 from tvofi/fix/r12-fix-learners-adm') [] [] 2026-12-24T18:18:28Z
+   4910 fix/r12-fix-nzone-schema not-first-parent [] [] 2026-12-25T01:20:18Z
+   4912 fix/r12-fix-act-wrong-first not-first-parent [] [] 2026-12-25T01:20:18Z
+   4913 fix/r12-fix-nightly-kolkata first-parent->(['4915'], 'Merge pull request #4915 from tvofi/fix/r12-fix-learners-adm') ['merge'] ['tvofi'] 2026-12-24T18:18:28Z
+   4914 fix/r12-fix-actuation-step first-parent->(['4915'], 'Merge pull request #4915 from tvofi/fix/r12-fix-learners-adm') ['merge'] ['tvofi'] 2026-12-24T18:18:28Z
+   4951 fix/r12-batch-h-v1131 not-first-parent [] ['tvofi', 'tvofi', 'tvofi', 'tvofi'] 2026-12-29T20:26:45Z
+   5031 fix/r12-late-repairs first-parent->(['5033'], 'Merge pull request #5033 from tvofi/feat/r12-batch-r-combi') ['merge', 'merge'] ['tvofi', 'tvofi'] 2026-12-31T04:17:57Z
+RESULT 02_no_verdict=6
+RESULT 02_last_blocked=['4809']
+RESULT 02_yield_with_carried=148/173=0.855
+RESULT 03_same_verdict_same_head_pairs=21
+RESULT 03_identical_text=16
+RESULT 03_different_text=5
+RESULT 03_seconds=[7, 7, 7, 7, 8, 8, 8, 9, 9, 11, 11, 14, 22, 63, 70, 135]
+RESULT 03_different_seconds=[8, 227, 680, 8687, 12145]
+RESULT 03_posters={('hpo-approver[bot]', 'hpo-approver[bot]'): 16}
+RESULT 03_nonce_pairs={(True, True): 14, (False, False): 2}
+RESULT 03_by_day={'2026-12-30': 6, '2026-12-29': 7, '2026-12-28': 1, '2026-12-21': 2}
+RESULT 03_one_round=100->116 of 162
+RESULT load1=0.34
+RESULT thread_factor=1.000

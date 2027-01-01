@@ -16,11 +16,12 @@ for f in glob.glob(f'{C}/*pulls~state-closed*'):
 win = {n: p for n, p in pr.items() if p['merged_at'] and S <= p['merged_at'] <= E}
 ev, runs = {}, {}
 for f in glob.glob(f'{C}/*actions_runs~*'):
-    for r in J(f).get('workflow_runs', []): ev[r['check_suite_id']] = r['event']; runs[r['id']] = r
-cr = {}; missing = set()
+    d = J(f)
+    for r in [x for pg in (d if isinstance(d, list) else [d]) for x in (pg or {}).get('workflow_runs', [])]: ev[r['check_suite_id']] = r['event']; runs[r['id']] = r
+cr = {}; missing = set(); idx = {m[1]: f for f in os.listdir(C) if (m := re.search(r'commits_([0-9a-f]{40})_check-runs~per_page-100~filter-all', f))}
 def ex(sha):
     if sha not in cr:
-        fs = glob.glob(f'{C}/*commits_{sha}_check-runs~per_page-100~filter-all.page.json')
+        fs = [f'{C}/{idx[sha]}'] if sha in idx else []
         if not fs: missing.add(sha); cr[sha] = []
         else: cr[sha] = list({(c['check_suite']['id'], c['name'], c['started_at'], c['completed_at']): c for pg in J(fs[0]) for c in pg['check_runs'] if c['conclusion'] != 'skipped'}.values())
     return cr[sha]
