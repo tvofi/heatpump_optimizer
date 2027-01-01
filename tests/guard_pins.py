@@ -13342,7 +13342,7 @@ def _r12_4952_valve_pins() -> dict[str, bool]:
 
 
 def _r12_4952_dhw_pins() -> dict[str, bool]:
-    """Pin dhw_charges.py and dhw_planner.py shortfalls, hold_steps, shows_a_cycle, legionella, and LP."""
+    """Pin dhw_charges.py and dhw_planner.py shortfalls, shows_a_cycle, legionella, and LP."""
     from heatpump_optimizer import dhw_charges as dc, dhw_planner as dp
     from heatpump_optimizer.thermal_model import ThermalState
 
@@ -13352,10 +13352,8 @@ def _r12_4952_dhw_pins() -> dict[str, bool]:
         min_electrical_power=0.8, max_electrical_power=3.0, dhw_legionella_enabled=True,
         dhw_legionella_temp=60.0, dhw_legionella_interval_days=7,
     )
-    hs_lim = dc.hold_steps(SimpleNamespace(limited=True), 0.25)
-    hs_plain = dc.hold_steps(p_combi.dhw_store, 0.25)
-    sc_ok = dc.shows_a_cycle([50.0, 60.0], 60.0, p_combi.dhw_store, 0.25)
-    sc_no = dc.shows_a_cycle([50.0, 58.0], 60.0, p_combi.dhw_store, 0.25)
+    sc_ok = dc.shows_a_cycle([50.0, 60.0], 60.0)
+    sc_no = dc.shows_a_cycle([50.0, 58.0], 60.0)
 
     m_c = ThermalModel(p_combi)
     planner = dp.DhwPlanner(m_c, OptimizationConfig(time_step_minutes=15))
@@ -13386,7 +13384,7 @@ def _r12_4952_dhw_pins() -> dict[str, bool]:
         np.zeros(10), np.full(10, 60.0),
     )
     return {
-        "dhw_charges: hold_steps & shows_a_cycle": hs_lim >= 1 and hs_plain == 0 and sc_ok and not sc_no,
+        "dhw_charges: shows_a_cycle": sc_ok and not sc_no,
         "dhw_planner: _dhw_shortfall exact SHORTFALL_K boundary": sf_none is None and sf_bound is None and sf_over == 0,
         "dhw_planner: _ready_when_full, legionella plan, and LP min-cost": (
             leg_plan.due and lp_sched is not None and float(np.sum(lp_sched)) > 0.0

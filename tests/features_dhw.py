@@ -1661,14 +1661,10 @@ _r12_table(
     ((0.05, 200.0, 90), (True, 0)), ((0.05, 168.0 - 10.0, 30), (True, 0)),
 )
 
-_r12_own = SimpleNamespace(combi=False, limited=False)
-_r12_shared = SimpleNamespace(combi=True, limited=True)
 _r12_table(
-    "R12: a plan shows a cycle where its tank ends a step within the credit's margin; a store that heats the house, for the whole hold",
-    lambda store, *ends: _r12_dc.shows_a_cycle([60.0, *ends], 60.0, store, 0.25),
-    ((_r12_own, 55.0, 59.5, 58.0), True), ((_r12_own, 55.0, 59.4, 58.0), False), ((_r12_own,), False),
-    ((_r12_shared, 60.0, 59.5, 59.5, 55.0), True), ((_r12_shared, 60.0, 59.5, 59.4, 60.0, 60.0), False),
-    ((_r12_shared, 55.0, 60.0, 60.0), False),
+    "R12: a plan shows a cycle where its tank ends a step within the credit's margin; where the tank starts is no cycle",
+    lambda *ends: _r12_dc.shows_a_cycle([60.0, *ends], 60.0),
+    ((55.0, 59.5, 58.0), True), ((55.0, 59.4, 58.0), False), ((), False),
 )
 
 

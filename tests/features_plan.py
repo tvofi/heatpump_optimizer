@@ -11232,7 +11232,6 @@ def _cbs_cycle_need(combi):
 
 
 _cbs_need = {combi: _cbs_cycle_need(combi) for combi in (True, False)}
-# Under R12 two-tank layered combi, store.limited is False (same as separate tank), so hold_steps is 0 while the cycle itself is owed.
 R.check("a due cycle on a two-tank combi store asks for no post-peak hold steps, same as a separate tank, while placing the cycle",
         _cbs_need[True] == (True, 0, 0) and _cbs_need[False] == (True, 0, 0), repr(_cbs_need))
 

@@ -15,7 +15,6 @@ is passed in, never imported at run time.
 """
 from __future__ import annotations
 
-import math
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 from functools import partial
@@ -24,12 +23,11 @@ from typing import TYPE_CHECKING, Any, Callable, NamedTuple
 import numpy as np
 
 from . import runs, work
-from .const import CREDIT_HOLD_MARGIN_K, DHW_LEGIONELLA_HOLD_MINUTES
+from .const import CREDIT_HOLD_MARGIN_K
 from .dhw_start import STARTABLE_ROUNDS, drop_unstartable, startable_steps
 from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
 
 if TYPE_CHECKING:
-    from .thermal_model import DhwStore
     from .dhw_planner import DhwPlanner, _DhwPlanContext
     from .thermal_model import ThermalModel, WeatherSeries
 
@@ -571,19 +569,9 @@ def planned_tank(
     return model.simulate_dhw_only(start_c, dhw, weather.outdoor_temps, draws, dt_hours, weather.humidity)
 
 
-def hold_steps(store: DhwStore, dt: float) -> int:
-    """The steps after a disinfection cycle's own that its charge stays on for the hold it is credited on."""
-    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if getattr(store, "limited", False) else 0
-
-
-def shows_a_cycle(tank_c: Sequence[float], target_c: float, store: DhwStore, dt: float) -> bool:
-    """Whether a plan's own tank reaches the disinfection temperature and holds it as the credit asks."""
-    run, wanted = 0, 1 + hold_steps(store, dt)
-    for temp in tank_c[1:]:
-        run = run + 1 if temp >= target_c - CREDIT_HOLD_MARGIN_K else 0
-        if run >= wanted:
-            return True
-    return False
+def shows_a_cycle(tank_c: Sequence[float], target_c: float) -> bool:
+    """Whether a plan's own tank reaches the disinfection temperature, within the credit's margin."""
+    return any(temp >= target_c - CREDIT_HOLD_MARGIN_K for temp in tank_c[1:])
 
 
 def ship_charges(
