@@ -1,0 +1,586 @@
+{
+ "D6-s5-05": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "3",
+  "load1": "1.67",
+  "thread_factor": "1.21"
+ },
+ "D6-s5-06": {
+  "reported": 3,
+  "base": "3",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "1.67",
+  "thread_factor": "1.13"
+ },
+ "D6-s5-07": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "1.67",
+  "thread_factor": "1.10"
+ },
+ "D6-s5-08": {
+  "reported": 6,
+  "base": "6",
+  "perturbed": "0",
+  "undecided": "2",
+  "load1": "1.67",
+  "thread_factor": "1.86"
+ },
+ "D6-s5-09": {
+  "reported": 16,
+  "base": "16",
+  "perturbed": "0",
+  "undecided": "1",
+  "load1": "1.67",
+  "thread_factor": "2.70"
+ },
+ "D6-s5-10": {
+  "reported": 11,
+  "base": "11",
+  "perturbed": "0",
+  "undecided": "5",
+  "load1": "1.86",
+  "thread_factor": "1.80"
+ },
+ "D6-s5-11": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "1.67",
+  "thread_factor": "1.29"
+ },
+ "D6-s5-12": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "1",
+  "load1": "1.67",
+  "thread_factor": "1.40"
+ },
+ "D6-s5-13": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "3",
+  "load1": "1.67",
+  "thread_factor": "1.21"
+ },
+ "D6-s5-14": {
+  "reported": 3,
+  "base": "3",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "1.67",
+  "thread_factor": "1.12"
+ },
+ "D6-s5-15": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "1.86",
+  "thread_factor": "1.21"
+ },
+ "D6-s5-16": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "1.86",
+  "thread_factor": "1.41"
+ },
+ "D6-s5-17": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "1.86",
+  "thread_factor": "1.13"
+ },
+ "D6-s5-18": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "1.86",
+  "thread_factor": "1.77"
+ },
+ "D6-s5-19": {
+  "reported": 21,
+  "base": "21",
+  "perturbed": "0",
+  "undecided": "2",
+  "load1": "5.47",
+  "thread_factor": "2.81"
+ },
+ "D6-s5-20": {
+  "reported": 25,
+  "base": "23",
+  "perturbed": "0",
+  "undecided": "11",
+  "load1": "5.30",
+  "thread_factor": "3.89"
+ },
+ "D6-s5-21": {
+  "reported": 9,
+  "base": "9",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.11",
+  "thread_factor": "2.31"
+ },
+ "D6-s5-22": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.18",
+  "thread_factor": "1.08"
+ },
+ "D6-s5-23": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.18",
+  "thread_factor": "1.20"
+ },
+ "D6-s5-24": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.18",
+  "thread_factor": "1.17"
+ },
+ "D6-s5-25": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.33",
+  "thread_factor": "1.15"
+ },
+ "D6-s5-26": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.33",
+  "thread_factor": "1.09"
+ },
+ "D6-s5-27": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.33",
+  "thread_factor": "1.10"
+ },
+ "D6-s5-28": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.33",
+  "thread_factor": "1.07"
+ },
+ "D6-s5-29": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "1",
+  "load1": "6.33",
+  "thread_factor": "1.09"
+ },
+ "D6-s5-30": {
+  "reported": 5,
+  "base": "5",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.33",
+  "thread_factor": "1.38"
+ },
+ "D6-s5-31": {
+  "reported": 7,
+  "base": "7",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.33",
+  "thread_factor": "1.96"
+ },
+ "D6-s5-32": {
+  "reported": 4,
+  "base": "4",
+  "perturbed": "0",
+  "undecided": "1",
+  "load1": "6.33",
+  "thread_factor": "1.29"
+ },
+ "D6-s5-33": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.33",
+  "thread_factor": "1.05"
+ },
+ "D6-s5-34": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.33",
+  "thread_factor": "1.10"
+ },
+ "D6-s5-35": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.33",
+  "thread_factor": "1.04"
+ },
+ "D6-s5-36": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.33",
+  "thread_factor": "1.21"
+ },
+ "D6-s5-37": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.09"
+ },
+ "D6-s5-38": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.09"
+ },
+ "D6-s5-39": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.05"
+ },
+ "D6-s5-40": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.07"
+ },
+ "D6-s5-41": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.06"
+ },
+ "D6-s5-42": {
+  "reported": 5,
+  "base": "5",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.47"
+ },
+ "D6-s5-43": {
+  "reported": 18,
+  "base": "18",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.79"
+ },
+ "D6-s5-44": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.11"
+ },
+ "D6-s5-45": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.23"
+ },
+ "D6-s5-46": {
+  "reported": 4,
+  "base": "4",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.20"
+ },
+ "D6-s5-47": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.11"
+ },
+ "D6-s5-48": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.10"
+ },
+ "D6-s5-49": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.18"
+ },
+ "D6-s5-50": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.09"
+ },
+ "D6-s5-51": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.04"
+ },
+ "D6-s5-52": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.11"
+ },
+ "D6-s5-53": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.14"
+ },
+ "D6-s5-54": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.08"
+ },
+ "D6-s5-55": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.04"
+ },
+ "D6-s5-56": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.05"
+ },
+ "D6-s5-57": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.06"
+ },
+ "D6-s5-58": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.17"
+ },
+ "D6-s5-59": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.11"
+ },
+ "D6-s5-60": {
+  "reported": 3,
+  "base": "3",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.05"
+ },
+ "D6-s5-61": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.08"
+ },
+ "D6-s5-62": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.08"
+ },
+ "D6-s5-63": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "6.06",
+  "thread_factor": "1.12"
+ },
+ "D6-s5-64": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "5.82",
+  "thread_factor": "1.12"
+ },
+ "D6-s5-65": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "5.82",
+  "thread_factor": "1.15"
+ },
+ "D6-s5-66": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "5.82",
+  "thread_factor": "1.19"
+ },
+ "D6-s5-67": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "5.82",
+  "thread_factor": "1.24"
+ },
+ "D6-s5-68": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "5.82",
+  "thread_factor": "1.13"
+ },
+ "D6-s5-69": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "5.82",
+  "thread_factor": "1.06"
+ },
+ "D6-s5-70": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "5.82",
+  "thread_factor": "1.21"
+ },
+ "D6-s5-71": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "5.82",
+  "thread_factor": "1.05"
+ },
+ "D6-s5-72": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "5.82",
+  "thread_factor": "1.21"
+ },
+ "D6-s5-73": {
+  "reported": 3,
+  "base": "3",
+  "perturbed": "0",
+  "undecided": "1",
+  "load1": "5.82",
+  "thread_factor": "1.09"
+ },
+ "D6-s5-74": {
+  "reported": 3,
+  "base": "3",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "5.82",
+  "thread_factor": "1.06"
+ },
+ "D6-s5-75": {
+  "reported": 2,
+  "base": "2",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "5.82",
+  "thread_factor": "1.12"
+ },
+ "D6-s5-76": {
+  "reported": 1,
+  "base": "1",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "5.82",
+  "thread_factor": "1.04"
+ },
+ "D6-s5-77": {
+  "reported": 14,
+  "base": "14",
+  "perturbed": "0",
+  "undecided": "0",
+  "load1": "5.82",
+  "thread_factor": "1.71"
+ }
+}
