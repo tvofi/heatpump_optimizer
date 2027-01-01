@@ -3,3 +3,4 @@
 1798787356 CKPT main merged, earlier work read, self-tests green but pr_args still running snapshot fa82e9ca3bb7
 1798787507 CKPT scope table being traced, seats.py mutants running snapshot dc44de86b9b7
 1798787636 HB alive
+1798787899 CKPT survivors closed, second mutant run started snapshot 20bc09c4a17a
