@@ -2297,7 +2297,8 @@ async def _ss_seed_tanks(memory):
 async def _ss_boost_save(c):
     """The scheduled writer, as a press or an adopted action asks for it."""
     _ss_boost._schedule_persist(c)
-    await _asyncio.wait({t for t in c.tasks._kept if "_persist" in t.get_coro().__qualname__}, timeout=5)
+    await _asyncio.wait_for(_asyncio.gather(
+        *[t for t in c.tasks._kept if "persist" in t.get_coro().__qualname__]), timeout=5)
 
 
 async def _ss_room_source_case():
@@ -2380,7 +2381,7 @@ async def _ss_stuck():
         # Only the startup reads stay parked; one the unload starts runs.
         _ss_storage.Store.async_load = plain
         _ss_boost._schedule_persist(coord)
-        saving = next(t for t in coord.tasks._kept if "_persist" in t.get_coro().__qualname__)
+        saving = next(t for t in coord.tasks._kept if "persist" in t.get_coro().__qualname__)
         await _asyncio.wait_for(coord.async_shutdown(), timeout=5)
         await _asyncio.wait_for(
             _ss_boost.persist_room_source(coord, coord.effective_config, throttle=False), timeout=5)
