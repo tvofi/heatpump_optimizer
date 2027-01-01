@@ -625,8 +625,9 @@ async def restore_override(
     adopt: Callable[[dict[str, Any]], AwayState],
     config: Mapping[str, Any],
     read_entity: EntityReader,
-) -> None:
-    """Load the stored override and hand it to ``adopt``, which publishes it (#1739).
+) -> bool:
+    """Load the stored override and hand it to ``adopt``, which publishes it (#1739); whether this store is to be
+    written once the record is saved.
 
     ``config`` and ``read_entity`` serve the one-off helper migration, which
     reads the configured presence and return entities exactly once.
@@ -647,9 +648,10 @@ async def restore_override(
         payload = await _migrate_helpers(coord, config, read_entity, payload)
         if unreadable:
             payload.update(stored)
-        await persist_override(coord, adopt(payload))
-        return
+        adopt(payload)
+        return True
     adopt(payload)
+    return bool(payload["active"])
 
 
 async def _migrate_helpers(

@@ -861,10 +861,9 @@ async def restore_session(
     The away half's inputs pass through to ``away_mode.restore_override``
     (#1739); the boost half keeps only the coordinator's public surface.
     """
-    await away_mode.restore_override(coord, adopt_away, config, read_entity)
-    moved = held_for(coord).book.get(wishes.AWAY, wishes.HOUSE) is not None  # from away's own store, once
+    owed = await away_mode.restore_override(coord, adopt_away, config, read_entity)
     await restore(coord)
-    if moved and await persist(coord):  # the record first: a stop between the two finds the switch in both
+    if owed and (away_mode.wish_of(coord) is None or await persist(coord)):  # the record first: a stop between finds the switch in both
         await away_mode.persist_override(coord, coord.away_state)
     await restore_pace(coord.hass, coord.entry.entry_id, solve_gate.gate_for(coord))
     if hybrid_source.configured(config):
