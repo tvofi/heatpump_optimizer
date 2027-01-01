@@ -3958,8 +3958,10 @@ R.check(
 R.check(
     "every setting written in a grammar is one of the integration's, and the building's "
     "ages are the product's own",
-    set(replay_doc.STRUCTURED) <= CONF and replay_doc.ERAS == presets.ERAS
-    and replay_doc.structured("building_era", "Storgatan_12") is None,
+    set(replay_doc.STRUCTURED) <= CONF
+    and [replay_doc.structured("building_era", era) for era in presets.ERAS] == list(presets.ERAS)
+    and replay_doc.structured("building_era", "Storgatan_12") is None
+    and replay_doc.structured("building_era", "pre_1234") is None,
     str(set(replay_doc.STRUCTURED) - CONF),
 )
 

@@ -212,12 +212,13 @@ def parse_pv_forecast_attributes(
 # written again from those alone; what does not read is dropped like any free text, and
 # ``withheld`` names it (D15-s1-73). The readers are this file's own, as it imports no
 # sibling: ``tests/debug_collect.py`` holds each to the product's own parser.
-_DAY_NAMES = ("mo", "tu", "we", "th", "fr", "sa", "su")
 _DAY_SETS = {"daily": range(7), "everyday": range(7), "all": range(7),
              "weekdays": range(5), "weekend": range(5, 7), "weekends": range(5, 7)}
-_FEE_DAYS = {name: index for index, names in enumerate((
-    ("mon", "mån", "man"), ("tue", "tis"), ("wed", "ons"), ("thu", "tor"), ("fri", "fre"),
-    ("sat", "lör", "lor"), ("sun", "sön", "son"))) for name in names}
+_WEEK = (("mon", "mån", "man"), ("tue", "tis"), ("wed", "ons"), ("thu", "tor"), ("fri", "fre"),
+         ("sat", "lör", "lor"), ("sun", "sön", "son"))
+_FEE_DAYS = {name: index for index, names in enumerate(_WEEK) for name in names}
+#: A hot-water selector names a day by its first two letters.
+_DAY_NAMES = tuple(names[0][:2] for names in _WEEK)
 _FEE_MONTHS = {name: index for index, names in enumerate((
     ("jan",), ("feb",), ("mar",), ("apr",), ("may", "maj"), ("jun",), ("jul",), ("aug",),
     ("sep",), ("oct", "okt"), ("nov",), ("dec",))) for name in names}
@@ -344,12 +345,12 @@ def _cop_map(text: str) -> str:
     return "\n".join(" ".join(row) for row in rows)
 
 
-#: The building's age, the one menu word the rule against house numbers refuses.
-ERAS = ("pre_1960", "1960_1980", "1980_2005", "post_2005", "low_energy")
-
-
 def _era(text: str) -> str:
-    if text not in ERAS:
+    """The building's age: ``pre_1960``, ``1960_1980`` or ``post_2005``, whose years the
+    rule against house numbers would refuse; any other word is judged as a word is."""
+    if found := re.fullmatch(r"(pre|post|(?:19|20)\d\d)_((?:19|20)\d\d)", text):
+        return f"{found[1]}_{found[2]}"
+    if not text_ok(text):
         raise ValueError
     return text
 

@@ -1129,14 +1129,10 @@ async def async_setup_debugger(hass: HomeAssistant, entry: HeatPumpOptimizerConf
     if collector.final and collector.self_tests is None:
         collector.finalize(coordinator)  # the unload cut its self-tests off (D1-s1-03)
     entry.async_on_unload(coordinator.async_add_listener(lambda: collector.observe(coordinator)))
-
-    @callback
-    def _minute(now: datetime) -> None:
-        # The arbiter's newest pass record: none off a flow set-point install, and
-        # before its first pass under Control.
-        collector.sample(now, arbiter_cells(pump_arbiter.state_for(coordinator).last_pass))
-
-    entry.async_on_unload(async_track_time_interval(hass, _minute, TRACE_EVERY))
+    # Each minute with the arbiter's newest pass record: none off a flow set-point install,
+    # and before its first pass under Control.
+    entry.async_on_unload(async_track_time_interval(hass, callback(lambda now: collector.sample(
+        now, arbiter_cells(pump_arbiter.state_for(coordinator).last_pass))), TRACE_EVERY))
 
 
 async def async_unload_debugger(coordinator: Any) -> None:
