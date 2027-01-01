@@ -2691,8 +2691,7 @@ class OptimizationConfig:
     # Priced as the plan's start count (``runs.start_count``) on candidates
     # committed to runs after a relaxed solve (``_commit_runs``), rather than
     # as a minimum-runtime constraint: that would make it a MILP, which is not
-    # affordable inside a 30-second Home Assistant update on the hardware
-    # this usually runs on.
+    # affordable in the 60 s a whole plan may take on a Raspberry Pi 4.
     #: Currency the user configured for one compressor start; every solve
     #: prices ``start_price``, which reads it.
     #: Mirrors ``const.DEFAULT_CYCLING_COST`` rather than restating it, so the

@@ -4332,7 +4332,7 @@ def _p2_registry(sources):
         # SPACE-circuit fact -- it says whether a passed flow temperature is
         # the supply the machine runs at -- and the hot-water tank forked it a
         # second time, pricing one lift two ways (up to 1.4346 at outdoor 7 /
-        # tank 65). _batch_cop is an owner rather than a copy: its two branches
+        # tank 65). _batch_cop_law is an owner rather than a copy: its two branches
         # ARE compute_cop's two, vectorized, and the pair must agree bit for
         # bit (fixer.md step 15). The D14 P2 sweep counts this family as
         # cop_law_fork: 3 seams at the finding's baseline, 2 here.
@@ -4341,7 +4341,7 @@ def _p2_registry(sources):
                  (ast.If, ast.IfExp), r"cop_flow_carnot",
                  lambda n: "cop_flow_carnot" in ast.unparse(n.test)),
              owners=["thermal_model.py::ThermalModel.compute_cop",
-                     "thermal_model.py::ThermalModel._batch_cop"],
+                     "thermal_model.py::ThermalModel._batch_cop_law"],
              dispositions={}),
         # D7-s2-54 (R10-SENSOR-PAYLOAD): the plan step's zone setpoints are
         # published under one pair of names by zone_setpoint_attributes; the

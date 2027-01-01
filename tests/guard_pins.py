@@ -8860,6 +8860,60 @@ def _nightly_survivor_pins() -> dict[str, bool]:
 # <<< R11-HOTFIX-nightly-2survivors
 
 
+def _valved_walk_pins() -> dict[str, bool]:
+    """How far the walk behind a valve goes before it asks the tanks' bounds, and what it counts as one that binds (#5434)."""
+    from heatpump_optimizer import valve_store, zone_physics as zp
+
+    def after(*told):
+        """(steps that ask at once, the next wait, steps to walk free) after free walks (``met``) and steps asked (``bound``)."""
+        reach = zp._Reach()
+        for what, outcome in told:
+            (reach.went_free if what == "free" else reach.asked_one)(outcome)
+        return reach.asked, reach.wait, reach.free
+
+    met, clear, bound, loose = ("free", True), ("free", False), ("asked", True), ("asked", False)
+    reach = zp._Reach()
+    p = ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=100.0, buffer_max_temp=50.0, two_zone_enabled=True)
+    one, full, many = np.array([40.0]), np.array([50.0]), np.array([40.0, 40.0])
+    circuits = zp.zone_circuits(p)
+    c_buf = circuits.c_buf
+
+    def asked(tanks, drawn, rate, wood=None):
+        """The first sub-step in which a bound binds, for the tank at each one's start, what is drawn and the tank's rate, K/h."""
+        begun = [(np.full((3, len(t)), 20.0), t, None if wood is None else w) for t, w in zip([*tanks, tanks[-1]], wood or [None] * (len(tanks) + 1))]
+        flows = [zp._Flows(None, t, None, 0.0, emitted=np.full(len(t), d), asks=zp._Asks(np.full(len(t), 1.0), np.full(len(t), 1.0), np.zeros(len(t)), np.full(len(t), r), None))
+                 for t, d, r in zip(tanks, drawn, rate)]
+        plan = SimpleNamespace(p=p, circuits=circuits, dt=0.25, two_tank=wood is not None, fed=slice(0, 2))
+        return zp._bound_at(plan, begun, flows)
+
+    store_kw = 1.0 + c_buf * 20.0 / 0.25  # all a 40 degree tank can give above 20 degrees in a quarter, and what charges it
+    cold, warm, top = np.array([60.0]), np.array([94.9]), np.array([95.0])
+    share = valve_store.wood_share
+    at = lambda wood, tank: share(np.array(wood), np.array(tank), 40.0, np.full(len(wood), 20.0)).tolist()  # noqa: E731
+    return {
+        "a bound met doubles the steps that ask at once, up to 64, and a free walk that met none starts over": (
+            after() == (0, 1, 8) and after(met) == (1, 2, 2) and after(met, loose, met) == (2, 4, 2)
+            and after(*[met] * 9) == (64, 64, 2) and after(met, clear) == (1, 1, 4) and after(clear, clear) == (0, 1, 32)),
+        "a step that asked and met a bound has the next one ask too; one that met none counts down": (
+            after(met, bound) == (1, 2, 2) and after(met, loose) == (0, 2, 2) and after(met, met, loose) == (1, 4, 2) and after(met, met, bound) == (1, 4, 2)),
+        "a free walk keeps at most 72 sub-steps and goes one step at least": (
+            [reach.steps(n) for n in (1, 9, 10, 72, 73, 200)] == [8, 8, 7, 1, 1, 1]),
+        "the first sub-step is named in which a row's draw passes what its tank holds, or its tank passes its ceiling": (
+            asked([one, one], [1.0, 1.0], [0.0, 0.0]) is None and asked([one, one, one], [1.0, store_kw + 1e-6, 99.0], [0.0] * 3) == 1
+            and asked([one], [store_kw - 1e-6], [0.0]) is None
+            and asked([one, full, full], [0.0] * 3, [0.0, 0.0, 1.0]) == 2 and asked([many, np.array([40.0, 50.0])], [0.0, 0.0], [0.5, 0.5]) == 1),
+        "beside a wood tank its ceiling is asked of where each sub-step ends, and the draw not again": (
+            asked([one, one], [99.0, 99.0], [0.0, 0.0], [cold, warm, warm]) is None and asked([one, one], [0.0, 0.0], [0.0, 0.0], [cold, warm, top]) == 1),
+        "heated places that stand in a row are a slice, others the array": (
+            zp._run_of(np.array([1, 2, 3])) == slice(1, 4) and isinstance(zp._run_of(np.array([1, 3])), np.ndarray)),
+        "the wood tank's share is the same row by row, whatever rows stand beside it": (
+            at([45.0, 50.0], [30.0, 60.0]) == [1.0, 1.0] and at([25.0, 30.0], [30.0, 20.0]) == [0.0, 1.0]
+            and at([45.0, 25.0, 30.0, 39.0, 39.0], [30.0, 30.0, 20.0, 45.0, 39.5])
+            == [at([w], [t])[0] for w, t in ((45.0, 30.0), (25.0, 30.0), (30.0, 20.0), (39.0, 45.0), (39.0, 39.5))]
+            and 0.0 < at([39.0], [45.0])[0] < 1.0 and 0.0 < at([39.0], [39.5])[0] < 1.0),
+    }
+
+
 def _step_speed_prepared_plant_pins() -> dict[str, bool]:
     """A prepared plant is found by the parameters' stamp, not by their ``==``: one model walked through edits
     of its parameters, each step held against a fresh model's."""
@@ -8970,7 +9024,8 @@ def _step_speed_prepared_plant_pins() -> dict[str, bool]:
         "an assignment does not resize the parameters' dict under another thread's copy": sized,
         f"a prepared plant is kept while the parameters stand and remade after each edit {wrong}": wrong == [],
         f"a step between edits compares no whole parameters ({compared})": compared == 0,
-        f"only what can be edited in place is watched ({watched} values)": watched <= 6,
+        f"every field that counts in a comparison is watched, and nothing else ({watched} values)":
+            watched == sum(f.compare for f in dataclasses.fields(ThermalParameters)),
     }
 
 
@@ -9277,6 +9332,8 @@ def main() -> int:
         R.check(f"#5065 {name}", ok)
     for name, ok in _solve_lead_pins().items():
         R.check(f"#5065 {name}", ok)
+    for name, ok in _valved_walk_pins().items():
+        R.check(f"SEAM-SPEED {name}", ok)
     for name, ok in _step_speed_prepared_plant_pins().items():
         R.check(f"STEP-SPEED {name}", ok)
     for name, ok in _r12_carries_phys_act_ledger_pins().items():
@@ -12445,7 +12502,7 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
     nz_s_lo, nz_kw_lo = vs._settled_groups(m_nz, st_nz, (-5.0, 1.0, 0.0, 0.0), dcs_nz, 45.0)
     nz_top = vs._nzone_top_equilibrium(m_nz, st_nz, dcs_nz, -5.0, np.array([0.12, 0.08]), 0.0)
     batch_nz_ok = (
-        bk_none.tolist() == [1.0, 1.0]
+        bk_none is None  # the whole draw, in every row
         and bk_zero is not None and np.all(np.isfinite(bk_zero)) and float(bk_zero[0]) == 1.0 and float(bk_zero[1]) < 1.0
         and uv_eq.refused == 0.0
         and nz_kw_cap > nz_kw_lo > 0.0 and nz_s_cap.room_temperature < 65.0
@@ -14856,7 +14913,7 @@ def _r12_batch_r_pins() -> dict[str, bool]:
     wx4 = tm.WeatherSeries(outdoor_temps=np.full(10, -2.0), wind_speeds=np.full(10, 2.0), precipitation=np.zeros(10), solar_radiation=np.full(10, 50.0))
     pw_batch = np.array([[2.0] * 10, [0.0] * 4 + [3.0] * 6])
     vt_batch = np.full(10, 38.0)
-    heat_fn = lambda i, buf, rows: pw_batch[rows, i] * 3.0
+    heat_fn = zp.PumpHeat(lambda i, rows: lambda buf: pw_batch[rows, i] * 3.0)
     run_full = zp.simulate_nzone(m_val, st_val, heat_fn, wx4, (2, 10), 0.25, valve_targets=vt_batch, apart=np.array([0, 4]), full_tracks=True)
     run_end = zp.simulate_nzone(m_val, st_val, heat_fn, wx4, (2, 10), 0.25, valve_targets=vt_batch, full_tracks=False)
     run_empty = zp.simulate_nzone(m_val, st_val, heat_fn, wx4, (0, 10), 0.25)
@@ -19428,7 +19485,7 @@ def _r12_batch_e_v13_pins() -> dict[str, bool]:
     checks["v13 final 7 pins: 1z slab flow, _stores_backing inner clamp, wood dt=0, 2z small-power max(h0,h1)"] = (
         ref_1z_scalar > 0.1 and 
         abs(f_1z_slab - f_1z_exp) < 1e-12
-        and float(sb_inner[0]) == 1.0
+        and sb_inner is None
         and s_wt_dt0.wood_tank_temperature == 94.5 and math.isfinite(s_wt_dt0.buffer_tank_temperature)
         and float(b2_sm_l["refused"][0, 0]) > 0.01
         and float(b2_sm_u["refused"][0, 0]) > 0.01
