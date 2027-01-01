@@ -119,7 +119,8 @@ def _kept(own: Mapping[str, str], rows: Mapping[str, Sequence[Any]]) -> np.ndarr
     """The hours this integration asked for hot water; None unless both of its entities are recorded."""
     if len(own) < len(_OWN) or not all(any(rows.get(entity_id) or ()) for entity_id in own.values()):
         return None
-    return np.all([[state is not None and state.state != _OWN[role][2] for state in rows[entity_id]] for role, entity_id in own.items()], axis=0)
+    kept: np.ndarray = np.all([[state is not None and state.state != _OWN[role][2] for state in rows[entity_id]] for role, entity_id in own.items()], axis=0)
+    return kept
 
 
 def _asked(params: ThermalParameters, plan: Any, when: datetime) -> bool:

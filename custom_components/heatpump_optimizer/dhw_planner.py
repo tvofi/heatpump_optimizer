@@ -155,7 +155,7 @@ def hot_water_gaps(requirement: Any, temps: Any, *, dead_band: float = SHORTFALL
     req, planned = np.asarray(requirement, dtype=float), np.asarray(temps, dtype=float)
     planned = planned[1:] if planned.size > req.size else planned
     steps = min(planned.size, req.size)
-    return np.where((g := req[:steps] - planned[:steps]) <= dead_band, np.minimum(g, 0.0), g)
+    return np.asarray(np.where((g := req[:steps] - planned[:steps]) <= dead_band, np.minimum(g, 0.0), g))
 
 
 class Requirement(np.ndarray):

@@ -760,7 +760,8 @@ def wood_share(
         hp_deficiency + wood_deficiency, 1e-6
     )
     v3 = np.maximum(hotter, usable * hp_share_of_deficiency)
-    return np.where(r1, 1.0, np.where(r2, v2, v3))
+    draw: np.ndarray = np.where(r1, 1.0, np.where(r2, v2, v3))
+    return draw
 
 
 def _stores_backing(
