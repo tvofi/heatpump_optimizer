@@ -2,3 +2,4 @@ ok D17-s2
 ok D17-s3
 ok D17-s1
 ok D17-s1
+ok D6-s4
