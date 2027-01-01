@@ -1,0 +1,29 @@
+7 stamp {'2026-01-01T10:00Z': True, 'FIRED 2026-01-01T10:00': True, '- FIRED 2026-01-01T10:00:01Z': True, '- 2026-01-01T10:00Z': True}
+7 sweep_gantt.py ["import owed_watch  # noqa: E402 -- the fire ledger's one stamp grammar (owed_watch.fire_stamp)", '    """Ledger lines whose leading stamp (`owed_watch.fire_stamp`) is at most LIVE_H old."""', '    return [l for l in lines if (w := owed_watch.fire_stamp(l)) and w >= cut]']
+7 verdict_audit.py ["import owed_watch  # noqa: E402 -- the fire ledger's one stamp grammar (owed_watch.fire_stamp)", '    """Fire-ledger lines whose leading stamp (`owed_watch.fire_stamp`) is at most HELD_H old."""', '    out = [l for l in lines if (w := owed_watch.fire_stamp(l)) and w.timestamp() >= cut]']
+7 other parses ['owed_watch.py']
+11 ['    import merge_train']
+20 ['# head carries the tip, and `ledger.py landed` (the one classifier, which the', '| python3 -I "$ROOT/tools/audit/seat/ledger.py" landed ${arms[@]+"${arms[@]}"} "$main" $fix_heads)"$LF \\', '|| die "orphans: ledger.py landed could not classify the handoff tips"', 'printf \'#!/bin/sh\\ncase "$*" in *ledger.py\\ landed*) exit 3 ;; esac\\nexec "%s" "$@"\\n\' "$rp" > "$W/pyfail/python3"']
+24 MIN_REMAINING 0.2
+27 BEFORE <class 'str'> True
+21 []
+21 todo = [s for s in order if not only or s in only]
+21 order ['        order = ["TRAIN", "PRS", "ETA", "WORKERS", "PLAN", "MAIN", "STATE",']
+28 ['def judged(required) -> "list[str]":', '`owed-reds` (owner ruling tvofi 2026-11-07: a red outside it owes no answer)."""', '"""`owed-reds`: (rc, output). The names whose red a pull-request body owes', 'return 0, "\\n".join(judged(gating_names(req)))', 'names = judged(required)', 'unit_req = [n for n in judged(gating_names(req)) if n != MUTATION_CONTEXT]', 'judged_req = set(judged(req))', 'owed = judged(gating_names([GATE, "nightly-status"]))', 'check("owed-reds: the required set is the ruleset\'s plus gate_required less NOT_GATING -- a unit is owed, "', 'class _Req:  # owed-reds over a stub train: the PR-head ruleset, and a Stop', 'check("owed-reds: rc 0 prints judged(gating_names) of the PR-head ruleset, one per line "', 'def owed_cli(ruleset) -> "tuple[int, str]":  # `owed-reds` through main, the ruleset faked as `cli` fakes it', 'rc = main(["owed-reds"])', 'check("owed-reds CLI: rc 0 prints the owed set, one name per line (null: an unreadable ruleset is rc 2, "']
+15 [1928, 7325, 12167, 12947]
+17 True
+19 boost.py def settle(self, end: datetime, since: datetime | None) -> None:
+    """Start the tail a space boost live from ``since`` until ``end`` owes.
+
+        Adds the time it ran to ``space_boosted`` and prices the tail on the
+        sum. Never shortens a tail already running: a short boost pressed
+        inside a long one's tail leaves the longer.
+        """
+    self.space_boosted = self._boosted_with(end, since)
+    until = utc_shift(end, settle_tail(self.space_boosted, self.sample_floor))
+    held = self.space_settle_until
+    if held is None or utc_elapsed_seconds(until, held) > 0:
+        self.space_settle_until = until
+2 SettingError setting is not an object
+5 ['"""The soft cap: it bounds work in progress, so it gates DISPATCH, not opening.', 'information (`open_pr: N open PRs; the cap gates dispatch, not opening`).', 'open_pr: 20 open PRs; the cap gates dispatch, not opening', 'if n is None: return 0, f"open_pr: open pull requests could not be read ({why}); opening anyway, the cap gates dispatch"  # mut:inforead']
+5 uses of OVER in open_pr.sh ['[ -z "$OVER_SET" ] || printf \'%s: --over-cap is advisory: %s (the cap gates dispatch, not opening)\\n\' "$PR_NAME" "$OVER"']
