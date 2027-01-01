@@ -238,7 +238,7 @@ def _clock(text: str) -> str:
     return f"{hour:02d}:{minute:02d}"
 
 
-def _days(text: str) -> list[int]:
+def _selector_days(text: str) -> list[int]:
     """A hot-water day selector as weekday numbers; empty for no selector, ``ValueError``
     for a range between anything but two days."""
     word = text.strip().lower()
@@ -273,11 +273,11 @@ def _windows(text: str) -> str:
     for chunk in re.split(r"[,;\n]", re.sub("[\u2013\u2014]", "-", text)):
         if not (chunk := chunk.strip()):
             continue
-        if not re.search(r"\d", chunk) and _days(chunk):
+        if not re.search(r"\d", chunk) and _selector_days(chunk):
             waiting.append(chunk)
             continue
         found = _SELECTED.match(chunk)
-        named = _days(",".join([*waiting, found[1]])) if found else []
+        named = _selector_days(",".join([*waiting, found[1]])) if found else []
         if not named and (found or waiting):
             raise ValueError
         waiting = []
@@ -808,14 +808,14 @@ def _state_violations(states: Json) -> list[str]:
     return found
 
 
-def _lost(held: object, kept: object) -> bool:
+def _carries_less(held: object, kept: object) -> bool:
     """Whether ``kept``, the document's copy of ``held``, lacks a part of it."""
     if kept is None:
         return held not in (None, "", [], {}, ())
     if isinstance(held, dict) and isinstance(kept, dict):
-        return any(_lost(value, kept.get(key)) for key, value in held.items())
+        return any(_carries_less(value, kept.get(key)) for key, value in held.items())
     if isinstance(held, (list, tuple)) and isinstance(kept, list):
-        return len(held) != len(kept) or any(map(_lost, held, kept))
+        return len(held) != len(kept) or any(map(_carries_less, held, kept))
     return False
 
 
@@ -826,7 +826,7 @@ def withheld(entry: Json, doc: Json, conf: frozenset[str]) -> list[str]:
     kept = doc["entry"]
     return sorted({str(key) for section in ("data", "options")
                    for key, value in (entry.get(section) or {}).items()
-                   if key in conf and _lost(value, kept[section].get(key))})
+                   if key in conf and _carries_less(value, kept[section].get(key))})
 
 
 def unread(raw: Json, sealed: Json) -> dict[str, list[str]]:
@@ -834,9 +834,9 @@ def unread(raw: Json, sealed: Json) -> dict[str, list[str]]:
     masked document it was sealed from, held and the rules for text refused."""
     rows = [(eid, before, after) for eid, held in raw["states"].items()
             for before, after in zip(held, sealed["states"][eid])]
-    return {"states": sorted({eid for eid, before, after in rows if _lost(before[1], after[1])}),
+    return {"states": sorted({eid for eid, before, after in rows if _carries_less(before[1], after[1])}),
             "options": sorted({eid for eid, before, after in rows
-                               if before[2] and _lost(before[2].get("options"), after[2].get("options"))})}
+                               if before[2] and _carries_less(before[2].get("options"), after[2].get("options"))})}
 
 
 def with_options(rows: Iterable[list[Any]], options: object) -> list[list[Any]]:

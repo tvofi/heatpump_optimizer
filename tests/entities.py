@@ -4319,7 +4319,7 @@ def _p2_registry(sources):
                      getattr(n.right, "value", None) in (7, 12)
                      or getattr(n.right, "id", None) == "size")),
              owners=["dhw_schedule.py::cyclic_span"], dispositions={
-                 "replay_doc.py::_days":
+                 "replay_doc.py::_selector_days":
                      "the export loads replay_doc standalone with no sibling import; "
                      "tests/debug_collect.py holds its day selector to dhw_schedule's own "
                      "parser over random texts",

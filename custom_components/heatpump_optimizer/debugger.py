@@ -81,8 +81,8 @@ from .store_schema import DOMAINS, admitted, off_domain
 DEBUG_STORE_VERSION = 1
 BUNDLE_SCHEMA = "hpo-debug/3"
 #: Each section's own shape version, so a reader can refuse one it does not
-#: know while reading the rest: version 2 rows carry the freeze and the verdict,
-#: version 3 the cycle they belong to; a version 2 replay half says when a sensor last
+#: know while reading the rest. Version 2 rows carry the freeze and the verdict,
+#: version 3 the cycle they belong to. A version 2 replay half says when a sensor last
 #: reported and what a select offers, and keeps the settings written in a grammar.
 SECTION_VERSIONS = {"cycle_rows": 3, "payload_snapshots": 1, "stores": 1, "replay": 2,
                     "trace": 1, "lifecycle": 1, "diagnostics": 1,

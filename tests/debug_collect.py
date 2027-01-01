@@ -3848,14 +3848,14 @@ _grammar_kept = {
     "quiet_silent_windows": "22:00-06:00", "grid_fee_rules": "Nov-Mar Mon-Fri 06:00-22:00 = 0.6; = 0.1",
     "peak_tariff_months": "Nov-Mar, Oct", "heat_pump_cop_map": "-7.0 2.0\n35.0 2.5 3.1\n45.0 2.0 2.6",
     "building_era": "1960_1980"}
-_unread = {"quiet_off_windows": "ring Anna 0701234567", "ecl110_command_topic": "Annas hus/valve"}
+_unkept = {"quiet_off_windows": "ring Anna 0701234567", "ecl110_command_topic": "Annas hus/valve"}
 
 
 async def _home_download():
     """A home with every setting written in a grammar, a pump mode its select alone
     explains, and a thermometer that kept one value from before the window on."""
     hass, entry, coord, collector = _replay_install(
-        plant_entry={**_grammar_said, **_unread, "heat_pump_mode_entity": "select.pump"})
+        plant_entry={**_grammar_said, **_unkept, "heat_pump_mode_entity": "select.pump"})
     end = T0 + timedelta(days=1)
     ha_history.record(hass, "select.pump", [_state("Auto", T0 - _hour, reported=T0 + 3 * _hour),
                                             _state("Heat", T0 + 4 * _hour, reported=end)])
@@ -3880,7 +3880,7 @@ R.check(
 R.check(
     "what the replay half does not carry whole is named in it, and no word of it survives: "
     "the token, a calendar, the location, free text and a grammar setting that does not read",
-    {"tibber_token", "solar_location", *_unread} <= set(_home["withheld"]["settings"])
+    {"tibber_token", "solar_location", *_unkept} <= set(_home["withheld"]["settings"])
     and not set(_grammar_kept) & set(_home["withheld"]["settings"])
     and _home["withheld"]["options"] == ["select.heat_pump_mode"] and _home["withheld"]["states"] == [] and "Anna" not in json.dumps(_home)
     and "0701234567" not in json.dumps(_home),
