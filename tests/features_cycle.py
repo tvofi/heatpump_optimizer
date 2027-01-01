@@ -2405,11 +2405,10 @@ R.check(
 # The card's ask is refused without a plan and without prices, and one that a newer ask overtook solves nothing.
 async def _osb_queue():
     bare, coord = _osb_coord(), _osb_coord()
-    held, solved, started, release = _osb_cm.whatif.state_for(coord), [], _osb_aio.Event(), _osb_aio.Event()
+    held, solved, release = _osb_cm.whatif.state_for(coord), [], _osb_aio.Event()
 
     async def _slow(_hass, optimizer, _inputs):
         solved.append(optimizer.config.target_temp)
-        started.set()
         await release.wait()
         raise RuntimeError("worker exploded")
 
@@ -2422,7 +2421,8 @@ async def _osb_queue():
         for target in (20.0, 20.5, 22.0):
             held.last_at = None  # a solve longer than the limiter's interval reopens the slot
             asks.append(_osb_aio.ensure_future(coord.async_simulate({"target_temp": target})))
-            await (started.wait() if target == 20.0 else _osb_aio.sleep(0))
+            for _ in range(5):  # to where it waits
+                await _osb_aio.sleep(0)
         release.set()
         return errors, [(await a)["rate_limited"] for a in asks], solved
 
