@@ -860,11 +860,6 @@ def _loop_pass(inp: ArbiterInputs, now: datetime, base: float, switch: Any, writ
     return None if p.aim_kw >= top else p
 
 
-def held_kw(coord: Any) -> float | None:
-    """The level the running pump holds whatever the plan asks (:meth:`.power_loop.LoopState.held_kw`): the next solve's lowest."""
-    return state_for(coord).loop.held_kw(dt_util.now())
-
-
 def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float | None, on: bool, switch: Any = None) -> float | None:
     """The space water target under the power loop (:func:`power_loop.step`), else ``base``, today's open-loop target."""
     written = held.written.get("space_setpoint")

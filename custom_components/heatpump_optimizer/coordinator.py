@@ -3971,14 +3971,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # would otherwise be infinite.
         if self._outage_recovery_active(now) and not np.isfinite(threshold):
             threshold = 0.0
-        band = band or solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, now.timestamp(), pump_arbiter.held_kw(self))
-        config_bands: dict[str, float] = {}
-        dhw_bands: dict[str, float | None] = {}
-        if banded:
-            config_bands, dhw_bands = away_mode.solve_bands(
-                ctx._opt_config, ctx._thermal_params, self._away_state,
-                self._floor_widening(),
-            )
+        band = band or solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, now.timestamp(), pump_arbiter.state_for(self).loop.held_kw(now))
+        config_bands, dhw_bands = away_mode.solve_bands(
+            ctx._opt_config, ctx._thermal_params, self._away_state, self._floor_widening(),
+        ) if banded else ({}, {})
         config = replace(
             copy.deepcopy(ctx._opt_config),
             **solve_record.tariff_fields(tariff, threshold, self._peak_tracker.today_peak(tariff, now)),
@@ -4033,7 +4029,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         n = len(horizon.prices)
-        band = solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, dt_util.now().timestamp(), pump_arbiter.held_kw(self))
+        band = solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, dt_util.now().timestamp(), pump_arbiter.state_for(self).loop.held_kw(dt_util.now()))
         config, params, state = self._solve_hubs(n, banded=True, band=band)
         space_pins, dhw_pins = self._manual_pins(solve_now, n)
         # The opt-in fuse guard (#3): a hard per-step ceiling on heat pump
