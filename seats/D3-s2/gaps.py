@@ -26,6 +26,7 @@ sys.path.insert(0, str(forkdrive.ROOT / "tests"))
 sys.path.append(str(forkdrive.ROOT))
 import harness  # noqa: E402,F401  (installs the stub paths the suite uses)
 from custom_components.heatpump_optimizer import accuracy, inputs, ledger, quiet_windows, store  # noqa: E402
+from custom_components.heatpump_optimizer.const import CONF_PV_PRODUCTION_ENTITY  # noqa: E402
 
 START = datetime(2026, 1, 15, 0, 0, tzinfo=timezone.utc)
 
@@ -62,10 +63,12 @@ def step_of(value):
 
 
 def power_of(age_hours):
-    """quiet_windows' measured heat-pump draw from a meter last heard `age_hours` ago."""
+    """The live PV production a meter last heard `age_hours` ago gives; its limit is 30 min."""
     heard = datetime.now(timezone.utc) - timedelta(hours=age_hours)
     state = harness.FakeState("2.5", unit="kW", last_updated=heard, last_reported=heard)
-    return quiet_windows._power_entity_kw("sensor.pump", {"sensor.pump": state}.get)
+    hass = quiet_windows.StateLookupHass({"sensor.pv": state}.get)
+    return inputs.InputReader(hass, {CONF_PV_PRODUCTION_ENTITY: "sensor.pv"}).read_state_power_kw(
+        CONF_PV_PRODUCTION_ENTITY, entity_id="sensor.pv", sign="clamp")
 
 
 def climate_setpoint(mode):
@@ -84,7 +87,7 @@ ARMS = {
         START, 24.0, [20.0, 20.5], [1.0], [], [1.0])),
     "hot water exactly as long as the plan": ("plan_promise", "len(dhw) <= steps", lambda: accuracy.plan_promise(
         START, 1.0, [20.0] * 3, [1.0] * 2, [1.0] * 2, [1.0] * 2)),
-    "a plan of no step promises nothing": ("plan_promise", "if False", lambda: accuracy.plan_promise(
+    "a plan of no step promises nothing": ("plan_promise", "GUARD_OFF f4529abb", lambda: accuracy.plan_promise(
         START, 1.0, [20.0], [], [], [])),
     "the sample ending at the start is yesterday's": ("measured_since", "start <= s.when <= end",
                                                       lambda: accuracy.measured_since(samples(), START, PROMISE)["t"]),
@@ -92,13 +95,13 @@ ARMS = {
                                                   lambda: accuracy.measured_since(samples(), START, PROMISE)["t"]),
     "a stored two-point promise survives a restart": ("_stored_promise", "len(room) <= 2",
                                                       lambda: accuracy._stored_promise(PROMISE)),
-    "an empty first plan does not take the day": ("note_promise", "if False", tracker_second_plan),
+    "an empty first plan does not take the day": ("note_promise", "GUARD_OFF eb1bcbd4", tracker_second_plan),
     "a set-point step of 0 falls to the default": ("setpoint_step", "step >= 0.0", lambda: step_of(0)),
-    "a stored tuple is scrubbed": ("_sanitize", "if False", lambda: [repr(v) for v in store._sanitize(
+    "a stored tuple is scrubbed": ("_sanitize", "GUARD_OFF da029f63", lambda: [repr(v) for v in store._sanitize(
         (float("nan"), 1.0))]),
-    "a power reading ten hours old is no reading": ("read_state_power_kw", "if False", lambda: [
+    "a PV reading ten hours old is no reading": ("read_state_power_kw", "GUARD_OFF a9753b91", lambda: [
         power_of(10.0), power_of(0.0)]),
-    "a climate entity of unknown state has no set-point": ("setpoint_and_unit", "18e62c8d", lambda: [
+    "a climate entity of unknown state has no set-point": ("setpoint_and_unit", "GUARD_OFF 18e62c8d", lambda: [
         climate_setpoint("unknown"), climate_setpoint("heat")]),
 }
 
