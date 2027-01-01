@@ -2790,7 +2790,7 @@ def solve_again(stress, run, quick=False):
     finally:
         _opt._multi_start_minimize = several
     return {
-        "result": result, "solve_cpu_ms": cpu_ms, "solver_evals": work.evaluations,
+        "result": result, "solve_cpu_ms": cpu_ms, "solver_evals": work.evaluations, "solver_calls": work.calls,
         "solver_simulate_steps": work.simulate_steps, "solver_kernel_ms": work.kernel_ms,
         "solver_dhw_kernel_ms": getattr(work, "dhw_kernel_ms", None),
     }
@@ -5634,6 +5634,92 @@ if __name__ == "__main__":
         _over_ok
         and [f.split()[0] for f in _over_drift.cost_over] == [_probe_label],
         f"{_over_note}; per-call-cost fired {_over_drift.cost_over}",
+    )
+    # ...and the hot-water kernel, whose 2x the sum of both kernels swallows
+    # (D9-s3-74): the same arm on a house with hot water, judged by the same rule
+    # with the hot-water seconds handed in, and without them.
+    _by_label = {c["label"]: {k: v for k, v in c.items() if k != "label"} for c in sweep_combinations()}
+    _wet_label = "summer/1z/dhw"
+    _wbase_ms, _wslow_ms, _wnull_ms, _wslow, _wnull = per_call_cost_rounds(
+        _by_label[_wet_label], seams=("_dhw_step_wrapped",), channel="solver_dhw_kernel_ms")
+    _wrow = {
+        "evals": int(_wnull["solver_evals"]), "simulate": int(_wnull["solver_simulate_steps"]),
+        "objective": float(_wnull["result"].objective_value),
+        "kernel_ms": float(_wnull["solver_kernel_ms"]), "dhw_kernel_ms": _wbase_ms,
+    }
+
+    def _wet_rule(run, dhw_ms):
+        # The space kernel held at the baseline's, so that only the hot-water part moves.
+        return work_drift_compare(
+            {_wet_label: int(run["solver_evals"])}, {_wet_label: int(run["solver_simulate_steps"])},
+            {_wet_label: float(run["result"].objective_value)},
+            {_wet_label: _wrow["kernel_ms"] - _wbase_ms + (_wslow_ms if dhw_ms is None else dhw_ms)},
+            {_wet_label: _wrow}, observed_dhw_kernel=None if dhw_ms is None else {_wet_label: dhw_ms},
+        ).cost_over
+
+    R.check(
+        "a hot-water kernel twice as dear per call fires, the unchanged one does "
+        "not, and the sum of both kernels does not see it (D9-s3-74)",
+        len(_wet_rule(_wslow, _wslow_ms)) == 1 and not _wet_rule(_wnull, _wnull_ms)
+        and not _wet_rule(_wslow, None),
+        f"{_wet_label}: {_wbase_ms:.1f} ms of hot-water kernel plain, {_wnull_ms:.1f} ms plain again, "
+        f"{_wslow_ms:.1f} ms doubled, of {_wrow['kernel_ms']:.1f} ms in both kernels",
+    )
+
+    # The solve CPU per kind of house and day and per scenario (D9-s3-02,
+    # D9-s3-71), on the sweep's own kinds: twice the CPU on every scenario with a
+    # power tariff, then on one scenario, which the median over the sweep and the
+    # sum both pass.
+    _sweep_kinds = {label: solve_kinds(*built) for label, built in built_plants(sweep_combinations()).items()}
+    _taxed = [label for label, kinds in _sweep_kinds.items() if "a power tariff" in kinds]
+
+    def _cpu_judged(slow, again=lambda reading: reading):
+        ratios = {label: 2.0 if label in slow else 1.0 for label in _sweep_kinds}
+        kinds, solves, _, _ = judge_solve_cpu(
+            ratios, _sweep_kinds, lambda labels: (again({lb: ratios[lb] for lb in labels}), "stub"))
+        return float(np.median(list(ratios.values()))), [k.split(":")[0] for k in kinds], [x.split(":")[0] for x in solves]
+
+    _tariff_2x, _one_2x = _cpu_judged(_taxed), _cpu_judged(["shoulder/pv"])
+    R.check(
+        "twice the solve CPU on every scenario with a power tariff fires for that "
+        "kind of day, where the sweep's median reads 1.0x (D9-s3-02)",
+        _tariff_2x[0] == 1.0 and "a power tariff" in _tariff_2x[1] and _tariff_2x[2] == sorted(_taxed),
+        f"{len(_taxed)} of {len(_sweep_kinds)} scenarios: {_tariff_2x}",
+    )
+    R.check(
+        "...and on one scenario fires for that scenario (D9-s3-71)",
+        _one_2x == (1.0, [], ["shoulder/pv"]), repr(_one_2x),
+    )
+    R.check(
+        "...a reading the second look does not confirm fires nothing, one that "
+        "could not be taken again stands, and an unchanged sweep is not re-solved",
+        _cpu_judged(_taxed, lambda reading: dict.fromkeys(reading, 1.1))[1:] == ([], [])
+        and _cpu_judged(_taxed, lambda reading: None) == _tariff_2x
+        and _cpu_judged([], lambda reading: 1 / 0)[1:] == ([], []),
+        "the second look decides only what it measured",
+    )
+    _again_ratios, _again_note = remeasured_solve_cpu(repository_root(), WORK_DRIFT_REF, [_probe_label], rounds=1)
+    R.check(
+        "the second look solves a named scenario on both trees",
+        _again_ratios is not None and list(_again_ratios) == [_probe_label] and _again_ratios[_probe_label] > 0.0,
+        _again_note,
+    )
+    R.check(
+        "every shape of solve the setup matrix hands over is a kind of house of its own",
+        len({_sweep_kinds[label][0] for label in _by_label for shape in SOLVE_SHAPES if f"/{shape}/" in label}) == len(SOLVE_SHAPES),
+        repr({label: kinds[0] for label, kinds in _sweep_kinds.items()}),
+    )
+    # The quick solve is one descent from the plan in hand: on a day whose full
+    # solve ranks several starts it takes fewer evaluations than the next
+    # cycle's solve from the same plan.
+    _full = build_case(**_by_label["winter/2z/space"])
+    _next, _fast = (solve_again(sys.modules[__name__], _full, quick=q) for q in (False, True))
+    R.check(
+        "a quick solve descends from fewer starts than the next cycle's, and leaves the solver as it was",
+        0 < _fast["solver_calls"] < _next["solver_calls"]
+        and optimizer_module._multi_start_minimize.__name__ == "_multi_start_minimize",
+        f"{_fast['solver_calls']} descents and {_fast['solver_evals']} evaluations against "
+        f"{_next['solver_calls']} and {_next['solver_evals']}",
     )
 
     # ===========================================================================
