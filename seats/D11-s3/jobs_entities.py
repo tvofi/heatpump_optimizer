@@ -72,7 +72,8 @@ for arm in ([opt('--arm')] if '--arm' in A else ['empty', 'never']):
     if arm == 'prog':
         import controls
         P = [(p, 'all') for p, r in controls.table().items() if p.startswith('tests/') and not r['own'] and r['sites'] and p != 'tests/entities.py']
-        todo += [(arm, [x]) for x in (P[::-1] if '--reverse' in A else P)]  # most are noticed early: alone, each run is short; continue
+        todo += [(arm, [x]) for x in (P[::-1] if '--reverse' in A else P)]  # most are noticed early: alone, each run is short
+        continue
     files = sorted({p for p, _ in units}); todo += [(arm, [u for u in units if u[0] == f]) for f in files]
 W = [threading.Thread(target=worker, args=(c, base)) for c in clones]; [t.start() for t in W]; [t.join() for t in W]
 for arm in ('empty', 'never', 'prog'):
