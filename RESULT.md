@@ -1,10 +1,11 @@
-INCOMPLETE. Stopped on the orchestrator's STOP; a local fixer takes over from `37189b668be2f4740db09331922e66b3302cb4f9`.
+Fix done: 622f26324e742902cf99f57f342de660d9579a85
 
-## State for the next fixer
+Written at this line on the coordinator's order, with these still open:
 
-- **Open, the review's block B6**: `ArbiterState.coarse_gap_k` looks at the one-day bar (`low_stop`) only when no start hysteresis is read. Not started here: no test and no code. The plant `_sc_loop` already takes `stop_k` and `start_k` apart, and `hyst=True` gives the arbiter `start_k`. The houses grid sets `start_k` to at most 2 K and never over `stop_k`, so it never drew a pump that stops nearer than the value read.
-- **Open, the pins**: no pin is committed. The `--pin-killed` run over the 48 new sites was ended after more than two hours without a verdict. Only its baselines were in: `env_drift.py`, `features_actuation.py` (538 s) and `features.py` (1698 s) green. `--max 0` was not run.
-- **Open, `BODY.md`**: `prepr.sh` refuses it for two things, both the missing pins: `## Unpinned sites` names none of the 39 sites, and `mutation` is predicted red. Its head, its figures and the sentence on the start hysteresis describe `37189b66` and need another look after B6.
-- **Done**: the scoped gate at `272447d1`, 35 scripts of 35 green (`gate-272447d1.txt`), run one process a script and not through `run.sh`. `37189b66` differs from it by two lines of `tests/closures.json` only. 52 hand mutants of the new lines killed, on a head whose production code differs in one split call, comments and the `store_schema.py` line.
-- **Closures**: `tests/class_ratchet.py` and `tests/entities.py` were recorded with `derive_closures.sh --single`. `class_ratchet.py` gained the new harness and nothing else. The recording of `entities.py` also gained 355 old files this diff does not touch, so I did not commit it: I added the harness to the committed entry by hand. `closure.py check` was not run against a recording.
-- **Grids**: both full grids were taken before the lines were paid. After that, 300 cells without the hysteresis read were the same.
+- **Accepted by the coordinator as known, no more work on the rule:** the limit on the highest set-point fails in 24 of the 780 attack cells, worst 52 against 45; it is lower than main's in 208. `BODY.md` items 5 and 6 carry what is left to the design of round 13.
+- **The one-hour limit holds:** at most 1 start more than main in any one hour, in 33 of 780 cells; the limit is 2.
+- **The limit of 12 starts a day** holds over three days: worst 9 to 44 in three days, 11.7 a day.
+- **Pins:** the run over 32 sites goes on; they come as one commit on top.
+- **`tests/features_actuation.py` in full:** running. Its section for this change, with what it needs of the file, is green (18 checks), and so is `tests/structure.py`.
+- **Scoped gate:** `assistant`, `block_duty`, `arch_score_head` and `boost_duration` green so far; the rest runs on GitHub. The big houses grid was not run on this head.
+- `cells-over.tsv` and `gate-272447d1.txt` of the earlier record belong to an older shape and are removed here.
