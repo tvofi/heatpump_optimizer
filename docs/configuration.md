@@ -1835,7 +1835,8 @@ changes, and closing the dialog cancels.
   price and solar-forecast sources and the Tibber token, the plant diagram,
   the heat-curve MQTT wiring, the pre-fill device and the main fuse.
   A mode that reads an assigned entity stays on with it: a live grid fee, solar
-  panels, a second heat source, the detection of a fire, scenario savings.
+  panels, a second heat source, the detection of a fire, scenario savings. So
+  do the panels' size and the second source's cost and limits.
 - **Learned values**: every learner starts again from the settings: the heat
   loss scale and lower-floor ratio, the comfort weight, COP, buffer and hot
   water cooling, the hot water profile and draws, defrost, the heat curve, the
