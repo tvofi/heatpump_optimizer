@@ -1,0 +1,874 @@
+{
+  "box": "D11-s3",
+  "missing": [],
+  "reports": {
+    "D11-s3": {
+      "dimension": "D11",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D11/s3/REPORT.md",
+      "exposure": "the repository's git history (first-parent merges, for finding 07); no GitHub record, issue or pull-request text was read. Helper agents of this session located and quoted tree text, which this seat then judged; eight helper boxes ran cells of tools/pr/prepr.sh with this seat's harness (rows marked box: helper).",
+      "coverage": [
+        {
+          "step": "D11.M4",
+          "enumerator": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/inventory.py",
+          "universe": 347,
+          "examined": 347,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C1",
+              "state": "examined"
+            },
+            {
+              "item": "C2",
+              "state": "examined"
+            },
+            {
+              "item": "C3",
+              "state": "examined"
+            },
+            {
+              "item": "C4",
+              "state": "examined"
+            },
+            {
+              "item": "C5",
+              "state": "examined"
+            },
+            {
+              "item": "C6",
+              "state": "examined"
+            },
+            {
+              "item": "C7",
+              "state": "examined"
+            },
+            {
+              "item": "C8",
+              "state": "examined"
+            },
+            {
+              "item": "C9",
+              "state": "examined"
+            },
+            {
+              "item": "C10",
+              "state": "examined"
+            },
+            {
+              "item": "C11",
+              "state": "examined"
+            },
+            {
+              "item": "C12",
+              "state": "examined"
+            },
+            {
+              "item": "C13",
+              "state": "examined"
+            },
+            {
+              "item": "C14",
+              "state": "examined"
+            },
+            {
+              "item": "C15",
+              "state": "examined"
+            },
+            {
+              "item": "C16",
+              "state": "examined"
+            },
+            {
+              "item": "C17",
+              "state": "examined"
+            },
+            {
+              "item": "C18",
+              "state": "examined"
+            },
+            {
+              "item": "C19",
+              "state": "examined"
+            },
+            {
+              "item": "C20",
+              "state": "examined"
+            },
+            {
+              "item": "C21",
+              "state": "examined"
+            },
+            {
+              "item": "C22",
+              "state": "examined"
+            },
+            {
+              "item": "C23",
+              "state": "examined"
+            },
+            {
+              "item": "C24",
+              "state": "examined"
+            },
+            {
+              "item": "C25",
+              "state": "examined"
+            },
+            {
+              "item": "C26",
+              "state": "examined"
+            },
+            {
+              "item": "C27",
+              "state": "examined"
+            },
+            {
+              "item": "C28",
+              "state": "examined"
+            },
+            {
+              "item": "C29",
+              "state": "examined"
+            },
+            {
+              "item": "C30",
+              "state": "examined"
+            },
+            {
+              "item": "C31",
+              "state": "examined"
+            },
+            {
+              "item": "C32",
+              "state": "examined"
+            },
+            {
+              "item": "C33",
+              "state": "examined"
+            },
+            {
+              "item": "C34",
+              "state": "examined"
+            },
+            {
+              "item": "C35",
+              "state": "examined"
+            },
+            {
+              "item": "C36",
+              "state": "examined"
+            },
+            {
+              "item": "C37",
+              "state": "examined"
+            },
+            {
+              "item": "C38",
+              "state": "examined"
+            },
+            {
+              "item": "C39",
+              "state": "examined"
+            },
+            {
+              "item": "C40",
+              "state": "examined"
+            },
+            {
+              "item": "C41",
+              "state": "examined"
+            },
+            {
+              "item": "C42",
+              "state": "examined"
+            },
+            {
+              "item": "C43",
+              "state": "examined"
+            },
+            {
+              "item": "C44",
+              "state": "examined"
+            },
+            {
+              "item": "C45",
+              "state": "examined"
+            },
+            {
+              "item": "C46",
+              "state": "examined"
+            },
+            {
+              "item": "C47",
+              "state": "examined"
+            },
+            {
+              "item": "C48",
+              "state": "examined"
+            },
+            {
+              "item": "C49",
+              "state": "examined"
+            },
+            {
+              "item": "C50",
+              "state": "examined"
+            },
+            {
+              "item": "C51",
+              "state": "examined"
+            },
+            {
+              "item": "C52",
+              "state": "examined"
+            },
+            {
+              "item": "C53",
+              "state": "examined"
+            },
+            {
+              "item": "C54",
+              "state": "examined"
+            },
+            {
+              "item": "C55",
+              "state": "examined"
+            },
+            {
+              "item": "C56",
+              "state": "examined"
+            },
+            {
+              "item": "C57",
+              "state": "examined"
+            },
+            {
+              "item": "C58",
+              "state": "examined"
+            },
+            {
+              "item": "C59",
+              "state": "examined"
+            },
+            {
+              "item": "C60",
+              "state": "examined"
+            },
+            {
+              "item": "C61",
+              "state": "examined"
+            },
+            {
+              "item": "C62",
+              "state": "examined"
+            },
+            {
+              "item": "C63",
+              "state": "examined"
+            },
+            {
+              "item": "C64",
+              "state": "examined"
+            },
+            {
+              "item": "C65",
+              "state": "examined"
+            },
+            {
+              "item": "C66",
+              "state": "examined"
+            },
+            {
+              "item": "C67",
+              "state": "examined"
+            },
+            {
+              "item": "C68",
+              "state": "examined"
+            },
+            {
+              "item": "C69",
+              "state": "examined"
+            },
+            {
+              "item": "C70",
+              "state": "examined"
+            },
+            {
+              "item": "C71",
+              "state": "examined"
+            },
+            {
+              "item": "C72",
+              "state": "examined"
+            },
+            {
+              "item": "C73",
+              "state": "examined"
+            },
+            {
+              "item": "C74",
+              "state": "examined"
+            },
+            {
+              "item": "C75",
+              "state": "examined"
+            },
+            {
+              "item": "C76",
+              "state": "examined"
+            },
+            {
+              "item": "C77",
+              "state": "examined"
+            },
+            {
+              "item": "C78",
+              "state": "examined"
+            },
+            {
+              "item": "C79",
+              "state": "examined"
+            },
+            {
+              "item": "C80",
+              "state": "examined"
+            },
+            {
+              "item": "C81",
+              "state": "examined"
+            },
+            {
+              "item": "C82",
+              "state": "examined"
+            },
+            {
+              "item": "C83",
+              "state": "examined"
+            },
+            {
+              "item": "C84",
+              "state": "examined"
+            },
+            {
+              "item": "C85",
+              "state": "examined"
+            },
+            {
+              "item": "C86",
+              "state": "examined"
+            },
+            {
+              "item": "C87",
+              "state": "examined"
+            },
+            {
+              "item": "C88",
+              "state": "examined"
+            },
+            {
+              "item": "C89",
+              "state": "examined"
+            },
+            {
+              "item": "C90",
+              "state": "examined"
+            },
+            {
+              "item": "C91",
+              "state": "examined"
+            }
+          ],
+          "evidence": "inventory.py prints the mechanisms from the tree; --sites their refusals. 2969 refusals emptied one at a time (results_sites.jsonl), programs without a self-test emptied whole (results_orphans.jsonl, results_jobs_entities.jsonl), every workflow job emptied (results_jobs_entities.jsonl, results_jobs.jsonl). known open D11-s3-03 met and still there; D11-s3-01 no longer reproduces."
+        },
+        {
+          "step": "D11.M5",
+          "enumerator": "python3 dev/audit/rounds/round13/D11/s3/operations.py",
+          "universe": 146,
+          "examined": 146,
+          "not_reached": [],
+          "redispatched": [],
+          "evidence": "146 recurring operations of CLAUDE.md, the rules, the role contracts and the steward skill: 109 held by a named instrument, 27 judgement, 10 a script could check; the two measured are findings 06 and 07; the other candidates are listed in REPORT.md, not measured."
+        }
+      ],
+      "unfinished": [
+        {
+          "step": "D11.M4",
+          "what": "109 surviving refusals whose program's group changed the verdict of another self-test step are not run there one by one: policy_lint.mjs at the policy-lint-mutants step (8 to 15 minutes and 2.5 GB a run, one at a time) and prepr.sh at the cloud-relay step; they are left out of finding 04's count (unpinned.py, open)"
+        }
+      ],
+      "findings": [
+        {
+          "id": "D11-s3-01",
+          "scope": "D11-s3",
+          "step": "D11.M4",
+          "title": "The 'tests / briefs' job lints none of the five live wave rosters",
+          "severity": "medium",
+          "claim": "`node tools/policy/brief_lint.mjs`, the command of the job step 'Lint every wave roster's citations', reports on 0 of the 5 rosters under dev/programme/rosters/ (1180 groups), and exits 0 when one of them names a group that does not exist in `after:`.",
+          "mechanism": "main() builds its no-argument list with workflowFiles(ROSTER_FILE_RE), which reads .claude/workflows; the rosters live in ROSTERS_DIR (dev/programme/rosters). rosterIssues() was taught the new directory, main() was not. roster_edit.py --push lints the one roster it writes, by name, so a roster that reaches main another way is read by no gate. Named on the command line, the five hold 26 errors at the baseline.",
+          "evidence": {
+            "command": "python3 dev/audit/rounds/round13/D11/s3/roster_lint.py",
+            "harness_path": "dev/audit/rounds/round13/D11/s3/roster_lint.py",
+            "value": 0,
+            "unit": "rosters linted of 5",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B7, 4 vCPU, 15 GB, Linux 6.18, Python 3.14.7, Node 22.24",
+            "cpu_or_wall": "count",
+            "contention_note": "other runs of this seat on the box; a count does not move with load",
+            "tolerance": "exact",
+            "load1": 22.74,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tools/policy/brief_lint.mjs:main",
+          "perturbation": {
+            "change": "roster_lint.py --perturb: main()'s default list also reads ROSTERS_DIR",
+            "expected_direction": "up",
+            "observed_value": "linted 5, clean_default_rc 1, planted_default_rc 1"
+          },
+          "metric_definition": "live rosters (dev/programme/rosters/wave-*-groups.json) that the job command prints a report heading for",
+          "phenomenon_property": "every file a gate step is named for is in the list that step reads, wherever the file lives",
+          "seam_rule": "git grep -nE 'workflowFiles\\(|readdirSync\\(' -- tools/policy tools/ci tests | the callers whose directory no longer holds the files their rule is about",
+          "null_control": {
+            "command": "python3 dev/audit/rounds/round13/D11/s3/roster_lint.py",
+            "value": 1,
+            "note": "the same planted file, named on the command line, is refused: rc 1"
+          },
+          "reproduction_steps": [
+            "python3 dev/audit/rounds/round13/D11/s3/roster_lint.py",
+            "python3 dev/audit/rounds/round13/D11/s3/roster_lint.py --perturb"
+          ],
+          "proposed_fix_scope": "main()'s default list reads ROSTERS_DIR as rosterIssues() does; the 26 standing errors are repaired or their rosters archived first; an acceptance that the default run names every roster file",
+          "files": [
+            "tools/policy/brief_lint.mjs",
+            ".github/workflows/tests.yml"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "N-move-stale-path"
+        },
+        {
+          "id": "D11-s3-02",
+          "scope": "D11-s3",
+          "step": "D11.M4",
+          "title": "Three of policy_gate's five refusals can go without the merge train's self-test noticing",
+          "severity": "medium",
+          "claim": "Of the 5 refusal statements in merge_train.py:Train.policy_gate, 3 can be emptied with `merge_train.py --self-test` still at exit 0, and with 2 of those emptied the function returns for a policy head whose cited mandate has expired, or could not be read.",
+          "mechanism": "No self-test arm drives an owner approval that cites a mandate by its comment link (which budget_raise_gate.approval() counts as the owner's own) while the mandate is not in force, nor a read that raises. Lines 3698, 3713 and 3718 are never executed. At the baseline the gate itself refuses both cases; what is missing is the control, and an emptied refusal there returns None, the value that means no policy file changed.",
+          "evidence": {
+            "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/train_mandate.py",
+            "harness_path": "dev/audit/rounds/round13/D11/s3/train_mandate.py",
+            "value": 3,
+            "unit": "refusals of 5",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B7, 4 vCPU, 15 GB, Linux 6.18, Python 3.14.7, Node 22.24",
+            "cpu_or_wall": "count",
+            "contention_note": "other runs of this seat on the box; a count does not move with load",
+            "tolerance": "exact",
+            "load1": 6.27,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tools/audit/seat/merge_train.py:Train.policy_gate",
+          "perturbation": {
+            "change": "add one self-test arm in which the owner approval links an expired mandate",
+            "expected_direction": "down",
+            "observed_value": "lines 3702 and 3708, which have an arm, give self-test rc 1; lines 3713 and 3718 emptied deliver ADMITTED"
+          },
+          "metric_definition": "refusal statements of Train.policy_gate whose removal leaves merge_train.py --self-test at exit 0",
+          "phenomenon_property": "each refusal that holds a policy merge has a self-test arm that reaches it with the input only it refuses",
+          "seam_rule": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/perturb.py --clones DIR --only 'seat/merge_train.py'",
+          "null_control": {
+            "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/train_mandate.py",
+            "value": 0,
+            "note": "the unedited copy is green and admits a live mandate; emptying line 3702 or 3708 turns the self-test red"
+          },
+          "reproduction_steps": [
+            "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/train_mandate.py --drive",
+            "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/train_mandate.py"
+          ],
+          "proposed_fix_scope": "three self-test arms: reviews unread, a linked mandate expired, a mandate read that raises",
+          "files": [
+            "tools/audit/seat/merge_train.py"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "I1"
+        },
+        {
+          "id": "D11-s3-03",
+          "scope": "D11-s3",
+          "step": "D11.M4",
+          "title": "41 of 146 CI self-test steps stay green when the program they test does nothing",
+          "severity": "medium",
+          "claim": "With every program a step starts replaced by a file that exits 0 and prints nothing, 41 of the 146 gated steps of governance.yml's instrument-self-tests job still exit 0; each of them reads only the exit status.",
+          "mechanism": "The other 105 steps pipe the self-test into tee and grep its tally (`N checks, 0 failed`), and all 105 go red. The 41 have no such line, so an early return, a main() no longer called or an emptied file passes as a test. Among them: the merge launcher, app_push.sh, app_approve.sh, app_comment.sh, prepr.sh, stamp.py, bus.sh and policy_lint_mutants.mjs. Resembles known open D11-s3-03, which is policy_lint --hooks; these are other seams.",
+          "evidence": {
+            "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/tally.py --clones DIR",
+            "harness_path": "dev/audit/rounds/round13/D11/s3/tally.py",
+            "value": 41,
+            "unit": "steps of 146",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B7, 4 vCPU, 15 GB, Linux 6.18, Python 3.14.7, Node 22.24",
+            "cpu_or_wall": "count",
+            "contention_note": "other runs of this seat on the box; a count does not move with load",
+            "tolerance": "exact",
+            "load1": 11.94,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": ".github/workflows/governance.yml:instrument-self-tests",
+          "perturbation": {
+            "change": "give one of the steps the `| tee FILE; grep -Eq '<tally>' FILE` form its neighbours have",
+            "expected_direction": "down",
+            "observed_value": "all 105 steps that read a tally are red under the same replacement"
+          },
+          "metric_definition": "gated self-test steps whose run text exits 0 with the programs it starts replaced by silent ones",
+          "phenomenon_property": "a self-test step is green only on a tally the program printed, never on the exit status alone",
+          "seam_rule": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/tally.py --clones DIR",
+          "null_control": {
+            "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/tally.py --clones DIR",
+            "value": 0,
+            "note": "blind steps among the 105 that grep a tally"
+          },
+          "reproduction_steps": [
+            "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/tally.py --clones DIR"
+          ],
+          "proposed_fix_scope": "one shared step wrapper (tools/ci/selftest_step.sh already wraps each step) that refuses a self-test with no tally line, in place of 41 greps",
+          "files": [
+            ".github/workflows/governance.yml"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "I3"
+        },
+        {
+          "id": "D11-s3-04",
+          "scope": "D11-s3",
+          "step": "D11.M4",
+          "title": "At least 1134 refusals of the governance programs can be emptied with every self-test that tests them green",
+          "severity": "medium",
+          "claim": "Of 2969 refusal statements (a nonzero exit or return, a raise, a die, an appended error) driven one at a time in the programs that have a self-test, 1134 in 153 programs can be emptied without the program's own self-test, or any other CI self-test step that reads the program and not most of the tree, changing its verdict; 933 of them are never executed by their own self-test.",
+          "mechanism": "The self-tests drive the answers a tool gives and seldom the reads that fail: an unread API page, a missing tool, an unresolvable ref. Not put to each survivor: tests/entities.py, which drives some of these programs too, the 12 steps that open over 40 % of all programs, and self-tests-outside-seat, so a few of the count may be held there. A further 109 survivors are held open until each is run alone at a step that saw its program's group. Among the unpinned: app_approve.sh's check that the posted review reads back as APPROVED at the head (line 827), ruleset_cutover.py's check that the ruleset did not change before the PUT (282, 423), content_guard.py's five unread-object refusals. Many are environment arms (no mktemp, no repository root) whose loss costs little, which is why this is one finding and not one per tool.",
+          "evidence": {
+            "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/unpinned.py",
+            "harness_path": "dev/audit/rounds/round13/D11/s3/unpinned.py",
+            "value": 1134,
+            "unit": "refusals of 2969",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B7, 4 vCPU, 15 GB, Linux 6.18, Python 3.14.7, Node 22.24",
+            "cpu_or_wall": "count",
+            "contention_note": "other runs of this seat on the box; a count does not move with load",
+            "tolerance": "exact",
+            "load1": 12.0,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tools/pr/app_approve.sh:approve and each statement `inventory.py --sites` prints",
+          "perturbation": {
+            "change": "add a self-test arm that drives one listed refusal (one printed by unpinned.py --list)",
+            "expected_direction": "down",
+            "observed_value": "1705 refusals that do have a control turned it red under the same edit"
+          },
+          "metric_definition": "refusals whose removal leaves the program's own self-test, and the CI self-test steps that read it, at their unedited verdict",
+          "phenomenon_property": "a refusal in a governance program has a control that goes red when the refusal is emptied",
+          "seam_rule": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/inventory.py --sites; $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/perturb.py --clones DIR; $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/unpinned.py --list",
+          "null_control": {
+            "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/perturb.py --clones DIR --null",
+            "value": 1,
+            "note": "the same controls over a comment-only edit: red only for always-fails.sh, which is built to fail"
+          },
+          "reproduction_steps": [
+            "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/unpinned.py --list",
+            "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/perturb.py --clones DIR --site 'tools/pr/app_approve.sh:827:4'"
+          ],
+          "proposed_fix_scope": "not one arm per refusal: land perturb.py's probe as a check that a diff adding or editing a refusal reaches it in the program's self-test, and drive first the arms on the merge, approve and push path",
+          "files": [
+            ".claude/hooks/pre-bash.sh",
+            ".claude/hooks/pre-edit.sh",
+            "tests/case_select.py",
+            "tests/ci_ratchet.py",
+            "tests/closure.py",
+            "tests/comment_ratchet.py",
+            "tests/generality_matrix.py",
+            "tests/host_probe.py",
+            "tests/lane_skip.py",
+            "tests/layout.py",
+            "tests/setup_outcomes.py",
+            "tests/throwaway_git.py",
+            "tools/audit/carry_audit.py",
+            "tools/audit/check_scopes.py",
+            "tools/audit/enumerate.py",
+            "tools/audit/fold_ledger.py",
+            "tools/audit/leak_detectors.py",
+            "tools/audit/machinery_ratchet.py",
+            "tools/audit/merge_fastpath.py",
+            "tools/audit/merge_throughput.py",
+            "tools/audit/regret_oracle.py",
+            "tools/audit/seat/agy_capacity_sample.py",
+            "tools/audit/seat/agy_cloud_admin_merge.py",
+            "tools/audit/seat/agy_cloud_dispatch.py",
+            "tools/audit/seat/agy_cloud_health.py",
+            "tools/audit/seat/agy_compact_done.sh",
+            "tools/audit/seat/agy_dispatch_brief.py",
+            "tools/audit/seat/agy_sync_from_claude.py",
+            "tools/audit/seat/agy_wake.sh",
+            "tools/audit/seat/batch_build.py",
+            "tools/audit/seat/beatd.py",
+            "tools/audit/seat/body_patch.sh",
+            "tools/audit/seat/body_push.sh",
+            "tools/audit/seat/bus.sh",
+            "tools/audit/seat/carry_fold.py",
+            "tools/audit/seat/churn_guard_selftest.py",
+            "tools/audit/seat/ci-watch.sh",
+            "tools/audit/seat/ci_critpath.py",
+            "tools/audit/seat/ci_priority.py",
+            "tools/audit/seat/ci_probe.py",
+            "tools/audit/seat/ci_rerun.py",
+            "tools/audit/seat/ci_supersede.sh",
+            "tools/audit/seat/closeout.py",
+            "tools/audit/seat/cloud_dispatch.py",
+            "tools/audit/seat/cloud_relay.sh",
+            "tools/audit/seat/content_guard.py",
+            "tools/audit/seat/corpus_mirror.py",
+            "tools/audit/seat/daemonize.py",
+            "tools/audit/seat/delivery_row.sh",
+            "tools/audit/seat/failure_logs.sh",
+            "tools/audit/seat/features_block.py",
+            "tools/audit/seat/finder_overlap.py",
+            "tools/audit/seat/gh_calls.py",
+            "tools/audit/seat/handoff_push.sh",
+            "tools/audit/seat/head_ready.py",
+            "tools/audit/seat/heartbeat.sh",
+            "tools/audit/seat/hpo_exec.sh",
+            "tools/audit/seat/ledger.py",
+            "tools/audit/seat/merge_pr.sh",
+            "tools/audit/seat/merge_train.py"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "I1"
+        },
+        {
+          "id": "D11-s3-05",
+          "scope": "D11-s3",
+          "step": "D11.M4",
+          "title": "16 workflow jobs can be emptied with every control that reads their file green",
+          "severity": "medium",
+          "claim": "With each `run:` step of the job replaced by `true`, the jobs dependabot-automerge.yml:arm, dependency-graph.yml:check, dependency-graph.yml:submit, governance.yml:wave-script, ha-typing-bump.yml:check, hassfest.yml:hassfest, kernel-points.yml:kernel-points, nightly.yml:nightly-gate, nightly.yml:nightly-gate-record, tests.yml:briefs, tests.yml:browser, tests.yml:coverage-ratchet, tests.yml:lane-proofs, tests.yml:setup-outcomes, tests.yml:typing, validate.yml:validate-hacs change the verdict of no self-test step, gate script or lint whose measured read set holds their workflow file.",
+          "mechanism": "tests/entities.py states the shape of most jobs by name and misses these. An emptied job ends green, and the CI gate reads a green job as judged. CODEOWNERS puts workflows under the owner's review, the one reader left.",
+          "evidence": {
+            "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR --arm empty",
+            "harness_path": "dev/audit/rounds/round13/D11/s3/jobs_entities.py",
+            "value": 16,
+            "unit": "jobs of 73 decided",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B7, 4 vCPU, 15 GB, Linux 6.18, Python 3.14.7, Node 22.24",
+            "cpu_or_wall": "count",
+            "contention_note": "other runs of this seat on the box; a count does not move with load",
+            "tolerance": "exact",
+            "load1": 12.0,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": ".github/workflows/governance.yml:wave-script",
+          "perturbation": {
+            "change": "state in tests/entities.py that the job's step runs its program",
+            "expected_direction": "down",
+            "observed_value": "57 jobs of the same universe are noticed under the same edit"
+          },
+          "metric_definition": "workflow jobs whose emptied form adds no failing check to any control that reads the workflow file",
+          "phenomenon_property": "each job a gate or the record relies on has a check that goes red when the job runs nothing",
+          "seam_rule": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs.py --controls; $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR --arm empty",
+          "null_control": {
+            "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR",
+            "value": 57,
+            "note": "jobs of the same universe whose emptied form is noticed"
+          },
+          "reproduction_steps": [
+            "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR --arm empty",
+            "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs.py --clones DIR",
+            "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/arch_job.py --clones DIR"
+          ],
+          "proposed_fix_scope": "one table in tests/entities.py, job to the program its step must run, over every job of .github/workflows",
+          "files": [
+            ".github/workflows/dependabot-automerge.yml",
+            ".github/workflows/dependency-graph.yml",
+            ".github/workflows/governance.yml",
+            ".github/workflows/ha-typing-bump.yml",
+            ".github/workflows/hassfest.yml",
+            ".github/workflows/kernel-points.yml",
+            ".github/workflows/nightly.yml",
+            ".github/workflows/tests.yml",
+            ".github/workflows/validate.yml",
+            "tests/entities.py"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "I3"
+        },
+        {
+          "id": "D11-s3-06",
+          "scope": "D11-s3",
+          "step": "D11.M5",
+          "title": "The mutation lane of a pull request is green when it evaluated no mutant",
+          "severity": "low",
+          "claim": "For each of 4 red baselines (a failing check, a timeout with and without a green recording, both) mutation_table.py:baseline_refusal prints MUTATION TABLE INCONCLUSIVE and exits 0 at the scope the pull-request job passes; nothing but fix-review.md's instruction to read the lane's log tells it from a pass.",
+          "mechanism": "The exit is deliberate (#1120): a failing check is red on `fast` too. A timeout is not, as the function's own text says (RCA-1565), so there nothing on the pull request is red. mutation-pins still asks for a kill of each added site, which bounds the cost. The obligation is mechanical and recurring, so D11.M5's rule makes it an instrument's: the lane can end neutral or state the word in its summary, in one line of the job.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/mutation_green.py",
+            "harness_path": "dev/audit/rounds/round13/D11/s3/mutation_green.py",
+            "value": 4,
+            "unit": "red baselines of 4",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B7, 4 vCPU, 15 GB, Linux 6.18, Python 3.14.7, Node 22.24",
+            "cpu_or_wall": "count",
+            "contention_note": "other runs of this seat on the box; a count does not move with load",
+            "tolerance": "exact",
+            "load1": 13.54,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tests/mutation_table.py:baseline_refusal",
+          "perturbation": {
+            "change": "--scope full, or a timeout returning 1",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "shapes of a red baseline for which the lane exits 0 at the pull-request scope",
+          "phenomenon_property": "a lane that evaluated nothing does not report what a lane that evaluated everything reports",
+          "seam_rule": "git grep -nE 'INCONCLUSIVE|evaluated nothing' -- tests tools .github",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/mutation_green.py",
+            "value": "None",
+            "note": "a green baseline returns None and the lane goes on to its mutants"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/mutation_green.py",
+            "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/mutation_green.py --scope full"
+          ],
+          "proposed_fix_scope": "the timeout arm returns 1, or the job writes the INCONCLUSIVE line to its summary and fails its own step; the reading duty then leaves fix-review.md",
+          "files": [
+            "tests/mutation_table.py",
+            ".github/workflows/tests.yml"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "I3"
+        },
+        {
+          "id": "D11-s3-07",
+          "scope": "D11-s3",
+          "step": "D11.M5",
+          "title": "fixer.md's size of a group, about 400 production lines, is passed by 42 of 100 merges and read by no check",
+          "severity": "low",
+          "claim": "Of the newest 100 merges of main that touch production, 42 move more than 400 product lines as machinery_ratchet.py counts them (median 226.5, largest 7195), and a planted 401-line merge is refused by nothing.",
+          "mechanism": "The limit stands in prose only; cloud_dispatch.py splits carries by five and batch_build.py caps a batch at other numbers. machinery_ratchet.py:diff_stats already computes the quantity for every merge, so reporting it on the pull request costs no new reader. A merge that carries several groups counts as one here, so the share is an upper bound of the groups past the limit.",
+          "evidence": {
+            "command": "python3 dev/audit/rounds/round13/D11/s3/group_size.py --window 100",
+            "harness_path": "dev/audit/rounds/round13/D11/s3/group_size.py",
+            "value": 42,
+            "unit": "merges of 100",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B7, 4 vCPU, 15 GB, Linux 6.18, Python 3.14.7, Node 22.24",
+            "cpu_or_wall": "count",
+            "contention_note": "other runs of this seat on the box; a count does not move with load",
+            "tolerance": "exact",
+            "load1": 4.71,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tools/audit/machinery_ratchet.py:diff_stats",
+          "perturbation": {
+            "change": "group_size.py --plant: one 401-line production merge added beside the 100",
+            "expected_direction": "up",
+            "observed_value": 43
+          },
+          "metric_definition": "production merges among the newest 100 whose product lines, added plus deleted, pass 400",
+          "phenomenon_property": "a number a role contract sets is read by an instrument or is not stated as a limit",
+          "seam_rule": "python3 dev/audit/rounds/round13/D11/s3/operations.py --state candidate",
+          "null_control": {
+            "command": "python3 dev/audit/rounds/round13/D11/s3/group_size.py --window 100 --limit 1000000",
+            "value": 0,
+            "note": "no merge passes an unreachable limit"
+          },
+          "reproduction_steps": [
+            "python3 dev/audit/rounds/round13/D11/s3/group_size.py --window 100",
+            "python3 dev/audit/rounds/round13/D11/s3/group_size.py --window 100 --plant"
+          ],
+          "proposed_fix_scope": "machinery_ratchet.py prints the size in its pull-request report, or the sentence states what the programme does",
+          "files": [
+            "dev/governance/roles/fixer.md",
+            "tools/audit/machinery_ratchet.py"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "hygiene",
+          "class_guess": "new"
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "known open D11-s3-03 still reproduces: policy_lint --hooks accepts pre-edit.sh replaced by `exit 0`",
+          "command": "python3 dev/audit/rounds/round13/D11/s3/known_open.py",
+          "value": "hooks_neutered_rc=0"
+        },
+        {
+          "claim": "known open D11-s3-01 does not reproduce: a version heading added to RELEASE_NOTES.md by MultiEdit is refused",
+          "command": "python3 dev/audit/rounds/round13/D11/s3/known_open.py",
+          "value": "pre_edit_MultiEdit_rc=2"
+        },
+        {
+          "claim": "each program with a self-test is green over a comment-only edit, always-fails.sh apart, which is built to fail",
+          "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/perturb.py --clones DIR --null",
+          "value": "199 green, 1 red"
+        },
+        {
+          "claim": "refusals that do have a control: emptied, they turn it red",
+          "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/summary.py sites",
+          "value": "1705 red"
+        },
+        {
+          "claim": "every self-test step that reads a tally notices a program that does nothing",
+          "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/tally.py --clones DIR",
+          "value": "105 of 105 red"
+        },
+        {
+          "claim": "workflow jobs whose emptied form a control notices",
+          "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR --arm empty",
+          "value": "57 of 73 decided"
+        },
+        {
+          "claim": "a homeassistant import added to optimizer.py is refused by tests/entities.py (the HA boundary of architecture.md), so fixer.md 17 is held by a check",
+          "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/plants.py --clone DIR --arm optimizer",
+          "value": "1 refusal: architecture.md's HA boundary names exactly the module-level importers"
+        },
+        {
+          "claim": "no gate script run here left a rewritten file of dev/audit/rounds/round4/D6/ in its clone: claims.py writes back equal bytes at the baseline",
+          "command": "git status --porcelain after tests/entities.py, harness_headers.py and doc_claims.py",
+          "value": "0 files"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D11/s3/arch_job.py",
+        "dev/audit/rounds/round13/D11/s3/build_report.py",
+        "dev/audit/rounds/round13/D11/s3/controls.py",
+        "dev/audit/rounds/round13/D11/s3/group_size.py",
+        "dev/audit/rounds/round13/D11/s3/inventory.py",
+        "dev/audit/rounds/round13/D11/s3/jobs.py",
+        "dev/audit/rounds/round13/D11/s3/jobs_entities.py",
+        "dev/audit/rounds/round13/D11/s3/known_open.py",
+        "dev/audit/rounds/round13/D11/s3/mutation_green.py",
+        "dev/audit/rounds/round13/D11/s3/operations.py",
+        "dev/audit/rounds/round13/D11/s3/orphan_list.py",
+        "dev/audit/rounds/round13/D11/s3/orphans.py",
+        "dev/audit/rounds/round13/D11/s3/perturb.py",
+        "dev/audit/rounds/round13/D11/s3/plants.py",
+        "dev/audit/rounds/round13/D11/s3/prepr_group.py",
+        "dev/audit/rounds/round13/D11/s3/roster_lint.py",
+        "dev/audit/rounds/round13/D11/s3/sandbox.sh",
+        "dev/audit/rounds/round13/D11/s3/status.py",
+        "dev/audit/rounds/round13/D11/s3/summary.py",
+        "dev/audit/rounds/round13/D11/s3/take_rows.py",
+        "dev/audit/rounds/round13/D11/s3/tally.py",
+        "dev/audit/rounds/round13/D11/s3/tier2.py",
+        "dev/audit/rounds/round13/D11/s3/train_mandate.py",
+        "dev/audit/rounds/round13/D11/s3/unpinned.py"
+      ],
+      "leads": []
+    }
+  }
+}

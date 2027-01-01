@@ -1,0 +1,1442 @@
+{"cell": "base @ alert-lister-mutants", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ bare-array-expansion", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ agy-local-ports", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ app-verdict-poster", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ batch-build", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ carry-check-and-the", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ ci-priority", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ ci-prelude", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ ci-shards", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ ci-probe-instrument", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ ci-watcher", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ cloud-dispatcher", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ body-patch", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ code-scanning-alert-lister", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ cloud-setup-profile", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ code-scanning-wait", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ codeql-leg-scope", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ app-approval", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ comment-poster", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ critical-path-and-flow", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ delivery-row-writer", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ d14-gh-inputs", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ dependabot-merge-decision", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ dependency-graph-census", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ detached-launcher", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ dispatch-cap", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ dev-controls", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ early-red-replay", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ failure-log-reader", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ features-block", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ figure-block", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ dora-keys", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ fragment-check", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ finder-overlap", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ gantt-drift", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ gate-predicate", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ gate-sweep", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ app-push", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ github-rest-client", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ governance-cost", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ handoff-push", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ handover-prompt", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ head-readiness", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ heartbeat-andon", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ lane-skip-decision", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ leak-detectors", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ gh-call-log-shim", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ local-alert-lister", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ ledger-mutation-harness", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ machinery-ratchet", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ mandate-guard-mutation-harness", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ merge-fast-path", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ gantt-and-verdict-audit", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ merge-main-bot", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ moved-path-reader", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ mutant-driver-anchors", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ mutant-router", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ obligations-ledger", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ offline-spy", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ open-driver", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ orchestrator-tick", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ mutant-driver", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ owed-line-reader", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ loop-ledger", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ p3-move-ledger-and", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ pin-rule", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ plan-page", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ plan-public", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ plan-table", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ corpus-mirror", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ plant-recall", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ post-merge-bookkeeping", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ outside-intake", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ post-merge-record-line", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ probe-bridge", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ programme-pulse", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ proof-watcher", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ cloud-relay", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ pr-merger", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ record-row-generator", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ push-script-decisions", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ ref-pruner", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ replay_draws", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ resume-renderer", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ review-carry", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ push-names-the-host", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ review-packet", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ owner-only-launcher", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ review-strength-enumerator", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ roster-library", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ roster-queue-runner", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ roster-ops-mutation-harness", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ roster-sync-reconciler", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ round-closeout", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ ruleset-cut-over-instrument", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ regret-oracle", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ scorecard", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ seat-controls", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ seat-venv-recipe", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ seat-gen", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ selftest-absorb", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ roster-editor", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ selftest-scope", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ session-yield", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ stamp-round-close-mutation", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ state-doc-writer", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ superseded-run-canceller", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ survivor-list", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ sweep-driver", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ sweep-template", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ temp-or-machine-path", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ selftest-scope-mutants", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ throwaway-git-helper", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ round-metrics", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ toolchain", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ topic-grammar", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ train-launcher", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ twin-run-reader", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ token-ledger", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ tick-loop", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ policy-lint-mutants", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ verdict-bus", "rc": 0, "n": 0, "tail": ""}
+{"cell": "base @ self-tests-outside-seat", "rc": 0, "n": 0, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ dev-controls", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ carry-check-and-the", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ mutant-driver-anchors", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ plan-page", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ plan-public", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ post-merge-bookkeeping", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ outside-intake", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ review-packet", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ cloud-dispatcher", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ roster-ops-mutation-harness", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ roster-sync-reconciler", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ roster-queue-runner", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ round-closeout", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ body-patch", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ state-doc-writer", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ roster-editor", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/leak_detectors.py [2] @ leak-detectors", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/machinery_ratchet.py [6] @ machinery-ratchet", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/machinery_ratchet.py [6] @ orchestrator-tick", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/enumerate.py [22] @ regret-oracle", "rc": 0, "n": 22, "tail": ""}
+{"cell": "tools/audit/merge_fastpath.py [2] @ merge-fast-path", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/merge_throughput.py [6] @ dev-controls", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/merge_throughput.py [6] @ plan-page", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/carry_audit.py [9] @ cloud-relay", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/merge_throughput.py [6] @ state-doc-writer", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/machinery_ratchet.py [6] @ round-metrics", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/ci/alert_list.py [5] @ alert-lister-mutants", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/alert_list.py [5] @ code-scanning-alert-lister", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/alert_list.py [5] @ code-scanning-wait", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/alert_list.py [5] @ local-alert-lister", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/codescan_wait.py [2] @ code-scanning-wait", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/ci/gate.py [2] @ code-scanning-wait", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/ci/gate.py [2] @ dev-controls", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/ci/gate.py [2] @ gate-predicate", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/ci/gate.py [2] @ gate-sweep", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/regret_oracle.py [5] @ regret-oracle", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/gate.py [2] @ orchestrator-tick", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/ci/gate.py [2] @ proof-watcher", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/ci/gate.py [2] @ record-row-generator", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/ci/gate.py [2] @ ruleset-cut-over-instrument", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/ci/gate.py [2] @ scorecard", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/ci/gate.py [2] @ toolchain", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/ci/gate.py [2] @ loop-ledger", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ ci-prelude", "rc": 1, "n": 4, "tail": "os/{repo}/actions/runs/{run_id}/jobs\", {\"filter\": \"latest\"}, get=get)\n  File \"/home/runner/work/heatpump_optimizer/heatpump_optimizer/tools/ci/ghapi.py\", line 184, in paginate\n    doc = lists[0]\n          ~~~~~^^^\nIndexError: list index out of range\n"}
+{"cell": "tools/ci/ghapi.py [4] @ code-scanning-wait", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ dev-controls", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ gate-predicate", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ gate-sweep", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ github-rest-client", "rc": 1, "n": 4, "tail": "ghapi.py\", line 270, in self_test\n    paginate(\"p\")\n    ~~~~~~~~^^^^^\n  File \"/home/runner/work/heatpump_optimizer/heatpump_optimizer/tools/ci/ghapi.py\", line 184, in paginate\n    doc = lists[0]\n          ~~~~~^^^\nIndexError: list index out of range\n"}
+{"cell": "tools/ci/ghapi.py [4] @ local-alert-lister", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ batch-build", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ orchestrator-tick", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ plan-page", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ proof-watcher", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ record-row-generator", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ loop-ledger", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ ruleset-cut-over-instrument", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ scorecard", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ state-doc-writer", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ toolchain", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ batch-build", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ ci-prelude", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ code-scanning-wait", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ dev-controls", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ gate-predicate", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ gate-sweep", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/ghapi.py [4] @ round-metrics", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ orchestrator-tick", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ plan-page", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ proof-watcher", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ record-row-generator", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ ruleset-cut-over-instrument", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ scorecard", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ loop-ledger", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ toolchain", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py [18] @ dev-controls", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py [18] @ ruleset-cut-over-instrument", "rc": 1, "n": 18, "tail": "_optimizer/heatpump_optimizer/tools/ci/ruleset_cutover.py\", line 121, in six\n    missing = [k for k in KEYS if k not in ruleset]\n                                  ^^^^^^^^^^^^^^^^\nTypeError: argument of type 'NoneType' is not a container or iterable\n"}
+{"cell": "tools/ci/selftest_scope.py [5] @ ci-prelude", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/selftest_scope.py [5] @ review-packet", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ state-doc-writer", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/selftest_scope.py [5] @ selftest-absorb", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/selftest_scope.py [5] @ selftest-scope", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/selftest_scope.py [5] @ selftest-scope-mutants", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/selftest_scope.py [5] @ round-metrics", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ ci-prelude", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ ci-shards", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ batch-build", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ code-scanning-wait", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ gate-predicate", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ gate-sweep", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ orchestrator-tick", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ probe-bridge", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ proof-watcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ record-row-generator", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ roster-library", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ scorecard", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ toolchain", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/sweep.py [3] @ gate-predicate", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/sweep.py [3] @ gate-sweep", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/sweep.py [3] @ sweep-driver", "rc": 1, "n": 3, "tail": "FAIL and under it the child's argv passes sweep.main's usage check and reaches the API\nFAIL null: without GITHUB_REPOSITORY the same argv is refused as usage (rc 2)\nsweep_driver self-test: 20 checks, 2 failed\n"}
+{"cell": "tests/ci_ratchet.py [18] @ probe-bridge", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ gantt-and-verdict-audit", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py [24] @ ci-prelude", "rc": 0, "n": 24, "tail": ""}
+{"cell": "tests/closure.py [24] @ codeql-leg-scope", "rc": 1, "n": 24, "tail": "e INERT list\ncodeql_scope: cannot read the extracted archive /tmp/tmp04lziqc9/none.zip: [Errno 2] No such file or directory: '/tmp/tmp04lziqc9/none.zip'\ncodeql_scope: cannot read the extracted archive /tmp/tmp04lziqc9/bad.zip: File is not a zip file\n"}
+{"cell": "tools/ci/shards.py [1] @ loop-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py [24] @ lane-skip-decision", "rc": 0, "n": 24, "tail": ""}
+{"cell": "tests/closure.py [24] @ merge-fast-path", "rc": 0, "n": 24, "tail": ""}
+{"cell": "tests/closure.py [24] @ review-carry", "rc": 1, "n": 24, "tail": "s/closure.py: unchanged scope carries across ci: re-record closures: got 'FRESH-REVIEW', want 'CARRY'\n  ok   ciproxy real tests/closure.py: expanded scope returns FRESH-REVIEW across ci: re-record closures\nreview_carry self-test: 49 checks, 1 failed\n"}
+{"cell": "tests/lane_skip.py [3] @ lane-skip-decision", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/layout.py [1] @ agy-local-ports", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py [24] @ mutant-driver", "rc": 0, "n": 24, "tail": ""}
+{"cell": "tests/layout.py [1] @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ comment-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ dora-keys", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ handover-prompt", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ merge-fast-path", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ moved-path-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ orchestrator-tick", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ pin-rule", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ gh-call-log-shim", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ post-merge-record-line", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ post-merge-bookkeeping", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ record-row-generator", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ body-patch", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ pr-merger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ selftest-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ app-push", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ agy-local-ports", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ bare-array-expansion", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ carry-check-and-the", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ ci-prelude", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ ci-probe-instrument", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/closure.py [24] @ verdict-bus", "rc": 0, "n": 24, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ codeql-leg-scope", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ batch-build", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ critical-path-and-flow", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ d14-gh-inputs", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ dev-controls", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ dora-keys", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ early-red-replay", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ figure-block", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ cloud-dispatcher", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ gh-call-log-shim", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ gantt-and-verdict-audit", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ lane-skip-decision", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ governance-cost", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/layout.py [1] @ verdict-bus", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ merge-main-bot", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/layout.py [1] @ selftest-scope-mutants", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ obligations-ledger", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ open-driver", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ machinery-ratchet", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ p3-move-ledger-and", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ orchestrator-tick", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ plan-public", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ plan-page", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ mutant-driver", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ record-row-generator", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ plant-recall", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ ref-pruner", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ review-carry", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ review-packet", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ corpus-mirror", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ loop-ledger", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ roster-queue-runner", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ roster-library", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ review-strength-enumerator", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ roster-sync-reconciler", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ round-closeout", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ seat-controls", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ push-names-the-host", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ selftest-scope", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ session-yield", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ temp-or-machine-path", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ throwaway-git-helper", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ roster-editor", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ toolchain", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ topic-grammar", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ state-doc-writer", "rc": 0, "n": 3, "tail": ""}
+{"cell": ".claude/hooks/pre-bash.sh [3] @ seat-controls", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ selftest-scope-mutants", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ token-ledger", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/plan/replan.py [40] @ orchestrator-tick", "rc": 0, "n": 40, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ round-metrics", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/plan/replan.py [40] @ plan-page", "rc": 1, "n": 40, "tail": "/round9/phases.json: as_of: not ISO-8601 UTC (None)\nplan_page: phases /tmp/tmph78_080d/repo/dev/programme/round9/phases.json: phases[0] x: unknown phase (one of round-start, finders, verify-judge, plan, fix-waves, stamps, instrument-triage, closure)\n"}
+{"cell": "tools/merge/ledger_merge.py [9] @ app-approval", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ verdict-bus", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/plan/replan.py [40] @ roster-library", "rc": 0, "n": 40, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ agy-local-ports", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/plan/replan.py [40] @ gantt-and-verdict-audit", "rc": 0, "n": 40, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ comment-poster", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ carry-check-and-the", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ handover-prompt", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ mandate-guard-mutation-harness", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ orchestrator-tick", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ plan-page", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/plan/replan.py [40] @ state-doc-writer", "rc": 0, "n": 40, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ app-verdict-poster", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ gh-call-log-shim", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ post-merge-record-line", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ post-merge-bookkeeping", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ roster-queue-runner", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ pr-merger", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ state-doc-writer", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/pr/app_approve.sh [23] @ app-verdict-poster", "rc": 0, "n": 23, "tail": ""}
+{"cell": "tools/pr/app_approve.sh [23] @ bare-array-expansion", "rc": 0, "n": 23, "tail": ""}
+{"cell": "tools/pr/app_approve.sh [23] @ app-approval", "rc": 0, "n": 23, "tail": ""}
+{"cell": "tools/pr/app_approve.sh [23] @ obligations-ledger", "rc": 0, "n": 23, "tail": ""}
+{"cell": "tools/pr/app_approve.sh [23] @ orchestrator-tick", "rc": 0, "n": 23, "tail": ""}
+{"cell": "tools/pr/app_approve.sh [23] @ review-carry", "rc": 0, "n": 23, "tail": ""}
+{"cell": "tools/pr/app_comment.sh [1] @ bare-array-expansion", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/app_comment.sh [1] @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/app_push.sh [10] @ bare-array-expansion", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/pr/app_push.sh [10] @ body-patch", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/pr/app_push.sh [10] @ selftest-absorb", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/pr/ci_predict.py [3] @ dev-controls", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/pr/app_push.sh [10] @ app-push", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/pr/ci_predict.py [3] @ review-packet", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/pr/codeql_scope.py [2] @ ci-prelude", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/pr/codeql_scope.py [2] @ codeql-leg-scope", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/pr/dependabot_merge.py [1] @ dependabot-merge-decision", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/depgraph.py [3] @ dependency-graph-census", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/pr/figure_block.py [9] @ figure-block", "rc": 1, "n": 9, "tail": "ero is refused\n  ok   a program main changed or added after the fork runs as the base's and is not the head's diff\n  ok   null: a file the instrument's run leaves changed in the head's tree is still listed\nfigure_block self-test: 21 checks, 1 failed\n"}
+{"cell": "tools/pr/dependabot_merge.py [1] @ agy-local-ports", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py [17] @ app-verdict-poster", "rc": 1, "n": 17, "tail": "ord as written: its seat has gone\nok     and a relayed merge at a moved head is still refused\nok   every taught class word passes (null control)\nok     over the whole list the wave script teaches (31 words)\napp_comment self-test: 92 checks, 4 failed\n"}
+{"cell": "tools/pr/gh_comment.py [17] @ comment-poster", "rc": 0, "n": 17, "tail": ""}
+{"cell": "tools/pr/gh_comment.py [17] @ mandate-guard-mutation-harness", "rc": 0, "n": 17, "tail": ""}
+{"cell": "tools/pr/figure_block.py [9] @ push-names-the-host", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/pr/head_note.py [2] @ handoff-push", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/pr/local_alerts.py [1] @ dev-controls", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/local_alerts.py [1] @ local-alert-lister", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/merge_main_bot.py [4] @ dev-controls", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/pr/merge_main_bot.py [4] @ merge-main-bot", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/pr/head_note.py [2] @ app-push", "rc": 1, "n": 2, "tail": "py push, and no second coverage reader is left here\nok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's\nok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem})\napp_push self-test: 261 checks, 2 failed\n"}
+{"cell": "tools/pr/prepr_receipt.py [1] @ app-push", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr_receipt.py [1] @ ref-pruner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr_receipt.py [1] @ round-closeout", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/push.sh [19] @ push-script-decisions", "rc": 0, "n": 19, "tail": ""}
+{"cell": "tools/pr/push.sh [19] @ bare-array-expansion", "rc": 0, "n": 19, "tail": ""}
+{"cell": "tools/audit/seat/agy_capacity_sample.py [2] @ agy-local-ports", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/agy_cloud_admin_merge.py [1] @ agy-local-ports", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/agy_cloud_dispatch.py [8] @ agy-local-ports", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/agy_cloud_dispatch.py [8] @ mutant-driver-anchors", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/agy_compact_done.sh [4] @ bare-array-expansion", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/agy_cloud_health.py [1] @ agy-local-ports", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/agy_compact_done.sh [4] @ agy-local-ports", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/agy_compact_done.sh [4] @ mutant-driver-anchors", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/agy_dispatch_brief.py [3] @ mutant-driver-anchors", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/agy_dispatch_brief.py [3] @ agy-local-ports", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/batch_build.py [3] @ plan-page", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/agy_sync_from_claude.py [3] @ agy-local-ports", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/body_patch.sh [16] @ bare-array-expansion", "rc": 0, "n": 16, "tail": ""}
+{"cell": "tools/pr/prepr_receipt.py [1] @ body-patch", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/body_patch.sh [16] @ dev-controls", "rc": 0, "n": 16, "tail": ""}
+{"cell": "tools/audit/seat/body_push.sh [12] @ bare-array-expansion", "rc": 0, "n": 12, "tail": ""}
+{"cell": "tools/audit/seat/batch_build.py [3] @ batch-build", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/body_push.sh [12] @ dev-controls", "rc": 0, "n": 12, "tail": ""}
+{"cell": "tools/audit/seat/batch_build.py [3] @ state-doc-writer", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh [120] @ bare-array-expansion", "rc": 0, "n": 120, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh [120] @ ci-probe-instrument", "rc": 0, "n": 120, "tail": ""}
+{"cell": "tools/audit/seat/body_push.sh [12] @ push-names-the-host", "rc": 1, "n": 12, "tail": " 1\n  ok   --check refuses a line the commit adds that names a home, rc 1\n  ok   --check refuses an added file name that names a home, rc 1\n  ok   --check refuses a line a later commit takes out again, rc 1\nref_privacy self-test: 175 checks, 1 failed\n"}
+{"cell": "tools/audit/seat/bus.sh [120] @ dev-controls", "rc": 0, "n": 120, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh [120] @ ledger-mutation-harness", "rc": 0, "n": 120, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh [120] @ programme-pulse", "rc": 0, "n": 120, "tail": ""}
+{"cell": "tools/audit/seat/body_patch.sh [16] @ body-patch", "rc": 0, "n": 16, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh [120] @ cloud-dispatcher", "rc": 1, "n": 120, "tail": "no HPO_STATE_DIR); no window check\nroster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits\ncloud_dispatch: the fire log was not read (no HPO_STATE_DIR); no window check\n"}
+{"cell": "tools/audit/seat/body_push.sh [12] @ body-patch", "rc": 0, "n": 12, "tail": ""}
+{"cell": "tools/audit/seat/ci-watch.sh [2] @ bare-array-expansion", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/ci-watch.sh [2] @ ci-watcher", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/ci-watch.sh [2] @ dev-controls", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/ci_critpath.py [2] @ critical-path-and-flow", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/ci_critpath.py [2] @ dev-controls", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/ci_priority.py [2] @ ci-priority", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/churn_guard_selftest.py [1] @ gantt-and-verdict-audit", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/carry_fold.py [2] @ body-patch", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/policy/role_pack.py [5] @ policy-lint-mutants", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/audit/seat/ci_priority.py [2] @ superseded-run-canceller", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/ci_priority.py [2] @ orchestrator-tick", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/ci_probe.py [5] @ dev-controls", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/audit/seat/ci_probe.py [5] @ ci-probe-instrument", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/audit/seat/ci_rerun.py [1] @ ci-priority", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ci_probe.py [5] @ mutant-driver-anchors", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/audit/seat/ci_rerun.py [1] @ superseded-run-canceller", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ci_priority.py [2] @ gantt-and-verdict-audit", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/ci_supersede.sh [2] @ bare-array-expansion", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/ci_supersede.sh [2] @ superseded-run-canceller", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/closeout.py [6] @ dev-controls", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/closeout.py [6] @ round-closeout", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py [13] @ agy-local-ports", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py [13] @ dev-controls", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/ci_priority.py [2] @ pr-merger", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/ci_rerun.py [1] @ pr-merger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_relay.sh [27] @ bare-array-expansion", "rc": 0, "n": 27, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py [13] @ review-strength-enumerator", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/cloud_relay.sh [27] @ ci-probe-instrument", "rc": 0, "n": 27, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py [13] @ cloud-dispatcher", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/cloud_relay.sh [27] @ cloud-dispatcher", "rc": 0, "n": 27, "tail": ""}
+{"cell": "tools/audit/seat/cloud_relay.sh [27] @ dev-controls", "rc": 0, "n": 27, "tail": ""}
+{"cell": "tools/audit/seat/cloud_relay.sh [27] @ ledger-mutation-harness", "rc": 0, "n": 27, "tail": ""}
+{"cell": "tools/audit/seat/cloud_relay.sh [27] @ obligations-ledger", "rc": 0, "n": 27, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py [13] @ token-ledger", "rc": 1, "n": 13, "tail": "h-d121be3103007b41: cloud yield.json keys mismatch\ntoken_ledger: cloud-telemetry unread: fatal: '/tmp/tmpazin685e/missing.git' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correc\n"}
+{"cell": "tools/audit/seat/content_guard.py [6] @ agy-local-ports", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/cloud_relay.sh [27] @ body-patch", "rc": 0, "n": 27, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py [6] @ ci-probe-instrument", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh [120] @ verdict-bus", "rc": 0, "n": 120, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py [6] @ handoff-push", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py [6] @ cloud-dispatcher", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py [6] @ push-names-the-host", "rc": 1, "n": 6, "tail": " somebody else's is not replaced\nPASS hook: null control: without our hook the same line goes out\nFAIL no origin/main refuses: 'judged', expected 'refused'\nSELF-TEST FAIL 1\ncontent_guard: REFUSE: pre-push exists and is not ours; nothing is installed\n"}
+{"cell": "tools/audit/seat/content_guard.py [6] @ push-script-decisions", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py [6] @ roster-sync-reconciler", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py [6] @ body-patch", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py [6] @ state-doc-writer", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/daemonize.py [1] @ detached-launcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/daemonize.py [1] @ dev-controls", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py [6] @ app-push", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/delivery_row.sh [4] @ bare-array-expansion", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/delivery_row.sh [4] @ delivery-row-writer", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/delivery_row.sh [4] @ dev-controls", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/delivery_row.sh [4] @ handoff-push", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/failure_logs.sh [2] @ bare-array-expansion", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/failure_logs.sh [2] @ dev-controls", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/failure_logs.sh [2] @ failure-log-reader", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/features_block.py [1] @ dev-controls", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/features_block.py [1] @ features-block", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py [6] @ roster-editor", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py [6] @ token-ledger", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/gh_calls.py [4] @ gh-call-log-shim", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/gh_calls.py [4] @ orchestrator-tick", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/gh_calls.py [4] @ plan-page", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/gh_calls.py [4] @ roster-library", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/handoff_push.sh [15] @ bare-array-expansion", "rc": 0, "n": 15, "tail": ""}
+{"cell": "tools/audit/seat/handoff_push.sh [15] @ dev-controls", "rc": 0, "n": 15, "tail": ""}
+{"cell": "tools/audit/seat/handoff_push.sh [15] @ handoff-push", "rc": 0, "n": 15, "tail": ""}
+{"cell": "tools/audit/seat/head_ready.py [2] @ head-readiness", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/head_ready.py [2] @ orchestrator-tick", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/gh_calls.py [4] @ gantt-and-verdict-audit", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/gh_calls.py [4] @ state-doc-writer", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/head_ready.py [2] @ proof-watcher", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/heartbeat.sh [7] @ dev-controls", "rc": 0, "n": 7, "tail": ""}
+{"cell": "tools/audit/seat/head_ready.py [2] @ post-merge-bookkeeping", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/heartbeat.sh [7] @ bare-array-expansion", "rc": 0, "n": 7, "tail": ""}
+{"cell": "tools/audit/seat/heartbeat.sh [7] @ heartbeat-andon", "rc": 0, "n": 7, "tail": ""}
+{"cell": "tools/audit/seat/cloud_relay.sh [27] @ cloud-relay", "rc": 0, "n": 27, "tail": ""}
+{"cell": "tools/audit/seat/hpo_exec.sh [1] @ bare-array-expansion", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py [18] @ ci-probe-instrument", "rc": 1, "n": 18, "tail": "  FAIL  null: a planted probe/foo IS reported OWED by the probe arm\nci_probe self-test: 69 checks, 1 failed\n"}
+{"cell": "tools/audit/seat/hpo_exec.sh [1] @ agy-local-ports", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py [18] @ dev-controls", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py [18] @ early-red-replay", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py [18] @ d14-gh-inputs", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py [18] @ ledger-mutation-harness", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/delivery_row.sh [4] @ app-push", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py [18] @ open-driver", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py [18] @ obligations-ledger", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py [18] @ orchestrator-tick", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/merge_pr.sh [8] @ bare-array-expansion", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/merge_pr.sh [8] @ dev-controls", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/merge_pr.sh [8] @ mutant-driver-anchors", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py [18] @ post-merge-bookkeeping", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ carry-check-and-the", "rc": 1, "n": 70, "tail": "ain.py\", line 3945, in raise_hold\n    return raises, ok, (f\"{head}: {why}\" if ok else f\"{head}: a raise is the owner's (0013): {why}\")\n                   ^^\nUnboundLocalError: cannot access local variable 'ok' where it is not associated with a value\n"}
+{"cell": "tools/audit/seat/merge_train.py [70] @ ci-probe-instrument", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ ci-watcher", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py [18] @ cloud-dispatcher", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ dev-controls", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ early-red-replay", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ d14-gh-inputs", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ failure-log-reader", "rc": 1, "n": 70, "tail": "hed\n  ok   non-Actions check prints NO-JOB\n  FAIL unreadable log prints NO-LOG\n  ok   error lines from the real log land in the report\n  FAIL count is over readable logs beside the unread one\n  ok   report names the head it read at\npassed=4 failed=3\n"}
+{"cell": "tools/audit/seat/merge_pr.sh [8] @ pr-merger", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ merge-main-bot", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ open-driver", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ obligations-ledger", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ orchestrator-tick", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ post-merge-bookkeeping", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ cloud-dispatcher", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ proof-watcher", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ programme-pulse", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ record-row-generator", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ train-launcher", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ review-packet", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/heartbeat.sh [7] @ tick-loop", "rc": 0, "n": 7, "tail": ""}
+{"cell": "tools/audit/seat/mutant_run.py [2] @ mutant-router", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/mutant_run.py [2] @ survivor-list", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/offline_spy.py [3] @ dev-controls", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/offline_spy.py [3] @ offline-spy", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ pr-merger", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/open_pr.sh [8] @ dev-controls", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/open_pr.sh [8] @ bare-array-expansion", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/open_pr.sh [8] @ ledger-mutation-harness", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/open_pr.sh [8] @ obligations-ledger", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py [70] @ gantt-and-verdict-audit", "rc": 0, "n": 70, "tail": ""}
+{"cell": "tools/audit/seat/owed_unactioned.py [3] @ ledger-mutation-harness", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/owed_unactioned.py [3] @ owed-line-reader", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/owed_unactioned.py [3] @ orchestrator-tick", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/plan_audit.py [12] @ p3-move-ledger-and", "rc": 0, "n": 12, "tail": ""}
+{"cell": "tools/audit/seat/plan_audit.py [12] @ mutant-driver-anchors", "rc": 0, "n": 12, "tail": ""}
+{"cell": "tools/audit/seat/plan_table.py [1] @ plan-table", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/plan_table.py [1] @ dev-controls", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/plant_recall.py [3] @ finder-overlap", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/mutant_run.py [2] @ mutant-driver", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/policy_reread_check.py [1] @ sweep-template", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/pr_cap.py [2] @ dev-controls", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/pr_cap.py [2] @ dispatch-cap", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/plant_recall.py [3] @ plant-recall", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/pr_cap.py [2] @ orchestrator-tick", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/pr_cap.py [2] @ plan-page", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/probe_bridge.py [1] @ probe-bridge", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/proof_watch.py [10] @ agy-local-ports", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/origin_scan.py [2] @ push-names-the-host", "rc": 1, "n": 2, "tail": "pass\", (scan(here, t + \"/none\", state, 60, got.append), got[0].split()[0]), (2, \"ORIGIN-UNREAD\"))\n                                                                                                             ~~~^^^\nIndexError: list index out of range\n"}
+{"cell": "tools/audit/seat/plan_table.py [1] @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/proof_watch.py [10] @ dev-controls", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/proof_watch.py [10] @ orchestrator-tick", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/proof_watch.py [10] @ plan-page", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/pr_cap.py [2] @ state-doc-writer", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/proof_watch.py [10] @ batch-build", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/proof_watch.py [10] @ proof-watcher", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/offline_spy.py [3] @ tick-loop", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/proof_watch.py [10] @ review-packet", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/proof_watch.py [10] @ cloud-dispatcher", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/proof_watch.py [10] @ pr-merger", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/prune_refs.py [5] @ dev-controls", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/audit/seat/prune_refs.py [5] @ ref-pruner", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/audit/seat/proof_watch.py [10] @ review-strength-enumerator", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/queue_pre_flight.py [1] @ dev-controls", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/queue_pre_flight.py [1] @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/prune_refs.py [5] @ round-closeout", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/audit/seat/r10_mandate_guard_mutants.py [3] @ mandate-guard-mutation-harness", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/r10_stamp_round_mutants.py [4] @ stamp-round-close-mutation", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/record_beat.py [1] @ dev-controls", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/r10_ledger_mutants.py [3] @ ledger-mutation-harness", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/record_beat.py [1] @ post-merge-record-line", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/r10_roster_ops_mutants.py [3] @ roster-ops-mutation-harness", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/record_row.py [5] @ dev-controls", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/audit/seat/record_beat.py [1] @ post-merge-bookkeeping", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/record_row.py [5] @ record-row-generator", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/audit/seat/record_row.py [5] @ orchestrator-tick", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/audit/seat/proof_watch.py [10] @ state-doc-writer", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ agy-local-ports", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ batch-build", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ app-verdict-poster", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/proof_watch.py [10] @ token-ledger", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ ci-probe-instrument", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ comment-poster", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ delivery-row-writer", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ handoff-push", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ heartbeat-andon", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ leak-detectors", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/record_row.py [5] @ body-patch", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ plan-page", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ plan-public", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ post-merge-bookkeeping", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ cloud-dispatcher", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ outside-intake", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ push-script-decisions", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ ref-pruner", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ review-packet", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ body-patch", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ review-strength-enumerator", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ app-push", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ roster-sync-reconciler", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ roster-queue-runner", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ round-closeout", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ sweep-template", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ temp-or-machine-path", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ push-names-the-host", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ session-yield", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/replay_draws.py [5] @ replay_draws", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/audit/seat/resume_doc.py [2] @ dev-controls", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/resume_doc.py [2] @ resume-renderer", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ state-doc-writer", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/review_carry.py [15] @ review-carry", "rc": 0, "n": 15, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ roster-editor", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/resume_doc.py [2] @ state-doc-writer", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/review_carry.py [15] @ review-packet", "rc": 0, "n": 15, "tail": ""}
+{"cell": "tools/audit/seat/review_packet.py [16] @ dev-controls", "rc": 0, "n": 16, "tail": ""}
+{"cell": "tools/audit/seat/review_packet.py [16] @ plan-page", "rc": 0, "n": 16, "tail": ""}
+{"cell": "tools/audit/seat/review_packet.py [16] @ batch-build", "rc": 0, "n": 16, "tail": ""}
+{"cell": "tools/audit/seat/review_packet.py [16] @ review-packet", "rc": 0, "n": 16, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ token-ledger", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/review_strength.py [3] @ early-red-replay", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/review_strength.py [3] @ plan-page", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/review_strength.py [3] @ critical-path-and-flow", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/ref_privacy.py [8] @ tick-loop", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/review_strength.py [3] @ review-packet", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/review_packet.py [16] @ cloud-dispatcher", "rc": 0, "n": 16, "tail": ""}
+{"cell": "tools/audit/seat/review_strength.py [3] @ review-strength-enumerator", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py [30] @ dev-controls", "rc": 0, "n": 30, "tail": ""}
+{"cell": "tools/audit/seat/review_packet.py [16] @ state-doc-writer", "rc": 0, "n": 16, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py [30] @ plan-page", "rc": 0, "n": 30, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py [30] @ plan-public", "rc": 0, "n": 30, "tail": ""}
+{"cell": "tools/audit/seat/review_strength.py [3] @ state-doc-writer", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py [30] @ post-merge-bookkeeping", "rc": 0, "n": 30, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py [30] @ outside-intake", "rc": 0, "n": 30, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py [30] @ roster-ops-mutation-harness", "rc": 0, "n": 30, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py [30] @ roster-queue-runner", "rc": 1, "n": 30, "tail": "ll` needs --mark (a cursor-less run must mark what it applied)\nno group NOPE in the roster at a6518dac2cdb8256b780ac1a4474939bb3b72af1\ncannot list dev/programme/rosters/ at nosuchref in /tmp/tmpf6gfmee7/repo: fatal: Not a valid object name nosuchref\n"}
+{"cell": "tools/audit/seat/roster_edit.py [30] @ roster-sync-reconciler", "rc": 0, "n": 30, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py [30] @ round-closeout", "rc": 0, "n": 30, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ agy-local-ports", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py [30] @ body-patch", "rc": 0, "n": 30, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ batch-build", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py [30] @ state-doc-writer", "rc": 0, "n": 30, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ ci-priority", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ carry-check-and-the", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ critical-path-and-flow", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ dev-controls", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ dispatch-cap", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ early-red-replay", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py [30] @ roster-editor", "rc": 0, "n": 30, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ gantt-drift", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ handover-prompt", "rc": 1, "n": 9, "tail": "handover_prompt self-test: 22 checks, 1 failed\nFAIL a missing roster ref is one REFUSED line, rc 2, no traceback (got: (0, 1, False))\n"}
+{"cell": "tools/audit/seat/review_strength.py [3] @ round-metrics", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ open-driver", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ orchestrator-tick", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ cloud-dispatcher", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ body-patch", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ plan-public", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ plan-table", "rc": 1, "n": 9, "tail": "plan_table self-test: 30 checks, 1 failed\nFAIL a missing roster ref is one REFUSED line, rc 2, no traceback (got: (0, 1, False))\nplan_table: live overlay names no roster group: ['R9-NOPE']\n"}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ plan-page", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ post-merge-record-line", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ post-merge-bookkeeping", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ pr-merger", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ record-row-generator", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ resume-renderer", "rc": 1, "n": 9, "tail": "byte budget)\nresume_doc self-test: 15 checks, 1 failed\nFAIL a missing roster ref is one REFUSED line, rc 2, no traceback (got: (0, 1, False))\nresume_doc: REFUSED: 11579 bytes over the 10240-byte budget; archive before regenerating, --out not written\n"}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ ref-pruner", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ outside-intake", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ gantt-and-verdict-audit", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ review-packet", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ loop-ledger", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ roster-queue-runner", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ review-strength-enumerator", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ roster-ops-mutation-harness", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ roster-library", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ round-closeout", "rc": 1, "n": 9, "tail": "~~~~^^^^^^^^^^^^^\n  File \"/home/runner/work/heatpump_optimizer/heatpump_optimizer/tools/audit/seat/roster_lib.py\", line 218, in roster_round\n    return int(m.group(1))\n               ^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'group'\n"}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ roster-sync-reconciler", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ superseded-run-canceller", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ scorecard", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ state-doc-writer", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py [13] @ cloud-dispatcher", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ roster-editor", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py [13] @ post-merge-bookkeeping", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py [13] @ roster-queue-runner", "rc": 1, "n": 13, "tail": "le \"/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/decoder.py\", line 363, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n"}
+{"cell": "tools/audit/seat/roster_sync.py [18] @ mutant-driver-anchors", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py [13] @ roster-ops-mutation-harness", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py [18] @ plan-public", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py [18] @ plan-page", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py [18] @ roster-ops-mutation-harness", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ token-ledger", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py [18] @ post-merge-bookkeeping", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py [18] @ roster-sync-reconciler", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/run_twins.py [2] @ dev-controls", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/run_twins.py [2] @ twin-run-reader", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py [18] @ round-closeout", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py [18] @ outside-intake", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/audit/seat/seat_gen.py [1] @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/seat_venv.sh [13] @ bare-array-expansion", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/seat_venv.sh [13] @ dev-controls", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/seat_venv.sh [13] @ seat-venv-recipe", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/seat_gen.py [1] @ seat-gen", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/selftest_mutants.py [6] @ mutant-driver-anchors", "rc": 1, "n": 6, "tail": "  main(): survivor exits 1\n  ok   main(): null green exits 0\n  ok   main(): null red exits 1\n  ok   main(): unknown exits 2\n  ok   main(): dirty exits refusing\n  ok   main(): unplanted red exits 2\nr10_deeplink_mutants self-test: 626 checks, 0 failed\n"}
+{"cell": "tools/audit/seat/selftest_absorb.py [8] @ selftest-absorb", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/seat/selftest_wiring.py [1] @ dev-controls", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/seat_gen_selftest.py [1] @ seat-gen", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/state_docs.py [10] @ dev-controls", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py [18] @ state-doc-writer", "rc": 1, "n": 18, "tail": "s/main at 21a3ba9ddb13 not recorded (rc 2); the next pass retries\nTOTAL: 0 error(s) across 1 file(s)\nstate_docs: REFUSED: which round: no dev/programme/rosters/wave-r<N>-groups.json at main in /tmp/tmpbohofd0b/two; pass --roster-path or --roster-ref\n"}
+{"cell": "tools/audit/seat/state_docs.py [10] @ plan-page", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/state_docs.py [10] @ plan-public", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/session_yield.py [14] @ session-yield", "rc": 0, "n": 14, "tail": ""}
+{"cell": "tools/audit/seat/state_docs.py [10] @ round-closeout", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/survivor_list.py [1] @ mutant-router", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py [9] @ round-metrics", "rc": 0, "n": 9, "tail": ""}
+{"cell": "tools/audit/seat/survivor_list.py [1] @ survivor-list", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/sweep_driver.py [2] @ sweep-driver", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/sweep_render.py [4] @ sweep-template", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/sweep_driver.py [2] @ dev-controls", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/tick_loop.sh [6] @ dev-controls", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/tick_loop.sh [6] @ bare-array-expansion", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/state_docs.py [10] @ outside-intake", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/tmp_paths.py [1] @ temp-or-machine-path", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py [14] @ agy-local-ports", "rc": 0, "n": 14, "tail": ""}
+{"cell": "tools/audit/seat/state_docs.py [10] @ state-doc-writer", "rc": 0, "n": 10, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py [14] @ ref-pruner", "rc": 0, "n": 14, "tail": ""}
+{"cell": "tools/audit/seat/session_yield.py [14] @ token-ledger", "rc": 0, "n": 14, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py [14] @ round-closeout", "rc": 0, "n": 14, "tail": ""}
+{"cell": "tools/audit/seat/tmp_paths.py [1] @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py [14] @ review-strength-enumerator", "rc": 0, "n": 14, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py [14] @ token-ledger", "rc": 1, "n": 14, "tail": "unner/work/heatpump_optimizer/heatpump_optimizer/tools/audit/seat/token_ledger.py\", line 330, in validate_cloud_tsv\n    if hdr != list(COLUMNS):\n       ^^^\nUnboundLocalError: cannot access local variable 'hdr' where it is not associated with a value\n"}
+{"cell": "tools/audit/seat/token_ledger.py [14] @ cloud-dispatcher", "rc": 0, "n": 14, "tail": ""}
+{"cell": "tools/audit/seat/toolchain.py [4] @ ref-pruner", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/toolchain.py [4] @ toolchain", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/toolchain.py [4] @ round-closeout", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/toolchain.py [4] @ seat-controls", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/toolchain.py [4] @ train-launcher", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py [14] @ session-yield", "rc": 0, "n": 14, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ agy-local-ports", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ ci-priority", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/tick_loop.sh [6] @ tick-loop", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ critical-path-and-flow", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ dispatch-cap", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ early-red-replay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ d14-gh-inputs", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ gantt-drift", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ handoff-push", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ handover-prompt", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ batch-build", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ mutant-driver-anchors", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ obligations-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ open-driver", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ orchestrator-tick", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ plan-public", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ plan-table", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ post-merge-bookkeeping", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ post-merge-record-line", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ body-patch", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ record-row-generator", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ outside-intake", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ resume-renderer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ gantt-and-verdict-audit", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ loop-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ ref-pruner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ pr-merger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ review-packet", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ roster-library", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ roster-sync-reconciler", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ review-strength-enumerator", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ round-closeout", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ superseded-run-canceller", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ scorecard", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ topic-grammar", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/train.sh [25] @ bare-array-expansion", "rc": 0, "n": 25, "tail": ""}
+{"cell": "tools/audit/seat/train.sh [25] @ train-launcher", "rc": 0, "n": 25, "tail": ""}
+{"cell": "tools/audit/seat/update_pr.sh [13] @ bare-array-expansion", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/update_pr.sh [13] @ dev-controls", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ bare-array-expansion", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ roster-editor", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ ci-probe-instrument", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ ci-watcher", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ cloud-setup-profile", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ delivery-row-writer", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ dev-controls", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ failure-log-reader", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ handoff-push", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ heartbeat-andon", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ obligations-ledger", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ pr-merger", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ seat-controls", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ seat-venv-recipe", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ body-patch", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ train-launcher", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/agy_wake.sh [1] @ agy-local-ports", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/agy_wake.sh [1] @ bare-array-expansion", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ app-push", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ round-metrics", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ push-names-the-host", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/policy/fragments_sync.mjs [8] @ fragment-check", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/fold_ledger.py [1] @ mutant-driver-anchors", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/orchestrator_tick.py [2] @ dev-controls", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/orchestrator_tick.py [2] @ ledger-mutation-harness", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/orchestrator_tick.py [2] @ orchestrator-tick", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ tick-loop", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ dev-controls", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/orchestrator_tick.py [2] @ roster-ops-mutation-harness", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ orchestrator-tick", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ plan-page", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ gantt-and-verdict-audit", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ record-row-generator", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ roster-library", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ stamp-round-close-mutation", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ state-doc-writer", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/finder_overlap.py [2] @ finder-overlap", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/remerge_main_selftest.py [1] @ seat-controls", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/postmerge.py [1] @ dev-controls", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/postmerge.py [1] @ post-merge-bookkeeping", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/outside_intake.py [4] @ outside-intake", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/worktree_gc.sh [15] @ bare-array-expansion", "rc": 0, "n": 15, "tail": ""}
+{"cell": "tools/audit/worktree_gc.sh [15] @ dev-controls", "rc": 0, "n": 15, "tail": ""}
+{"cell": "tools/audit/worktree_gc.sh [15] @ mutant-driver-anchors", "rc": 0, "n": 15, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ agy-local-ports", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ app-verdict-poster", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ critical-path-and-flow", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/audit/seat/corpus_mirror.py [3] @ corpus-mirror", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ early-red-replay", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ merge-main-bot", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ policy-lint-mutants", "rc": 1, "n": 46, "tail": "ot track its findings -- `process.exit(0)` on that line, or any other unconditional status -- is the required `policy-docs` context reporting green over a corpus the same run prints as red. It said: .claude/workflows/fixtures/policy-rot/citations.md\n"}
+{"cell": "tools/policy/policy_lint.mjs [46] @ push-script-decisions", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ record-row-generator", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ review-packet", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ loop-ledger", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ review-strength-enumerator", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ selftest-absorb", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ cloud-relay", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/audit/seat/owner_only.py [2] @ owner-only-launcher", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/round_metrics.py [1] @ loop-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/round_metrics.py [1] @ scorecard", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/round_metrics.py [1] @ roster-editor", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ round-metrics", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/pr/prepr.sh [45] @ bare-array-expansion", "rc": 0, "n": 45, "tail": ""}
+{"cell": "tools/pr/prepr.sh [45] @ dev-controls", "rc": 0, "n": 45, "tail": ""}
+{"cell": "tools/audit/seat/round_metrics.py [1] @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh [45] @ push-names-the-host", "rc": 0, "n": 45, "tail": ""}
+{"cell": "tools/audit/seat/round_metrics.py [1] @ round-metrics", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh [45] @ cloud-relay", "rc": 1, "n": 45, "tail": "ate\nledger: dispose wrote to /tmp/cloud_relay_st.fp1JOz, not the default home; the tick reads /tmp/cloud_relay_st.fp1JOz/state\nledger: dispose wrote to /tmp/cloud_relay_st.fp1JOz, not the default home; the tick reads /tmp/cloud_relay_st.fp1JOz/state\n"}
+{"cell": "GROUP 20 @ self-tests-outside-seat", "rc": 0, "n": 217, "tail": ""}
+{"cell": "tools/ci/ghapi.py:183:16 @ github-rest-client", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ghapi.py:190:4 @ github-rest-client", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ghapi.py:390:4 @ github-rest-client", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ghapi.py:390:4 @ ci-prelude", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ghapi.py:183:16 @ ci-prelude", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ghapi.py:179:12 @ ci-prelude", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ghapi.py:179:12 @ github-rest-client", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ghapi.py:190:4 @ ci-prelude", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:117:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:123:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:130:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:246:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:242:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:282:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:313:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:295:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:423:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:432:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:435:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:467:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:506:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:461:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:537:16 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:548:12 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/sweep.py:280:12 @ sweep-driver", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/sweep.py:577:8 @ sweep-driver", "rc": 1, "n": 1, "tail": "FAIL null: without GITHUB_REPOSITORY the same argv is refused as usage (rc 2)\nsweep_driver self-test: 20 checks, 1 failed\n"}
+{"cell": "tools/ci/ruleset_cutover.py:256:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py:113:8 @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/sweep.py:583:12 @ sweep-driver", "rc": 1, "n": 1, "tail": "FAIL and under it the child's argv passes sweep.main's usage check and reaches the API\nsweep_driver self-test: 20 checks, 1 failed\n"}
+{"cell": "tests/closure.py:1536:4 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:1999:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2269:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2266:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2302:12 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2402:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2520:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2544:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2599:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2618:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2562:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2635:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2659:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:3170:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:3737:16 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:3735:12 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:3159:8 @ codeql-leg-scope", "rc": 1, "n": 1, "tail": "e INERT list\ncodeql_scope: cannot read the extracted archive /tmp/tmpt1klj901/none.zip: [Errno 2] No such file or directory: '/tmp/tmpt1klj901/none.zip'\ncodeql_scope: cannot read the extracted archive /tmp/tmpt1klj901/bad.zip: File is not a zip file\n"}
+{"cell": "tests/closure.py:3924:4 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:4128:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:3111:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:4051:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:4122:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:3119:8 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:5808:4 @ codeql-leg-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2266:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:1536:4 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2269:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:1999:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2302:12 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2544:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2402:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2520:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2562:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2599:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2659:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2618:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:2635:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:3159:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:3170:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:3737:16 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:3735:12 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:4051:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:3924:4 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:4122:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:411:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:1117:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:1292:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:4128:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:3111:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:3119:8 @ review-carry", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py:5808:4 @ review-carry", "rc": 1, "n": 1, "tail": "s/closure.py: unchanged scope carries across ci: re-record closures: got 'FRESH-REVIEW', want 'CARRY'\n  ok   ciproxy real tests/closure.py: expanded scope returns FRESH-REVIEW across ci: re-record closures\nreview_carry self-test: 49 checks, 1 failed\n"}
+{"cell": "tools/plan/replan.py:1462:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:1697:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2023:12 @ plan-page", "rc": 1, "n": 1, "tail": "/round9/phases.json: as_of: not ISO-8601 UTC (None)\nplan_page: phases /tmp/tmpy4f2wk82/repo/dev/programme/round9/phases.json: phases[0] x: unknown phase (one of round-start, finders, verify-judge, plan, fix-waves, stamps, instrument-triage, closure)\n"}
+{"cell": "tools/plan/replan.py:2067:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2193:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2197:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2202:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2205:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2210:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2291:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2425:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2427:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2429:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2534:20 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2597:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2683:20 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2686:20 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2697:20 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2704:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2706:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2748:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2759:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2761:8 @ plan-page", "rc": 1, "n": 1, "tail": "/round9/phases.json: as_of: not ISO-8601 UTC (None)\nplan_page: phases /tmp/tmpn_cj1l36/repo/dev/programme/round9/phases.json: phases[0] x: unknown phase (one of round-start, finders, verify-judge, plan, fix-waves, stamps, instrument-triage, closure)\n"}
+{"cell": "tools/plan/replan.py:2763:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2777:8 @ plan-page", "rc": 1, "n": 1, "tail": "/round9/phases.json: as_of: not ISO-8601 UTC (None)\nplan_page: phases /tmp/tmp46ldldd3/repo/dev/programme/round9/phases.json: phases[0] x: unknown phase (one of round-start, finders, verify-judge, plan, fix-waves, stamps, instrument-triage, closure)\n"}
+{"cell": "tools/plan/replan.py:4895:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:232:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2575:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2600:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2613:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2689:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2722:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2731:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2733:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2750:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2753:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:4928:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/policy/agreement_py.py [7] @ policy-lint-mutants", "rc": 0, "n": 7, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ policy-lint-mutants", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/policy/agreement.mjs [12] @ policy-lint-mutants", "rc": 0, "n": 12, "tail": ""}
+{"cell": "tools/policy/field_coverage.mjs [15] @ policy-lint-mutants", "rc": 0, "n": 15, "tail": ""}
+{"cell": "tools/policy/fragments_sync.mjs [8] @ policy-lint-mutants", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ policy-lint-mutants", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/pr/figure_block.py:82:16 @ figure-block", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/figure_block.py:55:8 @ figure-block", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/figure_block.py:147:12 @ figure-block", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/figure_block.py:225:8 @ figure-block", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/figure_block.py:76:16 @ figure-block", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/figure_block.py:228:4 @ figure-block", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/figure_block.py:365:8 @ figure-block", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/figure_block.py:356:8 @ figure-block", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/figure_block.py:140:12 @ figure-block", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:180:8 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:193:8 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:191:8 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:138:8 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:182:8 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:210:8 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:263:8 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:608:8 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:265:8 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:610:8 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:616:12 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:620:12 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:639:12 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:630:12 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:644:12 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/gh_comment.py:657:8 @ app-verdict-poster", "rc": 1, "n": 1, "tail": "ord as written: its seat has gone\nok     and a relayed merge at a moved head is still refused\nok   every taught class word passes (null control)\nok     over the whole list the wave script teaches (31 words)\napp_comment self-test: 92 checks, 4 failed\n"}
+{"cell": "tools/pr/gh_comment.py:280:8 @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/body_push.sh:245:60 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/body_push.sh:246:78 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/body_push.sh:267:68 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/body_push.sh:272:17 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/head_note.py:82:8 @ app-push", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/head_note.py:89:8 @ app-push", "rc": 1, "n": 1, "tail": "py push, and no second coverage reader is left here\nok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's\nok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem})\napp_push self-test: 261 checks, 2 failed\n"}
+{"cell": "tools/audit/seat/body_push.sh:275:65 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/body_push.sh:304:144 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/body_push.sh:326:4 @ push-names-the-host", "rc": 1, "n": 1, "tail": " 1\n  ok   --check refuses a line the commit adds that names a home, rc 1\n  ok   --check refuses an added file name that names a home, rc 1\n  ok   --check refuses a line a later commit takes out again, rc 1\nref_privacy self-test: 175 checks, 1 failed\n"}
+{"cell": "tools/audit/seat/body_push.sh:316:127 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/body_push.sh:319:205 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/body_push.sh:393:89 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/body_push.sh:426:10 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:296:25 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/body_push.sh:276:106 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:297:20 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:341:66 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:343:91 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:368:17 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:390:7 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:405:20 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:407:22 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:410:59 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:447:19 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:413:22 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:448:20 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:449:20 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:451:22 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:452:75 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:454:42 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:474:67 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:477:20 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:482:66 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:483:80 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:488:7 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:490:7 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:496:17 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:498:54 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:501:7 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:507:52 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:508:48 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:514:44 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:515:83 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:517:50 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:521:7 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:524:7 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:533:32 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:537:7 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:546:98 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:549:110 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:555:75 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:566:102 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:595:103 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:597:73 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:605:85 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:759:111 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:765:30 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:777:30 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:796:30 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:798:19 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:807:37 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:815:30 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:827:97 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:842:55 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:919:55 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:920:73 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:921:81 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:951:57 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:952:49 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:953:52 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:960:19 @ cloud-dispatcher", "rc": 1, "n": 1, "tail": "no HPO_STATE_DIR); no window check\nroster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits\ncloud_dispatch: the fire log was not read (no HPO_STATE_DIR); no window check\n"}
+{"cell": "tools/audit/seat/bus.sh:961:32 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:962:34 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:967:7 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:974:4 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1000:38 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1016:6 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1029:34 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1090:34 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1093:7 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1101:7 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1124:52 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1128:46 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1129:32 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1130:34 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1131:60 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1134:70 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1148:32 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1150:7 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1160:46 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1161:19 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1166:57 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1167:68 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1176:22 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1179:19 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1203:22 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1204:36 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1206:19 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1216:24 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1223:56 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1250:50 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1257:19 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1258:21 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1292:42 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1301:19 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1325:46 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1329:49 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1348:47 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:3188:20 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:3189:57 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:3190:59 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:3192:65 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:3198:17 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:3199:42 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:3200:60 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:3204:23 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:3205:17 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:3213:43 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:3214:83 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:3228:35 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:3232:29 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1207:29 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1208:19 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1263:4 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1312:19 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:2962:0 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:3229:248 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:630:33 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:631:19 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:633:37 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:655:34 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:660:159 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:697:79 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:807:1 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:513:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:658:20 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:665:16 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:668:16 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:682:4 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:1101:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:1234:12 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:1236:12 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:2642:12 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:2644:12 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:2650:16 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py:85:8 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:551:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py:103:8 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:565:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:192:8 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:221:8 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:230:16 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:261:8 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py:109:12 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py:126:8 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py:143:8 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:274:8 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:324:12 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:328:8 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:537:8 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:541:8 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:595:12 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:1003:12 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:1017:12 @ ci-probe-instrument", "rc": 1, "n": 1, "tail": "  FAIL  null: a planted probe/foo IS reported OWED by the probe arm\nci_probe self-test: 69 checks, 1 failed\n"}
+{"cell": "tools/audit/seat/ledger.py:1037:16 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:1040:20 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:1056:8 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:1061:4 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:233:12 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:299:16 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:762:8 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:1076:8 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:1093:8 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:1201:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py:64:8 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:1914:8 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:2091:20 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:2167:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:2182:8 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:2244:16 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:2710:20 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:2286:8 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3300:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3637:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3645:16 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3698:16 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3713:16 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3718:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3762:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3770:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3806:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3862:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3923:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3929:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3944:12 @ carry-check-and-the", "rc": 1, "n": 1, "tail": "ain.py\", line 3948, in raise_hold\n    return raises, ok, (f\"{head}: {why}\" if ok else f\"{head}: a raise is the owner's (0013): {why}\")\n                   ^^\nUnboundLocalError: cannot access local variable 'ok' where it is not associated with a value\n"}
+{"cell": "tools/audit/seat/merge_train.py:3946:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3981:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:4021:16 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:4035:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:4037:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:4173:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:4279:12 @ carry-check-and-the", "rc": 1, "n": 1, "tail": " train this instrument mirrors is in the tree\n  ok   the delivery-row directory the train requires, dev/programme/delivery/, is in the tree\n  ok   the mandate reader the budget arm reads is in the tree\nqueue_pre_flight self-test: 60 checks, 9 failed\n"}
+{"cell": "tools/audit/seat/merge_train.py:4309:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:4495:20 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5299:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5163:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5338:12 @ carry-check-and-the", "rc": 1, "n": 1, "tail": " train this instrument mirrors is in the tree\n  ok   the delivery-row directory the train requires, dev/programme/delivery/, is in the tree\n  ok   the mandate reader the budget arm reads is in the tree\nqueue_pre_flight self-test: 60 checks, 1 failed\n"}
+{"cell": "tools/audit/seat/merge_train.py:5347:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5350:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5383:20 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5394:16 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5396:16 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5388:20 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5450:16 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5463:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5467:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5471:16 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5520:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5541:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5548:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5633:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5628:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5693:16 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5922:28 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:6082:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:6089:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:6327:24 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:6095:16 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:6352:28 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:14914:8 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:14949:8 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:14911:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:14956:8 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:14964:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:14975:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:15004:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:15011:8 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:2404:16 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3604:16 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:6079:12 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:762:8 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:8716:16 @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:1076:8 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:1201:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:1093:8 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:1914:8 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:2167:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:2091:20 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:2182:8 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:2286:8 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:2710:20 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:2244:16 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3300:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3637:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3645:16 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3698:16 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3713:16 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3718:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3762:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3770:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3862:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3806:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3923:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3929:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3944:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3946:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:4021:16 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3981:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:4035:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:4037:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:4173:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:4279:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:4309:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5163:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:4495:20 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5299:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5347:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5338:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5350:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5388:20 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5383:20 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5394:16 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5396:16 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5463:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5450:16 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5467:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5471:16 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5520:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5541:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5548:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5628:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5633:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5693:16 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:5922:28 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:6082:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:6089:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:6095:16 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:6327:24 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:6352:28 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:14911:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:14949:8 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:14914:8 @ failure-log-reader", "rc": 1, "n": 1, "tail": "hed\n  ok   non-Actions check prints NO-JOB\n  FAIL unreadable log prints NO-LOG\n  ok   error lines from the real log land in the report\n  FAIL count is over readable logs beside the unread one\n  ok   report names the head it read at\npassed=4 failed=3\n"}
+{"cell": "tools/audit/seat/merge_train.py:14956:8 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:14975:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:14964:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:15004:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:15011:8 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:2404:16 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:3604:16 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:6079:12 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/merge_train.py:8716:16 @ failure-log-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:234:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:247:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:252:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:296:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:355:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/origin_scan.py:46:8 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/origin_scan.py:58:8 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:360:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:398:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:371:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:443:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:448:12 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:453:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:457:12 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:468:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:533:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:544:12 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:552:12 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:554:12 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:561:12 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:586:12 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:593:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:787:12 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:806:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:938:12 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:1036:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:1090:12 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:1223:12 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:1253:8 @ roster-queue-runner", "rc": 1, "n": 1, "tail": "ll` needs --mark (a cursor-less run must mark what it applied)\nno group NOPE in the roster at 416ea8cc740e798d94aecd52b31b8e63c86239c7\ncannot list dev/programme/rosters/ at nosuchref in /tmp/tmpyor4u8qd/repo: fatal: Not a valid object name nosuchref\n"}
+{"cell": "tools/audit/seat/roster_edit.py:1649:16 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:1671:16 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:181:8 @ handover-prompt", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:217:8 @ handover-prompt", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:313:12 @ handover-prompt", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:341:8 @ handover-prompt", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:508:8 @ handover-prompt", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_edit.py:992:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:839:12 @ handover-prompt", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:670:8 @ handover-prompt", "rc": 1, "n": 1, "tail": "handover_prompt self-test: 22 checks, 1 failed\nFAIL a missing roster ref is one REFUSED line, rc 2, no traceback (got: (0, 1, False))\n"}
+{"cell": "tools/audit/seat/roster_lib.py:514:8 @ handover-prompt", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:842:12 @ handover-prompt", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:217:8 @ plan-table", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:181:8 @ plan-table", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:313:12 @ plan-table", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:341:8 @ plan-table", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:508:8 @ plan-table", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:514:8 @ plan-table", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:670:8 @ plan-table", "rc": 1, "n": 1, "tail": "plan_table self-test: 30 checks, 1 failed\nFAIL a missing roster ref is one REFUSED line, rc 2, no traceback (got: (0, 1, False))\nplan_table: live overlay names no roster group: ['R9-NOPE']\n"}
+{"cell": "tools/audit/seat/roster_lib.py:842:12 @ plan-table", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:839:12 @ plan-table", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:181:8 @ resume-renderer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:217:8 @ resume-renderer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:313:12 @ resume-renderer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:508:8 @ resume-renderer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:341:8 @ resume-renderer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:514:8 @ resume-renderer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:670:8 @ resume-renderer", "rc": 1, "n": 1, "tail": "byte budget)\nresume_doc self-test: 15 checks, 1 failed\nFAIL a missing roster ref is one REFUSED line, rc 2, no traceback (got: (0, 1, False))\nresume_doc: REFUSED: 11579 bytes over the 10240-byte budget; archive before regenerating, --out not written\n"}
+{"cell": "tools/audit/seat/roster_lib.py:842:12 @ resume-renderer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:839:12 @ resume-renderer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:217:8 @ round-closeout", "rc": 1, "n": 1, "tail": "~~~~^^^^^^^^^^^^^\n  File \"/home/runner/work/heatpump_optimizer/heatpump_optimizer/tools/audit/seat/roster_lib.py\", line 218, in roster_round\n    return int(m.group(1))\n               ^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'group'\n"}
+{"cell": "tools/audit/seat/roster_lib.py:181:8 @ round-closeout", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:313:12 @ round-closeout", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:341:8 @ round-closeout", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:508:8 @ round-closeout", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:514:8 @ round-closeout", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:670:8 @ round-closeout", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:839:12 @ round-closeout", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_lib.py:842:12 @ round-closeout", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py:126:12 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py:151:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py:169:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py:172:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py:508:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py:558:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py:950:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py:964:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py:1795:12 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py:1815:12 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py:1820:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py:1838:4 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_queue.py:104:8 @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:152:8 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:170:8 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:174:8 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:180:8 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:177:8 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:187:8 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:204:12 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:212:12 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:217:12 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:233:8 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:400:8 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:406:12 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:624:20 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:686:8 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:719:12 @ state-doc-writer", "rc": 1, "n": 1, "tail": "s/main at 2bb617ea9668 not recorded (rc 2); the next pass retries\nTOTAL: 0 error(s) across 1 file(s)\nstate_docs: REFUSED: which round: no dev/programme/rosters/wave-r<N>-groups.json at main in /tmp/tmpozdpxcj4/two; pass --roster-path or --roster-ref\n"}
+{"cell": "tools/audit/seat/roster_sync.py:724:12 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:818:16 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/roster_sync.py:815:16 @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/selftest_mutants.py:289:12 @ mutant-driver-anchors", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/selftest_mutants.py:292:4 @ mutant-driver-anchors", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/selftest_mutants.py:362:8 @ mutant-driver-anchors", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/selftest_mutants.py:371:12 @ mutant-driver-anchors", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/selftest_mutants.py:373:4 @ mutant-driver-anchors", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/selftest_mutants.py:377:4 @ mutant-driver-anchors", "rc": 1, "n": 1, "tail": "  main(): survivor exits 1\n  ok   main(): null green exits 0\n  ok   main(): null red exits 1\n  ok   main(): unknown exits 2\n  ok   main(): dirty exits refusing\n  ok   main(): unplanted red exits 2\nr10_deeplink_mutants self-test: 626 checks, 0 failed\n"}
+{"cell": "tools/audit/seat/token_ledger.py:313:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py:329:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py:317:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py:357:12 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py:397:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py:432:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py:436:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py:1247:16 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py:1260:16 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py:1269:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py:324:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py:311:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py:343:12 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/token_ledger.py:369:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:33:41 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:337:93 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:475:75 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:481:4 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:500:79 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:501:43 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:502:21 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:506:20 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:612:66 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:618:116 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:656:51 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:681:98 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:895:76 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:847:48 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:982:104 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:999:78 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:1112:45 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:1294:113 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:1299:4 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:1332:38 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:1574:59 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:1575:80 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:1576:117 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:1583:83 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:1711:37 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/pr/prepr.sh:1719:83 @ cloud-relay", "rc": 0, "n": 1, "tail": ""}
