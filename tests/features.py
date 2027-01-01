@@ -62574,7 +62574,7 @@ import logging as _g5_logging  # noqa: E402
 
 from homeassistant.helpers import storage as _g5_storage  # noqa: E402
 
-from heatpump_optimizer import disinfection as _g5_dis  # noqa: E402
+from heatpump_optimizer import disinfection as _g5_dis, write_door as _g5_door  # noqa: E402
 from heatpump_optimizer.const import (  # noqa: E402
     CONF_DHW_DISINFECTION_MODE as _G5_MODE,
     CONF_DHW_DISINFECTION_SWITCH_ENTITY as _G5_ENTITY,
@@ -62696,7 +62696,8 @@ class _G5HaServices(_HarnessFakeServices):
 
 def _g5_unit(observed=False, **config):
     service = _G5Service()
-    switch = _g5_dis.DisinfectionSwitch(dict(config), service, service.read_state)
+    hass = SimpleNamespace(states=service.states, services=SimpleNamespace(async_call=service))
+    switch = _g5_dis.DisinfectionSwitch(dict(config), lambda *call: _g5_door.call(hass, *call), service.read_state)
     switch.observed = observed
     return switch, service
 

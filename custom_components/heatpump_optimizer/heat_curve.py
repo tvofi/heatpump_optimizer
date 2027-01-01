@@ -473,24 +473,22 @@ def _reads(hass: Any, entity_id: str) -> bool:
     return getattr(number_reading(hass, entity_id), "value", None) is not None
 
 
-async def _send(hass: Any, entry: HeatPumpOptimizerConfigEntry, entity_id: str, target: float) -> bool:
+async def _send(hass: Any, entry: HeatPumpOptimizerConfigEntry, entity_id: str, target: float) -> Sent:
     """The one service call of either kind's arm; a failure latched, never raised.
 
     Read again here: the entity may have stopped reading while the caller's
-    restore was being saved.
+    restore was being saved. ``HELD`` there, as nothing was tried; ``OWED``
+    where the entity refused the value or the call raised, which may have arrived.
     """
-    held = state_for(entry)
-    try:
-        if not _reads(hass, entity_id):
-            raise RuntimeError("the entity stopped reading before the call")
-        if not await write_setpoint(hass, entity_id, target):
-            raise RuntimeError("the entity takes no value on its step in its range")
-    except Exception as err:  # noqa: BLE001 - the entity never breaks a cycle
-        held.send_failed = True
-        log_held(entry, "heat_curve_write", True, "Heat-curve entity %s write failed: %s", entity_id, err)
-        return False
-    log_held(entry, "heat_curve_write", False)
-    return True
+    sent, why = Sent.HELD, "the entity stopped reading before the call"
+    if _reads(hass, entity_id):
+        try:
+            sent, why = await write_setpoint(hass, entity_id, target) or Sent.OWED, "the entity takes no value on its step in its range"
+        except Exception as err:  # noqa: BLE001 - the entity never breaks a cycle
+            sent, why = Sent.OWED, str(err)
+    if log_held(entry, "heat_curve_write", not sent, "Heat-curve entity %s write failed: %s", entity_id, why):
+        state_for(entry).send_failed = True
+    return sent
 
 
 def _age_s(state: dict[str, Any], now: Any) -> float:
@@ -669,10 +667,13 @@ async def _write_persistent_target(
         prior = dict(state)
         _record_write(state, target, now, reading)
         state["misses"] = int(retry)
-        if not await _saved_ahead(hass, entry, state, prior, lambda: still() and _reads(hass, entity_id)):
+        if not await _saved_ahead(hass, entry, state, prior, still):
             return False
-        if await _send(hass, entry, entity_id, target):
+        if sent := await _send(hass, entry, entity_id, target):
             return True
+        if sent is Sent.HELD:  # never called: no dwell or day's write spent (D16-s1-77)
+            await _take_back(hass, entry, state, prior)
+            return False
         state["misses"] = prior.get("misses", 0)  # a raised call is no miss of the entity's; it may have arrived: dwell/count kept
         await off_restore.async_save_state(hass, entry)
         return False
@@ -681,15 +682,19 @@ async def _write_persistent_target(
 async def _saved_ahead(
     hass: Any, entry: HeatPumpOptimizerConfigEntry, state: dict[str, Any], prior: dict[str, Any], still: Callable[[], bool]
 ) -> bool:
-    """Save the record written ahead of its send; False, with ``prior`` put back, where nothing is
-    sent after all: the step ended or the entity stopped reading meanwhile (D16-s1-77)."""
+    """Save the record written ahead of its send; False, with ``prior`` put back, once the step ended meanwhile."""
     await off_restore.async_save_state(hass, entry)
     if not (running := still()):
-        state.clear()
-        state.update(prior)
-        state_for(entry).send_failed = True
-        await off_restore.async_save_state(hass, entry)
+        await _take_back(hass, entry, state, prior)
     return running
+
+
+async def _take_back(hass: Any, entry: HeatPumpOptimizerConfigEntry, state: dict[str, Any], prior: dict[str, Any]) -> None:
+    """Put ``prior`` back for a record written ahead of a write that was never sent, which is still due."""
+    state.clear()
+    state.update(prior)
+    state_for(entry).send_failed = True
+    await off_restore.async_save_state(hass, entry)
 
 
 def diagnostics(entry: HeatPumpOptimizerConfigEntry, config: Any) -> dict[str, Any]:
