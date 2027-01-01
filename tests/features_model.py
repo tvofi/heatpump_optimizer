@@ -16944,6 +16944,8 @@ R.check("an outlet-capped store does not spin the greedy planner on a physically
 # One step kernel (R13-SEAM-STEP-KERNEL): what the step, its batch twin and the
 # steady house agree on, and what a second source may not cost the rooms.
 # ---------------------------------------------------------------------------
+R.section("One step kernel: the step, its batch twin and the steady house agree, and a second source costs no room heat")
+
 from heatpump_optimizer import zone_groups as _sk_zg, zone_physics as _sk_zp  # noqa: E402
 
 
