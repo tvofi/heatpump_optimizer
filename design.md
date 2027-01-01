@@ -1,7 +1,7 @@
 # R13-HONEST-SAVING: the saving in parts, one month length, a peak window closed by the clock
 
 Base `origin/main` 4989674191 (the three hotfixes). Findings #5260, #5490, #5492; decision ADR-R13-011. Predecessor R13-CARD-HELPERS has no branch yet: its number formatter and card lines are re-read before commit 4.
-Beside this note: `prototype.patch`, `split_plans.py` (`plans.txt`, `week.txt`), `peak_clock.py` (`peak_clock.txt`), `preview_savings.mjs`, two pictures.
+Beside this note: `prototype.patch`, `split_plans.py` (`plans.txt`, `week.txt`), `peak_clock.py` (`peak_clock.txt`), `cap_check.py` (`cap_check.txt`), `preview_savings.mjs`, two pictures.
 
 **Owner of each fact.** `ledger.build_savings_row`: the saving and its parts. `tariff.PeakTracker`: when a metering window ends and which month a peak belongs to. `price_tiles.MONTH_DAYS`: the mean month, 30.4 days. `ledger.book_metered`: the grid fee on covered kWh. The card prints; it does no sum and no month arithmetic.
 
@@ -17,13 +17,21 @@ _roll_month(when) -> PeakTracker.close_ended(tariff, when) -> billing_statements
 | line on the card | key | what it is |
 |---|---|---|
 | Cheaper hours | `cheaper_hours_sek` | the metered kWh at the thermostat's mean price, less what they cost. Own solar counts here |
-| Cooler / Warmer rooms | `cooler_rooms_sek` | `comfort_sek`, but no more than the money of all kWh not bought |
+| Cooler / Warmer rooms | `cooler_rooms_sek` | `comfort_sek`, but no more than the money of the kWh not bought and the heat kept in the house, together |
 | Heat left in / taken from the house | `stored_heat_sek` | as today |
 | Less electricity | `less_energy_sek` | the rest: kWh not bought for the same warmth (hot water not kept hot around the clock, milder hours, wood in place of power) |
 | Wood, Second heat source | `fuel_sek`, minus | as today |
 
 `cheaper + cooler + stored + less - fuel = savings_sek`, to the cent, because the rest is taken from the rounded figures. A row that states no saving has no parts. The card shows the newest month that has them, under the table.
-One rule is added, the cap on cooler rooms. General reason: a cause cannot explain more than the effect. Ablation: without it a house whose pump is too small reads "Cooler rooms +449, Less electricity -375" on a cost of 503, though a thermostat on the same pump would have been cold as well; with it, +74 and 0. It binds in 2 of the 50 houses.
+One rule is added, the cap on cooler rooms: `min(comfort_sek, max(fewer_kwh + stored_sek, 0.0))`. General reason: a cause cannot explain more than the effect, and the effect here is the heat the rooms went without: the kWh not bought, plus the heat that was bought and still lies in the house. `fewer_kwh` alone is net of the stored heat, which has its own line.
+Ablation, in the two kinds of house where the cap matters (SEK, `cap_check.py`, `plans.txt`, `week.txt`):
+
+| house | no cap | kWh not bought alone | this cap |
+|---|---|---|---|
+| pump too small, heat taken from the house (`direct_flow_carnot`, five days, cost 503): cooler / less electricity | 449 / -375 | 74 / 0 | 17 / 58 |
+| house warming up, heat stored (`start_below_band`, one day, real prices): cooler / less electricity | 13.05 / -23.35 | 0.00 / -10.30 | 13.05 / -23.35 |
+
+The first house: a thermostat on the same small pump would have been cold as well, so most of that comfort money is not the plan's. Settled day by day some is left once the house has cooled down; settled as one month of 1 to 3 days it reads 0. The second: its rooms were under the target, and the card says so. Over 50 houses for 1 to 3 days (the review's `caps.py`) the cap cuts only the first; in the 600 drawn months of its `hand.py` it cuts 269, none of them only because heat was stored (87 before).
 
 **2. Month.** `MONTH_DAYS = 30.4` beside `MONTH_HOURS`; `sensor._gap_probe_terms` reads both in place of 30 twice; `DhwCandidate` gains `cost_per_month`, and the card's `DAYS_PER_MONTH = 30` goes. `cost_per_day` stays. An open month's estimate keeps the real calendar (`coverage_factor`): that is a month, not a mean one.
 
@@ -75,10 +83,10 @@ One zone, two zones, no hot water, hot water only, buffer, valve, wood coil and 
 
 ## Evidence plan, by file
 
-Failing first: `tests/features.py` (the swap, back and forth, with a restart; `close_ended` in the six orders; the fee without a spot; parts on a hand-made month with wood, one withheld, one with the cap; the null), `tests/entities.py` (the month-end cycle, receipt equals ledger), `tests/card.mjs` (parts table, its absence without the keys, advisor money from `cost_per_month`).
+Failing first: `tests/features.py` (the swap, back and forth, with a restart; `close_ended` in the six orders; the fee without a spot; parts on a hand-made month with wood, one withheld, the cap on both kinds of house, `cap_check.py`: stored heat above zero keeps its cooler rooms, heat taken from the house does not; the null), `tests/entities.py` (the month-end cycle, receipt equals ledger), `tests/card.mjs` (parts table, its absence without the keys, advisor money from `cost_per_month`).
 Run on the prototype: `entities.py` passes (3533), `features.py` all but 2 of 6453, `card.mjs` all but 4. On its form before the cap and `close_ended`: `features_surface.py`, `_cycle`, `_dhw`, `_actuation`, `frontend.py`, `layout.py`, `doc_claims.py` pass. Those six are expectations the fixer changes: in `features.py` the exact row of "an interval without either reading settles nothing", and the gap advisor's 30.0 in "D7-s3-04 water"; in `card.mjs` three advisor checks (fixture without `cost_per_month`, 30 days) and "#2492", which reads every cell on the page.
 Goldens: `coord_dhw` and `coord_all_features` gain `candidates[].cost_per_month`, nothing else moves in 57: both claimed in `tests/golden/claimed_drift.txt`, re-recorded in the canonical environment. `card_drift.mjs`: claim the Savings page if it reports it.
-Mutants: the cap's `min` and `max`; `> 0` to `>= 0` in `close_ended`; the `month == self.closed_month` guard; `p.surplus` and the 0.0 export price; the sign of `fuel_sek`.
+Mutants: the cap's `min`, `max` and `+ stored_sek`; `> 0` to `>= 0` in `close_ended`; the `month == self.closed_month` guard; `p.surplus` and the 0.0 export price; the sign of `fuel_sek`.
 
 **Commits.** (1) failing tests; (2) fee; (3) peak, with schema and `_roll_month`; (4) month length and parts in the payload, goldens; (5) card, six languages; (6) `docs/dashboard-card.md` (the Savings page), `docs/how-it-works.md`, README's sensor row, release note.
 

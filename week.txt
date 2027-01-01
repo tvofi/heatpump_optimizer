@@ -1,7 +1,7 @@
 capacity_tariff	flat	623.84	177.57	0.00	139.86	33.25	4.46	0.00	0.0000	5 days
 capacity_tariff	plan	621.49	311.01	172.36	87.58	54.05	-2.98	0.00	0.0000	5 days
-direct_flow_carnot	flat	503.39	-22.06	0.00	0.00	74.15	-96.21	0.00	0.0000	5 days
-direct_flow_carnot	plan	503.40	-22.05	0.00	0.00	74.15	-96.20	0.00	0.0000	5 days
+direct_flow_carnot	flat	503.39	-22.06	0.00	57.62	16.53	-96.21	0.00	0.0000	5 days
+direct_flow_carnot	plan	503.40	-22.05	0.00	57.62	16.53	-96.20	0.00	0.0000	5 days
 extreme_prices	flat	1209.62	365.87	0.00	309.17	65.32	-8.62	0.00	0.0000	5 days
 extreme_prices	plan	1214.84	785.86	476.97	214.28	94.60	0.01	0.00	0.0000	5 days
 mild_windy_rain	flat	300.45	78.15	0.00	62.18	15.72	0.25	0.00	0.0000	5 days

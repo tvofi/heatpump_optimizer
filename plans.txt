@@ -1,12 +1,12 @@
 plan: 50 houses, worst gap 0.0000, largest part 134.15
    hours   % of the thermostat's cost: min -0 median 28 max 56
-   energy  % of the thermostat's cost: min -7 median 55 max 98
-   cooler  % of the thermostat's cost: min -7 median 2 max 6
+   energy  % of the thermostat's cost: min -15 median 55 max 98
+   cooler  % of the thermostat's cost: min -7 median 2 max 9
    stored  % of the thermostat's cost: min -69 median -17 max 54
    fuel    % of the thermostat's cost: min 0 median 0 max 0
 flat: 50 houses, worst gap 0.0000, largest part 134.18
    hours   % of the thermostat's cost: min -0 median -0 max 49
-   energy  % of the thermostat's cost: min -24 median 23 max 117
+   energy  % of the thermostat's cost: min -30 median 23 max 117
    cooler  % of the thermostat's cost: min -10 median 3 max 8
    stored  % of the thermostat's cost: min -96 median 2 max 60
    fuel    % of the thermostat's cost: min 0 median 0 max 0
@@ -20,8 +20,8 @@ house arm thermostat saved hours energy cooler stored fuel
 away_setback plan 52.48 19.10 7.46 51.46 -3.77 -36.05 0.00
 building_preset plan 110.55 79.09 28.36 64.76 3.57 -17.60 0.00
 capacity_curve plan 103.07 74.56 27.33 64.30 4.75 -21.82 0.00
-capacity_tariff plan 103.61 70.25 27.03 59.52 4.98 -21.28 0.00
-capacity_tariff_15min plan 101.98 68.94 25.51 61.22 5.13 -22.92 0.00
+capacity_tariff plan 103.98 70.04 27.30 58.73 4.92 -20.91 0.00
+capacity_tariff_15min plan 101.49 69.33 25.06 62.45 5.23 -23.41 0.00
 confidence_margins plan 116.07 66.18 37.82 35.45 1.74 -8.83 0.00
 cool_rainy_summer plan 6.45 4.33 1.04 3.73 -0.18 -0.26 0.00
 cop_scale_learned plan 92.53 62.57 32.80 37.24 1.53 -9.00 0.00
@@ -30,19 +30,19 @@ dhw_cold_tank plan 103.64 71.19 30.25 56.79 5.40 -21.25 0.00
 dhw_large_tank plan 120.22 89.87 31.62 72.75 5.09 -19.59 0.00
 dhw_learned_windows plan 106.38 76.31 30.99 59.34 4.49 -18.51 0.00
 dhw_schedule_off plan 106.26 75.85 31.36 58.64 4.49 -18.64 0.00
-direct_flow_carnot plan -14.22 -119.31 0.00 0.00 14.84 -134.15 0.00
-everything_on plan 124.72 63.47 40.51 29.39 0.46 -6.89 0.00
+direct_flow_carnot plan -14.22 -119.31 0.00 14.84 0.00 -134.15 0.00
+everything_on plan 124.83 63.93 40.27 29.89 0.55 -6.78 0.00
 external_heat_active plan 106.76 75.56 29.62 60.11 3.96 -18.13 0.00
 extreme_prices plan 220.58 162.97 78.74 97.28 9.33 -22.38 0.00
 flat_prices plan 106.64 30.33 -0.00 21.76 3.78 4.79 0.00
 fuse_guard plan 99.13 67.36 22.56 64.43 6.14 -25.77 0.00
-horizon_48h plan 221.95 132.90 70.52 76.47 9.36 -23.45 0.00
+horizon_48h plan 221.95 132.90 70.52 76.46 9.36 -23.44 0.00
 horizon_6h plan 14.30 5.93 0.81 6.77 -0.34 -1.31 0.00
 legionella_due plan 105.29 74.57 29.44 60.03 4.70 -19.60 0.00
 legionella_due_low_setpoint plan 103.44 72.69 28.58 59.31 4.70 -19.90 0.00
 legionella_off plan 105.67 74.18 29.76 59.21 4.44 -19.23 0.00
 mild_windy_rain plan 66.08 41.22 28.21 14.28 -0.48 -0.79 0.00
-narrow_band plan 132.45 52.00 39.61 5.67 -0.84 7.56 0.00
+narrow_band plan 132.50 51.79 39.40 5.62 -0.84 7.61 0.00
 negative_prices plan 5.27 4.37 0.24 1.28 -0.02 2.87 0.00
 peak_masked plan 105.67 74.21 29.75 59.24 4.44 -19.22 0.00
 precip_snow plan 65.29 41.10 27.26 15.07 -0.47 -0.76 0.00
@@ -50,23 +50,23 @@ price_risk plan 100.57 73.28 25.76 67.41 4.44 -24.33 0.00
 shoulder plan 18.26 14.21 10.17 3.58 -0.50 0.96 0.00
 shoulder_two_zone plan 22.72 13.53 6.64 7.24 -0.29 -0.06 0.00
 start_above_band plan 90.01 67.06 18.06 82.73 1.16 -34.89 0.00
-start_below_band plan 153.39 45.03 26.84 -10.30 0.00 28.49 0.00
+start_below_band plan 153.39 45.03 26.84 -23.35 13.05 28.49 0.00
 summer_dhw_only plan 4.93 4.13 0.30 1.27 -0.02 2.58 0.00
-tariff_plus_two_zone plan 136.58 64.26 37.66 36.04 1.53 -10.97 0.00
-valve_storage plan 108.73 68.38 32.04 54.24 2.12 -20.02 0.00
-valve_storage_flat_prices plan 111.15 25.25 -0.00 19.88 2.05 3.32 0.00
-valve_storage_low_target plan 107.48 65.41 33.88 49.55 2.62 -20.64 0.00
+tariff_plus_two_zone plan 136.58 64.27 37.66 36.04 1.54 -10.97 0.00
+valve_storage plan 108.72 68.39 32.04 54.26 2.12 -20.03 0.00
+valve_storage_flat_prices plan 111.22 25.17 -0.00 19.68 2.09 3.40 0.00
+valve_storage_low_target plan 107.54 65.37 34.04 49.31 2.60 -20.58 0.00
 valve_storage_small_tank plan 113.98 62.57 37.29 37.71 1.78 -14.21 0.00
-valve_storage_smart_write plan 108.52 68.70 31.89 54.57 2.47 -20.23 0.00
-valve_upper_direct_slab plan 107.85 67.72 31.77 53.89 1.98 -19.92 0.00
+valve_storage_smart_write plan 108.53 68.68 31.94 54.50 2.46 -20.22 0.00
+valve_upper_direct_slab plan 107.82 67.72 31.71 53.96 1.99 -19.94 0.00
 wide_band plan 105.67 74.21 29.75 59.24 4.44 -19.22 0.00
 winter_single_dhw plan 105.67 74.21 29.75 59.24 4.44 -19.22 0.00
 winter_single_no_dhw plan 94.53 71.25 29.76 53.06 3.96 -15.53 0.00
-winter_two_zone_dhw plan 138.02 69.14 43.23 34.67 0.77 -9.53 0.00
-winter_two_zone_no_dhw plan 123.38 65.97 41.88 32.52 0.91 -9.34 0.00
-wood_coil plan 123.15 83.92 29.66 73.28 1.40 -20.42 0.00
-wood_two_tank plan 109.00 79.17 24.23 72.98 1.70 -19.74 0.00
-wood_two_tank_smart_write plan 108.82 79.84 24.35 72.41 3.00 -19.92 0.00
+winter_two_zone_dhw plan 138.26 69.07 43.17 34.37 0.82 -9.29 0.00
+winter_two_zone_no_dhw plan 123.61 65.86 41.82 32.21 0.94 -9.11 0.00
+wood_coil plan 123.13 84.09 29.67 73.45 1.42 -20.45 0.00
+wood_two_tank plan 109.28 79.48 25.09 72.22 1.64 -19.47 0.00
+wood_two_tank_smart_write plan 109.56 79.89 26.00 70.38 2.69 -19.18 0.00
 away_setback flat 48.28 5.45 0.00 56.60 -4.88 -46.27 0.00
 building_preset flat 148.82 48.19 -0.00 25.47 3.97 18.75 0.00
 capacity_curve flat 121.44 35.00 -0.00 32.76 4.67 -2.43 0.00
@@ -80,15 +80,15 @@ dhw_cold_tank flat 125.02 31.77 -0.00 25.10 5.52 1.15 0.00
 dhw_large_tank flat 140.05 50.74 -0.00 44.42 5.06 1.26 0.00
 dhw_learned_windows flat 126.49 38.40 -0.00 30.54 5.24 2.62 0.00
 dhw_schedule_off flat 129.29 34.15 -0.00 23.80 4.93 5.42 0.00
-direct_flow_carnot flat -14.26 -119.35 0.00 0.00 14.83 -134.18 0.00
-everything_on flat 128.42 25.14 0.00 22.84 1.33 0.97 0.00
+direct_flow_carnot flat -14.26 -119.35 0.00 14.83 0.00 -134.18 0.00
+everything_on flat 129.40 24.83 0.00 21.63 1.25 1.95 0.00
 external_heat_active flat 127.06 41.11 -0.00 32.89 5.04 3.18 0.00
 extreme_prices flat 242.53 74.13 -0.00 63.94 11.30 -1.11 0.00
 flat_prices flat 106.64 30.33 -0.00 21.76 3.78 4.79 0.00
 fuse_guard flat 111.02 34.61 -0.00 41.77 5.70 -12.86 0.00
 horizon_48h flat 243.83 63.48 -0.00 47.13 9.52 6.83 0.00
 horizon_6h flat 14.07 4.96 0.00 6.73 -0.35 -1.42 0.00
-legionella_due flat 128.88 37.89 -0.00 27.70 5.18 5.01 0.00
+legionella_due flat 128.88 37.90 -0.00 27.71 5.18 5.01 0.00
 legionella_due_low_setpoint flat 126.23 36.19 0.00 27.33 4.95 3.91 0.00
 legionella_off flat 127.51 37.62 -0.00 28.96 5.02 3.64 0.00
 mild_windy_rain flat 56.86 16.20 -0.00 16.53 2.85 -3.18 0.00
@@ -98,22 +98,22 @@ peak_masked flat 124.96 36.62 -0.00 30.76 4.77 1.09 0.00
 precip_snow flat 55.85 16.91 -0.00 17.31 2.90 -3.30 0.00
 price_risk flat 73.76 25.99 -0.00 71.88 4.22 -50.11 0.00
 shoulder flat 16.63 11.94 8.15 3.27 -0.62 1.14 0.00
-shoulder_two_zone flat 20.04 8.33 -0.00 8.92 0.01 -0.60 0.00
+shoulder_two_zone flat 20.10 8.44 -0.00 8.96 0.02 -0.54 0.00
 start_above_band flat 97.75 32.64 -0.00 57.87 0.89 -26.12 0.00
-start_below_band flat 202.54 30.85 -0.00 -47.81 0.00 78.66 0.00
+start_below_band flat 202.54 30.85 -0.00 -60.14 12.33 78.66 0.00
 summer_dhw_only flat 4.32 3.55 0.12 1.00 -0.02 2.45 0.00
-tariff_plus_two_zone flat 147.39 27.50 -0.00 23.34 2.11 2.05 0.00
-valve_storage flat 135.19 30.91 -0.00 24.33 2.53 4.05 0.00
-valve_storage_flat_prices flat 111.08 25.16 -0.00 19.81 2.09 3.26 0.00
-valve_storage_low_target flat 122.89 25.63 0.00 26.98 2.81 -4.16 0.00
+tariff_plus_two_zone flat 147.35 27.16 -0.00 23.03 2.13 2.00 0.00
+valve_storage flat 135.39 30.91 -0.00 24.09 2.57 4.25 0.00
+valve_storage_flat_prices flat 111.15 25.29 -0.00 19.91 2.05 3.33 0.00
+valve_storage_low_target flat 122.98 25.65 -0.00 26.88 2.84 -4.07 0.00
 valve_storage_small_tank flat 128.62 25.65 -0.00 21.36 2.83 1.46 0.00
-valve_storage_smart_write flat 135.19 30.91 -0.00 24.33 2.53 4.05 0.00
-valve_upper_direct_slab flat 136.36 30.41 -0.00 22.00 2.73 5.68 0.00
+valve_storage_smart_write flat 135.39 30.91 -0.00 24.09 2.57 4.25 0.00
+valve_upper_direct_slab flat 133.32 29.88 0.00 24.72 2.53 2.63 0.00
 wide_band flat 114.39 41.14 -0.00 41.97 8.66 -9.49 0.00
 winter_single_dhw flat 126.45 38.09 -0.00 30.26 5.25 2.58 0.00
 winter_single_no_dhw flat 115.27 33.18 0.00 22.41 4.54 6.23 0.00
 winter_two_zone_dhw flat 147.87 27.56 -0.00 23.51 1.52 2.53 0.00
-winter_two_zone_no_dhw flat 132.72 22.83 -0.00 19.25 1.37 2.21 0.00
+winter_two_zone_no_dhw flat 133.13 22.75 0.00 18.74 1.39 2.62 0.00
 wood_coil flat 146.26 57.64 -0.00 55.05 2.31 0.28 0.00
-wood_two_tank flat 135.24 53.90 0.00 47.68 2.12 4.10 0.00
-wood_two_tank_smart_write flat 135.24 53.90 0.00 47.68 2.12 4.10 0.00
+wood_two_tank flat 135.08 53.86 0.00 47.81 2.11 3.94 0.00
+wood_two_tank_smart_write flat 135.08 53.86 0.00 47.81 2.11 3.94 0.00
