@@ -3613,8 +3613,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         capacity = params.dhw_store.capacity_kwh_per_c if dhw else params.buffer_tank_thermal_mass
         if capacity <= 1e-6:
             return None
-        start = self._external_heat.rise_start_c(tank)
-        water = start if start is not None else state.dhw_temperature if dhw else state.buffer_tank_temperature
+        water = self._external_heat.rise_start_c(tank, state.dhw_temperature if dhw else state.buffer_tank_temperature)
         cop = self._thermal_model.marginal_cop(state.outdoor_temperature, tank, water)
         return float(delivered_heat_kw(params, cop, params.max_electrical_power)) / capacity
 

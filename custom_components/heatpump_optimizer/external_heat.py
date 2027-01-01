@@ -370,10 +370,10 @@ class ExternalHeatDetector:
             return None
         return (float(value) - previous[1]) / dt_h
 
-    def rise_start_c(self, tank: str) -> float | None:
-        """The water the tank's next rate is measured from, or ``None`` before a
+    def rise_start_c(self, tank: str, now_c: float) -> float:
+        """The water the tank's next rate is measured from, ``now_c`` before a
         first sample: the coolest of a rise, so where a pump is quickest."""
-        return self._previous[tank][1] if tank in self._previous else None
+        return self._previous[tank][1] if tank in self._previous else now_c
 
     # -- main entry point ---------------------------------------------------
 
