@@ -1,0 +1,25 @@
+CELL ThermalModel._step_buffer_refused writes=3847 package_reads=4
+CELL ThermalModel._step_wood_refused writes=3559 package_reads=4
+CELL ThermalModel._step_store_below_refused writes=2363 package_reads=4
+CELL ThermalModel._last_store_below_refused writes=2347 package_reads=4
+CELL ThermalModel._step_dhw_floor_injected writes=40941 package_reads=4
+CELL ThermalModel._step_dhw_refused writes=40941 package_reads=4
+CELL ThermalModel._step_dhw_draw_kw writes=40941 package_reads=4
+CELL ThermalModel._step_house writes=0 package_reads=4
+CELL OptimizationResult.wood_temp_trajectory writes=8 package_reads=4
+CELL OptimizationResult.store_flux writes=8 package_reads=4
+CELL OptimizationResult.upper_slab_temp_trajectory writes=8 package_reads=4
+CELL OptimizationResult.space_drivers writes=8 package_reads=4
+CELL OptimizationResult.manual_pins_active writes=12 package_reads=4
+CELL SystemIdentification._slab_fit_used writes=3 package_reads=0
+CELL HubWriteBuffer.solved_at writes=3 package_reads=12
+CELL HubWriteBuffer.next_at writes=3 package_reads=3
+CELL DhwPlan.windows_learned writes=0 package_reads=0
+CELL _DhwLegionellaPlan.lp_max_temp writes=0 package_reads=0
+CELL _DhwLegionellaPlan.runup_temps writes=0 package_reads=0
+RESULT watched=19 count
+RESULT never_read_by_the_package=4 count
+RESULT writes_to_never_read=3 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=7.17 load
+RESULT swapins=0 count

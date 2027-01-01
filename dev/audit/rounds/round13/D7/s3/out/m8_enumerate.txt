@@ -1,0 +1,42 @@
+expr	0.8 * v	optimizer.py:_price_guess_weights thermal_model.py:flow_lift_power_floor_kw
+expr	2 ** 31	thermal_learning.py:_storable_sample_count zone_learning.py:split zone_learning.py:stored_splits
+expr	v != 200	open_meteo.py:_get_json price_model.py:_tibber_post price_model.py:pull_prices
+expr	v * 0.3	optimizer.py:_anticipatory_weights sysid.py:_begin_step_phase sysid.py:_lm_solve
+expr	v * 0.6	dhw_charges.py:run_levels optimizer.py:_solve_with_dhw
+expr	v * 0.8	boost.py:overlay coordinator.py:_fixed_mode_action dhw_charges.py:run_levels optimizer.py:_solve_with_dhw
+expr	v * 86400.0	coordinator.py:_update_snow_memory draw_range.py:learned_max_kw duty_switch.py:weights snapshots.py:due
+expr	v / v(v, 0.001)	away.py:estimate_recovery_hours work.py:after_solve
+expr	v < 0.1	accuracy.py:_stored_measurement setup_check.py:format_figure
+expr	v < 0.4	optimizer.py:get_current_action wood_fuel.py:night_advice
+expr	v <= 0.01	coordinator.py:_close_score_day ledger.py:savings_pct
+expr	v <= 0.05	accuracy.py:delivered_ratio dhw_learning.py:async_learn_usage freq_control.py:observe fuse_advisor.py:fuse_advice
+expr	v <= 0.1	coordinator.py:_capacity_caps thermal_learning.py:_fold_capacity thermal_learning.py:_fold_cop_evidence
+expr	v > 0.05	accuracy.py:power_ratio room_source.py:_is_releasing
+expr	v > 0.1	optimizer.py:_analyze_forecast_trajectory optimizer.py:_solve_with_dhw optimizer.py:get_current_action published_plan.py:dhw_plan_info thermal_model.py:effective_heat_loss_coefficient thermal_model.py:immersion_over
+expr	v > 23	dhw_schedule.py:_parse_time modbus_prefill.py:_clock
+expr	v in (401, 403)	config_flow.py:validate_tibber_token price_model.py:pull_prices
+expr	v(v - v, 0.1)	sysid.py:_held_groups valve_store.py:_nzone_top_equilibrium valve_store.py:_settled_groups
+expr	v(v(v(v)), 0.001)	heat_price.py:_per_cop_curve scenario_savings.py:_thermostat_weight
+expr	v(v(v), 0.1)	coordinator.py:_sweep_price optimizer.py:_pin_on_power
+expr	v(v) >= 16	store.py:_bound_leaf zone_physics.py:direct_limits zone_physics.py:horizon_ops
+expr	v(v) >= 64	emitters.py:_cache_put optimizer.py:_multi_start_minimize
+expr	v(v, 0.001)	away.py:estimate_recovery_hours optimizer.py:_weather_loss_factors room_source.py:_integrate_flag_stored room_source.py:_step_stored room_source.py:_stored_forecast sysid.py:_declared_night_halfwidth sysid.py:identify_slab work.py:after_solve
+expr	v(v, 0.1)	battery.py:build battery.py:charge_rate_kw coordinator.py:envelope_score sysid.py:_begin_step_phase sysid.py:_size_step_power sysid.py:identify sysid.py:override_action sysid.py:step valve_store.py:_bent_curve
+expr	v(v, v) / 86400.0	comfort_learning.py:_decay curve_learning.py:_step_down learner_progress.py:snapshot_rates
+const	const.py.DEFAULT_DHW_LEGIONELLA_INTERVAL_DAYS=7.0	snapshots.py.SNAPSHOT_INTERVAL_DAYS=7.0
+const	const.py.DEFAULT_FLOW_HEAT_C=55.0	pump_arbiter.py.FLOW_HEAT_C=55.0
+const	const.py.DEFAULT_FLOW_MIN_LIFT_K=5.0	thermal_model.py.FLOW_MIN_LIFT_K=5.0
+const	const.py.DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT=0.15	thermal_learning.py.HOUSE_LOSS_MIN_SAMPLE_HOURS=0.15
+const	const.py.DEFAULT_HOUSE_HEAT_LOSS_SCALE=1.0	fabric_learning.py.HOUSE_LOSS_MAX_RESIDUAL=1.0
+const	dhw_learning.py.DHW_COOLING_ALPHA_DOWN=0.25	fabric_learning.py.BUFFER_COOLING_ALPHA_DOWN=0.25
+const	dhw_learning.py.DHW_COOLING_ALPHA_UP=0.02	fabric_learning.py.BUFFER_COOLING_ALPHA_UP=0.02
+const	emitters.py.LOOP_MIN_FLOW_KG_S=0.02	flow_meter.py.MIN_RUN_FLOW_KG_S=0.02
+const	ledger.py.KEEP_MONTHS=24	wear.py.KEEP_MONTHS=24
+card	PLAN_STEP_MS=15 * 60000	plan_step.py.PLAN_STEP_MINUTES=15
+card	MANUAL_PLAN_WINDOW_FALLBACK_H=20	const.py.MANUAL_PLAN_WINDOW_HOURS=20
+card	DHW_MIN_FLOOR=35	const.py.COMBI_DHW_EFFECTIVENESS_FLOOR=0.1
+card	PLAN_STALE_INTERVALS=3	coordinator.py.PLAN_STALE_FLOOR_MINUTES=90.0
+card	PLAN_STALE_INTERVALS=3	coordinator.py.PLAN_STALE_INTERVALS=3
+card	PLAN_STALE_FLOOR_MIN=90	coordinator.py.PLAN_STALE_FLOOR_MINUTES=90.0
+card	PLAN_STALE_FLOOR_MIN=90	coordinator.py.PLAN_STALE_INTERVALS=3
+card	DAYS_PER_MONTH=30	curve_learning.py.DAYS_PER_STEP=3
