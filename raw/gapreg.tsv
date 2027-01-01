@@ -1,0 +1,72 @@
+S004	none	none	custom_components/heatpump_optimizer/accuracy.py:235 AccuracyTracker.note_promise GUARD_OFF; no issue/finding names this line or constant
+S006	none	none	custom_components/heatpump_optimizer/accuracy.py:575 guard; #4722 names only min() clamp at old :567 (now a docstring, accuracy.py:567) and PROMISE_DAYS/alpha
+S007	none	none	custom_components/heatpump_optimizer/accuracy.py:575 plan_promise CMP_BOUND; no issue/finding names this line or constant
+S008	none	none	custom_components/heatpump_optimizer/accuracy.py:575 plan_promise GUARD_OFF; no issue/finding names this line or constant
+S009	none	none	custom_components/heatpump_optimizer/accuracy.py:611 measured_since CMP_BOUND; no issue/finding names this line or constant
+S010	none	none	custom_components/heatpump_optimizer/accuracy.py:611 measured_since CMP_BOUND; no issue/finding names this line or constant
+S012	none	none	custom_components/heatpump_optimizer/accuracy.py:667 _stored_promise CMP_BOUND; no issue/finding names this line or constant
+S018	none	none	custom_components/heatpump_optimizer/approach.py:207 _levels CLAMP_DROP; no issue/finding names this line or constant
+S037	none	none	custom_components/heatpump_optimizer/boost.py:560 space_learning_frozen CMP_BOUND; no issue/finding names this line or constant
+S038	none	none	custom_components/heatpump_optimizer/boost.py:560 space_learning_frozen RETURN_DEL; no issue/finding names this line or constant
+S039	none	none	custom_components/heatpump_optimizer/boost.py:590 interval_boosted CMP_BOUND; no issue/finding names this line or constant
+S052	#4719	closed	custom_components/heatpump_optimizer/coordinator.py:439 `lo <= value <= hi` identical to #4719 body coordinator.py:582 (D3-k1-8, both strict edges unpinned); line drift only
+S053	#4719	closed	custom_components/heatpump_optimizer/coordinator.py:439 same expression as #4719 body (D3-k1-8, coordinator.py:582); line drift only
+S061	none	none	custom_components/heatpump_optimizer/coordinator.py:4722 HeatPumpOptimizerCoordinator._solar_forecast_view CMP_BOUND; no issue/finding names this line or constant
+S062	none	none	custom_components/heatpump_optimizer/coordinator.py:4722 HeatPumpOptimizerCoordinator._solar_forecast_view CMP_BOUND; no issue/finding names this line or constant
+S103	none	none	custom_components/heatpump_optimizer/dhw_learning.py:207 UnflaggedCharge.step CMP_BOUND; no issue/finding names this line or constant
+S104	none	none	custom_components/heatpump_optimizer/dhw_learning.py:217 UnflaggedCharge.step CMP_BOUND; no issue/finding names this line or constant
+S105	none	none	custom_components/heatpump_optimizer/dhw_learning.py:229 UnflaggedCharge._joins CMP_BOUND; no issue/finding names this line or constant
+S144	none	none	custom_components/heatpump_optimizer/dhw_schedule.py:491 _split_wrapping CMP_BOUND; no issue/finding names this line or constant
+S152	none	none	custom_components/heatpump_optimizer/dhw_schedule.py:668 _offset_change CMP_BOUND; no issue/finding names this line or constant
+S155	none	none	custom_components/heatpump_optimizer/draw_range.py:622 DrawRange._metered_range CLAMP_DROP; no issue/finding names this line or constant
+S156	none	none	custom_components/heatpump_optimizer/draw_range.py:740 DrawRange.from_dict CMP_BOUND; no issue/finding names this line or constant
+S157	none	none	custom_components/heatpump_optimizer/draw_range.py:747 DrawRange.from_dict CMP_BOUND; no issue/finding names this line or constant
+S158	none	none	custom_components/heatpump_optimizer/draw_range.py:747 DrawRange.from_dict CMP_BOUND; no issue/finding names this line or constant
+S159	none	none	custom_components/heatpump_optimizer/draw_range.py:870 _command_cells BOOLOP; no issue/finding names this line or constant
+S161	none	none	custom_components/heatpump_optimizer/duty_legs.py:43 <module> CONST; no issue/finding names this line or constant
+S211	#4720	closed	custom_components/heatpump_optimizer/inputs.py:684 `step > 0.0` identical to #4720 body (D3-k2-2, inputs.py:678); zero-step fallback unpinned
+S217	none	none	custom_components/heatpump_optimizer/ledger.py:1157 freeze_month_report CMP_BOUND; no issue/finding names this line or constant
+S218	none	none	custom_components/heatpump_optimizer/ledger.py:1158 freeze_month_report CMP_BOUND; no issue/finding names this line or constant
+S219	none	none	custom_components/heatpump_optimizer/ledger.py:1193 roll_receipts CMP_BOUND; no issue/finding names this line or constant
+S220	#4721	closed	custom_components/heatpump_optimizer/ledger.py:1213 `[: max(0, len(kept) - KEEP_MONTHS)]` identical to #4721 body (D3-k2-6 CLAMP_DROP, ledger.py:924); retention unpinned
+S241	none	none	custom_components/heatpump_optimizer/optimizer.py:564 CONST; #5329 (open) same constant but D0 price-value finding, no test gap named
+S242	none	none	custom_components/heatpump_optimizer/optimizer.py:577 _projection GUARD_OFF; no issue/finding names this line or constant
+S243	none	none	custom_components/heatpump_optimizer/optimizer.py:598 _run_plans CMP_BOUND; no issue/finding names this line or constant
+S244	none	none	custom_components/heatpump_optimizer/optimizer.py:598 _run_plans CMP_BOUND; no issue/finding names this line or constant
+S245	none	none	custom_components/heatpump_optimizer/optimizer.py:598 _run_plans CMP_BOUND; no issue/finding names this line or constant
+S246	none	none	custom_components/heatpump_optimizer/optimizer.py:622 _run_bounds CMP_BOUND; no issue/finding names this line or constant
+S247	none	none	custom_components/heatpump_optimizer/optimizer.py:622 _run_bounds CMP_BOUND; no issue/finding names this line or constant
+S248	none	none	custom_components/heatpump_optimizer/optimizer.py:675 _stage_box CLAMP_DROP; no issue/finding names this line or constant
+S249	none	none	custom_components/heatpump_optimizer/optimizer.py:675 _stage_box CLAMP_DROP; no issue/finding names this line or constant
+S250	none	none	custom_components/heatpump_optimizer/optimizer.py:676 _stage_box CLAMP_DROP; no issue/finding names this line or constant
+S251	none	none	custom_components/heatpump_optimizer/optimizer.py:677 _stage_box CMP_BOUND; no issue/finding names this line or constant
+S252	none	none	custom_components/heatpump_optimizer/optimizer.py:677 _stage_box CMP_BOUND; no issue/finding names this line or constant
+S263	none	none	custom_components/heatpump_optimizer/optimizer.py:1459 _memoized_value_and_gradient.fun CMP_BOUND; no issue/finding names this line or constant
+S360	none	none	custom_components/heatpump_optimizer/runs.py:186 _mean_excess CLAMP_DROP; no issue/finding names this line or constant
+S361	none	none	custom_components/heatpump_optimizer/runs.py:186 _mean_excess CLAMP_DROP; no issue/finding names this line or constant
+S362	none	none	custom_components/heatpump_optimizer/runs.py:188 _mean_excess CMP_BOUND; no issue/finding names this line or constant
+S363	none	none	custom_components/heatpump_optimizer/runs.py:282 commit CLAMP_DROP; no issue/finding names this line or constant
+S364	none	none	custom_components/heatpump_optimizer/runs.py:304 commit CMP_BOUND; no issue/finding names this line or constant
+S365	none	none	custom_components/heatpump_optimizer/runs.py:304 commit CMP_BOUND; no issue/finding names this line or constant
+S367	none	none	custom_components/heatpump_optimizer/runs.py:370 _entry_action GUARD_OFF; no issue/finding names this line or constant
+S400	none	none	custom_components/heatpump_optimizer/store.py:134 tuple arm; #5405 (open) covers np.float32(nan) in _sanitize, not the tuple arm
+S402	none	none	custom_components/heatpump_optimizer/sysid.py:85 <module> CONST; no issue/finding names this line or constant
+S406	none	none	custom_components/heatpump_optimizer/sysid.py:395 _predict_step_excursion_plant CLAMP_DROP; no issue/finding names this line or constant
+S407	none	none	custom_components/heatpump_optimizer/sysid.py:649 <module> CONST; no issue/finding names this line or constant
+S408	none	none	custom_components/heatpump_optimizer/sysid.py:654 <module> CONST; no issue/finding names this line or constant
+S409	none	none	custom_components/heatpump_optimizer/sysid.py:897 `if clip is not None`; 3921 row at sysid.py:897 is a different guard (tau/ua bounds); #1396 is OverflowError
+S410	none	none	custom_components/heatpump_optimizer/sysid.py:1061 _ridged.residual GUARD_OFF; no issue/finding names this line or constant
+S412	none	none	custom_components/heatpump_optimizer/sysid.py:1097 _slab_ua_profile_halfwidth CMP_BOUND; no issue/finding names this line or constant
+S413	none	none	custom_components/heatpump_optimizer/sysid.py:1097 _slab_ua_profile_halfwidth GUARD_OFF; no issue/finding names this line or constant
+S415	none	none	custom_components/heatpump_optimizer/sysid.py:1125 _one_state_ua_halfwidth CMP_BOUND; no issue/finding names this line or constant
+S416	none	none	custom_components/heatpump_optimizer/sysid.py:1125 _one_state_ua_halfwidth GUARD_OFF; no issue/finding names this line or constant
+S417	none	none	custom_components/heatpump_optimizer/sysid.py:1137 _one_state_ua_halfwidth GUARD_OFF; no issue/finding names this line or constant
+S418	none	none	custom_components/heatpump_optimizer/sysid.py:1139 _one_state_ua_halfwidth RETURN_DEL; no issue/finding names this line or constant
+S422	none	none	custom_components/heatpump_optimizer/sysid.py:1287 _declared_night_halfwidth CLAMP_DROP; no issue/finding names this line or constant
+S423	none	none	custom_components/heatpump_optimizer/sysid.py:1287 _declared_night_halfwidth CLAMP_DROP; no issue/finding names this line or constant
+S425	none	none	custom_components/heatpump_optimizer/sysid.py:2040 SystemIdentification._size_step_power GUARD_OFF; no issue/finding names this line or constant
+S470	#4717	closed	custom_components/heatpump_optimizer/thermal_learning.py:1111 same line as #4717 body (D3-k1-7, coordinator.py:5430); #4717 names the guard, not the exact 0.1 boundary
+S471	#4717	closed	custom_components/heatpump_optimizer/thermal_learning.py:1111 `if not np.isfinite(observed_cop) or observed_cop <= 0.1` is #4717 guard (D3-k1-7); GUARD_OFF unpinned
+S480	none	none	custom_components/heatpump_optimizer/thermal_model.py:1821 `inlet > gate`; 3776 (R11-P3) is a sibling floor-consistency finding, not this comparison
+S528	none	none	custom_components/heatpump_optimizer/valve_store.py:789 _stores_backing CLAMP_DROP; no issue/finding names this line or constant
+S562	none	none	custom_components/heatpump_optimizer/zone_physics.py:292; round12 design-nzone-r13 RECONCILIATION.md mentions _unvalved_flows but no pin of this bound
