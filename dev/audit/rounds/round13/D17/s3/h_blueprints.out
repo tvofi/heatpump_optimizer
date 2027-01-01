@@ -1,0 +1,39 @@
+## defaults (1s)
+PASS | blueprint charge_ev_from_grid_headroom.yaml | default headroom_sensor names an entity the integration creates | ('sensor.heat_pump_optimizer_cost_power_headroom', 'kW')
+PASS | blueprint economy_mode_on_price_peak.yaml | default price_sensor names an entity the integration creates | ('sensor.heat_pump_optimizer_cost_current_electricity_price', 'SEK/kWh')
+PASS | blueprint notify_on_manual_plan.yaml | default plan_sensor names an entity the integration creates | ('sensor.heat_pump_optimizer_plan_space_heating', None)
+PASS | blueprint notify_wood_cheaper_window.yaml | default wood_sensor names an entity the integration creates | ('binary_sensor.heat_pump_optimizer_wood_cheaper', None)
+## ev (12s)
+PASS | blueprint charge_ev_from_grid_headroom.yaml | on when headroom opens past 5 kW, off below 2 kW, nothing between | [('8.5', '2.54', []), ('2.0', '9.04', ['switch.turn_on']), ('7.0', '4.04', []), ('10.0', '1.04', ['switch.turn_off']), ('7.0', '4.04', []), ('1.0', '10.04', ['switch.turn_on'])]
+PASS | blueprint charge_ev_from_grid_headroom.yaml | the sensor is unavailable while nothing bounds the house | 
+## economy (24s)
+PASS | blueprint economy_mode_on_price_peak.yaml | economy above the threshold, auto again below | [(13, 0.2, 'auto'), (14, 0.9, 'economy'), (15, 0.9, 'economy'), (16, 0.9, 'economy'), (17, 0.9, 'economy'), (18, 0.2, 'auto'), (19, 0.2, 'auto'), (20, 0.2, 'auto')]
+## manual (23s)
+PASS | blueprint notify_on_manual_plan.yaml | silent with no manual plan | 
+PASS | blueprint notify_on_manual_plan.yaml | one notification when an override takes effect | [('notify.persistent_notification', {'title': 'Manual plan active', 'message': 'Heating slots are pinned until 2026-01-15T08:12:00+00:00.'})]
+PASS | blueprint notify_on_manual_plan.yaml | none for a solve that changes the released slots | 
+PASS | blueprint notify_on_manual_plan.yaml | again for a replacing override | 
+FAIL | blueprint notify_on_manual_plan.yaml | none for the same override after a reload of the entry | [('notify.persistent_notification', {'title': 'Manual plan active', 'message': 'Heating slots are pinned until 2026-01-15T09:12:00+00:00.'})]
+## wood (12s)
+PASS | blueprint notify_wood_cheaper_window.yaml | dear afternoon: one message naming the windows and the lighting time | ([('notify.mobile_app_pixel_9_pro', {'title': 'Wood beats the heat pump today', 'message': 'Firewood is cheaper than the heat pump 06:00–11:00, 14:00–16:00, 16:45–17:00, 18:00–18:15. Light the furnace between 06:00 and 06:00.'})], {'cheaper_windows': [{'start': '2026-01-14T06:00:00+00:00', 'end': '2026-01-14T11:00:00+00:00'}, {'start': '2026-01-14T14:00:00+00:00', 'end': '2026-01-14T16:00:00+00:00'}, {'start': '2026-
+PASS | blueprint notify_wood_cheaper_window.yaml | dear afternoon: a replan before the send time sends nothing | []
+PASS | blueprint notify_wood_cheaper_window.yaml | a replan that only moves a window sends no follow-up | []
+PASS | blueprint notify_wood_cheaper_window.yaml | a new window not yet open sends the follow-up | [('notify.mobile_app_pixel_9_pro', {'title': 'Wood beats the heat pump today', 'message': 'Firewood is cheaper than the heat pump 08:00–11:30, 12:00–15:45, 16:45–17:00, 18:00–18:15, 21:00–23:00. Light the furnace between 08:00 and 08:00.'})]
+PASS | blueprint notify_wood_cheaper_window.yaml | no follow-up after 21:00 | 
+PASS | blueprint notify_wood_cheaper_window.yaml | cheap day: silent | ([], {'cheaper_windows': [], 'lighting_start': None, 'lighting_end': None})
+PASS | blueprint notify_wood_cheaper_window.yaml | cheap day: a replan before the send time sends nothing | []
+## events (23s)
+PASS | blueprint notifications.yaml | comfort at risk: event and message | ([('heatpump_optimizer_comfort_at_risk', {'entry_id': 'e1', 'predicted_min_c': 16.4, 'at': '2026-01-14T12:45:00+00:00', 'floor_c': 19.0, 'peak_guard_suppressing': False, 'cause': 'comfort_floor'})], [('notify.send_message', {'title': 'Heat pump optimizer, comfort at risk', 'message': 'The plan expects 16.4 °C at 12:45, below your 19.0 °C minimum.', 'entity_id': 'notify.me'})])
+PASS | blueprint notifications.yaml | the comfort alert passes quiet hours | 
+PASS | blueprint notifications.yaml | manual plan released: event and message | [('notify.send_message', {'title': 'Heat pump optimizer, manual plan released', 'message': 'Safety released 81 space step(s) of your manual plan (safety).', 'entity_id': 'notify.me'})]
+PASS | blueprint notifications.yaml | input stale: event and message, once | [('heatpump_optimizer_input_stale', {'entry_id': 'e2', 'input': 'outdoor_temp_entity', 'age_minutes': 240.0, 'max_age_minutes': 180.0}), ('notify.send_message', {'title': 'Heat pump optimizer, input stale', 'message': 'The outdoor_temp_entity input has not updated for 240 min (limit 180 min).', 'entity_id': 'notify.me'})]
+PASS | blueprint notifications.yaml | plan stale: event and message | ([('heatpump_optimizer_plan_stale', {'entry_id': 'e2', 'age_minutes': 1020.0})], [('notify.send_message', {'title': 'Heat pump optimizer, plan stale', 'message': 'The plan is 1020 min old, past three solve cycles.', 'entity_id': 'notify.me'})])
+PASS | blueprint notifications.yaml | a switched-off event sends nothing | 
+## receipt (42s)
+PASS | blueprint notifications.yaml | with quiet hours off the closed month's receipt is sent once | ([('01 00:07', '2026-01')], [('notify.send_message', {'title': 'Heat pump optimizer, 2026-01', 'message': 'Heating and hot water cost 4 SEK, -2 SEK (-169 %) less than a plain thermostat would have.', 'entity_id': 'notify.me'})])
+FAIL | blueprint notifications.yaml | with every input at its default the monthly receipt is sent | ([('01 00:07', '2026-01')], [])
+RESULT checks=27 count
+RESULT failed=2 count
+RESULT thread_factor=1.360
+RESULT load1=2.24
+RESULT swapins=0
