@@ -1,0 +1,193 @@
+[
+ {
+  "id": "D1-s1-01",
+  "harness": "dev/audit/rounds/round13/D1/s1/h1_mode_in_step.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "stale_step",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 23.6,
+  "reproduced": "by-hand",
+  "other": {
+   "stale_main": "0",
+   "wrong_supply": "2",
+   "step_window_ms": "2",
+   "healed_only_by_next_interval": "2",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.76",
+  "thread_factor": "1.094",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s1-02",
+  "harness": "dev/audit/rounds/round13/D1/s1/h2_solve_in_setup.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "on_solves_in_setup",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 5.6,
+  "reproduced": "by-hand",
+  "other": {
+   "off_ctor_refreshes": "0",
+   "off_solves_in_setup": "0",
+   "off_failed_in_setup": "0",
+   "off_pump_writes_in_setup": "0",
+   "off_setup_wall_s": "0.044",
+   "on_ctor_refreshes": "1",
+   "on_failed_in_setup": "0",
+   "on_pump_writes_in_setup": "0",
+   "on_setup_wall_s": "0.633",
+   "offgap_ctor_refreshes": "0",
+   "offgap_solves_in_setup": "0",
+   "offgap_failed_in_setup": "0",
+   "offgap_pump_writes_in_setup": "0",
+   "offgap_setup_wall_s": "0.021",
+   "ongap_ctor_refreshes": "1",
+   "ongap_solves_in_setup": "1",
+   "ongap_failed_in_setup": "1",
+   "ongap_pump_writes_in_setup": "0",
+   "ongap_setup_wall_s": "0.684",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.46",
+  "thread_factor": "1.085",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s1-03",
+  "harness": "dev/audit/rounds/round13/D1/s1/h5_self_tests.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "reload_lost",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 14.0,
+  "reproduced": "by-hand",
+  "other": {
+   "quiet_lost": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.22",
+  "thread_factor": "1.087",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s1-71",
+  "harness": "dev/audit/rounds/round13/D1/s1-twin/m4_sysid_clobber.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "clobbered_mutations",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "stand_down_clobbered": "1",
+   "restore_state_clobbered": "1",
+   "follow_plant_clobbered": "1",
+   "null_control_active": "1",
+   "deliberate_thread_cpu": "0.0021",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.19",
+  "thread_factor": "1.308",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s1-72",
+  "harness": "dev/audit/rounds/round13/D1/s1-twin/m4_room_history_race.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "race_failures",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.4,
+  "reproduced": "by-hand",
+  "other": {
+   "drop_ahead_race_failure": "1",
+   "drop_ahead_detail": "ValueError:_operands_could_not_be_broadcast_together_with_shapes_(672,)_(672,)_(11,)_(672,)_",
+   "note_stale_key_failure": "1",
+   "note_detail": "stale_key=(200,_29480610)_pairs=200",
+   "null_control_pairs": "199",
+   "deliberate_thread_cpu": "0.0031",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.17",
+  "thread_factor": "1.450",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s1-73",
+  "harness": "dev/audit/rounds/round13/D1/s1-twin/m4_post_solve_mode_and_unload.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "unguarded_seams",
+  "expected": null,
+  "got": "4",
+  "rc": 0,
+  "seconds": 5.2,
+  "reproduced": "by-hand",
+  "other": {
+   "seam_prepare": "1",
+   "seam_experiment_actuate": "1",
+   "seam_experiment_trailing_dropped": "1",
+   "seam_tail_actuate": "1",
+   "seam_sysid_adopt": "1",
+   "d1_s1_02_run_solver_auto_on_off": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.16",
+  "thread_factor": "1.104",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]

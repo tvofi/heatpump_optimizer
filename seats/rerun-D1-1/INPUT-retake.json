@@ -1,0 +1,315 @@
+[
+ {
+  "id": "D1-s1-01",
+  "scope": "D1-s1",
+  "step": "D1.M4",
+  "title": "A fixed mode set during the experiment's off-loop step is not commanded and its refresh is dropped",
+  "severity": "low",
+  "claim": "A fixed mode set while _sysid_step_off_loop is awaited leaves the plan's action commanded until the next scheduled cycle, with no refresh pending, in 2 of 2 cells.",
+  "mechanism": "run_solve checks mode_superseded only after the main solve; end_solve then clears the trailing refresh absorb_request recorded, as if the fixed mode's action had been adopted. Resembles known open D1-s1-02, whose own window (the main solve's await) gave 0 stale cells here.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h1_mode_in_step.py",
+   "harness_path": "dev/audit/rounds/round13/D1/s1/h1_mode_in_step.py",
+   "value": 2,
+   "unit": "cells",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-vCPU cloud container, Linux 6.18, Python 3.14",
+   "cpu_or_wall": "count",
+   "contention_note": "other harnesses of this seat ran beside it; a count",
+   "tolerance": "exact",
+   "load1": 4.69,
+   "thread_factor": 1.071
+  },
+  "instrumented_symbol": "heatpump_optimizer.coordinator:_sysid_step_off_loop",
+  "perturbation": {
+   "change": "solve_gate.end_solve keeps the trailing refresh when a fixed mode superseded the solve (--perturb)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "(window, mode) cells whose commanded action, once every task has ended, differs from the mode's own _fixed_mode_action",
+  "phenomenon_property": "A mode written at any await between begin_solve and end_solve is commanded in that cycle or leaves a refresh pending",
+  "seam_rule": "grep -n 'await self.effects' custom_components/heatpump_optimizer/solve_pipeline.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h1_mode_in_step.py",
+   "value": 0,
+   "note": "stale_main: the same press during the main solve's await"
+  },
+  "proposed_fix_scope": "solve_gate.end_solve and solve_pipeline.run_solve: re-check the mode after the last await, or keep the trailing refresh unless fixed_mode ran",
+  "files": [
+   "custom_components/heatpump_optimizer/solve_pipeline.py",
+   "custom_components/heatpump_optimizer/solve_gate.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-dropped-refresh",
+  "report_dir": "dev/audit/rounds/round13/D1/s1",
+  "judge_batch": {
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h1_mode_in_step.py",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h1_mode_in_step.py --perturb",
+   "metric": "stale_step",
+   "tolerance": "exact"
+  }
+ },
+ {
+  "id": "D1-s1-02",
+  "scope": "D1-s1",
+  "step": "D1.M1",
+  "title": "Scenario savings on a new install runs a refresh in the constructor and the cold solve inside setup",
+  "severity": "medium",
+  "claim": "With scenario savings on and no store on disk, one refresh runs before the coordinator's __init__ returns and one full solve runs inside async_setup_entry; with savings off both are 0.",
+  "mechanism": "A load of a store with no file does not suspend, so the eagerly started ledger load reaches the backfill's async_request_refresh inside __init__. That refresh takes _skip_solve_once, so setup's own first refresh solves. With a sensor unavailable it also raises AttributeError on _input_returns, and the pump switch is written during setup.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h2_solve_in_setup.py",
+   "harness_path": "dev/audit/rounds/round13/D1/s1/h2_solve_in_setup.py",
+   "value": 1,
+   "unit": "solves",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-vCPU cloud container, Linux 6.18, Python 3.14",
+   "cpu_or_wall": "count",
+   "contention_note": "other harnesses of this seat ran beside it; a count",
+   "tolerance": "exact",
+   "load1": 2.6,
+   "thread_factor": 1.056
+  },
+  "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._async_update_data",
+  "perturbation": {
+   "change": "the backfill yields once before it runs, so its refresh follows the constructor and the first refresh (--perturb)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "solver jobs handed over before async_setup_entry returned, for a new entry with scenario savings on",
+  "phenomenon_property": "No refresh runs before the constructor returns, and no solve runs inside async_setup_entry, whichever stores exist",
+  "seam_rule": "grep -nE '_spawn\\(|spawn_restore_session|tasks\\.spawn' custom_components/heatpump_optimizer/coordinator.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h2_solve_in_setup.py",
+   "value": 0,
+   "note": "arms off and offgap: savings off, everything else equal"
+  },
+  "proposed_fix_scope": "coordinator.__init__ and scenario_offer.on_ledger_loaded: start the loads, or let the backfill ask for its refresh, only after the entry's first refresh",
+  "files": [
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-order-coupling",
+  "report_dir": "dev/audit/rounds/round13/D1/s1",
+  "judge_batch": {
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h2_solve_in_setup.py",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h2_solve_in_setup.py --perturb",
+   "metric": "on_solves_in_setup",
+   "tolerance": "exact"
+  }
+ },
+ {
+  "id": "D1-s1-03",
+  "scope": "D1-s1",
+  "step": "D1.M1",
+  "title": "A debug collection finished just before a reload never gets its self-tests",
+  "severity": "low",
+  "claim": "A collection finalized 0.05 s before a reload is still final with no self_tests two setups later; left to finish before the same reload it keeps them.",
+  "mechanism": "finalize sets final at once and runs the tests as an entry background task, which the unload cancels; async_setup_debugger loads the final collection and starts nothing.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h5_self_tests.py",
+   "harness_path": "dev/audit/rounds/round13/D1/s1/h5_self_tests.py",
+   "value": 1,
+   "unit": "collections",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-vCPU cloud container, Linux 6.18, Python 3.14",
+   "cpu_or_wall": "count",
+   "contention_note": "other harnesses of this seat ran beside it; a count",
+   "tolerance": "exact",
+   "load1": 2.55,
+   "thread_factor": 1.064
+  },
+  "instrumented_symbol": "heatpump_optimizer.debugger:DebugCollector.finalize",
+  "perturbation": {
+   "change": "async_setup_debugger finalizes again a final collection that has no self-tests (--perturb)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "arms whose collection is final and holds no self_tests after two further setups",
+  "phenomenon_property": "Work owed by a stored state is resumed at setup when an unload cancelled it",
+  "seam_rule": "grep -n 'self._spawn(' custom_components/heatpump_optimizer/debugger.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h5_self_tests.py",
+   "value": 0,
+   "note": "quiet: the tests end before the reload"
+  },
+  "proposed_fix_scope": "debugger.async_setup_debugger: run _async_finish for a final collection with no self-tests",
+  "files": [
+   "custom_components/heatpump_optimizer/debugger.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-restart",
+  "report_dir": "dev/audit/rounds/round13/D1/s1",
+  "judge_batch": {
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h5_self_tests.py",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h5_self_tests.py --perturb",
+   "metric": "reload_lost",
+   "tolerance": "exact"
+  }
+ },
+ {
+  "id": "D1-s1-71",
+  "scope": "D1-s1",
+  "step": "D1.M4",
+  "title": "_sysid_step_off_loop overwrites concurrent experiment mutations after off-loop await",
+  "severity": "medium",
+  "claim": "coordinator._sysid_step_off_loop unconditionally runs vars(experiment).update(state) after awaiting _await_off_loop, overwriting concurrent stand_down(), restore_state(), and follow_plant() mutations made during the await.",
+  "mechanism": "coordinator.py:1525-1526 deep-copies experiment into step_detached off-loop and then replaces every attribute on the live experiment object from the returned snapshot with vars(experiment).update(state), discarding any in-flight mutation to phase, active, result, last_run, probe_missed, or _slab_prior.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_sysid_clobber.py",
+   "harness_path": "dev/audit/rounds/round13/D1/s1-twin/m4_sysid_clobber.py",
+   "value": 3,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64, 4 vCPU, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container, count metric contention-immune; provisional timing/load1 (deliberate_thread_cpu=0.0031 s)",
+   "tolerance": "exact",
+   "load1": 1.56,
+   "thread_factor": 1.291
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.coordinator:_sysid_step_off_loop",
+  "perturbation": {
+   "change": "HPO_PERTURB=1 guards post-await writeback so vars(experiment).update(state) is skipped when experiment state diverged during the await",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of mid-await stand_down(), restore_state(), and follow_plant() mutations overwritten by vars(experiment).update(state).",
+  "phenomenon_property": "State committed to a live SystemIdentification instance after an off-loop await must never revert a concurrent mutation (stand_down, restore_state, follow_plant) that landed while the await was suspended.",
+  "seam_rule": "python3 tools/audit/enumerate.py d1-solve-state",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_sysid_clobber.py",
+   "value": 1,
+   "note": "null_control_active=1: without concurrent mutation, the off-loop step still completes and advances the experiment normally."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_sysid_clobber.py (stand_down_clobbered=1, restore_state_clobbered=1, follow_plant_clobbered=1, clobbered_mutations=3).",
+   "Run PYTHONPATH=tests/hastub HPO_PERTURB=1 python3 dev/audit/rounds/round13/D1/s1-twin/m4_sysid_clobber.py (clobbered_mutations=0)."
+  ],
+  "proposed_fix_scope": "Track a monotonic generation/epoch counter on SystemIdentification bumped by mutators (stand_down, restore_state, follow_plant, etc.) and skip or reject writeback in coordinator._sysid_step_off_loop when the epoch changed across the await (or serialize mutations under a lock).",
+  "files": [
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/sysid.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-restore-race",
+  "report_dir": "dev/audit/rounds/round13/D1/s1-twin",
+  "judge_batch": {
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_sysid_clobber.py",
+   "perturb": "PYTHONPATH=tests/hastub HPO_PERTURB=1 python3 dev/audit/rounds/round13/D1/s1-twin/m4_sysid_clobber.py",
+   "metric": "clobbered_mutations",
+   "tolerance": "exact"
+  }
+ },
+ {
+  "id": "D1-s1-72",
+  "scope": "D1-s1",
+  "step": "D1.M4",
+  "title": "room_record._refresh passes live mutable History across executor boundary",
+  "severity": "high",
+  "claim": "room_record._refresh passes the live mutable History object across the executor boundary without snapshotting, causing ValueError on concurrent drop_ahead() and caching post-mutation output under a stale pre-mutation key on concurrent note().",
+  "mechanism": "room_record.py:118-120 computes key from rec.history.times and awaits run_report(rec.history), which coordinator.py:3850 dispatches to zone_learning.group_identifiability_report via _await_off_loop. When the event loop mutates rec.history during execution, drop_ahead() shrinks arrays mid-computation (ValueError: operands could not be broadcast together with shapes (672,) (672,) (11,) (672,)) and note() causes the post-mutation result (pairs=200) to be cached under the pre-mutation key (200, 29480610).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_room_history_race.py",
+   "harness_path": "dev/audit/rounds/round13/D1/s1-twin/m4_room_history_race.py",
+   "value": 2,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64, 4 vCPU, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container, count metric contention-immune; provisional timing/load1 (deliberate_thread_cpu=0.0050 s)",
+   "tolerance": "exact",
+   "load1": 1.52,
+   "thread_factor": 1.384
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.room_record:_refresh",
+  "perturbation": {
+   "change": "HPO_PERTURB=1 passes copy.deepcopy(rec.history) to run_report and skips caching when the live history key changed during the await",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of exceptions or stale-key cache commits under concurrent History mutation (drop_ahead and note) during off-loop group_identifiability_report.",
+  "phenomenon_property": "An off-loop computation reading room_record History must execute on an isolated snapshot and must only populate rec.cached under the key corresponding to the exact snapshot it read.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_room_history_race.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_room_history_race.py",
+   "value": 199,
+   "note": "null_control_pairs=199: without concurrent mutation, the report completes cleanly with matching pair count."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_room_history_race.py (drop_ahead_race_failure=1, note_stale_key_failure=1, race_failures=2).",
+   "Run PYTHONPATH=tests/hastub HPO_PERTURB=1 python3 dev/audit/rounds/round13/D1/s1-twin/m4_room_history_race.py (race_failures=0)."
+  ],
+  "proposed_fix_scope": "Snapshot rec.history (or its immutable arrays) before dispatching run_report in room_record._refresh, and only commit rec.cached if the live key still matches the snapshot key after the await.",
+  "files": [
+   "custom_components/heatpump_optimizer/room_record.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D1/s1-twin",
+  "judge_batch": {
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_room_history_race.py",
+   "perturb": "PYTHONPATH=tests/hastub HPO_PERTURB=1 python3 dev/audit/rounds/round13/D1/s1-twin/m4_room_history_race.py",
+   "metric": "race_failures",
+   "tolerance": "exact"
+  }
+ },
+ {
+  "id": "D1-s1-73",
+  "scope": "D1-s1",
+  "step": "D1.M4",
+  "title": "prepare/experiment/tail/sysid awaits lack released and mode_superseded re-checks",
+  "severity": "high",
+  "claim": "SolvePipeline._plan_and_commit, coordinator._run_system_identification, and solve_gate.end_solve re-check released() and mode_superseded() only after run_solver, so MODE_OFF or release landing during prepare(), experiment(), tail(), or _sysid_step_off_loop still builds/actuates/adopts and clears trailing refresh.",
+  "mechanism": "solve_pipeline.py:170-175 guards only run_solver (resembles D1-s1-02 and N-dropped-refresh, on different awaits). prepare() (line 163), experiment() (line 184), tail() (line 185), and _run_system_identification's _sysid_step_off_loop await (coordinator.py:7909-7927) have no post-await released() or mode_superseded() check; async_set_mode(MODE_OFF, refresh=True) during experiment() or tail() still actuates heat_pump_on=True under mode=off, and solve_gate.end_solve (solve_gate.py:302-307) sets gate.trailing=False, dropping the refresh.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_post_solve_mode_and_unload.py",
+   "harness_path": "dev/audit/rounds/round13/D1/s1-twin/m4_post_solve_mode_and_unload.py",
+   "value": 4,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64, 4 vCPU, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container, count metric contention-immune; provisional timing/load1",
+   "tolerance": "exact",
+   "load1": 1.4,
+   "thread_factor": 1.084
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.solve_pipeline:SolvePipeline._plan_and_commit",
+  "perturbation": {
+   "change": "HPO_PERTURB=1 adds released()/mode_superseded() re-checks after prepare(), experiment(), tail(), and _sysid_step_off_loop and stops end_solve from clearing trailing when a fixed-mode refresh was queued during those awaits",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of unguarded post-await seams (prepare, experiment, tail, sysid adopt) where release or MODE_OFF still acts or drops trailing refresh.",
+  "phenomenon_property": "After every await in SolvePipeline._plan_and_commit and _run_system_identification, entry release or a superseding mode write must stop further build, adopt, or actuation and must not clear a trailing refresh queued for the new mode.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_post_solve_mode_and_unload.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_post_solve_mode_and_unload.py",
+   "value": 0,
+   "note": "d1_s1_02_run_solver_auto_on_off=0: at the already-guarded run_solver seam, AUTO->OFF produced mode=off with hp_on=False and power=0.0."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_post_solve_mode_and_unload.py (seam_prepare=1, seam_experiment_actuate=1, seam_experiment_trailing_dropped=1, seam_tail_actuate=1, seam_sysid_adopt=1, unguarded_seams=4).",
+   "Run PYTHONPATH=tests/hastub HPO_PERTURB=1 python3 dev/audit/rounds/round13/D1/s1-twin/m4_post_solve_mode_and_unload.py (unguarded_seams=0)."
+  ],
+  "proposed_fix_scope": "Re-check released() and mode_superseded() after prepare(), experiment(), tail(), and _sysid_step_off_loop; preserve gate.trailing in solve_gate.end_solve when the queued refresh matches the current superseding mode rather than clearing it unconditionally.",
+  "files": [
+   "custom_components/heatpump_optimizer/solve_pipeline.py",
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/solve_gate.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D1/s1-twin",
+  "judge_batch": {
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_post_solve_mode_and_unload.py",
+   "perturb": "PYTHONPATH=tests/hastub HPO_PERTURB=1 python3 dev/audit/rounds/round13/D1/s1-twin/m4_post_solve_mode_and_unload.py",
+   "metric": "unguarded_seams",
+   "tolerance": "exact"
+  }
+ }
+]
