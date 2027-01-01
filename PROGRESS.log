@@ -64,3 +64,4 @@
 1798841093 HB waits for done-slow
 1798841191 HB alive
 1798841307 CKPT all gate failures fixed, rechecking harness_headers snapshot 2ee5dd749c3b
+1798841312 HB waits for done-hh
