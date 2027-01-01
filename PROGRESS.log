@@ -12,3 +12,4 @@
 1798836795 HB waits for done-base
 1798836969 HB alive
 1798837073 HB waits for done-base
+1798837302 CKPT base 399 s, head 469 s; null run (head vs itself) under way snapshot 02e355888e3a
