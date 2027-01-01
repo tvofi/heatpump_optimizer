@@ -54,6 +54,27 @@ async def async_history(
     return history, instance.schema_version
 
 
+#: How far before a span its opening state's own row is looked for: the recorder's default keep.
+REPORTED_BACK = timedelta(days=10)
+
+
+async def async_reported(
+    hass: HomeAssistant, start: datetime, end: datetime, entity_ids: Sequence[str]
+) -> dict[str, list[tuple[datetime, datetime]]]:
+    """``(written, last reported)`` of each recorded change of each entity, from well before the span.
+
+    A sensor repeating one value writes no row; the recorder keeps the time of its last report on the row
+    it has. :func:`async_history` cannot give it: ``get_significant_states`` leaves the column out.
+    """
+    def read() -> dict[str, list[tuple[datetime, datetime]]]:
+        return {
+            entity_id: [(state.last_updated, state.last_reported) for state in recorder_history.state_changes_during_period(
+                hass, start - REPORTED_BACK, end, entity_id, no_attributes=True, include_start_time_state=False,
+            ).get(entity_id, [])]
+            for entity_id in entity_ids}
+    return await get_instance(hass).async_add_executor_job(read)
+
+
 def _steps(states: Sequence[Any], grid: np.ndarray) -> list[Any]:
     """The state standing at each grid instant; None before the first."""
     stamps = np.array([state.last_updated.timestamp() for state in states])

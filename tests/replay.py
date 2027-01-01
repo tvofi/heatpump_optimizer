@@ -127,6 +127,7 @@ import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "tests" / "replay"
@@ -204,7 +205,8 @@ def inv_finite(records: list[dict]) -> list[str]:
     return out
 
 
-def inv_unit(records: list[dict], table: dict) -> list[str]:
+def inv_unit(records: list[dict], table: dict, currency: str | None = None) -> list[str]:
+    """Each unit is one its device class allows; money is in ``currency``, the install's."""
     out = []
     for rec in records:
         dc = rec.get("device_class")
@@ -213,8 +215,8 @@ def inv_unit(records: list[dict], table: dict) -> list[str]:
         allowed = table.get(str(dc))
         if str(dc) == "monetary":
             unit = rec.get("unit")
-            if unit is not None and not (isinstance(unit, str) and len(unit) == 3):
-                out.append(f"{rec['entity_id']}: monetary unit {unit!r}")
+            if unit is not None and unit != currency:
+                out.append(f"{rec['entity_id']}: monetary unit {unit!r} on an install in {currency!r}")
             continue
         if allowed is None:
             if not rec["entity_id"].startswith("binary_sensor."):
@@ -301,6 +303,15 @@ def _is(a: object, b: float, tol: float = 1e-9) -> bool:
 SETPOINT_KEYS: dict[str, tuple[str, ...]] = {
     "valve_target_recommendation": ("max_temperature",),
 }
+
+
+def reading_c(value: float, unit: object) -> float:
+    """A reading as the integration publishes it: a temperature in °C whatever unit its
+    sensor reports (D14-s3-04), anything else as it is."""
+    from heatpump_optimizer.inputs import normalize_temperature_c
+
+    converted = None if unit is None else normalize_temperature_c(value, unit)
+    return value if converted is None else converted
 
 
 def inv_no_default(records: list[dict], defaults: list[float], readings: list[float],
@@ -446,6 +457,10 @@ def frozen_offenders(
         same = next((c for eid, c in (held or {}).items() if pkey.startswith(eid + ".")), set())
         for ikey, ivals in inputs.items():
             both = [(p, i) for p, i in zip(pvals, ivals) if p is not None and i is not None]
+            # A number that never moved all window is a mirror only if it is a reading
+            # the input gave: a setting that lies near the usual price is its own (D15-s2-06).
+            if len({p for p, _ in both}) == 1 and not any(abs(p - i) < 1e-9 for p, i in both):
+                continue
             matched = [i for p, i in both if abs(p - i) <= MIRROR_TOL]
             # Two distinct NON-ZERO matched values at least: a published 0.0
             # beside an input idling at 0.0 is a coincidence of zeros, not a
@@ -464,6 +479,29 @@ def frozen_offenders(
                     out.append(f"{pkey} stayed {p1} at cycle {k} while {ikey} "
                                f"moved {i0} -> {i1}")
                     break
+    return out
+
+
+#: How far the booked energy or cost may lie from the recorded meter's own integral.
+BOOKED_SHARE, BOOKED_ABS = 0.01, 0.02
+BOOKED = {"energy": "sensor.heat_pump_optimizer_lifetime_total_energy.state",
+          "cost": "sensor.heat_pump_optimizer_lifetime_cost_total_heating.state"}
+
+
+def booked_offenders(published: dict[str, list[float | None]],
+                     recorded: dict[str, float | None]) -> list[str]:
+    """What the lifetime counters gained from the first cycle to the last, against what
+    the recorded meter and price give over the same time (D14-s3-03). A figure the
+    recording does not give (``None``) is not judged."""
+    out = []
+    for name, label in BOOKED.items():
+        held = [v for v in published.get(label) or () if v is not None]
+        want = recorded.get(name)
+        if want is None or not held:
+            continue
+        gained = held[-1] - held[0]
+        if abs(gained - want) > max(BOOKED_ABS, BOOKED_SHARE * abs(want)):
+            out.append(f"{name}: booked {gained:.3f}, the recorded meter gives {want:.3f}")
     return out
 
 
@@ -1537,6 +1575,10 @@ def controls() -> list[tuple[str, bool, str]]:
                    rec(device_class="temperature_delta", unit="°C", state=1.0),
                    rec(entity_id="binary_sensor.heat", device_class="heat", unit=None, state=True)],
                   table))
+    money = [rec(device_class="monetary", unit=unit, state=1.0) for unit in ("SEK", "XYZ", "EUR")]
+    wrong = inv_unit(money, table, "EUR")
+    pair("unit:money_in_another_currency", wrong if len(wrong) == 2 else [],
+         inv_unit([money[2], rec(device_class="monetary", state=1.0)], table, "EUR"))
     pair("state_class",
          inv_state_class([rec(device_class="monetary", state_class="measurement", state=1.0)]),
          inv_state_class([rec(device_class="monetary", state_class="total", state=1.0),
@@ -1553,6 +1595,19 @@ def controls() -> list[tuple[str, bool, str]]:
     pair("no_default",
          inv_no_default([rec(device_class="temperature", state=22.0)], defaults, [20.4]),
          inv_no_default([rec(device_class="temperature", state=21.0)], defaults, [21.0]))
+    # 41.0 and 71.6 °F are 5.0 and 22.0 °C, both defaults and both read.
+    published = [rec(device_class="temperature", state=v) for v in (5.0, 22.0)]
+    fahrenheit = [41.0, 71.6]
+    pair("no_default:a_reading_in_fahrenheit",
+         inv_no_default(published, defaults, [reading_c(v, "°C") for v in fahrenheit]),
+         inv_no_default(published, defaults, [reading_c(v, "°F") for v in fahrenheit]))
+    kept = [reading_c(41.0, unit) for unit in ("%", None)]
+    res.append(("control:no_default:another_unit_is_kept", kept == [41.0, 41.0], str(kept)))
+    counters = {BOOKED["energy"]: [1.0, None, 3.0], BOOKED["cost"]: [0.0, 1.0, 1.15]}
+    pair("booked", booked_offenders(counters, {"energy": 2.0, "cost": 1.2}),
+         booked_offenders(counters, {"energy": 2.0, "cost": 1.15})
+         + booked_offenders(counters, {"energy": None, "cost": None})
+         + booked_offenders({}, {"energy": 2.0, "cost": 1.2}))
     # A setpoint sensor at the value its config option holds is no default; the
     # same value on a reading, or the setpoint at a default the config does not
     # hold, still is (install-away.json: max_temperature 21.0).
@@ -1598,6 +1653,12 @@ def controls() -> list[tuple[str, bool, str]]:
          frozen_offenders({"sensor.out": [1.0, 3.0, 1.0, 3.0, 3.0]}, inp),
          frozen_offenders({"sensor.out": [1.0, 3.0, 1.0, 3.0, 2.0]}, inp)
          + frozen_offenders({"sensor.zero": [0.0] * 5}, {"sensor.idle": [0.0] * 4 + [2.0]}))
+    # A fixed setting near the usual price is no frozen mirror; a number stuck from the
+    # first cycle on the reading it was given is one.
+    near = {"sensor.in": [0.97, 1.02, 0.98, 1.03, 1.6]}
+    pair("not_frozen:a_setting_near_the_price",
+         frozen_offenders({"sensor.out": [0.97] * 5}, {"sensor.in": [0.97, 0.99, 0.98, 0.96, 1.6]}),
+         frozen_offenders({"sensor.setting": [1.0] * 5}, near))
     # One non-zero value met once beside idle zeros (install-away.json,
     # prediction_accuracy.power_ratio against heat_pump_power) is no mirror; a
     # value that tracked the input at two non-zero values and then stuck is.
@@ -3466,6 +3527,15 @@ class Recording:
                 break
         return chosen
 
+    def changes(self, entity_ids, since: datetime, until: datetime) -> list[tuple]:
+        """``(entity_id, row)`` of every row written in ``(since, until]``, oldest first."""
+        return sorted(((eid, row) for eid in entity_ids for row in self.rows.get(eid, ())
+                       if since < row[0] <= until), key=lambda item: item[1][0])
+
+    def newest(self) -> datetime | None:
+        """When the last row of any entity was written: the recording knows nothing after it."""
+        return max((rows[-1][0] for rows in self.rows.values() if rows), default=None)
+
     def after(self, entity_id: str, t: datetime):
         """The rows from the one in force at ``t`` onwards."""
         rows = self.rows.get(entity_id, [])
@@ -3551,6 +3621,74 @@ class InProcessWorker:
         threading.Thread(target=write, daemon=True).start()
 
 
+#: How long (wall time) a replayed install's spawned work may take to finish.
+SETTLE_S = 20.0
+
+
+class Loop:
+    """The loop a replayed install runs on, laid over ``harness.FakeHass``: a spawned
+    coroutine is a real task of it, so the caller's ``add_done_callback`` and
+    ``cancel`` are ``asyncio.Task``'s own. None is closed unrun (D14-s3-78).
+
+    The task starts at the loop's next turn. Upstream starts it at once, and a
+    store's load then waits for its disk read; the stub's never waits, so a start
+    at once would run the whole load inside the coordinator's constructor."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.runner = asyncio.Runner()
+        self.names: list[str] = []
+        self.failed: list[str] = []
+        self._live: set[asyncio.Task] = set()
+
+    def async_create_task(self, coro, name=None, eager_start=True):
+        task = self.runner.get_loop().create_task(coro, name=name)
+        self.names.append(getattr(coro, "__qualname__", repr(coro)))
+        self._live.add(task)
+        return task
+
+    def run(self, coro):
+        """``coro``'s result; what it spawned has ended by the next :meth:`settle`."""
+        return self.runner.run(coro)
+
+    async def _ended(self) -> None:
+        from homeassistant.util import dt as dt_util
+
+        deadline = time.monotonic() + SETTLE_S
+        while self._live:
+            done, _ = await asyncio.wait(self._live, timeout=max(0.0, deadline - time.monotonic()))
+            for task in done or set(self._live):
+                self._live.discard(task)
+                name = f"{dt_util.utcnow().isoformat()} {getattr(task.get_coro(), '__qualname__', task)}"
+                if not done:
+                    task.cancel()
+                    self.failed.append(f"{name}: still running after {SETTLE_S:g} s")
+                elif not task.cancelled() and (err := task.exception()) is not None:
+                    self.failed.append(f"{name}: {type(err).__name__}: {err}")
+
+    def settle(self) -> None:
+        """Run every spawned task to its end, and what those spawn, as an idle loop does."""
+        if self._live:
+            self.run(self._ended())
+
+    def fire(self, entity_id: str, old, new) -> None:
+        """A state change as the state-change tracker delivers it: every listener of
+        ``entity_id``, then the work they spawned."""
+        from types import SimpleNamespace
+
+        event = SimpleNamespace(data={"entity_id": entity_id, "old_state": old, "new_state": new})
+
+        async def call() -> None:
+            for entity_ids, action in list(getattr(self, "state_listeners", ())):
+                if entity_id in ([entity_ids] if isinstance(entity_ids, str) else entity_ids):
+                    result = action(event)
+                    if asyncio.iscoroutine(result):
+                        self.async_create_task(result)
+
+        self.run(call())
+        self.settle()
+
+
 def _spin(clock, seconds: float) -> None:
     """The perturbation: burn ``seconds`` more of ``clock`` on this thread."""
     began = clock()
@@ -3587,20 +3725,22 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     from stress import reference_solve  # first: it pins BLAS threads before numpy loads
     from homeassistant.util import dt as dt_util
     from homeassistant.helpers.update_coordinator import UpdateFailed
-    from harness import EndedTask, FakeEntry, FakeHass, FakeState
+    from harness import FakeEntry, FakeHass, FakeState
     import heatpump_optimizer as integration
     from heatpump_optimizer import const
     from heatpump_optimizer import coordinator as cm
+    import home_download
 
     fixture = json.loads(path.read_text())
+    # The home's own zone, whoever calls: a tool run from a shell carries none (D15-s3-04).
+    dt_util.DEFAULT_TIME_ZONE = ZoneInfo(fixture.get("time_zone") or "UTC")
     rec = Recording(fixture["states"])
-    entry_data = dict(fixture["entry"]["data"])
-    entry_options = dict(fixture["entry"]["options"])
-    config = {**entry_data, **entry_options}
+    recorded = fixture["entry"]
+    entry = FakeEntry(data=recorded["data"], options=recorded["options"])
+    entry.version = recorded.get("version") or entry.version
+    entry.minor_version = recorded.get("minor_version") or entry.minor_version
     start = _ts(fixture["window"]["start"])
     end = _ts(fixture["window"]["end"])
-    step = timedelta(minutes=step_minutes or int(
-        config.get(const.CONF_OPTIMIZATION_INTERVAL, const.DEFAULT_OPTIMIZATION_INTERVAL)))
 
     worker = InProcessWorker()
     cm._ensure_worker = lambda: worker
@@ -3612,21 +3752,16 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
         probe = install_replay.Probe(cm)
     plan = None
 
-    class RestoringHass(FakeHass):
-        """``FakeHass`` that keeps the session restore a coordinator spawns -- the
-        stored away override and boosts a reload's new entry reads back -- for
-        ``set_up`` to run once the constructor has returned, as Home Assistant's
-        loop runs the task after it; every other spawn is closed as before."""
+    class ReplayHass(Loop, FakeHass):
+        """The install's hass."""
 
-        restores: list = []
-
-        def async_create_task(self, coro, name=None, eager_start=None):
-            if getattr(coro, "__name__", "") != "restore_session":
-                return super().async_create_task(coro)
-            self.restores.append(coro)
-            return EndedTask()
-
-    hass = RestoringHass()
+    hass = ReplayHass()
+    # Home Assistant migrates an older release's entry before it sets it up.
+    if not hass.run(integration.async_migrate_entry(hass, entry)):
+        raise RuntimeError("the recorded entry is from a newer release than this tree's")
+    config = {**entry.data, **entry.options}
+    step = timedelta(minutes=step_minutes or int(
+        config.get(const.CONF_OPTIMIZATION_INTERVAL, const.DEFAULT_OPTIMIZATION_INTERVAL)))
     # Executor jobs run inline on this thread in the double, so the loop
     # thread's own work is the cycle's thread CPU less theirs.
     _EXEC_CPU[0] = 0.0
@@ -3665,16 +3800,13 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     if weather_id:
         hass.services.async_register("weather", "get_forecasts", forecasts)
 
-    entry = FakeEntry(data=entry_data, options=entry_options)
     price_series = fixture.get("price_series_entity")
 
-    def set_up(**kwargs):
+    async def build(**kwargs):
         """The coordinator and its entities, as ``async_setup_entry`` builds them;
         a reload passes ``skip_first_solve`` and the last publish as the handover."""
         coord = cm.HeatPumpOptimizerCoordinator(hass, entry, **kwargs)
         entry.runtime_data = coord
-        while hass.restores:
-            asyncio.run(hass.restores.pop(0))
 
         async def no_solar_fetch() -> None:
             # A fixture records no irradiance, and the lane opens no socket: an
@@ -3685,6 +3817,12 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
         from heatpump_optimizer.price_model import entity_priced
 
         if not entity_priced(config):
+            # Past the recording's last row nothing is known of the price: a step there takes
+            # what the home was told (``issued_prices``) or stays unknown, as it was to the
+            # home, and the integration fills it with its own model (D15-s3-74).
+            known_until = max(filter(None, (rec.newest(), end)))
+            issued = {_ts(at): price for at, price in fixture.get("issued_prices") or ()}
+
             async def recorded_prices() -> None:
                 now = dt_util.now()
                 day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -3694,8 +3832,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
                 # spring gap's four quarters and folds the autumn hour onto one.
                 t = dt_util.as_utc(day0)
                 while t < day0 + timedelta(days=span):
-                    row = rec.at(price_series, t) if price_series else None
-                    value = _num(row[1]) if row else None
+                    row = rec.at(price_series, t) if price_series and t < known_until else None
+                    value = _num(row[1]) if row else issued.get(t)
                     if value is not None:
                         rows.append({"total": value, "starts_at": dt_util.as_local(t).isoformat(),
                                      "level": "NORMAL"})
@@ -3709,10 +3847,15 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
         entities: list = []
         for platform in integration.PLATFORM_LIST:
             module = importlib.import_module(f"heatpump_optimizer.{str(platform)}")
-            asyncio.run(module.async_setup_entry(hass, entry, entities.extend))
+            await module.async_setup_entry(hass, entry, entities.extend)
         return coord, entities
 
-    coord, entities = set_up()
+    def set_up(**kwargs):
+        """``build``, then what it spawned (the store loads, the session restore) to its end."""
+        built = hass.run(build(**kwargs))
+        hass.settle()
+        return built
+
 
     table = units_table()
     defaults = thermal_defaults()
@@ -3729,6 +3872,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     # stamps read in its zone would otherwise step by wall time and skip the
     # autumn day's repeated hour.
     t = dt_util.as_utc(start)
+    dt_util.freeze(t)  # setup runs at the window's start, as the install's did
+    coord, entities = set_up()
     started = time.monotonic()
     reference_solve()  # scipy's first-call costs, thrown away as stress.py does
     ref_cpu = [reference_solve()[1] for _ in range(3)]
@@ -3744,17 +3889,33 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     reloads = list((fixture.get("controls") or {}).get("reloads") or [])
     cold_restarts = cold_restarts_in_window(
         (fixture.get("controls") or {}).get("cold_restarts") or [], start, end)
+    # The interval open at a restart or a reload is booked by neither coordinator.
+    kept_apart = bool(reloads or cold_restarts)
     away_seen: list[dict] = []
     cold_seen: list[dict] = []
+    last: datetime | None = None  # the cycle before
+
+    def deliver(since: datetime, until: datetime) -> None:
+        """Each change recorded in ``(since, until]``, at its own instant, to who listens (D14-s3-03)."""
+        for entity_id, (at, state, attrs, _reported) in rec.changes(fixture["inputs"], since, until):
+            dt_util.freeze(at)
+            new = FakeState(state, last_updated=at, attributes=attrs)
+            old = hass.states.get(entity_id)
+            hass.states.set(entity_id, new)
+            hass.fire(entity_id, old, new)
+
     commanded: str | None = None  # the return time while the owner's command holds away
     while t < end:
+        if last is not None:
+            deliver(last, t)
+        last = t
         dt_util.freeze(t)
         while away_events and _ts(away_events[0][0]) <= t:
             # The owner's command, as the away switch and return-time entity give it.
             _when, active, returns = away_events.pop(0)
             commanded = returns if active else None
-            asyncio.run(coord.async_set_away(active=active, return_time=returns, refresh=False)
-                        if active else coord.async_set_away(active=False, refresh=False))
+            hass.run(coord.async_set_away(active=active, return_time=returns, refresh=False)
+                     if active else coord.async_set_away(active=False, refresh=False))
         while reloads and _ts(reloads[0]) <= t:
             # The integration reloaded in process (an options save): the unload
             # hands the last publish to the new entry, which publishes it first.
@@ -3762,7 +3923,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             coord, entities = set_up(skip_first_solve=True, reload_handover=coord.data)
             # Setup's first refresh publishes without solving; the cycle's own
             # update below is the background solve setup schedules after it.
-            coord.data = asyncio.run(coord._async_update_data())
+            coord.data = hass.run(coord._async_update_data())
         readings: list[float] = []
         for entity_id in fixture["inputs"]:
             row = rec.at(entity_id, t)
@@ -3776,7 +3937,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             inp_series.setdefault(entity_id, [None] * cycles)
             inp_series[entity_id].append(v)
             if v is not None:
-                readings.append(v)
+                readings.append(reading_c(v, attrs.get("unit_of_measurement")))
         for series in inp_series.values():
             if len(series) < cycles + 1:
                 series.append(None)
@@ -3786,7 +3947,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             # below is the background solve setup schedules after it.
             cold_restarts.pop(0)
             coord, entities = set_up(skip_first_solve=True, reload_handover=None)
-            first = asyncio.run(coord._async_update_data())
+            first = hass.run(coord._async_update_data())
             coord.data = first
             cold_seen.append({
                 "t": t.isoformat(),
@@ -3808,7 +3969,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
         began_thread, exec_before = time.thread_time(), _EXEC_CPU[0]
         injected_before = _INJECTED_CPU[0]
         try:
-            data = asyncio.run(coord._async_update_data())
+            data = hass.run(coord._async_update_data())
             coord.data = data
             coord.last_update_success = True
         except Exception as err:  # noqa: BLE001 - a raise is the observation
@@ -3843,7 +4004,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             ref_cpu.append(reference_solve()[1])
             loop_ref_cpu.append(reference_loop())
         results["finite"] += inv_finite(records)
-        results["unit"] += inv_unit(records, table)
+        results["unit"] += inv_unit(records, table, coord.currency)
         results["state_class"] += inv_state_class(records)
         results["no_default"] += inv_no_default(records, defaults, readings, config)
         results["agreement"] += [f"{t.isoformat()} {o}" for o in
@@ -3863,10 +4024,18 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             if len(series) < cycles + 1:
                 series.append(None)
         cycles += 1
+        hass.settle()
         t += step
+    hass.runner.close()
     dt_util.freeze(None)
     ref_cpu += [reference_solve()[1] for _ in range(3)]
     loop_ref_cpu += [reference_loop() for _ in range(3)]
+    results["spawned"] = hass.failed
+    gave = dict(zip(BOOKED, home_download.metered(
+        {**fixture, "entry": {"data": config}}, dt_util.as_utc(start), last))) if cycles else {}
+    if config.get(const.CONF_PV_ENABLED):
+        gave["cost"] = None  # the sun's share of a run is not in its meter
+    results["booked"] = [] if kept_apart else booked_offenders(pub_series, gave)
     results["state_class"] += total_increasing_offenders(pub_series, total_increasing_ids)
     results["not_frozen"] = frozen_offenders(pub_series, inp_series, unturned(record_keys))
     results["away"] = away_offenders(
@@ -3881,8 +4050,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     results["cycle_cost"] = uncovered_files(traced)
     measured = {} if probe is None else {
         "plan": plan, "read": sorted(probe.read),
-        "held": {k: getattr(probe.solved[-1], k, probe.solved[-1].raw.get(k))
-                 for k in config} if probe.solved else {}}
+        "config": config,
+        "held": install_replay.held(probe.solved[-1], config) if probe.solved else {}}
     return {**measured, "fixture": path.name, "cycles": cycles, "entities": len(entities),
             "cost": {**figures, **share, "timed": len(cycle_cpu), "traced": len(peaks),
                      "ref_ms": ref_ms,
@@ -3891,6 +4060,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             "results": {k: v[:12] + ([f"... {len(v) - 12} more"] if len(v) > 12 else [])
                         for k, v in results.items()},
             "counts": {k: len(v) for k, v in results.items()},
+            "spawned": len(hass.names),
             "away": away_seen,
             "cold_restarts": cold_seen,
             # In the window, after its last cycle: no cycle was left to replay them at.

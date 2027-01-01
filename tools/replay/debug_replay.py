@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """Replay a debugger bundle through ``tests/replay.py:run_fixture``.
 
-``run_fixture`` constructs the coordinator against ``FakeEntry``'s default
-id ``test_entry`` and ``FakeHass.async_create_task`` closes spawned store
-loads without running them. This driver remaps the bundle's store documents
-onto that id, writes them into the HA-stub ``Store._DISK``, and runs those
-loads so the tick starts from learned state. It does not edit
-``tests/replay.py``.
+``run_fixture`` constructs the coordinator against ``FakeEntry``'s default id
+``test_entry`` and runs its store loads. This driver writes the bundle's store
+documents into the HA-stub ``Store._DISK`` under that id, their entity ids renamed
+to the replay half's (``home_download.seed_documents``), so the first cycle starts
+from what the home had learned. ``learners_restarted`` names the configuration keys
+whose learner still belongs to another sensor and starts again. Local times are the
+home's own: ``run_fixture`` takes the document's ``time_zone``.
+
+A home that fetches its own prices replays on the prices its price sensor recorded
+and, past the recording's end, on those its own solves were issued
+(``issued_forecasts``); ``price_steps_issued`` counts them. Later steps are unknown
+to the replay as they were to the home.
 
     PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_replay.py --bundle B.json
     PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_replay.py --fixture F.json --start ISO --end ISO
@@ -38,7 +44,6 @@ stores, as it always was, and prints how late they are.
 from __future__ import annotations
 
 import argparse
-import asyncio
 import copy
 import json
 import os
@@ -60,16 +65,12 @@ for _p in (ROOT / "tests" / "hastub", ROOT / "tests", ROOT / "custom_components"
         sys.path.insert(0, s)
 
 import debug_ingest  # noqa: E402
+import home_download  # noqa: E402
 
 DOMAIN = "heatpump_optimizer"
+#: The invariants a replay is judged on; ``agreement`` is printed, never a failure.
+JUDGED = ("finite", "unit", "no_default", "agreement", "cycle", "spawned", "booked")
 REPLAY_ENTRY_ID = "test_entry"  # tests/harness.py FakeEntry default
-LOAD_NAMES = frozenset({
-    "async_load_profile", "async_load_draws", "async_load",
-    "_async_load_thermal_learning", "_async_load_price_model",
-    "_async_load_accuracy", "_async_load_energy_totals",
-    "_async_load_ledger", "_async_load_snapshots",
-    "_async_load_manual_plan", "restore_session",
-})
 # The pre-study's single agreement offender: first-day 23:00 UTC on the
 # synthetic week (debugger-prestudy.md section 5).
 OFFENDER_INSTANT = "2026-01-15T23:00:00+00:00"
@@ -149,31 +150,6 @@ def seed_for(bundle: dict, start: datetime, end: datetime, cut: bool) -> tuple[d
     return stores, lines, cut and late
 
 
-def enable_store_loads() -> object:
-    """Run spawned store-load coroutines that ``FakeHass`` would close."""
-    import harness
-    original = harness.FakeHass.async_create_task
-
-    def async_create_task(self, coro):
-        name = getattr(getattr(coro, "cr_code", None), "co_name", "")
-        if name in LOAD_NAMES:
-            try:
-                asyncio.get_running_loop()
-            except RuntimeError:
-                asyncio.run(coro)
-                return None
-            return asyncio.create_task(coro)
-        return original(self, coro)
-
-    harness.FakeHass.async_create_task = async_create_task
-    return original
-
-
-def restore_store_loads(original) -> None:
-    import harness
-    harness.FakeHass.async_create_task = original
-
-
 def _carry_attrs(rows: list) -> list:
     """Replay needs the attributes in force, not the sparse export deltas."""
     last = None
@@ -219,12 +195,9 @@ def _attrs_in_force(rows: list, minutes: list[datetime]) -> list:
 def trace_document(bundle: dict) -> dict:
     """The replay half's document with each traced input rebuilt from the trace."""
     from heatpump_optimizer import debugger
-    skeleton = bundle.get("replay")
-    if not isinstance(skeleton, dict) or not isinstance(skeleton.get("entry"), dict):
-        raise SystemExit("REFUSED: no replay half to map the trace's columns through; "
-                         "its entry is the only key from a column to its entity")
-    entry = skeleton["entry"]
-    columns = debugger.trace_columns({**(entry.get("data") or {}), **(entry.get("options") or {})})
+    # Its entry is the only key from a column to its entity.
+    skeleton = home_download.replay_half(bundle)
+    columns = debugger.trace_columns(home_download.config_of(skeleton))
     decoded = debug_ingest.decode_trace(bundle.get("trace") or [])
     if not decoded["minutes"]:
         raise SystemExit("REFUSED: the bundle carries no trace minute")
@@ -253,17 +226,11 @@ def trace_document(bundle: dict) -> dict:
 def run_seeded(replay_doc: dict, stores: dict | None = None,
                step_minutes: int | None = None) -> dict:
     import replay as replay_mod
-    original = enable_store_loads() if stores else None
-    try:
-        if stores:
-            seed_stores(stores)
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "fixture.json"
-            path.write_text(json.dumps(replay_doc))
-            return replay_mod.run_fixture(path, step_minutes, None)
-    finally:
-        if original is not None:
-            restore_store_loads(original)
+    seed_stores(stores or {})
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "fixture.json"
+        path.write_text(json.dumps(replay_doc))
+        return replay_mod.run_fixture(path, step_minutes, None)
 
 
 def offender_window(replay_doc: dict, instant: str = OFFENDER_INSTANT,
@@ -340,7 +307,7 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
 
         def seeded(doc, given, _step):
             seen.append((doc["window"], given))
-            return {"cycles": 1, "counts": counts or {}, "cold_restarts": [], "cold_restarts_not_replayed": []}
+            return {"cycles": 1, "counts": {**dict.fromkeys(JUDGED, 0), **(counts or {})}, "cold_restarts": [], "cold_restarts_not_replayed": []}
 
         with mock.patch.object(debug_ingest, "load_bundle", lambda _path: bundle), \
                 mock.patch.dict(globals(), run_seeded=seeded), contextlib.redirect_stdout(out):
@@ -525,9 +492,12 @@ def main(argv: list[str] | None = None) -> int:
                         help="replay the bundle's minute trace, not its replay half")
     args = parser.parse_args(argv)
     bundle: dict = {}
+    restarted: list[str] = []
     if args.bundle:
         bundle = debug_ingest.load_bundle(args.bundle)
-        replay_doc = trace_document(bundle) if args.trace else bundle.get("replay") or {}
+        bundle["stores"], restarted = home_download.seed_documents(bundle)
+        replay_doc = {**(trace_document(bundle) if args.trace else home_download.replay_half(bundle)),
+                      "issued_prices": home_download.issued_prices(bundle)}
     elif args.fixture:
         replay_doc = json.loads(args.fixture.read_text())
     else:
@@ -542,10 +512,13 @@ def main(argv: list[str] | None = None) -> int:
     first, last = (datetime.fromisoformat(replay_doc["window"][edge]) for edge in ("start", "end"))
     stores, seed_lines, void = seed_for(bundle, first, held[1], cut=first > held[0] or last < held[1])
     verdict = run_seeded(replay_doc, stores or None, args.step_minutes)
-    counts = verdict.get("counts") or {}
-    print(f"RESULT cycles={verdict.get('cycles')} unit=count")
-    for name in ("finite", "unit", "no_default", "agreement", "cycle"):
-        print(f"RESULT {name}={counts.get(name, 0)} unit=count")
+    counts, cycles = verdict["counts"], verdict["cycles"]
+    print(f"RESULT cycles={cycles} unit=count")
+    for name in JUDGED:
+        print(f"RESULT {name}={counts[name]} unit=count")
+    print(f"RESULT time_zone={replay_doc.get('time_zone') or 'not recorded, replayed in UTC'} unit=identifier")
+    print(f"RESULT price_steps_issued={len(replay_doc.get('issued_prices') or ())} unit=count")
+    print(f"RESULT learners_restarted={','.join(restarted) or 'none'} unit=identifier")
     for line in cold_restart_lines(verdict):
         print(line)
     for line in seed_lines:
@@ -553,9 +526,10 @@ def main(argv: list[str] | None = None) -> int:
     offenders = (verdict.get("results") or {}).get("agreement") or []
     for line in offenders[:8]:
         print(f"RESULT agreement_line={line}")
-    failed = any(counts.get(k) for k in ("finite", "unit", "no_default", "cycle"))
+    # No cycle replayed is nothing judged, never a pass.
+    failed = not cycles or any(counts[name] for name in JUDGED if name != "agreement")
     print(f"RESULT smoke_verdict={'void' if void else 'fail' if failed else 'pass'} unit=verdict")
-    return 0
+    return 1 if failed and not void else 0
 
 
 if __name__ == "__main__":

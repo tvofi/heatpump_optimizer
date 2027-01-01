@@ -151,9 +151,9 @@ def diagnose_record(
             record["realised"],
             record["actual"],
         )
+        if report is not None:
+            report["interval_end"] = record["when"]
     except Exception as err:  # noqa: BLE001 - never break ops for insight
         _LOGGER.debug("Interval diagnosis failed: %s", err)
         return None
-    if report is not None:
-        report["interval_end"] = record["when"]
     return report
