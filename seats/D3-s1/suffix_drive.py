@@ -12,7 +12,8 @@ RUN     PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1/suffix_dr
         mutant can hide another in a group, so a candidate is confirmed on its own (disk_confirm.py).
         --reach FILE (fork_drive.py trace) names what the section reaches: every group forks at its start.
         --each-section (with --group and --reach) walks the whole script, every group forked at a section's start
-        and ended at its end; --done FILES: cells and kills other drives already hold are not driven again.
+        and ended at its end (--pairs JSON {section: {ids, until}}: only these, a fork ending green once the
+        checks named in `until`, those that went red on disk for the whole group, have all passed); --done FILES: cells and kills other drives already hold are not driven again.
         a second start skips the mutants OUT.jsonl already holds.
 BASE    9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, Linux, 4 cores
 HOOKS   the functions of custom_components/heatpump_optimizer/*.py (fork_drive.py:Mutator), in this process and,
@@ -97,7 +98,7 @@ def trace(script, out, section):
     json.dump({"rc": rc, "steps": rep}, open(out, "w")); os._exit(0)
 
 
-def drain(k, end, ids, sec, a, inv, mu, ns, st, live, rec):
+def drain(k, end, ids, sec, a, inv, mu, ns, st, live, rec, until=None):
     """Group testing at one fork point, statements k to end: returns (forks, whether the null control held)."""
     bad = set()
     def where(i):
@@ -111,7 +112,7 @@ def drain(k, end, ids, sec, a, inv, mu, ns, st, live, rec):
             g.append(i) if g else gs.append([i])
         return gs
     def child_group(k, g):
-        os.setsid(); signal.signal(signal.SIGTERM, signal.SIG_DFL); quiet(); gc.freeze(); on = []
+        os.setsid(); signal.signal(signal.SIGTERM, signal.SIG_DFL); quiet(); gc.freeze(); on, left = [], {n[:60] for n in until or ()}
         for i in g:
             s = inv[i if i >= 0 else -i - 1]
             why = mu.apply(s["file"], s["line"], s["new"] if i >= 0 else None, live)
@@ -124,6 +125,9 @@ def drain(k, end, ids, sec, a, inv, mu, ns, st, live, rec):
             os._exit(3)
         def check(nm, cond, detail="", *x, **y):
             if not cond: red(str(nm))
+            if on[0] >= 0 and until:
+                left.discard(str(nm)[:60])
+                if not left: [rec(i=i, v="lives", k=k, until=True) for i in on]; os._exit(0)
             return base(nm, cond, detail, *x, **y)
         R.check = check
         try:
@@ -165,7 +169,8 @@ def each_section(a, inv, mu):
     at = {}
     for x in spans: ks = [nodes[n.lineno, n.col_offset] for n in x.stmts]; at[min(ks)] = (x.id, max(ks) + 1)
     out = open(a.out, "a", buffering=1); ofd = out.fileno(); live, n, nb = {}, 0, []
-    want = {int(x) for x in open(a.only).read().split()}
+    pairs = json.load(open(a.pairs)) if a.pairs else None
+    want = {i for v in pairs.values() for i in v["ids"]} if pairs is not None else {int(x) for x in open(a.only).read().split()}
     need = {i: {f"{inv[i]['file'][len(P):]}:{l}" for l in mu.stmt_lines(inv[i]["file"], inv[i]["line"])} | mu.users(inv[i]["file"], inv[i]["line"]) for i in want}
     def held():
         from fork_drive import killed_in
@@ -182,13 +187,14 @@ def each_section(a, inv, mu):
     for k, c in enumerate(st):
         if k in at:
             u, end = at[k]; uu = f"{a.script}::{u}"; dead, cells, badu = held()
-            ids = sorted(i for i in want - dead if u in R and need[i] & R[u][1] and (uu, i) not in cells)
+            ids = sorted(i for i in (want if pairs is None else set(pairs.get(u, {"ids": ()})["ids"])) - dead if (pairs is not None or u in R and need[i] & R[u][1]) and (uu, i) not in cells)
             if ids and uu not in badu:
                 def rec(**q): os.write(ofd, (json.dumps(dict(u=uu, **q)) + "\n").encode())
                 gc.collect(); live.clear(); live.update(mu.live()); t = time.time()
-                f, ok = drain(k, end, ids, R[u][0], a, inv, mu, ns, st, live, rec); n += f
+                f, ok = drain(k, end, ids, R[u][0] if u in R else 60, a, inv, mu, ns, st, live, rec, (pairs or {}).get(u, {}).get("until")); n += f
                 if not ok: nb.append(u)
                 os.write(so, f"{time.time() - t:.0f} s, {len(ids)} mutants, {f} forks, {u[:70]}\n".encode())
+        if pairs is not None and not any(j > k and at[j][0] in pairs for j in at) and k not in at: break
         quiet(a.out + ".parent.log")
         try: exec(c, ns)
         except SystemExit: break
@@ -198,7 +204,7 @@ def each_section(a, inv, mu):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("script"); ap.add_argument("inv"); ap.add_argument("out")
-    ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--only"); ap.add_argument("--at-import", action="store_true"); ap.add_argument("--section"); ap.add_argument("--group", type=int, default=1); ap.add_argument("--reach"); ap.add_argument("--each-section", action="store_true"); ap.add_argument("--done", nargs="*", default=[]); a = ap.parse_args()
+    ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--only"); ap.add_argument("--at-import", action="store_true"); ap.add_argument("--section"); ap.add_argument("--group", type=int, default=1); ap.add_argument("--reach"); ap.add_argument("--each-section", action="store_true"); ap.add_argument("--pairs"); ap.add_argument("--done", nargs="*", default=[]); a = ap.parse_args()
     inv = json.load(open(a.inv)); mu = Mutator(); name = os.path.basename(a.script)[:-3]; rf = a.out + (".sec-" + "".join(c for c in a.section if c.isalnum())[:40] if a.section else "") + ".reach.json"
     if a.each_section: return each_section(a, inv, mu)
     if not a.reach and not os.path.exists(rf):
