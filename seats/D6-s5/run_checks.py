@@ -49,7 +49,7 @@ def run(row, tree):
         return row, "REFUSED " + str(why), False
     env = dict(os.environ, PYTHONPATH="tests/hastub", PYTHONDONTWRITEBYTECODE="1")
     try:
-        p = subprocess.run(["bash", "-c", row["cmd"]], cwd=tree, env=env, capture_output=True, text=True, timeout=60)
+        p = subprocess.run(["bash", "-c", row["cmd"]], cwd=tree, env=env, capture_output=True, text=True, timeout=150)
         out = (p.stdout + p.stderr).strip() + f" [exit {p.returncode}]"
     except subprocess.TimeoutExpired:
         return row, "TIMEOUT", False

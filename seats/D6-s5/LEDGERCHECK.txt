@@ -1,0 +1,61 @@
+RESULT units=4225
+RESULT rows=4110
+RESULT claims=3323
+RESULT false=242
+RESULT stale=17
+RESULT true=2677
+RESULT unverifiable=387
+RESULT unrowed=115
+RESULT orphan=0
+RESULT malformed=0
+   unrowed dev/programme/RULINGS.md#02134d9f38
+   unrowed dev/programme/RULINGS.md#118a9a066f
+   unrowed dev/programme/RULINGS.md#21a2d6a106
+   unrowed dev/programme/RULINGS.md#288566a28b
+   unrowed dev/programme/RULINGS.md#3d1abe4655
+   unrowed dev/programme/RULINGS.md#4659478944
+   unrowed dev/programme/RULINGS.md#492cf939d9
+   unrowed dev/programme/RULINGS.md#4a92f58f43
+   unrowed dev/programme/RULINGS.md#5112298b52
+   unrowed dev/programme/RULINGS.md#56c6100e1a
+   unrowed dev/programme/RULINGS.md#65062974fe
+   unrowed dev/programme/RULINGS.md#6b39bb00f2
+   unrowed dev/programme/RULINGS.md#6be5d20c63
+   unrowed dev/programme/RULINGS.md#6cfa96e10f
+   unrowed dev/programme/RULINGS.md#71a98f6caf
+   unrowed dev/programme/RULINGS.md#746496e1be
+   unrowed dev/programme/RULINGS.md#979c29e498
+   unrowed dev/programme/RULINGS.md#9aba3961ca
+   unrowed dev/programme/RULINGS.md#a8abf3d5d8
+   unrowed dev/programme/RULINGS.md#aca484b0ce
+   unrowed dev/programme/RULINGS.md#b10ac10e11
+   unrowed dev/programme/RULINGS.md#b64138cd9e
+   unrowed dev/programme/RULINGS.md#c9dc3ba8a5
+   unrowed dev/programme/RULINGS.md#d50a9c7bc3
+   unrowed dev/programme/RULINGS.md#d9658ff9f8
+   unrowed dev/programme/RULINGS.md#d9d0aaa1ad
+   unrowed dev/programme/RULINGS.md#f06a47d51f
+   unrowed dev/programme/RULINGS.md#f25f5db6d4
+   unrowed dev/programme/RULINGS.md#f9ddb5c34f
+   unrowed dev/programme/RULINGS.md#fa2e21b2ab
+   unrowed docs/setup.md#01ea188b27
+   unrowed docs/setup.md#02e5376b7b
+   unrowed docs/setup.md#05cdebd4bd
+   unrowed docs/setup.md#0d1281c65b
+   unrowed docs/setup.md#1141bbe156
+   unrowed docs/setup.md#146ed09386
+   unrowed docs/setup.md#17b31a2674
+   unrowed docs/setup.md#1a971daaee
+   unrowed docs/setup.md#21327cf314
+   unrowed docs/setup.md#262491d4e4
+   unrowed docs/setup.md#28ec7935ea
+   unrowed docs/setup.md#2fe64d9627
+   unrowed docs/setup.md#33d0a6ed10
+   unrowed docs/setup.md#34e7ba0df0
+   unrowed docs/setup.md#376845ef7f
+   unrowed docs/setup.md#388677a30b
+   unrowed docs/setup.md#389b6a310f
+   unrowed docs/setup.md#3e2372c903
+   unrowed docs/setup.md#3f26ab0f6b
+   unrowed docs/setup.md#40035f7215
+RESULT plant_refused=1 planted_units=1 in .claude/skills/steward/SKILL.md
