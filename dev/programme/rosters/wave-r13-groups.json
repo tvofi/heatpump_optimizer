@@ -5060,7 +5060,7 @@
    "brief": "F8: one mechanical closing date; before the fix phase's first date.",
    "carry": [],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
@@ -11423,7 +11423,7 @@
    "reviewerModel": "opus",
    "gates_finders": false,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
