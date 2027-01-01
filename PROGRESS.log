@@ -4,3 +4,4 @@
 1798776413 CKPT fault reproduced, merge-tree done
 1798776442 HB waits for done-null
 1798776478 HB waits for done-scripts
+1798776763 HB waits for done-scripts
