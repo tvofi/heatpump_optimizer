@@ -315,6 +315,11 @@ def _flow_range_levels(obj_spec: Mapping[str, Any]) -> dict[str, dict[str, Any]]
     return out
 
 
+def combi_store_of(kind: object) -> str:
+    """How a tank of this ``COMBI_TANK_PRESETS`` kind is stored: a tank in a tank is its own way, every other kind is layered."""
+    return const.COMBI_STORE_TANK_IN_TANK if kind == const.COMBI_STORE_TANK_IN_TANK else const.COMBI_STORE_LAYERED
+
+
 def row_to_config(
     row: Mapping[str, str], obj_spec: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -343,7 +348,7 @@ def row_to_config(
             continue
         val = row[axis]
         for key in const_names:
-            cfg[key] = val
+            cfg[key] = combi_store_of(val) if key == const.CONF_COMBI_STORE else val
 
     # Continuous flow-range axes sourced from objective.json.
     ranges = _flow_range_levels(obj_spec)
@@ -546,14 +551,21 @@ COMBI_PLANTS: dict[str, dict[str, Any]] = {
 }
 
 
+def combi_row_not_one_store(row: Mapping[str, str], params: ThermalParameters) -> str | None:
+    """Why a row that names a combi tank is not run as one, or ``None``: with hot water, a real store and no wood coil it is one store."""
+    able = params.dhw_enabled and params.buffer_is_store and not params.dhw_coil_active
+    if "combi_tank" not in row or not able or params.one_store:
+        return None
+    return f"combi_row_run_as_two_tanks:{row['combi_tank']}"
+
+
 def two_tanks(cfg: Mapping[str, Any]) -> dict[str, Any]:
     """``cfg``'s combi store as the two ordinary tanks it is planned as: its buffer and potable litres split between them, one loss rate."""
     volume = float(cfg[const.CONF_BUFFER_TANK_VOLUME]) + float(cfg.get(const.CONF_COMBI_POTABLE_VOLUME_L, const.DEFAULT_COMBI_POTABLE_VOLUME_L))
     rate = cfg.get("buffer_cooling_rate") or default_buffer_cooling_rate(volume)
-    kind = cfg.get(const.CONF_DHW_COMBI_TANK_TYPE)
     return {
         **cfg,
-        const.CONF_COMBI_STORE: const.COMBI_STORE_TANK_IN_TANK if kind == const.COMBI_STORE_TANK_IN_TANK else const.COMBI_STORE_LAYERED,
+        const.CONF_COMBI_STORE: combi_store_of(cfg.get(const.CONF_DHW_COMBI_TANK_TYPE)),
         const.CONF_DHW_TANK_VOLUME: const.COMBI_UPPER_SHARE * volume,
         const.CONF_BUFFER_TANK_VOLUME: (1.0 - const.COMBI_UPPER_SHARE) * volume,
         "buffer_cooling_rate": rate,
@@ -663,6 +675,8 @@ def execute_row(
     ec = entry_config.EntryConfig.from_mapping(merged)
     params = ThermalParameters.from_config(merged)
     fee_obj = grid_fee.GridFeeSchedule.from_config(merged)
+    if (why := combi_row_not_one_store(row, params)) is not None:
+        return False, why, False
     preset = presets.preset_from_config(merged, merged)
     derived = presets.derive(preset)
     if not all(isinstance(v, (int, float)) and math.isfinite(float(v)) for v in derived.values() if isinstance(v, (int, float))):
@@ -1563,7 +1577,7 @@ def run_self_test() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="All-pairs generality matrix runner.")
-    parser.add_argument("--all", action="store_true", help="Run with full 24h/15m optimizer horizon.")
+    parser.add_argument("--all", action="store_true", help=f"Run each row over {FULL_HORIZON_H:g} h in steps of {FULL_STEP_MIN} min.")
     parser.add_argument("--houses", action="store_true", help="Build and summarize accepted whole houses.")
     parser.add_argument("--emit-houses", type=Path, help="Write whole-house JSON summary to PATH.")
     parser.add_argument("--emit-ledger", type=Path, help="Write full level+pair TSV witness ledger.")
