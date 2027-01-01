@@ -377,10 +377,10 @@ carry	R13-INTAKE-R12-RESIDUE#72	gov-tools	live	R12-CLASS-CLOSE-GOV	Class enumera
 carry	R13-INTAKE-R12-RESIDUE#73	gov-tools	live	R12-CLASS-CLOSE-GOV	Class enumerator counts not read after issue closed
 carry	R13-INTAKE-R12-RESIDUE#74	gov-tools	live	R12-CLASS-CLOSE-GOV	Class enumerator counts not read after issue closed
 carry	R13-INTAKE-R12-RESIDUE#75	cycle	live	R13-SEAM-LIFECYCLE	Next-room prediction made during experiment
-carry	R13-INTAKE-R12-RESIDUE#76	gov-tests	live	R12-CLASS-CLOSE-GOV	Matrix settings not built by coordinator's function
+carry	R13-INTAKE-R12-RESIDUE#76	gov-tests	live	R13-CHECKS-SAY-RED	Matrix settings not built by coordinator's function
 carry	R13-INTAKE-R12-RESIDUE#77	gov-tools	live	R12-CLASS-CLOSE-GOV	Why-now matrix has no hot-water run
 carry	R13-INTAKE-R12-RESIDUE#78	plant	live	R13-SEAM-LEARN-EVIDENCE	COP slope default 0 against text's 0.05 to 0.15
-carry	R13-INTAKE-R12-RESIDUE#79	gov-tests	live	R12-CLASS-CLOSE-GOV	No test lives a plan on a colder day
+carry	R13-INTAKE-R12-RESIDUE#79	gov-tests	live	R13-CHECKS-SAY-RED	No test lives a plan on a colder day
 carry	R13-INTAKE-R12-RESIDUE#80	gov-tools	live	R12-CLASS-CLOSE-GOV	Class issues need enumerator reading, repair or closing
 carry	R13-INTAKE-R12-RESIDUE#81	gov-tools	live	R12-CLASS-CLOSE-GOV	Merge train main mirror never built
 carry	R13-INTAKE-R12-RESIDUE#82	plant	live	R13-SEAM-LEARN-EVIDENCE	Two live-bundle figures still unmeasured
@@ -394,9 +394,9 @@ carry	R13-INTAKE-R12-RESIDUE#89	gov-tools	live	R12-CLASS-CLOSE-GOV	Body check or
 carry	R13-INTAKE-R12-RESIDUE#90	gov-tools	live	R12-CLASS-CLOSE-GOV	Body check or red-check rule not shared
 carry	R13-INTAKE-R12-RESIDUE#91	solver	live	R13-SEAM-OBJECTIVE	Hot-water LP uses single secant
 carry	R13-INTAKE-R12-RESIDUE#92	plant	live	R13-SEAM-LEARN-EVIDENCE	Learns from unconfirmed self-modulating readings
-carry	R13-INTAKE-R12-RESIDUE#93	gov-tests	live	R12-CLASS-CLOSE-GOV	Defrost-flag check misses a copied flag
+carry	R13-INTAKE-R12-RESIDUE#93	gov-tests	live	R13-CHECKS-SAY-RED	Defrost-flag check misses a copied flag
 carry	R13-INTAKE-R12-RESIDUE#94	plant	live	R13-SEAM-LEARN-EVIDENCE	House learner accepts nothing with resting draw
-carry	R13-INTAKE-R12-RESIDUE#95	gov-tests	live	R12-CLASS-CLOSE-GOV	throwaway_git lacks how-to-test sentence
+carry	R13-INTAKE-R12-RESIDUE#95	gov-tests	live	R13-CHECKS-SAY-RED	throwaway_git lacks how-to-test sentence
 carry	R13-INTAKE-R12-RESIDUE#96	ci	live	R13-OWNER-CI-TIME	Field census trigger never decided
 carry	R13-INTAKE-R12-RESIDUE#97	gov-tools	live	R12-CLASS-CLOSE-GOV	Seat tool gap; build or refuse
 carry	R13-INTAKE-R12-RESIDUE#98	ci	live	R13-OWNER-CI-TIME	Decision card P9 parts unbuilt, undecided
@@ -418,26 +418,26 @@ carry	R13-INTAKE-R12-RESIDUE#113	text-package	live	R12-TEXT-comments-production	
 carry	R13-INTAKE-R12-RESIDUE#114	text-package	live	R12-TEXT-comments-production	Production comments contradict code
 carry	R13-INTAKE-R12-RESIDUE#115	text-package	live	R12-TEXT-comments-production	Long comment sentences (issue #4389)
 carry	R13-INTAKE-R12-RESIDUE#116	text-card	live	R12-TEXT-comments-production	Machine-grade card text (issue #4527)
-carry	R13-INTAKE-R12-RESIDUE#117	gov-tests	live	R12-CLASS-CLOSE-GOV	Per-row before and after of setup matrix not found
-carry	R13-INTAKE-R12-RESIDUE#118	gov-tests	live	R12-CLASS-CLOSE-GOV	No test runs flow-saved zone groups through coordinator
-carry	R13-INTAKE-R12-RESIDUE#119	gov-tests	live	R12-CLASS-CLOSE-GOV	Zone-group rows missing from D12 matrix
+carry	R13-INTAKE-R12-RESIDUE#117	gov-tests	live	R13-CHECKS-SAY-RED	Per-row before and after of setup matrix not found
+carry	R13-INTAKE-R12-RESIDUE#118	gov-tests	live	R13-CHECKS-SAY-RED	No test runs flow-saved zone groups through coordinator
+carry	R13-INTAKE-R12-RESIDUE#119	gov-tests	live	R13-CHECKS-SAY-RED	Zone-group rows missing from D12 matrix
 carry	R13-INTAKE-R12-RESIDUE#120	gov-policy	live	R13-POLICY-standin	Stateless-docs rulings: move superseded pages
 carry	R13-INTAKE-R12-RESIDUE#121	gov-tests	joins		D9-s3-74: slow hot-water step passes stress
-carry	R13-INTAKE-R12-RESIDUE#122	gov-tests	live	R12-CLASS-CLOSE-GOV	Named mutation or swap check still missing
-carry	R13-INTAKE-R12-RESIDUE#123	gov-tests	live	R12-CLASS-CLOSE-GOV	Cycle-lane house ruling not landed
-carry	R13-INTAKE-R12-RESIDUE#124	gov-tests	live	R12-CLASS-CLOSE-GOV	Named mutation or swap check still missing
-carry	R13-INTAKE-R12-RESIDUE#125	gov-tests	live	R12-CLASS-CLOSE-GOV	D3-s3-04 and -05 have no text
-carry	R13-INTAKE-R12-RESIDUE#126	gov-tests	live	R12-CLASS-CLOSE-GOV	Unjudged test leads to read
-carry	R13-INTAKE-R12-RESIDUE#127	gov-tests	live	R12-CLASS-CLOSE-GOV	Cycle memory floor passes a doubled leak
-carry	R13-INTAKE-R12-RESIDUE#128	gov-tests	live	R12-CLASS-CLOSE-GOV	Service double differs from Home Assistant on unavailable entities
+carry	R13-INTAKE-R12-RESIDUE#122	gov-tests	live	R13-CHECKS-SAY-RED	Named mutation or swap check still missing
+carry	R13-INTAKE-R12-RESIDUE#123	gov-tests	live	R13-CHECKS-SAY-RED	Cycle-lane house ruling not landed
+carry	R13-INTAKE-R12-RESIDUE#124	gov-tests	live	R13-CHECKS-SAY-RED	Named mutation or swap check still missing
+carry	R13-INTAKE-R12-RESIDUE#125	gov-tests	live	R13-CHECKS-SAY-RED	D3-s3-04 and -05 have no text
+carry	R13-INTAKE-R12-RESIDUE#126	gov-tests	live	R13-CHECKS-SAY-RED	Unjudged test leads to read
+carry	R13-INTAKE-R12-RESIDUE#127	gov-tests	live	R13-CHECKS-SAY-RED	Cycle memory floor passes a doubled leak
+carry	R13-INTAKE-R12-RESIDUE#128	gov-tests	live	R13-CHECKS-SAY-RED	Service double differs from Home Assistant on unavailable entities
 carry	R13-INTAKE-R12-RESIDUE#129	gov-tools	live	R12-CLASS-CLOSE-GOV	Architecture scorer misses a form
 carry	R13-INTAKE-R12-RESIDUE#130	gov-tools	joins		D7-s3-11: dead code counted live by ratchet
 carry	R13-INTAKE-R12-RESIDUE#131	gov-tools	live	R12-CLASS-CLOSE-GOV	Architecture scorer misses a form
 carry	R13-INTAKE-R12-RESIDUE#132	gov-tools	live	R12-CLASS-CLOSE-GOV	Scorer still misses update spellings (issue #4677)
 carry	R13-INTAKE-R12-RESIDUE#133	gov-tools	live	R12-CLASS-CLOSE-GOV	Architecture scorer misses a form
 carry	R13-INTAKE-R12-RESIDUE#134	cycle	live	R13-SEAM-LIFECYCLE	One silent error handler shape open
-carry	R13-INTAKE-R12-RESIDUE#135	gov-tests	live	R12-CLASS-CLOSE-GOV	Named mutation or swap check still missing
-carry	R13-INTAKE-R12-RESIDUE#136	gov-tests	live	R12-CLASS-CLOSE-GOV	Proposal: nightly traceback count includes dumps
+carry	R13-INTAKE-R12-RESIDUE#135	gov-tests	live	R13-CHECKS-SAY-RED	Named mutation or swap check still missing
+carry	R13-INTAKE-R12-RESIDUE#136	gov-tests	live	R13-CHECKS-SAY-RED	Proposal: nightly traceback count includes dumps
 carry	R13-INTAKE-R12-RESIDUE#137	gov-tools	joins		D15-s3-71: regret oracle rejects or misreads real downloads
 carry	R13-INTAKE-R12-RESIDUE#138	gov-tools	live	R12-CLASS-CLOSE-GOV	Audit harness broken or budget straddling
 carry	R13-INTAKE-R12-RESIDUE#139	gov-tools	live	R12-CLASS-CLOSE-GOV	Friction or instrument finding left open
@@ -472,8 +472,8 @@ carry	R13-INTAKE-R12-RESIDUE#167	actuation	live	R13-SEAM-STEP-PASS	Power loop ma
 carry	R13-INTAKE-R12-RESIDUE#168	actuation	live	R13-SEAM-STEP-PASS	Power loop case or test still owed
 carry	R13-INTAKE-R12-RESIDUE#169	actuation	live	R13-SEAM-STEP-PASS	Power loop case or test still owed
 carry	R13-INTAKE-R12-RESIDUE#170	plant	live	R13-SEAM-LEARN-EVIDENCE	Valve shift false reading without pump entity
-carry	R13-INTAKE-R12-RESIDUE#171	gov-tests	live	R12-CLASS-CLOSE-GOV	Setup-outcome reader hides lost or uncovered rows
-carry	R13-INTAKE-R12-RESIDUE#172	gov-tests	live	R12-CLASS-CLOSE-GOV	Setup-outcome reader hides lost or uncovered rows
+carry	R13-INTAKE-R12-RESIDUE#171	gov-tests	live	R13-CHECKS-SAY-RED	Setup-outcome reader hides lost or uncovered rows
+carry	R13-INTAKE-R12-RESIDUE#172	gov-tests	live	R13-CHECKS-SAY-RED	Setup-outcome reader hides lost or uncovered rows
 carry	R13-INTAKE-R12-RESIDUE#173	plant	live	R13-SEAM-LEARN-EVIDENCE	Removed SIMPLIFY-P11 code still on main
 carry	R13-INTAKE-R12-RESIDUE#174	actuation	live	R13-SEAM-STEP-PASS	Three postponed circulation parts: plan or refuse
 carry	R13-INTAKE-R12-RESIDUE#175	actuation	live	R13-SEAM-STEP-PASS	Two power-loop leads not carried over
@@ -482,9 +482,9 @@ carry	R13-INTAKE-R12-RESIDUE#177	solver	live	R13-SEAM-OBJECTIVE	Away hot water d
 carry	R13-INTAKE-R12-RESIDUE#178	cycle	live	R13-SEAM-LIFECYCLE	Accepted trade of expired-forecast repair
 carry	R13-INTAKE-R12-RESIDUE#179	cycle	live	R13-SEAM-LIFECYCLE	Accepted trade of expired-forecast repair
 carry	R13-INTAKE-R12-RESIDUE#180	cycle	live	R13-SEAM-LIFECYCLE	Accepted trade of expired-forecast repair
-carry	R13-INTAKE-R12-RESIDUE#181	gov-tests	live	R12-CLASS-CLOSE-GOV	Swap case E lacks re-record step
-carry	R13-INTAKE-R12-RESIDUE#182	gov-tests	live	R12-CLASS-CLOSE-GOV	Service double differs from Home Assistant on unavailable entities
-carry	R13-INTAKE-R12-RESIDUE#183	gov-tests	live	R12-CLASS-CLOSE-GOV	Service double differs from Home Assistant on unavailable entities
+carry	R13-INTAKE-R12-RESIDUE#181	gov-tests	live	R13-CHECKS-SAY-RED	Swap case E lacks re-record step
+carry	R13-INTAKE-R12-RESIDUE#182	gov-tests	live	R13-CHECKS-SAY-RED	Service double differs from Home Assistant on unavailable entities
+carry	R13-INTAKE-R12-RESIDUE#183	gov-tests	live	R13-CHECKS-SAY-RED	Service double differs from Home Assistant on unavailable entities
 carry	R13-ARCHITECT-PLAN#0	surface	live	R13-SETTINGS-TABLE	Plan must order R13-HA-DEPS first
 carry	R13-OWNER-CI-TIME#0	ci	live	R13-OWNER-CI-TIME	Open round 13 group carry
 carry	R13-OWNER-CI-TIME#1	ci	live	R13-OWNER-CI-TIME	Rows per diff in minutes; whole set nightly
@@ -722,7 +722,7 @@ carry	late-review-carries.md:6	plant	live	R13-SEAM-LEARN-EVIDENCE	Five removals 
 carry	late-review-carries.md:7	text-docs	live	R13-TEXT-DOCS	Two zone sentences
 carry	late-review-carries.md:8	surface	obsolete		Assistant pre-fill leaves with the assistant
 carry	late-review-carries.md:9	surface	live	R13-SETTINGS-TABLE	Emptied number returns after refused form
-carry	late-review-carries.md:10	gov-tests	live	R12-CLASS-CLOSE-GOV	Two-zone plan_view variant fails; CI never runs it
+carry	late-review-carries.md:10	gov-tests	live	R13-CHECKS-SAY-RED	Two-zone plan_view variant fails; CI never runs it
 carry	late-review-carries.md:13	plant	obsolete		Due before the v12.0.0 tag via late repairs
 carry	late-review-carries.md:14	nzone	live	R13-ONE-ENGINE-END	Two-emitter floor stays at nameplate
 carry	late-review-carries.md:15	gov-tools	live	R12-CLASS-CLOSE-GOV	Ratchet counted blank lines as savings
@@ -732,18 +732,18 @@ carry	late-review-carries.md:20	text-card	live	R12-TEXT-comments-production	Card
 carry	late-review-carries.md:25	cycle	obsolete		Optional small items for late repairs
 carry	late-review-carries.md:26	gov-tools	live	R12-CLASS-CLOSE-GOV	Slow-device harness names missing attributes
 carry	late-review-carries.md:27	text-docs	joins		Issue #4379: lost docs rewrite, counted as that issue
-carry	late-review-carries.md:28	gov-tests	live	R12-CLASS-CLOSE-GOV	27 guard pins gone; ask why
+carry	late-review-carries.md:28	gov-tests	live	R13-CHECKS-SAY-RED	27 guard pins gone; ask why
 carry	late-review-carries.md:31	card	live	R13-CARD-HOUSE	Refused download leads nowhere for non-admins
 carry	late-review-carries.md:32	card	live	R13-CARD-HOUSE	iPhone download fix unproven on a phone
 carry	late-review-carries.md:33	text-tests	live	R12-TEXT-comments-tests	requirements-ci comment out of date
 carry	late-review-carries.md:36	plant	obsolete		Sent to late repairs; circulation group finished
-carry	late-review-carries.md:38	gov-tests	live	R12-CLASS-CLOSE-GOV	Setup-outcomes books time wrong
+carry	late-review-carries.md:38	gov-tests	live	R13-CHECKS-SAY-RED	Setup-outcomes books time wrong
 carry	late-review-carries.md:41	plant	live	R13-SEAM-LEARN-EVIDENCE	Edited tank keeps old standing loss
 carry	late-review-carries.md:42	plant	joins		Issue #4929: floor return ignored, closed; confirm at main
 carry	late-review-carries.md:43	gov-tests	obsolete		Cured by features_model patch
-carry	late-review-carries.md:46	gov-tests	live	R12-CLASS-CLOSE-GOV	No check drives escaping-exception path
+carry	late-review-carries.md:46	gov-tests	live	R13-CHECKS-SAY-RED	No check drives escaping-exception path
 carry	late-review-carries.md:47	solver	obsolete		Price note for a merge since completed
-carry	late-review-carries.md:53	gov-tests	live	R12-CLASS-CLOSE-GOV	Guard-pin check names to compare
+carry	late-review-carries.md:53	gov-tests	live	R13-CHECKS-SAY-RED	Guard-pin check names to compare
 carry	late-review-carries.md:54	solver	obsolete		Blocked a big-batch merge since shipped
 carry	late-review-carries.md:57	closeout	obsolete		Round 12 roster edit
 carry	late-review-carries.md:58	gov-tools	obsolete		Round 12 rest items moved to groups
@@ -752,7 +752,7 @@ carry	late-review-carries.md:62	gov-tests	obsolete		Review scope of a merged big
 carry	late-review-carries.md:63	gov-tests	obsolete		Review scope of a merged big batch
 carry	late-review-carries.md:64	gov-tests	obsolete		Review scope of a merged big batch
 carry	late-review-carries.md:67	gov-tests	joins		Issue #3800: service double, counted there
-carry	late-review-carries.md:68	gov-tests	live	R12-CLASS-CLOSE-GOV	Named checks missing from old branch
+carry	late-review-carries.md:68	gov-tests	live	R13-CHECKS-SAY-RED	Named checks missing from old branch
 carry	late-review-carries.md:69	gov-tools	live	R12-CLASS-CLOSE-GOV	Mutant file names text gone from main
 carry	late-review-carries.md:70	text-docs	joins		Issue #4379: lost docs rewrite, counted as that issue
 carry	late-review-carries.md:71	actuation	live	R13-SEAM-STEP-PASS	Circulation part 2: build or refuse
@@ -760,23 +760,23 @@ carry	late-review-carries.md:72	gov-tools	obsolete		Items routed into merges
 carry	late-review-carries.md:75	gov-tools	obsolete		Items routed into merges
 carry	late-review-carries.md:76	nzone	live	R13-ONE-ENGINE-END	Zone night offset ignored
 carry	late-review-carries.md:77	actuation	live	R13-SEAM-STEP-PASS	Circulation part 2: build or refuse
-carry	late-review-carries.md:78	gov-tests	live	R12-CLASS-CLOSE-GOV	Six curated houses to rewrite
+carry	late-review-carries.md:78	gov-tests	live	R13-CHECKS-SAY-RED	Six curated houses to rewrite
 carry	late-review-carries.md:79	gov-tools	live	R12-CLASS-CLOSE-GOV	Harness live mode and diagnostics items
 carry	late-review-carries.md:80	surface	obsolete		Assistant leaves this round; help page must not repeat
-carry	late-review-carries.md:81	gov-tests	live	R12-CLASS-CLOSE-GOV	Seven survivors without tests
+carry	late-review-carries.md:81	gov-tests	live	R13-CHECKS-SAY-RED	Seven survivors without tests
 carry	late-review-carries.md:84	gov-policy	obsolete		Root cause recorded; nothing else built
 carry	late-review-carries.md:85	ci	live	R13-OWNER-CI-TIME	One gate group must name script removal
 carry	late-review-carries.md:86	ci	obsolete		Refused by the cost test
 carry	late-review-carries.md:87	gov-tools	live	R12-CLASS-CLOSE-GOV	Root-cause file to classify
 carry	late-review-carries.md:90	gov-tests	obsolete		Repaired in #5030
-carry	late-review-carries.md:91	gov-tests	live	R12-CLASS-CLOSE-GOV	dead_band has no test
-carry	late-review-carries.md:92	gov-tests	live	R12-CLASS-CLOSE-GOV	Idle sub order unchecked
+carry	late-review-carries.md:91	gov-tests	live	R13-CHECKS-SAY-RED	dead_band has no test
+carry	late-review-carries.md:92	gov-tests	live	R13-CHECKS-SAY-RED	Idle sub order unchecked
 carry	late-review-carries.md:93	gov-policy	obsolete		Record for the root cause only
-carry	late-review-carries.md:96	gov-tests	live	R12-CLASS-CLOSE-GOV	Reach tracer fails open under coverage
-carry	late-review-carries.md:97	gov-tests	live	R12-CLASS-CLOSE-GOV	Reach tracer fails open under coverage
+carry	late-review-carries.md:96	gov-tests	live	R13-CHECKS-SAY-RED	Reach tracer fails open under coverage
+carry	late-review-carries.md:97	gov-tests	live	R13-CHECKS-SAY-RED	Reach tracer fails open under coverage
 carry	late-review-carries.md:100	gov-tools	live	R12-CLASS-CLOSE-GOV	Twelve self-tests red on Mac
-carry	late-review-carries.md:103	gov-tests	live	R12-CLASS-CLOSE-GOV	Deleted zone-write check
-carry	late-review-carries.md:104	gov-tests	live	R12-CLASS-CLOSE-GOV	Removed hot-water limit check
+carry	late-review-carries.md:103	gov-tests	live	R13-CHECKS-SAY-RED	Deleted zone-write check
+carry	late-review-carries.md:104	gov-tests	live	R13-CHECKS-SAY-RED	Removed hot-water limit check
 carry	late-review-carries.md:105	nzone	live	R13-ONE-ENGINE-END	ZoneActuationSlot came back
 carry	late-review-carries.md:106	nzone	obsolete		Only if the big batch missed v12.0.0
 carry	late-review-carries.md:109	combi	obsolete		Release-decision note for v12.0.0
@@ -790,12 +790,12 @@ carry	late-review-carries.md:120	gov-tools	obsolete		P14 run equal; group done a
 carry	late-review-carries.md:124	closeout	live	R13-CLOSEOUT-CLEANUP	Record line on moved disinfection work
 carry	late-review-carries.md:127	plant	live	R13-SEAM-LEARN-EVIDENCE	Valve shift false reading, as residue #170
 carry	late-review-carries.md:128	gov-tests	joins		Issue #3800: service double, counted there
-carry	late-review-carries.md:129	gov-tests	live	R12-CLASS-CLOSE-GOV	Setup matrix timeout near limit
+carry	late-review-carries.md:129	gov-tests	live	R13-CHECKS-SAY-RED	Setup matrix timeout near limit
 carry	late-review-carries.md:130	gov-tools	live	R12-CLASS-CLOSE-GOV	Wrong recorded reason for finding 54 item
 carry	late-review-carries.md:131	gov-tests	obsolete		Mutation scan of a merged batch
-carry	late-review-carries.md:158	gov-tests	live	R12-CLASS-CLOSE-GOV	HW start check passes only on stand-in value
+carry	late-review-carries.md:158	gov-tests	live	R13-CHECKS-SAY-RED	HW start check passes only on stand-in value
 carry	late-review-carries.md:159	gov-tools	obsolete		Join method for a finished merge
-carry	late-review-carries.md:160	gov-tests	live	R12-CLASS-CLOSE-GOV	Guard pins must not vanish unnamed
+carry	late-review-carries.md:160	gov-tests	live	R13-CHECKS-SAY-RED	Guard pins must not vanish unnamed
 carry	late-review-carries.md:177	closeout	obsolete		Round 12 release steps
 carry	late-review-carries.md:178	closeout	obsolete		Round 12 release steps
 carry	late-review-carries.md:179	closeout	obsolete		Round 12 closeout steps
@@ -804,18 +804,18 @@ carry	late-review-carries.md:181	gov-tests	obsolete		Structure caps of a merged 
 carry	late-review-carries.md:184	solver	obsolete		Verdict retired in a merged batch
 carry	late-review-carries.md:185	solver	live	R13-SEAM-OBJECTIVE	Softplus costs evaluations; remove or widen
 carry	late-review-carries.md:186	solver	live	R13-SEAM-OBJECTIVE	Cheaper plan reachable, shoulder tariff case
-carry	late-review-carries.md:189	gov-tests	live	R12-CLASS-CLOSE-GOV	Emitter store meter test has no pin
+carry	late-review-carries.md:189	gov-tests	live	R13-CHECKS-SAY-RED	Emitter store meter test has no pin
 carry	late-review-carries.md:190	text-strings	live	R12-TEXT-product-strings	Wood-tank probe and Danish texts wrong
 carry	late-review-carries.md:191	closeout	obsolete		Round 12 closeout moves
-carry	late-review-carries.md:192	gov-tests	live	R12-CLASS-CLOSE-GOV	List unjudged valve-hybrid scenario
+carry	late-review-carries.md:192	gov-tests	live	R13-CHECKS-SAY-RED	List unjudged valve-hybrid scenario
 carry	late-review-carries.md:195	solver	live	R13-SEAM-OBJECTIVE	Long solves or misses in wood or small stores
 carry	late-review-carries.md:196	solver	live	R13-SEAM-OBJECTIVE	Long solves or misses in wood or small stores
 carry	late-review-carries.md:197	closeout	obsolete		Release-note figures for v12.0.0
 carry	late-review-carries.md:200	solver	obsolete		Decision: stays out of v12
 carry	late-review-carries.md:201	solver	obsolete		Decision: no migration
-carry	late-review-carries.md:203	gov-tests	live	R12-CLASS-CLOSE-GOV	features_model check red on macOS arm64
+carry	late-review-carries.md:203	gov-tests	live	R13-CHECKS-SAY-RED	features_model check red on macOS arm64
 carry	late-review-carries.md:205	combi	live	R13-HOT-WATER-STEP	hold_steps dead branch
-carry	late-review-carries.md:207	gov-tests	live	R12-CLASS-CLOSE-GOV	Setup-outcomes patch to land
+carry	late-review-carries.md:207	gov-tests	live	R13-CHECKS-SAY-RED	Setup-outcomes patch to land
 carry	late-review-carries.md:209	gov-tools	live	R12-CLASS-CLOSE-GOV	prepr self-test too slow; relay retries
 carry	late-review-carries.md:210	ci	live	R13-OWNER-CI-TIME	Red governance job leaves gate green
 carry	late-review-carries.md:211	solver	live	R13-SEAM-OBJECTIVE	Step time goal not met everywhere

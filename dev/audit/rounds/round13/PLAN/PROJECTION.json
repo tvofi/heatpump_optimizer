@@ -1,18 +1,18 @@
 {
  "a": {
-  "closure": "2027-01-19T09:59:00Z",
-  "critical_path_hours": 324.97,
-  "lead_time_p50_hours": 96.12,
-  "lead_time_p90_hours": 235.17,
-  "wall_hours": 387.98
+  "closure": "2027-01-20T10:22:00Z",
+  "critical_path_hours": 305.4,
+  "lead_time_p50_hours": 105.77,
+  "lead_time_p90_hours": 256.48,
+  "wall_hours": 412.37
  },
  "b": {
-  "closure": "2027-01-18T13:40:00Z",
-  "critical_path_hours": 304.66,
+  "closure": "2027-01-19T14:03:00Z",
+  "critical_path_hours": 285.09,
   "dropped": [
    "R13-STAMP-ROUND-MAJOR"
   ],
-  "wall_hours": 367.67
+  "wall_hours": 392.05
  },
  "floor_cost": {
   "critical_path_hours": 20.31,
@@ -31,6 +31,7 @@
    "R13-CHECKS-SAY-RED": 0.0,
    "R13-CLOSEOUT-CLEANUP": 0.0,
    "R13-COP-LEARNER": 0.0,
+   "R13-EMITTER-KNOWN": 0.0,
    "R13-FINDER-RECORDS": 0.0,
    "R13-FIX-TWO-FLOOR-VALVE": 0.0,
    "R13-GATE-no-admin": 0.0,
@@ -75,7 +76,7 @@
    "R13-THERMOSTAT": 0.0,
    "R13-TIMED-WISH": 0.0
   },
-  "wall_hours": 20.31
+  "wall_hours": 20.32
  },
  "pin": {
   "caps": {
@@ -88,7 +89,7 @@
    "stamp_unit": "batches"
   },
   "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176",
-  "roster_blob": "bd2f334e91628fb9b8743848e125b777b5cd4a1d",
+  "roster_blob": "ae68faca7092426fbfdd43c15009e11ccf2ee024",
   "roster_path": "dev/audit/rounds/round13/PLAN/roster/wave-r13-groups.json",
   "start": "2027-01-03T06:00:00Z"
  },
@@ -133,6 +134,7 @@
   "R13-NZONE-VALVE-HOUSES",
   "R13-ONE-ENGINE-END",
   "R13-ONE-FACT-ONE-OWNER",
+  "R13-PAUSE",
   "R13-PRICE-SOURCES",
   "R13-REPLAY-HOME",
   "R13-SAFE-STOP",

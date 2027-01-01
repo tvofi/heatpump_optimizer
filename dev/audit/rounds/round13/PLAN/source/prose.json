@@ -1,7 +1,7 @@
 {
- "revision": 1,
+ "revision": 2,
  "base": "080843615d90567e9709fc13e88368f4169f3285",
- "short_of_target": "The sum (+26.2) is over the floor of +22.2, but the contract's spread rule is not met: duplication_copies gives 17.86 of it, 68 %, against 40 %. Everything else that is honest measures +7.34 and is estimated at +0.98 more; 13.3 is needed beside duplication_copies. Options for the owner are in PLAN.md, section 3.",
+ "short_of_target": "The sum (+26.2, before features) is over the floor of +22.2, but two rules are open. Spread: duplication_copies gives 17.86 of it, 68 % against 40 %; beside a fall from 3 to 0 the other metrics would have to give 26.8, beside 3 to 1 they would have to give 13.4, and 8.3 is planned. Admissible: reflective_writes stands at 15 on main against 13 at the baseline since the merged step-speed work; R13-SEAM-SPEED takes it back to 13. Options for the owner are in PLAN.md, section 3.",
  "spread_note": "duplication_copies 3 to 0 is two real moves in R13-SEAM-STEP-KERNEL (one step drive, one steady house), both measured on prototypes. Holding one copy back to stay under 40 % would keep a duplicated physics rule to satisfy a counter, which the plan refuses. Finding D7-s4-76 says the same of the target. The owner decides how the rule reads for this round.",
  "components": [
   {
@@ -113,7 +113,7 @@
   {
    "id": "S3",
    "quality": "robustness",
-   "scenario": "Home Assistant stops in the middle of a block: within the order's expiry the pump heats again without a person.",
+   "scenario": "Home Assistant stops in the middle of a block, in a house whose pump hangs on a timed switch: within the order's expiry the pump heats again without a person. Houses without such a switch are told that they are not covered.",
    "sensitivity": "relay timers, hold ledger",
    "tradeoff": "short-cycle limits"
   },
@@ -141,7 +141,7 @@
   {
    "id": "S7",
    "quality": "mathematical sanity",
-   "scenario": "Nothing was measured in an interval: no learner moves, whatever the plan said.",
+   "scenario": "A sensor could have seen the interval and did not: no learner moves, whatever the plan said. Where no such sensor exists, the plan's word counts as the weakest evidence.",
    "sensitivity": "attribution of one meter to two duties",
    "tradeoff": "slower learning with slow counters"
   },
@@ -176,7 +176,7 @@
   {
    "id": "S12",
    "quality": "user experience",
-   "scenario": "Someone turns the thermostat from 21 to 23 until tonight: the room moves towards it, the answer says when and what it costs, and it ends by itself after a restart too.",
+   "scenario": "Someone turns the thermostat on the card from 21 to 23 until tonight: the room moves towards it, the answer says when and what it costs, and it ends by itself after a restart too. A call from an automation that gives no end stays in force, as today.",
    "sensitivity": "floor against weight",
    "tradeoff": "cost; slow slabs"
   },
@@ -285,7 +285,7 @@
   {
    "seam": "overrides",
    "best_move": "one timed wish; a pin that answers for itself",
-   "made_in": "R13-TIMED-WISH, R13-SEAM-PINS",
+   "made_in": "R13-TIMED-WISH, R13-SEAM-PINS, R13-PAUSE",
    "left": "the manual plan's own expiry moves to the wish in round 14: it survives a restart today"
   },
   {
@@ -502,7 +502,7 @@
   },
   {
    "risk": "Features make the scored counters worse while they land: entity rows, options and card functions are what literal_clone_copies and card_clone_copies count.",
-   "check": "each pull request is admissible on its own; the settings table and the card helpers land before the features that would copy"
+   "check": "duplication_copies and params_over_10 may not rise in any pull request once their move has landed, explained or not; score.py --diff from the baseline at every release cut; the settings table and the card helpers land before the features that would copy"
   },
   {
    "risk": "About 60 product faults of medium or above are estimated unseen.",
@@ -512,7 +512,7 @@
  "release_cuts": [
   {
    "version": "v12.1.0",
-   "carries": "house card for one zone and two floors, pause and timed wishes, phone messages, help page without the old assistant, saving in parts, calendar, blueprints",
+   "carries": "house card for one zone and two floors, timed wishes with one end, phone messages, help page without the old assistant, saving in parts, calendar, blueprints",
    "needs": [
     "R13-CARD-HOUSE",
     "R13-TIMED-WISH",
@@ -520,12 +520,14 @@
     "R13-HELP-PAGE",
     "R13-HONEST-SAVING",
     "R13-SEAM-WRITE-DOOR",
-    "R13-SEAM-NOTICES"
+    "R13-SEAM-NOTICES",
+    "R13-CALENDAR-AND-SMALL",
+    "R13-BLUEPRINTS"
    ]
   },
   {
    "version": "v12.2.0",
-   "carries": "the new planning order, hot water, thermostat, sensor ranking and placement, power limit, mold guard, safe stop, zones on the card",
+   "carries": "the new planning order, hot water, thermostat, pause, sensor ranking and placement, power limit, mold guard, safe stop, zones on the card",
    "needs": [
     "R13-SEAM-OBJECTIVE",
     "R13-HOT-WATER-STEP",
@@ -534,7 +536,8 @@
     "R13-SENSOR-PLACEMENT",
     "R13-CAPS-AND-FLOORS",
     "R13-SAFE-STOP",
-    "R13-CARD-HOUSE-ZONES"
+    "R13-CARD-HOUSE-ZONES",
+    "R13-PAUSE"
    ]
   },
   {
@@ -613,28 +616,36 @@
   }
  },
  "closing": {
-  "p50": "2027-01-22",
-  "p80": "2027-01-25",
+  "p50": "2027-01-23",
+  "p80": "2027-01-26",
   "start": "2027-01-03T06:00:00Z",
-  "method": "PLAN/closing_mc.py, 1200 seeded runs over the plan's own edges, 20 slots, the weekly allowance priced at round 12's measured pace, 12 to 35 late groups",
+  "method": "closing_mc.py, 1200 seeded runs over the plan's own edges: 20 slots, three groups at once in coordinator.py, the weekly allowance priced at round 12's measured pace, design notes charged, 15 to 60 late groups, what an earlier release needs goes first",
   "allowance_no_limit": {
    "p50": "2027-01-19",
    "p80": "2027-01-21"
   },
   "allowance_half_again": {
-   "p50": "2027-01-20",
+   "p50": "2027-01-21",
    "p80": "2027-01-22"
   },
   "allowance_a_third_less": {
-   "p50": "2027-01-27",
-   "p80": "2027-01-30"
+   "p50": "2027-01-29",
+   "p80": "2027-02-03"
   },
-  "replan": "2027-01-19T09:59Z without an allowance limit and without late groups of its own",
+  "two_at_once_in_coordinator": {
+   "p50": "2027-01-26",
+   "p80": "2027-01-29"
+  },
+  "late_groups_55_to_80": {
+   "p50": "2027-01-25",
+   "p80": "2027-01-27"
+  },
+  "replan": "2027-01-20T10:22Z with two at once in coordinator.py, without an allowance limit and without late groups of its own",
   "cuts_p50": {
    "v12.1.0": "2027-01-10",
-   "v12.2.0": "2027-01-14",
-   "v12.3.0": "2027-01-16",
-   "v13.0.0": "2027-01-22"
+   "v12.2.0": "2027-01-15",
+   "v12.3.0": "2027-01-17",
+   "v13.0.0": "2027-01-23"
   }
  },
  "wrong_way": [

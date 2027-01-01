@@ -313,3 +313,87 @@ KEEP = {
 DONE_GROUPS = {"R13-ARCHITECT-PLAN": "This plan. It closes at the owner's approval and takes no time in the projection."}
 # Product groups nothing else of the product waits for: the text groups follow them.
 SEAM_OF_KEEP = "governance"
+
+
+# ---- revision 2: what the attack changed (ATTACK.md gives the reason for each line)
+BY = {g["group"]: g for g in GROUPS}
+
+
+def change(x, note="", files="", after=(), drop=(), ids=(), **k):
+    g = BY[x] if x in BY else KEEP[x]
+    if note:
+        key = "note" if x in BY else "note2"
+        g[key] = (g.get(key, "") + " " + note).strip()
+    if files:
+        g["files"] = list(dict.fromkeys(g["files"] + files.split()))
+    if after or drop:
+        g["after"] = [y for y in g.get("after") or [] if y not in drop] + [y for y in after if y not in (g.get("after") or [])]
+    if ids:
+        g["ids"] = g.get("ids", []) + list(ids)
+    g.update(k)
+
+
+def swap(x, old, new):
+    assert old in BY[x]["note"], (x, old)
+    BY[x]["note"] = BY[x]["note"].replace(old, new)
+
+
+# edges
+change("R13-NZONE-ACTUATION", "A house whose pump follows a flow set point: the room shift and the power loop touch one figure, so the loop is settled first.",
+       files="~/pump_arbiter.py ~/flow_anchor.py ~/flow_lift.py", after=["R13-SEAM-POWER-LOOP", "R13-THERMOSTAT", "R13-SEAM-HOLD-LEDGER"], drop=["R13-SEAM-STEP-PASS"])
+change("R13-NZONE-FORM", after=["R13-SEAM-STEP-PASS"])
+G("R13-PAUSE", 2, "S", "overrides", "ADR-R13-003", "~/wishes.py ~/off_restore.py ~/switch.py ~/strings.json docs/configuration.md",
+  "Pause: Off, and back at a time. Needs the hold ledger, because under Off one device that is away today leaves the others on the optimizer's values. The pump then runs by itself. Only a measured room at the house's own lowest temperature ends a pause, with a message; the frost hold by outdoor temperature never does, so nobody's service visit is interrupted.",
+  items=["idea:pause"], after=["R13-TIMED-WISH", "R13-SEAM-HOLD-LEDGER"], design="owed", kind="feature", sev="medium")
+BY["R13-PAUSE"] = GROUPS[-1]
+BY["R13-TIMED-WISH"]["items"] = [x for x in BY["R13-TIMED-WISH"]["items"] if x != "idea:pause"]
+swap("R13-TIMED-WISH", "Carries pause. ", "")
+swap("R13-TIMED-WISH", " The frost floor ends a pause.", " Away is settled at every cycle, not only as a solve is prepared.")
+change("R13-FAMILY-VIEW", after=["R13-PAUSE"])
+change("R13-THERMOSTAT", "A call without an end, as an automation makes it, keeps today's meaning: the value stays until it is changed. An end is given by the card and by the new action. Comfort mode keeps its stored target at the update.",
+       after=["R13-SEAM-SPEED", "R13-SOLVE-INPUTS"])
+change("R13-SEAM-SPEED", "Two pull requests: the valved walk first; the solve from the plan in hand and the quick solve after R13-SEAM-SOLVE-RECORD, which rewrites the same descents. The two reflective writes the merged step-speed work added to zone_physics.py go here.",
+       fitness=["reflective_writes back to 13, its value at the baseline"])
+change("R13-HYBRID-SOURCE", "The season switch says the burner may fire, not that it does: the pump still holds the tank's minimum and hygiene whenever the measured tank falls below need, and without a tank sensor the option takes no duty from the pump. D8-s1-03 may ship first, alone.",
+       files="~/dhw_planner.py ~/optimizer.py ~/pump_arbiter.py ~/coordinator.py ~/sensor.py", after=["R13-HOT-WATER-STEP", "R13-SEAM-STEP-PASS"], wave=2)
+change("R13-HONEST-SAVING", after=["R13-CARD-HELPERS"])
+change("R13-INPUT-RANKING", "The gap terms the three rankings compute become one record here, not earlier.", after=["R13-CARD-HELPERS"], metrics={"params_over_10": 0.3219},
+       fitness=["the removed rankings are deleted, not wrapped"])
+change("R13-PRICE-SOURCES", after=["R13-SETTINGS-TABLE"])
+change("R13-HELP-PAGE", "Its step that edits the form comes after R13-SETTINGS-TABLE; the others wait for nothing.")
+change("R13-MESSAGE-PATH", "Its form part comes after R13-SETTINGS-TABLE. No cold alarm from a predicted room: a house without a room sensor gets none and is told so.")
+change("R13-ALL-WELL", "A house without a room sensor reads `room not measured`, not a fault.")
+
+# findings in a better home
+change("R13-SEAM-OBJECTIVE", "The choice among several starts, the hold schedule and the best runs (D0-s1-02, D0-s1-72, D0-s2-71, D0-s2-72) belong to the one descent stage and go here. The second continuation in optimizer.py is removed here and nowhere else.",
+       ids=["D0-s1-02", "D0-s1-72", "D0-s2-71", "D0-s2-72"])
+change("R13-HOT-WATER-STEP", "The charge function also reaches the hot-water power in optimizer.py (D2-s1-72). Second control, since that function changes them: stores in layers, uniform, and tank in tank, with one and two zones, nobody misses more. Its stress rows must pass before the speed group too.",
+       files="~/optimizer.py", drop=["R13-SEAM-SPEED"])
+if "one continuation, " in BY["R13-ONE-ENGINE-END"]["note"]:
+    swap("R13-ONE-ENGINE-END", "one continuation, ", "")
+change("R13-EMITTER-KNOWN", "A return reading goes to the store of its own loop, or to none (D17-s2-01: today it warms the wrong floor's slab and the plan stops heating).",
+       files="~/emitters.py ~/slab_seed.py ~/thermal_model.py", ids=["D17-s2-01"])
+change("R13-SEAM-NOTICES", "D12-s2-78 ships first, alone: a house without hot water is offered a wrong write to the tank.", files="~/setpoint_check.py", ids=["D12-s2-78"])
+if "D12-s2-78 (one line, medium) ships first. " in BY["R13-SEAM-READINGS"]["note"]:
+    swap("R13-SEAM-READINGS", "D12-s2-78 (one line, medium) ships first. ", "")
+change("R13-SEAM-READINGS", "Later zones get their reading and its lift as the first ones do (D17-s1-03); a solar reading has an upper limit (D1-s3-75).", files="~/pv_forecast.py")
+change("R13-SEAM-STEP-PASS", "Supply reads the effective plan, and a closed run clears its on flag too: one half alone still switches on wrongly (D16-s2-72).")
+change("R13-SEAM-STEP-KERNEL", "D2-s1-71 is a change of behaviour and a commit of its own, outside the equality proof: a capped source never gives less than no source.")
+change("R13-SEAM-HOLD-LEDGER", "The frequency watchdog rests under a fault hold (D16-s3-75, a fault of its own beside D16-s3-04).", files="~/coordinator.py ~/freq_control.py")
+change("R13-SETTINGS-TABLE", "The same judge runs at setup and raises a notice, so a fault stored long ago is found too (D15-s2-80, D12-s2-02).", files="~/setup_check.py")
+change("R13-CAPS-AND-FLOORS", "The limit ends when its source goes stale. A limit under the pump's lowest level is reported, and the design decides what the rooms and the tank then get: today's solver would switch an on/off pump off for as long as it stands. The frost hold stands above it.")
+change("R13-SEAM-LEARN-EVIDENCE", "Where no sensor can see it, the plan's word stays as the weakest evidence, as the documentation promises, and gives way to the first measurement. Control: a house with an indoor sensor and nothing else still learns; hot water off is a known split.")
+change("R13-SAFE-STOP", "Covers houses with a timed switch. For a driven curve or set point without one the check row says `not covered`.")
+change("R13-CHECKS-SAY-RED", "The old untested refusals and exits (D11-s4-05, D11-s5-01, D11-s5-02) become a counted list that may only fall; the three findings close when the list refuses a rise.")
+change("R13-GATE-writer-reviewer", "No merge without a standing verdict (D11-s2-02): merge_pr.sh asks for it.")
+change("R13-ROSTER-derived-done", "The critical path is derived from open edges (D11-s2-08), in gate_priority.py.")
+change("R13-MEASURES-HONEST", "Expected readings after it: literal copies 97 to 90, attributes set in several places 70 to 74, private reach 2 to 18. Baseline, predictions and end are then read again with the corrected counters; the edit of archscore/counters.py needs the owner's word, the weights and the calibration are not touched.")
+
+# moves and clauses
+BY["R13-SEAM-SOLVE-RECORD"]["metrics"] = {"params_over_10": 0.4855}
+if " and the feeds need" in BY["R13-HUB-SPLIT"]["note"]:
+    swap("R13-HUB-SPLIT", "it opens the layers the n-zone model and the feeds need", "it ends three calls that go the wrong way, and takes 400 lines out of the hub")
+change("R13-LEARNER-LAWS", "")
+NOT_MERGED = {"D16-s3-75"}
+REASON = {x: "no self-test and no reader left: the tool is deleted, and the finding closes on the deletion" for x in ("D11-s4-02", "D11-s4-06", "D11-s5-04", "D11-s5-05")}
+RERUN = {"D2-s2-01": "the code at the baseline seems to do what the finding asks for", "D5-s3-01": "the Finnish sentence at the baseline has both figures in the right place"}

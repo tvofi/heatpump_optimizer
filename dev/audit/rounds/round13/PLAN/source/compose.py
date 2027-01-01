@@ -103,16 +103,16 @@ for i in sorted(table):
     s = survey.get(i, {})
     row = {"id": i, "dimension": i.split("-")[0], "severity": table[i]["severity"], "kind": table[i]["kind"], "class": table[i]["class"],
            "issue": int(table[i]["issue"]) if table[i]["issue"].strip().isdigit() else None, "group": homes[0]}
-    if s.get("verdict") == "merge":
-        row.update(verdict="merge", into=s["into"], reason=f"same root at one place as {s['into']}; one repair in {homes[0]}")
+    if s.get("verdict") == "merge" and i not in D.NOT_MERGED:
+        row.update(verdict="merge", into=s["into"], reason=f"same root at one place as {s['into']}; one repair in {homes[0]}" if i not in D.REASON else D.REASON[i])
     else:
-        row.update(verdict="keep", into=homes[0], reason=(f"cured on main by {DONE[i]}; the group runs the harness and closes it" if i in DONE
+        row.update(verdict="keep", into=homes[0], reason=(f"cured on main by {DONE[i]}; the group runs the harness and closes it" if i in DONE else f"run again first: {D.RERUN[i]}; back to the judge if it does not show" if i in D.RERUN
                                                           else s.get("mech") or "text of this surface"))
     triage.append(row)
 
 # ---- carries: the survey's intake, each live one to a group
 HOME = {"plant": "R13-SEAM-LEARN-EVIDENCE", "solver": "R13-SEAM-OBJECTIVE", "actuation": "R13-SEAM-STEP-PASS", "surface": "R13-SETTINGS-TABLE",
-        "card": "R13-CARD-HOUSE", "cycle": "R13-SEAM-LIFECYCLE", "gov-tests": "R12-CLASS-CLOSE-GOV", "gov-tools": "R12-CLASS-CLOSE-GOV",
+        "card": "R13-CARD-HOUSE", "cycle": "R13-SEAM-LIFECYCLE", "gov-tests": "R13-CHECKS-SAY-RED", "gov-tools": "R12-CLASS-CLOSE-GOV",
         "gov-policy": "R13-POLICY-standin", "ci": "R13-OWNER-CI-TIME", "text-strings": "R12-TEXT-product-strings",
         "text-package": "R12-TEXT-comments-production", "text-docs": "R13-TEXT-DOCS", "text-card": "R12-TEXT-comments-production",
         "text-tests": "R12-TEXT-comments-tests", "text-tools": "R12-TEXT-comments-tooling", "text-dev": "R12-TEXT-dev-docs",

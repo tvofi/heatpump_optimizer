@@ -7,7 +7,7 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 **Context.** Commands leave through a dozen hand-written service calls. Five of them record the value before the call succeeds, some send off the entity's step, and nine verified bugs leave a device on the optimizer's last value after an exit. Five tables register what must be given back.
 **Decision.** A single `send` rounds to the entity's grid inside its band, asks whether the command can arrive, calls, and records only then. It answers landed, held or owed. A lost command is sent again within a bound per entity and day, and a person is told when the bound is spent. Every hold is one ledger entry (entity, value before, value written); one table says which exit (off, unload, stale plan, stop, removal, failed restore) gives which hold back. A tree check refuses a service call outside the door.
 **Alternatives.** Repairing the 29 sites one by one: the next new write opens the class again. Home Assistant scenes as the ledger: they do not survive a restart. One fixed grace for all devices: a heat curve behind a slow cloud and a local relay differ by minutes.
-**Consequences.** One store migration. Grace stays per device. A missing reading never triggers a second send. The heat curve keeps its daily budget in front of the door. R13-SAFE-STOP adds the case where nothing of ours runs any more: an off order that expires by itself. Both hotfixes in flight edit the same file, so the door starts after them.
+**Consequences.** One store migration. Pause waits for the ledger, because Off must give everything back first. Grace stays per device. A missing reading never triggers a second send. The heat curve keeps its daily budget in front of the door. R13-SAFE-STOP adds the case where nothing of ours runs any more: an off order that expires by itself, in houses with a timed switch; the others are told they are not covered. Both hotfixes in flight edit the same file, so the door starts after them.
 **Serves** S3, S4, S10, S15.
 
 ## ADR-R13-002: one pass per step, one record of what the house can do
@@ -21,7 +21,7 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 ## ADR-R13-003: one timed wish
 
 **Context.** Boost, away, the manual plan and room sources each keep their own end time, store and restart rule. Pause, the thermostat, the two comfort buttons and hot water by a chosen time would make eight.
-**Decision.** `wishes.py` owns one record: what, which zone, value, until when, asked by whom. One store, one answer to `has it ended`, one timer for the end, settled when loaded. What is published, booked and written comes from one overlay of that record. Frost protection ends a pause.
+**Decision.** `wishes.py` owns one record: what, which zone, value, until when, asked by whom. One store, one answer to `has it ended`, one timer for the end, settled when loaded. What is published, booked and written comes from one overlay of that record. Only a measured room at the house's own lowest temperature ends a pause, never the frost hold by outdoor temperature.
 **Alternatives.** A helper library for end times with the stores left apart: it keeps four restart rules. Moving the manual plan at once: it survives a restart today and has its own editor, so it moves in round 14.
 **Consequences.** Boost and away move first, each in a pull request of its own, with their behaviour tests unchanged. A person turning a room's own thermostat becomes a wish too, which the n-zone model needs.
 **Serves** S8, S12, S13.
@@ -29,7 +29,7 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 ## ADR-R13-004: a wish moves the floor, never the weight
 
 **Context.** Turning the thermostat today writes an option and reloads the integration, and the plan reads it as a new setting. The older idea was to raise the comfort weight.
-**Decision.** A wish for a room moves that zone's floor and target per step for the chosen time. The array is zone by step from the first day. The comfort weight is never touched by a wish. The reference the savings are counted against holds the same wish.
+**Decision.** A wish for a room moves that zone's floor and target per step for the chosen time. The array is zone by step from the first day. The comfort weight is never touched by a wish. The reference the savings are counted against holds the same wish. The card and the new action give an end. A call without an end, as automations make it today, keeps its meaning: the value stays.
 **Alternatives.** A higher weight: the effect depends on the price level and cannot be promised to a person. An option change as today: it has no end and teaches the comfort learner something false.
 **Consequences.** The answer can say when the room gets there and what it costs. Slow slabs will sometimes answer `not before tomorrow`. A stored value from before the update stays quiet.
 **Serves** S2, S9, S12.
@@ -61,9 +61,9 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 ## ADR-R13-008: the plan's word is not a measurement
 
 **Context.** Learners book what was asked for as if it had happened, several with their own rule for when to learn. A learned value without samples still beats a better first guess. The first figure for an emitter comes from a nameplate that is 3 to 10 times what was measured.
-**Decision.** Each interval gets one answer: seen, asked by the plan, or unknown. Only `seen` teaches. One declaration per learner names its keys, sensors, anchor and count. A value with no samples gives way. The first figure of an emitter comes from the house's own loss and design temperature. One judgement says whether a room sensor reads the room, and both the placement warning and the learners use it.
+**Decision.** Each interval gets one answer: seen, asked by the plan, or unknown. Where a sensor can see the interval, only `seen` teaches. Where no such sensor exists, the plan's word stays as the weakest evidence, as the documentation promises, and gives way to the first measurement; hot water switched off is a known split. One declaration per learner names its keys, sensors, anchor and count. A value with no samples gives way. The first figure of an emitter comes from the house's own loss and design temperature. One judgement says whether a room sensor reads the room, and both the placement warning and the learners use it.
 **Alternatives.** Better weights inside each learner: it leaves eleven rules. A separate test for the placement warning: the warning and the learners could then disagree.
-**Consequences.** Houses with slow counters learn more slowly. Plans move in houses with known emitters. The judgement must stay silent for a boost, airing, a stove, strong sun and a light house.
+**Consequences.** Houses with slow counters learn more slowly; a house with only an indoor sensor learns as today, which is the control. Plans move in houses with known emitters. The judgement must stay silent for a boost, airing, a stove, strong sun and a light house.
 **Serves** S7, S8.
 
 ## ADR-R13-009: one table of settings, one answer to the next sensor
@@ -103,15 +103,15 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 **Context.** The owner wants the full n-zone model in this round. Parts 1 to 3 have an approved design; main has since gained an emitter learner per zone, which the design did not know.
 **Decision.** Publish the zones first, for the card. Finish the one engine. Then the room law in shadow, actuation through the door with holds in the ledger, and last the form that opens it to users. Houses behind a valve use main's learner; what is missing is the proof. The old prototype branches are not merged.
 **Alternatives.** A second engine for rooms: refused, one engine is the point. Waiting for the valve houses before the rest: it makes all others wait for one proof.
-**Consequences.** Seven shadow days of ten pass before the first write in a house, so a live house shows control a week after the release. Four decisions in the design are the owner's.
+**Consequences.** Room control waits for the thermostat (a turned room thermostat must change the plan, not only be stored) and for the power loop (both move the flow set point). Seven shadow days of ten pass before the first write in a house, so a live house shows control a week after the release. Four decisions in the design are the owner's.
 **Serves** S8, S9, S10.
 
 ## ADR-R13-014: honest counters first
 
 **Context.** Some counters do not see what they claim (private reads through a dotted name or a view, protocol declarations counted as functions). The score could then move without the code moving.
-**Decision.** R13-MEASURES-HONEST corrects the counters first. No move of this plan takes credit for a counter that moves there. New rows are first values. An existing row that rises needs the owner's word before the push.
+**Decision.** R13-MEASURES-HONEST corrects the counters in the first wave. It is not made an edge before every scored move, which would cost 17 hours: when it lands, baseline and predictions are read again. No move of this plan takes credit for a counter that moves there. New rows are first values. An existing row that rises needs the owner's word before the push.
 **Alternatives.** Correcting them at the end: every move would be judged by the old reading and then again.
-**Consequences.** Baseline and end are both read with the corrected counters, and the frozen scorer, its weights and its calibration are untouched.
+**Consequences.** Baseline and end are both read with the corrected counters, the weights and the calibration are untouched. Three repairs edit `archscore/counters.py`, which a plan may not do on its own word: the owner decides.
 **Serves** S15, S16.
 
 ## ADR-R13-015: a check that did nothing is red, records are read in one place

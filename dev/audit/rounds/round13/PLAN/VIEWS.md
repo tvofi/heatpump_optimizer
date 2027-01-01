@@ -51,16 +51,16 @@ Imports between seams were counted in the code; calls through an untyped object 
 |---|---|---|---|---|
 | S1 | price optimality | A day of 96 quarters with three cheap valleys, in a house with a layered store: no candidate the solver never offered costs over 1 % more. | start lists, continuation width | CPU on a Pi 4 |
 | S2 | price optimality | The same house and day priced in EUR and in SEK gives the same plan. | comfort weights in money | every house without SEK changes plan once |
-| S3 | robustness | Home Assistant stops in the middle of a block: within the order's expiry the pump heats again without a person. | relay timers, hold ledger | short-cycle limits |
+| S3 | robustness | Home Assistant stops in the middle of a block, in a house whose pump hangs on a timed switch: within the order's expiry the pump heats again without a person. Houses without such a switch are told that they are not covered. | relay timers, hold ledger | short-cycle limits |
 | S4 | robustness | A command is lost: the entity reads the wanted value within the device's own grace, or a person is told; nothing writes more often than its daily budget. | grace per device | EEPROM wear, relays switched by hand |
 | S5 | robustness | The weather feed dies for two days: no invented temperature enters a plan, and a notice names the stand-in. | order of stand-ins | held forecast against a live reading |
 | S6 | mathematical sanity | Any house of the setup matrix, at rest, gives the same steady state from the plan, the valve solver and the experiment, to the last bit. | order of addition | golden fixtures |
-| S7 | mathematical sanity | Nothing was measured in an interval: no learner moves, whatever the plan said. | attribution of one meter to two duties | slower learning with slow counters |
+| S7 | mathematical sanity | A sensor could have seen the interval and did not: no learner moves, whatever the plan said. Where no such sensor exists, the plan's word counts as the weakest evidence. | attribution of one meter to two duties | slower learning with slow counters |
 | S8 | generality | Two floors behind a valve with two kinds of emitter, no switch, hot water off: the house gets a plan and only writes it can carry. | facts derived from entities in several places | one more record to keep true |
 | S9 | generality | A house that uses none of the new features gives a byte-identical plan, payload, store and list of service calls. | every feature group | none |
 | S10 | operation | At every write site and plan state the value written is the value the plan computed for that quarter, and each refusal has a release that needs no person. | one pass, one door | one larger module |
 | S11 | efficiency | A two-zone house with a small tank behind a valve solves within 60 s on a Pi 4 (197 s today). | sub-steps of the valved walk, number of descents | a coarser step moves the plan of exactly that house |
-| S12 | user experience | Someone turns the thermostat from 21 to 23 until tonight: the room moves towards it, the answer says when and what it costs, and it ends by itself after a restart too. | floor against weight | cost; slow slabs |
+| S12 | user experience | Someone turns the thermostat on the card from 21 to 23 until tonight: the room moves towards it, the answer says when and what it costs, and it ends by itself after a restart too. A call from an automation that gives no end stays in force, as today. | floor against weight | cost; slow slabs |
 | S13 | user experience | Every surface names the same next sensor for the same house. | four rankings today | money and comfort in one order |
 | S14 | user experience | A stale input never reads `all is well`, and a healthy year gives no cold alarm. | urgency table | missed against false alarms |
 | S15 | maintainability | A new number, write, notice or learner is added: a check refuses it if it goes past its owner. | one door per kind | gate seconds |
@@ -107,7 +107,7 @@ One owner each, and a test that compares the other side or a reader that takes t
 | pump behaviour | one running threshold; time taken from drift, not through accuracy | R13-LEARNER-LAWS | none found |
 | pump duty | one door, one pass, the power loop in its own module | R13-SEAM-WRITE-DOOR, R13-SEAM-STEP-PASS, R13-SEAM-POWER-LOOP | none: splitting pump_arbiter further deletes nothing, refused |
 | other writes | one hold ledger in place of five tables | R13-SEAM-HOLD-LEDGER | none found |
-| overrides | one timed wish; a pin that answers for itself | R13-TIMED-WISH, R13-SEAM-PINS | the manual plan's own expiry moves to the wish in round 14: it survives a restart today |
+| overrides | one timed wish; a pin that answers for itself | R13-TIMED-WISH, R13-SEAM-PINS, R13-PAUSE | the manual plan's own expiry moves to the wish in round 14: it survives a restart today |
 | install services | a store that asks for its document; notices that end | R13-SEAM-LIFECYCLE, R13-SEAM-NOTICES | none: learners registering their own store domain would lose the safety check the closed list is, refused |
 | evidence | one loader of a home's download | R13-REPLAY-HOME | none found |
 | setup | one answer to the next sensor; the old assistant deleted | R13-INPUT-RANKING, R13-ASSISTANT-REMOVAL | none found |

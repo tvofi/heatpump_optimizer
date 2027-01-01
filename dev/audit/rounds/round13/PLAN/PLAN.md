@@ -1,15 +1,15 @@
 # Round 13: the plan
 
-Revision 1, 1 January 2027, drawn on main `080843615d9`. Baseline of the round: `9b111749abb`.
+Revision 2, 1 January 2027, after four seats attacked revision 1 (ATTACK.md). Drawn on main `080843615d9`. Baseline of the round: `9b111749abb`.
 Status: waits for plan review, then for the owner. No product fixer starts before that, with one exception asked for in section 9.
 
 ## 1. In short
 
-- The plan places **all 955 findings that survived the judge, all 17 open cards, all 62 open roster groups and every accepted feature**, each in exactly one of **100 groups**. Nothing is deferred to round 14 and no smaller set of features is offered.
-- **Closing date: 22 January with even odds (P50), 25 January with four in five (P80).** The weekly token allowance decides more of it than the work's own order (section 6).
-- Releases on the way, at even odds: **v12.1 around 10 January, v12.2 around 14 January, v12.3 around 16 January**, v13.0 at the close. Hotfixes go out at once.
+- The plan places **all 955 findings that survived the judge, all 17 open cards, all 62 open roster groups and every accepted feature**, each in exactly one of **101 groups**. Nothing is deferred to round 14 and no smaller set of features is offered.
+- **Closing date: 23 January with even odds (P50), 26 January with four in five (P80).** The weekly token allowance decides more of it than the work's own order (section 6).
+- Releases on the way, at even odds: **v12.1 around 10 January, v12.2 around 15 January, v12.3 around 17 January**, v13.0 at the close. Hotfixes go out at once.
 - **12 kinds of bug lose their last way in** (section 7): most of them about writing to the pump and giving it back.
-- **The architecture target cannot be met under all of its own rules.** The gain is +26.2 against +22.2, but 68 % of it comes from one measure and the limit is 40 %. The owner has to choose how to read that (section 3).
+- **The architecture target is reached in size, not under its rule on spread.** The gain is +26.2 against +22.2, counted before the features land, but 68 % of it comes from one measure and the limit is 40 %. The owner has to choose how to read that (section 3).
 
 ## 2. What is in this folder
 
@@ -23,6 +23,8 @@ Status: waits for plan review, then for the owner. No product fixer starts befor
 | CARRY-ROUTES.tsv | every open issue and carry, and where it went |
 | roster/wave-r13-groups.json | the roster draft. The live roster is the orchestrator's |
 | PROJECTION.json, closing_mc.py | the two projections of section 6 |
+| ATTACK.md | what four seats found wrong with revision 1, and what was done about each point |
+| STATE.md, source/ | everything needed to go on from this branch alone |
 | convergence.py | round 13's reading for section 8 |
 | REGISTER.json | ids, verdicts and classes as the checker reads them |
 | holdouts/fork.json | what the score does not contain, measured at the baseline |
@@ -41,25 +43,32 @@ Status: waits for plan review, then for the owner. No product fixer starts befor
 | card helpers before the new card | R13-CARD-HELPERS | +1.04 |
 | notices end where they are raised | R13-SEAM-NOTICES | +1.00 |
 | repeated rows that are one fact (estimated) | R13-ONE-FACT-ONE-OWNER | +0.98 |
-| one solve record | R13-SEAM-SOLVE-RECORD | +0.81 |
+| one solve record | R13-SEAM-SOLVE-RECORD | +0.49 |
 | one fit in the experiment, 400 lines deleted | R13-SYSID-ONE-FIT | +0.33 |
+| one ranking of sensors, one record for its terms | R13-INPUT-RANKING | +0.32 |
 | one table of settings | R13-SETTINGS-TABLE | +0.31 |
 | feeds leave the coordinator | R13-SEAM-FEEDS | +0.27 |
 | **sum** | | **+26.17** |
 
-**The rule that cannot be met.** No measure may give more than 40 % of the gain. Removing the three duplicated blocks is 68 % of it. Everything else that is honest comes to about 8.3, and at most 9.7 with card work that is worth little; the rule needs 13.3. A finding of this round (D7-s4-76) says the same: a fall of 30 % on every other measure together gives 6.6. The choices:
+**This is the gain before features.** One new copy of a physics block costs 8.9 and would lose the target by itself; one new function with more than ten parameters costs 1.0. So no pull request may raise either measure once its move has landed, explained or not, and the score is read from the baseline at every release cut, not only at the end.
+
+**The rule on spread is not met.** No measure may give more than 40 % of the gain. Removing all three duplicated blocks gives 17.9; the other measures would then have to give 26.8, and 8.3 is planned, 9.7 at most with card work worth little. Keeping one copy would still ask for 13.4. An attacker searched all eighteen parts for a missed move worth 1 or more and found none. Finding D7-s4-76 says the same in its own way: 30 % off all nine measures gives 6.6, of which the duplicated blocks are 3.3.
+
+**A second rule is open today.** `reflective_writes`, a trip wire outside the score, stands at 15 on main against 13 at the baseline, since the step-speed work merged after it. R13-SEAM-SPEED takes it back to 13. If that cannot be done without losing the speed, it is a second exception to ask for.
+
+The choices on spread:
 
 - **A, recommended: count what is measured, and record the exception for this round.** The floor is met at +26.2, the spread is not, and the record says both.
 - **B: count at most 40 % from one measure.** The round then reads about +13.9 and the target is missed, in the record too.
-- **C: change the rule from round 14**, with A for now: a 30 % fall over the measures that are not already zero, without the duplicated blocks, which will then be gone. That is about +6.6.
+- **C: change the rule from round 14**, with A for now: a 30 % fall over the measures that are not already zero, without the duplicated blocks, which will then be gone. At today's counts that is about +3.3, and about +2.3 once this round's moves are in.
 
-What is refused under every choice: keeping one copy to stay under 40 %, renaming private names to public ones, a bag of parameters with fields of any type, splitting files to move a count, equal values given a shared name though they are different facts, and card functions rewritten without braces so that the counter no longer sees them. Counters that read wrongly are corrected first (R13-MEASURES-HONEST), and no move takes credit for that.
+What is refused under every choice: keeping one copy to stay under 40 %, renaming private names to public ones, a bag of parameters with fields of any type, splitting files to move a count, equal values given a shared name though they are different facts, and card functions rewritten without braces so that the counter no longer sees them. Counters that read wrongly are corrected in R13-MEASURES-HONEST; baseline, predictions and end are then read again with the corrected ones, and no move takes credit for the correction.
 
 **What checks each move beyond the score:** structure budgets, gate-only trip wires, the list of entities, services and options, mutation kill rate and change coupling, each against `holdouts/fork.json`; and the move's own test in PLAN.json. For the kernel that is equality to the last bit over the plant matrix.
 
 ## 4. Findings
 
-955 survive the judge: 305 bugs (5 of high effect, 107 medium, 193 low) and 650 others, mostly sentences. 940 are kept, 15 are merged with a neighbour of the same root, none is deferred, none is refused. Five are already cured on main; their group runs the finder's harness once and closes them. The finding D2-s2-01 is run again first: the code at the baseline seems to do what it asks for, and if so it goes back to the judge.
+955 survive the judge: 305 bugs (5 of high effect, 107 medium, 193 low) and 650 others, mostly sentences. 941 are kept, 14 are merged with a neighbour of the same root, none is deferred, none is refused. Five are already cured on main; their group runs the finder's harness once and closes them. Two are run again first, because the code at the baseline seems to be right already: D2-s2-01, and D5-s3-01, where the planned repair would have put the fault in. If they do not show, they go back to the judge. Three findings count old untested refusals in the tools (D11-s4-05, D11-s5-01, D11-s5-02): they close when that count is listed and can only fall, not when it is zero.
 
 Order follows the effect on a house, not the word in the register:
 
@@ -73,30 +82,40 @@ Order follows the effect on a house, not the word in the register:
 
 All accepted features, the house card, one zone per room, the what-if page, the help page and the sensor placement warning are in. Features come first in their seam; the refactoring comes before a feature only where the feature would copy what the refactoring removes: card helpers before the house card, the write door before room control, the list of limits before the what-if page, the settings table before the sensor ranking, one owner for timed wishes together with the first feature that needs it.
 
-24 groups owe a design note before code. Designers can start as soon as the plan is approved and need no fixer. Most urgent, because most waits for them: timed wish, thermostat, message table, learner evidence, what counts as known, speed. The house card, the help page, the removal of the old assistant and room control parts 1 to 3 have approved designs already.
+25 groups owe a design note before code. Designers can start as soon as the plan is approved and need no fixer. Most urgent, because most waits for them: timed wish, thermostat, message table, learner evidence, what counts as known, speed. The house card, the help page, the removal of the old assistant and room control parts 1 to 3 have approved designs already.
 
-**What can go wrong for a kind of house** is named per group, and every feature carries the same control: a house that does not use it gives the same plan, payload, store and service calls, byte for byte.
+**What can go wrong for a kind of house** is named per group, and every feature carries the same control: a house that does not use it gives the same plan, payload, store and service calls, byte for byte. The attack found these, now written into the groups:
+
+- A house without a power meter keeps learning its heat loss from the plan's own power, as the documentation promises; a measurement beats it.
+- A power limit under the lowest level of an on/off pump would stop heat and hot water for as long as it stands. The limit ends when its source goes stale, and the design decides what the rooms and the tank get.
+- A thermostat value set by an automation has no end and stays, as today. Only the card and the new action give an end.
+- A pause is not ended by cold weather outside, only by a measured room at its own lowest limit.
+- A second heat source that may make the hot water is not trusted to do it: the pump steps in when the tank falls below need.
+- Heat returns by itself after a stop only in houses with a timed switch; the others are told.
+- No cold alarm, and no `all well`, from a room nobody measures.
 
 ## 6. Order and closing date
 
-- **Depth 10.** The longest chain by hours: step kernel, speed, room law, room control, room control's form, comments, verification, close-out, release.
-- By the plan model alone (20 groups at once, no limit on tokens): **19 January 10:00 UTC**, critical path 325 hours.
-- With 12 to 35 late groups, waiting for merges, and the weekly allowance priced at round 12's measured pace: **P50 22 January, P80 25 January.** `closing_mc.py`, 1200 runs.
+- **Depth 9, and two chains of about the same length.** One goes: the set-point hotfix, write door, hold ledger, step pass, hybrid source, comments, verification, close-out, release. The other: step kernel, speed, thermostat, room control, its form, comments, verification, close-out, release.
+- By the plan model alone (20 groups at once, two in `coordinator.py`, no limit on tokens): **20 January 10:00 UTC**, critical path 305 hours.
+- With 15 to 60 late groups, design notes, waiting for merges, and the weekly allowance priced at round 12's measured pace: **P50 23 January, P80 26 January.** `closing_mc.py`, 1200 runs.
 
-| if the weekly allowance buys | P50 | P80 |
+| if | P50 | P80 |
 |---|---|---|
-| as much as in round 12's last full week | 22 January | 25 January |
-| half again as much | 20 January | 22 January |
-| a third less | 27 January | 30 January |
+| **a week's allowance buys as much as in round 12** | **23 January** | **26 January** |
+| half again as much | 21 January | 22 January |
+| a third less | 29 January | 3 February |
 | no limit at all | 19 January | 21 January |
+| only two groups at once in `coordinator.py` in place of three | 26 January | 29 January |
+| 55 to 80 late groups, round 10's inflow | 25 January | 27 January |
 
-Assumed, not measured: the spread of a group's hours, that a large group costs 2.5 times a small one, that 5 % of a week's allowance is left before it resets on 6 January, and the number of late groups. About one group in four would need to cost less than in round 12 to close a day earlier.
+Assumed, not measured: the spread of a group's hours, that a large group costs 2.5 times a small one, that 5 % of a week's allowance is left before it resets on 6 January, and the number of late groups.
 
-The template gives the fix phase 56 hours. This plan needs about 19 days. The options are the closing date above, or fewer features, which the owner has ruled out; quality is not traded.
+The template gives the fix phase 56 hours. This plan needs about 20 days. The options are the closing date above, or fewer features, which the owner has ruled out; quality is not traded.
 
-**What would bring the date forward:** a larger allowance in the week of 6 January; merging the stamp of a minor release with a hotfix; starting the design notes before the approval of the whole plan. **What must not wait:** the kernel and the speed group, since the longest chain starts there.
+**What would bring the date forward:** a larger allowance in the week of 6 January, and starting the design notes before the whole plan is approved. **What must not wait:** the two hotfixes in flight and then the write door, and the kernel and then the speed group, since both long chains start there. Among ready groups, what an earlier release needs goes first; in the simulation that brings v12.1 six days forward and costs the closing date nothing.
 
-**Releases.** v12.1: house card for one zone and two floors, pause and timed wishes, phone messages, help page, savings in parts, calendar. v12.2: the new planning order, hot water, thermostat, sensor ranking and placement, power limit, mold guard, safe stop, zones on the card. v12.3: one zone per room, what-if page, hot water by a time, look back, family view, first hour. A cut waits for its groups, never the other way round.
+**Releases.** v12.1: house card for one zone and two floors, timed wishes with one end, phone messages, help page, savings in parts, calendar, blueprints. v12.2: the new planning order, hot water, thermostat, pause, sensor ranking and placement, power limit, mold guard, safe stop, zones on the card. v12.3: one zone per room, what-if page, hot water by a time, look back, family view, first hour. A cut waits for its groups, never the other way round.
 
 **Late lanes.** Four pieces were not finished when this was written and come as an update that lists only what changes.
 
@@ -153,12 +172,13 @@ The estimate of unseen faults is high when two finders search differently, so a 
 2. **R13-FIX-TWO-FLOOR-VALVE before the plan is approved.** A house with two floors behind a mixing valve, one of them with two kinds of emitter, gets no plan at all. The repair is small and its test is known. Recommended: yes, as a hotfix.
 3. **A beta channel for this round, at most ten trial versions.** Recommended: yes, because three groups change what is stored and one changes every plan.
 4. **Who may read the help page:** every user of the home, or administrators only.
-5. **The what-if page:** whether it waits for the warmth of a chosen day, whether its two sliders leave the Plan tab, and whether 12 to 45 seconds are acceptable on a Pi 4 with a buffer tank. Recommended: yes to all three.
-6. **Four decisions in the approved design of room control.** They are listed there.
-7. **Numbers in the reader's own language on the card:** 21,5 in place of 21.5. The approved pictures show a point.
-8. **A price sensor without a unit in öre:** ask once in setup (recommended), or guess from its size.
-9. **The severity text**, and rows of the structure budget that rise when the counters are corrected. Both come with their numbers later.
-10. **The author of issue #4243** has to agree before the Toshiba example is printed with a name.
+5. **One edit of the score's own counters** (R13-MEASURES-HONEST repairs three that read wrongly). Weights and calibration stay. A plan may not edit the scorer on its own word.
+6. **The what-if page:** whether it waits for the warmth of a chosen day, whether its two sliders leave the Plan tab, and whether 12 to 45 seconds are acceptable on a Pi 4 with a buffer tank. Recommended: yes to all three.
+7. **Four decisions in the approved design of room control.** They are listed there.
+8. **Numbers in the reader's own language on the card:** 21,5 in place of 21.5. The approved pictures show a point.
+9. **A price sensor without a unit in öre:** ask once in setup (recommended), or guess from its size.
+10. **The severity text**, and rows of the structure budget that rise when the counters are corrected. Both come with their numbers later.
+11. **The author of issue #4243** has to agree before the Toshiba example is printed with a name.
 
 ## 10. Risks, and what shows them
 
@@ -172,13 +192,13 @@ The estimate of unseen faults is high when two finders search differently, so a 
 | 13 groups edit the card's one file | HOT-FILES.md; a card group open for two days without a merge gives the file up |
 | The fifth design of the power loop fails like four before it | two reviews, then the default without a write |
 | The score reads better than the code | section 3's list, and the holdouts |
-| Features make the counted copies worse while they land | settings table and card helpers land before them; each pull request is judged on its own |
+| Features make the counted copies worse while they land | no pull request raises the two dear measures once their move is in; the score is read at every release cut; the settings table and the card helpers come first where a feature would copy them |
 | Room control shows its result only after seven days in shadow | the release note says so |
 
 ## 11. Where the plan departs from its template
 
-- Hours: about 19 days in place of 56 hours (section 6).
-- Spread of the architecture gain (section 3).
+- Hours: about 20 days in place of 56 hours (section 6).
+- Spread of the architecture gain, and for now `reflective_writes` (section 3).
 - Seven terms of the objective cannot be read yet; each names the card that builds it (PLAN.json, `objective.terms`).
 - The card E13-OPEN-AT-BASELINE (issues open at the baseline) sits in R13-CLOSEOUT-CLEANUP: its figure is read at the close, since the late lanes still change what is open.
 - Of round 12's promises 639 held and 226 did not; 221 of those are sentences in three text groups that moved to this round, and each has its new place.
