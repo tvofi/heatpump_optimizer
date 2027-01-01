@@ -1,3 +1,5 @@
 sent_utc	group	head	finding	kind	settled_by	how_checked
 2027-01-01T23:22:48Z	nzone-publish	7b4dcd934e6	F1: zone rows give the home target and floor while away, in economy, with an open window and on a holiday date; the solve holds others	blocking		
 2027-01-01T23:22:56Z	nzone-publish	7b4dcd934e6	F2: zones made on the options page have no sensor of their own, so every zone after the first is published as modelled beside its working thermometers; conflict with R13-SEAM-READINGS in read_groups	note		
+2027-01-01T23:41:03Z	nzone-publish	7b4dcd934e6	F3: the diagram editor's verdict names a zone by its id, not by the name on its box (edgeLabel through Array.map)	note		
+2027-01-01T23:41:13Z	nzone-publish	7b4dcd934e6	F4: from the 17th zone on a box cannot stay where it is drawn; Tidy piles 16 of 32 boxes on one point and Save now stores that	note		
