@@ -8788,7 +8788,7 @@ def _al_freq(tank, signals=None, action=None):
     coord._freq_mode = lambda: "control"
     coord._plan_is_stale = lambda: False
     coord._freq_entity_reading = lambda: (20.0, 20.0, 120.0, None)
-    coord._freq_fallback, coord._measured_power, coord._pump_signals = False, None, signals or _as_sig.PumpSignals()
+    coord._freq_fallback, coord._measured_power, coord._pump_signals = False, None, _ca_pa.pump_signals.PumpSignals(**(signals or {}))
     learners_of(coord).freq_map = SimpleNamespace(recommend=lambda kw, lo, hi: asked.append(kw), summary=lambda lo, hi: {},
                                       evidence_exhausted=lambda kw, lo, hi: asked.append(kw))
     coord._freq_watchdog = SimpleNamespace(commanded=50.0, strikes=0, note_report=lambda hz, active: struck.append(active))
@@ -8816,10 +8816,11 @@ R.check(
 
 def _al_turn(key, owned, space, dhw):
     """The kW the frequency write, its view and its watchdog read, and the learners' split, where the mode read is ``key``."""
-    signals = _as_sig.PumpSignals(mode=_ca_pm.MODES[key], mode_observed=True, mode_owned=owned)
+    signals = {"mode": _ca_pa.pump_mode.MODES[key], "mode_observed": True, "mode_owned": owned}
     action = {"power": space, "dhw_power": dhw}
     asked, struck = _al_freq(40.0, signals, action)
-    return asked, struck, Coord._commanded_split(SimpleNamespace(_current_action=action, _pump_signals=signals))
+    read = _ca_pa.pump_signals.PumpSignals(**signals)
+    return asked, struck, Coord._commanded_split(SimpleNamespace(_current_action=action, _pump_signals=read))
 
 
 _al_turns = {
