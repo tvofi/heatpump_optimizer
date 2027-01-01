@@ -78,7 +78,7 @@ class FeedbackRun:
     #: The loop's target of this pass where it is to be sent whatever the tolerance, and today's target beside it.
     due: float | None = None
     base_c: float | None = None
-    #: The draw where no value under the water could be written though the draw is over the plan, kW. A plan that takes it
+    #: The draw where the step has no value under the water, down to :data:`FEEDBACK_DOWN_K`, and the draw is over the plan, kW. A plan that takes it
     #: up asks for no less, so it stands until the pump stops or comes down.
     held_kw: float | None = None
     #: Where the controller cut a loop write: the target never passes it.
@@ -212,7 +212,8 @@ def _running(state: LoopState, rec: FeedbackRun, p: LoopPass) -> float:
     rec.w_c = min(max(level + FEEDBACK_K_PER_KW * short_kw, level - FEEDBACK_DOWN_K, floor), hi)
     out = rec.loop_c = _on_step(state, rec, p, level, floor, hi, short_kw)
     wanted = rec.w_c - level
-    if wanted < 0 <= out - level and p.draw_kw > (1 + HELD_SHARE) * p.aim_kw:
+    least = max(level - FEEDBACK_DOWN_K, floor)
+    if level <= min(out, p.grid.bounded(least, lo=least, hi=hi)) and p.draw_kw > (1 + HELD_SHARE) * p.aim_kw:
         rec.held_kw = p.draw_kw
     elif p.draw_kw < (1 - HELD_SHARE) * (rec.held_kw or 0.0):
         rec.held_kw = None  # it came down after all
