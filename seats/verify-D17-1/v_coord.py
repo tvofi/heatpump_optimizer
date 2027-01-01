@@ -4,11 +4,13 @@ groups (metric):
  hybrid  s1-01: steps of the 24 h plan whose hot-water draw differs between "It makes the hot water" on and off; kWh; freeze facts
  circ    s1-02: over a day at 18 C outdoors with no heat-curve output, cycles in which the relay was ever switched off
  lift    s1-03: planned space kWh, one solve from one identical state, room lift on less off, room and house at target
+ lift2   s1-03: cells of 4 outdoor x 2 room temperatures whose published lift is off the documented one by > 0.15 C
  rescue  s1-04: rescues on the store's disk after an orderly async_shutdown and a new coordinator, by outdoor temperature
  omit    s1-05: plan kWh when an obedient reply (no targets) is saved over zones stored at 23/22 C
+ wood    s2-72: planned kWh with the leaked probes (65/55 C) less without, furnace answered no
  rated   s1-72: 24 h plan kWh with a stove at rated 0 / 2 kW / capped at 2 kW
  cop     s1-73: full cycles, unmocked running signal, hot-water run; recorded COP by what the heat meter reads
- loop    s2-01: closed loop, 24 h, the radiator loop's return follows the commanded heat; heat delivered and lowest room
+ loop    s2-01: closed loop, 24 h, 1.5 kW pump (v_loop.log: first run, 5 kW pump default, lag .8), three plants (lag per half hour, outdoor C), the radiator loop's return follows the commanded heat; heat delivered and lowest room
 """
 import vcommon as V, asyncio, sys, json, math, traceback
 from datetime import datetime, timedelta, timezone
@@ -103,6 +105,16 @@ def g_lift(ex):
     for k in K: print("on,zoned,room,cycles",k,R[k])
     for n in (2,5):
         for z,r in ((True,21.),(True,19.5),(False,21.)): a,b=R[(True,z,r,n)],R[(False,z,r,n)]; print(f"RESULT s1_03_lift_zoned{int(z)}_room{r}_cycle{n}={a[0]} C, extra plan {a[2]-b[2]:.2f} kWh")
+def lift2(a):
+    out,room,zoned=a; cl=FakeState("heat",attributes={"current_temperature":room,"temperature":21.0,"hvac_action":"idle"})
+    H=House({"room_temperature_entities":["climate.r"],"room_lift_enabled":True,**({"zone_groups":ZG()} if zoned else {})},{"climate.r":cl},out=out).boot(T0+timedelta(hours=2))
+    for i in range(6): d=H.cycle(step(4+i))
+    zt=H.c._current_state.zone_temperatures; return d["rooms"]["lift"]["size"] or 0.0,[round(x,2) for x in zt] if zt else None
+def g_lift2(ex):
+    """lift published against the documented one: clip(room's shortfall - the house sensor's (0), 0, 1)"""
+    K=[(o,r,z) for o in (-10.,-3.,5.,12.) for r in (21.,20.3) for z in (True,False)]; w={True:0,False:0}
+    for k,r in zip(K,ex.map(lift2,K)): e=min(max(21.-k[1],0),1.); bad=abs(r[0]-e)>.15; w[k[2]]+=bad; print("out,room,zoned",k,"lift",r[0],"documented",round(e,2),"zone model",r[1],"WRONG" if bad else "")
+    print(f"RESULT s1_03_lift_wrong_zoned={w[True]} of 8"); print(f"RESULT s1_03_lift_wrong_unzoned={w[False]} of 8")
 def rescue(a):
     out,days,orderly=a; H=House({C.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY:"binary_sensor.boost","immersion_feedback_enabled":True,**DH},{"sensor.dhw":48.0,"binary_sensor.boost":("off","plain")},out=out).boot(T0)
     for i in range(days*24):
@@ -118,6 +130,13 @@ def omit(a):
 def g_omit(ex):
     K=[(23.,22.),(21.,19.),(18.,16.),None]
     for k,r in zip(K,ex.map(omit,K)): print("targets",k,r); print(f"RESULT s1_05_plan_kwh_targets_{k and k[0]}={r[0]}")
+def wood(a):
+    probes,enabled=a; H=House({**DH,"wood_furnace_enabled":enabled,**({"wood_tank_top_entity":"sensor.wt","wood_tank_bottom_entity":"sensor.wb"} if probes else {})},{"sensor.dhw":45.0,"sensor.wt":65.0,"sensor.wb":55.0}).boot(T0); H.cycle(T0); d=H.cycle(step(1))
+    return kwh(d),kwh(d,"dhw_power"),round(d["predicted_cost"],2),H.c._thermal_params.topology_layout,bool(getattr(H.c._thermal_params,"wood_tank_configured",None))
+def g_wood(ex):
+    K=[(False,False),(True,False)]; R=list(ex.map(wood,K))
+    for k,r in zip(K,R): print("probes,furnace",k,r)
+    print(f"RESULT s2_72_plan_change_from_leaked_probes={abs(R[0][0]-R[1][0])+abs(R[0][1]-R[1][1]):.2f} kWh")
 def rated(a):
     kw,cap,coeff=a; H=House({"room_source_a_kind":"stove","room_source_a_surface_entity":"sensor.srf","room_source_a_surface_coeff":coeff,"room_source_a_decay_hours":1.0,"room_source_a_rated_kw":kw},{"sensor.srf":70.0}).boot(T0); real=room_source.slot_forecast
     def f(sp,st,n,dt):
@@ -151,19 +170,20 @@ def g_cop(ex):
     K=[(s,h,x) for s in ("none","duty","mode","both") for h,x in ((9.0,False),(1.5,False),(0.0,False),(9.0,True))]
     for k,r in zip(K,ex.map(cop,K)): print("signal,meter kW,sees",k,"recorded,cop,samples,scale,refusal,run,mode_observed",r); print(f"RESULT s1_73_recorded_{k[0]}_meter{k[1]}_sees{int(k[2])}={r[0]} count, scale {r[3]}")
 def loop(a):
-    sens,fix,up=a; cfg={"two_zone_mode":"on","lower_floor_emitter":"radiators","upper_floor_emitter":up,"building_preset_enabled":True,"heated_area_m2":140.0,"building_structure":"timber_slab","building_era":"1980_2005"}; ret=33.0; room=21.0
+    sens,fix,up,pmax,lag,out=a; cfg={"heat_pump_max_power":pmax,"heat_pump_min_power":min(.5,pmax/3),"two_zone_mode":"on","lower_floor_emitter":"radiators","upper_floor_emitter":up,"building_preset_enabled":True,"heated_area_m2":140.0,"building_structure":"timber_slab","building_era":"1980_2005"}; ret=33.0; room=21.0
     if sens: cfg["floor_return_temp_entity"]="sensor.ret"
-    H=House(cfg,{"sensor.ret":ret}).boot(T0); UA,CC,heat=.13,7.0,0.0; lo=99; tr=[]; off=0
+    H=House(cfg,{"sensor.ret":ret},out=out).boot(T0); UA,CC,heat=.13,7.0,0.0; lo=99; tr=[]; off=0
     from heatpump_optimizer import emitters,thermal_model as tm; real=emitters.read_fields
     def f(p): return () if fix else real(p)
     with mock.patch.object(tm,"read_fields",f):
         for i in range(0,48):
             H.st["sensor.ret"]=round(ret,1); H.st["sensor.indoor"]=round(room,2); d=H.cycle(step(i)); q=3.0*float(H.c._current_action.get("power") or 0) if H.c._current_action.get("heat_pump_on",True) else 0.0
-            ret+=.8*(room+4.0*min(q,4.)-ret); room+=(q-UA*(room+3.0))*.5/CC; heat+=q*.5; lo=min(lo,room); off+=q<.05; tr.append((round(ret),round(room,1),round(q,1)))
+            ret+=lag*(room+3.5*min(q,5.)-ret); room+=(q-UA*(room-out))*.5/CC; heat+=q*.5; lo=min(lo,room); off+=q<.05; tr.append((round(ret),round(room,1),round(q,1)))
     return round(heat,1),round(lo,2),round(room,2),off,tr[::4]
+LV=((.8,-3.),(.2,-3.),(.2,-10.))
 def g_loop(ex):
-    K=[(False,False,"floor"),(True,False,"floor"),(True,True,"floor")]
-    for k,r in zip(K,ex.map(loop,K)): print("sensor,fix,upper",k,r); print(f"RESULT s2_01_closed_loop_sensor{int(k[0])}_fix{int(k[1])}=heat {r[0]} kWh/24h, lowest room {r[1]} C, end {r[2]} C, idle {r[3]} of 48")
+    K=[(x,f,"floor",1.5,l,o) for l,o in LV for x,f in ((False,False),(True,False),(True,True))]
+    for k,r in zip(K,ex.map(loop,K)): print("sensor,fix,upper,max kW,lag,out",k,r); print(f"RESULT s2_01_closed_loop_lag{k[4]}_out{k[5]:.0f}_sensor{int(k[0])}_fix{int(k[1])}=heat {r[0]} kWh/24h, lowest room {r[1]} C, end {r[2]} C, idle {r[3]} of 48")
 if __name__=="__main__":
     with ProcessPoolExecutor(int(V.os.environ.get("VW","2"))) as ex:
         for g in sys.argv[1:]:

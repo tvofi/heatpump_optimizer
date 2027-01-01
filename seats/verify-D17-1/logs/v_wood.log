@@ -1,0 +1,6 @@
+probes,furnace (False, False) (25.21, 4.91, 20.26, 'no_valve', False)
+probes,furnace (True, False) (25.21, 4.91, 20.26, 'no_valve', False)
+RESULT s2_72_plan_change_from_leaked_probes=0.00 kWh
+RESULT thread_factor=1.004
+RESULT load1=0.56
+RESULT swapins=0 count (not sampled: count metrics)

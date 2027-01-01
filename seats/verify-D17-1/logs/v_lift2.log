@@ -1,0 +1,21 @@
+out,room,zoned (-10.0, 21.0, True) lift 0.0 documented 0.0 zone model [21.0, 20.14] 
+out,room,zoned (-10.0, 21.0, False) lift 0.0 documented 0.0 zone model None 
+out,room,zoned (-10.0, 20.3, True) lift 0.2 documented 0.7 zone model [21.0, 20.31] WRONG
+out,room,zoned (-10.0, 20.3, False) lift 0.7 documented 0.7 zone model None 
+out,room,zoned (-3.0, 21.0, True) lift 0.0 documented 0.0 zone model [21.0, 20.23] 
+out,room,zoned (-3.0, 21.0, False) lift 0.0 documented 0.0 zone model None 
+out,room,zoned (-3.0, 20.3, True) lift 0.1 documented 0.7 zone model [21.0, 20.27] WRONG
+out,room,zoned (-3.0, 20.3, False) lift 0.7 documented 0.7 zone model None 
+out,room,zoned (5.0, 21.0, True) lift 0.0 documented 0.0 zone model [21.0, 20.51] 
+out,room,zoned (5.0, 21.0, False) lift 0.0 documented 0.0 zone model None 
+out,room,zoned (5.0, 20.3, True) lift 0.21 documented 0.7 zone model [21.0, 20.51] WRONG
+out,room,zoned (5.0, 20.3, False) lift 0.7 documented 0.7 zone model None 
+out,room,zoned (12.0, 21.0, True) lift 0.0 documented 0.0 zone model [21.0, 20.75] 
+out,room,zoned (12.0, 21.0, False) lift 0.0 documented 0.0 zone model None 
+out,room,zoned (12.0, 20.3, True) lift 0.49 documented 0.7 zone model [21.0, 20.75] WRONG
+out,room,zoned (12.0, 20.3, False) lift 0.7 documented 0.7 zone model None 
+RESULT s1_03_lift_wrong_zoned=4 of 8
+RESULT s1_03_lift_wrong_unzoned=0 of 8
+RESULT thread_factor=1.012
+RESULT load1=4.56
+RESULT swapins=0 count (not sampled: count metrics)

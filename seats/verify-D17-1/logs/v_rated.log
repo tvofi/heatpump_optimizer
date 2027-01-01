@@ -1,0 +1,16 @@
+RESULT s1_72_rated_ignored_cells=8 of 8 (release above rated)
+rated,capped,coeff (0.0, False, 0.2) (24.9, 15.76, 9.8)
+RESULT s1_72_plan_kwh_rated0_cap0_coeff0.2=24.9
+rated,capped,coeff (2.0, False, 0.2) (24.9, 15.76, 9.8)
+RESULT s1_72_plan_kwh_rated2_cap0_coeff0.2=24.9
+rated,capped,coeff (2.0, True, 0.2) (26.19, 16.89, 9.8)
+RESULT s1_72_plan_kwh_rated2_cap1_coeff0.2=26.19
+rated,capped,coeff (0.0, False, 0.05) (25.7, 16.62, 2.45)
+RESULT s1_72_plan_kwh_rated0_cap0_coeff0.05=25.7
+rated,capped,coeff (2.0, False, 0.05) (25.7, 16.62, 2.45)
+RESULT s1_72_plan_kwh_rated2_cap0_coeff0.05=25.7
+rated,capped,coeff (2.0, True, 0.05) (25.76, 16.69, 2.45)
+RESULT s1_72_plan_kwh_rated2_cap1_coeff0.05=25.76
+RESULT thread_factor=1.006
+RESULT load1=6.16
+RESULT swapins=0 count (not sampled: count metrics)

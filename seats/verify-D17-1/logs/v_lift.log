@@ -1,0 +1,21 @@
+on,zoned,room,cycles (True, True, 21.0, 2) (0.0, [21.0, 20.66], 24.09, 15.81)
+on,zoned,room,cycles (False, True, 21.0, 2) (0.0, [21.0, 20.66], 24.09, 15.81)
+on,zoned,room,cycles (True, True, 19.5, 2) (1.0, [21.0, 20.88], 28.61, 20.71)
+on,zoned,room,cycles (False, True, 19.5, 2) (0.0, [21.0, 20.88], 23.31, 15.16)
+on,zoned,room,cycles (True, False, 21.0, 2) (0.0, None, 26.06, 16.55)
+on,zoned,room,cycles (False, False, 21.0, 2) (0.0, None, 26.06, 16.55)
+on,zoned,room,cycles (True, True, 21.0, 5) (0.0, [21.0, 20.23], 24.08, 15.95)
+on,zoned,room,cycles (False, True, 21.0, 5) (0.0, [21.0, 20.23], 24.08, 15.95)
+on,zoned,room,cycles (True, True, 19.5, 5) (1.0, [21.0, 20.49], 28.92, 21.18)
+on,zoned,room,cycles (False, True, 19.5, 5) (0.0, [21.0, 20.49], 23.16, 15.34)
+on,zoned,room,cycles (True, False, 21.0, 5) (0.0, None, 25.72, 16.4)
+on,zoned,room,cycles (False, False, 21.0, 5) (0.0, None, 25.72, 16.4)
+RESULT s1_03_lift_zoned1_room21.0_cycle2=0.0 C, extra plan 0.00 kWh
+RESULT s1_03_lift_zoned1_room19.5_cycle2=1.0 C, extra plan 5.30 kWh
+RESULT s1_03_lift_zoned0_room21.0_cycle2=0.0 C, extra plan 0.00 kWh
+RESULT s1_03_lift_zoned1_room21.0_cycle5=0.0 C, extra plan 0.00 kWh
+RESULT s1_03_lift_zoned1_room19.5_cycle5=1.0 C, extra plan 5.76 kWh
+RESULT s1_03_lift_zoned0_room21.0_cycle5=0.0 C, extra plan 0.00 kWh
+RESULT thread_factor=1.011
+RESULT load1=5.89
+RESULT swapins=0 count (not sampled: count metrics)

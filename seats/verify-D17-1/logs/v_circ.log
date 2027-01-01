@@ -1,0 +1,15 @@
+out,indoor,curve,fix (18.0, 23.0, False, False) (12, 'on', 0, {'the heat curve is being driven': 12})
+RESULT s1_02_switch_off_writes_out18_in23.0_curve0_fix0=0 (idle 12 of 12)
+out,indoor,curve,fix (18.0, 23.0, False, True) (12, 'off', 1, {'provably idle and warm; trimming pump losses': 12})
+RESULT s1_02_switch_off_writes_out18_in23.0_curve0_fix1=1 (idle 12 of 12)
+out,indoor,curve,fix (10.0, 22.5, False, False) (12, 'on', 0, {'the heat curve is being driven': 12})
+RESULT s1_02_switch_off_writes_out10_in22.5_curve0_fix0=0 (idle 12 of 12)
+out,indoor,curve,fix (10.0, 22.5, False, True) (12, 'off', 1, {'provably idle and warm; trimming pump losses': 12})
+RESULT s1_02_switch_off_writes_out10_in22.5_curve0_fix1=1 (idle 12 of 12)
+out,indoor,curve,fix (18.0, 23.0, True, False) (12, 'on', 0, {'the heat curve is being driven': 12})
+RESULT s1_02_switch_off_writes_out18_in23.0_curve1_fix0=0 (idle 12 of 12)
+out,indoor,curve,fix (-3.0, 19.1, False, True) (3, 'on', 0, {'the plan commands heat this step': 9, 'freezing outside; circulation protects the pipes': 3})
+RESULT s1_02_switch_off_writes_out-3_in19.1_curve0_fix1=0 (idle 3 of 12)
+RESULT thread_factor=1.006
+RESULT load1=5.70
+RESULT swapins=0 count (not sampled: count metrics)

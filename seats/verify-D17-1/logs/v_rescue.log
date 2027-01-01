@@ -1,0 +1,13 @@
+out,days,orderly (5.0, 2, True) (2, 2, 0.0)
+RESULT s1_04_lost_out5_orderly1=0 of 2
+out,days,orderly (12.0, 2, True) (2, 2, 0.0)
+RESULT s1_04_lost_out12_orderly1=0 of 2
+out,days,orderly (18.0, 2, True) (2, 0, 0.0)
+RESULT s1_04_lost_out18_orderly1=2 of 2
+out,days,orderly (22.0, 2, True) (2, 0, 0.0)
+RESULT s1_04_lost_out22_orderly1=2 of 2
+out,days,orderly (18.0, 2, False) (2, 0, 0.0)
+RESULT s1_04_lost_out18_orderly0=2 of 2
+RESULT thread_factor=1.006
+RESULT load1=4.56
+RESULT swapins=0 count (not sampled: count metrics)

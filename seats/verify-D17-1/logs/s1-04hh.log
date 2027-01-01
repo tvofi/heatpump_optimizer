@@ -1,0 +1,10 @@
+halfhour_fb (3, 3, (2.0, 2.0), (3, 15), 22.06, 22.23, 55.0, 55.0)
+RESULT rescues_before_halfhour_fb=3 count
+RESULT ready_margin_after_restart_halfhour_fb=2.0 C (before 2.0)
+RESULT rescues_lost_halfhour_fb=0 count
+halfhour_never (0, 0, (0.0, 0.0), (0, 15), 22.06, 22.23, 55.0, 55.0)
+RESULT rescues_before_halfhour_never=0 count
+RESULT ready_margin_after_restart_halfhour_never=0.0 C (before 0.0)
+RESULT rescues_lost_halfhour_never=0 count
+RESULT thread_factor=1.003
+RESULT load1=5.61474609375
