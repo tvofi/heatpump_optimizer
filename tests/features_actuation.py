@@ -11420,11 +11420,11 @@ def _wd_loop():
     held.feedback, held.written["space_setpoint"] = rec, (36.0, _WD_T0)
     _ca_pa._loop_landed(held, "space_setpoint", 36.1)  # not the loop's: nothing is booked
     _ca_pa._loop_due(held, rec, 36.1, 40.0)
-    before = rec.sent_c, rec.prev_c, held.written["space_setpoint"][0], _ca_pa._due(held, "space_setpoint", held.written["space_setpoint"], 36.1)
+    before = rec.sent_c, rec.prev_c, held.written["space_setpoint"][0], _ca_pa._value_due(held, "space_setpoint", held.written["space_setpoint"], 36.1)
     _ca_pa._loop_landed(held, "space_setpoint", 36.1)
     after = rec.sent_c, rec.prev_c, held.dropped.get("space_setpoint"), rec.due
     _ca_pa._loop_due(held, rec, 36.0, 40.0)
-    return before, after, rec.due, _ca_pa._due(held, "dhw_setpoint", (36.0, _WD_T0), 36.0)
+    return before, after, rec.due, _ca_pa._value_due(held, "dhw_setpoint", (36.0, _WD_T0), 36.0)
 
 
 _wd_lp = _wd_loop()

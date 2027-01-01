@@ -214,7 +214,7 @@ from .pump_slots import (
 )
 from .inputs import (
     InputReader, SetpointGrid, on_entity_grid, read_dhw_running, read_setpoint, reads_back, setpoint_grid, switch_reads,
-    setpoint_range_c, whole, write_setpoint_c,
+    plain_number, setpoint_range_c, write_setpoint_c,
 )
 from .log_latch import log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
@@ -1463,7 +1463,7 @@ def _not_held(inp: ArbiterInputs, held: ArbiterState, slot: str, seen: dict[str,
     )
 
 
-def _due(held: ArbiterState, slot: str, recorded: tuple[Any, datetime] | None, value: Any) -> bool:
+def _value_due(held: ArbiterState, slot: str, recorded: tuple[Any, datetime] | None, value: Any) -> bool:
     """Whether ``value`` is another than the slot's record, or the loop's move however small."""
     return not recorded or _differs(slot, recorded[0], value) or _loop_wants(held, slot, value)
 
@@ -1488,9 +1488,9 @@ async def _write(
     entity = _slot_entity(inp.config, slot)
     state = inp.hass.states.get(entity) if entity else None
     # A night register's value on its entity's step: the record is the value sent (#3783).
-    value = whole(on_entity_grid(inp.hass, entity, value)) if entity and value is not None and slot in _NIGHT_KEYS else value
+    value = plain_number(on_entity_grid(inp.hass, entity, value)) if entity and value is not None and slot in _NIGHT_KEYS else value
     recorded = held.written.get(slot)
-    if value is None or entity is None or not _due(held, slot, recorded, value):
+    if value is None or entity is None or not _value_due(held, slot, recorded, value):
         return True
     if not delivers_to(state):
         return not release  # a step skips an unavailable entity; a release still owes it (D16-k3-2)

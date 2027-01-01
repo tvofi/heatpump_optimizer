@@ -883,10 +883,10 @@ async def write_setpoint(hass: Any, entity_id: str, value: float) -> Sent:
     low, _high = _own_range(entity_id, state)
     if low is not None and sent < low:
         return Sent.HELD
-    return await call(hass, domain, service[0], {"entity_id": entity_id, service[1]: whole(sent)})
+    return await call(hass, domain, service[0], {"entity_id": entity_id, service[1]: plain_number(sent)})
 
 
-def whole(value: float) -> float:
+def plain_number(value: float) -> float:
     """``value`` as an integer where it is one: what a register or a pump that takes no decimals accepts."""
     return int(value) if value.is_integer() else value
 
