@@ -5304,16 +5304,17 @@ _cl_latched = {
     "auth": _cl_latch(_cl_auth, covered=True, auth=True),
 }
 R.check(
-    "the outage latch raises a known class under its own key with no prose, bridges it under its own "
+    "the outage latch raises a known class under its own key with the catalogue's text, bridges it under its own "
     "repair key, and keeps the raw text only in the marked fallback; a refused token raises {status} (#3798)",
     _cl_latched == {
-        "uncovered": ("UpdateFailed", "tibber_fetch_failed_no_homes", {}, "No homes found in Tibber data", []),
+        "uncovered": ("UpdateFailed", "tibber_fetch_failed_no_homes", {},
+                      "Electricity prices could not be fetched: the Tibber account has no home", []),
         "covered": (None, None, {}, None, [("price_feed_stale_no_homes", {})]),
         "raw uncovered": ("UpdateFailed", "tibber_fetch_failed", {"error": "Tibber API errors: x"},
-                          "Tibber API errors: x", []),
+                          "Electricity prices could not be fetched; technical detail: Tibber API errors: x", []),
         "raw covered": (None, None, {}, None, [("price_feed_stale", {"error": "Tibber API errors: x"})]),
         "auth": ("ConfigEntryAuthFailed", "tibber_auth_failed", {"status": "401"},
-                 "Tibber refused the token (HTTP 401); reauthentication started", []),
+                 "Tibber refused the configured token (HTTP 401); reauthenticate the integration", []),
     },
     f"{_cl_latched}",
 )
