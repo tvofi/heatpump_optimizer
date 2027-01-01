@@ -1,0 +1,37 @@
+Never send push notifications. No tool footer, trailer or session link in any commit, body or comment. Pin identity: `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. If python3 is older than 3.12 or lacks numpy, start each Bash call with `eval "$(bash .claude/hooks/session-start.sh --env-lines)"`. No Bash call blocks longer than 240 s: run long commands in the background and wait with a Monitor, re-armed on expiry. Owner ruling 2026-12-23: prepr.sh, open_pr.sh, update_pr.sh and handoff_push.sh always run SCOPED: `export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1` in the calling shell before each, and check its log says the code steps were skipped. Never set PREPR_FULL. The gate runs with GATE_SCOPE=auto. Before each push run `git diff $(git merge-base origin/main HEAD) HEAD | grep -nE '^[+].*(/tmp/[a-z]+-[0-9]+/|/home/[a-z]|/root/|/Users/[a-z])'`: a line you wrote there (a run log, a result, a table) publishes a path of your box. Write paths relative to the repository and amend the commit; a commit on top keeps the path published. Never end your turn before your brief's return ref is pushed. Never work around a hook; never edit .claude/settings.json.
+
+Comms (owner ruling): `git fetch origin a5b052e6df7eeb292a3be8554c131dee7102f864 && git show a5b052e6df7eeb292a3be8554c131dee7102f864:ADDENDUM.md` and follow it with the topic named on the last line: a heartbeat every 10 minutes and an inbox you obey. It never overrides the brief.
+
+---
+
+You are a designer of tvofi/heatpump_optimizer, model opus, under dev/governance/roles/designer.md; read it, CLAUDE.md and dev/governance/rules/. Call the owner tvofi. PRODUCTION group R12-NZONE-SOLVER (size L).
+Design only: the architect note on the branch design/nzone-solver, never production code; design review reads it at your head before any fixer starts. Name in it which open work the fixer will stack on.
+Start from origin/main, EXCEPT where your files overlap an open pull request or a job in flight in the same functions: then stack on that handoff, not on main, and say `stacked on <head>` in the body. Carry the D12 combination matrix (the supported setups, with a null control). Merge main only at a real conflict. Re-verify every finding at your base first; one that no longer reproduces is reported with the number, not fixed. Export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 before any prepr or handoff push. Open and edit no pull request. Instrument freeze: no new tooling. Post DONE and end.
+
+Jobs in flight that touch the same areas: coord-stack-r12 (coordinator.py; handoffs r12-fix-4855-m1, r12-fix-4854-rebuild3, r12-merge3-4809, merge order in that sequence); fix-config-validation (config_flow.py, strings, translations; handoff r12-fix-config-validation); R12-NZONE-SCHEMA (option keys and schema; handoff r12-fix-nzone-schema).
+
+Open pull requests touching your files:
+- #4879 (fix/r12-seam-plan-breach-surface): optimizer.py
+- #4871 (fix/r12-seam-solver-objective): optimizer.py
+- #4859 (fix/r12-seam-plant-laws): optimizer.py
+- #4855 (fix/r12-seam-inputs-freshness): ledger.py
+- #4854 (fix/r12-seam-actuation-release): optimizer.py
+- #4809 (fix/r12-seam-money-tariff): optimizer.py
+
+## Roster brief
+Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; designer.md owed before fixer, pipelined behind R12-NZONE-PHYSICS umbrella design; Stage-B-ready for Round 13 One zone per room). Add a new pure zone-solver helper module under custom_components/heatpump_optimizer/ extracting vectorized [B, K, n] _comfort_terms_batch, _terminal_cost, _stored_thermal_energy, _thermostat_demand, _settlement_schedule, and generalized K-group zone_trajectories on OptimizationResult in optimizer.py, unblocking rooms.py comfort-floor lift (CONF_ROOM_LIFT_ENABLED) on multi-zone houses with per-group comfort targets and room-derived margins. Design the [B, K, n] state and derivative boundary cleanly for Round 13 Stage B analytic adjoint gradients or a convex QP/LP per-room heat-allocation subproblem, never black-box K*n finite-difference L-BFGS-B. Preserve ledger.py REFERENCE_BASIS stability and bitwise parity for legacy K=1 and K=2 (null control: golden fixtures unchanged; zero tests/structure_budgets.json raises). Do not touch coordinator.py.
+
+## Carries
+- Measured finding routed here under finding-propagation: the owner of the terminal credit, R12-SEAM-solver-objective, has handed off (#4871 open), and this is the live solver-seam group. The strict xfail "flat-price 1z valved (carnot=True)" that #4835 added in tests/physics_metamorphic.py is host-dependent: on Linux CI it reads XFAIL (sav=1.6533, buffer 26.60 -> 48.24 C), on macOS arm64 it XPASSes (sav=0.0000, buffer 26.60 -> 26.60), so tests/features_model.py is red on every macOS gate run. Control: main d61fb33c08 alone and #4835 head ed892048 both show it (measured by the round-12 merge seat while checking #4860). Precondition, two halves. (a) The test must not depend on which basin the solver lands in: assert the property on a host-independent quantity, or claim both readings by name; never only drop strict. (b) Product: the same inputs pre-heat the buffer to 48 C at a flat price on one platform and do nothing on the other; reproduce on Linux and say why the solutions differ (the finding is _deferred_energy_cost pricing the tank delta at the buffer cap COP, #4835 body). #4871 at 9b6c9be995 leaves the oracle unchanged; check its Linux reading first, and re-measure at your own merge base.
+- tests/physics_metamorphic.py's strict xfail flat-price 1z valved (carnot=True), from #4835, reads XPASS on Apple Silicon (sav=0.0000 def=0.0000 buf 26.60->26.60) and XFAIL on Linux, so tests/features_model.py is 347 of 348 on macOS. Control: the solve run at cfd6c77f and at ba97b02c on macOS is bit-identical; cloud part h of da7d20be logs the XFAIL. Asked for: a check that does not depend on the host, with the defect still pinned on Linux.
+- Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-04, D5-s4-15, D5-s4-20, D5-s7-01, D6-s4-01, D6-s5-14, D6-s6-14, D6-s7-14, D6-s7-16, #4531, #4532, #4376, #4371, #4372, #4526, #4387, #4393. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.
+
+
+LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
+
+
+A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA its verdict names; no other ev/ file may differ from it only by case (the bus refuses both faults). Every finding item of the verdict, notes included, carries a line 'Carry: <group>', 'Carry: #<issue>' or 'Carry: dismissed: <reason of two words or more>' ('Carry: none' is refused).
+
+End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
+
+Comms topic `design-nzone-solver`
