@@ -1159,7 +1159,7 @@ def _economy_floor(coord: Any, now: datetime) -> float:
 
     The floor is the rails' first: the group the indoor thermometer stands in.
     """
-    rails = coord._floor_rails(now)
+    rails = coord.floor_rails(now)
     widened = widened_floor(rails[0][1], (ECONOMY_MIN_TEMP_WIDENING,)) if rails else ECONOMY_ABSOLUTE_FLOOR
     return max(ECONOMY_ABSOLUTE_FLOOR, widened)
 

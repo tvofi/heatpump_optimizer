@@ -2291,7 +2291,7 @@ def test_fixed_modes(R: Results) -> None:
     COMBI = dict(one_store=True, buffer_tank_volume=150.0, dhw_tank_volume=150.0,
                  dhw_effectiveness=0.8, mixing_valve_mode="manual")
     on_now = [_slot(0, 1, base=now)]
-    (_room, floor), = _coord(MODE_COMFORT)._floor_rails(now)
+    (_room, floor), = _coord(MODE_COMFORT).floor_rails(now)
     hot, idle = (True, False, "hot_water", "dhw"), (False, False)
     for mode, free in ((MODE_COMFORT, None), (MODE_BOOST, "both")):
         cells = {
