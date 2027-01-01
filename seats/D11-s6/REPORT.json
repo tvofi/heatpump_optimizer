@@ -376,7 +376,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "24 programs: 420 of 518 refusal sites neutered one at a time against the program's own CI control (205 survive), 26 selected survivors driven end to end; 97 data and fixture files removed one at a time; 13 prepr fixtures removed together. C1 to C3 examined. C4 to C88 lie in cells of other seats (the cells of seats s3, s4, s5 and s7 decide it). C89 to C91 are mixed: their policy-tool and plan-tool share is done here in full, replan.py at all its sites; the rest is other seats' and so they are marked not_reached. Known open D11-s3-03 met at cmdHooks."
+   "evidence": "24 programs: 500 of 518 refusal sites neutered one at a time against the program's own CI control (250 survive), 30 selected survivors driven end to end; 97 data and fixture files removed one at a time; 13 prepr fixtures removed together. C1 to C3 examined. C4 to C88 lie in cells of other seats (the cells of seats s3, s4, s5 and s7 decide it). C89 to C91 are mixed: their policy-tool and plan-tool share is done here in full, replan.py at all its sites; the rest is other seats' and so they are marked not_reached. Known open D11-s3-03 met at cmdHooks."
   },
   {
    "step": "D11.M5",
@@ -391,7 +391,7 @@
  "unfinished": [
   {
    "step": "D11.M4",
-   "what": "98 of 518 refusal sites not run"
+   "what": "18 of 518 refusal sites not run"
   }
  ],
  "findings": [
@@ -415,7 +415,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other runs of this seat on the box; exit statuses and counts only",
     "tolerance": "exact",
-    "load1": 9.4,
+    "load1": 5.41,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/policy/agreement.mjs:main (process.exit(bad ? 1 : 0)) and the seven other entry exits the mechanism lists",
@@ -454,23 +454,23 @@
    "id": "D11-s6-02",
    "severity": "medium",
    "class_guess": "I1",
-   "title": "Refusal rules of six policy gates have no control row: deleting one lets its violation through",
-   "claim": "12 rule-level refusals, each driven with an input that breaks exactly that rule, go from refused to accepted when the one line is neutered, with the tool's own control and the policy_lint, mutants-lane, ci_predict and check-wave controls green.",
-   "mechanism": "The self-tests pin one representative refusal per function. Unpinned siblings: figure_lint.mjs:357 (a `git` subcommand that does not exist; only the `gh` arm has a fixture), fragments_sync.mjs:212 and :215 (GH_MERGE missing; GH_WRITE holding issue_read), agreement.mjs:812 (a grammar excused by a pair that does not exist), field_coverage.mjs:421, brief_lint.mjs:981 and :1283 (`carries` or `groups` not an array), policy_lint.mjs:1490 and :1524 (metric literal, unknown symbol) and its --commits-file, --paths-file and --existing-file refusals (8340, 8282, 8297). Site sweep: 205 of 420 neutered refusal sites survive their own control; the survivors not driven are error-path fallbacks behind a second refusal, informational lines, or sites other lanes hold, listed in results_*.jsonl.",
+   "title": "Refusal rules of seven policy and plan tools have no control row: deleting one admits its violation",
+   "claim": "16 rule-level refusals, each driven with an input that breaks exactly that rule, go from refused to accepted when the one line is neutered, with the tool's own control green; one of them (policy_lint.mjs:8282) is held by the prepr self-test, the others by no control driven here (policy_lint, its mutants lane, ci_predict, check-wave, entities, prepr).",
+   "mechanism": "The self-tests pin one representative refusal per function. Unpinned siblings: figure_lint.mjs:357 (a `git` subcommand that does not exist; only the `gh` arm has a fixture), fragments_sync.mjs:212 and :215 (GH_MERGE missing; GH_WRITE holding issue_read), agreement.mjs:812 (a grammar excused by a pair that does not exist), field_coverage.mjs:421, brief_lint.mjs:981 and :1283 (`carries` or `groups` not an array), policy_lint.mjs:1490 and :1524 (metric literal, unknown symbol) and its --commits-file and --existing-file refusals (8340, 8297); replan.py:411 (an after-edge naming no group, which its docstring says must be refused or a typo makes a dependency look met) and :2197, :2205, :2210 (a capacity window of unknown kind, a pause that ends before it starts, two that overlap). Site sweep: 250 of 500 neutered refusal sites survive their own control; the undriven ones are listed in results_*.jsonl and not claimed (those read were mostly fallbacks in front of a second refusal, or informational lines). The densest undriven cluster is replan.py check_plan, where 21 of 40 plan refusals (the stamp-cadence and summary families) survive.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/drive.py",
     "harness_path": "dev/audit/rounds/round13/D11/s6/drive.py",
-    "value": 12,
+    "value": 16,
     "unit": "rule refusals silent when neutered",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "linux x86_64, 4 cores, 15 GB (cloud box B3)",
     "cpu_or_wall": "count",
     "contention_note": "other runs of this seat on the box; exit statuses and counts only",
     "tolerance": "exact",
-    "load1": 9.4,
+    "load1": 5.41,
     "thread_factor": 1.0
    },
-   "instrumented_symbol": "tools/policy/figure_lint.mjs:analyseGit; fragments_sync.mjs:grantSplit; agreement.mjs:discovery; field_coverage.mjs:registryRun; brief_lint.mjs:checkCarryShape; policy_lint.mjs:checkCitations, cmdPrBody",
+   "instrumented_symbol": "tools/policy/figure_lint.mjs:analyseGit; fragments_sync.mjs:grantSplit; agreement.mjs:discovery; field_coverage.mjs:registryRun; brief_lint.mjs:checkCarryShape; policy_lint.mjs:checkCitations, cmdPrBody; tools/plan/replan.py:dependency_graph, load_capacity",
    "perturbation": {
     "change": "NEUTER=0: the refusal line left as it ships",
     "expected_direction": "to_zero",
@@ -495,7 +495,8 @@
     "tools/policy/agreement.mjs",
     "tools/policy/field_coverage.mjs",
     "tools/policy/brief_lint.mjs",
-    "tools/policy/policy_lint.mjs"
+    "tools/policy/policy_lint.mjs",
+    "tools/plan/replan.py"
    ]
   },
   {
@@ -691,12 +692,12 @@
   {
    "claim": "Every policy and plan control is green on the unmutated baseline (the null of every row above)",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/site_mutants.py run",
-   "value": "22 of 22 tools rc 0"
+   "value": "24 of 24 tools rc 0"
   },
   {
    "claim": "Neutered refusal sites a tool's own control does notice",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/site_mutants.py run; python3 dev/audit/rounds/round13/D11/s6/summary.py",
-   "value": "215 of 420 sites turn the control red"
+   "value": "250 of 500 sites turn the control red"
   },
   {
    "claim": "budget_raise_gate.py: the deleted-budget-file refusal (line 406) survives its self-test but hides nothing: every live budget file draws leaf raises when deleted",

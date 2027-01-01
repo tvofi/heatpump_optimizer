@@ -25,13 +25,13 @@ governance.yml runs `<tool> --self-test`, which calls the checking functions in-
 - Property: Every program a CI step trusts by exit status has a control that starts it as a process on a red input and requires non-zero, and on a green input and requires 0.
 - Proposed: One shared entry-exit driver (the entryExitControl shape) over a table of {program, red argv, green argv}, run in the self-test job; no per-tool copy.
 
-### D11-s6-02 (medium): Refusal rules of six policy gates have no control row: deleting one lets its violation through
+### D11-s6-02 (medium): Refusal rules of seven policy and plan tools have no control row: deleting one admits its violation
 
-12 rule-level refusals, each driven with an input that breaks exactly that rule, go from refused to accepted when the one line is neutered, with the tool's own control and the policy_lint, mutants-lane, ci_predict and check-wave controls green.
+16 rule-level refusals, each driven with an input that breaks exactly that rule, go from refused to accepted when the one line is neutered, with the tool's own control green; one of them (policy_lint.mjs:8282) is held by the prepr self-test, the others by no control driven here (policy_lint, its mutants lane, ci_predict, check-wave, entities, prepr).
 
-The self-tests pin one representative refusal per function. Unpinned siblings: figure_lint.mjs:357 (a `git` subcommand that does not exist; only the `gh` arm has a fixture), fragments_sync.mjs:212 and :215 (GH_MERGE missing; GH_WRITE holding issue_read), agreement.mjs:812 (a grammar excused by a pair that does not exist), field_coverage.mjs:421, brief_lint.mjs:981 and :1283 (`carries` or `groups` not an array), policy_lint.mjs:1490 and :1524 (metric literal, unknown symbol) and its --commits-file, --paths-file and --existing-file refusals (8340, 8282, 8297). Site sweep: 205 of 420 neutered refusal sites survive their own control; the survivors not driven are error-path fallbacks behind a second refusal, informational lines, or sites other lanes hold, listed in results_*.jsonl.
+The self-tests pin one representative refusal per function. Unpinned siblings: figure_lint.mjs:357 (a `git` subcommand that does not exist; only the `gh` arm has a fixture), fragments_sync.mjs:212 and :215 (GH_MERGE missing; GH_WRITE holding issue_read), agreement.mjs:812 (a grammar excused by a pair that does not exist), field_coverage.mjs:421, brief_lint.mjs:981 and :1283 (`carries` or `groups` not an array), policy_lint.mjs:1490 and :1524 (metric literal, unknown symbol) and its --commits-file and --existing-file refusals (8340, 8297); replan.py:411 (an after-edge naming no group, which its docstring says must be refused or a typo makes a dependency look met) and :2197, :2205, :2210 (a capacity window of unknown kind, a pause that ends before it starts, two that overlap). Site sweep: 250 of 500 neutered refusal sites survive their own control; the undriven ones are listed in results_*.jsonl and not claimed (those read were mostly fallbacks in front of a second refusal, or informational lines). The densest undriven cluster is replan.py check_plan, where 21 of 40 plan refusals (the stamp-cadence and summary families) survive.
 
-- Number: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/drive.py` gives 12 rule refusals silent when neutered.
+- Number: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/drive.py` gives 16 rule refusals silent when neutered.
 - Perturbation: NEUTER=0: the refusal line left as it ships. Observed: 0.
 - Property: Every refusal line of a policy gate is reached by a control row whose input breaks only that rule, so deleting the line turns a control red.
 - Proposed: Commit the site sweep as a diff-scoped lane (neuter only refusal sites a pull request adds or edits; 1 to 60 s each) and add one fixture per site named here.
@@ -84,18 +84,19 @@ main() refuses an unknown flag and a missing value but never compares the value 
 
 | tree | exit statuses | rows failing beyond the null |
 |---|---|---|
-| null | policy_lint_rc=0, mutants_rc=0, ci_predict_rc=0, check_wave_rc=0 | none |
-| entry | policy_lint_rc=1, mutants_rc=1, ci_predict_rc=0, check_wave_rc=0 | FIXTURE VACUOUS: the raise-justification arm on prepr/raise/bare-payments.md drew 0 error(s) (); budget_raise_gate.py refuses this body on i; MUTANTS: null control FAILED -- the unmutated acceptance returned 1, so no mutant below proves anything. First refusal: FIXTURE VACUOUS: the |
-| entry_rest | policy_lint_rc=0 | none |
-| rule | policy_lint_rc=0, mutants_rc=0, ci_predict_rc=0, check_wave_rc=0 | none |
+| null | policy_lint_rc=0, mutants_rc=0, ci_predict_rc=0, check_wave_rc=0, entities_rc=1, prepr_rc=0 | none |
+| entry | policy_lint_rc=1, mutants_rc=1, ci_predict_rc=0, check_wave_rc=0, entities_rc=1, prepr_rc=1 | FIXTURE VACUOUS: the raise-justification arm on prepr/raise/bare-payments.md drew 0 error(s) (); budget_raise_gate.py refuses this body on i; MUTANTS: null control FAILED -- the unmutated acceptance returned 1, so no mutant below proves anything. First refusal: FIXTURE VACUOUS: the; FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['assign_entity__dup', 'export_tuning_brief__dup', 'suggest_setti; FAIL hb:positive_control  [a 600 ms spin read as 745.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]; FAIL hb:positive_control  [a 600 ms spin read as 605.2 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]; FAIL the template arm turns the acceptance red on a template that fails its own contract (and the real template keeps it green)  [a template; FAIL this repository's own wired hooks pass (null control) (got 1, wanted 0); FAIL the session-start self-test passes while git's clock ticks between its reports (null control) (got 2, wanted 0); FAIL a settings file whose PreToolUse matcher is star-matcher passes (null control) (got 1, wanted 0); FAIL a settings file whose PreToolUse matcher is no-matcher passes (null control) (got 1, wanted 0); FAIL a settings file whose PreToolUse matcher is empty-matcher passes (null control) (got 1, wanted 0); FAIL a settings file whose PreToolUse matcher is bash-matcher passes (null control) (got 1, wanted 0); FAIL a body whose figure command cannot resolve is refused (got 0, wanted 1); FAIL and the step's own output names the flag, so the step runs the figure check (got 1, wanted 0); FAIL and it reached a verdict rather than examining nothing (null control) (got 1, wanted 0) |
+| entry_rest | policy_lint_rc=0, mutants_rc=0, ci_predict_rc=0, check_wave_rc=0, entities_rc=1, prepr_rc=0 | FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['diagnose_interval__dup', 'export_tuning_brief__dup', 'set_therm; FAIL hb:positive_control  [a 600 ms spin read as 742.1 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]; FAIL hb:positive_control  [a 600 ms spin read as 601.3 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)] |
+| rule | policy_lint_rc=0, mutants_rc=0, ci_predict_rc=0, check_wave_rc=0, entities_rc=1, prepr_rc=1 | FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['clear_manual_plan__dup', 'reset_heat_loss_learners__dup', 'set_; FAIL hb:positive_control  [a 600 ms spin read as 721.9 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]; FAIL hb:positive_control  [a 600 ms spin read as 608.3 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]; FAIL a path list that derived nothing is refused, not read as "touches no policy file" (got 0, wanted 1) |
 
-`entities_rc` is 1 in the null tree too: these are throwaway clones, so only rows beyond the null count.
+`entities_rc` is 1 in the null tree too: these are throwaway clones, so only rows beyond the null count. Of those, the `a8` and `hb` rows are entities.py probes of its own instruments whose printed figures vary per run; the figure rows are figure_lint.mjs:665, the hook rows role_pack.py:371, the bare-payments rows budget_raise_gate.py:2094, the path-list row policy_lint.mjs:8282.
 
 ## Refusal sites per tool
 
 | tool | noticed | survived |
 |---|---|---|
 | tools/plan/group_costs.py | 2 | 1 |
+| tools/plan/replan.py | 34 | 41 |
 | tools/plan/size_durations.py | 4 | 2 |
 | tools/policy/agreement.mjs | 18 | 16 |
 | tools/policy/agreement_py.py | 3 | 9 |
@@ -111,7 +112,8 @@ main() refuses an unknown flag and a missing value but never compares the value 
 | tools/policy/fragments_sync.mjs | 5 | 9 |
 | tools/policy/friction_issues.mjs | 4 | 14 |
 | tools/policy/policy_lint.mjs | 63 | 51 |
-| tools/policy/policy_lint_mutants.mjs | 0 | 5 |
+| tools/policy/policy_lint_envmatrix.mjs | 1 | 1 |
+| tools/policy/policy_lint_mutants.mjs | 0 | 8 |
 | tools/policy/record-predicate/row_files_replay.py | 1 | 1 |
 | tools/policy/record-predicate/sweep.mjs | 2 | 5 |
 | tools/policy/render_md.mjs | 5 | 0 |
@@ -132,8 +134,8 @@ A survivor is not by itself a defect: many are a fallback in front of a second r
 
 ## Non-findings
 
-- Every policy and plan control is green on the unmutated baseline (the null of every row above). `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/site_mutants.py run`: 22 of 22 tools rc 0.
-- Neutered refusal sites a tool's own control does notice. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/site_mutants.py run; python3 dev/audit/rounds/round13/D11/s6/summary.py`: 215 of 420 sites turn the control red.
+- Every policy and plan control is green on the unmutated baseline (the null of every row above). `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/site_mutants.py run`: 24 of 24 tools rc 0.
+- Neutered refusal sites a tool's own control does notice. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/site_mutants.py run; python3 dev/audit/rounds/round13/D11/s6/summary.py`: 250 of 500 sites turn the control red.
 - budget_raise_gate.py: the deleted-budget-file refusal (line 406) survives its self-test but hides nothing: every live budget file draws leaf raises when deleted. `file_raises(path, text, None) over the 11 tracked *_budgets.json, with and without line 406`: 11 of 11 files still refused, 2 to 224 raises each.
 - Path selectors of the policy tools still select tracked files after the tree move (tests/layout.json canon). `node --expose-internals dev/audit/rounds/round13/D11/s6/path_selectors.mjs`: 42 selectors, 1 dead: the `tools/audit/briefs/*.(json|txt|png|svg)` asset guard, which has no such asset to exempt; decisions seen 18 of 18 under both spellings.
 - The 13 upstream/ and red-ancestry/ fixtures are load-bearing. `bash dev/audit/rounds/round13/D11/s6/prepr_fixtures.sh null; bash dev/audit/rounds/round13/D11/s6/prepr_fixtures.sh removed`: failed rows 0 -> 27.
@@ -162,7 +164,7 @@ A survivor is not by itself a defect: many are a fallback in front of a second r
 
 ## Not finished
 
-98 of 518 refusal sites not run
+18 of 518 refusal sites not run
 
 ## Exposure
 
