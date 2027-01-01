@@ -8,6 +8,8 @@ HOUSE learned capacity: card 3 ['forecast.fuel_sek_per_kwh', 'limits.power_caps_
 HOUSE free heat: card 2 ['forecast.external_heat_kw', 'forecast.fuel_sek_per_kwh'] background 2 ['forecast.external_heat_kw', 'forecast.fuel_sek_per_kwh']
 HOUSE economy: card 3 ['forecast.fuel_sek_per_kwh', 'min_temp', 'unwidened_min_temp'] background 1 ['forecast.fuel_sek_per_kwh']
 HOUSE away: card 2 ['forecast.fuel_sek_per_kwh', 'limits.away_floor_drop_c'] background 2 ['forecast.fuel_sek_per_kwh', 'limits.away_floor_drop_c']
+HOUSE silent flag whose polling source died: card 2 ['forecast.fuel_sek_per_kwh', 'limits.power_caps_extra'] background 2 ['forecast.fuel_sek_per_kwh', 'limits.power_caps_extra']
+HOUSE silent-mode slot stored as a list: 0 of 2 asks reached the solver
 HOUSE row 000: card 1 ['forecast.fuel_sek_per_kwh'] background 1 ['forecast.fuel_sek_per_kwh']
 HOUSE row 001: card 1 ['forecast.fuel_sek_per_kwh'] background 1 ['forecast.fuel_sek_per_kwh']
 HOUSE row 002: card 1 ['forecast.fuel_sek_per_kwh'] background 1 ['forecast.fuel_sek_per_kwh']
@@ -81,8 +83,8 @@ HOUSE row 069: card 1 ['forecast.fuel_sek_per_kwh'] background 1 ['forecast.fuel
 HOUSE row 070: card 1 ['forecast.fuel_sek_per_kwh'] background 1 ['forecast.fuel_sek_per_kwh']
 HOUSE row 071: card 1 ['forecast.fuel_sek_per_kwh'] background 1 ['forecast.fuel_sek_per_kwh']
 HOUSE row 072: card 1 ['forecast.fuel_sek_per_kwh'] background 1 ['forecast.fuel_sek_per_kwh']
-RESULT houses=83 count
+RESULT houses=84 count
 RESULT refused=0 count
-RESULT unsolved=0 count
-RESULT houses_differing=83 count
-RESULT differing_fields=180 count
+RESULT unsolved=1 count
+RESULT houses_differing=84 count
+RESULT differing_fields=184 count

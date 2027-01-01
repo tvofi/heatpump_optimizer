@@ -1,12 +1,14 @@
-HOUSE one zone: plan 23.5 cost_delta 0.0
-HOUSE two zones, hot water: plan 28.23 cost_delta 0.0
-HOUSE buffer tank, manual valve: plan 19.84 cost_delta 0.0
-HOUSE buffer tank, smart valve: plan 19.84 cost_delta 0.0
-HOUSE manual pins: plan 25.63 cost_delta -2.14
-HOUSE fuse guard: plan 21.98 cost_delta 1.52
-HOUSE learned capacity: plan 21.96 cost_delta 1.54
-HOUSE free heat: plan 20.94 cost_delta 2.55
-HOUSE economy: plan 22.88 cost_delta 0.62
-HOUSE away: plan 4.35 cost_delta 0.0
-RESULT houses=10 count
-RESULT houses_moved=5 count
+HOUSE one zone: plan 23.5 cost_delta 0.0 
+HOUSE two zones, hot water: plan 28.23 cost_delta 0.0 
+HOUSE buffer tank, manual valve: plan 19.84 cost_delta 0.0 
+HOUSE buffer tank, smart valve: plan 19.84 cost_delta 0.0 
+HOUSE manual pins: plan 25.63 cost_delta -2.14 
+HOUSE fuse guard: plan 21.98 cost_delta 1.52 
+HOUSE learned capacity: plan 21.96 cost_delta 1.54 
+HOUSE free heat: plan 20.94 cost_delta 2.55 
+HOUSE economy: plan 22.88 cost_delta 0.62 
+HOUSE away: plan 4.35 cost_delta 0.0 
+HOUSE silent flag whose polling source died: plan 23.05 cost_delta -0.28 
+HOUSE silent-mode slot stored as a list: plan None cost_delta None cannot use 'list' as a set element (unhashable type: 'list')
+RESULT houses=12 count
+RESULT houses_moved=7 count

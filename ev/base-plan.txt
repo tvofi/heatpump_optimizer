@@ -8,6 +8,8 @@ HOUSE learned capacity: 6603dc86e574e1be of 224 fields
 HOUSE free heat: 22157b6a65aadba4 of 224 fields
 HOUSE economy: fdf015e1ec7e24bd of 224 fields
 HOUSE away: b31ff6cdf3374601 of 224 fields
+HOUSE silent flag whose polling source died: c045b378a2e94df7 of 224 fields
+HOUSE silent-mode slot stored as a list: c045b378a2e94df7 of 224 fields
 HOUSE row 000: ce90dd90087e55ee of 224 fields
 HOUSE row 001: d83dfe383794b51d of 224 fields
 HOUSE row 002: 816367ef32254f30 of 224 fields

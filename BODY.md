@@ -4,6 +4,8 @@ One function, `solve_record.limits_for`, now builds the limits of both from one 
 
 Two figures follow from that. A minimum temperature asked for is lowered by economy and an open window as the same figure configured is (`widened_floor`), whatever the 15 C limit has cut. And the steady pair, whose difference is read as a month's and which the fuse advisor keeps for 7 days, is solved without what ends within the horizon (`SolveReadings.lasting`): manual pins, free heat, a fired stove.
 
+The silent-mode ceiling is now judged once per set of readings, by the coordinator's live reader, and kept as a number. So Home Assistant's memory of which sources poll still decides, a state repeated between the plan's solve and a tile's moves nothing, and a silent-mode slot an older release stored as a list plans as one not set. On main every what-if in a house with such a slot raises.
+
 Left out: while the house is set back for an absence with no return inside the plan, the card's ask is still taken as a wish for now, as `tests/features_plan.py` holds it ("a card ask caps it at the target it asks for"). So restating the configured minimum lifts the setback and answers 17.34 SEK, the same as on main. Reading it as a change of the configuration would change what the card means, which is not this group's to decide.
 
 Not chosen: passing the missing limits to the old what-if builder one by one, because the next limit would be forgotten the same way; and clearing the held answer after a failure, because the rate-limited call would then have no reason to give.
@@ -34,14 +36,14 @@ The fix taken out, which is main at 4989674191b5, read by the harness of this pu
 
 ## Null control
 
-The plan itself does not move: its configuration, house and inputs hash the same on main and here in 83 of 83 houses, ten with a limit or state of their own and the 73 installs of `tests/generality_matrix.py` (zones, tanks, valve modes, hot water). The same line moves when one manual pin is changed. In the houses with no limit of their own a what-if for nothing answers 0 on both.
+The plan itself does not move: its configuration, house and inputs hash the same on main and here in 85 of 85 houses, twelve of the harness's own and the 73 installs of `tests/generality_matrix.py` (zones, tanks, valve modes, hot water). The same line moves when one manual pin is changed. In the houses with no limit of their own a what-if for nothing answers 0 on both.
 
 ## Figures
 
-- Inputs in which a what-if for nothing differs from the plan: 180 fields over 83 of 83 houses on main, 0 here. On main the 73 installs and the plain houses differ in the fuel's price alone. `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_solve_inputs.py ask`, and the same with `--repo` naming a checkout of main
-- What that is worth, solved: 5 of 10 houses answer other than 0 on main (manual pins -2.14, fuse 1.52, learned capacity 1.54, free heat 2.55, economy 0.62 SEK), 0 here; with the pins taken away again, 1. `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_solve_inputs.py answer`
+- Inputs in which a what-if for nothing differs from the plan: 184 fields over all 84 houses main answers in, and one house where it raises; 0 over 85 here. On main the 73 installs and the plain houses differ in the fuel's price alone. `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_solve_inputs.py ask`, and the same with `--repo` naming a checkout of main
+- What that is worth, solved: 7 of 12 houses answer other than 0 on main (manual pins -2.14, fuse 1.52, learned capacity 1.54, free heat 2.55, economy 0.62, a silent flag whose source died -0.28 SEK, and the one that raises), 0 here; with the pins taken away again, 1. `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_solve_inputs.py answer`
 - The call after a failed what-if answers the success before it: 1 on main, 0 here, 1 with the failure taken away. `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_solve_inputs.py stale`. The finder's own script is on no ref of origin that was searched; this arm rebuilds the rule #5221 states and reads its figures.
-- The plan's inputs, main against here: 0 of 83 lines differ. `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_solve_inputs.py plan`
+- The plan's inputs, main against here: 0 of 85 lines differ. `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_solve_inputs.py plan`
 - A cap of 3 kW in a one-zone house, a month: 34.02 SEK with no manual plan, with pins for 3 h or 20 h and with a fire of 2 h, as on main; before the repair 5.53, 14.77 and 29.95. Asked floors against the same floor configured, 36 rows over four floors, three asks and three modes: 0 differ, 8 before. Both are the reviewer's `probe_floor_pins.py` on `probe/pre-t-review-r13-solve-inputs`.
 - Architecture score against the merge base: dS +0.0049. `python3 tools/audit/archscore/score.py --diff origin/main`
 - Structure: no row rises against main; the coordinator's class, its module excess and the seam cut fall. `python3 tests/structure.py`

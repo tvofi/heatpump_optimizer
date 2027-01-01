@@ -8,6 +8,8 @@ HOUSE learned capacity: card 0 [] background 0 []
 HOUSE free heat: card 0 [] background 0 []
 HOUSE economy: card 0 [] background 0 []
 HOUSE away: card 0 [] background 0 []
+HOUSE silent flag whose polling source died: card 0 [] background 0 []
+HOUSE silent-mode slot stored as a list: card 0 [] background 0 []
 HOUSE row 000: card 0 [] background 0 []
 HOUSE row 001: card 0 [] background 0 []
 HOUSE row 002: card 0 [] background 0 []
@@ -81,7 +83,7 @@ HOUSE row 069: card 0 [] background 0 []
 HOUSE row 070: card 0 [] background 0 []
 HOUSE row 071: card 0 [] background 0 []
 HOUSE row 072: card 0 [] background 0 []
-RESULT houses=83 count
+RESULT houses=85 count
 RESULT refused=0 count
 RESULT unsolved=0 count
 RESULT houses_differing=0 count
