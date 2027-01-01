@@ -18270,7 +18270,8 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
 
 
 def _r12_late4997_buffer_pins() -> dict[str, bool]:
-    """Kill mutation sites in buffer_tank_volume anchor reset (_buffer_load_key, _sync_learned_settings)."""
+    """Kill mutation sites in buffer_tank_volume anchor reset (_buffer_load_key, _sync_learned_settings), and #5070: a rate
+    with no samples behind it gives way. An owner-set rate is the one the entry's options hold, as the service writes it."""
     from dataclasses import replace
     from harness import FakeEntry, FakeHass
     from heatpump_optimizer import thermal_learning as tl
@@ -18310,9 +18311,9 @@ def _r12_late4997_buffer_pins() -> dict[str, bool]:
         c._learned.store = store
         return c
 
-    # Case 1: First start with no stored anchor key (owner-set rate 0.9, 0 samples) keeps 0.9 and records anchor.
+    # Case 1: First start with no stored anchor key (owner-set rate 0.9 in the options, 0 samples) keeps 0.9 and records anchor.
     st_first = _MemStore({"buffer_cooling_rate": 0.9, "buffer_cooling_samples": 0})
-    c_first = _mk_buf(500.0, st_first)
+    c_first = _mk_buf(500.0, st_first, 0.9)
     asyncio.run(c_first._learned.async_load())
     case1_first_ok = (
         abs(c_first._learned.buffer_cooling_rate - 0.9) < 1e-9
@@ -18321,7 +18322,7 @@ def _r12_late4997_buffer_pins() -> dict[str, bool]:
     )
 
     # Case 2: Restart of unchanged house from persisted store keeps owner-set 0.9.
-    c_restart = _mk_buf(500.0, st_first)
+    c_restart = _mk_buf(500.0, st_first, 0.9)
     asyncio.run(c_restart._learned.async_load())
     case2_restart_ok = (
         abs(c_restart._learned.buffer_cooling_rate - 0.9) < 1e-9
@@ -18335,7 +18336,7 @@ def _r12_late4997_buffer_pins() -> dict[str, bool]:
         "house_heat_loss_scale": 1.0,
         "house_heat_loss_samples": 0,
     })
-    c_v1135 = _mk_buf(500.0, st_v1135)
+    c_v1135 = _mk_buf(500.0, st_v1135, 0.9)
     asyncio.run(c_v1135._learned.async_load())
     case3_upgrade_ok = (
         abs(c_v1135._learned.buffer_cooling_rate - 0.9) < 1e-9
@@ -18359,7 +18360,83 @@ def _r12_late4997_buffer_pins() -> dict[str, bool]:
     sync_moved = tl._sync_learned_settings(c500._learned, p100)
     sync_ok = sync_same is False and sync_moved is True and c500._learned.buffer_cooling_samples == 0
 
+    # The edit (100 L before, 500 L live) restarts from the live tank's own default, not the learned rate the live parameters still carry.
+    sync_prior_ok = abs(c500._learned.buffer_cooling_rate - default_buffer_cooling_rate(500.0)) < 1e-9
+
+    # #5070, through async_load, over the houses a buffer sits in: what no sample moved ends at the tank's default, what one did stays.
+    from heatpump_optimizer.const import COMBI_STORE_UNASKED, buffer_cooling_rate_bounds
+
+    tank = 750.0
+    high, prior = buffer_cooling_rate_bounds(tank)[1], default_buffer_cooling_rate(tank)
+    anchor = {tl.BUFFER_VOLUME_ANCHOR_KEY: tank}
+
+    def _load(house, doc):
+        store = _MemStore(doc)
+        c = Coord(FakeHass(), FakeEntry(data=house, entry_id="gp_5070"))
+        c._learned.store = store
+        asyncio.run(c._learned.async_load())
+        return c, store
+
+    houses = {
+        "no valve": {}, "throttling valve": {"mixing_valve_mode": "manual"}, "two stores": {"wood_tank_volume": 500.0},
+        "combi": {"combi_store": COMBI_STORE_UNASKED, "combi_potable_volume_l": 30.0},
+    }
+    unlearned_ok = learned_ok = True
+    for extra in houses.values():
+        house = {"buffer_tank_volume": tank, **extra}
+        for doc in ({"buffer_cooling_rate": 6.0}, {"buffer_cooling_rate": high, **anchor}):
+            c, store = _load(house, {**doc, "buffer_cooling_samples": 0})
+            again, _ = _load(house, store.data)
+            unlearned_ok = unlearned_ok and all(
+                abs(x._learned.buffer_cooling_rate - prior) < 1e-9 and x._ctx._thermal_params.buffer_cooling_rate == x._learned.buffer_cooling_rate
+                for x in (c, again))
+        for samples in (1, 10, 400):
+            for rate in (0.2, high):
+                for doc in ({}, anchor):
+                    c, _ = _load(house, {"buffer_cooling_rate": rate, "buffer_cooling_samples": samples, **doc})
+                    learned_ok = learned_ok and (
+                        abs(c._learned.buffer_cooling_rate - rate) < 1e-9 and c._learned.buffer_cooling_samples == samples)
+    # No release wrote a rate without its count, so a count that is not there is no proof that nothing was learned.
+    uncounted_ok = abs(_load({"buffer_tank_volume": tank}, {"buffer_cooling_rate": 0.2})[0]._learned.buffer_cooling_rate - 0.2) < 1e-9
+    # A house without a buffer has no standing loss to plan for, whatever its store says.
+    no_tank_ok = all(
+        _load({"buffer_tank_volume": 0.0}, doc)[0]._ctx._thermal_params.buffer_tank_heat_loss_coefficient == 0.0
+        for doc in ({}, {"buffer_cooling_rate": 6.0, "buffer_cooling_samples": 0}))
+    # A snapshot from before anything was learned, over a live learned rate: the prior, not the live rate.
+    c_back, _ = _load({"buffer_tank_volume": tank}, {"buffer_cooling_rate": 0.9, "buffer_cooling_samples": 40, **anchor})
+    c_back._learned.restore({"buffer_cooling_rate": high, "buffer_cooling_samples": 0, **anchor})
+    restore_ok = abs(c_back._learned.buffer_cooling_rate - prior) < 1e-9 and c_back._learned.buffer_cooling_samples == 0
+    # The COP scale and the aperture follow the same rule beside their anchors.
+    kin = {"cop_scale": 1.3, tl.COP_NOMINAL_ANCHOR_KEY: tl._cop_nominal_anchor(p500),
+           tl.SOLAR_APERTURE_ANCHOR_KEY: tl._solar_aperture_product(p500)}
+    kin_house = {"buffer_tank_volume": tank, "power_entity": "sensor.power"}
+
+    def _kin(n):
+        got = _load(kin_house, {**kin, "cop_samples": n, "solar_aperture": {"n": float(n), "scale": 0.6}})[0]._learned
+        return round(got.cop_scale, 9), round(got.solar_aperture["scale"], 9)
+
+    kin_ok = _kin(0) == (1.0, 1.0) and _kin(1) == (1.3, 0.6)
+    # A store that holds every anchor owes no write at a start, learned or not.
+    _, full = _load(kin_house, {})
+    writes = []
+    for samples in (0, 5):
+        st_full = _MemStore({**full.data, "buffer_cooling_samples": samples, "cop_samples": samples})
+        seen = st_full.data
+        c_full = Coord(FakeHass(), FakeEntry(data=kin_house, entry_id="gp_5070"))
+        c_full._learned.store = st_full
+        asyncio.run(c_full._learned.async_load())
+        writes.append(st_full.data is not seen)
+    quiet_ok = writes == [False, False]
+
     return {
+        "#5070 a buffer rate with no samples gives way to the tank's default, with and without the anchor": unlearned_ok,
+        "#5070 a learned buffer rate survives the load, with and without the anchor": learned_ok,
+        "#5070 a buffer rate stored without a count is kept": uncounted_ok,
+        "#5070 a house without a buffer has no standing loss": no_tank_ok,
+        "#5070 restoring an unlearned snapshot gives the tank's default, not the live learned rate": restore_ok,
+        "#5070 an unlearned COP scale and aperture give way beside their anchors, learned ones stay": kin_ok,
+        "#5070 a store with every anchor is not written at a start": quiet_ok,
+        "#5070 a volume edit restarts from the new tank's default, not the learned rate": sync_prior_ok,
         "r12-late4997 _buffer_load_key resets on volume edit and keeps on unchanged": kept_ok and moved_ok,
         "r12-late4997 _buffer_load_key case 1 first start without anchor keeps owner-set rate": case1_first_ok,
         "r12-late4997 _buffer_load_key case 2 restart unchanged house keeps owner-set rate": case2_restart_ok,

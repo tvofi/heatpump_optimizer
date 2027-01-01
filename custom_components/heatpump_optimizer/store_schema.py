@@ -280,6 +280,7 @@ _BUCKET = "a bucket's value and its sample count are one entry: an unreadable ha
 _UNMEASURED = "an earlier release's COP watch, no sample of it measured: the loader reads only the _measured keys"
 _READING = "the measurement is one reading: an unreadable time, COP or tank temperature drops it whole"
 _FLOW_STATE = "the bias and its sample count are one estimator state: an unreadable half restarts the learner"
+_RATIO = "a learned ratio and its sample count are one record: a ratio refused or superseded at the load takes its count along"
 _EMITTERS = "the emitters' evidence is one set of scores between two end points: an unreadable part drops it whole"
 _CHARGE_SAMPLE = Domain("real", 0.0, FLOW_SUPPLY_MAX_C,
                         whole="a charging offset's window is one median: an unreadable sample empties it to the prior")
@@ -304,7 +305,7 @@ _SENSOR_ID = Domain("text", null=True)
 
 DOMAINS: dict[str, dict[str, Domain | str]] = {
     "thermal_learning": {
-        "buffer_cooling_rate": Domain("real", _POS), "buffer_tank_volume_anchor": Domain("real", 0.0, unread="re-derived from buffer_tank_volume on save; load resets cooling rate on size edit"),
+        "buffer_cooling_rate": Domain("real", _POS, whole=_RATIO), "buffer_tank_volume_anchor": Domain("real", 0.0, whole=_RATIO, unread="re-derived from buffer_tank_volume on save; load resets cooling rate on size edit"),
         "house_heat_loss_anchor": Domain("real", _POS, unread=(
             "re-derived from the configured loss on save; the load reads it to re-anchor the scale")),
         "house_heat_loss_scale": Domain("real", c.HOUSE_HEAT_LOSS_SCALE_MIN, c.HOUSE_HEAT_LOSS_SCALE_MAX),
@@ -328,8 +329,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "zone_loss_entities/*": Domain("text", null=True, unread=(
             "re-derived from the group's configured sensor on save; the load reads it to void "
             "a ratio whose sensor changed")),
-        c.CONF_COP_SCALE: Domain("real", c.COP_SCALE_MIN, c.COP_SCALE_MAX),
-        "cop_nominal_anchor": Domain("real", _POS, unread=(
+        c.CONF_COP_SCALE: Domain("real", c.COP_SCALE_MIN, c.COP_SCALE_MAX, whole=_RATIO),
+        "cop_nominal_anchor": Domain("real", _POS, whole=_RATIO, unread=(
             "compared with the nominal COP in force, never installed (ThermalLearning._load_scalars)")),
         **{f"{k}_samples": _COUNT for k in ("buffer_cooling", "house_heat_loss", "lower_floor_loss", "cop")},
         # MeasuredCop.from_dict: the learner refuses a COP at or under 0.1 before rounding.
@@ -363,7 +364,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "solar_aperture/n": _Z, "solar_aperture/mx": _Z, "solar_aperture/my": _R,
         "solar_aperture/cov": _R, "solar_aperture/var": _Z,
         "solar_aperture/scale": Domain("real", c.SOLAR_APERTURE_MIN, c.SOLAR_APERTURE_MAX),
-        "solar_aperture_anchor": _Z._replace(unread=(
+        "solar_aperture_anchor": _Z._replace(whole=_RATIO, unread=(
             "compared with the configured solar aperture product, never installed (ThermalLearning._load_folds)")),
         "internal_gains_profile": _ABSENT, "internal_gains_profile/#": Domain(
             "real", 0.0, whole="an unreadable hour drops the learned profile whole to the fallback"),
