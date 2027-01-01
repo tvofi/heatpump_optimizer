@@ -33,9 +33,7 @@ def logged(p, src, S, hits):
         L = b.split(b'\n'); l0, c0, l1, c1 = s[:4]; h = L[l0 - 1][:c0]; t = L[l1 - 1][c1:]
         old = b'\n'.join(L[l0 - 1:l1])[c0:len(b'\n'.join(L[l0 - 1:l1])) - len(t)]
         if p.endswith('.py'): mid = f"open({hits!r}, 'a').write('{i}\\n'); ".encode() + old
-        elif s[4] == 'die': mid = f"echo {i} >> {hits}; ".encode() + old
-        else: mid = b'{ ' + f"echo {i} >> {hits}; ".encode() + old + b'; }'
-        if s[4] != 'die' and p.endswith('.sh'): mid = mid.replace(f'echo {i} >> {hits}; '.encode(), f'__rc=$?; echo {i} >> {hits}; (exit $__rc); '.encode())
+        else: mid = f'$(echo {i} >> {hits})'.encode() + old  # an empty word glued to the command's name: no list, no precedence moves
         L[l0 - 1:l1] = [h + mid + t]; b = b'\n'.join(L)
     return b
 

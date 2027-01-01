@@ -109,9 +109,21 @@ def _spans(src, starts):
     return bad, name
 
 
+def sh_selftest(src):
+    """lines of a shell program's own self-test: its `self_test()` body, its `= --self-test` block, or all that follows a
+    block or line that leaves the program when the argument is not --self-test"""
+    L = src.split('\n'); bad = set(); close = lambda i, rx: next((k for k in range(i, len(L)) if re.match(rx, L[k])), len(L) - 1)
+    for i, l in enumerate(L):
+        if re.match(r'self_test\(\)\s*[{(]', l): bad |= set(range(i, close(i, r'[})]') + 1))
+        elif re.match(r'if .*(?<!!)= "?--self-test"?.*then\s*$', l): bad |= set(range(i, close(i, r'fi\b') + 1))
+        elif re.match(r'if .*!= "?--self-test"?.*then\s*$', l) and ' -f ' not in l: bad |= set(range(close(i, r'fi\b') + 1, len(L)))
+        elif re.match(r'\[ .*= "?--self-test"? \] \|\| exit 0', l): bad |= set(range(i, len(L)))
+    return {i + 1 for i in bad}
+
+
 def sh_sites(src):
     bad, name = _spans(src, re.compile(r'^\s{0,2}(?:function\s+)?([\w-]+)\s*\(\)\s*[{(]'))
-    out = []; here = None
+    bad |= sh_selftest(src); out = []; here = None
     for i, l in enumerate(src.split('\n'), 1):
         if here is not None:
             if l.strip() == here: here = None

@@ -1,0 +1,147 @@
+# operation (file:line)	quote	disposition	instrument or reason
+dev/governance/rules/brief-citations.md:13	New programme plans and wave briefs put load-bearing citations in wave-*-groups.json	mechanised	node tools/policy/brief_lint.mjs
+dev/governance/rules/brief-citations.md:15	`after:` must name a group in the same file.	mechanised	tools/policy/brief_lint.mjs
+dev/governance/rules/brief-citations.md:22	Re-measure at merge base; derive counts, never carry (#581).	mechanised	tests/structure_budgets.json
+dev/governance/rules/brief-citations.md:24	Do not pin a version a stamp will invalidate.	mechanised	tools/policy/brief_lint.mjs
+dev/governance/rules/brief-citations.md:34	verify a tag citation actually carries the symbol rather than assuming the tag rescues it	mechanised	brief_lint.mjs ref path
+dev/governance/rules/gate-scoping.md:9	on a branch use the scoped gate against your merge base	mechanised	GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=$(git merge-base origin/main HEAD) ./tests/run.sh
+dev/governance/rules/gate-scoping.md:10-12	set `PYTHON` to `tools/audit/seat/seat_venv.sh`'s venv	mechanised	tools/audit/seat/seat_venv.sh
+dev/governance/rules/gate-scoping.md:18	git fetch --unshallow origin main clears tests/entities.py's history reds	mechanised	tools/pr/prepr.sh
+dev/governance/rules/gate-scoping.md:28	hold it with python3 tests/gate_lock.py take|renew|release --label <your-label>	mechanised	tests/gate_lock.py
+dev/governance/rules/gate-scoping.md:30	finish, release, take again behind it	mechanised	tests/gate_lock.py
+dev/governance/rules/gate-scoping.md:35	A gate run rewrites dev/audit/rounds/round4/D6/: check it out before any git add -A	judgement	the harness rewrites equal bytes at the baseline: a run left the clone clean
+dev/governance/rules/gate-scoping.md:36	tools/ci/selftest_scope.py states its rule and re-record	mechanised	tools/ci/selftest_scope.py
+dev/governance/rules/gate-scoping.md:44	Step 6b's failed while being recorded is an exit code from one unleased run: re-run that script alone first.	judgement	diagnosis of a named exit code
+dev/governance/rules/gate-scoping.md:46	Never run a full tests/derive_closures.sh off Linux	mechanised	--partial (default; full arms clear it)
+dev/governance/rules/gate-scoping.md:50	PREPR_RECORD_CLOSURES=1 records them for a first-green head	mechanised	PREPR_RECORD_CLOSURES=1
+dev/governance/rules/gate-scoping.md:51	Node lanes record on Darwin via node --import tests/node_fs_trace.mjs	mechanised	node --import tests/node_fs_trace.mjs
+dev/governance/rules/writing-for-agents.md:34	No enumerator, no figure.	mechanised	tools/policy/figure_lint.mjs
+dev/governance/rules/writing-for-agents.md:47-50	It is updated in the same pull request as the merge it records ... updated-for: line names that merge	mechanised	tests/entities.py
+dev/governance/rules/writing-for-agents.md:57	Nothing goes in both.	mechanised	tests/entities.py
+dev/governance/rules/defect-root-cause.md:38	machinery friction is counted by family	mechanised	node tools/policy/policy_lint.mjs --stats
+dev/governance/rules/defect-root-cause.md:79	the instrument's offspring rate in loop_ledger.py times an item's mean cost	mechanised	loop_ledger.py
+dev/governance/rules/defect-root-cause.md:90-91	fold_ledger.py check lists each with no barrier and no RCA document	mechanised	fold_ledger.py check
+dev/governance/rules/defect-root-cause.md:108	Both runs go in the report." (failing on the defect, passing once fixed)	judgement	two runs on two trees chosen per defect
+dev/governance/rules/defect-root-cause.md:117	A check over a structured input is registered in field_coverage.mjs	mechanised	field_coverage.mjs
+dev/governance/rules/defect-root-cause.md:135	the fixer ... names that check in the PR body, and answers the trigger's question there	mechanised	tools/audit/seat/merge_train.py
+dev/governance/rules/defect-root-cause.md:141-143	the set merge_train.py owed-reds prints, which policy_lint.mjs --pr-body reads	mechanised	merge_train.py owed-reds
+dev/governance/rules/ci-autofix.md:13-19	a red prepr.sh step 6d predicts is repaired before handoff	mechanised	python3 tools/pr/ci_predict.py --apply-inert (INERT READS); prepr.sh --single
+dev/governance/rules/ci-autofix.md:17-18	tests / closures is UNDER-SCOPED ... wait	mechanised	tests/closure.py
+dev/governance/rules/ci-autofix.md:25-26	read the summary line, not the tick	mechanised	tests/closure.py
+dev/governance/rules/ci-autofix.md:29-31	Read the summary line, re-derive the script it names and commit tests/closures.json	mechanised	tests/closure.py
+dev/governance/rules/ci-autofix.md:34	On skip-failed-recording a named script ... fix it first	mechanised	tests/closure.py
+dev/governance/rules/ci-autofix.md:38	When the applied measurement left an added site alive, the job pushes the kills	mechanised	tests/closure.py
+dev/governance/rules/ci-autofix.md:42-49	Green is changed, skip-clean or skip-not-under-scoped	mechanised	tests/closure.py
+dev/governance/rules/ci-autofix.md:66	repair the table with python3 tests/closure.py prune	mechanised	tests/closure.py prune
+dev/governance/rules/ci-autofix.md:80	When mutation-autofix goes red, run --pin-killed yourself	mechanised	--pin-killed (tests/mutation_table.py)
+dev/governance/rules/ci-autofix.md:81	A pin stales the body's ## Red checks mutation line; the reviewer re-checks it.	candidate	stale body line after a bot pin
+dev/governance/rules/ci-autofix.md:83	A new selectable script with no recording ... add it to a derive lane or --single it	mechanised	--single
+dev/governance/rules/claim-files.md:26-29	Confirm a conflict first: git merge-tree --write-tree origin/main HEAD	mechanised	git merge-tree --write-tree origin/main HEAD
+dev/governance/rules/claim-files.md:32	a branch that claims nothing does not touch the claim files	mechanised	tests/env_drift.py
+dev/governance/rules/claim-files.md:37	the stamp owes it back verbatim (R8-P3, MAY-DRIFT UNCOVERED)	mechanised	tools/release/stamp.py
+dev/governance/rules/comment-readback.md:11-12	Post an issue or pull-request comment by running the poster, and read back what landed.	mechanised	python3 tools/pr/gh_comment.py post|patch|verify
+dev/governance/rules/comment-readback.md:24	Ending without a read-back is not.	mechanised	python3 tools/pr/gh_comment.py verify
+dev/governance/rules/comment-readback.md:65-66	A pull-request body ... belongs to tools/pr/push.sh ... where a body's own read-back is owed	mechanised	tools/pr/push.sh
+dev/governance/rules/comment-readback.md:66-67	read those back by fetching them and comparing, and say in the pull request that you did	candidate	read-back of a review body has no wrapper
+dev/governance/rules/delivery-status-tracking.md:13	tools/audit/seat/postmerge.py posts one #3394 line per merge	mechanised	tools/audit/seat/postmerge.py
+dev/governance/rules/delivery-status-tracking.md:14	wave-*-groups.json resume fields — match measured origin/main	mechanised	tools/audit/seat/roster_sync.py
+dev/governance/rules/delivery-status-tracking.md:16	Every PR the programme has opened ... is read from the pull-request list	candidate	the list is read to a bounded window, never checked complete
+dev/governance/rules/delivery-status-tracking.md:17	Every open issue, with a disposition	mechanised	tools/audit/seat/orchestrator_tick.py
+dev/governance/rules/delivery-status-tracking.md:22	A PR's body describes its current head, not the head it was opened at	mechanised	tools/policy/policy_lint.mjs
+dev/governance/rules/delivery-status-tracking.md:23	An owner's ask ... goes into the roster at the merge	mechanised	tools/audit/seat/roster_edit.py
+dev/governance/rules/delivery-status-tracking.md:25	Measure from origin/main, merged pull requests and closed issues; never invent.	judgement	a sourcing rule
+dev/governance/rules/ratchet-budgets.md:58	Re-record an aggregate down when --budgets shows it more than _band below its cap	mechanised	node tools/policy/policy_lint.mjs --budgets
+dev/governance/rules/ratchet-budgets.md:65-66	check corpus_tokens and every roles cap stayed flat in the same diff	candidate	flat corpus beside a lowered floor
+dev/governance/rules/ratchet-budgets.md:104-105	the orchestrator records the cap down to --measure	mechanised	--measure (machinery_target_budgets.json)
+dev/governance/rules/ratchet-budgets.md:112-114	appends its exemptions entry (number, measure, before, after, each one's command, evidence path)	mechanised	tools/audit/machinery_ratchet.py
+dev/governance/roles/architect-planner.md:15-16	the cards and roster groups open at P3's start	mechanised	check_scopes.py --round <N> --open-cards
+dev/governance/roles/architect-planner.md:27-28	Every finding, open card and open group appears in the plan exactly once.	mechanised	.claude/workflows/audit-plan.js
+dev/governance/roles/architect-planner.md:52	Project it with the plan model; state the round's hours against the template's.	mechanised	tools/plan/replan.py
+dev/governance/roles/design-review.md:17-18	grep the finding's class across the tree yourself	judgement	the class pattern is the reviewer's
+dev/governance/roles/design-review.md:22-23	Check the evidence plan: failing test fails on today's code ... null control moves	judgement	reads an evidence plan
+dev/governance/roles/design-review.md:24-25	read every open design/* ref whose hot files overlap	judgement	design comparison
+dev/governance/roles/designer.md:22-25	archscore at both ends" (per added rule)	mechanised	tools/audit/archscore/score.py
+dev/governance/roles/designer.md:30-31	A feature's sites are the D12 setups it touches (enumerate.py d12-cells)	mechanised	enumerate.py d12-cells
+dev/governance/roles/designer.md:44	every path resolvable by brief_lint.mjs	mechanised	brief_lint.mjs
+dev/governance/roles/designer.md:46-49	re-read the predecessor's merged diff ... revise within 1 h	judgement	design revision
+dev/governance/roles/evaluator.md:8	re-run, each enumerator 0018 names	judgement	the evaluation itself
+dev/governance/roles/evaluator.md:11-14	Score every object dev/audit/config/objective.json enumerates	mechanised	dev/audit/config/objective.json
+dev/governance/roles/fix-review.md:5	git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/	mechanised	git diff (the command itself)
+dev/governance/roles/fix-review.md:17-18	Re-run the mutation proof ... survivor your driver run reports	mechanised	survivor_list.py
+dev/governance/roles/fix-review.md:19-21	Measure with the finder's harness ... confirm it flat at both ends	judgement	both-ends run chosen per finding
+dev/governance/roles/fix-review.md:22	Re-run the null control and the both-ends check where the PR claims one.	judgement	per claim
+dev/governance/roles/fix-review.md:26	Check VERSION, the manifest version and the notes heading are untouched.	mechanised	tools/pr/prepr.sh
+dev/governance/roles/fix-review.md:33-34	Run the body's enumeration rule vs the diff	mechanised	the body's enumeration rule (a command)
+dev/governance/roles/fix-review.md:40	Confirm the body's head SHA is what you measured ... or --carries to it	mechanised	--carry
+dev/governance/roles/fix-review.md:41-43	Re-derive under the PR's stated rule before trusting its count	judgement	per rule
+dev/governance/roles/fix-review.md:44-45	A finding with no committed harness is itself a finding.	mechanised	dev/audit/config/finding.schema.json
+dev/governance/roles/fix-review.md:56-57	Read get_check_runs / check-runs API, never one-run-per-check	mechanised	get_check_runs / check-runs API
+dev/governance/roles/fix-review.md:63-64	The body check prints record/skip red-history for the range	mechanised	the body check
+dev/governance/roles/fix-review.md:67-68	read the lane's log" (GREEN mutation may have evaluated nothing)	candidate	a green mutation lane that evaluated nothing
+dev/governance/roles/fix-review.md:80-81	review_carry.py <verdicted> <new> prints CARRY	mechanised	review_carry.py
+dev/governance/roles/fix-review.md:90-91	git merge-tree --write-tree origin/main <head>; a non-zero exit names conflicting paths	mechanised	git merge-tree --write-tree origin/main <head>
+dev/governance/roles/fix-review.md:94-95	The driver's verdict is its MERGE-CLAIM: resolved|refused marker in stderr	mechanised	MERGE-CLAIM marker
+dev/governance/roles/fix-review.md:103-107	Remove the mechanism the body names; a movement that survives is not earned	judgement	causal removal
+dev/governance/roles/fix-review.md:111-113	plant the diff's own kind of move on the same instrument with nothing improved	judgement	adversarial plant
+dev/governance/roles/fixer.md:3-4	at most five findings, at most about 400 production lines	candidate	size of a group
+dev/governance/roles/fixer.md:9-10	Rotate to a fresh context ... by ~150 k tokens	candidate	context rotation by token count
+dev/governance/roles/fixer.md:12-13	Follow CLAUDE.md rule 4 (no version edits on a branch; prepr.sh refuses them)	mechanised	prepr.sh
+dev/governance/roles/fixer.md:16-18	run mutant_run.py --probe --diff <base>...HEAD --mutant '<file>:<line> LINE_REVERT'	mechanised	mutant_run.py --probe
+dev/governance/roles/fixer.md:25-26	mutate the rest of --list by hand	mechanised	--list (mutant_run.py)
+dev/governance/roles/fixer.md:29-30	Each SURVIVED line and step 6d unpinned site gets a killing check or an Unpinned sites disposition	mechanised	mutation-autofix (pinned by)
+dev/governance/roles/fixer.md:31-32	Run the ledger's own mutant before claiming a kill (#2445).	mechanised	tools/audit/seat/mutant_run.py
+dev/governance/roles/fixer.md:38	in the PR body ... figure_lint reports unverified	mechanised	figure_lint
+dev/governance/roles/fixer.md:59-60	Derive it: python3 tests/closure.py select --diff $(git merge-base origin/main HEAD)	mechanised	tests/closure.py select
+dev/governance/roles/fixer.md:65-66	Run what scope.run and tests/run.sh's run_always lines name	mechanised	scope.run (tests/closure.py select)
+dev/governance/roles/fixer.md:67-68	run it on a GRID_SURFACE diff (recipe: web-fragments.md; #2841)	mechanised	.claude/workflows/web-fragments.md recipe
+dev/governance/roles/fixer.md:71-72	every red prepr.sh step 6d predicts is repaired before the handoff	mechanised	prepr.sh step 6d
+dev/governance/roles/fixer.md:75-76	Prepr runs scoped: PREPR_SKIP_CLOSURES=1, plus PREPR_SKIP_CODE=1	mechanised	PREPR_SKIP_CLOSURES=1 / PREPR_SKIP_CODE=1
+dev/governance/roles/fixer.md:80-81	ci_predict.py printing BOOTSTRAP ... is not BLOCKED	mechanised	ci_predict.py
+dev/governance/roles/fixer.md:89-90	GOLDEN_MODE=drift against the merge base always; python3 tests/structure.py before every push	mechanised	tests/structure.py
+dev/governance/roles/fixer.md:96-97	whose offline review_packet.py handoff refusals you answer first	mechanised	review_packet.py handoff
+dev/governance/roles/fixer.md:102-103	merge origin/main ... only when git merge-tree --write-tree origin/main HEAD reports a conflict	mechanised	git merge-tree --write-tree origin/main HEAD
+dev/governance/roles/fixer.md:113-114	carries every executed number in ## Figures with its command	mechanised	tools/policy/figure_lint.mjs
+dev/governance/roles/fixer.md:116-118	Name the instrument you re-ran, and its scope.	judgement	prose
+dev/governance/roles/fixer.md:120-121	name a rule that enumerates the class's seams (a command, not a description), run it	judgement	the rule is authored
+dev/governance/roles/fixer.md:124-125	a predicate the diff adds ... has its input domain enumerated ... a generated corpus run at the head	judgement	corpus authored per predicate
+dev/governance/roles/fixer.md:129-130	the rule step 8 names is a registry entry in tests/entities.py's P2 owners block	mechanised	tests/entities.py
+dev/governance/roles/fixer.md:135-136	registers the concept in agreement.mjs with every reader the enumeration returns	mechanised	agreement.mjs
+dev/governance/roles/fixer.md:144-147	Grep for the wrong form across the whole tree ... run it at the merge base as the control	judgement	the wrong form is authored
+dev/governance/roles/fixer.md:162-164	add its entry by hand, in the same diff" (seam_map)	mechanised	tests/seam_map.json
+dev/governance/roles/fixer.md:170-171	add or read its contract" (stub fidelity)	mechanised	tests/ha_contract.py
+dev/governance/roles/fixer.md:222-223	no homeassistant import added to model, optimizer or learner modules	mechanised	tests/ci_budgets.json
+dev/governance/roles/fixer.md:234-235	tests/structure.py and tools/audit/archscore/score.py --diff not regressed	mechanised	tools/audit/archscore/score.py --diff
+dev/governance/roles/fixer.md:239-241	goldens of installs not setting its keys byte-identical	mechanised	tests/golden.py
+dev/governance/roles/fixer.md:259-260	A new harness is a predicted closures red ... ci_predict.py --apply-inert repairs	mechanised	ci_predict.py --apply-inert
+dev/governance/roles/fixer.md:261	git status lists each (git check-ignore -v names a local exclude hiding one)	mechanised	git check-ignore -v
+dev/governance/roles/fixer.md:268-270	Re-record where the tree genuinely improved ... --record --allow-regression	mechanised	tests/structure.py --record
+dev/governance/roles/judge.md:9-10	Re-run the harness command from its header	mechanised	the harness header command
+dev/governance/roles/judge.md:11	re-take at thread_factor > 1.05	mechanised	tools/audit/judge_batch.py
+dev/governance/roles/judge.md:12-14	Run the finding's perturbation ... the harness is void	mechanised	tools/audit/judge_batch.py
+dev/governance/roles/judge.md:17	For aggregates, re-run leave-one-out and drop the most favourable cell.	judgement	per aggregate
+dev/governance/roles/judge.md:18	For cost, gain or time claims, re-run the null control.	judgement	per claim
+dev/governance/roles/judge.md:22-23	A new id names its nearest and differs, or fold_ledger.py refuses it	mechanised	fold_ledger.py
+dev/governance/roles/judge.md:29	Re-run the body's before/after, at its head SHA, before the merge.	judgement	per body
+dev/governance/roles/verifier.md:13-14	Re-run the harness exactly as its header says ... with load1 and thread_factor	mechanised	the harness header command
+dev/governance/roles/root-cause.md:13-14	Reproduce the defect yourself, at the SHA where it was found.	judgement	per defect
+dev/governance/roles/root-cause.md:42-43	Search for the same shape elsewhere and say what you found	judgement	per class
+dev/governance/roles/root-cause.md:53-54	the escape record, RELEASE_NOTES.md ... with the closed bug issues	judgement	reads history
+dev/governance/roles/root-cause.md:67-68	shows its refusal count on the last 20 healthy heads (a shadow run)	candidate	shadow run on 20 healthy heads
+dev/governance/roles/root-cause.md:70-71	show it does not fire on a healthy tree, and does not go green by skipping	judgement	per countermeasure
+dev/governance/roles/standing-dispatch.md:19-20	report each handoff-body/<topic> (beat job owns it once a cycle agrees)	mechanised	beat job (beatd.jobs.json)
+dev/governance/roles/standing-dispatch.md:26-27	git merge-base --is-ancestor <resume.commit> main catches a lane called done	mechanised	git merge-base --is-ancestor
+dev/governance/roles/standing-merge.md:28-29	read which issues the merge closed ... and report any the queue line did not intend	mechanised	tools/audit/seat/orchestrator_tick.py
+dev/governance/roles/standing.md:7-10	wait in a run_in_background shell loop that touches your alive file ... every 25 s	candidate	the alive-file wait loop is typed by each seat
+dev/governance/roles/standing.md:33-34	Dispatch a reviewer at a pull request's head H ... only when no autofix job at H is queued or in_progress	mechanised	pull_request_read (get_check_runs); tools/audit/seat/failure_logs.sh
+dev/governance/roles/standing.md:40-44	Write a STATE-HANDOFF file in your seat directory	judgement	state prose
+dev/governance/roles/standing.md:40	once your context passes about 150k tokens or you have run 4 h	candidate	context rotation by token count
+.claude/skills/steward/SKILL.md:29-31	merge origin/main locally (with its claimnotes merge driver installed) and push	mechanised	git merge-tree check (claim-files.md)
+.claude/skills/steward/SKILL.md:66-68	answer the units pr-contract lists (tests / closures) and each code-scanning alert	mechanised	pr-contract
+.claude/skills/steward/SKILL.md:80-82	create the commit first, write the body, push last, check the head's own checks	mechanised	tools/pr/push.sh
+.claude/skills/steward/SKILL.md:101	read the check runs on the head you just pushed, not on the pull request as a whole	judgement	reading order
+CLAUDE.md:45-46	Check claims ... three-dot (git diff $(git merge-base origin/main HEAD)...HEAD)	mechanised	git diff three-dot (the command itself)
+CLAUDE.md:63-65	stamp pushes (stamp.py --push --push-key)	mechanised	tools/release/stamp.py
+CLAUDE.md:60-61	PRs are authored by hpo-author via tools/pr/app_push.sh	mechanised	tools/pr/app_push.sh
+CLAUDE.md:158-159	Check before hand-rolling any merge, push, body, gate or watch loop	mechanised	tools/audit/seat/ (instruments guide)
+CLAUDE.md:40-41	Value-bearing golden fixtures ... env_drift.py refuses that	mechanised	tests/env_drift.py
+CLAUDE.md:59-61	Mechanical lockfile/table PRs auto-merge via hpo-approver + gate	mechanised	tools/pr/dependabot_merge.py
