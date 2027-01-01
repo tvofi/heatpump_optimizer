@@ -1,0 +1,809 @@
+[
+ {
+  "id": "D5-s8-01",
+  "harness": "dev/audit/rounds/round13/D5/s8/delivery_gate.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "fail_open",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "null_unrowed_exit": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.83",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-02",
+  "harness": "dev/audit/rounds/round13/D5/s8/cycle_starts.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "counted_starts",
+  "expected": null,
+  "got": "0",
+  "rc": 0,
+  "seconds": 6.7,
+  "reproduced": "by-hand",
+  "other": {
+   "real_starts": "34",
+   "restarts": "34",
+   "multi_starts": "5",
+   "real_pauses": "39",
+   "total_floor": "29",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.93",
+  "thread_factor": "1.000",
+  "direction": "up",
+  "perturbed": "34",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-03",
+  "harness": "dev/audit/rounds/round13/D5/s8/pragma_pattern.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "uncounted",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 0.0,
+  "reproduced": "by-hand",
+  "other": {
+   "null_counted": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.08",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-04",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "53",
+  "rc": 0,
+  "seconds": 36.9,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.90",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-05",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "48",
+  "rc": 0,
+  "seconds": 35.1,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.44",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-06",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "27",
+  "rc": 0,
+  "seconds": 33.5,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.04",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-07",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "21",
+  "rc": 0,
+  "seconds": 34.4,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.95",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-08",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "17",
+  "rc": 0,
+  "seconds": 35.0,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.24",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-09",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "13",
+  "rc": 0,
+  "seconds": 33.7,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.02",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-10",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "12",
+  "rc": 0,
+  "seconds": 34.1,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.98",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-11",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "9",
+  "rc": 0,
+  "seconds": 32.3,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.13",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-12",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "8",
+  "rc": 0,
+  "seconds": 34.8,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.01",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-13",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "6",
+  "rc": 0,
+  "seconds": 33.4,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.99",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-14",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "6",
+  "rc": 0,
+  "seconds": 34.8,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.07",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-15",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "5",
+  "rc": 0,
+  "seconds": 33.7,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-16",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "5",
+  "rc": 0,
+  "seconds": 34.9,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.99",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-17",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "5",
+  "rc": 0,
+  "seconds": 33.3,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.04",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-18",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "4",
+  "rc": 0,
+  "seconds": 33.8,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-19",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "4",
+  "rc": 0,
+  "seconds": 35.4,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "2.00",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-20",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "4",
+  "rc": 0,
+  "seconds": 34.1,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.02",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-21",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 33.5,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-22",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 36.5,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "2.00",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-23",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 33.6,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.01",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-24",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 33.6,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-25",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 35.6,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "2.00",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-26",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 33.9,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-27",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 34.2,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-28",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 34.9,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.92",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-29",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 33.3,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-30",
+  "harness": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_units",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 33.8,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "anchors_failed": "0",
+   "false_total": "265"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s8-31",
+  "harness": "dev/audit/rounds/round13/D5/s8/mech.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c5_units",
+  "expected": null,
+  "got": "146",
+  "rc": 0,
+  "seconds": 1.6,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4199",
+   "c2_units": "8",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.01",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
