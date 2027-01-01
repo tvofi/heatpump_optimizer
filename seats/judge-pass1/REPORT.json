@@ -1792,14 +1792,14 @@
    "id": "D11-s7-03",
    "verdict": "weakened",
    "severity": "low",
-   "value": null,
-   "measured": "row",
+   "value": "26 of 26 jobs unnoticed by four fast detectors; the pinned job is noticed (16 of 74 claimed against all)",
+   "measured": "hand",
    "votes": "weaken/low",
    "stop_rule_class": "hygiene",
    "class": "I3",
    "class_mechanism": "A required governance/CI check is skipped, runs a stale ref, or has a bypassable boundary",
-   "note": "Vote weighed: The list is one too long: tests/arch_score.py runs arch-score.yml's score step as a program. With that step `true` three of its checks go red, with the job emptied it raises",
-   "final": false
+   "note": "Taken against four fast detectors (the self-tests of gate, prelude, outside and shards): every job of tests.yml and governance.yml can be emptied unnoticed by them. The finder's 16 of 74 stand against all detectors, which were not run in full; the vote finds 5 of 6 required jobs unnoticed, arch-score noticed. Workflows are code-owned, so an emptied job needs the owner's review to land: low.",
+   "final": true
   },
   {
    "id": "D11-s7-04",
@@ -2380,26 +2380,26 @@
    "verdict": "verified",
    "severity": "low",
    "value": "5 sentences, 4 of them the finding's (perturbed 3)",
-   "measured": "hand",
-   "votes": "verify/low",
-   "stop_rule_class": "hygiene",
-   "class": "I5",
-   "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
-   "note": "The harness counts 5 false sentences, the four named and one more that begins \"In hard cold a tank\"; 3 perturbed. The named four stand.",
-   "final": false
-  },
-  {
-   "id": "D6-s4-01",
-   "verdict": "verified",
-   "severity": "low",
-   "value": "104 (perturbed 1)",
    "measured": "row",
    "votes": "verify/low",
    "stop_rule_class": "hygiene",
    "class": "I5",
    "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
-   "note": "",
-   "final": false
+   "note": "The row counts 5 false sentences, the four named and one more that begins \"In hard cold a tank\"; 3 perturbed. The named four stand.",
+   "final": true
+  },
+  {
+   "id": "D6-s4-01",
+   "verdict": "verified",
+   "severity": "low",
+   "value": "110 sentences",
+   "measured": "hand",
+   "votes": "verify/low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
+   "note": "110 in my run, equal to the claim; the row had added up 104.",
+   "final": true
   },
   {
    "id": "D6-s6-01",
@@ -3765,7 +3765,7 @@
    "class": "I5",
    "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
    "note": "6 units in the file, two of which belong to D5-s10-05; the finding's 4 stand.",
-   "final": false
+   "final": true
   },
   {
    "id": "D5-s10-19",
@@ -3960,7 +3960,7 @@
    "class": "I5",
    "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
    "note": "3 units in the file, two of which belong to D5-s10-05; the finding's one stands.",
-   "final": false
+   "final": true
   },
   {
    "id": "D5-s10-34",
@@ -6055,7 +6055,7 @@
    "class": "I5",
    "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
    "note": "Vote weighed: What goes wrong in the house: the store is asked for less than the need by up to 4.44 K (0.89 K on a 1 C step), but the",
-   "final": false
+   "final": true
   },
   {
    "id": "D5-s4-03",
