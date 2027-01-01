@@ -1,0 +1,32 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 4b8f2bf5cb..c0fe32ebd8 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -2676,6 +2676,9 @@ class OptimizationConfig:
+     time_step_minutes: float = 15.0
+     price_weight: float = 1.0
+     comfort_weight: float = 5.0
++    #: What one SEK-sized unit of money is in the prices' currency
++    #: (``currency.price_level``); the comfort constants and the default start price are worth this much.
++    money_level: float = 1.0
+ 
+     # --- Compressor cycling (item 10) ---------------------------------
+     # Every compressor start has real costs: oil dilution and wear, the loss
+@@ -2761,7 +2764,7 @@ class OptimizationConfig:
+         prices no start, which plans at :data:`CLAMPED_DEFAULT_START_PRICE`.
+         """
+         if self.clamp_planned_levels and not self.cycling_cost > 0:
+-            return CLAMPED_DEFAULT_START_PRICE
++            return CLAMPED_DEFAULT_START_PRICE * self.money_level
+         return self.cycling_cost
+ 
+     @property
+@@ -3642,7 +3645,7 @@ class HeatPumpOptimizer:
+         why the pull is deliberately weak. ``zone_air`` is the groups' air,
+         ``[B, K, n + 1]``, and the bounds then one series per group.
+         """
+-        weight = self.config.comfort_weight
++        weight = self.config.comfort_weight * self.config.money_level
+         params = self.model.params
+         if zone_air is None:
+             zone_air = np.stack([upper_temps, lower_temps], axis=1) if params.several_zones else room_temps[:, None, :]
