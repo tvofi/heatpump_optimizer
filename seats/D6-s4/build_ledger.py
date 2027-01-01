@@ -41,9 +41,10 @@ P={"card_facts":(N+"card_facts.mjs",{"boost.block_sub":("block_contradicted=6","
  "score.reason_cop_unmeasurable":("graded_without_heat=1","a COP sensor beside the power meter also makes the heat pump graded","")})}
 FALSE={k:(c,"RESULT "+v[0],v[1]) for c,d in P.values() for k,v in d.items()}
 DE={k:(N+"control_names.mjs","RESULT misnamed=2",'the button reads "Anwenden"; the sentence says "Übernehmen"') for k in ("setup.assistant_result","setup.assistant_result_refused")}
-UNV={"advisor.inbox_empty":"no code compares the plan with the cheapest the settings allow; the text shows when four advice sources are silent",
- **{k:"the card reads the plan sensor's zones attribute, which no production code publishes (grep of the package finds no writer), so the sentence has no producer to check against" for k in
-  ("health.metric_zone","health.zone_modelled","health.zone_calls","setup.zone_held","setup.zone_unheated","setup.zone_measured","setup.zone_modelled")}}
+FALSE["advisor.inbox_empty"]=(N+"inbox_zones.mjs","RESULT refuted=6","shown when the advice sources are silent; no code compares costs, and a plan pinned to the dearest hours gets it too")
+ZONE={k:(N+"inbox_zones.mjs","RESULT zone_sentences=42 zone_wrong=0") for k in
+  ("health.metric_zone","health.zone_modelled","health.zone_calls","setup.zone_held","setup.zone_unheated","setup.zone_measured","setup.zone_modelled")}
+ev.update(ZONE); UNV={}
 LABEL=("health.input_","setup.page_","advisor.step_")
 frag=re.compile(r"heat meter over|samples; no grade|metered heat reading there|värmemätare genom|varje|levererad värme per kWh el, från en|noll\. Utan uppmätt")
 multi=collections.Counter(); rows=[]; units=[l.rstrip("\n").split("\t",3) for l in open(sys.argv[1])]
@@ -74,4 +75,4 @@ with open(D+"LEDGER.tsv","w") as fh:
     fh.write("unit\tline\tkind\tcommand\tresult\tverdict\ttruth\n")
     for r in rows: fh.write("\t".join(clean(x) for x in r)+"\n")
 c=collections.Counter((r[2],r[5]) for r in rows); print(c); print("evidence without a line:",missing)
-print("LONG no-claim:",[ (keyat[int(r[1])]) for r in rows if r[2]=="no-claim" and 50<=int(r[1])<=1235 and len(en.get(keyat[int(r[1])],""))>=30])
+0 and print("LONG no-claim:",[ (keyat[int(r[1])]) for r in rows if r[2]=="no-claim" and 50<=int(r[1])<=1235 and len(en.get(keyat[int(r[1])],""))>=30])

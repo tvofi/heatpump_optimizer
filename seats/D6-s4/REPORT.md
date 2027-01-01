@@ -6,11 +6,11 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. Cells: `www/heatpump-optimi
 
 Every unit the enumerator prints has a row in `LEDGER.tsv`. A claim's evidence is the deciding code, fetched by the command in its row, or a probe that drives production Python and the real card. `text_ledger.py check --plant` exits 0 (`check.log`).
 
-Rows: 4146 units, 2826 claims: 2683 true, 114 false, 29 unverifiable.
+Rows: 4146 units, 2826 claims: 2706 true, 120 false, 0 unverifiable.
 
 ## Finding D6-s4-01 (low)
 
-heatpump-optimizer-card.js prints 104 sentences (17 keys in six languages, 2 more in German) in states production emits that refute them. `refuted_total.mjs` prints 104; with `--perturb` it prints 1.
+heatpump-optimizer-card.js prints 110 sentences (18 keys in six languages, 2 more in German) in states production emits that refute them. `refuted_total.mjs` prints 110; with `--perturb` it prints 1.
 
 | text key | why it is false | probe result |
 |---|---|---|
@@ -19,6 +19,7 @@ heatpump-optimizer-card.js prints 104 sentences (17 keys in six languages, 2 mor
 | `health.cop_reason_no_heat_reading` | also shown on a flow-meter install that has no heat meter | `RESULT heat_meter_silent=6` |
 | `health.cop_reason_draw_off_ask` | every experiment interval gets this code, also with the draw equal to the ask | `RESULT off_ask_on_ask=6` |
 | `health.cop_reason_counter_rollover` | emitted for an upward jump; a counter that wraps is reported as reset | `RESULT jump_called_rollover=6` |
+| `advisor.inbox_empty` | shown when the advice sources are silent; no code compares costs, and a plan pinned to the dearest hours gets it too | `RESULT refuted=6` |
 | `setup.assistant_disclaimer` | with room thermometers the assistant may propose zones with day and night temperatures, and they are accepted | `RESULT comfort_proposed=6` |
 | `savings.wood_note` | the note appears only on a month that states no saving | `RESULT wood_note=6` |
 | `savings.hybrid_note` | the note appears only on a month that states no saving | `RESULT hybrid_note=6` |
@@ -42,6 +43,7 @@ heatpump-optimizer-card.js prints 104 sentences (17 keys in six languages, 2 mor
 - "It only reads": the process card calls no service: 0 (`sed -n '23709,23832p' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js | grep -c 'callOwn\|callService\|callWS'`)
 - The hot-water band note "floored at the window minimum" holds: overlayDhwDisplay raises the lower edge to the window minimum: p.dhw_temp_lo = Math.max(p.dhw_temp_lo, W) (`sed -n '7966,7972p' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`)
 - "Reloading" after assign, layout and schedule writes holds: each writes the entry options, whose listener reloads on a changed configuration: reload unless the configuration is unchanged (`sed -n '403,410p' custom_components/heatpump_optimizer/__init__.py`)
+- The seven zone sentences state what their row holds (no production code publishes such rows yet, see leads): 42 checked, 0 wrong (`PYTHONPATH=tests/hastub PY=$HOME/venv-ci/bin/python3 node dev/audit/rounds/round13/D6/s4/inbox_zones.mjs`)
 - In the other 15 control-name sentences per language the named button reads as the sentence says: 90 pairs, 2 misnamed (both in D6-s4-01) (`PYTHONPATH=tests/hastub PY=$HOME/venv-ci/bin/python3 node dev/audit/rounds/round13/D6/s4/control_names.mjs`)
 
 ## Leads
@@ -53,7 +55,6 @@ heatpump-optimizer-card.js prints 104 sentences (17 keys in six languages, 2 mor
 
 ## Unfinished
 
-- D6.M2: 29 claim units have no deciding check: the zone rows, whose plan-sensor attribute no production code publishes, and the "as cheap as your settings allow" sentence, which no code computes.
 - D6.M2: True rows rest on the deciding line of code read at the baseline, fetched by command; they were not each run. Translated true rows were compared with the English text by reading: long texts by the seat, short ones by helpers. The card ran on the DOM stub, not in a browser.
 
 ## Harnesses
@@ -67,6 +68,7 @@ heatpump-optimizer-card.js prints 104 sentences (17 keys in six languages, 2 mor
 - `dev/audit/rounds/round13/D6/s4/why_texts.mjs`
 - `dev/audit/rounds/round13/D6/s4/why_codes.py`
 - `dev/audit/rounds/round13/D6/s4/history_note.mjs`
+- `dev/audit/rounds/round13/D6/s4/inbox_zones.mjs`
 - `dev/audit/rounds/round13/D6/s4/control_names.mjs`
 - `dev/audit/rounds/round13/D6/s4/cop_grade.py`
 - `dev/audit/rounds/round13/D6/s4/labels.py`

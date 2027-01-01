@@ -1,10 +1,10 @@
 RESULT units=4146
 RESULT rows=4146
 RESULT claims=2826
-RESULT false=114
+RESULT false=120
 RESULT stale=0
-RESULT true=2683
-RESULT unverifiable=29
+RESULT true=2706
+RESULT unverifiable=0
 RESULT unrowed=0
 RESULT orphan=0
 RESULT malformed=0

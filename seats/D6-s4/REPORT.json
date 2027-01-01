@@ -840,44 +840,14 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "dev/audit/rounds/round13/D6/s4/LEDGER.tsv: 4146 rows, 2792 claims, 1354 without a checkable fact. Redispatched items name other files."
+   "evidence": "dev/audit/rounds/round13/D6/s4/LEDGER.tsv: 4146 rows, 2826 claims, the rest labels and markup without a checkable fact. Redispatched items name other files."
   },
   {
    "step": "D6.M2",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s4 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4146,
-   "examined": 4117,
-   "not_reached": [
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#6a9bdceab4",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#ef0be24e7a",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#207195b2a6",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#55ab7ed2f0",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#7e751168b6",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#aac43b8e14",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e290065543",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#05507eb793",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#dcf8c2b3c9",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#2f2f58e3ce",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#394033d5aa",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#5f89423894",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#8251b3461d",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#cc3fefb000",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#1f53b2b1f2",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#cb94ccb43f",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#43ac12917c",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#411d7b8f12",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#7f59f31e98",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#1fe786fe0a",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#b3434eb160",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#f279362447",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#bf4339a2c4",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#976d4c8839",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#de5866f4f8",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#a12da2eb8f",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#89f239f48d",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#bf4339a2c4.1",
-    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#6fcd2d8cfc"
-   ],
+   "examined": 4146,
+   "not_reached": [],
    "redispatched": [
     {
      "item": "C201",
@@ -3692,7 +3662,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "dev/audit/rounds/round13/D6/s4/LEDGER.tsv, evidence.txt and seven probes. C636 (docs/ecl110.md) is examined: the page is now 4 units. The card part of C881 is covered here, its sv.json part is not in these cells. No known open finding concerns these two files."
+   "evidence": "dev/audit/rounds/round13/D6/s4/LEDGER.tsv, evidence.txt and the probes. C636 (docs/ecl110.md) is examined: the page is now 4 units. The card part of C881 is covered here, its sv.json part is not in these cells. No known open finding concerns these two files."
   },
   {
    "step": "D6.M3",
@@ -3712,10 +3682,6 @@
  "unfinished": [
   {
    "step": "D6.M2",
-   "what": "29 claim units have no deciding check: the zone rows, whose plan-sensor attribute no production code publishes, and the \"as cheap as your settings allow\" sentence, which no code computes."
-  },
-  {
-   "step": "D6.M2",
    "what": "True rows rest on the deciding line of code read at the baseline, fetched by command; they were not each run. Translated true rows were compared with the English text by reading: long texts by the seat, short ones by helpers. The card ran on the DOM stub, not in a browser."
   }
  ],
@@ -3724,14 +3690,14 @@
    "id": "D6-s4-01",
    "scope": "D6-s4",
    "step": "D6.M3",
-   "title": "Card: 17 texts in six languages and 2 German ones state what the code does not do",
+   "title": "Card: 18 texts in six languages and 2 German ones state what the code does not do",
    "severity": "low",
-   "claim": "heatpump-optimizer-card.js prints 104 sentences (17 keys in six languages, 2 more in German) in states production emits that refute them.",
-   "mechanism": "One text key serves several backend states, or the code moved on and the text did not: block row names cooling while it continues; minimum-hot-water cap refers to an unknown setpoint; score says no grade without a heat reading though a COP sensor grades; \"heat meter\" named on flow-meter installs; experiment intervals called off the ask; open-window pause called unusable inputs; an upward counter jump called a rollover; wood and second-source notes speak of a saving on months that state none; receipt says the saving compares only spot and grid fee though fuel cost is subtracted; \"No power meter\" on an unpriced day; \"never proposed\" though zone day and night temperatures are accepted; \"No recorded history\" after one refused request with rows loaded; energy pushes toward running \"only\" below zero price though it also does with surplus and a negative export price; German assistant results name a button \"Übernehmen\" that reads \"Anwenden\".",
+   "claim": "heatpump-optimizer-card.js prints 110 sentences (18 keys in six languages, 2 more in German) in states production emits that refute them.",
+   "mechanism": "One text key serves several backend states, or the code moved on and the text did not: block row names cooling while it continues; minimum-hot-water cap refers to an unknown setpoint; score says no grade without a heat reading though a COP sensor grades; \"heat meter\" named on flow-meter installs; experiment intervals called off the ask; open-window pause called unusable inputs; an upward counter jump called a rollover; wood and second-source notes speak of a saving on months that state none; receipt says the saving compares only spot and grid fee though fuel cost is subtracted; \"No power meter\" on an unpriced day; \"never proposed\" though zone day and night temperatures are accepted; \"No recorded history\" after one refused request with rows loaded; energy pushes toward running \"only\" below zero price though it also does with surplus and a negative export price; the advisor calls a plan as cheap as the settings allow without comparing costs; German assistant results name a button \"Übernehmen\" that reads \"Anwenden\".",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub PY=$HOME/venv-ci/bin/python3 node dev/audit/rounds/round13/D6/s4/refuted_total.mjs",
     "harness_path": "dev/audit/rounds/round13/D6/s4/refuted_total.mjs",
-    "value": 104,
+    "value": 110,
     "unit": "sentences (key x language)",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "Linux x86_64, 4 vCPU cloud container",
@@ -3747,7 +3713,7 @@
     "expected_direction": "down",
     "observed_value": 1
    },
-   "metric_definition": "Card sentences (key x language) printed for a state production code emits that refutes the sentence, summed over seven probes.",
+   "metric_definition": "Card sentences (key x language) printed for a state production code emits that refutes the sentence, summed over eight probes.",
    "phenomenon_property": "Every card sentence holds in every backend state for which the card selects its key.",
    "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D6/s4/LEDGER.tsv",
    "reproduction_steps": [
@@ -3755,7 +3721,7 @@
     "node dev/audit/rounds/round13/D6/s4/refuted_total.mjs",
     "node dev/audit/rounds/round13/D6/s4/refuted_total.mjs --perturb"
    ],
-   "proposed_fix_scope": "Reword the 17 keys in six languages and the 2 German rows, or split a key where two states share it (flow meter and heat meter, open window and unusable input, unpriced day and no meter, refused request and empty recorder).",
+   "proposed_fix_scope": "Reword the 18 keys in six languages and the 2 German rows, or split a key where two states share it (flow meter and heat meter, open window and unusable input, unpriced day and no meter, refused request and empty recorder).",
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
    ],
@@ -3795,6 +3761,11 @@
    "value": "reload unless the configuration is unchanged"
   },
   {
+   "claim": "The seven zone sentences state what their row holds (no production code publishes such rows yet, see leads)",
+   "command": "PYTHONPATH=tests/hastub PY=$HOME/venv-ci/bin/python3 node dev/audit/rounds/round13/D6/s4/inbox_zones.mjs",
+   "value": "42 checked, 0 wrong"
+  },
+  {
    "claim": "In the other 15 control-name sentences per language the named button reads as the sentence says",
    "command": "PYTHONPATH=tests/hastub PY=$HOME/venv-ci/bin/python3 node dev/audit/rounds/round13/D6/s4/control_names.mjs",
    "value": "90 pairs, 2 misnamed (both in D6-s4-01)"
@@ -3810,6 +3781,7 @@
   "dev/audit/rounds/round13/D6/s4/why_texts.mjs",
   "dev/audit/rounds/round13/D6/s4/why_codes.py",
   "dev/audit/rounds/round13/D6/s4/history_note.mjs",
+  "dev/audit/rounds/round13/D6/s4/inbox_zones.mjs",
   "dev/audit/rounds/round13/D6/s4/control_names.mjs",
   "dev/audit/rounds/round13/D6/s4/cop_grade.py",
   "dev/audit/rounds/round13/D6/s4/labels.py",
