@@ -1,0 +1,31 @@
+--- custom_components/heatpump_optimizer/emitters.py
++++ custom_components/heatpump_optimizer/emitters.py
+@@ -344,7 +344,7 @@
+ 
+ def read_fields(p: ThermalParameters) -> tuple[str, ...]:
+     """Those of the slab the floor-return sensor reads: the lower floor's, or the only one's. The model alone moves the other."""
+-    return tuple(field for field in slab_fields(p) if len(slabs(p)) < 2 or field == "slab_temperature")
++    return ("slab_temperature",) if any(slab.field == "slab_temperature" for slab in slabs(p)) else ()
+ 
+ 
+ def modelled_slabs(p: ThermalParameters, unsensed: bool) -> list[str]:
+--- custom_components/heatpump_optimizer/slab_keep.py
++++ custom_components/heatpump_optimizer/slab_keep.py
+@@ -18,7 +18,7 @@
+ from homeassistant.core import HomeAssistant
+ 
+ from .drift import utc_elapsed_seconds
+-from .emitters import held_slabs, modelled_slabs, read_fields
++from .emitters import held_slabs, modelled_slabs, slab_fields, slabs
+ from .slab_seed import kept, recorded
+ from .store import EntryRecord, QuarantiningStore, save_held
+ 
+@@ -56,7 +56,7 @@
+         seeds: dict[str, float] = {}
+         for key, slab in recorded(params):
+             restored = kept(raw, key, slab, "at" in store.bounded, now, state, params)
+-            seeded = read_fields(params) if key == "slab_c" else (slab.field,)
++            seeded = (slab_fields(params) if len(slabs(params)) < 2 else ("slab_temperature",)) if key == "slab_c" else (slab.field,)
+             seeds.update(dict.fromkeys(seeded, state.room_temperature + 1.0 if restored is None else restored))
+         return {field: seeds[field] for field in fields}
+ 
