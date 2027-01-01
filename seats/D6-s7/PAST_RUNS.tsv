@@ -1,0 +1,14 @@
+arm	what was read
+entities	1105 entity checks at bcba123^, 1112 at bcba123; its diff adds four R.check calls, one in a loop over four workflows
+matrix	13 held, 0 not; with the shallow disclosure disabled 11 held, 2 not, both in the shallow shape
+record	rc 0 and 0; with checkRecord's return emptied rc 1 and 1, FIXTURE VACUOUS: check 'record' produced 0 error(s) on the rot fixtures, 2 required
+brief	1 error ('configuration_url' not found) before #606; 0 errors with #531's deleted sentence put back
+sysid	6 of 18 cells breach, peak ratio 0.486 to 1.329; derive() over its own options at 120, 150 and 200 m2 spans (0.24, 0.24) to (26.5, 2.0)
+polish	non-flat mean +0.15 % (0.16, 1.04, 0.66, 0.00, -0.99, 0.00), flat mean -0.79 % (-0.10, -1.48), worse 1 of 6
+d8	at the baseline 1 block split, 1 interloper; 0 and 0 with plan_monthly_savings added
+coverage-8e99ad1	90.42 % of 13060; without validate, edge, backtest, optimality or plan_view 90.41 or 90.42; config_flow.py 96.16 %, 547 statements, 21 missed; coordinator.py 766 missed of 1251; 22 of 48 modules under 95 %
+coverage-eb4d5b7	coordinator.py 83.32 % before, 85.35 % after; newly covered 75, newly missed 0
+coverage-e072b2d	config_flow.py 96.13 % before, 99.26 % after; newly covered 21
+first-plan-row	the plan's wave table is in 8e99ad1 (#375, 2026-09-03); #391, #392, #393 merged 2026-09-04
+refs	audit/r12-special-cases-judge is a branch of origin; 757e164 is the commit of the tag audit-round2-evidence and holds tools/audit/round2/D9
+blob-page	HEAD github.com/tvofi/heatpump_optimizer/blob/main/README.md: 200, Content-Type: text/html; charset=utf-8
