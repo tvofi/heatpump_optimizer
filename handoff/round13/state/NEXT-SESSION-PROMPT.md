@@ -14,6 +14,7 @@ git show origin/handoff/audit-r13-roster:dev/programme/rosters/wave-r13-groups.j
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R12-TEXT-comments-tooling (stage in-review, branch `handoff-wip/r12-fix-r12-text-comments-tooling-tests-comms`): `git fetch origin handoff-wip/r12-fix-r12-text-comments-tooling-tests-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-OWNER-BUG-CAUSE (stage in-progress, branch `handoff/r12-owner-bug-cause`): `git fetch origin handoff/r12-owner-bug-cause && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-ARCHITECT-PLAN (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-OWNER-CI-TIME (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-GATE-one-door (stage in-review): no branch pushed yet, so nothing to fetch
@@ -23,7 +24,10 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R13-POLICY-standin (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-POLICY-full-universe (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-HA-DEPS (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-HELP-PAGE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-ASSISTANT-REMOVAL (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-CARD-HOUSE (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-HOT-WATER-STEP (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-HOTFIX-LIVE-1 (stage in-progress, branch `handoff-wip/r13-hotfix-setpoint-climb`): `git fetch origin handoff-wip/r13-hotfix-setpoint-climb && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-DOCS-CHANGE-FIRST (stage in-review, branch `handoff-wip/r13-docs-change-first`): `git fetch origin handoff-wip/r13-docs-change-first && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-STRESS-GUARD (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -32,20 +36,33 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R13-REPLAY-HOME (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-CARD-HELPERS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-CARD-DRAWINGS (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-CALENDAR-AND-SMALL (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-BLUEPRINTS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-SEAM-STEP-KERNEL (stage in-progress, branch `handoff-wip/r13-step-kernel`): `git fetch origin handoff-wip/r13-step-kernel && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R13-SEAM-SPEED (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-SEAM-SOLVE-RECORD (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-COMFORT-MONEY (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-FIX-FREQ-SPLIT (stage in-progress, branch `handoff-wip/r13-hotfix-freq-split`): `git fetch origin handoff-wip/r13-hotfix-freq-split && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-SEAM-WRITE-DOOR (stage in-progress, branch `handoff-wip/r13-write-door`): `git fetch origin handoff-wip/r13-write-door && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R13-SEAM-HOLD-LEDGER (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-FIX-BLOCK-FLOOR (stage in-progress, branch `handoff-wip/r13-hotfix-block-floor`): `git fetch origin handoff-wip/r13-hotfix-block-floor && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R13-HONEST-SAVING (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-SOLVE-INPUTS (stage in-progress, branch `handoff-wip/r13-solve-inputs`): `git fetch origin handoff-wip/r13-solve-inputs && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R13-COP-LEARNER (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-SEAM-LEARN-EVIDENCE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-LEARNER-LAWS (stage in-progress, branch `handoff-wip/r13-learner-laws`): `git fetch origin handoff-wip/r13-learner-laws && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-FIX-LOOP-READING (stage in-progress, branch `handoff-wip/r13-hotfix-loop-reading`): `git fetch origin handoff-wip/r13-hotfix-loop-reading && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-SEAM-NOTICES (stage in-progress, branch `handoff-wip/r13-notices`): `git fetch origin handoff-wip/r13-notices && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R13-MESSAGE-PATH (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-SYSID-ONE-FIT (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-SEAM-READINGS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-NUMBER-DOOR (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-FIX-TIBBER-HOME (stage in-progress, branch `handoff-wip/r13-hotfix-tibber-home`): `git fetch origin handoff-wip/r13-hotfix-tibber-home && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R13-SETTINGS-TABLE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-FIX-STORE-SAVE (stage in-progress, branch `handoff-wip/r13-hotfix-store-save`): `git fetch origin handoff-wip/r13-hotfix-store-save && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R13-SEAM-ENTITIES (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-NZONE-PUBLISH (stage in-progress, branch `handoff-wip/r13-nzone-publish`): `git fetch origin handoff-wip/r13-nzone-publish && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R13-ONE-ENGINE-END (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-HA-RULES (stage in-progress, branch `handoff-wip/r13-ha-rules`): `git fetch origin handoff-wip/r13-ha-rules && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-SEVERITY-TEXT (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-BETA-CHANNEL (stage in-progress, branch `handoff-wip/r13-beta-channel`): `git fetch origin handoff-wip/r13-beta-channel && git worktree add --detach $SEAT/wt FETCH_HEAD`

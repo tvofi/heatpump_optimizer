@@ -183,7 +183,7 @@ gantt
 | R12-ONE-ENGINE-CPU | CORE | 2 | absorbed | **#3794** | opus/opus | - | R12-ONE-ENGINE-CPU (plan/r12 revision 18). |  |
 | R12-SEAM-actuation-feedback-P2 | CORE | 2 | absorbed | #4402, #4403, **#4654**, #4747 | claude-fable-5-2/claude-fable-5-2 | - | R12-SEAM-actuation-feedback-P2 (plan/r12 revision 18). |  |
 | R12-ONE-ENGINE | CORE | 2 | absorbed | - | opus/opus | - | R12-ONE-ENGINE (plan/r12 revision 18). |  |
-| R12-OWNER-BUG-CAUSE | IN | 1 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December): "I want you to add recording the cause of every bug". |  |
+| R12-OWNER-BUG-CAUSE | IN | 1 | in-progress | - | sonnet/opus | - | Owner order (tvofi, 26 December): "I want you to add recording the cause of every bug". |  |
 | R12-OWNER-SETUP-TESTS | IN | 3 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December): "automated tests across all setups (to a reasonable/realistic degree)". |  |
 | R13-INTAKE-R12-RESIDUE | IN | 1 | absorbed | #3313, #3369, #3656, #3758, #3800, #3961, #4387, #4388, #4389, #4423, #4451, #4527, #4531, #4544, #4545, #4560, #4623, #4625, #4633, #4639, #4658, #4677, #4730, #4731, #4733, #4734, #4735, #4737, #4738, #4739, #4753, #4759, #4770 | opus/opus | - | Holding group: carries round 12's finished groups left open. |  |
 | R13-ARCHITECT-PLAN | IN | 1 | carries-open | - | opus/opus | - | P3: triage the verified findings together with every INPUT group and the residue, group them by owning seam, plan review, then the owner. |  |
@@ -199,14 +199,14 @@ gantt
 | R13-LOOPS-end | C | 1 | not-started | #5358, #5422 | opus/opus | - | F9: a loop ends when its work ends. |  |
 | R13-LEAD-exam | C | 4 | not-started | - | opus/opus | - | F10. |  |
 | R13-HA-DEPS | C | 1 | in-progress | - | opus/opus | - | Home Assistant dependencies, two pull requests. |  |
-| R13-HELP-PAGE | A | 2 | not-started | - | opus/opus | - | The approved page without AI, 28 rows, in its own four steps. |  |
+| R13-HELP-PAGE | A | 2 | in-progress | - | opus/opus | - | The approved page without AI, 28 rows, in its own four steps. |  |
 | R13-ASSISTANT-REMOVAL | A | 1 | in-progress | #5105, #5205, #5224, #5265, #5324, #5647 | opus/opus | - | The old assistant goes as designed (697059b1e8): two modules, its services, texts and docs. |  |
-| R13-CARD-HOUSE | A | 2 | not-started | #5284, #5285, #5286, #5287, #5290, #5293, #5306 | opus/opus | - | The card as approved, in house.md's own steps, each shipping alone: 1 to 4, 7, then 6, for one zone and two floors. |  |
+| R13-CARD-HOUSE | A | 2 | in-progress | #5284, #5285, #5286, #5287, #5290, #5293, #5306 | opus/opus | - | The card as approved, in house.md's own steps, each shipping alone: 1 to 4, 7, then 6, for one zone and two floors. |  |
 | R13-PROCESS-VIEW-LOOSE-PIPE | A | 2 | absorbed | - | opus/opus | - | INPUT for the architect planner (P3), not an approved product group. |  |
 | R13-SETUP-BOX-SPACE | A | 2 | absorbed | - | opus/opus | - | INPUT for the architect planner (P3), not an approved product group. |  |
 | R13-NZONE-FULL-MODEL | A | 2 | absorbed | - | opus/opus | - | INPUT for the architect planner (P3), not an approved product group. |  |
 | R13-ONE-ZONE-EXPERIMENT-SIZE | A | 2 | absorbed | - | opus/opus | - | INPUT for the architect planner (P3), not an approved product group. |  |
-| R13-HOT-WATER-STEP | A | 3 | not-started | #5115, #5327, #5330, #5333, #5437 | opus/opus | - | One charge function (COP, outlet bound, share below), candidates by score, needless steps taken back, a verdict that waits until the heat can arrive. |  |
+| R13-HOT-WATER-STEP | A | 3 | in-progress | #5115, #5327, #5330, #5333, #5437 | opus/opus | - | One charge function (COP, outlet bound, share below), candidates by score, needless steps taken back, a verdict that waits until the heat can arrive. |  |
 | R13-COMBI-QUICK-SETUP | A | 2 | absorbed | - | opus/opus | - | INPUT for the architect planner (P3), not an approved product group. |  |
 | R13-CLOSEOUT-CLEANUP | IN | 10 | not-started | - | opus/opus | - | Round 13's closeout. |  |
 | R13-STAMP-ROUND-MAJOR | IN | 11 | not-started | - | opus/opus | - | Round 13's closing stamp. |  |
@@ -220,42 +220,42 @@ gantt
 | R13-CARD-HELPERS | CARD | 1 | in-progress | #4753, #5123, #5281, #5288, #5291, #5294, #5295, #5302, #5305, #5398, #5409 | opus/opus | - | What the new card would otherwise copy again: one place for an icon button's name, the lane strip's position, the open edit of the layout editor, one remove... |  |
 | R13-CARD-DRAWINGS | CARD | 1 | in-progress | #5283, #5289, #5292, #5296 | opus/opus | - | The pipe that leads nowhere (`processTagRouting`, `teeAt`; the trial diff in house.md clears all seven test houses), the empty space below the setup boxes, a... |  |
 | R13-DAY-RECORD | CORE | 1 | not-started | - | opus/opus | - | The recorder half of look-back: runs, temperatures, price and the reason at the time, two weeks, bounded. |  |
-| R13-CALENDAR-AND-SMALL | CORE | 1 | not-started | #5502 | opus/opus | - | The plan as a calendar, off from the start; the forecast row that is no mapping; the fuse advisor that cannot pickle a JSON fragment and then is silent (repr... |  |
+| R13-CALENDAR-AND-SMALL | CORE | 1 | in-progress | #5502 | opus/opus | - | The plan as a calendar, off from the start; the forecast row that is no mapping; the fuse advisor that cannot pickle a JSON fragment and then is silent (repr... |  |
 | R13-BLUEPRINTS | CORE | 1 | in-progress | #5173, #5177, #5178, #5225, #5226, #5227, #5228, #5229, #5250, #5673 | opus/opus | - | Each blueprint reads what the integration publishes instead of guessing: the override's own identity, the day's price level, the house's own load, the receip... |  |
 | R13-SEAM-STEP-KERNEL | CORE | 1 | in-progress | #4734, #5114, #5159, #5254, #5406, #5454 | opus/opus | - | One step drive and one steady house. |  |
-| R13-SEAM-SPEED | CORE | 2 | not-started | #5432, #5434, #5508 | opus/opus | - | The valved walk. |  |
-| R13-SEAM-SOLVE-RECORD | CORE | 2 | not-started | #5119, #5198, #5222, #5259, #5348, #5408, #5486 | opus/opus | - | One objective row and one frozen solve record. |  |
+| R13-SEAM-SPEED | CORE | 2 | in-progress | #5432, #5434, #5508 | opus/opus | - | The valved walk. |  |
+| R13-SEAM-SOLVE-RECORD | CORE | 2 | in-progress | #5119, #5198, #5222, #5259, #5348, #5408, #5486 | opus/opus | - | One objective row and one frozen solve record. |  |
 | R13-SEAM-PINS | CORE | 3 | not-started | #5166, #5457 | opus/opus | - | A pin answers for itself: is it on, is it off, and what to release for a given breach. |  |
 | R13-COMFORT-MONEY | CORE | 1 | in-progress | #5184 | opus/opus | - | Comfort is priced in fixed units of money, so a house that pays in euro holds its rooms far dearer than one that pays in SEK: 9 to 87 % more cost for the sam... |  |
 | R13-SEAM-OBJECTIVE | CORE | 3 | not-started | #4451, #4658, #4770, #4932, #5086, #5087, #5088, #5089, #5234, #5253, #5328, #5329, #5331, #5332 | opus/opus | - | Plans move here, once; only houses that do not pay in SEK have moved before, in R13-COMFORT-MONEY. |  |
 | R13-FIX-FREQ-SPLIT | CORE | 2 | in-progress | #5209, #5346 | opus/opus | - | When a step changes between heating and hot water, the compressor keeps the old frequency, because the mode read a cycle ago still blocks the new duty, altho... |  |
 | R13-SEAM-WRITE-DOOR | CORE | 2 | in-progress | #3800, #5145, #5181, #5190, #5191, #5192, #5193, #5194, #5195, #5213, #5237, #5273 | opus/opus | - | One `send` puts a value on the entity's grid inside the band, asks whether it can arrive, calls, and only then records it; it answers landed, held or owed an... |  |
-| R13-SEAM-HOLD-LEDGER | CORE | 3 | not-started | #5238, #5239, #5240, #5241, #5242, #5243, #5244, #5245, #5246 | opus/opus | - | Every hold is one entry: entity, value before, value written. |  |
+| R13-SEAM-HOLD-LEDGER | CORE | 3 | in-progress | #5238, #5239, #5240, #5241, #5242, #5243, #5244, #5245, #5246 | opus/opus | - | Every hold is one entry: entity, value before, value written. |  |
 | R13-SEAM-STEP-PASS | CORE | 4 | not-started | #5083, #5092, #5103, #5104, #5186, #5210, #5211, #5236 | opus/opus | - | One ticker in the cycle's own order, and one frozen record of what this house can do (hot water, a switch, its modes, a driven curve) that every row function... |  |
 | R13-HYBRID-SOURCE | CORE | 5 | not-started | #5164, #5170 | opus/opus | - | One answer to `does the other source make the hot water now`, read by planner, arbiter and comparison; the wood advisor reads its probes itself. |  |
 | R13-SEAM-POWER-LOOP | CORE | 3 | not-started | #5064 | opus/opus | - | A pump over its plan is brought down to it, the designed half of #5064. |  |
 | R13-SAFE-STOP | CORE | 4 | not-started | - | opus/opus | - | Heat returns if Home Assistant stops. |  |
 | R13-FIX-BLOCK-FLOOR | CORE | 1 | in-progress | #5108 | opus/opus | - | With heating blocked the room falls to 15.25 degrees in every house. |  |
 | R13-TIMED-WISH | CORE | 2 | not-started | #5100, #5102, #5109, #5110, #5124, #5167, #5277 | opus/opus | - | One record of what a person asked for until when (boost, block, pause, room target, hot water by), one store, one owner of `has it ended`, a timer for the en... |  |
-| R13-HONEST-SAVING | CORE | 2 | not-started | #5260, #5490, #5492 | opus/opus | - | The saving in parts that sum to today's total to the cent: cheaper hours, cooler rooms, stored heat. |  |
+| R13-HONEST-SAVING | CORE | 2 | in-progress | #5260, #5490, #5492 | opus/opus | - | The saving in parts that sum to today's total to the cent: cheaper hours, cooler rooms, stored heat. |  |
 | R13-SOLVE-INPUTS | CORE | 1 | in-progress | #5221 | opus/opus | - | One function builds the limits of the plan and of every what-if, from readings taken once. |  |
 | R13-THERMOSTAT | CORE | 3 | not-started | #5168 | opus/opus | - | Turning the thermostat moves the floor and the target of that zone, per step, for a chosen time; never the comfort weight. |  |
 | R13-HOT-WATER-WISH | CORE | 4 | not-started | - | opus/opus | - | Hot water by a chosen time is one extra demand window with its own temperature (#4242); the water heater entity is a face on the wish, boost and away, and ho... |  |
-| R13-COP-LEARNER | CORE | 1 | not-started | #5116, #5133, #5256, #5257, #5274 | opus/opus | - | An electrical ask that follows no longer stands in for a heat ask that follows; the efficiency is asked at the store the heat goes into, never from the outdo... |  |
-| R13-SEAM-LEARN-EVIDENCE | CORE | 1 | not-started | #4749, #4750, #5098, #5120, #5132, #5175, #5347, #5349, #5372, #5373, #5374, #5375, #5412 | opus/opus | - | One row per learner names its keys, sensors, anchor and count; one answer per interval says seen, asked by the plan, or nobody knows, and the plan's word is... |  |
+| R13-COP-LEARNER | CORE | 1 | in-progress | #5116, #5133, #5256, #5257, #5274 | opus/opus | - | An electrical ask that follows no longer stands in for a heat ask that follows; the efficiency is asked at the store the heat goes into, never from the outdo... |  |
+| R13-SEAM-LEARN-EVIDENCE | CORE | 1 | in-progress | #4749, #4750, #5098, #5120, #5132, #5175, #5347, #5349, #5372, #5373, #5374, #5375, #5412 | opus/opus | - | One row per learner names its keys, sensors, anchor and count; one answer per interval says seen, asked by the plan, or nobody knows, and the plan's word is... |  |
 | R13-LEARNER-LAWS | CORE | 1 | in-progress | #5118, #5121, #5122, #5134, #5135, #5137, #5399, #5473, #5474, #5491, #5505 | opus/opus | - | The learners' arithmetic: one running threshold and one floor with its source, one standby decay, one release of a deferred draw, a seed on the first sample,... |  |
 | R13-FIX-LOOP-READING | CORE | 1 | in-progress | #5176 | opus/opus | - | Radiators below and floor heating above, with the sensor in the radiator loop as the help text says: the hot water is read as a warm floor and the plan stops... |  |
 | R13-EMITTER-KNOWN | CORE | 2 | not-started | - | opus/opus | - | What counts as known. |  |
 | R13-SEAM-NOTICES | CORE | 1 | in-progress | #4746, #5093, #5097, #5112, #5200, #5230, #5231, #5232, #5233, #5310, #5321, #5460 | opus/opus | - | A notice is raised with its entry, kept over a reload, and cleared by the first settled cycle that does not raise it again. |  |
-| R13-MESSAGE-PATH | CORE | 2 | not-started | - | opus/opus | - | One table: event or notice, urgency (act now, look, log), group, text, button. |  |
+| R13-MESSAGE-PATH | CORE | 2 | in-progress | - | opus/opus | - | One table: event or notice, urgency (act now, look, log), group, text, button. |  |
 | R13-SENSOR-PLACEMENT | CORE | 3 | not-started | - | opus/opus | - | One judgement, per sensor and time, of whether a room reading is the room. |  |
-| R13-SYSID-ONE-FIT | CORE | 2 | not-started | #5136, #5452, #5475 | opus/opus | - | The fit only the test harness enters leaves production (about 400 lines), and the experiment carries wind and rain as the plan does. |  |
+| R13-SYSID-ONE-FIT | CORE | 2 | in-progress | #5136, #5452, #5475 | opus/opus | - | The fit only the test harness enters leaves production (about 400 lines), and the experiment carries wind and rain as the plan does. |  |
 | R13-STEP-INPUT | CORE | 3 | not-started | #5391 | opus/opus | - | The step takes the record it builds inside today and returns its side results as one, in place of `model._step_*` written by two modules and read by two others. |  |
-| R13-SEAM-READINGS | CORE | 2 | not-started | #3748, #3762, #4740, #4755, #4772, #5091, #5094, #5095, #5096, #5106, #5140, #5165, #5267, #5275, #5279, #5315, #5364, #5404, #5469 | opus/opus | - | One table says when anything reads an optional slot, and one reader answers with the value, its age and whether it can be true. |  |
+| R13-SEAM-READINGS | CORE | 2 | in-progress | #3748, #3762, #4740, #4755, #4772, #5091, #5094, #5095, #5096, #5106, #5140, #5165, #5267, #5275, #5279, #5315, #5364, #5404, #5469 | opus/opus | - | One table says when anything reads an optional slot, and one reader answers with the value, its age and whether it can be true. |  |
 | R13-NUMBER-DOOR | CORE | 1 | in-progress | #3757, #5117, #5151, #5268, #5269, #5270, #5271, #5402, #5403, #5405 | opus/opus | - | Every outside number goes through `finite_float` or `typed_number`, and a check refuses a new hand-written one. |  |
 | R13-FIX-TIBBER-HOME | CORE | 1 | in-progress | #5188 | opus/opus | - | An account whose first home has no subscription gets no prices, and the setup never ends. |  |
 | R13-SEAM-FEEDS | CORE | 2 | not-started | #5090, #5180, #5185, #5189, #5219, #5220, #5248, #5258, #5262, #5263, #5264, #5272, #5395, #5436 | opus/opus | - | The feeds leave the coordinator: one object per feed holds the rows, when they went stale and the single answer to what the plan stands on now; no reader inv... |  |
-| R13-SETTINGS-TABLE | CORE | 2 | not-started | #4423, #5099, #5107, #5111, #5113, #5147, #5149, #5169, #5172, #5223, #5276, #5304, #5325, #5397, #5407, #5467 | opus/opus | - | One table of settings as data: range, unit, default, page, who switches it off, which companion it needs. |  |
+| R13-SETTINGS-TABLE | CORE | 2 | in-progress | #4423, #5099, #5107, #5111, #5113, #5147, #5149, #5169, #5172, #5223, #5276, #5304, #5325, #5397, #5407, #5467 | opus/opus | - | One table of settings as data: range, unit, default, page, who switches it off, which companion it needs. |  |
 | R13-PRICE-SOURCES | CORE | 3 | not-started | - | opus/opus | - | Home Assistant's own Nord Pool, whose tomorrow comes only through an action. |  |
 | R13-FIX-STORE-SAVE | CORE | 1 | in-progress | #5143 | opus/opus | - | A save that starts while the startup read is under way replaces what is stored with empty values. |  |
 | R13-SEAM-LIFECYCLE | CORE | 2 | not-started | #3744, #3784, #4767, #5144, #5197, #5307, #5308, #5309, #5314, #5316, #5317, #5318, #5322, #5377, #5487, #5493, #5499, #5500, #5501 | opus/opus | - | A store saves by asking for its document after the read has landed, each module's last save runs once at unload and at stop, loads start after construction,... |  |
@@ -263,7 +263,7 @@ gantt
 | R13-CAPS-AND-FLOORS | CORE | 2 | not-started | - | opus/opus | - | One list of ceilings and floors, each with its reason: the power limit other automations can set, and the mold guard with each humidity beside its own temper... |  |
 | R13-BACKUP-HEATER | CORE | 3 | not-started | - | opus/opus | - | What the electric heater costs, as one line of the same settlement and one row of the message table. |  |
 | R13-ALL-WELL | CORE | 3 | not-started | - | opus/opus | - | One line, one sensor, one place that writes the sentence; the card prints it. |  |
-| R13-SEAM-ENTITIES | CORE | 1 | not-started | #5125, #5126, #5127, #5128, #5129, #5130, #5141, #5400, #5401 | opus/opus | - | An entity's gate is one declaration, from which availability, default and reason follow; five mixins become one. |  |
+| R13-SEAM-ENTITIES | CORE | 1 | in-progress | #5125, #5126, #5127, #5128, #5129, #5130, #5141, #5400, #5401 | opus/opus | - | An entity's gate is one declaration, from which availability, default and reason follow; five mixins become one. |  |
 | R13-INPUT-RANKING | CORE | 3 | not-started | #5101, #5183, #5207, #5466, #5488, #5506 | opus/opus | - | One function gives every optional input with rank, gain, what is lost without it, and whether that is measured or estimated. |  |
 | R13-FIRST-HOUR | CORE | 4 | not-started | - | opus/opus | - | The last page of setup and three steps on the card, both from the ranking. |  |
 | R13-NZONE-PUBLISH | CORE | 1 | in-progress | #5761 | opus/opus | - | `zones` and `zone_forecast` get their writer: limits, age and whether measured, within 16,384 bytes at 32 zones. |  |
@@ -273,7 +273,7 @@ gantt
 | R13-QUICK-SOLVE | CORE | 3 | not-started | #5433, #5435, #5438, #5503 | opus/opus | - | The solve from the plan in hand, and the quick solve. |  |
 | R13-WHAT-IF-PAGE | CARD | 4 | not-started | - | opus/opus | - | Six sliders, the quick plan at once and the full plan after it; cost and coldest room always together. |  |
 | R13-LOOK-BACK | CARD | 3 | not-started | - | opus/opus | - | The page that reads the day record. |  |
-| R13-ONE-ENGINE-END | CORE | 2 | not-started | - | opus/opus | - | What is left of one engine: lower-floor special cases, `SplitZone.air_c`, `house_slab_c`, a zone's own night limit, a loss set to 0 that keeps the measured one. |  |
+| R13-ONE-ENGINE-END | CORE | 2 | in-progress | - | opus/opus | - | What is left of one engine: lower-floor special cases, `SplitZone.air_c`, `house_slab_c`, a zone's own night limit, a loss set to 0 that keeps the measured one. |  |
 | R13-NZONE-ROOM-LAW | CORE | 4 | not-started | - | opus/opus | - | Part 1 of the approved design: thermostat law, circuit supply, ceilings per room, one judge. |  |
 | R13-NZONE-ACTUATION | CORE | 5 | not-started | - | opus/opus | - | Parts 2a and 2b: measured water less the shift in one rule; writes to a room's thermostat through the door, holds in the ledger, a person's own change as a w... |  |
 | R13-NZONE-FORM | CORE | 6 | not-started | - | opus/opus | - | Part 3: the choice per room in the form and its row on the card. |  |
