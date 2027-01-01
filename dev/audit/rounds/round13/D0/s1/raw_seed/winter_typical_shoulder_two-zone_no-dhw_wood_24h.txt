@@ -1,0 +1,1 @@
+RESULT close[winter_typical/shoulder/two-zone/no-dhw/wood/24h] base=17.046 energies=[76.5, 10.4, 10.4, 3.7, 2.1, 16.1, 5.6, 3.2, 0.0] found=4.5 {'ranked0.1': 0.0, 'ranked0.6': 0.0, 'ranked1.5': 0.0, 'below_q50': 0.179, 'below_q75': 0.148, 'early': 0.0, 'level': 0.179, 'noisy_best': 0.179, 'rolled_best': 0.0, 'ranked3': 0.0, 'ranked6': 0.179, 'max_when_paid': 0.0}

@@ -1,0 +1,1 @@
+RESULT close[winter_extreme/winter_cold/two-zone/dhw/plain/24h] base=132.644 energies=[60.2, 58.4, 68.4, 19.6, 29.2, 10.8, 16.3] found=70.3 {'ranked0.1': 0.629, 'ranked0.6': 0.0, 'ranked1.5': 0.0, 'below_q50': 0.0, 'below_q75': 0.0, 'early': 0.325, 'level': 0.0, 'noisy_best': 0.0, 'rolled_best': 0.38, 'ranked3': 0.0, 'ranked6': 0.0, 'max_when_paid': 0.0}

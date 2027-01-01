@@ -1,0 +1,1 @@
+RESULT close[winter_narrow/winter_cold/two-zone/dhw/wood/24h] base=143.933 energies=[42.6, 41.0, 68.4, 13.6, 28.8, 7.4, 16.1] found=42.9 {'ranked0.1': 0.191, 'ranked0.6': 0.0, 'ranked1.5': 0.0, 'below_q50': 0.0, 'below_q75': 0.451, 'early': 0.0, 'level': 0.0, 'noisy_best': 0.0, 'rolled_best': 0.0, 'ranked3': 0.0, 'ranked6': 0.0, 'max_when_paid': 0.0}

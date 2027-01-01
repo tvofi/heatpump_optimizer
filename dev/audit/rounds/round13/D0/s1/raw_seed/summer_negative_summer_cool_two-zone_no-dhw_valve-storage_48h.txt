@@ -1,0 +1,1 @@
+RESULT close[summer_negative/summer_cool/two-zone/no-dhw/valve-storage/48h] base=4.621 energies=[131.7, 15.0, 15.0, 5.2, 3.0, 0.0] found=7.9 {'ranked0.1': 0.0, 'ranked0.6': 1.983, 'ranked1.5': 0.0, 'below_q50': 0.0, 'below_q75': 0.0, 'early': 0.0, 'level': 0.0, 'noisy_best': 0.0, 'rolled_best': 0.0, 'ranked3': 0.0, 'ranked6': 0.0, 'max_when_paid': 0.0}
