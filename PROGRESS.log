@@ -10,3 +10,4 @@
 1798800751 HB load 4.64; batch ended rc=0 lines=11 last=| D4-s1-75 | below_3_count |  |  | by-hand | to_zero |  | by-hand |  |  | 2.30 |; batch2 ended rc=0 lines=11 last=| D4-s1-75 | below_3_count |  | 8 | by-hand | to_zero | 0 | moved | False | 8 | ; hand running 1m lines=76 last==== dev/audit/rounds/round13/D4/s1/copy.mjs --perturb clock
 1798801049 HB alive
 1798801051 HB alive
+1798801054 HB load 0.18; batch ended rc=0 lines=11 last=| D4-s1-75 | below_3_count |  |  | by-hand | to_zero |  | by-hand |  |  | 2.30 |; batch2 ended rc=0 lines=11 last=| D4-s1-75 | below_3_count |  | 8 | by-hand | to_zero | 0 | moved | False | 8 | ; hand ended rc=0 lines=213 last=RESULT swapins=0 count
