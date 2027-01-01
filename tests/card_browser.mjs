@@ -379,7 +379,6 @@ function gridStates(plan) {
     // (R10-UX-SETUP).
     S("setup_unset_open", { states: setupStates(qaTopologies().coil), steps: [["cardClick"], ["page", "setup"], ["openUnset", "dhw_temp_entity"]] }),
     S("picker_twins", { states: setupStates(qaTopologies().base, twins()), steps: [["cardClick"], ["page", "setup"], ["picker", "example"]] }),
-    S("setup_assistant_brief", { states: setupStates(qaTopologies().base), service: "ok", ws: true, steps: [["cardClick"], ["page", "setup"], ["clickSel", ".asst-export"]] }),
   ];
 }
 

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:OptionsAssistantMixin GUARD_OFF 35c6d2f1",
-  "old": "    if TYPE_CHECKING:",
-  "reason": "Equivalent (GUARD_OFF, `if TYPE_CHECKING:` -> `if False:`): TYPE_CHECKING is False at run time, so the mutant and the head execute the same statements; the block only declares, for the type checker, the host members `config_flow.HeatPumpOptimizerOptionsFlow` supplies (`_entry`, `_assistant_ctx`, `_current`, `_save`, `_save_or_menu`, `async_step_advanced`); at run time it is skipped either way, and the host class defines each of those names itself. Reported surviving by `mutant_run.py --report-only --diff 8265899a67...HEAD --cmd 'python3 tests/assistant.py'` and `mutation_table.py --pin-killed` (R11-AI-SETUP-ASSISTANT-P2 red repair); its checker is tests/typing_ruler.py, which reads the block's removal as attr-defined errors.",
-  "verdict": "equivalent"
-}
