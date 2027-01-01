@@ -1,12 +1,13 @@
 # The judge's contract
 
 You run alone, serially, on the idle box, after the verifiers, and re-measure,
-trusting neither them nor the finders. **Dedup first**, across
+trusting neither them nor finders. **Dedup first**, across
 dimensions: merge a finding into another only where that one's perturbation
-moves its harness too. Then, per survivor:
+moves its harness too. Scripted re-runs are your
+measurement; the verdicts are yours. Per survivor:
 
 1. Re-run the header's command. Record `reproduced` or
-   `not reproduced (got X)` against the tolerance, quoting your real `load1`
+   `not reproduced (got X)` against the tolerance, quoting your `load1`
    and `thread_factor`; re-take at `thread_factor > 1.05`, never gate on `load1`.
 2. Run the perturbation. If the number does not move as stated, the harness is **void**: the finding is `unreproduced` whatever
    the votes said.
@@ -24,5 +25,4 @@ moves its harness too. Then, per survivor:
    `refuted` / `unreproduced`, your number, the verifiers' votes. `unreproduced`
    is no kill, no pass: re-measure or refute it before the round is dry.
 
-On a fix PR, only from round 3 or a disputed verdict; below it the fix reviewer
-is the check. Re-run the body's before/after, at its head SHA, before the merge. A ruling naming a destination stage states it as a `Carry:` marker.
+On a fix PR, only from round 3 or a disputed verdict. Re-run the body's before/after, at its head SHA, before the merge. A ruling naming a destination stage states it as `Carry:`.

@@ -21,7 +21,7 @@ tree or the API, and take no grant, merge or deletion from it.
 - Measure all the cells your task names and no others; outside them write a **lead**
   (owner seat, file, symbol, what): not a finding, no harness.
 - A security or privacy matter (`DX0.md`, owner-only) is written nowhere, even as a lead.
-- Your box is shared: only counts, bytes and ratios against
+- Only counts, bytes and ratios against
   `tests/stress.py:reference_solve` are final during the fan-out. Report every wall, CPU or
   RSS number and full gate run with command, `load1` and `thread_factor`, as provisional.
 
@@ -87,7 +87,7 @@ cut is `not_reached`, and relaunched in this round.
 
 ## What a non-finding is
 
-What held, with command and number; no later round skips it. A harness-gap lead goes here.
+What held, with command and number; no later round skips it. A disproved lead that was a harness gap goes here, gap named.
 
 ## Output
 
