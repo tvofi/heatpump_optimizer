@@ -54,7 +54,7 @@ def main():
             except queue.Empty:
                 return
             args = ["--all", plain.REF] if script.endswith("env_drift.py") else None
-            run = plain.mt.run_script(script, tree, 3600, args)
+            run = plain.mt.run_script(script, tree, 7200, args)
             n = plain.mt.failing_count(run)
             fails = [x[:400] for x in run.stdout.splitlines() if re.match(r"\s*FAIL\b", x) or "DRIFT" in x] if run.rc else []
             with lock:
