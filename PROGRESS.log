@@ -17,3 +17,4 @@
 1798801554 HB load 1.01; batch1 ended rc=0 lines=14 last=| D17-s2-73 | disabled_dhw_refusals |  | 2 | by-hand | to_zero | 0 | moved | Fal
 1798801619 CKPT batch done snapshot 8bee64b5218e
 1798801623 HB waits for never
+1798801857 HB load 0.15; batch1 ended rc=0 lines=14 last=| D17-s2-73 | disabled_dhw_refusals |  | 2 | by-hand | to_zero | 0 | moved | Fal; retake ended rc=0 lines=40 last=RESULT dropped_slot_kwh=1.0 kWh
