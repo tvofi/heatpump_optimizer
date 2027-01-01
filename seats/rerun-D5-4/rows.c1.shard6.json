@@ -1,0 +1,254 @@
+[
+ {
+  "id": "D5-s4-09",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_file_count",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "1",
+   "false_strings_total": "0",
+   "true_rows": "7",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "3.20",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-15",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_file_count",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "1",
+   "false_strings_total": "0",
+   "true_rows": "33",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "3.20",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-21",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_file_count",
+  "expected": null,
+  "got": "4",
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "4",
+   "false_strings_total": "0",
+   "true_rows": "51",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "3.20",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-27",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_file_count",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "1",
+   "false_strings_total": "0",
+   "true_rows": "50",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "3.20",
+  "thread_factor": "1.02",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-33",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_file_count",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "3",
+   "false_strings_total": "0",
+   "true_rows": "24",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "3.20",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-39",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_file_count",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "1",
+   "false_strings_total": "0",
+   "true_rows": "20",
+   "true_rows_unanchored": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "3.20",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-45",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_file_count",
+  "expected": null,
+  "got": "13",
+  "rc": 0,
+  "seconds": 2.8,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "52",
+   "false_strings_total": "13",
+   "true_rows": "3235",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "3.11",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-51",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_file_count",
+  "expected": null,
+  "got": "4",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "4",
+   "false_strings_total": "0",
+   "true_rows": "23",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "3.02",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-57",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_file_count",
+  "expected": null,
+  "got": "11",
+  "rc": 0,
+  "seconds": 0.6,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "8",
+   "false_strings_total": "11",
+   "true_rows": "230",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "3.02",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
