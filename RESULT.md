@@ -1,6 +1,6 @@
-INCOMPLETE
+Fix review: request_changes 76e327108faa18d0a8063f07b1a59e74af4ae56b class-open: a heating boost over a hot-water quarter, and a landed level under the pump's floor
 
-Verdict: request_changes 76e327108faa18d0a8063f07b1a59e74af4ae56b. Everything below is final but the last section, the scoped gate.
+**The branch moved during this review**, to fb379d2f48a8d8085ce5b33bb015c8cd2990f8d5, which descends from the reviewed commit. This verdict and its numbers are for 76e32710. Only quick checks were run at the new head: B1 reads 55 °C again in the direct probe; B2's probe of `landed` finds no case under the floor, its closed loop was not re-run; **B3 and the `features_cycle.py` half of B4 still fail there**. Its new production code (`duty_switch.carried`, `kept_at`, the lowest-charge rule) has not been reviewed.
 
 Round 2, the difference from 20957512 only, and point 4b (#5079) as the orchestrator's note adds it. Merge base 2c64fe34c4503cd03de6a694d60c81cb6c48ed44. Simulated houses with real solves; no real pump or Home Assistant. Round 1's own harness is not on its ref, so its findings were re-run with the branch's `dev/audit/harnesses/late_plan_closed_loop.py` on all three trees, plus scripts of the reviewer's. Neither is the finder's.
 
@@ -40,9 +40,10 @@ Carry: #5065
 `tests/typing_ruler.py` measures 31 errors here, 29 at round 1's head and 29 on the merge base, in the same box. The 29 are the same on both of those and lie in files this branch does not touch. The two new ones are `no-any-return` in `solve_lead.py`, line 34 (`steps_over`) and line 70 (`_top`): each returns an untyped numpy result from a function declared to return an array. By the pinned count of 0 this turns the check red by itself.
 Carry: #5065
 
-**B4. Two gate scripts that the branch itself turns red.**
+**B4. Three gate scripts that the branch itself turns red.**
 - `tests/features_cycle.py`: "order: one plain run causes its effects in the one order, cut by the solving optimizer" fails and the script ends there with a KeyError, so its later checks do not run. All 105 checks pass at round 1's head and on the merge base. The fixture's record has `limits=None`, and the pipeline's new call `solve_lead.landed(result, record.inputs.limits, optimizer)` reads `limits.held_kw`; the run ends as `solve_failed`.
 - `tests/features_plan.py`: 1 of 703 fails, "#3529 m3/m8". It expects that an 8-minute rest of a hot-water step is not entered; the rule of #5079 enters it. Either the expectation is stale or the rule goes too far for a leg read from the pump's own duty signal: the fixer says which, and the check follows.
+- `tests/doc_claims.py`: 1 of 493 fails, the comment ratchet: a sentence over 40 words in `duty_switch.py` (3 to 4), "Its whole length from ``start``". All 493 pass on the merge base.
 Carry: #5079
 
 ## Round 1's findings
@@ -75,4 +76,8 @@ Carry: #5079
 
 ## Gate and mutation table
 
-Running.
+- Scoped gate against the merge base: `MODE: SCOPED -- 41 script(s) run, 4 scoped out`, 6 reported failed. Four are the branch's: `features_plan.py`, `features_cycle.py`, `doc_claims.py` (B4) and `typing_ruler.py` (B3; it also fails on the merge base in this box, with the 29).
+- The other two, `stress.py` and `harness_headers.py`, ended after 0 seconds without running; the reason was not established. Run on their own at this commit both pass, 139 and 123 checks.
+- Goldens: 57 scenarios, no unclaimed drift, no stale fixture. `structure.py` passes.
+- `mutation_table.py --scope changed --max 0` passes with an empty pool: 0 unpinned sites, no mutant run. The evidence for the tests is the reviewer's 13.
+- The red history of the commits was not read here.
