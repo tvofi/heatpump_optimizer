@@ -1,0 +1,13 @@
+  [MPC] flat/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/6h cad=30m gap_jr=0.0000 (0.00%) vt=0->0/48 cost=78.69->78.69
+  [MPC] flat/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/6h cad=120m gap_jr=0.0000 (0.00%) vt=0->0/12 cost=77.82->77.82
+  [MPC] flat/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/6h cad=30m gap_jr=0.0000 (0.00%) vt=0->0/48 cost=0.00->0.00
+  [MPC] flat/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/6h cad=120m gap_jr=0.0000 (0.00%) vt=0->0/12 cost=0.00->0.00
+RESULT mpc_runs=4 count
+RESULT mpc_max_gap_jr=0.0000 sek_eq
+RESULT mpc_flat_max_gap_jr=0.0000 sek_eq
+RESULT out_path=/root/verify-D0-2/out/v1_71_mpc_flat.jsonl path
+RESULT wall_s=121.044 s
+RESULT cpu_s=103.777 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=3.97 load
+RESULT swapins=0 count

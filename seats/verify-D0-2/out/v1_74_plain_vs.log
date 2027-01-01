@@ -3,3 +3,17 @@
 [3/6] winter_extreme/winter_cold/two-zone/dhw/plain/24h gap=0.335510 (0.3058%) cost=93.13->92.20 s0=-0.00106 res=0.0
 [4/6] winter_extreme/winter_cold/two-zone/dhw/valve-storage/24h gap=0.278646 (0.1950%) cost=79.87->80.67 s0=0.0 res=0.0
 [5/6] flat/winter_cold/two-zone/dhw/plain/24h gap=-0.045258 (-0.0490%) cost=82.42->83.36 s0=-0.09538 res=0.0
+[6/6] flat/winter_cold/two-zone/dhw/valve-storage/24h gap=0.121453 (0.0946%) cost=89.99->89.86 s0=-0.69206 res=0.0
+RESULT cells=6 count
+RESULT nonflat_hits_gt_0_05=4 count
+RESULT flat_hits_gt_0_05=1 count
+RESULT max_gap_obj=0.674559 sek_eq
+RESULT max_gap_pct=0.6637 pct
+RESULT max_gap_cell=winter_typical/winter_cold/two-zone/dhw/valve-storage/24h cell
+RESULT max_flat_gap_obj=0.121453 sek_eq
+RESULT out_path=/root/verify-D0-2/out/v1_74_plain_vs.jsonl path
+RESULT wall_s=97.533 s
+RESULT cpu_s=85.065 s
+RESULT thread_factor=1.0001 ratio
+RESULT load1=4.61 load
+RESULT swapins=0 count

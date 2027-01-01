@@ -2,3 +2,20 @@
 [6/20] winter_extreme/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/24h gap=0.09612 pct=0.3465 s0=0.0 sub_kwh=0.47816
 [8/20] winter_extreme/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/24h gap=0.077072 pct=0.0619 s0=0.00261 sub_kwh=0.6706
 [10/20] winter_narrow/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/24h gap=0.0 pct=0.0 s0=0.0 sub_kwh=0.0
+[20/20] flat/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/24h gap=0.0 pct=0.0 s0=0.0 sub_kwh=2.71756
+RESULT cells=20 count
+RESULT errors=0 count
+RESULT nonflat_hits_gt_0_01=3 count
+RESULT flat_hits_gt_0_01=0 count
+RESULT step0_flips=0 count
+RESULT max_gap_obj=0.096120 sek_eq
+RESULT max_gap_pct=0.5609 pct
+RESULT max_flat_gap_obj=0.007287 sek_eq
+RESULT max_pert_residual=0.000000 sek_eq
+RESULT loo_min_sum=0.172728 sek_eq
+RESULT out_path=/root/verify-D0-2/out/v1_72_open.jsonl path
+RESULT wall_s=202.583 s
+RESULT cpu_s=179.095 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=3.94 load
+RESULT swapins=0 count
