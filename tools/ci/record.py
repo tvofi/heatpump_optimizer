@@ -267,6 +267,15 @@ def listed(repo: Path, pr: int, head: str) -> "dict[int, str]":
     return out
 
 
+def exact(repo: Path, wanted: str) -> str:
+    """The commit of origin's one ref of exactly this name."""
+    lines = (line.split("\t") for line in git(repo, "ls-remote", "origin", wanted).decode().splitlines())
+    found = [sha for sha, ref in lines if ref == wanted]
+    if len(found) != 1:
+        raise Refused(f"unread: origin lists {len(found)} refs named {wanted}")
+    return found[0]
+
+
 def entry(repo: Path, sha: str) -> Entry:
     files = {}
     for line in git(repo, "ls-tree", "-r", "-z", sha).decode().split("\0")[:-1]:
@@ -294,7 +303,7 @@ def read(pr: int, head: str, owed: "Callable[[str, str], Owed]", repo: Path, get
         refs = listed(repo, pr, head)
         if not refs:
             raise Refused("none: no record at this head")
-        tip = git(repo, "ls-remote", "origin", f"refs/heads/{branch}").decode().split("\t")[0]
+        tip = exact(repo, f"refs/heads/{branch}")
         git(repo, "fetch", "-q", "--no-tags", "origin", tip, head, *refs.values())
         if run(["git", "-C", str(repo), "cat-file", "-e", f"{tip}:{SIGNER}"]).returncode:
             raise Refused(f"signer: {branch} holds no {SIGNER}")

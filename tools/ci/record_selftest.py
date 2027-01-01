@@ -87,7 +87,7 @@ class World:
         return self.git("commit-tree", tree(root), "-m", subject, *(x for p in parents for x in ("-p", p)))
 
     def clear(self):
-        for ref in self.git("ls-remote", "origin", "refs/heads/record/*").splitlines():
+        for ref in self.git("ls-remote", "origin", "refs/heads/record/*", "refs/heads/a/*").splitlines():
             subprocess.run(["git", "-C", str(self.origin), "update-ref", "-d", ref.split("\t")[1]], check=True)
 
     def doc(self, red=(), names=tuple(COMMANDS), **over):
@@ -148,10 +148,13 @@ def cases(m, w: World):
         return go
     short = {**good, "rows": good["rows"][1:]}
     fine = live.canonical({"n": 1, **good})
+
+    def also(sha, name): return lambda: w.git("push", "-q", "origin", f"{sha}:refs/heads/a/refs/heads/{name}")
     out = {
         "a whole record": (put(1, good, logs), {}, CONTROL),
         "main moved on after it": (put(1, {**good, "base": w.fork, "tree": live.merged_tree(w.repo, w.fork, w.head)}, logs), {}, CONTROL),
         "red, then green as the next number": (seq(put(1, red, redlogs), put(2, good, logs)), {}, CONTROL),
+        "a branch whose name ends in the base's": (seq(also(w.keyless, "main"), put(1, good, logs)), {}, CONTROL),
         # forged
         "signed with another key": (put(1, good, logs, key=w.other), {}, "signature"),
         "signed with a key only the head brings": (put(1, {**good, "head": w.forged_key, "tree": live.merged_tree(w.repo, w.base, w.forged_key)},
@@ -179,6 +182,8 @@ def cases(m, w: World):
         "another command for a script": (put(1, row(good, command=["python3", A, "--sample"]), logs), {}, "rows"),
         # missing
         "no record": (seq(), {}, "none"),
+        "no base branch on origin, only one whose name ends in its path": (
+            seq(also(w.tip, "gone"), put(1, {**good, "branch": "gone"}, logs)), {"branch": "gone"}, "unread"),
         "number 1 taken away": (put(2, good, logs), {}, "gap"),
         "a place that is no number": (seq(put(1, good, logs), put(1, good, logs, where=live.place(7, w.head, "01"))), {}, "gap"),
         "a red number 1 deleted, a green one in its place, and no rule against it": (
@@ -254,6 +259,7 @@ MUTANTS = [
     ("the domain", 'DOMAIN = b"hpo-test-record\\n"', 'DOMAIN = b""', "a signature the key made for something else"),
     ("the key is the base branch's", '"show", f"{tip}:{SIGNER}"', '"show", f"{head}:{SIGNER}"', "signed with a key only the head brings"),
     ("one kind of key", "[:16] != ED25519", "[:0]", "a key of another kind"),
+    ("the exact ref name", "if ref == wanted", "if True", "a branch whose name ends in the base's"),
     ("the live head", "if live != head:", "if False:", "the head moved on"),
     ("the GitHub rule", "if not KEPT <= now.kept:", "if False:", "GitHub forbids only to delete"),
     ("the gap", "if sorted(entries) != list(range(1, len(entries) + 1)):", "if False:", "number 1 taken away"),
