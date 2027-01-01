@@ -65,7 +65,7 @@ instance by you counts toward the third. It runs in **its own seat**
 ## 4. The merge message is a second closing surface
 
 A pull request's closing references describe its **body**. The merge message is a separate artifact, written by you at merge
-time, and GitHub parses it too; since `main` took to merge commits (`docs/decisions/0010-merge-commits-on-main.md`) its default body is the pull request's **title**, so a keyword in a title reaches `main` too. **GitHub discards the negation**; only the keyword
+time, and GitHub parses it too; since `main` took to merge commits (decision 0010) its default body is the pull request's **title**, so a keyword in a title reaches `main` too. **GitHub discards the negation**; only the keyword
 and the number matter.
 
 Check both surfaces, and write so the construction cannot arise: "**leaves #N
@@ -177,7 +177,7 @@ no per-PR row (card C5); resolve verdict paperwork notes at merge. For any group
 **One living handover** (`writing-for-agents.md`), rotated ledger-clean per
 `dev/audit/README.md`. **A round closes only with its objective record** under
 `dev/audit/yardstick/` (tvofi, 2026-11-15, E11-N-OBJECTIVE-RECORD) and
-`loop_ledger.py --require-recorded --round <N>` clean (refuses any unrecorded owing group),
+`loop_ledger.py --require-recorded --round <N>` clean,
 and no `unread` for coverage, unexamined or closure_slip in `round_metrics.py report`.
 **A group carrying an evaluation card closes when its body shows the card's own
 enumerator before and after with the null control** (a card setting a value: the
@@ -186,6 +186,7 @@ value set), and its merge commit is in the card's `merged`; an unmoved term reop
 Known failure shapes:
 
 - **Open-set checks miss merges**: merged PRs vanish from open listings.
+- **Self-scanning:** an issue cited in a scanned plan hides from `grep` checks.
 - **A prose range (`#470–#500`) is no disposition.**
 
 ## 10. Carrying findings is your obligation twice over
@@ -263,5 +264,5 @@ before merging — so open the pull request and surface it.
   authority. The start evaluation is `evaluator.md`'s, decision 0018 the
   owner's.
 - **Do not** take a seat's denied action yourself under the mandate, close a
-  re-routed pull request, or propose more CI capacity (tvofi, 2026-11-01).
+  re-routed pull request, or propose more CI capacity.
 - **Do not let a fix ship whose complexity exceeds what the fix is worth.**

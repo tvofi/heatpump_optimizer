@@ -258,7 +258,7 @@ file. The revision of 0008 step 2 is withdrawn: **the code owner is `@tvofi`**.
 **`.github/CODEOWNERS` already exists**, since #756 under 0008. It now names
 `@tvofi` on `CLAUDE.md`, `AGENTS.md`, `.claude/rules/`, `.cursor/rules/`,
 `tools/audit/briefs/` with `COMMON.md` unowned, `tests/README.md`,
-`dev/audit/README.md`, `tools/audit/harnesses/README.md` (deleted at `72826387ff4f`),
+`dev/audit/README.md`, the harnesses' README (deleted at `72826387ff4f`),
 `.github/PULL_REQUEST_TEMPLATE.md`, `.claude/skills/steward/SKILL.md`,
 `.claude/workflows/web-fragments.md`, `docs/decisions/` and itself. Every other
 path has no code owner. `dev/programme/HANDOVER.md` is left out and leaves the policy
