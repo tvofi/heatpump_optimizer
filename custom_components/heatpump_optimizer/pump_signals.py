@@ -82,6 +82,7 @@ from weakref import WeakKeyDictionary
 from . import pump_mode
 from .inputs import parse_bool
 from .const import (
+    CONF_EXTERNAL_HEAT_ENTITY,
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
@@ -91,8 +92,10 @@ from .const import (
     CONF_HEAT_PUMP_MODE_ENTITY,
     CONF_HEAT_PUMP_ONLINE_ENTITY,
     MODE_LAST_GOOD_MAX_AGE_MINUTES,
+    finite_float,
 )
 from .entry_config import EntryConfig
+from .learning_freeze import REASON_DEFROSTING, REASON_EXTERNAL_HEAT, stood_of
 from .payload import (
     LINE_BACKUP_HEATER,
     LINE_DHW_BOOSTER,
@@ -113,6 +116,7 @@ _LOGGER = logging.getLogger(__name__)
 FREEZE_OFFLINE = "pump_offline"
 FREEZE_FAULT = "pump_fault"
 FREEZE_COOLING = "pump_cooling"
+FREEZE_REASONS = (FREEZE_OFFLINE, FREEZE_FAULT, FREEZE_COOLING)
 
 #: Where :attr:`PumpSignals.mode` came from. ``absent`` covers both "no entity
 #: configured" and "configured but never yet readable, with no last good
@@ -645,6 +649,65 @@ def read(
             fault,
         )
     return signals
+
+
+def standing(key: str, state: Any) -> str | None:
+    """The plant state the slot ``key``'s ``state`` names as standing, in the freeze's words, or ``None``."""
+    raw = getattr(state, "state", None)
+    if key == CONF_HEAT_PUMP_MODE_ENTITY:
+        valid = pump_mode.validator_for(state)
+        cools = valid(raw) and pump_mode.capability(raw, strict=valid is not pump_mode.is_known).cooling
+        return FREEZE_COOLING if cools else None
+    if key == CONF_EXTERNAL_HEAT_ENTITY and finite_float(raw) is not None:
+        return None  # a flue probe: the detector's own reading
+    flag = parse_bool(raw)
+    if key == CONF_HEAT_PUMP_ONLINE_ENTITY:
+        return FREEZE_OFFLINE if flag is False else None
+    return _STANDING_FLAGS[key] if flag else None
+
+
+_STANDING_FLAGS = {
+    CONF_HEAT_PUMP_DEFROST_ENTITY: REASON_DEFROSTING,
+    CONF_HEAT_PUMP_FAULT_ENTITY: FREEZE_FAULT,
+    CONF_EXTERNAL_HEAT_ENTITY: REASON_EXTERNAL_HEAT,
+}
+_PLANT_SLOTS = (CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_ONLINE_ENTITY, *_STANDING_FLAGS)
+_PLANT_UNSUBS: WeakKeyDictionary[Any, Any] = WeakKeyDictionary()
+
+
+def watch_plant(coord: Any, hass: Any, config: Any, track: Any, now: Any) -> None:
+    """Hear the changes of the slots that freeze a learner, when any is configured.
+
+    The per-cycle read supplies a signal's *level*: Home Assistant fires no
+    event when a value is rewritten unchanged. These events supply what came
+    and went between two reads, a defrost's minutes inside an interval of
+    thirty above all. Each change marks what stood before it and what stands
+    after (``learning_freeze.Stood``); a defrost's also feeds the duty window
+    (``DefrostWindow``). Not freshness-guarded: a change that has just
+    arrived is current.
+    """
+    slots = [(key, config.get(key)) for key in _PLANT_SLOTS if config.get(key)]
+    if not slots or coord in _PLANT_UNSUBS:
+        return
+
+    def _on_event(event: Any) -> None:
+        data, at = event.data, now()
+        for key in (key for key, entity in slots if entity == data.get("entity_id")):
+            if key == CONF_EXTERNAL_HEAT_ENTITY and not coord._external_heat.config.enabled:
+                continue  # the household turned the detection off
+            for state in (data.get("old_state"), data.get("new_state")):
+                if (why := standing(key, state)) is not None:
+                    stood_of(coord).saw(why, at)
+            if key == CONF_HEAT_PUMP_DEFROST_ENTITY:
+                coord._defrost_window.observe(at, parse_bool(getattr(data.get("new_state"), "state", None)))
+
+    _PLANT_UNSUBS[coord] = track(hass, sorted({entity for _, entity in slots}), _on_event)
+
+
+def detach_plant(coord: Any) -> None:
+    """Drop ``coord``'s plant listener; idempotent."""
+    if (unsub := _PLANT_UNSUBS.pop(coord, None)) is not None:
+        unsub()
 
 
 _BOOSTER_UNSUBS: WeakKeyDictionary[Any, list[Any]] = WeakKeyDictionary()

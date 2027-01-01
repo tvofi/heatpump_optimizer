@@ -2583,10 +2583,11 @@ def _freeze_facts(coord: Any, since: datetime | None = None) -> learning_freeze.
     signals = coord._pump_signals
     away = coord._away_state
     config = getattr(getattr(coord, "_ctx", coord), "_config", None)
+    stood = frozenset() if since is None else learning_freeze.stood_of(coord).since(since)
     return learning_freeze.Facts(
-        external_heat=bool(coord._external_heat_active),
-        signals=signals.freeze_reason,
-        defrosting=bool(signals.defrosting or since is not None and departed((("defrosting", coord._defrost_window.last_on),), since)),
+        external_heat=bool(coord._external_heat_active) or learning_freeze.REASON_EXTERNAL_HEAT in stood,
+        signals=signals.freeze_reason or next((why for why in pump_signals.FREEZE_REASONS if why in stood), None),
+        defrosting=bool(signals.defrosting) or learning_freeze.REASON_DEFROSTING in stood,
         unusable={} if health is None else {
             key: reading.problem for key, reading in health.readings.items()
             if reading is not None and reading.entity_id and not reading.ok
@@ -2795,7 +2796,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             functools.partial(self._async_load_ledger, backfill),
             self._async_load_snapshots,
             self._async_setup_peak_guard,
-            self._async_setup_defrost_watch,
             self._async_load_manual_plan,
             functools.partial(duty_switch.async_load, duty_switch.record_for(self)),
         ):
@@ -2804,6 +2804,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self, self._spawn, self._adopt_away_override, config, self._entity_state
         )
         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
+        pump_signals.watch_plant(self, hass, config, _track_states, dt_util.now)
         pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, lambda at: pump_signals.record_immersion(self._immersion_events, at))
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
             entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)
@@ -2827,6 +2828,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._entry_released = True
         running_signal.detach(running_signal.signal_for(self))
         cycle_draw.detach(self)
+        pump_signals.detach_plant(self)
         pump_signals.detach_booster(self.entry)
         # #1755 r1: a released entry drops its worker-fallback latch, so a removed
         # entry cannot hold the shared repair issue or leak a key after it is gone.
@@ -2834,7 +2836,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         issues.release(self.hass, self.entry.entry_id)
         self._input_returns.release()
         forget_entry(self.hass, self.entry)  # its latches re-warn after a reload; another entry's stay
-        for name in ("_unsub_ecl110_state", "_unsub_peak_guard", "_unsub_defrost"):
+        for name in ("_unsub_ecl110_state", "_unsub_peak_guard"):
             unsub = getattr(self, name, None)
             setattr(self, name, None)
             if unsub is not None:
@@ -3091,7 +3093,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # the per-cycle read AND by a state listener, because the two see
         # different things — see ``DefrostWindow``.
         self._defrost_window = DefrostWindow()
-        self._unsub_defrost: Any = None
 
         # --- Heat pump signals (v5.3.0) ------------------------------------
         # All four slots are optional and default absent, and absent resolves
@@ -4407,6 +4408,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         # External heat runs before health/arm so its slots join both (#4494).
         self._update_external_heat_detection(reader)
+        learning_freeze.stood_of(self).observe(dt_util.now(), _freeze_facts(self).standing())
         # Complete the health snapshot before any learner consults it.
         self._input_health = reader.health
         self._input_returns.arm(reader.health)
@@ -6083,49 +6085,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     # ==================================================================
     # Live peak guard (#7), fuse (#3/#5) and outage recovery (#22) — T2
     # ==================================================================
-
-    async def _async_setup_defrost_watch(self) -> None:
-        """Follow the defrost flag's transitions, when one is configured.
-
-        Registration is conditional on the slot being filled, so an install
-        without a defrost sensor carries no listener at all — the same
-        discipline as ``_async_setup_peak_guard`` below.
-
-        The listener is not an optimisation. Home Assistant fires no
-        state-change event when a value is rewritten unchanged, so the
-        per-cycle read is what supplies the flag's *level*; and a defrost runs
-        for minutes inside an interval of thirty, so the per-cycle read alone
-        would sample the flag at one instant and settle a real defrost as a
-        confident duty of zero. Each source sees what the other cannot.
-        """
-        entity = getattr(self, "_ctx", self)._config.heat_pump_defrost_entity
-        # #236: released means the entry is gone; registering now would leak.
-        if not entity or self._entry_released:
-            return
-        self._unsub_defrost = async_track_state_change_event(
-            self.hass, [entity], self._on_defrost_event
-        )
-        _LOGGER.info("Defrost duty measured from %s", entity)
-
-    @callback
-    def _on_defrost_event(self, event: Event[EventStateChangedData]) -> None:
-        """One defrost flag transition: accrue on-time. Arithmetic only.
-
-        ``@callback`` for the same reason as ``_on_power_event``: without it
-        the helper dispatches to an executor thread and the window's
-        accumulators race the update loop.
-
-        Deliberately NOT freshness-guarded. A transition is a report by
-        definition — it arrived, so it is current — and applying the reader's
-        horizon to an event that has just fired would be nonsense. The
-        horizon's job is to expire the per-cycle *level*, which is the reading
-        that can go quietly out of date.
-        """
-        raw = getattr(getattr(event, "data", {}).get("new_state"), "state", None)
-        flag = None
-        if raw is not None and str(raw).lower() not in ("unknown", "unavailable"):
-            flag = parse_bool(raw)
-        self._defrost_window.observe(dt_util.now(), flag)
 
     async def _async_setup_peak_guard(self) -> None:
         """Register the meter listener when the guard is on and a meter exists (the whole house's, the

@@ -695,8 +695,6 @@ class DefrostWindow:
         self._seconds_on: float = 0.0
         self._events: int = 0
         self._state: bool | None = None
-        #: The last instant a defrost stood, kept across closes: a sample asks with its own opening.
-        self.last_on: Any = None
         self._since: Any = None
         self._observed: bool = False
         #: True once any reading in THIS interval came back unreadable.
@@ -731,7 +729,6 @@ class DefrostWindow:
 
     def _accrue(self, now: Any) -> None:
         if self._state and self._since is not None:
-            self.last_on = now
             delta = self._elapsed(now, self._since)
             if delta is not None and delta > 0:
                 self._seconds_on += delta
@@ -773,8 +770,6 @@ class DefrostWindow:
         if flag and not self._state:
             self._events += 1
         self._state = bool(flag)
-        if flag:
-            self.last_on = now
         self._observed = True
 
     def peek(self, now: Any) -> DefrostObservation:

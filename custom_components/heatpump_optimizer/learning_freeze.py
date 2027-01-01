@@ -19,9 +19,13 @@ the freeze notes) and are kept verbatim.
 from __future__ import annotations
 
 import enum
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
+from weakref import WeakKeyDictionary
+
+from .drift import departed, not_ahead, utc_elapsed_seconds
 
 REASON_EXTERNAL_HEAT = "external_heat_source"
 REASON_DEFROSTING = "defrosting"
@@ -120,6 +124,10 @@ class Facts:
     #: ``circulation.flow_of``: :data:`PUMP_STILL`, :data:`PUMP_MIXED`, or None: it ran, or no tank is proven to stand between
     space_pump: str | None = None
 
+    def standing(self) -> tuple[str, ...]:
+        """The plant states whose end :class:`Stood` keeps."""
+        return tuple(filter(None, (self.external_heat and REASON_EXTERNAL_HEAT, self.signals, self.defrosting and REASON_DEFROSTING)))
+
 
 @dataclass(frozen=True)
 class Evidence:
@@ -137,13 +145,6 @@ class Evidence:
     ask_ignored: bool = False
     #: ``room_source``: whether the caller accounts for (or ignores) room-source heat
     room_heat: str = ROOM_HEAT_UNSEEN
-
-
-def space_evidence(
-    meter: Any, split: tuple[float, float], *, room_heat: str = ROOM_HEAT_UNSEEN,
-) -> Evidence:
-    """A space-heat ask's evidence for the interval ``split`` planned (#3760, D12-s3-03)."""
-    return Evidence(unplanned_charge=meter.unplanned_charge(split), room_heat=room_heat)
 
 
 NO_EVIDENCE = Evidence()
@@ -222,6 +223,61 @@ def sensors_unsound(facts: Facts, keys: tuple[str, ...]) -> str | None:
     if facts.signals is not None and facts.signals != "pump_cooling":
         return facts.signals
     return next((f"{facts.unusable[k]}:{k}" for k in keys if k in facts.unusable), None)
+
+
+#: A state seen only between reads, in every interval for this long, is a signal that flaps.
+FLAP_BLIND_H = 3.0
+
+
+class Stood:
+    """When each plant state that refuses a sample last stood: a sample asks with its own opening (:meth:`since`).
+
+    Told by the cycle's own read (:meth:`observe`) and by the state changes
+    between two reads (:meth:`saw`), the only sight of a state that came and
+    went there (#5347). A signal that flaps through every interval for
+    ``FLAP_BLIND_H`` says nothing of the pump: its reads alone count, or a
+    house with a poor connection would never learn. A defrost is no such
+    signal: frost weather does bring one to every interval.
+    """
+
+    def __init__(self) -> None:
+        self._read: dict[str, datetime] = {}
+        self._seen: dict[str, datetime] = {}
+        #: Per state, the first of the unbroken run of intervals it was seen inside, never at a read.
+        self._flaps: dict[str, datetime] = {}
+        self._at: datetime | None = None
+
+    def saw(self, why: str, at: datetime) -> None:
+        """``why`` stood at ``at``, between two reads."""
+        self._seen[why] = at
+
+    def observe(self, now: datetime, standing: Iterable[str]) -> None:
+        """Close the interval ending at this cycle's read, ``standing`` being what it found.
+
+        A mark ahead of ``now`` (the clock was set back) is taken as now, and ages from here."""
+        opened, self._at = self._at, now
+        stands = dict.fromkeys(standing, now)
+        self._read = {why: not_ahead(at, now) or now for why, at in self._read.items()} | stands
+        self._seen = {why: not_ahead(at, now) or now for why, at in self._seen.items()} | stands
+        self._flaps = {why: not_ahead(self._flaps.get(why), now) or now for why, at in self._seen.items()
+                       if why not in stands and why != REASON_DEFROSTING and opened is not None and departed(((why, at),), opened)}
+
+    def since(self, opened: datetime) -> frozenset[str]:
+        """The states that stood at ``opened`` or after it."""
+        return frozenset(why for why, at in self._seen.items()
+                         if departed(((why, None if self._blind(why) else at), (why, self._read.get(why))), opened))
+
+    def _blind(self, why: str) -> bool:
+        began = self._flaps.get(why)
+        return began is not None and self._at is not None and utc_elapsed_seconds(self._at, began) > FLAP_BLIND_H * 3600.0
+
+
+_STOOD: WeakKeyDictionary[Any, Stood] = WeakKeyDictionary()
+
+
+def stood_of(coord: Any) -> Stood:
+    """The marks of ``coord``'s pump, made on first use."""
+    return _STOOD.get(coord) or _STOOD.setdefault(coord, Stood())
 
 
 def _unpumped(facts: Facts, sample: Sample) -> str | None:
