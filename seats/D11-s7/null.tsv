@@ -25,8 +25,10 @@ tools/ci/sweep.py	null	survived	0.5		rc=0 sweep self-test: 170 checks, 0 failed
 tools/pr/app_comment.sh	null	survived	36.6		rc=0 app_comment self-test: 92 checks, 0 failed
 tools/ci/selftest_scope.py	null	survived	24.8		rc=0 selftest_scope self-test: 188 checks, 0 failed
 tools/pr/app_approve.sh	null	survived	115.8		rc=0 app_approve self-test: 367 checks, 0 failed
-tools/pr/app_push.sh	null	survived	133.3		rc=0 app_push self-test: 261 checks, 0 failed
 tools/ci/selftest_scope_mutants.sh	null	survived	330.5		rc=0 SELFTEST-SCOPE MUTANTS: every mutant refused
-tools/ci/nightly_gate.py	null	survived	10.1		rc=0 slice: 55 statements, 7 ok, 0 red, 0 new
 tools/ci/ha_typing_bump.py	null	survived	23.8		rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
 tools/pr/lang_subsets.py	null	survived	66.8		rc=0 RESULT swapins=0
+tools/ci/nightly_gate.py	null	survived	9.7		rc=0 slice: 59 statements, 9 ok, 0 red, 0 new
+tools/pr/ci_predict.py	null	survived	250.7		rc=0 ci_predict self-test: 0 failed
+tools/pr/app_push.sh	null	survived	68.0		rc=0 other red rows: 0, tally printed: 1
+tools/pr/app_mint.sh	null	survived	68.4		rc=0 other red rows: 0, tally printed: 1

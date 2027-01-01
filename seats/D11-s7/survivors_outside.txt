@@ -9,3 +9,9 @@ RESULT outside_noticed=1 checks
 RESULT load1=24.30
 RESULT thread_factor=1.0
 RESULT swapins=0
+red   python3 tests/entities.py | ['FAIL and is accepted when it does  [the scoped path records only what the diff can reach]', "FAIL CI-1: the existing-ci step's own file makes the dispatch step skip a head with a green or active CI run, not one with none or an unread listing; after a PAT push neither step calls GitHub  [(read", "FAIL the gate's read derivation follows each rule it states, scanning each module once per tree  [(every rule's read derived; the same on a second lane; modules scanned for both; a lane with no job re", '3 of 3527 ENTITY CHECKS FAILED'] | ["Accuracy store: ignoring non-list 'samples' field (str); the other learned fields are unaffected"]
+RESULT sites_deleted=151 sites
+RESULT outside_noticed=1 checks
+RESULT load1=5.51
+RESULT thread_factor=1.0
+RESULT swapins=0

@@ -1,6 +1,6 @@
 tools/pr/app_approve.sh	bash tools/pr/app_approve.sh --self-test
 tools/pr/app_comment.sh	bash tools/pr/app_comment.sh --self-test
-tools/pr/app_push.sh	bash tools/pr/app_push.sh --self-test
+tools/pr/app_push.sh	bash dev/audit/rounds/round13/D11/s7/app_push_control.sh
 tools/pr/approve_held_runs.sh	bash tools/pr/approve_held_runs.sh --self-test
 tools/pr/cancel_superseded.py	python3 tools/pr/cancel_superseded.py --self-test
 tools/pr/ci_predict.py	python3 -I tools/pr/ci_predict.py --self-test
@@ -30,6 +30,6 @@ tools/ci/selftest_scope_mutants.sh	sh tools/ci/selftest_scope_mutants.sh --self-
 tools/ci/shards.py	python3 -I tools/ci/shards.py --self-test
 tools/ci/sweep.py	python3 -I tools/ci/sweep.py --self-test
 tools/ci/ha_typing_bump.py	PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s7/ent_slice.py 54345 55275
-tools/ci/nightly_gate.py	PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s7/ent_slice.py 42340 42460
+tools/ci/nightly_gate.py	PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s7/ent_slice.py 42340 42572
 tools/pr/lang_subsets.py	python3 dev/audit/rounds/round13/D11/s7/prepr_sections.py --null --only 4771 --jobs 1
-tools/pr/app_mint.sh	bash tools/pr/app_push.sh --self-test
+tools/pr/app_mint.sh	bash dev/audit/rounds/round13/D11/s7/app_push_control.sh

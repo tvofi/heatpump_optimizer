@@ -32,7 +32,7 @@ for p, S in by.items():
     open(f"{t}/t/{p}", "w", encoding="utf-8").write("".join(L))
     r = subprocess.run([py, "-m", "py_compile", f"{t}/t/{p}"] if p.endswith(".py") else ["bash", "-n", f"{t}/t/{p}"], capture_output=True, text=True)
     if r.returncode: print("does not parse together:", p, r.stderr[-200:])
-CTL = ["bash tools/audit/seat/open_pr.sh --self-test", "bash tools/audit/seat/update_pr.sh --self-test",
+CTL = ["bash tools/audit/seat/body_patch.sh --self-test", "bash tools/audit/seat/open_pr.sh --self-test", "bash tools/audit/seat/update_pr.sh --self-test",
        f"{py} -I tools/policy/agreement_py.py --out $TMPDIR/ag.json && node tools/policy/agreement.mjs --py-json $TMPDIR/ag.json",
        f"{py} -I tools/audit/seat/selftest_absorb.py --self-test", f"{py} tools/audit/seat/batch_build_selftest.py",
        f"KNOWN={H}/known_taint.txt {py} {H}/ent_slice.py --taint '\\.github/|_workflow_job\\(|tools/(ci|pr)/' 25500"]

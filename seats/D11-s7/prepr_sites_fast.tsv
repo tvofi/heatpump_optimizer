@@ -115,3 +115,28 @@ tools/pr/prepr.sh:2157:6	exit	killed	full_optin_check	exit 2	FAIL (P806) blank P
 tools/pr/prepr.sh:2300:24	return	killed	pipe_grep_q_sites	printf '%s\n' "$out"; return 1	FAIL and a planted early-exit grep site is found (null control) (got 0, wanted 1)
 tools/pr/prepr.sh:2320:4	return	killed	tmp_floor_check	return 3	FAIL a temp dir under the floor refuses with rc 3 (got 0, wanted 3)
 tools/pr/prepr.sh:1026:2	return	killed	closures_records_here	return 1	FAIL 6b leaves a scoped diff's recordings to CI off Linux by default, owing no recorder interpreter (got 1, wanted 3)
+tools/pr/prepr.sh:5202:19	step	survived	main	step "policy_lint" $? "$(tail -2 /tmp/prepr-policy.$$ | tr '\n' ' ')"	
+tools/pr/prepr.sh:5225:15	step	survived	main	step "mutants" $? "$(tail -1 /tmp/prepr-mutants.$$)"	
+tools/pr/prepr.sh:5231:18	step	survived	main	step "rules_sync" $? "$(tail -1 /tmp/prepr-rules.$$)"	
+tools/pr/prepr.sh:5236:17	step	survived	main	step "fragments" $? "$(tail -1 /tmp/prepr-frag.$$)"	
+tools/pr/prepr.sh:5241:13	step	killed	main	step "hooks" $? "$(grep -E '^  (SELF-TEST FAILED|MISSING|NOT WIRED|UNREADABLE) ' /tmp/prepr-hooks.$$ | head -3 | tr -s '	FAIL the hooks step prints the failing hook's row, not only the count (got 1, wanted 0)
+tools/pr/prepr.sh:5247:22	step	survived	main	step "codeowners_gap" $? "$(grep -E '^REFUSED|uncovered_files=' /tmp/prepr-owners.$$ | tr '\n' ' ')"	
+tools/pr/prepr.sh:5256:25	step	survived	main	step "machinery ratchet" $? "$(grep -E '^  (ok  |FAIL) ' /tmp/prepr-mr.$$ | tr -s ' ' | tr '\n' ';')"	
+tools/pr/prepr.sh:5269:20	step	survived	main	step "brief_lint" $? "$(tail -1 /tmp/prepr-briefs.$$)"	
+tools/pr/prepr.sh:5290:22	step	survived	main	step "field coverage" $? "$(grep -E '^  (BLIND|DEAD|REFUSED) ' /tmp/prepr-fc.$$ | head -3 | tr -s ' ' | tr '\n' ';'; tai	
+tools/pr/prepr.sh:5304:22	step	survived	main	step "agreement lane" $? "$(tail -1 /tmp/prepr-ag.$$)"	
+tools/pr/prepr.sh:5323:22	step	survived	main	step "register check" $? "$(tail -1 /tmp/prepr-fl.$$)"	
+tools/pr/prepr.sh:5333:18	step	survived	main	step "temp paths" $? "$(tail -1 /tmp/prepr-tp.$$)"	
+tools/pr/prepr.sh:5339:19	step	killed	main	step "ref privacy" $? "$PRIVACY_LINE"	FAIL step 3f7 runs privacy_line and refuses on its rc (got 1, wanted 0)
+tools/pr/prepr.sh:5343:20	step	survived	main	step "shell hazard" $? "$HAZARD_LINE"	
+tools/pr/prepr.sh:5347:20	step	survived	main	step "inline walks" $? "$WALK_LINE"	
+tools/pr/prepr.sh:5372:22	step	survived	main	step "pinned graders" $? "$(echo $VERDICT)"	
+tools/pr/prepr.sh:5383:19	step	survived	main	step "self-test" $? "$(tail -1 /tmp/prepr-stlog.$$; grep -E '^  FAIL' /tmp/prepr-stlog.$$ | head -3 | tr '\n' ' ')"	
+tools/pr/prepr.sh:5412:21	step	survived	main	step "wave-script" $? "$(tail -1 /tmp/prepr-wave.$$)"	
+tools/pr/prepr.sh:5426:23	step	survived	main	step "no version edit" $? "$STAMPED"	
+tools/pr/prepr.sh:5442:22	step	survived	main	step "claims hygiene" $? "$CLAIMS_LINE"	
+tools/pr/prepr.sh:5583:19	step	killed	main	step "preflight" $?	FAIL step 7's preflight derives the intended list and refuses on its rc (got 1, wanted 0)
+tools/pr/prepr.sh:5597:19	step	survived	main	step "pr-body" $? "$(tail -1 /tmp/prepr-body.$$)"	
+tools/pr/prepr.sh:5608:17	step	survived	main	step "figures" $? "$(tail -1 /tmp/prepr-fig.$$)"	
+tools/pr/prepr.sh:5613:23	step	survived	main	step "figure blocks" $? "$(tail -1 /tmp/prepr-fb.$$)"	
+tools/pr/prepr.sh:5619:15	step	killed	main	step "carry" "$CARRY_RC" "$CARRY_LINE"	FAIL the body step runs carry_line on the body and refuses on its rc (got 1, wanted 0)
