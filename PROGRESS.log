@@ -17,3 +17,4 @@
 1798773625 HB load 4.75; decide running 1m lines=32 last==== Closed-loop rolling simulation ===; decideperturb ended rc=143 lines=22 last=  warnings.warn(
 1798773932 HB load 0.21; decide ended rc=0 lines=83 last=RESULT swapins=0 count; decideperturb ended rc=143 lines=22 last=  warnings.warn(
 1798774178 HB REPLY D6-s9 part 2: 28 of the 110 open units decided (4 rows false). The 82 left are advice, third-party devices, field readings or blocked sources; each is in not_reached with its obstacle. Running finish on that basis.
+1798774199 DONE returned
