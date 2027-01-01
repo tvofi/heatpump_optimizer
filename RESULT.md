@@ -1,3 +1,4 @@
 INCOMPLETE
-Design of R13-NZONE-BARE-VALVES: a minute-step plant on top of the approved room design, measured on main 4989674191b5.
-Nothing below is final; the note follows on design/r13-nzone-bare-valves.
+Job design-r13-nzone-bare-valves: what bare valves do when Home Assistant stops, a valve sticks, a sensor is silent or flow is short.
+Measured on main 4989674191b5 with the approved room design at 50a19362678f. Nothing below is final.
+The note follows on design/r13-nzone-bare-valves, which does not exist yet.
