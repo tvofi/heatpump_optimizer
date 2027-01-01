@@ -17193,6 +17193,20 @@ R.check("the learners are told which intervals were a charge nobody asked and wh
         _le_tells == {"asked": (False, False, 1), "seen": (False, False, 1), "tank": (True, False, 0), "missed": (False, True, 0)}, f"{_le_tells}")
 
 
+def _le_rests(drawn, asked=0.0, idle=0.3):
+    """The space power the house replays over an interval the plan asked ``asked`` of, by a pump whose learned resting draw is ``idle``."""
+    c = _la_coord(entry_id="le_rest", heat_pump_min_power=1.0)
+    c._accuracy.draw.idle = [] if idle is None else [idle] * 20
+    c._current_action, c._measured_power = {"power": asked, "heat_pump_on": asked > 0.0}, drawn
+    return c._interval_space_power()
+
+
+_le_rest = [_le_rests(*case) for case in ((0.3,), (0.37,), (0.38,), (0.3, 2.0), (0.3, 0.0, None), (1.5, 0.0, 1.5), (0.1,), (2.0, 2.0))]
+R.check("an idle interval at the pump's own learned resting draw heats nothing and teaches the house learner; null controls: a draw above it, a plan that asked, no resting "
+        "draw learned, a pump that runs by itself, and what was taken before",
+        _le_rest == [0.0, 0.0, None, None, None, None, 0.1, 2.0], f"{_le_rest}")
+
+
 # One row per learner: every sensor a value was fitted on voids it, and only it.
 _LE_COP = {"cop_scale", "cop_baseline_measured", "cop_health_cusum_measured", "capacity_envelope"}
 _LE_EMITTER = {"emitter_output", "emitter_evidence"}

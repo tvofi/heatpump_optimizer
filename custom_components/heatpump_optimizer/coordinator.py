@@ -3585,9 +3585,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # the COP fold: a large total gap is tracking, not measurement, so
         # the interval carries no usable split (v4.0.5 review).
         commanded_total = draw_range.inside_approach(self._accuracy.draw) or commanded_space + dhw_share  # inside a run's learned approach, the expected draw
-        drawn = element.split_draw(cast(float, cycle_draw.mean_kw(self, self._measured_power)), commanded_total)
+        drawn = element.split_draw(mean_kw := cast(float, cycle_draw.mean_kw(self, self._measured_power)), commanded_total)
         if drawn is None or abs(drawn[0] - commanded_total) / max(commanded_total, 0.5) > COP_TRACKING_ERROR_GATE:
-            return None
+            # An idle plan over the pump's own resting draw is no gap: it heats nothing.
+            return 0.0 if commanded_total <= 0.0 and draw_range.at_rest(self._accuracy.draw, mean_kw, _ctx_of(self)._thermal_params) else None
         # The replay multiplies by the pump's COP; an element's kilowatts come at 1.
         return max(0.0, drawn[0] - dhw_share) + drawn[1] / self._thermal_model.compute_cop(
             _ctx_of(self)._current_state.outdoor_temperature, humidity=self._thermal_model.params.ambient_humidity)
