@@ -5725,7 +5725,8 @@
     "R13-OWNER-CI-TIME",
     "R13-POLICY-full-universe",
     "R13-SEVERITY-TEXT",
-    "R13-TEXT-VERIFY"
+    "R13-TEXT-VERIFY",
+    "R13-OWNER-PROPOSAL-BUILD"
    ],
    "files": [
     "dev/programme/rosters/wave-r13-groups.json"
@@ -12051,6 +12052,108 @@
    ],
    "architect_note": "One last check of every surface, in parallel readers: each text finding again against the code as it ends. Replaces six verify groups.",
    "brief": "One last check of every surface, in parallel readers: each text finding again against the code as it ends. Replaces six verify groups."
+  },
+  {
+   "group": "R13-OWNER-PROPOSAL-TRIAGE",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "fixes": [],
+   "source": "user",
+   "merged": {},
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "gates_finders": false,
+   "resume": {
+    "stage": "not-started",
+    "branch": "",
+    "commit": null,
+    "last_step": "",
+    "next_step": "at round end",
+    "note": "left out of the approved plan; added 2027-01-01, the twin of the round 12 group",
+    "pr": null
+   },
+   "severity": "medium",
+   "size": "M",
+   "wave": 12,
+   "issues": [],
+   "findings": [],
+   "after": [
+    "R13-NZONE-BARE-VALVES"
+   ],
+   "files": [
+    "dev/audit/rounds/round13/proposals-triage"
+   ],
+   "seam": "governance checks",
+   "hot_files": [],
+   "classes": [],
+   "adr": "",
+   "design": "none",
+   "carry": [],
+   "architect_note": "",
+   "brief": "Every round 13 proposal is triaged once under dev/governance/roles/proposal-triage.md before the round ends, duplicates merged, uses and cost summed, a prototype's measured effect cited. Round 13 has the instrument freeze of every round: an instrument fault found during the round gets a registered local overlay and a proposal, and its permanent fix waits for this group. The ACCEPTs are cut into instrument groups, built by R13-OWNER-PROPOSAL-BUILD. Starts once the last product group is in review. The bar is unchanged (over 20 percent to add)."
+  },
+  {
+   "group": "R13-OWNER-PROPOSAL-BUILD",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "instrument",
+   "fixes": [],
+   "source": "user",
+   "merged": {},
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "gates_finders": false,
+   "resume": {
+    "stage": "not-started",
+    "branch": "",
+    "commit": null,
+    "last_step": "",
+    "next_step": "at round end",
+    "note": "left out of the approved plan; added 2027-01-01, the twin of the round 12 group",
+    "pr": null
+   },
+   "severity": "medium",
+   "size": "M",
+   "wave": 12,
+   "issues": [],
+   "findings": [],
+   "after": [
+    "R13-OWNER-PROPOSAL-TRIAGE"
+   ],
+   "files": [
+    "tools/audit/seat/"
+   ],
+   "seam": "governance checks",
+   "hot_files": [],
+   "classes": [],
+   "adr": "",
+   "design": "none",
+   "carry": [],
+   "architect_note": "",
+   "brief": "Builds what R13-OWNER-PROPOSAL-TRIAGE accepted, before the round ends (owner ruling of 26 December). Nothing else enters here. Each build retires its local overlay in the same step. Cut into parts by owning seam once the triage is ruled."
   }
  ]
 }
