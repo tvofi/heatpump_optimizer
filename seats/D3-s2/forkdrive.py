@@ -70,8 +70,9 @@ def patch_constant(site):
     A value computed from it at import, or bound as a default argument, keeps the old one.
     """
     name, done = constant(site), 0
-    home = site["file"][:-3].replace("/", ".")
-    owner = sys.modules.get(home)
+    path = str(ROOT / site["file"])
+    owner = next((m for m in list(sys.modules.values())
+                  if os.path.realpath(getattr(m, "__file__", None) or "") == path), None)
     if owner is None:
         return 0
     lines = (ROOT / site["file"]).read_text().split("\n")

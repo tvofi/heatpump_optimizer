@@ -26,22 +26,32 @@ if __name__ == "__main__":
     rig = forkdrive.Rig(script)
     seen = {"n": 0, "wall": 0.0, "last": -1, "blocks": 0}
     if "--null" not in sys.argv:
-        sys.path.append(str(forkdrive.ROOT))
-        from custom_components.heatpump_optimizer import optimizer
-        real = optimizer.HeatPumpOptimizer.optimize
+        # Scripts import the package under more than one name, so the code object is watched, not a module.
+        mon, home = sys.monitoring, os.sep + os.path.join("heatpump_optimizer", "optimizer.py")
+        mon.use_tool_id(3, "m5")
+        stack = []
 
-        def optimize(self, *a, **k):
-            began = time.monotonic()
+        def ours(code):
+            return code.co_qualname == "HeatPumpOptimizer.optimize" and code.co_filename.endswith(home)
+
+        def enter(code, _offset):
+            if not ours(code):
+                return mon.DISABLE
             seen["n"] += 1
             if rig.done() != seen["last"]:
                 seen["last"] = rig.done()
                 seen["blocks"] += 1
-            try:
-                return real(self, *a, **k)
-            finally:
-                seen["wall"] += time.monotonic() - began
+            stack.append(time.monotonic())
 
-        optimizer.HeatPumpOptimizer.optimize = optimize
+        def leave(code, _offset, _value):
+            if not ours(code):
+                return mon.DISABLE
+            if stack:
+                seen["wall"] += time.monotonic() - stack.pop()
+
+        mon.register_callback(3, mon.events.PY_START, enter)
+        mon.register_callback(3, mon.events.PY_RETURN, leave)
+        mon.set_events(3, mon.events.PY_START | mon.events.PY_RETURN)
     began, cpu, thread = time.monotonic(), time.process_time(), time.thread_time()
     rc = rig.run()
     wall = time.monotonic() - began
