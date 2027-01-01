@@ -754,8 +754,9 @@ def _candidate_model(
     declared: ThermalParameters | None,
 ) -> ThermalModel:
     """The candidate plant :func:`_simulate_slab_path` rolls (see there)."""
-    zoned = declared is not None and (declared.two_zone_enabled or declared.several_zones)
-    if declared is None or not zoned:
+    whole = declared is not None and (
+        declared.two_zone_enabled or declared.several_zones or is_throttling(declared.mixing_valve_mode))
+    if declared is None or not whole:
         sensitivity = declared or ThermalParameters()
         params = ThermalParameters(
             heat_loss_coefficient=ua,
@@ -805,9 +806,8 @@ def _simulate_slab_path(
 
     ``outdoor_c`` is the outdoor temperature per interval, or a row of
     (temperature, wind m/s, rain mm/h) per interval; bare temperatures are
-    calm and dry. ``declared`` is the declared plant: its wind and rain
-    sensitivity is the candidate's. Where it is two-zone (#1524) the candidate
-    is that plant with its zones' heat loss scaled to total ``ua`` and
+    calm and dry. ``declared`` gives the candidate its wind and rain
+    sensitivity. Where it is two-zone (#1524) the candidate is that plant with its zones' heat loss scaled to total ``ua`` and
     their masses to total ``room_cap``, observed through the upper zone the
     coordinator's indoor reading is, with the lower zone hidden. ``measured``
     flags the entries of ``thermal_kw`` that are metered heat (:func:`_valve_drive`).
@@ -1843,8 +1843,8 @@ class SystemIdentification:
         #: The declared plant when it is two-zone (#1524): the sizer and the
         #: slab fit then model the upper zone the sensor reads, lower hidden.
         self._two_zone_plant: ThermalParameters | None = None
-        #: The declared plant: the fit's candidate takes its wind and rain
-        #: sensitivity, and its zones where there are two.
+        #: What the fit takes from the declared plant: its zones where there are
+        #: two, and on one zone its wind and rain sensitivity alone.
         self._plant: ThermalParameters | None = None
 
     # -- control ------------------------------------------------------------
@@ -1896,8 +1896,10 @@ class SystemIdentification:
     def seed_from_plant(self, kind: str, plant: ThermalParameters | None) -> str | None:
         """Seed an experiment of ``kind`` from ``plant``, or answer why its fit cannot run on it."""
         self._slab_pair = self._slab_prior = None
-        self._plant = replace(plant) if plant is not None else None
-        self._two_zone_plant = self._plant if plant is not None and (plant.two_zone_enabled or plant.several_zones) else None
+        self._two_zone_plant = replace(plant) if plant is not None and (plant.two_zone_enabled or plant.several_zones) else None
+        # One zone is fitted on the slab pair alone; only the house's wind and rain sensitivity joins it.
+        self._plant = self._two_zone_plant or (None if plant is None else ThermalParameters(
+            wind_sensitivity=plant.wind_sensitivity, rain_heat_loss_multiplier=plant.rain_heat_loss_multiplier))
         if plant is None or kind != KIND_FIT:
             return None
         if plant.nzone_active and plant.several_zones:
