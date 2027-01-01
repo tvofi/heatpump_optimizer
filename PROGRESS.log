@@ -6,3 +6,4 @@
 1798762309 HB load 1.37; suite running 2m lines=2041 last=  ok   with the flag off the margin is always zero  the detector is; suite_pert ended rc=1 lines=1988 last=IndexError: list index out of range
 1798762614 HB load 1.29; suite running 7m lines=4450 last=  ok   _await_optimize keeps the last plan on a timeout: translated UpdateFailed; suite_pert ended rc=1 lines=1988 last=IndexError: list index out of range
 1798762913 HB alive
+1798762918 HB load 1.62; suite running 12m lines=6224 last=  ok   R9-P5: every declared quantity the experiment is handed (including step k; suite_pert running 1m lines=1299 last=  ok   a valve the integration cannot command gets no schedule
