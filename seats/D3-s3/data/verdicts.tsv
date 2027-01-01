@@ -737,7 +737,7 @@ comfort_learning.py:44	CONST	KILLED	tests/features.py	58549	3
 comfort_learning.py:45	CONST	KILLED	tests/features_model.py	194	3
 comfort_learning.py:49	CONST	KILLED	tests/features_model.py	194	3
 comfort_learning.py:51	CONST	KILLED	tests/features.py	52411	3
-comfort_learning.py:53	CONST	UNDECIDED	tests/assistant.py		
+comfort_learning.py:53	CONST	KILLED	tests/dst_checks.py		1
 comfort_learning.py:55	CONST	KILLED	tests/features_model.py	194	3
 comfort_learning.py:58	CONST	KILLED	tests/features_model.py	205	3
 comfort_learning.py:92	BOOLOP	KILLED	tests/features_actuation.py	3988	4
@@ -1583,7 +1583,7 @@ dhw_draws.py:164	RETURN_DEL	KILLED	tests/finite_boundary.py	4830	3
 dhw_draws.py:175	CMP_BOUND	KILLED	tests/features_dhw.py	858	3
 dhw_draws.py:175	GUARD_OFF	KILLED	tests/features.py	20102	3
 dhw_draws.py:176	CMP_BOUND	KILLED	tests/features.py	20197	3
-dhw_draws.py:176	CMP_BOUND	UNDECIDED	tests/features.py		
+dhw_draws.py:176	CMP_BOUND	KILLED	tests/dst_checks.py		1
 dhw_draws.py:178	CMP_BOUND	UNDECIDED	tests/features.py		
 dhw_draws.py:178	CMP_BOUND	KILLED	tests/dst_checks.py		1
 dhw_draws.py:179	GUARD_OFF	KILLED	tests/guard_pins.py	8896	3
@@ -2280,7 +2280,7 @@ drift.py:361	RETURN_DEL	KILLED	tests/features.py	2015	3
 drift.py:373	GUARD_OFF	KILLED	tests/features_model.py	1544	3
 drift.py:375	GUARD_OFF	KILLED	tests/features.py	21230	4
 drift.py:379	RETURN_DEL	KILLED	tests/features_model.py	1552	3
-drift.py:380	CMP_BOUND	UNDECIDED	tests/features.py		
+drift.py:380	CMP_BOUND	KILLED	tests/dst_checks.py		1
 drift.py:380	GUARD_OFF	KILLED	tests/features.py	21230	3
 drift.py:388	RETURN_DEL	KILLED	tests/features.py	21230	3
 drift.py:399	GUARD_OFF	KILLED	tests/features.py	21452	3
@@ -4244,7 +4244,7 @@ legionella.py:484	GUARD_OFF	KILLED	tests/features_dhw.py	1112	4
 legionella.py:487	CMP_BOUND	KILLED	tests/guard_pins.py	8914	3
 legionella.py:487	GUARD_OFF	KILLED	tests/guard_pins.py	8914	3
 legionella.py:491	BOOLOP	KILLED	tests/features.py	2526	4
-legionella.py:491	CMP_BOUND	UNDECIDED	tests/features.py		
+legionella.py:491	CMP_BOUND	KILLED	tests/dst_checks.py		1
 legionella.py:491	GUARD_OFF	KILLED	tests/features_dhw.py	2882	3
 legionella.py:517	GUARD_OFF	KILLED	tests/features_dhw.py	2971	3
 legionella.py:525	BOOLOP	KILLED	tests/features.py	41072	3
@@ -4851,7 +4851,7 @@ store_schema.py:91	CMP_BOUND	KILLED	tests/debug_collect.py	3753	3
 store_schema.py:98	GUARD_OFF	KILLED	tests/features.py	105008	3
 store_schema.py:101	RETURN_DEL	KILLED	tests/features.py	105081	3
 store_schema.py:106	BOOLOP	KILLED	tests/finite_boundary.py	4832	
-store_schema.py:109	BOOLOP	UNDECIDED	tests/assistant.py		
+store_schema.py:109	BOOLOP	KILLED	tests/finite_boundary.py		1
 store_schema.py:110	BOOLOP	KILLED	tests/finite_boundary.py	4829	
 store_schema.py:113	BOOLOP	KILLED	tests/finite_boundary.py	4834	
 store_schema.py:121	GUARD_OFF	KILLED	tests/finite_boundary.py	4831	3
