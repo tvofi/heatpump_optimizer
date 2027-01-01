@@ -33,6 +33,8 @@ FEEDBACK_DOWN_K = 0.3
 FEEDBACK_START_RUN = timedelta(minutes=3)
 #: The most a sensor and the pump's own reading are taken to differ, K.
 FEEDBACK_OFFSET_K = 1.5
+#: How far over its aim a draw counts as held: the share the metered range calls agreement (``draw_range.AGREE_TOLERANCE``).
+HELD_SHARE = 0.15
 #: The coarsest supply sensor taken into account, K: whole degrees. A reading does not tell its own resolution.
 SENSOR_STEP_K = 1.0
 #: How long a stop on a value the loop kept gives the plain rounding up back: a pump that stops on such a value may stop on each.
@@ -76,6 +78,8 @@ class FeedbackRun:
     #: The loop's target of this pass where it is to be sent whatever the tolerance, and today's target beside it.
     due: float | None = None
     base_c: float | None = None
+    #: The draw where no value under the water could be written though the draw is over the plan, kW.
+    held_kw: float | None = None
     #: Where the controller cut a loop write: the target never passes it.
     cut_lo_c: float | None = None
     cut_hi_c: float | None = None
@@ -114,6 +118,14 @@ class LoopState:
     #: When the pump stopped on a :attr:`FeedbackRun.low` value; persisted.
     low_stop: datetime | None = None
 
+    def held_kw(self, now: datetime) -> float | None:
+        """The level this run keeps until it stops, kW, or ``None``: past its start, as of the last pass. The entity's
+        step has no value under the water then, and a pump over its plan stays at what it draws."""
+        rec = self.run
+        if rec is None or utc_elapsed_seconds(now, rec.seen) > FEEDBACK_WINDOW.total_seconds() or now - rec.start < FEEDBACK_START_HOLD:
+            return None
+        return rec.held_kw
+
     def coarse_gap_k(self, hyst_k: float | None, step_k: float, now: datetime) -> float:
         """How far the water may rise over a value the loop keeps on a coarse step, K (#5064); 0 keeps none.
 
@@ -143,7 +155,7 @@ class LoopPass:
     clear_c: float
     lowest_c: float
     least_c: float | None
-    highs_c: tuple[float, ...]
+    highs_c: tuple[float | None, ...]
     grid: SetpointGrid
     #: The entity takes a write; the start hysteresis read, K; how long ago the meter reported.
     delivers: bool
@@ -182,7 +194,7 @@ def _stopped(state: LoopState, rec: FeedbackRun, p: LoopPass) -> float:
         rec.start = p.now
     if rec.low:
         state.low_stop, rec.low = p.now, False
-    rec.sent_c = rec.loop_c = rec.due = None  # a start is an ordinary write: a cut of it is no limit of the loop's
+    rec.sent_c = rec.loop_c = rec.due = rec.held_kw = None  # a start is an ordinary write: a cut of it is no limit of the loop's
     if p.start_c is None or utc_elapsed_seconds(p.now, rec.start) >= FEEDBACK_START_HOLD.total_seconds():
         return p.base_c
     return min(p.base_c, p.start_c if p.least_c is None else max(p.start_c, p.least_c))
@@ -195,10 +207,11 @@ def _running(state: LoopState, rec: FeedbackRun, p: LoopPass) -> float:
     if not was_running:
         rec.start = p.now
     floor = max(v for v in (rec.cut_lo_c, p.clear_c, p.least_c) if v is not None)
-    hi = min(*p.highs_c, math.inf if rec.cut_hi_c is None or rec.cut_hi_c < p.lowest_c else rec.cut_hi_c)
+    hi = min(v for v in (*p.highs_c, rec.cut_hi_c if (rec.cut_hi_c or 0.0) >= p.lowest_c else None) if v is not None)
     rec.w_c = min(max(level + FEEDBACK_K_PER_KW * short_kw, level - FEEDBACK_DOWN_K, floor), hi)
     out = rec.loop_c = _on_step(state, rec, p, level, floor, hi, short_kw)
     wanted = rec.w_c - level
+    rec.held_kw = p.draw_kw if wanted < 0 <= out - level and p.draw_kw > (1 + HELD_SHARE) * p.aim_kw else None
     rec.ask_k = wanted if wanted * (out - level) > 0 and level >= p.clear_c else 0.0
     rec.due, rec.base_c = None if p.written_c == out else out, p.base_c
     return out

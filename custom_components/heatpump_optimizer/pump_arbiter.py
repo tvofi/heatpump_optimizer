@@ -849,15 +849,20 @@ def _loop_pass(inp: ArbiterInputs, now: datetime, base: float, switch: Any, writ
     if water is None or power is None or grid is None:
         return None
     cfg = EntryConfig.from_mapping(inp.config)
-    (clear, lowest), stop_c, least = _heating_floor_c(inp), _combi_heat_stop_c(inp), _setpoint_limits_c(inp)[0]
+    (clear, lowest), least = _heating_floor_c(inp), _setpoint_limits_c(inp)[0]
     low, top = (finite_float(kw) or 0.0 for kw in _band_kw(inp))
     p = power_loop.LoopPass(
         now, base, _bounded(inp, "space_setpoint", _map_inputs(inp, now, False, rec=switch).floor_c), water,
         _step_kw(inp.plan, now, switch, cfg) or 0.0, low, power if power >= ran_kw(inp) else 0.0, clear, lowest, least,
-        tuple(v for v in (_heat_ceiling_c(inp.config), stop_c, _space_limit_c(inp)) if v is not None), grid,
+        (_heat_ceiling_c(inp.config), _combi_heat_stop_c(inp), _space_limit_c(inp)), grid,
         delivers_to(_slot_state(inp, "space_setpoint")), finite_float(getattr(inp.state, "space_start_hysteresis_k", None)),
         state_age(inp.hass.states.get(str(cfg.heat_pump_power_entity)), now), written)
     return None if p.aim_kw >= top else p
+
+
+def held_kw(coord: Any) -> float | None:
+    """The level the running pump holds whatever the plan asks (:meth:`.power_loop.LoopState.held_kw`): the next solve's lowest."""
+    return state_for(coord).loop.held_kw(dt_util.now())
 
 
 def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float | None, on: bool, switch: Any = None) -> float | None:
@@ -1284,6 +1289,12 @@ def hold(coord: Any, now: datetime) -> None:
             _not_held(inp, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
 
 
+def _loop_landed(held: ArbiterState, slot: str, value: Any, recorded: tuple[Any, datetime] | None) -> None:
+    """Before ``value``'s record replaces ``recorded``: the loop's own, where it asked for it; :func:`_arm_space` reads what it replaced."""
+    if slot == "space_setpoint" and power_loop.landed(held.loop, value, recorded and recorded[0]) and recorded:
+        held.dropped[slot] = recorded[0]
+
+
 def _cut(held: ArbiterState, slot: str, value: Any, observed: Any, at: datetime) -> bool:
     """Whether the controller cut the loop's write (:func:`power_loop.adopt_cut`); the record is then what it holds."""
     if slot != "space_setpoint" or not power_loop.adopt_cut(held.loop, value, observed):
@@ -1361,8 +1372,7 @@ async def _write(
             return slot not in held.retry
         if not await _send_slot(inp.hass, coord.entry, slot, entity, state, value):
             return False
-        if slot == "space_setpoint" and power_loop.landed(held.loop, value, recorded and recorded[0]) and recorded:
-            held.dropped[slot] = recorded[0]
+        _loop_landed(held, slot, value, recorded)
         held.written[slot] = (value, now)
     _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command,
                   "release" if release else reason)

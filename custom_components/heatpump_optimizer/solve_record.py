@@ -5,7 +5,7 @@ Pure over its arguments: the coordinator reads the hub and the clock and hands t
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -58,22 +58,27 @@ def tariff_fields(
 
 
 def solve_band(
-    draw: draw_range.DrawRange, hub: ThermalParameters, config: Any, now_ts: float
+    draw: draw_range.DrawRange, hub: ThermalParameters, config: Any, now_ts: float, held_kw: float | None = None
 ) -> draw_range.SolveBand:
     """``draw_range.solve_band`` at ``now_ts`` (epoch seconds) from the hub and the store;
-    the learned floor applies where the plan's levels are clamped to the band."""
-    return draw_range.solve_band(
+    the learned floor applies where the plan's levels are clamped to the band. ``held_kw`` rides along."""
+    return replace(draw_range.solve_band(
         draw, hub, probe_install(config), now_ts,
         applies_floor=levels_clamped(config),
-    )
+    ), held_kw=held_kw)
 
 
 def band_fields(band: draw_range.SolveBand) -> dict[str, float]:
     """The solve copy's power range under ``band``; none where both ends are
     configured, so such a band leaves the copy the hub's figures byte for byte."""
-    if band.source == "configured" and band.min_source == "configured":
+    if band.source == "configured" and band.min_source == "configured" and band.held_kw is None:
         return {}
-    return {"max_electrical_power": band.max_kw, "min_electrical_power": band.min_kw}
+    return {"max_electrical_power": band.max_kw, "min_electrical_power": min(max(band.min_kw, band.held_kw or 0.0), band.max_kw)}
+
+
+def level_fields(band: draw_range.SolveBand) -> dict[str, bool]:
+    """A held level is no average: the solve books it or a stop."""
+    return {} if band.held_kw is None else {"clamp_planned_levels": True}
 
 
 def fuse_caps(config: EntryConfig, house_kw: np.ndarray) -> np.ndarray | None:
