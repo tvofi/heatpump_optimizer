@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:FeedbackRun.heard GUARD_OFF 4e408454",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if self.reported is None or self.often_from is None or abs(at - self.reported) > METER_EVERY:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
