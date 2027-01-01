@@ -1,0 +1,198 @@
+[
+ {
+  "n": 1,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changes only CI, dependabot, CODEOWNERS, typing and entities tooling, nothing about the entry title or entity naming."
+ },
+ {
+  "n": 5,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changes only audit instruments, configs and tests, where the PLANT symbols live; no sensor picker or product code changed."
+ },
+ {
+  "n": 9,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "process_plant only adds volume_l to tank parts (and cooling words to the heat pump part); the 'separate' hit is the DHW branch, not tank_coupling behaviour."
+ },
+ {
+  "n": 13,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The stamp only bumps the manifest and VERSION from 11.1.1 to 11.2.0, which leaves the D15 version-attribution method unchanged."
+ },
+ {
+  "n": 17,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The apply-param refactor moves the saves into the coordinator but keeps the same accepted hot-water keys, and no ranges or service schema changed."
+ },
+ {
+  "n": 21,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The passage is about the scorer following a hold = HoldOp.hold binding; the merge's hold() functions in pump_arbiter and rooms are unrelated and archscore is untouched."
+ },
+ {
+  "n": 25,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changes pump arbiter and duty-switch set-point feedback, not rooms.py or the room thermometer behaviour."
+ },
+ {
+  "n": 29,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changes only tools/ci/selftest_closures.json, whose 'steps' has nothing to do with the manual-plan event payload."
+ },
+ {
+  "n": 33,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge does not touch hpo_exec.sh; the hit is an accidental 'tvofi' match in coordinator device_info."
+ },
+ {
+  "n": 37,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "topology.py only drops pipes for zone groups without an emitter and rewords the wood caption; the apply_topology DHW behaviour is unchanged."
+ },
+ {
+  "n": 41,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The version stamp changes no policy or budget mechanism that this fixture's friction line mentions."
+ },
+ {
+  "n": 45,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changes body_push.sh and privacy guards, not outside_intake.py; 'refuse' is a shared word."
+ },
+ {
+  "n": 49,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The card refactor's changed lines show no change to the DHW expected-error band or its absence without history."
+ },
+ {
+  "n": 53,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changes only tools/ci/selftest_closures.json, unrelated to the manual_plan_released event."
+ },
+ {
+  "n": 57,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge only bumps the hassfest action's pinned commit, which changes nothing about the required-context statements in this rot fixture."
+ },
+ {
+  "n": 61,
+  "needed": "already",
+  "related": "no",
+  "repaired": "no",
+  "why": "At this merge the closures job already had if: !cancelled() and a fast arm reporting success, so 'leaves the job skipped' was wrong before; the merge only re-records closures.json and does not touch tests.yml."
+ },
+ {
+  "n": 65,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge adds plan_shortened payload attributes and does not change which entities are disabled by default; compressor_starts is only a neighbouring payload key."
+ },
+ {
+  "n": 69,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "fault_hold only passes config to InputReader without copying it, so the described fault-entity behaviour is unchanged."
+ },
+ {
+  "n": 73,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The fixture is a recorded historical raise justification, and the merge's later budget values do not alter what it records."
+ },
+ {
+  "n": 77,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge adds shard commands to closure.py and CI changes but alters no script's __main__ guard or import-time behaviour."
+ },
+ {
+  "n": 81,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge only adds a file to the closures.json data; the closures job condition and fast arm are unchanged."
+ },
+ {
+  "n": 85,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The fixture is a recorded historical raise justification, and lowering the live structure budgets does not change it."
+ },
+ {
+  "n": 89,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge removes two INERT_EXCEPT entries and closure data, leaving the recording procedure and unrecorded-script failure as described."
+ },
+ {
+  "n": 93,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge widens attribution detection in ref_privacy and policy tools, unrelated to the self-scanning citation advice."
+ },
+ {
+  "n": 97,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changes only tools/ci/selftest_closures.json, unrelated to the manual_plan_released event."
+ },
+ {
+  "n": 101,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge does not change the pre-fill suggestion of the actual frequency sensor or this table row."
+ },
+ {
+  "n": 105,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The learner move only changes how comfort_learner is reached for views; its source, slow movement, sensor and reset are unchanged."
+ },
+ {
+  "n": 109,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge re-records closures and edits entities.py and audit instruments without changing how a new test script is recorded or enforced."
+ }
+]

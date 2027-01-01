@@ -1,0 +1,158 @@
+[
+ {
+  "n": 2,
+  "verdict": "true",
+  "statement": "",
+  "why": "overlayDhwDisplay nulls the band on the live first sample and floors the lower edge in demand windows where the planned tank meets the minimum (custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:7889)."
+ },
+ {
+  "n": 4,
+  "verdict": "true",
+  "statement": "",
+  "why": "closures-autofix merges UNDER-SCOPED Linux recordings only on same-repo pull requests (.github/workflows/tests.yml:615, tests/closure.py:1022)."
+ },
+ {
+  "n": 6,
+  "verdict": "unchecked",
+  "statement": "",
+  "why": "The bullet is a design requirement on a fix, which no code decides (dev/governance/roles/fixer.md:233)."
+ },
+ {
+  "n": 8,
+  "verdict": "true",
+  "statement": "",
+  "why": "fold, sync and yield date and print as described (tools/audit/fold_ledger.py:424-520)."
+ },
+ {
+  "n": 10,
+  "verdict": "true",
+  "statement": "",
+  "why": "The sync tool generates exactly the hpo-orchestrator, hpo-steward and hpo-policy-rules skills (tools/audit/seat/agy_sync_from_claude.py:220)."
+ },
+ {
+  "n": 12,
+  "verdict": "false",
+  "statement": "All three detectors — open window, compressor health, snapshot bias — share one CUSUM primitive",
+  "why": "Snapshot bias does not use Cusum; observe_bias counts consecutive out-of-band days (custom_components/heatpump_optimizer/snapshots.py:106)."
+ },
+ {
+  "n": 14,
+  "verdict": "true",
+  "statement": "",
+  "why": "slot_drivers zeroes the first run, replays it without solving and publishes per-term drivers only for steps in that run (custom_components/heatpump_optimizer/slot_drivers.py:233)."
+ },
+ {
+  "n": 16,
+  "verdict": "true",
+  "statement": "",
+  "why": "The listed names match the static and conditional default-off entities for an ordinary install with hot water (custom_components/heatpump_optimizer/sensor.py:1121, custom_components/heatpump_optimizer/entity.py:484)."
+ },
+ {
+  "n": 18,
+  "verdict": "false",
+  "statement": "under House and heating system",
+  "why": "The compressor_modulation field is on the 'Thermal model (expert)' page, and no page is named 'House and heating system' (custom_components/heatpump_optimizer/config_flow.py:1813)."
+ },
+ {
+  "n": 20,
+  "verdict": "unchecked",
+  "statement": "",
+  "why": "The text recounts a verifier's experimental run and its judgement, which no code decides (tools/audit/round2/D3/verify-1.md)."
+ },
+ {
+  "n": 22,
+  "verdict": "true",
+  "statement": "",
+  "why": "propose_cause blames removed lines at the merge base, drops generated files, requires a majority and refuses shallow clones (tools/audit/seat/loop_ledger.py:474)."
+ },
+ {
+  "n": 24,
+  "verdict": "false",
+  "statement": "and the record beat dispatched after the stamp",
+  "why": "--no-flush only skips the pre-tag record flush, and stamp.py dispatches no record beat after the stamp (tools/release/stamp.py:2790)."
+ },
+ {
+  "n": 26,
+  "verdict": "false",
+  "statement": "code-owned policy path",
+  "why": "The batch routes only workflow, claim, grader and budget files serial, so an approved or mandated code-owned policy document is admitted to a batch (tools/audit/merge_fastpath.py:60)."
+ },
+ {
+  "n": 28,
+  "verdict": "true",
+  "statement": "",
+  "why": "The counts of 18 services and 29 option pages, the three-level menu, the 5-minute staging TTL and the listed modules match (custom_components/heatpump_optimizer/config_flow.py:1458)."
+ },
+ {
+  "n": 30,
+  "verdict": "true",
+  "statement": "",
+  "why": "Each window's ready temperature is clipped between the minimum and the set-point, with the legionella cycle able to exceed it (custom_components/heatpump_optimizer/dhw_planner.py:1045)."
+ },
+ {
+  "n": 32,
+  "verdict": "true",
+  "statement": "",
+  "why": "The guard's classes, flags, exit 3, registry check and self-test match (tools/audit/seat/ref_privacy.py:550)."
+ },
+ {
+  "n": 34,
+  "verdict": "true",
+  "statement": "",
+  "why": "The identities and the two direct-push exemptions match the decision record and workflows (dev/governance/decisions/0011-app-authored-identity.md:181)."
+ },
+ {
+  "n": 36,
+  "verdict": "false",
+  "statement": "cloud_relay.sh's carry-fold arm reads the kinds from `REFUSAL`, never from the seat's BLOCKED.md",
+  "why": "With no kept body the arm reads the kinds from BLOCKED.md (without folding), and a carry-landing refusal that fails body-lines exits 4, not 1 (tools/audit/seat/cloud_relay.sh:1188)."
+ },
+ {
+  "n": 38,
+  "verdict": "true",
+  "statement": "",
+  "why": "A combi store with a directly fed slab is not held or filled for the tap, and the repair text states the same remedy (custom_components/heatpump_optimizer/thermal_model.py:696)."
+ },
+ {
+  "n": 40,
+  "verdict": "true",
+  "statement": "",
+  "why": "The planned schedule is lag-filtered from 0 and the tracked effective displace is only published (custom_components/heatpump_optimizer/optimizer.py:6628)."
+ },
+ {
+  "n": 42,
+  "verdict": "false",
+  "statement": "Every sentence of fact on this page is quoted from the documentation",
+  "why": "data-q elements are paraphrases checked only for a key phrase and numbers, and data-copy text is not checked at all (tests/doc_claims.py:2069)."
+ },
+ {
+  "n": 44,
+  "verdict": "false",
+  "statement": "The Away switch and Away Return datetime call this service",
+  "why": "They call their own coordinator's async_set_away directly, whereas the service writes to every loaded coordinator (custom_components/heatpump_optimizer/switch.py:114)."
+ },
+ {
+  "n": 46,
+  "verdict": "true",
+  "statement": "",
+  "why": "The content guard's reading, strict classes, refusals, hook installation and callers match (tools/audit/seat/content_guard.py:265)."
+ },
+ {
+  "n": 48,
+  "verdict": "true",
+  "statement": "",
+  "why": "manifest.replay records either the window that ran or why the replay is missing (custom_components/heatpump_optimizer/debugger.py:982)."
+ },
+ {
+  "n": 50,
+  "verdict": "true",
+  "statement": "",
+  "why": "push.sh runs the contract check before any push and sets or creates the body (tools/audit/push.sh)."
+ },
+ {
+  "n": 52,
+  "verdict": "false",
+  "statement": "Weekday/weekend split",
+  "why": "The draw quantile reservoirs are keyed by demand-window label only, with no weekday/weekend split (custom_components/heatpump_optimizer/dhw_draws.py:68)."
+ }
+]

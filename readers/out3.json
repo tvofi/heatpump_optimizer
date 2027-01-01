@@ -1,0 +1,162 @@
+[
+ {
+  "n": 5,
+  "false": "yes",
+  "claim_birth": "6ff749d6c1",
+  "origin": "became_false",
+  "culprit": "9276ddf6b1",
+  "fact": "custom_components/heatpump_optimizer/pump_arbiter.py:_release_row (off_restore.register_release(ROW, ...))",
+  "why": "At 6ff749d6c1 _arbitrate returns on MODE_OFF ('Off writes nothing, not even the baseline', pump_arbiter.py); the older doc wording said the opposite, so the claim is new there and was true. 9276ddf6b1 registered ROW as an off release that writes the baseline row on mode-off and left the sentence (baseline pump_arbiter.py:2196-2220,2327).",
+  "confidence": "high"
+ },
+ {
+  "n": 9,
+  "false": "yes",
+  "claim_birth": "62933b1871",
+  "origin": "became_false",
+  "culprit": "2ac50c3b08",
+  "fact": "custom_components/heatpump_optimizer/config_flow.py:async_step_quick_setup",
+  "why": "62933b1871 first documented quick setup then pre-fill; the code then ran the questions first (27458c8a65 order, async_step_quick_setup -> async_step_device_prefill on submit), also true at the 92588d581f rewrite. 2ac50c3b08 made the device page run first (baseline config_flow.py:3072-3085); it returns afterwards only for late suggestions.",
+  "confidence": "high"
+ },
+ {
+  "n": 13,
+  "false": "yes",
+  "claim_birth": "be0c2dcb44",
+  "origin": "born_false",
+  "culprit": "be0c2dcb44",
+  "fact": "custom_components/heatpump_optimizer/snapshots.py:SnapshotRing.observe_bias",
+  "why": "At be0c2dcb44 the bias alarm counts _bias_days against BIAS_TRIP_DAYS (snapshots.py:106-143); coordinator.py:662,678 build only the vent and COP-health Cusum. The drift.py docstring claimed three users, but the code never did.",
+  "confidence": "high"
+ },
+ {
+  "n": 17,
+  "false": "yes",
+  "claim_birth": "180f1b4eed",
+  "origin": "born_false",
+  "culprit": "180f1b4eed",
+  "fact": "custom_components/heatpump_optimizer/rooms.py:gate (called from coordinator.py with two_zone=params.two_zone_enabled)",
+  "why": "At 180f1b4eed gate() fires 'two_zone' for every two-zone house (rooms.py:201-218, coordinator.py:6169), while the generated table added in that merge says yes under Two zones (setup.md:90). Zone groups later exempt only grouped houses (9021428bab).",
+  "confidence": "high"
+ },
+ {
+  "n": 21,
+  "false": "yes",
+  "claim_birth": "be0c2dcb44",
+  "origin": "became_false",
+  "culprit": "3c141d78c8",
+  "fact": "custom_components/heatpump_optimizer/config_flow.py:async_step_thermal_model_zones",
+  "why": "be0c2dcb44 said the preset overwrites the values 'on the expert page', true while one thermal_model page held them all; 82860b06d9 only reworded it to 'ten derived values'. 3c141d78c8 moved the six zone keys to a 'Two-zone model' page (config_flow.py:2512+) and kept the sentence (configuration.md:377).",
+  "confidence": "high"
+ },
+ {
+  "n": 25,
+  "false": "yes",
+  "claim_birth": "555db4e38b",
+  "origin": "born_false",
+  "culprit": "555db4e38b",
+  "fact": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:plumbingHtml placed before processPlanHtml",
+  "why": "At 555db4e38b the process page renders setup.plumbingHtml(topo) and then processPlanHtml (card.js:23369), so the controls are above the drawing; 55c2b7f008 only reworded. The exchanger control is also offered on any separate hot-water tank (process_plant.py:194-203).",
+  "confidence": "high"
+ },
+ {
+  "n": 29,
+  "false": "yes",
+  "claim_birth": "c3ec011b80",
+  "origin": "became_false",
+  "culprit": "369dd17db7",
+  "fact": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.headroom_c -> thermal_model.py:dhw_cycle_temp",
+  "why": "At c3ec011b80 the cycle wrote max(set-point, disinfection temp) rounded down; 369dd17db7 added sensor-step headroom under free disinfection (baseline thermal_model.py:987), so a cycle can write above the chosen temperature. Caveats: when this notice shows, the written value is still below it; and an everyday set-point above the disinfection temperature already exceeded it at birth (born_false on that stricter reading).",
+  "confidence": "medium"
+ },
+ {
+  "n": 33,
+  "false": "yes",
+  "claim_birth": "16f3d9cc3a",
+  "origin": "became_false",
+  "culprit": "b91f022aa3",
+  "fact": "custom_components/heatpump_optimizer/thermal_model.py:InstallCapability.can_duty_cycle",
+  "why": "At 16f3d9cc3a on/off required both 'switch' and 'setpoint' with no frequency (thermal_model.py:1296-1306). b91f022aa3 reduced it to a switch alone (baseline :1477) and left strings.json. The legacy clamp_planned_levels override existed at birth and is a minor omission.",
+  "confidence": "high"
+ },
+ {
+  "n": 37,
+  "false": "yes",
+  "claim_birth": "8e7656d1e8",
+  "origin": "born_false",
+  "culprit": "8e7656d1e8",
+  "fact": "custom_components/heatpump_optimizer/coordinator.py:_plan_is_stale (PLAN_STALE_FLOOR_MINUTES=90)",
+  "why": "At 8e7656d1e8 the notice rises at the 3rd failure (SOLVE_FAILURE_ISSUE_COUNT=3) but the plan is acted on until max(3*interval, 90) min, and the interval is configurable 10-120 (config_flow.py:658). Below 30 min it is still being acted on when the notice appears.",
+  "confidence": "high"
+ },
+ {
+  "n": 41,
+  "false": "yes",
+  "claim_birth": "0d8f2bb42f",
+  "origin": "born_false",
+  "culprit": "0d8f2bb42f",
+  "fact": "blueprints/automation/notifications.yaml:trigger (five event triggers, no entry_id input or condition)",
+  "why": "At 0d8f2bb42f the blueprint has no entry filter, so each copy fires on every entry's events and one copy per entry duplicates messages; a blueprint instance offers no place to add the filter.",
+  "confidence": "high"
+ },
+ {
+  "n": 45,
+  "false": "yes",
+  "claim_birth": "7e7ffa1023",
+  "origin": "born_false",
+  "culprit": "7e7ffa1023",
+  "fact": "custom_components/heatpump_optimizer/coordinator.py:_async_learn_house_heat_loss",
+  "why": "The claim first appears in 7e7ffa1023 as 'These are starting values only - the self-learning model refines them' (strings.json:354); 9a0d4c5eb4 reworded it. At 7e7ffa1023 the only house learner moves house_heat_loss_scale (coordinator.py:1357-1468); thermal masses and slab transfer are never learned.",
+  "confidence": "high"
+ },
+ {
+  "n": 49,
+  "false": "yes",
+  "claim_birth": "dbea71db76",
+  "origin": "became_false",
+  "culprit": "4ce615b5e6",
+  "fact": "tools/audit/seat/pr_cap.py:machinery_gate",
+  "why": "dbea71db76 first wrote 'an open list gh cannot read ... (reported, not gated)' (then in INSTRUMENTS.md); dispatch-gate then never read the open list (pr_cap.py main). 4ce615b5e6 added dispatch-gate --machinery, which refuses on an unread list or full machinery slots (pr_cap.py:256,499-501); 486e65cbd9 only moved the text.",
+  "confidence": "high"
+ },
+ {
+  "n": 53,
+  "false": "yes",
+  "claim_birth": "4fe49cec1b",
+  "origin": "became_false",
+  "culprit": "020edc4029",
+  "fact": "tools/audit/seat/batch_build.py:check (mutation gate subprocess.run)",
+  "why": "At 4fe49cec1b check ran no listed job (jobs() only lists them). 020edc4029 made check run tests/mutation_table.py on Track B heads (batch_build.py:915-916) and documented that below without removing 'It runs none of the jobs it lists'.",
+  "confidence": "high"
+ },
+ {
+  "n": 57,
+  "false": "yes",
+  "claim_birth": "aa1d6720e3",
+  "origin": "became_false",
+  "culprit": "136e835c35",
+  "fact": "tools/audit/seat/owed_unactioned.py:FAMILY",
+  "why": "aa1d6720e3 first listed the 'whole owed family', matching FAMILY then (owed_unactioned.py:50). 136e835c35 added RECORD-OWED: to FAMILY without updating the instrument doc; later merges (31255c3289) added other items but not this one.",
+  "confidence": "high"
+ },
+ {
+  "n": 61,
+  "false": "yes",
+  "claim_birth": "1171519807",
+  "origin": "born_false",
+  "culprit": "1171519807",
+  "fact": "tools/audit/seat/queue_pre_flight.py (gh pr view / gh api / git fetch reads)",
+  "why": "At 1171519807 the instrument's own docstring says it 'fetches, calls gh read APIs' (queue_pre_flight.py header, :96,:187), while INSTRUMENTS.md added in the same merge says the reads are offline. 'Offline' could be read as 'outside a running train'.",
+  "confidence": "medium"
+ },
+ {
+  "n": 65,
+  "false": "yes",
+  "claim_birth": "b98c78e0f6",
+  "origin": "became_false",
+  "culprit": "69f6d29224",
+  "fact": "dev/governance/dimensions/D3.md (step cites `enumerate.py d3-sites`)",
+  "why": "At b98c78e0f6 neither D3.md nor D14.md cited d3-sites or d14-classes. 69f6d29224 added the d3-sites citation to D3.md:13 (absent at 69f6d29224^1) and left the instrument doc's list.",
+  "confidence": "high"
+ }
+]

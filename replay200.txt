@@ -1,0 +1,11 @@
+merges 200 2026-12-23 .. 2027-01-01 unread 0 touch code 168 meaning changes 164
+| audience | grain | merges that fire | parts per firing merge: median | p90 | max | parts in all | already edited by the same merge |
+| user | file | 135 | 22 | 1451 | 1729 | 46672 | 282 |
+| user | symbol | 65 | 24 | 365 | 751 | 6243 | 125 |
+| user | statement | 59 | 10 | 249 | 664 | 4302 | 103 |
+| user | constant/setting | 44 | 1.0 | 165 | 600 | 2226 | 55 |
+| dev | file | 161 | 63 | 240 | 698 | 16509 | 132 |
+| dev | symbol | 106 | 8.5 | 28 | 65 | 1273 | 42 |
+| dev | statement | 105 | 9 | 26 | 63 | 1193 | 33 |
+| dev | constant/setting | 94 | 8.0 | 17 | 23 | 811 | 7 |
+[('config_flow.py:_OPTION_FIELDS[building]', 555), ('config_flow.py:_OPTION_FIELDS[entities]', 280), ('sensor.py:_PlanSensorBase.extra_state_attributes', 196), ('thermal_model.py:ThermalParameters._tabled_values', 153), ('config_flow.py:HeatPumpOptimizerConfigFlow.async_step_zones', 129), ('thermal_model.py:ThermalParameters.from_config', 119), ('optimizer.py:HeatPumpOptimizer._optimize_with_dhw', 118), ('config_flow.py:_OPTION_FIELDS[entities_metering]', 117), ('config_flow.py:_OPTION_FIELDS[entities_pump]', 116), ('topology.py:describe_setup', 112), ('coordinator.py:HeatPumpOptimizerCoordinator._learning_view', 101), ('config_flow.py:_OPTION_FIELDS[scenario_savings]', 94), ('config_flow.py:_OPTION_FIELDS[tuning]', 93), ('quick_setup.py:derive', 93), ('config_flow.py:_OPTION_FIELDS[hot_water]', 86), ('config_flow.py:_OPTION_FIELDS[thermal_model]', 75), ('config_flow.py:HeatPumpOptimizerOptionsFlow.async_step_quick_setup', 71), ('config_flow.py:HeatPumpOptimizerConfigFlow.async_step_dhw', 71), ('sensor.py:_PlanSensorBase.extra_state_attributes#dhw_min_temperature', 69), ('coordinator.py:HeatPumpOptimizerCoordinator._update_current_state', 68), ('config_flow.py:_SAVES[hot_water]', 68), ('config_flow.py:_OPTION_FIELDS[heat_curve]', 65), ('comfort_band.py:violations', 65), ('climate.py:HeatPumpOptimizerClimate.extra_state_attributes', 64), ('battery.py:build', 63)]

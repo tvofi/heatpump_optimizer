@@ -1,0 +1,131 @@
+[
+ {
+  "n": 3,
+  "found": [
+   {
+    "doc": "tools/audit/seat/sweep_template.md",
+    "quote": "An instrument fix stays local and in-round.",
+    "why": "dev/governance/roles/orchestrator.md:108 now freezes instruments: only a local prototype workaround stays in-round, the permanent fix is a proposal built next round."
+   },
+   {
+    "doc": "tools/audit/seat/instruments/orchestrator_tick.py.md",
+    "quote": "Every pass prints two level lines in",
+    "why": "tools/audit/seat/orchestrator_tick.py:646 now prints a third line on every pass, open PRs by class against the machinery slots."
+   },
+   {
+    "doc": "tools/audit/seat/instruments/pr_cap.py.md",
+    "quote": "that is not JSON, or that reaches gh's 200 limit (reported, not gated).",
+    "why": "tools/audit/seat/pr_cap.py:501 adds dispatch-gate --machinery, which refuses (exit 1) when the open list is unreadable or reaches 200."
+   }
+  ]
+ },
+ {
+  "n": 6,
+  "found": [
+   {
+    "doc": "docs/configuration.md",
+    "quote": "**Automatic** counts a power switch plus a setpoint with no frequency entity as on/off, anything else as modulating.",
+    "why": "custom_components/heatpump_optimizer/thermal_model.py:1444 can_duty_cycle now treats any power switch without frequency as on/off, so a switch with no setpoint is no longer modulating."
+   },
+   {
+    "doc": "custom_components/heatpump_optimizer/strings.json",
+    "quote": "Automatic decides from the mapped entities: a power switch plus a setpoint and no frequency entity counts as on/off, anything else as modulating.",
+    "why": "custom_components/heatpump_optimizer/thermal_model.py:1444 returns False for a power switch alone too, so that install is on/off, not modulating."
+   }
+  ]
+ },
+ {
+  "n": 9,
+  "found": [
+   {
+    "doc": "README.md",
+    "quote": "The optimizer leaves a cooling pump alone, its power switch included",
+    "why": "custom_components/heatpump_optimizer/boost.py:1107 supply_link writes the supply switch OFF over a cooling mode when every duty is blocked."
+   },
+   {
+    "doc": "docs/configuration.md",
+    "quote": "and not the heat pump power switch, which is switched neither on nor off",
+    "why": "custom_components/heatpump_optimizer/boost.py:1107 supply_link switches it OFF during a full block in cooling mode, and back ON when the block ends."
+   }
+  ]
+ },
+ {
+  "n": 12,
+  "found": [
+   {
+    "doc": "CLAUDE.md",
+    "quote": "`.claude/workflows/wave-*-groups.json` hold the per-group briefs, each with a",
+    "why": "The round-9 roster with its briefs and resume fields now lives at dev/programme/rosters/wave-r9-groups.json (tools/audit/seat/roster_lib.py:45)."
+   },
+   {
+    "doc": "dev/governance/rules/delivery-status-tracking.md",
+    "quote": "`.claude/workflows/wave-*-groups.json` `resume` fields** — match measured `origin/main`",
+    "why": "tools/audit/seat/roster_edit.py:71 now writes resume fields to dev/programme/rosters/wave-r9-groups.json, outside that glob."
+   },
+   {
+    "doc": "dev/governance/rules/finding-propagation.md",
+    "quote": "a live group's `brief` string in `.claude/workflows/wave-*-groups.json`, which the linter and the next session read",
+    "why": "The live round-9 briefs moved to dev/programme/rosters/ (tools/audit/seat/roster_lib.py:45), which that glob misses."
+   }
+  ]
+ },
+ {
+  "n": 15,
+  "found": [
+   {
+    "doc": "README.md",
+    "quote": "A Tibber account with API access ([developer.tibber.com](https://developer.tibber.com))",
+    "why": "custom_components/heatpump_optimizer/config_flow.py:1711 now offers a price-entity source (Nord Pool or similar) that needs no Tibber account."
+   },
+   {
+    "doc": "README.md",
+    "quote": "A name, your Tibber token (it is validated before the flow continues) and your weather entity are required.",
+    "why": "custom_components/heatpump_optimizer/config_flow.py:1711 requires the token only when price_source is tibber (error tibber_token_required)."
+   },
+   {
+    "doc": "README.md",
+    "quote": "The prices come from Tibber, and the horizon is longer than the published one.",
+    "why": "custom_components/heatpump_optimizer/price_model.py:697 adds prices read from a Home Assistant price entity as an alternative to Tibber."
+   },
+   {
+    "doc": "docs/configuration.md",
+    "quote": "Only two answers are genuinely required: a Tibber API token and a weather entity.",
+    "why": "custom_components/heatpump_optimizer/config_flow.py:1711 accepts a price entity instead of a token."
+   },
+   {
+    "doc": "docs/configuration.md",
+    "quote": "| Tibber API token | — (**required**) | Reads your hourly electricity prices.",
+    "why": "custom_components/heatpump_optimizer/config_flow.py:1711 makes the token conditional on the Tibber price source."
+   },
+   {
+    "doc": "custom_components/heatpump_optimizer/strings.json",
+    "quote": "Only the price token and weather forecast are required; every other sensor makes the model more accurate",
+    "why": "custom_components/heatpump_optimizer/config_flow.py:1711 needs no token with an entity price source, and needs a price entity instead."
+   }
+  ]
+ },
+ {
+  "n": 18,
+  "found": []
+ },
+ {
+  "n": 21,
+  "found": [
+   {
+    "doc": "tools/audit/seat/instruments/shims_seat-gh.md",
+    "quote": "Then execs the first real `gh` on `PATH`",
+    "why": "tools/audit/seat/shims/seat-gh:315 adds an owner-only mode that refuses every non-read call before the real gh is started."
+   }
+  ]
+ },
+ {
+  "n": 24,
+  "found": [
+   {
+    "doc": "tools/audit/seat/instruments/survivor_list.py.md",
+    "quote": "less a site marked `[triaged equivalent]`, and prints one `UNLISTED <file>:<line>`",
+    "why": "tools/audit/seat/survivor_list.py:61 now subtracts only the triaged site-and-operator pair, so the line's other survivors stay listed."
+   }
+  ]
+ }
+]

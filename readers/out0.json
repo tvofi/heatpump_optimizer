@@ -1,0 +1,172 @@
+[
+ {
+  "n": 1,
+  "false": "yes",
+  "claim_birth": "be0c2dcb44",
+  "origin": "became_false",
+  "culprit": "9804c7700f",
+  "fact": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:setup-fold-hit (b.foldOpen/unsetRows)",
+  "why": "At be0c2dcb44 empty slots were drawn as 'setup-slot empty' rows (be0c2dcb44:custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:3233). 9804c7700f added the fold; at baseline the unset rows are drawn only when b.foldOpen (card.js:~8575-9045).",
+  "confidence": "high"
+ },
+ {
+  "n": 6,
+  "false": "nit",
+  "claim_birth": "be0c2dcb44",
+  "origin": "born_false",
+  "culprit": "be0c2dcb44",
+  "fact": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:setup-hit rect role=button",
+  "why": "55c2b7f008 only reworded be0c2dcb44's 'Everything the card lets you click is a real button'. Already then the setup rows were SVG <rect role=\"button\"> (be0c2dcb44 card.js:3260); they behave as buttons, so falsity depends on reading 'real button'.",
+  "confidence": "medium"
+ },
+ {
+  "n": 10,
+  "false": "no",
+  "claim_birth": "322be4598a",
+  "origin": "unclear",
+  "culprit": null,
+  "fact": "custom_components/heatpump_optimizer/sensor.py:UpperSlabTempSensor",
+  "why": "'Slab Temperature, Upper Floor' is one entity (9b111749:custom_components/heatpump_optimizer/strings.json:3392, sensor.py:282,897), so the list is 3+1+1+3 = 8; the auditor's 9 splits that name. The count claim first appears at 322be4598a (then 'Seven').",
+  "confidence": "high"
+ },
+ {
+  "n": 14,
+  "false": "yes",
+  "claim_birth": "f20189d9b9",
+  "origin": "became_false",
+  "culprit": "2ac50c3b08",
+  "fact": "custom_components/heatpump_optimizer/config_flow.py:_after_device_page",
+  "why": "Before 2ac50c3b08 both paths went from the device page to async_step_finish_setup (the menu) (2ac50c3b08^1:config_flow.py:2943,2986). 2ac50c3b08 runs the device page first on the quick path, and _after_device_page/_keep_answers go to the quick_setup questions before the menu.",
+  "confidence": "high"
+ },
+ {
+  "n": 18,
+  "false": "yes",
+  "claim_birth": "f20189d9b9",
+  "origin": "became_false",
+  "culprit": "2ac50c3b08",
+  "fact": "custom_components/heatpump_optimizer/config_flow.py:_after_device_page",
+  "why": "At f20189d9b9 an empty device pick returned async_step_finish_setup (menu). Since 2ac50c3b08 an empty pick calls _after_device_page, which on the quick path opens quick_setup (9b111749:config_flow.py:2948,2995-2996).",
+  "confidence": "high"
+ },
+ {
+  "n": 22,
+  "false": "yes",
+  "claim_birth": "64a54195b6",
+  "origin": "born_false",
+  "culprit": "64a54195b6",
+  "fact": "custom_components/heatpump_optimizer/pump_signals.py:read (MODE_SOURCE_LAST_GOOD)",
+  "why": "The sentence was born with code that already kept the last good mode, observed=True, for an unavailable/stale/missing mode entity up to 180 min (64a54195b6:pump_signals.py:255-268; coordinator.py:1098).",
+  "confidence": "high"
+ },
+ {
+  "n": 26,
+  "false": "yes",
+  "claim_birth": "8420922dc2",
+  "origin": "reworded_false",
+  "culprit": "eb3ee676dd",
+  "fact": "custom_components/heatpump_optimizer/external_heat.py:wood_mean_temperature",
+  "why": "The older wording said 'top probe' (README at 8420922dc2:701, moved to how-it-works.md in be0c2dcb44) and was true. eb3ee676dd wrote 'top or bottom'; bottom alone selects the layout (thermal_model.py:1092, since a19ba03234) but wood_mean_temperature returns None without top (eb3ee676dd:external_heat.py:58).",
+  "confidence": "high"
+ },
+ {
+  "n": 30,
+  "false": "yes",
+  "claim_birth": "054d5920ff",
+  "origin": "born_false",
+  "culprit": "054d5920ff",
+  "fact": "custom_components/heatpump_optimizer/optimizer.py:get_temp_bounds",
+  "why": "At birth the band was (min_temp, max_temp), priced softly, and the target/day temperature was only a weak pull (054d5920ff:optimizer.py:658-662,881-960). A target outside the band leaves it satisfiable whenever min<=max, so 'a band it can never satisfy' did not follow.",
+  "confidence": "medium"
+ },
+ {
+  "n": 34,
+  "false": "yes",
+  "claim_birth": "cc0fb2548a",
+  "origin": "born_false",
+  "culprit": "cc0fb2548a",
+  "fact": "custom_components/heatpump_optimizer/optimizer.py:_realize_joint (thermal_model.py:project_planned_levels)",
+  "why": "cc0fb2548a replaced the older 'only filled this high...' text with the needed-temperature claim. Already then, installs without duty cycling raised any DHW draw under p_min to p_min (cc0fb2548a:optimizer.py:188, thermal_model.py:1687), with no cheap-heat reason; dhw_charges.py:509 (274078eab0) came later.",
+  "confidence": "medium"
+ },
+ {
+  "n": 38,
+  "false": "yes",
+  "claim_birth": "0d8f2bb42f",
+  "origin": "born_false",
+  "culprit": "0d8f2bb42f",
+  "fact": "custom_components/heatpump_optimizer/coordinator.py:total_sek (month report)",
+  "why": "At birth total_sek summed every ledger line except reasons, including grid_fee and wear (0d8f2bb42f:coordinator.py:10074,10200,10284), not only heating and hot water. ledger.py:BILLED_LINES still includes capacity and wear.",
+  "confidence": "high"
+ },
+ {
+  "n": 42,
+  "false": "nit",
+  "claim_birth": "5577e89d17",
+  "origin": "born_false",
+  "culprit": "5577e89d17",
+  "fact": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.slab_thermal_mass / lower_floor_thermal_mass",
+  "why": "The slab was a separate node from C_lower when the string was written (5577e89d17:thermal_model.py:15-16,102-108). 'slab-heated lower floor' can be read as naming the zone, but a reader may think the figure includes the slab.",
+  "confidence": "medium"
+ },
+ {
+  "n": 46,
+  "false": "yes",
+  "claim_birth": "4c8394524d",
+  "origin": "born_false",
+  "culprit": "4c8394524d",
+  "fact": "custom_components/heatpump_optimizer/config_flow.py:_suggestions (_prefill_fits); modbus_prefill.py:_window",
+  "why": "The message was added with code that drops held values outside the field range (4c8394524d:config_flow.py:2300-2303) and windows with equal ends (modbus_prefill.py:212) and then shows this text (config_flow.py:3953-3956).",
+  "confidence": "high"
+ },
+ {
+  "n": 50,
+  "false": "yes",
+  "claim_birth": "d9347be5be",
+  "origin": "reworded_false",
+  "culprit": "69f6d29224",
+  "fact": "tools/audit/seat/body_push.sh:keep_refused / refuse",
+  "why": "d9347be5be said the record passes body-lines or nothing is kept (true). 69f6d29224 rewrote it to 'exits 1 without keeping', but keep_refused returns 0 and refuse exits with its own rc, 4 for CARRY-LANDED (69f6d29224:body_push.sh:262,375).",
+  "confidence": "high"
+ },
+ {
+  "n": 54,
+  "false": "yes",
+  "claim_birth": "d3dbf2c3fc",
+  "origin": "became_false",
+  "culprit": "72940b7954",
+  "fact": "tools/audit/seat/merge_train.py:bot_tip (runs_approved)",
+  "why": "At d3dbf2c3fc bot_tip refused every github-actions tip (:315). 72940b7954 lets a tip with approved pull_request runs pass (:1565-1570). The 'has no pull_request run' half was already contradicted by the code comment at 486e65cbd9:972-977 (runs held).",
+  "confidence": "medium"
+ },
+ {
+  "n": 58,
+  "false": "yes",
+  "claim_birth": "fc9e24c089",
+  "origin": "became_false",
+  "culprit": "99a4010e47",
+  "fact": "tools/audit/seat/gh_read.py:read_conditional",
+  "why": "conditional_get was the only conditional read when written at fc9e24c089; 99a4010e47 added read_conditional, used by corpus_mirror.py:400.",
+  "confidence": "high"
+ },
+ {
+  "n": 62,
+  "false": "yes",
+  "claim_birth": "cd4c929158",
+  "origin": "born_false",
+  "culprit": "cd4c929158",
+  "fact": "tools/audit/seat/failure_logs.sh:check-runs jq query",
+  "why": "From the first version the jq selects failing conclusions before group_by(.name), so a newer green of the same name is discarded and the older red is reported (cd4c929158:failure_logs.sh:123-128).",
+  "confidence": "high"
+ },
+ {
+  "n": 66,
+  "false": "yes",
+  "claim_birth": "130c78089d",
+  "origin": "born_false",
+  "culprit": "130c78089d",
+  "fact": "tools/audit/seat/plan_table.py:main",
+  "why": "When 'Refusal: none' was written, main already refused a non-object --live with return 2 at render time (130c78089d:plan_table.py main).",
+  "confidence": "high"
+ }
+]

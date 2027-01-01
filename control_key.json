@@ -1,0 +1,827 @@
+[
+ {
+  "src": "dev",
+  "sha": "4fe49cec1b",
+  "subject": "Merge pull request #4924 from tvofi/fix/r12-batch-tools",
+  "doc": "dev/governance/dimensions/D11.md",
+  "line": 0,
+  "part": "Method",
+  "text": "The convergence scorecard (`tools/audit/seat/scorecard.py`) and round 11's two measurement groups, R11-PRE-ROUND-METRICS and R11-PRE-TOKEN-LEDGER, are measurements, and so exempt from the 20% bar `proposal-triage.md` sets on machinery; audit whether each fires when it should, not what it gains.",
+  "hit": [
+   ".github/workflows/governance.yml:"
+  ],
+  "n": 1
+ },
+ {
+  "src": "user",
+  "sha": "7fb57fa32c",
+  "subject": "Merge pull request #4872 from tvofi/fix/r12-seam-cycle",
+  "doc": "docs/configuration.md",
+  "line": 0,
+  "part": "2 · Optional sensors",
+  "text": "| Lower floor temperature sensor | none | Two-zone houses only. Without it the lower zone is modelled from the main room sensor and labelled as modelled on the plan chart; a repair notice says so. |",
+  "hit": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_current_state"
+  ],
+  "n": 2
+ },
+ {
+  "src": 35,
+  "sha": "5e31b97e31",
+  "subject": "Merge pull request #4097 from tvofi/fix/r11-owner-heat-block",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "issues.pump_mode_cooling.description",
+  "text": "The heat pump's operating mode reads “{mode}”, and the plan or a boost asks the pump for heat. Cooling is left to you: while the mode reads cooling, the optimizer does not switch the pump on or off and does not change its mode or set-points, so the pump makes no heat for the house. If it should heat, set a heating mode on the pump or in its app; a power cut, a reconnect or a fault reset can leave the pump in cooling. This notice clears as soon as the mode no longer reads cooling.",
+  "hit": [
+   "custom_components/heatpump_optimizer/supply_hold.py:gated"
+  ],
+  "n": 3
+ },
+ {
+  "src": "user",
+  "sha": "0f2e930cbd",
+  "subject": "Merge pull request #4860 from tvofi/fix/r12-seam-services-repairs",
+  "doc": "README.md",
+  "line": 0,
+  "part": "The whole plan, and when it was made",
+  "text": "| Next Optimization | — | When the next run is due | Diagnostic; timestamp |",
+  "hit": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_update_data"
+  ],
+  "n": 4
+ },
+ {
+  "src": "user",
+  "sha": "2140b12f6a",
+  "subject": "Merge pull request #4919 from tvofi/fix/r12-batch-c",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "options.step.assistant.data_description.dhw_inlet_temp",
+  "text": "Yearly average temperature of the cold water refilling the tank. The Swedish default of 10 °C is right for most homes; change it only if you have measured yours.",
+  "hit": [
+   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_inlet_reference"
+  ],
+  "n": 5
+ },
+ {
+  "src": "user",
+  "sha": "0cb9e028e7",
+  "subject": "Merge pull request #5017 from tvofi/fix/r12-batch-p-r8",
+  "doc": "docs/dashboard-card.md",
+  "line": 0,
+  "part": "The two kinds of dashed line",
+  "text": "![Two chart details side by side: the house temperature's dashed pair is the upper and lower floor, two real predicted temperatures with the whole-house curve between them; the hot-water tank's dashed pair is one expected-error band that widens with lead time, its lower edge floored at the window minimum inside a demand window](img/card/chart-dashed-lines.svg)",
+  "hit": [
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:SERIES_DEFS",
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:buildSeries"
+  ],
+  "n": 6
+ },
+ {
+  "src": 58,
+  "sha": "99a4010e47",
+  "subject": "Merge pull request #3679 from tvofi/fix/r11-pre-security-privacy",
+  "doc": "tools/audit/seat/instruments/gh_read.py.md",
+  "line": 0,
+  "part": "`gh_read.py`",
+  "text": "- `gh_read.py` — the read rule every seat instrument's GitHub READS are under, stated here once: `app_push.sh`'s read-back rule, 4 reads settling 5/15/45 s, retrying only a transport error, HTTP 5xx, 429 or a 403 whose status line names the secondary rate limit, or, with no status line, a body gh could not parse as JSON (`invalid character 'S' looking for beginning of value`); a failure naming a longer wait (Retry-After, or a spent bucket's reset on a rate-limit response: a 429, or a 403 naming a rate limit) is read no sooner, and one past 45 s refuses at once naming it; any other status is judged by its code alone, whatever bucket it carries. When: a new GitHub read in a seat instrument — `retry` with `gh_wait` (gh's output) or `urllib_wait` (urllib's), and `is_read` before retrying any `gh` call; `app_approve.sh`'s `gh_transient` is the bash twin its self-test compares row for row. Refusal: every other failure (401, a permission 403, 404, 422, an unclassified one) after its one call, a spent budget with its last error and the attempt count; a write is never retried. Its `self_test()` runs inside `record_row.py`'s. A workflow step reads through `gh_read_run.py`. `conditional_get` is the one ETag-conditional read of a single-page GET (`gh api -i`, `If-None-Match` from the ETag stored under `$HPO_STATE_DIR/gh-etag/`, shared by every process under that same state directory, not across state directories): a 304 serves the stored body, a 200 replaces it, any other failure is UNRE",
+  "hit": [
+   "tools/audit/seat/gh_read.py:retry",
+   "tools/audit/seat/gh_read.py:gh_transient",
+   "tools/audit/seat/gh_read.py:named_wait",
+   "tools/audit/seat/gh_read.py:is_read",
+   "tools/audit/seat/gh_read.py:conditional_get",
+   "tools/audit/seat/gh_read.py:ruleset_checks"
+  ],
+  "n": 7
+ },
+ {
+  "src": "user",
+  "sha": "114a0cb4cb",
+  "subject": "Merge pull request #4853 from tvofi/fix/r12-seam-entry-config-r2",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "options.step.building.sections.wood.data_description.wood_price_sek_m3",
+  "text": "What you pay per billed cubic metre. Empty keeps the cheaper-than-pump sensor unavailable — there is no silent default.",
+  "hit": [
+   "custom_components/heatpump_optimizer/wood_fuel.py:wood_fuel_ready",
+   "custom_components/heatpump_optimizer/wood_fuel.py:build_wood_fuel_view"
+  ],
+  "n": 8
+ },
+ {
+  "src": "user",
+  "sha": "7fb57fa32c",
+  "subject": "Merge pull request #4872 from tvofi/fix/r12-seam-cycle",
+  "doc": "README.md",
+  "line": 0,
+  "part": "The whole plan, and when it was made",
+  "text": "| Next Optimization | — | When the next run is due | Diagnostic; timestamp |",
+  "hit": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_update_data"
+  ],
+  "n": 9
+ },
+ {
+  "src": "dev",
+  "sha": "60032bc8eb",
+  "subject": "Merge pull request #4944 from tvofi/fix/r12-batch-tools-1",
+  "doc": "dev/README.md",
+  "line": 0,
+  "part": "Its components",
+  "text": "| orchestrator | runs | beat_jobs.py | `tools/audit/seat/instruments/beatd.py.md`: `until a supervisor unit is applied it runs under` |",
+  "hit": [
+   "tools/audit/seat/instruments/beatd.py.md:"
+  ],
+  "n": 10
+ },
+ {
+  "src": 65,
+  "sha": "69f6d29224",
+  "subject": "Merge pull request #4974 from tvofi/fix/r12-text-dev-docs-r2",
+  "doc": "tools/audit/seat/instruments/enumerate.py.md",
+  "line": 0,
+  "part": "`enumerate.py`",
+  "text": "- `enumerate.py` — prints one audit universe, one item per line, so a finder reports `universe=N examined=n` against a command and not a recollection. Path: `tools/audit/enumerate.py`; its docstring lists every universe and the rule each is read by. When: a dimension brief names it as a step's universe (D0, D1, D2, D8, D9, D12, D15, D16, D17; `d3-sites` and `d14-classes` are ported for the briefs that will cite them). Two universes are registers a round's register pull request appends to: `dev/audit/config/identities.json` (D2) and `dev/audit/config/bundles.json` (D15). `--ledger TSV` joins a seat's ledger to any universe, each line beside its asserting test or `not run` (rows: item, test; `d12-cells`: cell, source, test), and refuses a row that names no item, an unlisted source or no test. Refusal: exit 2 on a missing source or an empty universe, never a pass. `--self-test` plants a fake repo per universe, deletes one item and empties the source: the null control.",
+  "hit": [],
+  "n": 11
+ },
+ {
+  "src": 63,
+  "sha": "0c25836e5a",
+  "subject": "Merge pull request #2049 from tvofi/fix/r9-ci-1-pr",
+  "doc": "dev/governance/rules/ci-autofix.md",
+  "line": 0,
+  "part": "Mechanical CI autofix (do not re-implement)",
+  "text": "- **A truncated recording masking the under-scope.** `check` never inspects a recording's `rc`, and a script that exits early records only what it reached — so where that truncation hides the *only* under-approximation, `check` passes and the job is green on `skip-clean`. `skip-failed-recording` fires only *after* UNDER-SCOPED has been printed, deliberately: a failed recording is common to unrelated `no-copies` and NOT-A-FILE failures, and would send their reader to re-derive a closure that was never stale. The script that failed normally reddens `fast` in the same run; one that fails *only* under recording would not.",
+  "hit": [
+   "tests/closure.py:check",
+   "tests/closure.py:apply_under_scoped_recordings",
+   ".github/workflows/tests.yml:"
+  ],
+  "n": 12
+ },
+ {
+  "src": 57,
+  "sha": "136e835c35",
+  "subject": "Merge pull request #3241 from tvofi/fix/r10-carry-residue",
+  "doc": "tools/audit/seat/instruments/owed_unactioned.py.md",
+  "line": 0,
+  "part": "`owed_unactioned.py`",
+  "text": "- `owed_unactioned.py` — says which tick owed lines have outlived a sweep with no live acknowledgement (dev/audit/rca/R10-RCA-OWED-UNACTIONED.md). It reads the board's whole owed family (`-> OWED…`, `REVIEW OWED:`, `DISPATCH:`, `OWNER FLAG:`, `DESIGN-BUILD:`, `MERGE-READY:`, `BLOCKED-UNFIXED:`, `APPROVAL-OWED:` (queue the PR for the train, which posts the approval), `UNLEVELLED:` (read the state by hand), `REVIEW STALLED:` (re-fire the reviewer)), keys each line on its topic or `#<pr>` (a verdict level's head8 is its id, so a new head re-raises), and counts in `--state` the boards each key has stood on. A key standing `--after` (2) sweeps is UNACTIONED unless an `--acks` file holds a live `OWED-ACK <UTC> <key> <id> [ttl=<h>] <reason>` whose id prefixes a sha the key carries now (7+ characters, or the whole of a non-sha ledger id; the tool's own indented `ack:` echo and a `<placeholder>` reason are refused); an acknowledgement lapses after its ttl (default 1 h, at most 12), so a handled line comes back for its handling to be checked, and free queue text covers nothing. When: every sweep, step (5) of `sweep_template.md`. Exit 0 none unactioned, 1 the UNACTIONED block (each with a ready ack line), 2 UNREADABLE: no provenance line, a board older than `--max-board-min`, an owed line it cannot key, an unreadable state. `--self-test` drives it offline.",
+  "hit": [
+   "tools/audit/seat/owed_unactioned.py:FAMILY",
+   "tools/audit/seat/owed_unactioned.py:key_of"
+  ],
+  "n": 13
+ },
+ {
+  "src": "dev",
+  "sha": "9f4fa043ef",
+  "subject": "Merge pull request #4903 from tvofi/docs/r12-owner-rulings",
+  "doc": "dev/governance/roles/orchestrator.md",
+  "line": 0,
+  "part": "5. Before dispatching a seat",
+  "text": "- **The soft cap gates only dispatching a new roster group** (tvofi, 2026-10-20; its value is in `dev/programme/RULINGS.md`): opening or updating a pull request for an owed handoff is never refused by it.",
+  "hit": [
+   "dev/programme/RULINGS.md:"
+  ],
+  "n": 14
+ },
+ {
+  "src": "dev",
+  "sha": "01d958b473",
+  "subject": "Merge pull request #4841 from tvofi/fix/r12-owner-ci-fastpath-r2",
+  "doc": "tests/README.md",
+  "line": 0,
+  "part": "The scoped gate",
+  "text": "A full run is about forty minutes. A change to the dashboard card genuinely needs `card.mjs`, `plan_view.py` and `frontend.py` — about five seconds of those forty minutes. On **pull requests only**, the gate runs just the scripts the change can reach:",
+  "hit": [
+   "tests/closures.json:",
+   ".github/workflows/tests.yml:"
+  ],
+  "n": 15
+ },
+ {
+  "src": "user",
+  "sha": "9021428bab",
+  "subject": "Merge pull request #4952 from tvofi/fix/r12-d2-combi-v1133-pr",
+  "doc": "docs/configuration.md",
+  "line": 0,
+  "part": "2 · Optional sensors",
+  "text": "| Lower floor temperature sensor | none | Two-zone houses only. Without it the lower zone is modelled from the main room sensor and labelled as modelled on the plan chart; a repair notice says so. |",
+  "hit": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._audit_lower_floor_sensor",
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_current_state"
+  ],
+  "n": 16
+ },
+ {
+  "src": "dev",
+  "sha": "fa4cebecc8",
+  "subject": "Merge pull request #4921 from tvofi/fix/r12-archscore-recalibration",
+  "doc": "tests/README.md",
+  "line": 0,
+  "part": "The scoped gate",
+  "text": "A full run is about forty minutes. A change to the dashboard card genuinely needs `card.mjs`, `plan_view.py` and `frontend.py` — about five seconds of those forty minutes. On **pull requests only**, the gate runs just the scripts the change can reach:",
+  "hit": [
+   "tests/closures.json:"
+  ],
+  "n": 17
+ },
+ {
+  "src": "dev",
+  "sha": "7b883d274f",
+  "subject": "Merge pull request #5053 from tvofi/fix/r13-ci-time-2",
+  "doc": "tests/README.md",
+  "line": 0,
+  "part": "The scoped gate",
+  "text": "A full run is about forty minutes. A change to the dashboard card genuinely needs `card.mjs`, `plan_view.py` and `frontend.py` — about five seconds of those forty minutes. On **pull requests only**, the gate runs just the scripts the change can reach:",
+  "hit": [
+   "tests/closure.py:",
+   ".github/workflows/tests.yml:"
+  ],
+  "n": 18
+ },
+ {
+  "src": "user",
+  "sha": "0bba755927",
+  "subject": "Merge pull request #4937 from tvofi/fix/r12-batch-outside",
+  "doc": "docs/how-it-works.md",
+  "line": 0,
+  "part": "The rest of the learners",
+  "text": "| DHW draw quantiles | Observed tank temperature drops per frame | Weekday/weekend split; blend ramps with occurrence count |",
+  "hit": [
+   "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_dynamics"
+  ],
+  "n": 19
+ },
+ {
+  "src": "user",
+  "sha": "9b4f4fb45d",
+  "subject": "Merge pull request #4947 from tvofi/fix/r12-class-close-product-p2b",
+  "doc": "README.md",
+  "line": 0,
+  "part": "At a glance",
+  "text": "| A 24-hour model-predictive plan, re-solved every interval | Heat loss, tank cooling, COP and more, estimated from your own sensors | Spot prices, grid fees and the capacity tariff |",
+  "hit": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_update_data",
+   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize"
+  ],
+  "n": 20
+ },
+ {
+  "src": 1,
+  "sha": "9804c7700f",
+  "subject": "Merge pull request #2346 from tvofi/fix/r10-ux-setup-pr",
+  "doc": "docs/dashboard-card.md",
+  "line": 0,
+  "part": "The setup page",
+  "text": "Each shape stretches with the sensor rows inside it, and every row is the same assignment slot it always was: click a row — or tab to it and press Enter or Space — to pick the entity that feeds it. Each row is a `role=\"button\"` target with a spoken label, and a picker opened from the keyboard takes focus, so the whole page is usable without a pointer. An empty slot is a sensor this setup could use and does not have; it is shown on purpose.",
+  "hit": [
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:setupSvgHtml"
+  ],
+  "n": 21
+ },
+ {
+  "src": "user",
+  "sha": "0a62438dcd",
+  "subject": "Merge pull request #4972 from tvofi/fix/r12-seam-actuation-feedback-p2-r3",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "config.step.user_sensors.sections.plant.data_description.heat_pump_mode_entity",
+  "text": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
+  "hit": [
+   "custom_components/heatpump_optimizer/pump_arbiter.py:desired"
+  ],
+  "n": 22
+ },
+ {
+  "src": 56,
+  "sha": "8b9c561253",
+  "subject": "Merge pull request #2196 from tvofi/closure/r9-roster-main",
+  "doc": "dev/governance/rules/delivery-status-tracking.md",
+  "line": 0,
+  "part": "Programme tracking discipline",
+  "text": "2. **`.claude/workflows/wave-*-groups.json` `resume` fields** — match measured `origin/main` (merged PR SHAs, open PR heads).",
+  "hit": [
+   "tools/audit/seat/roster_edit.py:ROSTER_PATH"
+  ],
+  "n": 23
+ },
+ {
+  "src": "dev",
+  "sha": "39655b098a",
+  "subject": "Merge pull request #4859 from tvofi/fix/r12-seam-plant-laws",
+  "doc": "tests/README.md",
+  "line": 0,
+  "part": "The scoped gate",
+  "text": "A full run is about forty minutes. A change to the dashboard card genuinely needs `card.mjs`, `plan_view.py` and `frontend.py` — about five seconds of those forty minutes. On **pull requests only**, the gate runs just the scripts the change can reach:",
+  "hit": [
+   "tests/closures.json:"
+  ],
+  "n": 24
+ },
+ {
+  "src": "dev",
+  "sha": "20fc724ee4",
+  "subject": "Merge pull request #4954 from tvofi/fix/r12-batch-tools-3",
+  "doc": "tests/README.md",
+  "line": 0,
+  "part": "The scoped gate",
+  "text": "A full run is about forty minutes. A change to the dashboard card genuinely needs `card.mjs`, `plan_view.py` and `frontend.py` — about five seconds of those forty minutes. On **pull requests only**, the gate runs just the scripts the change can reach:",
+  "hit": [
+   "tests/closure.py:",
+   "tests/closures.json:"
+  ],
+  "n": 25
+ },
+ {
+  "src": "user",
+  "sha": "451b4804ef",
+  "subject": "Merge pull request #4915 from tvofi/fix/r12-fix-learners-admission-f",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "config.step.user_sensors.sections.plant.data_description.heat_pump_mode_entity",
+  "text": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
+  "hit": [
+   "custom_components/heatpump_optimizer/pump_arbiter.py:desired"
+  ],
+  "n": 26
+ },
+ {
+  "src": 21,
+  "sha": "3c141d78c8",
+  "subject": "W2-G7: split config flow pages to ≤15 fields (#198) (#436)",
+  "doc": "docs/configuration.md",
+  "line": 0,
+  "part": "Building type and emitters",
+  "text": "| Derive thermal values from the building type | off | on/off | While this is on, **every save of this page** recalculates the ten derived values on *Thermal model (expert)* from your answers below and overwrites whatever is there. It never runs at any other time. Changing one of those values to a different number on the expert page switches this back off, so your own number stays; re-saving the expert page unchanged does not. |",
+  "hit": [
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow.async_step_thermal_model"
+  ],
+  "n": 27
+ },
+ {
+  "src": "dev",
+  "sha": "0c19724749",
+  "subject": "Merge pull request #4848 from tvofi/fix/r12-owner-mutant-router-r2",
+  "doc": "tools/audit/seat/instruments/selftest_wiring.py.md",
+  "line": 0,
+  "part": "`selftest_wiring.py`",
+  "text": "- `selftest_wiring.py` — refuses a self-testing file under `tools/` (widened from `tools/audit/seat/` by #2444's forward-carry) that no workflow `run:` line, comments removed, invokes with its self-test (`--check`, `--self-test`). Runs first among the seat steps of `instrument-self-tests`. When: adding a tool with a `--self-test`; add its step in the same pull request. Refusal: each unwired file by path; a mention in a comment, a step name or a `--check` call does not wire it. `--check` also refuses this guide's index and its `instruments/` files disagreeing: a line whose file is gone, a file linked twice or by no line, or a line naming another instrument than its file's entry. When: adding, renaming or removing an entry; its index line moves in the same pull request.",
+  "hit": [
+   ".github/workflows/governance.yml:"
+  ],
+  "n": 28
+ },
+ {
+  "src": 33,
+  "sha": "b91f022aa3",
+  "subject": "Merge pull request #4852 from tvofi/fix/r12-seam-plant-shape",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "options.step.thermal_model.data_description.compressor_modulation",
+  "text": "Whether the compressor can run below the min power above. On/off: every planned step is either off or between min and max power, with hot water and space heating sharing that one compressor. Modulating: a level below min power is planned as an average the pump reaches by running part of the step. Automatic decides from the mapped entities: a power switch plus a setpoint and no frequency entity counts as on/off, anything else as modulating.",
+  "hit": [
+   "custom_components/heatpump_optimizer/thermal_model.py:declared_modulation",
+   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.from_config"
+  ],
+  "n": 29
+ },
+ {
+  "src": "dev",
+  "sha": "3e0d92eee2",
+  "subject": "Merge pull request #5033 from tvofi/feat/r12-batch-r-combi",
+  "doc": "tools/audit/seat/instruments/selftest_wiring.py.md",
+  "line": 0,
+  "part": "`selftest_wiring.py`",
+  "text": "- `selftest_wiring.py` — refuses a self-testing file under `tools/` (widened from `tools/audit/seat/` by #2444's forward-carry) that no workflow `run:` line, comments removed, invokes with its self-test (`--check`, `--self-test`). Runs first among the seat steps of `instrument-self-tests`. When: adding a tool with a `--self-test`; add its step in the same pull request. Refusal: each unwired file by path; a mention in a comment, a step name or a `--check` call does not wire it. `--check` also refuses this guide's index and its `instruments/` files disagreeing: a line whose file is gone, a file linked twice or by no line, or a line naming another instrument than its file's entry. When: adding, renaming or removing an entry; its index line moves in the same pull request.",
+  "hit": [
+   ".github/workflows/governance.yml:"
+  ],
+  "n": 30
+ },
+ {
+  "src": "dev",
+  "sha": "0e416f880c",
+  "subject": "Merge pull request #4982 from tvofi/fix/r12-batch-u-r3",
+  "doc": "tests/README.md",
+  "line": 0,
+  "part": "The scoped gate",
+  "text": "A full run is about forty minutes. A change to the dashboard card genuinely needs `card.mjs`, `plan_view.py` and `frontend.py` — about five seconds of those forty minutes. On **pull requests only**, the gate runs just the scripts the change can reach:",
+  "hit": [
+   "tests/closure.py:",
+   "tests/closures.json:",
+   ".github/workflows/tests.yml:"
+  ],
+  "n": 31
+ },
+ {
+  "src": "dev",
+  "sha": "b669484abf",
+  "subject": "Merge pull request #4878 from tvofi/fix/r12-owner-class-ratchet-gaps-r3",
+  "doc": "tests/README.md",
+  "line": 0,
+  "part": "The scoped gate",
+  "text": "A full run is about forty minutes. A change to the dashboard card genuinely needs `card.mjs`, `plan_view.py` and `frontend.py` — about five seconds of those forty minutes. On **pull requests only**, the gate runs just the scripts the change can reach:",
+  "hit": [
+   "tests/closures.json:"
+  ],
+  "n": 32
+ },
+ {
+  "src": "dev",
+  "sha": "83ec0fc0a5",
+  "subject": "Merge pull request #5018 from tvofi/fix/r12-frenck-worker-env",
+  "doc": "tests/README.md",
+  "line": 0,
+  "part": "The scoped gate",
+  "text": "A full run is about forty minutes. A change to the dashboard card genuinely needs `card.mjs`, `plan_view.py` and `frontend.py` — about five seconds of those forty minutes. On **pull requests only**, the gate runs just the scripts the change can reach:",
+  "hit": [
+   "tests/run.sh:"
+  ],
+  "n": 33
+ },
+ {
+  "src": 29,
+  "sha": "369dd17db7",
+  "subject": "Merge pull request #4970 from tvofi/fix/r12-batch-m-r2",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "issues.dhw_legionella_off_step.description",
+  "text": "The anti-legionella cycle is set to {legionella_temp} °C, but the hot water set-point only takes steps of {step}, and the cycle never writes above the temperature you chose, so it writes {written} °C. That is too far below {legionella_temp} °C for the cycle to count as a disinfection: it still runs, nothing is credited, and it is retried about a day later, or only after a whole anti-legionella interval if no tank temperature sensor is set. Nothing is wrong with the heat pump or the tank, and no immersion heater is needed. Set the disinfection temperature to a value on the set-point's step: {above} °C to keep disinfecting at least as hot as you chose, or {below} °C if that is hot enough for you. This notice clears itself once the setting is on the step.",
+  "hit": [
+   "custom_components/heatpump_optimizer/legionella.py:OffStepNotice.check",
+   "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._retry_hours"
+  ],
+  "n": 34
+ },
+ {
+  "src": 23,
+  "sha": "e298470e3c",
+  "subject": "Merge pull request #4116 from tvofi/fix/r11-d12-card-buffer-label",
+  "doc": "docs/dashboard-card.md",
+  "line": 0,
+  "part": "The setup page",
+  "text": "The enlarged view's **Setup** tab draws your heating system as a schematic: each component is a flat card in the dashboard's own surface, border and radius, titled with what it is and listing its sensors. A small disc on each card's top-right corner says what kind of thing it is — a thermometer for outside air, a cabinet with a fan for the heat pump, a bowtie for the mixing valve, a domed cylinder for a tank (with a drop for the hot water tank), a radiator for the upper floor or house, and a slatted slab for the lower floor. Pipes carry small connection dots at their endpoints and a chevron showing flow direction.",
+  "hit": [
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:setupSvgHtml"
+  ],
+  "n": 35
+ },
+ {
+  "src": 52,
+  "sha": "180f1b4eed",
+  "subject": "Merge pull request #4132 from tvofi/fix/r11-docs-supported-installs",
+  "doc": "tools/audit/seat/instruments/enumerate.py.md",
+  "line": 0,
+  "part": "`enumerate.py`",
+  "text": "- `enumerate.py` — prints one audit universe, one item per line, so a finder reports `universe=N examined=n` against a command and not a recollection. Path: `tools/audit/enumerate.py`; its docstring lists every universe and the rule each is read by. When: a dimension brief names it as a step's universe (D0, D1, D2, D8, D9, D12, D15, D16, D17; `d3-sites` and `d14-classes` are ported for the briefs that will cite them). Two universes are registers a round's register pull request appends to: `dev/audit/config/identities.json` (D2) and `dev/audit/config/bundles.json` (D15). `--ledger TSV` joins a seat's ledger to any universe, each line beside its asserting test or `not run` (rows: item, test; `d12-cells`: cell, source, test), and refuses a row that names no item, an unlisted source or no test. Refusal: exit 2 on a missing source or an empty universe, never a pass. `--self-test` plants a fake repo per universe, deletes one item and empties the source: the null control.",
+  "hit": [
+   "tools/audit/enumerate.py:"
+  ],
+  "n": 36
+ },
+ {
+  "src": 54,
+  "sha": "72940b7954",
+  "subject": "Merge pull request #3288 from tvofi/fix/r10-train-merge-loop-2",
+  "doc": "tools/audit/seat/instruments/merge_train.py.md",
+  "line": 0,
+  "part": "`merge_train.py`",
+  "text": "- `merge_train.py` — lands a queue of verdicted PRs one at a time: re-carry CI, wait for green at the exact head, evidence-gated approval, `--match-head-commit`. When: any merge queue — queued PRs merge through this, never by hand. Refusal: a head that moved under the review, red checks the queue was not told to ignore, or a head whose TIP is a GITHUB_TOKEN bot push (author `github-actions[bot]`) stop the train — such a head has no `pull_request` run, the required contexts never report at it, and the required follow-up is an App push (step 1's recarry once main moves; batch routes such a head serial, `bot-head`, where that recarry runs after the batch's own merges). A foreign merge moving main under a settled head is recovered up to `--main-moved-tries` (default 3; 0 is the old stop): serially by a recarry and a fresh CI wait, in a batch by re-proving the rest on the new main. An owner approval GitHub already holds at the live head is the owner's, with nothing re-posted (GitHub re-anchors one across a clean base merge: #2209). `--bot-prs` merges the open record/autofix pull request in the train's own sequence behind record_row.py's identical guard, after a critical-path entry rather than before it, and once more after a refused merge attempt; `--pre-flight` runs `queue_pre_flight.py` first and PARKs a failing entry; `--free-holders` detaches a clean holder worktree with no commit origin lacks. Every refused merge attempt is logged in GitHub's words, and a base-branch policy r",
+  "hit": [
+   "tools/audit/seat/merge_train.py:Train",
+   "tools/audit/seat/merge_train.py:train_add"
+  ],
+  "n": 37
+ },
+ {
+  "src": "dev",
+  "sha": "cf80dbcefc",
+  "subject": "Merge pull request #4889 from tvofi/fix/r12-gov-policy-dedup",
+  "doc": "dev/governance/dimensions/D11.md",
+  "line": 0,
+  "part": "D11 — Governance mechanisms and policy",
+  "text": "Read `COMMON.md` first. Your subject is the process the other dimensions run under, so you read what they are walled off from: the repository's history and GitHub's own records — the ruleset, check runs, review comments, merged pull-request bodies. You audit the mechanism, never the verdicts it produced, and leave its cost and DORA's four keys to `D13.md`.",
+  "hit": [
+   "dev/governance/roles/COMMON.md:",
+   "dev/governance/dimensions/D13.md:"
+  ],
+  "n": 38
+ },
+ {
+  "src": "dev",
+  "sha": "9737753e8f",
+  "subject": "Merge pull request #4887 from tvofi/fix/r12-gov-ci-hazards",
+  "doc": "dev/governance/dimensions/D11.md",
+  "line": 0,
+  "part": "Method",
+  "text": "The convergence scorecard (`tools/audit/seat/scorecard.py`) and round 11's two measurement groups, R11-PRE-ROUND-METRICS and R11-PRE-TOKEN-LEDGER, are measurements, and so exempt from the 20% bar `proposal-triage.md` sets on machinery; audit whether each fires when it should, not what it gains.",
+  "hit": [
+   ".github/workflows/governance.yml:"
+  ],
+  "n": 39
+ },
+ {
+  "src": 31,
+  "sha": "c2e92006d3",
+  "subject": "feat: Pulse bind, Nord Pool entity, 15-min clock, DSO catalog, profiles, sensor-gap, wood advisor (#",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "options.step.grid_fees.data_description.grid_fee_mode",
+  "text": "The fee your grid company adds per kWh transferred. Tibber's price does not include it, so with it configured the plan finally sees the whole marginal price. \"Rules\" uses the schedule below; \"Live sensor\" follows an entity.",
+  "hit": [
+   "custom_components/heatpump_optimizer/grid_fee.py:GridFeeSchedule",
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._grid_fee_schedule",
+   "custom_components/heatpump_optimizer/coordinator.py:_grid_fee_entity_value"
+  ],
+  "n": 40
+ },
+ {
+  "src": 5,
+  "sha": "9276ddf6b1",
+  "subject": "Merge pull request #3812 from tvofi/fix/r11-seam-actuation-release-pr",
+  "doc": "docs/configuration.md",
+  "line": 0,
+  "part": "Pump duty control",
+  "text": "- **While Optimizer active is on, the optimizer holds what it wrote.** A reading of those three entities that differs from what the optimizer wrote — a change made on the pump, in an app, by a schedule, or the pump's own reset — is written back at once. To change the pump by hand, turn **Optimizer active** off first: from then on nothing is written to the pump, not even the fallback row, until you turn it back on — except the space set-point, restored once as described next. Readings in the first 20 seconds after a write are not counted: the tuya_heat_pump integration shows the value it sent for about 8 seconds whatever the pump reports.",
+  "hit": [
+   "custom_components/heatpump_optimizer/pump_arbiter.py:hold",
+   "custom_components/heatpump_optimizer/pump_arbiter.py:_arbitrate",
+   "custom_components/heatpump_optimizer/pump_arbiter.py:ECHO_GRACE_S",
+   "custom_components/heatpump_optimizer/pump_arbiter.py:_edited",
+   "custom_components/heatpump_optimizer/pump_arbiter.py:_restorer"
+  ],
+  "n": 41
+ },
+ {
+  "src": 14,
+  "sha": "2ac50c3b08",
+  "subject": "Merge pull request #5023 from tvofi/fix/r12-batch-qag-r9-v1135",
+  "doc": "docs/setup.md",
+  "line": 0,
+  "part": "The device pre-fill",
+  "text": "*Ordinary fields you can edit or clear — nothing is written until you submit this second form. Keep what looks right, clear what does not, and the wizard continues to the menu.*",
+  "hit": [
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_device_prefill"
+  ],
+  "n": 42
+ },
+ {
+  "src": 49,
+  "sha": "4ce615b5e6",
+  "subject": "Merge pull request #3627 from tvofi/fix/r11-pre-machinery-limiter",
+  "doc": "tools/audit/seat/instruments/pr_cap.py.md",
+  "line": 0,
+  "part": "`pr_cap.py`",
+  "text": "- `pr_cap.py` — the soft cap, on dispatch since 2026-10-20: `dispatch-gate` counts the roster groups whose `resume.stage` is `in-progress` through `roster_lib` at the roster ref, prints their ids and refuses at or over `HPO_WIP_CAP` (default 6) unless `--over-cap \"<reason>\"` is given; `info` prints the open count for `open_pr.sh` and never refuses. A group that also has an open pull request is one group. Imported by `orchestrator_tick.py` for its `WIP` and coordinator level lines. A bot is a GitHub-flagged bot other than `app/hpo-author`, which authors every seat PR. When: before dispatching a new group, and `open_pr.sh` before it opens (information only); the tick every pass. Refusal: at or over the cap without `--over-cap <reason>`; an empty reason; an invalid `HPO_WIP_CAP`; a roster it cannot read (never a clean zero); an open list gh cannot read, that is not JSON, or that reaches gh's 200 limit (reported, not gated).",
+  "hit": [
+   "tools/audit/seat/pr_cap.py:main"
+  ],
+  "n": 43
+ },
+ {
+  "src": "dev",
+  "sha": "0c19724749",
+  "subject": "Merge pull request #4848 from tvofi/fix/r12-owner-mutant-router-r2",
+  "doc": "tests/README.md",
+  "line": 0,
+  "part": "The scoped gate",
+  "text": "A full run is about forty minutes. A change to the dashboard card genuinely needs `card.mjs`, `plan_view.py` and `frontend.py` — about five seconds of those forty minutes. On **pull requests only**, the gate runs just the scripts the change can reach:",
+  "hit": [
+   "tests/closures.json:"
+  ],
+  "n": 44
+ },
+ {
+  "src": 3,
+  "sha": "2ac50c3b08",
+  "subject": "Merge pull request #5023 from tvofi/fix/r12-batch-qag-r9-v1135",
+  "doc": "docs/setup.md",
+  "line": 0,
+  "part": "AI setup assistant via an entity",
+  "text": "- **It belongs to adding a new entry, and Quick setup also to changing one.** The menu itself appears only while setting the integration up, though the Quick setup questions remain reachable afterwards. Open the integration and choose **Configure**: **System overview & setup → Quick setup** is the second page of the first group. It asks the same questions over the entry's existing settings, each pre-filled with the entry's own recorded answer: change an answer and submit, and the thermal model is re-derived from the questionnaire; submit without changing anything and nothing is written. The device pre-fill is not offered there, because an existing entry's entity slots are already answered — that read stays on the **Pre-fill from a heat pump device** page. **Reconfigure** reopens Screen 1 (price source and weather), the chosen price source's own page (plus the other source's stored field, if one exists), and Screen 2 (optional sensors), then saves back onto the same entry.",
+  "hit": [
+   "custom_components/heatpump_optimizer/config_flow.py:_quick_setup_schema",
+   "custom_components/heatpump_optimizer/quick_setup.py:suggested_answers"
+  ],
+  "n": 45
+ },
+ {
+  "src": "dev",
+  "sha": "20aa08d75f",
+  "subject": "Merge pull request #4936 from tvofi/record/r12-rulings-4898",
+  "doc": "dev/governance/roles/orchestrator.md",
+  "line": 0,
+  "part": "5. Before dispatching a seat",
+  "text": "- **The soft cap gates only dispatching a new roster group** (tvofi, 2026-10-20; its value is in `dev/programme/RULINGS.md`): opening or updating a pull request for an owed handoff is never refused by it.",
+  "hit": [
+   "dev/programme/RULINGS.md:"
+  ],
+  "n": 46
+ },
+ {
+  "src": "user",
+  "sha": "e404079adf",
+  "subject": "Merge pull request #4923 from tvofi/fix/r12-batch-d1",
+  "doc": "README.md",
+  "line": 0,
+  "part": "At a glance",
+  "text": "| A 24-hour model-predictive plan, re-solved every interval | Heat loss, tank cooling, COP and more, estimated from your own sensors | Spot prices, grid fees and the capacity tariff |",
+  "hit": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_update_data"
+  ],
+  "n": 47
+ },
+ {
+  "src": "user",
+  "sha": "2140b12f6a",
+  "subject": "Merge pull request #4919 from tvofi/fix/r12-batch-c",
+  "doc": "README.md",
+  "line": 0,
+  "part": "At a glance",
+  "text": "| A 24-hour model-predictive plan, re-solved every interval | Heat loss, tank cooling, COP and more, estimated from your own sensors | Spot prices, grid fees and the capacity tariff |",
+  "hit": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_update_data",
+   "custom_components/heatpump_optimizer/grid_fee.py:GridFeeSchedule"
+  ],
+  "n": 48
+ },
+ {
+  "src": "dev",
+  "sha": "55c2b7f008",
+  "subject": "Merge pull request #5019 from tvofi/fix/r12-batch-v-r3",
+  "doc": "tests/README.md",
+  "line": 0,
+  "part": "The scoped gate",
+  "text": "A full run is about forty minutes. A change to the dashboard card genuinely needs `card.mjs`, `plan_view.py` and `frontend.py` — about five seconds of those forty minutes. On **pull requests only**, the gate runs just the scripts the change can reach:",
+  "hit": [
+   "tests/run.sh:",
+   ".github/workflows/tests.yml:"
+  ],
+  "n": 49
+ },
+ {
+  "src": 28,
+  "sha": "7e7ffa1023",
+  "subject": "Merge pull request #11 from tvofi/tvofi-animated-fishstick",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "config.step.zones.description",
+  "text": "Optional: Configure two-zone heating (upper floor radiators + lower floor slab) and solar heat gain parameters. Leave defaults if you don't need the two-zone model.",
+  "hit": [
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_zones"
+  ],
+  "n": 50
+ },
+ {
+  "src": 9,
+  "sha": "2ac50c3b08",
+  "subject": "Merge pull request #5023 from tvofi/fix/r12-batch-qag-r9-v1135",
+  "doc": "docs/configuration.md",
+  "line": 0,
+  "part": "The Pre-fill from a heat pump device screen",
+  "text": "After Quick setup, and on the full path when the offer is switched on, this screen reads the heat pump's own entities. The first submit names the device; the second shows what its entities suggest, as ordinary fields you can edit or clear. Nothing is written until that second submit, and leaving the device empty skips the screen. The hot water time frames, the anti-legionella interval, the night-mode schedule and the two set-point types come only from the Modbus package, so they are on the page under *Changing settings later*, not here. Where each suggestion comes from is listed under [Pre-fill from a heat pump device](#pre-fill-from-a-heat-pump-device).",
+  "hit": [
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_device_prefill",
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_quick_setup"
+  ],
+  "n": 51
+ },
+ {
+  "src": 18,
+  "sha": "2ac50c3b08",
+  "subject": "Merge pull request #5023 from tvofi/fix/r12-batch-qag-r9-v1135",
+  "doc": "docs/setup.md",
+  "line": 0,
+  "part": "The device pre-fill",
+  "text": "- **Leaving the device empty is a decline, not an error.** Nothing is written, and the flow continues to the menu. A device whose entities fill too few settings is refused on the page rather than shown empty.",
+  "hit": [
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_device_prefill"
+  ],
+  "n": 52
+ },
+ {
+  "src": "user",
+  "sha": "451b4804ef",
+  "subject": "Merge pull request #4915 from tvofi/fix/r12-fix-learners-admission-f",
+  "doc": "README.md",
+  "line": 0,
+  "part": "At a glance",
+  "text": "| A 24-hour model-predictive plan, re-solved every interval | Heat loss, tank cooling, COP and more, estimated from your own sensors | Spot prices, grid fees and the capacity tariff |",
+  "hit": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_update_data",
+   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize"
+  ],
+  "n": 53
+ },
+ {
+  "src": 53,
+  "sha": "020edc4029",
+  "subject": "Merge pull request #4983 from tvofi/fix/r12-owner-merge-methods-r4",
+  "doc": "tools/audit/seat/instruments/batch_build.py.md",
+  "line": 0,
+  "part": "`batch_build.py`",
+  "text": "- `batch_build.py` — plans, builds and checks a batch of reviewed heads where that takes no judgement. When: a batch is due, or a built one is handed on. `plan` takes every head whose item's newest verdict is a merge, that is not in the base and in no other batch, tries the merges in memory with this repository's merge drivers, and prints the largest set that joins without a conflict (`MEMBER`) and what each other head collides with, by file and member, or waits for (`LEFT`). It prints the roster it read (`ROSTER`). Before a round's roster is on main, give `--roster-ref origin/handoff/audit-r<N>-roster`: without it an older round's roster, or one that knows no candidate, is refused. A member marked `no roster group found` may be a closed pull request's: decide it, then name the heads. `--member SHA[=NAME]` names the heads instead; `--keep-colliding` leaves none of them out, for a build a seat resolves. `build --plan FILE`, on a branch at the plan's base, makes one merge per member with its head and verdict in the message. At a conflict it exits 3 with both sides' hunks and verdicts and resolves nothing: commit the resolution, run the same command again. `check` reads the joined head: every member in it with its verdict; each commit of the batch's own as `MECHANICAL` (the machine makes the same merge), `REVIEWED by <ref>` or `NEEDS-REVIEW`, an edit inside a clean merge included. A verdict judges its item's own change, so a commit that stands on a member is cleared only by the ",
+  "hit": [
+   "tools/audit/seat/batch_build.py:check",
+   "tools/audit/seat/batch_build.py:main",
+   "tools/audit/seat/batch_build_selftest.py:self_test"
+  ],
+  "n": 54
+ },
+ {
+  "src": "user",
+  "sha": "1f2437be8c",
+  "subject": "Merge pull request #4965 from tvofi/fix/r12-batch-docs-8",
+  "doc": "docs/configuration.md",
+  "line": 0,
+  "part": "2 · Optional sensors",
+  "text": "| Lower floor temperature sensor | none | Two-zone houses only. Without it the lower zone is modelled from the main room sensor and labelled as modelled on the plan chart; a repair notice says so. |",
+  "hit": [
+   "custom_components/heatpump_optimizer/strings.json:issues.lower_floor_modelled"
+  ],
+  "n": 55
+ },
+ {
+  "src": "user",
+  "sha": "1ecef44c72",
+  "subject": "Merge pull request #4920 from tvofi/fix/r12-card-batch",
+  "doc": "docs/dashboard-card.md",
+  "line": 0,
+  "part": "The header and its status pill",
+  "text": "| **Heating space**, **Heating DHW** or **Heating space+DHW** | A space heating step, a hot water step, or both, is heating right now. |",
+  "hit": [
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:statusPill"
+  ],
+  "n": 56
+ },
+ {
+  "src": 8,
+  "sha": "cfa2cb07b1",
+  "subject": "Merge pull request #1708 from tvofi/fix/optimizer-off-hands-off-07sk6l",
+  "doc": "docs/heat-curve.md",
+  "line": 0,
+  "part": "",
+  "text": "The live peak guard can override any of them mid-window: while it is suppressing, it publishes the plan's displace minus 2 °C, and re-publishes the plan's own value when it releases.",
+  "hit": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_peak_guard_transition"
+  ],
+  "n": 57
+ },
+ {
+  "src": "dev",
+  "sha": "78d4d388f6",
+  "subject": "Merge pull request #5026 from tvofi/feat/r12-batch-i2-r13",
+  "doc": "tests/README.md",
+  "line": 0,
+  "part": "The scoped gate",
+  "text": "A full run is about forty minutes. A change to the dashboard card genuinely needs `card.mjs`, `plan_view.py` and `frontend.py` — about five seconds of those forty minutes. On **pull requests only**, the gate runs just the scripts the change can reach:",
+  "hit": [
+   "tests/closures.json:"
+  ],
+  "n": 58
+ },
+ {
+  "src": "user",
+  "sha": "e28cacf1a6",
+  "subject": "Merge pull request #4997 from tvofi/fix/r12-batch-k-r4",
+  "doc": "README.md",
+  "line": 0,
+  "part": "The whole plan, and when it was made",
+  "text": "| Next Optimization | — | When the next run is due | Diagnostic; timestamp |",
+  "hit": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_update_data"
+  ],
+  "n": 59
+ },
+ {
+  "src": 20,
+  "sha": "2ac50c3b08",
+  "subject": "Merge pull request #5023 from tvofi/fix/r12-batch-qag-r9-v1135",
+  "doc": "docs/configuration.md",
+  "line": 0,
+  "part": "Services",
+  "text": "**`clear_manual_plan`** drops the pins immediately. **`restore_learned_snapshot`** rolls every learner back to the last healthy weekly snapshot — the manual counterpart of the drift watchdog. When no snapshot qualifies (healthy inputs and in-band accuracy at capture time are required) the call fails with an error instead of answering with an empty restore. With `source: refit` it instead accepts the drift advisor's refit of the house heat-loss scale, offered while the drift alarm is raised and three settled days of evidence exist. Until the next weekly snapshot after a factory reset, it undoes that reset instead: every learned store and the dropped settings come back. **`reset_heat_loss_learners`** returns the learned house heat loss scale and the learned lower floor loss ratio to 1.0, so the plan uses the heat loss values in the settings as they stand, and the learners start collecting evidence again from there; the plan is recalculated straight away. `learners` names which: `house_heat_loss_scale`, `lower_floor_loss_ratio`, or both when left empty. The comfort weight and the hot-water, COP and defrost learners are left alone. The **Learning Reset Heat Loss** button resets both. Changing a temperature sensor (indoor, lower floor, outdoor, supply, buffer or hot water) resets every learner fitted on it, because evidence fitted against one sensor says nothing about another. One exception: a room heat source keeps its learned surface coefficient and decay time when the indoor se",
+  "hit": [
+   "custom_components/heatpump_optimizer/debugger.py:DebugCollector"
+  ],
+  "n": 60
+ },
+ {
+  "src": 19,
+  "sha": "3e0d92eee2",
+  "subject": "Merge pull request #5033 from tvofi/feat/r12-batch-r-combi",
+  "doc": "README.md",
+  "line": 0,
+  "part": "Repair notices",
+  "text": "- **The floor return sensor reads far warmer than any floor loop** — the floor return field reads more than 12 K above the room, almost always the heat pump's own return or a buffer-tank sensor. The reading is ignored and the slab is estimated as with no sensor; pick a sensor in the floor loop itself, after any buffer tank or mixing valve, or leave the field empty. A loop that heats radiators has no such limit when **Lower floor heating** is set to radiators and the thermal values are derived from the building type, except with radiators on both floors of a two-zone house: leave the field empty there.",
+  "hit": [
+   "custom_components/heatpump_optimizer/slab_seed.py:judge"
+  ],
+  "n": 61
+ }
+]

@@ -1,0 +1,104 @@
+[
+ {
+  "n": 1,
+  "found": [
+   {
+    "doc": "docs/dashboard-card.md",
+    "quote": "each component is a thin line-art contour — the house with its gable roof",
+    "why": "The merge removed the NODE_SHAPES silhouettes and draws flat cards (custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:2368-2381)."
+   },
+   {
+    "doc": "docs/dashboard-card.md",
+    "quote": "coil is drawn as a visible spring on the tank's upper-right wall",
+    "why": "The coil helix and .setup-coil are gone, the coil being shown by its pipe and a caption (custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:3557)."
+   },
+   {
+    "doc": "docs/dashboard-card.md",
+    "quote": "empty slot is a sensor this setup could use and does not have; it is shown",
+    "why": "Unset slots are now folded behind a 'Show the N unset inputs' row unless opened (custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:3333)."
+   }
+  ]
+ },
+ {
+  "n": 4,
+  "found": []
+ },
+ {
+  "n": 7,
+  "found": []
+ },
+ {
+  "n": 10,
+  "found": [
+   {
+    "doc": "docs/ecl110.md",
+    "quote": "boost commands your maximum, off your minimum.",
+    "why": "In off mode async_publish_current_action now returns without publishing any displace (custom_components/heatpump_optimizer/coordinator.py:6570)."
+   },
+   {
+    "doc": "docs/ecl110.md",
+    "quote": "The live peak guard can override any of them mid-window",
+    "why": "In off mode the peak guard path now returns before publishing (custom_components/heatpump_optimizer/coordinator.py:7870)."
+   }
+  ]
+ },
+ {
+  "n": 13,
+  "found": [
+   {
+    "doc": "README.md",
+    "quote": "One tank makes the hot water and also feeds a floor circuit with no mixing valve",
+    "why": "The merge removed the combi_store_direct_slab repair notice that README.md:966 still documents (custom_components/heatpump_optimizer/mixing_valve.py, custom_components/heatpump_optimizer/strings.json)."
+   },
+   {
+    "doc": "docs/architecture.md",
+    "quote": "length; and the older step of two floors",
+    "why": "The older two-floor step was removed so that one zone engine serves every plan (custom_components/heatpump_optimizer/zone_physics.py:578)."
+   }
+  ]
+ },
+ {
+  "n": 16,
+  "found": [
+   {
+    "doc": "README.md",
+    "quote": "Three parameters are estimated from your own house instead of being taken on faith",
+    "why": "The merge also learns a COP correction from measured power, a defrost derate and the comfort weight (custom_components/heatpump_optimizer/const.py, CONF_COP_SCALE)."
+   }
+  ]
+ },
+ {
+  "n": 19,
+  "found": [
+   {
+    "doc": "tools/audit/seat/instruments/owed_unactioned.py.md",
+    "quote": "the board's whole owed family (`-> OWED…`, `REVIEW OWED:`, `DISPATCH:`,",
+    "why": "The family now also includes RECORD-OWED:, which the listed set omits (tools/audit/seat/owed_unactioned.py, FAMILY)."
+   },
+   {
+    "doc": "tools/audit/seat/instruments/orchestrator_tick.py.md",
+    "quote": "prints for each open non-draft PR whose head no approver verdict names",
+    "why": "Such a head now prints CARRY instead of REVIEW OWED when it differs from a prior head only by clean main merges or its delivery row (tools/audit/seat/ledger.py, review_owed)."
+   }
+  ]
+ },
+ {
+  "n": 22,
+  "found": []
+ },
+ {
+  "n": 25,
+  "found": [
+   {
+    "doc": "docs/configuration.md",
+    "quote": "A boost or a disinfection cycle keeps *Heating + DHW* for the whole step.",
+    "why": "A held cycle now asks duty 'dhw', which selects the DHW-only mode where offered (custom_components/heatpump_optimizer/legionella.py:732, pump_arbiter.py:1331)."
+   },
+   {
+    "doc": "docs/configuration.md",
+    "quote": "A stale plan, comfort mode, a system-identification experiment and unloading the integration all get the fallback row",
+    "why": "A held disinfection cycle's duty now stands in for the step even when the plan is stale (custom_components/heatpump_optimizer/pump_arbiter.py:1330-1331)."
+   }
+  ]
+ }
+]

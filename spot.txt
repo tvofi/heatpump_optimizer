@@ -1,0 +1,8 @@
+n3 menu [['find_setting', 'setup_overview', 'quick_setup', 'modbus_prefill'], ['find_setting', 'setup_overview', 'setup_check', 'quick_setup']]
+n20 setup self-test [False, True]
+n57 RECORD-OWED [False, True]
+n52 PRODUCTION [False, True]
+n8 off writes nothing [False, True]
+n19 notice in slab_seed [True, False]
+n23 emitter type [False, True]
+n61 doc line [False, True] gh in tool at birth True

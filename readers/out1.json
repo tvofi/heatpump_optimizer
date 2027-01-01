@@ -1,0 +1,162 @@
+[
+ {
+  "n": 2,
+  "false": "yes",
+  "claim_birth": "e50aa51b69",
+  "origin": "born_false",
+  "culprit": "e50aa51b69",
+  "fact": "custom_components/heatpump_optimizer/switch.py:async_turn_on (coordinator.async_set_away)",
+  "why": "At e50aa51b69 the sentence is added while switch.py:114,117 and datetime.py:48 call coordinator.async_set_away, not the set_away service. Same writer, so only the 'call this service' half is wrong.",
+  "confidence": "high"
+ },
+ {
+  "n": 7,
+  "false": "yes",
+  "claim_birth": "f2d7a502c0",
+  "origin": "born_false",
+  "culprit": "f2d7a502c0",
+  "fact": "custom_components/heatpump_optimizer/coordinator.py:_maybe_run_fuse_advisor",
+  "why": "The claim was first in README at f2d7a502c0 ('answers, monthly'); be0c2dcb44 only moved it. f2d7a502c0:coordinator.py:4652-4676 reruns after 7 days ('At most weekly') or on a new month.",
+  "confidence": "high"
+ },
+ {
+  "n": 11,
+  "false": "yes",
+  "claim_birth": "3c9e55217d",
+  "origin": "born_false",
+  "culprit": "3c9e55217d",
+  "fact": "custom_components/heatpump_optimizer/assistant_flow.py:_kept_review_changes",
+  "why": "At 3c9e55217d _render_assistant_review pre-fills proposals as suggested_value (config_flow.py _prefill_fields) and _submit_assistant_review saves every submitted value that differs from stored, so an unchanged submit writes them.",
+  "confidence": "high"
+ },
+ {
+  "n": 15,
+  "false": "yes",
+  "claim_birth": "0bba755927",
+  "origin": "born_false",
+  "culprit": "0bba755927",
+  "fact": "custom_components/heatpump_optimizer/slot_drivers.py:judge_runs",
+  "why": "The sentence entered with 0bba755927, where slot_drivers.py:186-189 builds the floor line only when the FLOOR term is the largest rise and positive.",
+  "confidence": "high"
+ },
+ {
+  "n": 19,
+  "false": "yes",
+  "claim_birth": "40bf3115c0",
+  "origin": "became_false",
+  "culprit": "3e0d92eee2",
+  "fact": "custom_components/heatpump_optimizer/slab_seed.py:judge",
+  "why": "At 40bf3115c0 slab_seed raised floor_return_implausible. 3e0d92eee2 removed notices.report and the issue constant from slab_seed.py and added the id to setup_history.py's retired list.",
+  "confidence": "high"
+ },
+ {
+  "n": 23,
+  "false": "yes",
+  "claim_birth": "75ac453534",
+  "origin": "became_false",
+  "culprit": "e298470e3c",
+  "fact": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:SETUP_EMITTER_TYPE",
+  "why": "At 75ac453534 the disc followed position only (SETUP_PLACE_TYPE, card.js:3990). e298470e3c added SETUP_EMITTER_TYPE, which takes the zone's emitter first (card.js:3332,5078).",
+  "confidence": "high"
+ },
+ {
+  "n": 27,
+  "false": "yes",
+  "claim_birth": "4c8394524d",
+  "origin": "born_false",
+  "culprit": "4c8394524d",
+  "fact": "custom_components/heatpump_optimizer/scenario_offer.py:entity_selector",
+  "why": "4c8394524d added the error to issues.scenario_external_offer.fix_flow while that flow's selector was already limited to EXTERNAL_INTEGRATION_DOMAIN (scenario_offer.py:207-210, repairs.py:121). The same text under config/options errors is correct.",
+  "confidence": "high"
+ },
+ {
+  "n": 31,
+  "false": "yes",
+  "claim_birth": "3985f9de5b",
+  "origin": "became_false",
+  "culprit": "c2e92006d3",
+  "fact": "custom_components/heatpump_optimizer/coordinator.py:async_simulate (dhw_windows override)",
+  "why": "The claim starts as 'no demand windows at all' (3985f9de5b), reworded at 5e3274a19f. c2e92006d3 added dhw_holiday_windows, which the empty override does not clear (coordinator.py:11144-11151); f9a4c6389d later added per-day overrides the same way.",
+  "confidence": "medium"
+ },
+ {
+  "n": 35,
+  "false": "yes",
+  "claim_birth": "d3d66c4040",
+  "origin": "became_false",
+  "culprit": "5e31b97e31",
+  "fact": "custom_components/heatpump_optimizer/boost.py:supply_link",
+  "why": "At d3d66c4040 supply_write wrote the switch in neither direction under cooling. 5e31b97e31 added supply_link, which writes OFF under a full block while cooling and ON after it.",
+  "confidence": "high"
+ },
+ {
+  "n": 39,
+  "false": "yes",
+  "claim_birth": "b29fd1ed8e",
+  "origin": "born_false",
+  "culprit": "b29fd1ed8e",
+  "fact": "custom_components/heatpump_optimizer/services.yaml:simulate_plan.wood_price_sek_m3 selector max",
+  "why": "At b29fd1ed8e the selector stopped at 10000 while services.py:103 accepted any float and currency.py already allowed any instance currency. The unit then read SEK; 6793659cae scaled only the options flow, and 5c02221e06 set the action's 0..10000*MAX_MONEY_SCALE range.",
+  "confidence": "low"
+ },
+ {
+  "n": 43,
+  "false": "yes",
+  "claim_birth": "4c8394524d",
+  "origin": "born_false",
+  "culprit": "4c8394524d",
+  "fact": "custom_components/heatpump_optimizer/strings.json:freq_control_needs_modulating",
+  "why": "At 4c8394524d the string names 'House and heating system', while compressor_modulation sits on the page titled 'Thermal model (expert)' (strings.json thermal_model step).",
+  "confidence": "high"
+ },
+ {
+  "n": 47,
+  "false": "yes",
+  "claim_birth": "6627485ee9",
+  "origin": "born_false",
+  "culprit": "6627485ee9",
+  "fact": "tools/audit/archscore/metrics/layering.py:violations",
+  "why": "At 6627485ee9 layering.py:398-399 lists one entry per (module, higher rank) pair, while ABOUT.md:126-129 says it counts modules.",
+  "confidence": "high"
+ },
+ {
+  "n": 51,
+  "false": "yes",
+  "claim_birth": "d41212aeb7",
+  "origin": "born_false",
+  "culprit": "d41212aeb7",
+  "fact": "tools/audit/seat/orchestrator_tick.py:BRIEF_CAP",
+  "why": "The sentence was added in INSTRUMENTS.md at d41212aeb7 with BRIEF_CAP = 5 already in orchestrator_tick.py:173; 486e65cbd9 only moved the text.",
+  "confidence": "high"
+ },
+ {
+  "n": 55,
+  "false": "yes",
+  "claim_birth": "523402460d",
+  "origin": "born_false",
+  "culprit": "523402460d",
+  "fact": "tests/closure.py:autofix (skip-merge-failed, skip-still-fails)",
+  "why": "523402460d adds the sentence together with an autofix that can return skip-merge-failed or skip-still-fails (closure.py:1042-1077), leaving a same-repo PR to re-derive locally.",
+  "confidence": "medium"
+ },
+ {
+  "n": 59,
+  "false": "yes",
+  "claim_birth": "130c78089d",
+  "origin": "born_false",
+  "culprit": "130c78089d",
+  "fact": "tools/audit/push.sh:say WARN title",
+  "why": "130c78089d wrote 'can never land' in INSTRUMENTS.md while push.sh:629 only WARNs on a title/subject policy: disagreement and pushes; the WARN dates from 015fdbd875.",
+  "confidence": "high"
+ },
+ {
+  "n": 63,
+  "false": "yes",
+  "claim_birth": "0265cdd9ec",
+  "origin": "became_false",
+  "culprit": "0c25836e5a",
+  "fact": "tests/closure.py:stale_scripts",
+  "why": "0265cdd9ec made the job red only after UNDER-SCOPED. 0c25836e5a added _INERT_READS_HEAD, which the guard ('UNDER-SCOPED' not in said and head not in said) and stale_scripts also accept.",
+  "confidence": "high"
+ }
+]

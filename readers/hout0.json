@@ -1,0 +1,247 @@
+[
+ {
+  "k": 1,
+  "tags": [
+   "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._effective_dhw_windows",
+   "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_window_floors",
+   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_demand_windows",
+   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_windows_active"
+  ]
+ },
+ {
+  "k": 3,
+  "tags": [
+   "tools/audit/seat/selftest_wiring.py:self_testing",
+   "tools/audit/seat/selftest_wiring.py:wired",
+   "tools/audit/seat/selftest_wiring.py:run_lines",
+   "tools/audit/seat/selftest_wiring.py:index_gaps",
+   "tools/audit/seat/selftest_wiring.py:check",
+   ".github/workflows/governance.yml:"
+  ]
+ },
+ {
+  "k": 5,
+  "tags": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._pv_measured_production",
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._pv_config",
+   "custom_components/heatpump_optimizer/pv.py:forecast_production_kw"
+  ]
+ },
+ {
+  "k": 7,
+  "tags": [
+   "custom_components/heatpump_optimizer/sensor.py:NextOptimizationSensor",
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_update_data",
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._build_data_dict"
+  ]
+ },
+ {
+  "k": 9,
+  "tags": [
+   "tools/audit/seat/gh_read.py:retry",
+   "tools/audit/seat/gh_read.py:gh_transient",
+   "tools/audit/seat/gh_read.py:named_wait",
+   "tools/audit/seat/gh_read.py:is_read",
+   "tools/audit/seat/gh_read.py:conditional_get",
+   "tools/audit/seat/gh_read.py:ruleset_checks",
+   "tools/pr/app_approve.sh:gh_transient"
+  ]
+ },
+ {
+  "k": 11,
+  "tags": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._audit_lower_floor_sensor",
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_current_state",
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:series.lower_floor_modelled",
+   "custom_components/heatpump_optimizer/strings.json:issues.lower_floor_modelled"
+  ]
+ },
+ {
+  "k": 13,
+  "tags": [
+   "custom_components/heatpump_optimizer/const.py:DEFAULT_HEAT_CURVE_PERSISTENT_BAND_K",
+   "custom_components/heatpump_optimizer/const.py:DEFAULT_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY",
+   "custom_components/heatpump_optimizer/const.py:DEFAULT_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES"
+  ]
+ },
+ {
+  "k": 15,
+  "tags": [
+   "dev/governance/roles/design-review.md:",
+   "dev/governance/roles/designer.md:"
+  ]
+ },
+ {
+  "k": 17,
+  "tags": [
+   "tests/closure.py:check",
+   "tests/closure.py:apply_under_scoped_recordings",
+   "tests/closure.py:record",
+   ".github/workflows/tests.yml:"
+  ]
+ },
+ {
+  "k": 19,
+  "tags": [
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:statusPill"
+  ]
+ },
+ {
+  "k": 21,
+  "tags": [
+   "custom_components/heatpump_optimizer/config_flow.py:validate_tibber_token"
+  ]
+ },
+ {
+  "k": 23,
+  "tags": [
+   "tools/audit/seat/batch_build.py:plan",
+   "tools/audit/seat/batch_build.py:build",
+   "tools/audit/seat/batch_build.py:check",
+   "tools/audit/seat/batch_build.py:main",
+   "tools/audit/seat/batch_build_selftest.py:self_test"
+  ]
+ },
+ {
+  "k": 25,
+  "tags": [
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_finish_setup",
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow.async_step_quick_setup",
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_reconfigure",
+   "custom_components/heatpump_optimizer/config_flow.py:_quick_setup_schema",
+   "custom_components/heatpump_optimizer/config_flow.py:_P",
+   "custom_components/heatpump_optimizer/quick_setup.py:reanswer",
+   "custom_components/heatpump_optimizer/quick_setup.py:suggested_answers"
+  ]
+ },
+ {
+  "k": 27,
+  "tags": [
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_zones"
+  ]
+ },
+ {
+  "k": 29,
+  "tags": [
+   "custom_components/heatpump_optimizer/assistant_flow.py:ai_task_available",
+   "custom_components/heatpump_optimizer/assistant_flow.py:sole_ai_task_entity",
+   "custom_components/heatpump_optimizer/assistant_flow.py:assistant_source",
+   "custom_components/heatpump_optimizer/assistant_flow.py:OptionsAssistantMixin._render_assistant_export",
+   "custom_components/heatpump_optimizer/assistant_flow.py:async_answer_from_ai_task"
+  ]
+ },
+ {
+  "k": 31,
+  "tags": [
+   "tools/audit/seat/roster_edit.py:ROSTER_PATH",
+   "dev/governance/rules/delivery-status-tracking.md:"
+  ]
+ },
+ {
+  "k": 33,
+  "tags": [
+   "tools/audit/enumerate.py:"
+  ]
+ },
+ {
+  "k": 35,
+  "tags": [
+   "custom_components/heatpump_optimizer/heat_curve.py:write_displace",
+   "custom_components/heatpump_optimizer/heat_curve.py:offset_target",
+   "custom_components/heatpump_optimizer/heat_curve.py:_DELTA_PER_K",
+   "custom_components/heatpump_optimizer/heat_curve.py:range_excludes_zero",
+   "custom_components/heatpump_optimizer/const.py:DEFAULT_HEAT_CURVE_OFFSET_BAND_K",
+   "custom_components/heatpump_optimizer/const.py:HEAT_CURVE_OFFSET_BAND_RANGE_K"
+  ]
+ },
+ {
+  "k": 37,
+  "tags": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_update_data",
+   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize",
+   "custom_components/heatpump_optimizer/grid_fee.py:GridFeeSchedule"
+  ]
+ },
+ {
+  "k": 39,
+  "tags": [
+   "tools/audit/seat/owed_unactioned.py:FAMILY",
+   "tools/audit/seat/owed_unactioned.py:key_of",
+   "tools/audit/seat/owed_unactioned.py:board",
+   "tools/audit/seat/owed_unactioned.py:acks",
+   "tools/audit/seat/owed_unactioned.py:run",
+   "tools/audit/seat/owed_unactioned.py:main"
+  ]
+ },
+ {
+  "k": 41,
+  "tags": [
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_device_prefill"
+  ]
+ },
+ {
+  "k": 43,
+  "tags": [
+   "tools/audit/seat/merge_train.py:open_train_stops",
+   "tools/audit/seat/churn_guard.py:actor",
+   "tools/audit/seat/ledger.py:fold"
+  ]
+ },
+ {
+  "k": 45,
+  "tags": [
+   "custom_components/heatpump_optimizer/const.py:DEFAULT_DHW_INLET_TEMP",
+   "custom_components/heatpump_optimizer/const.py:CONF_DHW_INLET_TEMP",
+   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_inlet_reference"
+  ]
+ },
+ {
+  "k": 47,
+  "tags": [
+   "custom_components/heatpump_optimizer/wood_fuel.py:wood_fuel_ready",
+   "custom_components/heatpump_optimizer/wood_fuel.py:build_wood_fuel_view",
+   "custom_components/heatpump_optimizer/binary_sensor.py:WoodCheaperBinarySensor"
+  ]
+ },
+ {
+  "k": 49,
+  "tags": [
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_device_prefill",
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow._device_prefill_form",
+   "custom_components/heatpump_optimizer/config_flow.py:_prefill_page"
+  ]
+ },
+ {
+  "k": 51,
+  "tags": [
+   "custom_components/heatpump_optimizer/legionella.py:OffStepNotice.check",
+   "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._credited",
+   "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._retry_hours",
+   "custom_components/heatpump_optimizer/pump_arbiter.py:cycle_write"
+  ]
+ },
+ {
+  "k": 53,
+  "tags": [
+   "custom_components/heatpump_optimizer/grid_fee.py:GridFeeSchedule",
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._grid_fee_schedule",
+   "custom_components/heatpump_optimizer/coordinator.py:_grid_fee_entity_value"
+  ]
+ },
+ {
+  "k": 55,
+  "tags": [
+   "custom_components/heatpump_optimizer/dhw_draws.py:DrawStats",
+   "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_window_floors",
+   "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_dynamics",
+   "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.pattern_for"
+  ]
+ },
+ {
+  "k": 57,
+  "tags": [
+   "tools/audit/seat/sweep_render.py:body",
+   "tools/audit/seat/sweep_render.py:render"
+  ]
+ }
+]

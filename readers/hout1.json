@@ -1,0 +1,242 @@
+[
+ {
+  "k": 2,
+  "tags": [
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:SERIES_DEFS",
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:buildSeries",
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:lineNote",
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:bandEnvelope",
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:HeatpumpOptimizerCard._buildSeries",
+   "docs/img/card/make_card_figures.mjs:dashedPair"
+  ]
+ },
+ {
+  "k": 4,
+  "tags": [
+   "custom_components/heatpump_optimizer/services.py:handle_restore_snapshot",
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_reset_heat_loss_learners",
+   "custom_components/heatpump_optimizer/fabric_learning.py:SENSOR_LEARNERS",
+   "custom_components/heatpump_optimizer/coordinator.py:async_factory_reset",
+   "custom_components/heatpump_optimizer/services.py:handle_debug_collect",
+   "custom_components/heatpump_optimizer/debugger.py:DebugCollector",
+   "custom_components/heatpump_optimizer/debugger.py:run_self_tests",
+   "custom_components/heatpump_optimizer/debugger.py:fit_download"
+  ]
+ },
+ {
+  "k": 6,
+  "tags": [
+   "custom_components/heatpump_optimizer/pump_arbiter.py:hold",
+   "custom_components/heatpump_optimizer/pump_arbiter.py:_arbitrate",
+   "custom_components/heatpump_optimizer/pump_arbiter.py:ECHO_GRACE_S",
+   "custom_components/heatpump_optimizer/pump_arbiter.py:_edited",
+   "custom_components/heatpump_optimizer/pump_arbiter.py:_restorer"
+  ]
+ },
+ {
+  "k": 8,
+  "tags": [
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow.async_step_building_preset",
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow.async_step_thermal_model",
+   "custom_components/heatpump_optimizer/config_flow.py:DERIVED_THERMAL_KEYS",
+   "custom_components/heatpump_optimizer/config_flow.py:_derive_preset",
+   "custom_components/heatpump_optimizer/presets.py:derive"
+  ]
+ },
+ {
+  "k": 10,
+  "tags": [
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:setupSvgHtml",
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:SETUP_BADGE_GLYPH",
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:SETUP_PLACE_TYPE"
+  ]
+ },
+ {
+  "k": 12,
+  "tags": [
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:setupSvgHtml",
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:openSetupSlot",
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:SetupPage.attach",
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:SetupPage.openPicker"
+  ]
+ },
+ {
+  "k": 14,
+  "tags": [
+   "dev/governance/roles/COMMON.md:",
+   "dev/governance/dimensions/D13.md:"
+  ]
+ },
+ {
+  "k": 16,
+  "tags": [
+   "custom_components/heatpump_optimizer/supply_hold.py:return_heating",
+   "custom_components/heatpump_optimizer/supply_hold.py:ISSUE_RETURN"
+  ]
+ },
+ {
+  "k": 18,
+  "tags": [
+   "custom_components/heatpump_optimizer/supply_hold.py:note_cooling",
+   "custom_components/heatpump_optimizer/supply_hold.py:gated",
+   "custom_components/heatpump_optimizer/supply_hold.py:cycle_pass",
+   "custom_components/heatpump_optimizer/supply_hold.py:return_heating"
+  ]
+ },
+ {
+  "k": 20,
+  "tags": [
+   "custom_components/heatpump_optimizer/slab_seed.py:above_room_limit",
+   "custom_components/heatpump_optimizer/slab_seed.py:judge",
+   "custom_components/heatpump_optimizer/slab_seed.py:SLAB_SEED_MAX_ABOVE_ROOM_K",
+   "custom_components/heatpump_optimizer/presets.py:radiator_loop_mass"
+  ]
+ },
+ {
+  "k": 22,
+  "tags": [
+   "tools/audit/seat/merge_train.py:Train",
+   "tools/audit/seat/merge_train.py:classify",
+   "tools/audit/seat/merge_train.py:train_add",
+   "tools/audit/seat/merge_train.py:RECOMMENDED",
+   "tools/audit/seat/merge_train.py:approval_owed",
+   "tools/audit/seat/merge_train.py:record_pr",
+   "tools/audit/seat/train.sh:",
+   "tools/audit/seat/queue_pre_flight.py:"
+  ]
+ },
+ {
+  "k": 24,
+  "tags": [
+   "tools/audit/seat/scorecard.py:",
+   "dev/governance/roles/proposal-triage.md:",
+   ".github/workflows/governance.yml:"
+  ]
+ },
+ {
+  "k": 26,
+  "tags": [
+   "tools/audit/seat/instruments/beatd.py.md:",
+   "tools/audit/seat/beatd.py:",
+   "tools/audit/seat/beat_jobs.py:",
+   "tests/doc_claims.py:machinery_edge_findings"
+  ]
+ },
+ {
+  "k": 28,
+  "tags": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_peak_guard_transition",
+   "custom_components/heatpump_optimizer/const.py:PEAK_GUARD_DISPLACE_NUDGE_C",
+   "custom_components/heatpump_optimizer/power_guard.py:GuardState.update"
+  ]
+ },
+ {
+  "k": 30,
+  "tags": [
+   "tools/audit/enumerate.py:UNIVERSES",
+   "tools/audit/enumerate.py:joined",
+   "tools/audit/enumerate.py:run",
+   "tools/audit/enumerate.py:self_test"
+  ]
+ },
+ {
+  "k": 32,
+  "tags": [
+   "tools/audit/seat/sweep_template.md:"
+  ]
+ },
+ {
+  "k": 34,
+  "tags": [
+   "custom_components/heatpump_optimizer/services.py:_assistant_target_entry"
+  ]
+ },
+ {
+  "k": 36,
+  "tags": [
+   "custom_components/heatpump_optimizer/tariff.py:"
+  ]
+ },
+ {
+  "k": 38,
+  "tags": [
+   "tools/policy/policy_lint.mjs:checkBudgets",
+   "tools/policy/policy_lint.mjs:checkOrphanCaps",
+   "tools/policy/policy_lint.mjs:checkNamedDocs",
+   "tools/policy/policy_lint.mjs:POLICY_GLOBS"
+  ]
+ },
+ {
+  "k": 40,
+  "tags": []
+ },
+ {
+  "k": 42,
+  "tags": [
+   "tests/run.sh:",
+   "tests/closure.py:",
+   "tests/closures.json:",
+   ".github/workflows/tests.yml:"
+  ]
+ },
+ {
+  "k": 44,
+  "tags": [
+   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._mixing_valve_view",
+   "custom_components/heatpump_optimizer/mixing_valve.py:recommend_target"
+  ]
+ },
+ {
+  "k": 46,
+  "tags": [
+   "custom_components/heatpump_optimizer/modbus_prefill.py:infer",
+   "custom_components/heatpump_optimizer/device_prefill.py:",
+   "custom_components/heatpump_optimizer/fault_log.py:sources",
+   "custom_components/heatpump_optimizer/fault_log.py:diagnostics_view"
+  ]
+ },
+ {
+  "k": 48,
+  "tags": [
+   "tools/audit/seat/pr_cap.py:dispatch_gate",
+   "tools/audit/seat/instruments/open_pr.sh.md:",
+   "dev/programme/RULINGS.md:"
+  ]
+ },
+ {
+  "k": 50,
+  "tags": [
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_device_prefill",
+   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_quick_setup",
+   "custom_components/heatpump_optimizer/config_flow.py:_prefill_page",
+   "custom_components/heatpump_optimizer/device_prefill.py:resolve"
+  ]
+ },
+ {
+  "k": 52,
+  "tags": [
+   "custom_components/heatpump_optimizer/thermal_model.py:declared_modulation",
+   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.from_config"
+  ]
+ },
+ {
+  "k": 54,
+  "tags": [
+   "custom_components/heatpump_optimizer/pump_mode.py:capability",
+   "custom_components/heatpump_optimizer/pump_signals.py:read",
+   "custom_components/heatpump_optimizer/pump_arbiter.py:desired"
+  ]
+ },
+ {
+  "k": 56,
+  "tags": [
+   "tools/audit/seat/pr_cap.py:dispatch_gate",
+   "tools/audit/seat/pr_cap.py:wip_groups",
+   "tools/audit/seat/pr_cap.py:counted",
+   "tools/audit/seat/pr_cap.py:wip_cap_from_env",
+   "tools/audit/seat/pr_cap.py:main",
+   "tools/audit/seat/pr_cap.py:read_open",
+   "tools/audit/seat/pr_cap.py:read_roster"
+  ]
+ }
+]

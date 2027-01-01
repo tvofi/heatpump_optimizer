@@ -1,0 +1,398 @@
+[
+ {
+  "sha": "9804c7700f",
+  "doc": "docs/dashboard-card.md",
+  "quote": "each component is a thin line-art contour — the house with its gable roof",
+  "why": "The merge removed the NODE_SHAPES silhouettes and draws flat cards (custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:2368-2381)."
+ },
+ {
+  "sha": "9804c7700f",
+  "doc": "docs/dashboard-card.md",
+  "quote": "coil is drawn as a visible spring on the tank's upper-right wall",
+  "why": "The coil helix and .setup-coil are gone, the coil being shown by its pipe and a caption (custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:3557)."
+ },
+ {
+  "sha": "9804c7700f",
+  "doc": "docs/dashboard-card.md",
+  "quote": "empty slot is a sensor this setup could use and does not have; it is shown",
+  "why": "Unset slots are now folded behind a 'Show the N unset inputs' row unless opened (custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:3333)."
+ },
+ {
+  "sha": "cfa2cb07b1",
+  "doc": "docs/ecl110.md",
+  "quote": "boost commands your maximum, off your minimum.",
+  "why": "In off mode async_publish_current_action now returns without publishing any displace (custom_components/heatpump_optimizer/coordinator.py:6570)."
+ },
+ {
+  "sha": "cfa2cb07b1",
+  "doc": "docs/ecl110.md",
+  "quote": "The live peak guard can override any of them mid-window",
+  "why": "In off mode the peak guard path now returns before publishing (custom_components/heatpump_optimizer/coordinator.py:7870)."
+ },
+ {
+  "sha": "3e0d92eee2",
+  "doc": "README.md",
+  "quote": "One tank makes the hot water and also feeds a floor circuit with no mixing valve",
+  "why": "The merge removed the combi_store_direct_slab repair notice that README.md:966 still documents (custom_components/heatpump_optimizer/mixing_valve.py, custom_components/heatpump_optimizer/strings.json)."
+ },
+ {
+  "sha": "3e0d92eee2",
+  "doc": "docs/architecture.md",
+  "quote": "length; and the older step of two floors",
+  "why": "The older two-floor step was removed so that one zone engine serves every plan (custom_components/heatpump_optimizer/zone_physics.py:578)."
+ },
+ {
+  "sha": "7e7ffa1023",
+  "doc": "README.md",
+  "quote": "Three parameters are estimated from your own house instead of being taken on faith",
+  "why": "The merge also learns a COP correction from measured power, a defrost derate and the comfort weight (custom_components/heatpump_optimizer/const.py, CONF_COP_SCALE)."
+ },
+ {
+  "sha": "136e835c35",
+  "doc": "tools/audit/seat/instruments/owed_unactioned.py.md",
+  "quote": "the board's whole owed family (`-> OWED…`, `REVIEW OWED:`, `DISPATCH:`,",
+  "why": "The family now also includes RECORD-OWED:, which the listed set omits (tools/audit/seat/owed_unactioned.py, FAMILY)."
+ },
+ {
+  "sha": "136e835c35",
+  "doc": "tools/audit/seat/instruments/orchestrator_tick.py.md",
+  "quote": "prints for each open non-draft PR whose head no approver verdict names",
+  "why": "Such a head now prints CARRY instead of REVIEW OWED when it differs from a prior head only by clean main merges or its delivery row (tools/audit/seat/ledger.py, review_owed)."
+ },
+ {
+  "sha": "369dd17db7",
+  "doc": "docs/configuration.md",
+  "quote": "A boost or a disinfection cycle keeps *Heating + DHW* for the whole step.",
+  "why": "A held cycle now asks duty 'dhw', which selects the DHW-only mode where offered (custom_components/heatpump_optimizer/legionella.py:732, pump_arbiter.py:1331)."
+ },
+ {
+  "sha": "369dd17db7",
+  "doc": "docs/configuration.md",
+  "quote": "A stale plan, comfort mode, a system-identification experiment and unloading the integration all get the fallback row",
+  "why": "A held disinfection cycle's duty now stands in for the step even when the plan is stale (custom_components/heatpump_optimizer/pump_arbiter.py:1330-1331)."
+ },
+ {
+  "sha": "2ac50c3b08",
+  "doc": "docs/configuration.md",
+  "quote": "After Quick setup, and on the full path when the offer is switched on, this screen reads",
+  "why": "The merge runs the device page before the Quick setup questions (custom_components/heatpump_optimizer/config_flow.py, async_step_quick_setup sets _quick_path and shows the device page first)."
+ },
+ {
+  "sha": "2ac50c3b08",
+  "doc": "README.md",
+  "quote": "**Quick setup (recommended)** asks one page of house questions, reads the heat pump's entities automatically",
+  "why": "The order is now reversed: the device entities are read first and the house questions follow (custom_components/heatpump_optimizer/config_flow.py, async_step_quick_setup/_after_device_page)."
+ },
+ {
+  "sha": "2ac50c3b08",
+  "doc": "README.md",
+  "quote": "**The pump return and the floor loop return are the same sensor** — one sensor is set",
+  "why": "The merge deleted the return_sensor_shared issue texts from custom_components/heatpump_optimizer/strings.json (/issues), so no repair carries this title although setpoint_check.py:136 still names the id."
+ },
+ {
+  "sha": "2ac50c3b08",
+  "doc": "README.md",
+  "quote": "**The floor return sensor reads far warmer than any floor loop** — the floor return field",
+  "why": "The merge deleted the floor_return_implausible issue texts from custom_components/heatpump_optimizer/strings.json (/issues), so no repair carries this title although slab_seed.py:148 still reports the id."
+ },
+ {
+  "sha": "e298470e3c",
+  "doc": "docs/dashboard-card.md",
+  "quote": "radiator for the upper floor or house, and a slatted slab for the lower floor",
+  "why": "The badge now follows the configured emitter from zone_emitters, falling back to the positional type only without an answer (custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js, SETUP_EMITTER_TYPE in setupSvgHtml)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "README.md",
+  "quote": "menu of 13 pages — 12 you can edit plus a read-only overview",
+  "why": "The split leaves 6 first-menu and 15 advanced pages (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "docs/configuration.md",
+  "quote": "There are **13 pages**: six on the first menu, and seven more behind",
+  "why": "The advanced menu now has fifteen entries (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "README.md",
+  "quote": "Tank size, temperatures, demand time frames, anti-legionella, the cold-water inlet, heavy-day learning, circulation pumps",
+  "why": "Inlet, heavy-day learning and circulation moved to hot_water_tank and hot_water_pumps (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "docs/configuration.md",
+  "quote": "Time frames, tank, anti-legionella, inlet water, circulation pumps",
+  "why": "Tank size, inlet water and circulation pumps are no longer on the Hot water page (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "docs/configuration.md",
+  "quote": "The eleven fields from setup step 4 reappear here unchanged. Twelve more",
+  "why": "The Hot water page now holds only eight settings, the rest having moved to other pages (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "README.md",
+  "quote": "Capacity tariff and its clock, transfer fees, main fuse and live peak guard, contract comparison",
+  "why": "The grid page became 'Grid peak tariff' and fees, contract and fuse guards moved to grid_fees and grid_connection (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "docs/configuration.md",
+  "quote": "Capacity tariff, transfer fees, main fuse, live guards",
+  "why": "The first-menu grid page now holds only the peak tariff fields (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "docs/how-it-works.md",
+  "quote": "Tibber's price does not include it. Configure it on the Grid costs page",
+  "why": "The transfer fee is now set on 'Transfer fees and contract', and no page is called Grid costs (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "docs/how-it-works.md",
+  "quote": "Month, hour and weekday masks on the Grid costs page teach the",
+  "why": "The page is now titled 'Grid peak tariff' (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "README.md",
+  "quote": "Tibber token, weather entity, and every optional sensor including the power meters and the compressor frequency entities",
+  "why": "Power meters, frequency, solar and pump telemetry moved to entities_metering and entities_pump (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "docs/configuration.md",
+  "quote": "Every entity the optimizer reads, and frequency control",
+  "why": "The Sensors and entities page no longer holds the meters, telemetry or frequency control (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "docs/configuration.md",
+  "quote": "Everything the optimizer reads — 22 fields in all.",
+  "why": "The Sensors and entities page now has only nine sensor, token and weather fields (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "README.md",
+  "quote": "The raw model numbers — heat pump power and COP, masses, losses, the two-zone split",
+  "why": "The two-zone fields moved to the new Two-zone model page (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "README.md",
+  "quote": "The masses, losses, the two-zone split and the power limits are on **Advanced settings → Thermal model (expert)**",
+  "why": "The two-zone split is now on Advanced settings, Two-zone model (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "docs/configuration.md",
+  "quote": "If your house does have two independently modelled floors, turn it on afterwards on **Advanced settings → Thermal model (expert)**",
+  "why": "The two_zone_mode switch moved to thermal_model_zones (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "docs/configuration.md",
+  "quote": "The raw model numbers and the two-zone switch",
+  "why": "The two-zone switch moved to thermal_model_zones (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "docs/configuration.md",
+  "quote": "The seven core fields, and the eight per-zone and solar-orientation fields, are",
+  "why": "The per-zone fields and the Two-zone model switch are no longer on Thermal model (expert) (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "docs/configuration.md",
+  "quote": "recalculates the ten derived values on *Thermal model (expert)* from your answers below",
+  "why": "Some derived values (the per-floor masses and losses) now live on the Two-zone model page (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "quote": "Turning this on overwrites the thermal mass, heat loss and emitter values on the Thermal model (expert) page",
+  "why": "Per-zone and radiator-share values it derives are now on the thermal_model_zones page (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "quote": "filling in the two-zone fields is how an existing install turns the two-zone model on.",
+  "why": "This thermal_model page description stays while its two-zone fields moved to thermal_model_zones (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "README.md",
+  "quote": "Staleness watchdog, external heat detection, comfort learning, identification, price prior, outage recovery",
+  "why": "Outage recovery moved to the new Advanced learning features page (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "docs/configuration.md",
+  "quote": "The watchdogs and every opt-in learner",
+  "why": "Nine opt-in learners moved to learning_features (custom_components/heatpump_optimizer/strings.json options.step, new pages from config_flow.py)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "README.md",
+  "quote": "Everything else on this page is optional and can be pointed at later: indoor and outdoor temperature sensors",
+  "why": "The optional sensors moved off the first screen to a new user_sensors step (custom_components/heatpump_optimizer/config_flow.py, async_step_user_sensors)."
+ },
+ {
+  "sha": "3c141d78c8",
+  "doc": "docs/configuration.md",
+  "quote": "Sixteen of them are the same fields offered during setup step 1",
+  "why": "Step 1 now asks only name, token and weather, the sensors being on a separate screen (custom_components/heatpump_optimizer/config_flow.py, _first_screen_schema)."
+ },
+ {
+  "sha": "72940b7954",
+  "doc": "tools/audit/seat/instruments/merge_train.py.md",
+  "quote": "or a head whose TIP is a GITHUB_TOKEN bot push (author `github-actions[bot]`) stop the train",
+  "why": "bot_tip now refuses only while the head has no pull_request run or one is still action_required (tools/audit/seat/merge_train.py, bot_tip with runs_approved)."
+ },
+ {
+  "sha": "72940b7954",
+  "doc": "tools/audit/seat/instruments/gh_read.py.md",
+  "quote": "the attempt count; a write is never retried.",
+  "why": "run_git_retry now retries a git push on transient errors (tools/audit/seat/gh_read.py, run_git_retry; merge_train.py retried())."
+ },
+ {
+  "sha": "9276ddf6b1",
+  "doc": "README.md",
+  "quote": "Nothing else is restored on removal: a heat-curve entity is the one exception, written back",
+  "why": "Unload now also restores the power switch, circulation pumps, compressor frequency and valve target (custom_components/heatpump_optimizer/circulation.py and number_restore.py registrations)."
+ },
+ {
+  "sha": "9276ddf6b1",
+  "doc": "docs/heat-curve.md",
+  "quote": "the 0 is then attempted, the failure logged, and the restore kept for the next off or unload.",
+  "why": "A failed restore is now also retried every cycle while the mode is Off (custom_components/heatpump_optimizer/off_restore.py, async_cycle)."
+ },
+ {
+  "sha": "020edc4029",
+  "doc": "tools/audit/seat/instruments/batch_build.py.md",
+  "quote": "prints the largest set that joins without a conflict (`MEMBER`)",
+  "why": "plan now also excludes Track S heads, refuses cross-track mixes and caps Track B size (tools/audit/seat/batch_build.py, plan with serial_reason and max_prod_files/max_prod_loc)."
+ },
+ {
+  "sha": "020edc4029",
+  "doc": "tools/audit/seat/instruments/batch_build.py.md",
+  "quote": "It runs none of the jobs it lists.",
+  "why": "check now runs tests/mutation_table.py --max 0 on Track B heads, a job the box plan lists (tools/audit/seat/batch_build.py:916, plan line at :79)."
+ },
+ {
+  "sha": "020edc4029",
+  "doc": "tools/audit/seat/INSTRUMENTS.md",
+  "quote": "the largest set that joins without a conflict, one merge per member",
+  "why": "The Track B file and LOC caps and Track S exclusion now shrink the set (tools/audit/seat/batch_build.py, plan cap loop)."
+ },
+ {
+  "sha": "4ce615b5e6",
+  "doc": "tools/audit/seat/sweep_template.md",
+  "quote": "An instrument fix stays local and in-round.",
+  "why": "dev/governance/roles/orchestrator.md:108 now freezes instruments: only a local prototype workaround stays in-round, the permanent fix is a proposal built next round."
+ },
+ {
+  "sha": "4ce615b5e6",
+  "doc": "tools/audit/seat/instruments/orchestrator_tick.py.md",
+  "quote": "Every pass prints two level lines in",
+  "why": "tools/audit/seat/orchestrator_tick.py:646 now prints a third line on every pass, open PRs by class against the machinery slots."
+ },
+ {
+  "sha": "4ce615b5e6",
+  "doc": "tools/audit/seat/instruments/pr_cap.py.md",
+  "quote": "that is not JSON, or that reaches gh's 200 limit (reported, not gated).",
+  "why": "tools/audit/seat/pr_cap.py:501 adds dispatch-gate --machinery, which refuses (exit 1) when the open list is unreadable or reaches 200."
+ },
+ {
+  "sha": "b91f022aa3",
+  "doc": "docs/configuration.md",
+  "quote": "**Automatic** counts a power switch plus a setpoint with no frequency entity as on/off, anything else as modulating.",
+  "why": "custom_components/heatpump_optimizer/thermal_model.py:1444 can_duty_cycle now treats any power switch without frequency as on/off, so a switch with no setpoint is no longer modulating."
+ },
+ {
+  "sha": "b91f022aa3",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "quote": "Automatic decides from the mapped entities: a power switch plus a setpoint and no frequency entity counts as on/off, anything else as modulating.",
+  "why": "custom_components/heatpump_optimizer/thermal_model.py:1444 returns False for a power switch alone too, so that install is on/off, not modulating."
+ },
+ {
+  "sha": "5e31b97e31",
+  "doc": "README.md",
+  "quote": "The optimizer leaves a cooling pump alone, its power switch included",
+  "why": "custom_components/heatpump_optimizer/boost.py:1107 supply_link writes the supply switch OFF over a cooling mode when every duty is blocked."
+ },
+ {
+  "sha": "5e31b97e31",
+  "doc": "docs/configuration.md",
+  "quote": "and not the heat pump power switch, which is switched neither on nor off",
+  "why": "custom_components/heatpump_optimizer/boost.py:1107 supply_link switches it OFF during a full block in cooling mode, and back ON when the block ends."
+ },
+ {
+  "sha": "8b9c561253",
+  "doc": "CLAUDE.md",
+  "quote": "`.claude/workflows/wave-*-groups.json` hold the per-group briefs, each with a",
+  "why": "The round-9 roster with its briefs and resume fields now lives at dev/programme/rosters/wave-r9-groups.json (tools/audit/seat/roster_lib.py:45)."
+ },
+ {
+  "sha": "8b9c561253",
+  "doc": "dev/governance/rules/delivery-status-tracking.md",
+  "quote": "`.claude/workflows/wave-*-groups.json` `resume` fields** — match measured `origin/main`",
+  "why": "tools/audit/seat/roster_edit.py:71 now writes resume fields to dev/programme/rosters/wave-r9-groups.json, outside that glob."
+ },
+ {
+  "sha": "8b9c561253",
+  "doc": "dev/governance/rules/finding-propagation.md",
+  "quote": "a live group's `brief` string in `.claude/workflows/wave-*-groups.json`, which the linter and the next session read",
+  "why": "The live round-9 briefs moved to dev/programme/rosters/ (tools/audit/seat/roster_lib.py:45), which that glob misses."
+ },
+ {
+  "sha": "c2e92006d3",
+  "doc": "README.md",
+  "quote": "A Tibber account with API access ([developer.tibber.com](https://developer.tibber.com))",
+  "why": "custom_components/heatpump_optimizer/config_flow.py:1711 now offers a price-entity source (Nord Pool or similar) that needs no Tibber account."
+ },
+ {
+  "sha": "c2e92006d3",
+  "doc": "README.md",
+  "quote": "A name, your Tibber token (it is validated before the flow continues) and your weather entity are required.",
+  "why": "custom_components/heatpump_optimizer/config_flow.py:1711 requires the token only when price_source is tibber (error tibber_token_required)."
+ },
+ {
+  "sha": "c2e92006d3",
+  "doc": "README.md",
+  "quote": "The prices come from Tibber, and the horizon is longer than the published one.",
+  "why": "custom_components/heatpump_optimizer/price_model.py:697 adds prices read from a Home Assistant price entity as an alternative to Tibber."
+ },
+ {
+  "sha": "c2e92006d3",
+  "doc": "docs/configuration.md",
+  "quote": "Only two answers are genuinely required: a Tibber API token and a weather entity.",
+  "why": "custom_components/heatpump_optimizer/config_flow.py:1711 accepts a price entity instead of a token."
+ },
+ {
+  "sha": "c2e92006d3",
+  "doc": "docs/configuration.md",
+  "quote": "| Tibber API token | — (**required**) | Reads your hourly electricity prices.",
+  "why": "custom_components/heatpump_optimizer/config_flow.py:1711 makes the token conditional on the Tibber price source."
+ },
+ {
+  "sha": "c2e92006d3",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "quote": "Only the price token and weather forecast are required; every other sensor makes the model more accurate",
+  "why": "custom_components/heatpump_optimizer/config_flow.py:1711 needs no token with an entity price source, and needs a price entity instead."
+ },
+ {
+  "sha": "99a4010e47",
+  "doc": "tools/audit/seat/instruments/shims_seat-gh.md",
+  "quote": "Then execs the first real `gh` on `PATH`",
+  "why": "tools/audit/seat/shims/seat-gh:315 adds an owner-only mode that refuses every non-read call before the real gh is started."
+ },
+ {
+  "sha": "0c19724749",
+  "doc": "tools/audit/seat/instruments/survivor_list.py.md",
+  "quote": "less a site marked `[triaged equivalent]`, and prints one `UNLISTED <file>:<line>`",
+  "why": "tools/audit/seat/survivor_list.py:61 now subtracts only the triaged site-and-operator pair, so the line's other survivors stay listed."
+ }
+]

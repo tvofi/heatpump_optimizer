@@ -1,0 +1,198 @@
+[
+ {
+  "n": 4,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changed no scorecard or verdict-classification code, so the M_first definition is unaffected."
+ },
+ {
+  "n": 8,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The merge only makes the what-if refuse non-finite or overflowing wood values with an error, which matches the text's fields and its 'fails with an error' statement."
+ },
+ {
+  "n": 12,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The config_flow change adds a valve outlet sensor to the building page for installs without wood, and the wood planning row's columns do not change."
+ },
+ {
+  "n": 16,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is the 'steps' key in selftest_closures.json (a CI closure table), and the merge touched nothing of the manual-plan release event."
+ },
+ {
+  "n": 20,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "Only closures.json data changed, not the bot jobs, their messages or ci-autofix.md that the sentence points to."
+ },
+ {
+  "n": 24,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The audit-find.js diff only rewords the finder prompt, leaving the Prepare and Finders phases and the planting step as described."
+ },
+ {
+  "n": 28,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is the 'steps' key in selftest_closures.json, and no integration event code changed."
+ },
+ {
+  "n": 32,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The card diff is only the CARD_VERSION bump from 11.3.4 to 11.3.5, with no change to missing-data behaviour."
+ },
+ {
+  "n": 36,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The scorecard row now passes cloud-collection flags to token_ledger, but the text's description (produce, then report, only failures reach the digest) does not enumerate that call and still holds."
+ },
+ {
+  "n": 40,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changed the legionella view and shown tank temperature, not the simulate_plan dhw_min_temperature field or its description."
+ },
+ {
+  "n": 44,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "run.sh and coverage_tree.sh now also put tests on PYTHONPATH, but harness.py adds tests and hastub for child processes itself, so running scripts with PYTHONPATH=tests/hastub as instructed still works."
+ },
+ {
+  "n": 48,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The tests.yml change only raises job timeouts and does not affect Darwin partial recording or the closures completeness check."
+ },
+ {
+  "n": 52,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is the selftest_closures.json 'steps' key, and the dhw_planner and optimizer edits do not touch the manual-plan release event."
+ },
+ {
+  "n": 56,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "STORE_VERSION only moved to const.py as DEFROST_STORE_VERSION with the same value 2, so the repair notice behaves as described."
+ },
+ {
+  "n": 60,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changed neither enumerate.py, the silent-peer harness nor D1.md, so the method step stands."
+ },
+ {
+  "n": 64,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is the selftest_closures.json 'steps' key, and no integration code changed."
+ },
+ {
+  "n": 68,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge only stamps version 12.0.0, which does not alter how D15 attributes rows to releases."
+ },
+ {
+  "n": 72,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge's one-line entities.py change does not remove or rename any of the reuse symbols listed."
+ },
+ {
+  "n": 76,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "Only closures.json data changed, while closure.py's partial merge, derive_closures.sh and the Node recording path are untouched."
+ },
+ {
+  "n": 80,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changed no custom_components file, so the entry-title and entity-ID behaviour described is unchanged."
+ },
+ {
+  "n": 84,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is launch in product_reads.py, a different function from anything in owner_only.py's probe."
+ },
+ {
+  "n": 88,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge added a NOT_A_TEST entry and closure data, not the post-merge closures check the paragraph describes."
+ },
+ {
+  "n": 92,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The tests.yml change is the coverage job's deadline, unrelated to round_metrics' closure_slip or unread reads."
+ },
+ {
+  "n": 96,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is the selftest_closures.json 'steps' key, and the manual-plan release event is untouched."
+ },
+ {
+  "n": 100,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge did not change web-fix-wave.js or its VERDICT_CLASSES."
+ },
+ {
+  "n": 104,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The clear_manual_plan row (entry_id, optional response) is unchanged and the merge altered no manual-plan service code."
+ },
+ {
+  "n": 108,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The config_flow change is about hot-water save handling enabling DHW when windows change, not the card's recorded-past panning."
+ },
+ {
+  "n": 112,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is the selftest_closures.json 'steps' key, and no integration event code changed."
+ }
+]

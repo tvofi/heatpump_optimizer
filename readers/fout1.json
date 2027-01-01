@@ -1,0 +1,198 @@
+[
+ {
+  "n": 2,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changes no file under tools/audit/archscore, so the C2/C2b tripwire descriptions are untouched."
+ },
+ {
+  "n": 6,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is only the 'steps' key in tools/ci/selftest_closures.json; the merge does not change the manual_plan_released event or its data."
+ },
+ {
+  "n": 10,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge touches only a D2 harness, tools/audit/enumerate.py, closures.json and a delivery row; no service behaviour changes."
+ },
+ {
+  "n": 14,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge only adds entries to tests/closures.json; the closures job and its check described here are unchanged."
+ },
+ {
+  "n": 18,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The tests/entities.py change rewrites the stress-lane skip check, not the module, service or entity census checks the bullet lists."
+ },
+ {
+  "n": 22,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is 'html' in the card script; the merge does not change state_docs.py or the plan page placeholder."
+ },
+ {
+  "n": 26,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is only the 'steps' key in tools/ci/selftest_closures.json; the merge does not change the manual_plan_released event or its data."
+ },
+ {
+  "n": 30,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is HOME in app_approve.sh; the merge changes neither hooks_setup.py nor the hook scripts."
+ },
+ {
+  "n": 34,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is only the 'steps' key in tools/ci/selftest_closures.json; the merge does not change the manual_plan_released event or its data."
+ },
+ {
+  "n": 38,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "Fixture sentence about a hypothetical guard and max_cc; the merge's thermal/valve changes and budget rows do not alter it."
+ },
+ {
+  "n": 42,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The tests.yml closures job now refuses to record off Linux, which agrees with the text that Linux closures on main stays the completeness check."
+ },
+ {
+  "n": 46,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge's heat_curve.py change adds lag_hours and changes no DOMAINS line or tank temperature sensor selector, so the row still holds."
+ },
+ {
+  "n": 50,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "heat_curve.py publish gains only type annotations and the README edits are in the removal and disclaimer passages, so the heat-curve limitation still holds."
+ },
+ {
+  "n": 54,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The text is frozen fixture prose under tools/policy/fixtures; the merge moves rows of the live structure_budgets.json, which the fixture does not track."
+ },
+ {
+  "n": 58,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The text is frozen fixture prose under tools/policy/fixtures; the merge moves rows of the live structure_budgets.json, which the fixture does not track."
+ },
+ {
+  "n": 62,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changes only a bug-class harness and its config; the setup screen and its pickers are untouched."
+ },
+ {
+  "n": 66,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changes solve gating and tests, not the config flow, strings or the optional-sensors screenshot."
+ },
+ {
+  "n": 70,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge is a release stamp bumping manifest.json version; the D15 method for attributing bundle rows to releases is unaffected."
+ },
+ {
+  "n": 74,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge's configuration.md edit is the disinfection switch mode row and its strings changes are legionella notices; the wood tank bottom sensor is untouched."
+ },
+ {
+  "n": 78,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge only adds setup_* modules to tests/closures.json; the derive_closures.sh behaviour and Off-Linux path are unchanged."
+ },
+ {
+  "n": 82,
+  "needed": "already",
+  "related": "yes",
+  "repaired": "no",
+  "why": "Before the merge the card already panned up to 48 h into the recorded past (HistorySource, and the section's next paragraph), so 'the window therefore stays between now and the end of the plan' was already wrong, and the card refactor did not change it."
+ },
+ {
+  "n": 86,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge adds zone traces and changes the COP map field's suggested value, neither of which changes the heat price series, their hidden default or the COP formula."
+ },
+ {
+  "n": 90,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changes check-wave-script.mjs's round-driver tests, not owed_unactioned.py or its owed-line families."
+ },
+ {
+  "n": 94,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge is a release stamp bumping manifest.json version; the D15 method for attributing bundle rows to releases is unaffected."
+ },
+ {
+  "n": 98,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changes no archscore file or tests/structure.py, only budget and recorded-closure data, so row 65 still holds."
+ },
+ {
+  "n": 102,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is only the 'steps' key in tools/ci/selftest_closures.json; the merge does not change the manual_plan_released event or its data."
+ },
+ {
+  "n": 106,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The text is frozen fixture prose under tools/policy/fixtures; the merge moves rows of the live structure_budgets.json, which the fixture does not track."
+ },
+ {
+  "n": 110,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge only adds a room_heat_kw argument to profiles.solve_inputs; the 'flat' price profile is still there."
+ }
+]

@@ -1,0 +1,2 @@
+25 merges; change the stored map 11 ; rows new/gone median 0 max 37 ; tags of a standing row change median 0 max 23 ; rows 5060 links 17700
+one check, cold: wall 0.1 s cpu 0.1 s

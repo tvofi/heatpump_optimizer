@@ -1,0 +1,158 @@
+[
+ {
+  "n": 1,
+  "verdict": "true",
+  "statement": "",
+  "why": "The plan sensor pins entity_id sensor.heat_pump_optimizer_plan_space_heating and publishes manual_override with expires_at (entity.py:380, sensor.py:1698, coordinator.py:8332)."
+ },
+ {
+  "n": 3,
+  "verdict": "true",
+  "statement": "",
+  "why": "Two-tank layout with valve, two zones and a wood probe, and the estimated firewood cost with its sensor conditions, match the code (thermal_model.py:419, wood_fuel.py:126)."
+ },
+ {
+  "n": 5,
+  "verdict": "true",
+  "statement": "",
+  "why": "Scope rows, hook denials, Antigravity edits and reads, cloud telemetry and NO-READ are all implemented (tools/audit/seat/session_yield.py:121-130,625)."
+ },
+ {
+  "n": 7,
+  "verdict": "false",
+  "statement": "no entity it maps holds a value, or every value is already set here",
+  "why": "Suggestions a field would refuse (out of range) are dropped too, so this message can appear when an entity holds a value that is not set here (custom_components/heatpump_optimizer/config_flow.py:2161-2172,2303)."
+ },
+ {
+  "n": 9,
+  "verdict": "true",
+  "statement": "",
+  "why": "The stored band is audited, reported and cleared as described (custom_components/heatpump_optimizer/coordinator.py:5107-5147)."
+ },
+ {
+  "n": 11,
+  "verdict": "true",
+  "statement": "",
+  "why": "STAND_DOWN is set from browser_skip or the stand_down input and gates the browser steps (.github/workflows/tests.yml:613-687)."
+ },
+ {
+  "n": 13,
+  "verdict": "true",
+  "statement": "",
+  "why": "The advisor simulates the next-smaller fuse and publishes its monthly answer on the Monthly Peak sensor (custom_components/heatpump_optimizer/coordinator.py:4652-4740, sensor.py:1308)."
+ },
+ {
+  "n": 15,
+  "verdict": "true",
+  "statement": "",
+  "why": "The card clamps the hot water minimum to the published ceiling with a note and sends only changed fields (custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:17629-17640,17860)."
+ },
+ {
+  "n": 17,
+  "verdict": "false",
+  "statement": "Each is reached through a Home Assistant entity or service",
+  "why": "Open-Meteo is fetched directly over HTTP with aiohttp, not through a Home Assistant entity or service (custom_components/heatpump_optimizer/open_meteo.py:352,408)."
+ },
+ {
+  "n": 19,
+  "verdict": "false",
+  "statement": "a separate notice says what ended the last one",
+  "why": "A cycle ended by hand (mode change or hot-water block) records an attempt with no notice (custom_components/heatpump_optimizer/running_cycle.py judge, why == \"hand\"; legionella.py:588-604)."
+ },
+ {
+  "n": 21,
+  "verdict": "true",
+  "statement": "",
+  "why": "The button is unavailable without a collector or once the collection is final (custom_components/heatpump_optimizer/button.py:276-278)."
+ },
+ {
+  "n": 23,
+  "verdict": "true",
+  "statement": "",
+  "why": "The loop's conditions, target formula, bounds, start hold, gap reset, offset limits and clamp handling match (custom_components/heatpump_optimizer/pump_arbiter.py:854-950,1024)."
+ },
+ {
+  "n": 25,
+  "verdict": "true",
+  "statement": "",
+  "why": "The notice is raised two intervals after a start and cleared by the first published plan (custom_components/heatpump_optimizer/coordinator.py:5311, solve_gate.py:292)."
+ },
+ {
+  "n": 27,
+  "verdict": "true",
+  "statement": "",
+  "why": "Learner payloads are snapshotted weekly into a ring of eight and restored on drift, and the curve creep is capped at 0.5 K a week (custom_components/heatpump_optimizer/snapshots.py:38-40, coordinator.py:6990, curve_learning.py:40)."
+ },
+ {
+  "n": 29,
+  "verdict": "true",
+  "statement": "",
+  "why": "The four flow fields are in the flow group and the compressor frequency fields in the compressor group (custom_components/heatpump_optimizer/config_flow.py:1657-1668)."
+ },
+ {
+  "n": 31,
+  "verdict": "true",
+  "statement": "",
+  "why": "D1 step 2 covers the post-upgrade hold and the named tools and profile exist (dev/governance/dimensions/D1.md:29-38)."
+ },
+ {
+  "n": 33,
+  "verdict": "false",
+  "statement": "the checks are the train's own methods (`bot_tip`, `policy_gate`, `app_approve.sh --carry`), never new ones",
+  "why": "The stale delivery-row check is new in the pre-flight; merge_train.py only tests that the row is present (tools/audit/seat/queue_pre_flight.py row_stale, merge_train.py:692)."
+ },
+ {
+  "n": 35,
+  "verdict": "true",
+  "statement": "",
+  "why": "The packet's contents, later-round delta and head-ready and other refusals match (tools/audit/seat/review_packet.py:150-154,955-1010)."
+ },
+ {
+  "n": 37,
+  "verdict": "false",
+  "statement": "Two zones: yes (room lift)",
+  "why": "The room lift is gated off on a two-zone model (custom_components/heatpump_optimizer/rooms.py:201-218)."
+ },
+ {
+  "n": 39,
+  "verdict": "true",
+  "statement": "",
+  "why": "The gates, posted-verdict checks, unstale, classify stage, gate-at and match-head merge are as described (tools/audit/seat/merge_pr.sh main flow)."
+ },
+ {
+  "n": 41,
+  "verdict": "false",
+  "statement": "Leaving the review form unchanged or clearing proposed fields writes nothing",
+  "why": "The review fields are pre-filled with the proposals and submitted values differing from stored are saved, so an unchanged submit writes them (custom_components/heatpump_optimizer/assistant_flow.py:251-264,412-417,449-463)."
+ },
+ {
+  "n": 43,
+  "verdict": "false",
+  "statement": "Everything named here but `dev/programme/HANDOVER.md` is **policy**",
+  "why": "The same file says RULINGS.md is not policy, and CODEOWNERS gives it no owner (CLAUDE.md:176-177, .github/CODEOWNERS)."
+ },
+ {
+  "n": 45,
+  "verdict": "false",
+  "statement": "The coldest the plan will take the house in the daytime",
+  "why": "Away mode and holiday setbacks lower the daytime floor below this setting (custom_components/heatpump_optimizer/away.py:377-388, optimizer.py get_temp_bounds)."
+ },
+ {
+  "n": 47,
+  "verdict": "false",
+  "statement": "`layer_violations` counts modules",
+  "why": "It counts (module, layer) pairs, so one module can count twice (tools/audit/archscore/metrics/layering.py:13,398-403)."
+ },
+ {
+  "n": 49,
+  "verdict": "false",
+  "statement": "Every failed lane at main's tip — required or not — becomes a fixer dispatch brief",
+  "why": "Briefs are capped at BRIEF_CAP = 5 per tick and the rest are left owed (tools/audit/seat/orchestrator_tick.py:173,863-868)."
+ },
+ {
+  "n": 51,
+  "verdict": "false",
+  "statement": "so red-then-green is not read as a failure",
+  "why": "The query filters to failed runs before grouping by name, so an older red behind a newer green is still read as the failure (tools/audit/seat/failure_logs.sh, jq select then group_by)."
+ }
+]

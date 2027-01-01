@@ -1,0 +1,1774 @@
+[
+ {
+  "n": 1,
+  "set": "far",
+  "aud": "user",
+  "weight": 3,
+  "sha": "f0bc7a277d",
+  "subject": "Merge pull request #5041 from tvofi/ci/r13-ha-deps-1",
+  "doc": "docs/setup.md",
+  "line": 143,
+  "part": "Screen 1 · Price source and weather",
+  "text": "| Name for this integration | The title of this entry under Devices & services. Entity display names use this entry's title (default Heat Pump Optimizer); use distinct titles when adding multiple entries (Home Assistant appends _2 to a second entry's entity IDs). |",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 2,
+  "set": "far",
+  "aud": "dev",
+  "weight": 149,
+  "sha": "faa612efff",
+  "subject": "Merge pull request #4964 from tvofi/fix/r12-batch-l",
+  "doc": "tools/audit/archscore/ABOUT.md",
+  "line": 46,
+  "part": "The counters",
+  "text": "| C2 `reflective_writes`, C2b `computed_attr_access` (tripwires) | `object.__setattr__`, `type(x).__setitem__`, a hub handle behind a computed name | 02, 03, 10, 13 |",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 3,
+  "set": "near",
+  "aud": "dev",
+  "weight": 30,
+  "sha": "4c8394524d",
+  "subject": "Merge pull request #4918 from tvofi/fix/r12-fix-config-validation",
+  "doc": "tools/audit/seat/instruments/autofix_statuses.sh.md",
+  "line": 3,
+  "part": "`autofix_statuses.sh`",
+  "text": "- `autofix_statuses.sh` — re-derives what `mutation-autofix` and `closures-autofix` answered on recent pull-request runs, from their job logs, with the `closures` failure heading behind each closures skip. When: judging whether the autofix chain repairs anything. Refusal: a log GitHub no longer serves is counted beside the totals, never read as a status.",
+  "hit": [
+   "closures.json:closures"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 4,
+  "set": "far",
+  "aud": "dev",
+  "weight": 155,
+  "sha": "29be5a7849",
+  "subject": "Merge pull request #4843 from tvofi/fix/r12-seam-learners-admission",
+  "doc": "tools/audit/seat/instruments/scorecard.py.md",
+  "line": 13,
+  "part": "`scorecard.py`",
+  "text": "- `M_first` — over the same 50, the share whose first verdict is `blocked` in a machinery family (carry, body, CI state, merge state, root-cause form, ruling or roster).",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 5,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "11aa1bc382",
+  "subject": "Merge pull request #4839 from tvofi/fix/r12-instr-class-barriers",
+  "doc": "docs/setup.md",
+  "line": 156,
+  "part": "Screen 2 · Optional sensors",
+  "text": "The pickers sit in three groups. **Room temperatures** (indoor, outdoor), **Solar forecast** (an irradiance sensor, or a free Open-Meteo forecast for a coordinate), and **Heat pump and tanks** — the on/off switch, floor-loop and tank probes, and the pump's mode, defrost, online and fault signals. The indoor temperature sensor is the one worth finding first: without it the optimizer trusts its own model of the room, which drifts over time.",
+  "hit": [
+   "enumerate.py:PLANT",
+   "n_stale_step_actuation.py:PLANT",
+   "n_uncleared_issue.py:PLANT"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 6,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "5316ce3584",
+  "subject": "Merge pull request #4981 from tvofi/handoff/selftest-absorb",
+  "doc": "docs/automations.md",
+  "line": 160,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 7,
+  "set": "near",
+  "aud": "dev",
+  "weight": 4,
+  "sha": "a1e6856484",
+  "subject": "Merge pull request #4811 from tvofi/fix/r12-seam-inputs-guards",
+  "doc": "tools/audit/archscore/ABOUT.md",
+  "line": 197,
+  "part": "What R10-ARCHSCORE-COVERAGE part 3 moved (layering: `layer_violations`, `private_cross_module`)",
+  "text": "The first definition, modules bound to a boundary by import or reach, was calibrated first and dropped: it read four GOOD corpus decompositions (`ca937daa`, `69781076`, `ec263d82`, `33cedffa`) as WORSENS, because a module extracted from the glue that imports Home Assistant is one more bound module. Under the layer rule a glue module extracted from the glue is glue, and no recorded corpus verdict moves (`calibrate.py --stored-only` after `--measure-corpus --only-metric layering`). `56cb0027` (GOOD, already WORSENS on `duplication_copies`) also rises on `layer_violations`: its unit read made `price_model`, a pure module, reach Home Assistant through `inputs`.",
+  "hit": [
+   "structure_budgets.json:duplication_copies"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 8,
+  "set": "near",
+  "aud": "user",
+  "weight": 8,
+  "sha": "a1e6856484",
+  "subject": "Merge pull request #4811 from tvofi/fix/r12-seam-inputs-guards",
+  "doc": "docs/configuration.md",
+  "line": 1904,
+  "part": "Services",
+  "text": "**`simulate_plan`** prices a hypothetical comfort choice against the current forecast without disturbing operation, and returns the answer directly. Fields, all optional: `target_temp`, `min_temp`, `max_temp`, `comfort_weight`, `comfort_temp_day`, `comfort_temp_night`, `dhw_setpoint`, `dhw_min_temperature`, `day_start_hour` (0–23), `day_end_hour` (0–24), `dhw_windows`, `quiet_silent_windows`, `quiet_off_windows`, `silent_mode_power_fraction` (0–1), `wood_type`, `wood_packing`, `wood_price_sek_m3`, `wood_furnace_efficiency`, `wood_slots`. An empty `dhw_windows` string is meaningful: it simulates having no guaranteed hot water periods at all. The underlying solve is rate-limited, so dragging a slider cannot trigger one solve per pixel — this is what the card's what-if panel calls. A what-if that cannot run fails with an error rather than returning an error entry inside the response: there ",
+  "hit": [
+   "wood_fuel.py:_wood_override_fuel",
+   "wood_fuel.py:_wood_override_fuel#CONF_WOOD_FURNACE_EFFICIENCY",
+   "wood_fuel.py:_wood_override_fuel#CONF_WOOD_PRICE_SEK_M3",
+   "wood_fuel.py:simulate_wood_slots"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 9,
+  "set": "near",
+  "aud": "user",
+  "weight": 20,
+  "sha": "9b062fa4b4",
+  "subject": "Merge pull request #4867 from tvofi/fix/r12-owner-process-flow-overhaul-p3",
+  "doc": "docs/configuration.md",
+  "line": 1772,
+  "part": "The hydronic layout catalog",
+  "text": "| How the tanks are joined (`tank_coupling`) | `separate`, `joined` (a top and a bottom pipe) | separate | With `joined` and the inlet on the joining pipe, the pump's flow charges the wood tank too ([how it works](how-it-works.md)) |",
+  "hit": [
+   "process_plant.py:_add_dhw",
+   "process_plant.py:_add_dhw#separate"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 10,
+  "set": "far",
+  "aud": "user",
+  "weight": 4,
+  "sha": "c9e0387c07",
+  "subject": "Merge pull request #4882 from tvofi/fix/r12-harn-d2-m5",
+  "doc": "docs/configuration.md",
+  "line": 1983,
+  "part": "Services",
+  "text": "**`clear_manual_plan`** drops the pins immediately. **`restore_learned_snapshot`** rolls every learner back to the last healthy weekly snapshot — the manual counterpart of the drift watchdog. When no snapshot qualifies (healthy inputs and in-band accuracy at capture time are required) the call fails with an error instead of answering with an empty restore. With `source: refit` it instead accepts the drift advisor's refit of the house heat-loss scale, offered while the drift alarm is raised and three settled days of evidence exist. Until the next weekly snapshot after a factory reset, it undoes that reset instead: every learned store and the dropped settings come back. **`reset_heat_loss_learners`** returns the learned house heat loss scale and the learned lower floor loss ratio to 1.0, so the plan uses the heat loss values in the settings as they stand, and the learners start collecting ",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 11,
+  "set": "near",
+  "aud": "user",
+  "weight": 5,
+  "sha": "96384820e3",
+  "subject": "Merge pull request #4808 from tvofi/fix/r12-seam-kernel-time",
+  "doc": "docs/configuration.md",
+  "line": 1537,
+  "part": "Solar panels",
+  "text": "1. **Canonical `forecast` attribute** (recommended for templates): a list of `{start, value}` mappings with optional `end` (ISO 8601). Declare the unit in `forecast_unit`, `unit` or `unit_of_measurement` (`W`, `kW`, `MW`, `mW`, or energy `Wh`, `kWh`, `MWh` divided by period length in hours) and optional `forecast_kind` (`period`, default, or `sample`).",
+  "hit": [
+   "debugger.py:DebugCollector.sample"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 12,
+  "set": "near",
+  "aud": "user",
+  "weight": 200,
+  "sha": "8405ade226",
+  "subject": "Merge pull request #4962 from tvofi/fix/r12-owner-circulation-planning-p1-r4",
+  "doc": "docs/setup.md",
+  "line": 88,
+  "part": "Before you start: what works on your install",
+  "text": "| Wood furnace planning and cheaper-window advice | yes | yes | yes | needs wood or secondary heat | yes | yes | yes | yes | yes | — |",
+  "hit": [
+   "config_flow.py:_OPTION_FIELDS[building]"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 13,
+  "set": "near",
+  "aud": "dev",
+  "weight": 2,
+  "sha": "ab7f45c2ad",
+  "subject": "v11.2.0: stamp Held devices are handed back when the optimizer lets go, setup pages keep your answer",
+  "doc": "dev/governance/dimensions/D15.md",
+  "line": 21,
+  "part": "Method",
+  "text": "1. **Intake and version seam.** Unwrap `debug`; a row's `version` is its release. For a row without one (`integration_version` is the download's) run `PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/d15_restart_gaps.py --bundle B`; a cycle ran its last gap's `release=`, the newest `vX.Y.Z` tag before it; a tag after that gap leaves it unknown, never the older. Attribute each anomaly so and re-check it at the baseline; old-version-only is a non-finding, with evidence. A gap is downtime, not a lead, unless the integration ran through it. A real download whose replay half is empty because one entity id escapes the mask is a finding here.",
+  "hit": [
+   "manifest.json:version"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 14,
+  "set": "near",
+  "aud": "dev",
+  "weight": 8,
+  "sha": "1e387fe8b4",
+  "subject": "Merge pull request #5027 from tvofi/fix/r12-prefull-fixes",
+  "doc": "tests/README.md",
+  "line": 152,
+  "part": "What the post-merge gate guarantees",
+  "text": "`closures` runs beside the gate on a full push to `main`: it re-derives every closure from real instrumented runs and fails if `tests/closures.json` misses anything a run actually touched (`closure.py check`). A closure that lists *more* than a run touched only costs time and is reported rather than failed. So the closures cannot silently drift out of date behind a refactor; the run that would have caught the drift is the same run that reports it.",
+  "hit": [
+   "closures.json:closures"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 15,
+  "set": "near",
+  "aud": "dev",
+  "weight": 6,
+  "sha": "b91f022aa3",
+  "subject": "Merge pull request #4852 from tvofi/fix/r12-seam-plant-shape",
+  "doc": "tools/policy/fixtures/policy-rot/prepr/raise/recorded/84e2aaf66.md",
+  "line": 3,
+  "part": "Raise justification",
+  "text": "Mandate 6175172275 (#201, scope `all`, until 2026-10-28T18:14Z), read from `dev/programme/HANDOVER.md`; the approver reads it and any revocation from the API at use. One row stays raised in `tests/structure_budgets.json`: `seam_cut_total` +6 (708 -> 714). The other two rows this branch raised are paid and now sit under `origin/main`'s: `class_excess_loc` 18268 -> 18244 and `max_class_loc` 8514 -> 8480. What remains is the feature itself: the cycle takes the restart advice once (`_insight_view` hands the coordinator to `model_restart_advice`, the design's holder), so the advisor's reads of the learner's ring, scale and accuracy now cross from the views seam, and the envelope grade reads the learner's sample count to know whether it has converged.",
+  "hit": [
+   "structure_budgets.json:class_excess_loc"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 16,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "0c19724749",
+  "subject": "Merge pull request #4848 from tvofi/fix/r12-owner-mutant-router-r2",
+  "doc": "docs/automations.md",
+  "line": 158,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 17,
+  "set": "near",
+  "aud": "user",
+  "weight": 15,
+  "sha": "d364197732",
+  "subject": "Merge pull request #5003 from tvofi/fix/r12-hotfix-batchk-m8",
+  "doc": "docs/configuration.md",
+  "line": 1938,
+  "part": "Services",
+  "text": "- **Hot water:** `dhw_tank_volume` (50–1500), `dhw_setpoint` (40–65), `dhw_min_temperature` (35–55), `dhw_daily_consumption` (50–1500), `dhw_cooling_rate` (0.05–3), `buffer_cooling_rate` (0.01–50), `dhw_schedule_enabled`, `dhw_windows`, `dhw_idle_min_temperature` (10–55), `dhw_legionella_enabled`, `dhw_legionella_temperature` (55–70), `dhw_legionella_interval_days` (1–30).",
+  "hit": [
+   "dhw_learning.py:async_apply_dhw_param_edit",
+   "dhw_learning.py:async_apply_dhw_param_edit#CONF_DHW_COOLING_RATE",
+   "dhw_learning.py:async_apply_dhw_param_edit#dhw_tank_volume",
+   "thermal_learning.py:async_apply_param_edit",
+   "thermal_learning.py:async_apply_param_edit#CONF_BUFFER_COOLING_RATE"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 18,
+  "set": "far",
+  "aud": "dev",
+  "weight": 80,
+  "sha": "2baf677b60",
+  "subject": "Merge pull request #4850 from tvofi/fix/r12-ci-stress-scope",
+  "doc": "docs/architecture.md",
+  "line": 448,
+  "part": "Where the architecture is measured",
+  "text": "- `tests/entities.py` derives the module count, the importer set, the option-page count, the service count and the entity census from the tree, and fails a page that disagrees. It also checks that the module map lists every module and that the switch and binary-sensor rows name every entity their platforms construct.",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 19,
+  "set": "far",
+  "aud": "user",
+  "weight": 22,
+  "sha": "d8f38327b8",
+  "subject": "v11.3.1: stamp Why now tells the real reason the house is being heated, and a delayed switch of the ",
+  "doc": "docs/configuration.md",
+  "line": 1569,
+  "part": "Solar panels",
+  "text": "1. **Canonical `forecast` attribute** (recommended for templates): a list of `{start, value}` mappings with optional `end` (ISO 8601). Declare the unit in `forecast_unit`, `unit` or `unit_of_measurement` (`W`, `kW`, `MW`, `mW`, or energy `Wh`, `kWh`, `MWh` divided by period length in hours) and optional `forecast_kind` (`period`, default, or `sample`).",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 20,
+  "set": "near",
+  "aud": "dev",
+  "weight": 11,
+  "sha": "5058e9d108",
+  "subject": "Merge pull request #4945 from tvofi/fix/r12-batch-tools-2",
+  "doc": ".claude/skills/steward/SKILL.md",
+  "line": 14,
+  "part": "S1 A red claim, closure or pin check is a bot's job, not yours",
+  "text": "IF `fast` fails with `INHERITED CLAIMS`, `closures` prints `UNDER-SCOPED`, or `mutation` refuses unpinned sites, THEN follow `dev/governance/rules/ci-autofix.md` (do not duplicate a bot repair while its job reports repairing).",
+  "hit": [
+   "closures.json:closures"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 21,
+  "set": "near",
+  "aud": "dev",
+  "weight": 27,
+  "sha": "8405ade226",
+  "subject": "Merge pull request #4962 from tvofi/fix/r12-owner-circulation-planning-p1-r4",
+  "doc": "tools/audit/archscore/ABOUT.md",
+  "line": 435,
+  "part": "What the round-12 recalibration moved (C26 to C29)",
+  "text": "**The 33 statements the study left untraced are narrowed, not closed.** They came from the call sites. A parameter spelled `owner: Any` is the coordinator only by what its callers hand it, and the role engine did not follow a call through a module-level name bound to a method (`hold = HoldOp.hold`), so 17 such functions left the count when wrapped. It follows that name now, and on the study's tree both wrapped spellings read 2566, the unwrapped reading, against 2533 with the study's prototype. Four other bindings of the name still read 2533 there (known-open, below). The engine's wider reach (`indirect=True`) closes them too, but charges six functions nothing hands the coordinator.",
+  "hit": [
+   "pump_arbiter.py:hold",
+   "rooms.py:hold"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 22,
+  "set": "near",
+  "aud": "dev",
+  "weight": 23,
+  "sha": "1ecef44c72",
+  "subject": "Merge pull request #4920 from tvofi/fix/r12-card-batch",
+  "doc": "tools/audit/seat/sweep_template.md",
+  "line": 41,
+  "part": "Placeholders",
+  "text": "| `plan_page` | the plan page, `PLAN.html` in the state mirror (`state_docs.py --plan` writes it), republished at the same path |",
+  "hit": [
+   "heatpump-optimizer-card.js:html"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 23,
+  "set": "far",
+  "aud": "dev",
+  "weight": 35,
+  "sha": "0e6d4a5b3d",
+  "subject": "v11.0.9: stamp Price handling, setup checks, repair notices and corrected texts",
+  "doc": "tools/audit/archscore/ABOUT.md",
+  "line": 295,
+  "part": "What R10-ARCHSCORE-COVERAGE part 4 moved (the card, and literal specs)",
+  "text": "Three score metrics at the floor weight. `literal_clone_copies` (`metrics/literal_clones.py`) counts the copies of a declaration spelled as a call or literal more than once -- a selector, a schema, a record -- which sits inside one statement and so outside `duplication_copies`' windows: ARCH2-s5's F1 (the setup wizard reading its options-registry widgets) reads 186 -> 134 on it (ARCH2-s5's `arch_delta.py`, base `9061fbd3d`, with the round-2 instrument; 184 -> 132 before the module-binding fold). The card (`www/*.js`, read by a tokenizer in `metrics/card.py`, never a parser) gets `card_dead_definitions` (D7-s3-02's `textWidth` was its one; R10-UX-SETUP gave it callers, so today reads 0) and `card_clone_copies`, a 20-token window census; the window was calibrated on ARCH2-s5's four card patches, where 16 tokens read the finite-number owner (a dedupe) as one copy more. The shape census of N",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 24,
+  "set": "far",
+  "aud": "dev",
+  "weight": 20,
+  "sha": "0b2e025be7",
+  "subject": "Merge pull request #5035 from tvofi/docs/r12-closing-records",
+  "doc": "tools/audit/seat/instruments/plant_recall.py.md",
+  "line": 6,
+  "part": "`plant_recall.py`",
+  "text": "- **Plant, after `audit-find.js`'s Prepare step and before its Finders phase** (the orchestrator runs it from the checkout; the plant list is the planting seat's, a seat that is neither finder, orchestrator nor evaluator, kept in `../audit-r<N>-plants/`, outside every tree a finder reads):",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 25,
+  "set": "far",
+  "aud": "user",
+  "weight": 75,
+  "sha": "0a62438dcd",
+  "subject": "Merge pull request #4972 from tvofi/fix/r12-seam-actuation-feedback-p2-r3",
+  "doc": "docs/configuration.md",
+  "line": 1261,
+  "part": "Room thermometers",
+  "text": "| Room thermometers | none | up to 32 `climate` entities or `temperature` sensors | Optional, one per room. A room thermostat's own room temperature (its `current_temperature`) is read, not its HVAC mode; a temperature sensor's state is read as it is. Three sensors appear once the list is saved: **Room Average Temperature**, the mean over the rooms that read, **Room Temperature Spread**, the warmest room less the coldest, in K, and **Room Separability**, the number of rooms whose own history shows how their calling for heat warms them, apart from every other room. That history keeps each room's temperature, target and share of time calling for heat, every half hour for 14 days, beside the outdoor and floor-return temperatures and the measured power; the sensor's `rooms` attribute gives each room's verdict (`separable` with its heat-loss rate `a_per_h` and calling gain `b_k_per_h`, or why",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 26,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "c39e539356",
+  "subject": "Merge pull request #4975 from tvofi/handoff/selftest-absorb",
+  "doc": "docs/automations.md",
+  "line": 160,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 27,
+  "set": "far",
+  "aud": "user",
+  "weight": 34,
+  "sha": "c7a197c4b1",
+  "subject": "Merge pull request #4995 from tvofi/fix/r12-hotfix-main-blas",
+  "doc": "docs/configuration.md",
+  "line": 1875,
+  "part": "Services",
+  "text": "| `debug_collect` | `action` (required), `entry_id` | optional |",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 28,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "769842ff79",
+  "subject": "Merge pull request #5015 from tvofi/handoff/selftest-absorb",
+  "doc": "docs/automations.md",
+  "line": 160,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 29,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "dced06452b",
+  "subject": "Merge pull request #5054 from tvofi/handoff/selftest-absorb",
+  "doc": "docs/automations.md",
+  "line": 160,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 30,
+  "set": "near",
+  "aud": "dev",
+  "weight": 2,
+  "sha": "9737753e8f",
+  "subject": "Merge pull request #4887 from tvofi/fix/r12-gov-ci-hazards",
+  "doc": "tools/audit/seat/instruments/hooks_setup.py.md",
+  "line": 3,
+  "part": "`hooks_setup.py`",
+  "text": "- `hooks_setup.py` — reports (`--check`) and installs (`--install`) the user-level Claude Code hooks the orchestrator's host depends on, from the tracked scripts under `tools/audit/seat/hooks/`; `--self-test` drives it against a throwaway `HOME`. When: setting up a host, or after a hook is added to its `HOOKS` table. Refusal: an unreadable settings file refuses (rc 2) and changes nothing; `--install` backs the file up first, only when it changes something, and a second run writes no byte.",
+  "hit": [
+   "app_approve.sh:HOME"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 31,
+  "set": "far",
+  "aud": "dev",
+  "weight": 27,
+  "sha": "9f0a815d3c",
+  "subject": "Merge pull request #4884 from tvofi/fix/r12-triage-friction",
+  "doc": "dev/governance/rules/gate-scoping.md",
+  "line": 40,
+  "part": "`prepr.sh` is not CI",
+  "text": "CI grades with the base's copy of each pinned grader, prepr with this head's: a grammar only this diff registers in `tools/policy/agreement.mjs` passes prepr's agreement lane and is refused by `wave-script` (#2366). Step 3f runs `brief_lint.mjs` only when a pinned path changed: run `node tools/policy/brief_lint.mjs` before a handoff. Step 6b's `failed while being recorded` is an exit code from one unleased run, not a cause: re-run that script alone first.",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 32,
+  "set": "far",
+  "aud": "user",
+  "weight": 22,
+  "sha": "84f71d783d",
+  "subject": "v11.3.5: stamp Fix v11.3.4 Lovelace card syntax error and add slow-device fallback",
+  "doc": "docs/dashboard-card.md",
+  "line": 1168,
+  "part": "Behaviour when data is missing",
+  "text": "If a sensor is missing, `unavailable`, or its `forecast` is empty, the card shows a friendly message instead of throwing. Series whose sensor has no data are rendered as disabled (greyed-out) legend chips.",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 33,
+  "set": "near",
+  "aud": "dev",
+  "weight": 41,
+  "sha": "e404079adf",
+  "subject": "Merge pull request #4923 from tvofi/fix/r12-batch-d1",
+  "doc": "tools/audit/seat/instruments/hpo_exec.sh.md",
+  "line": 3,
+  "part": "`hpo_exec.sh`",
+  "text": "- `hpo_exec.sh` — Antigravity seat-environment bash wrapper configuring `PYTHON`, `HPO_TYPING_PYTHON`, `PATH` (`$HOME/.local/state/hpo/bin` + `$HPO_STATE_DIR/venv-ci/bin`), and `tvofi` noreply git author/committer identity before running a command under `/bin/bash -c` or `-- <prog>`. Requires `HPO_STATE_DIR` and `HPO_REPO` (or `HPO_REPO_DIR`), failing closed rc 2 when unset; `--env-only` prints resolved variables; `--self-test` drives unset-env refusals, `--env-only`, and `--` command execution offline.",
+  "hit": [
+   "coordinator.py:HeatPumpOptimizerCoordinator.device_info",
+   "coordinator.py:HeatPumpOptimizerCoordinator.device_info#tvofi"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 34,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "9737753e8f",
+  "subject": "Merge pull request #4887 from tvofi/fix/r12-gov-ci-hazards",
+  "doc": "docs/automations.md",
+  "line": 158,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 35,
+  "set": "near",
+  "aud": "dev",
+  "weight": 2,
+  "sha": "528a8c1ab8",
+  "subject": "v11.0.5: stamp Fixes for notifications, services, repairs and unusable input values",
+  "doc": "dev/governance/dimensions/D15.md",
+  "line": 23,
+  "part": "Method",
+  "text": "1. **Intake and version seam.** Unwrap `debug`; a row's `version` is its release. For a row without one (`integration_version` is the download's): restart gaps are what `PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/d15_restart_gaps.py --bundle B` prints; a cycle ran the newest tag (`git for-each-ref refs/tags`) dated before its last gap; a tag after that gap leaves it unknown, never the older. Attribute each anomaly so and re-check it at the baseline; old-version-only is a non-finding, with evidence. A gap is downtime, not a lead, unless the integration ran through it. A real download whose replay half is empty because one entity id escapes the mask is a finding here.",
+  "hit": [
+   "manifest.json:version"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 36,
+  "set": "near",
+  "aud": "dev",
+  "weight": 9,
+  "sha": "78ae7f5d9a",
+  "subject": "Merge pull request #4892 from tvofi/fix/r12-eval-cloud-transcripts",
+  "doc": "tools/audit/seat/instruments/beat_jobs.py.md",
+  "line": 3,
+  "part": "`beat_jobs.py`",
+  "text": "- `beat_jobs.py` — the rows of `beatd.jobs.json` (R10-FLY-STANDING-CONTRACTS P1): `beat_jobs.py ROW --state S` runs one row, and `beatd.py run --state S` runs them all from the table beside it. Rows: `tick-digest` (the board's actionable family; a `NOT REVIEWABLE` or `RED unanswered` line only once a second board carries it), `owed-check` (`owed_unactioned.py`, once per sweep), `roster-drain` (`roster_queue.py run` per pending line of `S/roster-drain.queue`, done or refused read from the exact line `roster_queue.py --mark` rewrites and saved after each op, so a killed pass replays at most the op it died in, no op started past `ROSTER_PASS_BUDGET_S` into a pass, a refusal never retried, an op neither reported nor marked `UNRUN` and pending, a refusal by a worktree on no origin ref pending under one `CASCADE` line, `hold <tree-path> <op>` released once main carries the path and `HOLD-STALE",
+  "hit": [
+   "beat_jobs.py:scorecard"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 37,
+  "set": "far",
+  "aud": "user",
+  "weight": 128,
+  "sha": "55c2b7f008",
+  "subject": "Merge pull request #5019 from tvofi/fix/r12-batch-v-r3",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "services.apply_topology.fields.dhw.description",
+  "text": "When set, switch domestic hot water on or off for this system: the tank is planned, modelled and drawn in the system picture only while it is on. True seeds a default volume if none is stored yet. Omit to leave the tank as it is.",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 38,
+  "set": "far",
+  "aud": "dev",
+  "weight": 66,
+  "sha": "2b1b3b2912",
+  "subject": "Merge pull request #4908 from tvofi/fix/r12-fix-plant-shape-f-p2",
+  "doc": "tools/policy/fixtures/policy-rot/prepr/licence-unticked.md",
+  "line": 11,
+  "part": "Mutation proof",
+  "text": "Reverting the guard turns `tests/structure.py` red on `max_cc`.",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 39,
+  "set": "near",
+  "aud": "user",
+  "weight": 77,
+  "sha": "9021428bab",
+  "subject": "Merge pull request #4952 from tvofi/fix/r12-d2-combi-v1133-pr",
+  "doc": "docs/configuration.md",
+  "line": 1949,
+  "part": "Services",
+  "text": "**`simulate_plan`** prices a hypothetical comfort choice against the current forecast without disturbing operation, and returns the answer directly. Fields, all optional: `target_temp`, `min_temp`, `max_temp`, `comfort_weight`, `comfort_temp_day`, `comfort_temp_night`, `dhw_setpoint`, `dhw_min_temperature`, `day_start_hour` (0–23), `day_end_hour` (1–24), `dhw_windows`, `quiet_silent_windows`, `quiet_off_windows`, `silent_mode_power_fraction` (0.6–1), `wood_type`, `wood_packing`, `wood_price_sek_m3`, `wood_furnace_efficiency`, `wood_slots`. An empty `dhw_windows` string is meaningful: it simulates having no guaranteed hot water periods at all. The underlying solve is rate-limited, so dragging a slider cannot trigger one solve per pixel — this is what the card's what-if panel calls. A what-if that cannot run fails with an error rather than returning an error entry inside the response: ther",
+  "hit": [
+   "coordinator.py:HeatPumpOptimizerCoordinator.async_simulate",
+   "coordinator.py:HeatPumpOptimizerCoordinator.async_simulate#wood_slots",
+   "optimizer.py:HeatPumpOptimizer._solve_with_dhw",
+   "optimizer.py:HeatPumpOptimizer._solve_with_dhw#dhw_min_temperature",
+   "thermal_model.py:ThermalParameters.from_config"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 40,
+  "set": "near",
+  "aud": "user",
+  "weight": 69,
+  "sha": "369dd17db7",
+  "subject": "Merge pull request #4970 from tvofi/fix/r12-batch-m-r2",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "services.simulate_plan.fields.dhw_min_temperature.description",
+  "text": "Usable minimum inside demand windows, in °C.",
+  "hit": [
+   "coordinator.py:HeatPumpOptimizerCoordinator._dhw_view",
+   "coordinator.py:HeatPumpOptimizerCoordinator._dhw_view#dhw_min_temperature",
+   "sensor.py:DHWTemperatureSensor.extra_state_attributes",
+   "sensor.py:DHWTemperatureSensor.extra_state_attributes#dhw_min_temperature"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 41,
+  "set": "far",
+  "aud": "dev",
+  "weight": 46,
+  "sha": "84f71d783d",
+  "subject": "v11.3.5: stamp Fix v11.3.4 Lovelace card syntax error and add slow-device fallback",
+  "doc": "tools/policy/fixtures/policy-rot/prepr/licence-unticked.md",
+  "line": 31,
+  "part": "Friction",
+  "text": "`ratchet-budgets`: `cost`: a one-sided cap is measured at head only, so two branches can each be honest and their merge red. gate-scoping: unenforced: a directory prefix reads as a safe over-approximation.",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 42,
+  "set": "near",
+  "aud": "dev",
+  "weight": 9,
+  "sha": "01d958b473",
+  "subject": "Merge pull request #4841 from tvofi/fix/r12-owner-ci-fastpath-r2",
+  "doc": "tests/README.md",
+  "line": 78,
+  "part": "How a closure is derived",
+  "text": "* A Darwin node recording is a **subset** of `strace -f`. `merge --partial` unions a `how: node-fs-trace` record into the committed list so `--single` can grow a node closure without dropping files only Linux `strace` saw. Do **not** use Darwin `--single` to repair a CI `UNDER-SCOPED` — that job already recorded under `strace`, and Linux `closures` on `main` stays the completeness check.",
+  "hit": [
+   "closures.json:closures",
+   "tests.yml:closures"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 43,
+  "set": "near",
+  "aud": "dev",
+  "weight": 18,
+  "sha": "5c02221e06",
+  "subject": "Merge pull request #4940 from tvofi/fix/r12-batch-g",
+  "doc": "tests/README.md",
+  "line": 64,
+  "part": "How a closure is derived",
+  "text": "* A Darwin node recording is a **subset** of `strace -f`. `merge --partial` unions a `how: node-fs-trace` record into the committed list so `--single` can grow a node closure without dropping files only Linux `strace` saw. Do **not** use Darwin `--single` to repair a CI `UNDER-SCOPED` — that job already recorded under `strace`, and Linux `closures` on `main` stays the completeness check.",
+  "hit": [
+   "closures.json:closures"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 44,
+  "set": "near",
+  "aud": "dev",
+  "weight": 4,
+  "sha": "83ec0fc0a5",
+  "subject": "Merge pull request #5018 from tvofi/fix/r12-frenck-worker-env",
+  "doc": "dev/governance/roles/fixer.md",
+  "line": 63,
+  "part": "The fixer's contract (the standing gate protocol as a checklist)",
+  "text": "Run what `scope.run` and `tests/run.sh`'s `run_always` lines name, with `PYTHONPATH=tests/hastub`, leaving the rest to CI (`tests/README.md`, \"The scoped gate\"): `MODE: FULL` is a diff the gate cannot scope (a gate file, a doc, a scratch file: keep the body out), not CI to reproduce. **No scope selects `card_browser.mjs`**, which CI runs past the handoff: run it on a `GRID_SURFACE` diff (recipe: `web-fragments.md`; #2841).",
+  "hit": [
+   "coverage_tree.sh:PYTHONPATH",
+   "run.sh:PYTHONPATH"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 45,
+  "set": "near",
+  "aud": "dev",
+  "weight": 19,
+  "sha": "4230235afb",
+  "subject": "Merge pull request #4899 from tvofi/fix/r12-owner-home-path",
+  "doc": "tools/audit/seat/instruments/outside_intake.py.md",
+  "line": 3,
+  "part": "`outside_intake.py`",
+  "text": "- `outside_intake.py` — lists the submissions outside users make (issues, pull requests, issue and review comments, discussions, by any author that is neither ours nor a bot) since a cursor, and what each is owed this turn (R10-OUTSIDE-INTAKE; tvofi, 2026-11-06). `list` prints `OUTSIDE #N owed=triage|answer|reply ...` lines, read from the roster and the thread and never from memory: on no roster group and not refused is `triage`; wired into a group's `issues` or `fixes` (`roster_edit.py wire-issue`; the group's `source` is then set with `set-source <GROUP> outside`, which the plan's top tier reads) and unanswered is `answer` once the plan page answers; an outside comment newer than every one of ours on a disposed thread is `reply`. `answer --issue N` posts the plan page link (`plan_public.PLAN_URL`) through `tools/pr/gh_comment.py` with its read-back; `refuse --issue N --reason-file F` p",
+  "hit": [
+   "body_push.sh:refuse"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 46,
+  "set": "near",
+  "aud": "user",
+  "weight": 130,
+  "sha": "451b4804ef",
+  "subject": "Merge pull request #4915 from tvofi/fix/r12-fix-learners-admission-f",
+  "doc": "docs/configuration.md",
+  "line": 695,
+  "part": "Sensors and entities",
+  "text": "| Hot water tank temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |",
+  "hit": [
+   "heat_curve.py:DOMAINS"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 47,
+  "set": "near",
+  "aud": "dev",
+  "weight": 63,
+  "sha": "2140b12f6a",
+  "subject": "Merge pull request #4919 from tvofi/fix/r12-batch-c",
+  "doc": "tools/policy/fixtures/figures/prose-only.md",
+  "line": 9,
+  "part": "Figures",
+  "text": "- `coordinator_loc` and `max_class_loc` sit at zero headroom.",
+  "hit": [
+   "structure_budgets.json:max_class_loc"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 48,
+  "set": "near",
+  "aud": "dev",
+  "weight": 9,
+  "sha": "ed93672c04",
+  "subject": "Merge pull request #4840 from tvofi/fix/r12-owner-ci-graders-timeout",
+  "doc": "tests/README.md",
+  "line": 78,
+  "part": "How a closure is derived",
+  "text": "* A Darwin node recording is a **subset** of `strace -f`. `merge --partial` unions a `how: node-fs-trace` record into the committed list so `--single` can grow a node closure without dropping files only Linux `strace` saw. Do **not** use Darwin `--single` to repair a CI `UNDER-SCOPED` — that job already recorded under `strace`, and Linux `closures` on `main` stays the completeness check.",
+  "hit": [
+   "tests.yml:closures"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 49,
+  "set": "far",
+  "aud": "user",
+  "weight": 19,
+  "sha": "159f55750b",
+  "subject": "Merge pull request #4973 from tvofi/fix/r12-owner-card-modules-r2",
+  "doc": "docs/dashboard-card.md",
+  "line": 191,
+  "part": "The two kinds of dashed line",
+  "text": "The **DHW tank temperature**'s dashed lines are the **prediction's expected error** — how far the tank curve has historically been out at that distance ahead. The published band is `dhw_temp` ∓ the average error the model has actually made for a promise that far in advance, so it widens the further into the plan you look. It is absent entirely until there is history to draw it from: a fresh install, or a house with no tank temperature sensor configured, publishes no band rather than a zero-width one.",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 50,
+  "set": "near",
+  "aud": "user",
+  "weight": 23,
+  "sha": "334371f242",
+  "subject": "Merge pull request #4935 from tvofi/fix/r12-batch-f",
+  "doc": "README.md",
+  "line": 309,
+  "part": "Known limitations",
+  "text": "- **Heat-curve control needs MQTT or a `number` entity on your controller.** Over MQTT, publishing goes through Home Assistant's own `mqtt.publish` service, \"so the MQTT integration has to be set up\"; the two command topics ship empty, so an install whose controller takes nothing over MQTT has nothing to clear on the options page. Without MQTT, the displace reaches a controller only through a `number` entity: a volatile offset, 0 neutral, or a curve setting the controller stores, which wears its memory and is capped at a few writes a day. An absolute curve point (an entity whose range excludes 0) is refused as an offset. Details in [Heat-curve control](#heat-curve-control) and [docs/heat-curve.md](./docs/heat-curve.md).",
+  "hit": [
+   "heat_curve.py:publish"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 51,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "11afdc9ae8",
+  "subject": "Merge pull request #4830 from tvofi/fix/r12-owner-class-ratchet-packet-r3",
+  "doc": "docs/automations.md",
+  "line": 158,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 52,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "4b559714ef",
+  "subject": "Merge pull request #4977 from tvofi/fix/r12-batch-o",
+  "doc": "docs/automations.md",
+  "line": 160,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 53,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "aa618b5ad1",
+  "subject": "Merge pull request #4946 from tvofi/handoff/selftest-absorb",
+  "doc": "docs/automations.md",
+  "line": 158,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 54,
+  "set": "near",
+  "aud": "dev",
+  "weight": 31,
+  "sha": "3e0d92eee2",
+  "subject": "Merge pull request #5033 from tvofi/feat/r12-batch-r-combi",
+  "doc": "tools/policy/fixtures/policy-rot/prepr/raise/recorded/f2b98c1df.md",
+  "line": 3,
+  "part": "Raise justification",
+  "text": "Mandate 6175172275 (#201, scope `all`, until 2026-10-28T18:14Z), read from `dev/programme/HANDOVER.md`; the approver reads it and any revocation from the API at use. One row stays raised in `tests/structure_budgets.json`: `seam_cut_total` +6 (708 -> 714). The other two rows this branch raised are paid and now sit under `origin/main`'s: `class_excess_loc` 18268 -> 18244 and `max_class_loc` 8514 -> 8480. What remains is the feature itself: the cycle takes the restart advice once (`_insight_view` hands the coordinator to `model_restart_advice`, the design's holder), so the advisor's reads of the learner's ring, scale and accuracy now cross from the views seam, and the envelope grade reads the learner's sample count to know whether it has converged.",
+  "hit": [
+   "structure_budgets.json:class_excess_loc",
+   "structure_budgets.json:max_class_loc"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 55,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "0a62438dcd",
+  "subject": "Merge pull request #4972 from tvofi/fix/r12-seam-actuation-feedback-p2-r3",
+  "doc": "docs/configuration.md",
+  "line": 986,
+  "part": "Pump duty control",
+  "text": "- **A switch that stops the compressor is priced.** Some pumps stop the compressor when the mode changes between hot water and heating. The optimizer counts only some of the switches it writes, among the conditions the compressor running, the new duty asking for heat and the plan keeping that duty; a stop within 3 minutes of a counted switch counts against its direction, and a switch a person's own mode change explains is not counted. From the first counted stop the plan charges that switch a share of the **Cost of one compressor start**: the stops over the counted switches plus 5, so three stops in three switches are charged 3/8 of a start, and tries to place hot water where no such switch follows it (not on a combi store). Once a direction has stopped the compressor on at least half of a weighted 5 or more switches, seen on at least two calendar days (a switch weighs half after 14 days",
+  "hit": [
+   "pump_arbiter.py:_kept"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 56,
+  "set": "near",
+  "aud": "user",
+  "weight": 3,
+  "sha": "5058e9d108",
+  "subject": "Merge pull request #4945 from tvofi/fix/r12-batch-tools-2",
+  "doc": "README.md",
+  "line": 1168,
+  "part": "Repair notices",
+  "text": "- **Stored learning could not be read** — stored data from another version could not be read, so that part of what was learned starts again from defaults. The integration keeps running.",
+  "hit": [
+   "defrost.py:STORE_VERSION"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 57,
+  "set": "near",
+  "aud": "dev",
+  "weight": 1,
+  "sha": "d031a145ef",
+  "subject": "Merge pull request #5046 from tvofi/dependabot/github_actions/actions-4e36d4bde6",
+  "doc": "tools/policy/fixtures/policy-rot/required-contexts.md",
+  "line": 8,
+  "part": "Rot fixture: required-contexts",
+  "text": "The merge boundary is guarded by 18 required status checks. `record` is one of `main-protect`'s 18 required contexts. `hassfest` was the one member of the 18-context required set that had none.",
+  "hit": [
+   "hassfest.yml:hassfest"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 58,
+  "set": "near",
+  "aud": "dev",
+  "weight": 21,
+  "sha": "39655b098a",
+  "subject": "Merge pull request #4859 from tvofi/fix/r12-seam-plant-laws",
+  "doc": "tools/policy/fixtures/policy-rot/prepr/raise/recorded/f2b98c1df.md",
+  "line": 3,
+  "part": "Raise justification",
+  "text": "Mandate 6175172275 (#201, scope `all`, until 2026-10-28T18:14Z), read from `dev/programme/HANDOVER.md`; the approver reads it and any revocation from the API at use. One row stays raised in `tests/structure_budgets.json`: `seam_cut_total` +6 (708 -> 714). The other two rows this branch raised are paid and now sit under `origin/main`'s: `class_excess_loc` 18268 -> 18244 and `max_class_loc` 8514 -> 8480. What remains is the feature itself: the cycle takes the restart advice once (`_insight_view` hands the coordinator to `model_restart_advice`, the design's holder), so the advisor's reads of the learner's ring, scale and accuracy now cross from the views seam, and the envelope grade reads the learner's sample count to know whether it has converged.",
+  "hit": [
+   "structure_budgets.json:class_excess_loc",
+   "structure_budgets.json:max_class_loc"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 59,
+  "set": "far",
+  "aud": "dev",
+  "weight": 62,
+  "sha": "c2f41ca8ac",
+  "subject": "Merge pull request #4838 from tvofi/fix/r12-owner-class-ratchet-verdict",
+  "doc": "dev/README.md",
+  "line": 376,
+  "part": "Its components",
+  "text": "| cloud_relay.sh pass | runs | bus.sh | `tools/audit/seat/cloud_relay.sh`: `bash \"$HERE/bus.sh\" push-verdict` |",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 60,
+  "set": "far",
+  "aud": "dev",
+  "weight": 13,
+  "sha": "8ce61c0af3",
+  "subject": "Merge pull request #4958 from tvofi/fix/r12-survivors-all",
+  "doc": "dev/governance/dimensions/D1.md",
+  "line": 52,
+  "part": "Method",
+  "text": "5. **Guards, waits.** Each handler of `enumerate.py d1-excepts`: logs once, sets `last_update_success`, recovers, hides no bug? Inject it. Each peer wait (pipe, child, lock): a live, silent peer (`silent_peer_waits.py`) must time it out, freeing its hold, unless the wait is its own idle state.",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 61,
+  "set": "near",
+  "aud": "dev",
+  "weight": 9,
+  "sha": "c9c5b96f4f",
+  "subject": "Merge pull request #4876 from tvofi/fix/r12-instr-untracked-task",
+  "doc": "tests/README.md",
+  "line": 166,
+  "part": "What the post-merge gate guarantees",
+  "text": "On a pull request, `closures` runs only when `closure-scope` says the diff can move a closure; a diff it judges `skip` — every changed file INERT — leaves the job **skipped**, not passed. Read that the way you read the mode line: a skipped `closures` means the table was **not checked on this PR at all**, and only the next full push to `main` re-derives and checks it. \"Every check success or skipped\" is a correct merge rule, because some jobs legitimately never run, and it is also how a clean-looking verification can be zero re-derivation work.",
+  "hit": [
+   "closures.json:closures"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 62,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "6d0241c58f",
+  "subject": "Merge pull request #4873 from tvofi/fix/r12-instr-stale-step-precision",
+  "doc": "docs/setup.md",
+  "line": 156,
+  "part": "Screen 2 · Optional sensors",
+  "text": "The pickers sit in three groups. **Room temperatures** (indoor, outdoor), **Solar forecast** (an irradiance sensor, or a free Open-Meteo forecast for a coordinate), and **Heat pump and tanks** — the on/off switch, floor-loop and tank probes, and the pump's mode, defrost, online and fault signals. The indoor temperature sensor is the one worth finding first: without it the optimizer trusts its own model of the room, which drifts over time.",
+  "hit": [
+   "n_stale_step_actuation.py:PLANT"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 63,
+  "set": "near",
+  "aud": "dev",
+  "weight": 11,
+  "sha": "e28cacf1a6",
+  "subject": "Merge pull request #4997 from tvofi/fix/r12-batch-k-r4",
+  "doc": "tools/policy/fixtures/policy-rot/prepr/raise/recorded/8f564875d.md",
+  "line": 3,
+  "part": "Raise justification",
+  "text": "Mandate 6175172275 (#201, scope `all`, until 2026-10-28T18:14Z), read from `dev/programme/HANDOVER.md`; the approver reads it and any revocation from the API at use. Rows raised in `tests/structure_budgets.json`: `class_excess_loc` +14 (now 18282 after main's -4), `max_class_loc` +4, `seam_cut_total` +6. What remains is the feature itself: `_insight_view` hands the coordinator to `model_restart_advice` once a cycle (the design's holder), which makes that adapter a charged helper (+10) and reads learning-owned state from the views seam; the class keeps four lines of `reasons`.",
+  "hit": [
+   "structure_budgets.json:class_excess_loc",
+   "structure_budgets.json:max_class_loc"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 64,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "4230235afb",
+  "subject": "Merge pull request #4899 from tvofi/fix/r12-owner-home-path",
+  "doc": "docs/automations.md",
+  "line": 158,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 65,
+  "set": "near",
+  "aud": "user",
+  "weight": 12,
+  "sha": "36b9541907",
+  "subject": "Merge pull request #5021 from tvofi/fix/r12-slow-device-v1134",
+  "doc": "README.md",
+  "line": 615,
+  "part": "How well it is doing, and what it has learned",
+  "text": "Disabled by default: Buffer Tank Temperature, Compressor Frequency Advisor, Compressor Starts, Cost Contract Comparison, Cost Monthly Peak Power, Cost Power Headroom, DHW Heavy Day Demand, DHW Mixed Water, DHW Temperature, Floor Heating Return Temperature, Heat-Curve Displace, Heat-Curve Effective Displace, Learning Finalize Debug Collection, Lower Floor Temperature, Measured Power, Slab Temperature (Estimated), Solar Surplus Forecast, Upper Floor Temperature, Valve Target Recommendation, Wood-Burn Night Advisor and Wood Cheaper Than Heat Pump.",
+  "hit": [
+   "published_plan.py:solved_payload",
+   "published_plan.py:solved_payload#compressor_starts",
+   "published_plan.py:unsolved_payload",
+   "published_plan.py:unsolved_payload#compressor_starts"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 66,
+  "set": "far",
+  "aud": "user",
+  "weight": 438,
+  "sha": "ca2ac50516",
+  "subject": "Merge pull request #4922 from tvofi/fix/r12-hotfix-1111",
+  "doc": "docs/setup.md",
+  "line": 151,
+  "part": "Screen 2 · Optional sensors",
+  "text": "![The optional-sensors screen: three groups — Room temperatures, Solar forecast, and Heat pump and tanks](img/setup/02-optional-sensors.png)",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 67,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "60032bc8eb",
+  "subject": "Merge pull request #4944 from tvofi/fix/r12-batch-tools-1",
+  "doc": "docs/automations.md",
+  "line": 158,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 68,
+  "set": "near",
+  "aud": "dev",
+  "weight": 2,
+  "sha": "d04c3bef18",
+  "subject": "v12.0.0: stamp Round 12",
+  "doc": "dev/governance/dimensions/D15.md",
+  "line": 21,
+  "part": "Method",
+  "text": "1. **Intake and version seam.** Unwrap `debug`; a row's `version` is its release. For a row without one (`integration_version` is the download's) run `PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/d15_restart_gaps.py --bundle B`; a cycle ran its last gap's `release=`, the newest `vX.Y.Z` tag before it; a tag after that gap leaves it unknown, never the older. Attribute each anomaly so and re-check it at the baseline; old-version-only is a non-finding, with evidence. A gap is downtime, not a lead, unless the integration ran through it. A real download whose replay half is empty because one entity id escapes the mask is a finding here.",
+  "hit": [
+   "manifest.json:version"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 69,
+  "set": "near",
+  "aud": "user",
+  "weight": 88,
+  "sha": "9b4f4fb45d",
+  "subject": "Merge pull request #4947 from tvofi/fix/r12-class-close-product-p2b",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "options.step.modbus_prefill.data_description.heat_pump_fault_entity",
+  "text": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
+  "hit": [
+   "fault_hold.py:holding",
+   "fault_hold.py:holding#CONF_HEAT_PUMP_FAULT_ENTITY"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 70,
+  "set": "near",
+  "aud": "dev",
+  "weight": 2,
+  "sha": "386216eff3",
+  "subject": "v11.3.4: stamp Combi tank physics, cold-house emitter learning, circulation planning, platinum typin",
+  "doc": "dev/governance/dimensions/D15.md",
+  "line": 21,
+  "part": "Method",
+  "text": "1. **Intake and version seam.** Unwrap `debug`; a row's `version` is its release. For a row without one (`integration_version` is the download's) run `PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/d15_restart_gaps.py --bundle B`; a cycle ran its last gap's `release=`, the newest `vX.Y.Z` tag before it; a tag after that gap leaves it unknown, never the older. Attribute each anomaly so and re-check it at the baseline; old-version-only is a non-finding, with evidence. A gap is downtime, not a lead, unless the integration ran through it. A real download whose replay half is empty because one entity id escapes the mask is a finding here.",
+  "hit": [
+   "manifest.json:version"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 71,
+  "set": "near",
+  "aud": "user",
+  "weight": 41,
+  "sha": "1ecef44c72",
+  "subject": "Merge pull request #4920 from tvofi/fix/r12-card-batch",
+  "doc": "README.md",
+  "line": 1108,
+  "part": "Troubleshooting",
+  "text": "The **DHW Temperature** sensor exposes `dhw_in_demand_window`, `dhw_next_window_in_hours` and `dhw_required_temperature`, so you can see exactly what the optimizer is being asked to deliver right now. It also exposes `dhw_cooling_rate`, `dhw_cooling_rate_learned`, `dhw_cooling_samples` and `dhw_hold_hours`. If the learned rate looks far too high, the tank sensor is probably seeing draws the model reads as standby loss; set the rate explicitly with `set_thermal_parameters` to reset the estimate.",
+  "hit": [
+   "sensor.py:ModelStatusSensor.extra_state_attributes",
+   "sensor.py:ModelStatusSensor.extra_state_attributes#dhw_cooling_rate",
+   "sensor.py:ModelStatusSensor.extra_state_attributes#dhw_cooling_rate_learned",
+   "sensor.py:ModelStatusSensor.extra_state_attributes#dhw_cooling_samples"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 72,
+  "set": "far",
+  "aud": "dev",
+  "weight": 136,
+  "sha": "0a62438dcd",
+  "subject": "Merge pull request #4972 from tvofi/fix/r12-seam-actuation-feedback-p2-r3",
+  "doc": "dev/governance/dimensions/D8.md",
+  "line": 53,
+  "part": "Reuse",
+  "text": "`tests/entities.py` (`collect`, `DATA`, `display_name`, `_honest_coordinator`), `tests/golden.py:_capture_coordinator`, `sensor.py` base classes.",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 73,
+  "set": "near",
+  "aud": "dev",
+  "weight": 17,
+  "sha": "d364197732",
+  "subject": "Merge pull request #5003 from tvofi/fix/r12-hotfix-batchk-m8",
+  "doc": "tools/policy/fixtures/policy-rot/prepr/raise/recorded/84e2aaf66.md",
+  "line": 3,
+  "part": "Raise justification",
+  "text": "Mandate 6175172275 (#201, scope `all`, until 2026-10-28T18:14Z), read from `dev/programme/HANDOVER.md`; the approver reads it and any revocation from the API at use. One row stays raised in `tests/structure_budgets.json`: `seam_cut_total` +6 (708 -> 714). The other two rows this branch raised are paid and now sit under `origin/main`'s: `class_excess_loc` 18268 -> 18244 and `max_class_loc` 8514 -> 8480. What remains is the feature itself: the cycle takes the restart advice once (`_insight_view` hands the coordinator to `model_restart_advice`, the design's holder), so the advisor's reads of the learner's ring, scale and accuracy now cross from the views seam, and the envelope grade reads the learner's sample count to know whether it has converged.",
+  "hit": [
+   "structure_budgets.json:class_excess_loc",
+   "structure_budgets.json:max_class_loc"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 74,
+  "set": "far",
+  "aud": "user",
+  "weight": 1379,
+  "sha": "369dd17db7",
+  "subject": "Merge pull request #4970 from tvofi/fix/r12-batch-m-r2",
+  "doc": "docs/configuration.md",
+  "line": 140,
+  "part": "The Quick setup screen",
+  "text": "| Wood tank bottom sensor (optional) | none | See the top sensor. Alone it gives no remaining-energy estimate. |",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 75,
+  "set": "near",
+  "aud": "dev",
+  "weight": 1,
+  "sha": "fcaf976167",
+  "subject": "Merge pull request #4905 from tvofi/fix/r12-fix-plant-shape-f",
+  "doc": "dev/audit/README.md",
+  "line": 241,
+  "part": "What to reuse, and what will trip you",
+  "text": "| Challengers and null control | `tests/optimality.py` (`setup`, `evaluate`, `mock.patch.object`), `tests/backtest.py:score`, `tests/profiles.py` | price profiles `winter_typical`, `winter_extreme`, `summer_typical`, `summer_negative`, `shoulder`, `winter_narrow`, `winter_moderate`, `flat`; weather `winter_cold`, `winter_mild`, `summer_warm`, `summer_cool`, `shoulder` |",
+  "hit": [
+   "heatpump-optimizer-card.js:evaluate"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 76,
+  "set": "near",
+  "aud": "dev",
+  "weight": 19,
+  "sha": "29be5a7849",
+  "subject": "Merge pull request #4843 from tvofi/fix/r12-seam-learners-admission",
+  "doc": "dev/governance/rules/gate-scoping.md",
+  "line": 48,
+  "part": "Never run a full `tests/derive_closures.sh` off Linux",
+  "text": "Only `--single` passes `--partial`, whose `if partial:` branch in `closure.py` keeps the files only Linux `strace` saw; the full path **replaces** the Linux recordings (`card_drift.mjs` measured **66 scripts → 6**). Off Linux 6b leaves scoped recordings to CI's `closures` and `closures-autofix`; `PREPR_RECORD_CLOSURES=1` records them for a first-green head. Node lanes record on Darwin via `node --import tests/node_fs_trace.mjs`.",
+  "hit": [
+   "closures.json:closures"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 77,
+  "set": "far",
+  "aud": "dev",
+  "weight": 97,
+  "sha": "7b883d274f",
+  "subject": "Merge pull request #5053 from tvofi/fix/r13-ci-time-2",
+  "doc": "dev/audit/README.md",
+  "line": 201,
+  "part": "What to reuse, and what will trip you",
+  "text": "- `golden.py`, `env_drift.py`, `closure.py`, `frontend.py`, `manual_plan.py`, `stress.py` and `structure.py` have `__main__` guards. `entities.py`, `features.py`, `rolling.py`, `backtest.py` and `optimality.py` run every check at import and `sys.exit`.",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 78,
+  "set": "near",
+  "aud": "dev",
+  "weight": 13,
+  "sha": "dfbf802919",
+  "subject": "Merge pull request #5030 from tvofi/fix/r12-main-repair",
+  "doc": "dev/governance/rules/gate-scoping.md",
+  "line": 48,
+  "part": "Never run a full `tests/derive_closures.sh` off Linux",
+  "text": "`--partial` is default (`--single`, `--scripts-from`, `--cases`; full arms clear it), keeping files Linux `strace` saw; the full path **replaces** Linux recordings (`card_drift.mjs` measured **66 scripts → 6**). Off Linux 6b leaves scoped recordings to CI's `closures` and `closures-autofix`; `PREPR_RECORD_CLOSURES=1` records them for a first-green head. Node lanes record on Darwin via `node --import tests/node_fs_trace.mjs`.",
+  "hit": [
+   "closures.json:closures"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 79,
+  "set": "far",
+  "aud": "user",
+  "weight": 1353,
+  "sha": "0028090ae3",
+  "subject": "Merge pull request #4966 from tvofi/fix/r12-move-m8-learner-state-ready",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "options.step.grid.data_description.peak_tariff_enabled",
+  "text": "Adds your grid company's monthly power-peak fee to the objective, so flattening peaks is worth actual money.",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 80,
+  "set": "far",
+  "aud": "user",
+  "weight": 11,
+  "sha": "4230235afb",
+  "subject": "Merge pull request #4899 from tvofi/fix/r12-owner-home-path",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "config.step.user.data_description.name",
+  "text": "The title of this entry under Devices & services. Entity display names use this entry's title (default Heat Pump Optimizer); use distinct titles when adding multiple entries (Home Assistant appends _2 to a second entry's entity IDs).",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 81,
+  "set": "near",
+  "aud": "dev",
+  "weight": 8,
+  "sha": "8d240c4ff5",
+  "subject": "Merge pull request #5025 from tvofi/fix/r12-main-green3",
+  "doc": "tests/README.md",
+  "line": 159,
+  "part": "What the post-merge gate guarantees",
+  "text": "On a pull request, `closures` runs unconditionally (`if: ${{ !cancelled() }}`); on a `skip` diff (all changed files INERT and unrecorded), its `Fast arm` step re-derives `tests/closure.py affected` and reports `success` without re-deriving the table — so `skip` means the table was **not checked on this PR**, only on a non-skip run or full push to `main`.",
+  "hit": [
+   "closures.json:closures"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 82,
+  "set": "near",
+  "aud": "user",
+  "weight": 10,
+  "sha": "159f55750b",
+  "subject": "Merge pull request #4973 from tvofi/fix/r12-owner-card-modules-r2",
+  "doc": "docs/dashboard-card.md",
+  "line": 456,
+  "part": "Panning and zooming the plan window",
+  "text": "It is **forward-only over the plan**. There is no history of past plans to scroll back into: both plan sensors keep their `forecast` attribute out of the recorder, so nothing stores what an earlier plan said. The window therefore stays between now and the end of the plan, and zooming out stops at the plan's real extent rather than at the configured plot width — past the optimizer's horizon there is empty chart, not more plan. The reset button returns to the window the card was configured for.",
+  "hit": [
+   "heatpump-optimizer-card.js:forecast"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 83,
+  "set": "near",
+  "aud": "user",
+  "weight": 240,
+  "sha": "2ac50c3b08",
+  "subject": "Merge pull request #5023 from tvofi/fix/r12-batch-qag-r9-v1135",
+  "doc": "docs/setup.md",
+  "line": 172,
+  "part": "The choice: how to finish",
+  "text": "After the opening screens the flow asks **Finish setup now?**, a menu with up to five answers. Quick setup and both AI setup assistant entries appear only until the house has been described, and the AI Task entry appears only when an AI Task entity can generate data:",
+  "hit": [
+   "assistant_flow.py:ConfigAssistantMixin.async_step_assistant_setup",
+   "assistant_flow.py:OptionsAssistantMixin._render_assistant_review",
+   "assistant_flow.py:OptionsAssistantMixin._submit_assistant_review",
+   "config_flow.py:HeatPumpOptimizerConfigFlow.async_step_quick_setup",
+   "config_flow.py:HeatPumpOptimizerConfigFlow.async_step_quick_setup#quick_setup",
+   "services.py:handle_suggest_settings"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 84,
+  "set": "near",
+  "aud": "dev",
+  "weight": 1,
+  "sha": "7755b3d4c4",
+  "subject": "Merge pull request #4831 from tvofi/fix/r12-owner-operation-symbols",
+  "doc": "tools/audit/seat/instruments/owner_only.py.md",
+  "line": 19,
+  "part": "`owner_only.py`",
+  "text": "- **`probe --private-root <dir>`** exits 0 only when the running account can read no owner identity directory or deploy key, gets no password from `git credential fill`, holds no agent socket, private key or credential-named variable (`CREDENTIAL_WORD`; the one model credential `launch` recorded in `probe.json` apart, and `CLAUDE_CODE_MESSAGING_TOKEN` by its full name, `MESSAGING_TOKEN`: the Claude Code CLI sets it in every shell it starts and it reaches only local sessions on this machine, never GitHub; every near miss stays refused), reaches no logged-in `gh`, resolves `gh` to the seat shim in its owner-only mode, has a private root of mode 700 outside every work tree, and is no cloud session. It refuses an owner path that does not exist, and every question left unanswered: each of the three commands it runs passes only on that command's stated no (git: exit 128 naming no repository, o",
+  "hit": [
+   "product_reads.py:launch"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 85,
+  "set": "near",
+  "aud": "dev",
+  "weight": 16,
+  "sha": "b3809bfe1a",
+  "subject": "Merge pull request #4845 from tvofi/fix/r12-seam-learners-dhw",
+  "doc": "tools/policy/fixtures/policy-rot/prepr/raise/recorded/84e2aaf66.md",
+  "line": 3,
+  "part": "Raise justification",
+  "text": "Mandate 6175172275 (#201, scope `all`, until 2026-10-28T18:14Z), read from `dev/programme/HANDOVER.md`; the approver reads it and any revocation from the API at use. One row stays raised in `tests/structure_budgets.json`: `seam_cut_total` +6 (708 -> 714). The other two rows this branch raised are paid and now sit under `origin/main`'s: `class_excess_loc` 18268 -> 18244 and `max_class_loc` 8514 -> 8480. What remains is the feature itself: the cycle takes the restart advice once (`_insight_view` hands the coordinator to `model_restart_advice`, the design's holder), so the advisor's reads of the learner's ring, scale and accuracy now cross from the views seam, and the envelope grade reads the learner's sample count to know whether it has converged.",
+  "hit": [
+   "structure_budgets.json:class_excess_loc",
+   "structure_budgets.json:max_class_loc",
+   "structure_budgets.json:seam_cut_total"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 86,
+  "set": "near",
+  "aud": "user",
+  "weight": 600,
+  "sha": "0cb9e028e7",
+  "subject": "Merge pull request #5017 from tvofi/fix/r12-batch-p-r8",
+  "doc": "docs/dashboard-card.md",
+  "line": 146,
+  "part": "Heat price",
+  "text": "Two series start hidden, plus a third when a second heat source has a cost: **Heat price, heating**, **Heat price, hot water**, and **Heat price, second source** (keys `heat_space`, `heat_dhw`, and `heat_source`). Each is the electricity price the plan priced a step at divided by the COP the plan expects for that step, so it reads in your currency per kWh of heat, on the same axis as the electricity price. Turn one on with its chip, or with `series` in the config. The COP is the one the plan itself prices with, whichever COP source you configured (the nameplate curve, a performance map, the learned scale), at the start of the step: behind a mixing valve it reads the planned tank temperature as the flow. Where *Heat pump COP loss at max power* is set, the COP carries that part-load loss at the step's planned draw, space heating and hot water together where both run, and never falls below ",
+  "hit": [
+   "config_flow.py:_OPTION_FIELDS[thermal_model]"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 87,
+  "set": "near",
+  "aud": "user",
+  "weight": 135,
+  "sha": "0f2e930cbd",
+  "subject": "Merge pull request #4860 from tvofi/fix/r12-seam-services-repairs",
+  "doc": "docs/configuration.md",
+  "line": 462,
+  "part": "Comfort and temperatures",
+  "text": "| Day starts at | 07 | 00–23 | Hour the daytime temperature takes over. |",
+  "hit": [
+   "services.py:SERVICE_SCHEMA_APPLY_SCHEDULE[day_start_hour]",
+   "services.py:SERVICE_SCHEMA_SIMULATE_PLAN[day_start_hour]"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 88,
+  "set": "near",
+  "aud": "dev",
+  "weight": 11,
+  "sha": "d61fb33c08",
+  "subject": "Merge pull request #4835 from tvofi/fix/r12-owner-physics-oracles",
+  "doc": "tests/README.md",
+  "line": 173,
+  "part": "What the post-merge gate guarantees",
+  "text": "`closures` runs beside the gate on a full push to `main`: it re-derives every closure from real instrumented runs and fails if `tests/closures.json` misses anything a run actually touched (`closure.py check`). A closure that lists *more* than a run touched only costs time and is reported rather than failed. So the closures cannot silently drift out of date behind a refactor; the run that would have caught the drift is the same run that reports it.",
+  "hit": [
+   "closures.json:closures"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 89,
+  "set": "near",
+  "aud": "dev",
+  "weight": 21,
+  "sha": "d4a8d0ed03",
+  "subject": "Merge pull request #4866 from tvofi/fix/r12-eval-r-workflows",
+  "doc": "tests/README.md",
+  "line": 140,
+  "part": "Adding a test script",
+  "text": "A new runnable script in `tests/` has no closure until one is recorded, and an unclosed script makes the gate above refuse to scope — silently, on every PR, with only a line in the run log. The `closures` job on main therefore **fails** when a selectable script went unrecorded: the omission costs one red main run instead of weeks of quiet full gates. Record it with the `--single` form above and commit the script and `tests/closures.json` together; the full arm derives its recording set from the tree (`lane-plan --all-scripts`, round-9 C1), so no lane entry is owed. (`golden.py` and `env_drift.py` get their cheap recorded arguments automatically; `card.mjs` and `card_drift.mjs` record through `strace` on Linux or `--import` on Darwin.)",
+  "hit": [
+   "closures.json:closures"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 90,
+  "set": "near",
+  "aud": "dev",
+  "weight": 6,
+  "sha": "112bd310b5",
+  "subject": "Merge pull request #5037 from tvofi/policy/r13-finder-full-universe",
+  "doc": "tools/audit/seat/instruments/owed_unactioned.py.md",
+  "line": 3,
+  "part": "`owed_unactioned.py`",
+  "text": "- `owed_unactioned.py` — says which tick owed lines have outlived a sweep with no live acknowledgement (dev/audit/rca/R10-RCA-OWED-UNACTIONED.md). It reads the board's whole owed family (`-> OWED…`, `REVIEW OWED:`, `DISPATCH:`, `OWNER FLAG:`, `DESIGN-BUILD:`, `DESIGN-REVIEW OWED:` (dispatch the design reviewer), `UNDISPATCHED:` (dispatch the group), `MERGE-READY:`, `BLOCKED-UNFIXED:`, `APPROVAL-OWED:` (queue the PR for the train, which posts the approval), `UNLEVELLED:` (read the state by hand), `REVIEW STALLED:` (re-fire the reviewer)), keys each line on its topic or `#<pr>` (a verdict level's head8 is its id, so a new head re-raises), and counts in `--state` the boards each key has stood on. A key standing `--after` (2) sweeps is UNACTIONED unless an `--acks` file holds a live `OWED-ACK <UTC> <key> <id> [ttl=<h>] <reason>` whose id prefixes a sha the key carries now (7+ characters, or ",
+  "hit": [
+   "check-wave-script.mjs:REVIEW"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 91,
+  "set": "near",
+  "aud": "dev",
+  "weight": 1,
+  "sha": "f287883706",
+  "subject": "Merge pull request #5043 from tvofi/ci/r13-ci-time-1",
+  "doc": "tools/audit/seat/instruments/session_yield.py.md",
+  "line": 16,
+  "part": "`session_yield.py`",
+  "text": "A refusal is an attributed non-zero exit (Claude `Bash` or Antigravity `run_command` / `CORTEX_STEP_TYPE_RUN_COMMAND`) or a hook denial (`PreToolUse:`, `BeforeTool:`, `agy_hook_bridge:`), never a wording; `usage`, `crash`, `not-run`, `killed`, `deferred`, `unread`, `masked` and `marked at exit 0` are scope rows beside it, each counted. Antigravity edits (`replace_file_content`, `write_to_file`, etc.) resolve `outcome=fix`, and successful `view_file` reads of tracked rules count as rule loads. `--cloud-telemetry` and `--cloud-repo` load strictly validated count-only `yield.json` records published by `token_ledger.py publish-cloud` (no refusal line text, commands, or workflow names), emitting `refusal-count` lines when present. A class given no directory (or an absent `--agy-brain` / `cloud-telemetry` ref) prints `NO-READ`, never 0. `--self-test` verifies Claude, Antigravity, and cloud cou",
+  "hit": [
+   "mutation_table.py:killed"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 92,
+  "set": "near",
+  "aud": "dev",
+  "weight": 4,
+  "sha": "ae18a63e4d",
+  "subject": "Merge pull request #4987 from tvofi/fix/r12-hotfix-runner-calibrated-limits-and-redos",
+  "doc": "tools/audit/seat/instruments/round_metrics.py.md",
+  "line": 12,
+  "part": "`round_metrics.py`",
+  "text": "`--since ISO [--until ISO]` reads any other window. A round whose opening tag `v<N-1>.0.0` does not exist prints `round <N> unread`. `closure_slip` and `unexamined` are a round's reads: under `--since` each prints `unread`. `closure_slip` reads the forecast closure of every `PLAN.html` page on the round's state ref `handoff/audit-r<N>-plan` after its register, as the producer cached it in `plans.json` (the ref is deleted at branch cleanup, the cache is not), against `closure_slip_ceiling` in `dev/audit/config/objective.json`. It reads one sample a day (each day's last page, days counted from the register) and prints the samples and pages beside it: summing the later moves of every page makes it a function of how often the page is committed (round 10's history reads 2.57 days per day over all 563 forecast pages and 1.27 over its 15 daily samples), and only a fixed cadence compares rounds.",
+  "hit": [
+   "tests.yml:coverage"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 93,
+  "set": "far",
+  "aud": "dev",
+  "weight": 56,
+  "sha": "6502411cdb",
+  "subject": "Merge pull request #4834 from tvofi/fix/r12-instr-ref-privacy-attrib",
+  "doc": "dev/governance/roles/orchestrator.md",
+  "line": 207,
+  "part": "9. The record, and the one living handover",
+  "text": "- **Self-scanning:** citing an issue as evidence in a scanned plan hides it from `grep` checks; measure from a fixed baseline (lower bound).",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 94,
+  "set": "near",
+  "aud": "dev",
+  "weight": 2,
+  "sha": "0e6d4a5b3d",
+  "subject": "v11.0.9: stamp Price handling, setup checks, repair notices and corrected texts",
+  "doc": "dev/governance/dimensions/D15.md",
+  "line": 21,
+  "part": "Method",
+  "text": "1. **Intake and version seam.** Unwrap `debug`; a row's `version` is its release. For a row without one (`integration_version` is the download's) run `PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/d15_restart_gaps.py --bundle B`; a cycle ran its last gap's `release=`, the newest `vX.Y.Z` tag before it; a tag after that gap leaves it unknown, never the older. Attribute each anomaly so and re-check it at the baseline; old-version-only is a non-finding, with evidence. A gap is downtime, not a lead, unless the integration ran through it. A real download whose replay half is empty because one entity id escapes the mask is a finding here.",
+  "hit": [
+   "manifest.json:version"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 95,
+  "set": "near",
+  "aud": "user",
+  "weight": 84,
+  "sha": "faa612efff",
+  "subject": "Merge pull request #4964 from tvofi/fix/r12-batch-l",
+  "doc": "docs/configuration.md",
+  "line": 312,
+  "part": "6 · Hot water — Domestic hot water (DHW) configuration",
+  "text": "| Tank heat loss (learned) | 0.3 °C/h | 0.05–3.0 | As on [Hot water tank and inlet](#hot-water-tank-and-inlet). |",
+  "hit": [
+   "optimizer.py:HeatPumpOptimizer._optimize_with_dhw",
+   "optimizer.py:HeatPumpOptimizer._optimize_with_dhw#dhw_cooling_rate"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 96,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "959b258ff4",
+  "subject": "Merge pull request #4898 from tvofi/handoff/selftest-absorb",
+  "doc": "docs/automations.md",
+  "line": 158,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 97,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "4d5b96bb01",
+  "subject": "Merge pull request #4960 from tvofi/handoff/selftest-absorb",
+  "doc": "docs/automations.md",
+  "line": 158,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 98,
+  "set": "far",
+  "aud": "dev",
+  "weight": 290,
+  "sha": "5058e9d108",
+  "subject": "Merge pull request #4945 from tvofi/fix/r12-batch-tools-2",
+  "doc": "tools/audit/archscore/ABOUT.md",
+  "line": 616,
+  "part": "What the round-12 recalibration moved (C26 to C29)",
+  "text": "| 65 | `coordinator_private_reach` | 57's edit on functions that read privates: the role engine of `tests/structure.py` does not follow the bound name |",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 99,
+  "set": "near",
+  "aud": "user",
+  "weight": 204,
+  "sha": "2140b12f6a",
+  "subject": "Merge pull request #4919 from tvofi/fix/r12-batch-c",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "issues.scenario_external_offer.fix_flow.step.confirm.data_description.scenario_currency_factor",
+  "text": "Multiplier from the scenario entity's currency to {currency} (e.g. EUR to SEK).",
+  "hit": [
+   "config_flow.py:_OPTION_FIELDS[scenario_savings]",
+   "scenario_offer.py:validate_scenario_input"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 100,
+  "set": "far",
+  "aud": "dev",
+  "weight": 144,
+  "sha": "f9d635d981",
+  "subject": "Merge pull request #4897 from tvofi/fix/r12-seam-store",
+  "doc": "dev/governance/dimensions/D13.md",
+  "line": 31,
+  "part": "Required outputs",
+  "text": "3. **Block classes, three ways.** Every `blocked` verdict by the class in `web-fix-wave.js`'s `VERDICT_CLASSES`, then bucketed engineering / record-and-body / orchestration; the bucketing is yours, stated in the harness header. A class the grammar does not have is its own row.",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 101,
+  "set": "far",
+  "aud": "user",
+  "weight": 606,
+  "sha": "0bba755927",
+  "subject": "Merge pull request #4937 from tvofi/fix/r12-batch-outside",
+  "doc": "docs/configuration.md",
+  "line": 170,
+  "part": "The Pre-fill from a heat pump device screen",
+  "text": "| Actual frequency sensor (recommended for control) | read from the device | Suggested only while the slot is empty. |",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 102,
+  "set": "near",
+  "aud": "user",
+  "weight": 6,
+  "sha": "9b111749ab",
+  "subject": "Merge pull request #5048 from tvofi/deps/r13-ha-types-3",
+  "doc": "docs/automations.md",
+  "line": 160,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 103,
+  "set": "far",
+  "aud": "user",
+  "weight": 542,
+  "sha": "2b1b3b2912",
+  "subject": "Merge pull request #4908 from tvofi/fix/r12-fix-plant-shape-f-p2",
+  "doc": "docs/configuration.md",
+  "line": 490,
+  "part": "Hot water",
+  "text": "| Only plan hot water for set times | on | on/off | Off keeps the tank hot around the clock, which costs noticeably more. |",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 104,
+  "set": "far",
+  "aud": "user",
+  "weight": 32,
+  "sha": "1f2437be8c",
+  "subject": "Merge pull request #4965 from tvofi/fix/r12-batch-docs-8",
+  "doc": "docs/configuration.md",
+  "line": 1860,
+  "part": "Services",
+  "text": "| `clear_manual_plan` | `entry_id` | optional |",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 105,
+  "set": "near",
+  "aud": "user",
+  "weight": 57,
+  "sha": "0028090ae3",
+  "subject": "Merge pull request #4966 from tvofi/fix/r12-move-m8-learner-state-ready",
+  "doc": "docs/how-it-works.md",
+  "line": 1501,
+  "part": "The rest of the learners",
+  "text": "| Comfort weight (opt-in) | Your own temperature overrides | Moves slowly, needs consistent evidence, own sensor and reset button |",
+  "hit": [
+   "coordinator.py:HeatPumpOptimizerCoordinator._learning_view",
+   "coordinator.py:HeatPumpOptimizerCoordinator._learning_view#comfort_weight"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 106,
+  "set": "near",
+  "aud": "dev",
+  "weight": 6,
+  "sha": "f9d635d981",
+  "subject": "Merge pull request #4897 from tvofi/fix/r12-seam-store",
+  "doc": "tools/policy/fixtures/policy-rot/prepr/raise/recorded/84e2aaf66.md",
+  "line": 3,
+  "part": "Raise justification",
+  "text": "Mandate 6175172275 (#201, scope `all`, until 2026-10-28T18:14Z), read from `dev/programme/HANDOVER.md`; the approver reads it and any revocation from the API at use. One row stays raised in `tests/structure_budgets.json`: `seam_cut_total` +6 (708 -> 714). The other two rows this branch raised are paid and now sit under `origin/main`'s: `class_excess_loc` 18268 -> 18244 and `max_class_loc` 8514 -> 8480. What remains is the feature itself: the cycle takes the restart advice once (`_insight_view` hands the coordinator to `model_restart_advice`, the design's holder), so the advisor's reads of the learner's ring, scale and accuracy now cross from the views seam, and the envelope grade reads the learner's sample count to know whether it has converged.",
+  "hit": [
+   "structure_budgets.json:class_excess_loc"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 107,
+  "set": "near",
+  "aud": "user",
+  "weight": 249,
+  "sha": "4c8394524d",
+  "subject": "Merge pull request #4918 from tvofi/fix/r12-fix-config-validation",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "line": 0,
+  "part": "options.step.solar_pv.data_description.pv_forecast_entities",
+  "text": "Optional. Up to 8 sensors whose attributes carry a production forecast series (such as forecast, detailedForecast, detailedHourly or watts). Covered 15-minute steps replace the built-in irradiance forecast without applying system efficiency or snow damping; uncovered, missing or stale steps (older than 1440 min) fall back to the model. House solar gain still uses your weather entity or Open-Meteo irradiance.",
+  "hit": [
+   "config_flow.py:_pv_forecast_errors",
+   "config_flow.py:_pv_forecast_errors#CONF_PV_FORECAST_ENTITIES"
+  ],
+  "grain": "FSN"
+ },
+ {
+  "n": 108,
+  "set": "near",
+  "aud": "user",
+  "weight": 88,
+  "sha": "b91f022aa3",
+  "subject": "Merge pull request #4852 from tvofi/fix/r12-seam-plant-shape",
+  "doc": "docs/dashboard-card.md",
+  "line": 452,
+  "part": "Panning and zooming the plan window",
+  "text": "Panning **back** through now is different: that is the recorded past, not the plan's, and the card does scroll back into it — up to 48 hours. Left of the \"now\" marker you see what actually happened, drawn to look like the plan: the measured indoor, lower-floor, outdoor and tank temperatures, the spot price and the solar irradiance ride the same series their forecasts occupy right of it, on the plan's own 15-minute steps, in the same style and on the same axes. A recorded value holds until the sensor next changes, so a stable stretch is a continuous line rather than a gap; the line breaks only where a sensor was unavailable for at least a whole step. The heating slots draw from the action sensor's `power_kw`, each step the average of what was commanded across it: on the hot-water series while the pump was in hot-water mode, on the space-heating series in every other heating mode. The Hot ",
+  "hit": [
+   "config_flow.py:_SAVES[hot_water]"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 109,
+  "set": "near",
+  "aud": "dev",
+  "weight": 9,
+  "sha": "c5f7feb5d6",
+  "subject": "Merge pull request #4870 from tvofi/fix/r12-class-r11-residue",
+  "doc": "tests/README.md",
+  "line": 126,
+  "part": "Adding a test script",
+  "text": "A new runnable script in `tests/` has no closure until one is recorded, and an unclosed script makes the gate above refuse to scope — silently, on every PR, with only a line in the run log. The `closures` job on main therefore **fails** when a selectable script went unrecorded: the omission costs one red main run instead of weeks of quiet full gates. Record it with the `--single` form above and commit the script and `tests/closures.json` together; the full arm derives its recording set from the tree (`lane-plan --all-scripts`, round-9 C1), so no lane entry is owed. (`golden.py` and `env_drift.py` get their cheap recorded arguments automatically; `card.mjs` and `card_drift.mjs` record through `strace` on Linux or `--import` on Darwin.)",
+  "hit": [
+   "closures.json:closures"
+  ],
+  "grain": "FSCN"
+ },
+ {
+  "n": 110,
+  "set": "far",
+  "aud": "dev",
+  "weight": 203,
+  "sha": "9021428bab",
+  "subject": "Merge pull request #4952 from tvofi/fix/r12-d2-combi-v1133-pr",
+  "doc": "dev/governance/dimensions/D0.md",
+  "line": 42,
+  "part": "Method",
+  "text": "5. **Null control**: the same race at `profiles.prices(\"flat\")`. A gap that survives flat prices is not price optimality; name what it is. A real finding that is out of dimension is carried per `finding-propagation.md`.",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 111,
+  "set": "far",
+  "aud": "user",
+  "weight": 2,
+  "sha": "9fdad610b6",
+  "subject": "Merge pull request #5039 from tvofi/fix/r13-wave-check-bridge",
+  "doc": "docs/configuration.md",
+  "line": 2014,
+  "part": "Services",
+  "text": "**`set_boost`** starts, extends or stops one boost; the dashboard card's boost row calls it. `channel` (required) is `dhw` for hot water or `space` for space heating. `duration` starts a boost of that many minutes, `extend` adds minutes to the running one, and a call naming neither starts the switch's two hours; the two fields cannot be given together. Both lengths run from 15 minutes to 8 hours, and an extension never takes a boost past 8 hours from its start. `active` set to false stops the boost. A hot-water boost that targets an entry with no tank is refused before anything is written. `block` set to true blocks instead: with `channel` `all` (accepted only with `block`) it blocks space heating, cooling and hot water for `duration` minutes, `extend` adds to it and `active` false clears it, as the card's block panel does; a single channel's block takes no length and is its switch's two",
+  "hit": [],
+  "grain": "F"
+ },
+ {
+  "n": 112,
+  "set": "near",
+  "aud": "user",
+  "weight": 1,
+  "sha": "2362d358c0",
+  "subject": "Merge pull request #5059 from tvofi/handoff/selftest-absorb",
+  "doc": "docs/automations.md",
+  "line": 160,
+  "part": "Events: what the optimizer tells you",
+  "text": "| `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |",
+  "hit": [
+   "selftest_closures.json:steps"
+  ],
+  "grain": "FSCN"
+ }
+]

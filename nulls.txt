@@ -1,0 +1,7 @@
+comment only: files 4, facts 0 {'user F': 1565, 'user S': 0, 'user N': 0, 'user C': 0, 'dev F': 77, 'dev S': 0, 'dev N': 0, 'dev C': 0}
+formatting only: files 4, facts 0 {'user F': 1565, 'user S': 0, 'user N': 0, 'user C': 0, 'dev F': 77, 'dev S': 0, 'dev N': 0, 'dev C': 0}
+moved ['_duty_floor', '_realize_draw', '_realize_joint', '_engaged', '_charge_runs', '_first_solve_branches', '_descent_pair', '_descend']
+pure move: files 2, facts 0 {'user F': 51, 'user S': 0, 'user N': 0, 'user C': 0, 'dev F': 17, 'dev S': 0, 'dev N': 0, 'dev C': 0}
+tests only: files 12, facts 12 {'user F': 4, 'user S': 0, 'user N': 0, 'user C': 0, 'dev F': 78, 'dev S': 0, 'dev N': 0, 'dev C': 0}
+default changed True
+one default changed (positive): files 1, facts 1 {'user F': 1316, 'user S': 2, 'user N': 2, 'user C': 2, 'dev F': 13, 'dev S': 0, 'dev N': 0, 'dev C': 0}

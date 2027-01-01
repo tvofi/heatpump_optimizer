@@ -1,0 +1,132 @@
+[
+ {
+  "n": 1,
+  "verdict": "real",
+  "why2": "The thermal_model description keeps the sentence while the two-zone fields moved to the thermal_model_zones step at custom_components/heatpump_optimizer/strings.json:1 (options.step.thermal_model now holds only the seven core fields)."
+ },
+ {
+  "n": 2,
+  "verdict": "real",
+  "why2": "README.md:611 still lists the two-zone split under Thermal model (expert), but after the merge two_zone_mode and the zone fields are only on options.step.thermal_model_zones in custom_components/heatpump_optimizer/strings.json:1."
+ },
+ {
+  "n": 3,
+  "verdict": "real",
+  "why2": "README.md:968 says tap-hot water goes into the floor and the plan can seldom serve both, but the merge plans a combi store as hot water on top and heating water below (docs/configuration.md:1357) and removed the matching notice (custom_components/heatpump_optimizer/mixing_valve.py:150 at the parent)."
+ },
+ {
+  "n": 4,
+  "verdict": "real",
+  "why2": "custom_components/heatpump_optimizer/off_restore.py:360 (async_cycle) now retries an armed restore every cycle while the mode is Off, so a failed write no longer waits for the next off or unload as docs/heat-curve.md says."
+ },
+ {
+  "n": 5,
+  "verdict": "older",
+  "why2": "Before the merge the pump arbiter already registered a space set-point restore on unload besides the heat curve (custom_components/heatpump_optimizer/pump_arbiter.py:2344 at the parent), so the heat curve was not the only exception at README.md:379."
+ },
+ {
+  "n": 6,
+  "verdict": "real",
+  "why2": "The Hot water page now has eight settings (options.step.hot_water, custom_components/heatpump_optimizer/strings.json:1), so docs/configuration.md:242 is wrong that the eleven setup fields plus twelve more appear there."
+ },
+ {
+  "n": 7,
+  "verdict": "real",
+  "why2": "options.step.entities now has nine fields besides after_save (custom_components/heatpump_optimizer/strings.json:1), not the 22 that docs/configuration.md claims for Sensors and entities."
+ },
+ {
+  "n": 8,
+  "verdict": "real",
+  "why2": "The first screen now holds only name and credentials and the optional sensors are on a separate user_sensors step (custom_components/heatpump_optimizer/config_flow.py:1115), so 'on this page' at README.md:281 is wrong."
+ },
+ {
+  "n": 9,
+  "verdict": "real",
+  "why2": "The advanced menu grew from 7 to 15 entries beside 6 first-menu pages (options.step.advanced, custom_components/heatpump_optimizer/strings.json:1), so README.md:593's 13 pages is wrong."
+ },
+ {
+  "n": 10,
+  "verdict": "real",
+  "why2": "The merge removed step_legacy_two_zone, and custom_components/heatpump_optimizer/zone_physics.py:986 now steps every house through the zone-group engine, so docs/architecture.md:246 names a step that no longer exists."
+ },
+ {
+  "n": 11,
+  "verdict": "real",
+  "why2": "check now runs tests/mutation_table.py on Track B heads (tools/audit/seat/batch_build.py:916), which is a job in the plan it lists, contradicting tools/audit/seat/instruments/batch_build.py.md:34."
+ },
+ {
+  "n": 12,
+  "verdict": "real",
+  "why2": "Tank size, inlet water and circulation pumps moved to hot_water_tank, hot_water_pumps and building (custom_components/heatpump_optimizer/strings.json:1), so the Hot water row in docs/configuration.md is wrong."
+ },
+ {
+  "n": 13,
+  "verdict": "real",
+  "why2": "custom_components/heatpump_optimizer/thermal_model.py:1444 now returns False for any write surface with a switch and no frequency, so a switch alone is on/off where the text says modulating (the parent required switch plus setpoint)."
+ },
+ {
+  "n": 14,
+  "verdict": "real",
+  "why2": "The merge added learned COP scale, defrost derate and comfort weight (custom_components/heatpump_optimizer/coordinator.py:1157), so README.md:202's 'Three parameters are estimated' is no longer true."
+ },
+ {
+  "n": 15,
+  "verdict": "real",
+  "why2": "The roster tool now writes resume fields to dev/programme/rosters/wave-r9-groups.json (tools/audit/seat/roster_edit.py:71), which has open groups and lies outside the glob at dev/governance/rules/delivery-status-tracking.md:14."
+ },
+ {
+  "n": 16,
+  "verdict": "real",
+  "why2": "two_zone_mode moved from thermal_model to thermal_model_zones (custom_components/heatpump_optimizer/strings.json:1), so docs/configuration.md sends the reader to the wrong page."
+ },
+ {
+  "n": 17,
+  "verdict": "real",
+  "why2": "custom_components/heatpump_optimizer/coordinator.py:6570 now returns without publishing in off mode, so docs/ecl110.md:35 is wrong that off commands your minimum."
+ },
+ {
+  "n": 18,
+  "verdict": "real",
+  "why2": "custom_components/heatpump_optimizer/pump_arbiter.py:1331 lets a held disinfection cycle's duty stand in even on a stale plan, against the fallback-row statement at docs/configuration.md:1027."
+ },
+ {
+  "n": 19,
+  "verdict": "real",
+  "why2": "dev/governance/roles/orchestrator.md:108 now makes the permanent instrument fix a proposal built next round, contradicting tools/audit/seat/sweep_template.md:89."
+ },
+ {
+  "n": 20,
+  "verdict": "real",
+  "why2": "tools/audit/seat/gh_read.py:84 (run_git_retry) now retries git push, a write, which contradicts 'a write is never retried' in tools/audit/seat/instruments/gh_read.py.md."
+ },
+ {
+  "n": 21,
+  "verdict": "real",
+  "why2": "options.step.advanced now has fifteen entries rather than seven (custom_components/heatpump_optimizer/strings.json:1), so docs/configuration.md's 13 pages is wrong."
+ },
+ {
+  "n": 22,
+  "verdict": "real",
+  "why2": "custom_components/heatpump_optimizer/config_flow.py:1700-1711 requires the token only for the Tibber price source, so 'required' at docs/configuration.md:51 is misleading for the price-entity source."
+ },
+ {
+  "n": 23,
+  "verdict": "real",
+  "why2": "custom_components/heatpump_optimizer/config_flow.py:3072-3074 now runs the device page before the house questions, reversing the sequence README.md:435 describes."
+ },
+ {
+  "n": 24,
+  "verdict": "real",
+  "why2": "The first-menu grid page now holds only peak tariff fields, with fees, contract and fuse guards on advanced pages grid_fees and grid_connection (custom_components/heatpump_optimizer/strings.json:1), so the README.md:603 row is wrong."
+ },
+ {
+  "n": 25,
+  "verdict": "real",
+  "why2": "tools/audit/seat/orchestrator_tick.py:650 now prints an open-PRs-by-class line each pass as a third level line, against 'two level lines' at tools/audit/seat/instruments/orchestrator_tick.py.md:36."
+ },
+ {
+  "n": 26,
+  "verdict": "real",
+  "why2": "The first-menu grid page now holds only the peak tariff fields (custom_components/heatpump_optimizer/strings.json:1), so docs/configuration.md's 'transfer fees, main fuse, live guards' row is wrong."
+ }
+]

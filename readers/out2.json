@@ -1,0 +1,162 @@
+[
+ {
+  "n": 3,
+  "false": "yes",
+  "claim_birth": "2f8bf99881",
+  "origin": "became_false",
+  "culprit": "2ac50c3b08",
+  "fact": "custom_components/heatpump_optimizer/config_flow.py:_MENU_NODES",
+  "why": "At 2f8bf99881 the overview group was setup_overview, quick_setup, so 'second page' held (older wording 'last of the ten pages' was replaced there). 2ac50c3b08 inserted _P(\"setup_check\") before quick_setup (9b111749ab:custom_components/heatpump_optimizer/config_flow.py:1507-1508), making it third.",
+  "confidence": "high"
+ },
+ {
+  "n": 8,
+  "false": "yes",
+  "claim_birth": "be0c2dcb44",
+  "origin": "became_false",
+  "culprit": "cfa2cb07b1",
+  "fact": "custom_components/heatpump_optimizer/coordinator.py:_async_peak_guard_transition",
+  "why": "Born in docs/ecl110.md (moved to heat-curve.md by 8e76c192d2); at be0c2dcb44 the transition published in every mode with a current action, off included (coordinator.py:6254-6267). cfa2cb07b1 added 'or self._mode == MODE_OFF: return  # off writes nothing', so the guard no longer overrides off.",
+  "confidence": "high"
+ },
+ {
+  "n": 12,
+  "false": "yes",
+  "claim_birth": "be0c2dcb44",
+  "origin": "born_false",
+  "culprit": "be0c2dcb44",
+  "fact": "custom_components/heatpump_optimizer/dhw_draws.py:DrawStats",
+  "why": "be0c2dcb44:custom_components/heatpump_optimizer/dhw_draws.py keeps reservoirs keyed only by demand-window label (fold/quantile/window_label), with no weekday/weekend split; that split belongs to the hourly draw profile (coordinator.py:815-819). The occurrence-count blend is correct.",
+  "confidence": "high"
+ },
+ {
+  "n": 16,
+  "false": "yes",
+  "claim_birth": "2c16470184",
+  "origin": "reworded_false",
+  "culprit": "be0c2dcb44",
+  "fact": "custom_components/heatpump_optimizer/const.py:DEFAULT_SOLAR_APERTURE_LEARNING_ENABLED",
+  "why": "2c16470184's README listed solar aperture and per-hour internal gains as '(opt-in)'. The be0c2dcb44 rewrite put both in the unqualified 'Learns your house' summary while const.py:676,689 default both to False.",
+  "confidence": "medium"
+ },
+ {
+  "n": 20,
+  "false": "yes",
+  "claim_birth": "816547efe2",
+  "origin": "became_false",
+  "culprit": "2ac50c3b08",
+  "fact": "custom_components/heatpump_optimizer/debugger.py:run_self_tests list (DebugRecorder collection end)",
+  "why": "At 816547efe2 the list had five entries (stores, accuracy, solver, sensors, feeds; debugger.py:425-431). 2ac50c3b08 added (\"setup\", setup_history.async_report) (9b111749ab:debugger.py:950-958).",
+  "confidence": "high"
+ },
+ {
+  "n": 24,
+  "false": "yes",
+  "claim_birth": "95960e724d",
+  "origin": "born_false",
+  "culprit": "95960e724d",
+  "fact": "tests/doc_claims.py:site_findings",
+  "why": "At 95960e724d:tests/doc_claims.py site_findings skips verbatim checking for data-copy and data-q owners (line 2069), and data-q checks only key phrase and numbers; docs/index.html:273-275 carries data-copy text. So not every sentence is quoted or tested.",
+  "confidence": "high"
+ },
+ {
+  "n": 28,
+  "false": "yes",
+  "claim_birth": "3e5aba6a1d",
+  "origin": "became_false",
+  "culprit": "7e7ffa1023",
+  "fact": "custom_components/heatpump_optimizer/const.py:CONF_UPPER_EMITTER",
+  "why": "At 3e5aba6a1d the upper zone was radiators by design (thermal_model.py:6, services.yaml:141). 7e7ffa1023 made the upper emitter selectable, including floor (const.py:223, presets.py:104-128), while radiator_power_fraction stayed the upper floor's share (thermal_model.py:972,1273).",
+  "confidence": "medium"
+ },
+ {
+  "n": 32,
+  "false": "yes",
+  "claim_birth": "a63b576cd2",
+  "origin": "born_false",
+  "culprit": "a63b576cd2",
+  "fact": "custom_components/heatpump_optimizer/coordinator.py:_inputs_healthy",
+  "why": "a63b576cd2:custom_components/heatpump_optimizer/coordinator.py:5803-5809 judges snapshot health from indoor, outdoor and power entities only (through _learning_frozen), not all inputs; the services.yaml text was born in the same merge.",
+  "confidence": "high"
+ },
+ {
+  "n": 36,
+  "false": "yes",
+  "claim_birth": "369dd17db7",
+  "origin": "born_false",
+  "culprit": "369dd17db7",
+  "fact": "custom_components/heatpump_optimizer/running_cycle.py:judge",
+  "why": "369dd17db7:custom_components/heatpump_optimizer/running_cycle.py judge: a max_outlet shortfall sets stalled=True (whole-interval wait) without the tank stalling, cut_off stamps no attempt (retries at once), and hand, silent-probe and unhonoured ends set no notice. The older 'about a day after each try' (510787b769) was true then; the inaccurate clauses are new here.",
+  "confidence": "high"
+ },
+ {
+  "n": 40,
+  "false": "yes",
+  "claim_birth": "9b4f4fb45d",
+  "origin": "born_false",
+  "culprit": "9b4f4fb45d",
+  "fact": "custom_components/heatpump_optimizer/off_restore.py:async_let_go",
+  "why": "At 9b4f4fb45d only stop=True keys (the power switch) are restored at a Home Assistant stop (off_restore.py:71-80,618-620); other written setpoints/offsets stay armed, so after a restart the pump is not on its own curve before the first plan. True only for a fresh install.",
+  "confidence": "medium"
+ },
+ {
+  "n": 44,
+  "false": "yes",
+  "claim_birth": "2ac50c3b08",
+  "origin": "born_false",
+  "culprit": "2ac50c3b08",
+  "fact": "custom_components/heatpump_optimizer/setup_history.py:_loss",
+  "why": "2ac50c3b08:custom_components/heatpump_optimizer/setup_history.py:183-187 returns answered=False when the coefficient is absent (typed is None), and setup_check.py:311-312 then reports 'heat_loss_typed' although nobody typed it.",
+  "confidence": "high"
+ },
+ {
+  "n": 48,
+  "false": "yes",
+  "claim_birth": "d4968fe08b",
+  "origin": "born_false",
+  "culprit": "d4968fe08b",
+  "fact": "tools/audit/seat/beat_jobs.py:scorecard",
+  "why": "At d4968fe08b:tools/audit/seat/beat_jobs.py:710-711 the digest already hears 'scorecard: UNREADABLE produce rc=<n>', which the 'only ... rc=<n>' form omits. 8f22a3b284 later worsened it by adding the token_ledger collect and its own UNREADABLE line.",
+  "confidence": "medium"
+ },
+ {
+  "n": 52,
+  "false": "yes",
+  "claim_birth": "f1520e3539",
+  "origin": "became_false",
+  "culprit": "180f1b4eed",
+  "fact": "tools/audit/enumerate.py:PRODUCTION",
+  "why": "180f1b4eed added the d12-installs universe and PRODUCTION = (\"d12-installs\",) (enumerate.py:1058), which self_test leaves out unless --production (1268,1283).",
+  "confidence": "high"
+ },
+ {
+  "n": 56,
+  "false": "yes",
+  "claim_birth": "dabb0d5539",
+  "origin": "became_false",
+  "culprit": "8b9c561253",
+  "fact": "tools/audit/seat/roster_lib.py:ROSTER_PATH",
+  "why": "At dabb0d5539 live rosters were .claude/workflows/wave-*-groups.json, and 8b9c561253^1 roster_lib.py:29 still named that path. 8b9c561253 put the live roster in dev/programme/rosters/wave-r9-groups.json on main; only frozen wave-3l remains under .claude/workflows.",
+  "confidence": "medium"
+ },
+ {
+  "n": 60,
+  "false": "yes",
+  "claim_birth": "29b3e5a74c",
+  "origin": "born_false",
+  "culprit": "29b3e5a74c",
+  "fact": "tools/release/stamp.py:claims_selfcheck_argv",
+  "why": "29b3e5a74c added '--claims-only <last tag>' to dev/programme/HANDOVER.md (line 1013), but since 101681fb83 rule 7 runs env_drift.py --claims-only HEAD^1 on the stamp commit (stamp.py claims_selfcheck_argv). The sentence could be read as a manual preview for dry runs, which is not that check.",
+  "confidence": "medium"
+ },
+ {
+  "n": 64,
+  "false": "yes",
+  "claim_birth": "9b4cfd8c26",
+  "origin": "born_false",
+  "culprit": "9b4cfd8c26",
+  "fact": "custom_components/heatpump_optimizer/price_model.py:TIBBER_API_URL",
+  "why": "The sentence is new in 9b4cfd8c26, where Tibber (price_model.py:638) and Open-Meteo (const.py:69,72) were already reached by direct HTTP, not through a Home Assistant entity or service.",
+  "confidence": "high"
+ }
+]

@@ -1,0 +1,219 @@
+[
+ {
+  "n": 1,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The governance.yml diff adds self-test steps for other instruments and changes the friction window; nothing touches the scorecard or the R11 exemption from the 20% bar."
+ },
+ {
+  "n": 3,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "boost.supply_link now writes the supply switch OFF during a full block, and ON after it, while the mode reads cooling, against 'does not switch the pump on or off'; this key is unchanged."
+ },
+ {
+  "n": 5,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "dhw_inlet_reference still uses the live reading, else the configured annual mean (default 10); only parsing and the cache key changed."
+ },
+ {
+  "n": 7,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The merge adds read_conditional, a second ETag-conditional single-page read, so 'conditional_get is the one ETag-conditional read' is no longer right; the instrument file is untouched."
+ },
+ {
+  "n": 9,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "_async_update_data only moves the _refresh_task reset after the disinfection follower; the Next Optimization timestamp is unchanged."
+ },
+ {
+  "n": 11,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "D3.md now names `enumerate.py d3-sites`, so the list of citing briefs lacks D3 and 'd3-sites ... ported for the briefs that will cite them' is outdated."
+ },
+ {
+  "n": 13,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "owed_unactioned's FAMILY and key_of gain RECORD-OWED:, missing from the text's list of 'the board's whole owed family'."
+ },
+ {
+  "n": 15,
+  "needed": "already",
+  "related": "yes",
+  "repaired": "no",
+  "why": "'On pull requests only' was already false because light pushes were graded with GATE_SCOPE=auto (#3885); this merge changes self-test scoping and closures guards, not that sentence."
+ },
+ {
+  "n": 17,
+  "needed": "already",
+  "related": "yes",
+  "repaired": "no",
+  "why": "'On pull requests only' was already false (light pushes scope too); the merge only adds planted files to closures.json."
+ },
+ {
+  "n": 19,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The learner change passes `since` to the freeze checks; the draw quantiles still come from observed tank drops with the same split and blend."
+ },
+ {
+  "n": 21,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "setupSvgHtml now folds a box's unset slots into one collapsed 'optional inputs not set' line, so empty slots are no longer each shown as a clickable row."
+ },
+ {
+  "n": 23,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The merge brings the closed round-9 roster into dev/programme/rosters, while .claude/workflows/wave-*-groups.json stays reserved for live rosters per roster_lib's comment."
+ },
+ {
+  "n": 25,
+  "needed": "already",
+  "related": "yes",
+  "repaired": "no",
+  "why": "'On pull requests only' was already false (light pushes scope too); the closure.py and closures.json changes do not alter that."
+ },
+ {
+  "n": 27,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The expert page was split, so some of the derived values (the two-zone masses and losses) now sit on 'Two-zone model', not 'Thermal model (expert)'."
+ },
+ {
+  "n": 29,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "can_duty_cycle now treats any switch without frequency as on/off, so 'switch plus a setpoint ... anything else as modulating' is wrong for a switch alone."
+ },
+ {
+  "n": 31,
+  "needed": "already",
+  "related": "yes",
+  "repaired": "yes",
+  "why": "The old paragraph was already wrong (light pushes scoped; a card change does not run frontend.py); the merge rewrote it, but its code changes (install_replay lane) did not cause that."
+ },
+ {
+  "n": 33,
+  "needed": "already",
+  "related": "no",
+  "repaired": "no",
+  "why": "The quoted old wording was already outdated (rewritten before this merge); the merge only adds tests/ to PYTHONPATH in run.sh."
+ },
+ {
+  "n": 35,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "Badges and the lower box title now follow the configured emitter, so a radiator lower floor gets a radiator disc, not 'a slatted slab for the lower floor'."
+ },
+ {
+  "n": 37,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "bot_tip now lets a bot-pushed head through when its pull_request runs exist and are approved, against 'a GITHUB_TOKEN bot push ... stop the train'."
+ },
+ {
+  "n": 39,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The only governance.yml change adds `shell_hazard.py --check --all`, unrelated to the scorecard or measurement groups."
+ },
+ {
+  "n": 41,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "Turning Optimizer active off now writes mode, hot-water set-point, switches and other values back, so 'nothing is written ... except the space set-point' is false; this bullet is unchanged."
+ },
+ {
+  "n": 43,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "pr_cap gains a --machinery slot refusal and a class line the tick imports, neither covered by the text's usage, importer use or refusal list."
+ },
+ {
+  "n": 45,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The merge adds the 'Set-up check' page before Quick setup in the overview group, so Quick setup is no longer 'the second page of the first group'."
+ },
+ {
+  "n": 47,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The _async_update_data change only swaps the room-history identifiability report; the At a glance row is untouched."
+ },
+ {
+  "n": 49,
+  "needed": "already",
+  "related": "no",
+  "repaired": "no",
+  "why": "The quoted old wording was already outdated before this merge, which only edits a run.sh comment, a workflow comment and an unrelated README line."
+ },
+ {
+  "n": 51,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The quick path now runs the device page before the Quick setup questions, so 'After Quick setup ... this screen reads' is reversed; the paragraph is unchanged."
+ },
+ {
+  "n": 53,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The changes (SOLVING_MODES test, plan-breach publishing) leave the 24-hour re-solved plan, learned quantities and price inputs as described."
+ },
+ {
+  "n": 55,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The merge only rewords where the lower_floor_modelled notice says to assign the sensor; the table row's claims still hold."
+ },
+ {
+  "n": 57,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "_async_peak_guard_transition now publishes nothing while the mode is off, so the guard can no longer override 'any of' the fixed modes, off included."
+ },
+ {
+  "n": 59,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge only passes hass to the what-if and best-effort helpers; the next-run timestamp is still scheduled the same way."
+ },
+ {
+  "n": 61,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "slab_seed.judge no longer raises floor_return_implausible (now retired in favour of the Set-up check's differently titled loop_level notice), so the listed repair notice is gone."
+ }
+]

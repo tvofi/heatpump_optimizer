@@ -1,0 +1,444 @@
+[
+ {
+  "src": "new",
+  "sha": "352b31b694",
+  "doc": "docs/automations.md",
+  "part": "Automation example: know when a manual plan is pinned",
+  "text": "```yaml automation: - alias: Notify when a manual plan takes over trigger: - platform: state entity_id: sensor.heat_pump_optimizer_plan_space_heating attribute: manual_override condition: - \"{{ trigger.to_state.attributes.get('manual_override') is not none }}\" - >- {{ trigger.from_state is none or (trigger.from_state.attributes.get('manual_override') or {}).get('expires_at') != trigger.to_state.attributes.manual_override.expires_at }} action: - service: notify.persistent_notification data: title: Manual plan active message: >- Heating slots are pinned until {{ state_attr('sensor.heat_pump_optimizer_plan_space_heating', 'manual_override').expires_at }}. ```",
+  "n": 1
+ },
+ {
+  "src": "new",
+  "sha": "55c2b7f008",
+  "doc": "docs/dashboard-card.md",
+  "part": "The two kinds of dashed line",
+  "text": "The card then overlays two display-only rules without rewriting the plan sensor. First, when the live tank sensor is available, the first visible sample shows that reading with no envelope (there is no σ(0); the nearest bucket is 1 h). Second, inside a demand window the lower dashed edge is floored at the window minimum so it cannot read as missing a guaranteed window. Outside the windows the published lower edge is left alone. A planned heat is not treated as a new measurement.",
+  "n": 2
+ },
+ {
+  "src": 26,
+  "sha": "eb3ee676dd",
+  "doc": "docs/how-it-works.md",
+  "part": "Wood furnaces and other external heat",
+  "text": "**With a two-zone house and a mixing valve, the wood tank becomes its own modelled store.** With a wood-tank probe, top or bottom, configured on such a system, the model simulates two tanks side by side: a burn charges the *wood* tank, the 4-way valve draws wood-first while the wood side can meet the flow temperature and shifts to the heat-pump tank as it depletes, and the blend law is the same one the outlet sensor measures, so model and measurement cannot disagree. The point of the split is that a fire cannot make the heat pump's modelled efficiency look worse — a single-tank model would charge the modelled COP for water the pump never made — and cannot eat the buffer's safe-temperature headroom, so the plan keeps charging cheap hours right through a burn. Heat still in the wood tank at day's end counts in the thermal-battery view, up to 95 °C. The savings reference has no wood at all, so wood's heat counts in the saving, so with wood configured the saving subtracts an estimated firewood cost: the wood heat the model attributes to the fire times the configured firewood price per kWh of useful heat (from price per m³, wood type, packing and furnace efficiency). It is labelled estimated because burned firewood is not measured. Where the firewood price or the sensors the estimate needs (valve outlet temperature and wood-tank top temperature) are missing, the cost is not counted, and a month in which wood heated without a usable estimate states no saving. The savings page, the Plan Monthly Savings sensor and the notifications blueprint's monthly receipt say which applies. The reference is scaled to the meter, and on a wood house only over the intervals wood did not heat, so a meter that falls under the plan during a fire cannot cancel wood's heat; where too few such inter",
+  "match": 1.0,
+  "n": 3
+ },
+ {
+  "src": 55,
+  "sha": "523402460d",
+  "doc": "tests/README.md",
+  "part": "What the post-merge gate guarantees",
+  "text": "If you have changed what a test reaches — new fixture, new import, a script that starts reading a file it did not before — push the code change and let `closures-autofix` merge the Linux recordings. Local regenerate is only needed when you are not on a same-repo PR, or when there is **no** recording (a new selectable script the lanes never ran):",
+  "match": 1.0,
+  "n": 4
+ },
+ {
+  "src": "new",
+  "sha": "78ae7f5d9a",
+  "doc": "tools/audit/seat/instruments/session_yield.py.md",
+  "part": "`session_yield.py`",
+  "text": "A refusal is an attributed non-zero exit (Claude `Bash` or Antigravity `run_command` / `CORTEX_STEP_TYPE_RUN_COMMAND`) or a hook denial (`PreToolUse:`, `BeforeTool:`, `agy_hook_bridge:`), never a wording; `usage`, `crash`, `not-run`, `killed`, `deferred`, `unread`, `masked` and `marked at exit 0` are scope rows beside it, each counted. Antigravity edits (`replace_file_content`, `write_to_file`, etc.) resolve `outcome=fix`, and successful `view_file` reads of tracked rules count as rule loads. `--cloud-telemetry` and `--cloud-repo` load strictly validated count-only `yield.json` records published by `token_ledger.py publish-cloud` (no refusal line text, commands, or workflow names), emitting `refusal-count` lines when present. A class given no directory (or an absent `--agy-brain` / `cloud-telemetry` ref) prints `NO-READ`, never 0. `--self-test` verifies Claude, Antigravity, and cloud count-only fixtures plus mutants (`--no-mutants`).",
+  "n": 5
+ },
+ {
+  "src": "new",
+  "sha": "2c64fe34c4",
+  "doc": "dev/governance/roles/fixer.md",
+  "part": "The fixer's contract (the standing gate protocol as a checklist)",
+  "text": "- the smallest public surface, testable without HA;",
+  "n": 6
+ },
+ {
+  "src": 46,
+  "sha": "4c8394524d",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "part": "options.error.prefill_nothing_suggested",
+  "text": "There is nothing to suggest from that source: no entity it maps holds a value, or every value is already set here. Check the prefix, or pick the heat pump device.",
+  "match": 1.0,
+  "n": 7
+ },
+ {
+  "src": "new",
+  "sha": "6f51901711",
+  "doc": "tools/audit/seat/instruments/fold_ledger.py.md",
+  "part": "`fold_ledger.py`",
+  "text": "- `fold_ledger.py` — folds a round's JUDGE.json and sweeps into `bugclasses.json`, and checks the register against the judges. When: after a judge lands, and before quoting the bugclass register as current state; `sync` after any hand edit of `finding.schema.json`, which rewrites `audit-find.js`'s generated CLASS_GUESS and FINDING_REPORT (fold runs it). `yield` prints, per rule, the instances of the classes naming it (`rules`) dated before and after the rule's first add, every date derived from git at `--ref` and none stored: a round in `_round_baselines` by the commit it was judged at, any other by its ledger add; `unread` for a rule no class names, whose reason `_unlinked_rules` holds. When: a round's evaluator scores a rule object (decision 0018 section 3). Refusal: `check` refuses a register that drifted from its judges — re-quote the register, not a memory of it.",
+  "n": 8
+ },
+ {
+  "src": 30,
+  "sha": "054d5920ff",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "part": "issues.comfort_band_contradiction.description",
+  "text": "The stored comfort settings cannot all be satisfied at once: {problem}. Until version 5.1.7 the thermostat card's temperature slider ran one degree past the warmest acceptable temperature and saved whatever it was given, so a single tap on its top notch could store a target above the ceiling. Nothing is broken — the optimizer prices these bounds rather than enforcing them, so the plan keeps running, just in permanent slight violation of a band it can never satisfy. Nothing has been changed for you either: which of the two numbers is the wrong one is yours to say. Correct them under the temperature options and this notice clears on the next cycle.",
+  "match": 1.0,
+  "n": 9
+ },
+ {
+  "src": "new",
+  "sha": "60032bc8eb",
+  "doc": "tools/policy/platform_antigravity.md",
+  "part": "Antigravity Harness Adapter for `tvofi/heatpump_optimizer`",
+  "text": "- **Antigravity skills**: load `hpo-orchestrator` (orchestrator contract + Antigravity wake/subagent/train runbook), `hpo-steward` (PR CI/review stewardship), and `hpo-policy-rules` (all canonical rules from `dev/governance/rules/`).",
+  "n": 10
+ },
+ {
+  "src": "new",
+  "sha": "3aa34f9a3c",
+  "doc": "tests/README.md",
+  "part": "Note on browser checks",
+  "text": "`card.mjs` uses a constant-rectangle DOM stub and cannot detect layout overflow or missing fonts. `tests/card_browser.mjs` runs real Chromium (Playwright via `NODE_PATH` and `PLAYWRIGHT_BROWSERS_PATH`) in `tests / browser` (`.github/workflows/tests.yml`). `STAND_DOWN` skips its steps when `browser_skip` is `skip` or `prelude.py` stands down `browser` on light runs. Local runs require the same Playwright/Chromium setup.",
+  "n": 11
+ },
+ {
+  "src": 13,
+  "sha": "be0c2dcb44",
+  "doc": "docs/how-it-works.md",
+  "part": "Insurance: snapshots and the drift watchdog",
+  "text": "All three detectors — open window, compressor health, snapshot bias — share one CUSUM primitive: accumulate evidence beyond a per-sample allowance, trip on the accumulated total, release with hysteresis, so a noisy but centred signal accumulates nothing. The statistic is capped at 1.5× the threshold, or every sample of a long-lived condition would keep accumulating and an eight-hour open window would freeze learning for two extra days after it closed.",
+  "match": 1.0,
+  "n": 12
+ },
+ {
+  "src": 7,
+  "sha": "f2d7a502c0",
+  "doc": "README.md",
+  "part": "Grid costs beyond the price per kWh",
+  "text": "- **The fuse advisor** answers, monthly, whether this house — with the optimizer flattening its peaks — would run under the next-smaller main fuse, and what that would do to comfort and the bill. Standing fuse charges are often 100+ SEK/month per step; the answer rides on the Monthly Peak Power sensor.",
+  "match": 0.96,
+  "n": 13
+ },
+ {
+  "src": 15,
+  "sha": "0bba755927",
+  "doc": "docs/dashboard-card.md",
+  "part": "The headline row",
+  "text": "The row also carries **Why now**, read from the space-heating plan sensor's `why_now` attribute. After each solve the optimizer takes the run going on (or the next one) out of the plan, plays the rest again without solving, and compares the two on every point the plan is judged by. Room heating and hot water are judged apart, each with its own reason. Where the run keeps a zone or the tank above its lowest allowed temperature, a line says how cold it would get without the run and when; where the plan itself misses that temperature, as a pump too small for the coldest day does, the reason says the zone or tank falls less far below it, not that it stays above. Then one line per point, largest first: **Minimum temperature** (one per zone, and one for the hot water), **Closeness to the target**, **Too warm**, **Heat left at the end**, **Starts and peaks** and **Energy cost**. The arrow is ↑ where the plan would be worse off without the run, ↓ where it would save, and · where nothing changes; the percentage is that line's share of all the differences; hovering a line explains it. A circuit at rest shows its reason and no lines. *No data* means the optimizer has no plan for this hour yet, before the first solve or while the price forecast is missing.",
+  "match": 0.94,
+  "n": 14
+ },
+ {
+  "src": "new",
+  "sha": "e404079adf",
+  "doc": "docs/dashboard-card.md",
+  "part": "Schedule editor and what-if simulator",
+  "text": "The temperatures live in a section of their own: the **comfort temperature** the house is held at during the heating day, and the **minimum hot water** temperature the tank may fall to inside a demand window. They are grouped because a lone temperature slider inside a section about scheduling reads as a stray control with no context. The hot water minimum is capped a few degrees below your setpoint so the tank keeps a band to work in — the cap moves on its own when you change the setpoint, and a saved value above it is shown lowered, with a visible note; the saved value itself changes only if you move the slider. A value you chose that the cap has since dropped below is lowered with a note as well.",
+  "n": 15
+ },
+ {
+  "src": "new",
+  "sha": "114a0cb4cb",
+  "doc": "README.md",
+  "part": "How well it is doing, and what it has learned",
+  "text": "Disabled by default: Buffer Tank Temperature, Compressor Frequency Advisor, Compressor Starts, Cost Contract Comparison, Cost Monthly Peak Power, Cost Power Headroom, DHW Heavy Day Demand, DHW Mixed Water, DHW Temperature, Floor Heating Return Temperature, Heat-Curve Displace, Heat-Curve Effective Displace, Learning Finalize Debug Collection, Lower Floor Temperature, Measured Power, Slab Temperature (Estimated), Solar Surplus Forecast, Upper Floor Temperature, Valve Target Recommendation, Wood-Burn Night Advisor and Wood Cheaper Than Heat Pump.",
+  "n": 16
+ },
+ {
+  "src": 64,
+  "sha": "9b4cfd8c26",
+  "doc": "docs/architecture.md",
+  "part": "How the pieces fit",
+  "text": "- **Outside the integration** are the things the integration talks to: the price source, the weather entity, Open-Meteo, the heat pump's own controls and the dashboard card. Each is reached through a Home Assistant entity or service, never imported.",
+  "match": 1.0,
+  "n": 17
+ },
+ {
+  "src": 43,
+  "sha": "4c8394524d",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "part": "options.error.freq_control_needs_modulating",
+  "text": "The compressor is declared on/off, or its planned levels are limited to what an on/off compressor can run, so it has no frequency to control. Keep the frequency mode on observe, or set Compressor runs below min power, under House and heating system, to modulating.",
+  "match": 1.0,
+  "n": 18
+ },
+ {
+  "src": 36,
+  "sha": "369dd17db7",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "part": "issues.dhw_legionella_overdue.description",
+  "text": "The last confirmed cycle was {days} days ago, against an interval of {interval_days} days. The cycle is tried again about a day after each try that falls short, or after a whole interval where the tank stopped warming; a separate notice says what ended the last one. Where off windows leave the pump no unbroken stretch long enough to hold the temperature, no cycle is planned until one opens: shorten the off windows. The same holds while the pump is in a mode that makes no hot water. In hard cold a tank that also heats the house can stay too cool because the heating takes all the heat the pump can make: the pump is not strong enough for both, and the cycle completes when it gets milder. If the tank temperature sensor has stopped reporting, nothing can confirm a cycle until it does. This notice clears when a cycle is confirmed.",
+  "match": 1.0,
+  "n": 19
+ },
+ {
+  "src": 39,
+  "sha": "b29fd1ed8e",
+  "doc": "tools/audit/round2/D3/verify-1.md",
+  "part": "D3-10 — the drift gate cannot fail on the five SENSITIVE fixtures — **verify**",
+  "text": "*One honest negative.* I tried a second, far larger mutant (×10000) to show the blindness is magnitude-independent by measurement rather than by reading the code. It returned **rc=1**, but not because the drift gate caught the move: the branch capture itself raised and `env_drift` failed on a subprocess error. That is a crash, which any gate catches, so it demonstrates nothing about drift judging and I do not count it. The blindness claim rests on V1's executed rc=0 plus the code path above.",
+  "match": 1.0,
+  "n": 20
+ },
+ {
+  "src": "new",
+  "sha": "dfbf802919",
+  "doc": "README.md",
+  "part": "Buttons (7 total)",
+  "text": "| Learning Finalize Debug Collection | Diagnostic. End the week of debug data now, so Download diagnostics carries it final. Unavailable unless *Collect a week of debug data* is on and the collection has not already stopped |",
+  "n": 21
+ },
+ {
+  "src": "new",
+  "sha": "5058e9d108",
+  "doc": "tools/audit/seat/instruments/loop_ledger.py.md",
+  "part": "`loop_ledger.py`",
+  "text": "blames the lines the fix removed or replaced in the bug's own files to their introducing pull request (`original` before the first one) and proposes the one holding most of them. Whitespace, generated copies (`GENERATED_PREFIX` in `policy_lint.mjs`) and `ledgermerge` ledgers are left out. It proposes nothing for an additions-only fix, for a `--group` that fixed more than one finding or issue, and where another group from the same merge commit (or non-null `resume.pr`) owns a changed file; `--files` is for the reader who can say which files are one bug's. A shallow clone exits 2. Code a refactor moved is blamed to the move.",
+  "n": 22
+ },
+ {
+  "src": "new",
+  "sha": "0a62438dcd",
+  "doc": "docs/configuration.md",
+  "part": "Pump duty control",
+  "text": "- **Power feedback (*Flow* or *Return temperature*, with a heat-pump power sensor).** A controller that integrates on target minus inlet keeps speeding up for as long as the target sits above the water, and the inlet-plus-lift value above rises with the inlet, so the planned level is never reached: on the install that reported it, a planned 0.53 kW drew 1.1–1.6 kW. With **Follow the planned power on the measured draw** on (the default), a space-only step below full power holds the heating value at the controlled temperature (return on a *Return temperature* unit, supply on a *Flow temperature* unit; unread supply turns the loop off) plus an in-memory sensor offset plus 1 K per kW the measured draw is under the planned level (floored at 10 % above the pump's minimum power, and summed with hot water on a split two-leg step), rounded up on the entity's step. It goes no lower than 0.3 K below the controlled temperature (plus offset), no higher than the ceiling or controller limit, and never to the gate. A stopped pump asks for the inlet-plus-lift start value for the first 5 minutes of a run (the controller's start programme), then falls back to the open-loop value. A gap longer than 3 minutes starts the run over while keeping the offset, which moves by at most 0.3 K per 5 minutes (within ±1.5 K) when the draw does not follow the target or the pump stops. Hot water, both duties, a boost, a defrost, the system-identification experiment and full power write the value above unchanged and start the loop over. Where the controller cuts a written value to its own limits, that cut is taken as the run's limit and no repair is raised. Preconditions on the controller:",
+  "n": 23
+ },
+ {
+  "src": 60,
+  "sha": "29b3e5a74c",
+  "doc": "dev/programme/HANDOVER.md",
+  "part": "Merge, train and stamp",
+  "text": "7. **Stamp.** The orchestrator stamps, `stamp.py --push --push-key <deploy key> --known-hosts <file>` (the stamping host holds both; the stamp seat's brief names them), never by hand and never in a branch; the closure stamp is `--round-close 10` with no `--bump`, and `--bump major` always refuses (decision 0016). It refuses a `main` whose `ci.yml` push run's `gate` is not green (`--allow-red` takes the cause in the release notes and on the coordination issue, and per the owner's standing ruling only while main's gate is still pending, never over a concluded red), a window with a merged PR lacking its row (`--allow-rowless`, with `--no-flush` to skip the record flush and the record beat dispatched after the stamp; every stamp from v7.1.12 to v7.1.17 needed both, because a merge's row waits for the record beat), and notes omitting a merged PR. `--dry-run` runs rules 1 to 6 and the register generator on a temporary copy; rule 7 (claims) is checked by `python3 tests/env_drift.py --claims-only <last tag>`. The deploy key's SSH on port 22 can time out from the stamping host: route `github.com` to `ssh.github.com:443` and verify the host key against GitHub's published fingerprints. A stamp empties both claim files (`claims-for:` becomes the new version), so a gating branch that added a claim line has it wiped, expected; and it strands every pre-stamp handoff on the claim file (PC-1113-18).",
+  "match": 1.0,
+  "n": 24
+ },
+ {
+  "src": 40,
+  "sha": "9b4f4fb45d",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "part": "issues.no_plan_after_start.description",
+  "text": "{name} has not finished its first plan {minutes} minutes after it started, so the heat pump follows its own heating curve. On a slow device the first calculation can take this long; nothing is wrong then. A restart or a changed setting starts it over. If this notice stays, look in the log for an optimization error. It clears itself when the first plan is out.",
+  "match": 1.0,
+  "n": 25
+ },
+ {
+  "src": "new",
+  "sha": "020edc4029",
+  "doc": "dev/governance/roles/orchestrator.md",
+  "part": "11. Before you merge",
+  "text": "- **Track S** (serial exception: `*_budgets.json` cap raise, code-owned policy path, `tests/golden/*claimed_drift.txt`): never auto-batched; serial `merge_train.py` (`--pre-flight` parks for owner/mandate review).",
+  "n": 26
+ },
+ {
+  "src": 16,
+  "sha": "be0c2dcb44",
+  "doc": "README.md",
+  "part": "What it does",
+  "text": "**Learns your house.** The heat-loss scale, tank cooling rates, the COP curve and its defrost derate, the solar aperture, internal gains, how the loss splits between floors, your hot-water draw statistics, your revealed comfort preference, and a cool-only heat-curve correction of at most 0.5 K per week are all estimated from your own house. Every learner is snapshotted weekly (the last eight are kept), and a drift watchdog can roll them back to the last healthy snapshot.",
+  "match": 1.0,
+  "n": 27
+ },
+ {
+  "src": "new",
+  "sha": "0bba755927",
+  "doc": "docs/architecture.md",
+  "part": "The module map",
+  "text": "```text custom_components/heatpump_optimizer/ ├── __init__.py           # Setup and unload, the 18 services, entry migrations ├── const.py              # Every config key, default and tuning constant ├── entry_config.py       # The entry's configuration, parsed once: one default │                         #   and one coercion per key ├── store.py              # The store-load boundary: a Store whose loads refuse │                         #   non-finite numeric leaves ├── config_flow.py        # Setup flow plus 29 option pages in a three-level menu ├── assistant.py          # Pure AI setup assistant core: catalog projection, │                         #   shape guard, redacted brief table, hpo-suggest/1 parser ├── assistant_flow.py     # Flow mixins and 5-minute single-use staging slot ├── settings_index.py     # Every option field across the pages: find a setting, and all │                         #   settings as redacted text ├── coordinator.py        # The update loop: read, fetch, solve, actuate, learn, publish ├── payload.py            # The typed contract of the payload the coordinator publishes ├── notifier.py           # The documented events, fired from the payload on each update ├── thermal_model.py      # Two-zone house + slab + buffer + DHW tank physics ├── cop_law.py            # The COP law's shared pieces: a user performance map │                         #   (parse, fingerprint, interpolation) and the Carnot lift ratio ├── optimizer.py          # The MPC solve: DHW by LP, space by L-BFGS-B, reason codes ├── comfort_floor.py      # The comfort floor a solve holds, and the steps the │                         #   room lift holds on it ├── plan_step.py          # The plan step: its width, and which step an instant │                         #   falls in, for the ",
+  "n": 28
+ },
+ {
+  "src": "new",
+  "sha": "0cb9e028e7",
+  "doc": "docs/configuration.md",
+  "part": "Power and solar sensors",
+  "text": "The four flow-meter fields are in the **Water flow meters** group, apart from the compressor's frequency.",
+  "n": 29
+ },
+ {
+  "src": 34,
+  "sha": "cc0fb2548a",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "part": "config.step.dhw.data_description.dhw_setpoint",
+  "text": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit.",
+  "match": 1.0,
+  "n": 30
+ },
+ {
+  "src": "new",
+  "sha": "3938f8d7d1",
+  "doc": "dev/governance/dimensions/D16.md",
+  "part": "What you are hunting",
+  "text": "A pump command differing from the plan booked for its step: wrong value, step or order, unreleased hold, unrestored baseline. Neighbours (cite, never repeat): D1 cycle survival and unreleased post-upgrade hold (its step 2); D8 published reason/state (wrongly reported write is its lead); D12 write wrong on one config level (lead naming the level; run `coord_all_features`); D2 model identities; D6 doc-code truth; D17 whether a feature writes, D16 its value.",
+  "n": 31
+ },
+ {
+  "src": "new",
+  "sha": "6502411cdb",
+  "doc": "tools/audit/seat/instruments/ref_privacy.py.md",
+  "part": "`ref_privacy.py`",
+  "text": "- `ref_privacy.py` — the one owner of what a push may say about the host (#2310): `slug <path>` names a local path for a ref (`<root>-<rest>` under a named root, else `ext-<leaf>-<hash>`); `guard --ref R [--message M] [--commits REV [--over BASE] [--adopt-email ADDR] -C DIR]` refuses a ref name or commit message carrying the home directory, an account name (excluding generic tool-runtime names like `antigravity` while keeping their home directory protected), the uid, a session temp root, a host path, an owner-only id, or a user-scoped tool directory (`local-tool-path` for `.gemini` config/brain or host-local Claude state, while permitting tracked `.agents/` and `.claude/` repo paths), or a message carrying a tool's attribution, or an author or committer email outside the numbered-noreply grammar (`unnumbered-email`; `--adopt-email` admits one outside author) (exit 3, the class named, the text not echoed); `--commits` reads what the push publishes first, `--over BASE` every commit REV adds over BASE; `--check` refuses a tracked file with a push site its `PUSHERS` registry does not name, and a `guarded` entry that calls no guard. When: before every push an instrument composes; a new pusher registers in `PUSHERS` in the same diff. Refusal: a push that would publish the host never runs. `--self-test` times ATTRIBUTION on cases walked out of each expression's own repeated classes; regex syntax that walk does not read refuses, so extend `_repeated_classes` with it, and `policy_lint.mjs`'s `backtrackingCases`.",
+  "n": 32
+ },
+ {
+  "src": 61,
+  "sha": "1171519807",
+  "doc": "tools/audit/seat/INSTRUMENTS.md",
+  "part": "tools/audit/seat/",
+  "text": "- `queue_pre_flight.py` — runs a merge queue's admission reads offline, before the train launches: per entry PASS, PARK (the train's own Stop wording — a carry that fails, a missing or stale delivery row, a GITHUB_TOKEN bot tip, a branch another worktree holds, a policy or budget head without the owner's in-force mandate) or FAIL (a verdict that is not 40-hex, a closed pull request). When: before any `merge_train.py run`/`batch` — an admission-time refusal parks the entry here instead of stopping a live queue mid-run. Refusal: exit 1 unless every entry passed; the checks are the train's own methods (`bot_tip`, `policy_gate`, `app_approve.sh --carry`), never new ones.",
+  "match": 1.0,
+  "n": 33
+ },
+ {
+  "src": "new",
+  "sha": "f0bc7a277d",
+  "doc": "CLAUDE.md",
+  "part": "Identity (decision 0011)",
+  "text": "Outside a private advisory fork (0011), PRs are authored by `hpo-author` via `tools/pr/app_push.sh` (never `push.sh`/`tvofi`), plus `dependabot[bot]` and `--outside-author` admitted contributors. `hpo-approver` posts verdicts and approves non-code-owned PRs; `@tvofi` reviews code-owned paths. `hpo-runs` approves held CI runs. Direct-to-`main` exemptions (0011, C2): stamp pushes (`stamp.py --push --push-key`) and `hpo-ledger` (`ci: record nightly kills`); Scorecard stays as measured, and any other direct push counts. Mechanical lockfile/table PRs auto-merge via `hpo-approver` + `gate` (0011).",
+  "n": 34
+ },
+ {
+  "src": "new",
+  "sha": "4fe49cec1b",
+  "doc": "tools/audit/seat/instruments/review_packet.py.md",
+  "part": "`review_packet.py`",
+  "text": "- `review_packet.py` — the fix reviewer's packet at the frozen head: three-dot diff (with `--reviewed-head <rh>`, which `bus.sh dispatch` and `cloud_dispatch.py --role reviewer` pass on, a later round's `git diff <rh> <head>` and the verdict naming `rh` instead; a first round, an `rh` not the head's ancestor or one no verdict names keeps the three-dot diff and says which), the head's check runs as read (red, pending, `none` or green, with run ids), `carry_audit.py` and `figure_lint.mjs` at the head, the finder's harness at both ends when one is named (`--harness`, at the base and untouched by the diff, or `--harness-file` outside the tree; `none named` and `not run` otherwise), and the mutation-ledger diff. When: through `bus.sh dispatch`, which runs it in the checkout it is dispatching for; a cloud reviewer, whose dispatcher's copy is a path on another machine, renders its own from its dispatch prompt. Its first refusal is head_ready's review stage (`classify --stage review`, the answer `bus.sh dispatch` mints on; R11-INSTR-head-readiness part C): `head-ready: pending ... waits on:` or `head-ready: not ready ...: <cause>, reds: <name>=<class>`, an unread classifier failing closed. Refusal (the `SIGNALS` tuple names the render's signals other than `head-ready`): carry-audit, `figure-lint` (`figure_lint.mjs` refused the body), `moved-head` (the pull request head is not the dispatched one), a `## Head` not naming the head, a `tests/structure.py` refusal at the head merged with main, an unanswered concluded red (a required one that `classify` reads WAIT or GREEN apart). A required context concluded failure also refuses when `merge_train.py classify --pr` reads it RED or cannot read it (APPROVAL-OWED prints the `approval-owed` advisory instead, P345; WAIT or GREEN prints `r",
+  "n": 35
+ },
+ {
+  "src": 50,
+  "sha": "69f6d29224",
+  "doc": "tools/audit/seat/instruments/body_push.sh.md",
+  "part": "`body_push.sh`",
+  "text": "- Refusals through `refuse()` (predictor, body-lint, review packet, carry landing, `head-stale`) keep the body on `handoff-wip/<topic>-body` beside `REFUSAL`: the refusing step's output verbatim, its `body_push:` lines (`body_push: REFUSED <KIND>`), and `exit <rc>` last; a missing `tools/pr/ci_predict.py`, unreadable or mismatched `handoff/<topic>`, `ref_privacy.py guard` failure on the code commits, or a body/record failing `ref_privacy.py body-lines` exits 1 without keeping. `cloud_relay.sh`'s carry-fold arm reads the kinds from `REFUSAL`, never from the seat's BLOCKED.md.",
+  "match": 1.0,
+  "n": 36
+ },
+ {
+  "src": 17,
+  "sha": "180f1b4eed",
+  "doc": "docs/setup.md",
+  "part": "Before you start: what works on your install",
+  "text": "| Room thermometers and room lift | yes | yes | yes | yes | yes | yes | needs room list | yes | yes | — |",
+  "match": 1.0,
+  "n": 37
+ },
+ {
+  "src": "new",
+  "sha": "9021428bab",
+  "doc": "README.md",
+  "part": "Troubleshooting",
+  "text": "**Hot water can run short: the floor is piped straight to the tank.** One tank makes the hot water and also feeds a floor circuit with no mixing valve between, so water hot enough for the tap goes into the floor as well. The plan can seldom give both hot water and rooms under their maximum there, and it holds the rooms back. Install a mixing valve in the floor circuit, then choose a layout where the valve also feeds the floor.",
+  "n": 38
+ },
+ {
+  "src": "new",
+  "sha": "0875fa9d26",
+  "doc": "tools/audit/seat/instruments/merge_pr.sh.md",
+  "part": "`merge_pr.sh`",
+  "text": "- `merge_pr.sh` — merges one PR after its evidence checks. When: a single verdicted PR; for more than one, `merge_train.py` below. Owner mode takes `--mandate <comment-id>` and reads that record-issue mandate live; `--ready` marks a draft ready. Refusal: a verdict or head mismatch stops the merge before the merge API call; a draft without `--ready`, or owner mode with no mandate in force, refuses before anything posts. Both modes read whose head the pull request is by `tools/pr/outside.py`'s `cross_repository` (unread refuses): owner mode refuses a fork head, and app mode merges one only where outside.py's `check` at origin/main admits that exact head, its refusal printed `OUTSIDE CONTRACT REFUSES ...` before anything posts. outside.py runs from origin/main's blob or not at all (the train's rule): it is compared before whose head is read, and every file of the train's `OUTSIDE_MAIN_COPIES` before the contract; a stale copy refuses `OUTSIDE REFUSE: ... is not origin/main's copy`. Before approving and again before `gh pr merge`, it requires `merge_train.py posted-verdict` to exit 0 with `VERDICT <head> <comment-id>` for the live head (P851), printing `VERDICT REFUSE: ...` and exiting 1 otherwise without reposting local `VERDICT.md`. Before its CI wait it runs `merge_train.py unstale` (below) at the head. Then one `merge_train.py classify --stage merge` decides (R11-INSTR-head-readiness part D): ready proceeds, GitHub's UNSTABLE admitted exactly when every red is non-required (the answer names each with its class); pending polls (`HPO_MERGE_CLASSIFY_POLLS`, then `WAIT-EXHAUSTED`, exit 3); anything else prints `NOT READY: <the line, its cause>` and exits 1. The last read before `gh pr merge` is `merge_train.py gate-at <head>`: anything but a concluded success of `gate` prin",
+  "n": 39
+ },
+ {
+  "src": "new",
+  "sha": "451b4804ef",
+  "doc": "docs/heat-curve.md",
+  "part": "PI/PID dynamics",
+  "text": "The lag is applied twice, separately. The optimizer smooths its planned displace schedule with it, starting each plan from 0, so the plan only asks for shifts the controller can follow. The tracked value above is published only: the plan does not start from it.",
+  "n": 40
+ },
+ {
+  "src": 11,
+  "sha": "3c9e55217d",
+  "doc": "docs/configuration.md",
+  "part": "AI setup assistant",
+  "text": "- **You review every change.** Leaving the review form unchanged or clearing proposed fields writes nothing.",
+  "match": 1.0,
+  "n": 41
+ },
+ {
+  "src": 24,
+  "sha": "95960e724d",
+  "doc": "docs/index.html",
+  "part": "",
+  "text": "<section class=\"band\" id=\"ai\" aria-labelledby=\"ai-h\"> <h2 id=\"ai-h\" class=\"eyebrow\" style=\"font-family:var(--f-body);margin-bottom:14px\">Written with AI, and what that costs</h2> <div class=\"ai\" data-src=\"README.md#written-with-ai-and-what-that-costs\"> <blockquote>The characteristic failure mode is not bad code — it is confident wrong claims about code.</blockquote> <div class=\"body\"><p>Nearly every one caught here was caught by re-measuring rather than by re-reading.</p> <p>This is not a claim that the code is correct — it is a claim that assertions about it are recomputable, and that a wrong one is more likely to be caught than believed.</p> <p data-copy>Every sentence of fact on this page is quoted from the documentation, and a test refuses one the documentation no longer makes.</p></div> </div> </section>",
+  "match": 1.0,
+  "n": 42
+ },
+ {
+  "src": "new",
+  "sha": "a1bc021e1d",
+  "doc": "CLAUDE.md",
+  "part": "Where the policy is — the whole set, and who each part binds",
+  "text": "Everything named here but `dev/programme/HANDOVER.md` is **policy**, as is this file. Owner approves changes before **merging**, not drafting (open and surface the PR). Approval is the owner's approving GitHub review (`main-protect-checks` code-owner rule, 0009 step 6). If the honest description is *\"this changes what a seat must do\"*, it is policy however small the diff.",
+  "n": 43
+ },
+ {
+  "src": 2,
+  "sha": "e50aa51b69",
+  "doc": "docs/configuration.md",
+  "part": "Services",
+  "text": "**`set_away`** writes the Plan-page away override. At least one field is required. `active` turns the override on or off; omit it to leave on/off unchanged. Turning it off also clears the return time. `return_time` is an ISO datetime, or empty to clear; omit it to leave the stored time. Setting a time while the override is off stores it without turning away on. The Away switch and Away Return datetime call this service; they are not a second store.",
+  "match": 0.93,
+  "n": 44
+ },
+ {
+  "src": "new",
+  "sha": "faa612efff",
+  "doc": "custom_components/heatpump_optimizer/strings.json",
+  "part": "config.step.temperature.data_description.min_temperature",
+  "text": "The coldest the plan will take the house in the daytime; at night the limit is lower by the allowed night-time drop (0.5 K unless changed). The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C. A strongly priced bound rather than a hard constraint — a hard one would leave a cold morning the pump cannot heat through with no plan at all — but breaching it costs far more than the electricity saved, at prices a couple of orders of magnitude beyond real ones, so the plan holds above it. A wider gap to the comfort temperatures means more room to save.",
+  "n": 45
+ },
+ {
+  "src": "new",
+  "sha": "40527efbe6",
+  "doc": "tools/audit/seat/instruments/content_guard.py.md",
+  "part": "`content_guard.py`",
+  "text": "- `content_guard.py` — reads what a push publishes: every blob and message its commits hold and the remote does not, a line a later commit takes out included, for branches and tags alike, and the name of each file a commit adds, whatever the file holds. What the remote holds is what `git ls-remote --heads` says its branches are at now, so a branch deleted or rebuilt there vouches for nothing it no longer holds. Refuses a line that names a host or holds a credential; `--strict` adds addresses and unread archives. Callers: `ref_privacy.py guard --commits` (so `body_push.sh`, `handoff_push.sh`, `app_push.sh`, `push.sh`, `wt_sync.sh`, `bus.sh`), `ref_privacy.py --check` in CI, and `state_docs.py`, `roster_edit.py`, `ci_probe.py`, `cloud_dispatch.py` and `stamp.py` before their push. One that appends to a ref on origin (`bus.sh`, `body_push.sh`, `state_docs.py`, `roster_edit.py`, `cloud_dispatch.py`) is judged over that ref's tip: what the ref publishes already refuses nothing. `ref_privacy.py`'s `UNREAD` names the pushers that read nothing, and why. `--pre-push` is git's own hook and `--install` writes it; `.claude/hooks/session-start.sh` runs that in every clone, so a `git push` typed in a cloud seat is read too, and prints `push guard: NOT INSTALLED` where the clone keeps a hook of its own. When: nothing to run by hand; after `pre-push: refused`, rebuild the commits without the line and push again. A commit on top still publishes the first. Refusal: `CONTENT <class> <path> <n>`, never the text; from the hook also `REF-NAME <class> (name withheld)` for the name of a ref it would write: push to another name. A deletion is let through. What it cannot stop: `git push --no-verify`, a commit made through the GitHub API, a fork, and a push from a checkout without the guard while",
+  "n": 46
+ },
+ {
+  "src": 47,
+  "sha": "6627485ee9",
+  "doc": "tools/audit/archscore/ABOUT.md",
+  "part": "What R10-ARCHSCORE-COVERAGE part 3 moved (layering: `layer_violations`, `private_cross_module`)",
+  "text": "Two score metrics at the floor weight (they guard no register class; `weights.json` is unchanged and its floor applies) and a tripwire. `layer_violations` counts modules reaching, through other package modules, a layer above their own: pure < the scipy solver < the Home Assistant glue, a module's layer being the highest boundary it imports itself. `private_cross_module` counts distinct private names one module names of another. ARCH2-s4's P1 (one owner of the UTC clock), which every earlier metric read as 0.0000, now reads as both falling (`score_delta.py`).",
+  "match": 1.0,
+  "n": 47
+ },
+ {
+  "src": "new",
+  "sha": "e66aa3c189",
+  "doc": "dev/governance/dimensions/D15.md",
+  "part": "D15 — Debugging run from a live diagnostics bundle",
+  "text": "- **Primary:** each download's `debug` bundle (`replay` filled when recorder is set up and fits inline cap; else `debug.manifest.replay` says why, and `tools/replay/export.py` from that box/window stands in).",
+  "n": 48
+ },
+ {
+  "src": 51,
+  "sha": "d41212aeb7",
+  "doc": "tools/audit/seat/INSTRUMENTS.md",
+  "part": "tools/audit/seat/",
+  "text": "- `orchestrator_tick.py` — the heartbeat's dispatch list: one read-only command that measures the whole board — train liveness, stale queue entries, log/rc tail, prepr slots; per open PR the latest check-run per name, reds unanswered in `## Red checks`, missing delivery rows, moved verdicts with no carry, DIRTY/BLOCKED, zero-run heads, absent required contexts, twin heads, claim stamps, staleness behind main; worker seats judged from the work they were dispatched for; roster groups newly unblocked or blocked; main's tip, its required contexts re-read live, the mandate through `budget_raise_gate`'s own reader, action-pin drift. When: run BY a watcher seat on a ~4-minute loop — never inline in the orchestrator's turn, whose cron firings skip while a turn runs (measured: ticks skipped for hours during one diagnosis turn); the watcher seat notifies only on actionable events (TRAIN DONE/STOPPED with skip classes, Traceback, silent train death, a new merge → beats owed) and never diagnoses or fixes. Every failed lane at main's tip — required or not — becomes a fixer dispatch brief (context, job id + error line, suspected class, dispatch instruction; bot lanes lead with the ci-autofix rule): a main-side issue the orchestrator cannot resolve in one short turn is fixer work, and the orchestrator's duty is routing, not diagnosing. It replaces re-deriving the sweep from conversation memory. It does NOT act; the orchestrator acts on the list. Operating contract it assumes: orchestrator turns stay SHORT; any script with over a minute of wait or execution runs BACKGROUND (nohup, log file, completion notification); findings are DISPATCHED, not merely printed — a finding that only lands in tick output repeats the PR-comment-is-not-propagation defect. Refusal: a section whose read fails",
+  "match": 1.0,
+  "n": 49
+ },
+ {
+  "src": 59,
+  "sha": "130c78089d",
+  "doc": "tools/audit/seat/INSTRUMENTS.md",
+  "part": "tools/audit/",
+  "text": "- `push.sh` — pushes a branch and attaches a body that has already passed the contract check, in that order (#678). When: tvofi-identity pushes only; App-authored PRs go through `app_push.sh`. Refusal: the contract check runs before the push, so the red `pr-contract` can never land on your review head.",
+  "match": 1.0,
+  "n": 50
+ },
+ {
+  "src": 62,
+  "sha": "cd4c929158",
+  "doc": "tools/audit/seat/INSTRUMENTS.md",
+  "part": "tools/audit/seat/",
+  "text": "- `failure_logs.sh` — answers why a PR's newest red at its live head is red: latest failing check-runs (grouped by name, newest `started_at` wins, so red-then-green is not read as a failure) -> `details_url` -> job log -> error lines, per-check log files and a `HEAD.txt` under the out-dir. When: any red whose cause a watcher's state line does not carry. Refusal: a non-Actions check prints NO-JOB, an unserved log prints NO-LOG and exits 1 with the count over readable logs beside the unread one; no error-marker match falls back to the log's tail, never a silent zero.",
+  "match": 1.0,
+  "n": 51
+ },
+ {
+  "src": 12,
+  "sha": "be0c2dcb44",
+  "doc": "docs/how-it-works.md",
+  "part": "The rest of the learners",
+  "text": "| DHW draw quantiles | Observed tank temperature drops per frame | Weekday/weekend split; blend ramps with occurrence count |",
+  "match": 1.0,
+  "n": 52
+ }
+]

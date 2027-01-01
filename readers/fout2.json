@@ -1,0 +1,198 @@
+[
+ {
+  "n": 3,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge only updated recorded closure data in tests/closures.json (the word 'closures' matched), not the autofix job logs or the autofix_statuses.sh behaviour the row describes."
+ },
+ {
+  "n": 7,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "This is a dated account of an earlier calibration, and lowering budgets in structure_budgets.json does not change what the layering rule did to those corpus commits."
+ },
+ {
+  "n": 11,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is DebugCollector.sample, an accidental match on 'sample', and the merge did not touch the PV forecast attribute parsing (pv_forecast.py)."
+ },
+ {
+  "n": 15,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "It is a recorded Raise-justification fixture about another branch's figures, which this merge's budget edit does not make untrue as a record."
+ },
+ {
+  "n": 19,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The stamp changed only VERSION, the manifest and CARD_VERSION strings among product files, nothing about the forecast attribute."
+ },
+ {
+  "n": 23,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The stamp's only card change is the CARD_VERSION string, so the archscore card metrics and the history described are unaffected."
+ },
+ {
+  "n": 27,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changed only tests (closures.json, entities.py, features.py), not the debug_collect service or its fields."
+ },
+ {
+  "n": 31,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The merge added a shared grammar in agreement.mjs, which fits the mechanism described, and changed nothing about prepr step 3f or 6b."
+ },
+ {
+  "n": 35,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The stamp only bumps the version value, while the intake method for reading version, restart gaps and tags is unchanged."
+ },
+ {
+  "n": 39,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "async_simulate and the solver changed (zones, two_floors, combi cap), but the schema's field list, rate limit and error behaviour described are unchanged and the paragraph is identical after the merge."
+ },
+ {
+  "n": 43,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge only added entries to tests/closures.json and left the Darwin recording and merge --partial mechanics in closure.py untouched."
+ },
+ {
+  "n": 47,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The line is sample prose in a figures false-positive fixture, not a live claim, so lowering max_class_loc does not make it need a change."
+ },
+ {
+  "n": 51,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is the key 'steps' in selftest_closures.json, unrelated to the manual_plan_released event payload, and no integration code changed."
+ },
+ {
+  "n": 55,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge rewrote the power-feedback loop (removing _kept), while the switch-stop pricing bullet concerns duty_switch counting, which gained only level helpers."
+ },
+ {
+  "n": 59,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "bus.sh changed only its MECHANICAL_CLASSES list and comment, and cloud_relay.sh still runs bus.sh push-verdict."
+ },
+ {
+  "n": 63,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "It is a recorded Raise-justification fixture whose historical figures are not altered in meaning by the later budget lowering."
+ },
+ {
+  "n": 67,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is the key 'steps' in selftest_closures.json and the merge changed no integration code or the event."
+ },
+ {
+  "n": 71,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "DHWTemperatureSensor still exposes the named dhw_* attributes, and the sensor changes add control_connected and heat_loss 'observable' elsewhere."
+ },
+ {
+  "n": 75,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is the card's LayoutEditor.evaluate, an accidental name match with tests/optimality.py's evaluate."
+ },
+ {
+  "n": 79,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge moved learner state and did not change strings.json or the peak-tariff objective."
+ },
+ {
+  "n": 83,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The quick path now shows the device page first (the table row was edited), but async_step_finish_setup's menu and its conditions stated in this paragraph are unchanged."
+ },
+ {
+  "n": 87,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "services.py only moved the day_start_hour validator into a shared _DAY_START_HOUR with the schedule schemas' hour range kept, so 00-23 still holds."
+ },
+ {
+  "n": 91,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The hit is 'killed' in mutation_table.py's early-stop change, unrelated to session_yield's refusal scope rows."
+ },
+ {
+  "n": 95,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The optimizer hit is a re-indented dhw_cooling_rate line in a night-floor change, and this row's default and range are unchanged."
+ },
+ {
+  "n": 99,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The merge changes which currency validate_scenario_input resolves (the adopted code) but the factor still converts the scenario entity's currency to the figure currency, and the string is unchanged."
+ },
+ {
+  "n": 103,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge is about buffer charge limits and pump outlet temperature, not the set-times hot-water scheduling switch."
+ },
+ {
+  "n": 107,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "_pv_forecast_errors gained only a live check of the PV export price entity, leaving the forecast sensors' limit, formats and fallback as described."
+ },
+ {
+  "n": 111,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The merge changed only tools/policy/check-wave-script.mjs, nothing about set_boost."
+ }
+]

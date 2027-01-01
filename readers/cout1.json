@@ -1,0 +1,212 @@
+[
+ {
+  "n": 2,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The merge only re-arranges how the first slab seed is published; the lower zone is still seeded and modelled the same way and the row was not edited."
+ },
+ {
+  "n": 4,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The change in _async_update_data is error and log handling; the Next Optimization sensor's meaning and timestamp are untouched."
+ },
+ {
+  "n": 6,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The alt text describes an unchanged figure of a two-floor house, which still draws upper and lower floor; the merge only adds extra traces for zone-group houses."
+ },
+ {
+  "n": 8,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "wood_fuel_ready now parses through EntryConfig, whose price default is None, so an empty price still leaves the sensor unavailable with no default."
+ },
+ {
+  "n": 10,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The merge rewrote the beatd sentence but kept the quoted phrase \"until a supervisor unit is applied it runs under\" verbatim."
+ },
+ {
+  "n": 12,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "yes",
+  "why": "skip-failed-recording now also follows INERT READS and only for scripts the check named, so \"fires only after UNDER-SCOPED\" is no longer complete; the bullet was edited."
+ },
+ {
+  "n": 14,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The added rulings on the 42-PR drain and critical-path exemption leave the soft cap gating only new group dispatch, with its value still in RULINGS.md."
+ },
+ {
+  "n": 16,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The notice now keys on two_floors, which excludes only zone-group houses; an upper/lower two-zone house without the sensor is still modelled and notified."
+ },
+ {
+  "n": 18,
+  "needed": "already",
+  "related": "yes",
+  "repaired": "no",
+  "why": "At sha^1 the README had already replaced this paragraph (\"A card change skips stress.py and frontend.py\"), and the quoted text was already wrong."
+ },
+ {
+  "n": 20,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The merge paces only the background what-if on slow machines; the main plan is still re-solved every interval from the same inputs."
+ },
+ {
+  "n": 22,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The change to desired only threads the set-point feedback record; mode selector reading and writing are unchanged."
+ },
+ {
+  "n": 24,
+  "needed": "already",
+  "related": "yes",
+  "repaired": "no",
+  "why": "closures.json at sha^1 already had many more scripts than card.mjs for the card and neither plan_view.py nor frontend.py, and the merge did not change that."
+ },
+ {
+  "n": 26,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "Idle under a space block now takes the hot-water mode, but only in Control, and the mode selector description still holds."
+ },
+ {
+  "n": 28,
+  "needed": "already",
+  "related": "yes",
+  "repaired": "no",
+  "why": "At sha^1 several seat self-test steps already ran before selftest_wiring in instrument-self-tests, so \"runs first\" was already wrong; the merge only adds another step."
+ },
+ {
+  "n": 30,
+  "needed": "already",
+  "related": "yes",
+  "repaired": "no",
+  "why": "At sha^1 the entry had already dropped \"runs first among the seat steps\" as wrong, and the merge only changes the job timeout and other steps."
+ },
+ {
+  "n": 32,
+  "needed": "already",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The card closure at sha^1 already contradicted the three-script claim (class_ratchet, features, entities and others, no plan_view.py or frontend.py); the merge did not change the card's selection."
+ },
+ {
+  "n": 34,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "A stalled cycle (the likely end when the written set-point is below target) now waits a whole interval even with a tank sensor, so \"retried about a day later\" is wrong and the string is unchanged."
+ },
+ {
+  "n": 36,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "enumerate.py's --self-test now leaves out production-importing universes (d12-installs needs --production), so \"--self-test plants a fake repo per universe\" no longer holds."
+ },
+ {
+  "n": 38,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "The D13 and COMMON edits are rewording; D11's opening still reads COMMON.md first and cost and DORA stay with D13."
+ },
+ {
+  "n": 40,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The merge adds a Home Assistant price entity (Nord Pool) as price source, so naming only Tibber's price as excluding the fee needs a new word."
+ },
+ {
+  "n": 42,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "On the quick path the device page now comes first and its second form leads to the quick setup questions, not the menu."
+ },
+ {
+  "n": 44,
+  "needed": "already",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The card closure at sha^1 already lacked plan_view.py and frontend.py and held many other scripts; the two added closure entries do not affect it."
+ },
+ {
+  "n": 46,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The merge archives spent rulings but keeps the soft cap of 20 in RULINGS.md, and the orchestrator bullet's claim is unaffected."
+ },
+ {
+  "n": 48,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "Batch C changes settlement, zone and lifecycle code; the summary row about 24-hour planning, learned quantities and price inputs stays true."
+ },
+ {
+  "n": 50,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "The zones step and its fields are unchanged and still model upper radiators over a lower slab; the emitter choice added elsewhere only sets presets."
+ },
+ {
+  "n": 52,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "no",
+  "why": "On the quick path an empty device now continues to the quick setup questions (_after_device_page), not to the menu."
+ },
+ {
+  "n": 54,
+  "needed": "yes",
+  "related": "yes",
+  "repaired": "yes",
+  "why": "plan now sets aside serial heads, refuses cross-track mixes and caps size, so \"takes every head\" with a merge verdict is false; the merge appended this to the entry."
+ },
+ {
+  "n": 56,
+  "needed": "no",
+  "related": "yes",
+  "repaired": "no",
+  "why": "statusPill's heating branch is unchanged; the merge changes the no-plan branches and entity lookup only."
+ },
+ {
+  "n": 58,
+  "needed": "already",
+  "related": "yes",
+  "repaired": "no",
+  "why": "At sha^1 the README no longer held this paragraph and the card selection already differed from the three scripts named; the merge did not change that."
+ },
+ {
+  "n": 60,
+  "needed": "no",
+  "related": "no",
+  "repaired": "no",
+  "why": "DebugCollector's change is reading history through setup_history, which nothing in the services paragraph describes."
+ }
+]
