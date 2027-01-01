@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:meter_on_kw CLAMP_DROP 97107a58",
+  "killed_by": "tests/features_model.py",
+  "old": "    return max(threshold, min(IDLE_MARGIN * idle, UNSET_MIN_IDLE_CAP_KW if unset else minimum))",
+  "reason": "CLAMP_DROP (`return (threshold)`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 2 of 2 sites under this anchor fail."
+}

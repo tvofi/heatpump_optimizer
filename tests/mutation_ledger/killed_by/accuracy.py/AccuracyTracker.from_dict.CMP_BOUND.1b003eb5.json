@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.from_dict CMP_BOUND 1b003eb5",
+  "killed_by": "tests/features_model.py",
+  "old": "        tracker.lead_counts = {k: int(n) for k, n in _stored_leads(data.get(\"lead_counts\"), int).items() if n >= 1}",
+  "reason": "CMP_BOUND (`tracker.lead_counts = {k: int(n) for k, n in _stored_leads(data.get(\"lead_counts\"), int).items() if n > 1}`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

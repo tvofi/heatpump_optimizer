@@ -53823,6 +53823,8 @@ _R11_CL_REGISTRY = {
     ('fabric_learning.py', 'fold_joint_heat_loss_and_gains'): ('guarded', ('dt_h <= 1e-06', 'np.isfinite(residual)', 'base_u <= 1e-06', 'capacity <= 1e-06', 'np.isfinite(z)', 'moments.add(', 'moments.solve()'), 'features_model.py', 'fold_joint_heat_loss_and_gains'),
     ('fabric_learning.py', 'learned_zone_temperature'): ('non_parameter', 'zone baseline temperature state selector; learns no parameter'),
     ('fault_log.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('drift.py', 'DriftDays.follow'): ('non_parameter', _R11_CL_WHY["detector"]),
+    ('drift.py', 'DriftDays.note'): ('non_parameter', _R11_CL_WHY["detector"]),
     ('flow_lift.py', 'ChargeOffset.observe'): ('guarded', ('np.isfinite(supply)', 'supply > returned', 'CHARGE_CEILING_BAND_K'), 'features_model.py', 'ChargeOffset'),
     ('flow_lift.py', 'ChargeOffset.restore'): ('no_fold', _R11_CL_WHY["restore"]),
     ('flow_lift.py', 'FlowCurveBias.fold_charge'): ('guarded', ('dhw_share <= share_limit', 'supply > buffer_c', 'supply > tank_c'), 'features_model.py', 'fold_charge'),

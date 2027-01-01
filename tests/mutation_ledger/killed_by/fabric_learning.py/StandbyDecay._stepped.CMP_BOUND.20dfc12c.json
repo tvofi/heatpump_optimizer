@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:StandbyDecay._stepped CMP_BOUND 20dfc12c",
+  "killed_by": "tests/features_model.py",
+  "old": "        if ratio / hours * DHW_COOLING_REFERENCE_DELTA > high:",
+  "reason": "CMP_BOUND (`if ratio / hours * DHW_COOLING_REFERENCE_DELTA >= high:`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

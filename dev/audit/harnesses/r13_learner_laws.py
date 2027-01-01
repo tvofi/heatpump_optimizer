@@ -7,8 +7,9 @@ Arms, each against the production symbol:
     whether ``draw_range.meter_on_kw`` counts a run and ``running_kw`` books heat.
     ``--perturb`` gives the heat its old floor (``RUNNING_FLOOR_KW`` or the idle margin) back.
   * ``--buffer`` -- D2-s4-02: the finder's 60-day pure decay of a 300 l buffer through
-    ``fabric_learning.StandbyDecay``, learned over true rate per sensor step; ``--perturb``
-    reads every interval alone, as before (``coarse`` held False).
+    ``fabric_learning.StandbyDecay``, learned over true rate per sensor step, in a room of 20 C
+    and in air of 5 C that swings by 5 over the day; ``--perturb`` reads every interval alone,
+    as before (``coarse`` held False).
   * ``--drift`` -- D15-s2-05: a closed loop. A plant losing ``k`` times the model's heat,
     re-planned hourly for four days on a forecast whose error grows to 2 K a day on; the
     smallest and largest |daily mean error| of the room promise, one hour and
@@ -59,18 +60,23 @@ def rules() -> None:
     print(f"RESULT rules_disagreeing={differ}")
 
 
-def buffer_ratio(step: float, cadence_min: int) -> float:
+def buffer_ratio(step: float, cadence_min: int, mean_c: float, swing_c: float) -> float:
     bounds, true = buffer_cooling_rate_bounds(300.0), default_buffer_cooling_rate(300.0)
     decay = fab.StandbyDecay(fab.BUFFER_COOLING_MIN_SAMPLE_HOURS, fab.BUFFER_COOLING_MIN_DELTA)
     rate, temp, previous, tail, hours = true, 50.0, None, [], cadence_min / 60.0
+
+    def air(hour: float) -> float:
+        return mean_c + swing_c * float(np.sin(hour * np.pi / 12.0))
+
     for i in range(int(60 * 24 / hours)):
         read = round(temp / step) * step if step else temp
         if previous is None:
             decay.interrupt()
-        elif (got := decay.fold(rate, previous, read, hours, bounds, 20.0)) is not None:
+        elif (got := decay.fold(rate, previous, read, hours, bounds, air(i * hours))) is not None:
             rate = float(np.clip(got[1], *bounds))
         decay.coarse = decay.coarse and not PERTURB
-        previous, temp = read, 20.0 + (temp - 20.0) * float(np.exp(-true / 25.0 * hours))
+        previous, room = read, air((i + 0.5) * hours)
+        temp = room + (temp - room) * float(np.exp(-true / 25.0 * hours))
         if temp < 35.0:
             temp, previous = 50.0, None
         if i * hours > 30 * 24:
@@ -79,11 +85,12 @@ def buffer_ratio(step: float, cadence_min: int) -> float:
 
 
 def buffer() -> None:
-    cells = {(step, cad): buffer_ratio(step, cad) for step in (0.0, 0.1, 0.5, 1.0) for cad in (15, 30, 60)}
-    for (step, cad), ratio in cells.items():
-        print(f"step={step} cadence={cad}min learned/true={ratio:.3f}")
+    cells = {(step, cad, *room): buffer_ratio(step, cad, *room) for room in ((20.0, 0.0), (5.0, 5.0))
+             for step in (0.0, 0.1, 0.5, 1.0) for cad in (10, 15, 30, 60)}
+    for (step, cad, mean_c, swing_c), ratio in cells.items():
+        print(f"air={mean_c}+-{swing_c} step={step} cadence={cad}min learned/true={ratio:.3f}")
     print("RESULT buffer_step_cells_outside_20_percent="
-          f"{sum(1 for (step, _), ratio in cells.items() if step >= 0.5 and not 0.8 <= ratio <= 1.2)}")
+          f"{sum(1 for (step, *_), ratio in cells.items() if step >= 0.5 and not 0.8 <= ratio <= 1.2)}")
 
 
 def closed_loop(cell: tuple[float, float]) -> tuple[tuple[float, float], dict[float, list[float]]]:

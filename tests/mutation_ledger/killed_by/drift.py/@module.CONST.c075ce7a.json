@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/drift.py:<module> CONST c075ce7a",
+  "killed_by": "tests/features_model.py",
+  "old": "DRIFT_LEAD_H = 12.0",
+  "reason": "CONST (`DRIFT_LEAD_H = 24.0`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

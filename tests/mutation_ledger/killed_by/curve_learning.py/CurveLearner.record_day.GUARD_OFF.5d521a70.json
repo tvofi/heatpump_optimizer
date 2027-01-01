@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.record_day GUARD_OFF 5d521a70",
+  "killed_by": "tests/features_model.py",
+  "old": "        if not opens_day(day, self._last_day):",
+  "reason": "GUARD_OFF (`if False:`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

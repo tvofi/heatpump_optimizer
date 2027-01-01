@@ -268,15 +268,20 @@ class StandbyDecay:
     min_delta: float
     #: The reading has held still over a quiet interval: it reports in steps.
     coarse: bool = False
-    #: The reading at the last fall of this quiet run, K above the room, or ``None``; the hours since.
-    mark_k: float | None = None
+    #: The reading at the last fall this quiet run was measured to, degC, or ``None``;
+    #: the hours since, and the room air summed over them, degC h.
+    mark_c: float | None = None
     hours: float = 0.0
+    room_ch: float = 0.0
     #: Falls measured since the last observation: their summed log ratio, hours and count.
     pooled: tuple[float, float, int] = (0.0, 0.0, 0)
 
     def interrupt(self) -> None:
         """An interval the decay cannot be read over: heated, frozen or missing."""
-        self.mark_k, self.hours = None, 0.0
+        self._mark(None)
+
+    def _mark(self, reading_c: float | None) -> None:
+        self.mark_c, self.hours, self.room_ch = reading_c, 0.0, 0.0
 
     def fold(
         self, rate: float, previous_c: float, now_c: float, dt_h: float,
@@ -288,30 +293,43 @@ class StandbyDecay:
         is the plausible ``(low, high)``; an observation outside is refused,
         not clipped.
         """
-        span = self._span(previous_c - room_c, now_c - room_c, dt_h, bounds[1])
+        span = self._span(previous_c, now_c, dt_h, bounds[1], room_c)
         if span is None or not bounds[0] <= (observed := span[0] / span[1] * DHW_COOLING_REFERENCE_DELTA) <= bounds[1]:
             return None
         alpha = COOLING_ALPHA_DOWN if observed < rate else COOLING_ALPHA_UP
         return observed, (1.0 - alpha) * rate + alpha * observed
 
-    def _span(self, previous_k: float, now_k: float, dt_h: float, high: float) -> tuple[float, float] | None:
-        """The fall one interval completes, ``(log ratio, hours)``, its readings K above the room; else ``None``."""
-        if not now_k <= previous_k or now_k < self.min_delta or not dt_h > 0.0:
+    def _span(self, previous_c: float, now_c: float, dt_h: float, high: float, room_c: float) -> tuple[float, float] | None:
+        """The fall one interval completes, ``(log ratio, hours)``, else ``None``."""
+        if not now_c <= previous_c or now_c - room_c < self.min_delta or not dt_h > 0.0:
             self.interrupt()
             return None
-        self.hours += dt_h
-        if now_k == previous_k:
+        self.hours, self.room_ch = self.hours + dt_h, self.room_ch + room_c * dt_h
+        if now_c == previous_c:
             self.coarse = True
             return None
-        start_k, hours = (self.mark_k, self.hours) if self.coarse else (previous_k, dt_h)
-        self.mark_k, self.hours = now_k, 0.0
-        if start_k is None or hours < self.min_hours:
+        if not self.coarse:
+            self._mark(now_c)
+            return None if dt_h < self.min_hours else (float(-np.log((now_c - room_c) / (previous_c - room_c))), dt_h)
+        return self._stepped(now_c, high)
+
+    def _stepped(self, now_c: float, high: float) -> tuple[float, float] | None:
+        """A fall of a stepped reading, from the last one and against the room air between them.
+
+        One that comes within ``min_hours`` waits for the next: dropped alone,
+        it would leave only the slow falls to teach."""
+        start_c, hours = self.mark_c, self.hours
+        if start_c is not None and hours < self.min_hours:
             return None
-        ratio = float(-np.log(now_k / start_k))
+        room_c = self.room_ch / hours
+        self._mark(now_c)
+        if start_c is None or now_c - room_c < self.min_delta:
+            return None
+        ratio = float(-np.log((now_c - room_c) / (start_c - room_c)))
         if ratio / hours * DHW_COOLING_REFERENCE_DELTA > high:
-            self.mark_k = None  # a draw: where in a step it left the reading is unknown
+            self._mark(None)  # a draw: where in a step it left the reading is unknown
             return None
-        return self._pool(ratio, hours) if self.coarse else (ratio, hours)
+        return self._pool(ratio, hours)
 
     def _pool(self, ratio: float, hours: float) -> tuple[float, float] | None:
         """Add a stepped reading's fall; the pool, emptied, at ``COARSE_FALLS`` of them."""

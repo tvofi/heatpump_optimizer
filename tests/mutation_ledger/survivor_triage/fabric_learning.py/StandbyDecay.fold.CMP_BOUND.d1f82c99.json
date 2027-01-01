@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:StandbyDecay.fold CMP_BOUND d1f82c99",
+  "old": "        alpha = COOLING_ALPHA_DOWN if observed < rate else COOLING_ALPHA_UP",
+  "reason": "Equivalent to one rounding (CMP_BOUND, `observed < rate` -> `<=`): the arms differ only at observed == rate, where the new rate is (1 - alpha) * rate + alpha * rate, which is `rate` in exact arithmetic for either alpha. Measured by `PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/r11_fabric_alpha_tie.py`, which drives StandbyDecay.fold against the operator's own mutant on 20000 seeded intervals at the exact tie: RESULT tie_max_ulps=1, and RESULT nonties_differing=0 on the 40000 cases one ulp off it. A check of that bit would not reproduce across libm and BLAS builds (CLAUDE.md rule 3).",
+  "verdict": "equivalent"
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:<module> CONST f759f4c6",
+  "killed_by": "tests/features_model.py",
+  "old": "UNTAUGHT_FLOOR_FACTOR = 2.0",
+  "reason": "CONST (`UNTAUGHT_FLOOR_FACTOR = 4.0`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}
