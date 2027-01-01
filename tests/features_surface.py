@@ -16079,6 +16079,19 @@ R.check("D14-s1-75: a clock flapping over one midnight counts two days in every 
 
 
 
+def _ll_cold_day(days):
+    """Comfortable days once day 2 has closed a day 1 that had 0.01 C to spare at its first sample."""
+    curve = _ll_curve.CurveLearner()
+    for i, d in enumerate(days):
+        curve.observe(_LL_D0 + _ll_td(days=d), 0.01 if i == 1 else 1.0)
+    return curve.comfortable_days
+
+
+_ll_colds = (_ll_cold_day((0, 1, 0, 1, 2)), _ll_cold_day((0, 1, 1, 1, 2)), _ll_cold_day((0, 0, 1, 1, 2)))
+R.check("D14-s1-75: a clock stepped back does not make the heat curve forget the day's worst margin; null: no flap "
+        "forgets none, and a day that was warm counts", _ll_colds == (0, 0, 1), f"{_ll_colds}")
+
+
 def _ll_scored(days):
     """How often the driving score closes a day over noon samples on the day offsets ``days``."""
     c, closed = _ll_t2(), []
