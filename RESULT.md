@@ -11,4 +11,5 @@ On refs/heads/handoff-wip/r13-hotfix-two-floor-valve. Pull request 5792 holds 99
 - Mutants: 28 of 29 killed, the last changes nothing. The six new sites are pinned.
 - Gate at 99502b7ddf, scoped, 41 scripts: 3 red. tests/doc_claims.py is repaired and passes at the head. tests/golden.py (strict mode) and tests/typing_ruler.py give the same red output at the base; golden in drift mode passes, 57 scenarios unmoved.
 - After the last commit only tests/doc_claims.py and the three new checks ran again, not the whole gate.
-- Running: the finder's whole grid at both ends. One cell of it is measured at both: no plan before, a plan after.
+- The finder's harness, 51 installs: two kinds on a floor without a plan 20 of 30 before, 0 of 30 after; the 31 planned in both are equal.
+- The body lint ran without the red history, which a box does not read (UNCHECKED).

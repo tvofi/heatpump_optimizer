@@ -59,7 +59,15 @@ No golden fixture is claimed or re-recorded.
 - the drawn mutants: `python3 tools/audit/seat/mutant_run.py --diff 26a3af7748...HEAD --cmd true --list`
 - no budget raised: `python3 tests/structure.py`
 
-The finder's harness `emitters_multi.py` (sha1 `c6bfd5a67c5f`, at `e063d21b07`), one cell so far, radiators above and floor heating with radiators below, `smart_read`, mild winter: no plan at the base, a plan at the head (cost 18.545). Its whole grid at both ends is not run yet.
+The finder's harness `emitters_multi.py` (sha1 `c6bfd5a67c5f`, at `e063d21b07`), its whole grid of 51 installs through setup and one solving cycle:
+
+| | base `26a3af7748` | `99502b7ddf` |
+|---|---|---|
+| two kinds on a floor, no plan | 20 of 30 | 0 of 30 |
+| one kind a floor, no plan | 0 of 18 | 0 of 18 |
+| controls, no plan | 0 of 3 | 0 of 3 |
+
+The 31 installs planned in both have the same schedule (to 4 decimals) and the same cost (to 3).
 
 The heat adds up: over 90 steady houses (five emitter lists, three layouts, evidence 0 and 1, tank at 26, 34 and 60 degC) the heat booked, the sum over the circuits, each floor's air, each slab and the house's loss agree within 1e-6 kW.
 
