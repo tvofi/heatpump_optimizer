@@ -28,7 +28,7 @@ from .accuracy import (
     COP_REFUSED_BLENDED, COP_REFUSED_DISTORTED, COP_REFUSED_FROST_BAND, COP_REFUSED_FROZEN,
     COP_REFUSED_LEARNING_OFF, COP_REFUSED_MODELLED, COP_REFUSED_NO_COP, COP_REFUSED_NO_HEAT,
     COP_REFUSED_NO_POWER, COP_REFUSED_OBSERVED, COP_REFUSED_SPAN_OPEN, COP_REFUSED_UNALIGNED, CopInterval,
-    MeasuredCop, utc_elapsed_seconds,
+    MeasuredCop,
 )
 from .const import (
     CONF_BUFFER_COOLING_RATE, CONF_BUFFER_TANK_VOLUME,
@@ -44,7 +44,7 @@ from .const import (
 )
 from .curve_learning import CurveLearner, worst_zone_margin_k
 from .defrost import DefrostWindow, in_frost_band
-from .drift import Cusum
+from .drift import Cusum, utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .external_heat import ExternalHeatState
 from .fabric_learning import (

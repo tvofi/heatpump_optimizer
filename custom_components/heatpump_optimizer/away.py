@@ -32,9 +32,8 @@ from homeassistant.core import callback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
-from .accuracy import utc_elapsed_seconds
 from .dhw_charges import run_levels
-from .drift import stored_instant, utc_shift, utc_step_starts
+from .drift import stored_instant, utc_elapsed_seconds, utc_shift, utc_step_starts
 from .entry_config import EntryConfig
 from .inputs import parse_bool
 from .payload import AwayView

@@ -60,8 +60,7 @@ from .draw_range import (
     follows_ask,
     power_floor_kw,
 )
-from .drift import DRIFT_LEAD_H, DriftDays, stored_instant, utc_shift
-from .drift import utc_elapsed_seconds as utc_elapsed_seconds  # re-export: moved to drift so drift itself can use it
+from .drift import DRIFT_LEAD_H, DriftDays, stored_instant, utc_elapsed_seconds, utc_shift
 from .payload import Accuracy
 
 _LOGGER = logging.getLogger(__name__)

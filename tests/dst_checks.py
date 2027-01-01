@@ -1087,7 +1087,7 @@ R.check(
 import os as _os  # noqa: E402
 import time as _time  # noqa: E402
 
-from heatpump_optimizer.accuracy import utc_elapsed_seconds  # noqa: E402
+from heatpump_optimizer.drift import utc_elapsed_seconds  # noqa: E402
 
 _saved_tz = _os.environ.get("TZ")
 _os.environ["TZ"] = "Europe/Stockholm"
@@ -1528,7 +1528,7 @@ R.section("the manual override lasts its stated length in true time (#1756, D9)"
 # ``build_override`` and ends each step in ``channel_pins``.
 from harness import FakeServiceCall  # noqa: E402
 from heatpump_optimizer import services as _services  # noqa: E402
-from heatpump_optimizer.accuracy import utc_elapsed_seconds as _elapsed_s  # noqa: E402
+from heatpump_optimizer.drift import utc_elapsed_seconds as _elapsed_s  # noqa: E402
 from homeassistant.config_entries import ConfigEntryState  # noqa: E402
 from heatpump_optimizer.manual_plan import build_override  # noqa: E402
 

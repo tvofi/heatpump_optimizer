@@ -13,8 +13,8 @@ This module is the insurance policy, three parts:
   accuracy tracker's summary and whether inputs were healthy when it was
   taken. Serialising by any other path would create a second format that
   drifts from the first — the plan forbids it.
-* **A drift alarm.** ``temperature_bias`` out of its band for five
-  consecutive days raises a repair issue: the model is now reliably wrong
+* **A drift alarm.** A day's own error (``drift.DriftDays``) out of its band
+  for five consecutive days raises a repair issue: the model is now reliably wrong
   in one direction, which accuracy noise never is.
 * **Restore.** A service call rolls the learners back to the newest
   snapshot that was taken with healthy inputs and in-band accuracy.

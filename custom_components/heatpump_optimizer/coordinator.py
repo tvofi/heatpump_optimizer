@@ -233,7 +233,6 @@ from .accuracy import (
     delivered_ratio,
     REFIT_SETTLED_DAYS,
     heat_loss_refit,
-    utc_elapsed_seconds,
 )
 from .arbiter_record import LIVE_KEYS, live_state
 from .comfort_learning import ComfortLearner, OverrideEvent
@@ -283,7 +282,7 @@ from .legionella import LegionellaGuard, cycle_interrupt, planned_cycle, watch_t
 from .disinfection import DisinfectionSwitch
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
 from .emitters import slab_reading_flags, slabs
-from .drift import not_ahead, utc_shift
+from .drift import not_ahead, utc_elapsed_seconds, utc_shift
 from .drift import EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
 from .ledger import (
     SETTLEMENT_KEYS,
