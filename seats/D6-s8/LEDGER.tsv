@@ -105,7 +105,7 @@ custom_components/heatpump_optimizer/translations/sv.json#2d085cf679	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#aab73040b6	0	claim	claims.py sv --unit aab73040b6	physics	unverifiable	physics
 custom_components/heatpump_optimizer/translations/sv.json#1b0a849845	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#1bc6161011	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#9c9aac5134	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#9c9aac5134	0	claim	claims.py sv --unit 9c9aac5134	SRC custom_components/heatpump_optimizer/config_flow.py: self._data.update(_derive_preset(user_input, self._data))	true	
 custom_components/heatpump_optimizer/translations/sv.json#4010b9d5bd	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#3512e1dcca	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#0d409c3fcf	0	no-claim	-	-	-	-
@@ -226,7 +226,7 @@ custom_components/heatpump_optimizer/translations/sv.json#9b9b4f7d72	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#d3a696e949.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#2f7d292bb6	0	claim	claims.py sv --unit 2f7d292bb6	physics	unverifiable	physics
 custom_components/heatpump_optimizer/translations/sv.json#354147066d	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#1bf9c8e505	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#1bf9c8e505	0	claim	claims.py sv --unit 1bf9c8e505	SRC custom_components/heatpump_optimizer/work.py: drawn = params.dhw_daily_consumption * WATER_SPECIFIC_HEAT	true	
 custom_components/heatpump_optimizer/translations/sv.json#b53409bcad	0	claim	claims.py sv --unit b53409bcad	SRC custom_components/heatpump_optimizer/const.py: DHW_COOLING_REFERENCE_TANK_TEMP: Final = 45.0	true	
 custom_components/heatpump_optimizer/translations/sv.json#db5c440e23	0	claim	claims.py sv --unit db5c440e23	SRC custom_components/heatpump_optimizer/dhw_learning.py: await self.standby.async_learn(previous_temp, dhw_temp, dt_h)	true	
 custom_components/heatpump_optimizer/translations/sv.json#3a2aef5886	0	claim	claims.py sv --unit 3a2aef5886	physics	unverifiable	physics
@@ -244,7 +244,7 @@ custom_components/heatpump_optimizer/translations/sv.json#e1b74d9e2c	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#95e4434466	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#7f5f773d0d	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#a53e88d012	0	claim	claims.py sv --unit a53e88d012	SRC custom_components/heatpump_optimizer/const.py: DEFAULT_WIND_SENSITIVITY: Final = 0.03	true	
-custom_components/heatpump_optimizer/translations/sv.json#2a1b1e992a	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#2a1b1e992a	0	claim	claims.py sv --unit 2a1b1e992a	SRC custom_components/heatpump_optimizer/optimizer.py: wind_anticipation = 1.0 + self.model.params.wind_sensitivity * avg_future_wind	true	
 custom_components/heatpump_optimizer/translations/sv.json#64fa77f562	0	claim	claims.py sv --unit 64fa77f562	SRC custom_components/heatpump_optimizer/const.py: DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER: Final = 1.15	true	
 custom_components/heatpump_optimizer/translations/sv.json#5dd24b2c5c	0	claim	claims.py sv --unit 5dd24b2c5c	SRC custom_components/heatpump_optimizer/config_flow.py: CONF_RAIN_HEAT_LOSS_MULTIPLIER, DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER, _number(1.0, 1.5, 0.01)	true	
 custom_components/heatpump_optimizer/translations/sv.json#258515d6c2	0	no-claim	-	-	-	-
@@ -394,7 +394,7 @@ custom_components/heatpump_optimizer/translations/sv.json#2122bcc879.1	0	no-clai
 custom_components/heatpump_optimizer/translations/sv.json#63513e6620.1	0	claim	claims.py sv --unit 63513e6620	SRC custom_components/heatpump_optimizer/coordinator.py: state.lower_floor_temperature = state.room_temperature	true	
 custom_components/heatpump_optimizer/translations/sv.json#720bcf72b6	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#3236724fd8	0	claim	claims.py sv --unit 3236724fd8	SRC custom_components/heatpump_optimizer/config_flow.py: return self.async_create_entry(	true	
-custom_components/heatpump_optimizer/translations/sv.json#c2de96528e	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#c2de96528e	0	claim	claims.py sv --unit c2de96528e	SRC custom_components/heatpump_optimizer/config_flow.py: "finish_now": "Finish setup now"	true	
 custom_components/heatpump_optimizer/translations/sv.json#cbf038c8ad	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#88756ea9ca	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#7b03d7da75	0	no-claim	-	-	-	-
@@ -426,7 +426,7 @@ custom_components/heatpump_optimizer/translations/sv.json#6bd280241e	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#e1d6819b9d	0	claim	claims.py sv --unit e1d6819b9d	SRC custom_components/heatpump_optimizer/dhw_planner.py: max_temp = np.full(max(n_steps, 0), float(store.charge_max_temp))	true	
 custom_components/heatpump_optimizer/translations/sv.json#7337769007	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#8c492e8c0c	0	claim	claims.py sv --unit 8c492e8c0c	Flag only. 'Same water circuit' is installation topology, not decided by code.	unverifiable	Flag only. 'Same water circuit' is installation topology, not decided by code.
-custom_components/heatpump_optimizer/translations/sv.json#3db9089ada	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#3db9089ada	0	claim	claims.py sv --unit 3db9089ada	SRC custom_components/heatpump_optimizer/quick_setup.py: CONF_WOOD_FURNACE_ENABLED: bool(	true	
 custom_components/heatpump_optimizer/translations/sv.json#35d657b528	0	claim	claims.py sv --unit 35d657b528	SRC custom_components/heatpump_optimizer/coordinator.py: enabled=wood_furnace_on(ctx._config) and ctx._config.external_heat_detection_enabled,	true	
 custom_components/heatpump_optimizer/translations/sv.json#d06ad2e448	0	claim	claims.py sv --unit d06ad2e448	SRC custom_components/heatpump_optimizer/wood_fuel.py: and config.get(CONF_WOOD_TANK_TOP_ENTITY) and _detecting(config)):	true	
 custom_components/heatpump_optimizer/translations/sv.json#3338bdb196	0	claim	claims.py sv --unit 3338bdb196	SRC custom_components/heatpump_optimizer/config_flow.py: return mixing_valve.is_throttling(config.get(CONF_MIXING_VALVE_MODE)) and not	true	
@@ -450,8 +450,8 @@ custom_components/heatpump_optimizer/translations/sv.json#0b28fae4d0	0	no-claim	
 custom_components/heatpump_optimizer/translations/sv.json#0a2d5098aa	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#2dbcbd9584	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#44ea56e054	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#6d51bd3a27	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#547cd79c98	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#6d51bd3a27	0	claim	claims.py sv --unit 6d51bd3a27	SRC custom_components/heatpump_optimizer/config_flow.py: return self._offer(suggested, notes)	true	
+custom_components/heatpump_optimizer/translations/sv.json#547cd79c98	0	claim	claims.py sv --unit 547cd79c98	SRC custom_components/heatpump_optimizer/config_flow.py: return await self._after_device_page()	true	
 custom_components/heatpump_optimizer/translations/sv.json#2389098d17	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#6120eb37d5	0	claim	claims.py sv --unit 6120eb37d5	Code shows raw register 601 only. '7 = no heater, else pump electric heater' appears only in notes() docstring; vendor register meaning is external.	unverifiable	Code shows raw register 601 only. '7 = no heater, else pump electric heater' appears only in notes() docstring; vendor register meaning is external.
 custom_components/heatpump_optimizer/translations/sv.json#0125e88ad5	0	claim	claims.py sv --unit 0125e88ad5	SRC custom_components/heatpump_optimizer/device_prefill.py: if source.get(role) == name_match.SOURCE	true	
@@ -471,7 +471,7 @@ custom_components/heatpump_optimizer/translations/sv.json#19783ef6ac.2	0	no-clai
 custom_components/heatpump_optimizer/translations/sv.json#ba2fee112b	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#b553603eb6	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#44f4997cab	0	claim	claims.py sv --unit 44f4997cab	SRC custom_components/heatpump_optimizer/device_prefill.py: _TUYA_HEAT_PUMP: dict[tuple[str, str], tuple[str, float]] = {	true	
-custom_components/heatpump_optimizer/translations/sv.json#7980af2060	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#7980af2060	0	claim	claims.py sv --unit 7980af2060	SRC custom_components/heatpump_optimizer/config_flow.py: device_id = user_input.get(_PREFILL_DEVICE)	true	
 custom_components/heatpump_optimizer/translations/sv.json#e79921abcd	0	claim	claims.py sv --unit e79921abcd	SRC custom_components/heatpump_optimizer/device_prefill.py: ("number", "DHWSET"): ("r404", 1.0),	true	
 custom_components/heatpump_optimizer/translations/sv.json#abf2b77a13	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#6596b40c94	0	claim	claims.py sv --unit 6596b40c94	SRC custom_components/heatpump_optimizer/modbus_prefill.py: CONF_DHW_MIN_TEMP: _scaled(snap, 406),	true	
@@ -513,15 +513,15 @@ custom_components/heatpump_optimizer/translations/sv.json#e9ce0d2b42	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#857c79f8e9.1	0	claim	claims.py sv --unit 857c79f8e9	SRC custom_components/heatpump_optimizer/assistant_flow.py: "instructions": instructions,	true	
 custom_components/heatpump_optimizer/translations/sv.json#a0a4470bd6.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#fdc3c9c4af	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#5ba38faf9e	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#87625c6d41	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#5ba38faf9e	0	claim	claims.py sv --unit 5ba38faf9e	SRC custom_components/heatpump_optimizer/thermal_model.py: return self.zone_groups or legacy_zone_groups(self)	true	
+custom_components/heatpump_optimizer/translations/sv.json#87625c6d41	0	claim	claims.py sv --unit 87625c6d41	SRC custom_components/heatpump_optimizer/zone_flow.py: {CONF_ZONE_GROUPS: None} if config.get(CONF_ZONE_GROUPS)	true	
 custom_components/heatpump_optimizer/translations/sv.json#2f2dca4f32	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#0f38423cd6	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#7e4d46d801	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#b4857066f6	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#7e689b12d3	0	claim	claims.py sv --unit 7e689b12d3	SRC custom_components/heatpump_optimizer/zone_flow.py: return await self.finish(write, user_input)	true	
 custom_components/heatpump_optimizer/translations/sv.json#3bddb1a6ba	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#b61db7ec3e	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#b61db7ec3e	0	claim	claims.py sv --unit b61db7ec3e	SRC custom_components/heatpump_optimizer/zone_groups.py: thermal_mass_kwh_per_k=air * group.area_share / area,	true	
 custom_components/heatpump_optimizer/translations/sv.json#26e32eec2d	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#c6ac5c580c	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#8c18aa95ea	0	no-claim	-	-	-	-
@@ -547,7 +547,7 @@ custom_components/heatpump_optimizer/translations/sv.json#f80532a726	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#f613f36083	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#59e98950ee	0	claim	claims.py sv --unit 59e98950ee	SRC custom_components/heatpump_optimizer/dhw_schedule.py: MIN_WINDOW_MINUTES = 15	true	
 custom_components/heatpump_optimizer/translations/sv.json#a9f3374413	0	claim	claims.py sv --unit a9f3374413	SRC custom_components/heatpump_optimizer/optimizer.py: time_step_minutes: float = 15.0	true	
-custom_components/heatpump_optimizer/translations/sv.json#2ea3cfa562	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#2ea3cfa562	0	claim	claims.py sv --unit 2ea3cfa562	SRC custom_components/heatpump_optimizer/dhw_schedule.py: if any(window_minutes(w) < MIN_WINDOW_MINUTES for w in windows):	true	
 custom_components/heatpump_optimizer/translations/sv.json#205da7cbfe	0	claim	claims.py sv --unit 205da7cbfe	SRC custom_components/heatpump_optimizer/config_flow.py: problem = "silent_mode_window_too_short"	true	
 custom_components/heatpump_optimizer/translations/sv.json#b91994dfeb	0	claim	claims.py sv --unit b91994dfeb	SRC custom_components/heatpump_optimizer/optimizer.py: time_step_minutes: float = 15.0	true	
 custom_components/heatpump_optimizer/translations/sv.json#58844a82df	0	claim	claims.py sv --unit 58844a82df	SRC custom_components/heatpump_optimizer/config_flow.py: if saved.get(CONF_SILENT_MODE_WINDOWS) and fraction >= 1.0:	true	
@@ -602,9 +602,9 @@ custom_components/heatpump_optimizer/translations/sv.json#5f38512837	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#249e6bb774	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#4d40f10d93	0	claim	claims.py sv --unit 4d40f10d93	SRC custom_components/heatpump_optimizer/zone_answers.py: "zone_night_above_day"	true	
 custom_components/heatpump_optimizer/translations/sv.json#5b6bd3e826	0	claim	claims.py sv --unit 5b6bd3e826	SRC custom_components/heatpump_optimizer/zone_flow.py: if len(chosen) > rooms.ROOMS_MAX:	true	
-custom_components/heatpump_optimizer/translations/sv.json#e4a19a9202	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#463734ca49	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#7e3142f565	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#e4a19a9202	0	claim	claims.py sv --unit e4a19a9202	SRC custom_components/heatpump_optimizer/config_flow.py: raise AbortFlow("already_configured")	true	
+custom_components/heatpump_optimizer/translations/sv.json#463734ca49	0	claim	claims.py sv --unit 463734ca49	SRC custom_components/heatpump_optimizer/config_flow.py: return self.async_abort(reason="reauth_successful")	true	
+custom_components/heatpump_optimizer/translations/sv.json#7e3142f565	0	claim	claims.py sv --unit 7e3142f565	SRC custom_components/heatpump_optimizer/config_flow.py: return self.async_abort(reason="reconfigure_successful")	true	
 custom_components/heatpump_optimizer/translations/sv.json#7063f5e696	0	claim	claims.py sv --unit 7063f5e696	SRC custom_components/heatpump_optimizer/services.py: translation_key="config_entry_not_found",	true	
 custom_components/heatpump_optimizer/translations/sv.json#0e289969d6	0	claim	claims.py sv --unit 0e289969d6	SRC custom_components/heatpump_optimizer/services.py: translation_key="config_entry_not_loaded",	true	
 custom_components/heatpump_optimizer/translations/sv.json#6860e3ad69	0	claim	claims.py sv --unit 6860e3ad69	SRC custom_components/heatpump_optimizer/services.py: translation_key="no_loaded_config_entry",	true	
@@ -616,7 +616,7 @@ custom_components/heatpump_optimizer/translations/sv.json#c07f83e01d	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#b20576dc0b	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#8dcbb9c35b	0	claim	claims.py sv --unit 8dcbb9c35b	SRC custom_components/heatpump_optimizer/services.py: translation_key="assign_entity_missing",	true	
 custom_components/heatpump_optimizer/translations/sv.json#b8e9c0c3b2	0	claim	claims.py sv --unit b8e9c0c3b2	SRC custom_components/heatpump_optimizer/services.py: translation_key="assign_entity_duplicate",	true	
-custom_components/heatpump_optimizer/translations/sv.json#b5ebc8e6a8	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#b5ebc8e6a8	0	claim	claims.py sv --unit b5ebc8e6a8	SRC custom_components/heatpump_optimizer/services.py: Nothing was changed	true	
 custom_components/heatpump_optimizer/translations/sv.json#dfe2fe5cbe	0	claim	claims.py sv --unit dfe2fe5cbe	SRC custom_components/heatpump_optimizer/services.py: translation_key="assign_entity_wrong_domain",	true	
 custom_components/heatpump_optimizer/translations/sv.json#7d90ae1d1d	0	claim	claims.py sv --unit 7d90ae1d1d	SRC custom_components/heatpump_optimizer/services.py: translation_key="assign_entity_shared",	true	
 custom_components/heatpump_optimizer/translations/sv.json#6d5638b054	0	claim	claims.py sv --unit 6d5638b054	SRC custom_components/heatpump_optimizer/services.py: translation_key="apply_topology_exchanger_tank"	true	
@@ -1075,7 +1075,7 @@ custom_components/heatpump_optimizer/translations/sv.json#c6ca309792	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#2ba5ed84f3	0	claim	claims.py sv --unit 2ba5ed84f3	SRC custom_components/heatpump_optimizer/coordinator.py: target = self._thermal_model.flow_target_for_indoor(target,	true	
 custom_components/heatpump_optimizer/translations/sv.json#62d5b9ba60	0	claim	claims.py sv --unit 62d5b9ba60	physical consequence of wrong entity type	unverifiable	physical consequence of wrong entity type
 custom_components/heatpump_optimizer/translations/sv.json#ef76a038b2	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#03f74c471f	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#03f74c471f	0	claim	claims.py sv --unit 03f74c471f	SRC custom_components/heatpump_optimizer/valve_store.py: outlet = reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY)	true	
 custom_components/heatpump_optimizer/translations/sv.json#d300fbd824	0	claim	claims.py sv --unit d300fbd824	SRC custom_components/heatpump_optimizer/valve_store.py: if p.nzone_active or p.mixing_valve_mode not in	true	
 custom_components/heatpump_optimizer/translations/sv.json#574cd7b27c	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#e4a1b12b83	0	no-claim	-	-	-	-
@@ -1175,7 +1175,7 @@ custom_components/heatpump_optimizer/translations/sv.json#a786ec4c7c	0	no-claim	
 custom_components/heatpump_optimizer/translations/sv.json#b0c99ccc72	0	claim	claims.py sv --unit b0c99ccc72	Physical plumbing layout; no code checks it.	unverifiable	Physical plumbing layout; no code checks it.
 custom_components/heatpump_optimizer/translations/sv.json#8130ebbb52	0	claim	claims.py sv --unit 8130ebbb52	SRC custom_components/heatpump_optimizer/hybrid_source.py: "source_cost": np.full(n_steps, cost)}, reading	true	
 custom_components/heatpump_optimizer/translations/sv.json#bfa05f69af	0	claim	claims.py sv --unit bfa05f69af	SRC custom_components/heatpump_optimizer/hybrid_source.py: return _LAYOUT_REFUSALS.get(layout) or (REFUSED_WITH_WOOD	true	
-custom_components/heatpump_optimizer/translations/sv.json#9d70af9cbd	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#9d70af9cbd	0	claim	claims.py sv --unit 9d70af9cbd	SRC custom_components/heatpump_optimizer/config_flow.py: when=hy.configured, group="hybrid"	true	
 custom_components/heatpump_optimizer/translations/sv.json#c8d975121a	0	claim	claims.py sv --unit c8d975121a	SRC custom_components/heatpump_optimizer/hybrid_source.py: EntryConfig.from_mapping(config).hybrid_source_cost	true	
 custom_components/heatpump_optimizer/translations/sv.json#eb817ce14e	0	claim	claims.py sv --unit eb817ce14e	SRC custom_components/heatpump_optimizer/hybrid_source.py: EntryConfig.from_mapping(config).hybrid_source_cost	true	
 custom_components/heatpump_optimizer/translations/sv.json#fbf12803a2	0	claim	claims.py sv --unit fbf12803a2	SRC custom_components/heatpump_optimizer/hybrid_source.py: finite_float(reading.value) if reading is not None and reading.ok else None	true	
@@ -1340,7 +1340,7 @@ custom_components/heatpump_optimizer/translations/sv.json#c84a93bb66	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#47215c74d0	0	claim	claims.py sv --unit 47215c74d0	external forum estimate	unverifiable	external forum estimate
 custom_components/heatpump_optimizer/translations/sv.json#d92fd15dea.5	0	claim	claims.py sv --unit d92fd15dea	SRC custom_components/heatpump_optimizer/config_flow.py: if choice == AFTER_SAVE_CLOSE:	true	
 custom_components/heatpump_optimizer/translations/sv.json#f53e8889ee.1	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#174256c178	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#174256c178	0	claim	claims.py sv --unit 174256c178	SRC custom_components/heatpump_optimizer/config_flow.py: saved.update(_derive_preset(saved, stored))	true	
 custom_components/heatpump_optimizer/translations/sv.json#ffad802140	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#7067bce5b3	0	claim	claims.py sv --unit 7067bce5b3	SRC custom_components/heatpump_optimizer/presets.py: def derive(preset: BuildingPreset) -> dict[str, Any]:	true	
 custom_components/heatpump_optimizer/translations/sv.json#247633cda9.6	0	no-claim	-	-	-	-
@@ -1411,7 +1411,7 @@ custom_components/heatpump_optimizer/translations/sv.json#0b7e3c0ce7.1	0	claim	c
 custom_components/heatpump_optimizer/translations/sv.json#a3b3ad0948.1	0	claim	claims.py sv --unit a3b3ad0948	SRC custom_components/heatpump_optimizer/thermal_model.py: * p.solar_heat_gain_coefficient	true	
 custom_components/heatpump_optimizer/translations/sv.json#09f638ad55	0	claim	claims.py sv --unit 09f638ad55	SRC custom_components/heatpump_optimizer/thermal_learning.py: return round(float(params.window_area * params.solar_heat_gain_coefficient * params.solar_	true	
 custom_components/heatpump_optimizer/translations/sv.json#a53e88d012.1	0	claim	claims.py sv --unit a53e88d012	SRC custom_components/heatpump_optimizer/const.py: DEFAULT_WIND_SENSITIVITY: Final = 0.03	true	
-custom_components/heatpump_optimizer/translations/sv.json#2a1b1e992a.1	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#2a1b1e992a.1	0	claim	claims.py sv --unit 2a1b1e992a	SRC custom_components/heatpump_optimizer/optimizer.py: wind_anticipation = 1.0 + self.model.params.wind_sensitivity * avg_future_wind	true	
 custom_components/heatpump_optimizer/translations/sv.json#e18c65e576.1	0	claim	claims.py sv --unit e18c65e576	SRC custom_components/heatpump_optimizer/thermal_model.py: * p.window_area	true	
 custom_components/heatpump_optimizer/translations/sv.json#29356c6b1d.1	0	claim	claims.py sv --unit 29356c6b1d	SRC custom_components/heatpump_optimizer/work.py: * params.window_area * _SUN_KW_PER_W	true	
 custom_components/heatpump_optimizer/translations/sv.json#09f638ad55.1	0	claim	claims.py sv --unit 09f638ad55	SRC custom_components/heatpump_optimizer/thermal_learning.py: return round(float(params.window_area * params.solar_heat_gain_coefficient * params.solar_	true	
@@ -1574,7 +1574,7 @@ custom_components/heatpump_optimizer/translations/sv.json#6bd280241e.1	0	claim	c
 custom_components/heatpump_optimizer/translations/sv.json#e1d6819b9d.1	0	claim	claims.py sv --unit e1d6819b9d	SRC custom_components/heatpump_optimizer/dhw_planner.py: max_temp = np.full(max(n_steps, 0), float(store.charge_max_temp))	true	
 custom_components/heatpump_optimizer/translations/sv.json#7337769007.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#8c492e8c0c.1	0	claim	claims.py sv --unit 8c492e8c0c	Flag only. 'Same water circuit' is installation topology, not decided by code.	unverifiable	Flag only. 'Same water circuit' is installation topology, not decided by code.
-custom_components/heatpump_optimizer/translations/sv.json#3db9089ada.1	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#3db9089ada.1	0	claim	claims.py sv --unit 3db9089ada	SRC custom_components/heatpump_optimizer/quick_setup.py: CONF_WOOD_FURNACE_ENABLED: bool(	true	
 custom_components/heatpump_optimizer/translations/sv.json#35d657b528.1	0	claim	claims.py sv --unit 35d657b528	SRC custom_components/heatpump_optimizer/coordinator.py: enabled=wood_furnace_on(ctx._config) and ctx._config.external_heat_detection_enabled,	true	
 custom_components/heatpump_optimizer/translations/sv.json#d06ad2e448.1	0	claim	claims.py sv --unit d06ad2e448	SRC custom_components/heatpump_optimizer/wood_fuel.py: and config.get(CONF_WOOD_TANK_TOP_ENTITY) and _detecting(config)):	true	
 custom_components/heatpump_optimizer/translations/sv.json#3338bdb196.1	0	claim	claims.py sv --unit 3338bdb196	SRC custom_components/heatpump_optimizer/config_flow.py: return mixing_valve.is_throttling(config.get(CONF_MIXING_VALVE_MODE)) and not	true	
@@ -1596,7 +1596,7 @@ custom_components/heatpump_optimizer/translations/sv.json#aab73040b6.3	0	claim	c
 custom_components/heatpump_optimizer/translations/sv.json#d92fd15dea.11	0	claim	claims.py sv --unit d92fd15dea	SRC custom_components/heatpump_optimizer/config_flow.py: if choice == AFTER_SAVE_CLOSE:	true	
 custom_components/heatpump_optimizer/translations/sv.json#004df6344f.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#ed3362033e	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#9eda245538	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#9eda245538	0	claim	claims.py sv --unit 9eda245538	SRC custom_components/heatpump_optimizer/inputs.py: enabled=config.staleness_watchdog_enabled,	true	
 custom_components/heatpump_optimizer/translations/sv.json#d2c374c880	0	claim	claims.py sv --unit d2c374c880	SRC custom_components/heatpump_optimizer/const.py: DEFAULT_STALENESS_ENABLED: Final = True	true	
 custom_components/heatpump_optimizer/translations/sv.json#e6bb4191b7	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#30f8286bbe	0	no-claim	-	-	-	-
@@ -1696,16 +1696,16 @@ custom_components/heatpump_optimizer/translations/sv.json#5d5bb54bf0	0	no-claim	
 custom_components/heatpump_optimizer/translations/sv.json#dce486bf27	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#1a04ae7e6d	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#97bd76b876	0	claim	claims.py sv --unit 97bd76b876	SRC custom_components/heatpump_optimizer/freq_control.py: FREQ_MAX_KW_PER_HZ = 1.0	true	
-custom_components/heatpump_optimizer/translations/sv.json#d0823366d5	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#d0823366d5	0	claim	claims.py sv --unit d0823366d5	SRC custom_components/heatpump_optimizer/freq_control.py: if (cfg.compressor_freq_entity and cfg.freq_control_mode == FREQ_MODE_CONTROL	true	
 custom_components/heatpump_optimizer/translations/sv.json#40455dcff7	0	claim	claims.py sv --unit 40455dcff7	SRC custom_components/heatpump_optimizer/thermal_model.py: freq_ctrl = freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE, const.DEFAULT_FREQ_CONTR	true	
-custom_components/heatpump_optimizer/translations/sv.json#bae0408428	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#bae0408428	0	claim	claims.py sv --unit bae0408428	SRC custom_components/heatpump_optimizer/freq_control.py: reading = reader.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=sensor_id or number_id)	true	
 custom_components/heatpump_optimizer/translations/sv.json#f347997f01	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#c88fa6cfe3	0	claim	claims.py sv --unit c88fa6cfe3	SRC custom_components/heatpump_optimizer/thermal_model.py: freq_ctrl = freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE, const.DEFAULT_FREQ_CONTR	true	
 custom_components/heatpump_optimizer/translations/sv.json#14c6fb3cf3	0	claim	claims.py sv --unit 14c6fb3cf3	SRC custom_components/heatpump_optimizer/const.py: DEFAULT_FREQ_CONTROL_MODE: Final = FREQ_MODE_OBSERVE	true	
 custom_components/heatpump_optimizer/translations/sv.json#bedf7336e7	0	claim	claims.py sv --unit bedf7336e7	SRC custom_components/heatpump_optimizer/coordinator.py: target = on_entity_grid(self.hass, entity_id, float(np.clip(target, hz_min, hz_max)))	true	
 custom_components/heatpump_optimizer/translations/sv.json#faccc8b817	0	claim	claims.py sv --unit faccc8b817	SRC custom_components/heatpump_optimizer/coordinator.py: "number", "set_value", {"entity_id": entity_id, "value": hz}, blocking=True),	true	
 custom_components/heatpump_optimizer/translations/sv.json#bdd5652c6d	0	claim	claims.py sv --unit bdd5652c6d	SRC custom_components/heatpump_optimizer/const.py: DEFAULT_COMPRESSOR_FREQ_MIN_HZ: Final = 20.0	true	
-custom_components/heatpump_optimizer/translations/sv.json#89f6c44aca	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#89f6c44aca	0	claim	claims.py sv --unit 89f6c44aca	SRC custom_components/heatpump_optimizer/freq_control.py: hz_min = hz_min if lo is None else lo	true	
 custom_components/heatpump_optimizer/translations/sv.json#6c31c798e1	0	claim	claims.py sv --unit 6c31c798e1	SRC custom_components/heatpump_optimizer/coordinator.py: hz_min, hz_max = step_bounds(self.hass, entity_id, hz_min, hz_max)	true	
 custom_components/heatpump_optimizer/translations/sv.json#7fdff58282	0	claim	claims.py sv --unit 7fdff58282	SRC custom_components/heatpump_optimizer/coordinator.py: hz_min, hz_max = step_bounds(self.hass, entity_id, hz_min, hz_max)	true	
 custom_components/heatpump_optimizer/translations/sv.json#f0c2523e2b	0	no-claim	-	-	-	-
@@ -1714,7 +1714,7 @@ custom_components/heatpump_optimizer/translations/sv.json#102557135b	0	no-claim	
 custom_components/heatpump_optimizer/translations/sv.json#73510f0ee6	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#6f973a3387	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#dbc5f250e0	0	claim	claims.py sv --unit dbc5f250e0	SRC custom_components/heatpump_optimizer/const.py: "m³/h": WATER_KG_PER_L * 1000.0 / 3600.0,	true	
-custom_components/heatpump_optimizer/translations/sv.json#ac0abb2176	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#ac0abb2176	0	claim	claims.py sv --unit ac0abb2176	SRC custom_components/heatpump_optimizer/config_flow.py: _F("entities_metering", CONF_HEAT_METER_SEES_DHW	true	
 custom_components/heatpump_optimizer/translations/sv.json#524b4fee53	0	claim	claims.py sv --unit 524b4fee53	SRC custom_components/heatpump_optimizer/flow_meter.py: if cfg.get(const.CONF_THERMAL_POWER_ENTITY):	true	
 custom_components/heatpump_optimizer/translations/sv.json#b63f463957	0	claim	claims.py sv --unit b63f463957	SRC custom_components/heatpump_optimizer/flow_meter.py: if cooling or not all(cfg.get(k) for k in HOUSE_HEAT_KEYS):	true	
 custom_components/heatpump_optimizer/translations/sv.json#245c79086a	0	claim	claims.py sv --unit 245c79086a	SRC custom_components/heatpump_optimizer/flow_meter.py: if cooling or not all(cfg.get(k) for k in HOUSE_HEAT_KEYS):	true	
@@ -1821,7 +1821,7 @@ custom_components/heatpump_optimizer/translations/sv.json#7f4efa2178.44	0	no-cla
 custom_components/heatpump_optimizer/translations/sv.json#befeab8438	0	claim	claims.py sv --unit befeab8438	SRC custom_components/heatpump_optimizer/pump_signals.py: backup_reading = reader.read_bool(CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY)	true	
 custom_components/heatpump_optimizer/translations/sv.json#5d7d270d82	0	claim	claims.py sv --unit 5d7d270d82	SRC custom_components/heatpump_optimizer/pump_signals.py: return self.resistive_heat or self.capacity_limited is True	true	
 custom_components/heatpump_optimizer/translations/sv.json#f23dafe09c	0	claim	claims.py sv --unit f23dafe09c	SRC custom_components/heatpump_optimizer/thermal_learning.py: self._ports.signals().electric_heat.resistive_heat)	true	
-custom_components/heatpump_optimizer/translations/sv.json#70979c8c34	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#70979c8c34	0	claim	claims.py sv --unit 70979c8c34	Usefulness rationale (advice). Code reads backup flag unconditionally; no power-meter branch at this read.	unverifiable	Usefulness rationale (advice). Code reads backup flag unconditionally; no power-meter branch at this read.
 custom_components/heatpump_optimizer/translations/sv.json#7f4efa2178.45	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#0ccbb3f9ce	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#4ab0fc8607	0	no-claim	-	-	-	-
@@ -1843,8 +1843,8 @@ custom_components/heatpump_optimizer/translations/sv.json#2ea0cc8fc0	0	no-claim	
 custom_components/heatpump_optimizer/translations/sv.json#7f4efa2178.49	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#687a2f5a95	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#c988fd3382	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#dba528d34e	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#0474fef726	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#dba528d34e	0	claim	claims.py sv --unit dba528d34e	SRC custom_components/heatpump_optimizer/flow_meter.py: ret: None if apart.ret else cfg.get(const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)}	true	
+custom_components/heatpump_optimizer/translations/sv.json#0474fef726	0	claim	claims.py sv --unit 0474fef726	SRC custom_components/heatpump_optimizer/flow_meter.py: ret: None if apart.ret else cfg.get(const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)}	true	
 custom_components/heatpump_optimizer/translations/sv.json#d92fd15dea.15	0	claim	claims.py sv --unit d92fd15dea	SRC custom_components/heatpump_optimizer/config_flow.py: if choice == AFTER_SAVE_CLOSE:	true	
 custom_components/heatpump_optimizer/translations/sv.json#73d016673a	0	claim	claims.py sv --unit 73d016673a	SRC custom_components/heatpump_optimizer/setup_history.py: heater_metered={const.HEATER_ON_METER_YES: True, const.HEATER_ON_METER_NO: False}.get(str(	true	
 custom_components/heatpump_optimizer/translations/sv.json#89e8ac4335	0	claim	claims.py sv --unit 89e8ac4335	SRC custom_components/heatpump_optimizer/setup_check.py: heater_ok = not e.heater_unseen or e.heater_metered is False	true	
@@ -1862,7 +1862,7 @@ custom_components/heatpump_optimizer/translations/sv.json#b53409bcad.1	0	claim	c
 custom_components/heatpump_optimizer/translations/sv.json#db5c440e23.1	0	claim	claims.py sv --unit db5c440e23	SRC custom_components/heatpump_optimizer/dhw_learning.py: await self.standby.async_learn(previous_temp, dhw_temp, dt_h)	true	
 custom_components/heatpump_optimizer/translations/sv.json#3a2aef5886.1	0	claim	claims.py sv --unit 3a2aef5886	physics	unverifiable	physics
 custom_components/heatpump_optimizer/translations/sv.json#354147066d.1	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#1bf9c8e505.1	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#1bf9c8e505.1	0	claim	claims.py sv --unit 1bf9c8e505	SRC custom_components/heatpump_optimizer/work.py: drawn = params.dhw_daily_consumption * WATER_SPECIFIC_HEAT	true	
 custom_components/heatpump_optimizer/translations/sv.json#d3a696e949.3	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#2f7d292bb6.1	0	claim	claims.py sv --unit 2f7d292bb6	physics	unverifiable	physics
 custom_components/heatpump_optimizer/translations/sv.json#dc3fa4a6ad	0	claim	claims.py sv --unit dc3fa4a6ad	SRC custom_components/heatpump_optimizer/dhw_learning.py: stored_vol = stored.get("cooling_tank_volume")	true	
@@ -1938,10 +1938,10 @@ custom_components/heatpump_optimizer/translations/sv.json#7eadca4cf2	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#f454cd7328	0	claim	claims.py sv --unit f454cd7328	SRC custom_components/heatpump_optimizer/config_flow.py: _F("grid_connection", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool, when=powe	true	
 custom_components/heatpump_optimizer/translations/sv.json#b423c98a3e	0	claim	claims.py sv --unit b423c98a3e	SRC custom_components/heatpump_optimizer/coordinator.py: return any(t < floor for t, floor in self._floor_rails(dt_util.now()))	true	
 custom_components/heatpump_optimizer/translations/sv.json#18a99996a0	0	claim	claims.py sv --unit 18a99996a0	SRC custom_components/heatpump_optimizer/const.py: DEFAULT_PEAK_GUARD_MARGIN_KW: Final = 0.5	true	
-custom_components/heatpump_optimizer/translations/sv.json#064ceb764e	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#064ceb764e	0	claim	claims.py sv --unit 064ceb764e	SRC custom_components/heatpump_optimizer/power_guard.py: and projection_kw > threshold_kw - margin_kw	true	
 custom_components/heatpump_optimizer/translations/sv.json#26baad9576	0	claim	claims.py sv --unit 26baad9576	SRC custom_components/heatpump_optimizer/silent_mode.py: windows = parse_windows(spec)	true	
 custom_components/heatpump_optimizer/translations/sv.json#82f8cd1866	0	claim	claims.py sv --unit 82f8cd1866	SRC custom_components/heatpump_optimizer/silent_mode.py: if not windows and weekly is None:	true	
-custom_components/heatpump_optimizer/translations/sv.json#e6b8ef8e4b	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#e6b8ef8e4b	0	claim	claims.py sv --unit e6b8ef8e4b	SRC custom_components/heatpump_optimizer/silent_mode.py: return (bool(cfg.silent_mode_windows) and fraction is not None and fraction < 1.0	true	
 custom_components/heatpump_optimizer/translations/sv.json#f15c3dd344	0	claim	claims.py sv --unit f15c3dd344	SRC custom_components/heatpump_optimizer/const.py: DEFAULT_SILENT_MODE_FRACTION: Final = 1.0	true	
 custom_components/heatpump_optimizer/translations/sv.json#a9fbc2a462	0	claim	claims.py sv --unit a9fbc2a462	SRC custom_components/heatpump_optimizer/const.py: DEFAULT_SILENT_MODE_FRACTION: Final = 1.0	true	
 custom_components/heatpump_optimizer/translations/sv.json#a26ffab8a9	0	claim	claims.py sv --unit a26ffab8a9	SRC custom_components/heatpump_optimizer/config_flow.py: _number(CAPACITY_FLOOR_FRACTION, 1.0, 0.05, slider=True)	true	
@@ -1972,9 +1972,9 @@ custom_components/heatpump_optimizer/translations/sv.json#ef58842fd1	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#d92fd15dea.19	0	claim	claims.py sv --unit d92fd15dea	SRC custom_components/heatpump_optimizer/config_flow.py: if choice == AFTER_SAVE_CLOSE:	true	
 custom_components/heatpump_optimizer/translations/sv.json#090cd8ef0b	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#51af458a38	0	claim	claims.py sv --unit 51af458a38	SRC custom_components/heatpump_optimizer/grid_fee.py: CONF_PEAK_TARIFF_ENABLED: True,	true	
-custom_components/heatpump_optimizer/translations/sv.json#323ae84257	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#323ae84257	0	claim	claims.py sv --unit 323ae84257	SRC custom_components/heatpump_optimizer/grid_fee.py: CONF_GRID_FEE_RULES: rules,	true	
 custom_components/heatpump_optimizer/translations/sv.json#4387c64f1c	0	claim	claims.py sv --unit 4387c64f1c	SRC custom_components/heatpump_optimizer/config_flow.py: if cleaned.get(CONF_DSO_PRODUCT) == stored.get(CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT):	true	
-custom_components/heatpump_optimizer/translations/sv.json#3f1589ba33	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#3f1589ba33	0	claim	claims.py sv --unit 3f1589ba33	SRC custom_components/heatpump_optimizer/config_flow.py: if cleaned.get(CONF_DSO_PRODUCT) == stored.get(CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT):	true	
 custom_components/heatpump_optimizer/translations/sv.json#8238d14b1b	0	claim	claims.py sv --unit 8238d14b1b	SRC custom_components/heatpump_optimizer/grid_fee.py: row = SWEDEN_CATALOG.get(str(product_id))	true	
 custom_components/heatpump_optimizer/translations/sv.json#b936aafcfb.2	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#cdd5dbdce9.1	0	no-claim	-	-	-	-
@@ -2014,7 +2014,7 @@ custom_components/heatpump_optimizer/translations/sv.json#6b0ed40419	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#2fc84d4961	0	claim	claims.py sv --unit 2fc84d4961	SRC custom_components/heatpump_optimizer/coordinator.py: if ctx._config.precip_type_enabled and np.any(snow_array > 0.0):	true	
 custom_components/heatpump_optimizer/translations/sv.json#982ea20221	0	claim	claims.py sv --unit 982ea20221	SRC custom_components/heatpump_optimizer/coordinator.py: overlay_humidity_snow(self._open_meteo, humidity, snowfall, midnight	true	
 custom_components/heatpump_optimizer/translations/sv.json#0466a40b3e	0	claim	claims.py sv --unit 0466a40b3e	SRC custom_components/heatpump_optimizer/coordinator.py: solar_list = [s * SNOW_ROOF_DAMPING for s in solar_list]	true	
-custom_components/heatpump_optimizer/translations/sv.json#b01de71cbb	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#b01de71cbb	0	claim	claims.py sv --unit b01de71cbb	SRC custom_components/heatpump_optimizer/coordinator.py: if not getattr(self, "_ctx", self)._config.snow_roof_factor_enabled:	true	
 custom_components/heatpump_optimizer/translations/sv.json#5a791459ad	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#7c18ce4d7f	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#33528a088f	0	no-claim	-	-	-	-
@@ -2213,7 +2213,7 @@ custom_components/heatpump_optimizer/translations/sv.json#10a590cd59	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#6bf98e2dcb	0	claim	claims.py sv --unit 6bf98e2dcb	SRC custom_components/heatpump_optimizer/services.py: if bool(answer) == bool(entity):	true	
 custom_components/heatpump_optimizer/translations/sv.json#d92fd15dea.24	0	claim	claims.py sv --unit d92fd15dea	SRC custom_components/heatpump_optimizer/config_flow.py: if choice == AFTER_SAVE_CLOSE:	true	
 custom_components/heatpump_optimizer/translations/sv.json#354147066d.2	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#1bf9c8e505.2	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#1bf9c8e505.2	0	claim	claims.py sv --unit 1bf9c8e505	SRC custom_components/heatpump_optimizer/work.py: drawn = params.dhw_daily_consumption * WATER_SPECIFIC_HEAT	true	
 custom_components/heatpump_optimizer/translations/sv.json#b53409bcad.2	0	claim	claims.py sv --unit b53409bcad	SRC custom_components/heatpump_optimizer/const.py: DHW_COOLING_REFERENCE_TANK_TEMP: Final = 45.0	true	
 custom_components/heatpump_optimizer/translations/sv.json#db5c440e23.2	0	claim	claims.py sv --unit db5c440e23	SRC custom_components/heatpump_optimizer/dhw_learning.py: await self.standby.async_learn(previous_temp, dhw_temp, dt_h)	true	
 custom_components/heatpump_optimizer/translations/sv.json#3a2aef5886.2	0	claim	claims.py sv --unit 3a2aef5886	physics	unverifiable	physics
@@ -2294,7 +2294,7 @@ custom_components/heatpump_optimizer/translations/sv.json#29356c6b1d.2	0	claim	c
 custom_components/heatpump_optimizer/translations/sv.json#0b7e3c0ce7.2	0	claim	claims.py sv --unit 0b7e3c0ce7	0.6 is typical claim; code default 0.7 (const.py:1549), not a default claim	unverifiable	0.6 is typical claim; code default 0.7 (const.py:1549), not a default claim
 custom_components/heatpump_optimizer/translations/sv.json#a3b3ad0948.2	0	claim	claims.py sv --unit a3b3ad0948	SRC custom_components/heatpump_optimizer/thermal_model.py: * p.solar_heat_gain_coefficient	true	
 custom_components/heatpump_optimizer/translations/sv.json#a53e88d012.2	0	claim	claims.py sv --unit a53e88d012	SRC custom_components/heatpump_optimizer/const.py: DEFAULT_WIND_SENSITIVITY: Final = 0.03	true	
-custom_components/heatpump_optimizer/translations/sv.json#2a1b1e992a.2	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#2a1b1e992a.2	0	claim	claims.py sv --unit 2a1b1e992a	SRC custom_components/heatpump_optimizer/optimizer.py: wind_anticipation = 1.0 + self.model.params.wind_sensitivity * avg_future_wind	true	
 custom_components/heatpump_optimizer/translations/sv.json#64fa77f562.2	0	claim	claims.py sv --unit 64fa77f562	SRC custom_components/heatpump_optimizer/const.py: DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER: Final = 1.15	true	
 custom_components/heatpump_optimizer/translations/sv.json#5dd24b2c5c.2	0	claim	claims.py sv --unit 5dd24b2c5c	SRC custom_components/heatpump_optimizer/config_flow.py: CONF_RAIN_HEAT_LOSS_MULTIPLIER, DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER, _number(1.0, 1.5, 0.01)	true	
 custom_components/heatpump_optimizer/translations/sv.json#f50dca2187.1	0	claim	claims.py sv --unit f50dca2187	SRC custom_components/heatpump_optimizer/const.py: DEFAULT_PV_EFFICIENCY: Final = 0.80	true	
@@ -2320,7 +2320,7 @@ custom_components/heatpump_optimizer/translations/sv.json#6b0ed40419.1	0	claim	c
 custom_components/heatpump_optimizer/translations/sv.json#2fc84d4961.1	0	claim	claims.py sv --unit 2fc84d4961	SRC custom_components/heatpump_optimizer/coordinator.py: if ctx._config.precip_type_enabled and np.any(snow_array > 0.0):	true	
 custom_components/heatpump_optimizer/translations/sv.json#982ea20221.1	0	claim	claims.py sv --unit 982ea20221	SRC custom_components/heatpump_optimizer/coordinator.py: overlay_humidity_snow(self._open_meteo, humidity, snowfall, midnight	true	
 custom_components/heatpump_optimizer/translations/sv.json#0466a40b3e.1	0	claim	claims.py sv --unit 0466a40b3e	SRC custom_components/heatpump_optimizer/coordinator.py: solar_list = [s * SNOW_ROOF_DAMPING for s in solar_list]	true	
-custom_components/heatpump_optimizer/translations/sv.json#b01de71cbb.1	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#b01de71cbb.1	0	claim	claims.py sv --unit b01de71cbb	SRC custom_components/heatpump_optimizer/coordinator.py: if not getattr(self, "_ctx", self)._config.snow_roof_factor_enabled:	true	
 custom_components/heatpump_optimizer/translations/sv.json#dc2a01c964.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#27464df577.1	0	claim	claims.py sv --unit 27464df577	SRC custom_components/heatpump_optimizer/coordinator.py: entry = self._learned.capacity_envelope.get(int(np.floor(outdoor / 3.0)))	true	
 custom_components/heatpump_optimizer/translations/sv.json#b0fb513f76.1	0	claim	claims.py sv --unit b0fb513f76	SRC custom_components/heatpump_optimizer/const.py: CAPACITY_FLOOR_FRACTION: Final = 0.6	true	
@@ -2333,15 +2333,15 @@ custom_components/heatpump_optimizer/translations/sv.json#6e4c2427f9.1	0	claim	c
 custom_components/heatpump_optimizer/translations/sv.json#0abd9b9dee.1	0	claim	claims.py sv --unit 0abd9b9dee	SRC custom_components/heatpump_optimizer/curve_learning.py: BIAS_MIN = -4.0	true	
 custom_components/heatpump_optimizer/translations/sv.json#17867a8255	0	claim	claims.py sv --unit 17867a8255	SRC custom_components/heatpump_optimizer/assistant.py: key=CONF_ZONE_GROUPS, page="zone_groups", label="Heated zones"	true	
 custom_components/heatpump_optimizer/translations/sv.json#fdc3c9c4af.2	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#5ba38faf9e.1	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#87625c6d41.1	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#5ba38faf9e.1	0	claim	claims.py sv --unit 5ba38faf9e	SRC custom_components/heatpump_optimizer/thermal_model.py: return self.zone_groups or legacy_zone_groups(self)	true	
+custom_components/heatpump_optimizer/translations/sv.json#87625c6d41.1	0	claim	claims.py sv --unit 87625c6d41	SRC custom_components/heatpump_optimizer/zone_flow.py: {CONF_ZONE_GROUPS: None} if config.get(CONF_ZONE_GROUPS)	true	
 custom_components/heatpump_optimizer/translations/sv.json#0f38423cd6.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#247633cda9.25	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#b4857066f6.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#7e689b12d3.1	0	claim	claims.py sv --unit 7e689b12d3	SRC custom_components/heatpump_optimizer/zone_flow.py: return await self.finish(write, user_input)	true	
 custom_components/heatpump_optimizer/translations/sv.json#d92fd15dea.25	0	claim	claims.py sv --unit d92fd15dea	SRC custom_components/heatpump_optimizer/config_flow.py: if choice == AFTER_SAVE_CLOSE:	true	
 custom_components/heatpump_optimizer/translations/sv.json#3bddb1a6ba.1	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#b61db7ec3e.1	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#b61db7ec3e.1	0	claim	claims.py sv --unit b61db7ec3e	SRC custom_components/heatpump_optimizer/zone_groups.py: thermal_mass_kwh_per_k=air * group.area_share / area,	true	
 custom_components/heatpump_optimizer/translations/sv.json#26e32eec2d.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#c6ac5c580c.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#8c18aa95ea.1	0	no-claim	-	-	-	-
@@ -2360,9 +2360,9 @@ custom_components/heatpump_optimizer/translations/sv.json#173e801e6e.1	0	no-clai
 custom_components/heatpump_optimizer/translations/sv.json#325a9bc4c0.1	0	claim	claims.py sv --unit 325a9bc4c0	SRC custom_components/heatpump_optimizer/zone_groups.py: return column([weight / total for weight in weights]	true	
 custom_components/heatpump_optimizer/translations/sv.json#07b92538ad.1	0	claim	claims.py sv --unit 07b92538ad	SRC custom_components/heatpump_optimizer/zone_flow.py: self.draft = others	true	
 custom_components/heatpump_optimizer/translations/sv.json#664402516e	0	claim	claims.py sv --unit 664402516e	SRC custom_components/heatpump_optimizer/setup_history.py: SPAN = timedelta(days=10)	true	
-custom_components/heatpump_optimizer/translations/sv.json#0302982a2b	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#635c910930	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#e0c203e38a	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#0302982a2b	0	claim	claims.py sv --unit 0302982a2b	SRC custom_components/heatpump_optimizer/setup_page.py: return cast("ConfigFlowResult", flow.async_show_form(	true	
+custom_components/heatpump_optimizer/translations/sv.json#635c910930	0	claim	claims.py sv --unit 635c910930	SRC custom_components/heatpump_optimizer/setup_page.py: for node in (node for node in nodes if node.step in wanted):	true	
+custom_components/heatpump_optimizer/translations/sv.json#e0c203e38a	0	claim	claims.py sv --unit e0c203e38a	SRC custom_components/heatpump_optimizer/setup_page.py: shown["suggestions"] = _suggestion_lines(suggestions, labels, errors, notes)	true	
 custom_components/heatpump_optimizer/translations/sv.json#cbec49d9ae.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#ac95c0555c	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#dabdd4e85c	0	claim	claims.py sv --unit dabdd4e85c	SRC custom_components/heatpump_optimizer/config_flow.py: if not user_input.get("confirm"):	true	
@@ -2376,7 +2376,7 @@ custom_components/heatpump_optimizer/translations/sv.json#f80532a726.1	0	claim	c
 custom_components/heatpump_optimizer/translations/sv.json#f613f36083.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#59e98950ee.1	0	claim	claims.py sv --unit 59e98950ee	SRC custom_components/heatpump_optimizer/dhw_schedule.py: MIN_WINDOW_MINUTES = 15	true	
 custom_components/heatpump_optimizer/translations/sv.json#a9f3374413.1	0	claim	claims.py sv --unit a9f3374413	SRC custom_components/heatpump_optimizer/optimizer.py: time_step_minutes: float = 15.0	true	
-custom_components/heatpump_optimizer/translations/sv.json#2ea3cfa562.1	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#2ea3cfa562.1	0	claim	claims.py sv --unit 2ea3cfa562	SRC custom_components/heatpump_optimizer/dhw_schedule.py: if any(window_minutes(w) < MIN_WINDOW_MINUTES for w in windows):	true	
 custom_components/heatpump_optimizer/translations/sv.json#bb3413bfbb	0	claim	claims.py sv --unit bb3413bfbb	SRC custom_components/heatpump_optimizer/config_flow.py: {CONF_DHW_WINDOWS: "dhw_windows_overlap_off"}	true	
 custom_components/heatpump_optimizer/translations/sv.json#da9bcbe153	0	claim	claims.py sv --unit da9bcbe153	SRC custom_components/heatpump_optimizer/quiet_windows.py: quiet = CONF_QUIET_SILENT_WINDOWS in given or CONF_QUIET_OFF_WINDOWS in given	true	
 custom_components/heatpump_optimizer/translations/sv.json#ccad7b9e32	0	claim	claims.py sv --unit ccad7b9e32	SRC custom_components/heatpump_optimizer/freq_control.py: return {CONF_FREQ_CONTROL_MODE: "freq_control_needs_number"}	true	
@@ -2722,7 +2722,7 @@ custom_components/heatpump_optimizer/translations/sv.json#1506120850	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#f89712bf22	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#7868bb6a88	0	claim	claims.py sv --unit 7868bb6a88	SRC custom_components/heatpump_optimizer/snapshots.py: def auto_rollback_justified(self) -> bool:	true	
 custom_components/heatpump_optimizer/translations/sv.json#6bb711699d	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#75f3311e84	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#75f3311e84	0	claim	claims.py sv --unit 75f3311e84	SRC custom_components/heatpump_optimizer/coordinator.py: "accuracy_drift_rolled_back" if rolled_back else "accuracy_drift"	true	
 custom_components/heatpump_optimizer/translations/sv.json#ce106c6c5e	0	claim	claims.py sv --unit ce106c6c5e	SRC custom_components/heatpump_optimizer/accuracy.py: "band_percent": REFIT_BAND_PERCENT,	true	
 custom_components/heatpump_optimizer/translations/sv.json#4c6f104d9e	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#4e250e4041	0	claim	claims.py sv --unit 4e250e4041	SRC custom_components/heatpump_optimizer/coordinator.py: if self._freq_watchdog.note_report(reported, active=watch_active):	true	
@@ -2731,7 +2731,7 @@ custom_components/heatpump_optimizer/translations/sv.json#9b5789f30e	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#d62250a19a	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#784737b620	0	claim	claims.py sv --unit 784737b620	SRC custom_components/heatpump_optimizer/issues.py: set_issue(hass, ISSUE_UNPLANNED, True, entry_id=gate.entry_id	true	
 custom_components/heatpump_optimizer/translations/sv.json#185b9013bd	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#775cdc2a10	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#775cdc2a10	0	claim	claims.py sv --unit 775cdc2a10	SRC custom_components/heatpump_optimizer/coordinator.py: late = functools.partial(issues.async_warn_unplanned, self.hass	true	
 custom_components/heatpump_optimizer/translations/sv.json#e16bfda5b2	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#a8ab537f6c	0	claim	claims.py sv --unit a8ab537f6c	SRC custom_components/heatpump_optimizer/issues.py: gate.unplanned = lambda: clear_issue(hass, ISSUE_UNPLANNED, gate.entry_id)	true	
 custom_components/heatpump_optimizer/translations/sv.json#4875c0a0db	0	no-claim	-	-	-	-
@@ -2741,18 +2741,18 @@ custom_components/heatpump_optimizer/translations/sv.json#7ac2fb63c1	0	no-claim	
 custom_components/heatpump_optimizer/translations/sv.json#4b91eaa6f7	0	claim	claims.py sv --unit 4b91eaa6f7	SRC custom_components/heatpump_optimizer/coordinator.py: issues.clear_issue(self.hass, "solve_failures", self.entry.entry_id)	true	
 custom_components/heatpump_optimizer/translations/sv.json#82c70ee187	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#4674f169ff	0	claim	claims.py sv --unit 4674f169ff	SRC custom_components/heatpump_optimizer/issues.py: SHORTENED_NOTICE_AFTER = 48	true	
-custom_components/heatpump_optimizer/translations/sv.json#044d95d743	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#044d95d743	0	claim	claims.py sv --unit 044d95d743	SRC custom_components/heatpump_optimizer/work.py: margins = np.full(steps, reserve_k(params, minutes))	true	
 custom_components/heatpump_optimizer/translations/sv.json#389233442f	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#8bad0691db	0	claim	claims.py sv --unit 8bad0691db	SRC custom_components/heatpump_optimizer/issues.py: clear_issue(hass, "solve_shortened", entry_id)	true	
 custom_components/heatpump_optimizer/translations/sv.json#940f25a676	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#f3edd0f03c	0	claim	claims.py sv --unit f3edd0f03c	SRC custom_components/heatpump_optimizer/coordinator.py: "solve_worker_fallback",	true	
-custom_components/heatpump_optimizer/translations/sv.json#893cc62026	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#893cc62026	0	claim	claims.py sv --unit 893cc62026	SRC custom_components/heatpump_optimizer/coordinator.py: Process-solve worker unusable (%s); solving in this process instead.	true	
 custom_components/heatpump_optimizer/translations/sv.json#6915e05172	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#b0cf60260b	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#21e01865e0	0	claim	claims.py sv --unit 21e01865e0	SRC custom_components/heatpump_optimizer/coordinator.py: ir.async_delete_issue(hass, DOMAIN, "solve_worker_fallback")	true	
 custom_components/heatpump_optimizer/translations/sv.json#8410afbd7a	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#61ebc80b1b	0	claim	claims.py sv --unit 61ebc80b1b	SRC custom_components/heatpump_optimizer/notifier.py: FLOOR_RETURN_SILENT_MINUTES = 60.0	true	
-custom_components/heatpump_optimizer/translations/sv.json#e1f3e6694e	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#e1f3e6694e	0	claim	claims.py sv --unit e1f3e6694e	SRC custom_components/heatpump_optimizer/notifier.py: self._hass, ISSUE_FLOOR_RETURN_SILENT, found is not None,	true	
 custom_components/heatpump_optimizer/translations/sv.json#a80883e6fa	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#7c32e12937	0	claim	claims.py sv --unit 7c32e12937	SRC custom_components/heatpump_optimizer/notifier.py: ISSUE_FLOOR_RETURN_SILENT, found is not None,	true	
 custom_components/heatpump_optimizer/translations/sv.json#144c8d0d31	0	no-claim	-	-	-	-
@@ -2808,12 +2808,12 @@ custom_components/heatpump_optimizer/translations/sv.json#dc7d0e991e	0	no-claim	
 custom_components/heatpump_optimizer/translations/sv.json#8184860529	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#3bf38282f4	0	claim	claims.py sv --unit 3bf38282f4	SRC custom_components/heatpump_optimizer/disinfection.py: ON_ATTEMPTS_PER_BOOST: int = 2	true	
 custom_components/heatpump_optimizer/translations/sv.json#b2d25fe543	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#f086181430	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#f086181430	0	claim	claims.py sv --unit f086181430	SRC custom_components/heatpump_optimizer/legionella_notices.py: refused = switch.controlling and switch.unhonoured	true	
 custom_components/heatpump_optimizer/translations/sv.json#8607da532a	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#b8844531f9	0	claim	claims.py sv --unit b8844531f9	SRC custom_components/heatpump_optimizer/legionella.py: "dhw_legionella_mode_blocked", "overdue_days"	true	
 custom_components/heatpump_optimizer/translations/sv.json#c7d62f7e2f	0	claim	claims.py sv --unit c7d62f7e2f	SRC custom_components/heatpump_optimizer/legionella.py: and bool(params.dhw_enabled)	true	
-custom_components/heatpump_optimizer/translations/sv.json#4ade4c19e6	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#655f05bb87	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#4ade4c19e6	0	claim	claims.py sv --unit 4ade4c19e6	SRC custom_components/heatpump_optimizer/legionella.py: self._interval_notice("dhw_legionella_mode_blocked", "overdue_days", overdue_days, params)	true	
+custom_components/heatpump_optimizer/translations/sv.json#655f05bb87	0	claim	claims.py sv --unit 655f05bb87	Pure advice (switch mode or disable cycle).	unverifiable	Pure advice (switch mode or disable cycle).
 custom_components/heatpump_optimizer/translations/sv.json#3c4c2fbce1	0	claim	claims.py sv --unit 3c4c2fbce1	SRC custom_components/heatpump_optimizer/legionella.py: interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)	true	
 custom_components/heatpump_optimizer/translations/sv.json#9d383aa745	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#8bbb2a9f37	0	claim	claims.py sv --unit 8bbb2a9f37	SRC custom_components/heatpump_optimizer/legionella.py: self._interval_notice("dhw_legionella_overdue", "days", days, params,	true	
@@ -2822,7 +2822,7 @@ custom_components/heatpump_optimizer/translations/sv.json#1aaf38ee48	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#317996c197	0	claim	claims.py sv --unit 317996c197	SRC custom_components/heatpump_optimizer/legionella.py: and bool(params.dhw_enabled)	true	
 custom_components/heatpump_optimizer/translations/sv.json#cf791b1fb2	0	claim	claims.py sv --unit cf791b1fb2	physical heat-split explanation	unverifiable	physical heat-split explanation
 custom_components/heatpump_optimizer/translations/sv.json#4a94bfa1be	0	claim	claims.py sv --unit 4a94bfa1be	SRC custom_components/heatpump_optimizer/legionella.py: soon = self._has_probe() and not self.attempt_stalled	true	
-custom_components/heatpump_optimizer/translations/sv.json#5049134317	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#5049134317	0	claim	claims.py sv --unit 5049134317	SRC custom_components/heatpump_optimizer/legionella.py: self._interval_notice("dhw_legionella_overdue", "days", days, params,	true	
 custom_components/heatpump_optimizer/translations/sv.json#e48875aad3	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#43969daff7	0	claim	claims.py sv --unit 43969daff7	SRC custom_components/heatpump_optimizer/legionella.py: "dhw_legionella_overdue_never"	true	
 custom_components/heatpump_optimizer/translations/sv.json#2a583915ab	0	no-claim	-	-	-	-
@@ -2841,45 +2841,45 @@ custom_components/heatpump_optimizer/translations/sv.json#e6052bf0cb	0	no-claim	
 custom_components/heatpump_optimizer/translations/sv.json#6aa1e806a5	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#ba9decc8aa	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#ae4c279457	0	claim	claims.py sv --unit ae4c279457	SRC custom_components/heatpump_optimizer/legionella.py: soon = self._has_probe() and not self.attempt_stalled	true	
-custom_components/heatpump_optimizer/translations/sv.json#5049134317.1	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#5049134317.1	0	claim	claims.py sv --unit 5049134317	SRC custom_components/heatpump_optimizer/legionella.py: self._interval_notice("dhw_legionella_overdue", "days", days, params,	true	
 custom_components/heatpump_optimizer/translations/sv.json#234726ec8b	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#798f5525aa	0	claim	claims.py sv --unit 798f5525aa	SRC custom_components/heatpump_optimizer/running_cycle.py: return "hand" if why == "hand" else "moved"	true	
 custom_components/heatpump_optimizer/translations/sv.json#e6052bf0cb.1	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#b5036a19ed	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#5049134317.2	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#b5036a19ed	0	claim	claims.py sv --unit b5036a19ed	SRC custom_components/heatpump_optimizer/running_cycle.py: notice = "moved" if short and probe and not unhonoured else None	true	
+custom_components/heatpump_optimizer/translations/sv.json#5049134317.2	0	claim	claims.py sv --unit 5049134317	SRC custom_components/heatpump_optimizer/legionella.py: self._interval_notice("dhw_legionella_overdue", "days", days, params,	true	
 custom_components/heatpump_optimizer/translations/sv.json#5c6dd66a04	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#d2912b7d3a	0	claim	claims.py sv --unit d2912b7d3a	SRC custom_components/heatpump_optimizer/running_cycle.py: if not self.stalled(now):	true	
 custom_components/heatpump_optimizer/translations/sv.json#8ab29387f6	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#e1f8bb0297	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#ae1e6e4bf3	0	claim	claims.py sv --unit ae1e6e4bf3	SRC custom_components/heatpump_optimizer/legionella.py: return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if soon else interval_h	true	
-custom_components/heatpump_optimizer/translations/sv.json#5049134317.3	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#5049134317.3	0	claim	claims.py sv --unit 5049134317	SRC custom_components/heatpump_optimizer/legionella.py: self._interval_notice("dhw_legionella_overdue", "days", days, params,	true	
 custom_components/heatpump_optimizer/translations/sv.json#6be2b6ce78	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#c5306a51d1	0	claim	claims.py sv --unit c5306a51d1	SRC custom_components/heatpump_optimizer/running_cycle.py: return "programme_off"	true	
 custom_components/heatpump_optimizer/translations/sv.json#e6052bf0cb.2	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#69a842e329	0	claim	claims.py sv --unit 69a842e329	SRC custom_components/heatpump_optimizer/legionella.py: ended = self.cycle is not None and self.cycle.programme_went_off	true	
 custom_components/heatpump_optimizer/translations/sv.json#0e5f0809dc	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#ae1e6e4bf3.1	0	claim	claims.py sv --unit ae1e6e4bf3	SRC custom_components/heatpump_optimizer/legionella.py: return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if soon else interval_h	true	
-custom_components/heatpump_optimizer/translations/sv.json#5049134317.4	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#5049134317.4	0	claim	claims.py sv --unit 5049134317	SRC custom_components/heatpump_optimizer/legionella.py: self._interval_notice("dhw_legionella_overdue", "days", days, params,	true	
 custom_components/heatpump_optimizer/translations/sv.json#6727774f11	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#da2360db01	0	claim	claims.py sv --unit da2360db01	SRC custom_components/heatpump_optimizer/legionella_notices.py: if cause == "max_outlet" and max_outlet_c is not None:	true	
 custom_components/heatpump_optimizer/translations/sv.json#22b9eddb52	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#ae4c279457.1	0	claim	claims.py sv --unit ae4c279457	SRC custom_components/heatpump_optimizer/legionella.py: soon = self._has_probe() and not self.attempt_stalled	true	
-custom_components/heatpump_optimizer/translations/sv.json#5049134317.5	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#5049134317.5	0	claim	claims.py sv --unit 5049134317	SRC custom_components/heatpump_optimizer/legionella.py: self._interval_notice("dhw_legionella_overdue", "days", days, params,	true	
 custom_components/heatpump_optimizer/translations/sv.json#cba670d091	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#78888b3c44	0	claim	claims.py sv --unit 78888b3c44	SRC custom_components/heatpump_optimizer/legionella_notices.py: elif cause == "store_max" and store_max_c is not None:	true	
 custom_components/heatpump_optimizer/translations/sv.json#89498546a7	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#ae4c279457.2	0	claim	claims.py sv --unit ae4c279457	SRC custom_components/heatpump_optimizer/legionella.py: soon = self._has_probe() and not self.attempt_stalled	true	
-custom_components/heatpump_optimizer/translations/sv.json#5049134317.6	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#5049134317.6	0	claim	claims.py sv --unit 5049134317	SRC custom_components/heatpump_optimizer/legionella.py: self._interval_notice("dhw_legionella_overdue", "days", days, params,	true	
 custom_components/heatpump_optimizer/translations/sv.json#29c4f48723	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#44ea71e4c9	0	claim	claims.py sv --unit 44ea71e4c9	SRC custom_components/heatpump_optimizer/legionella_notices.py: write.written_c < target - margin	true	
 custom_components/heatpump_optimizer/translations/sv.json#e0d8000d4e	0	claim	claims.py sv --unit e0d8000d4e	SRC custom_components/heatpump_optimizer/legionella_notices.py: write.written_c < target - margin	true	
-custom_components/heatpump_optimizer/translations/sv.json#7c36ce8be3	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#7c36ce8be3	0	claim	claims.py sv --unit 7c36ce8be3	SRC custom_components/heatpump_optimizer/legionella_notices.py: signature = (target, write.written_c, write.step, write.below_c, write.above_c)	true	
 custom_components/heatpump_optimizer/translations/sv.json#2b2258d0c9	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#b0eefd9bcc	0	claim	claims.py sv --unit b0eefd9bcc	SRC custom_components/heatpump_optimizer/legionella_notices.py: clear_issue(self.hass, "dhw_legionella_off_step", self.entry_id)	true	
 custom_components/heatpump_optimizer/translations/sv.json#4c802bbbcb	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#b5a37ea67b	0	claim	claims.py sv --unit b5a37ea67b	SRC custom_components/heatpump_optimizer/legionella_notices.py: "dhw_legionella_unverified",	true	
 custom_components/heatpump_optimizer/translations/sv.json#b0ae2c8fdd	0	claim	claims.py sv --unit b0ae2c8fdd	SRC custom_components/heatpump_optimizer/legionella.py: soon = self._has_probe() and not self.attempt_stalled	true	
-custom_components/heatpump_optimizer/translations/sv.json#3fd01187ea	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#3fd01187ea	0	claim	claims.py sv --unit 3fd01187ea	SRC custom_components/heatpump_optimizer/legionella.py: clear_issue(self.hass, "dhw_legionella_unverified", self.entry_id)	true	
 custom_components/heatpump_optimizer/translations/sv.json#2bdf953f3c	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#929199f47e	0	claim	claims.py sv --unit 929199f47e	SRC custom_components/heatpump_optimizer/legionella_notices.py: and legionella > setpoint	true	
 custom_components/heatpump_optimizer/translations/sv.json#b61bad303e	0	claim	claims.py sv --unit b61bad303e	SRC custom_components/heatpump_optimizer/legionella_notices.py: and legionella > setpoint	true	
@@ -2887,86 +2887,86 @@ custom_components/heatpump_optimizer/translations/sv.json#51607e5e7d	0	no-claim	
 custom_components/heatpump_optimizer/translations/sv.json#d9a021febd	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#c59524f18c	0	claim	claims.py sv --unit c59524f18c	SRC custom_components/heatpump_optimizer/coordinator.py: translation_key="price_currency_mismatch",	true	
 custom_components/heatpump_optimizer/translations/sv.json#2db1d0fb7c	0	claim	claims.py sv --unit 2db1d0fb7c	SRC custom_components/heatpump_optimizer/coordinator.py: declared = feed_currency(hass, price_feed(cfg))	true	
-custom_components/heatpump_optimizer/translations/sv.json#619095f8cc	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#6686550d2b	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#a33b2bda99	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#619095f8cc	0	claim	claims.py sv --unit 619095f8cc	SRC custom_components/heatpump_optimizer/config_flow.py: currency = figure_currency(hass, price_feed(current), current.get(ADOPTED_KEY))	true	
+custom_components/heatpump_optimizer/translations/sv.json#6686550d2b	0	claim	claims.py sv --unit 6686550d2b	SRC custom_components/heatpump_optimizer/coordinator.py: if declared is None or declared == resolve_currency(hass):	true	
+custom_components/heatpump_optimizer/translations/sv.json#a33b2bda99	0	claim	claims.py sv --unit a33b2bda99	Reload advice for stale sensor currency. HA-side unit state; no reload-specific code traced.	unverifiable	Reload advice for stale sensor currency. HA-side unit state; no reload-specific code traced.
 custom_components/heatpump_optimizer/translations/sv.json#16fdd26247	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#60c3f4de49	0	claim	claims.py sv --unit 60c3f4de49	SRC custom_components/heatpump_optimizer/coordinator.py: translation_key="price_unit_unrecognised",	true	
 custom_components/heatpump_optimizer/translations/sv.json#67964d25b2	0	claim	claims.py sv --unit 67964d25b2	SRC custom_components/heatpump_optimizer/const.py: POWER_UNIT_TO_KW: Final = {	true	
 custom_components/heatpump_optimizer/translations/sv.json#46921974f0	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#54288328c6	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#54288328c6	0	claim	claims.py sv --unit 54288328c6	SRC custom_components/heatpump_optimizer/coordinator.py: if state is None or normalize_price_per_kwh(1.0, unit) is not None:	true	
 custom_components/heatpump_optimizer/translations/sv.json#cec01ba6fc	0	claim	claims.py sv --unit cec01ba6fc	SRC custom_components/heatpump_optimizer/coordinator.py: worst if worst > fee_bound(currency) else None	true	
 custom_components/heatpump_optimizer/translations/sv.json#ec94890327	0	claim	claims.py sv --unit ec94890327	SRC custom_components/heatpump_optimizer/coordinator.py: worst if worst > fee_bound(currency) else None	true	
 custom_components/heatpump_optimizer/translations/sv.json#d0a2213991	0	claim	claims.py sv --unit d0a2213991	SRC custom_components/heatpump_optimizer/coordinator.py: worst if worst > fee_bound(currency) else None	true	
-custom_components/heatpump_optimizer/translations/sv.json#9648e9caf3	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#9648e9caf3	0	claim	claims.py sv --unit 9648e9caf3	SRC custom_components/heatpump_optimizer/coordinator.py: worst if worst > fee_bound(currency) else None	true	
 custom_components/heatpump_optimizer/translations/sv.json#1121c1f9a7	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#6bfeae7828	0	claim	claims.py sv --unit 6bfeae7828	SRC custom_components/heatpump_optimizer/coordinator.py: lowest if lowest < 0.0 else None	true	
 custom_components/heatpump_optimizer/translations/sv.json#04d67f445f	0	claim	claims.py sv --unit 04d67f445f	SRC custom_components/heatpump_optimizer/coordinator.py: lowest if lowest < 0.0 else None	true	
 custom_components/heatpump_optimizer/translations/sv.json#d0a2213991.1	0	claim	claims.py sv --unit d0a2213991	SRC custom_components/heatpump_optimizer/coordinator.py: worst if worst > fee_bound(currency) else None	true	
-custom_components/heatpump_optimizer/translations/sv.json#9648e9caf3.1	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#9648e9caf3.1	0	claim	claims.py sv --unit 9648e9caf3	SRC custom_components/heatpump_optimizer/coordinator.py: worst if worst > fee_bound(currency) else None	true	
 custom_components/heatpump_optimizer/translations/sv.json#3a50e500e5	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#ef5fe0e84a	0	claim	claims.py sv --unit ef5fe0e84a	SRC custom_components/heatpump_optimizer/coordinator.py: and not ctx._config.lower_floor_temp_entity	true	
 custom_components/heatpump_optimizer/translations/sv.json#680088af58	0	claim	claims.py sv --unit 680088af58	physical claim: return water 3-9 K above room	unverifiable	physical claim: return water 3-9 K above room
-custom_components/heatpump_optimizer/translations/sv.json#774b26f80a	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#742627dc43	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#774b26f80a	0	claim	claims.py sv --unit 774b26f80a	Model drift claim is physics of a modelled zone; not decidable from code.	unverifiable	Model drift claim is physics of a modelled zone; not decidable from code.
+custom_components/heatpump_optimizer/translations/sv.json#742627dc43	0	claim	claims.py sv --unit 742627dc43	SRC custom_components/heatpump_optimizer/coordinator.py: and not ctx._config.lower_floor_temp_entity	true	
 custom_components/heatpump_optimizer/translations/sv.json#0ffed84178	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#ff44e1e309	0	claim	claims.py sv --unit ff44e1e309	SRC custom_components/heatpump_optimizer/mixing_valve.py: notices.report(hass, "valve_target_above_comfort", (target, ceiling) if high else None,	true	
 custom_components/heatpump_optimizer/translations/sv.json#ebc4589895	0	claim	claims.py sv --unit ebc4589895	SRC custom_components/heatpump_optimizer/mixing_valve.py: notices.report(hass, "valve_target_above_comfort", (target, ceiling) if high else None,	true	
 custom_components/heatpump_optimizer/translations/sv.json#2bafbb92fd	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#f2d08ba8ac	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#f2d08ba8ac	0	claim	claims.py sv --unit f2d08ba8ac	SRC custom_components/heatpump_optimizer/mixing_valve.py: return target > comfort_ceiling	true	
 custom_components/heatpump_optimizer/translations/sv.json#6a06d2b567	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#cb6d22da5c	0	claim	claims.py sv --unit cb6d22da5c	SRC custom_components/heatpump_optimizer/coordinator.py: "comfort_band_contradiction", problem, comfort_band.numbers(found),	true	
 custom_components/heatpump_optimizer/translations/sv.json#54c0f532ec	0	claim	claims.py sv --unit 54c0f532ec	release-history claim (version 5.1.7 card slider); not in executable code	unverifiable	release-history claim (version 5.1.7 card slider); not in executable code
-custom_components/heatpump_optimizer/translations/sv.json#7a96c844cc	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#7a96c844cc	0	claim	claims.py sv --unit 7a96c844cc	SRC custom_components/heatpump_optimizer/coordinator.py: problem = comfort_band.describe(found) if found else None	true	
+custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b	0	claim	claims.py sv --unit f27edfcf8b	SRC custom_components/heatpump_optimizer/coordinator.py: self._config_notices.report(self.hass, "comfort_band_contradiction", problem,	true	
+custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215	0	claim	claims.py sv --unit 1f2c4fb215	SRC custom_components/heatpump_optimizer/coordinator.py: problem = comfort_band.describe(found) if found else None	true	
 custom_components/heatpump_optimizer/translations/sv.json#6a06d2b567.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#38b8a3ee75.1	0	claim	claims.py sv --unit 38b8a3ee75	SRC custom_components/heatpump_optimizer/comfort_band.py: "min_above_target"	true	
 custom_components/heatpump_optimizer/translations/sv.json#20d643b8e8.7	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#54c0f532ec.1	0	claim	claims.py sv --unit 54c0f532ec	release-history claim (version 5.1.7 card slider); not in executable code	unverifiable	release-history claim (version 5.1.7 card slider); not in executable code
-custom_components/heatpump_optimizer/translations/sv.json#7a96c844cc.1	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b.1	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215.1	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#7a96c844cc.1	0	claim	claims.py sv --unit 7a96c844cc	SRC custom_components/heatpump_optimizer/coordinator.py: problem = comfort_band.describe(found) if found else None	true	
+custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b.1	0	claim	claims.py sv --unit f27edfcf8b	SRC custom_components/heatpump_optimizer/coordinator.py: self._config_notices.report(self.hass, "comfort_band_contradiction", problem,	true	
+custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215.1	0	claim	claims.py sv --unit 1f2c4fb215	SRC custom_components/heatpump_optimizer/coordinator.py: problem = comfort_band.describe(found) if found else None	true	
 custom_components/heatpump_optimizer/translations/sv.json#6a06d2b567.2	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#0a1d72a33b.1	0	claim	claims.py sv --unit 0a1d72a33b	SRC custom_components/heatpump_optimizer/comfort_band.py: "max_below_target"	true	
 custom_components/heatpump_optimizer/translations/sv.json#20d643b8e8.8	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#54c0f532ec.2	0	claim	claims.py sv --unit 54c0f532ec	release-history claim (version 5.1.7 card slider); not in executable code	unverifiable	release-history claim (version 5.1.7 card slider); not in executable code
-custom_components/heatpump_optimizer/translations/sv.json#7a96c844cc.2	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b.2	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215.2	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#7a96c844cc.2	0	claim	claims.py sv --unit 7a96c844cc	SRC custom_components/heatpump_optimizer/coordinator.py: problem = comfort_band.describe(found) if found else None	true	
+custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b.2	0	claim	claims.py sv --unit f27edfcf8b	SRC custom_components/heatpump_optimizer/coordinator.py: self._config_notices.report(self.hass, "comfort_band_contradiction", problem,	true	
+custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215.2	0	claim	claims.py sv --unit 1f2c4fb215	SRC custom_components/heatpump_optimizer/coordinator.py: problem = comfort_band.describe(found) if found else None	true	
 custom_components/heatpump_optimizer/translations/sv.json#6a06d2b567.3	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#cabcad8ff3.1	0	claim	claims.py sv --unit cabcad8ff3	SRC custom_components/heatpump_optimizer/comfort_band.py: "night_above_day"	true	
 custom_components/heatpump_optimizer/translations/sv.json#20d643b8e8.9	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#54c0f532ec.3	0	claim	claims.py sv --unit 54c0f532ec	release-history claim (version 5.1.7 card slider); not in executable code	unverifiable	release-history claim (version 5.1.7 card slider); not in executable code
 custom_components/heatpump_optimizer/translations/sv.json#5c98afc0e0	0	claim	claims.py sv --unit 5c98afc0e0	SRC custom_components/heatpump_optimizer/coordinator.py: comfort_band.variant_key(found, "comfort_band_contradiction"))	true	
-custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b.3	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215.3	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b.3	0	claim	claims.py sv --unit f27edfcf8b	SRC custom_components/heatpump_optimizer/coordinator.py: self._config_notices.report(self.hass, "comfort_band_contradiction", problem,	true	
+custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215.3	0	claim	claims.py sv --unit 1f2c4fb215	SRC custom_components/heatpump_optimizer/coordinator.py: problem = comfort_band.describe(found) if found else None	true	
 custom_components/heatpump_optimizer/translations/sv.json#6a06d2b567.4	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#78c6336002.1	0	claim	claims.py sv --unit 78c6336002	SRC custom_components/heatpump_optimizer/comfort_band.py: "night_below_limit"	true	
 custom_components/heatpump_optimizer/translations/sv.json#20d643b8e8.10	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b.4	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215.4	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b.4	0	claim	claims.py sv --unit f27edfcf8b	SRC custom_components/heatpump_optimizer/coordinator.py: self._config_notices.report(self.hass, "comfort_band_contradiction", problem,	true	
+custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215.4	0	claim	claims.py sv --unit 1f2c4fb215	SRC custom_components/heatpump_optimizer/coordinator.py: problem = comfort_band.describe(found) if found else None	true	
 custom_components/heatpump_optimizer/translations/sv.json#6a06d2b567.5	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#df638c0097.1	0	claim	claims.py sv --unit df638c0097	SRC custom_components/heatpump_optimizer/comfort_band.py: "day_window_empty"	true	
 custom_components/heatpump_optimizer/translations/sv.json#20d643b8e8.11	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#54c0f532ec.4	0	claim	claims.py sv --unit 54c0f532ec	release-history claim (version 5.1.7 card slider); not in executable code	unverifiable	release-history claim (version 5.1.7 card slider); not in executable code
 custom_components/heatpump_optimizer/translations/sv.json#5c98afc0e0.1	0	claim	claims.py sv --unit 5c98afc0e0	SRC custom_components/heatpump_optimizer/coordinator.py: comfort_band.variant_key(found, "comfort_band_contradiction"))	true	
-custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b.5	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215.5	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b.5	0	claim	claims.py sv --unit f27edfcf8b	SRC custom_components/heatpump_optimizer/coordinator.py: self._config_notices.report(self.hass, "comfort_band_contradiction", problem,	true	
+custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215.5	0	claim	claims.py sv --unit 1f2c4fb215	SRC custom_components/heatpump_optimizer/coordinator.py: problem = comfort_band.describe(found) if found else None	true	
 custom_components/heatpump_optimizer/translations/sv.json#6a06d2b567.6	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#00b7b0df19.1	0	claim	claims.py sv --unit 00b7b0df19	SRC custom_components/heatpump_optimizer/comfort_band.py: "comfort_outside_band"	true	
 custom_components/heatpump_optimizer/translations/sv.json#20d643b8e8.12	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#54c0f532ec.5	0	claim	claims.py sv --unit 54c0f532ec	release-history claim (version 5.1.7 card slider); not in executable code	unverifiable	release-history claim (version 5.1.7 card slider); not in executable code
-custom_components/heatpump_optimizer/translations/sv.json#7a96c844cc.3	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b.6	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215.6	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#7a96c844cc.3	0	claim	claims.py sv --unit 7a96c844cc	SRC custom_components/heatpump_optimizer/coordinator.py: problem = comfort_band.describe(found) if found else None	true	
+custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b.6	0	claim	claims.py sv --unit f27edfcf8b	SRC custom_components/heatpump_optimizer/coordinator.py: self._config_notices.report(self.hass, "comfort_band_contradiction", problem,	true	
+custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215.6	0	claim	claims.py sv --unit 1f2c4fb215	SRC custom_components/heatpump_optimizer/coordinator.py: problem = comfort_band.describe(found) if found else None	true	
 custom_components/heatpump_optimizer/translations/sv.json#6a06d2b567.7	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#e119f637bb.1	0	claim	claims.py sv --unit e119f637bb	SRC custom_components/heatpump_optimizer/comfort_band.py: "comfort_outside_band"	true	
 custom_components/heatpump_optimizer/translations/sv.json#20d643b8e8.13	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#54c0f532ec.6	0	claim	claims.py sv --unit 54c0f532ec	release-history claim (version 5.1.7 card slider); not in executable code	unverifiable	release-history claim (version 5.1.7 card slider); not in executable code
-custom_components/heatpump_optimizer/translations/sv.json#7a96c844cc.4	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b.7	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215.7	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#7a96c844cc.4	0	claim	claims.py sv --unit 7a96c844cc	SRC custom_components/heatpump_optimizer/coordinator.py: problem = comfort_band.describe(found) if found else None	true	
+custom_components/heatpump_optimizer/translations/sv.json#f27edfcf8b.7	0	claim	claims.py sv --unit f27edfcf8b	SRC custom_components/heatpump_optimizer/coordinator.py: self._config_notices.report(self.hass, "comfort_band_contradiction", problem,	true	
+custom_components/heatpump_optimizer/translations/sv.json#1f2c4fb215.7	0	claim	claims.py sv --unit 1f2c4fb215	SRC custom_components/heatpump_optimizer/coordinator.py: problem = comfort_band.describe(found) if found else None	true	
 custom_components/heatpump_optimizer/translations/sv.json#9aa2a1a5fa	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#5a4ae7f07e	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#058a3ae060	0	no-claim	-	-	-	-
@@ -3027,7 +3027,7 @@ custom_components/heatpump_optimizer/translations/sv.json#f08b9e35e4.1	0	claim	c
 custom_components/heatpump_optimizer/translations/sv.json#b448d987d5	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#52f5cf96bd	0	claim	claims.py sv --unit 52f5cf96bd	SRC custom_components/heatpump_optimizer/setpoint_check.py: ISSUE_QUIET = "quiet_silent_not_enforced"	true	
 custom_components/heatpump_optimizer/translations/sv.json#d8989f565b	0	claim	claims.py sv --unit d8989f565b	SRC custom_components/heatpump_optimizer/quiet_windows.py: if cap is not None and silent_mode.level_floor_kw(config) <= cap < float(p_max):	true	
-custom_components/heatpump_optimizer/translations/sv.json#4f4dc72d1a	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#4f4dc72d1a	0	claim	claims.py sv --unit 4f4dc72d1a	SRC custom_components/heatpump_optimizer/quiet_windows.py: if silent_control_usable(config.get(CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY)):	true	
 custom_components/heatpump_optimizer/translations/sv.json#cafb01a6c3	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#fff6930fe0	0	claim	claims.py sv --unit fff6930fe0	SRC custom_components/heatpump_optimizer/setpoint_check.py: bool(params.dhw_enabled) and start is not None and floor > start,	true	
 custom_components/heatpump_optimizer/translations/sv.json#82f29c4dee	0	claim	claims.py sv --unit 82f29c4dee	SRC custom_components/heatpump_optimizer/dhw_start.py: if temps_of(plan)[i] >= start_below[i]:	true	
@@ -3098,7 +3098,7 @@ custom_components/heatpump_optimizer/translations/sv.json#35977fc234	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#97367e9956	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#6c9f1b4c97.2	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#9d69de3d8d.2	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/sv.json#cb26f43892	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#cb26f43892	0	claim	claims.py sv --unit cb26f43892	SRC custom_components/heatpump_optimizer/scenario_offer.py: "install_declined": True,	true	
 custom_components/heatpump_optimizer/translations/sv.json#a0bc177104	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#db75b2b722	0	claim	claims.py sv --unit db75b2b722	SRC custom_components/heatpump_optimizer/scenario_savings.py: scaled = [{**r, "total": float(r["total"]) * factor} for r in rows]	true	
 custom_components/heatpump_optimizer/translations/sv.json#bdf172bd28	0	claim	claims.py sv --unit bdf172bd28	EUR-to-SEK example is illustrative text only; no code fixes a currency pair. Multiply direction per :223/:514.	unverifiable	EUR-to-SEK example is illustrative text only; no code fixes a currency pair. Multiply direction per :223/:514.
@@ -3118,7 +3118,7 @@ custom_components/heatpump_optimizer/translations/sv.json#592bf6eef9	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#28eea07dcb	0	claim	claims.py sv --unit 28eea07dcb	SRC custom_components/heatpump_optimizer/setup_check.py: if v.state == QUESTION and v.roles[0] not in asked:	true	
 custom_components/heatpump_optimizer/translations/sv.json#201ddcc67d	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#4d6c9533d3	0	claim	claims.py sv --unit 4d6c9533d3	SRC custom_components/heatpump_optimizer/setup_check.py: "pump_supply": True, "pump_return": True, "hot_water": True,	true	
-custom_components/heatpump_optimizer/translations/sv.json#cf84ae92cf	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#cf84ae92cf	0	claim	claims.py sv --unit cf84ae92cf	SRC custom_components/heatpump_optimizer/setup_check.py: if role.startswith("pump") and not e.c["hot_water"][i - 1]	true	
 custom_components/heatpump_optimizer/translations/sv.json#592bf6eef9.1	0	claim	claims.py sv --unit 592bf6eef9	SRC custom_components/heatpump_optimizer/setup_page.py: options={**flow._entry.options, **saved})	true	
 custom_components/heatpump_optimizer/translations/sv.json#28eea07dcb.1	0	claim	claims.py sv --unit 28eea07dcb	SRC custom_components/heatpump_optimizer/setup_check.py: if v.state == QUESTION and v.roles[0] not in asked:	true	
 custom_components/heatpump_optimizer/translations/sv.json#18697b471a	0	no-claim	-	-	-	-
@@ -3158,7 +3158,7 @@ custom_components/heatpump_optimizer/translations/sv.json#28eea07dcb.8	0	claim	c
 custom_components/heatpump_optimizer/translations/sv.json#22b18afb33	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#b8c67b14ef	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#d30799f5e2	0	claim	claims.py sv --unit d30799f5e2	SRC custom_components/heatpump_optimizer/emitters.py: kind, size = EMITTER_RADIATORS, None	true	
-custom_components/heatpump_optimizer/translations/sv.json#1284fc92e3	0	no-claim	-	-	-	-
+custom_components/heatpump_optimizer/translations/sv.json#1284fc92e3	0	claim	claims.py sv --unit 1284fc92e3	SRC custom_components/heatpump_optimizer/emitters.py: kind, size = EMITTER_RADIATORS, None	true	
 custom_components/heatpump_optimizer/translations/sv.json#37da316cb4	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#f864db00ec	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#c120933a01	0	no-claim	-	-	-	-
@@ -4042,9 +4042,9 @@ docs/dashboard-card.md#4aaaf97ed5	482	claim	claims.py card --unit 4aaaf97ed5	SRC
 docs/dashboard-card.md#0b328679a8	482	claim	claims.py card --unit 0b328679a8	SRC custom_components/heatpump_optimizer/price_tiles.py: return {"monthly_steady_cost_delta": month(mean_price), SHIFTED_KEY:	true	
 docs/dashboard-card.md#de56977364	482	claim	claims.py card --unit de56977364	SRC custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: [delta, Number.isFinite(shifted) ? shifted : delta]	true	
 docs/dashboard-card.md#309b2ec136	482	claim	claims.py card --unit 309b2ec136	SRC custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: "whatif.mixed_per_month": "<b>between {less} less and {more} more per month</b>	true	
-docs/dashboard-card.md#7b61b3b320	482	claim	claims.py card --unit 7b61b3b320	Code computes both ends only. The two-to-three times peak-day ratio is empirical (harness cited in docstring), not derivable from code.	unverifiable	Code computes both ends only. The two-to-three times peak-day ratio is empirical (harness cited in docstring), not derivable from code.
+docs/dashboard-card.md#7b61b3b320	482	claim	claims.py card --unit 7b61b3b320	SRC custom_components/heatpump_optimizer/price_tiles.py: return {"monthly_steady_cost_delta": month(mean_price), SHIFTED_KEY:	true	
 docs/dashboard-card.md#8b52b84e38	482	claim	claims.py card --unit 8b52b84e38	Held-start pair is solved in code; whether a cooler schedule saving is below both ends depends on solve outcome, not verifiable statically. ESCALATE.	unverifiable	Held-start pair is solved in code; whether a cooler schedule saving is below both ends depends on solve outcome, not verifiable statically. ESCALATE.
-docs/dashboard-card.md#c9df17f0e1	482	claim	claims.py card --unit c9df17f0e1	Lower end uses simulated plan realised price; mean price is of horizon prices (no solar term). Whether that end is the closer one is judgement. ESCALATE.	unverifiable	Lower end uses simulated plan realised price; mean price is of horizon prices (no solar term). Whether that end is the closer one is judgement. ESCALATE.
+docs/dashboard-card.md#c9df17f0e1	482	claim	claims.py card --unit c9df17f0e1	SRC custom_components/heatpump_optimizer/coordinator.py: price_tiles.realised_price(simulated, dt_hours))	true	
 docs/dashboard-card.md#77cac6839e	482	claim	claims.py card --unit 77cac6839e	SRC custom_components/heatpump_optimizer/whatif.py: return None if live_targets == sim_targets else (live_kwh, sim_kwh)	true	
 docs/dashboard-card.md#075fbb3494	482	claim	claims.py card --unit 075fbb3494	SRC custom_components/heatpump_optimizer/price_tiles.py: (sim_kwh - live_kwh) * price * horizon_hours / 24.0 + extra	true	
 docs/dashboard-card.md#969f5a5166	482	claim	claims.py card --unit 969f5a5166 (wood_in_schedule_figure)	monthly figure by wood spend sent along: {0.0: -182.4, 10.0: 121.6}	false	A wood change's spend is added to the schedule figure.
@@ -4054,7 +4054,7 @@ docs/dashboard-card.md#d69dc96877	493	claim	claims.py card --unit d69dc96877	SRC
 docs/dashboard-card.md#ff92c7f092	495	claim	claims.py card --unit ff92c7f092	SRC custom_components/heatpump_optimizer/optimizer.py: initial_state = _held_reference(self.model, initial_state, weather, comfort_targets	true	
 docs/dashboard-card.md#70c9d1861f	495	claim	claims.py card --unit 70c9d1861f	SRC custom_components/heatpump_optimizer/optimizer.py: return _sharing_wood_side(_thermostat_held_state(	true	
 docs/dashboard-card.md#469e0d4a6c	495	claim	claims.py card --unit 469e0d4a6c	SRC custom_components/heatpump_optimizer/optimizer.py: if inputs.held_start:	true	
-docs/dashboard-card.md#19d8761a7a	495	claim	claims.py card --unit 19d8761a7a	Sign flip and magnitude are empirical; no executable bound or sign check present.	unverifiable	Sign flip and magnitude are empirical; no executable bound or sign check present.
+docs/dashboard-card.md#19d8761a7a	495	claim	claims.py card --unit 19d8761a7a	SRC custom_components/heatpump_optimizer/coordinator.py: figure = {} if days is None else price_tiles.schedule_figure(	true	
 docs/dashboard-card.md#7fca2d3344	495	claim	claims.py card --unit 7fca2d3344	SRC custom_components/heatpump_optimizer/coordinator.py: horizon = part.pin("horizon", lambda: self._forecast_arrays(now))	true	
 docs/dashboard-card.md#9a94f99993	495	claim	claims.py card --unit 9a94f99993	Magnitude and sign-at-hour behaviour are empirical; code has no bound on them.	unverifiable	Magnitude and sign-at-hour behaviour are empirical; code has no bound on them.
 docs/dashboard-card.md#b9ae46cb7b	495	claim	claims.py card --unit b9ae46cb7b	Severalfold variation across hours is empirical; code computes the two prices only.	unverifiable	Severalfold variation across hours is empirical; code computes the two prices only.
