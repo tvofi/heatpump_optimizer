@@ -6,7 +6,7 @@ from custom_components.heatpump_optimizer import const as C, quick_setup as Q, t
 def go(furn,tank,probes=True,cur={}):
     a={Q.FIELD_TWO_ZONE:True,Q.FIELD_BUFFER_TANK:True,Q.FIELD_DHW_TANK:True,Q.FIELD_WOOD_FURNACE:furn,Q.FIELD_WOOD_BUFFER_TANK:tank}
     if probes: a|={k:"sensor."+k for k in Q.WOOD_PROBES}
-    d={**cur,**Q.derive(a,cur)}; cfg={**d,"mixing_valve_type":"throttling","mixing_valve_mode":"throttling"}
+    d={**cur,**Q.derive(a,cur)}; cfg={**d,"mixing_valve_mode":"","mixing_valve_target_entity":"climate.v"}
     p=tm.ThermalParameters.from_config(cfg) if hasattr(tm.ThermalParameters,"from_config") else tm.params_from_config(cfg)
     return bool(d.get(C.CONF_WOOD_TANK_TOP_ENTITY)),Q.stored_answers(d).get(Q.FIELD_WOOD_BUFFER_TANK),p.wood_tank_configured,getattr(p,"topology_layout",None)
 for f in (False,True):

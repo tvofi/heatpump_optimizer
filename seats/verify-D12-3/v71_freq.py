@@ -7,8 +7,8 @@ from custom_components.heatpump_optimizer import const as C, draw_range as dr, f
 base={C.CONF_COMPRESSOR_FREQ_ENTITY:"number.f",C.CONF_POWER_ENTITY:"sensor.p",C.CONF_SPACE_SETPOINT_ENTITY:"number.s",C.CONF_SPACE_SETPOINT_UNIT:"flow",C.CONF_PUMP_DUTY_MODE:C.PUMP_DUTY_MODES[2]}
 now=1.7e9
 def top(cfg):
-    d=dr.DrawRange(config=(1.0,6.0)); d.ceiling.extend((now-600*i,4.2) for i in range(8,0,-1))
-    b=dr.solve_band(d,NS(min_electrical_power=1.0,max_electrical_power=6.0),tm.probe_install(cfg),now,applies_floor=True); return b.solve_max_kw,b.reason
+    d=dr.DrawRange(config=(1.0,6.0)); [d.observe_ceiling(4.2,now-600*i) for i in range(40,0,-1)]
+    b=dr.solve_band(d,NS(min_electrical_power=1.0,max_electrical_power=6.0),tm.probe_install(cfg),now,applies_floor=True); return b.max_kw,b.reason
 M,F=C.CONF_COMPRESSOR_MODULATION,C.CONF_FREQ_CONTROL_MODE
 for name,x in (("on_off",{M:C.COMPRESSOR_MODULATION_ON_OFF}),("legacy_clamp",{C.CONF_CLAMP_PLANNED_LEVELS:True}),("modulating(null)",{M:C.COMPRESSOR_MODULATION_MODULATING})):
     con,obs={**base,**x,F:"control"},{**base,**x,F:"observe"}
