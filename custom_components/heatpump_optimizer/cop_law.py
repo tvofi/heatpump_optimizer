@@ -165,6 +165,11 @@ def _grid_refusal(outdoor: list[float], supply: list[float], values: list[list[f
                               (ERROR_COP_RANGE, [v for row in values for v in row], MAP_COP_RANGE)):
         if not all(bounds[0] <= v <= bounds[1] for v in axis):
             return key
+    return _physics_refusal(outdoor, supply, values)
+
+
+def _physics_refusal(outdoor: list[float], supply: list[float], values: list[list[float]]) -> str | None:
+    """The refusal of a well-formed grid no heat pump can have, or ``None``."""
     for s, row in zip(supply, values):
         for o, v in zip(outdoor, row):
             if v > carnot_cop(s, o):

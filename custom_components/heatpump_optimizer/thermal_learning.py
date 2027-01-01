@@ -1411,7 +1411,7 @@ class ThermalLearning:
                 st.dhw_temperature if cfg.dhw_temp_entity else None, params.pump_max_outlet_c)
         if admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY, CONF_OUTDOOR_TEMP_ENTITY):
             measured = meter.interval_space_heat_kw(self.flow_bias.heat_output_kw, split, params.dhw_store.capacity_kwh_per_c)
-            heat = pump_heat_now_kw(self._ports.model(), measured, st.outdoor_temperature, self._ports.measured_power())
+            heat = pump_heat_now_kw(self._ports.model(), measured, st.outdoor_temperature, self._ports.measured_power(), st.buffer_tank_temperature)
             self.flow_bias.fold_coupling(share, COP_CURVE_SHARE, (params, self._ports.model()), st,
                                            self._ports.measured_power(), heat, self._ports.external_heat())
         if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.several_zones:

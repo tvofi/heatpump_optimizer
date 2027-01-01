@@ -3581,9 +3581,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         drawn = element.split_draw(cast(float, cycle_draw.mean_kw(self, self._measured_power)), commanded_total)
         if drawn is None or abs(drawn[0] - commanded_total) / max(commanded_total, 0.5) > COP_TRACKING_ERROR_GATE:
             return None
-        # The replay multiplies by the pump's COP; an element's kilowatts come at 1.
-        return max(0.0, drawn[0] - dhw_share) + drawn[1] / self._thermal_model.compute_cop(
-            _ctx_of(self)._current_state.outdoor_temperature, humidity=self._thermal_model.params.ambient_humidity)
+        # The replay multiplies by the pump's COP at the buffer and its part load; an element's kilowatts come at 1.
+        return self._thermal_model.draw_with_element_kw(_ctx_of(self)._current_state, max(0.0, drawn[0] - dhw_share), drawn[1])
 
     def _external_heat_config(self) -> ExternalHeatConfig:
         """Build the detector configuration from the config entry."""
@@ -3606,21 +3605,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _max_pump_rise(self, tank: str) -> float | None:
         """Fastest the heat pump alone could warm a tank, °C/h.
         Used to recognise an external source even while the compressor runs:
-        no heat pump can outrun its own thermal output into a known volume.
+        no heat pump can outrun its own thermal output into a known volume,
+        at the COP of the water it heats.
         """
         ctx = getattr(self, "_ctx", self)
-        params = ctx._thermal_params
-        cop = self._thermal_model.compute_cop(
-            ctx._current_state.outdoor_temperature
-        )
-        thermal_kw = float(delivered_heat_kw(params, max(cop, 1.0), params.max_electrical_power))
-        if tank == "dhw":
-            capacity = params.dhw_store.capacity_kwh_per_c
-        else:
-            capacity = params.buffer_tank_thermal_mass
+        params, state, dhw = ctx._thermal_params, ctx._current_state, tank == "dhw"
+        capacity = params.dhw_store.capacity_kwh_per_c if dhw else params.buffer_tank_thermal_mass
         if capacity <= 1e-6:
             return None
-        return float(thermal_kw / capacity)
+        cop = self._thermal_model.marginal_cop(
+            state.outdoor_temperature, tank, state.dhw_temperature if dhw else state.buffer_tank_temperature)
+        return float(delivered_heat_kw(params, cop, params.max_electrical_power)) / capacity
+
     def _external_heat_override(self, reader: InputReader) -> bool | None:
         """State of a user-provided stove/flue entity, if one is configured.
         While it says "yes" the optimizer stops planning heat it believes the
@@ -3702,7 +3698,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                      if ctx._thermal_params.two_tank_modelled else None, now, read_lower=ctx._thermal_params.combi_read_lower_probe)[1],
             space_demand_kw=self._space_demand_kw(), plant=ctx._thermal_params,
             pump_heat_kw=pump_heat_now_kw(self._thermal_model, self._learned.measured_heat_kw(),
-                                          ctx._current_state.outdoor_temperature, self._measured_power),
+                                          ctx._current_state.outdoor_temperature, self._measured_power, buffer.ok_value),
             # The pump's own heat and a cooling mode move a tank with the compressor off (W6).
             **extheat.refused_rises(self._pump_signals, reader.read_bool(
                 CONF_DHW_DISINFECTION_SWITCH_ENTITY, max_age_minutes=UNBOUNDED).flag),
@@ -6995,7 +6991,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # reads the flag, not the meter, and stays open.
         # Carries 0-1 (item 0116e1a6): a pump that sets its own power draws
         # what it decides, so drawn over asked is no delivery ratio there.
-        ignored = self._learned.measured_cop.scale_response == draw_range.ASK_IGNORED
+        ignored = self._learned.measured_cop.sets_own_power(self._accuracy.draw)
         if ratio is not None and in_frost_band(outdoor) and not _cop_fold_blocked(self) and self._learning_frozen(  # a tank charge is no ratio (#3760)
                 sample=learning_freeze.Sample.DELIVERED_RATIO, evidence=learning_freeze.Evidence(unplanned_charge=unplanned, ask_ignored=ignored)) is None:
             self._defrost.observe(outdoor, sample.humidity, ratio)
