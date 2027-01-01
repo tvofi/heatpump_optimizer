@@ -17,7 +17,7 @@ from types import SimpleNamespace
 from unittest import mock
 sys.path[:0] = ["tests", "custom_components"]
 from harness import FakeEntry, FakeHass
-from heatpump_optimizer import config_flow as cf, const, modbus_prefill, settings_index, setup_check, setup_page, zone_answers
+from heatpump_optimizer import config_flow as cf, const, debugger, modbus_prefill, settings_index, setup_check, setup_page, zone_answers
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
 from heatpump_optimizer.entry_config import EntryConfig
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState, WeatherSeries
@@ -64,6 +64,16 @@ def return_hot():
     """Repair notice 'The floor return sensor reads far warmer than any floor loop'."""
     m = _notice_missing("the floor return sensor reads far warmer than any floor loop")
     return m, f"shipped issue titles carrying it: {0 if m else 1}"
+
+
+@probe("README.md", "cycle_above", "1012")
+def cycle_above():
+    """'the cycle never writes above the disinfection temperature you chose'."""
+    par = ThermalParameters(dhw_enabled=True, dhw_setpoint=65.0, dhw_legionella_temp=60.0)
+    capped = property(lambda self: float(self.dhw_legionella_temp)) if PERT == "cycle_above" else ThermalParameters.dhw_cycle_temp
+    with mock.patch.object(ThermalParameters, "dhw_cycle_temp", capped):
+        got = float(par.dhw_cycle_temp)
+    return got > 60.0, f"chosen 60 C, charge limit 65 C: cycle set-point {got:g} C"
 
 
 def _setup_check_writes():
@@ -126,6 +136,34 @@ def page_isolation():
     owner = {r.key: r.step for r in cf._OPTION_FIELDS}
     other = {k: v for k, v in saved.items() if k not in flat and owner.get(k) != "thermal_model"}
     return not errors and bool(other), f"saving the heat loss on thermal_model also writes {[(owner.get(k), k, v) for k, v in other.items()]}"
+
+
+@probe("docs/configuration.md", "self_tests", "2187")
+def self_tests():
+    """'five self-tests then run once in the background'."""
+    names = []
+
+    async def capture(tests, _budget):
+        names.extend(n for n, _ in tests)
+        return {}
+
+    async def save():
+        return None
+    obj = SimpleNamespace(rows=[], _entry_id="e", _hass=None, final=True, started_at=None, async_save=save)
+    with mock.patch.object(debugger, "run_self_tests", capture):
+        asyncio.run(debugger.DebugCollector._async_finish(obj, SimpleNamespace(accuracy=None, data={}), None))
+    if PERT == "self_tests":
+        names.remove("setup")
+    return len(names) != 5, f"{len(names)} self-tests run: {names}"
+
+
+@probe("docs/configuration.md", "trace_text", "2154-2190")
+def trace_text():
+    """'the only text kept is an on/off or selector state; anything else is left blank'."""
+    words = frozenset() if PERT == "trace_text" else debugger._TRACE_WORDS
+    with mock.patch.object(debugger, "_TRACE_WORDS", words):
+        kept = [w for w in ("unavailable", "unknown") if debugger.trace_cell("sensor.tank", w) == w]
+    return bool(kept), f"text kept from a plain sensor: {kept}"
 
 
 @probe("docs/configuration.md", "solar_ratio", "1602")
