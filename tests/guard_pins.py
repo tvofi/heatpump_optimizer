@@ -20335,7 +20335,7 @@ def _r13_number_bounds_pins() -> dict[str, bool]:
         "coordinate, its other half": (lambda v: open_meteo.coordinate(59.5, v), [(18, (59.5, 18.0)), (None, None)]),
         "plan breach": (breach, [(0.5, 0.5), (None, None), (nan, None), (True, None)]),
         "price profiles": (lambda v: price_model._stored_rows(v, 2, "x"), [([[1, 2], [3, 4]], [[1.0, 2.0], [3.0, 4.0]]), ([[1, 2], [3, "x"]], None), ([[1, 2], [3, nan]], None)]),
-        "price day counts": (price_model._stored_counts, [([0, 4], [0, 4]), ([1, "x"], [1, 0]), ([1, -1], [1, 0]), ([1], None), (None, None)]),
+        "price day counts": (price_model._stored_counts, [([0, 4], [0, 4]), ([1, "x"], None), ([1, None], None), ([1, -1], [1, 0]), ([1], None), (None, None)]),
         "price rows": (prices, [(1e-10, (1, 1)), ("x", (0, 0)), (None, (0, 0)), (nan, (0, 0)), (1e305, (0, 1))]),
         "scenario field": (form, [(0, (0.0, [])), ("x", (None, ["x"])), (None, (None, ["x"]))]),
         "scenario field above zero": (lambda v: form(v, gt_zero=True), [(0.1, (0.1, [])), (0, (None, ["x"]))]),
