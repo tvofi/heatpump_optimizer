@@ -4,7 +4,7 @@
 Metric: rosters under dev/programme/rosters/ the no-argument run does not name, and the errors they hold. An error that
         rests on a cited ref is left out: whether that ref is present depends on the clone.
 Run:    PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/roster_lint.py --repo <git repo> --ref <sha>
-Expect: live_rosters=5, default_run_names=0, unlinted_errors=4 (+-0) at 9b111749; unlinted_errors_after=0. Minutes, one core, linux x86_64, 4 cpu.
+Expect: live_rosters=5, default_run_names=0, unlinted_errors=4 (+-0) at 9b111749; named_after=5, unlinted_errors_after=0. About 8 minutes, linux x86_64, 4 cpu.
 Hooks:  tools/policy/brief_lint.mjs:lintFile through its own command line, in a temporary worktree of <ref> (it needs git).
 Perturbation: in the worktree, copy the rosters into .claude/workflows/, the directory the default run scans (git add -N):
         the default run now names all five, so the errors no run reports go to zero.

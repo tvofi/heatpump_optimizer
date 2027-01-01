@@ -41,7 +41,7 @@ reads = lambda n, name: sum(isinstance(x, ast.Name) and x.id == name and isinsta
 fn = next(n for n in t.body if isinstance(n, ast.FunctionDef) and n.name == "_r3_2z_parity")
 loop = next(n for n in ast.walk(t) if isinstance(n, ast.For) and isinstance(n.target, ast.Name) and n.target.id == "_lay" and n.lineno > 14000)
 def unused(): return [("space_flow_val of _r3_2z_parity", fn.lineno)] * (reads(fn, "space_flow_val") == 0) + \
-    [("_lay, four layouts", loop.lineno)] * (sum(reads(c, "_lay") for c in ast.walk(loop) if isinstance(c, ast.Call)) == 0)
+    [("_lay, four layouts", loop.lineno)] * (not any(reads(c, "_lay") for c in ast.walk(loop) if isinstance(c, ast.Call) and not ast.unparse(c.func).endswith(".append")))
 for u in unused(): print("  never passed on:", *u)
 print(f"RESULT cases_never_run={len(unused())} cases")
 fn.body.append(ast.parse("use(space_flow_val)").body[0]); loop.body.append(ast.parse("use(_lay)").body[0])
