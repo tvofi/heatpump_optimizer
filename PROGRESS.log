@@ -2,3 +2,4 @@
 1798795720 HB waits for done-fetch
 1798795736 HB alive
 1798795931 HB waits for done-tests
+1798796124 CKPT self-tests run; remerge_main_selftest red on head, green on base snapshot c4e98bea2715
