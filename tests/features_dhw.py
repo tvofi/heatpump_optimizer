@@ -953,7 +953,7 @@ _k3_floor = {
     "store_only": _k3_dr.at_running_floor(_k3_dr.DrawRange(), 1.5, 1.5),
     "store_only_top": _k3_dr.at_running_floor(_k3_dr.DrawRange(), 5.0, 1.5),
     "reconfigured": _k3_dr.at_running_floor(_k3_keyed, 1.5, 1.5),
-    "keyed": _k3_dr.at_running_floor(_k3_keyed, 2.5, 1.0),
+    "keyed": _k3_dr.at_running_floor(_k3_keyed, 1.5, 1.0),
     "unset_min": _k3_dr.at_running_floor(_k3_dr.DrawRange(), 0.0, 0.0),
 }
 R.check(

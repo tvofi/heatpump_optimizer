@@ -69,7 +69,7 @@ DISAGREE_SHARE = 0.25
 #: it: a correctly configured pump keeps its configured figures.
 AGREE_TOLERANCE = 0.15
 #: While no run has taught the floor, it may sit anywhere up to this multiple
-#: of the configured minimum (``at_running_floor``): the mirror of
+#: of the configured minimum (``_near_floor``): the mirror of
 #: ``on_threshold_kw``, which counts a run from half of it.
 UNTAUGHT_FLOOR_FACTOR = 2.0
 #: ``follows_ask``: the asked running levels must span this ratio (90th over
@@ -520,7 +520,7 @@ class DrawRange:
         The learned top's lapse and the solve band read ``ceiling_since``."""
         return max((t for _, t, source in self.ceiling if source == SOURCE_PROBE), default=None)
 
-    def learned_max_kw(self, now_s: float) -> float | None:
+    def learned_max_kw(self, now_s: float, cfg_min_kw: float | None = None) -> float | None:
         """The ceiling store's median draw, kW: the learned top, raw.
 
         ``None`` below ``CEILING_MIN_SAMPLES`` samples, past
@@ -528,14 +528,14 @@ class DrawRange:
         ``now_s``. No comparison with the configured maximum: that ruling is
         R10-COP-GATE's, so its reason can tell a top that agrees from a store
         still waiting for samples. Every sample counts once, whichever run
-        took it.
+        took it. ``cfg_min_kw`` as in :func:`ceiling_contradicted`.
         """
         newest = self.ceiling_since()
         if len(self.ceiling) < CEILING_MIN_SAMPLES or newest is None:
             return None
         if not 0.0 <= now_s - newest <= CEILING_LAPSE_DAYS * 86400.0:
             return None  # lapsed, or stamped ahead of the clock: age unknowable
-        return None if ceiling_contradicted(self) else self._ceiling_median()
+        return None if ceiling_contradicted(self, cfg_min_kw) else self._ceiling_median()
 
     def _ceiling_median(self) -> float:
         return float(np.median([d for d, *_ in self.ceiling]))
@@ -902,11 +902,9 @@ def ask_evidence(draw: DrawRange | None) -> str:
     if state != ASK_IGNORED or draw.floor_kw is None:
         return state
     # The pump draws its floor on an ask under it, which ignores no ask: those
-    # pairs refuse nothing where the rest can judge, or may yet (D2-s4-79).
+    # pairs refuse nothing once the rest can judge (D2-s4-79).
     at_floor = _asks_state(draw._run_asked(ask=(draw.floor_kw - ASK_ROUNDING_KW, np.inf)), full=False)
-    if at_floor in (ASK_FOLLOWS, ASK_IGNORED):
-        return at_floor
-    return ASK_PENDING if draw.floor_since < WINDOW else state
+    return at_floor if at_floor == ASK_FOLLOWS else state
 
 
 def _asks_state(run_asked: list[tuple[float, float]], *, full: bool) -> str:
@@ -987,28 +985,18 @@ def at_running_floor(draw: DrawRange, drawn_kw: float | None, cfg_min_kw: float)
     the top. Stored as one, it narrowed the band every solve books.
     ``cfg_min_kw`` is the live configured minimum: the floor of a record with
     no window, or one keyed to another range (D2-k3-14).
-
-    Before runs asked at the floor have taught it (:func:`floor_evidence`), the
-    configured minimum may be set too low (D2-s4-04). The true floor is then
-    anywhere up to ``UNTAUGHT_FLOOR_FACTOR`` times it, but not above the low end
-    of the run-asked draws once there are enough to read one.
     """
-    minimum = float(cfg_min_kw)
-    if drawn_kw is None or minimum <= 0.0:
-        return False
-    keyed = draw.config is not None and draw.config[0] == minimum
-    if keyed and (draw.floor_kw is not None or floor_evidence(draw)[0] is not None):
-        return drawn_kw <= (1.0 + AGREE_TOLERANCE) * floor_in_force_kw(draw)
-    low = _low_end_kw([d for d, _ in draw._run_asked()]) if keyed else None
-    highest = UNTAUGHT_FLOOR_FACTOR * minimum
-    if low is not None:
-        highest = min(highest, (1.0 + AGREE_TOLERANCE) * max(low, minimum))
-    return drawn_kw <= highest
+    keyed = draw.config is not None and draw.config[0] == float(cfg_min_kw)
+    floor = floor_in_force_kw(draw) if keyed else float(cfg_min_kw)
+    return drawn_kw is not None and floor > 0.0 and drawn_kw <= (1.0 + AGREE_TOLERANCE) * floor
 
 
-def ceiling_contradicted(draw: DrawRange) -> bool:
-    """Whether the ceiling store's median is the house's load, not the top (D2-k3-14):
-    its own samples overdraw it, or it sits at a floor learned since (D2-s4-04).
+def ceiling_contradicted(draw: DrawRange, cfg_min_kw: float | None = None) -> bool:
+    """Whether the ceiling store's median is the house's load, not the top: its own samples
+    overdraw it (D2-k3-14), or it may be the running floor (:func:`_near_floor`) and no run has
+    shown it is the top as well (:func:`_tops_out`, D2-s4-04).
+
+    ``cfg_min_kw``: the configured minimum, else the window's own.
 
     The store's sibling of :func:`at_running_floor`, for a censored draw no
     floor tells: load only bounds a ceiling-commanded draw below the top, so
@@ -1023,10 +1011,30 @@ def ceiling_contradicted(draw: DrawRange) -> bool:
     it (``DrawRange._overdrawn``).
     """
     median = draw._ceiling_median()
-    bound = (1.0 + AGREE_TOLERANCE) * median
-    if draw.floor_kw is not None and median <= (1.0 + AGREE_TOLERANCE) * draw.floor_kw:
+    if _near_floor(draw, median, cfg_min_kw) and not _tops_out(draw, median):
         return True
+    bound = (1.0 + AGREE_TOLERANCE) * median
     return sum(1 for d, *_ in draw.ceiling if d > bound) >= CEILING_OVERDRAWS
+
+
+def _near_floor(draw: DrawRange, kw: float, cfg_min_kw: float | None) -> bool:
+    """Whether ``kw`` may be the pump's running floor: within ``AGREE_TOLERANCE`` of the
+    floor in force or, while no run asked at it has taught one (:func:`floor_evidence`),
+    up to ``UNTAUGHT_FLOOR_FACTOR`` times the configured minimum, which may be set too low."""
+    window_min = 0.0 if draw.config is None else draw.config[0]
+    minimum = window_min if cfg_min_kw is None else float(cfg_min_kw)
+    if draw.config is not None and window_min == minimum and (draw.floor_kw is not None or floor_evidence(draw)[0] is not None):
+        return kw <= (1.0 + AGREE_TOLERANCE) * floor_in_force_kw(draw)
+    return kw <= UNTAUGHT_FLOOR_FACTOR * minimum
+
+
+def _tops_out(draw: DrawRange, kw: float) -> bool:
+    """Whether ordinary runs bear ``kw`` out as the pump's top: ``MIN_SAMPLES`` of them
+    were asked for it or more, and no ``CEILING_OVERDRAWS`` drew more. A fixed-speed
+    pump's floor is its top."""
+    drawn = [d for d, _ in draw._run_asked(ask=((1.0 - AGREE_TOLERANCE) * kw, np.inf))]
+    above = sum(1 for d, *_ in draw._evidence() if d > (1.0 + AGREE_TOLERANCE) * kw)
+    return len(drawn) >= MIN_SAMPLES and above < CEILING_OVERDRAWS
 
 
 def floor_evidence(draw: DrawRange) -> tuple[float | None, int]:
@@ -1352,7 +1360,7 @@ def diagnostics_view(
     ceiling store's learned top beside it (outside the latch)."""
     view = draw.summary()
     effective = planned_range(draw, params, cap)
-    learned = draw.learned_max_kw(now_s)
+    learned = draw.learned_max_kw(now_s, float(params.min_electrical_power))
     view["effective_min_kw"] = None if effective is None else round(effective[0], 3)
     view["effective_max_kw"] = None if effective is None else round(effective[1], 3)
     view["learned_max_kw"] = None if learned is None else round(learned, 3)
@@ -1454,11 +1462,11 @@ def solve_band(
 
     if cap.plan_writes_power():
         return band(cfg_max, "configured", "plan_writes_power")
-    learned = draw.learned_max_kw(now_s)
+    learned = draw.learned_max_kw(now_s, cfg_min)
     if learned is None:
         if samples < CEILING_MIN_SAMPLES:
             return band(cfg_max, "configured", "awaiting_probe")
-        return band(cfg_max, "configured", "contradicted" if ceiling_contradicted(draw) else "lapsed")
+        return band(cfg_max, "configured", "contradicted" if ceiling_contradicted(draw, cfg_min) else "lapsed")
     if learned >= (1.0 - AGREE_TOLERANCE) * cfg_max:
         return band(cfg_max, "configured", "not_below_configured", learned)
     return band(learned, "ceiling_probe", "measured_below_configured", learned)

@@ -15886,66 +15886,80 @@ for _ll_i in range(276):
     _ll_lift.observe(_ll_ask, _ll_ask, 0.8, 5.0)
     if _ll_i in (46, 60, 275):
         _ll_after.append((len(_ll_lift.samples), _ll_dr.ask_evidence(_ll_lift)))
-R.check("D2-s4-79: after a floor lifted to 1.6 kW, 47 exact asks at it leave the evidence pending and 48 follow",
-        _ll_after == [(1.6, "unobtainable"), (107, "pending"), (121, "follows"), (336, "follows")], f"{_ll_after}")
+R.check("D2-s4-79: after a floor lifted to 1.6 kW, 47 exact asks at it leave the refusal and 48 follow",
+        _ll_after == [(1.6, "unobtainable"), (107, "does_not_follow"), (121, "follows"), (336, "follows")], f"{_ll_after}")
 _ll_stored = _ll_dr.DrawRange(config=(0.8, 5.0), floor_kw=1.60049, floor_since=336)
 for _ll_i in range(336):
     _ll_ask = (1.6, 1.6, 2.4, 3.2)[_ll_i % 4]
     _ll_stored.samples.append((_ll_ask, _ll_ask))
-_ll_deaf = _ll_dr.DrawRange(config=(0.8, 5.0), floor_kw=1.6, floor_since=336)
-_ll_deaf.samples.extend([(1.6, 0.85)] * 336)
+_ll_deaf = _ll_dr.DrawRange(config=(0.8, 5.0), floor_kw=1.60049)
+_ll_deaf.samples.extend([(1.6, 0.85)] * 60 + [(1.6, 1.6), (2.4, 2.4), (3.2, 3.2)] * 16)
 R.check("D2-s4-79: an ask stored to three decimals is an ask at the floor it was made from",
         len(_ll_stored._run_asked(ask=(1.60049 - _ll_dr.ASK_ROUNDING_KW, 9.0))) == 336
-        and _ll_dr.ask_evidence(_ll_stored) == "follows", _ll_dr.ask_evidence(_ll_stored))
+        and _ll_dr.ask_evidence(_ll_stored) == _ll_dr.ask_evidence(_ll_deaf) == "follows", _ll_dr.ask_evidence(_ll_deaf))
 _ll_shift, _ll_own = _ll_dr.DrawRange(), _ll_dr.DrawRange()
-for _ll_i in range(120):
+_ll_own_at = []
+for _ll_i in range(500):
     _ll_ask = (1.0, 1.0, 1.5, 2.5)[_ll_i % 4]
     _ll_shift.observe(1.3 * _ll_ask, _ll_ask, 1.0, 5.0)
-    _ll_own.observe(2.2, _ll_ask, 1.0, 5.0)
-_ll_own_at = [_ll_dr.ask_evidence(_ll_own)]
-for _ll_i in range(320):
-    _ll_own.observe(2.2, (1.0, 1.0, 1.5, 2.5)[_ll_i % 4], 1.0, 5.0)
-_ll_own_at.append(_ll_dr.ask_evidence(_ll_own))
-for _ll_i in range(60):
-    _ll_own.observe(2.2, (2.2, 2.5, 3.5)[_ll_i % 3], 1.0, 5.0)
-_ll_own_at.append(_ll_dr.ask_evidence(_ll_own))
+    _ll_own.observe(2.2, _ll_ask if _ll_i < 420 else (2.2, 2.5, 3.5)[_ll_i % 3], 1.0, 5.0)
+    if _ll_i >= 47:
+        _ll_own_at.append(_ll_dr.ask_evidence(_ll_own))
 R.check("D2-s4-79 null: a pump drawing 1.3 times every ask keeps following through the lift, and one that "
-        "draws 2.2 kW whatever it is asked never does, refused on the asks over its floor",
+        "draws 2.2 kW whatever it is asked is refused at every sample, its learned floor included",
         _ll_shift.floor_kw is not None and _ll_dr.ask_evidence(_ll_shift) == "follows"
-        and _ll_own_at == ["pending", "does_not_follow", "does_not_follow"], f"{_ll_own_at} {_ll_own.floor_since}")
-R.check("D2-s4-79: a window refilled since the lift that holds no ask at the floor says it cannot tell",
-        _ll_dr.ask_evidence(_ll_deaf) == "unobtainable", _ll_dr.ask_evidence(_ll_deaf))
+        and _ll_own.floor_kw == 2.2 and set(_ll_own_at) == {"does_not_follow"}, f"{set(_ll_own_at)} {_ll_own.floor_kw}")
 
-# D2-s4-04: until the floor is taught, a ceiling draw near the configured minimum may be the floor.
-_ll_taught, _ll_high, _ll_low = (_ll_dr.DrawRange() for _ in range(3))
-for _ll_i in range(60):
-    _ll_taught.observe(1.0, 1.0, 1.0, 5.0)
-    _ll_high.observe(3.0, 3.0, 1.0, 5.0)
-    _ll_low.observe(1.3, 1.5, 1.0, 5.0)
-_ll_held = {name: [_ll_dr.at_running_floor(d, kw, 1.0) for kw in (1.1, 1.2, 1.5, 2.0, 2.01)]
-            for name, d in (("none", _ll_dr.DrawRange()), ("taught", _ll_taught), ("high", _ll_high), ("low", _ll_low))}
-R.check("D2-s4-04: an untaught floor may sit up to twice the minimum, or up to the run-asked low end; "
-        "null: a floor taught at the minimum refuses only 15 % above it",
-        _ll_held == {"none": [True, True, True, True, False], "taught": [True, False, False, False, False],
-                     "high": [True, True, True, True, False], "low": [True, True, False, False, False]}, f"{_ll_held}")
-R.check("D2-s4-04: no reading and no minimum are no floor",
-        not _ll_dr.at_running_floor(_ll_dr.DrawRange(), None, 1.0) and not _ll_dr.at_running_floor(_ll_dr.DrawRange(), 0.5, 0.0))
+# D2-s4-04: a top that may be the running floor is booked once ordinary runs bear it out.
 _LL_CAP = _LlNs(plan_writes_power=lambda: False)
 
 
-def _ll_band(top_kw, floor_kw):
-    d = _ll_dr.DrawRange(config=(1.0, 5.0), floor_kw=floor_kw)
+def _ll_top(true_low, true_high, load=99.0, runs=120, asks=(1.0, 1.0, 1.5, 2.5, 4.0), store_kw=None, floor_kw=None):
+    """The top booked for a pump of ``true_low`` to ``true_high`` kW entered as 1 to 5, after 12 intervals at the
+    ceiling set-point against a ``load`` and then ``runs`` ordinary ones at ``asks``."""
+    d = _ll_dr.DrawRange()
+    held = min(max(min(load, 5.0), true_low), true_high) if store_kw is None else store_kw
     for i in range(12):
-        d.observe_ceiling(top_kw, 1.8e9 + 1800.0 * i)
+        d.observe_ceiling(held, 1.8e9 + 1800.0 * i)
+    for i in range(runs):
+        ask = asks[i % len(asks)]
+        d.observe(min(max(ask, true_low), true_high), ask, 1.0, 5.0)
+    d.floor_kw = d.floor_kw if floor_kw is None else floor_kw
     b = _ll_dr.solve_band(d, _ll_params(1.0), _LL_CAP, 1.8e9 + 1800.0 * 12)
     return b.max_kw, b.reason
 
 
-_ll_bands = [_ll_band(1.5, 1.5), _ll_band(1.5, None), _ll_band(3.0, 1.5), _ll_band(1.5 * 1.15, 1.5)]
-R.check("D2-s4-04: a store of draws at a floor learned since books the configured top; "
-        "null: without that floor, or 3 kW over it, the store's median stands",
-        _ll_bands == [(5.0, "contradicted"), (1.5, "measured_below_configured"),
-                      (3.0, "measured_below_configured"), (5.0, "contradicted")], f"{_ll_bands}")
+_LL_BOOKED, _LL_REFUSED = "measured_below_configured", (5.0, "contradicted")
+_ll_tops = {
+    "held at 1.5 kW, no run yet": _ll_top(1.5, 5.0, load=0.5, runs=0),
+    "held at 1.5 kW, runs draw more": _ll_top(1.5, 5.0, load=0.5),
+    "held at 1.5 kW, asked its least only": _ll_top(1.5, 5.0, load=0.5, asks=(1.0,)),
+    "held at 3 kW over a floor of 1.5": _ll_top(1.5, 3.0),
+    "fixed speed 2 kW": _ll_top(2.0, 2.0),
+    "fixed speed 2 kW, asked no more than it": _ll_top(2.0, 2.0, asks=(1.9, 2.0)),
+    "fixed speed 2 kW, 47 runs at it": _ll_top(2.0, 2.0, runs=47, asks=(2.0,)),
+    "fixed speed 2 kW, 48 runs at it": _ll_top(2.0, 2.0, runs=48, asks=(2.0,)),
+    "1 to 1.8 kW": _ll_top(1.0, 1.8),
+    "2.01 kW, no run yet": _ll_top(1.0, 2.01, runs=0),
+    "2 kW, no run yet": _ll_top(1.0, 2.0, runs=0),
+    "15 % over a learned floor": _ll_top(1.5, 5.0, runs=60, asks=(1.0,), store_kw=1.5 * 1.15, floor_kw=1.5),
+    "1.2 kW, floor taught at the minimum": _ll_top(1.0, 5.0, runs=48, asks=(1.0,), store_kw=1.2),
+}
+R.check("D2-s4-04: a ceiling store held at a running floor over the configured one books the configured top; null: a "
+        "fixed-speed pump and a narrow one keep their measured top once 48 runs asked for it drew no more",
+        _ll_tops == {
+            "held at 1.5 kW, no run yet": _LL_REFUSED, "held at 1.5 kW, runs draw more": _LL_REFUSED,
+            "held at 1.5 kW, asked its least only": _LL_REFUSED, "held at 3 kW over a floor of 1.5": (3.0, _LL_BOOKED),
+            "fixed speed 2 kW": (2.0, _LL_BOOKED), "fixed speed 2 kW, asked no more than it": (2.0, _LL_BOOKED),
+            "fixed speed 2 kW, 47 runs at it": _LL_REFUSED, "fixed speed 2 kW, 48 runs at it": (2.0, _LL_BOOKED),
+            "1 to 1.8 kW": (1.8, _LL_BOOKED), "2.01 kW, no run yet": (2.01, _LL_BOOKED),
+            "2 kW, no run yet": _LL_REFUSED, "15 % over a learned floor": _LL_REFUSED,
+            "1.2 kW, floor taught at the minimum": (1.2, _LL_BOOKED)}, f"{_ll_tops}")
+_ll_bare = _ll_dr.DrawRange()
+for _ll_i in range(12):
+    _ll_bare.observe_ceiling(1.5, 1.8e9 + 1800.0 * _ll_i)
+R.check("D2-s4-04: without a configured minimum to compare with, a store alone reads its median",
+        _ll_bare.learned_max_kw(1.8e9 + 1800.0 * 12) == 1.5 and _ll_bare.learned_max_kw(1.8e9 + 1800.0 * 12, 1.0) is None)
 
 # D2-s4-02: one standby decay. A pure decay read in steps teaches its own rate.
 

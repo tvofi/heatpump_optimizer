@@ -79116,8 +79116,7 @@ _dm_ripple = [(1.15, 0.87, 1.0)[i % 3] for i in range(len(_dm_asks))]
 
 
 def _dm_win(drawn):
-    # Twice over: the first pass lifts the floor, and its asks under it refuse nothing (D2-s4-79).
-    return _cf_win_cfg([(a, drawn(a) * r) for a, r in zip(_dm_asks, _dm_ripple)] * 2, (0.5, 4.0))
+    return _cf_win_cfg([(a, drawn(a) * r) for a, r in zip(_dm_asks, _dm_ripple)], (0.5, 4.0))
 
 
 _dm_shape = _dm_win(lambda a: 1.75 * a ** 0.7)
@@ -79129,7 +79128,7 @@ R.check(
     "span and 1.4 x at the top) does not follow its ask; one 1.70 x shift and a "
     "draw within tolerance of its ask follow, a self-set draw still does not",
     _dm_states == ("does_not_follow", "follows", "follows", "does_not_follow")
-    and len(_dm_shape._run_asked()) == 180,
+    and len(_dm_shape._run_asked()) == 90,
     f"{_dm_states}",
 )
 # Each half of the judgement on a window only it refuses: asks spanning 1.2
@@ -100953,6 +100952,7 @@ _mf_set = _mf_dr.DrawRange(floor_kw=1.1, config=(0.53, 5.0))
 _mf_low_top = _mf_dr.DrawRange(floor_kw=1.1, config=(0.53, 5.0))
 for _k in range(12):
     _mf_low_top.observe_ceiling(1.0, -_k * 1800.0)
+_mf_low_top.samples.extend([(1.0, 1.1)] * _mf_dr.MIN_SAMPLES)  # runs asked for more bear the top out (D2-s4-04)
 _mf_row = lambda b: (b.min_source, b.min_reason, b.min_kw, b.learned_min_kw)  # noqa: E731
 R.check(
     "metered floor, application: a learned 1.1 under clamped levels books 1.1 (metered, "
