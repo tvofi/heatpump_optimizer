@@ -2,15 +2,12 @@
  {
   "id": "D16-s2-01",
   "harness": "dev/audit/rounds/round13/D16/s2/freq_split.py",
-  "flags": [
-   "perturb rc=2",
-   "null rc=2"
-  ],
+  "flags": [],
   "metric": "wrong_minutes_control",
   "expected": null,
   "got": "365",
   "rc": 0,
-  "seconds": 7.9,
+  "seconds": 8.0,
   "reproduced": "by-hand",
   "other": {
    "booked_minutes": "1410",
@@ -22,26 +19,23 @@
    "swapins": "0"
   },
   "held": null,
-  "load1": "0.23",
+  "load1": "0.14",
   "thread_factor": "1.000",
   "direction": "to_zero",
-  "perturbed": null,
-  "perturbation": "by-hand",
-  "void": null,
-  "null_value": null
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
  },
  {
   "id": "D16-s2-02",
   "harness": "dev/audit/rounds/round13/D16/s2/lost_write.py",
-  "flags": [
-   "perturb rc=2",
-   "null rc=2"
-  ],
+  "flags": [],
   "metric": "owed_minutes",
   "expected": null,
   "got": "548",
   "rc": 0,
-  "seconds": 9.1,
+  "seconds": 10.0,
   "reproduced": "by-hand",
   "other": {
    "owed_switch_hp_refused": "240",
@@ -60,25 +54,23 @@
    "swapins": "0"
   },
   "held": null,
-  "load1": "0.35",
+  "load1": "0.40",
   "thread_factor": "1.000",
   "direction": "down",
-  "perturbed": null,
-  "perturbation": "by-hand",
-  "void": null,
-  "null_value": null
+  "perturbed": "94",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
  },
  {
   "id": "D16-s2-03",
   "harness": "dev/audit/rounds/round13/D16/s2/reader.py",
-  "flags": [
-   "perturb rc=2"
-  ],
+  "flags": [],
   "metric": "lost_writes",
   "expected": null,
   "got": "524",
   "rc": 0,
-  "seconds": 9.1,
+  "seconds": 10.7,
   "reproduced": "by-hand",
   "other": {
    "writes": "754",
@@ -87,26 +79,23 @@
    "swapins": "0"
   },
   "held": null,
-  "load1": "0.45",
+  "load1": "0.64",
   "thread_factor": "1.000",
   "direction": "down",
-  "perturbed": null,
-  "perturbation": "by-hand",
-  "void": null,
+  "perturbed": "244",
+  "perturbation": "moved",
+  "void": false,
   "null_value": "by-hand"
  },
  {
   "id": "D16-s2-04",
   "harness": "dev/audit/rounds/round13/D16/s2/late_disinfection.py",
-  "flags": [
-   "perturb rc=2",
-   "null rc=2"
-  ],
+  "flags": [],
   "metric": "off_minutes",
   "expected": null,
   "got": "246",
   "rc": 0,
-  "seconds": 5.3,
+  "seconds": 5.6,
   "reproduced": "by-hand",
   "other": {
    "cells": "12",
@@ -117,26 +106,23 @@
    "swapins": "0"
   },
   "held": null,
-  "load1": "0.50",
+  "load1": "0.72",
   "thread_factor": "1.000",
   "direction": "to_zero",
-  "perturbed": null,
-  "perturbation": "by-hand",
-  "void": null,
-  "null_value": null
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
  },
  {
   "id": "D16-s2-71",
   "harness": "dev/audit/rounds/round13/D16/s2-twin/h_f1_feedback_step.py",
-  "flags": [
-   "perturb rc=2",
-   "null rc=2"
-  ],
+  "flags": [],
   "metric": "step10_mean_err_kw",
   "expected": null,
   "got": "0.960",
   "rc": 0,
-  "seconds": 4.9,
+  "seconds": 5.8,
   "reproduced": "by-hand",
   "other": {
    "step01_mean_err_kw": "0.080",
@@ -154,26 +140,23 @@
    "swapins": "0"
   },
   "held": null,
-  "load1": "0.54",
+  "load1": "0.80",
   "thread_factor": "1.0000",
   "direction": "down",
-  "perturbed": null,
-  "perturbation": "by-hand",
-  "void": null,
-  "null_value": null
+  "perturbed": "0.164",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0.080"
  },
  {
   "id": "D16-s2-72",
   "harness": "dev/audit/rounds/round13/D16/s2-twin/h_f2_dhw_supply_mismatch.py",
-  "flags": [
-   "perturb rc=2",
-   "null rc=2"
-  ],
+  "flags": [],
   "metric": "wrong_supply_on_base",
   "expected": null,
   "got": "5",
   "rc": 0,
-  "seconds": 1.0,
+  "seconds": 1.2,
   "reproduced": "by-hand",
   "other": {
    "pert_a_only_sw_on": "1",
@@ -186,25 +169,23 @@
    "swapins": "0"
   },
   "held": null,
-  "load1": "0.54",
+  "load1": "0.83",
   "thread_factor": "1.0000",
   "direction": "to_zero",
-  "perturbed": null,
-  "perturbation": "by-hand",
-  "void": null,
-  "null_value": null
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "1"
  },
  {
   "id": "D16-s2-73",
   "harness": "dev/audit/rounds/round13/D16/s2-twin/h_f3_supply_half_no_retry.py",
-  "flags": [
-   "perturb rc=2"
-  ],
+  "flags": [],
   "metric": "total_stuck_off_ticks",
   "expected": null,
   "got": "66",
   "rc": 0,
-  "seconds": 0.9,
+  "seconds": 1.1,
   "reproduced": "by-hand",
   "other": {
    "transient_stuck_off_ticks": "44",
@@ -214,20 +195,18 @@
    "swapins": "0"
   },
   "held": null,
-  "load1": "0.57",
+  "load1": "0.85",
   "thread_factor": "1.0000",
   "direction": "to_zero",
-  "perturbed": null,
-  "perturbation": "by-hand",
-  "void": null,
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
   "null_value": "by-hand"
  },
  {
   "id": "D16-s2-74",
   "harness": "dev/audit/rounds/round13/D16/s2-twin/h_f4_stale_action_race.py",
-  "flags": [
-   "perturb rc=2"
-  ],
+  "flags": [],
   "metric": "exit_err_c",
   "expected": null,
   "got": "10.0",
@@ -245,26 +224,23 @@
    "swapins": "0"
   },
   "held": null,
-  "load1": "0.57",
+  "load1": "0.86",
   "thread_factor": "1.0000",
   "direction": "to_zero",
-  "perturbed": null,
-  "perturbation": "by-hand",
-  "void": null,
+  "perturbed": "0.0",
+  "perturbation": "moved",
+  "void": false,
   "null_value": "by-hand"
  },
  {
   "id": "D16-s2-75",
   "harness": "dev/audit/rounds/round13/D16/s2-twin/h_f5_feedback_unavail_drift.py",
-  "flags": [
-   "perturb rc=2",
-   "null rc=2"
-  ],
+  "flags": [],
   "metric": "offset_drift_unavail_k",
   "expected": null,
   "got": "0.8400",
   "rc": 0,
-  "seconds": 1.0,
+  "seconds": 1.1,
   "reproduced": "by-hand",
   "other": {
    "writes_during_unavail": "0",
@@ -278,26 +254,23 @@
    "swapins": "0"
   },
   "held": null,
-  "load1": "0.57",
+  "load1": "0.86",
   "thread_factor": "1.0000",
   "direction": "to_zero",
-  "perturbed": null,
-  "perturbation": "by-hand",
-  "void": null,
-  "null_value": null
+  "perturbed": "0.0000",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0.8400"
  },
  {
   "id": "D16-s2-76",
   "harness": "dev/audit/rounds/round13/D16/s2-twin/h_f6_unavail_writes.py",
-  "flags": [
-   "perturb rc=2",
-   "null rc=2"
-  ],
+  "flags": [],
   "metric": "unavail_writes_made",
   "expected": null,
   "got": "2",
   "rc": 0,
-  "seconds": 0.9,
+  "seconds": 1.0,
   "reproduced": "by-hand",
   "other": {
    "unavail_sw_calls": "1",
@@ -309,12 +282,12 @@
    "swapins": "0"
   },
   "held": null,
-  "load1": "0.57",
+  "load1": "0.87",
   "thread_factor": "1.0000",
   "direction": "to_zero",
-  "perturbed": null,
-  "perturbation": "by-hand",
-  "void": null,
-  "null_value": null
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "2"
  }
 ]
