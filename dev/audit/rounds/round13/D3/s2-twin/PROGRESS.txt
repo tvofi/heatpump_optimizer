@@ -1,13 +1,13 @@
-updated_utc=2027-01-01T04:57:14Z
+updated_utc=2027-01-01T05:06:26Z
 baseline_sha=9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
-load1=17.66
+load1=11.26
 m1_census=1383/1383
 equiv_verify=35/35 hold (0 counterexamples)
-m2_killed_by_rows=1126/1335 (84.3%)
-  m2_results_jsonl=529 (killed=528, unkilled=1)
-  m2_features_block_jsonl=369/515 (killed=308, unkilled=61)
+m2_killed_by_rows=1131/1335 (84.7%)
+  m2_results_jsonl=531 (killed=530, unkilled=1)
+  m2_features_block_jsonl=372/515 (killed=309, unkilled=63)
   m2_entities_block_jsonl=228/229 (killed=195, unkilled=33)
 maps_done=features.py(514/515), entities.py(226/229), features_model.py(rc=0, 1199/1199, 24/24 hit, 29.8s sum_min)
 m5_timings_jsonl=20 freshly timed batch (+17 incl. features_model = 37/42)
-active_jobs=wave4(finite_boundary+doc_claims), fblock(features.py), map_mp(features_plan)
+active_jobs=wave4(finite_boundary=74/75, doc_claims=0/2), fblock(features.py), map_mp(features_plan)
 confirmed_stale_pins_so_far=inputs.py:1253 (block_duty), entity.py:277 (structure), inputs.py:552 (structure)
