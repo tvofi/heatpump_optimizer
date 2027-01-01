@@ -1,0 +1,197 @@
+[
+ {
+  "id": "D8-s3-75",
+  "scope": "D8-s3",
+  "step": "D8.M4",
+  "title": "DHWHeavyDaySensor.available omits has_hot_water(self.coordinator) gate",
+  "severity": "low",
+  "claim": "DHWHeavyDaySensor is the sole DHW entity outside _DHWEntityMixin and omits has_hot_water(self.coordinator) in available, so stale dhw_draw_stats leaves it available=True (3.2) when dhw_enabled is False.",
+  "mechanism": "sensor.py:2607-2637 inherits directly from HeatPumpOptimizerSensorBase and checks only super().available and any((v or {}).get(\"events\") for v in stats.values()). coordinator._dhw_view() (coordinator.py:5401-5402) currently emits {} when not params.dhw_enabled, making this a defense-in-depth divergence rather than an active no-DHW leak under a clean coordinator cycle; tests/entities.py:6966 misses it because _no_dhw passes empty dhw_draw_stats.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "harness_path": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py",
+   "value": 1,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64 (4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "count is contention-immune; shared VM (load1=2.67, swapins=0)",
+   "tolerance": "exact",
+   "load1": 2.67,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:DHWHeavyDaySensor.available",
+  "perturbation": {
+   "change": "--perturb dhw_heavy_gate (gates DHWHeavyDaySensor.available on has_hot_water(self.coordinator))",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "RESULT dhw_ungated_when_no_dhw: count of DHW entities staying available=True with stale dhw_draw_stats on a dhw_enabled=False coordinator.",
+  "phenomenon_property": "Every DHW entity enforces has_hot_water(self.coordinator) in available so stale payload keys can never revive a DHW sensor when hot water is disabled.",
+  "seam_rule": "rg -n '_DHWEntityMixin|has_hot_water|DHWHeavyDay' custom_components/heatpump_optimizer/{binary_sensor,button,climate,entity,sensor,switch}.py",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --perturb dhw_heavy_gate"
+  ],
+  "proposed_fix_scope": "Guard DHWHeavyDaySensor.available (sensor.py:2631-2637) with has_hot_water(self.coordinator) while keeping its static disabled-by-default setting intact.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D8/s3-twin",
+  "judge_batch": {
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism --perturb dhw_heavy_gate",
+   "metric": "dhw_ungated_when_no_dhw",
+   "tolerance": "exact"
+  }
+ },
+ {
+  "id": "D8-s3-76",
+  "scope": "D8-s3",
+  "step": "D8.M4",
+  "title": "Enabled-by-default entities ship unavailable without waiting_for on minimal and duty installs",
+  "severity": "medium",
+  "claim": "Across feat:finish_setup_now and all 6 golden.coordinator_scenarios(), 4 enabled-by-default entities (IndoorTempSensor, ThermalBatterySensor, ThermalBatteryEnergySensor, HeatPumpOptimizerClimate) ship available=False with waiting_for=None (28 cells), and DutyStepSensor adds 1 cell on feat:pump_duty_control (29 total).",
+  "mechanism": "sensor.py:705, 2275, 2306 and climate.py:146 gate availability on reading_ok['upper_floor_temperature'] without declaring a waiting_for marker or registry-default gate; climate.py:146 makes the entire climate entity (including target_temperature and hvac_mode) unavailable when no indoor thermometer is configured. DutyStepSensor (sensor.py:968-996) is enabled on feat:pump_duty_control and unavailable with no waiting_for before the first arbiter log entry. tests/entities.py:15165 misses all 5 because _honest_coordinator() (tests/entities.py:2809-2827) hardcodes indoor, outdoor, and DHW and leaves pump_duty_mode off.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "harness_path": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py",
+   "value": 29,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64 (4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "count is contention-immune; shared VM (load1=2.67, swapins=0)",
+   "tolerance": "exact",
+   "load1": 2.67,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:IndoorTempSensor",
+  "perturbation": {
+   "change": "--perturb enabled_dead (seeds an indoor thermometer on unconfigured installs and appends one arbiter verdict log entry on feat:pump_duty_control)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "RESULT enabled_dead_no_marker: count of (cell, entity) pairs enabled by default, available=False, and waiting_for=None across 29 matrix cells.",
+  "phenomenon_property": "Every entity enabled by default on any supported install configuration is either available=True or declares an explicit waiting_for reason explaining what input or evidence it awaits.",
+  "seam_rule": "python3 tools/audit/enumerate.py d8-cells",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --perturb enabled_dead"
+  ],
+  "proposed_fix_scope": "Add waiting_for markers or dynamic gating for IndoorTempSensor, ThermalBatterySensor, ThermalBatteryEnergySensor, and DutyStepSensor, and scope climate.py availability or missing-thermometer handling so thermostat controls are honestly gated.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py",
+   "custom_components/heatpump_optimizer/climate.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D8/s3-twin",
+  "judge_batch": {
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism --perturb enabled_dead",
+   "metric": "enabled_dead_no_marker",
+   "tolerance": "exact"
+  }
+ },
+ {
+  "id": "D8-s3-77",
+  "scope": "D8-s3",
+  "step": "D8.M4",
+  "title": "9 opt-in entities stay statically disabled even when their feature or input is configured",
+  "severity": "low",
+  "claim": "9 opt-in entities keep static entity_registry_enabled_default=False when their feature or input is configured (5 immediately available=True: PVSurplusSensor, MonthlyPeakSensor, PowerHeadroomSensor, MeasuredPowerSensor, CompressorStartsSensor; 4 waiting for evidence: WoodBurnAdvisorSensor, WoodCheaperBinarySensor, ContractComparisonSensor, FrequencyAdvisorSensor).",
+  "mechanism": "Unlike dynamically gated siblings (_ConfiguredInputMixin, _DHWEntityMixin, _MixingValveGate), these 9 classes hardcode _attr_entity_registry_enabled_default = False. tests/entities.py:15252-15257 lists 6 of them in _INPUT_GATE_EXCEPTIONS as pending ruling; the remaining 3 (ContractComparisonSensor, FrequencyAdvisorSensor, WoodBurnAdvisorSensor) are evidence-waiting advisors. Unconditionally setting enabled_default=True raises enabled_dead_no_marker from 29 to 221, confirming dynamic feature/input gating is required.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "harness_path": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py",
+   "value": 5,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64 (4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "count is contention-immune; shared VM (load1=2.67, swapins=0)",
+   "tolerance": "exact",
+   "load1": 2.67,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:PVSurplusSensor",
+  "perturbation": {
+   "change": "--perturb opt_in_gate (enables registry defaults for the 9 opt-in entities when configured; also drives opt_in_waiting_but_disabled 4->0 while showing naive unconditional True raises enabled_dead_no_marker 29->221)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "RESULT opt_in_live_but_disabled: count of opt-in entities that are available=True yet entity_registry_enabled_default=False when their feature is configured (plus 4 waiting-for-evidence siblings).",
+  "phenomenon_property": "An opt-in entity's entity_registry_enabled_default tracks whether its owning feature/input is configured (the _ConfiguredInputMixin / _DHWEntityMixin / _MixingValveGate pattern), not a static False.",
+  "seam_rule": "python3 tools/audit/enumerate.py d8-cells",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --perturb opt_in_gate"
+  ],
+  "proposed_fix_scope": "Replace static _attr_entity_registry_enabled_default = False on the 9 opt-in classes in sensor.py and binary_sensor.py with dynamic feature/input-gated properties matching _MixingValveGate, and update tests/entities.py _INPUT_GATE_EXCEPTIONS accordingly.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py",
+   "custom_components/heatpump_optimizer/binary_sensor.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D8/s3-twin",
+  "judge_batch": {
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism --perturb opt_in_gate",
+   "metric": "opt_in_live_but_disabled",
+   "tolerance": "exact"
+  }
+ },
+ {
+  "id": "D8-s3-79",
+  "scope": "D8-s3",
+  "step": "D8.M5",
+  "title": "No tests/*.py script graduates the D8 entity matrix across scenarios, cycles, and languages",
+  "severity": "medium",
+  "claim": "No script under tests/*.py runs golden.coordinator_scenarios() x feature toggles x 2 changed-input cycles x all 6 languages / 1152 d8-cells with deterministic per-class RESULT lines.",
+  "mechanism": "tests/golden.py:880-881 notes that payload checks alone miss entity property defects, and tests/entities.py never calls golden.coordinator_scenarios() (rg finds it only in tests/plants.py, tests/config_flow_steps.py, tests/golden.py, and tests/env_drift.py). The graduated matrix harness dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py provides that deterministic, network-free matrix check and emits one RESULT line per violation class.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "harness_path": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py",
+   "value": 1,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64 (4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "count is contention-immune; shared VM (load1=2.67, swapins=0)",
+   "tolerance": "exact",
+   "load1": 2.67,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py:_check_graduation",
+  "perturbation": {
+   "change": "--perturb graduation_check (simulates a graduated tests/*.py script containing coordinator_scenarios, d8-cells, and RESULT lines)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "RESULT graduation_gap: 1 if no tests/*.py script covers coordinator_scenarios(), d8-cells, and per-class RESULT lines; 0 once graduated.",
+  "phenomenon_property": "A deterministic, zero-network test under tests/ exercises golden.coordinator_scenarios() and feature toggles across 2 changed-input cycles and all 1152 d8-cells, printing one RESULT line per violation class.",
+  "seam_rule": "rg -n 'coordinator_scenarios' tests/",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --perturb graduation_check"
+  ],
+  "proposed_fix_scope": "Graduate d8_s3_matrix.py into a tests/ suite script (or integrate into tests/entities.py) once D8-s3-71..78 are resolved or baselined.",
+  "files": [
+   "tests/entities.py",
+   "tests/golden.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D8/s3-twin",
+  "judge_batch": {
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism --perturb graduation_check",
+   "metric": "graduation_gap",
+   "tolerance": "exact"
+  }
+ }
+]
