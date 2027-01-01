@@ -92,8 +92,8 @@ def main():
         t = np.asarray(m.simulate_trajectory(s0, np.zeros(24), tm.WeatherSeries(outdoor_temps=F(24, -5), room_heat_kw=np.full((24, 2), kw)))[0], float)
         print(f"RESULT unmeasured stove {kw} kW: 6 h fall {21.0 - t[-1]:.2f} K, so the loss a learner sees is {'smaller' if kw else 'the real one'}")
     dm = tm.ThermalModel(tm.ThermalParameters.from_config({const.CONF_DHW_ENABLED: True}))
-    for draw in (0.0, 0.3, 0.6):
-        st = tm.ThermalState(room_temperature=21.0, slab_temperature=25.0, dhw_temperature=45.0, outdoor_temperature=5.0)
+    for draw in (0.0, 1.0, 2.0, 4.0, 8.0):
+        st = tm.ThermalState(room_temperature=21.0, slab_temperature=25.0, dhw_temperature=40.0, outdoor_temperature=5.0)
         try:
             tr = dm.simulate_trajectory_with_dhw(st, np.zeros(48), F(48, 2.0), tm.WeatherSeries(outdoor_temps=F(48, 5)), dhw_draw_rates=F(48, draw))
             h = np.asarray(tr.dhw, float)
