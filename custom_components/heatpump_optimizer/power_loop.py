@@ -79,7 +79,7 @@ class FeedbackRun:
     #: The loop's target of this pass where it is to be sent whatever the tolerance, and today's target beside it.
     due: float | None = None
     base_c: float | None = None
-    #: The level the draw has kept within :data:`HELD_SHARE`, and since when.
+    #: The level the draw has kept within :data:`HELD_SHARE` while over the plan, and since when.
     near_kw: float = 0.0
     near_at: datetime | None = None
     #: That draw, kW, once the step had no value under the water, down to :data:`FEEDBACK_DOWN_K`, and it was over the plan. A plan
@@ -222,10 +222,11 @@ def _running(state: LoopState, rec: FeedbackRun, p: LoopPass) -> float:
 
 
 def _note_level(rec: FeedbackRun, p: LoopPass, stuck: bool) -> None:
-    """Keep the level the draw stays at, held where it is over the plan and ``stuck``: no value asks the pump for less."""
-    if rec.near_at is None or abs(p.draw_kw - rec.near_kw) > HELD_SHARE * rec.near_kw:
+    """Hold the level a draw keeps for :data:`HELD_AFTER` over the plan with ``stuck``: no value asks the pump for less."""
+    over, moved = stuck and p.draw_kw > (1 + HELD_SHARE) * p.aim_kw, abs(p.draw_kw - rec.near_kw) > HELD_SHARE * rec.near_kw
+    if rec.near_at is None or moved or not (over or rec.held_kw):
         rec.near_kw, rec.near_at, rec.held_kw = p.draw_kw, p.now, None
-    if stuck and p.draw_kw > (1 + HELD_SHARE) * p.aim_kw and p.now - rec.near_at >= HELD_AFTER:
+    if over and p.now - rec.near_at >= HELD_AFTER:
         rec.held_kw = p.draw_kw
 
 
