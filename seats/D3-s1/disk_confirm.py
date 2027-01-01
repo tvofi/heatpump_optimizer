@@ -28,6 +28,13 @@ def run(sc, wt):
     return mt.run_script(sc, wt, a.timeout, ["--all", BASE] if sc.endswith("env_drift.py") else None)
 
 
+def meas(r):
+    """typing_ruler.py's measured counts: its census is red on a host without the pinned stubs, so a
+    mutant is read there by a count that grew past the baseline's."""
+    import re
+    return {k: int(n) for k, n in re.findall(r"FAIL (\S+) did not grow  \[recorded \d+, measured (\d+)", r.stdout)}
+
+
 def work(k):
     wt = f"{tmp}/wt{k}"
     with lock: subprocess.run(["git", "worktree", "add", "--detach", "-q", wt, "HEAD"], check=True)
@@ -37,13 +44,13 @@ def work(k):
             except queue.Empty: return
             if i is None:
                 r = run(sc, wt); base[sc] = r
-                out.write(json.dumps(dict(i=None, u=sc, v="baseline", rc=r.rc, n=mt.failing_count(r), s=round(r.seconds, 1))) + "\n"); q.task_done(); continue
+                out.write(json.dumps(dict(i=None, u=sc, v="baseline", rc=r.rc, meas=meas(r), n=mt.failing_count(r), s=round(r.seconds, 1))) + "\n"); q.task_done(); continue
             while sc not in base: time.sleep(1)
             s = inv[i]; p = mt.Path(wt) / s["file"]; ls = p.read_text().split("\n"); assert ls[s["line"] - 1] == s["old"]; ls[s["line"] - 1] = s["new"]
             with mt.source_swapped(p, "\n".join(ls)): r = run(sc, wt)
             t = r.stdout + r.stderr
             by = next((x.strip()[:200] for x in t.splitlines() if x.lstrip().startswith("FAIL")), t[-200:]) if r.rc else None
-            out.write(json.dumps(dict(i=i, u=sc, v="timeout" if r.rc == mt.TIMEOUT_RC else "killed" if mt.killed(sc, r, base[sc]) else "survives", rc=r.rc, n=mt.failing_count(r), s=round(r.seconds, 1), by=by, file=s["file"], line=s["line"], new=s["new"].strip())) + "\n")
+            out.write(json.dumps(dict(i=i, u=sc, v="timeout" if r.rc == mt.TIMEOUT_RC else "killed" if mt.killed(sc, r, base[sc]) else "survives", rc=r.rc, meas=meas(r), n=mt.failing_count(r), s=round(r.seconds, 1), by=by, file=s["file"], line=s["line"], new=s["new"].strip())) + "\n")
     finally:
         with lock: subprocess.run(["git", "worktree", "remove", "--force", wt], capture_output=True)
 

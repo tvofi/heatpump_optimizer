@@ -350,7 +350,7 @@ def drive(a):
         u = todo.pop()
         if u not in keep:
             keep.add(u); todo += tab.get(u, {}).get("needs", [])
-    if not tab or any(u not in tab for u in plan): keep = {u for u, _t in units}
+    if a.full_parent or not tab or any(u not in tab for u in plan): keep = {u for u, _t in units}
     for k, (u, th) in enumerate(units[:last + 1]):
         if u not in keep: continue
         if plan.get(u):
@@ -372,7 +372,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode"); ap.add_argument("script"); ap.add_argument("reach"); ap.add_argument("inv", nargs="?"); ap.add_argument("out", nargs="?")
     ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--cheapest", type=int); ap.add_argument("--after", type=int)
-    ap.add_argument("--skip", nargs="*"); ap.add_argument("--only")
+    ap.add_argument("--skip", nargs="*"); ap.add_argument("--only"); ap.add_argument("--full-parent", action="store_true")
     ap.add_argument("--max-unit", type=float, default=1e9); ap.add_argument("--min-unit", type=float, default=0.0)
     a = ap.parse_args()
     trace(a.script, a.reach) if a.mode == "trace" else drive(a)

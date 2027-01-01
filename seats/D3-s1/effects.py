@@ -60,3 +60,36 @@ def offset():
 
 measure("better_arrived_refused_kwh", "optimizer.py", "if abs(ref_right - ref_left) > 1e-9:", "if False:", arrived)
 measure("charge_offset_missing_supply", "flow_lift.py", "if supply is None or store is None or not np.isfinite(supply) or not np.isfinite(store):", "if False:", offset)
+
+
+def reauth():
+    """Delivered: how often one refused token opens Home Assistant's sign-in flow from this path."""
+    from datetime import datetime  # noqa: F401
+    from harness import FakeEntry, FakeHass
+    from heatpump_optimizer import coordinator as C
+    from heatpump_optimizer.price_model import PriceFailure
+    started = []
+    hass = FakeHass(); entry = FakeEntry(data={"tibber_token": "x", "name": "HP", "weather_entity": "weather.home",
+                                               "indoor_temp_entity": "sensor.i", "outdoor_temp_entity": "sensor.o"})
+    c = C.HeatPumpOptimizerCoordinator(hass, entry)
+    c.config_entry = NS(entry_id="e", data={}, options={}, async_start_reauth=lambda _h: started.append(1))
+    try: c._tibber_fetch_failed(PriceFailure("refused"), auth=True)
+    except Exception: pass
+    return len(started)
+
+
+def horizon():
+    """48 h of prices beside 24 h of weather: the plan covers the 24 h both reach. Delivered: its steps."""
+    from datetime import datetime
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+    o = HeatPumpOptimizer(T.ThermalModel(T.ThermalParameters()), OptimizationConfig())
+    st = T.ThermalState(room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, dhw_temperature=48.0)
+    n = o.config.n_steps // 2; z = np.zeros(n)
+    r = o.optimize(inputs=O.SolveInputs(state=st, start_time=datetime(2026, 1, 15), forecast=O.ForecastSeries(prices=np.linspace(0.5, 1.5, o.config.n_steps), outdoor_temps=z, wind_speeds=z, precipitation=z, solar_radiation=z)))
+    return f"{r.status}: {len(r.power_schedule)} steps of {n}"
+
+
+import homeassistant  # noqa: E402,F401
+from heatpump_optimizer import coordinator as _C  # noqa: E402,F401  (loaded before the arms fork)
+measure("refused_token_starts_sign_in", "coordinator.py", "if auth:  # D10-s1-03: Home Assistant stops retrying and asks for a token", "if False:", reauth)
+measure("plan_steps_short_weather", "optimizer.py", "n_steps = min(len(prices), len(outdoor_temps), self.config.n_steps)", "n_steps = (len(prices))", horizon)
