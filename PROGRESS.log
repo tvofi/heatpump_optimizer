@@ -4,3 +4,4 @@
 1798774706 INBOX acked through 1
 1798774874 CKPT fault reproduced and fixed through a v12.0.0-written store snapshot 03dd3a695c38
 1798774885 HB waits for done-pins
+1798774972 CKPT mutants done, plan null control running snapshot 97a5262b458f
