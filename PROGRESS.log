@@ -45,3 +45,4 @@
 1798774517 HB load 2.61; hubnofilter running 15m lines=1 last=RESULT shipped {"arm": "shipped", "cpu": 26.3, "load1": 3.26953125, "reading": {; selftests running 16m lines=114 last=tools/audit/seat/token_ledger.py 1 47.4s  git repository fatal: Could not read f
 1798774962 HB alive
 1798774962 HB load 1.43; hubnofilter running 23m lines=1 last=RESULT shipped {"arm": "shipped", "cpu": 26.3, "load1": 3.26953125, "reading": {; selftests running 24m lines=131 last=tools/audit/seat/update_pr.sh 1 412.6s  a pull request that opens re-keys the to
+1798775266 HB load 3.21; hubnofilter running 28m lines=1 last=RESULT shipped {"arm": "shipped", "cpu": 26.3, "load1": 3.26953125, "reading": {; selftests ended rc=0 lines=135 last=RESULT load1=3.71; selftests2 running 5m lines=10 last=tools/audit/seat/gh_calls.py 1 8.2s offline_spy: tools/audit/seat/gh_calls.py rc
