@@ -60,3 +60,4 @@
 1798842682 HB waits for done-g3
 1798842891 INBOX acked through 8
 1798842934 CKPT W7 repaired: cut_late equals the base snapshot 506468e82f41
+1798842964 HB waits for done-pin
