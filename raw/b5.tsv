@@ -1,0 +1,74 @@
+S473	equivalent	At a value equal to the floor the body assigns the same floor; NaN and inf are caught by the other operand. Random plants gave the same floats.
+S474	equivalent	At a value equal to the floor the body assigns the same floor; non-finite values are caught by the isfinite operand.
+S475	equivalent	Speed only: every field the layout reads (override, valve mode, two-zone, wood probe, zone groups, and through them nzone_active, several_zones, zone_bypasses_valve) is in the key. 160 random plants identical.
+S476	equivalent	Speed only: the value depends on wood_tank_volume and constants alone, and that is the key. 3000 in-place volume edits gave the same value.
+S477	equivalent	At 1.0 both arms give 1.0; NaN is false in both comparisons.
+S478	equivalent	Speed only: the key holds the reading, its class and the annual mean, which is all the value reads. Mixed text, bool, NaN, None and numeric readings agreed.
+S479	equivalent	At swing 0 the formula subtracts 0 * cos(phase), finite, from the mean: the same float for every day of year.
+S480	equivalent	The ledger calls this a gap, but the line is live and the mutant behaves the same: at inlet == gate both arms return that same number plus the lift, and both are finite floats. No test can kill it.
+S481	equivalent	Speed only: without a valve _batch_cop reads no tank, so the per-step closure gives the same kW. 160 random plants (groups, map, derate, defrost, curve COP, NaN humidity) gave the same digest.
+S482	equivalent	Speed only: recomputes what the kept COPs hold; the only field left out of the parameter equality (defrost memo) is itself a pure cache. Same digest over 160 plants with parameter edits between calls; a mutant ignoring the key does differ.
+S483	equivalent	Speed only: nothing is kept, so the same COPs are recomputed each call. Same digest over 160 random plants.
+S484	equivalent	The fall-through closure gives the same heat. The reason's claim that nothing reads `known` is out of date: zone_physics._direct_span reads it, but its fallback calls the closure per step and gets the same floats (160 random plants, same digest).
+S485	wrong	inlet + (tap - inlet) / 1.0 is not always tap: 46.1 with a 9.2 C inlet gives 46.10000000000001, so a tank reading exactly its 46.1 C minimum is called too cold, the peak guard refuses to engage and the outage queue lets hot water go. Whole-degree minimums (the form's step) never flip; the services accept tenths.
+S486	equivalent	The tap temperature can move by one last bit, but its numeric readers (draw scale, mixed litres) use tap minus inlet, which was identical in 4 million random pairs; the one text reader rounds to a whole degree. No published litres changed on a 0.1 degree grid.
+S487	equivalent	At d_temp == cap the body books 0 refused and assigns the cap it already equals. 20000 random steps with ties at the rating and dt 0 agreed (only the sign of a zero could differ).
+S488	equivalent	At new_temp == floor the body books 0 injected and assigns the same floor. Random steps with ties agreed.
+S489	equivalent	At heat 0 the mutant returns min(0, a non-negative or NaN bound), which is the same 0. Ties with the tank at, above and below the ceiling agreed.
+S490	equivalent	Only a derate of 0 separates them and the fallback default is also 0 (a -0.0 would become 0.0, numerically equal and falsy either way).
+S491	equivalent	The reason itself says this operand is not equivalent, but it now is in effect: at 0.50 the band limit (at most 0.5 for min power >= 0) refuses it to 0 in both arms, except min = max power, where 0.5 is stored instead of 0 and partload_factor is 1 regardless. 18 fixed-speed solves with and without PV gave identical plans.
+S492	equivalent	At x == 0 both arms give 0; a -0.0 only changes the sign of a zero that is subtracted from 1.
+S493	equivalent	At x == 1 both arms give 1.0.
+S494	equivalent	The reason argues only the lower clamp; this mutant drops the upper one, which matters for RH above 100. It cannot arrive: both callers of mold_floors_for take coordinator._indoor_humidity_value, which returns None outside (0, 100].
+S495	equivalent	A negative RH gives a negative vapour pressure, caught by `e <= 1e-9` with the same -100; the coordinator also refuses RH at or below 0.
+S496	equivalent	At draw 0 the formula gives 0 * ratio = 0 and coil heat 0, with span at least 1e-6: the same pair.
+S497	equivalent	A coil outlet above the setpoint makes setpoint - t_in negative, which max(0, ...) turns into the same 0; NaN wood temperature also gives 0 in both arms.
+S498	equivalent	Speed only: 0 kW times a finite COP is 0; compute_cop treats a NaN tank as no lift, so the COP stays finite. Random plants with idle steps, maps and derates agreed.
+S499	equivalent	At flow == reference the Carnot ratio divides a number by itself and is exactly 1.0. Checked at 35.0 C over cold and hot outdoors.
+S500	equivalent	At 0 W/m2 the product of finite parameters with 0 is 0.
+S501	equivalent	At tank == reference the ratio is exactly 1.0, the other arm's value; np.where already evaluates both. Checked with a 35.0 C tank.
+S141	equivalent	An empty text has only blank chunks, which _segments skips, so the same empty list comes back.
+S142	equivalent	An empty text yields no segment, weekly stays None and None is returned.
+S143	equivalent	A day group with no windows adds nothing, or for all seven days one empty segment that joins to the same empty text. 2500 random specs plus an all-empty week agreed.
+S144	equivalent	The ledger calls this a gap, but the line is live and the mutant behaves the same: end == start never reaches it, since _parse_one_range (the only producer) raises on equal ends and turns 00:00-00:00 into (0, 24). 2500 random specs agreed.
+S145	equivalent	No start is below 0, so the mutant is always false there, and the fall-through returns merged, already [(0.0, 24.0)], equal to [FULL_DAY].
+S146	equivalent	_split_wrapping caps ends at 24.0, so the mutant is always false, and merged is already [(0.0, 24.0)].
+S147	equivalent	The guard fires only when merged is [(0.0, 24.0)], which equals the list it returns; nothing compares it by identity.
+S148	equivalent	An empty list runs no loop and returns False; every caller passes a list, never None.
+S149	equivalent	An empty list adds no coverage, so 0 / length is the same 0.0; length 0 or less returns before the division.
+S150	equivalent	An entry equal to now needs the wall clock on a window start or a jump into a window, where hour_in_windows already returned 0.0 (the parser and now build the hour with the same h + m/60). 11502 cases on DST days in nine zones, many exactly on a start, agreed.
+S151	equivalent	Speed only: with no offset change the search ends at the next local midnight, whose date is not the day asked, so _wall_inside drops it. Nine zones, including ones that change at midnight, agreed.
+S152	gap-guarded	Live: on the day the clocks change the search never ends (still looping after 10 s), so Home Assistant would hang working out the next hot-water window. The P7 checks in tests/features.py call it on both DST days and would hang, so it shows as a timeout, not as a failed check.
+S153	equivalent	Last statement of the function; falling off the end returns None.
+S154	equivalent	Last statement of the function; falling off the end returns None.
+S234	equivalent	No samples means no weight, so the later weight check returns None (or the end <= start check does).
+S235	equivalent	At end == start no sample has a positive overlap, so the weight is 0 and None is returned.
+S236	equivalent	With end <= start every overlap is 0 or negative, so the weight is 0 and None is returned. Checked with reversed and empty spans.
+S237	equivalent	A zero-second overlap adds 0 to both sums; _parse_block admits only finite values.
+S238	equivalent	At weight 0 the half-coverage check returns None, as end > start makes the request positive.
+S239	equivalent	At weight 0 the half-coverage check returns None before the division; the weight is never negative.
+S240	equivalent	With 0 or 1 samples there are no gaps and `if not gaps` returns the same _EMPTY.
+S368	equivalent	typing.TYPE_CHECKING is False at run time and the module has `from __future__ import annotations`; the import under it never runs either way.
+S369	equivalent	Last statement after the loop; falling off the end returns None.
+S370	equivalent	The arms separate only when the prefix is empty or not at the front, and removeprefix returns uid unchanged in both.
+S371	equivalent	Equal month starts replace a UTC instant with an equal UTC instant. Checked with repeated months.
+S372	equivalent	_extract_series returns an empty dict for a falsy id before reading anything, so nothing is added.
+S373	equivalent	For an id absent from stats (or empty) _extract_series returns {}; the extra unit lookup only reads metadata, with no log or exception.
+S382	equivalent	Last statement after the loop; falling off the end returns None.
+S383	equivalent	With no data None replaces {}; Home Assistant's entity.py adds attributes only when the value is truthy, the scrub wrapper passes None through, and nothing in the package reads this class's attributes.
+S384	equivalent	Last statement of the property; falling off the end returns None.
+S385	equivalent	The next statement returns the same "no schedule".
+S386	equivalent	Every ranked cost is clamped at 0 or above, and a configured row costs 0, so both filters lead with the same top cost or give 0. 400 random rankings, negative price included, agreed.
+S320	equivalent	typing.TYPE_CHECKING is False at run time and the module has `from __future__ import annotations`; the import under it never runs either way.
+S321	wrong	Log only: the debug line 'DHW tank booster started ...; booking one immersion event' disappears; the returned signals are the same. The ledger says log-only itself, but this brief counts a log as behaviour.
+S322	wrong	Log only: the debug line 'Heat pump signals freeze learning: ...' disappears; the returned signals are the same. The ledger says log-only itself, but this brief counts a log as behaviour.
+S079	equivalent	typing.TYPE_CHECKING is False at run time and the module has `from __future__ import annotations`; the import under it never runs either way.
+S080	equivalent	The reason's claim is not exact: a stored 0001-01-01T00:00:00+05:00 passes the domain check, and the mutant keeps the row with t None. No writer makes one (stamps are the current time's isoformat); only a hand-edited store holds it. Every other bad stamp tried was dropped in both arms.
+S299	equivalent	typing.TYPE_CHECKING is False at run time and the module has `from __future__ import annotations`; the import under it never runs either way.
+S300	equivalent	With no surplus the share is 0 everywhere and paid_price returns the import prices unchanged; pv_export_price always exists on the result. 1500 random results agreed (whole-number prices become floats of equal value).
+S539	equivalent	An empty spec parses to [] and None, the two values the guard assigns. Checked through scratch_copies with empty and blank text.
+S540	equivalent	Last statement of the function; falling off the end returns None.
+S046	equivalent	At 0 days the evidence is multiplied by 1 and last_update becomes the same instant; callers pass the same local clock. Repeated, backward and forward clock steps agreed.
+S206	equivalent	typing.TYPE_CHECKING is False at run time and the module has `from __future__ import annotations`; the import under it never runs either way.
+S330	equivalent	A zero-length touch adds 0 energy and can close only a gap within the 1e-6 s tolerance already allowed. It would need gaps of about a microsecond at both ends of one step, which forecast periods do not have. 20000 random interval sets agreed.
+S553	equivalent	typing.TYPE_CHECKING is False at run time and the module has `from __future__ import annotations`; the import under it never runs either way.

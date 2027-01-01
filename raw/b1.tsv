@@ -1,0 +1,61 @@
+S253	wrong	With joined tanks (tank_coupling=joined, pump_inlet=joining_pipe) the reference's own pump flow charges its wood tank at a rate set by this temperature, so the thermostat baseline and the saving move (24 h at -5 C: saving 26.2754 -> 25.9411). The ledger's two readers omit the coupling flux. With separate tanks I found no difference.
+S254	wrong	Demand is exactly 0.0 whenever no zone needs heat (a sum of max(0, need)), so the mutant always runs settled_floors there and returns the free-running equilibrium (48-49 C zones in a sunny hour) instead of the held 21 C. Published saving 0.7763 -> 0.6944 (valve) and 0.8180 (no valve).
+S255	wrong	Equality is not one root: at every tank level that draws nothing, demand and made are both exactly 0.0, so the mutant walks the tank down to outdoor temperature. Two zone groups at 22 and 18 C on a 21 C day: held tank 23.0 -> 21.0 C, baseline cost 5.7372 -> 6.2752, saving -0.1069 -> -0.0171.
+S256	equivalent	Reached only when the held state is already unreachable, so a tie means the pump bound binds; the top equilibrium then needs the pump too and is refused by _pump_unreachable, giving None in both arms. Exact need==top draw arises by construction only in a symmetric house, where the top equilibrium is the held state itself.
+S257	equivalent	Exact ties do occur (426 of 1671 calls in a 5000-house random drive, all with equal emitters, curve target equal to the group's target), but then bisection lands on the same zones: largest difference 4e-11 C, which reaches no decision.
+S258	equivalent	power_for_heat_kw does not clip at the pump's maximum, so a tie needs the draw equal to it to the last bit; the bisection then converges to the same temperature within 2^-40 of its span (about 1e-10 C), below any decision.
+S259	equivalent	An entry with slope exactly 0 adds 0 to the norm whichever mask arm it takes; NaN compares false in both. The other two comparisons are not claimed equivalent.
+S260	equivalent	The reason's equivalence claim covers only `slope > 0.0`, which holds (a zero slope adds 0 to the norm). The mutant printed in this row (`start >= low`) is NOT equivalent: it counts a slope that only leaves the bound and changes the stride; the ledger itself calls it killed.
+S261	equivalent	As S260: the claimed operand (`slope > 0.0`) is equivalent; the mutant printed here (`start <= high`) is not, and the ledger itself calls it killed.
+S262	equivalent	Speed and memory only: a hit returns the stored answer of the same point and a miss recomputes it from a batch whose rows do not depend on their neighbours; evaluation counts come from scipy and are unchanged by hits.
+S264	wrong	The reason is stale: _lbfgsb_run now calls the wrapper itself and passes its result straight to scipy, with no `memo_fun is not None` test left. With None every memo-carrying solve ends `failed ('NoneType' object is not callable)` and ships the first guess (plan cost 17.99 -> 46.56).
+S265	equivalent	Only releases memory: each start builds its own _Descents with fresh dicts when shared_memos is None, and nothing reads own.memo after run() returns (evaluations_in_order reads counters and batch identity only).
+S266	equivalent	Only releases memory: the two dicts are local to the call, all descents and scoring are finished by then, and the function never reads them again.
+S267	equivalent	At kw 0 the charge heat is (1-share)*min(0, cop*cap) with cap floored at 0, so 0 in the same shape as lev: 3000 random cases over derate, outlet cap, offset and tank temperature gave zero differences.
+S268	equivalent	Last statement of the function after a loop that either returns or ends, so falling off the end returns the same None.
+S269	equivalent	The line above only lets values through that differ by more than 1e-9, so equality cannot reach it; NaN skips the branch in both arms.
+S270	equivalent	Energy 0 reaches the loop, whose first test (remaining <= 0) breaks at once, so the same zeros come back.
+S271	equivalent	At p_max 0 every take is min(0, positive) = 0 written over zeros and remaining never moves; only the loop count differs.
+S272	equivalent	The reason's claim covers the energy and p_max operands, and both hold. The mutant printed in this row (`dt < 0`) is NOT equivalent (division by zero at dt 0); the ledger itself calls it killed, by guard_pins check 01e740ed.
+S273	equivalent	With nothing remaining the loop writes 0.0 over zeros, each index visited once; speed only.
+S274	equivalent	At n == 0 every mask is built over an empty index, so the body returns an empty list; the coordinator also skips the solve without prices.
+S275	equivalent	With zero steps the body loops over range(0) and returns the same empty list; the coordinator also skips the solve without prices, so an empty horizon does not arrive.
+S276	equivalent	The guard above returns unless powered[step] is true, so step is never in the list of off steps and both comparison operands on the line select the same elements.
+S277	equivalent	Same as S276: step itself is never an off step, so including equality adds nothing.
+S278	equivalent	At equal length the mutant appends an empty array: same floats in the same order. The result is a copy rather than a view, and both callers (grid report, peak billing) only read it.
+S279	equivalent	At equal length an empty NaN array is appended, so the humidity series is the same; nothing writes into it afterwards.
+S280	equivalent	Above 700 the base gives 9.9e-305 and the mutant something smaller, down to 0; it only scales the tank's terminal term, whose deficit and divisor scale together and whose zero deficit is skipped, so the cost differs by less than 1e-300 and nothing divides by zero. inf gives 0.0 without raising.
+S281	equivalent	At room_mean 0 the extra step is max(0, demand - 0) and hold_demand_kw already returns a non-negative, never-NaN number.
+S282	equivalent	At d == 0 both arms give +0.0, and NaN compares false in both.
+S283	equivalent	Used only as a slice start, which numpy clamps to the array's end; the slice is the same, empty when past the end.
+S284	equivalent	Used only as a slice end, which numpy clamps to the array's end.
+S285	equivalent	At equal length it appends an empty bool array: same values. It becomes a copy, and no reader or caller writes into the mask during a solve.
+S286	equivalent	At equal length it appends an empty float array: same values. It becomes a copy, and nothing writes into the surplus during a solve.
+S287	equivalent	At lambda 0 the risk is all zeros (an infinite sigma would give NaN, which also fails the > 0 test), so the original price array is returned unchanged.
+S288	equivalent	The next line clamps every step into its own bound, and each bound's upper end is the headroom already minimised here, so the dropped minimum is re-applied; guess is not read in between.
+S289	equivalent	The next line clamps every step into a bound that lies inside [0, p_max], so the dropped clip is re-applied; NaN passes through in both.
+S290	equivalent	With no charging or no expensive step one of the two running masks stays all false, so hold is empty and the next test returns the same None.
+S291	wrong	The function's result is the same, but the debug line `Buffer cap tightened N step(s); re-solving` is never written. The reason concedes that difference and argues only that no check reads it, and it describes `if True`, not this row's `if False`.
+S292	equivalent	At hi == lo every path returns that one number: net(hi) > 0 gives hi, otherwise lo, and a NaN net bisects between two equal ends.
+S293	wrong	The reason needs net to fall with tank temperature, which a user's performance map need not do. Map peaking at 45 C, UA 0.35, 35 C buffer-room probe, -15 C forecast: net(lo) is exactly 0 and the charge ceiling goes 35.0 -> 49.888, the saving 83.8419 -> 83.7431. Needs an exact coincidence, so low.
+S294	wrong	net is not monotone under a user's performance map that peaks at a middle supply row, and the options flow accepts one. With the guard off the bisection finds the upper crossing: charge ceiling 35.0 -> 52.586 C at -12 C, plan cost 133.1893 -> 134.3465.
+S295	equivalent	compute_cop never returns under 1.0 on either law: the nameplate law ends in max(cop, 1.0) and the performance-map law in np.maximum(cop, 1.0), so a 1e-3 floor cannot bind.
+S296	equivalent	At 0 C the added correction is min(2, 0) = 0, which leaves the displace value unchanged.
+S297	equivalent	At the exact start of step 0 the gap is 0, not over a step, so the mutant picks step 0, the step the loop picks as well; step starts are strictly increasing instants.
+S025	equivalent	TYPE_CHECKING is False when the module runs, and annotations are not evaluated, so the block is skipped either way.
+S026	equivalent	not_home and away are not `home`, so they fall to the final `return True` of the same block.
+S027	equivalent	At last == first the mutant assigns an equal date, so the returned span is equal.
+S028	equivalent	Every clearing value (None, empty, unknown, unavailable, any case or padding) fails ISO parsing in stored_instant, which returns None silently; no log or exception differs.
+S197	equivalent	The sign is read only where adding the step leaves x unchanged; at x == 0 the step is the 1e-4 constant, so the fallback is never taken.
+S198	equivalent	On a tie the flip and the one-sided branches write the same step. The one separating case needs a negative step, which exists only for negative x beyond about 1e12, and powers are bounded at or above 0.
+S199	equivalent	Last statement after the loop, so falling off the end returns the same None.
+S001	equivalent	A missing payload ends in returning None on every path, and a missing stamp makes as_utc(None) raise AttributeError, which is caught and returns None; no log is written.
+S002	equivalent	The block runs for a minor below 4 or an entry version below 7; versions below 7 never carried a minor above 1 (minors began with version 7), so minor == 4 never reaches the line.
+S192	equivalent	TYPE_CHECKING is False when the module runs and annotations are not evaluated; the import is skipped either way.
+S193	equivalent	Last statement of gate, so falling off the end returns the same None.
+S394	equivalent	TYPE_CHECKING is False when the module runs; the guarded import is for annotations only.
+S395	equivalent	Last statement after three returning arms, so the same None comes back.
+S019	wrong	The version is what Home Assistant compares on load. A record saved at version 1, as on every install, meets a version 2 store with no migration: the load raises, load_mapping swallows it at debug and the arbiter starts empty (written and night_before lost). The ledger row itself also names tests/block_duty.py as killing it.
+S182	equivalent	Last statement after an if that returns, so the same None reaches undone_settings.
+S230	equivalent	TYPE_CHECKING is False when the module runs and annotations are not evaluated.
+S387	equivalent	TYPE_CHECKING is False when the module runs and the block holds imports for annotations only.

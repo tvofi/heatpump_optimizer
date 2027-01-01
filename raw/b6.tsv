@@ -1,0 +1,73 @@
+S115	equivalent	Unmerged one-hour ranges (h,h+1) are sorted and merged by parse_windows' _normalize (start <= last_end), 24:00 included, so the returned list is the same; speed only.
+S116	equivalent	reach_step is argmax over ramp plus a trailing True, so 0..n_steps, and this else branch has reach_step < n_steps: neither clamp can bind. (The reason's np.where line is outdated, the bound holds.)
+S117	equivalent	reach_step comes from argmax and is never negative, so max(.,0) cannot bind.
+S118	equivalent	For the operand the reason claims (inner min with n_steps): prices and the off mask have n_steps entries and are only sliced. The mutant SHOWN, limit=(first+1), is not equivalent (cycle placed at step 0 instead of the cheapest step 2); the reason says so, and I saw the R12-SURVIVORS-B1 checks in tests/features_dhw.py fail on it.
+S119	equivalent	limit is used only as a slice end on dhw_prices and the off mask, both n_steps long, so an end past n_steps reads the same; the max(first+1) side is untouched.
+S120	equivalent	reach_step is 0..n_steps, so the min cannot bind, and a slice would clamp anyway.
+S121	equivalent	n_steps is a minimum of two lengths and a positive configured horizon, never negative; 0 gives the same empty array.
+S122	equivalent	Same n_steps as the line above, never negative; 0 gives the same empty array.
+S123	equivalent	At need == everyday the write is min(boost_top, everyday) = everyday (boost_top > everyday is the block's guard), the value the entry already holds.
+S124	equivalent	At temp == everyday the max() stores the everyday value already there; the recursion is monotone and came down from above, so later temps never exceed everyday.
+S125	equivalent	Without the break every later temp is <= everyday (monotone recursion, decay in 0..1, falling from boost_top) and each entry is >= everyday, so max() changes nothing; speed only, no work charge in the loop.
+S126	equivalent	At i == last both arms give the same index.
+S127	equivalent	step_hours has n_steps entries and a start index is itself in a window, so end_idx >= start_idx+1 and the span is at least dt.
+S128	equivalent	At count 0 the weight is exactly 0.0 and p90 is finite, so draw_energy is returned bit for bit; negative counts fail both forms.
+S129	wrong	The plan's hot water is the same, but the hot-water stages charge the solve's work meter: unblocked they spend more (20492.75 against 19716 units), and under a shortened solve's budget that leaves fewer descents for room heating, so the space plan and its cost change.
+S130	equivalent	For the operand the reason claims (max(dt,1e-6)): dt is the configured step, minutes over 60, far above 1e-6. The mutant SHOWN, horizon=(n_steps), is not equivalent; the reason says it is killed, and I saw the 2 h horizon check in tests/features_dhw.py fail on it.
+S131	equivalent	For the operand the reason claims (max(dt,1e-6)): dt is far above 1e-6. The mutant SHOWN, min(n_steps,(1)), is not equivalent; the reason says it is killed, and I saw the 2 h horizon check in tests/features_dhw.py fail on it.
+S132	equivalent	dt_hours comes from a positive configured step in minutes, so max(dt,1e-6) is dt.
+S133	equivalent	The operands differ only where headroom exceeds the run power; there over < 0, np.divide's where is false and out keeps 1.0.
+S134	equivalent	Near zero decay is 1 - x with x near 1, a multiple of 2**-53, and 1e-6 is not one, so equality cannot occur; the clip's own ends are 0 and 1.
+S135	equivalent	For an empty plan the rest reads attributes, charges the work meter 0 steps, loops zero times and returns the same empty copy.
+S136	equivalent	Differs only if a simulated temperature equals limit+1e-9 to the last bit, which no configured or clamped value produces; the per-slot loop then accepts the same raises (a cooler prefix than the joint plan) and returns the same plan.
+S137	equivalent	At pos == size the extension runs zero steps (0 work units), temps[size] exists, and the empty comparison is True, so the same True is returned.
+S138	equivalent	A take above 1e-6 kWh always adds a positive power: 60000 random draws over derate, outlet taper, charge split and the other duty's draw gave no zero add, so plan[j] is never 0 here.
+S139	equivalent	At plan[j] == min_run_power the assignment stores the value already there.
+S140	equivalent	added is 0.0 or a take above 1e-6 (NaN fails both forms), so never exactly 1e-9.
+S031	equivalent	BOOST_MAX is 8 h and _BLOCK_LEAD 2 h, both constants, so max() is BOOST_MAX.
+S032	equivalent	An exact 8 h boosted sum is reachable, but the formula then gives 20:19:03.958200, equal to the cap (computed), and the floor is at most 2.5 h at the 120 min interval limit.
+S033	equivalent	At equality the assigned end is the instant already held; apply compares instants, so nothing is persisted either way.
+S034	equivalent	At equality held and projected are the same instant, so the published end is the same.
+S035	wrong	The reason misses a caller: expire's first loop, over running boosts, calls _expire_one with settle=True. Without the body a space boost that runs out starts no settling tail and the learners unfreeze at once.
+S036	equivalent	At equality until is set to the same instant, and the length computed from it is the same.
+S037	gap-live	Line live (the learners' freeze test). No check in tests/block_duty.py, tests/boost_duration.py or the freeze units of tests/boost_drift_replay.py fails on it. A home would at most skip one learning interval, the cycle landing exactly when the boost's settling tail ends.
+S038	gap-guarded	Line live. Three checks in tests/boost_drift_replay.py check_freeze_units fail on it ('cancelling a live space overlay starts the settling tail' and two more). A home would get its heat-loss figure learned from rooms still warm from a boost, and later too little heat planned.
+S039	gap-guarded	Line live. tests/boost_drift_replay.py 'an overlay ending exactly now did not govern the closing interval (no tag)' fails on it. A home would at most get one forecast-accuracy sample wrongly marked as boosted.
+S040	equivalent	At end == now restore_boost pops the boost again in the same call, without settling; the leftover length is read only while a boost is live, and _restore_settle sees the channel off in both.
+S041	equivalent	float(None) raises TypeError inside the try, whose handler returns the same False.
+S042	equivalent	Last statement of _dhw_floor; falling off the end returns None.
+S043	equivalent	Last statement of _space_floor; falling off the end returns None.
+S044	equivalent	Line 1195 is the last statement of block_release_reason, not its early return, so None either way.
+S081	equivalent	1 - 0.30*1.5 evaluates to exactly 0.55 = DERATE_MIN, so every larger duty gives the same 0.55; the constant has no other reader.
+S082	equivalent	At the first centre the loop's first cell returns (0, 0.0), the same pair.
+S083	equivalent	A duty above 0.30 falls under DERATE_MIN and is clamped to 0.55, exactly what the cap gives; NaN passes both forms alike.
+S084	equivalent	A negative duty gives more than 1 and is clamped to DERATE_MAX 1.0, the value at duty 0; NaN behaves alike.
+S085	equivalent	raw is timedelta.total_seconds(), always a float; every failure returned None before.
+S086	equivalent	At delta 0 the mutant adds 0 seconds.
+S087	equivalent	_elapsed(now, None) catches the AttributeError and returns None, and the next guard returns the same empty observation.
+S215	equivalent	The only extra value is 0.0, already in the set; -0.0 equals it and is not added.
+S216	equivalent	The only extra value is total, already in the set.
+S217	gap-live	Line live (coordinator _roll_month freezes each closed month); no test found at exactly 0.05 kWh, the checks reconcile at 0 or far off. A home would see the monthly receipt say its energy split does not add up when it is exactly at the tolerance.
+S218	gap-live	Line live; no test found at exactly 0.05 money units. A home would see the monthly receipt say its cost split does not add up when it is exactly at the tolerance.
+S219	gap-guarded	Line live. tests/guard_pins.py _pin_mpc_1e0eb2cb rolls January in January and wants no receipt; the same call freezes one under the mutant. A home would get the running month's receipt frozen on its first days and never completed.
+S220	gap-guarded	Line live. tests/features_surface.py 'one more closed month keeps KEEP_MONTHS receipts and drops the oldest (#4721)' makes the same call; the mutant keeps 25. A home would see old monthly receipts pile up without end after two years.
+S161	gap-guarded	Constant live; the recorded mutant is not valid Python, but a doubled 2e-6 fails the 1.5e-6 row in tests/features_surface.py (about line 907). A home would notice nothing at this size; a much larger value would shorten minimum hot-water or heating legs.
+S162	equivalent	known is -1 only before the first leg; the wrapped read is valid and np.where discards it for before. 25000 random plans gave identical legs.
+S163	equivalent	s_idx-1 is -1 only for a run at slot 0; the wrapped read is valid and np.where discards it for before. 25000 random plans gave identical legs.
+S164	equivalent	Only the last run's right neighbour changes, from IDLE to its own code; it is read only as == DHW at a split step's heating slot, whose code is SPACE. 25000 random plans gave identical legs.
+S165	equivalent	A run exactly at its minimum is lengthened by 0 and its heating leg already passed the 5 min test, so the legs stay; only more loop passes (speed only). 25000 random plans with legs placed on the minimums gave identical legs to 1e-9 min.
+S022	equivalent	TYPE_CHECKING is False at run time, so the else arm binds object in both.
+S023	equivalent	TYPE_CHECKING is False at run time; the block holds only declarations for the type checker.
+S024	equivalent	TYPE_CHECKING is False at run time; the block holds only declarations for the type checker.
+S323	equivalent	Readings are parse_bool results or None (skipped by hold), records are strict bools (arbiter_record.writable) and _write returns early on None; on bool pairs abs(a-b) > 0.3 equals 'is not'.
+S324	wrong	The reason misses pump_arbiter._arm_space, which passes read_setpoint() straight in: with the set-point entity 'unknown' just after the supply switch turns on, the reading is None and the subtraction raises, ending the pump-duty pass.
+S325	equivalent	Last statement of service; falling off the end returns None.
+S166	wrong	The version does matter for a stored record: every existing install holds a version 1 file, and version 2 has no migration, so the learned switch stops are reset with a warning and a repair.
+S167	equivalent	At zero elapsed time the stamp is set to the instant it already holds.
+S309	equivalent	TYPE_CHECKING is False at run time; the block imports names for annotations only.
+S310	equivalent	Exact float, int, str, bool and None match none of the later isinstance tests and reach the final return value.
+S549	undecided	At exactly 0.0 s left the result can differ: with a frozen clock and a writable pipe the mutant sends the job and the original times out (h_S549.py). I could not show that a real run hits that one clock tick, and nothing in the code rules it out; the effect equals moving a deadline by one tick.
+S550	undecided	The reason's 'outcome is unchanged' is false at exactly 0.0 s left: with a frozen clock and the last bytes waiting the mutant returns the frame and the original times out (h_S550.py). I could not show that a real run hits that one clock tick, and nothing rules it out; the effect equals moving a deadline by one tick.
+S078	equivalent	TYPE_CHECKING is False at run time; the imports serve annotations, which stay unevaluated strings.
+S207	equivalent	Last statement of resolution_refusal; falling off the end returns None.
+S352	equivalent	TYPE_CHECKING is False at run time; the import serves annotations, which stay unevaluated strings.
