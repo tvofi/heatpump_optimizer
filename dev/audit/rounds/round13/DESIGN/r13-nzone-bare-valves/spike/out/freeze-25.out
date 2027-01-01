@@ -1,0 +1,50 @@
+room                out C  rule                         J today  J-today  lowest shut%    crash   today then -25   today
+(lowest: under its wish while we run, K; shut%: of 12 moments of a day, those with a valve shut; then the coldest room, C, after a crash of 14 days without sun)
+sun, light            -25  may shut, no guard            197.09   -33.74   -0.49    25     -5.9    21.0     -5.9    21.0
+sun, light            -25  shut if 3 days end over 5     197.09    -0.00   -0.47     0     20.5    21.0     20.5    21.0
+sun, light            -25  shut if 7 days end over 5     197.09    -0.00   -0.47     0     20.5    21.0     20.5    21.0
+sun, light            -25  shut if for ever over 5       197.09    -0.00   -0.47     0     20.5    21.0     20.5    21.0
+sun, light            -25  never under 10 % flow         197.09   -34.11   -0.49    25      0.7    21.0      0.7    21.0
+sun, light            -25  never under 20 % flow         197.09   -33.34   -0.49    25      5.5    21.0      5.5    21.0
+sun, light            -25  never under 30 % flow         197.09   -31.85   -0.49    25      9.1    21.0      9.1    21.0
+sun, light            -25  never under 50 % flow         197.09   -26.08   -0.49    33     14.2    21.0     14.2    21.0
+sun, heavy            -25  may shut, no guard            166.29    -4.49   -0.20     8     -5.3    21.0     -5.3    21.0
+sun, heavy            -25  shut if 3 days end over 5     166.29    +0.04   -0.24     0     20.8    21.0     20.8    21.0
+sun, heavy            -25  shut if 7 days end over 5     166.29    +0.04   -0.24     0     20.8    21.0     20.8    21.0
+sun, heavy            -25  shut if for ever over 5       166.29    +0.04   -0.24     0     20.8    21.0     20.8    21.0
+sun, heavy            -25  never under 10 % flow         166.29    -4.57   -0.20     8      1.0    21.0      1.0    21.0
+sun, heavy            -25  never under 20 % flow         166.29    -4.51   -0.19    17      5.6    21.0      5.6    21.0
+sun, heavy            -25  never under 30 % flow         166.29    -4.74   -0.21    17      9.1    21.0      9.1    21.0
+sun, heavy            -25  never under 50 % flow         166.29    -4.77   -0.19    25     14.2    21.0     14.2    21.0
+sun, slab             -25  may shut, no guard            190.79    -5.58   -0.69     8    -17.1    17.6    -17.1    17.6
+sun, slab             -25  shut if 3 days end over 5     190.79    +0.01   -0.77     0     17.6    17.6     17.6    17.6
+sun, slab             -25  shut if 7 days end over 5     190.79    +0.01   -0.77     0     17.6    17.6     17.6    17.6
+sun, slab             -25  shut if for ever over 5       190.79    +0.01   -0.77     0     17.6    17.6     17.6    17.6
+sun, slab             -25  never under 10 % flow         190.79    -5.02   -0.67    17     -6.2    17.6     -6.2    17.6
+sun, slab             -25  never under 20 % flow         190.79    -1.48   -0.76    17      2.7    17.6      2.7    17.6
+sun, slab             -25  never under 30 % flow         190.79    -3.57   -0.68    25      5.0    17.6      5.0    17.6
+sun, slab             -25  never under 50 % flow         190.79    -5.22   -0.41    50     10.7    17.6     10.7    17.6
+wanted at 17          -25  may shut, no guard            289.72  -109.83   -0.40    17     -6.3    20.0     -6.3    20.0
+wanted at 17          -25  shut if 3 days end over 5     289.72    -0.00   -0.83     0     20.0    20.0     20.0    20.0
+wanted at 17          -25  shut if 7 days end over 5     289.72    -0.00   -0.83     0     20.0    20.0     20.0    20.0
+wanted at 17          -25  shut if for ever over 5       289.72    -0.00   -0.83     0     20.0    20.0     20.0    20.0
+wanted at 17          -25  never under 10 % flow         289.72  -109.81   -0.38    33      0.2    20.0      0.2    20.0
+wanted at 17          -25  never under 20 % flow         289.72  -110.21   -0.39    25      4.8    20.0      4.8    20.0
+wanted at 17          -25  never under 30 % flow         289.72  -110.28   -0.45    33      8.4    20.0      8.4    20.0
+wanted at 17          -25  never under 50 % flow         289.72  -110.51   -0.45    42     13.3    20.0     13.3    20.0
+sun, small emitter    -25  may shut, no guard            339.72   -34.99   -2.53     8      8.0    15.5      8.0    15.5
+sun, small emitter    -25  shut if 3 days end over 5     339.72    +0.01   -2.84     0     15.5    15.5     15.5    15.5
+sun, small emitter    -25  shut if 7 days end over 5     339.72    +0.01   -2.84     0     15.5    15.5     15.5    15.5
+sun, small emitter    -25  shut if for ever over 5       339.72    +0.01   -2.84     0     15.5    15.5     15.5    15.5
+sun, small emitter    -25  never under 10 % flow         339.72   -38.08   -2.53     8     -6.6    15.5     -6.6    15.5
+sun, small emitter    -25  never under 20 % flow         339.72   -35.55   -2.53     0     15.5    15.5     15.5    15.5
+sun, small emitter    -25  never under 30 % flow         339.72   -40.42   -2.53     8      6.6    15.5      6.6    15.5
+sun, small emitter    -25  never under 50 % flow         339.72   -50.19   -2.53    17     13.6    15.5     13.6    15.5
+sun, inner room       -25  may shut, no guard           1475.86 -1344.30   -0.71    75      5.1    19.5      5.1    19.5
+sun, inner room       -25  shut if 3 days end over 5    1475.86    +0.00   -2.21     0     18.8    19.5     18.8    19.5
+sun, inner room       -25  shut if 7 days end over 5    1475.86    +0.00   -2.21     0     18.8    19.5     18.8    19.5
+sun, inner room       -25  shut if for ever over 5      1475.86    +0.00   -2.21     0     18.8    19.5     18.8    19.5
+sun, inner room       -25  never under 10 % flow        1475.86 -1319.69   -0.74    75     11.7    19.5     11.7    19.5
+sun, inner room       -25  never under 20 % flow        1475.86 -1297.66   -0.69   100     15.8    19.5     15.8    19.5
+sun, inner room       -25  never under 30 % flow        1475.86 -1145.23   -0.68   100     18.5    19.5     18.5    19.5
+sun, inner room       -25  never under 50 % flow        1475.86  -606.16   -0.83    92     11.7    19.5     11.7    19.5

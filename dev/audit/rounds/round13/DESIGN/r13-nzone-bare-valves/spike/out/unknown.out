@@ -1,0 +1,20 @@
+room                out C  J today   0.9/0.5   0.9/0.7   0.9/0.9
+(J minus today's; least share of the heat the plan reckons with / the valve has)
+sun, light            -25   197.09    -25.60    -21.71     -8.47
+sun, heavy            -25   166.29     -1.09     -0.69     -0.21
+sun, slab             -25   190.79     -0.89     -4.96     -4.03
+wanted at 17          -25   289.72   -113.61   -112.64    -72.94
+sun, small emitter    -25   339.72    -73.50    -55.92    -22.74
+sun, inner room       -25  1475.86   -692.12   -339.36   -112.87
+sun, light              0    54.02    -14.56     -5.33     -4.97
+sun, heavy              0    27.69     -0.04     -0.04     -0.04
+sun, slab               0    41.83     -3.39     -2.24     -0.33
+wanted at 17            0   143.85   -105.24    -93.62    -38.28
+sun, small emitter      0    31.16     +0.04     -0.61     -0.19
+sun, inner room         0   362.62    -69.22    -20.34     -7.70
+sun, light            -15   117.86    -25.66    -20.48     -9.87
+sun, heavy            -15    79.38     -1.48     -1.35     -0.50
+sun, slab             -15    98.99    -10.81     -7.80     -4.69
+wanted at 17          -15   213.12   -120.32   -101.80    -62.15
+sun, small emitter    -15   142.84    -34.71    -25.20    -16.70
+sun, inner room       -15   934.20   -373.53   -221.36    -63.63

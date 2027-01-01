@@ -1,0 +1,20 @@
+valves answer s asleep                             table                 table, pump first                            beside
+(each: valves told to open, when the pump's power is back, the stop's wait)
+     4      0.1      0        4 of 4       0.6 s     0.6        4 of 4       0.2 s     0.6        4 of 4       0.2 s     0.2
+     4      0.1      1        0 of 4       never    10.0        0 of 4       0.2 s    10.0        3 of 4       0.2 s    10.0
+     4      1.0      0        4 of 4       4.2 s     4.2        4 of 4       0.2 s     4.2        4 of 4       0.2 s     1.0
+     4      1.0      1        0 of 4       never    10.0        0 of 4       0.2 s    10.0        3 of 4       0.2 s    10.0
+     4      3.0      0        3 of 4       never    10.0        3 of 4       0.2 s    10.0        4 of 4       0.2 s     3.0
+     4      3.0      1        0 of 4       never    10.0        0 of 4       0.2 s    10.0        3 of 4       0.2 s    10.0
+     8      0.1      0        8 of 8       1.0 s     1.0        8 of 8       0.2 s     1.0        8 of 8       0.2 s     0.2
+     8      0.1      1        0 of 8       never    10.0        0 of 8       0.2 s    10.0        7 of 8       0.2 s    10.0
+     8      1.0      0        8 of 8       8.2 s     8.2        8 of 8       0.2 s     8.2        8 of 8       0.2 s     1.0
+     8      1.0      1        0 of 8       never    10.0        0 of 8       0.2 s    10.0        7 of 8       0.2 s    10.0
+     8      3.0      0        3 of 8       never    10.0        3 of 8       0.2 s    10.0        8 of 8       0.2 s     3.0
+     8      3.0      1        0 of 8       never    10.0        0 of 8       0.2 s    10.0        7 of 8       0.2 s    10.0
+    16      0.1      0      16 of 16       1.8 s     1.8      16 of 16       0.2 s     1.8      16 of 16       0.2 s     0.2
+    16      0.1      1       0 of 16       never    10.0       0 of 16       0.2 s    10.0      15 of 16       0.2 s    10.0
+    16      1.0      0       9 of 16       never    10.0       9 of 16       0.2 s    10.0      16 of 16       0.2 s     1.0
+    16      1.0      1       0 of 16       never    10.0       0 of 16       0.2 s    10.0      15 of 16       0.2 s    10.0
+    16      3.0      0       3 of 16       never    10.0       3 of 16       0.2 s    10.0      16 of 16       0.2 s     3.0
+    16      3.0      1       0 of 16       never    10.0       0 of 16       0.2 s    10.0      15 of 16       0.2 s    10.0

@@ -1,0 +1,8 @@
+curve                                   20 %   30 %   40 %   50 %  at 30 %  at 40 %  at 50 %  at 60 %  at 70 %
+(the least position, %, that gives that share of the heat; then the least and most heat, %, at a position: worst and best of three emitters, authority 1 and 0.3)
+linear                                     8     13     18     23    60-85    71-91    79-94    85-96    90-98
+quick opening                              1      2      3      5    82-95    87-97    91-98    93-98    95-99
+equal percentage, 30                      27     39     49     57    22-50    31-61    42-72    54-82    67-89
+equal percentage, 50                      37     47     55     62    16-38    23-51    33-64    46-76    61-86
+ball                                      29     35     42     47    22-49    37-68    55-82    69-90    82-95
+eq. percentage 50, first tenth dead       43     52     60     66    11-29    18-42    27-57    40-71    56-83

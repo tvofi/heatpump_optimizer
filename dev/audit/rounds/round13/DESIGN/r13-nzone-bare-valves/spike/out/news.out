@@ -1,0 +1,18 @@
+house                   step  news  J-today moves shut% cases  drop K  lowest
+(step: the change a thermometer reports, K; news: hours without a new value after which the valve opens; drop: the room against the same house with a live thermometer, 24 h)
+sun in one room          0.1   0.0   -15.38   3.0  30.5     4    3.14   -3.12
+sun in one room          0.1   2.0   -16.04   2.0  24.2     3    0.00   +0.00
+sun in one room          0.1   6.0   -15.38   3.0  30.5     4    0.77   -0.35
+sun in one room          0.5   2.0   -15.17   5.0  28.0     4    0.01   -0.06
+one room wanted at 17    0.1   0.0  -120.71   5.0  44.1     5    3.21   -0.81
+one room wanted at 17    0.1   2.0  -120.71   5.0  44.1     5    0.45   +0.00
+one room wanted at 17    0.1   6.0  -120.71   5.0  44.1     5    1.80   +0.00
+one room wanted at 17    0.5   2.0  -107.84   5.0  29.8     4    0.00   +0.00
+one small emitter        0.1   0.0  -153.59   2.0  47.7    18    3.10   -2.10
+one small emitter        0.1   2.0  -140.58   3.0  41.0    15    0.00   +0.00
+one small emitter        0.1   6.0  -153.59   2.0  47.7    18    1.68   -1.47
+one small emitter        0.5   2.0   -66.95   3.0  12.6     3    0.00   +0.00
+two slabs, sun           0.1   0.0    -3.54   2.5  35.0     9    3.54   -1.53
+two slabs, sun           0.1   2.0    -3.54   2.5  35.0     9    0.68   -0.58
+two slabs, sun           0.1   6.0    -3.54   2.5  35.0     9    1.72   -0.92
+two slabs, sun           0.5   2.0    +1.49   4.5  31.4    10    0.05   -0.54
