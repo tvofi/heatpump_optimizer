@@ -61,11 +61,11 @@ def solve_band(
     draw: draw_range.DrawRange, hub: ThermalParameters, config: Any, now_ts: float, held_kw: float | None = None
 ) -> draw_range.SolveBand:
     """``draw_range.solve_band`` at ``now_ts`` (epoch seconds) from the hub and the store;
-    the learned floor applies where the plan's levels are clamped to the band. ``held_kw`` rides along."""
-    return replace(draw_range.solve_band(
-        draw, hub, probe_install(config), now_ts,
-        applies_floor=levels_clamped(config),
-    ), held_kw=held_kw)
+    the learned floor applies where the plan's levels are clamped to the band. ``held_kw`` rides along, but where
+    the plan writes the power itself."""
+    cap = probe_install(config)
+    band = draw_range.solve_band(draw, hub, cap, now_ts, applies_floor=levels_clamped(config))
+    return replace(band, held_kw=None if cap.plan_writes_power() else held_kw)
 
 
 def band_fields(band: draw_range.SolveBand) -> dict[str, float]:
