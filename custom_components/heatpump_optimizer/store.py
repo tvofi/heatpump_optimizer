@@ -113,7 +113,8 @@ def _poisoned(value: Any) -> bool:
             value = float(value)
         except ValueError:
             return False
-    return isinstance(value, Real) and not isinstance(value, bool) and not abs(value) < ABSURD
+    size: Any = abs(value) if isinstance(value, Real) and not isinstance(value, bool) else 0
+    return not size < ABSURD  # NaN compares false
 
 
 def _sanitize(value: Any) -> Any:
