@@ -22,8 +22,12 @@ for l in (H / "refusals.jsonl").open():
 if (H / "reach.jsonl").exists():
     for l in (H / "reach.jsonl").open():
         r = json.loads(l)
-        if r["rc"]: continue
         miss = [tuple(x) for x in r["unreached"]]
+        if r["rc"]:              # refusals.py --from-reach neutered its never-entered sites; the entered ones are covered
+            if "owner_only" in r["tool"]: continue
+            got = {(x[1], x[2]) for x in rows if x[0] == r["tool"]}
+            if any(s not in got for s in miss if s in {(y[0], y[2]) for y in R.sites(C.ROOT, r["tool"])}): print("PENDING", r["tool"]); continue
+            rows += [(r["tool"], s[0], s[2], s[3], False, "reach", s[1]) for s in R.sites(C.ROOT, r["tool"]) if (s[0], s[2]) not in miss]; continue
         for s in R.sites(C.ROOT, r["tool"]):
             rows.append((r["tool"], s[0], s[2], s[3], (s[0], s[2]) in miss, "reach", s[1]))
 APPEND = re.compile(r"(err|bad|fail|problem|refus|finding|miss|violat|why|reason)\w*\.append\(", re.I)

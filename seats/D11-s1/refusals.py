@@ -136,7 +136,7 @@ def main():
     if "--perturb" in sys.argv:
         return perturb()
     a = argparse.ArgumentParser(); a.add_argument("--jobs", type=int, default=4); a.add_argument("--only", default="")
-    a.add_argument("--max-secs", type=float, default=1e9); a.add_argument("--list", action="store_true"); a = a.parse_args()
+    a.add_argument("--max-secs", type=float, default=1e9); a.add_argument("--from-reach", action="store_true"); a.add_argument("--list", action="store_true"); a = a.parse_args()
     base = {json.loads(l)["tool"]: json.loads(l) for l in (C.HERE / "controls.jsonl").open()} if (C.HERE / "controls.jsonl").exists() else {}
     todo = [t for t in C.tools(C.ROOT) if a.only in t and "tools/audit/round" not in t]
     if a.list:
@@ -148,11 +148,15 @@ def main():
     res = C.HERE / "refusals.jsonl"
     done = {(json.loads(l)["tool"], json.loads(l)["line"], json.loads(l)["col"]) for l in res.open()} if res.exists() else set()
     todo = [t for t in todo if base.get(t, {}).get("rc") == 0 and base[t]["secs"] <= a.max_secs]
+    only = None
+    if a.from_reach:      # the tools whose logged run turned red: neuter, one at a time, what that run never entered
+        bad = [r for r in map(json.loads, (C.HERE / "reach.jsonl").open()) if r["rc"] and r["tool"].endswith(".py") and "owner_only" not in r["tool"]]
+        only = {(r["tool"], *u) for r in bad for u in r["unreached"]}; todo = [r["tool"] for r in bad]
     todo.sort(key=lambda t: base[t]["secs"])
     q = queue.Queue(); lock = threading.Lock()
     for t in todo:
         for i, s in enumerate(sites(C.ROOT, t)):
-            if (t, s[0], i) not in done:
+            if (t, s[0], i) not in done and (only is None or (t, s[0], s[2]) in only):
                 q.put((t, i, s))
 
     def worker(n):

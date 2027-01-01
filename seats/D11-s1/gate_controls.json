@@ -253,5 +253,137 @@
     ]
    }
   }
+ },
+ "survivors": {
+  "sites": 90,
+  "drivers": {
+   "doc_claims": {
+    "rc": 0,
+    "secs": 349,
+    "fails": [
+     "RuntimeError: planted solve failure",
+     "Traceback (most recent call last):"
+    ],
+    "tail": "                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/d11s1/g_survivors/tests/doc_claims.py\", line 6122, in <genexpr>\n    coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError(\"planted solve failure\"))\nRuntimeError: planted solve failure\n",
+    "summary": [
+     "ALL 493 checks PASSED"
+    ]
+   },
+   "harness_headers": {
+    "rc": 0,
+    "secs": 257,
+    "fails": [],
+    "tail": "arness contract refuses stale exemptions and new defect keys on grandfathered files\n  ok   harness contract passes a partial copy with no git that lacks an exempted file\n  ok   harness contract refuses a missing exempted file, and an empty corpus, in a checkout\n\nALL 120 HARNESS HEADER CHECKS PASSED\n",
+    "summary": [
+     "ALL 120 HARNESS HEADER CHECKS PASSED"
+    ]
+   },
+   "closure": {
+    "rc": 0,
+    "secs": 5,
+    "fails": [],
+    "tail": "T read of an excepted file as UNDER-SCOPED\n  ok   check passes once the closure lists it and inert_reads keeps only the INERT file (null control)\n  ok   merge of the same recording writes the excepted file into the closure and only the INERT one under inert_reads\n\nALL 137 closure shrink pins PASSED\n",
+    "summary": [
+     "ALL 137 closure shrink pins PASSED"
+    ]
+   },
+   "ci_ratchet": {
+    "rc": 0,
+    "secs": 0,
+    "fails": [],
+    "tail": "/2 failed: gh exited 1 after 0 byte(s): unexpected end of JSON input\nci-ratchet: ci-metrics-fast artifacts fetch attempt 1/1 failed: the ci-metrics-fast artifacts fetch carried other names (ci-metrics-closures, other-name); the name filter was not applied, refusing to read that as the lane's window\n",
+    "summary": [
+     "ci-ratchet self-test: 90 checks, 0 failed"
+    ]
+   },
+   "wave": {
+    "rc": 0,
+    "secs": 7,
+    "fails": [
+     "FAIL (probe, expected) threw: deliberate"
+    ],
+    "tail": "es\n  ok   web-triage.js: no repo\n-- Every workflow script is driven\n  ok   every .claude/workflows script has a drive\n  ok   every DRIVEN entry has its script\n  FAIL (probe, expected) threw: deliberate\n  ok   a throwing block is reported as a failure rather than ending the run\n\n383 passed, 0 failed\n",
+    "summary": [
+     "383 passed, 0 failed"
+    ]
+   },
+   "entities": {
+    "rc": 1,
+    "secs": 1645,
+    "fails": [
+     "AttributeError: 'FakeCoordinator' object has no attribute 'entry'",
+     "FAIL a#:already_configured  [duplicate setup aborted as None]",
+     "FAIL a#:bridged  [last_update_success=False price_feed_stale_raised=True unavailable=none]",
+     "FAIL a#:bridged  [last_update_success=True price_feed_stale_raised=False unavailable=none]",
+     "FAIL a#:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=['button.b', 'sensor.a']]",
+     "FAIL a#:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=none-published-before]",
+     "FAIL a#:buttons  [clickable after fail: ['button.heat_pump_optimizer_run_optimization']]",
+     "FAIL a#:buttons  [no button entity in the enabled roster]",
+     "FAIL a#:byte_unchanged  [stored bytes moved: before=#B after=#B; added=['fresh'] changed=[\"moved: 'before'->'after'\"] dropped=['gone']]",
+     "FAIL a#:byte_unchanged  [stored bytes moved: before=#B after=#B; added=[] changed=[] dropped=['external_heat_entity']]",
+     "FAIL a#:currency  [coordinator='SEK' instance='EUR']",
+     "FAIL a#:deregister  [# registered after unload; catalog #; extra=['leftover']; missing=[]]",
+     "FAIL a#:deregister  [# registered after unload; catalog #; extra=[]; missing=['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_m",
+     "FAIL a#:device_class_state_class  [# forbidden pair(s): ['sensor.x:energy+measurement']]",
+     "FAIL a#:failed  [last_update_success=True]",
+     "FAIL a#:finite  [# non-finite; ['sensor.x.attributes.k=nan']]",
+     "FAIL a#:invalid  [service no-op]",
+     "FAIL a#:list  [raised=False applied=True]",
+     "FAIL a#:list  [raised=True applied=False]",
+     "FAIL a#:loaded  [entry down after corrupt stores]",
+     "FAIL a#:migrates  [after=# expected=#]",
+     "FAIL a#:no_constructor_defaults  [# constructor default(s) published as available: ['climate.heat_pump_optimizer.current_temperature=#']]",
+     "FAIL a#:no_constructor_defaults  [# constructor default(s) published as available: ['sensor.heat_pump_optimizer_dhw_temperature:temperature=#', \"sensor.heat_pum",
+     "FAIL a#:no_constructor_defaults  [# constructor default(s) published as available: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer:temperature=#']]",
+     "FAIL a#:no_constructor_defaults  [empty sweep: no published states were judged]",
+     "FAIL a#:no_credential  [token(s) in payload: secret-token]",
+     "FAIL a#:no_growth  [ceiling tasks=# listeners=# stop=#; max t/l/s=#/#/#]",
+     "FAIL a#:no_precise_location  [# coordinate(s) beyond # dp; ['config.solar.latitude=# (# dp)']]",
+     "FAIL a#:no_stale  [no available value before the break]",
+     "FAIL a#:no_stale  [stale: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]",
+     "FAIL a#:orjson  [# failed HA json_bytes; first: ['sensor.x:ValueError:orjson rejects non-finite floats']]",
+     "FAIL a#:pages_ok  [raised=['learning:KeyError'] missing=['init', 'menu_overview_setup', 'menu_comfort_hot_water', 'menu_savings_energy', 'menu_heating_building'",
+     "FAIL a#:pages_ok  [raised=[] missing=[] extra=[] not-save-or-menu=['learning:refused']]",
+     "FAIL a#:recovered  [last_update_success=False stuck=none-published-before]",
+     "FAIL a#:recovered  [last_update_success=True stuck=['button.heat_pump_optimizer_run_optimization', 'sensor.heat_pump_optimizer_indoor_temperature_optimizer']]",
+     "FAIL a#:register_once  [# registered after two entries; catalog #; extra=['clear_manual_plan__dup', 'diagnose_interval__dup', 'factory_reset__dup']; missing=[]]",
+     "FAIL a#:reload_loaded  [# of # reload(s) loaded (need #)]",
+     "FAIL a#:roster  [# registered, # in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_e",
+     "FAIL a#:roster_unchanged  [before=# after=# only_before=[] only_after=['sensor.b']]",
+     "FAIL a#:service_bounds  [# bound(s) rejected: [\"set_thermal_parameters: MultipleInvalid: value must be at least # for dictionary value @ data['house_thermal_mas",
+     "FAIL a#:service_examples  [# example(s) rejected: [\"set_mode: MultipleInvalid: value must be one of ['auto', 'boost', 'comfort', 'economy', 'off'] for dictionar",
+     "FAIL a#:unavailable  [# still published: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]",
+     "FAIL a#:unavailable  [# still published: []]",
+     "FAIL and it asks whether or not the window posted a review, with the body and comment reads as the ledger's null control (##)  [empty window: {'error': 'no gith",
+     "FAIL hb:changed_save  [max gap # ms over # tick(s), bound # ms; # dump(s); reloaded=False (want True)]",
+     "FAIL hb:changed_save  [max gap # ms over # tick(s), bound # ms; # dump(s); reloaded=True (want False)]",
+     "FAIL hb:changed_save  [max gap # ms over # tick(s), bound # ms; # dump(s); reloaded=True (want True); raised KeyError: x]",
+     "FAIL hb:changed_save  [max gap # ms over # tick(s), bound # ms; # dump(s); reloaded=True (want True)]",
+     "FAIL hb:positive_control  [a # ms spin read as # ms; dump names the spin: False; sampler rc=# names it: False; try # of # (at most #)]",
+     "FAIL hb:positive_control  [a # ms spin read as # ms; dump names the spin: True; sampler rc=# names it: False; try # of # (at most #)]",
+     "FAIL hb:positive_control  [a # ms spin read as # ms; dump names the spin: True; sampler rc=# names it: True; try # of # (at most #)]",
+     "FAIL pub:before_extra_solve  [plans held: []]",
+     "FAIL pub:before_extra_solve  [plans held: [{'plan': #, 'wait': #, 'started': ['extra']}]]",
+     "FAIL pub:before_next_solve  [plans held: []]",
+     "FAIL pub:before_next_solve  [plans held: [{'plan': #, 'wait': None, 'started': ['solve', 'solve']}, {'plan': #, 'wait': None, 'started': ['solve']}]]",
+     "FAIL pub:exercised  [# main solves finished, # requests during one, # extra solves; both arms took # s]",
+     "FAIL pub:in_time  [bound # s, solver slowed by # s; over it: []; all: []]",
+     "FAIL pub:in_time  [bound # s, solver slowed by # s; over it: [{'plan': #, 'wait': #, 'started': ['extra']}]; all: [#, #, #]]",
+     "FAIL pub:in_time  [bound # s, solver slowed by # s; over it: [{'plan': #, 'wait': #, 'started': []}, {'plan': #, 'wait': #, 'started': []}, {'plan': #, 'wait': ",
+     "FAIL pub:in_time  [bound # s, solver slowed by # s; over it: [{'plan': #, 'wait': None, 'started': ['solve', 'solve']}, {'plan': #, 'wait': None, 'started': ['s",
+     "FAIL pub:quiet  [no request, no extra solve: []]",
+     "FAIL pub:quiet  [no request, no extra solve: [{'plan': #, 'wait': #, 'started': []}]]",
+     "FAIL the CI ratchet refuses a non-finite, mistyped or unknown budget row  [committed table: [] (the null control)]",
+     "FAIL the window reader asks the reviews endpoint and joins what it answers into its map (##)  [ledger has a reviews request=False; fetchWindow returned {'error'",
+     "Traceback (most recent call last):"
+    ],
+    "tail": "is integration does not read (legacy_probe_entity)\nreading the recorder: SQLite database /tmp/tmpbtz91wr0/home-assistant_v2.db\nreading the recorder: SQLite database /tmp/tmpb0qb9ozk/home-assistant_v2.db\nAccuracy store: ignoring non-list 'samples' field (str); the other learned fields are unaffected\n",
+    "summary": [
+     "release_speed self-test: 13 passed, 0 failed",
+     "ok   release_speed: its self-test passes",
+     "ok   the case runner's self-test passes: spans match the R.section count, a span-wise run equals the script's own output, the recorder sees reads no code runs a"
+    ]
+   }
+  }
  }
 }
