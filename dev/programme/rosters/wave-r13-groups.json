@@ -5907,7 +5907,7 @@
    "brief": "tvofi, 2027-01-01: \"Yes, build the simpler form\". The fix reviewer lists from the diff what a change alters for a reader, searches the documents for it and names every sentence it makes false; user text is corrected in the same pull request, developer text is a note with its carry. The verdict carries one Docs line and the seat bus refuses a product or tool verdict without it. No matrix, no tags, no new required check. Once a round a blind replay of 21 known merges: the step stays while readers find at least 7 of 25 sentences.",
    "carry": [],
    "resume": {
-    "stage": "in-progress",
+    "stage": "in-review",
     "branch": "handoff-wip/r13-docs-change-first",
     "commit": "",
     "last_step": "",
