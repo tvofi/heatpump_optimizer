@@ -7,8 +7,9 @@ RUN: $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/prepr_group.py --
 import json, os, subprocess, sys, time
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
 import inventory as inv
-c = os.path.join(sys.argv[sys.argv.index('--clones') + 1], 'w3'); out = os.path.join(H, 'results_orphans.jsonl')
+c = os.path.join(sys.argv[sys.argv.index('--clones') + 1], sys.argv[sys.argv.index('--worker') + 1] if '--worker' in sys.argv else 'w3'); out = os.path.join(H, 'results_orphans.jsonl')
 todo = [['tools/audit/repo_root.mjs', 'tools/audit/repo_root.sh', 'tools/policy/brief_lint.mjs', 'tools/pr/hunks.py', 'tools/pr/lang_subsets.py', 'tools/pr/preflight.sh']]
+if '--group' in sys.argv: todo = [sys.argv[sys.argv.index('--group') + 1].split(',')]
 have = {json.loads(l)['cell'] for l in open(out)}
 if 'base @ step:prepr' not in have: open(out, 'a').write(json.dumps(dict(cell='base @ step:prepr', rc=0, sec=3460, fails=[], tail='', note='results_null.jsonl, tools/pr/prepr.sh')) + '\n')
 while todo:
