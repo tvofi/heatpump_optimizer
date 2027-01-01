@@ -1,0 +1,193 @@
+{"k": "null", "f": "tools/audit/seat/agy_capacity_sample.py", "rc": 0, "s": 0.3, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/agy_cloud_health.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/agy_dispatch_brief.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/agy_cloud_admin_merge.py", "rc": 0, "s": 0.7, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/bare_array.py", "rc": 0, "s": 0.3, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/agy_sync_from_claude.py", "rc": 0, "s": 0.6, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/agy_cloud_dispatch.py", "rc": 0, "s": 1.7, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/batch_build.py", "rc": 0, "s": 8.4, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/bottleneck_check.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/carry_fold.py", "rc": 0, "s": 0.3, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/beatd.py", "rc": "TIMEOUT", "s": 15.1, "tail": "first exits 0\nok   (2) SIGTERM stops the beat and TERMs its job: rc 0, PASS rc=-15, STOP\nok   (2) null: the job was running when the beat got SIGTERM\n"}
+{"k": "null", "f": "tools/audit/seat/ci_critpath.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/beat_jobs.py", "rc": "TIMEOUT", "s": 15.7, "tail": "LE, never written\n  ok   mutant scorecard_sweep_dropped killed by: scorecard: an overlay's sweep_record is handed on (null: none leaves the flag out)\n"}
+{"k": "null", "f": "tools/audit/seat/ci_pause.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/ci_priority.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/ci_rerun.py", "rc": 0, "s": 0.1, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/ci_probe.py", "rc": 0, "s": 2.1, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/cloud_dispatch.py", "rc": 1, "s": 1.0, "tail": "    raise Refusal(f\"publish refused ({ref}): {'; '.join(held)}\")\nRefusal: publish refused (dispatch/fixer-r10-x): CONTENT account-name PAYLOAD.json 1\n"}
+{"k": "null", "f": "tools/audit/seat/closeout.py", "rc": 0, "s": 2.9, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/content_guard.py", "rc": 0, "s": 3.8, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/daemonize.py", "rc": 0, "s": 0.3, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/features_block.py", "rc": 0, "s": 0.3, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/churn_guard.py", "rc": "TIMEOUT", "s": 15.1, "tail": "sion: the reminder bucket re-emits with remind=1\n  ok   mutant unreadable_partial killed by: UNREADABLE: gh rc 1 is exactly one line, rc 2, no memory\n"}
+{"k": "null", "f": "tools/audit/seat/flow_metrics.py", "rc": 0, "s": 1.9, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/gantt_drift.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/finder_overlap.py", "rc": 0, "s": 4.5, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/gh_read_run.py", "rc": 0, "s": 0.1, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/handover_prompt.py", "rc": 0, "s": 0.3, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/head_ready.py", "rc": 0, "s": 0.1, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/corpus_mirror.py", "rc": "TIMEOUT", "s": 15.1, "tail": "d with the items')\nok   mutant killed: floor before a query (by 'sleeps until resetAt')\nok   mutant killed: expected cost (by 'sleeps until resetAt')\n"}
+{"k": "null", "f": "tools/audit/seat/gh_calls.py", "rc": 0, "s": 8.4, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/ledger.py", "rc": 0, "s": 5.5, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/hooks_setup.py", "rc": "TIMEOUT", "s": 15.1, "tail": "iveness UserPromptSubmit\nhooks_setup: added seat-interpreter SessionStart\nhooks_setup: added git-identity SessionStart\nhooks_setup: nothing to change\n"}
+{"k": "null", "f": "tools/audit/seat/moved_paths.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/mutant_router.py", "rc": 0, "s": 0.4, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/loop_ledger.py", "rc": "TIMEOUT", "s": 15.1, "tail": "by 'reds: a job that did not fail at the red attempt')\nok    mutant killed: prelude and gate owed (by 'reds: a failed prelude is a required failure')\n"}
+{"k": "null", "f": "tools/audit/seat/offline_spy.py", "rc": 0, "s": 0.5, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/open_driver.py", "rc": 0, "s": 1.4, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/merge_train.py", "rc": "TIMEOUT", "s": 15.1, "tail": "irst TERM in batch 1's closing release stops the train: no second batch, exit 143\n  ok     and the hold DELETE is issued before the stop is delivered\n"}
+{"k": "null", "f": "tools/audit/seat/origin_scan.py", "rc": 0, "s": 1.5, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/mutant_run.py", "rc": "TIMEOUT", "s": 15.1, "tail": "   forkcap: an endless-style chain past a cap of 32 is FORKCAP, within seconds, never KILLED\n  ok   forkcap: no process of the capped session is left\n"}
+{"k": "null", "f": "tools/audit/seat/owed_unactioned.py", "rc": 0, "s": 0.1, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/owed_watch.py", "rc": 0, "s": 0.6, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/orchestrator_tick.py", "rc": 0, "s": 12.1, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/plan_audit.py", "rc": 0, "s": 0.3, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/outside_intake.py", "rc": 0, "s": 8.6, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/plan_page.py", "rc": 0, "s": 1.4, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/plan_table.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/plan_public.py", "rc": 0, "s": 0.9, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/policy_reread_check.py", "rc": 0, "s": 0.3, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/plant_recall.py", "rc": 0, "s": 2.8, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/pr_cap.py", "rc": 0, "s": 0.1, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/probe_bridge.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/proof_watch.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/prune_refs.py", "rc": 0, "s": 1.6, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/pulse.py", "rc": 0, "s": 0.9, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/queue_pre_flight.py", "rc": 0, "s": 0.3, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/r10_deeplink_mutants.py", "rc": 0, "s": 0.8, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/r10_ledger_mutants.py", "rc": 0, "s": 2.0, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/r10_mandate_guard_mutants.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/owner_only.py", "rc": "TIMEOUT", "s": 15.1, "tail": "denied')\nok   mutant killed: stat unanswered (by 'a stat the kernel refuses as denied')\nok   mutant killed: run unanswered (by 'with no git on PATH')\n"}
+{"k": "null", "f": "tools/audit/seat/r10_roster_sync_mutants.py", "rc": 0, "s": 0.6, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/r10_stamp_round_mutants.py", "rc": 0, "s": 0.4, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/record_beat.py", "rc": 0, "s": 0.1, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/record_row.py", "rc": 0, "s": 0.8, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/r10_roster_ops_mutants.py", "rc": 0, "s": 3.8, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/replay_draws.py", "rc": 0, "s": 0.1, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/resume_doc.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/postmerge.py", "rc": "TIMEOUT", "s": 15.1, "tail": " skipped green\n  ok   mutant nonreq_head_runs_unreadable_clean killed by: nonreq unreadable: failed head check-runs read is OWED, never skipped green\n"}
+{"k": "null", "f": "tools/audit/seat/review_carry.py", "rc": 0, "s": 4.6, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/review_packet.py", "rc": 0, "s": 4.8, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/review_strength.py", "rc": 0, "s": 5.9, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/ref_privacy.py", "rc": 1, "s": 12.8, "tail": "dded file name that names a home, rc 1\n  ok   --check refuses a line a later commit takes out again, rc 1\nref_privacy self-test: 175 checks, 1 failed\n"}
+{"k": "null", "f": "tools/audit/seat/roster_queue.py", "rc": 0, "s": 2.8, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/roster_lib.py", "rc": 0, "s": 3.8, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/roster_sync.py", "rc": 0, "s": 2.0, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/run_twins.py", "rc": 0, "s": 0.1, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/scorecard.py", "rc": 0, "s": 3.8, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/roster_edit.py", "rc": "TIMEOUT", "s": 15.5, "tail": " 0 error(s) across 1 file(s)\nlint gate: TOTAL: 0 error(s) from a fresh origin/main checkout\npushed mark-1 at 406977681d2b0507fe8e1a5fb66e806523c346ab\n"}
+{"k": "null", "f": "tools/audit/seat/seat_gen.py", "rc": 0, "s": 6.8, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/shell_hazard.py", "rc": 0, "s": 0.5, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/round_metrics.py", "rc": "TIMEOUT", "s": 15.1, "tail": " listing is of an older')\nok   mutant killed: runner window (by 'runner_s: job seconds')\nok   mutant killed: tokens class (by 'tokens: a seat class')\n"}
+{"k": "null", "f": "tools/audit/seat/survivor_list.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/sweep_driver.py", "rc": 0, "s": 0.1, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/sweep_gantt.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/sweep_render.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/tmp_paths.py", "rc": 0, "s": 0.4, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/session_yield.py", "rc": 0, "s": 9.7, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/toolchain.py", "rc": 0, "s": 1.0, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/topic_grammar.py", "rc": 0, "s": 0.1, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/verdict_audit.py", "rc": 0, "s": 0.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/state_docs.py", "rc": 0, "s": 14.2, "tail": ""}
+{"k": "null", "f": "tools/audit/seat/token_ledger.py", "rc": "TIMEOUT", "s": 15.1, "tail": "p/vd11-0oz3zop8/tmpz82ahqut/missing.git' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you h\n"}
+{"k": "EXIT", "f": "tools/audit/seat/resume_doc.py", "line": 127, "fn": "main", "rc": 0, "text": "return 2"}
+{"k": "READ", "f": "tools/audit/seat/toolchain.py", "line": 129, "fn": "behind", "rc": 1, "text": "raise Unreadable(f\"could not count {frm}..origin/{REF}: {out[-200:]}\")"}
+{"k": "READ", "f": "tools/audit/seat/toolchain.py", "line": 121, "fn": "behind", "rc": 1, "text": "raise absent()"}
+{"k": "EXIT", "f": "tools/audit/seat/proof_watch.py", "line": 458, "fn": "main", "rc": 1, "text": "return 2"}
+{"k": "ALL", "f": "tools/audit/seat/ci_probe.py", "line": 301, "fn": "do_dismiss_alert", "rc": 1, "text": "raise Refuse(f\"--reason must be one of {', '.join(DISMISS_REASONS)}\")"}
+{"k": "ALL", "f": "tools/audit/seat/content_guard.py", "line": 143, "fn": "on_main", "rc": 0, "text": "raise Unread(f\"git grep{where}\")"}
+{"k": "EXIT", "f": "tools/audit/seat/roster_queue.py", "line": 1815, "fn": "main", "rc": 0, "text": "return 2"}
+{"k": "ALL", "f": "tools/audit/seat/batch_build.py", "line": 127, "fn": "run", "rc": 1, "text": "raise Unavailable(f\"git {' '.join(args[:4])}: rc {r.returncode}: {r.stderr.strip()[:300]}\")"}
+{"k": "READ", "f": "tools/audit/seat/review_packet.py", "line": 172, "fn": "gh", "rc": 1, "text": "raise Unavailable(f\"gh api {path}: {(r.stderr or r.stdout).strip()[:200]}\")"}
+{"k": "ALL", "f": "tools/audit/seat/closeout.py", "line": 571, "fn": "run", "rc": 1, "text": "return 2"}
+{"k": "READ", "f": "tools/audit/seat/review_packet.py", "line": 637, "fn": "harness_source", "rc": 1, "text": "raise SystemExit(f\"review_packet: REFUSE independence: {harness} is not at the merge base, so it is not the fi"}
+{"k": "ALL", "f": "tools/audit/seat/ci_probe.py", "line": 281, "fn": "do_dismiss", "rc": 0, "text": "raise Refuse(f\"the message would publish this host: {why}\")"}
+{"k": "ALL", "f": "tools/audit/seat/batch_build.py", "line": 1142, "fn": "main", "rc": 1, "text": "return 2"}
+{"k": "EXIT", "f": "tools/audit/seat/plan_audit.py", "line": 1648, "fn": "main", "rc": 0, "text": "return 1 if result[\"failures\"] else 0"}
+{"k": "READ", "f": "tools/audit/seat/prune_refs.py", "line": 601, "fn": "remote_tags", "rc": 0, "text": "raise ApplyRefused(f\"cannot read the remote's tags: {r.stderr.strip()[:120]}\")"}
+{"k": "EXIT", "f": "tools/audit/seat/r10_ledger_mutants.py", "line": 210, "fn": "main", "rc": 0, "text": "return 1 if survivors else 0"}
+{"k": "ALL", "f": "tools/audit/seat/batch_build.py", "line": 805, "fn": "jobs", "rc": 1, "text": "raise Unavailable(f\"tools/ci/shards.py plan: {r.stderr.strip()[-300:] or 'no plan'}\")"}
+{"k": "ALL", "f": "tools/audit/seat/orchestrator_tick.py", "line": 1829, "fn": "_dispatch_age", "rc": 0, "text": "raise ValueError(o)"}
+{"k": "READ", "f": "tools/audit/seat/roster_sync.py", "line": 686, "fn": "target", "rc": 0, "text": "raise Refuse(str(e))"}
+{"k": "ALL", "f": "tools/audit/seat/agy_cloud_dispatch.py", "line": 206, "fn": "build_service_request", "rc": 1, "text": "raise SystemExit("}
+{"k": "EXIT", "f": "tools/audit/seat/seat_gen.py", "line": 227, "fn": "main", "rc": 1, "text": "return 2"}
+{"k": "EXIT", "f": "tools/audit/seat/record_row.py", "line": 2086, "fn": "main", "rc": 0, "text": "return 2"}
+{"k": "EXIT", "f": "tools/audit/seat/plant_recall.py", "line": 229, "fn": "main", "rc": 0, "text": "return 2"}
+{"k": "ALL", "f": "tools/audit/seat/ledger.py", "line": 253, "fn": "dispositions", "rc": 1, "text": "raise Unreadable(f\"{DISP}: '{sha}' is not a sha\")"}
+{"k": "ALL", "f": "tools/audit/seat/agy_cloud_admin_merge.py", "line": 91, "fn": "fetch_main", "rc": 1, "text": "raise SystemExit(f\"agy_cloud_admin_merge: REFUSE could not fetch main: {err.strip()}\")"}
+{"k": "ALL", "f": "tools/audit/seat/agy_cloud_dispatch.py", "line": 958, "fn": "main", "rc": 0, "text": "return 2"}
+{"k": "ALL", "f": "tools/audit/seat/origin_scan.py", "line": 46, "fn": "git", "rc": 0, "text": "raise cg.Unread(f\"git {a[0]} rc={r.returncode}\")"}
+{"k": "ALL", "f": "tools/audit/seat/owed_watch.py", "line": 391, "fn": "main", "rc": 1, "text": "return 2"}
+{"k": "EXIT", "f": "tools/audit/seat/r10_ledger_mutants.py", "line": 201, "fn": "main", "rc": 0, "text": "return 2"}
+{"k": "ALL", "f": "tools/audit/seat/ci_priority.py", "line": 96, "fn": "load_setting", "rc": 1, "text": "raise SettingError(f\"{p}: unreadable: {e}\") from e"}
+{"k": "ALL", "f": "tools/audit/seat/owed_unactioned.py", "line": 155, "fn": "churn_keys", "rc": 1, "text": "raise Unreadable(f\"a churn line it cannot key: {line[:120]}\")"}
+{"k": "ALL", "f": "tools/audit/seat/agy_sync_from_claude.py", "line": 214, "fn": "compute_targets", "rc": 0, "text": "raise RuntimeError(f\"Cannot read {PLATFORM_REL} from {repo} ({ref})\")"}
+{"k": "EXIT", "f": "tools/audit/seat/tmp_paths.py", "line": 456, "fn": "main", "rc": 1, "text": "return 1 if bad or stale else 0"}
+{"k": "ALL", "f": "tools/audit/seat/agy_cloud_dispatch.py", "line": 183, "fn": "load_config", "rc": 0, "text": "raise SystemExit(f\"agy_cloud_dispatch: REFUSE malformed config {path}: {exc}\") from exc"}
+{"k": "EXIT", "f": "tools/audit/seat/r10_roster_ops_mutants.py", "line": 465, "fn": "main", "rc": 0, "text": "return 1 if survivors else 0"}
+{"k": "READ", "f": "tools/audit/seat/roster_sync.py", "line": 400, "fn": "issue_reader", "rc": 0, "text": "raise Refuse(f\"UNREADABLE {e}\")"}
+{"k": "ALL", "f": "tools/audit/seat/finder_overlap.py", "line": 668, "fn": "main", "rc": 0, "text": "return 1"}
+{"k": "EXIT", "f": "tools/audit/seat/plan_audit.py", "line": 1682, "fn": "main", "rc": 0, "text": "return 2"}
+{"k": "READ", "f": "tools/audit/seat/roster_queue.py", "line": 407, "fn": "_run_batch", "rc": 1, "text": "raise RuntimeError(f\"batch rc={rc}\")"}
+{"k": "READ", "f": "tools/audit/seat/roster_queue.py", "line": 558, "fn": "roster_at", "rc": 0, "text": "raise RuntimeError(f\"no {rel} at {ref}: {s.stderr.strip()[-120:]}\")"}
+{"k": "EXIT", "f": "tools/audit/seat/prune_refs.py", "line": 1801, "fn": "main", "rc": 0, "text": "return 2"}
+{"k": "READ", "f": "tools/audit/seat/toolchain.py", "line": 225, "fn": "promote", "rc": 0, "text": "raise Refused(f\"origin refused the push of {new[:12]} to {REF} (only {PUSHERS} may move it,\""}
+{"k": "ALL", "f": "tools/audit/seat/finder_overlap.py", "line": 646, "fn": "main", "rc": 1, "text": "return 1"}
+{"k": "EXIT", "f": "tools/audit/seat/toolchain.py", "line": 273, "fn": "main", "rc": 1, "text": "return 1"}
+{"k": "EXIT", "f": "tools/audit/seat/prune_refs.py", "line": 1771, "fn": "main", "rc": 1, "text": "return 2"}
+{"k": "EXIT", "f": "tools/audit/seat/tmp_paths.py", "line": 442, "fn": "main", "rc": 0, "text": "return 2"}
+{"k": "READ", "f": "tools/audit/seat/roster_lib.py", "line": 140, "fn": "read_durations", "rc": 1, "text": "raise SchemaError(f\"{DURATIONS} under {Path(root).resolve()} is \""}
+{"k": "READ", "f": "tools/audit/seat/roster_sync.py", "line": 733, "fn": "sync", "rc": 1, "text": "raise Refuse(f\"the carry cut-over is unreadable: {e}\")"}
+{"k": "ALL", "f": "tools/audit/seat/ci_probe.py", "line": 207, "fn": "do_push", "rc": 1, "text": "raise Refuse(f\"could not read the commits the push publishes ({e})\")"}
+{"k": "EXIT", "f": "tools/audit/seat/policy_reread_check.py", "line": 370, "fn": "main", "rc": 0, "text": "return 0 if ok else 1"}
+{"k": "ALL", "f": "tools/audit/seat/agy_cloud_admin_merge.py", "line": 370, "fn": "run_admin_merge", "rc": 0, "text": "raise RuntimeError(f\"gh pr ready #{pr} failed: {err_rdy.strip()}\")"}
+{"k": "ALL", "f": "tools/audit/seat/batch_build.py", "line": 173, "fn": "blobs", "rc": 1, "text": "raise Unavailable(f\"git cat-file --batch: {r.stderr.decode(errors='replace')[:300]}\")"}
+{"k": "READ", "f": "tools/audit/seat/roster_queue.py", "line": 508, "fn": "heal_clone", "rc": 0, "text": "raise RuntimeError(f\"lint clone self-heal failed: {r.stderr.strip()[-200:]}\")"}
+{"k": "READ", "f": "tools/audit/seat/review_packet.py", "line": 176, "fn": "gh", "rc": 0, "text": "raise Unavailable(f\"gh api {path}: not JSON\")"}
+{"k": "READ", "f": "tools/audit/seat/state_docs.py", "line": 186, "fn": "generate", "rc": 0, "text": "raise Refuse(f\"{script.name} failed rc {r.returncode}: \""}
+{"k": "EXIT", "f": "tools/audit/seat/r10_deeplink_mutants.py", "line": 844, "fn": "main", "rc": 1, "text": "return 2"}
+{"k": "EXIT", "f": "tools/audit/seat/r10_roster_ops_mutants.py", "line": 437, "fn": "main", "rc": 0, "text": "return 2"}
+{"k": "ALL", "f": "tools/audit/seat/ci_probe.py", "line": 137, "fn": "__init__", "rc": 1, "text": "raise Refuse(f\"--repo {REPO} is required, spelled out; got '{repo}'\")"}
+{"k": "READ", "f": "tools/audit/seat/roster_sync.py", "line": 719, "fn": "sync", "rc": 0, "text": "raise Refuse(str(e))         # escape and kill a beat's loop"}
+{"k": "READ", "f": "tools/audit/seat/review_packet.py", "line": 841, "fn": "class_ratchet_at", "rc": 0, "text": "raise Unavailable(f\"cannot export {head} for class_ratchet: {e}\")"}
+{"k": "READ", "f": "tools/audit/seat/roster_lib.py", "line": 508, "fn": "round_literal_defaults", "rc": 0, "text": "raise RuntimeError(f\"cannot list tools/ at {ref}: {ls.stderr.strip()[:200]}\")"}
+{"k": "EXIT", "f": "tools/audit/seat/roster_queue.py", "line": 1838, "fn": "main", "rc": 0, "text": "return 0 if ok else 1"}
+{"k": "EXIT", "f": "tools/audit/seat/session_yield.py", "line": 1209, "fn": "main", "rc": 1, "text": "return 2"}
+{"k": "READ", "f": "tools/audit/seat/review_strength.py", "line": 179, "fn": "verdict_aliases", "rc": 0, "text": "raise SystemExit(f\"review_strength: policy_lint --verdict-aliases failed (rc {proc.returncode}): {(proc.stderr"}
+{"k": "ALL", "f": "tools/audit/seat/agy_cloud_dispatch.py", "line": 194, "fn": "require_cloud_config", "rc": 1, "text": "raise SystemExit("}
+{"k": "READ", "f": "tools/audit/seat/review_packet.py", "line": 591, "fn": "previous_verdict", "rc": 0, "text": "raise Unavailable(f\"git ls-remote verdict/{pr} probe/rev-{pr}-*: {r.stderr.strip()[:200]}\")"}
+{"k": "READ", "f": "tools/audit/seat/resume_doc.py", "line": 54, "fn": "gh_open_prs", "rc": 0, "text": "raise RuntimeError(f\"gh pr list failed: {out.stderr.strip()[:200]}\")"}
+{"k": "ALL", "f": "tools/audit/seat/owed_unactioned.py", "line": 88, "fn": "utc", "rc": 0, "text": "raise ValueError(f\"{s}: no zone\")"}
+{"k": "ALL", "f": "tools/audit/seat/closeout.py", "line": 551, "fn": "run", "rc": 1, "text": "return 2"}
+{"k": "EXIT", "f": "tools/audit/seat/proof_watch.py", "line": 452, "fn": "main", "rc": 1, "text": "return 2"}
+{"k": "EXIT", "f": "tools/audit/seat/r10_stamp_round_mutants.py", "line": 157, "fn": "main", "rc": 0, "text": "return 1 if survivors else 0"}
+{"k": "EXIT", "f": "tools/audit/seat/r10_stamp_round_mutants.py", "line": 139, "fn": "main", "rc": 0, "text": "return 2"}
+{"k": "ALL", "f": "tools/audit/seat/closeout.py", "line": 558, "fn": "run", "rc": 1, "text": "return 2"}
+{"k": "READ", "f": "tools/audit/seat/review_packet.py", "line": 650, "fn": "run_harness", "rc": 0, "text": "raise Unavailable(f\"cannot export {rev} for the harness: {e}\")"}
+{"k": "READ", "f": "tools/audit/seat/roster_queue.py", "line": 104, "fn": "roster_rel", "rc": 0, "text": "raise RuntimeError(str(e)) from e"}
+{"k": "ALL", "f": "tools/audit/seat/owed_unactioned.py", "line": 166, "fn": "board", "rc": 1, "text": "raise Unreadable(\"no `BOARD measured from origin/main at <sha>, <UTC>` provenance line\")"}
+{"k": "ALL", "f": "tools/audit/seat/origin_scan.py", "line": 96, "fn": "scan", "rc": 1, "text": "return 2"}
+{"k": "ALL", "f": "tools/audit/seat/agy_cloud_admin_merge.py", "line": 292, "fn": "run_admin_merge", "rc": 1, "text": "raise SystemExit(f\"agy_cloud_admin_merge: REFUSE --head must be 40 lowercase hex chars, got {head!r}\")"}
+{"k": "ALL", "f": "tools/audit/seat/agy_cloud_dispatch.py", "line": 482, "fn": "_publish_queue_files", "rc": 0, "text": "raise SystemExit(\"agy_cloud_dispatch: REFUSE commit message contains host path\")"}
+{"k": "EXIT", "f": "tools/audit/seat/record_row.py", "line": 2150, "fn": "main", "rc": 0, "text": "return 2"}
+{"k": "READ", "f": "tools/audit/seat/roster_sync.py", "line": 152, "fn": "run", "rc": 0, "text": "raise Refuse(f\"{' '.join(cmd)} (in {cwd or '.'}) failed: \""}
+{"k": "ALL", "f": "tools/audit/seat/ledger.py", "line": 192, "fn": "_rows", "rc": 0, "text": "raise Unreadable(f\"{path.name}: a row of {len(bad)} fields, not {width}\")"}
+{"k": "EXIT", "f": "tools/audit/seat/roster_queue.py", "line": 1833, "fn": "main", "rc": 1, "text": "return 2"}
+{"k": "EXIT", "f": "tools/audit/seat/roster_queue.py", "line": 1795, "fn": "main", "rc": 0, "text": "return 2"}
+{"k": "READ", "f": "tools/audit/seat/state_docs.py", "line": 604, "fn": "main", "rc": 1, "text": "raise Refuse("}
+{"k": "READ", "f": "tools/audit/seat/plan_audit.py", "line": 850, "fn": "_replan", "rc": 0, "text": "raise SystemExit(f\"replan.py refused (rc={run.returncode}): \""}
+{"k": "EXIT", "f": "tools/audit/seat/r10_mandate_guard_mutants.py", "line": 135, "fn": "main", "rc": 0, "text": "return 0 if all(killed) else 1"}
+{"k": "ALL", "f": "tools/audit/seat/batch_build.py", "line": 692, "fn": "build", "rc": 1, "text": "return 3"}
+{"k": "ALL", "f": "tools/audit/seat/mutant_router.py", "line": 468, "fn": "_run_cli", "rc": 1, "text": "return 2"}
+{"k": "ALL", "f": "tools/audit/seat/ci_probe.py", "line": 304, "fn": "do_dismiss_alert", "rc": 1, "text": "raise Refuse(f\"the comment would publish this host: {why}\")"}
+{"k": "ALL", "f": "tools/audit/seat/batch_build.py", "line": 981, "fn": "plan_cmd", "rc": 1, "text": "return 1"}
+{"k": "EXIT", "f": "tools/audit/seat/review_packet.py", "line": 2324, "fn": "main", "rc": 0, "text": "return 2"}
+{"k": "ALL", "f": "tools/audit/seat/ci_critpath.py", "line": 102, "fn": "fill", "rc": 1, "text": "raise SystemExit(f\"ci_critpath: refused: run {rid} has not concluded, so its jobs would cache unfinished\")"}
+{"k": "ALL", "f": "tools/audit/seat/orchestrator_tick.py", "line": 1143, "fn": "last_opening", "rc": 0, "text": "raise ValueError(o.strip()[-100:])"}
+{"k": "READ", "f": "tools/audit/seat/proof_watch.py", "line": 280, "fn": "required_state", "rc": 0, "text": "raise Abort(f\"the merge stage is unreadable at {self.sha[:12]}: {e.step}: {e.why}; \""}
+{"k": "ALL", "f": "tools/audit/seat/ci_critpath.py", "line": 248, "fn": "analyse", "rc": 1, "text": "raise SystemExit(f\"ci_critpath: refused: {b} does not need {a} in run {run['id']}\")"}
+{"k": "READ", "f": "tools/audit/seat/roster_lib.py", "line": 313, "fn": "roster_path", "rc": 0, "text": "raise RosterNotFound(f\"cannot list {ROSTERS_DIR}/ at {ref} in \""}
+{"k": "EXIT", "f": "tools/audit/seat/roster_queue.py", "line": 1835, "fn": "main", "rc": 1, "text": "return 1 if (a.cmd == \"diff\" and lines) else 0"}
+{"k": "READ", "f": "tools/audit/seat/review_packet.py", "line": 687, "fn": "tool", "rc": 0, "text": "raise Unavailable(f\"cannot run {argv[0].rsplit('/', 1)[-1]}: {e}\")"}
+{"k": "READ", "f": "tools/audit/seat/state_docs.py", "line": 244, "fn": "remote_tip", "rc": 0, "text": "raise Refuse(f\"ls-remote origin {refspec} failed: \""}

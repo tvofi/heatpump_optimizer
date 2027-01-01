@@ -14,3 +14,7 @@ BARE wt_sync.sh named by: ['tools/audit/seat/ref_privacy.py']
 RESULT executables=143
 RESULT bare=13
 RESULT check_rc_unplanted=0
+RESULT planted_bare_passed=3 of 3
+RESULT check_rc_control_named_unstarted=1 (live control: must refuse)
+RESULT load1=3.84
+RESULT thread_factor=1.0

@@ -1,0 +1,283 @@
+tools/audit/seat/policy_reread_check.py	CONTROL	ok	0.2	python3 tools/audit/seat/policy_reread_check.py --self-test -> 0 policy_reread_check self-test: 33 checks, 0 failed
+tools/audit/seat/plan_table.py	CONTROL	ok	0.2	python3 tools/audit/seat/plan_table.py --self-test -> 0 plan_table self-test: 30 checks, 0 failed
+tools/audit/seat/pr_cap.py	CONTROL	ok	0.1	python3 tools/audit/seat/pr_cap.py --self-test -> 0 pr_cap self-test: 32 checks, 0 failed
+tools/audit/seat/plan_audit.py	CONTROL	ok	0.3	python3 tools/audit/seat/plan_audit.py --self-test -> 0 plan_audit self-test: 115 checks, 0 failed
+tools/audit/seat/proof_watch.py	CONTROL	ok	0.6	python3 tools/audit/seat/proof_watch.py --self-test -> 0 proof_watch self-test: 56 checks, 0 failed
+tools/audit/seat/r10_bash_kill_hook_drive.py	CONTROL	ok	0.5	python3 tools/audit/seat/r10_bash_kill_hook_drive.py -> 0 MUTANT M-pgrepkill killed=yes
+tools/audit/seat/run_twins.py	CONTROL	ok	0.0	python3 tools/audit/seat/run_twins.py --self-test -> 0 run_twins self-test: 4 checks, 0 failed
+tools/audit/seat/queue_pre_flight.py	CONTROL	ok	0.6	python3 tools/audit/seat/queue_pre_flight.py --self-test -> 0 queue_pre_flight self-test: 60 checks, 0 failed
+tools/audit/seat/resume_doc.py	CONTROL	ok	0.1	python3 tools/audit/seat/resume_doc.py --self-test -> 0 resume_doc self-test: 15 checks, 0 failed
+tools/audit/seat/selftest_wiring.py	CONTROL	ok	0.1	python3 tools/audit/seat/selftest_wiring.py --self-test -> 0 selftest_wiring self-test: 51 checks, 0 failed
+tools/audit/seat/sweep_driver.py	CONTROL	ok	0.1	python3 tools/audit/seat/sweep_driver.py --self-test -> 0 sweep_driver self-test: 20 checks, 0 failed
+tools/audit/seat/survivor_list.py	CONTROL	ok	0.1	python3 tools/audit/seat/survivor_list.py --self-test -> 0 survivor_list self-test: 21 checks, 0 failed
+tools/audit/seat/sweep_render.py	CONTROL	ok	0.1	python3 tools/audit/seat/sweep_render.py --self-test -> 0 sweep_render self-test: 39 checks, 0 failed
+tools/audit/seat/topic_grammar.py	CONTROL	ok	0.1	python3 tools/audit/seat/topic_grammar.py --self-test -> 0 topic_grammar self-test: ok
+tools/audit/seat/record_beat.py	CONTROL	ok	0.1	python3 tools/audit/seat/record_beat.py --self-test -> 0 record_beat self-test: 30 checks, 0 failed
+tools/audit/seat/tmp_paths.py	CONTROL	ok	0.3	python3 tools/audit/seat/tmp_paths.py --self-test -> 0 tmp_paths self-test: 65 checks, 0 failed
+tools/audit/seat/toolchain.py	CONTROL	ok	0.9	python3 tools/audit/seat/toolchain.py --self-test -> 0 toolchain self-test: 50 checks, 0 failed
+tools/audit/seat/run_twins.py	120:return:4821	SURVIVED	0.0	
+tools/audit/seat/run_twins.py	118:guard:4740	SURVIVED	0.0	
+tools/audit/seat/run_twins.py	40:append:1604	killed	0.1	1 KeyError: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' // Traceback (most recent call last): // KeyError: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+tools/audit/seat/run_twins.py	123:guard:4933	SURVIVED	0.0	
+tools/audit/seat/run_twins.py	125:return:4991	SURVIVED	0.0	
+tools/audit/seat/sweep_driver.py	73:raise:3268	killed	0.1	1 sweep_driver self-test: 20 checks, 1 failed // FAIL a poll under 60 s is refused
+tools/audit/seat/sweep_driver.py	85:raise:4027	SURVIVED	0.1	
+tools/audit/seat/sweep_driver.py	83:raise:3914	killed	0.1	1 RuntimeError: GET pulls/7: 403 // Traceback (most recent call last): // raise RuntimeError(f"GET {path}: {status}") // RuntimeError: GET pulls/7: 403
+tools/audit/seat/sweep_driver.py	91:raise:4208	SURVIVED	0.1	
+tools/audit/seat/sweep_driver.py	94:raise:4431	killed	0.1	1 sweep_driver self-test: 20 checks, 1 failed // FAIL below 20 % remaining nothing is listed
+tools/audit/seat/topic_grammar.py	129:append:7526	killed	0.1	1 topic_grammar self-test: FAILED // FAIL census: each colliding set once, at its shortest prefix; a held set with none lists nothing // FAIL census CLI: one line per colliding set and the count, rc 0; a free set counts 0 // topic_grammar self-test: FAILED
+tools/audit/seat/topic_grammar.py	406:status:22937	killed	0.1	1 topic_grammar self-test: FAILED // FAIL case-twins CLI: rc 1 and each twin on a collision, rc 0 and nothing when the name is free // topic_grammar self-test: FAILED
+tools/audit/seat/topic_grammar.py	418:return:23438	SURVIVED	0.1	
+tools/audit/seat/selftest_wiring.py	133:guard:6482	killed	0.1	1 AttributeError: 'NoneType' object has no attribute '_fields' // Traceback (most recent call last): // AttributeError: 'NoneType' object has no attribute '_fields'
+tools/audit/seat/selftest_wiring.py	204:guard:10032	SURVIVED	0.1	
+tools/audit/seat/selftest_wiring.py	209:guard:10197	killed	0.1	1 selftest_wiring self-test: 51 checks, 1 failed // FAIL a control after an interpreter's own argument is refused (rc=0)
+tools/audit/seat/selftest_wiring.py	289:status:13663	killed	0.1	1 selftest_wiring self-test: 51 checks, 17 failed // FAIL a dev/ self-test that a tool names, on no run line, is refused (rc=0) // FAIL a dev/ script on a run line without its self-test is refused (rc=0) // FAIL a dev/ self-test that code under a docstring names is a subject (rc=0) // FAIL a dev/ self-test that an unparsable file names is a subject (rc=0) // FAIL a named dev/ script that does not parse is refused, not passed over (rc=0) // FAIL a named dev/ script that declares the option is refused (rc=0) // FAIL a named dev/ shell script that tests for the word is refused (rc=0) // FAIL a control that nothing starts is refused (rc=0) // FAIL a control named only in a list is refused (rc=0)
+tools/audit/seat/selftest_wiring.py	482:return:25567	SURVIVED	0.1	
+tools/audit/seat/pr_cap.py	187:guard:8358	killed	0.1	1 TypeError: '<' not supported between instances of 'int' and 'NoneType' // Traceback (most recent call last): // TypeError: '<' not supported between instances of 'int' and 'NoneType'
+tools/audit/seat/pr_cap.py	189:guard:8452	killed	0.1	1 pr_cap self-test: 32 checks, 1 failed // FAIL --over-cap with an empty reason refuses
+tools/audit/seat/pr_cap.py	191:guard:8565	killed	0.1	1 AttributeError: 'NoneType' object has no attribute 'get' // Traceback (most recent call last): // AttributeError: 'NoneType' object has no attribute 'get'
+tools/audit/seat/pr_cap.py	259:guard:11853	killed	0.1	1 TypeError: 'NoneType' object is not subscriptable // Traceback (most recent call last): // TypeError: 'NoneType' object is not subscriptable
+tools/audit/seat/pr_cap.py	485:guard:24316	SURVIVED	0.1	
+tools/audit/seat/pr_cap.py	487:return:24409	SURVIVED	0.1	
+tools/audit/seat/pr_cap.py	505:return:25237	SURVIVED	0.1	
+tools/audit/seat/sweep_render.py	116:raise:5982	killed	0.1	1 sweep_render self-test: 38 checks, 1 failed // FAIL a repeated table row is refused
+tools/audit/seat/sweep_render.py	119:raise:6126	SURVIVED	0.1	
+tools/audit/seat/sweep_render.py	125:raise:6352	killed	0.1	1 sweep_render self-test: 38 checks, 1 failed // FAIL a missing end marker is refused
+tools/audit/seat/sweep_render.py	141:raise:7026	killed	0.1	1 sweep_render self-test: 37 checks, 2 failed // FAIL a boolean value is refused // FAIL a null value is refused
+tools/audit/seat/sweep_render.py	144:raise:7160	killed	0.1	1 sweep_render self-test: 38 checks, 1 failed // FAIL an empty value is refused as unfilled
+tools/audit/seat/sweep_render.py	146:raise:7245	killed	0.1	1 sweep_render self-test: 37 checks, 2 failed // FAIL a value holding {{ is refused (no second pass) // FAIL a value holding a newline is refused
+tools/audit/seat/sweep_render.py	159:raise:7695	SURVIVED	0.1	
+tools/audit/seat/sweep_render.py	161:raise:7847	killed	0.1	1 sweep_render self-test: 38 checks, 1 failed // FAIL a seat_alives entry that is not SEAT=FILE is refused
+tools/audit/seat/sweep_render.py	167:raise:8090	killed	0.1	1 sweep_render self-test: 38 checks, 1 failed // FAIL a non-object overlay is refused
+tools/audit/seat/sweep_render.py	173:raise:8370	killed	0.1	1 sweep_render self-test: 37 checks, 2 failed // FAIL an overlay key the table does not declare is refused as unknown // FAIL a sweep placeholder the table does not declare is refused as unknown
+tools/audit/seat/sweep_render.py	176:raise:8542	killed	0.1	1 sweep_render self-test: 38 checks, 1 failed // FAIL a declared placeholder the sweep never uses is refused
+tools/audit/seat/sweep_render.py	179:raise:8753	killed	0.1	1 sweep_render self-test: 38 checks, 1 failed // FAIL an omitted placeholder is refused as unfilled
+tools/audit/seat/sweep_render.py	183:raise:9010	killed	0.1	1 sweep_render self-test: 38 checks, 1 failed // FAIL a cited instrument that is not in the tree is refused
+tools/audit/seat/sweep_render.py	198:raise:9748	killed	0.1	1 sweep_render self-test: 37 checks, 2 failed // FAIL a home directory written in the template is refused // FAIL a home directory straddling template text and a value is refused
+tools/audit/seat/sweep_render.py	202:raise:9954	killed	0.1	1 sweep_render self-test: 38 checks, 1 failed // FAIL null control: step (2) without its -C is refused as git-cwd
+tools/audit/seat/sweep_render.py	357:return:20399	SURVIVED	0.1	
+tools/audit/seat/sweep_render.py	360:return:20502	SURVIVED	0.1	
+tools/audit/seat/resume_doc.py	54:raise:2229	SURVIVED	0.2	
+tools/audit/seat/resume_doc.py	127:return:5731	SURVIVED	0.1	
+tools/audit/seat/resume_doc.py	125:guard:5626	SURVIVED	0.2	
+tools/audit/seat/resume_doc.py	134:guard:6011	killed	0.1	1 FAIL budget refusal wrote nothing (got: ) // FAIL budget refusal rc (got: 0) // FAIL budget refusal wrote nothing (got: )
+tools/audit/seat/resume_doc.py	138:return:6233	killed	0.1	1 FAIL budget refusal rc (got: 0) // FAIL budget refusal rc (got: 0)
+tools/audit/seat/record_beat.py	103:raise:4327	SURVIVED	0.1	
+tools/audit/seat/record_beat.py	114:raise:4949	killed	0.1	1 record_beat self-test: 30 checks, 1 failed // FAIL owed: full sha (got: )
+tools/audit/seat/record_beat.py	105:raise:4492	killed	0.1	1 record_beat self-test: 30 checks, 1 failed // FAIL owed: not merged (got: )
+tools/audit/seat/record_beat.py	166:raise:7359	killed	0.1	1 record_beat self-test: 30 checks, 2 failed // FAIL a refused comment is owed (got: ) // FAIL null control: exit 1 with no record in the thread stays owed (got: )
+tools/audit/seat/survivor_list.py	91:raise:4173	killed	0.1	1 survivor_list self-test: 21 checks, 1 failed // FAIL check returns rc 2 for a missing evidence directory
+tools/audit/seat/survivor_list.py	95:return:4365	killed	0.1	1 survivor_list self-test: 21 checks, 1 failed // FAIL check returns rc 2 for a missing evidence directory
+tools/audit/seat/policy_reread_check.py	96:guard:3718	killed	0.1	1 AttributeError: 'str' object has no attribute 'get' // Traceback (most recent call last): // AttributeError: 'str' object has no attribute 'get'
+tools/audit/seat/survivor_list.py	103:return:4695	killed	0.1	1 survivor_list self-test: 21 checks, 1 failed // FAIL check reads nested evidence and returns rc 1
+tools/audit/seat/survivor_list.py	181:return:8944	SURVIVED	0.1	
+tools/audit/seat/policy_reread_check.py	170:guard:6572	killed	0.1	1 TypeError: '>' not supported between instances of 'NoneType' and 'datetime.datetime' // Traceback (most recent call last): // TypeError: '>' not supported between instances of 'NoneType' and 'datetime.datetime'
+tools/audit/seat/policy_reread_check.py	162:guard:6251	killed	0.2	1 policy_reread_check self-test: 25 checks, 8 failed // FAIL a non-JSON line naming compact_boundary is OWED // FAIL a compaction with an unreadable timestamp is OWED // FAIL an unreadable transcript is OWED // FAIL antigravity: non-JSON line naming checkpoint is OWED // FAIL antigravity: checkpoint with unreadable createdAt is OWED // FAIL --self-test --no-mutants skips in-process mutants // FAIL mutant antigravity_created_at killed by: antigravity checkpoint: stamp after createdAt is OK // FAIL mutant claude_summary_false_positive killed by: antigravity null: Claude summary and quoted checkpoint te
+tools/audit/seat/policy_reread_check.py	172:guard:6674	killed	0.2	1 policy_reread_check self-test: 31 checks, 2 failed // FAIL a stamp ahead of the clock is OWED // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/policy_reread_check.py	370:status:19085	SURVIVED	0.1	
+tools/audit/seat/plan_table.py	98:append:3922	killed	0.1	1 FAIL swimlane cell join (got: ) // FAIL swimlane cell join (got: )
+tools/audit/seat/plan_table.py	139:append:5814	killed	0.1	1 FAIL eta total (got: ) // FAIL eta total (got: )
+tools/audit/seat/plan_table.py	155:append:6513	SURVIVED	0.1	
+tools/audit/seat/plan_table.py	347:return:15698	SURVIVED	0.1	
+tools/audit/seat/plan_audit.py	94:raise:4742	killed	0.1	1 AttributeError: 'NoneType' object has no attribute 'end' // Traceback (most recent call last): // AttributeError: 'NoneType' object has no attribute 'end'
+tools/audit/seat/plan_audit.py	118:raise:5597	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL run_end_to_end refuses ARCHSCORE_ABLATE
+tools/audit/seat/plan_audit.py	153:append:7253	SURVIVED	0.3	
+tools/audit/seat/plan_audit.py	123:raise:5927	SURVIVED	0.3	
+tools/audit/seat/plan_audit.py	158:append:7510	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a planned move with no merged body is OWED ['UNEXPLAINED dS +1.0000: the end-to-end reading is +1.5000 an
+tools/audit/seat/plan_audit.py	172:append:8323	SURVIVED	0.2	
+tools/audit/seat/plan_audit.py	165:append:7877	killed	0.2	1 plan_audit self-test: 115 checks, 2 failed // FAIL a merged metric no planned move names is refused [] // FAIL and its flagged run exits non-zero on the same input the passing run exits 0
+tools/audit/seat/plan_audit.py	181:append:8866	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a merged group the plan never names is refused ['UNEXPLAINED dS +1.0000: the end-to-end reading is +2.500
+tools/audit/seat/plan_audit.py	185:append:9094	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a dS the moves do not account for is refused []
+tools/audit/seat/plan_audit.py	188:append:9355	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL an inadmissible end-to-end reading fails the round []
+tools/audit/seat/plan_audit.py	190:append:9491	killed	0.4	1 plan_audit self-test: 115 checks, 1 failed // FAIL a WORSENS end-to-end reading fails even with no named regression []
+tools/audit/seat/plan_audit.py	348:append:17338	SURVIVED	0.3	
+tools/audit/seat/plan_audit.py	231:raise:11298	SURVIVED	0.4	
+tools/audit/seat/plan_audit.py	350:append:17446	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a raised structure metric is a regression
+tools/audit/seat/plan_audit.py	354:append:17639	SURVIVED	0.4	
+tools/audit/seat/plan_audit.py	356:append:17746	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a raised gate-only tripwire is a regression
+tools/audit/seat/plan_audit.py	361:append:18011	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a removed card page is a holdout regression
+tools/audit/seat/plan_audit.py	364:append:18153	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a falling mutation kill rate is a regression
+tools/audit/seat/plan_audit.py	366:append:18297	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a rising change coupling is a regression
+tools/audit/seat/plan_audit.py	466:append:23135	killed	0.3	1 plan_audit self-test: 115 checks, 2 failed // FAIL a term entry that is not an object is refused by shape, once, not read key by key ['TERM escapes: no pred // FAIL an objective entry that is not an object is refused by shape and read no further
+tools/audit/seat/plan_audit.py	471:append:23385	killed	0.3	1 plan_audit self-test: 115 checks, 3 failed // FAIL an hours key authored in the block is refused (cost hidden) // FAIL and any other key outside the grammar is refused by name // FAIL the grammar reaches a term's and an edge's keys
+tools/audit/seat/plan_audit.py	489:return:24248	killed	0.3	1 plan_audit self-test: 115 checks, 13 failed // FAIL a plan with a sound objective block passes the P3 check (every arm's twin) ['RANK G1 declares 1, its keys // FAIL an unknown class id is refused; a known one makes the group rank 1 // FAIL the null control: a done group needs no rank // FAIL plan N+1 silent on a MISSED line of plan N is refused // FAIL and passes once it disposes the line; a first plan has no previous settlement // FAIL a card alone makes a group rank 1 (no examining pass owed) // FAIL a rank-1 `cards` id no register holds is refused by name ['RANK G1 declares 1, its keys make it 0', "UNKN // FAIL a rank-1 `escapes` id no register holds is refused by name ['RANK G1 declares 1, its keys make it 0', "UN // FAIL a rank-1 `classes` id no register holds is refused by name ['RANK G1 declares 1, its keys make it 0', 'UN
+tools/audit/seat/plan_audit.py	490:status:24261	killed	0.3	1 plan_audit self-test: 115 checks, 15 failed // FAIL a plan with a sound objective block passes the P3 check (every arm's twin) ['RANK G2 declares 2, its keys // FAIL a rank-2 group with no examining pass is refused (dS at unexamined's cost) // FAIL an unknown class id is refused; a known one makes the group rank 1 // FAIL the null control: a done group needs no rank // FAIL plan N+1 silent on a MISSED line of plan N is refused // FAIL and passes once it disposes the line; a first plan has no previous settlement // FAIL a card alone makes a group rank 1 (no examining pass owed) // FAIL a rank-1 `cards` id no register holds is refused by name ['RANK G2 declares 2, its keys make it 0', "UNKN // FAIL a rank-1 `escapes` id no register holds is refused by name ['RANK G2 declares 2, its keys make it 0', "UN
+tools/audit/seat/plan_audit.py	572:append:28089	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL projection A of another roster blob is refused (a stale pin)
+tools/audit/seat/plan_audit.py	575:append:28363	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a projection started at another instant than the pin is refused
+tools/audit/seat/plan_audit.py	579:append:28644	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a B that keeps an unreached rank-2 group is refused (the floor cost shrunk)
+tools/audit/seat/plan_audit.py	582:append:28868	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a B missing a group the floor keeps is refused
+tools/audit/seat/plan_audit.py	605:append:30004	killed	0.3	1 plan_audit self-test: 115 checks, 2 failed // FAIL a baseline path the plan chose is refused (#3703 review item 2) // FAIL a plan with no round is round 0: its baseline is round -1's record
+tools/audit/seat/plan_audit.py	607:append:30134	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a record of another round is refused
+tools/audit/seat/plan_audit.py	609:append:30296	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a record edited on the plan's branch, or at its tree, is refused; an absent one too
+tools/audit/seat/plan_audit.py	632:append:31531	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a verified bug deferred with no card is refused (lead_time bought)
+tools/audit/seat/plan_audit.py	638:append:31879	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a term objective.json does not name is refused, and a missing one too
+tools/audit/seat/plan_audit.py	642:append:32132	killed	0.2	1 plan_audit self-test: 115 checks, 1 failed // FAIL a hold predicted on a term NO-READ in the baseline is refused (free credit)
+tools/audit/seat/plan_audit.py	645:append:32394	killed	0.2	1 plan_audit self-test: 115 checks, 1 failed // FAIL and undecided with no builder is refused, while undecided with one passes (above)
+tools/audit/seat/plan_audit.py	647:append:32535	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a read term predicted with no basis is refused
+tools/audit/seat/plan_audit.py	649:append:32657	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a term objective.json does not name is refused, and a missing one too
+tools/audit/seat/plan_audit.py	653:append:32872	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a planned group with no objective entry is refused, and an entry for no group
+tools/audit/seat/plan_audit.py	655:append:32996	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a planned group with no objective entry is refused, and an entry for no group
+tools/audit/seat/plan_audit.py	662:append:33300	killed	0.2	1 plan_audit self-test: 115 checks, 1 failed // FAIL a group claiming an unregistered finding is refused (unexamined dressed as a fix)
+tools/audit/seat/plan_audit.py	664:append:33413	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL one finding closed by two groups is refused (lead_time and tokens counted twice)
+tools/audit/seat/plan_audit.py	670:append:33725	killed	0.3	1 plan_audit self-test: 115 checks, 4 failed // FAIL an unknown class id is refused; a known one makes the group rank 1 // FAIL a rank-1 `cards` id no register holds is refused by name [] // FAIL a rank-1 `escapes` id no register holds is refused by name [] // FAIL a rank-1 `classes` id no register holds is refused by name []
+tools/audit/seat/plan_audit.py	673:append:33878	killed	0.2	1 plan_audit self-test: 115 checks, 1 failed // FAIL a rank the keys contradict is refused both ways
+tools/audit/seat/plan_audit.py	675:append:34029	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a rank-2 group with no examining pass is refused (dS at unexamined's cost)
+tools/audit/seat/plan_audit.py	685:append:34691	killed	0.3	1 plan_audit self-test: 115 checks, 3 failed // FAIL a rank-1 group after a rank-2 group with no ADR edge is refused (dS first) // FAIL and an edge whose ADR no move carries is refused alike // FAIL the rank edge reads the whole `after` closure, not the first hop
+tools/audit/seat/plan_audit.py	689:append:34956	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL an open group projection A schedules and the plan never ranks is refused (dr2-g)
+tools/audit/seat/plan_audit.py	692:append:35142	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL a ranked done group is refused by name (#3703 review item 4)
+tools/audit/seat/plan_audit.py	696:append:35409	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL plan N+1 silent on a MISSED line of plan N is refused
+tools/audit/seat/plan_audit.py	850:raise:42776	SURVIVED	0.3	
+tools/audit/seat/plan_audit.py	867:raise:43687	SURVIVED	0.3	
+tools/audit/seat/plan_audit.py	920:return:46629	SURVIVED	0.2	
+tools/audit/seat/plan_audit.py	967:status:49208	SURVIVED	0.3	
+tools/audit/seat/plan_audit.py	1636:status:92346	SURVIVED	0.2	
+tools/audit/seat/plan_audit.py	1641:raise:92615	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL main ledger refuses when plan fork mismatches --fork
+tools/audit/seat/plan_audit.py	1648:status:93032	SURVIVED	0.2	
+tools/audit/seat/plan_audit.py	1670:return:94392	killed	0.3	1 plan_audit self-test: 115 checks, 1 failed // FAIL main compare refuses mismatched instrument
+tools/audit/seat/plan_audit.py	1680:status:94780	SURVIVED	0.3	
+tools/audit/seat/plan_audit.py	1682:return:94827	SURVIVED	0.3	
+tools/audit/seat/tmp_paths.py	221:append:14977	killed	0.4	1 tmp_paths self-test: 65 checks, 38 failed // FAIL a state dir under /private/tmp is refused // FAIL a fixed /tmp state name is refused // FAIL a home path is refused // FAIL an instrument run from ~ is refused // FAIL an instrument run from $HOME is refused // FAIL a decision record citing /private/tmp is refused // FAIL a decision record at its lifted home citing /private/tmp is refused // FAIL a workflow invoking a ~/ instrument is refused // FAIL the lease does not excuse another /tmp name on its line
+tools/audit/seat/tmp_paths.py	442:return:29469	SURVIVED	0.3	
+tools/audit/seat/tmp_paths.py	231:raise:15520	killed	0.4	1 tmp_paths self-test: 65 checks, 1 failed // FAIL a git grep that fails is refused with git's own words, never read as no hit
+tools/audit/seat/tmp_paths.py	456:status:30163	killed	0.4	1 tmp_paths self-test: 65 checks, 12 failed // FAIL --check refuses a plant in .github/workflows/x.yml, rc 1 // FAIL --check refuses a plant in docs/decisions/0001-x.md, rc 1 // FAIL --check refuses a plant in dev/governance/decisions/0001-x.md, rc 1 // FAIL --check refuses a plant in tools/x.py, rc 1 // FAIL --check refuses a plant in tests/x.sh, rc 1 // FAIL --check refuses a plant in .claude/x.mjs, rc 1 // FAIL --check refuses a plant in dev/audit/harnesses/x.py, rc 1 // FAIL --check refuses a plant in tools/audit/seat/shims/x, rc 1 // FAIL --check refuses a plant in .claude/settings.json, rc 1
+tools/audit/seat/r10_bash_kill_hook_drive.py	76:status:2930	SURVIVED	0.4	
+tools/audit/seat/r10_bash_kill_hook_drive.py	88:status:3553	SURVIVED	0.5	
+tools/audit/seat/queue_pre_flight.py	119:guard:6324	killed	0.5	1 queue_pre_flight self-test: 60 checks, 1 failed // FAIL a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal)
+tools/audit/seat/queue_pre_flight.py	129:guard:6730	SURVIVED	0.5	
+tools/audit/seat/queue_pre_flight.py	131:guard:6865	killed	0.5	1 queue_pre_flight self-test: 60 checks, 1 failed // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // FAIL a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal)
+tools/audit/seat/queue_pre_flight.py	134:guard:7017	SURVIVED	0.5	
+tools/audit/seat/queue_pre_flight.py	145:guard:7581	killed	0.5	1 queue_pre_flight self-test: 60 checks, 1 failed // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal) // FAIL a verdict that does not carry to the head PARKs with the carry line
+tools/audit/seat/queue_pre_flight.py	140:guard:7350	killed	0.6	1 queue_pre_flight self-test: 60 checks, 1 failed // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal) // FAIL a head whose tip is a GITHUB_TOKEN push PARKs for recarry
+tools/audit/seat/queue_pre_flight.py	152:guard:7983	killed	0.5	1 queue_pre_flight self-test: 60 checks, 1 failed // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal) // FAIL a merge base that cannot be read PARKS, named as the failure
+tools/audit/seat/queue_pre_flight.py	156:guard:8285	killed	0.5	1 queue_pre_flight self-test: 60 checks, 1 failed // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal) // FAIL a diff that cannot be read PARKS, named as the failure
+tools/audit/seat/queue_pre_flight.py	160:guard:8445	killed	0.5	1 queue_pre_flight self-test: 60 checks, 1 failed // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal) // FAIL a pull request with no dev/programme/delivery/7.md row PARKs, the train's row wording
+tools/audit/seat/queue_pre_flight.py	162:guard:8552	killed	0.5	1 queue_pre_flight self-test: 60 checks, 2 failed // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal) // FAIL a row left saying merged under an open pull request PARKs (R9-ROW-STALE) // FAIL a row with no status line PARKs
+tools/audit/seat/queue_pre_flight.py	165:guard:8707	killed	0.5	1 queue_pre_flight self-test: 60 checks, 4 failed // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal) // FAIL a branch held by another worktree PARKs with the holder's path // FAIL ... a dirty holder still PARKs under --free-holders // FAIL ... and one whose HEAD is not origin/<branch> still PARKs (unpushed work) // FAIL a worktree list that cannot be read PARKS, named as unreadable
+tools/audit/seat/queue_pre_flight.py	177:guard:9293	killed	0.5	1 queue_pre_flight self-test: 60 checks, 3 failed // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal) // FAIL a budget raise without the owner's review at its head PARKS, named as the raise with the gate's why // FAIL a budget raise whose mandate was revoked PARKS // FAIL a planted raise whose mandated approval sits at the head but whose body is deficient PARKS, naming both m
+tools/audit/seat/queue_pre_flight.py	179:guard:9356	killed	0.5	1 queue_pre_flight self-test: 60 checks, 5 failed // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal) // FAIL a body whose Friction finding names no destination PARKs on findings // FAIL ... and with `Carry:` to a done group PARKs, naming it // FAIL a verdict's non-blocking note with no destination PARKs on findings // FAIL comments that cannot be read PARK, fail-closed // FAIL P43: the destinations are read per pull request, with its head as the extra ref
+tools/audit/seat/queue_pre_flight.py	189:guard:9919	SURVIVED	0.5	
+tools/audit/seat/queue_pre_flight.py	192:guard:10094	killed	0.5	1 TypeError: 'NoneType' object is not iterable // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal) // Traceback (most recent call last): // TypeError: 'NoneType' object is not iterable
+tools/audit/seat/queue_pre_flight.py	219:guard:11700	SURVIVED	0.5	
+tools/audit/seat/queue_pre_flight.py	222:guard:11839	killed	0.5	1 AttributeError: 'NoneType' object has no attribute 'group' // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal) // Traceback (most recent call last): // AttributeError: 'NoneType' object has no attribute 'group'
+tools/audit/seat/queue_pre_flight.py	224:guard:11927	killed	0.6	1 queue_pre_flight self-test: 60 checks, 1 failed // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal) // FAIL a row left saying merged under an open pull request PARKs (R9-ROW-STALE)
+tools/audit/seat/queue_pre_flight.py	236:guard:12506	killed	0.6	1 queue_pre_flight self-test: 60 checks, 1 failed // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal) // FAIL a worktree list that cannot be read PARKS, named as unreadable
+tools/audit/seat/queue_pre_flight.py	245:guard:12941	killed	0.5	1 queue_pre_flight self-test: 60 checks, 3 failed // ok   a verdict that is not 40-hex is a FAIL, the train's queue wording // ok   a pull request that is not open is a FAIL // ok   an unreadable pull request is a FAIL // ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal) // FAIL a branch held by another worktree PARKs with the holder's path // FAIL ... a dirty holder still PARKs under --free-holders // FAIL ... and one whose HEAD is not origin/<branch> still PARKs (unpushed work)
+tools/audit/seat/queue_pre_flight.py	285:status:14775	SURVIVED	0.5	
+tools/audit/seat/proof_watch.py	226:raise:10845	SURVIVED	0.5	
+tools/audit/seat/proof_watch.py	233:raise:11166	SURVIVED	0.5	
+tools/audit/seat/proof_watch.py	240:raise:11523	SURVIVED	0.5	
+tools/audit/seat/proof_watch.py	266:raise:12886	SURVIVED	0.5	
+tools/audit/seat/proof_watch.py	280:raise:13779	SURVIVED	0.5	
+tools/audit/seat/proof_watch.py	293:raise:14503	killed	0.5	1 proof_watch self-test: 55 checks, 1 failed // FAIL (e) a refused verdict gate aborts (got 'no-abort', want 'abort')
+tools/audit/seat/proof_watch.py	299:raise:14768	SURVIVED	0.5	
+tools/audit/seat/proof_watch.py	312:raise:15454	killed	0.4	1 TypeError: 'NoneType' object is not subscriptable // Traceback (most recent call last): // TypeError: 'NoneType' object is not subscriptable
+tools/audit/seat/proof_watch.py	309:raise:15285	SURVIVED	0.5	
+tools/audit/seat/proof_watch.py	344:raise:17206	killed	0.5	1 proof_watch self-test: 55 checks, 1 failed // FAIL (e2) a gate-passing verdict with no evidence path aborts (got 'no-abort', want 'abort')
+tools/audit/seat/proof_watch.py	368:raise:18327	killed	0.5	1 proof_watch self-test: 55 checks, 1 failed // FAIL (j) a failed merge hand-off aborts (got 'no-abort', want 'abort')
+tools/audit/seat/proof_watch.py	358:raise:17841	killed	0.5	1 proof_watch self-test: 55 checks, 1 failed // FAIL (i) a second watcher on the same head aborts (got 'no-abort', want 'abort')
+tools/audit/seat/proof_watch.py	387:raise:19466	killed	0.5	1 proof_watch self-test: 56 checks, 1 failed // FAIL (d) a moved head aborts, naming both heads (got False, want True)
+tools/audit/seat/proof_watch.py	393:raise:19863	killed	0.5	1 proof_watch self-test: 53 checks, 2 failed // FAIL (b) a failing named check aborts (got 'no-abort', want 'abort') // FAIL (k) a skipped named check aborts (got 'no-abort', want 'abort')
+tools/audit/seat/proof_watch.py	403:raise:20483	killed	0.5	1 proof_watch self-test: 56 checks, 1 failed // FAIL (c) the clock's budget abort fired, not the poll-count fallback (got False, want True)
+tools/audit/seat/proof_watch.py	407:raise:20691	SURVIVED	0.5	
+tools/audit/seat/proof_watch.py	411:raise:20928	killed	0.5	1 proof_watch self-test: 55 checks, 1 failed // FAIL (h) an unmergeable pull request aborts (got 'no-abort', want 'abort')
+tools/audit/seat/proof_watch.py	448:return:23074	SURVIVED	0.5	
+tools/audit/seat/proof_watch.py	452:return:23254	killed	0.5	1 proof_watch self-test: 56 checks, 1 failed // FAIL --poll 59 is refused at --poll (got (0, True), want (2, True))
+tools/audit/seat/proof_watch.py	455:return:23433	killed	0.5	1 proof_watch self-test: 56 checks, 1 failed // FAIL --poll 60 is refused at --head (got (0, True), want (2, True))
+tools/audit/seat/proof_watch.py	458:return:23601	killed	0.5	1 proof_watch self-test: 56 checks, 1 failed // FAIL (a3) --mode owner without --mandate refuses at launch (got 0, want 2)
+tools/audit/seat/proof_watch.py	465:return:23872	SURVIVED	0.5	
+tools/audit/seat/toolchain.py	121:raise:5411	killed	0.9	1 toolchain self-test: 50 checks, 1 failed // FAIL behind --fetch: a ref absent on origin refuses the same way: got False, want True
+tools/audit/seat/toolchain.py	123:raise:5453	SURVIVED	0.9	
+tools/audit/seat/toolchain.py	129:raise:5851	killed	0.2	1 ValueError: invalid literal for int() with base 10: 'fatal: Invalid revision range 0000000000000000000000000000000000000000..refs/remotes/origin/toolchain/stabl // Traceback (most recent call last): // ValueError: invalid literal for int() with base 10: 'fatal: Invalid revision range 000000000000000000000000000
+tools/audit/seat/toolchain.py	125:raise:5597	killed	0.9	1 toolchain self-test: 50 checks, 3 failed // FAIL behind: an absent ref refuses with the init command, never a count against main: got False, want True // FAIL the verb prints the count and exits 0; an absent ref exits 1 and prints no count: got ((0, 0, 2), ['3', ' // FAIL behind --bound: an absent ref refuses with the init command, never a pass: got (2, False, ''), want (1, T
+tools/audit/seat/toolchain.py	151:raise:6881	killed	0.9	1 TypeError: 'NoneType' object is not iterable // Traceback (most recent call last): // TypeError: 'NoneType' object is not iterable
+tools/audit/seat/toolchain.py	160:raise:7324	killed	0.9	1 TypeError: 'NoneType' object is not iterable // Traceback (most recent call last): // TypeError: 'NoneType' object is not iterable
+tools/audit/seat/toolchain.py	187:raise:8508	SURVIVED	1.0	
+tools/audit/seat/toolchain.py	190:raise:8661	killed	1.0	1 toolchain self-test: 50 checks, 2 failed // FAIL promote: an absent ref refuses with the init command and pushes nothing: got (0, False, 'f0cf8c8f07a1b955 // FAIL promote --init creates the ref at the newest machinery-green main commit and reads it back: got ('Refused
+tools/audit/seat/toolchain.py	192:raise:8707	killed	1.0	1 toolchain self-test: 50 checks, 1 failed // FAIL promote --init while the ref exists refuses and leaves it: got (0, False, 'd785e61e94e7ef1d2166291964c85a
+tools/audit/seat/toolchain.py	195:raise:8902	SURVIVED	0.9	
+tools/audit/seat/toolchain.py	203:raise:9355	killed	1.0	1 toolchain self-test: 50 checks, 10 failed // FAIL a green run whose head descends from the ref and is not a commit of main refuses and leaves the ref: got  // FAIL null: two bad runs above a green third are not a hold: it promotes, exit 0: got ('Refused', '4da26c46f84a // FAIL promote <sha> refuses a commit not on main and leaves the ref: got (0, False, '4da26c46f84a7857170f392fb1 // FAIL promote <sha> refuses a commit behind the ref (not a fast-forward) and leaves the ref: got ('Refused', Tr // FAIL promote <sha> refuses a commit reading MACHINERY red and leaves the ref: got ('Refused', False, '4da26c46 // FAIL promote <sha> refuses a commit with no concluded push run (unread) and leaves the ref: got ('Refused', Fa // FAIL promote <sha> refuses a word that is no sha and leaves the ref: got ('Refused', False, '4da26c46f84a78571 // FAIL promote <sha> reads only a run at that commit, whatever the listing returns: got ('Refused', False, '4da2 // FAIL promote <sha> at the ref's own commit prints PROMOTE-CURRENT: got ('Refused', ['4da26c46f84a -> 31e18a38f
+tools/audit/seat/toolchain.py	205:raise:9493	killed	1.0	1 toolchain self-test: 50 checks, 2 failed // FAIL promote <sha> refuses a commit behind the ref (not a fast-forward) and leaves the ref: got ('Refused', Fa // FAIL a ref that left main is never moved: the walk's green commit is not a fast-forward of it: got ('Refused',
+tools/audit/seat/toolchain.py	214:raise:9941	killed	0.9	1 IndexError: list index out of range // FAIL promote <sha> refuses a commit reading MACHINERY red and leaves the ref: got (0, False, '015dbdc453bc2325 // Traceback (most recent call last): // IndexError: list index out of range
+tools/audit/seat/toolchain.py	225:raise:10556	SURVIVED	1.0	
+tools/audit/seat/toolchain.py	229:raise:10840	killed	1.0	1 toolchain self-test: 50 checks, 1 failed // FAIL a push that did not move the ref is refused by the read-back: got (0, False, '39c282b4bca7882c4877c0e700a
+tools/audit/seat/toolchain.py	234:return:11255	killed	1.1	1 toolchain self-test: 50 checks, 3 failed // FAIL the newest three concluded runs past the ref red or unread: PROMOTE-HELD, exit 3, the ref unmoved: got (0 // FAIL a green run older than three bad ones still promotes, and the hold is still reported: got (0, '69d0763adf // FAIL the walk stops at the ref: three bad runs past it are held, the run at it is never read: got (0, '69d0763
+tools/audit/seat/toolchain.py	266:status:12639	killed	1.0	1 toolchain self-test: 50 checks, 3 failed // FAIL behind --bound 0: a checkout under a seat-path promotion exits 1 with the STALE CHECKOUT line: got (0, 'S // FAIL behind --bound N: n = N passes silently, n = N + 1 refuses (the bound is a ceiling, not a floor): got ((0 // FAIL behind --bound --fetch reads a promotion from origin before judging; without --fetch it is unseen: got (0
+tools/audit/seat/toolchain.py	273:return:12943	killed	1.1	1 toolchain self-test: 50 checks, 2 failed // FAIL the verb prints the count and exits 0; an absent ref exits 1 and prints no count: got ((0, 0, 0), ['3', ' // FAIL behind --bound: an absent ref refuses with the init command, never a pass: got (0, True, ''), want (1, Tr
+tools/audit/seat/toolchain.py	276:return:13049	killed	1.1	1 toolchain self-test: 50 checks, 1 failed // FAIL the verb exits 2 on a failed read and names it: got (0, True), want (2, True)
+tools/audit/seat/proof_watch.py	398:raise:20222	killed	20.6	1 proof_watch self-test: 56 checks, 7 failed // FAIL (g) the red context is named (got False, want True) // FAIL (g5) part E inherited, today's table: aborts, cause red-inherited (got False, want True) // FAIL (g5) part E null: introduced, today's table: aborts, cause red-introduced (got False, want True) // FAIL (g5) part E null: introduced, the merge cell admitted: aborts, cause red-introduced (got False, want True // FAIL (g2) an older red gate suite: the red gate is named (got False, want True) // FAIL (g2) a RATE-LIMITED gate suite: the red gate is named (got False, want True) // FAIL (g4) null: past the bound, REQUIRED RED (got False, want True)
+RESULT killed=130 sites
+RESULT survived=60 sites
+RESULT control_red=0 instruments
+RESULT load1=2.96
+RESULT thread_factor=1.0
+tools/audit/seat/review_packet.py	CONTROL	ok	0.1	python3 $SEAT_TREE/dev/audit/rounds/round13/D11/s5/pins.py packet -> 0 pins: ok
+tools/audit/seat/roster_sync.py	CONTROL	ok	0.2	python3 $SEAT_TREE/dev/audit/rounds/round13/D11/s5/pins.py read -> 0 pins: ok
+tools/audit/seat/review_packet.py	2342:status:139209	killed	0.1	1 AssertionError: a refused head must exit 1 // Traceback (most recent call last): // AssertionError: a refused head must exit 1
+tools/audit/seat/roster_sync.py	152:raise:7839	killed	0.2	1 AssertionError: a failed command must refuse // Traceback (most recent call last): // AssertionError: a failed command must refuse
+tools/audit/seat/roster_sync.py	174:raise:8565	killed	0.2	1 UnboundLocalError: cannot access local variable 'number' where it is not associated with a value // Traceback (most recent call last): // UnboundLocalError: cannot access local variable 'number' where it is not associated with a value
+RESULT killed=3 sites
+RESULT survived=0 sites
+RESULT control_red=0 instruments
+RESULT load1=2.96
+RESULT thread_factor=1.0
+self-testing py tools 93 null green within 15 s 78 | left out: [('beatd.py', 'TIMEOUT'), ('beat_jobs.py', 'TIMEOUT'), ('cloud_dispatch.py', 1), ('churn_guard.py', 'TIMEOUT'), ('corpus_mirror.py', 'TIMEOUT'), ('hooks_setup.py', 'TIMEOUT'), ('loop_ledger.py', 'TIMEOUT'), ('merge_train.py', 'TIMEOUT'), ('mutant_run.py', 'TIMEOUT'), ('owner_only.py', 'TIMEOUT'), ('postmerge.py', 'TIMEOUT'), ('ref_privacy.py', 1), ('roster_edit.py', 'TIMEOUT'), ('round_metrics.py', 'TIMEOUT'), ('token_ledger.py', 'TIMEOUT')]
+RESULT ALL_survived=13 of 40 (universe 242 in 29 tools; worst tool dropped 10 of 35; timeouts 0; survivors whose tool any tests/*.py names 3)
+  SURVIVES ALL content_guard.py 143 on_main | raise Unread(f"git grep{where}")
+  SURVIVES ALL ci_probe.py 281 do_dismiss | raise Refuse(f"the message would publish this host: {why}")
+  SURVIVES ALL orchestrator_tick.py 1829 _dispatch_age | raise ValueError(o)
+  SURVIVES ALL agy_cloud_dispatch.py 958 main | return 2
+  SURVIVES ALL origin_scan.py 46 git | raise cg.Unread(f"git {a[0]} rc={r.returncode}")
+  SURVIVES ALL agy_sync_from_claude.py 214 compute_targets | raise RuntimeError(f"Cannot read {PLATFORM_REL} from {repo} ({ref})")
+  SURVIVES ALL agy_cloud_dispatch.py 183 load_config | raise SystemExit(f"agy_cloud_dispatch: REFUSE malformed config {path}: {exc}") from exc
+  SURVIVES ALL finder_overlap.py 668 main | return 1
+  SURVIVES ALL agy_cloud_admin_merge.py 370 run_admin_merge | raise RuntimeError(f"gh pr ready #{pr} failed: {err_rdy.strip()}")
+  SURVIVES ALL owed_unactioned.py 88 utc | raise ValueError(f"{s}: no zone")
+  SURVIVES ALL agy_cloud_dispatch.py 482 _publish_queue_files | raise SystemExit("agy_cloud_dispatch: REFUSE commit message contains host path")
+  SURVIVES ALL ledger.py 192 _rows | raise Unreadable(f"{path.name}: a row of {len(bad)} fields, not {width}")
+  SURVIVES ALL orchestrator_tick.py 1143 last_opening | raise ValueError(o.strip()[-100:])
+RESULT EXIT_survived=20 of 30 (universe 79 in 28 tools; worst tool dropped 17 of 25; timeouts 0; survivors whose tool any tests/*.py names 2)
+  SURVIVES EXIT resume_doc.py 127 main | return 2
+  SURVIVES EXIT roster_queue.py 1815 main | return 2
+  SURVIVES EXIT plan_audit.py 1648 main | return 1 if result["failures"] else 0
+  SURVIVES EXIT r10_ledger_mutants.py 210 main | return 1 if survivors else 0
+  SURVIVES EXIT record_row.py 2086 main | return 2
+  SURVIVES EXIT plant_recall.py 229 main | return 2
+  SURVIVES EXIT r10_ledger_mutants.py 201 main | return 2
+  SURVIVES EXIT r10_roster_ops_mutants.py 465 main | return 1 if survivors else 0
+  SURVIVES EXIT plan_audit.py 1682 main | return 2
+  SURVIVES EXIT prune_refs.py 1801 main | return 2
+  SURVIVES EXIT tmp_paths.py 442 main | return 2
+  SURVIVES EXIT policy_reread_check.py 370 main | return 0 if ok else 1
+  SURVIVES EXIT r10_roster_ops_mutants.py 437 main | return 2
+  SURVIVES EXIT roster_queue.py 1838 main | return 0 if ok else 1
+  SURVIVES EXIT r10_stamp_round_mutants.py 157 main | return 1 if survivors else 0
+  SURVIVES EXIT r10_stamp_round_mutants.py 139 main | return 2
+  SURVIVES EXIT record_row.py 2150 main | return 2
+  SURVIVES EXIT roster_queue.py 1795 main | return 2
+  SURVIVES EXIT r10_mandate_guard_mutants.py 135 main | return 0 if all(killed) else 1
+  SURVIVES EXIT review_packet.py 2324 main | return 2
+RESULT READ_survived=22 of 30 (universe 70 in 14 tools; worst tool dropped 17 of 23; timeouts 0; survivors whose tool any tests/*.py names 5)
+  SURVIVES READ prune_refs.py 601 remote_tags | raise ApplyRefused(f"cannot read the remote's tags: {r.stderr.strip()[:120]}")
+  SURVIVES READ roster_sync.py 686 target | raise Refuse(str(e))
+  SURVIVES READ roster_sync.py 400 issue_reader | raise Refuse(f"UNREADABLE {e}")
+  SURVIVES READ roster_queue.py 558 roster_at | raise RuntimeError(f"no {rel} at {ref}: {s.stderr.strip()[-120:]}")
+  SURVIVES READ toolchain.py 225 promote | raise Refused(f"origin refused the push of {new[:12]} to {REF} (only {PUSHERS} may move it,"
+  SURVIVES READ roster_queue.py 508 heal_clone | raise RuntimeError(f"lint clone self-heal failed: {r.stderr.strip()[-200:]}")
+  SURVIVES READ review_packet.py 176 gh | raise Unavailable(f"gh api {path}: not JSON")
+  SURVIVES READ state_docs.py 186 generate | raise Refuse(f"{script.name} failed rc {r.returncode}: "
+  SURVIVES READ roster_sync.py 719 sync | raise Refuse(str(e))         # escape and kill a beat's loop
+  SURVIVES READ review_packet.py 841 class_ratchet_at | raise Unavailable(f"cannot export {head} for class_ratchet: {e}")
+  SURVIVES READ roster_lib.py 508 round_literal_defaults | raise RuntimeError(f"cannot list tools/ at {ref}: {ls.stderr.strip()[:200]}")
+  SURVIVES READ review_strength.py 179 verdict_aliases | raise SystemExit(f"review_strength: policy_lint --verdict-aliases failed (rc {proc.returncode}): {(proc.stderr
+  SURVIVES READ review_packet.py 591 previous_verdict | raise Unavailable(f"git ls-remote verdict/{pr} probe/rev-{pr}-*: {r.stderr.strip()[:200]}")
+  SURVIVES READ resume_doc.py 54 gh_open_prs | raise RuntimeError(f"gh pr list failed: {out.stderr.strip()[:200]}")
+  SURVIVES READ review_packet.py 650 run_harness | raise Unavailable(f"cannot export {rev} for the harness: {e}")
+  SURVIVES READ roster_queue.py 104 roster_rel | raise RuntimeError(str(e)) from e
+  SURVIVES READ roster_sync.py 152 run | raise Refuse(f"{' '.join(cmd)} (in {cwd or '.'}) failed: "
+  SURVIVES READ plan_audit.py 850 _replan | raise SystemExit(f"replan.py refused (rc={run.returncode}): "
+  SURVIVES READ proof_watch.py 280 required_state | raise Abort(f"the merge stage is unreadable at {self.sha[:12]}: {e.step}: {e.why}; "
+  SURVIVES READ roster_lib.py 313 roster_path | raise RosterNotFound(f"cannot list {ROSTERS_DIR}/ at {ref} in "
+  SURVIVES READ review_packet.py 687 tool | raise Unavailable(f"cannot run {argv[0].rsplit('/', 1)[-1]}: {e}")
+  SURVIVES READ state_docs.py 244 remote_tip | raise Refuse(f"ls-remote origin {refspec} failed: "
+RESULT load1=3.14
+RESULT thread_factor=1.0
