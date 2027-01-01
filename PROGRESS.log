@@ -170,3 +170,4 @@
 1798821054 HB waits for done-never
 1798821116 HB alive
 1798821120 HB alive
+1798821122 HB load 6.25; fc running 37m lines=6 last=hassfest.yml unnoticed; s6 ended rc=0 lines=8 last=| D11-s6-06 | vacuous |  | 1 | by-hand | to_zero | 0 | moved | False | by-hand |; s7a ended rc=0 lines=6 last=| D11-s7-05 | unnoticed |  | 20 | by-hand | to_zero |  | by-hand |  | by-hand | ; s7c ended rc=0 lines=3 last=| D11-s7-03 | unnoticed |  | 19 | by-hand | down |  | by-hand |  | by-hand | 1.8
