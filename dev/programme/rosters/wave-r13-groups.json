@@ -11388,7 +11388,9 @@
    ],
    "adr": "ADR-R13-015",
    "design": "none",
-   "carry": [],
+   "carry": [
+    "From R13-SEVERITY-TEXT (head 5841b72fa8): the approved definition of severity also names steps outside that group. effect, reach and effect_size as fields of dev/audit/config/finding.schema.json; the finding report of audit-find.js; the votes and verdicts of audit-verify.js; and the check that computes the level from them. DEFINITION.md on probe/pre-t-study-r13-severity lists the edits. Build them before the finders of round 14 start. Control: the judged findings of round 13 get the levels of PLAN/source/RERATED.tsv."
+   ],
    "architect_note": "What round 14's finders count with: no unreachable cell in the universe, ledgers that agree with each other. The six ledgers of D12 and D16 are merged and read. `band_model_gap` is set to 0.2, as the owner accepted.",
    "brief": "What round 14's finders count with: no unreachable cell in the universe, ledgers that agree with each other. The six ledgers of D12 and D16 are merged and read. `band_model_gap` is set to 0.2, as the owner accepted."
   },
