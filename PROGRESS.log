@@ -12,3 +12,4 @@
 1798769614 HB alive
 1798769681 CKPT hand tags scored; control and write-time readers running snapshot 6b08d6a7d656
 1798769718 HB waits for cout1.json
+1798769866 CKPT precision and control scored; two reader tests left snapshot fe1997bd8437
