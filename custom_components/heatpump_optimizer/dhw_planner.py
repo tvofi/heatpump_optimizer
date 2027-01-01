@@ -29,7 +29,7 @@ from typing import Any, Callable, Iterator, NamedTuple, Protocol
 import numpy as np
 from scipy.optimize import linprog
 
-from . import pv, work
+from . import pv, solve_lead, work
 from .const import DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
     beside_series, ChargeRuns, forced_off_with, legionella_charge, legionella_off_mask,
@@ -237,6 +237,8 @@ class _DhwPlanContext:
     #: The space draw planned in the same step, kW, set only at a part-load
     #: derate: a charge is sized at both legs' level (``_beside_at`` reads it).
     beside_kw: np.ndarray | None = None
+    #: The most each step may be planned at, kW (``solve_lead.hot_water_top``); ``None`` with no step held.
+    top_kw: np.ndarray | None = None
 
     @property
     def c_dhw(self) -> float:
@@ -247,6 +249,10 @@ class _DhwPlanContext:
     def tank_decay(self) -> tuple[float, float]:
         """The store's per-step ``_tank_decay`` (share kept, standby gain), for a positive capacity."""
         return _tank_decay(self.store, self.dt)
+
+    def off_or_held(self, forced_off: np.ndarray | None) -> np.ndarray | None:
+        """``forced_off`` and the held steps: each keeps what the program books there, and no later stage tops it up."""
+        return with_placement_ban(forced_off, None if self.top_kw is None else np.isfinite(self.top_kw), self.n_steps)
 
     def coast(self, draw_rates: np.ndarray, i: int, temp: Any) -> Any:
         """The linear store one step on from ``temp`` with no charge: what it
@@ -910,7 +916,7 @@ class DhwPlanner:
         blocked: bool = False,
         off_steps: np.ndarray | None = None,
         wood_temps: np.ndarray | None = None,
-        placement_ban: np.ndarray | None = None,
+        placement_ban: np.ndarray | None = None, held_kw: np.ndarray | None = None,
     ) -> tuple[DhwPlan, np.ndarray]:
         """Build the DHW availability requirements and a cheapest-first plan.
 
@@ -931,7 +937,7 @@ class DhwPlanner:
         if self._beside_kw is None and (beside_kw := beside_series(derate, space_demand, h.n_steps)) is not None:
             return self.beside(beside_kw)._build_dhw_requirements(
                 h, p_max=p_max, space_demand=space_demand, run_caps=run_caps, blocked=blocked,
-                off_steps=off_steps, wood_temps=wood_temps, placement_ban=placement_ban)
+                off_steps=off_steps, wood_temps=wood_temps, placement_ban=placement_ban, held_kw=held_kw)
         initial_state = h.initial_state
         prices = h.prices
         outdoor_temps = h.outdoor_temps
@@ -1060,7 +1066,9 @@ class DhwPlanner:
             min_run_power=min_run_power,
             max_lead_steps=max_lead_steps,
             beside_kw=self._beside_kw,
+            top_kw=solve_lead.hot_water_top(held_kw, n_steps),
         )
+        kept = ctx.off_or_held(forced_off)
 
         # Stage 1: a linear program over the whole horizon finds the truly
         # cheapest feasible allocation. Stage 2 repairs whatever the linear
@@ -1084,7 +1092,7 @@ class DhwPlanner:
             draw_rates=draw_rates,
             max_temp=max_temp,
             initial_plan=seed,
-            forced_off=forced_off,
+            forced_off=kept,
         )
 
         schedule = self._apply_dhw_min_run(
@@ -1109,7 +1117,7 @@ class DhwPlanner:
             draw_rates=draw_rates,
             max_temp=max_temp,
             initial_plan=schedule,
-            forced_off=forced_off,
+            forced_off=kept,
         )
 
         # The tank's rating is physics, not preference, so it is enforced after
@@ -1132,7 +1140,7 @@ class DhwPlanner:
             draw_rates=draw_rates,
             requirement=requirement,
             max_temp=max_temp,
-            forced_off=forced_off,
+            forced_off=kept,
         ), running)
         schedule = ship_charges(self, schedule, tank, (requirement, max_temp), forced_off, start_below, space_demand, running)
         # Not re-clamped here: the repair clamps inside its own loop, sizing its room on the END of a
@@ -1337,9 +1345,10 @@ class DhwPlanner:
         n_extra = n_steps if headroom is not None else 0
 
         best: np.ndarray | None = None
+        most = p_dhw_max if ctx.top_kw is None else np.minimum(ctx.top_kw, p_dhw_max)
         beside = 0.0 if self._beside_kw is None else self._beside_kw
         for _ in range(2):
-            energy_max = np.maximum(dhw_heat_kw(params, cop, reads(cop_temps), p_dhw_max, p_dhw_max + beside) * dt, 1e-9)
+            energy_max = np.maximum(dhw_heat_kw(params, cop, reads(cop_temps), most, most + beside) * dt, 1e-9)
             # Shortfall slack keeps the program feasible when the requirement
             # simply cannot be met (cold start, undersized pump). The variable
             # is derated heat per COP, so ``g`` maps a draw to it, beside space.
@@ -1374,19 +1383,8 @@ class DhwPlanner:
                 a_ub = np.hstack([a_ub, extra])
             b_ub = np.concatenate(b_parts)
 
-            bounds = (
-                [
-                    (
-                        0.0,
-                        0.0
-                        if forced_off is not None and forced_off[j]
-                        else float(energy_max[j]),
-                    )
-                    for j in range(n_steps)
-                ]
-                + [(0.0, None)] * n_steps
-                + [(0.0, None)] * n_extra
-            )
+            usable = energy_max if forced_off is None else np.where(forced_off, 0.0, energy_max)
+            bounds = [(0.0, float(most_kwh)) for most_kwh in usable] + [(0.0, None)] * (n_steps + n_extra)
 
             work.current().charge(n_steps)  # about what the call takes; it is never cut short: half a program has no plan
             try:

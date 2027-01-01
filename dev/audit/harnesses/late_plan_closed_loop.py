@@ -12,7 +12,8 @@ Each row is one solve time and one phase (minutes past the quarter of the cycle 
 first sees the cold tank): the tank an hour into the window and at its end, °C, the
 minutes of the window it spent under ``WARM_C``, then over the evening the kWh of hot
 water and of heating a plan booked in steps that were over when it landed and that the
-plan before it did not run. Null control: ``--solve 0.3`` loses nothing and reads the same at the base.
+plan before it did not run, and how often hot water started in the window.
+``--fuse-a`` caps the pump under the main fuse. Null control: ``--solve 0.3`` loses nothing and reads the same at the base.
 
     PYTHONPATH=tests/hastub:custom_components:tests \\
         python3 dev/audit/harnesses/late_plan_closed_loop.py [--solve 0.3 4 8 14 21] [--phase 0 5 10]
@@ -43,7 +44,7 @@ from homeassistant.util import dt as dt_util
 from plants import _R9F13_NOW, _r9f13_inline, _r9f13_make
 from heatpump_optimizer import coordinator as cm, solve_gate
 from heatpump_optimizer.plan_step import plan_step_index
-from heatpump_optimizer.thermal_model import WeatherSeries
+from heatpump_optimizer.thermal_model import WeatherSeries, planned_draw_runs
 
 INTERVAL_MIN = 15.0
 COLD_C, WARM_C = 44.0, 45.0
@@ -66,6 +67,7 @@ class Loop:
         self.tank, self.room, self.state = 50.0, 21.0, None
         self.track: list[tuple[float, float]] = []
         self.lost = np.zeros(2)
+        self.starts, self._charging = 0, False  # hot-water charges begun in the window
         self.plans: list[tuple[float, float, object]] = []  # (asked at, landed at, plan)
 
     def _freeze(self) -> None:
@@ -91,6 +93,9 @@ class Loop:
                 self.state = self.coord._current_state
             self.state = dataclasses.replace(self.state, dhw_temperature=self.tank)
             space, dhw = self.legs(self.plan, self.now)
+            charging = planned_draw_runs(float(dhw))
+            self.starts += charging and not self._charging and self.at >= 0.0
+            self._charging = charging
             one = np.ones(1)
             room, slab, upper, lower, tank, buffer = (float(track[-1]) for track in model.simulate_trajectory_with_dhw(
                 self.state, one * space, one * dhw, WeatherSeries(
@@ -131,32 +136,32 @@ class Loop:
         with mock.patch.object(cm, "_await_optimize", solve), mock.patch.object(solve_gate, "time", clock):
             await self.coord.async_run_optimization()
 
-    async def run(self, until_min: float, times: list[float], fail_every: int = 0) -> None:
+    async def run(self, until_min: float, times: list[float], fail_every: int = 0, wait: float = INTERVAL_MIN) -> None:
         """Cycles until ``until_min``, the solve times taken in turn; every ``fail_every``-th solve fails at its end."""
         n = 0
         while self.at < until_min:
             await self.cycle(times[n % len(times)], fails=fail_every > 0 and n % fail_every == fail_every - 1)
-            self.advance(INTERVAL_MIN)
+            self.advance(wait)
             n += 1
 
 
-def row(times: list[float], phase: float, warm_cycles: int = 2, fail_every: int = 0) -> str:
+def row(times: list[float], phase: float, warm_cycles: int = 2, fail_every: int = 0, wait: float = INTERVAL_MIN, options: dict[str, object] | None = None) -> str:
     """One house's evening, as a printed row."""
     logging.disable(logging.CRITICAL)  # a planned failure is logged by the pipeline with its traceback
     # With two cycles before it, a plan is in force and a solve has been timed when the tank is first read cold.
-    lead = sum(times[i % len(times)] + INTERVAL_MIN for i in range(warm_cycles))
-    house = Loop(f"late_{times}_{phase}", phase - lead, phase - 0.5)
+    lead = sum(times[i % len(times)] + wait for i in range(warm_cycles))
+    house = Loop(f"late_{times}_{phase}", phase - lead, phase - 0.5, **(options or {}))
     if not warm_cycles:
         house.tank, house.cold_at = COLD_C, phase
     try:
-        asyncio.run(house.run(240.0, times, fail_every))
+        asyncio.run(house.run(240.0, times, fail_every, wait))
     finally:
         dt_util.freeze(None)
     window = [(m, t) for m, t in house.track if 0.0 <= m <= 240.0]
     hour = min(window, key=lambda point: abs(point[0] - 60.0))[1]
     under = sum(b[0] - a[0] for a, b in zip(window, window[1:]) if b[1] < WARM_C)
     return (f"{'/'.join(f'{t:g}' for t in times):>9} | {phase:5g} | {hour:10.1f} | {window[-1][1]:10.1f} | {under:13.0f} | "
-            f"{house.lost[1]:18.2f} | {house.lost[0]:16.2f} | {len(house.plans)}")
+            f"{house.lost[1]:18.2f} | {house.lost[0]:16.2f} | {len(house.plans):6d} | {house.starts}")
 
 
 def main() -> int:
@@ -166,12 +171,15 @@ def main() -> int:
     ask.add_argument("--mixed", action="store_true", help="one house whose solves take the --solve times in turn")
     ask.add_argument("--warm-cycles", type=int, default=2, help="cycles before the tank is cold; 0 is a start with a cold tank")
     ask.add_argument("--fail-every", type=int, default=0, help="every n-th solve fails at its end")
+    ask.add_argument("--fuse-a", type=float, default=0.0, help="a one-phase main fuse of this many amperes, its guard on, no other house load")
+    ask.add_argument("--wait", type=float, default=INTERVAL_MIN, help="minutes from a landing to the next cycle; 7 with --solve 8 asks at every quarter's start")
     ask.add_argument("--jobs", type=int, default=4)
     args = ask.parse_args()
-    print("solve min | phase | tank 18:00 | tank 21:00 | min under 45 | hot water lost kWh | heating lost kWh | cycles")
+    print("solve min | phase | tank 18:00 | tank 21:00 | min under 45 | hot water lost kWh | heating lost kWh | cycles | hot water starts")
     cases = [(times, phase) for times in ([args.solve] if args.mixed else [[t] for t in args.solve]) for phase in args.phase]
+    options = {"fuse_guard_enabled": True, "main_fuse_amperes": args.fuse_a, "main_fuse_phases": 1} if args.fuse_a else {}
     with ProcessPoolExecutor(args.jobs) as pool:
-        for line in pool.map(partial(row, warm_cycles=args.warm_cycles, fail_every=args.fail_every), *zip(*cases)):
+        for line in pool.map(partial(row, warm_cycles=args.warm_cycles, fail_every=args.fail_every, wait=args.wait, options=options), *zip(*cases)):
             print(line, flush=True)
     return 0
 

@@ -13552,6 +13552,153 @@ R.check(
     f"edge={_fc2_edge_trips}/{_fc2_wd_edge.strikes} over={_fc2_over_trips}",
 )
 
+R.section("#5065: nothing is booked in a step that is over when the plan lands")
+
+from datetime import timedelta as _ll_delta  # noqa: E402
+from unittest import mock as _ll_mock  # noqa: E402
+
+from harness import FakeState as _LlState  # noqa: E402
+from homeassistant.util import dt as _ll_dt  # noqa: E402
+from plants import _r9f13_inline as _ll_inline  # noqa: E402
+from heatpump_optimizer import coordinator as _ll_cm, solve_gate as _ll_gate  # noqa: E402
+
+_LL_FIVE = _R9F13_NOW.replace(hour=17)
+
+
+def _ll_evening(solve_s, *before, asked=10.0, tanks=None, **more):
+    """``(the coordinator, the plan in force until then, the new one, the limits it was solved under)``.
+
+    The tank is read at 44 °C in its 17:00 window, ``asked`` minutes past, by a solve of ``solve_s`` seconds.
+    The solves before it took ``before`` seconds each with the tank warm; None is one that failed at once.
+    ``tanks`` are the readings of all of them in turn, °C, where the tank is not warm until the last.
+    """
+    _ll_dt.freeze(_LL_FIVE)
+    hass, _entry, c = _r9f13_make(f"ll_{solve_s}_{before}_{asked}", {
+        "dhw_enabled": True, "dhw_tank_volume": 150, "dhw_temp_entity": "sensor.dhw", "dhw_schedule_enabled": True,
+        "dhw_windows": "17:00-21:00", "dhw_legionella_enabled": False, **more})
+    seen = []
+
+    async def cycle(at_min, seconds, tank):
+        at = [at_min * 60.0]
+
+        async def solve(hass, optimizer, inputs):
+            seen.append(inputs.limits)
+            result = None if seconds is None else await _ll_inline(hass, optimizer, inputs)
+            at[0] += seconds or 0.1
+            _ll_dt.freeze(_LL_FIVE + _ll_delta(seconds=at[0]))
+            if result is None:
+                raise RuntimeError("no plan")
+            return result
+
+        _ll_dt.freeze(_LL_FIVE + _ll_delta(seconds=at[0]))
+        for name, value in (("sensor.dhw", tank), ("sensor.indoor", 21.0)):
+            hass.states.set(name, _LlState(str(value), unit="°C"))
+        await c._update_current_state()
+        with _ll_mock.patch.object(_ll_cm, "_await_optimize", solve), \
+                _ll_mock.patch.object(_ll_gate, "time", SimpleNamespace(monotonic=lambda: at[0])):
+            await c.async_run_optimization()
+
+    async def evening():
+        read = tanks or (*[55.0] * len(before), 44.0)
+        for k, seconds in enumerate(before):
+            await cycle(asked - 25.0 * (len(before) - k), seconds, read[k])
+        was = c._optimization_result
+        await cycle(asked, solve_s, read[-1])
+        return c, was, c._optimization_result, seen[-1]
+
+    try:
+        return _asyncio.run(evening())
+    finally:
+        _ll_dt.freeze(None)
+
+
+def _ll_duty(plan, landed_min):
+    """The hot-water duty the pump gets in the quarter the plan lands in and the next: kW each."""
+    step = int(landed_min // 15)
+    return [round(float(kw), 1) for start, kw in zip(plan.timestamps, plan.dhw_power_schedule)
+            if (start - _LL_FIVE).total_seconds() / 900.0 in (step, step + 1)]
+
+
+_ll_c, _ll_was, _ll_slow, _ll_slow_limits = _ll_evening(480.0, 480.0)
+R.check("a solve of 8 minutes across a quarter's end: the cold tank is charged in the quarter the plan lands in or the next",
+        max(_ll_duty(_ll_slow, 18.0)) >= 2.0, f"{_ll_duty(_ll_slow, 18.0)} {[round(float(x), 1) for x in _ll_slow.dhw_power_schedule[:5]]}")
+_ll_i = _ll_was.timestamps.index(_ll_slow.timestamps[0])
+_ll_ran, _ll_share = _ll_was.power_schedule[_ll_i], _ll_was.dhw_power_schedule[_ll_i]
+R.check("the quarter that is over carries no more hot water, nor heating, than the plan then in force ran there: a share beside heating is no charge",
+        0.1 < _ll_share < 1.0 and _ll_slow.dhw_power_schedule[0] <= _ll_share + 1e-6 and _ll_slow.power_schedule[0] <= _ll_ran + 1e-6,
+        f"{_ll_slow.dhw_power_schedule[0]} {_ll_share} {_ll_slow.power_schedule[0]} {_ll_ran}")
+_ll_fast = _ll_evening(20.0, 20.0)
+R.check("null control: a solve of 20 seconds is held in no quarter and charges the tank at once, across a quarter's end too",
+        _ll_fast[3].held_kw is None and _ll_duty(_ll_fast[2], 10.0)[0] >= 2.0 and _ll_evening(20.0, 20.0, asked=14.8)[3].held_kw is None,
+        f"{_ll_fast[3].held_kw} {_ll_duty(_ll_fast[2], 10.0)}")
+R.check("the tank a plan starts from is the one measured, whatever the plan before it booked",
+        abs(_ll_slow.dhw_temp_trajectory[0] - 44.0) < 1e-9 and abs(_ll_fast[2].dhw_temp_trajectory[0] - 44.0) < 1e-9)
+
+
+#: The houses the rule crosses: what each adds to the evening's options, and whether it has hot water.
+_LL_HOUSES = (
+    ("no hot water", {"dhw_enabled": False}, False), ("two zones", {"two_zone_mode": "on"}, True),
+    ("a commanded valve on a store", {"mixing_valve_mode": "smart_write", "mixing_valve_target_entity": "number.valve", "buffer_tank_volume": 750.0}, True),
+    ("a hand-set valve on a store", {"mixing_valve_mode": "manual", "buffer_tank_volume": 750.0}, True),
+    ("levels held to the pump's floor", {"heat_pump_switch_entity": "switch.pump"}, True),
+    ("a main fuse", {"fuse_guard_enabled": True, "main_fuse_amperes": 22, "main_fuse_phases": 1}, True),
+)
+
+
+def _ll_house(more):
+    """The step that is over, ``(heating, its ceiling, hot water, its ceiling)`` in kW, and the charge in the two quarters after it."""
+    _c, was, plan, _limits = _ll_evening(480.0, 480.0, **more)
+    i = was.timestamps.index(plan.timestamps[0])
+    return (plan.power_schedule[0], was.power_schedule[i], (plan.dhw_power_schedule or [0.0])[0], (was.dhw_power_schedule or [0.0] * (i + 1))[i],
+            max(_ll_duty(plan, 18.0), default=0.0))
+
+
+_ll_houses = {name: (_ll_house(more), wet) for name, more, wet in _LL_HOUSES}
+R.check("in every kind of house the quarter that is over carries nothing added, and the charge follows at once",
+        all(heat <= top + 1e-6 and hot <= hot_top + 1e-6 and (next_kw >= 2.0) == wet for (heat, top, hot, hot_top, next_kw), wet in _ll_houses.values()), f"{_ll_houses}")
+
+
+#: Houses whose charge runs far under the pump's 5 kW: 9.13 A on one phase leaves 2.1 kW.
+_LL_FUSE = {"fuse_guard_enabled": True, "main_fuse_amperes": 9.13, "main_fuse_phases": 1}
+_LL_SMALL_CHARGES = (
+    ("a main fuse", _LL_FUSE), ("two zones under a main fuse", {**_LL_FUSE, "two_zone_mode": "on"}),
+    ("a store under a main fuse", {**_LL_FUSE, "mixing_valve_mode": "manual", "buffer_tank_volume": 750.0}),
+    ("levels held to the pump's floor under a main fuse", {**_LL_FUSE, "heat_pump_switch_entity": "switch.pump"}),
+    ("a smaller fuse", {**_LL_FUSE, "main_fuse_amperes": 7.0}),
+)
+
+
+def _ll_kept(more):
+    """A cold tank read at 17:00 and again at 17:15, solves of 8 minutes: hot water, kW, in the first plan's
+    second quarter, and in the plan after it in that same quarter, which is over when it lands."""
+    _c, was, plan, limits = _ll_evening(480.0, 480.0, 480.0, asked=40.0, tanks=(55.0, 46.0, 47.0), **more)
+    i = was.timestamps.index(plan.timestamps[0])
+    return round(float(was.dhw_power_schedule[i]), 2), round(float(plan.dhw_power_schedule[0]), 2), limits.held_kw.shape[1]
+
+
+_ll_small = {name: _ll_kept(more) for name, more in _LL_SMALL_CHARGES}
+R.check("a charge a fuse makes small is still a charge: the next slow plan keeps the quarter it runs in",
+        all(0.1 < was < 2.5 and 0.1 < now <= was + 1e-6 and steps == 1 for was, now, steps in _ll_small.values()), f"{_ll_small}")
+
+
+def _ll_first_charge(*args, **more):
+    """Minutes past 17:00 of the new plan's first real charge, and how many quarters the solve was held in."""
+    _c, _was, plan, limits = _ll_evening(*args, **more)
+    first = next(start for start, kw in zip(plan.timestamps, plan.dhw_power_schedule) if kw >= 2.0)
+    return (first - _LL_FIVE).total_seconds() / 60.0, 0 if limits.held_kw is None else limits.held_kw.shape[1]
+
+
+# (case, (this solve, the ones before, seconds), (first charge, minutes past 17:00, quarters held)); asked for at 17:10.
+for _ll_name, _ll_times, _ll_want in (
+    ("none timed yet: as before, this one plan may book the quarter it loses", (480.0,), (0.0, 0)),
+    ("too short: the same, and the next guess is this solve's own time", (480.0, 20.0), (0.0, 0)),
+    ("too long: the charge waits for the next quarter, no further", (20.0, 480.0), (15.0, 1)),
+    ("longer than a quarter: every quarter that is over is held", (1260.0, 1260.0), (30.0, 2)),
+    ("a solve before it that failed at once does not shorten the guess", (480.0, 480.0, 480.0, None), (15.0, 1)),
+):
+    _ll_got = _ll_first_charge(*_ll_times)
+    R.check(f"the guess at the solve's time, {_ll_name}", _ll_got == _ll_want, f"{_ll_got}, want {_ll_want}")
+
 R.section("R12 survivor checks: plan seam (grid_fee, plan_slots, pv)")
 from heatpump_optimizer import grid_fee as _r12p_gf  # noqa: E402
 from heatpump_optimizer import plan_slots as _r12p_ps  # noqa: E402
@@ -13606,125 +13753,5 @@ R.check(
     and _tb3_wf2 is not None and _tb3_wf2.size == 2,
     f"neg_zero={_tb3_neg_zero!r} k0={_tb3_batch_k0!r} wf0={_tb3_wf0!r} wf2={_tb3_wf2!r}",
 )
-
-R.section("#5065: nothing is booked in a step that is over when the plan lands")
-
-from datetime import timedelta as _ll_delta  # noqa: E402
-from unittest import mock as _ll_mock  # noqa: E402
-
-from harness import FakeState as _LlState  # noqa: E402
-from homeassistant.util import dt as _ll_dt  # noqa: E402
-from plants import _r9f13_inline as _ll_inline  # noqa: E402
-from heatpump_optimizer import coordinator as _ll_cm, solve_gate as _ll_gate  # noqa: E402
-
-_LL_FIVE = _R9F13_NOW.replace(hour=17)
-
-
-def _ll_evening(solve_s, *before, asked=10.0, **more):
-    """``(the coordinator, the plan in force until then, the new one, the limits it was solved under)``.
-
-    The tank is read at 46 °C in its 17:00 window, ``asked`` minutes past, by a solve of ``solve_s`` seconds.
-    The solves before it took ``before`` seconds each with the tank warm; None is one that failed at once.
-    """
-    _ll_dt.freeze(_LL_FIVE)
-    hass, _entry, c = _r9f13_make(f"ll_{solve_s}_{before}_{asked}", {
-        "dhw_enabled": True, "dhw_tank_volume": 150, "dhw_temp_entity": "sensor.dhw", "dhw_schedule_enabled": True,
-        "dhw_windows": "17:00-21:00", "dhw_legionella_enabled": False, **more})
-    seen = []
-
-    async def cycle(at_min, seconds, tank):
-        at = [at_min * 60.0]
-
-        async def solve(hass, optimizer, inputs):
-            seen.append(inputs.limits)
-            result = None if seconds is None else await _ll_inline(hass, optimizer, inputs)
-            at[0] += seconds or 0.1
-            _ll_dt.freeze(_LL_FIVE + _ll_delta(seconds=at[0]))
-            if result is None:
-                raise RuntimeError("no plan")
-            return result
-
-        _ll_dt.freeze(_LL_FIVE + _ll_delta(seconds=at[0]))
-        for name, value in (("sensor.dhw", tank), ("sensor.indoor", 21.0)):
-            hass.states.set(name, _LlState(str(value), unit="°C"))
-        await c._update_current_state()
-        with _ll_mock.patch.object(_ll_cm, "_await_optimize", solve), \
-                _ll_mock.patch.object(_ll_gate, "time", SimpleNamespace(monotonic=lambda: at[0])):
-            await c.async_run_optimization()
-
-    async def evening():
-        for k, seconds in enumerate(before):
-            await cycle(asked - 25.0 * (len(before) - k), seconds, 55.0)
-        was = c._optimization_result
-        await cycle(asked, solve_s, 46.0)
-        return c, was, c._optimization_result, seen[-1]
-
-    try:
-        return _asyncio.run(evening())
-    finally:
-        _ll_dt.freeze(None)
-
-
-def _ll_duty(plan, landed_min):
-    """The hot-water duty the pump gets in the quarter the plan lands in and the next: kW each."""
-    step = int(landed_min // 15)
-    return [round(float(kw), 1) for start, kw in zip(plan.timestamps, plan.dhw_power_schedule)
-            if (start - _LL_FIVE).total_seconds() / 900.0 in (step, step + 1)]
-
-
-_ll_c, _ll_was, _ll_slow, _ll_slow_limits = _ll_evening(480.0, 480.0)
-R.check("a solve of 8 minutes across a quarter's end: the cold tank is charged in the quarter the plan lands in or the next",
-        max(_ll_duty(_ll_slow, 18.0)) >= 2.0, f"{_ll_duty(_ll_slow, 18.0)} {[round(float(x), 1) for x in _ll_slow.dhw_power_schedule[:5]]}")
-_ll_ran = _ll_was.power_schedule[_ll_was.timestamps.index(_ll_slow.timestamps[0])]
-R.check("the quarter that is over carries no charge, and no more heating than the plan then in force ran there",
-        _ll_slow.dhw_power_schedule[0] < 0.1 and _ll_slow.power_schedule[0] <= _ll_ran + 1e-6,
-        f"{_ll_slow.dhw_power_schedule[0]} {_ll_slow.power_schedule[0]} {_ll_ran}")
-_ll_fast = _ll_evening(20.0, 20.0)
-R.check("null control: a solve of 20 seconds is held in no quarter and charges the tank at once, across a quarter's end too",
-        _ll_fast[3].held_kw is None and _ll_duty(_ll_fast[2], 10.0)[0] >= 2.0 and _ll_evening(20.0, 20.0, asked=14.8)[3].held_kw is None,
-        f"{_ll_fast[3].held_kw} {_ll_duty(_ll_fast[2], 10.0)}")
-R.check("the tank a plan starts from is the one measured, whatever the plan before it booked",
-        abs(_ll_slow.dhw_temp_trajectory[0] - 46.0) < 1e-9 and abs(_ll_fast[2].dhw_temp_trajectory[0] - 46.0) < 1e-9)
-
-
-#: The houses the rule crosses: what each adds to the evening's options, and whether it has hot water.
-_LL_HOUSES = (
-    ("no hot water", {"dhw_enabled": False}, False), ("two zones", {"two_zone_mode": "on"}, True),
-    ("a commanded valve on a store", {"mixing_valve_mode": "smart_write", "mixing_valve_target_entity": "number.valve", "buffer_tank_volume": 750.0}, True),
-    ("a hand-set valve on a store", {"mixing_valve_mode": "manual", "buffer_tank_volume": 750.0}, True),
-    ("levels held to the pump's floor", {"heat_pump_switch_entity": "switch.pump"}, True),
-    ("a main fuse", {"fuse_guard_enabled": True, "main_fuse_a": 22, "main_fuse_phases": 1}, True),
-)
-
-
-def _ll_house(more):
-    """The step that is over, ``(heating, its ceiling, hot water)`` in kW, and the charge in the two quarters after it."""
-    _c, was, plan, _limits = _ll_evening(480.0, 480.0, **more)
-    return (plan.power_schedule[0], was.power_schedule[was.timestamps.index(plan.timestamps[0])], (plan.dhw_power_schedule or [0.0])[0],
-            max(_ll_duty(plan, 18.0), default=0.0))
-
-
-_ll_houses = {name: (_ll_house(more), wet) for name, more, wet in _LL_HOUSES}
-R.check("in every kind of house the quarter that is over carries no charge and no added heating, and the charge follows at once",
-        all(heat <= top + 1e-6 and hot < 0.1 and (next_kw >= 2.0) == wet for (heat, top, hot, next_kw), wet in _ll_houses.values()), f"{_ll_houses}")
-
-
-def _ll_first_charge(*args, **more):
-    """Minutes past 17:00 of the new plan's first real charge, and how many quarters the solve was held in."""
-    _c, _was, plan, limits = _ll_evening(*args, **more)
-    first = next(start for start, kw in zip(plan.timestamps, plan.dhw_power_schedule) if kw >= 2.0)
-    return (first - _LL_FIVE).total_seconds() / 60.0, 0 if limits.held_kw is None else limits.held_kw.shape[1]
-
-
-# (case, (this solve, the ones before, seconds), (first charge, minutes past 17:00, quarters held)); asked for at 17:10.
-for _ll_name, _ll_times, _ll_want in (
-    ("none timed yet: as before, this one plan may book the quarter it loses", (480.0,), (0.0, 0)),
-    ("too short: the same, and the next guess is this solve's own time", (480.0, 20.0), (0.0, 0)),
-    ("too long: the charge waits for the next quarter, no further", (20.0, 480.0), (15.0, 1)),
-    ("longer than a quarter: every quarter that is over is held", (1260.0, 1260.0), (30.0, 2)),
-    ("a solve before it that failed at once does not shorten the guess", (480.0, 480.0, 480.0, None), (15.0, 1)),
-):
-    _ll_got = _ll_first_charge(*_ll_times)
-    R.check(f"the guess at the solve's time, {_ll_name}", _ll_got == _ll_want, f"{_ll_got}, want {_ll_want}")
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

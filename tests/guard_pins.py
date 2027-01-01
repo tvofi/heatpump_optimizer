@@ -9000,7 +9000,7 @@ def _solve_lead_pins() -> dict[str, bool]:
     pins["the count is of elapsed time, the autumn hour's second pass included"] = [solve_lead.steps_over(autumn.replace(fold=fold), 600.0) for fold in (0, 1)] == [1, 1]
 
     plan = SimpleNamespace(timestamps=[five + timedelta(minutes=15 * k) for k in range(3)],
-                           power_schedule=[1.0, 2.0, 3.0], dhw_power_schedule=[4.0, 0.6, 0.0])
+                           power_schedule=[1.0, 2.0, 3.0], dhw_power_schedule=[4.0, 0.6, 0.0], duty_floor_kw=None)
 
     def held(plan, steps, start=0, **forced):
         kept = solve_lead.held_kw(SimpleNamespace(**{"space_pins": None, "dhw_pins": None, **forced}), plan, five + timedelta(minutes=start), steps)
@@ -9015,15 +9015,18 @@ def _solve_lead_pins() -> dict[str, bool]:
         ("a plan without hot water", held(SimpleNamespace(**{**vars(plan), "dhw_power_schedule": None}), 1), [[1.0], [0.0]]),
         ("a step the user forces on stays open, one forced off or left alone does not",
          held(plan, 2, space_pins=[0.5], dhw_pins=[0.0, 1.0, 1.0]), [[inf, 2.0], [4.0, inf]]),
+        ("a leg runs by the pump control's own rule: over its least draw, and at the plan's floor where it has one",
+         [held(SimpleNamespace(**{**vars(plan), "power_schedule": [0.1, 0.11], "dhw_power_schedule": [0.11, 0.1], "duty_floor_kw": floor}), 2)
+          for floor in (None, 0.11, 0.12)], [[[0.0, 0.11], [0.11, 0.0]], [[0.0, 0.11], [0.11, 0.0]], [[0.0, 0.0], [0.0, 0.0]]]),
         ("a free pin", held(plan, 1, space_pins=[nan], dhw_pins=[nan]), [[1.0], [4.0]]),
     ]
     pins["each leg is held to what the plan in force runs"] = all(got == want for _case, got, want in cases)
 
-    kw = np.array([[1.0, inf], [2.4, 2.5]])
+    kw = np.array([[1.0, inf], [0.0, 0.11]])
 
     def bounds(kept, caps=None, off=None, n=3):
         """The ceiling on heating and the hot-water mask under ``kept``, at 5 kW."""
-        top, mask = solve_lead.space_caps(caps, kept, n, 5.0), solve_lead.hot_water_off(off, kept, n, 5.0)
+        top, mask = solve_lead.space_caps(caps, kept, n, 5.0), solve_lead.hot_water_off(off, kept, n)
         return None if top is None else top.tolist(), None if mask is None else list(mask)
 
     caps, off = np.array([3.0, 0.0, 2.0]), [False, False, True]
@@ -9033,6 +9036,10 @@ def _solve_lead_pins() -> dict[str, bool]:
         and bounds(kw, caps, off) == ([1.0, 0.0, 2.0], [True, False, True])
         and bounds(kw, n=1) == ([1.0], [True]))
 
+    top = solve_lead.hot_water_top
+    pins["hot water may be planned at what runs in a held step, and at any level after"] = (
+        top(None, 3) is None and top(kw, 3).tolist() == [0.0, 0.11, inf] and top(kw, 1).tolist() == [0.0])
+
     record = SolveRecord(None, None, SolveInputs(state=None, forecast=None, limits=SolveLimits(dhw_blocked=True)), None)
     slow = solve_lead.held_record(record, plan, five, 480.0).inputs.limits
     pins["a record is held for a slow solve, its other limits kept, and is itself for a quick one"] = (
@@ -9040,8 +9047,52 @@ def _solve_lead_pins() -> dict[str, bool]:
     return pins
 
 
+def _held_charge_pins() -> dict[str, bool]:
+    """Every stage of the hot-water planner under a ceiling on its first step (#5065)."""
+    from heatpump_optimizer import dhw_charges
+    from heatpump_optimizer.dhw_planner import DhwPlanner
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    from plants import _dhw_ctx
+
+    params, n, pins = ThermalParameters(dhw_enabled=True, dhw_tank_volume=200.0), 8, {}
+    planner = DhwPlanner(ThermalModel(params), OptimizationConfig(), None, None)
+    draws, inf = np.zeros(n), float("inf")
+    free = _dhw_ctx(prices=np.r_[0.1, np.ones(n - 1)], outdoor=np.zeros(n), n=n, dt=0.25, c_dhw=0.2326, p_dhw_max=4.0, params=params, min_run_power=0.6, max_lead_steps=n)
+    held = replace(free, top_kw=np.r_[0.8, np.full(n - 1, inf)])
+    off = np.arange(n) == 3
+
+    pins["a held step counts with those forced off; with none held the mask is as given"] = (
+        free.off_or_held(None) is None and free.off_or_held(off) is off
+        and np.flatnonzero(held.off_or_held(off)).tolist() == [0, 3] and np.flatnonzero(held.off_or_held(None)).tolist() == [0])
+
+    def program(ctx, forced=None):
+        """The linear program's plan for a tank at 44 °C asked for 50 °C, the first step by far the cheapest."""
+        return planner._plan_dhw_min_cost(ctx, 44.0, np.r_[np.zeros(3), np.full(n - 3, 50.0)], draws, np.full(n, 60.0), forced_off=forced)
+
+    open_plan, held_plan, off_plan = program(free), program(held), program(free, np.arange(n) == 0)
+    pins["the program books a held step up to what runs there and buys the rest in the next ones"] = (
+        open_plan[0] > 2.0 and abs(held_plan[0] - 0.8) < 1e-6 and float(held_plan[1:].sum()) > float(open_plan[1:].sum()) + 1.0
+        and off_plan[0] == 0.0 and float(off_plan.sum()) > 1.0)
+
+    def shipped(ctx, plan):
+        return dhw_charges.ship_charges(planner, np.array(plan), (ctx, 50.0, draws), (np.zeros(n), np.full(n, 60.0)), None, None, None)
+
+    asked = np.r_[3.0, 3.0, np.zeros(n - 2)]
+    pins["what ships is under the ceiling in the held step, and as planned in every other"] = (
+        shipped(held, asked).tolist() == [0.8, *asked[1:]] and shipped(free, asked).tolist() == asked.tolist())
+
+    store = dhw_charges._StoreProgram.__new__(dhw_charges._StoreProgram)
+    levels = []
+    for store.ctx in (free, held):
+        levels.append([store._held(k, kw) for k, kw in ((0, 4.0), (0, 0.5), (1, 4.0))])
+    pins["the store program charges a held step no harder than what runs there"] = levels == [[4.0, 0.5, 4.0], [0.8, 0.5, 4.0]]
+    return pins
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
+    for name, ok in _held_charge_pins().items():
+        R.check(f"#5065 {name}", ok)
     for name, ok in _solve_lead_pins().items():
         R.check(f"#5065 {name}", ok)
     for name, ok in _step_speed_prepared_plant_pins().items():
@@ -15978,7 +16029,7 @@ def _r12_slow_device_last17_pins() -> dict[str, bool]:
         _clamp_dhw_to_capacity=lambda t, *_a: t,
         model=SimpleNamespace(params=SimpleNamespace(min_electrical_power=1.0, one_store=False)),
     )
-    ctx_sc = SimpleNamespace(p_dhw_max=4.0, min_run_power=0.6, outdoor_temps=np.zeros(2), dt=0.25, humidity=None)
+    ctx_sc = SimpleNamespace(p_dhw_max=4.0, min_run_power=0.6, outdoor_temps=np.zeros(2), dt=0.25, humidity=None, top_kw=None, off_or_held=lambda off: off)
     with mock.patch.object(dhw_charges, "commit_charges", lambda _p, plan, *_a: plan),          mock.patch.object(dhw_charges, "hold_to_the_hour", _cap_need):
         dhw_charges.ship_charges(pl_sc, np.zeros(2), (ctx_sc, 50.0, None), (np.array([70.0, 40.0]), np.array([55.0, 55.0])), None, None, None)
     work.begin(None)
@@ -16339,7 +16390,7 @@ def _brc_v1135_physics_pins() -> dict[str, bool]:
     _dc_called = []
     with _mk_pin.patch.object(dc_pin, "commit_charges", lambda _pl, pl, *_a, **_k: pl), _mk_pin.patch.object(dc_pin, "hold_to_the_hour", lambda *_a, **_k: (_dc_called.append(1), np.zeros(2))[1]):
         _pl_f = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(one_store=False, min_electrical_power=1.0)), charge_runs=None, _ctx_temps=lambda *_a: np.full(3, 50.0), _clamp_dhw_to_capacity=lambda x, *_a: x)
-        dc_pin.ship_charges(_pl_f, np.zeros(2), (SimpleNamespace(p_dhw_max=3.0, min_run_power=1.0, outdoor_temps=np.zeros(2), dt=0.25, humidity=None), 50.0, np.zeros(2)), (np.full(2, 45.0), np.full(2, 60.0)), None, None, None)
+        dc_pin.ship_charges(_pl_f, np.zeros(2), (SimpleNamespace(p_dhw_max=3.0, min_run_power=1.0, outdoor_temps=np.zeros(2), dt=0.25, humidity=None, top_kw=None, off_or_held=lambda off: off), 50.0, np.zeros(2)), (np.full(2, 45.0), np.full(2, 60.0)), None, None, None)
     tm_ok = tm_ok and _dc_called == [1]  # a full solve makes room for a missed step too
 
     # 5. valve_store.zone_circuits / nzone_valve_delivery bend & bypass + zone_physics substeps & standing fan
