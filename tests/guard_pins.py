@@ -9061,6 +9061,7 @@ def _solve_lead_pins() -> dict[str, bool]:
         and lands([1.0, 3.0], [0.0, 2.0], half) == [[1.0, 1.0], [0.0, 4.0]]
         and lands([1.0, 0.5], [0.0, 2.0], half, np.array([5.0, 2.1])) == [[1.0, 0.0], [0.0, 2.1]]
         and lands([1.0, 3.0], [], half) == [[1.0, 4.0], []]
+        and lands([1.0, 3.0], [0.0, 4.0], np.array([[1.0, 2.0], [0.0, inf], [1.0, 0.5]]), np.array([5.0, 2.1])) == [[1.0, 0.0], [0.0, 4.0]]
         and lands([1.0, 3.0], [0.0, 1.0], np.array([[1.0, inf], [0.0, 0.0], [1.0, 0.5]])) == [[1.0, 3.0], [0.0, 2.0]])
 
     record = SolveRecord(None, None, SolveInputs(state=None, forecast=None, limits=SolveLimits(dhw_blocked=True)), None)
