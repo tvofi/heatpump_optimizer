@@ -2,3 +2,4 @@
 1798799655 HB alive
 1798799655 HB load 2.30
 1798799959 HB load 7.08; clr ended rc=0 lines=13 last=RESULT swapins=0 count; clr_p running 2m lines=2 last=CASE summer_negative/winter_mild/single-zone/dhw/plain/24h H=48h: C_real=-0.3147; dsv ended rc=0 lines=36 last=RESULT swapins=0 count; mr ended rc=0 lines=102 last=RESULT swapins=0 count; nrp ended rc=0 lines=28 last=RESULT swapins=0 count; nrp_p ended rc=0 lines=28 last=RESULT swapins=0 count; v72 running 0m lines=0 last=
+1798800260 HB alive
