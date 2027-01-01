@@ -1032,9 +1032,10 @@ def _tops_out(draw: DrawRange, kw: float) -> bool:
     """Whether ordinary runs bear ``kw`` out as the pump's top: ``MIN_SAMPLES`` of them
     were asked for it or more, and no ``CEILING_OVERDRAWS`` drew more. A fixed-speed
     pump's floor is its top."""
-    drawn = [d for d, _ in draw._run_asked(ask=((1.0 - AGREE_TOLERANCE) * kw, np.inf))]
-    above = sum(1 for d, *_ in draw._evidence() if d > (1.0 + AGREE_TOLERANCE) * kw)
-    return len(drawn) >= MIN_SAMPLES and above < CEILING_OVERDRAWS
+    runs = draw._evidence()
+    asked = sum(1 for _, a, _ in runs if a >= (1.0 - AGREE_TOLERANCE) * kw)
+    above = sum(1 for d, *_ in runs if d > (1.0 + AGREE_TOLERANCE) * kw)
+    return asked >= MIN_SAMPLES and above < CEILING_OVERDRAWS
 
 
 def floor_evidence(draw: DrawRange) -> tuple[float | None, int]:

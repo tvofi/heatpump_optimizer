@@ -93910,7 +93910,10 @@ _cpd_ahead = _cpd_band([3.0] * 12, now_s=_CP_NOW - 3600.0)
 _cpd_agree = _cpd_band([4.5] * 12)
 _cpd_above = _cpd_band([6.0] * 12)
 _cpd_echo = _cpd_band([3.0] * 12, cap=_CPD_ECHO)
-_cpd_lowmin = _cpd_band([3.0] * 12, lo=3.5)
+_cpd_low = _cp_store([3.0] * 12, _CP_NOW)
+_cpd_low.config = (3.5, 5.0)
+_cpd_low.samples.extend([(3.0, 3.0)] * _cp_dr.MIN_SAMPLES)  # runs asked for it drew no more (D2-s4-04)
+_cpd_lowmin = _cp_dr.solve_band(_cpd_low, _cp_params(3.5, 5.0), _CPD_CAP, _CP_NOW)
 _cpd_edge = _cpd_band([4.25] * 12)
 _cpd_rows = lambda b: (b.source, b.reason, b.max_kw, b.min_kw)  # noqa: E731
 R.check(
