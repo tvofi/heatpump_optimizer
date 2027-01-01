@@ -3,3 +3,4 @@ sent	head	finding	class	settled by	check
 2027-01-01T21:43:59Z	50a33d7c0bf	a kind of house with no covered scenario passes the per-kind check in silence	blocking	f50c3a26555, ebf1e485ba6	own run of uncovered2.py at ebf1e485ba6: the whole-CPU judge fires for all 3 kinds tried
 2027-01-01T21:51:47Z	f50c3a26555	a partly re-planned kind is judged on its untouched summer row alone	blocking	51b264a9104	own run of partial.py at ebf1e485ba6: the kind of house fires in 8 of 8
 2027-01-01T21:54:32Z	f50c3a26555	a solver that does less work on the same plan is judged slower	blocking	ebf1e485ba6	own run of fewer.py at ebf1e485ba6: no kind, scenario or kernel fires; summer/wood-coil/dhw 1350 -> 848 ms is judged 0.63x (5.56x before)
+2027-01-01T23:35:27Z	5a72a6300d369ed2962e4b413d6e76510b256f92	a deliberate, counted rise in work has no way past the per-kind time limit	note	open	-

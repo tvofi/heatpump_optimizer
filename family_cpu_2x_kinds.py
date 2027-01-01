@@ -98,7 +98,9 @@ def main():
         ok, _, _ = stress.sweep_budget_verdict(0.0, col("solve_cpu_ms"), base)
         if hasattr(stress, "judge_solve_cpu"):  # reviewer's companion: the head's two new verdicts, no second look
             rat = stress.solve_cpu_ratios(col("solve_cpu_ms"), col("evals"), col("simulate"), base, d.covered)
-            sk, ss, _, _ = stress.judge_solve_cpu(rat, KINDS, lambda ls: (None, ""))
+            ss, _ = stress.judge_solve_cpu(rat, lambda ls: (None, ""))
+            times, _, _ = stress.judge_kind_time(col("solve_cpu_ms"), base, KINDS, lambda ls: (None, ""))
+            sk = [k for k, (r, _) in times.items() if stress.solve_cpu_over_verdict(r)]
         else:
             sk, ss = [], []
         total = sum(r["solve_cpu_ms"] for r in seen.values()) / sum(r["solve_cpu_ms"] for r in base.values())
