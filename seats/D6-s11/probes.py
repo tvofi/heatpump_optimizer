@@ -416,6 +416,61 @@ def curve_creeps_over_six_tenths():
     return worst > 0.6 + 1e-9, f"largest fall in 7 days={worst:.3f} K"
 
 
+@probe("nb", "issues.solve_failures.description s3")
+def lost_connection_reaches_the_failure_notice():
+    """'De vanlige mistenkte er tapt pris- eller værforbindelse': four runs each without prices, with a lost weather feed, and with a raising solver."""
+    from harness import FakeEntry, FakeHass
+    cm, sp = M("coordinator"), M("solve_pipeline")
+
+    async def count(prices, lose_weather, solver_raises):
+        co = cm.HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
+        now = cm.dt_util.now().replace(minute=0, second=0, microsecond=0)
+        at = [(now + timedelta(hours=h)).isoformat() for h in range(48)]
+        co._prices = [{"total": 1.0, "starts_at": t, "level": "NORMAL"} for t in at] if prices else []
+        co._weather_forecast = [{"datetime": t, "temperature": 0.0, "wind_speed": 3.0, "precipitation": 0.0, "humidity": 85.0} for t in at]
+        co._solar_radiation_forecast = [0.0] * 48
+        pipe, issued, reasons = co._pipeline, [], []
+
+        async def boom(*a, **k):
+            raise ValueError("solver")
+        if solver_raises:
+            pipe.effects = dataclasses.replace(pipe.effects, run_solver=boom)
+        if P:  # the sentence's world: a feed that is down counts as a failed run
+            pipe.reads = dataclasses.replace(pipe.reads, pinned=boom_sync if lose_weather else pipe.reads.pinned,
+                                             horizon=pipe.reads.horizon if prices else boom_sync)
+        with mock.patch.object(cm.issues, "set_issue", lambda h, name, on, *a, **k: issued.append(name) if on else None):
+            for _ in range(4):
+                if lose_weather:
+                    co._weather_fetch_failed("no forecast")
+                reasons.append(await pipe.run_solve())
+        return pipe.hub.failures, "solve_failures" in issued, reasons[-1]
+
+    def boom_sync(*a, **k):
+        raise ValueError("feed down")
+    out = {k: asyncio.run(count(*v)) for k, v in {"prices lost": (False, False, False), "weather lost": (True, True, False), "solver raises": (True, False, True)}.items()}
+    if not out["solver raises"][1]:
+        raise RuntimeError(f"control: the notice did not appear when the solver raised: {out}")
+    return not out["prices lost"][1] and not out["weather lost"][1], f"(failures counted, notice raised, outcome) after 4 runs={out}"
+
+
+@probe("nb", "options.step.solar_pv.description s1")
+def surplus_heating_beats_export():
+    """'slår det å varme ... fra overskuddsproduksjon det å eksportere den': flat import 1.0, surplus at noon, compensation 0 and 3 (the form takes 0 to 10)."""
+    import numpy as np
+    from profiles import solve_inputs
+    O, tm = M("optimizer"), M("thermal_model")
+    pv = np.zeros(96)
+    pv[40:64] = 5.0
+
+    def drawn(export):
+        st = tm.ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=0.0)
+        r = O.HeatPumpOptimizer(tm.ThermalModel(_params()), O.OptimizationConfig(pv_export_price=export)).optimize(inputs=solve_inputs(
+            initial_state=st, prices=np.full(96, 1.0), outdoor_temps=np.zeros(96), start_time=T0, pv_surplus=pv))
+        return float(np.minimum(np.asarray(r.power_schedule, float)[:96], pv).sum() * 0.25)
+    none, low, high = drawn(1.0), drawn(0.0), drawn(0.5 if P else 3.0)
+    return high < none - 0.05 and low > none, f"kWh of surplus heated with: compensation 0={low:.2f}, equal to import={none:.2f}, {'0.5' if P else '3'}={high:.2f}"
+
+
 def main():
     t, c = time.perf_counter(), time.process_time()
     per = {}

@@ -18,6 +18,8 @@ IMP = ("velg la sjekk oppgi sett hev skriv bruk endre øk hent kontroller rett a
        "koble be skill rediger fortsett legg bare hvis er restrict begrens utløs oppdater fest rull autentiser planlegg klargjør tilbakestill").split()
 #: sid -> (probe in probes.py, what production does instead)
 FALSE = {
+ "1221.2": ("lost_connection_reaches_the_failure_notice", "a run without prices returns no_prices and a lost weather feed is planned on stale data: neither is counted as a failed run, only an error raised in the run is"),
+ "767.0": ("surplus_heating_beats_export", "only while the compensation is under the import price; the form takes 0 to 10 per kWh and above the import price the plan moves heating out of the surplus"),
  "1238.1": ("write_retried_every_update", "after two refused ON writes the switch is not tried again in that cycle; the notice stays"),
  "1262.1": ("off_step_retried_next_day", "with a tank sensor the cycle stalls at the written temperature and the next try waits a whole interval"),
  "1266.1": ("never_charged_above_setpoint", "on a combi store the everyday charge limit is raised above the set-point for the tap minimum"),
@@ -70,21 +72,26 @@ SETTLED = {"1223.1": (DEC, "plans cut to the least work: all 96 steps, the same 
  "1248.1": (WEB, "hotwater.org.uk: most units stop near 55 C and raise the tank by immersion heater"), "142.1": (WEB, "ira.lib.polyu.edu.hk/10397/116214: 40 C most comfortable, under 45"),
  "949.0": (WEB, "pnnl.gov cold load pick-up: demand after an outage can exceed the normal peak"), "950.0": (WEB, "discovery.ucl.ac.uk/10139694: a wet uninsulated wall's U-value rises substantially"),
  "959.0": (WEB, "aivc.org BS09_0144_150: gains vary over the day, described by 24 hourly ratios"), "799.0": (WEB, "community.home-assistant.io 706154 and 1018695: the last value stays"),
+ **{k: ("pip download homeassistant==2025.4.4 --no-deps; grep -liE 'irradian|solar_rad|radiation|ghi' components/*/weather.py", "0 of 25 weather platforms name irradiance, and the Forecast type has no field for it") for k in ("181.1",)},
+ "868.3": (WEB, "python-luxtronik issue 273 and the ha-luxtronik-shi README (community firmware analysis, search extracts): input 10107 is the demand border, the set-point minus the hysteresis, so target minus border is the hysteresis"),
+ **{k: (WEB, "search extracts: SEAI default table 0.64 for triple low-e, AGC 4-16-4-16-4 two coatings 0.61, Metro Glass 0.57; solar-control coatings are lower") for k in ("123.0", "730.0")},
+ "957.0": (WEB, "EN 14511 parts 2 and 3 set the laboratory conditions and the rating capacity test; openenergymonitor.org measured 5.2 kW where the data sheet says 6.6 kW"),
+ "923.0": (WEB, "diva-portal.org diva2:1716096 (KTH): three-phase is the most common supply in Sweden, a small proportion of residential customers are single-phase"),
  "611.0": (WEB, "homebuilding.co.uk: 5 K for floor heating; radiators are rated at 75/65, 10 K")}
 #: texts that define the field they stand on: the field's key is read by production (the label check)
 DEFINES = set("79.0 741.0 121.0 731.0 210.0 211.0 212.0 213.0 214.0 742.0 743.0 748.0 776.0 818.0 819.0 828.0 838.0 845.0 846.0 847.0 852.0 873.1 875.1 876.1 878.1 884.0 937.0 1199.0 942.0 960.0 664.0 792.0".split())
 #: advice, instructions, disclaimers and judgements: nothing code, data or a page could falsify
 NOCLAIM = set("792.1 1.2 1.3 148.1 240.0 244.0 280.2 567.1 568.3 570.1 586.0 746.1 825.1 1004.3 1219.1 1219.3 1305.2 1338.2 1342.2 1574.1 1590.1 1660.0 1317.2 1324.2 790.1 801.0 1346.3 1223.2 98.0 802.1 866.1 699.0".split())
 #: what was tried on the rest, and what stopped it
-OBSTACLE = [("748.1 760.0 761.0 761.1 764.0 766.0", "a count of Swedish grid tariffs: searched; the companies differ, the duty to have one was withdrawn in 2026, and no source counts them"),
- ("923.0", "a share of Swedish houses: searched, no statistic found"), ("475.5 471.1 471.2 472.1 472.2 868.3", "the behaviour of a Luxtronik or similar controller: searched, its interface document was not found, and no unit is here"),
- ("568.2", "makers' limits: searched; they name 60, 65 or 70 C by water hardness, so the one figure is neither confirmed nor refuted"), ("123.0 730.0", "searched; tables give 0.37 to 0.6 for triple glazing by coating and standard"),
- ("181.1", "what weather integrations publish: searched, the attribute lists were not in the results"), ("189.2 220.4 972.5 1217.1", "the behaviour of a real pump, its cloud or its registers: no unit is here"), ("1240.1", "how many pumps do this: searched, the makers' manuals found do not say it outright"),
+OBSTACLE = [("748.1 760.0 761.0 761.1 764.0 766.0", "a count of Swedish grid tariffs: searched twice; comparison pages disagree on Ellevio, Vattenfall and E.ON after the duty was withdrawn in 2026, none counts the tariffs, and fetching the pages is refused by the network policy"),
+ ("475.5 471.1 471.2 472.1 472.2", "the behaviour of a Luxtronik or similar controller: community sources support the 600 s drop and the hysteresis rule, none the rest of these sentences (suitable set-points, discarded writes); no maker document found and no unit is here"),
+ ("568.2", "makers' limits: searched; they name 60, 65 or 70 C by water hardness, so the one figure is neither confirmed nor refuted"), 
+  ("189.2 220.4 972.5 1217.1", "the behaviour of a real pump, its cloud or its registers: no unit is here"), ("1240.1", "how many pumps do this: searched, the makers' manuals found do not say it outright"),
  ("83.1", "typical houses: decide.py finds no floor-heated preset within a factor 2 of all four defaults (best 2.08), and no measured house is in the tree to say which is typical"), ("178.1", "a real thermometer against a real forecast: neither is here"),
- ("767.0", "true only while the user's own export price is under the price of bought power"), ("782.0", "a ranking of every saving a heating system can make: no data for it in the tree"),
- ("878.3", "the plumbing of the user's own house"), ("957.0 963.0 1221.2 1338.3", "a statement about pumps, tanks or stoves in general: the code acts on it and holds nothing that tests it"), ("958.0", "a share of heat curves: searched, no source gives one"),
+ ("782.0", "a ranking of every saving a heating system can make: no data for it in the tree"),
+ ("878.3", "the plumbing of the user's own house"), ("963.0 1338.3", "a statement about pumps, tanks or stoves in general: the code acts on it and holds nothing that tests it"), ("958.0", "a share of heat curves: searched, no source gives one"),
  ("428.0", "whether a fuse blows also depends on the loads the guard does not control"), ("1244.4 1246.4 1254.2", "how a real tank and pump behave in hard cold: no measured plant is in the tree"),
- ("1223.1", "needs a solve cut short by the 30-minute limit: whole solves end in under a second here"), ("1262.2", "a statement on the user's own pump and tank"), ("1028.1 1272.1", "fee levels in countries outside the tree's table, which holds two Swedish products")]
+ ("1223.1", "needs a solve cut short by the 30-minute limit: whole solves end in under a second here"), ("1262.2", "a statement on the user's own pump and tank"), ("1028.1 1272.1", "fee levels abroad: search extracts give about 20 HUF/kWh, as the sentence says, but 7 to 10 JPY/kWh, under its 'tens'; the rate tables themselves could not be fetched (network policy), so yen stays open")]
 
 
 #: partly settled by the helper, and the sentence holds as written; the note names the condition it leaves out
