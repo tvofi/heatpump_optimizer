@@ -30,6 +30,7 @@ import asyncio
 import copy
 import dataclasses
 import inspect
+import itertools
 import logging
 import os
 import sys
@@ -120,7 +121,7 @@ class Loop:
     async def cycle(self, minutes: float, fails: bool = False) -> None:
         """Read, solve for ``minutes``, land; then the wait for the next cycle."""
         asked = self.at
-        for name, value in (("sensor.dhw", self.tank), ("sensor.indoor", 21.0 if self.state is None else self.state.room_temperature)):
+        for name, value in (("sensor.dhw", self.tank), ("sensor.indoor", self.room if self.state is None else self.state.room_temperature)):
             self.hass.states.set(name, FakeState(f"{value:.2f}", unit="°C"))
         await self.coord._update_current_state()
 
@@ -160,6 +161,7 @@ class Controlled(Loop):
     def __init__(self, *args: object, **options: object) -> None:
         super().__init__(*args, **options)
         self.served: list[tuple[float, str | None, str | None]] = []  # (at, planned duty, served duty)
+        self.ran: list[tuple[float, str | None, float]] = []  # (at, served duty, kW)
         self.last_kw = 2.0
 
     def legs(self, plan: object, at: object) -> np.ndarray:
@@ -174,8 +176,13 @@ class Controlled(Loop):
         if mode is not None and (rec.leg is None or rec.leg[0] != mode):
             rec.leg = (mode, at, None if rec.leg is None else rec.leg[0])
         self.served.append((self.at, asked, duty))
-        self.last_kw = float(legs.sum()) or self.last_kw
-        return self.last_kw * np.array([duty == "space", duty == "dhw"], dtype=float)
+        # Idle keeps the pump's mode and its leg, and runs nothing; a level under the plan's floor the control reads as idle.
+        asked_kw = float(legs.sum()) if duty != "idle" else 0.0
+        kept = duty != asked and asked in ("space", "dhw")
+        self.last_kw = asked_kw or self.last_kw
+        kw = self.last_kw if kept and duty in ("space", "dhw") else asked_kw
+        self.ran.append((self.at, duty, kw))
+        return kw * np.array([duty == "space", duty == "dhw"], dtype=float)
 
 
 def control_row(shortest: float, solve: float, cold: float, options: dict[str, object]) -> str:
@@ -193,6 +200,42 @@ def control_row(shortest: float, solve: float, cold: float, options: dict[str, o
     under = sum(b[0] - a[0] for a, b in zip(track, track[1:]) if b[1] < WARM_C)
     refused = [sum(asked == leg != duty for _at, asked, duty in passes) for leg in ("dhw", "space")]
     return f"{shortest:8g} | {solve:5.2g} | {cold:4g} | {first:15.0f} | {under:12.0f} | {refused[0]:17d} | {refused[1]:15d}"
+
+
+GRID = ("solve", "landing", "floor", "fuse", "legs", "shortest")
+
+
+def grid_row(solve: float, landing: float, floor: float, fuse: float, kind: str, shortest: float) -> str:
+    """One house through an hour and a quarter of the pump control, levels held to the pump's ``floor``, as a printed row.
+
+    The tank is read at 44 °C, or the house at its planned temperature alone, by the plan that lands ``landing``
+    minutes into a quarter; the next cycle starts a quarter after each landing."""
+    logging.disable(logging.CRITICAL)
+    options = {"heat_pump_min_power": floor, "heat_pump_switch_entity": "switch.pump", "dhw_enabled": kind != "heating",
+               "mode_leg_dhw_min_minutes": shortest, "mode_leg_heat_min_minutes": shortest, **fuse_options(fuse)}
+    asked = landing - solve
+    house = Controlled(f"grid_{solve}_{landing}_{floor}_{fuse}_{kind}_{shortest}", asked - 2 * (solve + INTERVAL_MIN), asked - 0.01, **options)
+    if kind == "hot water":  # a house warm enough to ask for none
+        house.room = 25.0
+        house.hass.states.set("sensor.indoor", FakeState("25.0", unit="°C"))
+    try:
+        asyncio.run(house.run(landing + 75.0, [solve]))
+    finally:
+        dt_util.freeze(None)
+    seen = [passed for passed in house.ran if passed[0] >= asked]
+    on = [kw > 0.1 for _at, _duty, kw in seen]
+    starts = sum(now and not before for before, now in zip(on, on[1:]))
+    low = sum(0.1 < kw < floor - 1e-6 for _at, _duty, kw in seen)
+    legs = [(duty, sum(1 for _ in group)) for duty, group in itertools.groupby(duty for _at, duty, kw in seen if kw > 0.1)]
+    short = min((minutes for duty, minutes in legs[1:-1] if duty == "dhw"), default=0)
+    first = next((at - asked for at, duty, kw in seen if duty == "dhw" and kw > 0.1), -1.0)
+    kwh = [sum(kw for _at, duty, kw in seen if duty == leg) / 60.0 for leg in ("dhw", "space")]
+    return (f"{solve:g} | {landing:g} | {floor:g} | {fuse:g} | {kind} | {shortest:g} | {starts} | {low} | {short} | "
+            f"{first:.0f} | {kwh[0]:.2f} | {kwh[1]:.2f} | {house.tank:.1f}")
+
+
+def fuse_options(amperes: float) -> dict[str, object]:
+    return {"fuse_guard_enabled": True, "main_fuse_amperes": amperes, "main_fuse_phases": 1} if amperes else {}
 
 
 def row(times: list[float], phase: float, warm_cycles: int = 2, fail_every: int = 0, wait: float = INTERVAL_MIN, options: dict[str, object] | None = None) -> str:
@@ -224,12 +267,24 @@ def main() -> int:
     ask.add_argument("--fail-every", type=int, default=0, help="every n-th solve fails at its end")
     ask.add_argument("--fuse-a", type=float, default=0.0, help="a one-phase main fuse of this many amperes, its guard on, no other house load")
     ask.add_argument("--wait", type=float, default=INTERVAL_MIN, help="minutes from a landing to the next cycle; 7 with --solve 8 asks at every quarter's start")
+    ask.add_argument("--grid", action="store_true", help="the pump control over solve time, landing minute, pump floor, fuse and legs: starts, levels under the floor, runs")
     ask.add_argument("--shortest", type=float, nargs="+", help="serve the plan by the pump control's leg rule at these shortest hot-water runs, min; "
                                                                "--phase is then the minute of the quarter the tank is read cold at")
     ask.add_argument("--jobs", type=int, default=4)
     args = ask.parse_args()
     cases = [(times, phase) for times in ([args.solve] if args.mixed else [[t] for t in args.solve]) for phase in args.phase]
-    options = {"fuse_guard_enabled": True, "main_fuse_amperes": args.fuse_a, "main_fuse_phases": 1} if args.fuse_a else {}
+    options = fuse_options(args.fuse_a)
+    if args.grid:
+        print(" | ".join((*GRID, "starts", "min under floor", "shortest hot water", "first hot water", "hot water kWh", "heating kWh", "tank")))
+        # A shortest run can matter only where two legs compete; 1 s and 18 s differ only there too.
+        where = tuple(itertools.product((1.0, 4.0, 8.0, 12.0, 14.0), (0.5, 1.0, 2.0), (0.0, 9.13)))
+        rows = [(solve, *cell, kind, shortest) for cell in where for kind, solves, runs in (
+            ("both", (1 / 60, 0.3, 5.0), (0.0, 10.0, 15.0)), ("heating", (0.3, 5.0), (10.0,)), ("hot water", (0.3, 5.0), (10.0,)))
+            for solve in solves for shortest in runs]
+        with ProcessPoolExecutor(args.jobs) as pool:
+            for line in pool.map(grid_row, *zip(*rows), chunksize=4):
+                print(line, flush=True)
+        return 0
     if args.shortest is not None:
         print("shortest | solve | cold | first hot water | min under 45 | hot water refused | heating refused")
         rows = [(shortest, solve, cold, options) for shortest in args.shortest for solve in args.solve for cold in args.phase]

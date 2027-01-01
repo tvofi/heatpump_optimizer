@@ -1306,6 +1306,40 @@ def _ml_flow(space, dhw, level, kept=True, low=1.0, high=5.0):
                                     rec=SimpleNamespace(kept_at=_DS_T0 if kept else _DS_T0 - timedelta(minutes=1)))
 
 
+from harness import with_config as _ml_config  # noqa: E402
+from plants import _PA_T0 as _ML_T0, _PA_TUYA as _ML_TUYA, _PaCoord as _MlCoord, _pa_run as _ml_run  # noqa: E402
+
+
+def _ml_boosted(how, maximum, unit="flow"):
+    """The space set-point a person's order writes, °C, a minute after a pass whose minimum leg kept heating in a
+    quarter planned as hot water alone; ``how`` None is no order."""
+    coord = _MlCoord(_ML_TUYA, duties="dds-")
+    coord.hass.states.set("number.water_set", FakeState("40", attributes={"min": 25} if maximum is None else {"min": 25, "max": maximum}))
+    coord._thermal_params = SimpleNamespace(**{**vars(coord._thermal_params), "min_electrical_power": 0.4, "max_electrical_power": 2.0})
+    _ml_config(coord, {"space_setpoint_unit": unit, "mode_leg_heat_min_minutes": 10, "mode_leg_dhw_min_minutes": 10})
+    rec = _ds_mod.record_for(coord)
+    rec.leg = (_ML_H, _ML_T0 - timedelta(minutes=1), _ML_D)
+    _ml_run(coord, 1)
+    kept = rec.kept_at == _ML_T0 + timedelta(minutes=1)
+    if how == "switch":
+        boost_mod.held_for(coord).set("space", True, _ML_T0 + timedelta(minutes=2))
+    elif how is not None:
+        coord._mode = how
+    _ml_run(coord, 2)
+    return kept, _sa_pa.state_for(coord).written["space_setpoint"][0]
+
+
+_ml_orders = {(how, maximum, unit): _ml_boosted(how, maximum, unit) for how in ("switch", "boost") for maximum, unit in (
+    (60, "flow"), (75, "flow"), (None, "flow"), (None, "return"))}
+_ml_kept_c = _ml_boosted(None, 60)
+R.check(
+    "#5079: a person's heating boost, by its switch or the global mode, writes its ceiling over a quarter planned as hot "
+    "water alone, whatever the entity's maximum, a minute after a pass that kept heating there at the lowest level",
+    all(kept for kept, _c in _ml_orders.values()) and _ml_kept_c[0] and _ml_kept_c[1] < 45.0
+    and {key: c for key, (_kept, c) in _ml_orders.items()} == {(how, m, u): c for how in ("switch", "boost") for m, u, c in (
+        (60, "flow", 60.0), (75, "flow", 55.0), (None, "flow", 55.0), (None, "return", 55.0))},
+    f"{_ml_orders} {_ml_kept_c}",
+)
 _ml_flows = [_ml_flow(0.0, 2.0, 0.0), _ml_flow(0.0, 2.0, 0.0, low=0.0), _ml_flow(0.0, 2.0, 5.0), _ml_flow(3.0, 0.0, 3.0),
              _ml_flow(0.0, 2.0, 0.0, kept=False), _ml_flow(0.0, 2.0, 0.0, high=1.0), _ml_flow(0.0, 2.0, 0.0, low=None)]
 R.check(
