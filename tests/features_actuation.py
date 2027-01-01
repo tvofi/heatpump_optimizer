@@ -202,7 +202,7 @@ def _bb_writers(running=True, owes=(), released_after=None):
 
     with _BrSwap(_bb_arb, in_step=lambda *_args: running):
         owed = _br_at_noon(lambda: _bb_arb.run_writers(
-            None, lambda: _bb_ns(entry_released=len(ran) == released_after), [writer("a"), writer("b")]))
+            _bb_arb.ArbiterState(), lambda: _bb_ns(entry_released=len(ran) == released_after), [writer("a"), writer("b")]))
     return "".join(ran), owed
 
 
@@ -4945,7 +4945,7 @@ async def _r4409_unavailable(start):
     held.step_pending = True
     boost_mod.adopt_plan(c, {"mode": "heat", "valve_target": 24.0})
     out = []
-    for run in (c._actuate_plan, c._async_step_tail, c._async_step_tail):
+    for run in (c._actuate_plan, lambda: held.run_tail(c._async_step_tail), lambda: held.run_tail(c._async_step_tail)):
         await run()
         out.append((held.step_pending, sum(s == "set_value" for _, s, _d in c.hass.services.calls)))
         c.hass.states.set("number.v", FakeState("22", unit="°C", attributes={"min": 15.0, "max": 35.0}))
@@ -4954,9 +4954,9 @@ async def _r4409_unavailable(start):
 
 _r4409_u = {start: _rb_asyncio.run(_r4409_unavailable(start)) for start in ("unavailable", "22")}
 R.check(
-    "a cycle that meets an unavailable valve books no write: step_pending is the tail's own answer, and the next tail "
+    "a cycle that meets an unavailable valve books no write and owes it (D16-s2-02): step_pending is the tail's own answer, and the next tail "
     "sends the target once; null: an available valve is written by the cycle and not again (class P11, #3800)",
-    _r4409_u == {"unavailable": [(False, 0), (False, 1), (False, 1)], "22": [(False, 1), (False, 1), (False, 1)]},
+    _r4409_u == {"unavailable": [(True, 0), (False, 1), (False, 1)], "22": [(False, 1), (False, 1), (False, 1)]},
     f"{_r4409_u!r}",
 )
 
@@ -5030,12 +5030,12 @@ _r4589_off_ent = _rb_asyncio.run(_hc_mod.publish(
     _rb_hass({}), _rb_entry(entry_id="r4589_off"), _r4589_off_cfg, 0, {}, mode_off=True,
 ))
 R.check(
-    "unconfigured and state-topic-only installs return False from publish, keep ecl110_* keys as None, and "
+    "unconfigured and state-topic-only installs send and owe nothing from publish, keep ecl110_* keys as None, and "
     "keep ECL110DisplaceSensor unavailable while retaining read-back sensor; null: configured returns values (#4589)",
     _r4589_min == (False, [], None, None, None, False, False, True, True, True)
     and _r4589_state_only == (False, [], None, None, None, False, True, True, True, True)
-    and _r4589_cfg[0] is True and _r4589_cfg[2] == 2.0 and _r4589_cfg[4] == 2.0 and _r4589_cfg[5] is True
-    and _r4589_off_ent is False,
+    and bool(_r4589_cfg[0]) and _r4589_cfg[2] == 2.0 and _r4589_cfg[4] == 2.0 and _r4589_cfg[5] is True
+    and _r4589_off_ent == 0,
     f"min={_r4589_min} st={_r4589_state_only} cfg={_r4589_cfg} off_ent={_r4589_off_ent}",
 )
 
@@ -5632,7 +5632,7 @@ _as_sched = _as(_as_schedule, _as_t22, _as_t06), _as(_as_schedule, _as_t22, _as_
 R.check(
     "the night registers take the window's start hour and minute, then its end's; a window with equal ends writes none",
     _as_sched == ({"night_start_hour": 22, "night_start_minute": 10, "night_end_hour": 6, "night_end_minute": 5}, {})
-    and _pa._service("night_start_hour", None, 22) == ("set_value", {"value": 22}),
+    and __import__("heatpump_optimizer.pump_slots", fromlist=["service"]).service("night_start_hour", None, 22) == ("set_value", {"value": 22}),
     f"{_as_sched!r}",
 )
 
@@ -6277,7 +6277,7 @@ async def _lc_late():
 
 _lc_got = _lc_run(_lc_late())
 R.check("after a reload's unload a late handler sends no switch or MQTT write; control: it does once set up again",
-        _lc_got[1] == 0 and _lc_got[2] is False and _lc_got[5] == 1, str(_lc_got))
+        _lc_got[1] == 0 and not _lc_got[2] and _lc_got[5] == 1, str(_lc_got))
 R.check("a late mode-off restore leaves the deferred row to the timer or the next setup",
         _lc_got[0] == (True, True) == _lc_got[4] and _lc_got[3] == 0, str(_lc_got))
 
@@ -6873,8 +6873,8 @@ async def _wh_answers():
     return [*answers, await c._async_drive_pumps()], sent
 
 
-R.check("the follower, the topics and the pumps answer nothing, so only the frequency and the valve can owe a write",
-        _as(_wh_answers)[0] == [None] * 3, str(_as(_wh_answers)))
+R.check("where every write lands the follower, the topics and the pumps owe the tick nothing",
+        not any(_as(_wh_answers)[0]), str(_as(_wh_answers)))
 R.check("a publish outside the tail (a mode change, the peak guard) asks no step and is sent on both topics",
         _as(_wh_answers)[1] == 2, str(_as(_wh_answers)))
 
@@ -11011,5 +11011,408 @@ def _sp_outage():
 _sp_out = _af_try(_sp_outage)
 R.check("#5064: an unavailable set-point entity teaches the offset nothing (was -1.0 K in 20 minutes), and the first write after it moves as any other",
         abs(_sp_out[0]) < 0.05 and abs(_sp_out[1]) < 0.5, f"{_sp_out!r}")
+
+# --- R13-SEAM-WRITE-DOOR: one door for every command to a device (ADR-R13-001) ---------------------------------
+from heatpump_optimizer import circulation as _wd_ci, inputs as _wd_in, mixing_valve as _wd_mv  # noqa: E402
+from heatpump_optimizer import repairs as _wd_rp, write_door as _wd, write_record as _wr  # noqa: E402
+
+from homeassistant.helpers import storage as hc_storage  # noqa: E402
+
+_WD_T0 = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
+
+
+class _WdLog(logging.Handler):
+    """The records at WARNING or above that the integration logs inside the block."""
+
+    def __enter__(self):
+        self.rows = []
+        logging.getLogger("heatpump_optimizer").addHandler(self)
+        return self.rows
+
+    def emit(self, record):
+        if record.levelno >= logging.WARNING:
+            self.rows.append(record.getMessage())
+
+    def __exit__(self, *_exc):
+        logging.getLogger("heatpump_optimizer").removeHandler(self)
+
+
+def _wd_hass(states, fail=lambda _data: False, drop=False):
+    """A hass whose calls land on the entity's state; ``fail(data)`` raises, ``drop`` makes the device ignore them."""
+    hass, hass_calls = FakeHass(states), []
+
+    async def call(domain, service, data=None, blocking=False, **_kw):
+        hass_calls.append((domain, service, dict(data)))
+        if fail(data):
+            raise RuntimeError("the device did not answer")
+        entity = data.get("entity_id")
+        if entity and not drop:
+            state = hass.states.get(entity)
+            state.state = {"turn_on": "on", "turn_off": "off"}.get(service, str(data.get("value")))
+    hass.services.async_call = call
+    return hass, hass_calls
+
+
+class _WdClock:
+    """Home Assistant's clock at ``_WD_T0`` plus what :meth:`on` adds."""
+
+    def __init__(self):
+        self.now, self._real = _WD_T0, (_ca_dt.now, _ca_dt.utcnow)
+
+    def on(self, **delta):
+        self.now += timedelta(**delta)
+
+    def __enter__(self):
+        _ca_dt.now = _ca_dt.utcnow = lambda *_a: self.now
+        return self
+
+    def __exit__(self, *_exc):
+        _ca_dt.now, _ca_dt.utcnow = self._real
+
+
+async def _wd_door():
+    out = {}
+    for name, state in (("on", "on"), ("unknown", "unknown"), ("unavailable", "unavailable"), ("missing", None)):
+        hass, calls = _wd_hass({} if state is None else {"switch.a": FakeState(state)})
+        sent = await _wd.call(hass, "switch", "turn_off", {"entity_id": "switch.a"})
+        out[name] = (sent.name, bool(sent), len(calls))
+    hass, calls = _wd_hass({})
+    out["topic"] = ((await _wd.call(hass, "mqtt", "publish", {"topic": "t"})).name, len(calls))
+    hass, calls = _wd_hass({"switch.a": FakeState("on")}, fail=lambda _d: bad[0])
+    bad, owner = [True], FakeEntry()
+    with _WdLog() as rows:
+        said = [(await _wd.send(hass, "switch", "turn_off", {"entity_id": "switch.a"}, owner=owner, key="k", text="%s: %s", args=("a",))).name
+                for _ in range(5)]
+        bad[0] = False
+        said.append((await _wd.send(hass, "switch", "turn_off", {"entity_id": "switch.a"}, owner=owner, key="k", text="%s: %s", args=("a",))).name)
+        bad[0] = True
+        await _wd.send(hass, "switch", "turn_off", {"entity_id": "switch.a"}, owner=owner, key="k", text="%s: %s", args=("a",))
+    out["said"], out["rows"] = said, rows
+    return out
+
+
+_wd_d = _asyncio.run(_wd_door())
+R.check("the door calls nothing for an entity that cannot hear it and says the command is owed; an unknown entity and a topic take it; only a landed "
+        "command is true",
+        (_wd_d["on"], _wd_d["unknown"], _wd_d["unavailable"], _wd_d["missing"], _wd_d["topic"])
+        == (("LANDED", True, 1), ("LANDED", True, 1), ("OWED", False, 0), ("OWED", False, 0), ("LANDED", 1)), f"{_wd_d!r}")
+R.check("a send that keeps failing is owed each time and logged once; after one that lands, the next failure is logged again",
+        _wd_d["said"] == ["OWED"] * 5 + ["LANDED"] and len(_wd_d["rows"]) == 2, f"{_wd_d!r}")
+
+
+def _wd_standing(*passes, person=()):
+    """``resend``'s answer per ``(hours, reading)`` of a standing 1.0 written at 0, landing where due; ``person``: the passes a person set."""
+    held, out = _wr.Standing(), []
+    held.note(1.0, 0.0)
+    for i, (hours, reading) in enumerate(passes):
+        state = SimpleNamespace(context=SimpleNamespace(user_id="u" if i in person else None))
+        due = held.resend(state, reading, 0.25, hours * 3600.0)
+        if due:
+            held.note(1.0, hours * 3600.0)
+        out.append(due)
+    return out
+
+
+_wd_s = {
+    "holds": _wd_standing((1, 1.0), (2, 1.25), (3, 0.75)),
+    "past the tolerance": _wd_standing((1, 1.26)),
+    "inside the grace": _wd_standing((89 / 3600, 0.0), (90 / 3600, 0.0)),
+    "no reading": _wd_standing((1, None), (9, None)),
+    "never held": _wd_standing((1, 0.0), (2, 0.0), (6.9, 0.0), (7, 0.0), (8, 0.0), (13, 0.0)),
+    "lost again after it held": _wd_standing((1, 0.0), (2, 1.0), (3, 0.0)),
+    "lost each hour": _wd_standing(*[(h / 2, float(h % 2)) for h in range(2, 30)]),
+    "a person's": _wd_standing((1, 0.0), (2, 0.0), (9, 0.0), (10, 1.0), (11, 0.0), person=(0,)),
+}
+R.check("a standing value the entity lost is sent again once after the grace, then every 6 h; a reading inside the tolerance, none at all, or a person's "
+        "own change sends nothing, until the entity has shown the value again",
+        (_wd_s["holds"], _wd_s["past the tolerance"], _wd_s["inside the grace"], _wd_s["no reading"], _wd_s["never held"], _wd_s["lost again after it held"],
+         _wd_s["a person's"])
+        == ([False] * 3, [True], [False, True], [False, False], [True, False, False, True, False, True], [True, False, True], [False, False, False, False, True]),
+        f"{_wd_s!r}")
+R.check("an entity that holds each value and loses it again gets it six times a day, no more",
+        sum(_wd_s["lost each hour"]) == _wr.RESENDS_PER_DAY == 6, f"{_wd_s['lost each hour']!r}")
+
+
+def _wd_unsent():
+    """A resend that did not land is no miss: it is due again at once; one of a value not held stays latched."""
+    held = _wr.Standing()
+    held.note(1.0, 0.0)
+    first = held.resend(None, 0.0, 0.25, 3600.0)
+    held.unsent()
+    again = held.resend(None, 0.0, 0.25, 3660.0)
+    held.note(1.0, 3660.0)
+    latched = held.resend(None, 0.0, 0.25, 7200.0)
+    held.unsent()
+    return first, again, latched, held.misses
+
+
+R.check("a resend that did not arrive is still due on the next pass, and one the entity does not hold stays latched",
+        _wd_unsent() == (True, True, False, 2), f"{_wd_unsent()!r}")
+
+
+async def _wd_pump(pump, key, *, first="off", on=True, lose=None, person=False, fail=False, passes=3):
+    """A circulation pump told ``on`` and losing it after the first pass: (answers, calls, warnings, last state)."""
+    hass, calls = _wd_hass({"switch.p": FakeState(first)}, fail=lambda _d: fail)
+    entry, said = FakeEntry(data={key: "switch.p"}), []
+    with _WdClock() as clock, _WdLog() as rows:
+        for i in range(passes):
+            said.append((await _wd_ci.command(hass, entry, {key: "switch.p"}, pump, on, "test")).name)
+            if i == 0 and lose is not None:
+                hass.states.get("switch.p").state = lose
+                hass.states.get("switch.p").context = SimpleNamespace(user_id="u" if person else None)
+            clock.on(minutes=5)
+    return said, len(calls), len(rows), hass.states.get("switch.p").state
+
+
+_WD_PUMPS = ((_wd_ci.SPACE, "space_circulation_pump_entity"), (_wd_ci.DHW, "vvc_pump_entity"))
+_wd_p = [{
+    "holds": _asyncio.run(_wd_pump(p, k)),
+    "lost": _asyncio.run(_wd_pump(p, k, lose="off")),
+    "a person's": _asyncio.run(_wd_pump(p, k, lose="off", person=True)),
+    "away": _asyncio.run(_wd_pump(p, k, lose="unavailable")),
+    "away first": _asyncio.run(_wd_pump(p, k, first="unavailable")),
+    "fails": _asyncio.run(_wd_pump(p, k, fail=True, passes=48)),
+} for p, k in _WD_PUMPS]
+R.check("a circulation pump that loses its command is told again on the next pass, one a person switched is left alone, and one that is away is owed and "
+        "called by nothing (D16-s1-06); null: a pump that holds is told once",
+        all((p["holds"], p["lost"], p["a person's"], p["away"][:2], p["away first"][:2])
+            == ((["LANDED", "HELD", "HELD"], 1, 0, "on"), (["LANDED", "LANDED", "HELD"], 2, 0, "on"), (["LANDED", "HELD", "HELD"], 1, 0, "off"),
+                (["LANDED", "OWED", "OWED"], 1), (["OWED"] * 3, 0)) for p in _wd_p), f"{_wd_p!r}")
+R.check("a pump command that fails on 48 passes is sent on each and logged once (D10-s1-01)",
+        all(p["fails"][:3] == (["OWED"] * 48, 48, 1) for p in _wd_p), f"{[p['fails'][1:] for p in _wd_p]!r}")
+
+
+async def _wd_valve(unit, low, high, target_c, device, minutes=5):
+    """The valve's target through its owner, the device showing ``device`` afterwards: (answers, values sent, in the entity's unit)."""
+    hass, calls = _wd_hass({"number.v": FakeState(str(low), unit=unit, attributes={"min": low, "max": high, "step": 1.0})})
+    valve, said = _wd_mv.ValveTarget(0.1), []
+
+    async def send(value_c):
+        await _wd_in.write_setpoint_c(hass, "number.v", value_c, rounding="down")
+
+    async def arm():
+        return True
+    for i in range(3):
+        state = hass.states.get("number.v")
+        said.append((await valve.command(target_c, arm, send, _wd_in.setpoint_grid(hass, "number.v"), state,
+                                         _wd_in.read_setpoint(hass, "number.v"), i * minutes * 60.0)).name)
+        if i == 0 and device is not None:
+            hass.states.get("number.v").state = device
+    return said, [c[2]["value"] for c in calls]
+
+
+_wd_v = {name: _asyncio.run(_wd_valve(*args)) for name, args in {
+    "holds": ("°C", 15.0, 35.0, 24.0, None), "lost": ("°C", 15.0, 35.0, 24.0, "20"), "half a step off": ("°C", 15.0, 35.0, 24.0, "24.5"),
+    "°F holds": ("°F", 60.0, 95.0, 24.0, None), "°F lost": ("°F", 60.0, 95.0, 24.0, "68"), "within the grace": ("°C", 15.0, 35.0, 24.0, "20", 0.5),
+    "no reading": ("°C", 15.0, 35.0, 24.0, "unknown")}.items()}
+R.check("a valve that loses its target gets it again on the next pass, °C and °F; one that reads it within half its step, reads nothing, or had it less than "
+        "the grace ago does not (D16-s1-06)",
+        _wd_v == {"holds": (["LANDED", "HELD", "HELD"], [24]), "lost": (["LANDED", "LANDED", "HELD"], [24, 24]),
+                  "half a step off": (["LANDED", "HELD", "HELD"], [24]), "°F holds": (["LANDED", "HELD", "HELD"], [75]),
+                  "°F lost": (["LANDED", "LANDED", "HELD"], [75, 75]), "within the grace": (["LANDED", "HELD", "HELD"], [24]),
+                  "no reading": (["LANDED", "HELD", "HELD"], [24])}, f"{_wd_v!r}")
+
+
+async def _wd_grid():
+    """What one write sends and answers, per entity range."""
+    out = {}
+    for name, entity, value, attrs in (
+        ("no step in range", "number.x", 20.5, {"min": 20.1, "max": 20.9, "step": 1.0}), ("a step in range", "number.x", 20.5, {"min": 20.0, "max": 20.9, "step": 1.0}),
+        ("climate, none", "climate.x", 68.4, {"min_temp": 68.1, "max_temp": 68.9, "target_temp_step": 1.0}), ("sensor", "sensor.x", 20.0, {}),
+        ("away", "number.x", 20.0, None)):
+        hass, calls = _wd_hass({entity: FakeState("unavailable" if attrs is None else "20", attributes=attrs or {})})
+        out[name] = ((await _wd_in.write_setpoint(hass, entity, value)).name, [v for c in calls for k, v in c[2].items() if k != "entity_id"])
+    hass = FakeHass({"number.x": FakeState("0", attributes={"min": -9.0, "max": 9.0, "step": 1.0})})
+    out["band"] = [_wd_in.on_entity_grid(hass, "number.x", v, b) for v, b in ((3.6, (-3.6, 3.6)), (-3.6, (-3.6, 3.6)), (1.8, (-3.6, 3.6)), (0.6, (0.3, 0.9)), (20.0, (-30.0, 30.0)))]
+    return out
+
+
+_wd_g = _asyncio.run(_wd_grid())
+R.check("a range that holds no multiple of the entity's step is not written, where the value under its minimum was (D16-s1-75); null: one that holds a step is",
+        _wd_g == {"no step in range": ("HELD", []), "a step in range": ("LANDED", [20]), "climate, none": ("HELD", []), "sensor": ("HELD", []), "away": ("OWED", []),
+                  "band": [3.0, -3.0, 2.0, 1.0, 9.0]}, f"{_wd_g!r}")
+
+
+def _wd_curve_coord(unit, reading, kind, **extra):
+    hc_storage._reset_store_disk()
+    c = _rb_coord({"number.c": FakeState(str(reading), unit=unit, attributes={"min": -9.0, "max": 30.0, "step": 1.0})},
+                  heat_curve_displace_entity="number.c", heat_curve_target_kind=kind, heat_curve_offset_band_k=2.0, heat_curve_persistent_band_k=2.0, **extra)
+    return c
+
+
+async def _wd_band(unit, reading, kind, displace):
+    """What the curve entity is sent for ``displace`` K, and what the record says was written."""
+    c = _wd_curve_coord(unit, reading, kind)
+    await _hc_mod.publish(c.hass, c.entry, c.effective_config, displace, {})
+    sent = [d["value"] for _, s, d in c.hass.services.calls if s == "set_value"]
+    record = _hc_or.consumer_state(c.entry, _hc_mod.CONSUMER).get("written") if kind == "persistent" else _hc_mod.state_for(c.entry).written
+    return sent, record
+
+
+_wd_b = [_asyncio.run(_wd_band(*case)) for case in (
+    ("°C", 0.6, "persistent", 2), ("°C", 0.6, "persistent", -2), ("°C", 0.0, "persistent", 2), ("°F", 0, "offset", 2), ("°F", 0, "offset", -2), ("°F", 0, "offset", 1),
+    ("K", 0, "offset", 2))]
+R.check("a heat-curve write stays inside the household's band after the step rounded it, and the record is the value sent (D16-s1-76); null: a baseline on the "
+        "step, a kelvin offset and a shift the band does not limit are as before",
+        _wd_b == [([2], 2.0), ([-1], -1.0), ([2], 2.0), ([3], 3.0), ([-3], -3.0), ([2], 2.0), ([2], 2.0)], f"{_wd_b!r}")
+
+
+async def _wd_gone():
+    """A persistent entity that goes away while the record written ahead is saved: (answer, calls, writes counted, the record)."""
+    c = _wd_curve_coord("°C", 0.0, "persistent")
+    real, saves = _hc_or.async_save_state, []
+
+    async def save(hass, entry):
+        saves.append(1)
+        await real(hass, entry)
+        if len(saves) == 1:
+            c.hass.states.get("number.c").state = "unavailable"
+    with _BrSwap(_hc_or, async_save_state=save):
+        sent = await _hc_mod.publish(c.hass, c.entry, c.effective_config, 2, {})
+    state = _hc_or.consumer_state(c.entry, _hc_mod.CONSUMER)
+    return sent.name, len([1 for _, s, _d in c.hass.services.calls if s == "set_value"]), state.get("count"), state.get("written")
+
+
+_wd_gn = _asyncio.run(_wd_gone())
+R.check("a persistent curve write the entity left before the call spends no write of the day and no dwell, and is owed (D16-s1-77)",
+        _wd_gn == ("OWED", 0, None, None), f"{_wd_gn!r}")
+
+
+async def _wd_busy(busy):
+    """The topics' publishes while their restore is in flight (``busy``): (answer, publishes)."""
+    c = _rb_coord(ecl110_displace_set_topic="e/set", ecl110_command_topic="e/cmd")
+    held = await _hc_or._armed_record(c.hass, c.entry)
+    if busy:
+        held.busy.add(_hc_mod.MQTT_CONSUMER)
+    sent = await _hc_mod.publish(c.hass, c.entry, c.effective_config, 2, {"command": {"displace": 2}})
+    return sent.name, sum(s == "publish" for _, s, _d in c.hass.services.calls)
+
+
+_wd_bz = [_asyncio.run(_wd_busy(b)) for b in (True, False)]
+R.check("a displace is not published over the restore of its topics in flight (D16-s3-78); null: with none in flight both topics take it",
+        _wd_bz == [("HELD", 0), ("LANDED", 2)], f"{_wd_bz!r}")
+
+
+async def _wd_curve_owed(state, **extra):
+    """An offset entity in ``state``: what the tail is told, and the answers once it is back."""
+    c = _wd_curve_coord("K", 0, "offset", **extra)
+    c.hass.states.get("number.c").state = state
+
+    async def one():
+        owed = await _hc_mod.owed_after(c.entry, _hc_mod.publish(c.hass, c.entry, c.effective_config, 2, {}))
+        return owed, sum(s in ("set_value", "publish") for _, s, _d in c.hass.services.calls)
+    first = await one()
+    c.hass.states.get("number.c").state = "0"
+    return first, await one()
+
+
+_wd_co = [_asyncio.run(_wd_curve_owed("unavailable")), _asyncio.run(_wd_curve_owed("0")), _asyncio.run(_wd_curve_owed("unavailable", ecl110_displace_set_topic="e/set"))]
+R.check("an offset entity that is away is owed its displace, sent once it is back (D16-s2-02); beside a topic that took its own the next step sends it, so the "
+        "topic is not published each minute",
+        _wd_co == [((True, 0), (False, 1)), ((False, 1), (False, 1)), ((False, 1), (False, 3))], f"{_wd_co!r}")
+
+
+async def _wd_switch(state, on, fail=False):
+    """The power switch told ``on`` three times: (answer, calls, restores armed, ledger rows, warnings)."""
+    c = _rb_coord({"switch.hp": FakeState(state)}, heat_pump_switch_entity="switch.hp")
+    c.entry.runtime_data = c
+    hass, calls = _wd_hass({"switch.hp": FakeState(state)}, fail=lambda _d: fail)
+    with _WdLog() as rows:
+        sent = [(await _ca_pa.switch_supply(hass, c.entry, c.effective_config, "switch.hp", on, "plan")).name for _ in range(3)][-1]
+    return sent, len(calls), _hc_or.armed(c.entry, _ca_pa.SUPPLY), len(_ca_pa.state_for(c).writes), len(rows)
+
+
+_wd_w = [_asyncio.run(_wd_switch(*case)) for case in (("unavailable", False), ("unavailable", True), ("on", False), ("off", True), ("on", False, True))]
+R.check("a power switch that is away is owed its command and hears no call, arms no restore and books no write (D16-s2-76); one that raises is owed and "
+        "logged once; null: a switch that hears is written, armed on off and booked",
+        _wd_w == [("OWED", 0, False, 0, 0), ("OWED", 0, False, 0, 0), ("LANDED", 3, True, 3, 0), ("LANDED", 3, False, 3, 0), ("OWED", 3, True, 0, 1)], f"{_wd_w!r}")
+
+
+async def _wd_supply_tick(answers):
+    """The supply half over one step whose write is answered ``answers`` in turn (None: a gate wrote nothing): the minutes that write."""
+    held, wrote = _ca_pa.ArbiterState(), []
+    left = list(answers)
+
+    async def write(on):
+        wrote.append(minute)
+        held.supply_owed = left.pop(0) == "owed"
+    wiring = _ca_pa.SupplyWiring(lambda: SimpleNamespace(entry_released=False), None, write, None)
+    step = _WD_T0
+    held.supply = (step - timedelta(minutes=15), False)
+    with _BrSwap(_ca_pa, step_supply=lambda *_a: True):
+        for minute in range(6):
+            await _ca_pa._supply_half(held, wiring, step, step + timedelta(minutes=minute))
+    return wrote
+
+
+_wd_t = [_asyncio.run(_wd_supply_tick(a)) for a in (["sent"], ["owed", "owed", "sent"], ["owed", None])]
+R.check("a supply write lost at a step boundary is sent again each minute until it arrives (D16-s2-02); null: one that arrived is not repeated",
+        _wd_t == [[0], [0, 1, 2], [0, 1]], f"{_wd_t!r}")
+
+
+async def _wd_tail():
+    """The writers run per pass: a new step's, the same step's again while ``b`` owes, then a new step's."""
+    held, ran, owes = _ca_pa.ArbiterState(), [], {"b"}
+
+    def writer(name):
+        async def write():
+            ran[-1] += name
+            return name in owes
+        return write
+    inputs, writers = (lambda: SimpleNamespace(entry_released=False)), [writer(n) for n in "abc"]
+
+    async def tail():
+        return await _ca_pa.run_writers(held, inputs, writers)
+    wiring, told = _ca_pa.SupplyWiring(inputs, None, None, None, tail=tail), []
+    with _BrSwap(_ca_pa, step_gate=lambda *_a: True, in_step=lambda *_a: True):
+        for minute in (0, 1, 2, 15):
+            ran.append("")
+            if minute == 2:
+                owes.clear()
+            await _ca_pa._step_writes(held, wiring, _WD_T0 + timedelta(minutes=minute))
+            told.append(held.step_pending)
+    return ran, told
+
+
+_wd_tl = _asyncio.run(_wd_tail())
+R.check("the tick's run of a step again is the owing writer's alone, so what landed is not sent each minute; a new step runs them all",
+        _wd_tl == (["abc", "b", "b", "abc"], [True, True, False, False]), f"{_wd_tl!r}")
+
+
+async def _wd_fix(state):
+    """The set-point Fix button over an entity in ``state``: (raised, notice cleared)."""
+    hass, _calls = _wd_hass({} if state is None else {"number.sp": FakeState(state, attributes={"min": 30, "max": 65, "step": 1})})
+    cleared, flow = [], _wd_rp.DhwSetpointRepairFlow()
+    flow.hass, flow.data = hass, {"entity_id": "number.sp", "target": 50.0, "value": 50.0}
+    with _BrSwap(_wd_rp, clear_issue=lambda _h, issue: cleared.append(issue)):
+        try:
+            await flow.async_step_confirm({})
+            raised = None
+        except Exception as err:  # noqa: BLE001
+            raised = type(err).__name__
+    return raised, len(cleared)
+
+
+_wd_fx = [_asyncio.run(_wd_fix(s)) for s in ("45", "unavailable", None)]
+R.check("the set-point Fix button keeps its notice where the entity could not take the write (D1-s3-03); null: one that took it clears it",
+        _wd_fx == [(None, 1), ("HomeAssistantError", 0), ("HomeAssistantError", 0)], f"{_wd_fx!r}")
+
+
+def _wd_loop():
+    """A loop target that moves less than the tolerance: what the run and the record say before and after it lands."""
+    held, rec = _ca_pa.ArbiterState(), _ca_pa.FeedbackRun(_WD_T0, 36.0, _WD_T0)
+    held.feedback, held.written["space_setpoint"] = rec, (36.0, _WD_T0)
+    _ca_pa._loop_due(held, rec, 36.1, 40.0)
+    before = rec.sent_c, rec.prev_c, held.written["space_setpoint"][0], _ca_pa._due(held, "space_setpoint", held.written["space_setpoint"], 36.1)
+    _ca_pa._loop_landed(held, "space_setpoint", 36.1)
+    after = rec.sent_c, rec.prev_c, held.dropped.get("space_setpoint"), rec.due
+    _ca_pa._loop_due(held, rec, 36.0, 40.0)
+    return before, after, rec.due, _ca_pa._due(held, "dhw_setpoint", (36.0, _WD_T0), 36.0)
+
+
+_wd_lp = _wd_loop()
+R.check("a feedback target is due however small its move, and the run books it as sent only once it landed (D16-s2-75)",
+        _wd_lp == ((None, None, 36.0, True), (36.1, 36.0, 36.0, None), None, False), f"{_wd_lp!r}")
+
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

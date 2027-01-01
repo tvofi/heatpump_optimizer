@@ -3889,12 +3889,15 @@ def _p2_match_channel_line(n, parents):
 
 
 def _p2_match_literal_domain(domains):
-    """``*.async_call("<domain>", ...)``: an entity write naming its domain
+    """``*.async_call("<domain>", ...)``, or the write door's ``call`` and ``send``,
+    which take ``hass`` first: an entity write naming its domain
     as a literal rather than taking it from the entity."""
     def m(n, parents):
-        return (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
-                and n.func.attr == "async_call" and n.args
-                and isinstance(n.args[0], ast.Constant) and n.args[0].value in domains)
+        if not isinstance(n, ast.Call):
+            return False
+        at = {"async_call": 0, "call": 1, "send": 1}.get(getattr(n.func, "attr", getattr(n.func, "id", None)))
+        return (at is not None and len(n.args) > at
+                and isinstance(n.args[at], ast.Constant) and n.args[at].value in domains)
     return m
 
 
@@ -4228,7 +4231,7 @@ def _p2_registry(sources):
                  {"select", "switch", "input_select", "input_boolean", "number", "input_number"}),
              owners=["pump_arbiter.py::on_off_service"],
              dispositions={
-                 "coordinator.py::HeatPumpOptimizerCoordinator._command_frequency":
+                 "number_restore.py::command_frequency":
                      "the compressor_freq slot is number-only "
                      "(config_flow's _entity_of('number'))",
              }),
@@ -51304,7 +51307,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
         ("legionella.py", "_judged"): 1,
-        ("legionella.py", "_carry_out"): 1, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
+        ("legionella.py", "_carry_out"): 1, ("disinfection.py", "observe"): 1,
         ("curve_learning.py", "record_miss"): 1,
         # #4572: real transition/watchdog latches that the static body-assignment rule cannot prove
         ("coordinator.py", "_observe_frequency"): 1, ("fault_hold.py", "_move"): 1,
@@ -51392,7 +51395,6 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "sweep's actuation handlers; an unexpected exception in the update cycle is "
     "held per entry since R11-SEAM-cycle-reporting, D1-s3-06)": {
         ("climate.py", "_async_publish_displace_from_current_action"): 1,
-        ("circulation.py", "command"): 1,
         ("disinfection.py", "release"): 1,
     },
 }
@@ -51612,6 +51614,44 @@ R.check(
              ("levels.py", "at_kw_debug")} & set(_r10_log_verdict(_r10_log_planted)),
     f"mismatch {_r10_log_verdict(_r10_log_found)}; read {sum(_r10_log_found.values())} sites",
 )
+
+
+def _r13_past_the_door(sources):
+    """Each service call, or the bound method handed on, outside ``write_door.py`` (ADR-R13-001), as
+    (module, function). One that returns a response is a read and no command."""
+    found = []
+
+    def walk(name, node, fn):
+        for child in ast.iter_child_nodes(node):
+            inner = child.name if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)) else fn
+            read = isinstance(child, ast.Call) and isinstance(child.func, ast.Attribute) and child.func.attr == "async_call" \
+                and any(k.arg == "return_response" and getattr(k.value, "value", None) is True for k in child.keywords)
+            if isinstance(child, ast.Attribute) and child.attr == "async_call" or isinstance(child, ast.Constant) and child.value == "async_call":
+                found.append((name, inner))
+            for part in ([*child.args, *child.keywords] if read else [child]):
+                walk(name, part, inner)
+
+    for name, source in sources.items():
+        if name != "write_door.py":
+            walk(name, ast.parse(source), "<module>")
+    return found
+
+
+_r13_door_planted = _r13_past_the_door({"write_door.py": "async def call(h):\n    await h.services.async_call('a', 'b')\n", "planted.py": (
+    "async def direct(h):\n    await h.services.async_call('a', 'b', {}, blocking=True)\n"
+    "async def handed(h):\n    return partial(h.services.async_call, 'a')\n"
+    "async def aliased(h):\n    services = h.services\n    await services.async_call('a', 'b')\n"
+    "async def named(h):\n    await getattr(h.services, 'async_call')('a')\n"
+    "async def no_response(h):\n    await h.services.async_call('a', 'b', return_response=False)\n"
+    "async def reads(h):\n    return await h.services.async_call('a', 'b', return_response=True)\n"
+    "async def inside(h):\n    return await h.services.async_call('a', await h.services.async_call('c', 'd'), return_response=True)\n")})
+R.check("every command to a device leaves through write_door.py: no other module makes a service call that returns no response (ADR-R13-001); "
+        "null: the planted calls are found, direct, handed on, aliased and by name, and a read is not",
+        not (_r13_door := _r13_past_the_door(_r10_sources))
+        and [fn for _name, fn in _r13_door_planted] == ["direct", "handed", "aliased", "named", "no_response", "inside"],
+        f"tree {_r13_door}; planted {_r13_door_planted}")
+
+
 def _r12_latch_owners(sources):
     """The barrier above trusts ``log_held``, which latches only with an owner: without one it
     logs every call. A carrier is ``log_held``, ``async_call_held`` or a function handing them its

@@ -11,10 +11,11 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 
-from . import pump_mode, quiet_windows
+from . import pump_mode, quiet_windows, write_door
 from .arbiter_record import NIGHT_KEYS
 from .entry_config import EntryConfig
-from .inputs import parse_bool, read_setpoint
+from .inputs import parse_bool, read_setpoint, write_setpoint_c
+from .log_latch import log_held
 from .modbus_prefill import night_mode_write_ids, package_prefix
 
 #: A set-point reading this far from the value, K, still reads as the value.
@@ -84,3 +85,17 @@ def service(slot: str, state: Any, value: Any) -> tuple[str, dict[str, Any]] | N
     if slot in NIGHT_KEYS:
         return "set_value", {"value": value}
     return None
+
+
+async def send(hass: Any, entry: Any, slot: str, entity: str, state: Any, value: Any) -> bool:
+    """The slot's one service call; True once it landed. A failure is logged once and retried on the next tick."""
+    made = service(slot, state, value)
+    try:
+        if not await (write_setpoint_c(hass, entity, value) if made is None else write_door.call(
+                hass, entity.split(".", 1)[0], made[0], {"entity_id": entity, **made[1]})):
+            raise RuntimeError("it is away, or takes no value on its step in its range")
+    except Exception as err:  # noqa: BLE001 - retried on the next tick
+        log_held(entry, f"arbiter_write:{slot}", True, "Pump duty: writing %s to %s failed: %s", value, entity, err)
+        return False
+    log_held(entry, f"arbiter_write:{slot}", False)
+    return True

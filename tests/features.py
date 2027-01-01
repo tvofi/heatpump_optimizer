@@ -31898,7 +31898,7 @@ async def _solve_after_shutdown() -> tuple:
 
 async def _uninterrupted_cycle() -> tuple:
     """NULL CONTROL: with no shutdown, the same cycle still actuates and saves."""
-    coord = _solve_coord()
+    coord = _solve_coord(); coord.hass.states.set(str(coord.effective_config.heat_pump_switch_entity), FakeState("unknown"))
     hass = coord.hass
     saves_before = sum(_ha_storage.SAVE_COUNTS.values())
     await coord._async_update_data()
@@ -39918,7 +39918,7 @@ def _ac_calls(signals, heat_pump_on):
     with_config(c, {CONF_HEAT_PUMP_SWITCH_ENTITY: _ac_entity, "frost_hold": False})
     c._pump_signals = signals
     c._current_action = {"heat_pump_on": heat_pump_on, "power": 0.0}
-    c._mode = "comfort"
+    c._mode = "comfort"; c.hass.states.set(_ac_entity, FakeState("unknown"))  # a switch with no state hears no call
     _asyncio.run(c._apply_action())
     return [
         call
@@ -60893,7 +60893,7 @@ class _G8RepHass:
 
 def _g8_fix(data, user_input=None, refuse_clear=False):
     flow = _g8_rep.DhwSetpointRepairFlow()
-    flow.hass = _G8RepHass()
+    flow.hass = _G8RepHass(); flow.hass.states.set(str((data or {}).get("entity_id")), FakeState("unknown"))
     flow.data = data
     reg = _G8LegIssues(refuse=refuse_clear)
     real = _g8_issues.ir.async_delete_issue

@@ -210,7 +210,7 @@ from .const import finite_float
 from .tank_memory import store_probes
 from .pump_slots import (
     SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed,
-    service as _service, slot_entity as _slot_entity,
+    send as _send_slot, slot_entity as _slot_entity,
 )
 from .inputs import (
     InputReader, SetpointGrid, on_entity_grid, read_dhw_running, read_setpoint, reads_back, setpoint_grid, switch_reads,
@@ -1410,13 +1410,13 @@ def hold(coord: Any, now: datetime) -> None:
         if not _differs(slot, observed, value) or _clamp_cut(held, slot, value, observed, at):
             held.misses.pop(slot, None)
             _note_taken(held, slot, value)
-            log_held(coord.entry, f"arbiter_not_held:{slot}", False)
+            log_held(inp.hass, f"arbiter_not_held:{inp.entry_id}:{slot}", False)
             if held.retry.pop(slot, None) is not None and not held.retry:
                 issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
             continue
         if held.miss(slot) > 1:
             entity = _slot_entity(inp.config, slot)
-            _not_held(coord.entry, inp, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
+            _not_held(inp, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
 
 
 def _note_taken(held: ArbiterState, slot: str, value: Any) -> None:
@@ -1444,10 +1444,10 @@ def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
         and not _cut_of(held.feedback, record[0], observed)
 
 
-def _not_held(entry: HeatPumpOptimizerConfigEntry, inp: ArbiterInputs, held: ArbiterState, slot: str, seen: dict[str, str], now: datetime) -> None:
+def _not_held(inp: ArbiterInputs, held: ArbiterState, slot: str, seen: dict[str, str], now: datetime) -> None:
     """A rewrite did not hold either: warn, and send it again in a few minutes (#3798: ``seen`` fills the repair)."""
     held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))
-    log_held(entry, f"arbiter_not_held:{slot}", True, "Pump duty: the pump does not hold a write, %s; retrying", seen["entity"])
+    log_held(inp.hass, f"arbiter_not_held:{inp.entry_id}:{slot}", True, "Pump duty: the pump does not hold a write, %s; retrying", seen["entity"])
     _LOGGER.debug("%s reads %s (set by the optimizer: %s)", seen["entity"], seen["observed"], seen["value"])
     issues.create_issue(
         inp.hass,
@@ -1475,20 +1475,6 @@ def _loop_landed(held: ArbiterState, slot: str, value: Any) -> None:
     """Before ``value``'s record replaces the last one: the loop's own, where it asked for it."""
     if held.feedback is not None and _loop_wants(held, slot, value):
         _note_sent(held, held.feedback, value, held.feedback.base_c)
-
-
-async def _send_slot(hass: Any, entry: HeatPumpOptimizerConfigEntry, slot: str, entity: str, state: Any, value: Any) -> bool:
-    """The slot's one service call; True once it landed. A failure is logged once and retried on the next tick."""
-    service = _service(slot, state, value)
-    try:
-        if not await (write_setpoint_c(hass, entity, value) if service is None else write_door.call(
-                hass, entity.split(".", 1)[0], service[0], {"entity_id": entity, **service[1]})):
-            raise RuntimeError("it is away, or takes no value on its step in its range")
-    except Exception as err:  # noqa: BLE001 - retried on the next tick
-        log_held(entry, f"arbiter_write:{slot}", True, "Pump duty: writing %s to %s failed: %s", value, entity, err)
-        return False
-    log_held(entry, f"arbiter_write:{slot}", False)
-    return True
 
 
 async def _write(

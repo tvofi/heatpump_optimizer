@@ -661,7 +661,7 @@ async def _disarm_unwatched(hass: HomeAssistant, entry: HeatPumpOptimizerConfigE
     """
     for key, restorer in _stop_switches(config).items():
         state: Any = hass.states.get(restorer.entity_id)
-        if _reads_off(hass, restorer) and _named(state) and state.last_changed == state.last_updated:
+        if _reads_off(hass, restorer) and by_person(state) and state.last_changed == state.last_updated:
             await async_disarm(hass, entry, key)
 
 
