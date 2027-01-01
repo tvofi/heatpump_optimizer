@@ -19,7 +19,7 @@ def run(c):
 
     def see(q):
         tr = L.WalkTrail(); t = b["model"].simulate_trajectory_with_dhw(b["state"], s, q, w, step_hours=hrs, dt_hours=L.DT, valve_targets=v, trail=tr)
-        k = np.array([x.dhw_temperature for x in tr.states])[-n:]
+        k = np.asarray(t[4], float)[1:]
         z = (t[2], t[3]) if b["two_zone"] else (t[0],)
         return k, sum(float(np.maximum(0, lows - np.asarray(y)[1:]).sum()) for y in z) * L.DT
     k0, c0 = see(d); short0, top = np.maximum(0, req - k0), max(k0.max(), b["model"].params.dhw_tank_setpoint) + 0.05

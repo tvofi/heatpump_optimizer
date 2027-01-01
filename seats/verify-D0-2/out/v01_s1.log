@@ -1,0 +1,24 @@
+ROW {"cell": "winter_extreme/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/24h", "saving": 0.0, "bill": 36.81427679149631, "drops": 0, "moves": 0}
+ROW {"cell": "winter_typical/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h", "saving": 0.3875, "bill": 49.032626694430434, "drops": 0, "moves": 1}
+ROW {"cell": "winter_typical/winter_cold/two-zone/dhw/wood/24h", "saving": 0.23249999999999998, "bill": 39.244817285377195, "drops": 0, "moves": 1}
+ROW {"cell": "winter_extreme/shoulder/single-zone/dhw/wood/24h", "saving": 0.18000000000000005, "bill": 15.258295908615917, "drops": 0, "moves": 2}
+ROW {"cell": "winter_narrow/winter_mild/single-zone/dhw/plain/24h", "saving": 0.09749999999999998, "bill": 32.63687255816413, "drops": 0, "moves": 2}
+ROW {"cell": "winter_moderate/shoulder/two-zone/dhw/wood/24h", "saving": 0.07500000000000001, "bill": 12.767558234351686, "drops": 0, "moves": 2}
+ROW {"cell": "winter_moderate/winter_cold/single-zone/dhw/manual-valve-buffer/24h", "saving": 0.08250000000000002, "bill": 40.05952755201363, "drops": 0, "moves": 1}
+ROW {"cell": "winter_typical/winter_cold/single-zone/dhw/wood/24h", "saving": 0.23249999999999998, "bill": 29.851399497005453, "drops": 0, "moves": 1}
+ROW {"cell": "winter_moderate/winter_cold/single-zone/dhw/wood/24h", "saving": 0.08250000000000002, "bill": 40.05952755201363, "drops": 0, "moves": 1}
+ROW {"cell": "winter_moderate/winter_cold/two-zone/dhw/valve-storage/24h", "saving": 0.08250000000000002, "bill": 66.90179242137722, "drops": 0, "moves": 1}
+ROW {"cell": "winter_typical/shoulder/single-zone/dhw/valve-storage/24h", "saving": 0.0, "bill": 10.626171484678089, "drops": 0, "moves": 0}
+ROW {"cell": "winter_extreme/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/24h", "saving": 0.0, "bill": 34.36619642656044, "drops": 0, "moves": 0}
+ROW {"cell": "winter_narrow/shoulder/single-zone/dhw/manual-valve-buffer/24h", "saving": 0.02999999999999997, "bill": 12.206131244493434, "drops": 0, "moves": 2}
+ROW {"cell": "winter_extreme/winter_mild/two-zone/dhw/valve-storage/24h", "saving": 1.02, "bill": 35.4681427799812, "drops": 0, "moves": 2}
+ROW {"cell": "winter_narrow/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h", "saving": 0.11249999999999999, "bill": 64.50062780109623, "drops": 0, "moves": 1}
+RESULT wall_s=142.821 s
+RESULT cpu_s=135.934 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=4.08 load
+RESULT swapins=0 count
+
+real	2m23.611s
+user	2m16.505s
+sys	0m0.176s

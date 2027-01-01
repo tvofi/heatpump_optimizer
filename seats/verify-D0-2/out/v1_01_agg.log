@@ -1,0 +1,33 @@
+RESULT dhw_winter_rows=600 cells raced=600 skipped=0 errors=0
+RESULT dhw_winter_gap_cells=236 cells mean=2.1756 SEK max=169.3474 mean_drop_best=1.8965 bill_mean=18.466 pct step0_differs=0
+RESULT dhw_winter_money_cells=240 cells mean=0.309 SEK median=0.232 max=1.155
+  price   winter_extreme               n=150 gap_cells= 79 mean=0.281 max=1.155
+  price   winter_moderate              n=150 gap_cells= 64 mean=0.068 max=0.210
+  price   winter_narrow                n=150 gap_cells= 22 mean=0.028 max=0.120
+  price   winter_typical               n=150 gap_cells= 71 mean=8.325 max=169.347
+  weather shoulder                     n=120 gap_cells= 40 mean=0.054 max=0.225
+  weather summer_cool                  n=120 gap_cells= 50 mean=0.090 max=0.270
+  weather summer_warm                  n=120 gap_cells= 64 mean=8.948 max=132.774
+  weather winter_cold                  n=120 gap_cells= 28 mean=1.559 max=169.347
+  weather winter_mild                  n=120 gap_cells= 54 mean=0.226 max=1.155
+  zones   single-zone                  n=300 gap_cells=123 mean=2.460 max=169.347
+  zones   two-zone                     n=300 gap_cells=113 mean=1.891 max=132.774
+  dhw     dhw                          n=600 gap_cells=236 mean=2.176 max=169.347
+  plant   flow-setpoint-behind-valve   n=120 gap_cells=  5 mean=1.418 max=169.347
+  plant   manual-valve-buffer          n=120 gap_cells= 59 mean=2.371 max=132.774
+  plant   plain                        n=120 gap_cells= 60 mean=2.370 max=132.774
+  plant   valve-storage                n=120 gap_cells= 56 mean=2.360 max=132.774
+  plant   wood                         n=120 gap_cells= 56 mean=2.359 max=132.774
+  horizon 24h                          n=200 gap_cells=126 mean=0.193 max=1.020
+  horizon 48h                          n=200 gap_cells=110 mean=6.334 max=169.347
+  horizon 6h                           n=200 gap_cells=  0 mean=0.000 max=0.000
+  TOP winter_typical/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/48h 169.347 SEK of 84.0 step0=False
+  TOP winter_typical/summer_warm/two-zone/dhw/valve-storage/48h              132.774 SEK of 10.1 step0=False
+  TOP winter_typical/summer_warm/two-zone/dhw/manual-valve-buffer/48h        132.774 SEK of 10.1 step0=False
+  TOP winter_typical/summer_warm/single-zone/dhw/wood/48h                    132.774 SEK of 10.1 step0=False
+  TOP winter_typical/summer_warm/single-zone/dhw/valve-storage/48h           132.774 SEK of 10.1 step0=False
+  TOP winter_typical/summer_warm/single-zone/dhw/manual-valve-buffer/48h     132.774 SEK of 10.1 step0=False
+  TOP winter_typical/summer_warm/two-zone/dhw/wood/48h                       132.774 SEK of 10.1 step0=False
+  TOP winter_typical/summer_warm/single-zone/dhw/plain/48h                   132.774 SEK of 10.1 step0=False
+RESULT dhw_flat_rows=150 cells raced=150 skipped=0 errors=0
+RESULT dhw_flat_gap_cells=0 cells mean=0.0000 SEK max=0.0000 mean_drop_best=0.0000 bill_mean=0.000 pct step0_differs=0

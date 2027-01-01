@@ -36,7 +36,6 @@ open74_winter_moderate|python3 /root/verify-D0-2/vopen.py cont74 winter_moderate
 open71_flat|python3 /root/verify-D0-2/vopen.py hold71  flat/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/24h flat/winter_cold/single-zone/no-dhw/flow-setpoint-behind-valve/24h flat/winter_mild/two-zone/no-dhw/flow-setpoint-behind-valve/24h flat/winter_mild/single-zone/no-dhw/flow-setpoint-behind-valve/24h flat/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/24h flat/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/24h
 open73_flat|python3 /root/verify-D0-2/vopen.py free73  flat/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h flat/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h flat/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/24h flat/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/24h flat/shoulder/two-zone/dhw/flow-setpoint-behind-valve/24h flat/shoulder/single-zone/dhw/flow-setpoint-behind-valve/24h
 open74_flat|python3 /root/verify-D0-2/vopen.py cont74 flat/winter_mild/two-zone/dhw/plain/24h flat/shoulder/two-zone/dhw/plain/24h flat/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h flat/winter_cold/two-zone/dhw/plain/24h
-v01_s1|python3 /root/verify-D0-2/v01.py 15 1
 v01_s2|python3 /root/verify-D0-2/v01.py 15 2
 v01_s3|python3 /root/verify-D0-2/v01.py 15 3
 v01_flat|python3 /root/verify-D0-2/v01.py 15 1 flat
