@@ -254,3 +254,6 @@
 1798831193 HB waits for done-never
 1798831465 HB waits for done-never
 1798831503 HB load 0.08; base ended rc=0 lines=0 last=; ent ended rc=0 lines=6 last=RESULT swapins=0; fc ended rc=0 lines=15 last=RESULT swapins=0; fc2 ended rc=0 lines=13 last=RESULT swapins=0; s6 ended rc=0 lines=8 last=| D11-s6-06 | vacuous |  | 1 | by-hand | to_zero | 0 | moved | False | by-hand |; s7a ended rc=0 lines=6 last=| D11-s7-05 | unnoticed |  | 20 | by-hand | to_zero |  | by-hand |  | by-hand | ; s7c ended rc=0 lines=3 last=| D11-s7-03 | unnoticed |  | 19 | by-hand | down |  | by-hand |  | by-hand | 1.8
+1798831755 HB alive
+1798831755 HB alive
+1798831755 HB load 0.23; base ended rc=0 lines=0 last=; ent ended rc=0 lines=6 last=RESULT swapins=0; fc ended rc=0 lines=15 last=RESULT swapins=0; fc2 ended rc=0 lines=13 last=RESULT swapins=0; s6 ended rc=0 lines=8 last=| D11-s6-06 | vacuous |  | 1 | by-hand | to_zero | 0 | moved | False | by-hand |; s7a ended rc=0 lines=6 last=| D11-s7-05 | unnoticed |  | 20 | by-hand | to_zero |  | by-hand |  | by-hand | ; s7b running 0m lines=0 last=; s7c ended rc=0 lines=3 last=| D11-s7-03 | unnoticed |  | 19 | by-hand | down |  | by-hand |  | by-hand | 1.8
