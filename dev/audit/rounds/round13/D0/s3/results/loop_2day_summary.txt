@@ -1,0 +1,4 @@
+coord/coord_all_features/summer_negative                       d2.0 r30 e1.0 prod=2.02 | aug +0.185 (+9.15%) dT=-0.052 st=12/12 l1=11.6 | first +0.000 (+0.00%) dT=+0.000 st=12/12 l1=0.0
+summer_negative/summer_cool/two-zone/dhw/flow-setpoint-behind-valve/48h d2.0 r30 e1.0 prod=1.40 | aug -0.007 (-0.52%) dT=+0.002 st=7/5 l1=3.1 | first +0.000 (+0.00%) dT=+0.000 st=7/7 l1=0.0
+summer_negative/summer_cool/two-zone/no-dhw/flow-setpoint-behind-valve/48h d2.0 r30 e1.0 prod=-0.47 | aug +0.000 (+0.00%) dT=+0.000 st=1/1 l1=0.0 | first +0.000 (+0.00%) dT=+0.000 st=1/1 l1=0.0
+summer_negative/summer_cool/two-zone/no-dhw/valve-storage/48h  d2.0 r30 e1.0 prod=-0.56 | aug +0.007 (+0.74%) dT=+0.016 st=4/4 l1=0.8 | first +0.000 (+0.00%) dT=+0.000 st=4/4 l1=0.0
