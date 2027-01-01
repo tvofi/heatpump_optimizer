@@ -20347,7 +20347,8 @@ def _r13_number_bounds_pins() -> dict[str, bool]:
         "declared whole number": (lambda v: store_schema.in_domain(whole, v), [(5, True), (4.0, False), (6, False), (True, False)]),
         "tariff window": (lambda d: peak_window(**d), [
             ({"window_sum": 6, "window_samples": 3, "window_factor": 0.5, "window_wsum": 4, "window_weight": 2}, (6.0, 3, 0.5, 4.0, 2.0)),
-            ({"window_sum": 6, "window_samples": "x"}, (0.0, 0, 1.0, 0.0, 0.0)), ({"window_sum": inf, "window_samples": 3}, (0.0, 3, 1.0, 0.0, 0.0)),
+            ({"window_sum": 6, "window_samples": "x"}, (0.0, 0, 1.0, 0.0, 0.0)), ({"window_sum": inf, "window_samples": 3}, (0.0, 0, 1.0, 0.0, 0.0)),
+            ({"window_sum": None, "window_samples": 6}, (0.0, 0, 1.0, 0.0, 0.0)), ({"window_samples": 6}, (0.0, 6, 1.0, 0.0, 0.0)),
             ({"window_wsum": 4, "window_weight": nan}, (0.0, 0, 1.0, 0.0, 0.0)), ({"window_wsum": "x", "window_weight": 2}, (0.0, 0, 1.0, 0.0, 0.0))]),
         "peaks": (lambda v: tariff._stored_peaks(v, None), [([0, 2, -0.1, nan, True], [(2.0, ""), (0.0, "")])]),
         "learned fold": (learned, [([2, 1], {0: [2.0, 1]}), ([0, 1], {}), ([-1, 1], {}), ([2, 0], {}), (["x", 1], {}), ([2, "x"], {}), ([2], {})]),

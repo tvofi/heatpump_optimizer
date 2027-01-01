@@ -35,6 +35,8 @@ for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
 
 HERE = Path(__file__).resolve()
 CLOCKS = ("last_optimization", "next_optimization", "solve_time_ms")
+#: The plan's length, h: short, since what is compared is how numbers are read, not how a plan ends.
+HORIZON_H = 4.0
 STAMP = "2026-01-14T12:00:00+00:00"
 #: One healthy record per learner store, by the store's name.
 HISTORY = {
@@ -86,6 +88,7 @@ def houses():
 def lived(config, history, spoil):
     """What two cycles, a restart and a third cycle of one house leave, as plain data."""
     import asyncio
+    from dataclasses import replace
     from datetime import datetime, timedelta, timezone
 
     from harness import FakeEntry, FakeHass, FakeState
@@ -115,6 +118,7 @@ def lived(config, history, spoil):
 
     def built():
         coord = cm.HeatPumpOptimizerCoordinator(hass, entry)
+        coord._ctx = replace(coord._ctx, _opt_config=replace(coord._ctx._opt_config, horizon_hours=HORIZON_H))
         coord._fetch_tibber_prices = coord._fetch_weather_forecast = coord._fetch_solar_forecast = quiet
         coord._prices = [{"total": 0.5 + (1.5 if h % 24 in (7, 8, 9, 17, 18, 19) else 0.0) + 0.02 * (h % 24), "level": "NORMAL",
                           "starts_at": (start + timedelta(hours=h)).isoformat()} for h in range(48)]

@@ -3667,11 +3667,11 @@ def _peek_waits_arm() -> None:
         ("a peek during a read waits for it, once (#1869)", lambda: _beside_a_read(lambda s: s.async_peek()), (False, 1, "landed")),
         ("a save during a read waits for it, once (D1-s2-74)", lambda: _beside_a_read(lambda s: s.async_save({"x": 1})), (False, 1, "landed")),
     ):
-        _store._CONVERSIONS.clear()
+        _store._READS.clear()
         _storage._DISK[key] = json.dumps({"y": 2})
         got = asyncio.run(run())
         R.check(name, got == want, str(got))
-    _store._CONVERSIONS.clear()
+    _store._READS.clear()
     _storage._DISK.pop(key, None)
 
 

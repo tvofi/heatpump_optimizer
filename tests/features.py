@@ -9890,7 +9890,7 @@ R.check(
     "non-finite peaks and window accumulators are dropped at load; finite ones survive",
     _nf_peak.peaks == [5.2, 4.1]
     and _nf_peak.month == "2026-01"
-    and _nf_peak._window_samples == 3
+    and _nf_peak._window_samples == 0
     and _nf_math.isfinite(_nf_peak._window_sum)
     and _nf_math.isfinite(_nf_peak._window_wsum)
     and _nf_math.isfinite(_nf_peak._window_weight),
