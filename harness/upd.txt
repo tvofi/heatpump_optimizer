@@ -1,0 +1,13 @@
+old record 0.5                                       first solve (0.044, 0.5) after save (0.441, 5.0) entry [5.0] stored 5.0
+no store file, entry 0.5                             first solve (0.044, 0.5) after save (0.044, 0.5) entry [] stored 0.5
+store read raises, entry 0.5                         first solve (0.044, 0.5) after save (0.044, 0.5) entry [] stored 0.5
+store without a comfort record, entry 0.5            first solve (0.044, 0.5) after save (0.044, 0.5) entry [] stored 0.5
+weight changed 5 -> 0.5 since the last save          first solve (0.044, 0.5) after save (0.044, 0.5) entry [] stored 0.5
+old record 0.5, sensors differ                       first solve (0.044, 0.5) after save (0.441, 5.0) entry [5.0] stored 5.0
+learning on, learned 1.0 of 5                        first solve (0.088, 1.0) after save (0.441, 5.0) entry [] stored 5.0
+learning on, learned 12 of 5                         first solve (1.058, 12.0) after save (1.058, 12.0) entry [] stored 5.0
+learning on, configured 0.5, no store                first solve (0.044, 0.5) after save (0.088, 1.0) entry [] stored 0.5
+feed unavailable, SEK instance, prices held          first solve (0.5, 0.5) after save (0.5, 0.5) entry [] stored 0.5
+crash: store saved, entry write lost (1st run)       first solve (0.044, 0.5) after save (0.441, 5.0) entry [5.0] stored 5.0
+crash: next start on that store, entry still 0.5     first solve (0.044, 0.5) after save (0.044, 0.5) entry [] stored 0.5
+after the reload, entry 5.0                          first solve (0.441, 5.0) after save (0.441, 5.0) entry [] stored 5.0

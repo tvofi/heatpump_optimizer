@@ -1,0 +1,132 @@
+stock           SEK w5           cost/k    52.32 ratio  1.00 mean  20.16 lowest  18.81 starts 5
+stock           EUR today        cost/k    67.39 ratio  1.29 mean  20.27 lowest  19.65 starts 7
+stock           EUR level        cost/k    52.29 ratio  1.00 mean  20.16 lowest  18.80 starts 5
+stock           JPY today        cost/k    49.75 ratio  0.95 mean  19.96 lowest  18.57 starts 6
+stock           JPY level        cost/k    52.32 ratio  1.00 mean  20.16 lowest  18.81 starts 5
+stock           EUR .5 today     cost/k    53.40 ratio  1.02 mean  20.19 lowest  18.90 starts 5
+stock           EUR .5 left      cost/k    50.04 ratio  0.96 mean  19.98 lowest  18.60 starts 6
+stock           EUR .5 restated  cost/k    52.29 ratio  1.00 mean  20.16 lowest  18.80 starts 5
+stock           EUR .2 today     cost/k    50.61 ratio  0.97 mean  20.10 lowest  18.65 starts 5
+stock           EUR .2 restated  cost/k    50.72 ratio  0.97 mean  20.07 lowest  18.66 starts 5
+stock           EUR 10 today     cost/k    76.60 ratio  1.46 mean  20.31 lowest  19.67 starts 7
+stock           EUR 10 level     cost/k    58.43 ratio  1.12 mean  20.25 lowest  19.29 starts 5
+two zone        SEK w5           cost/k    95.21 ratio  1.00 mean  20.65 lowest  18.52 starts 6
+two zone        EUR today        cost/k   120.01 ratio  1.26 mean  20.26 lowest  19.00 starts 2
+two zone        EUR level        cost/k    94.84 ratio  1.00 mean  20.64 lowest  18.50 starts 4
+two zone        JPY today        cost/k    89.04 ratio  0.94 mean  20.55 lowest  18.38 starts 7
+two zone        JPY level        cost/k    94.33 ratio  0.99 mean  20.65 lowest  18.53 starts 6
+two zone        EUR .5 today     cost/k    94.84 ratio  1.00 mean  20.62 lowest  18.61 starts 5
+two zone        EUR .5 left      cost/k    90.55 ratio  0.95 mean  20.58 lowest  18.46 starts 7
+two zone        EUR .5 restated  cost/k    94.84 ratio  1.00 mean  20.64 lowest  18.50 starts 4
+two zone        EUR .2 today     cost/k    93.52 ratio  0.98 mean  20.63 lowest  18.50 starts 6
+two zone        EUR .2 restated  cost/k    93.35 ratio  0.98 mean  20.64 lowest  18.50 starts 6
+two zone        EUR 10 today     cost/k   123.90 ratio  1.30 mean  20.25 lowest  18.98 starts 2
+two zone        EUR 10 level     cost/k    99.64 ratio  1.05 mean  20.49 lowest  18.75 starts 3
+flat            SEK w5           cost/k   108.61 ratio  1.00 mean  19.93 lowest  19.00 starts 3
+flat            EUR today        cost/k   116.12 ratio  1.07 mean  20.31 lowest  19.82 starts 7
+flat            EUR level        cost/k   107.09 ratio  0.99 mean  19.80 lowest  19.00 starts 2
+flat            JPY today        cost/k   106.42 ratio  0.98 mean  19.85 lowest  18.99 starts 3
+flat            JPY level        cost/k   108.40 ratio  1.00 mean  19.93 lowest  19.01 starts 3
+flat            EUR .5 today     cost/k   108.84 ratio  1.00 mean  19.93 lowest  19.00 starts 3
+flat            EUR .5 left      cost/k   104.45 ratio  0.96 mean  19.75 lowest  18.99 starts 5
+flat            EUR .5 restated  cost/k   107.09 ratio  0.99 mean  19.80 lowest  19.00 starts 2
+flat            EUR .2 today     cost/k   106.34 ratio  0.98 mean  19.88 lowest  19.00 starts 1
+flat            EUR .2 restated  cost/k   108.53 ratio  1.00 mean  19.96 lowest  19.00 starts 5
+flat            EUR 10 today     cost/k   113.02 ratio  1.04 mean  20.35 lowest  19.73 starts 7
+flat            EUR 10 level     cost/k   111.14 ratio  1.02 mean  19.98 lowest  19.39 starts 2
+leaky           SEK w5           cost/k   129.49 ratio  1.00 mean  19.29 lowest  18.65 starts 4
+leaky           EUR today        cost/k   143.37 ratio  1.11 mean  19.38 lowest  18.84 starts 4
+leaky           EUR level        cost/k   129.72 ratio  1.00 mean  19.29 lowest  18.66 starts 4
+leaky           JPY today        cost/k   123.87 ratio  0.96 mean  19.20 lowest  18.46 starts 5
+leaky           JPY level        cost/k   129.53 ratio  1.00 mean  19.29 lowest  18.65 starts 4
+leaky           EUR .5 today     cost/k   129.46 ratio  1.00 mean  19.29 lowest  18.65 starts 4
+leaky           EUR .5 left      cost/k   125.34 ratio  0.97 mean  19.23 lowest  18.50 starts 5
+leaky           EUR .5 restated  cost/k   129.72 ratio  1.00 mean  19.29 lowest  18.66 starts 4
+leaky           EUR .2 today     cost/k   128.18 ratio  0.99 mean  19.29 lowest  18.58 starts 4
+leaky           EUR .2 restated  cost/k   128.26 ratio  0.99 mean  19.29 lowest  18.58 starts 4
+leaky           EUR 10 today     cost/k   149.80 ratio  1.16 mean  19.45 lowest  18.85 starts 3
+leaky           EUR 10 level     cost/k   129.29 ratio  1.00 mean  19.29 lowest  18.64 starts 4
+clamped         SEK w5           cost/k    52.56 ratio  1.00 mean  20.18 lowest  18.80 starts 5
+clamped         EUR today        cost/k    67.47 ratio  1.28 mean  20.27 lowest  19.66 starts 5
+clamped         EUR level        cost/k    52.56 ratio  1.00 mean  20.18 lowest  18.80 starts 5
+clamped         JPY today        cost/k    49.80 ratio  0.95 mean  19.96 lowest  18.57 starts 6
+clamped         JPY level        cost/k    52.59 ratio  1.00 mean  20.18 lowest  18.80 starts 5
+clamped         EUR .5 today     cost/k    54.32 ratio  1.03 mean  20.16 lowest  18.77 starts 4
+clamped         EUR .5 left      cost/k    50.40 ratio  0.96 mean  19.99 lowest  18.61 starts 5
+clamped         EUR .5 restated  cost/k    52.56 ratio  1.00 mean  20.18 lowest  18.80 starts 5
+clamped         EUR .2 today     cost/k    50.89 ratio  0.97 mean  20.12 lowest  18.65 starts 5
+clamped         EUR .2 restated  cost/k    50.95 ratio  0.97 mean  20.10 lowest  18.65 starts 5
+clamped         EUR 10 today     cost/k    75.40 ratio  1.43 mean  20.29 lowest  19.69 starts 5
+clamped         EUR 10 level     cost/k    59.07 ratio  1.12 mean  20.22 lowest  19.28 starts 5
+negative hours  SEK w5           cost/k    26.57 ratio  1.00 mean  20.16 lowest  18.65 starts 5
+negative hours  EUR today        cost/k    43.00 ratio  1.62 mean  20.26 lowest  19.60 starts 7
+negative hours  EUR level        cost/k    26.71 ratio  1.01 mean  20.12 lowest  18.65 starts 5
+negative hours  JPY today        cost/k    25.07 ratio  0.94 mean  20.02 lowest  18.52 starts 5
+negative hours  JPY level        cost/k    26.90 ratio  1.01 mean  20.19 lowest  18.64 starts 5
+negative hours  EUR .5 today     cost/k    26.75 ratio  1.01 mean  20.12 lowest  18.65 starts 6
+negative hours  EUR .5 left      cost/k    25.59 ratio  0.96 mean  20.05 lowest  18.56 starts 5
+negative hours  EUR .5 restated  cost/k    26.71 ratio  1.01 mean  20.12 lowest  18.65 starts 5
+negative hours  EUR .2 today     cost/k    26.70 ratio  1.00 mean  20.12 lowest  18.65 starts 5
+negative hours  EUR .2 restated  cost/k    26.56 ratio  1.00 mean  20.12 lowest  18.64 starts 5
+negative hours  EUR 10 today     cost/k    51.98 ratio  1.96 mean  20.30 lowest  19.63 starts 7
+negative hours  EUR 10 level     cost/k    31.65 ratio  1.19 mean  20.18 lowest  19.05 starts 5
+tight           SEK w5           cost/k    24.81 ratio  1.00 mean  20.56 lowest  19.63 starts 9
+tight           EUR today        cost/k    32.67 ratio  1.32 mean  20.49 lowest  19.85 starts 9
+tight           EUR level        cost/k    24.81 ratio  1.00 mean  20.56 lowest  19.63 starts 9
+tight           JPY today        cost/k    30.45 ratio  1.23 mean  21.50 lowest  20.75 starts 7
+tight           JPY level        cost/k    24.81 ratio  1.00 mean  20.56 lowest  19.63 starts 9
+tight           EUR .5 today     cost/k    24.71 ratio  1.00 mean  20.55 lowest  19.61 starts 9
+tight           EUR .5 left      cost/k    30.44 ratio  1.23 mean  21.50 lowest  20.75 starts 7
+tight           EUR .5 restated  cost/k    24.81 ratio  1.00 mean  20.56 lowest  19.63 starts 9
+tight           EUR .2 today     cost/k    26.47 ratio  1.07 mean  20.80 lowest  19.93 starts 8
+tight           EUR .2 restated  cost/k    26.42 ratio  1.07 mean  20.79 lowest  19.92 starts 8
+tight           EUR 10 today     cost/k    34.07 ratio  1.37 mean  20.49 lowest  19.91 starts 9
+tight           EUR 10 level     cost/k    26.30 ratio  1.06 mean  20.50 lowest  19.62 starts 9
+dear x4         SEK w5           cost/k   202.81 ratio  1.00 mean  20.06 lowest  18.66 starts 5
+dear x4         EUR today        cost/k   245.01 ratio  1.21 mean  20.24 lowest  19.46 starts 8
+dear x4         EUR level        cost/k   202.85 ratio  1.00 mean  20.06 lowest  18.66 starts 5
+dear x4         JPY today        cost/k   192.41 ratio  0.95 mean  19.86 lowest  18.43 starts 6
+dear x4         JPY level        cost/k   202.78 ratio  1.00 mean  20.06 lowest  18.66 starts 6
+dear x4         EUR .5 today     cost/k   202.93 ratio  1.00 mean  20.06 lowest  18.66 starts 6
+dear x4         EUR .5 left      cost/k   194.60 ratio  0.96 mean  19.89 lowest  18.48 starts 6
+dear x4         EUR .5 restated  cost/k   202.85 ratio  1.00 mean  20.06 lowest  18.66 starts 5
+dear x4         EUR .2 today     cost/k   201.04 ratio  0.99 mean  20.00 lowest  18.62 starts 5
+dear x4         EUR .2 restated  cost/k   201.05 ratio  0.99 mean  20.00 lowest  18.62 starts 6
+dear x4         EUR 10 today     cost/k   263.90 ratio  1.30 mean  20.27 lowest  19.56 starts 7
+dear x4         EUR 10 level     cost/k   202.68 ratio  1.00 mean  20.08 lowest  18.66 starts 5
+cold start      SEK w5           cost/k    91.49 ratio  1.00 mean  18.84 lowest  18.08 starts 7
+cold start      EUR today        cost/k   109.08 ratio  1.19 mean  19.34 lowest  18.08 starts 6
+cold start      EUR level        cost/k    91.36 ratio  1.00 mean  18.84 lowest  18.08 starts 7
+cold start      JPY today        cost/k    81.41 ratio  0.89 mean  18.75 lowest  18.08 starts 6
+cold start      JPY level        cost/k    91.21 ratio  1.00 mean  18.83 lowest  18.08 starts 7
+cold start      EUR .5 today     cost/k    92.72 ratio  1.01 mean  18.88 lowest  18.08 starts 6
+cold start      EUR .5 left      cost/k    83.80 ratio  0.92 mean  18.76 lowest  18.08 starts 6
+cold start      EUR .5 restated  cost/k    91.36 ratio  1.00 mean  18.84 lowest  18.08 starts 7
+cold start      EUR .2 today     cost/k    88.50 ratio  0.97 mean  18.80 lowest  18.08 starts 6
+cold start      EUR .2 restated  cost/k    88.90 ratio  0.97 mean  18.81 lowest  18.08 starts 6
+cold start      EUR 10 today     cost/k   111.47 ratio  1.22 mean  19.37 lowest  18.08 starts 5
+cold start      EUR 10 level     cost/k   100.62 ratio  1.10 mean  19.10 lowest  18.08 starts 6
+weak pump       SEK w5           cost/k    90.19 ratio  1.00 mean  19.26 lowest  18.78 starts 2
+weak pump       EUR today        cost/k    92.83 ratio  1.03 mean  19.27 lowest  18.78 starts 2
+weak pump       EUR level        cost/k    90.19 ratio  1.00 mean  19.26 lowest  18.78 starts 2
+weak pump       JPY today        cost/k    78.76 ratio  0.87 mean  19.22 lowest  18.48 starts 4
+weak pump       JPY level        cost/k    90.19 ratio  1.00 mean  19.26 lowest  18.78 starts 2
+weak pump       EUR .5 today     cost/k    90.19 ratio  1.00 mean  19.26 lowest  18.78 starts 2
+weak pump       EUR .5 left      cost/k    80.80 ratio  0.90 mean  19.23 lowest  18.54 starts 4
+weak pump       EUR .5 restated  cost/k    90.19 ratio  1.00 mean  19.26 lowest  18.78 starts 2
+weak pump       EUR .2 today     cost/k    89.32 ratio  0.99 mean  19.26 lowest  18.78 starts 2
+weak pump       EUR .2 restated  cost/k    89.32 ratio  0.99 mean  19.26 lowest  18.78 starts 2
+weak pump       EUR 10 today     cost/k    94.40 ratio  1.05 mean  19.27 lowest  18.78 starts 1
+weak pump       EUR 10 level     cost/k    90.19 ratio  1.00 mean  19.26 lowest  18.78 starts 2
+cheap x.3       SEK w5           cost/k    18.93 ratio  1.00 mean  20.25 lowest  19.50 starts 7
+cheap x.3       EUR today        cost/k    25.02 ratio  1.32 mean  20.34 lowest  19.67 starts 7
+cheap x.3       EUR level        cost/k    18.91 ratio  1.00 mean  20.24 lowest  19.51 starts 7
+cheap x.3       JPY today        cost/k    15.18 ratio  0.80 mean  20.05 lowest  18.65 starts 5
+cheap x.3       JPY level        cost/k    18.91 ratio  1.00 mean  20.24 lowest  19.51 starts 7
+cheap x.3       EUR .5 today     cost/k    19.11 ratio  1.01 mean  20.27 lowest  19.52 starts 6
+cheap x.3       EUR .5 left      cost/k    15.20 ratio  0.80 mean  20.09 lowest  18.66 starts 5
+cheap x.3       EUR .5 restated  cost/k    18.91 ratio  1.00 mean  20.24 lowest  19.51 starts 7
+cheap x.3       EUR .2 today     cost/k    16.75 ratio  0.88 mean  20.25 lowest  19.12 starts 5
+cheap x.3       EUR .2 restated  cost/k    16.78 ratio  0.89 mean  20.25 lowest  19.12 starts 5
+cheap x.3       EUR 10 today     cost/k    27.04 ratio  1.43 mean  20.35 lowest  19.67 starts 7
+cheap x.3       EUR 10 level     cost/k    19.88 ratio  1.05 mean  20.28 lowest  19.58 starts 7
