@@ -804,6 +804,8 @@ keyboard takes focus, so the whole page is usable without a pointer. An
 empty slot is a sensor this setup could use and does not have; it is shown
 on purpose.
 
+Where the dialog is too narrow for three columns, as on a phone, the cards stack in one column with the pipes down its left side. A layout you have arranged yourself, and the layout editor, keep three columns and scroll sideways.
+
 The layout editor works unchanged: dragging boxes and drawing or removing connections re-renders the schematic live. Decorations get out of the way while editing, hiding pipe dots and flow chevrons so pipes are easier to grab. Only a drawing that matches a supported
 layout can be saved, and the page says which one it matched, or what the
 closest one is missing. Colors follow your Home Assistant theme in both
