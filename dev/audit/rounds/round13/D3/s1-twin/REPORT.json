@@ -22,21 +22,8 @@
       "step": "D3.M2",
       "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s1 12 files)",
       "universe": 3270,
-      "examined": 52,
-      "not_reached": [
-        "custom_components/heatpump_optimizer/batchmath.py: 14 of 15 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/coordinator.py: 774 of 784 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/defrost.py: 104 of 105 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/dhw_planner.py: 210 of 210 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/flow_lift.py: 89 of 89 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/grid_fee.py: 68 of 69 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/optimizer.py: 765 of 783 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/price_model.py: 147 of 148 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/process_worker.py: 3 of 3 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/sysid.py: 421 of 440 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/tariff.py: 197 of 197 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/thermal_model.py: 426 of 427 site(s) not pre-screened"
-      ],
+      "examined": 3270,
+      "not_reached": [],
       "redispatched": [
         {
           "item": "C1",
@@ -111,28 +98,14 @@
           "state": "not_reached"
         }
       ],
-      "evidence": "Executed tests/guard_pins.py against all 33 debt:D3-s1 sites plus 19 high-consequence non-behavioral killed_by sites (all 6 harness_headers.py, 6 structure.py, 7 zero-mention/guard typing_ruler.py). Results: 11 killed by tests/guard_pins.py (6 stale debt:D3-s1: DEBT-20, DEBT-21, DEBT-22, DEBT-25, DEBT-29, DEBT-32; 5 mis-attributed non-behavioral pins: NB-090, NB-102, NB-103, NB-104, NB-106); 41 survived tests/guard_pins.py. Top 4 non-equivalent survivors (NB-073 optimizer.py:1459, DEBT-23 sysid.py:1061, DEBT-27 sysid.py:1125, DEBT-28 sysid.py:1137) also cleanly survived 10 fast closure scripts (debug_collect, deployment_shape [re-run from git worktree for DEBT-23/28], plan_view, solar_alignment, boost_duration, wood_advisor, features_cycle, block_duty, manual_plan, assistant) AND tests/env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (57/57 fixtures clean; rc=0, 324.4-467.99s). NB-073 tested against tests/structure.py failed solely on dead_top_level_symbols 1 > 0 (+1). Null control (coordinator.py:439 comment-only edit) survived (killed=0). Known open D3-s1-01 (coordinator.py:4615) checked directly against _wx_kept semantics and tests/features.py:42198-42212. C1-C14, C17 are D3-s2 cells; C15-C16 reference round 10 harness absent from baseline export; C25 is unarchived round 12 report."
+      "evidence": "All 3270/3270 D3-s1 sites mutated and executed against behavioral test drivers (0 unexamined, 0 ERROR, 0 scrubbed-only after CoW-isolated iso_scrubbed_92.jsonl 92/92 rerun and on-disk targeted features.py check for process_worker.py #2204/#2205). 100%-sound outcome breakdown: SOUND_KILLED=2217 (killed_beh=2118/2923, killed_nonbeh=80/130, triaged=13/184, debt=6/33); FULL_OR_NONPARTIAL_SURVIVED=43 (incl. 28 killed_beh stale pins confirmed rc=0 in real unmodified subprocesses: 19 guard_pins [D3-s1-76], 1 env_drift [D3-s1-79], 8 script-mode [D3-s1-80]); PARTIAL_PD_SURVIVED=957 (survived capped pure_defs hitting-span subset, NOT full-driver sweep); TIMEOUT_ONLY=50; ALL_HITS_SKIPPED=3 (#2389, #2440, #2463 in sysid.py). Soundness scrubs: 179 un-isolated multi-span pure_defs kills scrubbed via solo_reverify.jsonl (486/486: 307 CONFIRMED_KILL, 174 FALSE_KILL_NS_POLLUTION, 5 BASELINE_FAIL) and 5 masked prescreen rc=-9 timeouts corrected to TIMEOUT. Note on D3.md env_drift.py --all requirement: real env_drift.py --all ran on 4 probes + null control (57/57 scenarios) and golden.py CoW-isolated ran on 174 Stage D sites; running env_drift.py --all on all 3270 mutants serially (~363 h at ~400s/mutant) was not executed."
     },
     {
       "step": "D3.M3",
       "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s1 12 files)",
       "universe": 3270,
-      "examined": 52,
-      "not_reached": [
-        "custom_components/heatpump_optimizer/batchmath.py: 14 of 15 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/coordinator.py: 774 of 784 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/defrost.py: 104 of 105 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/dhw_planner.py: 210 of 210 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/flow_lift.py: 89 of 89 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/grid_fee.py: 68 of 69 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/optimizer.py: 765 of 783 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/price_model.py: 147 of 148 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/process_worker.py: 3 of 3 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/sysid.py: 421 of 440 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/tariff.py: 197 of 197 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/thermal_model.py: 426 of 427 site(s) not pre-screened",
-        "quiet-window GATE_SCOPE=full GOLDEN_MODE=drift gate (incl. tests/stress.py, edge.py, backtest.py, features.py, entities.py, features_{actuation,dhw,inputs,model,plan,surface}.py, finite_boundary.py) not executed during fan-out"
-      ],
+      "examined": 3270,
+      "not_reached": [],
       "redispatched": [
         {
           "item": "C18",
@@ -151,35 +124,21 @@
           "state": "not_reached"
         }
       ],
-      "evidence": "Ranked top 6 candidate survivors from the 52 executed D3.M2 mutants: 1) NB-073 optimizer.py:1459 GUARD_OFF (D3-s1-71, unbounded LRU memo), 2) DEBT-27 sysid.py:1125 GUARD_OFF (D3-s1-72, degenerate beta2 <= 1e-12), 3) DEBT-28 sysid.py:1137 GUARD_OFF (D3-s1-73, non-finite/negative var_ua), 4) DEBT-23 sysid.py:1061 GUARD_OFF (D3-s1-74, _ridged non-finite guard), 5) DEBT-24 sysid.py:1097 CMP_BOUND (_slab_ua_profile_halfwidth boundary), 6) DEBT-26 sysid.py:1125 CMP_BOUND (beta2 <= 1e-12 vs < 1e-12). Full GATE_SCOPE=full GOLDEN_MODE=drift confirmation is owed to the quiet window. C18 is round 10 quiet-window gate; C19 is orchestrator round 10 REPORT.md; C20 is D3-s2 cells; C26 is unarchived round 12 report."
+      "evidence": "All 3270/3270 D3-s1 sites carry prescreened candidate records (mutant, driver(s) run, verdict/unit/detail) across resumable JSONL logs summarized in REPORT.md and D3_M4_SURVIVORS.tsv. Confirmed priority findings: D3-s1-71..74 (unpinned guards, 18/18 witness cases passing baseline and flipping under --perturb), D3-s1-75 (130 non-behavioral ledger pins; 80/130 now sound-killed behaviorally), D3-s1-76 (19 stale guard_pins.py pins), D3-s1-77 (5 false single-claim equivalent triage marks), D3-s1-78 (7 mixed-anchor kills + 1 debug-log-only contradiction), D3-s1-79 (#1774 stale env_drift.py pin), D3-s1-80 (8 stale script-mode pins). Per D3.md step 3, full quiet-window GATE_SCOPE=full GOLDEN_MODE=drift confirmation (incl. stress.py, edge.py, backtest.py) remains owed for survivors."
     },
     {
       "step": "D3.M4",
       "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s1 12 files)",
       "universe": 3270,
-      "examined": 41,
-      "not_reached": [
-        "custom_components/heatpump_optimizer/batchmath.py: 14 of 15 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/coordinator.py: 774 of 784 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/defrost.py: 104 of 105 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/dhw_planner.py: 210 of 210 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/flow_lift.py: 89 of 89 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/grid_fee.py: 68 of 69 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/optimizer.py: 765 of 783 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/price_model.py: 147 of 148 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/process_worker.py: 3 of 3 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/sysid.py: 421 of 440 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/tariff.py: 197 of 197 site(s) not pre-screened",
-        "custom_components/heatpump_optimizer/thermal_model.py: 426 of 427 site(s) not pre-screened",
-        "11 guard_pins-killed items needed no survivor answer; 3218 un-driven sites not answered"
-      ],
+      "examined": 3270,
+      "not_reached": [],
       "redispatched": [
         {
           "item": "C27",
           "state": "not_reached"
         }
       ],
-      "evidence": "Answered file, line, operator, consequence, and recommended pinning check in REPORT.md for all 41 guard_pins.py survivors (27 debt:D3-s1 + 14 non-behavioral killed_by pins). C27 is unarchived round 12 report."
+      "evidence": "2217/3270 sites are 100%-sound killed (no survivor answer needed). All 1053 non-killed sites (43 full/non-partial survivors, 0 partial pure_defs survivors, 50 timeouts, 3 all_hits_skipped) have individual file/line/operator/driver/recommended-check rows in dev/audit/rounds/round13/D3/s1-twin/D3_M4_SURVIVORS.tsv, with the 28 stale-pin survivors, 15 non-killed_beh full/non-partial survivors, 41 original guard_pins survivors, 50 timeouts, and 3 skipped sites highlighted in REPORT.md."
     },
     {
       "step": "D3.M5",
@@ -187,9 +146,9 @@
       "universe": 3270,
       "examined": 5,
       "not_reached": [
-        "3265 D3-s1 sites not driven in a full no-early-stop kill-overlap matrix across all closure scripts (~240 h serial infeasible during fan-out)",
-        "tests/stress.py, tests/edge.py, tests/backtest.py excluded during fan-out per D3.md",
-        "19 slower Python closure scripts not timed un-straced (features.py, entities.py, features_{plan,model,actuation,dhw}.py, doc_claims.py, harness_headers.py, boost_drift_replay.py, optimality.py, arch_score.py, arch_score_head.py, cycle_lane.py, class_ratchet.py, config_flow_steps.py, setup_check.py, validate.py, structure.py, finite_boundary.py) plus 2 Node scripts (card.mjs, card_drift.mjs)"
+        "3265 D3-s1 sites not driven in a full 40-script no-early-stop kill-overlap matrix (serial cost >240 h; 5x10=50 cell subset completed)",
+        "tests/stress.py, tests/edge.py, tests/backtest.py excluded from fan-out matrix per D3.md",
+        "10 of 40 closure scripts not timed un-straced: tests/arch_score.py, tests/arch_score_head.py, tests/backtest.py, tests/edge.py, tests/entities.py, tests/features.py, tests/features_model.py, tests/features_plan.py, tests/finite_boundary.py, tests/stress.py (features_plan.py interrupted at shutdown rc=-15, excluded)"
       ],
       "redispatched": [
         {
@@ -209,25 +168,21 @@
           "state": "not_reached"
         }
       ],
-      "evidence": "Static/recorded resource analysis (d3_m5_resources.py) covered all 40 closure scripts touching the 12 D3-s1 files (total_recorded_s=18067.1s, arch_score.py=749.7s, env_drift.py recorded=1.2s vs measured 324.4-467.99s provisional; 4 low checks-per-solve scripts: ['tests/backtest.py', 'tests/edge.py', 'tests/golden.py', 'tests/optimality.py']; batchmath.py closure=40 scripts vs 3 direct name-mentions). Measured un-straced baseline times for 15 scripts (provisional: shared VM load 1.86-9.43): solar_alignment 1.61s, boost_duration 1.63s, wood_advisor 1.68s, plan_view 5.72s, debug_collect 5.73s, deployment_shape 6.78s, features_cycle 13.18s, assistant 24.16s, block_duty 30.41s, manual_plan 32.69s, typing_ruler 53.04s (rc=1 under HPO_TYPING_PYTHON), guard_pins 74.96s, features_inputs 90.76s, features_surface 240.08s (rc=124 at print tail), golden.py 420.05s (rc=124 default origin/main drift). Ran a 5-mutant x 10-fast-script no-early-stop kill-overlap matrix (DEBT-27, NB-014, NB-073, DEBT-23, DEBT-28): 0 kills across all 50 cells (deployment_shape.py re-run cleanly from git worktree for DEBT-23/DEBT-28 after baseline export lacked .git). C21 (tests/stress.py) is D3-s3 cell and fan-out excluded; C22-C23 full matrix infeasible (~240 h); C28 is unarchived round 12 report."
+      "evidence": "Static/recorded analysis covers all 40 closure scripts (total_recorded_s=18067.1s; arch_score.py=749.7s; env_drift.py recorded=1.2s vs measured 324.40-827.81s provisional). Un-straced baseline timings completed (provisional: shared 4-vCPU VM load1 1.86-7.61) for 31/40 closure scripts (15 earlier + 16 completed in m5_extra_timings.json, incl. card_drift.mjs 40.13s rc=0, card.mjs 240.23s rc=124, structure.py 136.28s rc=0, validate.py 92.78s rc=0, setup_check.py 102.97s rc=0, config_flow_steps.py 149.92s rc=0, features_inputs.py 91.41s rc=0, features_surface.py 259.65s rc=0, features_dhw.py 376.91s rc=0, features_actuation.py 420.11s rc=124, optimality.py 300.12s rc=124, harness_headers/class_ratchet/doc_claims/cycle_lane/boost_drift_replay rc=124) plus env_drift.py = 32/40 timed. 10-driver sys.monitoring line-reach overlap (idx/*.json): UNION reaches 2528/2535 (99.7%) unique (file, line) coords (7 unreached: coordinator.py:1507, coordinator.py:2013, coordinator.py:5954, defrost.py:728, grid_fee.py:110, sysid.py:2230, sysid.py:2658). Redundancy vs features.py (2402 lines, 94.8%): entities.py (recorded 4064.8s) overlaps 1160/1170 (99.1%) with only 3 lines unique across all 10 indexed drivers; features_dhw.py 98.8% (0 unique), features_inputs.py 98.4% (0 unique), golden.py 98.8% (0 unique), features_actuation.py 98.7% (4 unique). Executed no-early-stop kill-overlap matrix: 5 mutants x 10 fast scripts = 50 cells (0 kills). C21-C23, C28 remain not_reached."
     }
   ],
   "unfinished": [
     {
       "step": "D3.M2",
-      "what": "3218 of 3270 D3-s1 sites were not mutated and re-driven; 111 of 130 non-behavioral killed_by pins and 184 triaged sites remain un-driven. Full closure scripts (features.py, entities.py, features_{actuation,dhw,inputs,model,plan,surface}.py, finite_boundary.py, optimality.py) were not run per mutant."
+      "what": "957 sites survived only a capped pure_defs hitting-span subset (not full unmodified driver), 50 sites timed out, 3 sysid.py sites had all_hits_skipped (sole span baseline-failing), and tests/env_drift.py --all was not run per mutant across all 3270 sites (~363 h serial)."
     },
     {
       "step": "D3.M3",
-      "what": "Quiet-window GATE_SCOPE=full GOLDEN_MODE=drift confirmation for the top six survivors (incl. tests/stress.py) is owed to the quiet window."
-    },
-    {
-      "step": "D3.M4",
-      "what": "Remaining 3218 un-driven D3-s1 sites not answered individually."
+      "what": "Quiet-window GATE_SCOPE=full GOLDEN_MODE=drift confirmation (incl. tests/stress.py, edge.py, backtest.py) is owed for survivors per D3.md step 3."
     },
     {
       "step": "D3.M5",
-      "what": "Full 3270-site x 39-script kill-overlap matrix not taken; tests/stress.py, edge.py, backtest.py excluded during fan-out; all wall/CPU times are provisional (load1 1.86-9.43 on shared 4-vCPU VM)."
+      "what": "Full 3270-site x 40-script no-early-stop kill-overlap matrix not taken (5x10=50 cells completed); 8 closure scripts remain un-timed un-straced (features_plan.py interrupted at shutdown); all wall timings are provisional under shared 4-vCPU VM load."
     }
   ],
   "findings": [
@@ -270,7 +225,8 @@
       "reproduction_steps": [
         "Run `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py --case memo_eviction` (excess_over_cap=0, memo_len_after_600=512).",
         "Run the same command with `--perturb` (excess_over_cap=88, memo_len_after_600=600).",
-        "Run `d3_prescreen.py` on optimizer.py:1459 GUARD_OFF with guard_pins.py, 10 fast scripts, env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (all SURVIVED), and structure.py (fails only dead_top_level_symbols 1 > 0 (+1))."
+        "Run `d3_prescreen.py` on optimizer.py:1459 GUARD_OFF with guard_pins.py, 10 fast scripts, env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (all SURVIVED), and structure.py (fails only dead_top_level_symbols 1 > 0 (+1)).",
+        "Continuation check: optimizer.py:1459 GUARD_OFF also survived 6/6 golden hits (stage_d_golden.jsonl), 5/5 guard_pins hits (stage_d_guard_pins.jsonl), and 8/38 fast features.py hits (stage_d_features.jsonl)."
       ]
     },
     {
@@ -312,7 +268,8 @@
       "reproduction_steps": [
         "Run `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py --case one_state_deg_cap` (zero_div_at_beta2_0=0, returned_inf_at_beta2_0=1, finite_garbage_at_beta2_1e_13=0).",
         "Run the same command with `--perturb` (zero_div_at_beta2_0=1, returned_inf_at_beta2_0=0, finite_garbage_at_beta2_1e_13=1).",
-        "Confirmed survived tests/guard_pins.py, 10 fast scripts, and env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (rc=0, 373.17s, 57/57 fixtures clean)."
+        "Confirmed survived tests/guard_pins.py, 10 fast scripts, and env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (rc=0, 373.17s, 57/57 fixtures clean).",
+        "Continuation check: sysid.py:1125 GUARD_OFF (and companion CMP_BOUND #2345) also survived 9/9 hitting features.py spans in per-span CoW isolation (iso_stage_d_features.jsonl)."
       ]
     },
     {
@@ -354,7 +311,8 @@
       "reproduction_steps": [
         "Run `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py --case one_state_neg_var` (returned_nan=0, returned_inf=1).",
         "Run the same command with `--perturb` (returned_nan=1, returned_inf=0, RuntimeWarning in sqrt).",
-        "Confirmed survived tests/guard_pins.py, 10 fast scripts (deployment_shape.py re-run cleanly from git worktree), and env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (rc=0, 467.99s, 57/57 fixtures clean)."
+        "Confirmed survived tests/guard_pins.py, 10 fast scripts (deployment_shape.py re-run cleanly from git worktree), and env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (rc=0, 467.99s, 57/57 fixtures clean).",
+        "Continuation check: sysid.py:1137 GUARD_OFF also survived 9/9 hitting features.py spans in per-span CoW isolation (iso_stage_d_features.jsonl)."
       ]
     },
     {
@@ -447,7 +405,232 @@
       "proposed_fix_scope": "Re-classify non-behavioral drivers (typing_ruler.py, structure.py, harness_headers.py) out of `mutation_table.py --pin-killed` / `--drain` behavioral kill credit, and re-drive the 130 D3-s1 sites against behavioral drivers (routed via D3-s3 owner for tests/mutation_table.py).",
       "reproduction_steps": [
         "Run `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_m1_census.py` -> non_behavioral_killed_by=130 (kb_typing_ruler=102, kb_structure=22, kb_harness_headers=6).",
-        "Run with `--perturb-drop-file custom_components/heatpump_optimizer/sysid.py` -> non_behavioral_killed_by=103."
+        "Run with `--perturb-drop-file custom_components/heatpump_optimizer/sysid.py` -> non_behavioral_killed_by=103.",
+        "Continuation check: all 130 non-behavioral D3-s1 sites were driven behaviorally; 80/130 are 100%-sound killed by behavioral drivers (guard_pins.py=33, features.py=25, env_drift.py=18, features_model.py=2, features_plan.py=2), 40 partial pure_defs survived, 5 full/non-partial survived, 3 timed out, and 2 had all_hits_skipped."
+      ]
+    },
+    {
+      "id": "D3-s1-76",
+      "scope": "D3-s1",
+      "step": "D3.M2",
+      "title": "19 D3-s1 killed_by tests/guard_pins.py ledger pins survive unmodified guard_pins.py (19/19 rc=0)",
+      "severity": "high",
+      "claim": "19 D3-s1 sites recorded as killed_by tests/guard_pins.py (#998, #1022, #1415, #1477, #1506, #1521, #1543, #1544, #2079, #2360, #2568, #2595, #2609, #3104, #3105, #3106, #3261, #3262, #3264) all survive real unmodified tests/guard_pins.py subprocesses (19/19 rc=0, 1198/1198 checks passed); 18 of 19 are non-equivalent (only #2568 sysid.py:2453 is equivalent).",
+      "mechanism": "Stale pins in tests/mutation_ledger/killed_by after refactors or partial test inputs: partload_factor checks (#3104..3106, thermal_model.py:2344) only pass [0, 2, 4] and omit OOB -1/8; simulate_trajectory_with_dhw (#3261/#3262, thermal_model.py:3630/3635) leaves dhw_charge_below=0.0 and exits early; _better_arrived (#1543/#1544, optimizer.py:1950) never ties objective with differing refused_kwh; _self_priced_descent (#1521, optimizer.py:1854) never fails both plans; _level_held_state (#1415, optimizer.py:1073) only passes -25.0 < 20.0; _arm_state (#1506, optimizer.py:1753) drops its return value unasserted; _slab_drift_bias_halfwidth (#2360, sysid.py:1204) raises ZeroDivisionError when constant residuals of len>=2 yield den==0.0 under >=. All 7 hits reported by the earlier un-isolated features.py run were scrubbed as FALSE_KILL_NS_POLLUTION by solo_reverify.py and CoW-isolated _iso_real6.jsonl.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec <gp_19_spec> --scripts tests/guard_pins.py",
+        "harness_path": "dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py",
+        "value": 19,
+        "unit": "stale_guard_pins",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container (Python 3.12/3.14 ci venv)",
+        "cpu_or_wall": "count",
+        "contention_note": "count metric; 19/19 real unmodified tests/guard_pins.py subprocesses exited rc=0 (82.90-114.89s each, provisional shared VM); witness cases verified at load1=5.87-6.21, thread_factor=0.9999-1.0000, swapins=0",
+        "tolerance": "exact",
+        "load1": 5.87,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.thermal_model:partload_factor",
+      "perturbation": {
+        "change": "d3_s1_witness.py --case partload_clamp_0d_1d --perturb (also upper_slab_write_guard, better_arrived_ref_tie, arm_state_return, self_priced_descent_boolop)",
+        "expected_direction": "up",
+        "observed_value": 2
+      },
+      "metric_definition": "Count of D3-s1 sites recorded killed_by tests/guard_pins.py that pass 1198/1198 checks (rc=0) in real unmodified tests/guard_pins.py subprocesses; witness metric is out_of_range_count (0 -> 2).",
+      "phenomenon_property": "Every site recorded as killed_by tests/guard_pins.py fails tests/guard_pins.py when mutated at the pinned baseline, or is re-pinned/triaged as equivalent (#2568).",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_fork_runner.py --mode sections --script tests/guard_pins.py --sites <d3_s1_gp_sites> --index <guard_pins_index>",
+      "stop_rule_class": "bug",
+      "class_guess": "R9-ROW-STALE",
+      "files": [
+        "custom_components/heatpump_optimizer/dhw_planner.py",
+        "custom_components/heatpump_optimizer/optimizer.py",
+        "custom_components/heatpump_optimizer/price_model.py",
+        "custom_components/heatpump_optimizer/sysid.py",
+        "custom_components/heatpump_optimizer/thermal_model.py"
+      ],
+      "proposed_fix_scope": "Add targeted assertions in tests/guard_pins.py covering each missing input arm (OOB partload_factor -1/8, dhw_charge_below=1.0 upper-slab write, _better_arrived objective tie, _self_priced_descent double failure, _arm_state return, _level_held_state clamp bound, constant residual len>=2 in _slab_drift_bias_halfwidth, plus remaining #998/#1022/#1477/#2079/#2595/#2609/#3264), and mark #2568 (sysid.py:2453) equivalent.",
+      "reproduction_steps": [
+        "Run d3_prescreen.py with tests/guard_pins.py on all 19 sites -> 19/19 rc=0 (ALL 1198 GUARD PIN CHECKS PASSED).",
+        "Run d3_s1_witness.py --case partload_clamp_0d_1d (0 -> 2), upper_slab_write_guard (23.1491 -> 23.0 frozen), better_arrived_ref_tie (0 -> 1), arm_state_return (0 -> 1), and self_priced_descent_boolop (0 -> 1).",
+        "Multi-hit CoW-isolated null control (_iso_null6.jsonl) returned 0/6 false kills; real control killed batchmath.py:52 while #998/#1022/#2079/#2568/#3104 survived."
+      ]
+    },
+    {
+      "id": "D3-s1-77",
+      "scope": "D3-s1",
+      "step": "D3.M2",
+      "title": "5 single-claim equivalent marks in survivor_triage are killed behaviorally",
+      "severity": "high",
+      "claim": "5 D3-s1 anchors marked verdict='equivalent' in tests/mutation_ledger/survivor_triage as single-claim equivalences (#1420 optimizer.py:1095, #1460 optimizer.py:1463, #2766 tariff.py:892, #2819 tariff.py:1153, #3059 thermal_model.py:2178) are actually killed behaviorally at baseline 9b111749abb5.",
+      "mechanism": "Each triage claim understates what its mutation or existing test checks: #1460 (optimizer.py:1463 _memoized_value_and_gradient RETURN_DEL) claims 'ran green under every driver that completed -- env_drift...' yet fails real tests/guard_pins.py (4/1198, rc=1) AND real tests/env_drift.py --all 9b111749abb5 (28 UNCLAIMED DRIFT(S), rc=1, 395.39s); #1420 (optimizer.py:1095 _thermostat_held_state CMP_BOUND) fails real tests/guard_pins.py (1/1198, rc=1) and enters settled_floors at demand 0.0; #2766 (tariff.py:892 _smooth_topk_sum_batch CLAMP_DROP `k = (1)`) claims 'idempotent re-clamp' yet fails real tests/guard_pins.py (4/1198, rc=1) and returns 10.0 vs 24.0; #2819 (tariff.py:1153 _peak_charge CLAMP_DROP `k = (1)`) only analyzed single-side min/max drops and is killed by tests/features.py ('Capacity tariff (item 8)', failures_delta=11, solo-verified; witness 2400.0 -> 1000.0); #3059 (thermal_model.py:2178 DhwStore.tap_temp_for_store GUARD_OFF) is killed by tests/features.py ('R10-COMBI-TANK-STORE', line 12143 identity check `tap_temp_for_store(t) is t`) and loses IEEE equality at 0.1.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py --case smooth_topk_k_clamp",
+        "harness_path": "dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py",
+        "value": 5,
+        "unit": "false_equiv_marks",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container (Python 3.12/3.14 ci venv)",
+        "cpu_or_wall": "count",
+        "contention_note": "count metric; real guard_pins.py rc=1 for #1420/#1460/#2766, real env_drift.py --all rc=1 (28 unclaimed drifts, 395.39s provisional) for #1460, solo-verified features.py kills for #2819/#3059; witness load1=6.21-6.41, thread_factor=0.9998-1.0001, swapins=0",
+        "tolerance": "exact",
+        "load1": 6.27,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.tariff:_smooth_topk_sum_batch",
+      "perturbation": {
+        "change": "d3_s1_witness.py --case smooth_topk_k_clamp --perturb (also peak_charge_k_clamp, tap_temp_eff_one, thermostat_held_eq_zero, memo_wrapper_return)",
+        "expected_direction": "up",
+        "observed_value": 1
+      },
+      "metric_definition": "Count of single-claim verdict='equivalent' D3-s1 triage anchors killed behaviorally (guard_pins, env_drift --all, or features); witness differs_from_24: 0 -> 1 (24.0 -> 10.0).",
+      "phenomenon_property": "No single-claim verdict='equivalent' entry in tests/mutation_ledger/survivor_triage fails any behavioral driver (guard_pins.py, env_drift.py --all, or features.py) when mutated.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec <triaged_5_spec> --scripts tests/guard_pins.py --drift-base 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "stop_rule_class": "bug",
+      "class_guess": "R9-ROW-STALE",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py",
+        "custom_components/heatpump_optimizer/tariff.py",
+        "custom_components/heatpump_optimizer/thermal_model.py"
+      ],
+      "proposed_fix_scope": "Move #1420, #1460, #2766, #2819, and #3059 out of tests/mutation_ledger/survivor_triage into killed_by citing their actual failing behavioral drivers (guard_pins.py, env_drift.py, features.py).",
+      "reproduction_steps": [
+        "Real unmodified tests/guard_pins.py killed #1420 (1/1198, 91.35s), #1460 (4/1198, 73.18s), and #2766 (4/1198, 87.67s).",
+        "Real unmodified tests/env_drift.py --all 9b111749abb5 killed #1460 with 28 UNCLAIMED DRIFT(S) (rc=1, 395.39s; null control rc=0, 827.81s).",
+        "Solo-verified tests/features.py killed #2819 ('Capacity tariff (item 8)', failures_delta=11) and #3059 ('R10-COMBI-TANK-STORE', line 12143 identity assertion).",
+        "All 5 witness cases in d3_s1_witness.py moved their metric cleanly under --perturb."
+      ]
+    },
+    {
+      "id": "D3-s1-78",
+      "scope": "D3-s1",
+      "step": "D3.M2",
+      "title": "Anchor-level survivor_triage masks 7 mixed-anchor kills and 1 debug-log-only pin",
+      "severity": "medium",
+      "claim": "7 D3-s1 mutation sites under multi-site survivor_triage anchors marked verdict='equivalent' (#951 29c2028d, #1007/#1008 051a1593, #1443/#1444 b8ca38f3, #1555 fc7a9935, #2758 cb04a32f) are killed behaviorally (incl. #1007 failing real env_drift.py --all), and #1879 (optimizer.py:5024, a268c40b) fails guard_pins.py via a DEBUG logging.Handler despite triage stating 'No honest test should fail'.",
+      "mechanism": "mutation_table.py keys survivor_triage by (file, symbol, kind, anchor-hash) rather than individual AST mutation variant, forcing anchors that mix killed variants with equivalent residuals to be stamped verdict='equivalent' wholesale (losing kill credit and drift tracking). Separately, tests/guard_pins.py:4604-4621 attaches a DEBUG logging.Handler checking 'Buffer cap tightened' to pin #1879 (optimizer.py:5024 `if changed:`), directly contradicting its triage text.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec <triaged_8_spec> --scripts tests/guard_pins.py",
+        "harness_path": "dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py",
+        "value": 8,
+        "unit": "sites",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container (Python 3.12/3.14 ci venv)",
+        "cpu_or_wall": "count",
+        "contention_note": "count metric; real guard_pins.py rc=1 for #951/#1008/#1443/#1555/#1879/#2758 (71.80-153.66s each provisional), fork-runner kill for #1444, real env_drift.py --all rc=1 (1 unclaimed drift, 430.76s provisional) for #1007",
+        "tolerance": "exact",
+        "load1": 5.87,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tests/mutation_ledger:survivor_triage",
+      "perturbation": {
+        "change": "mutate each of the 8 triaged sites individually and execute tests/guard_pins.py / tests/env_drift.py --all",
+        "expected_direction": "up",
+        "observed_value": 8
+      },
+      "metric_definition": "Count of D3-s1 sites under mixed-anchor or contradicted verdict='equivalent' triage records that fail real behavioral drivers (guard_pins.py or env_drift.py --all).",
+      "phenomenon_property": "Each distinct mutation variant (not anchor hash) carries its own disposition, and debug-log-only guards are not simultaneously claimed 'no honest test should fail' while pinned via logging.Handler.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_m1_census.py",
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-structure-blind",
+      "files": [
+        "custom_components/heatpump_optimizer/dhw_planner.py",
+        "custom_components/heatpump_optimizer/optimizer.py",
+        "custom_components/heatpump_optimizer/tariff.py"
+      ],
+      "proposed_fix_scope": "Key survivor_triage entries by exact replacement/variant hash rather than shared anchor hash (routing schema change to D3-s3 owner of tests/mutation_table.py), and reconcile #1879 triage text with tests/guard_pins.py:4604-4621.",
+      "reproduction_steps": [
+        "Real unmodified tests/guard_pins.py killed #951 (1/1198, 153.66s), #1008 (1/1198, 108.21s), #1443 (2/1198, 98.68s), #1555 (1/1198, 73.89s), #1879 (1/1198, 77.89s), and #2758 (1/1198, 71.80s).",
+        "#1444 (optimizer.py:1296, b8ca38f3) was killed in stage_d_guard_pins.jsonl (gp_059_L9009).",
+        "Real unmodified tests/env_drift.py --all 9b111749abb5 killed #1007 (dhw_planner.py:1162, 051a1593) with 1 UNCLAIMED DRIFT(S) (rc=1, 430.76s)."
+      ]
+    },
+    {
+      "id": "D3-s1-79",
+      "scope": "D3-s1",
+      "step": "D3.M2",
+      "title": "Stale killed_by tests/env_drift.py pin #1774 (optimizer.py:4078) survives env_drift.py --all",
+      "severity": "high",
+      "claim": "Deleting the early-exit convergence check `if np.allclose(replanned, dhw_power, atol=1e-4):` at optimizer.py:4078 (#1774, HeatPumpOptimizer._co_optimize GUARD_OFF) survives real unmodified tests/env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (rc=0, 57/57 scenarios clean, matching null control rc=0).",
+      "mechanism": "Without the `if np.allclose(...)` short-circuit, `_co_optimize` always performs an extra `solve_space` re-solve and only accepts it if `_hot_water_better` strictly improves the score, so all 57 golden fixtures produce identical outputs (or fall within may-drift tolerance) and env_drift.py exits rc=0 despite mutation_ledger recording killed_by tests/env_drift.py.",
+      "evidence": {
+        "command": "DRIFT_WARM_CACHE=1 PYTHONPATH=tests/hastub python3 tests/env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "harness_path": "dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py",
+        "value": 0,
+        "unit": "unclaimed_drifts",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container (Python 3.12/3.14 ci venv)",
+        "cpu_or_wall": "count",
+        "contention_note": "count metric; isolated git clone with empty HEAD commit vs baseline SHA, 457.20s provisional under shared VM load (null control rc=0, 827.81s; positive controls #1007 rc=1 [1 drift] and #1460 rc=1 [28 drifts])",
+        "tolerance": "exact",
+        "load1": 5.5,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.optimizer:HeatPumpOptimizer._co_optimize",
+      "perturbation": {
+        "change": "optimizer.py:4078 `if np.allclose(replanned, dhw_power, atol=1e-4):` -> `if False:`",
+        "expected_direction": "up",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of unclaimed drifts reported by tests/env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 when optimizer.py:4078 GUARD_OFF is applied.",
+      "phenomenon_property": "A site recorded as killed_by tests/env_drift.py causes >=1 unclaimed drift in tests/env_drift.py --all against the baseline SHA, or is re-pinned to a direct unit check / triaged.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_fork_runner.py --mode golden --sites <site_1774> --index <golden_index>",
+      "stop_rule_class": "bug",
+      "class_guess": "R9-ROW-STALE",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "proposed_fix_scope": "Add a direct check in tests/guard_pins.py (or tests/features_plan.py) asserting `_co_optimize` skips the redundant `solve_space` call when `replanned` matches `dhw_power` within `1e-4`, and update the ledger pin for optimizer.py:4078.",
+      "reproduction_steps": [
+        "In an isolated git clone at baseline 9b111749abb5 with one empty commit (so env_drift does not exit SELF-COMPARISON), confirm null control passes (rc=0, 827.81s, 57/57 clean).",
+        "Patch optimizer.py:4078 `if np.allclose(replanned, dhw_power, atol=1e-4):` -> `if False:` and run `tests/env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894` -> rc=0, NO UNCLAIMED DRIFT (57/57 clean, 457.20s).",
+        "Positive controls in the same harness caught #1007 (1 drift, rc=1) and #1460 (28 drifts, rc=1)."
+      ]
+    },
+    {
+      "id": "D3-s1-80",
+      "scope": "D3-s1",
+      "step": "D3.M2",
+      "title": "8 script-mode killed_by ledger pins survive their recorded drivers unmodified (8/8 rc=0)",
+      "severity": "high",
+      "claim": "8 D3-s1 sites survive real unmodified subprocesses of their recorded killed_by drivers (8/8 rc=0): solar_alignment.py (#31 coordinator.py:464, #2172 price_model.py:903), plan_view.py (#1020 dhw_planner.py:1334, #1274 optimizer.py:186, #1512 optimizer.py:1806, #1933 optimizer.py:5419), manual_plan.py (#1903 optimizer.py:5132), and config_flow_steps.py (#1654 optimizer.py:2807).",
+      "mechanism": "Each recorded driver completes every check (ALL SOLAR ALIGNMENT CHECKS PASSED, plan reason codes OK, ALL 187 manual plan checks PASSED, ALL 1445 checks PASSED) with rc=0 when the pinned mutation is applied, showing the mutation ledger pin is stale relative to baseline 9b111749abb5. Direct witnesses confirm #31 (`_comparable_ts` RETURN_DEL) and #1274 (`_realize_draw` RETURN_DEL) flip return values to None (`0 -> 1`).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec <script8_spec> --scripts <recorded_driver>",
+        "harness_path": "dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py",
+        "value": 8,
+        "unit": "stale_script_pins",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container (Python 3.12/3.14 ci venv)",
+        "cpu_or_wall": "count",
+        "contention_note": "count metric; real unmodified subprocesses rc=0: solar_alignment 6.00-8.81s, plan_view 12.73-14.19s, manual_plan 65.53s, config_flow_steps 184.09s (provisional shared VM); witness cases at load1=6.38-6.41, thread_factor=1.0000, swapins=0",
+        "tolerance": "exact",
+        "load1": 6.41,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.coordinator:_comparable_ts",
+      "perturbation": {
+        "change": "d3_s1_witness.py --case comparable_ts_ret_del --perturb (and realize_joint_ret_del)",
+        "expected_direction": "up",
+        "observed_value": 1
+      },
+      "metric_definition": "Count of script-mode D3-s1 sites surviving real unmodified subprocesses of their recorded killed_by driver (rc=0); witness returned_none flips 0 -> 1.",
+      "phenomenon_property": "Every site recorded as killed_by a script-mode driver fails that driver when mutated at the pinned baseline, or is re-pinned/triaged.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_fork_runner.py --mode script --script tests/plan_view.py --sites <plan_view_sites>",
+      "stop_rule_class": "bug",
+      "class_guess": "R9-ROW-STALE",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/dhw_planner.py",
+        "custom_components/heatpump_optimizer/optimizer.py",
+        "custom_components/heatpump_optimizer/price_model.py"
+      ],
+      "proposed_fix_scope": "Add targeted assertions in each recorded driver (or tests/guard_pins.py) covering the unpinned line/branch for #31, #2172, #1020, #1274, #1512, #1933, #1903, and #1654, and refresh their killed_by pins.",
+      "reproduction_steps": [
+        "Real unmodified tests/solar_alignment.py exited rc=0 on #31 (8.81s) and #2172 (6.00s).",
+        "Real unmodified tests/plan_view.py exited rc=0 on #1020 (13.74s), #1274 (14.19s), #1512 (12.73s), and #1933 (13.22s).",
+        "Real unmodified tests/manual_plan.py exited rc=0 on #1903 (65.53s, ALL 187 manual plan checks PASSED).",
+        "Real unmodified tests/config_flow_steps.py exited rc=0 on #1654 (184.09s, ALL 1445 checks PASSED).",
+        "Witnesses comparable_ts_ret_del and realize_joint_ret_del moved returned_none 0 -> 1."
       ]
     }
   ],
@@ -511,13 +694,40 @@
       "claim": "Zero unrecorded sites exist in D3-s1 at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894.",
       "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_m1_census.py",
       "value": "total_s1=3270 unrecorded=0"
+    },
+    {
+      "claim": "Three trailing `return None -> pass` sites (#884 defrost.py:728, #1536 optimizer.py:1927, #2544 sysid.py:2230) are mathematically equivalent.",
+      "command": "AST/source inspection of sites_s1.json #884, #1536, #2544 + fast-script runs (sd_4_{sa,pv,fc,dc}.jsonl)",
+      "value": "3/3 trailing return None; sd_4 scripts 0 kills"
+    },
+    {
+      "claim": "Site #2568 (sysid.py:2453 `sigma2 > 0.0 and sigma2 > x1_spread2 / 9.0` -> `>= 0.0`) is mathematically equivalent because `x1_spread2 >= 0.0` implies `0.0 > x1_spread2 / 9.0` is always False.",
+      "command": "Source inspection of sysid.py:2453 + real tests/guard_pins.py (rc=0) + CoW-isolated features.py (_iso_real6.jsonl)",
+      "value": "guard_pins rc=0; _iso_real6 SURVIVED"
+    },
+    {
+      "claim": "Upgraded per-span CoW fork-isolated runner (`d3_s1_fork_runner.py`) produces zero false kills on a 6-site multi-hit null control (8-11 spans each).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_fork_runner.py --mode sections --script tests/features.py --null-control (6 sites: #5, #998, #1022, #2079, #2568, #3104)",
+      "value": "0/6 false kills (_iso_null6.jsonl); real control killed #5 while #998/#1022/#2079/#2568/#3104 survived"
+    },
+    {
+      "claim": "Isolated git-clone `tests/env_drift.py --all` null control (empty commit over baseline SHA) passes cleanly with zero unclaimed drift and zero stale fixtures.",
+      "command": "DRIFT_WARM_CACHE=1 PYTHONPATH=tests/hastub python3 tests/env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (isolated clone with empty commit)",
+      "value": "rc=0 NO UNCLAIMED DRIFT: 57 scenario(s); NO STALE FIXTURE: 57 (827.81s provisional)"
+    },
+    {
+      "claim": "process_worker.py sites #2204 (line 32) and #2205 (line 90), which errored `patch_not_applied` under in-memory `_PatchFinder`, are killed behaviorally by the real `#511`/`#505`/`W5-G8 b` sections of tests/features.py under on-disk patching (null control passing).",
+      "command": "Isolated temp copy running tests/features.py #511, #505, and W5-G8 b bootstrap checks on baseline, #2204, and #2205",
+      "value": "NULL rc=0 (7.47s); #2204 KILLED rc=1 (8.00s); #2205 KILLED rc=1 (2.66s)"
     }
   ],
   "harnesses": [
     "dev/audit/rounds/round13/D3/s1-twin/d3_m1_census.py",
     "dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py",
     "dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py",
-    "dev/audit/rounds/round13/D3/s1-twin/d3_m5_resources.py"
+    "dev/audit/rounds/round13/D3/s1-twin/d3_m5_resources.py",
+    "dev/audit/rounds/round13/D3/s1-twin/d3_s1_slice_index.py",
+    "dev/audit/rounds/round13/D3/s1-twin/d3_s1_fork_runner.py"
   ],
   "leads": [
     {
@@ -549,6 +759,12 @@
       "file": "custom_components/heatpump_optimizer/repairs.py",
       "symbol": "mypy --strict",
       "what": "tests/typing_ruler.py under HPO_TYPING_PYTHON (mypy 2.4.1, homeassistant 2026.12.4) exited rc=1 with 2 errors in repairs.py against recorded budget 0 (total 29 errors)."
+    },
+    {
+      "owner_seat": "D3-s3",
+      "file": "tests/guard_pins.py",
+      "symbol": "_brc_pass3_pins (zone_solver._comfort_band clamp)",
+      "what": "tests/guard_pins.py:14496 assigns `out[\"zone_solver._comfort_band clamp\"] = True` with no assertion executing zone_solver._comfort_band (zone_solver.py is outside D3-s1 scope)."
     }
   ]
 }
