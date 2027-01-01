@@ -269,9 +269,14 @@ class StandbyCooling:
         self.decay = StandbyDecay(DHW_COOLING_MIN_SAMPLE_HOURS, DHW_COOLING_MIN_DELTA)
 
     def load(self, stored: dict[str, Any]) -> None:
-        """Restore the rate and its sample count from the profile store."""
+        """Restore the rate and its sample count from the profile store or a snapshot; one no sample taught
+        starts from the setting, whatever rate is in force."""
         rate = stored.get("cooling_rate")
-        if rate is None or not taught(stored.get("cooling_samples")) or self.superseded(stored):
+        if rate is None or self.superseded(stored):
+            return
+        if not taught(stored.get("cooling_samples")):
+            self.apply(self.configured)
+            self.samples = 0
             return
         try:
             self.apply(float(rate))
@@ -536,12 +541,7 @@ class DhwProfileLearner:
         # rollback would blend a rolled-back pool with un-rolled-back
         # day shapes — half of one week, half of another.
         self._restore_daytypes(profile, reset_missing=False)
-        rate = profile.get("cooling_rate")
-        if rate is not None and taught(profile.get("cooling_samples")) and not self.standby.superseded(profile):
-            try:
-                self.standby.apply(float(rate))
-            except (TypeError, ValueError):
-                pass
+        self.standby.load(profile)
 
     def _restore_daytypes(self, source: dict[str, Any], *, reset_missing: bool) -> None:
         """Restore the #18 day-type profiles and their day counts.

@@ -280,6 +280,14 @@ class Stood:
         return frozenset(why for why, at in self._seen.items() if not self._blind(why)
                          and departed(((why, at),), recent if why == REASON_DEFROSTING else opened))
 
+    def passed(self, why: str | None) -> bool:
+        """Whether ``why`` is such a state and this cycle's read did not find it: it came and went."""
+        return why is not None and why in self._seen and self._seen[why] != self._at
+
+    def still(self, why: str | None) -> str | None:
+        """``why``, unless it is a state that has passed."""
+        return None if self.passed(why) else why
+
     def _blind(self, why: str) -> bool:
         began = self._flaps.get(why)
         return began is not None and self._at is not None and utc_elapsed_seconds(self._at, began) > FLAP_BLIND_H * 3600.0

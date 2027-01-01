@@ -17234,6 +17234,48 @@ R.check("an idle interval at the pump's own learned resting draw heats nothing a
         _le_rest == [0.0, 0.0, None, None, None, None, 0.1, 2.0], f"{_le_rest}")
 
 
+def _le_watch(event, stands):
+    """Hours the drift watch counts the house on its plan after eight closed half hours, ``event`` inside the fifth or, ``stands``, at its end."""
+    c = _la_coord(entry_id="le_watch", **_LE_SLOTS)
+    try:
+        for i in range(9):
+            _la_dt.freeze(_le_at(30 * i))
+            c._pump_signals = _la_ps.PumpSignals(freeze_reason=event if stands and i == 5 else None)
+            if i == 5 and not stands and event:
+                _la_lf.stood_of(c).saw(event, _le_at(30 * i - 10))
+            _la_lf.stood_of(c).observe(_le_at(30 * i), _la_ps.standing_now(c._pump_signals, False))
+            c._record_accuracy()
+        return (_le_at(240) - c._accuracy.drift.clean_since).total_seconds() / 3600.0
+    finally:
+        _la_dt.freeze(None)
+
+
+_le_watched = {(event, stands): _le_watch(event, stands) for event, stands in ((None, False), ("pump_offline", False), ("pump_offline", True), ("pump_fault", False))}
+R.check("a pump that dropped out between two reads and is back leaves the drift watch its promises; one a read finds gone does not; null control, neither",
+        _le_watched == {(None, False): 4.0, ("pump_offline", False): 4.0, ("pump_offline", True): 1.5, ("pump_fault", False): 4.0}, f"{_le_watched}")
+
+
+
+def _le_experiment(event, stands):
+    """Why a running experiment is held at a read, ``event`` having stood ten minutes before it or, ``stands``, at it."""
+    c, held = _la_coord(entry_id="le_exp", **_LE_SLOTS), []
+    c._pump_signals = _la_ps.PumpSignals(freeze_reason=event if stands else None)
+    marks = _la_lf.stood_of(c)
+    marks.observe(_le_at(0), ())
+    if event and not stands:
+        marks.saw(event, _le_at(20))
+    marks.observe(_le_at(30), _la_ps.standing_now(c._pump_signals, False))
+    c._sysid = _la_ns(active=True, samples=[_la_ns(when=_le_at(0))], stand_down=lambda why: None)
+    _la_dt.freeze(_le_at(30))
+    with _la_mock.patch.object(_la_cm.sysid, "hold_reason", lambda _signals, why, *_a: held.append(why) or "held"):
+        _la_aio.run(c._run_system_identification(None))
+    _la_dt.freeze(None)
+    return held
+
+
+_le_exp = {(event, stands): _le_experiment(event, stands) for event, stands in ((None, False), ("pump_offline", False), ("pump_offline", True))}
+R.check("... nor does it end a running experiment, which one that a read finds does", _le_exp == {(None, False): [None], ("pump_offline", False): [None], ("pump_offline", True): ["pump_offline"]}, f"{_le_exp}")
+
 # One row per learner: every sensor a value was fitted on voids it, and only it.
 _LE_COP = {"cop_scale", "cop_baseline_measured", "cop_health_cusum_measured", "capacity_envelope"}
 _LE_EMITTER = {"emitter_output", "emitter_evidence"}
@@ -17297,6 +17339,20 @@ _le_gone = _la_coord(entry_id="le_gone")
 learners_of(_le_gone)._apply_house_scale(1.4)
 learners_of(_le_gone)._load_scalars({"house_heat_loss_scale": 1.3, "house_heat_loss_samples": 0})
 R.check("a snapshot whose house loss was never taught puts the configured one back, not the one it replaces", learners_of(_le_gone).house_heat_loss_scale == 1.0)
+
+
+def _le_rolled(count):
+    """(rate, count) of the tank's cooling after a rollback, live at 1.4, to a snapshot of 0.7 taken with ``count`` samples behind it."""
+    c = _la_coord(entry_id="le_roll")
+    c._dhw_learner.standby.apply(1.4)
+    c._dhw_learner.standby.samples = 80
+    c._dhw_learner.apply_payload({**c._dhw_learner.payload(), "cooling_rate": 0.7, "cooling_samples": count})
+    return round(c._dhw_learner.standby.rate, 4), c._dhw_learner.standby.samples
+
+
+_le_rolls = [_le_rolled(n) for n in (0, 12)]
+R.check("... and so does the hot-water tank's cooling rate; null control, one with samples puts its own back, with its count",
+        _le_rolls == [(_le_fresh[4], 0), (0.7, 12)], f"{_le_rolls} fresh {_le_fresh[4]}")
 _le_hand = _la_coord(entry_id="le_hand")
 learners_of(_le_hand).adopt_house(1.4, 0.01)
 _le_weightless = _la_coord(entry_id="le_hand0")

@@ -311,16 +311,18 @@ class AccuracyTracker:
         self.lead_pending = keep
 
     def settle_room(
-        self, now: datetime, room_c: float | None, window_hours: float, frozen: str | None, boosted: bool, config: Any,
+        self, now: datetime, room_c: float | None, window_hours: float, frozen: str | None, boosted: bool, config: Any, passed: bool = False,
     ) -> None:
         """Close the interval ending at ``now``: what the drift watch must know of it
         (``DriftDays.follow``), then the room promises it matured.
 
         ``frozen``: why the room learners refuse it, or ``None``; such an interval, or one
-        without a room, scores nothing. The plan decides the pump's heat where it writes to
+        without a room, scores nothing. ``passed``: ``frozen`` came and went between two reads
+        (``learning_freeze.Stood``), so the pump ran on the plan again at once and the promises made
+        before it still stand. The plan decides the pump's heat where it writes to
         the pump and the draw has not shown that it ignores what is asked."""
         writes = bool(probe_install(config).writes) or EntryConfig.from_mapping(config).pump_duty_mode == "control"
-        self.drift.follow(now, boosted or off_plan(frozen), writes and ask_evidence(self.draw) != ASK_IGNORED)
+        self.drift.follow(now, boosted or off_plan(frozen) and not passed, writes and ask_evidence(self.draw) != ASK_IGNORED)
         if room_c is not None and frozen is None:
             self.score_lead_predictions(now, float(room_c), window_hours=window_hours)
 
