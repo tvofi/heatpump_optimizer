@@ -13818,6 +13818,7 @@ check("without an indoor reading the corner now label is absent",
     !!pDropped && pDropped.key === "stale" && pDropped.tone === "warn", JSON.stringify(pDropped));
   const emptyPlans = (states) => {
     const out = noPlans(states);
+    delete out[SOLAR_ID]; // its curve alone still draws a chart, under the same pill
     for (const id of [DEFAULT_SPACE, DEFAULT_DHW]) out[id] = { ...out[id], attributes: { ...out[id].attributes, forecast: [], slots: [] } };
     return out;
   };
