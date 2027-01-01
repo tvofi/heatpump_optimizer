@@ -69,3 +69,4 @@
 1798779481 HB load 0.39; checks ended rc=0 lines=0 last=; hubalone ended rc=0 lines=51 last=every_value FAILED -9 after 3061 s, peak rss 13590 MB ; hubnofilter ended rc=0 lines=2 last=every_value FAILED -9 ; selftests ended rc=0 lines=135 last=RESULT load1=3.71; selftests2 ended rc=0 lines=35 last=RESULT load1=2.82
 1798779627 HB REPLY D6-s5: 3961 of 4225 cells examined; 264 blocked, each obstacle named in not_reached. 145 are owner quotes in RULINGS.md whose only source is an issue comment or session, and about 30 more name origin-only branches/SHAs; COMMON.md bars D6 from reading GitHub. finish keeps refusing. Either allow those reads for this seat or accept the named obstacles.
 1798779648 DONE returned
+1798779657 DONE finished
