@@ -11506,8 +11506,8 @@
    "reviewerModel": "opus",
    "gates_finders": false,
    "resume": {
-    "stage": "not-started",
-    "branch": "",
+    "stage": "in-progress",
+    "branch": "handoff-wip/r13-beta-channel",
     "commit": null,
     "last_step": "",
     "next_step": "after the owner approves the plan: the fixer",
