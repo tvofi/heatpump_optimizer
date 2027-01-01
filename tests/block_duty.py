@@ -67,6 +67,12 @@ class _Coord:
     def arbiter_inputs(self):
         return self._snap
 
+    def floor_rails(self, now, listed=()):
+        return []  # no zone's floor: the room rail holds the 15 degC guard
+
+    def floor_rails(self, now, listed=()):
+        return []  # no zone's floor: the room rail holds the 15 degC guard
+
     def adopt_action(self, action):
         self._current_action = action
 
@@ -453,8 +459,8 @@ def _survivor_kills() -> None:
     at_floor = ECONOMY_ABSOLUTE_FLOOR + SPACE_PUMP_FLOOR_MARGIN_C
     room_snap = _snap(state=SimpleNamespace(room_temperature=at_floor + 0.3, outdoor_temperature=5.0, dhw_temperature=50.0))
     check("the room resume margin: 0.3 K above the floor still holds off; null: no margin, none",
-          lambda: boost_mod.block_release_reason(None, "space", NOW, room_snap, resume=True) == boost_mod.RELEASE_ROOM
-          and boost_mod.block_release_reason(None, "space", NOW, room_snap) is None)
+          lambda: boost_mod.block_release_reason(_Coord(), "space", NOW, room_snap, resume=True) == boost_mod.RELEASE_ROOM
+          and boost_mod.block_release_reason(_Coord(), "space", NOW, room_snap) is None)
     dc = _panel_coord()
     _press_all(dc)
     boost_mod.held_for(dc).held_off["dhw"] = (boost_mod.RELEASE_LEGIONELLA, NOW)

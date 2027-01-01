@@ -2868,6 +2868,8 @@ def _r12_day(name, reading):
     written, save = [], rig.guard.store.async_save
 
     async def counted(payload):
+        if callable(payload):  # a store builds the document at its write
+            payload = payload()
         written.append(payload)
         await save(payload)
 

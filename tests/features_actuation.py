@@ -2670,7 +2670,7 @@ R.check(
         "indoor 22, no quorum": (True, False, None, "dhw"),
         "indoor 20, quorum": (True, True, _nh_boost.RELEASE_COLD, None),
         "absent, quorum warm": (True, False, None, "dhw"),
-        "absent, quorum cold": (True, True, _nh_boost.RELEASE_COLD, None),
+        "absent, quorum cold": (True, True, _nh_boost.RELEASE_ROOM, None),
         "absent, no quorum": (False, True, _nh_boost.RELEASE_COLD, None),
         "absent, no rooms": (False, True, _nh_boost.RELEASE_COLD, None),
         "two-zone, absent, quorum warm": (False, True, _nh_boost.RELEASE_COLD, None),
@@ -2755,7 +2755,7 @@ R.check(
     str(_nh_memo),
 )
 
-# Boost's room floor (the space block releases at 15.0 + 0.3 degC) at 5 degC
+# Boost's room floor (the space block releases at 19 - 1.5 + 0.3 degC) at 5 degC
 # outside: a plan at 15.0 is the stand-in with no quorum, not a room at the floor.
 _NH_ROOMS_FLOOR = {"climate.a": 15.0, "climate.b": 15.2}
 _nh_floor = {k: _nh_rails(i, r, outdoor=5.0, plan_c=15.0)[2] for k, i, r in (
@@ -2790,7 +2790,7 @@ R.check(
 # The merge with main's resume margins (boost.RESUME_ROOM_K, RESUME_OUTDOOR_K):
 # a held-off space block resumes only past each threshold plus its margin, and
 # the stand-in house stays unknown there too. Cells (resume, plain): the room
-# floor 0.2 K above its line (plan 15.5 at 5 degC); the cold lease 0.3 K over a
+# floor 0.2 K above its line (plan 18.0 at 5 degC); the cold lease 0.3 K over a
 # 21.0 plan at -15 degC; and 0.5 K above the cold rail with a warm room.
 def _nh_resume(indoor, rooms, outdoor, plan_c):
     c = _nh_cycle(indoor, rooms, outdoor=outdoor, plan=_nh_plan([plan_c] * 8, start=_NH_NOW - timedelta(minutes=15)))
@@ -2800,8 +2800,8 @@ def _nh_resume(indoor, rooms, outdoor, plan_c):
 
 _NH_RAIL_NEAR = _nh_pa.COLD_RAIL_C + 0.5
 _nh_resumes = {
-    "floor, indoor 15.5": _nh_resume(15.5, None, 5.0, 15.5),
-    "floor, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, 5.0, 15.5),
+    "floor, indoor 18.0": _nh_resume(18.0, None, 5.0, 18.0),
+    "floor, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, 5.0, 18.0),
     "cold, indoor 21.3": _nh_resume(21.3, None, -15.0, 21.0),
     "cold, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, -15.0, 21.0),
     "near rail, indoor 23": _nh_resume(23.0, None, _NH_RAIL_NEAR, 21.0),
@@ -2812,7 +2812,7 @@ R.check(
     "room's floor and cold lease by their margins, never reads the stand-in as a room at the floor, and "
     "below the widened rail reads it as unknown (cold)",
     _nh_resumes == {
-        "floor, indoor 15.5": (_nh_boost.RELEASE_ROOM, None),
+        "floor, indoor 18.0": (_nh_boost.RELEASE_ROOM, None),
         "floor, absent, no quorum": (None, None),
         "cold, indoor 21.3": (_nh_boost.RELEASE_COLD, None),
         "cold, absent, no quorum": (_nh_boost.RELEASE_COLD, _nh_boost.RELEASE_COLD),
@@ -2823,6 +2823,45 @@ R.check(
 )
 
 
+
+R.section("D17-s3-02: a space block holds the heat off down to the economy floor, not to 15.25 degC (#5108)")
+
+
+from dataclasses import replace as _bf_replace  # noqa: E402
+from heatpump_optimizer import away as _bf_away  # noqa: E402
+from heatpump_optimizer import zone_groups as _bf_zg  # noqa: E402
+from heatpump_optimizer.zone_solver import zone_comforts as _bf_comforts  # noqa: E402
+
+
+def _bf_reason(indoor, floor=19.0, away_to=None, group_floors=()):
+    """Why a space block is released for a room at ``indoor`` with the house's comfort floor ``floor``."""
+    c = _nh_cycle(indoor, None, outdoor=5.0, plan=_nh_plan([21.0] * 8, start=_NH_NOW - timedelta(minutes=15)))
+    ctx = c._ctx
+    opt, params = _bf_replace(ctx._opt_config, min_temp=floor), ctx._thermal_params
+    if group_floors:
+        groups = tuple(_bf_zg.ZoneGroupSpec(f"z{i}", "Zone", emitter_share=1.0 / len(group_floors), comfort_min_c=f,
+                                            comfort_day_c=f + 1.0, comfort_max_c=f + 4.0)
+                       for i, f in enumerate(group_floors))
+        opt = _bf_replace(opt, zones=_bf_comforts(groups))
+        params = _bf_replace(params, zone_groups=groups)
+    c._ctx = _bf_replace(ctx, _opt_config=opt, _thermal_params=params)
+    if away_to is not None:
+        c._away_state = _bf_away.AwayState(active=True, target_temperature=away_to)
+    return _nh_boost.block_release_reason(c, "space", _NH_NOW, c.arbiter_inputs())
+
+
+# Each cell: at 0.1 K inside the release line, then 0.1 K above it.
+_bf = {name: tuple(_bf_reason(t + d, **kw) for d in (-0.1, 0.1)) for name, t, kw in (
+    ("floor 19", 17.8, {}), ("floor 21", 19.8, {"floor": 21.0}), ("floor 18", 16.8, {"floor": 18.0}),
+    ("floor 16: the 15 degC guard", 15.3, {"floor": 16.0}), ("floor 14: the 15 degC guard", 15.3, {"floor": 14.0}),
+    ("away to 16", 15.3, {"away_to": 16.0}),
+    ("first group at 17", 15.8, {"group_floors": (17.0, 20.0)}), ("first group at 21", 19.8, {"group_floors": (21.0, 17.0)}))}
+R.check(
+    "D17-s3-02: the block is released within 0.3 K of the comfort floor in force less 1.5 K, never "
+    "below 15 degC, and not above it",
+    _bf == {name: (_nh_boost.RELEASE_ROOM, None) for name in _bf},
+    str(_bf),
+)
 
 R.section("R11-D12-peak-guard-lever: the peak guard latches only with a lever, and always feeds the tariff")
 # The guard holds back exactly two things: the hot-water plan
@@ -7082,7 +7121,7 @@ def _zr_named(call):
 
 _ca_dt.freeze(_ZR_NOW)
 _zr_figures = [[_zr_named(call) for call in (
-    lambda: [floor for _air, floor in c._floor_rails(_ZR_NOW)], lambda: round(c._space_demand_kw(), 6),
+    lambda: [floor for _air, floor in c.floor_rails(_ZR_NOW)], lambda: round(c._space_demand_kw(), 6),
     lambda: _zr_ec.threshold(c.arbiter_inputs(), _ZR_NOW))] for c in (_zr_planned(_zr_coord(())), _zr_planned(_zr_coord(_ZR_THREE, _ZR_WARM)))]
 _zr_figures.append(_zr_named(lambda: _zr_ec._planned_room(None, _ZR_NOW, True)))
 R.check("a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold",
@@ -7131,7 +7170,7 @@ _zr_away = _zr_coord(_ZR_THREE, _ZR_WARM)
 _zr_floors = []
 for _zr_state in (_ZrAway(), _ZrAway(active=True, hours_until_return=48.0, target_temperature=16.0, setback_temperature=16.0)):
     _zr_away._away_state = _zr_state
-    _zr_floors.append([floor for _air, floor in _zr_away._floor_rails(_ZR_NOW)])
+    _zr_floors.append([floor for _air, floor in _zr_away.floor_rails(_ZR_NOW)])
 R.check("each heated group's rail is its own floor, and away lowers it to the away target, never raises it",
         _zr_floors == [[19.0, 17.0], [16.0, 16.0]], str(_zr_floors))
 
@@ -7443,7 +7482,7 @@ def _rf_rooms_on(temps, zones=1, problem=None, floor=20.0):
         try:
             await coord._update_current_state()
             _rf_rooms.record(coord, [_rf_rooms.RoomReading(f"sensor.r{i}", t, problem=problem) for i, t in enumerate(temps)])
-            coord._floor_rails = lambda _now, listed=(): _zr_cm.pump_schedule.floor_rails(
+            coord.floor_rails = lambda _now, listed=(): _zr_cm.pump_schedule.floor_rails(
                 coord._ctx._thermal_params, coord._ctx._current_state, (floor,), listed)
             await coord._async_drive_pumps()
         finally:
@@ -10847,6 +10886,10 @@ def _sp_stops():
         bounded = None
 
         async def async_save(self, data):
+            if callable(data):  # a store builds the document at its write
+                data = data()
+            if callable(data):  # a store builds the document at its write
+                data = data()
             saved.update(__import__("json").loads(__import__("json").dumps(data)))
 
         async def async_load(self):
