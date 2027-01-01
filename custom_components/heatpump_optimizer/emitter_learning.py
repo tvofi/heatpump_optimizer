@@ -448,6 +448,10 @@ def build_cycle_sample(
     )
 
 
+def _starts(specs: tuple[ZoneSpec, ...]) -> np.ndarray:
+    return np.array([s.start for s in specs], dtype=float)
+
+
 def _prior_mats(prior_scales: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     inv_var = 1.0 / (PRIOR_REL_SD * prior_scales) ** 2
     return np.diag(inv_var), inv_var * prior_scales
@@ -466,7 +470,7 @@ def _moved_start(
     Its prior stood at 1, or at ``seed``, with the uncertainty 0.7. Of ``count`` samples the first
     is weighed down as :func:`_unsure_kwh` does where the start expects more heat than it read; the
     later ones had the learned figure to expect from. A seed stays the start, and so does every sample's weight."""
-    start = np.array([s.start for s in specs], dtype=float) if seed is None else seed
+    start = _starts(specs) if seed is None else seed
     a_mat = a_mat - np.eye(len(start)) / PRIOR_REL_SD ** 2
     b_vec = b_vec - (1.0 if seed is None else seed) / PRIOR_REL_SD ** 2
     kept = 1.0
@@ -798,9 +802,9 @@ class EmitterLearner:
             self._fingerprints[specs[i].zone_id] = specs[i].ua_fingerprint
             self._prior_scales[i] = specs[i].start
             self.A[i, :] = self.A[:, i] = 0.0
-            self.A[i, i] = 1.0 / (PRIOR_REL_SD * specs[i].start) ** 2
-            self.B[i] = self.A[i, i] * specs[i].start
-            self.zone_counts[i] = 0
+        a0, b0 = _prior_mats(self._prior_scales)
+        for i in changed:
+            self.A[i, i], self.B[i], self.zone_counts[i] = a0[i, i], b0[i], 0
             self._slabs_c.pop(i, None)
         self.scales = self._solved()
         self._store_win = self._day_win = None
@@ -837,7 +841,7 @@ class EmitterLearner:
         changed = [i for i, s in enumerate(specs) if self._fingerprints.get(s.zone_id) != s.ua_fingerprint]
         if changed:
             self._reset_changed_zones(specs, changed)
-        start = np.array([s.start for s in specs], dtype=float)
+        start = _starts(specs)
         if not self.seeded_from_evidence and not np.allclose(self._prior_scales, start, rtol=1e-9, atol=0.0):
             self._follow_start(start)
 
