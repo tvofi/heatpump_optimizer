@@ -50,3 +50,7 @@ buffer 17.2 to 4.9, 18.1 to 4.3 / -0.17, -0.17 / 4 to 4, 2 to 4; floor 8.6 to 1.
 heavy 9.7 to 1.2, 10.0 to 1.8 / 0.00, -0.45 / 2 to 2, 2 to 3; radiators 8.9 to 2.6, 11.4 to 3.9 / -0.87, -1.49 / 4 to 8, 7 to 12.
 Move alone: 150 closed-loop cases, 18000 minutes, none differs. dS +0.0014, module_excess_loc 16618 to 16486.
 Next: other houses and null rows finish, then the note (drafted).
+
+# 21:30Z
+- Valve house: the rule above cost more at all five solve minutes (+0.27 +1.19 +0.11 +0.33 +0.49 of about 17.5). Cause: early in a run the draw still falls by itself; telling 5.5 kW made the plan ask for 5.5 and kept the pump there. New rule, in place of "from the fifth minute": a level is held once the draw has kept it within 15 % for 15 minutes. Head of `-wip`; every row is being repeated on it, valve house first.
+- The note is drafted; only its table and the rule row change.
