@@ -3,3 +3,4 @@
 1798774012 HB load 2.14
 1798774316 HB load 1.31; v1 ended rc=0 lines=14 last=reader_fix rc=0 11s; v2 running 0m lines=0 last=; v3 ended rc=0 lines=9 last=seam03 rc=0 77s
 1798774617 HB alive
+1798774620 HB load 2.40; v1 ended rc=0 lines=14 last=reader_fix rc=0 11s; v2 ended rc=0 lines=7 last=lost rc=143; v2b ended rc=0 lines=13 last=cut3 rc=0; v2cut ended rc=0 lines=6 last=lost rc=0; v3 ended rc=0 lines=9 last=seam03 rc=0 77s
