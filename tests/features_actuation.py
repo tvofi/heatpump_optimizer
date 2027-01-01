@@ -9981,7 +9981,7 @@ R.section("R12-SEAM-actuation-feedback part 2: proportional power-feedback law a
 _AF_T0 = _FB_T0
 _AF_SET, _AF_RET, _AF_SUP, _AF_POW = "number.af_set", "sensor.af_ret", "sensor.af_sup", "sensor.af_pow"
 _AF_MODE, _AF_TANK, _AF_DHW = "select.af_mode", "sensor.af_tank", "number.af_dhw"
-_af_ids = iter(range(1, 1000))
+_af_ids = _cs_itertools.count(1)
 
 
 def _af_try(fn):
@@ -10673,5 +10673,139 @@ R.check(
     isinstance(_af_nm, tuple) and all(s == 1 and t >= 50.0 for s, t in _af_nm),
     f"{_af_nm!r}",
 )
+
+
+R.section("R13-HOTFIX-LIVE-1: the power-feedback law asks a pump over its plan for less on any step (#5064)")
+from plants import _sc_loop  # noqa: E402
+
+
+def _sp_written(step, reading, draw, *, offset=0.0, stop=None, **limits):
+    """What the law writes for a running pump on a ``step`` grid: plan 1 kW, high limit 44."""
+    c = _af_coord(water=reading, flow_heat_c=45.0, step=step, power_kw=draw, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0, **limits)
+    held = _ca_pa.ArbiterState(offset_k=offset)
+    held.stop_gap = stop
+    return _ca_pa._feedback(held, c.arbiter_inputs(draw), _AF_T0, 40.0, True), held
+
+
+def _sp_grid():
+    """(writes at or over the water though the draw is over the plan, writes under it though the draw is under)."""
+    wrong = ([], [])
+    for step in (0.1, 0.5, 1.0, 2.0):
+        for tenth in range(300, 420):
+            for over, draw in enumerate((0.7, 2.5)):
+                out = _sp_written(step, tenth / 10, draw)[0]
+                if (out >= tenth / 10) if over else (out <= tenth / 10):
+                    wrong[1 - over].append((step, tenth / 10, out))
+    return wrong
+
+
+_sp_over, _sp_under = _af_try(_sp_grid)
+R.check("#5064: on a step of 0.1, 0.5, 1 or 2 K a draw over the plan is written under the water, and one under the plan over it",
+        not _sp_over and not _sp_under, f"over {_sp_over[:3]} ({len(_sp_over)}), under {_sp_under[:3]} ({len(_sp_under)})")
+
+_sp_fine = [_sp_written(0.1, 35.0, d)[0] for d in (1.0, 1.1, 2.5)]
+R.check("#5064: a 0.1 K step keeps the law's own depth: on the plan the water, 0.1 kW over it 0.1 K under, far over it 0.3 K under",
+        _sp_fine == [35.0, 34.9, 34.7], f"{_sp_fine}")
+
+
+def _sp_limits():
+    """A controller cut, a low limit and the gate hold though a coarse step would pass them; the high limit holds upward."""
+    c = _af_coord(water=35.0, flow_heat_c=45.0, step=1.0, power_kw=2.5, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
+    held = _ca_pa.ArbiterState(feedback=_ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True, cut_lo_c=35.0))
+    cut = _ca_pa._feedback(held, c.arbiter_inputs(2.5), _AF_T0, 40.0, True)
+    c.hass.states.set("sensor.sp_lo", FakeState("34.5", unit="°C"))
+    c.config = type(c.config).from_mapping({**dict(c.config), "space_setpoint_low_limit_entity": "sensor.sp_lo"})
+    low = _ca_pa._feedback(_ca_pa.ArbiterState(), c.arbiter_inputs(2.5), _AF_T0, 40.0, True)
+    gate = _ca_pa._gate_c(c.arbiter_inputs())
+    return cut, low, _sp_written(1.0, gate + 1.0, 2.5)[0] - gate, _sp_written(1.0, 47.0, 2.5)[0], _sp_written(2.0, 44.5, 0.7)[0]
+
+
+_sp_lim = _af_try(_sp_limits)
+R.check("#5064: rounding under the water never passes a controller cut, its low limit, the gate or the high limit",
+        _sp_lim == (35.0, 35.0, 1.0, 44.0, 44.0), f"{_sp_lim!r}")
+
+
+def _sp_memory():
+    """A stop under a coarse step bars any within 0.3 K of its gap for a day; (writes, writes near the gap, gaps kept)."""
+    ago = lambda gap, **k: (gap, _AF_T0 - timedelta(**k))  # noqa: E731
+    writes = [_sp_written(1.0, 35.0, 2.5, stop=s)[0] for s in (None, ago(1.0, hours=23, minutes=59), ago(1.0, days=1))]
+    near = [_sp_written(1.0, 35.5, 2.5, stop=ago(gap, hours=1))[0] for gap in (0.79, 0.81)]
+    kept = []
+    for reading, draw, offset in ((35.0, 2.5, 0.0), (35.0, 2.5, -0.6), (35.3, 2.5, 0.0), (35.0, 1.0, 0.0), (35.0, 0.7, 0.0)):
+        c = _af_coord(water=reading, flow_heat_c=45.0, step=1.0, power_kw=draw, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
+        held = _ca_pa.ArbiterState(offset_k=offset)
+        _ca_pa._feedback(held, c.arbiter_inputs(draw), _AF_T0, 40.0, True)
+        for m in (1, 2):
+            _ca_pa._feedback(held, c.arbiter_inputs(0.0), _AF_T0 + timedelta(minutes=m), 40.0, True)
+        kept.append(held.stop_gap and (round(held.stop_gap[0], 2), held.stop_gap[1]))
+    return writes, near, kept
+
+
+_sp_mem = _af_try(_sp_memory)
+_sp_at = _AF_T0 + timedelta(minutes=1)
+R.check("#5064: a coarse step the pump stopped under is not repeated for a day, nor one within 0.3 K of it; a shallower one is, and a stop "
+        "within the law's own 0.3 K or over the water teaches nothing",
+        _sp_mem == ([34.0, 35.0, 34.0], [36.0, 35.0], [(1.0, _sp_at), (0.4, _sp_at), None, None, None]), f"{_sp_mem!r}")
+
+def _sp_edges():
+    """(gaps kept from a run that wrote nothing, had no pass, or stopped exactly on the bound; a stopped pump under a low limit)."""
+    c = _af_coord(water=35.0, flow_heat_c=45.0, step=1.0, power_kw=2.5, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
+    kept = []
+    blind = _ca_pa.ArbiterState()
+    whole, c.config = c.config, type(c.config).from_mapping({**dict(c.config), "space_setpoint_entity": "number.sp_gone"})
+    _ca_pa._feedback(blind, c.arbiter_inputs(2.5), _AF_T0, 40.0, True)
+    c.config = whole
+    bound = _ca_pa.FEEDBACK_DOWN_K + _ca_pa.FEEDBACK_GATE_CLEAR_K
+    for held in (blind, *(_ca_pa.ArbiterState(feedback=_ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True, **k)) for k in ({}, {"gap_k": bound}, {"gap_k": bound + 0.01}))):
+        _ca_pa._feedback(held, c.arbiter_inputs(0.0), _AF_T0 + timedelta(minutes=1), 44.0, True)
+        kept.append(held.stop_gap is not None)
+    c.hass.states.set("sensor.sp_lo", FakeState("42.0", unit="°C"))
+    c.config = type(c.config).from_mapping({**dict(c.config), "space_setpoint_low_limit_entity": "sensor.sp_lo"})
+    return kept, _ca_pa._feedback(_ca_pa.ArbiterState(), c.arbiter_inputs(0.0), _AF_T0, 44.0, True)
+
+
+_sp_ed = _af_try(_sp_edges)
+R.check("#5064: only a stop more than 0.3 K under a written target is remembered, and a stopped pump's target keeps the low limit",
+        _sp_ed == ([False, False, False, True], 42.0), f"{_sp_ed!r}")
+
+_sp_off = [_sp_written(1.0, 35.0, 2.5, offset=o)[0] for o in (0.6, 0.0, -0.6)]
+R.check("#5064: the side is the pump's own reading's, the sensor's moved by the learned offset", _sp_off == [35.0, 34.0, 34.0], f"{_sp_off}")
+
+
+def _sp_start():
+    """A stopped pump's target on a whole-degree step, and the lift over the water that starts it."""
+    c = _af_coord(water=35.2, flow_heat_c=45.0, step=1.0, power_kw=0.0, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
+    inp = c.arbiter_inputs(0.0)
+    return _ca_pa._feedback(_ca_pa.ArbiterState(), inp, _AF_T0, 44.0, True), _ca_pa._map_inputs(inp, _AF_T0, False).floor_c
+
+
+_sp_st = _af_try(_sp_start)
+R.check("#5064: a stopped pump is asked for at least the lift that starts it on a coarse step", _sp_st[1] < _sp_st[0] < _sp_st[1] + 1.0, f"{_sp_st!r}")
+
+# The pump, its water and the arbiter in one loop (tests/plants.py): the sensor reads 0.5 K over the pump's own.
+_sp_live = dict(plan=0.5, load=8.0, bias=0.5, kw=0.53, hours=1.0)
+_sp_loop = {n: _sc_loop(**{**_sp_live, **a}) for n, a in {
+    "whole": dict(step=1.0), "const": dict(step=1.0, const=True), "fine": dict(step=0.1, sensor=0.1), "tight": dict(step=1.0, stop_k=1.0, start_k=1.0, bias=0.0, load=4.0)}.items()}
+R.check("#5064 closed loop, plan 0.5 kW, whole-degree step and sensor: the hour's mean draw stays within 0.35 kW of the plan and the set-point "
+        "does not climb (was 3.1 kW and 54); null controls, a held reading and a 0.1 K step, stay there on either law",
+        _sp_loop["whole"]["first"] < 0.85 and max(r[3] for r in _sp_loop["whole"]["rows"]) <= 46.0 and _sp_loop["fine"]["first"] < 0.85,
+        f"{ {n: (round(r['first'], 2), max(x[3] for x in r['rows'])) for n, r in _sp_loop.items()} }")
+_sp_cold = _sc_loop(plan=0.5, step=1.0, supply=33.0, kw=1.5, load=4.0, bias=0.5, hours=1.0)
+R.check("#5064 closed loop from a cold start, supply 33: the writes settle and do not follow the supply up (was 33 to 49 in the hour, 42 after ten writes)",
+        max(w[1] for w in _sp_cold["sent"]) <= 33.0 and max(r[2] for r in _sp_cold["rows"]) < 34.0 and _sp_cold["first"] < 0.85,
+        f"{[w[1] for w in _sp_cold['sent']][:10]}, hour {_sp_cold['first']:.2f} kWh")
+R.check("#5064 closed loop: a pump that stops 1 K over a whole-degree set-point starts at most twice in the hour", _sp_loop["tight"]["starts"] <= 2,
+        f"{_sp_loop['tight']['starts']}")
+
+
+def _sp_outage():
+    """The offset and the first write across twenty minutes of an unavailable set-point entity."""
+    r = _sc_loop(plan=1.0, step=0.1, sensor=0.1, load=8.0, kw=2.0, outage=(40, 60), hours=1.1)
+    return r["rows"][59][4] - r["rows"][40][4], r["rows"][60][3] - r["rows"][59][3]
+
+
+_sp_out = _af_try(_sp_outage)
+R.check("#5064: an unavailable set-point entity teaches the offset nothing (was -1.0 K in 20 minutes), and the first write after it moves as any other",
+        abs(_sp_out[0]) < 0.05 and abs(_sp_out[1]) < 0.5, f"{_sp_out!r}")
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
