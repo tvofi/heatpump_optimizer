@@ -1,0 +1,14 @@
+{
+  "id": "r13-find-D3-s1-neon-resume",
+  "role": "finder",
+  "model": "inherit",
+  "topic": "r13-find-D3-s1-neon",
+  "pr": null,
+  "head": "6a82475ab19a02fbc2d016178f25aeb679d6cdf5",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-find-D3-s1-neon-resume.md",
+  "return_refs": [
+    "refs/heads/probe/r13-find-D3-s1-neon"
+  ],
+  "created_at": "2027-01-01T01:47:10Z"
+}
