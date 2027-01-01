@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone, tzinfo
+from datetime import date, datetime, timedelta, timezone, tzinfo
 from typing import Any, Final
 
 import numpy as np
@@ -99,6 +99,20 @@ def utc_elapsed_seconds(newer: datetime, older: datetime) -> float:
     difference, which is what the identity-zone test clock means by it.
     """
     return (utc_instant(newer) - utc_instant(older)).total_seconds()
+
+
+def opens_day(day: str, last_day: str) -> bool:
+    """Whether ISO date ``day`` is a day a daily count has not seen, ``last_day`` being the last it did.
+
+    A clock set back over midnight returns to a day already counted (D14-s1-75). A last day more
+    than one ahead was stamped by a wrong clock, not stepped back from: counting resumes at once.
+    """
+    if day > last_day:
+        return True
+    try:
+        return (date.fromisoformat(last_day) - date.fromisoformat(day)).days > 1
+    except ValueError:
+        return True  # an unreadable stamp has counted nothing
 
 
 def departed(marks: Iterable[tuple[str, datetime | None]], since: datetime | None) -> str | None:

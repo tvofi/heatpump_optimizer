@@ -48,13 +48,14 @@ from .drift import Cusum
 from .entry_config import EntryConfig
 from .external_heat import ExternalHeatState
 from .fabric_learning import (
-    HOUSE_LOSS_MIN_DELTA, carried_lower_zone, fold_buffer_cooling, fold_house_heat_loss_step,
+    BUFFER_COOLING_MIN_DELTA, BUFFER_COOLING_MIN_SAMPLE_HOURS, HOUSE_LOSS_MIN_DELTA, StandbyDecay,
+    carried_lower_zone, fold_house_heat_loss_step,
     fold_internal_gains, heat_loss_anchors, internal_gains_gate_open, joint_gains_moments,
     learned_zone_temperature as _learned_zone_temperature, learner_entities, longest_sample_hours,
     loss_residual_rejected, opening_lower_interval, reset_joint_gains_moments, restored_gains_profile,
     slab_prior, without_swapped, zone_capacity as _zone_capacity,
 )
-from .flow_lift import COUPLING_ANCHOR_MAX_H, curve_supply_temp, FlowCurveBias
+from .flow_lift import COUPLING_ANCHOR_MAX_H, coupling_sample, curve_supply_temp, FlowCurveBias
 from .flow_meter import (
     cop_evidence, cop_scale_step, dhw_reference_temp, learns_cop, replay_freeze, space_reference_cop,
 )
@@ -406,6 +407,7 @@ class ThermalLearning:
             hass, THERMAL_LEARNING_STORE_VERSION, f"{DOMAIN}_{entry_id}_thermal_learning")
         self.buffer_cooling_rate: float = _buffer_default_rate(config, params)
         self.buffer_cooling_samples: int = 0
+        self._buffer_decay = StandbyDecay(BUFFER_COOLING_MIN_SAMPLE_HOURS, BUFFER_COOLING_MIN_DELTA)
         self._last_buffer_temp_sample: float | None = None
         self._last_buffer_sample_time: datetime | None = None
         self._buffer_heating_since_sample: bool = False
@@ -692,10 +694,11 @@ class ThermalLearning:
 
         # An interval that is only *partly* externally heated does not look
         # like an outlier — it looks like a tank that cooled unusually slowly,
-        # and BUFFER_COOLING_ALPHA_UP absorbs it rather than rejecting it. So
+        # and COOLING_ALPHA_UP absorbs it rather than rejecting it. So
         # this learner in particular has to be told, not left to infer.
         frozen = self._ports.frozen(CONF_BUFFER_TANK_TEMP_ENTITY, sample=learning_freeze.Sample.STORE, since=previous_time)
         if frozen:
+            self._buffer_decay.interrupt()
             self._ports.freezes().note_freeze("buffer", frozen)
             return
 
@@ -709,13 +712,14 @@ class ThermalLearning:
         if mixing_valve.is_throttling(self._ports.params().mixing_valve_mode):
             return
 
-        if previous_temp is None or previous_time is None or heated:
+        dt_h = None if previous_time is None else utc_elapsed_seconds(now, previous_time) / 3600.0
+        if previous_temp is None or dt_h is None or heated or dt_h > self._longest_h():
+            self._buffer_decay.interrupt()
             return
 
-        dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
-        fold = fold_buffer_cooling(
+        fold = self._buffer_decay.fold(
             self.buffer_cooling_rate, previous_temp, buffer_temp, dt_h, self._buffer_bounds(),
-            self._ports.params().buffer_room_temp, longest_h=self._longest_h())
+            self._ports.params().buffer_room_temp)
         if fold is None:
             return
         observed, rate = fold
@@ -1302,6 +1306,8 @@ class ThermalLearning:
             return
         a = SOLAR_APERTURE_ALPHA
         m = self.solar_aperture
+        if m["n"] <= 0.0:
+            m["mx"], m["my"] = x, y  # from a zero origin a constant surplus reads as a slope (D2-s4-73)
         m["n"] += 1.0
         dx = x - m["mx"]
         m["mx"] += a * dx
@@ -1435,6 +1441,12 @@ class ThermalLearning:
             self.flow_bias.samples,
         )
 
+    async def async_fold_coupling(self, run: Callable[..., Awaitable[float | None]]) -> None:
+        """Fold the closed interval's coupling-share sample, whose model step ``run`` takes off the loop (P10)."""
+        due, self.flow_bias.coupling.due = self.flow_bias.coupling.due, None
+        if due is not None:
+            self.flow_bias.coupling.observe_share(await run(coupling_sample, *due))
+
     def measured_heat_kw(self) -> float | None:
         """#2016, #2507: the measured heat kW for the interval a learner replays.
 
@@ -1488,7 +1500,7 @@ class ThermalLearning:
         dt_h = 0.0 if opened_at is None else utc_elapsed_seconds(now, opened_at) / 3600.0
         split = self._meter.slab_space_split(self._ports.commanded_split(), signals.space_heat, signals.mode_observed, self._ports.params().dhw_store.capacity_kwh_per_c)
         kw = draw_range.space_draw_kw(
-            self._ports.draw(), self._ports.mean_power(), (split.space, split.dhw),
+            self._ports.draw(), self._ports.mean_power(), (split.space, split.dhw), self._ports.params(),
             shared=self._ports.immersion_active() or signals.electric_heat.resistive_heat, space_served=split.served)
         kw = split.space * split.served if kw is None and planned else kw
         if kw is None or opening is None or opened_at is None or not 0.0 < dt_h <= self._longest_h():

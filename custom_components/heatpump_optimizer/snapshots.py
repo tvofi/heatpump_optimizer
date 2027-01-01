@@ -31,13 +31,13 @@ import json
 import logging
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 import numpy as np
 
 from .const import finite_float
-from .drift import stored_instant, utc_elapsed_seconds
+from .drift import opens_day, stored_instant, utc_elapsed_seconds
 from .store_schema import admitted
 
 _LOGGER = logging.getLogger(__name__)
@@ -135,21 +135,20 @@ class SnapshotRing:
     ) -> bool:
         """Fold one day's bias; True when the alarm state changed.
 
-        Counted once per calendar day: the alarm is about *days* of
-        one-sided error, and counting every 30-minute tick would trip it
-        in an afternoon.
+        ``bias`` is the closed day's own (``AccuracyTracker.day_ahead_error``),
+        read at the first tick of the next. Counted once per calendar day: the
+        alarm is about *days* of one-sided error, and counting every 30-minute
+        tick would trip it in an afternoon. A day without a bias neither
+        counts nor ends the streak: nothing was measured.
         """
         day = now.date().isoformat()
-        if day == self._last_day:
+        if not opens_day(day, self._last_day):
             return False
         self._last_day = day
 
-        out_of_band = (
-            bias is not None
-            and np.isfinite(bias)
-            and abs(float(bias)) > BIAS_BAND_C
-        )
-        if not out_of_band:
+        if bias is None or not np.isfinite(bias):
+            return False
+        if abs(float(bias)) <= BIAS_BAND_C:
             self._bias_days = 0
             self._streak_started = ""
             self._drift_inputs_healthy = True
@@ -160,7 +159,8 @@ class SnapshotRing:
 
         if self._bias_days == 0:
             self._drift_inputs_healthy = True
-            self._streak_started = day
+            # The closed day's promises were made by the state of the day before it.
+            self._streak_started = (now.date() - timedelta(days=1)).isoformat()
         self._bias_days += 1
         if not healthy:
             self._drift_inputs_healthy = False

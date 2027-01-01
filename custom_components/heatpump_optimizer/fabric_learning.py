@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
 from weakref import WeakKeyDictionary, WeakSet
@@ -52,12 +52,16 @@ from .zone_groups import Losses, reanchor_zone_losses, zone_anchor_pair, zone_te
 
 _LOGGER = logging.getLogger(__name__)
 
-# The buffer tank is learned with the same lower-envelope estimator as the DHW
-# tank, but it is a much smaller vessel that is charged frequently, so quiet
-# intervals are shorter and rarer. The window is therefore tighter and the
-# minimum useful ΔT lower.
-BUFFER_COOLING_ALPHA_DOWN = 0.25
-BUFFER_COOLING_ALPHA_UP = 0.02
+# The step sizes of both tanks' lower envelope (``StandbyDecay``): it drops
+# quickly towards a quieter reading and only creeps upward, which keeps a
+# single shower from convincing the model that the tank is badly insulated.
+COOLING_ALPHA_DOWN = 0.25
+COOLING_ALPHA_UP = 0.02
+#: Falls of a stepped reading that make one observation (``StandbyDecay``).
+COARSE_FALLS = 3
+# The buffer is a much smaller vessel than the DHW tank and is charged
+# frequently, so quiet intervals are shorter and rarer. The window is therefore
+# tighter and the minimum useful ΔT lower.
 BUFFER_COOLING_MIN_SAMPLE_HOURS = 0.15
 BUFFER_COOLING_MIN_DELTA = 4.0
 
@@ -231,45 +235,76 @@ def zone_capacity(params: ThermalParameters) -> float:
     return house_loss_terms(params)[1]
 
 
-def fold_buffer_cooling(
-    rate: float, previous_temp: float, buffer_temp: float, dt_h: float, bounds: tuple[float, float],
-    room_temp: float = DEFAULT_TANK_ROOM_TEMP, *, longest_h: float,
-) -> tuple[float, float] | None:
-    """``(observed, new rate)`` of one quiet decay interval, or ``None`` when a gate refuses it.
+@dataclass
+class StandbyDecay:
+    """A tank's quiet decay as one cooling rate: the estimator the hot-water and buffer tanks share.
 
-    ``rate`` is the standing cooling rate, ``bounds`` its ``(low, high)``
-    plausibility range; an observation outside it is refused, not clipped.
-    ``room_temp`` is the air the tank decays toward (``tank_room_temp``),
-    ``longest_h`` the longest cycle (:func:`longest_sample_hours`).
-    The envelope is one-sided: an observation below the standing rate is
-    adopted fast, one above it slowly.
+    Every contaminating effect (an unnoticed draw, a heating call) can only
+    make a tank look leakier than it is, so the rate follows the lower
+    envelope of what is observed: down fast, up slowly.
+
+    A sensor that reports in steps reads flat for some intervals and falls a
+    whole step in one. That interval's fall over its own hours is the decay's
+    jumps without its pauses, up to ten times the rate (D2-s4-02). So once the
+    reading has held still, a fall is measured from the fall before it, the
+    hours between included, and ``COARSE_FALLS`` of them make one observation:
+    one pause is a whole number of cycles, and the envelope would settle on
+    the longest. The first fall after a rise only sets the mark: how long the
+    reading had already stood there is unknown. A sensor that moves every
+    interval is measured interval by interval. In memory: a restart forgets it.
     """
-    if not BUFFER_COOLING_MIN_SAMPLE_HOURS <= dt_h <= longest_h:
-        return None
-    if buffer_temp > previous_temp:
-        return None
 
-    start_delta = previous_temp - room_temp
-    end_delta = buffer_temp - room_temp
-    # The tank did not warm, so the start is at least as far above ambient.
-    if end_delta < BUFFER_COOLING_MIN_DELTA:
-        return None
+    min_hours: float
+    min_delta: float
+    #: The reading has held still over a quiet interval: it reports in steps.
+    coarse: bool = False
+    #: The reading at the last fall of this quiet run, degC, or ``None``; the hours since.
+    mark_c: float | None = None
+    hours: float = 0.0
+    #: Falls measured since the last observation: their summed log ratio, hours and count.
+    pooled: tuple[float, float, int] = (0.0, 0.0, 0)
 
-    observed = float(
-        -np.log(end_delta / start_delta) / dt_h * DHW_COOLING_REFERENCE_DELTA
-    )
-    if not np.isfinite(observed):
-        return None
-    low, high = bounds
-    if observed < low or observed > high:
-        return None
+    def interrupt(self) -> None:
+        """An interval the decay cannot be read over: heated, frozen or missing."""
+        self.mark_c, self.hours = None, 0.0
 
-    alpha = (
-        BUFFER_COOLING_ALPHA_DOWN
-        if observed < rate
-        else BUFFER_COOLING_ALPHA_UP
-    )
-    return observed, (1.0 - alpha) * rate + alpha * observed
+    def fold(
+        self, rate: float, previous_c: float, now_c: float, dt_h: float,
+        bounds: tuple[float, float], room_c: float,
+    ) -> tuple[float, float] | None:
+        """``(observed, new rate)``, in degC/h at the reference difference, or ``None``: no observation.
+
+        ``UA/C = -ln((T_end - T_room) / (T_start - T_room)) / hours``. ``bounds``
+        is the plausible ``(low, high)``; an observation outside is refused,
+        not clipped.
+        """
+        if not now_c <= previous_c or now_c - room_c < self.min_delta or not dt_h > 0.0:
+            self.interrupt()
+            return None
+        self.hours += dt_h
+        if now_c == previous_c:
+            self.coarse = True
+            return None
+        start, hours = (self.mark_c, self.hours) if self.coarse else (previous_c, dt_h)
+        self.mark_c, self.hours = now_c, 0.0
+        if start is None or hours < self.min_hours:
+            return None
+        ratio = float(-np.log((now_c - room_c) / (start - room_c)))
+        low, high = bounds
+        if ratio / hours * DHW_COOLING_REFERENCE_DELTA > high:
+            self.mark_c = None  # a draw: where in a step it left the reading is unknown
+            return None
+        if self.coarse:
+            total, over, falls = self.pooled
+            ratio, hours, falls = total + ratio, over + hours, falls + 1
+            self.pooled = (ratio, hours, falls) if falls < COARSE_FALLS else (0.0, 0.0, 0)
+            if falls < COARSE_FALLS:
+                return None
+        observed = ratio / hours * DHW_COOLING_REFERENCE_DELTA
+        if not low <= observed <= high:
+            return None
+        alpha = COOLING_ALPHA_DOWN if observed < rate else COOLING_ALPHA_UP
+        return observed, (1.0 - alpha) * rate + alpha * observed
 
 
 def _internal_gains_ceiling(params: ThermalParameters) -> float:

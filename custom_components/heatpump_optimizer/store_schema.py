@@ -223,6 +223,9 @@ _ACCURACY: dict[str, Domain | str] = {
     # R9-UX-6: the plan's day-ahead promise per local date (plan_promise).
     "promises/~": _DAY, "promises/*/start": _AT, "promises/*/step_minutes": Domain("real", _POS),
     "promises/*/room/#": _R, "promises/*/cost/#": _R,
+    # The drift watch's (summed error, settled promises) per local date.
+    "drift_days/~": _DAY, "drift_days/*/0": _R._replace(whole="a day without both its cells is dropped"),
+    "drift_days/*/1": Domain("int", 1, whole="a day without both its cells is dropped"),
     # The metered running draw beside the space level asked (draw_range).
     "draw/samples/#/0": _RUNNING_KW._replace(whole=_DRAW_ROW),
     "draw/samples/#/1": _Z._replace(whole=_DRAW_ROW),

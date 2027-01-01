@@ -26,7 +26,7 @@ import math
 import random
 from collections import deque
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any, Callable, Deque, Iterable, Sequence
 
 import numpy as np
@@ -73,6 +73,12 @@ PROMISE_HOUR = 0
 PROMISE_SPAN_H = 24.0
 #: Promises kept: today's, and yesterday's, which the replay compares.
 PROMISE_DAYS = 2
+#: The drift watch reads room promises made at least this many hours ahead. A
+#: house moves slowly, so a badly wrong heat loss is a small error one interval
+#: on and a large one over the horizon the plan is made for (D15-s2-05).
+DRIFT_LEAD_H = 6.0
+#: ... and judges a day on at least this many of them settling in it.
+DRIFT_MIN_PROMISES = 12
 
 
 @dataclass
@@ -199,6 +205,10 @@ class AccuracyTracker:
     #: R9-UX-6: the plan's day-ahead promise per local date
     #: (``plan_promise``'s shape), bounded at PROMISE_DAYS.
     promises: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: The drift watch's evidence, per local date, today's and the day before's:
+    #: the summed signed error, °C, of the ``DRIFT_LEAD_H`` promises settled
+    #: that day, and how many.
+    drift_days: dict[str, tuple[float, int]] = field(default_factory=dict)
     #: The metered running draw beside the level the plan asked for: the
     #: same predicted-versus-realised power pair, kept over running intervals
     #: only, and the range it clamps the plan to (``draw_range``).
@@ -269,8 +279,12 @@ class AccuracyTracker:
         now: datetime,
         actual_temp: float,
         window_hours: float | None = None,
+        *,
+        drift: bool = False,
     ) -> None:
         """Settle every matured promise against the measured temperature.
+
+        ``drift``: the drift watch counts these errors (:meth:`day_ahead_error`).
 
         ``window_hours`` is how long after its target a promise still
         counts — at least the default tolerance, and callers scoring on a
@@ -294,6 +308,8 @@ class AccuracyTracker:
                 continue
             if age_h <= window:
                 err = abs(float(actual_temp) - predicted)
+                if drift and lead >= DRIFT_LEAD_H:
+                    self._note_drift(now, predicted - float(actual_temp))
                 prev = self.lead_sigma.get(lead)
                 self.lead_sigma[lead] = (
                     err
@@ -305,6 +321,24 @@ class AccuracyTracker:
             # Matured entries never survive, scored or stale: a promise
             # that missed its measurement window is unverifiable.
         self.lead_pending = keep
+
+    def _note_drift(self, now: datetime, error_c: float) -> None:
+        day = dt_util.as_local(now).date().isoformat()
+        total, count = self.drift_days.get(day, (0.0, 0))
+        self.drift_days[day] = (total + error_c, count + 1)
+        for old in sorted(self.drift_days)[:-2]:
+            del self.drift_days[old]
+
+    def day_ahead_error(self, now: datetime) -> float | None:
+        """Yesterday's mean signed error of the promises made hours ahead, °C.
+
+        Each day stands alone, so neither its entry into nor its exit from the
+        drift band waits on older samples (D15-s2-04). ``None`` with fewer than
+        ``DRIFT_MIN_PROMISES`` settled: the day says nothing.
+        """
+        day = (dt_util.as_local(now).date() - timedelta(days=1)).isoformat()
+        total, count = self.drift_days.get(day, (0.0, 0))
+        return total / count if count >= DRIFT_MIN_PROMISES else None
 
     def void_pending(self) -> None:
         """Drop every unmatured prediction: the plan that made them stopped
@@ -477,6 +511,7 @@ class AccuracyTracker:
                 for t, lead, pred in self.lead_pending[-512:]
             ],
             "promises": dict(self.promises),
+            **({"drift_days": {d: [round(t, 3), n] for d, (t, n) in self.drift_days.items()}} if self.drift_days else {}),
         }
 
     @classmethod
@@ -543,6 +578,7 @@ class AccuracyTracker:
                     continue
                 tracker.lead_pending.append((when, lead, predicted))
         tracker.promises = _stored_promises(data.get("promises"))
+        tracker.drift_days = _stored_drift_days(data.get("drift_days"))
         tracker.draw = DrawRange.from_dict(data.get("draw"), now_min)
         since = data.get("evidence_since")
         if since:
@@ -550,6 +586,20 @@ class AccuracyTracker:
                 str(since), dt_util.DEFAULT_TIME_ZONE
             )
         return tracker
+
+
+def _stored_drift_days(raw: Any) -> dict[str, tuple[float, int]]:
+    """The readable days of a stored drift record; a bad one is dropped."""
+    out: dict[str, tuple[float, int]] = {}
+    for day, entry in raw.items() if isinstance(raw, dict) else ():
+        try:
+            date.fromisoformat(day)
+            total, count = float(entry[0]), int(entry[1])
+        except (TypeError, ValueError, OverflowError, IndexError, KeyError):
+            continue
+        if np.isfinite(total) and count >= 1:
+            out[day] = (total, count)
+    return out
 
 
 def plan_promise(

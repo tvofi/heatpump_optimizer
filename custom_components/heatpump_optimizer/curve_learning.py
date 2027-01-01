@@ -34,7 +34,7 @@ from typing import Any
 import numpy as np
 
 from .const import finite_float
-from .drift import stored_instant, utc_elapsed_seconds
+from .drift import opens_day, stored_instant, utc_elapsed_seconds
 from .payload import HeatCurve
 
 _LOGGER = logging.getLogger(__name__)
@@ -86,7 +86,7 @@ class CurveLearner:
         the downward creep waits for the day to close.
         """
         day, was = now.date().isoformat(), self._verdict()
-        closed = day != self.open_day
+        closed = opens_day(day, self.open_day)
         if closed:
             if self.open_day:
                 self.record_day(now, self.open_worst)
@@ -112,7 +112,7 @@ class CurveLearner:
         same bounds the optimizer enforced.
         """
         day = now.date().isoformat()
-        if day == self._last_day:
+        if not opens_day(day, self._last_day):
             return
         self._last_day = day
         if worst_margin_c is None:
