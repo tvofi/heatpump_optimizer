@@ -1,0 +1,73 @@
+{
+ "unit": "rerun-D0-3",
+ "rows": [
+  {
+   "id": "D0-s3-01",
+   "reproduced": "yes",
+   "expected": 5.0823,
+   "got": 5.0823,
+   "tolerance": "+-3 %",
+   "perturbation": "moved",
+   "perturbed": "5.0823 -> 1.6609",
+   "null": "holds",
+   "null_value": "surplus_flat=0.0000 on 4 flat cells",
+   "leave_one_out": "3.8135 (surplus_drop_best, 29 cells)",
+   "load1": "1.02",
+   "thread_factor": "1.005",
+   "how": "batch",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/minrun.py [--prune]",
+   "note": "run from the baseline tree: the D0-s3 worktree holds dev/ only, its report directories identical to the baseline's; expected compared by hand (no RESULT line in the header); redundant_steps 91, breached_cells 7 in both arms; the closed-loop arm quoted in the null note (loop.py, dhwsum.py) was not run"
+  },
+  {
+   "id": "D0-s3-71",
+   "reproduced": "yes",
+   "expected": 13.5,
+   "got": 13.5,
+   "tolerance": "exact",
+   "perturbation": "moved",
+   "perturbed": "13.5000 -> 0.0000 (bill lost 1.6200 -> 0)",
+   "null": "holds",
+   "null_value": "flat arm energy lost 0.000000 kWh, MPC bill diff 0.000000 SEK",
+   "leave_one_out": "8.2500 mean over 6 cells with the largest dropped (7 cells)",
+   "load1": "1.032",
+   "thread_factor": "1.2627",
+   "how": "batch",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py [--perturb-clamp-zero]",
+   "note": "run from the baseline tree: the D0-s3 worktree holds dev/ only, its report directories identical to the baseline's; expected compared by hand (no RESULT line in the header); thread_factor over 1.05 taken again: 1.2502, same numbers (vs_09h_energy_lost_kwh=13.5000); mpc_max_bill_lost_sek=0.0000"
+  },
+  {
+   "id": "D0-s3-72",
+   "reproduced": "yes",
+   "expected": 3.437679,
+   "got": 3.437679,
+   "tolerance": "exact",
+   "perturbation": "moved",
+   "perturbed": "3.437679 -> 0.000000",
+   "null": "holds",
+   "null_value": "plain_null_gap_sek=0.000000; flat arm gap 0.927120 as the finding states",
+   "leave_one_out": "1.402575 mean with the largest gap dropped (8 cases)",
+   "load1": "0.874",
+   "thread_factor": "1.0131",
+   "how": "batch",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py [--perturb-apply-survival]",
+   "note": "run from the baseline tree: the D0-s3 worktree holds dev/ only, its report directories identical to the baseline's; expected compared by hand (no RESULT line in the header)"
+  },
+  {
+   "id": "D0-s3-73",
+   "reproduced": "yes",
+   "expected": 0.28655,
+   "got": 0.28655,
+   "tolerance": "exact",
+   "perturbation": "moved",
+   "perturbed": "0.286550 -> 0.015000; sn_wm regret 0.266256 -> 0.758451, sn_wm obj gap 0.213561 -> 0.546058",
+   "null": "holds",
+   "null_value": "null_flat_regret_sek=0.000000 (48 h: 0.000000)",
+   "leave_one_out": "0.013236 mean regret over 39 cells with summer_typical/winter_cold dropped (40-cell grid mean 0.0201)",
+   "load1": "0.740",
+   "thread_factor": "1.0004",
+   "how": "batch",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py [--perturb-horizon-48h]; tools/audit/regret_oracle.py grid --repo . --plane price-weather",
+   "note": "run from the baseline tree: the D0-s3 worktree holds dev/ only, its report directories identical to the baseline's; expected compared by hand (no RESULT line in the header); st_wc both_obj_gap 0.338815"
+  }
+ ]
+}

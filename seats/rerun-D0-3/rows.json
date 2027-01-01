@@ -1,0 +1,125 @@
+[
+ {
+  "id": "D0-s3-01",
+  "harness": "dev/audit/rounds/round13/D0/s3/minrun.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "surplus_sek",
+  "expected": null,
+  "got": "5.0823",
+  "rc": 0,
+  "seconds": 22.2,
+  "reproduced": "by-hand",
+  "other": {
+   "surplus_share": "2.930",
+   "surplus_drop_best": "3.8135",
+   "surplus_min": "0.0000",
+   "surplus_max": "1.2688",
+   "redundant_steps": "91",
+   "surplus_flat": "0.0000",
+   "breached_cells": "7",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.02",
+  "thread_factor": "1.005",
+  "direction": "down",
+  "perturbed": "1.6609",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D0-s3-71",
+  "harness": "dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "vs_09h_energy_lost_kwh",
+  "expected": null,
+  "got": "13.5000",
+  "rc": 0,
+  "seconds": 52.8,
+  "reproduced": "by-hand",
+  "other": {
+   "vs_09h_bill_lost_sek": "1.6200",
+   "ol_cases": "7",
+   "ol_min_energy_lost_kwh": "0.0000",
+   "ol_max_energy_lost_kwh": "13.5000",
+   "ol_loo_mean_energy_lost_kwh": "8.2500",
+   "ol_max_bill_lost_sek": "1.6200",
+   "mpc_max_bill_lost_sek": "0.0000",
+   "null_flat_energy_lost_kwh": "0.000000",
+   "null_flat_mpc_bill_diff_sek": "0.000000",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.032",
+  "thread_factor": "1.2627",
+  "direction": "to_zero",
+  "perturbed": "0.0000",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D0-s3-72",
+  "harness": "dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "max_gap_sek",
+  "expected": null,
+  "got": "3.437679",
+  "rc": 0,
+  "seconds": 3.7,
+  "reproduced": "by-hand",
+  "other": {
+   "cases": "8",
+   "min_gap_sek": "0.221190",
+   "loo_mean_gap_sek": "1.402575",
+   "flat_gap_sek": "0.927120",
+   "plain_null_gap_sek": "0.000000",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.874",
+  "thread_factor": "1.0131",
+  "direction": "to_zero",
+  "perturbed": "0.000000",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D0-s3-73",
+  "harness": "dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "st_wc_regret_sek",
+  "expected": null,
+  "got": "0.286550",
+  "rc": 0,
+  "seconds": 28.0,
+  "reproduced": "by-hand",
+  "other": {
+   "st_wc_both_obj_gap": "0.338815",
+   "sn_wm_both_obj_gap": "0.213561",
+   "sn_wm_regret_sek": "0.266256",
+   "max_regret_sek": "0.286550",
+   "null_flat_regret_sek": "0.000000",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.740",
+  "thread_factor": "1.0004",
+  "direction": "down",
+  "perturbed": "0.015000",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]

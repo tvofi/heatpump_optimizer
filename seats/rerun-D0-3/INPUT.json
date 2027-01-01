@@ -1,0 +1,245 @@
+[
+ {
+  "id": "D0-s3-01",
+  "scope": "D0-s3",
+  "step": "D0.M7",
+  "title": "Hot-water repair stages leave redundant charging steps in the plan, some at the peak price",
+  "severity": "low",
+  "claim": "On the 29 priced price-by-weather cells at single-zone/dhw/plain/24h whose plan holds its requirement, moving single charging steps lowers the hot-water bill by 5.08 SEK/day (2.9 %) at an objective no higher and a tank held to the same tolerance; at flat prices the same moves save 0.",
+  "mechanism": "The last stages of `_build_dhw_requirements` each add charge for a shortfall in turn: `_repair_dhw_floor` places a run-floor block, then `hold_to_the_hour` inside `ship_charges` adds a block at the missed step, and nothing afterwards takes back a step the later block made unnecessary. At winter_extreme/winter_mild the plan keeps 0.6 kW at step 68 (17:00, the peak price) beside the step 67 block that already holds the window. Re-planning every 30 min hides most of it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/minrun.py",
+   "harness_path": "dev/audit/rounds/round13/D0/s3/minrun.py",
+   "value": 5.0823,
+   "unit": "SEK/day summed over 29 cells",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux cloud container, Python 3.14, OPENBLAS_CORETYPE=Haswell",
+   "cpu_or_wall": "n/a",
+   "contention_note": "Other runs of this seat shared the box; the number is a bill, not a timing",
+   "tolerance": "+-3 %",
+   "load1": 10.57,
+   "thread_factor": 1.002
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/dhw_planner.py:ship_charges",
+  "perturbation": {
+   "change": "`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/minrun.py --prune`: where ship_charges returns, take back, dearest first, each charging step whose removal leaves no step further under its requirement",
+   "expected_direction": "down",
+   "observed_value": 1.6609
+  },
+  "metric_definition": "Hot-water bill of the shipped 24 h plan minus that of the same plan after admitted single-step moves, SEK/day",
+  "phenomenon_property": "Every charging step of the shipped hot-water plan is needed: removing it alone puts some later step further under the plan's own requirement. Seams: each stage that adds charge after another stage has.",
+  "seam_rule": "grep -nE '_plan_dhw_cheapest_first\\(|_apply_dhw_min_run\\(|_repair_dhw_floor|ship_charges\\(|hold_to_the_hour\\(|_apply_dhw_pins\\(' custom_components/heatpump_optimizer/dhw_planner.py custom_components/heatpump_optimizer/dhw_charges.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/minrun.py",
+   "value": 0.0,
+   "note": "4 flat cells. Closed loop, one day, 14 priced and 2 flat cells (loop.py, arm `moved`): saves 0.90 SEK of a 161 SEK bill at a 30 min re-plan and 1.23 SEK at 2 h; flat 0.00 and 0.00"
+  },
+  "leave_one_out": {
+   "cells": 29,
+   "min": 0.0,
+   "max": 1.2688,
+   "drop_most_favourable": 3.8135
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/minrun.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/minrun.py --prune",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/loop.py --cells dev/audit/rounds/round13/D0/s3/results/dhw_loop_cells.txt --arms prod,moved --out <file>",
+   "python3 dev/audit/rounds/round13/D0/s3/dhwsum.py"
+  ],
+  "proposed_fix_scope": "One pass after the last stage that adds charge, dearest step first, dropping a step whose removal leaves the requirement held to the planner's tolerance; whole charges where runs are planned.",
+  "files": [
+   "custom_components/heatpump_optimizer/dhw_planner.py",
+   "custom_components/heatpump_optimizer/dhw_charges.py"
+  ],
+  "expected_golden_drift": [
+   "hot-water fixtures under tests/golden/, direction down in dhw_heating_cost"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D0/s3",
+  "judge_batch": {
+   "metric": "surplus_sek",
+   "tolerance": "+-3 %",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/minrun.py | tee \"$HOME/work/D0-s3-01-run.out\"",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/minrun.py --prune | tee \"$HOME/work/D0-s3-01-perturb.out\""
+  }
+ },
+ {
+  "id": "D0-s3-71",
+  "scope": "D0-s3",
+  "step": "D0.M7",
+  "title": "Negative _refill_price inverts terminal cost and rewards end-of-horizon heat deficits",
+  "severity": "medium",
+  "claim": "On 6h horizons whose 25th-percentile price is negative (e.g. summer_negative +09h, _refill_price=-0.120), _refill_price lacks a >=0 floor, causing _terminal_cost and _deferred_energy_cost to invert sign and reward draining the house and buffer tank by up to 13.50 kWh (1.620 SEK open-loop bill loss on storage plants; 12.00 kWh / 1.440 SEK on plain) with zero effect on flat prices.",
+  "mechanism": "custom_components/heatpump_optimizer/optimizer.py:3300 defines _refill_price(prices) as float(np.percentile(prices, 100.0 * _REFILL_PRICE_QUANTILE)) with no non-negativity clamp. Its two callers \u2014 _terminal_cost (line 3786) and _deferred_energy_cost (line 5751) \u2014 multiply positive shortfall energy by refill_price, turning stored-heat deficits into negative costs (fake savings, e.g. dec=-4.371 SEK) and pushing the optimizer to withhold consumption during paid negative-price windows.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py",
+   "harness_path": "dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py",
+   "value": 13.5,
+   "unit": "kWh open-loop energy withheld on summer_negative/winter_cold storage plants +09h (1.620 SEK bill loss; buf_end 42.93->24.07 C; 24h MPC from 00:00 lost 0.000 SEK)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 vCPU, 15 GiB RAM (shared box; timings provisional)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared box; load1=2.854 on re-run (9.194 on initial run); thread_factor=1.2041 because _multi_start_minimize uses run_in_order threads when len(bounds)<64 (optimizer.py:1657,1675); timings provisional",
+   "tolerance": "exact",
+   "load1": 2.854,
+   "thread_factor": 1.2041
+  },
+  "instrumented_symbol": "heatpump_optimizer.optimizer:_refill_price",
+  "perturbation": {
+   "change": "--perturb-clamp-zero patches _refill_price to max(0.0, orig(p))",
+   "expected_direction": "to_zero",
+   "observed_value": "vs_09h_energy_lost_kwh=0.0000, vs_09h_bill_lost_sek=0.0000, ol_loo_mean_energy_lost_kwh=0.0000, dec=+0.000"
+  },
+  "metric_definition": "energy(clamped>=0) - energy(production) in kWh on 6h summer_negative/winter_cold open-loop solves (and bill_lost_sek, buf_end drop, and 24h MPC bill loss)",
+  "phenomenon_property": "The terminal refill price valuing unstored heat at horizon end must never turn negative and pay the optimizer to drain stored heat during negative-price windows.",
+  "seam_rule": "grep -rn --include=\"*.py\" \"_refill_price\" custom_components/heatpump_optimizer/",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py (built-in flat/winter_cold/valve-storage +09h and 24h MPC)",
+   "value": 0.0,
+   "note": "rp=+1.200; open-loop lost_e=0.000000 kWh, lost_bill=0.000000 SEK; MPC bill_diff=+0.000000 SEK"
+  },
+  "leave_one_out": {
+   "cells": 7,
+   "min": 0.0,
+   "max": 13.5,
+   "drop_most_favourable": 8.25
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py --perturb-clamp-zero"
+  ],
+  "proposed_fix_scope": "Clamp _refill_price return value at >= 0.0 (or verify intended sign convention for both _terminal_cost and _deferred_energy_cost when p25 < 0).",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-wrong-law",
+  "report_dir": "dev/audit/rounds/round13/D0/s3-twin",
+  "judge_batch": {
+   "metric": "vs_09h_energy_lost_kwh",
+   "tolerance": "exact",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py | tee \"$HOME/work/D0-s3-71-run.out\"",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py --perturb-clamp-zero | tee \"$HOME/work/D0-s3-71-perturb.out\""
+  }
+ },
+ {
+  "id": "D0-s3-72",
+  "scope": "D0-s3",
+  "step": "D0.M7",
+  "title": "_deferred_energy_cost omits _buffer_survival, diverging from _terminal_cost by 0.22-3.44 SEK",
+  "severity": "medium",
+  "claim": "On valve-storage and manual-valve-buffer plants, _deferred_energy_cost omits _buffer_survival while _terminal_cost multiplies buffer thermal mass by it, causing reported settlement savings to disagree with the optimizer's terminal valuation by 0.221-3.438 SEK (LOO mean 1.403 SEK; 0.000 SEK on plain).",
+  "mechanism": "_terminal_cost (optimizer.py:3793,3802,3819) computes buffer_survival via self._buffer_survival(...) and applies it to both buffer_tank_thermal_mass * buffer_survival and the buffer row weight, stating in its docstring 'so the plan and the reported savings agree'. _deferred_energy_cost (optimizer.py:5706-5783), which feeds predicted_savings, never calls _buffer_survival, valuing full un-discounted buffer mass even in summer when buffer_survival=0.0.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py",
+   "harness_path": "dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py",
+   "value": 3.437679,
+   "unit": "SEK |terminal_cost - deferred_energy_cost| on winter_moderate/shoulder/valve-storage/6h+15h (surv=0.7451, tc=10.5602, dec=13.9979); range 0.221190-3.437679 SEK across 8 cases",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 vCPU, 15 GiB RAM (shared box; timings provisional)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared box; load1=9.540 base / 10.012 perturb; swapins=0; thread_factor=1.0107; timings provisional",
+   "tolerance": "exact",
+   "load1": 9.54,
+   "thread_factor": 1.0107
+  },
+  "instrumented_symbol": "heatpump_optimizer.optimizer:HeatPumpOptimizer._deferred_energy_cost",
+  "perturbation": {
+   "change": "--perturb-apply-survival patches type(opt.model.params).buffer_tank_thermal_mass to orig_mass * surv inside _deferred_energy_cost",
+   "expected_direction": "to_zero",
+   "observed_value": "min_gap_sek=0.000000, max_gap_sek=0.000000, loo_mean_gap_sek=0.000000, flat_gap_sek=0.000000"
+  },
+  "metric_definition": "abs(terminal_cost(plan) - deferred_energy_cost(caps_state, clamped_plan_end)) in SEK on identical capped end states (single-zone, no DHW)",
+  "phenomenon_property": "The reported savings settlement (_deferred_energy_cost) and the optimizer's terminal valuation (_terminal_cost) must apply the same buffer_survival discount to buffer tank thermal mass.",
+  "seam_rule": "grep -rn --include=\"*.py\" \"_buffer_survival\\|buffer_survival\" custom_components/heatpump_optimizer/",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py (plain null + flat arm)",
+   "value": 0.0,
+   "note": "plain null (buffer_is_store=False) gap=0.000000 SEK; flat/shoulder/valve-storage/6h+18h persists at 0.927120 SEK, confirming this is a settlement-law consistency defect (not price arbitrage)."
+  },
+  "leave_one_out": {
+   "cells": 8,
+   "min": 0.22119,
+   "max": 3.437679,
+   "drop_most_favourable": 1.402575
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py --perturb-apply-survival"
+  ],
+  "proposed_fix_scope": "Pass/apply _buffer_survival inside _deferred_energy_cost and its _stored_thermal_energy buffer contribution (matching _terminal_cost's tank_refill_per_cop and buffer row weight).",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D0/s3-twin",
+  "judge_batch": {
+   "metric": "max_gap_sek",
+   "tolerance": "exact",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py | tee \"$HOME/work/D0-s3-72-run.out\"",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py --perturb-apply-survival | tee \"$HOME/work/D0-s3-72-perturb.out\""
+  }
+ },
+ {
+  "id": "D0-s3-73",
+  "scope": "D0-s3",
+  "step": "D0.M8",
+  "title": "Closed-loop 24h MPC shows positive regret beating exec on both money and full objective",
+  "severity": "medium",
+  "claim": "On the price-weather plane (single-zone/dhw/plain/24h, 40 cells), 24h rolling MPC incurs positive regret where admissible same-energy challengers strictly beat the executed schedule on both money and the full production objective (summer_typical/winter_cold: 0.28655 SEK / 1.81%, d_obj=0.338815; summer_negative/winter_mild: 0.266256 SEK, d_obj=0.213561), vanishing identically on flat/winter_cold (0.000000).",
+  "mechanism": "Under 24h rolling horizons with time-varying prices, myopic window roll-offs and local search across replans commit early energy at worse price ratios than admissible full-day greedy or perturbed schedules that keep comfort, DHW, and terminal heat feasible; widening the rolling horizon 24h->48h slashes summer_typical/winter_cold regret by 94.8% (0.286550 -> 0.015000 SEK, d_obj 0.338815 -> 0.025381), while summer_negative/winter_mild grows to 0.758451 SEK (d_obj=0.546058), confirming horizon-coupling sub-optimality.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py",
+   "harness_path": "dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py",
+   "value": 0.28655,
+   "unit": "SEK/day regret on summer_typical/winter_cold (C_real=15.8681, C_same=15.5815, 1.81%, both d_obj=0.338815); 40-cell stock oracle mean=0.0201 SEK/day",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 vCPU, 15 GiB RAM (shared box; timings provisional)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared box; load1=3.905 base / 3.379 perturb; swapins=0; thread_factor=1.0001; timings provisional",
+   "tolerance": "exact",
+   "load1": 3.905,
+   "thread_factor": 1.0001
+  },
+  "instrumented_symbol": "heatpump_optimizer.optimizer:HeatPumpOptimizer._solve_objectives",
+  "perturbation": {
+   "change": "--perturb-horizon-48h widens rolling horizon 24h -> 48h",
+   "expected_direction": "down",
+   "observed_value": "st_wc_regret_sek=0.015000 (-94.8%), st_wc_both_obj_gap=0.025381 (-92.5%); sn_wm_regret_sek=0.758451, sn_wm_both_obj_gap=0.546058; null_flat=0.000000"
+  },
+  "metric_definition": "C_real - C_same (SEK/day) and prod_obj(exec) - prod_obj(challenger) for admissible same-energy challengers on identical plant, comfort, and DHW constraints",
+  "phenomenon_property": "On non-flat price days with perfect forecast, rolling MPC should not lag admissible same-energy schedules on both realised electricity cost and the full production objective.",
+  "seam_rule": "python3 tools/audit/regret_oracle.py grid --repo . --plane price-weather",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py (built-in flat/winter_cold)",
+   "value": 0.0,
+   "note": "H=24h and H=48h flat/winter_cold: regret=0.000000, both_d_sek=0.000000, both_d_obj=0.000000"
+  },
+  "leave_one_out": {
+   "cells": 40,
+   "min": 0.0,
+   "max": 0.2865,
+   "drop_most_favourable": 0.013236
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 tools/audit/regret_oracle.py grid --repo . --plane price-weather",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py --perturb-horizon-48h"
+  ],
+  "proposed_fix_scope": "Investigate rolling-window terminal valuation and warm-start/local-search basin transitions on summer_typical and summer_negative price transitions (note summer_typical/winter_mild greedy wins money 0.2497 SEK but worsens full objective, so only st_wc and sn_wm beat both).",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P4",
+  "report_dir": "dev/audit/rounds/round13/D0/s3-twin",
+  "judge_batch": {
+   "metric": "st_wc_regret_sek",
+   "tolerance": "exact",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py | tee \"$HOME/work/D0-s3-73-run.out\"",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py --perturb-horizon-48h | tee \"$HOME/work/D0-s3-73-perturb.out\""
+  }
+ }
+]
