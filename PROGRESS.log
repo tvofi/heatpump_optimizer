@@ -9,3 +9,4 @@
 1798806945 HB waits for done-bus3
 1798806950 CKPT bus 344/0, packet 174/0, relay and cloud_dispatch rc 0; mutation proof running snapshot ca5d3f5de875
 1798807311 CKPT mutants all red, null green; squashed; selftest closure precheck running snapshot 5299600f6dde
+1798807316 HB waits for done-pre1
