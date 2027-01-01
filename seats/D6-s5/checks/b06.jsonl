@@ -1,0 +1,40 @@
+{"u": "dev/README.md#f57a8319f9", "k": "claim", "cmd": "sed -n 113p tools/audit/seat/roster_queue.py; sed -n 457,459p tools/audit/seat/roster_queue.py", "want": "roster_edit\\.py[\\s\\S]*--push", "v": "true", "why": ""}
+{"u": "dev/README.md#7a3a3c0e42", "k": "claim", "cmd": "grep -n -F 'refspec = f' tools/audit/seat/roster_edit.py", "want": "refs/heads/\\{branch\\}", "v": "true", "why": ""}
+{"u": "dev/README.md#c7b05a4786", "k": "claim", "cmd": "grep -n -F 'bash \"$_push\"' tools/audit/seat/open_pr.sh; grep -n -F '_push=tools/' tools/audit/seat/open_pr.sh", "want": "bash \"\\$_push\"[\\s\\S]*_push=tools/", "v": "true", "why": ""}
+{"u": "dev/README.md#f1b9001b2e", "k": "claim", "cmd": "grep -n -F 'bus.sh\" rekey' tools/audit/seat/open_pr.sh", "want": "bus\\.sh\" rekey", "v": "true", "why": ""}
+{"u": "dev/README.md#b7261270b4", "k": "claim", "cmd": "grep -n -F 'ledger.py\" attempt' tools/audit/seat/open_pr.sh", "want": "ledger\\.py\" attempt", "v": "true", "why": ""}
+{"u": "dev/README.md#ef857ddc03", "k": "claim", "cmd": "grep -n -F '\"--merge\", \"--match-head-commit\"' tools/audit/seat/merge_train.py", "want": "--merge\", \"--match-head-commit", "v": "true", "why": ""}
+{"u": "dev/README.md#dfdf39e775", "k": "claim", "cmd": "grep -n -F 'HOLD_REF = \"refs/heads/train-hold\"' tools/audit/seat/merge_train.py", "want": "refs/heads/train-hold\"", "v": "true", "why": ""}
+{"u": "dev/README.md#91d2044bd1", "k": "claim", "cmd": "grep -n -F '\"gh\", \"pr\", \"ready\"' tools/audit/seat/merge_train.py", "want": "\"gh\", \"pr\", \"ready\"", "v": "true", "why": ""}
+{"u": "dev/README.md#57eff881d9", "k": "claim", "cmd": "grep -n -F 'tool(\"postmerge\")' tools/audit/seat/merge_train.py; grep -n -F '\"--defer\"])' tools/audit/seat/merge_train.py", "want": "tool\\(\"postmerge\"\\)[\\s\\S]*--defer", "v": "true", "why": ""}
+{"u": "dev/README.md#2f1c08c8e9", "k": "claim", "cmd": "sed -n 538p tools/audit/seat/postmerge.py", "want": "roster_sync\\.py.*--apply", "v": "true", "why": ""}
+{"u": "dev/README.md#d50e04b24f", "k": "claim", "cmd": "sed -n 399p tools/audit/seat/postmerge.py", "want": "\"open\", \"postmerge-owed\"", "v": "true", "why": ""}
+{"u": "dev/README.md#f5a98460a1", "k": "claim", "cmd": "sed -n 810p tools/audit/seat/roster_sync.py", "want": "roster_edit\\.write_roster\\(", "v": "true", "why": ""}
+{"u": "dev/README.md#dc4b610f3a", "k": "claim", "cmd": "sed -n 35p tools/audit/seat/heartbeat.sh", "want": "refs/heads/\\$REF", "v": "true", "why": ""}
+{"u": "dev/README.md#772fb21ef0", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#9b700053cd", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#b0fecac4b2", "k": "claim", "cmd": "grep -n -F 'ledger.py\" attempt' tools/audit/seat/open_pr.sh; grep -n -F '_push=tools/pr/app_push.sh' tools/audit/seat/open_pr.sh; test -f tools/pr/app_push.sh && echo present", "want": "ledger\\.py[\\s\\S]*_push=tools/pr/app_push\\.sh[\\s\\S]*present", "v": "true", "why": ""}
+{"u": "dev/README.md#a15c9e51af", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#de5d081a4e", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "the orchestrator starting beatd.py is a run-time act with no code in the tree; beatd.jobs.json entries are all beat_jobs.py calls (checked)"}
+{"u": "dev/README.md#625dd64c40", "k": "claim", "cmd": "sed -n 635p tools/audit/seat/beat_jobs.py; sed -n 229p tools/audit/seat/open_driver.py", "want": "open_driver\\.py[\\s\\S]*\"bash\"", "v": "true", "why": ""}
+{"u": "dev/README.md#09465cdc46", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#4bcfaff735", "k": "claim", "cmd": "grep -n -F 'import roster_edit' tools/audit/seat/roster_sync.py; grep -n -F 'roster_edit.write_roster(' tools/audit/seat/roster_sync.py", "want": "import roster_edit[\\s\\S]*roster_edit\\.write_roster\\(", "v": "true", "why": ""}
+{"u": "dev/README.md#f990264def", "k": "claim", "cmd": "grep -n -F 'import roster_edit' tools/audit/seat/carry_fold.py; sed -n 112p tools/audit/seat/carry_fold.py", "want": "import roster_edit[\\s\\S]*--push", "v": "true", "why": ""}
+{"u": "dev/README.md#40bc890476", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#7a9bcc9d7f", "k": "claim", "cmd": "sed -n 740,748p tools/audit/seat/bus.sh", "want": "HPO_BUS_TRAIN_STATE[\\s\\S]*Fix review: merge[\\s\\S]*merge_train\\.py\"\\} add", "v": "true", "why": ""}
+{"u": "dev/README.md#0fe88d5342", "k": "claim", "cmd": "grep -n -F 'merge_train.py\" classify' tools/audit/seat/cloud_relay.sh tools/audit/seat/bus.sh; grep -n -F 'merge_train.py\", \"classify' tools/audit/seat/postmerge.py", "want": "cloud_relay\\.sh:\\d+:[\\s\\S]*bus\\.sh:\\d+:[\\s\\S]*postmerge\\.py:\\d+:", "v": "true", "why": ""}
+{"u": "dev/README.md#9d95264e94", "k": "claim", "cmd": "sed -n 1195,1197p tools/audit/seat/cloud_dispatch.py", "want": "reviewer-fire[\\s\\S]*was not published", "v": "true", "why": ""}
+{"u": "dev/README.md#e49d505f49", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#268a7f72a3", "k": "claim", "cmd": "sed -n 660p tools/audit/seat/merge_pr.sh", "want": "postmerge\\.py", "v": "true", "why": ""}
+{"u": "dev/README.md#bbca4851c6", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#aab17be73d", "k": "claim", "cmd": "grep -n -F 'self.gh([\"api\"' tools/audit/seat/orchestrator_tick.py", "want": "self\\.gh\\(\\[\"api\"", "v": "true", "why": ""}
+{"u": "dev/README.md#df01b90d56", "k": "claim", "cmd": "grep -c -F 'gh([\"pr\", \"merge' tools/audit/seat/orchestrator_tick.py; echo rc-none", "want": "^0\\nrc-none", "v": "true", "why": ""}
+{"u": "dev/README.md#ef21107499", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#4a7d4d8079", "k": "claim", "cmd": "grep -n -F 'refs/heads/probe/*' tools/audit/seat/cloud_relay.sh; grep -n -F 'held() {' tools/audit/seat/cloud_relay.sh", "want": "403:[\\s\\S]*569:held\\(\\)", "v": "true", "why": ""}
+{"u": "dev/README.md#4e419e62b8", "k": "claim", "cmd": "sed -n 202p tools/audit/seat/cloud_relay.sh; grep -n -F 'push_run \"' tools/audit/seat/cloud_relay.sh", "want": "push-verdict[\\s\\S]*push_run \"", "v": "true", "why": ""}
+{"u": "dev/README.md#61afed07ac", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "handoff arm's hold-list handling not pinned to a decisive line; only the held() reader (cloud_relay.sh:569) and a handoff-held level line (cloud_relay.sh:826) were located"}
+{"u": "dev/README.md#8139f106be", "k": "claim", "cmd": "sed -n 200,204p tools/audit/seat/bus.sh", "want": "no dispatch in .* minted it", "v": "true", "why": ""}
+{"u": "dev/README.md#53ce91f0d6", "k": "claim", "cmd": "grep -n -F 'HEARTBEAT STALE: $REF is' tools/audit/seat/heartbeat.sh", "want": "HEARTBEAT STALE: \\$REF is", "v": "true", "why": ""}
+{"u": "dev/README.md#7c9e9c2396", "k": "claim", "cmd": "grep -rn -F -- '--watch' .github; echo end", "want": "^end", "v": "true", "why": ""}
+{"u": "dev/README.md#96036b9fd3", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#b07eda5d08", "k": "claim", "cmd": "grep -l -F 'daemonize' tools/audit/seat/instruments/tick_loop.sh.md tools/audit/seat/instruments/beatd.py.md", "want": "tick_loop\\.sh\\.md[\\s\\S]*beatd\\.py\\.md", "v": "true", "why": ""}
