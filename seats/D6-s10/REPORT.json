@@ -846,7 +846,7 @@
    "step": "D6.M2",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s10 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4217,
-   "examined": 4134,
+   "examined": 4135,
    "not_reached": [
     "fi.json#28f47baddf: open to interpretation: the price scale can be read as the size of the penalty, not as prices under which the floor holds",
     "fi.json#b758511128: saving is supported; studies on sleep disagree",
@@ -921,7 +921,6 @@
     "fi.json#cb5a143c4c: other pumps' behaviour",
     "fi.json#b23ce16b0b: drove combi at -25 C, 1 kW: plan still books 60 C; real pump priority",
     "fi.json#b23ce16b0b.1: combi tank in hard cold needs full simulation",
-    "fi.json#972b15913e: physics of reheating",
     "fi.json#00fc6b8926: open to interpretation: the product names compressor frequency apart from \"set-points\"; wording",
     "fi.json#a4c3cf3230: pump behaviour after power cut or reconnect",
     "fi.json#00fc6b8926.1: open to interpretation: the product names compressor frequency apart from \"set-points\"; wording",
@@ -3746,7 +3745,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "2279 true, 46 false, 83 unverifiable. Of the true rows 144 rest on reading the code line that emits a log string (TRACES.tsv), 15 on git history and package metadata (HISTORY.tsv), 14 on a published web source (EXTRA.tsv), the other 2106 on running production or reading a constant at run time (PROBES.tsv). The install levels of --population were driven only where a probe builds them."
+   "evidence": "2280 true, 46 false, 82 unverifiable. Of the true rows 144 rest on reading the code line that emits a log string (TRACES.tsv), 15 on git history and package metadata (HISTORY.tsv), 14 on a published web source (EXTRA.tsv), the other 2107 on running production or reading a constant at run time (PROBES.tsv). The install levels of --population were driven only where a probe builds them."
   },
   {
    "step": "D6.M3",
@@ -3766,7 +3765,7 @@
  "unfinished": [
   {
    "step": "D6.M2",
-   "what": "83 units stay undecided, each with its obstacle in LEDGER.tsv: 61 where no code in the tree decides them (physics, law, markets, other products); web searches were run for the main measurable ones and settled 14 units; 15 open to interpretation; 7 where a drive reached only half the sentence offline."
+   "what": "82 units stay undecided, each with its obstacle in LEDGER.tsv: 60 where no code in the tree decides them (physics, law, markets, other products); web searches were run for the main measurable ones and settled 14 units; 15 open to interpretation; 7 where a drive reached only half the sentence offline."
   }
  ],
  "findings": [
@@ -4097,9 +4096,9 @@
    "value": "15 units hold, 0 contradict; 7 contradict under --perturb"
   },
   {
-   "claim": "15 fi.json sentences decided by a twin probe or a new drive hold (part 2)",
+   "claim": "16 fi.json sentences decided by a twin probe or a new drive hold (part 2)",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/run_probes.py dev/audit/rounds/round13/D6/s10/probes/p2.py",
-   "value": "15 hold, 0 contradict"
+   "value": "16 hold, 0 contradict"
   }
  ],
  "harnesses": [

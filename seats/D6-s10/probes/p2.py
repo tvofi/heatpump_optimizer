@@ -40,3 +40,19 @@ def empty_day():
 check(F + "3515a42317.1", "an empty heating day: the plan runs and stays inside the band", empty_day)
 check(F + "2fe734b95b", "19 writes a day are 6935 a year, 20 are 7300, against the 7000 the same text states; the form accepts 20",
       lambda: 19 * 365 <= 7000 < 20 * 365 and S.C.HEAT_CURVE_PERSISTENT_WRITES_PER_DAY_RANGE[1] >= 20)
+
+
+def cycle_steps(draw_kw, heat_kw):
+    """Quarter-hours until the modelled tank reaches the disinfection temperature, from 45 degC."""
+    p = S.TP(S.PR.house()); m = S.TM.ThermalModel(p); t, n = 45.0, 0
+    while t < p.dhw_legionella_temp and n < 400:
+        t = m.simulate_dhw_step(t, heat_kw, 12.0, 0.25, draw_power=draw_kw); n += 1
+    return n
+
+
+def shorter_cycle():
+    base, less, element = cycle_steps(1.0, 3.0), cycle_steps(0.2, 3.0), cycle_steps(1.0, 6.0)
+    return base < 400 and less < base and element < base
+
+
+check(F + "972b15913e", "in the tank model a smaller draw, and 3 kW of extra heat, each reach the disinfection temperature sooner", shorter_cycle)

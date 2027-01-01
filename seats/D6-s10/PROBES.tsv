@@ -2318,3 +2318,4 @@ p2	translations/fi.json#b04985386f	the default cold-water inlet temperature is 1
 p2	translations/fi.json#4946c7bed0	with precipitation type on, rain raises the modelled heat loss and pure snow adds none (the wetting itself is physics)	drive	HOLDS	
 p2	translations/fi.json#3515a42317.1	an empty heating day: the plan runs and stays inside the band	drive	HOLDS	
 p2	translations/fi.json#2fe734b95b	19 writes a day are 6935 a year, 20 are 7300, against the 7000 the same text states; the form accepts 20	drive	HOLDS	
+p2	translations/fi.json#972b15913e	in the tank model a smaller draw, and 3 kW of extra heat, each reach the disinfection temperature sooner	drive	HOLDS	

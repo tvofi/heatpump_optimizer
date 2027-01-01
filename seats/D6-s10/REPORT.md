@@ -4,9 +4,9 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. 4217 text units in 44 files
 
 | verdict | units |
 |---|---|
-| true | 2279 |
+| true | 2280 |
 | false | 46 |
-| unverifiable | 83 |
+| unverifiable | 82 |
 | no claim | 1809 |
 
 `text_ledger.py check --plant` exits 0 with `unrowed=0`.
@@ -17,7 +17,7 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. 4217 text units in 44 files
 
 ## Part 2
 
-A second session took up the 129 units part 1 left undecided and decided 46: 44 true, 2 false. 14 of the true ones rest on a published source, not on code. It re-ran nothing part 1 measured. `EXTRA.tsv` and `HISTORY.tsv` hold its rows, `probes/p2.py` its probes. `gil_probe.py` measured the event loop beside a solve (at most 9.7 ms late, 2.9 ms idle; provisional); its unit stays undecided, because whether that is felt on a slow machine could not be measured here.
+A second session took up the 129 units part 1 left undecided and decided 47: 45 true, 2 false. 14 of the true ones rest on a published source, not on code. It re-ran nothing part 1 measured. `EXTRA.tsv` and `HISTORY.tsv` hold its rows, `probes/p2.py` its probes. `gil_probe.py` measured the event loop beside a solve (at most 9.7 ms late, 2.9 ms idle; provisional); its unit stays undecided, because whether that is felt on a slow machine could not be measured here.
 
 ## Method
 
@@ -124,11 +124,11 @@ A probe disagreed, but only on one reading of the wording. These units are unver
 - The probes give the same verdicts at the commit and in the export, but for the swapped message: 2 verdicts differ: the swapped message, and one probe of tests/doc_claims.py that the ._ files stop from loading (`run_probes.py over every probe file in both trees, outputs compared`)
 
 - Release-history sentences hold (part 2): the 5.1.7 slider, the version floors, Home Assistant's requires_python and section(), the drifted objectives: 15 units hold, 0 contradict; 7 contradict under --perturb (`python3 dev/audit/rounds/round13/D6/s10/history_checks.py REPO WHEELDIR`)
-- 15 fi.json sentences decided by a twin probe or a new drive hold (part 2): 15 hold, 0 contradict (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/run_probes.py dev/audit/rounds/round13/D6/s10/probes/p2.py`)
+- 16 fi.json sentences decided by a twin probe or a new drive hold (part 2): 16 hold, 0 contradict (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/run_probes.py dev/audit/rounds/round13/D6/s10/probes/p2.py`)
 
 ## Not finished
 
-- 83 units stay undecided, each with its obstacle in LEDGER.tsv: 61 where no code in the tree decides them (physics, law, markets, other products); web searches were run for the main measurable ones and settled 14 units; 15 open to interpretation; 7 where a drive reached only half the sentence offline.
+- 82 units stay undecided, each with its obstacle in LEDGER.tsv: 60 where no code in the tree decides them (physics, law, markets, other products); web searches were run for the main measurable ones and settled 14 units; 15 open to interpretation; 7 where a drive reached only half the sentence offline.
 - A probe that holds can cover less than its whole sentence, above all in `b1` to `b6`.
 - Redispatched items: M1 9 examined, 198 not reached; M2 84 examined, 619 not reached; M3 0 examined, 1 not reached. Nearly all of the rest name files outside these cells. 9 name fi.json sentences that no longer exist at this baseline: C405, C430, C449, C483, C485, C489, C500, C513, C515.
 - Finding 01 may overlap the known open D6-s10-01, whose 67 texts the brief does not list.
