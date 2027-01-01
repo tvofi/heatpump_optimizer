@@ -1,0 +1,2 @@
+sent	head	finding	weight	settled by	how checked
+23:15Z	f9d019d902f	F1 dhw_charges.py:665-672: may_replace asks the start condition only of the steps a trial adds or raises, so settle leaves charges the pump no longer starts (probes/settle_start.py)	blocking	open	-
