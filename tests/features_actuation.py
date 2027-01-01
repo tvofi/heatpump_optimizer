@@ -10712,9 +10712,11 @@ R.section("R13-HOTFIX-LIVE-1: the power-feedback law does not follow the water u
 from plants import _sc_loop  # noqa: E402
 
 
-def _sp_written(step, reading, draw, *, offset=0.0, last=None, hyst=5.0, since=600, low=0.5, stopped=None, waited=None, age=None, **limits):
-    """What the law writes for a pump that has run ``since`` seconds on a ``step`` grid: plan 1 kW, high limit 44; ``last`` is the
-    loop's own last value and ``hyst`` the pump's start hysteresis as read; the power entity reported ``age`` s ago."""
+def _sp_written(step, reading, draw, *, offset=0.0, last=None, hyst=5.0, since=600, low=0.5, stopped=None, waited=None, age=None, before=60, **limits):
+    """What the law writes for a pump that has run ``since`` seconds on a ``step`` grid, plan 1 kW, high limit 44.
+
+    ``last`` is the loop's own last value and ``hyst`` the pump's start hysteresis as read. The power entity reported ``age`` s
+    ago, and ``before`` s before that."""
     c = _af_coord(water=reading, flow_heat_c=45.0, step=step, power_kw=draw, space=[1.0, 1.0], floor_kw=low, p_max=6.0, **limits)
     held = _ca_pa.ArbiterState(offset_k=offset, low_stop=None if stopped is None else _AF_T0 - stopped)
     held.feedback = _ca_pa.FeedbackRun(_AF_T0, reading, _AF_T0, running=True, loop_c=last)
@@ -10722,6 +10724,9 @@ def _sp_written(step, reading, draw, *, offset=0.0, last=None, hyst=5.0, since=6
     inp = c.arbiter_inputs(draw)
     inp.state.space_start_hysteresis_k = hyst
     c.hass.states.get(_AF_POW).last_reported = None if age is None else _AF_T0 - timedelta(seconds=age)
+    if None not in (age, before):
+        held.feedback.reported = _AF_T0 - timedelta(seconds=age + before)
+        held.feedback.often_from = held.feedback.reported - timedelta(seconds=60)
     return _ca_pa._feedback(held, inp, _AF_T0, 40.0, True), held
 
 
@@ -10792,6 +10797,39 @@ R.check("#5064: with the hysteresis not read no value is kept, and the target ro
 _sp_aged = [_sp_written(1.0, 36.0, 2.5, last=35.0, age=s)[0] for s in (0, 120, 121, -121, 300)]
 R.check("#5064: a draw the power entity reported over 2 minutes ago may hide a stop: the target rounds up as in the released version",
         _sp_aged == [35.0, 35.0, 36.0, 36.0, 36.0], f"{_sp_aged!r}")
+
+
+def _sp_heard(*passes):
+    """Whether a run's meter counts as one that reports often, at each ``(minute of the pass, minute it last reported)``."""
+    run, meter = _ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0), FakeState("2.5", unit="kW")
+    out = []
+    for at, reported in passes:
+        meter.last_reported = _AF_T0 + timedelta(minutes=reported)
+        out.append(run.heard(meter, _AF_T0 + timedelta(minutes=at)))
+    return out
+
+
+_sp_often = _af_try(lambda: ([_sp_written(1.0, 36.0, 2.5, last=35.0, age=0, before=s)[0] for s in (60, 120, 59, 121, None)],
+                             _sp_heard((0, 0), (1, 1), (2, 2), (4, 2), (5, 5), (6, 6), (7, 7), (17, 17), (18, 18), (27, 27))))
+R.check("#5064: a meter that reports less often than every 2 minutes keeps no value after a report either, so the set-point does not swing with its reports: the target rounds "
+        "up as in the released version until its reports have come that close for 2 minutes; two in one minute are not enough",
+        _sp_often == ([35.0, 35.0, 36.0, 36.0, 36.0], [False, False, True, True, False, False, True, False, False, False]), f"{_sp_often!r}")
+
+
+def _sp_let_go(silent):
+    """The writes of a pass that keeps its value and of the next, whose report is then ``silent`` s old; and whether a stop after it
+    counts as one on a kept value."""
+    out, held = _sp_written(1.0, 36.0, 2.5, last=35.0, age=0)
+    c = _af_coord(water=36.0, flow_heat_c=45.0, step=1.0, power_kw=2.5, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
+    c.hass.states.get(_AF_POW).last_reported, now = _AF_T0, _AF_T0 + timedelta(seconds=silent)
+    inp = c.arbiter_inputs(2.5)
+    inp.state.space_start_hysteresis_k = 5.0
+    return out, _ca_pa._feedback(held, inp, now, 40.0, True), _ca_pa._feedback(held, c.arbiter_inputs(0.0), now, 40.0, True) and held.low_stop is not None
+
+
+_sp_gone = _af_try(lambda: [_sp_let_go(s) for s in (60, 121)])
+R.check("#5064: a stop counts as one on a kept value only where the last pass kept it, not where that pass let it go",
+        _sp_gone == [(35.0, 35.0, True), (35.0, 36.0, False)], f"{_sp_gone!r}")
 
 
 def _sp_stops():

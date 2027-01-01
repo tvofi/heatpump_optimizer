@@ -979,8 +979,8 @@ writes, at every 15-minute plan step:
   its last value as the water rises, up to that hysteresis less 0.5 K past it.
   With none named, or one no larger than the step or 1 K, the value is rounded
   up as described. Keeping a value needs a power meter that reports at least
-  every 2 minutes and does not lag: without reports the value is rounded up, and
-  with a lag the pump may start more often. In the first 3 minutes of a run it
+  every 2 minutes and does not lag: while its reports come further apart the
+  value is rounded up, and with a lag the pump may start more often. In the first 3 minutes of a run it
   is rounded up too. A draw at the level or under it gets a higher value after
   8 minutes, or at once when it is over 0.3 kW under, so that a pump is not
   written to each minute. A pump may still draw more than its level on such a

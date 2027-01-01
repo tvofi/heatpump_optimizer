@@ -27,6 +27,7 @@ from .const import (
     DOMAIN,
 )
 from .drift import stored_instant
+from .inputs import state_age
 from .plan_step import PLAN_STEP_MINUTES
 from .store import QuarantiningStore, load_mapping, save_held
 from .tank_memory import probe_readings
@@ -83,6 +84,8 @@ class LiveRead:
 SENSOR_STEP_K = 1.0
 #: How long a stop on a value the loop kept gives the plain rounding up back: a pump that stops on such a value may stop on each.
 LOW_STOP_FOR = timedelta(days=1)
+#: How far apart a power entity's reports may be for a value to be kept, and how long they must have been so (:meth:`FeedbackRun.heard`).
+METER_EVERY = timedelta(minutes=2)
 #: A higher value on a coarse step is wanted this long before it is written, unless the draw is so far under the plan, kW. A
 #: draw that wavers about its plan asks for a whole step and back each minute, and each write goes to the pump.
 RAISE_AFTER, RAISE_KW = timedelta(minutes=8), 0.3
@@ -107,6 +110,9 @@ class FeedbackRun:
     loop_c: float | None = None
     #: That value is one the loop kept though the target, rounded up, is higher (:meth:`placed`).
     low: bool = False
+    #: When the power entity last reported, as the passes saw it, and the first of the reports that came close together up to it.
+    reported: datetime | None = None
+    often_from: datetime | None = None
     #: Since when a pump not over its plan has wanted a higher value than the one kept (:meth:`placed`).
     raise_at: datetime | None = None
     running: bool = False
@@ -117,6 +123,19 @@ class FeedbackRun:
     #: Where the controller cut a loop write: the target never passes it.
     cut_lo_c: float | None = None
     cut_hi_c: float | None = None
+
+    def heard(self, meter: Any, now: datetime) -> bool:
+        """Whether the power entity reports often enough to keep a value on (#5064): no two of its reports, nor the last one and
+        now, over :data:`METER_EVERY` apart for that long. An older one may hide a stop, and a value kept after each report of
+        a slow meter and let go in between swings the set-point. An entity without an instant counts as often."""
+        age = state_age(meter, now)
+        if age is None:
+            return True
+        at = now - age
+        if self.reported is None or self.often_from is None or abs(at - self.reported) > METER_EVERY:
+            self.often_from = at
+        self.reported = at
+        return at - self.often_from >= METER_EVERY and abs(age) <= METER_EVERY
 
     def placed(self, out: float, floor: float, level: float, gap_k: float, short_kw: float, now: datetime) -> float:
         """The value to write for ``out``, the target rounded up on a coarse step. That follows the water up whatever the draw
