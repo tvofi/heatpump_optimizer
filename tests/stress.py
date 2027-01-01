@@ -2243,6 +2243,10 @@ def judge_kind_time(
     SWEEP_SOLVE_CPU_FACTOR has a scenario over it; those are solved again first.
     ``remeasure(labels)`` returns ``({label: (ms here, ms there)}, note)``, or
     None for the readings when it failed: the first then stand.
+
+    Meant stricter than the count channels: growth they pass is refused here
+    where a kind takes longer by it. It sees one re-planned scenario only as
+    far as that moves its kind's sum; the sweep prints each one apart.
     """
     read = {label: (ms, float(baseline[label]["solve_cpu_ms"])) for label, ms in observed_ms.items()
             if float((baseline.get(label) or {}).get("solve_cpu_ms") or 0.0) > 0.0}
@@ -4158,9 +4162,33 @@ def sweep_combinations() -> list[dict]:
         dict(season="winter", building="typical_slab", dhw=True, hours=16, cycling=0.5,
              stop_probability=0.5, label="winter/1z/dhw/priced-stop"),
     ])
+    # Every other kind of house there is (house_kind), a summer day each: zone
+    # groups with each store, and the small tank and the tank for both where no
+    # house above has them. A day of 24 hours, as a home plans it: under 16 the
+    # solver runs its starts in another way.
+    _groups = SOLVE_SHAPES["zone-groups"]
+    _stores = {
+        "tank": {"dhw": False, "config": {**_valve, "mixing_valve_mode": "manual"}, "state": {"buffer_tank_temperature": 32.0}},
+        "small-tank": {"dhw": False, "config": {**_valve, "buffer_tank_volume": 35.0, "mixing_valve_mode": "manual"},
+                       "state": {"buffer_tank_temperature": 32.0}},
+        "wood-tank": {"dhw": False, "config": {**_valve, **_wood, "mixing_valve_mode": "manual"},
+                      "state": {"buffer_tank_temperature": 32.0, "wood_tank_temperature": 55.0}},
+        **{name: {"dhw": True, **{k: SOLVE_SHAPES[name][k] for k in ("config", "state")}} for name in ("wood-coil", "one-store")},
+    }
+    for zones, two_zone, more, names in (
+        ("1z", False, {"config": {}, "state": {}}, ("small-tank",)),
+        ("2z", True, {"config": {}, "state": {}}, ("small-tank", "one-store")),
+        ("groups", False, _groups, tuple(_stores)),
+    ):
+        for name in names:
+            combinations.append(
+                dict(season="summer", two_zone=two_zone, dhw=_stores[name]["dhw"],
+                     config={**_stores[name]["config"], **more["config"]}, state={**_stores[name]["state"], **more["state"]},
+                     label=f"summer/{zones}/{name}")
+            )
     # A small tank behind a valve (#5434): the walk takes nine sub-steps a step,
-    # and every valved house above takes one. Six hours, because a whole winter
-    # day of it takes as long as the rest of this list's valved houses together.
+    # every valve with a tank takes one. A day with heating, of six hours: a whole
+    # winter day of it takes as long as all other valved houses here together.
     for two_zone in (False, True):
         combinations.append(
             dict(season="winter", two_zone=two_zone, dhw=False, hours=6,
@@ -4228,17 +4256,33 @@ def plant_axes(combos: list[dict]) -> dict[str, tuple[str, str]]:
     }
 
 
+#: What house_kind may name: each of these zones with each of these stores.
+HOUSE_ZONES = ("one zone", "two zones", "zone groups")
+HOUSE_STORES = ("no tank", "a tank", "a small tank behind a valve", "a wood tank", "a coil in the wood tank", "a tank for both")
+#: Kinds no scenario is, with the reason.
+UNBUILT_KINDS = dict.fromkeys(
+    ("one zone, a wood tank", "one zone, a coil in the wood tank"),
+    "the model plans a wood tank only beside two heating circuits: in one zone the same house is 'one zone, a tank'",
+)
+
+
 def house_kind(params) -> str:
     """The kind of house a plant is, by what its heat passes: its zones and its stores."""
-    zones = ("zone groups" if params.nzone_active
-             else "two zones" if params.two_zone_enabled else "one zone")
-    store = ("a tank for both" if params.one_store
-             else "a coil in the wood tank" if params.dhw_coil_active
-             else "a wood tank" if params.two_tank_modelled
-             else "a tank" if params.buffer_is_store
-             else "a small tank behind a valve" if mixing_valve.is_throttling(params.mixing_valve_mode)
-             else "no tank")
+    zones = HOUSE_ZONES[2 if params.nzone_active else 1 if params.two_zone_enabled else 0]
+    store = HOUSE_STORES[
+        5 if params.one_store
+        else 4 if params.dhw_coil_active
+        else 3 if params.two_tank_modelled
+        else 1 if params.buffer_is_store
+        else 2 if mixing_valve.is_throttling(params.mixing_valve_mode)
+        else 0]
     return f"{zones}, {store}"
+
+
+def unswept_kinds(swept) -> list[str]:
+    """The kinds of house that neither stand in ``swept`` nor in ``UNBUILT_KINDS``."""
+    every = {f"{zones}, {store}" for zones, store in itertools.product(HOUSE_ZONES, HOUSE_STORES)}
+    return sorted(every - set(swept) - set(UNBUILT_KINDS))
 
 
 def solve_kinds(opt, inputs) -> tuple[str, ...]:
@@ -4404,10 +4448,22 @@ if __name__ == "__main__":
 
     _walked = {solve_kinds(*built)[0]: sub_steps(built[0]) for built in built_plants(sweep_combinations()).values()}
     R.check(
-        "the sweep walks several sub-steps a step in one zone and in two, each a kind of its own (#5434)",
+        "the sweep walks several sub-steps a step behind a small tank, a kind of its own for each kind of zones (#5434)",
         {kind for kind, steps in _walked.items() if steps > 1}
-        == {f"{zones}, a small tank behind a valve" for zones in ("one zone", "two zones")},
+        == {f"{zones}, a small tank behind a valve" for zones in HOUSE_ZONES},
         repr(_walked),
+    )
+    _one_zone_wood = built_plants([dict(
+        season="summer", two_zone=False, dhw=True, label="x",
+        **{k: SOLVE_SHAPES["wood-coil"][k] for k in ("config", "state")})])["x"][0].model.params
+    R.check(
+        "every kind of house house_kind can name is in the sweep, or cannot be built; "
+        "one that left the sweep is named",
+        not unswept_kinds(_walked)
+        and unswept_kinds(set(_walked) - {"zone groups, a tank"}) == ["zone groups, a tank"]
+        and not set(UNBUILT_KINDS) & set(_walked)
+        and house_kind(_one_zone_wood) == "one zone, a tank",
+        f"missing {unswept_kinds(_walked)}; one zone with a wood tank is {house_kind(_one_zone_wood)!r}",
     )
     _seams = solve_seams()
     R.check(
@@ -6405,6 +6461,12 @@ if __name__ == "__main__":
         print(f"  {_cpu_note}\n  {_kind_note}")
         for _kind, (_ratio, _n) in _kind_times.items():
             print(f"    {_kind}: {_ratio:.3f}x the solve time over {_n} scenario(s)")
+        _moved = {
+            lb: ms / baseline_work[lb]["solve_cpu_ms"] for lb, ms in sorted(observed_solve_cpu.items())
+            if lb in baseline_work and lb not in drift.covered}
+        for _label, _ratio in _moved.items():
+            if solve_cpu_over_verdict(_ratio):
+                print(f"    re-planned and {_ratio:.2f}x the solve time, one reading, not graded: {_label}")
         if _unread_kinds:
             print(f"    NOT JUDGED, the baseline solved none of them: {'; '.join(_unread_kinds)}")
         _slow_kinds = [f"{kind}: {ratio:.2f}x" for kind, (ratio, _) in _kind_times.items() if solve_cpu_over_verdict(ratio)]
@@ -6412,7 +6474,10 @@ if __name__ == "__main__":
             "no kind of house and no kind of day the baseline also solved takes longer "
             "to solve (D9-s3-02)",
             not _slow_kinds,
-            f"{'; '.join(_slow_kinds)}; over the {SWEEP_SOLVE_CPU_FACTOR:.3f}x factor",
+            f"{'; '.join(_slow_kinds)}; over the {SWEEP_SOLVE_CPU_FACTOR:.3f}x factor. "
+            "A change that means to cost this says so in its pull request and "
+            "passes on tvofi's approving review of this red, as the "
+            "production-call check does; once merged it is the baseline",
         )
         timing_check(
             "no single scenario got slower to solve per unit of counted work (D9-s3-71)",

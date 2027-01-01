@@ -892,11 +892,17 @@ def run_matrix(
             ok, refused, detail = False, False, f"unhandled {type(exc).__name__}: {exc}"
         results.check(f"combi store, {name}", ok and not refused, detail)
         extra_failed += not ok or refused
-    for name, shape in SOLVE_SHAPES.items():
+    groups = SOLVE_SHAPES["zone-groups"]
+    shapes = {name: (shape, SHAPE_PLANNED[name]) for name, shape in SOLVE_SHAPES.items()}
+    for name in set(SOLVE_SHAPES) - {"zone-groups"}:  # and zone groups with each of the others
+        shapes[f"{name} in zone groups"] = (
+            {**SOLVE_SHAPES[name], "config": {**SOLVE_SHAPES[name]["config"], **groups["config"]}},
+            lambda p, own=SHAPE_PLANNED[name]: own(p) and SHAPE_PLANNED["zone-groups"](p))
+    for name, (shape, planned) in sorted(shapes.items()):
         mode = const.TWO_ZONE_MODE_ON if shape["two_zone"] else const.TWO_ZONE_MODE_OFF
         plain = {const.CONF_TOPOLOGY_LAYOUT: None, const.CONF_MIXING_VALVE_MODE: None, const.CONF_COMBI_STORE: None, const.CONF_DHW_COMBI_TANK_TYPE: None}
         try:
-            ok, detail, refused = execute_row(0, {**{k: v for k, v in combi_base.items() if k != "combi_tank"}, "two_zone_mode": mode}, obj_spec, horizon_h=FULL_HORIZON_H, step_min=FULL_STEP_MIN, plant={**plain, **shape["config"]}, planned=SHAPE_PLANNED[name])
+            ok, detail, refused = execute_row(0, {**{k: v for k, v in combi_base.items() if k != "combi_tank"}, "two_zone_mode": mode}, obj_spec, horizon_h=FULL_HORIZON_H, step_min=FULL_STEP_MIN, plant={**plain, **shape["config"]}, planned=planned)
         except Exception as exc:
             ok, refused, detail = False, False, f"unhandled {type(exc).__name__}: {exc}"
         results.check(f"solve shape, {name}", ok and not refused, detail)
