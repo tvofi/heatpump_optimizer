@@ -12,7 +12,7 @@ import asyncio
 from collections import deque
 from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field, replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, cast
 from weakref import WeakKeyDictionary
 
@@ -77,6 +77,75 @@ class LiveRead:
         if key != self.key:
             self.key, self.state = key, build()
         return cast("ThermalState", self.state)
+
+
+#: A coarse step this far under the water, K, stops no pump: the least stop hysteresis known is 0.5 K (#3372 comment 6756915104).
+COARSE_SAFE_K = 0.45
+#: How long the law asks for its full depth before a deeper step is tried: a draw that falls by itself needs none.
+COARSE_PATIENCE = timedelta(minutes=10)
+#: How long a pump runs on under a step before the step is known not to stop it.
+COARSE_SETTLE = timedelta(seconds=45)
+#: A compressor's start programme, as measured on the reporting install (#3372).
+COARSE_START = timedelta(minutes=3)
+#: How long a stop under a step is remembered: a hysteresis does not change, yet something else may have stopped the pump.
+COARSE_MEMORY = timedelta(days=1)
+
+
+@dataclass
+class CoarseStep:
+    """Whether a set-point step deeper than the feedback law asks may be written, and what the pump did under one (#5064).
+
+    A pump stops at its own hysteresis over the target. So a stop is the step's doing only if it comes twice under a gap the
+    pump has not run on through: a stop with another cause, or a meter that reads 0 kW for a pass, bars nothing. Gaps are K
+    under the temperature the pump controls.
+    """
+
+    #: Since when the law asks for its full depth.
+    pressed_at: datetime | None = None
+    #: The gap in force and since when, the deepest one run on through, and the one the pump stopped under and when.
+    tried_gap: tuple[float, datetime] | None = None
+    endured_k: float = 0.0
+    stopped_gap: tuple[float, datetime] | None = None
+    #: The pump stopped once under a gap it had not run on through.
+    suspect: bool = False
+    #: The pump did not run at the last pass, and when it last started.
+    rested: bool = False
+    started_at: datetime | None = None
+
+    def judge(self, running: bool, now: datetime) -> None:
+        """Judge the step in force since the last pass by whether the pump still runs, and time the pump's starts."""
+        if running and self.rested:
+            self.started_at = now
+        self.rested = not running
+        if self.tried_gap is None:
+            return
+        gap, since = self.tried_gap
+        if running:
+            if now - since >= COARSE_SETTLE:
+                self.endured_k, self.suspect = max(self.endured_k, gap), False
+            return
+        if gap > self.endured_k:
+            if self.suspect:
+                self.stopped_gap = (gap, now)
+            self.suspect = True  # one stop may be chance, the second under an unproven step is the step's
+        self.endured_k, self.tried_gap, self.pressed_at = 0.0, None, None  # the evidence is void and the wait starts over
+
+    def starting(self, now: datetime) -> bool:
+        """Whether the pump is in its start programme, which warms the water whatever the target."""
+        return self.started_at is not None and now - self.started_at < COARSE_START
+
+    def allows(self, gap_k: float, full: bool, margin_k: float, now: datetime) -> bool:
+        """Whether a step ``gap_k`` under may be written, the law asking for its ``full`` depth or less: ``margin_k`` short of
+        one that stopped the pump, and then it is the step in force."""
+        since, self.pressed_at = self.pressed_at or now, (self.pressed_at or now) if full else None
+        before, self.tried_gap = self.tried_gap, None
+        if not full or gap_k <= 0 or (gap_k > max(COARSE_SAFE_K, self.endured_k) and now - since < COARSE_PATIENCE):
+            return False
+        if self.stopped_gap is not None and now - self.stopped_gap[1] < COARSE_MEMORY and gap_k > self.stopped_gap[0] - margin_k:
+            return False
+        if gap_k > margin_k:
+            self.tried_gap = (gap_k, before[1] if before is not None and before[0] >= gap_k else now)
+        return True
 
 
 @dataclass
@@ -152,6 +221,8 @@ class ArbiterState:
     #: (``pump_arbiter._learn_offset``): it belongs to the sensors, so it outlives the run; never persisted.
     feedback: FeedbackRun | None = None
     offset_k: float = 0.0
+    #: The pump's answer to coarse steps: it belongs to the pump, so it outlives the run; never persisted.
+    coarse: CoarseStep = field(default_factory=CoarseStep)
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
     held_at: datetime | None = None  # the last instant (UTC) a write was held (:meth:`end_hold`); never persisted

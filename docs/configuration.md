@@ -970,14 +970,21 @@ writes, at every 15-minute plan step:
   *Flow temperature* unit; unread supply turns the loop off) plus an in-memory
   sensor offset plus 1 K per kW the measured draw is under the planned level
   (floored at 10 % above the pump's minimum power, and summed with hot water
-  on a split two-leg step), rounded up on the entity's step.
-  It goes no lower than 0.3 K below the controlled temperature (plus offset),
-  no higher than the ceiling or controller limit, and never to the gate.
+  on a split two-leg step), rounded up on the entity's step. Where that rounds
+  a value under the water back to it, as a whole-degree step does, a draw at
+  least 0.3 kW over the level gets the step under the water instead. It goes
+  no lower than 0.3 K below the controlled temperature (plus offset), or that
+  one step, no higher than the ceiling or controller limit, and never to the
+  gate. A step more than 0.45 K under the water waits until the draw has been
+  over the level for 10 minutes, unless the pump has run on under one as deep.
+  One that the pump stopped under twice is not repeated for a day. Until a
+  step may be taken, the value is held and does not follow the water up.
   A stopped pump asks for the inlet-plus-lift start value for the first 5
   minutes of a run (the controller's start programme), then falls back to the
   open-loop value. A gap longer than 3 minutes starts the run over while
   keeping the offset, which moves by at most 0.3 K per 5 minutes (within
-  ±1.5 K) when the draw does not follow the target or the pump stops. Hot water, both duties, a boost, a defrost, the
+  ±1.5 K) when the draw does not follow the target or the pump stops; a target
+  the set-point entity never got, as while it is unavailable, moves nothing. Hot water, both duties, a boost, a defrost, the
   system-identification experiment and full power write the value above
   unchanged and start the loop over. Where the controller cuts a written
   value to its own limits, that cut is taken as the run's limit and no
