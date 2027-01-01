@@ -526,6 +526,7 @@ class ThermalLearning:
         # payload, and each loader tolerates garbage on its own.
         self.vent_cusum.load(stored.get("vent_cusum"))
         self.cop_health_cusum.load(stored.get(COP_HEALTH_CUSUM_KEY))
+        self.end_unfed_cop_watch()  # a configuration without the readings is a reload
         self._ports.load_memory(stored)
         self._load_folds(stored)
         self._ports.refresh_corrections()  # published at the read like the scalars above; a restored fit is seeded from it

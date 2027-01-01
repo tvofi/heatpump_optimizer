@@ -14,7 +14,9 @@ from __future__ import annotations
 import sys
 from datetime import datetime, timedelta, timezone
 
-from harness import (notice_key, 
+from harness import (
+    ENTRY_IDS,
+    notice_key,
     SEPARATE_TANK, named, _LEARN_OLD, LEARNERS_CODE, learners_of, EndedTask, FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, learn_lower, lower_split, minutes_ago,
     set_lower_split, with_config, with_rows, horizon as _rows_horizon,
 )
@@ -47837,7 +47839,7 @@ _sp_evaluate(_sp_fix)
 _sp_flow = _sp_repairs.DhwSetpointRepairFlow()
 _sp_flow.hass = _sp_fix.hass
 _sp_flow.issue_id = _SP_ISSUE_DHW
-_sp_flow.data = {"entity_id": "number.dhw_sp", "target": 60.0}
+_sp_flow.data = {"entity_id": "number.dhw_sp", "target": 60.0, "entry_id": _sp_fix.entry.entry_id}
 _sp_shown = _asyncio.run(_sp_flow.async_step_confirm(None))
 R.check(
     "the DHW repair confirm step shows a form before writing",
@@ -58985,7 +58987,7 @@ class _G8SpBoom:
         raise RuntimeError("entry is being reloaded")
 
 
-_g8_sp_swallowed = _t6_call(_g8_sp.evaluate, _G8SpBoom())
+_g8_sp_swallowed = _t6_call(_sp_evaluate, _G8SpBoom())
 R.check(
     "a balky entity skips the consistency check rather than breaking the solve",
     _g8_sp_swallowed is None,
@@ -60553,6 +60555,7 @@ try:
     _g8_g_empty_saves = list(_G8TwoStore.saves)
 
     # Every "clear the notice" path, against a registry that refuses.
+    ENTRY_IDS.add("g8")
     _g8_leg_reg = _G8LegIssues(refuse=True)
     _g8_leg.ir.async_delete_issue = _g8_leg_reg.async_delete_issue
     _g8_leg.ir.async_create_issue = _g8_leg_reg.async_create_issue
@@ -60611,7 +60614,7 @@ R.check(
 R.check(
     "all four legionella notices survive a registry that refuses to clear them",
     all(c is None for c in _g8_leg_clears)
-    and sorted(set(_g8_leg_reg.deleted)) == [
+    and sorted({notice_key(i) for i in _g8_leg_reg.deleted}) == [
         "dhw_legionella_above_setpoint", "dhw_legionella_mode_blocked",
         "dhw_legionella_unreachable", "dhw_legionella_unverified"],
     f"returns {_g8_leg_clears!r}; attempted {sorted(set(_g8_leg_reg.deleted))!r} "
@@ -64231,7 +64234,8 @@ def _p8_setpoint(state):
     hass = _FakeHass({"number.dhw_sp": state})
     hass.issues = []
     params = _r9f12_tp(dhw_enabled=True, dhw_min_temp=55.0, dhw_legionella_enabled=False, dhw_legionella_temp=60.0)
-    _sp_evaluate(SimpleNamespace(hass=hass, entry=FakeEntry(), effective_config={_SP_DHW_ENT: "number.dhw_sp"}, thermal_params=params))
+    config = {_SP_DHW_ENT: "number.dhw_sp"}
+    _g8_issues.sync_findings(hass, _g8_sp.evaluate(_g8_inputs.read_setpoints(hass, config), config, params), FakeEntry().entry_id)
     return [i for i in hass.issues if notice_key(i[1]) == _SP_ISSUE_DHW]
 
 
@@ -75261,7 +75265,7 @@ async def _ux4_scenarios_frozen():
     rebooted = _Ux4Rig("ux4_restart")
     await rebooted.load()
     out["restart_same"] = await rebooted.feed(every)
-    out["restart_clear"] = await rebooted.feed(_ux4_payload())
+    out["restart_clear"] = await rebooted.feed(_ux4_released(space=()))
     rebooted_again = _Ux4Rig("ux4_restart")
     await rebooted_again.load()
     out["restart_after_clear"] = await rebooted_again.feed(every)
@@ -83544,6 +83548,7 @@ def _frs_wiring():
 
     class _E:
         entry_id = "frs_wire"
+        ENTRY_IDS.add(entry_id)
 
         def __init__(self):
             self.unloads = []
@@ -87453,7 +87458,7 @@ from heatpump_optimizer.thermal_model import (  # noqa: E402
 def _pl_model(derate, p_min=1.5, p_max=5.0):
     return ThermalModel(ThermalParameters(
         min_electrical_power=p_min, max_electrical_power=p_max,
-        cop_partload_derate=derate))
+        cop_partload_derate=derate, dhw_enabled=True))
 
 
 _pl = _pl_model(0.12)
@@ -91253,7 +91258,7 @@ def _fz_drift_run(fault):
     _fz_settle(c, 0)
     held = _pa.state_for(c)
     held.retry["mode"] = _PA_T0
-    _fz_issues.set_issue(c.hass, _pa.ISSUE_IGNORED, True, placeholders={"detail": "x"})
+    _fz_issues.set_issue(c.hass, _pa.ISSUE_IGNORED, True, placeholders={"detail": "x"}, entry_id=c.arbiter_inputs().entry_id)
     if fault:
         _fz_fault(c, "on", -20)
     c.device("number.dhw_set", "53")
@@ -91498,14 +91503,14 @@ for _fz_name, _fz_steps in (("rise", [(0, False, None)]),
 _fz_unl_hass = FakeHass({_FZ_FAULT: _fz_on70})
 _fz_unl_entry = _pa_entry(entry_id=f"fh{next(_PA_IDS)}")
 _fz.holding(_fz_unl_entry, _fz_unl_hass, {"heat_pump_fault_entity": _FZ_FAULT}, off=False, now=_PA_T0)
-_fz_rep["unload"] = (_fz.release(_fz_unl_hass, _fz_unl_entry), [notice_key(i[1]) for i in getattr(_fz_unl_hass, "issues", [])])
+_fz_rep["unload"] = (_fz.release(_fz_unl_entry), [notice_key(i[1]) for i in getattr(_fz_unl_hass, "issues", [])])
 _fz_relh = FakeHass({_FZ_FAULT: _fz_on70})
 _fz_rep["released"] = (_fz.holding(_pa_entry(entry_id="fhrel"), _fz_relh, {"heat_pump_fault_entity": _FZ_FAULT},
                                    off=False, released=True, now=_PA_T0), getattr(_fz_relh, "issues", []))
 _fz_rep["nine"] = _fz_latch({_FZ_FAULT: FakeState("on", last_updated=_PA_T0 - timedelta(minutes=9))}, [(0, False, None)])[1]
 R.check("the fault repair is raised on the hold's rising edge", _fz_rep["rise"] == [_fz.ISSUE], f"{_fz_rep}")
-R.check("and cleared on its falling edge, at Off and at unload",
-        _fz_rep["fall"] == [] and _fz_rep["off"] == [] and _fz_rep["unload"] == (True, []), f"{_fz_rep}")
+R.check("and cleared on its falling edge and at Off; an unload keeps it for the next load to judge",
+        _fz_rep["fall"] == [] and _fz_rep["off"] == [] and _fz_rep["unload"] == (True, [_fz.ISSUE]), f"{_fz_rep}")
 R.check("an unloaded entry and a 9-minute fault raise none",
         _fz_rep["released"] == (False, []) and _fz_rep["nine"] == [], f"{_fz_rep}")
 _fz_two = FakeHass({_FZ_FAULT: _fz_on70})
@@ -91515,7 +91520,7 @@ for _fz_e in (_fz_e1, _fz_e2):
 _fz.holding(_fz_e1, _fz_two, {"heat_pump_fault_entity": _FZ_FAULT}, off=True, now=_PA_T0)
 _fz_two_kept = [notice_key(i[1]) for i in getattr(_fz_two, "issues", [])]
 _fz.holding(_fz_e2, _fz_two, {"heat_pump_fault_entity": _FZ_FAULT}, off=True, now=_PA_T0)
-R.check("the one domain-wide repair stays while another entry still holds, and goes with the last",
+R.check("an entry that lets go clears its own repair; the other's stays until it lets go too",
         _fz_two_kept == [_fz.ISSUE] and getattr(_fz_two, "issues", []) == [], f"{_fz_two_kept}")
 
 # 9. The ledger: a step in which any pass held is device-fault; a short fault

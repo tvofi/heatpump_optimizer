@@ -1287,14 +1287,13 @@ def check_setpoints(coord: Any) -> None:
 
     A reading that is this arbiter's own write is a step decision, not a mis-set point (:func:`dhw_gated`).
     """
-    config = coord.effective_config
     try:
-        found = setpoint_check.evaluate(
-            read_setpoints(coord.hass, config), config, coord.thermal_params, lambda pump: dhw_gated(coord, pump))
+        config = coord.effective_config
+        issues.sync_findings(coord.hass, setpoint_check.evaluate(
+            read_setpoints(coord.hass, config), config, coord.thermal_params, lambda pump: dhw_gated(coord, pump)),
+            coord.entry.entry_id)
     except Exception as err:  # noqa: BLE001 - never break a solve
         _LOGGER.debug("Set-point consistency check skipped: %s", err)
-    else:
-        issues.sync_findings(coord.hass, found, coord.entry.entry_id)
 
 
 def dhw_gated(coord: Any, reading: float | None) -> bool:

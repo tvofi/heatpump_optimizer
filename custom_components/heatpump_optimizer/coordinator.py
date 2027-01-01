@@ -4357,7 +4357,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                     pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)
         self._check_pump_mode_expired()
         pump_arbiter.check_setpoints(self)
-        self._learned.end_unfed_cop_watch()
         issues.sync_combi_store_issue(self.hass, getattr(self, "entry", None), _ctx_of(self)._thermal_params.one_store, _ctx_of(self)._config.combi_store)
         # Flag level once per cycle; the listener only sees transitions.
         self._defrost_window.observe(dt_util.now(), self._pump_signals.defrosting)

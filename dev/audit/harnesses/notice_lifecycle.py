@@ -139,6 +139,7 @@ async def reloaded_with(issue, options):
     assert await ha_unload_entry(integration, hass, entry)
     entry.options = dict(options)
     coord = await setup(hass, entry)
+    await coord._learned.async_load()  # the stub closes the load a set-up spawns
     coord._freq_fallback = latch  # restored from the learned store in production
     for _ in range(CYCLES):
         await cycle(coord)
