@@ -1931,7 +1931,7 @@ def dhw_step_target_c(params: ThermalParameters, cycle: bool, grid: Any = None) 
         return min(float(value), float(limit))
     written = cast(float, grid.bounded(float(value), hi=limit))
     need = params.dhw_max_temp
-    if not need > params.dhw_setpoint:
+    if not (params.one_store and need > params.dhw_setpoint):
         return written
     return max(written, cast(float, grid.bounded(need, rounding="up", hi=params._one_store_limit(70.0))))
 
