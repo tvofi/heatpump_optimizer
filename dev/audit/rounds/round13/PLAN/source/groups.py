@@ -479,3 +479,81 @@ for g in GROUPS:
     if any(f.rsplit("/", 1)[-1] in FIVE for f in g["files"]):
         g["fitness"] = list(g.get("fitness") or []) + ["duplication_copies and params_over_10 do not rise"]
         g["note"] = (g["note"] + " " + TWO).strip()
+
+
+# ---- severities rated again (1 January): what is high comes as early as its real dependencies allow
+def first(name, seam, adr, files, note, ids, **k):
+    G(name, 1, "S", seam, adr, files, note + " Goes before every other group; ships in the next patch release, no release cut waits for it.", ids=ids, design="none", kind="defect", **k)
+    BY[name] = GROUPS[-1]
+
+
+first("R13-FIX-TIBBER-HOME", "solver", "ADR-R13-010", "~/price_model.py tests/features_plan.py",
+      "An account whose first home has no subscription gets no prices, and the setup never ends. The rule: the first home where it has a subscription, as today; else the only home that has one. Where several others have one, nothing is guessed: prices differ by area, so the choice comes with R13-SEAM-FEEDS, which moves this rule as it stands into the one Tibber client.", ["D12-s2-03"])
+first("R13-FIX-LOOP-READING", "plant", "ADR-R13-008", "~/emitters.py ~/slab_keep.py ~/strings.json tests/guard_pins.py tests/features_model.py",
+      "Radiators below and floor heating above, with the sensor in the radiator loop as the help text says: the hot water is read as a warm floor and the plan stops heating. `read_fields` names the lower floor's slab, or nothing where that floor has none. The saved estimate of an only slab must still go to both state fields (slab_keep.py), or the first cycle fails. This reverses a tested decision: features_model.py and two checks in guard_pins.py say that in such a house the sensor reads the upper floor's loop, while the help text sends people to the radiator loop. Nothing tells the two placements apart, so the reading is not used there, which is the plan of a house without the sensor; the help text says so. Those three checks change, each with this reason. R13-EMITTER-KNOWN later asks which loop the sensor is in and gives each loop its own store, in the same function.", ["D17-s2-01"])
+first("R13-FIX-STORE-SAVE", "cycle", "ADR-R13-010", "~/store.py ~/dhw_learning.py ~/coordinator.py ~/boost.py ~/notifier.py ~/room_record.py ~/arbiter_record.py ~/legionella.py ~/tank_memory.py tests/finite_boundary.py",
+      "A save that starts while the startup read is under way replaces what is stored with empty values. `async_save` takes a function and calls it after the read has landed; the ten savers hand over the function in place of the finished document. A save from inside a load still does not wait. This is the form ADR-R13-010 decides, so R13-SEAM-LIFECYCLE builds on it and redoes nothing.", ["D1-s2-71"])
+first("R13-FIX-BLOCK-FLOOR", "overrides", "ADR-R13-003", "~/boost.py README.md docs/dashboard-card.md tests/block_duty.py tests/boost_duration.py tests/features_actuation.py",
+      "With heating blocked the room falls to 15.25 degrees in every house. The block ends at the floor the README names: the house's lowest comfort temperature less economy's 1.5 degrees, never under 15, taken from the function the plan itself uses (`zone_solver.widened_floor`) on the band before it was widened. R13-TIMED-WISH then asks the same function, per zone.", ["D17-s3-02"])
+first("R13-FIX-FREQ-SPLIT", "actuation", "ADR-R13-002", "~/coordinator.py tests/features_actuation.py",
+      "When a step changes between heating and hot water, the compressor keeps the old frequency, because the mode read a cycle ago still blocks the new duty, although the optimizer wrote that mode itself. `_commanded_split` asks `space_blocked` and `dhw_blocked`, which know that. Its learner readers get the same figure: a control of their own, one day replayed with a mode that follows late and one with a mode that never follows. R13-SEAM-STEP-PASS keeps the rule and moves the ticker. After the set-point hotfix is on main, so that a live comparison can tell the two changes apart.",
+      ["D16-s2-01", "D15-s3-05"], after=["R13-HOTFIX-LIVE-1"])
+
+G("R13-COMFORT-MONEY", 1, "M", "solver", "ADR-R13-005", "~/currency.py ~/optimizer.py ~/comfort_learning.py ~/coordinator.py RELEASE_NOTES.md",
+  "Comfort is priced in fixed units of money, so a house that pays in euro holds its rooms far dearer than one that pays in SEK: 9 to 87 % more cost for the same day. One reference price per currency multiplies the comfort terms and the default price of a start, where the solver's configuration is built; never the day's own prices. Houses that pay in SEK keep their plans byte for byte. The note answers first: which figure each currency gets and where it comes from; what an unknown currency gets; and what happens to a comfort weight that a person or the learner already turned down against today's scale, since the same weight then buys less comfort. Waits for nothing: it is one factor, not a new descent.",
+  mech=["comfort-in-money"], design="owed", kind="defect")
+BY["R13-COMFORT-MONEY"] = GROUPS[-1]
+BY["R13-SEAM-OBJECTIVE"]["mech"] = [m for m in BY["R13-SEAM-OBJECTIVE"]["mech"] if m != "comfort-in-money"]
+swap("R13-SEAM-OBJECTIVE", "Plans move here, once.", "Plans move here, once; only houses that do not pay in SEK have moved before, in R13-COMFORT-MONEY.")
+swap("R13-SEAM-OBJECTIVE", "one reference price per currency under the comfort terms, ", "")
+swap("R13-SEAM-OBJECTIVE", " Every house without SEK changes plan: release note.", "")
+change("R13-SEAM-OBJECTIVE", after=["R13-COMFORT-MONEY"])
+BY["R13-EMITTER-KNOWN"]["ids"] = [i for i in BY["R13-EMITTER-KNOWN"]["ids"] if i != "D17-s2-01"]
+swap("R13-EMITTER-KNOWN", "A return reading goes to the store of its own loop, or to none (D17-s2-01: today it warms the wrong floor's slab and the plan stops heating).",
+     "A return reading goes to the store of its own loop; the form asks which loop the sensor is in. Until then, by R13-FIX-LOOP-READING, it is not used where the lower floor has radiators and the upper a floor loop.")
+for x, y in (("R13-SEAM-FEEDS", "R13-FIX-TIBBER-HOME"), ("R13-EMITTER-KNOWN", "R13-FIX-LOOP-READING"), ("R13-SEAM-LIFECYCLE", "R13-FIX-STORE-SAVE"),
+             ("R13-TIMED-WISH", "R13-FIX-BLOCK-FLOOR"), ("R13-SEAM-STEP-PASS", "R13-FIX-FREQ-SPLIT")):
+    change(x, after=[y])
+change("R13-THERMOSTAT", "Waits for the solve record, which carries the target per step, and not for the quick solve: until R13-QUICK-SOLVE the answer to a wish comes with the ordinary solve, up to a minute on a Pi 4, and the card shows that it is calculating. Today's text promises that the plan holds the value, which moves the room by 0.003 K (D17-s3-07); the text goes ahead as its own small pull request.", drop=["R13-QUICK-SOLVE"])
+change("R13-QUICK-SOLVE", "If R13-THERMOSTAT is on main first, its answer to a wish moves to the quick solve here.")
+FIRST = ["R13-FIX-TWO-FLOOR-VALVE", "R13-HOTFIX-LIVE-1", "R13-FIX-TIBBER-HOME", "R13-FIX-LOOP-READING", "R13-FIX-STORE-SAVE", "R13-FIX-BLOCK-FLOOR", "R13-FIX-FREQ-SPLIT", "R13-COMFORT-MONEY"]
+for g in GROUPS:
+    if g["group"] == "R13-COMFORT-MONEY":
+        g["fitness"] = list(g.get("fitness") or []) + ["duplication_copies and params_over_10 do not rise"]
+        g["note"] = (g["note"] + " " + TWO).strip()
+DELTA = {"against": "0d6f1f53a05612d890ddd34f749d836daa789b03", "why": "severities rated again by the approved definition, 1 January (55 of 230 changed)",
+         "moved": ["D1-s2-71", "D2-s3-01", "D12-s2-03", "D15-s3-05", "D16-s2-01", "D17-s2-01", "D17-s3-02"],
+         "groups_added": ["R13-FIX-TIBBER-HOME", "R13-FIX-LOOP-READING", "R13-FIX-STORE-SAVE", "R13-FIX-BLOCK-FLOOR", "R13-FIX-FREQ-SPLIT", "R13-COMFORT-MONEY", "R13-NZONE-BARE-FORM"],
+         "edges_dropped": ["R13-QUICK-SOLVE before R13-THERMOSTAT"],
+         "edges_added": ["R13-SEAM-HOLD-LEDGER before R13-SEAM-STEP-PASS", "R13-HONEST-SAVING before R13-WHAT-IF-PAGE"]}
+
+
+# ---- the plan review, second round (REVIEW.md)
+# S1: the form's part of the bare valves
+swap("R13-NZONE-BARE-VALVES", "Its row in the form is its last commit, after R13-NZONE-FORM.",
+     "No such valve can be controlled when this group is merged: the writer refuses a valve that has no stored acceptance, and only R13-NZONE-BARE-FORM can store one. A check proves the refusal. Until then such rooms may collect shadow days if the note allows it.")
+BY["R13-NZONE-BARE-VALVES"]["files"] = [f for f in BY["R13-NZONE-BARE-VALVES"]["files"] if f.rsplit("/", 1)[-1] not in ("config_flow.py", "strings.json", "heatpump-optimizer-card.js")]
+G("R13-NZONE-BARE-FORM", 3, "S", "setup", "ADR-R13-019", "~/config_flow.py ~/strings.json ~/www/heatpump-optimizer-card.js tests/golden/config_flow.json docs/configuration.md",
+  "The form and the card for valves without a thermostat: the test at setup, the warning in the plain words of R13-NZONE-BARE-VALVES, its acceptance for each valve, and the switch that turns control on. The switch is offered only after the acceptance is stored; without it the writer refuses, whatever the form says. Without a buffer tank the room's share of the flow is asked for first. The warning stays visible in the form and on the card, and another valve in its place asks again. Six languages.",
+  after=["R13-NZONE-BARE-VALVES", "R13-NZONE-FORM"], design="none", kind="feature", sev="medium")
+BY["R13-NZONE-BARE-FORM"] = GROUPS[-1]
+# S2
+swap("R13-SEAM-STEP-PASS", "It takes one thing from the write door, the answer that a command is still owed. With the hold ledger it shares only the file, so that is an order.",
+     "It takes two things from the groups before it: from the write door the answer that a command is still owed, and from the hold ledger the hand-back when an option is switched off (D12-s1-01), which has no exit today.")
+change("R13-SEAM-STEP-PASS", after=["R13-SEAM-HOLD-LEDGER"])
+# S3
+swap("R13-SEAM-OBJECTIVE", "not the quick solve; in optimizer.py it goes before R13-QUICK-SOLVE where both are ready.", "not the quick solve. Where both are ready, R13-QUICK-SOLVE goes first in optimizer.py; an order, not an edge.")
+change("R13-QUICK-SOLVE", "In optimizer.py it goes before R13-SEAM-OBJECTIVE where both are ready.")
+# prework, ruled on 1 January
+for x in ("R13-FIX-TIBBER-HOME", "R13-FIX-LOOP-READING", "R13-FIX-STORE-SAVE", "R13-FIX-BLOCK-FLOOR", "R13-FIX-FREQ-SPLIT"):
+    swap(x, "Goes before every other group; ships in the next patch release, no release cut waits for it.",
+         "Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding.")
+change("R13-FIX-FREQ-SPLIT", "Starts after v12.0.1.")
+change("R13-FIX-LOOP-READING", "The pull request names the three reversed checks.")
+# notes
+swap("R13-HELP-PAGE", "Everyone in the home may read it; what it changes stays with administrators.",
+     "Everyone in the home may read it; what it changes stays with administrators. Home Assistant opens an options menu to administrators only, so the others read it through the action and through a tab on the card, which is the last step here.")
+change("R13-HELP-PAGE", files="~/services.py ~/coordinator.py ~/www/heatpump-optimizer-card.js")
+change("R13-CARD-HELPERS", "The reviewer compared all 50 states that card_drift draws: only blanks differ. They never draw the feedback row (`feedbackRowHtml`), where two buttons are rewritten: add that state before the claim.")
+change("R13-WHAT-IF-PAGE", "The saving shown at the ready positions is the one of R13-HONEST-SAVING.", after=["R13-HONEST-SAVING"])
+change("R13-FIX-BLOCK-FLOOR", "Two checks in features_actuation.py expect the old 15 degrees (the house without an indoor sensor, and the resume margins) and change with it.")

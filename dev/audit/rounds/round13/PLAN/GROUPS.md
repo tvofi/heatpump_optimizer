@@ -7,10 +7,10 @@ Generated from PLAN.json. Findings: all, then bugs, then those of medium or high
 | group | size | seam | findings | bugs | med+ | after | ADR |
 |---|---|---|---|---|---|---|---|
 | R13-ASSISTANT-REMOVAL | M | setup | 6 | 6 | 2 |  | 009 |
-| R13-BLUEPRINTS | M | surface | 9 | 8 | 4 |  | 011 |
+| R13-BLUEPRINTS | M | surface | 9 | 8 | 6 |  | 011 |
 | R13-CALENDAR-AND-SMALL | S | surface | 1 | 0 | 0 |  | 011 |
 | R13-CARD-DRAWINGS | M | card | 4 | 4 | 0 |  | 012 |
-| R13-CARD-HELPERS | L | card | 10 | 6 | 4 |  | 012 |
+| R13-CARD-HELPERS | L | card | 10 | 6 | 1 |  | 012 |
 | R13-CHECKS-SAY-RED | L | governance checks | 32 | 24 | 9 |  | 015 |
 | R13-DAY-RECORD (d) | M | evidence | 0 | 0 | 0 |  | 011 |
 | R13-DOCS-CHANGE-FIRST | S | governance | 0 | 0 | 0 |  | 018 |
@@ -22,12 +22,12 @@ Generated from PLAN.json. Findings: all, then bugs, then those of medium or high
 | R13-HELD-OUT | S | governance records | 0 | 0 | 0 |  | 015 |
 | R13-HOTFIX-LIVE-1 | M | governance | 2 | 2 | 2 |  | 001 |
 | R13-LOOPS-end | S | governance | 2 | 2 | 2 |  | 015 |
-| R13-MEASURES-HONEST | L | test guards | 17 | 1 | 1 |  | 014 |
+| R13-MEASURES-HONEST | L | test guards | 17 | 1 | 2 |  | 014 |
 | R13-OWNER-CI-TIME | M | governance | 1 | 0 | 0 |  | 015 |
 | R13-POLICY-full-universe | S | governance | 0 | 0 | 0 |  | 017 |
 | R13-REPLAY-HOME | L | evidence | 23 | 20 | 8 |  | 015 |
 | R13-ROSTER-derived-done | M | governance | 2 | 2 | 1 |  | 015 |
-| R13-STRESS-GUARD | M | test guards | 8 | 8 | 1 |  | 007 |
+| R13-STRESS-GUARD | M | test guards | 8 | 8 | 0 |  | 007 |
 | R13-GATE-writer-reviewer | M | governance | 1 | 1 | 1 | R13-GATE-one-door | 015 |
 | R13-PLAN-one-date | M | governance | 0 | 0 | 0 | R13-ROSTER-derived-done | 017 |
 
@@ -39,42 +39,48 @@ Generated from PLAN.json. Findings: all, then bugs, then those of medium or high
 | R12-OWNER-BUG-CAUSE | M | governance | 0 | 0 | 0 |  | 015 |
 | R12-TEXT-dev-docs | L | text | 99 | 0 | 0 |  | 018 |
 | R13-BETA-CHANNEL | S | release | 0 | 0 | 0 |  | 017 |
-| R13-COP-LEARNER | M | pump behaviour | 5 | 5 | 3 |  | 008 |
+| R13-COMFORT-MONEY (d) | M | solver | 1 | 1 | 1 |  | 005 |
+| R13-COP-LEARNER | M | pump behaviour | 5 | 5 | 2 |  | 008 |
+| R13-FIX-BLOCK-FLOOR | S | overrides | 1 | 1 | 1 |  | 003 |
+| R13-FIX-LOOP-READING | S | plant | 1 | 1 | 1 |  | 008 |
+| R13-FIX-STORE-SAVE | S | cycle | 1 | 1 | 1 |  | 010 |
+| R13-FIX-TIBBER-HOME | S | solver | 1 | 1 | 1 |  | 010 |
 | R13-HA-RULES | S | surface | 7 | 0 | 0 |  | 016 |
-| R13-LEARNER-LAWS | L | house learning | 11 | 10 | 4 |  | 008 |
+| R13-LEARNER-LAWS | L | house learning | 11 | 10 | 2 |  | 008 |
 | R13-NUMBER-DOOR | M | settings | 9 | 5 | 0 |  | 016 |
 | R13-NZONE-PUBLISH | M | plan form | 1 | 1 | 1 |  | 013 |
 | R13-POLICY-standin | S | governance | 9 | 0 | 0 |  | 017 |
-| R13-SEAM-ENTITIES | L | surface | 9 | 7 | 2 |  | 011 |
-| R13-SEAM-FEEDS | L | hub | 15 | 14 | 5 |  | 010 |
-| R13-SEAM-LEARN-EVIDENCE (d) | L | house learning | 11 | 10 | 4 |  | 008 |
-| R13-SEAM-NOTICES | L | install services | 10 | 9 | 3 |  | 011 |
-| R13-SEAM-STEP-KERNEL | L | physics | 5 | 1 | 1 |  | 006 |
+| R13-SEAM-ENTITIES | L | surface | 9 | 7 | 3 |  | 011 |
+| R13-SEAM-LEARN-EVIDENCE (d) | L | house learning | 11 | 10 | 3 |  | 008 |
+| R13-SEAM-NOTICES | L | install services | 10 | 9 | 0 |  | 011 |
+| R13-SEAM-STEP-KERNEL | L | physics | 5 | 1 | 0 |  | 006 |
 | R13-SEVERITY-TEXT | S | policy | 0 | 0 | 0 |  | 017 |
 | R13-SOLVE-INPUTS | L | solve run | 1 | 1 | 0 |  | 005 |
-| R13-TIMED-WISH (d) | L | overrides | 8 | 8 | 4 |  | 003 |
 | R12-TEXT-comments-tooling | L | text | 201 | 1 | 0 | R13-CHECKS-SAY-RED | 018 |
 | R13-AUDIT-PLAN-PERMANENT | S | governance checks | 0 | 0 | 0 | R13-CHECKS-SAY-RED | 017 |
-| R13-CARD-HOUSE | XL | card | 7 | 5 | 1 | R13-CARD-HELPERS | 012 |
-| R13-EMITTER-KNOWN (d) | L | physics | 1 | 1 | 1 | R13-HOTFIX-LIVE-1 | 008 |
+| R13-CARD-HOUSE | XL | card | 7 | 5 | 0 | R13-CARD-HELPERS | 012 |
+| R13-EMITTER-KNOWN (d) | L | physics | 0 | 0 | 0 | R13-FIX-LOOP-READING, R13-HOTFIX-LIVE-1 | 008 |
+| R13-FIX-FREQ-SPLIT | S | actuation | 2 | 2 | 2 | R13-HOTFIX-LIVE-1 | 002 |
 | R13-HELP-PAGE | L | setup | 0 | 0 | 0 | R13-ASSISTANT-REMOVAL | 009 |
 | R13-HONEST-SAVING (d) | L | money | 3 | 3 | 0 | R13-CARD-HELPERS | 011 |
 | R13-MESSAGE-PATH (d) | L | surface | 0 | 0 | 0 | R13-SEAM-NOTICES | 011 |
 | R13-ONE-ENGINE-END | L | physics | 0 | 0 | 0 | R13-SEAM-STEP-KERNEL | 013 |
-| R13-SEAM-LIFECYCLE | L | install services | 15 | 14 | 0 | R13-REPLAY-HOME | 010 |
-| R13-SEAM-READINGS | L | readings | 14 | 13 | 5 | R13-REPLAY-HOME | 010 |
-| R13-SEAM-SOLVE-RECORD | L | solver | 7 | 6 | 1 | R13-STRESS-GUARD | 005 |
+| R13-SEAM-FEEDS | L | hub | 14 | 13 | 3 | R13-FIX-TIBBER-HOME | 010 |
+| R13-SEAM-LIFECYCLE | L | install services | 14 | 13 | 0 | R13-FIX-STORE-SAVE, R13-REPLAY-HOME | 010 |
+| R13-SEAM-READINGS | L | readings | 14 | 13 | 4 | R13-REPLAY-HOME | 010 |
+| R13-SEAM-SOLVE-RECORD | L | solver | 7 | 6 | 2 | R13-STRESS-GUARD | 005 |
 | R13-SEAM-SPEED (d) | L | solver | 3 | 2 | 1 | R13-SEAM-STEP-KERNEL, R13-STRESS-GUARD | 007 |
-| R13-SEAM-WRITE-DOOR | L | other writes | 10 | 10 | 2 | R13-HOTFIX-LIVE-1 | 001 |
+| R13-SEAM-WRITE-DOOR | L | other writes | 10 | 10 | 1 | R13-HOTFIX-LIVE-1 | 001 |
 | R13-SETTINGS-TABLE | L | setup | 15 | 9 | 3 | R13-ASSISTANT-REMOVAL | 009 |
 | R13-SYSID-ONE-FIT | M | house learning | 3 | 2 | 0 | R13-SEAM-STEP-KERNEL | 006 |
+| R13-TIMED-WISH (d) | L | overrides | 7 | 7 | 4 | R13-FIX-BLOCK-FLOOR | 003 |
 | R12-OWNER-SETUP-TESTS | L | governance | 0 | 0 | 0 | R13-SEAM-SOLVE-RECORD | 014 |
 | R13-GATE-no-admin | S | governance | 2 | 2 | 2 | R13-GATE-one-door, R13-GATE-test-box, R13-GATE-writer-reviewer | 015 |
-| R13-HOT-WATER-STEP (d) | L | hot water | 5 | 5 | 1 | R13-SEAM-SOLVE-RECORD | 005 |
-| R13-QUICK-SOLVE (d) | M | solver | 4 | 4 | 3 | R13-SEAM-SOLVE-RECORD, R13-SEAM-SPEED | 007 |
+| R13-HOT-WATER-STEP (d) | L | hot water | 5 | 5 | 2 | R13-SEAM-SOLVE-RECORD | 005 |
+| R13-QUICK-SOLVE (d) | M | solver | 4 | 4 | 2 | R13-SEAM-SOLVE-RECORD, R13-SEAM-SPEED | 007 |
 | R13-RECORDS-ONE-READER | M | governance records | 12 | 12 | 4 | R13-PLAN-one-date | 015 |
-| R13-SEAM-HOLD-LEDGER | L | other writes | 9 | 9 | 4 | R13-SEAM-WRITE-DOOR | 001 |
-| R13-SEAM-OBJECTIVE (d) | L | solver | 11 | 11 | 4 | R13-SEAM-SOLVE-RECORD, R13-SEAM-SPEED | 005 |
+| R13-SEAM-HOLD-LEDGER | L | other writes | 9 | 9 | 5 | R13-SEAM-WRITE-DOOR | 001 |
+| R13-SEAM-OBJECTIVE (d) | L | solver | 10 | 10 | 2 | R13-COMFORT-MONEY, R13-SEAM-SOLVE-RECORD, R13-SEAM-SPEED | 005 |
 | R13-SEAM-PINS | M | overrides | 2 | 1 | 1 | R13-SEAM-SOLVE-RECORD | 005 |
 | R13-LEAD-exam | S | governance | 0 | 0 | 0 | R13-GATE-no-admin, R13-PLAN-one-date | 015 |
 
@@ -94,16 +100,16 @@ Generated from PLAN.json. Findings: all, then bugs, then those of medium or high
 | R13-ONE-RECORD (d) | M | governance records | 0 | 0 | 0 | R13-GATE-writer-reviewer, R13-LOOPS-end, R13-ROSTER-derived-done | 017 |
 | R13-PRICE-SOURCES | M | money | 0 | 0 | 0 | R13-SEAM-FEEDS, R13-SETTINGS-TABLE | 010 |
 | R13-SEAM-POWER-LOOP (d) | L | pump duty | 1 | 1 | 1 | R13-SEAM-WRITE-DOOR | 002 |
-| R13-SEAM-STEP-PASS | L | pump duty | 10 | 10 | 8 | R13-SEAM-WRITE-DOOR | 002 |
 | R13-SENSOR-PLACEMENT (d) | L | house learning | 0 | 0 | 0 | R13-MESSAGE-PATH, R13-SEAM-LEARN-EVIDENCE | 008 |
 | R13-STEP-INPUT | L | physics | 1 | 0 | 0 | R13-SEAM-SPEED, R13-SYSID-ONE-FIT | 006 |
+| R13-THERMOSTAT (d) | L | comfort bounds | 1 | 1 | 1 | R13-HONEST-SAVING, R13-SEAM-SOLVE-RECORD, R13-SOLVE-INPUTS, R13-TIMED-WISH | 004 |
 | R13-HOT-WATER-WISH (d) | L | hot water | 0 | 0 | 0 | R13-HOT-WATER-STEP, R13-TIMED-WISH | 003 |
-| R13-HYBRID-SOURCE (d) | M | hot water | 2 | 2 | 2 | R13-HOT-WATER-STEP, R13-SEAM-STEP-PASS | 005 |
 | R13-NZONE-ROOM-LAW | L | solver | 0 | 0 | 0 | R13-EMITTER-KNOWN, R13-ONE-ENGINE-END, R13-QUICK-SOLVE | 013 |
 | R13-PAUSE (d) | S | overrides | 0 | 0 | 0 | R13-SEAM-HOLD-LEDGER, R13-TIMED-WISH | 003 |
 | R13-SAFE-STOP (d) | M | pump duty | 0 | 0 | 0 | R13-SEAM-HOLD-LEDGER | 001 |
-| R13-THERMOSTAT (d) | L | comfort bounds | 1 | 1 | 1 | R13-HONEST-SAVING, R13-QUICK-SOLVE, R13-SEAM-SOLVE-RECORD, R13-SOLVE-INPUTS, R13-TIMED-WISH | 004 |
-| R13-WHAT-IF-PAGE (d) | L | card | 0 | 0 | 0 | R13-CARD-HOUSE, R13-QUICK-SOLVE, R13-SOLVE-INPUTS | 012 |
+| R13-SEAM-STEP-PASS | L | pump duty | 8 | 8 | 7 | R13-FIX-FREQ-SPLIT, R13-SEAM-HOLD-LEDGER, R13-SEAM-WRITE-DOOR | 002 |
+| R13-WHAT-IF-PAGE (d) | L | card | 0 | 0 | 0 | R13-CARD-HOUSE, R13-HONEST-SAVING, R13-QUICK-SOLVE, R13-SOLVE-INPUTS | 012 |
+| R13-HYBRID-SOURCE (d) | M | hot water | 2 | 2 | 2 | R13-HOT-WATER-STEP, R13-SEAM-STEP-PASS | 005 |
 
 ## Wave 3: third minor release
 
@@ -117,17 +123,18 @@ Generated from PLAN.json. Findings: all, then bugs, then those of medium or high
 | R13-WHAT-IF-DAY-WARMTH | S | card | 0 | 0 | 0 | R13-SEAM-OBJECTIVE, R13-THERMOSTAT, R13-WHAT-IF-PAGE | 012 |
 | R13-NZONE-BARE-VALVES (d) | L | other writes | 0 | 0 | 0 | R13-NZONE-ACTUATION | 019 |
 | R13-NZONE-FORM | M | setup | 0 | 0 | 0 | R13-CARD-HOUSE-ZONES, R13-NZONE-ACTUATION, R13-SEAM-STEP-PASS, R13-SETTINGS-TABLE | 013 |
+| R13-NZONE-BARE-FORM | S | setup | 0 | 0 | 0 | R13-NZONE-BARE-VALVES, R13-NZONE-FORM | 019 |
 
 ## Wave 4: text and classes
 
 | group | size | seam | findings | bugs | med+ | after | ADR |
 |---|---|---|---|---|---|---|---|
 | R12-CLASS-CLOSE-GOV | M | governance | 0 | 0 | 0 | R13-AUDIT-UNIVERSE, R13-CHECKS-SAY-RED, R13-POLICY-standin, R13-RECORDS-ONE-READER | 018 |
-| R12-CLASS-CLOSE-PRODUCT | M | governance | 0 | 0 | 0 | 31 groups (PLAN.json) | 018 |
-| R12-TEXT-comments-production | L | text | 137 | 2 | 0 | 31 groups (PLAN.json) | 018 |
-| R12-TEXT-comments-tests | L | text | 80 | 4 | 0 | 31 groups (PLAN.json) | 018 |
-| R12-TEXT-product-strings | M | text | 15 | 1 | 0 | 31 groups (PLAN.json) | 018 |
-| R13-TEXT-DOCS | M | text | 44 | 5 | 3 | 31 groups (PLAN.json) | 018 |
+| R12-CLASS-CLOSE-PRODUCT | M | governance | 0 | 0 | 0 | 30 groups (PLAN.json) | 018 |
+| R12-TEXT-comments-production | L | text | 137 | 2 | 0 | 30 groups (PLAN.json) | 018 |
+| R12-TEXT-comments-tests | L | text | 80 | 4 | 0 | 30 groups (PLAN.json) | 018 |
+| R12-TEXT-product-strings | M | text | 15 | 1 | 0 | 30 groups (PLAN.json) | 018 |
+| R13-TEXT-DOCS | M | text | 44 | 5 | 3 | 30 groups (PLAN.json) | 018 |
 
 ## Wave 5: close
 
@@ -151,7 +158,7 @@ Generated from PLAN.json. Findings: all, then bugs, then those of medium or high
 
 **R13-ASSISTANT-REMOVAL.** The old assistant goes as designed (697059b1e8): two modules, its services, texts and docs. Five findings and one false document go with it. First of the setup changes, because it takes lines out of every file they edit.
 
-**R13-CARD-HELPERS.** What the new card would otherwise copy again: one place for an icon button's name, the lane strip's position, the open edit of the layout editor, one remove handler, patch pD, one formatter for numbers, money and clock in the reader's own locale, and text with its ground colour from one switch. Numbers stand in the reader's own language (21,5), in place of the point house.md C6 chose: decided. Chart readings carry their own unit (#4753). All four parts have a prototype in source/prototypes (buttons, gestures, lanerows, pD); +1.04 is the four together. The buttons change the blanks between attributes, which card_drift reports as 48 differences: claim them, and nothing else may differ.
+**R13-CARD-HELPERS.** What the new card would otherwise copy again: one place for an icon button's name, the lane strip's position, the open edit of the layout editor, one remove handler, patch pD, one formatter for numbers, money and clock in the reader's own locale, and text with its ground colour from one switch. Numbers stand in the reader's own language (21,5), in place of the point house.md C6 chose: decided. Chart readings carry their own unit (#4753). All four parts have a prototype in source/prototypes (buttons, gestures, lanerows, pD); +1.04 is the four together. The buttons change the blanks between attributes, which card_drift reports as 48 differences: claim them, and nothing else may differ. The reviewer compared all 50 states that card_drift draws: only blanks differ. They never draw the feedback row (`feedbackRowHtml`), where two buttons are rewritten: add that state before the claim.
 
 **R13-CARD-DRAWINGS.** The pipe that leads nowhere (`processTagRouting`, `teeAt`; the trial diff in house.md clears all seven test houses), the empty space below the setup boxes, a box as wide as its widest row in the language, and one frame that draws from the measured width. Takes over R13-PROCESS-VIEW-LOOSE-PIPE, R13-SETUP-BOX-SPACE, R12-SIMPLIFY-P17.
 
@@ -169,7 +176,7 @@ Generated from PLAN.json. Findings: all, then bugs, then those of medium or high
 
 **R13-SEAM-PINS.** A pin answers for itself: is it on, is it off, and what to release for a given breach. A release frees the run-up a breach needs, latest steps first, not the whole block. Not the finder's rename of the private name, which the scorer's own list calls a game. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.
 
-**R13-SEAM-OBJECTIVE.** Plans move here, once. One price for heat left in any store, one reference price per currency under the comfort terms, one descent stage for both solve paths, one reference house under the pump's own limit, and the two open issues on the day temperature and the end of the plan. The price level of the end credit failed two backtests before: it is a part of its own, tried last. Every house without SEK changes plan: release note. The choice among several starts, the hold schedule and the best runs (D0-s1-02, D0-s1-72, D0-s2-71, D0-s2-72) belong to the one descent stage and go here. The second continuation in optimizer.py is removed here and nowhere else. It needs the cheaper walk of R13-SEAM-SPEED to pay for its second descent, not the quick solve; in optimizer.py it goes before R13-QUICK-SOLVE where both are ready. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target. Takes over R12-SEAM-solver-objective, R12-SEAM-solver-tank-credit.
+**R13-SEAM-OBJECTIVE.** Plans move here, once; only houses that do not pay in SEK have moved before, in R13-COMFORT-MONEY. One price for heat left in any store, one descent stage for both solve paths, one reference house under the pump's own limit, and the two open issues on the day temperature and the end of the plan. The price level of the end credit failed two backtests before: it is a part of its own, tried last. The choice among several starts, the hold schedule and the best runs (D0-s1-02, D0-s1-72, D0-s2-71, D0-s2-72) belong to the one descent stage and go here. The second continuation in optimizer.py is removed here and nowhere else. It needs the cheaper walk of R13-SEAM-SPEED to pay for its second descent, not the quick solve. Where both are ready, R13-QUICK-SOLVE goes first in optimizer.py; an order, not an edge. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target. Takes over R12-SEAM-solver-objective, R12-SEAM-solver-tank-credit.
 
 **R13-HOT-WATER-STEP.** One charge function (COP, outlet bound, share below), candidates by score, needless steps taken back, a verdict that waits until the heat can arrive. Layered stores: a need above the outlet limit, and the cold two-zone houses whose cause is not found yet; commit 49f6d69ba0's bound is taken only if that measurement asks for it. Control: 68 houses with a tank of their own at three price seeds, nobody misses more. The charge function also reaches the hot-water power in optimizer.py (D2-s1-72). Second control, since that function changes them: stores in layers, uniform, and tank in tank, with one and two zones, nobody misses more. Its stress rows must pass before the speed group too. The help page's row `hot_water` says that this version runs short more often in some houses and that a repair is planned. Once that is repaired the sentence goes: its part of the row, its line of the report and its text in six languages. If R13-HELP-PAGE is on main, this group removes it; if not, the page ships without it. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target. Takes over R12-OWNER-COMBI-LAYERED.
 
@@ -179,7 +186,7 @@ Generated from PLAN.json. Findings: all, then bugs, then those of medium or high
 
 **R13-SEAM-HOLD-LEDGER.** Every hold is one entry: entity, value before, value written. One table says which exit gives which back. The eight registration tables of off_restore.py go (consumers, writers, releases, stale, cooling, stop, before-stop, keeps), with `night_before` and `_RELEASED_HOLDING`. Needs a store migration; an entity deleted for good ends with a repair after a bounded time. The frequency watchdog rests under a fault hold (D16-s3-75, a fault of its own beside D16-s3-04).
 
-**R13-SEAM-STEP-PASS.** One ticker in the cycle's own order, and one frozen record of what this house can do (hot water, a switch, its modes, a driven curve) that every row function reads. The started disinfection finishes (the owner's order of 25 December) inside the same pass. Learners share `_commanded_split`: a control of their own. Supply reads the effective plan, and a closed run clears its on flag too: one half alone still switches on wrongly (D16-s2-72). It takes one thing from the write door, the answer that a command is still owed. With the hold ledger it shares only the file, so that is an order. Takes over R12-OWNER-DISINFECTION-CYCLE.
+**R13-SEAM-STEP-PASS.** One ticker in the cycle's own order, and one frozen record of what this house can do (hot water, a switch, its modes, a driven curve) that every row function reads. The started disinfection finishes (the owner's order of 25 December) inside the same pass. Learners share `_commanded_split`: a control of their own. Supply reads the effective plan, and a closed run clears its on flag too: one half alone still switches on wrongly (D16-s2-72). It takes two things from the groups before it: from the write door the answer that a command is still owed, and from the hold ledger the hand-back when an option is switched off (D12-s1-01), which has no exit today. Takes over R12-OWNER-DISINFECTION-CYCLE.
 
 **R13-SEAM-POWER-LOOP.** A pump over its plan is brought down to it, the designed half of #5064. The loop moves into a module of its own first. Safe default: tell the planner the lowest level this pump holds on its step, so the plan stops asking for less; a write one step under the water only where the stop hysteresis is read and wider. Four notes have failed: the design is timeboxed to two reviews, then the default alone is built. Takes over R12-SEAM-actuation-feedback-P2.
 
@@ -187,7 +194,7 @@ Generated from PLAN.json. Findings: all, then bugs, then those of medium or high
 
 **R13-TIMED-WISH.** One record of what a person asked for until when (boost, block, pause, room target, hot water by), one store, one owner of `has it ended`, a timer for the end, settled at load. The action published, booked and written comes from one overlay: nothing in Off, nothing a pump mode blocks. Blocks and boosts respect the plan's own floors. Away is settled at every cycle, not only as a solve is prepared.
 
-**R13-THERMOSTAT.** Turning the thermostat moves the floor and the target of that zone, per step, for a chosen time; never the comfort weight. With the buttons too cold and too warm. The array is zone by step from the first day, as the n-zone model needs. The savings reference holds the same wish. An old stored value stays quiet at the update. The field's text is corrected first, as its own small change. A call without an end, as an automation makes it, keeps today's meaning: the value stays until it is changed. An end is given by the card and by the new action. Comfort mode keeps its stored target at the update.
+**R13-THERMOSTAT.** Turning the thermostat moves the floor and the target of that zone, per step, for a chosen time; never the comfort weight. With the buttons too cold and too warm. The array is zone by step from the first day, as the n-zone model needs. The savings reference holds the same wish. An old stored value stays quiet at the update. The field's text is corrected first, as its own small change. A call without an end, as an automation makes it, keeps today's meaning: the value stays until it is changed. An end is given by the card and by the new action. Comfort mode keeps its stored target at the update. Waits for the solve record, which carries the target per step, and not for the quick solve: until R13-QUICK-SOLVE the answer to a wish comes with the ordinary solve, up to a minute on a Pi 4, and the card shows that it is calculating. Today's text promises that the plan holds the value, which moves the room by 0.003 K (D17-s3-07); the text goes ahead as its own small pull request.
 
 **R13-HOT-WATER-WISH.** Hot water by a chosen time is one extra demand window with its own temperature (#4242); the water heater entity is a face on the wish, boost and away, and holds nothing itself.
 
@@ -197,7 +204,7 @@ Generated from PLAN.json. Findings: all, then bugs, then those of medium or high
 
 **R13-LEARNER-LAWS.** The learners' arithmetic: one running threshold and one floor with its source, one standby decay, one release of a deferred draw, a seed on the first sample, a day counted once, drift judged on promises made hours ahead.
 
-**R13-EMITTER-KNOWN.** What counts as known. One rule: a value with no samples gives way (COP, solar, buffer, emitters, hot water). The first figure of every emitter kind comes from the house's own loss and design temperature, since the nameplate is 3 to 10 times what one night measured. A floor for the supply temperature that emitters can use. Plans move in every house with emitters: claim the direction. A return reading goes to the store of its own loop, or to none (D17-s2-01: today it warms the wrong floor's slab and the plan stops heating). May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.
+**R13-EMITTER-KNOWN.** What counts as known. One rule: a value with no samples gives way (COP, solar, buffer, emitters, hot water). The first figure of every emitter kind comes from the house's own loss and design temperature, since the nameplate is 3 to 10 times what one night measured. A floor for the supply temperature that emitters can use. Plans move in every house with emitters: claim the direction. A return reading goes to the store of its own loop; the form asks which loop the sensor is in. Until then, by R13-FIX-LOOP-READING, it is not used where the lower floor has radiators and the upper a floor loop. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.
 
 **R13-SENSOR-PLACEMENT.** One judgement, per sensor and time, of whether a room reading is the room. It decides the placement warning and what every learner leaves out, so the two cannot disagree. Silent for a boost, airing, a stove, strong sun and a light house.
 
@@ -239,7 +246,7 @@ Generated from PLAN.json. Findings: all, then bugs, then those of medium or high
 
 **R13-FIRST-HOUR.** The last page of setup and three steps on the card, both from the ranking. A dashboard the user made is never changed.
 
-**R13-HELP-PAGE.** The approved page without AI, 28 rows, in its own four steps. The AI box only if its test passes. Everyone in the home may read it; what it changes stays with administrators. It waits for no settings table: the page is an entry in the options menu and adds no setting. If R13-HOT-WATER-STEP is on main first, the row `hot_water` ships without the sentence about running short. Takes over R12-OWNER-ASSISTANT-GUIDE.
+**R13-HELP-PAGE.** The approved page without AI, 28 rows, in its own four steps. The AI box only if its test passes. Everyone in the home may read it; what it changes stays with administrators. Home Assistant opens an options menu to administrators only, so the others read it through the action and through a tab on the card, which is the last step here. It waits for no settings table: the page is an entry in the options menu and adds no setting. If R13-HOT-WATER-STEP is on main first, the row `hot_water` ships without the sentence about running short. Takes over R12-OWNER-ASSISTANT-GUIDE.
 
 **R13-CARD-HOUSE.** The card as approved, in house.md's own steps, each shipping alone: 1 to 4, 7, then 6, for one zone and two floors. Step 2 first: it cures four findings outright and carries the shared blocks, the control rule and the aligned time fields.
 
@@ -247,7 +254,7 @@ Generated from PLAN.json. Findings: all, then bugs, then those of medium or high
 
 **R13-FAMILY-VIEW.** A setting of the same card, never a second card: the house, the line, and the buttons this house has.
 
-**R13-WHAT-IF-PAGE.** Six sliders, the quick plan at once and the full plan after it; cost and coldest room always together. The three comfort choices are three ready positions of the page. The two sliders on the Plan tab go. Warmth by day is not among them yet, since it hardly moves today's plan: R13-WHAT-IF-DAY-WARMTH adds it. Aim: under 10 s on a Pi 4 from letting go of a slider to the new figures, in every kind of house. This group pays for all but the solve, 1 s: the way to the worker and back, its turn before background solves, the drawing. Measured from release to figures, per kind. From the first 0.1 s the page shows that it is calculating and that the old figures are old, with the time expected for this house; for a tank house on a Pi 4 that may be 12 to 45 s.
+**R13-WHAT-IF-PAGE.** Six sliders, the quick plan at once and the full plan after it; cost and coldest room always together. The three comfort choices are three ready positions of the page. The two sliders on the Plan tab go. Warmth by day is not among them yet, since it hardly moves today's plan: R13-WHAT-IF-DAY-WARMTH adds it. Aim: under 10 s on a Pi 4 from letting go of a slider to the new figures, in every kind of house. This group pays for all but the solve, 1 s: the way to the worker and back, its turn before background solves, the drawing. Measured from release to figures, per kind. From the first 0.1 s the page shows that it is calculating and that the old figures are old, with the time expected for this house; for a tank house on a Pi 4 that may be 12 to 45 s. The saving shown at the ready positions is the one of R13-HONEST-SAVING.
 
 **R13-LOOK-BACK.** The page that reads the day record.
 
@@ -299,10 +306,24 @@ Generated from PLAN.json. Findings: all, then bugs, then those of medium or high
 
 **R13-PAUSE.** Pause: Off, and back at a time. Needs the hold ledger, because under Off one device that is away today leaves the others on the optimizer's values. The pump then runs by itself. Only a measured room at the house's own lowest temperature ends a pause, with a message; the frost hold by outdoor temperature never does, so nobody's service visit is interrupted.
 
-**R13-NZONE-BARE-VALVES.** Rooms whose valve has no thermostat of its own. A design note and its review come first, and may start as soon as the plan is approved. Ruled: such a valve may be controlled even if it does not open by itself. The test at setup closes it, falls silent, and watches whether it opens; the result chooses the text, not whether control is allowed. A valve that stays shut, or was not tested, gets a very clear warning, which the person accepts for that valve before control can be switched on, and which stays visible afterwards in the form and on the card. It says: if Home Assistant stops, the battery or the radio dies, or the integration is removed, the valve stays where it was, the room may go cold, and the water flow past the pump may fall too low. Another valve in its place asks again. The note answers with measurements: does opening such valves before a planned stop, restart or removal reach them in time; how long may one stay shut before it is opened or the command renewed, so that a crash finds few of them shut, and what does that cost in battery and comfort; how many circuits must stay open for the pump's minimum flow, a silent valve counted as shut; and who holds the room's temperature between two cycles. Holds in the ledger, writes through the door, seven shadow days of ten as for thermostats. Control: a house that does not use it is unchanged, byte for byte. Its row in the form is its last commit, after R13-NZONE-FORM.
+**R13-NZONE-BARE-VALVES.** Rooms whose valve has no thermostat of its own. A design note and its review come first, and may start as soon as the plan is approved. Ruled: such a valve may be controlled even if it does not open by itself. The test at setup closes it, falls silent, and watches whether it opens; the result chooses the text, not whether control is allowed. A valve that stays shut, or was not tested, gets a very clear warning, which the person accepts for that valve before control can be switched on, and which stays visible afterwards in the form and on the card. It says: if Home Assistant stops, the battery or the radio dies, or the integration is removed, the valve stays where it was, the room may go cold, and the water flow past the pump may fall too low. Another valve in its place asks again. The note answers with measurements: does opening such valves before a planned stop, restart or removal reach them in time; how long may one stay shut before it is opened or the command renewed, so that a crash finds few of them shut, and what does that cost in battery and comfort; how many circuits must stay open for the pump's minimum flow, a silent valve counted as shut; and who holds the room's temperature between two cycles. Holds in the ledger, writes through the door, seven shadow days of ten as for thermostats. Control: a house that does not use it is unchanged, byte for byte. No such valve can be controlled when this group is merged: the writer refuses a valve that has no stored acceptance, and only R13-NZONE-BARE-FORM can store one. A check proves the refusal. Until then such rooms may collect shadow days if the note allows it.
 
 **R13-WHAT-IF-DAY-WARMTH.** The seventh slider, warmth by day, and its place in the three ready positions. It comes when the thermostat and the new objective have made it move the house. Shown first, in the study's six houses: one degree more leaves no house cooler, where four of six became slightly cooler before. If that does not hold, the slider stays away and the figures go to the owner.
 
-**R13-QUICK-SOLVE.** The solve from the plan in hand, and the quick solve. A solve after a changed bound descends from the plan that stands; one quick solve (from today's plan, one start) serves the what-if page, the wish's answer and the room ceilings. Background solves take their turn by what they cost. Aim: the quick solve under 9 s on a Pi 4 in every kind of house; estimated before this round's work 1 to 4 s without a buffer tank, 12 s with one zone and a tank, 40 s with two, 33 to 45 s with a wood tank. The check: one row per kind of house in the stress run. A kind that reads under 9 s may not rise above it; a kind above it stands in a list with its figure, which may only fall. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.
+**R13-QUICK-SOLVE.** The solve from the plan in hand, and the quick solve. A solve after a changed bound descends from the plan that stands; one quick solve (from today's plan, one start) serves the what-if page, the wish's answer and the room ceilings. Background solves take their turn by what they cost. Aim: the quick solve under 9 s on a Pi 4 in every kind of house; estimated before this round's work 1 to 4 s without a buffer tank, 12 s with one zone and a tank, 40 s with two, 33 to 45 s with a wood tank. The check: one row per kind of house in the stress run. A kind that reads under 9 s may not rise above it; a kind above it stands in a list with its figure, which may only fall. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target. If R13-THERMOSTAT is on main first, its answer to a wish moves to the quick solve here. In optimizer.py it goes before R13-SEAM-OBJECTIVE where both are ready.
 
 **R13-MESSAGE-FORM.** The choices of the messages in the form: which urgency reaches the phone, and quiet hours that queue. Rows of the one settings table, never rows of their own. Until it lands the messages use the settings there are today.
+
+**R13-FIX-TIBBER-HOME.** An account whose first home has no subscription gets no prices, and the setup never ends. The rule: the first home where it has a subscription, as today; else the only home that has one. Where several others have one, nothing is guessed: prices differ by area, so the choice comes with R13-SEAM-FEEDS, which moves this rule as it stands into the one Tibber client. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding.
+
+**R13-FIX-LOOP-READING.** Radiators below and floor heating above, with the sensor in the radiator loop as the help text says: the hot water is read as a warm floor and the plan stops heating. `read_fields` names the lower floor's slab, or nothing where that floor has none. The saved estimate of an only slab must still go to both state fields (slab_keep.py), or the first cycle fails. This reverses a tested decision: features_model.py and two checks in guard_pins.py say that in such a house the sensor reads the upper floor's loop, while the help text sends people to the radiator loop. Nothing tells the two placements apart, so the reading is not used there, which is the plan of a house without the sensor; the help text says so. Those three checks change, each with this reason. R13-EMITTER-KNOWN later asks which loop the sensor is in and gives each loop its own store, in the same function. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding. The pull request names the three reversed checks.
+
+**R13-FIX-STORE-SAVE.** A save that starts while the startup read is under way replaces what is stored with empty values. `async_save` takes a function and calls it after the read has landed; the ten savers hand over the function in place of the finished document. A save from inside a load still does not wait. This is the form ADR-R13-010 decides, so R13-SEAM-LIFECYCLE builds on it and redoes nothing. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding.
+
+**R13-FIX-BLOCK-FLOOR.** With heating blocked the room falls to 15.25 degrees in every house. The block ends at the floor the README names: the house's lowest comfort temperature less economy's 1.5 degrees, never under 15, taken from the function the plan itself uses (`zone_solver.widened_floor`) on the band before it was widened. R13-TIMED-WISH then asks the same function, per zone. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding. Two checks in features_actuation.py expect the old 15 degrees (the house without an indoor sensor, and the resume margins) and change with it.
+
+**R13-FIX-FREQ-SPLIT.** When a step changes between heating and hot water, the compressor keeps the old frequency, because the mode read a cycle ago still blocks the new duty, although the optimizer wrote that mode itself. `_commanded_split` asks `space_blocked` and `dhw_blocked`, which know that. Its learner readers get the same figure: a control of their own, one day replayed with a mode that follows late and one with a mode that never follows. R13-SEAM-STEP-PASS keeps the rule and moves the ticker. After the set-point hotfix is on main, so that a live comparison can tell the two changes apart. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding. Starts after v12.0.1.
+
+**R13-COMFORT-MONEY.** Comfort is priced in fixed units of money, so a house that pays in euro holds its rooms far dearer than one that pays in SEK: 9 to 87 % more cost for the same day. One reference price per currency multiplies the comfort terms and the default price of a start, where the solver's configuration is built; never the day's own prices. Houses that pay in SEK keep their plans byte for byte. The note answers first: which figure each currency gets and where it comes from; what an unknown currency gets; and what happens to a comfort weight that a person or the learner already turned down against today's scale, since the same weight then buys less comfort. Waits for nothing: it is one factor, not a new descent. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.
+
+**R13-NZONE-BARE-FORM.** The form and the card for valves without a thermostat: the test at setup, the warning in the plain words of R13-NZONE-BARE-VALVES, its acceptance for each valve, and the switch that turns control on. The switch is offered only after the acceptance is stored; without it the writer refuses, whatever the form says. Without a buffer tank the room's share of the flow is asked for first. The warning stays visible in the form and on the card, and another valve in its place asks again. Six languages.

@@ -9,6 +9,7 @@ Model, every input named so a reader can change it:
  - a group with a design note owed takes 4 h more (median): the designer works while the predecessor is open, not all notes are ready in time;
  - at most three groups that edit coordinator.py run at once (the owner's cap of November; replan.py's default is two);
  - among ready groups the longest remaining chain goes first, with 40 h of priority per release cut for what an earlier cut needs;
+ - the groups under `first` in the plan, faults of high effect, go before all others;
  - the week's allowance is counted in weights S 1, M 1.6, L 2.5, XL 4 (assumed). Round 12 finished 98 groups of known size from
    22 to 30 December; its weight a week is what one allowance buys, +- 25 %;
    A design note with its review costs 0.5 more. The week before 6 January holds 5 % of an allowance;
@@ -59,6 +60,8 @@ for k, c in enumerate(plan["release_cuts"][:3]):
     for x in c["needs"]:
         for y in needs(x, set()):
             LEAD[y] = max(LEAD.get(y, 0), (3 - k) * a.cut_lead)
+for x in plan.get("first", []):
+    LEAD[x] = 1000  # a fault of high effect goes before everything else
 SIGMA = math.log(1 / 0.65) / 0.6745
 
 

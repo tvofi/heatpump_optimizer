@@ -1,18 +1,18 @@
 {
  "a": {
-  "closure": "2027-01-20T11:31:00Z",
-  "critical_path_hours": 334.34,
+  "closure": "2027-01-23T09:40:00Z",
+  "critical_path_hours": 360.26,
   "lead_time_p50_hours": 107.48,
-  "lead_time_p90_hours": 252.67,
-  "wall_hours": 413.52
+  "lead_time_p90_hours": 296.9,
+  "wall_hours": 483.67
  },
  "b": {
-  "closure": "2027-01-19T15:12:00Z",
-  "critical_path_hours": 314.03,
+  "closure": "2027-01-22T13:21:00Z",
+  "critical_path_hours": 339.95,
   "dropped": [
    "R13-STAMP-ROUND-MAJOR"
   ],
-  "wall_hours": 393.2
+  "wall_hours": 463.35
  },
  "floor_cost": {
   "critical_path_hours": 20.31,
@@ -30,9 +30,14 @@
    "R13-CARD-HOUSE": 0.0,
    "R13-CHECKS-SAY-RED": 0.0,
    "R13-CLOSEOUT-CLEANUP": 0.0,
+   "R13-COMFORT-MONEY": 0.0,
    "R13-COP-LEARNER": 0.0,
-   "R13-EMITTER-KNOWN": 0.0,
    "R13-FINDER-RECORDS": 0.0,
+   "R13-FIX-BLOCK-FLOOR": 0.0,
+   "R13-FIX-FREQ-SPLIT": 0.0,
+   "R13-FIX-LOOP-READING": 0.0,
+   "R13-FIX-STORE-SAVE": 0.0,
+   "R13-FIX-TIBBER-HOME": 0.0,
    "R13-FIX-TWO-FLOOR-VALVE": 0.0,
    "R13-GATE-no-admin": 0.0,
    "R13-GATE-one-door": 0.0,
@@ -90,7 +95,7 @@
    "stamp_unit": "batches"
   },
   "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176",
-  "roster_blob": "2e26baea2606559a5e556bdf2567280a3f7f3d0c",
+  "roster_blob": "ea8100bb23e8037705a33a34a691025fec6b989f",
   "roster_path": "dev/audit/rounds/round13/PLAN/roster/wave-r13-groups.json",
   "start": "2027-01-03T06:00:00Z"
  },
@@ -108,11 +113,17 @@
   "R13-CARD-HELPERS",
   "R13-CARD-HOUSE",
   "R13-CARD-HOUSE-ZONES",
+  "R13-COMFORT-MONEY",
   "R13-COP-LEARNER",
   "R13-DAY-RECORD",
   "R13-EMITTER-KNOWN",
   "R13-FAMILY-VIEW",
   "R13-FIRST-HOUR",
+  "R13-FIX-BLOCK-FLOOR",
+  "R13-FIX-FREQ-SPLIT",
+  "R13-FIX-LOOP-READING",
+  "R13-FIX-STORE-SAVE",
+  "R13-FIX-TIBBER-HOME",
   "R13-FIX-TWO-FLOOR-VALVE",
   "R13-HA-DEPS",
   "R13-HA-RULES",
@@ -130,6 +141,7 @@
   "R13-MESSAGE-PATH",
   "R13-NUMBER-DOOR",
   "R13-NZONE-ACTUATION",
+  "R13-NZONE-BARE-FORM",
   "R13-NZONE-BARE-VALVES",
   "R13-NZONE-FORM",
   "R13-NZONE-PUBLISH",

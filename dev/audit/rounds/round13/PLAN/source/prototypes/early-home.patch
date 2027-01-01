@@ -1,0 +1,12 @@
+--- custom_components/heatpump_optimizer/price_model.py
++++ custom_components/heatpump_optimizer/price_model.py
+@@ -859,6 +859,9 @@
+         return PriceFailure("No homes found in Tibber data", NO_HOMES)
+     subscription = homes[0].get("currentSubscription")
+     if not subscription:
++        held = [s for home in homes[1:] if isinstance(home, dict) and (s := home.get("currentSubscription"))]
++        subscription = held[0] if len(held) == 1 else None
++    if not subscription:
+         # The API answered and the account holds no contract: a successful
+         # fetch of nothing, not an API error (pinned in tests/features.py).
+         return []

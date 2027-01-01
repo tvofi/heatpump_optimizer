@@ -108,7 +108,7 @@ One owner each, and a test that compares the other side or a reader that takes t
 | house learning | one declaration per learner, one judge of a room reading, one fit | R13-SEAM-LEARN-EVIDENCE, R13-SENSOR-PLACEMENT, R13-SYSID-ONE-FIT | none found |
 | pump behaviour | one running threshold; time taken from drift, not through accuracy | R13-LEARNER-LAWS | none found |
 | pump duty | one door, one pass, the power loop in its own module | R13-SEAM-WRITE-DOOR, R13-SEAM-STEP-PASS, R13-SEAM-POWER-LOOP | none: splitting pump_arbiter further deletes nothing, refused |
-| other writes | one hold ledger in place of five tables | R13-SEAM-HOLD-LEDGER, read by room control and R13-NZONE-BARE-VALVES | none found |
+| other writes | one hold ledger in place of eight tables | R13-SEAM-HOLD-LEDGER, read by room control and R13-NZONE-BARE-VALVES | none found |
 | overrides | one timed wish; a pin that answers for itself | R13-TIMED-WISH, R13-SEAM-PINS, R13-PAUSE | the manual plan's own expiry moves to the wish in round 14: it survives a restart today |
 | install services | a store that asks for its document; notices that end | R13-SEAM-LIFECYCLE, R13-SEAM-NOTICES | none: learners registering their own store domain would lose the safety check the closed list is, refused |
 | evidence | one loader of a home's download | R13-REPLAY-HOME | none found |

@@ -17,7 +17,7 @@ n = collections.Counter()
 for t in plan["triage"]:
     v = reg[t["id"]]
     if v["verdict"] in ("verified", "weakened") and v["stop_rule_class"] == "bug":
-        n["product" if roster[t["group"]]["class"] == "production" else "process", v["severity"]] += 1
+        n["product" if roster[t["group"]]["class"] in ("production", "product") else "process", v["severity"]] += 1
 for side in ("product", "process"):
     print(side, {s: n[side, s] for s in ("critical", "high", "medium", "low")})
 m = collections.Counter()

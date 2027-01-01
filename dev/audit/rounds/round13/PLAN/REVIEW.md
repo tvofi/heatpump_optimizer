@@ -1,6 +1,6 @@
 # The plan review, and the answers
 
-First round: `Plan review: revise` on `b34cfb8d19a` (revision 2), read at `11713ad3fa2f`. Four points and seven notes. All are answered in revision 3, which also carries the owner's answers of 1 January. A second round reads the difference from `b34cfb8d19a`.
+First round: `Plan review: revise` on `b34cfb8d19a` (revision 2), read at `11713ad3fa2f`. Four points and seven notes. All are answered in revision 3, which also carries the owner's answers of 1 January. The second round is at the end.
 
 ## Points
 
@@ -30,3 +30,22 @@ First round: `Plan review: revise` on `b34cfb8d19a` (revision 2), read at `11713
 - The kernel: 57 golden scenarios identical, 992 setup houses over 24 steps and 2,232 steady states equal to the last bit.
 - The eight prototypes together: +25.18. Without the estimate for repeated rows (+0.98), which has no prototype, the plan's sum is +25.2.
 - What one week's allowance buys moves the closing date more than anything else: a quarter less costs about three days.
+
+# Second round
+
+`Plan review: revise` on `0d6f1f53a05`, read at `ac9ca29f5f7e`. Round 1's points are met but for N1. There is no third round: the four points go to the owner with the plan.
+
+| # | point | cure |
+|---|---|---|
+| S1 | Control of bare valves waited for the form only in prose, and the file order said the opposite | R13-NZONE-BARE-FORM, a small group after R13-NZONE-BARE-VALVES and R13-NZONE-FORM, holds the test, the warning, its acceptance and the switch. The writer refuses a valve without a stored acceptance, with a check; both briefs say so. The first group no longer edits the form, the texts or the card |
+| S2 | The step pass needs the hold ledger for D12-s1-01 | the edge is back, and the brief names the hand-back |
+| S3 | Two orders for the quick solve and the objective | R13-QUICK-SOLVE first, in both briefs, as in HOT-FILES.md. Nothing in the code asks for the other order: both rewrite the same descents. An order, not an edge |
+| S4 | The what-if page's date was from before the split | PLAN.md, section 6: about 15 January, in v12.2, and no claim that it comes days earlier |
+
+| note | answer |
+|---|---|
+| N2, rest | VIEWS.md says eight tables |
+| M1 | taken. The options menu is for administrators; the others read the page through the action and a tab on the card, the last step of R13-HELP-PAGE. `services.py`, `coordinator.py` and the card are now among its files |
+| M2 | taken: the feedback row is added to the drawn states before the drift is claimed |
+| M3 | taken: the edge on R13-HONEST-SAVING |
+| M4 | no change |
