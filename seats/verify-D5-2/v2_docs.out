@@ -1,0 +1,50 @@
+   entity names: ['Slab Temperature (Estimated)', 'Slab Temperature, Upper Floor (Estimated)', 'Upper Floor Temperature']
+01a	holds	'Eight more exist': entities the sentence names, matched to the translated names	8
+01b	CONTRADICTED	'one sensor is set as both' notice: a live issue key return_sensor_shared	False
+01c	CONTRADICTED	'a few writes a day': default cap and range	(12, (0, 48))
+01d	CONTRADICTED	'the one field ... will not proceed without': Required calls on the price source's page	1
+02a	CONTRADICTED	review form submitted unchanged 'writes nothing'	{'wind_sensitivity': 0.05, 'heated_area': 180.0}
+02b	CONTRADICTED	Set-up check is 'read-only': config-entry writes its steps can make	1
+02c	CONTRADICTED	'toward 35 C when no return sensor': inlet a buffer probe alone gives	['buffer_tank_temp_entity', 'floor_return_temp_entity', 'valve_outlet_temp_entity']
+02d	CONTRADICTED	'at least 5 K below the ceiling' with the lift option at 10 K and at 2 K	[10.0, 2.0, 5.0]
+02e	CONTRADICTED	an experiment 'gets the fallback row' (None)	return _experiment_duty(inp, experiment)
+02f	CONTRADICTED	turning off: 'not even the fallback row': calls of the mode-off hook / of the release	(True, True)
+02g	CONTRADICTED	'uses the rooms only with the setting below': level with [no indoor, indoor 20.5], lift unset, rooms 15-17, held 22	[16.0, 20.5]
+02h	CONTRADICTED	switch names the second source adds	['Second Heat Source Manual Control', 'Second Heat Source']
+02i	CONTRADICTED	'value x VAT': the multiplier at 0 / 0.5	[1.0, 0.5]
+02j	CONTRADICTED	'if nothing is found, nothing is written at all': saving calls in the refusal	1
+02k	CONTRADICTED	on/off pump, minimum 4 kW: the ceiling without / with the run floor the caller passes for it	[3.5999999999999996, 4.0]
+02l	CONTRADICTED	'on every layout the heat pump also feeds the hot water tank directly': source on a one-store plant	['"combi" if p.one_store else "tank"']
+04a	CONTRADICTED	'perturbed by one kWh'	0.05
+04b	CONTRADICTED	external clamp 'without draw relief': q_draw in the allowance	1
+04c	CONTRADICTED	draw quantiles 'weekdays and weekends separately': day-type names in the store	0
+04d	holds	hot top over cold bottom ends the window: bulk surplus K at top 50 / bottom 15 / pump tank 35, and at 70 / 30 / 35	(-4.5, 13.0)
+04e	CONTRADICTED	'calibrated by the data's own noise': the slab fit's prior width	(0.1, True)
+04f	CONTRADICTED	open window 'eases the heating target': the key lowered	['unwidened_min_temp', 'min_temp']
+04g	CONTRADICTED	'the two tanks cost the same ... on every plant': COP gap at one 50 C water	[('none', False, 0.768), ('none', True, 1.066), ('manual', False, 0.768), ('manual', True, 1.066)]
+04h	CONTRADICTED	lower zone 'carried forward by the model': value each cycle without a sensor	['lower_floor.value', 'state.room_temperature']
+04i	holds	buffer rate learned 'only when a buffer sensor is configured' (a necessary condition): learners of it that read no buffer temperature	[]
+04j	CONTRADICTED	'degrades to the two-column form': fits production can reach with a declared plant	(['identify_slab', 'identify'], False)
+04k	CONTRADICTED	'All three detectors share one CUSUM'	2
+04l	CONTRADICTED	'once that is established': price after k=1,2,3 stops, not latched	[(1, 0.167, False), (2, 0.286, False), (3, 0.375, False)]
+04m	CONTRADICTED	'counts realised starts from the power meter': source with both configured	sensor.freq
+04n	CONTRADICTED	'measured only where both sides are meters': a COP sensor and no meters	True
+04o	CONTRADICTED	'monthly' fuse advisor	7
+04p	CONTRADICTED	ThermalModel._zone_loss exists	False
+04q	CONTRADICTED	switching off inside a window 'undoes nothing': the release returns the silent switch	True
+04r	CONTRADICTED	meter/estimate setting does not change what learners train on	['measured_heat', 'metered']
+04s	CONTRADICTED	'cost accounting against a real meter': modules reading the energy meter	['config_flow.py', 'const.py', 'coordinator.py', 'setup_slots.py', 'thermal_model.py']
+04t	CONTRADICTED	'fits the first-order response': masses the production fit holds	True
+04u	CONTRADICTED	table: draw quantiles 'Weekday/weekend split'	0
+04v	CONTRADICTED	'Everything below is built on those codes': reason codes read by the battery figures	0
+04w	CONTRADICTED	unavailable mode entity 'changes nothing': freeze at 10 min and long after	['pump_cooling', None]
+04x	CONTRADICTED	'no lower bound tighter than moves toward the truth'	['0.05']
+05a	CONTRADICTED	Quick setup 'second page of the first group'	3
+05b	CONTRADICTED	the device page 'continues to the menu' on every path	['async_step_quick_setup', 'async_step_finish_setup']
+05c	CONTRADICTED	the device page 'continues to the menu' on every path	['async_step_quick_setup', 'async_step_finish_setup']
+68	CONTRADICTED	'each ... through a Home Assistant entity or service': HTTP requests in production	[('open_meteo.py', 1), ('price_model.py', 1)]
+RESULT D5-s2-01 contradicted=3 holds=1 undecided=0 of 4
+RESULT D5-s2-02 contradicted=12 holds=0 undecided=0 of 12
+RESULT D5-s2-04 contradicted=22 holds=2 undecided=0 of 24
+RESULT D5-s2-05 contradicted=3 holds=0 undecided=0 of 3
+RESULT D5-s2-68 contradicted=1 holds=0 undecided=0 of 1

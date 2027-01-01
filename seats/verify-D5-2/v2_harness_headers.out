@@ -1,0 +1,107 @@
+15	CONTRADICTED	sweep runs three times	4
+16	CONTRADICTED	killed by 'a zone other than UTC': zones a mutant run reads, and whether the verdict excludes UTC	(('UTC', 'America/New_York', 'Asia/Tokyo', 'Europe/Stockholm'), False)
+17	CONTRADICTED	refuses with exit 2: rc of sys.exit(<str>) as the refusal spells it	1
+18	CONTRADICTED	one strace over the lane: 'exec /usr/bin/strace' sits inside a per-step loop	['For']
+19	CONTRADICTED	exit 0 always: rc with no argument	2
+20	CONTRADICTED	re-solve redraws the hot water: kW columns _step returns into levels[j]	[2]
+21	CONTRADICTED	prepr.sh:4192 is the slot-less take	_d = pathlib.Path("dev/audit/rounds/round4/D6")
+22	CONTRADICTED	last printed line times reference_day	print('ERRORS', len(allrows) - len(ok), [(r['hour'], r['ask'
+23	CONTRADICTED	'count under that live owner's stage': a literal label instead of a stage; is 'live' a stage?	(True, False)
+24	CONTRADICTED	payload carrying only dhw_schedule	[['dhw_schedule', 'horizon']]
+25	CONTRADICTED	the caller passes no with:	[('governance', ['base', 'light', 'machinery', 'selftests', 'stand_down'], False)]
+26	CONTRADICTED	three plants	['1', '2', '3', '4']
+27	CONTRADICTED	four arms	['arm_flow_window', 'arm_draw_window', 'arm_buffer_window', 'arm_cop_window', 'arm_cusum', 'arm_latch', 'arm_learners']
+28	CONTRADICTED	four parts: numbered in the docstring / called by main	(3, ['partload', 'burst', 'solves'])
+29	CONTRADICTED	--identity: every RESULT count reads 0	{'equiv_cells': '40', 'equiv_differs': '0', 'equiv_config_differs': '0', 'equiv_ties': '7', 'equiv_sign_only': '0', 'equiv_control_differs': '0', 'equiv_control_untied': '0', 'equiv_positive_differs': '0'}
+30	CONTRADICTED	draw 5 min after the last heated sample: gap in minutes at a 5-min sample, charge 07:30 for 10	10
+31	CONTRADICTED	'unsupported ... judges raw set-point': the judged value's expression	SETPOINT_C if STEP_C is None else math.floor(SETPOINT_C / STEP_C + 1e-09) * STEP_C
+32	CONTRADICTED	'each attempt whose every stale job was really success': labels it prints	['FALSE', 'TRUE-RED']
+33	holds	'-> n-1 (when >= 0)', subject n-1: does the code emit n-1 exactly when n-1 >= 0, for n = 0..3	[(0, False, False), (1, True, True), (2, True, True), (3, True, True)]
+33	CONTRADICTED	'each mutant runs app_approve.sh --self-test': the self-test a Python mutant gets	['selftest if t == TARGET else py_selftest']
+34	CONTRADICTED	get_current_action's twelve sites	7
+35	CONTRADICTED	posts for #201: the record issue the code passes	3394
+36	holds	M0 runs every file's --self-test: plan_phases.py has a --self-test of its own?	(False, False)
+37	CONTRADICTED	exit 3 when an anchor is not found once: rc of sys.exit(<str>)	1
+38	CONTRADICTED	fixture built twice	['base', 'head', 'head_noapply']
+39	CONTRADICTED	three mutants retired	2
+40	CONTRADICTED	the #201 line: record issue of record_beat.py	3394
+40	CONTRADICTED	ruleset_cutover -1/-2 'skip' a half: their anchors' occurrences in the instrument	[0, 0]
+41	CONTRADICTED	four event lines	5
+42	CONTRADICTED	each mutant runs both self-tests: mutants (mutr) that run only the replay's	['S1', 'S2']
+44	CONTRADICTED	'side=-1 -- the primitive's default ... (the COP-health watch uses it)': side reading	{'default side': 1, 'default reference_hours': None, 'side=-1 alone leaves reference_hours': None, 'COP-health call': 'Cusum(threshold=COP_HEALTH_THRESHOLD, drift=COP_HEALTH_DRIFT, side=1)'}
+43	CONTRADICTED	every two_zone_* line is 0 when inert: lines that read non-zero on this tree, where the plan arm reads 0	['RESULT two_zone_sysid_steps=None,None,None', 'RESULT two_zone_heavy_sysid_steps=2.605,2.605,2.605', 'RESULT two_zone_plant=[(0.33, 2.26)]']
+45	CONTRADICTED	weekday selector has its own wrap: calls of the shared cyclic_span	1
+46	CONTRADICTED	ends 'at the loop's first solve': ends asked per loop day and averaged	['range(1, LOOP_DAYS + 1)']
+47	CONTRADICTED	rows (time, reading, heating, true_offset_k): width	{3}
+48	CONTRADICTED	five lanes a night	6
+49	CONTRADICTED	one met and one unmet plant per criteria file	{'D10 met': 2, 'D10 unmet': 1, 'D4 met': 1, 'D4 unmet': 1, 'D5 met': 1, 'D5 unmet': 1, 'D9 met': 1, 'D9 unmet': 1}
+50	CONTRADICTED	PC reads +30.00 at scale 1.30: the code's bias there, and what it voids on	(0.0, True)
+51	CONTRADICTED	a `flat` analytical drive: string 'flat' in the code	0
+52	CONTRADICTED	three arms	['arm_plan', 'arm_ledger', 'arm_floor', 'arm_removed']
+53	CONTRADICTED	the command's file exists	False
+54	CONTRADICTED	``off`` stands all day: the rule	['return out >= 0']
+55	CONTRADICTED	an inert stored key refuses the row: raises/exits that read `unread`	[]
+56	CONTRADICTED	the product's own emitter_evidence: a product module / the module imported	(False, ['emitter_evidence_p1'])
+57	CONTRADICTED	returns (conclusion, red step names): indices its caller reads off the row	['1', '3']
+58	CONTRADICTED	every in 30..120 by 15: what the guard lets through	[15, 30, 45, 60, 75, 90, 105, 120]
+59	CONTRADICTED	no line of ThermalModel in the plant: ThermalModel calls inside the plant classes' source	3
+60	CONTRADICTED	every two-zone figure re-solved pinned: two-zone figures taken / re-solved	(3, 2)
+61	CONTRADICTED	rooms B and C at their targets: |reading - target|	{'climate.b': 0.4, 'climate.c': 4.4}
+62	CONTRADICTED	always exits 0: rc pointed at a directory that is no such tree	2
+63	CONTRADICTED	_single_zone_rates exists in production	0
+63	CONTRADICTED	one SCALE line per variant: figure lines printed a variant	11
+64	CONTRADICTED	prints `thermia 1`	Thermia
+65	CONTRADICTED	the figure generator 'needs no closure entry': entries naming it	1
+70	CONTRADICTED	every element but the progress line: SVG elements excluded too	True
+RESULT D5-s2-15 contradicted=1 of 1
+RESULT D5-s2-16 contradicted=1 of 1
+RESULT D5-s2-17 contradicted=1 of 1
+RESULT D5-s2-18 contradicted=1 of 1
+RESULT D5-s2-19 contradicted=1 of 1
+RESULT D5-s2-20 contradicted=1 of 1
+RESULT D5-s2-21 contradicted=1 of 1
+RESULT D5-s2-22 contradicted=1 of 1
+RESULT D5-s2-23 contradicted=1 of 1
+RESULT D5-s2-24 contradicted=1 of 1
+RESULT D5-s2-25 contradicted=1 of 1
+RESULT D5-s2-26 contradicted=1 of 1
+RESULT D5-s2-27 contradicted=1 of 1
+RESULT D5-s2-28 contradicted=1 of 1
+RESULT D5-s2-29 contradicted=1 of 1
+RESULT D5-s2-30 contradicted=1 of 1
+RESULT D5-s2-31 contradicted=1 of 1
+RESULT D5-s2-32 contradicted=1 of 1
+RESULT D5-s2-33 contradicted=1 of 2
+RESULT D5-s2-34 contradicted=1 of 1
+RESULT D5-s2-35 contradicted=1 of 1
+RESULT D5-s2-36 contradicted=0 of 1
+RESULT D5-s2-37 contradicted=1 of 1
+RESULT D5-s2-38 contradicted=1 of 1
+RESULT D5-s2-39 contradicted=1 of 1
+RESULT D5-s2-40 contradicted=2 of 2
+RESULT D5-s2-41 contradicted=1 of 1
+RESULT D5-s2-42 contradicted=1 of 1
+RESULT D5-s2-44 contradicted=1 of 1
+RESULT D5-s2-43 contradicted=1 of 1
+RESULT D5-s2-45 contradicted=1 of 1
+RESULT D5-s2-46 contradicted=1 of 1
+RESULT D5-s2-47 contradicted=1 of 1
+RESULT D5-s2-48 contradicted=1 of 1
+RESULT D5-s2-49 contradicted=1 of 1
+RESULT D5-s2-50 contradicted=1 of 1
+RESULT D5-s2-51 contradicted=1 of 1
+RESULT D5-s2-52 contradicted=1 of 1
+RESULT D5-s2-53 contradicted=1 of 1
+RESULT D5-s2-54 contradicted=1 of 1
+RESULT D5-s2-55 contradicted=1 of 1
+RESULT D5-s2-56 contradicted=1 of 1
+RESULT D5-s2-57 contradicted=1 of 1
+RESULT D5-s2-58 contradicted=1 of 1
+RESULT D5-s2-59 contradicted=1 of 1
+RESULT D5-s2-60 contradicted=1 of 1
+RESULT D5-s2-61 contradicted=1 of 1
+RESULT D5-s2-62 contradicted=1 of 1
+RESULT D5-s2-63 contradicted=2 of 2
+RESULT D5-s2-64 contradicted=1 of 1
+RESULT D5-s2-65 contradicted=1 of 1
+RESULT D5-s2-70 contradicted=1 of 1

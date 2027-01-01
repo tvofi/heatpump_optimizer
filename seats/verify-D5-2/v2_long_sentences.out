@@ -1,0 +1,23 @@
+416 raw 49 stripped 27 hash tokens 6
+619 raw 43 stripped 27 hash tokens 11
+838 raw 41 stripped 39 hash tokens 5
+880 raw 69 stripped 0 hash tokens 23
+2302 raw 47 stripped 28 hash tokens 5
+2683 raw 52 stripped 27 hash tokens 5
+2790 raw 41 stripped 39 hash tokens 5
+3152 raw 86 stripped 40 hash tokens 13
+3436 raw 42 stripped 40 hash tokens 5
+3533 raw 50 stripped 23 hash tokens 12
+3640 raw 65 stripped 25 hash tokens 8
+3836 raw 45 stripped 31 hash tokens 4
+3999 raw 53 stripped 32 hash tokens 9
+4519 raw 45 stripped 30 hash tokens 7
+8664 raw 59 stripped 54 hash tokens 5
+9339 raw 51 stripped 0 hash tokens 17
+still long: [(8664, 54)]
+   8664 54 uniform / tank_in_tank, buffer only -> sole probe stands for store layered, buffer only -> sole probe stands for store uniform / tank_in_tank, both probes, top unavailable -> lower probe refused layered, both probes, top unavailable (null control) -> falls back to lower separate, buffer only (null control) -> buffer is no DHW reading
+control [46, 46]
+RESULT units=476
+RESULT raw=16 units
+RESULT stripped=1 units
+RESULT stripped_loose=1 units

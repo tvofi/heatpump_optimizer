@@ -1,0 +1,44 @@
+3	CONTRADICTED	planning pill 'at most one optimization interval': seconds the bound adds	1800.0
+3	CONTRADICTED	lane label	{lane} lane. Press Enter to add or edit a slot.
+3	CONTRADICTED	heading 'More advice, once turned on' (first mention)	More advice
+3	CONTRADICTED	'only Simulate, Save and Apply reach Home Assistant': timer that calls run()	['400']
+3	CONTRADICTED	pressed pill reads Starting...: element carrying the text	[('span', 'boost-note')]
+3	CONTRADICTED	zoom-out stops at the plan's extent (48 h) 'rather than the configured width': max span at width 24 h / 72 h	[24, 48]
+3	CONTRADICTED	a wood change 'adds nothing to this figure': the figure without / with 5 kr of wood	[-30.4, 121.6]
+3	CONTRADICTED	heading (second mention)	More advice
+3	CONTRADICTED	'the card computes no figure of its own': the peak it computes and prints	(True, True)
+3	CONTRADICTED	'everything clickable is a real button': non-button elements given role=button	{'rect': 3}
+3	CONTRADICTED	'the id you configured, if that entity exists': tests beside existence	['isPlanEntityForKind']
+6	CONTRADICTED	'every case's null control is the first row': null-control rows in that table	['null control: a live Cooling select is written Heating', 'null control: the same last good Cooling with the select readable: the write']
+6	CONTRADICTED	minute 17 on _SA_T0	06:17
+6	CONTRADICTED	'5 K colder than the top'	2.0
+7	CONTRADICTED	'the last arg defaults': argument count the callee sees for `run c o/r 7`	2
+8	CONTRADICTED	stub gh answers 'only the open-pull-request query': case patterns	['api repos/o/r/pulls?head=o%3Afix%2Fstub-x&state=open', 'auth token']
+9	CONTRADICTED	'the four drivers': drivers mutant_preds reads off governance.yml	6
+9	CONTRADICTED	'every one but agreement's and GRADER_EXEMPT's': filters in grader_runs	['AGREEMENT_RUNS', 'GRADER_EXEMPT', 'GRADER_EXEMPT_PROGS']
+10	CONTRADICTED	'skips only when EVERY file is INERT': python leg on one .py outside the package	skip
+10	CONTRADICTED	codeql.yml's `scope` job	['analyze']
+11	CONTRADICTED	exit 0 always: rc on a malformed --diff	1
+12	CONTRADICTED	'each body produced by the writer itself': the carry text copied as a literal / in its writer	[1, 5]
+13	CONTRADICTED	fix-review.md's `Before step 1:` line	0
+14	CONTRADICTED	pr-contract runs `preflight.sh ... || true`	[]
+14	CONTRADICTED	7c 'runs after 7b': line of the read / of step 7b	(5096, 5640)
+14	CONTRADICTED	'no step from 3 to 3h runs a program in the foreground': functions called in $() there that start one	['privacy_line', 'hazard_line', 'inline_walk_line']
+36	holds	M0 runs every file's own --self-test: {file: (run for M0, output lines its --self-test prints)}	{'PAGE': (True, 7), 'PLAN': (True, 434), 'STATE': (True, 211), 'PHASES': (False, 0)}
+66	CONTRADICTED	draws the plan calls idle and the card's hover leaves unexplained	[0.06, 0.07, 0.08, 0.09, 0.1]
+67	holds	units with a sentence over 40 words	{'over 40, split at . ! ?': 0, 'also split at ;': 0, 'blocks': 941}
+69	CONTRADICTED	'each names the mutant it kills': arms after the comment / labels or comments there naming one	(14, 0)
+RESULT D5-s2-03 contradicted=11 of 11
+RESULT D5-s2-06 contradicted=3 of 3
+RESULT D5-s2-07 contradicted=1 of 1
+RESULT D5-s2-08 contradicted=1 of 1
+RESULT D5-s2-09 contradicted=2 of 2
+RESULT D5-s2-10 contradicted=2 of 2
+RESULT D5-s2-11 contradicted=1 of 1
+RESULT D5-s2-12 contradicted=1 of 1
+RESULT D5-s2-13 contradicted=1 of 1
+RESULT D5-s2-14 contradicted=3 of 3
+RESULT D5-s2-36 contradicted=0 of 1
+RESULT D5-s2-66 contradicted=1 of 1
+RESULT D5-s2-67 contradicted=0 of 1
+RESULT D5-s2-69 contradicted=1 of 1

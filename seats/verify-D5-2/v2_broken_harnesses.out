@@ -1,0 +1,12 @@
+mode_legs.py	1	True	AttributeError: 'types.SimpleNamespace' object has no attribute 'dhw_tank_setpoint'. Did you mean: 'dhw_setpoint'?
+r10_archscore_any_spellings.py	1	False	payload.py moved: EnergyTotals or its typing import is not where this harness reads it
+r10_night_folds_learners.py	1	True	AttributeError: 'HeatPumpOptimizerCoordinator' object has no attribute '_async_learn_lower_floor_loss'
+r10_open_driver_mutants.py	2	False	ABORT M-launch: pattern occurs 0 times
+r11_toolchain_mutants.py	2	False	ABORT M-paths: pattern occurs 0 times
+start_counter_edges.py	1	True	AttributeError: property '_current_action' of 'HeatPumpOptimizerCoordinator' object has no setter
+ux10_flow_into_model.py	1	True	AssertionError: ('m_precedence', 'custom_components/heatpump_optimizer/flow_meter.py', 0)
+r10_house_grade.py	0	False	RESULT drivers_max_gap=0.0
+RESULT broken=7 of 7
+RESULT tracebacks=4
+RESULT control_rc=0
+RESULT load1=1.26
