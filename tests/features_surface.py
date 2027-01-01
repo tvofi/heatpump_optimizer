@@ -15752,8 +15752,8 @@ import re as _ar_re  # noqa: E402
 R.section("R13-ASSISTANT-REMOVAL: a home that used the assistants updates")
 _AR_GONE = ("export_tuning_brief", "suggest_settings")
 _ar_stored = {
+    **_ad_base,
     **_ze_base,
-    _ze_c.CONF_TIBBER_TOKEN: "t",
     _ze_c.CONF_BUFFER_TANK_VOLUME: 200.0,
     _ze_c.CONF_DHW_DAILY_CONSUMPTION: 180.0,
     _ze_c.CONF_DHW_COOLING_RATE: 0.35,
@@ -15764,6 +15764,7 @@ _ar_stored = {
 
 async def _ar_update() -> None:
     hass = FakeHass()
+    _ad_seed(hass)
     entry = FakeEntry(data=dict(_ar_stored), options={_ze_c.CONF_COMFORT_WEIGHT: 7.5}, entry_id="ar")
     before = _ad_state(entry)
     migrated = await _fl_integ.async_migrate_entry(hass, entry)
