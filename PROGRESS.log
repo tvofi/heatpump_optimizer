@@ -2,3 +2,4 @@
 1798778585 HB alive
 1798778585 HB load 1.98
 1798778712 HB REPLY verify-D6-3: claimcheck.py needs --repo <git repo with history to 9b111749>; the baseline tree is no git repo. Finding D6-s7-14 (and mismatch rows in 02,05,06,08) rest on git history. May I point --repo at the session clone for the harness only, or is history off limits? Working on tree-only checks meanwhile.
+1798778888 HB load 1.27
