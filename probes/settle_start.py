@@ -3,7 +3,7 @@
 judged by the pump's own start condition (`drop_unstartable`) on its own tank.
 
   PYTHONPATH=tests:tests/hastub python3 settle_start.py            two houses, step by step
-  PYTHONPATH=tests:tests/hastub python3 settle_start.py 200 1      a random survey: seconds, seed
+  PYTHONPATH=tests:tests/hastub python3 settle_start.py 200 1      a random survey: seconds, seed, and the most houses drawn (one seed draws one list of houses)
 
 Run from the root of a tree that holds dev/audit/harnesses/r13_hot_water_step.py.
 """
@@ -77,9 +77,9 @@ def told(h, seed, hyst, running, tank, steps=False):
                   f" starts under {rule.start_below[i]:.2f}, need at its end {rule.need[i]:.2f}")
 
 
-def survey(seconds, seed):
+def survey(seconds, seed, most=10**9):
     rng, began, rows = random.Random(seed), time.time(), []
-    while time.time() - began < seconds:
+    while time.time() - began < seconds and len(rows) < most:
         h = hs.house(rng.choice(tuple(hs.STORES)), rng.random() < 0.5, rng.choice((150.0, 200.0, 250.0, 300.0)), rng.choice((0.1, 0.15, 0.22)),
                      rng.choice((2.0, 2.5, 3.0, 4.0, 6.0)), rng.choice((None, None, 55.0, 60.0)), rng.choice((-12.0, -2.0, 4.0, 12.0)),
                      since_h=rng.choice((24.0, 24.0, 160.0, 200.0)))
@@ -94,8 +94,15 @@ def survey(seconds, seed):
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        survey(float(sys.argv[1]), int(sys.argv[2]))
+        survey(float(sys.argv[1]), int(sys.argv[2]), *map(int, sys.argv[3:]))
     else:
         told(hs.house("layered", True, 150.0, 0.1, 3.0, None, 4.0, since_h=24.0), 10, 8.0, True, 44.0, steps=True)
         told(hs.house("layered", True, 150.0, 0.15, 4.0, None, 12.0, since_h=200.0), 21, 7.0, False, 50.0)
         told(hs.house("own", False, 250.0, 0.1, 4.0, 55.0, 4.0, since_h=160.0), 23, 2.0, True, 44.0)
+        # the six worst of `settle_start.py 240 2` at f9d019d902f
+        told(hs.house("layered", False, 150.0, 0.15, 2.5, 60.0, 12.0, since_h=24.0), 18, 7.0, False, 46.0)
+        told(hs.house("layered", True, 150.0, 0.15, 2.0, 60.0, 12.0, since_h=24.0), 21, 5.0, False, 50.0)
+        told(hs.house("layered", True, 150.0, 0.1, 2.0, 55.0, 4.0, since_h=24.0), 2, 8.0, True, 50.0)
+        told(hs.house("tank_in_tank", False, 200.0, 0.22, 2.5, 55.0, -12.0, since_h=200.0), 26, 4.0, False, 42.0)
+        told(hs.house("tank_in_tank", False, 150.0, 0.1, 4.0, None, 4.0, since_h=200.0), 14, 10.0, True, 38.0)
+        told(hs.house("layered", True, 250.0, 0.22, 2.0, 60.0, -12.0, since_h=200.0), 28, 5.0, True, 44.0)
