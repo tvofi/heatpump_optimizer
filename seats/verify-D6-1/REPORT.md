@@ -191,9 +191,9 @@ Not run: `release_prs.py`, `release_entry_version.py` (need the repository histo
 How: helpers found each sentence and the code that decides it; I judged each row on those lines. Rows: `draw-s1.tsv`, `draw-s2.tsv`.
 
 - **D6-s1: 0 of 30 false; 6 of 30 not decidable here.** The six are release notes that only the repository history decides, which I did not open: 8f1c8e6fbb, 4ec5d38ab9.8, 3cd6b0a13e, 1ce6fe35ce, 091f3ab3ff, 9e7c2b505b.6. So the rate is 0 of the 24 I could decide.
-- **D6-s2: 0 of 30 false in the ordinary case; 1 of 30 false in a corner; 1 of 30 not confirmed here.**
+- **D6-s2: 0 of 30 false in the ordinary case; 1 of 30 false in a corner.**
   - Corner: strings.json#31b0cbba89, "It is placed in the cheapest hour before each deadline". Where the tank cannot reach the temperature before the deadline, or off windows cover the whole stretch, `dhw_planner.py` (505-528) and `dhw_charges.py` (226-240) place it after the deadline or at the first step. By the measure this finder used for other sentences it would count as false.
-  - Not confirmed: pages.json#16a6f3ae6a, a page digest. I started `tests/card_browser.mjs`; its outcome is not in yet.
+  - pages.json#16a6f3ae6a, a page digest, was re-run: `HPO_PAGES_OUT=<dir> node tests/card_browser.mjs` passed, and the live page gives the same value (tile-light and tile-dark).
 
 ## Leads (not findings)
 
