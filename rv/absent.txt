@@ -5,3 +5,8 @@ weekdays 8-17 at 21, home 21, healthy                alarms 3 in 3 of 100
 weekdays 8-17 at 21, home 21, dead pump              found 100, h median/90%/max 10.8/53.7/74.7
 weekdays 8-17 at 18, home 21, healthy                alarms 0 in 0 of 100
 weekdays 8-17 at 18, home 21, dead pump              found 100, h median/90%/max 18.3/90.7/115.8
+weekdays 8-17 at 16, home 21, healthy                alarms 0 in 0 of 100
+weekdays 8-17 at 16, home 21, dead pump              found 100, h median/90%/max 23.6/121.2/170.2
+10 days at 15, back to 21, dead at return, 0 K milder found 100, h median/90%/max 13.0/69.6/100.0
+10 days at 15, back to 21, dead at return, 8 K milder found 100, h median/90%/max 23.6/120.6/124.3
+10 days at 15, back to 21, dead at return, 12 K milder found 100, h median/90%/max 41.2/124.2/124.3

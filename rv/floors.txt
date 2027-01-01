@@ -20,3 +20,5 @@ economy, night offset 1      dead pump floor=payload  found 100, h median/90%/ma
 economy, night offset 1      dead pump floor=held     found 100, h median/90%/max 14.6/75.9/101.7
 holiday dates at 16          healthy   floor=payload  alarms   81 in  80 of 100 houses
 holiday dates at 16          healthy   floor=held     alarms    1 in   1 of 100 houses
+holiday dates at 16          dead pump floor=payload  found 100, h median/90%/max 11.0/54.5/77.0
+holiday dates at 16          dead pump floor=held     found 100, h median/90%/max 12.4/62.9/86.3
