@@ -84,7 +84,7 @@ _unread_text says nothing is saved over the stored file until a restart reads it
 - nb.json on the comfort weight at 5, 10 and 20 holds. mean drift falls at each step in all six cells; floor heating at 0 C: 0.338/0.195/0.118 K. `PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/decide.py`
 - nb.json on the priced floor holds. prices times 1 to 1000: no planned step under the daytime floor. `PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/decide.py`
 - Every label key of nb.json exists in production, with en.json's figures and placeholders. label_mismatch=0. `PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/ledger.py dev/audit/rounds/round13/D6/s11/evidence/units.txt`
-- The production line each confirmed claim rests on is in the named file. anchor_gone=0, true=3754. `PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/ledger.py dev/audit/rounds/round13/D6/s11/evidence/units.txt`
+- The production line each confirmed claim rests on is in the named file. anchor_gone=0, true=3768. `PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/ledger.py dev/audit/rounds/round13/D6/s11/evidence/units.txt`
 
 ## Harnesses
 
@@ -95,25 +95,21 @@ _unread_text says nothing is saved over the stored file until a restart reads it
 
 ## Not finished
 
-- D6.M2: 1 unit(s) (a6be9167a0): typical houses: the default masses split otherwise than the presets for any one area, and no measured house is in the tree.
+- D6.M2: 1 unit(s) (a6be9167a0): typical houses: decide.py finds no floor-heated preset within a factor 2 of all four defaults (best 2.08), and no measured house is in the tree to say which is typical.
 - D6.M2: 3 unit(s) (521bff42d1, 521bff42d1.1, 521bff42d1.2): searched; tables give 0.37 to 0.6 for triple glazing by coating and standard.
 - D6.M2: 3 unit(s) (2d08c3ffe4, 2d08c3ffe4.1, 2d08c3ffe4.2): a real thermometer against a real forecast: neither is here.
 - D6.M2: 3 unit(s) (7e8dffb984, 7e8dffb984.1, 7e8dffb984.2): what weather integrations publish: searched, the attribute lists were not in the results.
-- D6.M2: 13 unit(s) (55388a2c8a, 0c1c4f99c4, c45a8ee2c1, 55388a2c8a.1, 0c1c4f99c4.1, c45a8ee2c1.1): the behaviour of a real pump, its cloud or its registers: no unit is here.
-- D6.M2: 1 unit(s) (f831826449): whether a fuse blows also depends on the loads the guard does not control.
+- D6.M2: 6 unit(s) (0c1c4f99c4, 0c1c4f99c4.1, 8c0f2da680, 0c1c4f99c4.2, 8c0f2da680.1, 41f01d84d9): the behaviour of a real pump, its cloud or its registers: no unit is here.
 - D6.M2: 6 unit(s) (2b88235e0f, 180637950c, 4fedb440d1, 179deac3ac, bcb0b628ad, 84e827b9e0): the behaviour of a Luxtronik or similar controller: searched, its interface document was not found, and no unit is here.
 - D6.M2: 2 unit(s) (73cca4caa9, 73cca4caa9.1): makers' limits: searched; they name 60, 65 or 70 C by water hardness, so the one figure is neither confirmed nor refuted.
 - D6.M2: 6 unit(s) (7a088fda1e, 777adc5251, 573b22b304, ec9c3eefd6, f196d554fb, 0c1c339918): a count of Swedish grid tariffs: searched; the companies differ, the duty to have one was withdrawn in 2026, and no source counts them.
 - D6.M2: 1 unit(s) (a111f3591d): true only while the user's own export price is under the price of bought power.
 - D6.M2: 1 unit(s) (92f411bc73): a ranking of every saving a heating system can make: no data for it in the tree.
-- D6.M2: 1 unit(s) (f589dc6e10): the plumbing of the user's own house.
 - D6.M2: 1 unit(s) (68a47f18a6): a share of Swedish houses: searched, no statistic found.
-- D6.M2: 6 unit(s) (601050f97d, 32adb30782, 32adb30782.1, 601050f97d.1, 24950421a3, d36ae2de77): a statement about pumps, tanks or stoves in general: the code acts on it and holds nothing that tests it.
+- D6.M2: 5 unit(s) (601050f97d, 32adb30782, 32adb30782.1, 601050f97d.1, 24950421a3): a statement about pumps, tanks or stoves in general: the code acts on it and holds nothing that tests it.
 - D6.M2: 2 unit(s) (b2f4048ba1, b2f4048ba1.1): a share of heat curves: searched, no source gives one.
 - D6.M2: 2 unit(s) (7c92c009df, 7c92c009df.1): fee levels in countries outside the tree's table, which holds two Swedish products.
-- D6.M2: 1 unit(s) (9a22703895): needs a solve cut short by the 30-minute limit: whole solves end in under a second here.
-- D6.M2: 3 unit(s) (45c756b35d, 45c756b35d.1, 7b8b594c5d): how a real tank and pump behave in hard cold: no measured plant is in the tree.
-- D6.M2: 1 unit(s) (d4402c054a): a statement on the user's own pump and tank.
+- D6.M2: 1 unit(s) (59835a215a): how many pumps do this: searched, the makers' manuals found do not say it outright.
 - D6.M2: How far the true rows reach: helpers chose the deciding line of most of them and ledger.py confirms that it is there, which is not a run of the behaviour. I re-read 70 drawn at random: none was wrong, and in about 15 the line decides only part of the sentence.
 - D6.M1: Handed-over items outside this seat's cells were not measured: they belong to the seats that hold those files.
 

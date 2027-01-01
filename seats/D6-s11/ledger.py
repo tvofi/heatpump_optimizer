@@ -53,7 +53,11 @@ TRUE = {"958.1": "probes.py curve_creeps_over_six_tenths: largest fall in 7 days
         "1011.1": "the page is reached through 'Varmesystem og bygning'", "1266.0": "signature needs legionella > setpoint", "1592.0": "emitters.py heat_shares: the figure is the upper floor's share", "1266.2": "issue raised only for that pair"}
 DEC, WEB = "decide.py (evidence/decide.txt)", "web search, 2027-01-01"
 #: sid -> (command, result): settled by a run, a release's code or a source read for it
-SETTLED = {"49.2": (DEC, "prices times 1000: no step under the floor"), "98.2": (DEC, "mean drift at 5/10/20 falls in all six cells, e.g. 0.338/0.195/0.118 K"),
+SETTLED = {"1223.1": (DEC, "plans cut to the least work: all 96 steps, the same room and tank minima, 0.9 to 1.4 % dearer"), "1338.3": (DEC, "1 kW of unmeasured heat: the 6 h fall is 0.78 K, not 1.75, so the loss reads smaller"),
+ "1254.2": (DEC, "time to 58 C is 45 minutes without a draw and longer with one"),
+ **{k: (DEC, "the default pump makes 5.2 kW at -25 C against 6.9 kW of loss, and 16.6 against 2.4 at +5 C") for k in ("1244.4", "1246.4")},
+ "878.3": ("by definition", "a pump that feeds the loops directly has one circuit, so one return"), "189.3": (WEB, "developers.home-assistant.io entity-unavailable rule: a failed update makes the entities unavailable"),
+ "188.2": (WEB, "trane.com and Canadian patent 1135968: defrost sends hot refrigerant to the outdoor coil and takes heat from indoors"), "49.2": (DEC, "prices times 1000: no step under the floor"), "98.2": (DEC, "mean drift at 5/10/20 falls in all six cells, e.g. 0.338/0.195/0.118 K"),
  "93.1": (DEC, "0.25 * 20 = 5.0 kW"), "708.3": (DEC, "19 a day is 6935 a year, 20 is 7300, against 7000"), "1576.1": (DEC, "6 h at -5 C: 2.89 K lost at 5 kWh/C, 1.25 K at 15"),
  "1578.1": (DEC, "6 h at -5 C: 1.13 K lost at 0.10 kW/C, 2.93 K at 0.25"), "92.0": (DEC, "presets for 100 m2: timber 2.0, masonry 5.5 kWh/C"), "739.0": (DEC, "presets for 100 m2: timber 2.0, masonry 5.5 kWh/C"),
  "122.1": (DEC, "season beam on an east or west pane is a fraction of a south pane's"), "971.1": (DEC, "season beam on an east or west pane is a fraction of a south pane's"),
@@ -75,8 +79,8 @@ NOCLAIM = set("792.1 1.2 1.3 148.1 240.0 244.0 280.2 567.1 568.3 570.1 586.0 746
 OBSTACLE = [("748.1 760.0 761.0 761.1 764.0 766.0", "a count of Swedish grid tariffs: searched; the companies differ, the duty to have one was withdrawn in 2026, and no source counts them"),
  ("923.0", "a share of Swedish houses: searched, no statistic found"), ("475.5 471.1 471.2 472.1 472.2 868.3", "the behaviour of a Luxtronik or similar controller: searched, its interface document was not found, and no unit is here"),
  ("568.2", "makers' limits: searched; they name 60, 65 or 70 C by water hardness, so the one figure is neither confirmed nor refuted"), ("123.0 730.0", "searched; tables give 0.37 to 0.6 for triple glazing by coating and standard"),
- ("181.1", "what weather integrations publish: searched, the attribute lists were not in the results"), ("189.2 189.3 188.2 220.4 972.5 1217.1 1240.1", "the behaviour of a real pump, its cloud or its registers: no unit is here"),
- ("83.1", "typical houses: the default masses split otherwise than the presets for any one area, and no measured house is in the tree"), ("178.1", "a real thermometer against a real forecast: neither is here"),
+ ("181.1", "what weather integrations publish: searched, the attribute lists were not in the results"), ("189.2 220.4 972.5 1217.1", "the behaviour of a real pump, its cloud or its registers: no unit is here"), ("1240.1", "how many pumps do this: searched, the makers' manuals found do not say it outright"),
+ ("83.1", "typical houses: decide.py finds no floor-heated preset within a factor 2 of all four defaults (best 2.08), and no measured house is in the tree to say which is typical"), ("178.1", "a real thermometer against a real forecast: neither is here"),
  ("767.0", "true only while the user's own export price is under the price of bought power"), ("782.0", "a ranking of every saving a heating system can make: no data for it in the tree"),
  ("878.3", "the plumbing of the user's own house"), ("957.0 963.0 1221.2 1338.3", "a statement about pumps, tanks or stoves in general: the code acts on it and holds nothing that tests it"), ("958.0", "a share of heat curves: searched, no source gives one"),
  ("428.0", "whether a fuse blows also depends on the loads the guard does not control"), ("1244.4 1246.4 1254.2", "how a real tank and pump behave in hard cold: no measured plant is in the tree"),
@@ -84,7 +88,7 @@ OBSTACLE = [("748.1 760.0 761.0 761.1 764.0 766.0", "a count of Swedish grid tar
 
 
 #: partly settled by the helper, and the sentence holds as written; the note names the condition it leaves out
-HOLDS = set("469.2 48.1 183.3 183.4 213.3 214.2 220.0 247.0 294.1 471.0 472.4 585.1 605.1 605.2 678.1 680.0 732.0 788.0 805.0 819.3 820.1 820.2 822.1 824.1 834.1 864.4 865.6 993.1 1033.0 1053.0 "
+HOLDS = set("428.0 1262.2 469.2 48.1 183.3 183.4 213.3 214.2 220.0 247.0 294.1 471.0 472.4 585.1 605.1 605.2 678.1 680.0 732.0 788.0 805.0 819.3 820.1 820.2 822.1 824.1 834.1 864.4 865.6 993.1 1033.0 1053.0 "
             "1221.0 1238.0 1242.0 1244.1 1262.0 1276.0 1276.1 1276.2 1346.0 1550.1 1557.0 1566.0 1586.0 1588.0 1719.3 1747.2 Y37 Y83 Y171 Y337 Y344 Y345 Y370 Y410".split())
 
 

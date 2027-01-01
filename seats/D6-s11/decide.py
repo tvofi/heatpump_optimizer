@@ -72,6 +72,48 @@ def main():
         print(f"RESULT cooldown_6h loss 0.10 -> {drop(house_heat_loss_coefficient=0.10):.2f} K, loss 0.25 -> {drop(house_heat_loss_coefficient=0.25):.2f} K")
     except Exception as e:
         print("ERROR cooldown", type(e).__name__, e)
+    from heatpump_optimizer import optimizer as O, work
+    from profiles import solve_inputs
+    from dataclasses import replace
+    for o in (-10.0, 0.0, 8.0):  # a plan cut short against the full one, hot water included
+        prm = tm.ThermalParameters.from_config({const.CONF_DHW_ENABLED: True})
+        st = tm.ThermalState(room_temperature=21.0, slab_temperature=25.0, dhw_temperature=48.0, outdoor_temperature=o)
+        inp = solve_inputs(initial_state=st, prices=PX, outdoor_temps=np.full(96, o), start_time=T0)
+        for name, units in (("full", None), ("shortened", work.LEAST_UNITS)):
+            i = inp if units is None else work.shortened(prm, inp, units, 30.0)
+            r = O.HeatPumpOptimizer(tm.ThermalModel(prm), O.OptimizationConfig()).optimize(inputs=i)
+            t, h = np.asarray(r.room_temp_trajectory, float), np.asarray(r.dhw_temp_trajectory, float)
+            cost = float(np.sum((np.asarray(r.power_schedule, float) + np.asarray(r.dhw_power_schedule, float)) * PX) * 0.25)
+            print(f"RESULT plan {o:+.0f}C {name}: steps={len(t) - 1} dropped={r.work_dropped} room min={t.min():.2f} tank min={h.min():.1f} (needs {prm.dhw_min_temp}) cost={cost:.2f}")
+    m = tm.ThermalModel(tm.ThermalParameters.from_config({}))
+    F = lambda n, v: np.full(n, float(v))
+    s0 = tm.ThermalState(room_temperature=21.0, slab_temperature=21.0, outdoor_temperature=-5.0)
+    for kw in (0.0, 1.0):  # heat nobody measures, read as if it were not there
+        t = np.asarray(m.simulate_trajectory(s0, np.zeros(24), tm.WeatherSeries(outdoor_temps=F(24, -5), room_heat_kw=np.full((24, 2), kw)))[0], float)
+        print(f"RESULT unmeasured stove {kw} kW: 6 h fall {21.0 - t[-1]:.2f} K, so the loss a learner sees is {'smaller' if kw else 'the real one'}")
+    dm = tm.ThermalModel(tm.ThermalParameters.from_config({const.CONF_DHW_ENABLED: True}))
+    for draw in (0.0, 0.3, 0.6):
+        st = tm.ThermalState(room_temperature=21.0, slab_temperature=25.0, dhw_temperature=45.0, outdoor_temperature=5.0)
+        try:
+            tr = dm.simulate_trajectory_with_dhw(st, np.zeros(48), F(48, 2.0), tm.WeatherSeries(outdoor_temps=F(48, 5)), dhw_draw_rates=F(48, draw))
+            h = np.asarray(tr.dhw, float)
+            print(f"RESULT charge 2 kW with a draw rate of {draw}: minutes to 58 C = {int(np.argmax(h >= 58.0)) * 15 if (h >= 58).any() else None}")
+        except Exception as e:
+            print("ERROR charge", type(e).__name__, e)
+    for o in (-25.0, -15.0, -5.0, 5.0):
+        q, need = m.compute_cop(o) * m.params.max_electrical_power, m.params.heat_loss_coefficient * (21.0 - o)
+        print(f"RESULT default pump at {o:+.0f}C: {q:.1f} kW of heat; a house losing 0.15/0.25 kW/C needs {need:.1f}/{need * 0.25 / m.params.heat_loss_coefficient:.1f} kW")
+    best = None
+    dv = (p0.room_thermal_mass, p0.heat_loss_coefficient, p0.slab_thermal_mass, p0.slab_heat_transfer)
+    for era in ("1980_2005", "post_2005", "low_energy"):
+        for st_ in (pr.STRUCTURE_TIMBER_CRAWLSPACE, pr.STRUCTURE_TIMBER_SLAB, pr.STRUCTURE_CONCRETE_SLAB, pr.STRUCTURE_MASONRY):
+            for area in range(50, 401, 10):
+                d = pr.derive(pr.BuildingPreset(structure=st_, era=era, lower_emitter=pr.EMITTER_FLOOR, heated_area_m2=float(area), two_zone=False).validate())
+                v = (d["house_thermal_mass"], d["house_heat_loss_coefficient"], d["slab_thermal_mass"], d["slab_heat_transfer"])
+                worst = max(max(a / b, b / a) for a, b in zip(v, dv))
+                if best is None or worst < best[0]:
+                    best = (round(worst, 2), era, st_, area, v)
+    print("RESULT defaults against every floor-heated preset, smallest worst ratio:", best)
     lat, tot = np.radians(60.0), {}
     for day in (305, 335, 355, 20, 50, 80):  # clear-sky beam on a vertical pane, 60 N, the heating season
         dec = np.radians(23.45 * np.sin(np.radians(360 * (284 + day) / 365)))
