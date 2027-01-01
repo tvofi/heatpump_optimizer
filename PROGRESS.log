@@ -110,3 +110,4 @@
 1798787532 INBOX acked through 7
 1798787537 HB waits for done-hm
 1798788047 HB waits for done-un
+1798788522 HB law T built; it acts only where space_hysteresis_entity is set: see RESULT.md
