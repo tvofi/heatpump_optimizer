@@ -3,3 +3,4 @@
 1798800826 HB alive
 1798800826 HB load 2.12
 1798800927 CKPT INPUT.json written, shard1 running snapshot 23ec622e4492
+1798800933 HB waits for done-none
