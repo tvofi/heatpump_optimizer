@@ -19867,8 +19867,9 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
         loose = vs.slab_at_rest(held, shut, shut, air, unfed)
         drawn = vs.node_draw([(0, False), (1, True), (1, False)], circuits, [15.0, 40.0, 30.0], air, np.array([0.0, 25.0]), np.array([1.0, 2.0]))
         two = ThermalParameters.from_config({"mixing_valve_mode": "none", "zone_emitters": {"house": [{"kind": "floor"}, {"kind": "radiators"}]}})
-        own = vs.zone_circuits(two)
-        with mock.patch.object(vs, "zone_circuits", return_value=own._replace(share=np.array([0.0, 1.0]), masses=np.array([30.0, 0.2]))):
+        own = em.house_emitters(two)
+        idle, lit = own.circuits[0]._replace(share=0.0), own.circuits[1]._replace(share=1.0)
+        with mock.patch.object(vs, "house_emitters", return_value=own._replace(circuits=(idle, lit), masses=(30.0, 0.2))):
             sure = vs.direct_limits(two, 2.0).sure
         # Two circuits at 17 and 23 C that take 1 kW/K of a curve at 27 C. By column: 3 kW heat the cold one alone; 8 kW bring the
         # water to 24 C; the tank alone gives more; what one got of the tank alone it keeps; not behind, left as it was; nothing at all.
