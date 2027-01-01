@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import math
-from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Collection, Iterable, Mapping, Sequence
 from functools import partial
 from typing import TYPE_CHECKING, Any, Final, NamedTuple, Protocol, TypedDict, cast
 
@@ -68,33 +68,23 @@ from .const import (
     CONF_SPACE_SETPOINT_ENTITY, CONF_SPACE_SETPOINT_UNIT, DEFAULT_SPACE_SETPOINT_UNIT, SPACE_SETPOINT_UNITS,
     SPACE_SETPOINT_WATER_UNITS, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY, CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY,
     CONF_WIND_SENSITIVITY, CONF_RAIN_HEAT_LOSS_MULTIPLIER, CONF_OPTIMIZATION_INTERVAL, CONF_PRICE_WEIGHT,
-    CONF_COMFORT_WEIGHT, DEFAULT_TARGET_TEMP, DEFAULT_MIN_TEMP, DEFAULT_NIGHT_MIN_OFFSET, DEFAULT_MAX_TEMP,
-    DEFAULT_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_NIGHT, DEFAULT_DAY_START_HOUR, DEFAULT_DAY_END_HOUR,
-    DEFAULT_HOUSE_THERMAL_MASS, DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT, DEFAULT_SLAB_THERMAL_MASS,
-    DEFAULT_SLAB_HEAT_TRANSFER, DEFAULT_HEAT_PUMP_COP_NOMINAL, DEFAULT_HEAT_PUMP_MAX_POWER,
-    DEFAULT_HEAT_PUMP_MIN_POWER, DEFAULT_UPPER_FLOOR_THERMAL_MASS, DEFAULT_LOWER_FLOOR_THERMAL_MASS,
-    DEFAULT_UPPER_FLOOR_HEAT_LOSS, DEFAULT_LOWER_FLOOR_HEAT_LOSS, DEFAULT_INTER_ZONE_TRANSFER,
-    DEFAULT_RADIATOR_POWER_FRACTION, DEFAULT_UPPER_FLOOR_AREA_RATIO, DEFAULT_BUFFER_TANK_VOLUME,
-    DEFAULT_WINDOW_AREA, DEFAULT_SOLAR_ORIENTATION_FACTOR, DEFAULT_SOLAR_HEAT_GAIN_COEFF, DEFAULT_DHW_TANK_VOLUME,
-    DEFAULT_DHW_SETPOINT, DEFAULT_DHW_MIN_TEMP, DEFAULT_DHW_DAILY_CONSUMPTION, DEFAULT_DHW_COOLING_RATE,
-    DEFAULT_DHW_SCHEDULE_ENABLED, DEFAULT_DHW_WINDOWS, DEFAULT_DHW_IDLE_MIN_TEMP, DEFAULT_DHW_LEGIONELLA_ENABLED,
-    DEFAULT_DHW_LEGIONELLA_TEMP, DEFAULT_DHW_LEGIONELLA_INTERVAL_DAYS, DEFAULT_WIND_SENSITIVITY,
-    DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER, DEFAULT_OPTIMIZATION_INTERVAL, DEFAULT_PRICE_WEIGHT,
-    DEFAULT_COMFORT_WEIGHT, CONF_HOUSE_POWER_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY, CONF_WOOD_TANK_TOP_ENTITY,
-    CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_FURNACE_ENABLED, CONF_WOOD_TYPE, CONF_WOOD_PACKING, WOOD_TYPES,
-    WOOD_PACKINGS, CONF_PEAK_TARIFF_WINDOW, DEFAULT_PEAK_TARIFF_WINDOW, CONF_GRID_FEE_RULES, CONF_GRID_FEE_ENTITY,
-    CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT, CONF_PEAK_TARIFF_MONTHS, CONF_PEAK_TARIFF_HOURS,
-    CONF_SILENT_MODE_WINDOWS, CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX, CONF_PREFILL_OFFER,
-    DEFAULT_PREFILL_OFFER, CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION, CONF_COMPRESSOR_FREQ_ENTITY,
-    METER_SOURCE_AUTO, METER_SOURCE_ESTIMATE, METER_SOURCE_METER, CONF_COMPRESSOR_FREQ_MIN_HZ,
-    CONF_COMPRESSOR_FREQ_MAX_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MAX_HZ, PUMP_DUTY_MODES,
-    CONF_PV_ENABLED, CONF_PV_EXPORT_PRICE_ENTITY, CONF_PV_FORECAST_ENTITIES, DEFAULT_PV_ENABLED,
-    COMPRESSOR_MODULATIONS, CONF_TWO_ZONE_MODE, TWO_ZONE_MODES, TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON,
-    CONF_DHW_ENABLED, CONF_BUILDING_PRESET_ENABLED, CONF_BUILDING_STRUCTURE, CONF_BUILDING_ERA,
-    CONF_BUILDING_FOUNDATION, CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER, CONF_UPPER_FAN_ENTITY,
-    CONF_LOWER_FAN_ENTITY, DEFAULT_BUILDING_PRESET_ENABLED, DEFAULT_HEATED_AREA, ROOM_SOURCE_KINDS,
-    ROOM_SOURCE_KIND_NONE, ROOM_SOURCE_SLOTS, ROOM_SOURCE_ZONES, CONF_SCENARIO_SAVINGS_ENABLED, SCENARIO_SOURCES,
-    SCENARIO_TEMPLATES,
+    CONF_COMFORT_WEIGHT, DEFAULT_HEAT_PUMP_MAX_POWER, DEFAULT_HEAT_PUMP_MIN_POWER, DEFAULT_DHW_TANK_VOLUME,
+    DEFAULT_DHW_SETPOINT, DEFAULT_DHW_WINDOWS, DEFAULT_DHW_LEGIONELLA_ENABLED, DEFAULT_DHW_LEGIONELLA_TEMP,
+    DEFAULT_DHW_LEGIONELLA_INTERVAL_DAYS, CONF_HOUSE_POWER_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY,
+    CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_FURNACE_ENABLED, CONF_WOOD_TYPE,
+    CONF_WOOD_PACKING, WOOD_TYPES, WOOD_PACKINGS, CONF_PEAK_TARIFF_WINDOW, DEFAULT_PEAK_TARIFF_WINDOW,
+    CONF_GRID_FEE_RULES, CONF_GRID_FEE_ENTITY, CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT, CONF_PEAK_TARIFF_MONTHS,
+    CONF_PEAK_TARIFF_HOURS, CONF_SILENT_MODE_WINDOWS, CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX,
+    CONF_PREFILL_OFFER, DEFAULT_PREFILL_OFFER, CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION,
+    CONF_COMPRESSOR_FREQ_ENTITY, METER_SOURCE_AUTO, METER_SOURCE_ESTIMATE, METER_SOURCE_METER,
+    CONF_COMPRESSOR_FREQ_MIN_HZ, CONF_COMPRESSOR_FREQ_MAX_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ,
+    DEFAULT_COMPRESSOR_FREQ_MAX_HZ, PUMP_DUTY_MODES, CONF_PV_ENABLED, CONF_PV_EXPORT_PRICE_ENTITY,
+    CONF_PV_FORECAST_ENTITIES, DEFAULT_PV_ENABLED, COMPRESSOR_MODULATIONS, CONF_TWO_ZONE_MODE, TWO_ZONE_MODES,
+    TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON, CONF_DHW_ENABLED, CONF_BUILDING_PRESET_ENABLED, CONF_BUILDING_STRUCTURE,
+    CONF_BUILDING_ERA, CONF_BUILDING_FOUNDATION, CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
+    CONF_UPPER_FAN_ENTITY, CONF_LOWER_FAN_ENTITY, DEFAULT_BUILDING_PRESET_ENABLED, DEFAULT_HEATED_AREA,
+    ROOM_SOURCE_KINDS, ROOM_SOURCE_KIND_NONE, ROOM_SOURCE_SLOTS, ROOM_SOURCE_ZONES, CONF_SCENARIO_SAVINGS_ENABLED,
+    SCENARIO_SOURCES, SCENARIO_TEMPLATES,
 )
 from . import heat_curve
 from .inputs import live_price_errors, newly_read, number_reading
@@ -925,7 +915,7 @@ def _user_credentials_fields() -> dict[Any, Any]:
     """Name, price source and weather; the source's own field is the next page's (#4424)."""
     return {
         vol.Required(CONF_NAME, default=DEFAULT_DEVICE_NAME): str,
-        **_wizard_fields(vol.Optional, {CONF_PRICE_SOURCE: DEFAULT_PRICE_SOURCE}, {}),
+        **_wizard_fields(vol.Optional, (CONF_PRICE_SOURCE,), {}),
         vol.Required(CONF_WEATHER_ENTITY): _prefill_row(CONF_WEATHER_ENTITY).widget,
     }
 
@@ -1467,35 +1457,31 @@ def _prefill_row(key: str) -> _F:
 
 
 def _wizard_fields(
-    marker: Callable[..., Any], defaults: Mapping[str, Any], held: Mapping[str, Any]
+    marker: Callable[..., Any], keys: Collection[str], held: Mapping[str, Any]
 ) -> dict[Any, Any]:
     """Setup-wizard fields, each rendered by its options-registry widget.
 
     A setting's selector -- bounds, step, unit, slider -- is declared once, on
     its ``_OPTION_FIELDS`` row. The wizard asks the same question earlier and
-    with its own default and marker, so it takes the widget from that row
+    with its own marker, so it takes the widget and the default from that row
     rather than spelling a second one: the two flows cannot then offer a
-    different range for one setting, which is the disagreement
+    different range or start value for one setting, which is the disagreement
     ``_StoredValuesAlwaysFit`` would otherwise be left to paper over. The
     fields come out in registry order, so related ones sit together (#4422).
 
     ``held`` is what the wizard already knows, a refused submit included: a
-    field presents it, and its ``defaults`` entry only where nothing is held,
+    field presents it, and its shipped default only where nothing is held,
     so a page submitted untouched keeps every earlier answer (#4447).
     """
     return {
-        marker(key, default=defaults[key] if held.get(key) is None else held[key]): _prefill_row(key).widget
-        for key in dict.fromkeys(row.key for row in (*_SETUP_FIELDS, *_OPTION_FIELDS) if row.key in defaults)
+        marker(key, default=setting_ranges.setup_default(key) if held.get(key) is None else held[key]): _prefill_row(key).widget
+        for key in dict.fromkeys(row.key for row in (*_SETUP_FIELDS, *_OPTION_FIELDS) if row.key in keys)
     }
 
 
 #: The heat pump's nameplate, asked on both wizard paths (``building_extras``
 #: after the questionnaire, ``thermal`` on the expert path).
-_NAMEPLATE_DEFAULTS: Final = {
-    CONF_HEAT_PUMP_COP_NOMINAL: DEFAULT_HEAT_PUMP_COP_NOMINAL,
-    CONF_HEAT_PUMP_MAX_POWER: DEFAULT_HEAT_PUMP_MAX_POWER,
-    CONF_HEAT_PUMP_MIN_POWER: DEFAULT_HEAT_PUMP_MIN_POWER,
-}
+_NAMEPLATE: Final = (CONF_HEAT_PUMP_COP_NOMINAL, CONF_HEAT_PUMP_MAX_POWER, CONF_HEAT_PUMP_MIN_POWER)
 
 
 def _prefill_fits(key: str, value: Any) -> bool:
@@ -2433,16 +2419,11 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
             data_schema=vol.Schema(
                 _wizard_fields(
                     vol.Required,
-                    {
-                        CONF_TARGET_TEMP: DEFAULT_TARGET_TEMP,
-                        CONF_MIN_TEMP: DEFAULT_MIN_TEMP,
-                        CONF_NIGHT_MIN_OFFSET: DEFAULT_NIGHT_MIN_OFFSET,
-                        CONF_MAX_TEMP: DEFAULT_MAX_TEMP,
-                        CONF_COMFORT_TEMP_DAY: DEFAULT_COMFORT_TEMP_DAY,
-                        CONF_COMFORT_TEMP_NIGHT: DEFAULT_COMFORT_TEMP_NIGHT,
-                        CONF_DAY_START_HOUR: DEFAULT_DAY_START_HOUR,
-                        CONF_DAY_END_HOUR: DEFAULT_DAY_END_HOUR,
-                    },
+                    (
+                        CONF_TARGET_TEMP, CONF_MIN_TEMP, CONF_NIGHT_MIN_OFFSET, CONF_MAX_TEMP,
+                        CONF_COMFORT_TEMP_DAY, CONF_COMFORT_TEMP_NIGHT, CONF_DAY_START_HOUR,
+                        CONF_DAY_END_HOUR,
+                    ),
                     {**self._data, **(user_input or {})},
                 )
             ),
@@ -2515,7 +2496,7 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
         return self.async_show_form(
             step_id="building_extras",
             errors=errors,
-            data_schema=vol.Schema(_wizard_fields(vol.Required, _NAMEPLATE_DEFAULTS, {**self._data, **(user_input or {})})),
+            data_schema=vol.Schema(_wizard_fields(vol.Required, _NAMEPLATE, {**self._data, **(user_input or {})})),
         )
 
     async def async_step_thermal(
@@ -2535,17 +2516,11 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
             data_schema=vol.Schema(
                 _wizard_fields(
                     vol.Required,
-                    {
-                        CONF_HOUSE_THERMAL_MASS: DEFAULT_HOUSE_THERMAL_MASS,
-                        CONF_HOUSE_HEAT_LOSS_COEFFICIENT: DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT,
-                        CONF_SLAB_THERMAL_MASS: DEFAULT_SLAB_THERMAL_MASS,
-                        CONF_SLAB_HEAT_TRANSFER: DEFAULT_SLAB_HEAT_TRANSFER,
-                        **_NAMEPLATE_DEFAULTS,
-                        CONF_BUFFER_TANK_VOLUME: DEFAULT_BUFFER_TANK_VOLUME,
-                        CONF_OPTIMIZATION_INTERVAL: DEFAULT_OPTIMIZATION_INTERVAL,
-                        CONF_PRICE_WEIGHT: DEFAULT_PRICE_WEIGHT,
-                        CONF_COMFORT_WEIGHT: DEFAULT_COMFORT_WEIGHT,
-                    },
+                    (
+                        CONF_HOUSE_THERMAL_MASS, CONF_HOUSE_HEAT_LOSS_COEFFICIENT, CONF_SLAB_THERMAL_MASS,
+                        CONF_SLAB_HEAT_TRANSFER, *_NAMEPLATE, CONF_BUFFER_TANK_VOLUME,
+                        CONF_OPTIMIZATION_INTERVAL, CONF_PRICE_WEIGHT, CONF_COMFORT_WEIGHT,
+                    ),
                     {**self._data, **(user_input or {})},
                 )
             ),
@@ -2579,18 +2554,12 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
                     vol.Optional(zone_flow.FIELD_EDITOR, description={"suggested_value": False}): selector.BooleanSelector(),
                     **_wizard_fields(
                         vol.Optional,
-                        {
-                            CONF_UPPER_FLOOR_THERMAL_MASS: DEFAULT_UPPER_FLOOR_THERMAL_MASS,
-                            CONF_LOWER_FLOOR_THERMAL_MASS: DEFAULT_LOWER_FLOOR_THERMAL_MASS,
-                            CONF_UPPER_FLOOR_HEAT_LOSS: DEFAULT_UPPER_FLOOR_HEAT_LOSS,
-                            CONF_LOWER_FLOOR_HEAT_LOSS: DEFAULT_LOWER_FLOOR_HEAT_LOSS,
-                            CONF_INTER_ZONE_TRANSFER: DEFAULT_INTER_ZONE_TRANSFER,
-                            CONF_RADIATOR_POWER_FRACTION: DEFAULT_RADIATOR_POWER_FRACTION,
-                            CONF_UPPER_FLOOR_AREA_RATIO: DEFAULT_UPPER_FLOOR_AREA_RATIO,
-                            CONF_WINDOW_AREA: DEFAULT_WINDOW_AREA,
-                            CONF_SOLAR_ORIENTATION_FACTOR: DEFAULT_SOLAR_ORIENTATION_FACTOR,
-                            CONF_SOLAR_HEAT_GAIN_COEFF: DEFAULT_SOLAR_HEAT_GAIN_COEFF,
-                        },
+                        (
+                            CONF_UPPER_FLOOR_THERMAL_MASS, CONF_LOWER_FLOOR_THERMAL_MASS,
+                            CONF_UPPER_FLOOR_HEAT_LOSS, CONF_LOWER_FLOOR_HEAT_LOSS, CONF_INTER_ZONE_TRANSFER,
+                            CONF_RADIATOR_POWER_FRACTION, CONF_UPPER_FLOOR_AREA_RATIO, CONF_WINDOW_AREA,
+                            CONF_SOLAR_ORIENTATION_FACTOR, CONF_SOLAR_HEAT_GAIN_COEFF,
+                        ),
                         self._data,
                     ),
                 }
@@ -2642,19 +2611,12 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
                     ): selector.BooleanSelector(),
                     **_wizard_fields(
                         vol.Optional,
-                        {
-                            CONF_DHW_TANK_VOLUME: DEFAULT_DHW_TANK_VOLUME,
-                            CONF_DHW_SETPOINT: DEFAULT_DHW_SETPOINT,
-                            CONF_DHW_MIN_TEMP: DEFAULT_DHW_MIN_TEMP,
-                            CONF_DHW_DAILY_CONSUMPTION: DEFAULT_DHW_DAILY_CONSUMPTION,
-                            CONF_DHW_COOLING_RATE: DEFAULT_DHW_COOLING_RATE,
-                            CONF_DHW_SCHEDULE_ENABLED: DEFAULT_DHW_SCHEDULE_ENABLED,
-                            CONF_DHW_WINDOWS: DEFAULT_DHW_WINDOWS,
-                            CONF_DHW_IDLE_MIN_TEMP: DEFAULT_DHW_IDLE_MIN_TEMP,
-                            CONF_DHW_LEGIONELLA_ENABLED: DEFAULT_DHW_LEGIONELLA_ENABLED,
-                            CONF_DHW_LEGIONELLA_TEMP: DEFAULT_DHW_LEGIONELLA_TEMP,
-                            CONF_DHW_LEGIONELLA_INTERVAL_DAYS: DEFAULT_DHW_LEGIONELLA_INTERVAL_DAYS,
-                        },
+                        (
+                            CONF_DHW_TANK_VOLUME, CONF_DHW_SETPOINT, CONF_DHW_MIN_TEMP,
+                            CONF_DHW_DAILY_CONSUMPTION, CONF_DHW_COOLING_RATE, CONF_DHW_SCHEDULE_ENABLED,
+                            CONF_DHW_WINDOWS, CONF_DHW_IDLE_MIN_TEMP, CONF_DHW_LEGIONELLA_ENABLED,
+                            CONF_DHW_LEGIONELLA_TEMP, CONF_DHW_LEGIONELLA_INTERVAL_DAYS,
+                        ),
                         held,
                     ),
                 }
@@ -2674,10 +2636,9 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
             data_schema=vol.Schema(
                 _wizard_fields(
                     vol.Optional,
-                    {
-                        CONF_WIND_SENSITIVITY: DEFAULT_WIND_SENSITIVITY,
-                        CONF_RAIN_HEAT_LOSS_MULTIPLIER: DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER,
-                    },
+                    (
+                        CONF_WIND_SENSITIVITY, CONF_RAIN_HEAT_LOSS_MULTIPLIER,
+                    ),
                     self._data,
                 )
             ),

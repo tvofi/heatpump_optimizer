@@ -68,16 +68,25 @@ class Suggested(NamedTuple):
     """Suggest the stored value, falling back to ``fallback`` when unset.
 
     ``emptied`` is what a save stores for a field the user emptied: ``""`` for a
-    text, ``None`` for a number; at ``STORED`` the stored value stands."""
+    text, ``None`` for a number; at ``STORED`` the stored value stands.
+    ``setup`` is what the set-up wizard proposes, where the form suggests nothing."""
 
     fallback: Any
     emptied: Any = STORED
+    setup: Any = None
 
 
 #: Suggest the stored value and render nothing when the key is absent, never a
 #: default: ``two_zone_enabled`` and ``dhw_enabled`` are inferred from whether
 #: their keys exist, so one written on an untouched save would flip the entry.
 SUGGESTED: Final = Suggested(None)
+
+
+def _model(setup: float) -> Suggested:
+    """``SUGGESTED`` for a figure of the thermal model, ``setup`` its shipped value."""
+    return Suggested(None, STORED, setup)
+
+
 #: The same for a number the user can empty.
 OPTIONAL_NUMBER: Final = Suggested(None, None)
 
@@ -437,29 +446,29 @@ OPTION_ROWS: Final[tuple[Row, ...]] = (
     Row("building", c.CONF_UPPER_FAN_ENTITY, STORED, FLAG, shown_if="upper_fan", group="circulation"),
     Row("building", c.CONF_LOWER_FAN_ENTITY, STORED, FLAG, shown_if="lower_fan", group="circulation"),
     # -- thermal_model
-    Row("thermal_model", c.CONF_HOUSE_THERMAL_MASS, SUGGESTED, Number(*RANGE_HOUSE_THERMAL_MASS, 0.5, "kWh/°C"), shown_if="single_zone"),
-    Row("thermal_model", c.CONF_HOUSE_HEAT_LOSS_COEFFICIENT, SUGGESTED, Number(*RANGE_HOUSE_HEAT_LOSS, 0.01, "kW/°C"), shown_if="single_zone"),
-    Row("thermal_model", c.CONF_SLAB_THERMAL_MASS, SUGGESTED, Number(*RANGE_SLAB_THERMAL_MASS, 0.5, "kWh/°C")),
-    Row("thermal_model", c.CONF_SLAB_HEAT_TRANSFER, SUGGESTED, Number(*RANGE_SLAB_HEAT_TRANSFER, 0.1, "kW/°C")),
-    Row("thermal_model", c.CONF_HEAT_PUMP_COP_NOMINAL, SUGGESTED, Number(1.5, 6.0, 0.1)),
-    Row("thermal_model", c.CONF_HEAT_PUMP_MAX_POWER, SUGGESTED, Number(1, 20, 0.5, "kW")),
-    Row("thermal_model", c.CONF_HEAT_PUMP_MIN_POWER, SUGGESTED, Number(0, 10, 0.5, "kW")),
+    Row("thermal_model", c.CONF_HOUSE_THERMAL_MASS, _model(c.DEFAULT_HOUSE_THERMAL_MASS), Number(*RANGE_HOUSE_THERMAL_MASS, 0.5, "kWh/°C"), shown_if="single_zone"),
+    Row("thermal_model", c.CONF_HOUSE_HEAT_LOSS_COEFFICIENT, _model(c.DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT), Number(*RANGE_HOUSE_HEAT_LOSS, 0.01, "kW/°C"), shown_if="single_zone"),
+    Row("thermal_model", c.CONF_SLAB_THERMAL_MASS, _model(c.DEFAULT_SLAB_THERMAL_MASS), Number(*RANGE_SLAB_THERMAL_MASS, 0.5, "kWh/°C")),
+    Row("thermal_model", c.CONF_SLAB_HEAT_TRANSFER, _model(c.DEFAULT_SLAB_HEAT_TRANSFER), Number(*RANGE_SLAB_HEAT_TRANSFER, 0.1, "kW/°C")),
+    Row("thermal_model", c.CONF_HEAT_PUMP_COP_NOMINAL, _model(c.DEFAULT_HEAT_PUMP_COP_NOMINAL), Number(1.5, 6.0, 0.1)),
+    Row("thermal_model", c.CONF_HEAT_PUMP_MAX_POWER, _model(c.DEFAULT_HEAT_PUMP_MAX_POWER), Number(1, 20, 0.5, "kW")),
+    Row("thermal_model", c.CONF_HEAT_PUMP_MIN_POWER, _model(c.DEFAULT_HEAT_PUMP_MIN_POWER), Number(0, 10, 0.5, "kW")),
     Row("thermal_model", c.CONF_HEAT_PUMP_MAX_OUTLET_TEMP, SUGGESTED, Number(40, 85, 1, "°C")),
     Row("thermal_model", c.CONF_COMPRESSOR_MODULATION, Suggested(c.COMPRESSOR_MODULATION_AUTO), Choice("compressor_modulation")),
-    Row("thermal_model", c.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, SUGGESTED, Number(0, c.MAX_HEAT_PUMP_COP_PARTLOAD_DERATE, 0.01)),
+    Row("thermal_model", c.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, _model(c.DEFAULT_HEAT_PUMP_COP_PARTLOAD_DERATE), Number(0, c.MAX_HEAT_PUMP_COP_PARTLOAD_DERATE, 0.01)),
     Row("thermal_model", c.CONF_COP_MAP, Suggested(c.DEFAULT_COP_MAP, ""), Text(multiline=True)),
     Row("thermal_model", c.CONF_COP_MAP_INCLUDES_DEFROST, Suggested(c.DEFAULT_COP_MAP_INCLUDES_DEFROST), SWITCH),
     Row("thermal_model", c.CONF_COP_LEARNING_ENABLED, Suggested(c.DEFAULT_COP_LEARNING_ENABLED), SWITCH),
     # -- thermal_model_zones
     Row("thermal_model_zones", c.CONF_TWO_ZONE_MODE, Suggested(c.TWO_ZONE_MODE_AUTO), Choice("two_zone_mode"), group="mode"),
-    Row("thermal_model_zones", c.CONF_UPPER_FLOOR_THERMAL_MASS, SUGGESTED, Number(*RANGE_ZONE_THERMAL_MASS, 0.5, "kWh/°C"), group="zones"),
-    Row("thermal_model_zones", c.CONF_LOWER_FLOOR_THERMAL_MASS, SUGGESTED, Number(*RANGE_ZONE_THERMAL_MASS, 0.5, "kWh/°C"), group="zones"),
-    Row("thermal_model_zones", c.CONF_UPPER_FLOOR_HEAT_LOSS, SUGGESTED, Number(*RANGE_ZONE_HEAT_LOSS, 0.01, "kW/°C"), group="zones"),
-    Row("thermal_model_zones", c.CONF_LOWER_FLOOR_HEAT_LOSS, SUGGESTED, Number(*RANGE_ZONE_HEAT_LOSS, 0.01, "kW/°C"), group="zones"),
-    Row("thermal_model_zones", c.CONF_INTER_ZONE_TRANSFER, SUGGESTED, Number(c.POSITIVE_PARAM_FLOOR, 3.0, 0.1, "kW/°C"), group="zones"),
-    Row("thermal_model_zones", c.CONF_RADIATOR_POWER_FRACTION, SUGGESTED, Number(0.0, 1.0, 0.05, slider=True), group="split"),
-    Row("thermal_model_zones", c.CONF_UPPER_FLOOR_AREA_RATIO, SUGGESTED, Number(0.1, 0.9, 0.05, slider=True), group="split"),
-    Row("thermal_model_zones", c.CONF_SOLAR_ORIENTATION_FACTOR, SUGGESTED, Number(0.0, 1.0, 0.05, slider=True), group="split"),
+    Row("thermal_model_zones", c.CONF_UPPER_FLOOR_THERMAL_MASS, _model(c.DEFAULT_UPPER_FLOOR_THERMAL_MASS), Number(*RANGE_ZONE_THERMAL_MASS, 0.5, "kWh/°C"), group="zones"),
+    Row("thermal_model_zones", c.CONF_LOWER_FLOOR_THERMAL_MASS, _model(c.DEFAULT_LOWER_FLOOR_THERMAL_MASS), Number(*RANGE_ZONE_THERMAL_MASS, 0.5, "kWh/°C"), group="zones"),
+    Row("thermal_model_zones", c.CONF_UPPER_FLOOR_HEAT_LOSS, _model(c.DEFAULT_UPPER_FLOOR_HEAT_LOSS), Number(*RANGE_ZONE_HEAT_LOSS, 0.01, "kW/°C"), group="zones"),
+    Row("thermal_model_zones", c.CONF_LOWER_FLOOR_HEAT_LOSS, _model(c.DEFAULT_LOWER_FLOOR_HEAT_LOSS), Number(*RANGE_ZONE_HEAT_LOSS, 0.01, "kW/°C"), group="zones"),
+    Row("thermal_model_zones", c.CONF_INTER_ZONE_TRANSFER, _model(c.DEFAULT_INTER_ZONE_TRANSFER), Number(c.POSITIVE_PARAM_FLOOR, 3.0, 0.1, "kW/°C"), group="zones"),
+    Row("thermal_model_zones", c.CONF_RADIATOR_POWER_FRACTION, _model(c.DEFAULT_RADIATOR_POWER_FRACTION), Number(0.0, 1.0, 0.05, slider=True), group="split"),
+    Row("thermal_model_zones", c.CONF_UPPER_FLOOR_AREA_RATIO, _model(c.DEFAULT_UPPER_FLOOR_AREA_RATIO), Number(0.1, 0.9, 0.05, slider=True), group="split"),
+    Row("thermal_model_zones", c.CONF_SOLAR_ORIENTATION_FACTOR, _model(c.DEFAULT_SOLAR_ORIENTATION_FACTOR), Number(0.0, 1.0, 0.05, slider=True), group="split"),
     # -- tuning
     Row("tuning", c.CONF_PRICE_WEIGHT, c.DEFAULT_PRICE_WEIGHT, Number(0.1, 10, 0.1), required=True, group="weights"),
     Row("tuning", c.CONF_COMFORT_WEIGHT, c.DEFAULT_COMFORT_WEIGHT, Number(0.1, 20, 0.1), required=True, group="weights"),
@@ -595,3 +604,11 @@ def option_range(key: str) -> tuple[float, float]:
 def money_top(key: str) -> float:
     """The highest amount ``key`` takes, in Swedish kronor."""
     return next(row.field.high for row in OPTION_ROWS if row.key == key and isinstance(row.field, Money))
+
+
+def setup_default(key: str) -> Any:
+    """What the set-up wizard proposes for ``key``: the form's own default, or the shipped figure of the model."""
+    default = next(row.default for row in (*SETUP_ROWS, *OPTION_ROWS) if row.key == key)
+    if isinstance(default, Suggested):
+        return default.fallback if default.setup is None else default.setup
+    return default

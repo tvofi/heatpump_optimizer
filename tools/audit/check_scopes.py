@@ -627,6 +627,8 @@ def population(axes, tree, show):
     def number(f, node):
         """A literal number, or a name bound to one in `f` or its const.py (`c.NAME` reads as NAME)."""
         mod = ast.parse(show(f))
+        if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "_model" and node.args:
+            node = node.args[0]  # setting_ranges.py's mark for a figure the form suggests and the wizard proposes
         if isinstance(node, ast.Attribute):
             node = ast.Name(node.attr)
         const = f.rpartition("/")[0] + "/const.py" if "/" in f else "const.py"
