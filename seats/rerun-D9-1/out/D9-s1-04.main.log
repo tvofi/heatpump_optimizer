@@ -1,2 +1,75 @@
 
 === Stress and economics ===
+LIVE 0 optimize={'main': 1} cpu_s={'main': 14.07} gradients={'main': 1198} n_sub=1 solver_cpu=14.1s loop=25.4ms
+LIVE 1 optimize={'main': 1} cpu_s={'main': 8.43} gradients={'main': 693} n_sub=1 solver_cpu=8.4s loop=22.5ms
+LIVE 2 optimize={'main': 1, 'price_tile': 1} cpu_s={'main': 7.51, 'price_tile': 6.05} gradients={'main': 619, 'price_tile': 494} n_sub=1 solver_cpu=13.6s loop=21.5ms
+LIVE 3 optimize={} cpu_s={} gradients={} n_sub=0 solver_cpu=0.0s loop=6.6ms
+LIVE 4 optimize={'main': 1} cpu_s={'main': 8.18} gradients={'main': 719} n_sub=1 solver_cpu=8.2s loop=22.0ms
+LIVE 5 optimize={'main': 1} cpu_s={'main': 11.09} gradients={'main': 991} n_sub=1 solver_cpu=11.1s loop=25.9ms
+LIVE 6 optimize={'main': 1, 'price_tile': 1} cpu_s={'main': 12.35, 'price_tile': 7.64} gradients={'main': 1008, 'price_tile': 655} n_sub=1 solver_cpu=20.0s loop=21.6ms
+LIVE 7 optimize={'main': 1, 'price_tile': 1} cpu_s={'main': 14.16, 'price_tile': 12.38} gradients={'main': 1346, 'price_tile': 1037} n_sub=1 solver_cpu=26.5s loop=21.8ms
+LIVE 8 optimize={'main': 1} cpu_s={'main': 12.41} gradients={'main': 1039} n_sub=1 solver_cpu=12.4s loop=16.8ms
+LIVE 9 optimize={'main': 1, 'price_tile': 1} cpu_s={'main': 14.57, 'price_tile': 11.27} gradients={'main': 1227, 'price_tile': 929} n_sub=1 solver_cpu=25.8s loop=22.8ms
+LIVE 10 optimize={'main': 1, 'price_tile': 1} cpu_s={'main': 15.94, 'price_tile': 11.76} gradients={'main': 1297, 'price_tile': 975} n_sub=1 solver_cpu=27.7s loop=23.7ms
+LIVE 11 optimize={'main': 1} cpu_s={'main': 14.64} gradients={'main': 939} n_sub=1 solver_cpu=14.6s loop=21.1ms
+LIVE 12 optimize={'main': 1, 'price_tile': 1} cpu_s={'main': 16.76, 'price_tile': 11.19} gradients={'main': 1184, 'price_tile': 680} n_sub=1 solver_cpu=28.0s loop=24.9ms
+LIVE 13 optimize={'main': 1, 'price_tile': 1} cpu_s={'main': 14.5, 'price_tile': 17.11} gradients={'main': 1041, 'price_tile': 1104} n_sub=1 solver_cpu=31.6s loop=28.6ms
+LIVE 14 optimize={'main': 1} cpu_s={'main': 14.46} gradients={'main': 1000} n_sub=1 solver_cpu=14.5s loop=16.8ms
+LIVE 15 optimize={'main': 1, 'price_tile': 1} cpu_s={'main': 13.33, 'price_tile': 12.26} gradients={'main': 973, 'price_tile': 791} n_sub=1 solver_cpu=25.6s loop=23.1ms
+LIVE 16 optimize={'main': 1, 'price_tile': 1} cpu_s={'main': 21.86, 'price_tile': 16.01} gradients={'main': 1544, 'price_tile': 1096} n_sub=1 solver_cpu=37.9s loop=23.7ms
+CYCLE  0 optimize={'main': 1} multi_start={'main': 2} solver_cpu=14.071s (507.7 ref) loop=25.4ms entities=4.8ms/85
+CYCLE  1 optimize={'main': 1} multi_start={'main': 1} solver_cpu=8.430s (304.2 ref) loop=22.5ms entities=2.7ms/85
+CYCLE  2 optimize={'main': 1, 'price_tile': 1} multi_start={'main': 1, 'price_tile': 1} solver_cpu=13.565s (489.4 ref) loop=21.5ms entities=3.7ms/85
+CYCLE  3 optimize={} multi_start={} solver_cpu=0.000s (0.0 ref) loop=6.6ms entities=0.0ms/None
+CYCLE  4 optimize={'main': 1} multi_start={'main': 1} solver_cpu=8.182s (295.2 ref) loop=22.0ms entities=3.4ms/85
+CYCLE  5 optimize={'main': 1} multi_start={'main': 1} solver_cpu=11.089s (400.1 ref) loop=25.9ms entities=4.3ms/85
+CYCLE  6 optimize={'main': 1, 'price_tile': 1} multi_start={'main': 1, 'price_tile': 1} solver_cpu=19.989s (721.2 ref) loop=21.6ms entities=2.8ms/85
+CYCLE  7 optimize={'main': 1, 'price_tile': 1} multi_start={'main': 1, 'price_tile': 1} solver_cpu=26.545s (957.8 ref) loop=21.8ms entities=3.6ms/85
+CYCLE  8 optimize={'main': 1} multi_start={'main': 1} solver_cpu=12.411s (447.8 ref) loop=16.8ms entities=2.8ms/85
+CYCLE  9 optimize={'main': 1, 'price_tile': 1} multi_start={'main': 1, 'price_tile': 1} solver_cpu=25.848s (932.6 ref) loop=22.8ms entities=3.6ms/85
+CYCLE 10 optimize={'main': 1, 'price_tile': 1} multi_start={'main': 1, 'price_tile': 1} solver_cpu=27.698s (999.4 ref) loop=23.7ms entities=3.5ms/85
+CYCLE 11 optimize={'main': 1} multi_start={'main': 1} solver_cpu=14.641s (528.3 ref) loop=21.1ms entities=3.7ms/85
+CYCLE 12 optimize={'main': 1, 'price_tile': 1} multi_start={'main': 1, 'price_tile': 1} solver_cpu=27.951s (1008.5 ref) loop=24.9ms entities=4.3ms/85
+CYCLE 13 optimize={'main': 1, 'price_tile': 1} multi_start={'main': 1, 'price_tile': 1} solver_cpu=31.617s (1140.8 ref) loop=28.6ms entities=3.6ms/85
+CYCLE 14 optimize={'main': 1} multi_start={'main': 1} solver_cpu=14.458s (521.7 ref) loop=16.8ms entities=2.9ms/85
+CYCLE 15 optimize={'main': 1, 'price_tile': 1} multi_start={'main': 1, 'price_tile': 1} solver_cpu=25.586s (923.2 ref) loop=23.1ms entities=3.7ms/85
+CYCLE 16 optimize={'main': 1, 'price_tile': 1} multi_start={'main': 4, 'price_tile': 2} solver_cpu=37.871s (1366.4 ref) loop=23.7ms entities=3.6ms/85
+CYCLE_ERRORS 0 []
+RESULT cycles=17 count
+RESULT reference_solve_cpu_ms=27.7153 ms
+RESULT optimize_per_cycle_max=2 count
+RESULT optimize_per_cycle_mean=1.47059 count
+RESULT multi_start_per_cycle_max=6 count
+RESULT cycles_over_B1=13 of_17
+RESULT main_alone_pi_s_at_F5_max=73.2055 s
+RESULT solver_cpu_per_cycle_max_ref=1366.45 reference_solves
+RESULT solver_cpu_per_cycle_max_pi_s_at_F5=189.357 s
+RESULT loop_update_ms_median=22.2637 ms
+RESULT loop_update_ms_max=28.6161 ms
+RESULT loop_entities_ms_median=3.59167 ms
+RESULT loop_entities_ms_max=4.32633 ms
+RESULT loop_total_ms_median=25.3902 ms
+RESULT loop_total_ms_max=32.266 ms
+RESULT loop_total_pi_s_at_F5_max=0.16133 s
+SITE     50 | path _avoid_priced_switches <- custom_components/heatpump_optimizer/optimizer.py:1857 _self_priced_descent
+SITE     50 | path _co_optimize <- custom_components/heatpump_optimizer/optimizer.py:5512 HeatPumpOptimizer._solve_with_dhw.arm_through
+SITE     30 | path _descend <- custom_components/heatpump_optimizer/optimizer.py:303 _relaxed_plans.descend
+SITE     25 | path _optimize_space_only <- custom_components/heatpump_optimizer/optimizer.py:4547 HeatPumpOptimizer.optimize._solve
+SITE     25 | path _optimize_with_dhw <- custom_components/heatpump_optimizer/optimizer.py:4547 HeatPumpOptimizer.optimize._solve
+SITE    150 | path _published_walk <- custom_components/heatpump_optimizer/optimizer.py:5516 HeatPumpOptimizer._solve_with_dhw.arm_through
+SITE     30 | path _relaxed_plans <- custom_components/heatpump_optimizer/optimizer.py:4896 HeatPumpOptimizer._solve_space
+SITE     25 | path _self_priced_descent <- custom_components/heatpump_optimizer/optimizer.py:1915 _published_walk
+SITE     50 | path _solve <- custom_components/heatpump_optimizer/optimizer.py:4554 HeatPumpOptimizer.optimize
+SITE     25 | path _solve <- custom_components/heatpump_optimizer/optimizer.py:4654 HeatPumpOptimizer.optimize (ref)
+SITE    240 | path _solve_space <- custom_components/heatpump_optimizer/optimizer.py:5487 HeatPumpOptimizer._solve_with_dhw.solve_space
+SITE     25 | path _solve_with_dhw <- custom_components/heatpump_optimizer/optimizer.py:5458 HeatPumpOptimizer._optimize_with_dhw
+SITE     25 | path arm_through <- custom_components/heatpump_optimizer/optimizer.py:5527 HeatPumpOptimizer._solve_with_dhw (ref)
+SITE     30 | path descend <- custom_components/heatpump_optimizer/optimizer.py:1675 _multi_start_minimize (ref)
+SITE     30 | path descend <- custom_components/heatpump_optimizer/optimizer.py:307 _relaxed_plans
+SITE     25 | path optimize <- custom_components/heatpump_optimizer/optimizer.py:6222 optimize_in_process
+SITE     25 | path optimize_in_process <- custom_components/heatpump_optimizer/coordinator.py:1642 _await_optimize (ref)
+SITE     50 | path solve_space <- custom_components/heatpump_optimizer/optimizer.py:5508 HeatPumpOptimizer._solve_with_dhw.arm_through (ref)
+SITE    210 | solve _multi_start_minimize <- custom_components/heatpump_optimizer/optimizer.py:268 _descend
+RESULT thread_factor=1.00025 1
+RESULT load1=0.984863 1
+RESULT swapins=0 count

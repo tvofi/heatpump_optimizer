@@ -1,54 +1,54 @@
-RESULT tank.l35.cpu_ref=1420.36 reference_solves
-RESULT tank.l35.cpu_pi_s_at_F5=209.126 s
+RESULT tank.l35.cpu_ref=1435.08 reference_solves
+RESULT tank.l35.cpu_pi_s_at_F5=197.11 s
 RESULT tank.l35.grads=925 count
 RESULT tank.l35.runs=10 count
 RESULT tank.l35.n_sub=9 count
-RESULT tank.l35.ms_per_gradient=45.2165 ms
+RESULT tank.l35.ms_per_gradient=42.6183 ms
 STATUS tank.l35 optimal work units 89376
-RESULT tank.l60.cpu_ref=1029.88 reference_solves
-RESULT tank.l60.cpu_pi_s_at_F5=125.128 s
+RESULT tank.l60.cpu_ref=801.64 reference_solves
+RESULT tank.l60.cpu_pi_s_at_F5=112.459 s
 RESULT tank.l60.grads=933 count
 RESULT tank.l60.runs=10 count
 RESULT tank.l60.n_sub=6 count
-RESULT tank.l60.ms_per_gradient=26.8228 ms
+RESULT tank.l60.ms_per_gradient=24.1069 ms
 STATUS tank.l60 optimal work units 90048
-RESULT tank.l100.cpu_ref=620.662 reference_solves
-RESULT tank.l100.cpu_pi_s_at_F5=86.5477 s
+RESULT tank.l100.cpu_ref=478.851 reference_solves
+RESULT tank.l100.cpu_pi_s_at_F5=57.656 s
 RESULT tank.l100.grads=736 count
 RESULT tank.l100.runs=10 count
 RESULT tank.l100.n_sub=4 count
-RESULT tank.l100.ms_per_gradient=23.5184 ms
+RESULT tank.l100.ms_per_gradient=15.6674 ms
 STATUS tank.l100 optimal work units 71136
-RESULT tank.l200.cpu_ref=334.436 reference_solves
-RESULT tank.l200.cpu_pi_s_at_F5=47.2046 s
+RESULT tank.l200.cpu_ref=277.733 reference_solves
+RESULT tank.l200.cpu_pi_s_at_F5=34.4514 s
 RESULT tank.l200.grads=789 count
 RESULT tank.l200.runs=10 count
 RESULT tank.l200.n_sub=2 count
-RESULT tank.l200.ms_per_gradient=11.9657 ms
+RESULT tank.l200.ms_per_gradient=8.73292 ms
 STATUS tank.l200 optimal work units 76416
-RESULT tank.l300.cpu_ref=272.358 reference_solves
-RESULT tank.l300.cpu_pi_s_at_F5=50.3876 s
+RESULT tank.l300.cpu_ref=211.66 reference_solves
+RESULT tank.l300.cpu_pi_s_at_F5=25.5287 s
 RESULT tank.l300.grads=622 count
 RESULT tank.l300.runs=10 count
 RESULT tank.l300.n_sub=2 count
-RESULT tank.l300.ms_per_gradient=16.2018 ms
+RESULT tank.l300.ms_per_gradient=8.2086 ms
 STATUS tank.l300 optimal work units 60192
-RESULT tank.l500.cpu_ref=152.712 reference_solves
-RESULT tank.l500.cpu_pi_s_at_F5=22.1797 s
+RESULT tank.l500.cpu_ref=147.284 reference_solves
+RESULT tank.l500.cpu_pi_s_at_F5=20.3216 s
 RESULT tank.l500.grads=661 count
 RESULT tank.l500.runs=10 count
 RESULT tank.l500.n_sub=1 count
-RESULT tank.l500.ms_per_gradient=6.71094 ms
+RESULT tank.l500.ms_per_gradient=6.14873 ms
 STATUS tank.l500 optimal work units 63840
-RESULT tank.l750.cpu_ref=133.097 reference_solves
-RESULT tank.l750.cpu_pi_s_at_F5=18.5149 s
+RESULT tank.l750.cpu_ref=109.288 reference_solves
+RESULT tank.l750.cpu_pi_s_at_F5=14.8744 s
 RESULT tank.l750.grads=540 count
 RESULT tank.l750.runs=10 count
 RESULT tank.l750.n_sub=1 count
-RESULT tank.l750.ms_per_gradient=6.85737 ms
+RESULT tank.l750.ms_per_gradient=5.50905 ms
 STATUS tank.l750 optimal work units 52320
 RESULT solve_thread_factor_max=1 1
-RESULT tank.cases_over_B1=3 of_7
-RESULT thread_factor=1.38015 1
-RESULT load1=0.95752 1
+RESULT tank.cases_over_B1=2 of_7
+RESULT thread_factor=1.32689 1
+RESULT load1=1.00146 1
 RESULT swapins=0 count

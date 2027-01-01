@@ -1,0 +1,93 @@
+[
+ {
+  "id": "D9-s1-02",
+  "harness": "dev/audit/rounds/round13/D9/s1/solve_cpu.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "tank.l35.cpu_pi_s_at_F5",
+  "expected": null,
+  "got": null,
+  "rc": 0,
+  "seconds": 98.8,
+  "reproduced": "by-hand",
+  "other": {
+   "solve_thread_factor_max": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.00146",
+  "thread_factor": "1.32689",
+  "direction": "down",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": null
+ },
+ {
+  "id": "D9-s1-03",
+  "harness": "dev/audit/rounds/round13/D9/s1/solve_cpu.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "coil.wood_coil_start_stop.cpu_pi_s_at_F5",
+  "expected": null,
+  "got": null,
+  "rc": 0,
+  "seconds": 130.8,
+  "reproduced": "by-hand",
+  "other": {
+   "solve_thread_factor_max": "1.03711",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1",
+  "thread_factor": "1.47465",
+  "direction": "down",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D9-s1-04",
+  "harness": "dev/audit/rounds/round13/D9/s1/cycle_cost.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "solver_cpu_per_cycle_max_pi_s_at_F5",
+  "expected": null,
+  "got": "189.357",
+  "rc": 0,
+  "seconds": 327.9,
+  "reproduced": "by-hand",
+  "other": {
+   "cycles": "17",
+   "reference_solve_cpu_ms": "27.7153",
+   "optimize_per_cycle_max": "2",
+   "optimize_per_cycle_mean": "1.47059",
+   "multi_start_per_cycle_max": "6",
+   "cycles_over_B1": "13",
+   "main_alone_pi_s_at_F5_max": "73.2055",
+   "solver_cpu_per_cycle_max_ref": "1366.45",
+   "loop_update_ms_median": "22.2637",
+   "loop_update_ms_max": "28.6161",
+   "loop_entities_ms_median": "3.59167",
+   "loop_entities_ms_max": "4.32633",
+   "loop_total_ms_median": "25.3902",
+   "loop_total_ms_max": "32.266",
+   "loop_total_pi_s_at_F5_max": "0.16133",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.984863",
+  "thread_factor": "1.00025",
+  "direction": "down",
+  "perturbed": "116.093",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]

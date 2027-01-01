@@ -1,2 +1,137 @@
 
 === Stress and economics ===
+LIVE 0 optimize={'main': 1} cpu_s={'main': 2.2} gradients={'main': 326} n_sub=1 solver_cpu=2.2s loop=16.5ms
+LIVE 1 optimize={'main': 1} cpu_s={'main': 3.15} gradients={'main': 515} n_sub=1 solver_cpu=3.1s loop=14.7ms
+LIVE 2 optimize={'main': 1} cpu_s={'main': 2.44} gradients={'main': 399} n_sub=1 solver_cpu=2.4s loop=12.6ms
+LIVE 3 optimize={'main': 1} cpu_s={'main': 1.94} gradients={'main': 305} n_sub=1 solver_cpu=1.9s loop=13.0ms
+LIVE 4 optimize={'main': 1} cpu_s={'main': 3.32} gradients={'main': 504} n_sub=1 solver_cpu=3.3s loop=15.1ms
+LIVE 5 optimize={'main': 1} cpu_s={'main': 2.63} gradients={'main': 435} n_sub=1 solver_cpu=2.6s loop=13.1ms
+LIVE 6 optimize={'main': 1} cpu_s={'main': 3.22} gradients={'main': 494} n_sub=1 solver_cpu=3.2s loop=14.5ms
+LIVE 7 optimize={'main': 1} cpu_s={'main': 3.6} gradients={'main': 539} n_sub=1 solver_cpu=3.6s loop=14.4ms
+LIVE 8 optimize={'main': 1} cpu_s={'main': 2.81} gradients={'main': 483} n_sub=1 solver_cpu=2.8s loop=14.4ms
+LIVE 9 optimize={'main': 1} cpu_s={'main': 4.05} gradients={'main': 614} n_sub=1 solver_cpu=4.0s loop=14.2ms
+LIVE 10 optimize={'main': 1} cpu_s={'main': 3.58} gradients={'main': 549} n_sub=1 solver_cpu=3.6s loop=15.9ms
+LIVE 11 optimize={'main': 1} cpu_s={'main': 2.64} gradients={'main': 437} n_sub=1 solver_cpu=2.6s loop=14.6ms
+LIVE 12 optimize={'main': 1} cpu_s={'main': 3.92} gradients={'main': 631} n_sub=1 solver_cpu=3.9s loop=15.2ms
+LIVE 13 optimize={'main': 1} cpu_s={'main': 3.06} gradients={'main': 480} n_sub=1 solver_cpu=3.1s loop=14.5ms
+LIVE 14 optimize={'main': 1} cpu_s={'main': 3.74} gradients={'main': 553} n_sub=1 solver_cpu=3.7s loop=15.3ms
+LIVE 15 optimize={'main': 1} cpu_s={'main': 3.63} gradients={'main': 577} n_sub=1 solver_cpu=3.6s loop=14.7ms
+LIVE 16 optimize={'main': 1} cpu_s={'main': 4.0} gradients={'main': 614} n_sub=1 solver_cpu=4.0s loop=15.2ms
+LIVE 17 optimize={'main': 1} cpu_s={'main': 4.99} gradients={'main': 807} n_sub=1 solver_cpu=5.0s loop=15.0ms
+LIVE 18 optimize={'main': 1} cpu_s={'main': 4.13} gradients={'main': 678} n_sub=1 solver_cpu=4.1s loop=14.5ms
+LIVE 19 optimize={'main': 1} cpu_s={'main': 4.53} gradients={'main': 695} n_sub=1 solver_cpu=4.5s loop=15.3ms
+LIVE 20 optimize={'main': 1} cpu_s={'main': 6.14} gradients={'main': 1001} n_sub=1 solver_cpu=6.1s loop=15.2ms
+LIVE 21 optimize={'main': 1} cpu_s={'main': 5.61} gradients={'main': 948} n_sub=1 solver_cpu=5.6s loop=15.2ms
+LIVE 22 optimize={'main': 1} cpu_s={'main': 5.14} gradients={'main': 823} n_sub=1 solver_cpu=5.1s loop=16.0ms
+LIVE 23 optimize={'main': 1} cpu_s={'main': 5.31} gradients={'main': 879} n_sub=1 solver_cpu=5.3s loop=13.7ms
+LIVE 24 optimize={'main': 1} cpu_s={'main': 4.49} gradients={'main': 678} n_sub=1 solver_cpu=4.5s loop=15.5ms
+LIVE 25 optimize={'main': 1} cpu_s={'main': 4.1} gradients={'main': 699} n_sub=1 solver_cpu=4.1s loop=15.8ms
+LIVE 26 optimize={'main': 1} cpu_s={'main': 3.06} gradients={'main': 505} n_sub=1 solver_cpu=3.1s loop=15.7ms
+LIVE 27 optimize={'main': 1} cpu_s={'main': 3.67} gradients={'main': 631} n_sub=1 solver_cpu=3.7s loop=13.5ms
+LIVE 28 optimize={'main': 1} cpu_s={'main': 2.98} gradients={'main': 480} n_sub=1 solver_cpu=3.0s loop=15.2ms
+LIVE 29 optimize={'main': 1} cpu_s={'main': 3.38} gradients={'main': 563} n_sub=1 solver_cpu=3.4s loop=16.2ms
+LIVE 30 optimize={'main': 1} cpu_s={'main': 3.41} gradients={'main': 496} n_sub=1 solver_cpu=3.4s loop=14.9ms
+LIVE 31 optimize={'main': 1} cpu_s={'main': 3.51} gradients={'main': 591} n_sub=1 solver_cpu=3.5s loop=15.1ms
+LIVE 32 optimize={'main': 1} cpu_s={'main': 2.41} gradients={'main': 380} n_sub=1 solver_cpu=2.4s loop=16.3ms
+LIVE 33 optimize={'main': 1} cpu_s={'main': 2.46} gradients={'main': 446} n_sub=1 solver_cpu=2.5s loop=15.4ms
+LIVE 34 optimize={'main': 1} cpu_s={'main': 3.4} gradients={'main': 522} n_sub=1 solver_cpu=3.4s loop=16.2ms
+LIVE 35 optimize={'main': 1} cpu_s={'main': 2.97} gradients={'main': 473} n_sub=1 solver_cpu=3.0s loop=15.0ms
+LIVE 36 optimize={'main': 1} cpu_s={'main': 3.48} gradients={'main': 543} n_sub=1 solver_cpu=3.5s loop=16.0ms
+LIVE 37 optimize={'main': 1} cpu_s={'main': 2.83} gradients={'main': 488} n_sub=1 solver_cpu=2.8s loop=14.4ms
+LIVE 38 optimize={'main': 1} cpu_s={'main': 3.01} gradients={'main': 478} n_sub=1 solver_cpu=3.0s loop=16.8ms
+LIVE 39 optimize={'main': 1} cpu_s={'main': 3.51} gradients={'main': 523} n_sub=1 solver_cpu=3.5s loop=15.1ms
+LIVE 40 optimize={'main': 1} cpu_s={'main': 3.81} gradients={'main': 590} n_sub=1 solver_cpu=3.8s loop=16.4ms
+LIVE 41 optimize={'main': 1} cpu_s={'main': 3.17} gradients={'main': 488} n_sub=1 solver_cpu=3.2s loop=16.1ms
+LIVE 42 optimize={'main': 1} cpu_s={'main': 3.96} gradients={'main': 606} n_sub=1 solver_cpu=4.0s loop=17.0ms
+LIVE 43 optimize={'main': 1} cpu_s={'main': 3.01} gradients={'main': 489} n_sub=1 solver_cpu=3.0s loop=16.1ms
+LIVE 44 optimize={'main': 1} cpu_s={'main': 2.83} gradients={'main': 444} n_sub=1 solver_cpu=2.8s loop=16.3ms
+LIVE 45 optimize={'main': 1} cpu_s={'main': 2.62} gradients={'main': 419} n_sub=1 solver_cpu=2.6s loop=16.3ms
+LIVE 46 optimize={'main': 1} cpu_s={'main': 3.19} gradients={'main': 475} n_sub=1 solver_cpu=3.2s loop=16.3ms
+LIVE 47 optimize={'main': 1} cpu_s={'main': 3.44} gradients={'main': 453} n_sub=1 solver_cpu=3.4s loop=17.3ms
+CYCLE  0 optimize={'main': 1} multi_start={'main': 1} solver_cpu=2.196s (80.4 ref) loop=16.5ms entities=3.7ms/84
+CYCLE  1 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.150s (115.3 ref) loop=14.7ms entities=3.1ms/84
+CYCLE  2 optimize={'main': 1} multi_start={'main': 1} solver_cpu=2.438s (89.3 ref) loop=12.6ms entities=2.5ms/84
+CYCLE  3 optimize={'main': 1} multi_start={'main': 1} solver_cpu=1.942s (71.1 ref) loop=13.0ms entities=3.0ms/84
+CYCLE  4 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.323s (121.7 ref) loop=15.1ms entities=3.2ms/84
+CYCLE  5 optimize={'main': 1} multi_start={'main': 1} solver_cpu=2.633s (96.4 ref) loop=13.1ms entities=2.7ms/84
+CYCLE  6 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.216s (117.8 ref) loop=14.5ms entities=3.2ms/84
+CYCLE  7 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.605s (132.0 ref) loop=14.4ms entities=3.3ms/84
+CYCLE  8 optimize={'main': 1} multi_start={'main': 2} solver_cpu=2.814s (103.1 ref) loop=14.4ms entities=3.4ms/84
+CYCLE  9 optimize={'main': 1} multi_start={'main': 2} solver_cpu=4.049s (148.3 ref) loop=14.2ms entities=3.3ms/84
+CYCLE 10 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.585s (131.3 ref) loop=15.9ms entities=3.4ms/84
+CYCLE 11 optimize={'main': 1} multi_start={'main': 1} solver_cpu=2.642s (96.8 ref) loop=14.6ms entities=3.3ms/84
+CYCLE 12 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.919s (143.5 ref) loop=15.2ms entities=3.3ms/84
+CYCLE 13 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.059s (112.0 ref) loop=14.5ms entities=2.7ms/84
+CYCLE 14 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.740s (137.0 ref) loop=15.3ms entities=3.3ms/84
+CYCLE 15 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.634s (133.1 ref) loop=14.7ms entities=3.3ms/84
+CYCLE 16 optimize={'main': 1} multi_start={'main': 2} solver_cpu=4.004s (146.6 ref) loop=15.2ms entities=3.2ms/84
+CYCLE 17 optimize={'main': 1} multi_start={'main': 2} solver_cpu=4.987s (182.6 ref) loop=15.0ms entities=3.4ms/84
+CYCLE 18 optimize={'main': 1} multi_start={'main': 2} solver_cpu=4.132s (151.3 ref) loop=14.5ms entities=3.4ms/84
+CYCLE 19 optimize={'main': 1} multi_start={'main': 2} solver_cpu=4.528s (165.8 ref) loop=15.3ms entities=3.2ms/84
+CYCLE 20 optimize={'main': 1} multi_start={'main': 2} solver_cpu=6.137s (224.8 ref) loop=15.2ms entities=3.5ms/84
+CYCLE 21 optimize={'main': 1} multi_start={'main': 2} solver_cpu=5.607s (205.3 ref) loop=15.2ms entities=3.3ms/84
+CYCLE 22 optimize={'main': 1} multi_start={'main': 2} solver_cpu=5.144s (188.4 ref) loop=16.0ms entities=3.2ms/84
+CYCLE 23 optimize={'main': 1} multi_start={'main': 2} solver_cpu=5.313s (194.6 ref) loop=13.7ms entities=2.6ms/84
+CYCLE 24 optimize={'main': 1} multi_start={'main': 2} solver_cpu=4.494s (164.6 ref) loop=15.5ms entities=3.3ms/84
+CYCLE 25 optimize={'main': 1} multi_start={'main': 2} solver_cpu=4.097s (150.0 ref) loop=15.8ms entities=3.3ms/84
+CYCLE 26 optimize={'main': 1} multi_start={'main': 1} solver_cpu=3.062s (112.1 ref) loop=15.7ms entities=3.4ms/84
+CYCLE 27 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.670s (134.4 ref) loop=13.5ms entities=2.6ms/84
+CYCLE 28 optimize={'main': 1} multi_start={'main': 1} solver_cpu=2.981s (109.2 ref) loop=15.2ms entities=3.4ms/84
+CYCLE 29 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.382s (123.9 ref) loop=16.2ms entities=3.3ms/84
+CYCLE 30 optimize={'main': 1} multi_start={'main': 1} solver_cpu=3.413s (125.0 ref) loop=14.9ms entities=2.6ms/84
+CYCLE 31 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.509s (128.5 ref) loop=15.1ms entities=3.3ms/84
+CYCLE 32 optimize={'main': 1} multi_start={'main': 1} solver_cpu=2.415s (88.4 ref) loop=16.3ms entities=3.3ms/84
+CYCLE 33 optimize={'main': 1} multi_start={'main': 1} solver_cpu=2.460s (90.1 ref) loop=15.4ms entities=3.3ms/84
+CYCLE 34 optimize={'main': 1} multi_start={'main': 1} solver_cpu=3.404s (124.7 ref) loop=16.2ms entities=3.4ms/84
+CYCLE 35 optimize={'main': 1} multi_start={'main': 1} solver_cpu=2.971s (108.8 ref) loop=15.0ms entities=2.7ms/84
+CYCLE 36 optimize={'main': 1} multi_start={'main': 1} solver_cpu=3.483s (127.5 ref) loop=16.0ms entities=3.4ms/84
+CYCLE 37 optimize={'main': 1} multi_start={'main': 1} solver_cpu=2.833s (103.7 ref) loop=14.4ms entities=2.6ms/84
+CYCLE 38 optimize={'main': 1} multi_start={'main': 1} solver_cpu=3.010s (110.2 ref) loop=16.8ms entities=3.4ms/84
+CYCLE 39 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.512s (128.6 ref) loop=15.1ms entities=2.7ms/84
+CYCLE 40 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.815s (139.7 ref) loop=16.4ms entities=3.6ms/84
+CYCLE 41 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.166s (115.9 ref) loop=16.1ms entities=3.2ms/84
+CYCLE 42 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.960s (145.0 ref) loop=17.0ms entities=3.5ms/84
+CYCLE 43 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.015s (110.4 ref) loop=16.1ms entities=3.2ms/84
+CYCLE 44 optimize={'main': 1} multi_start={'main': 2} solver_cpu=2.826s (103.5 ref) loop=16.3ms entities=3.3ms/84
+CYCLE 45 optimize={'main': 1} multi_start={'main': 1} solver_cpu=2.622s (96.0 ref) loop=16.3ms entities=3.4ms/84
+CYCLE 46 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.190s (116.8 ref) loop=16.3ms entities=3.5ms/84
+CYCLE 47 optimize={'main': 1} multi_start={'main': 2} solver_cpu=3.443s (126.1 ref) loop=17.3ms entities=4.4ms/84
+CYCLE_ERRORS 0 []
+RESULT cycles=48 count
+RESULT reference_solve_cpu_ms=27.3073 ms
+RESULT optimize_per_cycle_max=1 count
+RESULT optimize_per_cycle_mean=1 count
+RESULT multi_start_per_cycle_max=2 count
+RESULT cycles_over_B1=0 of_48
+RESULT main_alone_pi_s_at_F5_max=30.6868 s
+RESULT solver_cpu_per_cycle_max_ref=224.752 reference_solves
+RESULT solver_cpu_per_cycle_max_pi_s_at_F5=30.6868 s
+RESULT loop_update_ms_median=15.1921 ms
+RESULT loop_update_ms_max=17.3269 ms
+RESULT loop_entities_ms_median=3.28757 ms
+RESULT loop_entities_ms_max=4.43101 ms
+RESULT loop_total_ms_median=18.5113 ms
+RESULT loop_total_ms_max=21.7579 ms
+RESULT loop_total_pi_s_at_F5_max=0.108789 s
+SITE     96 | path _avoid_priced_switches <- custom_components/heatpump_optimizer/optimizer.py:1916 _published_walk
+SITE    192 | path _co_optimize <- custom_components/heatpump_optimizer/optimizer.py:5512 HeatPumpOptimizer._solve_with_dhw.arm_through
+SITE     80 | path _descend <- custom_components/heatpump_optimizer/optimizer.py:303 _relaxed_plans.descend
+SITE     48 | path _optimize_space_only <- custom_components/heatpump_optimizer/optimizer.py:4547 HeatPumpOptimizer.optimize._solve
+SITE     48 | path _optimize_with_dhw <- custom_components/heatpump_optimizer/optimizer.py:4547 HeatPumpOptimizer.optimize._solve
+SITE    288 | path _published_walk <- custom_components/heatpump_optimizer/optimizer.py:5516 HeatPumpOptimizer._solve_with_dhw.arm_through
+SITE     80 | path _relaxed_plans <- custom_components/heatpump_optimizer/optimizer.py:4896 HeatPumpOptimizer._solve_space
+SITE     96 | path _solve <- custom_components/heatpump_optimizer/optimizer.py:4554 HeatPumpOptimizer.optimize
+SITE     48 | path _solve <- custom_components/heatpump_optimizer/optimizer.py:4654 HeatPumpOptimizer.optimize (ref)
+SITE    384 | path _solve_space <- custom_components/heatpump_optimizer/optimizer.py:5487 HeatPumpOptimizer._solve_with_dhw.solve_space
+SITE     48 | path _solve_with_dhw <- custom_components/heatpump_optimizer/optimizer.py:5458 HeatPumpOptimizer._optimize_with_dhw
+SITE     48 | path arm_through <- custom_components/heatpump_optimizer/optimizer.py:5527 HeatPumpOptimizer._solve_with_dhw (ref)
+SITE     80 | path descend <- custom_components/heatpump_optimizer/optimizer.py:1675 _multi_start_minimize (ref)
+SITE     80 | path descend <- custom_components/heatpump_optimizer/optimizer.py:307 _relaxed_plans
+SITE     48 | path optimize <- custom_components/heatpump_optimizer/optimizer.py:6222 optimize_in_process
+SITE     48 | path optimize_in_process <- custom_components/heatpump_optimizer/coordinator.py:1642 _await_optimize (ref)
+SITE     32 | path solve_space <- custom_components/heatpump_optimizer/optimizer.py:4081 HeatPumpOptimizer._co_optimize
+SITE     96 | path solve_space <- custom_components/heatpump_optimizer/optimizer.py:5508 HeatPumpOptimizer._solve_with_dhw.arm_through (ref)
+SITE    560 | solve _multi_start_minimize <- custom_components/heatpump_optimizer/optimizer.py:268 _descend
+RESULT thread_factor=1.00079 1
+RESULT load1=1.00635 1
+RESULT swapins=0 count

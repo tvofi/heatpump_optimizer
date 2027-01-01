@@ -1,2 +1,75 @@
 
 === Stress and economics ===
+LIVE 0 optimize={'main': 1} cpu_s={'main': 13.08} gradients={'main': 1198} n_sub=1 solver_cpu=13.1s loop=21.6ms
+LIVE 1 optimize={'main': 1} cpu_s={'main': 7.84} gradients={'main': 693} n_sub=1 solver_cpu=7.8s loop=26.6ms
+LIVE 2 optimize={'main': 1} cpu_s={'main': 8.08} gradients={'main': 619} n_sub=1 solver_cpu=8.1s loop=17.8ms
+LIVE 3 optimize={} cpu_s={} gradients={} n_sub=0 solver_cpu=0.0s loop=6.6ms
+LIVE 4 optimize={'main': 1} cpu_s={'main': 8.48} gradients={'main': 719} n_sub=1 solver_cpu=8.5s loop=15.6ms
+LIVE 5 optimize={'main': 1} cpu_s={'main': 11.44} gradients={'main': 991} n_sub=1 solver_cpu=11.4s loop=24.2ms
+LIVE 6 optimize={'main': 1} cpu_s={'main': 12.53} gradients={'main': 1008} n_sub=1 solver_cpu=12.5s loop=16.7ms
+LIVE 7 optimize={'main': 1} cpu_s={'main': 15.43} gradients={'main': 1346} n_sub=1 solver_cpu=15.4s loop=19.2ms
+LIVE 8 optimize={'main': 1} cpu_s={'main': 12.73} gradients={'main': 1039} n_sub=1 solver_cpu=12.7s loop=24.5ms
+LIVE 9 optimize={'main': 1} cpu_s={'main': 13.78} gradients={'main': 1227} n_sub=1 solver_cpu=13.8s loop=20.4ms
+LIVE 10 optimize={'main': 1} cpu_s={'main': 15.47} gradients={'main': 1297} n_sub=1 solver_cpu=15.5s loop=17.0ms
+LIVE 11 optimize={'main': 1} cpu_s={'main': 13.99} gradients={'main': 939} n_sub=1 solver_cpu=14.0s loop=19.8ms
+LIVE 12 optimize={'main': 1} cpu_s={'main': 17.33} gradients={'main': 1184} n_sub=1 solver_cpu=17.3s loop=19.3ms
+LIVE 13 optimize={'main': 1} cpu_s={'main': 14.92} gradients={'main': 1041} n_sub=1 solver_cpu=14.9s loop=21.7ms
+LIVE 14 optimize={'main': 1} cpu_s={'main': 13.97} gradients={'main': 1000} n_sub=1 solver_cpu=14.0s loop=19.0ms
+LIVE 15 optimize={'main': 1} cpu_s={'main': 15.33} gradients={'main': 973} n_sub=1 solver_cpu=15.3s loop=18.8ms
+LIVE 16 optimize={'main': 1} cpu_s={'main': 23.22} gradients={'main': 1544} n_sub=1 solver_cpu=23.2s loop=17.9ms
+CYCLE  0 optimize={'main': 1} multi_start={'main': 2} solver_cpu=13.079s (475.1 ref) loop=21.6ms entities=4.1ms/85
+CYCLE  1 optimize={'main': 1} multi_start={'main': 1} solver_cpu=7.835s (284.6 ref) loop=26.6ms entities=4.5ms/85
+CYCLE  2 optimize={'main': 1} multi_start={'main': 1} solver_cpu=8.078s (293.4 ref) loop=17.8ms entities=3.5ms/85
+CYCLE  3 optimize={} multi_start={} solver_cpu=0.000s (0.0 ref) loop=6.6ms entities=0.0ms/None
+CYCLE  4 optimize={'main': 1} multi_start={'main': 1} solver_cpu=8.482s (308.1 ref) loop=15.6ms entities=3.5ms/85
+CYCLE  5 optimize={'main': 1} multi_start={'main': 1} solver_cpu=11.436s (415.4 ref) loop=24.2ms entities=3.7ms/85
+CYCLE  6 optimize={'main': 1} multi_start={'main': 1} solver_cpu=12.534s (455.3 ref) loop=16.7ms entities=3.7ms/85
+CYCLE  7 optimize={'main': 1} multi_start={'main': 1} solver_cpu=15.430s (560.5 ref) loop=19.2ms entities=3.6ms/85
+CYCLE  8 optimize={'main': 1} multi_start={'main': 1} solver_cpu=12.730s (462.4 ref) loop=24.5ms entities=3.6ms/85
+CYCLE  9 optimize={'main': 1} multi_start={'main': 1} solver_cpu=13.781s (500.6 ref) loop=20.4ms entities=2.9ms/85
+CYCLE 10 optimize={'main': 1} multi_start={'main': 1} solver_cpu=15.473s (562.0 ref) loop=17.0ms entities=3.6ms/85
+CYCLE 11 optimize={'main': 1} multi_start={'main': 1} solver_cpu=13.988s (508.1 ref) loop=19.8ms entities=3.3ms/85
+CYCLE 12 optimize={'main': 1} multi_start={'main': 1} solver_cpu=17.325s (629.3 ref) loop=19.3ms entities=3.8ms/85
+CYCLE 13 optimize={'main': 1} multi_start={'main': 1} solver_cpu=14.921s (542.0 ref) loop=21.7ms entities=3.5ms/85
+CYCLE 14 optimize={'main': 1} multi_start={'main': 1} solver_cpu=13.972s (507.5 ref) loop=19.0ms entities=3.6ms/85
+CYCLE 15 optimize={'main': 1} multi_start={'main': 1} solver_cpu=15.332s (556.9 ref) loop=18.8ms entities=3.7ms/85
+CYCLE 16 optimize={'main': 1} multi_start={'main': 4} solver_cpu=23.219s (843.4 ref) loop=17.9ms entities=3.8ms/85
+CYCLE_ERRORS 0 []
+RESULT cycles=17 count
+RESULT reference_solve_cpu_ms=27.5314 ms
+RESULT optimize_per_cycle_max=1 count
+RESULT optimize_per_cycle_mean=0.941176 count
+RESULT multi_start_per_cycle_max=4 count
+RESULT cycles_over_B1=12 of_17
+RESULT main_alone_pi_s_at_F5_max=116.093 s
+RESULT solver_cpu_per_cycle_max_ref=843.351 reference_solves
+RESULT solver_cpu_per_cycle_max_pi_s_at_F5=116.093 s
+RESULT loop_update_ms_median=19.0902 ms
+RESULT loop_update_ms_max=26.6413 ms
+RESULT loop_entities_ms_median=3.57607 ms
+RESULT loop_entities_ms_max=4.48442 ms
+RESULT loop_total_ms_median=22.6924 ms
+RESULT loop_total_ms_max=31.1257 ms
+RESULT loop_total_pi_s_at_F5_max=0.155629 s
+SITE     32 | path _avoid_priced_switches <- custom_components/heatpump_optimizer/optimizer.py:1857 _self_priced_descent
+SITE     32 | path _co_optimize <- custom_components/heatpump_optimizer/optimizer.py:5512 HeatPumpOptimizer._solve_with_dhw.arm_through
+SITE     20 | path _descend <- custom_components/heatpump_optimizer/optimizer.py:303 _relaxed_plans.descend
+SITE     16 | path _optimize_space_only <- custom_components/heatpump_optimizer/optimizer.py:4547 HeatPumpOptimizer.optimize._solve
+SITE     16 | path _optimize_with_dhw <- custom_components/heatpump_optimizer/optimizer.py:4547 HeatPumpOptimizer.optimize._solve
+SITE     96 | path _published_walk <- custom_components/heatpump_optimizer/optimizer.py:5516 HeatPumpOptimizer._solve_with_dhw.arm_through
+SITE     20 | path _relaxed_plans <- custom_components/heatpump_optimizer/optimizer.py:4896 HeatPumpOptimizer._solve_space
+SITE     16 | path _self_priced_descent <- custom_components/heatpump_optimizer/optimizer.py:1915 _published_walk
+SITE     32 | path _solve <- custom_components/heatpump_optimizer/optimizer.py:4554 HeatPumpOptimizer.optimize
+SITE     16 | path _solve <- custom_components/heatpump_optimizer/optimizer.py:4654 HeatPumpOptimizer.optimize (ref)
+SITE    156 | path _solve_space <- custom_components/heatpump_optimizer/optimizer.py:5487 HeatPumpOptimizer._solve_with_dhw.solve_space
+SITE     16 | path _solve_with_dhw <- custom_components/heatpump_optimizer/optimizer.py:5458 HeatPumpOptimizer._optimize_with_dhw
+SITE     16 | path arm_through <- custom_components/heatpump_optimizer/optimizer.py:5527 HeatPumpOptimizer._solve_with_dhw (ref)
+SITE     20 | path descend <- custom_components/heatpump_optimizer/optimizer.py:1675 _multi_start_minimize (ref)
+SITE     20 | path descend <- custom_components/heatpump_optimizer/optimizer.py:307 _relaxed_plans
+SITE     16 | path optimize <- custom_components/heatpump_optimizer/optimizer.py:6222 optimize_in_process
+SITE     16 | path optimize_in_process <- custom_components/heatpump_optimizer/coordinator.py:1642 _await_optimize (ref)
+SITE     32 | path solve_space <- custom_components/heatpump_optimizer/optimizer.py:5508 HeatPumpOptimizer._solve_with_dhw.arm_through (ref)
+SITE    140 | solve _multi_start_minimize <- custom_components/heatpump_optimizer/optimizer.py:268 _descend
+RESULT thread_factor=1.00029 1
+RESULT load1=1 1
+RESULT swapins=0 count
