@@ -7,3 +7,5 @@ Carry: #5079
 
 B2. A plan that lands inside a quarter can stop a running compressor. `solve_lead.landed` lowers heating for the rest of the quarter to (booked mean - what ran) / what is left, with no regard to the pump's floor, and the pump control reads a level under the floor as off. House whose levels are held to the floor, five timings of slow solves, 6 h each: minutes with heating booked under the floor 45 here, 0 on the merge base, 0 here with only that lowering taken out; compressor stops 14 here, 2 on the merge base, 8 with it taken out.
 Carry: #5065
+
+Measured so far beside the blocks: round 1's B1 is repaired; eight null houses at 20-second solves are equal to the merge base in every schedule, tank temperature and cost; the head merges cleanly with main and the four other hotfix heads. Mutants and the scoped gate are running.
