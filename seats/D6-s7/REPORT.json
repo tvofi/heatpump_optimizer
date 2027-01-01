@@ -846,7 +846,7 @@
    "step": "D6.M2",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s7 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 3927,
-   "examined": 3193,
+   "examined": 3199,
    "not_reached": [
     "dev/governance/dimensions/D10.md#6f34fff64d (L11; obstacle: developers.home-assistant.io is refused by this box's network; the orchestrator's note of 19:35Z reads it as 200)",
     "dev/governance/dimensions/D11.md#a6b2b54c03 (L33; obstacle: external Scorecard / OWASP publications)",
@@ -869,10 +869,9 @@
     "dev/programme/plan-2026-09-open-issues.md, section \"Round-9 endgame dispositions (2026-09-28, ALT plan adoption)\": 1 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
     "dev/programme/plan-2026-09-open-issues.md, section \"Round-9 ALT rev-2 dispositions (2026-09-29)\": 2 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
     "dev/programme/plan-2026-09-open-issues.md, section \"Round-9 ALT rev-3.1 dispositions (2026-09-30, adoption)\": 13 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"Delivery status\": 608 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Delivery status\": 603 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
     "dev/programme/plan-2026-09-open-issues.md, section \"Open friction issues — dispositions\": 33 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
     "dev/programme/plan-2026-09-open-issues.md, section \"Carried findings awaiting a stage\": 38 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"Round template, from round 11\": 1 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
     "dev/programme/plan-2026-09-open-issues.md, section \"Standing rules\": 4 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
     "dev/programme/plan-2026-09-open-issues.md, section \"Model routing\": 3 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
     "dev/programme/plan-2026-09-open-issues.md, section \"What the runner changes\": 3 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
@@ -3693,7 +3692,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "claimcheck.py ran 2319 claims: true 2119, false 97, stale 103; 734 claims unverifiable, listed in not_reached; the 874 no-claim units hold nothing to check. Known open entries met: D6-s7-01, D6-s7-25 (CONTRIBUTING.md); D6-s7-02, D6-s7-24 (plan-2026-09-open-issues.md); D6-s7-05 (D13.md); D6-s7-07 (D15.md); D6-s7-10 (D3.md); D6-s7-11 (D4.md); D6-s7-12 (D5.md); D6-s7-14 (D7.md); D6-s7-16 (D9.md); D6-s7-18 (COMMON.md); D6-s7-19 (designer.md); D6-s7-20 (fix-review.md); D6-s7-21 (fixer.md); D6-s7-22 (orchestrator.md); D6-s7-23 (standing.md). D6-s7-07 (D15.md): part 1 found no contradicted sentence there. 448 links answered 200 (LINKS.tsv). Part 2 decided 30 of the 764 claims part 1 left open (27 true, 3 false) by running past commits (past_runs.sh, pin_mutants.py) and reading published packages (package_facts.py, hacs_pipeline.mjs), and found two rows of D15.md that part 1 had as true to be false (replay_bundle.py)."
+   "evidence": "claimcheck.py ran 2325 claims: true 2123, false 98, stale 104; 728 claims unverifiable, listed in not_reached; the 874 no-claim units hold nothing to check. Known open entries met: D6-s7-01, D6-s7-25 (CONTRIBUTING.md); D6-s7-02, D6-s7-24 (plan-2026-09-open-issues.md); D6-s7-05 (D13.md); D6-s7-07 (D15.md); D6-s7-10 (D3.md); D6-s7-11 (D4.md); D6-s7-12 (D5.md); D6-s7-14 (D7.md); D6-s7-16 (D9.md); D6-s7-18 (COMMON.md); D6-s7-19 (designer.md); D6-s7-20 (fix-review.md); D6-s7-21 (fixer.md); D6-s7-22 (orchestrator.md); D6-s7-23 (standing.md). D6-s7-07 (D15.md): part 1 found no contradicted sentence there. 448 links answered 200 (LINKS.tsv). Part 2 decided 36 of the 764 claims part 1 left open (31 true, 5 false or stale) by running past commits (past_runs.sh, pin_mutants.py) and reading published packages (package_facts.py, hacs_pipeline.mjs), and found two rows of D15.md that part 1 had as true to be false (replay_bundle.py)."
   },
   {
    "step": "D6.M3",
@@ -3713,7 +3712,7 @@
  "unfinished": [
   {
    "step": "D6.M2",
-   "what": "734 claims stay undecided: no deciding source in the tree or the git history: GitHub comments, runs and issue state, session events, outside products, or a merge commit's own message as the only record. Obstacle tried: a second and a third pass searched the tree and the content of the named commits for each of them; what is left needs GitHub comments, reviews, runs or issue state, which COMMON.md bars D6 from reading, or records nobody kept. Each has its reason in LEDGER.tsv. The third pass also ran old commits and read published packages."
+   "what": "728 claims stay undecided: no deciding source in the tree or the git history: GitHub comments, runs and issue state, session events, outside products, or a merge commit's own message as the only record. Obstacle tried: a second and a third pass searched the tree and the content of the named commits for each of them; what is left needs GitHub comments, reviews, runs or issue state, which COMMON.md bars D6 from reading, or records nobody kept. Each has its reason in LEDGER.tsv. The third pass also ran old commits and read published packages."
   },
   {
    "step": "D6.M2",
@@ -4300,14 +4299,14 @@
    "id": "D6-s7-14",
    "scope": "D6-s7",
    "step": "D6.M2",
-   "title": "plan-2026-09-open-issues.md: 142 sentences the tree or its history contradicts, 21 on record at most",
+   "title": "plan-2026-09-open-issues.md: 144 sentences the tree or its history contradicts, 21 on record at most",
    "severity": "low",
-   "claim": "142 of the sentences text_ledger.py lists for dev/programme/plan-2026-09-open-issues.md are contradicted by the code, configuration or history that decides them.",
-   "mechanism": "The table was frozen and the sections superseded, and nobody brought their status words, paths and roles up to date; some records also state a count or file their own commit contradicts.L14: Model routing now says every seat runs as a Claude Code subagent, not a Cursor Task agent (dev/programme/plan-2026-09-open-issues.md:2101-2107). L154: no seat writes a per-PR dev/programme/delivery/<N>.md row any more (dev/governance/rules/delivery-status-tracking.md step 1, card C5). L172: W3-G1 merged as #454 (1585435c24), so it is no longer the next seat. L174: W4-G10 (S9) has since landed (#557 through #666) and Wave 4 is closed (dev/programme/plan-2026-09-open-issues.md:352). L177: 34 items: the collision table it cites lists lanes of 12+9+6+4+2 = 33 items (dev/programme/plan-2026-09-open-issues.md, 'UX programme' table). L182: the docs-examples row is now done, not todo (custom_components/heatpump_optimizer/quality_scale.yaml:130-131). 21 sentence(s) of this file are on record as D6-s7-02, D6-s7-24, whose sentences were not named to this seat; at least 121 go beyond them.",
+   "claim": "144 of the sentences text_ledger.py lists for dev/programme/plan-2026-09-open-issues.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The table was frozen and the sections superseded, and nobody brought their status words, paths and roles up to date; some records also state a count or file their own commit contradicts.L14: Model routing now says every seat runs as a Claude Code subagent, not a Cursor Task agent (dev/programme/plan-2026-09-open-issues.md:2101-2107). L154: no seat writes a per-PR dev/programme/delivery/<N>.md row any more (dev/governance/rules/delivery-status-tracking.md step 1, card C5). L172: W3-G1 merged as #454 (1585435c24), so it is no longer the next seat. L174: W4-G10 (S9) has since landed (#557 through #666) and Wave 4 is closed (dev/programme/plan-2026-09-open-issues.md:352). L177: 34 items: the collision table it cites lists lanes of 12+9+6+4+2 = 33 items (dev/programme/plan-2026-09-open-issues.md, 'UX programme' table). L182: the docs-examples row is now done, not todo (custom_components/heatpump_optimizer/quality_scale.yaml:130-131). 21 sentence(s) of this file are on record as D6-s7-02, D6-s7-24, whose sentences were not named to this seat; at least 123 go beyond them.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/programme/plan-2026-09-open-issues.md",
     "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
-    "value": 142,
+    "value": 144,
     "unit": "units",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "linux x86_64 container, 4 CPUs",
@@ -4321,7 +4320,7 @@
    "perturbation": {
     "change": "add --fix-unit 'dev/programme/plan-2026-09-open-issues.md#635c1f2db7' to the command: the sentence leaves the text units_of returns",
     "expected_direction": "down",
-    "observed_value": 141
+    "observed_value": 143
    },
    "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
    "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
@@ -4478,6 +4477,11 @@
    "claim": "the plan's coverage figures for coordinator.py at #788 and config_flow.py at #543 hold, and the leave-one-out at 8e99ad1",
    "command": "bash dev/audit/rounds/round13/D6/s7/past_runs.sh coverage <sha>",
    "value": "83.32 to 85.35 %, 75 newly covered, 0 newly missed; 96.13 to 99.26 %; 90.42 against 90.41 or 90.42 %"
+  },
+  {
+   "claim": "the null control of #659, the #546 schema refusal and the #843 chip contrast hold",
+   "command": "bash dev/audit/rounds/round13/D6/s7/past_runs.sh matrix659|tidy; contrast from the card source",
+   "value": "12 held across 5 shapes at rc 0; outdoor refused at v6.3.16 and accepted at 137b6d5; 16.10:1 and 13.03:1"
   },
   {
    "claim": "all 21 config_flow.py statements #543 covered are pinned one by one",

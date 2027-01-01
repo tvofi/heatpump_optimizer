@@ -10,7 +10,7 @@ Rules of judgement: a record of the plan is read at its own commit; a status wor
 
 Part 2 (second session) took the 764 claims part 1 left open. It ran past commits' own suites and instruments (`past_runs.sh`, `pin_mutants.py`; readings in `PAST_RUNS.tsv`), read published packages (`package_facts.py`, `hacs_pipeline.mjs`; readings in `PACKAGE_RUNS.tsv`) and drove the D15 brief's commands (`replay_bundle.py`). The rows cite those readings. A sentence is true only when its whole statement was decided.
 
-Result: 2119 true, 97 false, 103 stale, 734 unverifiable, 874 without a claim.
+Result: 2123 true, 98 false, 104 stale, 728 unverifiable, 874 without a claim.
 
 ## Findings
 
@@ -125,9 +125,9 @@ Severity low, hygiene, class I5. Value: 1; with one sentence taken out: 0.
 
 - L3 (false): Over SHARD_SIZE (15) findings a dimension gets several verifiers, split by finder seat: .claude/workflows/audit-verify.js:75, shardsFor :160, 'verifiers split by finder seat'
 
-### D6-s7-14 plan-2026-09-open-issues.md: 142 sentences the tree or its history contradicts, 21 on record at most
+### D6-s7-14 plan-2026-09-open-issues.md: 144 sentences the tree or its history contradicts, 21 on record at most
 
-Severity low, hygiene, class I5. Value: 142; with one sentence taken out: 141.
+Severity low, hygiene, class I5. Value: 144; with one sentence taken out: 143.
 
 `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo "$REPO" --file dev/programme/plan-2026-09-open-issues.md`
 
@@ -271,8 +271,10 @@ Severity low, hygiene, class I5. Value: 142; with one sentence taken out: 141.
 - L2215 (stale): volatile state, including running seats and next action, goes on #3394 (dev/governance/rules/writing-for-agents.md 'Volatile state goes on #3394')
 - L2232 (false): lanes B-F had a roster when this was written and have one now: dev/archive/rosters/wave-ux-groups.json lists B1..F2 (added ac84d86c26, before f0042ad183)
 - L598 (false): they do not predate the wave rows: the plan's wave table came with #375 on 2026-09-03 and wave 1a's record with #380; #391, #392 and #393 merged later on 2026-09-04
+- L633 (false): records already covered four of the ten: on the tree before #612 the record check names six merges without a disposition (#601, #604, #607, #608, #610, #611), and #602, #603, #605 and #606 were already in the plan or the handover
 - L966 (false): 6 of 18 and 0.486 to 1.329 reproduce, but (0.24, 0.24) to (23.0, 2.0) is the range of the harness's three houses: the shipped presets' derive() also gives (26.5, 2.0), masonry of before 1960 on a heated basement at 200 m2
 - L1228 (false): the two ratio figures are those of 70 C water alone, not of 'any ratio': at the commit that wrote them (f7b58811cf) the 55 C ratio gives -0.01039/K and -0.03810/K, the 45 C one -0.00635/K and -0.02667/K
+- L2006 (stale): the cited branch claude/dazzling-gauss-7l3u2b is no longer on origin and 30c57744a is no object of the repository, so the citation cannot be followed
 
 ### D6-s7-15 D15.md's timeline replay cannot run: debug_replay.py --bundle crashes on every bundle with stores
 
@@ -304,6 +306,7 @@ D15.md step 5 (L25) and step 8 (L28) prescribe debug_replay.py over a bundle, an
 
 - the plan record states the figures its old commits still give: 13 and 11 matrix rows, the record check, the #606 brief repair, 1105 to 1112 entity checks: 13/0 and 11/2; rc 0/0 and 1/1; 1 and 0 errors; 1105 and 1112 (`bash dev/audit/rounds/round13/D6/s7/past_runs.sh matrix|record|brief|entities, each but the last also with --perturb`)
 - the plan's coverage figures for coordinator.py at #788 and config_flow.py at #543 hold, and the leave-one-out at 8e99ad1: 83.32 to 85.35 %, 75 newly covered, 0 newly missed; 96.13 to 99.26 %; 90.42 against 90.41 or 90.42 % (`bash dev/audit/rounds/round13/D6/s7/past_runs.sh coverage <sha>`)
+- the null control of #659, the #546 schema refusal and the #843 chip contrast hold: 12 held across 5 shapes at rc 0; outdoor refused at v6.3.16 and accepted at 137b6d5; 16.10:1 and 13.03:1 (`bash dev/audit/rounds/round13/D6/s7/past_runs.sh matrix659|tidy; contrast from the card source`)
 - all 21 config_flow.py statements #543 covered are pinned one by one: killed=21 of 21; 0 of 21 with no mutation (`python3 dev/audit/rounds/round13/D6/s7/pin_mutants.py`)
 - D0.md's winner-only polish figures hold at the merge of #2612: +0.15 %, flat -0.79 %, 1 of 6 cells worse (`bash dev/audit/rounds/round13/D6/s7/past_runs.sh polish`)
 - D8.md's carried card_headline reading still holds at the baseline: 1 block and 1 interloper; 0 and 0 with the id added (`bash dev/audit/rounds/round13/D6/s7/past_runs.sh d8 [--perturb]`)
@@ -363,7 +366,7 @@ D15.md step 5 (L25) and step 8 (L28) prescribe debug_replay.py over a bundle, an
 
 ## Not finished
 
-- 734 claims stay undecided: no deciding source in the tree or the git history: GitHub comments, runs and issue state, session events, outside products, or a merge commit's own message as the only record. Obstacle tried: a second and a third pass searched the tree and the content of the named commits for each of them; what is left needs GitHub comments, reviews, runs or issue state, which COMMON.md bars D6 from reading, or records nobody kept. Each has its reason in LEDGER.tsv. The third pass also ran old commits and read published packages.
+- 728 claims stay undecided: no deciding source in the tree or the git history: GitHub comments, runs and issue state, session events, outside products, or a merge commit's own message as the only record. Obstacle tried: a second and a third pass searched the tree and the content of the named commits for each of them; what is left needs GitHub comments, reviews, runs or issue state, which COMMON.md bars D6 from reading, or records nobody kept. Each has its reason in LEDGER.tsv. The third pass also ran old commits and read published packages.
 - host blocked (developers.home-assistant.io, img.shields.io): the HEAD check of each external link to these hosts. The orchestrator's note of 19:35Z reports that every link of the tree to them answers 200. developers.home-assistant.io, docs.github.com, genai.owasp.org and community.home-assistant.io are refused by this box's network.
 - https://github.com/ossf/scorecard (D11.md) was not requested: this session may read no GitHub repository but tvofi/heatpump_optimizer.
 - Part of the known open D6-s7-10, -12, -18, -01 and -25 was not found again: fewer contradicted sentences were found in those files than are on record, so the true rows of these files may hold misses. Whether D6-s7-07 is one of the two D15.md sentences of D6-s7-15 cannot be told from its title.

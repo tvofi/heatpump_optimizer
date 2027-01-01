@@ -3,7 +3,7 @@
 #
 # Metric: the figure named per arm; PAST_RUNS.tsv holds the values this seat read, which claimcheck.py's rows cite.
 # Command: REPO=<git clone with origin/main and tags> PY=<python with the suite's packages> \
-#            bash dev/audit/rounds/round13/D6/s7/past_runs.sh entities|matrix|record|brief|sysid|polish|d8 [--perturb]
+#            bash dev/audit/rounds/round13/D6/s7/past_runs.sh entities|matrix|record|brief|sysid|polish|d8|matrix659|record601|tidy [--perturb]
 #          PYC=<python with coverage and the packages> ... past_runs.sh coverage <sha> [<script to leave out>...]
 # Expected: PAST_RUNS.tsv, exact for counts; polish +-0.01 % (BLAS).   Baseline: 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
 # Machine: linux x86_64 container, 4 CPUs, Python 3.14.7, numpy 2.5.5, scipy 1.18.1
@@ -32,6 +32,22 @@ polish) at 008ad15bbb p; $PY "$(git ls-files | grep r10_solver_winner_polish.py)
 d8) at 9b111749abb d; git show 621c813755:tools/audit/round5/D8/seat-b/naming_splits.py >"$W/h.py"
   [ "${2:-}" != --perturb ] || sed -i 's/^CARD_KEYS = _card_keys()/CARD_KEYS = _card_keys() | {"plan_monthly_savings"}/' "$W/h.py"
   $PY "$W/h.py" | grep -E 'RESULT split_(blocks|interlopers)_entity_id' ;;
+matrix659) at 'e7a5433^1' n; git fetch -q "$REPO" '+refs/tags/*:refs/tags/*'; git update-ref refs/remotes/origin/main HEAD; M=$L/policy_lint_envmatrix.mjs; mkdir "$W/o"
+  [ "${2:-}" = --perturb ] || node $M "$PWD" "$W/o" HEAD >/dev/null   # --perturb: no stale work directory
+  sed -i '/^\/\/ ---- shape 5/,/^\/\/ ---- report/{/^\/\/ ---- report/!d}' $M
+  rc=0; node $M "$PWD" "$W/o" HEAD >"$W/out" || rc=$?; tail -1 "$W/out"; echo "RESULT rc=$rc exit" ;;
+record601) at 'd5419fe^1' q; git fetch -q "$REPO" '+refs/tags/*:refs/tags/*'; git update-ref refs/remotes/origin/main HEAD; git show 31bcabac1e:$L/policy_lint.mjs >$L/new.mjs
+  node $L/new.mjs --record --since v6.3.18 | sed -nE 's/^RECORD: ([0-9]+) .*; ([0-9]+) without.*/RESULT merges=\1 merges\nRESULT without_disposition=\2 merges/p' || true ;;
+tidy) for s in v6.3.16 137b6d5; do ( at "$s" "t$s"; $PY - "$s" <<'PY'
+import sys; sys.path[:0] = ["tests/hastub", "custom_components"]
+from heatpump_optimizer import services as s
+S = s.SERVICE_SCHEMA_APPLY_TOPOLOGY
+layout = list([v for k, v in S.schema.items() if str(k) == "layout"][0].container)[0]
+try: S({"layout": layout, "positions": {"outdoor": [1, 2]}}); ok = 1
+except Exception: ok = 0
+print(f"RESULT outdoor_accepted[{sys.argv[1]}]={ok} calls")
+PY
+  ); done ;;
 coverage) at "$2" c; shift 2; out=" $* "; export GOLDEN_MODE=strict HPO_PLANDATA=$W/pd; mkdir -p "$W/pd" "$W/d"
   for s in $(grep -oE 'run "\$PYTHON" tests/[a-z_]+\.py' tests/run.sh | sed 's/.*tests\///;s/\.py//' | sort -u | grep -vE '^(env_drift|rolling|stress)$'); do
     case "$out" in *" $s "*) continue;; esac
