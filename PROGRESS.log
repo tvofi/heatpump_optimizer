@@ -17,3 +17,4 @@
 1798773611 HB load 4.15; flatline ended rc=0 lines=12 last=RESULT swapins=0 pages; knob ended rc=0 lines=9 last=RESULT swapins=0 pages
 1798773917 HB load 2.14; flatline ended rc=0 lines=12 last=RESULT swapins=0 pages; knob ended rc=0 lines=9 last=RESULT swapins=0 pages
 1798774041 HB REPLY D6-s3 part 2: M1 and M3 complete, M2 4130 of 4177. The last 47 rows were each tried (driven, searched up to three times) and carry a named obstacle in REPORT.json: third-party device behaviour, opinions, GitHub-only sources, host state files. finish refuses them; I will not row them as examined. Accept as is, or say which to pursue.
+1798774061 DONE returned
