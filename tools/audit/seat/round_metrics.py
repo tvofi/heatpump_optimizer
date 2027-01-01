@@ -565,11 +565,12 @@ def group_of(pr: int | None, branch: str, by_pr: dict, names: set) -> str:
 
 def round_groups(repo: Path, ref: str) -> list[tuple[int, dict]]:
     """(round, group) over every wave-r<N>-groups.json roster at <ref>, oldest round first."""
+    import roster_lib
     out = []
     for f in git(repo, "ls-tree", "-r", "--name-only", ref, "dev/programme/rosters/").split():
         if m := re.search(r"wave-r(\d+)-groups\.json$", f):
             try:
-                out += [(int(m[1]), g) for g in json.loads(git(repo, "show", f"{ref}:{f}")).get("groups", [])
+                out += [(int(m[1]), g) for g in roster_lib.parse_roster(git(repo, "show", f"{ref}:{f}"), str(repo), f).get("groups", [])
                         if isinstance(g, dict)]
             except (ValueError, subprocess.CalledProcessError):
                 continue

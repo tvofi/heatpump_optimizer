@@ -1,0 +1,8 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner.evidence CLAMP_DROP 681d79b3",
+  "due": "2027-01-31",
+  "old": "        return 1.0 - (1.0 - self.seed_position) / max(known, 1.0)",
+  "owner": "debt:D3-s3",
+  "reason": "Real, no check yet: samples only add to the prior, so the known part is under 1 by rounding alone, and the mutant then reads an evidence a hair under 0. No check asks for the evidence of a record at that edge. Found by --pin-killed on a5fa9adf; the code was frozen by its review.",
+  "verdict": "gap"
+}

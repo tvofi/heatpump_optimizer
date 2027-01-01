@@ -15830,6 +15830,20 @@ check("without an indoor reading the corner now label is absent",
   check("why-now: a minimum the plan itself misses is not promised: the run only makes it fall less far below",
     under.includes(`hl-fold-sum">Heating now so the upper floor falls less far below 18 °C at ${when}.<`)
     && !/stays above/.test(under) && under.includes("Without this run the upper floor would be at 11.1 °C"), under.slice(0, 900));
+  // #5066: a minimum over the setting names what raised it and from what, in the sentence that prints it.
+  const lifted = (floor, lang) => withWhy({ t, channels: [{ ...run, floor: { ...floorAt, limit_c: 21, without_c: 20.7, ...floor } }] }, lang);
+  const guarded = lifted({ configured_c: 19.5, raised_by: "mold_guard" });
+  check("why-now: a minimum the mold guard raised names the guard and the setting it was raised from (#5066)",
+    guarded.includes(`its minimum is 21 °C. The mold guard has raised that minimum from 19.5 °C.</div>`), guarded.slice(0, 900));
+  const plainFloors = [lifted({ configured_c: 21, raised_by: "none" }), lifted({}), lifted({ configured_c: 21.0, raised_by: "forecast_margin" }),
+    lifted({ configured_c: 19.5, raised_by: "not_a_code" })];
+  check("why-now null: a minimum nothing raised, one from an older integration, one raised by less than it shows and an unknown source keep the plain sentence",
+    plainFloors.every((d) => d.includes("its minimum is 21 °C.</div>") && !/raised that minimum/.test(d)), plainFloors.join("\n").slice(0, 900));
+  const raisedGaps = whyLangsAll().flatMap((lang) => ["mold_guard", "forecast_margin", "room_lift"].filter((by) => {
+    const words = fn(`STRINGS.${lang}`)[`whynow.raised_${by}`], out = lifted({ configured_c: 19.5, raised_by: by }, lang);
+    return !words || !out.includes(words.split("{configured}")[0]) || !/19[.,]5/.test(out) || /\{\w+\}/.test(out);
+  }).map((by) => `${lang}:${by}`));
+  check("why-now: every source that raises a minimum has its sentence in every card language", raisedGaps.length === 0, raisedGaps.join(", "));
   // A minimum tomorrow and one today, in each language: the time carries its clock word once.
   const today = new RealDate(FROZEN); today.setHours(23, 59, 0, 0);
   const tomorrow = new RealDate(FROZEN + 24 * 3600 * 1000).toISOString();
@@ -18541,6 +18555,16 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       !!PCard && !!PEditor && listed.length === 1 && listed[0].preview === true && !!listed[0].description
       && listed[0].name !== ctx.window.customCards.find((c) => c.type === "heatpump-optimizer-card").name, JSON.stringify(listed));
 
+    // The hot water sensor says whether the tank is being heated; the plan sensor publishes no such flag.
+    const tankHeating = (on) => ({ "sensor.heat_pump_optimizer_dhw_temperature": { state: "48", attributes: { dhw_heating_active: on } } });
+    const tankDrawn = pvCells.filter((_, i) => i % 16 === 0).map((c) => {
+      const drawn = (extra, attrs) => bodyOf(mount({ ...statesOf(c.setup_topology, PV_RUN.power, attrs), ...extra }));
+      const off = drawn(tankHeating(false));
+      return [drawn(tankHeating(true)) !== off, drawn({}, { dhw_heating_active: true }) !== off];
+    });
+    check("process view: a tank being heated is drawn from the hot water sensor's flag, and the plan sensor's says nothing",
+      tankDrawn.some(([heated]) => heated) && !tankDrawn.some(([, planned]) => planned), JSON.stringify(tankDrawn));
+
     // One drawing: the card's page is the Setup tab's, over plants, readings, languages and themes.
     const differ = [];
     let compared = 0;
@@ -18550,7 +18574,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         if (i % (lang === "en" ? 16 : 97)) continue;
         for (const [k, vals] of [PV_RUN.metered, PV_RUN.none].entries()) {
           const hass = { language: lang, themes: { darkMode: (i + k) % 2 === 1 } };
-          const states = statesOf(c.setup_topology, vals, { dhw_heating_active: i % 3 === 0 });
+          const states = { ...statesOf(c.setup_topology, vals), ...tankHeating(i % 3 === 0) };
           compared++;
           zonesSeen.add(c.setup_topology.plant.parts.filter((p) => p.kind === "zone").length);
           const body = bodyOf(mount(states, {}, hass));

@@ -29,6 +29,7 @@ from .thermal_model import channel_heating_steps
 from .zone_solver import zone_away_drops, zone_configs
 
 if TYPE_CHECKING:
+    from .comfort_floor import FloorRaise
     from .optimizer import OptimizationResult
     from .payload import CurrentAction, WhyNow, WhyNowChannel, WhyNowDriver, WhyNowFloor
 
@@ -222,18 +223,25 @@ def _first_run(heats: list[bool]) -> range | None:
     return range(start, heats.index(False, start) if False in heats[start:] else len(heats))
 
 
-def _missed_floor(zone: str, kept: PlanScore, without: PlanScore, times: Sequence[datetime], dt_hours: float) -> WhyNowFloor:
-    """Where the run's absence leaves ``zone`` furthest further under its minimum."""
+def _missed_floor(
+    zone: str, kept: PlanScore, without: PlanScore, times: Sequence[datetime], dt_hours: float, raises: FloorRaise | None = None,
+) -> WhyNowFloor:
+    """Where the run's absence leaves ``zone`` furthest further under its minimum,
+    and for a room what raised that minimum (``raises``; its rows are ``held``'s)."""
     (with_c, floor), (without_c, _) = kept.held[zone], without.held[zone]
     short = floor - without_c - np.maximum(floor - with_c, 0.0)
     k = int(np.argmax(short))
-    return {"zone": zone, "limit_c": round(float(floor[k]), 1), "with_c": round(float(with_c[k]), 1),
+    out: WhyNowFloor = {"zone": zone, "limit_c": round(float(floor[k]), 1), "with_c": round(float(with_c[k]), 1),
             "without_c": round(float(without_c[k]), 1), "at": utc_shift(times[k], timedelta(hours=dt_hours)).isoformat()}
+    if raises is not None and zone != HOT_WATER:
+        configured, out["raised_by"] = raises.at(list(kept.held).index(zone), k)
+        out["configured_c"] = round(configured, 1)
+    return out
 
 
 def judge_runs(
     score: Callable[[np.ndarray, Any], PlanScore], kept: PlanScore,
-    space: np.ndarray, dhw: np.ndarray | None, times: Sequence[datetime], dt_hours: float,
+    space: np.ndarray, dhw: np.ndarray | None, times: Sequence[datetime], dt_hours: float, raises: FloorRaise | None = None,
 ) -> dict[str, RunWhy]:
     """Circuit -> what its first run is worth to the plan ``kept`` scores; one ``score`` per circuit that heats."""
     out: dict[str, RunWhy] = {}
@@ -248,7 +256,7 @@ def judge_runs(
         (term, zone), most = rises[0]
         out[circuit] = RunWhy(
             run, dict(rises),
-            _missed_floor(zone, kept, without, times, dt_hours) if term == FLOOR and most > 0 else None)
+            _missed_floor(zone, kept, without, times, dt_hours, raises) if term == FLOOR and most > 0 else None)
     return out
 
 

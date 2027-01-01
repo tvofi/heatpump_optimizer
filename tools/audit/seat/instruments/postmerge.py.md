@@ -23,3 +23,7 @@
   are the `postmerge-drain` board lines `beat_jobs.py` relays (BACKLOG past 10 min,
   OWED after three passes in a row with no sync, OWED per owed record whose ledger
   event is open). `merge_pr.sh` keeps the synchronous form.
+
+## close-group
+
+`postmerge.py close-group [--dry-run] <GROUP>...` closes the issues of a group that reads done (`roster_lib.done_why`, on any round's roster). It holds the rest with the reason, and keeps open an issue that an open group also lists. A pull request's closing keyword closes an issue on GitHub without asking this rule.

@@ -237,8 +237,7 @@ class ThermalParameters:
     # emitter UA out of the nameplate output so the throttled branch reproduces
     # today's delivery at the design point rather than inventing a new balance.
     emitter_design_delta_t: float = 15.0  # K
-    #: How far the house's tank moved its emitters from that nameplate figure (0) to the one sized
-    #: on its loss (1): ``emitter_evidence`` learns it, ``emitters.emitter_circuits`` spends it.
+    #: How much of the emitters' figure is the house's own evidence, 0 to 1 (``emitter_learning``, spent in ``emitters``).
     emitter_evidence: float = 0.0
     #: Open fraction of valve-side emitters during replay (``zone_learning.replay_params``, section 9).
     emitter_open_part: float = 1.0
@@ -1415,6 +1414,7 @@ class InstallCapability:
     cop_estimated: bool = False
     cop_sees_dhw: bool = False
     heat_estimated: bool = False
+    duty_named: bool = False  # an entity says what the pump heats
 
     @property
     def metered_heat_basis(self) -> bool:
@@ -1529,12 +1529,11 @@ def probe_install(config: Any) -> InstallCapability:
     heat_sees_dhw = bool(cfg.get(const.CONF_HEAT_METER_SEES_DHW, const.DEFAULT_HEAT_METER_SEES_DHW))
     cop_entity = cfg.get(const.CONF_COP_ENTITY)
     cop_estimated, heat_estimated = _install_estimates(cfg, cop_entity)
-    freq_ctrl = freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE, const.DEFAULT_FREQ_CONTROL_MODE) == "control"
     return InstallCapability(
         writes=frozenset(filter(None, (
             "switch" if cfg.get(const.CONF_HEAT_PUMP_SWITCH_ENTITY) else None,
             "setpoint" if cfg.get(const.CONF_SPACE_SETPOINT_ENTITY) else None,
-            "frequency" if freq_ctrl else None,
+            "frequency" if freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE, const.DEFAULT_FREQ_CONTROL_MODE) == "control" else None,
         ))),
         measured_power=bool(cfg.get(const.CONF_POWER_ENTITY)),
         frequency=bool(freq_entity or cfg.get(const.CONF_COMPRESSOR_FREQ_SENSOR)),
@@ -1542,6 +1541,7 @@ def probe_install(config: Any) -> InstallCapability:
         flow_heat=flow_heat,
         heat_counter=bool(cfg.get(const.CONF_HEAT_ENERGY_ENTITY)),
         electric_counter=bool(cfg.get(const.CONF_ENERGY_ENTITY)),
+        duty_named=bool(cfg.get(const.CONF_HEAT_PUMP_MODE_ENTITY) or cfg.get(const.CONF_HEAT_PUMP_DUTY_ENTITY)),
         heat_sees_dhw=heat_sees_dhw,
         on_off=declared_modulation(cfg) is False,
         cop_sensor=bool(cop_entity),

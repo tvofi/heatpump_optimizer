@@ -3948,6 +3948,39 @@ R.check(
 )
 
 
+# A target that is not a finite number ("nan" from a template passes Home
+# Assistant's own min/max comparison) is refused before the live config, the
+# comfort learner, its store or the entry options take it. The null control is
+# the 23.0 write above, which reaches all four.
+def _ov_nonfinite(value):
+    c = _ov_coord(comfort_learning_enabled=True)
+    c._current_action = {"setpoint": 21.0}
+    c._prices = [{"total": 0.0}, {"total": 0.0}]
+    c._accuracy_store = _OvSavingStore()
+
+    def _held():
+        L = c._comfort_learner
+        return (c._ctx._opt_config.target_temp, L.learned_weight, L.evidence, L.overrides,
+                c._accuracy_store.saved, dict(c.entry.options))
+
+    before = _held()
+    ent = _ov_climate.HeatPumpOptimizerClimate(c, c.entry)
+    try:
+        _asyncio.run(ent.async_set_temperature(temperature=value))
+        why = None
+    except Exception as err:  # noqa: BLE001
+        why = getattr(err, "translation_key", repr(err))
+    return why, _held() == before
+
+
+_ov_bad = {v: _ov_nonfinite(v) for v in ("nan", "inf", "-inf")}
+R.check(
+    "a non-finite thermostat target is refused and leaves learner, store and options as they were",
+    all(got == ("target_temperature_not_finite", True) for got in _ov_bad.values()),
+    f"(refusal key, held state unchanged) = {_ov_bad!r}",
+)
+
+
 R.section("#4698: setpoint override obeys the comfort freeze gate")
 
 # D7-k2-3: record_setpoint_override must consult the same freeze predicate

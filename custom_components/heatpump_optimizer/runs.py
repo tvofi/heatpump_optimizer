@@ -148,7 +148,8 @@ def steps_at_least(span: timedelta, dt_hours: float) -> int:
 
 def running_share(total: Any, floor: float) -> np.ndarray:
     """``r``: the share of each step the compressor runs at the combined draw."""
-    return np.clip(np.asarray(total, dtype=float) / floor_kw(floor), 0.0, 1.0)
+    share: np.ndarray = np.clip(np.asarray(total, dtype=float) / floor_kw(floor), 0.0, 1.0)
+    return share
 
 
 def start_count_batch(total: np.ndarray, floor: float, running: bool = False) -> np.ndarray:

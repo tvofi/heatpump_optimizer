@@ -10,8 +10,9 @@ The nameplate figure is a straight line for every kind, so the bend grows with t
 
 The nameplate output over 15 K makes a house's emitters several times too strong
 where the pump is large for the house; the figure sized on the house's own loss
-is the other end. ``ThermalParameters.emitter_evidence`` says where between them
-this house has shown itself to be (R12-OWNER-EMITTER-CONDUCTANCE)."""
+is the other end. ``ThermalParameters.emitter_evidence`` says how far this house has shown
+itself to be from the nameplate (R12-OWNER-EMITTER-CONDUCTANCE); once ``emitter_learning`` publishes
+strengths, they carry the conductance, starting at the nameplate's, and the evidence the bend (#5067)."""
 
 from __future__ import annotations
 
@@ -460,6 +461,12 @@ def nzone_first_ua(p: ThermalParameters, group: Any) -> float:
     return _series_first(want, group.slab_transfer_kw_per_k) if is_slab and group.slab_transfer_kw_per_k > 0.0 else want
 
 
+def nzone_nameplate_uas(p: ThermalParameters) -> list[float]:
+    """Each zone group's part of the nameplate conductance, kW/K, by its ``emitter_share``."""
+    total = sum(group.emitter_share for group in p.zone_groups)
+    return [nameplate_ua(p) * (group.emitter_share / total) if total > 0.0 else 0.0 for group in p.zone_groups]
+
+
 def _first_value(emitter: Emitter, load_kw: float, slab: Slab | None) -> float:
     """The conductance, kW/K at 30 K, by ``emitter``'s own size, else the one that gives ``load_kw`` on
     the design day, together with the ``slab`` it heats through."""
@@ -502,7 +509,7 @@ def _raw_uas_and_bends(
         firsts = emitter_ends(p)[1][-len(entries):]
         return (
             [float(first_ua) * float(learned.get(ids[zone], 1.0)) * p.emitter_open_part for (zone, _, _, _), first_ua in zip(entries, firsts)],
-            [LAWS[one.kind].bend for _, one, _, _ in entries],
+            [LAWS[one.kind].bend * e for _, one, _, _ in entries],
             True,
         )
     if e <= 0.0:
@@ -647,15 +654,11 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
     Closed circuits (``zone_water_moves`` false) draw 0.0; partially calling groups scale
     by ``zone_open_parts`` (or ``emitter_open_part`` when unset)."""
     if p.nzone_active:
-        weights = [group.emitter_share for group in p.zone_groups]
-        total_w = sum(weights)
         learned = dict(p.emitter_output) if mixing_valve.is_throttling(p.mixing_valve_mode) and not p.one_store and not p.second_source else {}
         moves = dict(p.zone_water_moves)
         open_parts = dict(p.zone_open_parts)
-        if not learned and total_w <= 0.0:
-            return [0.0] * len(p.zone_groups)
         out: list[float] = []
-        for group, weight in zip(p.zone_groups, weights):
+        for group, nameplate in zip(p.zone_groups, nzone_nameplate_uas(p)):
             if not moves.get(group.group_id, True):
                 out.append(0.0)
                 continue
@@ -663,7 +666,7 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
                 part = open_parts.get(group.group_id, p.emitter_open_part)
                 out.append(nzone_first_ua(p, group) * float(learned[group.group_id]) * part)
             else:
-                out.append((nameplate_ua(p) * (weight / total_w) if total_w > 0.0 else 0.0) * p.emitter_open_part)
+                out.append(nameplate * p.emitter_open_part)
         return out
     return zone_heat(house := house_emitters(p), [c.ua for c in house.circuits])[0]
 
