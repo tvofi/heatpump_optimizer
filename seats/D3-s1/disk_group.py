@@ -10,7 +10,9 @@ HOOKS   the mutated lines of custom_components/heatpump_optimizer/*.py in a thro
 PERTURB the mutants. Null: each script runs unmutated first. Control: ids the script is known to kill read killed.
 
 A group holds mutants of different functions. A green run clears all of them (rows carry g); a red one is
-halved down to the single mutant. One mutant can hide another: a candidate reported as a finding is re-run alone.
+halved down to the single mutant; with --no-split it is recorded with every failing check and its section
+(`fails`) and whether the script ran to its end, and settle_red.py drives the members there one by one.
+--trust-green skips the unmutated run where the out file already holds a green one. One mutant can hide another: a candidate reported as a finding is re-run alone.
 """
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
@@ -23,6 +25,7 @@ from fork_drive import Mutator
 BASE = "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894"
 ap = argparse.ArgumentParser(); ap.add_argument("inv"); ap.add_argument("out"); ap.add_argument("--scripts", nargs="+"); ap.add_argument("--ids")
 ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--group", type=int, default=12); ap.add_argument("--timeout", type=int, default=14000)
+ap.add_argument("--no-split", action="store_true"); ap.add_argument("--trust-green", action="store_true")
 a = ap.parse_args(); inv = json.load(open(a.inv)); mu = Mutator(); os.makedirs(a.out, exist_ok=True)
 ids = [int(x) for x in open(a.ids).read().split()]; tmp = tempfile.mkdtemp(prefix="d3s1-dg-"); lock = threading.Lock(); base, todo, busy = {}, collections.deque(), [0]
 
@@ -62,7 +65,12 @@ def work(k):
                 finally: [open(p, "w").write(t) for p, t in src.items()]
                 t = r.stdout + r.stderr; red = mt.killed(sc, r, base[sc]) or r.rc == mt.TIMEOUT_RC
                 by = next((x.strip()[:200] for x in t.splitlines() if x.lstrip().startswith("FAIL")), t[-200:]) if red else None
-                if red and len(g) > 1:
+                sec, fails = None, []
+                for x in t.splitlines() if red else ():
+                    if x.startswith("-- "): sec = x[3:].strip()
+                    elif x.lstrip().startswith("FAIL"): fails.append([sec, x.strip()[5:165]])
+                if red and len(g) > 1 and a.no_split: rec(sc, i=None, v="red", g=g, by=by, s=round(r.seconds, 1), fails=fails, last=t.strip()[-200:])
+                elif red and len(g) > 1:
                     h = len(g) // 2; rec(sc, i=None, v="red", g=g, by=by, s=round(r.seconds, 1))
                     with lock: todo.extendleft([(sc, g[h:]), (sc, g[:h])])
                 else:
@@ -73,12 +81,14 @@ def work(k):
 
 
 for sc in a.scripts:
-    f = f"{a.out}/{os.path.basename(sc)[:-3]}.jsonl"; did = {json.loads(l)["i"] for l in open(f)} if os.path.exists(f) else set(); gs = []
+    f = f"{a.out}/{os.path.basename(sc)[:-3]}.jsonl"; q = [json.loads(l) for l in open(f)] if os.path.exists(f) else []; did = {r["i"] for r in q}; red = [r["g"] for r in q if r["v"] == "red" and "fails" in r]; gs = []
+    if a.trust_green and any(r["v"] == "baseline" and r["rc"] == 0 for r in q): base[sc] = mt.ScriptRun(0, 0, 0.0, "", "")
     for i in ids:
-        if i in did: continue
+        if i in did or any(i in g for g in red): continue
         g = next((g for g in gs if len(g) < a.group and where(i) not in {where(x) for x in g}), None)
         g.append(i) if g else gs.append([i])
-    if gs: todo.append((sc, None)); todo.extend((sc, g) for g in gs)
+    if gs and sc not in base: todo.append((sc, None))
+    if gs: todo.extend((sc, g) for g in gs)
 ts = [threading.Thread(target=work, args=(k,)) for k in range(a.jobs)]; [t.start() for t in ts]; [t.join() for t in ts]
 for sc in a.scripts:
     q = [json.loads(l) for l in open(f"{a.out}/{os.path.basename(sc)[:-3]}.jsonl")]
