@@ -50,9 +50,9 @@
   "expected_golden_drift": [],
   "report_dir": "dev/audit/rounds/round13/D7/s2",
   "judge_batch": {
-   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m2_sysid_presets.py run --arms wind5 --out /root/work/m2_wind.jsonl && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m2_sysid_presets.py summary /root/work/m2_wind.jsonl",
-   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m2_sysid_presets.py run --arms wind5 --told-wind --out /root/work/m2_told.jsonl && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m2_sysid_presets.py summary /root/work/m2_told.jsonl",
-   "null": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m2_sysid_presets.py run --arms calm --out /root/work/m2_calm.jsonl && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m2_sysid_presets.py summary /root/work/m2_calm.jsonl | sed -e 's/^RESULT calm_admitted_over_10pct=/RESULT wind5_admitted_over_10pct=/'",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m2_sysid_presets.py run --arms wind5 --out $HOME/work/m2_wind.jsonl && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m2_sysid_presets.py summary $HOME/work/m2_wind.jsonl",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m2_sysid_presets.py run --arms wind5 --told-wind --out $HOME/work/m2_told.jsonl && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m2_sysid_presets.py summary $HOME/work/m2_told.jsonl",
+   "null": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m2_sysid_presets.py run --arms calm --out $HOME/work/m2_calm.jsonl && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m2_sysid_presets.py summary $HOME/work/m2_calm.jsonl | sed -e 's/^RESULT calm_admitted_over_10pct=/RESULT wind5_admitted_over_10pct=/'",
    "metric": "wind5_admitted_over_10pct",
    "tolerance": "exact"
   }
