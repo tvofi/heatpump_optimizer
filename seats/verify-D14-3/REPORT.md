@@ -48,9 +48,19 @@ Three classes record a detector command that exits without a reading when run as
 - **class**: I5
 - **seam rule enumerates**: the jq lists every recorded command, but the harness runs only the three it names, so it missed P9
 
-## D14-s2-05
+## D14-s2-05: verify, low
 
-not voted yet
+The P6 barrier judges payload reads in eleven named modules only; a new consumer module passes
+
+- **value**: the read planted in notifier.py is accepted; the same read in sensor.py is refused
+- **metric definition**: whether the P6 K check of the unmodified tests/entities.py refuses a one-line read of a payload key nobody produces, by the production file it is added to
+- **method**: v2_05_p6.sh: a copy of HEAD with one line added to an existing production module, then the real tests/entities.py; v2_05_typing.sh: the same line under mypy --strict
+- **attacks**: The finder lifts the arm out of the suite and plants a new file, which the arm cannot see by construction; the whole suite with an existing module shows the same gap. Single-line production mutation: `_ = data.get("zz_never_produced")` in notifier.py's handle. The P6 K line stays ok, while in sensor.py it reads '1 of 70 reads have no producer'. Typing does not close it: mypy --strict accepts a get of an unknown key on the Payload TypedDict. Only entities.py and mypy were run on the plant; a behaviour test could still catch a real misread key. Neither live read lacks a producer today, so no house is affected. The ledger's barrier text claims coverage of every read its universes reach, which leaves this gap unnamed.
+- **reproduced**: planted_accepted 1 of 1; null (sensor.py) 0; perturbed (every module judged) 0; judged_reads 69, unjudged_reads 2, unproduced_unjudged 0
+- **independent value**: notifier.py: P6 K ok; sensor.py: P6 K FAIL, 1 of 70; mypy errors 0 before and 0 after
+- **reachable**: notifier.py and plan_rows.py read the payload in real Home Assistant, but a wrong key is a future edit, not a present one
+- **class**: P6
+- **seam rule enumerates**: yes for the live tree: it lists every module outside the named set and both unjudged reads
 
 ## D14-s2-71: weaken, low
 

@@ -1,8 +1,8 @@
 #!/bin/bash
 # V2 for D14-s2-03. Metric: single-line edits of a slider's min in the production card that tests/card.mjs, the class ratchet and card_browser.mjs all accept.
-# run: bash $HOME/verify-D14-3/v2_03_sliders.sh
-. $HOME/verify-D14-3/lib.sh; C=$HOME/work/cp03; mk $C; cd $C; export HPO_PLANDATA=$C/plandata.json; J=$P/www/heatpump-optimizer-card.js
-go(){ n=$1; git checkout -q -- .; [ -n "$2" ] && { sed -i "$2" $J; [ "$(git diff --numstat | cut -f1)" = 1 ] || { echo "RESULT $n edit not one line"; return; }; }
+# run: bash $HOME/verify-D14-3/v2_03_sliders.sh [arm name]
+ARM="$1"; . $HOME/verify-D14-3/lib.sh; C=$HOME/work/cp03_${1:-all}; mk $C; cd $C; export HPO_PLANDATA=${TMPDIR:-/tmp}/verify-D14-3-03-${1:-all}-plandata.json; J=$P/www/heatpump-optimizer-card.js
+go(){ n=$1; case "$n" in *"$ARM"*) ;; *) return;; esac; git checkout -q -- .; [ -n "$2" ] && { sed -i "$2" $J; [ "$(git diff --numstat | cut -f1)" = 1 ] || { echo "RESULT $n edit not one line"; return; }; }
  python3 tests/plan_view.py > pv.txt 2>&1; a=$?
  node tests/card.mjs > c.txt 2>&1; b=$?; python3 tools/audit/classes/n_step_grid.py --no-card > g.txt 2>&1; python3 tools/audit/classes/n_step_grid.py > f.txt 2>&1
  node tests/card_browser.mjs > w.txt 2>&1; w=$?
