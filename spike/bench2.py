@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hot water missed and money paid, arm against arm, over kinds of house.
 
-Command: PYTHONPATH=tests/hastub python3 spike/bench.py --arms base,walk,back,prog --set own|stores|cold [--probe]
+Command: PYTHONPATH=tests/hastub python3 spike/bench2.py --arms base,rowsw --set own|stores|cold|derate [--probe]
 Metric: miss = K*h of the plan's own tank under what the plan owes (requirement), walked by
 ThermalModel.simulate_trajectory_with_dhw; tap42 = K*h of tap water under 42 C; cold = K*h of rooms under 20.5 C.
 Null control: --arms base,base gives 0 everywhere.

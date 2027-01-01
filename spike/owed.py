@@ -8,7 +8,7 @@ sys.path[:0] = [".", "tests", "custom_components", os.path.dirname(os.path.abspa
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 import numpy as np
-import bench as B
+import bench2 as B
 from heatpump_optimizer.optimizer import HeatPumpOptimizer
 from heatpump_optimizer.thermal_model import ThermalModel, WeatherSeries
 from profiles import solve_inputs
