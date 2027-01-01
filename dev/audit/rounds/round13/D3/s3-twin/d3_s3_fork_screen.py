@@ -224,6 +224,23 @@ class _RuntimeState:
         if pid == 0:
             self.active = mid
             self.active_pids.clear()
+            # Never touch inherited pipe fds belonging to parent's process_worker or Popen.
+            try:
+                for _name in os.listdir("/proc/self/fd"):
+                    _fd = int(_name)
+                    if _fd <= 2 or _fd == self.res_fd:
+                        continue
+                    try:
+                        _tgt = os.readlink(f"/proc/self/fd/{_fd}")
+                    except OSError:
+                        continue
+                    if _tgt.startswith("pipe:"):
+                        try:
+                            os.close(_fd)
+                        except OSError:
+                            pass
+            except OSError:
+                pass
             self.child_start = time.monotonic()
             self.child_checks = 0
             self.child_recorded = False
