@@ -2130,7 +2130,7 @@ def _batch_k_pins() -> dict[str, bool]:
     )
 
     # Pin R12-PR4951-R8 mold floor guard & cap
-    from heatpump_optimizer import whatif as _p4951_wi
+    from heatpump_optimizer import solve_record as _p4951_wi
     import unittest.mock as _p4951_mock
     _p4951_c = SimpleNamespace(
         _ctx=SimpleNamespace(_config=SimpleNamespace(mold_guard_enabled=True, thermal_bridge_frsi=0.7, target_temperature=21.0),

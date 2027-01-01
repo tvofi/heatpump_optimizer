@@ -738,7 +738,7 @@ try:
 except NameError as err:
     _ed_hubs = repr(err)
 R.check(
-    "an unbanded solve copy is built, with no away values to lay over it",
+    "a solve copy is built where no window is open",
     isinstance(_ed_hubs, ThermalParameters), str(_ed_hubs)[:200],
 )
 

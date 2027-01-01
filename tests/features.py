@@ -21834,7 +21834,7 @@ R.check(
 )
 # Wiring, pinned at the source level like the learner-ordering checks:
 # the relax must be gated on its flag, and the widenings reach a solve only
-# through its banded hubs.
+# through its hubs.
 _run_src = inspect.getsource(_Coord._floor_widening)
 _hubs_src = inspect.getsource(_Coord._solve_hubs)
 R.check(
@@ -21843,7 +21843,7 @@ R.check(
     < _run_src.find("open_window_relax_enabled")
     < _run_src.find("OPEN_WINDOW_RELAX_C")
     and "_learned.vent_cusum.tripped" in _run_src
-    and 0 < _hubs_src.find("if banded:") < _hubs_src.find("self._floor_widening()"),
+    and 0 < _hubs_src.find("away_mode.solve_bands(") < _hubs_src.find("self._floor_widening()"),
     "dropping the config gate or applying the relax outside a solve's bands "
     "must fail here, not in a February install",
 )
@@ -33215,24 +33215,21 @@ R.check(
 
 
 async def _st_user_band():
-    """The ``banded`` each ``_solve_hubs`` call of one user what-if was handed."""
-    coord = await _st_coord()
-    handed, real = [], coord._solve_hubs
-
-    def _spy(n_steps, *, banded, band=None):
-        handed.append(banded)
-        return real(n_steps, banded=banded, band=band)
-
-    coord._solve_hubs = _spy
-    answer = await _st_ask(coord, {"min_temp": 18.5})
-    return handed, "error" in answer
+    """The floor an empty user what-if solves under in economy, at home and in the plan's own record."""
+    floors, real = [], _st_cmod.whatif.scratch_copies
+    with mock.patch.object(_st_cmod.whatif, "scratch_copies", lambda *a: (got := real(*a), floors.append(got[0].min_temp))[0]):
+        for mode in (_st_cmod.MODE_ECONOMY, None):
+            coord = await _st_coord()
+            coord._mode = mode or coord._mode
+            floors.append(_solve_record_now(coord).config.min_temp)
+            await _st_ask(coord, {})
+    return floors
 
 
 _st_user_band_seen = _asyncio.run(_st_user_band())
 R.check(
-    "#1795: the card's what-if on a house that is not away reads the hubs "
-    "unbanded: economy's and an open window's widened floor are not in its price",
-    _st_user_band_seen[0] == [False] and not _st_user_band_seen[1],
+    "the card's what-if in economy solves under the plan's widened floor; null: at home both keep the configured one",
+    _st_user_band_seen[0] == _st_user_band_seen[1] < _st_user_band_seen[2] == _st_user_band_seen[3],
     repr(_st_user_band_seen),
 )
 # The weekday. With weekend temperatures a schedule holds other setpoints from
@@ -39990,10 +39987,10 @@ R.check(
 
 R.section("v5.3.0 review 2 — the what-if and the fuse advisor see the block")
 
-_wf_src = inspect.getsource(_Coord._whatif_solve) + inspect.getsource(inspect.getmodule(_Coord)._capture_whatif)
+_wf_src = inspect.getsource(inspect.getmodule(_Coord).solve_record.limits_for) + inspect.getsource(inspect.getmodule(_Coord)._solve_readings)
 R.check(
     "the shadow solve inherits the block from the call snapshot, like every other live input",
-    all(f"{b}=snap.{b}" in _wf_src and f"coord._pump_signals.{b}" in _wf_src
+    all(f"{b}=r.{b}" in _wf_src and f"{b}=signals.{b}" in _wf_src
         for b in ("space_blocked", "dhw_blocked")),
     "the what-if is DIFFERENCED against the live plan, so an input that "
     "shaped one and not the other turns the difference into a comparison of "
@@ -46436,9 +46433,7 @@ R.check(
 R.check(
     "async_simulate submits a picklable job, not a lambda",
     "_await_optimize" in _g3_sim
-    and not any(isinstance(p, _r9f41_ast.Lambda) for c in _r9f41_ast.walk(_r9f41_ast.parse("if 1:\n" + _g3_sim)) if isinstance(c, _r9f41_ast.Call) and _r9f41_ast.unparse(c.func).startswith("_await_") for a in c.args for p in _r9f41_ast.walk(a))
-    and all(f"{b}=snap.{b}" in _g3_sim and f"coord._pump_signals.{b}" in inspect.getsource(inspect.getmodule(Coord)._capture_whatif)
-            for b in ("space_blocked", "dhw_blocked")),
+    and not any(isinstance(p, _r9f41_ast.Lambda) for c in _r9f41_ast.walk(_r9f41_ast.parse("if 1:\n" + _g3_sim)) if isinstance(c, _r9f41_ast.Call) and _r9f41_ast.unparse(c.func).startswith("_await_") for a in c.args for p in _r9f41_ast.walk(a)),
 )
 R.check(
     "async_diagnose_interval submits diagnose_record, not a bound method",
@@ -76405,8 +76400,7 @@ _ux5_away_view = _ux5_away._build_data_dict()
 _ux5_home_view = _ux5_home._build_data_dict()
 R.check(
     "UX-5 without a setback the what-if band and the published floor stay configured",
-    not _r9egb1_cmod._whatif_banded(_ux5_home._away_state)
-    and _ux5_home_cfg.target_temp == _ux5_home._opt_config.target_temp
+    _ux5_home_cfg.target_temp == _ux5_home._opt_config.target_temp
     and _ux5_home_cfg.min_temp == _ux5_home._opt_config.min_temp
     and _ux5_home_view["min_temperature"] == _ux5_home._opt_config.min_temp
     and "configured_min_temperature" not in _ux5_home_view,
@@ -76415,8 +76409,7 @@ R.check(
 R.check(
     "UX-5 during a setback the thermal view publishes the floor the plan uses "
     "and names the configured one beside it",
-    _r9egb1_cmod._whatif_banded(_ux5_away._away_state)
-    and _ux5_away_view["min_temperature"] == min(
+    _ux5_away_view["min_temperature"] == min(
         _ux5_away._opt_config.min_temp, _ux5_away._away_state.target_temperature)
     and _ux5_away_view["configured_min_temperature"] == _ux5_away._opt_config.min_temp
     and _ux5_away_view["min_temperature"] != _ux5_away_view["configured_min_temperature"],
@@ -99691,7 +99684,7 @@ import inspect as _hsr_inspect  # noqa: E402
 R.check(
     "the what-if solve takes the reading and the charge flag the live plan was "
     "solved with, not fresh ones: the two start counts the card compares share r[-1]",
-    "**duty_switch.solved_fields(snap, state)" in _hsr_inspect.getsource(Coord._whatif_solve) and "duty_switch.record_for(coord)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord)._capture_whatif)
+    "**duty_switch.solved_fields(r, state)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord).solve_record.inputs_for) and "duty_switch.record_for(coord)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord)._solve_readings)
     and "**duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, "
     "pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled))"
     in _hsr_inspect.getsource(Coord._solve_record),
