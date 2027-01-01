@@ -1,0 +1,260 @@
+[
+ {
+  "id": "D4-s2-01",
+  "harness": "dev/audit/rounds/round13/D4/s2/quiet_drop.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "0/12",
+  "rc": 0,
+  "seconds": 3.9,
+  "reproduced": "by-hand",
+  "other": {
+   "receipts_fired": "12",
+   "receipts_sent_default": "0/12",
+   "receipts_sent_no_quiet": "12/12",
+   "phases_with_zero_sent": "5/5",
+   "day_long_input_alarm_never_sent": "9/24",
+   "day_long_plan_alarm_never_sent": "9/24",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.36",
+  "thread_factor": "1.000",
+  "direction": "up",
+  "perturbed": "12/12",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "12/12"
+ },
+ {
+  "id": "D4-s2-02",
+  "harness": "dev/audit/rounds/round13/D4/s2/inert.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "6/6",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "saved_inert": "6/6",
+   "live_when_filled": "6/6",
+   "refused_elsewhere": "4/4",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.41",
+  "thread_factor": "1.000",
+  "direction": "down",
+  "perturbed": "5/6",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "6/6"
+ },
+ {
+  "id": "D4-s2-03",
+  "harness": "dev/audit/rounds/round13/D4/s2/ev_cycle.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "11/36",
+  "rc": 0,
+  "seconds": 1.3,
+  "reproduced": "by-hand",
+  "other": {
+   "cells_started": "36/36",
+   "cells_cycling": "11/36",
+   "worst_switches_per_day": "48",
+   "control_0kW_cycling": "0",
+   "leave_one_out_share": "0.21,0.29,0.42,0.46,0.33,0.12",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.38",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0/25",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D4-s2-04",
+  "harness": "dev/audit/rounds/round13/D4/s2/peak_defaults.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "2/7",
+  "rc": 0,
+  "seconds": 1.4,
+  "reproduced": "by-hand",
+  "other": {
+   "days_switching_SEK": "2/7",
+   "days_switching_EUR": "1/7",
+   "days_switching_pct": "7/7",
+   "days_never_cheap_again_SEK": "5/7",
+   "days_entering_economy_and_staying": "1/7",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.38",
+  "thread_factor": "1.000",
+  "direction": "up",
+  "perturbed": "4/7",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "7/7"
+ },
+ {
+  "id": "D4-s2-05",
+  "harness": "dev/audit/rounds/round13/D4/s2/vat_kind.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "6/6",
+  "rc": 0,
+  "seconds": 1.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rates_accepted": "6/6",
+   "worst_ratio": "0.19",
+   "zero_accepted": "0.0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.43",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0/6",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D4-s2-06",
+  "harness": "dev/audit/rounds/round13/D4/s2/manual_note.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "1/1",
+  "rc": 0,
+  "seconds": 1.2,
+  "reproduced": "by-hand",
+  "other": {
+   "false_heating_claim": "1/1",
+   "raw_utc_timestamp": "1/1",
+   "messages_for_one_plan_over_3_reloads": "4",
+   "messages_for_one_plan_no_reload": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.39",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0/1",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "1"
+ },
+ {
+  "id": "D4-s2-07",
+  "harness": "dev/audit/rounds/round13/D4/s2/splice.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "20",
+  "rc": 0,
+  "seconds": 5.0,
+  "reproduced": "by-hand",
+  "other": {
+   "worded_cells": "55",
+   "english_cells": "20",
+   "english_cells_sv": "4",
+   "english_cells_da": "4",
+   "english_cells_nb": "4",
+   "english_cells_fi": "4",
+   "english_cells_de": "4",
+   "placeholders_in_english": "refused_fields,stage_banner,summary",
+   "combi_note_languages": "da,de,en,fi,nb,sv",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.36",
+  "thread_factor": "1.000",
+  "direction": "down",
+  "perturbed": "18",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "35/55"
+ },
+ {
+  "id": "D4-s2-08",
+  "harness": "dev/audit/rounds/round13/D4/s2/places.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "6/6",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "dead_places": "6/6",
+   "layout_errors_without_control": "3/3",
+   "card_path_steps": "102",
+   "card_path_steps_dead": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.46",
+  "thread_factor": "1.000",
+  "direction": "down",
+  "perturbed": "5/6",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D4-s2-09",
+  "harness": "dev/audit/rounds/round13/D4/s2/register.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "62",
+  "rc": 0,
+  "seconds": 0.7,
+  "reproduced": "by-hand",
+  "other": {
+   "formal": "62",
+   "informal": "203",
+   "pages_with_both": "8",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.50",
+  "thread_factor": "1.000",
+  "direction": "down",
+  "perturbed": "61",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
