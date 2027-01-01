@@ -1,0 +1,48 @@
+baseline: ok 58, rc 0, failing checks 4
+    raise RuntimeError("no plan")
+    RuntimeError: no plan
+    raise RuntimeError("no plan")
+held value ignores the floor: ok 57, rc 1, failing checks 6
+    FAIL #5064: neither a step under the water nor a held value passes a controller cut, its low limit, the gate or the high limit  [(35.0, 35.0, 33.0, 1.
+    1 of 58 FEATURE CHECKS (ACTUATION SEAM) FAILED
+    raise RuntimeError("no plan")
+coarse ask moves the offset: ok 56, rc 1, failing checks 7
+    FAIL #5064 closed loop: a pump that cannot go under 1 kW on a plan of 0.5 kW runs on at its minimum (6 starts an hour when a coarse step it could not 
+    FAIL #5064: a step deeper than the law's own ask says nothing on the sensor offset  [[-0.29999999999999716, -0.29999999999999716]]
+    2 of 58 FEATURE CHECKS (ACTUATION SEAM) FAILED
+patience 5 min: ok 56, rc 1, failing checks 7
+    FAIL #5064 rule: a step over 0.45 K waits for ten minutes of full ask, an ask for less starts the wait over, and a depth the pump has run on through d
+    FAIL #5064 rule: after a stop the wait for a deeper step starts over  [[False, True, 0, False, True, True]]
+    2 of 58 FEATURE CHECKS (ACTUATION SEAM) FAILED
+evidence survives a stop: ok 57, rc 1, failing checks 6
+    FAIL #5064 rule: only a step in force for 45 s is run on through; only the second stop under a step not yet run on through is laid to it, and a stop u
+    1 of 58 FEATURE CHECKS (ACTUATION SEAM) FAILED
+    raise RuntimeError("no plan")
+unplanned heat may raise: ok 57, rc 1, failing checks 6
+    FAIL #5079: heating that runs on a step with 0 kW of planned heating keeps the heating value in force, or the lowest level's with none, and never goes
+    1 of 58 FEATURE CHECKS (ACTUATION SEAM) FAILED
+    raise RuntimeError("no plan")
+held value follows the water: ok 55, rc 1, failing checks 8
+    FAIL #5064: while a deeper step must wait, a pump over its plan keeps the value in force and the water does not pull it up; a shallow step goes at onc
+    FAIL #5064 closed loop, plan 0.5 kW, whole-degree step and sensor: two hours' mean draw stays under 0.95 kW and the set-point does not climb (was 3.3 
+    FAIL #5064 closed loop: a minute of 0 kW on the meter, which is no stop of the set-point's, brings no climb back  [{'whole': (1.05, 48.0, 0.0), 'const
+start programme not left out: ok 57, rc 1, failing checks 6
+    FAIL #5064: the full ask is closed at its edge; on the plan the value in force does not hold; a starting pump follows its water; a value held on the w
+    1 of 58 FEATURE CHECKS (ACTUATION SEAM) FAILED
+    raise RuntimeError("no plan")
+one stop bars: ok 56, rc 1, failing checks 7
+    FAIL #5064 rule: only a step in force for 45 s is run on through; only the second stop under a step not yet run on through is laid to it, and a stop u
+    FAIL #5064 rule: after a stop the wait for a deeper step starts over  [[False, True, 0, False, False, False]]
+    2 of 58 FEATURE CHECKS (ACTUATION SEAM) FAILED
+memory 2 days: ok 57, rc 1, failing checks 6
+    FAIL #5064 rule: for a day after a stop no step within 0.3 K of it is written  [[True, False, False, False]]
+    1 of 58 FEATURE CHECKS (ACTUATION SEAM) FAILED
+    raise RuntimeError("no plan")
+unplanned heat to the ceiling: ok 57, rc 1, failing checks 6
+    FAIL #5079: heating that runs on a step with 0 kW of planned heating keeps the heating value in force, or the lowest level's with none, and never goes
+    1 of 58 FEATURE CHECKS (ACTUATION SEAM) FAILED
+    raise RuntimeError("no plan")
+B3's cure: a gate is not held: ok 58, rc 0, failing checks 4
+    raise RuntimeError("no plan")
+    RuntimeError: no plan
+    raise RuntimeError("no plan")
