@@ -3904,14 +3904,38 @@ R.check(
 )
 
 
-_held = {"sensor.a": [["t", "1", None, None], ["t", "Anna, hem", {"options": None}, None]],
+_held = {"sensor.a": [["t", "1", None, None], ["t", "Anna, hem", None, None]],
          "sensor.b": [["t", "unknown", {"options": ["x", "y"]}, None]]}
-_cut = {"sensor.a": [["t", "1", None, None], ["t", None, {"options": None}, None]],
+_cut = {"sensor.a": [["t", "1", None, None], ["t", None, None, None]],
         "sensor.b": [["t", "unknown", {"options": ["x"]}, None]]}
 R.check(
     "a state and an option list the rules cut are named by their entity; an untouched one is not",
     replay_doc.unread({"states": _held}, {"states": _cut}) == {"states": ["sensor.a"], "options": ["sensor.b"]}
     and replay_doc.unread({"states": _held}, {"states": _held}) == {"states": [], "options": []},
+)
+_layout = {"zone_groups": [{"label": "Annas rum, 2", "share": 0.5}], "two_zone_mode": "on"}
+R.check(
+    "a setting that lost one part, at any depth, is named; one carried whole is not",
+    [replay_doc.withheld({"data": _layout}, {"entry": {"data": {**_layout, "zone_groups": kept}, "options": {}}}, CONF)
+     for kept in ([{"label": None, "share": 0.5}], [], [{"label": "Annas rum, 2", "share": 0.5}])]
+    == [["zone_groups"], ["zone_groups"], []],
+)
+
+
+async def _last_reports():
+    """The last reports of a sensor written 9 and 11 days before the span, and in it."""
+    hass = FakeHass()
+    ha_recorder.install(hass)
+    days = (-11, -9, 1)
+    ha_history.record(hass, "sensor.x", [
+        _state(str(day), T0 + timedelta(days=day), reported=T0 + timedelta(days=day, hours=1)) for day in days])
+    return await debugger.setup_history.async_reported(hass, T0, T0 + timedelta(days=2), ["sensor.x", "sensor.none"])
+
+
+R.check(
+    "the last reports are read from ten days before the span, and an unrecorded entity has none",
+    asyncio.run(_last_reports()) == {"sensor.none": [], "sensor.x": [
+        (T0 + timedelta(days=day), T0 + timedelta(days=day, hours=1)) for day in (-9, 1)]},
 )
 
 
