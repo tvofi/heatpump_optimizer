@@ -12720,6 +12720,7 @@ R.section("R12-OWNER-EMITTER-CONDUCTANCE: the emitters' evidence through the coo
 from datetime import datetime as _oy_datetime, timezone as _oy_tz
 
 from heatpump_optimizer import emitter_learning as _oy_el
+from heatpump_optimizer import emitters as _oy_em
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _oy_Coord
 from heatpump_optimizer.diagnostics import _VIEWS as _oy_views
 
@@ -12775,7 +12776,8 @@ _oy_cold = _oy_run(_oy_coord())
 _oy_lr = learners_of(_oy_cold).emitter_learner
 R.check("a cold house's own sensors move the per-zone emitter learner and publish emitter_output to model and diagnostics",
         _oy_lr.count > 0 and _oy_cold._ctx._thermal_params.emitter_output == _oy_cold._thermal_model.params.emitter_output
-        and _oy_cold._ctx._thermal_params.emitter_evidence == 0.0 and _oy_shown(_oy_cold)["windows"] == _oy_lr.count,
+        and 0.0 < _oy_cold._ctx._thermal_params.emitter_evidence < 1.0
+        and _oy_cold._ctx._thermal_params.emitter_evidence == _oy_cold._thermal_model.params.emitter_evidence and _oy_shown(_oy_cold)["windows"] == _oy_lr.count,
         f"{_oy_shown(_oy_cold)}")
 R.check("without the outlet's thermometer it reports no_outlet and records no windows",
         _oy_shown(_oy_run(_oy_coord("oy-no-out", drop=("valve_outlet_temp_entity",)), hours=6))["stands_still"] == "no_outlet")
@@ -12802,6 +12804,180 @@ R.check("the store carries emitter_output over a restart; a legacy snapshot with
         and all(abs(a - b) < 1e-5 for (_, a), (_, b) in zip(_oy_next._ctx._thermal_params.emitter_output, _oy_cold._ctx._thermal_params.emitter_output))
         and learners_of(_oy_legacy).emitter_learner.seeded_from_evidence,
         f"{learners_of(_oy_next).emitter_learner.count} {_oy_lr.count} {_oy_next._ctx._thermal_params.emitter_output} {_oy_cold._ctx._thermal_params.emitter_output}")
+def _oy_draws(coord, truth=1.0, samples=1):
+    """The coordinator's own cycles while the pump stands and the emitters give ``truth`` times what the plan's
+    circuits say at the readings, until ``samples`` store windows closed: the parameters before and after."""
+    model, learner = coord._thermal_model, learners_of(coord).emitter_learner
+    before = replace(model.params)
+    held = _oy_em.slabs(before)
+
+    async def cycles():
+        tank, slab, filled = 32.0, 22.5, False
+        for i in range(900):
+            if learner.count >= samples:
+                return
+            at = _oy_t0 + timedelta(minutes=15 * i)
+            _tr_dt.freeze(at)
+            for key, value in (("up", 21.0), ("low", 21.0), ("out", -5.0), ("tank", tank), ("outlet", tank)):
+                coord.hass.states._states[f"sensor.{key}"] = FakeState(str(value), attributes={"unit_of_measurement": "°C"}, last_updated=at)
+            coord.hass.states._states["sensor.power"] = FakeState("3000" if filled else "0", attributes={"unit_of_measurement": "W"}, last_updated=at)
+            kw = 3.0 if filled else 0.0
+            coord._current_action = {"power": kw, "space_power": kw, "dhw_power": 0.0, "mode": "heat"}
+            await coord._update_current_state()
+            for _ in range(50):
+                kws = [truth * _oy_em.bent(c.ua * (tank - node), tank - node, c.bend)
+                       for c in _oy_em.emitter_circuits(before) for node in (21.0 if c.slab is None else slab,)]
+                into = sum(kw for kw, c in zip(kws, _oy_em.emitter_circuits(before)) if c.slab is not None)
+                tank -= (sum(kws) + _tr_vs.buffer_loss_kw(before, tank)) * 0.005 / _oy_em.buffer_capacity(before)
+                slab += (into - sum(h.transfer for h in held) * (slab - 21.0)) * 0.005 / sum(h.mass for h in held) if held else 0.0
+            if filled := tank < 29.0:
+                tank = 32.0
+
+    try:
+        _asyncio.run(cycles())
+    finally:
+        _tr_dt.freeze(None)
+    return before, model.params
+
+
+def _oy_gives(p, water=31.0):
+    """What the plan's circuits give at the samples' own water temperature, kW."""
+    return sum(_oy_em.bent(c.ua * (water - node), water - node, c.bend)
+               for c in _oy_em.emitter_circuits(p) for node in (21.0 if c.slab is None else 24.0,))
+
+
+_oy_big = {"buffer_tank_volume": 5000.0}
+_oy_one = {**_oy_big, "two_zone_mode": "off"}
+_oy_houses = {
+    "radiators/floor": (_oy_big, ()), "radiators/radiators": ({**_oy_big, "lower_floor_emitter": "radiators"}, ()),
+    "floor/floor": ({**_oy_big, "upper_floor_emitter": "floor"}, ()),
+    "fans/floor": ({**_oy_big, "zone_emitters": {"upper": [{"kind": "fan_convectors"}]}}, ()),
+    "one radiators": ({**_oy_one, "lower_floor_emitter": "radiators"}, ("lower_floor_temp_entity",)),
+    "one floor": (_oy_one, ("lower_floor_temp_entity",)),
+    "one fans": ({**_oy_one, "lower_floor_emitter": "radiators", "zone_emitters": {"house": [{"kind": "fan_convectors"}]}}, ("lower_floor_temp_entity",)),
+}
+_oy_first = {name: _oy_draws(_oy_coord(f"oy-first-{i}", drop=drop, **extra)) for i, (name, (extra, drop)) in enumerate(_oy_houses.items())}
+_oy_step = {name: (_oy_gives(after) / _oy_gives(before), _tr_vs.valve_ua(after) / _tr_vs.valve_ua(before)) for name, (before, after) in _oy_first.items()}
+R.check("one sample that agrees with the plan leaves every house's emitters giving what they gave, and learns (#5067)",
+        all(after.emitter_output and 0.0 < after.emitter_evidence < 1.0 for _, after in _oy_first.values())
+        and all(abs(gives - 1.0) < 0.05 and 0.95 < ua < 1.3 for gives, ua in _oy_step.values()), f"{_oy_step}")
+_oy_off = [_oy_gives(after) / _oy_gives(before) for before, after in (
+    _oy_draws(_oy_coord("oy-low", ("lower_floor_temp_entity",), **_oy_one), truth=0.4, samples=n) for n in (1, 2, 12))]
+R.check("a house that draws 0.4 of the plan's figure pulls it down sample by sample, the first by less than three quarters of the way (#5067)",
+        1.0 - 0.75 * 0.6 < _oy_off[0] < 0.9 and _oy_off[0] > _oy_off[1] > _oy_off[2] and abs(_oy_off[2] - 0.4) < 0.04, f"{_oy_off}")
+
+_oy_near = {}
+for _oy_name in ("one radiators", "one floor", "radiators/floor"):
+    _oy_walk = [_oy_draws(_oy_coord(f"oy-near-{n}", drop=_oy_houses[_oy_name][1], **_oy_houses[_oy_name][0]), truth=0.25, samples=n) for n in (1, 2, 3, 5, 12)]
+    _oy_near[_oy_name] = [1.0] + [_oy_gives(after) / _oy_gives(before) for before, after in _oy_walk]
+R.check("in a house whose emitters give a quarter of the nameplate's heat the figure goes on towards the quarter, never more than "
+        "four fifths of what is left in one step and never back (#5067)",
+        all(0.25 < b < a and a - b < 0.8 * (a - 0.25) for walk in _oy_near.values() for a, b in zip(walk, walk[1:]))
+        and all(walk[-1] < 0.28 for walk in _oy_near.values()), f"{_oy_near}")
+
+def _oy_old_store(p, truth, samples):
+    """The record v12.0.0 kept after ``samples`` alike windows: every zone's prior 1 with the uncertainty 0.7."""
+    specs = _oy_el.zone_specs(p)
+    unit = np.array([_oy_el._zone_unit_draw(s, 31.0, 21.0, 24.0 if s.has_slab else None, 1.0)[0] for s in specs])
+    drawn, a0 = truth * _oy_gives(p), np.eye(len(specs)) / 0.49
+    var = 9.0 * (0.1 + 0.15 * drawn) ** 2
+    return {"zones": {s.zone_id: {"count": 0, "fingerprint": list(s.ua_fingerprint)} for s in specs}, "count": samples,
+            "prior_scales": [1.0] * len(specs), "precision": (a0 + samples * np.outer(unit, unit) / var).tolist(),
+            "rhs": (a0 @ np.ones(len(specs)) + samples * unit * drawn / var).tolist(), "pump_off_confirmed": True}
+
+
+def _oy_updated(name, truth, samples, **more):
+    extra, drop = _oy_houses[name]
+    coord = _oy_coord(f"oy-old-{truth}-{samples}", drop=drop, **extra)
+    before = replace(coord._thermal_model.params)
+    learners_of(coord)._load_folds({"emitter_output": {**_oy_old_store(before, truth, samples), **more}})
+    again = _oy_coord(f"oy-again-{truth}-{samples}", drop=drop, **extra)
+    learners_of(again)._load_folds(learners_of(coord).payload())
+    return _oy_gives(coord._thermal_model.params) / _oy_gives(before), coord._thermal_model.params, again._thermal_model.params
+
+
+_oy_ups = {(name, truth, n): _oy_updated(name, truth, n) for name in ("radiators/floor", "one radiators") for truth, n in ((1.0, 1), (0.4, 1), (0.4, 200), (1.0, 200))}
+R.check("a store from before #5067 comes out at the plan's figure after one agreeing sample, part of the way after one low one, "
+        "and at the learned figure after many; a second restart changes nothing",
+        all((abs(got - 1.0) < 0.05 if truth == 1.0 else 0.55 < got < 0.9 if n == 1 else abs(got - 0.4) < 0.02) and once == twice
+            for (_, truth, n), (got, once, twice) in _oy_ups.items()), f"{[(k, v[0]) for k, v in _oy_ups.items()]}")
+_oy_sown = _oy_updated("one radiators", 1.0, 0, seeded_from_evidence=True)[1]
+R.check("a store seeded from the earlier evidence keeps its seed as the start, its bend whole",
+        _oy_sown.emitter_output == (("house", 1.0),) and _oy_sown.emitter_evidence == 1.0, f"{_oy_sown.emitter_output} {_oy_sown.emitter_evidence}")
+_oy_half = _oy_el.EmitterLearner()
+_oy_half.load(None, _oy_first["one radiators"][0], {"position": 0.5})
+R.check("a fresh seed starts at its position: the conductance and the bend the earlier evidence had",
+        _oy_half.in_use(_oy_first["one radiators"][0])[1] == 0.5 and abs(_oy_half.scales[0] - _oy_el.zone_specs(_oy_first["one radiators"][0])[0].start ** 0.5) < 1e-9)
+_oy_new_plate = _oy_el.EmitterLearner()
+_oy_plate_p = _oy_first["one radiators"][0]
+_oy_new_plate.load(_oy_old_store(_oy_plate_p, 0.4, 200), _oy_plate_p)
+_oy_was = float(_oy_new_plate.scales[0])
+_oy_new_plate.ensure_specs(replace(_oy_plate_p, max_electrical_power=2.0 * _oy_plate_p.max_electrical_power))
+R.check("a pump configured anew moves the start and keeps the samples",
+        abs(float(_oy_new_plate.scales[0]) / _oy_was - 1.0) < 0.02 and _oy_new_plate.count == 200
+        and _oy_new_plate._prior_scales[0] == _oy_el.zone_specs(_oy_plate_p)[0].start * 2.0)
+_oy_groups = _CmTP(mixing_valve_mode="manual", zone_groups=tuple(
+    _tr_zg.ZoneGroupSpec(name, name, emitter_share=share, ua_share=0.5, area_share=0.5) for name, share in (("a", 0.7), ("b", 0.3), ("c", 0.0))))
+_oy_told = replace(_oy_groups, emitter_output=_oy_el.EmitterLearner().strengths(_oy_groups))
+R.check("zone groups start at the conductances the plan has for them, and learn by the straight line it runs them on",
+        max(abs(a - b) for a, b in zip(_oy_em.zone_conductances(_oy_told), _oy_em.zone_conductances(_oy_groups))) < 1e-3
+        and all(bend == 0.0 for spec in _oy_el.zone_specs(_oy_groups) for _, _, bend in spec.first_values),
+        f"{_oy_em.zone_conductances(_oy_told)} {_oy_em.zone_conductances(_oy_groups)}")
+_oy_bare = _oy_el.EmitterLearner()
+_oy_rad_p, _oy_rad_ua = _oy_plate_p, _tr_vs.valve_ua(_oy_plate_p)
+_oy_bare_kw = (_oy_bare.ensure_specs(_oy_rad_p), _oy_bare.output_at(45.0)[0])[1]
+R.check("before any sample nothing is published, and the diagnostics show the plan's nameplate figure on its straight line",
+        _oy_bare.in_use(_oy_rad_p) == ((), 0.0) and abs(_oy_bare_kw - 24.0 * _oy_rad_ua) < 1e-9
+        and [(row["source"], row["value"]) for row in _oy_bare.diagnostics_view(_oy_rad_p)["zones"]] == [("nameplate", round(_oy_rad_ua, 4))],
+        f"{_oy_bare_kw} {_oy_rad_ua} {_oy_bare.diagnostics_view(_oy_rad_p)['zones']}")
+_oy_two_p = _oy_first["radiators/floor"][0]
+_oy_refit = _oy_el.EmitterLearner()
+_oy_refit.load(_oy_old_store(_oy_two_p, 0.4, 200), _oy_two_p)
+_oy_refit.zone_counts = [3, 3]
+_oy_refit_up, _oy_refit_low = _oy_el.zone_specs(_oy_two_p)
+_oy_refit_up = _oy_refit_up._replace(first_values=tuple((kind, 2.0 * ua, bend) for kind, ua, bend in _oy_refit_up.first_values), start=0.5 * _oy_refit_up.start)
+_oy_refit._sync_specs((_oy_refit_up, _oy_refit_low))
+R.check("a zone whose first value changes starts again at the nameplate with no sample of its own, the other zone keeps its count",
+        _oy_refit.zone_counts == [0, 3] and _oy_refit._prior_scales[0] == _oy_refit_up.start
+        and abs(_oy_refit.scales[0] / _oy_refit_up.start - 1.0) < 1e-9 and abs(_oy_refit.rel_uncertainties()[0] - 0.7) < 1e-9
+        and _oy_refit.scales[1] < 0.9 * _oy_refit_low.start, f"{_oy_refit.scales} {_oy_refit_up.start} {_oy_refit.zone_counts}")
+_oy_high = [np.array(x, dtype=float) for x in (_oy_old_store(_oy_rad_p, 2.0, 1)["precision"], _oy_old_store(_oy_rad_p, 2.0, 1)["rhs"])]
+_oy_high_a, _, _oy_high_start = _oy_el._moved_start(*_oy_high, None, 1, _oy_el.zone_specs(_oy_rad_p))
+R.check("a sample that read more than the start expects keeps its whole weight when an old store is moved, and none is made heavier",
+        abs(float(_oy_high_a[0, 0]) - (_oy_high[0][0, 0] - 1 / 0.49 + 1 / (0.7 * _oy_high_start[0]) ** 2)) < 1e-9)
+_oy_seed = np.array([2.0])
+_oy_seed_a, _oy_seed_b, _oy_seed_start = _oy_el._moved_start(np.array([[1 / 0.49 + 5.0]]), np.array([2.0 / 0.49 + 5.0]), _oy_seed, 1, _oy_el.zone_specs(_oy_rad_p))
+_oy_sown_lr = _oy_el.EmitterLearner()
+_oy_sown_lr.load(None, _oy_rad_p, {"position": 1.0})
+_oy_sown_lr._sync_specs(tuple(s._replace(first_values=tuple((k, 2.0 * ua, b) for k, ua, b in s.first_values)) for s in _oy_sown_lr._specs))
+R.check("a seeded store keeps its seed and every sample's weight when it is moved, and a changed zone leaves the seed for the nameplate",
+        _oy_seed_start is _oy_seed and abs(float(_oy_seed_a[0, 0]) - 5.0 - 1 / 1.96) < 1e-9 and abs(float(_oy_seed_b[0]) - 5.0 - 2 / 1.96) < 1e-9
+        and _oy_sown_lr._prior_scales[0] == _oy_sown_lr._specs[0].start != 1.0)
+_oy_far = _oy_el.EmitterLearner()
+_oy_far.load({**_oy_old_store(_oy_rad_p, 1.0, 1), "seed_position": 2.0, "seeded_from_evidence": True}, _oy_rad_p)
+_oy_far_seed = _oy_el.EmitterLearner()
+_oy_far_seed.load(None, _oy_rad_p, {"position": 2.0})
+R.check("a seed's position past the first value is the first value's, stored or fresh", _oy_far.seed_position == _oy_far_seed.seed_position == 1.0)
+
+
+def _oy_day(truth):
+    """One learner's one day window of a zone that used ``truth`` times what its start expects: the strength over the start."""
+    lr = _oy_el.EmitterLearner()
+    lr.ensure_specs(_oy_rad_p)
+    spec = lr._specs[0]
+    used = truth * 24.0 * spec.start
+    w = _oy_el._DayWindow(0.0, [21.0], [None], np.array([24.0]), np.array([used + 1.0]), np.zeros(1), np.ones(1))
+    s = _oy_el.make_sample(_oy_rad_p, 24.0, tank_c=31.0, outlet_c=31.0, rooms_c=(21.0,), outdoor_c=-5.0, pump_heat_kw=0.0,
+                           pump_on=False, has_heat_meter=True, has_outlet=True)
+    return lr._commit_day((spec,), s, w, [21.0]), float(lr.scales[0]) / spec.start
+
+
+_oy_days = [_oy_day(truth) for truth in (1.0, 0.2, 1.5)]
+R.check("a day's use that agrees leaves the strength, one far below moves it less than seven eighths of the way, one above moves it up",
+        all(moved for moved, _ in _oy_days) and abs(_oy_days[0][1] - 1.0) < 1e-9 and 1.0 - 0.875 * 0.8 < _oy_days[1][1] < 0.9 and 1.0 < _oy_days[2][1] < 1.5
+        and [_oy_el._unsure_kwh(*pair) for pair in ((5.0, 5.0), (5.0, 3.0))] == [0.0, 0.0] and abs(_oy_el._unsure_kwh(3.0, 5.0) - 0.3) < 1e-12, f"{_oy_days}")
+R.check("a zone told to take no heat, one with no first value and one with neither start where the plan has them",
+        [_oy_el._start_scale(*pair) for pair in ((0.0, 0.1), (0.1, 0.0), (0.0, 0.0), (0.6, 0.1))] == [1e-3, 1e3, 1.0, 0.6 / 0.1])
 R.check("a space circulation pump that reads off, and a defrost, void the draw",
         all(learners_of(c).emitter_learner.count == 0 for c in (
             _oy_run(_oy_coord("oy-stand", space_circulation_pump_entity="switch.pump"), hours=12, before=lambda c, i: c.hass.states._states.update(

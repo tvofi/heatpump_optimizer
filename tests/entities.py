@@ -53716,6 +53716,7 @@ _R11_CL_REGISTRY = {
     ('emitter_learning.py', 'EmitterLearner._commit_store_window'): ('learner', _R11_CL_WHY["learn"]),
     ('emitter_learning.py', 'EmitterLearner._drop_day'): ('no_fold', 'drops the open daily window while room learning is frozen; folds no interval'),
     ('emitter_learning.py', 'EmitterLearner._fade'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_learning.py', 'EmitterLearner._follow_start'): ('no_fold', 'moves the prior to the start as configured now, the samples kept; folds no interval'),
     ('emitter_learning.py', 'EmitterLearner._record_state_residual'): ('learner', _R11_CL_WHY["learn"]),
     ('emitter_learning.py', 'EmitterLearner._reset_changed_zones'): ('no_fold', 'resets only zones whose configured UA fingerprint changed; folds no interval'),
     ('emitter_learning.py', 'EmitterLearner._step_day'): ('learner', _R11_CL_WHY["learn"]),
