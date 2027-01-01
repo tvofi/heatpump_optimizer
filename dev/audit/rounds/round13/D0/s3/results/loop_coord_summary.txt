@@ -1,0 +1,24 @@
+coord/coord_all_features/flat                                  d1 r30 e1.0 prod=25.60 | aug +0.004 (+0.02%) dT=+0.008 st=8/8 l1=11.6
+coord/coord_all_features/shoulder                              d1 r30 e1.0 prod=13.90 | aug +0.464 (+3.34%) dT=+0.057 st=5/4 l1=2.9
+coord/coord_all_features/summer_negative                       d1 r30 e1.0 prod=0.60 | aug +0.032 (+3.24%) dT=-0.073 st=5/6 l1=3.8 | first +0.000 (+0.00%) dT=+0.000 st=5/5 l1=0.0
+coord/coord_all_features/summer_typical                        d1 r30 e1.0 prod=6.26 | aug -0.238 (-3.80%) dT=-0.092 st=3/5 l1=4.8
+coord/coord_dhw/flat                                           d1 r30 e1.0 prod=41.27 | aug +0.053 (+0.13%) dT=-0.029 st=12/12 l1=8.5
+coord/coord_dhw/shoulder                                       d1 r30 e1.0 prod=15.31 | aug -0.018 (-0.11%) dT=-0.000 st=2/3 l1=1.2 | first +0.000 (+0.00%) dT=+0.000 st=2/2 l1=0.0
+coord/coord_dhw/summer_negative                                d1 r30 e1.0 prod=1.68 | aug +0.001 (+0.08%) dT=+0.001 st=3/4 l1=0.9
+coord/coord_dhw/summer_typical                                 d1 r30 e1.0 prod=7.34 | aug +0.231 (+3.15%) dT=-0.027 st=2/2 l1=1.9
+coord/coord_grid_fee/flat                                      d1 r30 e1.0 prod=26.76 | aug -0.000 (-0.00%) dT=+0.000 st=2/2 l1=0.0
+coord/coord_grid_fee/shoulder                                  d1 r30 e1.0 prod=13.57 | aug +0.000 (+0.00%) dT=+0.000 st=2/2 l1=0.0
+coord/coord_grid_fee/summer_negative                           d1 r30 e1.0 prod=6.92 | aug +0.009 (+0.13%) dT=-0.001 st=3/3 l1=1.4 | first +0.000 (+0.00%) dT=+0.000 st=3/3 l1=0.0
+coord/coord_grid_fee/summer_typical                            d1 r30 e1.0 prod=6.92 | aug +0.000 (+0.00%) dT=+0.000 st=1/1 l1=0.0
+coord/coord_minimal/flat                                       d1 r30 e1.0 prod=36.01 | aug -0.065 (-0.18%) dT=+0.012 st=10/11 l1=7.6
+coord/coord_minimal/shoulder                                   d1 r30 e1.0 prod=10.71 | aug +0.014 (+0.14%) dT=+0.003 st=3/2 l1=1.2
+coord/coord_minimal/summer_negative                            d1 r30 e1.0 prod=0.55 | aug -0.007 (-0.75%) dT=+0.002 st=3/3 l1=1.6 | first +0.000 (+0.00%) dT=+0.000 st=3/3 l1=0.0
+coord/coord_minimal/summer_typical                             d1 r30 e1.0 prod=5.19 | aug -0.001 (-0.01%) dT=+0.001 st=3/3 l1=0.8
+coord/coord_pv_forecast_sensor/flat                            d1 r30 e1.0 prod=9.93 | aug -0.090 (-0.90%) dT=-0.002 st=1/1 l1=0.3
+coord/coord_pv_forecast_sensor/shoulder                        d1 r30 e1.0 prod=9.15 | aug +0.263 (+2.88%) dT=-0.065 st=3/3 l1=6.0
+coord/coord_pv_forecast_sensor/summer_negative                 d1 r30 e1.0 prod=0.22 | aug +0.000 (+0.00%) dT=+0.000 st=3/3 l1=0.0
+coord/coord_pv_forecast_sensor/summer_typical                  d1 r30 e1.0 prod=5.82 | aug -0.023 (-0.39%) dT=-0.028 st=7/7 l1=5.4 | first +0.000 (+0.00%) dT=+0.000 st=7/7 l1=0.0
+coord/coord_two_zone/flat                                      d1 r30 e1.0 prod=29.50 | aug +0.062 (+0.21%) dT=-0.052 st=10/8 l1=7.8
+coord/coord_two_zone/shoulder                                  d1 r30 e1.0 prod=8.36 | aug -0.003 (-0.03%) dT=-0.005 st=5/3 l1=0.9
+coord/coord_two_zone/summer_negative                           d1 r30 e1.0 prod=-0.51 | aug +0.001 (+0.08%) dT=+0.000 st=5/5 l1=0.6
+coord/coord_two_zone/summer_typical                            d1 r30 e1.0 prod=4.89 | aug -0.002 (-0.04%) dT=-0.001 st=3/3 l1=1.3

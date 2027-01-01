@@ -1,0 +1,173 @@
+1187	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:415	return supply_c - RETURN_SUPPLY_OFFSET_K if _return_unit(config) else supply_c	gate moved too (_gate_floor_c 656)
+1188	claim	external	custom_components/heatpump_optimizer/entry_config.py:465	space_setpoint_unit: str = _key(const.DEFAULT_SPACE_SETPOINT_UNIT, _OneOf(frozenset(const.SPACE_SETPOINT_UNITS)))	behaviour of older releases; current parser falls back to indoor for unknown unit
+1189	claim	external	custom_components/heatpump_optimizer/pump_arbiter.py:546	misdeclared = room is not None and low is not None and low > room + SETPOINT_TOLERANCE	physical consequence; code refuses write only when entity minimum exceeds room target
+1190	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:245	CONF_SPACE_SETPOINT_UNIT: WRITE_TARGET_FLOW if water else None,	only prefill found suggesting the unit
+1191	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:1132	if _flow_unit(inp.config) and not frost:	-
+1192	claim	partial	custom_components/heatpump_optimizer/thermal_model.py:1825	planned_kw: Any,	not simply inlet+lift: gate raises the base, lift is raised to pump start hysteresis (1901), settle anchor may lower it, and power feedback (default on) replaces it; key order and return skip match
+1193	claim	match	const.py	DEFAULT_FLOW_MIN_LIFT_K	default 5.0 K
+1194	claim	external	custom_components/heatpump_optimizer/thermal_model.py:1881	raw = (config or {}).get(const.CONF_FLOW_MIN_LIFT_K, FLOW_MIN_LIFT_K)	controller behaviour and starting point; code only cites it
+1195	claim	partial	custom_components/heatpump_optimizer/pump_arbiter.py:844	heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf, math.inf if stop_c is None else stop_c)	full-power value also capped by high limit and combi-store stop; a boost at default ceiling writes entity max above it
+1196	claim	match	const.py	DEFAULT_FLOW_HEAT_C	default 55 C
+1197	no-claim	-	-	-	-
+1198	claim	match	custom_components/heatpump_optimizer/const.py:927	FLOW_LIMIT_C_MIN: Final = 30.0	gate 25 (pump_arbiter.py:249), return offset 5
+1199	claim	partial	custom_components/heatpump_optimizer/pump_arbiter.py:763	if high is None or not _gate_floor_c(inp.config) < high <= FLOW_HEAT_C_MAX:	entity max above 70 is not clamped to 70: boost then follows planned level; high limit and combi ceiling also cap
+1200	claim	match	custom_components/heatpump_optimizer/frost_hold.py:102	if not (cfg.frost_hold and cfg.heat_pump_switch_entity):	default True const.py:940
+1201	claim	match	custom_components/heatpump_optimizer/frost_hold.py:106	if out is None or out < cfg.frost_hold_below_c:	clear at +1 K (frost_hold.py:108); sensor/forecast choice 88-92
+1202	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:1177	low = (_gate_floor_c(inp.config) if _flow_unit(inp.config) else 5.0) if low is None else low	minimum raised to controller low limit; learner note in frost_hold.py:165
+1203	claim	match	custom_components/heatpump_optimizer/frost_hold.py:102	if not (cfg.frost_hold and cfg.heat_pump_switch_entity):	-
+1204	claim	external	custom_components/heatpump_optimizer/frost_hold.py:102	if not (cfg.frost_hold and cfg.heat_pump_switch_entity):	freezing consequence is physics; opted-out path passes the OFF
+1205	claim	match	custom_components/heatpump_optimizer/const.py:942	DEFAULT_FROST_HOLD_BELOW_C: Final = 2.0	-
+1206	claim	match	custom_components/heatpump_optimizer/const.py:947	DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK: Final = True	-
+1207	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:866	if duty != "space" or inp.mode not in SOLVING_MODES or not (cfg.space_setpoint_power_feedback and cfg.heat_pump_power_entity):	-
+1208	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:901	rec.w_c = min(max(level + FEEDBACK_K_PER_KW * (aim - draw), lo), hi)	bounds 944-955, offset 1.5, 0.3 down, 10% deadband; split sum duty_switch.py:739
+1209	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:888	rec.sent_c = None  # a start is an ordinary write: a cut of it is no limit of the loop's	-
+1210	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1849	return low + min(max((planned - lo) / (hi - lo), 0.0), 1.0) * (heat - low)	-
+1211	claim	external	custom_components/heatpump_optimizer/pump_arbiter.py:742	return start_flow_min_lift_k(inp.config, getattr(inp.state, "space_start_hysteresis_k", None))	requirements on third-party controller; code also raises lift to a read hysteresis
+1213	claim	match	custom_components/heatpump_optimizer/config_flow.py:1671	_F("entities", CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, _STORED, _entity_of('sensor', 'temperature'), when=_water_space_setpoint, group="indoor"),	register number is external example
+1214	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:892	return base if lift is None else min(base, lift if low_lim is None else max(lift, low_lim))	loop lo includes low limit (949)
+1215	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:1178	limit = _setpoint_limits_c(inp)[0]	-
+1217	claim	match	custom_components/heatpump_optimizer/config_flow.py:1672	_F("entities", CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY, _STORED, _entity_of('sensor', 'temperature'), when=_water_space_setpoint, group="indoor"),	register number is external example
+1218	claim	partial	custom_components/heatpump_optimizer/flow_limit.py:52	if value is not None and value >= lowest_c:	a limit below the lowest heating write, or crossed with the low sensor, is dropped and writes exceed it; frost hold does not apply it
+1219	claim	match	custom_components/heatpump_optimizer/flow_limit.py:53	kept.append(value)	-
+1221	claim	match	custom_components/heatpump_optimizer/config_flow.py:1673	_F("entities", CONF_SPACE_SETPOINT_HIGH_LIMIT_C, _STORED, _WATER_LIMIT_C, when=_water_space_setpoint, group="indoor"),	-
+1222	claim	partial	custom_components/heatpump_optimizer/flow_limit.py:52	if value is not None and value >= lowest_c:	frost hold write not capped (pump_arbiter.py:1179, low sensor may exceed it); a limit below lowest heating write is dropped
+1223	claim	match	custom_components/heatpump_optimizer/flow_limit.py:53	kept.append(value)	-
+1224	claim	partial	custom_components/heatpump_optimizer/pump_arbiter.py:844	heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf, math.inf if stop_c is None else stop_c)	with option empty the limit sensor (if set) and heating ceiling still cap, not only entity max
+1249	label	-	custom_components/heatpump_optimizer/config_flow.py:1664	_F("entities", CONF_FROST_HOLD, DEFAULT_FROST_HOLD, selector.BooleanSelector(), when=_power_switch, group="frost"),	-
+1250	label	-	custom_components/heatpump_optimizer/config_flow.py:1664	_F("entities", CONF_FROST_HOLD, DEFAULT_FROST_HOLD, selector.BooleanSelector(), when=_power_switch, group="frost"),	-
+1251	label	-	custom_components/heatpump_optimizer/config_flow.py:1665	_F("entities", CONF_FROST_HOLD_BELOW_C, DEFAULT_FROST_HOLD_BELOW_C, _number(-15, 10, 0.5, '°C'), when=_power_switch, group="frost"),	-
+1263	label	-	custom_components/heatpump_optimizer/config_flow.py:1735	_F("comfort", CONF_TARGET_TEMP, DEFAULT_TARGET_TEMP, _number(15, 28, 0.5, '°C', slider=True), required=True, group="band"),	-
+1282	label	-	custom_components/heatpump_optimizer/config_flow.py:1739	_F("comfort", CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY, _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True), re	-
+1292	label	-	custom_components/heatpump_optimizer/config_flow.py:1743	_F("comfort", CONF_COMFORT_TEMP_DAY_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_DAY_WEEKEND, cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_T	-
+1293	label	-	custom_components/heatpump_optimizer/config_flow.py:1743	_F("comfort", CONF_COMFORT_TEMP_DAY_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_DAY_WEEKEND, cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_T	-
+1294	label	-	custom_components/heatpump_optimizer/config_flow.py:1744	_F("comfort", CONF_COMFORT_TEMP_NIGHT_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_NIGHT_WEEKEND, cur.get(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COM	-
+1295	label	-	custom_components/heatpump_optimizer/config_flow.py:1746	_F("comfort", CONF_DAY_END_HOUR_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_DAY_END_HOUR_WEEKEND, cur.get(CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR))), _num	-
+1296	label	-	custom_components/heatpump_optimizer/config_flow.py:1745	_F("comfort", CONF_DAY_START_HOUR_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_DAY_START_HOUR_WEEKEND, cur.get(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR)	-
+1297	claim	match	custom_components/heatpump_optimizer/optimizer.py:2811	elif when is not None and when.weekday() >= 5:	weekend = weekday>=5; holiday wins
+1298	claim	match	custom_components/heatpump_optimizer/config_flow.py:1743	_F("comfort", CONF_COMFORT_TEMP_DAY_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_DAY_WEEKEND, cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_T	-
+1299	claim	match	custom_components/heatpump_optimizer/optimizer.py:2813	self.comfort_temp_day_weekend, self.comfort_temp_night_weekend,	-
+1300	claim	match	custom_components/heatpump_optimizer/config_flow.py:1744	_F("comfort", CONF_COMFORT_TEMP_NIGHT_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_NIGHT_WEEKEND, cur.get(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COM	-
+1301	claim	match	custom_components/heatpump_optimizer/optimizer.py:2814	self.day_start_hour_weekend, self.day_end_hour_weekend)	-
+1302	claim	match	custom_components/heatpump_optimizer/optimizer.py:2814	self.day_start_hour_weekend, self.day_end_hour_weekend)	-
+1303	label	-	custom_components/heatpump_optimizer/config_flow.py:1747	_F("comfort", CONF_HOLIDAY_COMFORT_DAY, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_COMFORT_DAY, cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY)))	-
+1304	label	-	custom_components/heatpump_optimizer/config_flow.py:1747	_F("comfort", CONF_HOLIDAY_COMFORT_DAY, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_COMFORT_DAY, cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY)))	-
+1305	label	-	custom_components/heatpump_optimizer/config_flow.py:1748	_F("comfort", CONF_HOLIDAY_COMFORT_NIGHT, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_COMFORT_NIGHT, cur.get(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_	-
+1306	label	-	custom_components/heatpump_optimizer/config_flow.py:1750	_F("comfort", CONF_HOLIDAY_DAY_END_HOUR, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_DAY_END_HOUR, cur.get(CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR))), _num	-
+1307	label	-	custom_components/heatpump_optimizer/config_flow.py:1749	_F("comfort", CONF_HOLIDAY_DAY_START_HOUR, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_DAY_START_HOUR, cur.get(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR)	-
+1308	claim	match	custom_components/heatpump_optimizer/optimizer.py:2807	if when is not None and when.date() in self.holiday_dates:	-
+1309	claim	match	custom_components/heatpump_optimizer/away.py:392	**dict.fromkeys(config, target),	-
+1310	claim	match	custom_components/heatpump_optimizer/optimizer.py:2809	self.holiday_comfort_day, self.holiday_comfort_night,	-
+1311	claim	match	custom_components/heatpump_optimizer/optimizer.py:2810	self.holiday_day_start_hour, self.holiday_day_end_hour)	-
+1312	claim	match	custom_components/heatpump_optimizer/optimizer.py:2810	self.holiday_day_start_hour, self.holiday_day_end_hour)	-
+1313	label	-	custom_components/heatpump_optimizer/config_flow.py:1751	_F("comfort", CONF_MOLD_GUARD_ENABLED, DEFAULT_MOLD_GUARD_ENABLED, bool, group="mold"),	-
+1314	label	-	custom_components/heatpump_optimizer/config_flow.py:1752	_F("comfort", CONF_INDOOR_HUMIDITY_ENTITY, _STORED, _entity_of('sensor', 'humidity'), group="mold"),	-
+1315	label	-	custom_components/heatpump_optimizer/config_flow.py:1751	_F("comfort", CONF_MOLD_GUARD_ENABLED, DEFAULT_MOLD_GUARD_ENABLED, bool, group="mold"),	-
+1316	label	-	custom_components/heatpump_optimizer/config_flow.py:1754	_F("comfort", CONF_MOLD_FLOOR_BREACH_MARGIN, DEFAULT_MOLD_FLOOR_BREACH_MARGIN, _number(0.0, 5.0, 0.1, '°C'), group="mold"),	-
+1317	label	-	custom_components/heatpump_optimizer/config_flow.py:1753	_F("comfort", CONF_THERMAL_BRIDGE_FRSI, DEFAULT_THERMAL_BRIDGE_FRSI, _number(0.3, 0.98, 0.01), group="mold"),	-
+1318	claim	match	custom_components/heatpump_optimizer/config_flow.py:1752	_F("comfort", CONF_INDOOR_HUMIDITY_ENTITY, _STORED, _entity_of('sensor', 'humidity'), group="mold"),	-
+1319	claim	match	custom_components/heatpump_optimizer/coordinator.py:6476	if not entity_id:	-
+1320	claim	external	custom_components/heatpump_optimizer/const.py:1370	MOLD_SURFACE_RH_LIMIT: Final = 0.8	80% is the model limit used
+1321	claim	partial	custom_components/heatpump_optimizer/coordinator.py:6510	cap = float(target_cap) if target_cap is not None else ctx._config.target_temperature	floor is capped at comfort target and applied as a solver bound with room reading required, so not guaranteed
+1322	claim	match	custom_components/heatpump_optimizer/coordinator.py:6511	return np.asarray(np.minimum(floors, cap))	-
+1323	claim	match	custom_components/heatpump_optimizer/binary_sensor.py:218	return bool(shortfall is not None and shortfall >= self._margin_c())	-
+1324	claim	match	custom_components/heatpump_optimizer/binary_sensor.py:218	return bool(shortfall is not None and shortfall >= self._margin_c())	rationale
+1325	claim	match	custom_components/heatpump_optimizer/thermal_model.py:2578	return outdoor_temp_c + (t_surface_min - outdoor_temp_c) / frsi	inverted surface formula
+1326	claim	external	custom_components/heatpump_optimizer/const.py:1368	DEFAULT_THERMAL_BRIDGE_FRSI: Final = 0.75	Swedish guidance external; lower fRsi raising floor matches code
+1330	claim	match	custom_components/heatpump_optimizer/dhw_planner.py:414	if params.dhw_windows_active:	idle floor and disinfection still apply
+1333	label	-	custom_components/heatpump_optimizer/config_flow.py:1756	_F("hot_water", CONF_DHW_SCHEDULE_ENABLED, DEFAULT_DHW_SCHEDULE_ENABLED, selector.BooleanSelector(), group="schedule"),	-
+1336	label	-	custom_components/heatpump_optimizer/config_flow.py:1758	_F("hot_water", CONF_HOLIDAY_DHW_WINDOWS, _Suggested('', ""), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), group="sc	-
+1337	label	-	custom_components/heatpump_optimizer/config_flow.py:1764	_F("hot_water", CONF_DHW_WINDOWS_BY_DAY, _Computed(lambda cur, _hass: day_overrides_enabled(cur)), selector.BooleanSelector(), group="schedule"),	-
+1343	claim	match	custom_components/heatpump_optimizer/dhw_planner.py:416	if not params.dhw_schedule_enabled:	empty stores "" (config_flow.py:1757); only with schedule switch on
+1344	claim	partial	custom_components/heatpump_optimizer/thermal_model.py:164	return parse_windows(spec)	holiday field uses flat parser: day selectors are ignored, unlike ordinary windows
+1345	claim	partial	custom_components/heatpump_optimizer/dhw_schedule.py:441	if holiday and holiday_windows is not None:	a filled per-weekday field overrides the holiday windows
+1346	claim	match	custom_components/heatpump_optimizer/thermal_model.py:161	if not spec:	-
+1347	claim	match	custom_components/heatpump_optimizer/dhw_schedule.py:441	if holiday and holiday_windows is not None:	-
+1348	claim	match	custom_components/heatpump_optimizer/dhw_schedule.py:443	if weekly is None or weekday is None:	-
+1349	claim	match	custom_components/heatpump_optimizer/dhw_schedule.py:439	if override is not None:	-
+1350	label	-	custom_components/heatpump_optimizer/config_flow.py:1764	_F("hot_water", CONF_DHW_WINDOWS_BY_DAY, _Computed(lambda cur, _hass: day_overrides_enabled(cur)), selector.BooleanSelector(), group="schedule"),	-
+1351	label	-	custom_components/heatpump_optimizer/config_flow.py:1766	_F("hot_water", key, _Suggested('', ''), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), when=day_overrides_enabled, gr	-
+1352	label	-	custom_components/heatpump_optimizer/config_flow.py:1766	_F("hot_water", key, _Suggested('', ''), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), when=day_overrides_enabled, gr	-
+1353	label	-	custom_components/heatpump_optimizer/config_flow.py:1766	_F("hot_water", key, _Suggested('', ''), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), when=day_overrides_enabled, gr	-
+1354	label	-	custom_components/heatpump_optimizer/config_flow.py:1766	_F("hot_water", key, _Suggested('', ''), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), when=day_overrides_enabled, gr	-
+1355	label	-	custom_components/heatpump_optimizer/config_flow.py:1766	_F("hot_water", key, _Suggested('', ''), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), when=day_overrides_enabled, gr	-
+1356	label	-	custom_components/heatpump_optimizer/config_flow.py:1766	_F("hot_water", key, _Suggested('', ''), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), when=day_overrides_enabled, gr	-
+1357	label	-	custom_components/heatpump_optimizer/config_flow.py:1766	_F("hot_water", key, _Suggested('', ''), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), when=day_overrides_enabled, gr	-
+1358	claim	match	custom_components/heatpump_optimizer/dhw_schedule.py:440	return override	-
+1359	claim	match	custom_components/heatpump_optimizer/dhw_schedule.py:441	if holiday and holiday_windows is not None:	-
+1360	claim	match	custom_components/heatpump_optimizer/dhw_schedule.py:440	return override	-
+1362	claim	match	custom_components/heatpump_optimizer/dhw_schedule.py:440	return override	-
+1364	claim	match	custom_components/heatpump_optimizer/dhw_schedule.py:440	return override	-
+1366	claim	match	custom_components/heatpump_optimizer/dhw_schedule.py:440	return override	-
+1368	claim	match	custom_components/heatpump_optimizer/dhw_schedule.py:440	return override	-
+1370	claim	match	custom_components/heatpump_optimizer/dhw_schedule.py:440	return override	-
+1372	label	-	custom_components/heatpump_optimizer/config_flow.py:1769	_F("hot_water", CONF_DHW_MIN_TEMP, DEFAULT_DHW_MIN_TEMP, _number(35, 55, 1, '°C', slider=True), group="temperatures"),	-
+1376	label	-	custom_components/heatpump_optimizer/config_flow.py:1772	_F("hot_water", CONF_DHW_SETPOINT_ENTITY, _STORED, _entity_of(['number', 'input_number', 'climate', 'water_heater']), group="temperatures"),	-
+1387	claim	match	custom_components/heatpump_optimizer/config_flow.py:1772	_F("hot_water", CONF_DHW_SETPOINT_ENTITY, _STORED, _entity_of(['number', 'input_number', 'climate', 'water_heater']), group="temperatures"),	input_number is the helper
+1388	claim	match	custom_components/heatpump_optimizer/setpoint_check.py:196	and pump < on_step_c - MIXING_VALVE_WRITE_EPSILON	disinfection temp counts only when a cycle is active; not raised for arbiter writes
+1389	label	-	custom_components/heatpump_optimizer/config_flow.py:1773	_F("hot_water", CONF_DHW_LEGIONELLA_ENABLED, DEFAULT_DHW_LEGIONELLA_ENABLED, selector.BooleanSelector(), group="legionella"),	-
+1400	claim	partial	custom_components/heatpump_optimizer/config_flow.py:1826	_F("building", CONF_HYBRID_SOURCE_ENABLED, False, bool, group="hybrid"),	page also holds combi, tank room, hybrid source, circulation and room heat sources
+1401	claim	match	custom_components/heatpump_optimizer/config_flow.py:1795	_F("building", CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE, _select(list(mixing_valve.SELECTABLE_MODES), 'mixing_valve_mode'), group="valve"),	-
+1402	claim	match	custom_components/heatpump_optimizer/coordinator.py:5235	if log_held(self, "valve_flow_needs_two_zone",	-
+1405	label	-	custom_components/heatpump_optimizer/config_flow.py:1795	_F("building", CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE, _select(list(mixing_valve.SELECTABLE_MODES), 'mixing_valve_mode'), group="valve"),	-
+1406	label	-	custom_components/heatpump_optimizer/config_flow.py:1800	_F("building", CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED, selector.BooleanSelector(), group="valve", suggest=True),	-
+1408	label	-	custom_components/heatpump_optimizer/config_flow.py:1796	_F("building", CONF_MIXING_VALVE_TARGET, DEFAULT_MIXING_VALVE_TARGET, _number(0, 30, 0.5, '°C'), group="valve"),	-
+1409	label	-	custom_components/heatpump_optimizer/config_flow.py:1797	_F("building", CONF_MIXING_VALVE_TARGET_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_MIXING_VALVE_TARGET_ENTITY]), 'temperature'), group="v	-
+1410	label	-	custom_components/heatpump_optimizer/config_flow.py:1798	_F("building", CONF_MIXING_VALVE_WRITE_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_MIXING_VALVE_WRITE_ENTITY])), group="valve"),	-
+1411	label	-	custom_components/heatpump_optimizer/config_flow.py:1799	_F("building", CONF_MIXING_VALVE_WRITE_TARGET_KIND, DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _select(list(mixing_valve.WRITE_TARGET_KINDS), 'mixing_valve_write_t	-
+1412	label	-	custom_components/heatpump_optimizer/config_flow.py:1801	_F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_VALVE_OUTLET_TEMP_ENTITY])), when=_valve_without_wood, g	-
+1413	claim	match	custom_components/heatpump_optimizer/const.py:1013	DEFAULT_FLOW_CURVE_COP_ENABLED: Final = False	-
+1414	claim	match	custom_components/heatpump_optimizer/config_flow.py:3757	elif submit.get(CONF_FLOW_CURVE_COP_ENABLED) and mixing_valve.is_throttling(merged.get(CONF_MIXING_VALVE_MODE)):	-
+1415	claim	match	custom_components/heatpump_optimizer/thermal_model.py:184	"flow_curve_cop": enabled and not cop_flow_carnot,	-
+1416	claim	match	custom_components/heatpump_optimizer/thermal_learning.py:1391	supply = self.flow_bias.last_supply_c	-
+1417	claim	match	custom_components/heatpump_optimizer/flow_lift.py:79	FLOW_SUPPLY_MAX_C = 75.0	15 K clamp flow_lift.py:64
+1418	claim	match	custom_components/heatpump_optimizer/config_flow.py:3757	elif submit.get(CONF_FLOW_CURVE_COP_ENABLED) and mixing_valve.is_throttling(merged.get(CONF_MIXING_VALVE_MODE)):	-
+1419	claim	match	custom_components/heatpump_optimizer/coordinator.py:5233	target = params.mixing_valve_target or params.comfort_ceiling if planned is None else float(planned)	-
+1420	claim	match	custom_components/heatpump_optimizer/coordinator.py:5226	if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _space_let_go(self):	writes only in smart_write
+1421	claim	match	custom_components/heatpump_optimizer/coordinator.py:5226	if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _space_let_go(self):	-
+1422	claim	match	custom_components/heatpump_optimizer/coordinator.py:5240	target = self._thermal_model.flow_target_for_indoor(target, ctx._current_state.outdoor_temperature)	value treated as indoor target
+1423	claim	match	custom_components/heatpump_optimizer/coordinator.py:5233	target = params.mixing_valve_target or params.comfort_ceiling if planned is None else float(planned)	0 falls back to max_temperature (thermal_model.py:1134)
+1425	claim	match	custom_components/heatpump_optimizer/coordinator.py:4295	_publish_params(self, mixing_valve_target=float(valve_value))	-
+1426	claim	match	custom_components/heatpump_optimizer/setup_slots.py:172	("number", "input_number", "climate"), None),	domains number, input_number, climate
+1427	claim	match	custom_components/heatpump_optimizer/mixing_valve.py:245	return False	change of at least epsilon
+1428	claim	match	custom_components/heatpump_optimizer/const.py:1007	DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND: Final = "indoor"	-
+1429	claim	match	custom_components/heatpump_optimizer/coordinator.py:5240	target = self._thermal_model.flow_target_for_indoor(target, ctx._current_state.outdoor_temperature)	-
+1430	claim	external	custom_components/heatpump_optimizer/coordinator.py:5240	target = self._thermal_model.flow_target_for_indoor(target, ctx._current_state.outdoor_temperature)	temperature figures and effect are physics
+1431	claim	match	custom_components/heatpump_optimizer/config_flow.py:1801	_F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_VALVE_OUTLET_TEMP_ENTITY])), when=_valve_without_wood, g	-
+1432	claim	match	custom_components/heatpump_optimizer/emitter_learning.py:509	if not s.has_outlet:	outlet required by learner
+1433	claim	match	custom_components/heatpump_optimizer/emitters.py:439	("emitters_unanswered", p.two_zone_enabled and bool(unanswered)),	-
+1435	label	-	custom_components/heatpump_optimizer/config_flow.py:1803	_F("building", CONF_BUFFER_MAX_TEMP, DEFAULT_BUFFER_MAX_TEMP, _number(40, 90, 1, '°C', slider=True), group="buffer"),	-
+1437	claim	match	custom_components/heatpump_optimizer/valve_store.py:196	dT_cap = np.maximum(0.0, p.buffer_max_temp - T_buf) / per_hour	model ceiling for planned charging
+1441	claim	match	custom_components/heatpump_optimizer/thermal_model.py:327	and self.buffer_tank_volume + (self.dhw_tank_volume if self.one_store else 0.0) >= BUFFER_STORE_MIN_VOLUME	-
+1442	no-claim	-	-	-	-
+1443	label	-	custom_components/heatpump_optimizer/config_flow.py:1804	_F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room", suggest=True),	-
+1444	label	-	custom_components/heatpump_optimizer/config_flow.py:1804	_F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room", suggest=True),	-
+1445	label	-	custom_components/heatpump_optimizer/config_flow.py:1805	_F("building", CONF_BUFFER_ROOM_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="plant_room"),	-
+1446	claim	match	custom_components/heatpump_optimizer/thermal_model.py:2198	p.dhw_inlet_reference, p.buffer_room_temp if p.one_store else p.tank_room_temp,	wood valve_store.py:782
+1447	claim	match	custom_components/heatpump_optimizer/const.py:1574	DEFAULT_TANK_ROOM_TEMP: Final = DHW_COOLING_REFERENCE_AMBIENT_TEMP  # °C, the reference room	default 20 (const.py:1572)
+1448	claim	match	custom_components/heatpump_optimizer/config_flow.py:1805	_F("building", CONF_BUFFER_ROOM_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="plant_room"),	-
+1449	claim	match	custom_components/heatpump_optimizer/thermal_model.py:879	return self.tank_room_temp if self.buffer_room_current is None else self.buffer_room_current	coordinator.py:2122 None when unread
+1450	claim	match	custom_components/heatpump_optimizer/thermal_model.py:2198	p.dhw_inlet_reference, p.buffer_room_temp if p.one_store else p.tank_room_temp,	-
+1451	label	-	custom_components/heatpump_optimizer/config_flow.py:1806	_F("building", CONF_COMBI_STORE, _Computed(lambda cur, hass: _combi_store_shown(cur)), _select([COMBI_STORE_SEPARATE, *COMBI_STORE_MODES], "combi_store"), group	-
+1452	label	-	custom_components/heatpump_optimizer/config_flow.py:1807	_F("building", CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE, _select([*COMBI_TANK_PRESETS, COMBI_TANK_CUSTOM], 'dhw_combi_tank_type'), group="combi"),	-
+1453	label	-	custom_components/heatpump_optimizer/config_flow.py:1808	_F("building", CONF_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_DHW_EFFECTIVENESS, _number(0.1, 1.0, 0.01), group="combi", suggest=True),	-
+1454	label	-	custom_components/heatpump_optimizer/config_flow.py:1809	_F("building", CONF_COMBI_POTABLE_VOLUME_L, DEFAULT_COMBI_POTABLE_VOLUME_L, _number(0, 500, 1, 'L'), group="combi"),	-
+1455	label	-	custom_components/heatpump_optimizer/config_flow.py:1810	_F("building", CONF_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, selector.BooleanSelector(), group="combi"),	-
+1456	label	-	custom_components/heatpump_optimizer/config_flow.py:1806	_F("building", CONF_COMBI_STORE, _Computed(lambda cur, hass: _combi_store_shown(cur)), _select([COMBI_STORE_SEPARATE, *COMBI_STORE_MODES], "combi_store"), group	-
+1457	claim	match	custom_components/heatpump_optimizer/config_flow.py:634	cleaned[CONF_COMBI_DHW_EFFECTIVENESS] = preset.effectiveness	fills only when type changes
+1458	claim	match	custom_components/heatpump_optimizer/config_flow.py:1807	_F("building", CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE, _select([*COMBI_TANK_PRESETS, COMBI_TANK_CUSTOM], 'dhw_combi_tank_type'), group="combi"),	preset fills 30 L, user edits to 40
+1459	claim	match	custom_components/heatpump_optimizer/config_flow.py:1808	_F("building", CONF_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_DHW_EFFECTIVENESS, _number(0.1, 1.0, 0.01), group="combi", suggest=True),	formula is the effectiveness definition
+1460	claim	match	custom_components/heatpump_optimizer/const.py:1134	"internal_coil": CombiTankPreset(0.85, 30.0),	-
+1461	claim	external	-	-	manufacturer claim
+1462	no-claim	-	-	-	measurement instruction; quoted field exists
+1463	claim	external	custom_components/heatpump_optimizer/const.py:1135	"tank_in_tank": CombiTankPreset(0.95, 150.0),	inner tank size range is market data
+1464	claim	match	custom_components/heatpump_optimizer/const.py:1136	"external_station": CombiTankPreset(0.75, 0.0),	-
+1465	claim	match	custom_components/heatpump_optimizer/thermal_model.py:352	or self.combi_potable_volume_l > const.COMBI_LEGIONELLA_POTABLE_LIMIT_L	-
+1466	no-claim	-	-	-	-
+1467	no-claim	-	-	-	-
+1468	no-claim	-	-	-	-
+1469	claim	match	custom_components/heatpump_optimizer/config_flow.py:599	cleaned[CONF_COMBI_CHARGE_BELOW] = 0.0	-
+1470	claim	match	custom_components/heatpump_optimizer/config_flow.py:597	cleaned[CONF_COMBI_CHARGE_BELOW] = COMBI_CHARGE_BELOW_UNIFORM	-
+1471	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1219	return {"one_store": True, "dhw_effectiveness": eps, "dhw_charge_below": share, "combi_read_lower_probe": read_lower}	option description
+1472	claim	match	custom_components/heatpump_optimizer/config_flow.py:618	if options.get(CONF_COMBI_STORE) == COMBI_STORE_SEPARATE:	-
+1473	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1212	if not (candidate.dhw_enabled and candidate.buffer_is_store and not candidate.dhw_coil_active):	100 L const.py:1544, valve thermal_model.py:326
+1475	label	-	custom_components/heatpump_optimizer/config_flow.py:1816	_F("building", CONF_DHW_WOOD_COIL_ENABLED, DEFAULT_DHW_WOOD_COIL_ENABLED, bool, when=wood_furnace_on, group="wood"),	-

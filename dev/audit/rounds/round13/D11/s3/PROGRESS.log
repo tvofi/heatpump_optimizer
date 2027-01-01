@@ -1,0 +1,2 @@
+2027-01-01T08:57:52Z programs with a self-test: 199 of 201 decided at every refusal, 2874 of 2969 refusals; left: prepr.sh 94 refusals (about 30 min each) and 1 in policy_lint_mutants.mjs. Workflow jobs: 73 jobs emptied or in group cells, arm empty nearly done. Second-tier control check and 8 programs against tests/entities.py running: about 3 hours. prepr.sh is over three hours: results/todo.txt.
+2027-01-01T12:37:26Z prepr.sh: 133 of 142 refusals in. 43 cells against tests/entities.py are left (results/todo2.txt), about two hours on this box alone. Report rebuilt and saved.

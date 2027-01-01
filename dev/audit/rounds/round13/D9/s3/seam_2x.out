@@ -1,0 +1,42 @@
+RESULT scenarios=55 count
+RESULT modules_the_sweep_imports=[]
+RESULT seam[path _avoid_priced_switches <- optimizer.py:1857 _self_priced_descent] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path _avoid_priced_switches <- optimizer.py:1916 _published_walk] hits=72 ran_in=36 flagged=0 covered=36 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.866
+RESULT seam[path _co_optimize <- optimizer.py:5512 HeatPumpOptimizer._solve_with_dhw.arm_through] hits=72 ran_in=36 flagged=0 covered=36 replanned=0 work_min=1.000 work_max=1.014 work_ge2=0 cpu_ratio_where_run=0.900
+RESULT seam[path _descend <- optimizer.py:303 _relaxed_plans.descend] hits=42 ran_in=36 flagged=0 covered=36 replanned=0 work_min=1.000 work_max=1.018 work_ge2=0 cpu_ratio_where_run=0.906
+RESULT seam[path _optimize_space_only <- optimizer.py:4547 HeatPumpOptimizer.optimize._solve] hits=19 ran_in=19 flagged=19 covered=19 replanned=0 work_min=2.000 work_max=2.000 work_ge2=19 cpu_ratio_where_run=1.600
+RESULT seam[path _optimize_with_dhw <- optimizer.py:4547 HeatPumpOptimizer.optimize._solve] hits=36 ran_in=36 flagged=36 covered=36 replanned=0 work_min=2.000 work_max=2.000 work_ge2=36 cpu_ratio_where_run=1.759
+RESULT seam[path _published_walk <- optimizer.py:5516 HeatPumpOptimizer._solve_with_dhw.arm_through] hits=72 ran_in=36 flagged=0 covered=36 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.863
+RESULT seam[path _relaxed_plans <- optimizer.py:4896 HeatPumpOptimizer._solve_space] hits=42 ran_in=36 flagged=0 covered=36 replanned=0 work_min=1.000 work_max=1.018 work_ge2=0 cpu_ratio_where_run=0.884
+RESULT seam[path _self_priced_descent <- optimizer.py:1915 _published_walk] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path _solve <- optimizer.py:4554 HeatPumpOptimizer.optimize] hits=55 ran_in=55 flagged=55 covered=55 replanned=0 work_min=2.000 work_max=2.000 work_ge2=55 cpu_ratio_where_run=1.719
+RESULT seam[path _solve <- optimizer.py:4584 HeatPumpOptimizer.optimize] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path _solve <- optimizer.py:4615 HeatPumpOptimizer.optimize] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path _solve <- optimizer.py:4643 HeatPumpOptimizer.optimize] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path _solve <- optimizer.py:4654 HeatPumpOptimizer.optimize (ref)] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path _solve_space <- optimizer.py:5487 HeatPumpOptimizer._solve_with_dhw.solve_space] hits=78 ran_in=36 flagged=0 covered=36 replanned=0 work_min=1.000 work_max=1.021 work_ge2=0 cpu_ratio_where_run=0.945
+RESULT seam[path _solve_space_only <- optimizer.py:5327 HeatPumpOptimizer._optimize_space_only] hits=19 ran_in=19 flagged=7 covered=19 replanned=0 work_min=1.001 work_max=1.962 work_ge2=0 cpu_ratio_where_run=1.188
+RESULT seam[path _solve_with_dhw <- optimizer.py:5458 HeatPumpOptimizer._optimize_with_dhw] hits=36 ran_in=36 flagged=0 covered=36 replanned=0 work_min=1.001 work_max=1.089 work_ge2=0 cpu_ratio_where_run=0.953
+RESULT seam[path _with_group_continuation <- optimizer.py:271 _descend (ref)] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path _with_group_continuation <- optimizer.py:5357 HeatPumpOptimizer._solve_space_only (ref)] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path arm_through <- optimizer.py:5527 HeatPumpOptimizer._solve_with_dhw (ref)] hits=72 ran_in=36 flagged=0 covered=36 replanned=0 work_min=1.000 work_max=1.029 work_ge2=0 cpu_ratio_where_run=0.953
+RESULT seam[path descend <- optimizer.py:1675 _multi_start_minimize (ref)] hits=312 ran_in=55 flagged=0 covered=55 replanned=0 work_min=1.000 work_max=1.002 work_ge2=0 cpu_ratio_where_run=0.875
+RESULT seam[path descend <- optimizer.py:307 _relaxed_plans] hits=42 ran_in=36 flagged=0 covered=36 replanned=0 work_min=1.000 work_max=1.018 work_ge2=0 cpu_ratio_where_run=0.884
+RESULT seam[path descend <- optimizer.py:311 _relaxed_plans] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path optimize <- optimizer.py:6222 optimize_in_process] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path optimize <- whatif.py:223 reference_cost] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path optimize_in_process <- coordinator.py:1642 _await_optimize (ref)] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path optimize_in_process <- coordinator.py:1665 _await_optimize (ref)] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path optimize_in_process <- coordinator.py:8080 HeatPumpOptimizerCoordinator.async_simulate._held_solve (ref)] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path solve_space <- optimizer.py:4081 HeatPumpOptimizer._co_optimize] hits=6 ran_in=6 flagged=0 covered=6 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.818
+RESULT seam[path solve_space <- optimizer.py:549 _avoid_priced_switches] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[path solve_space <- optimizer.py:5508 HeatPumpOptimizer._solve_with_dhw.arm_through (ref)] hits=78 ran_in=36 flagged=0 covered=36 replanned=0 work_min=1.000 work_max=1.021 work_ge2=0 cpu_ratio_where_run=0.895
+RESULT seam[solve _multi_start_minimize <- optimizer.py:1603 _with_group_continuation] hits=0 ran_in=0 flagged=0 covered=0 replanned=0 work_min=1.000 work_max=1.000 work_ge2=0 cpu_ratio_where_run=0.000
+RESULT seam[solve _multi_start_minimize <- optimizer.py:268 _descend] hits=42 ran_in=36 flagged=0 covered=36 replanned=0 work_min=1.000 work_max=1.018 work_ge2=0 cpu_ratio_where_run=0.877
+RESULT seam[solve _multi_start_minimize <- optimizer.py:5361 HeatPumpOptimizer._solve_space_only] hits=19 ran_in=19 flagged=7 covered=19 replanned=0 work_min=1.001 work_max=1.962 work_ge2=0 cpu_ratio_where_run=1.161
+RESULT seams_examined=34 count
+RESULT seams_never_run_by_sweep=16 count
+RESULT seams_flagged=5 count
+RESULT thread_factor=1.0003
+RESULT load1=3.54
+RESULT swapins=0 count

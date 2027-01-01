@@ -1,0 +1,21 @@
+CELL switch-back-slab layout=no_valve combi_tank=internal_coil resolves_to=no_valve one_store=False below=0.0 switch_back=24.124057 half=23.484625 full=24.124059 hot_water=24.124057 idle=22.845193 metered_back=24.124057 gap=1.3e+00 K
+CELL switch-back-slab layout=no_valve combi_tank=tank_in_tank resolves_to=no_valve one_store=False below=0.0 switch_back=24.124057 half=23.484625 full=24.124059 hot_water=24.124057 idle=22.845193 metered_back=24.124057 gap=1.3e+00 K
+CELL switch-back-slab layout=no_valve combi_tank=external_station resolves_to=no_valve one_store=False below=0.0 switch_back=24.124057 half=23.484625 full=24.124059 hot_water=24.124057 idle=22.845193 metered_back=24.124057 gap=1.3e+00 K
+CELL switch-back-slab layout=single_tank_valve combi_tank=internal_coil resolves_to=single_tank_valve one_store=True below=0.4 switch_back=23.394915 half=23.394915 full=23.393259 hot_water=23.394915 idle=23.394915 metered_back=23.394915 gap=0.0e+00 K
+CELL switch-back-slab layout=single_tank_valve combi_tank=tank_in_tank resolves_to=single_tank_valve one_store=True below=0.4 switch_back=23.394915 half=23.394915 full=23.393259 hot_water=23.394915 idle=23.394915 metered_back=23.394915 gap=0.0e+00 K
+CELL switch-back-slab layout=single_tank_valve combi_tank=external_station resolves_to=single_tank_valve one_store=True below=0.4 switch_back=23.394915 half=23.394915 full=23.393259 hot_water=23.394915 idle=23.394915 metered_back=23.394915 gap=0.0e+00 K
+CELL switch-back-slab layout=slab_shunt combi_tank=internal_coil resolves_to=single_tank_valve one_store=True below=0.4 switch_back=23.394915 half=23.394915 full=23.393259 hot_water=23.394915 idle=23.394915 metered_back=23.394915 gap=0.0e+00 K
+CELL switch-back-slab layout=slab_shunt combi_tank=tank_in_tank resolves_to=single_tank_valve one_store=True below=0.4 switch_back=23.394915 half=23.394915 full=23.393259 hot_water=23.394915 idle=23.394915 metered_back=23.394915 gap=0.0e+00 K
+CELL switch-back-slab layout=slab_shunt combi_tank=external_station resolves_to=single_tank_valve one_store=True below=0.4 switch_back=23.394915 half=23.394915 full=23.393259 hot_water=23.394915 idle=23.394915 metered_back=23.394915 gap=0.0e+00 K
+CELL switch-back-slab layout=two_tank_4way combi_tank=internal_coil resolves_to=two_tank_4way one_store=True below=0.4 switch_back=23.095543 half=23.095543 full=23.112526 hot_water=23.095543 idle=23.095543 metered_back=23.095543 gap=0.0e+00 K
+CELL switch-back-slab layout=two_tank_4way combi_tank=tank_in_tank resolves_to=two_tank_4way one_store=True below=0.4 switch_back=23.095543 half=23.095543 full=23.112526 hot_water=23.095543 idle=23.095543 metered_back=23.095543 gap=0.0e+00 K
+CELL switch-back-slab layout=two_tank_4way combi_tank=external_station resolves_to=two_tank_4way one_store=True below=0.4 switch_back=23.095543 half=23.095543 full=23.112526 hot_water=23.095543 idle=23.095543 metered_back=23.095543 gap=0.0e+00 K
+CELL switch-back-slab layout=valve_upper_direct_slab combi_tank=internal_coil resolves_to=valve_upper_direct_slab one_store=True below=0.4 switch_back=23.897693 half=23.633481 full=23.911403 hot_water=23.897693 idle=23.341013 metered_back=23.897693 gap=5.6e-01 K
+CELL switch-back-slab layout=valve_upper_direct_slab combi_tank=tank_in_tank resolves_to=valve_upper_direct_slab one_store=True below=0.4 switch_back=23.897693 half=23.633481 full=23.911403 hot_water=23.897693 idle=23.341013 metered_back=23.897693 gap=5.6e-01 K
+CELL switch-back-slab layout=valve_upper_direct_slab combi_tank=external_station resolves_to=valve_upper_direct_slab one_store=True below=0.4 switch_back=23.897693 half=23.633481 full=23.911403 hot_water=23.897693 idle=23.341013 metered_back=23.897693 gap=5.6e-01 K
+RESULT slab_cells=15 count
+RESULT slab_gap_max=1.279e+00 K
+RESULT slab_cells_insensitive_to_draw=0 count
+RESULT thread_factor=1.000
+RESULT load1=1.23
+RESULT swapins=0

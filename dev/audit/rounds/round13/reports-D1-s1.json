@@ -1,0 +1,227 @@
+{
+  "box": "D1-s1",
+  "missing": [],
+  "reports": {
+    "D1-s1": {
+      "dimension": "D1",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D1/s1/REPORT.md",
+      "exposure": "Compared the export's package with the baseline commit after the censuses crashed on five AppleDouble files; saw that comfort_band.py, defrost.py, dhw_draws.py, silent_mode.py and tank_memory.py differ, and the changed lines. Outside M1 and M4; nothing here is derived from them. Read the homeassistant 2026.12.4 wheel.",
+      "coverage": [
+        {
+          "step": "D1.M1",
+          "enumerator": "python3 tools/audit/enumerate.py d1-lifecycle",
+          "universe": 71,
+          "examined": 71,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C1",
+              "state": "examined"
+            }
+          ],
+          "evidence": "h3 and h4 drive all 65 call lines (h3 52, h4 62, none in neither) and the 6 entry points; h2 and h5. The enumerator crashes in the export as delivered (five non-UTF-8 ._*.py files not in the baseline), so it was run with --repo on a git archive of the baseline."
+        },
+        {
+          "step": "D1.M4",
+          "enumerator": "python3 tools/audit/enumerate.py d1-solve-state",
+          "universe": 4,
+          "examined": 4,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C2",
+              "state": "examined"
+            }
+          ],
+          "evidence": "h6 (_hybrid_replay 7 cells: _current_weather, _learned, hass; step_detached 6 cells: experiment) and h1. Known open D1-s1-02 met here: its main-solve window gave 0 stale cells; D1-s1-01 is the later window."
+        }
+      ],
+      "unfinished": [],
+      "findings": [
+        {
+          "id": "D1-s1-01",
+          "scope": "D1-s1",
+          "step": "D1.M4",
+          "title": "A fixed mode set during the experiment's off-loop step is not commanded and its refresh is dropped",
+          "severity": "low",
+          "claim": "A fixed mode set while _sysid_step_off_loop is awaited leaves the plan's action commanded until the next scheduled cycle, with no refresh pending, in 2 of 2 cells.",
+          "mechanism": "run_solve checks mode_superseded only after the main solve; end_solve then clears the trailing refresh absorb_request recorded, as if the fixed mode's action had been adopted. Resembles known open D1-s1-02, whose own window (the main solve's await) gave 0 stale cells here.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h1_mode_in_step.py",
+            "harness_path": "dev/audit/rounds/round13/D1/s1/h1_mode_in_step.py",
+            "value": 2,
+            "unit": "cells",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4-vCPU cloud container, Linux 6.18, Python 3.14",
+            "cpu_or_wall": "count",
+            "contention_note": "other harnesses of this seat ran beside it; a count",
+            "tolerance": "exact",
+            "load1": 4.69,
+            "thread_factor": 1.071
+          },
+          "instrumented_symbol": "heatpump_optimizer.coordinator:_sysid_step_off_loop",
+          "perturbation": {
+            "change": "solve_gate.end_solve keeps the trailing refresh when a fixed mode superseded the solve (--perturb)",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "(window, mode) cells whose commanded action, once every task has ended, differs from the mode's own _fixed_mode_action",
+          "phenomenon_property": "A mode written at any await between begin_solve and end_solve is commanded in that cycle or leaves a refresh pending",
+          "seam_rule": "grep -n 'await self.effects' custom_components/heatpump_optimizer/solve_pipeline.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h1_mode_in_step.py",
+            "value": 0,
+            "note": "stale_main: the same press during the main solve's await"
+          },
+          "proposed_fix_scope": "solve_gate.end_solve and solve_pipeline.run_solve: re-check the mode after the last await, or keep the trailing refresh unless fixed_mode ran",
+          "files": [
+            "custom_components/heatpump_optimizer/solve_pipeline.py",
+            "custom_components/heatpump_optimizer/solve_gate.py",
+            "custom_components/heatpump_optimizer/coordinator.py"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-dropped-refresh"
+        },
+        {
+          "id": "D1-s1-02",
+          "scope": "D1-s1",
+          "step": "D1.M1",
+          "title": "Scenario savings on a new install runs a refresh in the constructor and the cold solve inside setup",
+          "severity": "medium",
+          "claim": "With scenario savings on and no store on disk, one refresh runs before the coordinator's __init__ returns and one full solve runs inside async_setup_entry; with savings off both are 0.",
+          "mechanism": "A load of a store with no file does not suspend, so the eagerly started ledger load reaches the backfill's async_request_refresh inside __init__. That refresh takes _skip_solve_once, so setup's own first refresh solves. With a sensor unavailable it also raises AttributeError on _input_returns, and the pump switch is written during setup.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h2_solve_in_setup.py",
+            "harness_path": "dev/audit/rounds/round13/D1/s1/h2_solve_in_setup.py",
+            "value": 1,
+            "unit": "solves",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4-vCPU cloud container, Linux 6.18, Python 3.14",
+            "cpu_or_wall": "count",
+            "contention_note": "other harnesses of this seat ran beside it; a count",
+            "tolerance": "exact",
+            "load1": 2.6,
+            "thread_factor": 1.056
+          },
+          "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._async_update_data",
+          "perturbation": {
+            "change": "the backfill yields once before it runs, so its refresh follows the constructor and the first refresh (--perturb)",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "solver jobs handed over before async_setup_entry returned, for a new entry with scenario savings on",
+          "phenomenon_property": "No refresh runs before the constructor returns, and no solve runs inside async_setup_entry, whichever stores exist",
+          "seam_rule": "grep -nE '_spawn\\(|spawn_restore_session|tasks\\.spawn' custom_components/heatpump_optimizer/coordinator.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h2_solve_in_setup.py",
+            "value": 0,
+            "note": "arms off and offgap: savings off, everything else equal"
+          },
+          "proposed_fix_scope": "coordinator.__init__ and scenario_offer.on_ledger_loaded: start the loads, or let the backfill ask for its refresh, only after the entry's first refresh",
+          "files": [
+            "custom_components/heatpump_optimizer/coordinator.py",
+            "custom_components/heatpump_optimizer/scenario_offer.py"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-order-coupling"
+        },
+        {
+          "id": "D1-s1-03",
+          "scope": "D1-s1",
+          "step": "D1.M1",
+          "title": "A debug collection finished just before a reload never gets its self-tests",
+          "severity": "low",
+          "claim": "A collection finalized 0.05 s before a reload is still final with no self_tests two setups later; left to finish before the same reload it keeps them.",
+          "mechanism": "finalize sets final at once and runs the tests as an entry background task, which the unload cancels; async_setup_debugger loads the final collection and starts nothing.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h5_self_tests.py",
+            "harness_path": "dev/audit/rounds/round13/D1/s1/h5_self_tests.py",
+            "value": 1,
+            "unit": "collections",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4-vCPU cloud container, Linux 6.18, Python 3.14",
+            "cpu_or_wall": "count",
+            "contention_note": "other harnesses of this seat ran beside it; a count",
+            "tolerance": "exact",
+            "load1": 2.55,
+            "thread_factor": 1.064
+          },
+          "instrumented_symbol": "heatpump_optimizer.debugger:DebugCollector.finalize",
+          "perturbation": {
+            "change": "async_setup_debugger finalizes again a final collection that has no self-tests (--perturb)",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "arms whose collection is final and holds no self_tests after two further setups",
+          "phenomenon_property": "Work owed by a stored state is resumed at setup when an unload cancelled it",
+          "seam_rule": "grep -n 'self._spawn(' custom_components/heatpump_optimizer/debugger.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h5_self_tests.py",
+            "value": 0,
+            "note": "quiet: the tests end before the reload"
+          },
+          "proposed_fix_scope": "debugger.async_setup_debugger: run _async_finish for a final collection with no self-tests",
+          "files": [
+            "custom_components/heatpump_optimizer/debugger.py"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-restart"
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "No registration, task, executor job or coordinator outlives an unload at any of 4 moments with any of 19 actions in flight; no late write, no escaped exception; the next instance's first cycle completes",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h3_unload_races.py",
+          "value": "76 cells: leaked=0 alive=0 late_writes=0 escaped=0 dead_next=0; --perturb leaked=836 alive=76"
+        },
+        {
+          "claim": "Failed setups, a reload mid-solve, a Home Assistant stop, the thread fallbacks, recorder reads, the options page, a button press, a returning input, a finished collection and the entry points leave nothing live",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h4_lines.py",
+          "value": "12 scenarios *_left=0; --perturb retry_left=187 press_left=12"
+        },
+        {
+          "claim": "A stored away override is in force after a reload mid-solve",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h4_lines.py",
+          "value": "reload_left=0 (a lost override adds 100)"
+        },
+        {
+          "claim": "A removal inside the unload grace cancels its timer and writes the deferred hand-back",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h4_lines.py",
+          "value": "entries_left=0; one select_option Heating+DHW at the removal"
+        },
+        {
+          "claim": "No off-loop job's arguments change while a loop-side writer runs during its await",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h6_writers.py",
+          "value": "0 changed jobs in 33 job cells; --perturb 12"
+        },
+        {
+          "claim": "No loop-side write is lost to a job's return, in the job cells or in the 7 control cells",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h6_writers.py",
+          "value": "0 lost of 40 cells"
+        },
+        {
+          "claim": "A mode set during the main solve's await is commanded in the same cycle: the main-solve window of known open D1-s1-02 did not reproduce",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h1_mode_in_step.py",
+          "value": "stale_main=0 of 2"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D1/s1/h1_mode_in_step.py",
+        "dev/audit/rounds/round13/D1/s1/h2_solve_in_setup.py",
+        "dev/audit/rounds/round13/D1/s1/h3_unload_races.py",
+        "dev/audit/rounds/round13/D1/s1/h4_lines.py",
+        "dev/audit/rounds/round13/D1/s1/h5_self_tests.py",
+        "dev/audit/rounds/round13/D1/s1/h6_writers.py"
+      ],
+      "leads": [
+        {
+          "owner_seat": "unknown",
+          "file": "custom_components/heatpump_optimizer/optimizer.py",
+          "symbol": "HeatPumpOptimizer.optimize",
+          "what": "With mixing_valve_mode=manual on a house with a hot-water tank the main solve took 24-37 s with four running at once on 4 vCPUs, against 1.5-1.7 s with mixing_valve_mode=none; provisional, D9's to measure."
+        }
+      ]
+    }
+  }
+}

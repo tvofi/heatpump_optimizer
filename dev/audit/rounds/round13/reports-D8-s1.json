@@ -1,0 +1,364 @@
+{
+  "box": "D8-s1",
+  "missing": [],
+  "reports": {
+    "D8-s1": {
+      "dimension": "D8",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D8/s1/REPORT.md",
+      "exposure": "dev/audit/config/bugclasses.json, for the class ids; it names earlier findings by id",
+      "coverage": [
+        {
+          "step": "D8.M1",
+          "enumerator": "python3 tools/audit/enumerate.py d8-cells",
+          "universe": 1152,
+          "examined": 1152,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C1",
+              "state": "examined"
+            },
+            {
+              "item": "C2",
+              "state": "examined"
+            },
+            {
+              "item": "C3",
+              "state": "examined"
+            },
+            {
+              "item": "C4",
+              "state": "examined"
+            }
+          ],
+          "evidence": "dev/audit/rounds/round13/D8/s1/matrix.py builds 91 of the 92 declared entities over 168 topology x feature cells and two solving cycles; reach.py builds the 92nd (upper slab, which needs two floor-heated zones); lang_cells.py compares all 1152 lines with the built entities."
+        },
+        {
+          "step": "D8.M2",
+          "enumerator": "python3 tools/audit/enumerate.py d8-cells",
+          "universe": 1152,
+          "examined": 1152,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C5",
+              "state": "examined"
+            }
+          ],
+          "evidence": "Per-entity checks in matrix.py and reach.py. The 558 state cells: states.py publishes each of the 93 declared states from its payload key; a part of them was also reached from real inputs in matrix.py and reach.py. special.py holds the brief's heat-loss-scale and slot-average cells; the DHW-only and pump-mode cells are in reach.py and blocked_mode.py."
+        }
+      ],
+      "unfinished": [],
+      "findings": [
+        {
+          "id": "D8-s1-01",
+          "title": "Plan, savings and cost sensors keep publishing an expired plan in Off, Boost and Comfort",
+          "severity": "high",
+          "step": "D8.M2",
+          "claim": "After the optimizer mode changes to off, boost or comfort, or after every solve starts failing, eight available plan sensors still publish the last plan 25 to 120 h later: slots that have all ended, a next_slot_start in the past, and savings and costs of a finished horizon.",
+          "mechanism": "Nothing solves in the modes outside SOLVING_MODES and a failed solve keeps the last plan, so the payload carries the old plan. The coordinator publishes plan_stale=True in all of these cycles, and the actuator side refuses a stale plan, but no plan sensor reads the flag. Predicted indoor temperature on the same device does go unavailable in these modes.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/stale_plan.py",
+            "harness_path": "dev/audit/rounds/round13/D8/s1/stale_plan.py",
+            "value": 576,
+            "unit": "publications",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4 vCPU Intel Xeon @ 2.30GHz, Linux cloud container (box B4), CPython 3.14 venv-ci",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs possible; a count, contention-immune",
+            "tolerance": "exact",
+            "load1": 2.64,
+            "thread_factor": 1.023
+          },
+          "instrumented_symbol": "heatpump_optimizer.sensor:_PlanSensorBase.native_value",
+          "perturbation": {
+            "change": "stale_plan.py --perturb: the payload the sensors read holds no plan once the coordinator's own plan_stale is True",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "Count of (topology, arm, hour, sensor) where an available sensor states a plan whose slots have all ended or a figure of a solve older than 24 h.",
+          "phenomenon_property": "No available entity states a plan, or a figure of a plan, after that plan's horizon has ended or while plan_stale is True, whatever stopped the solving.",
+          "seam_rule": "grep -nE '_payload_path = \\(\"(predicted|baseline|savings|dhw_heating)_|_plan_key|\"insight\"|horizon_of' custom_components/heatpump_optimizer/sensor.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/stale_plan.py",
+            "value": 0,
+            "note": "expired_auto: the same hours with the optimizer solving"
+          },
+          "leave_one_out": {
+            "cells": 6,
+            "min": 96,
+            "max": 96,
+            "drop_most_favourable": 480
+          },
+          "reproduction_steps": [
+            "Run one good solve in auto",
+            "Set the mode to off (or boost, comfort)",
+            "Advance 48 h with cycles running",
+            "Read Space Heating Plan: '2 slots planned', next_slot_start two days ago; Predicted Savings still 8.86 SEK"
+          ],
+          "proposed_fix_scope": "One rule in sensor.py, on the payload's plan_stale, that every plan-derived sensor uses for availability or its no-plan state; no change to the solver.",
+          "files": [
+            "custom_components/heatpump_optimizer/sensor.py",
+            "custom_components/heatpump_optimizer/coordinator.py"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-no-expiry",
+          "scope": "D8-s1"
+        },
+        {
+          "id": "D8-s1-02",
+          "title": "Comfort, Boost and a timed boost publish space heating while the pump mode blocks it",
+          "severity": "medium",
+          "step": "D8.M2",
+          "claim": "With the pump's operating mode entity reading hot-water-only or cooling, comfort mode, boost mode and a timed space boost publish Heat Pump Action comfort/boost, Recommended Power 3.5 or 5.0 kW and climate hvac_action heating, while the same payload says space_blocked is True.",
+          "mechanism": "The solve path honours heat_pump_signals.space_blocked; _fixed_mode_action and boost.overlay build the action without reading it. The Space Heating Plan sensor of the same cycle says 'no heating planned'.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/blocked_mode.py",
+            "harness_path": "dev/audit/rounds/round13/D8/s1/blocked_mode.py",
+            "value": 216,
+            "unit": "publications",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4 vCPU Intel Xeon @ 2.30GHz, Linux cloud container (box B4), CPython 3.14 venv-ci",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs possible; a count, contention-immune",
+            "tolerance": "exact",
+            "load1": 2.97,
+            "thread_factor": 1.045
+          },
+          "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._fixed_mode_action",
+          "perturbation": {
+            "change": "blocked_mode.py --perturb: the action's space channel is zeroed while space_blocked, as the solve path does",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "Count of (topology, arm, pump mode, cycle, entity) stating space heat or its power while heat_pump_signals.space_blocked is True.",
+          "phenomenon_property": "No entity attributes space-heating state or power to the pump in a cycle whose payload says the pump's mode cannot serve space heating, whichever path wrote the action.",
+          "seam_rule": "grep -nE 'def _fixed_mode_action|adopt_plan\\(|def overlay' custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/boost.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/blocked_mode.py",
+            "value": 0,
+            "note": "control_auto and control_heatdhw: auto mode, and the same arms with the pump in HEATDHW"
+          },
+          "leave_one_out": {
+            "cells": 6,
+            "min": 36,
+            "max": 36,
+            "drop_most_favourable": 180
+          },
+          "reproduction_steps": [
+            "Configure an operating mode entity reading DHW",
+            "Set comfort mode",
+            "Read Heat Pump Action, Recommended Power and the climate's hvac_action"
+          ],
+          "proposed_fix_scope": "Apply the pump mode's block to the action where fixed modes and the boost overlay write it, beside the existing block overlay. Whether a pump whose mode the arbiter may switch is exempt is for the designer; this harness uses a mode the optimizer only reads.",
+          "files": [
+            "custom_components/heatpump_optimizer/coordinator.py",
+            "custom_components/heatpump_optimizer/boost.py"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "P2",
+          "scope": "D8-s1"
+        },
+        {
+          "id": "D8-s1-03",
+          "title": "Wood Burn Advisor says \"none\" for a cold tank unless the two-tank layout is modelled",
+          "severity": "medium",
+          "step": "D8.M2",
+          "claim": "On a wood install not modelled as two tanks, Wood Burn Advisor is available and publishes 'none' while both configured wood tank probes read 24 degC and the evening is dearer than wood; the same readings under the two-tank layout give 'light Thu 18:45'.",
+          "mechanism": "The coordinator reads the wood tank probes only while two_tank_modelled; otherwise wood_tank_temperature stays None and _attach_night_advice returns without advice. wood_fuel_ready, which the sensor's availability follows, asks only that a probe is configured, so the sensor presents 'not measured' as 'no advice'.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/wood_advisor.py",
+            "harness_path": "dev/audit/rounds/round13/D8/s1/wood_advisor.py",
+            "value": 16,
+            "unit": "cells",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4 vCPU Intel Xeon @ 2.30GHz, Linux cloud container (box B4), CPython 3.14 venv-ci",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs possible; a count, contention-immune",
+            "tolerance": "exact",
+            "load1": 3.1,
+            "thread_factor": 1.035
+          },
+          "instrumented_symbol": "heatpump_optimizer.wood_fuel:_attach_night_advice",
+          "perturbation": {
+            "change": "wood_advisor.py --perturb: the advisor gets the probes' reading where the model holds none",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "Count of (topology, wood layout) cells with the advisor available, both probes at 24 degC, a dear evening, and the state 'none'.",
+          "phenomenon_property": "An advisor that is available on a configured probe uses that probe's reading, or says that it has none; it never publishes 'none' for an input it did not read.",
+          "seam_rule": "grep -nE 'two_tank_modelled|wood_tank_temperature|def wood_fuel_ready|night_advice' custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/wood_fuel.py custom_components/heatpump_optimizer/sensor.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/wood_advisor.py",
+            "value": 0,
+            "note": "control_two_tank (the layout that reads the probe) and control_half_full_advice (55 degC, where 'none' is right)"
+          },
+          "leave_one_out": {
+            "cells": 6,
+            "min": 1,
+            "max": 3,
+            "drop_most_favourable": 13
+          },
+          "reproduction_steps": [
+            "Configure a wood furnace, wood price and both tank probes on a single-tank valve layout",
+            "Let both probes read 24 degC with dear evening prices",
+            "Read Wood Burn Advisor: none"
+          ],
+          "proposed_fix_scope": "Give the advisor the probe reading independently of the thermal model's topology, or make its availability follow whether a reading exists. The model's own state stays gated.",
+          "files": [
+            "custom_components/heatpump_optimizer/coordinator.py",
+            "custom_components/heatpump_optimizer/wood_fuel.py",
+            "custom_components/heatpump_optimizer/sensor.py"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-dead-input",
+          "scope": "D8-s1"
+        },
+        {
+          "id": "D8-s1-04",
+          "title": "Observed COP's modelled_cop is computed at an outdoor temperature nobody measured",
+          "severity": "low",
+          "step": "D8.M2",
+          "claim": "With no outdoor thermometer and no forecast, Observed COP publishes a modelled_cop of 3.32 (the 5.0 degC default) or 2.45 (the last forecast, now gone), while Estimated COP and Outdoor Temperature publish unknown in the same cycle.",
+          "mechanism": "ObservedCOPSensor._modelled_cop reads data['outdoor_temperature'], which keeps a default or an old stand-in; CurrentCOPSensor asks effective_outdoor, which answers None.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/cop_outdoor.py",
+            "harness_path": "dev/audit/rounds/round13/D8/s1/cop_outdoor.py",
+            "value": 24,
+            "unit": "cycles (invented_cop_nothing + invented_cop_never)",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4 vCPU Intel Xeon @ 2.30GHz, Linux cloud container (box B4), CPython 3.14 venv-ci",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs possible; a count, contention-immune",
+            "tolerance": "exact",
+            "load1": 3.5,
+            "thread_factor": 1.012
+          },
+          "instrumented_symbol": "heatpump_optimizer.sensor:ObservedCOPSensor._modelled_cop",
+          "perturbation": {
+            "change": "cop_outdoor.py --perturb: _modelled_cop asks effective_outdoor",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "Cycles where Observed COP is available with a numeric modelled_cop while Estimated COP is unknown for want of an outdoor temperature.",
+          "phenomenon_property": "Every published figure of the COP curve at the current outdoor temperature uses effective_outdoor, and is absent when that has no answer.",
+          "seam_rule": "grep -rnE \"compute_cop\\(|get\\(.outdoor_temperature.\" custom_components/heatpump_optimizer/sensor.py custom_components/heatpump_optimizer/climate.py custom_components/heatpump_optimizer/binary_sensor.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/cop_outdoor.py",
+            "value": 0,
+            "note": "invented_cop_thermometer and invented_cop_forecast"
+          },
+          "leave_one_out": {
+            "cells": 6,
+            "min": 4,
+            "max": 4,
+            "drop_most_favourable": 20
+          },
+          "reproduction_steps": [
+            "Remove the outdoor thermometer",
+            "Return an empty forecast",
+            "Read Observed COP's modelled_cop beside Estimated COP"
+          ],
+          "proposed_fix_scope": "One line in ObservedCOPSensor._modelled_cop.",
+          "files": [
+            "custom_components/heatpump_optimizer/sensor.py"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "P2",
+          "scope": "D8-s1"
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "Every entity of every platform builds, translates and publishes a well-typed value over 168 cells (6 topologies x 28 toggles), two solving cycles each",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/matrix.py",
+          "value": "28308 publications: bad_number 0, bad_timestamp 0, bad_enum 0, bad_unit 0, bad_state_class 0, unserialisable 0, dup_id 0, untranslated 0"
+        },
+        {
+          "claim": "Published operating state and power match the plan's own draw (power + dhw_power, heat_pump_on), DHW-only and minimum-modulation cells included",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/matrix.py",
+          "value": "op_state 0 of 28308 in the matrix, 0 over the 49 arms of reach.py (perturbed: 16)"
+        },
+        {
+          "claim": "The climate says heating while only the tank charges. Counted, not a violation: D8.md's oracle is the whole draw, and tests/entities.py asserts this behaviour",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/matrix.py",
+          "value": "climate_heating_tank_only 9"
+        },
+        {
+          "claim": "The only entities available with an unknown state are Away Expected Return with no override set and Plan Optimization Score with no scored day, which names what it waits for",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/matrix.py",
+          "value": "none_with_available 672 = 336 + 336; both publish a value once driven (reach.py away_override, scored)"
+        },
+        {
+          "claim": "Every d8-cells line has text in its language, equal to strings.json in English, with matching placeholders, and no two entities of a platform share a name",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/lang_cells.py",
+          "value": "1152 cells: missing 0, mismatch 0, state_not_an_option 0, duplicate_name 0 (perturbed: missing 2)"
+        },
+        {
+          "claim": "Away Expected Return is named in de, en and sv (redispatched C1-C3), and publishes the override's return as an aware instant, a typed local time included",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/lang_cells.py ; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/reach.py",
+          "value": "'Abwesenheit erwartete R\u00fcckkehr' / 'Away Expected Return' / 'Borta f\u00f6rv\u00e4ntad hemkomst'; arms away_override, away_naive_return, away_expired: 0 misses"
+        },
+        {
+          "claim": "Every declared state and attribute state comes out of the real entity when its payload key holds it",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/states.py",
+          "value": "93 facets, 558 cells, not_published 0 (perturbed: 1)"
+        },
+        {
+          "claim": "Rare states are reached from their inputs or learners: boosts, blocks, pump modes, wood, upper slab, frequency map, heavy day, COP, alarms, open window, mold floor, stale input, nine hybrid source states",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/reach.py",
+          "value": "49 arms, target_misses 2, both the wood_cold_tank arm of D8-s1-03"
+        },
+        {
+          "claim": "Sensors in the away configuration ignore the retired return-time helper: it is migrated once into the away override, so its absence is not a lost value",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/matrix.py",
+          "value": "away cells: away_return_time None with no override"
+        },
+        {
+          "claim": "No step or slot says preheat_weather under flat weather at a learned heat-loss scale of 1.2 or 1.4",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/special.py",
+          "value": "0 at scale 1.0, 0 at 1.2, 0 at 1.4 (18 cells)"
+        },
+        {
+          "claim": "Slot energy follows from average power and duration, and no slot on an on/off pump under-reports the pump. One slot averages 0.87 kW under a 1.5 kW minimum because hot water takes the rest of the step, and its shared_kwh says so",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/special.py",
+          "value": "212 slots: slot_energy_mismatch 0, slot_avg_below_min_on_off 1"
+        },
+        {
+          "claim": "Estimated COP and Observed COP's modelled_cop agree whenever an outdoor reading or a forecast exists",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/special.py",
+          "value": "cop_disagree 0 of 24"
+        },
+        {
+          "claim": "Plan Narrative's options lack block, boost, comfort_mode and system_identification. These are reasons of the running action, and no arm that sets them made the narrative publish one",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/states.py ; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/reach.py",
+          "value": "4 codes; bad_enum 0"
+        },
+        {
+          "claim": "Monthly savings publishes the open month's row, rounded, and the debug finalize button is available only while a collector is open",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/cop_outdoor.py",
+          "value": "12.345 -> 12.35 (row put in the payload; no month settled in six cycles); [True, False]"
+        },
+        {
+          "claim": "The wood advice names the user's local time",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/cop_outdoor.py",
+          "value": "UTC 18:45+00:00, Europe/Stockholm 18:45+01:00"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D8/s1/d8common.py",
+        "dev/audit/rounds/round13/D8/s1/matrix.py",
+        "dev/audit/rounds/round13/D8/s1/reach.py",
+        "dev/audit/rounds/round13/D8/s1/states.py",
+        "dev/audit/rounds/round13/D8/s1/lang_cells.py",
+        "dev/audit/rounds/round13/D8/s1/special.py",
+        "dev/audit/rounds/round13/D8/s1/stale_plan.py",
+        "dev/audit/rounds/round13/D8/s1/blocked_mode.py",
+        "dev/audit/rounds/round13/D8/s1/wood_advisor.py",
+        "dev/audit/rounds/round13/D8/s1/cop_outdoor.py"
+      ],
+      "leads": []
+    }
+  }
+}

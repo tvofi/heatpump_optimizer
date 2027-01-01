@@ -1,0 +1,6 @@
+RESULT cells=1200 count
+RESULT errors=0 count
+RESULT gap_sum=38.1180 objective-units
+RESULT thread_factor=1.414 ratio
+RESULT load1=3.69 load
+RESULT swapins=0 count

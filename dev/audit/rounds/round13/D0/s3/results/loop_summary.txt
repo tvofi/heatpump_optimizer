@@ -1,0 +1,83 @@
+coord/coord_all_features/flat                                  d1 r30 e1.0 prod=25.60 | aug +0.004 (+0.02%) dT=+0.008 st=8/8 l1=11.6
+coord/coord_all_features/shoulder                              d1 r30 e1.0 prod=13.90 | aug +0.464 (+3.34%) dT=+0.057 st=5/4 l1=2.9
+coord/coord_all_features/summer_negative                       d1 r30 e1.0 prod=0.60 | aug +0.032 (+3.24%) dT=-0.073 st=5/6 l1=3.8 | first +0.000 (+0.00%) dT=+0.000 st=5/5 l1=0.0
+coord/coord_all_features/summer_typical                        d1 r30 e1.0 prod=6.26 | aug -0.238 (-3.80%) dT=-0.092 st=3/5 l1=4.8
+coord/coord_dhw/flat                                           d1 r30 e1.0 prod=41.27 | aug +0.053 (+0.13%) dT=-0.029 st=12/12 l1=8.5
+coord/coord_dhw/shoulder                                       d1 r30 e1.0 prod=15.31 | aug -0.018 (-0.11%) dT=-0.000 st=2/3 l1=1.2 | first +0.000 (+0.00%) dT=+0.000 st=2/2 l1=0.0
+coord/coord_dhw/summer_negative                                d1 r30 e1.0 prod=1.68 | aug +0.001 (+0.08%) dT=+0.001 st=3/4 l1=0.9
+coord/coord_dhw/summer_typical                                 d1 r30 e1.0 prod=7.34 | aug +0.231 (+3.15%) dT=-0.027 st=2/2 l1=1.9
+coord/coord_grid_fee/flat                                      d1 r30 e1.0 prod=26.76 | aug -0.000 (-0.00%) dT=+0.000 st=2/2 l1=0.0
+coord/coord_grid_fee/shoulder                                  d1 r30 e1.0 prod=13.57 | aug +0.000 (+0.00%) dT=+0.000 st=2/2 l1=0.0
+coord/coord_grid_fee/summer_negative                           d1 r30 e1.0 prod=6.92 | aug +0.009 (+0.13%) dT=-0.001 st=3/3 l1=1.4 | first +0.000 (+0.00%) dT=+0.000 st=3/3 l1=0.0
+coord/coord_grid_fee/summer_typical                            d1 r30 e1.0 prod=6.92 | aug +0.000 (+0.00%) dT=+0.000 st=1/1 l1=0.0
+coord/coord_minimal/flat                                       d1 r30 e1.0 prod=36.01 | aug -0.065 (-0.18%) dT=+0.012 st=10/11 l1=7.6
+coord/coord_minimal/shoulder                                   d1 r30 e1.0 prod=10.71 | aug +0.014 (+0.14%) dT=+0.003 st=3/2 l1=1.2
+coord/coord_minimal/summer_negative                            d1 r30 e1.0 prod=0.55 | aug -0.007 (-0.75%) dT=+0.002 st=3/3 l1=1.6 | first +0.000 (+0.00%) dT=+0.000 st=3/3 l1=0.0
+coord/coord_minimal/summer_typical                             d1 r30 e1.0 prod=5.19 | aug -0.001 (-0.01%) dT=+0.001 st=3/3 l1=0.8
+coord/coord_pv_forecast_sensor/flat                            d1 r30 e1.0 prod=9.93 | aug -0.090 (-0.90%) dT=-0.002 st=1/1 l1=0.3
+coord/coord_pv_forecast_sensor/shoulder                        d1 r30 e1.0 prod=9.15 | aug +0.263 (+2.88%) dT=-0.065 st=3/3 l1=6.0
+coord/coord_pv_forecast_sensor/summer_negative                 d1 r30 e1.0 prod=0.22 | aug +0.000 (+0.00%) dT=+0.000 st=3/3 l1=0.0
+coord/coord_pv_forecast_sensor/summer_typical                  d1 r30 e1.0 prod=5.82 | aug -0.023 (-0.39%) dT=-0.028 st=7/7 l1=5.4 | first +0.000 (+0.00%) dT=+0.000 st=7/7 l1=0.0
+coord/coord_two_zone/flat                                      d1 r30 e1.0 prod=29.50 | aug +0.062 (+0.21%) dT=-0.052 st=10/8 l1=7.8
+coord/coord_two_zone/shoulder                                  d1 r30 e1.0 prod=8.36 | aug -0.003 (-0.03%) dT=-0.005 st=5/3 l1=0.9
+coord/coord_two_zone/summer_negative                           d1 r30 e1.0 prod=-0.51 | aug +0.001 (+0.08%) dT=+0.000 st=5/5 l1=0.6
+coord/coord_two_zone/summer_typical                            d1 r30 e1.0 prod=4.89 | aug -0.002 (-0.04%) dT=-0.001 st=3/3 l1=1.3
+flat/shoulder/single-zone/dhw/flow-setpoint-behind-valve/48h   d1 r120 e1.0 prod=5.26 | aug +0.000 (+0.00%) dT=+0.000 st=0/0 l1=0.0
+flat/shoulder/single-zone/no-dhw/plain/24h                     d1 r30 e1.0 prod=3.80 | aug -0.108 (-2.85%) dT=-0.012 st=1/2 l1=2.4
+flat/shoulder/two-zone/dhw/manual-valve-buffer/24h             d1 r30 e1.0 prod=9.80 | aug +0.008 (+0.08%) dT=+0.022 st=2/3 l1=3.3
+flat/shoulder/two-zone/dhw/wood/24h                            d1 r30 e1.0 prod=6.67 | aug +0.000 (+0.00%) dT=+0.000 st=0/0 l1=0.0
+flat/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h   d1 r30 e1.0 prod=93.26 | aug +0.220 (+0.24%) dT=+0.025 st=9/11 l1=13.8 | first +0.085 (+0.09%) dT=-0.023 st=9/7 l1=15.0
+flat/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/48h   d1 r120 e1.0 prod=91.83 | aug +1.128 (+1.23%) dT=-0.139 st=5/3 l1=13.9 | first +1.385 (+1.51%) dT=-0.103 st=5/3 l1=16.9
+flat/winter_cold/two-zone/dhw/manual-valve-buffer/24h          d1 r30 e1.0 prod=95.24 | aug +0.073 (+0.08%) dT=-0.078 st=1/1 l1=10.8 | first -0.575 (-0.60%) dT=+0.100 st=1/1 l1=10.1
+flat/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=84.89 | aug +0.139 (+0.16%) dT=-0.022 st=3/5 l1=7.6 | first +0.201 (+0.24%) dT=-0.037 st=3/5 l1=11.5
+flat/winter_cold/two-zone/no-dhw/plain/24h                     d1 r30 e1.0 prod=97.00 | aug +0.105 (+0.11%) dT=+0.019 st=2/2 l1=8.3 | first +0.210 (+0.22%) dT=-0.063 st=2/3 l1=9.1
+flat/winter_mild/single-zone/dhw/valve-storage/24h             d1 r30 e1.0 prod=34.05 | aug +0.064 (+0.19%) dT=-0.033 st=4/5 l1=12.0 | first -0.015 (-0.04%) dT=+0.031 st=4/3 l1=12.7
+flat/winter_mild/single-zone/dhw/wood/24h                      d1 r30 e1.0 prod=34.05 | aug +0.064 (+0.19%) dT=-0.033 st=4/5 l1=12.0 | first -0.015 (-0.04%) dT=+0.031 st=4/3 l1=12.7
+shoulder/shoulder/single-zone/dhw/manual-valve-buffer/24h      d1 r30 e1.0 prod=4.85 | aug -0.293 (-6.04%) dT=-0.154 st=2/2 l1=1.9
+shoulder/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/24h d1 r30 e1.0 prod=0.32 | aug -0.086 (-8.63%) dT=-0.042 st=2/1 l1=0.8
+shoulder/shoulder/single-zone/no-dhw/manual-valve-buffer/48h   d1 r120 e1.0 prod=0.00 | aug +0.000 (+0.00%) dT=+0.000 st=0/0 l1=0.0
+shoulder/shoulder/two-zone/dhw/flow-setpoint-behind-valve/24h  d1 r30 e1.0 prod=5.28 | aug -0.017 (-0.33%) dT=-0.015 st=1/1 l1=0.1
+shoulder/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=0.37 | aug +0.000 (+0.00%) dT=+0.000 st=1/1 l1=0.0
+shoulder/shoulder/two-zone/no-dhw/valve-storage/48h            d1 r120 e1.0 prod=0.36 | aug +0.000 (+0.00%) dT=+0.000 st=1/1 l1=0.0
+shoulder/shoulder/two-zone/no-dhw/wood/24h                     d1 r30 e1.0 prod=0.00 | aug +0.000 (+0.00%) dT=+0.000 st=0/0 l1=0.0
+shoulder/summer_cool/single-zone/no-dhw/plain/24h              d1 r30 e1.0 prod=0.00 | aug -0.001 (-0.07%) dT=-0.000 st=0/0 l1=0.0
+shoulder/winter_cold/single-zone/no-dhw/plain/24h              d1 r30 e1.0 prod=39.14 | aug -0.251 (-0.64%) dT=+0.176 st=3/3 l1=4.3 | first -0.302 (-0.77%) dT=+0.099 st=3/3 l1=4.0
+shoulder/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=50.08 | aug +0.439 (+0.88%) dT=-0.140 st=5/5 l1=4.6
+shoulder/winter_cold/two-zone/dhw/plain/24h                    d1 r30 e1.0 prod=58.90 | aug -0.485 (-0.82%) dT=+0.022 st=3/3 l1=10.0 | first -0.552 (-0.94%) dT=+0.014 st=3/3 l1=11.3
+shoulder/winter_cold/two-zone/dhw/plain/48h                    d1 r120 e1.0 prod=59.46 | aug +0.576 (+0.97%) dT=-0.012 st=3/3 l1=8.8 | first +0.533 (+0.90%) dT=-0.117 st=3/3 l1=7.4
+shoulder/winter_cold/two-zone/no-dhw/plain/24h                 d1 r30 e1.0 prod=51.72 | aug +0.019 (+0.04%) dT=+0.040 st=4/4 l1=6.3 | first -0.118 (-0.23%) dT=-0.032 st=4/3 l1=7.8
+shoulder/winter_cold/two-zone/no-dhw/plain/48h                 d1 r120 e1.0 prod=51.48 | aug +0.162 (+0.32%) dT=+0.033 st=3/3 l1=4.0 | first +0.159 (+0.31%) dT=-0.013 st=3/3 l1=5.1
+shoulder/winter_mild/single-zone/dhw/manual-valve-buffer/24h   d1 r30 e1.0 prod=13.16 | aug -0.018 (-0.13%) dT=+0.045 st=2/2 l1=3.5
+shoulder/winter_mild/two-zone/no-dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=10.09 | aug -0.001 (-0.01%) dT=-0.011 st=4/3 l1=2.7 | first +0.050 (+0.50%) dT=-0.040 st=4/2 l1=5.8
+summer_negative/shoulder/single-zone/dhw/plain/24h             d1 r30 e1.0 prod=0.48 | aug +0.001 (+0.06%) dT=-0.001 st=3/3 l1=0.8
+summer_negative/shoulder/single-zone/dhw/plain/48h             d1 r120 e1.0 prod=0.67 | aug +0.000 (+0.00%) dT=+0.000 st=1/1 l1=0.0
+summer_negative/shoulder/single-zone/no-dhw/manual-valve-buffer/48h d1 r120 e1.0 prod=-0.36 | aug +0.000 (+0.00%) dT=+0.000 st=1/1 l1=0.0
+summer_negative/shoulder/single-zone/no-dhw/plain/24h          d1 r30 e1.0 prod=-0.67 | aug +0.000 (+0.00%) dT=+0.000 st=5/5 l1=0.0
+summer_negative/shoulder/single-zone/no-dhw/plain/48h          d1 r120 e1.0 prod=-0.45 | aug +0.003 (+0.31%) dT=+0.001 st=1/2 l1=0.0
+summer_negative/shoulder/two-zone/dhw/plain/48h                d1 r120 e1.0 prod=-0.04 | aug +0.011 (+1.10%) dT=+0.007 st=2/2 l1=1.6
+summer_negative/shoulder/two-zone/no-dhw/manual-valve-buffer/48h d1 r120 e1.0 prod=-1.74 | aug +0.000 (+0.00%) dT=+0.000 st=1/1 l1=0.0
+summer_negative/shoulder/two-zone/no-dhw/plain/24h             d1 r30 e1.0 prod=-1.21 | aug -0.000 (-0.02%) dT=+0.000 st=2/2 l1=0.2
+summer_negative/summer_cool/single-zone/no-dhw/plain/24h       d1 r30 e1.0 prod=-0.14 | aug +0.000 (+0.00%) dT=+0.000 st=2/2 l1=0.0
+summer_negative/summer_cool/two-zone/dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=0.85 | aug +0.003 (+0.35%) dT=+0.003 st=1/1 l1=0.0
+summer_negative/summer_cool/two-zone/dhw/wood/48h              d1 r120 e1.0 prod=0.76 | aug +0.000 (+0.00%) dT=+0.000 st=0/0 l1=0.0
+summer_negative/summer_cool/two-zone/no-dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=0.00 | aug +0.000 (+0.00%) dT=+0.000 st=0/0 l1=0.0
+summer_negative/summer_cool/two-zone/no-dhw/valve-storage/48h  d1 r120 e1.0 prod=-0.06 | aug -0.004 (-0.42%) dT=-0.002 st=2/2 l1=0.0
+summer_negative/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h d1 r30 e1.0 prod=11.95 | aug -0.039 (-0.33%) dT=+0.033 st=9/9 l1=4.7 | first -0.028 (-0.24%) dT=+0.023 st=9/9 l1=8.9
+summer_negative/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=12.72 | aug +0.176 (+1.38%) dT=-0.020 st=5/5 l1=4.0 | first -0.084 (-0.66%) dT=-0.038 st=5/7 l1=6.5
+summer_negative/winter_cold/single-zone/no-dhw/flow-setpoint-behind-valve/24h d1 r30 e1.0 prod=9.98 | aug +0.057 (+0.57%) dT=-0.042 st=4/4 l1=2.9
+summer_negative/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h d1 r120 e1.0 prod=9.43 | aug -0.028 (-0.30%) dT=+0.031 st=4/4 l1=2.8 | first -0.023 (-0.24%) dT=+0.024 st=4/4 l1=2.7
+summer_negative/winter_cold/single-zone/no-dhw/plain/24h       d1 r30 e1.0 prod=10.05 | aug -0.070 (-0.70%) dT=+0.061 st=4/5 l1=2.2
+summer_negative/winter_cold/single-zone/no-dhw/plain/48h       d1 r120 e1.0 prod=10.17 | aug +0.004 (+0.04%) dT=+0.003 st=4/4 l1=0.7 | first -0.043 (-0.43%) dT=+0.017 st=4/5 l1=1.8
+summer_negative/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=-0.51 | aug +0.033 (+3.35%) dT=-0.057 st=3/4 l1=2.7
+summer_negative/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/24h d1 r30 e1.0 prod=0.19 | aug +0.169 (+16.94%) dT=-0.157 st=3/7 l1=4.8
+summer_negative/winter_mild/two-zone/no-dhw/flow-setpoint-behind-valve/24h d1 r30 e1.0 prod=-1.25 | aug +0.000 (+0.00%) dT=+0.000 st=4/4 l1=0.0
+summer_negative/winter_mild/two-zone/no-dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=-1.21 | aug -0.009 (-0.71%) dT=+0.022 st=2/3 l1=2.7
+summer_typical/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/24h d1 r30 e1.0 prod=0.00 | aug +0.000 (+0.00%) dT=+0.000 st=0/0 l1=0.0
+summer_typical/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=0.00 | aug +0.000 (+0.00%) dT=+0.000 st=0/0 l1=0.0
+summer_typical/shoulder/single-zone/no-dhw/valve-storage/24h   d1 r30 e1.0 prod=0.02 | aug +0.000 (+0.00%) dT=+0.000 st=1/1 l1=0.0
+summer_typical/shoulder/single-zone/no-dhw/valve-storage/48h   d1 r120 e1.0 prod=0.00 | aug +0.005 (+0.50%) dT=+0.002 st=1/1 l1=0.1
+summer_typical/shoulder/single-zone/no-dhw/wood/24h            d1 r30 e1.0 prod=0.02 | aug +0.000 (+0.00%) dT=+0.000 st=1/1 l1=0.0
+summer_typical/shoulder/single-zone/no-dhw/wood/48h            d1 r120 e1.0 prod=0.00 | aug +0.005 (+0.50%) dT=+0.002 st=1/1 l1=0.1
+summer_typical/shoulder/two-zone/dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=2.81 | aug +0.000 (+0.00%) dT=+0.000 st=3/3 l1=0.0
+summer_typical/winter_cold/two-zone/dhw/plain/48h              d1 r120 e1.0 prod=24.77 | aug +0.113 (+0.46%) dT=-0.067 st=4/4 l1=6.3 | first -0.079 (-0.32%) dT=+0.012 st=4/3 l1=3.3
+summer_typical/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=17.98 | aug +0.463 (+2.57%) dT=-0.076 st=4/3 l1=3.9 | first +0.190 (+1.06%) dT=-0.057 st=4/4 l1=2.4

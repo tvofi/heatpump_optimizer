@@ -1,0 +1,125 @@
+{
+ "dimension": "D2",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D2/s1/REPORT.md",
+ "exposure": "",
+ "coverage": [
+  {
+   "step": "D2.M1",
+   "enumerator": "python3 tools/audit/enumerate.py d2-identities --cells | grep '^M1 '",
+   "universe": 227,
+   "examined": 227,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    }
+   ],
+   "evidence": "golden_identities.py: 200 cells (4 identities x 50 scenarios); synthetic_identities.py: 7 parity inputs, 5 cap layouts; switch_back_slab.py: 15 cells. Known open D2-s3-06 (tariff.py) lies outside M1 and was not met."
+  }
+ ],
+ "unfinished": [],
+ "findings": [
+  {
+   "id": "D2-s1-01",
+   "scope": "D2-s1",
+   "step": "D2.M1",
+   "title": "One-zone houses: the scalar step and its batch twin differ in the last bits",
+   "severity": "low",
+   "claim": "On a one-zone house a chain of simulate_step ends on other floats than simulate_trajectory_batch for the same schedule: 8735 compared values differ over 5 of the 7 parity inputs, where the documented contract is equality to the last bit.",
+   "mechanism": "with_zone_temperatures writes the house slab as house_temperatures' mass-weighted mean, (c*T)/c, which for a single zone is not T in floating point. The scalar chain feeds that value back into its next step; the batch carries the node itself and only reports the mean. Behind a valve the difference reaches room and buffer, at most 2.8e-13 K. The published walk of a one-zone combi store that also charges below steps the scalar way, the objective the batch way (540 values differ). Not a BLAS effect: step law, gain and einsum are equal bit for bit, and two-zone houses differ in 0 values. A schedule alone and inside a batch also agree exactly, so the solver's gradient is not touched.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/synthetic_identities.py --part parity",
+    "harness_path": "dev/audit/rounds/round13/D2/s1/synthetic_identities.py",
+    "value": 8735,
+    "unit": "compared values differing (parity_one_zone_differing)",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86-64, 4 vCPU cloud box, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "other harnesses of this seat; a count, not a timing",
+    "tolerance": "any value above 0; the exact count follows rounding",
+    "load1": 1.24,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "zone_groups:house_temperatures",
+   "perturbation": {
+    "change": "--perturb exact: house_temperatures returns a one-zone house's own air and slab temperature instead of (c*T)/c (in memory)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Count of (case, track, step) temperatures where a simulate_step chain and simulate_trajectory_batch differ in any bit",
+   "phenomenon_property": "For every plant a schedule stepped one step at a time ends on the same floats as the same schedule run as a batch row; writing the house summary into a state never changes the node it summarises.",
+   "seam_rule": "grep -rn 'house_temperatures(\\|with_zone_temperatures(' custom_components/heatpump_optimizer --include=*.py",
+   "reproduction_steps": [
+    "Run the command: parity_one_zone_differing > 0, parity_two_zone_differing = 0",
+    "Add --perturb exact: every parity RESULT is 0"
+   ],
+   "proposed_fix_scope": "Return the single group's own temperature from house_temperatures when there is one group; add one-zone unvalved and valved cases to the scalar/batch bit-equality test.",
+   "files": [
+    "custom_components/heatpump_optimizer/zone_groups.py",
+    "custom_components/heatpump_optimizer/zone_physics.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "energy-conservation holds in all 50 golden cells: every store's enthalpy change equals inflow minus losses, the house nodes re-integrated by scipy expm",
+   "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/golden_identities.py",
+   "value": "max residual 3.7e-13 kWh, 0 cells over 1e-9; +1e-6 K per step (--perturb energy) gives 1.5e-05 kWh"
+  },
+  {
+   "claim": "dt-invariance holds in all 50 golden cells to the integrator's first order",
+   "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/golden_identities.py",
+   "value": "max error against 64 steps: 3.48 K in one 60-min step, 0.82 K in four 15-min steps; 0 cells fail to halve when the step is quartered; --perturb dt fails 5 of 5"
+  },
+  {
+   "claim": "power-monotone: more power lowers no store in 47 golden cells and total stored heat in none of 50",
+   "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/golden_identities.py",
+   "value": "total worst 0.0 kWh. In the three two-tank cells the wood tank alone falls by at most 1.7e-3 K: the valve mixes two tanks to one temperature, so a hotter buffer blends in more of the cooler tank. --perturb monotone gives -0.19 kWh"
+  },
+  {
+   "claim": "store-bounds holds in all 50 golden cells",
+   "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/golden_identities.py",
+   "value": "0.0 K outside; --perturb bounds gives 731 K"
+  },
+  {
+   "claim": "batch-parity holds bit for bit on wood and coil inputs, and on every two-zone case of the other five inputs",
+   "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/synthetic_identities.py --part parity",
+   "value": "0 of the two-zone values differ (one-zone: D2-s1-01)"
+  },
+  {
+   "claim": "buffer-cap-rate holds on all 5 layouts: a tank opened above the cap cools at its own rate, one opened below never passes it. slab_shunt is not a modelled layout and resolves to no_valve or single_tank_valve",
+   "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/synthetic_identities.py --part cap",
+   "value": "0.0 K; a state clamp (--perturb cap) gives 9.9 K"
+  },
+  {
+   "claim": "switch-back-slab holds in all 15 cells through the coordinator's own cycle, with and without a heat meter",
+   "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/switch_back_slab.py",
+   "value": "0.0 K between 15 min hot water + 15 min heating at 4 kW and 30 min heating at 2 kW; the whole draw booked as space heat (--perturb) gives 1.28 K"
+  },
+  {
+   "claim": "First law on plant options golden leaves at default (outlet ceiling, part-load derate, small tank, joined tanks, coil)",
+   "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/synthetic_identities.py --part fuzz",
+   "value": "max 9.8e-12 kWh over 4640 steps"
+  },
+  {
+   "claim": "Total stored heat after +0.25 kW on the same options falls by at most 9.2e-06 kWh, at a buffer near its ceiling that refuses the extra heat",
+   "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/synthetic_identities.py --part fuzz",
+   "value": "-9.2e-06 kWh; under a part-load derate -1.7e-02 kWh, a full hot-water tank refusing its heat while the shared level lowers the space leg's COP"
+  },
+  {
+   "claim": "Under a part-load derate the heat both legs make never falls with more hot-water power",
+   "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/synthetic_identities.py --part made",
+   "value": "least change 0.0 kW over 12000 samples"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D2/s1/golden_identities.py",
+  "dev/audit/rounds/round13/D2/s1/synthetic_identities.py",
+  "dev/audit/rounds/round13/D2/s1/switch_back_slab.py"
+ ],
+ "leads": []
+}

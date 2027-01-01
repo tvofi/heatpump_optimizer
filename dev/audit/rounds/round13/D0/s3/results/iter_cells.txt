@@ -1,0 +1,7 @@
+shoulder/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/24h
+summer_negative/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h
+summer_negative/shoulder/single-zone/dhw/flow-setpoint-behind-valve/48h
+summer_negative/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/48h
+winter_narrow/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/48h
+winter_typical/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/48h
+winter_typical/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/48h

@@ -1,0 +1,146 @@
+{"step": "policy-lint-mutants", "programs": ["tools/policy/policy_lint_mutants.mjs"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "fragment-check", "programs": ["tools/policy/fragments_sync.mjs"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "lane-skip-decision", "programs": ["tests/lane_skip.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "probe-bridge", "programs": ["tools/audit/seat/probe_bridge.py"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "plan-public", "programs": ["tools/audit/seat/plan_public.py"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "outside-intake", "programs": ["tools/audit/seat/outside_intake.py"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "bottleneck-alert", "programs": ["tools/audit/seat/bottleneck_check.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "scorecard", "programs": ["tools/audit/seat/scorecard.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "toolchain", "programs": ["tools/audit/seat/toolchain.py"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "replay_draws", "programs": ["tools/audit/seat/replay_draws.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "round-metrics", "programs": ["tools/audit/seat/round_metrics.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "token-ledger", "programs": ["tools/audit/seat/token_ledger.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "release-speed", "programs": ["tools/replay/release_speed.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "session-yield", "programs": ["tools/audit/seat/session_yield.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "plant-recall", "programs": ["tools/audit/seat/plant_recall.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "finder-overlap", "programs": ["tools/audit/seat/finder_overlap.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "owner-only-launcher", "programs": ["tools/audit/seat/owner_only.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "corpus-mirror", "programs": ["tools/audit/seat/corpus_mirror.py"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "leak-detectors", "programs": ["tools/audit/leak_detectors.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "owner-only-channel", "programs": ["dev/audit/harnesses/owner_only_channel.py"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "d14-gh-inputs", "programs": ["dev/audit/harnesses/r12_d14_gh_inputs.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "early-red-replay", "programs": ["dev/audit/harnesses/r12_early_red_replay.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "dependabot-stale-hash", "programs": ["dev/audit/harnesses/dependabot_stale_hash.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "loop-ledger", "programs": ["tools/audit/seat/loop_ledger.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "field-coverage", "programs": ["tools/policy/field_coverage.mjs"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "day-chart", "programs": ["tools/site/day_chart.mjs"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "comment-poster", "programs": ["tools/pr/gh_comment.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "record-predicate-sweep", "programs": ["tools/policy/record-predicate/sweep.mjs"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "push-script-decisions", "programs": ["tools/pr/push.sh"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "app-push", "programs": ["tools/pr/app_push.sh"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "app-approval", "programs": ["tools/pr/app_approve.sh"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "merge-main-bot", "programs": ["tools/pr/merge_main_bot.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "superseded-run-canceller", "programs": ["tools/audit/seat/ci_rerun.py", "tools/audit/seat/ci_supersede.sh", "tools/pr/cancel_superseded.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "figure-block", "programs": ["tools/pr/figure_block.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "dependabot-merge-decision", "programs": ["tools/pr/dependabot_merge.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "dependency-graph-census", "programs": ["tools/pr/depgraph.py"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "app-verdict-poster", "programs": ["tools/pr/app_comment.sh"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "verdict-bus", "programs": ["tools/audit/seat/bus.sh"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "budget-raise-gate", "programs": ["tools/policy/budget_raise_gate.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "machinery-ratchet", "programs": ["tools/audit/machinery_ratchet.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "codeql-leg-scope", "programs": ["tools/pr/codeql_scope.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "merge-fast-path", "programs": ["tools/audit/merge_fastpath.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "p3-move-ledger-and", "programs": ["tools/audit/seat/plan_audit.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "temp-or-machine-path", "programs": ["tools/audit/seat/tmp_paths.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "bare-array-expansion", "programs": ["tools/audit/seat/bare_array.py", "tools/audit/seat/shell_hazard.py"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "push-names-the-host", "programs": ["tools/audit/seat/content_guard.py", "tools/audit/seat/origin_scan.py", "tools/audit/seat/ref_privacy.py"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "sweep-template", "programs": ["tools/audit/seat/policy_reread_check.py", "tools/audit/seat/sweep_render.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "orchestrator-tick", "programs": ["tools/audit/seat/orchestrator_tick.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "selftest-wiring", "programs": ["tools/audit/seat/selftest_wiring.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "review-strength-enumerator", "programs": ["tools/audit/seat/review_strength.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "critical-path-and-flow", "programs": ["tools/audit/seat/ci_critpath.py", "tools/audit/seat/flow_metrics.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "d11lib", "programs": ["tools/audit/round4/D11/d11lib.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "dora-keys", "programs": ["dev/audit/rounds/round4/D11/dora_keys.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "governance-cost", "programs": ["tools/audit/round4/D11/governance_cost.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "body-patch", "programs": ["tools/audit/seat/body_patch.sh", "tools/audit/seat/body_push.sh", "tools/audit/seat/carry_fold.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "regret-oracle", "programs": ["tools/audit/regret_oracle.py"], "rc": 0, "sec": 0.8, "greps": false}
+{"step": "self-tests-outside-seat", "programs": ["tools/audit/archscore/gate.py", "tools/audit/check_scopes.py", "tools/audit/enumerate.py", "tools/audit/merge_throughput.py", "tools/audit/product_reads.py", "tools/audit/text_ledger.py", "tools/audit/worktree_gc.sh", "tools/coverage/partition.py", "tools/merge/ledger_merge.py", "tools/plan/group_costs.py", "tools/plan/replan.py", "tools/plan/size_durations.py", "tools/policy/agreement_py.py", "tools/policy/agy_hook_bridge.py", "tools/policy/policy_lint.mjs", "tools/policy/record-predicate/row_files_replay.py", "tools/policy/role_pack.py", "tools/policy/rules_sync.mjs", "tools/pr/approve_held_runs.sh", "tools/pr/gate_priority.py", "tools/pr/head_note.py", "tools/pr/prepr_receipt.py", "tools/release/stamp.py"], "rc": 0, "sec": 0.6, "greps": false}
+{"step": "ci-watcher", "programs": ["tools/audit/seat/ci-watch.sh"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "cloud-dispatcher", "programs": ["tools/audit/seat/cloud_dispatch.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "cloud-relay", "programs": ["tools/audit/seat/cloud_relay.sh"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "obligations-ledger", "programs": ["tools/audit/seat/ledger.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "post-merge-record-line", "programs": ["tools/audit/seat/record_beat.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "post-merge-bookkeeping", "programs": ["tools/audit/seat/postmerge.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "roster-queue-runner", "programs": ["tools/audit/seat/roster_queue.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "owed-line-reader", "programs": ["tools/audit/seat/owed_unactioned.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "topic-grammar", "programs": ["tools/audit/seat/topic_grammar.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "detached-launcher", "programs": ["tools/audit/seat/daemonize.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "delivery-row-writer", "programs": ["tools/audit/seat/delivery_row.sh"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "failure-log-reader", "programs": ["tools/audit/seat/failure_logs.sh"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "features-block", "programs": ["tools/audit/seat/features_block.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "mutant-driver", "programs": ["tools/audit/seat/mutant_run.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "handoff-push", "programs": ["tools/audit/seat/handoff_push.sh"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "handover-prompt", "programs": ["tools/audit/seat/handover_prompt.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "pr-merger", "programs": ["tools/audit/seat/merge_pr.sh"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "moved-path-reader", "programs": ["tools/audit/seat/moved_paths.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "plan-table", "programs": ["tools/audit/seat/plan_table.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "gantt-drift", "programs": ["tools/audit/seat/gantt_drift.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "plan-page", "programs": ["tools/audit/seat/plan_page.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "dispatch-cap", "programs": ["tools/audit/seat/pr_cap.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "ci-priority", "programs": ["tools/audit/seat/ci_pause.py", "tools/audit/seat/ci_priority.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "open-driver", "programs": ["tools/audit/seat/open_driver.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "seat-gen", "programs": ["tools/audit/seat/seat_gen.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "proof-watcher", "programs": ["tools/audit/seat/proof_watch.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "ref-pruner", "programs": ["tools/audit/seat/prune_refs.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "round-closeout", "programs": ["tools/audit/seat/closeout.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "programme-pulse", "programs": ["tools/audit/seat/pulse.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "record-row-generator", "programs": ["tools/audit/seat/record_row.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "gh-read-run", "programs": ["tools/audit/seat/gh_read_run.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "resume-renderer", "programs": ["tools/audit/seat/resume_doc.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "review-packet", "programs": ["tools/audit/seat/review_packet.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "review-carry", "programs": ["tools/audit/seat/review_carry.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "roster-editor", "programs": ["tools/audit/seat/roster_edit.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "roster-ops-mutation-harness", "programs": ["tools/audit/seat/r10_roster_ops_mutants.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "stamp-round-close-mutation", "programs": ["tools/audit/seat/r10_stamp_round_mutants.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "ledger-mutation-harness", "programs": ["tools/audit/seat/r10_ledger_mutants.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "mandate-guard-mutation-harness", "programs": ["tools/audit/seat/r10_mandate_guard_mutants.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "roster-library", "programs": ["tools/audit/seat/roster_lib.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "roster-sync-reconciler", "programs": ["tools/audit/seat/roster_sync.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "twin-run-reader", "programs": ["tools/audit/seat/run_twins.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "seat-venv-recipe", "programs": ["tools/audit/seat/seat_venv.sh"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "gh-call-log-shim", "programs": ["tools/audit/seat/gh_calls.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "cloud-setup-profile", "programs": ["tools/audit/seat/cloud-setup.sh"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "state-doc-writer", "programs": ["tools/audit/seat/state_docs.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "outside-contract", "programs": ["tools/pr/outside.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "tick-loop", "programs": ["tools/audit/seat/tick_loop.sh"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "heartbeat-andon", "programs": ["tools/audit/seat/heartbeat.sh"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "beat-job-rows", "programs": ["tools/audit/seat/beat_jobs.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "selftest-absorb", "programs": ["tools/audit/seat/selftest_absorb.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "hooks-setup", "programs": ["tools/audit/seat/hooks_setup.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "offline-spy", "programs": ["tools/audit/seat/offline_spy.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "agy-local-ports", "programs": ["tools/audit/seat/agy_board.sh", "tools/audit/seat/agy_capacity_sample.py", "tools/audit/seat/agy_cloud_admin_merge.py", "tools/audit/seat/agy_cloud_dispatch.py", "tools/audit/seat/agy_cloud_health.py", "tools/audit/seat/agy_compact_done.sh", "tools/audit/seat/agy_dispatch_brief.py", "tools/audit/seat/agy_sync_from_claude.py", "tools/audit/seat/agy_wake.sh", "tools/audit/seat/hpo_exec.sh"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "throwaway-git-helper", "programs": ["tests/throwaway_git.py"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "merge-train", "programs": ["tools/audit/seat/merge_train.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "head-readiness", "programs": ["tools/audit/seat/head_ready.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "batch-build", "programs": ["tools/audit/seat/batch_build.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "carry-check-and-the", "programs": ["tools/audit/carry_audit.py", "tools/audit/seat/queue_pre_flight.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "train-launcher", "programs": ["tools/audit/seat/train.sh"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "figure-check", "programs": ["tools/policy/figure_lint.mjs"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "figure-census", "programs": ["tools/policy/figure_census.mjs"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "pin-rule", "programs": ["dev/audit/rounds/round6/D11/fix/codeowners_gap.py"], "rc": 0, "sec": 0.2, "greps": false}
+{"step": "github-rest-client", "programs": ["tools/ci/ghapi.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "ci-prelude", "programs": ["tools/ci/prelude.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "ci-shards", "programs": ["tools/ci/shards.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "gate-predicate", "programs": ["tools/ci/gate.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "gate-sweep", "programs": ["tools/ci/sweep.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "code-scanning-alert-lister", "programs": ["tools/ci/alert_list.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "ruleset-cut-over-instrument", "programs": ["tools/ci/ruleset_cutover.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "sweep-driver", "programs": ["tools/audit/seat/sweep_driver.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "gantt-and-verdict-audit", "programs": ["tools/audit/seat/churn_guard.py", "tools/audit/seat/owed_watch.py", "tools/audit/seat/sweep_gantt.py", "tools/audit/seat/verdict_audit.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "survivor-list", "programs": ["tools/audit/seat/survivor_list.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "mutant-router", "programs": ["tools/audit/seat/mutant_router.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "ci-probe-instrument", "programs": ["tools/audit/seat/ci_probe.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "code-scanning-wait", "programs": ["tools/ci/codescan_wait.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "ci-predictor", "programs": ["tools/pr/ci_predict.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "local-alert-lister", "programs": ["tools/pr/local_alerts.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "alert-lister-mutants", "programs": ["tools/ci/alert_list_mutants.sh"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "prepr", "programs": ["tools/pr/prepr.sh"], "rc": 0, "sec": 0.1, "greps": false}
+{"step": "open-pr", "programs": ["tools/audit/seat/open_pr.sh"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "pr-args", "programs": ["tools/audit/seat/pr_args.sh"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "beatd", "programs": ["tools/audit/seat/beatd.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "update-pr", "programs": ["tools/audit/seat/update_pr.sh"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "dev-controls", "programs": ["dev/audit/harnesses/mutant_guard.py", "dev/audit/rca/inherited_red.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "seat-controls", "programs": ["tools/audit/seat/r10_bash_kill_hook_drive.py", "tools/audit/seat/remerge_main_selftest.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "mutant-driver-anchors", "programs": ["tools/audit/seat/r10_deeplink_mutants.py", "tools/audit/seat/r10_roster_sync_mutants.py", "tools/audit/seat/selftest_mutants.py"], "rc": 1, "sec": 0.2, "greps": true}
+{"step": "selftest-scope", "programs": ["tools/ci/selftest_scope.py"], "rc": 1, "sec": 0.1, "greps": true}
+{"step": "selftest-scope-mutants", "programs": ["tools/ci/selftest_scope_mutants.sh"], "rc": 1, "sec": 0.1, "greps": true}

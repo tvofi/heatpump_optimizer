@@ -1,0 +1,582 @@
+{
+  "box": "D4-s3",
+  "missing": [],
+  "reports": {
+    "D4-s3": {
+      "dimension": "D4",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D4/s3/REPORT.md",
+      "exposure": "The task's list of known-open D4 findings; nothing else from earlier rounds",
+      "coverage": [
+        {
+          "step": "D4.M3",
+          "enumerator": "for s in $(node tests/card_drift.mjs --list); do for l in da de en fi nb sv; do echo \"$s $l\"; done; done",
+          "universe": 300,
+          "examined": 300,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C1",
+              "state": "examined"
+            },
+            {
+              "item": "C2",
+              "state": "examined"
+            }
+          ],
+          "evidence": "All 50 states x 6 languages rendered in Chromium: 1800 fine-pointer cells (375, 768, 1280 px; light, dark) and 1200 coarse-pointer cells (375, 768 px), 0 throws. C1: its 21 states and the tooltip at 375 px in de are among them (tooltip shown in 12 of 12 cells at 375 px). C2: the carried items are C1's. Known-open D4-s3-03 met here: see non_findings. picker_open_filtered and draft_dirty_menu_open were rendered with repaired drivers (D4-s3-10)."
+        }
+      ],
+      "unfinished": [],
+      "findings": [
+        {
+          "id": "D4-s3-01",
+          "scope": "D4-s3",
+          "step": "D4.M3",
+          "title": "Chart tooltip rounds the price to one decimal; in EUR it is up to 43 % off and merges prices",
+          "severity": "high",
+          "claim": "Hovering the plan chart prints each hour's price through fmtTick (one decimal): with euro-sized prices the shown figure is up to 42.9 % off, 48 of 72 hovered steps are off by more than 5 %, and 6 distinct prices show as 3.",
+          "mechanism": "tooltipHtml formats every row, price included, with the axis-tick formatter fmtTick; the Price now tile prints the same quantity with toFixed(2). In SEK the worst error is 5.3 % (0.95 shown as 0.9, while the tile says 0.95).",
+          "evidence": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "harness_path": "dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": 42.9,
+            "unit": "%",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "Linux x86_64 cloud box, 4 cores, Chromium headless shell 1260",
+            "cpu_or_wall": "ratio",
+            "contention_note": "layout and text numbers, not timings; own runs only on the box",
+            "tolerance": "exact for counts, +-0.5 px for lengths",
+            "load1": 1.93,
+            "thread_factor": 1
+          },
+          "instrumented_symbol": "heatpump-optimizer-card.js:tooltipHtml",
+          "perturbation": {
+            "change": "--patch tooltip_price (dev/audit/rounds/round13/D4/s3/patches.mjs, in memory)",
+            "expected_direction": "to_zero",
+            "observed_value": 0.0
+          },
+          "metric_definition": "max over hovered plan steps of |price in tooltip - plan price| / plan price, tests/plan_view.py's plan scaled 0.09 to EUR",
+          "phenomenon_property": "A price is printed with enough decimals to tell the plan's prices apart, the same on every surface",
+          "seam_rule": "grep -n 'fmtTick(' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "null_control": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": "5.3 % in SEK",
+            "note": "same plan unscaled: the error shrinks with the size of the price, as the mechanism says"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 tests/plan_view.py",
+            "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs"
+          ],
+          "proposed_fix_scope": "Give price rows the tile's formatter (or a price formatter chosen by magnitude) in tooltipHtml; check the price axis ticks, which share fmtTick",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+          ],
+          "expected_golden_drift": [
+            "tooltip_hover",
+            "shared_steps_hover"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "P2"
+        },
+        {
+          "id": "D4-s3-02",
+          "scope": "D4-s3",
+          "step": "D4.M3",
+          "title": "Card ignores hass.locale: decimal points in comma languages, 12-hour clock with a 24-hour profile",
+          "severity": "medium",
+          "claim": "With hass.locale set as Home Assistant sets it, sv, de and nb render 99 decimals with a point and 0 with a comma over three states, and an en-GB profile with time_format 24 gets 16 AM/PM texts.",
+          "mechanism": "Every number goes through toFixed; the card reads only hass.language, and setLanguage cuts en-GB to en, so toLocaleString picks the US clock. In fi and da the clock itself is 11.00, beside prices such as 0.95.",
+          "evidence": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "harness_path": "dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": 99,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "Linux x86_64 cloud box, 4 cores, Chromium headless shell 1260",
+            "cpu_or_wall": "count",
+            "contention_note": "layout and text numbers, not timings; own runs only on the box",
+            "tolerance": "exact for counts, +-0.5 px for lengths",
+            "load1": 1.93,
+            "thread_factor": 1
+          },
+          "instrumented_symbol": "heatpump-optimizer-card.js:tilesHtml",
+          "perturbation": {
+            "change": "--patch tile_comma (dev/audit/rounds/round13/D4/s3/patches.mjs, in memory); clock half: --patch clock_24",
+            "expected_direction": "down",
+            "observed_value": "93 (6 comma decimals appear); clock_24: 16 -> 0"
+          },
+          "metric_definition": "decimals written with a point in rendered texts of sv, de, nb over score_open, savings_page, tooltip_hover at 1280 px, hass.locale set",
+          "phenomenon_property": "Numbers and clock times follow hass.locale's number_format and time_format on every surface",
+          "seam_rule": "grep -nE 'toFixed\\(|toLocale(Date|Time)?String\\(' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "null_control": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": "33 point decimals in en, 0 AM/PM in sv",
+            "note": "en's point is right for its locale; sv shows a 24-hour clock without help"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 tests/plan_view.py",
+            "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs"
+          ],
+          "proposed_fix_scope": "One number helper and one clock helper that read hass.locale, used by the texts (not by SVG coordinates)",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "P8"
+        },
+        {
+          "id": "D4-s3-03",
+          "scope": "D4-s3",
+          "step": "D4.M3",
+          "title": "Replay legend: the line swatches stand 72 to 96 px away from their labels",
+          "severity": "low",
+          "claim": "On the Savings page the 'promised' and 'measured' swatches are painted 72.3 to 96.1 px left of the words they belong to, in 36 of 36 cells (6 languages, 3 widths, 2 themes); the rule asks for 6 px.",
+          "mechanism": "The 26x8 swatch svgs lose their width attribute to the card-wide `svg { width: 100%; height: auto }` rule, repeated by `.replay svg`; the svg box grows, the label wraps, and the line stays at the box's left end.",
+          "evidence": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "harness_path": "dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": 96.1,
+            "unit": "px",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "Linux x86_64 cloud box, 4 cores, Chromium headless shell 1260",
+            "cpu_or_wall": "n/a",
+            "contention_note": "layout and text numbers, not timings; own runs only on the box",
+            "tolerance": "exact for counts, +-0.5 px for lengths",
+            "load1": 1.93,
+            "thread_factor": 1
+          },
+          "instrumented_symbol": "heatpump-optimizer-card.js:replayHtml",
+          "perturbation": {
+            "change": "--patch legend_swatch (dev/audit/rounds/round13/D4/s3/patches.mjs, in memory)",
+            "expected_direction": "down",
+            "observed_value": "6.0 px in every cell; 0 of 36 over 8 px"
+          },
+          "metric_definition": "max over legend items of label left edge minus painted swatch line right edge, savings_page",
+          "phenomenon_property": "A legend swatch stands beside its label at the declared gap",
+          "seam_rule": "grep -nE 'svg *\\{' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js; grep -nE '<svg width=' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "null_control": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": "6.0 px",
+            "note": "the declared gap, reached once the swatch keeps its own size"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 tests/plan_view.py",
+            "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs"
+          ],
+          "proposed_fix_scope": "A fixed size and flex: none for .replay-leg svg",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+          ],
+          "expected_golden_drift": [
+            "savings_page"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "P9"
+        },
+        {
+          "id": "D4-s3-04",
+          "scope": "D4-s3",
+          "step": "D4.M3",
+          "title": "Receipt reason bars start and end at different x positions, so their lengths cannot be compared",
+          "severity": "low",
+          "claim": "The bars under 'Where the money went' start up to 7.2 px apart in 36 of 36 cells.",
+          "mechanism": "Each .receipt-bar is its own grid with an auto value column, so a wider amount (312.00 against 96.00) shifts that row's track.",
+          "evidence": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "harness_path": "dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": 7.2,
+            "unit": "px",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "Linux x86_64 cloud box, 4 cores, Chromium headless shell 1260",
+            "cpu_or_wall": "n/a",
+            "contention_note": "layout and text numbers, not timings; own runs only on the box",
+            "tolerance": "exact for counts, +-0.5 px for lengths",
+            "load1": 1.93,
+            "thread_factor": 1
+          },
+          "instrumented_symbol": "heatpump-optimizer-card.js:receiptHtml",
+          "perturbation": {
+            "change": "--patch receipt_bars (dev/audit/rounds/round13/D4/s3/patches.mjs, in memory)",
+            "expected_direction": "to_zero",
+            "observed_value": 0.0
+          },
+          "metric_definition": "max minus min of the left edges of .rb-track within one receipt, savings_page",
+          "phenomenon_property": "Bars drawn to one scale share one baseline",
+          "seam_rule": "grep -nE 'grid-template-columns:[^;]*auto' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "null_control": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": "0.0 px",
+            "note": "with one shared value column"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 tests/plan_view.py",
+            "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs"
+          ],
+          "proposed_fix_scope": "One grid for all rows (subgrid) or a fixed value column",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+          ],
+          "expected_golden_drift": [
+            "savings_page"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-copy-style"
+        },
+        {
+          "id": "D4-s3-05",
+          "scope": "D4-s3",
+          "step": "D4.M3",
+          "title": "German receipt sentence lower-cases nouns: 'spot-energie, netzentgelt energie, leistungspreis'",
+          "severity": "low",
+          "claim": "The German sentence naming what the receipt covers writes 4 nouns in lower case that the table above it writes with a capital.",
+          "mechanism": "receiptHtml joins the line names after .toLowerCase(), an English sentence rule that German spelling forbids.",
+          "evidence": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "harness_path": "dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": 4,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "Linux x86_64 cloud box, 4 cores, Chromium headless shell 1260",
+            "cpu_or_wall": "count",
+            "contention_note": "layout and text numbers, not timings; own runs only on the box",
+            "tolerance": "exact for counts, +-0.5 px for lengths",
+            "load1": 1.93,
+            "thread_factor": 1
+          },
+          "instrumented_symbol": "heatpump-optimizer-card.js:receiptHtml",
+          "perturbation": {
+            "change": "--patch receipt_case (dev/audit/rounds/round13/D4/s3/patches.mjs, in memory)",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "distinct capitalised words of the receipt's line names that its covers sentence prints in lower case, de",
+          "phenomenon_property": "A translated label is spliced into a sentence without changing its case",
+          "seam_rule": "grep -n 'L(.*toLowerCase()' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "null_control": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": "3 in en",
+            "note": "lower case is right in English mid-sentence, so the en count is no defect; only de is claimed"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 tests/plan_view.py",
+            "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs"
+          ],
+          "proposed_fix_scope": "Sentence-form strings per language, or no case change",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "N-copy-style"
+        },
+        {
+          "id": "D4-s3-06",
+          "scope": "D4-s3",
+          "step": "D4.M3",
+          "title": "Receipt amounts break away from their unit on a phone: '498.00' / 'SEK' on two lines",
+          "severity": "low",
+          "claim": "At 375 px 20 of 96 receipt amounts put the number and its unit on different lines (sv 6, de 6, fi 8, light and dark together).",
+          "mechanism": "The .num cells of the receipt table may wrap at the space before the unit; the chart tooltip already holds a value and its unit on one line.",
+          "evidence": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "harness_path": "dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": 20,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "Linux x86_64 cloud box, 4 cores, Chromium headless shell 1260",
+            "cpu_or_wall": "count",
+            "contention_note": "layout and text numbers, not timings; own runs only on the box",
+            "tolerance": "exact for counts, +-0.5 px for lengths",
+            "load1": 1.93,
+            "thread_factor": 1
+          },
+          "instrumented_symbol": "heatpump-optimizer-card.js:receiptHtml",
+          "perturbation": {
+            "change": "--patch receipt_nowrap (dev/audit/rounds/round13/D4/s3/patches.mjs, in memory)",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "receipt table cells ending in number plus unit whose unit is painted on another line than the number, savings_page at 375 px",
+          "phenomenon_property": "A value and its unit stay on one line",
+          "seam_rule": "grep -nE 'class=\"num\"' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "null_control": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": "0 at 1280 px",
+            "note": "the same cells with room"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 tests/plan_view.py",
+            "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs"
+          ],
+          "proposed_fix_scope": "white-space: nowrap on .receipt-table .num, with the label column taking the wrap",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "P9"
+        },
+        {
+          "id": "D4-s3-07",
+          "scope": "D4-s3",
+          "step": "D4.M3",
+          "title": "Savings replay chart text grows with the window: axis labels at 21.7 px beside a 13 px caption",
+          "severity": "low",
+          "claim": "At 1280 px the replay chart's smallest text is 21.67 px, larger than the dialog's 18 px title; at 1920 px it is 30.14 px against 22.95 px.",
+          "mechanism": "The svg has a 600-unit viewBox at width 100 % and font-size 11 in user units, with no cap, so text scales with the dialog instead of the type scale. It is the other end of known-open D4-s3-03 (text under the floor), at a seam that entry does not name.",
+          "evidence": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "harness_path": "dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": 21.67,
+            "unit": "px",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "Linux x86_64 cloud box, 4 cores, Chromium headless shell 1260",
+            "cpu_or_wall": "n/a",
+            "contention_note": "layout and text numbers, not timings; own runs only on the box",
+            "tolerance": "exact for counts, +-0.5 px for lengths",
+            "load1": 1.93,
+            "thread_factor": 1
+          },
+          "instrumented_symbol": "heatpump-optimizer-card.js:replayHtml",
+          "perturbation": {
+            "change": "--patch replay_cap (dev/audit/rounds/round13/D4/s3/patches.mjs, in memory)",
+            "expected_direction": "down",
+            "observed_value": 11
+          },
+          "metric_definition": "smallest effective px (font-size x svg scale) of .replay svg text at 1280 px viewport",
+          "phenomenon_property": "Chart text keeps to the card's type scale at every width",
+          "seam_rule": "grep -nE 'font-size=\"1[0-9]\"' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "null_control": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": "10.27 px at 375 px",
+            "note": "the same chart where the svg is drawn near its viewBox size"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 tests/plan_view.py",
+            "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs"
+          ],
+          "proposed_fix_scope": "Size the replay text as the plan chart does (from the drawn width) or cap the svg's width",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+          ],
+          "expected_golden_drift": [
+            "savings_page"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "new"
+        },
+        {
+          "id": "D4-s3-08",
+          "scope": "D4-s3",
+          "step": "D4.M3",
+          "title": "Away return-time field keeps the browser's raw look next to the card's styled time fields",
+          "severity": "low",
+          "claim": "The away strip's date-time field differs from the what-if time field in 4 of 4 properties in dark (background, corner radius, font size, border) and 3 of 4 in light.",
+          "mechanism": "The .away-strip rules style the label and status but not the datetime-local input, so it keeps the inset border, square corners and 13.33 px font of the browser.",
+          "evidence": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "harness_path": "dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": 4,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "Linux x86_64 cloud box, 4 cores, Chromium headless shell 1260",
+            "cpu_or_wall": "count",
+            "contention_note": "layout and text numbers, not timings; own runs only on the box",
+            "tolerance": "exact for counts, +-0.5 px for lengths",
+            "load1": 1.93,
+            "thread_factor": 1
+          },
+          "instrumented_symbol": "heatpump-optimizer-card.js:cardStyles .away-strip",
+          "perturbation": {
+            "change": "--patch away_field (dev/audit/rounds/round13/D4/s3/patches.mjs, in memory)",
+            "expected_direction": "down",
+            "observed_value": "1 of 4 in both themes (border, which the patch leaves)"
+          },
+          "metric_definition": "of background, radius, font size and border, how many differ between the away datetime input and input.wi-day-start, dark theme, color-scheme set",
+          "phenomenon_property": "Inputs of one kind share one style",
+          "seam_rule": "grep -nE 'type=\"?(datetime-local|time)' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "null_control": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": "1 of 4",
+            "note": "after the shared background, radius and font are applied"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 tests/plan_view.py",
+            "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs"
+          ],
+          "proposed_fix_scope": "Put the away input under the time-field rule",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "hygiene",
+          "class_guess": "P9"
+        },
+        {
+          "id": "D4-s3-09",
+          "scope": "D4-s3",
+          "step": "D4.M3",
+          "title": "Percentages are written two ways on the card: '(8%)', '19 %' and '19%'",
+          "severity": "low",
+          "claim": "Each of en, sv and de mixes a spaced and an unspaced percent sign between the headline, the receipt and the savings table.",
+          "mechanism": "receiptHtml appends ' %', the savings table's pct() appends '%', and headline.savings_pct is spaced in five languages and unspaced in en.",
+          "evidence": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "harness_path": "dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": 2,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "Linux x86_64 cloud box, 4 cores, Chromium headless shell 1260",
+            "cpu_or_wall": "count",
+            "contention_note": "layout and text numbers, not timings; own runs only on the box",
+            "tolerance": "exact for counts, +-0.5 px for lengths",
+            "load1": 1.93,
+            "thread_factor": 1
+          },
+          "instrumented_symbol": "heatpump-optimizer-card.js:receiptHtml",
+          "perturbation": {
+            "change": "--patch pct_style (dev/audit/rounds/round13/D4/s3/patches.mjs, in memory)",
+            "expected_direction": "down",
+            "observed_value": "en 1; sv and de stay at 2 through the savings table's pct()"
+          },
+          "metric_definition": "distinct percent styles (spaced, unspaced) in one language over score_open and savings_page",
+          "phenomenon_property": "One language writes a percentage one way",
+          "seam_rule": "grep -nE '\\)\\} ?%`|pct\\}? ?%' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "null_control": {
+            "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs",
+            "value": "1 in en",
+            "note": "with the receipt's own literal changed"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 tests/plan_view.py",
+            "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs"
+          ],
+          "proposed_fix_scope": "One percent helper keyed on the language",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "hygiene",
+          "class_guess": "N-copy-style"
+        },
+        {
+          "id": "D4-s3-10",
+          "scope": "D4-s3",
+          "step": "D4.M3",
+          "title": "card_drift.mjs states picker_open_filtered and draft_dirty_menu_open never open the picker or menu",
+          "severity": "medium",
+          "claim": "Two of the ten checked states of the markup gate never render the element they are named for: 0 .sp-filter and 0 .slot-menu, so picker and slot-menu markup can change without the gate showing it in those states.",
+          "mechanism": "The picker driver looks for a slot that now sits in a folded block and skips silently (`if (hit)`); the menu driver opens the menu on the svg it captured before its own drag, which the drag's re-render has detached.",
+          "evidence": {
+            "command": "HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/drift_reach.mjs",
+            "harness_path": "dev/audit/rounds/round13/D4/s3/drift_reach.mjs",
+            "value": 2,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "Linux x86_64 cloud box, 4 cores, Chromium headless shell 1260",
+            "cpu_or_wall": "count",
+            "contention_note": "layout and text numbers, not timings; own runs only on the box",
+            "tolerance": "exact for counts, +-0.5 px for lengths",
+            "load1": 1.93,
+            "thread_factor": 1
+          },
+          "instrumented_symbol": "tests/card_drift.mjs:STATES",
+          "perturbation": {
+            "change": "--unfold and --live-svg together (each flag alone: 1)",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "checked card_drift states whose rendered tree holds no element of the kind the state exists to show, in the gate's own rig",
+          "phenomenon_property": "A state driver that cannot reach its state fails instead of rendering something else",
+          "seam_rule": "node dev/audit/rounds/round13/D4/s3/drift_reach.mjs",
+          "null_control": {
+            "command": "HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/drift_reach.mjs",
+            "value": "1 or more in the 8 other checked states",
+            "note": "the same selector count where the driver does reach its state"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 tests/plan_view.py",
+            "HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/drift_reach.mjs"
+          ],
+          "proposed_fix_scope": "Open the fold first, reopen on the live svg, and throw where a guarded element is absent",
+          "files": [
+            "tests/card_drift.mjs"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "N-silent-zero"
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "Every series keeps one colour per theme across all states, legend and trace alike",
+          "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/render_grid.mjs --out <rows> && node dev/audit/rounds/round13/D4/s3/grid_summary.mjs <rows>",
+          "value": "0 of 18 theme-series pairs with two colours, 3000 cells"
+        },
+        {
+          "claim": "Headline numbers in one row share font size and baseline within 0.5 px",
+          "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/render_grid.mjs --out <rows> && node dev/audit/rounds/round13/D4/s3/grid_summary.mjs <rows>",
+          "value": "0 of 1476 rows (fine) and 0 of 984 (coarse) misaligned"
+        },
+        {
+          "claim": "Empty states share one type style per theme",
+          "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/render_grid.mjs --out <rows> && node dev/audit/rounds/round13/D4/s3/grid_summary.mjs <rows>",
+          "value": "1 style in light, 1 in dark, over no_plan, no_plan_expanded, savings_empty, setup_not_published, advisor_empty, advisor_page"
+        },
+        {
+          "claim": "No console error or uncaught exception in any state",
+          "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/render_grid.mjs --out <rows> && node dev/audit/rounds/round13/D4/s3/grid_summary.mjs <rows>",
+          "value": "0 of 3000 cells"
+        },
+        {
+          "claim": "No unfilled placeholder, undefined or NaN is printed",
+          "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/render_grid.mjs --out <rows> && node dev/audit/rounds/round13/D4/s3/grid_summary.mjs <rows>",
+          "value": "0 texts in 3000 cells"
+        },
+        {
+          "claim": "HTML text keeps to the type scale",
+          "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/render_grid.mjs --out <rows> && node dev/audit/rounds/round13/D4/s3/grid_summary.mjs <rows>",
+          "value": "6 sizes: 12, 13, 14, 15, 18, 28 px"
+        },
+        {
+          "claim": "Known open D4-s3-03 did not reproduce as worded in these cells: tooltip, picker-note and layout-verdict text is at the 12 px floor, not below it",
+          "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/render_grid.mjs --out <rows> && node dev/audit/rounds/round13/D4/s3/grid_summary.mjs <rows>",
+          "value": "tooltip 12 and 13 px, .sp-note 12 px, .layout-verdict 12 px; smallest HTML text 12 px. SVG text does go below (8 px lane and axis labels)"
+        },
+        {
+          "claim": "English slot and sensor names in translated setup and advisor cells come from the fixtures (harness gap), not the card: topology.py translates these labels before publishing",
+          "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/render_grid.mjs --out <rows> && node dev/audit/rounds/round13/D4/s3/grid_summary.mjs <rows>",
+          "value": "fixture labels only; the fixtures in tests/card_rig.mjs are English"
+        },
+        {
+          "claim": "A dark-theme palette split first seen in whatif_edited was a harness gap: that driver replaces _hass and drops the theme",
+          "command": "NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/render_grid.mjs --out <rows> && node dev/audit/rounds/round13/D4/s3/grid_summary.mjs <rows>",
+          "value": "0 split pairs after the rig keeps theme and language"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D4/s3/render_grid.mjs",
+        "dev/audit/rounds/round13/D4/s3/grid_summary.mjs",
+        "dev/audit/rounds/round13/D4/s3/findings.mjs",
+        "dev/audit/rounds/round13/D4/s3/drift_reach.mjs",
+        "dev/audit/rounds/round13/D4/s3/patches.mjs"
+      ],
+      "leads": [
+        {
+          "owner_seat": "D4-s1",
+          "file": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "symbol": "chart now label",
+          "what": "At 375 px with the window starting at now, the 'now' label is painted over the price trace and beside the top tick label (tooltip_hover, savings-free plan states)"
+        },
+        {
+          "owner_seat": "D4-s1",
+          "file": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "symbol": "expanded dialog head",
+          "what": "At 375 px the dialog's tabs wrap and the close button falls alone onto a third row at the left"
+        }
+      ]
+    }
+  }
+}

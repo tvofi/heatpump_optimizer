@@ -1,0 +1,10 @@
+CELL buffer-cap-rate layout=no_valve resolves_to=['no_valve'] steps=252 rose_above_cap=0.00e+00 rose_when_over=0.00e+00 dragged_down=0.00e+00 K
+CELL buffer-cap-rate layout=single_tank_valve resolves_to=['single_tank_valve'] steps=504 rose_above_cap=0.00e+00 rose_when_over=0.00e+00 dragged_down=0.00e+00 K
+CELL buffer-cap-rate layout=slab_shunt resolves_to=['no_valve', 'single_tank_valve'] steps=504 rose_above_cap=0.00e+00 rose_when_over=0.00e+00 dragged_down=0.00e+00 K
+CELL buffer-cap-rate layout=two_tank_4way resolves_to=['two_tank_4way'] steps=252 rose_above_cap=0.00e+00 rose_when_over=0.00e+00 dragged_down=0.00e+00 K
+CELL buffer-cap-rate layout=valve_upper_direct_slab resolves_to=['valve_upper_direct_slab'] steps=126 rose_above_cap=0.00e+00 rose_when_over=0.00e+00 dragged_down=0.00e+00 K
+RESULT cap_cells=5 count
+RESULT cap_worst=0.000e+00 K
+RESULT thread_factor=1.000
+RESULT load1=1.09
+RESULT swapins=0

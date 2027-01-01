@@ -1,0 +1,35 @@
+UNPROVEN #4799 gate=failure receipts at other heads=0
+UNPROVEN #4801 gate=failure receipts at other heads=0
+UNPROVEN #4807 gate=no gate run at the head finished before the merge receipts at other heads=0
+UNPROVEN #4810 gate=failure receipts at other heads=0
+UNPROVEN #4812 gate=no gate run at the head finished before the merge receipts at other heads=0
+UNPROVEN #4815 gate=no gate run at the head finished before the merge receipts at other heads=0
+UNPROVEN #4816 gate=failure receipts at other heads=0
+UNPROVEN #4819 gate=failure receipts at other heads=0
+UNPROVEN #4822 gate=failure receipts at other heads=0
+UNPROVEN #4843 gate=failure receipts at other heads=4
+UNPROVEN #4877 gate=no gate run at the head finished before the merge receipts at other heads=0
+UNPROVEN #4896 gate=failure receipts at other heads=3
+UNPROVEN #4910 gate=no gate run at the head finished before the merge receipts at other heads=0
+UNPROVEN #4944 gate=failure receipts at other heads=0
+UNPROVEN #4951 gate=failure receipts at other heads=5
+UNPROVEN #4965 gate=failure receipts at other heads=0
+UNPROVEN #5033 gate=failure receipts at other heads=0
+UNNAMED #4801 ['tests / fast (3.14, 1/4)']
+UNNAMED #4842 ['tests / fast (3.14, 3/4)']
+UNNAMED #4857 ['tests / fast (3.14, 3/4)']
+UNNAMED #4896 ['pr-contract / pr-contract']
+UNNAMED #4961 ['tests / fast (3.14, 1/4)']
+UNNAMED #4992 ['validate / validate-hacs']
+UNNAMED #4994 ['tests / fast (3.14, 1/4)']
+UNNAMED #5006 ['pr-contract / pr-contract', 'tests / coverage-ratchet']
+UNNAMED #5022 ['tests / arch-instrument', 'tests / fast (3.14, 3/4)']
+RESULT receipts_read=1251 count
+RESULT receipts_unreadable=0 count
+RESULT ungated=88 count
+RESULT receipt_at_head=71 count
+RESULT receipt_pass=70 count
+RESULT unproven=17 count
+RESULT unproven_no_receipt_at_any_head=14 count
+RESULT unproven_gate_red=12 count
+RESULT unnamed_red=9 count

@@ -1,0 +1,12 @@
+RESULT score_open=1 count of .score-breakdown
+RESULT draft_dirty_menu_open=0 count of .slot-menu
+RESULT whatif_edited=3 count of .wi-win-start
+RESULT layout_editing_dragged=1 count of .layout-undo
+RESULT layout_editing_tidy=1 count of .layout-tidy
+RESULT picker_open_filtered=0 count of .sp-filter
+RESULT tooltip_hover=2 count of .tooltip
+RESULT shared_steps_hover=2 count of .tooltip
+RESULT history_pending=2 count of .hist-note
+RESULT history_unavailable=2 count of .hist-note
+RESULT vacuous_states=2 of 10
+RESULT thread_factor=1 (Node, no BLAS)

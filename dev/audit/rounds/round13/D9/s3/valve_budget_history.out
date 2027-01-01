@@ -1,0 +1,21 @@
+== 3d844990df 2026-10-01 6.7.12
+RESULT ratio[summer/1z/space/valve]=2.32 [2.10..2.60] recorded=1.54 budget=4.62 over=0 kernel_share=0.53 simulate=158976 evals=34
+RESULT load1=2.96
+== 39b77a4679 2026-10-15 7.0.0
+RESULT ratio[summer/1z/space/valve]=1.58 [1.20..2.09] recorded=1.54 budget=4.62 over=0 kernel_share=0.49 simulate=93792 evals=34
+RESULT load1=2.96
+== f04b25a005 2026-11-01 7.1.0
+RESULT ratio[summer/1z/space/valve]=3.26 [2.65..3.89] recorded=1.54 budget=4.62 over=0 kernel_share=0.73 simulate=103680 evals=34
+RESULT load1=2.96
+== ebe83a1b82 2026-11-15 10.0.0
+RESULT ratio[summer/1z/space/valve]=3.12 [2.42..4.31] recorded=1.54 budget=4.62 over=0 kernel_share=0.76 simulate=103680 evals=34
+RESULT load1=2.97
+== 590abfb4ab 2026-12-01 10.1.14
+RESULT ratio[summer/1z/space/valve]=3.03 [2.44..3.61] recorded=1.54 budget=4.62 over=0 kernel_share=0.75 simulate=103680 evals=38
+RESULT load1=2.97
+== 11757d90ea 2026-12-15 10.4.11
+RESULT ratio[summer/1z/space/valve]=3.61 [2.61..4.27] recorded=1.54 budget=4.62 over=0 kernel_share=0.77 simulate=103680 evals=38
+RESULT load1=2.97
+== 9b111749ab 2026-12-31 12.0.0
+RESULT ratio[summer/1z/space/valve]=5.05 [3.30..6.25] recorded=1.54 budget=4.62 over=1 kernel_share=0.82 simulate=103968 evals=30
+RESULT load1=2.97

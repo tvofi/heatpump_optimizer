@@ -1,0 +1,13 @@
+RESULT channels[none]=1 count scenarios=0 family_cpu=1.000 sweep_sum=1.000 median=0.964 factor=1.414 covered=55 over_own_budget=1 fired=scenario_budget
+RESULT channels[all]=4 count scenarios=55 family_cpu=4.087 sweep_sum=4.087 median=4.000 factor=1.414 covered=55 over_own_budget=37 fired=scenario_budget,ceiling,median,sweep_sum
+RESULT channels[tariff]=3 count scenarios=8 family_cpu=4.170 sweep_sum=2.050 median=0.979 factor=1.414 covered=55 over_own_budget=1 fired=scenario_budget,ceiling,sweep_sum
+RESULT channels[pv]=3 count scenarios=8 family_cpu=4.198 sweep_sum=2.005 median=0.982 factor=1.414 covered=55 over_own_budget=3 fired=scenario_budget,ceiling,sweep_sum
+RESULT channels[cycle]=3 count scenarios=8 family_cpu=4.192 sweep_sum=2.118 median=0.982 factor=1.414 covered=55 over_own_budget=3 fired=scenario_budget,ceiling,sweep_sum
+RESULT channels[valve_or_hybrid]=2 count scenarios=4 family_cpu=4.220 sweep_sum=1.271 median=0.979 factor=1.414 covered=55 over_own_budget=4 fired=scenario_budget,ceiling
+RESULT channels[building]=1 count scenarios=6 family_cpu=3.857 sweep_sum=1.191 median=0.983 factor=1.414 covered=55 over_own_budget=7 fired=scenario_budget
+RESULT channels[one_zone]=3 count scenarios=24 family_cpu=3.948 sweep_sum=1.689 median=1.136 factor=1.414 covered=55 over_own_budget=23 fired=scenario_budget,ceiling,sweep_sum
+RESULT channels[two_zone]=4 count scenarios=31 family_cpu=4.129 sweep_sum=3.398 median=3.185 factor=1.414 covered=55 over_own_budget=15 fired=scenario_budget,ceiling,median,sweep_sum
+RESULT production_calls_ratio[shoulder/tariff]=0.9998 ratio
+RESULT thread_factor=1.0000
+RESULT load1=4.11
+RESULT swapins=0 count

@@ -1,0 +1,43 @@
+NO-VERDICT #4801 +2024-11 6f merged_by=tvofi approvals=['tvofi'] 'evaluation r12: E12-COVERAGE, E12-D12, E12-D16 non-gating (owner rulin'
+    merged 2026-12-22T01:34:47Z; newest review ref before it: ('2026-12-21T19:03:46Z', 'refs/tags/archive/probe/rev-4801-7dc8f797', 'Fix review: blocked 7dc8f797e4e4d762d6ab10bac4451280bdf85331 contract-gap: dev/audit/yardstick/round12/EVALUATION.json leaves reviewer=null and review=null so check_scopes.py --round 12 exits 1 with 2 gaps (all other Round 1 findings resolved and verified; nex')
+NO-VERDICT #4858 +2364-329 22f merged_by=tvofi approvals=[] 'R12-SEAM-structure-counters: the structure counters see every spelling'
+    merged 2026-12-25T01:20:18Z; newest review ref before it: ('2026-12-24T10:55:59Z', 'refs/tags/archive/probe/pre-4858-2395affa-local', '\n\n\nFix review: merge 2395affaddb8cf5e0e42aa5e6b2df4327cdc23f1')
+NO-VERDICT #4871 +636-369 37f merged_by=None approvals=[] 'R12-SEAM-solver-objective: the solver prices the maximum temperature a'
+    merged 2026-12-29T19:31:37Z; newest review ref before it: ('2026-12-24T09:05:27Z', 'refs/tags/archive/probe/pre-4871-pins-00adb22c-local', '\n\n\nFix review: merge 00adb22ce8979fcbc45216b13846088acdfbb644')
+NO-VERDICT #4909 +7442-1044 393f merged_by=None approvals=[] 'R12-EVAL-regret-installs: debug bundles carry the issued forecasts of '
+    merged 2026-12-24T18:18:28Z; newest review ref before it: ('2026-12-24T10:53:37Z', 'refs/tags/archive/probe/pre-4909-30cde02f-local', '\n\n\nFix review: merge 30cde02f13c369a2010beb66088bdfcd19b420cf')
+NO-VERDICT #4910 +7978-1070 367f merged_by=tvofi approvals=[] "R12-NZONE-SCHEMA: the zone schema's refusals reach setup, and a refuse"
+    merged 2026-12-25T01:20:18Z; newest review ref before it: ('2026-12-24T10:55:47Z', 'refs/tags/archive/probe/pre-4910-875864e0-local', '\n\n\nFix review: merge 875864e07b5c0677edc5093e63c0974261220ee1')
+NO-VERDICT #4912 +243-174 12f merged_by=tvofi approvals=[] 'R12-TEXT-act-wrong-first: correct the texts that make a user act on a '
+    merged 2026-12-25T01:20:18Z; newest review ref before it: ('2026-12-24T10:29:23Z', 'refs/tags/archive/probe/pre-4912-2e6ed20c-local', '\n\n\nFix review: merge 2e6ed20c19aa975a11d6fae6629a05d16b5db677')
+NO-VERDICT #4951 +5456-2509 453f merged_by=tvofi approvals=['tvofi'] 'feat(r12): Batch H — emitter conductance P1, simplify P04/P05/P17, cla'
+    merged 2026-12-29T20:26:45Z; newest review ref before it: ('2026-12-28T22:47:24Z', 'refs/tags/archive/probe/rev-4951-r6-ac628d3e', '\n\nFix review: merge 20a4e5807b26aacdbe84e02dd8e2031420b1996e')
+NO-VERDICT #4954 +7205-5696 471f merged_by=tvofi approvals=['tvofi'] 'ci(r12): tools batch 3 — install-replay, finder-pairs, setup-tests P1,'
+    merged 2026-12-27T17:17:54Z; newest review ref before it: None
+NO-VERDICT #4957 +234-242 9f merged_by=tvofi approvals=['tvofi'] 'docs(r12): clean comments and docstrings on 8 disjoint production modu'
+    merged 2026-12-27T17:04:06Z; newest review ref before it: None
+NO-VERDICT #4959 +344-8 4f merged_by=tvofi approvals=['tvofi'] 'test(r12): tag all 992 plant_cells with regime, validity, and capabili'
+    merged 2026-12-27T21:06:42Z; newest review ref before it: ('2026-12-27T17:11:01Z', 'refs/tags/archive/probe/rev-4959-8da15234', '\n\nFix review: blocked 439542f59836fbd61b749c3c1d168c6224c4d02d mutation-vacuous: M39_unknown_layout_defaults_true, M40_room_refusals_reverse, M41_room_refusals_first_only, M42_dhw_jacket_ignore_combi, M43_cooling_ignore_no_cooling_circuit, M44_main_classificat')
+NO-VERDICT #4965 +663-383 23f merged_by=tvofi approvals=['tvofi'] 'docs(r12): Batch 8 — R12-TEXT-product-strings + R12-TEXT-docs-setup'
+    merged 2026-12-28T03:35:17Z; newest review ref before it: ('2026-12-27T17:10:52Z', 'refs/tags/archive/probe/rev-4965-07fabdfe', '\n\n\nFix review: blocked 40e45671a7a39ff10eaee96ea52c24385e548681 class-open: docs/configuration.md:274,473,1406 carry the exact stale claims banned in strings.json/translations by this PR (20 or more, Priced the same way relocated onto line 473, and 0.17 for a ')
+NO-VERDICT #4968 +411-400 45f merged_by=tvofi approvals=['tvofi'] 'docs(r12): Docs & Text Batch 9 — card/test comments, mechanics docs, a'
+    merged 2026-12-28T00:28:53Z; newest review ref before it: None
+NO-VERDICT #4971 +235-85 22f merged_by=tvofi approvals=['tvofi'] 'feat(r12): Batch N — owner learned edits and simplify P16'
+    merged 2026-12-28T05:44:45Z; newest review ref before it: None
+NO-VERDICT #4973 +678-497 4f merged_by=tvofi approvals=['tvofi'] 'feat(r12): card modules — R12-OWNER-CARD-MODULES'
+    merged 2026-12-28T00:19:08Z; newest review ref before it: None
+NO-VERDICT #4974 +381-400 63f merged_by=tvofi approvals=['tvofi'] 'docs(r12): developer docs pass — R12-TEXT-dev-docs'
+    merged 2026-12-28T00:14:45Z; newest review ref before it: None
+NO-VERDICT #4977 +16162-191 28f merged_by=tvofi approvals=['tvofi'] 'feat(r12): Batch O — stateless docs P2 moves, P09 shortfall simplify, '
+    merged 2026-12-28T07:13:58Z; newest review ref before it: None
+LAST-BLOCKED [4809]
+NO-APPROVAL [4842, 4857, 4858, 4871, 4909, 4910, 4912]
+RESULT merged_prs=213 count
+RESULT exempt=39 count
+RESULT no_verdict=16 count
+RESULT ref_blocked=3 count
+RESULT ref_merge=6 count
+RESULT ref_none=7 count
+RESULT last_blocked=1 count
+RESULT no_approval=7 count
+RESULT approval_not_at_head=9 count

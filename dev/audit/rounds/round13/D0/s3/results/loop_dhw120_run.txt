@@ -1,0 +1,7 @@
+RESULT loops=32 count
+RESULT realised_gain_prod=0.0000 SEK over 32 loops
+RESULT realised_gain_moved=2.1212 SEK over 32 loops
+RESULT realised_prod=415.5853 SEK
+RESULT thread_factor=1.000 ratio
+RESULT load1=7.48 load
+RESULT swapins=0 count

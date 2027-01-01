@@ -1,0 +1,7 @@
+RESULT fuzz_steps=4640 count
+RESULT fuzz_energy_residual_max=9.846e-12 kWh  (coil:{'two': True, 'dhw': True, 'valve': 'manual', 'wood': True, 'joined': True, 'dhw_wood_coil_enabled': True, 'buffer_tank_volume': 35.0})
+RESULT fuzz_monotone_total_worst=-9.164e-06 kWh  (coil:{'two': True, 'dhw': True, 'valve': 'manual', 'wood': True, 'joined': False, 'dhw_wood_coil_enabled': True, 'buffer_tank_volume': 35.0}:space below=0.0 sp=1.15 dw=1.73 st={'node0': 16.4, 'node1': 22.7, 'node2': 23.7, 'buffer': 61.1, 'dhw': 41.9, 'wood': 26.6} d={'node0': 0.0, 'node1': 0.0, 'node2': 0.0, 'buffer': 0.0, 'dhw': 0.0, 'wood': -3e-05})
+RESULT fuzz_monotone_total_worst_partload=-1.740e-02 kWh
+RESULT thread_factor=1.000
+RESULT load1=1.09
+RESULT swapins=0

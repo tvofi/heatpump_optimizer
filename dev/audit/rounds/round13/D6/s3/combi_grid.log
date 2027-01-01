@@ -1,0 +1,30 @@
+pump 3.0 kW, loss 0.2, charge_below 0.0, effectiveness 0.6: hottest water, coolest room cold (70.0, 12.4) mild (70.0, 19.6)
+pump 3.0 kW, loss 0.2, charge_below 0.0, effectiveness 0.85: hottest water, coolest room cold (60.0, 12.7) mild (60.0, 19.6)
+pump 3.0 kW, loss 0.2, charge_below 0.6, effectiveness 0.6: hottest water, coolest room cold (70.0, 12.3) mild (70.0, 19.9)
+pump 3.0 kW, loss 0.2, charge_below 0.6, effectiveness 0.85: hottest water, coolest room cold (60.0, 12.6) mild (60.0, 19.8)
+pump 3.0 kW, loss 0.3, charge_below 0.0, effectiveness 0.6: hottest water, coolest room cold (70.0, 7.5) mild (70.0, 19.5)
+pump 3.0 kW, loss 0.3, charge_below 0.0, effectiveness 0.85: hottest water, coolest room cold (60.0, 7.8) mild (60.0, 19.5)
+pump 3.0 kW, loss 0.3, charge_below 0.6, effectiveness 0.6: hottest water, coolest room cold (70.0, 7.4) mild (70.0, 19.7)
+pump 3.0 kW, loss 0.3, charge_below 0.6, effectiveness 0.85: hottest water, coolest room cold (60.0, 7.7) mild (60.0, 19.6)
+pump 4.5 kW, loss 0.2, charge_below 0.0, effectiveness 0.6: hottest water, coolest room cold (70.0, 14.1) mild (70.0, 19.6)
+pump 4.5 kW, loss 0.2, charge_below 0.0, effectiveness 0.85: hottest water, coolest room cold (60.0, 14.4) mild (60.0, 19.6)
+pump 4.5 kW, loss 0.2, charge_below 0.6, effectiveness 0.6: hottest water, coolest room cold (70.0, 14.0) mild (70.0, 19.9)
+pump 4.5 kW, loss 0.2, charge_below 0.6, effectiveness 0.85: hottest water, coolest room cold (60.0, 14.4) mild (60.0, 19.8)
+pump 4.5 kW, loss 0.3, charge_below 0.0, effectiveness 0.6: hottest water, coolest room cold (70.0, 9.1) mild (70.0, 19.4)
+pump 4.5 kW, loss 0.3, charge_below 0.0, effectiveness 0.85: hottest water, coolest room cold (60.0, 9.4) mild (60.0, 19.4)
+pump 4.5 kW, loss 0.3, charge_below 0.6, effectiveness 0.6: hottest water, coolest room cold (70.0, 9.0) mild (70.0, 19.6)
+pump 4.5 kW, loss 0.3, charge_below 0.6, effectiveness 0.85: hottest water, coolest room cold (60.0, 9.3) mild (60.0, 19.5)
+pump 6.0 kW, loss 0.2, charge_below 0.0, effectiveness 0.6: hottest water, coolest room cold (70.0, 15.8) mild (70.0, 19.6)
+pump 6.0 kW, loss 0.2, charge_below 0.0, effectiveness 0.85: hottest water, coolest room cold (60.0, 16.2) mild (60.0, 19.6)
+pump 6.0 kW, loss 0.2, charge_below 0.6, effectiveness 0.6: hottest water, coolest room cold (70.0, 15.7) mild (70.0, 19.9)
+pump 6.0 kW, loss 0.2, charge_below 0.6, effectiveness 0.85: hottest water, coolest room cold (60.0, 16.1) mild (60.0, 19.8)
+pump 6.0 kW, loss 0.3, charge_below 0.0, effectiveness 0.6: hottest water, coolest room cold (70.0, 10.7) mild (70.0, 19.4)
+pump 6.0 kW, loss 0.3, charge_below 0.0, effectiveness 0.85: hottest water, coolest room cold (60.0, 11.0) mild (60.0, 19.4)
+pump 6.0 kW, loss 0.3, charge_below 0.6, effectiveness 0.6: hottest water, coolest room cold (70.0, 10.6) mild (70.0, 19.6)
+pump 6.0 kW, loss 0.3, charge_below 0.6, effectiveness 0.85: hottest water, coolest room cold (60.0, 10.9) mild (60.0, 19.5)
+RESULT cold_fails_mild_completes=0 of 24 cells
+RESULT load1=3.87 load
+
+real	0m47.833s
+user	0m0.616s
+sys	0m0.048s

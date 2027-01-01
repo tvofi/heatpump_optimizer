@@ -1,0 +1,15 @@
+SEAM entry_tasks.py:109 EntryTasks.end_soon async_create_task untracked
+SEAM entry_tasks.py:53 EntryTasks.spawn async_create_task untracked
+OWNED __init__.py:363 async_setup_entry async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED away.py:252 _watch._changed async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED coordinator.py:2807 HeatPumpOptimizerCoordinator.__init__ async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED coordinator.py:3889 HeatPumpOptimizerCoordinator._async_update_data async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED coordinator.py:4540 HeatPumpOptimizerCoordinator._tibber_start_reauth async_start_reauth -- Home Assistant's config-entry manager, which it only asks
+OWNED debugger.py:1084 async_setup_debugger async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED entity.py:486 off_the_action async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED entry_tasks.py:51 EntryTasks.spawn async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED notifier.py:334 async_setup_notifier async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED off_restore.py:650 _watch_hold._changed async_create_task -- the config entry, whose unload cancels or awaits it
+OWNED services.py:736 handle_set_boost async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED setup_history.py:346 schedule.run async_create_background_task -- the config entry, whose unload cancels or awaits it
+RESULT seams=2 owned=12

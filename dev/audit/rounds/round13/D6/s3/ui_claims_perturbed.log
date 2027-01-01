@@ -1,0 +1,47 @@
+ok    en.json [room_source:refusal] "Choose at least one sensor or switch for this room heat source" -- stove with a power sensor chosen: {}; with a surface sensor: {}
+FALSE en.json [price_tiles:take] "After each scheduled optimization, price one what-if tile" -- 8 of 12 half-hourly optimizations priced a tile
+FALSE en.json [hybrid_source:_freeze_reason] "Frozen: saved mode cannot be modelled on this layout while the switch is on and the source" -- the same text while availability is ['manual', 'stale', 'unknown']
+FALSE en.json [presets:derive] "heavy floors are counted under slab_thermal_mass instead" -- one-zone radiator house, 100 m2: {'timber_slab': (7.5, 0.2), 'masonry': (12.5, 0.2)} kWh/K as (house, slab)
+FALSE en.json [thermal_model:_holiday_dhw_windows] "Same grammar as the ordinary windows." -- ordinary field Mon [(6.0, 8.5)] Sun [(8.0, 9.5)]; holiday field [(6.0, 9.5)] on every day
+FALSE en.json [assistant:_sanitize_reason] "Home Assistant sends the text shown here and the description you type to the AI Task entit" -- 599 characters typed, 200 sent
+FALSE en.json [tank_memory:tank_levels] "unless the buffer is a combi tank whose hot water probe reads" -- combi store, hot-water probe 50 C, no buffer probe: heat-pump side [None, None]
+FALSE en.json [tank_memory:tank_levels] "a fire earns no credit unless a combi tank's hot water probe reads" -- combi store, hot-water probe 50 C, no buffer probe: heat-pump side [None, None]
+FALSE en.json [thermal_model:duty_cycle_realizable] "a power switch plus a setpoint and no frequency entity counts as on/off, anything else as " -- power switch with no set-point: modulating=False; nothing mapped: modulating=True
+FALSE en.json [setup_check:outlet_limit] "its hottest water is then {value} each time" -- raised with 55.0 C though 8 of 12 runs ended at 45 C
+FALSE en.json [setup_check:same_sensor] "One sensor is chosen for two different waters" -- raised for roles [('indoor', 'outdoor')]: room air and outdoor air
+FALSE en.json [modbus_prefill:infer] "only while that schedule has a day set" -- day bits 0xfe; register 1 (no day bit) suggests '06:00-08:00', register 0 None
+FALSE en.json [modbus_prefill:infer] "not from a reading of your unit - so check them." -- entity reads 48.0 / 52.0, suggestion [48.0, 52.0]
+FALSE en.json [config_flow:_MENU_NODES] "under House and heating system, to modulating" -- no page among 40 menu nodes, and no label, has that name
+ok    en.json [price_model:prices_from_entity_attributes] "the price entity publishes no today/tomorrow series." -- raw_today published with one implausible row: []
+ok    price_model.py [price_model:prices_from_entity_attributes] "Price entity published no today/tomorrow series" -- raw_today published with one implausible row: []
+ok    optimizer.py [optimizer:_tighten_buffer_caps] "Buffer cap tightened %d step(s); re-solving" -- log says 1 tightened, 1 lowered
+FALSE en.json [coordinator:_confidence_margins] "the comfort floor rises by exactly that expected error" -- expected error 0.6 C, trust 0.5, floor rise 0.300 C
+FALSE en.json [draw_range:solve_band] "Configured: the measured maximum agrees with it" -- configured 4 kW; reason by measured maximum: {3.0: 'measured_below_configured', 4.0: 'not_below_configured', 8.0: 'not_below_configured'}
+Could not turn_on the disinfection switch switch.d: refused
+FALSE en.json [disinfection:DisinfectionSwitch.turn_on] "The write is retried on every update" -- 2 writes in 10 updates of one cycle
+The anti-legionella cycle has been due for 1 day(s) but the heat pump's mode makes no hot water, so it cannot be planned
+The anti-legionella cycle has been due for 2 day(s) but the heat pump's mode makes no hot water, so it cannot be planned
+The anti-legionella cycle has been due for 3 day(s) but the heat pump's mode makes no hot water, so it cannot be planned
+FALSE en.json [legionella:LegionellaGuard.check_mode_block] "The anti-legionella cycle was due {overdue_days} day(s) ago" -- hours overdue -> days stated: {1.0: 1, 25.0: 2, 49.0: 3}
+FALSE en.json [dhw_charges:place_legionella_step] "no cycle is planned until one opens" -- longest free run one 15-min step: cycle placed at step 92
+FALSE en.json [thermal_learning:ThermalLearning.async_learn_buffer] "the integration learns how fast the buffer tank loses heat instead of relying on the confi" -- folds of one quiet hour by valve mode: {'none': 1, 'manual': 0}
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Learned loss ratio of attic reset to the configuration: reset on request
+FALSE en.json [thermal_learning:ThermalLearning.async_reset] "Only these two are reset:" -- loss ratios reset: ['lower floor', 'attic']
+FALSE en.json [pump_arbiter / thermal_model:curve_flow_temp] "On its own the learned offset is recorded only." -- supply curve at -5 C with offset 0 / 4 K, pricing off: [24.34285714285714, 28.34285714285714]; written through pump_arbiter._flow_target
+FALSE en.json [settings_index:index] "Find a setting searches every page." -- 233 settings listed over 23 of 31 pages; of the zones page: 0
+FALSE en.json [settings_index:index] "Every setting on the settings pages and its current value" -- 233 settings listed over 23 of 31 pages; of the zones page: 0
+FALSE en.json [coordinator:_run_in_process] "gave no answer within {minutes} minutes and was restarted" -- ProcessWorkerTimeout: starts 1 (the job's own), kills 1, worker running afterwards: False
+FALSE en.json [thermal_model:InstallCapability.cop_measured] "Off, hot-water runs record no measured COP." -- COP sensor covering hot water, this switch off: hot-water run measured=True (24 of 432 installs, capability_grid.py)
+FALSE en.json [fault_hold:gate] "The heat pump reports a fault; the plan is suspended" -- while the hold stands the plan's switch-on passes (True), only its switch-off is withheld (None); en.json's fault_hold text: the plan keeps being made
+FALSE platform_antigravity.md [agy_sync_from_claude:compute_targets] "AUTO-GENERATED from {ref}:dev/governance/roles/orchestrator.md." -- SKILL.md changes with orchestrator.md: False; with the platform file's section: True
+ok    platform_antigravity.md [agy_sync_from_claude:compute_targets] "Hand-written, and the only place they are." -- Antigravity text generated with the platform file's sections emptied: {}
+RESULT false_en_json=26 sentences
+RESULT false_price_model_py=0 sentences
+RESULT false_optimizer_py=0 sentences
+RESULT false_platform_antigravity_md=1 sentences
+RESULT errors=0 checks
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.29 load
+RESULT swapins=0 pages
