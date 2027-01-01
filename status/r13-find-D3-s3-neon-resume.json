@@ -1,7 +1,7 @@
 {
   "id": "r13-find-D3-s3-neon-resume",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-6",
-  "updated_at": "2027-01-01T01:54:23Z",
-  "note": "dispatched on cloud-6"
+  "updated_at": "2027-01-01T01:55:19Z",
+  "note": "5fb24fc0f24591b655dfb9e1861d84f1e2365f8e - blocked: baseline db136948690ed39a225b2d6b7c8ac8e07108c86c is a report-only orphan tree (no source); remaining sites and M3-M5 cells undefined; status report only, no new coverage; re-enqueue with full-source baseline and explicit cell list"
 }
