@@ -50,6 +50,19 @@ VALVE = {"no valve": {}, "valve watched": {"mixing_valve_mode": "observe", "mixi
 BUFFER = {"no buffer": {}, "buffer": {"buffer_tank_volume": 500.0}}
 
 
+def repo_root(start):
+    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
+    from pathlib import Path
+    here = Path(start).resolve()
+    if here.is_file():
+        here = here.parent
+    marker = Path("custom_components") / "heatpump_optimizer" / "manifest.json"
+    for cand in (here, *here.parents):
+        if (cand / marker).is_file():
+            return cand
+    raise RuntimeError(f"no repository root above {start}")
+
+
 def houses():
     return [(", ".join(names), {k: v for axis, name in zip((ZONES, WATER, VALVE, BUFFER), names) for k, v in axis[name].items()})
             for names in itertools.product(ZONES, WATER, VALVE, BUFFER)]
@@ -117,7 +130,7 @@ def taken(tree, nudge=0.0, parts=2):
 def main():
     ask = argparse.ArgumentParser()
     ask.add_argument("--before")
-    ask.add_argument("--after", default=str(HERE.parents[3]))
+    ask.add_argument("--after", default=str(repo_root(HERE)))
     ask.add_argument("--part")
     ask.add_argument("--nudge", type=float, default=0.0)
     args = ask.parse_args()
