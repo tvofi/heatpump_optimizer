@@ -443,12 +443,12 @@ def next_trial(nxt: str, tags: list[str]) -> tuple[str | None, str | None]:
     return f"{nxt}-beta.{top[3] + 1 if target == top[:3] else 1}", None
 
 
-def trial_window_start(last_tag: str | None, tags: list[str]) -> str | None:
+def trial_window_start(last_tag: str, tags: list[str]) -> str:
     """Where a trial's notes start: the newest trial above the last stamp, or that
     stamp. HACS shows the notes of every version between the installed one and the
     offered one, so each trial names only what is new in it. A trial's parent is on
     main, so `<trial>..HEAD` is main's own line since it."""
-    floor = version_tuple(last_tag) if last_tag else (0, 0, 0)
+    floor = version_tuple(last_tag)
     trials = [t for t in tags if trial_tuple(t) and trial_tuple(t)[:3] > floor]
     return max(trials, key=trial_tuple, default=last_tag)
 
@@ -1229,6 +1229,15 @@ def _stamp_run_rows(check) -> None:
               doubles={"last_stamped_tag": lambda tags, at: None})
         trial("manifest behind VERSION", 6, "is not VERSION 1.2.3",
               change=lambda: (commit(manifest, '{"version": "0.0.1"}\n')(), trial_notes_for(1)))
+        def origin_ahead():
+            ahead = git("commit-tree", f"{base}^{{tree}}", "-p", base, "-m", "elsewhere").strip()
+            git("push", "-q", "origin", f"{ahead}:main")
+            git("update-ref", "refs/remotes/origin/main", base)
+        trial("a main that moved since the last fetch", 1, "is not origin/main", change=origin_ahead)
+        trial("a host path in the notes, read by the guard itself", "content", "host-path",
+              doubles={"push_via": lambda *a: 1 / 0},
+              change=lambda: trial_notes_for(1, "- work (#7), in " + "/".join(("", "Users", "exampleuser", "y"))),
+              **pushing)
         trial("held content", "content", "a host or a credential",
               doubles={"content_held": lambda c: ["h"], "push_via": lambda *a: 1 / 0}, **pushing)
         trial("a rejected push", "trial", "none was made here: rejected",
