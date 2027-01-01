@@ -1,0 +1,3 @@
+sent	head	id	kind	finding	settled_by	how_checked
+23:07Z	126d8ddf55d3	L1	blocking	buffer with a live air sensor: the mark is a height above a past room; outdoor air 5+-5 C, 0.1 C probe, 30 min: learned loss 2.05 x true (main 0.82)		
+23:07Z	126d8ddf55d3	L2	blocking	hot water at a 10-minute interval, 0.1 C probe: a span under 0.25 h is dropped but moves the mark; learned 0.56-0.77 x true (main learns nothing there)		
