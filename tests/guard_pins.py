@@ -15148,8 +15148,8 @@ def _brc_last12_pins() -> dict[str, bool]:
 
     # 5. valve_store:844 CMP_BOUND (ua + k_slab == 0.0 preserves initial slab temp)
     st_vs = zg.with_zone_temperatures(p_k0, st0, np.array([20.0, 20.0]), np.array([25.0, 22.0]))
-    _, slab_vs = vs._nzone_steady(m_k0, st_vs, np.array([0.1, 0.1]), 0.0, 0.0, np.array([0.0, 0.0]), np.array([30.0, 30.0]), 0.0)
-    out["valve_store:844 zero denom keeps slab"] = bool(np.isfinite(slab_vs[0]) and abs(float(slab_vs[0]) - 25.0) < 1e-9)
+    air_vs, slab_vs = vs._nzone_steady(m_k0, st_vs, np.array([0.1, 0.1]), 0.0, 0.0, np.array([0.0, 0.0]), np.array([30.0, 30.0]), 0.0)
+    out["valve_store:844 zero denom keeps slab"] = bool(np.isfinite(air_vs).all() and np.isfinite(slab_vs[0]) and abs(float(slab_vs[0]) - 25.0) < 1e-9)
 
     # 6. zone_physics:295 CLAMP_DROP x3 (wood tank max temp clamp)
     circ_w = NS(c_buf=0.5, c_wood=0.5)

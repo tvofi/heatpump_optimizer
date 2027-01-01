@@ -824,14 +824,26 @@ def two_tank_rates(
     )
 
 
-def _zone_balance(zones: ZoneArrays, zone_loss_kw_k: np.ndarray, ua: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """The groups' steady heat balance with every circuit at one flow temperature:
-    ``(matrix, series)``, kW/K. ``matrix`` times the groups' air temperatures is
-    ``zone_loss_kw_k`` times the outdoor one, plus ``series`` times the flow, plus
-    the free heat. ``series`` is each circuit's conductance from flow to air,
-    through its slab where it has one. ``zone_loss_kw_k`` is ``[..., K]``."""
-    series = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0)), ua)
-    own = zone_loss_kw_k + series + zones.conductance.sum(axis=1)
+def _circuit_places(p: ThermalParameters, zones: ZoneArrays) -> tuple[np.ndarray, np.ndarray]:
+    """``(zone, on_slab)``, ``[C]``: the zone each circuit heats, and whether it heats the slab there or the air.
+    A zone group has one circuit, a floor one for each emitter it lists."""
+    if p.nzone_active:
+        return np.arange(len(zones.c_air)), zones.is_slab
+    circuits = house_emitters(p).circuits
+    return np.array([c.zone for c in circuits]), np.array([c.slab is not None for c in circuits])
+
+
+def _zone_balance(
+    zones: ZoneArrays, zone_loss_kw_k: np.ndarray, ua: np.ndarray, places: tuple[np.ndarray, np.ndarray],
+) -> tuple[np.ndarray, np.ndarray]:
+    """The zones' steady heat balance: ``(matrix, series)``, kW/K. ``matrix`` times the
+    air temperatures is ``zone_loss_kw_k`` (``[..., K]``) times the outdoor one, plus each
+    circuit's ``series`` times its flow, summed by zone, plus the free heat. ``series`` ``[C]`` is a
+    circuit's conductance from flow to air, through the slab it shares where it heats one."""
+    (zone, on_slab), count = places, len(zones.c_air)
+    k_slab, into_slab = zones.k_slab[zone], np.bincount(zone, np.where(on_slab, ua, 0.0), count)[zone]
+    series = np.where(on_slab, np.divide(ua * k_slab, into_slab + k_slab, out=np.zeros_like(ua), where=on_slab & (k_slab > 0.0)), ua)
+    own = zone_loss_kw_k + np.bincount(zone, series, count) + zones.conductance.sum(axis=1)
     return own[..., None] * np.eye(own.shape[-1]) - zones.conductance, series
 
 
@@ -977,19 +989,21 @@ def _nzone_steady(
     model: "ThermalModel", state: ThermalState, zone_loss_kw_k: np.ndarray, outdoor_temp: float, solar_radiation: float,
     ua: np.ndarray, water: np.ndarray, fed_kw: Any = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """The groups' air and slab where they settle with a circuit of ``ua`` to
-    ``water`` each and ``fed_kw`` straight into its emitter."""
+    """The zones' air and slab where they settle with circuits of ``ua`` to
+    ``water`` (``[C]``) and ``fed_kw`` straight into each zone's emitters."""
     p = model.params
     zones = zone_arrays(p.zones)
-    matrix, series = _zone_balance(zones, zone_loss_kw_k, ua)
-    air = np.linalg.solve(matrix, zone_loss_kw_k * outdoor_temp + series * water
+    zone, on_slab = places = _circuit_places(p, zones)
+    matrix, series = _zone_balance(zones, zone_loss_kw_k, ua, places)
+    air = np.linalg.solve(matrix, zone_loss_kw_k * outdoor_temp + np.bincount(zone, series * water, len(zones.c_air))
                           + zones.solar_share * model.compute_solar_gain(solar_radiation)
                           + zones.area_share * p.internal_gains + fed_kw)
     fed_slab = fed_kw
     if not p.nzone_active and not (h := house_emitters(p)).alone:
         fed_slab = fed_kw * np.array([1.0 - a / kw if kw else 1.0 for kw, a in zip(*zone_heat(h, [c.share for c in h.circuits]))])
-    slab = np.divide(ua * water + zones.k_slab * air + fed_slab, ua + zones.k_slab,
-                     out=zone_temperatures(p, state)[1], where=zones.is_slab & (ua + zones.k_slab > 0.0))
+    slab_ua, slab_kw = (np.bincount(zone, np.where(on_slab, each, 0.0), len(zones.c_air)) for each in (ua, ua * water))
+    slab = np.divide(slab_kw + zones.k_slab * air + fed_slab, slab_ua + zones.k_slab,
+                     out=zone_temperatures(p, state)[1], where=zones.is_slab & (slab_ua + zones.k_slab > 0.0))
     return air, slab
 
 
@@ -997,22 +1011,23 @@ def _settled_groups(
     model: "ThermalModel", state: ThermalState, weather0: tuple[float, float, float, float],
     circuits: list[DrawingCircuit] | None, level: float,
 ) -> tuple[ThermalState, float]:
-    """``settled_floors``' steady state of the zone groups at ``level``, and the
+    """``settled_floors``' steady state of the zones at ``level``, and the
     heat their emitters get: a tank there behind ``circuits``, or that many kW shared out.
-    A circuit its group is warmer than draws nothing; each pass shuts or opens at least one."""
+    A circuit its room or slab is warmer than draws nothing; each pass shuts or opens at least one."""
     outdoor, wind, rain, solar = weather0
     zones = zone_arrays(model.params.zones)
+    zone, on_slab = _circuit_places(model.params, zones)
     steady = partial(_nzone_steady, model, state, zone_loss(model, [wind], [rain])[0], outdoor, solar)
     if circuits is None:
-        return with_zone_temperatures(model.params, state, *steady(
-            np.zeros(len(zones.c_air)), np.zeros(len(zones.c_air)), zones.emitter_share * level)), level
+        none = np.zeros(len(zone))
+        return with_zone_temperatures(model.params, state, *steady(none, none, zones.emitter_share * level)), level
     ua, water = np.array([c.ua for c in circuits]), np.array([min(level, c.top_c) for c in circuits])
     open_ua, air, slab = ua, *steady(ua, water)
     for _ in range(len(circuits) + (40 if any(c.bend for c in circuits) else 0)):
-        node = zones.node(air, slab)
+        node = np.where(on_slab, slab[zone], air[zone])
         open_ua = np.where(water > node, [bent(u, max(w - n, 0.1), c.bend) for u, w, n, c in zip(ua, water, node, circuits)], 0.0)
         air, slab = steady(open_ua, water)
-    return with_zone_temperatures(model.params, state, air, slab), float(np.sum(open_ua * (water - zones.node(air, slab))))
+    return with_zone_temperatures(model.params, state, air, slab), float(np.sum(open_ua * (water - np.where(on_slab, slab[zone], air[zone]))))
 
 
 def _nzone_top_equilibrium(
@@ -1024,7 +1039,7 @@ def _nzone_top_equilibrium(
     p = model.params
     zones = zone_arrays(p.zones)
     top = np.minimum([circuit.top_c for circuit in circuits], p.buffer_charge_max_c)
-    specs = [(i, bool(zones.is_slab[i])) for i in range(len(zones.c_air))] if p.nzone_active else [(c.zone, c.slab is not None) for c in house_emitters(p).circuits]
+    specs = list(zip(*(place.tolist() for place in _circuit_places(p, zones))))
     air, slab = zone_temperatures(p, state)
     k_n = len(zones.c_air)
     solar_vec = zones.solar_share * model.compute_solar_gain(solar_radiation) + zones.area_share * p.internal_gains
