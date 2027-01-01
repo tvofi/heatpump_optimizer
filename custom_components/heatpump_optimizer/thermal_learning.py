@@ -390,6 +390,12 @@ def _emitter_pump_state(
     return bool(pump_running), None
 
 
+def _emitter_record_trust(config: Any) -> dict[str, bool]:
+    """What an emitter record kept in this house may rest on: a metered pump, and a heat meter with no entity naming its duty."""
+    install = probe_install(config)
+    return {"metered": install.measured_power or install.measured_heat, "duty_unseen": install.measured_heat and not install.duty_named}
+
+
 class ThermalLearning:
     """The house, buffer, COP, aperture, gains, capacity, curve and flow learners."""
 
@@ -658,10 +664,9 @@ class ThermalLearning:
         )
         sample = emitter_learning.build_cycle_sample(params, state, cfg, reader, meter, watch=watch, separable=zone_learning.separable_zones(self, params), flags=flags)
         closed = self.emitter_learner.observe(params, sample)
-        if self.emitter_learner.count > 0 or any(self.emitter_learner.zone_counts) or self.emitter_learner.seeded_from_evidence:
-            strengths = self.emitter_learner.strengths(params)
-            if strengths != params.emitter_output or params.emitter_evidence != 0.0:
-                self._ports.publish(emitter_output=strengths, emitter_evidence=0.0)
+        strengths, evidence = self.emitter_learner.in_use(params)
+        if strengths and (strengths, evidence) != (params.emitter_output, params.emitter_evidence):
+            self._ports.publish(emitter_output=strengths, emitter_evidence=evidence)
         if closed:
             await self.async_save()
 
@@ -800,11 +805,9 @@ class ThermalLearning:
         if isinstance(raw_flow, dict):
             self.flow_bias = FlowCurveBias.from_dict(raw_flow)
         params = self._ports.params()
-        self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), metered=(install := probe_install(self._ports.config())).measured_power or install.measured_heat)
-        if self.emitter_learner.count > 0 or any(self.emitter_learner.zone_counts) or self.emitter_learner.seeded_from_evidence:
-            self._ports.publish(emitter_output=self.emitter_learner.strengths(params), emitter_evidence=0.0)
-        else:
-            self._ports.publish(emitter_output=())
+        self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), **_emitter_record_trust(self._ports.config()))
+        strengths, evidence = self.emitter_learner.in_use(params)
+        self._ports.publish(emitter_output=strengths, emitter_evidence=evidence)
 
     @_refuses_non_finite
     def _apply_cop_scale(self, scale: float) -> None:

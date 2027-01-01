@@ -1452,7 +1452,7 @@ turning the preset on.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Upper floor: what gives off the heat | none | Radiators · Floor heating · Fan convectors, any number | For a floor with more than one kind of emitter, or with fan convectors. With none picked, the floor's one answer applies. Floor heating is in both this list and that answer, or in neither. With one kind picked, the per-zone emitter learner adapts the floor's strength from the store balance and daily zone use; a floor with several kinds stays at its nameplate. |
+| Upper floor: what gives off the heat | none | Radiators · Floor heating · Fan convectors, any number | For a floor with more than one kind of emitter, or with fan convectors. With none picked, the floor's one answer applies. Floor heating is in both this list and that answer, or in neither. With one kind picked, the per-zone emitter learner starts at the nameplate figure the plan uses and adapts the floor's strength from the store balance and daily zone use, each sample by the evidence it carries; a floor with several kinds stays at its nameplate. |
 | Lower floor: what gives off the heat | none | Radiators · Floor heating · Fan convectors, any number | The same for the lower floor, and for a one-zone house. |
 | Upper floor radiators: total output at 75/65/20 °C | none | 0–1000 kW | The sum of the radiators' rated output. Their heat grows faster than the water's temperature (the power 1.3), which the plan counts on once the house's own tank has shown how strong the emitters are. Empty: worked out from the heat loss. |
 | Lower floor radiators: total output at 75/65/20 °C | none | 0–1000 kW | As above, for the lower floor. |
