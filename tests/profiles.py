@@ -193,3 +193,33 @@ def solve_inputs(
             room_lifts=room_lifts,
         ),
     )
+
+
+def one_row(batch):
+    """``batch``, which takes plans a row each, on one plan: its row 0 as a float."""
+    return lambda plan, *args, **more: float(batch(np.asarray(plan, dtype=float)[None], *args, **more)[0])
+
+
+def comfort_rows(opt, room, upper, lower, *band):
+    """``opt``'s comfort penalty and pull per row of [B, n + 1] tracks, on the zones a walk hands it: the room, or the two floors."""
+    air = np.stack([upper, lower], axis=1) if opt.model.params.several_zones else np.asarray(room)[:, None, :]
+    return opt._comfort_terms_batch(air, *band)
+
+
+def comfort_row(opt, room, upper, lower, *band):
+    """:func:`comfort_rows` on one walk, as two floats."""
+    penalty, pull = comfort_rows(opt, *(np.asarray(track, dtype=float)[None] for track in (room, upper, lower)), *band)
+    return float(penalty[0]), float(pull[0])
+
+
+def end_cost(opt, *args, **more):
+    """``opt._terminal_cost`` on one walk's tracks, by position: room, slab, upper, lower, buffer, upper slab."""
+    price = opt._terminal_cost(*args, **more)
+    names = ("room", "slab", "upper", "lower", "buffer", "upper_slab")
+    return lambda *tracks: float(price({name: np.asarray(track, dtype=float)[None] for name, track in zip(names, tracks)})[0])
+
+
+def plan_record(space, dhw, status="optimal", score=0.0, avail=None, requirement=None):
+    """The record a solve's stages hand on (``optimizer._PlanRecord``)."""
+    from heatpump_optimizer.optimizer import _PlanRecord
+    return _PlanRecord(space=space, dhw=dhw, status=status, objective_value=score, avail=avail, requirement=requirement)
