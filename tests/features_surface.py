@@ -13193,7 +13193,7 @@ def _sf_withdrawn(raised, **off):
 def _sf_spawned():
     """The loads and saves a coordinator starts when it is set up."""
     names, real = [], _SfCoord._spawn
-    _SfCoord._spawn = lambda self, coro: (names.append(coro.__qualname__), coro.close())
+    _SfCoord._spawn = lambda self, coro: (names.append(coro.__qualname__), real(self, coro))[1]
     try:
         _sf_coord()
     finally:
