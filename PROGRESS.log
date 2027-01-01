@@ -2,3 +2,4 @@
 1798761711 HB alive
 1798761711 HB load 1.85
 1798761768 HB REPLY D5-s9: outline prints 0 rows for this seat (80 code files, no documents), so M1/M2 universe is 0; M3 is read as 'D6 units of those documents' = 0, while units --dim D6 unfiltered prints 9250 string units of the test files. Going on with M3=0 (filter in the enumerator) and docstring mechanisms under M4 (4377 units) unless told otherwise.
+1798762016 HB load 1.26
