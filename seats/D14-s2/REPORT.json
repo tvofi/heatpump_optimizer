@@ -129,7 +129,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "run_barriers.py: 98 detector and barrier cells executed, non-zero: I1:scope_changed: needs a tree without deleted tracked files; re-run in a full worktree (see unfinished if named there); node:agreement: finding D14-s2-04; with its readers rc 0; st:check_scopes: called without --repo; with it, in a full worktree, SELF-TEST passed (rc 0); test:entities: 2 of 3527 checks fail on this export, which has the audit registers removed: in a full worktree the suite is rc 0, failed 0; tool:selftest_scope: finding D14-s2-04; its --self-test rc 0. Redispatched open classes are held by D14-s1 (status open or prototype-only)."
+   "evidence": "run_barriers.py: 98 detector and barrier cells executed, non-zero: I1:scope_changed: needs a tree without deleted tracked files; re-run in a full worktree: rc 0, 0 unpinned of 13417 candidate sites; node:agreement: finding D14-s2-04; with its readers rc 0; st:check_scopes: called without --repo; with it, in a full worktree, SELF-TEST passed (rc 0); test:entities: 2 of 3527 checks fail on this export, which has the audit registers removed: in a full worktree the suite is rc 0, failed 0; tool:selftest_scope: finding D14-s2-04; its --self-test rc 0. Redispatched open classes are held by D14-s1 (status open or prototype-only)."
   },
   {
    "step": "D14.M3",
@@ -924,6 +924,16 @@
    "claim": "The coarse slider steps the ledger names are refused by tests/card.mjs",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/step_grid_card_gap.py",
    "value": "2 of 2 refused"
+  },
+  {
+   "claim": "No production mutation site is unpinned at the baseline (I1), in a full worktree",
+   "command": "PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --base HEAD~1",
+   "value": "rc 0; 0 unpinned of 13417"
+  },
+  {
+   "claim": "The pre-push self-test holds (N-body-lint-bounce, N-host-platform-unrun)",
+   "command": "bash tools/pr/prepr.sh --self-test",
+   "value": "637 passed, 0 failed"
   },
   {
    "claim": "P1's barrier in tests/finite_boundary.py refuses a planted re-introduction",

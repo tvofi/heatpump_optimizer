@@ -67,6 +67,8 @@ Fix: Judge every package module and keep only a reasoned exemption list; follow 
 - known open D14-s2-81 does not reproduce here: the recorded N-staleness command runs: `PYTHONPATH=tests/hastub:custom_components /root/venv-ci/bin/python3 tools/audit/classes/n_staleness.py` = rc=0, flagged=14
 - No dispatch in the window lost ledger minutes (N-dispatch-overreach): `row N-dispatch-overreach of d14-gh-inputs.json` = 70 dispatches, lost_ledger_min=0.0
 - The coarse slider steps the ledger names are refused by tests/card.mjs: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/step_grid_card_gap.py` = 2 of 2 refused
+- No production mutation site is unpinned at the baseline (I1), in a full worktree: `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --base HEAD~1` = rc 0; 0 unpinned of 13417
+- The pre-push self-test holds (N-body-lint-bounce, N-host-platform-unrun): `bash tools/pr/prepr.sh --self-test` = 637 passed, 0 failed
 - P1's barrier in tests/finite_boundary.py refuses a planted re-introduction: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR p1` = FAIL the boundary quarantines nan at every depth  [scrubbed={'leaf': nan, 'nested': [[nan], {'k': nan}]}]
 - N-future-instant's barrier in tests/finite_boundary.py refuses a planted re-introduction: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR instant` = FAIL a minute-precision stamp (16 characters) beyond the clock is bounded; inside it, and a date-only key, are kept  [bounded=['2030-01-01T00:00', '2025-06-01T1
 - N-missing-unit-scale's barrier in tests/features_inputs.py refuses a planted re-introduction: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR unit` = FAIL N-missing-unit-scale: normalize_price_per_kwh divides every PRICE_MINOR_UNITS x PRICE_ENERGY_TO_KWH pair by 100  [30 mismatch(es): [('c/kwh', 2.0, 0.02), (
@@ -192,7 +194,7 @@ Fix: Judge every package module and keep only a reasoned exemption list; follow 
 | tool:selftest_scope | 2 | 0.2 |
 | tool:shell_hazard | 0 | 0.1 |
 
-Non-zero cells: I1:scope_changed: needs a tree without deleted tracked files; re-run in a full worktree (see unfinished if named there); node:agreement: finding D14-s2-04; with its readers rc 0; st:check_scopes: called without --repo; with it, in a full worktree, SELF-TEST passed (rc 0); test:entities: 2 of 3527 checks fail on this export, which has the audit registers removed: in a full worktree the suite is rc 0, failed 0; tool:selftest_scope: finding D14-s2-04; its --self-test rc 0.
+Non-zero cells: I1:scope_changed: needs a tree without deleted tracked files; re-run in a full worktree: rc 0, 0 unpinned of 13417 candidate sites; node:agreement: finding D14-s2-04; with its readers rc 0; st:check_scopes: called without --repo; with it, in a full worktree, SELF-TEST passed (rc 0); test:entities: 2 of 3527 checks fail on this export, which has the audit registers removed: in a full worktree the suite is rc 0, failed 0; tool:selftest_scope: finding D14-s2-04; its --self-test rc 0.
 
 ## Unfinished
 
