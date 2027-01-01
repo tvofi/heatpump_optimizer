@@ -6791,7 +6791,7 @@ R.check("a probe's close says why: unread, at temperature within 1 K of the targ
 
 
 R.section("one sensor as the pump return and the floor loop return: owned by setup_check, silent in setpoint_check")
-from heatpump_optimizer.pump_arbiter import check_setpoints as _rs_check  # noqa: E402
+from heatpump_optimizer import inputs as _rs_inputs, setpoint_check as _rs  # noqa: E402
 from heatpump_optimizer import const as _rsc  # noqa: E402
 from heatpump_optimizer import mixing_valve as _rsmv  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _RsParams  # noqa: E402
@@ -6800,12 +6800,9 @@ from heatpump_optimizer.thermal_model import ThermalParameters as _RsParams  # n
 def _rs_run(pump="sensor.ret", floor="sensor.ret", **plant):
     hass = FakeHass()
     config = {_rsc.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: pump, _rsc.CONF_FLOOR_RETURN_TEMP_ENTITY: floor}
-    coord = type("_RsCoord", (), {
-        "hass": hass, "effective_config": {k: v for k, v in config.items() if v},
-        "thermal_params": _RsParams(**plant), "entry": FakeEntry(data={}),
-    })()
-    _rs_check(coord)
-    return any("return_sensor_shared" in i[1] for i in getattr(hass, "issues", []))
+    found = _rs.evaluate(
+        _rs_inputs.read_setpoints(hass, config), {k: v for k, v in config.items() if v}, _RsParams(**plant))
+    return not found or any(f.issue_id == "return_sensor_shared" for f in found)
 
 
 # setup_check.same_sensor is the sole owner of shared pump/loop return (tests/setup_check.py);

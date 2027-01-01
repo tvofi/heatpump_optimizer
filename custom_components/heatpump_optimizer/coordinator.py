@@ -3842,7 +3842,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._pipeline.hub.schedule_next(utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self))))
             _schedule_next_cycle(self, await _run_what_if(solve_gate.gate_for(self), extras, _interval_in_force(self), self.hass))
             data = await _with_sensor_advisor(self, self._build_data_dict())
-            issues.settle(self.hass, self.entry.entry_id)
+            issues.clear_unraised(self.hass, self.entry.entry_id)
             return data
         except (UpdateFailed, ConfigEntryAuthFailed):
             # #216 (D10-09): the raiser — the Tibber outage latch — already

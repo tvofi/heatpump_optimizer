@@ -66,7 +66,7 @@ def create_issue(hass: Any, domain: str, issue_id: str, entry_id: str | None = N
 
     ``entry_id`` is the entry whose state it speaks of; without one the notice
     is the domain's. It lasts as long as its cause: :func:`release` keeps it
-    over a reload and :func:`settle` ends it.
+    over a reload and :func:`clear_unraised` ends it.
     """
     kwargs.setdefault("learn_more_url", DOCUMENTATION_URL)
     if entry_id is not None:
@@ -215,7 +215,7 @@ async def async_warn_unplanned(hass: Any, gate: SolveGate, title: str, minutes: 
 
 
 def release(hass: Any, entry_id: str) -> None:
-    """At an entry's release, its notices stay up, for :func:`settle` of the next load to judge.
+    """At an entry's release, its notices stay up, for :func:`clear_unraised` of the next load to judge.
 
     A reload changes no cause, and a deleted notice forgets that the user ignored it.
     """
@@ -224,7 +224,7 @@ def release(hass: Any, entry_id: str) -> None:
     standing.raised.clear()
 
 
-def settle(hass: Any, entry_id: str) -> None:
+def clear_unraised(hass: Any, entry_id: str) -> None:
     """Clear what the load before left up and this one, a whole cycle in, has not raised again.
 
     A notice raised on a change is cleared by the instance that remembers

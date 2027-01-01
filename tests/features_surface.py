@@ -13029,15 +13029,15 @@ for _sf_id in _SF_CHANGED:
 _sf_issues.set_issue(_sf_one.hass, "dhw_legionella_unreachable", True, persistent=True, entry_id="a")
 _sf_up_before = _sf_up(_sf_one.hass)
 _sf_other._release_registrations()
-_sf_issues.settle(_sf_one.hass, "b")
+_sf_issues.clear_unraised(_sf_one.hass, "b")
 _sf_up_other = _sf_up(_sf_one.hass)
 _sf_one._release_registrations()
 _sf_up_released = _sf_up(_sf_one.hass)
 _sf_issues.set_issue(_sf_one.hass, "pump_write_ignored", True, entry_id="a")
-_sf_issues.settle(_sf_one.hass, "a")
+_sf_issues.clear_unraised(_sf_one.hass, "a")
 _sf_up_stands = _sf_up(_sf_one.hass)
 _sf_one._release_registrations()
-_sf_issues.settle(_sf_one.hass, "a")
+_sf_issues.clear_unraised(_sf_one.hass, "a")
 R.check(
     "D6-s6-03: after an entry's release its next settled cycle clears each notice a restart would drop, and keeps the "
     "persistent one; another entry's clears none of them",

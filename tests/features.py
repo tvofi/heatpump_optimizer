@@ -39465,19 +39465,19 @@ R.check(
     not _lg_issues(_lg_unknown),
 )
 # #1532 (R8-D3-s2-01): a last cycle stamped in the FUTURE by a clock that
-# stepped back while the process ran is 0 h ago, not a negative age. A stored
+# stepped back while the process ran has no known age, 0 h or negative (D1-s2-74). A stored
 # stamp ahead of the clock never reaches here: the store boundary bounds it on
-# load (#1660), and its true age is unknowable, not 0 (#775). Deleting hours_since's clamp moved a 2 h-future reading to
+# load (#1660), and async_observe bounds it each cycle. Deleting hours_since's check moved a 2 h-future reading to
 # -2.0 h, and the countdown past the interval, with every check green. The
-# 2 h-past reading is the null control: the clamp bites only below zero.
+# 2 h-past reading is the null control: the check bites only below zero.
 _lg_skew = _lg_coord()
 _lg_skew._legionella.last_cycle = dt_util.now() + timedelta(hours=2)
 _lg_skew_future = _lg_skew._legionella.hours_since()
 _lg_skew._legionella.last_cycle = dt_util.now() - timedelta(hours=2)
 _lg_skew_past = _lg_skew._legionella.hours_since()
 R.check(
-    "a last cycle stamped in the future is 0 h ago, not a negative age (#1532)",
-    _lg_skew_future == 0.0
+    "a last cycle stamped in the future has no known age, neither 0 h nor a negative one (#1532)",
+    _lg_skew_future is None
     and _lg_skew_past is not None
     and abs(_lg_skew_past - 2.0) < 1e-3,
     f"future {_lg_skew_future!r} h, past {_lg_skew_past!r} h",
@@ -41102,7 +41102,7 @@ R.check(
 # The model still has to allow the boost: the everyday ceiling is a
 # preference, the tank rating is physics, and conflating the two would cap a
 # disinfection cycle at the setpoint.
-_lg_p = ThermalParameters(dhw_setpoint=52.0, dhw_legionella_temp=60.0)
+_lg_p = ThermalParameters(dhw_enabled=True, dhw_setpoint=52.0, dhw_legionella_temp=60.0)
 R.check(
     "the tank rating stays above the disinfection temperature",
     _lg_p.dhw_max_temp == 52.0 and _lg_p.dhw_hard_max_temp == 60.0,
@@ -41303,8 +41303,8 @@ R.check(
 _lgx_writes: list[str] = []
 _lgx_ir = _lgx_issues_mod.ir
 _lgx_orig = _lgx_ir.async_create_issue, _lgx_ir.async_delete_issue
-_lgx_ir.async_create_issue = lambda *a, **k: _lgx_writes.append(f"create {a[2]}")
-_lgx_ir.async_delete_issue = lambda h, d, iid: _lgx_writes.append(f"delete {iid}")
+_lgx_ir.async_create_issue = lambda *a, **k: _lgx_writes.append(f"create {notice_key(a[2])}")
+_lgx_ir.async_delete_issue = lambda h, d, iid: _lgx_writes.append(f"delete {notice_key(iid)}")
 try:
     _lgx_memo = _lg_coord()
     _lgx_memo._legionella.check_overdue()
@@ -46939,34 +46939,33 @@ R.check(
 
 
 # The notice is raised once per distinct cause PER ENTRY. Two entries failing
-# with different causes share ONE issue id, so re-raising on every interval
-# would rewrite its cause placeholder A, B, A, B -- an update event and a store
-# save per interval in real HA -- which is the flap #1755 removed. The stub
-# replaces an issue in place, so count the calls to _create_issue.
+# each hold a notice of their own, and re-raising one on every interval would
+# be an update event and a store save per interval in real HA (#1755). The stub
+# replaces an issue in place, so count the calls to set_issue.
 def _g1755_raises():
     cm, hass, causes = _g1755leak, _G511Hass(), []
-    real = cm._create_issue
+    real = cm.issues.set_issue
     cm._WORKER_FALLBACK_CAUSES.clear()
-    cm._create_issue = lambda *a, **k: (
-        causes.append(k["translation_placeholders"]["cause"]), real(*a, **k))
+    cm.issues.set_issue = lambda *a, **k: (
+        causes.append(k["placeholders"]["cause"]), real(*a, **k))
     try:
         for _ in range(3):
             for eid in ("A", "B"):
                 err = cm.ProcessWorkerUnavailable(f"{eid} boom")
                 cm._note_worker_fallback(hass, err, eid)
     finally:
-        cm._create_issue = real
+        cm.issues.set_issue = real
         cm._WORKER_FALLBACK_CAUSES.clear()
     return causes
 
 
 _g1755_causes = _g1755_raises()
 R.check(
-    "two failing entries raise the shared notice once per cause, not once per "
+    "two failing entries raise their notices once per cause, not once per "
     "interval (#511's latch, keyed per entry by #1755)",
     _g1755_causes == ["ProcessWorkerUnavailable: A boom",
                       "ProcessWorkerUnavailable: B boom"],
-    f"_create_issue causes over 3 intervals: {_g1755_causes!r}",
+    f"set_issue causes over 3 intervals: {_g1755_causes!r}",
 )
 
 # ---------------------------------------------------------------------------
@@ -47670,7 +47669,7 @@ from heatpump_optimizer import repairs as _sp_repairs  # noqa: E402
 
 def _sp_coord(states, **extra):
     coord = _t2_coord(states=states, **extra)
-    coord._thermal_params.dhw_legionella_enabled = True
+    coord._thermal_params.dhw_enabled = coord._thermal_params.dhw_legionella_enabled = True
     coord._thermal_params.dhw_legionella_temp = 60.0
     coord._thermal_params.dhw_min_temp = 45.0
     coord.hass.issues = []

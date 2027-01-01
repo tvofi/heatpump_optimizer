@@ -314,7 +314,7 @@ async def async_setup_entry(
         _LOGGER.debug("Could not resolve integration version", exc_info=True)
 
     (await _async_lazy(hass, "issues")).adopt(
-        hass, [other.entry_id for other in hass.config_entries.async_entries(DOMAIN)])
+        hass, [other.entry_id for other in hass.config_entries.async_entries(DOMAIN) if other.disabled_by is None])
     await coordinator.async_config_entry_first_refresh()
 
     # The coordinator is the entry's runtime data (runtime-data, Bronze):
@@ -450,7 +450,7 @@ async def async_unload_entry(
         await coordinator.slab_keep.async_flush()
         await (await _async_lazy(hass, "fault_log")).async_close(entry)
         if final:  # switched off: no later cycle will judge what it said
-            (await _async_lazy(hass, "issues")).settle(hass, entry.entry_id)
+            (await _async_lazy(hass, "issues")).clear_unraised(hass, entry.entry_id)
 
     return unload_ok
 
