@@ -11,12 +11,18 @@
     ".claude/rules/ratchet-budgets.md": 0,
     ".claude/rules/writing-for-agents.md": 0
   },
-  "refusal_instruments": {},
+  "refusal_instruments": {
+    ".claude/hooks/pre-bash.sh": {
+      "hook": {
+        "nothing": 1
+      }
+    }
+  },
   "refusals": {
     "fix": 0,
-    "nothing": 0,
+    "nothing": 1,
     "override": 0,
-    "total": 0
+    "total": 1
   },
   "schema": 1,
   "scope": {
@@ -24,7 +30,7 @@
     "deferred": 0,
     "killed": 0,
     "marked at exit 0": 0,
-    "masked": 2,
+    "masked": 15,
     "not-run": 0,
     "unread": 0,
     "usage": 0
@@ -33,6 +39,6 @@
   "session_key": "h-2739e62bca74f100",
   "sessions": 1,
   "subagents": 0,
-  "t": "2027-01-01T20:20:00.351Z",
+  "t": "2027-01-01T22:48:44.373Z",
   "workflows": 0
 }
