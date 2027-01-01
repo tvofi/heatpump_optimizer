@@ -22,7 +22,7 @@ from unittest import mock as _lim_mock
 import numpy as np
 from homeassistant.util import dt as _dh_dt
 
-from harness import notice_key, FakeEntry, FakeHass, FakeState, Results, UTC, with_config
+from harness import ENTRY_IDS, notice_key, FakeEntry, FakeHass, FakeState, Results, UTC, with_config
 
 from heatpump_optimizer import away as _dh_away
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
@@ -1141,6 +1141,7 @@ class _R12Rig:
                                         dhw_legionella_temp=60.0, dhw_setpoint=52.0)
         self.service = _DhService()
         self.config = {"dhw_temp_entity": "sensor.tank", **(config or {})}
+        ENTRY_IDS.add(entry_id)
         self.guard = _dh_leg_mod.LegionellaGuard(
             self.hass, entry_id, lambda: self.params, self.config, action=lambda: {**self.action, "plan_start": self.planned, "cycle_shown": self.shown},
             disinfect=_dh_dis.DisinfectionSwitch(self.config, self.service, self.service.read_state),
