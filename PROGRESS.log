@@ -7,3 +7,4 @@
 1798804889 HB load 13.82; hand running 5m lines=0 last=; jA LOST lines=0 last=; jN LOST lines=0 last=; mt1 ended rc=0 lines=60 last=   live_freq_error=freq_control_needs_modulating code ; live_flow_error=flow_met; mt2 running 0m lines=0 last=
 1798805145 HB alive
 1798805146 HB load 0.00; hand LOST lines=0 last=; jA LOST lines=0 last=; jN LOST lines=0 last=; mt1 ended rc=0 lines=60 last=   live_freq_error=freq_control_needs_modulating code ; live_flow_error=flow_met; mt2 LOST lines=66 last=           if i >= 950 and ln == dead_line ;     ) ; StopIteration; mt3 LOST lines=0 last=
+1798805459 HB load 10.63; hand2 running 4m lines=0 last=; mt1 ended rc=0 lines=60 last=   live_freq_error=freq_control_needs_modulating code ; live_flow_error=flow_met; mt4 running 4m lines=60 last=   rows=12 claims ; contradicted=11 units ; files=1 files; own running 1m lines=0 last=
