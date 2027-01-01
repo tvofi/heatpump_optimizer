@@ -471,6 +471,37 @@ def surplus_heating_beats_export():
     return high < none - 0.05 and low > none, f"kWh of surplus heated with: compensation 0={low:.2f}, equal to import={none:.2f}, {'0.5' if P else '3'}={high:.2f}"
 
 
+@probe("nb", "options.step.learning_features.sections.plant.data_description.immersion_feedback_enabled s1 (and its assistant copy)")
+def element_use_means_late_heating():
+    """'Når tankens elektriske elkolbe stadig trer inn, varmer ikke planen vannet tidlig nok': the element runs only inside disinfection cycles, every 3 days (the form takes 1 to 30)."""
+    from harness import FakeEntry, FakeHass
+    cm, ps = M("coordinator"), M("pump_signals")
+    got = {}
+    for every in (7, 3):
+        co = cm.HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", const.CONF_DHW_ENABLED: True,
+                                             const.CONF_IMMERSION_FEEDBACK_ENABLED: True, const.CONF_DHW_LEGIONELLA_ENABLED: True, const.CONF_DHW_LEGIONELLA_INTERVAL_DAYS: every}))
+        co._immersion_events.clear()
+        with mock.patch.object(type(co), "_commanded_power", lambda self: 2.0), \
+             mock.patch.object(ps, "record_immersion", (lambda *a: None) if P else ps.record_immersion):  # P: a disinfection run is not booked
+            for day in range(0, 15, every):
+                for step, kw in enumerate((50.0, 50.0, 0.0, 0.0)):  # two updates over the pump's own maximum, two under it
+                    now = T0 + timedelta(days=day, hours=day / 24, minutes=5 * step)
+                    with mock.patch.object(cm.dt_util, "now", lambda *a, now=now: now):
+                        co._measured_power = kw
+                        co._detect_immersion()
+        got[every] = (len(co._immersion_events), co._immersion_dhw_margin(now))
+    return got[3][1] > 0, f"(element runs booked, margin K) by days between cycles={got}"
+
+
+@probe("check", "options.step.entities.sections.indoor.data_description.flow_heat_c s3")
+def ceiling_above_return_plus_lift():
+    """'velg det over den høyeste returen ... pluss løftet': the written set-point at the lowest and a middle power, ceiling above and below return 33 + 5."""
+    tm = M("thermal_model")
+    at = lambda heat: [tm.flow_setpoint_for_level(kw, 1.0, 5.0, heat, tm.modulation_floor_flow_c(33.0, 20.0, 5.0)) for kw in (1.0, 3.0, 5.0)]
+    above, below = at(40.0), at(37.0)
+    return not (above[0] < above[1] < above[2] and below[0] == below[2]), f"ceiling 40: {above}; ceiling 37: {below} (no room to follow the power)"
+
+
 def main():
     t, c = time.perf_counter(), time.process_time()
     per = {}

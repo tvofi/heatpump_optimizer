@@ -62,6 +62,8 @@ Traceback (most recent call last):
 ValueError: solver
 holds        nb.lost_connection_reaches_the_failure_notice [issues.solve_failures.description s3] (failures counted, notice raised, outcome) after 4 runs={'prices lost': (4, True, 'solve_failed'), 'weather lost': (4, True, 'solve_failed'), 'solver raises': (4, True, 'solve_failed')}
 holds        nb.surplus_heating_beats_export [options.step.solar_pv.description s1] kWh of surplus heated with: compensation 0=21.78, equal to import=7.29, 0.5=19.73
+holds        nb.element_use_means_late_heating [options.step.learning_features.sections.plant.data_description.immersion_feedback_enabled s1 (and its assistant copy)] (element runs booked, margin K) by days between cycles={7: (0, 0.0), 3: (0, 0.0)}
+holds        check.ceiling_above_return_plus_lift [options.step.entities.sections.indoor.data_description.flow_heat_c s3] ceiling 40: [38.0, 39.0, 40.0]; ceiling 37: [37.0, 37.0, 37.0] (no room to follow the power)
 RESULT nb_contradicted=0 sentences
 RESULT store_contradicted=0 sentences
 RESULT solve_contradicted=0 sentences
@@ -69,6 +71,6 @@ RESULT sensor_contradicted=0 sentences
 RESULT wood_contradicted=0 sentences
 RESULT known_contradicted=0 sentences
 RESULT check_contradicted=0 sentences
-RESULT thread_factor=0.957
-RESULT load1=0.27099609375
+RESULT thread_factor=0.965
+RESULT load1=0.17724609375
 RESULT swapins=0

@@ -45,11 +45,11 @@ F = [
   "the log text on a refused save names the event that lifts the refusal", "grep -n '_UNREAD' " + C + "store.py", "I5", [C + "store.py"],
   "Say 'until it is read again (a reload or a restart)'. Resembles D6-s11-12, which names the stored-field reasons, not this message."),
  finding(4, "D6.M2", f"nb.json: {val('nb')} statements in {len(nbf)} units that production contradicts when driven", "low",
-  f"{val('nb')} statements of nb.json ({len(nbf)} ledger units with repeats and variants) do not hold: retries, combi store limits, the radiator share's 0 and 1, the wood credit, on/off detection, off and holiday windows, a 'permanent' band violation, the causes named for repeated solve failures, surplus heating against export and others.",
+  f"{val('nb')} statements of nb.json ({len(nbf)} ledger units with repeats and variants) do not hold: retries, combi store limits, the radiator share's 0 and 1, the wood credit, on/off detection, off and holiday windows, a 'permanent' band violation, the causes named for repeated solve failures, surplus heating against export, what repeated element use means and others.",
   "nb", "distinct statements of nb.json contradicted by driven production code", "disinfection:DisinfectionSwitch.turn_on, emitters:upper_heat_share, pump_arbiter:desired, dhw_charges:place_legionella_step and the others probes.py names", PERT,
   "a sentence of nb.json states what production does on every install level it is shown for", CHECK + "  (rows with verdict false)", "I5", [C + "translations/nb.json"],
   "Correct the Norwegian sentences, and the same sentences in en.json, strings.json and the other languages, from which all but one (the name of the Duty under way sensor) are translated. Resembles D6-s11-14 (fifty-four further statements of this file), whose list this seat did not see.",
-  repro=("solve_failures notice: four runs without prices count 0 failures, four with a lost weather feed 0, four with a raising solver 4 and the notice", "solar_pv: flat import price 1.0; surplus heated with is 21.78 kWh at compensation 0, 7.29 at 1.0 and 0.00 at 3.0"))]
+  repro=("solve_failures notice: four runs without prices count 0 failures, four with a lost weather feed 0, four with a raising solver 4 and the notice", "solar_pv: flat import price 1.0; surplus heated with is 21.78 kWh at compensation 0, 7.29 at 1.0 and 0.00 at 3.0", "immersion feedback: element runs only in disinfection cycles every 3 days book 5 runs and a 2 K margin; every 7 days 3 runs and no margin"))]
 short = lambda u: u.replace(C, "")
 NF = [
  {"claim": "Every unit of the seat has one well-formed ledger row, and a planted sentence is refused (D6.M3)", "command": CHECK, "value": "rc 0, unrowed=0 orphan=0 malformed=0 plant_refused=1"},

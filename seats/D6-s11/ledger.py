@@ -18,6 +18,7 @@ IMP = ("velg la sjekk oppgi sett hev skriv bruk endre øk hent kontroller rett a
        "koble be skill rediger fortsett legg bare hvis er restrict begrens utløs oppdater fest rull autentiser planlegg klargjør tilbakestill").split()
 #: sid -> (probe in probes.py, what production does instead)
 FALSE = {
+ "963.0": ("element_use_means_late_heating", "element runs inside disinfection cycles are booked too: with a cycle every three days the margin rises by 2 K although no charge came late"),
  "1221.2": ("lost_connection_reaches_the_failure_notice", "a run without prices returns no_prices and a lost weather feed is planned on stale data: neither is counted as a failed run, only an error raised in the run is"),
  "767.0": ("surplus_heating_beats_export", "only while the compensation is under the import price; the form takes 0 to 10 per kWh and above the import price the plan moves heating out of the surplus"),
  "1238.1": ("write_retried_every_update", "after two refused ON writes the switch is not tried again in that cycle; the notice stays"),
@@ -77,21 +78,29 @@ SETTLED = {"1223.1": (DEC, "plans cut to the least work: all 96 steps, the same 
  **{k: (WEB, "search extracts: SEAI default table 0.64 for triple low-e, AGC 4-16-4-16-4 two coatings 0.61, Metro Glass 0.57; solar-control coatings are lower") for k in ("123.0", "730.0")},
  "957.0": (WEB, "EN 14511 parts 2 and 3 set the laboratory conditions and the rating capacity test; openenergymonitor.org measured 5.2 kW where the data sheet says 6.6 kW"),
  "923.0": (WEB, "diva-portal.org diva2:1716096 (KTH): three-phase is the most common supply in Sweden, a small proportion of residential customers are single-phase"),
+ "189.2": ("pip download homeassistant==2025.4.4 --no-deps; read components/melcloud/__init__.py:67-90 and components/vicare/sensor.py:1119", "both keep the last value and stay available while the cloud answers; neither reads a flag that the unit itself is offline"),
+ "471.1": (WEB, "WPZ test sheets (ost.ch, search extract) rate heating at W30-35, a 5 K rise over the inlet held at the supply; the product default is 5.0 K (const.py DEFAULT_FLOW_MIN_LIFT_K)"),
+ "472.2": ("probes.py ceiling_above_return_plus_lift", "ceiling above return plus lift: 38/39/40 C over the power range; below it: 37 C at every power, no control left. The 35-40 C figure is offered as a starting point only"),
+ "568.2": (WEB, "Junkers installation manual 6720617727 (search extract): set the flow to at most 60 C against scaling of the plate exchanger; Wagner RATIOfresh names over 60 C as the scaling risk. Some makers name 55 or 65 C"),
+ "178.1": (WEB, "MET Norway (met.no, EGU2019-14985, api.met.no nowcast data model): private thermometers are used to correct the current-hour temperature and greatly reduce large forecast errors"),
+ "761.0": (WEB, "search extracts of Swedish price guides: hourly means are the most common model"), "761.1": (WEB, "search extracts of Swedish price guides: some companies register the highest 15-minute mean"),
+ "1240.1": (WEB, "search extracts of manuals: Midea hydro module (disinfection only in hot water production), a Mitsui wired controller (DISINFECT only when DHW mode is ON), Carrier HSM (set-point sent only in DHW mode), Daikin (AH error when hot water is turned off)"),
+ **{k: (WEB, "search extracts: about 20 HUF/kWh in Hungary; 8.61 to 12.68 JPY/kWh over Japan's ten areas (ENEOS Power table), about ten, against tenths in SEK or EUR") for k in ("1028.1", "1272.1")},
  "611.0": (WEB, "homebuilding.co.uk: 5 K for floor heating; radiators are rated at 75/65, 10 K")}
 #: texts that define the field they stand on: the field's key is read by production (the label check)
 DEFINES = set("79.0 741.0 121.0 731.0 210.0 211.0 212.0 213.0 214.0 742.0 743.0 748.0 776.0 818.0 819.0 828.0 838.0 845.0 846.0 847.0 852.0 873.1 875.1 876.1 878.1 884.0 937.0 1199.0 942.0 960.0 664.0 792.0".split())
 #: advice, instructions, disclaimers and judgements: nothing code, data or a page could falsify
 NOCLAIM = set("792.1 1.2 1.3 148.1 240.0 244.0 280.2 567.1 568.3 570.1 586.0 746.1 825.1 1004.3 1219.1 1219.3 1305.2 1338.2 1342.2 1574.1 1590.1 1660.0 1317.2 1324.2 790.1 801.0 1346.3 1223.2 98.0 802.1 866.1 699.0".split())
 #: what was tried on the rest, and what stopped it
-OBSTACLE = [("748.1 760.0 761.0 761.1 764.0 766.0", "a count of Swedish grid tariffs: searched twice; comparison pages disagree on Ellevio, Vattenfall and E.ON after the duty was withdrawn in 2026, none counts the tariffs, and fetching the pages is refused by the network policy"),
- ("475.5 471.1 471.2 472.1 472.2", "the behaviour of a Luxtronik or similar controller: community sources support the 600 s drop and the hysteresis rule, none the rest of these sentences (suitable set-points, discarded writes); no maker document found and no unit is here"),
- ("568.2", "makers' limits: searched; they name 60, 65 or 70 C by water hardness, so the one figure is neither confirmed nor refuted"), 
-  ("189.2 220.4 972.5 1217.1", "the behaviour of a real pump, its cloud or its registers: no unit is here"), ("1240.1", "how many pumps do this: searched, the makers' manuals found do not say it outright"),
- ("83.1", "typical houses: decide.py finds no floor-heated preset within a factor 2 of all four defaults (best 2.08), and no measured house is in the tree to say which is typical"), ("178.1", "a real thermometer against a real forecast: neither is here"),
- ("782.0", "a ranking of every saving a heating system can make: no data for it in the tree"),
- ("878.3", "the plumbing of the user's own house"), ("963.0 1338.3", "a statement about pumps, tanks or stoves in general: the code acts on it and holds nothing that tests it"), ("958.0", "a share of heat curves: searched, no source gives one"),
- ("428.0", "whether a fuse blows also depends on the loads the guard does not control"), ("1244.4 1246.4 1254.2", "how a real tank and pump behave in hard cold: no measured plant is in the tree"),
- ("1223.1", "needs a solve cut short by the 30-minute limit: whole solves end in under a second here"), ("1262.2", "a statement on the user's own pump and tank"), ("1028.1 1272.1", "fee levels abroad: search extracts give about 20 HUF/kWh, as the sentence says, but 7 to 10 JPY/kWh, under its 'tens'; the rate tables themselves could not be fetched (network policy), so yen stays open")]
+OBSTACLE = [("748.1", "a count of Swedish grid companies: searched three times; about 30 billed households for peaks in spring 2026 and 6 to 13 of 28 to 30 checked still do, whether that is 'many' is not decided, and the price lists cannot be fetched (network policy)"),
+   ("760.0 764.0 766.0", "how most Swedish tariffs average, and on which days: searched three times; the sources say three to five hours and disagree by company, none counts them, and the price lists cannot be fetched (network policy)"),
+   ("475.5 471.2 472.1", "the behaviour of a Luxtronik or similar controller: community sources support the 600 s drop and the hysteresis rule, none the rest of the sentence; no maker document found and no unit is here"),
+   ("220.4 972.5", "the meaning of 7 in register 601: searched three times, no register map that lists it was found, and no unit is here"),
+   ("1217.1", "how often a wrong entity is the cause on real pumps: no field record is in the tree and none was found"),
+   ("83.1", "typical houses: decide.py finds no floor-heated preset within a factor 2 of all four defaults (best 2.08), and no measured house is in the tree to say which is typical"),
+   ("782.0", "a ranking of every saving a heating system can make: it turns on whether a week is compared with a week or with a season, which the sentence does not say"),
+   ("958.0", "a share of heat curves: searched, no source gives one"),
+   ("1338.3", "a statement about stoves in general: nothing here tests it")]
 
 
 #: partly settled by the helper, and the sentence holds as written; the note names the condition it leaves out

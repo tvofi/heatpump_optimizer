@@ -1,12 +1,12 @@
 RESULT rows=4182 
 RESULT no_claim=329 
-RESULT false=44 
-RESULT true=3778 
-RESULT unverifiable=31
+RESULT false=46 
+RESULT true=3793 
+RESULT unverifiable=14
 RESULT anchor_gone=0
 RESULT label_mismatch=0
 RESULT unrowed_here=0
 RESULT sids_unused=0 []
-RESULT load1=0.21630859375
+RESULT load1=0.08203125
 RESULT thread_factor=1.0
 RESULT swapins=0
