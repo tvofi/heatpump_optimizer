@@ -82,7 +82,8 @@ delivery_row_self_test() ( # a subshell: the throwaway git environment stays in 
   ( unset CLAUDE_CODE_SESSION_ID; commit_row "$t/r" 10 row >/dev/null ) && [ "$(git -C "$t/r" log -1 --format='%an|%cn')" = "tvofi|tvofi" ]
   ck "null control: without a session id the row is committed as tvofi" $?
   for who in absent fails slow; do
-    ( . "$ROW_SEAT_DIR/seat_name.sh"; HPO_SEATS_PY=$(seat_name_fake $who "$t") commit_row "$t/r" "11$who" row >/dev/null 2> "$t/err" ) && has_row "$t/r" "11$who" \
+    # Under errexit, as open_pr.sh and update_pr.sh run it.
+    HPO_SEATS_PY=$(. "$ROW_SEAT_DIR/seat_name.sh"; seat_name_fake $who "$t") bash -ec '. "$1"; commit_row "$2" "$3" row' _ "$ROW_SEAT_DIR/delivery_row.sh" "$t/r" "11$who" >/dev/null 2> "$t/err" && has_row "$t/r" "11$who" \
       && [ "$(git -C "$t/r" log -1 --format='%an|%cn')" = "tvofi|tvofi" ] && [ "$(grep -c '^seat name: .* plain name tvofi' "$t/err")" = 1 ]
     ck "with a seats.py that is $who the row is committed as tvofi, and one line says so" $?
   done

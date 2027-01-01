@@ -6,7 +6,7 @@
 #                                  prints no such name or has not answered after SEAT_NAME_S seconds, SEAT_WHO is <base>
 #                                  and one line on stderr says so. Returns 0 always. One question per program: a later
 #                                  call, also in a subshell, gives the same name, so a check compares what was used.
-#   seat_name_fake <case> <dir>    for the callers' self-tests: the path of a seats.py that is `absent`, `fails` or is `slow`
+#   seat_name_fake <case> <dir>    for the callers' self-tests: the path of a seats.py that is `absent`, `fails` or is `slow` (a name, a minute late)
 #
 # HPO_SEATS_PY names another seats.py (a self-test's). Bash 3.2 and no `timeout`: a local seat's machine has neither newer.
 declare -F seat_name >/dev/null && return 0  # sourced twice in one program: its answer stands
@@ -46,7 +46,7 @@ seat_name() {
 seat_name_fake() {
   case $1 in
     fails) printf 'import sys\nsys.exit("broken")\n' > "$2/seats-fails.py" ;;
-    slow) printf 'import time\ntime.sleep(60)\n' > "$2/seats-slow.py" ;;
+    slow) printf 'import sys, time\ntime.sleep(60)\nprint(sys.argv[-1] + " 000000000000")\n' > "$2/seats-slow.py" ;;
   esac
   echo "$2/seats-$1.py"
 }
