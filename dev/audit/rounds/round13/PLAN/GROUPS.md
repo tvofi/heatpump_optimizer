@@ -1,0 +1,293 @@
+# Groups
+
+Generated from PLAN.json. Findings: all, then bugs, then those of medium or high severity. `(d)` a design note comes first.
+
+## Wave 0: starts at once
+
+| group | size | seam | findings | bugs | med+ | after | ADR |
+|---|---|---|---|---|---|---|---|
+| R13-ASSISTANT-REMOVAL | M | setup | 6 | 6 | 2 |  | 009 |
+| R13-BLUEPRINTS | M | surface | 9 | 8 | 4 |  | 011 |
+| R13-CALENDAR-AND-SMALL | S | surface | 1 | 0 | 0 |  | 011 |
+| R13-CARD-DRAWINGS | M | card | 4 | 4 | 0 |  | 012 |
+| R13-CARD-HELPERS | L | card | 10 | 6 | 4 |  | 012 |
+| R13-CHECKS-SAY-RED | L | governance checks | 32 | 24 | 9 |  | 015 |
+| R13-DAY-RECORD (d) | M | evidence | 0 | 0 | 0 |  | 011 |
+| R13-DOCS-CHANGE-FIRST | S | governance | 0 | 0 | 0 |  | 018 |
+| R13-FINDER-RECORDS | S | governance records | 0 | 0 | 0 |  | 015 |
+| R13-FIX-TWO-FLOOR-VALVE | S | physics | 1 | 1 | 1 |  | 006 |
+| R13-GATE-one-door | M | governance | 0 | 0 | 0 |  | 015 |
+| R13-GATE-test-box | M | governance | 0 | 0 | 0 |  | 015 |
+| R13-HA-DEPS | S | governance | 0 | 0 | 0 |  | 016 |
+| R13-HELD-OUT | S | governance records | 0 | 0 | 0 |  | 015 |
+| R13-HOTFIX-LIVE-1 | M | governance | 2 | 2 | 2 |  | 001 |
+| R13-LOOPS-end | S | governance | 2 | 2 | 2 |  | 015 |
+| R13-MEASURES-HONEST | L | test guards | 17 | 1 | 1 |  | 014 |
+| R13-OWNER-CI-TIME | M | governance | 1 | 0 | 0 |  | 015 |
+| R13-POLICY-full-universe | S | governance | 0 | 0 | 0 |  | 017 |
+| R13-REPLAY-HOME | L | evidence | 23 | 20 | 8 |  | 015 |
+| R13-ROSTER-derived-done | M | governance | 2 | 2 | 1 |  | 015 |
+| R13-STRESS-GUARD | M | test guards | 8 | 8 | 1 |  | 007 |
+| R13-GATE-writer-reviewer | M | governance | 1 | 1 | 1 | R13-GATE-one-door | 015 |
+| R13-PLAN-one-date | M | governance | 0 | 0 | 0 | R13-ROSTER-derived-done | 017 |
+
+## Wave 1: first minor release
+
+| group | size | seam | findings | bugs | med+ | after | ADR |
+|---|---|---|---|---|---|---|---|
+| R12-LEDGERED-SURVIVORS | L | governance | 0 | 0 | 0 |  | 014 |
+| R12-OWNER-BUG-CAUSE | M | governance | 0 | 0 | 0 |  | 015 |
+| R12-TEXT-dev-docs | L | text | 101 | 0 | 0 |  | 018 |
+| R13-BETA-CHANNEL | S | release | 0 | 0 | 0 |  | 017 |
+| R13-COP-LEARNER | M | pump behaviour | 5 | 5 | 3 |  | 008 |
+| R13-HA-RULES | S | surface | 7 | 0 | 0 |  | 016 |
+| R13-HONEST-SAVING (d) | L | money | 3 | 3 | 0 |  | 011 |
+| R13-HYBRID-SOURCE (d) | M | hot water | 2 | 2 | 2 |  | 005 |
+| R13-LEARNER-LAWS | L | house learning | 13 | 12 | 6 |  | 008 |
+| R13-NUMBER-DOOR | M | settings | 9 | 5 | 0 |  | 016 |
+| R13-NZONE-PUBLISH | M | plan form | 1 | 1 | 1 |  | 013 |
+| R13-POLICY-standin | S | governance | 9 | 0 | 0 |  | 017 |
+| R13-SEAM-ENTITIES | L | surface | 9 | 7 | 2 |  | 011 |
+| R13-SEAM-FEEDS | L | hub | 15 | 14 | 5 |  | 010 |
+| R13-SEAM-LEARN-EVIDENCE (d) | L | house learning | 11 | 10 | 4 |  | 008 |
+| R13-SEAM-NOTICES | L | install services | 9 | 8 | 2 |  | 011 |
+| R13-SEAM-STEP-KERNEL | L | physics | 5 | 1 | 1 |  | 006 |
+| R13-SEVERITY-TEXT | S | policy | 0 | 0 | 0 |  | 017 |
+| R13-SOLVE-INPUTS | L | solve run | 1 | 1 | 0 |  | 005 |
+| R13-TIMED-WISH (d) | L | overrides | 8 | 8 | 4 |  | 003 |
+| R12-TEXT-comments-tooling | L | text | 201 | 1 | 0 | R13-CHECKS-SAY-RED | 018 |
+| R13-AUDIT-PLAN-PERMANENT | S | governance checks | 0 | 0 | 0 | R13-CHECKS-SAY-RED | 017 |
+| R13-CARD-HOUSE | XL | card | 7 | 5 | 1 | R13-CARD-HELPERS | 012 |
+| R13-EMITTER-KNOWN (d) | L | physics | 0 | 0 | 0 | R13-HOTFIX-LIVE-1 | 008 |
+| R13-HELP-PAGE | L | setup | 0 | 0 | 0 | R13-ASSISTANT-REMOVAL | 009 |
+| R13-MESSAGE-PATH (d) | L | surface | 0 | 0 | 0 | R13-SEAM-NOTICES | 011 |
+| R13-ONE-ENGINE-END | L | physics | 0 | 0 | 0 | R13-SEAM-STEP-KERNEL | 013 |
+| R13-SEAM-LIFECYCLE | L | install services | 15 | 14 | 0 | R13-REPLAY-HOME | 010 |
+| R13-SEAM-READINGS | L | readings | 15 | 14 | 6 | R13-REPLAY-HOME | 010 |
+| R13-SEAM-SOLVE-RECORD | L | solver | 7 | 6 | 1 | R13-STRESS-GUARD | 005 |
+| R13-SEAM-SPEED (d) | L | solver | 7 | 6 | 4 | R13-SEAM-STEP-KERNEL, R13-STRESS-GUARD | 007 |
+| R13-SEAM-WRITE-DOOR | L | other writes | 10 | 10 | 2 | R13-HOTFIX-LIVE-1 | 001 |
+| R13-SETTINGS-TABLE | L | setup | 15 | 9 | 3 | R13-ASSISTANT-REMOVAL | 009 |
+| R13-SYSID-ONE-FIT | M | house learning | 3 | 2 | 0 | R13-SEAM-STEP-KERNEL | 006 |
+| R12-OWNER-SETUP-TESTS | L | governance | 0 | 0 | 0 | R13-SEAM-SOLVE-RECORD | 014 |
+| R13-GATE-no-admin | S | governance | 2 | 2 | 2 | R13-GATE-one-door, R13-GATE-test-box, R13-GATE-writer-reviewer | 015 |
+| R13-HOT-WATER-STEP (d) | L | hot water | 9 | 9 | 1 | R13-SEAM-SOLVE-RECORD, R13-SEAM-SPEED | 005 |
+| R13-RECORDS-ONE-READER | M | governance records | 12 | 12 | 4 | R13-PLAN-one-date | 015 |
+| R13-SEAM-HOLD-LEDGER | L | other writes | 9 | 9 | 4 | R13-SEAM-WRITE-DOOR | 001 |
+| R13-SEAM-OBJECTIVE (d) | L | solver | 7 | 7 | 4 | R13-SEAM-SOLVE-RECORD, R13-SEAM-SPEED | 005 |
+| R13-SEAM-PINS | M | overrides | 2 | 1 | 1 | R13-SEAM-SOLVE-RECORD | 005 |
+| R13-LEAD-exam | S | governance | 0 | 0 | 0 | R13-GATE-no-admin, R13-PLAN-one-date | 015 |
+
+## Wave 2: second minor release
+
+| group | size | seam | findings | bugs | med+ | after | ADR |
+|---|---|---|---|---|---|---|---|
+| R13-AUDIT-UNIVERSE | M | governance records | 12 | 4 | 0 | R13-FINDER-RECORDS | 015 |
+| R13-CAPS-AND-FLOORS (d) | M | solve run | 0 | 0 | 0 | R13-SOLVE-INPUTS | 005 |
+| R13-PRICE-SOURCES | M | money | 0 | 0 | 0 | R13-SEAM-FEEDS | 010 |
+| R13-ALL-WELL (d) | M | surface | 0 | 0 | 0 | R13-CARD-HOUSE, R13-MESSAGE-PATH | 011 |
+| R13-BACKUP-HEATER | S | money | 0 | 0 | 0 | R13-HONEST-SAVING, R13-MESSAGE-PATH | 011 |
+| R13-CARD-HOUSE-ZONES | L | card | 0 | 0 | 0 | R13-CARD-HOUSE, R13-NZONE-PUBLISH | 012 |
+| R13-HUB-SPLIT | M | hub | 0 | 0 | 0 | R13-SEAM-FEEDS, R13-SEAM-LIFECYCLE, R13-SOLVE-INPUTS | 010 |
+| R13-INPUT-RANKING (d) | L | setup | 6 | 6 | 0 | R13-SETTINGS-TABLE | 009 |
+| R13-NZONE-ROOM-LAW | L | solver | 0 | 0 | 0 | R13-EMITTER-KNOWN, R13-ONE-ENGINE-END, R13-SEAM-SPEED | 013 |
+| R13-ONE-FACT-ONE-OWNER | M | settings | 1 | 1 | 1 | R13-MEASURES-HONEST, R13-SETTINGS-TABLE, R13-SYSID-ONE-FIT | 016 |
+| R13-ONE-RECORD (d) | M | governance records | 0 | 0 | 0 | R13-GATE-writer-reviewer, R13-LOOPS-end, R13-ROSTER-derived-done | 017 |
+| R13-SEAM-POWER-LOOP (d) | L | pump duty | 1 | 1 | 1 | R13-SEAM-WRITE-DOOR | 002 |
+| R13-SENSOR-PLACEMENT (d) | L | house learning | 0 | 0 | 0 | R13-MESSAGE-PATH, R13-SEAM-LEARN-EVIDENCE | 008 |
+| R13-STEP-INPUT | L | physics | 1 | 0 | 0 | R13-SEAM-SPEED, R13-SYSID-ONE-FIT | 006 |
+| R13-THERMOSTAT (d) | L | comfort bounds | 1 | 1 | 1 | R13-HONEST-SAVING, R13-SEAM-SOLVE-RECORD, R13-TIMED-WISH | 004 |
+| R13-HOT-WATER-WISH (d) | L | hot water | 0 | 0 | 0 | R13-HOT-WATER-STEP, R13-TIMED-WISH | 003 |
+| R13-SAFE-STOP (d) | M | pump duty | 0 | 0 | 0 | R13-SEAM-HOLD-LEDGER | 001 |
+| R13-SEAM-STEP-PASS | L | pump duty | 10 | 10 | 8 | R13-SEAM-HOLD-LEDGER | 002 |
+
+## Wave 3: third minor release
+
+| group | size | seam | findings | bugs | med+ | after | ADR |
+|---|---|---|---|---|---|---|---|
+| R13-LOOK-BACK (d) | M | card | 0 | 0 | 0 | R13-CARD-HOUSE, R13-DAY-RECORD | 012 |
+| R13-FIRST-HOUR (d) | M | setup | 0 | 0 | 0 | R13-CARD-HOUSE, R13-INPUT-RANKING | 009 |
+| R13-NZONE-VALVE-HOUSES (d) | L | solver | 0 | 0 | 0 | R13-NZONE-ROOM-LAW | 013 |
+| R13-WHAT-IF-PAGE (d) | L | card | 0 | 0 | 0 | R13-CARD-HOUSE, R13-SEAM-SPEED, R13-SOLVE-INPUTS, R13-THERMOSTAT | 012 |
+| R13-FAMILY-VIEW (d) | S | card | 0 | 0 | 0 | R13-ALL-WELL, R13-HOT-WATER-WISH, R13-THERMOSTAT | 012 |
+| R13-NZONE-ACTUATION | L | other writes | 0 | 0 | 0 | R13-NZONE-ROOM-LAW, R13-SEAM-STEP-PASS, R13-TIMED-WISH | 013 |
+| R13-NZONE-FORM | M | setup | 0 | 0 | 0 | R13-CARD-HOUSE-ZONES, R13-NZONE-ACTUATION, R13-SETTINGS-TABLE | 013 |
+
+## Wave 4: text and classes
+
+| group | size | seam | findings | bugs | med+ | after | ADR |
+|---|---|---|---|---|---|---|---|
+| R12-CLASS-CLOSE-GOV | M | governance | 0 | 0 | 0 | R13-AUDIT-UNIVERSE, R13-CHECKS-SAY-RED, R13-POLICY-standin, R13-RECORDS-ONE-READER | 018 |
+| R12-CLASS-CLOSE-PRODUCT | M | governance | 0 | 0 | 0 | 31 groups (PLAN.json) | 018 |
+| R12-TEXT-comments-production | L | text | 138 | 3 | 1 | 31 groups (PLAN.json) | 018 |
+| R12-TEXT-comments-tests | L | text | 80 | 4 | 0 | 31 groups (PLAN.json) | 018 |
+| R12-TEXT-product-strings | M | text | 15 | 1 | 0 | 31 groups (PLAN.json) | 018 |
+| R13-TEXT-DOCS | M | text | 42 | 5 | 3 | 31 groups (PLAN.json) | 018 |
+
+## Wave 5: close
+
+| group | size | seam | findings | bugs | med+ | after | ADR |
+|---|---|---|---|---|---|---|---|
+| R13-TEXT-VERIFY | M | text | 0 | 0 | 0 | R12-TEXT-comments-production, R12-TEXT-comments-tests, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-TEXT-product-strings, R13-TEXT-DOCS | 018 |
+| R13-CLOSEOUT-CLEANUP | M | governance | 0 | 0 | 0 | 14 groups (PLAN.json) | 018 |
+| R13-STAMP-ROUND-MAJOR | S | governance | 0 | 0 | 0 | R13-CLOSEOUT-CLEANUP | 017 |
+
+## What each group does
+
+**R13-FIX-TWO-FLOOR-VALVE.** Two floors behind a mixing valve, one of them with two kinds of emitter: every solve crashes and the house gets no plan. `_settled_groups` sums its circuits by zone. Ships alone as a hotfix, with a solve test of that house. R13-SEAM-STEP-KERNEL then deletes the two sibling copies.
+
+**R13-STRESS-GUARD.** The speed check that the solver work is judged by: zone groups and one plant per solve shape come from the setup matrix, time is judged per kind of house as well as over the sweep, hot-water kernel metered apart, `combi_tank` rows run as the house they name. Show the added gate seconds (R13-OWNER-CI-TIME). D9-s3-72 and D9-s3-76 are settled by a sentence.
+
+**R13-MEASURES-HONEST.** The counters read what they claim: dotted and `_view` reads of private names, loads resolved to their module, protocol declarations not counted, a reading below its record refused. Dead members named by the census are deleted here, except those a product group deletes. No move of this plan takes credit for a counter that moves here. New rows are first values; an existing row that rises needs the owner's word (`## Raise justification`).
+
+**R13-CHECKS-SAY-RED.** A check that did nothing, or lost its verdict, is not green. Order: delete six dead tools; pipefail and a named decision for every required job; one runner that refuses a self-test without its tally; a refusal test names its reason; exit status driven by one table. Second part: on a pull request, only the refusal sites its diff touches are neutered (about 950 old ones are not backfilled).
+
+**R13-REPLAY-HOME.** One way to read a home's download, and a replay that behaves as Home Assistant does: the task double returns a task, rows are delivered between cycles, one id map, units and options of the install, nothing dropped without a name. It is the proof other groups use, so it goes first. Structured settings are re-serialised from their parsed value, never passed as text (privacy). E13-BUNDLE closes with one local run.
+
+**R13-ASSISTANT-REMOVAL.** The old assistant goes as designed (697059b1e8): two modules, its services, texts and docs. Five findings and one false document go with it. First of the setup changes, because it takes lines out of every file they edit.
+
+**R13-CARD-HELPERS.** What the new card would otherwise copy again: one place for an icon button's name, the lane strip's position, the open edit of the layout editor, one remove handler, patch pD, one formatter for numbers, money and clock in the reader's own locale, and text with its ground colour from one switch. The locale replaces the decimal point house.md C6 chose: tell the owner. Chart readings carry their own unit (#4753).
+
+**R13-CARD-DRAWINGS.** The pipe that leads nowhere (`processTagRouting`, `teeAt`; the trial diff in house.md clears all seven test houses), the empty space below the setup boxes, a box as wide as its widest row in the language, and one frame that draws from the measured width. Takes over R13-PROCESS-VIEW-LOOSE-PIPE, R13-SETUP-BOX-SPACE, R12-SIMPLIFY-P17.
+
+**R13-DAY-RECORD.** The recorder half of look-back: runs, temperatures, price and the reason at the time, two weeks, bounded. Early, so that it has data when the page comes. Budgets B4 and B6 of D9-criteria.md hold; size and privacy are the design.
+
+**R13-CALENDAR-AND-SMALL.** The plan as a calendar, off from the start; the forecast row that is no mapping; the fuse advisor that cannot pickle a JSON fragment and then is silent (reproduce first); the plan sensor's attribute size.
+
+**R13-BLUEPRINTS.** Each blueprint reads what the integration publishes instead of guessing: the override's own identity, the day's price level, the house's own load, the receipt held. Users must import them again: first in the notes.
+
+**R13-SEAM-STEP-KERNEL.** One step drive and one steady house. New helpers (unvalved drive, direct heat list, state after a step) replace the three spellings in the step functions; new ones for slabs in series, a slab at rest and a node's draw replace the loops in `sysid._held_groups` and `_nzone_top_equilibrium`. The dead limits computed on every valved step go. The direct circuits' limits take their certainty by circuit, which closes a gap the code records itself. Hot-file order: rebase on R13-FIX-TWO-FLOOR-VALVE.
+
+**R13-SEAM-SPEED.** First re-measure at main: pull requests 5045 and 5058 made a step cheaper after the baseline. Then the valved sub-step walk as one array operation, a solve after a changed bound that descends from the plan in hand, and one quick solve (`from today's plan, one start`) that the what-if page, the wish's answer and the room ceilings all use. One limit: 60 s on a Pi 4 (B1 of D9-criteria.md), the box figure derived from it; the older 30 s on the box goes. Takes over R12-ONE-ENGINE-CPU.
+
+**R13-SEAM-SOLVE-RECORD.** One objective row and one frozen solve record. The scalar objective becomes row 0 of the batch; plan, status, score, walk and end state come back together, so no stage saves and restores attributes. The rest of the removals P08 and P09 go in the same branch, because they delete lines every later solver change would edit. Takes over R12-SIMPLIFY-P08, R12-SIMPLIFY-P09.
+
+**R13-SEAM-PINS.** A pin answers for itself: is it on, is it off, and what to release for a given breach. A release frees the run-up a breach needs, latest steps first, not the whole block. Not the finder's rename of the private name, which the scorer's own list calls a game.
+
+**R13-SEAM-OBJECTIVE.** Plans move here, once. One price for heat left in any store, one reference price per currency under the comfort terms, one descent stage for both solve paths, one reference house under the pump's own limit, and the two open issues on the day temperature and the end of the plan. The price level of the end credit failed two backtests before: it is a part of its own, tried last. Every house without SEK changes plan: release note. Takes over R12-SEAM-solver-objective, R12-SEAM-solver-tank-credit.
+
+**R13-HOT-WATER-STEP.** One charge function (COP, outlet bound, share below), candidates by score, needless steps taken back, a verdict that waits until the heat can arrive. Layered stores: a need above the outlet limit, and the cold two-zone houses whose cause is not found yet; commit 49f6d69ba0's bound is taken only if that measurement asks for it. Control: 68 houses with a tank of their own at three price seeds, nobody misses more. Takes over R12-OWNER-COMBI-LAYERED.
+
+**R13-HYBRID-SOURCE.** One answer to `does the other source make the hot water now`, read by planner, arbiter and comparison; the wood advisor reads its probes itself.
+
+**R13-SEAM-WRITE-DOOR.** One `send` puts a value on the entity's grid inside the band, asks whether it can arrive, calls, and only then records it; it answers landed, held or owed and sends again within a bound. Two pull requests: valve, frequency, circulation, heat curve and MQTT; then arbiter, power switch, modes and disinfection. Grace stays per device; no second send on a missing reading; the heat curve keeps its daily budget in front of the door. A tree check refuses a service call outside it. After both hotfixes on main.
+
+**R13-SEAM-HOLD-LEDGER.** Every hold is one entry: entity, value before, value written. One table says which exit gives which back. Five registration tables, `night_before` and `_RELEASED_HOLDING` go. Needs a store migration; an entity deleted for good ends with a repair after a bounded time.
+
+**R13-SEAM-STEP-PASS.** One ticker in the cycle's own order, and one frozen record of what this house can do (hot water, a switch, its modes, a driven curve) that every row function reads. The started disinfection finishes (the owner's order of 25 December) inside the same pass. Learners share `_commanded_split`: a control of their own. Takes over R12-OWNER-DISINFECTION-CYCLE.
+
+**R13-SEAM-POWER-LOOP.** A pump over its plan is brought down to it, the designed half of #5064. The loop moves into a module of its own first. Safe default: tell the planner the lowest level this pump holds on its step, so the plan stops asking for less; a write one step under the water only where the stop hysteresis is read and wider. Four notes have failed: the design is timeboxed to two reviews, then the default alone is built. Takes over R12-SEAM-actuation-feedback-P2.
+
+**R13-SAFE-STOP.** Heat returns if Home Assistant stops. Part 1: a check row, and recipes per relay and per make of pump (the form and the example of #4243, with its author's consent). Part 2: an off order that expires and is renewed each tick.
+
+**R13-TIMED-WISH.** One record of what a person asked for until when (boost, block, pause, room target, hot water by), one store, one owner of `has it ended`, a timer for the end, settled at load. Carries pause. The action published, booked and written comes from one overlay: nothing in Off, nothing a pump mode blocks. Blocks and boosts respect the plan's own floors. The frost floor ends a pause.
+
+**R13-THERMOSTAT.** Turning the thermostat moves the floor and the target of that zone, per step, for a chosen time; never the comfort weight. With the buttons too cold and too warm. The array is zone by step from the first day, as the n-zone model needs. The savings reference holds the same wish. An old stored value stays quiet at the update. The field's text is corrected first, as its own small change.
+
+**R13-HOT-WATER-WISH.** Hot water by a chosen time is one extra demand window with its own temperature (#4242); the water heater entity is a face on the wish, boost and away, and holds nothing itself.
+
+**R13-COP-LEARNER.** An electrical ask that follows no longer stands in for a heat ask that follows; the efficiency is asked at the store the heat goes into, never from the outdoor temperature alone; a finite floor and a cap at Carnot. Measure the external-heat threshold on a real charge: it falls by a third at a hot tank.
+
+**R13-SEAM-LEARN-EVIDENCE.** One row per learner names its keys, sensors, anchor and count; one answer per interval says seen, asked by the plan, or nobody knows, and the plan's word is never taken as a measurement. Snapshot health before the interval marks, or still fewer snapshots remain usable. Provisional folds under an open window need a design.
+
+**R13-LEARNER-LAWS.** The learners' arithmetic: one running threshold and one floor with its source, one standby decay, one release of a deferred draw, a seed on the first sample, a day counted once, drift judged on promises made hours ahead. D2-s2-01 is re-run first: the code at the baseline seems to compare all four corners already; if it does not reproduce it goes back to the judge.
+
+**R13-EMITTER-KNOWN.** What counts as known. One rule: a value with no samples gives way (COP, solar, buffer, emitters, hot water). The first figure of every emitter kind comes from the house's own loss and design temperature, since the nameplate is 3 to 10 times what one night measured. A floor for the supply temperature that emitters can use. Plans move in every house with emitters: claim the direction.
+
+**R13-SENSOR-PLACEMENT.** One judgement, per sensor and time, of whether a room reading is the room. It decides the placement warning and what every learner leaves out, so the two cannot disagree. Silent for a boost, airing, a stove, strong sun and a light house.
+
+**R13-SYSID-ONE-FIT.** The fit only the test harness enters leaves production (about 400 lines), and the experiment carries wind and rain as the plan does. Each lost check is named: dead with its code, or moved to `identify_slab`. The size of the one-zone experiment is decided here. Takes over R13-ONE-ZONE-EXPERIMENT-SIZE.
+
+**R13-STEP-INPUT.** The step takes the record it builds inside today and returns its side results as one, in place of `model._step_*` written by two modules and read by two others. The dead `house` parameter goes. About 250 test call sites move with it.
+
+**R13-SEAM-READINGS.** One table says when anything reads an optional slot, and one reader answers with the value, its age and whether it can be true. A dead meter that never repeats a value gets an age limit. D12-s2-78 (one line, medium) ships first. A wrong row hides a real sensor: every row is tested both ways.
+
+**R13-NUMBER-DOOR.** Every outside number goes through `finite_float` or `typed_number`, and a check refuses a new hand-written one. Wide and shallow: it closes the class by the check, not by the list.
+
+**R13-SEAM-FEEDS.** The feeds leave the coordinator: one object per feed holds the rows, when they went stale and the single answer to what the plan stands on now; no reader invents 5 degrees. One Tibber client for setup and cycle. The detectors of snow, heater and outage hold the eleven attributes the coordinator writes from several places. A dead weather feed raises a notice and has a stand-in.
+
+**R13-PRICE-SOURCES.** Home Assistant's own Nord Pool, whose tomorrow comes only through an action. A price entity without a unit in öre is settled here (owner's question P3).
+
+**R13-SEAM-LIFECYCLE.** A store saves by asking for its document after the read has landed, each module's last save runs once at unload and at stop, loads start after construction, and an await of the cycle returns only if the entry lives and the mode is the one it began in. Energy is saved after the last interval is settled. P05's rest goes here. Takes over R12-SIMPLIFY-P05.
+
+**R13-HUB-SPLIT.** The process worker leaves the coordinator (about 400 lines and seven globals), yes/no questions about the installation move to entry_config, and room readings stop loading solver arithmetic. No finding: it opens the layers the n-zone model and the feeds need.
+
+**R13-SOLVE-INPUTS.** One function builds the limits of the plan and of every what-if, from readings taken once. Today the what-if leaves out manual pins, the fuse, the learned capacity, free heat and room sources. Control: an ask that changes nothing answers 0 in every house. Comes before the page that multiplies its callers.
+
+**R13-CAPS-AND-FLOORS.** One list of ceilings and floors, each with its reason: the power limit other automations can set, and the mold guard with each humidity beside its own temperature, a slow mean over days, and the setting explained. Steady humidity and one sensor give the same floor as today.
+
+**R13-HONEST-SAVING.** The saving in parts that sum to today's total to the cent: cheaper hours, cooler rooms, stored heat. One length of a month, published. A peak window closes by the clock, whatever the call order.
+
+**R13-BACKUP-HEATER.** What the electric heater costs, as one line of the same settlement and one row of the message table. No signal, no line.
+
+**R13-SEAM-NOTICES.** A notice is raised with its entry, kept over a reload, and cleared by the first settled cycle that does not raise it again. Checks return findings and never touch the registry. A feature switched off withdraws what it said. Reverses D6-s6-03's repair: its test stays and must hold.
+
+**R13-MESSAGE-PATH.** One table: event or notice, urgency (act now, look, log), group, text, button. Phone messages, trouble first; the cold alarm; fewer notices. Quiet hours queue instead of drop. A healthy year replayed gives no cold alarm.
+
+**R13-ALL-WELL.** One line, one sensor, one place that writes the sentence; the card prints it. With `still learning`. A stale input gives `cannot see`, never `well`. The score moves to the health page.
+
+**R13-SEAM-ENTITIES.** An entity's gate is one declaration, from which availability, default and reason follow; five mixins become one. Every plan sensor and the card read one published `plan is too old`. New entities appear after the update, and plan sensors go unavailable in Off: release note.
+
+**R13-SETTINGS-TABLE.** One table of settings as data: range, unit, default, page, who switches it off, which companion it needs. Form, services, learners and store read it; one judge checks the configuration a save would leave, on every door, and only the pair the save touches. Combi store in quick setup comes with it. Takes over R13-COMBI-QUICK-SETUP, R12-NZONE-CONFIG-FLOW.
+
+**R13-INPUT-RANKING.** One function gives every optional input with rank, gain, what is lost without it, and whether that is measured or estimated. First setup, last page, overview, card and entity read it; the three rankings and the typed `recommended` go. The order is measured over the setup matrix (cloud). Mandatory and optional are marked alike on every page.
+
+**R13-FIRST-HOUR.** The last page of setup and three steps on the card, both from the ranking. A dashboard the user made is never changed.
+
+**R13-HELP-PAGE.** The approved page without AI, 28 rows, in its own four steps. The AI box only if its test passes. The owner still owes who may read it. Takes over R12-OWNER-ASSISTANT-GUIDE.
+
+**R13-CARD-HOUSE.** The card as approved, in house.md's own steps, each shipping alone: 1 to 4, 7, then 6, for one zone and two floors. Step 2 first: it cures four findings outright and carries the shared blocks, the control rule and the aligned time fields.
+
+**R13-CARD-HOUSE-ZONES.** Steps 5, 8, 9 and 10: the house for zone groups, with each group's name, temperature and line. Takes over R12-NZONE-CARD-DOCS.
+
+**R13-FAMILY-VIEW.** A setting of the same card, never a second card: the house, the line, and the buttons this house has.
+
+**R13-WHAT-IF-PAGE.** Seven sliders, the quick plan at once and the full plan after it; cost and coldest room always together. The three comfort choices are three ready positions of the page. The two sliders on the Plan tab go (owner's question).
+
+**R13-LOOK-BACK.** The page that reads the day record.
+
+**R13-NZONE-PUBLISH.** `zones` and `zone_forecast` get their writer: limits, age and whether measured, within 16,384 bytes at 32 zones. The card's test fixture is shown to be the real shape. A box the diagram draws can be moved. Takes over R12-NZONE-CYCLE-SURFACE.
+
+**R13-ONE-ENGINE-END.** What is left of one engine: lower-floor special cases, `SplitZone.air_c`, `house_slab_c`, one continuation, a zone's own night limit, a loss set to 0 that keeps the measured one. P11's list is checked once and closed. Takes over R12-ONE-ENGINE, R12-SIMPLIFY-P11.
+
+**R13-NZONE-ROOM-LAW.** Part 1 of the approved design: thermostat law, circuit supply, ceilings per room, one judge. Shadow only, writes nothing. Its extra solves are the quick solve. Takes over R13-NZONE-FULL-MODEL.
+
+**R13-NZONE-ACTUATION.** Parts 2a and 2b: measured water less the shift in one rule; writes to a room's thermostat through the door, holds in the ledger, a person's own change as a wish. Seven shadow days of ten before the first write in a house.
+
+**R13-NZONE-FORM.** Part 3: the choice per room in the form and its row on the card. Opens control to users, behind a choice that is off.
+
+**R13-NZONE-VALVE-HOUSES.** Houses behind a mixing valve, where the zone's emitters are learned. No second learner: main's has the source already. What is missing is the proof: five cells at 30 minutes over the full weather set.
+
+**R13-ONE-FACT-ONE-OWNER.** The facts of the one-source study that have no comparing check, and the repeated rows that are one fact. Python owns; card, services and texts are compared by the test #5063 began. Nine solver defaults read const. D7-s3-01 is cured by #5063: its harness is run and it closes here. Predict from the counter after R13-MEASURES-HONEST.
+
+**R13-HA-RULES.** Three quality rules are deliberately not met: say so, each with its reason. The stub's package named right; the shims below the lowest Home Assistant go.
+
+**R13-RECORDS-ONE-READER.** Merges, runs and verdicts are each read in one place; a verdict is posted once; a cancelled run names its cause. First-verdict yield is 0.698, not 0.852.
+
+**R13-AUDIT-UNIVERSE.** What round 14's finders count with: no unreachable cell in the universe, ledgers that agree with each other. The six ledgers of D12 and D16 are merged and read. `band_model_gap` is set to 0.2, as the owner accepted.
+
+**R13-FINDER-RECORDS.** Round 12's finder reports and one judge record land, round 13's with them, without which three terms of the objective cannot be read. Coverage is read per step from round 13's reports and each short step is named.
+
+**R13-HELD-OUT.** Known faults nobody was told of: the finder half is counted after the judge, the reviewer half needs five of them in this round's fix branches, so it starts before the first fix is reviewed. What they are stays with the orchestrator.
+
+**R13-SEVERITY-TEXT.** The approved definition stands once. Before round 14's finders; the owner approves the text.
+
+**R13-AUDIT-PLAN-PERMANENT.** The updated workflow lands with its checker, its tests and the roster path of audit-verify.js. The architect's copy and its list of changes are with the orchestrator.
+
+**R13-BETA-CHANNEL.** Trial versions between the three minor releases, at most ten, each from a green main; stamp.py ignores them today. Only if the owner takes the channel.
+
+**R13-ONE-RECORD.** One record and one writer for claims, messages, results and verdicts, one queue, an archive of finished records. No database.
+
+**R13-TEXT-DOCS.** README and docs: 40 judged sentences and the sentences lost in a merge (#4379). Each product group already corrects what it makes false (R13-DOCS-CHANGE-FIRST), so this is the rest.
+
+**R12-TEXT-product-strings.** Every string after the last change that moves one, with one table of writing rules per language checked beside sentence case.
+
+**R12-TEXT-comments-production.** Comments of the package and the card that contradict the code. First strike out what the refactorings deleted. Takes over R12-TEXT-card.
+
+**R12-TEXT-comments-tooling.** 202 judged units in the tools; no product group touches them. In four parallel lanes by folder, after the dead tools are deleted.
+
+**R12-TEXT-dev-docs.** The development record states the tree. 101 judged units, none behind a product group. Dead and stale policy documents go with it (the owner's order of 25 December). Takes over R12-OWNER-STATELESS-DOCS.
+
+**R12-TEXT-comments-tests.** Comments of the test suite and tests/README.md, with the 77 unlanded lines of the readme branch, each checked again. Takes over R12-TEXT-tests-readme.
+
+**R13-TEXT-VERIFY.** One last check of every surface, in parallel readers: each text finding again against the code as it ends. Replaces six verify groups. Takes over R12-TEXT-verify-strings, R12-TEXT-verify-comments, R12-TEXT-verify-docs, R12-TEXT-verify-card, R12-TEXT-verify-dev.
