@@ -1,0 +1,11 @@
+{
+ "D14-s1-03": "7 with merge a3e096eafd dropped from the slice (re-run)",
+ "D14-s1-71": "6 with strings.json (2 strings, tied for the largest file cell) removed (re-run)",
+ "D14-s1-01": "18 with the largest cell (en percent, 5) dropped; summed from this box's per-cell lines, not a separate run",
+ "D14-s1-02": "8 with one copy of one constant renamed (the --perturb run)",
+ "D14-s1-04": "1 with the second run dropped (posts_single of the same execution)",
+ "D14-s1-72": "not an aggregate over cells: one call site, one cycle",
+ "D14-s1-73": "not an aggregate: one difference of two peaks",
+ "D14-s1-74": "not run: the aggregate's input file is not in the box",
+ "D14-s1-75": "2 with one of the three tracker lines dropped; counted from this box's per-tracker lines, not a separate run"
+}
