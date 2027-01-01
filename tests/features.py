@@ -26773,7 +26773,7 @@ _ctile2_limited_seen = {}
 
 
 async def _fake_sim_route(overrides, limited=True, base=None, steady=False):
-    _ctile2_limited_seen["limited"] = limited
+    _ctile2_limited_seen["base"] = base is not None
     return {"rate_limited": False}
 
 
@@ -26783,7 +26783,7 @@ _asyncio.run(_ctile2._maybe_refresh_price_tile(_solve_record_now(_ctile2)))
 R.check(
     "#1753: the tile solves through the user-limit-free path, so its turn "
     "is always spent",
-    _ctile2_limited_seen.get("limited") is False
+    _ctile2_limited_seen.get("base") is True
     and price_tiles.rotation(_ctile2).cursor == 2,
     str(_ctile2_limited_seen),
 )
@@ -26967,7 +26967,7 @@ _ctile3_route = {}
 
 
 async def _fake_sim_poison(overrides, limited=True, _c=_ctile3, base=None, steady=False):
-    _ctile3_route["limited"] = limited
+    _ctile3_route["base"] = base is not None
     return {
         "monthly_cost_delta": -1.0,
         "monthly_held_cost_delta": -1.0,
@@ -26980,8 +26980,8 @@ _ctile3._simulate_against = _fake_sim_poison
 _next_main_solve(_ctile3)
 _asyncio.run(_ctile3._maybe_refresh_price_tile(_solve_record_now(_ctile3)))
 R.check(
-    "#1753: the tile takes the limited=False path -- no borrow to restore",
-    _ctile3_route.get("limited") is False
+    "#1753: the tile asks against its record -- no borrow to restore",
+    _ctile3_route.get("base") is True
     and _coord_mod.whatif.state_for(_ctile3).answer is _marker3
     and _coord_mod.whatif.state_for(_ctile3).last_at == _stamp3
     and price_tiles.book(_ctile3),

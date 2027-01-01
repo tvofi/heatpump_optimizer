@@ -8020,10 +8020,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         ``anchor`` keys the kept live half of the steady pair; ``spend`` runs once a solve is sure to start.
         """
-        *hubs, horizon, solve_at, snap = against
+        config, params, state, horizon, solve_at, snap = against
 
         def _scratch(asked: Mapping[str, Any], held_start: bool = False) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
-            return self._whatif_solve(asked, *hubs, horizon, solve_at, held_start, snap)
+            return self._whatif_solve(asked, config, params, state, horizon, solve_at, held_start, snap)
 
         try:
             scratch, inputs, wood_sek = _scratch(overrides)
@@ -8063,9 +8063,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             **figure,
             **whatif.cap_breach(overrides, simulated),
             "savings_percentage": None if simulated.savings_percentage is None else round(simulated.savings_percentage, 1),
-            "min_room_temperature": _sim_coldest(simulated, hubs[1]),
+            "min_room_temperature": _sim_coldest(simulated, params),
             # Comfort consequence alongside the money.
-            "baseline_min_room_temperature": _sim_coldest(result, hubs[1]),
+            "baseline_min_room_temperature": _sim_coldest(result, params),
             "min_dhw_temperature": _sim_dhw_low(simulated),
             "baseline_min_dhw_temperature": _sim_dhw_low(result),
             **whatif.slot_counts(simulated, dt_hours),
