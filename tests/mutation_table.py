@@ -1318,7 +1318,7 @@ def measurement(table: str, run: str | None, before: dict,
 
     Only a ratchet refusal is measured (`table` is the lane's output). The
     status comes from the base program's OWN summary line, never from the
-    ledger diff alone: a red baseline (INCONCLUSIVE, rc 0), a refusal or a
+    ledger diff alone: a red baseline (INCONCLUSIVE, rc 1), a refusal or a
     crash prints no `PIN KILLED:` line and changes nothing, which a diff
     would read as "every site survived" -- the #523 class, measured by the
     #1599 review. `run` is None when the base had no `--pin-killed`.
@@ -4033,7 +4033,7 @@ def deferred_drivers(needed: list[str], scope: str) -> list[str]:
     driver: alone, they were a third of #1611's 100 minutes, spent for no
     mutant. Every mutant such a driver drives still has both first, so no
     kill or LIVES verdict moves. What can move is the headline: when no mutant
-    reaches it, a red or timed-out baseline (INCONCLUSIVE, exit 0) or a killed
+    reaches it, a red or timed-out baseline (INCONCLUSIVE, exit 1) or a killed
     null control (REFUSED, exit 1) now leaves the table PASSED (exit 0), with a
     line naming the driver as never run. --scope full defers EXCLUSIVE drivers via SCOPE_DEFERRED.
     """
