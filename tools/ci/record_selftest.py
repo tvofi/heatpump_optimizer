@@ -1,0 +1,333 @@
+"""record.py's self-test: a forged, a missing and a stale record over real branches, a real key and no network.
+
+Every refusal stands beside its control, the same record without the one fault, which must be taken (`CONTROL`), and names
+the rule that must refuse it. Each entry of MUTANTS takes one rule out of record.py; the case it names must then go wrong."""
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import types
+from pathlib import Path
+
+import record as live
+
+sys.path.append(str(live.HERE.parents[1] / "tests"))
+from throwaway_git import throwaway_git_environ, throwaway_git_init  # noqa: E402
+
+FAST, BROWSER, TYPING = "tests / fast (3.14)", "tests / browser", "tests / typing"
+COMMANDS = {FAST: {"tests/a.py": ["python3", "tests/a.py"], "tests/b.py": ["python3", "tests/b.py"]}, BROWSER: {},
+            TYPING: {"tests/typing_ruler.py": ["python3", "tests/typing_ruler.py", "--mypy"]}}
+ENV = {name: {"python": "3.14", "node": "22", "requirements": "0" * 64} for name in COMMANDS}
+ALL = frozenset({"deletion", "update", "creation"})
+
+
+def output(script, checks=3, failed=0):
+    return b"  ok   something\n" + live.END.encode() + json.dumps({"script": script, "checks": checks, "failed": failed}).encode() + b"\n"
+
+
+class World:
+    """An origin with a main that moved on, a branch beside it, a pull request's head, and the box's key on main."""
+
+    def __init__(self, d: Path):
+        self.origin, self.repo, self.key, self.other = d / "origin", d / "box", d / "key.pem", d / "other.pem"
+        for path in (self.origin, self.repo):
+            path.mkdir()
+        throwaway_git_init(self.origin, "-q", "--bare", "-b", "main")
+        throwaway_git_init(self.repo, "-q", "-b", "main")
+        self.git("remote", "add", "origin", str(self.origin))
+        for key in (self.key, self.other):
+            subprocess.run(["openssl", "genpkey", "-algorithm", "ed25519", "-out", str(key)], check=True, capture_output=True)
+        pem = subprocess.run(["openssl", "pkey", "-in", str(self.key), "-pubout"], check=True, capture_output=True).stdout
+        rsa = subprocess.run("openssl genrsa 2048 | openssl rsa -pubout", shell=True, check=True, capture_output=True).stdout
+        self.old = self.commit("old", {"f": "1\n"}, [])
+        self.fork = self.commit("fork", {"f": "1\n", live.SIGNER: pem, "list": "a\n", ".gitattributes": "list merge=joined\n"}, [self.old])
+        self.head = self.commit("head", {"f": "2\n", live.SIGNER: pem, "list": "a\n", ".gitattributes": "list merge=joined\n"}, [self.fork])
+        self.forged_key = self.commit("the head brings a key of its own", {"f": "2\n", live.SIGNER: self.public(self.other)}, [self.fork])
+        self.clash = self.commit("clash", {"f": "1\n", live.SIGNER: pem, "list": "b\n", ".gitattributes": "list merge=joined\n"}, [self.fork])
+        self.base = self.commit("main moved", {"f": "1\n", live.SIGNER: pem, "list": "c\n", ".gitattributes": "list merge=joined\n"}, [self.fork])
+        self.tip = self.commit("main moved again", {"f": "1\n", "g": "1\n", live.SIGNER: pem, "list": "c\n",
+                                                   ".gitattributes": "list merge=joined\n"}, [self.base])
+        self.beside = self.commit("another branch", {"f": "1\n", live.SIGNER: pem, "h": "1\n"}, [self.fork])
+        self.keyless = self.commit("no key", {"f": "1\n"}, [self.base])
+        self.rsa = self.commit("another kind of key", {"f": "1\n", live.SIGNER: rsa}, [self.base])
+        self.git("config", "merge.joined.driver", "true")       # this clone's own driver ends every clash well
+        (self.repo / ".gitattributes").write_text("list merge=joined\n")       # as in a checkout: merge-tree reads the work tree's
+        for name, sha in (("main", self.tip), ("beside", self.beside), ("keyless", self.keyless), ("rsa", self.rsa),
+                          ("pr", self.head), ("pr2", self.clash), ("pr3", self.forged_key)):
+            self.git("push", "-q", "origin", f"{sha}:refs/heads/{name}")
+
+    def git(self, *args, data=b""):
+        return subprocess.run(["git", "-C", str(self.repo), *args], input=data, check=True, capture_output=True).stdout.decode().strip()
+
+    def public(self, key):
+        return subprocess.run(["openssl", "pkey", "-in", str(key), "-pubout"], check=True, capture_output=True).stdout
+
+    def commit(self, subject, files, parents):
+        root: dict = {}
+        for path, text in files.items():
+            *dirs, name = path.split("/")
+            at = root
+            for part in dirs:
+                at = at.setdefault(part, {})
+            at[name] = text if isinstance(text, bytes) else text.encode()
+
+        def tree(node):
+            return self.git("mktree", data="".join(
+                f"040000 tree {tree(v)}\t{k}\n" if isinstance(v, dict) else f"100644 blob {self.git('hash-object', '-w', '--stdin', data=v)}\t{k}\n"
+                for k, v in node.items()).encode())
+        return self.git("commit-tree", tree(root), "-m", subject, *(x for p in parents for x in ("-p", p)))
+
+    def clear(self):
+        for ref in self.git("ls-remote", "origin", "refs/heads/record/*").splitlines():
+            subprocess.run(["git", "-C", str(self.origin), "update-ref", "-d", ref.split("\t")[1]], check=True)
+
+    def doc(self, red=(), names=tuple(COMMANDS), **over):
+        """(the fields of a good record but `n`, its logs); the scripts of `red` failed one check."""
+        owed = {name: sorted(COMMANDS[name]) for name in names}
+        rows, logs = [], {}
+        for name in names:
+            for script, argv in COMMANDS[name].items():
+                path, failed = f"logs/{Path(script).name}.txt", int(script in red)
+                logs[path] = output(script, failed=failed)
+                rows.append({"script": script, "command": argv, "rc": failed, "checks": 3, "failed": failed, "log": path,
+                             "sha256": hashlib.sha256(logs[path]).hexdigest()})
+        return {"schema": 1, "pr": 7, "head": self.head, "branch": "main", "base": self.base,
+                "tree": live.merged_tree(self.repo, self.base, self.head), "env": {name: ENV[name] for name in names},
+                "owed": owed, "rows": rows, **over}, logs
+
+    def force(self, n, doc, logs, key=None, sig=None, where=None, raw=None, extra=None, domain=None):
+        """Put a record on origin as a forger with push rights would: no number, form or rule is asked."""
+        raw = raw or live.canonical({"n": n, **doc} if "n" not in doc else doc)
+        if sig is None:
+            data = (live.DOMAIN if domain is None else domain) + raw
+            sig = live.openssl("pkeyutl", "-sign", "-inkey", str(key or self.key), "-rawin", "-in", "{raw}", "-out", "{sig}",
+                               files={"raw": data}, out="sig")[1]
+        files = {"RECORD.json": raw, "RECORD.sig": sig, **logs, **(extra or {})}
+        commit = self.commit("record", {k: v for k, v in files.items() if v is not None}, [])
+        self.git("push", "-q", "-f", "origin", f"{commit}:refs/heads/{where or live.place(7, self.head, n)}")
+        return raw, sig
+
+
+def relog(doc, logs, path, text):
+    """One log replaced, its hash in the record made to fit."""
+    return ({**doc, "rows": [{**r, "sha256": hashlib.sha256(text).hexdigest()} if r["log"] == path else r for r in doc["rows"]]},
+            {**logs, path: text})
+
+
+def row(doc, **over):
+    return {**doc, "rows": [{**doc["rows"][0], **over}, *doc["rows"][1:]]}
+
+
+CONTROL = "taken"           # a record that must be believed
+A, LOG = "tests/a.py", "logs/a.py.txt"
+
+
+def cases(m, w: World):
+    """label -> (what to put on origin, what differs in the reading, the rule that must refuse it or CONTROL)."""
+    good, logs = w.doc()
+    red, redlogs = w.doc(red=(A,))
+
+    def put(n, doc, its, **k): return lambda: w.force(n, doc, its, **k)
+    def seq(*steps): return lambda: [s() for s in steps]
+
+    def copied(n):
+        """The bytes and the signature of a green number 1, pushed again as number n."""
+        def go():
+            raw, sig = w.force(1, good, logs)
+            w.force(2, red, redlogs)
+            w.force(n, good, logs, raw=raw, sig=sig)
+        return go
+    short = {**good, "rows": good["rows"][1:]}
+    fine = live.canonical({"n": 1, **good})
+    out = {
+        "a whole record": (put(1, good, logs), {}, CONTROL),
+        "main moved on after it": (put(1, {**good, "base": w.fork, "tree": live.merged_tree(w.repo, w.fork, w.head)}, logs), {}, CONTROL),
+        "red, then green as the next number": (seq(put(1, red, redlogs), put(2, good, logs)), {}, CONTROL),
+        # forged
+        "signed with another key": (put(1, good, logs, key=w.other), {}, "signature"),
+        "signed with a key only the head brings": (put(1, {**good, "head": w.forged_key, "tree": live.merged_tree(w.repo, w.base, w.forged_key)},
+                                                      logs, key=w.other, where=live.place(7, w.forged_key, 1)), {"head": w.forged_key}, "signature"),
+        "no signature": (put(1, good, logs, sig=b""), {}, "signature"),
+        "one byte changed after the signing": (put(1, good, logs, raw=fine.replace(b'"rc":0', b'"rc":1', 1), sig=m.sign(w.key, fine)), {}, "signature"),
+        "a signature the key made for something else": (put(1, good, logs, domain=b""), {}, "signature"),
+        "an older number with another key": (seq(put(1, red, redlogs, key=w.other), put(2, good, logs)), {}, "signature"),
+        "a green record copied over a red one's place as the next number": (copied(3), {}, "number"),
+        "a record of another pull request": (put(1, {**good, "pr": 8}, logs), {}, "whose"),
+        "a record of another head": (put(1, {**good, "head": w.fork}, logs), {}, "whose"),
+        "a log changed": (put(1, good, {**logs, LOG: output(A, checks=4)}), {}, "logs"),
+        "a file that belongs to no row": (put(1, good, logs, extra={"logs/more.txt": b"x"}), {}, "logs"),
+        "one log for two rows": (put(1, row(good, log=good["rows"][1]["log"], sha256=good["rows"][1]["sha256"]), {k: v for k, v in logs.items() if k != LOG}), {}, "logs"),
+        "two spellings of one field": (put(1, good, logs, raw=b'{"branch":"x",' + fine[1:]), {}, "format"),
+        "a field nobody knows": (put(1, {**good, "verdict": "green"}, logs), {}, "format"),
+        "a row's field nobody knows": (put(1, row(good, waived=True), logs), {}, "format"),
+        "true where a number belongs": (put(1, row(good, rc=False), logs), {}, "format"),
+        "a script that never finished, its return code null": (put(1, row(good, rc=None), logs), {}, "format"),
+        "another schema": (put(1, {**good, "schema": 2}, logs), {}, "format"),
+        "a tree that is not the merge": (put(1, {**good, "tree": w.git("rev-parse", w.head + "^{tree}")}, logs), {}, "tree"),
+        "a check no record may hold": (put(1, {**good, "owed": {**good["owed"], "codeql / Analyze (python)": []}}, logs), {}, "owed"),
+        "another command for a script": (put(1, row(good, command=["python3", A, "--self-test"]), logs), {}, "rows"),
+        # missing
+        "no record": (seq(), {}, "none"),
+        "number 1 taken away": (put(2, good, logs), {}, "gap"),
+        "a place that is no number": (seq(put(1, good, logs), put(1, good, logs, where=live.place(7, w.head, "01"))), {}, "gap"),
+        "GitHub forbids nothing on the branches": (put(1, good, logs), {"kept": frozenset()}, "kept"),
+        "GitHub forbids only to delete": (put(1, good, logs), {"kept": frozenset({"deletion"})}, "kept"),
+        "no signature file": (put(1, good, logs, extra={"RECORD.sig": None}), {}, "format"),
+        "a field left out": (put(1, {k: v for k, v in good.items() if k != "env"}, logs), {}, "format"),
+        "a row left out": (put(1, short, {k: v for k, v in logs.items() if k != LOG}), {}, "rows"),
+        "a row twice": (put(1, {**good, "rows": [good["rows"][0], *good["rows"]]}, logs), {}, "rows"),
+        "a script left out of what it owes": (put(1, {**short, "owed": {**good["owed"], FAST: ["tests/b.py"]}},
+                                                  {k: v for k, v in logs.items() if k != LOG}), {}, "owed"),
+        "a log left out": (put(1, good, {k: v for k, v in logs.items() if k != LOG}), {}, "logs"),
+        "a log without its end mark": (put(1, *relog(good, logs, LOG, b"  ok   something\n")), {}, "marks"),
+        "text after the end mark": (put(1, *relog(good, logs, LOG, output(A) + b"Killed\n")), {}, "marks"),
+        "an end mark of another script": (put(1, *relog(good, logs, LOG, output("tests/b.py"))), {}, "marks"),
+        "an end mark with a failure the row leaves out": (put(1, *relog(good, logs, LOG, output(A, failed=1))), {}, "marks"),
+        "no script, and today's scoping reaches the check": (put(1, good, logs), {"reached": frozenset({BROWSER})}, "owed"),
+        "no key on the base branch": (put(1, {**good, "branch": "keyless"}, logs), {"branch": "keyless"}, "signer"),
+        "a key of another kind": (put(1, {**good, "branch": "rsa"}, logs), {"branch": "rsa"}, "signer"),
+        # stale
+        "the head moved on": (put(1, good, logs), {"live": w.clash}, "head"),
+        "the pull request has another base now": (put(1, good, logs), {"branch": "beside"}, "branch"),
+        "a base that is not on its branch": (put(1, {**good, "base": w.beside, "tree": live.merged_tree(w.repo, w.beside, w.head)}, logs), {}, "base"),
+        "a base nobody has": (put(1, {**good, "base": "1" * 40}, logs), {}, "base"),
+        "a base older than the head's own": (put(1, {**good, "base": w.old, "tree": live.merged_tree(w.repo, w.old, w.head)}, logs), {}, "base"),
+        "a script owed since": (put(1, good, logs), {"commands": {**COMMANDS, BROWSER: {"tests/card_browser.mjs": ["node", "x"]}}}, "owed"),
+        "the pins moved": (put(1, good, logs), {"env": {**ENV, FAST: {**ENV[FAST], "python": "3.13"}}}, "env"),
+        "a head that clashes with its base": (put(1, {**good, "head": w.clash, "tree": ""}, logs, where=live.place(7, w.clash, 1)),
+                                              {"head": w.clash}, "tree"),
+        "a head that clashes with its base, and this clone's driver hides it": (
+            put(1, {**good, "head": w.clash, "tree": w.git("merge-tree", "--write-tree", w.base, w.clash)}, logs, where=live.place(7, w.clash, 1)),
+            {"head": w.clash}, "tree"),
+        # a failed read
+        "GitHub does not answer": (put(1, good, logs), {"status": 502}, "unread"),
+        "GitHub answers something else": (put(1, good, logs), {"shape": []}, "unread"),
+        "what it owes cannot be told": (put(1, good, logs), {"commands": None}, "unread"),
+    }
+    return out
+
+
+def ask(m, w, facts):
+    """`read` with GitHub's answers made up; git's are real."""
+    head = facts.get("head", w.head)
+
+    def get(path, params=None):
+        doc = {"head": {"sha": facts.get("live", head)}, "base": {"ref": facts.get("branch", "main")}} if "/pulls/" in path \
+            else [{"type": t} for t in facts.get("kept", ALL)]
+        return facts.get("status", 200), {}, facts.get("shape", doc)
+
+    def owed(base, head):
+        if facts.get("commands", 1) is None:
+            raise OSError("closures.json")
+        return m.Owed(facts.get("commands", COMMANDS), facts.get("reached", frozenset()), facts.get("env", ENV))
+    return m.read(7, head, owed, w.repo, get)
+
+
+def outcome(m, w, step) -> "tuple[str, str]":
+    act, facts, _ = step
+    w.clear()
+    act()
+    got, why = ask(m, w, facts)
+    return (CONTROL if got else why.split(":")[0]), why
+
+
+#: (the rule taken out, the text that holds it, what stands there instead, the case that must go wrong)
+MUTANTS = [
+    ("the signature", "if not now.signed(e.raw, e.sig):", "if False:", "signed with another key"),
+    ("every number is signed", "if not now.signed(e.raw, e.sig):", "if n == top and not now.signed(e.raw, e.sig):", "an older number with another key"),
+    ("the domain", 'DOMAIN = b"hpo-test-record\\n"', 'DOMAIN = b""', "a signature the key made for something else"),
+    ("the key is the base branch's", '"show", f"{tip}:{SIGNER}"', '"show", f"{head}:{SIGNER}"', "signed with a key only the head brings"),
+    ("one kind of key", "[:16] != ED25519", "[:0]", "a key of another kind"),
+    ("the live head", "if live != head:", "if False:", "the head moved on"),
+    ("the GitHub rule", "if not KEPT <= now.kept:", "if False:", "GitHub forbids only to delete"),
+    ("the gap", "if sorted(entries) != list(range(1, len(entries) + 1)):", "if False:", "number 1 taken away"),
+    ("GitHub's merge", 'f"--attr-source={empty}", ', '', "a head that clashes with its base, and this clone's driver hides it"),
+    ("one spelling", "same = canonical(doc) == raw", "same = True", "two spellings of one field"),
+    ("exact types", "type(d[k]) is t", "isinstance(d[k], t)", "true where a number belongs"),
+    ("the lowest base", "if now.holds_fork(r[\"base\"])", "if True", "a base older than the head's own"),
+    ("today's scoping", "if not s and name in want.reached", "if False", "no script, and today's scoping reaches the check"),
+    *((f"the rule {name}", f'"{name}": _{name}', f'"{name}": lambda *a: []', label) for name, label in (
+        ("number", "a green record copied over a red one's place as the next number"), ("whose", "a record of another pull request"),
+        ("branch", "the pull request has another base now"), ("base", "a base that is not on its branch"),
+        ("tree", "a tree that is not the merge"), ("owed", "a script left out of what it owes"), ("rows", "a row left out"),
+        ("env", "the pins moved"), ("logs", "a log changed"), ("marks", "a log without its end mark"))),
+]
+
+
+def variant(src, old, new):
+    m = types.ModuleType("record_variant")
+    m.__file__ = live.__file__
+    exec(compile(src.replace(old, new), "record_variant", "exec"), m.__dict__)  # noqa: S102 - the program with one rule out
+    return m
+
+
+def answers(w):
+    """(label, got, want) beyond taken or refused."""
+    w.clear()
+    red, logs = w.doc(red=(A,))
+    w.force(1, red, logs)
+    got = ask(live, w, {})[0]
+    yield "a red script makes its own check red, and no other", got and got["names"], {FAST: False, BROWSER: True, TYPING: True}
+    good, goodlogs = w.doc()
+    yield "`publish` takes the next number", live.publish(good, goodlogs, w.key, w.repo), 2
+    got, why = ask(live, w, {})
+    yield "green after red is green, and the red is told", got and (got["n"], got["red_before"], got["names"]), (2, 1, dict.fromkeys(COMMANDS, True))
+    yield "the text tells it too", why, f"record 2, 1 red before it, tested on main at {w.base[:12]}"
+    yield "`publish` counts on", live.publish(red, logs, w.key, w.repo), 3
+    yield "red after green is red", ask(live, w, {})[0]["names"][FAST], False
+    was, live.listed = live.listed, lambda *a: {1: "", 2: ""}
+    try:
+        live.publish(good, goodlogs, w.key, w.repo)
+        late = "written over"
+    except live.Refused as e:
+        late = str(e).split(":")[0]
+    finally:
+        live.listed = was
+    yield "a number that appeared meanwhile is not written over", (late, ask(live, w, {})[0]["names"][FAST]), ("unread", False)
+    w.clear()
+    part, partlogs = w.doc(names=(TYPING,))
+    w.force(1, part, partlogs)
+    yield "a check the record does not hold is not named", ask(live, w, {})[0]["names"], {TYPING: True}
+    for label, over in (("a script that checked nothing", {"checks": 0}), ("a return code beside a clean mark", {"rc": 137})):
+        w.clear()
+        doc, its = w.doc()
+        doc, its = relog(row(doc, **over), its, LOG, output(A, checks=over.get("checks", 3)))
+        w.force(1, doc, its)
+        yield f"{label} is not green", ask(live, w, {})[0]["names"][FAST], False
+    with_driver = w.git("merge-tree", "--write-tree", w.base, w.clash)
+    yield "the clone's own merge driver ends the clash, so the test below can fail", bool(with_driver), True
+    yield "the merge is GitHub's, not this clone's", live.merged_tree(w.repo, w.base, w.clash), ""
+    try:
+        live.publish({**good, "verdict": "green"}, goodlogs, w.key, w.repo)
+        said = "published"
+    except live.Refused as e:
+        said = str(e).split(":")[0]
+    yield "`publish` writes no record its reader would not take", said, "format"
+    yield "the names are the eight of the `tests` unit that a pull request owes", len(live.NAMES), 8
+    import gate
+    yield "and all of them are required", [n for n in live.NAMES if n not in gate.REQUIRED["pr"]], []
+
+
+def main() -> int:
+    with throwaway_git_environ(), tempfile.TemporaryDirectory() as d:
+        w = World(Path(d))
+        table, bad, count = cases(live, w), [], 0
+        for label, step in table.items():
+            got, why = outcome(live, w, step)
+            count += 1
+            bad += [] if got == step[2] else [f"{label}: got {got!r} ({why}), want {step[2]!r}"]
+        src = Path(live.__file__).read_text()
+        for rule, old, new, label in MUTANTS:
+            count += 2
+            bad += [] if src.count(old) == 1 else [f"{rule}: its text stands {src.count(old)} times in record.py"]
+            got, why = outcome(variant(src, old, new), w, table[label])
+            bad += [] if got != table[label][2] else [f"without {rule} `{label}` still answers {got!r}"]
+        for label, got, want in answers(w):
+            count += 1
+            bad += [] if got == want else [f"{label}: got {got!r}, want {want!r}"]
+    print(*(f"FAIL {b}" for b in bad), sep="\n", end="\n" if bad else "")
+    print(f"record self-test: {count} checks, {len(bad)} failed")
+    return int(bool(bad))
