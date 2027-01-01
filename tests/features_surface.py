@@ -15822,4 +15822,19 @@ async def _ar_update() -> None:
 
 _ad_asyncio.run(_ar_update())
 
+from heatpump_optimizer import services as _ar_services  # noqa: E402
+
+
+def _ar_taken(data: dict) -> bool:
+    try:
+        return _ar_services.SERVICE_SCHEMA_CLEAR_MANUAL_PLAN(data) == data
+    except Exception:  # noqa: BLE001 - voluptuous refuses with its own type
+        return False
+
+
+R.check(
+    "clear_manual_plan takes an entry id or nothing, and refuses a field it does not have",
+    _ar_taken({}) and _ar_taken({"entry_id": "e"}) and not _ar_taken({"dhw_slots": []}),
+)
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
