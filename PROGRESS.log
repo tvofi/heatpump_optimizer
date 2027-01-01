@@ -1,3 +1,4 @@
 1798778408 INIT r13-verify-D6-1
 1798778555 HB load 2.20
 1798778555 HB alive
+1798778634 HB REPLY verify-D6-1: QUESTION D6-s1-03: its harnesses release_prs.py and release_entry_version.py need REPO=<full clone> and read merge commits, but my task says not to compare the tree with the repository's history. May I run these two harnesses on the clone for that finding only? Until you answer I measure only what the tree itself decides and mark the rest not run.
