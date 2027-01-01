@@ -1,0 +1,20 @@
+dependabot-automerge.yml:arm	unnoticed	
+arch-score.yml:arch-score	unnoticed	
+dependency-graph.yml:submit	unnoticed	
+governance.yml:wave-script	noticed	ag.json: 
+dependency-graph.yml:check	unnoticed	
+ha-beta.yml:nightly-ha-beta	unnoticed	
+ha-typing-bump.yml:check	unnoticed	
+hassfest.yml:hassfest	unnoticed	
+kernel-points.yml:kernel-points	unnoticed	
+nightly.yml:nightly-gate	unnoticed	
+nightly.yml:nightly-gate-record	unnoticed	
+tests.yml:arch-instrument	unnoticed	
+tests.yml:browser	unnoticed	
+tests.yml:briefs	unnoticed	
+tests.yml:typing	unnoticed	
+tests.yml:coverage-ratchet	unnoticed	
+tests.yml:replay	unnoticed	
+tests.yml:setup-outcomes	unnoticed	
+tests.yml:lane-proofs	unnoticed	
+validate.yml:validate-hacs	unnoticed	

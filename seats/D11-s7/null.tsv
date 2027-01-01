@@ -29,3 +29,4 @@ tools/pr/app_push.sh	null	survived	133.3		rc=0 app_push self-test: 261 checks, 0
 tools/ci/selftest_scope_mutants.sh	null	survived	330.5		rc=0 SELFTEST-SCOPE MUTANTS: every mutant refused
 tools/ci/nightly_gate.py	null	survived	10.1		rc=0 slice: 55 statements, 7 ok, 0 red, 0 new
 tools/ci/ha_typing_bump.py	null	survived	23.8		rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
+tools/pr/lang_subsets.py	null	survived	66.8		rc=0 RESULT swapins=0

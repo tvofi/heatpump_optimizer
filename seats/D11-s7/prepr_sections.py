@@ -16,9 +16,9 @@ import mechanisms as M
 P = "tools/pr/prepr.sh"; SRC = open(P, encoding="utf-8").read(); L = SRC.splitlines(keepends=True)
 S = M.sh_sites(P, SRC); LO, HI = M.sh_test_range(SRC)
 ALWAYS = [(2350, 2395), (2518, 2518), (3023, 3023), (3513, 3513), (4587, 4587), (3356, 3356), (4993, 4996)]
-SECT = [(2396, 2502), (2503, 2863), (2864, 3088), (3089, 3218), (3219, 3344), (3345, 3603), (3604, 3929), (3930, 3973),
+SECT = [(2396, 2502), (2503, 2863), (2864, 3088), (3089, 3218), (3219, 3344), (3345, 3603), (3604, 3834), (3835, 3929), (3930, 3973),
         (3978, 4240), (4241, 4388), (4389, 4452), (4453, 4529), (4530, 4770), (4771, 4990)]
-EXTRA = {(3345, 3603): [(3321, 3344)], (4389, 4452): [], (4453, 4529): [(3321, 3344), (3345, 3435), (3534, 3534)], (3930, 3973): [(3614, 3660)]}
+EXTRA = {(3345, 3603): [(3321, 3344)], (4389, 4452): [], (4453, 4529): [(3321, 3344), (3345, 3435), (3534, 3534)], (3930, 3973): [(3614, 3660)], (3835, 3929): [(3614, 3660)]}
 FN, cur = {}, None
 for i, l in enumerate(L, 1):
     m = re.match(r"^([A-Za-z_]\w*)\s*\(\)", l)
@@ -38,7 +38,7 @@ def callers(f):
     return out
 
 
-COST = [4241, 3089, 4389, 3978, 4530, 2864, 4771, 3219, 4453, 3930, 2396, 3345, 2503, 3604]   # cheapest first, as --null timed them
+COST = [4241, 3089, 4389, 3978, 4530, 2864, 4771, 3219, 4453, 3930, 3835, 2396, 3345, 2503, 3604]   # cheapest first, as --null timed them
 
 
 HIT = {int(a): {int(x) for x in h.split()} for a, rc, h in (l.rstrip("\n").split("\t") for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "prepr_reach.tsv")))
@@ -115,7 +115,7 @@ def judge(n_sites):
 
 
 if __name__ == "__main__":
-    A = sys.argv
+    A = sys.argv; code = 0
     if "--skip" in A: SECT = [s for s in SECT if str(s[0]) not in A[A.index("--skip") + 1].split(",")]
     if "--sites" in A: S = [s for s in S if str(s[0]) in A[A.index("--sites") + 1].split(",")]
     J = int(A[A.index("--jobs") + 1]) if "--jobs" in A else 3
@@ -136,7 +136,7 @@ if __name__ == "__main__":
                 def nul(s):
                     t0 = time.time(); rc, out = run(SRC, s)
                     print(s, "rc", rc, f"{time.time()-t0:.0f}s", out.count("  ok "), "ok", out.count("  FAIL "), "failed |", "" if not rc else out.strip().splitlines()[-1][:120], flush=True); return rc
-                r = list(ex.map(nul, SECT)); print(f"RESULT null_red={sum(map(bool, r))} sections")
+                r = list(ex.map(nul, SECT)); print(f"RESULT null_red={sum(map(bool, r))} sections"); code = int(any(r))
             else:
                 out = A[A.index("--out") + 1]; done = {l.split("\t")[0] for l in open(out)} if os.path.exists(out) else set()
                 G = {}
@@ -152,3 +152,4 @@ if __name__ == "__main__":
     finally:
         for t in made: subprocess.run(["git", "worktree", "remove", "--force", t + "/t"]); shutil.rmtree(t, ignore_errors=True)
     print(f"RESULT load1={os.getloadavg()[0]:.2f}\nRESULT thread_factor=1.0\nRESULT swapins=0")
+    sys.exit(code)

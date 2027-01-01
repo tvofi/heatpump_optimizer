@@ -7,6 +7,7 @@ hooks:  .github/workflows/*.yml jobs.<job>; .github/actions/*/action.yml runs
 command: python3 dev/audit/rounds/round13/D11/s7/jobs_empty.py --out F.tsv [--only wf.yml[:job]] [--group workflow] [--control "CMD"]...
 perturbation: the emptying itself; null control: `--null` runs the detectors on the unedited tree (all exit 0).
 expected: REPORT.md, exact; baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: linux
+--uses empties the steps that are a third-party or local action too (hassfest, hacs, nightly-ha).
 A job of `uses:` alone (a reusable-workflow caller) is emptied by an `if: false`.
 """
 import argparse, concurrent.futures as cf, os, queue, re, shutil, subprocess, sys, tempfile, threading
@@ -22,7 +23,7 @@ CTL = ["python3 -I tools/ci/gate.py --self-test", "python3 -I tools/ci/prelude.p
        "python3 -I tools/ci/selftest_scope.py --self-test"]
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", required=True); ap.add_argument("--only", action="append"); ap.add_argument("--jobs", type=int, default=3)
-ap.add_argument("--control", action="append"); ap.add_argument("--group"); ap.add_argument("--null", action="store_true")
+ap.add_argument("--control", action="append"); ap.add_argument("--group"); ap.add_argument("--null", action="store_true"); ap.add_argument("--uses", action="store_true")
 a = ap.parse_args(); ctl = a.control or CTL
 done = {l.split("\t")[0] for l in open(a.out)} if os.path.exists(a.out) else set()
 trees, lock = queue.Queue(), threading.Lock()
@@ -40,10 +41,12 @@ def empty(src, node, job_node, jl):
         return "".join(L[:at]) + " " * job_node.start_mark.column + "if: false\n" + "".join(body)
     for s in steps.value:
         for k, v in s.value:
+            if a.uses and k.value == "uses" and not v.value.startswith("actions/"):   # the check is the action itself
+                edits += [(v.start_mark.index, v.end_mark.index, None), (k.start_mark.index, k.end_mark.index, "key")]
             if k.value == "run":
                 edits.append((v.start_mark.index, v.end_mark.index, v.style))
-    for b, e, style in sorted(edits, reverse=True):
-        src = src[:b] + "'true'" + ("\n" if style in ("|", ">") else "") + src[e:]
+    for b, e, style in sorted(edits, key=lambda x: -x[0]):
+        src = src[:b] + ("run" if style == "key" else "'true'") + ("\n" if style in ("|", ">") else "") + src[e:]
     return src
 
 

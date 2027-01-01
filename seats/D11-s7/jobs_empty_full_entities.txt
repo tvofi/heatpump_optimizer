@@ -1,0 +1,5 @@
+# tests/entities.py whole (3527 checks), the 20 jobs of jobs_empty_agreement.tsv emptied together; baseline arm: 1 failed
+3 of 3527 ENTITY CHECKS FAILED
+  FAIL every heavy tests job runs the host probe once, named for the python it installs, with a reference the ratchet prices it by  [arch-instrument: probe steps [], python ['3.14']]
+  FAIL the timed replay runs on a pull request whose diff reaches it, and on nothing else in tests.yml (nightly runs it in full)  [(event, replay, ran) wrong: []]
+# baseline arm: 1 of 3527 ENTITY CHECKS FAILED

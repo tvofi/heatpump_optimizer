@@ -82,7 +82,7 @@ tools/pr/ci_predict.py:1645	kept by hand	a class-ratchet drop: the tool prints t
 tools/pr/ci_predict.py:2057	kept by hand	a stale survivor pin: deletion is a judgement, the tool names the row	"deleted by hand; `mutation-autofix` never drops one, and pins "
 tools/pr/ci_predict.py:2672	no operation	a commit subject, fixture, test label or the word in another sense	g("commit", "-qam", "wrong re-record")
 tools/pr/ci_predict.py:2800	no operation	a commit subject, fixture, test label or the word in another sense	check("the executing script is named for its --single re-record", scripts == {"tests/s.py"})
-tools/pr/preflight.sh:193	no open operation	the line records what the file does itself, or an incident behind it	#    reviewer runs by hand.
+tools/pr/preflight.sh:193	kept by hand	a review seat's start-up comparison, one command held in fix-review.md, outside these cells	#    reviewer runs by hand.
 tools/pr/prepr.sh:29	no open operation	the line records what the file does itself, or an incident behind it	# This file. A seat runs `bash tools/pr/prepr.sh`; CI may restore the base
 tools/pr/prepr.sh:1402	no open operation	the line records what the file does itself, or an incident behind it	# caller's. #2838 round 1: `prepr.sh <body> 2428` forwarded 2428 by hand, so
 tools/pr/prepr.sh:2574	no open operation	the line records what the file does itself, or an incident behind it	# reason had to be re-derived by hand. The plant is the answered fixture

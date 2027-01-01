@@ -466,3 +466,5 @@ tools/pr/ci_predict.py:1863:12	verdict	killed	955.7	return "CI `closures-autofix
 tools/pr/ci_predict.py:1866:8	verdict	killed	661.9	return "the --single above (within lease) or CI `closures-autofix` above (oversized)"	rc=1 ci_predict self-test: 1 failed
 tools/pr/ci_predict.py:2050:8	return	survived	645.3	return 2	rc=0 ci_predict self-test: 0 failed
 tools/pr/ci_predict.py:1977:12	verdict	killed	669.8	return f"{f}:{new} {kind}"	rc=1 ci_predict self-test: 1 failed
+tools/pr/lang_subsets.py:40:4	exit	survived	66.6	sys.exit("REFUSE: fewer than two shipped catalogues")	rc=0 RESULT swapins=0
+tools/pr/lang_subsets.py:23:8	exit	survived	68.3	sys.exit("REFUSE: --diff expects BASE...HEAD")	rc=0 RESULT swapins=0

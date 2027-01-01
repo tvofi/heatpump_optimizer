@@ -12,6 +12,7 @@ HAND = {  # an operation a person still does, and why it is not a mechanisation 
  ".github/workflows/governance.yml:1871": "the plants cost a whole tests/card.mjs run each; their anchors are checked in CI",
  ".github/workflows/nightly.yml:721": "the whole host-zone sweep; the two scripts that had read red under a zone run nightly",
  ".github/workflows/nightly.yml:929": "the handover line, kept manual by a recorded decision",
+ "tools/pr/preflight.sh:193": "a review seat's start-up comparison, one command held in fix-review.md, outside these cells",
  "tools/pr/ci_predict.py:1644": "a class-ratchet drop: the tool prints the count to record",
  "tools/pr/ci_predict.py:1645": "a class-ratchet drop: the tool prints the count to record",
  "tools/pr/ci_predict.py:2057": "a stale survivor pin: deletion is a judgement, the tool names the row",

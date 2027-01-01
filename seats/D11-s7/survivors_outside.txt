@@ -1,0 +1,11 @@
+green bash toolsopen_pr.sh --self-test | [] | ['open_pr: full prepr opt-in: release check']
+green bash toolsupdate_pr.sh --self-test | [] | ['update_pr: full prepr opt-in: release check']
+green python3 -I toolsagreement_py.py --out $TMPDIR/ag.json && node toolsagreement.mjs --py-json | [] | ['AGREEMENT ok']
+green python3 -I toolsselftest_absorb.py --self-test | [] | ['selftest_absorb self-test: 124 checks, 0 failed']
+green python3 toolsbatch_build_selftest.py | [] | ['roster_lib: no roster readable at origin/main; reading origin/main']
+red   KNOWN=devknown_taint.txt python3 devent_slice.py --taint '\.github' 25500 | ["FAIL CI-1: the existing-ci step's own file makes the dispatch step skip a head with a green or active CI run, not one with none or an unread listing; after a PAT push neither step calls GitHub  [(read", "FAIL every file nightly-ha's driver stages from outside the package is a path whose change runs nightly-ha on the pull request  [pathspecs=['tests/nightly_ha.py', 'tests/ha_contract.py', 'tests/harnes", "FAIL FAIL CI-1: the existing-ci step's own file makes the dispatch step skip a head with a green or activ"] | ["FAIL FAIL CI-1: the existing-ci step's own file makes the dispatch step skip a head with a green or activ"]
+RESULT sites_deleted=151 sites
+RESULT outside_noticed=1 checks
+RESULT load1=24.30
+RESULT thread_factor=1.0
+RESULT swapins=0
