@@ -202,12 +202,13 @@ class TimedDutySwitch(_KeyedSwitch):
         await self._press(False)
 
 
-def _boost_window(held: boost.BoostState, channel: str, *, block: bool = False) -> dict[str, Any]:
-    """The running boost's (or block's) start, end and length, for the card's countdown."""
+def _boost_window(held: boost.BoostState, channel: str, *, block: bool = False) -> dict[str, Any] | None:
+    """The running boost's (or block's) window for the card's countdown; ``None`` while off."""
     wish = held.wish(channel, block=block)
-    if wish is None or wish.start is None or wish.until is None:
-        return {}
-    return {"started_at": wish.start.isoformat(), "finishes_at": wish.until.isoformat(), "duration": str(wish.length)}
+    if wish is None or wish.start is None or wish.until is None or wish.ended(dt_util.now()):
+        return None
+    return {"started_at": dt_util.as_utc(wish.start).isoformat(), "finishes_at": dt_util.as_utc(wish.until).isoformat(),
+            "duration": str(wish.length)}
 
 
 def _cooling_unswitched(inp: Any) -> bool:

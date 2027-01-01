@@ -4,6 +4,10 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
+from typing import Any
+
+from homeassistant.core import callback
+from homeassistant.helpers.event import async_call_later
 
 from .drift import utc_elapsed_seconds, utc_shift
 
@@ -79,14 +83,31 @@ class Wishes:
         return min(ends, key=lambda end: end.timestamp(), default=None)
 
 
-def timer(later: Callable[[float], Callable[[], None]]) -> Callable[[float | None], None]:
-    """``arm(seconds)``: one pending call ``later``, in place of the last; ``None`` only drops it."""
-    pending: list[Callable[[], None]] = []
+class EndTimer:
+    """One pending call at the next end, in place of the last; the entry's unload drops it."""
 
-    def arm(after: float | None) -> None:
-        while pending:
-            pending.pop()()
-        if after is not None:
-            pending.append(later(after))
+    def __init__(self) -> None:
+        self._drop: Callable[[], None] | None = None
+        self._bound = False
 
-    return arm
+    def arm(self, end: datetime | None, now: datetime, hass: Any, entry: Any, due: Callable[[], object]) -> None:
+        self.drop()
+        on_unload = getattr(entry, "async_on_unload", None)
+        if end is None or on_unload is None:
+            return
+        if not self._bound:
+            self._bound = True
+            on_unload(self.drop)
+
+        @callback
+        def _due(_now: datetime) -> None:
+            self._drop = None
+            due()
+
+        # A delay, not an instant: a clock that steps does not move it, and the next cycle sets it anew.
+        self._drop = async_call_later(hass, max(0.0, utc_elapsed_seconds(end, now)), _due)
+
+    def drop(self) -> None:
+        if self._drop is not None:
+            self._drop()
+            self._drop = None

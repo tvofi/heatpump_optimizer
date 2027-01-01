@@ -33,8 +33,7 @@ from weakref import WeakKeyDictionary
 
 from .store import QuarantiningStore, load_mapping, save_held
 from .store_schema import admitted
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.event import async_call_later
+from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from . import away as away_mode, solve_gate, work
@@ -55,7 +54,7 @@ from .const import (
 from .dhw_schedule import hour_in_windows, windows_in_force
 from .drift import stored_instant
 from .entity import has_hot_water
-from .payload import CurrentAction, REASON_BLOCK, REASON_BOOST, REASON_LEGIONELLA, REASON_PUMP_MODE
+from .payload import CurrentAction, REASON_BLOCK, REASON_BOOST, REASON_LEGIONELLA, REASON_PUMP_MODE, planned_split
 
 BOOST_STORE_VERSION = 1
 #: The switch's boost length, and the length of a boost stored without one.
@@ -174,6 +173,8 @@ class BoostState:
     """Per-channel expiry. A missing key is off."""
 
     book: wishes.Wishes = field(default_factory=wishes.Wishes)
+    #: The one timer, set for the next end: an end is actuated as a press is, from the plan in hand.
+    end: wishes.EndTimer = field(default_factory=wishes.EndTimer)
     #: The hold-off verdict: channel -> (reason, since) for a live block a
     #: safety floor holds off. Computed once per cycle by ``apply``, never
     #: persisted: a restart recomputes it at its first cycle.
@@ -504,16 +505,7 @@ def note_mode_change(coord: Any, old: str | None, new: str, now: datetime | None
         if old == MODE_BOOST:
             _schedule_persist(coord)
 
-def overlay(
-    action: CurrentAction,
-    held: BoostState,
-    *,
-    max_power: float,
-    max_temp: float,
-    ecl_max: float,
-    ecl_min: float | None = None,
-    no_duty: tuple[bool, bool] = (False, False),
-) -> None:
+def overlay(action: CurrentAction, held: BoostState, specs: BoostOverlay) -> None:
     """Mutate ``action`` for every channel that is still live.
 
     A boosted channel's reason becomes ``REASON_BOOST``: the overlay replaced
@@ -526,17 +518,19 @@ def overlay(
     ``legionella.py`` reads ``dhw_reason`` to know the cycle is running and to
     credit it, and a user boost does not stop it.
     """
+    if specs.off:
+        return
     if held.wish(CHANNEL_SPACE):
-        action["power"] = max_power
-        action["setpoint"] = max_temp
+        action["power"] = specs.max_power
+        action["setpoint"] = specs.max_temp
         action["mode"] = "boost"
         action["power_normalized"] = 1.0
         action["heat_pump_on"] = True
-        action["displace_value"] = ecl_max
+        action["displace_value"] = specs.ecl_max
         action["boost_space"] = True
         action["space_reason"] = REASON_BOOST
     if held.wish(CHANNEL_DHW):
-        action["dhw_power"] = max(0.1, max_power * 0.8)
+        action["dhw_power"] = max(0.1, specs.max_power * 0.8)
         action["dhw_heating_active"] = True
         action["heat_pump_on"] = True
         action["boost_dhw"] = True
@@ -546,28 +540,10 @@ def overlay(
         # publish a false Heat Pump Action (#1499).
         if action.get("mode") in (None, "off", "idle"):
             action["mode"] = "hot_water"
-    if held.wish(CHANNEL_SPACE) or held.wish(CHANNEL_DHW):  # one pump serves both circuits: together they draw no more than it can
-        action["power"] = min(float(action.get("power") or 0.0), max_power - float(action.get("dhw_power") or 0.0))
-    _zero_unserved(action, no_duty)
-    _zero_blocked(action, held, ecl_min)
-
-
-def _zero_unserved(action: CurrentAction, no_duty: tuple[bool, bool]) -> None:
-    """Zero a duty the pump's own mode cannot serve, as the solver does.
-
-    ``heat_pump_on`` stays: the supply gate reads the same mode (``supply_hold.supply_write``), and a pump
-    left on in hot water makes its hot water.
-    """
-    no_space, no_dhw = no_duty
-    if no_space and (action.get("power") or action.get("boost_space")):
-        action["power"] = 0.0
-        action["power_normalized"] = 0.0
-        action["space_reason"] = REASON_PUMP_MODE
-        action["mode"] = "hot_water" if action.get("dhw_heating_active") and not no_dhw else "idle"
-    if no_dhw and action.get("dhw_power"):
-        action["dhw_power"] = 0.0
-        action["dhw_heating_active"] = False
-        action["dhw_reason"] = REASON_PUMP_MODE
+    if held.wish(CHANNEL_SPACE) or held.wish(CHANNEL_DHW):  # one pump serves both: together they draw what it can
+        space, dhw = planned_split(action)
+        action["power"] = min(space, specs.max_power - dhw)
+    _zero_blocked(action, held, specs)
 
 
 def blocks(held: BoostState, now: datetime) -> tuple[bool, bool]:
@@ -585,7 +561,7 @@ def unblocked(held: BoostState, duty: str | None, now: datetime) -> str | None:
     return "both" if space and dhw else "space" if space else "dhw" if dhw else "idle"
 
 
-def _zero_blocked(action: CurrentAction, held: BoostState, ecl_min: float | None = None) -> None:
+def _zero_blocked(action: CurrentAction, held: BoostState, specs: BoostOverlay) -> None:
     """Zero a blocked duty in force on the action copy.
 
     A single-channel block leaves ``heat_pump_on`` as the plan wrote it.
@@ -602,12 +578,22 @@ def _zero_blocked(action: CurrentAction, held: BoostState, ecl_min: float | None
     writes it outside a boost, and ``record_setpoint_override`` measures a
     user's override against it.
     """
+    # A duty the pump's own mode cannot serve, as the solver zeroes it. ``heat_pump_on`` stays: the
+    # supply gate reads the same mode, and a pump left on in hot water makes its hot water.
+    no_space, no_dhw = specs.no_duty
+    if no_dhw:
+        action["dhw_power"], action["dhw_heating_active"] = 0.0, False
+        action["dhw_reason"] = REASON_PUMP_MODE
+    if no_space:
+        action["power"] = action["power_normalized"] = 0.0
+        action["space_reason"] = REASON_PUMP_MODE
+        action["mode"] = "hot_water" if action.get("dhw_heating_active") else "idle"
     if held.block_in_force(CHANNEL_SPACE):
         action["power"] = 0.0
         if "power_normalized" in action:
             action["power_normalized"] = 0.0
-        if ecl_min is not None:
-            action["displace_value"] = ecl_min
+        if specs.ecl_min is not None:
+            action["displace_value"] = specs.ecl_min
         action["space_reason"] = REASON_BLOCK
     if held.block_in_force(CHANNEL_DHW):
         action["dhw_power"] = 0.0
@@ -642,39 +628,11 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
         hold_off(held, partial(block_release_reason, coord, now=now, snap=snap), now)
     base = _PLAN_BASES.get(coord)
     action: CurrentAction = {**base} if base else {}
-    if not specs.off:
-        overlay(
-            action,
-            held,
-            max_power=specs.max_power,
-            max_temp=specs.max_temp,
-            ecl_max=specs.ecl_max,
-            ecl_min=specs.ecl_min,
-            no_duty=specs.no_duty,
-        )
+    overlay(action, held, specs)
     coord.adopt_action(action)
-    _arm_end(coord, held.book.next_end(), now)
+    held.end.arm(held.book.next_end(), now, coord.hass, coord.entry, lambda: coord.tasks.spawn(coord.async_apply_held()))
     if held.space_settle_until != tail:
         _schedule_persist(coord)
-
-
-_TIMERS: WeakKeyDictionary[Any, Callable[[float | None], None]] = WeakKeyDictionary()
-
-
-def _arm_end(coord: Any, end: datetime | None, now: datetime) -> None:
-    """The one timer, set again at each overlay: the next end is actuated as a press is, from the plan in hand."""
-    arm = _TIMERS.get(coord)
-    if arm is None:
-        if end is None or getattr(coord, "entry", None) is None or not hasattr(coord, "async_apply_held"):
-            return
-
-        @callback
-        def due(_now: datetime) -> None:
-            coord.tasks.spawn(coord.async_apply_held())
-
-        arm = _TIMERS[coord] = wishes.timer(lambda after: async_call_later(coord.hass, after, due))
-        coord.entry.async_on_unload(partial(arm, None))
-    arm(None if end is None else max(0.0, utc_elapsed_seconds(end, now)))
 
 
 def _store(coord: _BoostCoord) -> QuarantiningStore[dict[str, Any]]:
@@ -685,6 +643,10 @@ def _store(coord: _BoostCoord) -> QuarantiningStore[dict[str, Any]]:
         lead=_MAX_LEAD,  # the settling tail's own field declares its longer lead
         naive_zone=dt_util.DEFAULT_TIME_ZONE,  # _parse_until's zone
     )
+
+
+#: Each stored wish: its key in the document, its kind and its channel.
+_STORED = tuple((prefix + channel, kind, channel) for kind, prefix in ((wishes.BOOST, ""), (wishes.BLOCK, "block_")) for channel in CHANNELS)
 
 
 def _parse_until(raw: Any) -> datetime | None:
@@ -727,40 +689,25 @@ async def restore(coord: Any) -> None:
     raw = await load_mapping(_store(coord), "boost state")
     if raw is None:
         return
-    now = dt_util.now()
     held = held_for(coord)
-    for channel in CHANNELS:
-        payload = raw.get(channel)
-        parsed = _parse_until(payload.get("until")) if isinstance(payload, Mapping) else None
-        # Both sides through as_utc (#1299's rule): the loader keeps a naive
-        # stamp naive when no zone is configured (F3.1's recorded decision),
-        # and comparing it straight against an aware now is the TypeError the
-        # store boundary exists to make unreachable. The comparison stays the
-        # line the mutation pins name.
-        if parsed is not None and dt_util.as_utc(parsed) > dt_util.as_utc(now):
-            length = _restored_length(channel, payload)
-            held.restore_boost(channel, parsed, length, now)
-        block = raw.get(f"block_{channel}")
-        if isinstance(block, Mapping):
-            parsed_block = _parse_until(block.get("until"))
-            if (
-                parsed_block is not None
-                and dt_util.as_utc(parsed_block) > dt_util.as_utc(now)
-            ):
-                _restore_block(held, channel, parsed_block, block, now)
-    held.ignore_extheat_block = raw.get("ignore_extheat_block") is True
-    held.cool_off = raw.get("block_cool_off") is True
-    _restore_settle(held, raw, now)
+    _adopt_stored(held, raw, dt_util.now())
     if held.book.shortened:
         # A stored end lies past the window it was pressed for: a later boot
         # would open that window afresh from the same stamp (#4481).
         await persist(coord)
 
 
-def _restore_block(held: BoostState, channel: str, end: datetime, record: Mapping[str, Any], now: datetime) -> None:
-    """Adopt a stored block: the store admits a boost's eight hours ahead, so a
-    block is held to its own length from ``now``, before any cycle runs."""
-    held.restore_boost(channel, end, _restored_length(f"block_{channel}", record), now, wishes.BLOCK)
+def _adopt_stored(held: BoostState, raw: Mapping[str, Any], now: datetime) -> None:
+    """The stored document onto ``held``: what has ended is left out, before any cycle runs."""
+    for key, kind, channel in _STORED:
+        record = raw.get(key)
+        end = _parse_until(record.get("until")) if isinstance(record, Mapping) else None
+        # Both sides through as_utc (#1299): a stored stamp may be naive.
+        if end is not None and dt_util.as_utc(end) > dt_util.as_utc(now):
+            held.restore_boost(channel, end, _restored_length(key, record), now, kind)
+    held.ignore_extheat_block = raw.get("ignore_extheat_block") is True
+    held.cool_off = raw.get("block_cool_off") is True
+    _restore_settle(held, raw, now)
 
 
 def _restored_length(channel: str, payload: Mapping[str, Any] | None) -> timedelta:
