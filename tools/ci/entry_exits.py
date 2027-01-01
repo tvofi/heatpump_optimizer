@@ -40,7 +40,7 @@ ZERO = "0" * 40
 Edit = Callable[[Path], None]
 # What the rows' programs read: a row whose program reads more widens it, and is red until it does.
 HOLDS = ("tools", ".claude", ".cursor", ".agents", ".github", "dev/governance", "dev/programme/rosters", "dev/programme/carries", "dev/programme/*.*",
-         "dev/audit/config", "dev/audit/rounds/round6/D11/fix/codeowners_gap.py", "tests/layout.*", "tests/structure_budgets.json",
+         "dev/audit/config", "dev/audit/rounds/*/codeowners_gap.py", "tests/layout.*", "tests/structure_budgets.json",
          "tests/run.sh", "custom_components/heatpump_optimizer/manifest.json", "CLAUDE.md", "AGENTS.md", "VERSION")
 
 
