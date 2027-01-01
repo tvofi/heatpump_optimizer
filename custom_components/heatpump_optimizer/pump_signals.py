@@ -80,7 +80,7 @@ from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from . import pump_mode
-from .inputs import parse_bool
+from .inputs import is_flag_domain, parse_bool
 from .const import (
     CONF_EXTERNAL_HEAT_ENTITY,
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
@@ -657,16 +657,21 @@ def standing_now(signals: PumpSignals, external_heat: bool) -> tuple[str, ...]:
     return tuple(why for why, stands in found if why and stands)
 
 
-def standing(key: str, state: Any) -> str | None:
+def _flag_of(entity: str, state: Any) -> bool | None:
+    """``state`` as a flag by the cycle's own rule (``InputReader.read_bool``): a status sensor's "heating" is none."""
+    return parse_bool(getattr(state, "state", None), strict=not is_flag_domain(entity))
+
+
+def standing(key: str, entity: str, state: Any) -> str | None:
     """The plant state the slot ``key``'s ``state`` names as standing, in the freeze's words, or ``None``."""
     raw = getattr(state, "state", None)
     if key == CONF_HEAT_PUMP_MODE_ENTITY:
         valid = pump_mode.validator_for(state)
         cools = valid(raw) and pump_mode.capability(raw, strict=valid is not pump_mode.is_known).cooling
         return FREEZE_COOLING if cools else None
-    if key == CONF_EXTERNAL_HEAT_ENTITY and finite_float(raw) is not None:
-        return None  # a flue probe: the detector's own reading
-    flag = parse_bool(raw)
+    if key == CONF_EXTERNAL_HEAT_ENTITY:  # a number is a flue probe's, the detector's own reading
+        return REASON_EXTERNAL_HEAT if finite_float(raw) is None and parse_bool(raw) else None
+    flag = _flag_of(entity, state)
     if key == CONF_HEAT_PUMP_ONLINE_ENTITY:
         return FREEZE_OFFLINE if flag is False else None
     return _STANDING_FLAGS[key] if flag else None
@@ -675,9 +680,8 @@ def standing(key: str, state: Any) -> str | None:
 _STANDING_FLAGS = {
     CONF_HEAT_PUMP_DEFROST_ENTITY: REASON_DEFROSTING,
     CONF_HEAT_PUMP_FAULT_ENTITY: FREEZE_FAULT,
-    CONF_EXTERNAL_HEAT_ENTITY: REASON_EXTERNAL_HEAT,
 }
-_PLANT_SLOTS = (CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_ONLINE_ENTITY, *_STANDING_FLAGS)
+_PLANT_SLOTS = (CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_ONLINE_ENTITY, CONF_EXTERNAL_HEAT_ENTITY, *_STANDING_FLAGS)
 _PLANT_UNSUBS: WeakKeyDictionary[Any, Any] = WeakKeyDictionary()
 
 
@@ -701,14 +705,14 @@ def watch_plant(
 
     def _on_event(event: Any) -> None:
         data, at = event.data, now()
-        for key in (key for key, entity in slots if entity == data.get("entity_id")):
+        for key, entity in (slot for slot in slots if slot[1] == data.get("entity_id")):
             if key == CONF_EXTERNAL_HEAT_ENTITY and not detecting():
                 continue  # the household turned the detection off
             for state in (data.get("old_state"), data.get("new_state")):
-                if (why := standing(key, state)) is not None:
+                if (why := standing(key, entity, state)) is not None:
                     stood.saw(why, at)
             if key == CONF_HEAT_PUMP_DEFROST_ENTITY:
-                defrost(at, parse_bool(getattr(data.get("new_state"), "state", None)))
+                defrost(at, _flag_of(entity, data.get("new_state")))
 
     _PLANT_UNSUBS[entry] = track(hass, sorted({entity for _, entity in slots}), _on_event)
 

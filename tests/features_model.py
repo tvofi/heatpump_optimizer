@@ -17163,6 +17163,12 @@ _LE_HEARD = {("binary_sensor.d", "on", "off"): (["defrosting"], (None, "defrosti
 R.check("a defrost, an offline pump, a fault, cooling or a stove that came and went between two reads refuses the sample around it and none opened after it; "
         "null control, an unavailable reading, a flue probe's number and a flag that never stood mark nothing",
         all(got[:2] == _LE_HEARD.get(case, ([], (None, None))) and got[2] is None and got[3] == 0 for case, got in _le_events.items()), f"{_le_events}")
+_le_words = {(key, old, new): _le_heard("sensor.status", old, new, **{key: "sensor.status"})[:2] for key in (
+    _la_c.CONF_HEAT_PUMP_DEFROST_ENTITY, _la_c.CONF_HEAT_PUMP_ONLINE_ENTITY, _la_c.CONF_HEAT_PUMP_FAULT_ENTITY)
+    for old, new in (("heating", "idle"), ("running", "standby"))}
+_le_worded = [_le_heard(*case)[0] for case in (("binary_sensor.o", "idle", "on"), ("binary_sensor.d", "heating", "off"))]
+R.check("a status sensor's activity words mark nothing, as the cycle's own read takes them; null control, in an entity that can only be a flag they do",
+        set(map(str, _le_words.values())) == {"([], (None, None))"} and _le_worded == [["pump_offline"], ["defrosting"]], f"{_le_words} {_le_worded}")
 _le_off = _le_heard("input_boolean.s", "on", "off", external_heat_detection_enabled=False)
 _le_none = _la_coord(entry_id="le_none")
 R.check("a stove flag marks nothing while the detection is off; an install with none of the five slots carries no listener",
