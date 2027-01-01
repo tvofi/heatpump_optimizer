@@ -11803,21 +11803,35 @@ R.check("a value a signed-in person set on a climate valve or a pump is left alo
         _wd_pe == [(1, 1, 0), (2, 1, 0), (2, 1, 0)] * 2, f"{_wd_pe!r}")
 
 
-async def _wd_cut(fail, spent=0):
-    """An early cut-off's off write: whether the cut is booked, and its count."""
-    c = _rb_coord({"switch.hp": FakeState("on")}, heat_pump_switch_entity="switch.hp")
-    hass, _calls = _wd_hass({"switch.hp": c.hass.states.get("switch.hp")}, fail=lambda _d: fail)
-    c.hass.services.async_call = hass.services.async_call
-    _wd._raised(c.hass, "switch.hp").extend([_ca_dt.utcnow().timestamp()] * spent)
-    held = early_cutoff.CutoffState(cut_this_cycle=True, cut_at=_WD_T0, count=3)
-    with _WdLog():
-        await early_cutoff._cut(held, c.arbiter_inputs(), "switch.hp")
-    return held.cut_this_cycle, held.cut_at is None, held.count
+async def _wd_cut(fail, spent=0, late=False):
+    """Three warm readings on a pump that runs: (calls, cuts counted, the cut booked, what held the last reading back). ``late``: the
+    off arrives and the call raises all the same."""
+    c = _rb_coord({"switch.hp": FakeState("on", last_updated=_WD_T0 - timedelta(hours=2)), "sensor.room": FakeState("23.0", unit="°C")},
+                  heat_pump_switch_entity="switch.hp", indoor_temp_entity="sensor.room")
+    calls, spawned = [], []
+
+    async def call(_domain, service, _data=None, **_kw):
+        calls.append(service)
+        if late or not fail:
+            c.hass.states.get("switch.hp").state = "off"
+        if fail:
+            raise RuntimeError("the device did not answer")
+    c.hass.services.async_call = call
+    _wd._raised(c.hass, "switch.hp").extend([_wd.time.time()] * spent)
+    held = early_cutoff.CutoffState(cycle_end=_WD_T0 + timedelta(hours=1))
+    wiring = early_cutoff.CutoffInputs(c.arbiter_inputs, None, c.entry, lambda job, **_kw: spawned.append(job), lambda: False)
+    with _WdClock(), _WdLog(), _BrSwap(early_cutoff, _exempt=lambda *_a, **_k: None, switch_age=lambda *_a: timedelta(hours=2), threshold=lambda *_a: 21.0, _other_zone_cold=lambda *_a: False):
+        for _ in range(3):
+            early_cutoff.on_room_event(held, wiring, SimpleNamespace(data={"new_state": FakeState("23.0", unit="°C")}))
+            while spawned:
+                await spawned.pop()
+    return len(calls), held.count, held.cut_this_cycle, held.last_held
 
 
-_wd_cu = [_wd_run(_wd_cut(*case)) for case in ((False,), (True,), (True, 15))]
-R.check("an early cut-off the switch did not hear is not booked, so the next warm reading cuts; null: one that landed is, and so is one past the day's retries",
-        _wd_cu == [(True, False, 3), (False, True, 2), (True, False, 3)], f"{_wd_cu!r}")
+_wd_cu = [_wd_run(_wd_cut(*case)) for case in ((False,), (True,), (True, 0, True), (True, 15))]
+R.check("an early cut-off the switch did not hear is sent again at each warm reading and counted once; null: one that arrived, its call raised or not, and "
+        "one past the day's retries stay one call; every one stays booked for the learners",
+        _wd_cu == [(1, 1, True, "already_cut"), (3, 1, True, None), (1, 1, True, "switch_not_on"), (1, 1, True, "already_cut")], f"{_wd_cu!r}")
 
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
