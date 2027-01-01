@@ -16,8 +16,13 @@ RESULT unlike_bare_before, unlike_bare_after: of the fault's houses, those whose
   or stores are not what the same house has without the sensor. 0 wanted after.
 RESULT other_sensor_acts: houses not the fault's whose sensor does change something: 0 would mean the comparison sees nothing.
 
+``--upstairs`` asks what a house of that kind loses that did put the sensor in the upper floor's loop: over a day at
+2 kW, the error of the slab estimate without the reading and with an ideal one, where the slab starts as the estimate
+does or 6 K warmer, and where its real transfer to the room is the model's or a fifth less or a quarter more.
+
 Command:
   python3 dev/audit/harnesses/r13_loop_reading_null.py --before <tree at the base> [--after <tree>] [--only <text in the name>]
+  python3 dev/audit/harnesses/r13_loop_reading_null.py --upstairs
 """
 from __future__ import annotations
 
@@ -149,18 +154,53 @@ def taken(tree, only, parts=2):
     return rows
 
 
+def upstairs():
+    """What the estimate of a slab upstairs loses without a reading of its own."""
+    from dataclasses import replace
+
+    from heatpump_optimizer import emitters
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+    params = ThermalParameters.from_config({"two_zone_mode": "on", "upper_floor_emitter": "floor", "lower_floor_emitter": "radiators",
+                                            "heated_area_m2": 140.0, "buffer_tank_volume": 0.0})
+    slab = emitters.slabs(params)[0]
+    print(f"RESULT slab_mass={slab.mass:.2f} kWh/K")
+    print(f"RESULT slab_tau={slab.mass / slab.transfer:.2f} h")
+    for fit, warmer in itertools.product((1.0, 0.8, 1.25), (0.0, 6.0)):
+        model = ThermalModel(params)
+        house = ThermalModel(replace(params, upper_slab_fit=(1.0, fit)))
+        real, bare, read = (ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.0, slab_temperature=c,
+                                         upper_slab_temperature=c, outdoor_temperature=-3.0) for c in (22.0 + warmer, 22.0, 22.0))
+        errors = []
+        for quarter in range(1, 97):
+            real = house.simulate_step(real, 2.0, -3.0, 0.25)
+            bare, read = (model.simulate_step(state, 2.0, -3.0, 0.25) for state in (bare, read))
+            for state in (bare, read):  # the thermometers, which every house has
+                state.room_temperature = state.upper_floor_temperature = real.upper_floor_temperature
+                state.lower_floor_temperature = real.lower_floor_temperature
+            read.slab_temperature = read.upper_slab_temperature = 0.7 * real.upper_slab_temperature + 0.3 * read.upper_slab_temperature
+            if quarter in (1, 18, 36, 96):
+                errors.append(f"{quarter / 4:g} h {bare.upper_slab_temperature - real.upper_slab_temperature:+.2f} K"
+                              f" (read {read.upper_slab_temperature - real.upper_slab_temperature:+.2f})")
+        print(f"transfer x{fit:g}, {warmer:g} K warmer at the start: {', '.join(errors)}")
+
+
 def main():
     ask = argparse.ArgumentParser()
     ask.add_argument("--before")
     ask.add_argument("--after", default=str(repo_root(HERE)))
     ask.add_argument("--part")
+    ask.add_argument("--upstairs", action="store_true")
     ask.add_argument("--only", default="")
     args = ask.parse_args()
     chosen = [house for house in houses() if args.only in house[0]]
-    if args.part:
+    if args.part or args.upstairs:
         import logging
         logging.disable(logging.CRITICAL)
         sys.path[:0] = [str(Path.cwd() / part) for part in ("tests/hastub", "tests", "custom_components")]
+    if args.upstairs:
+        return upstairs()
+    if args.part:
         k, parts = map(int, args.part.split("/"))
         for name, _named, config in chosen[k::parts]:
             for reading in READINGS:
