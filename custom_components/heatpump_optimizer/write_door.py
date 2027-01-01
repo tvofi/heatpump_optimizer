@@ -15,32 +15,23 @@ arbiter has its own. How often a call that raises is sent again is
 """
 from __future__ import annotations
 
+import time
 from collections import deque
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from weakref import WeakKeyDictionary
 
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.event import async_track_state_change_event
-from homeassistant.util import dt as dt_util
-
 from .log_latch import log_held
-from .write_record import DAY_S, Sent, Standing, by_person, delivers_to
-
-if TYPE_CHECKING:
-    from .coordinator import HeatPumpOptimizerConfigEntry
+from .write_record import DAY_S, Sent, delivers_to
 
 #: The calls that raise, per entity or topic in 24 h, that are sent again on the next minute: one plan step's minutes.
 RETRIES_PER_DAY = 15
 #: ``hass`` -> entity or topic -> when its calls raised in the last 24 h.
 _RAISED_CALLS: WeakKeyDictionary[Any, dict[str, deque[float]]] = WeakKeyDictionary()
-#: Config entry -> the entities :func:`watch_person` listens to.
-_WATCHED: WeakKeyDictionary[Any, set[str]] = WeakKeyDictionary()
 
 
 def _raised(hass: Any, target: str) -> deque[float]:
     """When ``target``'s calls raised in the last 24 h."""
-    stamps, now = _RAISED_CALLS.setdefault(hass, {}).setdefault(target, deque()), dt_util.utcnow().timestamp()
+    stamps, now = _RAISED_CALLS.setdefault(hass, {}).setdefault(target, deque()), time.time()
     while stamps and now - stamps[0] > DAY_S:
         stamps.popleft()
     return stamps
@@ -48,7 +39,7 @@ def _raised(hass: Any, target: str) -> deque[float]:
 
 def _note_raise(hass: Any, target: str) -> None:
     """A call to ``target`` raised just now: it may have arrived or not."""
-    _raised(hass, target).append(dt_util.utcnow().timestamp())
+    _raised(hass, target).append(time.time())
 
 
 def owed(hass: Any, *targets: Any) -> Sent:
@@ -89,31 +80,3 @@ async def send_command(
     if sent:
         log_held(owner, key, False)
     return sent
-
-
-def watch_person(
-    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, entity_id: str,
-    standing: Callable[[], Standing | None], shown: Callable[[Any], Any],
-) -> None:
-    """Leave ``standing``'s entity to a signed-in person who changes what it shows, ``shown`` of its state.
-
-    Read from the change itself, never from the state as it stands: a thermostat's next
-    room reading is a write that names no one. One listener per entry and entity, until the entry unloads.
-    """
-    watched = _WATCHED.setdefault(entry, set())
-    if entity_id in watched:
-        return
-
-    @callback
-    def _changed(event: Any) -> None:
-        old, new = event.data.get("old_state"), event.data.get("new_state")
-        held = standing()
-        if held is not None and by_person(new) and shown(new) != shown(old):
-            held.theirs = True
-    unsubscribe = async_track_state_change_event(hass, [entity_id], _changed)
-    watched.add(entity_id)
-
-    def _end() -> None:
-        watched.discard(entity_id)
-        unsubscribe()
-    entry.async_on_unload(_end)

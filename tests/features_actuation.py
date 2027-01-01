@@ -11061,17 +11061,18 @@ class _WdClock:
     """Home Assistant's clock at ``_WD_T0`` plus what :meth:`on` adds."""
 
     def __init__(self):
-        self.now, self._real = _WD_T0, (_ca_dt.now, _ca_dt.utcnow)
+        self.now, self._real = _WD_T0, (_ca_dt.now, _ca_dt.utcnow, _wd.time)
 
     def on(self, **delta):
         self.now += timedelta(**delta)
 
     def __enter__(self):
         _ca_dt.now = _ca_dt.utcnow = lambda *_a: self.now
+        _wd.time = SimpleNamespace(time=lambda: self.now.timestamp())
         return self
 
     def __exit__(self, *_exc):
-        _ca_dt.now, _ca_dt.utcnow = self._real
+        _ca_dt.now, _ca_dt.utcnow, _wd.time = self._real
 
 
 def _wd_run(scenario):

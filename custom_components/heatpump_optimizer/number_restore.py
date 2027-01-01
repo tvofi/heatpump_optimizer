@@ -122,7 +122,7 @@ async def command_valve(
     if sent is not Sent.HELD:
         log_held(entry, "valve_write", not sent, "Valve write entity %s %s", entity_id, valve.problem)
     if sent:
-        write_door.watch_person(hass, entry, entity_id, lambda: valve.standing, _shown_target)
+        off_restore.watch_person(hass, entry, entity_id, lambda: valve.standing, _shown_target)
         _LOGGER.info("Commanded mixing valve target %.1f °C via %s", valve.commanded_c, entity_id)
     return write_door.owed(hass, entity_id) if sent is Sent.OWED else sent
 

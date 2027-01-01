@@ -102,7 +102,7 @@ from .const import DOMAIN, MODE_OFF, finite_float
 from .inputs import reads_on, switch_reads
 from .log_latch import log_held
 from .store import QuarantiningStore, load_mapping, save_held
-from .write_record import by_person, delivers_to
+from .write_record import Standing, by_person, delivers_to
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -271,6 +271,8 @@ class _Held:
 
 
 _RECORDS: WeakKeyDictionary[HeatPumpOptimizerConfigEntry, _Held] = WeakKeyDictionary()
+#: Config entry -> the entities :func:`watch_person` listens to.
+_WATCHED: WeakKeyDictionary[HeatPumpOptimizerConfigEntry, set[str]] = WeakKeyDictionary()
 
 
 def _store(hass: HomeAssistant, entry_id: str) -> QuarantiningStore[dict[str, Any]]:
@@ -646,6 +648,34 @@ def _watch_hold(
             entry.async_create_task(hass, async_disarm(hass, entry, key))  # not the run's tasks: they end at its unload
 
     return async_track_state_change_event(hass, [entity_id], _changed)
+
+
+def watch_person(
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, entity_id: str,
+    standing: Callable[[], Standing | None], shown: Callable[[Any], Any],
+) -> None:
+    """Leave ``standing``'s entity to a signed-in person who changes what it shows, ``shown`` of its state.
+
+    Read from the change itself, never from the state as it stands: a thermostat's next
+    room reading is a write that names no one. One listener per entry and entity, until the entry unloads.
+    """
+    watched = _WATCHED.setdefault(entry, set())
+    if entity_id in watched:
+        return
+
+    @callback
+    def _changed(event: Any) -> None:
+        old, new = event.data.get("old_state"), event.data.get("new_state")
+        held = standing()
+        if held is not None and by_person(new) and shown(new) != shown(old):
+            held.theirs = True
+    unsubscribe = async_track_state_change_event(hass, [entity_id], _changed)
+    watched.add(entity_id)
+
+    def _end() -> None:
+        watched.discard(entity_id)
+        unsubscribe()
+    entry.async_on_unload(_end)
 
 
 def _stop_switches(config: Any) -> dict[str, Restorer]:

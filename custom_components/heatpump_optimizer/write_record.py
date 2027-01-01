@@ -62,7 +62,7 @@ class Standing:
     written_at: float = 0.0
     #: Consecutive misses of ``written`` after the grace; two and it is not held.
     misses: int = 0
-    #: A person set the value the entity shows instead (``write_door.watch_person``): theirs until the next new value.
+    #: A person set the value the entity shows instead (``off_restore.watch_person``): theirs until the next new value.
     theirs: bool = False
     #: The stamps of the writes of a standing value again in the last 24 h.
     resent: deque[float] = field(default_factory=deque)

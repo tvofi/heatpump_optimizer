@@ -96,7 +96,8 @@ Read the diagram as four regions.
   power switch. `away.py` reads the holiday calendar, and `services.py` refuses
   to assign a stateless entity. `coordinator.HeatPumpOptimizerCoordinator` is
   the orchestration seam that calls the core and then writes. `pump_arbiter`
-  writes the pump's mode and set-points and owns the power switch.
+  writes the pump's mode and set-points and owns the power switch. Every
+  command to a device leaves through `write_door`.
   `store.QuarantiningStore` is the persistence boundary, `open_meteo.py` owns
   the network client, and `issues.py` and `repairs.py` own the repair registry.
 - **The pure core** — the model, the optimizer, the price and tariff
