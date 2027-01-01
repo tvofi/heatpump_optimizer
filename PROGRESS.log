@@ -7,3 +7,4 @@
 1798804256 HB load 1.74; s6 running 0m lines=0 last=
 1798804510 HB waits for done-never
 1798804559 HB alive
+1798804560 HB load 1.67; s6 running 5m lines=0 last=
