@@ -25,3 +25,7 @@ print(f'RESULT dup_names={len(r)} constants'); print(f'RESULT dup_excluding_vers
 if '--same-literal' in sys.argv:
     for val,x in v.items():
         if len({a for _,a in x})>1 and len({a for a,_ in x})>1 and len(val)>=10: print('LIT',val[:60],x)
+import re
+T=''.join(f.read_text() for f in Path('tests').glob('*.py'))
+pinned=sorted({k for k,_ in r if re.search(rf'\b{k}\s*==\s*[\w.]*{k}\b',T)})
+print(f'RESULT pinned_equal_by_a_test={len(pinned)}',pinned)
