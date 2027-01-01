@@ -1,2 +1,2 @@
-Seat b. Parser and owed rule probed directly: fine. review_packet self-test 175, 0 failed. merge-tree with main 4989674191 clean.
-Running: bus self-test at the head, 8 mutants of the repairs, then cloud_relay / ci_predict self-tests.
+Seat b. At the head: bus self-test 356, 0 failed; packet 175, 0; cloud_dispatch 272, 0; ci_predict 0 failed; brief_lint, policy_lint, rules_sync, structure, comment_ratchet, closure no-copies rc 0.
+8 mutants of the repairs, all red. B1-B4 settled. Running: cloud_relay self-test, doc_claims, owed rule over recent merges.
