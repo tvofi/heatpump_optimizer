@@ -12875,6 +12875,59 @@ R.check("in a house whose emitters give a quarter of the nameplate's heat the fi
         all(0.25 < b < a and a - b < 0.8 * (a - 0.25) for walk in _oy_near.values() for a, b in zip(walk, walk[1:]))
         and all(walk[-1] < 0.28 for walk in _oy_near.values()), f"{_oy_near}")
 
+
+def _oy_metered(name, space=False, observed=False, pump=True, hours=6):
+    """15-minute cycles on a 5000 L store with a thermal power entity: the emitters draw what the plan's circuits say,
+    the meter's heat covers 0.7 of that and the buffer's loss; in hot water seen by the mode entity it goes to the tap tank."""
+    extra, drop = _oy_houses["one radiators"]
+    modes = {"heat_pump_mode_entity": "select.mode"} if observed else {}
+    coord = _oy_coord(name, drop=drop, heat_pump_thermal_power_entity="sensor.heat", **modes, **extra)
+    before = replace(coord._thermal_model.params)
+
+    async def cycles():
+        tank = 36.0
+        for i in range(hours * 4):
+            at = _oy_t0 + timedelta(minutes=15 * i)
+            _tr_dt.freeze(at)
+            drawn = sum(_oy_em.bent(c.ua * (tank - 21.0), tank - 21.0, c.bend) for c in _oy_em.emitter_circuits(before))
+            loss = _tr_vs.buffer_loss_kw(before, tank)
+            heat = 0.7 * (drawn + loss) if pump else 0.0
+            for key, value, unit in (("up", 21.0, "°C"), ("low", 21.0, "°C"), ("out", -5.0, "°C"), ("tank", tank, "°C"), ("outlet", tank, "°C"),
+                                     ("power", 1500 if pump else 0, "W"), ("heat", heat, "kW")):
+                coord.hass.states._states[f"sensor.{key}"] = FakeState(str(value), attributes={"unit_of_measurement": unit}, last_updated=at)
+            if observed:
+                mode = coord.hass.states._states["select.mode"] = FakeState("DHW", attributes={"options": ["heat", "DHW"]}, last_updated=at)
+                mode.last_changed = _oy_t0
+            kw = 1.5 if pump else 0.0
+            # "power" is the space channel (``_commanded_split``), 0 when the plan names hot water alone.
+            coord._current_action = {"power": kw if space else 0.0, "space_power": kw if space else 0.0, "dhw_power": 0.0 if space else 1.5, "mode": "heat"}
+            await coord._update_current_state()
+            into = 0.0 if observed else heat
+            tank -= (drawn + loss - into) * 0.25 / _oy_em.buffer_capacity(before)
+
+    try:
+        _asyncio.run(cycles())
+    finally:
+        _tr_dt.freeze(None)
+    return learners_of(coord).emitter_learner.count, _oy_gives(coord._thermal_model.params) / _oy_gives(before), coord
+
+
+_oy_unseen = _oy_metered("oy-unseen")
+R.check("hot water that only the plan names closes no store window and publishes no emitter strength (#5067)",
+        learners_of(_oy_unseen[2]).flow_bias.heat_output_kw is not None
+        and _oy_unseen[0] == 0 and _oy_unseen[2]._thermal_model.params.emitter_output == (), f"{_oy_unseen[:2]}")
+for _oy_label, _oy_kw in (("space heat the plan names is counted and agrees with the draw", {"space": True}),
+                          ("hot water the mode entity shows counts as no heat to the store and agrees with the draw", {"observed": True, "hours": 3}),
+                          ("a standing pump counts while only the plan names hot water", {"pump": False})):
+    _oy_got = _oy_metered(f"oy-metered-{len(_oy_kw)}-{next(iter(_oy_kw))}", **_oy_kw)
+    R.check(f"{_oy_label} (#5067)", _oy_got[0] > 0 and (_oy_kw.get("pump") is False or abs(_oy_got[1] - 1.0) < 0.05), f"{_oy_got[:2]}")
+from heatpump_optimizer import heat_energy as _oy_he  # noqa: E402
+_oy_plan = _oy_he.Attribution(0.0, 1.0, False)
+R.check("the store takes a reading only where its duty is known, and a zero reading whatever the duty (#5067)",
+        [_oy_he.store_heat_kw(None, _oy_plan), _oy_he.store_heat_kw(0.0, _oy_plan)]
+        + [_oy_he.store_heat_kw(3.0, _oy_he.Attribution(*a)) for a in ((0.0, 1.0, True), (0.0, 1.0, False), (1.0, 0.0, False), (1.0, 1.0, True), (0.0, 0.0, False))]
+        == [None, 0.0, 0.0, None, 3.0, None, None])
+
 def _oy_old_store(p, truth, samples):
     """The record v12.0.0 kept after ``samples`` alike windows: every zone's prior 1 with the uncertainty 0.7."""
     specs = _oy_el.zone_specs(p)
@@ -12901,6 +12954,24 @@ R.check("a store from before #5067 comes out at the plan's figure after one agre
         "and at the learned figure after many; a second restart changes nothing",
         all((abs(got - 1.0) < 0.05 if truth == 1.0 else 0.55 < got < 0.9 if n == 1 else abs(got - 0.4) < 0.02) and once == twice
             for (_, truth, n), (got, once, twice) in _oy_ups.items()), f"{[(k, v[0]) for k, v in _oy_ups.items()]}")
+
+
+def _oy_kept(**meter):
+    """What a record of 200 low windows from before the update becomes beside ``meter``, and after one more restart."""
+    extra, drop = _oy_houses["one radiators"]
+    out, record = [], _oy_old_store(_oy_first["one radiators"][0], 0.4, 200)
+    for turn in range(2):
+        coord = _oy_coord(f"oy-kept-{turn}-{len(meter)}", drop=drop, **extra, **meter)
+        learners_of(coord)._load_folds({"emitter_output": record})
+        out.append(learners_of(coord).emitter_learner.count)
+        record = {**learners_of(coord).emitter_learner.as_dict(), "count": 200}
+    return out
+
+
+R.check("a heat meter's record from before the update is dropped only where no entity named the pump's duty, and the new record never is (#5067)",
+        [_oy_kept(), _oy_kept(heat_pump_thermal_power_entity="sensor.heat"),
+         _oy_kept(heat_pump_thermal_power_entity="sensor.heat", heat_pump_mode_entity="select.mode"),
+         _oy_kept(heat_pump_thermal_power_entity="sensor.heat", heat_pump_duty_entity="sensor.duty")] == [[200, 200], [0, 200], [200, 200], [200, 200]])
 _oy_sown = _oy_updated("one radiators", 1.0, 0, seeded_from_evidence=True)[1]
 R.check("a store seeded from the earlier evidence keeps its seed as the start, its bend whole",
         _oy_sown.emitter_output == (("house", 1.0),) and _oy_sown.emitter_evidence == 1.0, f"{_oy_sown.emitter_output} {_oy_sown.emitter_evidence}")

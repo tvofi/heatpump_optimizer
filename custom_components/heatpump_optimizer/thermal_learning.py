@@ -388,6 +388,12 @@ def _emitter_pump_state(
     return bool(pump_running), None
 
 
+def _emitter_record_trust(config: Any) -> dict[str, bool]:
+    """What an emitter record kept in this house may rest on: a metered pump, and a heat meter with no entity naming its duty."""
+    install = probe_install(config)
+    return {"metered": install.measured_power or install.measured_heat, "duty_unseen": install.measured_heat and not install.duty_named}
+
+
 class ThermalLearning:
     """The house, buffer, COP, aperture, gains, capacity, curve and flow learners."""
 
@@ -798,7 +804,7 @@ class ThermalLearning:
         if isinstance(raw_flow, dict):
             self.flow_bias = FlowCurveBias.from_dict(raw_flow)
         params = self._ports.params()
-        self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), metered=(install := probe_install(self._ports.config())).measured_power or install.measured_heat)
+        self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), **_emitter_record_trust(self._ports.config()))
         strengths, evidence = self.emitter_learner.in_use(params)
         self._ports.publish(emitter_output=strengths, emitter_evidence=evidence)
 
