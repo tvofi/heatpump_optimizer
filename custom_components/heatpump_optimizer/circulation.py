@@ -42,7 +42,7 @@ from .entry_config import EntryConfig
 from .inputs import InputHealth
 from .learning_freeze import PUMP_MIXED, PUMP_STILL
 from .log_latch import log_held
-from .write_door import call, send
+from .write_door import call, send_command
 from .write_record import NOT_HELD_RETRY_S, Sent, Standing, delivers_to
 
 if TYPE_CHECKING:
@@ -132,7 +132,7 @@ async def command(
         if not (off_restore.take_stop(entry, pump) if _for_stop else await off_restore.async_arm(hass, entry, config, pump)):
             told.unsent()
             return Sent.HELD
-        sent = await send(hass, *_service(entity_id, on), owner=entry, key=f"pump_command:{entity_id}",
+        sent = await send_command(hass, *_service(entity_id, on), owner=entry, key=f"pump_command:{entity_id}",
                           text="Could not command pump %s: %s", args=(entity_id,))
     if sent:
         _LOGGER.info("Pump %s → %s: %s", entity_id, "turn_on" if on else "turn_off", reason)

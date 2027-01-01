@@ -48,7 +48,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from .write_door import send
+from .write_door import send_command
 
 #: The device's own enum values (Tuya DP 2 on the reference unit).
 MODE_COOL = "cool"
@@ -379,6 +379,6 @@ async def write_mode(hass: Any, entity_id: str, key: str) -> bool:
     option = option_for(hass.states.get(entity_id), key)
     if option is None:
         return False
-    return bool(await send(hass, entity_id.split(".", 1)[0], "select_option", {"entity_id": entity_id, "option": option},
+    return bool(await send_command(hass, entity_id.split(".", 1)[0], "select_option", {"entity_id": entity_id, "option": option},
                            owner=hass, key=f"pump_mode_write:{entity_id}", text="Writing %s to %s failed: %s",
                            args=(option, entity_id)))

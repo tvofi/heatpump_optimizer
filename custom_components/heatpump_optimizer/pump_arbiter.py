@@ -1447,8 +1447,10 @@ def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
 def _not_held(inp: ArbiterInputs, held: ArbiterState, slot: str, seen: dict[str, str], now: datetime) -> None:
     """A rewrite did not hold either: warn, and send it again in a few minutes (#3798: ``seen`` fills the repair)."""
     held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))
-    log_held(inp.hass, f"arbiter_not_held:{inp.entry_id}:{slot}", True, "Pump duty: the pump does not hold a write, %s; retrying", seen["entity"])
-    _LOGGER.debug("%s reads %s (set by the optimizer: %s)", seen["entity"], seen["observed"], seen["value"])
+    if held.misses.get(slot, 0) <= 2:  # the first of a run of misses tells it; the values move while it lasts
+        log_held(inp.hass, f"arbiter_not_held:{inp.entry_id}:{slot}", True,
+                 "Pump duty: the pump does not hold a write, %s: %s (set by the optimizer: %s); retrying",
+                 seen["entity"], seen["observed"], seen["value"])
     issues.create_issue(
         inp.hass,
         DOMAIN,

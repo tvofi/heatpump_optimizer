@@ -41,6 +41,7 @@ from .issues import clear_issue
 from .price_model import price_feed
 from .schema_lib import vol
 from .setpoint_check import ISSUE_DHW, ISSUE_SPACE
+from .write_record import Sent
 
 
 class DhwSetpointRepairFlow(RepairsFlow):
@@ -70,8 +71,8 @@ class DhwSetpointRepairFlow(RepairsFlow):
         # ``value`` is the target in the entity's own unit (#1513); a notice
         # raised before it existed carries only the degC ``target``.
         value = data.get("value", target)
-        if entity_id and value is not None and not await write_setpoint(self.hass, str(entity_id), float(value)):
-            raise HomeAssistantError(f"{entity_id} could not take {value}: it is unavailable or its range leaves no such step")
+        if entity_id and value is not None and await write_setpoint(self.hass, str(entity_id), float(value)) is Sent.OWED:
+            raise HomeAssistantError(f"{entity_id} is unavailable and did not take {value}")  # the notice stays (D1-s3-03)
         clear_issue(self.hass, ISSUE_DHW)
         return self.async_create_entry(data={})
 

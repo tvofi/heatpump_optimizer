@@ -69,7 +69,7 @@ from .entry_config import EntryConfig
 from .payload import CurrentAction, Ecl110Payload
 from .inputs import NumberReading, number_reading, on_entity_grid, setpoint_step, write_setpoint
 from .log_latch import log_held
-from .write_door import send
+from .write_door import send_command
 from .write_record import HELD_GRACE_S, NOT_HELD_RETRY_S, Sent, Standing
 
 if TYPE_CHECKING:
@@ -270,7 +270,7 @@ async def publish_ecl110_topics(
     False once the step this displace belongs to has ended.
     """
     async def publish_one(topic: str, body: str, key: str, text: str) -> bool:
-        return bool(await send(hass, "mqtt", "publish", {"topic": topic, "payload": body, "qos": int(qos), "retain": bool(retain)},
+        return bool(await send_command(hass, "mqtt", "publish", {"topic": topic, "payload": body, "qos": int(qos), "retain": bool(retain)},
                                owner=hass, key=f"{key}:{topic}", text=text, trace=True))
 
     sent = still()

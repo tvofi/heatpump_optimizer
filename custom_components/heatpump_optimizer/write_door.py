@@ -32,7 +32,7 @@ async def call(hass: Any, domain: str, service: str, data: dict[str, Any]) -> Se
     return Sent.LANDED
 
 
-async def send(
+async def send_command(
     hass: Any, domain: str, service: str, data: dict[str, Any], *,
     owner: Any, key: str, text: str, args: tuple[Any, ...] = (), trace: bool = False,
 ) -> Sent:

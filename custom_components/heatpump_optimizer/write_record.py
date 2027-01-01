@@ -1,6 +1,6 @@
 """What became of a command to a device, and whether the device still shows it.
 
-Plain records, no Home Assistant and no logging, so the modules the solve
+Plain records, importing neither Home Assistant nor the latch, so the modules the solve
 process loads may hold one (``mixing_valve.ValveTarget``). ``write_door`` makes
 the calls these describe.
 """

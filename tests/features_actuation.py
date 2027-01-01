@@ -11081,12 +11081,12 @@ async def _wd_door():
     hass, calls = _wd_hass({"switch.a": FakeState("on")}, fail=lambda _d: bad[0])
     bad, owner = [True], FakeEntry()
     with _WdLog() as rows:
-        said = [(await _wd.send(hass, "switch", "turn_off", {"entity_id": "switch.a"}, owner=owner, key="k", text="%s: %s", args=("a",))).name
+        said = [(await _wd.send_command(hass, "switch", "turn_off", {"entity_id": "switch.a"}, owner=owner, key="k", text="%s: %s", args=("a",))).name
                 for _ in range(5)]
         bad[0] = False
-        said.append((await _wd.send(hass, "switch", "turn_off", {"entity_id": "switch.a"}, owner=owner, key="k", text="%s: %s", args=("a",))).name)
+        said.append((await _wd.send_command(hass, "switch", "turn_off", {"entity_id": "switch.a"}, owner=owner, key="k", text="%s: %s", args=("a",))).name)
         bad[0] = True
-        await _wd.send(hass, "switch", "turn_off", {"entity_id": "switch.a"}, owner=owner, key="k", text="%s: %s", args=("a",))
+        await _wd.send_command(hass, "switch", "turn_off", {"entity_id": "switch.a"}, owner=owner, key="k", text="%s: %s", args=("a",))
     out["said"], out["rows"] = said, rows
     return out
 

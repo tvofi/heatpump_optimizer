@@ -3889,13 +3889,13 @@ def _p2_match_channel_line(n, parents):
 
 
 def _p2_match_literal_domain(domains):
-    """``*.async_call("<domain>", ...)``, or the write door's ``call`` and ``send``,
+    """``*.async_call("<domain>", ...)``, or the write door's ``call`` and ``send_command``,
     which take ``hass`` first: an entity write naming its domain
     as a literal rather than taking it from the entity."""
     def m(n, parents):
         if not isinstance(n, ast.Call):
             return False
-        at = {"async_call": 0, "call": 1, "send": 1}.get(getattr(n.func, "attr", getattr(n.func, "id", None)))
+        at = {"async_call": 0, "call": 1, "send_command": 1}.get(getattr(n.func, "attr", getattr(n.func, "id", None)))
         return (at is not None and len(n.args) > at
                 and isinstance(n.args[at], ast.Constant) and n.args[at].value in domains)
     return m
@@ -51342,7 +51342,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # R11-OWNER-COOLING-AUTORETURN: one line per return written, which
         # ``cooling_returned`` spaces RETRY_MINUTES apart within an episode;
         # the write primitive's failure line is that same write's.
-        ("supply_hold.py", "return_to_heat"): 1,
+       ,
         # D9-s2-02: once per cause among the newest 64, in a dict the rule
         # does not read as a latch; one dropped warns again if it returns.
         ("coordinator.py", "_best_effort_cycle_step"): 1,
