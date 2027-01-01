@@ -1,0 +1,126 @@
+make_card_figures.mjs#3d6c6dc577	agree	docs/img/card/make_card_figures.mjs:355	if (!B.dhw_temp || B.dhw_temp.dashed.length !== 2) {	Error text matches the guard it reports.
+make_card_figures.mjs#b6e002756a	contradict	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:7968	if (p.dhw_temp_lo == null || p.dhw_temp == null || p.dhw_temp < W) {	Lower edge is not floored in-window when the predicted tank is itself below the minimum, and widening with lead is not enforced (accuracy.py:298, per-bucket EWMA).
+make_card_figures.mjs#9e0b7a0fa7	nocode	docs/img/card/make_card_figures.mjs:382	${cap(M, "Two real temperatures"	Panel heading.
+make_card_figures.mjs#d4e80fba8e	nocode	docs/img/card/make_card_figures.mjs:382	"House temperature, two-zone house")}	Panel subtitle.
+make_card_figures.mjs#8b58fca2e8	nocode	docs/img/card/make_card_figures.mjs:383	${cap(x2, "One expected-error band"	Panel heading.
+make_card_figures.mjs#1b7ce93842.1	nocode	docs/img/card/make_card_figures.mjs:383	"Hot-water tank temperature")}	Panel subtitle.
+make_card_figures.mjs#cfd1d2e6a5	agree	custom_components/heatpump_optimizer/published_plan.py:127	"upper": column(zones[0] if zones is not None else None, 1),	Upper and lower are the plan's own zone trajectories (lower likewise).
+make_card_figures.mjs#000709c235	agree	custom_components/heatpump_optimizer/optimizer.py:2614	if self.zone_temps or not (two_zone and self.upper_temp_trajectory and self.lower_temp_trajectory):	Floor traces exist only on a two-zone plan.
+make_card_figures.mjs#eb5ab1164f	agree	custom_components/heatpump_optimizer/zone_groups.py:655	_weighted_sum_last(air, zones.area_share), air[..., 0], air[..., min(1, air.shape[-1] - 1)],	Room is the area-weighted mean of the floors, and each floor is its own extra trace (card.js:6505).
+make_card_figures.mjs#ffeb35db9b	agree	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:6503	extra: ["upper", "lower"],	The two are separate value traces with no band definition.
+make_card_figures.mjs#f59a476ab6	agree	custom_components/heatpump_optimizer/published_plan.py:88	lo.append(round(float(value) - sigma, 2))	Edges are dhw_temp minus and plus the tank record's sigma (published_plan.py:93).
+make_card_figures.mjs#0d9ee93123	contradict	custom_components/heatpump_optimizer/accuracy.py:301	else (1.0 - LEAD_SIGMA_ALPHA) * prev	Each lead bucket is an independent EWMA and sigma takes the nearest one (accuracy.py:353), so the band need not widen with lead time.
+make_card_figures.mjs#dd60757df3	contradict	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:7968	if (p.dhw_temp_lo == null || p.dhw_temp == null || p.dhw_temp < W) {	The lower edge is floored only where the predicted tank is at or above the window minimum.
+make_card_figures.mjs#4a34b513b4	agree	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:11007	value: (hi.v - lo.v) / 2,	One plus-minus row; no band until has_lead_history (published_plan.py:73).
+make_card_figures.mjs#7f5b41b73b	nocode	docs/img/card/make_card_figures.mjs:418	console.log("CARD FIGURES WRITTEN");	Generator log line.
+pages.json#d0b4c01e0f	agree	tests/card_browser.mjs:1775	const recorded = JSON.parse(readFileSync(path.join(repo, "docs/img/card", FIGURES_MANIFEST), "utf8")).figures;	Written at card_browser.mjs:1765, compared live by P40 and to PNG sizes by doc_claims.py:4413.
+pages.json#c18e76ea5f	nocode	tests/card_browser.mjs:1789	+ "Never edit by hand.";	Instruction.
+pages.json#16a6f3ae6a	partial	tests/card_browser.mjs:1809	return createHash("sha256").update(shape).digest("hex").slice(0, 16);	Digest of the live page's element tree; value not re-run here (needs the browser lane).
+pages.json#16a6f3ae6a.1	partial	tests/doc_claims.py:4417	if twin != n and twin in recorded and recorded[n].get("structure") != recorded[twin].get("structure"):	Dark digest equals its light twin as required; the value itself was not re-run.
+pages.json#1a9c16525d	partial	tests/card_browser.mjs:1809	return createHash("sha256").update(shape).digest("hex").slice(0, 16);	Digest of the live page's element tree; value not re-run here (needs the browser lane).
+pages.json#1a9c16525d.1	partial	tests/doc_claims.py:4417	if twin != n and twin in recorded and recorded[n].get("structure") != recorded[twin].get("structure"):	Dark digest equals its light twin as required; the value itself was not re-run.
+pages.json#e51212b395	partial	tests/card_browser.mjs:1809	return createHash("sha256").update(shape).digest("hex").slice(0, 16);	Digest of the live page's element tree; value not re-run here (needs the browser lane).
+pages.json#e51212b395.1	partial	tests/doc_claims.py:4417	if twin != n and twin in recorded and recorded[n].get("structure") != recorded[twin].get("structure"):	Dark digest equals its light twin as required; the value itself was not re-run.
+pages.json#45860ee579	partial	tests/card_browser.mjs:1809	return createHash("sha256").update(shape).digest("hex").slice(0, 16);	Digest of the live page's element tree; value not re-run here (needs the browser lane).
+pages.json#45860ee579.1	partial	tests/doc_claims.py:4417	if twin != n and twin in recorded and recorded[n].get("structure") != recorded[twin].get("structure"):	Dark digest equals its light twin as required; the value itself was not re-run.
+pages.json#40013546c8	partial	tests/card_browser.mjs:1809	return createHash("sha256").update(shape).digest("hex").slice(0, 16);	Digest of the live page's element tree; value not re-run here (needs the browser lane).
+pages.json#40013546c8.1	partial	tests/doc_claims.py:4417	if twin != n and twin in recorded and recorded[n].get("structure") != recorded[twin].get("structure"):	Dark digest equals its light twin as required; the value itself was not re-run.
+pages.json#3e2b5dd1cf	partial	tests/card_browser.mjs:1809	return createHash("sha256").update(shape).digest("hex").slice(0, 16);	Digest of the live page's element tree; value not re-run here (needs the browser lane).
+pages.json#3e2b5dd1cf.1	partial	tests/doc_claims.py:4417	if twin != n and twin in recorded and recorded[n].get("structure") != recorded[twin].get("structure"):	Dark digest equals its light twin as required; the value itself was not re-run.
+pages.json#c9a69a00c7	partial	tests/card_browser.mjs:1809	return createHash("sha256").update(shape).digest("hex").slice(0, 16);	Digest of the live page's element tree; value not re-run here (needs the browser lane).
+pages.json#c9a69a00c7.1	partial	tests/doc_claims.py:4417	if twin != n and twin in recorded and recorded[n].get("structure") != recorded[twin].get("structure"):	Dark digest equals its light twin as required; the value itself was not re-run.
+pages.json#d7980faece	partial	tests/card_browser.mjs:1809	return createHash("sha256").update(shape).digest("hex").slice(0, 16);	Digest of the live page's element tree; value not re-run here (needs the browser lane).
+pages.json#d7980faece.1	partial	tests/doc_claims.py:4417	if twin != n and twin in recorded and recorded[n].get("structure") != recorded[twin].get("structure"):	Dark digest equals its light twin as required; the value itself was not re-run.
+pages.json#b4d3bb87d4	partial	tests/card_browser.mjs:1809	return createHash("sha256").update(shape).digest("hex").slice(0, 16);	Digest of the live page's element tree; value not re-run here (needs the browser lane).
+pages.json#b4d3bb87d4.1	partial	tests/doc_claims.py:4417	if twin != n and twin in recorded and recorded[n].get("structure") != recorded[twin].get("structure"):	Dark digest equals its light twin as required; the value itself was not re-run.
+make_card_weekly_figure.mjs#218083dec9	nocode	docs/img/model/make_card_weekly_figure.mjs:89	style.textContent = `body{margin:0;font-family:"Liberation Sans"	Page CSS for the screenshot.
+make_card_weekly_figure.mjs#82e9c8ea7f	nocode	docs/img/model/make_card_weekly_figure.mjs:110	console.log("point shape", JSON.stringify(pts[0]));	Debug log label.
+make_model_figures.py#4dfbf50d5d	contradict	custom_components/heatpump_optimizer/dhw_planner.py:177	return shortfall_price(prices) * float(np.sum(np.maximum(0.0, gaps))) if gaps.size else 0.0	The window minimum is a priced soft floor with shortfall, not a guarantee; make_model_figures.py:262 only checks this one plan.
+make_model_figures.py#a0b8297f1f	agree	docs/img/model/make_model_figures.py:260	inside = [v for h, v in zip(hours, temps) if h < 24 and hour_in_windows(h, windows)]	Both figures are minima computed from the plan (first 24 h).
+make_model_figures.py#b8bc5fc1d6	partial	docs/img/model/make_model_figures.py:262	if min(inside) < p.dhw_min_temp:	Only 'held above the minimum inside' is checked; pre-heated at each opening and drift outside depend on the plan data.
+make_model_figures.py#e0a3e31ee4	agree	docs/img/model/make_model_figures.py:477	retained = float(influence[-1] / ceiling)	Measured share at the last of 96 quarter-hour steps (23.75 h lag).
+make_model_figures.py#eaf5a6978d	agree	docs/img/model/make_model_figures.py:376	identical = max(abs(a - b) for a, b in zip(off["room"], off["buffer"]))	Log prints that maximum with the gate off.
+make_model_figures.py#3122011a16	agree	docs/img/model/make_model_figures.py:471	influence = (hot - base)[1:] / kwh	Log reports the measured per-kWh peak and retained share over 24 h.
+make_model_figures.py#a2224b9646	agree	docs/img/model/make_model_figures.py:222	if cfg["dhw_windows"] != WINDOW_SPEC:	Message matches the guard.
+make_model_figures.py#ded450f39b	agree	docs/img/model/make_model_figures.py:262	if min(inside) < p.dhw_min_temp:	Message matches the guard.
+make_model_figures.py#dc3ce45457	nocode	docs/img/model/make_model_figures.py:304	font-weight="700" fill="{INK}">Read as</text>	Legend heading.
+make_model_figures.py#68eaab1e31	agree	docs/img/model/make_model_figures.py:245	top.band(a, b, "#2f6f4f", 0.16)	The shaded bands are the parsed demand windows.
+make_model_figures.py#456936c1b4	contradict	custom_components/heatpump_optimizer/dhw_planner.py:844	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)	Outside a window an idle floor applies (dhw_idle_min_temp, default 20 C at const.py:1767, configurable).
+make_model_figures.py#8341146469	contradict	custom_components/heatpump_optimizer/dhw_planner.py:844	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)	'No requirement at all' is false: the idle floor is a requirement, and it can be set above the tank's ambient.
+make_model_figures.py#f93a7b6d54	partial	custom_components/heatpump_optimizer/dhw_planner.py:844	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)	Drift holds only while the tank stays above the idle floor and no disinfection or other charge is due.
+make_model_figures.py#40bf2a4710	agree	custom_components/heatpump_optimizer/thermal_model.py:2847	if not self.params.cop_flow_carnot:	With the gate off the passed flow temperature is discarded, so buffer equals the space curve.
+make_model_figures.py#1f6f82425d	agree	custom_components/heatpump_optimizer/thermal_model.py:1137	values["cop_flow_carnot"] = mixing_valve.is_throttling(	cop_flow_carnot is the throttling-valve gate.
+make_model_figures.py#ae651729c3	agree	custom_components/heatpump_optimizer/thermal_model.py:1137	values["cop_flow_carnot"] = mixing_valve.is_throttling(	Gate as stated; the tank temperature is the DHW setpoint (make_model_figures.py:356).
+make_model_figures.py#073c4de95e	agree	custom_components/heatpump_optimizer/dhw_schedule.py:501	flat = sorted(_split_wrapping(windows))	parse_windows splits wrapping windows; the count is computed.
+make_model_figures.py#17203ac0cc	contradict	docs/img/model/make_model_figures.py:450	kwh = 0.05                   # small enough	The injection is 0.05 kWh (normalised per kWh), not one extra thermal kWh.
+make_model_figures.py#fd9da67a0b	nocode	docs/img/model/make_model_figures.py:68	FONT = '-apple-system, "Segoe UI"	Font stack.
+make_model_figures.py#62b0abce96	nocode	docs/img/model/make_model_figures.py:337	"Hot water only has to be there when you say so",	Figure title (idle floor and disinfection also ask for heat).
+make_model_figures.py#2cf5a9aae6	contradict	custom_components/heatpump_optimizer/dhw_planner.py:844	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)	'No availability requirement' between frames is false (idle floor); pre-heat and drift are not checked by the generator, whose 45 matches tests/profiles.py:110.
+make_model_figures.py#6ef1687ca8	nocode	docs/img/model/make_model_figures.py:545	print("MODEL FIGURES WRITTEN")	Log line.
+make_model_figures.py#6d32c9790a	nocode	docs/img/model/make_model_figures.py:250	ylabel="Tank temperature (°C)",	Axis label.
+make_model_figures.py#3be36fa307	nocode	docs/img/model/make_model_figures.py:255	xlabel="Hour of the day", ylabel="kW",	Axis label.
+make_model_figures.py#b7e0db4102	nocode	docs/img/model/make_model_figures.py:416	"One kWh costs a different amount depending on where it goes",	Figure title.
+make_model_figures.py#031b82c7ac	agree	custom_components/heatpump_optimizer/thermal_model.py:2982	return self.compute_cop(outdoor_temp, humidity=humidity, flow_temp=charging_outlet_c(	Buffer is priced at its charge temperature (derated only with the gate on, thermal_model.py:2847); DHW uses compute_cop_dhw.
+make_model_figures.py#e2f227f484	agree	docs/img/model/make_model_figures.py:475	if not np.all(np.diff(influence) <= 1e-9):	Message matches the guard.
+make_model_figures.py#13950f336a	nocode	docs/img/model/make_model_figures.py:484	xlabel="How long ago the kWh was delivered",	Axis label.
+make_model_figures.py#749a651468	agree	docs/img/model/make_model_figures.py:471	influence = (hot - base)[1:] / kwh	Plotted value is degrees per thermal kWh.
+make_model_figures.py#8ae4d964c5	nocode	docs/img/model/make_model_figures.py:502	"Heat bought early is still there later, minus what leaked",	Figure title.
+make_model_figures.py#df3cdd7876	agree	docs/img/model/make_model_figures.py:457	temp = m.simulate_dhw_step(	Curve is a perturbed simulation.
+make_model_figures.py#8b2c0c173d	agree	docs/img/model/make_model_figures.py:459	dhw_power_thermal=(inject / dt) if i == 0 else 0.0,	One small injection run 96 quarter-hour steps through simulate_dhw_step.
+make_model_figures.py#79e73e9abe	agree	docs/img/model/make_model_figures.py:238	powers = [q.get("dhw_power") or 0.0 for q in fc]	Lower plot is the plan's DHW power.
+make_model_figures.py#6232e6bee1	nocode	docs/img/model/make_model_figures.py:389	xlabel="Outdoor temperature (°C)",	Axis label.
+make_model_figures.py#ec6a3ed068	agree	custom_components/heatpump_optimizer/thermal_model.py:2984	return self.compute_cop(outdoor_temp, humidity=humidity)	All building-mass stores fall through to the plain curve.
+make_model_figures.py#331e2d82dc	agree	custom_components/heatpump_optimizer/thermal_model.py:2983	store_temp, p.charge_offset_space_k, p.pump_max_outlet_c))	Buffer priced at tank temperature (offset 0 in this profile); derate acts only with the gate on.
+make_model_figures.py#6f0ecbc3af	agree	custom_components/heatpump_optimizer/thermal_model.py:2978	outdoor_temp, charging_outlet_c(tank, p.charge_offset_dhw_k, p.pump_max_outlet_c),	compute_cop_dhw at tank temperature (charge offset 0 in this profile).
+make_model_figures.py#fc4a6226cf	nocode	docs/img/model/make_model_figures.py:390	ylabel="Marginal COP" if i == 0 else "",	Axis label.
+make_model_figures.py#ef861af009	contradict	custom_components/heatpump_optimizer/dhw_planner.py:2011	j for j in range(max(0, k - max_lead_steps), k + 1) if usable(j)	A pre-heat cap exists: the greedy repair/fallback limits candidates to dhw_hold_hours (dhw_planner.py:1003); only the LP has none.
+make_readme_figures.py#74d9b354f4	agree	docs/img/readme/make_readme_figures.py:183	render(social(), 'social-preview', 1280, 640, SOCIAL_OUT)	Social preview goes to the temp/env directory, not the tracked one.
+make_readme_figures.py#58b0debf56	nocode	docs/img/readme/make_readme_figures.py:59	'JetBrainsMono-Regular.ttf': ('Roboto Mono', 400)}	Fallback family for --live output.
+make_readme_figures.py#14193909a4	agree	docs/img/readme/make_readme_figures.py:58	FAM = {'Outfit-Bold.ttf': ('Outfit', 700), 'Outfit-Regular.ttf': ('Outfit', 400)	Five files, as the docstring lists; exit fires when HPO_FONTS is empty.
+make_readme_figures.py#c8b1d90fb3	agree	custom_components/heatpump_optimizer/manifest.json:3	"name": "Heat Pump Cost Optimizer"	First half of the integration name.
+make_readme_figures.py#67e6f549de	agree	custom_components/heatpump_optimizer/manifest.json:3	"name": "Heat Pump Cost Optimizer"	Second half of the integration name.
+make_readme_figures.py#f18c16d732	nocode	docs/img/readme/make_readme_figures.py:102	b.append(T('Model-predictive heating control for Home Assistant'	Tagline.
+make_readme_figures.py#abada55d88	agree	custom_components/heatpump_optimizer/optimizer.py:2671	horizon_hours: float = 24.0	24 h horizon; no caller overrides it.
+make_readme_figures.py#087bd12ed8	agree	custom_components/heatpump_optimizer/manifest.json:3	"name": "Heat Pump Cost Optimizer"	Integration name.
+make_readme_figures.py#701a497ec7	agree	custom_components/heatpump_optimizer/optimizer.py:2671	horizon_hours: float = 24.0	24 h horizon against prices.
+make_readme_figures.py#b08680df78	nocode	docs/img/readme/make_readme_figures.py:114	b.append(T('for Home Assistant'	Tagline.
+make_readme_figures.py#870d1ba43e	agree	custom_components/heatpump_optimizer/const.py:1837	DEFAULT_OPTIMIZATION_INTERVAL: Final = 30  # minutes	Default interval is 30 min.
+make_readme_figures.py#402cbd956d	nocode	docs/img/readme/make_readme_figures.py:139	ins = [('Prices', ['Tibber or price entity,'	Input box label.
+make_readme_figures.py#c44fa45ff7	nocode	docs/img/readme/make_readme_figures.py:139	('Your sensors', ['temps, tanks, power'])	Input box label.
+make_readme_figures.py#9d9505e2ef	nocode	docs/img/readme/make_readme_figures.py:145	'forecast arrays', ac, ly=196))	Arrow label.
+make_readme_figures.py#9bd0207877	agree	custom_components/heatpump_optimizer/thermal_model.py:2760	class ThermalModel	The model class the figure names.
+make_readme_figures.py#35e992cc5c	agree	custom_components/heatpump_optimizer/pump_arbiter.py:1895	return entity_id.split(".", 1)[0], "turn_on" if on else "turn_off"	The integration switches the pump entity.
+make_readme_figures.py#822cb34ffe	agree	custom_components/heatpump_optimizer/published_plan.py:93	def plan_horizon(	The plan is published from the solve result.
+make_readme_figures.py#82b93dd326	nocode	docs/img/readme/make_readme_figures.py:152	'Heat pump', [], fg, card, st))	Box label.
+make_readme_figures.py#d789cb3aea	nocode	docs/img/readme/make_readme_figures.py:153	'Plan sensors and card', [], fg, card, st))	Box label.
+make_readme_figures.py#7ceadd7728	agree	custom_components/heatpump_optimizer/accuracy.py:296	err = abs(float(actual_temp) - predicted)	Predictions are scored against readings.
+make_readme_figures.py#f42ed85d24	agree	custom_components/heatpump_optimizer/coordinator.py:7009	self._defrost.observe(outdoor, sample.humidity, ratio)	Learners fold the observed interval.
+make_readme_figures.py#26e5a28aa6	agree	custom_components/heatpump_optimizer/const.py:38	PRICE_SOURCES: Final = (PRICE_SOURCE_TIBBER, PRICE_SOURCE_ENTITY)	Those are the two price sources.
+make_readme_figures.py#8727ddd86b	agree	custom_components/heatpump_optimizer/coordinator.py:4768	known, n_steps, step_starts, self._price_prior()	A learned prior fills unpublished steps.
+make_readme_figures.py#0a10f02250	agree	custom_components/heatpump_optimizer/coordinator.py:4598	fc.get("solar_irradiance") or fc.get("native_solar_irradiance", 0.0), 0.0	Irradiance is read from the weather forecast by default (Open-Meteo optional).
+make_readme_figures.py#ea86459817	agree	custom_components/heatpump_optimizer/coordinator.py:4252	indoor = reader.read(CONF_INDOOR_TEMP_ENTITY)	Temperature, tank and power sensors are read.
+make_readme_figures.py#b7b11a4a5b	agree	custom_components/heatpump_optimizer/inputs.py:1280	reading.problem = "stale"	Readings over the age limit are flagged stale.
+make_readme_figures.py#8fa782375c	agree	custom_components/heatpump_optimizer/coordinator.py:4465	return learning_freeze.reason(_freeze_facts(self	Learners skip samples on unusable inputs.
+make_readme_figures.py#a7649c3bbc	agree	custom_components/heatpump_optimizer/thermal_model.py:2809	def compute_cop(	The model computes COP and demand.
+make_readme_figures.py#b8c36ca5a1	agree	custom_components/heatpump_optimizer/thermal_model.py:3550	dhw_draw_rates = self.dhw_draw_rates(hours)	The model carries DHW draws and solar gain.
+make_readme_figures.py#85808b06bd	agree	custom_components/heatpump_optimizer/optimizer.py:3648	zone_table(params), weight, (_COMFORT_FLOOR_L1 * self._floor_l1_scale, _COMFORT_PULL),	Objective prices comfort as a penalty beside energy cost.
+make_readme_figures.py#897c115e98	contradict	custom_components/heatpump_optimizer/optimizer.py:3648	zone_table(params), weight, (_COMFORT_FLOOR_L1 * self._floor_l1_scale, _COMFORT_PULL),	The comfort floor is a priced penalty, not a constraint the solve is subject to.
+make_readme_figures.py#aa53595ce5	agree	custom_components/heatpump_optimizer/coordinator.py:4057	solve_record.fuse_caps(ctx._config, self._baseline_house_load(n)),	Fuse caps are passed into the solve.
+mermaid_figures.json#5d8351afb3	agree	docs/img/readme/render_mermaid.mjs:66	generator: `${OUT}/render_mermaid.mjs`	The script writes itself as generator.
+mermaid_figures.json#8ec9a00bfd	agree	docs/img/readme/render_mermaid.mjs:66	source: 'README.md', figures }	Blocks are read from README.md.
+mermaid_figures.json#1d376c46e8	agree	docs/img/readme/render_mermaid.mjs:28	const NAMES = ['mermaid-how-the-pieces-fit', 'mermaid-setup-flow'];	Path built from this name; the file exists.
+mermaid_figures.json#00866affb9	agree	docs/img/readme/render_mermaid.mjs:28	const NAMES = ['mermaid-how-the-pieces-fit', 'mermaid-setup-flow'];	Path built from this name; the file exists.
+mermaid_figures.json#d6abd7eb84	agree	docs/img/readme/render_mermaid.mjs:28	const NAMES = ['mermaid-how-the-pieces-fit', 'mermaid-setup-flow'];	Path built from this name; the file exists.
+mermaid_figures.json#c33a7a1df3	agree	docs/img/readme/render_mermaid.mjs:28	const NAMES = ['mermaid-how-the-pieces-fit', 'mermaid-setup-flow'];	Path built from this name; the file exists.
+mermaid_figures.json#1993673311	agree	tests/doc_claims.py:4525	if hashlib.sha256(body.encode()).hexdigest() != figs[i].get("block_sha256"):	Recomputed sha256 of the README mermaid block matches.
+mermaid_figures.json#26bed3d836	agree	tests/doc_claims.py:4525	if hashlib.sha256(body.encode()).hexdigest() != figs[i].get("block_sha256"):	Recomputed sha256 of the README mermaid block matches.
+mermaid_figures.json#70b22dd56e	agree	tests/doc_claims.py:4535	elif have != figs[i].get(key):	sha256sum of the committed PNG matches.
+mermaid_figures.json#49b1cc4b34	agree	tests/doc_claims.py:4535	elif have != figs[i].get(key):	sha256sum of the committed PNG matches.
+mermaid_figures.json#ac7b645777	agree	tests/doc_claims.py:4535	elif have != figs[i].get(key):	sha256sum of the committed PNG matches.
+mermaid_figures.json#82f373edb2	agree	tests/doc_claims.py:4535	elif have != figs[i].get(key):	sha256sum of the committed PNG matches.
+render_mermaid.mjs#dfe99d2d56	agree	docs/img/readme/render_mermaid.mjs:33	if (blocks.length !== NAMES.length) throw new Error(	Message matches the guard.
+render_mermaid.mjs#5b58bf4452	nocode	docs/img/readme/render_mermaid.mjs:55	fontFamily: 'Helvetica, Arial, sans-serif'	Font stack.
+render_mermaid.mjs#61d2b33cab	agree	docs/img/readme/render_mermaid.mjs:41	const VARIANTS = [{ key: 'light'	Two variants per block, so figures.length * 2.
+render_first_screen.mjs#bbf77a74c9	agree	custom_components/heatpump_optimizer/const.py:1871	DEFAULT_DEVICE_NAME: Final = "Heat Pump Optimizer"	It is the name field's default (config_flow.py:1259).
+hacs.json#087bd12ed8	agree	custom_components/heatpump_optimizer/manifest.json:3	"name": "Heat Pump Cost Optimizer"	Matches the manifest name.
+hacs.json#e3dfe1ac10	agree	.github/workflows/release.yml:70	ASSET: heatpump_optimizer.zip	The release builds that asset.

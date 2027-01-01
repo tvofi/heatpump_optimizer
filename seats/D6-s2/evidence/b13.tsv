@@ -1,0 +1,103 @@
+3aa60159be	agree	coordinator.py:3776	self._pump_signals.mode_source == pump_signals.MODE_SOURCE_EXPIRED	Clears once mode_source leaves EXPIRED; EXPIRED only while entity unreadable (pump_signals.py:583).
+5cda3fbd5a	agree	coordinator.py:3798	translation_key=f"pump_mode_unreadable_{(self._pump_mode_last_good or FULL_CAPABILITY).text_key}"	Text keyed by last-good mode label "Heating" (pump_mode.py:147); after expiry capability is FULL_CAPABILITY (pump_signals.py:582).
+8086f0bb01	agree	coordinator.py:3798	translation_key=f"pump_mode_unreadable_{(self._pump_mode_last_good or FULL_CAPABILITY).text_key}"	Last-good label "Hot water only" (pump_mode.py:154); expiry to FULL_CAPABILITY at pump_signals.py:582.
+11733019f3	agree	coordinator.py:3798	translation_key=f"pump_mode_unreadable_{(self._pump_mode_last_good or FULL_CAPABILITY).text_key}"	Last-good label "Cooling and hot water" (pump_mode.py:161); expiry at pump_signals.py:582.
+10cf3f4f04	agree	coordinator.py:3798	translation_key=f"pump_mode_unreadable_{(self._pump_mode_last_good or FULL_CAPABILITY).text_key}"	Last-good label "Heating and hot water" (pump_mode.py:170); expiry at pump_signals.py:582.
+b6e1a05352	agree	coordinator.py:3798	translation_key=f"pump_mode_unreadable_{(self._pump_mode_last_good or FULL_CAPABILITY).text_key}"	No last-good falls to FULL_CAPABILITY label "Unknown" (pump_mode.py:103), key "unknown".
+ecb9f9eaec	agree	disinfection.py:238	if utc_elapsed_seconds(now, since) < DHW_DISINFECTION_LOST_MINUTES * 60.0:	30 min (const.py:1203); owned dropped at disinfection.py:241 and recorded lost at 244, so no turn-off.
+d5e64b5da3	nocode	n/a	n/a	Instruction to the user.
+fca10cd8f6	agree	disinfection.py:194	self.owned.append(entity_id)	Only switches the optimizer claimed in _claim_on (disinfection.py:190-194) enter owned; release acts on owned (disinfection.py:221); pre-existing ON is never claimed (disinfection.py:~181 observed branch).
+0274e4258f	agree	disinfection.py:301	self.failed = True	Exception branch of _write sets failed, which write_failed (legionella_notices.py:217) turns into the notice.
+686f2d0a21	contradict	disinfection.py:183	if self.on_attempts >= ON_ATTEMPTS_PER_BOOST:	ON retries stop at ON_ATTEMPTS_PER_BOOST=2 per boost, so not retried on every update; clear on success is true (disinfection.py:316 self.failed = False).
+49154aca49	nocode	n/a	n/a	Instruction; "observe" is a real mode (const.py:1458 FREQ_MODE_OBSERVE).
+87e25dbf50	contradict	legionella_notices.py:204	refused = switch.controlling and switch.unhonoured	"Twice" is false: one switch-back sets reverted (disinfection.py:346 self.reverted = True) and unhonoured (disinfection.py:213) raises the notice at once; two is only the ON-attempt cap.
+b147736704	nocode	n/a	n/a	Pump-firmware behaviour; no code decides.
+3cb4b3b492	partial	running_cycle.py:202	disinfection switch not on; retried within a day	Retry is the 24 h bound (legionella.py:847), not "next cycle"; the "next cycle" wording is not traced.
+93a8527d32	partial	legionella.py:943	overdue_days = max(1, int(-due // 24.0) + 1)	Day count and condition (due<0 under dhw_blocked) traced; the claim that the plan has no place for the cycle is not traced in the planner.
+b75825150e	partial	legionella.py:641	await switch.turn_on(dhw_blocked=self._dhw_blocked())	Switch path respects mode block; plan-side "never planned into a mode the pump cannot serve" not traced; notice never releases the block (legionella.py:955).
+b0f7a224fc	partial	legionella.py:955	self._interval_notice("dhw_legionella_mode_blocked", "overdue_days", overdue_days, params)	No cycle placed while blocked (legionella.py:943 due<0); planner effect not traced.
+2e20e8a0f1	nocode	n/a	n/a	Instruction to the user.
+43459b1f77	agree	legionella.py:908	key, days is not None,	Notice raised while days is set and cleared otherwise; interval from dhw_legionella_interval_days, default 7 (const.py:1772); clears when cycle plannable (due>=0).
+8cf8b20e55	agree	legionella.py:109	return int(age_h // 24.0) if age_h > interval_days * 24.0 else None	Whole days past interval from anchor; interval placeholder at legionella.py:911.
+cdc4fdc43f	agree	legionella.py:847	return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if soon else interval_h	Retry 24 h after a short attempt (legionella.py:64), whole interval when tank stalled; min with completion.
+eba01f8118	partial	legionella.py:867	def check_overdue(self) -> None:	Overdue notice is count-only; the off-window planner rule ("no cycle planned until one opens") is not traced.
+616a49e8f6	partial	legionella.py:955	self._interval_notice("dhw_legionella_mode_blocked", "overdue_days", overdue_days, params)	Mode-block part traced only; planner rule not traced.
+4e76be7856	nocode	n/a	n/a	Capacity/physics claim under hard cold.
+2d2ef902b3	agree	running_cycle.py:191	it cannot be confirmed and will be retried within a day	No usable tank reading gives stamp with no peak, so nothing credited (running_cycle.py:187-191).
+7156f5261a	agree	legionella.py:908	key, days is not None,	Overdue notice cleared when days is None, i.e. a confirmed cycle (last_cycle set) brings age under interval.
+02f249bfa3	agree	legionella.py:415	self.counted_from = dt_util.now()	Counting starts at first load with no record; days from anchor (legionella.py:867 check_overdue) and never-variant key.
+dfbc9e71db	agree	legionella.py:415	self.counted_from = dt_util.now()	No record kept before counted_from; the possibility of earlier heat is unverifiable but nothing in code contradicts.
+4e8c4fb230	agree	legionella.py:847	return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if soon else interval_h	Cycle re-planned until credited (hours_since legionella.py:809); notice clears on credit (legionella.py:908 days None).
+10208fb00b	agree	legionella_notices.py:178	"reached": f"{peak:.1f}",	Peak to 0.1 and target to whole degrees (legionella_notices.py:179 target placeholder); raised via mark_unreachable (legionella_notices.py:160).
+f95a74ab52	nocode	n/a	n/a	Heat-pump hardware advice.
+b2430da82f	agree	legionella.py:847	return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if soon else interval_h	About one day (24 h) when probe and not stalled.
+4bb7f7d89b	partial	legionella.py:499	self.clear_unreachable_issue()	Cleared on credit (legionella.py:499); credit under free disinfection needs hold (legionella.py:484), so "as soon as it reaches temperature" is not exact.
+03b4414bd2	agree	legionella_notices.py:176	hours = round(utc_elapsed_seconds(dt_util.now(), started) / 3600.0, 1)	Hours since cycle start for stopped cause (running_cycle.py:116 "stopped"); reached peak in placeholder.
+1a67dc705e	agree	running_cycle.py:211	return made._replace(notice=cause, stalled=cause == "stopped", log=(	Uncredited close never credits; no credit path taken (legionella.py:499 only on observed credit).
+36f44cf98b	nocode	n/a	n/a	Instruction to the user.
+342d3aa10b	nocode	n/a	n/a	Hardware options advice.
+b37f5ed944	agree	running_cycle.py:211	return made._replace(notice=cause, stalled=cause == "stopped", log=(	stalled True for "stopped" sets attempt_stalled, so _retry_hours returns full interval (legionella.py:847).
+5eb981cefc	agree	running_cycle.py:170	notice = "moved" if short and probe and not unhonoured else None	Cut-off ends give notice moved; fault/mode stop map to cut_off (legionella.py:127); cause "moved" when cycle not over.
+fac492e216	agree	running_cycle.py:170	notice = "moved" if short and probe and not unhonoured else None	Moved notice is informational; cut-off verdict has no stamp, retry cadence unchanged.
+baa768277f	agree	legionella.py:540	expired = utc_elapsed_seconds(now, started) >= DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0	Bound 12 h (const.py:1217); "bound" cause when over and not stalled (running_cycle.py:114-115).
+1aea1b1e8a	agree	legionella_notices.py:178	"reached": f"{peak:.1f}",	Reached and target placeholders; no credit on this path.
+a6fa99e87d	nocode	n/a	n/a	Causal advice (draw, heater) not decided by code.
+afab8cec85	agree	running_cycle.py:211	return made._replace(notice=cause, stalled=cause == "stopped", log=(	Bound is not stalled, so stalled False and retry is the 24 h bound (legionella.py:847).
+21569f65fe	agree	running_cycle.py:91	self.programme_went_off = self.programme_went_off or	Programme ON then OFF sets programme_went_off; cause programme_off (running_cycle.py cause()).
+749c0461c6	agree	legionella.py:641	await switch.turn_on(dhw_blocked=self._dhw_blocked())	Turn-on skipped when pump's programme ended by itself (legionella.py:640 if not ended).
+7e18a9a9c4	nocode	n/a	n/a	Instruction to the user.
+56b65e6a5e	agree	legionella_notices.py:183	if cause == "max_outlet" and max_outlet_c is not None:	max_outlet placeholder set only for cause max_outlet; limit from heat_pump_max_outlet_temp (running_cycle.py _limit_cause).
+436061105e	nocode	n/a	n/a	Instruction to the user.
+b25bf9df52	agree	legionella_notices.py:185	elif cause == "store_max" and store_max_c is not None:	store_max placeholder set only for cause store_max; store limit is buffer_max_temperature (running_cycle.py judge).
+d9e65591fb	nocode	n/a	n/a	Instruction to the user.
+e9c5066437	partial	pump_arbiter.py:1111	grid.bounded(target, rounding="down")	Written is rounded down to grid step under dhw_cycle_temp, which is max(setpoint, legionella+headroom) (thermal_model.py:987); headroom nonzero under free disinfection (legionella.py:755), so can exceed chosen temp.
+9968584d08	agree	legionella_notices.py:73	if write is not None and write.written_c < target - margin and	Signature only when written under target minus credit margin; uncredited attempts retried per running_cycle.py and hours_since.
+23a1dafc14	nocode	n/a	n/a	Conclusion about hardware; not decided by code.
+8a055fd2e1	agree	legionella_notices.py:93	"below": f"{below:g}",	Above/below are grid.bounded up/down of the target (pump_arbiter.py:1111 family); above is at or over target.
+477f565cd0	agree	legionella_notices.py:73	if write is not None and write.written_c < target - margin and	Signature None once written is within margin of target, so notice clears on the step.
+7ca48a7a0f	agree	running_cycle.py:180	if not probe:	No tank probe gives unverified notice with commanded, unconfirmed cycle (running_cycle.py:183-188).
+badf6d6324	agree	running_cycle.py:183	return Verdict(stamp=True, set_peak=True, drop_hold=True, notice="unverified", log=(	stamp resets hours_since via attempt (legionella.py:826-832); unverified notice claims nothing (legionella_notices.py:233).
+c05735bfd1	partial	legionella.py:500	self.clear_unverified_issue()	Cleared on observed credit (legionella.py:500); sensor label "Hot water tank temperature sensor" not traced.
+5c0641ae3e	agree	legionella_notices.py:129	and legionella > setpoint	Notice active only when legionella > setpoint and not the stock pair (legionella_notices.py:126-130).
+b287b6a5f4	partial	thermal_model.py:969	return self._one_store_limit(max(self.dhw_setpoint, inlet	Everyday cap is min(70, dhw_tank_setpoint) (thermal_model.py:952); one-store tank setpoint can exceed setpoint (969); cycle aims above legionella by headroom (987).
+fc6fd1df3b	nocode	n/a	n/a	Advice/reassurance.
+e9a69656cd	nocode	n/a	n/a	Instruction to the user.
+3ebb8f8d6e	agree	coordinator.py:2102	"configured": resolve_currency(hass),	Placeholders entity, feed (declared), configured (resolve_currency); raised only when declared differs (coordinator.py:2088-2090).
+fa0a6780dc	partial	coordinator.py:2743	self.currency = figure_currency(hass, price_feed(config))	Coordinator currency taken from feed; publication of costs/savings in that currency not traced.
+2cb3389ea1	agree	config_flow.py:565	return _number(-top if signed else 0, top, step, f"{currency}{per}")	Money widget labelled with figure_currency (feed's, else instance) (config_flow.py:563).
+e9c7d6472c	partial	coordinator.py:4476	_audit_price_units(hass, cfg, self.entry.entry_id)	Clears when feed currency equals configured (coordinator.py:2088-2095); call sits in _fetch_tibber_prices (4467), "next planning cycle" timing not traced.
+6abd9207ca	nocode	n/a	n/a	Instruction to the user.
+05b580eb07	agree	coordinator.py:2079	translation_key="price_unit_unrecognised",	Placeholders entity and unit from the slot state (coordinator.py:2058-2080).
+39724b52c8	agree	inputs.py:943	value if converted is None else converted	Unparsed unit keeps raw number (inputs.py:943); minor/major unit grammar in normalize_price_per_kwh (inputs.py:907-930).
+e8abe7ab31	agree	inputs.py:943	value if converted is None else converted	Raw number used when unit unparsed, so mispricing is the stated consequence; conditional claim consistent.
+dab54f7a08	agree	coordinator.py:2069	if state is None or normalize_price_per_kwh(1.0, unit) is not None:	Clears when unit parses or slot empty.
+43a611d5ff	agree	coordinator.py:5101	notices.report(self.hass, "grid_fee_magnitude", worst if worst > fee_bound(currency) else None, {	Worst component with source; raised above fee_bound (grid_fee.py:82) in currency units.
+5a94902229	nocode	n/a	n/a	Market and currency magnitude facts; threshold in grid_fee.py:82-87 only.
+116bf93ab9	agree	coordinator.py:5074	return schedule.fee_vector(step_starts, entity_value) if schedule.active else _EMPTY_FLOAT	Notice only reports; plan prices with fee_vector of configured schedule, no cap.
+b7a3436866	agree	coordinator.py:5101	notices.report(self.hass, "grid_fee_magnitude", worst if worst > fee_bound(currency) else None, {	Report None clears on the next evaluation (ConfigNotices.report).
+7f96be0559	partial	coordinator.py:5104	notices.report(self.hass, "grid_fee_sign", lowest if lowest < 0.0 else None, {	Raised for any negative component; subsidy effect in fee_vector not traced; "almost always" is judgement.
+b73a6a464b	partial	coordinator.py:5126	self._config_notices.report(self.hass, "lower_floor_modelled", True if wanted else None)	Raised when two_floors and no lower_floor_temp_entity (coordinator.py:5118-5123); starting point and carry-forward in thermal model not traced.
+3b60954eba	partial	coordinator.py:5126	self._config_notices.report(self.hass, "lower_floor_modelled", True if wanted else None)	Trigger traced; 3-9 K return-water figure and slab-estimate role not traced in code.
+bc56b9d25d	nocode	n/a	n/a	Drift over time; not decided by code.
+64a19dc136	agree	coordinator.py:5126	self._config_notices.report(self.hass, "lower_floor_modelled", True if wanted else None)	Sensor set makes wanted false, report None clears the notice.
+093a2fcac6	agree	mixing_valve.py:147	notices.report(hass, "valve_target_above_comfort", (target, ceiling) if high else None,	Raised when target > comfort_ceiling (mixing_valve.py target_above_comfort); placeholders in :g.
+14e1d69d6f	partial	optimizer.py:4988	default_target = params.mixing_valve_target or params.comfort_ceiling	Target used as configured; read as room temperature and solve effect not traced.
+a06a94821d	nocode	n/a	n/a	Deliberate-use judgement.
+0d29bda492	agree	optimizer.py:4988	default_target = params.mixing_valve_target or params.comfort_ceiling	Zero falls back to comfort_ceiling via "or", so 0 is the top of band; notice recomputed each cycle (coordinator.py:4288).
+38856ca635	agree	coordinator.py:5144	self._config_notices.report(self.hass, "comfort_band_contradiction", problem,	Placeholder problem = comfort_band.describe(found) of stored violations.
+31fdd7ef41	partial	coordinator.py:5144	self._config_notices.report(self.hass, "comfort_band_contradiction", problem,	Version-history and slider claim only in docstrings (coordinator.py comment), not traced in executable code.
+6b697a6be8	partial	coordinator.py:5144	self._config_notices.report(self.hass, "comfort_band_contradiction", problem,	Report-only confirmed; "priced, not fenced" and permanent violation in plan not traced.
+e675640fe1	nocode	n/a	n/a	Ownership judgement.
+35ec89311f	agree	coordinator.py:5144	self._config_notices.report(self.hass, "comfort_band_contradiction", problem,	Cleared when violations vanish; evaluated each cycle (coordinator.py:4288).
+2801e3c401	partial	comfort_band.py:242	"night_above_day",	Variant and text traced; that plan "without necessarily violating" the band is not traced.
+321a03bd53	nocode	n/a	n/a	Ownership judgement.
+611ec763cf	agree	setpoint_check.py:196	and pump < on_step_c - MIXING_VALVE_WRITE_EPSILON	Raised when pump below on-step floor by more than 0.25 K (const.py:998).
+ffd98a87e5	agree	setpoint_check.py:189	on_step_c = floor if grid is None else grid.bounded(floor, rounding="up", hi=params.dhw_hard_max_temp)	Written value is floor (max of minimum and disinfection temp, _dhw_floor) rounded up on step, capped at hard max and entity range; fixable=True.
+bdd9473b89	agree	setpoint_check.py:225	top_c = None if grid is None or grid.high_c is None else grid.on_step(grid.high_c, rounding="down")	Maximum on step rounded down; target placeholder is floor (setpoint_check.py:231-232).
+b6a7608813	agree	inputs.py:795	low, high = self.low_c, self.high_c	bounded clamps to entity maximum (inputs.py:781-797), so writes never exceed it.
+76bd54107e	nocode	n/a	n/a	Instruction to the user.
+f6a6196d55	agree	setpoint_check.py:229	top_c < floor - MIXING_VALVE_WRITE_EPSILON,	Cleared when top_c reaches floor within 0.25 K; evaluated each solve.
+42ba73f305	agree	setpoint_check.py:244	readable = read_setpoint(hass, entity_id) is not None	Raised when configured entity gives no reading; placeholder entity.
+3d44a91c01	partial	setpoint_check.py:239	def _space(hass: Any, config: dict[str, Any], entry_id	Only readability is checked; "never recommended" not traced in _space.
+dfe8f57327	nocode	n/a	n/a	Instruction; clear-slot path traced at setpoint_check.py:241.
+2abc7148b7	agree	setpoint_check.py:244	readable = read_setpoint(hass, entity_id) is not None	Cleared when read returns a value on next evaluation.

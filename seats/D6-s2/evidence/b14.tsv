@@ -1,0 +1,103 @@
+c069e98a18	agree	fault_hold.py:107	placeholders={"entity": str(latch.entity), "since": since}	rising edge sets issue with entity and since placeholders
+7510812c1e	agree	pump_arbiter.py:1750	and not _fault_stands(inp, held, faulted)	faulted pass writes no mode/set-point/OFF and clears pump_write_ignored; clear on falling edge in fault_hold._move
+d8cb266884	nocode	-	-	instruction
+2cf69a0b1d	partial	fault_hold.py:87	if off or not cfg.fault_hold or not cfg.heat_pump_fault_entity:	Optimizer off clears latch (fault_hold.py holding); "minimum pause" and "next planning cycle / off-to-on" retry timing not traced
+e257284cc5	agree	supply_hold.py:241	elif mode is not None and asks_heat and not held.cooling_asked:	repair raised only when ON is asked (supply_write passes on as asks_heat) while mode is cooling
+cf29adcf2f	partial	supply_hold.py:223	if note_cooling(held, inp, signals, on) is None and (on or not (signals.space_blocked and signals.dhw_blocked)):	ON and OFF both held while cooling (supply_write); set-point and mode no-change claim not traced
+b66cba45f2	partial	-	-	"if it should heat, set a heating mode" is instruction; cause list (power cut, reconnect, reset) is physics/nocode
+1440c15ac5	agree	supply_hold.py:239	if mode is None and held.cooling_asked:	notice cleared in note_cooling once mode no longer cools (cycle pass, no asks_heat)
+6502df915d	agree	supply_hold.py:244	translation_key=f"{ISSUE_COOLING}_{mode.text_key}",	key per cooling mode text; same gate as cool row
+fc1f16261b	agree	supply_hold.py:294	return await pump_mode.write_mode(inp.hass, entity, key)	return_heating writes heating key on no_cooling_circuit install; ISSUE_RETURN raised if still cooling after ECHO_GRACE_S (20 s)
+59368212d3	contradict	supply_hold.py:287	(last is not None and utc_elapsed_seconds(now, last) < RETRY_MINUTES * 60.0)	rewrite gated to once per RETRY_MINUTES (5 min); "at each planning cycle" is not a write cadence (return_heating is called each cycle but returns early)
+273bb14951	nocode	-	-	instruction
+317fa8bc4d	agree	supply_hold.py:294	return await pump_mode.write_mode(inp.hass, entity, key)	same as fc1f16261b for cooling-and-hot-water mode
+13f8e42e84	agree	pump_arbiter.py:1469	translation_placeholders=seen,	_not_held on second miss fills seen with entity, observed, value
+85b8707878	partial	pump_arbiter.py:1458	held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))	5-min resend and clear on hold verified (pump_arbiter.py:1424); "only writer" not traced
+91d153b304	nocode	-	-	instruction
+217831bb3a	nocode	-	-	instruction
+3a52fa733d	agree	store.py:465	f"it was saved at version {old_major_version} and this release reads "	store_version raised on major mismatch with stored and reads placeholders
+8fb6c1142a	agree	store.py:477	no migration reads it, so its loader starts afresh	NotImplementedError reset path: that part starts afresh
+0802c67e29	partial	store.py:463	if old_major_version != self._major:	any major mismatch raises store_version; cause list (older over newer, newer change) not traced; downgrade path raises store_version_newer instead
+8d6820fc36	agree	store.py:407	except NotImplementedError:	reset is non-fatal; loader continues from defaults
+12294a49e3	partial	store.py:516	return self._store_key in _NEWER_ON_DISK or self._store_key in _UNREAD	newer document kept, no save (store.py:507); reinstall and delete-file steps are instructions
+cedc16ec76	agree	store.py:405	self._surface_version("store_version_newer", "it was saved by a newer release than this one")	raised on downgrade exception path
+861184aa0f	agree	quiet_windows.py:305	return not (gchv_schedule_ready(config, get_state) and gchv_fits_pump(spec))	issue unless switch (quiet_windows.py:215) or GCHV schedule fits
+8e790b1e5d	partial	quiet_windows.py:371	return f"{_fmt(nxt[0])}-{_fmt(nxt[1])}", True	no cap when not holdable, but multi-window GCHV still caps next window (quiet_windows.py:369-371)
+e5eafb698e	nocode	-	-	instruction
+a69591d6d7	agree	setpoint_check.py:137	bool(params.dhw_enabled) and start is not None and floor > start,	start = target - hysteresis (thermal_model.py:1950 formula); issue when floor > start
+97a88f44c9	partial	dhw_start.py:43	everyday = dhw_start_below_c(dhw_step_target_c(params, False, grid), hysteresis_k)	plan uses start rule; "places no charge the pump would not start" not traced
+f554c38b1f	nocode	-	-	instruction
+e4505d80ec	agree	issues.py:132	placeholders={"name": entry.title, "shortfall"	comfort-floor notice with shortfall placeholder (issues.py note_plan_breaches)
+d30a7abf62	agree	plan_breach.py:141	return f"{ISSUES[kind]}_{causes[0]}" if len(causes) == 1 else ISSUES[kind]	generic key when zero or several causes
+36d8a80696	contradict	plan_breach.py:35	_CAUSES: Final = {"space": "power_cap_breach_causes"	published keys are predictive_info power_cap_breach_causes and dhw_floor_breach_causes; no floor_breach_causes attribute exists in code
+1987846c1d	partial	issues.py:131	hass, f"{issue}_{entry.entry_id}", key is not None, translation_key=key,	cleared when notice None: shortfall <= NOTICE_ABOVE_K 0.5 K (plan_breach.py:26) or non-solving mode; "recovers" not traced beyond that
+144bfd6d00	partial	plan_breach.py:74	return REASON_IDLE_FUSE if limits.cap_reasons is None else str(limits.cap_reasons[step])	idle_fuse key verified as default cause; fuse physics claim nocode
+b2ccd37329	nocode	-	-	instruction
+af895d6c91	agree	quiet_windows.py:564	caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)	silent-mode cause tagged on silent windows
+80a90b3228	nocode	-	-	instruction
+fcf415d873	partial	coordinator.py:4059	self._capacity_caps(	capacity cap tagged idle_capacity (coordinator.py:4062); "not seen to deliver more in this weather" learned-curve claim not traced
+a45b97c422	nocode	-	-	advice
+d7d43c85af	agree	plan_breach.py:67	return CAUSE_QUIET_OFF	Off window cause when off_steps set
+f050faaa32	nocode	-	-	instruction
+10086683de	agree	plan_breach.py:86	return [REASON_PUMP_MODE]	mode_blocked gives pump_mode cause
+69ed1bd15f	nocode	-	-	instruction
+0a27f40bfe	agree	plan_breach.py:36	"dhw": "plan_below_hot_water_floor"	dhw notice id
+c96506e01a	agree	scenario_offer.py:40	EXTERNAL_INTEGRATION_DOMAIN: Final = "nuclear_whatif"	issue raised when that integration is installed and no entry opted in (scenario_offer.py:289-312)
+063127a2de	agree	repairs.py:156	description_placeholders={"currency": feed_cur},	connect or decline step with currency placeholder
+f76213729a	agree	repairs.py:145	await scenario_offer.async_mark_declined(self.hass, connect=True)	decline persists install_declined and clears issue; connect enables savings
+96e671ccfa	agree	repairs.py:110	scenario_offer.candidate_external_entities(self.hass)	entity selector defaults from nuclear_whatif candidates
+1c3d667475	partial	repairs.py:103	CONF_SCENARIO_CURRENCY_FACTOR: float(factor),	factor stored as given (0.001-1000); direction of multiplication not traced
+b8c775e951	nocode	-	-	example
+ec5bf9acb2	agree	setup_check.py:317	if not low < e.loss_scale < high:	question raised when learned scale at or past learner range end
+0c33c49a56	nocode	-	-	question
+8d985bdc3e	nocode	-	-	advice
+156b7fb5f2	nocode	-	-	physics
+00ac775385	partial	setup_check.py:350	def speak(raised: Collection[str], verdicts: Collection[Verdict])	speak only returns questions and clears keys; no write path traced for "nothing has been changed"
+0915e1e3b6	partial	setup_check.py:363	return tuple(ask), frozenset(raised) - kept - {v.key for v in ask}	notice cleared when key changes (_key) or reading fits; "shows every finding" is page (setup_page) not traced
+ef566f2dd3	agree	setup_check.py:204	wrong = mid < SENSORS_DIFFER_K if _FOLLOWS[role] else mid > ANSWER_K	median of hot-water moves, tested against 1 K / 5 K
+82d11ed14a	agree	setup_check.py:164	"house_supply": False, "house_return": False, "loop_return": False, "buffer": False,	pump sensors expected to follow hot water; loop and buffer not
+d78f149e12	nocode	-	-	question
+0a0efe9d18	agree	setup_check.py:265	roles, over = ("loop_return", "indoor"), e.c["loop_return"] - e.c["indoor"]	loop return minus indoor, median
+a44a0864e1	nocode	-	-	question
+efe898c17b	nocode	-	-	instruction
+94b80bd635	nocode	-	-	advice
+da95c759a4	agree	setup_check.py:158	lambda m: m < -SENSORS_DIFFER_K)	question when warm-minus-cool median under -1 K while heating
+5a54a58669	nocode	-	-	question
+e8ed8239e4	partial	setup_check.py:257	stops = np.median(short) > SENSORS_DIFFER_K and sum(t >= reached - SENSORS_DIFFER_K for t in top) >= MIN_RUNS	value is max of run tops (reached), not the value each time; stop rule verified
+a59dc4c548	nocode	-	-	question
+0326bb7358	partial	setup_check.py:258	known = e.max_outlet_c is not None and e.max_outlet_c <= reached + SENSORS_DIFFER_K	suggestion verified (_outlet_suggestion); "plan counts on it" not traced
+16a134abe2	nocode	-	-	advice
+5fc899ac32	partial	setup_check.py:301	QUESTION if top > (1 + AGREE_TOLERANCE) * e.max_kw else FITS	threshold is 99th percentile above max by AGREE_TOLERANCE 0.15 (draw_range.py:70), not strictly above the entered highest power
+e55f02d268	nocode	-	-	question
+314cfe8617	agree	setup_check.py:134	if e.entity[a] != e.entity[b]:	question only when same entity in a pair that is apart
+72b14202c7	nocode	-	-	question
+6cea85f981	agree	setup_check.py:226	QUESTION if most <= SENSORS_DIFFER_K else FITS	90th percentile of loop-minus-pump return gap within 1 K, with apart return
+5ca223493b	nocode	-	-	question
+a1accaf937	partial	setup_check.py:210	e.entity["loop_return"] != e.entity["pump_return"]	plan reading of loop temperature not traced
+8b1f3f015b	nocode	-	-	instruction
+5cb582e3e4	agree	setup_check.py:283	e.c["hot_water"] - e.hot_water_min_c, e.tank_kept	median of tank minus minimum over kept hours; threshold 15 K
+954ce522d7	nocode	-	-	question
+14bdb6a9d8	agree	__init__.py:343	placeholders={"kinds": ", ".join(unknown)}	unknown kinds from emitters.read_zone_emitters
+a371868504	agree	emitters.py:125	kind, size = EMITTER_RADIATORS, None	unknown kind becomes radiators with no size
+971ba55bf1	nocode	-	-	instruction
+a422c6f012	partial	thermal_model.py:1218	read_lower = combi_val in (const.COMBI_STORE_LAYERED, const.COMBI_STORE_UNASKED)	unasked reads as layered probe; "hot water on top and heating water below" layout not traced
+5bd60a932a	agree	thermal_model.py:1218	read_lower = combi_val in (const.COMBI_STORE_LAYERED, const.COMBI_STORE_UNASKED)	unanswered (UNASKED) store planned as layered
+a3f1720dd0	agree	repairs.py:193	clear_issue(self.hass, ISSUE_COMBI_STORE_LAYERED,	save reloads integration and clears notice
+298368b82f	partial	repairs.py:187	charge_below = COMBI_CHARGE_BELOW_UNIFORM if choice == COMBI_STORE_UNIFORM else 0.0	choice-to-store mapping verified; physical descriptions of tank layouts nocode
+bf098f4a40	nocode	-	-	advice
+0c20eecb7a	partial	services.py:625	reason = await async_optimize_now(coord)	same path as Optimize Now verified; 24 h horizon, MPC and anticipation claims not traced
+abb06a9cd1	agree	services.py:629	raise not_run_error(not_run)	refusal on no_prices (coordinator.py:1259 has_min_prices needs 4 steps) or solve_failed
+3f0c6ae355	agree	services.py:649	await coord.async_set_away(**kwargs)	handler writes override via coordinator
+62dd670adb	agree	services.py:193	raise vol.Invalid("at least one of active or return_time is required")	schema rejects empty call
+4df1b133b5	agree	coordinator.py:6924	iso = None if active is False else self._away_state.override_return_iso	off clears stored return time
+65bc622a1b	nocode	-	-	UI description
+b6addbeb6e	agree	services.py:634	if "active" in call.data:	active only set when supplied
+a02ff86cae	agree	away.py:770	return not raw or str(raw).strip().lower() in ("unknown", "unavailable", "")	empty string clears return time
+3c779c805e	agree	services.py:636	if "return_time" in call.data:	return_time only set when supplied
+ef294d5344	agree	coordinator.py:6925	if active is not False and return_time is not away_mode.OMIT:	time stored; active left as is when active omitted
+2525c1f984	agree	services.py:718	channel, active, block = call.data["channel"], call.data["active"], call.data["block"]	start/extend/stop via boost.press
+b08c7237e8	agree	services.py:733	duration=duration or timedelta(hours=boost.BOOST_HOURS), extend=extend)	default 2 h from BOOST_HOURS (boost.py:60); "as the switch does" not traced
+6c237dcc07	partial	const.py:1223	BOOST_MAX_HOURS: Final = 8.0	length_refused caps duration and extension at 8 h (boost.py:1024); a running boost's end from its start not traced
+d1a822c0b1	agree	services.py:216	vol.Required("channel"): vol.In((*boost.CHANNELS, boost.CHANNEL_ALL)),	channel choices (dhw/space names in boost.CHANNELS not traced)
+c44f2fa751	agree	services.py:719	if (channel == boost.CHANNEL_ALL) != block:	all requires block and block requires all
+6bcf672a86	agree	services.py:723	targets = _loaded_entries(hass, call.data.get("entry_id"))	optional entry_id restricts targets

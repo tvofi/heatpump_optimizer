@@ -1,0 +1,103 @@
+50991bba13	agree	thermal_learning.py:1071	if self._ports.draw_distorted():	capacity_limited makes draw distorted (pump_signals.py:208, coordinator.py:796), which refuses COP and the capacity fold on its tail, and also flow-bias samples (thermal_learning.py:1395).
+1be1864825	agree	coordinator.py:3567	if self._measured_power is None or (self._immersion_active and not element.resistive_heat):	split_draw never tests capacity_limited, so measured meter draw is used for accounting (comment 3563 is not evidence).
+2bf7c39cb1	nocode	config_flow.py:1729	CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots	Field definition; meaning of the water temperature is not code-decidable.
+8e85b9e64c	agree	thermal_learning.py:1424	self.flow_bias.observe(supply, curve)	Learns supply minus weather curve (flow_lift.py:396); not sampled behind a throttling valve on a single zone (thermal_learning.py:1413).
+a70393aae2	agree	thermal_model.py:1201	space_k, dhw_k = charge_offset_priors(bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)), params)	A supply sensor sets a hot-water charging offset that marginal_cop prices (thermal_model.py:2978).
+ad5cf5c7aa	contradict	pump_arbiter.py:805	curve = inp.thermal.curve_flow_temp(outdoor)	Not recorded only: curve_flow_temp adds the learned bias without the toggle (thermal_model.py:2870, pushed at coordinator.py:3367), and duty control writes it as the not-in-charge flow set-point (pump_arbiter.py:810-812).
+78a85ea00c	agree	thermal_model.py:184	"flow_curve_cop": enabled and not cop_flow_carnot,	Plan and cost use of the bias is gated on this; with it off the COP learner folds the raw sample, lift included (thermal_learning.py:1678-1679).
+958a3e8360	nocode	flow_meter.py:233	return {supply: cfg.get(const.CONF_BUFFER_TANK_TEMP_ENTITY if apart.supply else	Advice about usefulness; no code decides it.
+ab61d191b6	nocode	modbus_prefill.py:98	CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.{p}_entering_water_temperature_tw_in",	Definition of the pump return sensor only.
+ae17833ae5	nocode	flow_meter.py:234	ret: None if apart.ret else cfg.get(const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)}	Pipe identity is a physical fact; code only maps the key to the pump return.
+818b1b7936	agree	flow_meter.py:234	ret: None if apart.ret else cfg.get(const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)}	Direct plant treats the pump return as the house return; no duplicate-sensor refusal against the floor return slot was found.
+6ff581e5a0	agree	thermal_model.py:3684	merged_slab = 0.7 * (return_temp + 1.0) + 0.3 * state.slab_temperature	Floor-return field seeds the slab estimate, so pump water there skews it (a reading over 12 K above room is refused, slab_seed.py:75).
+3c677e088e	nocode	setup_check.py:293	elif e.heater_unseen and e.heater_metered is not False:	Question to the user.
+1e52f8b5ee	agree	setup_check.py:293	elif e.heater_unseen and e.heater_metered is not False:	Power compare runs only in the else branch, i.e. heater seen or answered no-meter (setup_check.py:296 else).
+37127ebd65	nocode	setup_history.py:212	heater_metered={const.HEATER_ON_METER_YES: True, const.HEATER_ON_METER_NO: False}	Instruction; empty gives None, which yields ask_heater (setup_check.py:294).
+99d4b2fce7	nocode	config_flow.py:3560	placeholders = {**(placeholders or {}), "learned_note": settings_index.learned_note(	Page heading with placeholders; no decidable claim.
+9413c86682	agree	dhw_learning.py:949	learner.standby.reset(learner.standby.configured)	Tank volume change (new != prior) resets standby loss to configured rate (dhw_learning.py:948; coordinator.py:4201 caller).
+a518056e26	agree	topology.py:1145	"volume_l": p.buffer_tank_volume + p.dhw_tank_volume if p.one_store else p.buffer_tank_volume,	Combi store volume is the sum of the two settings; the rest is instruction.
+3bece944b6	nocode	const.py:1149	DEFAULT_SHOWER_FLOW_LPM: Final = 8.0	Definition of the user's shower flow; default 8.0 only.
+ace8a49d46	agree	coordinator.py:3446	out["shower_minutes"] = round(litres / flow, 1)	Flow used only to convert litres to shower minutes on the mixed-water output (coordinator.py:3443-3446).
+62589db571	nocode	const.py:1067	CONF_DHW_INLET_ENTITY: Final = "dhw_inlet_entity"	Sensor definition only.
+f34eb80ee9	agree	coordinator.py:2121	params.seasonal_inlet_temp(now.timetuple().tm_yday) if inlet is None else inlet,	Live inlet reading replaces the seasonal model whenever present.
+f575a2adc6	agree	thermal_model.py:907	return float(self.dhw_inlet_temp - swing * np.cos(phase))	cos minimum at day 60 (late Feb) and maximum about day 243 (late Aug); amplitude is the half-swing.
+57f3494605	agree	thermal_model.py:904	if swing <= 0.0:	Amplitude 0 (const.py:1066 default) returns constant inlet temp (thermal_model.py:906).
+f6d5693d4f	agree	thermal_model.py:905	return float(self.dhw_inlet_temp)	Constant used as annual mean when no amplitude.
+6881282138	agree	const.py:1063	DEFAULT_DHW_INLET_TEMP: Final = 10.0	Default is 10 C; the rest is advice.
+ab45a56b34	agree	thermal_model.py:920	recovery = float(np.clip(self.greywater_recovery, 0.0, 0.9))	Fraction of drain heat scales draw power by (1 - recovery); clipped at 0.9 (not stated in sentence).
+23c2ad3c51	agree	const.py:1072	DEFAULT_GREYWATER_RECOVERY: Final = 0.0	Default 0.0 makes (1.0 - recovery) a no-op (thermal_model.py:921).
+206f34a662	contradict	legionella.py:645	await switch.release(now)	Observe reaches release(), which writes turn_off to an owned switch left on from control mode (disinfection.py:228); _write has no mode check.
+d42c4294de	agree	disinfection.py:164	if entity_id is None or self.mode != FREQ_MODE_CONTROL:	ON only in control mode (legionella.py:641 turn_on); dhw_blocked refusal at disinfection.py:166-176.
+84819016fe	agree	disinfection.py:178	if self.observed is True:	Switch already on is not claimed (no owned append); only _claim_on (disinfection.py:194) adds to owned.
+42e156dcaf	agree	disinfection.py:228	if await self._guard(partial(self._write, owned, "turn_off")):	release() turns off every owned switch on read-on, with no check of who turned it on.
+51d0678010	agree	config_flow.py:3730	if merged.get(CONF_DHW_DISINFECTION_MODE) == FREQ_MODE_CONTROL and not merged.get(	Control mode without switch is refused (config_flow.py:3733 disinfection_control_needs_entity).
+88d9741792	nocode	config_flow.py:1788	_F("hot_water_tank", CONF_DHW_DISINFECTION_SWITCH_ENTITY, _STORED, _entity_of(['switch', 'input_boolean'])	Domain filter only; what the heat pump program does is not code-decidable.
+9176166bf7	contradict	disinfection.py:228	if await self._guard(partial(self._write, owned, "turn_off")):	Observe mode is not read-only: a switch still owned from control mode is turned off after the change to observe (legionella.py:645).
+09daa633e0	agree	dhw_planner.py:536	>= float(params.dhw_legionella_min_interval_days) * 24.0	Early run needs the option, a price ceiling and min interval elapsed, with no weekday restriction; the deadline branch is separate (dhw_planner.py:501).
+9a49584765	agree	const.py:1083	DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS: Final = 5.0	Default 5 days, so 14 - 5 = 9.
+b6a29931d2	agree	dhw_planner.py:501	if deadline_step < n_steps:	The deadline branch runs first, whatever the elastic option; it lands late only when the tank cannot reach temperature in time or an Off window blocks.
+e30bc7b57b	agree	legionella.py:480	if EntryConfig.from_mapping(self._config).dhw_free_disinfection_enabled:	Both branches count the cycle: held path (484) or instant path (486).
+75482ab335	agree	legionella.py:484	if self.hold_last is None or self.hold_minutes < DHW_LEGIONELLA_HOLD_MINUTES:	Hold needs 20 min (const.py:1207 DHW_LEGIONELLA_HOLD_MINUTES = 20.0); off path counts at once.
+38da4cd1c1	agree	dhw_planner.py:533	params.dhw_elastic_legionella_enabled	Cheap-day early run gated by the elastic option and min-interval days (dhw_planner.py:536).
+a34d82fc5b	agree	dhw_planner.py:533	params.dhw_elastic_legionella_enabled	Min-interval is read only in that elif, so inert when elastic is off; regular-due branch is the earlier if.
+59d468073f	agree	coordinator.py:3400	fields["dhw_window_ready_energy"] = quantile_window_targets(	Per-window p90 of learned draws replaces the average as ready energy (dhw_planner.py:860).
+6d1aa0f5fe	contradict	dhw_planner.py:870	w = min(1.0, count / float(DHW_QUANTILE_MIN_EVENTS))	No couple-of-weeks gate: any count > 0 takes effect (dhw_learning.py:935), weight 1/8 per event, full at 8; tank sensor and time frames are needed.
+bc36e3891f	nocode	circulation.py:54	_ENTITY_OF = {SPACE: lambda c: c.space_circulation_pump_entity, DHW: lambda c: c.vvc_pump_entity}	Heading.
+2ce327c54a	nocode	circulation.py:54	_ENTITY_OF = {SPACE: lambda c: c.space_circulation_pump_entity, DHW: lambda c: c.vvc_pump_entity}	Entity description; DHW circulation mapping only.
+7d5242260b	agree	coordinator.py:3481	scheduled = params.dhw_enabled and params.dhw_windows_active	Scheduled path runs vvc_should_run on windows plus lead (pump_schedule.py:63-68).
+20bcaf3108	agree	pump_schedule.py:62	return vvc_should_run(now, None, lead_minutes)	params None (coordinator.py:3476 false) leaves loop on, vvc_should_run None branch (pump_schedule.py:82 docstring is not evidence).
+5d259243c6	agree	const.py:1153	DEFAULT_VVC_LEAD_MINUTES: Final = 20	Lead default 20 min passed as lead_minutes to vvc_should_run (coordinator.py:3478).
+e347c56d6e	nocode	solve_record.py:85	fuse_kw = config.fuse_kw() if config.fuse_guard_enabled else None	Heading summarising fuse, peak and silent mode; silent mode is in silent_mode.py.
+300c6f3272	nocode	const.py:601	DEFAULT_MAIN_FUSE_A: Final = 0	Contract value is not code-decidable.
+5b1c90ae33	agree	solve_record.py:85	fuse_kw = config.fuse_kw() if config.fuse_guard_enabled else None	Entered amps feed the cap only when fuse_guard_enabled is on.
+ca45874ae2	agree	coordinator.py:6302	return {"available": False}	No fuse and no tariff gives unavailable headroom (fuse_kw None at entry_config.py:494); advisor and guard dormant via fuse_kw None.
+e147d3bcc2	nocode	const.py:603	DEFAULT_MAIN_FUSE_PHASES: Final = 3	Market fact; default 3 only.
+e5124f1128	agree	solve_record.py:86	return None if fuse_kw is None else np.clip(fuse_kw - house_kw, 0.0, None)	Cap is fuse minus forecast house load.
+6e52358965	agree	optimizer.py:4851	result.predictive_info["power_cap_breach_c"] = round(float(np.max(gaps, initial=0.0)), 3)	Breach under a cap is published and shown on plan sensors (sensor.py:1639); hot water via plan_breach.publish_causes.
+67e487bf17	contradict	power_guard.py:195	if self.suppressing and self._clear_count >= HYSTERESIS_SAMPLES:	Not for the rest of the window: two readings back under the line release it mid-window; the hot-water hold also only applies at the next solve (coordinator.py:4027).
+9fa91024ed	agree	config_flow.py:1918	when=power_guard.has_lever	Row shown only when power_guard.has_lever (power_guard.py:61) is true, i.e. a lever exists.
+5c6a4532c2	agree	power_guard.py:168	if floor_hold:	Floor hold (cold tank or breached comfort floor, coordinator._guard_floor_hold) releases and refuses; no meter means no listener (coordinator.py:6140).
+0ed645b4db	agree	power_guard.py:179	and projection_kw > threshold_kw - margin_kw	Margin is subtracted from the threshold.
+0d47b5fa03	agree	power_guard.py:179	and projection_kw > threshold_kw - margin_kw	Larger margin lowers the trigger line, so it engages more often.
+8af4858135	agree	silent_mode.py:138	windows = parse_windows(spec)	Same parser as hot water time frames (dhw_schedule.py:195).
+526112a04a	agree	silent_mode.py:136	spec, fraction = cfg.silent_mode_windows, cfg.silent_mode_power_fraction	Plan caps only from the configured windows (pump registers are only a setup prefill); unset means full power.
+7dd50994fe	agree	silent_mode.py:115	return (bool(cfg.silent_mode_windows) and fraction is not None and fraction < 1.0	Empty windows means no silent cap (bool("") is False).
+663a29d50a	agree	silent_mode.py:136	spec, fraction = cfg.silent_mode_windows, cfg.silent_mode_power_fraction	Fraction is applied to heat_pump_max_power through ceiling_kw (silent_mode.py:117-119).
+18583835bb	agree	silent_mode.py:115	fraction is not None and fraction < 1.0	Fraction 1.0 fails fraction < 1.0, so no cap; default 1.0 (const.py:617).
+501f48a42d	agree	config_flow.py:1921	_number(CAPACITY_FLOOR_FRACTION, 1.0, 0.05, slider=True)	Slider floor is the capacity floor 0.6; an on/off pump pushed under its minimum is refused on save (config_flow.py:2452).
+97c687ca3b	nocode	grid_fee.py:101	MODES = (MODE_NONE, MODE_RULES, MODE_ENTITY)	Heading.
+6daca3ddc0	agree	grid_fee.py:541	row = SWEDEN_CATALOG.get(str(product_id))	Sweden catalog keyed by product; CATALOG_VERSION logged at grid_fee.py:553.
+d4212878ce	agree	grid_fee.py:555	CONF_GRID_FEE_RULES: rules,	apply_catalog writes rules, MODE_RULES, peak tariff enabled and peak fields (grid_fee.py:554-562).
+a0af4b4405	agree	config_flow.py:2085	if cleaned.get(CONF_DSO_PRODUCT) == stored.get(CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT):	Values are written once on selection and nothing expires them; rules carry no date (grid_fee.py:208).
+57db19b108	agree	config_flow.py:2085	if cleaned.get(CONF_DSO_PRODUCT) == stored.get(CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT):	Catalog applied only when product changes, so later edits are kept.
+7a89f9a75e	agree	config_flow.py:2085	if cleaned.get(CONF_DSO_PRODUCT) == stored.get(CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT):	Re-choosing the same product is a no-op, so the None step is needed (grid_fee.py:539-540 None returns nothing).
+be4500f0c0	agree	grid_fee.py:543	Unknown DSO catalog product %s; not writing	Unknown product logs and returns None, writing nothing (grid_fee.py:542-544).
+a5044034fb	nocode	grid_fee.py:99	MODE_RULES = "rules"	Definition of the fee; not code-decidable.
+237c88dab8	agree	coordinator.py:4780	return (prices + grid_fee if grid_fee.size else prices), price_known, price_sigma, grid_fee	Fee is added to whatever price series is used; that Tibber excludes it is a market fact.
+6a6b12b881	agree	grid_fee.py:354	return None if value is None else self.fixed + value	Entity mode follows the sensor; rules mode uses the schedule (grid_fee.py:348).
+19b87a71ff	agree	grid_fee.py:348	return self.fixed + sum(rule.rate for rule in self.rules if rule.applies(when))	Flat fixed fee is added in every hour on top of rules (grid_fee.py:354 for the live value).
+870de12799	agree	grid_fee.py:325	if mode != MODE_NONE:	With mode none the fixed fee is not read (grid_fee.py:327 only under this gate), so it is ignored.
+ec4f9f6c10	nocode	grid_fee.py:327	fixed = EntryConfig.from_mapping(config).grid_fee_fixed	Instruction about source of value.
+e8f69548b5	agree	grid_fee.py:271	for chunk in re.split(r"[\r\n;]", str(spec)):	Newlines separate rules.
+c58cf2799c	agree	grid_fee.py:348	return self.fixed + sum(rule.rate for rule in self.rules if rule.applies(when))	Rules summed; optional month, weekday and time parts default to None (grid_fee.py:228-230).
+5c8337bad4	agree	grid_fee.py:224	rate = float(rate_token.strip().replace(",", "."))	Comma decimal in the rate token is replaced; rule split by rpartition on "=" (grid_fee.py:219).
+c378c5304f	nocode	inputs.py:1553	(CONF_GRID_FEE_ENTITY, live_fee)	Unit and sensor description; not decidable.
+6239579d83	agree	grid_fee.py:354	return None if value is None else self.fixed + value	fee_vector holds the entity value across every step (grid_fee.py:391); added to prices at coordinator.py:4780.
+5fd1d72f0a	nocode	coordinator.py:7355	fixed_price = getattr(self, "_ctx", self)._config.contract_fixed_price	Instruction about the user's contract.
+30dcb8b05b	agree	coordinator.py:7358	fixed_cost = kwh * fixed_price	Month-to-date kWh priced at the fixed price, shown on the "Cost Contract Comparison" sensor (strings.json:3189).
+12261c1618	agree	coordinator.py:7356	if kwh > 0 and fixed_price > 0:	Zero price skips the fixed column.
+d6881c46e9	nocode	const.py:1308	CAPACITY_FLOOR_FRACTION: Final = 0.6	Heading.
+36f7d51c2b	agree	thermal_learning.py:927	vent_only = frozen == "ventilation"	Ventilation freeze freezes heat-loss learner, detector still fed (thermal_learning.py:971); not gated by option.
+10801cb605	agree	zone_solver.py:108	return min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))	1 K (const.py:1469) applied while the detector is tripped and option on (coordinator.py:4035), never lowering past 15.
+38008ea43f	agree	const.py:1244	DEFAULT_OPEN_WINDOW_RELAX_ENABLED: Final = False	Default off confirmed; "moves real heat" rationale is not code.
+2a17cb39ec	nocode	coordinator.py:3989	if self._outage_recovery_active(now) and not np.isfinite(threshold):	Rationale about restart timing; not decidable.
+ca23ec25e6	agree	const.py:651	OUTAGE_RECOVERY_HOURS: Final = 2.0	Two-hour window (coordinator.py:6379); 45 min DHW queue (const.py:653); first-kW capacity term at coordinator.py:3989.
+92e3e18c21	nocode	open_meteo.py:73	_VARIABLE_SNOWFALL = "snowfall"	Physics statement; not decidable.
+d6521afe3a	agree	coordinator.py:4979	if ctx._config.precip_type_enabled and np.any(snow_array > 0.0):	Flag off leaves raw precipitation, so snow counts as rain (coordinator.py:4976-4978 comment, code confirms).
+f432579d76	agree	coordinator.py:4690	self._open_meteo = None	Snowfall comes only from the Open-Meteo client (coordinator.py:4971), which exists only when that solar source is selected (4689).
+14f571f635	agree	const.py:1292	SNOW_ROOF_DAMPING: Final = 0.5	Solar halved while heavy snow memory holds for SNOW_ROOF_DAYS 2.0 (const.py:1293; coordinator.py:5015-5033).
+a7955ceb74	agree	coordinator.py:5032	SNOW_ROOF_DAYS * 86400.0	A fixed factor and a holding period; no melt model.
+eeeafb58d9	nocode	const.py:1308	CAPACITY_FLOOR_FRACTION: Final = 0.6	Physics claim about lab figures.
+4feb9046a6	contradict	coordinator.py:6557	if entry is None or int(entry[1]) < CAPACITY_MIN_SAMPLES:	An outdoor bucket with fewer than 5 near-nameplate samples (typically a cold snap) is not capped, so the plan can still promise output never produced there.
+b47921a014	agree	coordinator.py:6552	floor = max(CAPACITY_FLOOR_FRACTION * p_max, run_floor_kw or 0.0)	Capacity floor at 0.6 of nameplate (const.py:1308), so 60% always stays available.
+cca2f956e2	nocode	thermal_learning.py:740	if not (ctx_config.curve_learning_enabled and heat_curve.commanded(ctx_config)):	Rationale about installer behaviour; not decidable.

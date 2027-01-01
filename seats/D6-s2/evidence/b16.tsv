@@ -1,0 +1,96 @@
+5af633d440	agree	custom_components/heatpump_optimizer/services.py:1004	value = raw or None	empty entity_id becomes None, the stored slot value (clears slot)
+ae9e8bb551	agree	custom_components/heatpump_optimizer/services.py:977	if hass.states.get(raw) is None:	entity must exist, and domain checked against ASSIGNABLE_KEYS at services.py domain check
+489a27606b	agree	custom_components/heatpump_optimizer/services.py:570	entry = hass.config_entries.async_get_entry(target_entry)	entry_id given: only that entry is acted on (_loaded_entries)
+59bd1f8130	partial	custom_components/heatpump_optimizer/services.py:1017	options[CONF_MIXING_VALVE_TARGET] = float(setpoint)	value stored as mixing_valve_target; read at valve_store.py target default; the no-target-sensor condition not traced
+a691ad558d	agree	custom_components/heatpump_optimizer/valve_store.py:1247	target = p.mixing_valve_target or p.comfort_ceiling	0.0 is falsy so the valve target falls back to comfort_ceiling; comfort_ceiling is top of band (not traced)
+7e95901f50	agree	custom_components/heatpump_optimizer/services.py:1006	if key == CONF_MIXING_VALVE_TARGET_ENTITY else None	manual_setpoint only taken for the mixing-valve slot, None otherwise
+775b5751ae	agree	custom_components/heatpump_optimizer/services.py:1122	options[CONF_TOPOLOGY_POSITIONS] = {	layout and positions written to options; layout only if given, positions if not None
+0beab21472	partial	custom_components/heatpump_optimizer/services.py:1068	if topology_layout_valid(	schema limits to selectable catalog keys and the layout is checked against config; per-layout requirement rules in const.py not read
+c2d62a24b8	agree	custom_components/heatpump_optimizer/const.py:435	TOPOLOGY_TWO_TANK_4WAY: Final = "two_tank_4way"	catalog keys exist (two_tank_4way, valve_upper_direct_slab at const.py:438)
+8cffe43aba	agree	custom_components/heatpump_optimizer/services.py:1112	{CONF_TOPOLOGY_LAYOUT: layout} if layout else {}	layout written only when named; absent keeps stored layout
+4e91e37536	agree	custom_components/heatpump_optimizer/services.py:263	[vol.Coerce(float)], vol.Length(min=2, max=2)	positions schema: mapping of place to two floats
+3ddbe723e0	agree	custom_components/heatpump_optimizer/topology.py:1116	positions = config.get(CONF_TOPOLOGY_POSITIONS) or {}	positions read only by diagram setup (topology.py); no other reader found
+b9061bf84c	partial	custom_components/heatpump_optimizer/thermal_model.py:1253	if const.CONF_DHW_ENABLED in config:	switch read as tank presence; planning, modelling and drawing gated on it not traced
+ed53d9af82	agree	custom_components/heatpump_optimizer/services.py:1127	options[CONF_DHW_TANK_VOLUME] = DEFAULT_DHW_TANK_VOLUME	default 200.0 L seeded only when no volume stored
+92e81c8401	agree	custom_components/heatpump_optimizer/services.py:1110	if field in call.data	dhw written only when field supplied
+60f9a028e6	partial	custom_components/heatpump_optimizer/wood_fuel.py:95	return bool(config[CONF_WOOD_FURNACE_ENABLED])	enable switch read; wood advice, external-heat detection and drawing gating not traced
+a8965bb346	partial	custom_components/heatpump_optimizer/const.py:458	TANK_COUPLING_JOINED: Final = "joined"	values separate/joined match; top and bottom pipe geometry appears only in a docstring (valve_store.py:128-131)
+7728cf91d7	agree	custom_components/heatpump_optimizer/services.py:1103	plumbing = {k: call.data[k] for k in _PLUMBING_ANSWERS if k in call.data}	plumbing answers written only when present
+5e05ce08ce	agree	custom_components/heatpump_optimizer/const.py:460	PUMP_INLET_BUFFER_BOTTOM: Final = "buffer_bottom"	values match; joining_pipe inlet consumed by tanks_coupled (valve_store.py:131)
+4b47ebe8cd	nocode	custom_components/heatpump_optimizer/process_plant.py:194	DHW_EXCHANGERS = ("coil", "jacket")	only names; coil-inside/jacket-around geometry is physics
+eb1aa4fd38	agree	custom_components/heatpump_optimizer/process_plant.py:204	return not p.dhw_enabled or p.one_store	exchanger refused without a separate tank (no tank or combi one-store)
+6359014129	agree	custom_components/heatpump_optimizer/services.py:1265	updated[entry.entry_id] = own	schedule written to entry options, which reloads the optimizer
+d4a88a43c6	agree	custom_components/heatpump_optimizer/whatif.py:140	scratch_params.dhw_windows = []	simulator works on scratch copy; apply_schedule is the only write path
+4b402cf192	nocode	custom_components/heatpump_optimizer/services.py:1175	updates[CONF_DHW_WINDOWS] = (	example/instruction text; no code decides it
+90c03937fe	partial	custom_components/heatpump_optimizer/dhw_planner.py:416	if not params.dhw_schedule_enabled:	schedule-off gives whole day (dhw_planner.py:416-417); empty-string removal path via dhw_windows_active not traced
+472c0716b7	partial	custom_components/heatpump_optimizer/comfort_band.py:331	day = eff(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY)	read only in comfort-band validation here; plan use of heating-day target not traced
+8306f9d2aa	partial	custom_components/heatpump_optimizer/thermal_model.py:2190	store_c < params.dhw_store.store_temp_for_tap(	usable-tank threshold uses dhw_min_temp; demand-window restriction not traced
+0c2d39fa81	agree	custom_components/heatpump_optimizer/services.py:1239	if wanted > ceiling:	margin 5.0 (const.py DHW_MIN_TEMP_SETPOINT_MARGIN) rejects minimum above setpoint-5; 'a few degrees' fits
+9f23c4063a	agree	custom_components/heatpump_optimizer/services.py:1148	targets = _loaded_entries(hass, data.pop("entry_id", None))	entry_id restricts write to one entry
+cd0bbb28f5	agree	custom_components/heatpump_optimizer/services.py:591	if entry.state is ConfigEntryState.LOADED	no entry_id: every loaded entry targeted
+39eba24549	agree	custom_components/heatpump_optimizer/services.py:415	out = {**out, CONF_SILENT_MODE_FRACTION: data[CONF_SILENT_MODE_FRACTION]}	fraction written when named (default 1.0, const.py:617); absent keeps stored
+b535b915ef	partial	custom_components/heatpump_optimizer/comfort_band.py:146	return minimum, setpoint, setpoint - DHW_MIN_TEMP_SETPOINT_MARGIN	setpoint used in deadband check; that the plan heats toward it not traced
+6f34847359	agree	custom_components/heatpump_optimizer/services.py:1265	updated[entry.entry_id] = own	written to options, persisted across reload
+96082facf4	partial	custom_components/heatpump_optimizer/services.py:294	CONF_TARGET_TEMP, "dhw_min_temperature",	written as option; plan holding it indoors not traced
+5ce8628a41	partial	custom_components/heatpump_optimizer/services.py:1326	expires_at = utc_shift(now, timedelta(hours=MANUAL_PLAN_WINDOW_HOURS))	default expiry 20 h only; slots are caller-given, so 'exactly when ... next 20 hours' not fully enforced
+07c385fb7e	partial	custom_components/heatpump_optimizer/manual_plan.py:253	if _instant(ref) >= expires:	pins fixed per step until expiry (channel_pins); comparison with apply_schedule envelope not traced
+165d2226c3	contradict	custom_components/heatpump_optimizer/manual_plan.py:300	cold_tank = dhw == PIN_OFF and bool(dhw_below_min)	release on tank only when store short of tap (coordinator.py:3205 judge_now input); legionella cycle is never an input, no legionella in manual_plan.py
+1e204aec12	agree	custom_components/heatpump_optimizer/coordinator.py:3203	if self._mode != MODE_OFF and (override := self._manual_override) is not None:	pins applied only in comfort/boost; off mode applies none (space_held manual_plan.py:466-470)
+19eb4e750d	agree	custom_components/heatpump_optimizer/manual_plan.py:130	slots must be a list of {start, end} objects or omitted entirely	list of start/end objects parsed as datetimes in parse_channel
+9b68d61c54	agree	custom_components/heatpump_optimizer/manual_plan.py:258	in_slot = any(start < step_end and end > ref_at for start, end in spans)	empty list: no slot overlaps so every step PIN_OFF until expiry; omitted gives None (automatic)
+f4c7705a9c	agree	custom_components/heatpump_optimizer/manual_plan.py:138	each slot must be an object with 'start' and 'end'	same parse_channel path as space slots
+f495294fb5	agree	custom_components/heatpump_optimizer/manual_plan.py:258	in_slot = any(start < step_end and end > ref_at for start, end in spans)	empty list: every step PIN_OFF until expiry; omitted is None (automatic)
+bd41b9cc76	agree	custom_components/heatpump_optimizer/services.py:1328	parsed = dt_util.parse_datetime(raw_expires)	expires_at parsed as ISO datetime; override stops at expiry (channel_pins)
+a7819f33f0	agree	custom_components/heatpump_optimizer/services.py:1326	expires_at = utc_shift(now, timedelta(hours=MANUAL_PLAN_WINDOW_HOURS))	default now+20h computed on each call
+02c0fd55b0	partial	custom_components/heatpump_optimizer/const.py:1836	MANUAL_PLAN_WINDOW_HOURS: Final = 20	20 h confirmed; the 24 h optimizer horizon appears only in a comment (const.py:1826), not traced in code
+9392583ced	agree	custom_components/heatpump_optimizer/manual_plan.py:408	requested = expires_ref if _instant(expires_ref) > _instant(cap) else None	later time clamped to cap; requested kept
+50727e2acb	agree	custom_components/heatpump_optimizer/services.py:570	entry = hass.config_entries.async_get_entry(target_entry)	entry_id restricts to one entry
+b0b963dd5d	agree	custom_components/heatpump_optimizer/services.py:1303	return _loaded_coordinators(hass, target_entry)	no entry_id: all loaded coordinators
+ff525aea73	agree	custom_components/heatpump_optimizer/coordinator.py:6005	async def async_clear_manual_plan(self) -> None:	clears override to None then requests refresh (re-solve)
+805182d28c	agree	custom_components/heatpump_optimizer/services.py:1380	await coord.async_clear_manual_plan()	entry_id restricts which coordinators clear (services.py:1377 filter)
+d6eef25749	agree	custom_components/heatpump_optimizer/services.py:1303	return _loaded_coordinators(hass, target_entry)	no entry_id: every loaded coordinator cleared
+0313b8b4de	partial	custom_components/heatpump_optimizer/coordinator.py:6769	snap = self._snapshot_ring.undo_target()	undo_target then best_restore (snapshots.py:184-244) requires healthy and in-band; 'every learner' and 'weekly' not verified
+e91eac1231	nocode	custom_components/heatpump_optimizer/services.py:1446	return {"restored": restored}	advice on when to use; no code decides
+0f91f1aa47	partial	custom_components/heatpump_optimizer/coordinator.py:994	snap = ring.best_restore()	drift rollback uses best_restore; code tests health at capture, not 'throughout' (snapshots.py:184-191)
+339253722b	partial	custom_components/heatpump_optimizer/coordinator.py:6783	await _async_save_restored(self)	restored learners saved and refresh requested; no pre-restore copy kept, not traced
+ea53cf7b8b	agree	custom_components/heatpump_optimizer/services.py:1443	if unqualified:	no qualifying snapshot raises HomeAssistantError; coordinator returns False (coordinator.py:6770-6775)
+73fd77d4d2	partial	custom_components/heatpump_optimizer/coordinator.py:1041	scale = refit["scale"] if refit else None	refit offered only if restart_advice returns one; alarm condition not traced; REFIT_SETTLED_DAYS=3.0 at accuracy.py:692
+2b172f1d76	partial	custom_components/heatpump_optimizer/coordinator.py:6776	if "before_reset" in snap:	undo of factory reset applies while it is newest snapshot (snapshots.py:242-243); 'sensors as they are now' not traced
+4352041092	agree	custom_components/heatpump_optimizer/services.py:1425	target_entry = data.get("entry_id")	entry_id restricts restore
+118f397468	agree	custom_components/heatpump_optimizer/services.py:1303	return _loaded_coordinators(hass, target_entry)	empty restores every loaded entry
+f739e8d6e5	agree	custom_components/heatpump_optimizer/services.py:332	vol.Optional("source", default="snapshot")	default snapshot, or refit
+1e12d9a8bb	agree	custom_components/heatpump_optimizer/thermal_learning.py:830	self._apply_house_scale(DEFAULT_HOUSE_HEAT_LOSS_SCALE)	house scale to 1.0 (const.py:1721), lower split to default 1.0 (const.py:1740), then refresh
+ed364678eb	nocode	custom_components/heatpump_optimizer/services.py:1393	return {"reset": reset, "learners": list(learners)}	advice on when to use
+c31b4ad4e1	partial	custom_components/heatpump_optimizer/thermal_learning.py:1357	self._void(learners, [z for z in self.splits	only heat-loss pair voided (_void thermal_learning.py:827-837); joint-gains moments also cleared (fabric_learning.py:395); other learners untouched not fully traced
+b4ffc88703	agree	custom_components/heatpump_optimizer/services.py:1391	await coord.async_request_refresh()	refresh requested after reset
+6700d95350	agree	custom_components/heatpump_optimizer/services.py:570	entry = hass.config_entries.async_get_entry(target_entry)	entry_id restricts reset
+e1f414ef96	agree	custom_components/heatpump_optimizer/services.py:1303	return _loaded_coordinators(hass, target_entry)	empty resets every loaded entry
+186d0f6d74	agree	custom_components/heatpump_optimizer/services.py:340	vol.Optional("learners", default=list): [vol.In(HEAT_LOSS_LEARNERS)],	choice of two learners (const.py:1757)
+7cd8dfe2ab	agree	custom_components/heatpump_optimizer/services.py:1387	learners = tuple(data.get("learners") or HEAT_LOSS_LEARNERS)	empty list resolves to both learners
+6511c4eb13	partial	custom_components/heatpump_optimizer/coordinator.py:7584	async def async_diagnose_interval(self) -> DiagnosisReport | None:	runs diagnosis on last settled interval; per-input attribution in diagnosis.py not fully traced
+a50cb6e16b	partial	custom_components/heatpump_optimizer/diagnosis.py:100	value = realised.get(key)	per-key realised swap exists; the three named swaps (measured power, outdoor, solar) not traced in code
+d7a5409194	partial	custom_components/heatpump_optimizer/diagnosis.py:100	value = realised.get(key)	'unexplained' label not found in executable code in the hits seen (only docstring/comment lines 9-21); not resolved
+bc1a9ebb25	partial	custom_components/heatpump_optimizer/services.py:1474	return {"diagnosis": reports}	returned as response; publication on Prediction Accuracy sensor not traced
+cf12f34364	agree	custom_components/heatpump_optimizer/services.py:570	entry = hass.config_entries.async_get_entry(target_entry)	entry_id restricts diagnosis
+8188ef8439	agree	custom_components/heatpump_optimizer/services.py:1303	return _loaded_coordinators(hass, target_entry)	empty diagnoses every loaded entry
+f7906f4d7a	agree	custom_components/heatpump_optimizer/debugger.py:88	COLLECT_SPAN = timedelta(days=7)	week span; diagnostics.py references collector
+c9d0e7e243	partial	custom_components/heatpump_optimizer/debugger.py:1113	if collector is None and action == "start":	start turns option on; stop finalizes; status bytes at debugger.py:979; 'how many cycles' not traced
+53ec28207e	agree	custom_components/heatpump_optimizer/services.py:1480	return {"debug": {	status returned as service response
+271e3d050c	agree	custom_components/heatpump_optimizer/debugger.py:91	DEBUG_ACTIONS = ("start", "stop", "status")	allowed actions
+1cf2e55a5f	agree	custom_components/heatpump_optimizer/services.py:1482	for entry in _loaded_entries(hass, data.get("entry_id"))	entry_id restricts
+9cff9411c6	agree	custom_components/heatpump_optimizer/services.py:1482	for entry in _loaded_entries(hass, data.get("entry_id"))	empty acts on every loaded entry
+bb8ec24d1a	agree	custom_components/heatpump_optimizer/const.py:1760	FACTORY_RESET_SCOPES: Final = ("settings", "learners", "both")	scopes settings, learners, both
+5c5494e716	partial	custom_components/heatpump_optimizer/entry_config.py:613	FACTORY_KEPT: Mapping[str, str] = MappingProxyType({	listed wiring kept; operating mode is in-memory (coordinator.py self._mode) with no FACTORY_KEPT entry; savings ledger and billed peaks not traced
+bb36aaafcf	agree	custom_components/heatpump_optimizer/coordinator.py:1136	coord._snapshot_ring.take(dt_util.now()	undo point taken before reset; restore undoes it
+3c2d00d651	partial	custom_components/heatpump_optimizer/coordinator.py:1114	if not await hass.config_entries.async_unload(entry.entry_id):	unload and rewrite confirmed; 'set up again' step not traced
+17999a0bff	agree	custom_components/heatpump_optimizer/services.py:347	vol.Required("entry_id"): cv.string,	entry_id required
+577d037248	agree	custom_components/heatpump_optimizer/services.py:1520	return {"entry_id": entry.entry_id, "brief": brief, "prompt": prompt}	handler only builds brief/prompt; no write call in handler
+dd61d08b52	agree	custom_components/heatpump_optimizer/services.py:1488	entries = _loaded_entries(hass, target_entry)	entry_id restricts export
+45aebf8eb0	agree	custom_components/heatpump_optimizer/services.py:1489	if len(entries) > 1:	one loaded entry needs no entry_id; several refuse
+09abc58810	agree	custom_components/heatpump_optimizer/services.py:1555	parsed = assistant.parse_tuning_answer(	validation against catalog and stored; handler has no options write
+a5309a2e69	agree	custom_components/heatpump_optimizer/services.py:1573	staged_slot = assistant_flow.stage_proposal(	stage holds proposal; TTL STAGING_TTL_SECONDS=300 at assistant.py:52
+ee43560917	agree	custom_components/heatpump_optimizer/services.py:1534	entry = _assistant_target_entry(hass, data.get("entry_id"))	entry_id restricts validation
+f1a66121ab	agree	custom_components/heatpump_optimizer/assistant.py:46	_MAX_SUGGESTIONS: Final = 12	max 12 items enforced (services.py too-many check)
+6209145091	agree	custom_components/heatpump_optimizer/services.py:1528	if bool(answer) == bool(entity):	exactly one of answer and ai_task_entity
+0bac010a23	agree	custom_components/heatpump_optimizer/services.py:1540	answer = await assistant_flow.async_answer_from_ai_task(	ai_task_entity used to generate the answer
+d54a0dd505	agree	custom_components/heatpump_optimizer/services.py:1572	if data.get("stage") and parsed.accepted:	stage only when accepted changes exist; 5-minute TTL

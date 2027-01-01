@@ -1,0 +1,129 @@
+charge_ev_from_grid_headroom.yaml#6c709fea9a	nocode	blueprints/automation/charge_ev_from_grid_headroom.yaml:2	name: Heat Pump Optimizer - charge an EV from grid headroom	Blueprint title.
+charge_ev_from_grid_headroom.yaml#38b59ffa86	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:58	above: !input start_above_kw	Crossing above start turns the switch on and crossing below stop turns it off (ch:59-75), on crossings only.
+charge_ev_from_grid_headroom.yaml#862727ce77	contradict	custom_components/heatpump_optimizer/coordinator.py:6309	source = "heat pump meter only (baseline load invisible)"	Without a house meter the subtracted draw is only the heat pump meter or the planned power (co:6308-6314), not the house draw; a tariff with no peak yet forces 0.
+charge_ev_from_grid_headroom.yaml#bb03d9bdbc	agree	custom_components/heatpump_optimizer/sensor.py:2506	_attr_entity_registry_enabled_default = False	PowerHeadroomSensor is disabled by default.
+charge_ev_from_grid_headroom.yaml#d0d64e5e92	contradict	custom_components/heatpump_optimizer/coordinator.py:6287	elif tariff.enabled and tariff.sample_factor(dt_util.now()) > 0.0:	An enabled capacity tariff with no fuse and no reference peak, outside its billing window, still leaves the sensor unavailable (co:6302 returns available False).
+charge_ev_from_grid_headroom.yaml#2f8e9a4309	agree	custom_components/heatpump_optimizer/strings.json:3198	"name": "Cost Power Headroom"	The sensor has this name.
+charge_ev_from_grid_headroom.yaml#2013c157de	agree	custom_components/heatpump_optimizer/sensor.py:2499	_attr_native_unit_of_measurement = UnitOfPower.KILO_WATT	The headroom sensor is in kW.
+charge_ev_from_grid_headroom.yaml#bb67bb1cdb	agree	custom_components/heatpump_optimizer/entity.py:431	object_id = f"heat_pump_optimizer_{lead}{translation_key}"	The object id never uses the entry name; a second entry gets a _2 suffix and existing registry ids are kept.
+charge_ev_from_grid_headroom.yaml#6174cb24ff	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:24	integration: heatpump_optimizer	The selector is filtered to this integration sensors (domain on the next line).
+charge_ev_from_grid_headroom.yaml#f2e584a791	nocode	blueprints/automation/charge_ev_from_grid_headroom.yaml:27	name: Start charging above	Input label.
+charge_ev_from_grid_headroom.yaml#fe4623502e	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:58	above: !input start_above_kw	Numeric-state trigger above the start input turns the charger on.
+charge_ev_from_grid_headroom.yaml#8674b0eac8	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:34	          max: 63	Selector is 0 to 63 step 0.1 kW.
+charge_ev_from_grid_headroom.yaml#b624fabeba	nocode	blueprints/automation/charge_ev_from_grid_headroom.yaml:38	name: Stop charging below	Input label.
+charge_ev_from_grid_headroom.yaml#b442db56f3	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:61	below: !input stop_below_kw	Crossing below the stop input falls to the default switch.turn_off.
+charge_ev_from_grid_headroom.yaml#6c37dd5332	nocode	blueprints/automation/charge_ev_from_grid_headroom.yaml:67	above: !input stop_below_kw	Configuration advice; nothing enforces the ordering.
+charge_ev_from_grid_headroom.yaml#8674b0eac8.1	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:46	          max: 63	Selector is 0 to 63 step 0.1 kW.
+charge_ev_from_grid_headroom.yaml#d54e38893c	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:69	- service: switch.turn_on	The chosen switch is turned on and off (ch:73).
+charge_ev_from_grid_headroom.yaml#01ba7992f8	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:54	          domain: switch	Switch selector domain.
+charge_ev_from_grid_headroom.yaml#b2f5f900c9	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:58	above: !input start_above_kw	Trigger as quoted.
+charge_ev_from_grid_headroom.yaml#4689682d36	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:61	below: !input stop_below_kw	Trigger as quoted.
+charge_ev_from_grid_headroom.yaml#4689682d36.1	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:67	above: !input stop_below_kw	Line 65 is the choose condition, true while headroom is above the stop input.
+charge_ev_from_grid_headroom.yaml#1edf69dbad	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:69	- service: switch.turn_on	Action as quoted.
+charge_ev_from_grid_headroom.yaml#55fac84df2	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:71	entity_id: !input charger_switch	Targets the chosen switch.
+charge_ev_from_grid_headroom.yaml#0018ffc293	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:73	- service: switch.turn_off	Default action as quoted.
+charge_ev_from_grid_headroom.yaml#55fac84df2.1	agree	blueprints/automation/charge_ev_from_grid_headroom.yaml:75	entity_id: !input charger_switch	Targets the chosen switch.
+economy_mode_on_price_peak.yaml#aa4267176b	partial	blueprints/automation/economy_mode_on_price_peak.yaml:82	above: !input price_high	Switching on a price threshold is shown, but nothing restricts it to the evening: the triggers have no time condition.
+economy_mode_on_price_peak.yaml#f31c2d665b	agree	blueprints/automation/economy_mode_on_price_peak.yaml:86	below: !input price_back_down	Above and below price triggers call set_mode.
+economy_mode_on_price_peak.yaml#9c2c222a9d	agree	custom_components/heatpump_optimizer/const.py:1855	ECONOMY_MIN_TEMP_WIDENING: Final = 1.5	1.5 K with a 15 C stop (zs:108), and handle_set_mode loops every loaded entry with a refresh (sv:744, co:4183).
+economy_mode_on_price_peak.yaml#83bc5f7e4d	nocode	blueprints/automation/economy_mode_on_price_peak.yaml:35	      default: 0.4	Advice about market prices.
+economy_mode_on_price_peak.yaml#e252362b1b	agree	custom_components/heatpump_optimizer/strings.json:3192	"name": "Cost Electricity Price (now)"	The sensor has this name.
+economy_mode_on_price_peak.yaml#de7ef10838	agree	custom_components/heatpump_optimizer/coordinator.py:2039	return None if spot is None or (fee := coord._current_grid_fee(dt_util.now())) is None else spot + fee	Published price is spot plus grid fee; VAT and surcharge apply to entity prices (pm:1048), unit currency/kWh (se:635).
+economy_mode_on_price_peak.yaml#d801572485	agree	custom_components/heatpump_optimizer/entity.py:431	object_id = f"heat_pump_optimizer_{lead}{translation_key}"	Suggested object id is fixed per translation key; Home Assistant suffixes a second entry.
+economy_mode_on_price_peak.yaml#6174cb24ff	agree	blueprints/automation/economy_mode_on_price_peak.yaml:28	integration: heatpump_optimizer	The selector is filtered to this integration sensors.
+economy_mode_on_price_peak.yaml#0323c6b22a	nocode	blueprints/automation/economy_mode_on_price_peak.yaml:31	name: Expensive above	Input label.
+economy_mode_on_price_peak.yaml#b6eb14e109	agree	blueprints/automation/economy_mode_on_price_peak.yaml:82	above: !input price_high	Crossing above calls set_mode with the expensive mode.
+economy_mode_on_price_peak.yaml#1af1560e9b	nocode	blueprints/automation/economy_mode_on_price_peak.yaml:42	name: Cheap again below	Input label.
+economy_mode_on_price_peak.yaml#0c90ed4500	agree	blueprints/automation/economy_mode_on_price_peak.yaml:86	below: !input price_back_down	Crossing below calls set_mode with the normal mode.
+economy_mode_on_price_peak.yaml#da50a7f0f2	nocode	blueprints/automation/economy_mode_on_price_peak.yaml:46	      default: 0.25	Configuration advice; nothing enforces the ordering.
+economy_mode_on_price_peak.yaml#764c7e8317	nocode	blueprints/automation/economy_mode_on_price_peak.yaml:53	name: Mode while expensive	Input label.
+economy_mode_on_price_peak.yaml#d22dd41eb1	agree	blueprints/automation/economy_mode_on_price_peak.yaml:96	mode: !input expensive_mode	Set on crossing above; it persists until the lower threshold and is not set if already above at start.
+economy_mode_on_price_peak.yaml#314b8dfc05	agree	custom_components/heatpump_optimizer/coordinator.py:4037	(self._mode == MODE_ECONOMY, ECONOMY_MIN_TEMP_WIDENING),	Economy widens the floor downward.
+economy_mode_on_price_peak.yaml#563bb22063	agree	blueprints/automation/economy_mode_on_price_peak.yaml:62	            - auto	Option is one of OPERATION_MODES (cn:1865).
+economy_mode_on_price_peak.yaml#fc13be8b66	agree	blueprints/automation/economy_mode_on_price_peak.yaml:63	            - comfort	Option is one of OPERATION_MODES (cn:1865).
+economy_mode_on_price_peak.yaml#23beb8acfd	agree	blueprints/automation/economy_mode_on_price_peak.yaml:64	            - economy	Option is one of OPERATION_MODES (cn:1865).
+economy_mode_on_price_peak.yaml#74b106ac39	agree	blueprints/automation/economy_mode_on_price_peak.yaml:65	            - boost	Option is one of OPERATION_MODES (cn:1865).
+economy_mode_on_price_peak.yaml#a5ede9525e	agree	blueprints/automation/economy_mode_on_price_peak.yaml:66	            - "off"	Option is one of OPERATION_MODES (cn:1865).
+economy_mode_on_price_peak.yaml#0f60307ea8	agree	blueprints/automation/economy_mode_on_price_peak.yaml:103	mode: !input normal_mode	Set when price crosses below the lower threshold; default auto.
+economy_mode_on_price_peak.yaml#563bb22063.1	agree	blueprints/automation/economy_mode_on_price_peak.yaml:74	            - auto	Option is one of OPERATION_MODES (cn:1865).
+economy_mode_on_price_peak.yaml#fc13be8b66.1	agree	blueprints/automation/economy_mode_on_price_peak.yaml:75	            - comfort	Option is one of OPERATION_MODES (cn:1865).
+economy_mode_on_price_peak.yaml#23beb8acfd.1	agree	blueprints/automation/economy_mode_on_price_peak.yaml:76	            - economy	Option is one of OPERATION_MODES (cn:1865).
+economy_mode_on_price_peak.yaml#74b106ac39.1	agree	blueprints/automation/economy_mode_on_price_peak.yaml:77	            - boost	Option is one of OPERATION_MODES (cn:1865).
+economy_mode_on_price_peak.yaml#a5ede9525e.1	agree	blueprints/automation/economy_mode_on_price_peak.yaml:78	            - "off"	Option is one of OPERATION_MODES (cn:1865).
+economy_mode_on_price_peak.yaml#5425b34039	agree	blueprints/automation/economy_mode_on_price_peak.yaml:83	    id: price_high	Trigger above price_high with this id.
+economy_mode_on_price_peak.yaml#170f6d2d42	agree	blueprints/automation/economy_mode_on_price_peak.yaml:87	id: price_back_down	Trigger below price_back_down with this id.
+economy_mode_on_price_peak.yaml#6ef23273ac	agree	blueprints/automation/economy_mode_on_price_peak.yaml:92	            id: price_high	Choose condition on the price_high trigger id.
+economy_mode_on_price_peak.yaml#de3d583d10	agree	custom_components/heatpump_optimizer/services.py:1619	SERVICE_SET_MODE,	set_mode is a registered service (sv:1619).
+economy_mode_on_price_peak.yaml#45be125da3	agree	blueprints/automation/economy_mode_on_price_peak.yaml:96	mode: !input expensive_mode	Passes the expensive mode.
+economy_mode_on_price_peak.yaml#42c74eaeeb	agree	blueprints/automation/economy_mode_on_price_peak.yaml:99	id: price_back_down	Choose condition on the price_back_down trigger id.
+economy_mode_on_price_peak.yaml#de3d583d10.1	agree	blueprints/automation/economy_mode_on_price_peak.yaml:101	- service: heatpump_optimizer.set_mode	Second set_mode call, registered at sv:1619.
+economy_mode_on_price_peak.yaml#e2aec81355	agree	blueprints/automation/economy_mode_on_price_peak.yaml:103	mode: !input normal_mode	Passes the normal mode.
+notifications.yaml#45171c1f8a	nocode	blueprints/automation/notifications.yaml:2	name: Heat Pump Optimizer - notifications	Blueprint title.
+notifications.yaml#bc6961eca5	agree	custom_components/heatpump_optimizer/notifier.py:53	EVENT_MANUAL_PLAN_RELEASED = f"{DOMAIN}_manual_plan_released"	The five events (nt:49-53) are the five triggers, sent to one notify entity.
+notifications.yaml#5c5dc16bf4	agree	blueprints/automation/notifications.yaml:110	- "{{ notify_receipt }}"	Each branch has its own boolean (no:136,158,176,190).
+notifications.yaml#5e95d51372	agree	blueprints/automation/notifications.yaml:136	- "{{ notify_comfort }}"	Only the comfort branch lacks the not-quiet condition (it still obeys its own switch).
+notifications.yaml#7802d4f149	agree	blueprints/automation/notifications.yaml:111	- "{{ not quiet }}"	A false condition ends the run; there is no delay or retry and the notifier does not re-fire.
+notifications.yaml#4f0d719abc	contradict	blueprints/automation/notifications.yaml:94	event_type: heatpump_optimizer_monthly_receipt	Triggers and conditions have no entry_id filter or input, so each per-entry copy of the blueprint sends every entry event (duplicates); entry_id itself is carried (nt:315).
+notifications.yaml#49c3403058	nocode	blueprints/automation/notifications.yaml:17	name: Notify target	Input label.
+notifications.yaml#eab74b9617	agree	blueprints/automation/notifications.yaml:115	entity_id: !input notify_entity	Messages target the chosen notify entity.
+notifications.yaml#2d1c2e5f98	agree	blueprints/automation/notifications.yaml:113	- action: notify.send_message	All branches use notify.send_message.
+notifications.yaml#4f08301dcb	agree	blueprints/automation/notifications.yaml:23	          domain: notify	Selector domain.
+notifications.yaml#c358fdb288	nocode	blueprints/automation/notifications.yaml:25	name: Monthly receipt	Input label.
+notifications.yaml#ca364f6672	partial	custom_components/heatpump_optimizer/ledger.py:974	stated = None if old_basis or below_floor or unpriced else saved	Fires once per closed month with the total, but the saving is omitted for old-basis, below-meter-floor or unpriced months.
+notifications.yaml#88b9dfbd1d	nocode	blueprints/automation/notifications.yaml:33	name: Comfort at risk	Input label.
+notifications.yaml#2c2b50707e	agree	custom_components/heatpump_optimizer/notifier.py:141	if low >= floor:	Fires when the lowest planned average room temperature is under min_temperature (the away floor while away).
+notifications.yaml#d34da04541	agree	blueprints/automation/notifications.yaml:136	- "{{ notify_comfort }}"	The comfort branch has no quiet condition.
+notifications.yaml#6b8b9507f3	nocode	blueprints/automation/notifications.yaml:41	name: Input gone stale	Input label.
+notifications.yaml#dbd5913678	contradict	custom_components/heatpump_optimizer/const.py:2059	**INPUT_MAX_AGE_MINUTES,	Report-on-change temperature inputs keep their age limit (cn:2059) and fire; only listed keys get inf, and a few pushed keys are muted (in:338).
+notifications.yaml#849ebfe338	nocode	blueprints/automation/notifications.yaml:49	name: Plan gone stale	Input label.
+notifications.yaml#ff55962278	agree	custom_components/heatpump_optimizer/coordinator.py:5261	return age is not None and limit is not None and age > limit	Fires when the last successful solve is older than max(3 intervals, 90 min).
+notifications.yaml#9813a127d0	nocode	blueprints/automation/notifications.yaml:56	name: Manual plan released	Input label.
+notifications.yaml#0493c026cd	agree	custom_components/heatpump_optimizer/notifier.py:189	EVENT_MANUAL_PLAN_RELEASED, str(expires), {	Fires on safety-released steps, once per channel per override.
+notifications.yaml#86f693b7e8	nocode	blueprints/automation/notifications.yaml:63	name: Quiet hours start	Input label.
+notifications.yaml#929b317feb	agree	blueprints/automation/notifications.yaml:89	{{ (quiet_start <= quiet_end and quiet_start <= now_time < quiet_end)	Inside the window only the comfort branch lacks the not-quiet condition.
+notifications.yaml#fd6838d045	agree	blueprints/automation/notifications.yaml:89	{{ (quiet_start <= quiet_end and quiet_start <= now_time < quiet_end)	Equal times make both clauses false.
+notifications.yaml#5cfb08870b	agree	blueprints/automation/notifications.yaml:90	or (quiet_start > quiet_end	A window whose end is before its start wraps past midnight.
+notifications.yaml#a2416ec18c	agree	blueprints/automation/notifications.yaml:77	max_exceeded: silent	Mode queued with silent overflow as listed (no:76).
+notifications.yaml#e9fbee632a	agree	blueprints/automation/notifications.yaml:79	notify_receipt: !input notify_receipt	Variables bind the seven inputs (no:79-85).
+notifications.yaml#662e043591	agree	blueprints/automation/notifications.yaml:90	or (quiet_start > quiet_end	The template wraps past midnight and equal times yield false.
+notifications.yaml#32be68d828	agree	blueprints/automation/notifications.yaml:87	now_time: "{{ now().strftime('%H:%M:%S') }}"	Template as quoted.
+notifications.yaml#8668918778	agree	blueprints/automation/notifications.yaml:89	{{ (quiet_start <= quiet_end and quiet_start <= now_time < quiet_end)	Template as quoted (continues on 90-91).
+notifications.yaml#45c02f3708	agree	custom_components/heatpump_optimizer/notifier.py:49	EVENT_MONTHLY_RECEIPT = f"{DOMAIN}_monthly_receipt"	Trigger event type matches the fired constant.
+notifications.yaml#7e70d05bca	agree	custom_components/heatpump_optimizer/notifier.py:50	EVENT_COMFORT_AT_RISK = f"{DOMAIN}_comfort_at_risk"	Trigger event type matches the fired constant.
+notifications.yaml#34bd769107	agree	custom_components/heatpump_optimizer/notifier.py:51	EVENT_INPUT_STALE = f"{DOMAIN}_input_stale"	Trigger event type matches the fired constant.
+notifications.yaml#d69f698a32	agree	custom_components/heatpump_optimizer/notifier.py:52	EVENT_PLAN_STALE = f"{DOMAIN}_plan_stale"	Trigger event type matches the fired constant.
+notifications.yaml#46e29deeca	agree	custom_components/heatpump_optimizer/notifier.py:53	EVENT_MANUAL_PLAN_RELEASED = f"{DOMAIN}_manual_plan_released"	Trigger event type matches the fired constant.
+notifications.yaml#80c811f36a	agree	blueprints/automation/notifications.yaml:105	data: "{{ trigger.event.data }}"	Variable as quoted.
+notifications.yaml#68c37c63ab	agree	blueprints/automation/notifications.yaml:107	- alias: Monthly receipt	Branch alias.
+notifications.yaml#2488afe508	agree	blueprints/automation/notifications.yaml:109	- "{{ trigger.event.event_type == 'heatpump_optimizer_monthly_receipt' }}"	Branch condition matches the fired event.
+notifications.yaml#20aa970cd3	agree	blueprints/automation/notifications.yaml:110	- "{{ notify_receipt }}"	Switch condition.
+notifications.yaml#94ef3c66e0	agree	blueprints/automation/notifications.yaml:111	- "{{ not quiet }}"	Quiet condition.
+notifications.yaml#13b34c38fd	agree	blueprints/automation/notifications.yaml:113	- action: notify.send_message	Action as quoted.
+notifications.yaml#2a29fb0133	agree	blueprints/automation/notifications.yaml:115	entity_id: !input notify_entity	Target as quoted.
+notifications.yaml#93c9a14fcd	agree	custom_components/heatpump_optimizer/notifier.py:109	"month": month,	The event carries the month string.
+notifications.yaml#b0b5446ab6	contradict	custom_components/heatpump_optimizer/ledger.py:55	BILLED_LINES = ("spot", "grid_fee", "capacity", *RESISTIVE_LINES, "wear")	total_sek is not only heating and hot water cost: it includes the whole-house capacity-tariff charge (co:7414) and compressor wear; a negative saving also prints as a negative amount "less".
+notifications.yaml#346e56338d	contradict	custom_components/heatpump_optimizer/ledger.py:974	stated = None if old_basis or below_floor or unpriced else saved	saving_wood_cost not_counted implies unpriced, so no saving is stated, yet no:127 then says "The saving includes heat from wood"; the meter-floor half is right.
+notifications.yaml#dd53b3be8a	agree	blueprints/automation/notifications.yaml:133	- alias: Comfort at risk	Branch alias.
+notifications.yaml#a779256d5a	agree	blueprints/automation/notifications.yaml:135	- "{{ trigger.event.event_type == 'heatpump_optimizer_comfort_at_risk' }}"	Branch condition matches the fired event.
+notifications.yaml#4d8816d018	agree	blueprints/automation/notifications.yaml:136	- "{{ notify_comfort }}"	Switch condition.
+notifications.yaml#13b34c38fd.1	agree	blueprints/automation/notifications.yaml:138	- action: notify.send_message	Action as quoted.
+notifications.yaml#2a29fb0133.1	agree	blueprints/automation/notifications.yaml:140	entity_id: !input notify_entity	Target as quoted.
+notifications.yaml#32bd2086ba	agree	blueprints/automation/notifications.yaml:142	title: Heat pump optimizer, comfort at risk	Title of the comfort branch.
+notifications.yaml#c83359bb7b	contradict	custom_components/heatpump_optimizer/optimizer.py:2157	> _padded(floor, n) + 0.15] = REASON_IDLE_COASTING	idle_coasting is judged against the solve floor (night offset 0.5 K, economy widening) but the alert uses min_temperature, so it can say below the minimum and "above the floor and coasting".
+notifications.yaml#ca18733f1c	agree	blueprints/automation/notifications.yaml:155	- alias: Input gone stale	Branch alias.
+notifications.yaml#97d02695f4	agree	blueprints/automation/notifications.yaml:157	- "{{ trigger.event.event_type == 'heatpump_optimizer_input_stale' }}"	Branch condition matches the fired event.
+notifications.yaml#75ba2ee694	agree	blueprints/automation/notifications.yaml:158	- "{{ notify_input_stale }}"	Switch condition.
+notifications.yaml#94ef3c66e0.1	agree	blueprints/automation/notifications.yaml:159	- "{{ not quiet }}"	Quiet condition.
+notifications.yaml#13b34c38fd.2	agree	blueprints/automation/notifications.yaml:161	- action: notify.send_message	Action as quoted.
+notifications.yaml#2a29fb0133.2	agree	blueprints/automation/notifications.yaml:163	entity_id: !input notify_entity	Target as quoted.
+notifications.yaml#8b1f0c3537	agree	blueprints/automation/notifications.yaml:165	title: Heat pump optimizer, input stale	Title of the branch.
+notifications.yaml#ab4dc5f116	partial	custom_components/heatpump_optimizer/inputs.py:318	if base is None or math.isinf(base):	Age and future-stamp wording match, but a future stamp on an unbounded on-change key gives max_age_minutes None (in:318-319), and "| round(0)" on None would fail to render.
+notifications.yaml#5419834e7f	agree	blueprints/automation/notifications.yaml:173	- alias: Plan gone stale	Branch alias.
+notifications.yaml#c81a46b0f0	agree	blueprints/automation/notifications.yaml:175	- "{{ trigger.event.event_type == 'heatpump_optimizer_plan_stale' }}"	Branch condition matches the fired event.
+notifications.yaml#6616c3081b	agree	blueprints/automation/notifications.yaml:176	- "{{ notify_plan_stale }}"	Switch condition.
+notifications.yaml#94ef3c66e0.2	agree	blueprints/automation/notifications.yaml:177	- "{{ not quiet }}"	Quiet condition.
+notifications.yaml#13b34c38fd.3	agree	blueprints/automation/notifications.yaml:179	- action: notify.send_message	Action as quoted.
+notifications.yaml#2a29fb0133.3	agree	blueprints/automation/notifications.yaml:181	entity_id: !input notify_entity	Target as quoted.
+notifications.yaml#9c8f1997a3	agree	blueprints/automation/notifications.yaml:183	title: Heat pump optimizer, plan stale	Title of the branch.
+notifications.yaml#314ef87288	agree	custom_components/heatpump_optimizer/coordinator.py:688	return max(PLAN_STALE_INTERVALS * interval, PLAN_STALE_FLOOR_MINUTES)	The stale limit is never under three intervals, so the plan is past three cycles when sent.
+notifications.yaml#d02ebef66a	agree	blueprints/automation/notifications.yaml:187	- alias: Manual plan released	Branch alias.

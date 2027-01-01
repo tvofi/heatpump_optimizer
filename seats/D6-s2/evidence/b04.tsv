@@ -1,0 +1,103 @@
+8a57c88d3d	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/comfort_band.py:131	return {fields[0][0]: code} if floor > ceiling	floor above ceiling gives code; min power keyed via config_flow.py:943 code=min_power_above_max
+3d6b623745	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/assistant_flow.py:441	return {r.key: "stored_value_out_of_range" for r in recheck.refused	refused recheck fields get this code; named via {refused_fields}
+a79c99a9f0	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:926	shown.setdefault(field, ERROR_STORED_VALUE_OUT_OF_RANGE)	widened field carries this error; form accepts widened range
+8e03fc879b	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:2478	and not ThermalParameters.from_config({**current, **saved}).two_zone_enabled	flow target refused without two zones; throttling valve flow comes from nzone_flow_set (thermal_model.py:3047), write gated at coordinator.py:5235
+1a93583238	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:2480	errors[CONF_MIXING_VALVE_WRITE_TARGET_KIND] = "flow_target_needs_two_zone"	both remedies clear the condition at config_flow.py:2476-2478; "indoor" is the default const.py:1007
+f08352a707	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:3975	"prefill_nothing_suggested" if snap or not device_id else "prefill_device_unreadable"	device set and snapshot empty gives unreadable
+e09634fdca	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/modbus_prefill.py:266	if value is not None and current.get(key) != value	false part: setup wizard raises this whenever nothing is suggested (config_flow.py:2954-2961), so also for a mapped device whose values equal current or are out of range (config_flow.py:2331); edge case
+65c7965881	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:3968	resolved = modbus_prefill.candidates(prefix)	same text is options/error (strings.json:2389): there an empty device reads the Modbus prefix (config_flow.py:3963-3968), it does not skip the pre-fill or continue setup
+a5c2dd778c	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:2430	if entity_id and any(merged.get(key) == entity_id for key in _WRITTEN_ENTITY_KEYS):	_WRITTEN_ENTITY_KEYS config_flow.py:2413-2419 = setpoints, valve, compressor freq, mode
+ae3da48a88	nocode	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:2431	return {"base": "heat_curve_entity_in_use"}	instruction
+1d8e807316	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/scenario_offer.py:201	return {c.CONF_SCENARIO_ENTITY: "scenario_entity_required"}	empty entity refused; caller scenario_offer.py:286 passes None when empty
+b1ba440a2f	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/scenario_offer.py:146	attrs.get("hypothetical") is False	external non-hypothetical or non-external platform gives not_price
+1db61c486c	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/scenario_savings.py:160	abs(f - 1.0) < 1e-12	mismatch only while factor is 1.0; any other factor clears it
+b61e0df8bc	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/scenario_offer.py:252	errors[key] = "scenario_invalid_number"	non-numeric, non-finite, <=0 (gt_zero) or below min gives code
+4df8ead9ac	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/assistant.py:520	if doc.get("format") != ANSWER_FORMAT_VERSION:	format not hpo-suggest/1 gives unknown-format, mapped to assistant_bad_format (assistant_flow.py:42)
+fee5c6b261	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/assistant_flow.py:678	return await self.async_step_finish_setup()	empty returns to the finish_setup menu that offers assistant_setup (config_flow.py:3044)
+cd4f797148	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/assistant.py:525	if len(items) > _MAX_SUGGESTIONS:	more than 12 items gives too-many-items
+272bfa990f	nocode	/root/audit-r13-baseline/custom_components/heatpump_optimizer/assistant.py:46	_MAX_SUGGESTIONS: Final = 12	instruction; matches the cap
+218ea5d501	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/assistant_flow.py:155	raise AssistantTransportError("unavailable") from err	also raised when an entity IS listed but generate_data rejects the call with ServiceValidationError or vol.Invalid (assistant_flow.py:153); ai_task_available passed at :137
+fd86735966	nocode	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:1546	translation_key="assistant_ai_task_unavailable",	instruction
+68151a8c78	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/assistant_flow.py:140	async with asyncio.timeout(AI_TASK_TIMEOUT_SECONDS):	timeout 60 s; TimeoutError or HomeAssistantError gives failed (assistant_flow.py:156)
+fa2d6052fc	nocode	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:1551	translation_key="assistant_ai_task_failed",	instruction
+35bf0b42a3	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/zone_answers.py:92	return "label", "zone_label_needed"	blank stripped label
+f1430d76e6	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/zone_answers.py:93	answer.label.strip().casefold() == other.label.strip().casefold()	case-insensitive duplicate label
+b9f0562f80	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/zone_flow.py:195	if len(answer.label) > LABEL_MAX_CHARS	LABEL_MAX_CHARS=40 zone_answers.py:41
+9687f23194	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/zone_answers.py:96	return "rooms", "zone_room_taken"	room overlap with other zones
+12392b0dda	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/zone_answers.py:98	return "day_c", "zone_target_needed"	no emitter and day_c None
+5a87beb2f3	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/zone_answers.py:100	return "day_c", "zone_night_needs_day"	night set with day None
+0d08be9f26	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/zone_flow.py:164	return self.overview({"base": "zone_no_emitter"})	all zones emitter none
+16e6e001d4	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/zone_flow.py:168	return self.overview({"base": "zone_groups_refused"})	build_groups ValueError (zone_groups.py:301-335) means nothing is written
+972ca88dc5	nocode	/root/audit-r13-baseline/custom_components/heatpump_optimizer/zone_flow.py:351	return {"base": "zone_groups_refused"}, flat	instruction
+f30a2d64b1	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/assistant_flow.py:682	elif not parsed.accepted and parsed.refused:	setup catalog refusals are only unknown/unsuggestible key or invalid value (assistant.py:551-563, shape guard constant at :901)
+6c43b1a790	nocode	/root/audit-r13-baseline/custom_components/heatpump_optimizer/assistant_flow.py:683	errors[assistant.ANSWER_FIELD] = "assistant_all_refused"	instruction
+0cf042d6c7	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/zone_answers.py:101	answer.night_c is not None and answer.day_c is not None and answer.night_c > answer.day_c	night above day refused
+49a396a1b1	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/zone_flow.py:260	if len(chosen) > rooms.ROOMS_MAX:	rooms.py:41 ROOMS_MAX = 32
+36f9762660	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:2888	self._abort_if_unique_id_configured()	abort only when an entry already holds this unique id (also config_flow.py:554)
+6a084d6628	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:3433	return self.async_abort(reason="reauth_successful")	reload awaited on the line before (config_flow.py:3432)
+9dfc3cd2a7	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:3027	return self.async_abort(reason="reconfigure_successful")	reload awaited on the line before (config_flow.py:3026)
+af892303db	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:573	f"No Heat Pump Optimizer config entry has the id "	entry missing or wrong domain
+a5a8b597ef	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:579	if entry.state is not ConfigEntryState.LOADED:	entry not LOADED
+2df6ca0bdd	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:595	No loaded Heat Pump Optimizer config entry matched this call	no target and no loaded entries
+2ce6fb7cf5	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:819	targets, "set_thermal_params_no_hot_water",	presence keys on entry without hot water refused; advice text is instruction
+4afd137016	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:878	if float(minimum) > ceiling:	ceiling = setpoint - DHW_MIN_TEMP_SETPOINT_MARGIN (const.py:1563 = 5.0)
+0efc86292c	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:792	if two_zone_from_config(coord.effective_config):	house field on two-zone install refused
+0741906950	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:1856	_F("thermal_model_zones", CONF_UPPER_FLOOR_HEAT_LOSS	Two-zone model page (config_flow.py:1531) has upper and lower heat loss (:1856-1857); action takes both masses (services.py:534)
+2fa138a9d5	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:764	if not two_zone_from_config({**coord.effective_config, **asked}):	zone field on one-zone install refused
+9195fa7358	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:1853	_F("thermal_model_zones", CONF_TWO_ZONE_MODE	page carries the two-zone switch; house fields are SINGLE_ZONE_HOUSE_FIELDS (entry_config.py:720)
+6b07a10182	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:977	if hass.states.get(raw) is None:	missing state refused
+4ff82205d9	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:1021	if unique_id in taken:	two entries same unique id gives duplicate refusal
+d92061e768	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:1033	for entry, options, identity in writes:	all entries judged before any write; refusal writes nothing
+685fb64a82	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:986	if domain not in domains:	domain check against ASSIGNABLE_KEYS
+9e7407ab61	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:946	if shared({**stored, key: entity_id}) - shared(stored):	entity shared with another slot refused
+b0e695e922	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/process_plant.py:204	return not p.dhw_enabled or p.one_store	refused without separate tank (dhw off or one store)
+a60c18bf9e	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:1047	and layout != valve_store.PLUMBING_LAYOUT:	plumbing answer refused off two_tank_4way layout
+89f7d47563	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:1080	translation_placeholders={"layout": words[0], "requirement": words[1]},	requirement texts (topology.py:801-823) match topology_layout_valid (const.py:490-497)
+526475de2c	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/dhw_schedule.py:178	reason="invalid_time", token=token	time token fails _TIME_RE
+798ebe7230	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/dhw_schedule.py:182	if minute >= 60:	minutes 60 or more
+7ce190c440	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/dhw_schedule.py:190	reason="invalid_hour", token=token	hour over 24 (24:00 exact allowed) via if hour > 23
+e603e03475	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/dhw_schedule.py:264	reason="selector_without_range",	pending day selector with no range
+018216772f	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/dhw_schedule.py:307	if "-" not in chunk:	no dash in chunk
+04c222bc9c	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/dhw_schedule.py:323	reason="empty_range",	raised only when start equals end, so the message is true whenever shown; 00:00-00:00 is a full day and shows no message (dhw_schedule.py:319)
+2792a3ea3f	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/comfort_band.py:336	if minimum > target:	min above target
+e73e87000a	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:1217	if (v.field, v.code) not in already	"in total" is false on set_thermal_parameters: count covers only violations this call introduces, stored ones excluded (services.py:1214-1223, comfort_band.py:392)
+d3f890fda3	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/comfort_band.py:346	if target > maximum:	max below target
+427bbf437b	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/comfort_band.py:238	if night > day:	night above day
+775c0708e5	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/comfort_band.py:283	night < night_limit <= COMFORT_TEMP_NIGHT_SELECTOR_MAX:	night below night_limit = min - night offset
+3bc71ad0b4	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/comfort_band.py:250	if start >= end:	day start at or after end
+4e06aee888	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/comfort_band.py:272	if (night_limit is not None and day < minimum) or day > maximum:	every case that raises it has day outside the band
+85fa2680e6	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/comfort_band.py:293	elif night > maximum:	night above max flagged; night below min is a different finding (night_below_limit at :283)
+cc6030b717	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:1328	parsed = dt_util.parse_datetime(raw_expires)	unparseable gives invalid_expires_at
+b07564a441	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:1355	if data.get("dhw_slots"):	non-empty dhw_slots and no hot water refused
+0d78e776f1	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:640	if not away_mode.clears_return_time(raw) and away_mode.parse_return_time(raw) is None:	neither cleared nor parsed refused
+3d9f3f0372	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:661	if length is None or boost.length_refused(length):	outside boost bounds; bounds in boost.BOOST_MIN/MAX
+94cd62e3e1	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:719	if (channel == boost.CHANNEL_ALL) != block:	channel all without block reaches boost_all_needs_block
+146211b2a5	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:677	if block and channel != boost.CHANNEL_ALL and not any(	single-channel block with duration or extend refused
+135f78971f	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:724	if active and channel == boost.CHANNEL_DHW:	DHW boost without tank refused
+ff1a667c3e	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/manual_plan.py:128	if not isinstance(raw, (list, tuple)):	non-list refused; None passes (manual_plan.py:124)
+bbd2b7b9c6	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/manual_plan.py:139	reason="invalid_slot", slot=repr(item),	slot item not object with start and end
+c5a0412dd1	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/manual_plan.py:104	f"expected an ISO 8601 datetime, got {value!r}",	datetime parse failure; en text differs from raise text
+4e8a1b9680	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/manual_plan.py:143	if end <= start:	end at or before start refused
+e2a62606d1	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/manual_plan.py:152	if next_start < prev_end:	overlap of sorted slots refused
+a24bd3cab8	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/manual_plan.py:396	if _instant(expires_ref) <= _instant(now):	expiry at or before now refused
+daff2735f3	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/manual_plan.py:420	if _slots and _instant(_slots[-1][0]) > _instant(cap):	cap is now plus MANUAL_PLAN_WINDOW_HOURS (manual_plan.py:407)
+7b6f218d67	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:1259	return int(np.sum(self.price_known)) >= 4	at least four published steps
+aa42d78a7a	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:1130	if not all([await store.async_read_landed() for store in	both refusals return before any write (coordinator.py:1114-1115); unread store logged by name (store.py:526)
+b5bc33c2f6	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:548	log_held(coord, "solve_failure", True, "Optimization failed: %s", err, exc_info=err)	solve exception is logged with traceback; reason set at solve_pipeline.py:138
+09b00d9eab	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:4513	solve_gate.gate_for(self).reason = "sign_in_refused" if auth else "no_prices"	auth failure gives sign_in_refused and starts reauth
+de00350b2d	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:8189	_raise_update_failed("update_failed", f"Error updating data; technical detail: {err}"	failed refresh raises UpdateFailed, logged by HA coordinator; price failures logged by the outage latch (coordinator.py:4507)
+122309b553	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:8037	return {"error": "no_plan", "rate_limited": False}	no result yet
+7afe787754	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:8044	if not horizon.has_min_prices():	fewer than 4 price_known steps
+ecfd0c5e4f	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/wood_fuel.py:373	if liters is None or liters <= 0.0 or start is None or end is None:	with hours > 0 (wood_fuel.py:379) and list check (:418) matches the text
+f7d8797f2c	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/wood_fuel.py:194	or not 10.0 <= eff <= 95.0	efficiency outside 10-95 gives not ready
+79952610d6	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:1469	f"The interval diagnosis could not run for {entry_ids}",	diagnosis worker raised
+6ba875344d	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/button.py:147	if refused == sysid.ARM_REFUSED_DISABLED:	option off; label strings.json:1686 matches
+4fcbcb4baa	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/sysid.py:2856	if ident.active:	experiment active
+f2784ab372	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/sysid.py:1497	return None, ArmCause("sweep_no_flow")	no probe flow set-point
+6a0461d1fa	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/sysid.py:2826	for kw in sweep_levels_kw(plant.min_electrical_power, plant.max_electrical_power)	fewer than two distinct running levels on the min-max band gives sweep_narrow (sysid.py:1498)
+bca3add222	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/sysid.py:693	return False, ArmCause("slab_unconfigured")	room mass or slab mass/transfer not set
+ba738f08ef	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/sysid.py:1479	return (None, ArmCause("cannot_arm"))	stored probe kind with no probe
+da2acb8f72	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/sysid.py:1485	if learner_samples >= cfg.converged_samples:	converged plus no probe flow
+711a2928c8	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/sysid.py:1490	return ArmCause("fit_recent", fit_days=	fit ran within min_days_between_runs; no probe flow
+1216768c4e	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/sysid.py:1427	return ArmCause("probe_recent", probe_days=	probe ran within minimum wait
+728e042500	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/sysid.py:1470	return None, ArmCause(f"{why.key}_{waits.key}"	fit and probe both waiting

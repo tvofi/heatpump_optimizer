@@ -77,6 +77,47 @@ def quick_setup_device_page():
     r = asyncio.run(go())
     out('prefill_page_opened_without_any_device', int(r.get('step_id') == 'device_prefill'))
 
+def _coord(**cfg):
+    from harness import FakeEntry, FakeHass
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
+    return HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={'tibber_token': 'x', 'weather_entity': 'weather.home', **cfg}))
+
+@probe
+def headroom():
+    """charge_ev blueprint: 'minus the current house draw'; 'enable a capacity tariff, and it reports'."""
+    from datetime import date
+    m = date.today().month; off = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][(m + 5) % 12]
+    c = _coord(peak_tariff_enabled=True, peak_tariff_months=off); out('headroom_available_tariff_on_off_season', int(c._power_headroom()['available']))
+    c = _coord(peak_tariff_enabled=True); out('headroom_available_tariff_on_in_season', int(c._power_headroom()['available']))
+    c = _coord(main_fuse_amperes=20); c._measured_power = 2.0; c._measured_house_power = None
+    a = c._power_headroom(); c._measured_house_power = 9.0; b = c._power_headroom()
+    print('note', a['baseline_source'], '|', b['baseline_source'])
+    out('headroom_without_house_meter', a['headroom_kw'], 'kW'); out('headroom_with_house_meter_9kW', b['headroom_kw'], 'kW')
+
+@probe
+def notification_texts():
+    """notifications blueprint, rendered with payloads of production's notifier."""
+    import jinja2, yaml
+    from datetime import datetime
+    from heatpump_optimizer import notifier as N
+    class L(yaml.SafeLoader): pass
+    L.add_constructor('!input', lambda l, n: 'INPUT:' + n.value)
+    doc = yaml.load(open('blueprints/automation/notifications.yaml'), L)
+    env = jinja2.Environment(); env.globals['as_timestamp'] = lambda v: datetime.fromisoformat(v).timestamp()
+    env.filters['timestamp_custom'] = lambda v, f: datetime.fromtimestamp(v).strftime(f)
+    msg = {c['alias']: c['sequence'][0]['data']['message'] for a in doc['action'] for c in a.get('choose', [])}
+    with mock.patch.object(N, 'saving_includes_wood', lambda d: True):
+        def receipt(**row):
+            d = {'currency': 'SEK', 'insight': {'monthly_report': {'month': '2026-12', 'total_sek': 900.0}}, 'savings_months': [{'month': '2026-12', **row}]}
+            return env.from_string(msg['Monthly receipt']).render(data=N._monthly_receipt(d)['receipt'].data)
+        bad = receipt(savings_sek=None, savings_pct=None, saving_wood_cost='not_counted'); good = receipt(savings_sek=120.0, savings_pct=12.0, saving_wood_cost='estimated')
+    print('note', bad)
+    out('receipt_names_a_saving_it_did_not_state', int('less than' not in bad and 'The saving includes' in bad)); out('receipt_names_a_saving_control', int('less than' not in good and 'The saving' in good))
+    occ = N._comfort({'min_temperature': 19.0, 'mode': 'auto', 'horizon': {'t': ['2027-01-12T03:00:00'], 'room': [18.7], 'space_reason': ['idle_coasting']}})
+    text = env.from_string(msg['Comfort at risk']).render(data=occ['comfort'].data); print('note', ' '.join(text.split()))
+    out('alert_below_minimum_and_above_floor', int('below your' in text and 'above the floor' in text))
+    out('notifications_blueprint_entry_id_filters', str(doc).count('entry_id') - doc['blueprint']['description'].count('entry_id'))
+
 if __name__ == '__main__':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     for n in sys.argv[1:] or list(P):
