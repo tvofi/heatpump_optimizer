@@ -3866,8 +3866,6 @@ _ad_admin = {
     "debug_collect": "handle_debug_collect",  # entry option on start, bundle on stop
     "reset_heat_loss_learners": "handle_reset_heat_loss",  # learned state
     "restore_learned_snapshot": "handle_restore_snapshot",  # learned state
-    "export_tuning_brief": "handle_export_tuning_brief",  # redacted tuning brief (SupportsResponse.ONLY)
-    "suggest_settings": "handle_suggest_settings",  # assistant validation/staging (SupportsResponse.ONLY)
 }
 _ad_read_only = {
     "simulate_plan": "handle_simulate_plan",
@@ -3967,8 +3965,6 @@ def _ad_payloads(entry_id: str) -> dict[str, dict]:
         "debug_collect": {"entry_id": entry_id, "action": "status"},
         "reset_heat_loss_learners": {"entry_id": entry_id},
         "restore_learned_snapshot": {"entry_id": entry_id},
-        "export_tuning_brief": {"entry_id": entry_id},
-        "suggest_settings": {"entry_id": entry_id, "answer": '{"format":"hpo-suggest/1","items":[]}'},
         "factory_reset": {"entry_id": entry_id, "scope": "learners"},
     }
 
@@ -4071,13 +4067,13 @@ def _ad_registry_census() -> None:
         if getattr(handler, "func", None) is _ad_ha_service._async_admin_handler
     }
     R.check(
-        "the admin gate wraps the eight write actions and two assistant actions",
+        "the admin gate wraps the eight write actions",
         gated == set(_ad_admin),
         f"gated {sorted(gated)}",
     )
     R.check(
-        "every other registered action is plain (registered: eighteen)",
-        set(registered) - gated == set(registered) - set(_ad_admin) and len(registered) == 18,
+        "every other registered action is plain (registered: sixteen)",
+        set(registered) - gated == set(registered) - set(_ad_admin) and len(registered) == 16,
         f"plain {sorted(set(registered) - gated)}",
     )
     responses = {
@@ -4086,11 +4082,7 @@ def _ad_registry_census() -> None:
     R.check(
         "each admin action keeps its response mode through the helper",
         responses == {
-            name: (
-                "none"
-                if name == "set_thermal_parameters"
-                else ("only" if name in ("export_tuning_brief", "suggest_settings") else "optional")
-            )
+            name: "none" if name == "set_thermal_parameters" else "optional"
             for name in _ad_admin
         },
         str(responses),
@@ -6221,7 +6213,7 @@ _CP_FINER = {"wi-temp", "wi-dhw-min", "wi-quiet-frac"}
 _CP_DEFAULT = {"manual_plan_window_hours": _cp_const.MANUAL_PLAN_WINDOW_HOURS,
                "dhw_min_temperature_max": _cp_const.DEFAULT_DHW_MIN_TEMP, "currency": _cp_currency.FALLBACK_CURRENCY}
 #: Attributes Home Assistant writes, and the one unit the card assumes for a reading that states none.
-_CP_HA = {"device_class", "friendly_name", "options", "restored", "supported_features", "unit_of_measurement"}
+_CP_HA = {"device_class", "friendly_name", "options", "restored", "unit_of_measurement"}
 _CP_HA_DEFAULT = {"unit_of_measurement": "°C"}
 #: Read by the card and published by nobody: the reason and the group that owns it.
 #: An entry fails once its name is published, or once the card stops reading it.
@@ -14259,33 +14251,14 @@ for _ze_cfg in (_ze_base, {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_held}):
 R.check("the all-settings text lists the two-zone mode only while no groups are stored",
         _ze_listed == [True, False], str(_ze_listed))
 
-# An assistant's list, through the save table's row.
-_ze_errors, _ze_saved = _ze_aio.run(_ze_cf._SAVES[_ze_c.CONF_ZONE_GROUPS](
-    None, "zone_groups", {_ze_c.CONF_ZONE_GROUPS: [{"label": "A", "rooms": [1], "area_m2": 20}]}, _ze_base))
-_ze_refused = _ze_aio.run(_ze_cf._SAVES[_ze_c.CONF_ZONE_GROUPS](
-    None, "zone_groups", {_ze_c.CONF_ZONE_GROUPS: []}, _ze_base))[0]
-R.check("an assistant's zones are saved as groups, and an empty list is refused",
-        _ze_errors == {} and _ze_saved[_ze_c.CONF_ZONE_GROUPS][0]["rooms"] == [_ZE_ROOMS[0]]
-        and _ze_refused == {"base": "zone_groups_refused"}, str((_ze_errors, _ze_saved, _ze_refused)))
-
-
 # Night above day, a refused stored list, and stored numbers off any grid.
 _ze_o, _ze_e = _ze_options(_ze_base)
 _ze_run(_ze_o, "zone_groups")
 _ze_hot = _ze_add(_ze_o, {**_ZE_BED, _ze_zf.FIELD_NIGHT: _ZE_BED[_ze_zf.FIELD_DAY] + 1.0})
 _ze_even = _ze_run(_ze_o, "zone_group", {**_ZE_BED, _ze_zf.FIELD_NIGHT: _ZE_BED[_ze_zf.FIELD_DAY]})
-_ze_night = [{"label": "A", "area_m2": 20, "day_c": 19, "night_c": 20}]
-try:
-    _ze_za.suggested_answers(_ze_night, _ze_base)
-    _ze_said = ""
-except ValueError as err:
-    _ze_said = str(err)
-_ze_row = _ze_aio.run(_ze_cf._SAVES[_ze_c.CONF_ZONE_GROUPS](
-    None, "zone_groups", {_ze_c.CONF_ZONE_GROUPS: _ze_night}, _ze_base))[0]
-R.check("night above day is refused by the form and the assistant; night equal to day is taken",
-        _ze_hot["errors"] == {_ze_zf.FIELD_NIGHT: "zone_night_above_day"} and _ze_even["step_id"] == "zone_groups"
-        and "night above day" in _ze_said and _ze_row == {"base": "zone_groups_refused"},
-        str((_ze_hot.get("errors"), _ze_said, _ze_row)))
+R.check("night above day is refused by the form; night equal to day is taken",
+        _ze_hot["errors"] == {_ze_zf.FIELD_NIGHT: "zone_night_above_day"} and _ze_even["step_id"] == "zone_groups",
+        str(_ze_hot.get("errors")))
 
 _ze_o, _ze_e = _ze_options({**_ze_base, _ze_c.CONF_ZONE_GROUPS: [{"group_id": "x"}]})
 _ze_list = _ze_run(_ze_o, "zone_groups")
@@ -14648,17 +14621,6 @@ R.check("in a house with zones every layout of the card's catalog has a drawing 
 
 
 # The editor's edges, each a behaviour a changed line would alter.
-from heatpump_optimizer import assistant as _ze_as, assistant_flow as _ze_af  # noqa: E402
-
-
-def _ze_refusal(value, config=_ze_base):
-    try:
-        _ze_za.suggested_answers(value, config)
-    except ValueError as err:
-        return str(err)
-    return ""
-
-
 def _ze_field(shown, key):
     return next(((m, w) for m, w in shown["data_schema"].schema.items() if str(m) == key), (None, None))
 
@@ -14671,27 +14633,7 @@ def _ze_build(answers, config):
     return _ze_za.build_groups(answers, config, _ZeTP.from_config(config))
 
 
-_ze_one_zone = [{"label": "A", "area_m2": 20}]
-R.check("the assistant's zones: each refusal names what is wrong",
-        ["rooms is not a list" in _ze_refusal([{**_ze_one_zone[0], "rooms": "1"}]),
-         "emitter is none of" in _ze_refusal([{**_ze_one_zone[0], "emitter": "steam"}]),
-         "label is not a name" in _ze_refusal([{"label": 7, "area_m2": 20}]),
-         "label is not a name" in _ze_refusal([{"label": "a\nb", "area_m2": 20}]),
-         "label is not a name" in _ze_refusal([{"label": "x" * 41, "area_m2": 20}]),
-         "label needed" in _ze_refusal([{"label": " ", "area_m2": 20}]),
-         "night needs day" in _ze_refusal([{**_ze_one_zone[0], "night_c": 18}])] == [True] * 7)
 _ze_stored_two = {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_held}
-R.check("the assistant's zones: a kept zone named twice is refused, and zone 1 is the first stored one",
-        "named twice" in _ze_refusal([{"zone": 1, "area_m2": 20}, {"zone": 1, "label": "B", "area_m2": 20}], _ze_stored_two)
-        and _ze_za.suggested_answers([{"zone": 1, "area_m2": 20}], _ze_stored_two)[0].label == "Kitchen")
-_ze_whole = {"label": "x" * 40, "rooms": [1], "emitter": "slab", "area_m2": 1000, "loss_factor": 5.0, "day_c": 28,
-             "night_c": 5}
-R.check("the assistant's zones: a 40-character name and figures on both bounds are taken",
-        _ze_refusal([_ze_whole]) == "" and _ze_refusal([{"label": "A", "area_m2": 1, "loss_factor": 0.1}]) == "")
-_ze_eight = {"zone": 1, "label": "A", "rooms": [1], "emitter": "slab", "area_m2": 20, "loss_factor": 1.0, "day_c": 20,
-             "night_c": 19}
-R.check("the assistant's zones: a zone carrying every key it may is accepted",
-        len(_ze_eight) == 8 and _ze_refusal([_ze_eight], _ze_stored_two) == "")
 _ze_both = _ze_za.ZoneAnswer("A", rooms=(_ZE_ROOMS[0],))
 try:
     _ze_build([_ze_both, _ze_both._replace(label="B")], _ze_base)
@@ -14809,32 +14751,12 @@ _ze_run(_ze_w, "zone_groups", {_ze_c.CONF_ROOM_TEMPERATURE_ENTITIES: _ZE_ROOMS[1
 R.check("a room removed in the wizard leaves the zone that held it",
         vars(_ze_w)["_zone_editor"].draft[0].rooms == (), str(vars(_ze_w)["_zone_editor"].draft))
 
-# The assistant's side.
-_ze_told = _ze_as.describe_zones([{"area_m2": 20}, {"area_m2": 10}])
-R.check("the review names unnamed zones from 1", _ze_told.startswith("zone 1,") and "; zone 2," in _ze_told, _ze_told)
-_ze_made = _ze_as.suggest_structure(k for k in ("a", _ze_c.CONF_ZONE_GROUPS))
-_ze_fields = _ze_made["items"]["selector"]["object"]["fields"]
-R.check("the structured reply's keys survive a one-shot iterable",
-        _ze_fields["key"]["selector"]["select"]["options"] == ["a", _ze_c.CONF_ZONE_GROUPS] and "value_zones" in _ze_fields)
-_ze_item = {"key": _ze_c.CONF_ZONE_GROUPS, "value_zones": ["junk"], "reason": "r"}
-R.check("a structured zone that is no object is passed on for the validator to refuse",
-        _ze_as._item_from_structured(_ze_item)["value"] == ["junk"])
-_ze_same = _ze_as.stored_value(_ze_c.CONF_ZONE_GROUPS, _ze_stored_two)
-_ze_catalog = _ze_as.with_zones(_ze_as.CatalogSnapshot({}, frozenset(), frozenset(), {}), _ze_stored_two)
-_ze_left = _ze_af._revalidate_items(
-    [_ze_as.AcceptedSuggestion(_ze_c.CONF_ZONE_GROUPS, _ze_same, "r", "zone_groups")], [], _ze_catalog,
-    _ze_stored_two, lambda a, b: a == b)[0]
-R.check("a staged zone list equal to the stored zones is no change on review", _ze_left == (), str(_ze_left))
 _ze_wide_house = {
     **_ze_base, _ze_c.CONF_MIN_TEMP: 18.0, _ze_c.CONF_COMFORT_TEMP_NIGHT: 20.0,
     _ze_c.CONF_COMFORT_TEMP_DAY: 21.0, _ze_c.CONF_MAX_TEMP: 24.0}
 _ze_wide = _ze_bands({**_ze_wide_house, _ze_c.CONF_ZONE_GROUPS: _ze_build([_ze_za.ZoneAnswer("A", day_c=19.0, night_c=17.0)], _ze_wide_house)})[0]
 R.check("a zone's band is the house's own margins around its targets",
         _ze_wide[:2] == (15.0, 22.0), str(_ze_wide))
-R.check("the assistant may propose as many zones as the list holds",
-        _ze_refusal([{"label": f"Z{n}", "area_m2": 20} for n in range(32)]) == "")
-R.check("a structured zones value that is no list is passed on as it is",
-        _ze_as._item_from_structured({"key": "k", "value_zones": "ab"})["value"] == "ab")
 
 
 import heatpump_optimizer.entry_config as _ze_ec  # noqa: E402
@@ -15658,10 +15580,10 @@ R.check("parted and simulate_nzone handle empty batch or empty horizon cleanly",
 
 
 
-R.section("R12-OWNER-COMBI-LAYERED: combi repair flow, topology and assistant")
+R.section("R12-OWNER-COMBI-LAYERED: combi repair flow and topology")
 import asyncio as _cls_aio  # noqa: E402
 from unittest import mock as _cls_mock  # noqa: E402
-from heatpump_optimizer import assistant as _cls_asst, const as _cls_c, repairs as _cls_rep  # noqa: E402
+from heatpump_optimizer import const as _cls_c, repairs as _cls_rep  # noqa: E402
 from heatpump_optimizer import thermal_model as _cls_tm, topology as _cls_topo  # noqa: E402
 
 _cls_active_cfg = {
@@ -15679,13 +15601,10 @@ _cls_active_cfg = {
 }
 _cls_mig = _cls_tm.store_as_two_tanks(_cls_active_cfg)
 _cls_desc = _cls_topo.describe_setup({**_cls_mig, "buffer_tank_temp_entity": "sensor.buf"}, "en")
-_cls_rg = _cls_asst.build_row_gates()["combi_dhw_effectiveness"]
 R.check(
-    "topology.describe_setup, _combi_store_probed and assistant row gate read combi_store / one_store (F4e)",
+    "topology.describe_setup and _combi_store_probed read combi_store / one_store (F4e)",
     _cls_desc["dhw_source"] == "combi"
-    and _cls_topo._combi_store_probed({**_cls_mig, "buffer_tank_temp_entity": "sensor.buf"}) is True
-    and _cls_rg(_cls_mig) is True and _cls_rg({}) is False
-    and _cls_c.COMBI_STORE_SEPARATE in _cls_asst._FALLBACK_SELECT_OPTIONS[_cls_c.CONF_COMBI_STORE],
+    and _cls_topo._combi_store_probed({**_cls_mig, "buffer_tank_temp_entity": "sensor.buf"}) is True,
     f"src={_cls_desc['dhw_source']} probed={_cls_topo._combi_store_probed({**_cls_mig, 'buffer_tank_temp_entity': 'sensor.buf'})}",
 )
 
