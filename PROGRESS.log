@@ -94,3 +94,4 @@
 1798845522 CKPT B2 was closed by the same change (fe237d1d): the ceiling is a plain number, judged once; a check repeats the states between solve and ask, red at 0c8e99a8 and green at 07c60a7d93 snapshot d2a9009ae407
 1798845527 HB waits for done-pin
 1798845584 HB waits for done-late
+1798845777 HB alive
