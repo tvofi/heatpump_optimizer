@@ -50,10 +50,10 @@
   "provisional": true,
   "report_dir": "dev/audit/rounds/round13/D9/s1",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group tank --jobs 1 | tee /root/rerun-D9-1/out/D9-s1-02.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group tank --jobs 1 | tee $HOME/rerun-D9-1/out/D9-s1-02.main.log",
    "metric": "tank.l35.cpu_pi_s_at_F5",
    "tolerance": "\u00b125 %; n_sub=9 and grads=925 exact",
-   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture synthetic --heat --set 'mixing_valve_mode=\"manual\"' --set buffer_tank_volume=500.0 | tee /root/rerun-D9-1/out/D9-s1-02.null.log"
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture synthetic --heat --set 'mixing_valve_mode=\"manual\"' --set buffer_tank_volume=500.0 | tee $HOME/rerun-D9-1/out/D9-s1-02.null.log"
   }
  },
  {
@@ -100,7 +100,7 @@
   "provisional": true,
   "report_dir": "dev/audit/rounds/round13/D9/s1",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group coil --jobs 1 | tee /root/rerun-D9-1/out/D9-s1-03.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group coil --jobs 1 | tee $HOME/rerun-D9-1/out/D9-s1-03.main.log",
    "metric": "coil.wood_coil_start_stop.cpu_pi_s_at_F5",
    "tolerance": "\u00b125 %; grads=3045 and runs=91 exact"
   }
@@ -154,10 +154,10 @@
   "provisional": true,
   "report_dir": "dev/audit/rounds/round13/D9/s1",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16 | tee /root/rerun-D9-1/out/D9-s1-04.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16 | tee $HOME/rerun-D9-1/out/D9-s1-04.main.log",
    "metric": "solver_cpu_per_cycle_max_pi_s_at_F5",
    "tolerance": "\u00b120 %; optimize_per_cycle_max=2 exact",
-   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16 --set price_tiles_enabled=false | tee /root/rerun-D9-1/out/D9-s1-04.perturb.log"
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16 --set price_tiles_enabled=false | tee $HOME/rerun-D9-1/out/D9-s1-04.perturb.log"
   }
  }
 ]

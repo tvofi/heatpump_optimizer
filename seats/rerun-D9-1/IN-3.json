@@ -41,10 +41,10 @@
   "class_guess": "new",
   "report_dir": "dev/audit/rounds/round13/D9/s2-twin",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_payload.py --mode full --months 24 --rooms 32 --stale-inputs | tee /root/rerun-D9-1/out/D9-s2-71.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_payload.py --mode full --months 24 --rooms 32 --stale-inputs | tee $HOME/rerun-D9-1/out/D9-s2-71.main.log",
    "metric": "rec_attrs_compact",
    "tolerance": "exact",
-   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_payload.py --mode full --months 24 --rooms 32 --stale-inputs --exclude-savings-months | tee /root/rerun-D9-1/out/D9-s2-71.perturb.log"
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_payload.py --mode full --months 24 --rooms 32 --stale-inputs --exclude-savings-months | tee $HOME/rerun-D9-1/out/D9-s2-71.perturb.log"
   }
  },
  {
@@ -96,10 +96,10 @@
   "class_guess": "new",
   "report_dir": "dev/audit/rounds/round13/D9/s2-twin",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_rss.py --mode coord --fixture owner --cycles 2 | tee /root/rerun-D9-1/out/D9-s2-72.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_rss.py --mode coord --fixture owner --cycles 2 | tee $HOME/rerun-D9-1/out/D9-s2-72.main.log",
    "metric": "ru_maxrss_mib",
    "tolerance": "provisional (\u00b15 MiB across Python/OpenBLAS versions)",
-   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_rss.py --mode coord --fixture owner --no-solve --cycles 2 | tee /root/rerun-D9-1/out/D9-s2-72.perturb.log"
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_rss.py --mode coord --fixture owner --no-solve --cycles 2 | tee $HOME/rerun-D9-1/out/D9-s2-72.perturb.log"
   }
  }
 ]

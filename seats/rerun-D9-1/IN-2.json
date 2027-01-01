@@ -47,10 +47,10 @@
   "class_guess": "P10",
   "report_dir": "dev/audit/rounds/round13/D9/s1-twin",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/gil_hold.py --repeats 2 --only winter_single_dhw,winter_two_zone_dhw,wood_coil,dhw_build_store_program,whatif_reference_days,two_zone_dhw_48h | tee /root/rerun-D9-1/out/D9-s1-74.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/gil_hold.py --repeats 2 --only winter_single_dhw,winter_two_zone_dhw,wood_coil,dhw_build_store_program,whatif_reference_days,two_zone_dhw_48h | tee $HOME/rerun-D9-1/out/D9-s1-74.main.log",
    "metric": "baseline_worst_max_gap_ms",
    "tolerance": "\u00b125 % wall gap (load/scheduler sensitive)",
-   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb null_humidity | tee /root/rerun-D9-1/out/D9-s1-74.null.log"
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb null_humidity | tee $HOME/rerun-D9-1/out/D9-s1-74.null.log"
   }
  },
  {
@@ -102,11 +102,11 @@
   "class_guess": "N-solve-recompute",
   "report_dir": "dev/audit/rounds/round13/D9/s1-twin",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb scale_10x | tee /root/rerun-D9-1/out/D9-s1-75.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb scale_10x | tee $HOME/rerun-D9-1/out/D9-s1-75.main.log",
    "metric": "loop_thread_ms",
    "tolerance": "\u00b110 % CPU, exact call/iteration counts",
-   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py | tee /root/rerun-D9-1/out/D9-s1-75.perturb.log",
-   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb null_empty | tee /root/rerun-D9-1/out/D9-s1-75.null.log"
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py | tee $HOME/rerun-D9-1/out/D9-s1-75.perturb.log",
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb null_empty | tee $HOME/rerun-D9-1/out/D9-s1-75.null.log"
   }
  },
  {
@@ -155,11 +155,11 @@
   "class_guess": "N-solve-recompute",
   "report_dir": "dev/audit/rounds/round13/D9/s1-twin",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only winter_single_dhw,horizon_48h | tee /root/rerun-D9-1/out/D9-s1-76.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only winter_single_dhw,horizon_48h | tee $HOME/rerun-D9-1/out/D9-s1-76.main.log",
    "metric": "max_dhw_build_total_cpu_ms",
    "tolerance": "exact count",
-   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only winter_single_dhw | tee /root/rerun-D9-1/out/D9-s1-76.perturb.log",
-   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only horizon_6h | tee /root/rerun-D9-1/out/D9-s1-76.null.log"
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only winter_single_dhw | tee $HOME/rerun-D9-1/out/D9-s1-76.perturb.log",
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only horizon_6h | tee $HOME/rerun-D9-1/out/D9-s1-76.null.log"
   }
  },
  {
@@ -210,11 +210,11 @@
   "class_guess": "N-solve-recompute",
   "report_dir": "dev/audit/rounds/round13/D9/s1-twin",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_35l | tee /root/rerun-D9-1/out/D9-s1-77.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_35l | tee $HOME/rerun-D9-1/out/D9-s1-77.main.log",
    "metric": "max_opt_pi_s",
    "tolerance": "\u00b110 % host CPU, exact msm/lbfgsb/cap_repair_solves/valved_calls counts",
-   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py | tee /root/rerun-D9-1/out/D9-s1-77.perturb.log",
-   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_cold | tee /root/rerun-D9-1/out/D9-s1-77.null.log"
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py | tee $HOME/rerun-D9-1/out/D9-s1-77.perturb.log",
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_cold | tee $HOME/rerun-D9-1/out/D9-s1-77.null.log"
   }
  }
 ]

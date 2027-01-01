@@ -46,7 +46,7 @@
   "provisional": true,
   "report_dir": "dev/audit/rounds/round13/D9/s1",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/prefill_flow.py | tee /root/rerun-D9-1/out/D9-s1-01.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/prefill_flow.py | tee $HOME/rerun-D9-1/out/D9-s1-01.main.log",
    "metric": "n2000_t10.loop_hold_pi_ms_at_F5",
    "tolerance": "\u00b145 % (330, 356 and 208 ms host in three runs); calls exact"
   }
@@ -102,10 +102,10 @@
   "provisional": true,
   "report_dir": "dev/audit/rounds/round13/D9/s1",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group tank --jobs 1 | tee /root/rerun-D9-1/out/D9-s1-02.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group tank --jobs 1 | tee $HOME/rerun-D9-1/out/D9-s1-02.main.log",
    "metric": "tank.l35.cpu_pi_s_at_F5",
    "tolerance": "\u00b125 %; n_sub=9 and grads=925 exact",
-   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture synthetic --heat --set 'mixing_valve_mode=\"manual\"' --set buffer_tank_volume=500.0 | tee /root/rerun-D9-1/out/D9-s1-02.null.log"
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture synthetic --heat --set 'mixing_valve_mode=\"manual\"' --set buffer_tank_volume=500.0 | tee $HOME/rerun-D9-1/out/D9-s1-02.null.log"
   }
  },
  {
@@ -152,7 +152,7 @@
   "provisional": true,
   "report_dir": "dev/audit/rounds/round13/D9/s1",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group coil --jobs 1 | tee /root/rerun-D9-1/out/D9-s1-03.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group coil --jobs 1 | tee $HOME/rerun-D9-1/out/D9-s1-03.main.log",
    "metric": "coil.wood_coil_start_stop.cpu_pi_s_at_F5",
    "tolerance": "\u00b125 %; grads=3045 and runs=91 exact"
   }
@@ -206,10 +206,10 @@
   "provisional": true,
   "report_dir": "dev/audit/rounds/round13/D9/s1",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16 | tee /root/rerun-D9-1/out/D9-s1-04.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16 | tee $HOME/rerun-D9-1/out/D9-s1-04.main.log",
    "metric": "solver_cpu_per_cycle_max_pi_s_at_F5",
    "tolerance": "\u00b120 %; optimize_per_cycle_max=2 exact",
-   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16 --set price_tiles_enabled=false | tee /root/rerun-D9-1/out/D9-s1-04.perturb.log"
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16 --set price_tiles_enabled=false | tee $HOME/rerun-D9-1/out/D9-s1-04.perturb.log"
   }
  },
  {
@@ -263,11 +263,11 @@
   "class_guess": "N-solve-recompute",
   "report_dir": "dev/audit/rounds/round13/D9/s1-twin",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py | tee /root/rerun-D9-1/out/D9-s1-71.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py | tee $HOME/rerun-D9-1/out/D9-s1-71.main.log",
    "metric": "valve_storage_small_tank_proc_ms",
    "tolerance": "\u00b110 % host CPU, exact call counts",
-   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py --perturb horizon_6h | tee /root/rerun-D9-1/out/D9-s1-71.perturb.log",
-   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py --perturb null_direct | tee /root/rerun-D9-1/out/D9-s1-71.null.log"
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py --perturb horizon_6h | tee $HOME/rerun-D9-1/out/D9-s1-71.perturb.log",
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py --perturb null_direct | tee $HOME/rerun-D9-1/out/D9-s1-71.null.log"
   }
  },
  {
@@ -316,7 +316,7 @@
   "class_guess": "N-solve-recompute",
   "report_dir": "dev/audit/rounds/round13/D9/s1-twin",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py | tee /root/rerun-D9-1/out/D9-s1-72.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py | tee $HOME/rerun-D9-1/out/D9-s1-72.main.log",
    "metric": "max_row_pi_s",
    "tolerance": "\u00b110 % host CPU, exact msm/lbfgsb counts"
   }
@@ -371,11 +371,11 @@
   "class_guess": "P10",
   "report_dir": "dev/audit/rounds/round13/D9/s1-twin",
   "judge_batch": {
-   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb entities_300 | tee /root/rerun-D9-1/out/D9-s1-73.main.log",
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb entities_300 | tee $HOME/rerun-D9-1/out/D9-s1-73.main.log",
    "metric": "max_gap_ms",
    "tolerance": "\u00b115 % wall gap, exact call counts",
-   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py | tee /root/rerun-D9-1/out/D9-s1-73.perturb.log",
-   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb null_humidity | tee /root/rerun-D9-1/out/D9-s1-73.null.log"
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py | tee $HOME/rerun-D9-1/out/D9-s1-73.perturb.log",
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb null_humidity | tee $HOME/rerun-D9-1/out/D9-s1-73.null.log"
   }
  }
 ]
