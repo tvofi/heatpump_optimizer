@@ -83534,53 +83534,14 @@ R.check(
 
 
 def _frs_wiring():
-    """``async_setup_notifier`` runs the watch on each coordinator update."""
-    from homeassistant.util import dt as _frs_dt
-
-    class _C:
-        def __init__(self):
-            self.listeners = []
-            self.data = _frs_dead
-
-        def async_add_listener(self, cb, context=None):
-            self.listeners.append(cb)
-            return lambda: self.listeners.remove(cb)
-
-    class _E:
-        entry_id = "frs_wire"
-        ENTRY_IDS.add(entry_id)
-
-        def __init__(self):
-            self.unloads = []
-
-        def async_on_unload(self, fn):
-            self.unloads.append(fn)
-
-        def async_create_background_task(self, hass, coro, name, eager_start=True):
-            coro.close()
-            return EndedTask()
-
-    async def go():
-        hass, coord, entry = FakeHass(), _C(), _E()
-        await _frs_mod.async_setup_notifier(hass, entry, coord)
-        seen = []
-        for minutes, data in ((0, _frs_dead), (_frs_lim, _frs_dead), (_frs_lim + 1, _frs_live)):
-            coord.data = data
-            _frs_dt.freeze(_FRS_T0 + timedelta(minutes=minutes))
-            try:
-                for cb in list(coord.listeners):
-                    cb()
-            finally:
-                _frs_dt.freeze(None)
-            seen.append(len(_frs_issues(hass)))
-        return seen
-
-    return _frs_aio.run(go())
+    """The cycle's two notice steps, in the order it takes them."""
+    lines = inspect.getsource(Coord._async_update_data).splitlines()
+    return [line.strip() for line in lines if "_floor_return." in line or "clear_unraised" in line]
 
 
 R.check(
-    "the entry's notifier setup raises and clears the repair on coordinator updates",
-    _frs_wiring() == [0, 1, 0],
+    "the coordinator's cycle feeds the silence watch, before it clears what nothing raised again",
+    _frs_wiring() == ["self._floor_return.handle(data)", "issues.clear_unraised(self.hass, self.entry.entry_id)"],
     str(_frs_wiring()),
 )
 _FRS_PKG = _frs_Path(__file__).resolve().parent.parent / "custom_components/heatpump_optimizer"

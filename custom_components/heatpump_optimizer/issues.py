@@ -213,7 +213,7 @@ def release(hass: Any, entry_id: str) -> None:
     standing.update(dict.fromkeys(standing, False))
 
 
-def keep(hass: Any, issue_id: str, entry_id: str) -> bool:
+def keep(hass: Any, issue_id: str, entry_id: str | None) -> bool:
     """Answer for a notice the load before left up, where the evidence takes longer than a cycle: True where one was.
 
     Its caller then clears it, on a reading that says the cause is gone; until then it stands, and the user's
