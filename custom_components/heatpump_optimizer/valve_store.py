@@ -100,8 +100,11 @@ def coupling_flux_kw(
     outlet's lead over the wood tank. It is never negative and never above
     the wood tank's ceiling. The outlet drives it and the tanks bound it: one
     step moves at most what evens them out (``C_eq (T_buf - T_wood)``,
-    ``C_eq = C_buf C_w / (C_buf + C_w)``). So the buffer never ends below the
-    wood tank. Elementwise for the batch twin."""
+    ``C_eq = C_buf C_w / (C_buf + C_w)``). So the flux alone never takes the
+    buffer below the wood tank; what the emitters draw and the tanks lose in the
+    same step comes on top and may (#5159). More pump heat carries more across,
+    so the buffer may end colder for it: the two tanks' sum never does.
+    Elementwise for the batch twin."""
     c_buf, c_w = capacities_kwh_k
     lead = charging_outlet_c(buf_c, offset_k, ceiling_c) - wood_c
     flux = phi * (pump_heat_kw / coupling_spread_k(offset_k)) * lead
