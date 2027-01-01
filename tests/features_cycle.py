@@ -2544,4 +2544,32 @@ R.check(
 )
 
 
+# An integration that repeats an unchanged state moves ``last_reported`` on the same State object, here between the plan's solve and the ask.
+async def _osb_repeated():
+    coord, jobs = _osb_coord({**_OSB_SILENT, **_osb_flag, "heat_pump_power_entity": "sensor.kw"}), []
+    _osb_died(False)(coord)
+
+    async def _keep(_hass, _optimizer, inputs):
+        jobs.append(inputs.limits.power_caps_extra)
+        raise RuntimeError("the job is the measurement")
+
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _keep), _osb_mock.patch.object(_osb_cm, "_publish_uncycled", _osb_mock.AsyncMock()), \
+            _osb_mock.patch.object(_osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+        _osb_clock.freeze(_OSB_T0 + _osb_td(seconds=40))
+        for eid in ("switch.silent", "sensor.kw"):
+            coord.hass.states.get(eid).last_reported = _OSB_T0 + _osb_td(seconds=40)
+        await coord._simulate_against({"comfort_weight": record.config.comfort_weight}, base=record)
+    return [None if caps is None else float(min(caps)) for caps in (record.inputs.limits.power_caps_extra, *jobs)]
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_repeat = _osb_aio.run(_osb_repeated())
+finally:
+    _osb_clock.freeze(None)
+R.check("a background ask keeps the plan's silent ceiling when the sensors repeat their state after the plan's solve",
+        _osb_repeat == [4.2, 4.2], repr(_osb_repeat))
+
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))
