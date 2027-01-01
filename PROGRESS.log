@@ -1,2 +1,3 @@
 1798802022 INIT r13-rerun-D9-2
 1798802038 HB alive
+1798802041 HB REPLY rerun-D9-2: seat.sh watch exits rc 0 with no output; going on
