@@ -30,3 +30,4 @@
 1798840036 HB alive
 1798840208 CKPT F1 fixed, F2 a and b fixed, late feed fixed; head d6a6c90442; gate restarts snapshot b6cf6ba4820b
 1798840228 HB waits for done-prepr
+1798840500 HB waits for done-prepr
