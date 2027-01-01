@@ -1372,22 +1372,26 @@ def _combi_store_probed(config: Mapping[str, Any]) -> bool:
     return bool(config.get(CONF_BUFFER_TANK_TEMP_ENTITY)) and ThermalParameters.from_config(config).one_store
 
 
+@dataclass(frozen=True)
+class GapTerms:
+    """What prices each missing sensor; the default prices nothing. Energy terms are a month's."""
+
+    house_kw: Sequence[float] = ()
+    hp_kw: Sequence[float] = ()
+    peak_price: float = 45.0
+    peak_window: int = 60
+    peak_count: int = 3
+    outdoor_load_kw: float = 0.0
+    outdoor_hours: float = 0.0
+    outdoor_price: float = 0.0
+    cop_true: float = 3.2
+    cop_guess: float = 2.6
+    dhw_extra_kwh: float = 0.0
+    dhw_price: float = 0.0
+
+
 def rank_sensor_gaps(
-    config: Mapping[str, Any],
-    *,
-    house_kw: Sequence[float] = (),
-    hp_kw: Sequence[float] = (),
-    peak_price: float = 45.0,
-    peak_window: int = 60,
-    peak_count: int = 3,
-    outdoor_load_kw: float = 0.0,
-    outdoor_hours: float = 0.0,
-    outdoor_price: float = 0.0,
-    cop_true: float = 3.2,
-    cop_guess: float = 2.6,
-    dhw_extra_kwh: float = 0.0,
-    dhw_price: float = 0.0,
-    language: str = "en",
+    config: Mapping[str, Any], terms: GapTerms = GapTerms(), *, language: str = "en",
 ) -> list[dict[str, Any]]:
     """Rank empty topology slots by estimated extra cost per month (#699).
 
@@ -1399,7 +1403,7 @@ def rank_sensor_gaps(
             0.0
             if config.get(CONF_HOUSE_POWER_ENTITY)
             else peak_miss_sek(
-                house_kw, hp_kw, peak_price, peak_window, count=peak_count
+                terms.house_kw, terms.hp_kw, terms.peak_price, terms.peak_window, count=terms.peak_count
             ),
         ),
         (
@@ -1407,18 +1411,18 @@ def rank_sensor_gaps(
             0.0
             if config.get(CONF_OUTDOOR_TEMP_ENTITY)
             else outdoor_cop_miss_sek(
-                outdoor_load_kw,
-                outdoor_hours,
-                outdoor_price,
-                cop_true,
-                cop_guess,
+                terms.outdoor_load_kw,
+                terms.outdoor_hours,
+                terms.outdoor_price,
+                terms.cop_true,
+                terms.cop_guess,
             ),
         ),
         (
             CONF_DHW_TEMP_ENTITY,
             0.0
             if config.get(CONF_DHW_TEMP_ENTITY) or _combi_store_probed(config)
-            else dhw_coast_miss_sek(dhw_extra_kwh, dhw_price),
+            else dhw_coast_miss_sek(terms.dhw_extra_kwh, terms.dhw_price),
         ),
     )
     asked = {key for key, _sek in rows}

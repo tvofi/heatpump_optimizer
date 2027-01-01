@@ -267,8 +267,7 @@ def _dhw_row(price_window: np.ndarray, outdoor: float, recent: float | None) -> 
 def _gap_row(data: dict, hp: list[float]) -> float:
     """The sensor-gap row as ``SensorGapAdvisorSensor`` ranks it, from ``data``."""
     rate = sensor._gap_energy_rate(data, {})
-    gaps = topology.rank_sensor_gaps({}, house_kw=[], hp_kw=hp, peak_price=45.0, peak_window=60,
-                                     peak_count=3, **sensor._gap_probe_terms({}, hp, [], rate))
+    gaps = topology.rank_sensor_gaps({}, sensor._gap_probe_terms({}, hp, [], rate, {}))
     top = [g for g in gaps if g.get("empty") and g.get("sek_per_month")]
     return float(top[0]["sek_per_month"]) if top else 0.0
 

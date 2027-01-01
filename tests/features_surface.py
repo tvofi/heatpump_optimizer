@@ -4983,8 +4983,8 @@ R.check(
     and _mp_rates["recent None, current 0.0, contract 3.0"] == 3.0,
     repr(_mp_rates),
 )
-_mp_half = _mp_sensor._gap_probe_terms({}, [0.0, 2.0], [], 1.0)["outdoor_hours"]
-_mp_full = _mp_sensor._gap_probe_terms({}, [2.0, 2.0], [], 1.0)["outdoor_hours"]
+_mp_half = _mp_sensor._gap_probe_terms({}, [0.0, 2.0], [], 1.0, {}).outdoor_hours
+_mp_full = _mp_sensor._gap_probe_terms({}, [2.0, 2.0], [], 1.0, {}).outdoor_hours
 R.check(
     "mutpin: a zero sample in the pump's power series is an idle hour of the probe's duty cycle, so "
     "half-idle reads fewer outdoor hours than always-on",

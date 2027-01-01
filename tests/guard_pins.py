@@ -43,7 +43,7 @@ from heatpump_optimizer.dhw_planner import DhwPlanner
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
 from heatpump_optimizer.price_model import PriceShapeModel
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
-from profiles import comfort_rows, one_row, plan_record
+from profiles import comfort_rows, make_sample, one_row, plan_record
 from heatpump_optimizer import arbiter_record, topology
 from heatpump_optimizer import grid_fee as grid_fee_mod
 from heatpump_optimizer import price_model as price_model_mod
@@ -7762,8 +7762,8 @@ def _topology_pins() -> dict[str, bool]:
     # The hourly house peak is 4 kW against a 2 kW heat-pump-only peak:
     # (4 - 2) kW x 90 per kW over 3 counted peaks prices 60 a month.
     priced = dict(full, sensor_gaps=topology.rank_sensor_gaps(
-        full_cfg, house_kw=[2.0, 2.0, 2.0, 10.0], hp_kw=[2.0] * 4,
-        peak_price=90.0, peak_window=60, peak_count=3))
+        full_cfg, topology.GapTerms(house_kw=[2.0, 2.0, 2.0, 10.0], hp_kw=[2.0] * 4,
+        peak_price=90.0, peak_window=60, peak_count=3)))
     priced_text = topology.render_text_summary(priced)
 
     def cop_miss(cop_true: float, cop_guess: float) -> float | str:
@@ -10797,23 +10797,23 @@ def _r12_batch_e_el_core_pins() -> dict[str, bool]:
     lr._sync_specs((sp_2z[0]._replace( first_values=((EMITTER_RADIATORS, 0.99, 0.3),)), sp_2z[1]))
     reset_ok = lr.zone_counts[0] == 0 and lr.zone_counts[1] == 5
     # _open_parts
-    op_v = el._open_parts(sp_2z, el.make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0, 20.0), outdoor_c=0.0, pump_heat_kw=2.0,
+    op_v = el._open_parts(sp_2z, make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0, 20.0), outdoor_c=0.0, pump_heat_kw=2.0,
                                                 pump_on=True, has_heat_meter=True, has_outlet=True,
                                                 thermostat_open=(el.CLOSED_THERMOSTAT_PART, 0.5)))
     # _carry_slabs & _step_units assertions and branches
     cs_assert = False
     try:
-        el._carry_slabs(lr, sp_2z, el.make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=None, rooms_c=(21.0, 20.0), outdoor_c=0.0, pump_heat_kw=2.0,
+        el._carry_slabs(lr, sp_2z, make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=None, rooms_c=(21.0, 20.0), outdoor_c=0.0, pump_heat_kw=2.0,
                                                   pump_on=True, has_heat_meter=True, has_outlet=True), 0.25, [1.0, 1.0])
     except AssertionError:
         cs_assert = True
     su_assert = False
     try:
-        el._step_units(sp_2z, el.make_sample(p_2z, 1.0, tank_c=None, outlet_c=35.0, rooms_c=(21.0, 20.0), outdoor_c=0.0, pump_heat_kw=2.0,
+        el._step_units(sp_2z, make_sample(p_2z, 1.0, tank_c=None, outlet_c=35.0, rooms_c=(21.0, 20.0), outdoor_c=0.0, pump_heat_kw=2.0,
                                              pump_on=True, has_heat_meter=True, has_outlet=True), [21.0, 22.0], [1.0, 1.0])
     except AssertionError:
         su_assert = True
-    s_warm = el.make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(20.0, 20.0), outdoor_c=25.0, pump_heat_kw=2.0,
+    s_warm = make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(20.0, 20.0), outdoor_c=25.0, pump_heat_kw=2.0,
                             pump_on=True, has_heat_meter=True, has_outlet=True)
     lr._draw_kw = None
     lr._slabs_c.clear()
@@ -11113,7 +11113,7 @@ def _r12_batch_e_el_windows_pins() -> dict[str, bool]:
     lr = el.EmitterLearner()
     lr.ensure_specs(p_2z)
     def _mk_s(hour=1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0, 20.0), pump_heat_kw=4.0, pump_on=True, **kw):
-        return el.make_sample(p_2z, hour, tank_c=tank_c, outlet_c=outlet_c, rooms_c=rooms_c, outdoor_c=0.0,
+        return make_sample(p_2z, hour, tank_c=tank_c, outlet_c=outlet_c, rooms_c=rooms_c, outdoor_c=0.0,
                               pump_heat_kw=pump_heat_kw, pump_on=pump_on, has_heat_meter=kw.pop("has_heat_meter", True),
                               has_outlet=kw.pop("has_outlet", True), **kw)
 
@@ -11688,7 +11688,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
     lr_cs = el.EmitterLearner()
     lr_cs.ensure_specs(p_2z)
     lr_cs.scales = np.ones(2)
-    s_nan = el.make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(20.0, 20.0), outdoor_c=25.0,
+    s_nan = make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(20.0, 20.0), outdoor_c=25.0,
                            pump_heat_kw=2.0, pump_on=True, has_heat_meter=True, has_outlet=True)
     lr_cs._slabs_c["lower"] = 21.5
     n_cs0 = el._carry_slabs(lr_cs, sp_2z, s_nan._replace( house_loss_scale=float("nan")), 0.0, [1.0, 1.0])
@@ -11703,7 +11703,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
 
     # === emitter_learning.py windows ===
     def _mk_s(hour=1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0, 20.0), pump_heat_kw=4.0, pump_on=True, **kw):
-        return el.make_sample(p_2z, hour, tank_c=tank_c, outlet_c=outlet_c, rooms_c=rooms_c, outdoor_c=0.0,
+        return make_sample(p_2z, hour, tank_c=tank_c, outlet_c=outlet_c, rooms_c=rooms_c, outdoor_c=0.0,
                               pump_heat_kw=pump_heat_kw, pump_on=pump_on, has_heat_meter=kw.pop("has_heat_meter", True),
                               has_outlet=kw.pop("has_outlet", True), **kw)
     lr_g = el.EmitterLearner()
@@ -12629,7 +12629,7 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     lr_cs.scales = np.array([1.0])
     lr_cs._draw_kw = None
     lr_cs._slabs_c = {0: 22.0}
-    s_warm = _el.make_sample(p_el, 1.0, tank_c=35.0, outlet_c=35.0, rooms_c=(20.0,), outdoor_c=30.0, pump_heat_kw=None, pump_on=False, has_heat_meter=False, has_outlet=False, water_moves=(True,), thermostat_open=(1.0,), separable=(True,))
+    s_warm = make_sample(p_el, 1.0, tank_c=35.0, outlet_c=35.0, rooms_c=(20.0,), outdoor_c=30.0, pump_heat_kw=None, pump_on=False, has_heat_meter=False, has_outlet=False, water_moves=(True,), thermostat_open=(1.0,), separable=(True,))
     carried = _el._carry_slabs(lr_cs, (sp_slab,), s_warm, 1.0, [1.0])
     checks["emitter_learning._carry_slabs clamps loss at 0 when outdoor>room"] = 20.0 < carried[0] < 22.0
     lr_em = _el.EmitterLearner()
@@ -17758,14 +17758,14 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
     )
     lr_nph = el.EmitterLearner()
     for step in range(20):
-        lr_nph.observe(p_1z, el.make_sample(
+        lr_nph.observe(p_1z, make_sample(
             p_1z, step * 0.25, tank_c=50.0 - 0.5 * step, outlet_c=38.0,
             rooms_c=(21.0,), outdoor_c=-8.0, pump_heat_kw=None,
             pump_on=(step % 5 == 0), has_heat_meter=False, has_outlet=True, room_frozen=True,
         ))
     lr_ok_off = el.EmitterLearner()
     for step in range(20):
-        lr_ok_off.observe(p_1z, el.make_sample(
+        lr_ok_off.observe(p_1z, make_sample(
             p_1z, step * 0.25, tank_c=50.0 - 0.5 * step, outlet_c=38.0,
             rooms_c=(21.0,), outdoor_c=-8.0, pump_heat_kw=0.0,
             pump_on=False, has_heat_meter=False, has_outlet=True, room_frozen=True,
@@ -17904,7 +17904,7 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
     for idx in range(30):
         is_on = (idx % 2 == 0)
         w = el._StoreWindow(float(idx), 45.0, np.array([20.0]), on_kwh=3.0 if is_on else 0.0, off_seen=not is_on)
-        s_dummy = el.make_sample(p_1z, float(idx + 1), tank_c=40.0, outlet_c=38.0, rooms_c=(21.0,), outdoor_c=-8.0, pump_heat_kw=0.0, pump_on=is_on, has_heat_meter=True, has_outlet=True)
+        s_dummy = make_sample(p_1z, float(idx + 1), tank_c=40.0, outlet_c=38.0, rooms_c=(21.0,), outdoor_c=-8.0, pump_heat_kw=0.0, pump_on=is_on, has_heat_meter=True, has_outlet=True)
         lr_conv._commit_store_window(s_dummy, w, 1.0, 3.0)
     # True disagreement after convergence: on draws 4.5, off draws 2.0 for same unit_kwh=20.0.
     lr_bad = el.EmitterLearner()
@@ -17913,7 +17913,7 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
         is_on = (idx % 2 == 0)
         drawn = 4.5 if is_on else 2.0
         w = el._StoreWindow(float(idx), 45.0, np.array([20.0]), on_kwh=drawn if is_on else 0.0, off_seen=not is_on)
-        s_dummy = el.make_sample(p_1z, float(idx + 1), tank_c=40.0, outlet_c=38.0, rooms_c=(21.0,), outdoor_c=-8.0, pump_heat_kw=0.0, pump_on=is_on, has_heat_meter=True, has_outlet=True)
+        s_dummy = make_sample(p_1z, float(idx + 1), tank_c=40.0, outlet_c=38.0, rooms_c=(21.0,), outdoor_c=-8.0, pump_heat_kw=0.0, pump_on=is_on, has_heat_meter=True, has_outlet=True)
         lr_bad._commit_store_window(s_dummy, w, 1.0, drawn)
     disagree_ok = (
         abs(float(lr_conv.scales[0]) - 0.15) < 0.02
@@ -18060,7 +18060,7 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
     _lr_met = el.EmitterLearner(); _lr_met.load(_raw_old, _p_mig, metered=True)
     _lr_mrk = el.EmitterLearner(); _lr_mrk.load(_lr_src.as_dict(), _p_mig, metered=False)
     _lr_badm = el.EmitterLearner(); _lr_badm.load({**_lr_src.as_dict(), "pump_off_confirmed": 1}, _p_mig, metered=True)
-    _lr_met.observe(_p_mig, el.make_sample(
+    _lr_met.observe(_p_mig, make_sample(
         _p_mig, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0,), outdoor_c=-5.0,
         pump_heat_kw=None, pump_on=False, has_heat_meter=False, has_outlet=True, room_frozen=True,
     ))
@@ -18087,7 +18087,7 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
     _lr_res = el.EmitterLearner(); _lr_res.ensure_specs(_p_mig)
     _lr_res.on_residuals = [0.25]; _lr_res.off_residuals = [-0.25]
     # Exact 15% IEEE-754 step (0.2 -> 0.23, |0.23 - 0.2| == 0.15 * 0.2): must NOT clear existing residuals
-    _s_res = el.make_sample(_p_mig, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0,), outdoor_c=-5.0,
+    _s_res = make_sample(_p_mig, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0,), outdoor_c=-5.0,
                             pump_heat_kw=0.0, pump_on=False, has_heat_meter=False, has_outlet=True, room_frozen=True)
     _d_eq = 1.0
     _var_eq = el.STORE_CORR_FACTOR * ((el.STORE_ERR_BASE_KWH + el.STORE_ERR_DRAW_FRAC * _d_eq) ** 2)

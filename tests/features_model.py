@@ -2021,14 +2021,15 @@ def _tr_delivery(p):
         (np.array([0.5]), _tr_vs.buffer_loss_kw(p, tank), 0.0), 6.0, None).stores[0, 0]
 
 def _tr_emitter_drawn(room):
-    """The tank standing loss, kW, carried into ``emitter_learning.make_sample`` at 40 °C."""
+    """The tank standing loss, kW, in the cycle's own sample of a tank at 40 °C."""
     from heatpump_optimizer import emitter_learning
+    from heatpump_optimizer.heat_energy import Attribution
     p = replace(_tr_params(room), two_zone_enabled=False, zone_groups=(), mixing_valve_mode="manual",
                 second_source=False, one_store=False)
-    sample = emitter_learning.make_sample(
-        p, 0.0, tank_c=40.0, outlet_c=40.0, rooms_c=(19.0,), outdoor_c=-5.0,
-        pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True)
-    return sample.tank_loss_kw
+    reader = SimpleNamespace(read=lambda _key: SimpleNamespace(ok=True, ok_value=40.0, problem=None))
+    return emitter_learning.build_cycle_sample(
+        p, _tr_state(False), {}, reader,
+        emitter_learning.CycleMeter(hour=0.0, heat_kw=0.0, has_meter=True, pump_on=False, served=Attribution(1.0, 0.0, False))).tank_loss_kw
 
 
 from heatpump_optimizer import zone_physics as _tr_zp  # noqa: E402
@@ -2071,7 +2072,7 @@ _TR_DRIVERS = {
     ("thermal_learning", "ThermalLearning.async_learn_buffer"): (
         lambda r: _tr_buffer_learn(r), "less"),
     ("battery", "build"): (lambda r: _tr_battery(r)[1], "more"),
-    ("emitter_learning", "make_sample"): (_tr_emitter_drawn, "more"),
+    ("emitter_learning", "build_cycle_sample"): (_tr_emitter_drawn, "more"),
     ("tank_memory", "TankMemory.stand_in.level"): (lambda r: _tr_stand_in(r), "less"),
 }
 
@@ -2236,7 +2237,7 @@ _TR_FOLLOWS = {
     ("sysid", "_held_groups"),
     ("thermal_learning", "ThermalLearning.async_learn_buffer"),
     ("battery", "build"),
-    ("emitter_learning", "make_sample"),
+    ("emitter_learning", "build_cycle_sample"),
     ("tank_memory", "TankMemory.stand_in.level"),
 }
 for _tr_r in (_TR_PROBE8, _TR_PROBE20):
@@ -2821,7 +2822,7 @@ def _wf_rec(read, applied, sched, wood, credited, site, req=None):
 
 def _wf_ship(walk, dhw, requirement):
     out = (np.zeros(4), dhw)
-    return out, SimpleNamespace(walk=walk.out, dhw=dhw, kept=(None, requirement, None))
+    return out, SimpleNamespace(walk=walk.out, dhw=dhw, requirement=requirement)
 
 
 _wf_r = np.array([60.0, 59.0, 58.0, 57.0])
@@ -5651,7 +5652,7 @@ R.check(
 )
 
 # Every call site that carries the room heat (#4301): each check drives the function holding the line, with 0.8 kW a zone.
-from profiles import end_cost as _rh_end, one_row as _rh_row, plan_record as _rh_plan  # noqa: E402
+from profiles import end_cost as _rh_end, make_sample, one_row as _rh_row, plan_record as _rh_plan  # noqa: E402
 
 _rh = np.full((96, 2), 0.8)
 _rh_cold = np.full(96, -5.0)
@@ -8569,11 +8570,11 @@ for _d, _valve, _out in ((0.2, "none", 2.0), (0.2, "manual", -8.0), (0.0, "none"
         _rk_house(heat_pump_cop_partload_derate=_d, mixing_valve_mode=_valve)))
     _rk_arms: list[object] = []
 
-    def _rk_lowest(opt: object, through, branch: bool, _real=_pl_opt._lowest_arm, _seen: list = _rk_arms) -> object:
+    def _rk_lowest(through, branch: bool, _real=_pl_opt._lowest_arm, _seen: list = _rk_arms) -> object:
         def kept(arm: str) -> object:
             _seen.append(through(arm))
             return _seen[-1]
-        return _real(opt, kept, branch)
+        return _real(kept, branch)
 
     with mock.patch.object(_pl_opt, "_lowest_arm", _rk_lowest):
         _rk_r = _pl_opt.HeatPumpOptimizer(_rk_m, _pl_opt.OptimizationConfig()).optimize(inputs=_lx_inputs(
@@ -13099,7 +13100,7 @@ def _oy_day(truth):
     spec = lr._specs[0]
     used = truth * 24.0 * spec.start
     w = _oy_el._DayWindow(0.0, [21.0], [None], np.array([24.0]), np.array([used + 1.0]), np.zeros(1), np.ones(1))
-    s = _oy_el.make_sample(_oy_rad_p, 24.0, tank_c=31.0, outlet_c=31.0, rooms_c=(21.0,), outdoor_c=-5.0, pump_heat_kw=0.0,
+    s = make_sample(_oy_rad_p, 24.0, tank_c=31.0, outlet_c=31.0, rooms_c=(21.0,), outdoor_c=-5.0, pump_heat_kw=0.0,
                            pump_on=False, has_heat_meter=True, has_outlet=True)
     return lr._commit_day((spec,), s, w, [21.0]), float(lr.scales[0]) / spec.start
 
@@ -14326,7 +14327,7 @@ R.check("once emitter_output is stored, emitter_evidence is not re-read",
 
 # no_outlet gate.
 _p3_no_out = _p3_el.EmitterLearner()
-_p3_no_out.observe(_p3_p, _p3_el.make_sample(
+_p3_no_out.observe(_p3_p, make_sample(
     _p3_p, 0.0, tank_c=40.0, outlet_c=None, rooms_c=(21.0, 21.0), outdoor_c=0.0,
     pump_heat_kw=0.0, pump_on=False, has_heat_meter=False, has_outlet=False, reading_valid=False))
 R.check("no_outlet gate leaves learner inert and reports no_outlet",
@@ -14336,13 +14337,13 @@ R.check("no_outlet gate leaves learner inert and reports no_outlet",
 _p3_nom = _p3_el.EmitterLearner()
 for _step in range(16):
     _h = _step * (10.0 / 60.0)
-    _p3_nom.observe(_p3_p, _p3_el.make_sample(
+    _p3_nom.observe(_p3_p, make_sample(
         _p3_p, _h, tank_c=45.0 - 0.1 * _step, outlet_c=38.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
         pump_heat_kw=5.0, pump_on=True, has_heat_meter=False, has_outlet=True))
 _p3_on_count = _p3_nom.count
 for _step in range(16):
     _h = 2.75 + _step * (10.0 / 60.0)
-    _p3_nom.observe(_p3_p, _p3_el.make_sample(
+    _p3_nom.observe(_p3_p, make_sample(
         _p3_p, _h, tank_c=45.0 - 0.35 * _step, outlet_c=38.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
         pump_heat_kw=0.0, pump_on=False, has_heat_meter=False, has_outlet=True))
 R.check("without heat meter, pump-on windows are skipped and pump-off windows close",
@@ -14350,14 +14351,14 @@ R.check("without heat meter, pump-on windows are skipped and pump-off windows cl
 
 # Missing reading voids window and enforces 2h settle wait.
 _p3_gap = _p3_el.EmitterLearner()
-_p3_gap.observe(_p3_p, _p3_el.make_sample(
+_p3_gap.observe(_p3_p, make_sample(
     _p3_p, 0.0, tank_c=45.0, outlet_c=38.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
     pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True))
-_p3_gap.observe(_p3_p, _p3_el.make_sample(
+_p3_gap.observe(_p3_p, make_sample(
     _p3_p, 0.25, tank_c=None, outlet_c=None, rooms_c=(21.0, 21.0), outdoor_c=0.0,
     pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True, reading_valid=False))
 for _h in (0.5, 1.0, 1.5, 2.0):
-    _p3_gap.observe(_p3_p, _p3_el.make_sample(
+    _p3_gap.observe(_p3_p, make_sample(
         _p3_p, _h, tank_c=44.0 - _h, outlet_c=38.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
         pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True))
 R.check("missing reading enforces 2h settle wait before reopening windows",
@@ -14367,7 +14368,7 @@ R.check("missing reading enforces 2h settle wait before reopening windows",
 _p3_frz = _p3_el.EmitterLearner()
 for _i in range(28):
     _h = _i * 0.25
-    _p3_frz.observe(_p3_p, _p3_el.make_sample(
+    _p3_frz.observe(_p3_p, make_sample(
         _p3_p, _h, tank_c=52.0 - 0.3 * _i, outlet_c=38.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
         pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True, room_frozen=True))
 R.check("source 1 still learns while room_frozen stops source 2",
@@ -14375,10 +14376,10 @@ R.check("source 1 still learns while room_frozen stops source 2",
 
 # Tank rising while pump off signals unmetered heat and voids window.
 _p3_unm = _p3_el.EmitterLearner()
-_p3_unm.observe(_p3_p, _p3_el.make_sample(
+_p3_unm.observe(_p3_p, make_sample(
     _p3_p, 0.0, tank_c=40.0, outlet_c=36.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
     pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True))
-_p3_unm.observe(_p3_p, _p3_el.make_sample(
+_p3_unm.observe(_p3_p, make_sample(
     _p3_p, 0.5, tank_c=40.5, outlet_c=36.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
     pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True))
 R.check("tank rising with pump off voids the open window",
@@ -14516,7 +14517,7 @@ _p3_empty_lr = _p3_el.EmitterLearner()
 _p3_empty_ok = True
 for _eh in (0.0, 0.25):
     try:
-        _p3_empty_lr.observe(_p3_nz_b1, _p3_el.make_sample(
+        _p3_empty_lr.observe(_p3_nz_b1, make_sample(
             _p3_nz_b1, _eh, tank_c=45.0 - _eh, outlet_c=38.0, rooms_c=_p3_vec_empty[0], outdoor_c=0.0,
             pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True,
             water_moves=_p3_vec_empty[2], thermostat_open=_p3_vec_empty[1]))

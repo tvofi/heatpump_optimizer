@@ -12735,7 +12735,7 @@ R.check(
 
 
 def _cb_dhw_gap(cfg):
-    rows = _cb_topo.rank_sensor_gaps(cfg, dhw_extra_kwh=10.0, dhw_price=2.0)
+    rows = _cb_topo.rank_sensor_gaps(cfg, _cb_topo.GapTerms(dhw_extra_kwh=10.0, dhw_price=2.0))
     return next(r["sek_per_month"] for r in rows if r["key"] == _cb_const.CONF_DHW_TEMP_ENTITY)
 
 
@@ -85084,7 +85084,7 @@ from heatpump_optimizer.thermal_model import ThermalParameters as _k11_TP  # noq
 
 _k11_tp = _k11_TP()
 _k11_terms = _k11_sensor._gap_probe_terms(
-    {_k11_const.CONF_DHW_ENABLED: True}, [1.0], [1.0], 1.0
+    {_k11_const.CONF_DHW_ENABLED: True}, [1.0], [1.0], 1.0, {}
 )
 _k11_band = float(_k11_const.DEFAULT_DHW_SETPOINT) - float(_k11_const.DEFAULT_DHW_MIN_TEMP)
 _k11_vol = EntryConfig.from_mapping({}).dhw_tank_volume
@@ -85092,7 +85092,7 @@ _k11_water = {
     "const": _k11_const.WATER_SPECIFIC_HEAT,
     "tank model": _k11_tp.dhw_tank_thermal_mass / float(_k11_tp.dhw_tank_volume),
     "flow meter": _k11_fm.thermal_output_kw(_k11_const.WATER_KG_PER_L, 1.0, 0.0) / 3600.0,
-    "gap advisor": _k11_terms["dhw_extra_kwh"] / (_k11_vol * _k11_band * 30.0),
+    "gap advisor": _k11_terms.dhw_extra_kwh / (_k11_vol * _k11_band * 30.0),
 }
 R.check(
     "D7-s3-04 water: the tank model, the flow meter and the gap advisor read one "
@@ -95058,16 +95058,16 @@ R.check(
 # control: the same series with hot water switched on still prices it.
 from heatpump_optimizer import sensor as _pm_sensor  # noqa: E402
 
-_pm_gap_off = _pm_sensor._gap_probe_terms({}, [1.0, 0.0], [2.0, 2.0], 1.5)
+_pm_gap_off = _pm_sensor._gap_probe_terms({}, [1.0, 0.0], [2.0, 2.0], 1.5, {})
 _pm_gap_on = _pm_sensor._gap_probe_terms(
-    {"dhw_enabled": True}, [1.0, 0.0], [2.0, 2.0], 1.5
+    {"dhw_enabled": True}, [1.0, 0.0], [2.0, 2.0], 1.5, {}
 )
 R.check(
     "R11-SEAM-plant-model D8-s1-01: no hot water prices no DHW coast; "
     "hot water (null control) still does",
-    _pm_gap_off["dhw_extra_kwh"] == 0.0
-    and _pm_gap_on["dhw_extra_kwh"] > 0.0
-    and _pm_gap_off["outdoor_load_kw"] == _pm_gap_on["outdoor_load_kw"] > 0.0,
+    _pm_gap_off.dhw_extra_kwh == 0.0
+    and _pm_gap_on.dhw_extra_kwh > 0.0
+    and _pm_gap_off.outdoor_load_kw == _pm_gap_on.outdoor_load_kw > 0.0,
     f"off={_pm_gap_off} on={_pm_gap_on}",
 )
 

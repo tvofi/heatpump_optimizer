@@ -9931,18 +9931,20 @@ _gap_cop = topology.outdoor_cop_miss_sek(2.0, 120.0, 1.0, 3.2, 2.6)
 _gap_dhw = topology.dhw_coast_miss_sek(8.0, 1.5)
 _gap_ranked = topology.rank_sensor_gaps(
     {},
-    house_kw=_gap_house,
-    hp_kw=_gap_hp,
-    peak_price=90.0,
-    peak_window=60,
-    peak_count=3,
-    outdoor_load_kw=2.0,
-    outdoor_hours=120.0,
-    outdoor_price=1.0,
-    cop_true=3.2,
-    cop_guess=2.6,
-    dhw_extra_kwh=8.0,
-    dhw_price=1.5,
+    topology.GapTerms(
+        house_kw=_gap_house,
+        hp_kw=_gap_hp,
+        peak_price=90.0,
+        peak_window=60,
+        peak_count=3,
+        outdoor_load_kw=2.0,
+        outdoor_hours=120.0,
+        outdoor_price=1.0,
+        cop_true=3.2,
+        cop_guess=2.6,
+        dhw_extra_kwh=8.0,
+        dhw_price=1.5,
+    ),
 )
 _gap_by = {row["key"]: row["sek_per_month"] for row in _gap_ranked}
 R.check(
@@ -10006,14 +10008,16 @@ _gap_filled = topology.rank_sensor_gaps(
         const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out",
         const.CONF_DHW_TEMP_ENTITY: "sensor.dhw",
     },
-    house_kw=_gap_house,
-    hp_kw=_gap_hp,
-    peak_price=90.0,
-    outdoor_load_kw=2.0,
-    outdoor_hours=120.0,
-    outdoor_price=1.0,
-    dhw_extra_kwh=8.0,
-    dhw_price=1.5,
+    topology.GapTerms(
+        house_kw=_gap_house,
+        hp_kw=_gap_hp,
+        peak_price=90.0,
+        outdoor_load_kw=2.0,
+        outdoor_hours=120.0,
+        outdoor_price=1.0,
+        dhw_extra_kwh=8.0,
+        dhw_price=1.5,
+    ),
 )
 R.check(
     "a configured slot ranks 0 extra (null control)",

@@ -13450,6 +13450,80 @@ R.check(
     _fr_stamped["hot water"] == (False, 32) and _fr_stamped["hot water blocked on a cold tank"] == (True, 32)
     and _fr_stamped["space"] == (False, 0), repr(_fr_stamped))
 
+R.section("R13-SEAM-SOLVE-RECORD: one objective row, one record of a plan")
+# #5348: every pair of emitters, one plan through both forms of the objective. Null: the pairs without a slab upstairs.
+_sr_gap, _sr_slab = {}, {}
+for _sr_up, _sr_low in ((u, w) for u in ("radiator", "floor") for w in ("radiator", "floor")):
+    _sr_opt = _DspOpt(_DspTM(_DspTP.from_config(_un_house(two_zone=True, dhw=False, upper_floor_emitter=_sr_up, lower_floor_emitter=_sr_low))),
+                      _DspCfg(horizon_hours=4, time_step_minutes=15))
+    _sr_seen, _sr_real = [], _sr_opt._solve_objectives
+    _sr_opt._solve_objectives = lambda h, _real=_sr_real, _seen=_sr_seen: _seen.append(_real(h)) or _seen[-1]
+    _sr_opt.optimize(inputs=solve_inputs(
+        initial_state=_UnState(room_temperature=21.0, slab_temperature=22.0), prices=np.linspace(1.0, 2.0, 16), outdoor_temps=np.full(16, -5.0),
+        start_time=datetime(2026, 1, 10, tzinfo=timezone.utc)))
+    _sr_plan, (_, _sr_one, _sr_rows, _) = np.full(16, 2.0), _sr_seen[-1]
+    _sr_gap[_sr_up, _sr_low] = _sr_one(_sr_plan) - _sr_rows(np.stack([_sr_plan * 0.5, _sr_plan]))[1]
+    _sr_price = _sr_opt._terminal_cost(np.ones(16), np.full(16, -5.0))
+    _sr_slab[_sr_up, _sr_low] = [float(_sr_price({name: np.full((1, 2), deg if name == "upper_slab" else 15.0)
+                                                  for name in ("room", "slab", "upper", "lower", "buffer", "upper_slab")})[0]) for deg in (15.0, 20.0)]
+R.check("a plan costs the same alone and as a row of a batch, whatever heats either floor (#5348)",
+        set(_sr_gap.values()) == {0.0}, repr(_sr_gap))
+R.check("heat left in an upper slab beside a lower one lowers the objective; without one upstairs its track is not read",
+        _sr_slab["floor", "floor"][1] < _sr_slab["floor", "floor"][0] - 1.0
+        and all(_sr_slab["radiator", low][0] == _sr_slab["radiator", low][1] for low in ("radiator", "floor")), repr(_sr_slab))
+
+
+# #5259: peaks billed by day, one day above three of a tie. The k-th and the day after it tie, not the highest. Null: the days apart.
+def _sr_slope(days, k):
+    bill = _bt_tar.PeakBilling(threshold_kw=2.0, price_per_kw=20.0, window_minutes=60, dt_hours=1.0, peaks_averaged=k, window_days=np.arange(len(days)))
+    lower = np.array(days) - 1e-4 * (np.arange(len(days)) == 0)
+    cost = _bt_tar.peak_cost_batch(np.stack([days, lower]), np.zeros(len(days)), bill)
+    return float(cost[0] - cost[1]) / 1e-4
+
+
+_sr_slopes = [_sr_slope([7.0, 7.0, 7.0, 7.0, 12.0], 3), _sr_slope([7.0] * 5, 3), _sr_slope([7.0, 9.0, 10.0, 11.0, 12.0], 3), _sr_slope([7.0, 7.0, 12.0], 1)]
+R.check("a day tied with the last one billed has a slope whatever stands above the tie; a day no tie holds has none (#5259)",
+        _sr_slopes[0] > 5.0 and _sr_slopes[1] > 5.0 and _sr_slopes[2] == _sr_slopes[3] == 0.0, repr(_sr_slopes))
+
+# #5119: the end the settlement is handed is the published walk's own, on both paths, with a learned approach and without.
+_sr_ends = {name: [abs(getattr(s.got["_settle_horizon"][0][4], field) - getattr(s.result, track)[-1]) for field, track in (
+    ("room_temperature", "room_temp_trajectory"), ("slab_temperature", "slab_temp_trajectory"))] for name, s in _fr_all.items()}
+R.check("the saving settles the heat the published walk ends with (#5119)", all(gap == [0.0, 0.0] for gap in _sr_ends.values()), repr(_sr_ends))
+
+
+# #5198, #5486: a re-plan given up before its ranking hands back the very record it was given. Control: an adopted one does not.
+def _sr_replan(schedule, solve, better=False):
+    opt = _DspOpt(_DspTM(_DspTP()), _DspCfg())
+    first = plan_record(np.array([3.0, 1.0, 1.0, 1.0]), np.array([0.0, 2.0, 0.0, 0.0]), score=10.0, avail=np.ones(4), requirement=np.full(4, 45.0))
+    planner = SimpleNamespace(_dhw_coil_wood_forecast=lambda *_a: None)
+    with _sa_mk.patch.object(_dsp_om, "_dhw_build", lambda *_a, **_k: (SimpleNamespace(schedule=np.array(schedule)), np.full(4, 50.0))), \
+            _sa_mk.patch.object(_dsp_om, "_hot_water_better", lambda *_a: better):
+        return opt._co_optimize(SimpleNamespace(step_hours=np.arange(4) / 4.0, dt=0.25), first, solve_space=solve, p_max=3.0, planner=planner) is first
+
+
+def _sr_boom(*_a):
+    raise RuntimeError("the candidate's solve")
+
+
+_sr_other = lambda dhw, owed, _warm: plan_record(np.zeros(4), dhw, score=1.0, avail=np.zeros(4), requirement=owed)  # noqa: E731
+_sr_stands = [_sr_replan([0.0, 2.0, 0.0, 0.0], _sr_boom), _sr_replan([1.0, 0.0, 0.0, 0.0], _sr_boom),
+              _sr_replan([1.0, 0.0, 0.0, 0.0], _sr_other), _sr_replan([1.0, 0.0, 0.0, 0.0], _sr_other, better=True)]
+R.check("a hot-water re-plan that repeats, raises or ranks no lower hands back the plan it was given, its limits with it (#5198, #5486)",
+        _sr_stands == [True, True, True, False], repr(_sr_stands))
+
+
+# #5222: an objective that raises ends the space solve in a failed plan no other ranks under. Control: a sound one solves.
+def _sr_space(objective):
+    opt = _DspOpt(_DspTM(_DspTP()), _DspCfg(horizon_hours=1, time_step_minutes=15))
+    h = SimpleNamespace(n_steps=4, dt=0.25, prices=np.ones(4), space_blocked=False, space_pins=None, extra_starts=None, power_caps=None, power_caps_extra=None)
+    return opt._solve_space(np.zeros(4), None, h, 3.0, np.zeros(4), np.zeros(4), objective, lambda rows, *_a: np.sum(rows, axis=1))
+
+
+_sr_failed, _sr_sound = _sr_space(_sr_boom), _sr_space(lambda x, *_a: float(np.sum(x)))
+R.check("a space solve whose objective raises ends as a failed plan (#5222)",
+        _sr_failed.status.startswith("failed (") and _sr_failed.objective_value == np.inf
+        and _sr_sound.status == "optimal" and _sr_sound.objective_value == 0.0, f"{_sr_failed.status} {_sr_sound.status}")
+
 R.section("R12-OWNER-NIGHT-MINIMUM: night_min_offset floor and comfort band")
 from datetime import date as _no_date  # noqa: E402
 from heatpump_optimizer import away as _no_away  # noqa: E402

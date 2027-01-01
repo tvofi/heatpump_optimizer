@@ -223,3 +223,31 @@ def plan_record(space, dhw, status="optimal", score=0.0, avail=None, requirement
     """The record a solve's stages hand on (``optimizer._PlanRecord``)."""
     from heatpump_optimizer.optimizer import _PlanRecord
     return _PlanRecord(space=space, dhw=dhw, status=status, objective_value=score, avail=avail, requirement=requirement)
+
+
+def make_sample(
+    p, hour: float, *, tank_c: float | None, outlet_c: float | None,
+    rooms_c: tuple[float | None, ...], outdoor_c: float, pump_heat_kw: float | None,
+    pump_on: bool, has_heat_meter: bool, has_outlet: bool,
+    water_moves: tuple[bool, ...] | None = None,
+    thermostat_open: tuple[float | None, ...] | None = None,
+    separable: tuple[bool, ...] | None = None,
+    refused: bool = False, room_frozen: bool = False, reading_valid: bool = True,
+    unmetered_heat: bool = False, store_stopped_reason: str | None = None,
+):
+    """An emitter learner's ``Sample`` at ``p``'s tank capacity, standing loss and exchange, as ``build_cycle_sample`` fills it."""
+    from heatpump_optimizer.emitter_learning import Sample, _exchange_matrix, buffer_capacity, buffer_loss_kw, zone_specs
+    k = len(zone_specs(p))
+    return Sample(
+        hour=hour, tank_c=tank_c, outlet_c=outlet_c, rooms_c=rooms_c, outdoor_c=outdoor_c,
+        pump_heat_kw=pump_heat_kw, pump_on=pump_on, has_heat_meter=has_heat_meter, has_outlet=has_outlet,
+        tank_capacity_kwh_per_k=buffer_capacity(p),
+        tank_loss_kw=float(buffer_loss_kw(p, tank_c)) if tank_c is not None else 0.0,
+        house_loss_scale=float(p.house_heat_loss_scale),
+        exchange_kw_per_k=_exchange_matrix(p),
+        water_moves=(True,) * k if water_moves is None else water_moves,
+        thermostat_open=(None,) * k if thermostat_open is None else thermostat_open,
+        separable=(True,) * k if separable is None else separable,
+        refused=refused, room_frozen=room_frozen, reading_valid=reading_valid,
+        unmetered_heat=unmetered_heat, store_stopped_reason=store_stopped_reason,
+    )
