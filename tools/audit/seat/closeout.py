@@ -1284,7 +1284,7 @@ def main(argv=None) -> int:
     except roster_lib.RosterNotFound as e:
         print(f"closeout: REFUSE: no --report-dir and {e}", file=sys.stderr)
         return 2
-    roster = json.load(open(a.roster_file, encoding="utf-8"))
+    roster = roster_lib.load_roster_file(a.roster_file)
     try:
         return run(Ctx(a, roster), a.apply)
     except (ValueError, prune_refs.ApplyRefused) as e:

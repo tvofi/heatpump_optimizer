@@ -3891,14 +3891,15 @@ _ig_fl_unk = _ig_reader(
 ).read_flow_kg_s(_in_const.CONF_FLOW_METER_ENTITY)
 R.check(
     "#4501: energy, power, flow and price conversions refuse a finite input that overflows to inf; "
-    "the same number in the model unit passes, and unknown or negative units keep their own problem",
+    "the same number in the model unit is energy that passes and power or flow past its ceiling, "
+    "and unknown or negative units keep their own problem",
     (not _ig_en_mwh.ok and _ig_en_mwh.value is None and _ig_en_mwh.problem == "not_numeric")
     and (_ig_en_kwh.ok and _ig_en_kwh.value == 1e306)
     and (not _ig_pw_mw.ok and _ig_pw_mw.value is None and _ig_pw_mw.problem == "not_numeric")
-    and (_ig_pw_kw.ok and _ig_pw_kw.value == 1e306)
+    and (_ig_pw_kw.value is None and _ig_pw_kw.problem == "implausible")
     and (_ig_pw_unk.problem == "unknown_unit")
     and (not _ig_fl_m3s.ok and _ig_fl_m3s.value is None and _ig_fl_m3s.problem == "not_numeric")
-    and (_ig_fl_kgs.ok and _ig_fl_kgs.value == 1e306)
+    and (_ig_fl_kgs.value is None and _ig_fl_kgs.problem == "implausible")
     and (_ig_fl_neg.problem == "implausible")
     and (_ig_fl_zero.ok and _ig_fl_zero.value == 0.0)
     and (_ig_fl_unk.problem == "unknown_unit")
@@ -5651,6 +5652,53 @@ def _ff_coord(config, states):
     return c
 
 
+def _fx_plan(ends_h, sensor, rows=48, shape=lambda at: (4.0, 6.0, 0.5, 100.0, 80.0), wide=1):
+    """The five columns of a 24 h plan made at 14:00 on a held forecast whose last row ended ``ends_h`` ago (negative:
+    still to come). ``shape`` maps a row's start to its columns, ``wide`` is a row's hours; the thermometer reads -12 C, or there is none."""
+    c = _ff_coord({_in_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out"} if sensor else {}, {"sensor.out": _ff_at("-12", 1, False, "°C")})
+    now = _FR_NOW + timedelta(hours=2)
+    end, keys = now - timedelta(hours=ends_h), ("temperature", "wind_speed", "precipitation", "solar_irradiance", "humidity")
+    c._weather_forecast = [{"datetime": at.isoformat(), **dict(zip(keys, shape(at)))}
+                           for at in (end - timedelta(hours=wide * h) for h in range(rows, 0, -1))]
+    c._solar_radiation_forecast = []
+    midnight = now.replace(hour=0)
+    return [list(col) for col in c._weather_series(96, midnight, 56)]
+
+
+_fx_hour = lambda h: (4.0 + h / 10, 2.0 + h / 4, h / 24, 300.0 if 8 <= h < 16 else 0.0, 60.0 + h)  # noqa: E731
+_fx_day, _fx_ramp = (lambda at: _fx_hour(at.hour)), (lambda at: ((at - _FR_NOW).total_seconds() / 3600 - 2, 6.0, 0.5, 100.0, 80.0))  # the ramp reads a row's start, hours from 14:00
+_fx_want = [[_fx_hour((14 + i // 4) % 24)[col] for i in range(96)] for col in range(5)]
+_fx_flat = [[v] * 96 for v in (4.0, 6.0, 0.5, 100.0, 80.0)]
+_ep_dt.freeze(_FR_NOW)
+try:
+    # 10 h ago is after midnight, 4 h ago after this morning: both ended before the plan's first step
+    _fx_ended = {h: _fx_plan(h, False, shape=_fx_day) for h in (0, 4, 10, 60)}
+    _fx_warm = _fx_plan(4, True, shape=_fx_day)
+    _fx_const = {(h, s): _fx_plan(h, s) for h in (4, 60) for s in (False, True)}
+    _fx_short, _fx_fits = (_fx_plan(4, False, n, _fx_day) for n in (23, 24))
+    _fx_one, _fx_wide = _fx_plan(4, False, 1, _fx_ramp)[0], _fx_plan(4, False, 8, _fx_ramp, 6)[0]
+    _fx_within = {h: _fx_plan(-h, False, shape=_fx_ramp)[0] for h in (6, 47)}
+    _fx_live, _fx_last = _fx_plan(-24, True), _fx_plan(-1, True)
+finally:
+    _ep_dt.freeze(None)
+R.check("past a held forecast's end every column repeats its last day, hour by hour: temperature, wind, rain, sun, humidity (#4742)",
+        all(got == _fx_want for got in _fx_ended.values()), str({h: [col[::24] for col in got] for h, got in _fx_ended.items()}))
+R.check("a thermometer then sets the level for the whole plan, over the same daily swing, and leaves the other columns alone",
+        all(abs(v - (-12.0 + _fx_want[0][i] - _fx_want[0][0])) < 1e-9 for i, v in enumerate(_fx_warm[0])) and _fx_warm[1:] == _fx_want[1:], str(_fx_warm[0][::12]))
+R.check("a house without a thermometer has no less heat planned than on the last row: steady weather reads the same, wind and all",
+        all(_fx_const[h, False] == _fx_flat for h in (4, 60)), str([col[::48] for col in _fx_const[4, False]]))
+R.check("steady weather with a thermometer: its reading throughout, the wind kept",
+        all(_fx_const[h, True] == [[-12.0] * 96] + _fx_flat[1:] for h in (4, 60)), str([col[::48] for col in _fx_const[4, True]]))
+R.check("a forecast shorter than a day has no last day: its last row holds; one of exactly a day repeats",
+        _fx_short == [[v] * 96 for v in _fx_hour(9)] and _fx_fits == _fx_want, str([col[::24] for col in _fx_short]))
+R.check("the last day of 6-hour rows ends with the last row's six hours; a lone row holds",
+        _fx_wide == [float((i // 4 - (24 if i < 80 else 48) + 4) // 6 * 6 - 4) for i in range(96)] and _fx_one == [-5.0] * 96, str((_fx_wide[::4], _fx_one[::48])))
+R.check("null: a forecast that ends inside the plan is read hour by hour, then its last row holds, and no day repeats",
+        all(got == [float(min(i // 4, h - 1)) for i in range(96)] for h, got in _fx_within.items()), str({h: got[::4] for h, got in _fx_within.items()}))
+R.check("null: a forecast that still covers the plan's start is planned on, the thermometer fading into it",
+        all(got[0][0] == -12.0 and got[0][-1] > 3.0 and got[1:] == _fx_flat[1:] for got in (_fx_live, _fx_last)), str((_fx_live[0][::24], _fx_last[0][::24])))
+
+
 # --- D1-s2-11 and D6-s4-01/unavailable-input-pill
 _FF_SECOND = {
     _in_const.CONF_DHW_INLET_ENTITY: "°C", _in_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "°C",
@@ -7239,6 +7287,65 @@ R.check(
     "HeatEnergyMeter.booked_dhw_share returns planned fraction, 1.0 on unplanned tank rise, and dwell share",
     _brc_sh_planned == 0.5 and _brc_sh_unp == 1.0 and _brc_sh_dwell == 1.0,
     f"planned={_brc_sh_planned} dwell={_brc_sh_dwell} unp={_brc_sh_unp}",
+)
+
+# A power or flow reading past what a house carries is a fault code or a wrong
+# unit, not a measurement: one "implausible" rule, as for temperatures. The
+# null controls are the largest ordinary reading of each quantity and the house
+# meter, which has no ceiling.
+R.section("a power or flow reading past its ceiling reads missing")
+
+
+def _pw_read(key, raw, unit, how="read_power_kw"):
+    reader = _InReader(FakeHass({"sensor.x": FakeState(raw, unit=unit)}), {key: "sensor.x"})
+    got = getattr(reader, how)(key)
+    return got.value, got.problem, reader.health.readings[key].problem
+
+
+# (slot, refused raw and unit, admitted raw and unit, kW admitted)
+_PW_ARMS = (
+    (_in_const.CONF_THERMAL_POWER_ENTITY, (("4294967295", "W"), ("6000", "kW")), ("70000", "W"), 70.0),
+    (_in_const.CONF_POWER_ENTITY, (("65535", "W"), ("2000", "kW")), ("38000", "W"), 38.0),
+    (_in_const.CONF_ROOM_SOURCE_A_POWER_ENTITY, (("65535", "W"), ("1000", "kW")), ("50000", "W"), 50.0),
+    (_in_const.CONF_ROOM_SOURCE_B_POWER_ENTITY, (("65535", "W"), ("1000", "kW")), ("50000", "W"), 50.0),
+)
+for _pw_key, _pw_bad, _pw_good, _pw_kw in _PW_ARMS:
+    _pw_got = [_pw_read(_pw_key, raw, unit) for raw, unit in _pw_bad]
+    _pw_ok = _pw_read(_pw_key, *_pw_good)
+    R.check(
+        f"{_pw_key}: a reading past the ceiling is implausible, with no value",
+        all(g == (None, "implausible", "implausible") for g in _pw_got),
+        f"{_pw_got}",
+    )
+    R.check(f"{_pw_key}: the largest ordinary reading stands (null control)",
+            _pw_ok == (_pw_kw, None, None), f"{_pw_ok}")
+    _pw_state = [
+        _InReader(FakeHass({"sensor.x": FakeState(raw, unit=unit)}), {_pw_key: "sensor.x"}).read_state_power_kw(
+            _pw_key, entity_id="sensor.x", sign="signed")
+        for raw, unit in (_pw_bad[0], _pw_good)
+    ]
+    R.check(f"{_pw_key}: the live-state power read holds the same ceiling",
+            _pw_state == [None, _pw_kw], f"{_pw_state}")
+R.check(
+    "the house meter keeps its reading, export and overload alike: missing, it would free the fuse guard",
+    [_pw_read(_in_const.CONF_HOUSE_POWER_ENTITY, raw, "W")[0] for raw in ("-12000", "4294967295")]
+    == [-12.0, 4294967.295],
+)
+for _pw_key in (_in_const.CONF_FLOW_METER_ENTITY, _in_const.CONF_HOUSE_FLOW_METER_ENTITY):
+    _pw_got = [_pw_read(_pw_key, "65535", unit, "read_flow_kg_s") for unit in ("L/min", "L/h")]
+    _pw_ok = _pw_read(_pw_key, "3600", "L/h", "read_flow_kg_s")
+    R.check(f"{_pw_key}: a flow past the ceiling is implausible, with no value",
+            all(g == (None, "implausible", "implausible") for g in _pw_got), f"{_pw_got}")
+    R.check(f"{_pw_key}: an ordinary flow stands (null control)",
+            _pw_ok[1:] == (None, None) and 0.9 < _pw_ok[0] < 1.1, f"{_pw_ok}")
+    _pw_edge = [_pw_read(_pw_key, raw, "kg/s", "read_flow_kg_s") for raw in ("0", "15")]
+    R.check(f"{_pw_key}: a flow of zero and one at the ceiling both stand",
+            _pw_edge == [(0.0, None, None), (15.0, None, None)],
+            f"{_pw_edge}")
+R.check(
+    "a power reading exactly at its ceiling stands",
+    [_pw_read(_in_const.CONF_THERMAL_POWER_ENTITY, "100", "kW")[:2],
+     _pw_read(_in_const.CONF_POWER_ENTITY, "60", "kW")[:2]] == [(100.0, None), (60.0, None)],
 )
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

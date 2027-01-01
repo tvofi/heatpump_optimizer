@@ -101,8 +101,9 @@ def _cop_nominal_anchor(params: ThermalParameters) -> float:
 def _buffer_volume_anchor(params: ThermalParameters) -> float:
     return round(float(params.buffer_tank_volume), 6)
 
-def _buffer_default_rate(params: ThermalParameters) -> float:
-    return float(params.buffer_cooling_rate or default_buffer_cooling_rate(params.buffer_tank_volume))
+def _buffer_default_rate(config: EntryConfig, params: ThermalParameters) -> float:
+    """The owner's configured rate, else this tank's own; never ``params``' rate, which carries the learned one."""
+    return float(ThermalParameters.from_config(config).buffer_cooling_rate or default_buffer_cooling_rate(params.buffer_tank_volume))
 
 THERMAL_LEARNER_KEYS: Final = frozenset((
     "house_heat_loss_coefficient", "upper_floor_heat_loss", "lower_floor_heat_loss",
@@ -110,24 +111,28 @@ THERMAL_LEARNER_KEYS: Final = frozenset((
     "solar_orientation_factor", "heat_pump_cop_nominal",
 ))
 
-def _anchor_moved(stored: Mapping[str, Any], anchor_key: str, live: float, samples: Any = None) -> bool:
-    """Whether an edited setting supersedes a stored learned ratio (#4926, #4928, nominal COP).
-    A store written before the anchor existed gives way only when nothing had been learned, matching ``StandbyCooling.superseded``."""
-    began = stored.get(anchor_key)
-    if began is None:
-        return bool(samples == 0)
-    val = finite_float(began)
-    return val is not None and val != live
+def _anchor_moved(stored: Mapping[str, Any], anchor_key: str, live: float) -> bool:
+    """Whether the setting a stored ratio was learned against has been edited since (#4926, #4928, nominal COP)."""
+    began = finite_float(stored.get(anchor_key))
+    return began is not None and began != live
+
+def _gives_way(stored: Mapping[str, Any], anchor_key: str, live: float, samples: Any) -> bool:
+    """Whether a stored ratio yields to its default: its setting was edited, or nothing was learned for it (#5070).
+    An anchor is no evidence: every save writes one, beside a value no sample ever moved too."""
+    if _anchor_moved(stored, anchor_key, live):
+        _LOGGER.info("The setting behind %s changed; what was learned against it starts again", anchor_key)
+        return True
+    return bool(samples == 0)
 
 def _needs_anchor_save(stored: Mapping[str, Any], params: ThermalParameters, sensors: Any, live: Mapping[str, Any]) -> bool:
     raw_ap = stored.get("solar_aperture")
     cop_save = params.cop_map is None and (
         COP_NOMINAL_ANCHOR_KEY not in stored
-        or _anchor_moved(stored, COP_NOMINAL_ANCHOR_KEY, _cop_nominal_anchor(params), stored.get("cop_samples"))
+        or _anchor_moved(stored, COP_NOMINAL_ANCHOR_KEY, _cop_nominal_anchor(params))
     )
     sol_save = SOLAR_APERTURE_ANCHOR_KEY not in stored or (
         isinstance(raw_ap, dict)
-        and _anchor_moved(stored, SOLAR_APERTURE_ANCHOR_KEY, _solar_aperture_product(params), raw_ap.get("n"))
+        and _anchor_moved(stored, SOLAR_APERTURE_ANCHOR_KEY, _solar_aperture_product(params))
     )
     buf_save = BUFFER_VOLUME_ANCHOR_KEY not in stored or _anchor_moved(
         stored, BUFFER_VOLUME_ANCHOR_KEY, _buffer_volume_anchor(params))
@@ -146,13 +151,12 @@ def _sync_learned_settings(learner: ThermalLearning, prior_params: ThermalParame
     if params.cop_map is None and _cop_nominal_anchor(prior_params) != _cop_nominal_anchor(params):
         learner.reset_cop(); changed = True
     if _buffer_volume_anchor(prior_params) != _buffer_volume_anchor(params):
-        learner.reset_buffer(_buffer_default_rate(params)); changed = True
+        learner.reset_buffer(_buffer_default_rate(learner._ports.config(), params)); changed = True
     return changed
 
 def _buffer_load_key(learner: ThermalLearning, stored: Mapping[str, Any], params: ThermalParameters) -> str | None:
-    if _anchor_moved(stored, BUFFER_VOLUME_ANCHOR_KEY, _buffer_volume_anchor(params)):
-        _LOGGER.info("The buffer tank volume changed; the learned buffer cooling rate starts again")
-        learner.reset_buffer(_buffer_default_rate(params))
+    if _gives_way(stored, BUFFER_VOLUME_ANCHOR_KEY, _buffer_volume_anchor(params), stored.get("buffer_cooling_samples")):
+        learner.reset_buffer(_buffer_default_rate(learner._ports.config(), params))
         return None
     return "buffer_cooling_rate"
 
@@ -161,8 +165,7 @@ def _restore_solar_aperture(learner: ThermalLearning, stored: Mapping[str, Any])
     raw_ap = stored.get("solar_aperture")
     if not isinstance(raw_ap, dict):
         return
-    if _anchor_moved(stored, SOLAR_APERTURE_ANCHOR_KEY, _solar_aperture_product(learner._ports.params()), raw_ap.get("n")):
-        _LOGGER.info("The solar aperture changed; the learned solar factor starts again")
+    if _gives_way(stored, SOLAR_APERTURE_ANCHOR_KEY, _solar_aperture_product(learner._ports.params()), raw_ap.get("n")):
         learner.reset_solar_aperture()
         return
     for key, lo in (("n", 0.0), ("mx", 0.0), ("my", -np.inf), ("cov", -np.inf), ("var", 0.0), ("scale", -np.inf)):
@@ -174,10 +177,9 @@ def _cop_load_key(learner: ThermalLearning, stored: Mapping[str, Any], params: T
     if not learns_cop(learner._ports.config()):
         return None
     cop_key = cop_law.scale_key(stored, params.cop_map, COP_STORE_KEY)
-    if cop_key is not None and params.cop_map is None and _anchor_moved(
+    if cop_key is not None and params.cop_map is None and _gives_way(
         stored, COP_NOMINAL_ANCHOR_KEY, _cop_nominal_anchor(params), stored.get("cop_samples")
     ):
-        _LOGGER.info("The nominal COP changed; the learned COP scale starts again")
         learner.reset_cop()
         return None
     return cop_key
@@ -402,8 +404,7 @@ class ThermalLearning:
         params, config = ports.params(), ports.config()
         self.store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
             hass, THERMAL_LEARNING_STORE_VERSION, f"{DOMAIN}_{entry_id}_thermal_learning")
-        # 0.0 on the parameters means "no rate known yet": the prior then comes from the tank's own size.
-        self.buffer_cooling_rate: float = _buffer_default_rate(params)
+        self.buffer_cooling_rate: float = _buffer_default_rate(config, params)
         self.buffer_cooling_samples: int = 0
         self._last_buffer_temp_sample: float | None = None
         self._last_buffer_sample_time: datetime | None = None

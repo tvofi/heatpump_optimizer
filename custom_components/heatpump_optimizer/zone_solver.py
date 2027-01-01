@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from .batchmath import rounded_hinge, row_sums
-from .comfort_floor import BAND_GAP_C
+from .comfort_floor import BAND_GAP_C, FloorRaise
 from .const import ECONOMY_ABSOLUTE_FLOOR
 from .emitters import circuit_nodes, floor_slabs, house_emitters, zone_heat
 from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_temperatures
@@ -582,7 +582,8 @@ def ua_mean(p: ThermalParameters, target: Target) -> float:
 
 
 def _binding(air: np.ndarray, floors: np.ndarray) -> np.ndarray:
-    return np.argmin(air[:, 1:] - floors, axis=0)
+    binding: np.ndarray = np.argmin(air[:, 1:] - floors, axis=0)
+    return binding
 
 
 def binding_room(air: np.ndarray, floors: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -607,4 +608,5 @@ def binding_view(h: _Horizon, air: np.ndarray) -> _Horizon:
     return replace(
         h, comfort_targets=bound(h.comfort_targets), temp_min_bounds=bound(h.temp_min_bounds),
         temp_max_bounds=bound(h.temp_max_bounds), away_floor_drops=bound_if(h.away_floor_drops),
-        room_lifts=bound_if(h.room_lifts))
+        floor_raise=None if h.floor_raise is None else FloorRaise(
+            bound(h.floor_raise.configured), bound(h.floor_raise.raised_by), bound_if(h.floor_raise.room_lifts)))

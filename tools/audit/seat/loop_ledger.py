@@ -262,7 +262,8 @@ def load_ref(repo: str, ref: str, weeks: bool = True) -> tuple[list, dict | None
     paths = sorted((p for p in r.stdout.split() if roster_lib.newest_roster([p])), key=roster_lib.roster_round)
     out, when = [], {}
     for p in paths:
-        out.append((roster_lib.roster_round(p), p, json.loads(roster_lib._git(repo, "show", f"{ref}:{p}").stdout)))
+        out.append((roster_lib.roster_round(p), p, roster_lib.parse_roster(
+            roster_lib._git(repo, "show", f"{ref}:{p}").stdout, repo, p)))
         if not weeks:
             continue
         b = roster_lib._git(repo, "blame", "--line-porcelain", ref, "--", p)

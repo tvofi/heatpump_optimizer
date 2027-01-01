@@ -299,7 +299,7 @@ def held_back(
 
 def _mean_of(columns: Sequence[np.ndarray]) -> np.ndarray:
     """The mean of the values that are there, row by row; NaN where none is."""
-    there = ~np.isnan(columns)
+    there = ~np.isnan(np.asarray(columns))
     n = there.sum(axis=0)
     mean: np.ndarray = np.divide(np.where(there, columns, 0.0).sum(axis=0), n, out=np.full(n.shape, np.nan), where=n > 0)
     return mean

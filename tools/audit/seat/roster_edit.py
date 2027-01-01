@@ -13,6 +13,7 @@
     python3 tools/audit/seat/roster_edit.py drop-carry  <group> <index | --match TEXT>
     python3 tools/audit/seat/roster_edit.py mark-carry  <group> <index | --match TEXT>
         implemented <sha> | moved <GROUP> | dismissed <reason>
+    python3 tools/audit/seat/roster_edit.py record-commit <group> <sha>
     python3 tools/audit/seat/roster_edit.py set-size    <group> <size> [--cite <ref>@<sha>]
     python3 tools/audit/seat/roster_edit.py set-price   <group> <minutes> --price-cite <the owner's words>
     python3 tools/audit/seat/roster_edit.py set-source  <group> <outside | ->
@@ -143,13 +144,19 @@ resolve is refused whether or not the text names a proposal.
   mark-carry   discharges one carry (selected as drop-carry selects) by
                appending `[implemented: <sha>]`, `[moved: <GROUP>]` (an
                existing open group) or `[dismissed: <reason>]`; refuses a
-               carry already marked. `implemented` records that the sha is
+               carry already marked, save that `implemented <sha>` may follow
+               an `implemented` mark whose sha is not on main, and `moved
+               <GROUP>` a `moved` mark naming another group (the same live
+               destination test). `implemented` records that the sha is
                on main; it is not a verification. A carry that sat on a
                closed group at roster_lib.CARRY_CUTOVER is legacy and needs
                no mark. A mark that leaves a `carries-open` group owing no
                carry writes `done` as set-stage done would, HELD at
                carries-open while it owns an open issue nothing else owns
                (`close_discharged`, then the done hold);
+  record-commit appends the carry "the group's own commit" marked
+               `[implemented: <sha>]`, and closes the group as mark-carry does;
+               refused where a carry is marked implemented already;
   set-size     writes the group's own `size`, refusing a size the duration
                model (tools/plan/durations.json) does not key -- the
                `_size_why` check append-group runs -- and, with --cite, a
@@ -739,18 +746,21 @@ def _carry_index(g, index, match, op):
     return i
 
 
-def op_mark_carry(roster, group, index, match, kind, arg):
+def op_mark_carry(roster, group, index, match, kind, arg, unproven=lambda g, sha: False):
     """Discharge one carry by appending its mark (roster_lib.carry_mark's
-    grammar), so roster_lib.pending_carries stops counting it."""
+    grammar), so roster_lib.pending_carries stops counting it. A new sha may
+    follow an `implemented` mark `unproven` says does not prove the group, and
+    a `moved` mark may be followed by a move to another group."""
     g = _need(roster, group)
     i = _carry_index(g, index, match, "mark-carry")
-    if roster_lib.carry_mark(g["carry"][i]):
-        raise Refuse(f"mark-carry: {group} carry[{i}] is already marked "
-                     f"{roster_lib.carry_mark(g['carry'][i])}")
+    arg = " ".join((arg or "").split())
+    old = roster_lib.carry_mark(g["carry"][i])
+    if old and (old[0] != kind or old[1] == arg
+                or not (kind == "moved" or kind == "implemented" and unproven(g, old[1]))):
+        raise Refuse(f"mark-carry: {group} carry[{i}] is already marked {old}")
     if kind not in roster_lib.CARRY_MARKS:
         raise Refuse(f"mark-carry: the mark is one of "
                      f"{', '.join(roster_lib.CARRY_MARKS)}, not {kind!r}")
-    arg = " ".join((arg or "").split())
     if kind == "implemented" and not SHA_RE.match(arg):
         raise Refuse(f"mark-carry: implemented needs a sha: {arg!r}")
     if kind == "moved":
@@ -769,6 +779,19 @@ def op_mark_carry(roster, group, index, match, kind, arg):
     if "]" in arg:
         raise Refuse(f"mark-carry: a mark's value holds no ']': {arg!r}")
     g["carry"][i] = f"{g['carry'][i]} [{kind}: {arg}]"
+
+
+def op_record_commit(roster, group, sha):
+    """Record the group's own commit as a carry of its own, marked implemented:
+    the proof `roster_lib.done_why` asks of a group no carry names a commit for."""
+    g = _need(roster, group)
+    if not SHA_RE.match(sha):
+        raise Refuse(f"record-commit needs a sha: {sha!r}")
+    carry = g.setdefault("carry", [])
+    if any((roster_lib.carry_mark(c) or ("",))[0] == "implemented" for c in carry):
+        raise Refuse(f"record-commit: {group} has a carry marked implemented; "
+                     "mark-carry replaces a mark that does not prove the group")
+    carry.append(f"the group's own commit [implemented: {sha}]")
 
 
 def op_set_bug(roster, group, key, raw, note=True):
@@ -814,7 +837,8 @@ def op_set_bugs(roster, raw):
 
 
 def apply_op(roster, op, group, value, field, at_sha, match=None, rel="",
-             sizes=(), legacy=None, rest=(), into=None, reason=None):
+             sizes=(), legacy=None, rest=(), into=None, reason=None,
+             unproven=lambda g, sha: False):
     """One op on a loaded roster -- re-run on each attempt of a push race,
     so the edit is applied to the tip it is pushed onto. `rel` is the roster's
     path and `sizes` the duration model's vocabulary, for a refusal to name
@@ -847,7 +871,9 @@ def apply_op(roster, op, group, value, field, at_sha, match=None, rel="",
         op_set_bugs(roster, value)
     elif op == "mark-carry":
         kind, *arg = list(rest) or [""]
-        op_mark_carry(roster, group, value, match, kind, " ".join(arg))
+        op_mark_carry(roster, group, value, match, kind, " ".join(arg), unproven)
+    elif op == "record-commit":
+        op_record_commit(roster, group, value)
     elif op == "move-finding":
         op_move_finding(roster, group, value, (list(rest) or [""])[0])
     else:
@@ -1461,6 +1487,13 @@ def write_roster(checkout, ref, branch, worktree, roster_path, msg, push,
         before = json.loads(base_text)
         if not edit(roster, rel):
             return 0
+        reopened = roster_lib.derive_done(roster, str(checkout), rel)
+        if reopened and (why := roster_lib.no_history(str(checkout))):
+            raise Refuse(f"done could not be checked: {why}; nothing written")
+        for g in roster["groups"]:
+            g.pop(roster_lib.UNPROVEN, None)
+        for gid, why in reopened:
+            print(f"{gid}: not done, written carries-open: {why}")
         why = triage_refusal(added_texts(before, roster),
                              ruling_reader(worktree, checkout))
         if why:
@@ -1524,7 +1557,7 @@ def build_parser():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("op", choices=("set-stage", "wire-issue", "unwire-issue", "append-group",
                                   "edit-brief", "append-carry", "set-resume",
-                                  "set-after", "drop-carry", "mark-carry",
+                                  "set-after", "drop-carry", "mark-carry", "record-commit",
                                   "set-size", "set-files", "set-source", "set-field",
                                   "set-price", "move-finding", "set-bug", "set-bugs"))
     p.add_argument("group")
@@ -1654,15 +1687,16 @@ def make_edit(a, value, rest, hold=True):
             apply_files_op(roster, a, value, rel, a.checkout, a.worktree)
             return True
         legacy = None
-        if a.op in ("set-stage", "set-resume", "mark-carry"):
+        if a.op in ("set-stage", "set-resume", "mark-carry", "record-commit"):
             try:
                 legacy = roster_lib.read_legacy(a.worktree, rel)
             except roster_lib.RosterNotFound as e:
                 raise Refuse(f"the carry cut-over is unreadable, so no "
                              f"stage is written: {e}")
         apply_op(roster, a.op, a.group, value, a.field, a.at_sha, a.match,
-                 rel, sizes, legacy, rest, a.into, a.reason)
-        closed = a.op == "mark-carry" and close_discharged(roster, a.group, legacy)
+                 rel, sizes, legacy, rest, a.into, a.reason,
+                 lambda g, sha: roster_lib.mark_unproven(str(a.checkout), g, sha))
+        closed = a.op in ("mark-carry", "record-commit") and close_discharged(roster, a.group, legacy)
         if hold and (closed or a.op == "set-stage" or (a.op == "set-resume" and a.field == "stage")):
             try:
                 held = hold_done(roster, a.group, a.worktree, carry_audit.issue_reader(
@@ -2020,6 +2054,80 @@ def _self_test() -> int:
                         + (["--push"] if push else []))
         except SystemExit as e:
             return e.code  # argparse refuses (unknown op/field) as SystemExit
+
+    # DERIVED DONE at the push: with the marks' first round lowered to this
+    # fixture's, a `done` no carry proves is written carries-open, and each
+    # repair the instrument page names reaches `done` by the ops alone.
+    on_main = run(["git", "-C", str(seed), "rev-parse", "HEAD"]).strip()  # touches README.md
+
+    def derived(op, value, *rest, checkout=None):
+        nonlocal drv
+        out, held = io.StringIO(), drv
+        drv = checkout or drv
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                rc = edit(op, "R9-B", value, branch="edit-derived", wt="wt-shallow" if checkout else "wt-derived",
+                          rest=rest)
+        finally:
+            drv = held
+        pushed = json.loads(run(["git", "-C", str(origin), "show", f"edit-derived:{FIXTURE_ROSTER}"]))
+        g = next(g for g in pushed["groups"] if g["group"] == "R9-B")
+        return rc, g["resume"]["stage"], g.get("carry") or [], out.getvalue(), g
+
+    first, roster_lib.DERIVED_DONE_ROUND = roster_lib.DERIVED_DONE_ROUND, 9
+    try:
+        rc, stage, _, out, g = derived("set-stage", "done")
+        check("a pushed `done` with no commit on main is written carries-open, its reason printed and not stored",
+              rc == 0 and stage == "carries-open" and "no carry names a commit" in out
+              and roster_lib.UNPROVEN not in g, (rc, stage, out[-300:]))
+        derived("set-files", None, "--add", "README.md")
+        shallow = Path(tmp, "shallow")
+        throwaway_git_clone(origin.as_uri(), shallow, "-q", "--depth", "1")
+        rc, stage, _, out, _ = derived("set-stage", "done", checkout=shallow)
+        check("a shallow clone refuses to write a done it cannot check",
+              rc == 2 and stage == "carries-open" and "nothing written" in out and "shallow" in out,
+              (rc, stage, out[-300:]))
+        rc, stage, carry, out, _ = derived("record-commit", on_main)
+        check("record-commit closes a merged group that has no carry",
+              rc == 0 and stage == "done" and len(carry) == 1 and on_main in carry[0], (rc, stage, carry, out[-300:]))
+        rc, _, after, out, _ = derived("record-commit", on_main)
+        check("record-commit refuses where a carry is marked implemented, and no sha",
+              rc == 2 and after == carry and "mark-carry" in out and derived("record-commit", "main")[0] == 2,
+              (rc, after, out[-300:]))
+        rc, _, after, out, _ = derived("mark-carry", "0", "implemented", "0" * 40)
+        check("mark-carry keeps an implemented mark whose sha is on main",
+              rc == 2 and after == carry and "already marked" in out, (rc, after, out[-300:]))
+        derived("set-stage", "in-progress")
+        lane, os.environ[LANE_ENV] = os.environ.get(LANE_ENV), LANE_VALUE
+        try:
+            derived("append-carry", "the re-cut one")
+        finally:
+            os.environ.pop(LANE_ENV) if lane is None else os.environ.__setitem__(LANE_ENV, lane)
+        derived("mark-carry", "1", "implemented", "0" * 40)
+        rc, stage, _, _, _ = derived("set-stage", "done")
+        check("a mark whose sha is not on main holds the group", rc == 0 and stage == "carries-open", (rc, stage))
+        rc, _, after, out, _ = derived("mark-carry", "1", "implemented", "0" * 40)
+        check("mark-carry refuses the same mark again: a replayed queue line adds nothing",
+              rc == 2 and after[1].count("[") == 1, (rc, after))
+        rc, stage, after, out, _ = derived("mark-carry", "1", "implemented", on_main)
+        check("mark-carry replaces a mark whose sha is not on main, losing no text, and the group closes",
+              rc == 0 and stage == "done"
+              and after[1] == f"the re-cut one [implemented: {'0' * 40}] [implemented: {on_main}]",
+              (rc, stage, after, out[-300:]))
+        wrong = run(["git", "-C", str(seed), "rev-parse", "HEAD~1"]).strip()  # on main, the roster only
+        derived("drop-carry", "1")
+        derived("drop-carry", "0")
+        rc, _, after, out, _ = derived("record-commit", "main")
+        check("record-commit refuses what is not a sha where no carry is implemented",
+              rc == 2 and after == [] and "needs a sha" in out, (rc, after, out[-300:]))
+        derived("record-commit", wrong)
+        rc, stage, after, out, _ = derived("mark-carry", "0", "implemented", on_main)
+        check("mark-carry replaces a mark on main that touches none of the group's files, keeping the old one",
+              rc == 0 and stage == "done"
+              and after == [f"the group's own commit [implemented: {wrong}] [implemented: {on_main}]"],
+              (rc, stage, after, out[-300:]))
+    finally:
+        roster_lib.DERIVED_DONE_ROUND = first
 
     def sysrc(call):
         """The exit code of a call that may refuse through argparse's
@@ -2895,6 +3003,28 @@ def _self_test() -> int:
     rc, out = mark("4", "dismissed", "ab")
     check("mark-carry with a plain value lands (null control)",
           rc == 0 and at_mark("R9-B")["carry"][4] == "carry five [dismissed: ab]",
+          (rc, out[-300:]))
+    # A MOVED CARRY MOVES ON: the group it went to finished without it, so the
+    # source names the next one. Only from a moved mark, only to a new group
+    # that can take it.
+    edit("append-group", "R9-C", str(newg), branch="mark-1")
+    edit("set-stage", "R9-C", "refused", branch="mark-1")
+    t1 = tip("mark-1")
+    for name, args, why in (
+            ("the group it names already", ("moved", "R9-A"), "already marked"),
+            ("a dismissal", ("dismissed", "not needed"), "already marked"),
+            ("a group that can take no carry", ("moved", "R9-C"), "moved R9-C is refused")):
+        rc, out = mark("1", *args)
+        check(f"mark-carry refuses, after a moved mark, {name}",
+              rc not in (0, None) and why in out and tip("mark-1") == t1, (rc, out[-300:]))
+    edit("set-stage", "R9-C", "in-progress", branch="mark-1")
+    t1 = tip("mark-1")
+    rc, out = mark("0", "moved", "R9-C")
+    check("mark-carry refuses a move after an implemented mark",
+          rc not in (0, None) and "already marked" in out and tip("mark-1") == t1, (rc, out[-300:]))
+    rc, out = mark("1", "moved", "R9-C")
+    check("mark-carry moves a moved carry on to a new live group, keeping the old mark",
+          rc == 0 and at_mark("R9-B")["carry"][1] == "carry two [moved: R9-A] [moved: R9-C]",
           (rc, out[-300:]))
     # THE CLOSING ARM (tvofi 2026-11-07, proposal 1): a mark that discharges
     # the last pending carry of a carries-open group writes what set-stage done

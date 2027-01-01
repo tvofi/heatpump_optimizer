@@ -25,6 +25,29 @@
 # next branch restates its own footprint, claims included.
 #
 
+# What-if comfort slider: its maximum follows the settings page, 24 -> 26. The states
+# that draw the what-if panel move by that one attribute, max="24" -> max="26", and by nothing else.
+expanded_plan  # the comfort slider ends at 26 (was 24), the settings page's maximum
+expanded_zoomed  # the comfort slider ends at 26 (was 24), the settings page's maximum
+draft_dirty_menu_open  # the comfort slider ends at 26 (was 24), the settings page's maximum
+draft_mid_drag  # the comfort slider ends at 26 (was 24), the settings page's maximum
+whatif_edited  # the comfort slider ends at 26 (was 24), the settings page's maximum
+whatif_weekly  # the comfort slider ends at 26 (was 24), the settings page's maximum
+override_active  # the comfort slider ends at 26 (was 24), the settings page's maximum
+shared_steps  # the comfort slider ends at 26 (was 24), the settings page's maximum
+shared_steps_hover  # the comfort slider ends at 26 (was 24), the settings page's maximum
+tooltip_hover  # the comfort slider ends at 26 (was 24), the settings page's maximum
+coarse_pointer  # the comfort slider ends at 26 (was 24), the settings page's maximum
+wood_whatif  # the comfort slider ends at 26 (was 24), the settings page's maximum
+away_toggle  # the comfort slider ends at 26 (was 24), the settings page's maximum
+away_return  # the comfort slider ends at 26 (was 24), the settings page's maximum
+away_status  # the comfort slider ends at 26 (was 24), the settings page's maximum
+history_panned  # the comfort slider ends at 26 (was 24), the settings page's maximum
+history_deep_panned  # the comfort slider ends at 26 (was 24), the settings page's maximum
+history_no_power  # the comfort slider ends at 26 (was 24), the settings page's maximum
+history_unavailable  # the comfort slider ends at 26 (was 24), the settings page's maximum
+history_pending  # the comfort slider ends at 26 (was 24), the settings page's maximum
+
 # R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001, @Markus8510): third comparison heat-price
 # series (heat_source). Every rendered card state's <style> gains its colour token
 # (--hpo-series-heat_source); charts and chips are unchanged without heat_source_price
