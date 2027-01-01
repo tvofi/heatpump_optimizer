@@ -17,3 +17,4 @@
 1798783012 HB alive
 1798783017 HB load 0.99; calls_ins ended rc=0 lines=0 last=; cpu ended rc=0 lines=0 last=; fast ended rc=0 lines=0 last=; mutants ended rc=0 lines=22 last=RC m02 features rc=1 s=1235; own2 ended rc=0 lines=0 last=; rest running 27m lines=0 last=; slow ended rc=0 lines=0 last=
 1798783320 HB load 1.00; calls_ins ended rc=0 lines=0 last=; cpu ended rc=0 lines=0 last=; fast ended rc=0 lines=0 last=; mutants ended rc=0 lines=22 last=RC m02 features rc=1 s=1235; own2 ended rc=0 lines=0 last=; rest running 32m lines=0 last=; slow ended rc=0 lines=0 last=
+1798783647 DONE returned
