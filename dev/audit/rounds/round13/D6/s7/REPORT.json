@@ -1,0 +1,4450 @@
+{
+ "dimension": "D6",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D6/s7/REPORT.md",
+ "exposure": "The task named the open findings of dimension D6 by title. The plan record quotes earlier findings and dispositions; commit messages and, at past commits, docs/audit-2026-09.md and tools/audit/round4/ledger/findings-index.tsv were read to decide the sentences that cite them. No GitHub API was read; 447 GitHub pages got a HEAD request.",
+ "coverage": [
+  {
+   "step": "D6.M1",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s7 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 3927,
+   "examined": 3927,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "not_reached"
+    },
+    {
+     "item": "C133",
+     "state": "not_reached"
+    },
+    {
+     "item": "C134",
+     "state": "not_reached"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "not_reached"
+    },
+    {
+     "item": "C137",
+     "state": "not_reached"
+    },
+    {
+     "item": "C138",
+     "state": "not_reached"
+    },
+    {
+     "item": "C139",
+     "state": "not_reached"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "not_reached"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "not_reached"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    },
+    {
+     "item": "C152",
+     "state": "not_reached"
+    },
+    {
+     "item": "C153",
+     "state": "not_reached"
+    },
+    {
+     "item": "C154",
+     "state": "not_reached"
+    },
+    {
+     "item": "C155",
+     "state": "not_reached"
+    },
+    {
+     "item": "C156",
+     "state": "not_reached"
+    },
+    {
+     "item": "C157",
+     "state": "not_reached"
+    },
+    {
+     "item": "C158",
+     "state": "not_reached"
+    },
+    {
+     "item": "C159",
+     "state": "not_reached"
+    },
+    {
+     "item": "C160",
+     "state": "not_reached"
+    },
+    {
+     "item": "C161",
+     "state": "not_reached"
+    },
+    {
+     "item": "C162",
+     "state": "not_reached"
+    },
+    {
+     "item": "C163",
+     "state": "not_reached"
+    },
+    {
+     "item": "C164",
+     "state": "not_reached"
+    },
+    {
+     "item": "C165",
+     "state": "not_reached"
+    },
+    {
+     "item": "C166",
+     "state": "not_reached"
+    },
+    {
+     "item": "C167",
+     "state": "not_reached"
+    },
+    {
+     "item": "C168",
+     "state": "not_reached"
+    },
+    {
+     "item": "C169",
+     "state": "not_reached"
+    },
+    {
+     "item": "C170",
+     "state": "not_reached"
+    },
+    {
+     "item": "C171",
+     "state": "not_reached"
+    },
+    {
+     "item": "C172",
+     "state": "not_reached"
+    },
+    {
+     "item": "C173",
+     "state": "not_reached"
+    },
+    {
+     "item": "C174",
+     "state": "not_reached"
+    },
+    {
+     "item": "C175",
+     "state": "not_reached"
+    },
+    {
+     "item": "C176",
+     "state": "not_reached"
+    },
+    {
+     "item": "C177",
+     "state": "not_reached"
+    },
+    {
+     "item": "C178",
+     "state": "not_reached"
+    },
+    {
+     "item": "C179",
+     "state": "not_reached"
+    },
+    {
+     "item": "C180",
+     "state": "not_reached"
+    },
+    {
+     "item": "C181",
+     "state": "not_reached"
+    },
+    {
+     "item": "C182",
+     "state": "not_reached"
+    },
+    {
+     "item": "C183",
+     "state": "not_reached"
+    },
+    {
+     "item": "C184",
+     "state": "not_reached"
+    },
+    {
+     "item": "C185",
+     "state": "not_reached"
+    },
+    {
+     "item": "C186",
+     "state": "not_reached"
+    },
+    {
+     "item": "C187",
+     "state": "not_reached"
+    },
+    {
+     "item": "C188",
+     "state": "not_reached"
+    },
+    {
+     "item": "C189",
+     "state": "not_reached"
+    },
+    {
+     "item": "C190",
+     "state": "not_reached"
+    },
+    {
+     "item": "C191",
+     "state": "not_reached"
+    },
+    {
+     "item": "C192",
+     "state": "not_reached"
+    },
+    {
+     "item": "C193",
+     "state": "not_reached"
+    },
+    {
+     "item": "C194",
+     "state": "not_reached"
+    },
+    {
+     "item": "C195",
+     "state": "not_reached"
+    },
+    {
+     "item": "C196",
+     "state": "not_reached"
+    },
+    {
+     "item": "C197",
+     "state": "not_reached"
+    },
+    {
+     "item": "C198",
+     "state": "not_reached"
+    },
+    {
+     "item": "C199",
+     "state": "not_reached"
+    },
+    {
+     "item": "C200",
+     "state": "not_reached"
+    },
+    {
+     "item": "C889",
+     "state": "not_reached"
+    },
+    {
+     "item": "C893",
+     "state": "not_reached"
+    },
+    {
+     "item": "C897",
+     "state": "not_reached"
+    },
+    {
+     "item": "C898",
+     "state": "not_reached"
+    },
+    {
+     "item": "C903",
+     "state": "not_reached"
+    },
+    {
+     "item": "C906",
+     "state": "not_reached"
+    },
+    {
+     "item": "C909",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s7/LEDGER.tsv --plant --seat D6-s7 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894: rows=3927 unrowed=0; 3053 claims, 874 no-claim. Redispatched items name files in other seats' cells. The Pages site is seat D6-s9's."
+  },
+  {
+   "step": "D6.M2",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s7 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 3927,
+   "examined": 3163,
+   "not_reached": [
+    "dev/governance/dimensions/D0.md#b6b5ceb0ae (L65; obstacle: no deciding source on this box, tried in two passes over the tree and the history: the +0.15/-0.79/1-of-6 figures are restated in a roster; only running r10_solver_winner_polish.py at #2612 (BLAS-dependent, slow) or its PR body decid)",
+    "dev/governance/dimensions/D1.md#828cd7d54b (L70; obstacle: no deciding source on this box, tried in two passes over the tree and the history: Home Assistant core's config-entry state machine is an outside product)",
+    "dev/governance/dimensions/D10.md#6f34fff64d (L11; obstacle: no deciding source on this box, tried in two passes over the tree and the history: external Home Assistant documentation)",
+    "dev/governance/dimensions/D10.md#e54928b6a9 (L22; obstacle: no deciding source on this box, tried in two passes over the tree and the history: external Home Assistant documentation)",
+    "dev/governance/dimensions/D11.md#a6b2b54c03 (L33; obstacle: no deciding source on this box, tried in two passes over the tree and the history: external Scorecard / OWASP publications)",
+    "dev/governance/dimensions/D11.md#fa13b6de4c (L33; obstacle: no deciding source on this box, tried in two passes over the tree and the history: external Scorecard / OWASP publications)",
+    "dev/governance/dimensions/D11.md#16ccae7b10 (L51; obstacle: no deciding source on this box, tried in two passes over the tree and the history: external Scorecard / OWASP publications)",
+    "dev/governance/dimensions/D11.md#1a50aec2ff (L120; obstacle: no deciding source on this box, tried in two passes over the tree and the history: live GitHub API behaviour)",
+    "dev/governance/dimensions/D13.md#d6fcfb1dcf (L78; obstacle: no deciding source on this box, tried in two passes over the tree and the history: live GitHub API behaviour)",
+    "dev/governance/dimensions/D13.md#850f432351 (L81; obstacle: no deciding source on this box, tried in two passes over the tree and the history: live GitHub API behaviour)",
+    "dev/governance/dimensions/D4.md#3719dacd36 (L50; obstacle: no deciding source on this box, tried in two passes over the tree and the history: depends on the audit environment and the owner's install)",
+    "dev/governance/dimensions/D7.md#dcc3b0c3d3 (L35; obstacle: no deciding source on this box, tried in two passes over the tree and the history: ref audit/r12-special-cases-judge is not in this clone)",
+    "dev/governance/dimensions/D8.md#b65e522b36 (L58; obstacle: no deciding source on this box, tried in two passes over the tree and the history: the finder harness and its readings are round evidence this pass may not read)",
+    "dev/governance/dimensions/D9.md#87e2d18fdd (L47; obstacle: no deciding source on this box, tried in two passes over the tree and the history: 757e164 is not an object in this clone)",
+    "dev/governance/dimensions/criteria/D9-criteria.md#0eeb4c6116 (L37; obstacle: no deciding source on this box, tried in two passes over the tree and the history: the 16384-byte limit is Home Assistant recorder's constant, an outside product)",
+    "dev/governance/roles/COMMON.md#04fb61829e (L49; obstacle: no deciding source on this box, tried in two passes over the tree and the history: the harness is under dev/audit/rounds/, which may not be read)",
+    "dev/governance/roles/fixer.md#78ef0c3ffd (L190; obstacle: no deciding source on this box, tried in two passes over the tree and the history: numpy reduction behaviour across architectures needs runs on several of them)",
+    "dev/governance/roles/orchestrator.md#f4e172b19d (L59; obstacle: no deciding source on this box, tried in two passes over the tree and the history: GitHub closing-keyword behaviour)",
+    "dev/governance/roles/orchestrator.md#67a9855eac (L59; obstacle: no deciding source on this box, tried in two passes over the tree and the history: GitHub closing-keyword behaviour)",
+    "dev/governance/roles/orchestrator.md#28556edf48 (L59; obstacle: no deciding source on this box, tried in two passes over the tree and the history: GitHub closing-keyword behaviour)",
+    "dev/governance/roles/orchestrator.md#8eff5571c6 (L127; obstacle: no deciding source on this box, tried in two passes over the tree and the history: past damage to a seat's work is a session event)",
+    "dev/governance/roles/orchestrator.md#a2a750d007 (L185; obstacle: no deciding source on this box, tried in two passes over the tree and the history: the twenty undispositioned PRs are a past GitHub measurement)",
+    "dev/governance/roles/root-cause.md#b4925110ac (L18; obstacle: no deciding source on this box, tried in two passes over the tree and the history: how #511 was filed and what a collision was first read as are issue/session history)",
+    "dev/governance/roles/root-cause.md#7b8f445fd9 (L21; obstacle: no deciding source on this box, tried in two passes over the tree and the history: how #511 was filed and what a collision was first read as are issue/session history)",
+    "dev/governance/roles/standing-merge.md#80a86489e4 (L28; obstacle: no deciding source on this box, tried in two passes over the tree and the history: which issues GitHub closed on 2026-09-07 is an issue timeline record)",
+    "dev/programme/plan-2026-09-open-issues.md, section \"preamble\": 2 claims (2 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Why this order\": 4 claims (4 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Round-9 endgame dispositions (2026-09-28, ALT plan adoption)\": 1 claims (1 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Round-9 ALT rev-2 dispositions (2026-09-29)\": 2 claims (2 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Round-9 ALT rev-3.1 dispositions (2026-09-30, adoption)\": 13 claims (13 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Delivery status\": 626 claims (625 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold, 1 known only from the merge message); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Open friction issues — dispositions\": 33 claims (33 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Carried findings awaiting a stage\": 38 claims (38 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Round template, from round 11\": 1 claims (1 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Standing rules\": 4 claims (4 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Model routing\": 3 claims (3 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"What the runner changes\": 3 claims (3 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"When a merge turns main red\": 1 claims (1 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"The UX programme (#558) — what lane B's figure items measured\": 8 claims (8 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv"
+   ],
+   "redispatched": [
+    {
+     "item": "C201",
+     "state": "not_reached"
+    },
+    {
+     "item": "C202",
+     "state": "not_reached"
+    },
+    {
+     "item": "C203",
+     "state": "not_reached"
+    },
+    {
+     "item": "C204",
+     "state": "not_reached"
+    },
+    {
+     "item": "C205",
+     "state": "not_reached"
+    },
+    {
+     "item": "C206",
+     "state": "not_reached"
+    },
+    {
+     "item": "C207",
+     "state": "not_reached"
+    },
+    {
+     "item": "C208",
+     "state": "not_reached"
+    },
+    {
+     "item": "C209",
+     "state": "not_reached"
+    },
+    {
+     "item": "C210",
+     "state": "not_reached"
+    },
+    {
+     "item": "C211",
+     "state": "not_reached"
+    },
+    {
+     "item": "C212",
+     "state": "not_reached"
+    },
+    {
+     "item": "C213",
+     "state": "not_reached"
+    },
+    {
+     "item": "C214",
+     "state": "not_reached"
+    },
+    {
+     "item": "C215",
+     "state": "not_reached"
+    },
+    {
+     "item": "C216",
+     "state": "not_reached"
+    },
+    {
+     "item": "C217",
+     "state": "not_reached"
+    },
+    {
+     "item": "C218",
+     "state": "not_reached"
+    },
+    {
+     "item": "C219",
+     "state": "not_reached"
+    },
+    {
+     "item": "C220",
+     "state": "not_reached"
+    },
+    {
+     "item": "C221",
+     "state": "not_reached"
+    },
+    {
+     "item": "C222",
+     "state": "not_reached"
+    },
+    {
+     "item": "C223",
+     "state": "not_reached"
+    },
+    {
+     "item": "C224",
+     "state": "examined"
+    },
+    {
+     "item": "C225",
+     "state": "examined"
+    },
+    {
+     "item": "C226",
+     "state": "examined"
+    },
+    {
+     "item": "C227",
+     "state": "examined"
+    },
+    {
+     "item": "C228",
+     "state": "examined"
+    },
+    {
+     "item": "C229",
+     "state": "examined"
+    },
+    {
+     "item": "C230",
+     "state": "examined"
+    },
+    {
+     "item": "C231",
+     "state": "examined"
+    },
+    {
+     "item": "C232",
+     "state": "examined"
+    },
+    {
+     "item": "C233",
+     "state": "examined"
+    },
+    {
+     "item": "C234",
+     "state": "examined"
+    },
+    {
+     "item": "C235",
+     "state": "examined"
+    },
+    {
+     "item": "C236",
+     "state": "examined"
+    },
+    {
+     "item": "C237",
+     "state": "examined"
+    },
+    {
+     "item": "C238",
+     "state": "examined"
+    },
+    {
+     "item": "C239",
+     "state": "examined"
+    },
+    {
+     "item": "C240",
+     "state": "not_reached"
+    },
+    {
+     "item": "C241",
+     "state": "not_reached"
+    },
+    {
+     "item": "C242",
+     "state": "not_reached"
+    },
+    {
+     "item": "C243",
+     "state": "not_reached"
+    },
+    {
+     "item": "C244",
+     "state": "not_reached"
+    },
+    {
+     "item": "C245",
+     "state": "not_reached"
+    },
+    {
+     "item": "C246",
+     "state": "not_reached"
+    },
+    {
+     "item": "C247",
+     "state": "not_reached"
+    },
+    {
+     "item": "C248",
+     "state": "not_reached"
+    },
+    {
+     "item": "C249",
+     "state": "not_reached"
+    },
+    {
+     "item": "C250",
+     "state": "not_reached"
+    },
+    {
+     "item": "C251",
+     "state": "not_reached"
+    },
+    {
+     "item": "C252",
+     "state": "not_reached"
+    },
+    {
+     "item": "C253",
+     "state": "not_reached"
+    },
+    {
+     "item": "C254",
+     "state": "not_reached"
+    },
+    {
+     "item": "C255",
+     "state": "not_reached"
+    },
+    {
+     "item": "C256",
+     "state": "not_reached"
+    },
+    {
+     "item": "C257",
+     "state": "not_reached"
+    },
+    {
+     "item": "C258",
+     "state": "not_reached"
+    },
+    {
+     "item": "C259",
+     "state": "not_reached"
+    },
+    {
+     "item": "C260",
+     "state": "not_reached"
+    },
+    {
+     "item": "C261",
+     "state": "not_reached"
+    },
+    {
+     "item": "C262",
+     "state": "not_reached"
+    },
+    {
+     "item": "C263",
+     "state": "not_reached"
+    },
+    {
+     "item": "C264",
+     "state": "not_reached"
+    },
+    {
+     "item": "C265",
+     "state": "not_reached"
+    },
+    {
+     "item": "C266",
+     "state": "not_reached"
+    },
+    {
+     "item": "C267",
+     "state": "not_reached"
+    },
+    {
+     "item": "C268",
+     "state": "not_reached"
+    },
+    {
+     "item": "C269",
+     "state": "not_reached"
+    },
+    {
+     "item": "C270",
+     "state": "not_reached"
+    },
+    {
+     "item": "C271",
+     "state": "not_reached"
+    },
+    {
+     "item": "C272",
+     "state": "not_reached"
+    },
+    {
+     "item": "C273",
+     "state": "not_reached"
+    },
+    {
+     "item": "C274",
+     "state": "not_reached"
+    },
+    {
+     "item": "C275",
+     "state": "not_reached"
+    },
+    {
+     "item": "C276",
+     "state": "not_reached"
+    },
+    {
+     "item": "C277",
+     "state": "not_reached"
+    },
+    {
+     "item": "C278",
+     "state": "not_reached"
+    },
+    {
+     "item": "C279",
+     "state": "not_reached"
+    },
+    {
+     "item": "C280",
+     "state": "not_reached"
+    },
+    {
+     "item": "C281",
+     "state": "not_reached"
+    },
+    {
+     "item": "C282",
+     "state": "not_reached"
+    },
+    {
+     "item": "C283",
+     "state": "not_reached"
+    },
+    {
+     "item": "C284",
+     "state": "not_reached"
+    },
+    {
+     "item": "C285",
+     "state": "not_reached"
+    },
+    {
+     "item": "C286",
+     "state": "not_reached"
+    },
+    {
+     "item": "C287",
+     "state": "not_reached"
+    },
+    {
+     "item": "C288",
+     "state": "not_reached"
+    },
+    {
+     "item": "C289",
+     "state": "not_reached"
+    },
+    {
+     "item": "C290",
+     "state": "not_reached"
+    },
+    {
+     "item": "C291",
+     "state": "not_reached"
+    },
+    {
+     "item": "C292",
+     "state": "not_reached"
+    },
+    {
+     "item": "C293",
+     "state": "not_reached"
+    },
+    {
+     "item": "C294",
+     "state": "not_reached"
+    },
+    {
+     "item": "C295",
+     "state": "not_reached"
+    },
+    {
+     "item": "C296",
+     "state": "not_reached"
+    },
+    {
+     "item": "C297",
+     "state": "not_reached"
+    },
+    {
+     "item": "C298",
+     "state": "not_reached"
+    },
+    {
+     "item": "C299",
+     "state": "not_reached"
+    },
+    {
+     "item": "C300",
+     "state": "not_reached"
+    },
+    {
+     "item": "C301",
+     "state": "not_reached"
+    },
+    {
+     "item": "C302",
+     "state": "not_reached"
+    },
+    {
+     "item": "C303",
+     "state": "not_reached"
+    },
+    {
+     "item": "C304",
+     "state": "not_reached"
+    },
+    {
+     "item": "C305",
+     "state": "not_reached"
+    },
+    {
+     "item": "C306",
+     "state": "not_reached"
+    },
+    {
+     "item": "C307",
+     "state": "not_reached"
+    },
+    {
+     "item": "C308",
+     "state": "not_reached"
+    },
+    {
+     "item": "C309",
+     "state": "not_reached"
+    },
+    {
+     "item": "C310",
+     "state": "not_reached"
+    },
+    {
+     "item": "C311",
+     "state": "not_reached"
+    },
+    {
+     "item": "C312",
+     "state": "not_reached"
+    },
+    {
+     "item": "C313",
+     "state": "not_reached"
+    },
+    {
+     "item": "C314",
+     "state": "not_reached"
+    },
+    {
+     "item": "C315",
+     "state": "not_reached"
+    },
+    {
+     "item": "C316",
+     "state": "not_reached"
+    },
+    {
+     "item": "C317",
+     "state": "not_reached"
+    },
+    {
+     "item": "C318",
+     "state": "not_reached"
+    },
+    {
+     "item": "C319",
+     "state": "not_reached"
+    },
+    {
+     "item": "C320",
+     "state": "not_reached"
+    },
+    {
+     "item": "C321",
+     "state": "not_reached"
+    },
+    {
+     "item": "C322",
+     "state": "not_reached"
+    },
+    {
+     "item": "C323",
+     "state": "not_reached"
+    },
+    {
+     "item": "C324",
+     "state": "not_reached"
+    },
+    {
+     "item": "C325",
+     "state": "not_reached"
+    },
+    {
+     "item": "C326",
+     "state": "not_reached"
+    },
+    {
+     "item": "C327",
+     "state": "not_reached"
+    },
+    {
+     "item": "C328",
+     "state": "not_reached"
+    },
+    {
+     "item": "C329",
+     "state": "not_reached"
+    },
+    {
+     "item": "C330",
+     "state": "not_reached"
+    },
+    {
+     "item": "C331",
+     "state": "not_reached"
+    },
+    {
+     "item": "C332",
+     "state": "not_reached"
+    },
+    {
+     "item": "C333",
+     "state": "not_reached"
+    },
+    {
+     "item": "C334",
+     "state": "not_reached"
+    },
+    {
+     "item": "C335",
+     "state": "not_reached"
+    },
+    {
+     "item": "C336",
+     "state": "not_reached"
+    },
+    {
+     "item": "C337",
+     "state": "not_reached"
+    },
+    {
+     "item": "C338",
+     "state": "not_reached"
+    },
+    {
+     "item": "C339",
+     "state": "not_reached"
+    },
+    {
+     "item": "C340",
+     "state": "not_reached"
+    },
+    {
+     "item": "C341",
+     "state": "not_reached"
+    },
+    {
+     "item": "C342",
+     "state": "not_reached"
+    },
+    {
+     "item": "C343",
+     "state": "not_reached"
+    },
+    {
+     "item": "C344",
+     "state": "not_reached"
+    },
+    {
+     "item": "C345",
+     "state": "not_reached"
+    },
+    {
+     "item": "C346",
+     "state": "not_reached"
+    },
+    {
+     "item": "C347",
+     "state": "not_reached"
+    },
+    {
+     "item": "C348",
+     "state": "not_reached"
+    },
+    {
+     "item": "C349",
+     "state": "not_reached"
+    },
+    {
+     "item": "C350",
+     "state": "not_reached"
+    },
+    {
+     "item": "C351",
+     "state": "not_reached"
+    },
+    {
+     "item": "C352",
+     "state": "not_reached"
+    },
+    {
+     "item": "C353",
+     "state": "not_reached"
+    },
+    {
+     "item": "C354",
+     "state": "not_reached"
+    },
+    {
+     "item": "C355",
+     "state": "not_reached"
+    },
+    {
+     "item": "C356",
+     "state": "not_reached"
+    },
+    {
+     "item": "C357",
+     "state": "not_reached"
+    },
+    {
+     "item": "C358",
+     "state": "not_reached"
+    },
+    {
+     "item": "C359",
+     "state": "not_reached"
+    },
+    {
+     "item": "C360",
+     "state": "not_reached"
+    },
+    {
+     "item": "C361",
+     "state": "not_reached"
+    },
+    {
+     "item": "C362",
+     "state": "not_reached"
+    },
+    {
+     "item": "C363",
+     "state": "not_reached"
+    },
+    {
+     "item": "C364",
+     "state": "not_reached"
+    },
+    {
+     "item": "C365",
+     "state": "not_reached"
+    },
+    {
+     "item": "C366",
+     "state": "not_reached"
+    },
+    {
+     "item": "C367",
+     "state": "not_reached"
+    },
+    {
+     "item": "C368",
+     "state": "not_reached"
+    },
+    {
+     "item": "C369",
+     "state": "not_reached"
+    },
+    {
+     "item": "C370",
+     "state": "not_reached"
+    },
+    {
+     "item": "C371",
+     "state": "not_reached"
+    },
+    {
+     "item": "C372",
+     "state": "not_reached"
+    },
+    {
+     "item": "C373",
+     "state": "not_reached"
+    },
+    {
+     "item": "C374",
+     "state": "not_reached"
+    },
+    {
+     "item": "C375",
+     "state": "not_reached"
+    },
+    {
+     "item": "C376",
+     "state": "not_reached"
+    },
+    {
+     "item": "C377",
+     "state": "not_reached"
+    },
+    {
+     "item": "C378",
+     "state": "not_reached"
+    },
+    {
+     "item": "C379",
+     "state": "not_reached"
+    },
+    {
+     "item": "C380",
+     "state": "not_reached"
+    },
+    {
+     "item": "C381",
+     "state": "not_reached"
+    },
+    {
+     "item": "C382",
+     "state": "not_reached"
+    },
+    {
+     "item": "C383",
+     "state": "not_reached"
+    },
+    {
+     "item": "C384",
+     "state": "not_reached"
+    },
+    {
+     "item": "C385",
+     "state": "not_reached"
+    },
+    {
+     "item": "C386",
+     "state": "not_reached"
+    },
+    {
+     "item": "C387",
+     "state": "not_reached"
+    },
+    {
+     "item": "C388",
+     "state": "not_reached"
+    },
+    {
+     "item": "C389",
+     "state": "not_reached"
+    },
+    {
+     "item": "C390",
+     "state": "not_reached"
+    },
+    {
+     "item": "C391",
+     "state": "not_reached"
+    },
+    {
+     "item": "C392",
+     "state": "not_reached"
+    },
+    {
+     "item": "C393",
+     "state": "not_reached"
+    },
+    {
+     "item": "C394",
+     "state": "not_reached"
+    },
+    {
+     "item": "C395",
+     "state": "not_reached"
+    },
+    {
+     "item": "C396",
+     "state": "not_reached"
+    },
+    {
+     "item": "C397",
+     "state": "not_reached"
+    },
+    {
+     "item": "C398",
+     "state": "not_reached"
+    },
+    {
+     "item": "C399",
+     "state": "not_reached"
+    },
+    {
+     "item": "C400",
+     "state": "not_reached"
+    },
+    {
+     "item": "C401",
+     "state": "not_reached"
+    },
+    {
+     "item": "C402",
+     "state": "not_reached"
+    },
+    {
+     "item": "C403",
+     "state": "not_reached"
+    },
+    {
+     "item": "C404",
+     "state": "not_reached"
+    },
+    {
+     "item": "C405",
+     "state": "not_reached"
+    },
+    {
+     "item": "C406",
+     "state": "not_reached"
+    },
+    {
+     "item": "C407",
+     "state": "not_reached"
+    },
+    {
+     "item": "C408",
+     "state": "not_reached"
+    },
+    {
+     "item": "C409",
+     "state": "not_reached"
+    },
+    {
+     "item": "C410",
+     "state": "not_reached"
+    },
+    {
+     "item": "C411",
+     "state": "not_reached"
+    },
+    {
+     "item": "C412",
+     "state": "not_reached"
+    },
+    {
+     "item": "C413",
+     "state": "not_reached"
+    },
+    {
+     "item": "C414",
+     "state": "not_reached"
+    },
+    {
+     "item": "C415",
+     "state": "not_reached"
+    },
+    {
+     "item": "C416",
+     "state": "not_reached"
+    },
+    {
+     "item": "C417",
+     "state": "not_reached"
+    },
+    {
+     "item": "C418",
+     "state": "not_reached"
+    },
+    {
+     "item": "C419",
+     "state": "not_reached"
+    },
+    {
+     "item": "C420",
+     "state": "not_reached"
+    },
+    {
+     "item": "C421",
+     "state": "not_reached"
+    },
+    {
+     "item": "C422",
+     "state": "not_reached"
+    },
+    {
+     "item": "C423",
+     "state": "not_reached"
+    },
+    {
+     "item": "C424",
+     "state": "not_reached"
+    },
+    {
+     "item": "C425",
+     "state": "not_reached"
+    },
+    {
+     "item": "C426",
+     "state": "not_reached"
+    },
+    {
+     "item": "C427",
+     "state": "not_reached"
+    },
+    {
+     "item": "C428",
+     "state": "not_reached"
+    },
+    {
+     "item": "C429",
+     "state": "not_reached"
+    },
+    {
+     "item": "C430",
+     "state": "not_reached"
+    },
+    {
+     "item": "C431",
+     "state": "not_reached"
+    },
+    {
+     "item": "C432",
+     "state": "not_reached"
+    },
+    {
+     "item": "C433",
+     "state": "not_reached"
+    },
+    {
+     "item": "C434",
+     "state": "not_reached"
+    },
+    {
+     "item": "C435",
+     "state": "not_reached"
+    },
+    {
+     "item": "C436",
+     "state": "not_reached"
+    },
+    {
+     "item": "C437",
+     "state": "not_reached"
+    },
+    {
+     "item": "C438",
+     "state": "not_reached"
+    },
+    {
+     "item": "C439",
+     "state": "not_reached"
+    },
+    {
+     "item": "C440",
+     "state": "not_reached"
+    },
+    {
+     "item": "C441",
+     "state": "not_reached"
+    },
+    {
+     "item": "C442",
+     "state": "not_reached"
+    },
+    {
+     "item": "C443",
+     "state": "not_reached"
+    },
+    {
+     "item": "C444",
+     "state": "not_reached"
+    },
+    {
+     "item": "C445",
+     "state": "not_reached"
+    },
+    {
+     "item": "C446",
+     "state": "not_reached"
+    },
+    {
+     "item": "C447",
+     "state": "not_reached"
+    },
+    {
+     "item": "C448",
+     "state": "not_reached"
+    },
+    {
+     "item": "C449",
+     "state": "not_reached"
+    },
+    {
+     "item": "C450",
+     "state": "not_reached"
+    },
+    {
+     "item": "C451",
+     "state": "not_reached"
+    },
+    {
+     "item": "C452",
+     "state": "not_reached"
+    },
+    {
+     "item": "C453",
+     "state": "not_reached"
+    },
+    {
+     "item": "C454",
+     "state": "not_reached"
+    },
+    {
+     "item": "C455",
+     "state": "not_reached"
+    },
+    {
+     "item": "C456",
+     "state": "not_reached"
+    },
+    {
+     "item": "C457",
+     "state": "not_reached"
+    },
+    {
+     "item": "C458",
+     "state": "not_reached"
+    },
+    {
+     "item": "C459",
+     "state": "not_reached"
+    },
+    {
+     "item": "C460",
+     "state": "not_reached"
+    },
+    {
+     "item": "C461",
+     "state": "not_reached"
+    },
+    {
+     "item": "C462",
+     "state": "not_reached"
+    },
+    {
+     "item": "C463",
+     "state": "not_reached"
+    },
+    {
+     "item": "C464",
+     "state": "not_reached"
+    },
+    {
+     "item": "C465",
+     "state": "not_reached"
+    },
+    {
+     "item": "C466",
+     "state": "not_reached"
+    },
+    {
+     "item": "C467",
+     "state": "not_reached"
+    },
+    {
+     "item": "C468",
+     "state": "not_reached"
+    },
+    {
+     "item": "C469",
+     "state": "not_reached"
+    },
+    {
+     "item": "C470",
+     "state": "not_reached"
+    },
+    {
+     "item": "C471",
+     "state": "not_reached"
+    },
+    {
+     "item": "C472",
+     "state": "not_reached"
+    },
+    {
+     "item": "C473",
+     "state": "not_reached"
+    },
+    {
+     "item": "C474",
+     "state": "not_reached"
+    },
+    {
+     "item": "C475",
+     "state": "not_reached"
+    },
+    {
+     "item": "C476",
+     "state": "not_reached"
+    },
+    {
+     "item": "C477",
+     "state": "not_reached"
+    },
+    {
+     "item": "C478",
+     "state": "not_reached"
+    },
+    {
+     "item": "C479",
+     "state": "not_reached"
+    },
+    {
+     "item": "C480",
+     "state": "not_reached"
+    },
+    {
+     "item": "C481",
+     "state": "not_reached"
+    },
+    {
+     "item": "C482",
+     "state": "not_reached"
+    },
+    {
+     "item": "C483",
+     "state": "not_reached"
+    },
+    {
+     "item": "C484",
+     "state": "not_reached"
+    },
+    {
+     "item": "C485",
+     "state": "not_reached"
+    },
+    {
+     "item": "C486",
+     "state": "not_reached"
+    },
+    {
+     "item": "C487",
+     "state": "not_reached"
+    },
+    {
+     "item": "C488",
+     "state": "not_reached"
+    },
+    {
+     "item": "C489",
+     "state": "not_reached"
+    },
+    {
+     "item": "C490",
+     "state": "not_reached"
+    },
+    {
+     "item": "C491",
+     "state": "not_reached"
+    },
+    {
+     "item": "C492",
+     "state": "not_reached"
+    },
+    {
+     "item": "C493",
+     "state": "not_reached"
+    },
+    {
+     "item": "C494",
+     "state": "not_reached"
+    },
+    {
+     "item": "C495",
+     "state": "not_reached"
+    },
+    {
+     "item": "C496",
+     "state": "not_reached"
+    },
+    {
+     "item": "C497",
+     "state": "not_reached"
+    },
+    {
+     "item": "C498",
+     "state": "not_reached"
+    },
+    {
+     "item": "C499",
+     "state": "not_reached"
+    },
+    {
+     "item": "C500",
+     "state": "not_reached"
+    },
+    {
+     "item": "C501",
+     "state": "not_reached"
+    },
+    {
+     "item": "C502",
+     "state": "not_reached"
+    },
+    {
+     "item": "C503",
+     "state": "not_reached"
+    },
+    {
+     "item": "C504",
+     "state": "not_reached"
+    },
+    {
+     "item": "C505",
+     "state": "not_reached"
+    },
+    {
+     "item": "C506",
+     "state": "not_reached"
+    },
+    {
+     "item": "C507",
+     "state": "not_reached"
+    },
+    {
+     "item": "C508",
+     "state": "not_reached"
+    },
+    {
+     "item": "C509",
+     "state": "not_reached"
+    },
+    {
+     "item": "C510",
+     "state": "not_reached"
+    },
+    {
+     "item": "C511",
+     "state": "not_reached"
+    },
+    {
+     "item": "C512",
+     "state": "not_reached"
+    },
+    {
+     "item": "C513",
+     "state": "not_reached"
+    },
+    {
+     "item": "C514",
+     "state": "not_reached"
+    },
+    {
+     "item": "C515",
+     "state": "not_reached"
+    },
+    {
+     "item": "C516",
+     "state": "not_reached"
+    },
+    {
+     "item": "C517",
+     "state": "not_reached"
+    },
+    {
+     "item": "C518",
+     "state": "not_reached"
+    },
+    {
+     "item": "C519",
+     "state": "not_reached"
+    },
+    {
+     "item": "C520",
+     "state": "not_reached"
+    },
+    {
+     "item": "C521",
+     "state": "not_reached"
+    },
+    {
+     "item": "C522",
+     "state": "not_reached"
+    },
+    {
+     "item": "C523",
+     "state": "not_reached"
+    },
+    {
+     "item": "C524",
+     "state": "not_reached"
+    },
+    {
+     "item": "C525",
+     "state": "not_reached"
+    },
+    {
+     "item": "C526",
+     "state": "not_reached"
+    },
+    {
+     "item": "C527",
+     "state": "not_reached"
+    },
+    {
+     "item": "C528",
+     "state": "not_reached"
+    },
+    {
+     "item": "C529",
+     "state": "not_reached"
+    },
+    {
+     "item": "C530",
+     "state": "not_reached"
+    },
+    {
+     "item": "C531",
+     "state": "not_reached"
+    },
+    {
+     "item": "C532",
+     "state": "not_reached"
+    },
+    {
+     "item": "C533",
+     "state": "not_reached"
+    },
+    {
+     "item": "C534",
+     "state": "not_reached"
+    },
+    {
+     "item": "C535",
+     "state": "not_reached"
+    },
+    {
+     "item": "C536",
+     "state": "not_reached"
+    },
+    {
+     "item": "C537",
+     "state": "not_reached"
+    },
+    {
+     "item": "C538",
+     "state": "not_reached"
+    },
+    {
+     "item": "C539",
+     "state": "not_reached"
+    },
+    {
+     "item": "C540",
+     "state": "not_reached"
+    },
+    {
+     "item": "C541",
+     "state": "not_reached"
+    },
+    {
+     "item": "C542",
+     "state": "not_reached"
+    },
+    {
+     "item": "C543",
+     "state": "not_reached"
+    },
+    {
+     "item": "C544",
+     "state": "not_reached"
+    },
+    {
+     "item": "C545",
+     "state": "not_reached"
+    },
+    {
+     "item": "C546",
+     "state": "not_reached"
+    },
+    {
+     "item": "C547",
+     "state": "not_reached"
+    },
+    {
+     "item": "C548",
+     "state": "not_reached"
+    },
+    {
+     "item": "C549",
+     "state": "not_reached"
+    },
+    {
+     "item": "C550",
+     "state": "not_reached"
+    },
+    {
+     "item": "C551",
+     "state": "not_reached"
+    },
+    {
+     "item": "C552",
+     "state": "not_reached"
+    },
+    {
+     "item": "C553",
+     "state": "not_reached"
+    },
+    {
+     "item": "C554",
+     "state": "not_reached"
+    },
+    {
+     "item": "C555",
+     "state": "not_reached"
+    },
+    {
+     "item": "C556",
+     "state": "not_reached"
+    },
+    {
+     "item": "C557",
+     "state": "not_reached"
+    },
+    {
+     "item": "C558",
+     "state": "not_reached"
+    },
+    {
+     "item": "C559",
+     "state": "not_reached"
+    },
+    {
+     "item": "C560",
+     "state": "not_reached"
+    },
+    {
+     "item": "C561",
+     "state": "not_reached"
+    },
+    {
+     "item": "C562",
+     "state": "not_reached"
+    },
+    {
+     "item": "C563",
+     "state": "not_reached"
+    },
+    {
+     "item": "C564",
+     "state": "not_reached"
+    },
+    {
+     "item": "C565",
+     "state": "not_reached"
+    },
+    {
+     "item": "C566",
+     "state": "not_reached"
+    },
+    {
+     "item": "C567",
+     "state": "not_reached"
+    },
+    {
+     "item": "C568",
+     "state": "not_reached"
+    },
+    {
+     "item": "C569",
+     "state": "not_reached"
+    },
+    {
+     "item": "C570",
+     "state": "not_reached"
+    },
+    {
+     "item": "C571",
+     "state": "not_reached"
+    },
+    {
+     "item": "C572",
+     "state": "not_reached"
+    },
+    {
+     "item": "C573",
+     "state": "not_reached"
+    },
+    {
+     "item": "C574",
+     "state": "not_reached"
+    },
+    {
+     "item": "C575",
+     "state": "not_reached"
+    },
+    {
+     "item": "C576",
+     "state": "not_reached"
+    },
+    {
+     "item": "C577",
+     "state": "not_reached"
+    },
+    {
+     "item": "C578",
+     "state": "not_reached"
+    },
+    {
+     "item": "C579",
+     "state": "not_reached"
+    },
+    {
+     "item": "C580",
+     "state": "not_reached"
+    },
+    {
+     "item": "C581",
+     "state": "not_reached"
+    },
+    {
+     "item": "C582",
+     "state": "not_reached"
+    },
+    {
+     "item": "C583",
+     "state": "not_reached"
+    },
+    {
+     "item": "C584",
+     "state": "not_reached"
+    },
+    {
+     "item": "C585",
+     "state": "not_reached"
+    },
+    {
+     "item": "C586",
+     "state": "not_reached"
+    },
+    {
+     "item": "C587",
+     "state": "not_reached"
+    },
+    {
+     "item": "C588",
+     "state": "not_reached"
+    },
+    {
+     "item": "C589",
+     "state": "not_reached"
+    },
+    {
+     "item": "C590",
+     "state": "not_reached"
+    },
+    {
+     "item": "C591",
+     "state": "not_reached"
+    },
+    {
+     "item": "C592",
+     "state": "not_reached"
+    },
+    {
+     "item": "C593",
+     "state": "not_reached"
+    },
+    {
+     "item": "C594",
+     "state": "not_reached"
+    },
+    {
+     "item": "C595",
+     "state": "not_reached"
+    },
+    {
+     "item": "C596",
+     "state": "not_reached"
+    },
+    {
+     "item": "C597",
+     "state": "not_reached"
+    },
+    {
+     "item": "C598",
+     "state": "not_reached"
+    },
+    {
+     "item": "C599",
+     "state": "not_reached"
+    },
+    {
+     "item": "C600",
+     "state": "not_reached"
+    },
+    {
+     "item": "C601",
+     "state": "not_reached"
+    },
+    {
+     "item": "C602",
+     "state": "not_reached"
+    },
+    {
+     "item": "C603",
+     "state": "not_reached"
+    },
+    {
+     "item": "C604",
+     "state": "not_reached"
+    },
+    {
+     "item": "C605",
+     "state": "not_reached"
+    },
+    {
+     "item": "C606",
+     "state": "not_reached"
+    },
+    {
+     "item": "C607",
+     "state": "not_reached"
+    },
+    {
+     "item": "C608",
+     "state": "not_reached"
+    },
+    {
+     "item": "C609",
+     "state": "not_reached"
+    },
+    {
+     "item": "C610",
+     "state": "not_reached"
+    },
+    {
+     "item": "C611",
+     "state": "not_reached"
+    },
+    {
+     "item": "C612",
+     "state": "not_reached"
+    },
+    {
+     "item": "C613",
+     "state": "not_reached"
+    },
+    {
+     "item": "C614",
+     "state": "not_reached"
+    },
+    {
+     "item": "C615",
+     "state": "not_reached"
+    },
+    {
+     "item": "C616",
+     "state": "not_reached"
+    },
+    {
+     "item": "C617",
+     "state": "not_reached"
+    },
+    {
+     "item": "C618",
+     "state": "not_reached"
+    },
+    {
+     "item": "C619",
+     "state": "not_reached"
+    },
+    {
+     "item": "C620",
+     "state": "not_reached"
+    },
+    {
+     "item": "C621",
+     "state": "not_reached"
+    },
+    {
+     "item": "C622",
+     "state": "not_reached"
+    },
+    {
+     "item": "C623",
+     "state": "not_reached"
+    },
+    {
+     "item": "C624",
+     "state": "not_reached"
+    },
+    {
+     "item": "C625",
+     "state": "not_reached"
+    },
+    {
+     "item": "C626",
+     "state": "not_reached"
+    },
+    {
+     "item": "C627",
+     "state": "not_reached"
+    },
+    {
+     "item": "C628",
+     "state": "not_reached"
+    },
+    {
+     "item": "C629",
+     "state": "not_reached"
+    },
+    {
+     "item": "C630",
+     "state": "not_reached"
+    },
+    {
+     "item": "C631",
+     "state": "not_reached"
+    },
+    {
+     "item": "C632",
+     "state": "not_reached"
+    },
+    {
+     "item": "C633",
+     "state": "not_reached"
+    },
+    {
+     "item": "C634",
+     "state": "not_reached"
+    },
+    {
+     "item": "C635",
+     "state": "not_reached"
+    },
+    {
+     "item": "C636",
+     "state": "not_reached"
+    },
+    {
+     "item": "C637",
+     "state": "not_reached"
+    },
+    {
+     "item": "C638",
+     "state": "not_reached"
+    },
+    {
+     "item": "C639",
+     "state": "not_reached"
+    },
+    {
+     "item": "C640",
+     "state": "not_reached"
+    },
+    {
+     "item": "C641",
+     "state": "not_reached"
+    },
+    {
+     "item": "C642",
+     "state": "not_reached"
+    },
+    {
+     "item": "C643",
+     "state": "not_reached"
+    },
+    {
+     "item": "C644",
+     "state": "not_reached"
+    },
+    {
+     "item": "C645",
+     "state": "not_reached"
+    },
+    {
+     "item": "C646",
+     "state": "not_reached"
+    },
+    {
+     "item": "C647",
+     "state": "not_reached"
+    },
+    {
+     "item": "C648",
+     "state": "not_reached"
+    },
+    {
+     "item": "C649",
+     "state": "not_reached"
+    },
+    {
+     "item": "C650",
+     "state": "examined"
+    },
+    {
+     "item": "C651",
+     "state": "not_reached"
+    },
+    {
+     "item": "C652",
+     "state": "examined"
+    },
+    {
+     "item": "C653",
+     "state": "examined"
+    },
+    {
+     "item": "C654",
+     "state": "examined"
+    },
+    {
+     "item": "C655",
+     "state": "examined"
+    },
+    {
+     "item": "C656",
+     "state": "not_reached"
+    },
+    {
+     "item": "C657",
+     "state": "not_reached"
+    },
+    {
+     "item": "C658",
+     "state": "not_reached"
+    },
+    {
+     "item": "C659",
+     "state": "not_reached"
+    },
+    {
+     "item": "C660",
+     "state": "not_reached"
+    },
+    {
+     "item": "C661",
+     "state": "not_reached"
+    },
+    {
+     "item": "C662",
+     "state": "not_reached"
+    },
+    {
+     "item": "C663",
+     "state": "not_reached"
+    },
+    {
+     "item": "C664",
+     "state": "not_reached"
+    },
+    {
+     "item": "C665",
+     "state": "not_reached"
+    },
+    {
+     "item": "C666",
+     "state": "not_reached"
+    },
+    {
+     "item": "C667",
+     "state": "not_reached"
+    },
+    {
+     "item": "C668",
+     "state": "not_reached"
+    },
+    {
+     "item": "C669",
+     "state": "not_reached"
+    },
+    {
+     "item": "C670",
+     "state": "not_reached"
+    },
+    {
+     "item": "C671",
+     "state": "not_reached"
+    },
+    {
+     "item": "C672",
+     "state": "not_reached"
+    },
+    {
+     "item": "C673",
+     "state": "not_reached"
+    },
+    {
+     "item": "C674",
+     "state": "not_reached"
+    },
+    {
+     "item": "C675",
+     "state": "not_reached"
+    },
+    {
+     "item": "C676",
+     "state": "not_reached"
+    },
+    {
+     "item": "C677",
+     "state": "not_reached"
+    },
+    {
+     "item": "C678",
+     "state": "not_reached"
+    },
+    {
+     "item": "C679",
+     "state": "not_reached"
+    },
+    {
+     "item": "C680",
+     "state": "not_reached"
+    },
+    {
+     "item": "C681",
+     "state": "not_reached"
+    },
+    {
+     "item": "C682",
+     "state": "not_reached"
+    },
+    {
+     "item": "C683",
+     "state": "not_reached"
+    },
+    {
+     "item": "C684",
+     "state": "not_reached"
+    },
+    {
+     "item": "C685",
+     "state": "not_reached"
+    },
+    {
+     "item": "C686",
+     "state": "not_reached"
+    },
+    {
+     "item": "C687",
+     "state": "not_reached"
+    },
+    {
+     "item": "C688",
+     "state": "not_reached"
+    },
+    {
+     "item": "C689",
+     "state": "not_reached"
+    },
+    {
+     "item": "C690",
+     "state": "not_reached"
+    },
+    {
+     "item": "C691",
+     "state": "not_reached"
+    },
+    {
+     "item": "C692",
+     "state": "not_reached"
+    },
+    {
+     "item": "C693",
+     "state": "not_reached"
+    },
+    {
+     "item": "C694",
+     "state": "not_reached"
+    },
+    {
+     "item": "C695",
+     "state": "not_reached"
+    },
+    {
+     "item": "C696",
+     "state": "not_reached"
+    },
+    {
+     "item": "C697",
+     "state": "not_reached"
+    },
+    {
+     "item": "C698",
+     "state": "not_reached"
+    },
+    {
+     "item": "C699",
+     "state": "not_reached"
+    },
+    {
+     "item": "C700",
+     "state": "not_reached"
+    },
+    {
+     "item": "C701",
+     "state": "not_reached"
+    },
+    {
+     "item": "C702",
+     "state": "not_reached"
+    },
+    {
+     "item": "C703",
+     "state": "not_reached"
+    },
+    {
+     "item": "C704",
+     "state": "not_reached"
+    },
+    {
+     "item": "C705",
+     "state": "not_reached"
+    },
+    {
+     "item": "C706",
+     "state": "not_reached"
+    },
+    {
+     "item": "C707",
+     "state": "not_reached"
+    },
+    {
+     "item": "C708",
+     "state": "not_reached"
+    },
+    {
+     "item": "C709",
+     "state": "not_reached"
+    },
+    {
+     "item": "C710",
+     "state": "not_reached"
+    },
+    {
+     "item": "C711",
+     "state": "not_reached"
+    },
+    {
+     "item": "C712",
+     "state": "not_reached"
+    },
+    {
+     "item": "C713",
+     "state": "not_reached"
+    },
+    {
+     "item": "C714",
+     "state": "not_reached"
+    },
+    {
+     "item": "C715",
+     "state": "not_reached"
+    },
+    {
+     "item": "C716",
+     "state": "not_reached"
+    },
+    {
+     "item": "C717",
+     "state": "not_reached"
+    },
+    {
+     "item": "C718",
+     "state": "not_reached"
+    },
+    {
+     "item": "C719",
+     "state": "not_reached"
+    },
+    {
+     "item": "C720",
+     "state": "not_reached"
+    },
+    {
+     "item": "C721",
+     "state": "not_reached"
+    },
+    {
+     "item": "C722",
+     "state": "not_reached"
+    },
+    {
+     "item": "C723",
+     "state": "not_reached"
+    },
+    {
+     "item": "C724",
+     "state": "not_reached"
+    },
+    {
+     "item": "C725",
+     "state": "not_reached"
+    },
+    {
+     "item": "C726",
+     "state": "not_reached"
+    },
+    {
+     "item": "C727",
+     "state": "not_reached"
+    },
+    {
+     "item": "C728",
+     "state": "not_reached"
+    },
+    {
+     "item": "C729",
+     "state": "not_reached"
+    },
+    {
+     "item": "C730",
+     "state": "not_reached"
+    },
+    {
+     "item": "C731",
+     "state": "not_reached"
+    },
+    {
+     "item": "C732",
+     "state": "not_reached"
+    },
+    {
+     "item": "C733",
+     "state": "not_reached"
+    },
+    {
+     "item": "C734",
+     "state": "not_reached"
+    },
+    {
+     "item": "C735",
+     "state": "not_reached"
+    },
+    {
+     "item": "C736",
+     "state": "not_reached"
+    },
+    {
+     "item": "C737",
+     "state": "not_reached"
+    },
+    {
+     "item": "C738",
+     "state": "not_reached"
+    },
+    {
+     "item": "C739",
+     "state": "not_reached"
+    },
+    {
+     "item": "C740",
+     "state": "not_reached"
+    },
+    {
+     "item": "C741",
+     "state": "not_reached"
+    },
+    {
+     "item": "C742",
+     "state": "not_reached"
+    },
+    {
+     "item": "C743",
+     "state": "not_reached"
+    },
+    {
+     "item": "C744",
+     "state": "not_reached"
+    },
+    {
+     "item": "C745",
+     "state": "not_reached"
+    },
+    {
+     "item": "C746",
+     "state": "not_reached"
+    },
+    {
+     "item": "C747",
+     "state": "not_reached"
+    },
+    {
+     "item": "C748",
+     "state": "not_reached"
+    },
+    {
+     "item": "C749",
+     "state": "not_reached"
+    },
+    {
+     "item": "C750",
+     "state": "not_reached"
+    },
+    {
+     "item": "C751",
+     "state": "not_reached"
+    },
+    {
+     "item": "C752",
+     "state": "not_reached"
+    },
+    {
+     "item": "C753",
+     "state": "not_reached"
+    },
+    {
+     "item": "C754",
+     "state": "not_reached"
+    },
+    {
+     "item": "C755",
+     "state": "not_reached"
+    },
+    {
+     "item": "C756",
+     "state": "not_reached"
+    },
+    {
+     "item": "C757",
+     "state": "not_reached"
+    },
+    {
+     "item": "C758",
+     "state": "not_reached"
+    },
+    {
+     "item": "C759",
+     "state": "not_reached"
+    },
+    {
+     "item": "C760",
+     "state": "not_reached"
+    },
+    {
+     "item": "C761",
+     "state": "not_reached"
+    },
+    {
+     "item": "C762",
+     "state": "not_reached"
+    },
+    {
+     "item": "C763",
+     "state": "not_reached"
+    },
+    {
+     "item": "C764",
+     "state": "not_reached"
+    },
+    {
+     "item": "C765",
+     "state": "not_reached"
+    },
+    {
+     "item": "C766",
+     "state": "not_reached"
+    },
+    {
+     "item": "C767",
+     "state": "not_reached"
+    },
+    {
+     "item": "C768",
+     "state": "not_reached"
+    },
+    {
+     "item": "C769",
+     "state": "not_reached"
+    },
+    {
+     "item": "C770",
+     "state": "not_reached"
+    },
+    {
+     "item": "C771",
+     "state": "not_reached"
+    },
+    {
+     "item": "C772",
+     "state": "not_reached"
+    },
+    {
+     "item": "C773",
+     "state": "not_reached"
+    },
+    {
+     "item": "C774",
+     "state": "not_reached"
+    },
+    {
+     "item": "C775",
+     "state": "not_reached"
+    },
+    {
+     "item": "C776",
+     "state": "not_reached"
+    },
+    {
+     "item": "C777",
+     "state": "not_reached"
+    },
+    {
+     "item": "C778",
+     "state": "not_reached"
+    },
+    {
+     "item": "C779",
+     "state": "not_reached"
+    },
+    {
+     "item": "C780",
+     "state": "not_reached"
+    },
+    {
+     "item": "C781",
+     "state": "not_reached"
+    },
+    {
+     "item": "C782",
+     "state": "not_reached"
+    },
+    {
+     "item": "C783",
+     "state": "not_reached"
+    },
+    {
+     "item": "C784",
+     "state": "not_reached"
+    },
+    {
+     "item": "C785",
+     "state": "not_reached"
+    },
+    {
+     "item": "C786",
+     "state": "not_reached"
+    },
+    {
+     "item": "C787",
+     "state": "not_reached"
+    },
+    {
+     "item": "C788",
+     "state": "not_reached"
+    },
+    {
+     "item": "C789",
+     "state": "not_reached"
+    },
+    {
+     "item": "C790",
+     "state": "not_reached"
+    },
+    {
+     "item": "C791",
+     "state": "not_reached"
+    },
+    {
+     "item": "C792",
+     "state": "not_reached"
+    },
+    {
+     "item": "C793",
+     "state": "not_reached"
+    },
+    {
+     "item": "C794",
+     "state": "not_reached"
+    },
+    {
+     "item": "C795",
+     "state": "not_reached"
+    },
+    {
+     "item": "C796",
+     "state": "not_reached"
+    },
+    {
+     "item": "C797",
+     "state": "not_reached"
+    },
+    {
+     "item": "C798",
+     "state": "not_reached"
+    },
+    {
+     "item": "C799",
+     "state": "not_reached"
+    },
+    {
+     "item": "C800",
+     "state": "not_reached"
+    },
+    {
+     "item": "C801",
+     "state": "not_reached"
+    },
+    {
+     "item": "C802",
+     "state": "not_reached"
+    },
+    {
+     "item": "C803",
+     "state": "not_reached"
+    },
+    {
+     "item": "C804",
+     "state": "not_reached"
+    },
+    {
+     "item": "C805",
+     "state": "not_reached"
+    },
+    {
+     "item": "C806",
+     "state": "not_reached"
+    },
+    {
+     "item": "C807",
+     "state": "not_reached"
+    },
+    {
+     "item": "C808",
+     "state": "not_reached"
+    },
+    {
+     "item": "C809",
+     "state": "not_reached"
+    },
+    {
+     "item": "C810",
+     "state": "not_reached"
+    },
+    {
+     "item": "C811",
+     "state": "not_reached"
+    },
+    {
+     "item": "C812",
+     "state": "not_reached"
+    },
+    {
+     "item": "C813",
+     "state": "not_reached"
+    },
+    {
+     "item": "C814",
+     "state": "not_reached"
+    },
+    {
+     "item": "C815",
+     "state": "not_reached"
+    },
+    {
+     "item": "C816",
+     "state": "not_reached"
+    },
+    {
+     "item": "C817",
+     "state": "not_reached"
+    },
+    {
+     "item": "C818",
+     "state": "not_reached"
+    },
+    {
+     "item": "C819",
+     "state": "not_reached"
+    },
+    {
+     "item": "C820",
+     "state": "not_reached"
+    },
+    {
+     "item": "C821",
+     "state": "not_reached"
+    },
+    {
+     "item": "C822",
+     "state": "not_reached"
+    },
+    {
+     "item": "C823",
+     "state": "not_reached"
+    },
+    {
+     "item": "C824",
+     "state": "not_reached"
+    },
+    {
+     "item": "C825",
+     "state": "not_reached"
+    },
+    {
+     "item": "C826",
+     "state": "not_reached"
+    },
+    {
+     "item": "C827",
+     "state": "not_reached"
+    },
+    {
+     "item": "C828",
+     "state": "not_reached"
+    },
+    {
+     "item": "C829",
+     "state": "not_reached"
+    },
+    {
+     "item": "C830",
+     "state": "not_reached"
+    },
+    {
+     "item": "C831",
+     "state": "not_reached"
+    },
+    {
+     "item": "C832",
+     "state": "not_reached"
+    },
+    {
+     "item": "C833",
+     "state": "not_reached"
+    },
+    {
+     "item": "C834",
+     "state": "not_reached"
+    },
+    {
+     "item": "C835",
+     "state": "not_reached"
+    },
+    {
+     "item": "C836",
+     "state": "not_reached"
+    },
+    {
+     "item": "C837",
+     "state": "not_reached"
+    },
+    {
+     "item": "C838",
+     "state": "not_reached"
+    },
+    {
+     "item": "C839",
+     "state": "not_reached"
+    },
+    {
+     "item": "C840",
+     "state": "not_reached"
+    },
+    {
+     "item": "C841",
+     "state": "not_reached"
+    },
+    {
+     "item": "C842",
+     "state": "not_reached"
+    },
+    {
+     "item": "C843",
+     "state": "not_reached"
+    },
+    {
+     "item": "C844",
+     "state": "not_reached"
+    },
+    {
+     "item": "C845",
+     "state": "not_reached"
+    },
+    {
+     "item": "C846",
+     "state": "not_reached"
+    },
+    {
+     "item": "C847",
+     "state": "not_reached"
+    },
+    {
+     "item": "C848",
+     "state": "not_reached"
+    },
+    {
+     "item": "C849",
+     "state": "not_reached"
+    },
+    {
+     "item": "C850",
+     "state": "not_reached"
+    },
+    {
+     "item": "C851",
+     "state": "not_reached"
+    },
+    {
+     "item": "C852",
+     "state": "not_reached"
+    },
+    {
+     "item": "C853",
+     "state": "not_reached"
+    },
+    {
+     "item": "C854",
+     "state": "not_reached"
+    },
+    {
+     "item": "C855",
+     "state": "not_reached"
+    },
+    {
+     "item": "C856",
+     "state": "not_reached"
+    },
+    {
+     "item": "C857",
+     "state": "not_reached"
+    },
+    {
+     "item": "C858",
+     "state": "not_reached"
+    },
+    {
+     "item": "C859",
+     "state": "not_reached"
+    },
+    {
+     "item": "C860",
+     "state": "not_reached"
+    },
+    {
+     "item": "C861",
+     "state": "not_reached"
+    },
+    {
+     "item": "C862",
+     "state": "not_reached"
+    },
+    {
+     "item": "C863",
+     "state": "not_reached"
+    },
+    {
+     "item": "C864",
+     "state": "not_reached"
+    },
+    {
+     "item": "C865",
+     "state": "not_reached"
+    },
+    {
+     "item": "C866",
+     "state": "not_reached"
+    },
+    {
+     "item": "C867",
+     "state": "not_reached"
+    },
+    {
+     "item": "C868",
+     "state": "not_reached"
+    },
+    {
+     "item": "C869",
+     "state": "not_reached"
+    },
+    {
+     "item": "C870",
+     "state": "not_reached"
+    },
+    {
+     "item": "C871",
+     "state": "not_reached"
+    },
+    {
+     "item": "C872",
+     "state": "not_reached"
+    },
+    {
+     "item": "C873",
+     "state": "not_reached"
+    },
+    {
+     "item": "C874",
+     "state": "not_reached"
+    },
+    {
+     "item": "C875",
+     "state": "not_reached"
+    },
+    {
+     "item": "C876",
+     "state": "not_reached"
+    },
+    {
+     "item": "C877",
+     "state": "not_reached"
+    },
+    {
+     "item": "C878",
+     "state": "not_reached"
+    },
+    {
+     "item": "C879",
+     "state": "not_reached"
+    },
+    {
+     "item": "C880",
+     "state": "not_reached"
+    },
+    {
+     "item": "C881",
+     "state": "not_reached"
+    },
+    {
+     "item": "C882",
+     "state": "not_reached"
+    },
+    {
+     "item": "C883",
+     "state": "examined"
+    },
+    {
+     "item": "C884",
+     "state": "examined"
+    },
+    {
+     "item": "C885",
+     "state": "not_reached"
+    },
+    {
+     "item": "C886",
+     "state": "not_reached"
+    },
+    {
+     "item": "C887",
+     "state": "not_reached"
+    },
+    {
+     "item": "C888",
+     "state": "not_reached"
+    },
+    {
+     "item": "C890",
+     "state": "not_reached"
+    },
+    {
+     "item": "C891",
+     "state": "examined"
+    },
+    {
+     "item": "C892",
+     "state": "examined"
+    },
+    {
+     "item": "C894",
+     "state": "not_reached"
+    },
+    {
+     "item": "C895",
+     "state": "not_reached"
+    },
+    {
+     "item": "C896",
+     "state": "not_reached"
+    },
+    {
+     "item": "C899",
+     "state": "not_reached"
+    },
+    {
+     "item": "C900",
+     "state": "not_reached"
+    },
+    {
+     "item": "C901",
+     "state": "not_reached"
+    },
+    {
+     "item": "C902",
+     "state": "not_reached"
+    },
+    {
+     "item": "C904",
+     "state": "not_reached"
+    },
+    {
+     "item": "C905",
+     "state": "not_reached"
+    },
+    {
+     "item": "C907",
+     "state": "not_reached"
+    },
+    {
+     "item": "C908",
+     "state": "not_reached"
+    },
+    {
+     "item": "C910",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "claimcheck.py ran 2289 claims: true 2094, false 92, stale 103; 764 claims unverifiable, listed in not_reached; the 874 no-claim units hold nothing to check. Known open entries met: D6-s7-01, D6-s7-25 (CONTRIBUTING.md); D6-s7-02, D6-s7-24 (plan-2026-09-open-issues.md); D6-s7-05 (D13.md); D6-s7-07 (D15.md); D6-s7-10 (D3.md); D6-s7-11 (D4.md); D6-s7-12 (D5.md); D6-s7-14 (D7.md); D6-s7-16 (D9.md); D6-s7-18 (COMMON.md); D6-s7-19 (designer.md); D6-s7-20 (fix-review.md); D6-s7-21 (fixer.md); D6-s7-22 (orchestrator.md); D6-s7-23 (standing.md). D6-s7-07 (D15.md) was not met again: two passes found no contradicted sentence there. 448 links answered 200 (LINKS.tsv)."
+  },
+  {
+   "step": "D6.M3",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s7 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 3927,
+   "examined": 3927,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C911",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s7/LEDGER.tsv --plant --seat D6-s7 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894: exit 0, unrowed=0 orphan=0 malformed=0 plant_refused=1"
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D6.M2",
+   "what": "764 claims have no deciding source in the tree or the git history: GitHub comments, runs and issue state, session events, outside products, or a merge commit's own message as the only record. Obstacle tried: a second pass searched the tree and the content of the named commits for each of them; what is left needs GitHub comments, reviews, runs or issue state, which COMMON.md bars D6 from reading, or records nobody kept. Each has its reason in LEDGER.tsv."
+  },
+  {
+   "step": "D6.M2",
+   "what": "host blocked (developers.home-assistant.io, img.shields.io): the HEAD check of each external link to these hosts. The orchestrator's note of 19:35Z reports that every link of the tree to them answers 200."
+  },
+  {
+   "step": "D6.M2",
+   "what": "https://github.com/ossf/scorecard (D11.md) was not requested: this session may read no GitHub repository but tvofi/heatpump_optimizer."
+  },
+  {
+   "step": "D6.M2",
+   "what": "Known open D6-s7-07 (D15.md, one claim), and part of D6-s7-10, -12, -18, -01 and -25, were not found again: fewer contradicted sentences were found in those files than are on record, so the true rows of these files may hold misses."
+  },
+  {
+   "step": "D6.M2",
+   "what": "Most true rows rest on a pattern match of the deciding file, flag, step or commit, not on running the behaviour the sentence describes."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D6-s7-01",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D0.md: 2 sentences the tree or its history contradicts",
+   "severity": "low",
+   "claim": "2 of the sentences text_ledger.py lists for dev/governance/dimensions/D0.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L50: 'per grid cell ... print C_real, C_same': grid prints values only for plant 'plain' (tools/audit/regret_oracle.py:55 LOOP_PLANTS); every other plant cell prints NO-READ (regret_oracle.py:270-271). L70: DHW cells are already certified: _CERT_DHW_CELLS at tests/optimality.py:696, raced with _CERT_CELLS at :919, so the DHW seed set is no longer unguarded.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D0.md",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "add --fix-unit 'dev/governance/dimensions/D0.md#22100e1e4a' to the command: the sentence leaves the text units_of returns",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+   "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D0.md | grep -E '^(FALSE|STALE) '",
+   "reproduction_steps": [
+    "export REPO=<git repository holding the baseline commit>; run from the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D0.md",
+    "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+   ],
+   "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/D0.md",
+   "files": [
+    "dev/governance/dimensions/D0.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-02",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D1.md: 1 sentence the tree or its history contradicts",
+   "severity": "low",
+   "claim": "1 of the sentences text_ledger.py lists for dev/governance/dimensions/D1.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L48: the census prints no self.<attr> line: only coord.<attr> and experiment rows from _hybrid_replayed and _sysid_step_off_loop (tools/audit/enumerate.py:386-423); coordinator.py's self.hass dispatch sites (:4121, :8068) are not listed.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D1.md",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "add --fix-unit 'dev/governance/dimensions/D1.md#196aa38145' to the command: the sentence leaves the text units_of returns",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+   "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D1.md | grep -E '^(FALSE|STALE) '",
+   "reproduction_steps": [
+    "export REPO=<git repository holding the baseline commit>; run from the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D1.md",
+    "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+   ],
+   "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/D1.md",
+   "files": [
+    "dev/governance/dimensions/D1.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-03",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D11.md: 1 sentence the tree or its history contradicts",
+   "severity": "low",
+   "claim": "1 of the sentences text_ledger.py lists for dev/governance/dimensions/D11.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L103: proposal-triage.md does not exempt them from gain: they are exempt from the 20% bar only (dev/governance/roles/proposal-triage.md:28-29).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D11.md",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "add --fix-unit 'dev/governance/dimensions/D11.md#5189942b7e' to the command: the sentence leaves the text units_of returns",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+   "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D11.md | grep -E '^(FALSE|STALE) '",
+   "reproduction_steps": [
+    "export REPO=<git repository holding the baseline commit>; run from the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D11.md",
+    "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+   ],
+   "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/D11.md",
+   "files": [
+    "dev/governance/dimensions/D11.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-04",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D12.md: 2 sentences the tree or its history contradicts",
+   "severity": "low",
+   "claim": "2 of the sentences text_ledger.py lists for dev/governance/dimensions/D12.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L60: `thermal_model.py:wood_share` does not exist; `wood_share` is defined in custom_components/heatpump_optimizer/valve_store.py:728. L71: (U+L) is 0.150 kW per degree at every lower-floor ratio, the effective loss 0.115 at ratio 0.5 and 0.185 at 1.5: below it only above 1 (sysid._zone_heat_loss against ThermalParameters.house_heat_loss_base; the ratio's range is 0.3 to 3.0, const.py).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D12.md",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "add --fix-unit 'dev/governance/dimensions/D12.md#4fc571fa7b' to the command: the sentence leaves the text units_of returns",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+   "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D12.md | grep -E '^(FALSE|STALE) '",
+   "reproduction_steps": [
+    "export REPO=<git repository holding the baseline commit>; run from the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D12.md",
+    "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+   ],
+   "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/D12.md",
+   "files": [
+    "dev/governance/dimensions/D12.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-05",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D16.md: 1 sentence the tree or its history contradicts",
+   "severity": "low",
+   "claim": "1 of the sentences text_ledger.py lists for dev/governance/dimensions/D16.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L46: not every `services.async_call` is listed: READ_ONLY_DOMAINS (weather) calls are excluded (tools/audit/enumerate.py:73,149), e.g. coordinator.py:4574.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D16.md",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "add --fix-unit 'dev/governance/dimensions/D16.md#de6709ae03' to the command: the sentence leaves the text units_of returns",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+   "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D16.md | grep -E '^(FALSE|STALE) '",
+   "reproduction_steps": [
+    "export REPO=<git repository holding the baseline commit>; run from the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D16.md",
+    "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+   ],
+   "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/D16.md",
+   "files": [
+    "dev/governance/dimensions/D16.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-06",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D6.md: 1 sentence the tree or its history contradicts",
+   "severity": "low",
+   "claim": "1 of the sentences text_ledger.py lists for dev/governance/dimensions/D6.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L14: nothing orders D6 before D5's comment pass: audit-find.js:150 puts D5-s1 and D6-s1 in box B1 and the boxes are dispatched together (audit-find.js:638).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D6.md",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "add --fix-unit 'dev/governance/dimensions/D6.md#e87f8f128e' to the command: the sentence leaves the text units_of returns",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+   "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D6.md | grep -E '^(FALSE|STALE) '",
+   "reproduction_steps": [
+    "export REPO=<git repository holding the baseline commit>; run from the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D6.md",
+    "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+   ],
+   "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/D6.md",
+   "files": [
+    "dev/governance/dimensions/D6.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-07",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D8.md: 1 sentence the tree or its history contradicts",
+   "severity": "low",
+   "claim": "1 of the sentences text_ledger.py lists for dev/governance/dimensions/D8.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L45: no 'first hour' list exists in README.md, docs/ or the card (no match for 'first hour').",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D8.md",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "add --fix-unit 'dev/governance/dimensions/D8.md#3d574ed7c3' to the command: the sentence leaves the text units_of returns",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+   "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D8.md | grep -E '^(FALSE|STALE) '",
+   "reproduction_steps": [
+    "export REPO=<git repository holding the baseline commit>; run from the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D8.md",
+    "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+   ],
+   "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/D8.md",
+   "files": [
+    "dev/governance/dimensions/D8.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-08",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D9-criteria.md: 2 sentences the tree or its history contradicts",
+   "severity": "low",
+   "claim": "2 of the sentences text_ledger.py lists for dev/governance/dimensions/criteria/D9-criteria.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L3: D9.md's Metric definitions (dev/governance/dimensions/D9.md:20-43) define no solver-CPU-per-cycle (B1) and no memory-peak (B5) metric. L16: D9.md Traps (dev/governance/dimensions/D9.md:68-70) says only 'Pin threads before numpy'; no pinning to one core is stated there or in COMMON.md/README.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/criteria/D9-criteria.md",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "add --fix-unit 'dev/governance/dimensions/criteria/D9-criteria.md#42c958aab5' to the command: the sentence leaves the text units_of returns",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+   "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/criteria/D9-criteria.md | grep -E '^(FALSE|STALE) '",
+   "reproduction_steps": [
+    "export REPO=<git repository holding the baseline commit>; run from the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/criteria/D9-criteria.md",
+    "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+   ],
+   "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/criteria/D9-criteria.md",
+   "files": [
+    "dev/governance/dimensions/criteria/D9-criteria.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-09",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "fix-review.md: 2 sentences the tree or its history contradicts, 1 on record at most",
+   "severity": "low",
+   "claim": "2 of the sentences text_ledger.py lists for dev/governance/roles/fix-review.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L54: scoped prepr prints no D12-matrix line (no D12 in tools/pr/prepr.sh or ci_predict.py) and fixer.md:68-70 (step 5) asks only for bare self-test lines; a98364af36 removed 'D12 matrix check' from it, not from fix-review.md:60. L138: fix-review.md now numbers 18 steps (step 18 Simplicity/matrix, fix-review.md:130, added by da9e22602b), not 17 as 'steps 1 to 17'. 1 sentence(s) of this file are on record as D6-s7-20, whose sentences were not named to this seat; at least 1 go beyond them.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/fix-review.md",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "add --fix-unit 'dev/governance/roles/fix-review.md#665f5d1d56' to the command: the sentence leaves the text units_of returns",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+   "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/fix-review.md | grep -E '^(FALSE|STALE) '",
+   "reproduction_steps": [
+    "export REPO=<git repository holding the baseline commit>; run from the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/fix-review.md",
+    "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+   ],
+   "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/roles/fix-review.md",
+   "files": [
+    "dev/governance/roles/fix-review.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-10",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "proposal-triage.md: 1 sentence the tree or its history contradicts",
+   "severity": "low",
+   "claim": "1 of the sentences text_ledger.py lists for dev/governance/roles/proposal-triage.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L14: dev/audit/README.md:78-82 no longer states the exemption (cut by 75e91b6f67); it only points back to proposal-triage.md and ratchet-budgets.md, where the text is (ratchet-budgets.mdc:105).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/proposal-triage.md",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "add --fix-unit 'dev/governance/roles/proposal-triage.md#4f525d705e' to the command: the sentence leaves the text units_of returns",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+   "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/proposal-triage.md | grep -E '^(FALSE|STALE) '",
+   "reproduction_steps": [
+    "export REPO=<git repository holding the baseline commit>; run from the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/proposal-triage.md",
+    "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+   ],
+   "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/roles/proposal-triage.md",
+   "files": [
+    "dev/governance/roles/proposal-triage.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-11",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "standing-dispatch.md: 2 sentences the tree or its history contradicts",
+   "severity": "low",
+   "claim": "2 of the sentences text_ledger.py lists for dev/governance/roles/standing-dispatch.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L3: queue_pre_flight.py:2-20 validates a merge queue's admission preconditions before the train; it does no dispatch routing of three queues to low/mid/top models. L7: card C8 does not refuse at bus.sh dispatch: it is graded when a merge verdict is posted (bus.sh:667-697, post_verdict); only C4 refuses in dispatch (bus.sh:998-1001).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/standing-dispatch.md",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "add --fix-unit 'dev/governance/roles/standing-dispatch.md#5b4152fa9b' to the command: the sentence leaves the text units_of returns",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+   "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/standing-dispatch.md | grep -E '^(FALSE|STALE) '",
+   "reproduction_steps": [
+    "export REPO=<git repository holding the baseline commit>; run from the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/standing-dispatch.md",
+    "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+   ],
+   "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/roles/standing-dispatch.md",
+   "files": [
+    "dev/governance/roles/standing-dispatch.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-12",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "standing-merge.md: 3 sentences the tree or its history contradicts",
+   "severity": "low",
+   "claim": "3 of the sentences text_ledger.py lists for dev/governance/roles/standing-merge.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L8: merge_train.py routes serial only workflow/claim/grader/budget/bot-head (merge_fastpath.py:60-72); a code-owned policy head (CLAUDE.md classes None) batches, its approval posted under --mandate (merge_train.py:236-239 doc, policy_approve :4235). L8: merge_pr.sh takes no --merge flag: its usage is <pr> <sha> <evidence-dir> <owner|app> [--mandate id] [--ready] [issues] (merge_pr.sh:2, arg loop ~:590); it always runs gh pr merge --merge itself (:654). L24: empty stdin is not silent: preflight.sh still runs check 5 and prints the 'policy corpus' line and 'clean no refusal' (preflight.sh, final say lines).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/standing-merge.md",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "add --fix-unit 'dev/governance/roles/standing-merge.md#aa3c0c7644' to the command: the sentence leaves the text units_of returns",
+    "expected_direction": "down",
+    "observed_value": 2
+   },
+   "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+   "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/standing-merge.md | grep -E '^(FALSE|STALE) '",
+   "reproduction_steps": [
+    "export REPO=<git repository holding the baseline commit>; run from the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/standing-merge.md",
+    "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+   ],
+   "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/roles/standing-merge.md",
+   "files": [
+    "dev/governance/roles/standing-merge.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-13",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "verifier.md: 1 sentence the tree or its history contradicts",
+   "severity": "low",
+   "claim": "1 of the sentences text_ledger.py lists for dev/governance/roles/verifier.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L3: Over SHARD_SIZE (15) findings a dimension gets several verifiers, split by finder seat: .claude/workflows/audit-verify.js:75, shardsFor :160, 'verifiers split by finder seat'.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/verifier.md",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "add --fix-unit 'dev/governance/roles/verifier.md#937aa64b60' to the command: the sentence leaves the text units_of returns",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+   "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/verifier.md | grep -E '^(FALSE|STALE) '",
+   "reproduction_steps": [
+    "export REPO=<git repository holding the baseline commit>; run from the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/verifier.md",
+    "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+   ],
+   "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/roles/verifier.md",
+   "files": [
+    "dev/governance/roles/verifier.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-14",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "plan-2026-09-open-issues.md: 139 sentences the tree or its history contradicts, 21 on record at most",
+   "severity": "low",
+   "claim": "139 of the sentences text_ledger.py lists for dev/programme/plan-2026-09-open-issues.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The table was frozen and the sections superseded, and nobody brought their status words, paths and roles up to date; some records also state a count or file their own commit contradicts.L14: Model routing now says every seat runs as a Claude Code subagent, not a Cursor Task agent (dev/programme/plan-2026-09-open-issues.md:2101-2107). L154: no seat writes a per-PR dev/programme/delivery/<N>.md row any more (dev/governance/rules/delivery-status-tracking.md step 1, card C5). L172: W3-G1 merged as #454 (1585435c24), so it is no longer the next seat. L174: W4-G10 (S9) has since landed (#557 through #666) and Wave 4 is closed (dev/programme/plan-2026-09-open-issues.md:352). L177: 34 items: the collision table it cites lists lanes of 12+9+6+4+2 = 33 items (dev/programme/plan-2026-09-open-issues.md, 'UX programme' table). L182: the docs-examples row is now done, not todo (custom_components/heatpump_optimizer/quality_scale.yaml:130-131). 21 sentence(s) of this file are on record as D6-s7-02, D6-s7-24, whose sentences were not named to this seat; at least 118 go beyond them.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/programme/plan-2026-09-open-issues.md",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+    "value": 139,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "add --fix-unit 'dev/programme/plan-2026-09-open-issues.md#e7cae009c5' to the command: the sentence leaves the text units_of returns",
+    "expected_direction": "down",
+    "observed_value": 138
+   },
+   "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+   "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/programme/plan-2026-09-open-issues.md | grep -E '^(FALSE|STALE) '",
+   "reproduction_steps": [
+    "export REPO=<git repository holding the baseline commit>; run from the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/programme/plan-2026-09-open-issues.md",
+    "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+   ],
+   "proposed_fix_scope": "correct, date or delete the listed sentences of dev/programme/plan-2026-09-open-issues.md",
+   "files": [
+    "dev/programme/plan-2026-09-open-issues.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "known open D6-s7-05 still reproduces: dev/governance/dimensions/D13.md holds 5 contradicted sentence(s), no more than the 5 on record",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D13.md",
+   "value": "contradicted=5"
+  },
+  {
+   "claim": "known open D6-s7-10 still reproduces: dev/governance/dimensions/D3.md holds 1 contradicted sentence(s), no more than the 2 on record",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D3.md",
+   "value": "contradicted=1"
+  },
+  {
+   "claim": "known open D6-s7-11 still reproduces: dev/governance/dimensions/D4.md holds 1 contradicted sentence(s), no more than the 1 on record",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D4.md",
+   "value": "contradicted=1"
+  },
+  {
+   "claim": "known open D6-s7-12 still reproduces: dev/governance/dimensions/D5.md holds 1 contradicted sentence(s), no more than the 2 on record",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D5.md",
+   "value": "contradicted=1"
+  },
+  {
+   "claim": "known open D6-s7-14 still reproduces: dev/governance/dimensions/D7.md holds 3 contradicted sentence(s), no more than the 3 on record",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D7.md",
+   "value": "contradicted=3"
+  },
+  {
+   "claim": "known open D6-s7-16 still reproduces: dev/governance/dimensions/D9.md holds 2 contradicted sentence(s), no more than the 2 on record",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D9.md",
+   "value": "contradicted=2"
+  },
+  {
+   "claim": "known open D6-s7-18 still reproduces: dev/governance/roles/COMMON.md holds 4 contradicted sentence(s), no more than the 5 on record",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/COMMON.md",
+   "value": "contradicted=4"
+  },
+  {
+   "claim": "known open D6-s7-19 still reproduces: dev/governance/roles/designer.md holds 1 contradicted sentence(s), no more than the 1 on record",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/designer.md",
+   "value": "contradicted=1"
+  },
+  {
+   "claim": "known open D6-s7-21 still reproduces: dev/governance/roles/fixer.md holds 4 contradicted sentence(s), no more than the 4 on record",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/fixer.md",
+   "value": "contradicted=4"
+  },
+  {
+   "claim": "known open D6-s7-22 still reproduces: dev/governance/roles/orchestrator.md holds 9 contradicted sentence(s), no more than the 9 on record",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/orchestrator.md",
+   "value": "contradicted=9"
+  },
+  {
+   "claim": "known open D6-s7-23 still reproduces: dev/governance/roles/standing.md holds 1 contradicted sentence(s), no more than the 1 on record",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/standing.md",
+   "value": "contradicted=1"
+  },
+  {
+   "claim": "known open D6-s7-01, D6-s7-25 still reproduces: docs/CONTRIBUTING.md holds 4 contradicted sentence(s), no more than the 6 on record",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file docs/CONTRIBUTING.md",
+   "value": "contradicted=4"
+  },
+  {
+   "claim": "2094 claims of the 43 files hold against their executed check",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\"",
+   "value": "true=2094 check_errors=0 mismatches=0"
+  },
+  {
+   "claim": "every link of these files to this repository's own GitHub pages and to slsa.dev answers",
+   "command": "python3 dev/audit/rounds/round13/D6/s7/link_heads.py dev/audit/rounds/round13/D6/s7/LINKS.tsv <urls.json>",
+   "value": "links=448 not_ok=0"
+  },
+  {
+   "claim": "enumerate.py d16-writes does not crash on the repository: the crash seen in this box's export comes from untracked macOS ._*.py files",
+   "command": "python3 -I tools/audit/enumerate.py d16-writes --cells, on a copy without ._* files",
+   "value": "1022 lines, exit 0"
+  },
+  {
+   "claim": "the plan row that the frame guard of an entry-less DataUpdateCoordinator dates from Home Assistant 2025.5 is wrong; it first appears in 2025.8.0",
+   "command": "python3 dev/audit/rounds/round13/D6/s7/ha_wheel_frame.py",
+   "value": "2025.5.0=0 2025.7.4=0 2025.8.0=1"
+  },
+  {
+   "claim": "no contradicted sentence in: D10.md, D14.md, D15.md, D17.md, D2.md, DX0.md, D10-criteria.md, D4-criteria.md, D5-criteria.md, architect-planner.md, design-review.md, evaluator.md, judge.md, plan-review.md, root-cause.md, standing-roster.md, standing-tick.md",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\"",
+   "value": "contradicted=0 for each"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+  "dev/audit/rounds/round13/D6/s7/link_heads.py",
+  "dev/audit/rounds/round13/D6/s7/ha_wheel_frame.py",
+  "dev/audit/rounds/round13/D6/s7/past_record.sh",
+  "dev/audit/rounds/round13/D6/s7/past_rows.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "tools/audit/enumerate.py",
+   "symbol": "parse",
+   "what": "a .py file that is not UTF-8 (here an untracked macOS ._*.py file in the seat export) ends the enumerator in a UnicodeDecodeError traceback; the comment on that line says only a missing source is refused"
+  }
+ ]
+}
