@@ -3707,7 +3707,7 @@ def judge_work(
                     base_ms[label].append(float(rows[label].get("kernel_ms", 0.0)))
                     run = solve_labelled(label, combos_by_label)
                     here_ms[label].append(float(run.get("solver_kernel_ms", 0.0)))
-                    if "dhw_kernel_ms" in rows[label]:
+                    if label in (observed_dhw or {}) and "dhw_kernel_ms" in rows[label]:
                         base_dhw[label].append(float(rows[label]["dhw_kernel_ms"]))
                         here_dhw[label].append(float(run["solver_dhw"][1]))
         where = f"a worktree of {ref}"
