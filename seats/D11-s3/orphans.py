@@ -34,6 +34,8 @@ def main():
     rest = ['step:' + i for i in sorted(scan)] + ['tests/class_ratchet.py', 'tests/entities.py', 'tests/doc_claims.py', 'tool:policy_lint', 'tool:check-wave-script']
     N = {p for p in O if not p.startswith('tests/')}
     todo = [('base', c) for c in sorted(ctlset) + rest] + todo + [('ALL', c) for c in rest]
+    # one run over all of them ends at the first crash, so each program the gate script opens is also run alone
+    todo += [(p, 'tests/entities.py') for p in O if not p.startswith('tests/') and 'tests/entities.py' in O[p]['gate']]
     print('programs', len(O), 'scanners', sorted(scan), 'cells', len(todo), flush=True)
     if '--list' in A: [print(*t) for t in todo]; return
     out = opt('--out', os.path.join(HERE, 'results_orphans.jsonl')); rx = re.compile(opt('--cells', '.')); cl = opt('--clones')

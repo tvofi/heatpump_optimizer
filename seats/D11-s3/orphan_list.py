@@ -6,13 +6,14 @@ H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
 import inventory as inv, controls as ctl
 T = ctl.table(); wf = inv.run_text(); S = inv.governance_steps()
 R = [json.loads(l) for l in open(os.path.join(H, 'results_orphans.jsonl'))]; B = {r['cell'][7:]: r for r in R if r['cell'].startswith('base @')}
+key = lambda l: inv.re.sub(r'\d+', '#', l.split('  [')[0].strip())
 held = {}; ran = {}; part = {}
 for r in R:
     p, c = r['cell'].split(' @ ')
     if p == 'base': continue
     b = B.get(c); ran.setdefault(p, []).append(c)
     if b is None: part.setdefault(p, []).append(c)
-    elif r['rc'] != b['rc']: held.setdefault(p, []).append(c)
+    elif r['rc'] != b['rc'] or c == 'tests/entities.py' and {key(x) for x in r['fails']} - {key(x) for x in b['fails']} or 'Traceback' in r.get('tail', '') and c == 'tests/entities.py': held.setdefault(p, []).append(c)
 n = {'held': 0, 'undecided': 0, 'unheld': 0}; out = []
 for p, r in T.items():
     if r['own'] or not r['sites'] or p.startswith('tests/'): continue

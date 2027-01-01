@@ -194,3 +194,12 @@
 {"cell": "tools/ci/prelude.py [3] @ record-row-generator", "rc": 0, "n": 3, "tail": ""}
 {"cell": "tools/ci/prelude.py [3] @ ruleset-cut-over-instrument", "rc": 0, "n": 3, "tail": ""}
 {"cell": "tools/ci/prelude.py [3] @ scorecard", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ loop-ledger", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ toolchain", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py [18] @ dev-controls", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/ci/ruleset_cutover.py [18] @ ruleset-cut-over-instrument", "rc": 1, "n": 18, "tail": "_optimizer/heatpump_optimizer/tools/ci/ruleset_cutover.py\", line 121, in six\n    missing = [k for k in KEYS if k not in ruleset]\n                                  ^^^^^^^^^^^^^^^^\nTypeError: argument of type 'NoneType' is not a container or iterable\n"}
+{"cell": "tools/ci/selftest_scope.py [5] @ ci-prelude", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/selftest_scope.py [5] @ review-packet", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/prelude.py [3] @ state-doc-writer", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/selftest_scope.py [5] @ selftest-absorb", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/selftest_scope.py [5] @ selftest-scope", "rc": 0, "n": 5, "tail": ""}
