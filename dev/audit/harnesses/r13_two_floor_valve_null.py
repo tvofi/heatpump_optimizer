@@ -30,8 +30,25 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import fields, replace
 from pathlib import Path
 
+for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+              "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_name, "1")
+
 HERE = Path(__file__).resolve()
 STEPS = 12
+
+
+def repo_root(start):
+    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
+    from pathlib import Path
+    here = Path(start).resolve()
+    if here.is_file():
+        here = here.parent
+    marker = Path("custom_components") / "heatpump_optimizer" / "manifest.json"
+    for cand in (here, *here.parents):
+        if (cand / marker).is_file():
+            return cand
+    raise RuntimeError(f"no repository root above {start}")
 
 
 def houses():
@@ -114,8 +131,7 @@ def solve(rows, nudge):
 
 def taken(tree, nudge=0.0, parts=2):
     """Every house's floats in ``tree``, by name."""
-    env = {**os.environ, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
-    runs = [subprocess.Popen([sys.executable, str(HERE), "--part", f"{k}/{parts}", "--nudge", repr(nudge)], cwd=tree, env=env,
+    runs = [subprocess.Popen([sys.executable, str(HERE), "--part", f"{k}/{parts}", "--nudge", repr(nudge)], cwd=tree,
                              stdout=subprocess.PIPE, text=True) for k in range(parts)]
     rows = {}
     for run in runs:
@@ -129,7 +145,7 @@ def taken(tree, nudge=0.0, parts=2):
 def main():
     ask = argparse.ArgumentParser()
     ask.add_argument("--before")
-    ask.add_argument("--after", default=str(HERE.parents[3]))
+    ask.add_argument("--after", default=str(repo_root(HERE)))
     ask.add_argument("--part")
     ask.add_argument("--nudge", type=float, default=0.0)
     args = ask.parse_args()
