@@ -15,3 +15,4 @@
 1798837302 CKPT base 399 s, head 469 s; null run (head vs itself) under way snapshot 02e355888e3a
 1798837307 HB waits for done-null
 1798837575 HB alive
+1798837618 HB waits for done-null
