@@ -1,0 +1,15 @@
+RESULT clip_d[0,winter_typical,dhw=False,None]=+0.0000 SEK (bill +0.000) base 81.899 dropped {}
+RESULT clip_d[0,winter_typical,dhw=False,75000.0]=+0.0000 SEK (bill +0.000) base 81.899 dropped {}
+RESULT clip_d[0,winter_typical,dhw=False,18750.0]=+0.0000 SEK (bill +0.000) base 82.254 dropped {'evaluations': 7, 'starts': 1}
+RESULT clip_d[2,winter_narrow,dhw=False,None]=+0.0000 SEK (bill +0.000) base 124.913 dropped {}
+RESULT clip_d[2,winter_narrow,dhw=False,75000.0]=+0.0000 SEK (bill +0.000) base 124.913 dropped {'evaluations': 5, 'starts': 1}
+RESULT clip_d[2,winter_narrow,dhw=False,18750.0]=+0.0000 SEK (bill +0.000) base 126.933 dropped {'evaluations': 14, 'starts': 2}
+RESULT clip_d[4,winter_typical,dhw=False,None]=+0.0000 SEK (bill +0.000) base 79.523 dropped {}
+RESULT clip_d[4,winter_typical,dhw=False,75000.0]=+0.0000 SEK (bill +0.000) base 79.608 dropped {'evaluations': 6, 'starts': 1}
+RESULT clip_d[4,winter_typical,dhw=False,18750.0]=+0.0000 SEK (bill +0.000) base 82.641 dropped {'evaluations': 14, 'starts': 2}
+RESULT clip_d[6,winter_narrow,dhw=False,None]=+0.0000 SEK (bill +0.000) base 125.977 dropped {}
+RESULT clip_d[6,winter_narrow,dhw=False,75000.0]=+0.0000 SEK (bill +0.000) base 126.349 dropped {'evaluations': 6, 'starts': 1}
+RESULT clip_d[6,winter_narrow,dhw=False,18750.0]=+0.0000 SEK (bill +0.000) base 135.553 dropped {'evaluations': 14, 'starts': 2}
+RESULT clip_d[8,winter_typical,dhw=False,None]=+0.0000 SEK (bill +0.000) base 78.597 dropped {}
+RESULT clip_d[8,winter_typical,dhw=False,75000.0]=+0.0000 SEK (bill +0.000) base 78.669 dropped {'evaluations': 5, 'starts': 1}
+RESULT clip_d[8,winter_typical,dhw=False,18750.0]=+0.0000 SEK (bill +0.000) base 82.032 dropped {'evaluations': 14, 'starts': 2}

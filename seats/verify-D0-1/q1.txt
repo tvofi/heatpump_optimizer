@@ -1,0 +1,23 @@
+dhw_0 v2_dhw.py open 0/3
+dhw_1 v2_dhw.py open 1/3
+dhw_2 v2_dhw.py open 2/3
+pins_0 v2_pins.py 0/2
+pins_1 v2_pins.py 1/2
+dhwloop_ext v2_dhw.py loop winter_extreme winter_mild
+dhwloop_typ v2_dhw.py loop winter_typical winter_mild
+dhwloop_nar v2_dhw.py loop winter_narrow winter_mild
+dhwloop_mod v2_dhw.py loop winter_moderate winter_mild
+dhwloop_flat v2_dhw.py loop flat winter_mild
+dhwfloor_017 v2_dhw.py open 0/7 0.17
+loop72_mod v2_loop.py 72 winter_moderate
+loop72_typ v2_loop.py 72 winter_typical winter_cold buf750
+loop72_flat v2_loop.py 72 flat
+loop74_ext v2_loop.py 74 winter_extreme
+loop74_typ v2_loop.py 74 winter_typical
+loop74_flat v2_loop.py 74 flat
+loop71_ext v2_loop.py 71 winter_extreme
+loop71_typ v2_loop.py 71 winter_typical
+loop71_nar v2_loop.py 71 winter_narrow
+loop71_flat v2_loop.py 71 flat
+loop02_nar v2_loop.py 02 winter_narrow winter_cold buf750
+loop02_flat v2_loop.py 02 flat winter_cold buf750

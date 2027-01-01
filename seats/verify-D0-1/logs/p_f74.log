@@ -1,0 +1,22 @@
+CELL dhw=False winter_extreme  base= 148.480 (pk=6.027) chal= 148.480 (pk=6.027) gap=+0.0000 (+0.00%) step0_d=+0.0000
+CELL dhw=True  winter_extreme  base= 178.653 (pk=6.284) chal= 178.653 (pk=6.284) gap=+0.0000 (+0.00%) step0_d=+0.0000
+CELL dhw=False winter_typical  base=  95.972 (pk=5.000) chal=  95.972 (pk=5.000) gap=+0.0000 (+0.00%) step0_d=+0.0000
+CELL dhw=True  winter_typical  base= 112.671 (pk=5.000) chal= 112.671 (pk=5.000) gap=+0.0000 (+0.00%) step0_d=+0.0000
+CELL dhw=False winter_narrow   base= 129.611 (pk=5.000) chal= 129.611 (pk=5.000) gap=+0.0000 (+0.00%) step0_d=+0.0000
+CELL dhw=True  winter_narrow   base= 143.953 (pk=5.000) chal= 143.953 (pk=5.000) gap=+0.0000 (+0.00%) step0_d=+0.0000
+CELL dhw=False winter_moderate base=  38.647 (pk=5.000) chal=  38.647 (pk=5.000) gap=+0.0000 (+0.00%) step0_d=+0.0000
+CELL dhw=True  shoulder        base=  10.798 (pk=5.000) chal=  10.798 (pk=5.000) gap=+0.0000 (+0.00%) step0_d=+0.0000
+CELL dhw=False flat            base= 100.862 (pk=5.000) chal= 100.862 (pk=5.000) gap=+0.0000 (+0.00%) step0_d=+0.0000
+CELL dhw=True  flat            base= 110.833 (pk=5.000) chal= 110.833 (pk=5.000) gap=+0.0000 (+0.00%) step0_d=+0.0000
+RESULT max_gap_non_flat=0.000000 SEK
+RESULT min_gap_non_flat=0.000000 SEK
+RESULT mean_gap_non_flat=0.000000 SEK
+RESULT loo_drop_most_favourable_mean=0.000000 SEK
+RESULT max_gap_flat_null=0.000000 SEK
+RESULT mean_gap_flat_null=0.000000 SEK
+RESULT non_flat_cells=8 count
+RESULT flat_cells=2 count
+RESULT step0_moves=0 count
+RESULT thread_factor=1.0001 ratio
+RESULT load1=3.30 load
+RESULT swapins=0 count

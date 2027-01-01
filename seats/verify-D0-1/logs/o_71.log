@@ -1,0 +1,34 @@
+CELL winter_typical/winter_cold/plain/two=True base=87.876 cont=+0.3129(dE +0.757, room -0.044) replace=+0.3129(dE +0.757, room -0.044) redescend=+0.0000(dE +0.000, room +0.000)
+CELL winter_typical/winter_mild/plain/two=True base=36.574 cont=+0.0233(dE +0.033, room -0.024) replace=+0.0233(dE +0.033, room -0.024) redescend=+0.0000(dE +0.000, room -0.000)
+CELL winter_typical/winter_cold/buf750/two=True base=105.253 cont=+0.4736(dE +2.694, room -0.202) replace=+0.4736(dE +2.694, room -0.202) redescend=+0.0000(dE +0.000, room +0.000)
+CELL winter_typical/winter_cold/plain/two=False base=69.873 cont=+0.0000(dE +0.000, room +0.000) replace=+0.0000(dE +0.000, room +0.000) redescend=+0.0000(dE +0.000, room +0.000)
+CELL winter_extreme/winter_cold/plain/two=True base=132.644 cont=+1.0504(dE -2.081, room -0.070) replace=+1.0504(dE -2.081, room -0.070) redescend=+0.0000(dE +0.000, room +0.000)
+CELL winter_extreme/winter_mild/plain/two=True base=54.057 cont=+0.1416(dE -0.330, room +0.020) replace=+0.1416(dE -0.330, room +0.020) redescend=+0.0000(dE +0.000, room +0.000)
+CELL winter_extreme/winter_cold/buf750/two=True base=149.570 cont=+1.0683(dE -3.719, room -0.029) replace=+1.0683(dE -3.719, room -0.029) redescend=+0.0000(dE +0.000, room -0.000)
+CELL winter_extreme/winter_cold/plain/two=False base=98.927 cont=+0.0000(dE +0.000, room +0.000) replace=+0.0000(dE +0.000, room +0.000) redescend=+0.0000(dE +0.000, room +0.000)
+CELL winter_narrow/winter_cold/plain/two=True base=136.675 cont=+0.8014(dE +1.160, room +0.051) replace=+0.8014(dE +1.160, room +0.051) redescend=+0.0000(dE +0.000, room +0.000)
+CELL winter_narrow/winter_mild/plain/two=True base=59.112 cont=+0.1122(dE -0.733, room +0.161) replace=+0.1122(dE -0.733, room +0.161) redescend=+0.0000(dE +0.000, room +0.000)
+CELL winter_narrow/winter_cold/buf750/two=True base=166.834 cont=+1.1289(dE -0.716, room +0.085) replace=+1.1289(dE -0.716, room +0.085) redescend=+0.0000(dE +0.000, room +0.000)
+CELL winter_narrow/winter_cold/plain/two=False base=115.172 cont=+0.0000(dE -0.000, room +0.000) replace=+0.0000(dE -0.000, room +0.000) redescend=+0.0000(dE -0.000, room +0.000)
+CELL winter_moderate/winter_cold/plain/two=True base=105.617 cont=+0.4369(dE +4.012, room -0.109) replace=+0.4369(dE +4.012, room -0.109) redescend=+0.0000(dE +0.000, room +0.000)
+CELL winter_moderate/winter_mild/plain/two=True base=45.060 cont=+0.1237(dE +0.601, room -0.133) replace=+0.1237(dE +0.601, room -0.133) redescend=+0.0000(dE -0.000, room +0.000)
+CELL winter_moderate/winter_cold/buf750/two=True base=125.043 cont=+0.3071(dE -0.244, room -0.002) replace=+0.3071(dE -0.244, room -0.002) redescend=+0.0000(dE -0.000, room +0.000)
+CELL winter_moderate/winter_cold/plain/two=False base=85.592 cont=+0.0000(dE +0.000, room +0.000) replace=+0.0000(dE +0.000, room +0.000) redescend=+0.0000(dE +0.000, room +0.000)
+CELL flat/winter_cold/plain/two=True base=108.255 cont=+0.0000(dE +0.000, room +0.000) replace=-0.2352(dE -0.596, room +0.003) redescend=+0.0000(dE +0.000, room +0.000)
+CELL flat/winter_mild/plain/two=True base=47.608 cont=+0.0000(dE +0.000, room +0.000) replace=-0.0201(dE -0.238, room +0.054) redescend=+0.0000(dE +0.000, room +0.000)
+CELL flat/winter_cold/buf750/two=True base=132.215 cont=+0.2769(dE +0.468, room -0.022) replace=+0.2769(dE +0.468, room -0.022) redescend=+0.0000(dE +0.000, room -0.000)
+CELL flat/winter_cold/plain/two=False base=91.423 cont=+0.0000(dE +0.000, room +0.000) replace=-0.0953(dE -0.350, room +0.105) redescend=+0.0000(dE -0.000, room +0.000)
+RESULT gap[cont@two=False,flat] mean=0.0000 max=0.0000 min=0.0000 n=1 over0.1=0 SEK
+RESULT gap[cont@two=False,priced] mean=0.0000 max=0.0000 min=0.0000 n=4 over0.1=0 SEK
+RESULT gap[cont@two=True,flat] mean=0.0923 max=0.2769 min=0.0000 n=3 over0.1=1 SEK
+RESULT gap[cont@two=True,priced] mean=0.4983 max=1.1289 min=0.0233 n=12 over0.1=11 SEK
+RESULT gap[redescend@two=False,flat] mean=0.0000 max=0.0000 min=0.0000 n=1 over0.1=0 SEK
+RESULT gap[redescend@two=False,priced] mean=0.0000 max=0.0000 min=0.0000 n=4 over0.1=0 SEK
+RESULT gap[redescend@two=True,flat] mean=0.0000 max=0.0000 min=0.0000 n=3 over0.1=0 SEK
+RESULT gap[redescend@two=True,priced] mean=0.0000 max=0.0000 min=0.0000 n=12 over0.1=0 SEK
+RESULT gap[replace@two=False,flat] mean=-0.0953 max=-0.0953 min=-0.0953 n=1 over0.1=0 SEK
+RESULT gap[replace@two=False,priced] mean=0.0000 max=0.0000 min=0.0000 n=4 over0.1=0 SEK
+RESULT gap[replace@two=True,flat] mean=0.0072 max=0.2769 min=-0.2352 n=3 over0.1=1 SEK
+RESULT gap[replace@two=True,priced] mean=0.4983 max=1.1289 min=0.0233 n=12 over0.1=11 SEK
+RESULT thread_factor=1.000
+RESULT load1=3.54

@@ -1,0 +1,16 @@
+RESULT dhw_gain[winter_typical/winter_cold/two=False]=0.2806 SEK of plan 31.460, steps 20->19, kWh 7.21->7.17, worst shortfall 0.000 K
+RESULT dhw_gain[winter_typical/summer_cool/two=True]=0.2574 SEK of plan 7.812, steps 18->16, kWh 4.23->4.20, worst shortfall 0.000 K
+RESULT dhw_gain[winter_extreme/winter_cold/two=False]=0.5121 SEK of plan 57.606, steps 21->21, kWh 7.24->7.24, worst shortfall 0.000 K
+RESULT dhw_gain[winter_extreme/summer_cool/two=True]=0.3060 SEK of plan 13.568, steps 18->16, kWh 4.27->4.24, worst shortfall 0.000 K
+RESULT dhw_gain[winter_narrow/winter_cold/two=False]=0.0059 SEK of plan 81.252, steps 18->18, kWh 7.23->7.23, worst shortfall 0.000 K
+RESULT dhw_gain[winter_narrow/summer_cool/two=True]=0.0885 SEK of plan 10.357, steps 18->16, kWh 4.27->4.24, worst shortfall 0.000 K
+RESULT dhw_gain[winter_moderate/winter_cold/two=False]=0.0539 SEK of plan 49.011, steps 21->21, kWh 7.24->7.24, worst shortfall 0.000 K
+RESULT dhw_gain[winter_moderate/summer_cool/two=True]=0.1440 SEK of plan 8.223, steps 18->16, kWh 4.27->4.24, worst shortfall 0.000 K
+RESULT dhw_gain[shoulder/winter_cold/two=False]=0.0000 SEK of plan 46.022, steps 19->19, kWh 6.99->6.99, worst shortfall 0.000 K
+RESULT dhw_gain[shoulder/summer_cool/two=True]=0.0000 SEK of plan 5.720, steps 18->18, kWh 4.23->4.23, worst shortfall 0.781 K
+RESULT dhw_gain[summer_typical/winter_cold/two=False]=0.0000 SEK of plan 15.073, steps 20->20, kWh 7.14->7.14, worst shortfall 0.000 K
+RESULT dhw_gain[summer_typical/summer_cool/two=True]=0.0472 SEK of plan 2.252, steps 17->16, kWh 4.28->4.27, worst shortfall 0.264 K
+RESULT dhw_gain[flat/winter_cold/two=False]=0.0051 SEK of plan 76.312, steps 21->21, kWh 7.09->7.09, worst shortfall 0.000 K
+RESULT dhw_gain[flat/summer_cool/two=True]=0.0000 SEK of plan 7.965, steps 17->17, kWh 4.20->4.20, worst shortfall 0.264 K
+RESULT thread_factor=1.000
+RESULT load1=3.95

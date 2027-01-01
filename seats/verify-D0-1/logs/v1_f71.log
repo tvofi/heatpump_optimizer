@@ -1,0 +1,36 @@
+CELL plain                      H=24h winter_typical  base=  87.876 chal=  87.563 gap=+0.3129 (+0.36%) d_cost=+0.7573 step0_d=+0.0000 feas=True
+CELL plain                      H=24h winter_extreme  base= 132.644 chal= 131.594 gap=+1.0504 (+0.79%) d_cost=-2.0810 step0_d=+0.0000 feas=True
+CELL plain                      H=24h winter_narrow   base= 136.675 chal= 135.874 gap=+0.8014 (+0.59%) d_cost=+1.1598 step0_d=+0.0149 feas=True
+CELL plain                      H=24h winter_moderate base=  45.060 chal=  44.937 gap=+0.1237 (+0.27%) d_cost=+0.6015 step0_d=+0.0000 feas=True
+CELL plain                      H=24h flat            base= 108.255 chal= 108.490 gap=-0.2352 (-0.22%) d_cost=-0.5964 step0_d=+0.2688 feas=True
+CELL manual-valve-buffer        H=24h winter_typical  base= 105.253 chal= 104.779 gap=+0.4736 (+0.45%) d_cost=+2.6944 step0_d=+0.0000 feas=True
+CELL manual-valve-buffer        H=24h winter_extreme  base= 149.570 chal= 148.502 gap=+1.0683 (+0.71%) d_cost=-3.7190 step0_d=+0.0000 feas=True
+CELL manual-valve-buffer        H=24h flat            base= 132.215 chal= 131.938 gap=+0.2769 (+0.21%) d_cost=+0.4676 step0_d=+0.0077 feas=True
+CELL valve-storage              H=24h winter_typical  base= 104.402 chal= 104.265 gap=+0.1369 (+0.13%) d_cost=+0.6626 step0_d=+0.0000 feas=True
+CELL valve-storage              H=24h flat            base= 132.215 chal= 131.938 gap=+0.2769 (+0.21%) d_cost=+0.4676 step0_d=+0.0077 feas=True
+MPC plain/winter_extreme 6h: base_cost=125.6395 viol=0.0020 | cont_cost=127.9263 viol=0.0000 d=-2.2868
+MPC plain/flat           6h: base_cost=110.9003 viol=0.0000 | cont_cost=107.7818 viol=0.0000 d=+3.1185
+RESULT max_gap_non_flat=1.068326 SEK
+RESULT min_gap_non_flat=0.123655 SEK
+RESULT mean_gap_non_flat=0.566745 SEK
+RESULT loo_drop_most_favourable_mean=0.483149 SEK
+RESULT max_gap_flat_null=0.276908 SEK
+RESULT mean_gap_flat_null=0.106220 SEK
+RESULT non_flat_cells=7 count
+RESULT flat_cells=3 count
+RESULT step0_moves=4 count
+RESULT mpc_winter_extreme_cost_saving=-2.286836 SEK
+RESULT mpc_winter_extreme_viol_delta=0.001991 K-steps
+RESULT mpc_flat_cost_saving=3.118467 SEK
+RESULT mpc_flat_viol_delta=0.000000 K-steps
+RESULT all_feasible=1 bool
+RESULT thread_factor=1.0001 ratio
+RESULT load1=3.53 load
+RESULT swapins=0 count
+PERTURB0
+CELL plain                      H=24h winter_typical  base=  87.876 chal=  87.563 gap=+0.3129 (+0.36%) d_cost=+0.7573 step0_d=+0.0000 feas=True
+CELL plain                      H=24h winter_extreme  base= 132.644 chal= 131.594 gap=+1.0504 (+0.79%) d_cost=-2.0810 step0_d=+0.0000 feas=True
+CELL plain                      H=24h winter_narrow   base= 136.675 chal= 135.874 gap=+0.8014 (+0.59%) d_cost=+1.1598 step0_d=+0.0149 feas=True
+CELL plain                      H=24h winter_moderate base=  45.060 chal=  44.937 gap=+0.1237 (+0.27%) d_cost=+0.6015 step0_d=+0.0000 feas=True
+CELL plain                      H=24h flat            base= 108.255 chal= 108.490 gap=-0.2352 (-0.22%) d_cost=-0.5964 step0_d=+0.2688 feas=True
+CELL manual-valve-buffer        H=24h winter_typical  base= 105.253 chal= 104.779 gap=+0.4736 (+0.45%) d_cost=+2.6944 step0_d=+0.0000 feas=True

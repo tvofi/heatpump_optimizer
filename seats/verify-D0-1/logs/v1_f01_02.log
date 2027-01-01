@@ -1,0 +1,34 @@
+RESULT dhw_gain[winter_extreme/winter_mild/single-zone/dhw/plain/24h]=1.2489 SEK (parity_ok=True, shipped hot-water bill 12.939, plan bill 39.272)
+RESULT shipped_shortfall[winter_extreme/winter_mild/single-zone/dhw/plain/24h]=0.0000 K (priced 0.0; the DP plan's 0.0)
+RESULT dhw_gain[flat/winter_mild/single-zone/dhw/plain/24h]=0.2118 SEK (parity_ok=True, shipped hot-water bill 6.147, plan bill 35.150)
+RESULT shipped_shortfall[flat/winter_mild/single-zone/dhw/plain/24h]=0.0000 K (priced 0.0; the DP plan's 0.0)
+RESULT thread_factor=1.002
+RESULT load1=1.65
+RESULT swapins=0
+FLOOR 0.17
+RESULT dhw_gain[winter_extreme/winter_mild/single-zone/dhw/plain/24h]=0.0514 SEK (parity_ok=True, shipped hot-water bill 10.721, plan bill 37.399)
+RESULT shipped_shortfall[winter_extreme/winter_mild/single-zone/dhw/plain/24h]=0.0000 K (priced 0.0; the DP plan's 0.0)
+RESULT dhw_gain[flat/winter_mild/single-zone/dhw/plain/24h]=0.0279 SEK (parity_ok=True, shipped hot-water bill 5.647, plan bill 34.437)
+RESULT shipped_shortfall[flat/winter_mild/single-zone/dhw/plain/24h]=0.0000 K (priced 0.0; the DP plan's 0.0)
+RESULT thread_factor=1.002
+RESULT load1=1.92
+RESULT swapins=0
+FLOOR 2.0
+RESULT dhw_gain[winter_extreme/winter_mild/single-zone/dhw/plain/24h]=4.8992 SEK (parity_ok=True, shipped hot-water bill 19.051, plan bill 45.394)
+RESULT shipped_shortfall[winter_extreme/winter_mild/single-zone/dhw/plain/24h]=0.0000 K (priced 0.0; the DP plan's 0.0)
+RESULT dhw_gain[flat/winter_mild/single-zone/dhw/plain/24h]=0.4361 SEK (parity_ok=True, shipped hot-water bill 7.573, plan bill 36.075)
+RESULT shipped_shortfall[flat/winter_mild/single-zone/dhw/plain/24h]=0.0000 K (priced 0.0; the DP plan's 0.0)
+RESULT thread_factor=1.002
+RESULT load1=2.09
+RESULT swapins=0
+RESULT starts_gap[winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h]=0.8296 score (parity_ok=True, polish=0.0416, de=0.0000, production 166.834)
+RESULT starts_gap[flat/winter_cold/two-zone/dhw/valve-storage/24h]=0.0000 score (parity_ok=True, polish=0.0000, de=0.0000, production 132.215)
+RESULT thread_factor=1.000
+RESULT load1=2.92
+RESULT swapins=0
+DROP
+RESULT starts_gap[winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h]=3.6604 score (parity_ok=True, polish=0.0000, de=0.0000, production 169.665)
+RESULT starts_gap[flat/winter_cold/two-zone/dhw/valve-storage/24h]=0.1766 score (parity_ok=True, polish=0.0000, de=0.0000, production 132.391)
+RESULT thread_factor=1.000
+RESULT load1=3.43
+RESULT swapins=0

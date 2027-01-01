@@ -1,0 +1,27 @@
+CELL dhw=False winter_extreme  base= 148.480 (pk=6.027) chal= 145.524 (pk=5.928) gap=+2.9564 (+1.99%) step0_d=+0.0743
+CELL dhw=True  winter_extreme  base= 178.653 (pk=6.284) chal= 178.346 (pk=6.281) gap=+0.3062 (+0.17%) step0_d=+0.0178
+CELL dhw=False winter_typical  base=  95.972 (pk=5.000) chal=  95.312 (pk=5.000) gap=+0.6601 (+0.69%) step0_d=+0.0019
+CELL dhw=True  winter_typical  base= 112.671 (pk=5.000) chal= 112.649 (pk=5.000) gap=+0.0213 (+0.02%) step0_d=+0.0017
+CELL dhw=False winter_narrow   base= 129.611 (pk=5.000) chal= 129.318 (pk=5.000) gap=+0.2926 (+0.23%) step0_d=+0.0603
+CELL dhw=True  winter_narrow   base= 143.953 (pk=5.000) chal= 143.248 (pk=5.000) gap=+0.7050 (+0.49%) step0_d=+0.0515
+CELL dhw=False winter_moderate base=  38.647 (pk=5.000) chal=  38.499 (pk=5.000) gap=+0.1487 (+0.38%) step0_d=-0.3443
+CELL dhw=True  shoulder        base=  10.798 (pk=5.000) chal=  10.752 (pk=4.999) gap=+0.0456 (+0.42%) step0_d=+0.0000
+CELL dhw=False flat            base= 100.862 (pk=5.000) chal= 100.720 (pk=4.996) gap=+0.1420 (+0.14%) step0_d=-0.0494
+CELL dhw=True  flat            base= 110.833 (pk=5.000) chal= 110.833 (pk=5.000) gap=+0.0000 (+0.00%) step0_d=+0.0000
+RESULT max_gap_non_flat=2.956378 SEK
+RESULT min_gap_non_flat=0.021275 SEK
+RESULT mean_gap_non_flat=0.641991 SEK
+RESULT loo_drop_most_favourable_mean=0.311364 SEK
+RESULT max_gap_flat_null=0.142029 SEK
+RESULT mean_gap_flat_null=0.071014 SEK
+RESULT non_flat_cells=8 count
+RESULT flat_cells=2 count
+RESULT step0_moves=8 count
+RESULT thread_factor=1.0001 ratio
+RESULT load1=3.45 load
+RESULT swapins=1 count
+PERTURB0
+CELL dhw=False winter_extreme  base= 148.480 (pk=6.027) chal= 145.524 (pk=5.928) gap=+2.9564 (+1.99%) step0_d=+0.0743
+CELL dhw=True  winter_extreme  base= 178.653 (pk=6.284) chal= 178.346 (pk=6.281) gap=+0.3062 (+0.17%) step0_d=+0.0178
+CELL dhw=False winter_typical  base=  95.972 (pk=5.000) chal=  95.312 (pk=5.000) gap=+0.6601 (+0.69%) step0_d=+0.0019
+CELL dhw=True  winter_typical  base= 112.671 (pk=5.000) chal= 112.649 (pk=5.000) gap=+0.0213 (+0.02%) step0_d=+0.0017

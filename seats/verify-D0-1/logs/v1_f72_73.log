@@ -1,0 +1,36 @@
+CELL manual-valve-buffer  dhw=False cyc=0.5 winter_typical  base= 98.4026 chal= 96.8883 gap=+1.5143 (+1.54%) pred_d=-0.2629 step0_d=-0.0003 feas=True
+CELL manual-valve-buffer  dhw=False cyc=1.5 winter_typical  base=100.8883 chal=100.2874 gap=+0.6009 (+0.60%) pred_d=-4.4147 step0_d=-0.0565 feas=True
+CELL plain                dhw=False cyc=1.5 winter_narrow   base=128.5960 chal=127.7098 gap=+0.8862 (+0.69%) pred_d=+1.4723 step0_d=+0.0671 feas=True
+CELL plain                dhw=False cyc=0.5 winter_narrow   base=125.5960 chal=125.4470 gap=+0.1490 (+0.12%) pred_d=-0.1781 step0_d=+0.0238 feas=True
+CELL plain                dhw=True  cyc=1.5 winter_narrow   base=138.7021 chal=138.3762 gap=+0.3259 (+0.23%) pred_d=-1.9300 step0_d=-1.1864 feas=True
+CELL plain                dhw=False cyc=1.5 winter_typical  base= 83.4195 chal= 83.0378 gap=+0.3816 (+0.46%) pred_d=-5.0081 step0_d=+0.0000 feas=True
+CELL plain                dhw=False cyc=1.5 winter_moderate base= 44.0747 chal= 42.1188 gap=+1.9560 (+4.44%) pred_d=-1.3155 step0_d=+1.2258 feas=True
+CELL plain                dhw=False cyc=0.5 flat            base=100.1136 chal=100.0147 gap=+0.0989 (+0.10%) pred_d=-0.2760 step0_d=-5.5162 feas=True
+CELL plain                dhw=False cyc=1.5 flat            base=101.1136 chal=101.0147 gap=+0.0989 (+0.10%) pred_d=-0.2761 step0_d=-5.5162 feas=True
+CELL manual-valve-buffer  dhw=False cyc=0.5 flat            base=124.3272 chal=124.1525 gap=+0.1748 (+0.14%) pred_d=-1.9390 step0_d=+6.0000 feas=True
+RESULT max_gap_non_flat=1.955966 SEK
+RESULT min_gap_non_flat=0.148989 SEK
+RESULT mean_gap_non_flat=0.830552 SEK
+RESULT loo_drop_most_favourable_mean=0.642983 SEK
+RESULT max_gap_flat_null=0.174753 SEK
+RESULT mean_gap_flat_null=0.124196 SEK
+RESULT non_flat_cells=7 count
+RESULT flat_cells=3 count
+RESULT step0_moves=9 count
+RESULT all_feasible=1 bool
+RESULT baseline_resolved_cap=2 count
+RESULT perturb_resolved_cap=99 count
+RESULT max_resolved_tried_baseline=2 count
+RESULT thread_factor=1.0001 ratio
+RESULT load1=3.39 load
+RESULT swapins=0 count
+PERTURB2
+CELL manual-valve-buffer  dhw=False cyc=0.5 winter_typical  base= 98.4026 chal= 96.8883 gap=+1.5143 (+1.54%) pred_d=-0.2629 step0_d=-0.0003 feas=True
+CELL manual-valve-buffer  dhw=False cyc=1.5 winter_typical  base=100.8883 chal=100.2874 gap=+0.6009 (+0.60%) pred_d=-4.4147 step0_d=-0.0565 feas=True
+CELL plain                dhw=False cyc=1.5 winter_narrow   base=128.5960 chal=127.7098 gap=+0.8862 (+0.69%) pred_d=+1.4723 step0_d=+0.0671 feas=True
+CELL plain                dhw=False cyc=0.5 winter_narrow   base=125.5960 chal=125.4470 gap=+0.1490 (+0.12%) pred_d=-0.1781 step0_d=+0.0238 feas=True
+CELL plain                dhw=True  cyc=1.5 winter_narrow   base=138.7021 chal=138.3762 gap=+0.3259 (+0.23%) pred_d=-1.9300 step0_d=-1.1864 feas=True
+CELL plain                dhw=False cyc=1.5 winter_typical  base= 83.4195 chal= 83.0378 gap=+0.3816 (+0.46%) pred_d=-5.0081 step0_d=+0.0000 feas=True
+CELL plain                dhw=False cyc=1.5 winter_moderate base= 44.0747 chal= 42.1188 gap=+1.9560 (+4.44%) pred_d=-1.3155 step0_d=+1.2258 feas=True
+CELL plain                dhw=False cyc=0.5 flat            base=100.1136 chal=100.0147 gap=+0.0989 (+0.10%) pred_d=-0.2760 step0_d=-5.5162 feas=True
+CELL plain                dhw=False cyc=1.5 flat            base=101.1136 chal=101.0147 gap=+0.0989 (+0.10%) pred_d=-0.2761 step0_d=-5.5162 feas=True
