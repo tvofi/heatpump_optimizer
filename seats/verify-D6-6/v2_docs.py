@@ -54,7 +54,7 @@ ROWS=r'''
 13|0f377c62eb|not repaired after the fact|.github/workflows/merge-main.yml|tools/pr/merge_main_bot.py run
 14|4a8f52d260|No seat writes a per-PR|tools/audit/seat/open_pr.sh|commit_row . $N
 14|acfa14c8a0|.claude/workflows/wave-*-groups.json|tools/audit/seat/roster_lib.py|ROSTERS_DIR = "dev/programme/rosters"
-15|330031a673|`brief_lint.mjs` does it for a roster|x:D=$(mktemp -d); cp -r . $D/t && cd $D/t && git init -q . && git add -A >/dev/null 2>&1 && git -c user.name=x -c user.email=x@x commit -qm x; node tools/policy/brief_lint.mjs > $D/o 2>&1; echo rc=$?; tail -3 $D/o; rm -rf $D ## rc=0
+15|330031a673|`brief_lint.mjs` does it for a roster|x:bash $HOME/verify-D6-6/v2_brief_lint.sh ## b_edit_matched_nothing_rc=0\nRESULT c_control_broken_rc=1
 16|517d649be9|tools/audit/README.md|x:test -e tools/audit/README.md; echo rc=$? ## rc=1
 17|59234e3a93|in the same pull request as the merge it records|tests/entities.py|and reachable from origin/main, so a squash cannot orphan it
 18|4864a79d04.2|Implemented in PR 2|tools/audit/seat/bus.sh|!first_owed_red
