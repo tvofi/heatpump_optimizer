@@ -1,4 +1,3 @@
-INCOMPLETE
 Fix review: request_changes 25537fa70ca5b11e78137c3473386b4ae8e19c20 class-open: a carried hot-water run goes on past the main fuse's limit, an off window and a hand-set off
 
 Round 3, the difference from 76e32710 only; the rest follows. Simulated pump control and real solves, no real pump. Harnesses are the reviewer's, in `ev/`.
@@ -41,7 +40,7 @@ Carry: #5079
 | B4: `features_cycle.py`, `features_plan.py`, `doc_claims.py` | fail | **all pass** | pass |
 
 - B2's harness was not on round 2's ref, so `ev/floor.py` is rebuilt from its description; its figures for 76e32710 are not the 45 minutes and 14 stops written there.
-- Shapes not used before. B1: a boost one minute after a pass that kept heating, a quarter reached from idle, and a quarter with both duties, by switch and by global mode: 24 cases, 4 maxima and units each way, equal to the merge base. B2: floors of 1.5 kW without hot water and 2 kW with it, and a 9.13 A fuse, nine runs: minutes under the floor 79 at 76e32710, 0 here, 57 on the base; stops 24, 14, 14.
+- Shapes not used before. B1: a boost one minute after a pass that kept heating, a quarter reached from idle, and a quarter with both duties, by switch and by global mode: 48 cases in all, every one equal to the merge base. B2: floors of 1.5 kW without hot water and 2 kW with it, and a 9.13 A fuse, nine runs: minutes under the floor 79 at 76e32710, 0 here, 57 on the base; stops 24, 14, 14.
 
 ## The points
 
