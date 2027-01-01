@@ -1,0 +1,11 @@
+solve min | phase | tank 18:00 | tank 21:00 | min under 45 | K min short | hot water lost kWh | heating lost kWh | cycles | hot water starts
+      0.3 |     5 |       50.5 |       46.1 |             3 |          2.0 |               0.00 |             0.00 |     18 | 8
+        8 |     5 |       54.9 |       45.1 |            13 |         16.2 |               0.00 |             0.00 |     13 | 4
+       14 |     5 |       55.0 |       45.1 |            39 |         38.0 |               0.00 |             0.00 |     11 | 4
+shortest | solve | cold | first hot water | min under 45 | hot water refused | heating refused
+       0 |   0.3 |    5 |               0 |            9 |                 0 |               0
+       0 |   0.3 |    8 |              11 |           16 |                 0 |               0
+      10 |   0.3 |    5 |               6 |            7 |                 0 |               1
+      10 |   0.3 |    8 |               6 |            7 |                 0 |               4
+      15 |   0.3 |    5 |              11 |           14 |                 0 |              13
+      15 |   0.3 |    8 |              11 |           14 |                 0 |              12

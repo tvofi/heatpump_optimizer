@@ -1,0 +1,46 @@
+== v12.0.0
+truth 1.0, samples 1, store live: kW/K by zone, kW at 31 degC, planned kWh electric
+two-zone radiators/floor           n=1     0.533/0.800   10.93      - ->   0.077/0.576    4.59      -
+two-zone radiators/radiators       n=1     0.533/0.800   13.33      - ->   0.079/0.122    1.45      -
+two-zone floor/floor               n=1     0.533/0.800    9.33      - ->   0.290/0.536    5.78      -
+two-zone fans/floor                n=1     0.533/0.800   10.93      - ->   0.119/0.564    5.13      -
+one-zone radiators                 n=1           1.333   13.33      - ->         0.217    1.56      -
+one-zone floor                     n=1           1.333    9.33      - ->         1.212    8.48      -
+one-zone fans                      n=1           1.333   13.33      - ->         0.356    3.56      -
+one-zone radiators, smart valve    n=1           1.333   13.33      - ->         0.217    1.56      -
+one-zone radiators, no valve       n=0           1.333   13.33      - ->         1.333   13.33      -
+two-zone, no valve                 n=0     0.533/0.800   10.93      - ->   0.533/0.800   10.93      -
+one-zone radiators, two stores     n=1           1.333   13.33      - ->         0.217    1.56      -
+one-zone radiators, combi          n=1           1.333   13.33      - ->         0.217    1.56      -
+two-zone fans/floor                n=0     0.533/0.800   10.93      - ->   0.533/0.800   10.93      -
+one-zone radiators                 n=0           1.333   13.33      - ->         1.333   13.33      -
+one-zone floor                     n=0           1.333    9.33      - ->         1.333    9.33      -
+one-zone fans                      n=0           1.333   13.33      - ->         1.333   13.33      -
+one-zone radiators, smart valve    n=0           1.333   13.33      - ->         1.333   13.33      -
+one-zone radiators, no valve       n=0           1.333   13.33      - ->         1.333   13.33      -
+two-zone, no valve                 n=0     0.533/0.800   10.93      - ->   0.533/0.800   10.93      -
+one-zone radiators, two stores     n=0           1.333   13.33      - ->         1.333   13.33      -
+one-zone radiators, combi          n=0           1.333   13.33      - ->         1.333   13.33      -
+== fix
+truth 1.0, samples 1, store live: kW/K by zone, kW at 31 degC, planned kWh electric
+two-zone radiators/floor           n=1     0.533/0.800   10.93      - ->   0.558/0.866   10.84      -
+two-zone radiators/radiators       n=1     0.533/0.800   13.33      - ->   0.598/0.947   13.76      -
+two-zone floor/floor               n=1     0.533/0.800    9.33      - ->   0.530/0.793    9.27      -
+two-zone fans/floor                n=1     0.533/0.800   10.93      - ->   0.534/0.801   10.94      -
+one-zone radiators                 n=1           1.333   13.33      - ->         1.641   13.87      -
+one-zone floor                     n=1           1.333    9.33      - ->         1.300    9.10      -
+one-zone fans                      n=1           1.333   13.33      - ->         1.361   13.61      -
+one-zone radiators, smart valve    n=1           1.333   13.33      - ->         1.641   13.87      -
+one-zone radiators, no valve       n=0           1.333   13.33      - ->         1.333   13.33      -
+two-zone, no valve                 n=0     0.533/0.800   10.93      - ->   0.533/0.800   10.93      -
+one-zone radiators, two stores     n=1           1.333   13.33      - ->         1.641   13.87      -
+one-zone radiators, combi          n=1           1.333   13.33      - ->         1.641   13.87      -
+two-zone fans/floor                n=0     0.533/0.800   10.93      - ->   0.533/0.800   10.93      -
+one-zone radiators                 n=0           1.333   13.33      - ->         1.333   13.33      -
+one-zone floor                     n=0           1.333    9.33      - ->         1.333    9.33      -
+one-zone fans                      n=0           1.333   13.33      - ->         1.333   13.33      -
+one-zone radiators, smart valve    n=0           1.333   13.33      - ->         1.333   13.33      -
+one-zone radiators, no valve       n=0           1.333   13.33      - ->         1.333   13.33      -
+two-zone, no valve                 n=0     0.533/0.800   10.93      - ->   0.533/0.800   10.93      -
+one-zone radiators, two stores     n=0           1.333   13.33      - ->         1.333   13.33      -
+one-zone radiators, combi          n=0           1.333   13.33      - ->         1.333   13.33      -

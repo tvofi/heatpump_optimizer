@@ -1,0 +1,8 @@
+== v11.3.5
+none       one kind  plan 2.42 kWh
+none       two kinds plan 1.81 kWh
+manual     one kind  plan 1.25 kWh
+manual     two kinds plan 1.25 kWh
+smart_read one kind  plan 1.25 kWh
+smart_read two kinds plan 1.25 kWh
+custom_components/heatpump_optimizer/emitters.py:9

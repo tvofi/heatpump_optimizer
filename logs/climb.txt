@@ -1,0 +1,24 @@
+v11.3.2 hyst=0
+plan=0.5 step=1.0 sensor=1.0 stop_k=5.0 start_k=2.0 lift=5.0 low=0.5 pmin=0.5 load=8.0 hours=3.0 bias=0.8 hyst=0.0: first hour 3.76 kWh, mean 2.79 kW, top 4.00, starts/h 0.0, writes/h 3
+v11.3.2 hyst=2
+plan=0.5 step=1.0 sensor=1.0 stop_k=5.0 start_k=2.0 lift=5.0 low=0.5 pmin=0.5 load=8.0 hours=3.0 bias=0.8 hyst=2.0: first hour 3.76 kWh, mean 2.79 kW, top 4.00, starts/h 0.0, writes/h 3
+v11.3.2 step .1
+plan=0.5 step=0.1 sensor=0.1 stop_k=5.0 start_k=2.0 lift=5.0 low=0.5 pmin=0.5 load=8.0 hours=3.0 bias=0.8 hyst=0.0: first hour 3.76 kWh, mean 2.79 kW, top 4.00, starts/h 0.0, writes/h 12
+v11.3.3 hyst=0
+plan=0.5 step=1.0 sensor=1.0 stop_k=5.0 start_k=2.0 lift=5.0 low=0.5 pmin=0.5 load=8.0 hours=3.0 bias=0.8 hyst=0.0: first hour 3.68 kWh, mean 2.79 kW, top 4.00, starts/h 0.0, writes/h 4
+v11.3.3 hyst=2
+plan=0.5 step=1.0 sensor=1.0 stop_k=5.0 start_k=2.0 lift=5.0 low=0.5 pmin=0.5 load=8.0 hours=3.0 bias=0.8 hyst=2.0: first hour 3.68 kWh, mean 2.79 kW, top 4.00, starts/h 0.0, writes/h 4
+v11.3.3 step .1
+plan=0.5 step=0.1 sensor=0.1 stop_k=5.0 start_k=2.0 lift=5.0 low=0.5 pmin=0.5 load=8.0 hours=3.0 bias=0.8 hyst=0.0: first hour 1.76 kWh, mean 1.04 kW, top 2.37, starts/h 0.0, writes/h 51
+v12.0.0 hyst=0
+plan=0.5 step=1.0 sensor=1.0 stop_k=5.0 start_k=2.0 lift=5.0 low=0.5 pmin=0.5 load=8.0 hours=3.0 bias=0.8 hyst=0.0: first hour 3.68 kWh, mean 2.79 kW, top 4.00, starts/h 0.0, writes/h 4
+v12.0.0 hyst=2
+plan=0.5 step=1.0 sensor=1.0 stop_k=5.0 start_k=2.0 lift=5.0 low=0.5 pmin=0.5 load=8.0 hours=3.0 bias=0.8 hyst=2.0: first hour 3.68 kWh, mean 2.79 kW, top 4.00, starts/h 0.0, writes/h 4
+v12.0.0 step .1
+plan=0.5 step=0.1 sensor=0.1 stop_k=5.0 start_k=2.0 lift=5.0 low=0.5 pmin=0.5 load=8.0 hours=3.0 bias=0.8 hyst=0.0: first hour 1.76 kWh, mean 1.04 kW, top 2.37, starts/h 0.0, writes/h 51
+fix hyst=0
+plan=0.5 step=1.0 sensor=1.0 stop_k=5.0 start_k=2.0 lift=5.0 low=0.5 pmin=0.5 load=8.0 hours=3.0 bias=0.8 hyst=0.0: first hour 3.68 kWh, mean 2.79 kW, top 4.00, starts/h 0.0, writes/h 4
+fix hyst=2
+plan=0.5 step=1.0 sensor=1.0 stop_k=5.0 start_k=2.0 lift=5.0 low=0.5 pmin=0.5 load=8.0 hours=3.0 bias=0.8 hyst=2.0: first hour 2.11 kWh, mean 2.05 kW, top 2.58, starts/h 0.0, writes/h 1
+fix step .1
+plan=0.5 step=0.1 sensor=0.1 stop_k=5.0 start_k=2.0 lift=5.0 low=0.5 pmin=0.5 load=8.0 hours=3.0 bias=0.8 hyst=0.0: first hour 1.76 kWh, mean 1.04 kW, top 2.37, starts/h 0.0, writes/h 51
