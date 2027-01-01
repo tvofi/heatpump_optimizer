@@ -2,3 +2,4 @@
 1798817984 HB alive
 1798818201 CKPT fallback attacked, self-tests running snapshot 0ae7b7c8ddbf
 1798818512 CKPT mutants: shape check of seat_name.sh survives; running the selected steps snapshot eecb47984b29
+1798818549 HB waits for done
