@@ -84,7 +84,7 @@ v("D11-s2-08", "verify", "medium", 9,
   "groups on the longest open after-chain, found by my own recursion, that the real dispatch_rank puts in its last rank",
   "staleness.py and --perturb; own_rank.py",
   NOHOUSE + "My chain is the library's, 9 groups with no tie. With the committed file all 60 groups of the roster share the last rank, so the queues cannot tell a critical group from any other; with the file brought up to date exactly the 9 change and 0 others (null). Counter: round 13's waves have not begun and the file is due at a wave edge. It fails: the file is dated 2026-11-21 with four round 11 groups, "
-  "and the roster is 51 carried round 12 groups or so, so it was not republished in the whole of round 12. It fails towards equal priority, never a wrong merge; the owner ranks critical-path work first in every queue (RULINGS.md 2026-11-09), and orchestrator.md names gate_priority.py for it.",
+  "and the roster holds 35 carried round 12 groups and 25 of round 13, so it was not republished in the whole of round 12. It fails towards equal priority, never a wrong merge; the owner ranks critical-path work first in every queue (RULINGS.md 2026-11-09), and orchestrator.md names gate_priority.py for it.",
   "9 unpublished, 0 perturbed; load1 2.35, thread_factor 1.0", "9 of 9 ranked last, 0 after the update; 60 of 60 groups in one rank; load1 12.9", "yes: read by gate_priority.py, merge_train.py, churn_guard.py, owed_watch.py",
   "N-staleness", "yes: the grep finds the readers of the published file")
 v("D11-s2-09", "weaken", "low", 1,

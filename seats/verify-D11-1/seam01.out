@@ -1,0 +1,13 @@
+SELF-CHECK clean: failed channels=none ok
+SELF-CHECK solves2x: failed channels=['solves'] ok
+SELF-CHECK payload2x: failed channels=none FAIL
+SELF-CHECK retain: failed channels=['retained_b_per_cycle'] ok
+SELF-CHECK noyield: failed channels=['real_yields', 'yields'] ok
+SELF-CHECK zeropause: failed channels=['real_yields'] ok
+SELF-CHECK FAILED 1 arm(s)
+RESULT self_check_rc=1 count
+RESULT arms=6 count
+RESULT failing_arms=1 count
+RESULT thread_factor=1.00
+RESULT load1=4.63
+RESULT swapins=0
