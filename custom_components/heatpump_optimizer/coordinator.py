@@ -213,7 +213,7 @@ from . import cop_law, cycle_draw
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
-from . import draw_range, emitters
+from . import day_record, draw_range, emitters
 from . import heat_energy
 from . import hybrid_source, learning_freeze, room_source
 from . import heat_curve
@@ -494,6 +494,12 @@ def _warn_unless_stopping(hass: Any, message: str, err: Exception) -> None:
     """Log ``message`` at WARNING unless Home Assistant is stopping (#4931)."""
     if not solve_gate.worker_stopping(hass):
         _LOGGER.warning(message, err)
+
+
+def _measured_room(coord: Any) -> float | None:
+    """The house's room temperature where a sensor or the whole room list measured it."""
+    ctx = _ctx_of(coord)
+    return None if learner_room_unread(ctx._config, rooms.whole_since(coord, ctx._thermal_params.two_floors)) else ctx._current_state.room_temperature
 
 
 async def _best_effort_cycle_step(step: Callable[[], Any], message: str, *, hass: Any = None) -> Any:
@@ -3218,6 +3224,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         module assigns the slot (#1739).
         """
         self._pipeline.hub.run_action(action)
+        day_record.record_of(self).note_action(action, dt_util.now())
 
     def arbiter_inputs(self) -> pump_arbiter.ArbiterInputs:
         """One pass's read-only inputs for the pump arbiter (#1739).
@@ -3852,6 +3859,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # actually happened, accumulate energy, and train the derate.
             # #1644 (D1-s2-91): each step owns its own failure.
             await _best_effort_cycle_step(self._record_accuracy, "Accuracy pairing skipped: %s")
+            await _best_effort_cycle_step(lambda: day_record.async_note_cycle(self, _live_reader(self), _measured_room(self), dt_util.now()), "Day record skipped: %s", hass=self.hass)
             await _best_effort_cycle_step(
                 self._track_realised_peak, "Realised-peak tracking skipped: %s"
             )
@@ -7037,7 +7045,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # coarser configured interval starves forever. A stale, frozen or unconfigured indoor sensor bar a
         # whole room list (#2508) scores no room: none is its measurement; an EWMA poisoned persists weeks.
         interval_h = ctx._config.optimization_interval / 60.0
-        actual_now = None if learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_floors)) else ctx._current_state.room_temperature
+        actual_now = _measured_room(self)
         indoor_frozen = self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, evidence=learning_freeze.ACCOUNTED_ROOM_EVIDENCE, since=opened)
         if actual_now is not None and indoor_frozen is None:
             self._accuracy.score_lead_predictions(now, float(actual_now), window_hours=interval_h)
@@ -7286,6 +7294,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params), hours=elapsed_hours,
             ) or ("", 0.0), actual)
 
+        day_record.record_of(self).note_settled(parts, metered, pending.get("pv_export_price"), sample.actual_power_kw is not None)
         for part in parts:
             fraction = part.hours / elapsed_hours
             part_kwh = energy * fraction

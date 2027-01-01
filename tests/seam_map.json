@@ -213,6 +213,7 @@
   "async_update_thermal_params": "core",
   "configured_dhw_windows": "dhw",
   "configured_quiet_windows": "dhw",
+  "coordinator._measured_room": "core",
   "coordinator._advance_interval": "core",
   "coordinator._async_hand_back": "core",
   "coordinator._async_rewrite_entry": "learning",
