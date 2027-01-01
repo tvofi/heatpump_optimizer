@@ -15942,7 +15942,8 @@ def _r13b_notes(old, new):
     trigger = type("T", (), {"from_state": old, "to_state": new})()
     if not all(str(_r13b_render(c, trigger=trigger)) == "True" for c in auto["condition"]):
         return []
-    return [_r13b_render(auto["action"][0]["data"]["message"], trigger=trigger)]
+    return [_r13b_render(auto["action"][0]["data"]["message"], trigger=trigger, plan_sensor="s",
+                         _states={"s": (new.state, new.attributes)})]
 
 
 if _r13b_Env is not None:
@@ -15966,7 +15967,7 @@ if _r13b_Env is not None:
         _r13b_counts == (1, 0, 1, 0, 1), repr(_r13b_counts),
     )
     _r13b_words = [
-        _r13b_notes(_r13b_idle, _r13b_State("1", {"manual_override": _r13b_plan(_r13b_now, s, d)}, _r13b_now))[0]
+        "".join(_r13b_notes(_r13b_idle, _r13b_State("1", {"manual_override": _r13b_plan(_r13b_now, s, d)}, _r13b_now)))
         for s, d in ((True, False), (False, True), (True, True))
     ]
     R.check(
@@ -15989,8 +15990,8 @@ R.check(
 
 def _r13b_side(which, price, rank, **given):
     _, auto = _r13b_load("economy_mode_on_price_peak", **given)
-    variables = {**auto["trigger_variables"], "price_sensor": "p"}
-    template = next(t for t in auto["trigger"] if t["id"] == which)["value_template"]
+    variables = {**auto.get("trigger_variables", {}), "price_sensor": "p"}
+    template = next(t for t in auto["trigger"] if t["id"] == which).get("value_template", "")
     return str(_r13b_render(template, _states={"p": (str(price), {"day_rank": rank})}, **variables)) == "True"
 
 
@@ -16021,6 +16022,8 @@ def _r13b_ev_day(charger, house, fuse_kw, source="house meter"):
         room = max(0.0, fuse_kw - house - (charger if on else 0.0))
         states = {"h": (str(room), {"baseline_source": source})}
         for trigger in auto["trigger"]:
+            if "value_template" not in trigger:
+                return False, -1  # not a template trigger: the charger's own draw is not read
             now = str(_r13b_render(trigger["value_template"], _states=states, **auto["trigger_variables"])) == "True"
             if now and not was.get(trigger["id"]):
                 toggles += on != (trigger["id"] == "start")
@@ -16052,8 +16055,8 @@ R.check(
     "the notifications blueprint holds the receipt through quiet hours instead of dropping it",
     _r13b_note["mode"] == "parallel"
     and "{{ not quiet }}" not in _r13b_receipt["conditions"]
-    and _r13b_receipt["sequence"][0]["if"] == ["{{ quiet }}"]
-    and _r13b_receipt["sequence"][0]["then"][0]["wait_for_trigger"] == [{"platform": "time", "at": "07:00:00"}],
+    and _r13b_receipt["sequence"][0].get("if") == ["{{ quiet }}"]
+    and _r13b_receipt["sequence"][0]["then"][0].get("wait_for_trigger") == [{"platform": "time", "at": "07:00:00"}],
     repr(_r13b_receipt),
 )
 _r13b_claims = {
