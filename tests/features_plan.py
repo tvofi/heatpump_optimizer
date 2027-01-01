@@ -9595,7 +9595,7 @@ _R12SC_QUIET = {
 _R12SC_UNREAD = {
     "snapshot.dt_hours", "snapshot.horizon_hours", "horizon.snowfall", "state.dhw_charge_under_way",
     "horizon.raw_precipitation", "horizon.raw_solar_radiation", "horizon.grid_fee",
-    "snapshot.taken_at",  # ages a measured silent cap alone, and this house meters no power
+    "snapshot.taken_at",  # the instant the card's slot is spent at
     "snapshot.moved_from_c", "snapshot.source_reading", "snapshot.widen_by",
     "snapshot.space_pins", "snapshot.dhw_pins", "snapshot.external_heat_kw", "snapshot.room_heat_kw",
 }
@@ -9663,7 +9663,7 @@ async def _r12sc_key_census():
         base = {
             "source": _source(3.0, 0.4), "draw": _r12sc_drawn(params, 0.8), "margins": np.full(n, 0.1),
             "lift": _r12sc_rooms.HeldLift(lift_c=0.4, anchor_c=0.5),
-            "caps": np.full(n, 3.0), "cap_reasons": np.full(n, "idle_fuse", dtype=object),
+            "caps": np.full(n, 4.5), "silent_ceiling_kw": 4.0, "cap_reasons": np.full(n, "idle_fuse", dtype=object),
             "space_pins": np.ones(n), "dhw_pins": np.ones(n), "external_heat_kw": np.full(n, 0.5),
             "room_heat_kw": np.full((n, 1), 0.5), "away_floor_drop_c": 1.0,
         }
@@ -9671,9 +9671,10 @@ async def _r12sc_key_census():
         snap_moves = {
             "config_raw": lambda v: {**v, "quiet_silent_windows": "13:00-21:00"},
             "quiet_states": lambda v: {},
-            "taken_at": lambda v: v + timedelta(days=2),  # the quiet states have aged
+            "taken_at": lambda v: v + timedelta(days=2),
+            "silent_ceiling_kw": lambda v: 3.5,  # over the floor a silent cap is raised to
             "source": lambda v: _source(3.0, 0.5),
-            "caps": lambda v: v - 2.0,  # under the silent window's own ceiling too
+            "caps": lambda v: v - 1.5,  # under the silent window's own ceiling too
             "cap_reasons": lambda v: np.full(n, "idle_capacity", dtype=object),
             "fuel_sek_per_kwh": lambda v: {k: 0.3 for k in v},
             "draw": lambda v: _r12sc_drawn(params, 0.6),
@@ -12928,19 +12929,18 @@ try:
     R.check("fuse advice that is no longer asked for holds up the tiles for one cycle, and takes no tile's turn",
             _sm_begun == [["solve"]] and _sm_blocked == [[], ["target_minus_1"], ["target_minus_1", "target_plus_1"]], f"{_sm_begun} {_sm_blocked}")
 
-    # A later part judges the captured states' age when they were captured.
+    # A later part takes the silent ceiling judged when its readings were captured.
     _sm_age, _sm_nows = _SmHouse("sm_age", 1.0, 1.0), []
     _asyncio.run(_sm_plan(_sm_age))
     _sm_base = _sm_age.gate.extras[0][0].args[0]
     _sm_hzn = _sm_age.co._forecast_arrays(_NP_NOW)
     _sm_snap = _np_cm._capture_whatif(_sm_age.co, _sm_hzn, _sm_base.params)
     _sa_dt.freeze(_NP_NOW + timedelta(minutes=48))
-    _sm_reader = _np_cm.solve_record.entry_reader
-    with mock.patch.object(_np_cm.solve_record, "entry_reader", lambda *a, **k: (_sm_nows.append(k["now"]()), _sm_reader(*a, **k))[1]):
+    with mock.patch.object(_np_cm.quiet_windows, "measured_ceiling_kw", lambda *_a, **_k: _sm_nows.append(1)):
         _sm_age.co._whatif_solve({}, _sm_base.config, _sm_base.params, _sm_base.inputs.state, _sm_hzn, _NP_NOW, False, _sm_snap)
     _sa_dt.freeze(_NP_NOW)
-    R.check("a solve built 48 minutes after its snapshot judges the captured readings at the snapshot's instant",
-            _sm_nows == [_NP_NOW], str(_sm_nows))
+    R.check("a solve built 48 minutes after its snapshot judges no reading again: the snapshot's silent ceiling stands",
+            _sm_nows == [], str(_sm_nows))
 
     # The fuse advice, three solves, before the tiles. Its candidate cap binds: the pump can draw more than it.
     def _sm_fused(name, extra, rule=True):

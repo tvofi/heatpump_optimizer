@@ -1723,7 +1723,7 @@ R.check(
     "the pipeline and the record name the solver's types for the type checker only: a run-time import would load the solver",
     _sp_reached == {"solve_pipeline": {"issued_forecasts", "solve_gate", "solve_lead", "payload", "plan_step"},
                     "solve_lead": {"dhw_charges", "plan_step", "thermal_model"},
-                    "solve_record": {"const", "draw_range", "entry_config", "inputs", "payload", "quiet_windows", "rooms", "tariff", "thermal_model"}}
+                    "solve_record": {"const", "draw_range", "entry_config", "payload", "quiet_windows", "rooms", "tariff", "thermal_model"}}
     and _sp_run_time_imports("if False:\n    from .optimizer import X\n") == {"optimizer"},
     repr(_sp_reached),
 )
@@ -2505,6 +2505,42 @@ R.check(
     "a paced background ask solves nothing and answers the thermostat's figure alone; an unpaced one solves and answers all but the month's figure, which only a steady ask adds",
     _osb_answer == {"paced": (0, True, False, False), "whole": (1, True, True, False), "month": (1, True, True, True)},
     repr(_osb_answer),
+)
+
+
+# The live plan reads the silent-mode sensors as it always did: a slot an older release stored as a list is unset, and hass remembers who polls.
+_OSB_SILENT = {"quiet_silent_windows": "13:00-20:00", "silent_mode_power_fraction": 0.9}
+from heatpump_optimizer.inputs import source_polls as _osb_polls  # noqa: E402
+
+_OSB_SLOTS = ("heat_pump_capacity_limited_entity", "heat_pump_power_entity", "compressor_freq_entity", "compressor_freq_sensor")
+
+
+def _osb_cap(extra, state=None):
+    record = _osb_run({**_OSB_SILENT, **extra}, state, lambda _r: [])[1]
+    caps = record.inputs.limits.power_caps_extra
+    return None if caps is None else caps.tolist()
+
+
+def _osb_died(polled):
+    """A pump drawing 4.2 kW whose silent flag went quiet on ``on`` 7 h ago; ``polled``: its source had been seen polling."""
+    def state(c):
+        for eid, value, hours, unit in (("switch.silent", "on", 7, None), ("sensor.kw", "4.2", 0, "kW")):
+            at = _OSB_T0 - _osb_td(hours=hours)
+            c.hass.states.set(eid, _OsbState(value, last_updated=at, last_reported=at, unit=unit))
+        if polled:
+            _osb_polls(c.hass, "switch.silent", _OsbState("on", last_updated=_OSB_T0 - _osb_td(hours=8), last_reported=_OSB_T0 - _osb_td(hours=7)))
+    return state
+
+
+_osb_flag = {"heat_pump_capacity_limited_entity": "switch.silent"}
+_osb_unset = _osb_cap(_osb_flag)
+_osb_listed = {(slot, type(bad).__name__): _osb_cap({**_osb_flag, slot: bad}) == (_osb_cap({}) if slot in _osb_flag else _osb_unset)
+               for slot in _OSB_SLOTS for bad in (["sensor.x"], {"entity": "sensor.x"})}
+_osb_ceiling = {polled: min(_osb_cap({**_osb_flag, "heat_pump_power_entity": "sensor.kw"}, _osb_died(polled))) for polled in (True, False)}
+R.check(
+    "a silent-mode slot stored as a list or a dict plans as one not set; the draw under a silent flag whose polling source died is no ceiling, and under one pushed on change it is (null)",
+    len(_osb_listed) == 8 and all(_osb_listed.values()) and min(_osb_unset) < 5.0 and _osb_ceiling == {True: min(_osb_unset), False: 4.2},
+    f"{[k for k, same in _osb_listed.items() if not same]} unset {min(_osb_unset)} {_osb_ceiling}",
 )
 
 

@@ -8115,7 +8115,8 @@ def _solve_readings(
     rec = duty_switch.record_for(coord)
     signals = coord._pump_signals
     n, cooling = len(horizon.prices), bool(signals.mode.cooling)
-    source, source_reading = hybrid_source.forecast(cfg, hybrid_source.flags_of(coord), _live_reader(coord), n, cooling=cooling)
+    reader = _live_reader(coord)
+    source, source_reading = hybrid_source.forecast(cfg, hybrid_source.flags_of(coord), reader, n, cooling=cooling)
     caps, cap_reasons = quiet_windows.tighten_caps(  # the fuse guard (#3), then the learned capacity (#17)
         solve_record.fuse_caps(cfg, coord._baseline_house_load(n)), None,
         coord._capacity_caps(
@@ -8125,6 +8126,7 @@ def _solve_readings(
     return solve_record.SolveReadings(
         config_raw=raw, dt_hours=opt_config.dt_hours, horizon_hours=opt_config.horizon_hours,
         optimizer_active=coord._mode != MODE_OFF, quiet_states=quiet_windows.state_snapshot(raw, ctx.hass.states.get),
+        silent_ceiling_kw=quiet_windows.measured_ceiling_kw(raw, ctx.hass.states.get, params.max_electrical_power, reader=reader),
         space_pins=pins[0], dhw_pins=pins[1], caps=caps, cap_reasons=cap_reasons,
         external_heat_kw=coord._external_heat_forecast(n),
         room_heat_kw=room_source.forecast(room_source.states_for(coord), cfg, params, n, opt_config.dt_hours, cooling=cooling),

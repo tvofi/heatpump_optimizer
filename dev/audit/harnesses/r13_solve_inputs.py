@@ -3,7 +3,7 @@
 
 Metric: ``ask`` prints, per house, the fields of the solver's configuration, house and inputs in which a what-if that
     changes nothing differs from the plan: the card's ask, then a background ask against the plan's record. Houses: the
-    ten of ``HOUSES`` and every install row of ``tests/generality_matrix.py``;
+    twelve of ``HOUSES`` and every install row of ``tests/generality_matrix.py``;
     ``answer`` solves the plan and the card's ask in each of ``HOUSES`` and prints the ask's ``cost_delta``;
     ``plan`` prints a hash of the plan's own configuration, house and inputs in each house of ``ask``: equal
     lines from two trees are equal plans;
@@ -50,8 +50,11 @@ from plants import _R9F13_NOW as NOW, _r9f13_make as make  # noqa: E402
 
 from heatpump_optimizer import coordinator as cm, manual_plan, whatif  # noqa: E402
 from heatpump_optimizer.away import AwayState  # noqa: E402
+from heatpump_optimizer.inputs import source_polls  # noqa: E402
 
 FUSE = {"fuse_guard_enabled": True, "main_fuse_amperes": 16}
+SILENT = {"quiet_silent_windows": "00:00-23:45", "silent_mode_power_fraction": 0.9,
+          "heat_pump_capacity_limited_entity": "switch.silent", "heat_pump_power_entity": "sensor.kw"}
 
 
 def pins(c):
@@ -62,6 +65,14 @@ def pins(c):
 
 def away(c):
     c._away_state = AwayState(active=True, setback_temperature=16.0, target_temperature=16.0, hours_until_return=None)
+
+
+def died(c):
+    """4.2 kW drawn under a silent flag on ``on`` for 7 h, after hass had seen its source poll."""
+    for eid, value, hours, unit in (("switch.silent", "on", 7, None), ("sensor.kw", "4.2", 0, "kW")):
+        at = NOW - timedelta(hours=hours)
+        c.hass.states.set(eid, FakeState(value, last_updated=at, last_reported=at, unit=unit))
+    source_polls(c.hass, "switch.silent", FakeState("on", last_updated=NOW - timedelta(hours=8), last_reported=NOW - timedelta(hours=7)))
 
 
 #: House: its options and what its live state holds.
@@ -77,6 +88,8 @@ HOUSES = {
     "free heat": ({}, lambda c: setattr(c, "_external_heat_forecast", lambda n: np.full(n, 0.5))),
     "economy": ({}, lambda c: setattr(c, "_mode", cm.MODE_ECONOMY)),
     "away": ({"dhw_tank_volume": 200.0}, away),
+    "silent flag whose polling source died": (SILENT, died),
+    "silent-mode slot stored as a list": ({**SILENT, "heat_pump_power_entity": ["sensor.kw"]}, None),
 }
 
 
@@ -115,8 +128,9 @@ async def house(name, coord):
 
     with solving(keep):
         record = coord._solve_record(cm.plan_step_start(NOW), coord._forecast_arrays(NOW))
-        await coord.async_simulate({}, limited=False)
-        await background(coord, {"comfort_weight": record.config.comfort_weight}, record)
+        with contextlib.suppress(TypeError):  # 4989674191b5 raises in every ask with a slot stored as a list
+            await coord.async_simulate({}, limited=False)
+            await background(coord, {"comfort_weight": record.config.comfort_weight}, record)
     live = (record.config, record.params, record.inputs)
     if OPT.perturb:
         for _, _, i in jobs:
@@ -207,9 +221,12 @@ def answer() -> None:
         coord = make(f"sa_{name}", extra)[2]
         if state is not None:
             state(coord)
-        got = asyncio.run(answered(coord))
-        moved += got["cost_delta"] != 0
-        print(f"HOUSE {name}: plan {got['baseline_cost']} cost_delta {got['cost_delta']}", flush=True)
+        try:
+            got = asyncio.run(answered(coord))
+        except TypeError as err:
+            got = {"error": str(err)}
+        moved += got.get("cost_delta") != 0
+        print(f"HOUSE {name}: plan {got.get('baseline_cost')} cost_delta {got.get('cost_delta')} {got.get('error', '')}", flush=True)
     print(f"RESULT houses={len(HOUSES)} count")
     print(f"RESULT houses_moved={moved} count")
 

@@ -15,7 +15,6 @@ import numpy as np
 from . import draw_range, quiet_windows, rooms
 from .const import MOLD_SURFACE_RH_LIMIT
 from .entry_config import EntryConfig
-from .inputs import StateLookupHass, entry_reader
 from .payload import REASON_IDLE_FUSE
 from .tariff import CapacityTariff
 from .thermal_model import ThermalParameters, levels_clamped, mold_safe_room_floor, probe_install
@@ -39,6 +38,8 @@ class SolveReadings:
     horizon_hours: float
     optimizer_active: bool
     quiet_states: dict[str, Any]
+    #: What the pump draws in silent mode, kW, judged once by the live reader, which remembers which sources poll; None: unmeasured.
+    silent_ceiling_kw: float | None
     #: The manual plan's pins per step; None for a channel left automatic.
     space_pins: np.ndarray | None
     dhw_pins: np.ndarray | None
@@ -67,7 +68,7 @@ class SolveReadings:
     configured_c: float
     #: The target an ask moves from, °C: its solve's for a background ask, the configured one for the card.
     moved_from_c: float
-    #: When they were taken: a solve built later judges the age of ``quiet_states`` at this instant.
+    #: When they were taken: the instant the card's slot is spent at.
     taken_at: datetime
 
     def mold_cap_c(self, overrides: Mapping[str, Any]) -> float:
@@ -182,8 +183,7 @@ def limits_for(
     quiet = quiet_windows.compose_with_silent(
         caps, quiet_windows.overridden_config(r.config_raw, overrides), r.quiet_states.get,
         start, n_steps, config.dt_hours, params.max_electrical_power,
-        optimizer_active=r.optimizer_active, cap_reasons=reasons,
-        reader=entry_reader(StateLookupHass(r.quiet_states.get), EntryConfig.from_mapping(r.config_raw), now=lambda: r.taken_at),
+        optimizer_active=r.optimizer_active, cap_reasons=reasons, measure=lambda: r.silent_ceiling_kw,
     )
     return dict(
         space_pins=r.space_pins, dhw_pins=r.dhw_pins,
