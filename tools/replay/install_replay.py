@@ -366,8 +366,6 @@ def run_row(tree: Path, doc: dict, work: Path, stores: dict | None = None) -> di
     out = json.loads(line[len(MARK):])
     if out["counts"].get("cycle"):
         return {"not_run": f"a cycle raised: {out['results']['cycle'][0][:200]}"}
-    if not out.get("plan"):
-        return {"not_run": "no cycle published a plan"}
     return out
 
 
@@ -403,6 +401,8 @@ def proved_row(tree: Path, doc: dict, work: Path, keys: Iterable[str],
     problems = settings_proof_from(out, solved, sorted(asked & solved.keys()))
     if problems:
         return {"not_run": "settings not read: " + "; ".join(problems)}
+    if not out.get("plan"):
+        return {"not_run": "no cycle published a plan"}
     return {**out, "migrated": sorted(asked - solved.keys())}
 
 
@@ -682,7 +682,8 @@ def self_test() -> int:
         R.check("the same install with that key on its unread list is compared",
                 rc_listed == 0 and "NOT RUN" not in text_listed, f"rc={rc_listed} {text_listed!r}")
         renamed = described_row(ROOT, "renamed", {"buffer_tank_temp_entity": True, "buffer_tank_volume": 300.0,
-                                                  "dhw_combi_tank_enabled": True}, "plain", work)
+                                                  "mixing_valve_mode": "manual", "dhw_combi_tank_enabled": True},
+                                "plain", work)
         R.check("a setting the release renamed is migrated as Home Assistant does, proved under its new name",
                 renamed.get("migrated") == ["dhw_combi_tank_enabled"] and "combi_store" in renamed["held"],
                 str(renamed.get("not_run") or renamed["migrated"]))

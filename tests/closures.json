@@ -5940,7 +5940,8 @@
    "tests/structure.py",
    "tests/worker_deadlines.py",
    "tools/devices/gen_device_fixtures.py",
-   "tools/devices/measure_prefill_corpus.py"
+   "tools/devices/measure_prefill_corpus.py",
+   "tools/replay/home_download.py"
   ],
   "tests/features_actuation.py": [
    "custom_components/heatpump_optimizer/__init__.py",

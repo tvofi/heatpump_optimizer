@@ -3821,6 +3821,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
 
     fixture = json.loads(path.read_text())
     # The home's own zone, whoever calls: a tool run from a shell carries none (D15-s3-04).
+    # The stub's disk is the caller's: what it holds is what this home has stored.
     callers_zone = dt_util.DEFAULT_TIME_ZONE
     dt_util.DEFAULT_TIME_ZONE = zone = ZoneInfo(fixture.get("time_zone") or "UTC")
     rec = Recording(fixture["states"])
