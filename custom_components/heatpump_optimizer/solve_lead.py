@@ -63,12 +63,12 @@ def held_record(record: Any, in_force: Any, now: datetime, lead_s: float) -> Any
     return record if held is None else replace(record, inputs=replace(inputs, limits=replace(inputs.limits, held_kw=held)))
 
 
-def _top(held: np.ndarray, leg: int, n_steps: int, full_kw: float, least_kw: float, after: float) -> np.ndarray:
+def _top(held: np.ndarray, leg: int, n_steps: int, full_kw: float, least_kw: float | np.ndarray, after: float) -> np.ndarray:
     """The most ``leg`` may be planned at per step, kW: what is ``held`` for the share over and ``full_kw`` for the
     rest, and ``after`` past the held steps. A step with something left is open to ``least_kw``, the lowest level
     planned: a ceiling under it would close the step, and stop a pump that runs."""
     mean = np.minimum(held[leg], full_kw) * held[_OVER] + full_kw * (1.0 - held[_OVER])
-    mean = np.where(held[_OVER] < 1.0, np.maximum(mean, min(least_kw, full_kw)), mean)
+    mean = np.where(held[_OVER] < 1.0, np.maximum(mean, np.minimum(least_kw, full_kw)), mean)
     return np.r_[mean, np.full(n_steps, after)][:n_steps]
 
 
@@ -92,9 +92,11 @@ def hot_water_top(held: np.ndarray | None, n_steps: int, run_kw: float, least_kw
     """The most hot water may be planned at per step, kW, by a charge that runs at ``run_kw`` and never under
     ``least_kw``; infinite after the held steps.
 
-    A share beside heating in a step that is over is no room for a whole charge. ``None`` with no step held.
+    A share beside heating in a step that is over is no room for a whole charge. Nor is a step open to ``least_kw``
+    where heating runs: that keeps the pump on, and a charge credited with more than what is left of the step leaves the
+    tank cold in the next one. ``None`` with no step held.
     """
-    return None if held is None else _top(held, _DHW, n_steps, run_kw, least_kw, np.inf)
+    return None if held is None else _top(held, _DHW, n_steps, run_kw, np.where(held[_SPACE] > 0.0, 0.0, least_kw), np.inf)
 
 
 def landed(result: Any, limits: Any, optimizer: Any) -> Any:

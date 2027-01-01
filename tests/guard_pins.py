@@ -9045,7 +9045,8 @@ def _solve_lead_pins() -> dict[str, bool]:
     pins["hot water may be planned at what runs in a held step, at a charge's own level in the share left, and at any level after"] = (
         top(None, 3, 4.0, 1.0) is None and top(kw, 3, 4.0, 1.0).tolist() == [0.0, 0.11, inf] and top(kw, 1, 4.0, 1.0).tolist() == [0.0]
         and top(part, 3, 4.0, 1.0).tolist() == [0.0, 3.0, inf] and top(late, 3, 4.0, 1.0).tolist() == [0.0, 1.0, inf]
-        and top(late, 3, 0.6, 1.0).tolist() == [0.0, 0.6, inf])
+        and top(late, 3, 0.6, 1.0).tolist() == [0.0, 0.6, inf]
+        and np.round(top(np.array([[0.0, 2.0], [0.0, 0.0], [1.0, 0.9]]), 3, 4.0, 1.0), 6).tolist() == [0.0, 0.4, inf])
 
     @dataclasses.dataclass
     class Plan:
