@@ -479,6 +479,7 @@ def _dhw_build(
         run_caps=h.power_caps_extra,
         blocked=h.dhw_blocked,
         off_steps=h.off_steps,
+        held_kw=h.held_kw,
         **extra,
     )
 
@@ -2975,6 +2976,7 @@ class _Horizon:
     #: that remain (pre-heating) rather than deleted. ``None`` is
     #: byte-for-byte the previous behaviour.
     off_steps: np.ndarray | None = None
+    held_kw: np.ndarray | None = None  #: as ``SolveLimits.held_kw``
     #: #1910: the resolved quiet-window action per step (0 none, 1 silent,
     #: 2 off), carried for publication only — the caps and the mask above
     #: are what the solve itself reads. ``None`` when no window is in force.
@@ -4482,9 +4484,7 @@ class HeatPumpOptimizer:
         released_space: set[int] = set()
         released_dhw: set[int] = set()
 
-        throttling, power_caps, caps_extra_arr = self._build_space_power_caps(
-            n_steps, power_caps_extra, space_blocked, off_steps
-        )
+        throttling, power_caps, caps_extra_arr = self._build_space_power_caps(n_steps, power_caps_extra, space_blocked, off_steps)
         power_caps = solve_lead.space_caps(power_caps, limits.held_kw, n_steps, self.model.params.max_electrical_power)
         repair_caps = power_caps if throttling else None  # lowered in place by the cap repair
 
@@ -4534,7 +4534,8 @@ class HeatPumpOptimizer:
                 humidity=humidity,
                 space_blocked=space_blocked,
                 dhw_blocked=dhw_blocked,
-                off_steps=solve_lead.hot_water_off(off_steps, limits.held_kw, n_steps, self.model.params.max_electrical_power),
+                off_steps=solve_lead.hot_water_off(off_steps, limits.held_kw, n_steps),
+                held_kw=limits.held_kw,
                 extra_starts=extra_starts,
                 away_floor_drops=away_drops,
                 room_lifts=room_lifts,

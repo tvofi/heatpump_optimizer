@@ -5,8 +5,8 @@ A leg booked in a step that is over by then is never run, and the next plan book
 So each leg is held, in those steps, to what the plan in force runs there: what is booked can only be what
 happens. The grid and the plan's start do not move, so an answer that lands early still covers now.
 
-Both legs by one rule, read by the optimizer through :func:`space_caps` and :func:`hot_water_off`. Where the
-solve takes seconds no step is held, and the plan is what it is without this module.
+Both legs by one rule: heating through :func:`space_caps`, hot water through :func:`hot_water_off` where it does
+not run and :func:`hot_water_top` where it does. Where the solve takes seconds no step is held, and the plan is what it is without this module.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ import numpy as np
 
 from .dhw_charges import with_placement_ban
 from .plan_step import PLAN_STEP, plan_step_index, plan_step_start
+from .thermal_model import planned_draw_runs
 
 #: A step with less than this left when the plan lands is over for it. Waiting for the next step delays a leg by
 #: what is left of this one, and booking it here loses what has gone: half is where the two are equal.
@@ -35,7 +36,9 @@ def steps_over(now: datetime, lead_s: float) -> int:
 def held_kw(limits: Any, in_force: Any, start: datetime, steps: int) -> np.ndarray | None:
     """What ``in_force`` runs in the first ``steps`` from ``start``, kW: a row of heating and one of hot water.
 
-    Zero where it says nothing. A step the user forces a leg on in is not held: the pin runs it. ``None`` with no step held.
+    Whether a leg runs is the plan's own decision, read by the rule the pump control serves it by
+    (``planned_draw_runs`` with the plan's floor): a fuse or a power limit makes a running leg small, not idle.
+    Zero where it does not run. A step the user forces a leg on in is not held: the pin runs it. ``None`` with no step held.
     """
     if steps <= 0:
         return None
@@ -43,7 +46,8 @@ def held_kw(limits: Any, in_force: Any, start: datetime, steps: int) -> np.ndarr
     for k in range(steps):
         if (i := plan_step_index(in_force, start + k * PLAN_STEP)) is not None:
             for leg, series in enumerate((in_force.power_schedule, in_force.dhw_power_schedule)):
-                held[leg, k] = series[i] if i < len(series or ()) else 0.0
+                kw = series[i] if i < len(series or ()) else 0.0
+                held[leg, k] = kw if planned_draw_runs(kw, modulation_floor=in_force.duty_floor_kw) else 0.0
     for leg, pins in enumerate((limits.space_pins, limits.dhw_pins)):
         if pins is not None:
             on = np.asarray(pins, dtype=float)[:steps] >= 0.5
@@ -67,13 +71,16 @@ def space_caps(caps: np.ndarray | None, held: np.ndarray | None, n_steps: int, p
     return top if caps is None else np.minimum(caps, top)
 
 
-def hot_water_off(off_steps: Any, held: np.ndarray | None, n_steps: int, p_max: float) -> Any:
-    """The steps hot water may not use: ``off_steps``, and the ``held`` ones in which no charge is running.
-
-    A charge is placed whole or not at all, so the step is open to it where at least half of ``p_max`` runs there:
-    a trickle left open would be planned as a full charge.
-    """
+def hot_water_off(off_steps: Any, held: np.ndarray | None, n_steps: int) -> Any:
+    """The steps hot water may not use: ``off_steps``, and the ``held`` ones in which no charge is running."""
     if held is None:
         return off_steps
-    idle = held[1] < p_max / 2.0
-    return with_placement_ban(None if off_steps is None else with_placement_ban(None, off_steps, n_steps), idle, n_steps)
+    return with_placement_ban(None if off_steps is None else with_placement_ban(None, off_steps, n_steps), held[1] <= 0.0, n_steps)
+
+
+def hot_water_top(held: np.ndarray | None, n_steps: int) -> np.ndarray | None:
+    """The most hot water may be planned at per step, kW: what is ``held``, and no limit after it. ``None`` with no step held.
+
+    A step that is over carries on what runs there: a share beside heating is no room for a whole charge.
+    """
+    return None if held is None else np.r_[held[1], np.full(n_steps, np.inf)][:n_steps]

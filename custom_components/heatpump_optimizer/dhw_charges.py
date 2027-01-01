@@ -336,6 +336,10 @@ class _StoreProgram:
         before = np.r_[1.0 if charge.running else 0.0, runs.running_share(space, floor)[:-1]]
         self.start_price = charge.start_cost * (1.0 - before)
 
+    def _held(self, k: int, level: float) -> float:
+        """``level``, no higher than step ``k`` may be planned at."""
+        return level if self.ctx.top_kw is None else min(level, float(self.ctx.top_kw[k]))
+
     def _rise(self, k: int, temp: Any, level: float) -> Any:
         """K a whole step ``k`` at ``level`` kW adds to a tank at ``temp``."""
         beside = 0.0 if self.ctx.beside_kw is None else self.ctx.beside_kw[k]
@@ -363,6 +367,7 @@ class _StoreProgram:
         ran, paused = runs.tie_break(bool(self.asked[k] > 0.0))
 
         def at(level: float) -> runs.Action:
+            level = self._held(k, level)
             return lambda temp, _ran: (ctx.coast(self.draws, k, temp) + self._rise(k, temp, level), price * level + ran)
 
         def idle(temp: np.ndarray, _ran: bool) -> tuple[np.ndarray, Any]:
@@ -412,8 +417,8 @@ class _StoreProgram:
         out, at = np.zeros(n), np.array([self.initial])
         for k in range(n):
             if mask[k] or action[k]:
-                out[k] = self.levels[action[k]] if mask[k] and action[k] < len(self.levels) else float(
-                    self._to_ceiling(k, at)[0][0])
+                out[k] = self._held(k, self.levels[action[k]] if mask[k] and action[k] < len(self.levels) else float(
+                    self._to_ceiling(k, at)[0][0]))
             at = self._actions(k)[0 if mask[k] else 1][action[k]](at, True)[0]
         return out
 
@@ -560,6 +565,7 @@ def ship_charges(
     before a missed step."""
     plan = commit_charges(planner, plan, store, limits, forced_off, start_below, space_demand, charge_running)
     ctx, ceiling = store[0], np.asarray(limits[1], dtype=float)
+    plan, forced_off = plan if ctx.top_kw is None else np.minimum(plan, ctx.top_kw), ctx.off_or_held(forced_off)
     # The least block the stages before place. Where runs are planned a charge holds the pump's floor, as :func:`commit_charges` leaves it.
     block_kw = max(ctx.min_run_power, 0.0 if planner.charge_runs is None else min(
         ctx.p_dhw_max, runs.floor_kw(planner.model.params.min_electrical_power)))
