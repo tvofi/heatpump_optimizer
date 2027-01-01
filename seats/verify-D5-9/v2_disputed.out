@@ -1,0 +1,10 @@
+RESULT 332bc83d51_formula_equals_code=1 bool
+RESULT 332bc83d51_control_coil_store_differs=1 bool
+RESULT 309f8aea81_calls_of_generality_matrix_houses=1 calls at lines [3707]
+RESULT f254bcb8a2_null_caller_passes_a_covering_window=1 bool
+RESULT cd3b68e112_null_arm_window_pump=on written=['mqtt:ecl110/command', 'mqtt:ecl110/displace/set', 'number.dhw_set', 'number.freq', 'number.valve', 'number.water_set', 'select.pump_mode', 'switch.hp', 'switch.vvc'] (06:00-09:00)
+RESULT cd3b68e112_control_default_window_pump=off written=['mqtt:ecl110/command', 'mqtt:ecl110/displace/set', 'number.dhw_set', 'number.freq', 'number.valve', 'number.water_set', 'select.pump_mode', 'switch.hp', 'switch.vvc'] (08:00-09:00)
+RESULT 08d7ac8cee_coordinator_outdoor_after_cycles={'_current_state': 'ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=5.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, buffer_tank_temperature=40.0, floor_return_temperature=None, solar_radiation=0.0, upper_slab_temperature=None, dhw_temperature=55.0, dhw_hours_since_legionella=None, dhw_start_hysteresis_k=None, space_start_hysteresis_k=None, dhw_setpoint_grid=None, dhw_ch', '_current_weather': '(0.0, 0.0)', '_outdoor_temp': 'absent'} 
+RESULT thread_factor=1.00
+RESULT load1=0.15
+RESULT swapins=0 count

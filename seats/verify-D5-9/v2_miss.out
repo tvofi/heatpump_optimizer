@@ -1,0 +1,38 @@
+ 1 tests/entities.py#e536318c3e L14686 holds
+ 2 tests/entities.py#7c862d0af3 L20215 holds
+ 3 tests/nightly_ha.py#d44a4e9bd8 L1365 holds
+ 4 tests/nightly_ha.py#eaaad5a722 L1033 holds
+ 5 tests/stress.py#1ec8529076 L884 unsupported
+ 6 tests/stress.py#3aac4916f4 L5410 holds
+ 7 tests/worker_deadlines.py#f8c18fe68d L573 holds
+ 8 tests/entities.py#895a605ba8 L4465 holds
+ 9 tests/layout.py#ebf2beba61 L482 holds
+10 tests/entities.py#26e1ab98bf L10644 holds
+11 tests/nightly_ha.py#f84671d4f0 L2406 holds
+12 tests/entities.py#5ff8e2f29b L52101 holds
+13 tests/typing_ruler.py#39c4128fe3 L565 holds
+14 tests/entities.py#f12ab4bd46 L9845 holds
+15 tests/house_plant.py#2bbe194643 L446 unsupported
+16 tests/plants.py#4840af4dfc L155 holds
+17 tests/entities.py#00e7eb34a6 L4562 holds
+18 tests/entities.py#1db5268947 L39269 holds
+19 custom_components/heatpump_optimizer/legionella_notices.py#a090dc73b0 L173 holds
+20 tests/entities.py#3134511fe4 L52150 holds
+21 tests/stress.py#c3836f962b L4977 false
+22 tests/entities.py#b34bafa4bd L7866 holds
+23 tests/plants.py#ad9ec70369 L1469 holds
+24 tests/entities.py#e794ab8c89 L20905 holds
+25 custom_components/heatpump_optimizer/ledger.py#1ae2e9c272 L611 holds
+26 tests/entities.py#32959c5a25 L41905 holds
+27 tests/entities.py#95840f4307 L37198 holds
+28 tests/stress.py#39dec0cefa L4035 holds
+29 tests/nightly_ha.py#df40874bc3 L1043 holds
+30 tests/hastub/homeassistant/config_entries.py#5afba54f8e L215 holds
+RESULT c3836f962b_attributable_of_the_two_arms=[0.5, 3.5] MiB (the comment: the same)
+RESULT 1ec8529076_third_step_source=1 sites (simulate_dhw_step adds to simulate_steps; the docstring names two)
+RESULT 2bbe194643_arms_comparing_wood_tank=0 arms
+RESULT miss=3 of 30 rows
+RESULT miss_false=1 of 30 rows
+RESULT thread_factor=1.00
+RESULT load1=0.15
+RESULT swapins=0 count
