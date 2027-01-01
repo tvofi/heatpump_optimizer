@@ -91,7 +91,7 @@ gantt
     R13-SEAM-LEARN-EVIDENCE :r13SEAMLEARNEVIDENCE, 2026-01-05, 1d
     R13-LEARNER-LAWS :r13LEARNERLAWS, 2026-01-05, 1d
     R13-FIX-LOOP-READING :r13FIXLOOPREADING, 2026-01-05, 1d
-    R13-EMITTER-KNOWN :r13EMITTERKNOWN, after r13FIXLOOPREADING r13HOTFIXLIVE1, 1d
+    R13-EMITTER-KNOWN :r13EMITTERKNOWN, after r13FIXLOOPREADING r13HOTFIXLIVE1 r13SEAMLEARNEVIDENCE, 1d
     R13-SEAM-NOTICES :r13SEAMNOTICES, 2026-01-05, 1d
     R13-MESSAGE-PATH :r13MESSAGEPATH, after r13SEAMNOTICES, 1d
     R13-SENSOR-PLACEMENT :r13SENSORPLACEMENT, after r13MESSAGEPATH r13SEAMLEARNEVIDENCE, 1d
@@ -211,7 +211,7 @@ gantt
 | R13-CLOSEOUT-CLEANUP | IN | 10 | not-started | - | opus/opus | - | Round 13's closeout. |  |
 | R13-STAMP-ROUND-MAJOR | IN | 11 | not-started | - | opus/opus | - | Round 13's closing stamp. |  |
 | R13-HOTFIX-LIVE-1 | IN | 1 | carries-open | **#5064**, **#5065**, **#5066**, **#5067**, **#5070** | opus/opus | - | Three faults reported from a live installation on v12.0.0, each with its own pull request and released at once as a hotfix: the flow set-point that climbs wi... |  |
-| R13-DOCS-CHANGE-FIRST | C | 1 | in-progress | - | opus/opus | - | "Yes, build the simpler form". |  |
+| R13-DOCS-CHANGE-FIRST | C | 1 | in-review | - | opus/opus | - | "Yes, build the simpler form". |  |
 | R13-FIX-TWO-FLOOR-VALVE | CORE | 1 | not-started | #5138 | opus/opus | - | Two floors behind a mixing valve, one of them with two kinds of emitter: every solve crashes and the house gets no plan. |  |
 | R13-STRESS-GUARD | C | 1 | in-progress | #5249, #5365, #5366, #5367, #5368, #5369, #5370, #5371 | opus/opus | - | The speed check that the solver work is judged by: zone groups and one plant per solve shape come from the setup matrix, time is judged per kind of house as... |  |
 | R13-MEASURES-HONEST | C | 1 | in-progress | #4677, #4733, #5217, #5351, #5440, #5443, #5444, #5445, #5446, #5447, #5448, #5449, #5450, #5451, #5453, #5455, #5458, #5459, #5507 | opus/opus | - | The counters read what they claim: dotted and `_view` reads of private names, loads resolved to their module, protocol declarations not counted, a reading be... |  |
