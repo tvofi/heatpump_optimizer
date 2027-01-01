@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Callable, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 import numpy as np
 
@@ -810,7 +810,6 @@ class EmitterLearner:
         self._draw_kw: float | None = None
         self._store_win: _StoreWindow | None = None
         self._day_win: _DayWindow | None = None
-        self._last_separable: tuple[bool, ...] = ()
         self._last_rooms_read: tuple[bool, ...] = ()
         self._last_calling_known: tuple[bool, ...] = ()
 
@@ -995,7 +994,7 @@ class EmitterLearner:
     def observe(self, p: ThermalParameters, s: Sample) -> bool:
         specs = zone_specs(p)
         self._sync_specs(specs)
-        self._last_separable, self._last_rooms_read = s.separable, tuple(r is not None for r in s.rooms_c)
+        self._last_rooms_read = tuple(r is not None for r in s.rooms_c)
         self._last_calling_known = tuple(t is not None for t in s.thermostat_open)
         dt_h = 0.0 if self._last_obs_h is None else s.hour - self._last_obs_h
         prev_tank, prev_pump = self._last_tank_c, self._last_pump_on

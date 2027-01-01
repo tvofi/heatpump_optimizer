@@ -208,8 +208,6 @@ class SolveGate:
     pace_saved: work.Pace = work.Pace()
     #: Why the shortened solve now due is withheld, or "" (``work.refusal``).
     refused: str = ""
-    #: A plan landed after the last main solve that failed.
-    recovered: bool = False
     #: Shortened plans in a row.
     shortened: int = 0
     #: An immediate retry was requested after a killed first solve.
@@ -353,7 +351,7 @@ def _refusal(gate: SolveGate, record: Any) -> str:
 def solve_finished(gate: SolveGate, result: Any) -> None:
     """The main solve ended with ``result``: what it spent sets the pace of the next."""
     gate.pace = work.after_solve(gate.pace, result.work_budget, result.work_spent, result.solve_time_ms / 1000.0)
-    gate.shortened, gate.recovered = gate.shortened + 1 if result.work_dropped else 0, True
+    gate.shortened = gate.shortened + 1 if result.work_dropped else 0
     gate.work_budget = result.work_budget
     gate.work_spent = float(result.work_spent or 0.0)
     gate.work_dropped = dict(result.work_dropped or {})
@@ -365,7 +363,6 @@ def solve_failed(gate: SolveGate, error: BaseException, plan: Any) -> None:
     With no ``plan`` to stand on, the shortened solve is due at once and not at the next cycle: once, as a
     killed shortened one waits its turn, and in no house that is refused.
     """
-    gate.recovered = False
     if gate.record is None or not isinstance(error.__cause__, SolveDeadline):
         return
     was = gate.record.inputs.limits.work_budget
