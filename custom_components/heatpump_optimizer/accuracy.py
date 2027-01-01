@@ -27,7 +27,7 @@ import random
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Any, Callable, Deque, Iterable, Sequence
+from typing import Any, Callable, Deque, Iterable, Mapping, Sequence, TypeVar
 
 import numpy as np
 
@@ -41,6 +41,8 @@ from .const import (
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
     finite_float,
+    finite_floats,
+    stored_count,
 )
 from .thermal_model import is_sunlit_interval
 from .draw_range import (
@@ -501,47 +503,9 @@ class AccuracyTracker:
                 "the other learned fields are unaffected",
                 type(raw_samples).__name__,
             )
-        raw_sigma = data.get("lead_sigma")
-        if isinstance(raw_sigma, dict):
-            for key, value in raw_sigma.items():
-                try:
-                    parsed = float(value)
-                except (TypeError, ValueError, OverflowError):
-                    continue
-                # max(0, NaN) is NaN — a poisoned sigma would reach the
-                # comfort bounds as a NaN margin.
-                if not np.isfinite(parsed):
-                    continue
-                try:
-                    tracker.lead_sigma[float(key)] = max(0.0, parsed)
-                except (TypeError, ValueError, OverflowError):
-                    continue
-        raw_counts = data.get("lead_counts")
-        if isinstance(raw_counts, dict):
-            for key, value in raw_counts.items():
-                try:
-                    if (count := int(value)) >= 1:  # a scored lead has one sample or more
-                        tracker.lead_counts[float(key)] = count
-                except (TypeError, ValueError, OverflowError):
-                    continue
-        raw_pending = data.get("lead_pending")
-        if isinstance(raw_pending, list):
-            for entry in raw_pending[-512:]:
-                try:
-                    when = stored_instant(str(entry[0]), naive_zone=None)
-                    lead = float(entry[1])
-                    predicted = float(entry[2])
-                except (TypeError, ValueError, OverflowError, IndexError, KeyError):
-                    continue
-                # A tz-naive timestamp raises on the first aware
-                # comparison and, because it raises BEFORE pruning, would
-                # brick every subsequent update until the store is hand-
-                # edited. This classmethod is the corruption barrier.
-                if when is None or when.tzinfo is None:
-                    continue
-                if not np.isfinite(lead) or not np.isfinite(predicted):
-                    continue
-                tracker.lead_pending.append((when, lead, predicted))
+        tracker.lead_sigma = {k: max(0.0, v) for k, v in _stored_leads(data.get("lead_sigma"), finite_float).items()}
+        tracker.lead_counts = {k: n for k, n in _stored_leads(data.get("lead_counts"), stored_count).items() if n >= 1}
+        tracker.lead_pending = _stored_pending(data.get("lead_pending"))
         tracker.promises = _stored_promises(data.get("promises"))
         tracker.draw = DrawRange.from_dict(data.get("draw"), now_min)
         since = data.get("evidence_since")
@@ -574,15 +538,13 @@ def plan_promise(
     steps = min(int(round(PROMISE_SPAN_H / dt_h)), len(room) - 1, len(space), len(prices))
     if steps < 1 or (dhw and len(dhw) < steps):
         return None
-    try:
-        kw = np.asarray(space[:steps], dtype=float)
-        if dhw:
-            kw = kw + np.asarray(dhw[:steps], dtype=float)
-        cost = np.concatenate(([0.0], np.cumsum(kw * np.asarray(prices[:steps], dtype=float) * dt_h)))
-        temps = np.asarray(room[: steps + 1], dtype=float)
-    except (TypeError, ValueError):  # a None step: the plan priced nothing there
+    kw, water = finite_floats(list(space[:steps])), finite_floats(list(dhw[:steps]))
+    rates, temps = finite_floats(list(prices[:steps])), finite_floats(list(room[: steps + 1]))
+    if kw is None or water is None or rates is None or temps is None:  # a None step: the plan priced nothing there
         return None
-    if not (np.all(np.isfinite(cost)) and np.all(np.isfinite(temps))):
+    drawn = np.array(kw) + np.array(water) if water else np.array(kw)
+    cost = np.concatenate(([0.0], np.cumsum(drawn * np.array(rates) * dt_h)))
+    if not np.all(np.isfinite(cost)):  # finite inputs can still overflow
         return None
     return {
         "start": start.isoformat(),
@@ -642,6 +604,35 @@ def _measured_cost(
     return spent, round(float(length.sum()), 3), round(float(over.sum()), 3)
 
 
+_Lead = TypeVar("_Lead", int, float)
+
+
+def _stored_leads(raw: Any, read: Callable[[Any], _Lead | None]) -> dict[float, _Lead]:
+    """A stored per-lead table; an entry with an unreadable lead or figure is dropped."""
+    return {
+        lead: value for k, v in (raw.items() if isinstance(raw, dict) else ())
+        if (lead := finite_float(k)) is not None and (value := read(v)) is not None
+    }
+
+
+def _stored_pending(raw: Any) -> list[tuple[datetime, float, float]]:
+    """The stored unmatured promises; an unreadable one is dropped.
+
+    A tz-naive timestamp raises on the first aware comparison and, because it
+    raises BEFORE pruning, would brick every subsequent update until the store
+    is hand-edited.
+    """
+    out: list[tuple[datetime, float, float]] = []
+    for entry in raw[-512:] if isinstance(raw, list) else ():
+        if not isinstance(entry, (list, tuple)) or len(entry) < 3:
+            continue
+        when = stored_instant(str(entry[0]), naive_zone=None)
+        lead, predicted = finite_float(entry[1]), finite_float(entry[2])
+        if when is not None and when.tzinfo is not None and lead is not None and predicted is not None:
+            out.append((when, lead, predicted))
+    return out
+
+
 def _stored_promises(raw: Any) -> dict[str, dict[str, Any]]:
     """The persisted promises that parse, newest PROMISE_DAYS of them."""
     if not isinstance(raw, dict):
@@ -655,17 +646,12 @@ def _stored_promise(value: Any) -> dict[str, Any] | None:
     """One persisted promise in ``plan_promise``'s shape, or None to drop it."""
     if not isinstance(value, dict):
         return None
-    try:
-        raw_start = value["start"]
-        start = stored_instant(raw_start, naive_zone=None) if isinstance(raw_start, str) else None
-        step = float(value["step_minutes"])
-        room = [float(v) for v in value["room"]]
-        cost = [float(v) for v in value["cost"]]
-    except (TypeError, ValueError, KeyError, OverflowError):
-        return None
-    if (start is None or start.tzinfo is None or not (np.isfinite(step) and step > 0)
-            or len(room) != len(cost) or len(room) < 2
-            or not np.all(np.isfinite(room + cost))):
+    raw_start = value.get("start")
+    start = stored_instant(raw_start, naive_zone=None) if isinstance(raw_start, str) else None
+    step = finite_float(value.get("step_minutes"))
+    room, cost = finite_floats(value.get("room")), finite_floats(value.get("cost"))
+    if (start is None or start.tzinfo is None or step is None or step <= 0
+            or room is None or cost is None or len(room) != len(cost) or len(room) < 2):
         return None
     return {"start": start.isoformat(), "step_minutes": step, "room": room, "cost": cost}
 
@@ -677,11 +663,10 @@ def delivered_ratio(sample: AccuracySample) -> float | None:
     predicted for the same temperature outcome means the unit delivered *less*
     heat per kWh, which is what the defrost derate models.
     """
-    if sample.predicted_power_kw is None or sample.actual_power_kw is None:
+    predicted, actual = finite_float(sample.predicted_power_kw), finite_float(sample.actual_power_kw)
+    if predicted is None or actual is None or predicted <= 0.05 or actual <= 0.05:
         return None
-    if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
-        return None
-    return float(sample.predicted_power_kw / sample.actual_power_kw)
+    return predicted / actual
 
 
 #: R9-DIAG-2S (#1936): the settled evidence a heat-loss refit waits for. In
@@ -1545,15 +1530,13 @@ class MeasuredCop:
         against the wrong one. A COP the learner could not have written (not
         finite, or under its own 0.1 refusal once rounded) is unreadable.
         """
-        try:
-            cop, dhw = float(raw["cop"]), raw.get("curve_dhw") is True
-            temp = None if raw.get("dhw_temp") is None else float(raw["dhw_temp"])
-            at = None if raw.get("at") is None else stored_instant(raw["at"])
-        except (TypeError, ValueError, KeyError, AttributeError, OverflowError):
+        if not isinstance(raw, Mapping):
             return cls()
-        if not np.isfinite(cop) or cop < 0.1 or (dhw and temp is None):
+        cop, dhw = finite_float(raw.get("cop")), raw.get("curve_dhw") is True
+        temp, at = finite_float(raw.get("dhw_temp")), stored_instant(raw.get("at"))
+        if cop is None or cop < 0.1 or (dhw and temp is None):
             return cls()
-        if (temp is not None and not np.isfinite(temp)) or (raw.get("at") is not None and at is None):
+        if (temp is None and raw.get("dhw_temp") is not None) or (raw.get("at") is not None and at is None):
             return cls()
         return cls(cop=cop, curve_dhw=dhw, dhw_temp=temp, at=at)
 

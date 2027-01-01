@@ -34,7 +34,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN
+from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN, finite_float, typed_int, typed_number
 from .drift import utc_elapsed_seconds
 from . import plan_rows
 from .payload import InputProblem, Payload
@@ -131,9 +131,9 @@ def _comfort(data: Payload) -> Detected:
     if floor is None or "horizon" not in data:
         return None
     cold = [
-        (float(room), at, why)
-        for at, room, why in zip(horizon.get("t", ()), horizon.get("room", ()), horizon.get("space_reason", ()))
-        if isinstance(room, (int, float))
+        (room, at, why)
+        for at, raw, why in zip(horizon.get("t", ()), horizon.get("room", ()), horizon.get("space_reason", ()))
+        if (room := finite_float(typed_number(raw))) is not None
     ]
     if not cold:
         return {}
@@ -182,7 +182,7 @@ def _manual(data: Payload) -> Detected:
     for channel, rows in (
         ("space", plan.get("released_space")), ("dhw", plan.get("released_dhw")),
     ):
-        steps = [r["step"] for r in rows or [] if isinstance(r.get("step"), int)]
+        steps = [r["step"] for r in rows or [] if typed_int(r.get("step")) is not None]
         if steps:
             expires = plan.get("expires_at")
             found[f"manual_plan:{channel}"] = Occurrence(

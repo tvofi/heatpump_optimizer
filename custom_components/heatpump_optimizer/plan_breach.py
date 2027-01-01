@@ -18,7 +18,7 @@ from typing import Any, Final, TypedDict
 
 import numpy as np
 
-from .const import SOLVING_MODES
+from .const import SOLVING_MODES, typed_number
 from .payload import REASON_IDLE_FUSE, REASON_PUMP_MODE
 
 #: A shortfall the plan is told about as a notice, K. Under it a plan that rides
@@ -119,8 +119,8 @@ def breach_of(data: Mapping[str, Any] | None, kind: str) -> FloorBreach | None:
     if not data or data.get("mode") not in SOLVING_MODES:
         return None
     info = data.get("predictive_info") or {}
-    figure = info.get(_FIGURE[kind])
-    if not isinstance(figure, float):
+    figure = typed_number(info.get(_FIGURE[kind]))
+    if figure is None:
         return None
     causes = info.get(_CAUSES[kind])
     return {

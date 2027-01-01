@@ -89,11 +89,8 @@ def stored_book(day: Any, admit: Callable[[dict[str, Any]], bool]) -> dict[str, 
         return None
 
     def record(keys: tuple[str, ...], absent: dict[str, float]) -> dict[str, float]:
-        try:
-            part = {key: float(day.get(key, 0.0)) for key in keys}
-        except (TypeError, ValueError, OverflowError):
-            return absent
-        return part if admit(part) else absent  # finite, and in its domain
+        part = {key: number for key in keys if (number := finite_float(day.get(key, 0.0))) is not None}
+        return part if len(part) == len(keys) and admit(part) else absent  # readable, and in its domain
 
     streak = record(("free_streak",), {"free_streak": 0.0})
     if "day" not in day or not admit(stamp := {"day": str(day["day"])}):
@@ -158,7 +155,7 @@ def restore(drivers: dict[str, float], stored: Any, admitted: Callable[[Any], bo
     """Adopt into ``drivers`` what ``as_stored`` wrote, when the store ``admitted`` it."""
     if isinstance(stored, Mapping) and admitted(stored):
         drivers.clear()
-        drivers.update({code: float(stored[code]) for code in CODES if code in stored})
+        drivers.update({code: points for code in CODES if (points := finite_float(stored.get(code))) is not None})
 
 
 def as_stored(drivers: Mapping[str, float], grade: float | None) -> dict[str, float]:

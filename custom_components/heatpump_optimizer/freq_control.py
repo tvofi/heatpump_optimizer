@@ -40,6 +40,7 @@ from .const import (
     FREQ_MODE_CONTROL as FREQ_MODE_CONTROL,
     FREQ_MODE_OBSERVE as FREQ_MODE_OBSERVE,
     finite_float,
+    stored_count,
 )
 from .entry_config import EntryConfig
 from .inputs import InputReader
@@ -336,18 +337,12 @@ class FrequencyMap:
         if not isinstance(data, dict):
             return fmap
         for key, entry in data.items():
-            try:
-                ratio = float(entry[0])
-                count = int(entry[1])
-            except (TypeError, ValueError, OverflowError, IndexError, KeyError):
+            if not isinstance(entry, (list, tuple)) or len(entry) < 2:
                 continue
-            if not np.isfinite(ratio) or not 0 < ratio <= FREQ_MAX_KW_PER_HZ or count < 0:
+            ratio, count, decile = finite_float(entry[0]), stored_count(entry[1]), stored_count(key)
+            if ratio is None or count is None or decile is None:
                 continue
-            try:
-                decile = int(key)
-            except (TypeError, ValueError, OverflowError):
-                continue
-            if 0 <= decile < FREQ_DECILES:
+            if 0 < ratio <= FREQ_MAX_KW_PER_HZ and decile < FREQ_DECILES:
                 fmap.buckets[decile] = [ratio, count]
         return fmap
 

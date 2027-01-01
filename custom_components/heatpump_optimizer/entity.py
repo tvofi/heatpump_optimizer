@@ -29,6 +29,7 @@ from .const import (
     CONF_ECL110_STATE_TOPIC,
     DEFAULT_DEVICE_NAME,
     ENTITY_FAMILY_OVERRIDES,
+    typed_number,
 )
 from . import heat_curve
 from .payload import REASON_BLOCK, Payload
@@ -220,11 +221,8 @@ def payload_number(
     """
     if isinstance(value, np.generic):
         value = value.item()
-    if isinstance(value, bool) or not isinstance(value, types):
-        return None
-    if isinstance(value, float) and not math.isfinite(value):
-        return None
-    return value
+    number = typed_number(value)
+    return number if isinstance(number, types) else None
 
 
 #: Types ``_finite`` returns unchanged, matched exactly: none is a float, a

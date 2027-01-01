@@ -31,7 +31,7 @@ from typing import Any
 
 import numpy as np
 
-from .const import finite_float
+from .const import finite_float, stored_count, typed_number
 from .drift import utc_elapsed_seconds
 from .drift import stored_instant
 from .payload import ComfortLearning
@@ -270,40 +270,17 @@ class ComfortLearner:
         history = data.get("history")
         if isinstance(history, list):
             learner.history = [h for h in history if _readable_row(h)][-40:]
-        raw_configured = data.get("configured_weight")
-        stored_configured: float | None = None
-        # Narrowing first is not the same function as converting and catching:
-        # the two differ on EVERY object `float()` accepts that is not an
-        # int/float/str -- buffer types, `Decimal`, `Fraction`, anything with
-        # `__float__`, and every numpy scalar bar `np.float64`, which survives
-        # only by subclassing `float` (`np.int32` does not subclass `int`).
-        # That set is a rule, not a list; do not try to enumerate it.
-        # Neither caller reaches it, for two different reasons. The stored one
-        # comes back through `json.loads`, whose value domain is
-        # dict/list/str/int/float/bool/None, and over that domain the two agree
-        # member for member. The snapshot one hands `as_dict()` straight back
-        # with no JSON round trip, and is covered instead by
-        # `configured_weight` only ever being written from `finite_float` -- a
-        # plain `float`. So the precondition that would make these two forms
-        # diverge is a numpy scalar reaching that FIELD, not an in-memory
-        # caller: that caller already exists and is fine.
-        if isinstance(raw_configured, (int, float, str)):
-            try:
-                stored_configured = float(raw_configured)
-            except (TypeError, ValueError, OverflowError):
-                stored_configured = None
+        stored_configured = finite_float(data.get("configured_weight"))
         # If the user has since changed the configured weight, everything
         # learned against the old one is about a different question.
         if stored_configured is None or abs(stored_configured - configured_weight) > 1e-6:
             return learner
-        try:
-            weight = float(np.clip(  # the update path's own clip
-                float(data.get("learned_weight", configured_weight)), COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX))
-            evidence = float(data.get("evidence", 0.0))
-            overrides = max(0, int(data.get("overrides", 0)))
-        except (TypeError, ValueError, OverflowError):
+        weight = finite_float(data.get("learned_weight", configured_weight))
+        evidence, overrides = finite_float(data.get("evidence", 0.0)), stored_count(data.get("overrides", 0))
+        if weight is None or evidence is None or overrides is None:
             return learner
-        learner.learned_weight, learner.evidence, learner.overrides = weight, evidence, overrides
+        learner.learned_weight = float(np.clip(weight, COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX))  # the update path's own clip
+        learner.evidence, learner.overrides = evidence, overrides
         return learner
 
 
@@ -315,7 +292,4 @@ def _readable_row(row: Any) -> bool:
     """Whether a stored history row is one ``record_override`` could have written."""
     if not isinstance(row, dict) or stored_instant(row.get("t")) is None:
         return False
-    return all(
-        isinstance(v := row.get(k), (int, float)) and not isinstance(v, bool) and np.isfinite(v)
-        for k in _ROW_NUMBERS
-    )
+    return all(typed_number(row.get(k)) is not None for k in _ROW_NUMBERS)

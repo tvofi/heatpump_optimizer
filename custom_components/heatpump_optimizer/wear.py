@@ -27,6 +27,7 @@ from typing import Any
 
 import numpy as np
 
+from .const import stored_count
 from .drift import utc_elapsed_seconds
 
 #: Months of per-month counts kept, matching the ledger's horizon.
@@ -220,18 +221,12 @@ class StartCounter:
         counter = cls(queued=None)
         if not isinstance(data, dict):
             return counter
-        try:
-            counter.lifetime = max(0, int(data.get("lifetime", 0)))
-        except (TypeError, ValueError, OverflowError):
-            counter.lifetime = 0
+        counter.lifetime = stored_count(data.get("lifetime")) or 0
         months = data.get("months")
         if isinstance(months, dict):
             for key, value in months.items():
-                try:
-                    if (starts := int(value)) >= 1:  # a month is written at its first start
-                        counter.months[str(key)] = starts
-                except (TypeError, ValueError, OverflowError):
-                    continue
+                if starts := stored_count(value):  # a month is written at its first start
+                    counter.months[str(key)] = starts
         counter.running = bool(data.get("running", False))
         return counter
 

@@ -41,6 +41,7 @@ from .const import (
     SOLAR_APERTURE_MIN_SAMPLES, VENT_CUSUM_CLIP_C, VENT_CUSUM_DRIFT_C, VENT_CUSUM_REFERENCE_HOURS,
     VENT_CUSUM_STARVE_HOURS, VENT_CUSUM_THRESHOLD_C, buffer_cooling_rate_bounds,
     default_buffer_cooling_rate, finite_float,
+    stored_count,
 )
 from .curve_learning import CurveLearner, worst_zone_margin_k
 from .defrost import DefrostWindow, in_frost_band
@@ -238,30 +239,23 @@ class LearningPorts:
 def _stored_learner(stored: Mapping[str, Any], key: str | None, samples: str, apply: Callable[[float], None]) -> int | None:
     """Apply a scalar learner's stored ``key`` (the thermal store's four); its
     ``samples`` count, or None where the key is absent (or ``None``) or does not parse."""
-    if key is None or (value := stored.get(key)) is None:
+    if key is None or stored.get(key) is None:
         return None
-    try:
-        apply(float(value))
-        count = _storable_sample_count(stored.get(samples, 0))
-    except (TypeError, ValueError, OverflowError) as err:
-        _LOGGER.debug("Could not load %s: %s", key, err)
+    # Both are read before either acts: a value without its count moves no model (D1-s3-87).
+    value, count = finite_float(stored[key]), stored_count(stored.get(samples, 0))
+    if value is None or count is None:
+        _LOGGER.debug("Could not load %s: %r with count %r", key, stored[key], stored.get(samples))
         return None
-    _LOGGER.info("Loaded learned %s %.3f (%d samples)", key, float(value), count)
+    apply(value)
+    _LOGGER.info("Loaded learned %s %.3f (%d samples)", key, value, count)
     return count
 
 
 def _storable_sample_count(raw: Any) -> int:
-    """A stored sample count a fold could have written (D1-s2-03).
-
-    Raises ValueError for one it could not: a count past int64 parses with
-    ``int()`` and then wedges the published state's ``np.isfinite`` on every
-    cycle, across restarts. No fold reaches 2**31 in a lifetime, so past it
-    the entry is corrupt, not evidence.
-    """
-    count = float(raw)  # raises for non-numeric, as int() did
-    if not np.isfinite(count) or not 0 <= count <= 2**31:
+    """``const.stored_count``, or ValueError where no fold could have written ``raw``."""
+    if (count := stored_count(raw)) is None:
         raise ValueError(f"sample count {raw!r} is not one a fold wrote")
-    return int(raw)
+    return count
 
 
 def _at_least(raw: Any, lo: float, default: float) -> float:
@@ -281,8 +275,8 @@ def _learned_pair(entry: Sequence[Any], least: int = 1) -> list[Any]:
     ``least``: one, or 0 where the fold seeds a measured floor (D15-s1-05);
     else ValueError: the entry is dropped, not installed.
     """
-    value, count = float(entry[0]), _storable_sample_count(entry[1])
-    if not (np.isfinite(value) and value > 0 and count >= least):
+    value, count = finite_float(entry[0]), _storable_sample_count(entry[1])
+    if value is None or value <= 0 or count < least:
         raise ValueError(f"stored fold {entry!r} is not one a fold wrote")
     return [value, count]
 
@@ -310,11 +304,7 @@ def _refuses_non_finite(method: Callable[..., None]) -> Callable[..., None]:
     """
     @functools.wraps(method)
     def guarded(self: Any, value: Any) -> None:
-        try:
-            finite = math.isfinite(float(value))
-        except (TypeError, ValueError, OverflowError):
-            finite = False
-        if finite:
+        if finite_float(value) is not None:
             method(self, value)
     return guarded
 

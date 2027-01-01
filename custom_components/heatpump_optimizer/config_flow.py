@@ -779,11 +779,7 @@ def _widen_to_fit(
         return None
     fitted_low, fitted_high = low, high
     for value in values:
-        try:
-            number_value = float(value)
-        except (TypeError, ValueError):
-            continue
-        if not math.isfinite(number_value):
+        if (number_value := finite_float(value)) is None:
             continue
         if fitted_low is not None and number_value < fitted_low:
             fitted_low = number_value
@@ -2072,12 +2068,9 @@ def _warn_legionella_ceiling(submit: dict[str, Any], merged: dict[str, Any], _st
 
 def _peak_window_as_int(submit: dict[str, Any], _merged: dict[str, Any], _stored: Any) -> dict[str, Any]:
     cleaned = dict(submit)
-    window = cleaned.get(CONF_PEAK_TARIFF_WINDOW)
-    if window is not None:
-        try:
-            cleaned[CONF_PEAK_TARIFF_WINDOW] = int(window)
-        except (TypeError, ValueError):
-            cleaned[CONF_PEAK_TARIFF_WINDOW] = DEFAULT_PEAK_TARIFF_WINDOW
+    if cleaned.get(CONF_PEAK_TARIFF_WINDOW) is not None:
+        minutes = finite_float(cleaned[CONF_PEAK_TARIFF_WINDOW], DEFAULT_PEAK_TARIFF_WINDOW)
+        cleaned[CONF_PEAK_TARIFF_WINDOW] = int(minutes)
     return cleaned
 
 

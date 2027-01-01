@@ -25,10 +25,10 @@ import asyncio
 import hashlib
 import json
 import logging
-import math
 from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone, tzinfo
+from numbers import Real
 from types import MappingProxyType
 from typing import Any, TypeVar, cast
 
@@ -103,20 +103,17 @@ def _poisoned(value: Any) -> bool:
     A ``str`` counts by what ``float()`` makes of it (``"NaN"``, ``"Infinity"``,
     ``"1e300"`` …): those are the spellings a loader's coercion turns into a
     poisoned number without raising, which its ``(TypeError, ValueError)``
-    guard cannot see. ``bool`` is an ``int`` to Python and never poisoned.
+    guard cannot see. ``bool`` is an ``int`` to Python and never poisoned. A
+    numpy scalar counts as the number it holds (D7-s3-80). Stricter than
+    ``entity._finite``, which scrubs what is published: text and a large
+    finite number are values there, and corruption in a store.
     """
-    if isinstance(value, bool):
-        return False
     if isinstance(value, str):
         try:
             value = float(value)
-        except (TypeError, ValueError, OverflowError):
+        except ValueError:
             return False
-    if isinstance(value, int):
-        return abs(value) >= ABSURD
-    if isinstance(value, float):
-        return not math.isfinite(value) or abs(value) >= ABSURD
-    return False
+    return isinstance(value, Real) and not isinstance(value, bool) and not abs(value) < ABSURD
 
 
 def _sanitize(value: Any) -> Any:
@@ -228,14 +225,14 @@ def _bound_epoch(value: Any, domain: Domain, bound: datetime) -> Any:
     One ahead reads as the bound, or as ``None`` where its field declares
     ``ahead_unset``.
     """
-    if not isinstance(value, (int, float)) or isinstance(value, bool):
+    if c.typed_number(value) is None:
         return value
     limit = bound.timestamp() / domain.epoch_s
     if value <= limit:
         return value
     if domain.ahead_unset:
         return None
-    return int(limit) if isinstance(value, int) else limit
+    return limit if c.typed_int(value) is None else int(limit)
 
 
 def _saved_back(key: str, payload: Any, bounded: Sequence[str]) -> bool:

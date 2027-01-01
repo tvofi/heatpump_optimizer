@@ -36,7 +36,7 @@ from typing import Any
 
 import numpy as np
 
-from .const import finite_float
+from .const import finite_float, stored_count
 from .drift import stored_instant, utc_elapsed_seconds
 from .store_schema import admitted
 
@@ -278,10 +278,7 @@ class SnapshotRing:
                     dropped,
                 )
             ring.snapshots = clean[-RING_SIZE:]
-        try:
-            ring._bias_days = max(0, int(data.get("bias_days", 0)))
-        except (TypeError, ValueError, OverflowError):
-            ring._bias_days = 0
+        ring._bias_days = stored_count(data.get("bias_days")) or 0
         ring._last_day = str(data.get("last_day", ""))
         ring._streak_started = str(data.get("streak_started", ""))
         # Absent is an older record, healthy; unreadable is no evidence of health.

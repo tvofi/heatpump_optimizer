@@ -33,6 +33,7 @@ from typing import Any
 
 import numpy as np
 
+from .const import finite_float
 from .payload import DiagnosisReport
 from .thermal_model import ThermalModel, ThermalParameters, ThermalState
 
@@ -97,16 +98,10 @@ def attribute(
 
     contributions: dict[str, float] = {}
     for key in SWAPPABLE:
-        value = realised.get(key)
+        value = finite_float(realised.get(key))
         if value is None:
             continue
-        try:
-            value = float(value)
-        except (TypeError, ValueError):
-            continue
-        if not np.isfinite(value):
-            continue
-        planned_value = float(planned.get(key) or 0.0)
+        planned_value = finite_float(planned.get(key), 0.0)
         if abs(value - planned_value) < 1e-9:
             continue
         swapped = dict(planned)

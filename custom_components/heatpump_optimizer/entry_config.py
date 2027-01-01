@@ -73,10 +73,10 @@ def _lead_minutes(value: Any, default: float) -> float:
 
 
 def _whole(value: Any, default: int | None) -> int | None:
-    try:
-        return int(value)
-    except (TypeError, ValueError, OverflowError):
+    number = finite_float(value)
+    if number is None or (isinstance(value, str) and not number.is_integer()):
         return default
+    return int(number)
 
 
 def _flag(value: Any, default: bool) -> bool:

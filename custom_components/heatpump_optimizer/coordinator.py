@@ -162,6 +162,7 @@ from .const import (
     CONF_PV_EXPORT_PRICE_ENTITY,
     TEMPERATURE_UNIT_TO_C,
     OUTDOOR_AIR_RANGE_C, finite_float, LEAD_BUCKETS,
+    typed_number,
 )
 from .inputs import (
     UNBOUNDED,
@@ -422,12 +423,12 @@ def _parse_ecl110_state(
         if displace_raw is None and isinstance(data.get("command"), dict):
             displace_raw = data["command"].get("displace")
         effective_raw = data.get("effective_displace")
-    elif type(data) in (int, float):  # a JSON bool is a flag (D1-s3-02)
+    elif not isinstance(data, (bool, str, list)):  # a bare number; a JSON bool is a flag (D1-s3-02)
         displace_raw = data
-    parsed = [None if isinstance(raw, (bool, type(None))) else float(raw)
-              for raw in (displace_raw, effective_raw)]
-    if not all(v is None or math.isfinite(v) for v in parsed):
-        raise ValueError(f"non-finite value in {parsed!r}")
+    numbers = [None if isinstance(raw, bool) else raw for raw in (displace_raw, effective_raw)]
+    parsed = [finite_float(raw) for raw in numbers]
+    if any(v is None and raw is not None for v, raw in zip(parsed, numbers)):
+        raise ValueError(f"no finite number in {numbers!r}")
     if displace_window is not None:
         parsed = [_within_window(v, displace_window) for v in parsed]
     return parsed[0], parsed[1]
@@ -682,8 +683,8 @@ def plan_stale_limit_minutes(config: Any) -> float | None:
     a caller that only displays the verdict then keeps the one it was given
     rather than inventing a limit.
     """
-    interval = getattr(config, "optimization_interval", None)
-    if isinstance(interval, bool) or not isinstance(interval, (int, float)):
+    interval = typed_number(getattr(config, "optimization_interval", None))
+    if interval is None:
         return None
     return max(PLAN_STALE_INTERVALS * interval, PLAN_STALE_FLOOR_MINUTES)
 
@@ -1558,10 +1559,7 @@ async def _with_sensor_advisor(coordinator: Any, data: Payload) -> Payload:
     The floor-breach notices are read off this same payload, as the sensors' are.
     """
     issues.note_plan_breaches(coordinator.hass, coordinator.entry, data)
-    hp_kw = [  # the numbers only, holes dropped (#1226)
-        float(v) for v in data.get("heat_pump_power_series") or ()
-        if isinstance(v, (int, float))
-    ]
+    hp_kw = list(data.get("heat_pump_power_series") or ())
     config = dict(getattr(coordinator, "_ctx", coordinator)._config)
     try:  # hp_kw positional: the worker call ships a named function
         ranking = await _await_off_loop(
@@ -2215,14 +2213,10 @@ def _plausible_forecast_rows(forecast: Any) -> list[dict[str, Any]]:
         if not isinstance(entry, dict):
             continue  # raised on this cycle and wedged the next (D1-s2-02)
         for key, (lo, hi) in _FORECAST_FIELD_RANGE.items():
-            raw = entry.get(key)
-            if raw is None or isinstance(raw, bool):
+            if entry.get(key) is None:
                 continue
-            try:
-                value = float(raw)
-            except (TypeError, ValueError, OverflowError):
-                continue  # a non-numeric field is the parse consumer's problem
-            if not math.isfinite(value) or not lo <= value <= hi:
+            value = finite_float(entry[key])
+            if value is None or not lo <= value <= hi:
                 entry[key] = None
         rows.append(entry)
     return rows
@@ -4669,20 +4663,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         location = getattr(self, "_ctx", self)._config.solar_location
         if isinstance(location, dict):
-            lat = location.get("latitude")
-            lon = location.get("longitude")
+            lat, lon = finite_float(location.get("latitude")), finite_float(location.get("longitude"))
             if lat is not None and lon is not None:
-                try:
-                    return float(lat), float(lon)
-                except (TypeError, ValueError):
-                    log_held(self, "solar_location", True,
-                              "Ignoring malformed solar location %s", location)
+                return lat, lon
+            if location.get("latitude") is not None and location.get("longitude") is not None:
+                log_held(self, "solar_location", True, "Ignoring malformed solar location %s", location)
 
-        lat = getattr(self.hass.config, "latitude", None)
-        lon = getattr(self.hass.config, "longitude", None)
-        if lat is None or lon is None:
-            return None
-        return float(lat), float(lon)
+        lat = finite_float(getattr(self.hass.config, "latitude", None))
+        lon = finite_float(getattr(self.hass.config, "longitude", None))
+        return None if lat is None or lon is None else (lat, lon)
 
     async def _fetch_solar_forecast(self) -> None:
         """Refresh Open-Meteo irradiance when that source is selected."""
@@ -5747,8 +5736,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "ledger", {"score_day": part}))
             if book is not None:
                 self._score_day = book
-            score = stored.get("operation_score")
-            if isinstance(score, (int, float)) and np.isfinite(score):
+            score = typed_number(stored.get("operation_score"))
+            if score is not None:
                 self._operation_score = float(np.clip(score, 0.0, 100.0))
             driving_grade.restore(driving_grade.held(self), stored.get("operation_drivers"), lambda drivers: admitted(
                 "ledger", {"operation_drivers": drivers}))
@@ -5826,8 +5815,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if stored is None:
             return
         for key in list(self._energy_totals):
-            value = stored.get(key)
-            if isinstance(value, (int, float)) and np.isfinite(np.float64(value)):
+            value = typed_number(stored.get(key))
+            if value is not None:
                 # The kWh accumulators (TOTAL_INCREASING) must never go backwards,
                 # or HA reads a meter reset; the cost ones are signed TOTALs, and
                 # a floor at zero would book a false step at every restart.

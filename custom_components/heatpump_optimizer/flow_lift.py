@@ -40,6 +40,9 @@ import numpy as np
 from .const import (
     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
+    finite_float,
+    finite_floats,
+    stored_count,
 )
 from .valve_store import CHARGE_OFFSET_MIN_K, COUPLING_SPREAD_PRIOR_K, charging_outlet_c, tanks_coupled
 
@@ -150,10 +153,10 @@ def _stored_window(data: Any, high: float) -> list[float]:
     Text is refused as a list and as a sample: a string iterates as its
     characters, so ``"12"`` would read as the samples 1 and 2.
     """
-    if not isinstance(data, list) or not all(
-            isinstance(x, (int, float)) and not isinstance(x, bool) and 0.0 <= x <= high for x in data):
+    samples = finite_floats(data)
+    if samples is None or not all(0.0 <= x <= high for x in samples):
         return []
-    return [float(x) for x in data[-CHARGE_OFFSET_WINDOW:]]
+    return samples[-CHARGE_OFFSET_WINDOW:]
 
 
 def charge_offset_priors(supply: bool, p: ThermalParameters) -> tuple[float, float]:
@@ -477,17 +480,11 @@ class FlowCurveBias:
         learner.charge_space.restore(data.get("charge_space", ()))
         learner.charge_dhw.restore(data.get("charge_dhw", ()))
         learner.coupling.restore(data.get("coupling", ()))
-        try:
-            bias = float(data.get("bias_k", 0.0))
-            samples = int(data.get("samples", 0))
-        except (TypeError, ValueError, OverflowError):
-            return learner
-        if not np.isfinite(bias) or samples < 0:
-            return learner
+        bias, samples = finite_float(data.get("bias_k", 0.0)), stored_count(data.get("samples", 0))
         # Zero samples is the inert state, whatever the stored bias says: a
         # bias with no evidence behind it is exactly 0.0 (the class
         # docstring's promise, and what W1067-G3 is told it may rely on).
-        if samples == 0:
+        if bias is None or not samples:
             return learner
         # Re-clamped on load rather than trusted: a store written by a build
         # with a wider clamp, or simply corrupt, must not reintroduce a bias

@@ -30,6 +30,8 @@ from typing import Any, TypedDict
 
 import numpy as np
 
+from .const import finite_float
+
 # Validation bounds of a map's axes and values: a map row outside these is a
 # typo or a unit slip (Fahrenheit, a percentage), never a heat pump.
 MAP_POINTS_MIN = 2
@@ -99,13 +101,10 @@ class CopMap:
 
 def _row_values(line: str) -> list[float]:
     tokens = [t for t in _SEPARATORS.split(line.strip()) if t]
-    try:
-        values = [float(t.replace(",", ".").replace("−", "-")) for t in tokens]
-    except ValueError as err:
-        raise CopMapError(ERROR_INVALID) from err
-    if not all(np.isfinite(values)):
+    values = [finite_float(t.replace(",", ".").replace("−", "-")) for t in tokens]
+    if None in values:
         raise CopMapError(ERROR_INVALID)
-    return values
+    return [v for v in values if v is not None]
 
 
 def parse_map(text: str, includes_defrost: bool = True) -> CopMap | None:

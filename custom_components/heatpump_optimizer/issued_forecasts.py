@@ -11,10 +11,10 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import datetime
-from numbers import Real
 from typing import Any, TypeGuard
 from weakref import WeakKeyDictionary
 
+from .const import finite_float, typed_int, typed_number
 from .drift import stored_instant
 
 SECTION_KEY = "issued_forecasts"
@@ -63,13 +63,11 @@ def listener_for(coordinator: Any) -> Callable[..., None] | None:
 
 
 def _is_real_int(value: Any) -> TypeGuard[int]:
-    return isinstance(value, int) and not isinstance(value, bool)
+    return typed_int(value) is not None
 
 
 def _is_nonneg_finite(value: Any) -> bool:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return False
-    return math.isfinite(value) and value >= 0.0
+    return (number := typed_number(value)) is not None and number >= 0.0
 
 
 def _parse_aware_iso(raw: Any) -> datetime:
@@ -91,13 +89,7 @@ def _validate_meta(step_minutes: Any, price_source: Any, price_sources: Sequence
 
 
 def _fmt_num(value: Any, decimals: int) -> str:
-    if isinstance(value, bool) or not isinstance(value, Real):
-        return TRACE_GAP
-    try:
-        num = float(value)
-    except OverflowError:
-        return TRACE_GAP
-    if not math.isfinite(num):
+    if isinstance(value, str) or (num := finite_float(value)) is None:
         return TRACE_GAP
     return f"{round(num, decimals) + 0.0:.{decimals}f}"
 

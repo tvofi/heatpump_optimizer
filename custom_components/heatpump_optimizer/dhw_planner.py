@@ -30,7 +30,7 @@ import numpy as np
 from scipy.optimize import linprog
 
 from . import pv, solve_lead, work
-from .const import DHW_QUANTILE_MIN_EVENTS
+from .const import DHW_QUANTILE_MIN_EVENTS, finite_float, stored_count
 from .dhw_charges import (
     beside_series, ChargeRuns, forced_off_steps, forced_off_with, legionella_charge, legionella_off_mask,
     place_legionella_step, refill_premium, run_levels, ship_charges, SHORTFALL_K, walk_beside,
@@ -868,11 +868,8 @@ class DhwPlanner:
                 label = draw_window_label(float(hours_mod[start_idx]), windows, dt)
                 entry = stats.get(label)
                 if entry is not None:
-                    try:
-                        p90, count = float(entry[0]), int(entry[1])
-                    except (TypeError, ValueError, IndexError):
-                        p90, count = None, 0
-                    if p90 is not None and np.isfinite(p90) and count > 0:
+                    p90, count = (finite_float(entry[0]), stored_count(entry[1])) if len(entry) >= 2 else (None, None)
+                    if p90 is not None and count:
                         w = min(1.0, count / float(DHW_QUANTILE_MIN_EVENTS))
                         draw_energy = (1.0 - w) * draw_energy + w * max(
                             0.0, p90

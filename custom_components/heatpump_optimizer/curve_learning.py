@@ -33,7 +33,7 @@ from typing import Any
 
 import numpy as np
 
-from .const import finite_float
+from .const import finite_float, stored_count
 from .drift import stored_instant, utc_elapsed_seconds
 from .payload import HeatCurve
 
@@ -188,23 +188,10 @@ class CurveLearner:
         learner = cls()
         if not isinstance(data, dict):
             return learner
-        try:
-            learner.bias = float(np.clip(data.get("bias", 0.0), BIAS_MIN, BIAS_MAX))
-        except (TypeError, ValueError, OverflowError):
-            learner.bias = 0.0
-        if not np.isfinite(learner.bias):
-            # R5-D1-05 (#1296): `np.clip` clamps +-inf but propagates NaN,
-            # so a NaN bias survived into the published displace command.
-            # The loader's own absent-data default is the neutral 0 K.
-            learner.bias = 0.0
-        try:
-            learner.comfortable_days = max(0, int(data.get("comfortable_days", 0)))
-        except (TypeError, ValueError, OverflowError):
-            learner.comfortable_days = 0
-        try:
-            learner.resets = max(0, int(data.get("resets", 0)))
-        except (TypeError, ValueError, OverflowError):
-            learner.resets = 0
+        # An unreadable bias is the absent-data default, the neutral 0 K (#1296).
+        learner.bias = float(np.clip(finite_float(data.get("bias"), 0.0), BIAS_MIN, BIAS_MAX))
+        learner.comfortable_days = stored_count(data.get("comfortable_days")) or 0
+        learner.resets = stored_count(data.get("resets")) or 0
         learner._last_day = str(data.get("last_day", ""))
         last_step = stored_instant(data.get("last_step_at"))
         learner._last_step_at = last_step.isoformat() if last_step else ""

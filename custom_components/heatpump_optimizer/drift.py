@@ -23,7 +23,7 @@ from typing import Any, Final
 
 import numpy as np
 
-from .const import finite_float, typed_number
+from .const import finite_float, finite_floats
 
 #: The statistic is capped at this multiple of the threshold. Without a
 #: cap, every sample of a long-lived condition keeps accumulating, and the
@@ -413,10 +413,7 @@ class Cusum(EvidenceNotes):
         """Restore state; thresholds stay code-owned, never persisted."""
         if not isinstance(data, dict):
             return
-        try:
-            self.stat = min(max(0.0, float(data.get("stat", 0.0))), self.threshold * STAT_CAP_FACTOR)
-        except (TypeError, ValueError, OverflowError):
-            self.stat = 0.0
+        self.stat = min(max(0.0, finite_float(data.get("stat"), 0.0)), self.threshold * STAT_CAP_FACTOR)
         # `is True`, not truthiness: a corrupt payload ("tripped": "yes")
         # must load as a quiet detector, not a latched one.
         self.tripped = data.get("tripped") is True
@@ -428,8 +425,8 @@ class Cusum(EvidenceNotes):
             self.last_fed = stored_instant(raw_fed)
         # A missing or corrupt reference re-seeds at the next sample: a
         # payload from before it existed loads exactly like a fresh one.
-        ref = _finite_floats(data.get("reference"))
-        cov = _finite_floats(data.get("reference_cov"))
+        ref = finite_floats(data.get("reference"))
+        cov = finite_floats(data.get("reference_cov"))
         if (
             ref and cov and len(cov) == len(ref) ** 2
             and all(abs(v) <= REFERENCE_PRIOR_COV for v in cov)
@@ -438,14 +435,6 @@ class Cusum(EvidenceNotes):
             self.reference, self.reference_cov = ref, cov
         else:
             self.reference, self.reference_cov = None, None
-
-
-def _finite_floats(raw: Any) -> list[float] | None:
-    """``raw`` as a list of finite floats, or None (a bool is not a number)."""
-    if not isinstance(raw, list):
-        return None
-    vals = [number for v in raw if (number := finite_float(typed_number(v))) is not None]
-    return vals if len(vals) == len(raw) else None
 
 
 def _positive_definite(flat: list[float], k: int) -> bool:

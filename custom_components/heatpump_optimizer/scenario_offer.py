@@ -245,13 +245,8 @@ def _finite_field(
     min_val: float | None = None,
     gt_zero: bool = False,
 ) -> float | None:
-    raw = data.get(key)
-    try:
-        val = float(raw) if raw is not None else math.nan
-    except (TypeError, ValueError):
-        errors[key] = "scenario_invalid_number"
-        return None
-    if not math.isfinite(val) or (gt_zero and val <= 0.0) or (min_val is not None and val < min_val):
+    val = c.finite_float(data.get(key))
+    if val is None or (gt_zero and val <= 0.0) or (min_val is not None and val < min_val):
         errors[key] = "scenario_invalid_number"
         return None
     return val
