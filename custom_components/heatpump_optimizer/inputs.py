@@ -394,9 +394,8 @@ SILENCE_FACTOR: Final = 6.0
 
 def _at_rest(state: Any) -> bool:
     """Whether ``state`` shows a machine standing still, which it may do for weeks: 0, or a standby draw."""
-    value = finite_float(getattr(state, "state", None))
-    kw = None if value is None else normalize_power_kw(value, state_unit(state))
-    return value == 0.0 or (kw is not None and abs(kw) <= MIN_RUNNING_DRAW_KW)
+    kw = state_power_kw(state)
+    return finite_float(state.state) == 0.0 or (kw is not None and abs(kw) <= MIN_RUNNING_DRAW_KW)
 
 
 #: What may go quiet past its limit without being an Input Problem (D14-s2-01): the pump's flags, pushed on

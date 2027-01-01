@@ -3356,20 +3356,19 @@ R.check(
 )
 
 # The case availability exists for: the sensor was configured and has stopped
-# reporting. The published number does not change -- the coordinator keeps the
-# last good read -- so nothing except availability can tell the two apart.
+# reporting. The last reading gives way to the level the plan stands on, which
+# is no measurement either, so only availability can tell the two apart.
 _stale_hass, _stale_coord, _ = _honest_coordinator(
     {const.CONF_DHW_TEMP_ENTITY: "sensor.tank"},
     {"sensor.tank": FakeState("48.2")},
 )
-# One good cycle, then the thermometer stops reporting. The coordinator holds
-# the last good value, which is the whole problem.
+# One good cycle, then the thermometer stops reporting.
 _stale_hass.states.set("sensor.tank", FakeState("48.2", last_updated=_STALE_WHEN))
 asyncio.run(_stale_coord._update_current_state())
 _stale = _stale_coord._build_data_dict()
 R.check(
-    "a stale tank sensor still publishes its last number",
-    _stale["dhw_temperature"] == 48.2,
+    "a stale tank sensor publishes the level the plan stands on, a cycle's standing loss under its last number",
+    _stale["dhw_temperature"] == _stale_coord._current_state.dhw_temperature and 48.0 < _stale["dhw_temperature"] < 48.2,
     f'{_stale["dhw_temperature"]!r}',
 )
 R.check(
@@ -4103,7 +4102,7 @@ def _p2_registry(sources):
              }),
         dict(fact="dhw_enabled", finding="D14-s2-01",
              match=_p2_match_proxy(px["dhw_enabled"]),
-             owners=["thermal_model.py::dhw_enabled_from_config"],
+             owners=["entry_config.py::dhw_enabled_from_config"],
              dispositions={
                  "legionella.py::LegionellaGuard._has_probe":
                      "probe presence, not the hot-water fact",
@@ -5790,6 +5789,11 @@ _EC_DISPOSITIONS[("pump_schedule.py", "tank_between", "CONF_BUFFER_TANK_VOLUME")
     "asks whether the entry stores the volume; EntryConfig gives the default where it does not")
 _EC_DISPOSITIONS[("entry_config.py", "two_zone_from_config", "CONF_TWO_ZONE_MODE")] = (
     "the answer to whether the model runs two zones, which rests on keys being absent; no parsed field says that")
+_EC_DISPOSITIONS[("entry_config.py", "dhw_enabled_from_config", "CONF_DHW_ENABLED")] = (
+    "the answer to whether the house has hot water, which rests on keys being absent; no parsed field says that")
+for _ec_key in ("CONF_COMPRESSOR_MODULATION", "CONF_CLAMP_PLANNED_LEVELS"):
+    _EC_DISPOSITIONS[("entry_config.py", "declared_modulation", _ec_key)] = (
+        "the one reader of both keys, and of a mapping the what-if edits")
 for _ec_key in ("CONF_DHW_TEMP_ENTITY", "CONF_BUFFER_TANK_TEMP_ENTITY"):
     _EC_DISPOSITIONS[("pump_arbiter.py", "_effective", _ec_key)] = (
         "store_probes asks which probes the install wires, off the mapping ArbiterInputs.config carries")
@@ -5839,6 +5843,7 @@ _EC_RESIDUAL = {
                         "rebuilt only by set_thermal_params",
     "topology.py": "describe_setup and rank_sensor_gaps also describe the setup flow's answers",
     "process_plant.py": "describe_plant reads the same mapping describe_setup is handed",
+    "slot_use.py": "the rows ask two keys EntryConfig does not declare, the valve mode and the hybrid-source switch",
     "zone_learning.py": "swapped compares the outdoor sensor the thermal store recorded with the "
                         "one in force, both as learner_entities keeps them, not the entry's mapping",
     "wood_fuel.py": "the wood readers also judge the options form's answers, and layer "

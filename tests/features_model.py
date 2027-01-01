@@ -12925,10 +12925,11 @@ for _oy_label, _oy_kw in (("space heat the plan names is counted and agrees with
     R.check(f"{_oy_label} (#5067)", _oy_got[0] > 0 and (_oy_kw.get("pump") is False or abs(_oy_got[1] - 1.0) < 0.05), f"{_oy_got[:2]}")
 from heatpump_optimizer import heat_energy as _oy_he  # noqa: E402
 _oy_plan = _oy_he.Attribution(0.0, 1.0, False)
-R.check("the store takes a reading only where its duty is known, and a zero reading whatever the duty (#5067)",
-        [_oy_he.store_heat_kw(None, _oy_plan), _oy_he.store_heat_kw(0.0, _oy_plan)]
+R.check("the store takes a reading only where its duty is known, a zero reading whatever the duty, and nothing from hot water alone, read or not (#5067)",
+        [_oy_he.store_heat_kw(None, _oy_plan), _oy_he.store_heat_kw(0.0, _oy_plan), _oy_he.store_heat_kw(None, _oy_he.Attribution(0.0, 1.0, True)),
+         _oy_he.store_heat_kw(None, _oy_he.Attribution(1.0, 1.0, True))]
         + [_oy_he.store_heat_kw(3.0, _oy_he.Attribution(*a)) for a in ((0.0, 1.0, True), (0.0, 1.0, False), (1.0, 0.0, False), (1.0, 1.0, True), (0.0, 0.0, False))]
-        == [None, 0.0, 0.0, None, 3.0, None, None])
+        == [None, 0.0, 0.0, None, 0.0, None, 3.0, None, None])
 
 def _oy_groups_give(p, specs):
     """What the plan gives zone groups at the samples' water temperature, kW: a straight line for every kind."""
