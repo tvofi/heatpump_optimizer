@@ -242,3 +242,15 @@ async def troubleshoot(
         rows.append(row)
     lines = [f"**{row['name']}**: {row['result_text']}. {' '.join(row['text'])}" for row in rows]
     return {"symptom": symptom.lower(), "rows": rows, "text": "\n\n".join(lines)}
+
+
+async def options_step(flow: Any, user_input: dict[str, Any] | None = None) -> Any:
+    """The options menu's read-only help page. The options menu is the
+    administrator's; the ``troubleshoot`` action serves everyone else.
+    """
+    if user_input is not None:
+        return await flow._parent_menu("help_page")
+    if (coord := getattr(flow._entry, "runtime_data", None)) is None:
+        return flow.async_abort(reason="help_page_not_loaded")
+    answer = await troubleshoot(coord, "a", flow.hass.config.language, True)
+    return flow.async_show_form(step_id="help_page", description_placeholders={"page": answer["text"]})

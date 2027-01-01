@@ -3599,19 +3599,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         # no registry rows for the same reason.
         return await _setup_overview_form(self, self._current)
 
-    async def async_step_help_page(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """ADR-R13-009: the read-only help page. The options menu is the
-        administrator's; the ``troubleshoot`` action serves everyone else."""
-        if user_input is not None:
-            return await self._parent_menu("help_page")
-        if (coord := getattr(self._entry, "runtime_data", None)) is None:
-            return self.async_abort(reason="help_page_not_loaded")
-        answer = await help_page.troubleshoot(coord, "a", self.hass.config.language, True)
-        return self.async_show_form(
-            step_id="help_page", description_placeholders={"page": answer["text"]}
-        )
+    async_step_help_page = help_page.options_step
 
     async def async_step_factory_reset(
         self, user_input: dict[str, Any] | None = None

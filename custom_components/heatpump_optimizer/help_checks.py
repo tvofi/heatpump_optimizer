@@ -111,23 +111,30 @@ def plan(ev: Evidence) -> list[Part]:
     return one(SHOWN, "rough", age=age)
 
 
-def sensors(ev: Evidence) -> list[Part]:
-    if ev("D.input_health") in (None, "unknown"):
-        return one(CANNOT, "unread")
-    problems = ev("D.input_problems") or []
-    bad = [
+def _problems(ev: Evidence) -> list[Part]:
+    return [
         part(LOOK, "problem", where=p["entity_id"], role=p["input"], problem=p["problem"], age=p["age_minutes"])
-        for p in problems
+        for p in ev("D.input_problems") or []
     ]
-    readings = {role: r for role, r in (ev("H") or {}).items() if r}
-    ok = [role for role, r in readings.items() if r["ok"]]
-    out = bad + [part(SHOWN, "quiet", role=role) for role, r in readings.items() if not r["ok"] and r["quiet"]]
-    named = {p["input"] for p in problems} | {p["entity_id"] for p in problems}
-    out += [
+
+
+def _silent(ev: Evidence, readings: Mapping[str, Any]) -> list[Part]:
+    """Configured sensors that do not answer and are on no problem list."""
+    named = {p[key] for p in ev("D.input_problems") or [] for key in ("input", "entity_id")}
+    out = [part(SHOWN, "quiet", role=role) for role, r in readings.items() if not r["ok"] and r["quiet"]]
+    return out + [
         part(CANNOT, "no_answer", role=role)
         for role, r in readings.items()
         if not r["ok"] and not r["quiet"] and not {role, r.get("entity")} & named
     ]
+
+
+def sensors(ev: Evidence) -> list[Part]:
+    if ev("D.input_health") in (None, "unknown"):
+        return one(CANNOT, "unread")
+    readings = {role: r for role, r in (ev("H") or {}).items() if r}
+    bad, ok = _problems(ev), [role for role, r in readings.items() if r["ok"]]
+    out = bad + _silent(ev, readings)
     if ok and not bad:
         out.append(part(FINE, "seen", tuple(f"!H.{role}.ok" for role in ok), n=len(ok)))
     return out or one(NOT, "none")
