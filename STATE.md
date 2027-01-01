@@ -24,3 +24,9 @@ Running: heavy, hot water, buffer, two zones, radiators, valve, half-degree step
 - Base is now origin/main `4989674191b5`. The harness was recovered from comms snapshot `b82940bc3f` and runs there; its null arm is exactly 0.
 - Cause read in the code: `InstallCapability.can_duty_cycle` counts a home without a power switch as able to average below the pump's minimum. The power loop never aims below 1.1 times that minimum, so such a plan cannot be followed. Candidate: that one predicate answers no where the loop drives the set-point.
 - Running, 24 h a row: clamp (runs committed), clampfloor (with the learned floor), clampnow (with the level held), on 10 houses; clamp alone on steps 0.5 and 0.1, hysteresis read, return unit, two other seasons.
+
+# 20:20Z
+- The runs-committed gain above is not stable: with 6 h settling and 24 h it is 6.7 against 5.9 kWh over the plan (floor), 5.2 against 6.4 (heavy). Measured again over 48 h.
+- Arm `now`: while a run holds a level no writable value can lower, that level is the solve's lowest and the plan is runs; nothing else changes. Matrix of 17 rows running.
+- Trap found in the code: the solve's band is stamped on the plan and the arbiter aims at 1.1 times its low end, so the held level must go to the solver only, never into the stamped band.
+- Spike: `power_loop.py` with the loop's state and one frozen input record, on write door `cac7ac6edc`; 60 closed-loop cases, 7200 minutes, no written value differs.
