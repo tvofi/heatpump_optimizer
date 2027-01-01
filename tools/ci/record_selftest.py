@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -168,7 +169,7 @@ def cases(m, w: World):
         "another schema": (put(1, {**good, "schema": 2}, logs), {}, "format"),
         "a tree that is not the merge": (put(1, {**good, "tree": w.git("rev-parse", w.head + "^{tree}")}, logs), {}, "tree"),
         "a check no record may hold": (put(1, {**good, "owed": {**good["owed"], "codeql / Analyze (python)": []}}, logs), {}, "owed"),
-        "another command for a script": (put(1, row(good, command=["python3", A, "--self-test"]), logs), {}, "rows"),
+        "another command for a script": (put(1, row(good, command=["python3", A, "--sample"]), logs), {}, "rows"),
         # missing
         "no record": (seq(), {}, "none"),
         "number 1 taken away": (put(2, good, logs), {}, "gap"),
@@ -306,6 +307,13 @@ def answers(w):
     except live.Refused as e:
         said = str(e).split(":")[0]
     yield "`publish` writes no record its reader would not take", said, "format"
+    for label, text in (("names the box's temp root", b"/tmp/" + b"claude-501/x"), ("holds a token", b"gh" + b"p_" + b"A1" * 18)):
+        try:
+            live.publish(*relog(good, goodlogs, LOG, text + b"\n" + output(A)), w.key, w.repo)
+            said = "published"
+        except live.Refused as e:
+            said = str(e).split(":")[0]
+        yield f"`publish` keeps a log that {label} off origin", said, "privacy"
     yield "the names are the eight of the `tests` unit that a pull request owes", len(live.NAMES), 8
     import gate
     yield "and all of them are required", [n for n in live.NAMES if n not in gate.REQUIRED["pr"]], []
@@ -313,6 +321,7 @@ def answers(w):
 
 def main() -> int:
     with throwaway_git_environ(), tempfile.TemporaryDirectory() as d:
+        os.environ.update({f"GIT_{who}_EMAIL": "70032254+tvofi@users.noreply.github.com" for who in ("AUTHOR", "COMMITTER")})
         w = World(Path(d))
         table, bad, count = cases(live, w), [], 0
         for label, step in table.items():

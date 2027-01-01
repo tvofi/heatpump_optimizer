@@ -321,6 +321,18 @@ def read(pr: int, head: str, owed: "Callable[[str, str], Owed]", repo: Path, get
     return got, f"record {got['n']}, {got['red_before']} red before it, tested on {branch} at {got['base'][:12]}"
 
 
+def leak(repo: Path, commit: str, ref: str) -> str:
+    """Why pushing this commit would publish the box's own paths or a credential, or "", by the two owners of that rule."""
+    seat_tools = str(HERE.parents[1] / "tools/audit/seat")      # asked only here: a reader runs without those files
+    if seat_tools not in sys.path:
+        sys.path.append(seat_tools)
+    import content_guard
+    import ref_privacy
+    author, committer = git(repo, "log", "-1", "--format=%ae%n%ce", commit).decode().split()
+    return ref_privacy.refusal(ref, [("the commit", ref)], emails=[("the author email", author), ("the committer email", committer)]) \
+        or "; ".join(content_guard.refusal(str(repo), commit, strict=True))
+
+
 def publish(doc: dict, logs: "dict[str, bytes]", key: Path, repo: Path) -> int:
     """Sign `doc`, every field but `n`, as the next number at its head, and create its branch. The number, or Refused: a number
     that appeared in the meantime is never written over."""
@@ -337,6 +349,8 @@ def publish(doc: dict, logs: "dict[str, bytes]", key: Path, repo: Path) -> int:
         written = run(["git", "-C", str(repo), "write-tree"], env=env).stdout.decode().strip()
     ref = place(doc["pr"], doc["head"], n)
     commit = git(repo, "commit-tree", written, "-m", ref).decode().strip()
+    if why := leak(repo, commit, ref):
+        raise Refused(f"privacy: {why}")
     git(repo, "push", "-q", f"--force-with-lease=refs/heads/{ref}:", "origin", f"{commit}:refs/heads/{ref}")
     return n
 
