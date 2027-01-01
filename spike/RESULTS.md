@@ -300,3 +300,406 @@ prototype RESULT base round=0.0 opening x1.75 moved=+0.0322 six_hours_later=+0.0
 prototype RESULT base round=0.0 opening x2.2 moved=+0.0322 six_hours_later=+0.0287 trips=[None, None, None, None]
 prototype RESULT base round=0.0 opening x2.8 moved=+0.0165 six_hours_later=+0.0160 trips=[7, 11, 8, 7]
 ```
+
+# Third round: base 4989674191 (base), second-round prototype (old), this prototype (wt)
+Hours are 200 half hours a run; rig dev/audit/rounds/round13/D7/s2/m3_learner_freeze.py of handoff/audit-r13-find-B5, copied into each tree.
+
+## the house with defrosts (cop_frost.py)
+base counters -6 C,  30 min, defrost every   0: COP folds  99 of 200, counted 2.362, planned 2.362, ratio 1.000; house folds 99 scale 0.995; let through {'metered_space_heat': '200/200', 'store': '400/400', 'ceiling': '199/199'}
+old counters -6 C,  30 min, defrost every   0: COP folds  99 of 200, counted 2.362, planned 2.362, ratio 1.000; house folds 99 scale 0.995; let through {'metered_space_heat': '200/200', 'store': '400/400', 'ceiling': '199/199'}
+wt counters -6 C,  30 min, defrost every   0: COP folds  99 of 200, counted 2.362, planned 2.362, ratio 1.000; house folds 99 scale 0.995; let through {'metered_space_heat': '200/200', 'store': '400/400', 'ceiling': '199/199'}
+base counters -6 C,  30 min, defrost every 180: COP folds  99 of 200, counted 2.285, planned 2.278, ratio 0.997; house folds 99 scale 1.012; let through {'metered_space_heat': '200/200', 'store': '400/400', 'ceiling': '199/199'}
+old counters -6 C,  30 min, defrost every 180: COP folds  66 of 200, counted 2.285, planned 2.355, ratio 1.031; house folds 99 scale 1.031; let through {'metered_space_heat': '167/200', 'store': '334/400', 'ceiling': '166/199'}
+wt counters -6 C,  30 min, defrost every 180: COP folds  99 of 200, counted 2.285, planned 2.278, ratio 0.997; house folds 99 scale 1.012; let through {'metered_space_heat': '200/200', 'store': '334/400', 'ceiling': '166/199'}
+base counters -6 C,  30 min, defrost every  60: COP folds  99 of 200, counted 2.126, planned 2.133, ratio 1.003; house folds 99 scale 1.052; let through {'metered_space_heat': '200/200', 'store': '400/400', 'ceiling': '199/199'}
+old counters -6 C,  30 min, defrost every  60: COP folds   0 of 200, counted 2.126, planned 2.284, ratio 1.074; house folds 99 scale 1.096; let through {'metered_space_heat': '101/200', 'store': '202/400', 'ceiling': '100/199'}
+wt counters -6 C,  30 min, defrost every  60: COP folds  99 of 200, counted 2.126, planned 2.133, ratio 1.003; house folds 99 scale 1.052; let through {'metered_space_heat': '200/200', 'store': '202/400', 'ceiling': '100/199'}
+wt counters -6 C,  30 min, defrost every  90 look=30: COP folds  33 of 200, counted 2.206, planned 2.341, ratio 1.061; house folds 99 scale 1.066; let through {'metered_space_heat': '134/200', 'store': '268/400', 'ceiling': '133/199'}
+base counters -6 C,  30 min, defrost every  90: COP folds  99 of 200, counted 2.206, planned 2.207, ratio 1.000; house folds 99 scale 1.032; let through {'metered_space_heat': '200/200', 'store': '400/400', 'ceiling': '199/199'}
+old counters -6 C,  30 min, defrost every  90: COP folds  33 of 200, counted 2.206, planned 2.341, ratio 1.061; house folds 99 scale 1.066; let through {'metered_space_heat': '134/200', 'store': '268/400', 'ceiling': '133/199'}
+wt counters -6 C,  30 min, defrost every  90: COP folds  99 of 200, counted 2.206, planned 2.207, ratio 1.000; house folds 99 scale 1.032; let through {'metered_space_heat': '200/200', 'store': '268/400', 'ceiling': '133/199'}
+base counters -6 C,  60 min, defrost every   0: COP folds  58 of 100, counted 2.362, planned 2.362, ratio 1.000; house folds 58 scale 0.986; let through {'metered_space_heat': '100/100', 'store': '200/200', 'ceiling': '99/99'}
+old counters -6 C,  60 min, defrost every   0: COP folds  58 of 100, counted 2.362, planned 2.362, ratio 1.000; house folds 58 scale 0.986; let through {'metered_space_heat': '100/100', 'store': '200/200', 'ceiling': '99/99'}
+wt counters -6 C,  60 min, defrost every   0: COP folds  58 of 100, counted 2.362, planned 2.362, ratio 1.000; house folds 58 scale 0.986; let through {'metered_space_heat': '100/100', 'store': '200/200', 'ceiling': '99/99'}
+base counters -6 C,  60 min, defrost every 180: COP folds  99 of 100, counted 2.285, planned 2.280, ratio 0.998; house folds 99 scale 1.011; let through {'metered_space_heat': '100/100', 'store': '200/200', 'ceiling': '99/99'}
+old counters -6 C,  60 min, defrost every 180: COP folds  66 of 100, counted 2.285, planned 2.356, ratio 1.031; house folds 99 scale 1.030; let through {'metered_space_heat': '67/100', 'store': '134/200', 'ceiling': '66/99'}
+wt counters -6 C,  60 min, defrost every 180: COP folds  99 of 100, counted 2.285, planned 2.280, ratio 0.998; house folds 99 scale 1.011; let through {'metered_space_heat': '100/100', 'store': '134/200', 'ceiling': '66/99'}
+base counters -6 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.126, planned 2.132, ratio 1.003; house folds 99 scale 1.052; let through {'metered_space_heat': '100/100', 'store': '200/200', 'ceiling': '99/99'}
+old counters -6 C,  60 min, defrost every  60: COP folds   0 of 100, counted 2.126, planned 2.280, ratio 1.072; house folds 99 scale 1.097; let through {'metered_space_heat': '1/100', 'store': '2/200', 'ceiling': '0/99'}
+wt counters -6 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.126, planned 2.132, ratio 1.003; house folds 99 scale 1.052; let through {'metered_space_heat': '100/100', 'store': '2/200', 'ceiling': '0/99'}
+base counters -6 C,  60 min, defrost every  90: COP folds  99 of 100, counted 2.206, planned 2.204, ratio 0.999; house folds 99 scale 1.031; let through {'metered_space_heat': '100/100', 'store': '200/200', 'ceiling': '99/99'}
+old counters -6 C,  60 min, defrost every  90: COP folds  33 of 100, counted 2.206, planned 2.338, ratio 1.060; house folds 99 scale 1.066; let through {'metered_space_heat': '34/100', 'store': '68/200', 'ceiling': '33/99'}
+wt counters -6 C,  60 min, defrost every  90: COP folds  99 of 100, counted 2.206, planned 2.204, ratio 0.999; house folds 99 scale 1.031; let through {'metered_space_heat': '100/100', 'store': '134/200', 'ceiling': '66/99'}
+base counters -6 C, 120 min, defrost every   0: COP folds  28 of 50, counted 2.362, planned 2.362, ratio 1.000; house folds 28 scale 0.985; let through {'metered_space_heat': '50/50', 'store': '100/100', 'ceiling': '49/49'}
+old counters -6 C, 120 min, defrost every   0: COP folds  28 of 50, counted 2.362, planned 2.362, ratio 1.000; house folds 28 scale 0.985; let through {'metered_space_heat': '50/50', 'store': '100/100', 'ceiling': '49/49'}
+wt counters -6 C, 120 min, defrost every   0: COP folds  28 of 50, counted 2.362, planned 2.362, ratio 1.000; house folds 28 scale 0.985; let through {'metered_space_heat': '50/50', 'store': '100/100', 'ceiling': '49/49'}
+base counters -6 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.285, planned 2.295, ratio 1.005; house folds 49 scale 1.006; let through {'metered_space_heat': '50/50', 'store': '100/100', 'ceiling': '49/49'}
+old counters -6 C, 120 min, defrost every 180: COP folds  17 of 50, counted 2.285, planned 2.346, ratio 1.027; house folds 49 scale 1.013; let through {'metered_space_heat': '18/50', 'store': '36/100', 'ceiling': '17/49'}
+wt counters -6 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.285, planned 2.295, ratio 1.005; house folds 49 scale 1.006; let through {'metered_space_heat': '50/50', 'store': '68/100', 'ceiling': '33/49'}
+base counters -6 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.126, planned 2.153, ratio 1.013; house folds 49 scale 1.042; let through {'metered_space_heat': '50/50', 'store': '100/100', 'ceiling': '49/49'}
+old counters -6 C, 120 min, defrost every  60: COP folds   0 of 50, counted 2.126, planned 2.280, ratio 1.072; house folds 49 scale 1.064; let through {'metered_space_heat': '1/50', 'store': '2/100', 'ceiling': '0/49'}
+wt counters -6 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.126, planned 2.153, ratio 1.013; house folds 49 scale 1.042; let through {'metered_space_heat': '50/50', 'store': '2/100', 'ceiling': '0/49'}
+wt counters -6 C, 120 min, defrost every  90 look=30: COP folds  33 of 50, counted 2.206, planned 2.262, ratio 1.025; house folds 49 scale 1.029; let through {'metered_space_heat': '34/50', 'store': '68/100', 'ceiling': '33/49'}
+base counters -6 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.206, planned 2.223, ratio 1.007; house folds 49 scale 1.023; let through {'metered_space_heat': '50/50', 'store': '100/100', 'ceiling': '49/49'}
+old counters -6 C, 120 min, defrost every  90: COP folds   0 of 50, counted 2.206, planned 2.308, ratio 1.046; house folds 49 scale 1.037; let through {'metered_space_heat': '1/50', 'store': '2/100', 'ceiling': '0/49'}
+wt counters -6 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.206, planned 2.223, ratio 1.007; house folds 49 scale 1.023; let through {'metered_space_heat': '50/50', 'store': '68/100', 'ceiling': '33/49'}
+base counters -1 C,  30 min, defrost every   0: COP folds  99 of 200, counted 2.800, planned 2.800, ratio 1.000; house folds 99 scale 0.994; let through {'metered_space_heat': '200/200', 'store': '400/400', 'ceiling': '32/199'}
+old counters -1 C,  30 min, defrost every   0: COP folds  99 of 200, counted 2.800, planned 2.800, ratio 1.000; house folds 99 scale 0.994; let through {'metered_space_heat': '200/200', 'store': '400/400', 'ceiling': '32/199'}
+wt counters -1 C,  30 min, defrost every   0: COP folds  99 of 200, counted 2.800, planned 2.800, ratio 1.000; house folds 99 scale 0.994; let through {'metered_space_heat': '200/200', 'store': '400/400', 'ceiling': '32/199'}
+base counters -1 C,  30 min, defrost every 180: COP folds  99 of 200, counted 2.708, planned 2.688, ratio 0.993; house folds 99 scale 1.007; let through {'metered_space_heat': '200/200', 'store': '400/400', 'ceiling': '49/199'}
+old counters -1 C,  30 min, defrost every 180: COP folds  66 of 200, counted 2.708, planned 2.778, ratio 1.026; house folds 99 scale 1.025; let through {'metered_space_heat': '167/200', 'store': '334/400', 'ceiling': '40/199'}
+wt counters -1 C,  30 min, defrost every 180: COP folds  99 of 200, counted 2.708, planned 2.688, ratio 0.993; house folds 99 scale 1.007; let through {'metered_space_heat': '200/200', 'store': '334/400', 'ceiling': '40/199'}
+base counters -1 C,  30 min, defrost every  60: COP folds  99 of 200, counted 2.520, planned 2.520, ratio 1.000; house folds 99 scale 1.038; let through {'metered_space_heat': '200/200', 'store': '400/400', 'ceiling': '195/199'}
+old counters -1 C,  30 min, defrost every  60: COP folds   0 of 200, counted 2.520, planned 2.573, ratio 1.021; house folds 99 scale 1.052; let through {'metered_space_heat': '101/200', 'store': '202/400', 'ceiling': '98/199'}
+wt counters -1 C,  30 min, defrost every  60: COP folds  99 of 200, counted 2.520, planned 2.520, ratio 1.000; house folds 99 scale 1.038; let through {'metered_space_heat': '200/200', 'store': '202/400', 'ceiling': '98/199'}
+base counters -1 C,  30 min, defrost every  90: COP folds  99 of 200, counted 2.615, planned 2.611, ratio 0.998; house folds 99 scale 1.024; let through {'metered_space_heat': '200/200', 'store': '400/400', 'ceiling': '195/199'}
+old counters -1 C,  30 min, defrost every  90: COP folds  33 of 200, counted 2.615, planned 2.737, ratio 1.047; house folds 99 scale 1.049; let through {'metered_space_heat': '134/200', 'store': '268/400', 'ceiling': '130/199'}
+wt counters -1 C,  30 min, defrost every  90: COP folds  99 of 200, counted 2.615, planned 2.611, ratio 0.998; house folds 99 scale 1.024; let through {'metered_space_heat': '200/200', 'store': '268/400', 'ceiling': '130/199'}
+base counters -1 C,  60 min, defrost every   0: COP folds  63 of 100, counted 2.800, planned 2.799, ratio 1.000; house folds 63 scale 0.987; let through {'metered_space_heat': '100/100', 'store': '200/200', 'ceiling': '16/99'}
+old counters -1 C,  60 min, defrost every   0: COP folds  63 of 100, counted 2.800, planned 2.799, ratio 1.000; house folds 63 scale 0.987; let through {'metered_space_heat': '100/100', 'store': '200/200', 'ceiling': '16/99'}
+wt counters -1 C,  60 min, defrost every   0: COP folds  63 of 100, counted 2.800, planned 2.799, ratio 1.000; house folds 63 scale 0.987; let through {'metered_space_heat': '100/100', 'store': '200/200', 'ceiling': '16/99'}
+base counters -1 C,  60 min, defrost every 180: COP folds  98 of 100, counted 2.708, planned 2.694, ratio 0.995; house folds 98 scale 1.007; let through {'metered_space_heat': '100/100', 'store': '200/200', 'ceiling': '25/99'}
+old counters -1 C,  60 min, defrost every 180: COP folds  65 of 100, counted 2.708, planned 2.781, ratio 1.027; house folds 98 scale 1.025; let through {'metered_space_heat': '67/100', 'store': '134/200', 'ceiling': '16/99'}
+wt counters -1 C,  60 min, defrost every 180: COP folds  98 of 100, counted 2.708, planned 2.694, ratio 0.995; house folds 98 scale 1.007; let through {'metered_space_heat': '100/100', 'store': '134/200', 'ceiling': '16/99'}
+base counters -1 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.520, planned 2.516, ratio 0.999; house folds 99 scale 1.039; let through {'metered_space_heat': '100/100', 'store': '200/200', 'ceiling': '97/99'}
+old counters -1 C,  60 min, defrost every  60: COP folds   0 of 100, counted 2.520, planned 2.560, ratio 1.016; house folds 99 scale 1.054; let through {'metered_space_heat': '1/100', 'store': '2/200', 'ceiling': '0/99'}
+wt counters -1 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.520, planned 2.516, ratio 0.999; house folds 99 scale 1.039; let through {'metered_space_heat': '100/100', 'store': '2/200', 'ceiling': '0/99'}
+base counters -1 C,  60 min, defrost every  90: COP folds  98 of 100, counted 2.615, planned 2.600, ratio 0.994; house folds 98 scale 1.023; let through {'metered_space_heat': '100/100', 'store': '200/200', 'ceiling': '97/99'}
+old counters -1 C,  60 min, defrost every  90: COP folds  32 of 100, counted 2.615, planned 2.729, ratio 1.044; house folds 98 scale 1.050; let through {'metered_space_heat': '34/100', 'store': '68/200', 'ceiling': '32/99'}
+wt counters -1 C,  60 min, defrost every  90: COP folds  98 of 100, counted 2.615, planned 2.600, ratio 0.994; house folds 98 scale 1.023; let through {'metered_space_heat': '100/100', 'store': '134/200', 'ceiling': '64/99'}
+base counters -1 C, 120 min, defrost every   0: COP folds  37 of 50, counted 2.800, planned 2.800, ratio 1.000; house folds 37 scale 0.987; let through {'metered_space_heat': '50/50', 'store': '100/100', 'ceiling': '8/49'}
+old counters -1 C, 120 min, defrost every   0: COP folds  37 of 50, counted 2.800, planned 2.800, ratio 1.000; house folds 37 scale 0.987; let through {'metered_space_heat': '50/50', 'store': '100/100', 'ceiling': '8/49'}
+wt counters -1 C, 120 min, defrost every   0: COP folds  37 of 50, counted 2.800, planned 2.800, ratio 1.000; house folds 37 scale 0.987; let through {'metered_space_heat': '50/50', 'store': '100/100', 'ceiling': '8/49'}
+base counters -1 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.708, planned 2.707, ratio 1.000; house folds 49 scale 1.001; let through {'metered_space_heat': '50/50', 'store': '100/100', 'ceiling': '12/49'}
+old counters -1 C, 120 min, defrost every 180: COP folds  17 of 50, counted 2.708, planned 2.752, ratio 1.016; house folds 49 scale 1.007; let through {'metered_space_heat': '18/50', 'store': '36/100', 'ceiling': '4/49'}
+wt counters -1 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.708, planned 2.707, ratio 1.000; house folds 49 scale 1.001; let through {'metered_space_heat': '50/50', 'store': '68/100', 'ceiling': '8/49'}
+base counters -1 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.520, planned 2.506, ratio 0.994; house folds 49 scale 1.028; let through {'metered_space_heat': '50/50', 'store': '100/100', 'ceiling': '48/49'}
+old counters -1 C, 120 min, defrost every  60: COP folds   0 of 50, counted 2.520, planned 2.561, ratio 1.016; house folds 49 scale 1.039; let through {'metered_space_heat': '1/50', 'store': '2/100', 'ceiling': '0/49'}
+wt counters -1 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.520, planned 2.506, ratio 0.994; house folds 49 scale 1.028; let through {'metered_space_heat': '50/50', 'store': '2/100', 'ceiling': '0/49'}
+base counters -1 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.615, planned 2.604, ratio 0.996; house folds 49 scale 1.014; let through {'metered_space_heat': '50/50', 'store': '100/100', 'ceiling': '48/49'}
+old counters -1 C, 120 min, defrost every  90: COP folds   0 of 50, counted 2.615, planned 2.641, ratio 1.010; house folds 49 scale 1.021; let through {'metered_space_heat': '1/50', 'store': '2/100', 'ceiling': '0/49'}
+wt counters -1 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.615, planned 2.604, ratio 0.996; house folds 49 scale 1.014; let through {'metered_space_heat': '50/50', 'store': '68/100', 'ceiling': '32/49'}
+base instant  -6 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.362, planned 2.421, ratio 1.025; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+old instant  -6 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.362, planned 2.421, ratio 1.025; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+wt instant  -6 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.362, planned 2.421, ratio 1.025; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+base instant  -6 C,  30 min, defrost every 180: COP folds 199 of 200, counted 2.285, planned 2.424, ratio 1.061; house folds 199 scale 1.046; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+old instant  -6 C,  30 min, defrost every 180: COP folds 166 of 200, counted 2.285, planned 2.425, ratio 1.061; house folds 199 scale 1.046; let through {'metered_space_heat': '167/200', 'store': '664/796', 'ceiling': '166/199'}
+wt instant  -6 C,  30 min, defrost every 180: COP folds 199 of 200, counted 2.285, planned 2.424, ratio 1.061; house folds 199 scale 1.046; let through {'metered_space_heat': '200/200', 'store': '664/796', 'ceiling': '166/199'}
+base instant  -6 C,  30 min, defrost every  60: COP folds 199 of 200, counted 2.126, planned 2.449, ratio 1.152; house folds 199 scale 1.157; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+old instant  -6 C,  30 min, defrost every  60: COP folds 100 of 200, counted 2.126, planned 2.445, ratio 1.150; house folds 199 scale 1.157; let through {'metered_space_heat': '101/200', 'store': '400/796', 'ceiling': '100/199'}
+wt instant  -6 C,  30 min, defrost every  60: COP folds 199 of 200, counted 2.126, planned 2.449, ratio 1.152; house folds 199 scale 1.157; let through {'metered_space_heat': '200/200', 'store': '400/796', 'ceiling': '100/199'}
+wt instant  -6 C,  30 min, defrost every  90 look=30: COP folds 133 of 200, counted 2.206, planned 2.437, ratio 1.104; house folds 199 scale 1.098; let through {'metered_space_heat': '134/200', 'store': '532/796', 'ceiling': '133/199'}
+base instant  -6 C,  30 min, defrost every  90: COP folds 199 of 200, counted 2.206, planned 2.436, ratio 1.104; house folds 199 scale 1.098; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+old instant  -6 C,  30 min, defrost every  90: COP folds 133 of 200, counted 2.206, planned 2.437, ratio 1.104; house folds 199 scale 1.098; let through {'metered_space_heat': '134/200', 'store': '532/796', 'ceiling': '133/199'}
+wt instant  -6 C,  30 min, defrost every  90: COP folds 199 of 200, counted 2.206, planned 2.436, ratio 1.104; house folds 199 scale 1.098; let through {'metered_space_heat': '200/200', 'store': '532/796', 'ceiling': '133/199'}
+base instant  -6 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.362, planned 2.420, ratio 1.024; house folds 99 scale 0.994; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+old instant  -6 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.362, planned 2.420, ratio 1.024; house folds 99 scale 0.994; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+wt instant  -6 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.362, planned 2.420, ratio 1.024; house folds 99 scale 0.994; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+base instant  -6 C,  60 min, defrost every 180: COP folds  99 of 100, counted 2.285, planned 2.421, ratio 1.060; house folds 99 scale 1.035; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+old instant  -6 C,  60 min, defrost every 180: COP folds  66 of 100, counted 2.285, planned 2.414, ratio 1.057; house folds 99 scale 1.035; let through {'metered_space_heat': '67/100', 'store': '264/396', 'ceiling': '66/99'}
+wt instant  -6 C,  60 min, defrost every 180: COP folds  99 of 100, counted 2.285, planned 2.421, ratio 1.060; house folds 99 scale 1.035; let through {'metered_space_heat': '100/100', 'store': '264/396', 'ceiling': '66/99'}
+base instant  -6 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.126, planned 2.435, ratio 1.145; house folds 99 scale 1.132; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+old instant  -6 C,  60 min, defrost every  60: COP folds   0 of 100, counted 2.126, planned 2.280, ratio 1.072; house folds 99 scale 1.132; let through {'metered_space_heat': '1/100', 'store': '2/396', 'ceiling': '0/99'}
+wt instant  -6 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.126, planned 2.435, ratio 1.145; house folds 99 scale 1.132; let through {'metered_space_heat': '100/100', 'store': '2/396', 'ceiling': '0/99'}
+base instant  -6 C,  60 min, defrost every  90: COP folds  99 of 100, counted 2.206, planned 2.426, ratio 1.099; house folds 99 scale 1.081; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+old instant  -6 C,  60 min, defrost every  90: COP folds  33 of 100, counted 2.206, planned 2.386, ratio 1.081; house folds 99 scale 1.081; let through {'metered_space_heat': '34/100', 'store': '132/396', 'ceiling': '33/99'}
+wt instant  -6 C,  60 min, defrost every  90: COP folds  99 of 100, counted 2.206, planned 2.426, ratio 1.099; house folds 99 scale 1.081; let through {'metered_space_heat': '100/100', 'store': '264/396', 'ceiling': '66/99'}
+base instant  -6 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.362, planned 2.410, ratio 1.020; house folds 49 scale 0.990; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+old instant  -6 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.362, planned 2.410, ratio 1.020; house folds 49 scale 0.990; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+wt instant  -6 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.362, planned 2.410, ratio 1.020; house folds 49 scale 0.990; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+base instant  -6 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.285, planned 2.407, ratio 1.054; house folds 49 scale 1.020; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+old instant  -6 C, 120 min, defrost every 180: COP folds  17 of 50, counted 2.285, planned 2.374, ratio 1.039; house folds 49 scale 1.020; let through {'metered_space_heat': '18/50', 'store': '68/196', 'ceiling': '17/49'}
+wt instant  -6 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.285, planned 2.407, ratio 1.054; house folds 49 scale 1.020; let through {'metered_space_heat': '50/50', 'store': '132/196', 'ceiling': '33/49'}
+base instant  -6 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.126, planned 2.399, ratio 1.128; house folds 49 scale 1.088; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+old instant  -6 C, 120 min, defrost every  60: COP folds   0 of 50, counted 2.126, planned 2.280, ratio 1.072; house folds 49 scale 1.088; let through {'metered_space_heat': '1/50', 'store': '2/196', 'ceiling': '0/49'}
+wt instant  -6 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.126, planned 2.399, ratio 1.128; house folds 49 scale 1.088; let through {'metered_space_heat': '50/50', 'store': '2/196', 'ceiling': '0/49'}
+wt instant  -6 C, 120 min, defrost every  90 look=30: COP folds  33 of 50, counted 2.206, planned 2.384, ratio 1.081; house folds 49 scale 1.052; let through {'metered_space_heat': '34/50', 'store': '132/196', 'ceiling': '33/49'}
+base instant  -6 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.206, planned 2.402, ratio 1.089; house folds 49 scale 1.052; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+old instant  -6 C, 120 min, defrost every  90: COP folds   0 of 50, counted 2.206, planned 2.308, ratio 1.046; house folds 49 scale 1.052; let through {'metered_space_heat': '1/50', 'store': '2/196', 'ceiling': '0/49'}
+wt instant  -6 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.206, planned 2.402, ratio 1.089; house folds 49 scale 1.052; let through {'metered_space_heat': '50/50', 'store': '132/196', 'ceiling': '33/49'}
+base instant  -1 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.800, planned 2.811, ratio 1.004; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '32/199'}
+old instant  -1 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.800, planned 2.811, ratio 1.004; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '32/199'}
+wt instant  -1 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.800, planned 2.811, ratio 1.004; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '32/199'}
+base instant  -1 C,  30 min, defrost every 180: COP folds 199 of 200, counted 2.708, planned 2.804, ratio 1.036; house folds 199 scale 1.044; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '49/199'}
+old instant  -1 C,  30 min, defrost every 180: COP folds 166 of 200, counted 2.708, planned 2.808, ratio 1.037; house folds 199 scale 1.044; let through {'metered_space_heat': '167/200', 'store': '664/796', 'ceiling': '40/199'}
+wt instant  -1 C,  30 min, defrost every 180: COP folds 199 of 200, counted 2.708, planned 2.804, ratio 1.036; house folds 199 scale 1.044; let through {'metered_space_heat': '200/200', 'store': '664/796', 'ceiling': '40/199'}
+base instant  -1 C,  30 min, defrost every  60: COP folds 199 of 200, counted 2.520, planned 2.846, ratio 1.129; house folds 199 scale 1.153; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '195/199'}
+old instant  -1 C,  30 min, defrost every  60: COP folds 100 of 200, counted 2.520, planned 2.844, ratio 1.129; house folds 199 scale 1.153; let through {'metered_space_heat': '101/200', 'store': '400/796', 'ceiling': '98/199'}
+wt instant  -1 C,  30 min, defrost every  60: COP folds 199 of 200, counted 2.520, planned 2.846, ratio 1.129; house folds 199 scale 1.153; let through {'metered_space_heat': '200/200', 'store': '400/796', 'ceiling': '98/199'}
+base instant  -1 C,  30 min, defrost every  90: COP folds 199 of 200, counted 2.615, planned 2.824, ratio 1.080; house folds 199 scale 1.096; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '195/199'}
+old instant  -1 C,  30 min, defrost every  90: COP folds 133 of 200, counted 2.615, planned 2.829, ratio 1.082; house folds 199 scale 1.096; let through {'metered_space_heat': '134/200', 'store': '532/796', 'ceiling': '130/199'}
+wt instant  -1 C,  30 min, defrost every  90: COP folds 199 of 200, counted 2.615, planned 2.824, ratio 1.080; house folds 199 scale 1.096; let through {'metered_space_heat': '200/200', 'store': '532/796', 'ceiling': '130/199'}
+base instant  -1 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.800, planned 2.811, ratio 1.004; house folds 99 scale 0.993; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '16/99'}
+old instant  -1 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.800, planned 2.811, ratio 1.004; house folds 99 scale 0.993; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '16/99'}
+wt instant  -1 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.800, planned 2.811, ratio 1.004; house folds 99 scale 0.993; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '16/99'}
+base instant  -1 C,  60 min, defrost every 180: COP folds  99 of 100, counted 2.708, planned 2.802, ratio 1.035; house folds 99 scale 1.034; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '25/99'}
+old instant  -1 C,  60 min, defrost every 180: COP folds  66 of 100, counted 2.708, planned 2.796, ratio 1.033; house folds 99 scale 1.034; let through {'metered_space_heat': '67/100', 'store': '264/396', 'ceiling': '16/99'}
+wt instant  -1 C,  60 min, defrost every 180: COP folds  99 of 100, counted 2.708, planned 2.802, ratio 1.035; house folds 99 scale 1.034; let through {'metered_space_heat': '100/100', 'store': '264/396', 'ceiling': '16/99'}
+base instant  -1 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.520, planned 2.813, ratio 1.116; house folds 99 scale 1.129; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '97/99'}
+old instant  -1 C,  60 min, defrost every  60: COP folds   0 of 100, counted 2.520, planned 2.560, ratio 1.016; house folds 99 scale 1.129; let through {'metered_space_heat': '1/100', 'store': '2/396', 'ceiling': '0/99'}
+wt instant  -1 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.520, planned 2.813, ratio 1.116; house folds 99 scale 1.129; let through {'metered_space_heat': '100/100', 'store': '2/396', 'ceiling': '0/99'}
+base instant  -1 C,  60 min, defrost every  90: COP folds  99 of 100, counted 2.615, planned 2.802, ratio 1.071; house folds 99 scale 1.079; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '97/99'}
+old instant  -1 C,  60 min, defrost every  90: COP folds  33 of 100, counted 2.615, planned 2.745, ratio 1.050; house folds 99 scale 1.079; let through {'metered_space_heat': '34/100', 'store': '132/396', 'ceiling': '32/99'}
+wt instant  -1 C,  60 min, defrost every  90: COP folds  99 of 100, counted 2.615, planned 2.802, ratio 1.071; house folds 99 scale 1.079; let through {'metered_space_heat': '100/100', 'store': '264/396', 'ceiling': '64/99'}
+base instant  -1 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.800, planned 2.810, ratio 1.003; house folds 49 scale 0.989; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '8/49'}
+old instant  -1 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.800, planned 2.810, ratio 1.003; house folds 49 scale 0.989; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '8/49'}
+wt instant  -1 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.800, planned 2.810, ratio 1.003; house folds 49 scale 0.989; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '8/49'}
+base instant  -1 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.708, planned 2.792, ratio 1.031; house folds 49 scale 1.018; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '12/49'}
+old instant  -1 C, 120 min, defrost every 180: COP folds  17 of 50, counted 2.708, planned 2.759, ratio 1.019; house folds 49 scale 1.018; let through {'metered_space_heat': '18/50', 'store': '68/196', 'ceiling': '4/49'}
+wt instant  -1 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.708, planned 2.792, ratio 1.031; house folds 49 scale 1.018; let through {'metered_space_heat': '50/50', 'store': '132/196', 'ceiling': '8/49'}
+base instant  -1 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.520, planned 2.745, ratio 1.089; house folds 49 scale 1.085; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '48/49'}
+old instant  -1 C, 120 min, defrost every  60: COP folds   0 of 50, counted 2.520, planned 2.561, ratio 1.016; house folds 49 scale 1.085; let through {'metered_space_heat': '1/50', 'store': '2/196', 'ceiling': '0/49'}
+wt instant  -1 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.520, planned 2.745, ratio 1.089; house folds 49 scale 1.085; let through {'metered_space_heat': '50/50', 'store': '2/196', 'ceiling': '0/49'}
+base instant  -1 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.615, planned 2.766, ratio 1.058; house folds 49 scale 1.050; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '48/49'}
+old instant  -1 C, 120 min, defrost every  90: COP folds   0 of 50, counted 2.615, planned 2.641, ratio 1.010; house folds 49 scale 1.050; let through {'metered_space_heat': '1/50', 'store': '2/196', 'ceiling': '0/49'}
+wt instant  -1 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.615, planned 2.766, ratio 1.058; house folds 49 scale 1.050; let through {'metered_space_heat': '50/50', 'store': '132/196', 'ceiling': '32/49'}
+base meter    -6 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.362, planned 2.421, ratio 1.025; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+old meter    -6 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.362, planned 2.421, ratio 1.025; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+wt meter    -6 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.362, planned 2.421, ratio 1.025; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+base meter    -6 C,  30 min, defrost every 180: COP folds 199 of 200, counted 2.285, planned 2.340, ratio 1.024; house folds 199 scale 1.014; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+old meter    -6 C,  30 min, defrost every 180: COP folds 166 of 200, counted 2.285, planned 2.425, ratio 1.061; house folds 199 scale 1.014; let through {'metered_space_heat': '167/200', 'store': '664/796', 'ceiling': '166/199'}
+wt meter    -6 C,  30 min, defrost every 180: COP folds 199 of 200, counted 2.285, planned 2.340, ratio 1.024; house folds 199 scale 1.014; let through {'metered_space_heat': '200/200', 'store': '664/796', 'ceiling': '166/199'}
+base meter    -6 C,  30 min, defrost every  60: COP folds 199 of 200, counted 2.126, planned 2.209, ratio 1.039; house folds 199 scale 1.051; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+old meter    -6 C,  30 min, defrost every  60: COP folds 100 of 200, counted 2.126, planned 2.445, ratio 1.150; house folds 199 scale 1.051; let through {'metered_space_heat': '101/200', 'store': '400/796', 'ceiling': '100/199'}
+wt meter    -6 C,  30 min, defrost every  60: COP folds 199 of 200, counted 2.126, planned 2.209, ratio 1.039; house folds 199 scale 1.051; let through {'metered_space_heat': '200/200', 'store': '400/796', 'ceiling': '100/199'}
+wt meter    -6 C,  30 min, defrost every  90 look=30: COP folds 133 of 200, counted 2.206, planned 2.437, ratio 1.104; house folds 199 scale 1.032; let through {'metered_space_heat': '134/200', 'store': '532/796', 'ceiling': '133/199'}
+base meter    -6 C,  30 min, defrost every  90: COP folds 199 of 200, counted 2.206, planned 2.274, ratio 1.031; house folds 199 scale 1.032; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+old meter    -6 C,  30 min, defrost every  90: COP folds 133 of 200, counted 2.206, planned 2.437, ratio 1.104; house folds 199 scale 1.032; let through {'metered_space_heat': '134/200', 'store': '532/796', 'ceiling': '133/199'}
+wt meter    -6 C,  30 min, defrost every  90: COP folds 199 of 200, counted 2.206, planned 2.274, ratio 1.031; house folds 199 scale 1.032; let through {'metered_space_heat': '200/200', 'store': '532/796', 'ceiling': '133/199'}
+base meter    -6 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.362, planned 2.420, ratio 1.024; house folds 99 scale 0.994; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+old meter    -6 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.362, planned 2.420, ratio 1.024; house folds 99 scale 0.994; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+wt meter    -6 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.362, planned 2.420, ratio 1.024; house folds 99 scale 0.994; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+base meter    -6 C,  60 min, defrost every 180: COP folds  99 of 100, counted 2.285, planned 2.262, ratio 0.990; house folds 99 scale 0.980; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+old meter    -6 C,  60 min, defrost every 180: COP folds  66 of 100, counted 2.285, planned 2.414, ratio 1.057; house folds 99 scale 0.980; let through {'metered_space_heat': '67/100', 'store': '264/396', 'ceiling': '66/99'}
+wt meter    -6 C,  60 min, defrost every 180: COP folds  99 of 100, counted 2.285, planned 2.262, ratio 0.990; house folds 99 scale 0.980; let through {'metered_space_heat': '100/100', 'store': '264/396', 'ceiling': '66/99'}
+base meter    -6 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.126, planned 1.970, ratio 0.927; house folds 99 scale 0.948; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+old meter    -6 C,  60 min, defrost every  60: COP folds   0 of 100, counted 2.126, planned 2.280, ratio 1.072; house folds 99 scale 0.948; let through {'metered_space_heat': '1/100', 'store': '2/396', 'ceiling': '0/99'}
+wt meter    -6 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.126, planned 1.970, ratio 0.927; house folds 99 scale 0.948; let through {'metered_space_heat': '100/100', 'store': '2/396', 'ceiling': '0/99'}
+base meter    -6 C,  60 min, defrost every  90: COP folds  99 of 100, counted 2.206, planned 2.267, ratio 1.027; house folds 99 scale 1.023; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+old meter    -6 C,  60 min, defrost every  90: COP folds  33 of 100, counted 2.206, planned 2.386, ratio 1.081; house folds 99 scale 1.023; let through {'metered_space_heat': '34/100', 'store': '132/396', 'ceiling': '33/99'}
+wt meter    -6 C,  60 min, defrost every  90: COP folds  99 of 100, counted 2.206, planned 2.267, ratio 1.027; house folds 99 scale 1.023; let through {'metered_space_heat': '100/100', 'store': '264/396', 'ceiling': '66/99'}
+base meter    -6 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.362, planned 2.410, ratio 1.020; house folds 49 scale 0.990; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+old meter    -6 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.362, planned 2.410, ratio 1.020; house folds 49 scale 0.990; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+wt meter    -6 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.362, planned 2.410, ratio 1.020; house folds 49 scale 0.990; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+base meter    -6 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.285, planned 2.283, ratio 0.999; house folds 49 scale 0.981; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+old meter    -6 C, 120 min, defrost every 180: COP folds  17 of 50, counted 2.285, planned 2.374, ratio 1.039; house folds 49 scale 0.981; let through {'metered_space_heat': '18/50', 'store': '68/196', 'ceiling': '17/49'}
+wt meter    -6 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.285, planned 2.283, ratio 0.999; house folds 49 scale 0.981; let through {'metered_space_heat': '50/50', 'store': '132/196', 'ceiling': '33/49'}
+base meter    -6 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.126, planned 2.022, ratio 0.951; house folds 49 scale 0.959; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+old meter    -6 C, 120 min, defrost every  60: COP folds   0 of 50, counted 2.126, planned 2.280, ratio 1.072; house folds 49 scale 0.959; let through {'metered_space_heat': '1/50', 'store': '2/196', 'ceiling': '0/49'}
+wt meter    -6 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.126, planned 2.022, ratio 0.951; house folds 49 scale 0.959; let through {'metered_space_heat': '50/50', 'store': '2/196', 'ceiling': '0/49'}
+wt meter    -6 C, 120 min, defrost every  90 look=30: COP folds  33 of 50, counted 2.206, planned 2.384, ratio 1.081; house folds 49 scale 1.012; let through {'metered_space_heat': '34/50', 'store': '132/196', 'ceiling': '33/49'}
+base meter    -6 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.206, planned 2.278, ratio 1.032; house folds 49 scale 1.012; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+old meter    -6 C, 120 min, defrost every  90: COP folds   0 of 50, counted 2.206, planned 2.308, ratio 1.046; house folds 49 scale 1.012; let through {'metered_space_heat': '1/50', 'store': '2/196', 'ceiling': '0/49'}
+wt meter    -6 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.206, planned 2.278, ratio 1.032; house folds 49 scale 1.012; let through {'metered_space_heat': '50/50', 'store': '132/196', 'ceiling': '33/49'}
+base meter    -1 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.800, planned 2.811, ratio 1.004; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '32/199'}
+old meter    -1 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.800, planned 2.811, ratio 1.004; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '32/199'}
+wt meter    -1 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.800, planned 2.811, ratio 1.004; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '32/199'}
+base meter    -1 C,  30 min, defrost every 180: COP folds 199 of 200, counted 2.708, planned 2.707, ratio 1.000; house folds 199 scale 1.013; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '49/199'}
+old meter    -1 C,  30 min, defrost every 180: COP folds 166 of 200, counted 2.708, planned 2.808, ratio 1.037; house folds 199 scale 1.013; let through {'metered_space_heat': '167/200', 'store': '664/796', 'ceiling': '40/199'}
+wt meter    -1 C,  30 min, defrost every 180: COP folds 199 of 200, counted 2.708, planned 2.707, ratio 1.000; house folds 199 scale 1.013; let through {'metered_space_heat': '200/200', 'store': '664/796', 'ceiling': '40/199'}
+base meter    -1 C,  30 min, defrost every  60: COP folds 199 of 200, counted 2.520, planned 2.567, ratio 1.019; house folds 199 scale 1.049; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '195/199'}
+old meter    -1 C,  30 min, defrost every  60: COP folds 100 of 200, counted 2.520, planned 2.844, ratio 1.129; house folds 199 scale 1.049; let through {'metered_space_heat': '101/200', 'store': '400/796', 'ceiling': '98/199'}
+wt meter    -1 C,  30 min, defrost every  60: COP folds 199 of 200, counted 2.520, planned 2.567, ratio 1.019; house folds 199 scale 1.049; let through {'metered_space_heat': '200/200', 'store': '400/796', 'ceiling': '98/199'}
+base meter    -1 C,  30 min, defrost every  90: COP folds 199 of 200, counted 2.615, planned 2.637, ratio 1.009; house folds 199 scale 1.031; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '195/199'}
+old meter    -1 C,  30 min, defrost every  90: COP folds 133 of 200, counted 2.615, planned 2.829, ratio 1.082; house folds 199 scale 1.031; let through {'metered_space_heat': '134/200', 'store': '532/796', 'ceiling': '130/199'}
+wt meter    -1 C,  30 min, defrost every  90: COP folds 199 of 200, counted 2.615, planned 2.637, ratio 1.009; house folds 199 scale 1.031; let through {'metered_space_heat': '200/200', 'store': '532/796', 'ceiling': '130/199'}
+base meter    -1 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.800, planned 2.811, ratio 1.004; house folds 99 scale 0.993; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '16/99'}
+old meter    -1 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.800, planned 2.811, ratio 1.004; house folds 99 scale 0.993; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '16/99'}
+wt meter    -1 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.800, planned 2.811, ratio 1.004; house folds 99 scale 0.993; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '16/99'}
+base meter    -1 C,  60 min, defrost every 180: COP folds  99 of 100, counted 2.708, planned 2.619, ratio 0.967; house folds 99 scale 0.980; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '25/99'}
+old meter    -1 C,  60 min, defrost every 180: COP folds  66 of 100, counted 2.708, planned 2.796, ratio 1.033; house folds 99 scale 0.980; let through {'metered_space_heat': '67/100', 'store': '264/396', 'ceiling': '16/99'}
+wt meter    -1 C,  60 min, defrost every 180: COP folds  99 of 100, counted 2.708, planned 2.619, ratio 0.967; house folds 99 scale 0.980; let through {'metered_space_heat': '100/100', 'store': '264/396', 'ceiling': '16/99'}
+base meter    -1 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.520, planned 2.275, ratio 0.903; house folds 99 scale 0.948; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '97/99'}
+old meter    -1 C,  60 min, defrost every  60: COP folds   0 of 100, counted 2.520, planned 2.560, ratio 1.016; house folds 99 scale 0.948; let through {'metered_space_heat': '1/100', 'store': '2/396', 'ceiling': '0/99'}
+wt meter    -1 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.520, planned 2.275, ratio 0.903; house folds 99 scale 0.948; let through {'metered_space_heat': '100/100', 'store': '2/396', 'ceiling': '0/99'}
+base meter    -1 C,  60 min, defrost every  90: COP folds  99 of 100, counted 2.615, planned 2.618, ratio 1.001; house folds 99 scale 1.022; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '97/99'}
+old meter    -1 C,  60 min, defrost every  90: COP folds  33 of 100, counted 2.615, planned 2.745, ratio 1.050; house folds 99 scale 1.022; let through {'metered_space_heat': '34/100', 'store': '132/396', 'ceiling': '32/99'}
+wt meter    -1 C,  60 min, defrost every  90: COP folds  99 of 100, counted 2.615, planned 2.618, ratio 1.001; house folds 99 scale 1.022; let through {'metered_space_heat': '100/100', 'store': '264/396', 'ceiling': '64/99'}
+base meter    -1 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.800, planned 2.810, ratio 1.003; house folds 49 scale 0.989; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '8/49'}
+old meter    -1 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.800, planned 2.810, ratio 1.003; house folds 49 scale 0.989; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '8/49'}
+wt meter    -1 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.800, planned 2.810, ratio 1.003; house folds 49 scale 0.989; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '8/49'}
+base meter    -1 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.708, planned 2.648, ratio 0.978; house folds 49 scale 0.981; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '12/49'}
+old meter    -1 C, 120 min, defrost every 180: COP folds  17 of 50, counted 2.708, planned 2.759, ratio 1.019; house folds 49 scale 0.981; let through {'metered_space_heat': '18/50', 'store': '68/196', 'ceiling': '4/49'}
+wt meter    -1 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.708, planned 2.648, ratio 0.978; house folds 49 scale 0.981; let through {'metered_space_heat': '50/50', 'store': '132/196', 'ceiling': '8/49'}
+base meter    -1 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.520, planned 2.311, ratio 0.917; house folds 49 scale 0.959; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '48/49'}
+old meter    -1 C, 120 min, defrost every  60: COP folds   0 of 50, counted 2.520, planned 2.561, ratio 1.016; house folds 49 scale 0.959; let through {'metered_space_heat': '1/50', 'store': '2/196', 'ceiling': '0/49'}
+wt meter    -1 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.520, planned 2.311, ratio 0.917; house folds 49 scale 0.959; let through {'metered_space_heat': '50/50', 'store': '2/196', 'ceiling': '0/49'}
+base meter    -1 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.615, planned 2.623, ratio 1.003; house folds 49 scale 1.011; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '48/49'}
+old meter    -1 C, 120 min, defrost every  90: COP folds   0 of 50, counted 2.615, planned 2.641, ratio 1.010; house folds 49 scale 1.011; let through {'metered_space_heat': '1/50', 'store': '2/196', 'ceiling': '0/49'}
+wt meter    -1 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.615, planned 2.623, ratio 1.003; house folds 49 scale 1.011; let through {'metered_space_heat': '50/50', 'store': '132/196', 'ceiling': '32/49'}
+base recover  -6 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.362, planned 2.421, ratio 1.025; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+old recover  -6 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.362, planned 2.421, ratio 1.025; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+wt recover  -6 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.362, planned 2.421, ratio 1.025; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+base recover  -6 C,  30 min, defrost every 180: COP folds 199 of 200, counted 2.285, planned 2.322, ratio 1.016; house folds 199 scale 1.009; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+old recover  -6 C,  30 min, defrost every 180: COP folds 166 of 200, counted 2.285, planned 2.425, ratio 1.061; house folds 199 scale 1.009; let through {'metered_space_heat': '167/200', 'store': '664/796', 'ceiling': '166/199'}
+wt recover  -6 C,  30 min, defrost every 180: COP folds 199 of 200, counted 2.285, planned 2.322, ratio 1.016; house folds 199 scale 1.009; let through {'metered_space_heat': '200/200', 'store': '664/796', 'ceiling': '166/199'}
+base recover  -6 C,  30 min, defrost every  60: COP folds 199 of 200, counted 2.126, planned 2.234, ratio 1.051; house folds 199 scale 1.069; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+old recover  -6 C,  30 min, defrost every  60: COP folds 100 of 200, counted 2.126, planned 2.445, ratio 1.150; house folds 199 scale 1.069; let through {'metered_space_heat': '101/200', 'store': '400/796', 'ceiling': '100/199'}
+wt recover  -6 C,  30 min, defrost every  60: COP folds 199 of 200, counted 2.126, planned 2.234, ratio 1.051; house folds 199 scale 1.069; let through {'metered_space_heat': '200/200', 'store': '400/796', 'ceiling': '100/199'}
+wt recover  -6 C,  30 min, defrost every  90 look=30: COP folds 133 of 200, counted 2.206, planned 2.437, ratio 1.104; house folds 199 scale 1.037; let through {'metered_space_heat': '134/200', 'store': '532/796', 'ceiling': '133/199'}
+base recover  -6 C,  30 min, defrost every  90: COP folds 199 of 200, counted 2.206, planned 2.286, ratio 1.036; house folds 199 scale 1.037; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '199/199'}
+old recover  -6 C,  30 min, defrost every  90: COP folds 133 of 200, counted 2.206, planned 2.437, ratio 1.104; house folds 199 scale 1.037; let through {'metered_space_heat': '134/200', 'store': '532/796', 'ceiling': '133/199'}
+wt recover  -6 C,  30 min, defrost every  90: COP folds 199 of 200, counted 2.206, planned 2.286, ratio 1.036; house folds 199 scale 1.037; let through {'metered_space_heat': '200/200', 'store': '532/796', 'ceiling': '133/199'}
+base recover  -6 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.362, planned 2.420, ratio 1.024; house folds 99 scale 0.994; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+old recover  -6 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.362, planned 2.420, ratio 1.024; house folds 99 scale 0.994; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+wt recover  -6 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.362, planned 2.420, ratio 1.024; house folds 99 scale 0.994; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+base recover  -6 C,  60 min, defrost every 180: COP folds  99 of 100, counted 2.285, planned 2.232, ratio 0.977; house folds 99 scale 0.971; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+old recover  -6 C,  60 min, defrost every 180: COP folds  66 of 100, counted 2.285, planned 2.414, ratio 1.057; house folds 99 scale 0.971; let through {'metered_space_heat': '67/100', 'store': '264/396', 'ceiling': '66/99'}
+wt recover  -6 C,  60 min, defrost every 180: COP folds  99 of 100, counted 2.285, planned 2.232, ratio 0.977; house folds 99 scale 0.971; let through {'metered_space_heat': '100/100', 'store': '264/396', 'ceiling': '66/99'}
+base recover  -6 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.126, planned 2.033, ratio 0.956; house folds 99 scale 0.979; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+old recover  -6 C,  60 min, defrost every  60: COP folds   0 of 100, counted 2.126, planned 2.280, ratio 1.072; house folds 99 scale 0.979; let through {'metered_space_heat': '1/100', 'store': '2/396', 'ceiling': '0/99'}
+wt recover  -6 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.126, planned 2.033, ratio 0.956; house folds 99 scale 0.979; let through {'metered_space_heat': '100/100', 'store': '2/396', 'ceiling': '0/99'}
+base recover  -6 C,  60 min, defrost every  90: COP folds  99 of 100, counted 2.206, planned 2.236, ratio 1.014; house folds 99 scale 1.013; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '99/99'}
+old recover  -6 C,  60 min, defrost every  90: COP folds  33 of 100, counted 2.206, planned 2.386, ratio 1.081; house folds 99 scale 1.013; let through {'metered_space_heat': '34/100', 'store': '132/396', 'ceiling': '33/99'}
+wt recover  -6 C,  60 min, defrost every  90: COP folds  99 of 100, counted 2.206, planned 2.236, ratio 1.014; house folds 99 scale 1.013; let through {'metered_space_heat': '100/100', 'store': '264/396', 'ceiling': '66/99'}
+base recover  -6 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.362, planned 2.410, ratio 1.020; house folds 49 scale 0.990; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+old recover  -6 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.362, planned 2.410, ratio 1.020; house folds 49 scale 0.990; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+wt recover  -6 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.362, planned 2.410, ratio 1.020; house folds 49 scale 0.990; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+base recover  -6 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.285, planned 2.325, ratio 1.018; house folds 49 scale 0.994; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+old recover  -6 C, 120 min, defrost every 180: COP folds  17 of 50, counted 2.285, planned 2.374, ratio 1.039; house folds 49 scale 0.994; let through {'metered_space_heat': '18/50', 'store': '68/196', 'ceiling': '17/49'}
+wt recover  -6 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.285, planned 2.325, ratio 1.018; house folds 49 scale 0.994; let through {'metered_space_heat': '50/50', 'store': '132/196', 'ceiling': '33/49'}
+base recover  -6 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.126, planned 2.140, ratio 1.007; house folds 49 scale 1.001; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+old recover  -6 C, 120 min, defrost every  60: COP folds   0 of 50, counted 2.126, planned 2.280, ratio 1.072; house folds 49 scale 1.001; let through {'metered_space_heat': '1/50', 'store': '2/196', 'ceiling': '0/49'}
+wt recover  -6 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.126, planned 2.140, ratio 1.007; house folds 49 scale 1.001; let through {'metered_space_heat': '50/50', 'store': '2/196', 'ceiling': '0/49'}
+wt recover  -6 C, 120 min, defrost every  90 look=30: COP folds  33 of 50, counted 2.206, planned 2.384, ratio 1.081; house folds 49 scale 1.025; let through {'metered_space_heat': '34/50', 'store': '132/196', 'ceiling': '33/49'}
+base recover  -6 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.206, planned 2.319, ratio 1.051; house folds 49 scale 1.025; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '49/49'}
+old recover  -6 C, 120 min, defrost every  90: COP folds   0 of 50, counted 2.206, planned 2.308, ratio 1.046; house folds 49 scale 1.025; let through {'metered_space_heat': '1/50', 'store': '2/196', 'ceiling': '0/49'}
+wt recover  -6 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.206, planned 2.319, ratio 1.051; house folds 49 scale 1.025; let through {'metered_space_heat': '50/50', 'store': '132/196', 'ceiling': '33/49'}
+base recover  -1 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.800, planned 2.811, ratio 1.004; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '32/199'}
+old recover  -1 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.800, planned 2.811, ratio 1.004; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '32/199'}
+wt recover  -1 C,  30 min, defrost every   0: COP folds 199 of 200, counted 2.800, planned 2.811, ratio 1.004; house folds 199 scale 0.998; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '32/199'}
+base recover  -1 C,  30 min, defrost every 180: COP folds 199 of 200, counted 2.708, planned 2.686, ratio 0.992; house folds 199 scale 1.008; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '49/199'}
+old recover  -1 C,  30 min, defrost every 180: COP folds 166 of 200, counted 2.708, planned 2.808, ratio 1.037; house folds 199 scale 1.008; let through {'metered_space_heat': '167/200', 'store': '664/796', 'ceiling': '40/199'}
+wt recover  -1 C,  30 min, defrost every 180: COP folds 199 of 200, counted 2.708, planned 2.686, ratio 0.992; house folds 199 scale 1.008; let through {'metered_space_heat': '200/200', 'store': '664/796', 'ceiling': '40/199'}
+base recover  -1 C,  30 min, defrost every  60: COP folds 199 of 200, counted 2.520, planned 2.597, ratio 1.031; house folds 199 scale 1.067; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '195/199'}
+old recover  -1 C,  30 min, defrost every  60: COP folds 100 of 200, counted 2.520, planned 2.844, ratio 1.129; house folds 199 scale 1.067; let through {'metered_space_heat': '101/200', 'store': '400/796', 'ceiling': '98/199'}
+wt recover  -1 C,  30 min, defrost every  60: COP folds 199 of 200, counted 2.520, planned 2.597, ratio 1.031; house folds 199 scale 1.067; let through {'metered_space_heat': '200/200', 'store': '400/796', 'ceiling': '98/199'}
+base recover  -1 C,  30 min, defrost every  90: COP folds 199 of 200, counted 2.615, planned 2.651, ratio 1.014; house folds 199 scale 1.036; let through {'metered_space_heat': '200/200', 'store': '796/796', 'ceiling': '195/199'}
+old recover  -1 C,  30 min, defrost every  90: COP folds 133 of 200, counted 2.615, planned 2.829, ratio 1.082; house folds 199 scale 1.036; let through {'metered_space_heat': '134/200', 'store': '532/796', 'ceiling': '130/199'}
+wt recover  -1 C,  30 min, defrost every  90: COP folds 199 of 200, counted 2.615, planned 2.651, ratio 1.014; house folds 199 scale 1.036; let through {'metered_space_heat': '200/200', 'store': '532/796', 'ceiling': '130/199'}
+base recover  -1 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.800, planned 2.811, ratio 1.004; house folds 99 scale 0.993; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '16/99'}
+old recover  -1 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.800, planned 2.811, ratio 1.004; house folds 99 scale 0.993; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '16/99'}
+wt recover  -1 C,  60 min, defrost every   0: COP folds  99 of 100, counted 2.800, planned 2.811, ratio 1.004; house folds 99 scale 0.993; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '16/99'}
+base recover  -1 C,  60 min, defrost every 180: COP folds  99 of 100, counted 2.708, planned 2.584, ratio 0.954; house folds 99 scale 0.970; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '25/99'}
+old recover  -1 C,  60 min, defrost every 180: COP folds  66 of 100, counted 2.708, planned 2.796, ratio 1.033; house folds 99 scale 0.970; let through {'metered_space_heat': '67/100', 'store': '264/396', 'ceiling': '16/99'}
+wt recover  -1 C,  60 min, defrost every 180: COP folds  99 of 100, counted 2.708, planned 2.584, ratio 0.954; house folds 99 scale 0.970; let through {'metered_space_heat': '100/100', 'store': '264/396', 'ceiling': '16/99'}
+base recover  -1 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.520, planned 2.348, ratio 0.932; house folds 99 scale 0.978; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '97/99'}
+old recover  -1 C,  60 min, defrost every  60: COP folds   0 of 100, counted 2.520, planned 2.560, ratio 1.016; house folds 99 scale 0.978; let through {'metered_space_heat': '1/100', 'store': '2/396', 'ceiling': '0/99'}
+wt recover  -1 C,  60 min, defrost every  60: COP folds  99 of 100, counted 2.520, planned 2.348, ratio 0.932; house folds 99 scale 0.978; let through {'metered_space_heat': '100/100', 'store': '2/396', 'ceiling': '0/99'}
+base recover  -1 C,  60 min, defrost every  90: COP folds  99 of 100, counted 2.615, planned 2.583, ratio 0.988; house folds 99 scale 1.012; let through {'metered_space_heat': '100/100', 'store': '396/396', 'ceiling': '97/99'}
+old recover  -1 C,  60 min, defrost every  90: COP folds  33 of 100, counted 2.615, planned 2.745, ratio 1.050; house folds 99 scale 1.012; let through {'metered_space_heat': '34/100', 'store': '132/396', 'ceiling': '32/99'}
+wt recover  -1 C,  60 min, defrost every  90: COP folds  99 of 100, counted 2.615, planned 2.583, ratio 0.988; house folds 99 scale 1.012; let through {'metered_space_heat': '100/100', 'store': '264/396', 'ceiling': '64/99'}
+base recover  -1 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.800, planned 2.810, ratio 1.003; house folds 49 scale 0.989; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '8/49'}
+old recover  -1 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.800, planned 2.810, ratio 1.003; house folds 49 scale 0.989; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '8/49'}
+wt recover  -1 C, 120 min, defrost every   0: COP folds  49 of 50, counted 2.800, planned 2.810, ratio 1.003; house folds 49 scale 0.989; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '8/49'}
+base recover  -1 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.708, planned 2.696, ratio 0.996; house folds 49 scale 0.993; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '12/49'}
+old recover  -1 C, 120 min, defrost every 180: COP folds  17 of 50, counted 2.708, planned 2.759, ratio 1.019; house folds 49 scale 0.993; let through {'metered_space_heat': '18/50', 'store': '68/196', 'ceiling': '4/49'}
+wt recover  -1 C, 120 min, defrost every 180: COP folds  49 of 50, counted 2.708, planned 2.696, ratio 0.996; house folds 49 scale 0.993; let through {'metered_space_heat': '50/50', 'store': '132/196', 'ceiling': '8/49'}
+base recover  -1 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.520, planned 2.447, ratio 0.971; house folds 49 scale 1.000; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '48/49'}
+old recover  -1 C, 120 min, defrost every  60: COP folds   0 of 50, counted 2.520, planned 2.561, ratio 1.016; house folds 49 scale 1.000; let through {'metered_space_heat': '1/50', 'store': '2/196', 'ceiling': '0/49'}
+wt recover  -1 C, 120 min, defrost every  60: COP folds  49 of 50, counted 2.520, planned 2.447, ratio 0.971; house folds 49 scale 1.000; let through {'metered_space_heat': '50/50', 'store': '2/196', 'ceiling': '0/49'}
+base recover  -1 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.615, planned 2.670, ratio 1.021; house folds 49 scale 1.024; let through {'metered_space_heat': '50/50', 'store': '196/196', 'ceiling': '48/49'}
+old recover  -1 C, 120 min, defrost every  90: COP folds   0 of 50, counted 2.615, planned 2.641, ratio 1.010; house folds 49 scale 1.024; let through {'metered_space_heat': '1/50', 'store': '2/196', 'ceiling': '0/49'}
+wt recover  -1 C, 120 min, defrost every  90: COP folds  49 of 50, counted 2.615, planned 2.670, ratio 1.021; house folds 49 scale 1.024; let through {'metered_space_heat': '50/50', 'store': '132/196', 'ceiling': '32/49'}
+
+## the count rule, the emitter row (counts.py)
+base COUNT house_heat_loss_scale odd=1.4 zero=1.4 one=1.4 absent=1.4
+base COUNT lower_floor_loss_ratio odd=1.3 zero=1.3 one=1.3 absent=1.3
+base COUNT cop_scale odd=1.2 zero=1.0 one=1.2 absent=1.2
+base COUNT buffer_cooling_rate odd=0.9 zero=0.3959 one=0.9 absent=0.9
+base COUNT hot-water cooling_rate (no anchor) odd=0.8 zero=0.5 one=0.8 absent=0.8
+base COUNT hot-water cooling_rate (anchor) odd=0.8 zero=0.8 one=0.8 absent=0.8
+base COUNT capacity_envelope, count 0 is a measured floor: {0: [6.0, 0]}
+base COUNT emitter record (seeded) count=0: loads in use [1.309]; asked by count alone False, by count or seed True
+base COUNT emitter record (null: never seeded) count=0: loads in use nothing; asked by count alone False, by count or seed False
+wt COUNT house_heat_loss_scale odd=1.4 zero=1.0 one=1.4 absent=1.4
+wt COUNT lower_floor_loss_ratio odd=1.3 zero=1.0 one=1.3 absent=1.3
+wt COUNT cop_scale odd=1.2 zero=1.0 one=1.2 absent=1.2
+wt COUNT buffer_cooling_rate odd=0.9 zero=0.3959 one=0.9 absent=0.9
+wt COUNT hot-water cooling_rate (no anchor) odd=0.8 zero=0.5 one=0.8 absent=0.8
+wt COUNT hot-water cooling_rate (anchor) odd=0.8 zero=0.5 one=0.8 absent=0.8
+wt COUNT capacity_envelope, count 0 is a measured floor: {0: [6.0, 0]}
+wt COUNT emitter record (seeded) count=0: loads in use [1.309]; asked by count alone False, by count or seed True
+wt COUNT emitter record (null: never seeded) count=0: loads in use nothing; asked by count alone False, by count or seed False
+
+## intervals and a clock set back (the reviewer's clock.py)
+base CLOCK   0 days ahead at one defrost, right again: two days later let through {'ceiling': '33/96', 'metered_space_heat': '96/96', 'space_heat': '384/384', 'store': '384/384'}, cop folds 103
+base CLOCK 400 days ahead at one defrost, right again: two days later let through {'ceiling': '32/95', 'metered_space_heat': '96/96', 'space_heat': '382/382', 'store': '382/382'}, cop folds 103
+base INTERVAL 60 min, defrost every 0 min: {'ceiling': '16/99', 'metered_space_heat': '100/100', 'space_heat': '397/397', 'store': '396/396'} house folds 99 cop folds 99
+base INTERVAL 60 min, defrost every 90 min: {'ceiling': '97/99', 'metered_space_heat': '100/100', 'space_heat': '397/397', 'store': '396/396'} house folds 99 cop folds 99
+base INTERVAL 120 min, defrost every 0 min: {'ceiling': '8/99', 'metered_space_heat': '100/100', 'space_heat': '397/397', 'store': '396/396'} house folds 99 cop folds 99
+base INTERVAL 120 min, defrost every 90 min: {'ceiling': '98/99', 'metered_space_heat': '100/100', 'space_heat': '397/397', 'store': '396/396'} house folds 99 cop folds 99
+wt CLOCK   0 days ahead at one defrost, right again: two days later let through {'ceiling': '33/96', 'metered_space_heat': '96/96', 'space_heat': '384/384', 'store': '384/384'}, cop folds 103
+wt CLOCK 400 days ahead at one defrost, right again: two days later let through {'ceiling': '32/95', 'metered_space_heat': '96/96', 'space_heat': '382/382', 'store': '382/382'}, cop folds 103
+wt INTERVAL 60 min, defrost every 0 min: {'ceiling': '16/99', 'metered_space_heat': '100/100', 'space_heat': '397/397', 'store': '396/396'} house folds 99 cop folds 99
+wt INTERVAL 60 min, defrost every 90 min: {'ceiling': '64/99', 'metered_space_heat': '100/100', 'space_heat': '397/397', 'store': '264/396'} house folds 99 cop folds 99
+wt INTERVAL 120 min, defrost every 0 min: {'ceiling': '8/99', 'metered_space_heat': '100/100', 'space_heat': '397/397', 'store': '396/396'} house folds 99 cop folds 99
+wt INTERVAL 120 min, defrost every 90 min: {'ceiling': '65/99', 'metered_space_heat': '100/100', 'space_heat': '397/397', 'store': '264/396'} house folds 99 cop folds 99
+
+## an ended and a standing defrost (review_cases.py store)
+base REV store defrost=none [('ceiling', 'None'), ('metered_space_heat', 'None'), ('store', 'None')]
+base REV store defrost=mid [('ceiling', 'None'), ('metered_space_heat', 'None'), ('store', 'None')]
+base REV store defrost=standing [('ceiling', 'defrosting'), ('metered_space_heat', 'defrosting'), ('store', 'defrosting')]
+wt REV store defrost=none [('ceiling', 'None'), ('metered_space_heat', 'None'), ('store', 'None')]
+wt REV store defrost=mid [('ceiling', 'defrosting'), ('metered_space_heat', 'None'), ('store', 'defrosting')]
+wt REV store defrost=standing [('ceiling', 'defrosting'), ('metered_space_heat', 'defrosting'), ('store', 'defrosting')]
+
+## finder's matrix, defrost
+base RESULT defrost_groups=16 count
+base RESULT defrost_folded_at_instant=1 count
+base RESULT defrost_folded_mid_only=14 count
+old RESULT defrost_groups=16 count
+old RESULT defrost_folded_at_instant=12 count
+old RESULT defrost_folded_mid_only=0 count
+wt RESULT defrost_groups=16 count
+wt RESULT defrost_folded_at_instant=12 count
+wt RESULT defrost_folded_mid_only=1 count
+wt CELL supply:_learned.cop_baseline:defrost level=frozen mid=folds
+
+## every kind of house (houses.py), and with defrosts (the reviewer's frost.py)
+base FROST counter            defrost every   0 min: house folds  99 scale 0.9940 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '32/199'}
+wt FROST counter            defrost every   0 min: house folds  99 scale 0.9940 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '32/199'}
+base FROST counter            defrost every  30 min: house folds  99 scale 1.1328 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+wt FROST counter            defrost every  30 min: house folds  99 scale 1.1328 earned True cop folds 0 | asks let through {'store': '2/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '0/199'}
+base FROST counter            defrost every  90 min: house folds  99 scale 1.0310 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+wt FROST counter            defrost every  90 min: house folds  99 scale 1.0310 earned True cop folds 0 | asks let through {'store': '268/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '130/199'}
+base FROST counter_nodefrost  defrost every   0 min: house folds  99 scale 0.9940 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '32/199'}
+wt FROST counter_nodefrost  defrost every   0 min: house folds  99 scale 0.9940 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '32/199'}
+base FROST counter_nodefrost  defrost every  30 min: house folds  99 scale 1.2978 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+wt FROST counter_nodefrost  defrost every  30 min: house folds  99 scale 1.2978 earned True cop folds 0 | asks let through {'store': '2/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '0/199'}
+base FROST counter_nodefrost  defrost every  90 min: house folds  99 scale 1.0746 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+wt FROST counter_nodefrost  defrost every  90 min: house folds  99 scale 1.0746 earned True cop folds 0 | asks let through {'store': '268/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '130/199'}
+base FROST heatmeter          defrost every   0 min: house folds 199 scale 0.9978 earned True cop folds 199 | asks let through {'store': '796/796', 'space_heat': '797/797', 'metered_space_heat': '200/200', 'ceiling': '32/199'}
+wt FROST heatmeter          defrost every   0 min: house folds 199 scale 0.9978 earned True cop folds 199 | asks let through {'store': '796/796', 'space_heat': '797/797', 'metered_space_heat': '200/200', 'ceiling': '32/199'}
+base FROST heatmeter          defrost every  30 min: house folds 199 scale 1.1224 earned True cop folds 199 | asks let through {'store': '796/796', 'space_heat': '797/797', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+wt FROST heatmeter          defrost every  30 min: house folds 199 scale 1.1224 earned True cop folds 199 | asks let through {'store': '2/796', 'space_heat': '797/797', 'metered_space_heat': '200/200', 'ceiling': '0/199'}
+base FROST heatmeter          defrost every  90 min: house folds 199 scale 1.0306 earned True cop folds 199 | asks let through {'store': '796/796', 'space_heat': '797/797', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+wt FROST heatmeter          defrost every  90 min: house folds 199 scale 1.0306 earned True cop folds 199 | asks let through {'store': '532/796', 'space_heat': '797/797', 'metered_space_heat': '200/200', 'ceiling': '130/199'}
+base FROST plain              defrost every   0 min: house folds 199 scale 0.9981 earned False cop folds 49 | asks let through {'store': '400/400', 'space_heat': '799/799', 'ceiling': '32/199'}
+wt FROST plain              defrost every   0 min: house folds 199 scale 0.9981 earned False cop folds 49 | asks let through {'store': '400/400', 'space_heat': '799/799', 'ceiling': '32/199'}
+base FROST plain              defrost every  30 min: house folds 199 scale 1.1597 earned False cop folds 199 | asks let through {'store': '400/400', 'space_heat': '799/799', 'ceiling': '195/199'}
+wt FROST plain              defrost every  30 min: house folds 199 scale 1.1597 earned False cop folds 199 | asks let through {'store': '2/400', 'space_heat': '799/799', 'ceiling': '0/199'}
+base FROST plain              defrost every  90 min: house folds 199 scale 1.0413 earned False cop folds 73 | asks let through {'store': '400/400', 'space_heat': '799/799', 'ceiling': '195/199'}
+wt FROST plain              defrost every  90 min: house folds 199 scale 1.0413 earned False cop folds 73 | asks let through {'store': '268/400', 'space_heat': '799/799', 'ceiling': '130/199'}
+base HOUSE heat_meter: house folds 199 scale 0.997799; lower folds 0; cop folds 199 scale 1.003909; buffer 0 0.39588
+wt HOUSE heat_meter: house folds 199 scale 0.997799; lower folds 0; cop folds 199 scale 1.003909; buffer 0 0.39588
+base HOUSE indoor_only: house folds 199 scale 0.376782; lower folds 0; cop folds 0 scale 1.000000; buffer 0 0.39588
+wt HOUSE indoor_only: house folds 199 scale 0.380175; lower folds 0; cop folds 0 scale 1.000000; buffer 0 0.39588
+base HOUSE mode_combined: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+wt HOUSE mode_combined: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+base HOUSE mode_flaps: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+wt HOUSE mode_flaps: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+wt HOUSE mode_half_flaps: house folds 100 scale 0.993503; lower folds 0; cop folds 49 scale 0.999989; buffer 0 0.39588
+base HOUSE mode_half_flaps: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+base HOUSE mode_steady: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+wt HOUSE mode_steady: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+base HOUSE no_hot_water: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+wt HOUSE no_hot_water: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+base HOUSE no_mode: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+wt HOUSE no_mode: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+base HOUSE no_power: house folds 199 scale 0.376782; lower folds 0; cop folds 0 scale 1.000000; buffer 0 0.39588
+wt HOUSE no_power: house folds 199 scale 0.380175; lower folds 0; cop folds 0 scale 1.000000; buffer 0 0.39588
+base HOUSE two_zone: house folds 199 scale 1.000501; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+wt HOUSE two_zone: house folds 199 scale 1.000501; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+base HOUSE two_zone_lower_dead: house folds 199 scale 0.794790; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+wt HOUSE two_zone_lower_dead: house folds 199 scale 0.794790; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588

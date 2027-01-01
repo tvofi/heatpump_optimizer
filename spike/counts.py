@@ -21,3 +21,12 @@ for label, extra in (("no anchor", {}), ("anchor", {"cooling_configured": 0.5, "
         s = D.StandbyCooling(lambda: P, lambda **k: None, None); s.load({"cooling_rate": 0.8, **extra, **({} if n is None else {"cooling_samples": n})}); out.append(s.rate)
     print(f"COUNT hot-water cooling_rate ({label}) odd=0.8 zero={out[0]} one={out[1]} absent={out[2]}")
 r = M.Rig(); r.co._learned._load_folds({"capacity_envelope": {"0": [6.0, 0]}}); print("COUNT capacity_envelope, count 0 is a measured floor:", dict(r.co._learned.capacity_envelope))
+# The one record asked for something else: an emitter strength seeded from the older store has count 0 by design and is asked for its seed.
+from heatpump_optimizer import emitter_learning as EL, fabric_learning as F
+ask = getattr(F, "taught", lambda n: n != 0)
+def emitter(label, seed):
+    p = M.Rig(mixing_valve_mode="smart_write", mixing_valve_entity="number.valve").co._learned._ports.params()
+    a = EL.EmitterLearner(); a.load(None, p, {"position": .4} if seed else None); doc = a.as_dict()
+    b = EL.EmitterLearner(); b.load(doc, p); used, _ = b.in_use(p)
+    print(f"COUNT emitter record ({label}) count={doc['count']}: loads in use {[round(v, 3) for _, v in used] or 'nothing'}; asked by count alone {bool(ask(doc['count']))}, by count or seed {bool(ask(doc['count']) or doc['seeded_from_evidence'])}")
+emitter("seeded", True); emitter("null: never seeded", False)
