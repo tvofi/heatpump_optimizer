@@ -708,18 +708,22 @@ class HeatEnergyMeter:
             self._close(at, start_at, heat_kwh - start, cadence_h, bounds_h, max_heat_kw)
         if self._opened:
             self._dhw_kwh, self._dhw_seen, self._unseen = 0.0, False, False
-        if set_back:
-            self._saw_at = None
         if self.dwell.shares(*self.cycle) is not None:
             self._saw_at = at
-        # A span closed this cycle is read by ``settle`` after this prune, so
-        # its own opening instant bounds the prune, not the next span's.
-        keep, opened_at = self.cycle[0], self.heat.start_at if start_at is None else start_at
-        if opened_at is not None and (keep is None or _after(keep, opened_at)):
-            keep = opened_at
+        elif set_back:
+            self._saw_at = None
+        self._prune_dwell(at, start_at)
+
+    def _prune_dwell(self, at: datetime, closed_from: datetime | None) -> None:
+        """Forget the duty no reader can ask for any more: what ended before this cycle's interval, before the open
+        span (``closed_from``: the one closed this cycle, which ``settle`` reads after this) and before the heat
+        counter's last step, whose next one may hold heat from there on."""
+        keep = self.cycle[0]
         stepped = self.heat.stepped_at
-        if keep is not None and stepped is not None and _after(keep, stepped) and _hours(at, stepped) <= bounds_h[1]:
-            keep = stepped
+        late = stepped if stepped is not None and _hours(at, stepped) <= self._longest_h else None
+        for asked in (self.heat.start_at if closed_from is None else closed_from, late):
+            if asked is not None and (keep is None or _after(keep, asked)):
+                keep = asked
         if keep is not None:
             self.dwell.prune(keep)
 
