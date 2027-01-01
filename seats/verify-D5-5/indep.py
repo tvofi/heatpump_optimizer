@@ -182,7 +182,14 @@ def _():
         except SystemExit as e: return e.code==2, f"exit {e.code}"
 @C(st+"corpus_mirror.py","89851b6ad8")
 def _():
-    t=tree(st+"corpus_mirror.py"); b=body(st+"corpus_mirror.py","scan"); one=[l.strip() for l in b.split("\n") if "return" in l]; return "S2" in src(st+"corpus_mirror.py"), "scan returns: "+" | ".join(one)
+    from unittest.mock import MagicMock
+    X=M("corpus_mirror").Mirror; res=[]
+    for bad in (True,False):  # the same mirror: a transient fetch failure, then a later run whose fetch works
+        t=MagicMock(); said=[]; t.missed=lambda *a:said.append(a)
+        t.git=lambda argv,*a,**k:((128 if bad and "fetch" in argv else 0),"a"*40+"\n")
+        with tempfile.TemporaryDirectory() as d:
+            t.dir=Path(d); res.append((X.s2(t,"file:///x",{}),said))
+    return res[0][0]==1 and res[1][0]==0, f"s2 with a failed fetch -> {res[0]}; the next run's fetch works -> {res[1]}"
 @C(st+"corpus_mirror.py","332aa3b5c3")
 def _():
     t=tree(st+"corpus_mirror.py"); u=[f.name for f in ast.walk(t) if isinstance(f,ast.FunctionDef) for x in ast.walk(f) if isinstance(x,ast.Name) and x.id=="MAX_DOWNLOAD"]; return not any("artifact" in x for x in u), f"cap read in {sorted(set(u))}"

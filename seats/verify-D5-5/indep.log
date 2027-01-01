@@ -36,7 +36,7 @@ CONTRADICTED tools/audit/seat/cloud_relay.sh 6ac97ca85b | no worktree read; the 
 CONTRADICTED tools/audit/seat/cloud_relay.sh 1901cfe3c6 | a second keep has a parent
 CONTRADICTED tools/audit/seat/content_guard.py 6c50ab0f3e | a third blob 'new here' is used
 CONTRADICTED tools/audit/seat/corpus_mirror.py 9030ef040c | exit 2
-CONTRADICTED tools/audit/seat/corpus_mirror.py 89851b6ad8 | scan returns: return 0 | return rc
+CONTRADICTED tools/audit/seat/corpus_mirror.py 89851b6ad8 | s2 with a failed fetch -> (1, [('S2', 'the depth-1 fetch of main failed')]); the next run's fetch works -> (0, [])
 CONTRADICTED tools/audit/seat/corpus_mirror.py 332aa3b5c3 | cap read in ['asset', 's4']
 CONTRADICTED tools/audit/seat/corpus_mirror.py 67f3bda79c | ANSWERED=('ok', 'gone'), answered('refused: y')=True
 CONTRADICTED tools/audit/seat/corpus_mirror.py 2df97d4943 | `except Exception` catches MemoryError
@@ -73,7 +73,7 @@ CONTRADICTED tools/audit/seat/merge_train.py 4f55010e8f | newest review has anot
 CONTRADICTED tools/audit/seat/merge_train.py 78048f2fc1 | only _mandate_read
 CONTRADICTED tools/audit/seat/merge_train.py 9037d66214 | every context green, review settling -> wait=True
 CONTRADICTED tools/audit/seat/merge_train.py 25feab4313 | a wait gives its attempt back; polls bounds it
-CONTRADICTED tools/audit/seat/merge_train.py 7e2000a3d2 | future hold -> -30673368846, and the docstring's next sentence says so too (self-contradiction)
+CONTRADICTED tools/audit/seat/merge_train.py 7e2000a3d2 | future hold -> -30673368757, and the docstring's next sentence says so too (self-contradiction)
 HOLDS tools/audit/seat/merge_train.py 4a66d9008f | ran ['worktrees', 'hold', 'resume']: both named steps run, in that order, second stop ignored; the third (pause_resume) is unnamed: an omission, not a false statement
 CONTRADICTED tools/audit/seat/merge_train.py eb967b39eb | route can hold 'bot-head', unknown to merge_fastpath
 CONTRADICTED tools/audit/seat/merge_train.py 3f116ef484 | two failing scripts, #1 in one closure only -> culprit 1
@@ -132,4 +132,4 @@ RESULT indep[tools/audit/seat/orchestrator_tick.py]=6 of 6 units
 RESULT indep[tools/audit/seat/merge_train.py]=25 of 28 units
 RESULT checks=91 units
 RESULT thread_factor=1.00 ratio
-RESULT load1=1.09 load
+RESULT load1=0.34 load

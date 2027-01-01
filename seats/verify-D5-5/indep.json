@@ -247,7 +247,7 @@
   [
    "89851b6ad8",
    true,
-   "scan returns: return 0 | return rc"
+   "s2 with a failed fetch -> (1, [('S2', 'the depth-1 fetch of main failed')]); the next run's fetch works -> (0, [])"
   ],
   [
    "332aa3b5c3",
@@ -458,7 +458,7 @@
   [
    "7e2000a3d2",
    true,
-   "future hold -> -30673368846, and the docstring's next sentence says so too (self-contradiction)"
+   "future hold -> -30673368757, and the docstring's next sentence says so too (self-contradiction)"
   ],
   [
    "4a66d9008f",
