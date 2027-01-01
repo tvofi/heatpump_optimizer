@@ -769,6 +769,7 @@
         "menu_options": {
           "setup_overview": "Anlegget ditt, slik det er konfigurert",
           "setup_check": "Oppsettskontroll",
+          "help_page": "Hvorfor blir det ikke som ventet?",
           "quick_setup": "Hurtigoppsett",
           "modbus_prefill": "Forhåndsutfyll fra en varmepumpeenhet",
           "all_settings": "Alle innstillinger som tekst",
@@ -2174,6 +2175,10 @@
         },
         "description": "{setting}\n\n- Målt: {measured} {unit}\n- Lagt inn: {entered}\n- Kilde: {source}{note}",
         "title": "Bruk foreslått verdi"
+      },
+      "help_page": {
+        "title": "Hvorfor blir det ikke som ventet?",
+        "description": "{page}"
       }
     },
     "error": {
@@ -2264,7 +2269,8 @@
       "already_configured": "En annen oppføring bruker allerede denne priskilden med disse entitetene, så ingenting ble lagret. Endre den oppføringen, eller velg andre entiteter her.",
       "factory_reset_done": "Tilbakestillingen er ferdig. Integrasjonen har lastet på nytt og planlegger igjen. For å angre tilbakestillingen, kjør handlingen Gjenopprett lært øyeblikksbilde.",
       "factory_reset_not_loaded": "Integrasjonen kjører ikke, så det er ingenting å tilbakestille. Rett det som stoppet den, og prøv igjen.",
-      "factory_reset_not_applied": "Ikke utført: Home Assistant nektet å laste ut integrasjonen, eller lagret læring kunne ikke leses (loggen navngir filen), så ingenting ble endret. Prøv igjen, eller start Home Assistant på nytt først."
+      "factory_reset_not_applied": "Ikke utført: Home Assistant nektet å laste ut integrasjonen, eller lagret læring kunne ikke leses (loggen navngir filen), så ingenting ble endret. Prøv igjen, eller start Home Assistant på nytt først.",
+      "help_page_not_loaded": "Integrasjonen kjører ikke, så det er ingenting å vise. Rett det som stoppet den, og prøv igjen."
     }
   },
   "selector": {
@@ -2562,6 +2568,150 @@
         "layered": "Ja, varmtvann øverst og varmevann nederst",
         "uniform": "Ingen tydelig forskjell",
         "tank_in_tank": "Det er en tank-i-tank: en mindre varmtvannstank inni den større"
+      }
+    },
+    "help_check": {
+      "options": {
+        "result_look_here": "Se her",
+        "result_cannot_tell": "Kan ikke avgjøres",
+        "result_shown": "Vist",
+        "result_fine": "Bra",
+        "result_not_in_this_house": "Finnes ikke i dette huset",
+        "name_run_pump": "Styrer programmet pumpen",
+        "name_plan": "Planen: alder, vellykket, lengde",
+        "name_sensors": "Sensorer som programmet leser",
+        "name_why_heat": "Grunnen til oppvarming nå, eller ikke",
+        "name_why_water": "Grunn og neste oppvarming av vannet",
+        "name_obeyed": "Gjør pumpen det den får beskjed om",
+        "name_pump": "Selve pumpen",
+        "name_holds": "Hva som holder pumpen tilbake eller i gang",
+        "name_your_choice": "Hva du har satt over planen",
+        "name_rooms": "Rommene nå",
+        "name_hot_water": "Varmtvannet nå",
+        "name_plan_cold": "Holder planen laveste romtemperatur",
+        "name_plan_dhw": "Holder planen laveste varmtvannstemperatur",
+        "unproved": "Dette ble ikke lest, så ingenting kan sies.",
+        "check_failed": "Denne kontrollen mislyktes ({error}).",
+        "run_pump_off": "Modusen er Av: programmet planlegger og sender ingenting. Velg en annen modus.",
+        "run_pump_plans_only": "Nei: pumpen følger sine egne kontroller, og planen sparer ingenting før en måte å styre pumpen på er valgt. Bare overvåket: {watched}. Styrt ved siden av pumpen: {others}.",
+        "run_pump_stale": "Ikke nå: planen er for gammel til å følges.",
+        "run_pump_settings": "Innstillingene kunne ikke leses.",
+        "run_pump_path_silent": "{path} er satt opp og svarer ikke.",
+        "run_pump_path_unread": "{path} sendes og gir ikke noe svar som kan leses.",
+        "run_pump_commands": "Ja, via {path}.",
+        "plan_mode": "Det lages ingen plan i modusen {mode}.",
+        "plan_failed": "Siste beregning mislyktes, {n} på rad. Årsaken finnes i nedlastingen.",
+        "plan_none": "Det er ikke laget noen plan siden start. Den første kan ta noen minutter.",
+        "plan_stale": "Laget for {age} min siden, eldre enn den kan være. Programmet sender ingenting ut fra den.",
+        "plan_short": "Forkortet: enheten rakk ikke hele lengden i tide.",
+        "plan_made": "Laget for {age} min siden, full lengde.",
+        "plan_rough": "Laget for {age} min siden; beregningen stoppet før det beste svaret.",
+        "sensors_unread": "Ikke lest siden start.",
+        "sensors_problem": "{role}: {problem}, siste verdi for {age} min siden.",
+        "sensors_quiet": "{role} melder bare endringer og har vært stille lenge.",
+        "sensors_no_answer": "{role} svarer ikke.",
+        "sensors_none": "Det er ikke satt opp noen sensor.",
+        "sensors_seen": "Ingen problemer sett hos {n}.",
+        "why_heat_no_plan": "Ingen plan ennå.",
+        "why_heat_heat": "{reason}",
+        "why_water_no_plan": "Ingen plan ennå.",
+        "why_water_no_tank": "Det er ikke satt opp en varmtvannstank.",
+        "why_water_water": "{reason}. Neste varmtvannstid om {hours} t.",
+        "obeyed_plans_only": "Programmet bare planlegger; det sender ingenting til pumpen.",
+        "obeyed_not_checked": "Ikke kontrollert: pumpestyringen er av, og bare den sammenligner pumpen med planen.",
+        "obeyed_ignored": "Nei: den holdt ikke {slots}, to ganger på rad. Se etter en innstilling i pumpen eller en annen app som går foran programmet.",
+        "obeyed_missed": "Ikke i {n} av {m} trinn. Sist: {last}. Pumpen begynner å varme vann av seg selv først under {start} °C.",
+        "obeyed_unmeasured": "Pumpen melder ingenting som viser det. En effekt- eller statussensor ville gjort det.",
+        "obeyed_delivered": "Ja, i {n} av de siste {m} trinnene.",
+        "pump_no_sensor": "Det er ikke satt opp sensor for tilkobling, feil eller modus.",
+        "pump_silent": "Sensoren {sensor} svarer ikke.",
+        "pump_online": "Ikke tilkoblet. Sjekk strøm og nettverk.",
+        "pump_fault": "Den melder en feil.",
+        "pump_online_ok": "Tilkoblet.",
+        "pump_fault_ok": "Ingen feil.",
+        "pump_mode_silent": "Modusen kan ikke leses.",
+        "pump_cooling": "Den er satt til kjøling.",
+        "pump_space_blocked": "Dens egen modus har oppvarmingen av.",
+        "pump_dhw_blocked": "Dens egen modus har varmtvannet av.",
+        "pump_mode_ok": "Modusen tillater det.",
+        "holds_frost": "Holdes på: det er kaldt ute, og en pumpe uten strøm kan ikke beskytte seg.",
+        "holds_frost_no_reading": "Holdes på for å beskytte den: utesensoren svarer ikke.",
+        "holds_frost_unread": "Frost kan ikke vurderes: ingen utetemperatur.",
+        "holds_frost_off": "Holdes ikke på på grunn av frost.",
+        "holds_fault": "Kommandoer venter til feilen er borte.",
+        "holds_warm_enough": "Stoppet tidlig: rommet er varmere enn planlagt.",
+        "holds_quiet": "Stille timer nå ({kind}).",
+        "holds_quiet_not_now": "Stille timer er satt, ikke nå.",
+        "holds_limit": "Holdes tilbake for å holde seg under {limit} kW.",
+        "holds_no_peak_yet": "Ingen effekttopp er talt ennå denne måneden, så ingen grense er kjent.",
+        "holds_no_meter": "Grensen er {limit} kW. Ingen måler viser forbruket.",
+        "holds_free": "{kw} av {limit} kW er ledige.",
+        "holds_peak": "Toppen som teller denne måneden er {kw} kW.",
+        "holds_none_set": "Det er ikke satt opp stille timer, effektgrense eller frostbeskyttelse.",
+        "your_choice_no_plan": "Ingen plan ennå.",
+        "your_choice_away": "Borte-modus er på: huset holdes kjøligere.",
+        "your_choice_no_away": "Borte-modus er av.",
+        "your_choice_own_plan": "Din egen plan gjelder til {until}.",
+        "your_choice_no_own_plan": "Ingen egen plan gjelder.",
+        "your_choice_asked": "Du har bedt om: {what}.",
+        "your_choice_none_asked": "Ingen ekstra varme og ingen sperre gjelder.",
+        "your_choice_test": "En test av huset kjører eller venter ({phase}).",
+        "your_choice_no_test": "Ingen test av huset kjører eller venter.",
+        "rooms_below": "{zone}: {c} °C, under laveste tillatte på dette tidspunktet, {lo} °C.",
+        "rooms_now": "{zone}: {c} °C, ønsket {wanted} °C om dagen.",
+        "rooms_average": "{c} °C, gjennomsnittet av rommene; husets sensor svarer ikke.",
+        "rooms_no_sensor": "Det er ikke satt opp en romsensor; programmet beregner temperaturen.",
+        "rooms_silent": "Romsensoren svarer ikke.",
+        "rooms_room": "Rom {n}: {c} °C, ønsket {wanted} °C.",
+        "hot_water_no_tank": "Det er ikke satt opp en varmtvannstank.",
+        "hot_water_silent": "Tanksensoren svarer ikke.",
+        "hot_water_no_sensor": "Det er ikke satt opp en tanksensor; programmet beregner temperaturen.",
+        "hot_water_below": "{c} °C, under de {need} °C planen trenger nå.",
+        "hot_water_now": "{c} °C, omtrent {minutes} min dusj.",
+        "hot_water_start": "Pumpen begynner å varme vann av seg selv først under {start} °C.",
+        "hot_water_use": "Det største vanlige forbruket er {kwh} kWh.",
+        "hot_water_known_weakness": "Denne versjonen går oftere tom for varmtvann i hus som ditt i kaldt vær. En retting er planlagt.",
+        "plan_cold_no_limit": "Ingen grense holder pumpen tilbake i denne planen. Nærmest grensen din er den {low} °C, og laveste tillatte på det tidspunktet er {lo} °C.",
+        "plan_cold_kept": "Ja, i hvert trinn, selv om en grense gjelder.",
+        "plan_cold_breach": "Nei: inntil {gap} °C under den på grunn av {causes}.",
+        "plan_cold_no_plan": "Ingen plan å vurdere: ingen er laget siden start, eller denne modusen lager ingen.",
+        "plan_cold_breach_calculated": "Den kan falle inntil {gap} °C under på grunn av {causes}. Det er ikke sikkert: planen gikk ut fra en beregnet romtemperatur.",
+        "plan_cold_groups": "Ikke vurdert: programmet sier ikke hvilke av sonegruppene dine som ble lest.",
+        "plan_cold_calculated": "Planen gikk ut fra en beregnet temperatur: ingen romsensor ble lest da den ble laget, eller ikke på hver etasje.",
+        "plan_cold_combi_cooler": "Med en kombitank planlegges rommene litt kjøligere enn før versjon 12. Endre det ved å heve \"Kaldeste akseptable temperatur\" eller senke \"Tillatt fall under minimum om natten\".",
+        "plan_dhw_no_limit": "Ingen grense holder pumpen tilbake i denne planen. Tankens laveste punkt er {low} °C; utenfor varmtvannstidene dine kan den falle til {lo} °C.",
+        "plan_dhw_kept": "Ja, i hvert trinn, selv om en grense gjelder.",
+        "plan_dhw_breach": "Nei: inntil {gap} °C under den på grunn av {causes}.",
+        "plan_dhw_no_plan": "Ingen plan å vurdere: ingen er laget siden start, eller denne modusen lager ingen.",
+        "plan_dhw_no_tank": "Det er ikke satt opp en varmtvannstank.",
+        "plan_dhw_breach_calculated": "Den kan falle inntil {gap} °C under på grunn av {causes}. Det er ikke sikkert: planen gikk ut fra en beregnet tanktemperatur.",
+        "plan_dhw_calculated": "Planen gikk ut fra en beregnet temperatur: tanksensoren ble ikke lest da den ble laget.",
+        "symptom_a": "Huset er for kaldt",
+        "symptom_b": "Huset er for varmt",
+        "symptom_c": "Ett rom er feil, de andre riktige",
+        "symptom_d": "Varmtvannet går tomt",
+        "symptom_e": "Det koster mer enn ventet",
+        "symptom_f": "Pumpen står stille når jeg venter varme",
+        "symptom_g": "Pumpen går når jeg ikke vil",
+        "symptom_h": "Pumpen starter og stopper ofte",
+        "symptom_i": "Det finnes ingen plan, eller en gammel",
+        "symptom_j": "Det jeg endret hadde ingen virkning, eller ble avvist",
+        "symptom_k": "Ingenting skjer etter en omstart"
+      }
+    },
+    "help_symptom": {
+      "options": {
+        "a": "Huset er for kaldt",
+        "b": "Huset er for varmt",
+        "c": "Ett rom er feil, de andre riktige",
+        "d": "Varmtvannet går tomt",
+        "e": "Det koster mer enn ventet",
+        "f": "Pumpen står stille når jeg venter varme",
+        "g": "Pumpen går når jeg ikke vil",
+        "h": "Pumpen starter og stopper ofte",
+        "i": "Det finnes ingen plan, eller en gammel",
+        "j": "Det jeg endret hadde ingen virkning, eller ble avvist",
+        "k": "Ingenting skjer etter en omstart"
       }
     }
   },
@@ -3904,6 +4054,24 @@
         "scope": {
           "name": "Omfang",
           "description": "Innstillinger, lærte verdier eller begge."
+        }
+      }
+    },
+    "troubleshoot": {
+      "name": "Feilsøk",
+      "description": "Svar på hvorfor huset er kaldt eller dyrt, eller pumpen står. Leser bare: ingen ny beregning, og ingenting sendes til pumpen. Enhets-id og pumpens feiltekst gis bare til administratorer.",
+      "fields": {
+        "entry_id": {
+          "name": "Konfigurasjonsoppføring",
+          "description": "Begrens til én oppføring. La stå tomt for alle varmepumper."
+        },
+        "symptom": {
+          "name": "Symptom",
+          "description": "Det du ser som ikke er som ventet."
+        },
+        "language": {
+          "name": "Språk",
+          "description": "Språket i svaret. Tomt gir Home Assistants språk."
         }
       }
     }

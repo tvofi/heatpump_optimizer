@@ -1698,6 +1698,11 @@ def _dhw_start_below_c(inp: ArbiterInputs, target_c: float | None = None) -> flo
     return None if hysteresis is None else dhw_start_below_c(_dhw_target(inp) if target_c is None else target_c, hysteresis)
 
 
+def next_charge_start_c(inp: ArbiterInputs) -> float | None:
+    """Where the pump starts heating water by itself for this step's target, °C (the help page's own question)."""
+    return _dhw_start_below_c(inp)
+
+
 async def apply(coord: Any, now: datetime | None = None) -> None:
     """One arbitration pass; safe to call from the cycle and from the tick."""
     now = now or dt_util.now()

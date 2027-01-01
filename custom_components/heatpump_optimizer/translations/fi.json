@@ -769,6 +769,7 @@
         "menu_options": {
           "setup_overview": "Järjestelmäsi sellaisena kuin se on määritetty",
           "setup_check": "Asetusten tarkistus",
+          "help_page": "Miksi kaikki ei mene odotetusti?",
           "quick_setup": "Pika-asennus",
           "modbus_prefill": "Esitäytä lämpöpumppulaitteesta",
           "all_settings": "Kaikki asetukset tekstinä",
@@ -2174,6 +2175,10 @@
         },
         "description": "{setting}\n\n- Mitattu: {measured} {unit}\n- Asetettu: {entered}\n- Lähde: {source}{note}",
         "title": "Käytä ehdotettua arvoa"
+      },
+      "help_page": {
+        "title": "Miksi kaikki ei mene odotetusti?",
+        "description": "{page}"
       }
     },
     "error": {
@@ -2264,7 +2269,8 @@
       "already_configured": "Toinen merkintä käyttää jo tätä hintalähdettä näiden entiteettien kanssa, joten mitään ei tallennettu. Muuta sitä merkintää tai valitse tässä muut entiteetit.",
       "factory_reset_done": "Palautus tehty. Integraatio on ladattu uudelleen ja suunnittelee taas. Peruuttaaksesi palautuksen suorita toiminto Palauta opittu tilannekuva.",
       "factory_reset_not_loaded": "Integraatio ei ole käynnissä, joten ei ole mitään palautettavaa. Korjaa se, mikä sen pysäytti, ja yritä uudelleen.",
-      "factory_reset_not_applied": "Ei otettu käyttöön: Home Assistant kieltäytyi poistamasta integraatiota käytöstä, tai tallennettua opittua tilaa ei voitu lukea (loki nimeää tiedoston), joten mitään ei muutettu. Yritä uudelleen tai käynnistä Home Assistant ensin uudelleen."
+      "factory_reset_not_applied": "Ei otettu käyttöön: Home Assistant kieltäytyi poistamasta integraatiota käytöstä, tai tallennettua opittua tilaa ei voitu lukea (loki nimeää tiedoston), joten mitään ei muutettu. Yritä uudelleen tai käynnistä Home Assistant ensin uudelleen.",
+      "help_page_not_loaded": "Integraatio ei ole käynnissä, joten näytettävää ei ole. Korjaa pysäyttäjä ja yritä uudelleen."
     }
   },
   "selector": {
@@ -2562,6 +2568,150 @@
         "layered": "Kyllä, lämmin vesi päällä ja lämmitysvesi alla",
         "uniform": "Ei selvää eroa",
         "tank_in_tank": "Kyseessä on säiliö säiliössä: pienempi käyttövesisäiliö suuremman sisällä"
+      }
+    },
+    "help_check": {
+      "options": {
+        "result_look_here": "Katso tätä",
+        "result_cannot_tell": "Ei voi sanoa",
+        "result_shown": "Näytetään",
+        "result_fine": "Kunnossa",
+        "result_not_in_this_house": "Ei ole tässä talossa",
+        "name_run_pump": "Ohjaako ohjelma pumppua",
+        "name_plan": "Suunnitelma: ikä, onnistuminen, pituus",
+        "name_sensors": "Ohjelman lukemat anturit",
+        "name_why_heat": "Syy lämmittää nyt tai olla lämmittämättä",
+        "name_why_water": "Veden syy ja seuraava lämmitys",
+        "name_obeyed": "Totteleeko pumppu",
+        "name_pump": "Itse pumppu",
+        "name_holds": "Mikä pidättelee pumppua tai pitää sen päällä",
+        "name_your_choice": "Suunnitelman yli asettamasi",
+        "name_rooms": "Huoneet nyt",
+        "name_hot_water": "Lämmin vesi nyt",
+        "name_plan_cold": "Pitääkö suunnitelma alimman huonelämpötilan",
+        "name_plan_dhw": "Pitääkö suunnitelma alimman käyttöveden lämpötilan",
+        "unproved": "Tätä ei luettu, joten mitään ei voi sanoa.",
+        "check_failed": "Tämä tarkistus epäonnistui ({error}).",
+        "run_pump_off": "Tila on Pois: ohjelma ei suunnittele eikä lähetä mitään. Valitse toinen tila.",
+        "run_pump_plans_only": "Ei: pumppu seuraa omaa ohjaustaan, eikä suunnitelma säästä mitään ennen kuin pumpun ohjaustapa on valittu. Vain seurataan: {watched}. Pumpun ohella ohjataan: {others}.",
+        "run_pump_stale": "Ei nyt: suunnitelma on liian vanha noudatettavaksi.",
+        "run_pump_settings": "Asetuksia ei voitu lukea.",
+        "run_pump_path_silent": "{path} on määritetty eikä vastaa.",
+        "run_pump_path_unread": "{path} lähetetään, eikä luettavaa vastausta tule.",
+        "run_pump_commands": "Kyllä, kautta {path}.",
+        "plan_mode": "Tilassa {mode} ei tehdä suunnitelmaa.",
+        "plan_failed": "Viimeisin laskenta epäonnistui, {n} peräkkäin. Syy on ladattavassa tiedostossa.",
+        "plan_none": "Käynnistyksen jälkeen ei ole tehty suunnitelmaa. Ensimmäinen voi kestää muutaman minuutin.",
+        "plan_stale": "Tehty {age} min sitten, vanhempi kuin sallittu. Ohjelma ei lähetä sen perusteella mitään.",
+        "plan_short": "Lyhennetty: laite ei ehtinyt laskea koko pituutta ajoissa.",
+        "plan_made": "Tehty {age} min sitten, täysi pituus.",
+        "plan_rough": "Tehty {age} min sitten; laskenta päättyi ennen parasta vastausta.",
+        "sensors_unread": "Ei ole luettu käynnistyksen jälkeen.",
+        "sensors_problem": "{role}: {problem}, viimeisin arvo {age} min sitten.",
+        "sensors_quiet": "{role} ilmoittaa vain muutokset ja on ollut pitkään hiljaa.",
+        "sensors_no_answer": "{role} ei vastaa.",
+        "sensors_none": "Yhtään anturia ei ole määritetty.",
+        "sensors_seen": "Ongelmia ei havaittu: {n}.",
+        "why_heat_no_plan": "Ei vielä suunnitelmaa.",
+        "why_heat_heat": "{reason}",
+        "why_water_no_plan": "Ei vielä suunnitelmaa.",
+        "why_water_no_tank": "Lämminvesivaraajaa ei ole määritetty.",
+        "why_water_water": "{reason}. Seuraava käyttövesiaika {hours} h päästä.",
+        "obeyed_plans_only": "Ohjelma vain suunnittelee; se ei lähetä pumpulle mitään.",
+        "obeyed_not_checked": "Ei tarkistettu: pumpun ohjaus on pois, ja vain se vertaa pumppua suunnitelmaan.",
+        "obeyed_ignored": "Ei: se ei pitänyt {slots} kahdesti peräkkäin. Etsi pumpusta asetus tai toinen sovellus, joka ohittaa ohjelman.",
+        "obeyed_missed": "Ei {n} kertaa {m} askeleesta. Viimeisin: {last}. Pumppu alkaa lämmittää vettä itse vasta alle {start} °C.",
+        "obeyed_unmeasured": "Pumppu ei ilmoita mitään, mistä sen näkisi. Teho- tai tila-anturi näyttäisi.",
+        "obeyed_delivered": "Kyllä, {n} kertaa viimeisistä {m} askeleesta.",
+        "pump_no_sensor": "Yhteys-, vika- tai tila-anturia ei ole määritetty.",
+        "pump_silent": "Anturi {sensor} ei vastaa.",
+        "pump_online": "Ei yhteyttä. Tarkista virta ja verkko.",
+        "pump_fault": "Se ilmoittaa viasta.",
+        "pump_online_ok": "Yhteydessä.",
+        "pump_fault_ok": "Ei vikaa.",
+        "pump_mode_silent": "Sen tilaa ei voi lukea.",
+        "pump_cooling": "Se on asetettu jäähdytykselle.",
+        "pump_space_blocked": "Sen oma tila pitää lämmityksen pois.",
+        "pump_dhw_blocked": "Sen oma tila pitää käyttöveden pois.",
+        "pump_mode_ok": "Sen tila sallii sen.",
+        "holds_frost": "Pidetään päällä: ulkona on kylmä, eikä virraton pumppu voi suojata itseään.",
+        "holds_frost_no_reading": "Pidetään päällä suojaksi: ulkoanturi ei vastaa.",
+        "holds_frost_unread": "Pakkasta ei voi arvioida: ei ulkolämpötilaa.",
+        "holds_frost_off": "Ei pidetä päällä pakkasen takia.",
+        "holds_fault": "Komennot odottavat, kunnes vika poistuu.",
+        "holds_warm_enough": "Pysäytetty ennen aikojaan: huone on suunniteltua lämpimämpi.",
+        "holds_quiet": "Hiljaiset tunnit nyt ({kind}).",
+        "holds_quiet_not_now": "Hiljaiset tunnit on asetettu, ei nyt.",
+        "holds_limit": "Rajoitettu, jotta pysytään alle {limit} kW.",
+        "holds_no_peak_yet": "Tältä kuulta ei ole vielä laskettu huippua, joten rajaa ei tiedetä.",
+        "holds_no_meter": "Raja on {limit} kW. Mikään mittari ei näytä käyttöä.",
+        "holds_free": "{kw}/{limit} kW on vapaana.",
+        "holds_peak": "Tämän kuun laskettava huippu on {kw} kW.",
+        "holds_none_set": "Hiljaisia tunteja, tehorajaa tai jäätymissuojaa ei ole määritetty.",
+        "your_choice_no_plan": "Ei vielä suunnitelmaa.",
+        "your_choice_away": "Poissa-tila on päällä: taloa pidetään viileämpänä.",
+        "your_choice_no_away": "Poissa-tila on pois.",
+        "your_choice_own_plan": "Oma suunnitelmasi on voimassa {until} asti.",
+        "your_choice_no_own_plan": "Omaa suunnitelmaa ei ole voimassa.",
+        "your_choice_asked": "Olet pyytänyt: {what}.",
+        "your_choice_none_asked": "Lisälämpöä tai estoa ei ole voimassa.",
+        "your_choice_test": "Talon testi on käynnissä tai odottaa ({phase}).",
+        "your_choice_no_test": "Talon testiä ei ole käynnissä eikä odottamassa.",
+        "rooms_below": "{zone}: {c} °C, alle tämän tunnin alimman sallitun, {lo} °C.",
+        "rooms_now": "{zone}: {c} °C, päivällä toivottu {wanted} °C.",
+        "rooms_average": "{c} °C, huoneiden keskiarvo; talon anturi ei vastaa.",
+        "rooms_no_sensor": "Huoneanturia ei ole määritetty; ohjelma laskee lämpötilan.",
+        "rooms_silent": "Huoneanturi ei vastaa.",
+        "rooms_room": "Huone {n}: {c} °C, toivottu {wanted} °C.",
+        "hot_water_no_tank": "Lämminvesivaraajaa ei ole määritetty.",
+        "hot_water_silent": "Varaajan anturi ei vastaa.",
+        "hot_water_no_sensor": "Varaajan anturia ei ole määritetty; ohjelma laskee lämpötilan.",
+        "hot_water_below": "{c} °C, alle suunnitelman nyt tarvitseman {need} °C.",
+        "hot_water_now": "{c} °C, noin {minutes} min suihkua.",
+        "hot_water_start": "Pumppu alkaa lämmittää vettä itse vasta alle {start} °C.",
+        "hot_water_use": "Suurin tavallinen kulutus on {kwh} kWh.",
+        "hot_water_known_weakness": "Tämä versio jää useammin vajaaksi lämpimästä vedestä kaltaisissasi taloissa pakkasella. Korjaus on suunnitteilla.",
+        "plan_cold_no_limit": "Mikään raja ei pidättele pumppua tässä suunnitelmassa. Lähimpänä rajaasi se on {low} °C, ja alin sallittu sillä hetkellä on {lo} °C.",
+        "plan_cold_kept": "Kyllä, joka askeleella, vaikka raja on voimassa.",
+        "plan_cold_breach": "Ei: enintään {gap} °C sen alle, syy: {causes}.",
+        "plan_cold_no_plan": "Ei arvioitavaa suunnitelmaa: käynnistyksen jälkeen ei ole tehty, tai tämä tila ei tee.",
+        "plan_cold_breach_calculated": "Se voi laskea enintään {gap} °C alle, syy: {causes}. Tämä ei ole varmaa: suunnitelma lähti lasketusta huonelämpötilasta.",
+        "plan_cold_groups": "Ei arvioitu: ohjelma ei kerro, mitkä vyöhykeryhmistäsi luettiin.",
+        "plan_cold_calculated": "Suunnitelma lähti lasketusta lämpötilasta: sitä tehtäessä huoneanturia ei luettu, tai ei joka kerroksessa.",
+        "plan_cold_combi_cooler": "Yhdistelmävaraajalla huoneet suunnitellaan hieman viileämmiksi kuin ennen versiota 12. Muuta se nostamalla \"Kylmin hyväksyttävä lämpötila\" tai laskemalla \"Sallittu alitus yöllä\".",
+        "plan_dhw_no_limit": "Mikään raja ei pidättele pumppua tässä suunnitelmassa. Varaajan alin kohta on {low} °C; käyttövesiaikojen ulkopuolella se saa laskea {lo} °C:een.",
+        "plan_dhw_kept": "Kyllä, joka askeleella, vaikka raja on voimassa.",
+        "plan_dhw_breach": "Ei: enintään {gap} °C sen alle, syy: {causes}.",
+        "plan_dhw_no_plan": "Ei arvioitavaa suunnitelmaa: käynnistyksen jälkeen ei ole tehty, tai tämä tila ei tee.",
+        "plan_dhw_no_tank": "Lämminvesivaraajaa ei ole määritetty.",
+        "plan_dhw_breach_calculated": "Se voi laskea enintään {gap} °C alle, syy: {causes}. Tämä ei ole varmaa: suunnitelma lähti lasketusta varaajan lämpötilasta.",
+        "plan_dhw_calculated": "Suunnitelma lähti lasketusta lämpötilasta: varaajan anturia ei luettu sitä tehtäessä.",
+        "symptom_a": "Talo on liian kylmä",
+        "symptom_b": "Talo on liian lämmin",
+        "symptom_c": "Yksi huone on pielessä, muut kunnossa",
+        "symptom_d": "Lämmin vesi loppuu",
+        "symptom_e": "Kustannukset ovat odotettua suuremmat",
+        "symptom_f": "Pumppu seisoo, vaikka odotan lämpöä",
+        "symptom_g": "Pumppu käy, vaikka en halua",
+        "symptom_h": "Pumppu käynnistyy ja pysähtyy usein",
+        "symptom_i": "Suunnitelmaa ei ole tai se on vanha",
+        "symptom_j": "Muutoksellani ei ollut vaikutusta tai se hylättiin",
+        "symptom_k": "Mitään ei tapahdu uudelleenkäynnistyksen jälkeen"
+      }
+    },
+    "help_symptom": {
+      "options": {
+        "a": "Talo on liian kylmä",
+        "b": "Talo on liian lämmin",
+        "c": "Yksi huone on pielessä, muut kunnossa",
+        "d": "Lämmin vesi loppuu",
+        "e": "Kustannukset ovat odotettua suuremmat",
+        "f": "Pumppu seisoo, vaikka odotan lämpöä",
+        "g": "Pumppu käy, vaikka en halua",
+        "h": "Pumppu käynnistyy ja pysähtyy usein",
+        "i": "Suunnitelmaa ei ole tai se on vanha",
+        "j": "Muutoksellani ei ollut vaikutusta tai se hylättiin",
+        "k": "Mitään ei tapahdu uudelleenkäynnistyksen jälkeen"
       }
     }
   },
@@ -3904,6 +4054,24 @@
         "scope": {
           "name": "Laajuus",
           "description": "Asetukset, opitut arvot tai molemmat."
+        }
+      }
+    },
+    "troubleshoot": {
+      "name": "Vianetsintä",
+      "description": "Vastaa, miksi talo on kylmä tai kallis tai pumppu seisoo. Vain lukee: ei uudelleenlaskentaa eikä mitään lähetetä pumpulle. Entiteettitunnukset ja pumpun vikateksti näytetään vain ylläpitäjille.",
+      "fields": {
+        "entry_id": {
+          "name": "Kokoonpanomerkintä",
+          "description": "Rajaa yhteen merkintään. Jätä tyhjäksi kaikille lämpöpumpuille."
+        },
+        "symptom": {
+          "name": "Oire",
+          "description": "Mikä ei ole odotetun kaltaista."
+        },
+        "language": {
+          "name": "Kieli",
+          "description": "Vastauksen kieli. Tyhjä: Home Assistantin kieli."
         }
       }
     }

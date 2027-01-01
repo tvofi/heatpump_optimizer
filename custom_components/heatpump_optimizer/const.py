@@ -768,6 +768,7 @@ SERVICE_CLEAR_MANUAL_PLAN: Final = "clear_manual_plan"
 SERVICE_RESTORE_SNAPSHOT: Final = "restore_learned_snapshot"
 #: T6 #52 — attribute the last settled interval's temperature residual.
 SERVICE_DIAGNOSE_INTERVAL: Final = "diagnose_interval"
+SERVICE_TROUBLESHOOT: Final = "troubleshoot"
 #: #1939 — start, stop or read an entry's debug collection.
 SERVICE_DEBUG_COLLECT: Final = "debug_collect"
 #: R10-HOTFIX-LEARNER-INPUTS — the heat-loss learners back to the configuration.

@@ -34,11 +34,13 @@ from . import away as away_mode
 from . import boost
 from . import comfort_band
 from . import debugger
+from . import help_page
 from . import mixing_valve
 from . import quiet_windows, room_source
 from . import setup_slots
 from . import topology, valve_store
 from .currency import MAX_MONEY_SCALE
+from .help_checks import SYMPTOMS
 from .drift import utc_shift
 from .const import (
     DOMAIN,
@@ -73,6 +75,7 @@ from .const import (
     SERVICE_CLEAR_MANUAL_PLAN,
     SERVICE_DEBUG_COLLECT,
     SERVICE_DIAGNOSE_INTERVAL,
+    SERVICE_TROUBLESHOOT,
     SERVICE_FACTORY_RESET,
     SERVICE_RESET_HEAT_LOSS,
     SERVICE_RESTORE_SNAPSHOT,
@@ -347,6 +350,13 @@ SERVICE_SCHEMA_FACTORY_RESET = vol.Schema(
 )
 
 SERVICE_SCHEMA_DIAGNOSE_INTERVAL = _entry_id_schema()
+SERVICE_SCHEMA_TROUBLESHOOT = vol.Schema(
+    {
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("symptom", default="a"): vol.In([s.lower() for s in SYMPTOMS]),
+        vol.Optional("language"): cv.string,
+    }
+)
 
 SERVICE_SCHEMA_DEBUG_COLLECT = vol.Schema(
     {
@@ -1460,6 +1470,21 @@ async def handle_diagnose_interval(hass: HomeAssistant, call: ServiceCall) -> di
     return {"diagnosis": reports}
 
 
+async def handle_troubleshoot(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
+    """The help page for one symptom. Reads only, so every signed-in member may call it;
+    the entity ids and the pump's fault text go to an administrator alone.
+    """
+    user_id = getattr(call.context, "user_id", None)
+    user = await hass.auth.async_get_user(user_id) if user_id else None
+    language = call.data.get("language") or hass.config.language
+    return {"help": {
+        entry_id: await help_page.troubleshoot(
+            coord, call.data.get("symptom", "a"), language, help_page.is_admin(user)
+        )
+        for entry_id, coord in _manual_targets(hass, call.data.get("entry_id"))
+    }}
+
+
 async def handle_debug_collect(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Start, stop or read each targeted entry's debug collection (#1939)."""
     data = dict(call.data)
@@ -1482,7 +1507,7 @@ def async_register_services(hass: HomeAssistant) -> None:
     ``Unauthorized`` before the handler runs; a call with no user runs.
     The helper passes ``supports_response`` through and returns the handler's
     response from Home Assistant 2025.6.0, the floor ``hacs.json`` declares.
-    Operational controls (mode, away, boost, a manual plan) and the other
+    Operational controls (mode, away, boost, a manual plan), the help page and the other
     read-only actions stay open to every user, as the entities they mirror are.
     """
     hass.services.async_register(
@@ -1508,6 +1533,13 @@ def async_register_services(hass: HomeAssistant) -> None:
         SERVICE_SET_BOOST,
         partial(handle_set_boost, hass),
         schema=SERVICE_SCHEMA_SET_BOOST,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_TROUBLESHOOT,
+        partial(handle_troubleshoot, hass),
+        schema=SERVICE_SCHEMA_TROUBLESHOOT,
+        supports_response=SupportsResponse.ONLY,
     )
     async_register_admin_service(
         hass,
