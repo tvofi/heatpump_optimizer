@@ -99,9 +99,10 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 
 from . import entry_tasks
 from .const import DOMAIN, MODE_OFF, finite_float
-from .inputs import delivers_to, reads_on, switch_reads
+from .inputs import reads_on, switch_reads
 from .log_latch import log_held
 from .store import QuarantiningStore, load_mapping, save_held
+from .write_record import by_person, delivers_to
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -139,7 +140,7 @@ class Restorer:
     an earlier release armed with no baseline restores; that entry is kept
     too, never replaced by a reading. None restores nothing there. ``is_entity``: True when
     the target is an HA entity (services skip it while unavailable per
-    :func:`inputs.delivers_to`, so it stays armed); False for MQTT topics.
+    :func:`write_record.delivers_to`, so it stays armed); False for MQTT topics.
     ``switch``: an on/off target whose ``neutral`` is on. Only an off the optimizer
     wrote is restored: one found off is not armed, and a hold ends when it comes on or
     when the change to off is a signed-in person's (:func:`_watch_hold`).
@@ -557,7 +558,8 @@ async def _land(
         if (restorer is None or restorer.is_entity) and not delivers_to(hass.states.get(entity_id)):
             sent, err = False, "the entity is unavailable, so Home Assistant would drop the call"
         else:
-            sent = await write(hass, entity_id, value) is not False or not refusable
+            answer = await write(hass, entity_id, value)
+            sent = answer is None or bool(answer) or not refusable
     except Exception as exc:  # noqa: BLE001 - a restore never raises into off or unload
         sent, err = False, exc
     if log_held(entry, f"off_restore_{key}", not sent,
@@ -615,12 +617,6 @@ def _reads_off(hass: HomeAssistant, restorer: Restorer) -> bool:
     return restorer.switch and switch_reads(hass, restorer.entity_id) is False
 
 
-def _named(state: Any) -> bool:
-    """Whether a signed-in person's call made this state write: the optimizer's own calls name no user."""
-    context = getattr(state, "context", None)
-    return context is not None and context.user_id is not None
-
-
 def _watch_hold(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, entity_id: str,
 ) -> Callable[[], None]:
@@ -645,7 +641,7 @@ def _watch_hold(
         if now:  # from off only: just after the off write a slow device still reads on
             over = before is False
         else:  # a call the switch had already answered while on is not the one that turned it off
-            over = before is True and _named(new) and new.context != getattr(old, "context", None)
+            over = before is True and by_person(new) and new.context != getattr(old, "context", None)
         if over:
             entry.async_create_task(hass, async_disarm(hass, entry, key))  # not the run's tasks: they end at its unload
 

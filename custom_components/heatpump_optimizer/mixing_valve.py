@@ -21,8 +21,10 @@ produced a plan byte-identical to one that could not store at all.
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
+
+from .write_record import Sent, Standing
 
 if TYPE_CHECKING:
     from .inputs import SetpointGrid
@@ -223,36 +225,47 @@ class ValveTarget:
 
     #: A target closer than this to the last write is not written again, K.
     epsilon_k: float
-    commanded_c: float | None = None
     problem: str | None = None
+    standing: Standing = field(default_factory=Standing)
+
+    @property
+    def commanded_c(self) -> float | None:
+        return self.standing.written
 
     async def command(
         self, target_c: float, arm: Callable[[], Awaitable[bool]],
         send: Callable[[float], Awaitable[str | None]], grid: SetpointGrid | None = None,
-    ) -> bool:
-        """Dedupe against the last write, arm, send, record; True when a write was attempted.
+        state: Any = None, reading_c: float | None = None, now: float = 0.0,
+    ) -> Sent:
+        """Dedupe against the last write, arm, send, record.
 
         On ``grid``, the entity's step and range, before the dedup, so the record is the
         value sent (D16-s1-02); down, as the target caps what the valve delivers.
-        Skipped when ``target_c`` moved by less than ``epsilon_k``
-        (flash wear on every cycle) or when
+        Held when ``target_c`` moved by less than ``epsilon_k``
+        (flash wear on every cycle), unless the entity (``state``, read as
+        ``reading_c``) lost the last write (:meth:`.Standing.resend`), or when
         ``arm``, which arms the entity's restore, refuses. ``send`` answers
-        ``None`` when written, else why not, kept as ``problem``.
+        ``None`` when written, else why not, kept as ``problem``: owed.
         """
         if grid is not None:
             target_c = grid.bounded(target_c, rounding="down")
-        if self.commanded_c is not None and abs(target_c - self.commanded_c) < self.epsilon_k:
-            return False
+        half_step_k = self.epsilon_k if grid is None else max(self.epsilon_k, grid.half_step_k)
+        if self.commanded_c is not None and abs(target_c - self.commanded_c) < self.epsilon_k \
+                and not self.standing.resend(state, reading_c, half_step_k, now):
+            return Sent.HELD
         if not await arm():
-            return False
+            self.standing.unsent()
+            return Sent.HELD
         self.problem = await send(target_c)
-        if self.problem is None:
-            self.commanded_c = target_c
-        return True
+        if self.problem is not None:
+            self.standing.unsent()
+            return Sent.OWED
+        self.standing.note(target_c, now)
+        return Sent.LANDED
 
     def handed_back(self) -> None:
         """A restore wrote the entity's baseline: no target stands."""
-        self.commanded_c = None
+        self.standing = Standing()
 
 
 def can_schedule_store(params: Any) -> bool:

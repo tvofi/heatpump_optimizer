@@ -120,6 +120,9 @@ class FeedbackRun:
     #: the record it replaced: the bracket ``hold`` reads a clamp cut in.
     sent_c: float | None = None
     prev_c: float | None = None
+    #: The loop's target of this pass where it is to be sent whatever the tolerance, and today's target beside it.
+    due: float | None = None
+    base_c: float | None = None
     #: Where the controller cut a loop write: the target never passes it.
     cut_lo_c: float | None = None
     cut_hi_c: float | None = None
@@ -203,6 +206,8 @@ class ArbiterState:
     low_stop: datetime | None = None
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
+    #: The last supply write did not arrive; the step tick sends it again (D16-s2-02).
+    supply_owed: bool = False
     held_at: datetime | None = None  # the last instant (UTC) a write was held (:meth:`end_hold`); never persisted
     #: Where the interval the fabric learners last closed opened (``coordinator._learning_frozen``); never persisted.
     interval_from: datetime | None = None
@@ -229,6 +234,10 @@ class ArbiterState:
     #: still owes a write (:meth:`run_tail`).
     step_cut: datetime | None = None
     step_pending: bool = False
+    #: The places of the tail's writers that owe, and whether the run about to start is that step's again
+    #: (``pump_arbiter.run_writers``).
+    owing: set[int] = field(default_factory=set)
+    again: bool = False
     #: Held around one re-cut and its tail, by cycle and tick alike.
     tail_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     #: :data:`OWN_VALUE_SLOTS` slot -> its reading before the first write; persisted.
@@ -278,8 +287,8 @@ class ArbiterState:
         return self.misses[slot]
 
     def own_space_write(self) -> Any:
-        """The arbiter's own last space write, or ``None``: its record, else the one a loop move dropped to be sent
-        (``pump_arbiter._note_sent``), which ``dropped`` keeps across the run's end and an Off (:meth:`forget`)."""
+        """The arbiter's own last space write, or ``None``: its record, else the one a loop move replaced
+        (``pump_arbiter._loop_landed``), which ``dropped`` keeps across the run's end and an Off (:meth:`forget`)."""
         record = self.written.get("space_setpoint")
         return record[0] if record is not None else self.dropped.get("space_setpoint")
 

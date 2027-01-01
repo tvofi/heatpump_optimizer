@@ -80,6 +80,7 @@ from .boost import CHANNEL_DHW, CHANNEL_SPACE
 from .const import MODE_OFF, SOLVING_MODES
 from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
+from .log_latch import log_held
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
 from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ROW, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
                            step_supply, supply_on, supply_switch)
@@ -289,8 +290,8 @@ async def return_heating(entry: HeatPumpOptimizerConfigEntry, held: ArbiterState
 
     async def return_to_heat() -> bool:
         held.cooling_returned = now
-        _LOGGER.warning("Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s",
-                        live.label, key)
+        log_held(inp.hass, f"cooling_return:{inp.entry_id}", True,
+                 "Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s", live.label, key)
         return await pump_mode.write_mode(inp.hass, entity, key)
     return await off_restore.guarded(inp.hass, entry, ROW, return_to_heat)  # the row's own mode slot
 
@@ -300,3 +301,4 @@ def _end_return(held: ArbiterState, inp: ArbiterInputs) -> None:
     if held.return_unheld:
         issues.clear_issue(inp.hass, ISSUE_RETURN, inp.entry_id)
     held.cooling_returned, held.return_unheld = None, False
+    log_held(inp.hass, f"cooling_return:{inp.entry_id}", False)

@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 
 from homeassistant.components.repairs import ConfirmRepairFlow, RepairsFlow
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import selector
 
 from . import scenario_offer
@@ -69,8 +70,8 @@ class DhwSetpointRepairFlow(RepairsFlow):
         # ``value`` is the target in the entity's own unit (#1513); a notice
         # raised before it existed carries only the degC ``target``.
         value = data.get("value", target)
-        if entity_id and value is not None:
-            await write_setpoint(self.hass, str(entity_id), float(value))
+        if entity_id and value is not None and not await write_setpoint(self.hass, str(entity_id), float(value)):
+            raise HomeAssistantError(f"{entity_id} could not take {value}: it is unavailable or its range leaves no such step")
         clear_issue(self.hass, ISSUE_DHW)
         return self.async_create_entry(data={})
 

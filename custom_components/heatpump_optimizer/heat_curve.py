@@ -49,8 +49,8 @@ from __future__ import annotations
 import json
 import logging
 import math
-import time
 from collections import deque
+import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -67,8 +67,10 @@ from .const import (
 from .drift import stored_instant, utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .payload import CurrentAction, Ecl110Payload
-from .inputs import NumberReading, number_reading, setpoint_step, write_setpoint
+from .inputs import NumberReading, number_reading, on_entity_grid, setpoint_step, write_setpoint
 from .log_latch import log_held
+from .write_door import send
+from .write_record import HELD_GRACE_S, NOT_HELD_RETRY_S, Sent, Standing
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -87,31 +89,17 @@ _DELTA_PER_K = {
     "K": 1.0, "°C": 1.0, "C": 1.0, "degC": 1.0, "": 1.0,
     "°F": 1.8, "F": 1.8, "degF": 1.8,
 }
-#: W2's grace. Not the pump arbiter's ``ECHO_GRACE_S`` (20 s, the Tuya fork's
-#: 8 s sent-value window): an offset number is read back by its integration's
-#: own poll, Home Assistant's default 30 s scan for a polled entity, so two
-#: polls and margin. The arm runs once per publish, minutes apart, so the
-#: grace only decides a publish that follows another within it (a mode change
-#: right after a cycle).
-HELD_GRACE_S = 90.0
-#: W3's release: retry a refused target after 6 h (at most 4/day; dwell and budget still apply).
-NOT_HELD_RETRY_S = 6 * 3600.0
 _DAY_S = 86400.0
 
 
 @dataclass
-class HeatCurveState:
-    """Per config entry, the entity arm's record (``pump_arbiter.state_for``'s shape)."""
+class HeatCurveState(Standing):
+    """Per config entry, the entity arm's record: ``written`` in the entity's unit, stamps monotonic."""
 
-    #: The last value written, in the entity's unit, and its monotonic stamp.
-    written: float | None = None
-    written_at: float = 0.0
-    #: Consecutive misses of ``written`` after the grace.
-    misses: int = 0
     #: Monotonic stamps of the writes in the last 24 h (W4).
     writes: deque[float] = field(default_factory=deque)
     #: Set when either kind's due write did not go out: the restore's arm refused it, the entity
-    #: stopped reading, or the call raised. :func:`publish` clears it.
+    #: is away or stopped reading, or the call raised. :func:`publish` clears it.
     send_failed: bool = False
     #: When the modelled lag was last advanced (:func:`lag_hours`).
     lag_at: datetime | None = None
@@ -279,51 +267,21 @@ async def publish_ecl110_topics(
     configured topic took its publish. ``still`` is asked before each send:
     False once the step this displace belongs to has ended.
     """
-    sent = still()
+    async def publish_one(topic: str, body: str, key: str, text: str) -> bool:
+        return bool(await send(hass, "mqtt", "publish", {"topic": topic, "payload": body, "qos": int(qos), "retain": bool(retain)},
+                               owner=hass, key=f"{key}:{topic}", text=text, trace=True))
 
+    sent = still()
     # Preferred path: write plain numeric payload directly to /set topic.
     if set_topic and sent:
-        try:
-            await hass.services.async_call(
-                "mqtt",
-                "publish",
-                {
-                    "topic": set_topic,
-                    "payload": str(displace_int),
-                    "qos": int(qos),
-                    "retain": bool(retain),
-                },
-                blocking=True,
-            )
-        except Exception as err:
-            sent = False
-            log_held(hass, f"ecl110_set_topic:{set_topic}", True,
-                     "Error publishing ECL110 direct displace MQTT command: %s", err, exc_info=err)
-        else:
-            log_held(hass, f"ecl110_set_topic:{set_topic}", False)
-
+        sent = await publish_one(set_topic, str(displace_int), "ecl110_set_topic",
+                                 "Error publishing ECL110 direct displace MQTT command: %s")
     # Backward compatibility path: optional legacy JSON command topic.
     if not still():
         return False
     if command_topic:
-        try:
-            await hass.services.async_call(
-                "mqtt",
-                "publish",
-                {
-                    "topic": command_topic,
-                    "payload": json.dumps(legacy_payload),
-                    "qos": int(qos),
-                    "retain": bool(retain),
-                },
-                blocking=True,
-            )
-        except Exception as err:
-            sent = False
-            log_held(hass, f"ecl110_legacy_topic:{command_topic}", True,
-                     "Error publishing ECL110 legacy MQTT command: %s", err, exc_info=err)
-        else:
-            log_held(hass, f"ecl110_legacy_topic:{command_topic}", False)
+        sent = await publish_one(command_topic, json.dumps(legacy_payload), "ecl110_legacy_topic",
+                                 "Error publishing ECL110 legacy MQTT command: %s") and sent
     return sent
 
 
@@ -337,7 +295,7 @@ async def publish(
     mode_off: bool = False,
     released: bool = False,
     still: Callable[[], bool] = lambda: True,
-) -> bool:
+) -> Sent:
     """Fan one displace out: the MQTT arms first, then the entity arm.
 
     ``entry`` keys the arm's record and its latches, so the coordinator
@@ -345,20 +303,23 @@ async def publish(
     off restore before it writes. Nothing is sent while the pump's fault
     alarm holds (:mod:`fault_hold`): this is every displace's one sink, so the
     cycle, the step tick, the peak guard's engage and its release are all
-    suspended. False when unconfigured, held back, or a due write did not go
-    out (#4406, #4589, #4744), so the caller records no send and retries at the next boundary.
+    suspended. ``HELD`` when unconfigured, held back, or a restore of the topics
+    is in flight (D16-s3-78). ``OWED`` when a due write did not go
+    out (#4406, #4589, #4744): the caller records no send and the next tick
+    sends it again. Where the topics took theirs and only the entity did not,
+    ``HELD``: a retry each minute would publish to the topics each minute.
     """
     if not commanded(config) or (
         mode_off and not config.ecl110_displace_set_topic and not config.ecl110_command_topic
     ):
-        return False
+        return Sent.HELD
     if fault_hold.holding(entry, hass, config, off=mode_off, released=released):
-        return False
+        return Sent.HELD
+    topics = bool(config.ecl110_displace_set_topic or config.ecl110_command_topic)
     async with off_restore.writing(hass, entry, MQTT_CONSUMER):  # armed and sent before any restore of it
-        if not await off_restore.may_write(hass, entry):
-            return False
-        await off_restore.async_arm(hass, entry, config, MQTT_CONSUMER)  # no topic: no restorer, a no-op
-        sent = await publish_ecl110_topics(
+        if not await (off_restore.async_arm(hass, entry, config, MQTT_CONSUMER) if topics else off_restore.may_write(hass, entry)):
+            return Sent.HELD
+        landed = await publish_ecl110_topics(
             hass,
             config.ecl110_displace_set_topic,
             config.ecl110_command_topic,
@@ -373,8 +334,9 @@ async def publish(
         await (write_persistent if persistent else write_displace)(hass, entry, config, displace_int, still)
         held = state_for(entry)
         failed, held.send_failed = held.send_failed, False
-        sent = sent and not failed
-    return sent
+        if failed:
+            return Sent.HELD if topics and landed else Sent.OWED
+    return Sent.LANDED if landed else Sent.OWED
 
 
 def range_excludes_zero(reading: NumberReading) -> bool:
@@ -418,12 +380,7 @@ def _decide(held: HeatCurveState, target: float, reading: float | None, half_ste
     if held.written is None or abs(held.written - target) > half_step:
         held.misses = 0
         return True  # a new target
-    if now - held.written_at < HELD_GRACE_S:
-        return False  # W2: a differing reading proves nothing yet
-    if held.misses >= 2:  # W3 latched: sent again once the retry is due
-        return now - held.written_at >= NOT_HELD_RETRY_S
-    held.misses += 1
-    return held.misses < 2  # W3 on the second miss
+    return held.lost(reading, half_step, now)  # W2, W3
 
 
 def write_cap_per_day(config: Any) -> int:
@@ -446,11 +403,14 @@ async def write_displace(
     why: str | None = f"is a {domain}, not a number"
     saturated = False
     if domain in DOMAINS:
-        target, why, saturated = offset_target(reading, float(displace_int), float(config.heat_curve_offset_band_k))
+        target, why, saturated = offset_target(reading, float(displace_int), band_k := float(config.heat_curve_offset_band_k))
     if target is None or reading is None:
         log_held(entry, "heat_curve_entity", True, "Heat-curve entity %s %s: not written", entity_id, why)
+        state_for(entry).send_failed = reading is None or reading.value is None
         return False
     log_held(entry, "heat_curve_entity", False)
+    limit = band_k * _DELTA_PER_K[reading.unit]
+    target = on_entity_grid(hass, entity_id, target, (-limit, limit))  # the record is the value sent (D16-s1-76)
     log_held(entry, "heat_curve_saturated", saturated,
              "Heat-curve entity %s range narrower than the displace %s K: sending %s",
              entity_id, displace_int, target)
@@ -480,17 +440,22 @@ async def write_displace(
     return True
 
 
+def _reads(hass: Any, entity_id: str) -> bool:
+    return getattr(number_reading(hass, entity_id), "value", None) is not None
+
+
 async def _send(hass: Any, entry: HeatPumpOptimizerConfigEntry, entity_id: str, target: float) -> bool:
     """The one service call of either kind's arm; a failure latched, never raised.
 
-    Read again here: Home Assistant drops a call to an entity that stopped
-    reading while the caller's restore was being saved, and raises nothing.
+    Read again here: the entity may have stopped reading while the caller's
+    restore was being saved.
     """
     held = state_for(entry)
     try:
-        if (reading := number_reading(hass, entity_id)) is None or reading.value is None:
+        if not _reads(hass, entity_id):
             raise RuntimeError("the entity stopped reading before the call")
-        await write_setpoint(hass, entity_id, target)
+        if not await write_setpoint(hass, entity_id, target):
+            raise RuntimeError("the entity takes no value on its step in its range")
     except Exception as err:  # noqa: BLE001 - the entity never breaks a cycle
         held.send_failed = True
         log_held(entry, "heat_curve_write", True, "Heat-curve entity %s write failed: %s", entity_id, err)
@@ -602,6 +567,7 @@ async def write_persistent(
     per_k, why = _persistent_refusal(entity_id, reading)
     if log_held(entry, "heat_curve_entity", per_k is None, "Heat-curve entity %s %s: not written", entity_id, why) \
             or per_k is None or reading is None or reading.value is None:
+        state_for(entry).send_failed = reading is None or reading.value is None
         return False
     armed = await off_restore.async_armed_entry(hass, entry, CONSUMER)
     if armed is not None and armed["entity_id"] != entity_id:
@@ -625,8 +591,10 @@ async def write_persistent(
         _LOGGER.info("Heat-curve entity %s was set to %s by hand: its baseline is now %s",
                      entity_id, reading.value, baseline)
         state["written"] = reading.value
-    target, saturated = persistent_target(
-        baseline, float(displace_int), float(config.heat_curve_persistent_band_k), reading, per_k, step)
+    band_k = float(config.heat_curve_persistent_band_k)
+    target, saturated = persistent_target(baseline, float(displace_int), band_k, reading, per_k, step)
+    # The record is the value sent, and the step takes it no further than the band (D16-s1-76).
+    target = on_entity_grid(hass, entity_id, target, (baseline - band_k * per_k, baseline + band_k * per_k))
     log_held(entry, "heat_curve_saturated", saturated,
              "Heat-curve entity %s range narrower than the displace %s K: sending %s",
              entity_id, displace_int, target)
@@ -666,17 +634,17 @@ async def _write_persistent_target(
         return False
     async with off_restore.writing(hass, entry, CONSUMER):  # armed and sent before any restore of it
         if not await off_restore.async_arm(hass, entry, config, CONSUMER) \
-                or (after := number_reading(hass, entity_id)) is None or after.value is None:
+                or not _reads(hass, entity_id):
             state_for(entry).send_failed = True
             return False  # refused, or gone while the arm saved: nothing recorded, no dwell or day's write spent
         prior = dict(state)
         _record_write(state, target, now, reading)
         state["misses"] = int(retry)
-        if not await _saved_ahead(hass, entry, state, prior, still):
+        if not await _saved_ahead(hass, entry, state, prior, lambda: still() and _reads(hass, entity_id)):
             return False
         if await _send(hass, entry, entity_id, target):
             return True
-        state["misses"] = prior.get("misses", 0)  # raised call never reached entity: no miss, dwell/count kept
+        state["misses"] = prior.get("misses", 0)  # a raised call is no miss of the entity's; it may have arrived: dwell/count kept
         await off_restore.async_save_state(hass, entry)
         return False
 
@@ -684,7 +652,8 @@ async def _write_persistent_target(
 async def _saved_ahead(
     hass: Any, entry: HeatPumpOptimizerConfigEntry, state: dict[str, Any], prior: dict[str, Any], still: Callable[[], bool]
 ) -> bool:
-    """Save the record written ahead of its send; False, with ``prior`` put back, once the step ended meanwhile."""
+    """Save the record written ahead of its send; False, with ``prior`` put back, where nothing is
+    sent after all: the step ended or the entity stopped reading meanwhile (D16-s1-77)."""
     await off_restore.async_save_state(hass, entry)
     if not (running := still()):
         state.clear()

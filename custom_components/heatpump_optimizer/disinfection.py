@@ -71,7 +71,7 @@ from .payload import DisinfectionView
 
 _LOGGER = logging.getLogger(__name__)
 
-#: ``hass.services.async_call``: (domain, service, data, blocking=...).
+#: ``write_door.call`` on the entry's ``hass``: (domain, service, data).
 ServiceCall = Callable[..., Awaitable[Any]]
 #: An entity's current state text, or None when it has no state at all.
 ReadState = Callable[[str], "str | None"]
@@ -294,9 +294,7 @@ class DisinfectionSwitch:
             return False
         try:
             async with asyncio.timeout(WRITE_TIMEOUT_S):
-                await self._service(
-                    "homeassistant", service, {"entity_id": entity_id}, blocking=True
-                )
+                await self._service("homeassistant", service, {"entity_id": entity_id})
         except Exception as err:  # noqa: BLE001 - a switch must never kill the cycle
             self.failed = True
             self.failed_entity = entity_id
