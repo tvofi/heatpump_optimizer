@@ -1144,18 +1144,17 @@ R.check(
     f"hold {_hy_hold}; at the lift {_hy_top}; capped {_hy_cap}",
 )
 
-# A tank under the return with a 1 kW source: the store would take 2.909 kW
-# and the source give 4.909. Clipped to 1 kW, the emitters would go negative.
-# So they get nothing, and the store takes the source's 1 kW. A tank above the
+# A tank under the return with a 1 kW source: uncapped, the store would take
+# 2.909 kW and the source give 4.909. Clipped to 1 kW, the emitters get that
+# 1 kW and the store nothing (#5254). A tank above the
 # lift draws 2 kW from the store, which a 0.5 kW energy bound scales down.
 _hy_floor = _hy_lift(35.0, 24.0, 26.0, 5.0, 15.0, 2.0, cap=1.0)
 (_hy_bst,), (_hy_bsrc,) = _hy_vs.series_lift(
     [(2.0, 24.0)], 35.0, 40.0, lambda d: np.minimum(d, 0.5),
     _hy_vs.SourceStep(_hy_math.inf, None, 5.0), 15.0)
 R.check(
-    "hybrid source: a capacity clip never sends the emitters below zero (the store then takes "
-    "only the source's heat), and the tank's energy bound caps the store's draw",
-    _hy_floor == (-1.0, 1.0) and (float(_hy_bst), float(_hy_bsrc)) == (0.5, 0.0),
+    "hybrid source: a clipped source serves the emitters before the store, and the tank's energy bound caps the store's draw",
+    _hy_floor == (0.0, 1.0) and (float(_hy_bst), float(_hy_bsrc)) == (0.5, 0.0),
     f"floor {_hy_floor}; bound {float(_hy_bst)}, {float(_hy_bsrc)}",
 )
 
@@ -16940,5 +16939,91 @@ HeatPumpOptimizer(_gwy_cap_m, OptimizationConfig(horizon_hours=12, time_step_min
     precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
 R.check("an outlet-capped store does not spin the greedy planner on a physically unreachable 0.1 K gap",
         _gwy_steps[0] < 3000, f"steps={_gwy_steps[0]}")
+
+# ---------------------------------------------------------------------------
+# One step kernel (R13-SEAM-STEP-KERNEL): what the step, its batch twin and the
+# steady house agree on, and what a second source may not cost the rooms.
+# ---------------------------------------------------------------------------
+from heatpump_optimizer import zone_physics as _sk_zp  # noqa: E402
+
+
+def _sk_house(config: dict, **sets: object) -> ThermalModel:
+    return ThermalModel(replace(ThermalParameters.from_config(config), **sets))
+
+
+def _sk_walks(model: ThermalModel) -> dict[str, tuple[list[float], list[float]]]:
+    """Each temperature along 24 steps: stepped one by one, and the batch's first row."""
+    rng = np.random.default_rng(5114)
+    power, out, sun = rng.uniform(0.0, 4.0, 24), rng.uniform(-10.0, 5.0, 24), rng.uniform(0.0, 300.0, 24)
+    state = start = ThermalState(room_temperature=20.3, slab_temperature=23.7, buffer_tank_temperature=34.1, outdoor_temperature=-3.0)
+    got = []
+    for p_kw, t_out, w in zip(power.tolist(), out.tolist(), sun.tolist()):
+        state = model.simulate_step(state, p_kw, t_out, solar_radiation=w, dt_hours=0.25)
+        got.append((state.room_temperature, state.slab_temperature, state.buffer_tank_temperature))
+    run = model.simulate_trajectory_batch(start, power[None], _hm_tm.WeatherSeries(outdoor_temps=out, solar_radiation=sun), dt_hours=0.25)
+    return {name: (list(track), run[name][0, 1:].tolist()) for name, track in zip(("room", "slab", "buffer"), zip(*got))}
+
+
+_sk_parity = {
+    (mode, slab): sum(a != b for one, two in _sk_walks(_sk_house(
+        {"mixing_valve_mode": mode}, slab_thermal_mass=slab, two_zone_enabled=False)).values() for a, b in zip(one, two, strict=True))
+    for mode in ("none", "manual") for slab in (5.0, 7.3)}
+R.check("a one-zone house stepped ends on the floats of the same schedule run whole, with a valve and without (#5114)",
+        set(_sk_parity.values()) == {0}, repr(_sk_parity))
+
+# A floor and radiators in one zone: the radiators heat the air, which is light, so their part of
+# the heat overruns in a long step what the slab's mass alone would let pass.
+_sk_two = _sk_house({"mixing_valve_mode": "none", "zone_emitters": {"house": [{"kind": "floor"}, {"kind": "radiators"}]}},
+                    two_zone_enabled=False, room_thermal_mass=0.2, slab_thermal_mass=30.0)
+_sk_lim = _hm_vs.direct_limits(_sk_two.params, 2.0)
+_sk_cold = ThermalState(room_temperature=50.0, slab_temperature=50.0, outdoor_temperature=0.0)
+_sk_kw = 1.02 * float(_hm_vs.zone_circuits(_sk_two.params).masses.min()) / 2.0 / 0.5 * (_sk_lim.ceiling_c - 50.0) / _sk_two.compute_cop(0.0)
+_sk_refused = []
+for _sk_given in (None, _sk_lim._replace(sure=0.0)):
+    _sk_two.simulate_step(_sk_cold, _sk_kw, 0.0, dt_hours=2.0, limits=_sk_given)
+    _sk_refused.append(_sk_two._step_buffer_refused)
+R.check("the skipped ceiling law is certified by circuit: radiators beside a floor are refused what the law asked at every step refuses",
+        _sk_refused[0] == _sk_refused[1] > 0.0, repr((_sk_refused, _sk_lim)))
+
+with mock.patch.object(_sk_zp, "direct_limits", side_effect=_hm_vs.direct_limits) as _sk_asked:
+    _sk_counts = []
+    for _sk_mode in ("manual", "none"):
+        _sk_house({"mixing_valve_mode": _sk_mode}).simulate_step(ThermalState(), 1.0, 0.0)
+        _sk_counts.append(_sk_asked.call_count)
+R.check("a valved step takes no limits of the direct circuits, an unvalved one takes them once (#5454)", _sk_counts == [0, 1], repr(_sk_counts))
+
+# The rooms of a house with a second source get at least what they would without it, whatever its
+# capacity, the tank or the emitters; and more capacity never gives them less (#5254).
+_sk_rng, _sk_bad, _sk_lifted = np.random.default_rng(5254), [], 0
+_sk_plants = [
+    _sk_house({"mixing_valve_mode": "manual", "zone_emitters": {"house": [{"kind": kind} for kind in kinds]},
+               "lower_floor_emitter": "floor" if "floor" in kinds else "radiators"}, two_zone_enabled=False, buffer_tank_volume=litres)
+    for kinds in (("floor",), ("radiators",), ("floor", "radiators")) for litres in (35.0, 300.0)
+] + [_sk_house({"mixing_valve_mode": "manual", "two_zone_mode": "on"}, two_zone_enabled=True, buffer_tank_volume=litres) for litres in (35.0, 300.0)]
+for _sk_m in _sk_plants:
+    for _ in range(40):
+        _sk_t, _sk_s = _sk_rng.uniform(17.0, 23.0), _sk_rng.uniform(18.0, 30.0)
+        _sk_state = ThermalState(room_temperature=_sk_t, upper_floor_temperature=_sk_t, lower_floor_temperature=_sk_t - 0.5, slab_temperature=_sk_s,
+                                 buffer_tank_temperature=float(_sk_rng.uniform(18.0, 50.0)))
+        _sk_out, _sk_pump = float(_sk_rng.uniform(-15.0, 5.0)), float(_sk_rng.uniform(0.0, 3.0)) * (_sk_rng.random() < 0.5)
+        _sk_hold, _sk_row = (None, 45.0)[int(_sk_rng.integers(2))], []
+        for _sk_cap in (None, 0.05, 0.5, 2.0, 5.0, 12.0):
+            _sk_m.simulate_step(_sk_state, _sk_pump, _sk_out, dt_hours=0.25, source=_sk_cap and _hm_vs.SourceStep(_sk_cap, _sk_hold, 5.0))
+            _sk_row.append((_sk_m._step_emitter_kwh / 0.25, _sk_m._step_source_kw))
+        _sk_lifted += _sk_row[1][1] > 0.0
+        if any(kw < _sk_row[0][0] - 1e-9 for kw, _ in _sk_row):
+            _sk_bad.append((_sk_m.params.buffer_tank_volume, _sk_state.buffer_tank_temperature, _sk_hold, _sk_row))
+R.check("a capped second source never leaves the rooms less heat than no source, over houses, tanks and capacities (#5254)",
+        not _sk_bad and _sk_lifted > 200, f"{len(_sk_bad)} of 320 states worse, {_sk_lifted} lifted; first {_sk_bad[:1]}")
+_sk_caps = [_hy_lift(35.0, 24.0, 26.0, 5.0, 15.0, 2.0, cap=kw) for kw in (0.5, 2.0, 2.5, 4.0, 4.9091, _hy_math.inf)]
+R.check("under the return a source's first kilowatts go to the circuits, and only what it has beyond them warms the tank",
+        np.allclose([st + src for st, src in _sk_caps], [0.5, 2.0, 2.0, 2.0, 2.0, 2.0]) and np.allclose([st for st, _ in _sk_caps], [0.0, 0.0, -0.5, -2.0, -32 / 11, -32 / 11], atol=1e-4),
+        repr(_sk_caps))
+
+# What the joined tanks' flux promises is the flux's own: alone it stops where the two are even (#5159).
+_sk_even = [(b - q * 0.25 / 0.04, w + q * 0.25 / 0.58) for b, w, q in (
+    (b, w, _hm_vs.coupling_flux_kw(kw, b, w, 5.0, 0.9, (0.04, 0.58), 0.25)) for b in (30.0, 55.0) for w in (20.0, 29.0) for kw in (0.5, 4.0, 12.0))]
+R.check("the joining pipes' flux alone never takes the buffer below the wood tank",
+        all(b >= w - 1e-9 for b, w in _sk_even) and any(abs(b - w) < 1e-9 for b, w in _sk_even), repr(_sk_even))
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

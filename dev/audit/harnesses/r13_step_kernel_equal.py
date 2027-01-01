@@ -10,7 +10,7 @@ wood tank (separate and joined) and with hot water. Each runs, in both trees:
   batch  the same horizon as three schedules of simulate_trajectory_batch
   held   the experiment's steady house (sysid._held_equilibrium) at three readings
   top    the valve's steady house (valve_top_equilibrium, _settled_groups) at four levels
-  lifted the walk with a second source of 1 kW and one without a limit (single tank behind a valve)
+  capped, uncapped  the walk with a second source of 1 kW, and one without a limit (single tank behind a valve)
   plan   a solved plan of 8 quarters with hot water (the hot-water houses)
 
 RESULT moved_<part>: houses with any float that differs, by its hex. 0 wanted of a pure refactor.
@@ -36,7 +36,7 @@ for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
     os.environ.setdefault(_name, "1")
 
 HERE = Path(__file__).resolve()
-PARTS = ("step", "batch", "held", "top", "lifted", "plan")
+PARTS = ("step", "batch", "held", "top", "capped", "uncapped", "plan")
 N = 24
 
 
@@ -148,7 +148,7 @@ def measure(rows, nudge):
             + ([told(vs.valve_top_equilibrium(model, start, o, 3.0, 0.0, 120.0)) for o in (-15.0, -3.0, 9.0)] if valved else []),
         }
         if valved and not wood and not p.slab_fed_direct:
-            parts["lifted"] = [walk(vs.SourceStep(cap, None, 5.0)) for cap in (1.0, float("inf"))]
+            parts.update({key: walk(vs.SourceStep(cap, None, 5.0)) for key, cap in (("capped", 1.0), ("uncapped", float("inf")))})
         if p.dhw_enabled:
             steps = 8
             plan = om.HeatPumpOptimizer(model, om.OptimizationConfig()).optimize(inputs=solve_inputs(
@@ -187,7 +187,7 @@ def main():
     moved = {part: [name for name in after if before[name].get(part) != after[name].get(part)] for part in PARTS}
     for part, names in moved.items():
         for name in names:
-            print(f"MOVED {part:6s} {name}")
+            print(f"MOVED {part:8s} {name}")
     print(f"RESULT houses={len(after)} count")
     for part in PARTS:
         print(f"RESULT moved_{part}={len(moved[part])} of {sum(part in got for got in after.values())} count")

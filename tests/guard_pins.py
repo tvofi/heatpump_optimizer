@@ -16498,11 +16498,11 @@ def _r12_sd_batche_final3_pins() -> dict[str, bool]:
     src = SourceStep(capacity_kw=10.0, hold_temp_c=None, design_spread_k=5.0)
     # Circuit 1: tank=50 > flow=40 -> share=1.0 -> st=+2.0, src=0.0
     st_eq, _ = valve_store.series_lift([(np.array([2.0]), np.array([20.0]))], np.array([40.0]), np.array([50.0]), lambda d: d, src, 10.0)
-    # Two circuits summing to drawn=0.0 with tank=20 < return=30 -> share=-1.0
-    src_neg = SourceStep(capacity_kw=10.0, hold_temp_c=None, design_spread_k=5.0)
-    # Single tank_c=20, c1 q=-1 (st=+1), c2 q=+1 (st=-1) -> drawn=0.0 exact
+    # Two circuits summing to drawn=0.0 with tank=20 < return=30 -> share=-1.0, which a source without a limit keeps
+    src_neg = SourceStep(capacity_kw=float("inf"), hold_temp_c=None, design_spread_k=5.0)
+    # Single tank_c=20, c1 q=-2 (st=+2), c2 q=+2 (st=-2) -> drawn=0.0 exact
     st_neg, _ = valve_store.series_lift(
-        [(np.array([-1.0]), np.array([20.0])), (np.array([2.0]), np.array([20.0]))],
+        [(np.array([-2.0]), np.array([20.0])), (np.array([2.0]), np.array([20.0]))],
         np.array([40.0]), np.array([20.0]), lambda d: np.array([-1.0]), src_neg, 10.0,
     )
     vs_933_ok = float(st_eq[0][0]) == 2.0 and float(st_neg[0][0]) == -2.0 and float(st_neg[1][0]) == 2.0
