@@ -19876,6 +19876,18 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
     shut_slab = tuple(zg.ZoneGroupSpec(name, name, emitter_kind="slab", slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=kw) for name, kw in (("a", 0.5), ("b", 0.0)))
     with mock.patch.object(vs, "zone_conductances", return_value=[0.5, 0.5]):
         curve = vs._curve_circuits(replace(ThermalParameters(), zone_groups=shut_slab))
+    floors = {"two_zone_mode": "on", "zone_emitters": {"upper": [{"kind": "radiators"}], "lower": [{"kind": "floor"}]}}
+    still, behind = ThermalState(), ThermalModel(ThermalParameters.from_config({"mixing_valve_mode": "manual", **floors}))
+    direct = ThermalModel(ThermalParameters.from_config({"mixing_valve_mode": "none", **floors}))
+    lifted = ThermalModel(replace(ThermalParameters.from_config({"mixing_valve_mode": "manual", "zone_emitters": {"house": [{"kind": "floor"}]}}), two_zone_enabled=False))
+    air_c = [getattr(direct.simulate_step(still, 1.0, -5.0, wind_speed=wind, dt_hours=0.25), "room_temperature", math.nan) for wind in (0.0, 8.0)]
+    settled = vs._settled_groups(behind, still, (-6.0, 3.0, 0.0, 120.0), vs._valve_draw_circuits(behind, still, -6.0, 3.0, 0.0), 36.0)
+    asked = []
+    with mock.patch.object(vs, "nzone_valve_delivery", side_effect=vs.nzone_valve_delivery) as again:
+        for cap, room in ((500.0, 20.0), (math.inf, 20.0), (0.05, 90.0), (0.05, 20.0)):
+            begun = ThermalState(room_temperature=room, slab_temperature=room, buffer_tank_temperature=30.0)
+            after = lifted.simulate_step(begun, 0.0, -5.0, dt_hours=0.01, source=vs.SourceStep(cap, None, 5.0))
+            asked.append((again.call_count, after is not None))
     bare = zg.house_temperatures(zg.zone_arrays((zg.ZoneGroupSpec("air", "air"),)), np.array([20.0]), np.array([23.0]))
     alone = zg.house_temperatures(zg.zone_arrays((zg.ZoneGroupSpec("s", "s", emitter_kind="slab", slab_mass_kwh_per_k=7.3, slab_transfer_kw_per_k=0.5),)),
                                   np.array([20.0]), np.array([23.7]))
@@ -19894,6 +19906,10 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
         "valve_store._topped_up: to the circuits' sum without a source, where they are behind and it is more": (
             np.allclose(more, [[1.0, 1.0, 1.0], [1.5, 0.0, 0.0]])),
         "valve_store._curve_circuits: a slab that passes nothing is no part of the curve's series": [one[2] for one in curve] == [0.25, 0.5],
+        "zone_physics._unvalved_drive: wind alone, with no rain, cools a house": air_c[1] < air_c[0] - 1e-3,
+        "valve_store._nzone_steady: a house held at a tank level has a state": settled[0] is not None,
+        "valve_store.nzone_valve_delivery: the delivery without the source is worked out only where a capped source leaves the circuits behind": (
+            asked == [(0, True), (0, True), (0, True), (1, True)]),
         "zone_groups.house_temperatures: one zone's slab is its own to the bit, and none without a slab": bare[3] is None and alone[3] == 23.7,
     }
 

@@ -17015,14 +17015,6 @@ for _sk_m in _sk_plants:
             _sk_bad.append((_sk_m.params.buffer_tank_volume, _sk_state.buffer_tank_temperature, _sk_hold, _sk_row))
 R.check("a capped second source never leaves the rooms less heat than no source, over houses, tanks and capacities (#5254)",
         not _sk_bad and _sk_lifted > 200, f"{len(_sk_bad)} of 320 states worse, {_sk_lifted} lifted; first {_sk_bad[:1]}")
-with mock.patch.object(_hm_vs, "nzone_valve_delivery", side_effect=_hm_vs.nzone_valve_delivery) as _sk_asked:
-    _sk_counts = []
-    for _sk_cap, _sk_t in ((500.0, 20.0), (_hy_math.inf, 20.0), (0.05, 90.0), (0.05, 20.0)):
-        _sk_plants[1].simulate_step(ThermalState(room_temperature=_sk_t, slab_temperature=_sk_t, buffer_tank_temperature=30.0), 0.0, -5.0,
-                                    dt_hours=0.01, source=_hm_vs.SourceStep(_sk_cap, None, 5.0))
-        _sk_counts.append(_sk_asked.call_count)
-R.check("the delivery without the source is worked out only where a capped source leaves the circuits behind their curve",
-        _sk_counts == [0, 0, 0, 1], repr(_sk_counts))
 _sk_caps = [_hy_lift(35.0, 24.0, 26.0, 5.0, 15.0, 2.0, cap=kw) for kw in (0.5, 2.0, 2.5, 4.0, 4.9091, _hy_math.inf)]
 R.check("under the return a source's first kilowatts go to the circuits, and only what it has beyond them warms the tank",
         np.allclose([st + src for st, src in _sk_caps], [0.5, 2.0, 2.0, 2.0, 2.0, 2.0]) and np.allclose([st for st, _ in _sk_caps], [0.0, 0.0, -0.5, -2.0, -32 / 11, -32 / 11], atol=1e-4),
