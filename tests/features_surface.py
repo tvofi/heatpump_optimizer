@@ -16216,7 +16216,7 @@ from heatpump_optimizer import entry_config as _st_ec, grid_fee as _st_fee, hybr
 
 _st_home = {"grid_fee_mode": _st_fee.MODE_ENTITY, "grid_fee_entity": "sensor.fee", "hybrid_source_enabled": True, "hybrid_source_cost_entity": "sensor.cost",
             "hybrid_source_owns_dhw": True, "pv_enabled": True, "pv_forecast_entities": ["sensor.pv"], "external_heat_detection_enabled": True,
-            "external_heat_entity": "binary_sensor.fire", "scenario_savings_enabled": True, "scenario_source": "external", "scenario_entity": "sensor.other",
+            "external_heat_entity": "binary_sensor.fire", "indoor_humidity_entity": "sensor.damp", "mold_guard_enabled": True, "scenario_savings_enabled": True, "scenario_source": "external", "scenario_entity": "sensor.other",
             "comfort_weight": 9.0}
 
 
@@ -16243,6 +16243,22 @@ R.check("a mode kept for its sensor keeps the figures it does nothing without: t
 R.check("without an assigned sensor the same modes go back to their defaults, and so does a fee mode that reads none",
         not {*_st_home} & {*_st_bare} and "grid_fee_mode" not in _st_reset({"grid_fee_mode": "rules", "grid_fee_entity": "sensor.fee"}), str(_st_bare))
 R.check("undoing that reset gives the settings back as they were", {**_st_undone[0], **_st_undone[1]}.items() >= _st_home.items(), str(_st_undone))
+#: The entities read whatever the switches say: each read was looked up. A new one is sorted here or in ``READ_BY``.
+_ST_ALWAYS_READ = (
+    "away_presence buffer_room_temp buffer_tank_temp compressor_freq dhw_disinfection_switch dhw_hysteresis dhw_inlet "
+    "dhw_setpoint dhw_temp floor_return_temp flow_meter heat_curve_displace heat_pump_backup_heater "
+    "heat_pump_capacity_limited heat_pump_cop heat_pump_defrost heat_pump_dhw_booster heat_pump_duty heat_pump_energy "
+    "heat_pump_fault heat_pump_heat_energy heat_pump_mode heat_pump_online heat_pump_power heat_pump_return_temp "
+    "heat_pump_supply_temp heat_pump_switch heat_pump_thermal_power holiday_calendar house_flow_meter house_power "
+    "house_return_temp house_supply_temp indoor_temp lower_fan lower_floor_temp mixing_valve_target mixing_valve_write "
+    "outdoor_temp price room_source_a_flag room_source_a_power room_source_a_surface room_source_b_flag "
+    "room_source_b_power room_source_b_surface solar_radiation space_circulation_pump space_hysteresis space_setpoint "
+    "space_setpoint_high_limit space_setpoint_low_limit upper_fan valve_outlet_temp vvc_pump wood_tank_bottom "
+    "wood_tank_top"
+).split()
+_st_unsorted = {row.key.removesuffix("_entity") for row in _st_rng.OPTION_ROWS if (row.key or "").endswith("_entity") and row.key not in _st_rng.READ_BY}
+R.check("every entity of the form is known to be read always, or only while a mode is on", _st_unsorted == {*_ST_ALWAYS_READ},
+        str(sorted(_st_unsorted ^ {*_ST_ALWAYS_READ})))
 R.check("every mode a sensor waits for is a setting of the form, and the sensor one of its entity rows",
         {k for e, r in _st_rng.READ_BY.items() for k in (e, *r)} <= {row.key for row in _st_rng.OPTION_ROWS}, "")
 
