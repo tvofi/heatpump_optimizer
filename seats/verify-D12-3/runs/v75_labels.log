@@ -1,0 +1,6 @@
+RESULT complete=tuya_heat_pump incomplete=tuya_local missing_group=0: wrong=2 of 8 text='tuya_heat_pump, tuya_local'
+RESULT complete=tuya_heat_pump incomplete=tuya_local missing_group=1: wrong=2 of 8 text='tuya_heat_pump, tuya_local'
+RESULT complete=tuya_local incomplete=tuya_heat_pump missing_group=0: wrong=0 of 2 text='tuya_local'
+RESULT wrong_labels=4 of 18; roles resolved to the unmatched platform=0
+RESULT thread_factor=1.000
+RESULT load1=0.43

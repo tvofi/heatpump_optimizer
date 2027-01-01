@@ -1,0 +1,14 @@
+NULL_CONTROL {'same_cycle_tick': True, 'span_unseen': True, 'span_dhw_kwh': None, 'span_dhw_seen': False, 'space_kw': None, 'refusal': 'blended_duty', 'house': False, 'house_calls': 0}
+BASELINE {'same_cycle_tick': False, 'span_unseen': False, 'span_dhw_kwh': None, 'span_dhw_seen': False, 'space_kw': 2.0, 'refusal': None, 'house': True, 'house_calls': 1}
+PERTURBED {'same_cycle_tick': False, 'span_unseen': True, 'span_dhw_kwh': None, 'span_dhw_seen': False, 'space_kw': None, 'refusal': 'blended_duty', 'house': False, 'house_calls': 0}
+RESULT instrumented_symbol=heat_energy.HeatEnergyMeter._fold_dhw_step symbol
+RESULT baseline_admitted=1 flag
+RESULT baseline_space_kw=2.0 kw
+RESULT baseline_house_calls=1 count
+RESULT perturbed_admitted=0 flag
+RESULT perturbed_refusal=blended_duty token
+RESULT null_control_refusal=blended_duty token
+RESULT thread_factor=1.0007 ratio
+RESULT load1=4.09 load
+RESULT swapins=0 count
+RESULT elapsed_s=0.002 s

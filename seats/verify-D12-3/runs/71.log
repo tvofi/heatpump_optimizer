@@ -1,0 +1,10 @@
+BASELINE {'label': 'baseline', 'failing_checks': 9, 'failures': ['on_off:plan_writes_power', 'on_off:flow_setpoint_driven', 'on_off:ceiling_probe_install', 'on_off:solve_band_reason', 'legacy_clamp:plan_writes_power', 'legacy_clamp:flow_setpoint_driven', 'legacy_clamp:ceiling_probe_install', 'legacy_clamp:solve_band_reason', "freq_only:control_connected=['frequency']"], 'null_ok': True, 'freq_only_writes': ['frequency']}
+PERTURBED {'label': 'perturbed', 'failing_checks': 0, 'failures': [], 'null_ok': True, 'freq_only_writes': []}
+RESULT instrumented_symbol=thermal_model.probe_install symbol
+RESULT baseline_failing_checks=9 count
+RESULT perturbed_failing_checks=0 count
+RESULT null_control_ok=1 flag
+RESULT thread_factor=1.0001 ratio
+RESULT load1=4.09 load
+RESULT swapins=0 count
+RESULT elapsed_s=0.004 s

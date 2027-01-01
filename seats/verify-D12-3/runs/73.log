@@ -1,0 +1,10 @@
+BASELINE {'label': 'baseline', 'leaks': 2, 'setup_leak': True, 'opts_leak': True, 'null_ok': True}
+PERTURBED {'label': 'perturbed', 'leaks': 0, 'setup_leak': False, 'opts_leak': False, 'null_ok': True}
+RESULT instrumented_symbol=quick_setup.derive symbol
+RESULT baseline_leaks=2 count
+RESULT perturbed_leaks=0 count
+RESULT null_control_ok=1 flag
+RESULT thread_factor=1.0007 ratio
+RESULT load1=4.00 load
+RESULT swapins=0 count
+RESULT elapsed_s=0.001 s

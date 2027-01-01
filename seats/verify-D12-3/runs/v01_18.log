@@ -1,0 +1,4 @@
+[(3, (0.0, 0.6), 0.0, 1.0), (4, (0.0, 0.0), 1.0, 0.0), (28, (0.0, 0.0), 1.0, 0.0), (29, (0.0, 0.0), 1.0, 0.0)]
+RESULT outdoor=18.0 fix=False charges=4 space_booked=3.000 idle_space_booked=3.000 charge_total=4.000 kWh share=0.750
+RESULT thread_factor=1.001
+RESULT load1=2.07

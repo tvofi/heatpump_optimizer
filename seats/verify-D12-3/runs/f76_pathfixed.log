@@ -1,0 +1,14 @@
+PARSED bare=() list=('sensor.product_reads_unheld',)
+BASELINE {'label': 'baseline', 'reached_only': 1, 'levels_witnessed': 0, 'row': 'level CONF_PV_FORECAST_ENTITIES=absent\tsimulation\tdev/audit/rounds/round13/D12/s3-twin-more/ca_00.py::ca_row_00\treached (configuration 0): the check does not move with the level switched', 'result': 'RESULT read=generality universe=28671 examined=0 levels=0 pairs=0 reached-only=1'}
+PERTURBED {'label': 'perturbed', 'reached_only': 0, 'levels_witnessed': 1, 'row': 'level CONF_PV_FORECAST_ENTITIES=absent\tsimulation\tdev/audit/rounds/round13/D12/s3-twin-more/ca_00.py::ca_row_00\twitnessed (configuration 0)', 'result': 'RESULT read=generality universe=28671 examined=1 levels=1 pairs=0 reached-only=0'}
+NULL_CONTROL RESULT read=generality universe=28671 examined=1 levels=1 pairs=0 reached-only=0
+RESULT bare_string_dropped=1 flag
+RESULT baseline_reached_only=1 count
+RESULT baseline_levels_witnessed=0 count
+RESULT perturbed_reached_only=0 count
+RESULT perturbed_levels_witnessed=1 count
+RESULT null_control_ok=1 flag
+RESULT thread_factor=1.0012 ratio
+RESULT load1=1.00 load
+RESULT swapins=0 count
+RESULT elapsed_s=15.003 s

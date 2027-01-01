@@ -1,0 +1,2 @@
+[(3, 'space', 0.0, 0.9), (12, 'space', 0.0, 0.9), (21, 'space', 0.0, 0.9), (30, 'idle', 0.0, 0.9), (39, 'idle', 0.0, 0.9), (48, 'dhw/mixed', 0.0, 0.9)]
+RESULT null_duty_entity_misbooked=0.000 kWh/day

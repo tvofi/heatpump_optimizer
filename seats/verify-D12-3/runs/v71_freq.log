@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/root/verify-D12-3/v71_freq.py", line 15, in <module>
+    print(f"RESULT {name}: in_force={fc.mode_in_force(con,False)} solver_top control={top(con)} observe={top(obs)} lost={top(con)[0]-top(obs)[0]:.2f} kW flow_driven={tm.flow_setpoint_driven(con)}/{tm.flow_setpoint_driven(obs)}")
+                                                                                      ~~~^^^^^
+  File "/root/verify-D12-3/v71_freq.py", line 11, in top
+    b=dr.solve_band(d,NS(min_electrical_power=1.0,max_electrical_power=6.0),tm.probe_install(cfg),now,applies_floor=True); return b[1],b.reason
+                                                                                                                                  ~^^^
+TypeError: 'SolveBand' object is not subscriptable

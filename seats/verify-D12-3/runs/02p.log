@@ -1,0 +1,26 @@
+5kW ('dhw',) ratio=1.000 asked=(1.0, 4.0) max=5.0
+5kW ('space', 'dhw') ratio=1.000 asked=(1.0, 4.0) max=5.0
+5kW ('space',) ratio=1.000 asked=(4.4, 0.6) max=5.0
+2.5kW ('dhw',) ratio=1.000 asked=(0.5, 2.0) max=2.5
+2.5kW ('space', 'dhw') ratio=1.000 asked=(0.5, 2.0) max=2.5
+2.5kW ('space',) ratio=1.000 asked=(1.9, 0.6) max=2.5
+9kW ('dhw',) ratio=1.000 asked=(1.7999999999999998, 7.2) max=9.0
+9kW ('space', 'dhw') ratio=1.000 asked=(1.7999999999999998, 7.2) max=9.0
+9kW ('space',) ratio=1.000 asked=(8.4, 0.6) max=9.0
+two-zone ('dhw',) ratio=1.000 asked=(1.0, 4.0) max=5.0
+two-zone ('space', 'dhw') ratio=1.000 asked=(1.0, 4.0) max=5.0
+two-zone ('space',) ratio=1.000 asked=(4.4, 0.6) max=5.0
+on/off ('dhw',) ratio=1.000 asked=(1.0, 4.0) max=5.0
+on/off ('space', 'dhw') ratio=1.000 asked=(1.0, 4.0) max=5.0
+on/off ('space',) ratio=1.000 asked=(1.0, 4.0) max=5.0
+8C ('dhw',) ratio=1.000 asked=(1.0, 4.0) max=5.0
+8C ('space', 'dhw') ratio=1.000 asked=(1.0, 4.0) max=5.0
+8C ('space',) ratio=1.000 asked=(4.24, 0.76) max=5.0
+RESULT over_nameplate_max=1.000 ratio
+RESULT over_nameplate_min=1.000 ratio
+RESULT cells=6 count
+RESULT null_metered=1.000 ratio
+RESULT null_no_boost=1.000 ratio
+RESULT thread_factor=1.000
+RESULT load1=4.09
+RESULT swapins=0

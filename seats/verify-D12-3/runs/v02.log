@@ -1,0 +1,6 @@
+RESULT channels=() booked=9.05 kWh in 2 h, possible=10.00, ratio=0.905 above=0.00; capped=9.05
+RESULT channels=('dhw',) booked=15.75 kWh in 2 h, possible=10.00, ratio=1.575 above=5.75; capped=10.00
+RESULT channels=('space',) booked=11.30 kWh in 2 h, possible=10.00, ratio=1.130 above=1.30; capped=10.00
+RESULT channels=('space', 'dhw') booked=18.00 kWh in 2 h, possible=10.00, ratio=1.800 above=8.00; capped=10.00
+RESULT thread_factor=1.000
+RESULT load1=1.99

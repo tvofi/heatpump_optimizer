@@ -1,0 +1,11 @@
+01 dev/audit/rounds/round13/D12/s3/idle_charge.py
+01p dev/audit/rounds/round13/D12/s3/idle_charge.py --perturb
+01n dev/audit/rounds/round13/D12/s3/idle_charge.py --null
+02 dev/audit/rounds/round13/D12/s3/boost_unmetered.py
+02p dev/audit/rounds/round13/D12/s3/boost_unmetered.py --perturb
+71 dev/audit/rounds/round13/D12/s3-twin/h71_on_off_freq_writes.py
+72 dev/audit/rounds/round13/D12/s3-twin/h72_unseen_delayed_counter.py
+73 dev/audit/rounds/round13/D12/s3-twin/h73_quick_setup_wood_no.py
+74 dev/audit/rounds/round13/D12/s3-twin/h74_boost_repress_after_expiry.py
+75 dev/audit/rounds/round13/D12/s3-twin/h75_mixed_platform_source.py
+76 dev/audit/rounds/round13/D12/s3-twin/h76_product_reads_pv_list.py

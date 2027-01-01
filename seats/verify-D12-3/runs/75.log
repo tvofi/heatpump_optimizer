@@ -1,0 +1,12 @@
+BASELINE {'label': 'baseline', 'misattributed_roles': 2, 'roles': ['heat_pump_return_temp_entity', 'outdoor_temp_entity'], 'matched_sources': 'tuya_heat_pump, tuya_local', 'null_matched_sources': 'tuya_heat_pump'}
+PERTURBED {'label': 'perturbed', 'misattributed_roles': 0, 'roles': [], 'matched_sources': 'tuya_heat_pump', 'null_matched_sources': 'tuya_heat_pump'}
+RESULT instrumented_symbol=device_prefill._table_sources symbol
+RESULT baseline_misattributed_roles=2 count
+RESULT baseline_matched_sources=tuya_heat_pump, tuya_local token
+RESULT perturbed_misattributed_roles=0 count
+RESULT perturbed_matched_sources=tuya_heat_pump token
+RESULT null_matched_sources=tuya_heat_pump token
+RESULT thread_factor=1.0001 ratio
+RESULT load1=4.00 load
+RESULT swapins=0 count
+RESULT elapsed_s=0.009 s

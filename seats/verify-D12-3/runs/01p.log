@@ -1,0 +1,20 @@
+winter -3C 200L [(3, 'space', 0.0, 0.9), (12, 'space', 0.0, 0.9), (21, 'space', 0.0, 0.9), (30, 'idle', 0.0, 0.9), (39, 'idle', 0.0, 0.9), (48, 'dhw/mixed', 0.357, 0.543)]
+RESULT misbooked_other_winter_-3C_200L=0.357 kWh/day
+mild 8C 200L [(3, 'space', 0.0, 0.9), (12, 'idle', 0.0, 0.9), (21, 'idle', 0.0, 0.9), (30, 'idle', 0.0, 0.9), (39, 'idle', 0.0, 0.9), (48, 'dhw/mixed', 0.0, 0.9)]
+RESULT misbooked_other_mild_8C_200L=0.000 kWh/day
+summer 18C 200L [(3, 'idle', 0.0, 0.9), (12, 'idle', 0.0, 0.9), (21, 'idle', 0.0, 0.9), (30, 'idle', 0.0, 0.9), (39, 'idle', 0.0, 0.9), (48, 'dhw/mixed', 0.0, 0.9)]
+RESULT misbooked_other_summer_18C_200L=0.000 kWh/day
+winter 300L [(3, 'space', 0.0, 0.9), (12, 'space', 0.0, 0.9), (21, 'dhw/mixed', 0.698, 0.202), (30, 'idle', 0.0, 0.9), (39, 'idle', 0.0, 0.9), (48, 'dhw/mixed', 0.18, 0.72)]
+RESULT misbooked_other_winter_300L=0.878 kWh/day
+cold -12C 200L [(3, 'space', 0.0, 0.9), (12, 'space', 0.0, 0.9), (21, 'dhw/mixed', 0.792, 0.108), (30, 'space', 0.0, 0.9), (39, 'idle', 0.0, 0.9), (48, 'dhw/mixed', 0.18, 0.72)]
+RESULT misbooked_other_cold_-12C_200L=0.972 kWh/day
+cells {'winter -3C 200L': 0.0, 'mild 8C 200L': 0.0, 'summer 18C 200L': 0.0, 'winter 300L': 0.0, 'cold -12C 200L': 0.0}
+RESULT idle_misbooked_kwh=0.000 kWh/5days
+RESULT idle_misbooked_min=0.000 kWh/day
+RESULT idle_misbooked_max=0.000 kWh/day
+RESULT idle_misbooked_drop_best=0.000 kWh/4days
+null duty entity [(3, 'space', 0.0, 0.9), (12, 'space', 0.0, 0.9), (21, 'space', 0.0, 0.9), (30, 'idle', 0.0, 0.9), (39, 'idle', 0.0, 0.9), (48, 'dhw/mixed', 0.0, 0.9)]
+RESULT null_duty_entity_misbooked=0.000 kWh/day
+RESULT thread_factor=1.000
+RESULT load1=2.28
+RESULT swapins=0

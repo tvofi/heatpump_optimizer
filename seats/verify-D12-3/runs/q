@@ -1,0 +1,11 @@
+python3 /root/verify-D12-3/v71_freq.py > /root/verify-D12-3/runs/v71_freq.log 2>&1
+python3 /root/verify-D12-3/v72_counter_sim.py > /root/verify-D12-3/runs/v72_counter_sim.log 2>&1
+python3 /root/verify-D12-3/v73_wood_no.py > /root/verify-D12-3/runs/v73_wood_no.log 2>&1
+python3 /root/verify-D12-3/v74_boost_tail.py > /root/verify-D12-3/runs/v74_boost_tail.log 2>&1
+python3 /root/verify-D12-3/v75_labels.py > /root/verify-D12-3/runs/v75_labels.log 2>&1
+python3 /root/verify-D12-3/f76_pathfixed.py > /root/verify-D12-3/runs/f76_pathfixed.log 2>&1
+python3 /root/verify-D12-3/v02_boost_kwh.py > /root/verify-D12-3/runs/v02.log 2>&1
+python3 /root/verify-D12-3/v01_thermostat_tank.py -3 > '/root/verify-D12-3/runs/v01_-3.log' 2>&1
+python3 /root/verify-D12-3/v01_thermostat_tank.py 8 > '/root/verify-D12-3/runs/v01_8.log' 2>&1
+python3 /root/verify-D12-3/v01_thermostat_tank.py 18 > '/root/verify-D12-3/runs/v01_18.log' 2>&1
+python3 /root/verify-D12-3/v01_thermostat_tank.py 8 fix > '/root/verify-D12-3/runs/v01_8 fix.log' 2>&1

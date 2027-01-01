@@ -1,0 +1,12 @@
+RESULT repress 15+15 min block=False: freeze end differs by -131 / -131 min (5 / 29 min after expiry)
+RESULT repress 15+15 min block=True: freeze end differs by 55 / 243 min (5 / 29 min after expiry)
+RESULT repress 120+120 min block=False: freeze end differs by -250 / -250 min (5 / 29 min after expiry)
+RESULT repress 120+120 min block=True: freeze end differs by 7 / 41 min (5 / 29 min after expiry)
+RESULT repress 120+15 min block=False: freeze end differs by -672 / -672 min (5 / 29 min after expiry)
+RESULT repress 120+15 min block=True: freeze end differs by 13 / 70 min (5 / 29 min after expiry)
+RESULT repress 480+120 min block=False: freeze end differs by -499 / -499 min (5 / 29 min after expiry)
+RESULT repress 480+120 min block=True: freeze end differs by 0 / 0 min (5 / 29 min after expiry)
+RESULT cancel after 15 min boost already expired: freeze end differs by -85 min
+RESULT cancel after 120 min boost already expired: freeze end differs by -715 min
+RESULT thread_factor=1.000
+RESULT load1=0.43

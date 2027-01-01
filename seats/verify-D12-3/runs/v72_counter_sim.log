@@ -1,0 +1,26 @@
+RESULT cadence=30 excursion=20min step=0.1 lag=0min probe=False admitted=0.000 mean_space_err=+0.00 kW fix_admitted=0.000
+RESULT cadence=30 excursion=20min step=0.1 lag=0min probe=True admitted=0.000 mean_space_err=+0.00 kW fix_admitted=0.000
+RESULT cadence=30 excursion=20min step=1.0 lag=0min probe=False admitted=0.000 mean_space_err=+0.00 kW fix_admitted=0.000
+RESULT cadence=30 excursion=20min step=1.0 lag=0min probe=True admitted=0.000 mean_space_err=+0.00 kW fix_admitted=0.000
+RESULT cadence=30 excursion=20min step=1.0 lag=30min probe=False admitted=0.492 mean_space_err=+1.73 kW fix_admitted=0.468
+RESULT cadence=30 excursion=20min step=1.0 lag=30min probe=True admitted=0.468 mean_space_err=+1.74 kW fix_admitted=0.468
+RESULT cadence=30 excursion=20min step=0.1 lag=30min probe=False admitted=0.468 mean_space_err=+1.77 kW fix_admitted=0.468
+RESULT cadence=30 excursion=20min step=0.1 lag=30min probe=True admitted=0.468 mean_space_err=+1.77 kW fix_admitted=0.468
+RESULT cadence=30 excursion=8min step=0.1 lag=0min probe=False admitted=0.000 mean_space_err=+0.00 kW fix_admitted=0.000
+RESULT cadence=30 excursion=8min step=0.1 lag=0min probe=True admitted=0.000 mean_space_err=+0.00 kW fix_admitted=0.000
+RESULT cadence=30 excursion=8min step=1.0 lag=0min probe=False admitted=0.000 mean_space_err=+0.00 kW fix_admitted=0.000
+RESULT cadence=30 excursion=8min step=1.0 lag=0min probe=True admitted=0.000 mean_space_err=+0.00 kW fix_admitted=0.000
+RESULT cadence=30 excursion=8min step=1.0 lag=30min probe=False admitted=0.492 mean_space_err=+0.64 kW fix_admitted=0.468
+RESULT cadence=30 excursion=8min step=1.0 lag=30min probe=True admitted=0.468 mean_space_err=+0.65 kW fix_admitted=0.468
+RESULT cadence=30 excursion=8min step=0.1 lag=30min probe=False admitted=0.468 mean_space_err=+0.71 kW fix_admitted=0.468
+RESULT cadence=30 excursion=8min step=0.1 lag=30min probe=True admitted=0.468 mean_space_err=+0.71 kW fix_admitted=0.468
+RESULT cadence=5 excursion=4min step=0.1 lag=0min probe=False admitted=0.000 mean_space_err=+0.00 kW fix_admitted=0.000
+RESULT cadence=5 excursion=4min step=0.1 lag=0min probe=True admitted=0.000 mean_space_err=+0.00 kW fix_admitted=0.000
+RESULT cadence=5 excursion=4min step=1.0 lag=0min probe=False admitted=0.415 mean_space_err=+0.27 kW fix_admitted=0.000
+RESULT cadence=5 excursion=4min step=1.0 lag=0min probe=True admitted=0.000 mean_space_err=+0.00 kW fix_admitted=0.000
+RESULT cadence=5 excursion=4min step=1.0 lag=30min probe=False admitted=0.777 mean_space_err=+0.20 kW fix_admitted=0.000
+RESULT cadence=5 excursion=4min step=1.0 lag=30min probe=True admitted=0.000 mean_space_err=+0.00 kW fix_admitted=0.000
+RESULT cadence=5 excursion=4min step=0.1 lag=30min probe=False admitted=0.000 mean_space_err=+0.00 kW fix_admitted=0.000
+RESULT cadence=5 excursion=4min step=0.1 lag=30min probe=True admitted=0.000 mean_space_err=+0.00 kW fix_admitted=0.000
+RESULT thread_factor=1.000
+RESULT load1=0.82

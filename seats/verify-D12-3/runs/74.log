@@ -1,0 +1,15 @@
+NULL_CONTROL {'call_expire_between': True, 'space_boosted_s': 900.0, 'settle_until': '2026-01-10T11:45:00+00:00', 'lost_first_boost': False}
+BASELINE {'call_expire_between': False, 'space_boosted_s': 0.0, 'settle_until': None, 'lost_first_boost': True} {'block_boosted_s': 2700.0, 'block_idle_inflated_s': 1800.0}
+PERTURBED {'call_expire_between': False, 'space_boosted_s': 900.0, 'settle_until': '2026-01-10T11:45:00+00:00', 'lost_first_boost': False} {'block_boosted_s': 900.0, 'block_idle_inflated_s': 0.0}
+RESULT instrumented_symbol=boost.BoostState.set symbol
+RESULT baseline_lost_first_boost=1 flag
+RESULT baseline_space_boosted_s=0 s
+RESULT baseline_block_idle_inflated_s=1800 s
+RESULT perturbed_lost_first_boost=0 flag
+RESULT perturbed_space_boosted_s=900 s
+RESULT perturbed_block_idle_inflated_s=0 s
+RESULT null_control_space_boosted_s=900 s
+RESULT thread_factor=1.0006 ratio
+RESULT load1=4.00 load
+RESULT swapins=0 count
+RESULT elapsed_s=0.001 s
