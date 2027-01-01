@@ -29,6 +29,7 @@ import ast
 import asyncio
 import json
 import pathlib
+import inspect
 import re
 import os
 import string
@@ -5928,7 +5929,8 @@ P6_UPSTREAM_PROBES = {
 #: climate component translates and icons itself.
 P6_HA_PRESETS = {"none", "eco", "away", "boost", "comfort", "home", "sleep", "activity"}
 #: Modules whose dict literals are the payload's consumers' output: an
-#: attribute dict naming a key does not produce ``coordinator.data``.
+#: attribute dict naming a key does not produce ``coordinator.data``. Every
+#: module is judged as a reader, these or not (D14-s2-05).
 P6_CONSUMER_MODULES = {
     "sensor.py", "binary_sensor.py", "climate.py", "switch.py", "button.py",
     "datetime.py", "number.py", "select.py", "diagnostics.py", "entity.py",
@@ -5998,6 +6000,38 @@ def _p6_is_data(node, aliases, accessors):
     return False
 
 
+def _p6_handed_on(walks):
+    """``{(module, function): payload parameters}``: the ones typed ``Payload``, and the ones a caller hands
+    ``coordinator.data``, one call deep. A callee is found by its name, where the package defines it once."""
+    defs = {}
+    for name, nodes in walks.items():
+        for n in nodes:
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                defs.setdefault(n.name, []).append((name, n))
+    out = {}
+    for fname, found in defs.items():
+        for name, fn in found:
+            typed = {a.arg for a in (*fn.args.posonlyargs, *fn.args.args, *fn.args.kwonlyargs)
+                     if a.annotation is not None and re.search(r"\bPayload\b", ast.unparse(a.annotation))}
+            if typed:
+                out.setdefault((name, fname), set()).update(typed)
+    for nodes in walks.values():
+        for n in nodes:
+            if not isinstance(n, ast.Call) or not isinstance(n.func, (ast.Name, ast.Attribute)):
+                continue
+            found = defs.get(n.func.id if isinstance(n.func, ast.Name) else n.func.attr, ())
+            if len(found) != 1:
+                continue
+            name, fn = found[0]
+            params = [a.arg for a in (*fn.args.posonlyargs, *fn.args.args)]
+            params = params[1:] if params[:1] in (["self"], ["cls"]) else params
+            got = {p for p, a in zip(params, n.args) if _p6_is_data(a, set(), set())} \
+                | {k.arg for k in n.keywords if k.arg and _p6_is_data(k.value, set(), set())}
+            if got:
+                out.setdefault((name, fn.name), set()).update(got)
+    return out
+
+
 def _p6_arm_k(walks, declared=None):
     produced = set()
     for name, nodes in walks.items():
@@ -6018,9 +6052,8 @@ def _p6_arm_k(walks, declared=None):
     if declared is not None:
         produced = set(declared)  # the typed contract, not what a literal happens to say
     reads, seams = 0, set()
+    handed = _p6_handed_on(walks)
     for name, nodes in walks.items():
-        if name not in P6_CONSUMER_MODULES and name != "__init__.py":
-            continue
         # A sensor declaring its state's payload path (sensor._PayloadNumberMixin)
         # reads the path's first key off the payload: a declaration, not a
         # ``.get`` call, so the walk below would not see it.
@@ -6040,7 +6073,7 @@ def _p6_arm_k(walks, declared=None):
         }
         for fn in fns:
             body = list(ast.walk(fn))
-            aliases = set()
+            aliases = set(handed.get((name, fn.name), ()))
             for n in body:
                 if isinstance(n, ast.Assign) and _p6_is_data(n.value, aliases, accessors):
                     aliases.update(t.id for t in n.targets if isinstance(t, ast.Name))
@@ -6382,6 +6415,18 @@ R.check(
     "a declared _payload_path naming an unwritten key is a P6 K seam (null control)",
     any(seam.endswith(" p6_no_such_key") for seam in _p6_arm_k(_p6_k_plant)[1]),
     "the planted declaration was not read",
+)
+_p6_k_new = {
+    how: _p6_arm_k({**_P6_WALKS, "p6_new.py": list(ast.walk(ast.parse(src)))})[1] for how, src in {
+        "off the coordinator": "def f(coordinator):\n    return coordinator.data.get('p6_no_such_key')\n",
+        "handed on": "def p6_take(got):\n    return got['p6_no_such_key']\ndef f(coord):\n    return p6_take(coord.data)\n",
+        "by its type": "def f(got: Payload | None):\n    return (got or {}).get('p6_no_such_key')\n",
+        "another mapping": "def f(got):\n    return got.get('p6_no_such_key')\n"}.items()}
+R.check(
+    "a module written tomorrow is judged: a key nobody writes, read off the coordinator, a payload handed on or a typed one (D14-s2-05)",
+    [how for how, seams in _p6_k_new.items() if any(x.startswith("p6_new.py") for x in seams)]
+    == ["off the coordinator", "handed on", "by its type"],
+    repr({how: [x for x in seams if x.startswith("p6_new")] for how, seams in _p6_k_new.items()}),
 )
 R.check(
     "every entity id a blueprint, the card or the package names is one a platform "
@@ -15351,22 +15396,41 @@ _card_ids = {
         _card_text,
     )
 }
-_card_headline = re.search(
-    r"const HEADLINE_SUFFIXES = \[(.*?)\];", _card_text, re.DOTALL
-)
+# The card builds most ids at run time from a suffix, so every suffix it spells
+# that names a built entity is a read, whichever list or call holds it (D8-s3-02).
 _card_ids |= {
-    f"sensor.heat_pump_optimizer{suffix}"
-    for suffix in re.findall(r'"(_[a-z_]+)"', _card_headline.group(1))
-}
-_card_disabled = sorted(
-    eid
-    for eid in _card_ids
-    if eid in _ord_by_id and not _ord_default_on(_ord_by_id[eid])
-)
+    f"{domain}.heat_pump_optimizer{suffix}"
+    for suffix in re.findall(r'"(_[a-z_]+)"', _card_text)
+    for domain in ("sensor", "binary_sensor", "switch", "datetime")
+} & set(_ord_by_id)
+
+
+def _card_reads_off(ids, opt_in):
+    """The entities of ``ids`` off by default in every house, but for those the card offers a row to turn on.
+
+    One whose default follows the house (a property: hot water, a probe, a valve) is on where the card can show it.
+    """
+    return sorted(
+        eid for eid in ids
+        if eid in _ord_by_id and not _ord_default_on(_ord_by_id[eid])
+        and not isinstance(inspect.getattr_static(type(_ord_by_id[eid]), "entity_registry_enabled_default", None), property)
+        and f'"{eid.removeprefix("sensor.heat_pump_optimizer")}"' not in opt_in
+    )
+
+
+_card_opt_in = re.search(r"const ADVISOR_OPT_IN = \{(.*?)\n\};", _card_text, re.DOTALL).group(1)
+_card_disabled = _card_reads_off(_card_ids, _card_opt_in)
 R.check(
     "nothing the card addresses is disabled by default (#1335)",
     not _card_disabled,
     f"card dependency disabled: {_card_disabled}",
+)
+_card_static_off = _card_reads_off(_ord_by_id, "")
+R.check(
+    "and the check sees a read by suffix: each advisor offered to be turned on is refused without its row (control)",
+    len(_card_reads_off(_card_ids, "")) == 3 and len(_card_static_off) > 3
+    and "sensor.heat_pump_optimizer_wood_burn_advisor" in _card_reads_off(_card_ids, ""),
+    f"read without a row: {_card_reads_off(_card_ids, '')}",
 )
 _strings_sensor = json.loads(
     Path("custom_components/heatpump_optimizer/strings.json").read_text()

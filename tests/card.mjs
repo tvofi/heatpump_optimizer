@@ -21069,10 +21069,10 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
 
 // #3783: a slider rounds a stored value to its own step, so the step is the precision the setting is stored and shown at.
 {
-  // The grid starts at the slider's own minimum (N-step-grid): "low" stands for the one the card works out, a whole degree.
-  const low = { "wi-dhw-min": 35 };
+  // The grid starts at the slider's own minimum, a number or a constant of the card (N-step-grid).
+  const number = (text) => Number(/^[\d.]+$/.test(text) ? text : new RegExp(`const ${text.replace(/[${}]/g, "")} = ([\\d.]+);`).exec(cardSrc)[1]);
   const grid = Object.fromEntries([...cardSrc.matchAll(/<input type="range" class="(wi-[\w-]+)"[^>]*?>/g)].map(([tag, name]) =>
-    [name, { min: /\d/.test(/ min="([^"$]*)/.exec(tag)[1]) ? Number(/ min="([\d.]+)"/.exec(tag)[1]) : low[name], step: Number(/ step="([\d.]+)"/.exec(tag)[1]) }]));
+    [name, { min: number(/ min="([^"]*)"/.exec(tag)[1]), step: number(/ step="([^"]*)"/.exec(tag)[1]) }]));
   const onGrid = (at, name) => Math.abs((at - grid[name].min) / grid[name].step - Math.round((at - grid[name].min) / grid[name].step)) < 1e-6;
   check("every slider can show a value stored between its old steps: 21.3 and 45.3 degrees, a share of 0.62, and a ceiling of 50.3",
     Object.keys(grid).sort().join() === "wi-dhw-min,wi-quiet-frac,wi-temp" && onGrid(21.3, "wi-temp") && onGrid(45.3, "wi-dhw-min")
