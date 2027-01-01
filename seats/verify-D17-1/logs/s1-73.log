@@ -1,0 +1,15 @@
+INFO tp_off={'cop': 3.0, 'cop_samples': 3, 'refusal': None, 'last_heat_kw': 9.0, 'last_run': 'unseen'}
+INFO tp_on={'cop': 3.0, 'cop_samples': 3, 'refusal': None, 'last_heat_kw': 9.0, 'last_run': 'metered'}
+INFO fm_off={'cop': None, 'cop_samples': 0, 'refusal': 'no_heat_reading', 'last_heat_kw': None, 'last_run': 'unseen'}
+INFO fm_on={'cop': 3.35, 'cop_samples': 3, 'refusal': None, 'last_heat_kw': 10.04248496993988, 'last_run': 'metered'}
+RESULT tp_sees_dhw_false_cop_samples=3 count
+RESULT tp_sees_dhw_false_heat_kw=9.000 kW
+RESULT tp_sees_dhw_true_cop_samples=3 count
+RESULT fm_sees_dhw_false_cop_samples=0 count
+RESULT fm_sees_dhw_false_heat_kw=0.000 kW
+RESULT fm_sees_dhw_true_cop_samples=3 count
+INFO tp_off_perturbed={'cop': None, 'cop_samples': 0, 'refusal': 'no_heat_reading', 'last_heat_kw': None, 'last_run': 'unseen'}
+RESULT tp_sees_dhw_false_perturbed_cop_samples=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.72 load
+RESULT swapins=0 count

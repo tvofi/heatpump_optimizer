@@ -1,0 +1,7 @@
+BASELINE details=['cap_60W:heat_pump_max_power=17.1', 'dhw_set_55K:dhw_setpoint=55.0', 'dhw_min_45K:dhw_min_temperature=45.0', 'dhw_leg_60K:dhw_legionella_temperature=60.0', 'cap_14000W_infer=4000.0']
+PERTURBED details=['cap_60W:omitted', 'dhw_set_55K:omitted', 'dhw_min_45K:omitted', 'dhw_leg_60K:omitted', 'cap_14000W_infer=None']
+RESULT wrong_unit_suggestions=4 count
+RESULT perturbed_wrong_unit_suggestions=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.72 load
+RESULT swapins=0 count

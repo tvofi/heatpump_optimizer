@@ -1,0 +1,25 @@
+OK   ticked_saves_as_by_hand ((None, 'create_entry'), [{'group_id': 'down', 'label': 'Down', 'rooms': ['sensor.r1'], 'ua_share': 80.0, 'emitter_share': 80.0, 'emitter_kind': 'slab', 'solar_share': 80.0, 'area_share': 80.0, 'exposure_factor': 1.0, 'from_house': True}, {'group_id': 'up', 'label': 'Up', 'rooms': ['sensor.r2'], 'ua_share': 90.0, 'emitter_share': 90.0, 'emitter_kind': 'direct', 'solar_share': 60.0, 'area_share': 60.0, 'exposure_factor': 1.0, 'from_house': True}])
+OK   plan_after_restart_as_by_hand ({'kwh': 33.64, 'cost': 25.379, 'zones': 0}, {'kwh': 32.82, 'cost': 25.65, 'zones': 2}, {'kwh': 32.82, 'cost': 25.65, 'zones': 2})
+OK   unticked_keeps_house (None, 'create_entry')
+OK   unticked_keeps_stored_zones (None, 'create_entry')
+OK   ticked_replaces_whole_list (None, 'create_entry')
+OK   unusable_list_writes_nothing (({}, 'not offered'), "{'store_needed': '55', 'store_max': '70', 'combi_note': '', 'stage_banner': 'Assistant proposal review. Review every suggested change below before saving.', 'summary': 'No changes to apply (suggestion")
+OK   no_room_thermometers_not_offered ({}, 'not offered')
+OK   prompt_has_no_room_ids 7282
+stored targets [(21.0, 19.0), (21.0, 19.0)]
+COMFORT [(25.0, 24.0), (21.0, 19.0)] (None, 'create_entry')  'store_max': '70', 'combi_note': '', 'stage_banner': 'Assistant proposal review. Review every suggested change below before saving.', 'summary': 'Proposed changes:\n- Heated zones (`zone_groups`): zone 1, 1 room, slab, 80 m², day 21 °C, night 19 °C; zone 2, 1 room, direct, 60 m², day 21 °C, night 19 °C -> zone 1, 1 room, slab, 80 m², day 25 °C, night 24 °C; zone 2, 1 room, direct, 60 m², day 21 °C, night 19 °C — w'}
+plan before {'kwh': 29.4, 'cost': 22.392, 'zones': 2} after {'kwh': 55.3, 'cost': 48.208, 'zones': 2}
+OMITTED [(None, None), (None, None)] (None, 'create_entry') l review. Review every suggested change below before saving.', 'summary': 'Proposed changes:\n- Heated zones (`zone_groups`): zone 1, 1 room, slab, 80 m², day 21 °C, night 19 °C; zone 2, 1 room, direct, 60 m², day 21 °C, night 19 °C -> zone 1, 1 room, slab, 80 m²; zone 2, 1 room, direct, 60 m² — w'}
+HOUSE comfort_temp_day None ({}, 'not offered') ed change below before saving.', 'summary': 'No changes to apply (suggestions match current settings or were refused).\n\nRefused:\n- `comfort_temp_day` (not-suggestible): setting is not suggestible'}
+OK   house_comfort_refused ({}, 'not offered')
+PROMPT on day_c: [' [{"key": "<key>", "value": <val>, "reason": "<short>"}]}.\\nRules: at most 12 items; only keys under brief.config; respect min, max, step, and options exactly; never change plant shape; never propose comfort temperatures or hot-water temperatures; write each "reason" in language "en" (plain text, <= 200 chars, no URLs).\\n\\nBrief JSON:\\n```json\\n{"config":{"dhw_daily_consumption":{"value":"unset","type":"numbe', '"value":"unset","type":"boolean"},"internal_gains_learning_enabled":{"value":"unset","type":"boolean"},"zone_groups":{"value":[{"zone":1,"rooms":[1],"emitter":"slab","area_m2":80.0,"loss_factor":1.0,"day_c":21.0,"night_c":19.0},{"zone":2,"rooms":[2],"emitter":"direct","area_m2":60.0,"loss_factor":1.0,"day_c":21.0,"night_c":19.0}],"type":"zones","rooms":2,"emitters":["direct","slab","none"],"ranges":{"a', '"zone_groups":{"value":[{"zone":1,"rooms":[1],"emitter":"slab","area_m2":80.0,"loss_factor":1.0,"day_c":21.0,"night_c":19.0},{"zone":2,"rooms":[2],"emitter":"direct","area_m2":60.0,"loss_factor":1.0,"day_c":21.0,"night_c":19.0}],"type":"zones","rooms":2,"emitters":["direct","slab","none"],"ranges":{"area_m2":[1.0,1000.0],"loss_factor":[0.1,5.0],"day_c":[5.0,28.0],"night_c":[5.0,28.0]},"zones_max":32,"l', 'emitter":"direct","area_m2":60.0,"loss_factor":1.0,"day_c":21.0,"night_c":19.0}],"type":"zones","rooms":2,"emitters":["direct","slab","none"],"ranges":{"area_m2":[1.0,1000.0],"loss_factor":[0.1,5.0],"day_c":[5.0,28.0],"night_c":[5.0,28.0]},"zones_max":32,"label_max_chars":40,"rules":"value is the whole list of zones; rooms are numbers from 1 to rooms, each in one zone at most; a current zone is \\\\"zone']
+PERTURBED [(21.0, 19.0), (21.0, 19.0)] ({}, 'not offered')
+RESULT zones_held=9 count
+RESULT zones_failed=0 count
+RESULT targets_changed=2 count
+RESULT targets_changed_perturbed=0 count
+RESULT targets_changed_null=0 count
+RESULT targets_dropped_when_omitted=4 count
+RESULT thread_factor=1.001
+RESULT load1=11.89208984375
+RESULT swapins=0 count (not sampled: count metric)

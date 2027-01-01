@@ -1,0 +1,9 @@
+BASELINE leaked=2 stored_wood_buffer=True wood_furnace_inferred=True
+PERTURBED leaked=0 stored_wood_buffer=False wood_furnace_inferred=False
+RESULT leaked_probe_keys=2 count
+RESULT perturbed_leaked_probe_keys=0 count
+RESULT stored_wood_buffer_flipped=1 count
+RESULT perturbed_stored_wood_buffer_flipped=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.72 load
+RESULT swapins=0 count

@@ -1,0 +1,11 @@
+INFO valid: {'both_err': {'base': 'assistant_one_source'}, 'none_err': {'base': 'assistant_no_source'}, 'badfmt_err': {'assistant_answer': 'assistant_bad_format'}, 'paste_type': 'form', 'paste_err': {}, 'seen_in': [{'base': 'assistant_one_source'}, {'base': 'assistant_no_source'}, {'assistant_answer': 'assistant_bad_format'}], 'seen_out': [{'base': 'assistant_one_source'}, {'base': 'assistant_no_source'}, {'assistant_answer': 'assistant_bad_format'}]}
+INFO invalid: {'both_err': {'base': 'assistant_brief_failed'}, 'none_err': {'base': 'assistant_brief_failed'}, 'badfmt_err': {'assistant_answer': 'assistant_bad_format', 'base': 'assistant_brief_failed'}, 'paste_type': 'form', 'paste_err': {}, 'seen_in': [{'base': 'assistant_one_source'}, {'base': 'assistant_no_source'}, {'assistant_answer': 'assistant_bad_format'}], 'seen_out': [{'base': 'assistant_brief_failed'}, {'base': 'assistant_brief_failed'}, {'assistant_answer': 'assistant_bad_format', 'base': 'assistant_brief_failed'}]}
+RESULT one_source_valid_config=1 count
+RESULT one_source_invalid_config=0 count
+RESULT no_source_valid_config=1 count
+RESULT no_source_invalid_config=0 count
+RESULT bad_format_field_error_preserved=1 count
+RESULT valid_paste_succeeds_despite_bad_brief=1 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.72 load
+RESULT swapins=0 count

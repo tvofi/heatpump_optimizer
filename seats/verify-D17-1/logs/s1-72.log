@@ -1,0 +1,13 @@
+INFO seen_slot_forecast_calls=[('a', True, 10.0, 0.0), ('a', True, 10.0, 2.0), ('b', True, 10.0, 0.0), ('b', True, 10.0, 2.0), ('a', False, 1.0, 1.0), ('a', False, 4.0, 4.0)]
+RESULT slot_a_release_kw=10.000 kW
+RESULT slot_a_stored_peak_rated0_kw=7.869 kW
+RESULT slot_a_stored_peak_rated2_kw=7.869 kW
+RESULT slot_a_excess_over_rated2_kw=5.869 kW
+RESULT slot_b_stored_peak_rated0_kw=7.869 kW
+RESULT slot_b_stored_peak_rated2_kw=7.869 kW
+RESULT slot_a_perturbed_capped_peak_rated2_kw=2.000 kW
+RESULT instant_flag_only_rated1_kw=1.000 kW
+RESULT instant_flag_only_rated4_kw=4.000 kW
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.72 load
+RESULT swapins=0 count

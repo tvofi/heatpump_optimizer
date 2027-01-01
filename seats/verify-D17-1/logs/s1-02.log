@@ -1,0 +1,20 @@
+warm_no_curve (24, 0, {'the heat curve is being driven': 24}, [(True, -3.3), (False, -3.3), (False, -3.3)])
+RESULT idle_warm_no_curve=24 count
+RESULT paused_warm_no_curve=0 count
+warm_no_curve_perturbed (24, 22, {'the heat curve is being driven': 2, 'provably idle and warm; trimming pump losses': 22}, [(True, 0.0), (False, 0.0), (False, 0.0)])
+RESULT idle_warm_no_curve_perturbed=24 count
+RESULT paused_warm_no_curve_perturbed=22 count
+warm_valve_buffer (24, 24, {'the heat curve is being driven': 24}, [(True, -3.3), (False, -3.3), (False, -3.3)])
+RESULT idle_warm_valve_buffer=24 count
+RESULT paused_warm_valve_buffer=24 count
+cold_house (7, 0, {'the plan commands heat this step': 17, 'the heat curve is being driven': 7}, [(True, 1.8), (True, 3.3), (True, 3.3)])
+RESULT idle_cold_house=7 count
+RESULT paused_cold_house=0 count
+warm_curve_output (24, 0, {'the heat curve is being driven': 24}, [(True, -3.3), (False, -3.3), (False, -3.3)])
+RESULT idle_warm_curve_output=24 count
+RESULT paused_warm_curve_output=0 count
+warm_curve_perturbed (24, 0, {'the heat curve is being driven': 24}, [(True, -3.3), (False, -3.3), (False, -3.3)])
+RESULT idle_warm_curve_perturbed=24 count
+RESULT paused_warm_curve_perturbed=0 count
+RESULT thread_factor=1.002
+RESULT load1=12.47412109375

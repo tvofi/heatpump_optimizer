@@ -1,0 +1,36 @@
+s1-71 bogus_enum [({'base': 'assistant_brief_failed'}, 'compressor_modulation (auto, on_off, modulating)'), ({'base': 'assistant_brief_failed'}, 'compressor_modulation (auto, on_off, modulating)')]
+RESULT s1_71_source_error_shown_bogus_enum=0 of 2
+s1-71 text_number [({'base': 'assistant_one_source'}, None), ({'base': 'assistant_no_source'}, None)]
+RESULT s1_71_source_error_shown_text_number=2 of 2
+s1-71 nan_number [({'base': 'assistant_one_source'}, None), ({'base': 'assistant_no_source'}, None)]
+RESULT s1_71_source_error_shown_nan_number=2 of 2
+s1-71 healthy [({'base': 'assistant_one_source'}, None), ({'base': 'assistant_no_source'}, None)]
+RESULT s1_71_source_error_shown_healthy=2 of 2
+s2-71 W [(3000, None), (5000, None), (8000, None), (11000, None), (14000, None), (16000, None), (22000, None), (30000, None)] 
+      K [(308, None), (313, None), (318, None), (323, None), (328, None), (333, None), (343, None)]
+RESULT s2_71_wrong_from_possible_readings=0 of 15
+s2-71 W values that reach the form [5, 10, 20, 40, 60]
+RESULT s2_71_largest_W_suggested=60 W
+s2-71 control kW [(3.0, None), (5.0, 1.4), (8.0, 2.3), (11.0, 3.1), (14.0, 4.0), (16.0, 4.6), (22.0, 6.3), (30.0, 8.6)]
+s2-71 control 55 degC 55.0
+s2-72 probes first submit -> ['quick_setup', None, {'wood_furnace': (None, True), 'wood_buffer_tank': (None, True), 'wood_tank_top_entity': (None, 'sensor.t'), 'wood_tank_bottom_entity': (None, 'sensor.b')}]
+{'wood_furnace_enabled': False, 'wood_tank_top_entity': 'sensor.t', 'wood_tank_bottom_entity': 'sensor.b'} furnace stored False inferred True answers {'two_zone': False, 'dhw_tank': True, 'wood_furnace': False, 'wood_buffer_tank': True}
+RESULT s2_72_probe_keys_stored_probes=2 count
+s2-72 no_probes first submit -> ['finish_setup', None, None]
+{'wood_furnace_enabled': False} furnace stored False inferred False answers {'two_zone': False, 'dhw_tank': True, 'wood_furnace': False}
+RESULT s2_72_probe_keys_stored_no_probes=0 count
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+s2-73 off [('defaults', (None, 'weather_sensitivity')), ('setpoint 45', ({'dhw_min_temperature': 'dhw_min_too_close'}, 'dhw')), ('setpoint 48', ({'dhw_min_temperature': 'dhw_min_too_close'}, 'dhw')), ('min 50', (None, 'weather_sensitivity')), ('windows cleared', (None, 'weather_sensitivity')), ('windows -', ({'dhw_windows': 'invalid_dhw_windows'}, 'dhw')), ('windows none', ({'dhw_windows': 'invalid_dhw_windows'}, 'dhw')), ('tank 0', (None, 'weather_sensitivity'))] 
+      on  [('defaults', (None, 'weather_sensitivity')), ('setpoint 45', ({'dhw_min_temperature': 'dhw_min_too_close'}, 'dhw')), ('setpoint 48', ({'dhw_min_temperature': 'dhw_min_too_close'}, 'dhw')), ('min 50', (None, 'weather_sensitivity')), ('windows cleared', (None, 'weather_sensitivity')), ('windows -', ({'dhw_windows': 'invalid_dhw_windows'}, 'dhw')), ('windows none', ({'dhw_windows': 'invalid_dhw_windows'}, 'dhw')), ('tank 0', (None, 'weather_sensitivity'))]
+RESULT s2_73_refused_while_off=4 of 8
+RESULT s2_73_refused_defaults_off=0 count
+RESULT thread_factor=1.000
+RESULT load1=12.49
+RESULT swapins=0 count (not sampled: count metrics)

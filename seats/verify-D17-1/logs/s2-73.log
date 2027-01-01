@@ -1,0 +1,9 @@
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 50 °C charge limit, so the tank is taken above that limit every 7 days
+BASELINE details=["bad_windows:{'dhw_windows': 'invalid_dhw_windows'}", "min_too_close:{'dhw_min_temperature': 'dhw_min_too_close'}"]
+PERTURBED details=['bad_windows:accepted->weather_sensitivity', 'min_too_close:accepted->weather_sensitivity']
+RESULT disabled_dhw_refusals=2 count
+RESULT perturbed_disabled_dhw_refusals=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.72 load
+RESULT swapins=0 count

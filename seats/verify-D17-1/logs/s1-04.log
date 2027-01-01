@@ -1,0 +1,14 @@
+summer_fb (3, 0, (2.0, 0.0), (3, 1), 14.78, 19.47, 55.0, 55.0)
+RESULT rescues_before_summer_fb=3 count
+RESULT ready_margin_after_restart_summer_fb=0.0 C (before 2.0)
+RESULT rescues_lost_summer_fb=3 count
+summer_fb_saved (3, 3, (2.0, 2.0), (3, 145), 14.78, 19.47, 55.0, 55.0)
+RESULT rescues_before_summer_fb_saved=3 count
+RESULT ready_margin_after_restart_summer_fb_saved=2.0 C (before 2.0)
+RESULT rescues_lost_summer_fb_saved=0 count
+mild12_fb (3, 3, (2.0, 2.0), (3, 15), 16.06, 20.34, 55.0, 55.0)
+RESULT rescues_before_mild12_fb=3 count
+RESULT ready_margin_after_restart_mild12_fb=2.0 C (before 2.0)
+RESULT rescues_lost_mild12_fb=0 count
+RESULT thread_factor=1.002
+RESULT load1=6.36279296875
