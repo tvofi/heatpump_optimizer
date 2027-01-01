@@ -60057,8 +60057,7 @@ R.check(
     "revoked token diagnosable",
 )
 
-# #5188: an account whose first home holds no subscription still plans on the
-# only home that does; several others are named by position and none is guessed.
+# #5188: no subscription on the first home: plan on the only one that has; never guess among several.
 def _g8_homes(*totals):
     """A Tibber answer with one home per total; None is a home with no subscription, "x" a null home."""
     return _g8_pm.prices_from_tibber_payload({"data": {"viewer": {"homes": [
@@ -60088,8 +60087,7 @@ R.check(
     and "Nickname" not in _g8_several and "Street" not in _g8_several,
     f"{_g8_several!r}",
 )
-_g8_null = [_g8_pm.prices_from_tibber_payload(p) for p in (
-    {"data": None}, {"data": {"viewer": None}}, {"data": {"viewer": {"homes": None}}})]
+_g8_null = [_g8_pm.prices_from_tibber_payload(p) for p in ({"data": None}, {"data": {"viewer": None}}, {"data": {"viewer": {"homes": None}}})]
 R.check(
     "a null container in the Tibber answer names no home instead of raising (#5188)",
     [getattr(p, "kind", p) for p in _g8_null] == ["no_homes"] * 3,
