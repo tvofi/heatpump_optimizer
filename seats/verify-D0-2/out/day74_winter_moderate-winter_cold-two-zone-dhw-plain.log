@@ -1,0 +1,7 @@
+ROW {"arm": "cont74", "cell": "winter_moderate/winter_cold/two-zone/dhw/plain/24h", "replan": 4, "days": 1.0, "gain": 1.7675452938850924, "gain_day": -0.32375692918097343, "pct_day": -0.35098304932360463, "bill_gain": -2.332577348046101, "pct": 0.9552555849416795, "prod": {"jr": 92.24289600449369, "togo_breach": 0.0, "money": 80.81069028032567, "togo": 104.22306631299537, "J": 185.03375659332104, "cold": 0.0, "hot": 0.0, "kwh": 69.9421767544091, "starts": 2, "holds": 0, "end": [19.58, 19.46, 19.52, 32.12, 49.21]}, "fix": {"jr": 92.56665293367466, "togo_breach": 0.0, "money": 83.14326762837177, "togo": 100.12294367106418, "J": 183.26621129943595, "cold": 0.0, "hot": 0.0, "kwh": 73.67355632292593, "starts": 5, "holds": 0, "end": [20.07, 19.87, 19.97, 32.12, 49.21]}}
+RESULT gain[cont74|winter_moderate/winter_cold/two-zone/dhw/plain/24h|60m|1.0d]=1.7675 SEK gain_day=-0.3238 bill_gain=-2.3326 cold 0.00->0.00 hot 0.00->0.00 holds 0->0
+RESULT wall_s=123.630 s
+RESULT cpu_s=119.364 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=3.70 load
+RESULT swapins=0 count

@@ -1,0 +1,24 @@
+[8/30] winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h gap=0.010071 (0.0070%) s0=0.0 starts=8->8 res=0.0
+[10/30] winter_extreme/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/24h gap=-0.120228 (-0.1685%) s0=0.54142 starts=9->9 res=0.0
+[13/30] winter_narrow/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h gap=0.040478 (0.0304%) s0=6.0 starts=5->5 res=0.0
+[14/30] winter_narrow/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h gap=0.059090 (0.0366%) s0=0.0 starts=5->5 res=0.0
+[20/30] winter_moderate/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h gap=-2.740818 (-2.2589%) s0=0.0 starts=6->2 res=0.0
+[25/30] flat/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h gap=0.012100 (0.0114%) s0=1.19415 starts=3->3 res=0.0
+[26/30] flat/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h gap=0.277879 (0.2162%) s0=1.16156 starts=4->1 res=0.0
+[27/30] flat/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/24h gap=0.000094 (0.0002%) s0=0.0 starts=2->2 res=0.0
+[28/30] flat/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/24h gap=-0.000327 (-0.0005%) s0=0.0 starts=2->2 res=0.0
+[29/30] flat/shoulder/single-zone/dhw/flow-setpoint-behind-valve/24h gap=0.000785 (0.0028%) s0=0.0 starts=4->4 res=0.0
+[30/30] flat/shoulder/two-zone/dhw/flow-setpoint-behind-valve/24h gap=-0.005189 (-0.0156%) s0=0.0 starts=3->3 res=0.0
+RESULT cells=30 count
+RESULT nonflat_hits_gt_0_01=3 count
+RESULT flat_hits_gt_0_01=2 count
+RESULT max_gap_obj=0.059090 sek_eq
+RESULT max_gap_pct=0.0366 pct
+RESULT max_gap_cell=winter_narrow/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h cell
+RESULT max_flat_gap_obj=0.277879 sek_eq
+RESULT out_path=/root/verify-D0-2/out/v1_73_full.jsonl path
+RESULT wall_s=387.815 s
+RESULT cpu_s=380.790 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=3.65 load
+RESULT swapins=0 count
