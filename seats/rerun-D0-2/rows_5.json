@@ -1,0 +1,33 @@
+[
+ {
+  "id": "D0-s2-74",
+  "harness": "dev/audit/rounds/round13/D0/s2-twin/f4_dhw_continuation.py",
+  "flags": [],
+  "metric": "max_gap_obj",
+  "expected": null,
+  "got": "1.410879",
+  "rc": 0,
+  "seconds": 59.2,
+  "reproduced": "by-hand",
+  "other": {
+   "cells": "3",
+   "nonflat_hits_gt_0_05": "2",
+   "flat_hits_gt_0_05": "1",
+   "max_gap_pct": "0.9649",
+   "max_gap_cell": "winter_narrow/winter_cold/two-zone/dhw/wood/24h",
+   "max_flat_gap_obj": "0.521024",
+   "out_path": "/root/work/tmp/f4_wood_extra.jsonl",
+   "wall_s": "58.540",
+   "cpu_s": "58.139",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.0001",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "0.121453"
+ }
+]
