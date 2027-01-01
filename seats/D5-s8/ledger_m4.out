@@ -158,9 +158,11 @@ FALSE tests/config_flow_steps.py:10269 ff8e8c43e5 "The page writes that default 
 FALSE tests/config_flow_steps.py:10355 626ed0fd80 "The data-only set is derived from the forms, never carried: a new options row" -- "The data-only set is derived from the forms, never carried: a new options row ... moves that key to options": DATA_ONLY is a literal frozenset in entry_config.py:629; only the test derives a set to compare with it.
 FALSE tests/config_flow_steps.py:10623 7b2f487c8c "presets.grade passes the stored configuration as the answers" -- "presets.grade passes the stored configuration as the answers": presets.py has no grade function; the callers are house_grade and setup_floors.
 FALSE tests/config_flow_steps.py:11667 55a80b0d98 "persists decline & clears offer placeholder" -- "persists decline & clears offer placeholder": the options step only saves the declined flags; it clears no placeholder or offer issue (that is done in repairs.py).
+FALSE tests/config_flow_steps.py:12638 045a9b83c2 "the one WARNING the dhw branch provokes" -- "the one WARNING the dhw branch provokes": a run with a counting handler on the root logger recorded 1666 WARNING records from five modules; the sink hangs on the root logger and swallows all of them.
 FALSE tests/coverage_ratchet.py:2 446480ae28 "Three numbers, all recorded in" -- 'Three numbers, all recorded in coverage_budgets.json' - five recorded numbers are required: package floor, ceiling, config-flow floor, module floor and pragmas (coverage_ratchet.py:253-256).
 FALSE tests/coverage_ratchet.py:189 c06ed46745 "So every ratchet calls this on load" -- 'So every ratchet calls this on load' - tests/ci_ratchet.py and tests/class_ratchet.py never call it.
 FALSE tests/coverage_ratchet.py:243 000ee8b2db "the barrier every ratchet shares" -- 'cap_problem ... the barrier every ratchet shares' - tests/ci_ratchet.py and tests/class_ratchet.py do not use it.
+FALSE tests/coverage_ratchet.py:79 f0dc26d162 "The pattern is coverage.py's own default" -- "The pattern is coverage.py's own default": coverage==7.18.0's default takes an optional colon and any spacing; PRAGMA (tests/coverage_ratchet.py:83) needs the colon and at most one space, so three spellings coverage.py excludes are not counted (pragma_pattern.py).
 FALSE tests/coverage_ratchet.py:181 d5e61a6967 "the recorded-number barrier every ratchet shares" -- 'the recorded-number barrier every ratchet shares' - tests/ci_ratchet.py and tests/class_ratchet.py do not call cap_problem (ci_ratchet has its own _finite_number).
 FALSE tests/cycle_lane.py:2 dcc9691526 "one pause per L-BFGS-B restart and one per start after the first of each multi-start" -- real_yields floor is not "one pause per L-BFGS-B restart and one per start after the first of each multi-start": starts counts only callers named _multi_start_minimize and none calls _lbfgsb_run (it is called from _Descents.run, optimizer.py:1559), so starts stays 0 and the floor is restarts minus multi-starts (a run read starts=0, msm=10, restarts=43).
 FALSE tests/cycle_lane.py:108 070d0a06fe "and the function-local `import time` site" -- "and the function-local `import time` site" - optimizer.py has no function-local import of time; all three sleeps use the module-level _time_mod.
@@ -259,6 +261,7 @@ FALSE tests/run.sh:574 62abc91807 "Each has its own CI job, which is never scope
 FALSE tests/run.sh:594 25cf2b265a "Unit-style checks: fast" -- "Unit-style checks: fast": lane_units runs features.py and entities.py, recorded at about 3183 s and 4065 s in tests/closures_recorded/, and run.sh:756 says lane_units ends last in CI's fast job.
 FALSE tests/run.sh:621 5129c940f2 "a span naming no production module but const, coordinator and the package" -- "a span naming no production module but const, coordinator and the package": the excluded set also holds solve_pipeline, solve_record and fuse_advisor (features_freeze.py:143), so such spans go to cycle too.
 FALSE tests/run.sh:670 82607002b8 "The `# type: ignore` count is a source scan and runs here on every pull request" -- "The `# type: ignore` count is a source scan and runs here on every pull request": it is wired with scopable `run`, and CI pull requests run GATE_SCOPE=auto, which skips it when no file in its closure changed.
+FALSE tests/run.sh:720 928da11407 "it is the longest single step in the suite" -- "it is the longest single step in the suite": the recordings the tree holds put features.py above env_drift.py (563 s against 484 s in tests/mutation_table.py SELFTEST_COST), and entities.py at 4065 s and features.py at 3183 s lead tests/closures_recorded/.
 FALSE tests/run.sh:750 d67156806d "it measures a pinned tree, so the integration does not select it" -- "it measures a pinned tree, so the integration does not select it": tests/arch_score.py's closure in closures.json lists custom_components files such as const.py, so closure.py select runs it when they change.
 RESULT false_units[tests/backtest.py]=1 units
 RESULT false_units[tests/block_duty.py]=1 units
@@ -271,8 +274,8 @@ RESULT false_units[tests/case_select.py]=2 units
 RESULT false_units[tests/ci_ratchet.py]=4 units
 RESULT false_units[tests/closure.py]=27 units
 RESULT false_units[tests/comment_ratchet.py]=1 units
-RESULT false_units[tests/config_flow_steps.py]=47 units
-RESULT false_units[tests/coverage_ratchet.py]=4 units
+RESULT false_units[tests/config_flow_steps.py]=48 units
+RESULT false_units[tests/coverage_ratchet.py]=5 units
 RESULT false_units[tests/cycle_lane.py]=3 units
 RESULT false_units[tests/debug_collect.py]=4 units
 RESULT false_units[tests/delivery_status.py]=4 units
@@ -286,14 +289,14 @@ RESULT false_units[tests/md_tables.mjs]=1 units
 RESULT false_units[tests/mutation_table.py]=21 units
 RESULT false_units[tests/replay.py]=13 units
 RESULT false_units[tests/rolling.py]=3 units
-RESULT false_units[tests/run.sh]=11 units
+RESULT false_units[tests/run.sh]=12 units
 RESULT units=4199 units
-RESULT rows_false=262 units
-RESULT rows_no-claim=282 units
-RESULT rows_true=3388 units
-RESULT rows_unverifiable=267 units
+RESULT rows_false=265 units
+RESULT rows_no-claim=302 units
+RESULT rows_true=3400 units
+RESULT rows_unverifiable=232 units
 RESULT anchors_failed=0 units
-RESULT false_total=262 units
+RESULT false_total=265 units
 RESULT thread_factor=1.000
-RESULT load1=1.95
+RESULT load1=0.81
 RESULT swapins=0 count

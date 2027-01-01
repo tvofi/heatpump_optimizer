@@ -2,7 +2,7 @@
  "dimension": "D5",
  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
  "report_path": "dev/audit/rounds/round13/D5/s8/REPORT.md",
- "exposure": "Comments in the cells cite earlier finding ids, and the task listed the known open findings. tests/README.md, docs/ pages and dev/governance files were opened where a unit names them. Two scripts under dev/audit/harnesses and the path list of the repository were read; no earlier report was opened.",
+ "exposure": "Comments in the cells cite earlier finding ids, and the task listed the known open findings. tests/README.md, docs/ pages and dev/governance files were opened where a unit names them. Two scripts under dev/audit/harnesses and the path list of the repository were read; no earlier report was opened. Five lines of the round 9 harness setup_section.py, which a comment names, were read at the ref.",
  "coverage": [
   {
    "step": "D5.M1",
@@ -64,25 +64,8 @@
    "step": "D5.M3",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D5-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 8579,
-   "examined": 8233,
-   "not_reached": [
-    "tests/block_duty.py (1 check labels no run here printed as ok)",
-    "tests/boost_drift_replay.py (6 check labels no run here printed as ok)",
-    "tests/card.mjs (8 check labels no run here printed as ok)",
-    "tests/card_drift.mjs (1 check labels no run here printed as ok)",
-    "tests/class_ratchet.py (1 check labels no run here printed as ok)",
-    "tests/closure.py (4 check labels no run here printed as ok)",
-    "tests/config_flow_steps.py (83 check labels no run here printed as ok)",
-    "tests/debug_collect.py (1 check labels no run here printed as ok)",
-    "tests/deployment_shape.py (1 check labels no run here printed as ok)",
-    "tests/doc_claims.py (147 check labels no run here printed as ok)",
-    "tests/dst_checks.py (25 check labels no run here printed as ok)",
-    "tests/features_cycle.py (20 check labels no run here printed as ok)",
-    "tests/manual_plan.py (24 check labels no run here printed as ok)",
-    "tests/replay.py (4 check labels no run here printed as ok)",
-    "tests/rolling.py (5 check labels no run here printed as ok)",
-    "tools/audit/round4/D11/d11lib.py (15 check labels no run here printed as ok)"
-   ],
+   "examined": 8579,
+   "not_reached": [],
    "redispatched": [
     {
      "item": "C3",
@@ -133,52 +116,14 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "These cells hold no document; the rows are string literals of test code. m3_labels.py: 4862 are check labels a suite run printed ok, so the stated behaviour held when executed; 3371 are data (fixtures, patterns, snippets, failure details) and explain no mechanism; 24 name absent paths, every one a planted fixture read by hand. Not reached: 346 labels no run here printed as ok."
+   "evidence": "These cells hold no document; the rows are string literals of test code. m3_labels.py: 5104 are check labels a suite run printed ok, so the stated behaviour held when executed; 3117 are data (fixtures, patterns, snippets, failure details) and explain no mechanism; 353 are section titles or readings a run printed; 5 are guards whose condition is the literal False, which print only when a step breaks and did not; 24 name absent paths, every one a planted fixture read by hand. Every check label was driven."
   },
   {
    "step": "D5.M4",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 --seat D5-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4199,
-   "examined": 4162,
-   "not_reached": [
-    "tests/backtest.py#fe75af02ab",
-    "tests/block_duty.py#a313e08d34",
-    "tests/card.mjs#1ca890c6bb",
-    "tests/card.mjs#9fd1aa6b5d",
-    "tests/card.mjs#e7931841f8",
-    "tests/card.mjs#b11836a5ac",
-    "tests/card.mjs#293a2a06c4",
-    "tests/card.mjs#5325d65b24",
-    "tests/card.mjs#f5839d6c2d",
-    "tests/card.mjs#e67a0197c6",
-    "tests/card.mjs#22965e3e98",
-    "tests/card.mjs#25c58848a1",
-    "tests/card_browser.mjs#a33a8f10fc",
-    "tests/card_browser.mjs#a4e21bd609",
-    "tests/closure.py#f8db6ac904",
-    "tests/closure.py#3b5641d334",
-    "tests/comment_ratchet.py#f07a455a78",
-    "tests/config_flow_steps.py#acf72b1255",
-    "tests/config_flow_steps.py#17cb4b4dd5",
-    "tests/config_flow_steps.py#045a9b83c2",
-    "tests/coverage_ratchet.py#f0dc26d162",
-    "tests/debug_collect.py#27a2e8e8ff",
-    "tests/debug_collect.py#b1192af2d6",
-    "tests/debug_collect.py#0d16589a8a",
-    "tests/doc_claims.py#8ea328d101",
-    "tests/doc_claims.py#c09399f400",
-    "tests/doc_claims.py#2c3d459d5b",
-    "tests/doc_claims.py#6c414bd07e",
-    "tests/doc_claims.py#808d1c8aae",
-    "tests/frontend.py#41d3812bf8",
-    "tests/manual_plan.py#0dcade7c6e",
-    "tests/mutation_table.py#e2b1af4b28",
-    "tests/replay.py#d14342df42",
-    "tests/replay.py#ed757123ca",
-    "tests/run.sh#c2ec64d6dd",
-    "tests/run.sh#7f4b67fffc",
-    "tests/run.sh#928da11407"
-   ],
+   "examined": 4199,
+   "not_reached": [],
    "redispatched": [
     {
      "item": "C9",
@@ -1641,17 +1586,13 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "LEDGER.tsv rows all 4199 units: 3388 true, 262 false, 282 no-claim, 267 unverifiable. 37 of the unverifiable have no anchor to run (history, GitHub or Home Assistant facts) and are not_reached; the rest are disputed readings whose anchors ran (DISPUTED.tsv). D5-s8-03, -04, -05 still reproduce."
+   "evidence": "LEDGER.tsv rows all 4199 units: 3400 true, 265 false, 302 no-claim, 232 unverifiable. The unverifiable rows are disputed readings: the proposed contradiction was read and rejected, and its anchors ran (DISPUTED.tsv). Facts of Home Assistant 2025.2.0, its frontend, js-xss and coverage.py were checked in those packages. D5-s8-03, -04, -05 still reproduce."
   }
  ],
  "unfinished": [
   {
-   "step": "D5.M3",
-   "what": "346 check labels were not printed as ok by any run here: branches the run did not take, or a tree without its git history."
-  },
-  {
    "step": "D5.M4",
-   "what": "37 units rest on history, GitHub or Home Assistant facts this seat may not or cannot read; issue numbers were not resolved."
+   "what": "Issue and pull-request numbers in comments were not resolved: a D5 seat reads no GitHub."
   },
   {
    "step": "D5.M4",
@@ -1679,7 +1620,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 2.04,
+    "load1": 0.85,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/delivery_status.py:gather",
@@ -1744,6 +1685,48 @@
   },
   {
    "step": "D5.M4",
+   "title": "coverage_ratchet's pragma cap misses 3 spellings coverage.py excludes; its comment says the patterns match",
+   "severity": "low",
+   "claim": "3 of 5 pragma spellings that the pinned coverage==7.18.0 takes out of the denominator are not counted by tests/coverage_ratchet.py:PRAGMA, e.g. '# pragma no cover', though its comment calls the pattern coverage.py's own default.",
+   "mechanism": "PRAGMA requires the colon and at most one space inside \"no cover\"; coverage.py makes the colon optional and takes any spacing. A statement marked with such a spelling leaves the coverage denominator while the cap on pragmas, which exists to close that escape, does not move.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/pragma_pattern.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/pragma_pattern.py",
+    "value": 3,
+    "unit": "spellings",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 0.85,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/coverage_ratchet.py:PRAGMA",
+   "perturbation": {
+    "change": "PRAGMA takes coverage.py's own default pattern, in memory (--perturb)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "pragma spellings, of five probed, that coverage.py excludes and coverage_ratchet.PRAGMA does not match",
+   "phenomenon_property": "every comment coverage.py reads as an exclusion pragma is counted by the pragma cap",
+   "seam_rule": "grep -rnE 'pragma.*no.*cover' tests/coverage_ratchet.py tools/coverage",
+   "null_control": {
+    "command": "same harness, two comments that are no pragma",
+    "value": 0,
+    "note": "neither pattern matches them"
+   },
+   "stop_rule_class": "bug",
+   "class_guess": "N-structure-blind",
+   "files": [
+    "tests/coverage_ratchet.py"
+   ],
+   "proposed_fix_scope": "Use coverage.py's pragma pattern of the pinned version in PRAGMA.",
+   "id": "D5-s8-03",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
    "title": "tests/card.mjs: 53 of 1104 comment units contradict the code (C1/C2)",
    "severity": "low",
    "claim": "53 of 1104 comment units of tests/card.mjs state something the baseline's code contradicts, e.g. line 53: \"the link census at the end of this file records through it\".",
@@ -1758,7 +1741,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/card.mjs:comment units, through tools/audit/text_ledger.py:units_of",
@@ -1831,26 +1814,26 @@
     "tests/card.mjs"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-03",
+   "id": "D5-s8-04",
    "scope": "D5-s8"
   },
   {
    "step": "D5.M4",
-   "title": "tests/config_flow_steps.py: 47 of 571 comment units contradict the code (C1/C2)",
+   "title": "tests/config_flow_steps.py: 48 of 571 comment units contradict the code (C1/C2)",
    "severity": "low",
-   "claim": "47 of 571 comment units of tests/config_flow_steps.py state something the baseline's code contradicts, e.g. line 1: \"It breaks the duplicate guard, the token probe\".",
+   "claim": "48 of 571 comment units of tests/config_flow_steps.py state something the baseline's code contradicts, e.g. line 12638: \"the one WARNING the dhw branch provokes\".",
    "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/config_flow_steps.py",
     "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
-    "value": 47,
+    "value": 48,
     "unit": "units",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "4-core Linux cloud container, Python 3.14",
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/config_flow_steps.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -1863,6 +1846,7 @@
    "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
    "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/config_flow_steps.py#'",
    "reproduction_steps": [
+    "tests/config_flow_steps.py:12638 \"the one WARNING the dhw branch provokes\": \"the one WARNING the dhw branch provokes\": a run with a counting handler on the root logger recorded 1666 WARNING records from five modules; the sink hangs on the root logger and swallows all of them.",
     "tests/config_flow_steps.py:1 \"It breaks the duplicate guard, the token probe\": \"It breaks the duplicate guard, the token probe, ... grammar\" lists five mutations but self_check runs six (the nest no-op too, config_flow_steps.py:6641, \"all six mutations\"); \"29-page OPTIONS flow\" is 31 pages and the walk \"user -> user_sensors\" skips the price_tibber page config_flow.py async_step_user opens.",
     "tests/config_flow_steps.py:164 \"at the defaults the forms themselves pre-fill\": \"at the defaults the forms themselves pre-fill\" is contradicted: DHW_SCREEN_ANSWERS gives set-point 52.0 (config_flow_steps.py:212) where DEFAULT_DHW_SETPOINT is 55.0, and ZONES_ANSWERS 4.0/3.0/0.1 differ from defaults 3.0/8.0/0.5.",
     "tests/config_flow_steps.py:253 \"Valid answers for the 29 options pages\": \"Valid answers for the 29 options pages\" and \"One dict per page\": the registry holds 31 pages (_OPTION_PAGES) and several, such as rooms, have no dict here.",
@@ -1917,7 +1901,7 @@
     "tests/config_flow_steps.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-04",
+   "id": "D5-s8-05",
    "scope": "D5-s8"
   },
   {
@@ -1936,7 +1920,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/closure.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -1982,7 +1966,7 @@
     "tests/closure.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-05",
+   "id": "D5-s8-06",
    "scope": "D5-s8"
   },
   {
@@ -2001,7 +1985,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/mutation_table.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2042,7 +2026,7 @@
     "tests/mutation_table.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-06",
+   "id": "D5-s8-07",
    "scope": "D5-s8"
   },
   {
@@ -2061,7 +2045,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/doc_claims.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2095,7 +2079,7 @@
     "tests/doc_claims.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-07",
+   "id": "D5-s8-08",
    "scope": "D5-s8"
   },
   {
@@ -2114,7 +2098,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/replay.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2147,26 +2131,26 @@
     "tests/replay.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-08",
+   "id": "D5-s8-09",
    "scope": "D5-s8"
   },
   {
    "step": "D5.M4",
-   "title": "tests/run.sh: 11 of 101 comment units contradict the code (C1/C2)",
+   "title": "tests/run.sh: 12 of 101 comment units contradict the code (C1/C2)",
    "severity": "low",
-   "claim": "11 of 101 comment units of tests/run.sh state something the baseline's code contradicts, e.g. line 2: \"the only files any of them write are the plan payload above and per-run temporary directories. Two scripts touch git\".",
+   "claim": "12 of 101 comment units of tests/run.sh state something the baseline's code contradicts, e.g. line 2: \"the only files any of them write are the plan payload above and per-run temporary directories. Two scripts touch git\".",
    "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles D5-s9-02, which names other units or paths.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/run.sh",
     "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
-    "value": 11,
+    "value": 12,
     "unit": "units",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "4-core Linux cloud container, Python 3.14",
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/run.sh:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2189,6 +2173,7 @@
     "tests/run.sh:594 \"Unit-style checks: fast\": \"Unit-style checks: fast\": lane_units runs features.py and entities.py, recorded at about 3183 s and 4065 s in tests/closures_recorded/, and run.sh:756 says lane_units ends last in CI's fast job.",
     "tests/run.sh:621 \"a span naming no production module but const, coordinator and the package\": \"a span naming no production module but const, coordinator and the package\": the excluded set also holds solve_pipeline, solve_record and fuse_advisor (features_freeze.py:143), so such spans go to cycle too.",
     "tests/run.sh:670 \"The `# type: ignore` count is a source scan and runs here on every pull request\": \"The `# type: ignore` count is a source scan and runs here on every pull request\": it is wired with scopable `run`, and CI pull requests run GATE_SCOPE=auto, which skips it when no file in its closure changed.",
+    "tests/run.sh:720 \"it is the longest single step in the suite\": \"it is the longest single step in the suite\": the recordings the tree holds put features.py above env_drift.py (563 s against 484 s in tests/mutation_table.py SELFTEST_COST), and entities.py at 4065 s and features.py at 3183 s lead tests/closures_recorded/.",
     "tests/run.sh:750 \"it measures a pinned tree, so the integration does not select it\": \"it measures a pinned tree, so the integration does not select it\": tests/arch_score.py's closure in closures.json lists custom_components files such as const.py, so closure.py select runs it when they change."
    ],
    "stop_rule_class": "hygiene",
@@ -2197,7 +2182,7 @@
     "tests/run.sh"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-09",
+   "id": "D5-s8-10",
    "scope": "D5-s8"
   },
   {
@@ -2216,7 +2201,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/dst_checks.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2245,7 +2230,7 @@
     "tests/dst_checks.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-10",
+   "id": "D5-s8-11",
    "scope": "D5-s8"
   },
   {
@@ -2264,7 +2249,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/card_browser.mjs:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2292,7 +2277,7 @@
     "tests/card_browser.mjs"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-11",
+   "id": "D5-s8-12",
    "scope": "D5-s8"
   },
   {
@@ -2311,7 +2296,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/card_rig.mjs:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2337,7 +2322,7 @@
     "tests/card_rig.mjs"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-12",
+   "id": "D5-s8-13",
    "scope": "D5-s8"
   },
   {
@@ -2356,7 +2341,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/manual_plan.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2382,7 +2367,7 @@
     "tests/manual_plan.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-13",
+   "id": "D5-s8-14",
    "scope": "D5-s8"
   },
   {
@@ -2401,7 +2386,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/boost_drift_replay.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2426,7 +2411,7 @@
     "tests/boost_drift_replay.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-14",
+   "id": "D5-s8-15",
    "scope": "D5-s8"
   },
   {
@@ -2445,7 +2430,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/card_drift.mjs:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2470,26 +2455,26 @@
     "tests/card_drift.mjs"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-15",
+   "id": "D5-s8-16",
    "scope": "D5-s8"
   },
   {
    "step": "D5.M4",
-   "title": "tests/coverage_ratchet.py: 4 of 20 comment units contradict the code (C1/C2)",
+   "title": "tests/coverage_ratchet.py: 5 of 20 comment units contradict the code (C1/C2)",
    "severity": "low",
-   "claim": "4 of 20 comment units of tests/coverage_ratchet.py state something the baseline's code contradicts, e.g. line 2: \"Three numbers, all recorded in\".",
+   "claim": "5 of 20 comment units of tests/coverage_ratchet.py state something the baseline's code contradicts, e.g. line 2: \"Three numbers, all recorded in\".",
    "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/coverage_ratchet.py",
     "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
-    "value": 4,
+    "value": 5,
     "unit": "units",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "4-core Linux cloud container, Python 3.14",
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/coverage_ratchet.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2503,6 +2488,7 @@
    "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/coverage_ratchet.py#'",
    "reproduction_steps": [
     "tests/coverage_ratchet.py:2 \"Three numbers, all recorded in\": 'Three numbers, all recorded in coverage_budgets.json' - five recorded numbers are required: package floor, ceiling, config-flow floor, module floor and pragmas (coverage_ratchet.py:253-256).",
+    "tests/coverage_ratchet.py:79 \"The pattern is coverage.py's own default\": \"The pattern is coverage.py's own default\": coverage==7.18.0's default takes an optional colon and any spacing; PRAGMA (tests/coverage_ratchet.py:83) needs the colon and at most one space, so three spellings coverage.py excludes are not counted (pragma_pattern.py).",
     "tests/coverage_ratchet.py:181 \"the recorded-number barrier every ratchet shares\": 'the recorded-number barrier every ratchet shares' - tests/ci_ratchet.py and tests/class_ratchet.py do not call cap_problem (ci_ratchet has its own _finite_number).",
     "tests/coverage_ratchet.py:189 \"So every ratchet calls this on load\": 'So every ratchet calls this on load' - tests/ci_ratchet.py and tests/class_ratchet.py never call it.",
     "tests/coverage_ratchet.py:243 \"the barrier every ratchet shares\": 'cap_problem ... the barrier every ratchet shares' - tests/ci_ratchet.py and tests/class_ratchet.py do not use it."
@@ -2513,7 +2499,7 @@
     "tests/coverage_ratchet.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-16",
+   "id": "D5-s8-17",
    "scope": "D5-s8"
   },
   {
@@ -2532,7 +2518,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/ci_ratchet.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2556,7 +2542,7 @@
     "tests/ci_ratchet.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-17",
+   "id": "D5-s8-18",
    "scope": "D5-s8"
   },
   {
@@ -2575,7 +2561,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/delivery_status.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2599,7 +2585,7 @@
     "tests/delivery_status.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-18",
+   "id": "D5-s8-19",
    "scope": "D5-s8"
   },
   {
@@ -2618,7 +2604,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/debug_collect.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2642,7 +2628,7 @@
     "tests/debug_collect.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-19",
+   "id": "D5-s8-20",
    "scope": "D5-s8"
   },
   {
@@ -2661,7 +2647,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/cycle_lane.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2684,7 +2670,7 @@
     "tests/cycle_lane.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-20",
+   "id": "D5-s8-21",
    "scope": "D5-s8"
   },
   {
@@ -2703,7 +2689,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/rolling.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2726,7 +2712,7 @@
     "tests/rolling.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-21",
+   "id": "D5-s8-22",
    "scope": "D5-s8"
   },
   {
@@ -2745,7 +2731,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/dom_stub.mjs:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2767,7 +2753,7 @@
     "tests/dom_stub.mjs"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-22",
+   "id": "D5-s8-23",
    "scope": "D5-s8"
   },
   {
@@ -2786,7 +2772,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/case_select.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2808,7 +2794,7 @@
     "tests/case_select.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-23",
+   "id": "D5-s8-24",
    "scope": "D5-s8"
   },
   {
@@ -2827,7 +2813,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/deployment_shape.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2849,7 +2835,7 @@
     "tests/deployment_shape.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-24",
+   "id": "D5-s8-25",
    "scope": "D5-s8"
   },
   {
@@ -2868,7 +2854,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/features_cycle.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2890,7 +2876,7 @@
     "tests/features_cycle.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-25",
+   "id": "D5-s8-26",
    "scope": "D5-s8"
   },
   {
@@ -2909,7 +2895,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/backtest.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2930,7 +2916,7 @@
     "tests/backtest.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-26",
+   "id": "D5-s8-27",
    "scope": "D5-s8"
   },
   {
@@ -2949,7 +2935,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/block_duty.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -2970,7 +2956,7 @@
     "tests/block_duty.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-27",
+   "id": "D5-s8-28",
    "scope": "D5-s8"
   },
   {
@@ -2989,7 +2975,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/md_tables.mjs:comment units, through tools/audit/text_ledger.py:units_of",
@@ -3010,7 +2996,7 @@
     "tests/md_tables.mjs"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-28",
+   "id": "D5-s8-29",
    "scope": "D5-s8"
   },
   {
@@ -3029,7 +3015,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/comment_ratchet.py:comment units, through tools/audit/text_ledger.py:units_of",
@@ -3050,7 +3036,7 @@
     "tests/comment_ratchet.py"
    ],
    "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
-   "id": "D5-s8-29",
+   "id": "D5-s8-30",
    "scope": "D5-s8"
   },
   {
@@ -3069,7 +3055,7 @@
     "cpu_or_wall": "count",
     "contention_note": "other suites ran beside it; counts are contention-immune",
     "tolerance": "exact",
-    "load1": 1.95,
+    "load1": 0.81,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:sentences",
@@ -3110,7 +3096,7 @@
     "tests/block_duty.py"
    ],
    "proposed_fix_scope": "Split the sentences; comments only.",
-   "id": "D5-s8-30",
+   "id": "D5-s8-31",
    "scope": "D5-s8"
   }
  ],
@@ -3123,7 +3109,7 @@
   {
    "claim": "text_ledger.py check --plant accepts the ledger and refuses a planted unit",
    "command": "python3 tools/audit/text_ledger.py check --dim D5 dev/audit/rounds/round13/D5/s8/LEDGER.tsv --plant --seat D5-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
-   "value": "exit 0; units=4199; rows=4199; claims=3917; false=262; stale=0; true=3388; unverifiable=267; unrowed=0; orphan=0; malformed=0; plant_refused=1 planted_units=1 in tests/backtest.py"
+   "value": "exit 0; units=4199; rows=4199; claims=3897; false=265; stale=0; true=3400; unverifiable=232; unrowed=0; orphan=0; malformed=0; plant_refused=1 planted_units=1 in tests/backtest.py"
   },
   {
    "claim": "known open D5-s8-03 still reproduces",
@@ -3148,12 +3134,12 @@
   {
    "claim": "Every anchor of a true row holds in the comment-free code",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py",
-   "value": "3388 true rows, 0 failed anchors"
+   "value": "3400 true rows, 0 failed anchors"
   },
   {
    "claim": "Check labels state behaviour that held when run",
    "command": "bash dev/audit/rounds/round13/D5/s8/run_suites.sh $TMPDIR/out; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/m3_labels.py $TMPDIR/out",
-   "value": "4862 labels held"
+   "value": "5104 labels held"
   }
  ],
  "harnesses": [
@@ -3162,6 +3148,7 @@
   "dev/audit/rounds/round13/D5/s8/m3_labels.py",
   "dev/audit/rounds/round13/D5/s8/delivery_gate.py",
   "dev/audit/rounds/round13/D5/s8/cycle_starts.py",
+  "dev/audit/rounds/round13/D5/s8/pragma_pattern.py",
   "dev/audit/rounds/round13/D5/s8/run_suites.sh"
  ],
  "leads": []

@@ -1475,6 +1475,17 @@
   ]
  },
  {
+  "u": "tests/config_flow_steps.py#045a9b83c2",
+  "quote": "the one WARNING the dhw branch provokes",
+  "why": "\"the one WARNING the dhw branch provokes\": a run with a counting handler on the root logger recorded 1666 WARNING records from five modules; the sink hangs on the root logger and swallows all of them.",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "logging\\.getLogger\\(\\)\\.addHandler\\(sink\\)"
+   }
+  ]
+ },
+ {
   "u": "tests/coverage_ratchet.py#446480ae28",
   "quote": "Three numbers, all recorded in",
   "why": "'Three numbers, all recorded in coverage_budgets.json' - five recorded numbers are required: package floor, ceiling, config-flow floor, module floor and pragmas (coverage_ratchet.py:253-256).",
@@ -1486,6 +1497,17 @@
    {
     "f": "tests/coverage_ratchet.py",
     "re": "cap_problem\\(where, budgets, \"pragmas\", integer=True\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/coverage_ratchet.py#f0dc26d162",
+  "quote": "The pattern is coverage.py's own default",
+  "why": "\"The pattern is coverage.py's own default\": coverage==7.18.0's default takes an optional colon and any spacing; PRAGMA (tests/coverage_ratchet.py:83) needs the colon and at most one space, so three spellings coverage.py excludes are not counted (pragma_pattern.py).",
+  "a": [
+   {
+    "f": "tests/coverage_ratchet.py",
+    "re": "PRAGMA = re\\.compile\\(r\"#\\\\s\\*pragma:\\\\s\\*no\\\\s\\?cover\""
    }
   ]
  },
@@ -4413,6 +4435,17 @@
    {
     "f": ".github/workflows/tests.yml",
     "re": "GATE_SCOPE: \\$\\{\\{ inputs\\.gate_scope == 'auto'"
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#928da11407",
+  "quote": "it is the longest single step in the suite",
+  "why": "\"it is the longest single step in the suite\": the recordings the tree holds put features.py above env_drift.py (563 s against 484 s in tests/mutation_table.py SELFTEST_COST), and entities.py at 4065 s and features.py at 3183 s lead tests/closures_recorded/.",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "\"tests/features\\.py\": 563\\.0, \"tests/env_drift\\.py\": 484\\.0"
    }
   ]
  },

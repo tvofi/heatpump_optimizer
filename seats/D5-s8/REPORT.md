@@ -1,6 +1,6 @@
 # D5-s8, round 13
 
-Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. 30 findings, 8 non-findings.
+Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. 31 findings, 8 non-findings.
 
 ## Method
 
@@ -32,7 +32,18 @@ instrument() counts a start only when the caller of _lbfgsb_run is named _multi_
 - Fix: Either count starts at _Descents.run and settle the floor against the pauses production makes, or drop the start term from the code and the docstring.
 
 
-### D5-s8-03 (low, hygiene): tests/card.mjs: 53 of 1104 comment units contradict the code (C1/C2)
+### D5-s8-03 (low, bug): coverage_ratchet's pragma cap misses 3 spellings coverage.py excludes; its comment says the patterns match
+
+3 of 5 pragma spellings that the pinned coverage==7.18.0 takes out of the denominator are not counted by tests/coverage_ratchet.py:PRAGMA, e.g. '# pragma no cover', though its comment calls the pattern coverage.py's own default.
+
+PRAGMA requires the colon and at most one space inside "no cover"; coverage.py makes the colon optional and takes any spacing. A statement marked with such a spelling leaves the coverage denominator while the cap on pragmas, which exists to close that escape, does not move.
+
+- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/pragma_pattern.py`: 3 spellings
+- Perturbation: PRAGMA takes coverage.py's own default pattern, in memory (--perturb): 0
+- Fix: Use coverage.py's pragma pattern of the pinned version in PRAGMA.
+
+
+### D5-s8-04 (low, hygiene): tests/card.mjs: 53 of 1104 comment units contradict the code (C1/C2)
 
 53 of 1104 comment units of tests/card.mjs state something the baseline's code contradicts, e.g. line 53: "the link census at the end of this file records through it".
 
@@ -96,16 +107,17 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/card.mjs:19311 "keeps both 11px lines": 'keeps both 11px lines': .setup-chip-label and .setup-chip-page are var(--hpo-text-xs, 12px) and --hpo-text-xs is 12px (card.js:10134-10141, 9213).
 - tests/card.mjs:20931 "Every button of the panel stops its press and reads the open fields before it acts": 'Every button of the panel stops its press and reads the open fields before it acts': onReset only stops and discards the draft without reading fields (card.js:18603), and only four buttons are tested.
 
-### D5-s8-04 (low, hygiene): tests/config_flow_steps.py: 47 of 571 comment units contradict the code (C1/C2)
+### D5-s8-05 (low, hygiene): tests/config_flow_steps.py: 48 of 571 comment units contradict the code (C1/C2)
 
-47 of 571 comment units of tests/config_flow_steps.py state something the baseline's code contradicts, e.g. line 1: "It breaks the duplicate guard, the token probe".
+48 of 571 comment units of tests/config_flow_steps.py state something the baseline's code contradicts, e.g. line 12638: "the one WARNING the dhw branch provokes".
 
 The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.
 
-- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/config_flow_steps.py`: 47 units
+- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/config_flow_steps.py`: 48 units
 - Perturbation: the contradicted words of tests/config_flow_steps.py's units are cut in memory (--perturb tests/config_flow_steps.py): 0
 - Fix: Correct or delete the quoted words in the listed units; comments and docstrings only.
 
+- tests/config_flow_steps.py:12638 "the one WARNING the dhw branch provokes": "the one WARNING the dhw branch provokes": a run with a counting handler on the root logger recorded 1666 WARNING records from five modules; the sink hangs on the root logger and swallows all of them.
 - tests/config_flow_steps.py:1 "It breaks the duplicate guard, the token probe": "It breaks the duplicate guard, the token probe, ... grammar" lists five mutations but self_check runs six (the nest no-op too, config_flow_steps.py:6641, "all six mutations"); "29-page OPTIONS flow" is 31 pages and the walk "user -> user_sensors" skips the price_tibber page config_flow.py async_step_user opens.
 - tests/config_flow_steps.py:164 "at the defaults the forms themselves pre-fill": "at the defaults the forms themselves pre-fill" is contradicted: DHW_SCREEN_ANSWERS gives set-point 52.0 (config_flow_steps.py:212) where DEFAULT_DHW_SETPOINT is 55.0, and ZONES_ANSWERS 4.0/3.0/0.1 differ from defaults 3.0/8.0/0.5.
 - tests/config_flow_steps.py:253 "Valid answers for the 29 options pages": "Valid answers for the 29 options pages" and "One dict per page": the registry holds 31 pages (_OPTION_PAGES) and several, such as rooms, have no dict here.
@@ -154,7 +166,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/config_flow_steps.py:10623 "presets.grade passes the stored configuration as the answers": "presets.grade passes the stored configuration as the answers": presets.py has no grade function; the callers are house_grade and setup_floors.
 - tests/config_flow_steps.py:11667 "persists decline & clears offer placeholder": "persists decline & clears offer placeholder": the options step only saves the declined flags; it clears no placeholder or offer issue (that is done in repairs.py).
 
-### D5-s8-05 (low, hygiene): tests/closure.py: 26 of 380 comment units contradict the code (C1/C2)
+### D5-s8-06 (low, hygiene): tests/closure.py: 26 of 380 comment units contradict the code (C1/C2)
 
 26 of 380 comment units of tests/closure.py state something the baseline's code contradicts, e.g. line 2: "[--out-dir DIR]".
 
@@ -191,7 +203,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/closure.py:5363 "Two branches re-record the same script, both inside the band": "Two branches re-record the same script, both inside the band": branch b records 450.0 against 200.0, outside the 2x band, and is pinned as outside-band (tests/closure.py:5368-5371).
 - tests/closure.py:5590 "so the table is in its layout and check() reaches the phantom test rather than refusing the order": "so the table is in its layout and check() reaches the phantom test rather than refusing the order": check() runs the phantom test (line 2584) before layout_errors (2704), so order could never stop it reaching it.
 
-### D5-s8-06 (low, hygiene): tests/mutation_table.py: 21 of 246 comment units contradict the code (C1/C2)
+### D5-s8-07 (low, hygiene): tests/mutation_table.py: 21 of 246 comment units contradict the code (C1/C2)
 
 21 of 246 comment units of tests/mutation_table.py state something the baseline's code contradicts, e.g. line 3948: "a green one kills under any baseline".
 
@@ -223,7 +235,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/mutation_table.py:3079 "`H` an executed line, `R` a source read, `F`": "`H` an executed line, `R` a source read, `F` ..., `U` ..., `C` a counted one" as the records: the hook also writes an `S` record per process start, which collect() counts.
 - tests/mutation_table.py:3704 "900 s sits between the two drivers over it (features.py, entities.py) and the next shared one by `recorded_seconds` (boost_drift_replay.py)": "900 s sits between the two drivers over it (features.py, entities.py) and the next shared one by `recorded_seconds` (boost_drift_replay.py)": recordings now put features_plan.py (1891 s) and features_model.py (1331 s) over 900 s, and boost_drift_replay.py at 341 s.
 
-### D5-s8-07 (low, hygiene): tests/doc_claims.py: 14 of 277 comment units contradict the code (C1/C2)
+### D5-s8-08 (low, hygiene): tests/doc_claims.py: 14 of 277 comment units contradict the code (C1/C2)
 
 14 of 277 comment units of tests/doc_claims.py state something the baseline's code contradicts, e.g. line 104: "CONF_ECL110_*_TOPIC, "", str)".
 
@@ -248,7 +260,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/doc_claims.py:5264 "needs the buffer probe (or a combi tank's hot-water probe)": "needs the buffer probe (or a combi tank's hot-water probe)": with only a hot-water probe a combi store reads no lower probe (tank_memory.py:127-128,137), so hp_tank_temp is None; the buffer probe is needed.
 - tests/doc_claims.py:5871 "`hours:<field>`": "`hours:<field>`": hours recurses on the rest as a full reference (hours:age:<slot>); a bare field has no kind and would fail (tests/doc_claims.py:5953).
 
-### D5-s8-08 (low, hygiene): tests/replay.py: 13 of 251 comment units contradict the code (C1/C2)
+### D5-s8-09 (low, hygiene): tests/replay.py: 13 of 251 comment units contradict the code (C1/C2)
 
 13 of 251 comment units of tests/replay.py state something the baseline's code contradicts, e.g. line 4034: "the thread-local flags below".
 
@@ -272,13 +284,13 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/replay.py:2710 "on each of its three branches": 'on each of its three branches' is wrong: open_recorder prints on four branches (MySQL, sqlite URL, --db, default; tools/replay/export.py:366-380) and this function drives four cases.
 - tests/replay.py:3111 "none is in the installed allowlist": 'none is in the installed allowlist' (no ``_entities`` key) is wrong: const.py defines room_temperature_entities, heat_pump_fault_text_entities and pv_forecast_entities CONF_ values, which conf_keys includes.
 
-### D5-s8-09 (low, hygiene): tests/run.sh: 11 of 101 comment units contradict the code (C1/C2)
+### D5-s8-10 (low, hygiene): tests/run.sh: 12 of 101 comment units contradict the code (C1/C2)
 
-11 of 101 comment units of tests/run.sh state something the baseline's code contradicts, e.g. line 2: "the only files any of them write are the plan payload above and per-run temporary directories. Two scripts touch git".
+12 of 101 comment units of tests/run.sh state something the baseline's code contradicts, e.g. line 2: "the only files any of them write are the plan payload above and per-run temporary directories. Two scripts touch git".
 
 The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles D5-s9-02, which names other units or paths.
 
-- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/run.sh`: 11 units
+- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/run.sh`: 12 units
 - Perturbation: the contradicted words of tests/run.sh's units are cut in memory (--perturb tests/run.sh): 0
 - Fix: Correct or delete the quoted words in the listed units; comments and docstrings only.
 
@@ -292,9 +304,10 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/run.sh:594 "Unit-style checks: fast": "Unit-style checks: fast": lane_units runs features.py and entities.py, recorded at about 3183 s and 4065 s in tests/closures_recorded/, and run.sh:756 says lane_units ends last in CI's fast job.
 - tests/run.sh:621 "a span naming no production module but const, coordinator and the package": "a span naming no production module but const, coordinator and the package": the excluded set also holds solve_pipeline, solve_record and fuse_advisor (features_freeze.py:143), so such spans go to cycle too.
 - tests/run.sh:670 "The `# type: ignore` count is a source scan and runs here on every pull request": "The `# type: ignore` count is a source scan and runs here on every pull request": it is wired with scopable `run`, and CI pull requests run GATE_SCOPE=auto, which skips it when no file in its closure changed.
+- tests/run.sh:720 "it is the longest single step in the suite": "it is the longest single step in the suite": the recordings the tree holds put features.py above env_drift.py (563 s against 484 s in tests/mutation_table.py SELFTEST_COST), and entities.py at 4065 s and features.py at 3183 s lead tests/closures_recorded/.
 - tests/run.sh:750 "it measures a pinned tree, so the integration does not select it": "it measures a pinned tree, so the integration does not select it": tests/arch_score.py's closure in closures.json lists custom_components files such as const.py, so closure.py select runs it when they change.
 
-### D5-s8-10 (low, hygiene): tests/dst_checks.py: 9 of 141 comment units contradict the code (C1/C2)
+### D5-s8-11 (low, hygiene): tests/dst_checks.py: 9 of 141 comment units contradict the code (C1/C2)
 
 9 of 141 comment units of tests/dst_checks.py state something the baseline's code contradicts, e.g. line 191: "every divisor-of-60 config".
 
@@ -314,7 +327,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/dst_checks.py:2360 "tests/open_meteo.py execs open_meteo.py and const.py": "tests/open_meteo.py execs open_meteo.py and const.py" is stale: tests/open_meteo.py:87 loads const, drift, replay_doc and open_meteo.
 - tests/dst_checks.py:2465 "a 30-minute run": "a 30-minute run" is contradicted: the switch is on since 02:30Z and the reading that the guard judges is at 03:10Z (dst_checks.py:2467-2468), a 40-minute run.
 
-### D5-s8-11 (low, hygiene): tests/card_browser.mjs: 8 of 157 comment units contradict the code (C1/C2)
+### D5-s8-12 (low, hygiene): tests/card_browser.mjs: 8 of 157 comment units contradict the code (C1/C2)
 
 8 of 157 comment units of tests/card_browser.mjs state something the baseline's code contradicts, e.g. line 1: "its dependency closure is the card source, the payload and itself".
 
@@ -333,7 +346,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/card_browser.mjs:4249 "through every view (the tile and each dialog page)": "through every view (the tile and each dialog page)": ORDER_VIEWS has no health page (card_browser.mjs:4348-4355) although the dialog has one.
 - tests/card_browser.mjs:4344 "Every view the card draws": "Every view the card draws ... and each dialog page": ORDER_VIEWS omits the health dialog page.
 
-### D5-s8-12 (low, hygiene): tests/card_rig.mjs: 6 of 47 comment units contradict the code (C1/C2)
+### D5-s8-13 (low, hygiene): tests/card_rig.mjs: 6 of 47 comment units contradict the code (C1/C2)
 
 6 of 47 comment units of tests/card_rig.mjs state something the baseline's code contradicts, e.g. line 1: "for the Node card harnesses: tests/card.mjs, tests/setup_qa_render.mjs and tests/card_drift.mjs".
 
@@ -350,7 +363,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/card_rig.mjs:469 "The attributes below are the ones a real install publishes": 'The attributes below are the ones a real install publishes', but the fixture's options list includes "unknown", which HEAT_PUMP_ACTION_STATES (const.py:1888) does not.
 - tests/card_rig.mjs:776 "gated on this same union": 'env_drift.py runs inherited_claims_error against the CARD claim file too, gated on this same union' - claims_hygiene_verdict gates per file on claim_kinds (card only when the card JS moved), and card_drift.mjs:808 itself passes justifiesCardClaim, not the union.
 
-### D5-s8-13 (low, hygiene): tests/manual_plan.py: 6 of 101 comment units contradict the code (C1/C2)
+### D5-s8-14 (low, hygiene): tests/manual_plan.py: 6 of 101 comment units contradict the code (C1/C2)
 
 6 of 101 comment units of tests/manual_plan.py state something the baseline's code contradicts, e.g. line 356: "a coordinator restore".
 
@@ -367,7 +380,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/manual_plan.py:1620 "nothing was written here, so no consumer reads it": 'nothing was written here, so no consumer reads it': unload passes coordinator.effective_config to boost.persist_room_source, which reads it via room_source.configured(config) (__init__.py:445-446, boost.py:946); the stub's async_shutdown only skips the off restore.
 - tests/manual_plan.py:2045 "the docs example is the blueprint's own trigger and condition": 'the docs example is the blueprint's own trigger and condition': the check compares only condition (doc_conditions == bp["condition"]); the trigger is never compared.
 
-### D5-s8-14 (low, hygiene): tests/boost_drift_replay.py: 5 of 49 comment units contradict the code (C1/C2)
+### D5-s8-15 (low, hygiene): tests/boost_drift_replay.py: 5 of 49 comment units contradict the code (C1/C2)
 
 5 of 49 comment units of tests/boost_drift_replay.py state something the baseline's code contradicts, e.g. line 2: "The true house and the configured model share a parameter set".
 
@@ -383,7 +396,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/boost_drift_replay.py:179 "the mode select is driven only when its wanted mode differs from auto": 'the mode select is driven only when its wanted mode differs from auto' -> it is driven when the wanted mode differs from the current one (want != mode_is_boost state), so it is also driven to 'auto' after a window (boost_drift_replay.py:343).
 - tests/boost_drift_replay.py:538 "the 03:00 row before the first window": 'the 03:00 row before the first window' -> pre is daily[BOOST_DAYS[0]-1] (day 4's row); the last 03:00 row before the first window (day 5 07:00) is daily[5].
 
-### D5-s8-15 (low, hygiene): tests/card_drift.mjs: 5 of 32 comment units contradict the code (C1/C2)
+### D5-s8-16 (low, hygiene): tests/card_drift.mjs: 5 of 32 comment units contradict the code (C1/C2)
 
 5 of 32 comment units of tests/card_drift.mjs state something the baseline's code contradicts, e.g. line 137: "the tree's card has no `_` seams".
 
@@ -399,22 +412,23 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/card_drift.mjs:796 "The stamp check above is NOT gated on it": 'The stamp check above is NOT gated on it': the claimVersionError stamp check comes below this comment and the claimsAreOurs line (card_drift.mjs:811).
 - tests/card_drift.mjs:854 "The shared-step pattern ids count up per render, process-wide": 'The shared-step pattern ids count up per render, process-wide': the page-global counter is gone (card.mjs:11225 asserts no _sharedPatternSeq on Card); ids are handed out by the card's nextPatternId.
 
-### D5-s8-16 (low, hygiene): tests/coverage_ratchet.py: 4 of 20 comment units contradict the code (C1/C2)
+### D5-s8-17 (low, hygiene): tests/coverage_ratchet.py: 5 of 20 comment units contradict the code (C1/C2)
 
-4 of 20 comment units of tests/coverage_ratchet.py state something the baseline's code contradicts, e.g. line 2: "Three numbers, all recorded in".
+5 of 20 comment units of tests/coverage_ratchet.py state something the baseline's code contradicts, e.g. line 2: "Three numbers, all recorded in".
 
 The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.
 
-- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/coverage_ratchet.py`: 4 units
+- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/coverage_ratchet.py`: 5 units
 - Perturbation: the contradicted words of tests/coverage_ratchet.py's units are cut in memory (--perturb tests/coverage_ratchet.py): 0
 - Fix: Correct or delete the quoted words in the listed units; comments and docstrings only.
 
 - tests/coverage_ratchet.py:2 "Three numbers, all recorded in": 'Three numbers, all recorded in coverage_budgets.json' - five recorded numbers are required: package floor, ceiling, config-flow floor, module floor and pragmas (coverage_ratchet.py:253-256).
+- tests/coverage_ratchet.py:79 "The pattern is coverage.py's own default": "The pattern is coverage.py's own default": coverage==7.18.0's default takes an optional colon and any spacing; PRAGMA (tests/coverage_ratchet.py:83) needs the colon and at most one space, so three spellings coverage.py excludes are not counted (pragma_pattern.py).
 - tests/coverage_ratchet.py:181 "the recorded-number barrier every ratchet shares": 'the recorded-number barrier every ratchet shares' - tests/ci_ratchet.py and tests/class_ratchet.py do not call cap_problem (ci_ratchet has its own _finite_number).
 - tests/coverage_ratchet.py:189 "So every ratchet calls this on load": 'So every ratchet calls this on load' - tests/ci_ratchet.py and tests/class_ratchet.py never call it.
 - tests/coverage_ratchet.py:243 "the barrier every ratchet shares": 'cap_problem ... the barrier every ratchet shares' - tests/ci_ratchet.py and tests/class_ratchet.py do not use it.
 
-### D5-s8-17 (low, hygiene): tests/ci_ratchet.py: 4 of 91 comment units contradict the code (C1/C2)
+### D5-s8-18 (low, hygiene): tests/ci_ratchet.py: 4 of 91 comment units contradict the code (C1/C2)
 
 4 of 91 comment units of tests/ci_ratchet.py state something the baseline's code contradicts, e.g. line 2: "stdlib only besides the archscore import".
 
@@ -429,7 +443,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/ci_ratchet.py:956 "Every arm goes through this, so a mutant that crashes REDDENS its own named check": "Every arm goes through this, so a mutant that crashes REDDENS its own named check" - safe catches only SystemExit (line 961), and arms such as run_minutes(tests_run) and compare call directly, so a crash aborts the self-test.
 - tests/ci_ratchet.py:1579 "300 more seconds of work on the same hosts, in the newest 9 of 16 runs": "300 more seconds of work on the same hosts, in the newest 9 of 16 runs" - the grown runs are i in range(1, 10), and probed(i) is created at t0 + i*7200, so they are the oldest 9.
 
-### D5-s8-18 (low, hygiene): tests/delivery_status.py: 4 of 40 comment units contradict the code (C1/C2)
+### D5-s8-19 (low, hygiene): tests/delivery_status.py: 4 of 40 comment units contradict the code (C1/C2)
 
 4 of 40 comment units of tests/delivery_status.py state something the baseline's code contradicts, e.g. line 120: "Both are read whole: a row in either satisfies `record`, and this must agree with it".
 
@@ -444,7 +458,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/delivery_status.py:678 "a ledger that could not be built must not read as a ledger with nothing in it": "a ledger that could not be built must not read as a ledger with nothing in it" - git log runs without check, so a failing git yields EMPTY and exit 0 (run in the non-git baseline tree: "DELIVERY STATUS EMPTY", rc 0).
 - tests/delivery_status.py:729 "The `delivery-status-publish` lane passes `--emit`": "The `delivery-status-publish` lane passes `--emit`" and "`delivery-status` is not a required context" lane - no workflow runs delivery_status.py; only stamp.py invokes it.
 
-### D5-s8-19 (low, hygiene): tests/debug_collect.py: 4 of 115 comment units contradict the code (C1/C2)
+### D5-s8-20 (low, hygiene): tests/debug_collect.py: 4 of 115 comment units contradict the code (C1/C2)
 
 4 of 115 comment units of tests/debug_collect.py state something the baseline's code contradicts, e.g. line 459: "the domain declares predicted_cost not nullable".
 
@@ -459,7 +473,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/debug_collect.py:3369 "3-tuple monkeypatch compatibility": '3-tuple monkeypatch compatibility': the monkeypatched _price_series returns four arrays and _forecast_arrays unpacks four (coordinator.py:4956).
 - tests/debug_collect.py:3454 "returns (status, rows, meta, horizon, raised)": 'returns (status, rows, meta, horizon, raised)': the fifth value is c._solve_failures, a failure count, not anything raised.
 
-### D5-s8-20 (low, hygiene): tests/cycle_lane.py: 3 of 15 comment units contradict the code (C1/C2)
+### D5-s8-21 (low, hygiene): tests/cycle_lane.py: 3 of 15 comment units contradict the code (C1/C2)
 
 3 of 15 comment units of tests/cycle_lane.py state something the baseline's code contradicts, e.g. line 2: "one pause per L-BFGS-B restart and one per start after the first of each multi-start".
 
@@ -473,7 +487,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/cycle_lane.py:108 "and the function-local `import time` site": "and the function-local `import time` site" - optimizer.py has no function-local import of time; all three sleeps use the module-level _time_mod.
 - tests/cycle_lane.py:195 "A multi-start's own starts": "A multi-start's own starts" - the counter requires the caller to be named _multi_start_minimize, which never calls _lbfgsb_run (starts run from _Descents.run, optimizer.py:1559), so no start is ever counted.
 
-### D5-s8-21 (low, hygiene): tests/rolling.py: 3 of 30 comment units contradict the code (C1/C2)
+### D5-s8-22 (low, hygiene): tests/rolling.py: 3 of 30 comment units contradict the code (C1/C2)
 
 3 of 30 comment units of tests/rolling.py state something the baseline's code contradicts, e.g. line 1: "Every other test solves once".
 
@@ -487,7 +501,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/rolling.py:455 "Nothing else tests the heat-loss learner against a house that really is different from its model": 'Nothing else tests the heat-loss learner against a house that really is different from its model ... every other suite hands the optimizer a model that is true by construction': tests/features_model.py:4192-4216 drives the coordinator's learner against a truth model with a different house_heat_loss_scale.
 - tests/rolling.py:566 "the cap itself, read from the module's documented limit": 'the cap itself, read from the module's documented limit': the test writes the literal 512 and reads nothing from accuracy.py (tests/rolling.py:566), which holds its own literal at :265.
 
-### D5-s8-22 (low, hygiene): tests/dom_stub.mjs: 2 of 10 comment units contradict the code (C1/C2)
+### D5-s8-23 (low, hygiene): tests/dom_stub.mjs: 2 of 10 comment units contradict the code (C1/C2)
 
 2 of 10 comment units of tests/dom_stub.mjs state something the baseline's code contradicts, e.g. line 1: "both harnesses build it against their own `document`".
 
@@ -500,7 +514,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/dom_stub.mjs:1 "both harnesses build it against their own `document`": 'both harnesses build it against their own `document`': makeDomStub is called only by tests/card_rig.mjs, which the harnesses import.
 - tests/dom_stub.mjs:112 "the card and its editor only ever listen on the element the event is dispatched on": 'the card and its editor only ever listen on the element the event is dispatched on': the editor listens on .setup-canvas and reads ev.target (delegation from boxes and pipes).
 
-### D5-s8-23 (low, hygiene): tests/case_select.py: 2 of 86 comment units contradict the code (C1/C2)
+### D5-s8-24 (low, hygiene): tests/case_select.py: 2 of 86 comment units contradict the code (C1/C2)
 
 2 of 86 comment units of tests/case_select.py state something the baseline's code contradicts, e.g. line 808: "until the nightly re-records it".
 
@@ -513,7 +527,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/case_select.py:808 "until the nightly re-records it": 'plan runs the script whole until the nightly re-records it' - no workflow runs case_select record or derive_closures --cases (derive_closures.sh says 'No workflow runs --cases').
 - tests/case_select.py:924 "a stale entry is the nightly's work": 'a stale entry is the nightly's work' - no workflow runs case_select stale or record.
 
-### D5-s8-24 (low, hygiene): tests/deployment_shape.py: 2 of 20 comment units contradict the code (C1/C2)
+### D5-s8-25 (low, hygiene): tests/deployment_shape.py: 2 of 20 comment units contradict the code (C1/C2)
 
 2 of 20 comment units of tests/deployment_shape.py state something the baseline's code contradicts, e.g. line 1: "reach every production file".
 
@@ -526,7 +540,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/deployment_shape.py:1 "reach every production file": Contradicted: "Every other script ... imports the integration as heatpump_optimizer.*" (features.py imports custom_components.heatpump_optimizer.coordinator); "_worker_env branches on that sibling directory" (it adds both parents unconditionally, coordinator.py:1300); "Only three closures ... reach every production file" (class_
 - tests/deployment_shape.py:278 "the only package file it covers": "INERT means no test reads it, and `quality_scale.yaml` -- the only package file it covers" - closure.is_inert returns False for quality_scale.yaml (it left INERT when entities.py began reading it; closure.py:1870 NEVER_WIDENED), so INERT covers no package file.
 
-### D5-s8-25 (low, hygiene): tests/features_cycle.py: 2 of 85 comment units contradict the code (C1/C2)
+### D5-s8-26 (low, hygiene): tests/features_cycle.py: 2 of 85 comment units contradict the code (C1/C2)
 
 2 of 85 comment units of tests/features_cycle.py state something the baseline's code contradicts, e.g. line 1: "The first span is D1-s1-02".
 
@@ -539,7 +553,7 @@ The code under or behind the comment changed (or the comment was written for a p
 - tests/features_cycle.py:1 "The first span is D1-s1-02": "The first span is D1-s1-02 ... The second is R9-P3": the first span is Batch D (line 57) and D1-s1-02 is at line 384; also the exclusion list "const, coordinator and __init__" omits solve_pipeline, solve_record, fuse_advisor (features_freeze.py:143).
 - tests/features_cycle.py:668 "The update-failure hold (``_fail_update_held``) and the price latch both raise inside ``_async_read_inputs``": "The update-failure hold (``_fail_update_held``) and the price latch both raise inside ``_async_read_inputs``": _fail_update_held is called from the except clause of _async_update_data (coordinator.py:3881), not inside _async_read_inputs.
 
-### D5-s8-26 (low, hygiene): tests/backtest.py: 1 of 19 comment units contradict the code (C1/C2)
+### D5-s8-27 (low, hygiene): tests/backtest.py: 1 of 19 comment units contradict the code (C1/C2)
 
 1 of 19 comment units of tests/backtest.py state something the baseline's code contradicts, e.g. line 1: "publishes a prediction with no realised counterpart".
 
@@ -551,7 +565,7 @@ The code under or behind the comment changed (or the comment was written for a p
 
 - tests/backtest.py:1 "publishes a prediction with no realised counterpart": 'PredictedSavingsSensor publishes a prediction with no realised counterpart, so the savings figure has always been a simulation result' -> MonthlySavingsSensor (sensor.py:516-572) publishes the open month's saving computed against the metered actual.
 
-### D5-s8-27 (low, hygiene): tests/block_duty.py: 1 of 99 comment units contradict the code (C1/C2)
+### D5-s8-28 (low, hygiene): tests/block_duty.py: 1 of 99 comment units contradict the code (C1/C2)
 
 1 of 99 comment units of tests/block_duty.py state something the baseline's code contradicts, e.g. line 2: "without that script's solves".
 
@@ -563,7 +577,7 @@ The code under or behind the comment changed (or the comment was written for a p
 
 - tests/block_duty.py:2 "without that script's solves": 'driven without a solve' / 'without that script's solves' -> the script runs the real optimizer: _solve_winter_mild calls opt.optimize (block_duty.py:1981), used by hysteresis_checks' end-to-end section.
 
-### D5-s8-28 (low, hygiene): tests/md_tables.mjs: 1 of 2 comment units contradict the code (C1/C2)
+### D5-s8-29 (low, hygiene): tests/md_tables.mjs: 1 of 2 comment units contradict the code (C1/C2)
 
 1 of 2 comment units of tests/md_tables.mjs state something the baseline's code contradicts, e.g. line 1: "The finder's copy is under dev/audit/rounds/round9/ (evidence-only, not in main's tree".
 
@@ -575,7 +589,7 @@ The code under or behind the comment changed (or the comment was written for a p
 
 - tests/md_tables.mjs:1 "The finder's copy is under dev/audit/rounds/round9/ (evidence-only, not in main's tree": 'The finder's copy is under dev/audit/rounds/round9/ (evidence-only, not in main's tree': dev/audit/rounds/round9/D5/s1/md_tables.mjs is present in this tree.
 
-### D5-s8-29 (low, hygiene): tests/comment_ratchet.py: 1 of 19 comment units contradict the code (C1/C2)
+### D5-s8-30 (low, hygiene): tests/comment_ratchet.py: 1 of 19 comment units contradict the code (C1/C2)
 
 1 of 19 comment units of tests/comment_ratchet.py state something the baseline's code contradicts, e.g. line 218: "(base sha or None, refusal lines, summary line)".
 
@@ -587,7 +601,7 @@ The code under or behind the comment changed (or the comment was written for a p
 
 - tests/comment_ratchet.py:218 "(base sha or None, refusal lines, summary line)": '(base sha or None, refusal lines, summary line)' - measure returns four values, adding the head unit map (comment_ratchet.py:222,227).
 
-### D5-s8-30 (low, hygiene): 146 comment units in 18 of the seat's 33 files hold a sentence over 40 words (C5)
+### D5-s8-31 (low, hygiene): 146 comment units in 18 of the seat's 33 files hold a sentence over 40 words (C5)
 
 146 of 4199 comment units in 18 files carry a sentence over 40 words: tests/mutation_table.py 60, tests/replay.py 21, tests/card.mjs 21, tests/run.sh 14, tests/config_flow_steps.py 6, tests/manual_plan.py 5, tests/dst_checks.py 3, tools/audit/round4/D11/governance_cost.py 2, tests/doc_claims.py 2, tests/closure.py 2, tests/ci_ratchet.py 2, tests/card_browser.mjs 2, tests/rolling.py 1, tests/debug_collect.py 1, tests/cycle_lane.py 1, tests/case_select.py 1, tests/boost_drift_replay.py 1, tests/block_duty.py 1.
 
@@ -601,25 +615,24 @@ Resembles D5-s8-06 and D5-s10-08, whose cells were other files, and the D5-k3 cl
 ## Non-findings
 
 - Every JS comment unit of the cells carries the line its text stands on (D5-s8-07 and D5-s4-03 do not reproduce in these cells): 0 wrong lines (`lib.units against the file text, all 4199 units`)
-- text_ledger.py check --plant accepts the ledger and refuses a planted unit: exit 0; units=4199; rows=4199; claims=3917; false=262; stale=0; true=3388; unverifiable=267; unrowed=0; orphan=0; malformed=0; plant_refused=1 planted_units=1 in tests/backtest.py (`python3 tools/audit/text_ledger.py check --dim D5 dev/audit/rounds/round13/D5/s8/LEDGER.tsv --plant --seat D5-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`)
+- text_ledger.py check --plant accepts the ledger and refuses a planted unit: exit 0; units=4199; rows=4199; claims=3897; false=265; stale=0; true=3400; unverifiable=232; unrowed=0; orphan=0; malformed=0; plant_refused=1 planted_units=1 in tests/backtest.py (`python3 tools/audit/text_ledger.py check --dim D5 dev/audit/rounds/round13/D5/s8/LEDGER.tsv --plant --seat D5-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`)
 - known open D5-s8-03 still reproduces: 1 unit (1bde777cda) names the absent dev/audit/rounds/round4/D11/governance_cost.py (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/closure.py`)
 - known open D5-s8-04 still reproduces: 3 units (34068053f7, b32560c883, 930c97aaab) (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/doc_claims.py`)
 - known open D5-s8-05 still reproduces in part: tests/card.mjs cites DESIGN.md, no such file at the ref (`grep -n 'DESIGN.md' tests/card.mjs; git ls-tree -r --name-only <ref> | grep DESIGN.md`)
 - Repository paths named in the other comment units resolve at the ref: 8 units flagged and read: 3 dead paths are D5-s8-03/-04; the rest name a pinned commit, another repository, a removed file as history, or a record the export leaves out (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/mech.py`)
-- Every anchor of a true row holds in the comment-free code: 3388 true rows, 0 failed anchors (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py`)
-- Check labels state behaviour that held when run: 4862 labels held (`bash dev/audit/rounds/round13/D5/s8/run_suites.sh $TMPDIR/out; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/m3_labels.py $TMPDIR/out`)
+- Every anchor of a true row holds in the comment-free code: 3400 true rows, 0 failed anchors (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py`)
+- Check labels state behaviour that held when run: 5104 labels held (`bash dev/audit/rounds/round13/D5/s8/run_suites.sh $TMPDIR/out; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/m3_labels.py $TMPDIR/out`)
 
 ## Coverage
 
 - D5.M1: 0 of 0. The seat holds no document, so outline prints no row and no reader path starts in its cells. The handed-over items name docs/ or other seats and belong to those seats.
 - D5.M2: 0 of 0. No heading or link row in these cells.
-- D5.M3: 8233 of 8579. These cells hold no document; the rows are string literals of test code. m3_labels.py: 4862 are check labels a suite run printed ok, so the stated behaviour held when executed; 3371 are data (fixtures, patterns, snippets, failure details) and explain no mechanism; 24 name absent paths, every one a planted fixture read by hand. Not reached: 346 labels no run here printed as ok.
-- D5.M4: 4162 of 4199. LEDGER.tsv rows all 4199 units: 3388 true, 262 false, 282 no-claim, 267 unverifiable. 37 of the unverifiable have no anchor to run (history, GitHub or Home Assistant facts) and are not_reached; the rest are disputed readings whose anchors ran (DISPUTED.tsv). D5-s8-03, -04, -05 still reproduce.
+- D5.M3: 8579 of 8579. These cells hold no document; the rows are string literals of test code. m3_labels.py: 5104 are check labels a suite run printed ok, so the stated behaviour held when executed; 3117 are data (fixtures, patterns, snippets, failure details) and explain no mechanism; 353 are section titles or readings a run printed; 5 are guards whose condition is the literal False, which print only when a step breaks and did not; 24 name absent paths, every one a planted fixture read by hand. Every check label was driven.
+- D5.M4: 4199 of 4199. LEDGER.tsv rows all 4199 units: 3400 true, 265 false, 302 no-claim, 232 unverifiable. The unverifiable rows are disputed readings: the proposed contradiction was read and rejected, and its anchors ran (DISPUTED.tsv). Facts of Home Assistant 2025.2.0, its frontend, js-xss and coverage.py were checked in those packages. D5-s8-03, -04, -05 still reproduce.
 
 ## Unfinished
 
-- D5.M3: 346 check labels were not printed as ok by any run here: branches the run did not take, or a tree without its git history.
-- D5.M4: 37 units rest on history, GitHub or Home Assistant facts this seat may not or cannot read; issue numbers were not resolved.
+- D5.M4: Issue and pull-request numbers in comments were not resolved: a D5 seat reads no GitHub.
 - D5.M4: A true row proves one to three anchors a unit, proposed by a reader and executed by ledger_m4.py, not every sentence of a long unit. Each unit was read once.
 - D5.M4: C3 (restatement) and C4 (history share) were judged by one reading with no executed criterion; the flags are in STYLE.tsv and give no finding.
 
@@ -630,10 +643,11 @@ Resembles D5-s8-06 and D5-s10-08, whose cells were other files, and the D5-k3 cl
 - `dev/audit/rounds/round13/D5/s8/m3_labels.py`
 - `dev/audit/rounds/round13/D5/s8/delivery_gate.py`
 - `dev/audit/rounds/round13/D5/s8/cycle_starts.py`
+- `dev/audit/rounds/round13/D5/s8/pragma_pattern.py`
 - `dev/audit/rounds/round13/D5/s8/run_suites.sh`
 - `lib.py`, `cells.txt`, `claims.jsonl`, `false.json`: their inputs
 
 ## Exposure
 
-Comments in the cells cite earlier finding ids, and the task listed the known open findings. tests/README.md, docs/ pages and dev/governance files were opened where a unit names them. Two scripts under dev/audit/harnesses and the path list of the repository were read; no earlier report was opened.
+Comments in the cells cite earlier finding ids, and the task listed the known open findings. tests/README.md, docs/ pages and dev/governance files were opened where a unit names them. Two scripts under dev/audit/harnesses and the path list of the repository were read; no earlier report was opened. Five lines of the round 9 harness setup_section.py, which a comment names, were read at the ref.
 

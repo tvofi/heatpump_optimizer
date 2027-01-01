@@ -72,8 +72,8 @@ def main():
                 if arg("--perturb") is None: print("ANCHOR-FAILED", u, [s[1] for s in seen if not s[0]])
             tally[v] += 1
             c = lambda s: " ".join(str(s).split())
-            if v == "no-claim": rows.append([u, ln, "no-claim", "", "", "-", ""])
-            else: rows.append([u, ln, "claim", "ledger_m4.py " + u, c("; ".join(s[1] for s in seen)) or "read; nothing in the tree to execute against", v, "" if v == "true" else c(r["why"])])
+            if v == "no-claim": rows.append([u, ln, "no-claim", "", "", "-", c(r.get("why", ""))])
+            else: rows.append([u, ln, "claim", "ledger_m4.py " + u, c("; ".join([s[1] for s in seen] + ([r["o"]] if r.get("o") else []))) or "read; nothing in the tree to execute against", v, "" if v == "true" else c(r["why"])])
     if "--write" in sys.argv:
         (HERE / "LEDGER.tsv").write_text("\n".join("\t".join(map(str, r)) for r in [TL.HEADER] + rows) + "\n")
     for f in FILES:

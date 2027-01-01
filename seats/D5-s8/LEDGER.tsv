@@ -10,7 +10,7 @@ tests/backtest.py#601ca265c6	100	claim	ledger_m4.py tests/backtest.py#601ca265c6
 tests/backtest.py#38e0f6f5cf	227	claim	ledger_m4.py tests/backtest.py#38e0f6f5cf	tests/backtest.py:1-482 n=1; tests/backtest.py:1-482 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: 'greedy spends 3.35 against the optimizer's 4.02 ... Its true cost is 4.36' -> running the script on this tree, shoulder greedy costs 5.03 and the optimizer 4.57, so greedy takes the outright-beaten branch (backtest.py:252-258).
 tests/backtest.py#22f22c49c1	245	claim	ledger_m4.py tests/backtest.py#22f22c49c1	tests/backtest.py:1-482 n=1	true	
 tests/backtest.py#72ed4c670d	260	claim	ledger_m4.py tests/backtest.py#72ed4c670d	tests/backtest.py:1-482 n=1	true	
-tests/backtest.py#fe75af02ab	275	claim	ledger_m4.py tests/backtest.py#fe75af02ab	read; nothing in the tree to execute against	unverifiable	rationale about whether to price cycling; the tree has cycling_cost (default 0.0) and nothing to compare the advice with
+tests/backtest.py#fe75af02ab	275	no-claim			-	rationale: states nothing of the code, data or page that the baseline could falsify
 tests/backtest.py#fa12944ff8	280	claim	ledger_m4.py tests/backtest.py#fa12944ff8	tests/backtest.py:1-482 n=1; tests/backtest.py:1-482 n=1; custom_components/heatpump_optimizer/const.py:1-2137 n=1	true	
 tests/backtest.py#8a6cf0386a	342	claim	ledger_m4.py tests/backtest.py#8a6cf0386a	tests/backtest.py:359-359 n=1; custom_components/heatpump_optimizer/optimizer.py:1-6222 n=1	true	
 tests/backtest.py#90aa9b9246	376	claim	ledger_m4.py tests/backtest.py#90aa9b9246	tests/backtest.py:1-482 n=1	true	
@@ -22,7 +22,7 @@ tests/block_duty.py#377daedc7a	2	claim	ledger_m4.py tests/block_duty.py#377daedc
 tests/block_duty.py#24a97f03c5	143	claim	ledger_m4.py tests/block_duty.py#24a97f03c5	tests/block_duty.py:1-2483 n=1; custom_components/heatpump_optimizer/boost.py:1-1256 n=1	true	
 tests/block_duty.py#671a4d5e9f	148	claim	ledger_m4.py tests/block_duty.py#671a4d5e9f	tests/block_duty.py:1-2483 n=1; tests/block_duty.py:1-2483 n=1	true	
 tests/block_duty.py#7215dc55f7	169	claim	ledger_m4.py tests/block_duty.py#7215dc55f7	tests/block_duty.py:1-2483 n=1; tests/block_duty.py:1-2483 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: 'The switch has held its state two minutes, inside both minimums' -> only inp is aged 2 min; old = snap(H) is aged one hour and drives the `aged` hold_supply and early_cutoff._cycle_guard readers (block_duty.py:187,195,199).
-tests/block_duty.py#a313e08d34	428	claim	ledger_m4.py tests/block_duty.py#a313e08d34	read; nothing in the tree to execute against	unverifiable	history about which sites a mutation pass left alive
+tests/block_duty.py#a313e08d34	428	no-claim			-	history: states nothing of the code, data or page that the baseline could falsify
 tests/block_duty.py#3052753e3d	525	claim	ledger_m4.py tests/block_duty.py#3052753e3d	tests/block_duty.py:1-2483 n=1	true	
 tests/block_duty.py#4ca6568c6f	1024	claim	ledger_m4.py tests/block_duty.py#4ca6568c6f	tests/block_duty.py:1-2483 n=1; tests/block_duty.py:1-2483 n=1	true	
 tests/block_duty.py#d614a3e339	1042	claim	ledger_m4.py tests/block_duty.py#d614a3e339	tests/block_duty.py:1-2483 n=1; custom_components/heatpump_optimizer/const.py:1-2137 n=1	true	
@@ -223,7 +223,7 @@ tests/card.mjs#3949797be9	600	no-claim			-
 tests/card.mjs#ab02b042b5	605	no-claim			-	
 tests/card.mjs#a20fe84846	612	no-claim			-	
 tests/card.mjs#318d2308c1	624	claim	ledger_m4.py tests/card.mjs#318d2308c1	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=2; tests/card.mjs:644-644 n=1	true	
-tests/card.mjs#1ca890c6bb	644	claim	ledger_m4.py tests/card.mjs#1ca890c6bb	read; nothing in the tree to execute against	unverifiable	What Lovelace's hui-card assigns is an outside system.
+tests/card.mjs#1ca890c6bb	644	claim	ledger_m4.py tests/card.mjs#1ca890c6bb	tests/card.mjs:640-665 n=5; home-assistant-frontend 20261230.1, hui-card chunk: _element.layout=this.layout, .preview, .editMode	true	
 tests/card.mjs#4b18b6e933	654	claim	ledger_m4.py tests/card.mjs#4b18b6e933	tests/card.mjs:657-657 n=1	true	
 tests/card.mjs#34a5b57a7b	659	claim	ledger_m4.py tests/card.mjs#34a5b57a7b	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:6651-6651 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: 'The enlarged chart has room for an hourly time axis rather than every third hour': timeAxis derives the step from label width, and at 24 h the FONT_EXPANDED 15 dialog chart labels every 3rd hour, sparser than the inline one (card.js:6651, 13070-13075).
 tests/card.mjs#dfa7b8fa57	666	no-claim			-	
@@ -237,14 +237,14 @@ tests/card.mjs#bcd99e69db	727	claim	ledger_m4.py tests/card.mjs#bcd99e69db	tests
 tests/card.mjs#9f8c981f42	750	claim	ledger_m4.py tests/card.mjs#9f8c981f42	tests/card.mjs:751-751 n=1	true	
 tests/card.mjs#cea0587c50	756	claim	ledger_m4.py tests/card.mjs#cea0587c50	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:9876-9876 n=1; tests/card.mjs:766-766 n=1	true	
 tests/card.mjs#2160579836	771	claim	ledger_m4.py tests/card.mjs#2160579836	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:6650-6650 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:6651-6651 n=1	true	
-tests/card.mjs#9fd1aa6b5d	778	claim	ledger_m4.py tests/card.mjs#9fd1aa6b5d	read; nothing in the tree to execute against	unverifiable	Section label plus rationale about bug reports and trust.
+tests/card.mjs#9fd1aa6b5d	778	no-claim			-	label and rationale: states nothing of the code, data or page that the baseline could falsify
 tests/card.mjs#5f4c924f3f	790	claim	ledger_m4.py tests/card.mjs#5f4c924f3f	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:13697-13697 n=1	true	
 tests/card.mjs#e6c84a2c50	798	claim	ledger_m4.py tests/card.mjs#e6c84a2c50	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:13697-13800 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:13697-13800 n=1; tests/card.mjs:809-809 n=1	true	
 tests/card.mjs#741f93b45d	810	claim	ledger_m4.py tests/card.mjs#741f93b45d	tests/card.mjs:812-812 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:13685-13685 n=1	true	
 tests/card.mjs#09da31405d	855	claim	ledger_m4.py tests/card.mjs#09da31405d	custom_components/heatpump_optimizer/optimizer.py:1-6222 n=1; custom_components/heatpump_optimizer/optimizer.py:1-6222 n=2	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: 'A DHW step classified off the DHW path publishes no reason at all': classify_dhw_steps appends a reason for every step, including legionella, ready, window or preheat for running ones (optimizer.py:2310-2322), and any result with DHW power publishes them.
 tests/card.mjs#cb5e34ddfe	884	claim	ledger_m4.py tests/card.mjs#cb5e34ddfe	tests/card.mjs:889-889 n=1; tests/plan_view.py:1-396 n=1	true	
 tests/card.mjs#55943c6dd3	902	claim	ledger_m4.py tests/card.mjs#55943c6dd3	tests/card.mjs:912-912 n=1; tests/card.mjs:925-925 n=1	true	
-tests/card.mjs#e7931841f8	943	claim	ledger_m4.py tests/card.mjs#e7931841f8	read; nothing in the tree to execute against	unverifiable	Section label plus design rationale about auditability.
+tests/card.mjs#e7931841f8	943	no-claim			-	label and rationale: states nothing of the code, data or page that the baseline could falsify
 tests/card.mjs#abeb5cf219	968	claim	ledger_m4.py tests/card.mjs#abeb5cf219	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:6326-6326 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:18476-18504 n=1	true	
 tests/card.mjs#cf7b6c36bc	985	claim	ledger_m4.py tests/card.mjs#cf7b6c36bc	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:18776-18800 n=1; tests/card.mjs:988-988 n=1	true	
 tests/card.mjs#2fdcbc1255	1006	claim	ledger_m4.py tests/card.mjs#2fdcbc1255	custom_components/heatpump_optimizer/sensor.py:1-3082 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
@@ -259,7 +259,7 @@ tests/card.mjs#163fb935d6	1140	claim	ledger_m4.py tests/card.mjs#163fb935d6	cust
 tests/card.mjs#f962955f5e	1164	claim	ledger_m4.py tests/card.mjs#f962955f5e	tests/card.mjs:1167-1167 n=1; tests/card.mjs:12056-12056 n=1	true	
 tests/card.mjs#80ed3b07a5	1184	claim	ledger_m4.py tests/card.mjs#80ed3b07a5	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=3	true	
 tests/card.mjs#6ec99c9d10	1235	claim	ledger_m4.py tests/card.mjs#6ec99c9d10	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
-tests/card.mjs#b11836a5ac	1261	claim	ledger_m4.py tests/card.mjs#b11836a5ac	read; nothing in the tree to execute against	unverifiable	Design rationale for reporting the comfort consequence.
+tests/card.mjs#b11836a5ac	1261	no-claim			-	rationale: states nothing of the code, data or page that the baseline could falsify
 tests/card.mjs#2cde547f92	1268	no-claim			-	
 tests/card.mjs#418691b51f	1273	claim	ledger_m4.py tests/card.mjs#418691b51f	tests/card.mjs:1279-1279 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
 tests/card.mjs#8c0bbf61e3	1302	claim	ledger_m4.py tests/card.mjs#8c0bbf61e3	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; tests/card.mjs:1317-1317 n=1	true	
@@ -361,7 +361,7 @@ tests/card.mjs#90a4e04e51	3032	claim	ledger_m4.py tests/card.mjs#90a4e04e51	cust
 tests/card.mjs#d43b64528b	3045	claim	ledger_m4.py tests/card.mjs#d43b64528b	custom_components/heatpump_optimizer/manual_plan.py:1-484 n=1; tests/card.mjs:3056-3056 n=1	true	
 tests/card.mjs#e0126f16b5	3060	claim	ledger_m4.py tests/card.mjs#e0126f16b5	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
 tests/card.mjs#8de569889c	3091	claim	ledger_m4.py tests/card.mjs#8de569889c	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=7; tests/card.mjs:3102-3102 n=1	true	
-tests/card.mjs#293a2a06c4	3125	claim	ledger_m4.py tests/card.mjs#293a2a06c4	read; nothing in the tree to execute against	unverifiable	Field report and past handle widths; history.
+tests/card.mjs#293a2a06c4	3125	no-claim			-	field history: states nothing of the code, data or page that the baseline could falsify
 tests/card.mjs#716d7ad365	3138	claim	ledger_m4.py tests/card.mjs#716d7ad365	tests/card.mjs:3143-3143 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=6	true	
 tests/card.mjs#c5898fa7a6	3152	claim	ledger_m4.py tests/card.mjs#c5898fa7a6	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
 tests/card.mjs#80a8089d8b	3172	claim	ledger_m4.py tests/card.mjs#80a8089d8b	tests/card.mjs:3181-3181 n=1	true	
@@ -444,7 +444,7 @@ tests/card.mjs#112627f3b6	4621	claim	ledger_m4.py tests/card.mjs#112627f3b6	cust
 tests/card.mjs#9aeb8a1c73	4628	claim	ledger_m4.py tests/card.mjs#9aeb8a1c73	tests/card.mjs:1-21058 n=1; tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#7702107db8	4648	claim	ledger_m4.py tests/card.mjs#7702107db8	tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#e636fea634	4661	no-claim			-	
-tests/card.mjs#5325d65b24	4679	claim	ledger_m4.py tests/card.mjs#5325d65b24	read; nothing in the tree to execute against	unverifiable	The 204/6 sweep counts are history; only the tabindex -1 under a picker is in the tree.
+tests/card.mjs#5325d65b24	4679	claim	ledger_m4.py tests/card.mjs#5325d65b24	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=4; the sweep counts are history	true	
 tests/card.mjs#883677d880	4704	claim	ledger_m4.py tests/card.mjs#883677d880	tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#8c90f3ba4f	4737	claim	ledger_m4.py tests/card.mjs#8c90f3ba4f	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=2; tests/card.mjs:1-21058 n=2	true	
 tests/card.mjs#213989f1d9	4762	claim	ledger_m4.py tests/card.mjs#213989f1d9	tests/card.mjs:1-21058 n=1	true	
@@ -468,7 +468,7 @@ tests/card.mjs#ceb1b4d5d2	5047	claim	ledger_m4.py tests/card.mjs#ceb1b4d5d2	cust
 tests/card.mjs#caf9870bf4	5078	claim	ledger_m4.py tests/card.mjs#caf9870bf4	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
 tests/card.mjs#3b09dbac0a	5098	claim	ledger_m4.py tests/card.mjs#3b09dbac0a	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; custom_components/heatpump_optimizer/price_tiles.py:1-435 n=1	true	
 tests/card.mjs#5537918f3f	5135	claim	ledger_m4.py tests/card.mjs#5537918f3f	custom_components/heatpump_optimizer/price_tiles.py:1-435 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
-tests/card.mjs#f5839d6c2d	5155	claim	ledger_m4.py tests/card.mjs#f5839d6c2d	read; nothing in the tree to execute against	unverifiable	The label recounts survivors of an earlier review round; the boundaries themselves are asserted below.
+tests/card.mjs#f5839d6c2d	5155	no-claim			-	label: states nothing of the code, data or page that the baseline could falsify
 tests/card.mjs#91810f2124	5182	claim	ledger_m4.py tests/card.mjs#91810f2124	tests/card.mjs:1-21058 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
 tests/card.mjs#6571800418	5217	claim	ledger_m4.py tests/card.mjs#6571800418	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
 tests/card.mjs#4980a1d12b	5236	claim	ledger_m4.py tests/card.mjs#4980a1d12b	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
@@ -624,7 +624,7 @@ tests/card.mjs#0f2f2dc803	8161	claim	ledger_m4.py tests/card.mjs#0f2f2dc803	test
 tests/card.mjs#8c24967032	8162	claim	ledger_m4.py tests/card.mjs#8c24967032	tests/card.mjs:8162-8162 n=1	true	
 tests/card.mjs#17116fc0ca	8163	claim	ledger_m4.py tests/card.mjs#17116fc0ca	tests/card.mjs:8163-8163 n=1	true	
 tests/card.mjs#a08b1326a6	8164	claim	ledger_m4.py tests/card.mjs#a08b1326a6	tests/card.mjs:8164-8164 n=1	true	
-tests/card.mjs#e67a0197c6	8168	claim	ledger_m4.py tests/card.mjs#e67a0197c6	read; nothing in the tree to execute against	unverifiable	describes the old glyph and an angle measured on one drawing; the angle was not recomputed
+tests/card.mjs#e67a0197c6	8168	no-claim			-	history of a removed glyph: states nothing of the code, data or page that the baseline could falsify
 tests/card.mjs#36583c0ef2	8174	claim	ledger_m4.py tests/card.mjs#36583c0ef2	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; tests/card.mjs:8178-8178 n=1	true	
 tests/card.mjs#6b389d9f53	8182	claim	ledger_m4.py tests/card.mjs#6b389d9f53	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; tests/card.mjs:8187-8187 n=1	true	
 tests/card.mjs#8383392570	8191	claim	ledger_m4.py tests/card.mjs#8383392570	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
@@ -1100,7 +1100,7 @@ tests/card.mjs#c6dfb7c848	16725	claim	ledger_m4.py tests/card.mjs#c6dfb7c848	tes
 tests/card.mjs#23c9ac454d	16748	claim	ledger_m4.py tests/card.mjs#23c9ac454d	tests/card.mjs:16748-16760 n=1	true	
 tests/card.mjs#296db75fb5	16794	claim	ledger_m4.py tests/card.mjs#296db75fb5	custom_components/heatpump_optimizer/heat_price.py:1-206 n=1; tests/card.mjs:16794-16806 n=1	true	
 tests/card.mjs#3d23b8a6ba	16818	claim	ledger_m4.py tests/card.mjs#3d23b8a6ba	tests/card.mjs:16818-16838 n=1	true	
-tests/card.mjs#9920c5a9f4	16840	no-claim			-	
+tests/card.mjs#9920c5a9f4	16840	no-claim			-	section banner
 tests/card.mjs#7b68c0c3e0	16864	claim	ledger_m4.py tests/card.mjs#7b68c0c3e0	tests/card.mjs:16864-16874 n=1	true	
 tests/card.mjs#8672d8bdcb	16873	claim	ledger_m4.py tests/card.mjs#8672d8bdcb	tests/card.mjs:16873-16913 n=1	true	
 tests/card.mjs#b90d8e6f70	16914	claim	ledger_m4.py tests/card.mjs#b90d8e6f70	tests/card.mjs:16914-16926 n=1	true	
@@ -1109,8 +1109,8 @@ tests/card.mjs#7cf6055a42	16932	claim	ledger_m4.py tests/card.mjs#7cf6055a42	tes
 tests/card.mjs#5d8d202b18	16939	claim	ledger_m4.py tests/card.mjs#5d8d202b18	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; tests/card.mjs:16939-16959 n=1	true	
 tests/card.mjs#8b4cf71ddc	16958	claim	ledger_m4.py tests/card.mjs#8b4cf71ddc	tests/card.mjs:16958-16968 n=1; tests/card.mjs:16958-16966 n=1	true	
 tests/card.mjs#7159e4bd66	16971	claim	ledger_m4.py tests/card.mjs#7159e4bd66	tests/card.mjs:16971-17021 n=1; tests/card.mjs:16971-16991 n=1	true	
-tests/card.mjs#dc02acea39	17038	no-claim			-	
-tests/card.mjs#0e41e13a8b	17102	no-claim			-	
+tests/card.mjs#dc02acea39	17038	no-claim			-	section banner
+tests/card.mjs#0e41e13a8b	17102	no-claim			-	section banner
 tests/card.mjs#1f86ba33b7	17178	claim	ledger_m4.py tests/card.mjs#1f86ba33b7	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
 tests/card.mjs#7b3559a222	17215	claim	ledger_m4.py tests/card.mjs#7b3559a222	tests/card.mjs:17215-17221 n=1	true	
 tests/card.mjs#688c3366fe	17241	claim	ledger_m4.py tests/card.mjs#688c3366fe	tests/card.mjs:17241-17255 n=1	true	
@@ -1135,7 +1135,7 @@ tests/card.mjs#9361009fd4	17725	claim	ledger_m4.py tests/card.mjs#9361009fd4	tes
 tests/card.mjs#0bbc7dfab8	17793	claim	ledger_m4.py tests/card.mjs#0bbc7dfab8	tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#800383f0e7	17806	claim	ledger_m4.py tests/card.mjs#800383f0e7	tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#33e71f72d4	17828	claim	ledger_m4.py tests/card.mjs#33e71f72d4	tests/card.mjs:1-21058 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
-tests/card.mjs#22965e3e98	17847	claim	ledger_m4.py tests/card.mjs#22965e3e98	read; nothing in the tree to execute against	unverifiable	How the pipe met the port before a drawing change is history; the code only exempts mixing_valve.a.
+tests/card.mjs#22965e3e98	17847	no-claim			-	history of a former drawing: states nothing of the code, data or page that the baseline could falsify
 tests/card.mjs#eafa98f923	17880	claim	ledger_m4.py tests/card.mjs#eafa98f923	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
 tests/card.mjs#aad2f95aee	17892	claim	ledger_m4.py tests/card.mjs#aad2f95aee	tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#8738025040	17904	claim	ledger_m4.py tests/card.mjs#8738025040	tests/card.mjs:1-21058 n=1	true	
@@ -1146,7 +1146,7 @@ tests/card.mjs#ae30a9d6ff	17988	claim	ledger_m4.py tests/card.mjs#ae30a9d6ff	tes
 tests/card.mjs#5a4e4cbe89	17992	claim	ledger_m4.py tests/card.mjs#5a4e4cbe89	tests/card.mjs:1-21058 n=1; tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#d126cd3c94	18022	claim	ledger_m4.py tests/card.mjs#d126cd3c94	tests/card.mjs:1-21058 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
 tests/card.mjs#82c9005471	18043	claim	ledger_m4.py tests/card.mjs#82c9005471	tests/card.mjs:1-21058 n=1	true	
-tests/card.mjs#25c58848a1	18048	claim	ledger_m4.py tests/card.mjs#25c58848a1	read; nothing in the tree to execute against	unverifiable	That the stripped drawing equals one that filled every open way black is history; only a recorded hash is compared.
+tests/card.mjs#25c58848a1	18048	no-claim			-	history of a former drawing: states nothing of the code, data or page that the baseline could falsify
 tests/card.mjs#24d4667eb5	18053	claim	ledger_m4.py tests/card.mjs#24d4667eb5	tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#1d4dfe34aa	18065	claim	ledger_m4.py tests/card.mjs#1d4dfe34aa	tests/card.mjs:1-21058 n=1; tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#ed354c6183	18078	claim	ledger_m4.py tests/card.mjs#ed354c6183	tests/card.mjs:1-21058 n=1	true	
@@ -1174,15 +1174,15 @@ tests/card.mjs#efb2d20b40	18518	claim	ledger_m4.py tests/card.mjs#efb2d20b40	tes
 tests/card.mjs#b5460431ff	18531	claim	ledger_m4.py tests/card.mjs#b5460431ff	tests/card.mjs:18532-18538 n=1	true	
 tests/card.mjs#c71e7afa1b	18544	claim	ledger_m4.py tests/card.mjs#c71e7afa1b	tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#958eb5855c	18568	claim	ledger_m4.py tests/card.mjs#958eb5855c	tests/card.mjs:1-21058 n=1	true	
-tests/card.mjs#fba71cb4d8	18582	no-claim			-	
+tests/card.mjs#fba71cb4d8	18582	no-claim			-	section label
 tests/card.mjs#03bf9138f6	18595	claim	ledger_m4.py tests/card.mjs#03bf9138f6	tests/card.mjs:1-21058 n=1	true	
-tests/card.mjs#bfede97556	18605	no-claim			-	
+tests/card.mjs#bfede97556	18605	no-claim			-	section label
 tests/card.mjs#0138b4d046	18636	claim	ledger_m4.py tests/card.mjs#0138b4d046	tests/card.mjs:1-21058 n=1	true	
-tests/card.mjs#f788a7d66a	18660	no-claim			-	
-tests/card.mjs#7e76e65db8	18674	no-claim			-	
+tests/card.mjs#f788a7d66a	18660	no-claim			-	section label
+tests/card.mjs#7e76e65db8	18674	no-claim			-	section label
 tests/card.mjs#df38c3dead	18698	claim	ledger_m4.py tests/card.mjs#df38c3dead	tests/card.mjs:1-21058 n=1; custom_components/heatpump_optimizer/const.py:1-2137 n=1	true	
 tests/card.mjs#3f07f62dc6	18707	claim	ledger_m4.py tests/card.mjs#3f07f62dc6	tests/card.mjs:1-21058 n=1	true	
-tests/card.mjs#4d2da5a423	18723	no-claim			-	
+tests/card.mjs#4d2da5a423	18723	no-claim			-	heading of the block with a date and topic list
 tests/card.mjs#2902c9afcd	18733	claim	ledger_m4.py tests/card.mjs#2902c9afcd	tests/card.mjs:1-21058 n=1; custom_components/heatpump_optimizer/pump_mode.py:1-391 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: 'every spelling the mode table reads': opts holds only m.key, m.label and m.options, while pump_mode._ALIASES also reads e.g. 'cool only', 'cool dhw', 'cooling and dhw' (pump_mode.py:189-213).
 tests/card.mjs#c501676cdb	18764	claim	ledger_m4.py tests/card.mjs#c501676cdb	tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#7e88de7b7e	18770	claim	ledger_m4.py tests/card.mjs#7e88de7b7e	tests/card.mjs:1-21058 n=1	true	
@@ -1201,7 +1201,7 @@ tests/card.mjs#c24591b045	18938	claim	ledger_m4.py tests/card.mjs#c24591b045	tes
 tests/card.mjs#786b94bd34	18956	claim	ledger_m4.py tests/card.mjs#786b94bd34	tests/card.mjs:1-21058 n=1; tests/card.mjs:1-21058 n=1; tests/card.mjs:18992-18995 n=3	true	
 tests/card.mjs#675ef8c603	18971	claim	ledger_m4.py tests/card.mjs#675ef8c603	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
 tests/card.mjs#686051f022	19002	claim	ledger_m4.py tests/card.mjs#686051f022	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; tests/card.mjs:1-21058 n=1	true	
-tests/card.mjs#3fad942ba7	19037	no-claim			-	
+tests/card.mjs#3fad942ba7	19037	no-claim			-	section label
 tests/card.mjs#ee3f1355f5	19039	claim	ledger_m4.py tests/card.mjs#ee3f1355f5	tests/card.mjs:19057-19058 n=1; custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1; custom_components/heatpump_optimizer/services.py:1-1734 n=1	true	
 tests/card.mjs#ecfee58a2b	19063	claim	ledger_m4.py tests/card.mjs#ecfee58a2b	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: 'rejects ... non-ISO currency codes': setConfig only tests /^[A-Za-z]{3}$/ (card.js:22447), so any three letters such as XXQ are accepted; no ISO list is consulted.
 tests/card.mjs#683808fc66	19106	claim	ledger_m4.py tests/card.mjs#683808fc66	tests/card.mjs:1-21058 n=1; tests/card.mjs:1-21058 n=1	true	
@@ -1211,7 +1211,7 @@ tests/card.mjs#146b3de57a	19139	claim	ledger_m4.py tests/card.mjs#146b3de57a	tes
 tests/card.mjs#5ddc85ac81	19144	claim	ledger_m4.py tests/card.mjs#5ddc85ac81	tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#db9ecff7d5	19158	claim	ledger_m4.py tests/card.mjs#db9ecff7d5	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
 tests/card.mjs#a14a1afba6	19179	claim	ledger_m4.py tests/card.mjs#a14a1afba6	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
-tests/card.mjs#00ba61f29d	19200	no-claim			-	
+tests/card.mjs#00ba61f29d	19200	no-claim			-	section label
 tests/card.mjs#f9fa35f725	19221	claim	ledger_m4.py tests/card.mjs#f9fa35f725	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#4ff5238bde	19252	claim	ledger_m4.py tests/card.mjs#4ff5238bde	tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#2ef68a1327	19275	claim	ledger_m4.py tests/card.mjs#2ef68a1327	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=2	true	
@@ -1221,12 +1221,12 @@ tests/card.mjs#a0f0fecc5c	19325	claim	ledger_m4.py tests/card.mjs#a0f0fecc5c	tes
 tests/card.mjs#64e848f15a	19384	claim	ledger_m4.py tests/card.mjs#64e848f15a	tests/card.mjs:1-21058 n=1; tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#fb16e4c518	19402	claim	ledger_m4.py tests/card.mjs#fb16e4c518	tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#34b3945fb3	19423	claim	ledger_m4.py tests/card.mjs#34b3945fb3	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: 'type tokens for every HTML text rule': .receipt-h and .setup-assistant .asst-head keep a literal font-size: 1em (card.js:15882, 16117); the check only bans px.
-tests/card.mjs#5633b96684	19440	no-claim			-	
-tests/card.mjs#067a83d15e	19447	no-claim			-	
+tests/card.mjs#5633b96684	19440	no-claim			-	section label
+tests/card.mjs#067a83d15e	19447	no-claim			-	section label
 tests/card.mjs#fe5018ebc1	19481	claim	ledger_m4.py tests/card.mjs#fe5018ebc1	tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#bc5b959b69	19498	claim	ledger_m4.py tests/card.mjs#bc5b959b69	tests/card.mjs:1-21058 n=1; tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#bcdaedbf3b	19515	claim	ledger_m4.py tests/card.mjs#bcdaedbf3b	tests/card.mjs:1-21058 n=1	true	
-tests/card.mjs#156163d227	19526	no-claim			-	
+tests/card.mjs#156163d227	19526	no-claim			-	section label
 tests/card.mjs#b1e5732ac5	19528	claim	ledger_m4.py tests/card.mjs#b1e5732ac5	tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#8e42811e8c	19542	claim	ledger_m4.py tests/card.mjs#8e42811e8c	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=2; tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#ee8a54d969	19548	claim	ledger_m4.py tests/card.mjs#ee8a54d969	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; tests/card.mjs:1-21058 n=1	true	
@@ -1253,8 +1253,8 @@ tests/card.mjs#8f9da2271a	20073	claim	ledger_m4.py tests/card.mjs#8f9da2271a	tes
 tests/card.mjs#965eea2898	20116	claim	ledger_m4.py tests/card.mjs#965eea2898	tests/card.mjs:1-21058 n=1; tests/card.mjs:1-21058 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: 'each spelling planted in the shipped card, as a new method and inside a listed one': the markup-building spellings and the hand-on case are planted only in a new method (plant(body), card.mjs:20135-20137); only lookup and free spellings go into a listed one.
 tests/card.mjs#25842ff908	20165	claim	ledger_m4.py tests/card.mjs#25842ff908	tests/card.mjs:1-21058 n=1; tests/features_surface.py:1-15286 n=1	true	
 tests/card.mjs#711218a535	20247	claim	ledger_m4.py tests/card.mjs#711218a535	tests/card.mjs:1-21058 n=1; tests/card.mjs:1-21058 n=1	true	
-tests/card.mjs#b3bc929372	20405	no-claim			-	
-tests/card.mjs#768ca0dd8d	20421	no-claim			-	
+tests/card.mjs#b3bc929372	20405	no-claim			-	label
+tests/card.mjs#768ca0dd8d	20421	no-claim			-	label
 tests/card.mjs#adfe1b7ebf	20457	claim	ledger_m4.py tests/card.mjs#adfe1b7ebf	tests/card.mjs:1-21058 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: 'Returns top-level function/method blocks (depth 0 functions...)': with classDepth < 0 every depth-0 brace block, object literals included, is marked isFn and returned (card.mjs:20467).
 tests/card.mjs#3bf99a8d1b	20594	claim	ledger_m4.py tests/card.mjs#3bf99a8d1b	tests/card.mjs:1-21058 n=1	true	
 tests/card.mjs#0d88712851	20603	claim	ledger_m4.py tests/card.mjs#0d88712851	tests/card.mjs:1-21058 n=1	true	
@@ -1340,7 +1340,7 @@ tests/card_browser.mjs#ce66dd2fcb	1665	claim	ledger_m4.py tests/card_browser.mjs
 tests/card_browser.mjs#dacf4dd18d	1670	claim	ledger_m4.py tests/card_browser.mjs#dacf4dd18d	tests/card_browser.mjs:1674-1674 n=1; tests/card_browser.mjs:1785-1785 n=1	true	
 tests/card_browser.mjs#3d6230cee2	1689	claim	ledger_m4.py tests/card_browser.mjs#3d6230cee2	tests/card_browser.mjs:1675-1675 n=1; tests/card_browser.mjs:1691-1691 n=1	true	
 tests/card_browser.mjs#4ff8de2a5d	1694	claim	ledger_m4.py tests/card_browser.mjs#4ff8de2a5d	tests/card_browser.mjs:1703-1703 n=1; tests/card_browser.mjs:1702-1702 n=1	true	
-tests/card_browser.mjs#a33a8f10fc	1715	claim	ledger_m4.py tests/card_browser.mjs#a33a8f10fc	read; nothing in the tree to execute against	unverifiable	The blur is in the code, but that opening a page focuses its tab is native-dialog/browser behaviour; not checked.
+tests/card_browser.mjs#a33a8f10fc	1715	claim	ledger_m4.py tests/card_browser.mjs#a33a8f10fc	tests/card_browser.mjs:1-4557 n=1; Chromium run: showModal() in a shadow root focuses the role=tab button	true	
 tests/card_browser.mjs#41afb3326e	1732	claim	ledger_m4.py tests/card_browser.mjs#41afb3326e	tests/card_browser.mjs:1739-1739 n=1; tests/card_browser.mjs:1744-1744 n=1	true	
 tests/card_browser.mjs#5a0dfaa311	1771	claim	ledger_m4.py tests/card_browser.mjs#5a0dfaa311	tests/card_browser.mjs:1776-1776 n=1; tests/card_browser.mjs:1821-1821 n=1	true	
 tests/card_browser.mjs#2ddcf66622	1791	claim	ledger_m4.py tests/card_browser.mjs#2ddcf66622	tests/card_browser.mjs:1802-1802 n=1; tests/card_browser.mjs:1803-1803 n=1	true	
@@ -1348,7 +1348,7 @@ tests/card_browser.mjs#afd7c62c60	1812	claim	ledger_m4.py tests/card_browser.mjs
 tests/card_browser.mjs#5557442b80	1829	claim	ledger_m4.py tests/card_browser.mjs#5557442b80	tests/card_browser.mjs:1836-1836 n=1; tests/card_browser.mjs:1839-1839 n=1; tests/card_browser.mjs:1832-1977 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: "One page per viewport": dialogKeyboard opens a single page (card_browser.mjs:1836) and resizes it with setViewportSize for each mount (:1839).
 tests/card_browser.mjs#56add97f2e	1979	claim	ledger_m4.py tests/card_browser.mjs#56add97f2e	tests/card_browser.mjs:2586-2586 n=1	true	
 tests/card_browser.mjs#70a30068da	2045	claim	ledger_m4.py tests/card_browser.mjs#70a30068da	tests/card_browser.mjs:2050-2050 n=1	true	
-tests/card_browser.mjs#0c3b2986fd	2067	no-claim			-	
+tests/card_browser.mjs#0c3b2986fd	2067	no-claim			-	Fall-through label inside an empty catch.
 tests/card_browser.mjs#8142d51017	2127	claim	ledger_m4.py tests/card_browser.mjs#8142d51017	tests/card_browser.mjs:2138-2138 n=1; tests/card_browser.mjs:2629-2629 n=1	true	
 tests/card_browser.mjs#1d33e92adc	2146	claim	ledger_m4.py tests/card_browser.mjs#1d33e92adc	tests/card_browser.mjs:2148-2148 n=1; tests/card_browser.mjs:2149-2149 n=1	true	
 tests/card_browser.mjs#969ca36a20	2150	claim	ledger_m4.py tests/card_browser.mjs#969ca36a20	tests/card_browser.mjs:2154-2154 n=1	true	
@@ -1359,13 +1359,13 @@ tests/card_browser.mjs#aa336dccb2	2188	claim	ledger_m4.py tests/card_browser.mjs
 tests/card_browser.mjs#49bed07a5f	2214	claim	ledger_m4.py tests/card_browser.mjs#49bed07a5f	tests/card_browser.mjs:2249-2249 n=1; tests/card_browser.mjs:2251-2251 n=1	true	
 tests/card_browser.mjs#b20537c6f7	2257	claim	ledger_m4.py tests/card_browser.mjs#b20537c6f7	tests/card_browser.mjs:2267-2267 n=1; tests/card_browser.mjs:2268-2268 n=1	true	
 tests/card_browser.mjs#8fb0b8aaab	2270	claim	ledger_m4.py tests/card_browser.mjs#8fb0b8aaab	tests/card_browser.mjs:2287-2287 n=1; tests/card_browser.mjs:2288-2288 n=1	true	
-tests/card_browser.mjs#7361c52b86	2299	no-claim			-	
+tests/card_browser.mjs#7361c52b86	2299	no-claim			-	Section banner.
 tests/card_browser.mjs#2573642d9e	2307	claim	ledger_m4.py tests/card_browser.mjs#2573642d9e	tests/card_browser.mjs:2407-2407 n=1; tests/card_browser.mjs:2411-2411 n=1	true	
 tests/card_browser.mjs#13e5cb8074	2327	claim	ledger_m4.py tests/card_browser.mjs#13e5cb8074	tests/card_browser.mjs:2329-2329 n=1; tests/card_browser.mjs:2330-2330 n=1	true	
 tests/card_browser.mjs#ee34160878	2391	claim	ledger_m4.py tests/card_browser.mjs#ee34160878	tests/card_browser.mjs:2400-2400 n=1	true	
 tests/card_browser.mjs#ec60aa1389	2415	claim	ledger_m4.py tests/card_browser.mjs#ec60aa1389	tests/card_browser.mjs:2437-2437 n=1; tests/card_browser.mjs:2439-2439 n=1; tests/card_browser.mjs:2445-2445 n=1; tests/card_browser.mjs:2440-2440 n=1; tests/card_browser.mjs:2453-2453 n=1	true	
 tests/card_browser.mjs#738082e0fb	2456	claim	ledger_m4.py tests/card_browser.mjs#738082e0fb	tests/card_browser.mjs:2477-2477 n=1; tests/card_browser.mjs:2467-2467 n=1; tests/card_browser.mjs:2523-2523 n=1	true	
-tests/card_browser.mjs#80a21004fb	2527	no-claim			-	
+tests/card_browser.mjs#80a21004fb	2527	no-claim			-	Section banner.
 tests/card_browser.mjs#90f4f16fde	2531	claim	ledger_m4.py tests/card_browser.mjs#90f4f16fde	tests/card_browser.mjs:2535-2535 n=1; tests/card_browser.mjs:2536-2543 n=3	true	
 tests/card_browser.mjs#86d9fc7d79	2537	claim	ledger_m4.py tests/card_browser.mjs#86d9fc7d79	tests/card_browser.mjs:2542-2542 n=1; tests/card_browser.mjs:2543-2543 n=1; tests/card_browser.mjs:2611-2611 n=1	true	
 tests/card_browser.mjs#ffec562823	2549	claim	ledger_m4.py tests/card_browser.mjs#ffec562823	tests/card_browser.mjs:2568-2568 n=1	true	
@@ -1373,7 +1373,7 @@ tests/card_browser.mjs#4e216004ef	2571	claim	ledger_m4.py tests/card_browser.mjs
 tests/card_browser.mjs#b4a0decdfe	2581	claim	ledger_m4.py tests/card_browser.mjs#b4a0decdfe	tests/card_browser.mjs:2584-2584 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
 tests/card_browser.mjs#0db13a631d	2653	claim	ledger_m4.py tests/card_browser.mjs#0db13a631d	tests/card_browser.mjs:2655-2655 n=1; tests/card_browser.mjs:2639-2639 n=1	true	
 tests/card_browser.mjs#612c030d79	2664	claim	ledger_m4.py tests/card_browser.mjs#612c030d79	tests/card_browser.mjs:2692-2692 n=1; custom_components/heatpump_optimizer/topology.py:1-1726 n=1; custom_components/heatpump_optimizer/topology.py:1-1726 n=1; tests/card_browser.mjs:2669-2696 n=0	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: "the same shape tests/card.mjs builds, so the editor hits are the ones a fully-configured install offers": this payload has 6 slots; describe_setup iterates every entry of setup_slots.SLOTS (31 slots for a two-tank house) and also publishes layout, catalog, plant and more.
-tests/card_browser.mjs#ebfd76d52a	2719	no-claim			-	
+tests/card_browser.mjs#ebfd76d52a	2719	no-claim			-	Section banner.
 tests/card_browser.mjs#c6622516dd	2744	claim	ledger_m4.py tests/card_browser.mjs#c6622516dd	tests/card_browser.mjs:2766-2766 n=1; tests/card_browser.mjs:2780-2780 n=1	true	
 tests/card_browser.mjs#073fe3ea16	2769	claim	ledger_m4.py tests/card_browser.mjs#073fe3ea16	tests/card_browser.mjs:2774-2774 n=1	true	
 tests/card_browser.mjs#1f464a2178	2792	claim	ledger_m4.py tests/card_browser.mjs#1f464a2178	tests/card_browser.mjs:2821-2821 n=1	true	
@@ -1395,7 +1395,7 @@ tests/card_browser.mjs#0a301e3f4e	3247	claim	ledger_m4.py tests/card_browser.mjs
 tests/card_browser.mjs#dd6de2b134	3264	claim	ledger_m4.py tests/card_browser.mjs#dd6de2b134	tests/card_browser.mjs:3274-3274 n=1	true	
 tests/card_browser.mjs#bddbcaa334	3275	claim	ledger_m4.py tests/card_browser.mjs#bddbcaa334	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; tests/card_browser.mjs:3281-3281 n=1	true	
 tests/card_browser.mjs#1b230f3d25	3301	claim	ledger_m4.py tests/card_browser.mjs#1b230f3d25	tests/card_browser.mjs:3324-3324 n=1; custom_components/heatpump_optimizer/const.py:1-2137 n=1	true	
-tests/card_browser.mjs#a4e21bd609	3327	claim	ledger_m4.py tests/card_browser.mjs#a4e21bd609	read; nothing in the tree to execute against	unverifiable	The 360 px width and the earlier absence of a floor are past measurements.
+tests/card_browser.mjs#a4e21bd609	3327	no-claim			-	history: states nothing of the code, data or page that the baseline could falsify
 tests/card_browser.mjs#bbb8b7db99	3343	claim	ledger_m4.py tests/card_browser.mjs#bbb8b7db99	tests/card_browser.mjs:3356-3356 n=1; tests/card.mjs:1-21058 n=1	true	
 tests/card_browser.mjs#2108ab403b	3364	claim	ledger_m4.py tests/card_browser.mjs#2108ab403b	tests/card_browser.mjs:3380-3380 n=1; tests/card_browser.mjs:3382-3382 n=1	true	
 tests/card_browser.mjs#fe145feb14	3397	claim	ledger_m4.py tests/card_browser.mjs#fe145feb14	tests/card_browser.mjs:3399-3399 n=1; tests/card_browser.mjs:3460-3460 n=1	true	
@@ -1458,7 +1458,7 @@ tests/card_drift.mjs#d4203d034a	654	claim	ledger_m4.py tests/card_drift.mjs#d420
 tests/card_drift.mjs#b95a368f50	667	claim	ledger_m4.py tests/card_drift.mjs#b95a368f50	tests/card_drift.mjs:1-964 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	true	
 tests/card_drift.mjs#364510a802	686	claim	ledger_m4.py tests/card_drift.mjs#364510a802	tests/dom_stub.mjs:1-199 n=1; tests/card_drift.mjs:1-964 n=1	true	
 tests/card_drift.mjs#dfa91c7278	703	claim	ledger_m4.py tests/card_drift.mjs#dfa91c7278	tests/dom_stub.mjs:1-199 n=1; tests/card_drift.mjs:1-964 n=1	true	
-tests/card_drift.mjs#6b9864fcd7	721	no-claim			-	
+tests/card_drift.mjs#6b9864fcd7	721	no-claim			-	section banner
 tests/card_drift.mjs#8ca80199c4	733	claim	ledger_m4.py tests/card_drift.mjs#8ca80199c4	tests/card_drift.mjs:1-964 n=1	true	
 tests/card_drift.mjs#4381e68cf3	737	claim	ledger_m4.py tests/card_drift.mjs#4381e68cf3	tests/card_drift.mjs:1-964 n=1	true	
 tests/card_drift.mjs#0269f2f7ef	763	claim	ledger_m4.py tests/card_drift.mjs#0269f2f7ef	tests/card_drift.mjs:1-964 n=1	true	
@@ -1467,7 +1467,7 @@ tests/card_drift.mjs#cdd6b3bba0	796	claim	ledger_m4.py tests/card_drift.mjs#cdd6
 tests/card_drift.mjs#6d954b3c33	817	claim	ledger_m4.py tests/card_drift.mjs#6d954b3c33	tests/card_drift.mjs:1-964 n=1; tests/run.sh:1-1013 n=1	true	
 tests/card_drift.mjs#7306683173	854	claim	ledger_m4.py tests/card_drift.mjs#7306683173	tests/card.mjs:1-21058 n=1; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=0; custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1	false	'The shared-step pattern ids count up per render, process-wide': the page-global counter is gone (card.mjs:11225 asserts no _sharedPatternSeq on Card); ids are handed out by the card's nextPatternId.
 tests/card_drift.mjs#5fd68df34a	858	claim	ledger_m4.py tests/card_drift.mjs#5fd68df34a	tests/card_drift.mjs:1-964 n=1	true	
-tests/card_drift.mjs#db7bc25745	879	no-claim			-	
+tests/card_drift.mjs#db7bc25745	879	no-claim			-	section banner
 tests/card_drift.mjs#08082a12cf	894	claim	ledger_m4.py tests/card_drift.mjs#08082a12cf	tests/card_drift.mjs:1-964 n=1	true	
 tests/card_drift.mjs#6c15624713	917	claim	ledger_m4.py tests/card_drift.mjs#6c15624713	tests/card_drift.mjs:1-964 n=1	true	
 tests/card_drift.mjs#feff40cc39	935	claim	ledger_m4.py tests/card_drift.mjs#feff40cc39	tests/card_drift.mjs:1-964 n=1; tests/env_drift.py:1-3329 n=1	true	
@@ -1982,7 +1982,7 @@ tests/closure.py#aa94bf36b6	2619	claim	ledger_m4.py tests/closure.py#aa94bf36b6	
 tests/closure.py#b8fde2f926	2636	claim	ledger_m4.py tests/closure.py#b8fde2f926	tests/closure.py:2584-2584 n=1; tests/closure.py:2628-2628 n=1; tests/closure.py:2645-2646 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: "LOUD, before anything else": the roster test runs after the INERT, phantom, non-file and missed-inert-read checks, each of which returns first (tests/closure.py:2551-2635).
 tests/closure.py#dc83f09b84	2660	claim	ledger_m4.py tests/closure.py#dc83f09b84	tests/closure.py:2666-2668 n=1; tests/closure.py:2669-2669 n=1	true	
 tests/closure.py#faf868d342	2672	claim	ledger_m4.py tests/closure.py#faf868d342	tests/closure.py:2675-2678 n=1	true	
-tests/closure.py#f8db6ac904	2706	claim	ledger_m4.py tests/closure.py#f8db6ac904	read; nothing in the tree to execute against	unverifiable	How GitHub merges the file is outside-system behaviour.
+tests/closure.py#f8db6ac904	2706	claim	ledger_m4.py tests/closure.py#f8db6ac904	tests/closure.py:1-5809 n=1; run in a temporary repository: a merge attribute naming no driver leaves conflict markers	true	
 tests/closure.py#321af065a6	2734	claim	ledger_m4.py tests/closure.py#321af065a6	tests/closure.py:2835-2836 n=1; tests/env_drift.py:1-3329 n=1	true	
 tests/closure.py#ffd461fb8b	2750	claim	ledger_m4.py tests/closure.py#ffd461fb8b	tests/closure.py:2757-2758 n=1; tests/env_drift.py:1-3329 n=1	true	
 tests/closure.py#26c216c5b5	2759	claim	ledger_m4.py tests/closure.py#26c216c5b5	tests/closure.py:2766-2767 n=1; tests/closure.py:2747-2768 n=0	true	
@@ -2035,7 +2035,7 @@ tests/closure.py#14c189609e	3992	claim	ledger_m4.py tests/closure.py#14c189609e	
 tests/closure.py#5dab1562ba	4036	claim	ledger_m4.py tests/closure.py#5dab1562ba	tests/closure.py:4036-4038 n=1	true	
 tests/closure.py#283a480925	4057	claim	ledger_m4.py tests/closure.py#283a480925	tests/closure.py:4067-4067 n=1	true	
 tests/closure.py#2163210753	4084	claim	ledger_m4.py tests/closure.py#2163210753	tests/closure.py:4088-4088 n=1	true	
-tests/closure.py#3b5641d334	4148	claim	ledger_m4.py tests/closure.py#3b5641d334	read; nothing in the tree to execute against	unverifiable	Recounts what merge used to do for #527; history only.
+tests/closure.py#3b5641d334	4148	no-claim			-	history: states nothing of the code, data or page that the baseline could falsify
 tests/closure.py#5499251909	4161	claim	ledger_m4.py tests/closure.py#5499251909	tests/closure.py:1514-1514 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: "absent is exactly a Darwin audithook record": _exec_record always writes an inert_reads key from its own audit hook (tests/closure.py:1514), not only the strace union.
 tests/closure.py#9d23ead6ae	4174	claim	ledger_m4.py tests/closure.py#9d23ead6ae	tests/closure.py:4177-4177 n=1; tests/closure.py:4179-4179 n=1	true	
 tests/closure.py#905d4a5796	4180	claim	ledger_m4.py tests/closure.py#905d4a5796	tests/closure.py:4185-4191 n=2	true	
@@ -2098,7 +2098,7 @@ tests/comment_ratchet.py#c8950b6e18	294	claim	ledger_m4.py tests/comment_ratchet
 tests/comment_ratchet.py#90235f7545	408	claim	ledger_m4.py tests/comment_ratchet.py#90235f7545	tests/comment_ratchet.py:1-437 n=1; tests/comment_ratchet.py:1-437 n=1	true	
 tests/comment_ratchet.py#9f842d1935	37	no-claim			-	
 tests/comment_ratchet.py#e00a1ee220	91	claim	ledger_m4.py tests/comment_ratchet.py#e00a1ee220	tests/comment_ratchet.py:1-437 n=1; tests/comment_ratchet.py:1-437 n=1	true	
-tests/comment_ratchet.py#f07a455a78	341	claim	ledger_m4.py tests/comment_ratchet.py#f07a455a78	read; nothing in the tree to execute against	unverifiable	History and past counts (352, 87) from an earlier finding.
+tests/comment_ratchet.py#f07a455a78	341	no-claim			-	history: states nothing of the code, data or page that the baseline could falsify
 tests/comment_ratchet.py#39ae481ec3	395	claim	ledger_m4.py tests/comment_ratchet.py#39ae481ec3	tests/mutation_table.py:1-5151 n=1	true	
 tests/config_flow_steps.py#131a1c1f0d	1	claim	ledger_m4.py tests/config_flow_steps.py#131a1c1f0d	tests/config_flow_steps.py:1-12898 n=1; tests/config_flow_steps.py:1-12898 n=1; custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	false	"It breaks the duplicate guard, the token probe, ... grammar" lists five mutations but self_check runs six (the nest no-op too, config_flow_steps.py:6641, "all six mutations"); "29-page OPTIONS flow" is 31 pages and the walk "user -> user_sensors" skips the price_tibber page config_flow.py async_step_user opens.
 tests/config_flow_steps.py#87e65cdca7	401	claim	ledger_m4.py tests/config_flow_steps.py#87e65cdca7	tests/config_flow_steps.py:413-420 n=1; tests/config_flow_steps.py:413-420 n=1	true	
@@ -2476,7 +2476,7 @@ tests/config_flow_steps.py#abd3e62f53	7567	claim	ledger_m4.py tests/config_flow_
 tests/config_flow_steps.py#d68f4cb991	7574	claim	ledger_m4.py tests/config_flow_steps.py#d68f4cb991	tests/config_flow_steps.py:1-12898 n=1	true	
 tests/config_flow_steps.py#194a4f5803	7578	claim	ledger_m4.py tests/config_flow_steps.py#194a4f5803	tests/config_flow_steps.py:1-12898 n=1	true	
 tests/config_flow_steps.py#0c22c683ef	7633	claim	ledger_m4.py tests/config_flow_steps.py#0c22c683ef	tests/config_flow_steps.py:1-12898 n=1; tests/config_flow_steps.py:1-12898 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: "The walk judges it like any other page now": quick_setup has its own branch that compares entry.options and never calls async_update_options (tests/config_flow_steps.py:7641-7653).
-tests/config_flow_steps.py#acf72b1255	7662	claim	ledger_m4.py tests/config_flow_steps.py#acf72b1255	read; nothing in the tree to execute against	unverifiable	The claim is about when real Home Assistant fires the update listener.
+tests/config_flow_steps.py#acf72b1255	7662	claim	ledger_m4.py tests/config_flow_steps.py#acf72b1255	tests/config_flow_steps.py:1-12898 n=2; homeassistant 2025.2.0 config_entries.py:2229 "if not changed: return False" before the listener loop	true	
 tests/config_flow_steps.py#0b7c27e25b	7667	claim	ledger_m4.py tests/config_flow_steps.py#0b7c27e25b	tests/config_flow_steps.py:7667-7667 n=1	true	
 tests/config_flow_steps.py#9db959d4e9	7676	claim	ledger_m4.py tests/config_flow_steps.py#9db959d4e9	tests/config_flow_steps.py:1-12898 n=1	true	
 tests/config_flow_steps.py#3414404442	7686	claim	ledger_m4.py tests/config_flow_steps.py#3414404442	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1; custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: "A `_DYNAMIC` row (the building questionnaire) posts the keys its builder returns, each at the default it shows": the second dynamic row, _emitter_fields, builds suggested-only markers with no default (config_flow.py:1189, 1898).
@@ -2553,19 +2553,19 @@ tests/config_flow_steps.py#a28c246d3b	9610	claim	ledger_m4.py tests/config_flow_
 tests/config_flow_steps.py#25a6118f48	9623	claim	ledger_m4.py tests/config_flow_steps.py#25a6118f48	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1; custom_components/heatpump_optimizer/config_flow.py:1-4055 n=2	true	
 tests/config_flow_steps.py#5f65000296	9658	claim	ledger_m4.py tests/config_flow_steps.py#5f65000296	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	true	
 tests/config_flow_steps.py#d02f0a1a30	9671	claim	ledger_m4.py tests/config_flow_steps.py#d02f0a1a30	tests/config_flow_steps.py:9675-9678 n=1; tests/config_flow_steps.py:9665-9680 n=0	true	
-tests/config_flow_steps.py#bc842b2456.1	9734	no-claim			-	
-tests/config_flow_steps.py#bb6c2a7f61	9744	no-claim			-	
+tests/config_flow_steps.py#bc842b2456.1	9734	no-claim			-	noqa pragma
+tests/config_flow_steps.py#bb6c2a7f61	9744	no-claim			-	section banner
 tests/config_flow_steps.py#39fb9130dd	9753	claim	ledger_m4.py tests/config_flow_steps.py#39fb9130dd	custom_components/heatpump_optimizer/device_prefill.py:1-354 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: "no source gives a device the package's register roles": the tuya_heat_pump table maps number DHWSET to register role r404 (device_prefill.py).
 tests/config_flow_steps.py#2bde138474	9788	claim	ledger_m4.py tests/config_flow_steps.py#2bde138474	tests/config_flow_steps.py:9793-9797 n=1; tests/config_flow_steps.py:9779-9781 n=1	true	
 tests/config_flow_steps.py#0d02103b24	9804	claim	ledger_m4.py tests/config_flow_steps.py#0d02103b24	tests/config_flow_steps.py:9748-9752 n=1; tests/config_flow_steps.py:9806-9808 n=1	false	"the options twin, which ships the nine texts": the walk covers the universe of hot_water, plant and _NAMED fields, which is 16 fields.
-tests/config_flow_steps.py#2fee07c3dc	9825	no-claim			-	
-tests/config_flow_steps.py#4013a81431	9869	no-claim			-	
+tests/config_flow_steps.py#2fee07c3dc	9825	no-claim			-	section banner
+tests/config_flow_steps.py#4013a81431	9869	no-claim			-	section banner
 tests/config_flow_steps.py#6136c0e2b7	9887	claim	ledger_m4.py tests/config_flow_steps.py#6136c0e2b7	tests/config_flow_steps.py:9888-9893 n=1	true	
 tests/config_flow_steps.py#6a3323efff	9901	claim	ledger_m4.py tests/config_flow_steps.py#6a3323efff	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	false	"finishing quick setup lands on the menu that offers it again": finish_setup drops the quick_setup entry once the building structure is answered (config_flow.py async_step_finish_setup).
-tests/config_flow_steps.py#1413a1f348	9940	no-claim			-	
-tests/config_flow_steps.py#bc842b2456.2	9944	no-claim			-	
+tests/config_flow_steps.py#1413a1f348	9940	no-claim			-	section banner
+tests/config_flow_steps.py#bc842b2456.2	9944	no-claim			-	noqa pragma
 tests/config_flow_steps.py#a8a6cef71d	9988	claim	ledger_m4.py tests/config_flow_steps.py#a8a6cef71d	tests/config_flow_steps.py:10044-10052 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: "renders that row's widget OBJECT": _ByHass and _EntityByHass rows (the scenario_savings flat price, offset and entity) render a freshly built widget, which the test accepts by type and config.
-tests/config_flow_steps.py#061f3f87dc	10026	no-claim			-	
+tests/config_flow_steps.py#061f3f87dc	10026	no-claim			-	lint pragma with its reason
 tests/config_flow_steps.py#70070da2e2	10054	claim	ledger_m4.py tests/config_flow_steps.py#70070da2e2	tests/config_flow_steps.py:10063-10069 n=1; tests/config_flow_steps.py:10056-10062 n=1	true	
 tests/config_flow_steps.py#690681f149	10096	claim	ledger_m4.py tests/config_flow_steps.py#690681f149	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1; custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	false	"every validating options page runs _page's one sequence": async_step_modbus_prefill is an options page with its own validation (_prefill_errors) and never calls _page.
 tests/config_flow_steps.py#a3c1e537f4	10124	claim	ledger_m4.py tests/config_flow_steps.py#a3c1e537f4	tests/config_flow_steps.py:10191-10193 n=1	true	
@@ -2578,12 +2578,12 @@ tests/config_flow_steps.py#be09e855e8	10245	claim	ledger_m4.py tests/config_flow
 tests/config_flow_steps.py#ff8e8c43e5	10269	claim	ledger_m4.py tests/config_flow_steps.py#ff8e8c43e5	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1; custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	false	"The page writes that default before _page lifts any section": _page flattens first, calling _store_emptied(_flatten_section_input(user_input), ...), which writes the emptied default into the already lifted dict.
 tests/config_flow_steps.py#cc819a67b6	10317	claim	ledger_m4.py tests/config_flow_steps.py#cc819a67b6	tests/config_flow_steps.py:10322-10331 n=1	true	
 tests/config_flow_steps.py#01991f9879	10334	claim	ledger_m4.py tests/config_flow_steps.py#01991f9879	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1; custom_components/heatpump_optimizer/services.py:1-1734 n=1	true	
-tests/config_flow_steps.py#bc842b2456.3	10353	no-claim			-	
+tests/config_flow_steps.py#bc842b2456.3	10353	no-claim			-	noqa pragma
 tests/config_flow_steps.py#626ed0fd80	10355	claim	ledger_m4.py tests/config_flow_steps.py#626ed0fd80	custom_components/heatpump_optimizer/entry_config.py:1-752 n=1	false	"The data-only set is derived from the forms, never carried: a new options row ... moves that key to options": DATA_ONLY is a literal frozenset in entry_config.py:629; only the test derives a set to compare with it.
 tests/config_flow_steps.py#4df5e21a2f	10367	claim	ledger_m4.py tests/config_flow_steps.py#4df5e21a2f	tests/config_flow_steps.py:10370-10397 n=1	true	
 tests/config_flow_steps.py#6ccac4608d	10399	claim	ledger_m4.py tests/config_flow_steps.py#6ccac4608d	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	true	
 tests/config_flow_steps.py#453b7dcb10	10410	claim	ledger_m4.py tests/config_flow_steps.py#453b7dcb10	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	true	
-tests/config_flow_steps.py#a86df28d73	10425	no-claim			-	
+tests/config_flow_steps.py#a86df28d73	10425	no-claim			-	finding-id label
 tests/config_flow_steps.py#8d5af7818a	10448	claim	ledger_m4.py tests/config_flow_steps.py#8d5af7818a	tests/config_flow_steps.py:10449-10451 n=1; custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	true	
 tests/config_flow_steps.py#8b7928f1b4	10460	claim	ledger_m4.py tests/config_flow_steps.py#8b7928f1b4	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	true	
 tests/config_flow_steps.py#3ede31b1b3	10524	claim	ledger_m4.py tests/config_flow_steps.py#3ede31b1b3	tests/config_flow_steps.py:10526-10534 n=1	true	
@@ -2614,9 +2614,9 @@ tests/config_flow_steps.py#7a279c5eed	10790	claim	ledger_m4.py tests/config_flow
 tests/config_flow_steps.py#b5636df5b7	10797	claim	ledger_m4.py tests/config_flow_steps.py#b5636df5b7	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	true	
 tests/config_flow_steps.py#f51ea62ebb	10811	claim	ledger_m4.py tests/config_flow_steps.py#f51ea62ebb	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	true	
 tests/config_flow_steps.py#a70ee92327	10822	claim	ledger_m4.py tests/config_flow_steps.py#a70ee92327	custom_components/heatpump_optimizer/settings_index.py:1-434 n=1; custom_components/heatpump_optimizer/settings_index.py:1-434 n=1; tests/config_flow_steps.py:10845-10852 n=1	true	
-tests/config_flow_steps.py#4b91e261ca	10924	no-claim			-	
+tests/config_flow_steps.py#4b91e261ca	10924	no-claim			-	lint pragma with its reason
 tests/config_flow_steps.py#398dd38587	10935	claim	ledger_m4.py tests/config_flow_steps.py#398dd38587	tests/config_flow_steps.py:10989-10990 n=1	true	
-tests/config_flow_steps.py#17cb4b4dd5	11146	claim	ledger_m4.py tests/config_flow_steps.py#17cb4b4dd5	read; nothing in the tree to execute against	unverifiable	Behaviour of Home Assistant's flow manager, outside this tree.
+tests/config_flow_steps.py#17cb4b4dd5	11146	claim	ledger_m4.py tests/config_flow_steps.py#17cb4b4dd5	tests/config_flow_steps.py:11140-11160 n=4; homeassistant 2025.2.0 data_entry_flow.py:384 passes None to next_step_id	true	
 tests/config_flow_steps.py#06fd47a3a0	11178	claim	ledger_m4.py tests/config_flow_steps.py#06fd47a3a0	tests/config_flow_steps.py:11179-11180 n=1	true	
 tests/config_flow_steps.py#49aa2039e4	11203	claim	ledger_m4.py tests/config_flow_steps.py#49aa2039e4	custom_components/heatpump_optimizer/settings_index.py:1-434 n=1	true	
 tests/config_flow_steps.py#ca36a5bf8d	11213	claim	ledger_m4.py tests/config_flow_steps.py#ca36a5bf8d	tests/config_flow_steps.py:11224-11225 n=1	true	
@@ -2633,7 +2633,7 @@ tests/config_flow_steps.py#15261b04e3	11509	claim	ledger_m4.py tests/config_flow
 tests/config_flow_steps.py#359d0bf5f6	11515	claim	ledger_m4.py tests/config_flow_steps.py#359d0bf5f6	tests/config_flow_steps.py:11516-11517 n=2	true	
 tests/config_flow_steps.py#3732506852	11529	claim	ledger_m4.py tests/config_flow_steps.py#3732506852	tests/config_flow_steps.py:11530-11532 n=1	true	
 tests/config_flow_steps.py#6a9b346f01	11543	claim	ledger_m4.py tests/config_flow_steps.py#6a9b346f01	custom_components/heatpump_optimizer/scenario_offer.py:1-787 n=1	true	
-tests/config_flow_steps.py#c985ab3930	11571	no-claim			-	
+tests/config_flow_steps.py#c985ab3930	11571	no-claim			-	section label
 tests/config_flow_steps.py#1be5a01ba8	11586	claim	ledger_m4.py tests/config_flow_steps.py#1be5a01ba8	custom_components/heatpump_optimizer/scenario_offer.py:1-787 n=1	true	
 tests/config_flow_steps.py#20009e79f0	11595	claim	ledger_m4.py tests/config_flow_steps.py#20009e79f0	tests/config_flow_steps.py:11601-11601 n=1	true	
 tests/config_flow_steps.py#8fa3ee2ba8	11605	claim	ledger_m4.py tests/config_flow_steps.py#8fa3ee2ba8	tests/config_flow_steps.py:11650-11650 n=1	true	
@@ -2642,17 +2642,17 @@ tests/config_flow_steps.py#ea545ef68e	11634	claim	ledger_m4.py tests/config_flow
 tests/config_flow_steps.py#70d8ad0b6c	11649	claim	ledger_m4.py tests/config_flow_steps.py#70d8ad0b6c	tests/config_flow_steps.py:11650-11650 n=1	true	
 tests/config_flow_steps.py#55a80b0d98	11667	claim	ledger_m4.py tests/config_flow_steps.py#55a80b0d98	custom_components/heatpump_optimizer/scenario_offer.py:1-787 n=1; custom_components/heatpump_optimizer/scenario_offer.py:1-787 n=0	false	"persists decline & clears offer placeholder": the options step only saves the declined flags; it clears no placeholder or offer issue (that is done in repairs.py).
 tests/config_flow_steps.py#a268a6cc5c	11683	claim	ledger_m4.py tests/config_flow_steps.py#a268a6cc5c	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	true	
-tests/config_flow_steps.py#5f14f75dcd	11695	no-claim			-	
+tests/config_flow_steps.py#5f14f75dcd	11695	no-claim			-	section label
 tests/config_flow_steps.py#76ca456f11	11716	claim	ledger_m4.py tests/config_flow_steps.py#76ca456f11	tests/config_flow_steps.py:11750-11750 n=1	true	
 tests/config_flow_steps.py#e8825e8ac6	11725	claim	ledger_m4.py tests/config_flow_steps.py#e8825e8ac6	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1; custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	true	
-tests/config_flow_steps.py#4b91e261ca.1	11758	no-claim			-	
+tests/config_flow_steps.py#4b91e261ca.1	11758	no-claim			-	lint pragma with its reason
 tests/config_flow_steps.py#24a8f33c3a	11785	claim	ledger_m4.py tests/config_flow_steps.py#24a8f33c3a	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	true	
 tests/config_flow_steps.py#3d2a6985a8	11797	claim	ledger_m4.py tests/config_flow_steps.py#3d2a6985a8	tests/config_flow_steps.py:11799-11799 n=1	true	
 tests/config_flow_steps.py#4f705339e9	11879	claim	ledger_m4.py tests/config_flow_steps.py#4f705339e9	tests/config_flow_steps.py:11885-11886 n=2	true	
 tests/config_flow_steps.py#342c7fa9a1	11905	claim	ledger_m4.py tests/config_flow_steps.py#342c7fa9a1	custom_components/heatpump_optimizer/away.py:1-788 n=1; tests/config_flow_steps.py:11907-11922 n=0	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: "Every writer of a config entry": away.py writes the entry through getattr(..., "async_update_entry") and is not in the table.
 tests/config_flow_steps.py#b657337b79	11941	claim	ledger_m4.py tests/config_flow_steps.py#b657337b79	tests/config_flow_steps.py:11945-11945 n=1	true	
 tests/config_flow_steps.py#7fe4e993e0	12048	claim	ledger_m4.py tests/config_flow_steps.py#7fe4e993e0	tests/config_flow_steps.py:12049-12049 n=1; custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	true	
-tests/config_flow_steps.py#bc842b2456.4	12118	no-claim			-	
+tests/config_flow_steps.py#bc842b2456.4	12118	no-claim			-	noqa pragma
 tests/config_flow_steps.py#af51a6338d	12126	claim	ledger_m4.py tests/config_flow_steps.py#af51a6338d	tests/config_flow_steps.py:12154-12154 n=1	true	
 tests/config_flow_steps.py#93bbb6f71a	12166	claim	ledger_m4.py tests/config_flow_steps.py#93bbb6f71a	custom_components/heatpump_optimizer/quick_setup.py:1-345 n=1	true	
 tests/config_flow_steps.py#051aa84f5e	12248	claim	ledger_m4.py tests/config_flow_steps.py#051aa84f5e	custom_components/heatpump_optimizer/strings.json:1-4115 n=1; tests/config_flow_steps.py:12250-12250 n=1	true	
@@ -2663,7 +2663,7 @@ tests/config_flow_steps.py#4b32f5eaa1	12518	claim	ledger_m4.py tests/config_flow
 tests/config_flow_steps.py#26e2622a02	12544	claim	ledger_m4.py tests/config_flow_steps.py#26e2622a02	tests/config_flow_steps.py:1-12898 n=1	true	
 tests/config_flow_steps.py#e6eb15fa68	12556	claim	ledger_m4.py tests/config_flow_steps.py#e6eb15fa68	tests/config_flow_steps.py:1-12898 n=1	true	
 tests/config_flow_steps.py#fae5427934	12591	claim	ledger_m4.py tests/config_flow_steps.py#fae5427934	tests/config_flow_steps.py:1-12898 n=1; exists docs/configuration.md	true	
-tests/config_flow_steps.py#045a9b83c2	12638	claim	ledger_m4.py tests/config_flow_steps.py#045a9b83c2	read; nothing in the tree to execute against	unverifiable	Which and how many warnings the run emits is runtime behaviour; not checked (the sink swallows every record on the root logger).
+tests/config_flow_steps.py#045a9b83c2	12638	claim	ledger_m4.py tests/config_flow_steps.py#045a9b83c2	tests/config_flow_steps.py:1-12898 n=2	false	"the one WARNING the dhw branch provokes": a run with a counting handler on the root logger recorded 1666 WARNING records from five modules; the sink hangs on the root logger and swallows all of them.
 tests/config_flow_steps.py#a30f2cfb8c	12751	claim	ledger_m4.py tests/config_flow_steps.py#a30f2cfb8c	custom_components/heatpump_optimizer/room_source.py:1-828 n=1; tests/config_flow_steps.py:1-12898 n=1	true	
 tests/config_flow_steps.py#1c3833aebf	12771	claim	ledger_m4.py tests/config_flow_steps.py#1c3833aebf	custom_components/heatpump_optimizer/room_source.py:1-828 n=1	true	
 tests/config_flow_steps.py#3f8c6441ad	12803	claim	ledger_m4.py tests/config_flow_steps.py#3f8c6441ad	tests/config_flow_steps.py:1-12898 n=1	true	
@@ -2679,7 +2679,7 @@ tests/coverage_ratchet.py#4698816376	158	claim	ledger_m4.py tests/coverage_ratch
 tests/coverage_ratchet.py#7fdbf830ca	175	claim	ledger_m4.py tests/coverage_ratchet.py#7fdbf830ca	tests/coverage_ratchet.py:1-493 n=1	true	
 tests/coverage_ratchet.py#c06ed46745	189	claim	ledger_m4.py tests/coverage_ratchet.py#c06ed46745	tests/ci_ratchet.py:1-1757 n=0; tests/class_ratchet.py:1-138 n=0; tests/class_ratchet.py:1-138 n=1	false	'So every ratchet calls this on load' - tests/ci_ratchet.py and tests/class_ratchet.py never call it.
 tests/coverage_ratchet.py#000ee8b2db	243	claim	ledger_m4.py tests/coverage_ratchet.py#000ee8b2db	tests/ci_ratchet.py:1-1757 n=0; tests/class_ratchet.py:1-138 n=0	false	'cap_problem ... the barrier every ratchet shares' - tests/ci_ratchet.py and tests/class_ratchet.py do not use it.
-tests/coverage_ratchet.py#f0dc26d162	79	claim	ledger_m4.py tests/coverage_ratchet.py#f0dc26d162	read; nothing in the tree to execute against	unverifiable	'coverage.py's own default' is an outside system: coverage is not installed here to compare (from memory its default also allows a missing colon, which this regex does not).
+tests/coverage_ratchet.py#f0dc26d162	79	claim	ledger_m4.py tests/coverage_ratchet.py#f0dc26d162	tests/coverage_ratchet.py:1-493 n=1	false	"The pattern is coverage.py's own default": coverage==7.18.0's default takes an optional colon and any spacing; PRAGMA (tests/coverage_ratchet.py:83) needs the colon and at most one space, so three spellings coverage.py excludes are not counted (pragma_pattern.py).
 tests/coverage_ratchet.py#6a12a3a3c8	85	claim	ledger_m4.py tests/coverage_ratchet.py#6a12a3a3c8	tests/coverage_ratchet.py:1-493 n=1; tests/coverage_ratchet.py:1-493 n=1	true	
 tests/coverage_ratchet.py#c0c0c227a8	130	claim	ledger_m4.py tests/coverage_ratchet.py#c0c0c227a8	tests/coverage_ratchet.py:1-493 n=1	true	
 tests/coverage_ratchet.py#6ea09584c2	134	claim	ledger_m4.py tests/coverage_ratchet.py#6ea09584c2	tests/coverage_ratchet.py:1-493 n=1; tests/coverage_ratchet.py:1-493 n=1	true	
@@ -2708,7 +2708,7 @@ tests/cycle_lane.py#48afae5890	195	claim	ledger_m4.py tests/cycle_lane.py#48afae
 tests/cycle_lane.py#476f1d89d4	318	claim	ledger_m4.py tests/cycle_lane.py#476f1d89d4	tests/cycle_lane.py:1-431 n=1	true	
 tests/debug_collect.py#4d51be0e9c	2	claim	ledger_m4.py tests/debug_collect.py#4d51be0e9c	tests/features.py:76480-76500 n=1; tests/features.py:78000-105150 n=1427	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: 'runs this behaviour at the end of a suite': features.py's debug-collector checks sit at lines 76471-76920 and many more R.check calls follow before FEATURE CHECKS closes at the end.
 tests/debug_collect.py#0063c0cc34	44	claim	ledger_m4.py tests/debug_collect.py#0063c0cc34	custom_components/heatpump_optimizer/debugger.py:1-1133 n=1; tests/debug_collect.py:43-43 n=1	true	
-tests/debug_collect.py#27a2e8e8ff	816	claim	ledger_m4.py tests/debug_collect.py#27a2e8e8ff	read; nothing in the tree to execute against	unverifiable	What Home Assistant 2025.2.0 writes is an outside system.
+tests/debug_collect.py#27a2e8e8ff	816	claim	ledger_m4.py tests/debug_collect.py#27a2e8e8ff	tests/debug_collect.py:1-3814 n=1; homeassistant 2025.2.0 diagnostics/__init__.py:217	true	
 tests/debug_collect.py#ce72969b91	826	claim	ledger_m4.py tests/debug_collect.py#ce72969b91	tests/debug_collect.py:827-827 n=1; tests/debug_collect.py:854-854 n=1	true	
 tests/debug_collect.py#4aa4e618f9	831	claim	ledger_m4.py tests/debug_collect.py#4aa4e618f9	tests/debug_collect.py:832-832 n=1	true	
 tests/debug_collect.py#1cdc0d6c08	836	claim	ledger_m4.py tests/debug_collect.py#1cdc0d6c08	tests/debug_collect.py:858-858 n=1; tests/debug_collect.py:882-882 n=1	true	
@@ -2748,7 +2748,7 @@ tests/debug_collect.py#4378518669	777	no-claim			-
 tests/debug_collect.py#f674f9d2f7	915	no-claim			-	
 tests/debug_collect.py#bb56c17e6c	921	no-claim			-	
 tests/debug_collect.py#3480cdf7a7	963	claim	ledger_m4.py tests/debug_collect.py#3480cdf7a7	tests/debug_collect.py:963-963 n=1; tests/harness.py:616-628 n=0	true	
-tests/debug_collect.py#b1192af2d6	968	claim	ledger_m4.py tests/debug_collect.py#b1192af2d6	read; nothing in the tree to execute against	unverifiable	The two upstream recorder queries belong to real Home Assistant.
+tests/debug_collect.py#b1192af2d6	968	claim	ledger_m4.py tests/debug_collect.py#b1192af2d6	tests/debug_collect.py:1-3814 n=1; homeassistant 2025.2.0 recorder/history/modern.py:172 "> start" and :584 "< epoch_time"	true	
 tests/debug_collect.py#9f842d1935	1073	no-claim			-	
 tests/debug_collect.py#9f842d1935.1	1102	no-claim			-	
 tests/debug_collect.py#8f73d28cef	1138	claim	ledger_m4.py tests/debug_collect.py#8f73d28cef	tests/debug_collect.py:1150-1150 n=1	true	
@@ -2798,7 +2798,7 @@ tests/debug_collect.py#1d0197a7dc	2628	claim	ledger_m4.py tests/debug_collect.py
 tests/debug_collect.py#5d808e0cb0	2660	claim	ledger_m4.py tests/debug_collect.py#5d808e0cb0	custom_components/heatpump_optimizer/draw_range.py:1-1455 n=1; custom_components/heatpump_optimizer/draw_range.py:1-1455 n=1	true	
 tests/debug_collect.py#29ab4d85b0	2726	claim	ledger_m4.py tests/debug_collect.py#29ab4d85b0	tests/debug_collect.py:2726-2726 n=1; custom_components/heatpump_optimizer/debugger.py:1-1133 n=1	true	
 tests/debug_collect.py#343b2f342b	2822	no-claim			-	
-tests/debug_collect.py#0d16589a8a	2866	claim	ledger_m4.py tests/debug_collect.py#0d16589a8a	read; nothing in the tree to execute against	unverifiable	The column-adding perturbation is not in the tree; the checks below walk the order by lowering the cap.
+tests/debug_collect.py#0d16589a8a	2866	claim	ledger_m4.py tests/debug_collect.py#0d16589a8a	tests/debug_collect.py:1-3814 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: the checks below walk the order by lowering the cap, not by adding columns.
 tests/debug_collect.py#d23e6647e6	2896	no-claim			-	
 tests/debug_collect.py#f74738e776	2947	claim	ledger_m4.py tests/debug_collect.py#f74738e776	tests/debug_collect.py:2970-2970 n=1; tests/debug_collect.py:2985-2985 n=1	true	
 tests/debug_collect.py#19a20e152e	3057	claim	ledger_m4.py tests/debug_collect.py#19a20e152e	tests/debug_collect.py:3063-3063 n=1; tests/debug_collect.py:3065-3065 n=1	true	
@@ -3044,7 +3044,7 @@ tests/doc_claims.py#674cefa908	436	claim	ledger_m4.py tests/doc_claims.py#674cef
 tests/doc_claims.py#3a0b8dc4ed	457	claim	ledger_m4.py tests/doc_claims.py#3a0b8dc4ed	tests/doc_claims.py:461-461 n=1; README.md:1-1202 n=1	true	
 tests/doc_claims.py#207299aa0c	470	claim	ledger_m4.py tests/doc_claims.py#207299aa0c	tests/doc_claims.py:500-500 n=1; tests/doc_claims.py:587-587 n=1	true	
 tests/doc_claims.py#50d95d2025	502	claim	ledger_m4.py tests/doc_claims.py#50d95d2025	custom_components/heatpump_optimizer/config_flow.py:1-4055 n=1	true	
-tests/doc_claims.py#8ea328d101	552	claim	ledger_m4.py tests/doc_claims.py#8ea328d101	read; nothing in the tree to execute against	unverifiable	Refers to setup_section.py, which is not in this tree; not checked.
+tests/doc_claims.py#8ea328d101	552	claim	ledger_m4.py tests/doc_claims.py#8ea328d101	tests/doc_claims.py:1-6266 n=1; git show <ref>:dev/audit/rounds/round9/D5/s1/setup_section.py lines 13-16, 35	true	
 tests/doc_claims.py#17ca92ec3f	616	claim	ledger_m4.py tests/doc_claims.py#17ca92ec3f	tests/doc_claims.py:624-624 n=1	true	
 tests/doc_claims.py#512753579b	653	claim	ledger_m4.py tests/doc_claims.py#512753579b	tests/doc_claims.py:782-782 n=1; tests/doc_claims.py:1036-1036 n=1	true	
 tests/doc_claims.py#d248b20492	687	claim	ledger_m4.py tests/doc_claims.py#d248b20492	tests/doc_claims.py:692-692 n=1	true	
@@ -3056,9 +3056,9 @@ tests/doc_claims.py#39d96a8335	822	claim	ledger_m4.py tests/doc_claims.py#39d96a
 tests/doc_claims.py#5ec9516e46	971	claim	ledger_m4.py tests/doc_claims.py#5ec9516e46	tests/doc_claims.py:1027-1027 n=1	true	
 tests/doc_claims.py#b9342cac4e	1079	claim	ledger_m4.py tests/doc_claims.py#b9342cac4e	custom_components/heatpump_optimizer/switch.py:1-320 n=2; custom_components/heatpump_optimizer/switch.py:1-320 n=0	false	"The six DHW entities gated on has_hot_water() alone (no separate probe)": the DHW Boost and Block DHW switches use the same mixin with no probe slot, so at least eight are (switch.py:225,247).
 tests/doc_claims.py#8c27a0c219	1101	claim	ledger_m4.py tests/doc_claims.py#8c27a0c219	tests/doc_claims.py:1111-1111 n=1	true	
-tests/doc_claims.py#c09399f400	1121	claim	ledger_m4.py tests/doc_claims.py#c09399f400	read; nothing in the tree to execute against	unverifiable	History of the README before that change.
+tests/doc_claims.py#c09399f400	1121	no-claim			-	history: states nothing of the code, data or page that the baseline could falsify
 tests/doc_claims.py#8d53f7aae9	1183	claim	ledger_m4.py tests/doc_claims.py#8d53f7aae9	tests/doc_claims.py:1185-1185 n=1; tests/doc_claims.py:1189-1189 n=1	true	
-tests/doc_claims.py#2c3d459d5b	1197	claim	ledger_m4.py tests/doc_claims.py#2c3d459d5b	read; nothing in the tree to execute against	unverifiable	Intent and the pre-fix wording; the control only inspects a literal.
+tests/doc_claims.py#2c3d459d5b	1197	no-claim			-	history: states nothing of the code, data or page that the baseline could falsify
 tests/doc_claims.py#f7c84a8208	1210	claim	ledger_m4.py tests/doc_claims.py#f7c84a8208	tests/doc_claims.py:2345-2345 n=1	false	"What the arms above cannot see. Each of them ... check_service_fields reads": check_service_fields is defined and run below this comment (tests/doc_claims.py:2345).
 tests/doc_claims.py#13ad8a9b33	1245	claim	ledger_m4.py tests/doc_claims.py#13ad8a9b33	tests/doc_claims.py:1421-1421 n=1	true	
 tests/doc_claims.py#f3ed8e2695	1291	claim	ledger_m4.py tests/doc_claims.py#f3ed8e2695	tests/doc_claims.py:1510-1510 n=1	true	
@@ -3077,7 +3077,7 @@ tests/doc_claims.py#8e7c51f9d9	2100	claim	ledger_m4.py tests/doc_claims.py#8e7c5
 tests/doc_claims.py#dfc9d5777e	2169	claim	ledger_m4.py tests/doc_claims.py#dfc9d5777e	tests/doc_claims.py:2180-2180 n=1	true	
 tests/doc_claims.py#b238cf2fef	2234	claim	ledger_m4.py tests/doc_claims.py#b238cf2fef	tests/doc_claims.py:2237-2237 n=1; README.md:1-1202 n=1	true	
 tests/doc_claims.py#af5604e8d8	2264	claim	ledger_m4.py tests/doc_claims.py#af5604e8d8	tests/doc_claims.py:2267-2267 n=1	true	
-tests/doc_claims.py#6c414bd07e	2269	claim	ledger_m4.py tests/doc_claims.py#6c414bd07e	read; nothing in the tree to execute against	unverifiable	Whether it is the merge base wording is history.
+tests/doc_claims.py#6c414bd07e	2269	no-claim			-	history: states nothing of the code, data or page that the baseline could falsify
 tests/doc_claims.py#7d1d966189	2288	claim	ledger_m4.py tests/doc_claims.py#7d1d966189	tests/doc_claims.py:2295-2295 n=1; README.md:1-1202 n=1	true	
 tests/doc_claims.py#4aae6095a8	2361	claim	ledger_m4.py tests/doc_claims.py#4aae6095a8	tests/doc_claims.py:2365-2365 n=1; docs/configuration.md:1-2228 n=2	true	
 tests/doc_claims.py#5a997f4053	2373	claim	ledger_m4.py tests/doc_claims.py#5a997f4053	tests/doc_claims.py:2345-2345 n=1; tests/doc_claims.py:2486-2486 n=1; tests/doc_claims.py:2513-2513 n=1	true	
@@ -3123,7 +3123,7 @@ tests/doc_claims.py#dd06c8defc	4317	claim	ledger_m4.py tests/doc_claims.py#dd06c
 tests/doc_claims.py#5273765ceb	4359	claim	ledger_m4.py tests/doc_claims.py#5273765ceb	tests/doc_claims.py:4366-4366 n=1	true	
 tests/doc_claims.py#44ef8c5fe5	4401	claim	ledger_m4.py tests/doc_claims.py#44ef8c5fe5	tests/card_browser.mjs:1-4557 n=1; tests/doc_claims.py:4413-4413 n=1	true	
 tests/doc_claims.py#bcb306b4a8	4468	claim	ledger_m4.py tests/doc_claims.py#bcb306b4a8	tests/doc_claims.py:4525-4525 n=1; docs/img/readme/render_mermaid.mjs:1-68 n=1; exists dev/audit/harnesses/r10_readme_marketplace_pipeline.mjs	true	
-tests/doc_claims.py#808d1c8aae	4484	claim	ledger_m4.py tests/doc_claims.py#808d1c8aae	read; nothing in the tree to execute against	unverifiable	Line numbers in the external js-xss library.
+tests/doc_claims.py#808d1c8aae	4484	claim	ledger_m4.py tests/doc_claims.py#808d1c8aae	tests/doc_claims.py:1-6266 n=1; xss 1.0.17 lib/default.js: same ten prefixes in the same order	true	
 tests/doc_claims.py#dbae237143	4489	claim	ledger_m4.py tests/doc_claims.py#dbae237143	tests/doc_claims.py:1-6266 n=1; tests/doc_claims.py:1-6266 n=1	true	
 tests/doc_claims.py#300d322c61	4512	claim	ledger_m4.py tests/doc_claims.py#300d322c61	tests/doc_claims.py:1-6266 n=1	true	
 tests/doc_claims.py#33a4e231af	4610	claim	ledger_m4.py tests/doc_claims.py#33a4e231af	tests/doc_claims.py:1-6266 n=1	true	
@@ -3418,7 +3418,7 @@ tests/frontend.py#4f4d021937	43	claim	ledger_m4.py tests/frontend.py#4f4d021937	
 tests/frontend.py#b3f8ae84e8	119	claim	ledger_m4.py tests/frontend.py#b3f8ae84e8	tests/frontend.py:120-120 n=1	true	
 tests/frontend.py#ed7def4d04	128	claim	ledger_m4.py tests/frontend.py#ed7def4d04	tests/frontend.py:134-134 n=1; custom_components/heatpump_optimizer/frontend.py:1-198 n=1	true	
 tests/frontend.py#a820c26f4d	143	claim	ledger_m4.py tests/frontend.py#a820c26f4d	custom_components/heatpump_optimizer/frontend.py:1-198 n=1	true	
-tests/frontend.py#41d3812bf8	151	claim	ledger_m4.py tests/frontend.py#41d3812bf8	read; nothing in the tree to execute against	unverifiable	The historical failure and which element the browser registers first are outside the tree.
+tests/frontend.py#41d3812bf8	151	claim	ledger_m4.py tests/frontend.py#41d3812bf8	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1-24105 n=1; tests/frontend.py:1-481 n=3	true	
 tests/frontend.py#5ee626251b	162	claim	ledger_m4.py tests/frontend.py#5ee626251b	custom_components/heatpump_optimizer/frontend.py:1-198 n=1	true	
 tests/frontend.py#3545955b72	170	claim	ledger_m4.py tests/frontend.py#3545955b72	custom_components/heatpump_optimizer/frontend.py:1-198 n=3; tests/frontend.py:185-185 n=1	true	
 tests/frontend.py#3536134e6f	175	claim	ledger_m4.py tests/frontend.py#3536134e6f	custom_components/heatpump_optimizer/frontend.py:1-198 n=3; tests/frontend.py:177-177 n=1	true	
@@ -3455,7 +3455,7 @@ tests/manual_plan.py#7512c155d6	1725	claim	ledger_m4.py tests/manual_plan.py#751
 tests/manual_plan.py#6f0ad23159	1779	claim	ledger_m4.py tests/manual_plan.py#6f0ad23159	custom_components/heatpump_optimizer/coordinator.py:1-8219 n=1	true	
 tests/manual_plan.py#b34ed0cc0e	1889	claim	ledger_m4.py tests/manual_plan.py#b34ed0cc0e	custom_components/heatpump_optimizer/coordinator.py:1-8219 n=1; custom_components/heatpump_optimizer/solve_gate.py:1-529 n=1	true	
 tests/manual_plan.py#db84fdce15	2009	claim	ledger_m4.py tests/manual_plan.py#db84fdce15	blueprints/automation/notify_on_manual_plan.yaml:1-59 n=1; tests/manual_plan.py:2115-2120 n=1	true	
-tests/manual_plan.py#0dcade7c6e	2124	claim	ledger_m4.py tests/manual_plan.py#0dcade7c6e	read; nothing in the tree to execute against	unverifiable	The mutation-survivor provenance is history; the guards it exercises were not mutation-tested here.
+tests/manual_plan.py#0dcade7c6e	2124	no-claim			-	provenance: states nothing of the code, data or page that the baseline could falsify
 tests/manual_plan.py#493decb168	2173	claim	ledger_m4.py tests/manual_plan.py#493decb168	tests/manual_plan.py:2182-2186 n=1; custom_components/heatpump_optimizer/manual_plan.py:1-484 n=1	true	
 tests/manual_plan.py#fbb89ef298	2396	claim	ledger_m4.py tests/manual_plan.py#fbb89ef298	custom_components/heatpump_optimizer/manual_plan.py:1-484 n=1	true	
 tests/manual_plan.py#254becb03f	2458	claim	ledger_m4.py tests/manual_plan.py#254becb03f	custom_components/heatpump_optimizer/services.py:1-1734 n=1; custom_components/heatpump_optimizer/manual_plan.py:1-484 n=1	true	
@@ -3780,7 +3780,7 @@ tests/mutation_table.py#476dc20fb7	4825	claim	ledger_m4.py tests/mutation_table.
 tests/mutation_table.py#995879375b	4843	claim	ledger_m4.py tests/mutation_table.py#995879375b	tests/mutation_table.py:1-5151 n=1	true	
 tests/mutation_table.py#1b0b967fc2	4864	claim	ledger_m4.py tests/mutation_table.py#1b0b967fc2	tests/mutation_table.py:1-5151 n=1; tests/mutation_table.py:1-5151 n=1	true	
 tests/mutation_table.py#ea6128864a	4919	claim	ledger_m4.py tests/mutation_table.py#ea6128864a	tests/mutation_table.py:1-5151 n=1	true	
-tests/mutation_table.py#e2b1af4b28	4939	claim	ledger_m4.py tests/mutation_table.py#e2b1af4b28	read; nothing in the tree to execute against	unverifiable	The claim that an unparseable mutant reads as a survivor, and the W5-G7 measurement, are history or behaviour not checked; the code only shows such mutants are skipped.
+tests/mutation_table.py#e2b1af4b28	4939	claim	ledger_m4.py tests/mutation_table.py#e2b1af4b28	tests/mutation_table.py:1-5151 n=1	true	
 tests/mutation_table.py#873138fda8	4968	claim	ledger_m4.py tests/mutation_table.py#873138fda8	tests/mutation_table.py:1-5151 n=1	true	
 tests/mutation_table.py#ebe349b903	4989	claim	ledger_m4.py tests/mutation_table.py#ebe349b903	tests/mutation_table.py:1-5151 n=1	true	
 tests/mutation_table.py#64703681cf	4991	claim	ledger_m4.py tests/mutation_table.py#64703681cf	tests/mutation_table.py:1-5151 n=1	true	
@@ -3979,7 +3979,7 @@ tests/replay.py#fa00477883	2976	claim	ledger_m4.py tests/replay.py#fa00477883	te
 tests/replay.py#6dca53922b	2986	claim	ledger_m4.py tests/replay.py#6dca53922b	tests/replay.py:1-4495 n=1	true	
 tests/replay.py#d35a6c98de	3056	no-claim			-	
 tests/replay.py#2f1422a565	3094	no-claim			-	
-tests/replay.py#d14342df42	3098	claim	ledger_m4.py tests/replay.py#d14342df42	read; nothing in the tree to execute against	unverifiable	history of a past defect; the current cases that pin it are code, the old behaviour is not
+tests/replay.py#d14342df42	3098	no-claim			-	history: states nothing of the code, data or page that the baseline could falsify
 tests/replay.py#5d50320955	3111	claim	ledger_m4.py tests/replay.py#5d50320955	custom_components/heatpump_optimizer/const.py:1-2137 n=1; custom_components/heatpump_optimizer/const.py:1-2137 n=1; custom_components/heatpump_optimizer/replay_doc.py:1-869 n=1	false	'none is in the installed allowlist' (no ``_entities`` key) is wrong: const.py defines room_temperature_entities, heat_pump_fault_text_entities and pv_forecast_entities CONF_ values, which conf_keys includes.
 tests/replay.py#6c97cc2c3b	3123	claim	ledger_m4.py tests/replay.py#6c97cc2c3b	custom_components/heatpump_optimizer/replay_doc.py:1-869 n=1	true	
 tests/replay.py#0a2ec3c587	3132	claim	ledger_m4.py tests/replay.py#0a2ec3c587	custom_components/heatpump_optimizer/replay_doc.py:1-869 n=1; custom_components/heatpump_optimizer/replay_doc.py:1-869 n=1	true	
@@ -4033,7 +4033,7 @@ tests/replay.py#8cb9bbfa56	4050	claim	ledger_m4.py tests/replay.py#8cb9bbfa56	te
 tests/replay.py#f6f26f39f0	4108	claim	ledger_m4.py tests/replay.py#f6f26f39f0	custom_components/heatpump_optimizer/thermal_learning.py:1-1688 n=1; custom_components/heatpump_optimizer/coordinator.py:1-8219 n=0; custom_components/heatpump_optimizer/thermal_learning.py:1-1688 n=0	false	'a job shipped by name (_replay_step)': no _replay_step exists; the job shipped is thermal_learning.replay_step (coordinator.py:2626, thermal_learning.py:320).
 tests/replay.py#50973c67f3	4128	claim	ledger_m4.py tests/replay.py#50973c67f3	tests/replay.py:1-4495 n=1	true	
 tests/replay.py#234130d60a	4167	claim	ledger_m4.py tests/replay.py#234130d60a	tests/replay.py:1-4495 n=1; tests/replay/synthetic-dhw-only.json:1-6944 n=2	true	
-tests/replay.py#ed757123ca	4186	claim	ledger_m4.py tests/replay.py#ed757123ca	read; nothing in the tree to execute against	unverifiable	What the tree did before #1658 is history; the current _run_system_identification is a coroutine.
+tests/replay.py#ed757123ca	4186	no-claim			-	history: states nothing of the code, data or page that the baseline could falsify
 tests/replay.py#50f2ad0854	4212	claim	ledger_m4.py tests/replay.py#50f2ad0854	tests/replay.py:1-4495 n=1; tests/replay.py:1-4495 n=1	true	
 tests/replay.py#16e0cc3f40	4228	claim	ledger_m4.py tests/replay.py#16e0cc3f40	tests/replay.py:1-4495 n=1	true	
 tests/replay.py#dfc356fb05	4277	claim	ledger_m4.py tests/replay.py#dfc356fb05	tests/replay.py:1-4495 n=1	true	
@@ -4120,7 +4120,7 @@ tests/run.sh#67aa85f4c8	582	claim	ledger_m4.py tests/run.sh#67aa85f4c8	tests/run
 tests/run.sh#b405d0611d	592	no-claim			-	
 tests/run.sh#25cf2b265a	594	claim	ledger_m4.py tests/run.sh#25cf2b265a	tests/run.sh:603-603 n=1; tests/run.sh:629-629 n=1	false	"Unit-style checks: fast": lane_units runs features.py and entities.py, recorded at about 3183 s and 4065 s in tests/closures_recorded/, and run.sh:756 says lane_units ends last in CI's fast job.
 tests/run.sh#6caf5a2406	597	claim	ledger_m4.py tests/run.sh#6caf5a2406	tests/closure.py:1-5809 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: "Claim files unchanged => in_scope skips env_drift.py and card_drift.mjs": selection does not depend on the claim files; closure.py select runs env_drift.py whenever a non-frontend custom_components file changed.
-tests/run.sh#c2ec64d6dd	600	claim	ledger_m4.py tests/run.sh#c2ec64d6dd	read; nothing in the tree to execute against	unverifiable	History of card_drift shrink behaviour; not checked against the tree.
+tests/run.sh#c2ec64d6dd	600	no-claim			-	history: states nothing of the code, data or page that the baseline could falsify
 tests/run.sh#76336fe3b2	604	claim	ledger_m4.py tests/run.sh#76336fe3b2	dev/audit/harnesses/features_freeze.py:1-710 n=1; tests/run.sh:606-606 n=1	true	
 tests/run.sh#fe4b68a7e8	607	claim	ledger_m4.py tests/run.sh#fe4b68a7e8	dev/audit/harnesses/features_freeze.py:1-710 n=1; tests/run.sh:610-610 n=1	true	
 tests/run.sh#3dc6b8ddb1	611	claim	ledger_m4.py tests/run.sh#3dc6b8ddb1	dev/audit/harnesses/features_freeze.py:1-710 n=1; tests/run.sh:613-613 n=1	true	
@@ -4141,12 +4141,12 @@ tests/run.sh#a5e72bb9a8	662	claim	ledger_m4.py tests/run.sh#a5e72bb9a8	tests/str
 tests/run.sh#82607002b8	670	claim	ledger_m4.py tests/run.sh#82607002b8	tests/run.sh:682-682 n=1; .github/workflows/tests.yml:1-3503 n=2	false	"The `# type: ignore` count is a source scan and runs here on every pull request": it is wired with scopable `run`, and CI pull requests run GATE_SCOPE=auto, which skips it when no file in its closure changed.
 tests/run.sh#e5c3a3189f	683	claim	ledger_m4.py tests/run.sh#e5c3a3189f	tests/nightly_ha.py:1-4040 n=1	true	
 tests/run.sh#d1f47ee738	691	claim	ledger_m4.py tests/run.sh#d1f47ee738	tests/guard_pins.py:1-19277 n=1; tests/guard_pins.py:1-19277 n=51; tests/guard_pins.py:1-19277 n=40	true	
-tests/run.sh#7f4b67fffc	693	claim	ledger_m4.py tests/run.sh#7f4b67fffc	read; nothing in the tree to execute against	unverifiable	Pin-step budget cost and rationale are past CI measurements.
+tests/run.sh#7f4b67fffc	693	claim	ledger_m4.py tests/run.sh#7f4b67fffc	exists tests/debug_collect.py	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: features.py is recorded at 3183 s, below the pin step's 340 min; "with the rest of the package" is not bounded.
 tests/run.sh#c883a57e95	697	claim	ledger_m4.py tests/run.sh#c883a57e95	custom_components/heatpump_optimizer/store.py:1-584 n=1; tests/finite_boundary.py:1-4853 n=45	true	
 tests/run.sh#9c13f8f310	702	claim	ledger_m4.py tests/run.sh#9c13f8f310	tests/class_ratchet.py:1-138 n=1; tests/run.sh:706-706 n=1	true	
 tests/run.sh#4941b737f8	707	claim	ledger_m4.py tests/run.sh#4941b737f8	tests/layout.py:1-860 n=1; tests/layout.py:1-860 n=1	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: "(report mode, exit 0, until R9-RO-9 enforces it)": run.sh runs layout.py with no flags, which also runs the guard, gitignore and self-test arms, each able to exit 1 (layout.py:838-855).
 tests/run.sh#7662fccc36	711	claim	ledger_m4.py tests/run.sh#7662fccc36	tests/nightly_ha.py:1-4040 n=10	unverifiable	candidate contradiction read and rejected as a wording or scope reading, not counted: "Every other script in this directory runs the checkout shape": tests/nightly_ha.py runs the installed /config/custom_components shape inside a real Home Assistant container.
-tests/run.sh#928da11407	720	claim	ledger_m4.py tests/run.sh#928da11407	read; nothing in the tree to execute against	unverifiable	"longest single step" is a timing claim; the recorded env_drift seconds are a stub run, so nothing comparable is in the tree.
+tests/run.sh#928da11407	720	claim	ledger_m4.py tests/run.sh#928da11407	tests/mutation_table.py:1-5151 n=1	false	"it is the longest single step in the suite": the recordings the tree holds put features.py above env_drift.py (563 s against 484 s in tests/mutation_table.py SELFTEST_COST), and entities.py at 4065 s and features.py at 3183 s lead tests/closures_recorded/.
 tests/run.sh#420c16cfdb	725	claim	ledger_m4.py tests/run.sh#420c16cfdb	tests/run.sh:724-724 n=1	true	
 tests/run.sh#9007745a0a	727	claim	ledger_m4.py tests/run.sh#9007745a0a	tests/run.sh:731-731 n=1; tests/run.sh:732-732 n=1	true	
 tests/run.sh#d490027540	735	claim	ledger_m4.py tests/run.sh#d490027540	tests/env_drift.py:1-3329 n=1; tests/run.sh:739-739 n=1	true	
@@ -4194,7 +4194,7 @@ tools/audit/round4/D11/governance_cost.py#761cf13371	135	claim	ledger_m4.py tool
 tools/audit/round4/D11/governance_cost.py#61e92e6172	146	claim	ledger_m4.py tools/audit/round4/D11/governance_cost.py#61e92e6172	tools/audit/round4/D11/governance_cost.py:149-149 n=1; tools/audit/round4/D11/governance_cost.py:149-149 n=1	true	
 tools/audit/round4/D11/governance_cost.py#f58ae34cc9	183	claim	ledger_m4.py tools/audit/round4/D11/governance_cost.py#f58ae34cc9	tools/audit/round4/D11/governance_cost.py:198-198 n=1; tools/audit/round4/D11/governance_cost.py:238-238 n=1	true	
 tools/audit/round4/D11/governance_cost.py#5df9cb2b2e	236	claim	ledger_m4.py tools/audit/round4/D11/governance_cost.py#5df9cb2b2e	tools/audit/round4/D11/governance_cost.py:237-237 n=1; tools/audit/round4/D11/governance_cost.py:245-245 n=1	true	
-tools/audit/round4/D11/governance_cost.py#9f842d1935	61	no-claim			-	
+tools/audit/round4/D11/governance_cost.py#9f842d1935	61	no-claim			-	Import with a lint pragma.
 tools/audit/round4/D11/governance_cost.py#abb9a19eed	63	claim	ledger_m4.py tools/audit/round4/D11/governance_cost.py#abb9a19eed	tools/audit/round4/D11/governance_cost.py:83-83 n=1; tests/entities.py:1-55280 n=1; tests/entities.py:1-55280 n=1; tests/entities.py:1-55280 n=2	true	
 tools/audit/round4/D11/governance_cost.py#f0d858afff	200	claim	ledger_m4.py tools/audit/round4/D11/governance_cost.py#f0d858afff	tools/audit/round4/D11/governance_cost.py:200-200 n=1; tools/audit/round4/D11/governance_cost.py:207-207 n=1	true	
 tools/audit/round4/D11/governance_cost.py#17736e3202	228	claim	ledger_m4.py tools/audit/round4/D11/governance_cost.py#17736e3202	tools/audit/round4/D11/governance_cost.py:229-229 n=1	true	
