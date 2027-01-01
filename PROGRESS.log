@@ -78,3 +78,4 @@
 1798811905 HB alive
 1798811905 HB alive
 1798811906 HB load 3.08; s6 ended rc=0 lines=8 last=| D11-s6-06 | vacuous |  | 1 | by-hand | to_zero | 0 | moved | False | by-hand |; s7a running 18m lines=0 last=
+1798811906 HB waits for done-never
