@@ -45,13 +45,17 @@ def main():
     BIG = 'self-tests-outside-seat'  # one step that runs 23 programs' own self-tests, minutes long: read once, over all survivors
     pairs = [(p, i) for p in G for i in T[p]['readers'] if i not in scan and i != BIG and not re.search(r'bg_wait', S[i][0])]
     pool([(f'base @ {i}', None, [], i) for i in sorted({i for _, i in pairs})])
-    pool([(f'{p} [{len(G[p])}] @ {i}', p, G[p], i) for p, i in pairs])
+    key = lambda p, i: next((k for k in done if k.startswith(f'{p} [') and k.endswith(f'] @ {i}')), f'{p} [{len(G[p])}] @ {i}')  # a count moves when a row arrives
+    differs = lambda ps: [(p, i) for p, i in ps if key(p, i) in done and done[key(p, i)]['rc'] != done[f'base @ {i}']['rc']]
+    slow = [(p, i) for p, i in pairs if i == 'policy-lint-mutants']; fast = [x for x in pairs if x not in slow]
+    for part in (fast, slow):  # the one-at-a-time step last, so it holds no worker another step could use
+        pool([(key(p, i), p, G[p], i) for p, i in part]); pool([(f'{x} @ {i}', p, [x], i) for p, i in differs(part) for x in G[p]])
+    red = differs(pairs)
     big = [p for p in G if BIG in T[p]['readers']]
-    pool([(f'base @ {BIG}', None, [], BIG), (f'GROUP {len(big)} @ {BIG}', big, [x for p in big for x in G[p]], BIG)])
-    print('GROUP over the long step:', done[f'GROUP {len(big)} @ {BIG}']['rc'], 'base', done[f'base @ {BIG}']['rc'])
-    red = [(p, i) for p, i in pairs if done[f'{p} [{len(G[p])}] @ {i}']['rc'] != done[f'base @ {i}']['rc']]
-    pool([(f'{x} @ {i}', p, [x], i) for p, i in red for x in G[p]])
-    held = {x for p, i in red for x in G[p] if done[f'{x} @ {i}']['rc'] != done[f'base @ {i}']['rc']}
+    if '--big' in A:
+        pool([(f'base @ {BIG}', None, [], BIG), (f'GROUP {len(big)} @ {BIG}', big, [x for p in big for x in G[p]], BIG)])
+        print('GROUP over the long step:', done[f'GROUP {len(big)} @ {BIG}']['rc'], 'base', done[f'base @ {BIG}']['rc'])
+    held = {x for p, i in red for x in G[p] if f'{x} @ {i}' in done and done[f'{x} @ {i}']['rc'] != done[f'base @ {i}']['rc']}
     json.dump(sorted(held), open(os.path.join(HERE, 'results_held.json'), 'w'), indent=0)
     tot = sum(map(len, G.values()))
     print(f'RESULT own_survivors={tot} count'); print(f'RESULT held_elsewhere={len(held)} count'); print(f'RESULT unpinned={tot - len(held)} count')

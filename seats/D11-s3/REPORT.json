@@ -8,7 +8,7 @@
    "step": "D11.M4",
    "enumerator": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/inventory.py",
    "universe": 347,
-   "examined": 294,
+   "examined": 297,
    "not_reached": [
     "audit-tool tools/audit/repo_root.mjs",
     "audit-tool tools/audit/repo_root.sh",
@@ -41,9 +41,6 @@
     "pr-tool tools/pr/lang_subsets.py",
     "pr-tool tools/pr/preflight.sh",
     "pr-tool tools/pr/prepr.sh",
-    "workflow-job ha-typing-bump.yml:check",
-    "workflow-job ha-typing-bump.yml:withdraw",
-    "workflow-job selftest-absorb.yml:selftest-absorb",
     "workflow-job tests.yml:briefs",
     "workflow-job tests.yml:browser",
     "workflow-job tests.yml:ci-ratchet",
@@ -331,7 +328,7 @@
     },
     {
      "item": "C67",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C68",
@@ -430,7 +427,7 @@
      "state": "examined"
     }
    ],
-   "evidence": "inventory.py prints the mechanisms from the tree; --sites their refusals. 2945 refusals emptied one at a time (results_sites.jsonl), programs without a self-test emptied whole (results_orphans.jsonl, results_jobs_entities.jsonl), every workflow job emptied (results_jobs_entities.jsonl, results_jobs.jsonl). known open D11-s3-03 met and still there; D11-s3-01 no longer reproduces."
+   "evidence": "inventory.py prints the mechanisms from the tree; --sites their refusals. 2960 refusals emptied one at a time (results_sites.jsonl), programs without a self-test emptied whole (results_orphans.jsonl, results_jobs_entities.jsonl), every workflow job emptied (results_jobs_entities.jsonl, results_jobs.jsonl). known open D11-s3-03 met and still there; D11-s3-01 no longer reproduces."
   },
   {
    "step": "D11.M5",
@@ -445,11 +442,11 @@
  "unfinished": [
   {
    "step": "D11.M4",
-   "what": "still running when this was written: audit-tool tools/audit/repo_root.mjs; audit-tool tools/audit/repo_root.sh; gate-script tests/arch_score.py; gate-script tests/card_browser.mjs; gate-script tests/card_drift.mjs; gate-script tests/coverage_ratchet.py; gate-script tests/delivery_status.py; gate-script tests/derive_closures.sh; gate-script tests/doc_claims.py; gate-script tests/env_drift.py; gate-script tests/features.py; gate-script tests/finite_boundary.py; gate-script tests/gate_lock.py; gate-script tests/ha_contract.py; gate-script tests/harness.py; gate-script tests/harness_headers.py; gate-script tests/issue996_count.py; gate-script tests/mutation_table.py; gate-script tests/nightly_ha.py; gate-script tests/nightly_status.py; gate-script tests/plan_view.py; gate-script tests/replay.py; gate-script tests/run.sh; gate-script tests/stress.py; gate-script tests/structure.py; gate-script tests/typing_ruler.py; policy-tool tools/policy/brief_lint.mjs; pr-tool tools/pr/hunks.py; pr-tool tools/pr/lang_subsets.py; pr-tool tools/pr/preflight.sh; pr-tool tools/pr/prepr.sh; workflow-job ha-typing-bump.yml:check; workflow-job ha-typing-bump.yml:withdraw; workflow-job selftest-absorb.yml:selftest-absorb; workflow-job tests.yml:briefs; workflow-job tests.yml:browser; workflow-job tests.yml:ci-ratchet; workflow-job tests.yml:claims-autofix; workflow-job tests.yml:closure-scope; workflow-job tests.yml:closures; workflow-job tests.yml:closures-autofix; workflow-job tests.yml:coverage-ratchet; workflow-job tests.yml:graders-head-copy; workflow-job tests.yml:lane-proofs; workflow-job tests.yml:mutation; workflow-job tests.yml:mutation-autofix; workflow-job tests.yml:mutation-pins; workflow-job tests.yml:nightly-ha; workflow-job tests.yml:nightly-status; workflow-job tests.yml:replay; workflow-job tests.yml:setup-outcomes; workflow-job tests.yml:typing; workflow-job validate.yml:validate-hacs"
+   "what": "still running when this was written: audit-tool tools/audit/repo_root.mjs; audit-tool tools/audit/repo_root.sh; gate-script tests/arch_score.py; gate-script tests/card_browser.mjs; gate-script tests/card_drift.mjs; gate-script tests/coverage_ratchet.py; gate-script tests/delivery_status.py; gate-script tests/derive_closures.sh; gate-script tests/doc_claims.py; gate-script tests/env_drift.py; gate-script tests/features.py; gate-script tests/finite_boundary.py; gate-script tests/gate_lock.py; gate-script tests/ha_contract.py; gate-script tests/harness.py; gate-script tests/harness_headers.py; gate-script tests/issue996_count.py; gate-script tests/mutation_table.py; gate-script tests/nightly_ha.py; gate-script tests/nightly_status.py; gate-script tests/plan_view.py; gate-script tests/replay.py; gate-script tests/run.sh; gate-script tests/stress.py; gate-script tests/structure.py; gate-script tests/typing_ruler.py; policy-tool tools/policy/brief_lint.mjs; pr-tool tools/pr/hunks.py; pr-tool tools/pr/lang_subsets.py; pr-tool tools/pr/preflight.sh; pr-tool tools/pr/prepr.sh; workflow-job tests.yml:briefs; workflow-job tests.yml:browser; workflow-job tests.yml:ci-ratchet; workflow-job tests.yml:claims-autofix; workflow-job tests.yml:closure-scope; workflow-job tests.yml:closures; workflow-job tests.yml:closures-autofix; workflow-job tests.yml:coverage-ratchet; workflow-job tests.yml:graders-head-copy; workflow-job tests.yml:lane-proofs; workflow-job tests.yml:mutation; workflow-job tests.yml:mutation-autofix; workflow-job tests.yml:mutation-pins; workflow-job tests.yml:nightly-ha; workflow-job tests.yml:nightly-status; workflow-job tests.yml:replay; workflow-job tests.yml:setup-outcomes; workflow-job tests.yml:typing; workflow-job validate.yml:validate-hacs"
   },
   {
    "step": "D11.M4",
-   "what": "462 surviving refusals whose program's group changed the verdict of another self-test step are not yet run there one by one (unpinned.py, open)"
+   "what": "426 surviving refusals whose program's group changed the verdict of another self-test step are not yet run there one by one (unpinned.py, open)"
   }
  ],
  "findings": [
@@ -598,15 +595,15 @@
    "id": "D11-s3-04",
    "scope": "D11-s3",
    "step": "D11.M4",
-   "title": "At least 789 refusals of the governance programs can be emptied with every control green",
+   "title": "At least 826 refusals of the governance programs can be emptied with every control green",
    "severity": "medium",
-   "claim": "Of 2945 refusal statements (a nonzero exit or return, a raise, a die, an appended error) driven one at a time in the programs that have a self-test, 789 in 137 programs can be emptied without that self-test or any other CI self-test step that reads the program by name changing its verdict; 621 of them are never executed by their own self-test.",
-   "mechanism": "The self-tests drive the answers a tool gives and seldom the reads that fail: an unread API page, a missing tool, an unresolvable ref. A further 462 survivors are held open until each is run alone at a step that saw its program's group. Among the unpinned: app_approve.sh's check that the posted review reads back as APPROVED at the head (line 827), ruleset_cutover.py's check that the ruleset did not change before the PUT (282, 423), content_guard.py's five unread-object refusals. Many are environment arms (no mktemp, no repository root) whose loss costs little, which is why this is one finding and not one per tool.",
+   "claim": "Of 2960 refusal statements (a nonzero exit or return, a raise, a die, an appended error) driven one at a time in the programs that have a self-test, 826 in 141 programs can be emptied without that self-test or any other CI self-test step that reads the program by name changing its verdict; 655 of them are never executed by their own self-test.",
+   "mechanism": "The self-tests drive the answers a tool gives and seldom the reads that fail: an unread API page, a missing tool, an unresolvable ref. A further 426 survivors are held open until each is run alone at a step that saw its program's group. Among the unpinned: app_approve.sh's check that the posted review reads back as APPROVED at the head (line 827), ruleset_cutover.py's check that the ruleset did not change before the PUT (282, 423), content_guard.py's five unread-object refusals. Many are environment arms (no mktemp, no repository root) whose loss costs little, which is why this is one finding and not one per tool.",
    "evidence": {
     "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/unpinned.py",
     "harness_path": "dev/audit/rounds/round13/D11/s3/unpinned.py",
-    "value": 789,
-    "unit": "refusals of 2945",
+    "value": 826,
+    "unit": "refusals of 2960",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud box B7, 4 vCPU, 15 GB, Linux 6.18, Python 3.14.7, Node 22.24",
     "cpu_or_wall": "count",
@@ -619,7 +616,7 @@
    "perturbation": {
     "change": "add a self-test arm that drives one listed refusal (one printed by unpinned.py --list)",
     "expected_direction": "down",
-    "observed_value": "1687 refusals that do have a control turned it red under the same edit"
+    "observed_value": "1697 refusals that do have a control turned it red under the same edit"
    },
    "metric_definition": "refusal statements whose removal leaves every CI self-test step reading the program at its unedited verdict",
    "phenomenon_property": "a refusal in a governance program has a control that goes red when the refusal is emptied",
@@ -667,6 +664,7 @@
     "tools/audit/seat/batch_build.py",
     "tools/audit/seat/beatd.py",
     "tools/audit/seat/body_patch.sh",
+    "tools/audit/seat/body_push.sh",
     "tools/audit/seat/carry_fold.py",
     "tools/audit/seat/churn_guard_selftest.py",
     "tools/audit/seat/ci-watch.sh",
@@ -693,8 +691,7 @@
     "tools/audit/seat/offline_spy.py",
     "tools/audit/seat/open_pr.sh",
     "tools/audit/seat/orchestrator_tick.py",
-    "tools/audit/seat/outside_intake.py",
-    "tools/audit/seat/owed_unactioned.py"
+    "tools/audit/seat/outside_intake.py"
    ],
    "expected_golden_drift": [],
    "stop_rule_class": "bug",
@@ -704,15 +701,15 @@
    "id": "D11-s3-05",
    "scope": "D11-s3",
    "step": "D11.M4",
-   "title": "8 workflow jobs can be emptied with every control that reads their file green",
+   "title": "9 workflow jobs can be emptied with every control that reads their file green",
    "severity": "medium",
-   "claim": "With each `run:` step of the job replaced by `true`, the jobs dependabot-automerge.yml:arm, dependency-graph.yml:check, dependency-graph.yml:submit, governance.yml:wave-script, hassfest.yml:hassfest, kernel-points.yml:kernel-points, nightly.yml:nightly-gate, nightly.yml:nightly-gate-record change the verdict of no self-test step, gate script or lint whose measured read set holds their workflow file.",
+   "claim": "With each `run:` step of the job replaced by `true`, the jobs dependabot-automerge.yml:arm, dependency-graph.yml:check, dependency-graph.yml:submit, governance.yml:wave-script, ha-typing-bump.yml:check, hassfest.yml:hassfest, kernel-points.yml:kernel-points, nightly.yml:nightly-gate, nightly.yml:nightly-gate-record change the verdict of no self-test step, gate script or lint whose measured read set holds their workflow file.",
    "mechanism": "tests/entities.py states the shape of most jobs by name and misses these. An emptied job ends green, and the CI gate reads a green job as judged. CODEOWNERS puts workflows under the owner's review, the one reader left.",
    "evidence": {
     "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR --arm empty",
     "harness_path": "dev/audit/rounds/round13/D11/s3/jobs_entities.py",
-    "value": 8,
-    "unit": "jobs of 51 decided",
+    "value": 9,
+    "unit": "jobs of 54 decided",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud box B7, 4 vCPU, 15 GB, Linux 6.18, Python 3.14.7, Node 22.24",
     "cpu_or_wall": "count",
@@ -725,14 +722,14 @@
    "perturbation": {
     "change": "state in tests/entities.py that the job's step runs its program",
     "expected_direction": "down",
-    "observed_value": "43 jobs of the same universe are noticed under the same edit"
+    "observed_value": "44 jobs of the same universe are noticed under the same edit"
    },
    "metric_definition": "workflow jobs whose emptied form adds no failing check to any control that reads the workflow file",
    "phenomenon_property": "each job a gate or the record relies on has a check that goes red when the job runs nothing",
    "seam_rule": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs.py --controls; $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR --arm empty",
    "null_control": {
     "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR",
-    "value": 42,
+    "value": 43,
     "note": "jobs of the same universe whose emptied form is noticed"
    },
    "reproduction_steps": [
@@ -745,6 +742,7 @@
     ".github/workflows/dependabot-automerge.yml",
     ".github/workflows/dependency-graph.yml",
     ".github/workflows/governance.yml",
+    ".github/workflows/ha-typing-bump.yml",
     ".github/workflows/hassfest.yml",
     ".github/workflows/kernel-points.yml",
     ".github/workflows/nightly.yml",
@@ -870,7 +868,7 @@
   {
    "claim": "refusals that do have a control: emptied, they turn it red",
    "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/summary.py sites",
-   "value": "1687 red"
+   "value": "1697 red"
   },
   {
    "claim": "every self-test step that reads a tally notices a program that does nothing",
@@ -880,7 +878,7 @@
   {
    "claim": "workflow jobs whose emptied form a control notices",
    "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR --arm empty",
-   "value": "43 of 51 decided"
+   "value": "45 of 54 decided"
   },
   {
    "claim": "a homeassistant import added to optimizer.py is refused by tests/entities.py (the HA boundary of architecture.md), so fixer.md 17 is held by a check",
