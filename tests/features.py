@@ -37519,6 +37519,11 @@ R.check(
     max(_mb_dhw.dhw_power_schedule) == 0.0,
 )
 R.check(
+    "#5079: the plan tells the control that no step has room for hot water in such a mode, and that every step has without it",
+    set(_mb_dhw.dhw_room_kw) == {0.0} and len(_mb_dhw.dhw_room_kw) == _mb_n and min(_mb_base.dhw_room_kw) > 0.0,
+    f"blocked {sorted(set(_mb_dhw.dhw_room_kw))}, not blocked {sorted(set(_mb_base.dhw_room_kw))}",
+)
+R.check(
     "and space heating is not reduced — the freed capacity stays available",
     max(_mb_dhw.power_schedule) > 0.0
     and sum(_mb_dhw.power_schedule) >= sum(_mb_base.power_schedule) - 1e-6,
