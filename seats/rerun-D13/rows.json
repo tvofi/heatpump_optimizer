@@ -370,7 +370,7 @@
    "gov_omitted_share_max": "0.301",
    "gov_omitted_share_drop_most_favourable": "0.156",
    "api_failures": "0",
-   "cache_dir": "/root/work/d13s3-cache",
+   "cache_dir": "$HOME/work/d13s3-cache",
    "baseline_sha": "7dd68dd327fe3dbfb09f3bd0fe38910c58877697"
   },
   "held": null,
@@ -410,7 +410,7 @@
    "cancelled_share_of_failed_max": "1.0",
    "cancelled_share_of_failed_drop_most_favourable": "0.545",
    "api_failures": "0",
-   "cache_dir": "/root/work/d13s3-cache",
+   "cache_dir": "$HOME/work/d13s3-cache",
    "baseline_sha": "7dd68dd327fe3dbfb09f3bd0fe38910c58877697"
   },
   "held": null,
@@ -442,7 +442,7 @@
    "mainrow_perturbed_main_gate_seconds_mean": "11580",
    "mainrow_perturbed_main_governance_share": "0.282",
    "api_failures": "0",
-   "cache_dir": "/root/work/d13s3-cache",
+   "cache_dir": "$HOME/work/d13s3-cache",
    "baseline_sha": "7dd68dd327fe3dbfb09f3bd0fe38910c58877697"
   },
   "held": null,
@@ -492,7 +492,7 @@
    "pins_share_drop_most_favourable": "0.195",
    "pins_share_perturbed_without_the_largest_pull_request": "0.221",
    "api_failures": "0",
-   "cache_dir": "/root/work/d13s3-cache",
+   "cache_dir": "$HOME/work/d13s3-cache",
    "baseline_sha": "7dd68dd327fe3dbfb09f3bd0fe38910c58877697"
   },
   "held": null,
@@ -527,7 +527,7 @@
    "late_share_max": "0.483",
    "late_share_drop_most_favourable": "0.205",
    "api_failures": "0",
-   "cache_dir": "/root/work/d13s3-cache",
+   "cache_dir": "$HOME/work/d13s3-cache",
    "baseline_sha": "7dd68dd327fe3dbfb09f3bd0fe38910c58877697"
   },
   "held": null,
