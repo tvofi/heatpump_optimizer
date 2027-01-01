@@ -520,7 +520,7 @@ boost.py:401	GUARD_OFF	KILLED	tests/boost_duration.py	583	3
 boost.py:404	GUARD_OFF	KILLED	tests/boost_duration.py	583	3
 boost.py:406	BOOLOP	KILLED	tests/features.py	88788	3
 boost.py:406	GUARD_OFF	KILLED	tests/features.py	88520	3
-boost.py:414	BOOLOP	UNDECIDED	tests/boost_duration.py		
+boost.py:414	BOOLOP	KILLED	tests/boost_drift_replay.py	855	
 boost.py:414	GUARD_OFF	KILLED	tests/features.py	88407	3
 boost.py:420	RETURN_DEL	KILLED	tests/boost_duration.py	583	3
 boost.py:446	GUARD_OFF	KILLED	tests/boost_duration.py	583	3
@@ -671,7 +671,7 @@ circulation.py:197	GUARD_OFF	KILLED	tests/features_actuation.py	9693	3
 circulation.py:200	GUARD_OFF	KILLED	tests/features_actuation.py	9693	3
 circulation.py:202	RETURN_DEL	KILLED	tests/features_actuation.py	9618	3
 circulation.py:212	RETURN_DEL	KILLED	tests/features_actuation.py	9693	3
-circulation.py:220	GUARD_OFF	UNDECIDED	tests/config_flow_steps.py		
+circulation.py:220	GUARD_OFF	KILLED	tests/features_actuation.py	9658	
 circulation.py:232	GUARD_OFF	KILLED	tests/features_actuation.py	9803	3
 circulation.py:234	GUARD_OFF	KILLED	tests/features_actuation.py	9768	3
 circulation.py:238	GUARD_OFF	KILLED	tests/features_actuation.py	9657	3
@@ -3043,8 +3043,8 @@ entry_tasks.py:20	CONST	KILLED	tests/features_actuation.py	6302	3
 entry_tasks.py:47	BOOLOP	KILLED	tests/features_actuation.py	6302	3
 entry_tasks.py:47	GUARD_OFF	KILLED	tests/features_actuation.py	6302	3
 entry_tasks.py:49	RETURN_DEL	KILLED	tests/features_actuation.py	6339	3
-entry_tasks.py:50	GUARD_OFF	UNDECIDED	tests/block_duty.py		
-entry_tasks.py:56	GUARD_OFF	UNDECIDED	tests/block_duty.py		
+entry_tasks.py:50	GUARD_OFF	KILLED	tests/features_actuation.py	6404	
+entry_tasks.py:56	GUARD_OFF	KILLED	tests/features_actuation.py	6341	
 entry_tasks.py:59	RETURN_DEL	UNDECIDED	tests/block_duty.py		
 entry_tasks.py:63	GUARD_OFF	KILLED	tests/features_actuation.py	6339	3
 entry_tasks.py:82	GUARD_OFF	KILLED	tests/features_actuation.py	6376	3
@@ -4608,7 +4608,7 @@ off_restore.py:112	CONST	KILLED	tests/features.py	44863	3
 off_restore.py:118	CONST	KILLED	tests/features_actuation.py	3442	3
 off_restore.py:122	CONST	KILLED	tests/features_actuation.py	8059	3
 off_restore.py:221	GUARD_OFF	UNDECIDED	tests/assistant.py		
-off_restore.py:223	GUARD_OFF	UNDECIDED	tests/assistant.py		
+off_restore.py:223	GUARD_OFF	KILLED	tests/features_actuation.py	9775	
 off_restore.py:235	GUARD_OFF	KILLED	tests/features_actuation.py	3511	3
 off_restore.py:281	GUARD_OFF	KILLED	tests/manual_plan.py	2603	4
 off_restore.py:283	GUARD_OFF	UNDECIDED	tests/block_duty.py		
@@ -4850,14 +4850,14 @@ store_schema.py:91	CMP_BOUND	KILLED	tests/debug_collect.py	132	3
 store_schema.py:91	CMP_BOUND	KILLED	tests/debug_collect.py	3753	3
 store_schema.py:98	GUARD_OFF	KILLED	tests/features.py	105008	3
 store_schema.py:101	RETURN_DEL	KILLED	tests/features.py	105081	3
-store_schema.py:106	BOOLOP	UNDECIDED	tests/assistant.py		
+store_schema.py:106	BOOLOP	KILLED	tests/finite_boundary.py	4832	
 store_schema.py:109	BOOLOP	UNDECIDED	tests/assistant.py		
-store_schema.py:110	BOOLOP	UNDECIDED	tests/assistant.py		
-store_schema.py:113	BOOLOP	UNDECIDED	tests/assistant.py		
+store_schema.py:110	BOOLOP	KILLED	tests/finite_boundary.py	4829	
+store_schema.py:113	BOOLOP	KILLED	tests/finite_boundary.py	4834	
 store_schema.py:121	GUARD_OFF	KILLED	tests/finite_boundary.py	4831	3
 store_schema.py:123	GUARD_OFF	KILLED	tests/finite_boundary.py	4831	3
 store_schema.py:128	RETURN_DEL	KILLED	tests/finite_boundary.py	4831	4
-store_schema.py:714	BOOLOP	UNDECIDED	tests/finite_boundary.py		
+store_schema.py:714	BOOLOP	KILLED	tests/finite_boundary.py	4834	
 store_schema.py:761	GUARD_OFF	KILLED	tests/typing_ruler.py		
 store_schema.py:763	GUARD_OFF	KILLED	tests/features_surface.py	2034	4
 store_schema.py:771	RETURN_DEL	KILLED	tests/finite_boundary.py	4663	4
@@ -5240,7 +5240,7 @@ worker_pipe.py:91	GUARD_OFF	KILLED	tests/guard_pins.py	9038	3
 worker_pipe.py:93	RETURN_DEL	KILLED	tests/guard_pins.py	9038	3
 worker_pipe.py:106	RETURN_DEL	KILLED	tests/features.py	46400	3
 worker_pipe.py:119	CMP_BOUND	UNDECIDED	tests/features_cycle.py		
-worker_pipe.py:119	GUARD_OFF	UNDECIDED	tests/config_flow_steps.py		
+worker_pipe.py:119	GUARD_OFF	KILLED	tests/features_surface.py		1
 worker_pipe.py:138	CMP_BOUND	KILLED	tests/features.py	46312	4
 worker_pipe.py:142	CMP_BOUND	UNDECIDED	tests/features_cycle.py		
 worker_pipe.py:142	GUARD_OFF	UNDECIDED	tests/config_flow_steps.py		
