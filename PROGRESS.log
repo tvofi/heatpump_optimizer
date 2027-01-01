@@ -2,3 +2,4 @@
 1798803385 HB alive
 1798803408 HB alive
 1798803408 HB load 0.28; shards ended rc=0 lines=91 last=SHARD 7 done rc=0; shards2 ended rc=0 lines=91 last=SHARD 7 done rc=0
+1798803713 HB load 1.00; shards ended rc=0 lines=91 last=SHARD 7 done rc=0; shards2 ended rc=0 lines=91 last=SHARD 7 done rc=0; shards9 running 4m lines=0 last=
