@@ -1,0 +1,11 @@
+RESULT units=3927
+RESULT rows=3927
+RESULT claims=3053
+RESULT false=87
+RESULT stale=103
+RESULT true=1930
+RESULT unverifiable=933
+RESULT unrowed=0
+RESULT orphan=0
+RESULT malformed=0
+RESULT plant_refused=1 planted_units=1 in dev/governance/dimensions/D0.md

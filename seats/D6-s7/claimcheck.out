@@ -1,0 +1,243 @@
+FALSE dev/governance/dimensions/D0.md#22100e1e4a L50: 'per grid cell ... print C_real, C_same': grid prints values only for plant 'plain' (tools/audit/regret_oracle.py:55 LOOP_PLANTS); every other plant cell prints NO-READ (regret_oracle.py:270-271)
+STALE dev/governance/dimensions/D0.md#4a57f508dd L70: DHW cells are already certified: _CERT_DHW_CELLS at tests/optimality.py:696, raced with _CERT_CELLS at :919, so the DHW seed set is no longer unguarded
+FALSE dev/governance/dimensions/D1.md#196aa38145 L48: the census prints no self.<attr> line: only coord.<attr> and experiment rows from _hybrid_replayed and _sysid_step_off_loop (tools/audit/enumerate.py:386-423); coordinator.py's self.hass dispatch sites (:4121, :8068) are not listed
+FALSE dev/governance/dimensions/D11.md#5189942b7e L103: proposal-triage.md does not exempt them from gain: they are exempt from the 20% bar only (dev/governance/roles/proposal-triage.md:28-29)
+FALSE dev/governance/dimensions/D12.md#4fc571fa7b L60: `thermal_model.py:wood_share` does not exist; `wood_share` is defined in custom_components/heatpump_optimizer/valve_store.py:728
+FALSE dev/governance/dimensions/D12.md#db13f20fbd L71: (U+L) is 0.150 kW per degree at every lower-floor ratio, the effective loss 0.115 at ratio 0.5 and 0.185 at 1.5: below it only above 1 (sysid._zone_heat_loss against ThermalParameters.house_heat_loss_base; the ratio's range is 0.3 to 3.0, const.py)
+STALE dev/governance/dimensions/D13.md#4346cb3fb4 L41: GOV (tools/audit/round4/D11/governance_cost.py:83) now matches every governance-workflow job, pinned both ways by tests/entities.py:38046; no job is missing from it
+FALSE dev/governance/dimensions/D13.md#c24ee9479c L44: histogram keys do not resolve that way: a role or dimension file's bare name (`fixer`, matching path fixer.md) is deliberately not claimed and stays verbatim, and -step-N and suffixed ids also resolve (tools/policy/policy_lint.mjs policyKeyIndex, frictionKey, ~:2770-2855)
+FALSE dev/governance/dimensions/D13.md#adb407b6f2 L49: proposal-triage.md does not exempt them from being priced against gain: they are exempt from the 20% bar only (dev/governance/roles/proposal-triage.md:28-29), so the benefit-outweighs-cost bar still applies
+FALSE dev/governance/dimensions/D13.md#22b7a16c02 L55: excluding a job does not move the rate by that job's count: a merge stays failed while any other check-run name is red, and one whose only red is excluded without a green gate leaves the denominator (dev/audit/rounds/round4/D11/dora_keys.py failing/kept/judged)
+FALSE dev/governance/dimensions/D13.md#6425706e72 L75: d11lib.py does not decode concatenated page objects one by one: it passes --paginate --slurp and parses one array once, then joins check_runs (tools/audit/round4/D11/d11lib.py api() and check_runs :203-206)
+FALSE dev/governance/dimensions/D16.md#de6709ae03 L46: not every `services.async_call` is listed: READ_ONLY_DOMAINS (weather) calls are excluded (tools/audit/enumerate.py:73,149), e.g. coordinator.py:4574
+FALSE dev/governance/dimensions/D3.md#8415baea71 L25: a finder's output has no `prescreened` list: the return schema's fields are findings, non_findings, harnesses, leads etc. (dev/audit/config/finding.schema.json; .claude/workflows/audit-find.js FINDING_REPORT); only the quiet-window prompt uses the word (audit-find.js:767)
+FALSE dev/governance/dimensions/D4.md#aaf1311257 L12: the round driver's BASELINE.md says nothing about the browser lane's lock: Prepare records only paths, python, node and the Chromium path (.claude/workflows/audit-find.js:493) and calls prepare_baseline.sh --strip, which exits before writing its BASELINE.md (tools/audit/prepare_baseline.sh:238-243); only the non-driver full mode writes the lock recipe (:410-413)
+FALSE dev/governance/dimensions/D5.md#5369887ad3 L27: (U+L) reads above the effective UA only when the lower-floor ratio is below 1; above 1 it reads below (sysid.py:221-223, thermal_model.py:631-689; sysid.py:538-543 says ABOVE (<1) or BELOW (>1))
+FALSE dev/governance/dimensions/D6.md#e87f8f128e L14: nothing orders D6 before D5's comment pass: audit-find.js:150 puts D5-s1 and D6-s1 in box B1 and the boxes are dispatched together (audit-find.js:638)
+STALE dev/governance/dimensions/D7.md#fd0784727f L3: last_buffer_trajectory no longer exists in production (removed; tests/features.py:17375 says it is gone, e1a14f9f24)
+FALSE dev/governance/dimensions/D7.md#8a2e083a7a L14: presets.py defines no three building presets (4 STRUCTURES, presets.py:62-67); the three named buildings are tests/stress.py:861 BUILDINGS
+FALSE dev/governance/dimensions/D7.md#924fedcb54 L20: CoordinatorContext is documented as immutable and republished by rebinding _ctx, 'so a holder of the old one keeps a consistent view' (coordinator.py:1801-1805), not write-once
+FALSE dev/governance/dimensions/D8.md#3d574ed7c3 L45: no 'first hour' list exists in README.md, docs/ or the card (no match for 'first hour')
+FALSE dev/governance/dimensions/D9.md#62f0c9ebb4 L3: only one of the two 2 ms yields sits between L-BFGS starts (optimizer.py:1526, _lbfgsb_restart); the other is between the DHW and space stages (optimizer.py:5502)
+FALSE dev/governance/dimensions/D9.md#066cc31939 L23: enumerate.py d9-solves prints solver call sites (path/solve X <- file:line), no two-zone DHW or single-zone solves (tools/audit/enumerate.py:617)
+FALSE dev/governance/dimensions/criteria/D9-criteria.md#42c958aab5 L3: D9.md's Metric definitions (dev/governance/dimensions/D9.md:20-43) define no solver-CPU-per-cycle (B1) and no memory-peak (B5) metric
+FALSE dev/governance/dimensions/criteria/D9-criteria.md#fb1f47d508 L16: D9.md Traps (dev/governance/dimensions/D9.md:68-70) says only 'Pin threads before numpy'; no pinning to one core is stated there or in COMMON.md/README.md
+FALSE dev/governance/roles/COMMON.md#cea871c2d4 L15: COMMON binds every dimension, but owner-only (DX0) seats get an unstripped export: .claude/workflows/audit-find.js:380 'no path is stripped', so registers and backlog are there
+FALSE dev/governance/roles/COMMON.md#458c3368e9 L25: DX0 seats write harnesses and reports under args.private_root, outside the export: audit-find.js:400 (privateDir, :370), dimensions/DX0.md Owner-only
+FALSE dev/governance/roles/COMMON.md#126ec3de32 L81: A non-isolated seat cannot commit: its tree is a git-archive export with no .git and no git init (tools/audit/prepare_baseline.sh:287; COMMON.md line 15)
+FALSE dev/governance/roles/COMMON.md#f8c2e0b493 L109: A DX0 seat returns only {path, done}, not the JSON report: audit-find.js:401 (schema OWNER_ONLY_REPLY)
+FALSE dev/governance/roles/designer.md#2d4e8cd666 L41: brief_lint.mjs reads only roster/carry JSON; a markdown note errors 'could not be read as JSON' (tools/policy/brief_lint.mjs main(), line 1970ff; rules/brief-citations.md says it does not read role briefs)
+STALE dev/governance/roles/fix-review.md#665f5d1d56 L54: scoped prepr prints no D12-matrix line (no D12 in tools/pr/prepr.sh or ci_predict.py) and fixer.md:68-70 (step 5) asks only for bare self-test lines; a98364af36 removed 'D12 matrix check' from it, not from fix-review.md:60
+STALE dev/governance/roles/fix-review.md#bcd8827545 L138: fix-review.md now numbers 18 steps (step 18 Simplicity/matrix, fix-review.md:130, added by da9e22602b), not 17 as 'steps 1 to 17'
+FALSE dev/governance/roles/fixer.md#4b0baa677a L70: prepr.sh prints no 'bare self-test' line: the P797 code half (dev/programme/triage/r11-fold-in.md:51-56, group R11-INSTR-PREHANDOFF-CHECKS) is absent from tools/pr/prepr.sh and ci_predict.py; only the policy half merged (d7892d1)
+STALE dev/governance/roles/fixer.md#bcdb213603 L91: docs/decisions/0011-app-authored-identity.md does not exist; the decision is dev/governance/decisions/0011-app-authored-identity.md (cited at dev/governance/roles/fixer.md:99)
+FALSE dev/governance/roles/fixer.md#a728bb01d6 L101: '--carry' moves no head: app_approve.sh --carry only prints 'CARRY: yes/no' and exits (tools/pr/app_approve.sh:831-836); the mover besides the orchestrator and bot is the recarry (app_push.sh --recarry, tools/pr/app_push.sh:7)
+FALSE dev/governance/roles/fixer.md#be5ad9aa65 L306: mechanical rounds do count: blocked_rounds counts every blocked head regardless of class (tools/audit/seat/bus.sh:763-767); only a mechanical LATEST block is exempted (bus.sh:831), so earlier mechanical rounds count toward 3/4
+FALSE dev/governance/roles/orchestrator.md#762f19fe28 L25: fixer.md step 9 (dev/governance/roles/fixer.md:138-141) is about correcting or deleting a wrong claim; it says nothing about describing an unopened artifact
+STALE dev/governance/roles/orchestrator.md#1ec498bb82 L59: docs/decisions/ no longer exists; the record is dev/governance/decisions/0010-merge-commits-on-main.md (moved by bc0f17ddb6)
+FALSE dev/governance/roles/orchestrator.md#47552109ce L84: only tick and roster are retired; standing-merge.md:1 and standing-dispatch.md are live standing seats (standing.md:3), which sweep_template.md:70 restarts
+FALSE dev/governance/roles/orchestrator.md#691c4360d0 L111: Seats other than the orchestrator write to GitHub: standing-dispatch.md:30 runs open_pr.sh (opens PRs) and :7 approve_held_runs.sh; standing-merge.md seats merge
+FALSE dev/governance/roles/orchestrator.md#45ebdf7115 L126: fix-review.md states no dispatch-at-green-CI rule; standing-dispatch.md:10-13 dispatches a reviewer at handoff before any PR/CI exists, and only a red holds one
+STALE dev/governance/roles/orchestrator.md#014dc08f6d L173: dev/audit/README.md has no handover-rotation or ledger-clean rule; commit 75e91b6f67 cut the orchestrator rotation text, and README.md:71-77 points only to fixer.md, fix-review.md, standing.md
+FALSE dev/governance/roles/orchestrator.md#1fa34eb9ce L212: a Track A diff is light, and its push to main is scoped GATE_SCOPE=auto, not FULL (.github/workflows/tests.yml:52-58, tools/ci/prelude.py:695-701)
+FALSE dev/governance/roles/orchestrator.md#3bd4c06681 L213: merge_pr.sh has no --merge flag (parses only --mandate/--ready; extra args are issue numbers, merge_pr.sh:608-615); Track B also includes .github/ (batch_build.py:222)
+FALSE dev/governance/roles/orchestrator.md#70cab400e4 L214: a code-owned policy head is batched like any other under a policy mandate (merge_train.py:236-238); only workflow/claim/grader/budget route serial (merge_fastpath.py:64-72)
+STALE dev/governance/roles/proposal-triage.md#4f525d705e L14: dev/audit/README.md:78-82 no longer states the exemption (cut by 75e91b6f67); it only points back to proposal-triage.md and ratchet-budgets.md, where the text is (ratchet-budgets.mdc:105)
+FALSE dev/governance/roles/standing-dispatch.md#5b4152fa9b L3: queue_pre_flight.py:2-20 validates a merge queue's admission preconditions before the train; it does no dispatch routing of three queues to low/mid/top models
+FALSE dev/governance/roles/standing-dispatch.md#0ea72d343b L7: card C8 does not refuse at bus.sh dispatch: it is graded when a merge verdict is posted (bus.sh:667-697, post_verdict); only C4 refuses in dispatch (bus.sh:998-1001)
+FALSE dev/governance/roles/standing-merge.md#aa3c0c7644 L8: merge_train.py routes serial only workflow/claim/grader/budget/bot-head (merge_fastpath.py:60-72); a code-owned policy head (CLAUDE.md classes None) batches, its approval posted under --mandate (merge_train.py:236-239 doc, policy_approve :4235)
+FALSE dev/governance/roles/standing-merge.md#76e5ae0c32 L8: merge_pr.sh takes no --merge flag: its usage is <pr> <sha> <evidence-dir> <owner|app> [--mandate id] [--ready] [issues] (merge_pr.sh:2, arg loop ~:590); it always runs gh pr merge --merge itself (:654)
+FALSE dev/governance/roles/standing-merge.md#c3f97c1d24 L24: empty stdin is not silent: preflight.sh still runs check 5 and prints the 'policy corpus' line and 'clean no refusal' (preflight.sh, final say lines)
+FALSE dev/governance/roles/standing.md#e844dea7fa L29: a red autofix job can have pushed: mutation-autofix with a survivor pushes the kills and then goes red (ci-autofix.md 'A survivor is red'; tests.yml push step then report step in mutation-autofix)
+FALSE dev/governance/roles/verifier.md#937aa64b60 L3: Over SHARD_SIZE (15) findings a dimension gets several verifiers, split by finder seat: .claude/workflows/audit-verify.js:75, shardsFor :160, 'verifiers split by finder seat'
+STALE dev/programme/plan-2026-09-open-issues.md#e7cae009c5 L14: Model routing now says every seat runs as a Claude Code subagent, not a Cursor Task agent (dev/programme/plan-2026-09-open-issues.md:2101-2107)
+STALE dev/programme/plan-2026-09-open-issues.md#02b13c9080 L154: no seat writes a per-PR dev/programme/delivery/<N>.md row any more (dev/governance/rules/delivery-status-tracking.md step 1, card C5)
+STALE dev/programme/plan-2026-09-open-issues.md#a2330c67a0 L172: W3-G1 merged as #454 (1585435c24), so it is no longer the next seat
+STALE dev/programme/plan-2026-09-open-issues.md#b8b0f27c51 L174: W4-G10 (S9) has since landed (#557 through #666) and Wave 4 is closed (dev/programme/plan-2026-09-open-issues.md:352)
+FALSE dev/programme/plan-2026-09-open-issues.md#3738a43a68 L177: 34 items: the collision table it cites lists lanes of 12+9+6+4+2 = 33 items (dev/programme/plan-2026-09-open-issues.md, 'UX programme' table)
+STALE dev/programme/plan-2026-09-open-issues.md#dd1922fda5 L182: the docs-examples row is now done, not todo (custom_components/heatpump_optimizer/quality_scale.yaml:130-131)
+STALE dev/programme/plan-2026-09-open-issues.md#cde11738ba L182: the flip no longer waits: docs-examples is done with the Blueprints Exchange listing cited (quality_scale.yaml:20-21,130-131)
+STALE dev/programme/plan-2026-09-open-issues.md#8df1593b17 L190: row says 'in review' but PR #1057 merged as 117663a (v6.5.1)
+STALE dev/programme/plan-2026-09-open-issues.md#ffd8113ee6 L191: row says 'in review' but PR #1056 merged as c662274
+STALE dev/programme/plan-2026-09-open-issues.md#b500e74b22 L192: tools/release/stamp.py now reads the window with --first-parent (window_log_args, stamp.py:492-500); fixed by #1057
+STALE dev/programme/plan-2026-09-open-issues.md#219c219f68 L192: status 'open, unscheduled' no longer holds: #1057 merged as 117663a fixed the enumerator
+STALE dev/programme/plan-2026-09-open-issues.md#0e7b50c9ef L192: the enumerator's log now carries --first-parent and its own format (stamp.py:500), not `git log <range> --format=%s`
+STALE dev/programme/plan-2026-09-open-issues.md#8630bbe2dd L193: row says 'in review' but PR #1058 merged as cb30d98
+STALE dev/programme/plan-2026-09-open-issues.md#2eb4a14dbe L194: row says 'in review' but PR #1061 merged as b36d47c
+STALE dev/programme/plan-2026-09-open-issues.md#bd1cac6b07 L194: decided since: dev/governance/dimensions/D11.md:12 hands cost and DORA's four keys to D13.md (#1073)
+STALE dev/programme/plan-2026-09-open-issues.md#8fd39b9b7f L195: row says 'in review' but PR #1062 merged as e2300dc
+STALE dev/programme/plan-2026-09-open-issues.md#8d8f36ccfd L195: 'the merge waits on per-pull-request approval' no longer holds: #1062 merged as e2300dc
+STALE dev/programme/plan-2026-09-open-issues.md#abbdba652e L196: row says 'in review' but PR #1064 merged as 2f15d9b
+FALSE dev/programme/plan-2026-09-open-issues.md#f83a378635 L196: tools/audit/prepr.sh at the merged head is not the 0694633 blob (the e2300dc absorb changed it, 7+/2-); only three of the four authored files are identical
+STALE dev/programme/plan-2026-09-open-issues.md#f38fe9fd83 L197: row says 'in review' but PR #1063 merged as 5ffe0d9
+STALE dev/programme/plan-2026-09-open-issues.md#e83f2d5891 L198: row says 'in review' but PR #1071 merged as 059f047 (and the publish lane has since been removed)
+STALE dev/programme/plan-2026-09-open-issues.md#351a2a24c6 L199: row says 'in review' but PR #1075 merged as 0ef1ea5
+STALE dev/programme/plan-2026-09-open-issues.md#870d73b837 L199: 'exact wording waits on the owner's approval before merge' no longer holds: #1075 merged as 0ef1ea5
+STALE dev/programme/plan-2026-09-open-issues.md#213001935b L200: row says 'in review' but PR #1073 merged as fee0507
+STALE dev/programme/plan-2026-09-open-issues.md#684c9221dd L200: 'still owes a merge verdict and green checks': #1073 merged as fee05075fb with 'Fix review: merge b64cfd1'
+STALE dev/programme/plan-2026-09-open-issues.md#920b3394ef L201: status says 'in review - PR #1074'; #1074 merged as a56da1e1a0
+STALE dev/programme/plan-2026-09-open-issues.md#e22f88d114 L290: README.md:10 badge now links an absolute GitHub LICENSE URL; tests/entities.py:1548 says the defect is gone
+STALE dev/programme/plan-2026-09-open-issues.md#b8b0f27c51.1 L335: W4-G10 is done (dev/archive/rosters/wave-4-groups.json: stage done, merged_pr 666) and Wave 4 is closed
+FALSE dev/programme/plan-2026-09-open-issues.md#04ce378434 L340: 3L-G2 (2abe2f7a2a) made node recording abort without strace ('closure: node recording requires strace'); it did not unblock a full derive on macOS
+STALE dev/programme/plan-2026-09-open-issues.md#ee4ff388c0 L385: coordinator.py coverage landed as six tranches (roster note 'Tranche 6 of 6'), not four
+STALE dev/programme/plan-2026-09-open-issues.md#3ae61b5089 L402: 'unstamped': 6cd2c28 is in tag v6.3.17
+STALE dev/programme/plan-2026-09-open-issues.md#40f1c185b4 L403: 'unstamped' and docs/HANDOVER.md: b6a21f1 is in tag v6.3.17 and the handover is dev/programme/HANDOVER.md
+STALE dev/programme/plan-2026-09-open-issues.md#289e79881b L409: tools/audit/round4/ moved to dev/audit/rounds/round4/ and no RESUME.md is there
+STALE dev/programme/plan-2026-09-open-issues.md#c3867b8cd3 L416: 'unstamped': c68259b is in tag v6.4.4
+STALE dev/programme/plan-2026-09-open-issues.md#ee81267a6f L417: 'unstamped': c247770 is in tag v6.4.4
+STALE dev/programme/plan-2026-09-open-issues.md#9bf370e02e L440: the block greps docs/plan-2026-09-open-issues.md, which is now dev/programme/plan-2026-09-open-issues.md
+STALE dev/programme/plan-2026-09-open-issues.md#6b626b60af L452: most PRs merged since #375 are not mentioned in this file (about 2678 of 3235 merge numbers)
+STALE dev/programme/plan-2026-09-open-issues.md#b430286bf7 L452: .claude/rules/delivery-status-tracking.md: the record is the PR list and #3394; no seat writes a per-PR row, so a missing number is no longer a row this document owes
+STALE dev/programme/plan-2026-09-open-issues.md#201f8234f2 L492: W5-G1 has landed (#596, plan line 617), so #504 is no longer merely 'scheduled' as its precondition
+STALE dev/programme/plan-2026-09-open-issues.md#c76defe657 L516: the lane no longer counts the A4 injected fault (tests/nightly_ha.py:3819-3828 excludes it) and the probe window was fixed by #763 (ba81d36)
+STALE dev/programme/plan-2026-09-open-issues.md#c76defe657.1 L517: the lane no longer counts the A4 injected fault (tests/nightly_ha.py:3819-3828 excludes it) and the probe window was fixed by #763 (ba81d36)
+STALE dev/programme/plan-2026-09-open-issues.md#c76defe657.2 L518: the lane no longer counts the A4 injected fault (tests/nightly_ha.py:3819-3828 excludes it) and the probe window was fixed by #763 (ba81d36)
+STALE dev/programme/plan-2026-09-open-issues.md#c76defe657.3 L519: the lane no longer counts the A4 injected fault (tests/nightly_ha.py:3819-3828 excludes it) and the probe window was fixed by #763 (ba81d36)
+STALE dev/programme/plan-2026-09-open-issues.md#5cf367a3f3 L535: one identity no longer authors and approves: hpo-author opens and hpo-approver approves (tools/pr/app_push.sh, app_approve.sh; decision 0009)
+STALE dev/programme/plan-2026-09-open-issues.md#771ee59dfe L535: the corpus is now ten rules (dev/governance/rules/) and 18 role contracts (dev/governance/roles/), not nine and seven
+STALE dev/programme/plan-2026-09-open-issues.md#9e30b2741c L535: the enumerator is tools/policy/figure_census.mjs; .claude/workflows/figure_census.mjs no longer exists
+STALE dev/programme/plan-2026-09-open-issues.md#2a76d72ca4 L538: #732 merged (83b1645), so #679 is not 'open on branch awaiting approval'; figure_lint.mjs now lives in tools/policy/
+STALE dev/programme/plan-2026-09-open-issues.md#a3373c4acf L544: docs/HANDOVER.md is gone (now dev/programme/HANDOVER.md) and its traps are unnumbered bullets (line 315 on), so there is no 16-18 renumbering to fix
+STALE dev/programme/plan-2026-09-open-issues.md#308099e2f1 L544: HANDOVER.md is no longer policy: CLAUDE.md excludes dev/programme/HANDOVER.md from the policy set
+FALSE dev/programme/plan-2026-09-open-issues.md#7834af9519 L590: a blocked tag push is not one of stamp.py's refusals: it is reported and returns exit 3, distinct from a refusal, with nothing rolled back (tools/release/stamp.py:3225-3238; a2c4982 message)
+FALSE dev/programme/plan-2026-09-open-issues.md#8af474724c L599: the list is not complete: record PRs merged before it was written are missing, e.g. #413, #434, #442, #446, #450, #452, #459, #508 (git log: 00d8079, bd4bb99, 24c5f07, e744792, 6cc3318, cd4c5a5, a5797eb, e46fb15)
+FALSE dev/programme/plan-2026-09-open-issues.md#5237b5773f L600: at the merged head the count re-derives to 70 entities (57 sensors), not 69 (f0042ad message; README.md at f0042ad line 337 'All 70 entities')
+FALSE dev/programme/plan-2026-09-open-issues.md#6db54add4b L626: preflight's 0 of 3 is not because the figures are spelled as words: HANDOVER at 3b5a318 trap 12 says rewriting all three with digits leaves them just as clean
+FALSE dev/programme/plan-2026-09-open-issues.md#25e10a3010 L627: a killed run does not report success: held-open stdin blocks and reports 143 when killed; it is empty stdin that prints clean and exits 0 (5a7c9e6 message and orchestrator.md diff)
+FALSE dev/programme/plan-2026-09-open-issues.md#2301b2fe09 L632: the rosters used four stage values (done, in-review, pending, blocked), not six, and a pending/blocked group was not skipped: it fell to the fresh-fixer branch (web-fix-wave.js at 6438406~1 lines 271-292; 6438406 message)
+FALSE dev/programme/plan-2026-09-open-issues.md#8689e5a73a L632: there is no `STAGES` definition: the symbols are STAGE_ALIASES and KNOWN_STAGES (web-fix-wave.js at 6438406 lines 163-164)
+FALSE dev/programme/plan-2026-09-open-issues.md#7a9795fe22 L716: nightly-ha and slow run on workflow_dispatch as well as schedule (tests.yml nightly-ha/slow `if:` at 4e287241c8)
+FALSE dev/programme/plan-2026-09-open-issues.md#d43eb2c0e0 L721: GITHUB_TOKEN is also on the --stats and sunset steps of governance.yml at e49b2fb168; #720 only added it to the record step
+FALSE dev/programme/plan-2026-09-open-issues.md#328977560c L728: at a07f435e8a docs/HANDOVER.md is 408 lines against a cap of 406: over its cap, not at it
+FALSE dev/programme/plan-2026-09-open-issues.md#2ea76db769 L728: the re-flow did not leave the handover at its cap: 408 lines at a07f435e8a against cap 406
+FALSE dev/programme/plan-2026-09-open-issues.md#a8c3d2a65f L728: the handover landed at 408 lines against its 406 cap (a07f435e8a), over rather than at it
+FALSE dev/programme/plan-2026-09-open-issues.md#8dd200d755 L728: the handover was over its cap, not at it: 408 lines vs 406 at a07f435e8a (writing-for-agents.md 65/65 is right)
+FALSE dev/programme/plan-2026-09-open-issues.md#43d185a042 L734: stale_claims_judged was added to env_drift.py by #662 (2d06e06573); #658 (ac423c839a) did not touch env_drift.py
+STALE dev/programme/plan-2026-09-open-issues.md#89be1699d0 L746: at the baseline rows are one file per pull request (dev/programme/delivery/N.md) and no seat writes a per-PR row (delivery-status-tracking.md rule 1), so there is no shared anchor
+STALE dev/programme/plan-2026-09-open-issues.md#b6950c2e04 L746: two record pull requests no longer collide at one anchor: rows are separate files under dev/programme/delivery/
+STALE dev/programme/plan-2026-09-open-issues.md#b143e45c53 L749: a record-class merge (rows, carry ledgers, plan only) merging without a row no longer reddens record (tools/policy/policy_lint.mjs mergeRecordClass / RECORD_CLASS_RES)
+STALE dev/programme/plan-2026-09-open-issues.md#35566601e9 L781: cites docs/decisions/0010-merge-commits-on-main.md; the record is now dev/governance/decisions/0010-merge-commits-on-main.md
+STALE dev/programme/plan-2026-09-open-issues.md#be956ead72 L833: status says #722 is open awaiting approval; it merged as e713ab4
+FALSE dev/programme/plan-2026-09-open-issues.md#ff93cf1119 L844: at a6d7a14 optimizer.py had 0 errors (census 83, all coordinator.py; scipy-stubs pinned, max_cc 50), not 52 to 4
+FALSE dev/programme/plan-2026-09-open-issues.md#71b78834bf L844: no residual of 4: at a6d7a14 tests/typing_budgets.json census is 83 (none in optimizer.py) and tests/structure_budgets.json max_cc is already 50
+FALSE dev/programme/plan-2026-09-open-issues.md#4022117501 L845: #303's census read 0 at 4da4cce (tests/typing_budgets.json "errors": 0), not 4
+FALSE dev/programme/plan-2026-09-open-issues.md#10b44841bc L845: at 4da4cce wave-5-groups.json has W5-G4 resume stage "in-review", not done (flipped later, in #812)
+FALSE dev/programme/plan-2026-09-open-issues.md#55c639bfb1 L845: census was never 4 after #769: tests/typing_budgets.json reads 0 at 4da4cce, before #772
+FALSE dev/programme/plan-2026-09-open-issues.md#6f23cac910 L849: the breakdown 6+7+3+7=23, not 19; the commit gives 7 aborts, 3 store arms, 2 shadowed inputs, 1 ordering check, 6 production facts
+FALSE dev/programme/plan-2026-09-open-issues.md#3d0b181dd8 L850: #842 also changed docs/HANDOVER.md (25 lines each way), not only tests, the row and the roster
+FALSE dev/programme/plan-2026-09-open-issues.md#4b745fa958 L851: #858 also changed docs/HANDOVER.md (20 lines each way), not only tests, the row and the roster
+FALSE dev/programme/plan-2026-09-open-issues.md#070eec0375 L856: the roster change at #757 is one line (git diff 5eb606c9b0^1 5eb606c9b0 -- .claude/workflows/wave-3l-groups.json: the note only), as the same row says later ('one changed line in the roster')
+FALSE dev/programme/plan-2026-09-open-issues.md#73f45fc12f L939: not every row is `reported`: at ea0e045 tools/audit/round4/ledger/findings-index.tsv gives D9-06 status 'quiet-confirmed' (D11-06/07 'reported (provisional)', the D3 rows 'survivor')
+FALSE dev/programme/plan-2026-09-open-issues.md#5e7caf7c71 L949: delivery-status.json as #972 committed it (f593eee) holds 15 rowed / 0 pending / 0 overdue, not 14 (docs/delivery-status.json at f593eee, counts.rowed = 15)
+FALSE dev/programme/plan-2026-09-open-issues.md#3b1452cc60 L997: the guard is not in Home Assistant 2025.5.0 or 2025.7.4 and first appears in 2025.8.0 (helpers/update_coordinator.py of the released wheels; probe ha_wheel_frame.py); the merged check says 2025.8 too
+FALSE dev/programme/plan-2026-09-open-issues.md#b039b2f505 L997: the guard is not in Home Assistant 2025.5.0 or 2025.7.4 and first appears in 2025.8.0 (helpers/update_coordinator.py of the released wheels; probe ha_wheel_frame.py); the merged check says 2025.8 too
+FALSE dev/programme/plan-2026-09-open-issues.md#7e0c011d3b L1000: the +4 feature checks are #1013's (b2478d4, tests/features.py), not #1010's: 2e9a4d8 does not touch tests/features.py (#1010 supplies the +2 entities checks)
+STALE dev/programme/plan-2026-09-open-issues.md#0c803cdb5e L1057: sizer no longer targets max_excursion_c exactly: it targets max_excursion_c - SIZING_NOISE_HEADROOM_C (0.15 K) first (sysid.py:92, _size_step_power ~sysid.py:2013-2040)
+STALE dev/programme/plan-2026-09-open-issues.md#49c7699d64 L1057: the knife-edge was removed by SIZING_NOISE_HEADROOM_C = 0.15 (sysid.py:85-92)
+FALSE dev/programme/plan-2026-09-open-issues.md#8636044fde L1067: the same section's lane table sums to 33 items (B12 C9 D6 E4 F2), not 34 (dev/programme/plan-2026-09-open-issues.md, table under this heading)
+FALSE dev/programme/plan-2026-09-open-issues.md#0db9ae3b34 L1069: 'Thirty-four' items: the lane table in the same section sums to 33 (12+9+6+4+2)
+STALE dev/programme/plan-2026-09-open-issues.md#55d165b84c L1075: docs/ is still an INERT prefix but INERT_EXCEPT now puts docs/configuration.md, architecture.md, dashboard-card.md and others in recorded closures, so a docs edit can select scripts (tests/closure.py:599-800)
+STALE dev/programme/plan-2026-09-open-issues.md#bd46cc0666 L1075: coordinator_loc is no longer a budget: merged into max_class_loc (tests/structure.py:205; tests/structure_budgets.json)
+FALSE dev/programme/plan-2026-09-open-issues.md#32c5462730 L1081: the table under it shows three lanes colliding with remaining wave stages (D: W5-G2; E: S11/W5-G3; F: S12/S13, W5-G4, W5-G7), not two
+STALE dev/programme/plan-2026-09-open-issues.md#bc319f54a2 L1099: coordinator_loc no longer exists as a budget; it was merged into max_class_loc (tests/structure.py:205)
+STALE dev/programme/plan-2026-09-open-issues.md#d85f7fc0a5 L1105: hacs.json no longer sets render_readme (hacs.json; removed by 80bf468d83; tests/entities.py:1444-1446 says HACS does not know the key)
+STALE dev/programme/plan-2026-09-open-issues.md#f23c855f75 L1124: the README licence badge now links an absolute URL, so that defect is gone (README.md:10; tests/entities.py ~1590 says 'used to be a defect')
+STALE dev/programme/plan-2026-09-open-issues.md#cd3a3f83b0 L1124: rule 3 is now pinned: tests/entities.py transcribes the rewriter (_HACS_LINK, ~1558) and fails on a later '://' on the line
+STALE dev/programme/plan-2026-09-open-issues.md#d81b455f7a L1132: C4 has landed (#633): the contrast witness already covers dark theme and graphics, so it no longer 'fails immediately' (tests/card_browser.mjs:103,494)
+FALSE dev/programme/plan-2026-09-open-issues.md#c505724c99 L1147: #385 (W1-G10) closed #247 #248 #249 #250 #252, not #251; #251 belongs to #402 (commit 48f4263 subject; wave-1b-groups.json)
+FALSE dev/programme/plan-2026-09-open-issues.md#41b3f1ec4d L1149: #433 was not a record PR: it is the W1-G16 fixer PR (Tidy up button, merge ac35bf8); 3bcea26 is a direct commit 'Record W1-G16 merge (PR #433, ac35bf8)'
+FALSE dev/programme/plan-2026-09-open-issues.md#0a161661b6 L1256: at 8e99ad1e files on main did name the SHAs: .claude/workflows/web-triage.js:144 names 757e164 and docs/audit-2026-09.md:428,433 name c398fc8
+STALE dev/programme/plan-2026-09-open-issues.md#5b8b890703 L1320: section 5 of delivery-status-tracking.md no longer states any seat grep/re-check (dev/governance/rules/delivery-status-tracking.md, item 5)
+STALE dev/programme/plan-2026-09-open-issues.md#5a33fca3e1 L1359: dev/programme/HANDOVER.md no longer has an "Owed from #1116" entry
+STALE dev/programme/plan-2026-09-open-issues.md#bb7d26cc8d L1377: #1119 has merged (1b22d4a245), so the deferral pending its merge no longer holds
+STALE dev/programme/plan-2026-09-open-issues.md#4abab73033 L1377: dev/programme/HANDOVER.md no longer records the two-branches-cannot-both-comply item as owed
+STALE dev/programme/plan-2026-09-open-issues.md#629759bc7c L1426: #1119 has merged (1b22d4a245), so "deferred pending its merge" no longer holds
+STALE dev/programme/plan-2026-09-open-issues.md#152089ff21 L1494: #1132 has merged (799d94e6b1), it is no longer in review
+STALE dev/programme/plan-2026-09-open-issues.md#152089ff21.1 L1504: #1132 has merged (799d94e6b1), it is no longer in review
+FALSE dev/programme/plan-2026-09-open-issues.md#1efd510635 L1549: CLAUDE.md rule 1 says nothing about a closure not scoping its own correction (neither at 9c06529e nor now, CLAUDE.md:23-29)
+FALSE dev/programme/plan-2026-09-open-issues.md#1da26389a8 L1617: merged #623 (03af74bd) HANDOVER numbers run 1-15,17,18,16,19-25 with no duplicate; the duplicate 8/9/10 existed only on the branch before renumbering (commit message)
+STALE dev/programme/plan-2026-09-open-issues.md#312d641a87 L1617: tests/entities.py no longer cites any numbered trap; only tests/env_drift.py and tools/pr/prepr.sh (moved from tools/audit/prepr.sh) remain outside this file
+STALE dev/programme/plan-2026-09-open-issues.md#d676f3a096 L1627: the HANDOVER cap deadlock was closed by #660 (graduation rule; plan Standing rules "CLOSED by #660"), so it is no longer true that the file can take nothing new
+STALE dev/programme/plan-2026-09-open-issues.md#1b34b93f45 L1627: Standing rules marks that constraint "CLOSED by #660", not owed work
+STALE dev/programme/plan-2026-09-open-issues.md#9f4f47fb38 L1851: HANDOVER has no line cap since 2026-09-16 (tools/policy/policy_lint.mjs:498-501) and #660 landed the graduation rule (dev/programme/HANDOVER.md:317), so it can accept new facts
+STALE dev/programme/plan-2026-09-open-issues.md#8ee9511ff8 L2024: the section is not unchanged from the protocol: it says 'Part of #201' and '#201' records where the protocol uses #3394 (.claude/workflows/web-fix-wave.js:419, dev/governance/rules/delivery-status-tracking.md:13)
+STALE dev/programme/plan-2026-09-open-issues.md#7ed7d6f6f5 L2027: HANDOVER has no cap since 2026-09-16 (tools/policy/policy_lint.mjs:498-501; no row in policy_budgets.json)
+STALE dev/programme/plan-2026-09-open-issues.md#c897015854 L2040: the living handover has no cap since 2026-09-16 (tools/policy/policy_lint.mjs:498-501), so nothing stops it taking new facts
+STALE dev/programme/plan-2026-09-open-issues.md#3736246491 L2040: the living handover has no cap since 2026-09-16 (tools/policy/policy_lint.mjs:498-501), so nothing stops it taking new facts
+STALE dev/programme/plan-2026-09-open-issues.md#f3abf3e1c2 L2040: already resolved: #660 graduated traps and the handover cap was then removed (tools/policy/policy_lint.mjs:498-501)
+STALE dev/programme/plan-2026-09-open-issues.md#330fc72e5e L2040: HANDOVER accepts findings again: no cap (tools/policy/policy_lint.mjs:498-501) and it is the durable record (dev/governance/rules/writing-for-agents.md 'One living handover')
+STALE dev/programme/plan-2026-09-open-issues.md#7869b20943 L2073: rule 2 gates on the PRODUCT verdict only; 'tests / closures' is a MACHINERY job, so a red closures does not stop a stamp (tools/release/stamp.py:23-28, tools/ci/gate.py:331)
+STALE dev/programme/plan-2026-09-open-issues.md#289df67935 L2098: fix PR bodies carry 'Part of #3394', not #201 (.claude/workflows/web-fix-wave.js:419; dev/programme/HANDOVER.md:11)
+STALE dev/programme/plan-2026-09-open-issues.md#0f53525d8a L2103: seats are also fired as separate cloud sessions: tools/audit/seat/cloud_dispatch.py dispatches fixer and reviewer roles, so they are not all subagents of one session
+STALE dev/programme/plan-2026-09-open-issues.md#fb4d7962cd L2103: pull requests are authored by the hpo-author app (tools/pr/app_push.sh), not under the claude-web identity
+STALE dev/programme/plan-2026-09-open-issues.md#623946266a L2109: seats are also fired as separate cloud sessions: tools/audit/seat/cloud_dispatch.py dispatches fixer and reviewer roles, so they are not all subagents of one session driven by hand
+STALE dev/programme/plan-2026-09-open-issues.md#f15a2772e5 L2109: seats are also fired as separate cloud sessions: tools/audit/seat/cloud_dispatch.py dispatches fixer and reviewer roles, so they are not all subagents of one session
+STALE dev/programme/plan-2026-09-open-issues.md#6cdb7b1b8e L2114: merges are a standing merge seat's work (dev/governance/roles/standing-merge.md), not the orchestrator's
+STALE dev/programme/plan-2026-09-open-issues.md#62ee48292d L2115: the current roster routes fixers and reviewers to claude-fable-5-2 as well (dev/programme/rosters/wave-r12-groups.json fixerModel/reviewerModel), not to Opus 5 alone
+STALE dev/programme/plan-2026-09-open-issues.md#bc62adff7f L2117: the current roster routes fixers and reviewers to claude-fable-5-2 as well (dev/programme/rosters/wave-r12-groups.json fixerModel/reviewerModel), not to Opus 5 alone
+STALE dev/programme/plan-2026-09-open-issues.md#56c07d7fa2 L2119: the current roster routes fixers and reviewers to claude-fable-5-2 as well (dev/programme/rosters/wave-r12-groups.json fixerModel/reviewerModel), not to Opus 5 alone
+STALE dev/programme/plan-2026-09-open-issues.md#2e9aaf761d L2131: Fable is routed: RULINGS.md 2026-11-15 reserves it for the most complex architectural work and rosters name claude-fable-5-2
+STALE dev/programme/plan-2026-09-open-issues.md#290611e3a3 L2131: there is no absence: Fable is routed (dev/programme/RULINGS.md; wave-r12-groups.json claude-fable-5-2)
+STALE dev/programme/plan-2026-09-open-issues.md#3f09b9b632 L2135: rosters carry full ids (claude-fable-5-2, claude-opus-5-5) which RANK {haiku,sonnet,opus} does not rank (.claude/workflows/web-fix-wave.js:88), so tokens do not all map
+STALE dev/programme/plan-2026-09-open-issues.md#a78d4193e7 L2166: at this tree a test file selects 4 or 6 scripts, optimizer.py 39 and coordinator.py 34 (python3 tests/closure.py select --files <f>); only the card's 10 still holds
+STALE dev/programme/plan-2026-09-open-issues.md#5f2d838dcc L2196: agents may pass --allow-red when the red's cause is established as not the PR's and recorded (dev/governance/roles/orchestrator.md section 11; dev/programme/HANDOVER.md step 7)
+STALE dev/programme/plan-2026-09-open-issues.md#3574a73eaf L2213: the Delivery-status table is frozen (plan:157) and the wave record goes on #3394, not #201 (.claude/workflows/web-stamp.js:168)
+STALE dev/programme/plan-2026-09-open-issues.md#08b91c46bc L2215: volatile state, including running seats and next action, goes on #3394 (dev/governance/rules/writing-for-agents.md 'Volatile state goes on #3394')
+FALSE dev/programme/plan-2026-09-open-issues.md#d0098f8553 L2232: lanes B-F had a roster when this was written and have one now: dev/archive/rosters/wave-ux-groups.json lists B1..F2 (added ac84d86c26, before f0042ad183)
+FALSE docs/CONTRIBUTING.md#8c2db83414 L20: ## Head need not name the 40-character head: checkPrBody accepts a 7-character prefix (tools/policy/policy_lint.mjs:8171), and an autofix chain or a carried review head besides (:8173-8179)
+FALSE docs/CONTRIBUTING.md#449bddf757 L56: a new tracked file outside docs/ can be accepted: the pull request's own dev/programme/delivery/<N>.md and a new blueprints/ file are class F (tools/pr/outside.py:212-218) and INERT by prefix (tests/closure.py INERT), so no closure edit is owed
+FALSE docs/CONTRIBUTING.md#a073eff173 L60: a fork's pull request is not tested like any other: the lane-skip step is closed to fork heads, which always run every lane it would skip (.github/workflows/tests.yml:2057-2067; decision 0017 Consequences), and mutation-pins and the three autofix jobs require a same-repository head (tests.yml:1363-1367)
+FALSE docs/CONTRIBUTING.md#1e03e2eced L60: a production push does not run every lane: mutation-pins, nightly-ha, replay, setup-outcomes, graders-head-copy and nightly-status run on pull_request only (.github/workflows/tests.yml:1363-1365, 1535-1537, 1586-1588, 1629-1631, 1705, 1785)
+RESULT contradicted[dev/governance/dimensions/D0.md]=2 units
+RESULT contradicted[dev/governance/dimensions/D1.md]=1 units
+RESULT contradicted[dev/governance/dimensions/D10.md]=0 units
+RESULT contradicted[dev/governance/dimensions/D11.md]=1 units
+RESULT contradicted[dev/governance/dimensions/D12.md]=2 units
+RESULT contradicted[dev/governance/dimensions/D13.md]=5 units
+RESULT contradicted[dev/governance/dimensions/D14.md]=0 units
+RESULT contradicted[dev/governance/dimensions/D15.md]=0 units
+RESULT contradicted[dev/governance/dimensions/D16.md]=1 units
+RESULT contradicted[dev/governance/dimensions/D17.md]=0 units
+RESULT contradicted[dev/governance/dimensions/D2.md]=0 units
+RESULT contradicted[dev/governance/dimensions/D3.md]=1 units
+RESULT contradicted[dev/governance/dimensions/D4.md]=1 units
+RESULT contradicted[dev/governance/dimensions/D5.md]=1 units
+RESULT contradicted[dev/governance/dimensions/D6.md]=1 units
+RESULT contradicted[dev/governance/dimensions/D7.md]=3 units
+RESULT contradicted[dev/governance/dimensions/D8.md]=1 units
+RESULT contradicted[dev/governance/dimensions/D9.md]=2 units
+RESULT contradicted[dev/governance/dimensions/DX0.md]=0 units
+RESULT contradicted[dev/governance/dimensions/criteria/D10-criteria.md]=0 units
+RESULT contradicted[dev/governance/dimensions/criteria/D4-criteria.md]=0 units
+RESULT contradicted[dev/governance/dimensions/criteria/D5-criteria.md]=0 units
+RESULT contradicted[dev/governance/dimensions/criteria/D9-criteria.md]=2 units
+RESULT contradicted[dev/governance/roles/COMMON.md]=4 units
+RESULT contradicted[dev/governance/roles/architect-planner.md]=0 units
+RESULT contradicted[dev/governance/roles/design-review.md]=0 units
+RESULT contradicted[dev/governance/roles/designer.md]=1 units
+RESULT contradicted[dev/governance/roles/evaluator.md]=0 units
+RESULT contradicted[dev/governance/roles/fix-review.md]=2 units
+RESULT contradicted[dev/governance/roles/fixer.md]=4 units
+RESULT contradicted[dev/governance/roles/judge.md]=0 units
+RESULT contradicted[dev/governance/roles/orchestrator.md]=9 units
+RESULT contradicted[dev/governance/roles/plan-review.md]=0 units
+RESULT contradicted[dev/governance/roles/proposal-triage.md]=1 units
+RESULT contradicted[dev/governance/roles/root-cause.md]=0 units
+RESULT contradicted[dev/governance/roles/standing-dispatch.md]=2 units
+RESULT contradicted[dev/governance/roles/standing-merge.md]=3 units
+RESULT contradicted[dev/governance/roles/standing-roster.md]=0 units
+RESULT contradicted[dev/governance/roles/standing-tick.md]=0 units
+RESULT contradicted[dev/governance/roles/standing.md]=1 units
+RESULT contradicted[dev/governance/roles/verifier.md]=1 units
+RESULT contradicted[dev/programme/plan-2026-09-open-issues.md]=134 units
+RESULT contradicted[docs/CONTRIBUTING.md]=4 units
+RESULT claims=3053 units
+RESULT true=1930 units
+RESULT false=87 units
+RESULT stale=103 units
+RESULT unverifiable=933 units
+RESULT check_errors=0 units
+RESULT mismatches=0 units
+RESULT thread_factor=9.79
+RESULT load1=2.64
+RESULT swapins=0
