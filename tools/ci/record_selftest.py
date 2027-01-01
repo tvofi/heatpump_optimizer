@@ -87,7 +87,7 @@ class World:
         return self.git("commit-tree", tree(root), "-m", subject, *(x for p in parents for x in ("-p", p)))
 
     def clear(self):
-        for ref in self.git("ls-remote", "origin", "refs/heads/record/*", "refs/heads/a/*").splitlines():
+        for ref in self.git("ls-remote", "origin", "refs/heads/record/*", "refs/heads/testbox/*", "refs/heads/a/*").splitlines():
             subprocess.run(["git", "-C", str(self.origin), "update-ref", "-d", ref.split("\t")[1]], check=True)
 
     def doc(self, red=(), names=tuple(COMMANDS), **over):
@@ -182,6 +182,7 @@ def cases(m, w: World):
         "another command for a script": (put(1, row(good, command=["python3", A, "--sample"]), logs), {}, "rows"),
         # missing
         "no record": (seq(), {}, "none"),
+        "a true record under the old name": (put(1, good, logs, where=f"record/7/{w.head}/1"), {}, "none"),
         "no base branch on origin, only one whose name ends in its path": (
             seq(also(w.tip, "gone"), put(1, {**good, "branch": "gone"}, logs)), {"branch": "gone"}, "unread"),
         "number 1 taken away": (put(2, good, logs), {}, "gap"),

@@ -5,12 +5,12 @@
     record.py --self-test
 
 A record says what the test box ran for one head of one pull request. It is a branch of its own,
-`record/<pr>/<head, 40 hex>/<n>`, numbered from 1, created and never replaced, holding
+`testbox/<pr>/<head, 40 hex>/<n>`, numbered from 1, created and never replaced, holding
     RECORD.json   the fields of FIELDS, in `canonical` form
     RECORD.sig    an Ed25519 signature over DOMAIN and those bytes
     logs/...      the whole output of each script, its last line the END mark
 NOTHING CALLS `read` YET: R13-GATE-one-door's gate does, after the shadow its design asks for. Until the owner
-puts a public key at SIGNER on main, and a GitHub rule over `record/**`, every record is refused.
+puts a public key at SIGNER on main, and a GitHub rule over `testbox/**`, every record is refused.
 
 `read` answers (record, why). `record` is None, a refusal, or {"n", "red_before", "base", "names": {required name: green}}.
 A name the record does not hold is not in `names`. Every doubt, a failed read included, is a refusal.
@@ -252,7 +252,7 @@ def sign(key: Path, raw: bytes) -> bytes:
 
 
 def place(pr: int, head: str, n: "int | str") -> str:
-    return f"record/{pr}/{head}/{n}"
+    return f"testbox/{pr}/{head}/{n}"
 
 
 def listed(repo: Path, pr: int, head: str) -> "dict[int, str]":
