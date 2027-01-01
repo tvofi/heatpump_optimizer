@@ -65,6 +65,13 @@ MECH={}
 for l in open(H+'/work/ded/classes.txt'):
     p=l.rstrip('\n').split(' | ',2)
     if len(p)==3: MECH[p[0]]=p[2]
+FI={f['id']:f for f in F}
+for e in rows_out:  # auto-note: the measured facts, for a verified finding without a ruling of its own
+    if not e['note']:
+        i=e['id'];r=R.get(i) or {};a=(L.get(i) or {}).get('base') or {};v=V[i][0]
+        src='Taken by hand' if e['measured']=='hand' else 'Scripted re-run'
+        p=r.get('perturbed') if r.get('perturbed') not in(None,'') else ('0' if a.get('pert')=='0' else FI[i]['perturbation'].get('observed_value'))
+        n=str(r.get('null') or '');e['note']=f"{src}: claimed {str(FI[i]['evidence']['value'])[:60]} {str(FI[i]['evidence']['unit'])[:40]}, got {str(e['value'])[:80]}; the perturbation gives {str(p)[:70]}"+('; the null control holds' if n.startswith('holds') else '')+f". The vote agrees and sets {v.get('severity')}."
 PEND=set(open('/root/work/pending.txt').read().split())
 for e in rows_out: e['final']=e['id'] not in PEND
 for e in rows_out: e['class_mechanism']=e['class_mechanism'] or MECH.get(e['class'])
