@@ -5,21 +5,20 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "1",
   "rc": 0,
   "seconds": 0.3,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "1",
    "false_strings_total": "0",
    "true_rows": "20",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "4.04",
+  "load1": "1.91",
   "thread_factor": "1.02",
   "direction": "to_zero",
   "perturbed": "0",
@@ -33,22 +32,21 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "2",
   "rc": 0,
   "seconds": 0.3,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "2",
    "false_strings_total": "0",
    "true_rows": "8",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "3.96",
-  "thread_factor": "1.02",
+  "load1": "1.91",
+  "thread_factor": "1.03",
   "direction": "to_zero",
   "perturbed": "0",
   "perturbation": "moved",
@@ -61,21 +59,20 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "1",
   "rc": 0,
   "seconds": 0.1,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "1",
    "false_strings_total": "0",
    "true_rows": "22",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "3.96",
+  "load1": "1.91",
   "thread_factor": "1.02",
   "direction": "to_zero",
   "perturbed": "0",
@@ -89,22 +86,21 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "3",
   "rc": 0,
   "seconds": 0.3,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "3",
    "false_strings_total": "0",
    "true_rows": "37",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "3.96",
-  "thread_factor": "1.02",
+  "load1": "1.91",
+  "thread_factor": "1.03",
   "direction": "to_zero",
   "perturbed": "0",
   "perturbation": "moved",
@@ -117,21 +113,20 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "1",
   "rc": 0,
   "seconds": 0.1,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "1",
    "false_strings_total": "0",
    "true_rows": "29",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "3.96",
+  "load1": "1.91",
   "thread_factor": "1.02",
   "direction": "to_zero",
   "perturbed": "0",
@@ -145,22 +140,21 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
-  "got": "3",
+  "got": "4",
   "rc": 0,
   "seconds": 0.6,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "4",
    "false_strings_total": "3",
    "true_rows": "160",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "3.96",
-  "thread_factor": "1.03",
+  "load1": "1.91",
+  "thread_factor": "1.02",
   "direction": "to_zero",
   "perturbed": "0",
   "perturbation": "moved",
@@ -173,21 +167,20 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "11",
   "rc": 0,
-  "seconds": 0.4,
+  "seconds": 0.5,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "11",
    "false_strings_total": "0",
    "true_rows": "139",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "3.96",
+  "load1": "1.91",
   "thread_factor": "1.02",
   "direction": "to_zero",
   "perturbed": "0",
@@ -201,21 +194,20 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "1",
   "rc": 0,
   "seconds": 0.1,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "1",
    "false_strings_total": "0",
    "true_rows": "1",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "3.96",
+  "load1": "1.91",
   "thread_factor": "1.03",
   "direction": "to_zero",
   "perturbed": "0",
@@ -229,22 +221,21 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "1",
   "rc": 0,
   "seconds": 0.1,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "1",
    "false_strings_total": "0",
    "true_rows": "1",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "3.96",
-  "thread_factor": "1.03",
+  "load1": "1.91",
+  "thread_factor": "1.02",
   "direction": "to_zero",
   "perturbed": "0",
   "perturbation": "moved",
@@ -257,7 +248,7 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "false_strings_total",
   "expected": null,
   "got": "1",
   "rc": 0,
@@ -265,13 +256,12 @@
   "reproduced": "by-hand",
   "other": {
    "c1_false_comments_total": "2",
-   "false_strings_total": "1",
    "true_rows": "274",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "3.96",
+  "load1": "1.91",
   "thread_factor": "1.03",
   "direction": "to_zero",
   "perturbed": "0",
