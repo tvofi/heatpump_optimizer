@@ -1,0 +1,3 @@
+budget-raise-gate.yml:budget-raise-gate	noticed	|_workflow_job\(': FAIL every pinned grader given a token runs its own copy under the Actions token on the pull request  [seams=['.claude/workflows/field_coverage.mjs', '.claude/workflows/policy_lint.mjs', '.claude/workflows/policy_lint_envmatrix.mjs', 'tests/nightly_status.py', 'tools/audit/seat/gh_read_run.py', 'too
+ci.yml:prelude	noticed	|_workflow_job\(': FAIL ci.yml's prelude restores codeql_scope.py and tests/closure.py, and a batch/ proof restores them from its merge base with main  [restored=[]; batch arm=False] // FAIL every pinned grader given a token runs its own copy under the Actions token on the pull request  [seams=['.claude/workflows/budg
+arch-score.yml:arch-score	unnoticed	

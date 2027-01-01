@@ -1,0 +1,94 @@
+[
+ {
+  "id": "D11-s7-01",
+  "harness": "dev/audit/rounds/round13/D11/s7/nightly_fail_open.py",
+  "flags": [],
+  "metric": "unproven_lanes",
+  "expected": null,
+  "got": "6",
+  "rc": 0,
+  "seconds": 9.3,
+  "reproduced": "by-hand",
+  "other": {
+   "gate_job_green_after_crash": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.08",
+  "thread_factor": "1.0",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D11-s7-03",
+  "harness": "dev/audit/rounds/round13/D11/s7/jobs_empty.py",
+  "flags": [
+   "rc=-15",
+   "load1 from batch",
+   "no thread_factor"
+  ],
+  "metric": "unnoticed",
+  "expected": null,
+  "got": null,
+  "rc": -15,
+  "seconds": 1913.1,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "3.71",
+  "thread_factor": null,
+  "direction": "down",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D11-s7-04",
+  "harness": "dev/audit/rounds/round13/D11/s7/record_summary.py",
+  "flags": [],
+  "metric": "false_red_claims",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "3.71",
+  "thread_factor": "1.0",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D11-s7-05",
+  "harness": "dev/audit/rounds/round13/D11/s7/copy_drift.py",
+  "flags": [],
+  "metric": "unnoticed",
+  "expected": null,
+  "got": "20",
+  "rc": 0,
+  "seconds": 124.7,
+  "reproduced": "by-hand",
+  "other": {
+   "inline_cells": "20",
+   "tool_noticed": "4",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.34",
+  "thread_factor": "1.0",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ }
+]
