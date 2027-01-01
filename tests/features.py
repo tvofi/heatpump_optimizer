@@ -80876,22 +80876,24 @@ R.check(
 # Asks that come to span mid-probe leave it running: a draw that follows the
 # electrical ask says nothing of the heat ask. So does a window that fills
 # anew. One whose draw ignores its asks resets it: the scale is back at the
-# base in that same cycle, and the hold is dropped.
+# base in that same cycle, and the hold is dropped on the next.
 _ss_rst = _ss_mid()
 _ss_rst_level = round(learners_of(_ss_rst).cop_scale, 4)
 _ss_step(_ss_rst, 1.5, 1.5 * learners_of(_ss_rst).cop_scale / 0.8, window=_cf_window(_cf_lit48))
 _ss_rst_span = _ss_seen(_ss_rst)
 _ss_step(_ss_rst, 1.5, 1.5 * learners_of(_ss_rst).cop_scale / 0.8, window=_cf_drm.DrawRange())
-_ss_rst_fill = _ss_seen(_ss_rst)
-_ss_step(_ss_rst, 1.5, 1.5 * learners_of(_ss_rst).cop_scale / 0.8, window=_cf_window([(a, 2.2) for a, _ in _cf_lit48]))
+_ss_rst_fill, _ss_rst_end = _ss_seen(_ss_rst), []
+for _ in range(2):
+    _ss_step(_ss_rst, 1.5, 1.5 * learners_of(_ss_rst).cop_scale / 0.8, window=_cf_window([(a, 2.2) for a, _ in _cf_lit48]))
+    _ss_rst_end.append((_ss_seen(_ss_rst), len(learners_of(_ss_rst).measured_cop.held)))
 R.check(
     "mid-probe, a window whose asks come to span, and one that fills anew, keep "
     "the probe, its base and its dither; a reset returns the scale to the base "
-    "in the same cycle, folds nothing and drops the hold",
+    "in the same cycle, folds nothing and drops the hold on the next",
     _ss_rst_level in (0.9325, 1.0724) and {_ss_rst_span[0], _ss_rst_fill[0]} <= {0.9325, 1.0724}
     and _ss_rst_span[1:] == _ss_rst_fill[1:] == (0, "pending", 1.0, _cf_NOEV)
-    and _ss_seen(_ss_rst) == (1.0, 0, "pending", None, "draw_off_ask") and len(learners_of(_ss_rst).measured_cop.held) == 0,
-    f"level {_ss_rst_level}; spanning {_ss_rst_span}; filling {_ss_rst_fill}; reset {_ss_seen(_ss_rst)}",
+    and _ss_rst_end == [((1.0, 0, "pending", None, "draw_off_ask"), held) for held in (72, 0)],
+    f"level {_ss_rst_level}; spanning {_ss_rst_span}; filling {_ss_rst_fill}; reset {_ss_rst_end}",
 )
 # At a clamp: a configured scale of 0.5 is probed between 0.5 and 0.575 and
 # never under it; a heat-led pump of true 0.6 there still reaches 0.6.

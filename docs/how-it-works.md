@@ -1379,7 +1379,8 @@ up to the limit. So the optimizer makes a small test: it runs pairs of intervals
 with the COP scale about 7 % up and 7 % down, in random order. If the draw
 answers, the pump delivers heat, and every interval read meanwhile then counts.
 If it does not, the scale returns to the configured one and only a heat reading
-can move it. The answer takes about 48 running intervals and is kept.
+can move it. The answer takes about a hundred running intervals, hot water's
+included, and is kept.
 
 Accepted samples move `cop_scale` by a bounded step toward the current scale
 times the observed correction — not the correction alone, since using the ratio
