@@ -14,7 +14,9 @@ per tank) run the same float operations. Outside the grid, outdoor is held at
 the edge column, and supply below the bottom row at the bottom row. Supply above
 the top row pays the Carnot ratio of the supply to the top row on the top row's
 COP. That ratio is taken at one fixed outdoor, so a flat top row stays flat in
-outdoor: a ratio varying with outdoor falls as the weather warms.
+outdoor: a ratio varying with outdoor falls as the weather warms. No figure
+passes the Carnot COP at its own supply and outdoor, which is convex in supply:
+a line between two points under it can run over it.
 """
 
 from __future__ import annotations
@@ -49,6 +51,7 @@ ERROR_OUTDOOR_RANGE = "cop_map_outdoor_range"
 ERROR_SUPPLY_RANGE = "cop_map_supply_range"
 ERROR_COP_RANGE = "cop_map_cop_range"
 ERROR_ABOVE_CARNOT = "cop_map_above_carnot"
+ERROR_INVERTED = "cop_map_inverted"
 
 _LOGGER = logging.getLogger(__name__)
 _SEPARATORS = re.compile(r"[;\t ]+")
@@ -129,10 +132,12 @@ def parse_map(text: str, includes_defrost: bool = True) -> CopMap | None:
     return CopMap(tuple(outdoor), tuple(supply), tuple(tuple(r[1:]) for r in rows), bool(includes_defrost))
 
 
-def carnot_cop(supply_c: float, outdoor_c: float) -> float:
-    """Ideal Carnot heating COP for ``supply_c`` over ``outdoor_c``; ``inf``
-    when the lift is not positive."""
-    return (supply_c + 273.15) / (supply_c - outdoor_c) if supply_c > outdoor_c else math.inf
+def carnot_cop(supply_c: Any, outdoor_c: float) -> Any:
+    """Ideal Carnot heating COP for ``supply_c`` over ``outdoor_c``, elementwise
+    in supply; ``inf``, no bound, where the lift is not positive or not finite."""
+    lift = np.subtract(supply_c, outdoor_c)
+    return np.divide(np.add(supply_c, 273.15), lift, out=np.full(lift.shape, math.inf),
+                     where=(lift > 0.0) & np.isfinite(lift))[()]
 
 
 def derated_cop(cop: Any, factor: Any) -> Any:
@@ -164,6 +169,11 @@ def _grid_refusal(outdoor: list[float], supply: list[float], values: list[list[f
         for o, v in zip(outdoor, row):
             if v > carnot_cop(s, o):
                 return ERROR_ABOVE_CARNOT
+    # A table typed upside down: the hottest supply above the coolest at every
+    # outdoor. One column may stand so in a measured map, and a frosting band
+    # can lower a warmer column, so neither of those is refused.
+    if all(hottest > coolest for coolest, hottest in zip(values[0], values[-1])):
+        return ERROR_INVERTED
     return None
 
 
@@ -218,11 +228,13 @@ def map_cop(cop_map: CopMap, outdoor_c: float, supply_c: Any, lift_outdoor_c: fl
     Bilinear inside the grid; outdoor held at the edge columns; supply held at
     the bottom row below it. Above the top row, the top row's COP times
     :func:`carnot_ratio` of the supply to the top row's supply, taken at the
-    rating outdoor ``lift_outdoor_c``, the ratio's own cap.
+    rating outdoor ``lift_outdoor_c``, the ratio's own cap. Never above
+    :func:`carnot_cop`, and the resistive 1.0 where an input is not finite.
     """
     xo, ys, z = cop_map.grid
     o = np.clip(outdoor_c, xo[0], xo[-1])
-    s = np.asarray(supply_c, dtype=float)
+    known = np.isfinite(supply_c) & np.isfinite(outdoor_c)
+    s = np.where(known, supply_c, ys[0])
     sc = np.clip(s, ys[0], ys[-1])
     i = np.clip(np.searchsorted(xo, o, side="right") - 1, 0, len(xo) - 2)
     j = np.clip(np.searchsorted(ys, sc, side="right") - 1, 0, len(ys) - 2)
@@ -234,6 +246,7 @@ def map_cop(cop_map: CopMap, outdoor_c: float, supply_c: Any, lift_outdoor_c: fl
     above = s > ys[-1]
     if np.any(above):
         value = np.where(above, value * carnot_ratio(lift_outdoor_c, lift_outdoor_c, s, float(ys[-1])), value)
+    value = np.where(known, np.minimum(value, carnot_cop(s, outdoor_c)), 1.0)
     return value[()]  # a 0-d input reads back as a numpy scalar, as the nameplate law's
 
 
@@ -275,7 +288,9 @@ def priced(params: Any, outdoor_c: float, supply_c: Any, tank: bool, derate: Cal
 
     The map replaces the nameplate factor and the flow lift. The learned
     ``cop_scale`` multiplies it. The learned defrost derate, read by ``derate``,
-    multiplies it only when one is learned and the map declares no defrost. The resistive floor of 1.0 holds as on the nameplate law.
+    multiplies it only when one is learned and the map declares no defrost. The product is held
+    under the Carnot COP, which a learned scale could carry it past, and the
+    resistive floor of 1.0 holds as on the nameplate law.
     ``supply_c`` ``None`` prices the reference flow; a store's water (``tank``)
     is floored at it first, so a cold tank earns no boost (D2-s2-01), while a
     curve flow below it is the machine's own supply and reads the lower rows.
@@ -288,7 +303,7 @@ def priced(params: Any, outdoor_c: float, supply_c: Any, tank: bool, derate: Cal
     cop = map_cop(params.cop_map, outdoor_c, supply_c, params.cop_reference_temp) * params.cop_scale
     if params.defrost_derate is not None and not params.cop_map.includes_defrost:
         cop = cop * derate()
-    return np.maximum(cop, 1.0)
+    return np.maximum(np.minimum(cop, carnot_cop(supply_c, outdoor_c)), 1.0)
 
 
 def map_lift(params: Any, outdoor_c: float, supply_c: float) -> float:

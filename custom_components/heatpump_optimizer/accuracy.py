@@ -1068,7 +1068,7 @@ class ScaleDither:
         coin, second = self.ahead[1:]
         return self.levels(base)[(coin > 0) != second]
 
-    def take(self, row: CopInterval) -> None:
+    def take(self, row: CopInterval, draw_follows_ask: bool) -> None:
         """Take the row of the interval :meth:`step` set up a cycle ago.
 
         Only a row read under the slot the pair still needs counts towards
@@ -1078,7 +1078,11 @@ class ScaleDither:
         less than ``FOLLOW_SLOPE_MIN`` of the step in the coin's direction: a
         plan that re-priced its ask against the dithered scale kept the heat
         ask flat, and there even a draw that follows would read under the
-        threshold. Such a pair is void.
+        threshold. Such a pair is void. Where the evidence says the draw
+        follows the electrical ask (``draw_follows_ask``) no pair is: metered
+        over asked stands in for the draw there. It moves with the scale where
+        the pump delivers the heat asked and stands still where it only draws
+        the power asked, however far the asks themselves moved.
         """
         self.rows, self.admitted = self.rows + 1, True
         if self.reading is None or self.reading != self._want():
@@ -1091,7 +1095,9 @@ class ScaleDither:
         self.pair, self.first, self.since = (number + 1, self.after if self.after is not None else self.coin.choice((-1, 1))), None, row.at
         self.after = None
         step = math.log(FOLLOW_ASK_SPAN)
-        if coin * math.log(first.heat_ask_kw / row.heat_ask_kw) >= FOLLOW_SLOPE_MIN * step:
+        if draw_follows_ask:
+            self.contrasts.append(coin * math.log(first.ratio / row.ratio) / step)
+        elif coin * math.log(first.heat_ask_kw / row.heat_ask_kw) >= FOLLOW_SLOPE_MIN * step:
             self.contrasts.append(coin * math.log(first.drawn_kw / row.drawn_kw) / step)
 
     def verdict(self) -> str:
@@ -1112,9 +1118,9 @@ class ScaleProbe:
     """Whether the draw follows the HEAT ask, ``asked_kw x cop_scale``, and
     the scale owed while that is being found out.
 
-    A heat-led pump's draw answers the scale; a pump that sets its own power
-    does not, and its ratio of draw to ask would walk the scale to a clamp
-    (owner ruling D4). ``dither`` is the experiment that tells them apart,
+    A heat-led pump's draw answers the scale; a pump that sets its own power,
+    or that draws the electrical power it is asked for, does not, and its
+    ratio of draw to ask would walk the scale to a clamp (owner ruling D4). ``dither`` is the experiment that tells them apart,
     around ``base``, the scale the first admitted row was priced at. While
     ``response`` is pending no admitted row folds (``MeasuredCop.judge_ratio``),
     so the scale moves only as the probe moves it: :meth:`owed_scale` is the
@@ -1157,8 +1163,8 @@ class ScaleProbe:
         force: the probe moved the scale this cycle, or still owes its base."""
         return self.moved or self.owed is not None
 
-    def admit(self, row: CopInterval) -> str:
-        """Admit ``row``; the verdict after it.
+    def admit(self, row: CopInterval, draw_follows_ask: bool = False) -> str:
+        """Admit ``row``; the verdict after it (``draw_follows_ask``: :meth:`ScaleDither.take`'s).
 
         A latched verdict, or a restore not yet applied, keeps no row. The
         first row read at a clamp (``COP_SCALE_MIN``/``COP_SCALE_MAX``) is
@@ -1180,7 +1186,7 @@ class ScaleProbe:
                 self.parked_at = row.at
         if self.parked_at is not None:
             return ASK_PENDING
-        self.dither.take(row)
+        self.dither.take(row, draw_follows_ask)
         self.response = self.dither.verdict()
         if self.response == ASK_PENDING:
             if self.dither.rows < WINDOW:
@@ -1292,14 +1298,14 @@ class MeasuredCop:
     while it is the explanation, and Home Assistant hides an unavailable
     entity's attributes.
 
-    ``held`` is the departures from the ask waiting for the evidence that
+    ``held`` is the intervals waiting for the evidence that
     judges them, and every interval ``probe`` admitted while its verdict was
     pending: :meth:`judge_ratio` appends, :meth:`release` is the only way
     out. Neither it nor ``ratio_ewma`` is persisted: a restart drops both.
 
-    ``probe`` answers what the window's evidence cannot where it is
-    unobtainable on an install with no measured heat (:meth:`_admits`):
-    whether the draw follows the HEAT ask (:class:`ScaleProbe`, whose verdict
+    ``probe`` answers what the window's evidence cannot on an install with no
+    measured heat (:meth:`_admits`), since a draw that follows the electrical
+    ask may follow it alone: whether the draw follows the HEAT ask (:class:`ScaleProbe`, whose verdict
     ``scale_response`` reads). While it is pending no admitted interval
     folds, and :meth:`owed_scale` is the scale it owes each cycle.
     """
@@ -1369,16 +1375,24 @@ class MeasuredCop:
 
     @staticmethod
     def _base_folds(row: CopInterval, params: Any) -> bool:
-        """The pre-evidence rule for a departure: the ask and the draw both
-        clear the nameplate third (``nameplate_power_floor_kw``)."""
-        return bool(min(row.asked_kw, row.ratio * row.asked_kw) >= params.nameplate_power_floor_kw)
+        """The pre-evidence rule: the draw is within ``COP_ASK_TOLERANCE`` of
+        the ask, or both clear the nameplate third (``nameplate_power_floor_kw``)."""
+        return abs(row.ratio - 1.0) <= COP_ASK_TOLERANCE or bool(
+            min(row.asked_kw, row.ratio * row.asked_kw) >= params.nameplate_power_floor_kw)
 
     @staticmethod
     def _admits(state: str, draw: DrawRange | None, measured_heat: bool) -> bool:
         """Whether an interval is judged on the heat ask (``scale_response``):
-        the window's evidence is unobtainable, a window exists, and the
-        install measures no heat (``probe_install(...).measured_heat``)."""
-        return state == ASK_UNOBTAINABLE and draw is not None and not measured_heat
+        a window exists, its evidence is unobtainable or says the draw follows
+        the ELECTRICAL ask, which a pump commanded in power does whatever its
+        efficiency, and the install measures no heat (``probe_install(...).measured_heat``)."""
+        return state in (ASK_UNOBTAINABLE, ASK_FOLLOWS) and draw is not None and not measured_heat
+
+    def sets_own_power(self, draw: DrawRange | None) -> bool:
+        """Whether the draw answers neither ask, so drawn over asked is no
+        delivery ratio. One that ignores the heat ask alone still answers the
+        electrical one, and its shortfall is a shortfall."""
+        return self.scale_response == ASK_IGNORED and ask_evidence(draw) != ASK_FOLLOWS
 
     def owed_scale(self, configured: Callable[[], float], now: datetime, read: bool = True) -> float | None:
         """The COP scale ``probe`` owes this cycle, or None (``ScaleProbe.owed_scale``).
@@ -1411,13 +1425,12 @@ class MeasuredCop:
         (v4.0.5). Evidence that the draw does not follow the ask
         (``draw_range.ask_evidence``) refuses every interval, within the
         tolerance or not (``COP_REFUSED_OFF_ASK``: a pump that sets its own
-        power, whose ratio would fold as a COP shift, #2262). A departure
-        beyond ``COP_ASK_TOLERANCE`` is then judged on that evidence: it folds
-        where the draw follows the ask (an efficiency shift). While the
-        evidence is pending it is HELD, not folded -- ``row`` joins ``held``,
-        the interval reads ``COP_REFUSED_NO_EVIDENCE``, and :meth:`release`
-        folds or drops it once the evidence says which, so a pump that sets
-        its own power folds no departure while the window fills. Where the
+        power, whose ratio would fold as a COP shift, #2262). While the
+        evidence is pending the interval is HELD, not folded, at any ratio
+        where no heat is measured -- ``row`` joins ``held``, the interval reads
+        ``COP_REFUSED_NO_EVIDENCE``, and :meth:`release` folds or drops it once
+        the evidence says which -- so no pump's draw moves the scale it is
+        judged against while the window fills. Where the
         evidence is unobtainable nothing would ever release it, so it folds
         only where base would have -- :meth:`_base_folds` -- and is otherwise
         ``COP_REFUSED_NO_EVIDENCE``: an install whose asks never span
@@ -1439,17 +1452,15 @@ class MeasuredCop:
             # efficiency reading at ANY ratio; one within the tolerance only
             # happened to land near the ask.
             return COP_REFUSED_OFF_ASK
-        verdict = self.probe.admit(row) if self._admits(state, draw, measured_heat) else None
+        verdict = self.probe.admit(row, state == ASK_FOLLOWS) if self._admits(state, draw, measured_heat) else None
         if verdict == ASK_IGNORED:
             return COP_REFUSED_OFF_ASK
         if verdict == ASK_PENDING or self.probe.unsettled:
             self.held.append(row)
             return COP_REFUSED_NO_EVIDENCE
-        if verdict == ASK_FOLLOWS:
+        if ASK_FOLLOWS in (verdict, state):
             return None
-        if abs(ratio - 1.0) <= COP_ASK_TOLERANCE or state == ASK_FOLLOWS:
-            return None
-        if state == ASK_PENDING:
+        if state == ASK_PENDING and not (measured_heat and abs(ratio - 1.0) <= COP_ASK_TOLERANCE):
             self.held.append(row)
             return COP_REFUSED_NO_EVIDENCE
         return None if self._base_folds(row, params) else COP_REFUSED_NO_EVIDENCE
@@ -1567,11 +1578,11 @@ def diagnostics_view(record: MeasuredCop, params: Any, draw: DrawRange | None) -
     ``flow_lift_power_floor_kw``, capped by the metered running draw) -- not
     the optimizer's ``duty_floor_kw``, a different quantity;
     ``draw_follows_ask`` is the evidence a departure from the ask is judged on
-    (None: none yet), and ``held_intervals`` counts the departures waiting for
+    (None: none yet), and ``held_intervals`` counts the intervals waiting for
     it (``MeasuredCop.held``): with ``last_refusal`` at
     ``COP_REFUSED_NO_EVIDENCE``, a count above zero says the interval is held
     for replay rather than refused; ``scale_response`` is whether the draw
-    follows the heat ask where that evidence is unobtainable.
+    follows the heat ask, which that evidence cannot say.
     """
     return {
         "last_refusal": record.refusal,
