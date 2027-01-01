@@ -1,0 +1,7 @@
+UNGATED/day {}
+gate at the same head finishing after the merge: {}
+receipt only after the merge: []
+RESULT direct=191 count
+RESULT ungated=0 count
+RESULT unproven=0 count
+RESULT unproven_no_prepr=0 count

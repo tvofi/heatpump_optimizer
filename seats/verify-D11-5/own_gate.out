@@ -1,0 +1,56 @@
+#4799 2026-12-21T23:37:35Z prepr=[] prod_files=1 red=['gate', 'tests / nightly-status'] later_gate=['success']
+     names head: -8652 s refs/tags/archive/handoff-body/r12-process-flow-beta-badge-m1
+     names head: -7507 s refs/tags/archive/probe/rev-4799-d74b1e1e
+     says: sh`; standing cost 0 s added)
+#4801 2026-12-22T01:34:47Z prepr=[] prod_files=0 red=['gate', 'tests / fast (3.14, 1/4)', 'tests / nightly-status'] later_gate=[]
+     says: Cheaper detector: none for missing dispositions of newer merges on `main`; standing cost: PR-wide record-sync follow-up
+#4807 2026-12-21T23:37:11Z prepr=[] prod_files=15 red=[] later_gate=['failure', 'cancelled', 'cancelled']
+#4810 2026-12-22T00:17:04Z prepr=[] prod_files=6 red=['gate', 'tests / nightly-status'] later_gate=['cancelled']
+#4812 2026-12-21T23:13:05Z prepr=[] prod_files=6 red=[] later_gate=['failure', 'cancelled', 'cancelled']
+     names head: -2426 s refs/tags/archive/handoff-body/r12-seam-learners-sysid-m1
+     names head: -861 s refs/tags/archive/probe/rev-4812-d92e4f11
+#4815 2026-12-22T00:17:27Z prepr=[] prod_files=0 red=['tests / nightly-status'] later_gate=['cancelled', 'failure', 'failure']
+     says: No cheaper detector exists than the check that already fired; its standing cost is one beat per batch
+     says: No cheaper detector exists than the check that already fired; its standing cost is one beat per batch
+#4816 2026-12-22T01:02:23Z prepr=[] prod_files=0 red=['gate', 'tests / nightly-status'] later_gate=['cancelled']
+     says: No cheaper detector exists than the check that already fired; its standing cost is one beat per batch
+     says: No cheaper detector exists than the check that already fired; its standing cost is one beat per batch
+#4819 2026-12-22T05:31:35Z prepr=[] prod_files=3 red=['gate', 'tests / fast (3.14, 1/4)', 'tests / nightly-status', 'tests / replay'] later_gate=['failure']
+     says: 15 kW floor); standing cost is covered by `tests / mutation` (`mutation-autofix`)
+#4822 2026-12-22T05:28:14Z prepr=[] prod_files=0 red=['gate', 'tests / fast (3.14, 1/4)', 'tests / nightly-status'] later_gate=['failure']
+     says: Approved under standing scope:all mandate 7761231887 following independent adversarial review (Fix review: merge 67e340b83c4b2ee8d30508bd35b24b5f255cb830)
+#4843 2026-12-24T07:13:45Z prepr=[] prod_files=8 red=['gate', 'tests / nightly-status'] later_gate=['cancelled']
+     names head: -216 s refs/tags/archive/probe/rev-4855-ae5accad
+     names head: -181 s refs/tags/archive/review/4855
+     names head: -142 s refs/tags/archive/verdict/4855
+     names head: -1062 s refs/tags/archive/wip-sync/ext-08e01e51082a-d65c4d1e
+     says: This is the coordinator's decision under mandate 7995383668, on tvofi's words: 2026-12-23, "admin merges with ruleset disable for instrument only errors", and the standing order of last night, "You may make decisions in 
+     says: The merge goes through `admin_merge
+#4877 2026-12-23T22:48:34Z prepr=[] prod_files=0 red=[] later_gate=['failure', 'cancelled', 'cancelled']
+     says: No cheaper detector exists than the check that already fired; its standing cost is one beat per batch
+     says: No cheaper detector exists than the check that already fired; its standing cost is one beat per batch
+#4910 2026-12-25T01:20:18Z prepr=[] prod_files=0 red=['arch-score / arch-score', 'tests / mutation', 'tests / nightly-status'] later_gate=[]
+     names head: -48647 s refs/tags/archive/probe/pre-batch-b-f452357c-local
+     says: The stand-in run of the scoped suite at that commit was red on `tests/stress
+     says: 54x budget at `28028f372e`, on a shared cloud box (the stand-in run's record, on ref `probe/rev-4854-10589410`)
+#4944 2026-12-26T19:19:29Z prepr=[] prod_files=0 red=['gate', 'governance / wave-script', 'tests / nightly-status'] later_gate=['failure']
+     names head: -5211 s refs/tags/archive/probe/pre-batch-tools-1-ae1be9a1-local
+     says: The score's time change gives the same value in all 222 cases and on the pin (`ciproxy/archtime-7d02d97e-bf4db539`, old against new by `cmp`), and `tests/arch_score
+     says: - `ciproxy/batch-tools-33a9a0e7` (`629f9573`): `fold_ledger check rc=0`, 4 of 5 `wave-script` checks `rc=0` (only the expected `rc=1` driving deleted `web-decomp-stage
+#4951 2026-12-29T20:26:45Z prepr=[] prod_files=40 red=['gate'] later_gate=[]
+     names head: -103973 s refs/tags/archive/probe/rev-4951-64cbc82b
+     names head: -89104 s refs/tags/archive/probe/rev-4951-7dd3fe40
+     says: Approved under standing mandate 7995383668 (scope: all)
+     says: Approved under standing owner mandate 7995383668 (scope all, valid to 2027-01-15T06:14Z) at head b3c1a23cc55611a390d4aac5e107fdd7f5f3b9c3 following independent delta review (Fix review: merge b3c1a23cc556, probe/pre-pr49
+#5033 2026-12-31T04:17:55Z prepr=[] prod_files=71 red=['gate', 'tests / nightly-status'] later_gate=['cancelled', 'cancelled']
+     names head: 46302 s refs/heads/claim/q12/review-trial-plan-replan
+     names head: 45961 s refs/heads/claim/q12/review-trial-plan-score-diff
+     names head: 45966 s refs/heads/claim/q12/review-trial-probe-log-line
+     names head: 3576 s refs/heads/probe/pre-t-leftover-moves
+UNGATED/day {'2026-12-21': 3, '2026-12-22': 6, '2026-12-23': 22, '2026-12-24': 1, '2026-12-25': 5, '2026-12-26': 5, '2026-12-28': 7, '2026-12-29': 23, '2026-12-30': 8, '2026-12-31': 1}
+gate at the same head finishing after the merge: {'success': 1, 'never ran on': 3, 'cancelled,failure': 31, 'cancelled': 33, 'cancelled,success': 2, 'failure': 11}
+receipt only after the merge: []
+RESULT direct=191 count
+RESULT ungated=81 count
+RESULT unproven=15 count
+RESULT unproven_no_prepr=15 count

@@ -1,0 +1,47 @@
+#4801 range=15 merged=1797903287 UNREVIEWED
+     -28249 s blocked 15632f0f71 refs/tags/archive/probe/rev-4801-15632f0f
+     -28249 s blocked 15632f0f71 refs/tags/archive/probe/rev-4801-15632f0f
+     -23461 s blocked 7dc8f797e4 refs/tags/archive/probe/rev-4801-7dc8f797
+     -23461 s blocked 7dc8f797e4 refs/tags/archive/probe/rev-4801-7dc8f797
+#4910 range=1 merged=1798161618 UNREVIEWED
+#4954 range=26 merged=1798391874 left=0
+     -69124 s merge 07761b5142 refs/tags/archive/probe/pre-text-comments-tooling-tests-07761b51-local
+     -52535 s merge e9baed6a4a refs/tags/archive/probe/pre-batch-tools-3-e9baed6a-local
+     -52535 s merge e9baed6a4a refs/tags/archive/probe/pre-batch-tools-3-e9baed6a-local
+     -20120 s merge ceb0be114a refs/tags/archive/probe/pre-pr4954-ceb0be11-local
+     -20120 s merge ceb0be114a refs/tags/archive/probe/pre-pr4954-ceb0be11-local
+     414 s merge 80da23ecb1 refs/tags/archive/probe/rev-4954-b97440a3
+#4957 range=3 merged=1798391046 left=1
+     -15834 s merge e5d4bf2ac1 PR:tvofi
+       LEFT c9926c5658 tvofi record: the delivery row for #4957 | 1 file changed, 1 insertion(+)
+#4959 range=5 merged=1798405602 left=2
+     -28373 s merge cacaaa4b08 PR:tvofi
+     -14141 s blocked 439542f598 refs/tags/archive/probe/rev-4959-8da15234
+       LEFT 56484e2df4 hpo-fixer tests: kill plant_cells mutants M39-M45 with synthetic cells | 1 file changed, 28 insertions(+)
+       LEFT 439542f598 tvofi record: the delivery row for #4959 | 1 file changed, 1 insertion(+)
+#4965 range=14 merged=1798428917 UNREVIEWED
+     -37465 s blocked 40e45671a7 refs/tags/archive/probe/rev-4965-07fabdfe
+#4968 range=11 merged=1798417733 left=6
+     -73021 s merge 9082a648a8 refs/tags/archive/probe/pre-text-comments-tests-9082a648-local
+     -73021 s merge 9082a648a8 refs/tags/archive/probe/pre-text-comments-tests-9082a648-local
+       LEFT d15e82a419 tvofi docs: re-record round4 D6 claims register for C108 relative link count | 2 files changed, 3 insertions(+), 3 deletions(-)
+       LEFT 3f527214fb tvofi record: the delivery row for #4968 | 1 file changed, 1 insertion(+)
+       LEFT 3f9e9cb71b hpo-fixer docs(r12): fix dead comment symbols, path, and contradictions in 11 modules | 11 files changed, 51 insertions(+), 54 deletions(-)
+       LEFT c7a4891f8d tvofi docs: fix five accuracy blockers from review on docs-mechanics p1 | 4 files changed, 13 insertions(+), 11 deletions(-)
+       LEFT 72bc5a644e hpo-fixer docs(r12): split long card_browser comment and fix 3 test comments | 4 files changed, 9 insertions(+), 9 deletions(-)
+       LEFT 9c4bf5c02c hpo-fixer docs: align mechanics, tariff, heat-curve, card and blueprint docs with code | 13 files changed, 177 insertions(+), 129 deletions(-)
+#4971 range=17 merged=1798436685 UNREVIEWED
+#4973 range=3 merged=1798417148 UNREVIEWED
+#4974 range=7 merged=1798416885 UNREVIEWED
+     -113788 s blocked a98364af36 refs/tags/archive/probe/pre-text-dev-docs-a98364af-local
+     -95034 s blocked 081f855e0a refs/tags/archive/probe/pre-text-dev-docs-081f855e-local
+#4977 range=556 merged=1798442038 UNREVIEWED
+ONLY-IN-TVOFI-TEXT [4957, 4959]
+PARTIAL [(4809, 13), (4817, 1), (4819, 1), (4843, 1), (4914, 1), (4947, 2), (4951, 3), (4952, 2), (4957, 1), (4959, 2), (4968, 6), (4982, 1), (5033, 1)]
+UNREVIEWED [4801, 4910, 4965, 4971, 4973, 4974, 4977] verdict only after the merge: []
+NEWEST-BLOCKED [4801, 4809, 4912, 4959, 4965, 4974]
+RESULT nonexempt=174 count
+RESULT unreviewed=7 count
+RESULT partial=13 count
+RESULT newest_blocked=6 count
+RESULT verdict_rows=1326 count
