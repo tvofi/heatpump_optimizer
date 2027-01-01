@@ -1,0 +1,148 @@
+SEAM attr-plausibility custom_components/heatpump_optimizer/assistant_flow.py::ai_task_entity_ids FLAG 75
+SEAM attr-plausibility custom_components/heatpump_optimizer/coordinator.py::_fabricated_forecast ok 2288
+SEAM attr-plausibility custom_components/heatpump_optimizer/freq_control.py::resolve_reading FLAG 178
+SEAM attr-plausibility custom_components/heatpump_optimizer/inputs.py::_own_range FLAG 664
+SEAM attr-plausibility custom_components/heatpump_optimizer/inputs.py::number_reading FLAG 885
+SEAM attr-plausibility custom_components/heatpump_optimizer/inputs.py::read_room ok 1498
+SEAM attr-plausibility custom_components/heatpump_optimizer/inputs.py::setpoint_and_unit FLAG 559
+SEAM attr-plausibility custom_components/heatpump_optimizer/inputs.py::setpoint_step FLAG 683
+SEAM bool-int custom_components/heatpump_optimizer/arbiter_record.py::writable ok 341
+SEAM bool-int custom_components/heatpump_optimizer/assistant.py::_check_scalar ok 620
+SEAM bool-int custom_components/heatpump_optimizer/dhw_approach.py::_tally ok 120
+SEAM bool-int custom_components/heatpump_optimizer/draw_range.py::_cell FLAG 222
+SEAM bool-int custom_components/heatpump_optimizer/duty_switch.py::_tally FLAG 296
+SEAM bool-int custom_components/heatpump_optimizer/emitter_learning.py::_parse_zone_payload ok 592
+SEAM bool-int custom_components/heatpump_optimizer/issued_forecasts.py::_is_real_int ok 66
+SEAM bool-int custom_components/heatpump_optimizer/notifier.py::_manual FLAG 185
+SEAM bool-int custom_components/heatpump_optimizer/store.py::_bound_epoch ok 238
+SEAM bool-int custom_components/heatpump_optimizer/store.py::_poisoned ok 115
+SEAM bool-number custom_components/heatpump_optimizer/arbiter_record.py::writable ok 342
+SEAM bool-number custom_components/heatpump_optimizer/assistant.py::_brief_config_block ok 682
+SEAM bool-number custom_components/heatpump_optimizer/assistant.py::_check_scalar ok 624
+SEAM bool-number custom_components/heatpump_optimizer/assistant.py::_number_widget_spec FLAG 192
+SEAM bool-number custom_components/heatpump_optimizer/boost.py::_restore_settle FLAG 856
+SEAM bool-number custom_components/heatpump_optimizer/boost.py::_restored_length FLAG 840
+SEAM bool-number custom_components/heatpump_optimizer/comfort_learning.py::ComfortLearner.from_dict FLAG 290
+SEAM bool-number custom_components/heatpump_optimizer/comfort_learning.py::_readable_row FLAG 319
+SEAM bool-number custom_components/heatpump_optimizer/const.py::typed_number ok 1658
+SEAM bool-number custom_components/heatpump_optimizer/coordinator.py::HeatPumpOptimizerCoordinator._async_load_energy_totals FLAG 5838
+SEAM bool-number custom_components/heatpump_optimizer/coordinator.py::HeatPumpOptimizerCoordinator._async_load_ledger FLAG 5759
+SEAM bool-number custom_components/heatpump_optimizer/coordinator.py::_with_sensor_advisor FLAG 1563
+SEAM bool-number custom_components/heatpump_optimizer/coordinator.py::plan_stale_limit_minutes ok 686
+SEAM bool-number custom_components/heatpump_optimizer/debugger.py::_arbiter_cell FLAG 330
+SEAM bool-number custom_components/heatpump_optimizer/defrost.py::DefrostWindow._elapsed ok 726
+SEAM bool-number custom_components/heatpump_optimizer/dhw_approach.py::_sample ok 124
+SEAM bool-number custom_components/heatpump_optimizer/dhw_draws.py::DrawStats.from_dict FLAG 150
+SEAM bool-number custom_components/heatpump_optimizer/diagnostics.py::_inputs_at.aged FLAG 269
+SEAM bool-number custom_components/heatpump_optimizer/diagnostics.py::_over_age FLAG 197
+SEAM bool-number custom_components/heatpump_optimizer/draw_range.py::_stored_idle ok 825
+SEAM bool-number custom_components/heatpump_optimizer/duty_switch.py::_stored_number ok 291
+SEAM bool-number custom_components/heatpump_optimizer/emitter_learning.py::_finite_real ok 559
+SEAM bool-number custom_components/heatpump_optimizer/flow_lift.py::_stored_window ok 154
+SEAM bool-number custom_components/heatpump_optimizer/issued_forecasts.py::_is_nonneg_finite ok 70
+SEAM bool-number custom_components/heatpump_optimizer/learner_progress.py::_snapshot_count ok 120
+SEAM bool-number custom_components/heatpump_optimizer/notifier.py::_comfort FLAG 136
+SEAM bool-number custom_components/heatpump_optimizer/pump_arbiter.py::_flow_command FLAG 713
+SEAM bool-number custom_components/heatpump_optimizer/replay_doc.py::_collect_strings ok 533
+SEAM bool-number custom_components/heatpump_optimizer/replay_doc.py::_number FLAG 385
+SEAM bool-number custom_components/heatpump_optimizer/replay_doc.py::_pv_value FLAG 126
+SEAM bool-number custom_components/heatpump_optimizer/replay_doc.py::_scan_leaf ok 837
+SEAM bool-number custom_components/heatpump_optimizer/replay_doc.py::clean_value ok 356
+SEAM bool-number custom_components/heatpump_optimizer/replay_doc.py::json_decimal_places ok 312
+SEAM bool-number custom_components/heatpump_optimizer/replay_doc.py::numeric ok 302
+SEAM bool-number custom_components/heatpump_optimizer/store.py::_bound_epoch ok 231
+SEAM bool-number custom_components/heatpump_optimizer/store_schema.py::_number ok 90
+SEAM bool-number custom_components/heatpump_optimizer/tariff.py::_stored_peaks FLAG 549
+SEAM bool-number custom_components/heatpump_optimizer/topology.py::rank_sensor_advisor FLAG 1654
+SEAM bool-number custom_components/heatpump_optimizer/zone_answers.py::_suggested_figures ok 220
+SEAM dyn-timedelta custom_components/heatpump_optimizer/boost.py::_restore_settle FLAG 856
+SEAM dyn-timedelta custom_components/heatpump_optimizer/boost.py::_restored_length FLAG 841
+SEAM dyn-timedelta custom_components/heatpump_optimizer/services.py::_boost_minutes FLAG 658
+SEAM feed-instant custom_components/heatpump_optimizer/binary_sensor.py::MoldFloorBreachBinarySensor._plan_outdoor_now ok 207
+SEAM feed-instant custom_components/heatpump_optimizer/drift.py::stored_instant ok 175
+SEAM feed-instant custom_components/heatpump_optimizer/duty_switch.py::Direction.from_row ok 281
+SEAM feed-instant custom_components/heatpump_optimizer/price_model.py::_entries_by_day FLAG 621
+SEAM feed-instant custom_components/heatpump_optimizer/price_model.py::_noon FLAG 522
+SEAM feed-instant custom_components/heatpump_optimizer/price_model.py::_raw_start FLAG 895
+SEAM feed-instant custom_components/heatpump_optimizer/price_model.py::is_iso_day FLAG 510
+SEAM feed-instant custom_components/heatpump_optimizer/replay_doc.py::_pv_time FLAG 114
+SEAM feed-instant custom_components/heatpump_optimizer/services.py::handle_apply_manual_plan FLAG 1328
+SEAM json-envelope custom_components/heatpump_optimizer/assistant.py::_parse_json_envelope ok 513
+SEAM json-envelope custom_components/heatpump_optimizer/coordinator.py::_parse_ecl110_state FLAG 418
+SEAM json-envelope custom_components/heatpump_optimizer/debugger.py::_parsed ok 264
+SEAM json-envelope custom_components/heatpump_optimizer/debugger.py::_read_stores ok 254
+SEAM json-envelope custom_components/heatpump_optimizer/services.py::<module> FLAG 425
+SEAM overflow-float custom_components/heatpump_optimizer/accuracy.py::AccuracyTracker.from_dict ok 533
+SEAM overflow-float custom_components/heatpump_optimizer/accuracy.py::MeasuredCop._stored_measurement ok 1550
+SEAM overflow-float custom_components/heatpump_optimizer/accuracy.py::_stored_promise ok 663
+SEAM overflow-float custom_components/heatpump_optimizer/boost.py::_due_inside_horizon FLAG 1126
+SEAM overflow-float custom_components/heatpump_optimizer/comfort_learning.py::ComfortLearner.from_dict ok 302
+SEAM overflow-float custom_components/heatpump_optimizer/config_flow.py::_widen_to_fit FLAG 783
+SEAM overflow-float custom_components/heatpump_optimizer/const.py::finite_float ok 1650
+SEAM overflow-float custom_components/heatpump_optimizer/coordinator.py::HeatPumpOptimizerCoordinator._solar_location FLAG 4676
+SEAM overflow-float custom_components/heatpump_optimizer/coordinator.py::_plausible_forecast_rows ok 2222
+SEAM overflow-float custom_components/heatpump_optimizer/cop_law.py::_row_values FLAG 103
+SEAM overflow-float custom_components/heatpump_optimizer/curve_learning.py::CurveLearner.from_dict ok 192
+SEAM overflow-float custom_components/heatpump_optimizer/debugger.py::trace_cell FLAG 310
+SEAM overflow-float custom_components/heatpump_optimizer/dhw_draws.py::DrawStats.from_dict ok 159
+SEAM overflow-float custom_components/heatpump_optimizer/dhw_learning.py::DhwProfileLearner.apply_payload FLAG 582
+SEAM overflow-float custom_components/heatpump_optimizer/dhw_learning.py::StandbyCooling.load ok 281
+SEAM overflow-float custom_components/heatpump_optimizer/dhw_planner.py::DhwPlanner._dhw_window_floors FLAG 866
+SEAM overflow-float custom_components/heatpump_optimizer/diagnosis.py::attribute FLAG 104
+SEAM overflow-float custom_components/heatpump_optimizer/draw_range.py::DrawRange.from_dict ok 744
+SEAM overflow-float custom_components/heatpump_optimizer/draw_range.py::_command_cells ok 867
+SEAM overflow-float custom_components/heatpump_optimizer/draw_range.py::_stored_ceiling ok 837
+SEAM overflow-float custom_components/heatpump_optimizer/draw_range.py::_stored_sweep ok 349
+SEAM overflow-float custom_components/heatpump_optimizer/drift.py::Cusum.load ok 417
+SEAM overflow-float custom_components/heatpump_optimizer/driving_grade.py::stored_book.record ok 93
+SEAM overflow-float custom_components/heatpump_optimizer/duty_legs.py::priced_pair FLAG 297
+SEAM overflow-float custom_components/heatpump_optimizer/emitter_learning.py::seed_scales_from_evidence FLAG 284
+SEAM overflow-float custom_components/heatpump_optimizer/fabric_learning.py::restored_gains_profile ok 450
+SEAM overflow-float custom_components/heatpump_optimizer/fault_log.py::flag_text FLAG 162
+SEAM overflow-float custom_components/heatpump_optimizer/flow_lift.py::FlowCurveBias.from_dict ok 481
+SEAM overflow-float custom_components/heatpump_optimizer/freq_control.py::FrequencyMap.from_dict ok 340
+SEAM overflow-float custom_components/heatpump_optimizer/grid_fee.py::_parse_rule FLAG 224
+SEAM overflow-float custom_components/heatpump_optimizer/grid_fee.py::peak_window_shown FLAG 128
+SEAM overflow-float custom_components/heatpump_optimizer/inputs.py::InputReader.read FLAG 1318
+SEAM overflow-float custom_components/heatpump_optimizer/price_model.py::_entries_by_day ok 622
+SEAM overflow-float custom_components/heatpump_optimizer/price_model.py::_stored_rows ok 126
+SEAM overflow-float custom_components/heatpump_optimizer/price_model.py::apply_price_adjustments ok 924
+SEAM overflow-float custom_components/heatpump_optimizer/pump_slots.py::observed ok 53
+SEAM overflow-float custom_components/heatpump_optimizer/replay_doc.py::json_decimal_places FLAG 316
+SEAM overflow-float custom_components/heatpump_optimizer/replay_doc.py::numeric ok 305
+SEAM overflow-float custom_components/heatpump_optimizer/replay_doc.py::text_ok FLAG 336
+SEAM overflow-float custom_components/heatpump_optimizer/scenario_offer.py::_finite_field FLAG 250
+SEAM overflow-float custom_components/heatpump_optimizer/store.py::_poisoned ok 112
+SEAM overflow-float custom_components/heatpump_optimizer/tariff.py::PeakTracker.from_dict ok 473
+SEAM overflow-float custom_components/heatpump_optimizer/thermal_learning.py::_refuses_non_finite.guarded ok 312
+SEAM overflow-float custom_components/heatpump_optimizer/thermal_learning.py::_stored_learner ok 242
+SEAM overflow-float custom_components/heatpump_optimizer/thermal_model.py::ThermalModel.internal_gains_at FLAG 3087
+SEAM overflow-float custom_components/heatpump_optimizer/thermal_model.py::ThermalParameters.clamp FLAG 304
+SEAM overflow-ts custom_components/heatpump_optimizer/fault_log.py::_iso FLAG 354
+SEAM overflow-ts custom_components/heatpump_optimizer/scenario_offer.py::_backfill_cutoffs FLAG 440
+SEAM overflow-ts custom_components/heatpump_optimizer/scenario_offer.py::_build_hourly_maps FLAG 590
+SEAM overflow-ts custom_components/heatpump_optimizer/scenario_offer.py::async_backfill_entry FLAG 637
+SEAM overflow-ts custom_components/heatpump_optimizer/scenario_savings.py::_collect_covered_hours FLAG 543
+SEAM overflow-ts custom_components/heatpump_optimizer/scenario_savings.py::prepare_open_month FLAG 286
+SEAM overflow-ts custom_components/heatpump_optimizer/sysid.py::_probe_waits FLAG 1422
+SEAM store-leaf custom_components/heatpump_optimizer/store.py::_poisoned ok 100
+SEAM window custom_components/heatpump_optimizer/grid_fee.py::fee_bound FLAG 87
+SEAM window custom_components/heatpump_optimizer/grid_fee.py::spec_problem FLAG 297
+SEAM window custom_components/heatpump_optimizer/inputs.py::plausible_c ok 299
+SEAM window custom_components/heatpump_optimizer/open_meteo.py::_parse_block ok 179
+RESULT num-flag seams=0 flagged=0
+RESULT bool-number seams=39 flagged=18
+RESULT bool-int seams=10 flagged=3
+RESULT dyn-timedelta seams=3 flagged=3
+RESULT opt-float seams=0 flagged=0
+RESULT window seams=4 flagged=2
+RESULT feed-instant seams=9 flagged=6
+RESULT store-leaf seams=1 flagged=0
+RESULT overflow-ts seams=7 flagged=7
+RESULT overflow-float seams=46 flagged=19
+RESULT json-envelope seams=5 flagged=2
+RESULT attr-plausibility seams=8 flagged=6
+RESULT judged_sites_listed=3 of 7
+RESULT judged_sites_flagged=1 of 7 (D1-s2-06)
+RESULT seams_total=132
+RESULT seams_flagged=66
