@@ -289,7 +289,7 @@ MUTANTS = [  # the rule, its text in seats.py (once), what stands there instead
     ("the order of comments", 'sorted(comments, key=lambda c: (c["created_at"], c["id"]))', "comments"),
     ("the prefix is no part of the id", '.removeprefix("session_")', ""),
     ("the hash is replaced, not added", "NAMED.sub('', base)", "base"),
-    ("HPO_SEAT_ID is an id", 'if not re.fullmatch(r"[0-9a-f]{8}", sid):', "if False:"),
+    ("HPO_SEAT_ID is an id", 'if len(sid) != 8 or not set(sid) <= set(string.hexdigits):', "if False:"),
     ("the session's id wins", 'if not sid and env.get("HPO_SEAT_ID"):', 'if env.get("HPO_SEAT_ID"):'),
     ("a commit with one hash is not older", "not sessions(c) and nameless(c)", "nameless(c)"),
     ("the tree decides what is older", " and not has_marker(c.sha)", ""),
@@ -447,9 +447,9 @@ def grade(repo):
     for rule, old, new in MUTANTS:
         rows.append((f"the rule `{rule}` stands once in seats.py", src.count(old), 1))
         rows.append((f"without `{rule}` a check turns wrong", caught(src, old, new, repo), True))
-    gate = (ROOT / "tools/pr/app_approve.sh").read_text()
-    rows.append(("the approver is app_approve.sh's", (re.findall(r'^VERDICT_AUTHORS="(.*)"$', gate, re.M),
-                 re.findall(r"^VERDICT_AUTHOR_ID=(\d+)", gate, re.M)), ([live.APPROVER[0]], [str(live.APPROVER[1])])))
+    import proof_watch                              # on the path since the verdicts above were read
+    rows.append(("the approver is app_approve.sh's", proof_watch.verdict_allowlist(ROOT / "tools/pr/app_approve.sh"),
+                 ({live.APPROVER[0]}, live.APPROVER[1])))
     rows += [(f"the spelling {line!r}", bool(BARE.search(line)), bool(hit)) for line, hit in SPELLINGS]
     found, unused = bare_names(tools())
     rows.append(("no tool gives a commit a seat's name without the hash", found, []))

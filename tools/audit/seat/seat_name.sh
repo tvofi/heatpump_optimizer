@@ -26,7 +26,7 @@ seat_name() {
     pid=$!; end=$((SECONDS + SEAT_NAME_S + 1))
     while kill -0 "$pid" 2>/dev/null; do
       if [ "$SECONDS" -ge "$end" ]; then why="seats.py gave no answer in $SEAT_NAME_S s"; kill -9 "$pid" 2>/dev/null || :; break; fi
-      sleep 0.05 || :
+      sleep 0.05 2>/dev/null || :
     done
     rc=0; wait "$pid" 2>/dev/null || rc=$?
     if [ -z "$why" ]; then

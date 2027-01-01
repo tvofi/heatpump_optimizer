@@ -35,6 +35,7 @@ import hashlib
 import http.client
 import os
 import re
+import string
 import subprocess
 import sys
 from pathlib import Path
@@ -58,7 +59,6 @@ BOTS = {
     ("dependabot[bot]", "49699333+dependabot[bot]@users.noreply.github.com"),
 }
 NAMED = re.compile(r" ([0-9a-f]{12})$")
-VERDICT = re.compile(r"Fix review: merge ([0-9a-f]{40})[ \t]*$", re.M)
 CARRIED = re.compile(r"^Carried from `?([0-9a-f]{40})\b", re.M)
 SEAT = re.compile(r"^Seat: ([0-9a-f]{12})( helper)?[ \t]*$", re.M)
 MERGED = re.compile(r"Merge pull request #(\d+) from ([^/\s]+)/")
@@ -93,7 +93,7 @@ def session_hash(env) -> str:
     sid = sid.removeprefix("cse_").removeprefix("session_")
     if not sid and env.get("HPO_SEAT_ID"):
         sid = env["HPO_SEAT_ID"][:8].lower()
-        if not re.fullmatch(r"[0-9a-f]{8}", sid):
+        if len(sid) != 8 or not set(sid) <= set(string.hexdigits):
             raise ValueError("HPO_SEAT_ID does not start with 8 hex digits: give the conversation's id")
     return hashlib.sha256(sid.encode()).hexdigest()[:12] if sid else ""
 
@@ -114,6 +114,16 @@ def nameless(c: Commit) -> bool:
     return any(who not in BOTS and not NAMED.search(who[0]) for who in (c.author, c.committer))
 
 
+def merge_head(part: str) -> "str | None":
+    """The commit a merge verdict's first line names, by the one reader of that line; None for any other line."""
+    seat_tools = str(ROOT / "tools/audit/seat")     # asked only here: `name` runs in copies without that file
+    if seat_tools not in sys.path:
+        sys.path.append(seat_tools)
+    import proof_watch
+    kind, sha = proof_watch.parse_verdict(part.split("\n", 1)[0].rstrip(" \t")) or ("", None)
+    return sha if kind == "merge" else None
+
+
 def read_verdicts(comments: "list[dict]") -> "list[Verdict]":
     """The approver's merge verdicts, oldest first, one entry per `Seat:` line and one for a verdict without any.
     As merge_train.py's posted_verdict does, a comment is a verdict by its first line; a second verdict
@@ -122,14 +132,13 @@ def read_verdicts(comments: "list[dict]") -> "list[Verdict]":
     for c in sorted(comments, key=lambda c: (c["created_at"], c["id"])):
         user = c.get("user") or {}
         parts = re.split(r"^(?=Fix review: )", (c.get("body") or "").replace("\r\n", "\n"), flags=re.M)
-        first = VERDICT.match(parts[1]) if len(parts) > 1 and not parts[0] else None
+        first = merge_head(parts[1]) if len(parts) > 1 and not parts[0] else None
         if (user.get("login"), user.get("id")) != APPROVER or not first:
             continue
         for part in parts[1:]:
-            head = VERDICT.match(part)
-            if head and head[1] == first[1]:
+            if merge_head(part) == first:
                 carried = CARRIED.search(part)
-                out += [Verdict(first[1], seat, bool(helper), carried and carried[1])
+                out += [Verdict(first, seat, bool(helper), carried and carried[1])
                         for seat, helper in SEAT.findall(part) or [(None, "")]]
     return out
 
