@@ -301,6 +301,10 @@ class BoostState:
             self._over(wish, wish.until or now)
         self._clear_spent(now)
 
+    def _end(self, kind: str, channel: str, now: datetime) -> None:
+        if (wish := self.book.take(kind, channel)) is not None:
+            self._over(wish, now)
+
     def _over(self, wish: wishes.Wish, end: datetime) -> None:
         """``wish`` is over at ``end``: a space one owes the learners its tail (#1935)."""
         if wish.kind == wishes.BLOCK:
@@ -329,11 +333,11 @@ class BoostState:
         kind, other = (wishes.BLOCK, wishes.BOOST) if block else (wishes.BOOST, wishes.BLOCK)
         # A boost pressed on a running one goes on: its first press stays the start of its heat.
         goes_on = active and not block and self.book.get(kind, channel) is not None
-        for one in (kind, other) if active else (kind,):
-            if not (one == kind and goes_on) and (old := self.book.take(one, channel)) is not None:
-                self._over(old, now)
+        if not goes_on:
+            self._end(kind, channel, now)
         if not active:
             return
+        self._end(other, channel, now)
         if channel == CHANNEL_SPACE and not goes_on:
             self._clear_spent(now)
             if not block:
@@ -542,6 +546,7 @@ def overlay(action: CurrentAction, held: BoostState, specs: BoostOverlay) -> Non
             action["mode"] = "hot_water"
     if held.wish(CHANNEL_SPACE) or held.wish(CHANNEL_DHW):  # one pump serves both: together they draw what it can
         action["power"] = min(action.get("power", 0.0), specs.max_power - action.get("dhw_power", 0.0))
+    _zero_unserved(action, *specs.no_duty)
     _zero_blocked(action, held, specs)
 
 
@@ -558,6 +563,20 @@ def unblocked(held: BoostState, duty: str | None, now: datetime) -> str | None:
     space = duty in (None, "space", "both") and not space_off
     dhw = duty in (None, "dhw", "both") and not dhw_off
     return "both" if space and dhw else "space" if space else "dhw" if dhw else "idle"
+
+
+def _zero_unserved(action: CurrentAction, no_space: bool, no_dhw: bool) -> None:
+    """Zero a duty the pump's own mode cannot serve, as the solver zeroes it.
+
+    ``heat_pump_on`` stays: the supply gate reads the same mode, and a pump left on in hot water makes its hot water.
+    """
+    if no_dhw:
+        action["dhw_power"], action["dhw_heating_active"] = 0.0, False
+        action["dhw_reason"] = REASON_PUMP_MODE
+    if no_space:
+        action["power"] = action["power_normalized"] = 0.0
+        action["space_reason"] = REASON_PUMP_MODE
+        action["mode"] = "hot_water" if action.get("dhw_heating_active") else "idle"
 
 
 def _zero_blocked(action: CurrentAction, held: BoostState, specs: BoostOverlay) -> None:
@@ -577,16 +596,6 @@ def _zero_blocked(action: CurrentAction, held: BoostState, specs: BoostOverlay) 
     writes it outside a boost, and ``record_setpoint_override`` measures a
     user's override against it.
     """
-    # A duty the pump's own mode cannot serve, as the solver zeroes it. ``heat_pump_on`` stays: the
-    # supply gate reads the same mode, and a pump left on in hot water makes its hot water.
-    no_space, no_dhw = specs.no_duty
-    if no_dhw:
-        action["dhw_power"], action["dhw_heating_active"] = 0.0, False
-        action["dhw_reason"] = REASON_PUMP_MODE
-    if no_space:
-        action["power"] = action["power_normalized"] = 0.0
-        action["space_reason"] = REASON_PUMP_MODE
-        action["mode"] = "hot_water" if action.get("dhw_heating_active") else "idle"
     if held.block_in_force(CHANNEL_SPACE):
         action["power"] = 0.0
         if "power_normalized" in action:
@@ -656,7 +665,7 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
     """What ``persist`` stores: an install that never boosted stores what it always did."""
     payload: dict[str, Any] = {}
     for wish in held.book.held.values():
-        record = payload[wish.target if wish.kind == wishes.BOOST else f"{wish.kind}_{wish.target}"] = wish.stored()
+        record = payload[wish.target if wish.kind == wishes.BOOST else f"{wish.kind}_{wish.target}"] = wish.as_record()
         if wish.length == _BOOST_WINDOW:  # the switch's two hours are not written
             record.pop("hours", None)
     if held.cool_off:

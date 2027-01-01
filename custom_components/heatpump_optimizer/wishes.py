@@ -30,7 +30,7 @@ class Wish:
             return None
         return timedelta(seconds=utc_elapsed_seconds(self.until, self.start))
 
-    def stored(self) -> dict[str, object]:
+    def as_record(self) -> dict[str, object]:
         """The wish as the store keeps it."""
         length = self.length
         return {**({} if self.until is None else {"until": self.until.isoformat()}),

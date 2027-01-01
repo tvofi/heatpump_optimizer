@@ -47,6 +47,9 @@ if TYPE_CHECKING:
     from .optimizer import OptimizationConfig
 
 from .const import (
+    MODE_AUTO,
+    MODE_BOOST,
+    MODE_COMFORT,
     CONF_AWAY_ENABLED,
     CONF_AWAY_PRESENCE_ENTITY,
     CONF_AWAY_RETURN_ENTITY,
@@ -323,6 +326,11 @@ def with_tank_recovery(state: AwayState, model: Any, thermal_state: Any, held: A
     return replace(state, dhw_recovery_active=left is not None and (
         (held.dhw_recovery_active and held.return_time == state.return_time)
         or left <= tank_recovery_hours(model, thermal_state) + RECOVERY_MARGIN_HOURS))
+
+
+def mode_in_force(mode: str, state: AwayState) -> str:
+    """The mode a cycle runs: an empty house in Comfort or Boost is planned as Auto plans it."""
+    return MODE_AUTO if state.active and mode in (MODE_COMFORT, MODE_BOOST) else mode
 
 
 def expire_override(
