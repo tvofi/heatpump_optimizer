@@ -6,7 +6,7 @@
 {"u": "dev/README.md#116662f8c9", "k": "claim", "cmd": "ls docs/architecture.md", "want": "architecture", "v": "unverifiable", "why": "architecture prose; no code decides; file exists"}
 {"u": "dev/README.md#5e8a1b7a1a", "k": "claim", "cmd": "ls dev/programme/HANDOVER.md", "want": "HANDOVER", "v": "unverifiable", "why": "handover content and volatile-state rule are prose; file exists"}
 {"u": "dev/README.md#1db470d0fa", "k": "claim", "cmd": "grep -n -F 'BUDGET_FILE =' tools/policy/policy_lint.mjs", "want": "dev/governance/config/policy_budgets.json", "v": "true", "why": ""}
-{"u": "dev/README.md#51ede4e013", "k": "claim", "cmd": "grep -n -F '--check' tools/policy/rules_sync.mjs; grep -n -F 'function uncoveredPolicyFiles' tools/policy/policy_lint.mjs", "want": "(?s)--check.*uncoveredPolicyFiles", "v": "true", "why": ""}
+{"u": "dev/README.md#51ede4e013", "k": "claim", "cmd": "grep -n -F -e '--check' tools/policy/rules_sync.mjs; grep -n -F 'function uncoveredPolicyFiles' tools/policy/policy_lint.mjs", "want": "(?s)--check.*uncoveredPolicyFiles", "v": "true", "why": ""}
 {"u": "dev/README.md#0b251d41c9", "k": "no-claim", "v": "-"}
 {"u": "dev/README.md#836001497d", "k": "claim", "cmd": "ls dev/governance/roles/orchestrator.md", "want": "orchestrator\\.md", "v": "unverifiable", "why": "process order is role-contract prose; no code decides"}
 {"u": "dev/README.md#567911eb00", "k": "claim", "cmd": "ls dev/governance/roles/orchestrator.md dev/governance/roles/designer.md dev/governance/roles/design-review.md", "want": "(?s)(?=.*orchestrator\\.md)(?=.*designer\\.md)(?=.*design-review\\.md)", "v": "true", "why": ""}
@@ -44,7 +44,7 @@
 {"u": "dev/README.md#4f17e44f2e", "k": "claim", "cmd": "grep -n -F 'python-version: [\"3.14\"]' .github/workflows/tests.yml; grep -n -F 'name: fast (' .github/workflows/tests.yml", "want": "(?s)244:.*220:.*name: fast \\(", "v": "true", "why": ""}
 {"u": "dev/README.md#d4b8534468", "k": "claim", "cmd": "echo truncated-figure", "want": "truncated-figure", "v": "unverifiable", "why": "figure line cut at 237 chars in the batch file; full graph not checkable from the row"}
 {"u": "dev/README.md#63d6fadae3", "k": "claim", "cmd": "grep -n -F 'needs:' .github/workflows/ci.yml | head -2", "want": "237:    needs: prelude", "v": "true", "why": ""}
-{"u": "dev/README.md#03d08719d2", "k": "claim", "cmd": "grep -n -e '\"kind\"' -e '\"pr\"' -e '\"base\"' -e '\"head\"' -e '\"workset\"' tools/ci/prelude.py | head -12", "want": "(?s)(?=.*\"kind\")(?=.*\"pr\")(?=.*\"base\")(?=.*\"head\")(?=.*\"workset\")", "v": "true", "why": ""}
+{"u": "dev/README.md#03d08719d2", "k": "claim", "cmd": "sed -n '676,678p' tools/ci/prelude.py", "want": "(?s)\"kind\": kind.*\"pr\": pr.*\"base\": base.*\"head\": ctx.*\"workset\"", "v": "true", "why": ""}
 {"u": "dev/README.md#c9f3eab08f", "k": "claim", "cmd": "grep -n -e '^  [a-z-]*:$' -e 'needs:' .github/workflows/ci.yml | head -40", "want": "(?s)186:  cancel-superseded:.*237:    needs: prelude.*407:  sweep-self:.*408:    needs: gate", "v": "true", "why": ""}
 {"u": "dev/README.md#852846693d", "k": "claim", "cmd": "echo owner-ruleset", "want": "owner-ruleset", "v": "unverifiable", "why": "ownership of the ruleset is a live GitHub and owner fact"}
 {"u": "dev/README.md#f93c069819", "k": "claim", "cmd": "grep -n -e 'rollback copy' -e 'six-key' tools/ci/ruleset_cutover.py | head -4", "want": "(?s)(?=.*six-key)(?=.*rollback copy)", "v": "true", "why": ""}
@@ -78,7 +78,7 @@
 {"u": "dev/README.md#65b9d606f9", "k": "claim", "cmd": "grep -n -F 'MACHINERY_VERBS = (' tests/doc_claims.py", "want": "3786:MACHINERY_VERBS", "v": "unverifiable", "why": "runs and writes verbs confirmed (doc_claims.py:3786); the 'no arrow means is read by' convention is not in code"}
 {"u": "dev/README.md#e5e3a8689e", "k": "claim", "cmd": "grep -n -e 'names one script' -e 'not the script the actor' tests/doc_claims.py", "want": "(?s)names one script.*not the script the actor", "v": "true", "why": ""}
 {"u": "dev/README.md#1899c03352", "k": "claim", "cmd": "echo truncated-figure", "want": "truncated-figure", "v": "unverifiable", "why": "mermaid figure cut at 237 chars in the batch file; not checkable from the row"}
-{"u": "dev/README.md#5db217209e", "k": "claim", "cmd": "grep -n -F 'drawn, and no row cites' tests/doc_claims.py", "want": "54:.*no row cites", "v": "true", "why": ""}
+{"u": "dev/README.md#5db217209e", "k": "claim", "cmd": "grep -n -F 'drawn, and no row cites' tests/doc_claims.py", "want": "3839:.*no row cites", "v": "true", "why": ""}
 {"u": "dev/README.md#870386c18e", "k": "claim", "cmd": "grep -n -e 'starts at a store' -e 'names one script' -e 'not one labelled arrow' tests/doc_claims.py", "want": "(?s)names one script.*starts at a store", "v": "true", "why": ""}
 {"u": "dev/README.md#018c98e837", "k": "no-claim", "v": "-"}
 {"u": "dev/README.md#c3948efdfe", "k": "claim", "cmd": "grep -n -F 'Render the cloud-runner trigger payload' tools/audit/seat/cloud_dispatch.py", "want": "Render the cloud-runner", "v": "unverifiable", "why": "quoted line is a docstring or comment; no orchestrator call site for cloud_dispatch.py located in code"}

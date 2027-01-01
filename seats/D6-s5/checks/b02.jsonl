@@ -1,0 +1,101 @@
+{"u": "CLAUDE.md#5f456b12cd", "k": "claim", "cmd": "ls tests/golden/claimed_drift.txt", "want": "claimed_drift\\.txt", "v": "unverifiable", "why": "Cross-BLAS float reproducibility is a runtime numeric fact; no tree code decides it. Norm half is policy."}
+{"u": "CLAUDE.md#62ce03b70d", "k": "claim", "cmd": "grep -n -F 'CLAIMED AND MAY-DRIFT' tests/env_drift.py; grep -n -F 'if declared == version' tests/env_drift.py; grep -n -F 'claims-for:' tests/golden/claimed_drift.txt tests/golden/card_claimed_drift.txt", "want": "CLAIMED AND MAY-DRIFT.*if declared == version.*claims-for: 12\\.0\\.0.*claims-for: 12\\.0\\.0", "v": "true", "why": ""}
+{"u": "CLAUDE.md#be6d74060b", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#1cd0c476d9", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#3ccba0234c", "k": "claim", "cmd": "grep -n -E 'VERSION_FILE[.]([a-z_]+)[(]nxt' tools/release/stamp.py", "want": "VERSION_FILE\\.write_text\\(nxt", "v": "true", "why": ""}
+{"u": "CLAUDE.md#b3feba1489", "k": "claim", "cmd": "grep -n -F 'but not mentioned in the v' tools/release/stamp.py", "want": "return f\"merged since \\{last_tag\\} but not mentioned in the v", "v": "true", "why": ""}
+{"u": "CLAUDE.md#0ffff50463", "k": "claim", "cmd": "grep -n -F 'INERT = (' tests/closure.py; grep -n -F 'these force the FULL suite when touched' tests/entities.py", "want": "INERT = \\(.*these force the FULL suite when touched", "v": "true", "why": ""}
+{"u": "CLAUDE.md#14f6ffec34", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#db3dc6f92f", "k": "claim", "cmd": "grep -n -E 'MINT_ID:-hpo-author' tools/pr/app_mint.sh; grep -n -E '^\\s*mint_identity$' tools/pr/app_push.sh", "want": "MINT_ID:-hpo-author.*\\n\\d+:\\s+mint_identity", "v": "true", "why": ""}
+{"u": "CLAUDE.md#9c7bac5390", "k": "claim", "cmd": "grep -n -m1 -F '@tvofi' .github/CODEOWNERS", "want": "@tvofi", "v": "unverifiable", "why": "hpo-approver verdict and non-code-owned approval are App runtime behaviour; tools/pr/app_approve.sh names hpo-approver only in comments (lines 3,28). @tvofi code-owner half is true (CODEOWNERS:37)."}
+{"u": "CLAUDE.md#64588d01e6", "k": "claim", "cmd": "ls tools/pr/approve_held_runs.sh", "want": "approve_held_runs\\.sh", "v": "unverifiable", "why": "approve_held_runs.sh has no hpo-runs identity in code; only cancel_superseded.py:13 comment names hpo-runs. Approval is GitHub/App runtime."}
+{"u": "CLAUDE.md#541f4e9aa8", "k": "claim", "cmd": "grep -n -F 'ci: record nightly kills' .github/workflows/nightly.yml; grep -n -F 'hpo-ledger[bot]' .github/workflows/nightly.yml; grep -n -F 'add_argument(\"--push-key\"' tools/release/stamp.py", "want": "record nightly kills.*hpo-ledger\\[bot\\].*push-key", "v": "true", "why": ""}
+{"u": "CLAUDE.md#3465461125", "k": "claim", "cmd": "ls .github/workflows/dependabot-automerge.yml", "want": "dependabot-automerge\\.yml", "v": "unverifiable", "why": "Auto-merge is GitHub ruleset runtime. Dependabot file exists; no tree code shows a lockfile or table PR class auto-merging via hpo-approver + gate."}
+{"u": "CLAUDE.md#f6c8d647ff", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#5fa13374d1", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#f585b1d1a8", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#c70a5384ef", "k": "claim", "cmd": "grep -n -F 'main-protect-checks' tools/policy/fixtures/required-contexts.json", "want": "main-protect-checks", "v": "unverifiable", "why": "Approval requirement is GitHub ruleset state (0009 step 6 not in tree code). required-contexts.json:111 require_code_owner_review is a recorded fixture; ruleset membership not shown."}
+{"u": "CLAUDE.md#ad80eda855", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#8e004cedba", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#fb9fd4678f", "k": "claim", "cmd": "grep -n -E 'orphan under|process\\.exit\\(drift' tools/policy/rules_sync.mjs", "want": "orphan under.*process\\.exit\\(drift", "v": "true", "why": ""}
+{"u": "CLAUDE.md#136a33d810", "k": "claim", "cmd": "ls AGENTS.md", "want": "AGENTS\\.md", "v": "unverifiable", "why": "Which harness auto-loads AGENTS.md is harness runtime behaviour; AGENTS.md:3 only states the intent."}
+{"u": "CLAUDE.md#58be743d0f", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#2df22548cc", "k": "claim", "cmd": "grep -n -F \"'error', 'metric'\" tools/policy/brief_lint.mjs; grep -n -F 'checkCounts(' tools/policy/brief_lint.mjs", "want": "'error', 'metric'.*checkCounts\\(", "v": "true", "why": ""}
+{"u": "CLAUDE.md#0e39da53fe", "k": "claim", "cmd": "grep -n -E '^  (closures|claims|mutation)-autofix:' .github/workflows/tests.yml", "want": "closures-autofix.*claims-autofix.*mutation-autofix", "v": "true", "why": ""}
+{"u": "CLAUDE.md#5ceef99a07", "k": "claim", "cmd": "grep -n -F 'MERGE_DRIVER_NAME = \"claimnotes\"' tests/env_drift.py", "want": "MERGE_DRIVER_NAME = \"claimnotes\"", "v": "unverifiable", "why": "The DIRTY-does-not-go-red half has no deciding code: merge_main_bot.py:12 is docstring, prepr.sh:2095 a comment. Byte-identical half is not shown."}
+{"u": "CLAUDE.md#010ffffdd4", "k": "claim", "cmd": "grep -n -E '^def readback' tools/pr/gh_comment.py", "want": "def readback\\(repo", "v": "true", "why": ""}
+{"u": "CLAUDE.md#f51f03aa23", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#d3ba123347", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#eb5d9c005b", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#91384c6ef1", "k": "claim", "cmd": "grep -n 'uname' tests/derive_closures.sh", "want": "107:if \\[ .\\$CASES. -eq 1 \\]", "v": "false", "why": "tests/derive_closures.sh:107 Linux guard applies only when CASES=1 (--cases); the full arm (no --cases) has no uname guard (only uname in file)."}
+{"u": "CLAUDE.md#190dd2cdf4", "k": "claim", "cmd": "ls tests/gate_lock.py", "want": "gate_lock\\.py", "v": "unverifiable", "why": "Lease semantics of gate-scoping.md are policy prose; tests/gate_lock.py:2-7 docstring only. Not proven by code."}
+{"u": "CLAUDE.md#d11d57fcd6", "k": "claim", "cmd": "ls dev/governance/rules/ratchet-budgets.md", "want": "ratchet-budgets\\.md", "v": "unverifiable", "why": "'three one-sided caps' is a count in policy prose; no tree code fixes the number of caps."}
+{"u": "CLAUDE.md#c47f14ded4", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#244d71b73f", "k": "claim", "cmd": "ls .claude/skills/steward/SKILL.md", "want": "SKILL\\.md", "v": "unverifiable", "why": "Steward skill content is prose policy; no code decides its read-before-acting rule."}
+{"u": "CLAUDE.md#1bada571cd", "k": "claim", "cmd": "ls .claude/workflows/web-fragments.md", "want": "web-fragments\\.md", "v": "unverifiable", "why": "'Only file allowed to name gh' exclusivity is not shown by a located check; policy_lint.mjs:114-122 consults the table as an allowlist only."}
+{"u": "CLAUDE.md#a6d7dcd665", "k": "claim", "cmd": "grep -n -E 'REQUIRED_H2 = ' tools/policy/policy_lint.mjs; grep -n '^## ' .github/PULL_REQUEST_TEMPLATE.md", "want": "REQUIRED_H2 = \\['Head'.*'Friction'\\].*6:## Head", "v": "true", "why": ""}
+{"u": "CLAUDE.md#20e800f61a", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#76d974f817", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#4228be92dc", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#d7461578b5", "k": "claim", "cmd": "ls dev/governance/roles/orchestrator.md", "want": "orchestrator\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#2f1a4f34fe", "k": "claim", "cmd": "ls dev/governance/roles/fixer.md", "want": "fixer\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#d9001a67a9", "k": "claim", "cmd": "ls dev/governance/roles/fix-review.md", "want": "fix-review\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#ab65205563", "k": "claim", "cmd": "ls dev/governance/roles/designer.md", "want": "designer\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#2af8d6f176", "k": "claim", "cmd": "ls dev/governance/roles/design-review.md", "want": "design-review\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#288368cbce", "k": "claim", "cmd": "ls dev/governance/roles/architect-planner.md", "want": "architect-planner\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#f01a6eec44", "k": "claim", "cmd": "ls dev/governance/roles/plan-review.md", "want": "plan-review\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#101738a6a3", "k": "claim", "cmd": "ls dev/governance/roles/proposal-triage.md", "want": "proposal-triage\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#c1e9507493", "k": "claim", "cmd": "ls dev/governance/roles/standing.md", "want": "standing\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#de9d15174d", "k": "claim", "cmd": "ls dev/governance/roles/standing-merge.md", "want": "standing-merge\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#e09aacd18b", "k": "claim", "cmd": "ls dev/governance/roles/standing-dispatch.md", "want": "standing-dispatch\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#9708e231a3", "k": "claim", "cmd": "ls dev/governance/roles/standing-tick.md dev/governance/roles/standing-roster.md", "want": "standing-tick\\.md.*standing-roster\\.md", "v": "unverifiable", "why": "'Retired into beat rows' is a status claim; no tree code decides it."}
+{"u": "CLAUDE.md#315ea0944e", "k": "claim", "cmd": "ls dev/governance/roles/root-cause.md", "want": "root-cause\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#ab0eb070d9", "k": "claim", "cmd": "ls dev/governance/roles/evaluator.md", "want": "evaluator\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#cdcc152433", "k": "claim", "cmd": "ls dev/governance/roles/judge.md", "want": "judge\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#1f6c12c2b4", "k": "claim", "cmd": "ls dev/governance/roles/verifier.md", "want": "verifier\\.md", "v": "unverifiable", "why": "Role duties are contract prose; no code in tree decides seat behaviour."}
+{"u": "CLAUDE.md#7817beaf99", "k": "claim", "cmd": "ls dev/governance/roles/COMMON.md", "want": "COMMON\\.md", "v": "unverifiable", "why": "Finder contract content is prose; no code decides its scope."}
+{"u": "CLAUDE.md#57e95dbae1", "k": "claim", "cmd": "find . -path ./dev/audit/rounds -prune -o -name COMMON.md -print | wc -l; find . -path ./dev/audit/rounds -prune -o -name 'SEAT-BLOCK*' -print | wc -l", "want": "\\b1\\s+0\\b", "v": "true", "why": ""}
+{"u": "CLAUDE.md#75ca6a2b45", "k": "claim", "cmd": "ls dev/governance/dimensions", "want": "D17\\.md", "v": "unverifiable", "why": "One brief per dimension holds (D0-D17, DX0 present). 'Owner's own words' is not decidable by code."}
+{"u": "CLAUDE.md#887eda0916", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#337e97c94e", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#77330442e2", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#7ef80514ff", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#0732b46866", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#60dbd7759b", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#b78f01db80", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#d6a7df15a6", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#938534e782", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#96b3cc196c", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#961c88f3a2", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#e049efbdd7", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#7e58494f8a", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#a282f0af95", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#3a5eaaa54a", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#78eac362b4", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#9cff9b02e8", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#8b645f37c4", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#72bc26177c", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#71191a0e6f", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#9cb686f599", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#b5e26f22c4", "k": "claim", "cmd": "grep -n -E '\"D(4|5|9|10)\": \"dev/governance/dimensions/criteria/' dev/audit/config/objective.json; grep -n -F '0015-the-architects' dev/audit/config/objective.json", "want": "D4\".*D5\".*D9\".*D10\".*0015-the-architects", "v": "true", "why": ""}
+{"u": "CLAUDE.md#5bdcda6659", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#d661265aeb", "k": "claim", "cmd": "ls tools/audit/seat/INSTRUMENTS.md", "want": "INSTRUMENTS\\.md", "v": "unverifiable", "why": "dev/audit/rounds/round9 not readable under HELPER rules; round9 half undecidable."}
+{"u": "CLAUDE.md#5595fd9896", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#01a3ea211a", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#c9c2cb2f88", "k": "claim", "cmd": "ls tests/README.md", "want": "tests/README\\.md", "v": "unverifiable", "why": "Doc self-description; no code decides what the README pins."}
+{"u": "CLAUDE.md#b8dbcf0c97", "k": "claim", "cmd": "ls dev/programme/RULINGS.md", "want": "RULINGS\\.md", "v": "unverifiable", "why": "Doc self-description; owner rulings are not decided by code."}
+{"u": "CLAUDE.md#4f912d1b6c", "k": "claim", "cmd": "ls dev/audit/README.md", "want": "dev/audit/README\\.md", "v": "unverifiable", "why": "Doc self-description of round procedure; no code decides it."}
+{"u": "CLAUDE.md#07d8327d6c", "k": "claim", "cmd": "grep -n -E 'HANDOVER_DIRS = ' tests/closure.py; grep -n -E '_handovers = sorted' tests/entities.py", "want": "HANDOVER_DIRS = .*docs/.*_handovers = sorted", "v": "true", "why": ""}
+{"u": "CLAUDE.md#02f9c8240e", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#9002666eb1", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#6d7b9f25bc", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#ac7cde8747", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#2deeac9f64", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#9205920223", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#0aef1c5efe", "k": "claim", "cmd": "grep -n -E '^## 8[.] ' dev/governance/roles/orchestrator.md", "want": "167:## 8", "v": "unverifiable", "why": "Cross-document restatement; only the two documents decide it and neither is code. Not proof under HELPER rules."}
+{"u": "CLAUDE.md#633264848d", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#2541df68f1", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#f8e86a1b64", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#54d7bf0060", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#7507148090", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#026801a1fe", "k": "no-claim", "v": "-"}
