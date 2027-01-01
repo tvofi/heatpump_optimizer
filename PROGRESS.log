@@ -1,3 +1,4 @@
 1798779810 INIT r13-verify-D11-1
 1798779957 HB load 2.06
 1798779957 HB alive
+1798780132 HB REPLY verify-D11-1: D11-s2-01, -02 (and the --api cache of -04, -05) can only be re-run from GitHub records (fetch_prs.py, rule-suites via gh api, read-only GETs). My task says do not read GitHub. May I fetch exactly the inputs those harness headers name for the window 2026-12-21..31, without reading round 13 issues or verdict records? Working on the other findings meanwhile.
