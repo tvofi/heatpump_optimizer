@@ -1,0 +1,8 @@
+   log_latch.py 91 _configured(entry)
+   optimizer.py 5893 simulate_step house=
+   room_source.py 454 _integrate_flag_stored(spec, prev.stored_kwh, firing_since, prev.last_at, now, dt_h)
+   setup_check.py 283 _median(e, 'tank_level', ('hot_water',), e.c['hot_water'] - e.hot_water_min_c, e.tank_kept, lambda m: m < -TAN
+   setup_check.py 274 _median(e, 'loop_level', roles, over, calm, lambda m: m > SLAB_SEED_MAX_ABOVE_ROOM_K)
+   setup_check.py 158 _median(e, 'order', roles, e.c[warm] - e.c[cool], mask, lambda m: m < -SENSORS_DIFFER_K)
+   sysid.py 345 simulate_step house=
+   sysid.py 341 simulate_step house=

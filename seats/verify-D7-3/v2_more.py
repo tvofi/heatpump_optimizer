@@ -49,7 +49,7 @@ if mode == "calls":
                 if f in ("simulate_step", "direct_limits") and any(k.arg == "house" for k in n.keywords): print("  ", p.name, n.lineno, f, "house=")
                 if f in ("_integrate_flag_stored", "_median", "_configured"): print("  ", p.name, n.lineno, ast.unparse(n)[:110])
     import golden as G, collections
-    Z = importlib.import_module("custom_components.heatpump_optimizer.zone_physics"); real = Z._PreparedPlant.direct_limits; C = collections.Counter()
+    Z = [m for k, m in sys.modules.items() if k.endswith("zone_physics")]; assert len(Z) == 1, Z; Z = Z[0]; real = Z._PreparedPlant.direct_limits; C = collections.Counter()
     def spy(self, *a, **k):
         C[sys._getframe(1).f_code.co_name] += 1; return real(self, *a, **k)
     Z._PreparedPlant.direct_limits = spy; names = [n for n in G.SCENARIOS if any(w in n for w in ("valve", "zone", "buffer", "mix"))][:6]
@@ -57,7 +57,7 @@ if mode == "calls":
     print("RESULT direct_limits calls by caller over", names, dict(C))
 if mode == "warm":
     import golden as G, numpy as np, json
-    O = importlib.import_module("custom_components.heatpump_optimizer.optimizer").HeatPumpOptimizer
+    O = [m for k, m in sys.modules.items() if k.endswith("optimizer.optimizer")]; assert len(O) == 1, O; O = O[0].HeatPumpOptimizer  # the module golden itself loaded
     opt, shape = O.optimize, O._anticipatory_weights; got, used = [], [0]
     def o2(self, *a, **k):
         r = opt(self, *a, **k); got.append(float(r.objective_value)); return r
