@@ -1,0 +1,5 @@
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -12988 +12988 @@
+-      for (const s of visible) {
++      for (const s of [...visible].reverse()) {
