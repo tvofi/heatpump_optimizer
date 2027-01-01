@@ -182,6 +182,7 @@ def _sizing_model(
     gains: float,
     slab_thermal_mass: float | None = None,
     slab_heat_transfer: float | None = None,
+    like: ThermalParameters | None = None,
 ) -> ThermalModel:
     """Single-zone plant whose UA / room mass / gains match the sizer inputs.
 
@@ -194,7 +195,9 @@ def _sizing_model(
     light end (#943). The identified UA remains a room-only lumped figure;
     the sizer does not pretend otherwise. A pair of 0 is a house without a
     slab (:func:`declared_slab`): its heat goes into the room's air.
+    ``like`` is the house whose wind and rain sensitivity the plant takes.
     """
+    sensitivity = like or ThermalParameters()
     if slab_thermal_mass is None:
         slab_thermal_mass = DEFAULT_SLAB_THERMAL_MASS
     if slab_heat_transfer is None:
@@ -209,6 +212,8 @@ def _sizing_model(
             slab_heat_transfer=slab_heat_transfer,
             two_zone_enabled=False,
             lower_floor_emitter=None if slab_thermal_mass else EMITTER_RADIATORS,
+            wind_sensitivity=sensitivity.wind_sensitivity,
+            rain_heat_loss_multiplier=sensitivity.rain_heat_loss_multiplier,
         )
     )
 
@@ -224,13 +229,15 @@ def _zone_heat_loss(plant: ThermalParameters) -> float:
     return float(plant.upper_floor_heat_loss + plant.lower_floor_heat_loss)
 
 
-def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> tuple[ThermalState, float]:
+def _held_equilibrium(
+    model: ThermalModel, observed: float, outdoor: float, weather: tuple[float, float] = (0.0, 0.0),
+) -> tuple[ThermalState, float]:
     """The candidate's steady state and hold heat power (kW), sensor at ``observed``.
 
     The house held its temperature before the experiment, so the hidden stores
     start where the candidate's own heat balance puts them (:func:`_held_groups`).
     """
-    return _held_groups(model, observed, outdoor)
+    return _held_groups(model, observed, outdoor, weather)
 
 
 def _held_linear_terms(
@@ -247,7 +254,9 @@ def _held_linear_terms(
     return base_bal, zones.emitter_share, zones.emitter_share
 
 
-def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[ThermalState, float]:
+def _held_groups(
+    model: ThermalModel, observed: float, outdoor: float, weather: tuple[float, float] = (0.0, 0.0),
+) -> tuple[ThermalState, float]:
     """:func:`_held_equilibrium` over ``params.zones``, the first zone's thermometer at ``observed``.
 
     A slab passes on what its emitter gives it, so each zone's air takes
@@ -255,7 +264,7 @@ def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[
     air is then linear in one figure, ``Q`` or the tank, which ``observed`` fixes.
     """
     p, zones = model.params, zone_arrays(model.params.zones)
-    loss = zone_loss(model, [0.0], [0.0])[0]
+    loss = zone_loss(model, [weather[0]], [weather[1]])[0]
     free = loss * outdoor + p.internal_gains * zones.area_share
     base_bal = np.diag(loss + zones.conductance.sum(axis=1)) - zones.conductance
     valved = is_throttling(p.mixing_valve_mode)
@@ -287,9 +296,11 @@ def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[
     return with_zone_temperatures(p, state, air, slab), float(heat.sum() + stood)
 
 
-def _held_state(model: ThermalModel, observed: float, outdoor: float) -> ThermalState:
+def _held_state(
+    model: ThermalModel, observed: float, outdoor: float, weather: tuple[float, float] = (0.0, 0.0),
+) -> ThermalState:
     """The candidate's steady state under constant heat, its sensor at ``observed``."""
-    return _held_equilibrium(model, observed, outdoor)[0]
+    return _held_equilibrium(model, observed, outdoor, weather)[0]
 
 
 #: The published refusal of a two-zone step behind a regulating valve (R8-P5c).
@@ -321,9 +332,9 @@ def _valve_regulates(
 
 def _valve_drive(
     model: ThermalModel, state: ThermalState, q: float, outdoor: float, dt: float,
-    measured: bool = False, house: House | None = None,
+    measured: bool = False, house: House | None = None, weather: tuple[float, float] = (0.0, 0.0),
 ) -> ThermalState:
-    """One step of recorded thermal power ``q`` into the candidate plant.
+    """One step of recorded thermal power ``q`` into the candidate plant, in ``weather``: (wind m/s, rain mm/h).
 
     ``q`` is what the draw delivers at the coordinator's ``compute_cop(outdoor)``.
     Behind a throttling valve the pump charges the tank, whose temperature is
@@ -335,11 +346,12 @@ def _valve_drive(
     if not is_throttling(model.params.mixing_valve_mode):
         return model.simulate_step(
             state, electrical_power=0.0, outdoor_temp=outdoor, dt_hours=dt,
-            external_heat_kw=q, house=house,
+            wind_speed=weather[0], precipitation=weather[1], external_heat_kw=q, house=house,
         )
     return model.simulate_step(
         state, electrical_power=power_for_heat_kw(model.params, model.compute_cop(outdoor), q),
         outdoor_temp=outdoor, dt_hours=dt, measured_heat_kw=q if measured else None, house=house,
+        wind_speed=weather[0], precipitation=weather[1],
     )
 
 
@@ -376,9 +388,10 @@ def _predict_step_excursion_plant(
         return float("inf"), float("inf")
     if model is None:
         model = _sizing_model(
-            ua, capacity, gains, slab_thermal_mass, slab_heat_transfer
+            ua, capacity, gains, slab_thermal_mass, slab_heat_transfer, plant.pump
         )
-    house, state = opened_house(model.params, _held_state(model, baseline, outdoor))
+    weather = plant.weather
+    house, state = opened_house(model.params, _held_state(model, baseline, outdoor, weather))
     held = state.zone_temperatures or (baseline,)
 
     def off() -> float:
@@ -388,7 +401,7 @@ def _predict_step_excursion_plant(
     for q, remaining in ((step_thermal_kw, step_hours), (0.0, relax_hours)):
         while remaining > 1e-12:
             dt = min(dt_hours, remaining)
-            state = _valve_drive(model, state, q, outdoor, dt, house=house)
+            state = _valve_drive(model, state, q, outdoor, dt, house=house, weather=weather)
             peak = max(peak, off())
             remaining -= dt
     return peak, off()
@@ -410,8 +423,11 @@ class HousePlant:
     gains: float | None = None
     slab_mass: float | None = None
     slab_transfer: float | None = None
-    #: The parameters whose band and derate set what a draw delivers (#4706).
+    #: The parameters whose band and derate set what a draw delivers (#4706),
+    #: and whose wind and rain sensitivity a night's weather acts through.
     pump: ThermalParameters = field(default_factory=ThermalParameters, compare=False)
+    #: Wind, m/s, and rain, mm/h, over the interval now starting.
+    weather: tuple[float, float] = (0.0, 0.0)
 
     def delivered_heat(self, cop: float, power_kw: float) -> float:
         """The heat, kW, ``power_kw`` delivers at ``cop`` (``delivered_heat_kw``)."""
@@ -422,7 +438,7 @@ class HousePlant:
         return power_for_heat_kw(self.pump, cop, heat_kw)
 
     @classmethod
-    def of_params(cls, p: ThermalParameters) -> "HousePlant":
+    def of_params(cls, p: ThermalParameters, weather: tuple[float, float] = (0.0, 0.0)) -> "HousePlant":
         """The coordinator's configured plant: the learned heat-loss scale
         folded into ``ua``, and the slab pair the sizing needs (#943). One
         construction, so the wiring cannot drop a field.
@@ -430,13 +446,10 @@ class HousePlant:
         On two zones the house is the zones (R10-TWO-ZONE-HHL): ``ua`` is
         their loss as the dynamics use it (``house_heat_loss_base``) and
         ``capacity`` their mass, as :meth:`SystemIdentification.arm` seeds the
-        fit -- the whole-house figures are a single-zone model's, which a
+        fit; one zone group is the house the dynamics run, so its mass is the
+        capacity too -- the whole-house figures are a single-zone model's, which a
         two-zone install neither runs nor is offered."""
-        two_zone = p.two_zone_enabled
-        if p.several_zones and p.nzone_active:
-            mass = sum(g.thermal_mass_kwh_per_k for g in p.zone_groups)
-        else:
-            mass = p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if two_zone else p.room_thermal_mass
+        mass = sum(zone.thermal_mass_kwh_per_k for zone in p.zones)
         slab_mass, slab_transfer = declared_slab(p)
         return cls(
             ua=p.house_heat_loss_base * p.house_heat_loss_scale,
@@ -445,6 +458,7 @@ class HousePlant:
             slab_mass=slab_mass,
             slab_transfer=slab_transfer,
             pump=p,
+            weather=weather,
         )
 
 
@@ -519,6 +533,8 @@ class SysIdSample:
     power_kw: float
     phase: str
     measured: bool = False
+    #: Wind, m/s, and rain, mm/h, over the interval that begins at ``when``.
+    weather: tuple[float, float] = (0.0, 0.0)
 
 
 @dataclass
@@ -540,45 +556,34 @@ class SysIdResult:
     #: Effective thermal capacity, kWh/°C.
     thermal_mass_kwh_per_c: float | None = None
     #: Constant free heat during the experiment (occupancy, appliances,
-    #: residual solar), kW. ``None`` when the fit had to run without the
-    #: intercept column that identifies it.
+    #: residual solar), kW.
     internal_gains_kw: float | None = None
-    #: Linear drift of the ROOM SENSOR over the experiment, °C/h, estimated
-    #: as a nuisance parameter alongside the house. ``None`` when the fit had
-    #: to run without the column that identifies it. A sensor ageing at
-    #: 0.10 °C/h is invisible to any noise statistic built on second
-    #: differences — a straight line has none — and lands squarely in UA.
-    sensor_drift_c_per_h: float | None = None
     #: 0-1; how much the result should be trusted as a prior.
     confidence: float = 0.0
     #: The slab-room fast mode's time constant, hours, from the FITTED room
-    #: capacity against the CONFIG slab pair; ``None`` on every one-state
-    #: result. Diagnostic: no window separates C_s from k_s (#942), so the
+    #: capacity against the CONFIG slab pair; ``None`` on a refused fit. Diagnostic: no window separates C_s from k_s (#942), so the
     #: pair is never adopted (#996).
     slab_mode_tau_hours: float | None = None
     #: 95 % profile-likelihood half-width of log UA, the interval the
     #: adoption gate bounds (#1410, supersedes the #942 residual-scatter
-    #: precondition). ``None`` when the fit could not place an interval on
-    #: UA (a refused fit, or a one-state result whose covariance did not
-    #: invert). A wide value means the window cannot pin UA however clean
-    #: its residual looks. Not serialized into ``as_dict``: it is an
-    #: internal quantity the coordinator reads to decide adoption, not a
-    #: published surface (like ``sensor_drift_c_per_h``).
+    #: precondition). ``None`` on a refused fit. A wide value means the window
+    #: cannot pin UA however clean its residual looks. Not serialized into
+    #: ``as_dict``: the coordinator reads it to decide adoption.
     ua_profile_halfwidth: float | None = None
     #: 95 % half-width of log UA contributed by the intercept prior's OWN
     #: stated width — the term the profile interval above cannot see, because
     #: it holds ``prior_g`` fixed and counts the ridge as data (round-7 D7-01,
     #: #1459: a prior-dominated fit reads as tight). The gate bounds
     #: :func:`slab_ua_adoption_halfwidth` (four terms: profile, prior, told,
-    #: noise). ``None`` on every
-    #: one-state result, whose ridge is data-scaled. Not serialized, like
-    #: ``ua_profile_halfwidth``.
+    #: noise). Not serialized.
     ua_prior_halfwidth: float | None = None
-    #: 95 % half-width of log UA from told quantities (slab pair,
-    #: unmeasured COP, outdoor offset; R9-P5): how far one prior SD of each
-    #: moves the answer. ``None`` on every one-state result. Not serialized.
+    #: 95 % half-width of log UA from told quantities (slab pair and outdoor
+    #: offset; R9-P5): how far one prior SD of each moves the answer. The COP
+    #: is not one of them: the fit books heat at the COP the plan divides by,
+    #: so a COP error is carried into UA and cancels in the planned draw (#5136).
+    #: Not serialized.
     ua_told_halfwidth: float | None = None
-    #: :func:`_reading_noise_attenuation` plus drift bias (D2-s3-10); ``None`` one-state. Not serialized.
+    #: :func:`_reading_noise_attenuation` plus drift bias (D2-s3-10). Not serialized.
     ua_noise_halfwidth: float | None = None
     reason: str = ""
 
@@ -671,13 +676,13 @@ def slab_mode_identifiability(params: ThermalParameters) -> tuple[bool, str]:
     ``(C_s, k_s)`` pair and rolls the production two-state model over the
     recorded thermal power, so a slab-room fast mode slower than the
     protocol's shortest phase is MODELLED rather than required to settle.
-    The one-state regression's predicate (``FAST_MODE_SETTLE_TAUS``) is not
-    this gate's requirement (#1329): it gates the cadence-gap fallback
+    The one-state predicate (``FAST_MODE_SETTLE_TAUS``) is not this gate's
+    requirement (#1329): it names the cadence gap's refusal
     instead (:func:`slab_mode_one_state_identifiability`).
 
     What remains at arm time is the two-state rollout's own precondition:
     the configured ``(C_s, k_s)`` pair of each slab must be non-degenerate, or the fit
-    has no seed and falls back to the one-state program. A house without a slab
+    has no seed, so the arm is refused. A house without a slab
     needs none: the same rollout then puts the heat into the room's air, one state. Whether UA is
     identifiable from the window is decided by the fit's own named guards
     at fit time, not predicted from config.
@@ -692,14 +697,14 @@ def slab_mode_identifiability(params: ThermalParameters) -> tuple[bool, str]:
 def slab_mode_one_state_identifiability(
     c_r: float, c_s: float, k_s: float, config: SysIdConfig
 ) -> tuple[bool, str]:
-    """Whether the ONE-STATE regression can read this plant (#991/#942).
+    """Whether one state describes this plant over the protocol's phases (#991/#942).
 
     Its one consumer is :meth:`SystemIdentification.identify_slab`'s
     cadence-gap check, which refuses on both branches without rerouting.
 
     The plant the optimizer simulates is two-state: heat lands in the slab
-    and the room sees only ``k_s·(T_s − T_r)``. ``identify()`` fits ONE
-    state to it, which is honest exactly when the slab-room fast mode is
+    and the room sees only ``k_s·(T_s − T_r)``. Reading it as ONE state
+    is honest exactly when the slab-room fast mode is
     quick against the protocol's own phases. The fit pools settle, step and
     relax rows, and every phase boundary re-excites the fast mode, so a
     mode that cannot settle within the SHORTEST phase is still visibly
@@ -746,10 +751,12 @@ def _candidate_model(
     gains: float,
     slab_mass: float,
     slab_transfer: float,
-    two_zone: ThermalParameters | None,
+    declared: ThermalParameters | None,
 ) -> ThermalModel:
     """The candidate plant :func:`_simulate_slab_path` rolls (see there)."""
-    if two_zone is None:
+    zoned = declared is not None and (declared.two_zone_enabled or declared.several_zones)
+    if declared is None or not zoned:
+        sensitivity = declared or ThermalParameters()
         params = ThermalParameters(
             heat_loss_coefficient=ua,
             house_heat_loss_scale=1.0,
@@ -759,15 +766,16 @@ def _candidate_model(
             slab_heat_transfer=slab_transfer,
             two_zone_enabled=False,
             lower_floor_emitter=None if slab_mass else EMITTER_RADIATORS,
-            wind_sensitivity=0.0,
+            wind_sensitivity=sensitivity.wind_sensitivity,
+            rain_heat_loss_multiplier=sensitivity.rain_heat_loss_multiplier,
         )
     else:
-        zones = two_zone.upper_floor_thermal_mass + two_zone.lower_floor_thermal_mass
+        zones = declared.upper_floor_thermal_mass + declared.lower_floor_thermal_mass
         params = replace(
-            two_zone,
-            house_heat_loss_scale=ua / _zone_heat_loss(two_zone),
-            upper_floor_thermal_mass=two_zone.upper_floor_thermal_mass * room_cap / zones,
-            lower_floor_thermal_mass=two_zone.lower_floor_thermal_mass * room_cap / zones,
+            declared,
+            house_heat_loss_scale=ua / _zone_heat_loss(declared),
+            upper_floor_thermal_mass=declared.upper_floor_thermal_mass * room_cap / zones,
+            lower_floor_thermal_mass=declared.lower_floor_thermal_mass * room_cap / zones,
             internal_gains=gains,
         )
     return ThermalModel(params)
@@ -782,7 +790,7 @@ def _simulate_slab_path(
     outdoor_c: np.ndarray,
     thermal_kw: np.ndarray,
     dt_hours: np.ndarray,
-    two_zone: ThermalParameters | None = None,
+    declared: ThermalParameters | None = None,
     measured: np.ndarray | None = None,
 ) -> np.ndarray:
     """Roll a candidate two-state plant over the recorded thermal power.
@@ -795,20 +803,27 @@ def _simulate_slab_path(
     the first recorded reading. Returns the predicted sensor series, one
     entry per recorded sample.
 
-    ``two_zone`` is the declared two-zone plant (#1524): the candidate is
-    then that plant with its zones' heat loss scaled to total ``ua`` and
+    ``outdoor_c`` is the outdoor temperature per interval, or a row of
+    (temperature, wind m/s, rain mm/h) per interval; bare temperatures are
+    calm and dry. ``declared`` is the declared plant: its wind and rain
+    sensitivity is the candidate's. Where it is two-zone (#1524) the candidate
+    is that plant with its zones' heat loss scaled to total ``ua`` and
     their masses to total ``room_cap``, observed through the upper zone the
     coordinator's indoor reading is, with the lower zone hidden. ``measured``
     flags the entries of ``thermal_kw`` that are metered heat (:func:`_valve_drive`).
     """
-    model = _candidate_model(ua, room_cap, gains, *slab_pair, two_zone)
-    house, state = opened_house(model.params, _held_state(model, first_room_c, float(outdoor_c[0])))
+    model = _candidate_model(ua, room_cap, gains, *slab_pair, declared)
+    night = np.asarray(outdoor_c, dtype=float)
+    if night.ndim == 1:
+        night = np.column_stack([night, np.zeros((night.size, 2))])
+    skies = [(float(wind), float(rain)) for wind, rain in night[:, 1:]]
+    house, state = opened_house(model.params, _held_state(model, first_room_c, float(night[0, 0]), skies[0]))
     rooms = [state.upper_floor_temperature]
     flags = np.zeros(len(thermal_kw), dtype=bool) if measured is None else measured
-    for q, out, dt, flag in zip(thermal_kw, outdoor_c, dt_hours, flags):
+    for q, out, sky, dt, flag in zip(thermal_kw, night[:, 0], skies, dt_hours, flags):
         n_sub = max(1, int(np.ceil(float(dt) / SYSID_ROLLOUT_STEP_HOURS - 1e-9)))
         for _ in range(n_sub):
-            state = _valve_drive(model, state, float(q), float(out), float(dt) / n_sub, bool(flag), house)
+            state = _valve_drive(model, state, float(q), float(out), float(dt) / n_sub, bool(flag), house, sky)
         rooms.append(state.upper_floor_temperature)
     return np.asarray(rooms)
 
@@ -911,11 +926,10 @@ def _slab_series(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None:
     """The recorded series the two-state rollout needs, or None.
 
-    ``None`` means fewer than five usable intervals — the one-state fit's
-    own floor, so both fits refuse the same starvation.
+    ``None`` means fewer than five usable intervals.
     """
     rooms = np.asarray([s.room_temp for s in usable], dtype=float)
-    outdoors = np.asarray([s.outdoor_temp for s in usable], dtype=float)
+    outdoors = np.asarray([(s.outdoor_temp, *s.weather) for s in usable], dtype=float)
     powers = np.asarray([s.power_kw for s in usable], dtype=float)
     measured = np.asarray([s.measured for s in usable], dtype=bool)
     dts = np.asarray(
@@ -933,10 +947,9 @@ def _slab_series(
 def _slab_refusal(
     ua: float, room_cap: float, gains_kw: float, slab_mass: float
 ) -> SysIdResult | None:
-    """The outcome guards the two-state fit shares with the one-state fit.
+    """The outcome guards of the fit.
 
-    Same bands, same reason strings as :meth:`SystemIdentification.identify`
-    — the adoption surface must not move because the model class did.
+    The adoption surface's outcome guards.
     Returns the refusal, or ``None`` when acceptable (the caller clips
     gains into [0.0, 2.0] after this returns).
     """
@@ -956,7 +969,7 @@ def _slab_refusal(
 
 def _r2_confidence(residual: np.ndarray, observed: np.ndarray, samples: int) -> tuple[float, float]:
     """The fit's R² clipped to [0, 1] and tempered by sample count (full at 12), and its residual
-    sum of squares: the one confidence base both fits share."""
+    sum of squares."""
     ss_res = float(np.sum(np.square(residual)))
     ss_tot = float(np.sum(np.square(observed - np.mean(observed))))
     r2 = 1.0 - ss_res / ss_tot if ss_tot > 1e-9 else 0.0
@@ -977,12 +990,11 @@ def _snr_weight(series: np.ndarray, noise: float) -> float:
 
 
 def _slab_confidence(rooms: np.ndarray, error: np.ndarray) -> float:
-    """Confidence for the two-state fit, mirroring identify()'s ingredients.
+    """Confidence for the two-state fit.
 
     R² of the room series, tempered by sample count, by the achieved
-    excursion against the design allowance, and by the residual SNR — the
-    nonlinear form's stand-in for the one-state noise gate until the wave
-    rebuilds that program (a noisy window is discounted, not refused).
+    excursion against the design allowance, and by the residual SNR (a noisy
+    window is discounted, not refused).
     """
     confidence, ss_res = _r2_confidence(error, rooms[1:], len(error))
     confidence *= _excursion_weight(float(np.max(rooms) - np.min(rooms)))
@@ -1029,7 +1041,7 @@ def _told_path_error(
 
     def told(m: float = 1.0, t: float = 1.0, outdoor_offset: float = 0.0) -> _PathError:
         return _path_error(
-            rooms, outdoors + outdoor_offset, powers, dts, measured, (slab_pair[0] * m, slab_pair[1] * t),
+            rooms, outdoors + np.array([outdoor_offset, 0.0, 0.0])[: None if outdoors.ndim == 2 else 1], powers, dts, measured, (slab_pair[0] * m, slab_pair[1] * t),
             None if two_zone is None else replace(
                 two_zone, slab_thermal_mass=two_zone.slab_thermal_mass * m,
                 slab_heat_transfer=two_zone.slab_heat_transfer * t, upper_slab_fit=(m, t),
@@ -1095,43 +1107,6 @@ def _slab_ua_profile_halfwidth(
     cov = np.linalg.inv(jac.T @ jac) * sigma2
     se = float(np.sqrt(max(cov[0, 0], 0.0)))
     return _Z_975 * se
-
-
-def _one_state_ua_halfwidth(
-    solution: np.ndarray,
-    gram: np.ndarray,
-    col_scale: np.ndarray,
-    s_noise: float,
-    design: np.ndarray,
-) -> float:
-    """95 % interval half-width of UA for the one-state (linear) fit.
-
-    UA = beta1 / beta2 with beta1 = UA/C (``solution[0]``) and
-    beta2 = 1/C (``solution[1]``). The one-state model is linear, so its
-    profile-likelihood interval coincides with the linearized (Wald)
-    interval: z_0.975 times the delta-method relative standard error. On
-    the main path (``solution`` carries the drift column) the covariance is
-    the full normal-equation inverse (ridged and EIV-corrected), unscaled;
-    on the two-column fallback it is the plain least-squares inverse of the
-    fallback design.
-    """
-    beta1 = float(solution[0])
-    beta2 = float(solution[1])
-    if beta2 <= 1e-12:
-        return float("inf")
-    if solution.shape[0] >= 4:
-        cov_s = np.linalg.inv(gram)
-        cov = cov_s[:2, :2] * (s_noise ** 2) / np.outer(
-            col_scale[:2], col_scale[:2]
-        )
-    else:
-        design2 = design[:, :2]
-        cov = np.linalg.inv(design2.T @ design2) * (s_noise ** 2)
-    g = np.array([1.0 / beta2, -beta1 / (beta2 ** 2)])
-    var_ua = float(g @ cov @ g)
-    if not np.isfinite(var_ua) or var_ua < 0.0:
-        return float("inf")
-    return _Z_975 * float(np.sqrt(var_ua) / abs(beta1 / beta2))
 
 
 def _slab_ua_prior_halfwidth(
@@ -1233,11 +1208,8 @@ def slab_ua_adoption_halfwidth(
     The reading noise's attenuation (D2-s3-10) is a bias, so it adds instead.
 
     A ``None`` profile stays ``None`` (a refused fit, or a result whose
-    covariance did not invert) and the gate refuses it, as before. A ``None``
-    prior term means the fit published none, which is every ONE-STATE result:
-    the linear program's ridge is data-scaled (``prior_rel = s_noise /
-    prior_sd``), so it carries no fixed prior for this term to price, and the
-    profile form is what the gate reads there exactly as before.
+    covariance did not invert) and the gate refuses it. A ``None`` prior term
+    means the result publishes none, and the profile is what the gate reads.
     """
     if profile_halfwidth is None:
         return None
@@ -1255,12 +1227,13 @@ def _declared_night_halfwidth(
     night: tuple[float, float, float],
     settle_rows: int,
     step_kw: float,
+    weather: tuple[float, float] = (0.0, 0.0),
 ) -> float:
     """The gate's interval on the declared plant's own noise-free night.
 
     ``night`` is ``(baseline, outdoor, dt)``. The declared plant is held at
     its own steady-state hold power for the settle rows already recorded, then
-    takes the sized step and relaxes, read at the recorded cadence; the fit's
+    takes the sized step and relaxes, in ``weather`` (wind m/s, rain mm/h) and read at the recorded cadence; the fit's
     exact point is where the gate's told-quantity terms are read (see
     :meth:`SystemIdentification._unadoptable`).
     """
@@ -1270,10 +1243,11 @@ def _declared_night_halfwidth(
     # Solve steady-state hold from the declared plant balance (#4699): a slab
     # plant's room sensor does not move in one 5-min rollout step.
     model = _candidate_model(ua0, cr0, g, *slab_pair, two_zone)
-    _held, q_hold = _held_equilibrium(model, baseline, outdoor)
+    _held, q_hold = _held_equilibrium(model, baseline, outdoor, weather)
     hold = max(q_hold, 0.0)
     powers = np.array([hold] * settle_rows + [step_kw] * n_step + [0.0] * n_relax)
-    outdoors, dts = np.full(powers.size + 1, outdoor), np.full(powers.size, dt)
+    outdoors = np.tile([outdoor, *weather], (powers.size + 1, 1))
+    dts = np.full(powers.size, dt)
     rooms = _simulate_slab_path(
         ua0, cr0, g, slab_pair, baseline, outdoors[:-1], powers, dts, two_zone
     )
@@ -1866,12 +1840,12 @@ class SystemIdentification:
         #: harness that declares no plant keeps the one-state regression.
         self._slab_pair: tuple[float, float] | None = None
         self._slab_prior: tuple[float, float] | None = None
-        #: Whether the finished experiment's result came from
-        #: :meth:`identify_slab` — the routing pin the wave's test reads.
-        self._slab_fit_used: bool = False
         #: The declared plant when it is two-zone (#1524): the sizer and the
         #: slab fit then model the upper zone the sensor reads, lower hidden.
         self._two_zone_plant: ThermalParameters | None = None
+        #: The declared plant: the fit's candidate takes its wind and rain
+        #: sensitivity, and its zones where there are two.
+        self._plant: ThermalParameters | None = None
 
     # -- control ------------------------------------------------------------
 
@@ -1922,8 +1896,8 @@ class SystemIdentification:
     def seed_from_plant(self, kind: str, plant: ThermalParameters | None) -> str | None:
         """Seed an experiment of ``kind`` from ``plant``, or answer why its fit cannot run on it."""
         self._slab_pair = self._slab_prior = None
-        self._slab_fit_used = False
-        self._two_zone_plant = replace(plant) if plant is not None and (plant.two_zone_enabled or plant.several_zones) else None
+        self._plant = replace(plant) if plant is not None else None
+        self._two_zone_plant = self._plant if plant is not None and (plant.two_zone_enabled or plant.several_zones) else None
         if plant is None or kind != KIND_FIT:
             return None
         if plant.nzone_active and plant.several_zones:
@@ -2116,7 +2090,7 @@ class SystemIdentification:
         was always going to refuse, armed and stepped anyway. So before the
         step is injected, :func:`_declared_night_halfwidth` reads the gate's
         interval on the declared plant's own noise-free night. ``None`` where
-        no declared plant seeds the fit (the harness-only one-state path).
+        no declared plant seeds the fit.
         """
         rows = [s for s in self.samples if s.phase == PHASE_SETTLING]
         dt = utc_elapsed_seconds(rows[-1].when, rows[-2].when) / 3600.0 if len(rows) > 1 else 0.25
@@ -2126,8 +2100,8 @@ class SystemIdentification:
         ):
             return None
         hw = _declared_night_halfwidth(
-            self.config, self._slab_prior, self._slab_pair, self._two_zone_plant,
-            (self._baseline_temp, outdoor, dt), len(rows), step_kw,
+            self.config, self._slab_prior, self._slab_pair, self._plant,
+            (self._baseline_temp, outdoor, dt), len(rows), step_kw, rows[-1].weather if rows else (0.0, 0.0),
         )
         if hw <= UA_ADOPTION_HALFWIDTH_BAR:
             return None
@@ -2189,12 +2163,12 @@ class SystemIdentification:
             else 0.0
         )
         self.samples.append(
-            SysIdSample(now, room_temp, outdoor_temp, 0.0, self.phase)
+            SysIdSample(now, room_temp, outdoor_temp, 0.0, self.phase, weather=house.weather)
         )
         thermal_cop = max(cop, 0.1)
         if self.phase == PHASE_SETTLING:
             # D2-08 / #325: the plan keeps running during settle; record what
-            # was actually delivered, not zero, before the rows enter identify().
+            # was actually delivered, not zero, before the rows enter the fit.
             self.samples[-1].power_kw = house.delivered_heat(thermal_cop, max(plan_power_kw, 0.0))
             if self._over_excursion(room_temp):
                 self.abort("room temperature drifted beyond the allowed excursion")
@@ -2248,17 +2222,8 @@ class SystemIdentification:
             self.result = SysIdResult(completed=False, reason=_run_reason(self, now))
             return
         self.last_run = now
-        # An experiment armed on a declared plant is fitted in the two-state
-        # form (#942). The one-state branch is HARNESS-ONLY (#1395): production
-        # always declares its plant, and one that fails the arm-time gate never
-        # finishes, so ``identify()`` is reached only by a harness that drives
-        # the state machine without one (pinned in ``tests/features.py``).
         try:
-            if self._slab_pair is not None:
-                self.result = self.identify_slab()
-            else:
-                self._slab_fit_used = False
-                self.result = self.identify()
+            self.result = self.identify_slab()
         except Exception as err:  # noqa: BLE001 - the fit must fail alone
             # A fit that raises must not fail the coordinator's whole update
             # cycle (R6 D7-03 #1396): the armed night is discarded and a
@@ -2267,7 +2232,6 @@ class SystemIdentification:
             # OverflowError before it reaches here; this is the seam guard for
             # whatever shape the divergence takes next.
             _LOGGER.exception("System identification fit raised: %s", err)
-            self._slab_fit_used = False
             self.result = SysIdResult(completed=False, reason="fit raised")
         if self.result.completed:
             _LOGGER.info(
@@ -2281,355 +2245,14 @@ class SystemIdentification:
 
     # -- fitting ------------------------------------------------------------
 
-    # HARNESS-ONLY (#1395, #1330). The coordinator always arms with a declared
-    # plant, so ``_finish`` routes finished fit experiments to
-    # ``identify_slab`` (probes and sweeps finish before any fit) and enters ``identify`` zero
-    # times. A harness driving the state machine with no declared plant reaches
-    # it, which is why it is retained; ``tests/features.py`` pins both halves.
-    # The pin is BEHAVIOURAL: ``_finish`` names ``identify``, so
-    # ``tests/structure.py``'s ``dead_methods`` census correctly reads 0.
     def _usable_samples(self) -> list[Any]:
-        """The samples both fits read: settling, step and relax, never the
+        """The samples the fit reads: settling, step and relax, never the
         phases before the experiment holds its setpoint."""
         return [
             s
             for s in self.samples
             if s.phase in (PHASE_SETTLING, PHASE_STEP, PHASE_RELAX)
         ]
-
-    def identify(self) -> SysIdResult:
-        """Fit a first-order model to the recorded step response.
-
-        During the experiment the room obeys
-
-            C·dT/dt = Q + G - UA·(T - T_out)
-
-        with G the constant free heat (occupancy, appliances, residual
-        solar). Regressing dT/dt on (T - T_out), Q and a constant gives
-        UA/C, 1/C and G/C directly, which is a plain least-squares problem.
-        It is solved over settle, step and relax: settle is a known-input
-        hour the step used to throw away; relax carries UA (no input to
-        confound it); the step carries C.
-
-        The intercept column is not decoration. Relax-phase samples carry
-        ``power_kw = 0`` while the gains keep heating the room, so a fit
-        without it pushed G into the other two coefficients and biased both
-        UA and C — the exact parameters the experiment exists to pin. When
-        the data cannot support three columns (rank < 3) the fit degrades
-        to the historical two-column form rather than failing outright,
-        and reports no gains figure. Harness-only: see the note above (#1395).
-        """
-        usable = self._usable_samples()
-        if len(usable) < 6:
-            return SysIdResult(completed=False, reason="not enough samples")
-
-        rows = []
-        targets = []
-        row_dts = []
-        t_zero = usable[0].when
-        for previous, current in zip(usable, usable[1:]):
-            dt_h = utc_elapsed_seconds(current.when, previous.when) / 3600.0
-            if dt_h <= 1e-3 or dt_h > 2.0:
-                continue
-            rate = (current.room_temp - previous.room_temp) / dt_h
-            delta = previous.room_temp - previous.outdoor_temp
-            since = utc_elapsed_seconds(previous.when, t_zero) / 3600.0
-            # D2-07: the fourth column is elapsed time, and it is there to
-            # catch a drifting ROOM SENSOR. A sensor ageing at d °C/h adds
-            # d·t to every reading, which enters the regression twice — the
-            # rate gains a constant d, the ΔT column gains a ramp d·t — and
-            # the identity
-            #     rate = -(UA/C)·Δ + Q/C + (G/C + d) + (UA/C)·d·t
-            # shows the ramp has nowhere to go in a three-column fit but
-            # into UA. Estimating d as a nuisance parameter costs one degree
-            # of freedom and leaves UA alone. On an undrifting sensor the
-            # column fits zero, so this is inert where there is nothing to
-            # correct.
-            rows.append([-delta, previous.power_kw, 1.0, since])
-            targets.append(rate)
-            row_dts.append(dt_h)
-
-        if len(rows) < 5:
-            return SysIdResult(completed=False, reason="not enough usable intervals")
-
-        a = np.asarray(rows, dtype=float)
-        b = np.asarray(targets, dtype=float)
-        dts = np.asarray(row_dts, dtype=float)
-        # Centre the drift column: uncentred it is strongly correlated with
-        # the intercept, and the ΔT/intercept pair is already the collinear
-        # one this fit has to survive. The centring is undone in the
-        # coefficient algebra below.
-        t_mean = float(np.mean(a[:, 3]))
-        a[:, 3] -= t_mean
-        gains_kw: float | None = None
-        drift_c_per_h: float | None = None
-        # The comfort constraint bounds the room's excursion, which keeps the
-        # ΔT column nearly constant — near-collinear with the intercept — so
-        # with realistic sensor noise the unregularized three-column fit is
-        # ill-conditioned: it either fails the outcome guards on almost every
-        # night (the feature silently dead) or the survivors carry a
-        # selection-biased UA (v4.0.5 review, measured ~+34%). A ridge pulls
-        # the intercept toward the CONFIGURED gains — a genuine prior, not
-        # zero — entered below as one pseudo-observation weighted by
-        # ``s_noise / prior_sd``, so a clean night still moves it.
-        prior_icpt = self.config.gains_prior_kw / max(
-            self.config.thermal_mass_prior, 0.1
-        )
-        # Bayesian weighting, calibrated by the data's own residual noise: a
-        # first unregularized pass measures the scatter s, and the prior
-        # then enters as ONE pseudo-observation whose uncertainty is a
-        # generous ±0.5 kW on the gains. Clean data (s → 0) out-weighs the
-        # prior and recovers the truth exactly; a noisy night leans on the
-        # prior instead of handing the collinear intercept the noise.
-        prior_sd = 0.5 / max(self.config.thermal_mass_prior, 0.1)
-        n_cols = a.shape[1]
-        try:
-            pass1, *_ = np.linalg.lstsq(a, b, rcond=None)
-            resid = b - a @ pass1
-            dof = max(len(rows) - n_cols, 1)
-            s_noise = float(np.sqrt(np.sum(resid**2) / dof))
-        except np.linalg.LinAlgError:
-            return SysIdResult(completed=False, reason="fit failed")
-        # --- D2-01: errors-in-variables correction -------------------------
-        # The previous room reading (``usable[i - 1].room_temp``) sits on BOTH
-        # sides of the regression -- in the rate (divided by dt) and in the
-        # delta column -- so sensor noise covaries the two and biases the UA/C
-        # slope UPWARD (the audit measured +44 % at 0.05 °C noise, +108 % at
-        # 0.10 °C, and biased fits cleared the 0.3 adoption gate). The noise
-        # variance is estimated from the room series itself and the KNOWN bias
-        # terms are subtracted from the normal equations: the delta column's
-        # own noise inflates X'X by n*sigma^2 (so we subtract it), and the rate/regressor noise
-        # covariance shifts X'y by sigma^2 * sum(1/dt). Clean data estimates
-        # sigma^2 ~ 0 and the correction vanishes; a window whose noise exceeds
-        # a third of the delta column's spread is refused outright -- there is
-        # no honest fit to be had there.
-        #
-        # sigma^2 from second differences WITHIN a phase only: the step->
-        # relax transition is a genuine kink in the signal (power drops to
-        # zero), and one boundary second difference would swamp a whole
-        # night of sensor noise.
-        #
-        # D2-07: the plant's OWN curvature is removed first. A second
-        # difference of a smooth exponential is h^2*T'', not zero, and
-        # within a phase Q is constant so T'' = -(UA/C)*T' -- a quantity the
-        # first pass already estimated. Left in, that curvature is read as
-        # sensor noise: it triggered the errors-in-variables correction on
-        # perfectly clean data (measured: the noise-free UA null moved from
-        # +0.0000 to -0.0002) and, on a house whose response is genuinely
-        # curved, it is what the refusal gate would fire on.
-        k_hat = max(float(pass1[0]), 0.0)
-        sigma2 = 0.0
-        d2_all = []
-        for i in range(1, len(usable) - 1):
-            if usable[i - 1].phase == usable[i].phase == usable[i + 1].phase:
-                h_prev = utc_elapsed_seconds(
-                    usable[i].when, usable[i - 1].when
-                ) / 3600.0
-                if h_prev <= 1e-6:
-                    continue
-                curvature = (
-                    -k_hat
-                    * h_prev
-                    * (usable[i + 1].room_temp - usable[i - 1].room_temp)
-                    / 2.0
-                )
-                d2_all.append(
-                    usable[i + 1].room_temp
-                    - 2.0 * usable[i].room_temp
-                    + usable[i - 1].room_temp
-                    - curvature
-                )
-        if len(d2_all) >= 3:
-            sigma2 = float(
-                np.sum(np.square(d2_all)) / (6.0 * len(d2_all))
-            )
-        n_rows = float(len(rows))
-        x1_spread2 = float(np.var(a[:, 0])) * n_rows / max(n_rows - 1.0, 1.0)
-        if sigma2 > 0.0 and sigma2 > x1_spread2 / 9.0:
-            return SysIdResult(
-                completed=False,
-                reason="sensor noise dominates the excursion",
-            )
-        # --- end correction; solve via normal equations ---------------------
-        # Column equilibration before the normal-equation solve: the columns
-        # live at wildly different scales (delta ~20, power ~10, constant 1,
-        # elapsed hours ~2), and an explicit Gram of that is needlessly
-        # ill-conditioned in float64. Normalising each column by its own
-        # norm keeps the solve honest; the correction and prior terms are
-        # applied in the SAME scaled units.
-        #
-        # D2-07: the data weight enters only as a ratio against the prior's
-        # weight, so the solve carries the RATIO s_noise/prior_sd: clean data
-        # out-weighs the prior and recovers the truth exactly, with no floor on
-        # s_noise (a 1e-3 floor moved a noise-free window's UA by -1.58 %) and
-        # no 1e9 to make the solve singular.
-        col_scale = np.maximum(
-            np.sqrt(np.mean(np.square(a), axis=0)), 1e-12
-        )
-        a_s = a / col_scale
-        gram = a_s.T @ a_s
-        rhs = a_s.T @ b
-        if sigma2 > 0.0:
-            gram[0, 0] -= n_rows * sigma2 / (col_scale[0] ** 2)
-            rhs[0] -= sigma2 * float(np.sum(1.0 / dts)) / col_scale[0]
-        # The prior enters as its own pseudo-observation, exactly as the
-        # stacked row did -- same algebra, normal-equation form, weighed
-        # against the data through ``prior_rel = s_noise / prior_sd`` below.
-        #
-        # D2-07: the right-hand side term had one factor of col_scale[2] too
-        # many, which is not a scaling nicety -- it made the prior pull the
-        # intercept toward prior_icpt/col_scale[2], i.e. toward ZERO gains,
-        # the exact thing the comment above says it exists not to do. On the
-        # D7-01 harness's first-order positive control that alone moved the
-        # identified UA from -8.06 % to -16.21 %.
-        prior_rel = s_noise / prior_sd
-        gram[2, 2] += (prior_rel / col_scale[2]) ** 2
-        rhs[2] += (prior_rel / col_scale[2]) * prior_rel * prior_icpt
-        # The drift column's own shrinkage prior, mean zero. Its coefficient
-        # is (UA/C)·d, so the width in coefficient units is the configured
-        # drift width times the slope the first pass already found (clamped
-        # to the plausible time-constant band, because a wild first pass must
-        # shrink the drift harder, never less).
-        k_prior = float(np.clip(k_hat, 1.0 / 200.0, 1.0 / 0.1))
-        drift_sd = k_prior * max(
-            self.config.sensor_drift_prior_c_per_h, 1e-6
-        )
-        drift_rel = s_noise / drift_sd
-        gram[3, 3] += (drift_rel / col_scale[3]) ** 2
-        try:
-            solution = np.linalg.solve(gram, rhs)
-            rank = n_cols
-        except np.linalg.LinAlgError:
-            solution = None
-        if solution is not None:
-            # Undo the column scaling on the coefficients.
-            solution = solution / col_scale
-        if solution is None or not np.all(np.isfinite(solution)) or rank < n_cols:
-            # The constant cannot be separated (e.g. ΔT barely moved, so
-            # the delta column is itself nearly constant). Fall back to
-            # the two-column fit rather than discarding the experiment.
-            a = a[:, :2]
-            try:
-                solution, _, rank, _ = np.linalg.lstsq(
-                    a, b, rcond=None
-                )
-            except np.linalg.LinAlgError:
-                return SysIdResult(completed=False, reason="fit failed")
-            if rank < 2:
-                # Both regressors moved together, so they cannot be
-                # separated. This is exactly the ambiguity the experiment
-                # exists to break: the step was too small or too short.
-                return SysIdResult(
-                    completed=False,
-                    reason="step gave insufficient excitation",
-                )
-            gains_kw = None
-            drift_c_per_h = None
-
-        ua_over_c, one_over_c = float(solution[0]), float(solution[1])
-        if one_over_c <= 1e-6 or ua_over_c <= 1e-6:
-            return SysIdResult(completed=False, reason="fit gave implausible signs")
-
-        capacity = 1.0 / one_over_c
-        ua = ua_over_c * capacity
-        tau = 1.0 / ua_over_c
-        # #1410: the adopted parameter's own interval; the one-state model is
-        # linear, so the profile interval coincides with the linearized one.
-        ua_profile_halfwidth = _one_state_ua_halfwidth(
-            solution, gram, col_scale, s_noise, a
-        )
-        if solution.shape[0] >= 4:
-            # rate carries (UA/C)·d on the centred elapsed column, so the
-            # sensor's drift falls straight out of the ratio.
-            drift_c_per_h = float(solution[3]) / ua_over_c
-        if solution.shape[0] >= 3:
-            # The intercept holds G/C + d·(1 + (UA/C)·t̄) once the elapsed
-            # column is centred at t̄; the free heat is what is left of it
-            # after the sensor's own drift is taken back out.
-            gains_over_c = float(solution[2])
-            if drift_c_per_h is not None:
-                gains_over_c -= drift_c_per_h * (1.0 + ua_over_c * t_mean)
-            gains_kw = gains_over_c * capacity
-            # Sanity bound: a hair of negative gains is regression noise and
-            # clips to zero; far outside the band means the "constant" was a
-            # drifting contaminant (sun through a window, a door), and a fit
-            # whose intercept is absorbing an unmodelled input has no claim
-            # on the other two coefficients either.
-            if not (-0.5 <= gains_kw <= 2.0):
-                # Rejecting, not clipping: a triple whose intercept was
-                # clipped no longer satisfies the regression it came from,
-                # so UA and C would carry the unclipped intercept's bias.
-                return SysIdResult(
-                    completed=False,
-                    reason="fitted gains outside plausible bounds",
-                )
-            gains_kw = float(np.clip(gains_kw, 0.0, 2.0))
-
-        # Confidence from how well the fit explains the data, tempered by how
-        # much data there was.
-        confidence, _ = _r2_confidence(b - a @ solution, b, len(rows))
-        # The intercept's identifiability scales with how far ΔT actually
-        # moved, which R² cannot see (a flat fit explains flat data well):
-        # the excursion, with the fitted drift's own ramp taken out, over the
-        # default comfort allowance that caps it (DEFAULT_MAX_EXCURSION_C).
-        deltas = -a[:, 0]
-        if drift_c_per_h is not None and a.shape[1] >= 4:
-            deltas = deltas - drift_c_per_h * a[:, 3]
-        excursion = float(np.max(deltas) - np.min(deltas)) if len(deltas) else 0.0
-        confidence *= _excursion_weight(excursion)
-        # D2-03: the drift ridge (sensor_drift_prior_c_per_h) pulls the fitted
-        # drift short of a real ramp once 0.02 °C of sensor noise is present,
-        # so `excursion` is part plant, part uncorrected drift. A window cannot
-        # separate them where the drift's own span is a large share of that
-        # movement, so the weight is tempered by the share. The settle
-        # cross-check below skips exactly these fits (D2-14).
-        if drift_c_per_h is not None and a.shape[1] >= 4 and excursion > 1e-9:
-            t_span = float(np.max(a[:, 3]) - np.min(a[:, 3]))
-            drift_span = abs(float(drift_c_per_h)) * t_span
-            confidence *= float(np.clip(
-                (excursion - drift_span) / excursion, 0.0, 1.0
-            ))
-        # D2-01's gate half: the residual noise against the rate signal, the
-        # spread of the target column, since a noisy window can still look
-        # self-consistent to R². SNR ≥ 4 earns full weight; SNR ≤ 1 none.
-        confidence *= _snr_weight(b, s_noise)
-
-        if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):
-            return SysIdResult(
-                completed=False, reason="fitted parameters outside plausible bounds"
-            )
-
-        # R3-D2-03: a drift the ridge shrank to ~0 leaves its ramp in UA
-        # under clean rate residuals. The tell is a settle of three rows or
-        # more whose own (Q+G)/ΔT disagrees with the fit.
-        if (
-            drift_c_per_h is not None
-            and abs(drift_c_per_h) < self.config.sensor_drift_prior_c_per_h
-            and gains_kw is not None
-        ):
-            settle = [s for s in usable if s.phase == PHASE_SETTLING]
-            if len(settle) >= 3:
-                last = settle[-1]
-                den = last.room_temp - last.outdoor_temp
-                if abs(den) > 1e-6:
-                    ua_ss = (last.power_kw + gains_kw) / den
-                    if ua_ss > 0.0 and abs(ua_ss - ua) / ua > 0.10:
-                        return SysIdResult(
-                            completed=False,
-                            reason="the settle's own heat loss disagrees with the fit",
-                        )
-
-        return SysIdResult(
-            completed=True,
-            time_constant_hours=tau,
-            heat_loss_kw_per_c=ua,
-            thermal_mass_kwh_per_c=capacity,
-            internal_gains_kw=gains_kw,
-            sensor_drift_c_per_h=drift_c_per_h,
-            ua_profile_halfwidth=ua_profile_halfwidth,
-            confidence=confidence,
-            reason="ok",
-        )
 
     def identify_slab(self) -> SysIdResult:
         """Fit the two-state plant ``(UA, C_r, G)`` with the declared slab pair ``(C_s, k_s)`` trusted.
@@ -2642,15 +2265,8 @@ class SystemIdentification:
         A house of radiators alone has no slab: the pair is 0, the rollout is one state, and
         the capacity is ``C_r``. One sensor cannot tell two slabs apart: they share the told pair's factors.
         """
-        self._slab_fit_used = True
         if self._slab_pair is None or self._slab_prior is None:
-            # Called without an arm-time plant (a harness replaying samples
-            # directly): the one-state regression is what the pre-wave tree
-            # ran on that path, and it stays what runs there. This is the other
-            # harness-only route to ``identify()`` (#1395): production cannot
-            # arrive without a plant, so neither branch is a production path.
-            self._slab_fit_used = False
-            return self.identify()
+            return SysIdResult(completed=False, reason="no declared plant to fit on")
         usable = self._usable_samples()
         if len(usable) < 6:
             return SysIdResult(completed=False, reason="not enough samples")
@@ -2663,15 +2279,10 @@ class SystemIdentification:
         slab_mass, slab_transfer = self._slab_pair
         ua0, cr0 = self._slab_prior
         if bool(np.any((dts <= 1e-3) | (dts > 2.0))):
-            # A cadence gap breaks the rollout's state chain, and the answer
-            # is NOT the one-state regression: the arm was granted on a
-            # DECLARED two-state plant (see _finish), so identify() fits the
-            # model class this experiment exists to replace: where the #991
-            # predicate passes (heavy_old at k_s x100), a one-state fit of the
-            # two-state plant was adopted at +7.29 % UA bias (#1330). The
-            # predicate check stays FIRST (#942); the path it admits is also
-            # refused with a message naming the cadence gap and two-state rollout.
-            self._slab_fit_used = False
+            # A cadence gap breaks the rollout's state chain, so the night is
+            # refused: a one-state fit of the two-state plant the arm declared
+            # was adopted at +7.29 % UA bias (#1330). The slow-mode predicate
+            # is checked first (#942), and names its own reason.
             one_state_ok, one_state_why = slab_mode_one_state_identifiability(
                 float(cr0), float(slab_mass), float(slab_transfer), self.config
             )
@@ -2686,7 +2297,7 @@ class SystemIdentification:
                 ),
             )
         told_error = _told_path_error(
-            series, (slab_mass, slab_transfer), self._two_zone_plant
+            series, (slab_mass, slab_transfer), self._plant
         )
         error = told_error(1.0, 1.0)
         residual = _ridged(error, self.config.gains_prior_kw, SLAB_INTERCEPT_PRIOR_SD_KW)
@@ -2749,7 +2360,6 @@ class SystemIdentification:
             heat_loss_kw_per_c=ua,
             thermal_mass_kwh_per_c=capacity,
             internal_gains_kw=gains_kw,
-            sensor_drift_c_per_h=None,
             slab_mode_tau_hours=slab_mode_tau_fast(
                 room_cap, slab_mass, slab_transfer
             ),
