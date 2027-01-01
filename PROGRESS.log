@@ -1,3 +1,16 @@
 1798804139 INIT r13-rerun-D6-4
 1798804142 HB alive
 1798804333 HB waits for never-d6
+1798804628 CKPT d6-4 batch done, hand arms snapshot 97045012b129
+1798804629 HB waits for never-d6
+1798804748 HB alive
+1798804911 HB alive
+1798804911 HB waits for never-d6
+1798805185 HB alive
+1798805203 HB alive
+1798805203 HB waits for never-d6
+1798805496 DONE returned
+1798805573 DONE finished
+1798805644 DONE finished
+1798805714 DONE finished
+1798805807 DONE finished
