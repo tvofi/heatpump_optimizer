@@ -1418,7 +1418,9 @@ half hours there after its settling hour, or it waits for another night. Twelve 
 maximum, their median. Where that median is more than 15 % below the configured
 **Heat pump max power**, the plan is solved with the learned figure, because
 the pump cannot draw what the setting says; it never raises the configured
-maximum. A learned maximum lapses 45 days after its newest sample, and two
+maximum. A median that may be the pump's lowest running power instead (near the learned
+minimum, or up to twice the configured one while none is learned) waits for 48
+ordinary running intervals that asked for that much and drew no more. A learned maximum lapses 45 days after its newest sample, and two
 ordinary intervals at the top set-point that draw more than 15 % above it
 clear it, so it is measured again. A probe runs
 at most every 7 days until a maximum is learned and every 30 days after. The
