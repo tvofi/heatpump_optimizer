@@ -9,7 +9,7 @@ green. Everything else is UNDECIDED here and owes a real whole-script run.
 
 Command (export root):
   PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s3/forkmut.py record <script> <out.json>
-  ... forkmut.py drive <script> <cover.json> <mutants.json> <out.jsonl> [--jobs 4] [--units 12]
+  ... forkmut.py drive <script> <cover.json> <mutants.json> <out.jsonl> [--jobs 4] [--units 80; the first pass ran at 12]
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86-64, 4 cores, Python 3.14.
 Hooks: the production function holding each site (its __code__). Perturbation: the null
 control -- the unmutated text through the same swap must be green, and is.
@@ -167,8 +167,8 @@ def const_name(mut):
 def const_swap(mut, null):
     """Rebind a module-level constant to the mutant's value in every loaded module holding it under its name."""
     name = const_name(mut)
-    home = sys.modules.get(mut["file"][:-3].replace("/", "."))
-    if home is None:
+    home = next((m for m in list(sys.modules.values()) if str(getattr(m, "__file__", None) or "").endswith(mut["file"])), None)
+    if home is None or name not in home.__dict__:
         return 0
     was, n = home.__dict__[name], 0
     scratch = dict(home.__dict__)
@@ -370,5 +370,5 @@ if __name__ == "__main__":
     elif a[0] == "whole":
         whole(a[1], json.load(open(a[2])))
     else:
-        J, U = opt("--jobs", 4), opt("--units", 12)
+        J, U = opt("--jobs", 4), opt("--units", 80)
         drive(a[1], *map(os.path.abspath, a[2:5]), J, U)
