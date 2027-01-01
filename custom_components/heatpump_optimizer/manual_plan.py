@@ -314,6 +314,7 @@ class ManualOverride:
             return None
         return {
             "active": True,
+            "created_at": None if self.created_at is None else self.created_at.isoformat(),
             "expires_at": self.expires_at.isoformat(),
             "space_slots": self.normalized_slots(CHANNEL_SPACE),
             "dhw_slots": self.normalized_slots(CHANNEL_DHW),

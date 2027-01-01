@@ -2,12 +2,16 @@ blueprint:
   name: Heat Pump Optimizer - charge an EV from grid headroom
   description: >-
     Start a simple EV charger whenever the optimizer's Cost Power Headroom
-    sensor opens up enough room on the grid, and stop it again when the
-    headroom shrinks. The sensor is min(main fuse, capacity threshold)
-    minus the current house draw, clamped at zero, in kW. The sensor is
-    disabled by default: enable it on the integration's device page. It
-    stays unavailable while nothing bounds the house: set a main fuse size
-    in the options, or enable a capacity tariff, and it reports.
+    sensor opens up enough room on the grid for it, and stop it again when
+    the headroom shrinks. The sensor is min(main fuse, capacity threshold)
+    minus the current house draw, clamped at zero, in kW. This needs a
+    whole-house power meter set in the options: without one the sensor sees
+    only the heat pump, so the charger is switched off and never started.
+    The sensor is disabled by default: enable it on the integration's device
+    page. It stays unavailable while nothing bounds the house: set a main
+    fuse size in the options, or enable a capacity tariff (with only a
+    tariff, it reports in the months the tariff bills). Import this again if
+    you already use it, and set the charger's power.
   domain: automation
   author: tvofi
   source_url: https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml
@@ -16,17 +20,31 @@ blueprint:
       name: Cost Power Headroom sensor
       description: >-
         The optimizer's Cost Power Headroom sensor, in kW. Entity ids are
-        fixed at `sensor.heat_pump_optimizer_*` regardless of the entry name.
+        fixed at `sensor.heat_pump_optimizer_*` on a first entry (a second
+        entry's ids end in `_2`, unless renamed).
       default: sensor.heat_pump_optimizer_cost_power_headroom
       selector:
         entity:
           filter:
             integration: heatpump_optimizer
             domain: sensor
+    charger_power_kw:
+      name: Charger power
+      description: >-
+        How many kW the charger draws while it charges. A running charger
+        takes this out of the headroom, so it is only started once the
+        headroom is above this plus the stop threshold.
+      selector:
+        number:
+          min: 0
+          max: 63
+          step: 0.1
+          unit_of_measurement: kW
     start_above_kw:
       name: Start charging above
       description: >-
-        Start the charger when headroom rises above this many kW.
+        Start the charger when headroom rises above this many kW, or above
+        the charger power plus the stop threshold where that is higher.
       default: 5
       selector:
         number:
@@ -37,8 +55,7 @@ blueprint:
     stop_below_kw:
       name: Stop charging below
       description: >-
-        Stop the charger when headroom falls below this many kW. Keep it
-        below the start threshold so the two do not fight.
+        Stop the charger when headroom falls below this many kW.
       default: 2
       selector:
         number:
@@ -52,19 +69,30 @@ blueprint:
       selector:
         entity:
           domain: switch
+trigger_variables:
+  headroom_sensor: !input headroom_sensor
+  charger_power_kw: !input charger_power_kw
+  start_above_kw: !input start_above_kw
+  stop_below_kw: !input stop_below_kw
 trigger:
-  - platform: numeric_state
-    entity_id: !input headroom_sensor
-    above: !input start_above_kw
-  - platform: numeric_state
-    entity_id: !input headroom_sensor
-    below: !input stop_below_kw
+  - platform: template
+    id: start
+    value_template: >-
+      {{ state_attr(headroom_sensor, 'baseline_source') == 'house meter'
+      and is_number(states(headroom_sensor))
+      and states(headroom_sensor) | float
+      > [start_above_kw, charger_power_kw + stop_below_kw] | max }}
+  - platform: template
+    id: stop
+    value_template: >-
+      {{ (is_number(states(headroom_sensor))
+      and states(headroom_sensor) | float < stop_below_kw)
+      or state_attr(headroom_sensor, 'baseline_source') != 'house meter' }}
 action:
   - choose:
       - conditions:
-          - condition: numeric_state
-            entity_id: !input headroom_sensor
-            above: !input stop_below_kw
+          - condition: trigger
+            id: start
         sequence:
           - service: switch.turn_on
             target:

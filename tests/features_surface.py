@@ -15822,5 +15822,248 @@ R.check(
     f"span0={_r12s_vec_span0!r} m0={_r12s_vec_m0!r}",
 )
 
-sys.exit(R.close("FEATURE CHECKS (surface)"))
+R.section("R13-BLUEPRINTS: each blueprint reads what the integration publishes")
+import yaml as _r13b_yaml  # noqa: E402
+from heatpump_optimizer import manual_plan as _r13b_mp  # noqa: E402
+from heatpump_optimizer.price_model import day_rank as _r13b_rank  # noqa: E402
 
+try:
+    from jinja2.nativetypes import NativeEnvironment as _r13b_Env
+except ModuleNotFoundError:
+    _r13b_Env = None  # the source and payload checks below still run
+
+
+class _r13b_Loader(_r13b_yaml.SafeLoader):
+    pass
+
+
+_r13b_Loader.add_constructor("!input", lambda ld, n: _R13bInput(ld.construct_scalar(n)))
+
+
+class _R13bInput(str):
+    pass
+
+
+def _r13b_load(name, **given):
+    """A shipped blueprint with its inputs filled: ``given``, else the default."""
+    path = _fl_pathlib.Path(__file__).resolve().parent.parent / "blueprints/automation" / f"{name}.yaml"
+    doc = _r13b_yaml.load(path.read_text(), _r13b_Loader)
+    values = {k: v.get("default") for k, v in doc["blueprint"]["input"].items()}
+    values.update(given)
+
+    def fill(node):
+        if isinstance(node, _R13bInput):
+            return values[str(node)]
+        if isinstance(node, dict):
+            return {k: fill(v) for k, v in node.items()}
+        return [fill(v) for v in node] if isinstance(node, list) else node
+
+    return doc["blueprint"]["input"], {k: fill(v) for k, v in doc.items() if k != "blueprint"}
+
+
+def _r13b_render(text, **ctx):
+    env = _r13b_Env()
+    env.globals.update(
+        is_number=lambda v: str(v).lstrip("-").replace(".", "", 1).isdigit(),
+        as_timestamp=lambda v, d=None: d if v is None else (
+            datetime.fromisoformat(v) if isinstance(v, str) else v).timestamp(),
+        states=lambda e: ctx["_states"][e][0],
+        state_attr=lambda e, a: ctx["_states"][e][1].get(a),
+    )
+    env.filters["timestamp_custom"] = lambda t, f: datetime.fromtimestamp(t, timezone.utc).strftime(f)
+    out = env.from_string(text).render(**ctx)
+    return out.strip() if isinstance(out, str) else out
+
+
+# -- the price the day is at ------------------------------------------------
+_r13b_midnight = datetime(2026, 1, 15, tzinfo=timezone.utc)
+_r13b_rows = [
+    {"starts_at": (_r13b_midnight + timedelta(hours=h)).isoformat(), "total": 1.0 if h < 12 else 2.0}
+    for h in range(48)
+]
+_r13b_no_fee = lambda steps: []
+_r13b_noon = _r13b_midnight + timedelta(hours=13)
+_r13b_ranks = (
+    _r13b_rank(1.0, _r13b_rows, _r13b_noon, _r13b_no_fee),
+    _r13b_rank(2.0, _r13b_rows, _r13b_noon, _r13b_no_fee),
+    _r13b_rank(0.5, _r13b_rows[:1] * 24, _r13b_noon, _r13b_no_fee),
+    _r13b_rank(None, _r13b_rows, _r13b_noon, _r13b_no_fee),
+    _r13b_rank(1.0, [], _r13b_noon, _r13b_no_fee),
+)
+R.check(
+    "day_rank reads the cheap half of a two-level day as 0.25 and the dear half as 0.75",
+    _r13b_ranks[:2] == (0.25, 0.75), repr(_r13b_ranks),
+)
+R.check(
+    "day_rank is None without a current price or a published day",
+    _r13b_ranks[3:] == (None, None), repr(_r13b_ranks),
+)
+R.check(
+    "day_rank adds the fee the current price was built with",
+    _r13b_rank(3.0, _r13b_rows, _r13b_noon, lambda steps: [1.0] * len(steps)) == 0.75,
+    "fee not applied",
+)
+R.check(
+    "day_rank of a flat day is one half",
+    _r13b_rank(1.0, [{"starts_at": r["starts_at"], "total": 1.0} for r in _r13b_rows],
+               _r13b_noon, _r13b_no_fee) == 0.5,
+    "not one half",
+)
+
+# -- the override's own identity --------------------------------------------
+_r13b_now = datetime(2026, 1, 15, 11, tzinfo=timezone.utc)
+
+
+def _r13b_plan(created, space=True, dhw=False, expires=10):
+    slot = [{"start": (_r13b_now + timedelta(hours=1)).isoformat(),
+             "end": (_r13b_now + timedelta(hours=3)).isoformat()}]
+    return _r13b_mp.ManualOverride.from_dict({
+        "space_slots": slot if space else None, "dhw_slots": slot if dhw else None,
+        "expires_at": (_r13b_now + timedelta(hours=expires)).isoformat(),
+        "created_at": created.isoformat(),
+    }).state_at(_r13b_now, "auto")
+
+
+R.check(
+    "the published manual plan carries when it was applied",
+    _r13b_plan(_r13b_now).get("created_at") == _r13b_now.isoformat(),
+    repr(_r13b_plan(_r13b_now)),
+)
+
+
+class _r13b_State:
+    def __init__(self, state, attributes, changed):
+        self.state, self.attributes, self.last_changed = state, attributes, changed
+
+
+def _r13b_notes(old, new):
+    """The messages notify_on_manual_plan sends for one change of the plan sensor."""
+    _, auto = _r13b_load("notify_on_manual_plan")
+    trigger = type("T", (), {"from_state": old, "to_state": new})()
+    if not all(str(_r13b_render(c, trigger=trigger)) == "True" for c in auto["condition"]):
+        return []
+    return [_r13b_render(auto["action"][0]["data"]["message"], trigger=trigger)]
+
+
+if _r13b_Env is not None:
+    _r13b_on = _r13b_State("1", {"manual_override": _r13b_plan(_r13b_now)}, _r13b_now)
+    _r13b_idle = _r13b_State("1", {"manual_override": None}, _r13b_now)
+    _r13b_gone = _r13b_State("unavailable", {}, _r13b_now + timedelta(hours=1))
+    _r13b_later = _r13b_State(
+        "1", {"manual_override": _r13b_plan(_r13b_now + timedelta(hours=2))}, _r13b_now)
+    _r13b_released = _r13b_State(
+        "1", {"manual_override": {**_r13b_plan(_r13b_now), "released_space": [{"step": 3}]}}, _r13b_now)
+    _r13b_counts = (
+        len(_r13b_notes(_r13b_idle, _r13b_on)),
+        len(_r13b_notes(_r13b_gone, _r13b_on)),
+        len(_r13b_notes(_r13b_on, _r13b_later)),
+        len(_r13b_notes(_r13b_on, _r13b_released)),
+        len(_r13b_notes(_r13b_gone, _r13b_later)),
+    )
+    R.check(
+        "the manual-plan blueprint notifies once per override: not after a reload or a release, "
+        "again for a replacement with the same end, and for one applied while unavailable",
+        _r13b_counts == (1, 0, 1, 0, 1), repr(_r13b_counts),
+    )
+    _r13b_words = [
+        _r13b_notes(_r13b_idle, _r13b_State("1", {"manual_override": _r13b_plan(_r13b_now, s, d)}, _r13b_now))[0]
+        for s, d in ((True, False), (False, True), (True, True))
+    ]
+    R.check(
+        "the manual-plan message names the pinned channels and a clock time",
+        _r13b_words == [
+            "Heating slots are pinned until 21:00.", "Hot water slots are pinned until 21:00.",
+            "Heating and hot water slots are pinned until 21:00.",
+        ], repr(_r13b_words),
+    )
+
+# -- the price-peak blueprint -------------------------------------------------
+_r13b_inputs, _r13b_peak = _r13b_load("economy_mode_on_price_peak")
+R.check(
+    "the price-peak blueprint takes a fixed price in any currency and ships none",
+    all(_r13b_inputs[k]["default"] == 0 and _r13b_inputs[k]["selector"]["number"]["max"] >= 50000
+        for k in ("price_high", "price_back_down")),
+    repr({k: _r13b_inputs[k] for k in ("price_high", "price_back_down")}),
+)
+
+
+def _r13b_side(which, price, rank, **given):
+    _, auto = _r13b_load("economy_mode_on_price_peak", **given)
+    variables = {**auto["trigger_variables"], "price_sensor": "p"}
+    template = next(t for t in auto["trigger"] if t["id"] == which)["value_template"]
+    return str(_r13b_render(template, _states={"p": (str(price), {"day_rank": rank})}, **variables)) == "True"
+
+
+if _r13b_Env is not None:
+    _r13b_sides = tuple(
+        (_r13b_side("price_high", p, r, **g), _r13b_side("price_back_down", p, r, **g))
+        for p, r, g in (
+            (2.0, 0.75, {}), (1.0, 0.25, {}), (1.0, 0.5, {}), (1.0, None, {}),
+            (900.0, 0.1, {"price_high": 500, "price_back_down": 100}),
+            (90.0, 0.9, {"price_high": 500, "price_back_down": 100}),
+        )
+    )
+    R.check(
+        "economy follows the day's level, a fixed price overrides it, and a flat or unknown day does neither",
+        _r13b_sides == (
+            (True, False), (False, True), (False, False), (False, False), (True, False), (False, True),
+        ), repr(_r13b_sides),
+    )
+
+
+# -- the EV blueprint ---------------------------------------------------------
+def _r13b_ev_day(charger, house, fuse_kw, source="house meter"):
+    """Switchings over 48 sensor updates of a constant house load."""
+    _, auto = _r13b_load("charge_ev_from_grid_headroom", charger_power_kw=charger,
+                         headroom_sensor="h", charger_switch="s")
+    on, toggles, was = False, 0, {}
+    for _ in range(48):
+        room = max(0.0, fuse_kw - house - (charger if on else 0.0))
+        states = {"h": (str(room), {"baseline_source": source})}
+        for trigger in auto["trigger"]:
+            now = str(_r13b_render(trigger["value_template"], _states=states, **auto["trigger_variables"])) == "True"
+            if now and not was.get(trigger["id"]):
+                toggles += on != (trigger["id"] == "start")
+                on = trigger["id"] == "start"
+            was[trigger["id"]] = now
+    return on, toggles
+
+
+if _r13b_Env is not None:
+    _r13b_cells = {
+        (f, b, c): _r13b_ev_day(c, b, f)
+        for f in (11.0, 13.8, 17.3) for b in (0.5, 1.5, 3.0, 4.5) for c in (3.7, 7.4, 11.0)
+    }
+    R.check(
+        "the EV blueprint never switches a charger more than once on a steady house",
+        all(t <= 1 for _, t in _r13b_cells.values()) and any(on for on, _ in _r13b_cells.values()),
+        repr({k: v for k, v in _r13b_cells.items() if v[1] > 1}),
+    )
+    R.check(
+        "the EV blueprint starts no charger without a whole-house meter",
+        _r13b_ev_day(3.7, 1.0, 17.3, "heat pump meter only (baseline load invisible)") == (False, 0),
+        "started on a pump-only baseline",
+    )
+
+# -- the receipt held, and the entity ids said truly ------------------------
+_, _r13b_note = _r13b_load("notifications")
+_r13b_receipt = _r13b_note["action"][1]["choose"][0]
+R.check(
+    "the notifications blueprint holds the receipt through quiet hours instead of dropping it",
+    _r13b_note["mode"] == "parallel"
+    and "{{ not quiet }}" not in _r13b_receipt["conditions"]
+    and _r13b_receipt["sequence"][0]["if"] == ["{{ quiet }}"]
+    and _r13b_receipt["sequence"][0]["then"][0]["wait_for_trigger"] == [{"platform": "time", "at": "07:00:00"}],
+    repr(_r13b_receipt),
+)
+_r13b_claims = {
+    p.name: " ".join(p.read_text().split())
+    for p in (_fl_pathlib.Path(__file__).resolve().parent.parent / "blueprints/automation").glob("*.yaml")
+}
+R.check(
+    "no blueprint says an entity id is fixed without saying a second entry's ends in _2",
+    not [n for n, t in _r13b_claims.items() if "Entity ids are fixed at" in t and "`_2`" not in t],
+    "an unqualified claim",
+)
+
+sys.exit(R.close("FEATURE CHECKS (surface)"))

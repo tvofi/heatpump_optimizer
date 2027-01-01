@@ -43,7 +43,7 @@ from .const import (
 )
 from .const import finite_float
 from .currency import declared_currency, money_scale
-from .drift import comparable_ts, utc_instant
+from .drift import comparable_ts, utc_instant, utc_step_starts
 from .entry_config import EntryConfig
 from .inputs import normalize_price_per_kwh
 from .log_latch import log_held
@@ -833,6 +833,34 @@ def known_prices_for(
             break
         known.append(rows[idx][1])
     return known
+
+
+def day_rank(
+    current: float | None, entries: list[dict[str, Any]], now: datetime,
+    fee_fn: Any, local_fn: Any = None,
+) -> float | None:
+    """Where ``current`` sits among today's published all-in prices, 0 to 1.
+
+    The share of the day's quarter-hours that are cheaper, plus half the share
+    that cost the same, so a flat day reads 0.5. ``fee_fn`` is the fee series
+    the current price was built from. ``None`` without a current price or
+    with no published price from local midnight on.
+    """
+    if current is None:
+        return None
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    steps = [
+        at for at in utc_step_starts(midnight, 100, timedelta(minutes=15), 0)
+        if at.date() == now.date()
+    ]
+    day = np.asarray(known_prices_for(entries, steps, local_fn), dtype=float)
+    if not day.size:
+        return None
+    fees = np.asarray(fee_fn(steps), dtype=float)
+    if fees.size:
+        day = day + fees[: day.size]
+    same = np.isclose(day, current, rtol=0.0, atol=1e-9)
+    return float(np.mean((day < current) & ~same) + np.mean(same) / 2.0)
 
 
 def covers_now(

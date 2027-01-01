@@ -483,6 +483,8 @@ class FuseAdvisor(TypedDict, total=False):
 
 class ManualPlan(TypedDict, total=False):
     active: bool
+    #: When the override was applied: what tells one override from the next.
+    created_at: str | None
     expires_at: str
     space_slots: list[dict[str, str]] | None
     dhw_slots: list[dict[str, str]] | None
@@ -1048,6 +1050,7 @@ class ScenarioSavings(TypedDict):
 class GridView(TypedDict, total=False):
     current_price: float | None
     recent_kwh_price: float | None
+    price_day_rank: float | None
     prices_available: int
     weather_forecast_available: int
     outdoor_forecast_temperature: float | None
