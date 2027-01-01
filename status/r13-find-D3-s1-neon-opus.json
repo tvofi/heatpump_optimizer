@@ -1,1 +1,20 @@
-{"job_id": "r13-find-D3-s1-neon-opus", "state": "cancelled", "updated_at": "2026-12-31T23:29:54Z", "note": "cancelled: superseded by r13-find-D3-s1-neon-opus2 (heartbeat + inbox protocol)"}
+{
+  "state": "failed",
+  "worker": "cloud-2",
+  "pushed_refs": [],
+  "scripts": [
+    {
+      "cmd": "d3_s1_fork_verify.py batch (interrupted by environment shutdown)",
+      "rc": null,
+      "last_line": "probe_features_plan rc=0"
+    }
+  ],
+  "not_run": [
+    "remaining 13 d3_s1_fork_verify.py jobs",
+    "M3-M5",
+    "REPORT.json validation",
+    "push to refs/heads/probe/r13-find-D3-s1-neon"
+  ],
+  "updated_at": "2027-01-01T11:34:51Z",
+  "note": "interrupted by daily environment shutdown at 05:24Z; superseded by r13-find-D3-s1-neon-resume3 (already claimed)"
+}
