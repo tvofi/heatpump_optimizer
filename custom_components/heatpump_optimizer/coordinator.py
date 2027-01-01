@@ -268,7 +268,7 @@ from .price_model import (
 from . import sysid
 from .sysid import HousePlant, SysIdConfig, SystemIdentification, adoption_decision, step_detached
 from .plan_slots import paid_prices, solar_share
-from .plan_step import OUTDOOR_ANCHOR_TAU_HOURS, PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start
+from .plan_step import OUTDOOR_ANCHOR_TAU_HOURS, PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start, read_instants
 from .tariff import CapacityTariff, PeakTracker, peak_tariff_hours, peak_tariff_months
 from .grid_fee import (
     MODE_ENTITY,
@@ -4814,6 +4814,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # guessing from the magnitude misreads a moderate 20 km/h breeze as
         # a 20 m/s storm and doubles the predicted heat loss.
         step_starts = utc_step_starts(midnight, n_steps, FORECAST_STEP, step_offset)
+        ended = covering_forecast_row(self._weather_forecast, next(iter(step_starts), midnight)) is None
 
         parsed: list[
             tuple[datetime | None, tuple[float, float, float, float, float]]
@@ -4850,10 +4851,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         rows: list[tuple[float, float, float, float, float]] = []
         if timed:
             starts = [ts for ts, _ in timed]
-            for step_start in step_starts:
+            for step_start in read_instants(starts, step_starts, ended):
                 # Each entry holds until the next one begins; before the first
                 # entry the first is the best information there is, and past
-                # the last the caller pads flat anyway.
+                # the last the last holds (`read_instants` says when not).
                 idx = max(0, bisect_right(starts, step_start) - 1)
                 rows.append(timed[idx][1])
         else:
@@ -4861,20 +4862,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # entries starting now.
             for _, row in parsed:
                 rows.extend((row,) * 4)
-        outdoor: list[float] = []
-        wind: list[float] = []
-        precipitation: list[float] = []
-        solar: list[float] = []
-        humidity: list[float] = []
-        for temp, gust, rain, irradiance, rh in rows:
-            outdoor.append(temp)
-            wind.append(gust)
-            precipitation.append(rain)
-            solar.append(irradiance)
-            humidity.append(rh)
+        outdoor, wind, precipitation, solar, humidity = np.reshape(rows, (-1, 5)).T.tolist()
 
         health = getattr(self, "_input_health", None)
-        outdoor = hold_current_hour(outdoor, step_starts, health.live(CONF_OUTDOOR_TEMP_ENTITY) if health else None, decay_hours=OUTDOOR_ANCHOR_TAU_HOURS)
+        # An ended forecast says nothing of today's level for the thermometer to fade into (#4742).
+        outdoor = hold_current_hour(outdoor, step_starts, health.live(CONF_OUTDOOR_TEMP_ENTITY) if health else None, decay_hours=math.inf if ended else OUTDOOR_ANCHOR_TAU_HOURS)
         return outdoor, wind, precipitation, solar, humidity
 
     def _apply_open_meteo(

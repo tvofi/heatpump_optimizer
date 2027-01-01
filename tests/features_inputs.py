@@ -5651,6 +5651,53 @@ def _ff_coord(config, states):
     return c
 
 
+def _fx_plan(ends_h, sensor, rows=48, shape=lambda at: (4.0, 6.0, 0.5, 100.0, 80.0), wide=1):
+    """The five columns of a 24 h plan made at 14:00 on a held forecast whose last row ended ``ends_h`` ago (negative:
+    still to come). ``shape`` maps a row's start to its columns, ``wide`` is a row's hours; the thermometer reads -12 C, or there is none."""
+    c = _ff_coord({_in_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out"} if sensor else {}, {"sensor.out": _ff_at("-12", 1, False, "°C")})
+    now = _FR_NOW + timedelta(hours=2)
+    end, keys = now - timedelta(hours=ends_h), ("temperature", "wind_speed", "precipitation", "solar_irradiance", "humidity")
+    c._weather_forecast = [{"datetime": at.isoformat(), **dict(zip(keys, shape(at)))}
+                           for at in (end - timedelta(hours=wide * h) for h in range(rows, 0, -1))]
+    c._solar_radiation_forecast = []
+    midnight = now.replace(hour=0)
+    return [list(col) for col in c._weather_series(96, midnight, 56)]
+
+
+_fx_hour = lambda h: (4.0 + h / 10, 2.0 + h / 4, h / 24, 300.0 if 8 <= h < 16 else 0.0, 60.0 + h)  # noqa: E731
+_fx_day, _fx_ramp = (lambda at: _fx_hour(at.hour)), (lambda at: ((at - _FR_NOW).total_seconds() / 3600 - 2, 6.0, 0.5, 100.0, 80.0))  # the ramp reads a row's start, hours from 14:00
+_fx_want = [[_fx_hour((14 + i // 4) % 24)[col] for i in range(96)] for col in range(5)]
+_fx_flat = [[v] * 96 for v in (4.0, 6.0, 0.5, 100.0, 80.0)]
+_ep_dt.freeze(_FR_NOW)
+try:
+    # 10 h ago is after midnight, 4 h ago after this morning: both ended before the plan's first step
+    _fx_ended = {h: _fx_plan(h, False, shape=_fx_day) for h in (0, 4, 10, 60)}
+    _fx_warm = _fx_plan(4, True, shape=_fx_day)
+    _fx_const = {(h, s): _fx_plan(h, s) for h in (4, 60) for s in (False, True)}
+    _fx_short, _fx_fits = (_fx_plan(4, False, n, _fx_day) for n in (23, 24))
+    _fx_one, _fx_wide = _fx_plan(4, False, 1, _fx_ramp)[0], _fx_plan(4, False, 8, _fx_ramp, 6)[0]
+    _fx_within = {h: _fx_plan(-h, False, shape=_fx_ramp)[0] for h in (6, 47)}
+    _fx_live, _fx_last = _fx_plan(-24, True), _fx_plan(-1, True)
+finally:
+    _ep_dt.freeze(None)
+R.check("past a held forecast's end every column repeats its last day, hour by hour: temperature, wind, rain, sun, humidity (#4742)",
+        all(got == _fx_want for got in _fx_ended.values()), str({h: [col[::24] for col in got] for h, got in _fx_ended.items()}))
+R.check("a thermometer then sets the level for the whole plan, over the same daily swing, and leaves the other columns alone",
+        all(abs(v - (-12.0 + _fx_want[0][i] - _fx_want[0][0])) < 1e-9 for i, v in enumerate(_fx_warm[0])) and _fx_warm[1:] == _fx_want[1:], str(_fx_warm[0][::12]))
+R.check("a house without a thermometer has no less heat planned than on the last row: steady weather reads the same, wind and all",
+        all(_fx_const[h, False] == _fx_flat for h in (4, 60)), str([col[::48] for col in _fx_const[4, False]]))
+R.check("steady weather with a thermometer: its reading throughout, the wind kept",
+        all(_fx_const[h, True] == [[-12.0] * 96] + _fx_flat[1:] for h in (4, 60)), str([col[::48] for col in _fx_const[4, True]]))
+R.check("a forecast shorter than a day has no last day: its last row holds; one of exactly a day repeats",
+        _fx_short == [[v] * 96 for v in _fx_hour(9)] and _fx_fits == _fx_want, str([col[::24] for col in _fx_short]))
+R.check("the last day of 6-hour rows ends with the last row's six hours; a lone row holds",
+        _fx_wide == [float((i // 4 - (24 if i < 80 else 48) + 4) // 6 * 6 - 4) for i in range(96)] and _fx_one == [-5.0] * 96, str((_fx_wide[::4], _fx_one[::48])))
+R.check("null: a forecast that ends inside the plan is read hour by hour, then its last row holds, and no day repeats",
+        all(got == [float(min(i // 4, h - 1)) for i in range(96)] for h, got in _fx_within.items()), str({h: got[::4] for h, got in _fx_within.items()}))
+R.check("null: a forecast that still covers the plan's start is planned on, the thermometer fading into it",
+        all(got[0][0] == -12.0 and got[0][-1] > 3.0 and got[1:] == _fx_flat[1:] for got in (_fx_live, _fx_last)), str((_fx_live[0][::24], _fx_last[0][::24])))
+
+
 # --- D1-s2-11 and D6-s4-01/unavailable-input-pill
 _FF_SECOND = {
     _in_const.CONF_DHW_INLET_ENTITY: "°C", _in_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "°C",
