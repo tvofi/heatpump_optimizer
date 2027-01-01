@@ -217,3 +217,63 @@
 {"cell": "empty tests.yml:lane-proofs @ tool:check-wave-script", "rc": 0, "sec": 6.2, "fails": ["FAIL (probe, expected) threw: deliberate"]}
 {"cell": "empty tests.yml:lane-proofs @ tool:codeowners_gap", "rc": 0, "sec": 2.4, "fails": []}
 {"cell": "empty tests.yml:lane-proofs @ tool:policy_lint", "rc": 0, "sec": 112.8, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty tests.yml:browser @ step:ci-prelude", "rc": 0, "sec": 1.1, "fails": []}
+{"cell": "empty tests.yml:browser @ step:critical-path-and-flow", "rc": 0, "sec": 5.6, "fails": []}
+{"cell": "empty tests.yml:browser @ step:early-red-replay", "rc": 0, "sec": 2.0, "fails": []}
+{"cell": "empty tests.yml:browser @ step:merge-main-bot", "rc": 0, "sec": 1.8, "fails": []}
+{"cell": "empty tests.yml:browser @ step:push-script-decisions", "rc": 0, "sec": 4.0, "fails": []}
+{"cell": "empty tests.yml:browser @ step:record-row-generator", "rc": 0, "sec": 2.7, "fails": []}
+{"cell": "empty tests.yml:browser @ step:review-packet", "rc": 0, "sec": 10.6, "fails": []}
+{"cell": "empty tests.yml:browser @ step:app-push", "rc": 0, "sec": 104.3, "fails": []}
+{"cell": "empty tests.yml:browser @ step:review-strength-enumerator", "rc": 0, "sec": 15.2, "fails": []}
+{"cell": "empty tests.yml:browser @ step:selftest-absorb", "rc": 0, "sec": 7.7, "fails": []}
+{"cell": "empty tests.yml:browser @ step:round-metrics", "rc": 0, "sec": 198.0, "fails": []}
+{"cell": "empty tests.yml:browser @ tool:check-wave-script", "rc": 0, "sec": 9.1, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty tests.yml:browser @ tool:codeowners_gap", "rc": 0, "sec": 3.3, "fails": []}
+{"cell": "empty tests.yml:browser @ step:verdict-bus", "rc": 0, "sec": 302.9, "fails": ["error: failed to push some refs to '~", "error: src refspec verdict/7 does not match any"]}
+{"cell": "empty tests.yml:browser @ tool:policy_lint", "rc": 0, "sec": 111.5, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty tests.yml:briefs @ step:ci-prelude", "rc": 0, "sec": 1.2, "fails": []}
+{"cell": "empty tests.yml:briefs @ step:critical-path-and-flow", "rc": 0, "sec": 4.2, "fails": []}
+{"cell": "empty tests.yml:briefs @ step:early-red-replay", "rc": 0, "sec": 1.0, "fails": []}
+{"cell": "empty tests.yml:briefs @ step:merge-main-bot", "rc": 0, "sec": 1.5, "fails": []}
+{"cell": "empty tests.yml:briefs @ step:push-script-decisions", "rc": 0, "sec": 3.7, "fails": []}
+{"cell": "empty tests.yml:briefs @ step:record-row-generator", "rc": 0, "sec": 2.6, "fails": []}
+{"cell": "empty tests.yml:briefs @ step:review-packet", "rc": 0, "sec": 11.4, "fails": []}
+{"cell": "empty tests.yml:briefs @ step:review-strength-enumerator", "rc": 0, "sec": 18.7, "fails": []}
+{"cell": "empty tests.yml:briefs @ step:app-push", "rc": 0, "sec": 144.0, "fails": []}
+{"cell": "empty tests.yml:briefs @ step:selftest-absorb", "rc": 0, "sec": 9.6, "fails": []}
+{"cell": "empty tests.yml:briefs @ step:round-metrics", "rc": 0, "sec": 209.8, "fails": []}
+{"cell": "empty tests.yml:briefs @ tool:check-wave-script", "rc": 0, "sec": 8.4, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty tests.yml:briefs @ tool:codeowners_gap", "rc": 0, "sec": 3.1, "fails": []}
+{"cell": "empty tests.yml:briefs @ tool:policy_lint", "rc": 0, "sec": 104.3, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty tests.yml:briefs @ step:verdict-bus", "rc": 0, "sec": 296.1, "fails": ["error: failed to push some refs to '~", "error: src refspec verdict/7 does not match any"]}
+{"cell": "empty tests.yml:typing @ step:ci-prelude", "rc": 0, "sec": 1.2, "fails": []}
+{"cell": "empty tests.yml:typing @ step:critical-path-and-flow", "rc": 0, "sec": 4.0, "fails": []}
+{"cell": "empty tests.yml:typing @ step:early-red-replay", "rc": 0, "sec": 1.0, "fails": []}
+{"cell": "empty tests.yml:typing @ step:merge-main-bot", "rc": 0, "sec": 1.7, "fails": []}
+{"cell": "empty tests.yml:typing @ step:push-script-decisions", "rc": 0, "sec": 3.4, "fails": []}
+{"cell": "empty tests.yml:typing @ step:app-push", "rc": 0, "sec": 84.0, "fails": []}
+{"cell": "empty tests.yml:typing @ step:record-row-generator", "rc": 0, "sec": 2.2, "fails": []}
+{"cell": "empty tests.yml:typing @ step:review-packet", "rc": 0, "sec": 9.6, "fails": []}
+{"cell": "empty tests.yml:typing @ step:review-strength-enumerator", "rc": 0, "sec": 19.9, "fails": []}
+{"cell": "empty tests.yml:typing @ step:selftest-absorb", "rc": 0, "sec": 9.2, "fails": []}
+{"cell": "empty tests.yml:typing @ step:round-metrics", "rc": 0, "sec": 193.1, "fails": []}
+{"cell": "empty tests.yml:typing @ tool:check-wave-script", "rc": 0, "sec": 8.9, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty tests.yml:typing @ tool:codeowners_gap", "rc": 0, "sec": 2.9, "fails": []}
+{"cell": "empty tests.yml:typing @ tool:policy_lint", "rc": 0, "sec": 105.1, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty tests.yml:typing @ step:verdict-bus", "rc": 0, "sec": 301.3, "fails": ["error: failed to push some refs to '~", "error: src refspec verdict/7 does not match any"]}
+{"cell": "empty tests.yml:coverage-ratchet @ step:ci-prelude", "rc": 0, "sec": 0.7, "fails": []}
+{"cell": "empty tests.yml:coverage-ratchet @ step:critical-path-and-flow", "rc": 0, "sec": 4.7, "fails": []}
+{"cell": "empty tests.yml:coverage-ratchet @ step:early-red-replay", "rc": 0, "sec": 1.6, "fails": []}
+{"cell": "empty tests.yml:coverage-ratchet @ step:merge-main-bot", "rc": 0, "sec": 1.5, "fails": []}
+{"cell": "empty tests.yml:coverage-ratchet @ step:push-script-decisions", "rc": 0, "sec": 3.7, "fails": []}
+{"cell": "empty tests.yml:coverage-ratchet @ step:record-row-generator", "rc": 0, "sec": 2.1, "fails": []}
+{"cell": "empty tests.yml:coverage-ratchet @ step:review-packet", "rc": 0, "sec": 10.3, "fails": []}
+{"cell": "empty tests.yml:coverage-ratchet @ step:review-strength-enumerator", "rc": 0, "sec": 16.3, "fails": []}
+{"cell": "empty tests.yml:coverage-ratchet @ step:app-push", "rc": 0, "sec": 118.6, "fails": []}
+{"cell": "empty tests.yml:coverage-ratchet @ step:selftest-absorb", "rc": 0, "sec": 8.9, "fails": []}
+{"cell": "empty tests.yml:coverage-ratchet @ step:round-metrics", "rc": 0, "sec": 190.3, "fails": []}
+{"cell": "empty tests.yml:coverage-ratchet @ tool:check-wave-script", "rc": 0, "sec": 8.6, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty tests.yml:coverage-ratchet @ tool:codeowners_gap", "rc": 0, "sec": 3.0, "fails": []}
+{"cell": "empty tests.yml:coverage-ratchet @ tool:policy_lint", "rc": 0, "sec": 103.1, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty tests.yml:coverage-ratchet @ step:verdict-bus", "rc": 0, "sec": 284.0, "fails": ["error: failed to push some refs to '~", "error: src refspec verdict/7 does not match any"]}

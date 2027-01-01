@@ -16,7 +16,13 @@ for r in E:
     if c[0] == 'empty' and (r['state'] == 'undetected' or len(c) == 2): dec |= set(c[1:]); free |= set(c[1:]) if r['state'] == 'undetected' else set()
 JR = J('results_jobs.jsonl'); JB = {r['cell'].split(' @ ')[1]: r['rc'] for r in JR if r['cell'].startswith('base')}
 caught = {r['cell'].split(' @ ')[0].split()[1] for r in JR if r['cell'].startswith('empty') and 'group' not in r['cell'] and r['rc'] != JB.get(r['cell'].split(' @ ')[1])} | {'arch-score.yml:arch-score'}
-blind = sorted(free - caught); tally = [r for r in J('results_tally.jsonl') if r['rc'] == 0 and r['programs']]
+RD = __import__('jobs').readers()
+ranc = {r['cell'] for r in JR}
+def read(b):
+    f, j = b.split(':'); need = ['step:' + i for i in RD['.github/workflows/' + f]['steps']] + ['tool:policy_lint', 'tool:check-wave-script', 'tool:codeowners_gap']
+    return all(f'empty {b} @ {n}' in ranc or f'empty group:file:{f} @ {n}' in ranc for n in need)
+blind = sorted(b for b in free - caught if read(b)); print('not yet put to every reader', sorted(b for b in free - caught if not read(b)))
+tally = [r for r in J('results_tally.jsonl') if r['rc'] == 0 and r['programs']]
 # programs with no self-test
 O = [l.split(' ', 2) for l in subprocess.run([sys.executable, 'orphan_list.py'], cwd=H, capture_output=True, text=True).stdout.split('\n') if re.match(r'(held|unheld|undecided) ', l)]
 ost = {x[1]: x[0] for x in O}; prog = set()
