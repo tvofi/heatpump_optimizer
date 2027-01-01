@@ -40,6 +40,11 @@ Carry: #5065
 `tests/typing_ruler.py` measures 31 errors here, 29 at round 1's head and 29 on the merge base, in the same box. The 29 are the same on both of those and lie in files this branch does not touch. The two new ones are `no-any-return` in `solve_lead.py`, line 34 (`steps_over`) and line 70 (`_top`): each returns an untyped numpy result from a function declared to return an array. By the pinned count of 0 this turns the check red by itself.
 Carry: #5065
 
+**B4. Two gate scripts that the branch itself turns red.**
+- `tests/features_cycle.py`: "order: one plain run causes its effects in the one order, cut by the solving optimizer" fails and the script ends there with a KeyError, so its later checks do not run. All 105 checks pass at round 1's head and on the merge base. The fixture's record has `limits=None`, and the pipeline's new call `solve_lead.landed(result, record.inputs.limits, optimizer)` reads `limits.held_kw`; the run ends as `solve_failed`.
+- `tests/features_plan.py`: 1 of 703 fails, "#3529 m3/m8". It expects that an 8-minute rest of a hot-water step is not entered; the rule of #5079 enters it. Either the expectation is stale or the rule goes too far for a leg read from the pump's own duty signal: the fixer says which, and the check follows.
+Carry: #5079
+
 ## Round 1's findings
 
 1. **B1 (capped charge stopped by every slow plan): settled.** Fuse at 2.1 kW, 8-minute solves, a plan every 15 minutes, asked at the quarter's start: minutes under 45 °C round 1 97, here 35, merge base 18; hot-water starts 15, here 4, base 4; K min short 83.2, here 22.7, base 20.9. Shape round 1 did not use, a 7 A fuse: 240 min and 16 starts at round 1's head, here 41 and 3, base 24 and 3. 14-minute solves, 2.1 kW, plan 15 min after the last: here 27 to 28 min, base 28 to 64.
