@@ -1,6 +1,6 @@
 RESULT * - 388
-RESULT * true 3735
-RESULT * unverifiable 33
+RESULT * true 3740
+RESULT * unverifiable 27
 RESULT 02-optional-sensors.png stale 1
 RESULT 04-quick-setup.png stale 1
 RESULT 06-prefill-result.png stale 1
@@ -19,6 +19,6 @@ RESULT notifications.yaml false 6
 RESULT notify_on_manual_plan.yaml false 2
 RESULT notify_wood_cheaper_window.yaml false 3
 RESULT options-hot-water-by-day.png stale 1
-RESULT services.yaml false 1
+RESULT services.yaml false 2
 RESULT strings.json false 148
 RESULT rows=4332 unplaced=0 count

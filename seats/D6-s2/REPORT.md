@@ -8,16 +8,16 @@ Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Cells: services.yaml, strings
 2. Statements that looked false were driven: probes*.py call the production symbol and print the value, then again under one change. Two first drafts that did not move were not used.
 3. Figures were drawn again in a scratch copy, card pages in Chromium, screenshots read by eye.
 
-Rows: true 3735, false 166, stale 10, unverifiable 33, no claim 388.
+Rows: true 3740, false 167, stale 10, unverifiable 27, no claim 388.
 
 ```
 RESULT units=4332
 RESULT rows=4332
 RESULT claims=3944
-RESULT false=166
+RESULT false=167
 RESULT stale=10
-RESULT true=3735
-RESULT unverifiable=33
+RESULT true=3740
+RESULT unverifiable=27
 RESULT unrowed=0
 RESULT orphan=0
 RESULT malformed=0
@@ -91,7 +91,7 @@ notify_wood_cheaper_window.yaml says "one more notification"; three replans with
 
 ### D6-s2-08 services.yaml stops the what-if wood price at 10000, the action takes far more (low)
 
-The simulate_plan form in services.yaml bounds wood_price_sek_m3 to 1 to 10000, while the action accepts 0, 20000 and 50000, prices that occur in currencies with large units.
+The simulate_plan form in services.yaml bounds wood_price_sek_m3 to 1 to 10000, while the action accepts 0, 20000 and 50000, prices that occur in currencies with large units. Its head comment also credits Home Assistant with a lookup of translations that the named function does not make.
 
 - Measured: 3 of 3 prices outside the form bounds accepted; with "the action schema with the form bounds 1 to 10000, in memory": 0
 - Command: `PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py service_wood_price`
@@ -242,11 +242,37 @@ probe_blueprints.py and the notification probe need jinja2 and pyyaml on PYTHONP
 
 ## Not finished
 
-- D6.M2: 33 rows stay open, each with the obstacle that was met: other makers' firmware, integrations and manuals that searches did not find, Home Assistant core (a stub here), and measurements of a real house.
+- D6.M2: host blocked (www.daikin.eu): the yearly write limit in ab2e8a469d
+- D6.M2: custom_components/heatpump_optimizer/services.yaml#b2198ae84e: obstacle: hassfest is not in the Home Assistant package on PyPI, and its repository is outside this session
+- D6.M2: custom_components/heatpump_optimizer/services.yaml#8acb3a7ffb: obstacle: rests on hassfest, which is not in the Home Assistant package on PyPI
+- D6.M2: custom_components/heatpump_optimizer/strings.json#45889e57ec: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
+- D6.M2: custom_components/heatpump_optimizer/strings.json#e4307f3436: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
+- D6.M2: custom_components/heatpump_optimizer/strings.json#bec1e06873: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
+- D6.M2: custom_components/heatpump_optimizer/strings.json#705d073eea: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
+- D6.M2: custom_components/heatpump_optimizer/strings.json#45889e57ec.1: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
+- D6.M2: custom_components/heatpump_optimizer/strings.json#e4307f3436.1: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
+- D6.M2: custom_components/heatpump_optimizer/strings.json#bec1e06873.1: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
+- D6.M2: custom_components/heatpump_optimizer/strings.json#705d073eea.1: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
+- D6.M2: custom_components/heatpump_optimizer/strings.json#2deca6724c: obstacle: the meaning of register value 7 is the pump maker's; no published register list was found
+- D6.M2: custom_components/heatpump_optimizer/strings.json#f163589128: obstacle: the alarm registers belong to an external package that is not in the tree
+- D6.M2: custom_components/heatpump_optimizer/strings.json#75576a060c: obstacle: the 600 s limit is described in pull requests of the SHI integrations, the 0.5 K and the silent discard are not; the maker's manual was not found
+- D6.M2: custom_components/heatpump_optimizer/strings.json#e4065bf364: obstacle: the maker's SHI manual was not found in two searches; no source gives the ±5 K correction
+- D6.M2: custom_components/heatpump_optimizer/strings.json#e4065bf364.1: obstacle: the maker's SHI manual was not found in two searches; no source gives the ±5 K correction
+- D6.M2: custom_components/heatpump_optimizer/strings.json#5c4fea7997: obstacle: no Swedish company billing 15-minute peaks was found in two searches, nor a register that excludes one
+- D6.M2: custom_components/heatpump_optimizer/strings.json#45889e57ec.2: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
+- D6.M2: custom_components/heatpump_optimizer/strings.json#f1281b2c6e: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
+- D6.M2: custom_components/heatpump_optimizer/strings.json#e4307f3436.2: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
+- D6.M2: custom_components/heatpump_optimizer/strings.json#bec1e06873.2: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
+- D6.M2: custom_components/heatpump_optimizer/strings.json#705d073eea.2: obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them
+- D6.M2: custom_components/heatpump_optimizer/strings.json#2deca6724c.1: obstacle: the meaning of register value 7 is the pump maker's; no published register list was found
+- D6.M2: custom_components/heatpump_optimizer/strings.json#f163589128.1: obstacle: the alarm registers belong to an external package that is not in the tree
+- D6.M2: custom_components/heatpump_optimizer/strings.json#b147736704: obstacle: makers differ (Grant runs it independent of the mode, others do not); nothing counts "many"
+- D6.M2: custom_components/heatpump_optimizer/strings.json#3b60954eba: obstacle: 3 to 9 K is a house measurement; no data of a real loop is in the tree
+- D6.M2: docs/img/card/make_card_figures.mjs#0d9ee93123: obstacle: needs a recorded error history of a real house; the tree has none
 
 ## How far the rows reach
 
-- 2919 of 3735 true rows rest on the deciding statement found in live code (check.py), not on running it; 16 of the 91 false sentences of strings.json rest on reading as well.
+- 2919 of 3740 true rows rest on the deciding statement found in live code (check.py), not on running it; 16 of the 91 false sentences of strings.json rest on reading as well.
 - Rows marked no-claim hold no fact that code, data or a page can falsify: instructions, definitions of the user's own hardware, general physics and judgements without a measure.
 - The install levels of check_scopes.py --population were run only where a probe names one (valve, emitters, combi store, duty control); other install-dependent rows rest on the code path.
 - Solver-based probes use one or two houses and one price day each.
@@ -264,4 +290,4 @@ probe_blueprints.py and the notification probe need jinja2 and pyyaml on PYTHONP
 
 ## Exposure
 
-docs/dashboard-card.md, docs/configuration.md and README.md, only for the lines that embed a figure of these cells. Comments in product and test code name issue numbers. No earlier report and no GitHub record was read.
+docs/dashboard-card.md, docs/configuration.md and README.md, only for the lines that embed a figure of these cells. Comments in product and test code name issue numbers. No earlier report was opened. Two web searches on heat pump makers listed titles and short extracts of pull requests of this repository (3356, 3433, 1141, 1588, 4343); none was opened and no row rests on them.
