@@ -1,0 +1,32 @@
+green bash toolsbody_patch.sh --self-test | [] | ['body_patch self-test: 109 checks, 0 failed']
+green bash toolsopen_pr.sh --self-test | [] | ['open_pr: full prepr opt-in: release check']
+green bash toolsupdate_pr.sh --self-test | [] | ['update_pr: full prepr opt-in: release check']
+green python3 -I toolsagreement_py.py --out $TMPDIR/ag.json && node toolsagreement.mjs --py-json | [] | ['AGREEMENT ok']
+green python3 -I toolsselftest_absorb.py --self-test | [] | ['selftest_absorb self-test: 124 checks, 0 failed']
+green python3 toolsbatch_build_selftest.py | [] | ['roster_lib: no roster readable at origin/main; reading origin/main']
+green KNOWN=devknown_taint.txt python3 devent_slice.py --taint '\.github' 25500 | ["FAIL every file nightly-ha's driver stages from outside the package is a path whose change runs nightly-ha on the pull request  [pathspecs=['tests/nightly_ha.py', 'tests/ha_contract.py', 'tests/harnes"] | ['slice: 944 statements, 210 ok, 7 red, 0 new']
+RESULT sites_deleted=0 sites
+RESULT outside_noticed=0 checks
+RESULT load1=4.40
+RESULT thread_factor=1.0
+RESULT swapins=0
+
+green bash toolsbody_patch.sh --self-test | [] | ['body_patch self-test: 109 checks, 0 failed']
+green bash toolsopen_pr.sh --self-test | [] | ['open_pr: full prepr opt-in: release check']
+green bash toolsupdate_pr.sh --self-test | [] | ['update_pr: full prepr opt-in: release check']
+green python3 -I toolsagreement_py.py --out $TMPDIR/ag.json && node toolsagreement.mjs --py-json | [] | ['AGREEMENT ok']
+green python3 -I toolsselftest_absorb.py --self-test | [] | ['selftest_absorb self-test: 124 checks, 0 failed']
+green python3 toolsbatch_build_selftest.py | [] | ['roster_lib: no roster readable at origin/main; reading origin/main']
+red   KNOWN=devknown_taint.txt python3 devent_slice.py --taint '\.github' 25500 | ["FAIL CI-1: the existing-ci step's own file makes the dispatch step skip a head with a green or active CI run, not one with none or an unread listing; after a PAT push neither step calls GitHub  [(read", "FAIL every file nightly-ha's driver stages from outside the package is a path whose change runs nightly-ha on the pull request  [pathspecs=['tests/nightly_ha.py', 'tests/ha_contract.py', 'tests/harnes", "FAIL FAIL CI-1: the existing-ci step's own file makes the dispatch step skip a head with a green or activ"] | ["FAIL FAIL CI-1: the existing-ci step's own file makes the dispatch step skip a head with a green or activ"]
+RESULT sites_deleted=159 sites
+RESULT outside_noticed=1 checks
+RESULT load1=4.44
+RESULT thread_factor=1.0
+RESULT swapins=0
+
+red   python3 tests/entities.py | ['FAIL and is accepted when it does  [the scoped path records only what the diff can reach]', "FAIL CI-1: the existing-ci step's own file makes the dispatch step skip a head with a green or active CI run, not one with none or an unread listing; after a PAT push neither step calls GitHub  [(read", '2 of 3527 ENTITY CHECKS FAILED'] | ["Accuracy store: ignoring non-list 'samples' field (str); the other learned fields are unaffected"]
+RESULT sites_deleted=159 sites
+RESULT outside_noticed=1 checks
+RESULT load1=1.04
+RESULT thread_factor=1.0
+RESULT swapins=0
