@@ -70,6 +70,12 @@
 # v12.0.0: Round 12. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+# R13-HONEST-SAVING: each hot-water candidate gains one key, cost_per_month, in the sensor and in the payload; no
+# other leaf of any fixture moves. Both files were patched in those 14 paths alone, each value 30.4 times the
+# recorded cost_per_day: a whole record off the canonical machine would move other floats.
+coord_dhw  # new: candidates[].cost_per_month, up from absent
+coord_all_features  # new: candidates[].cost_per_month, up from absent
+#
 # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum

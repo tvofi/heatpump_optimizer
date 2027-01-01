@@ -13982,8 +13982,8 @@ R.check("#5066: with zone groups the limit is the named group's own, raised from
         _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
 
 R.section("R13-HONEST-SAVING: a metering window ends by the clock, and a month keeps its peaks through a wrong one")
-# #5490: a clock that steps back over a month change and returns used to leave the month's peaks and the closed month's
-# behind it. #5492: the receipt froze before the month's last window had closed, unless a later reading came first.
+# A clock that steps back over a month change and returns used to lose the peaks of both months (#5490).
+# The receipt froze before the month's last window had closed, unless a later reading came first (#5492).
 import itertools as _hs_it
 from datetime import timezone as _hs_tz
 from heatpump_optimizer import ledger as _hs_ledger, tariff as _hs_tariff

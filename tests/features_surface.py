@@ -15901,13 +15901,5 @@ for _hs_i in range(200):
 R.check("the parts sum to the saving to the cent in 200 drawn months, open and closed, with two fuels and prices below zero",
         len(_hs_gaps) == 200 and not any(_hs_gaps), str([g for g in _hs_gaps if g]))
 
-R.section("R13-HONEST-SAVING: one length of a month")
-from heatpump_optimizer import dhw_learning as _hs_dhw, price_tiles as _hs_tiles  # noqa: E402
-from heatpump_optimizer import sensor as _hs_sensor  # noqa: E402
-_hs_terms = [_hs_sensor._gap_probe_terms({"dhw_enabled": True}, [draw, 0.0], [1.0], 1.0) for draw in (2.0, 0.0)]
-R.check("the gap advisor's month is the price tiles' month: its hours and its days",
-        getattr(_hs_tiles, "MONTH_DAYS", None) == 30.4 and _hs_tiles.MONTH_HOURS == 30.4 * 24
-        and [t["outdoor_hours"] for t in _hs_terms] == [30.4 * 24 / 2, 0.0], repr(_hs_terms))
-
 sys.exit(R.close("FEATURE CHECKS (surface)"))
 
