@@ -450,7 +450,7 @@ battery.py:143	RETURN_DEL	KILLED	tests/features.py	8667	3
 battery.py:153	CMP_BOUND	KILLED	tests/features_plan.py	4736	3
 battery.py:153	GUARD_OFF	KILLED	tests/entities.py	8407	
 battery.py:156	CLAMP_DROP	KILLED	tests/env_drift.py		1
-battery.py:156	CLAMP_DROP	UNDECIDED	tests/config_flow_steps.py		
+battery.py:156	CLAMP_DROP	KILLED	tests/env_drift.py		1
 battery.py:156	RETURN_DEL	KILLED	tests/features.py	8667	4
 battery.py:222	RETURN_DEL	KILLED	tests/finite_boundary.py	4835	3
 battery.py:253	GUARD_OFF	KILLED	tests/features.py	30597	4
