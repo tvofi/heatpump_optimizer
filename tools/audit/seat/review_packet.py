@@ -955,6 +955,8 @@ DOCS_SHAPE = "Docs: <facts> | <words searched> | <sentences, or none>"
 DOCS_ROOTS = ("custom_components/", "tools/")
 #: The languages `comment_ratchet.code_of` reads; any other file is compared as it stands.
 CODE_SUFFIXES = (".py", ".js", ".mjs", ".sh")
+#: Generated: no reader's sentence follows from a re-recording.
+DOCS_GENERATED = ("tools/ci/selftest_closures.json",)
 NOTHING = re.compile(r"(?:none|nothing|n/?a|null)[.:]?|\W*", re.I)
 
 
@@ -972,9 +974,12 @@ def docs_line_fault(text: str) -> str | None:
     if any(re.fullmatch(r"<[^<>]*>", f) for f in fields):
         return "malformed: the shape's own placeholder is not an answer"
     facts, words, _ = fields
-    if NOTHING.fullmatch(facts):
+    none = re.fullmatch(r"none:(.*)", facts, re.I)
+    why = none[1].strip() if none else ""
+    reasonless = none and (NOTHING.fullmatch(why) or re.fullmatch(r"<[^<>]*>", why))
+    if NOTHING.fullmatch(facts) or reasonless:
         return "malformed: no facts needs its reason, `none: <why>`"
-    if NOTHING.fullmatch(words) and not re.match(r"none: *\w", facts):
+    if NOTHING.fullmatch(words) and not none:
         return "malformed: facts without the words searched"
     return None
 
@@ -1046,9 +1051,12 @@ def pure_move(old: dict[str, str], new: dict[str, str]) -> bool:
 
 
 def meaning_changed(old: dict[str, str], new: dict[str, str]) -> list[str]:
-    """The files of two {path: text} maps whose code differs, comments, layout and pure moves apart."""
+    """The files of two {path: text} maps whose code differs, comments, layout and pure moves apart.
+    A file gone from its path is never such a move: every sentence that names it is then false."""
     diff = [p for p in sorted(old.keys() | new.keys())
             if p not in old or p not in new or (old[p] != new[p] and _code(p, old[p]) != _code(p, new[p]))]
+    if any(p not in new for p in diff):
+        return diff
     at = lambda side: {p: side[p] for p in diff if p in side}  # noqa: E731
     return [] if pure_move(at(old), at(new)) else diff
 
@@ -1061,7 +1069,7 @@ def docs_scope(main: str, head: str, rh: str | None) -> tuple[str, list[str]]:
     files = set(git("diff", "--name-only", "--no-renames", "-z", base, head).split("\0"))
     if rh:
         files |= set(git("diff", "--name-only", "--no-renames", "-z", git("merge-base", main, rh).strip(), rh).split("\0"))
-    return rh or base, sorted(f for f in files if f.startswith(DOCS_ROOTS) and not f.endswith(".md"))
+    return rh or base, sorted(f for f in files if f.startswith(DOCS_ROOTS) and not f.endswith(".md") and f not in DOCS_GENERATED)
 
 
 def docs_owed(main: str, head: str, rh: str | None = None) -> list[str]:
@@ -1411,7 +1419,8 @@ def _self_test() -> int:
     check("a constant moved beside its function, its importer following it, is a pure move",
           mv("N = 1\ndef f():\n    return N\n", "M = 2\n", a="from tools.b import N\ndef f():\n    return N\n", b="M = 2\nN = 1\n") == [])
     check("a name taken from another changed file's different import of it is no move",
-          mv("from p import f\nA = f\n", "from q import f\nB = f\n", a="from q import f\nA = f\n", b="from q import f\nB = f\n") == ["tools/a.py"])
+          mv("from p import f\nA = f\n", "from q import f\nB = f\ndef h():\n    pass\n",
+             a="from q import f\nA = f\ndef h():\n    pass\n", b="from q import f\nB = f\n") == ["tools/a.py", "tools/b.py"])
     check("a file changed in its comments alone is not named beside one whose code changed",
           mv("N = 1\n", "M = 1\n", a="N = 1  # one\n", b="M = 2\n") == ["tools/b.py"])
     check("constants that stayed and changed places are no move",
