@@ -1786,7 +1786,7 @@ QUEUE_OPEN = "queue.open"            # the live train's pid: the queue accepts a
 QUEUE_SPOOL = "queue-add.jsonl"      # one entry per line, appended by `add`
 QUEUE_PENDING = "queue.pending.json"  # the PRs still to run (running and later batches), read by review_packet
 QUEUE_SEEN = "queue.seen.json"        # every PR the live train held: {pr: {verdict, state[, class]}}
-ADD_SETTLE_SECONDS = 10              # how long `add` waits on a train.sh starting, or one closing
+ADD_SETTLE_SECONDS = 30              # how long `add` waits on a train.sh starting, or one closing
 
 
 # THE BLAST RANK (R11-TRAIN-THROUGHPUT-P2, carries 8ffdacdb and 8f089ac0; owner
@@ -6222,11 +6222,19 @@ RECOMMENDED = ("--overlap", "--approval-carry", "--skip-bad", "--free-holders", 
 SWEEP_SEEN = "sweep-added.json"  # {pr: the head the sweep handed to `add`}
 
 
+AUTO_LEASE_SECONDS = 12 * 3600
+
+
 def auto_train_argv(repo: str, state: "str | Path", mandate: "str | None") -> "list[str]":
     """The train.sh a sweep's or an event's `add` starts when none is live: a bare
-    launch, so it runs RECOMMENDED and reads the state dir's mandate file itself."""
+    launch, so it runs RECOMMENDED and reads the state dir's mandate file itself. train.sh
+    reads HPO_LOOP_* too; here only the lease fields they leave open get a default."""
+    end = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + AUTO_LEASE_SECONDS))
+    lease = [] if os.environ.get("HPO_LOOP_LEASE") else [
+        x for var, *pair in (("OWNER", "--owner-session", "merge-train-auto"), ("END_TIME", "--end-time", end),
+                             ("EFFECT", "--sign-of-effect", "merge-completed")) if not os.environ.get(f"HPO_LOOP_{var}") for x in pair]
     return ["bash", str(ROOT / "tools/audit/seat/train.sh"), "--repo", repo, "--state-dir", str(state),
-            *(["--mandate", mandate] if mandate else [])]
+            *(["--mandate", mandate] if mandate else []), *lease]
 
 
 def open_train_stops(ledger_log: "str | None" = None) -> list:
@@ -9668,19 +9676,44 @@ def _queue_self_test(check) -> None:
     real_sweep, real_add = g["sweep"], g["train_add"]
     g["sweep"] = lambda t, argv, **kw: seen_argv.append(("sweep", t.mandate, argv)) or 0
     g["train_add"] = lambda t, item, argv, **kw: seen_argv.append(("add", item, argv)) or 0
+    loop_env_keys = ("HPO_LOOP_LEASE", "HPO_LOOP_OWNER", "HPO_LOOP_END_TIME", "HPO_LOOP_EFFECT",
+                     "HPO_LOOP_PINNED_HEAD", "HPO_LOOP_HEAD_REF", "HPO_STATE_DIR")
+    saved_loop = {k: os.environ.pop(k, None) for k in loop_env_keys}
     try:
         rc1 = main(["sweep", "--state-dir", tmp.name, "--mandate", "M", "--repo", "o/r"])
         rc2 = main(["add", "7", hx("1"), "--state-dir", tmp.name, "--repo", "o/r", "--auto"])
         rc3 = main(["add", "7", hx("1"), "--state-dir", tmp.name, "--repo", "o/r", "--auto", "--", "--overlap"])
+        want_argv = auto_train_argv("o/r", tmp.name, "M")
+        bare_no_m = auto_train_argv("o/r", tmp.name, None)
+        os.environ["HPO_LOOP_LEASE"] = str(Path(tmp.name) / "l.json")
+        lease_argv = auto_train_argv("o/r", tmp.name, None)
+        os.environ.pop("HPO_LOOP_LEASE", None)
+        os.environ["HPO_LOOP_OWNER"] = "me"
+        owner_argv = auto_train_argv("o/r", tmp.name, None)
+        os.environ.pop("HPO_LOOP_OWNER", None)
     finally:
         g["sweep"], g["train_add"] = real_sweep, real_add
-    want_argv = auto_train_argv("o/r", tmp.name, "M")
+        for k, v in saved_loop.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    def _strip_end(a: "list[str]") -> "list[str]":
+        if "--end-time" in a:
+            j = a.index("--end-time")
+            return [*a[:j + 1], "<END>", *a[j + 2:]]
+        return a
     check("sweep's CLI: one sweep under the mandate, its started train a bare hand launch of train.sh "
-          "(--repo --state-dir --mandate, no flag: RECOMMENDED is train.sh's default)",
-          rc1 == 0 and seen_argv[0] == ("sweep", "M", want_argv)
+          "carrying a loop lease (--repo --state-dir --mandate plus lease, no batch flag: RECOMMENDED is train.sh's default)",
+          rc1 == 0 and seen_argv[0][0] == "sweep" and seen_argv[0][1] == "M"
+          and _strip_end(seen_argv[0][2]) == _strip_end(want_argv)
           and want_argv[1].endswith("tools/audit/seat/train.sh")
-          and want_argv[2:] == ["--repo", "o/r", "--state-dir", tmp.name, "--mandate", "M"]
-          and auto_train_argv("o/r", tmp.name, None)[2:] == ["--repo", "o/r", "--state-dir", tmp.name])
+          and want_argv[2:8] == ["--repo", "o/r", "--state-dir", tmp.name, "--mandate", "M"]
+          and "--owner-session" in want_argv and "--end-time" in want_argv and "--sign-of-effect" in want_argv
+          and bare_no_m[2:6] == ["--repo", "o/r", "--state-dir", tmp.name]
+          and lease_argv[2:] == ["--repo", "o/r", "--state-dir", tmp.name]
+          and owner_argv[6:9:2] == ["--end-time", "--sign-of-effect"] and len(owner_argv) == 10
+          and not any(f in want_argv for f in RECOMMENDED))
     # P312: the spool drains priority (HOTFIX) entries first, then critical-path, then arrival order.
     def drain312(entries, cp=("cp",)):
         heads = {1: "plain", 2: "plain", 3: "cp", 4: "plain"}
@@ -9761,9 +9794,65 @@ def _queue_self_test(check) -> None:
           and all(_parser().parse_args(["batch", "q.json", f]) for f in RECOMMENDED))
     check("add --auto (bus.sh's event add): the same started train, the comment left for admit_add to fill; "
           "--auto with `--` flags is refused",
-          rc2 == 0 and seen_argv[1] == ("add", {"pr": 7, "verdict": hx("1"), "verdict_comment": None},
-                                         auto_train_argv("o/r", tmp.name, None))
+          rc2 == 0 and seen_argv[1][:2] == ("add", {"pr": 7, "verdict": hx("1"), "verdict_comment": None})
+          and _strip_end(seen_argv[1][2]) == _strip_end(bare_no_m)
           and rc3 == 2 and len(seen_argv) == 2)
+    # B1: drive real launch_detached into real tools/audit/seat/train.sh (with auto_train_argv and with no lease).
+    with tempfile.TemporaryDirectory(prefix="mt-b1-") as td:
+        b1 = Path(td)
+        o, c, st1, hpo = b1 / "o", b1 / "c", b1 / "state", b1 / "hpo"
+        sys.path.insert(0, str(ROOT / "tests"))
+        from throwaway_git import throwaway_git_clone, throwaway_git_init
+        throwaway_git_init(o, "-q", "-b", "main")
+        (o / "tools/audit/seat").mkdir(parents=True)
+        ran = b1 / "child-ran"
+        (o / "tools/audit/seat/merge_train.py").write_text(
+            f'RECOMMENDED = {RECOMMENDED!r}\nimport pathlib, time\npathlib.Path({str(ran)!r}).touch()\ntime.sleep(20)\n'
+        )
+        for f in ("toolchain.py", "pr_args.sh"):  # checkout_fresh runs the checkout's own
+            (o / "tools/audit/seat" / f).write_bytes((ROOT / "tools/audit/seat" / f).read_bytes())
+        subprocess.run(["git", "-C", str(o), "-c", "user.name=t", "-c", "user.email=t@t", "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(o), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "fx"], check=True)
+        subprocess.run(["git", "-C", str(o), "branch", "toolchain/stable"], check=True)
+        throwaway_git_clone(o, c, "-q")
+        (hpo / "venv-ci/bin").mkdir(parents=True)
+        py_stub = hpo / "venv-ci/bin/python3"
+        py_stub.write_text(f'#!/bin/bash\nexec {sys.executable} "$@"\n')
+        py_stub.chmod(0o755)
+        st1.mkdir()
+        q1 = b1 / "q.json"
+        q1.write_text("[]\n")
+        saved_b1 = {k: os.environ.pop(k, None) for k in loop_env_keys}
+        os.environ["HPO_STATE_DIR"] = str(hpo)
+        try:
+            argv_ok = auto_train_argv("o/r", st1, None) + ["--checkout", str(c), "--queue", str(q1)]
+            pid_ok, err_ok = launch_detached(argv_ok, st1)
+            reg_ok = pid_ok > 0 and (hpo / "leases" / f"train-{pid_ok}.json").is_file()
+            # train.pid stands before checkout_fresh can still refuse, so only the child's own mark shows a train
+            for _ in range(400):
+                if ran.exists() or not (pid_ok and pid_alive(pid_ok)):
+                    break
+                time.sleep(0.05)
+            if pid_ok:
+                os.kill(pid_ok, signal.SIGTERM)
+                for _ in range(400):  # the zombie keeps its number, so its files say when it is done
+                    if not (st1 / "train.pid").exists():
+                        break
+                    time.sleep(0.05)
+            cleaned_ok = pid_ok > 0 and not (st1 / "train.pid").exists() and not (hpo / "leases" / f"train-{pid_ok}.json").exists()
+            argv_bad = ["bash", str(ROOT / "tools/audit/seat/train.sh"), "--repo", "o/r",
+                        "--state-dir", str(st1), "--checkout", str(c), "--queue", str(q1)]
+            pid_bad, err_bad = launch_detached(argv_bad, st1)
+            if pid_bad:
+                os.kill(pid_bad, signal.SIGTERM)
+        finally:
+            for k, v in saved_b1.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        check("B1 launch_detached -> real train.sh: auto_train_argv starts, its child runs, registers lease, cleans on TERM; no lease refuses",
+              ran.exists() and pid_ok > 0 and err_ok == "" and reg_ok and cleaned_ok and pid_bad == 0 and "LEASE REFUSE" in err_bad)
     tmp.cleanup()
 
 
