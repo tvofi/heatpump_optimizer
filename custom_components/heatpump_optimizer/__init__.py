@@ -105,6 +105,7 @@ PLATFORM_LIST = [
     Platform.CLIMATE,
     Platform.SWITCH,
     Platform.DATETIME,
+    Platform.CALENDAR,
 ]
 # Diagnostics is deliberately NOT here. Home Assistant has no
 # ``Platform.DIAGNOSTICS``: the diagnostics component discovers

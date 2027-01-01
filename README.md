@@ -253,7 +253,7 @@ The boundaries of each path — what it can reach and what it cannot — are
 collected in [Known limitations](#known-limitations) below, along with the
 limitations that apply to the integration as a whole.
 
-Each path is detailed below: [Switch and climate entity](#switches-climate-and-datetime-entities), [Inverter frequency: observe first, control if you say so](#inverter-frequency-observe-first-control-if-you-say-so), and [Heat-curve control](#heat-curve-control) (MQTT topics, offset entity, or stored curve parameter). The setup fields for every row live in [docs/configuration.md](./docs/configuration.md).
+Each path is detailed below: [Switch and climate entity](#switches-climate-datetime-and-calendar-entities), [Inverter frequency: observe first, control if you say so](#inverter-frequency-observe-first-control-if-you-say-so), and [Heat-curve control](#heat-curve-control) (MQTT topics, offset entity, or stored curve parameter). The setup fields for every row live in [docs/configuration.md](./docs/configuration.md).
 
 ## Known limitations
 
@@ -478,7 +478,7 @@ Every field and its range is documented in
 
 ### Your first week
 
-- **Immediately.** All 84 entities appear and the first plan is solved within one
+- **Immediately.** All 85 entities appear and the first plan is solved within one
   optimization interval (30 minutes by default). Add the dashboard card and you
   can see what it intends to do.
 - **Day one.** If you want the commissioning step test, first switch on *Allow a one-off measurement experiment* under **Learning, diagnostics & reset → Self-learning and diagnostics**. It is off on a fresh install, and until it is on, **Run System Identification** refuses a press with an error telling you to turn it on. With the
@@ -503,7 +503,7 @@ Separability (a room thermometer list), Pump Duty Step (Pump duty control not
 Off), Slab Temperature, Upper Floor (floor heating on both floors; the model's
 estimate, disabled by default since no probe reads it), and the Second Heat Source Status sensor with the Second Heat Source and Second
 Heat Source Manual Control switches (a hybrid second heat source).
-Twenty of the entities below (nineteen sensors and the wood binary sensor) are disabled by default because the ordinary install
+Twenty-one of the entities below (nineteen sensors, the wood binary sensor and the plan calendar) are disabled by default because the ordinary install
 cannot light them. They cover optional probes and meters, the capacity tariff, PV, the
 wood furnace, niche hardware, and the one compatibility duplicate (Upper Floor
 Temperature). They can be enabled from the entity registry,
@@ -668,7 +668,7 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | Learning Finalize Debug Collection | Diagnostic. End the week of debug data now, so Download diagnostics carries it final. Unavailable unless *Collect a week of debug data* is on and the collection has not already stopped |
 | Prediction Accuracy Diagnose Last Interval | Explain the last interval's temperature error input by input, on the Prediction Accuracy sensor |
 
-### Switches, climate and datetime entities
+### Switches, climate, datetime and calendar entities
 
 | Entity | Platform | What it does |
 |---|---|---|
@@ -681,6 +681,7 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | Block Space Heating | switch | Holds space heating at zero for two hours |
 | External Heat Block Override | switch | Lets the plan heat while external heat is detected |
 | Heat Pump Optimizer | climate | A virtual thermostat for your comfort target |
+| Heating plan | calendar | One event for each planned space-heating or hot-water slot, to set beside your own calendars (disabled by default) |
 
 ### Conditional hybrid entities
 

@@ -517,9 +517,10 @@ class MonthlySavingsSensor(HeatPumpOptimizerSensorBase):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 2
     # R9-UX-6: 24 receipts are about 30 KB, over the recorder's 16 KB
-    # attribute limit, and the replay is restated daily: the Savings tab
-    # reads both live, and history has the ledger's own months.
-    _unrecorded_attributes = frozenset({"receipts", "plan_replay", "scenario_savings"})
+    # attribute limit, the replay is restated daily and closed months never
+    # change: the Savings tab reads them all live, and history has the
+    # ledger's own months.
+    _unrecorded_attributes = frozenset({"receipts", "plan_replay", "scenario_savings", "savings_months"})
 
     def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
         super().__init__(coordinator, entry, "monthly_savings", "plan_monthly_savings")
@@ -1555,6 +1556,13 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
         plan = self.coordinator.data.get(self._plan_key)
         return plan if isinstance(plan, dict) else {}
 
+    def _house_attributes(self) -> dict[str, Any]:
+        """The setup drawing and the sensor ranking, on the space plan alone: the card reads both there."""
+        if self._plan_kind != "space":
+            return {}
+        # The drawing is the config flow's own (item 33); the ranking is config and the live power series, never a solve (#1269).
+        return {"setup_topology": self.coordinator.describe_setup(), **_sensor_advisor_attribute(self.coordinator)}
+
     @property
     def native_value(self) -> str | None:
         plan = self._plan
@@ -1589,13 +1597,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 # not something derived from a plan, and the card needs it to
                 # bound editing before the first plan has arrived.
                 "manual_plan_window_hours": MANUAL_PLAN_WINDOW_HOURS,
-                # Configuration-derived, so it exists before the first plan
-                # does; the card's setup page should not need a solve to draw.
-                "setup_topology": self.coordinator.describe_setup(),
-                # Likewise the #1269 ranking of unconfigured optional
-                # temperature sensors: config plus the live power series,
-                # never a solve. Absent when nothing can be ranked.
-                **_sensor_advisor_attribute(self.coordinator),
+                **self._house_attributes(),
                 # Likewise the configured hot-water windows, in the spec
                 # grammar, so the schedule editor can be used before a solve
                 # -- once there is hot water to schedule (above).
@@ -1697,13 +1699,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             # would show slots as pinned beyond the point `channel_pins` frees
             # them -- which is the failure this number exists to prevent.
             "manual_plan_window_hours": MANUAL_PLAN_WINDOW_HOURS,
-            # The configured topology for the card's setup page (item 33),
-            # emitted by the coordinator so the config flow's overview and
-            # the card can never disagree about what the system looks like.
-            "setup_topology": self.coordinator.describe_setup(),
-            # The #1269 sensor ranking, on the populated path too: the same
-            # config-derived payload as above, absent when nothing ranks.
-            **_sensor_advisor_attribute(self.coordinator),
+            **self._house_attributes(),
             # The currency the plan's costs are in (see the no-plan branch).
             "currency": self.coordinator.currency,
             "wood_fuel": data.get("wood_fuel"),
