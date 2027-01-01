@@ -1,0 +1,6 @@
+header path:
+  File "tests/features.py[duty-switch]", line 62, in <module>
+  File "tests/features.py[duty-switch]", line 38, in _fz_coord
+NameError: name '_PaCoord' is not defined
+---chart
+abort: not-first: '{{issues_chart}}\n<section>\n  <h2>Swimlanes</h2>' occurs 0 times
