@@ -1,1 +1,3 @@
 sent	head	finding	weight	settled at	how checked
+23:31Z	d1a95e5144	entity.py:679 turned on entries Home Assistant itself had set to "integration" because the person keeps "Enable newly added entities" off: update from v12.0.0, 0 of 84 on at the base, 12 on and a second set-up at the head	blocking	22b72934a4	own run: seam_entities_live.py, v12.0.0 with --pref-off, then the head on the same stores: 0 of 84 on, one set-up
+23:39Z	22b72934a4	#5141 sibling: wood_cheaper, wood_burn_advisor, monthly peak (projected_peak_kw), power headroom (horizon_headroom_kw) and solar self-use show a plan past its limit; day 3 of Off: wood_cheaper on with windows of day 0, and the shipped wood blueprint sends it each morning; README.md:548 says otherwise	blocking	open	

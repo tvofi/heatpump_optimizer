@@ -12,7 +12,7 @@ The clock is set, not read: two runs see the same instant, so a difference is th
 No network: every HTTP request is refused. Nothing but the service calls leaves the core.
 
   dump     --root CHECKOUT --house NAME --config DIR --out FILE
-           [--walk day|once] [--owner] [--to HOUSE] [--pref-off] [--no-prices] [--later HOURS]
+           [--walk day|once|off] [--owner] [--to HOUSE] [--pref-off] [--no-prices] [--later HOURS]
   compare  ONE.json TWO.json
 
 ``--config`` holds Home Assistant's own stores. A second run on the same folder starts on the
@@ -111,7 +111,8 @@ HOUSES = {
                    "house_power_entity": "sensor.house_power", "compressor_freq_sensor": "sensor.freq",
                    "system_identification_enabled": True, "comfort_learning_enabled": True, "away_enabled": True,
                    "external_heat_detection_enabled": True},
-    "wood": {**SENSED, "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.buffer", "wood_price_sek_m3": 600.0},
+    "wood": {**SENSED, "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wood_tank", "wood_price_sek_m3": 250.0,
+             "wood_type": "birch", "wood_packing": "packed", "wood_furnace_efficiency": 75.0, "external_heat_detection_enabled": True},
     "hybrid": {**SENSED, "hybrid_source_enabled": True, "hybrid_source_cost": 0.9, "hybrid_source_capacity_kw": 10.0},
     "duty": {**SENSED, "pump_duty_mode": "observe"},
     "debug": {**SENSED, "debug_collect_enabled": True},
@@ -122,7 +123,7 @@ LATER = {"mixing_valve_mode": "manual", "mixing_valve_target": 22.0, "ecl110_dis
          "dhw_temp_entity": "sensor.tank", "buffer_tank_temp_entity": "sensor.buffer", "indoor_temp_entity": "sensor.indoor"}
 HOUSES["bare_later"] = {**COMMON, **LATER}
 TEMPS = {"sensor.indoor": 21.4, "sensor.outdoor": -3.0, "sensor.floor": 27.5, "sensor.tank": 51.0, "sensor.lower": 22.1,
-         "sensor.buffer": 37.0, "sensor.room_a": 21.0, "sensor.room_b": 20.2}
+         "sensor.buffer": 37.0, "sensor.wood_tank": 24.0, "sensor.room_a": 21.0, "sensor.room_b": 20.2}
 
 
 def seed(hass, *, prices: bool = True) -> None:
@@ -257,6 +258,47 @@ def dump(hass, entry) -> dict:
     return out
 
 
+def plan_facts(hass, entry) -> dict:
+    """What the entities show which only the plan can have told them.
+
+    Each is read three times: as published, with the payload built again from the same plan (the
+    control: nothing may differ), and with the payload built from no plan at all. What differs in
+    the third came from the plan; read while that plan is past its limit, it is an old answer.
+    """
+    from homeassistant.helpers.entity_platform import async_get_platforms
+
+    coordinator = entry.runtime_data
+    held, kind = coordinator.data, type(coordinator)
+    if not held or coordinator._optimization_result is None:
+        return {"control": {}, "from_plan": {}}
+    entities = [e for p in async_get_platforms(hass, DOMAIN) for e in p.entities.values()]
+
+    def read(payload) -> dict:
+        coordinator.data = payload
+        out = {}
+        for entity in entities:
+            name = next((n for n in ("native_value", "is_on", "hvac_action") if hasattr(type(entity), n)), None)
+            up = entity.available
+            own = plain(dict((entity.extra_state_attributes if up else None) or {}))
+            out[entity.entity_id] = {"available": up, "state": plain(getattr(entity, name)) if up and name else None,
+                                     **{f"@{k}": v for k, v in own.items()}}
+        return out
+
+    def apart(one: dict, two: dict) -> dict:
+        none = "<no such attribute>"
+        return {k: {n: [row.get(n, none), two[k].get(n, none)] for n in sorted({*row, *two[k]}) if row.get(n, none) != two[k].get(n, none)}
+                for k, row in one.items() if row != two[k]}
+
+    try:
+        published = read(held)
+        again = read({**coordinator._build_data_dict()})
+        coordinator.__class__ = type(kind.__name__, (kind,), {"_optimization_result": None})
+        without = read({**coordinator._build_data_dict(), "plan_stale": held.get("plan_stale"), "plan_age_minutes": held.get("plan_age_minutes")})
+    finally:
+        coordinator.__class__, coordinator.data = kind, held
+    return {"control": apart(published, again), "from_plan": apart(published, without)}
+
+
 class Logged(logging.Handler):
     def __init__(self) -> None:
         super().__init__(logging.WARNING)
@@ -361,13 +403,22 @@ async def walk(args) -> dict:
                 registry.async_update_entity(rows[name].entity_id, new_entity_id=f"{domain}.my_{name}", name=f"My {name}", icon="mdi:home")
         await rest()
         keep("owner")
-    if args.walk == "day" and entry.state is ConfigEntryState.LOADED:
+    if args.walk in ("day", "off") and entry.state is ConfigEntryState.LOADED:
         for reg in er.async_entries_for_config_entry(registry, entry.entry_id):
             if str(reg.disabled_by) == "integration":
                 registry.async_update_entity(reg.entity_id, disabled_by=None)
         await rest()
         keep("all_on")
-        for name, mode, hours in (("off_now", "off", 0), ("off_3h", None, 3), ("comfort_3h", "comfort", 0), ("boost_3h", "boost", 0),
+        if args.walk == "off":  # switched off, then looked at each day, every input still reporting
+            await coordinator().async_set_mode("off", refresh=False)
+            for day in range(4):
+                Clock.advance(hours=24 if day else 0, minutes=1)
+                seed(hass)
+                await coordinator().async_refresh()
+                await settle(hass)
+                keep(f"off_day_{day}")
+                phases[f"off_day_{day}"]["plan_facts"] = plan_facts(hass, entry)
+        for name, mode, hours in () if args.walk == "off" else (("off_now", "off", 0), ("off_3h", None, 3), ("comfort_3h", "comfort", 0), ("boost_3h", "boost", 0),
                                   ("economy", "economy", 0), ("auto", "auto", 0)):
             Clock.advance(hours=hours, minutes=1)
             seed(hass)
@@ -376,11 +427,16 @@ async def walk(args) -> dict:
             await coordinator().async_refresh()
             await settle(hass)
             keep(name)
+            if name in ("off_3h", "boost_3h", "economy"):
+                phases[name]["plan_facts"] = plan_facts(hass, entry)
         solved = coordinator().async_run_optimization
 
         async def failing(*_a, **_k):
             return "solver_failed"
 
+        if args.walk == "off":
+            await hass.async_stop(force=True)
+            return out
         coordinator().async_run_optimization = failing
         Clock.advance(hours=3)
         seed(hass)
@@ -398,9 +454,9 @@ async def walk(args) -> dict:
     return out
 
 
-#: What a person does to the list of entities: four off, two on, two renamed.
-OWNER_OFF = ("dhw_cost", "dhw_energy", "indoor_temperature", "boost_dhw")
-OWNER_ON = ("upper_floor_temperature", "contract_comparison")
+#: What a person does to the list of entities: five off, three on, two renamed.
+OWNER_OFF = ("dhw_cost_total", "dhw_energy", "indoor_temp", "boost_dhw", "slab_temp")
+OWNER_ON = ("upper_floor_temp", "measured_power", "valve_target_recommendation")
 OWNER_NAMED = ("dhw_heating_cost", "predicted_savings")
 
 
@@ -477,7 +533,7 @@ def main() -> int:
     one.add_argument("--house", required=True, choices=sorted(HOUSES))
     one.add_argument("--config", required=True)
     one.add_argument("--out", required=True)
-    one.add_argument("--walk", choices=("day", "once"), default="day")
+    one.add_argument("--walk", choices=("day", "once", "off"), default="day")
     one.add_argument("--to", choices=sorted(HOUSES), help="then change the options to this house's")
     one.add_argument("--owner", action="store_true", help="a person turns entities on and off and renames some")
     one.add_argument("--later", type=float, default=1.0, help="hours between the stored run and this one")
