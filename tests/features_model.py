@@ -17070,6 +17070,20 @@ R.check("a restart in that season keeps a verdict it had, and a probe it was run
         _cl_kept == {_cl_dr.ASK_IGNORED: (_cl_dr.ASK_IGNORED, 0), _cl_dr.ASK_FOLLOWS: (_cl_dr.ASK_FOLLOWS, 12), _cl_dr.ASK_PENDING: (_cl_dr.ASK_PENDING, 0)}
         and (_cl_going.base, _cl_going.dither.rows) == (1.2, 12), f"{_cl_kept} {_cl_going.base} {_cl_going.dither.rows}")
 _cl_asks = [(1.0, 1.0), (1.3, 1.3)] * 24
+_cl_edges = {name: _cl_dr.asks_state([(d, a) for a, d in pairs], full=False) for name, pairs in {
+    "span 1.15": [(1.0, 1.3)] * 8 + [(1.15, 1.15 * 1.3)] * 40, "slope 0.5, level 1.25": [(1.0, 1.0)] * 24 + [(1.5625, 1.25)] * 24,
+    "slope 2": [(1.0, 1.0)] * 24 + [(1.5625, 1.5625 ** 2)] * 24, "flat draw over 1.2": [(1.0, 2.2), (1.2, 2.2)] * 24}.items()}
+_cl_full = [_cl_dr.DrawRange(), _cl_dr.DrawRange()]
+for _cl_w, _cl_n in zip(_cl_full, (336, 335)):
+    for _ in range(_cl_n):
+        _cl_w.observe(0.6, 2.9, 3.0, 14.0)
+_cl_over = _cl_acc.MeasuredCop()
+_cl_over.held.extend(_cl_row(5.0, 6.0 + i / 1000) for i in range(337))
+R.check("the evidence's bounds are inclusive, and it is unobtainable on a window of 336 samples and no fewer; the hold keeps its "
+        "youngest 336, a row zero seconds old among them",
+        list(_cl_edges.values()) == ["follows", "follows", "does_not_follow", "does_not_follow"]
+        and [_cl_dr.ask_evidence(w) for w in _cl_full] == ["unobtainable", "pending"]
+        and len(_cl_over.release(_cl_dr.DrawRange(), _cl_p, _CL_T0, True)) == 1 and len(_cl_over.held) == 336, f"{_cl_edges} {len(_cl_over.held)}")
 R.check("the intervals' own evidence follows the window's rule: 48 of them asked at the minimum or more, or 336 of any",
         [(_cl_acc.MeasuredCop(judged=_cl_acc.deque(pairs, maxlen=336)))._evidence(_cl_dr.DrawRange(), SimpleNamespace(min_electrical_power=low))
          for pairs, low in ((_cl_asks, 1.0), (_cl_asks[1:], 1.0), (_cl_asks, 1.1), (_cl_asks * 7, 9.0), ((_cl_asks * 7)[1:], 9.0))]
