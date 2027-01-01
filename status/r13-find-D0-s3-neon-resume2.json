@@ -1,6 +1,30 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "dcf91bc5bd6241197e6c41385c386d36742d1c0a",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D0-s3-neon"
+  ],
+  "note": "PARTIAL despite final: subject on 19626a53. Polish-all rerun 169/960 cells (0 errors, max gap 0.2745%); 791 cells named with cost (~20s/cell/worker). M8 ext sweep stopped, M8 stays 40/2401; install-1 cells C12/C13/C18 blocked (bundle absent in stripped export). Scrub commit dcf91bc5 (fast-forward) removed host paths from two logs and a pyc that the seat had committed; those paths remain in history at 19626a53. Model per MODEL.txt neon-high (seat could not confirm). No heartbeat-branch pushes (boundary).",
+  "checks": [
+    {
+      "cmd": "m4_m5 polish-all rerun",
+      "rc": "none (SIGTERM before exit)",
+      "last_line": "n/a, log m4_m5_polish.log"
+    },
+    {
+      "cmd": "m8 extended 80-cell sweep",
+      "rc": "none (SIGTERM before exit)",
+      "last_line": "n/a, log m8_ext.log"
+    }
+  ],
+  "not_run": [
+    "791 polish-all cells",
+    "80-cell extended M8 sweep",
+    "200 plain non-price-weather M8 cells",
+    "M8 plant-error 1.25 sweep",
+    "M6 full rolling MPC on 1200 cells",
+    "C10 depth gaps"
+  ],
   "worker": "cloud-1",
-  "updated_at": "2027-01-01T02:19:35Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2027-01-01T02:52:21Z"
 }
