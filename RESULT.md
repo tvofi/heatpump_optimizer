@@ -18,7 +18,7 @@ Found on the way
 - Cost: a mode entity that flaps while the pump idles, beside a heat counter: 90 / 61 folds, scale 0.999 / 0.977.
 
 Not proved: the marks for fault, offline, cooling and stove (patched in a script), the bound on zone ratios, the humidity limit. Plan matrix and golden suites not run.
-Suites on the prototype: 8 checks red, each listed in the note with its reason. One of them, the pull-request template check in tests/entities.py, was not run on the base. entities, plan, actuation, config flow, edge, validate and manual plan ran one step before the last. Architecture score dS -0.0042; the fixer pays it. The note is longer than the contract's two pages.
+Suites on the prototype: 9 checks red, each listed in the note with its reason. One of them, the pull-request template check in tests/entities.py, was not run on the base. entities, plan, actuation, config flow, edge, validate and manual plan ran one step before the last. Architecture score dS -0.0042; the fixer pays it. The note is longer than the contract's two pages.
 
 Questions only the owner can answer
 1. May a settled heat loss follow a real change more slowly (3 to 5 days, not 2, after a 30 % change), so that an evening's open window moves it 3 % and not 17 %? Recommended: yes.
