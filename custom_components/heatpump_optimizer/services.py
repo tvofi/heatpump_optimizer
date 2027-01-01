@@ -739,11 +739,9 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
     # refuses it, judged against each coordinator's published config view
     # (#1739), and for every target before the first solve (D17-s3-76): a
     # refused call spends no entry's turn.
-    asked = [
-        (entry_id, coord, {**overrides, **_refuse_quiet(overrides, coord.effective_config)})
-        for entry_id, coord in _loaded_coordinators(hass)
-    ]
-    results = {entry_id: await coord.async_simulate(own, steady=True) for entry_id, coord, own in asked}
+    targets = _loaded_coordinators(hass)
+    asked = {entry_id: {**overrides, **_refuse_quiet(overrides, coord.effective_config)} for entry_id, coord in targets}
+    results = {entry_id: await coord.async_simulate(asked[entry_id], steady=True) for entry_id, coord in targets}
     errors = {
         entry_id: answer
         for entry_id, answer in results.items()

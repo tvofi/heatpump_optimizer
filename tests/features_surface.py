@@ -12604,7 +12604,7 @@ def _ms_series(sid: str, stored: str, shown: str, value: float, spec: str) -> fl
     cfg = _br_ec.EntryConfig.from_mapping({"scenario_savings_enabled": True})
     ledger = _MsLedger()
     ledger.add(_MS_NOW - timedelta(days=40), "savings_baseline", kwh=1.0, sek=1.0)
-    ctx = _ms_ss.BackfillContext(cfg, _MsFees(), _MsNs(get_comfort_temp=lambda _h: 21.0),
+    ctx = _ms_ss.BackfillContext(cfg, _MsFees(), _MsNs(get_comfort_temp=lambda _h, _when=None: 21.0),
                                  ThermalModel(_BrTP()), 1.0, 0.0, "SEK")
     ctx = ctx._replace(cfg=_br_ec.EntryConfig.from_mapping({
         "scenario_savings_enabled": True, "scenario_template": "scaled", "scenario_scale": 2.0}))
@@ -12636,7 +12636,7 @@ R.section("R12 money: scenario backfill guards")
 
 
 _MS_FLAT = _br_ec.EntryConfig.from_mapping({"scenario_savings_enabled": True, "scenario_template": "flat"})
-_MS_CTX = _ms_ss.BackfillContext(_MS_FLAT, _MsFees(), _MsNs(get_comfort_temp=lambda _h: 21.0),
+_MS_CTX = _ms_ss.BackfillContext(_MS_FLAT, _MsFees(), _MsNs(get_comfort_temp=lambda _h, _when=None: 21.0),
                                  ThermalModel(_BrTP()))
 _ms_got = _ms_ss.backfill_from_hourly(_MsLedger(), _MS_CTX, {"scenario_currency": "USD"}, {}, _MS_NOW)
 R.check("a flat-price scenario needs no price entity: a foreign code in the hourly data is ok",
@@ -16090,6 +16090,17 @@ R.check("a weight learned above the form's highest by an older version keeps its
         (_st_old.learned_weight, _st_old.evidence, _st_old.overrides) == (_st_high, 1.5, 4)
         and [_st_schema.admitted("accuracy", {"comfort": {"learned_weight": v, "configured_weight": v}}) for v in (33.0, _st_low, 41.0, _st_low / 2)]
         == [True, True, False, False], str(_st_old))
+
+# -- the savings back-fill ------------------------------------------------------
+from datetime import datetime as _st_dt, timezone as _st_tz  # noqa: E402
+
+from heatpump_optimizer import scenario_savings as _st_ss  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig as _StOpt  # noqa: E402
+
+_st_opt = _StOpt(comfort_temp_day=21.0, comfort_temp_night=21.0, comfort_temp_day_weekend=18.0, comfort_temp_night_weekend=18.0)
+_st_model = SimpleNamespace(params=_StParams(), compute_cop=lambda _t: 3.0)
+_st_days = [_st_ss._thermostat_weight(_st_opt, _st_model, 0.0, _st_dt(2026, 1, day, 12, tzinfo=_st_tz.utc), 0.15) for day in (9, 10)]
+R.check("a past weekend hour is weighed by the weekend's own temperature", 0.0 < _st_days[1] < _st_days[0], str(_st_days))
 
 # -- a reset keeps what reads a kept sensor ----------------------------------------
 from heatpump_optimizer import entry_config as _st_ec, grid_fee as _st_fee, hybrid_source as _st_hy  # noqa: E402

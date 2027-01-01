@@ -4312,7 +4312,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # DHW, 40 °C buffer) reached every solve otherwise (D12-s1-01).
         dhw = reader.read(CONF_DHW_TEMP_ENTITY)
         buffer_reading = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY)
-        self._dhw_temperature = dhw.ok_value  # a dead sensor publishes the modelled level, not its last reading
+        if dhw.ok:
+            self._dhw_temperature = dhw.value
         params = _ctx_of(self)._thermal_params
         kept = await _ctx_of(self).tanks.async_fallback(ctx._config, params, dhw, buffer_reading)
         _ctx_of(self).tanks.adopt(state, tank_levels(params.one_store, dhw, buffer_reading, self._optimization_result, dt_util.now(), kept, read_lower=params.combi_read_lower_probe))
@@ -7135,7 +7136,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         Three gates, in order: the entity is configured (``_learning_frozen``
         cannot stand in for that, since an unconfigured slot never freezes
-        learning); this cycle read a value; and the interval is
+        learning); a value has been read at least once; and the interval is
         one the tank's own learners would admit, by the predicate
         ``async_learn_dynamics`` uses, so both admit the same intervals.
         """

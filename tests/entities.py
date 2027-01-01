@@ -4670,7 +4670,7 @@ def _p2_registry(sources):
              match=_p2_match_switch_slot, owners=["pump_arbiter.py::supply_on", "pump_arbiter.py::supply_switch"],
              dispositions={
                  **{site: "asks whether a switch is configured, not what it reads" for site in (
-                     "config_flow.py::_power_switch", "config_flow.py::", "early_cutoff.py::arm", "frost_hold.py::_active",
+                     "config_flow.py::_power_switch", "early_cutoff.py::arm", "frost_hold.py::_active",
                      "pump_arbiter.py::supply_tick", "switch.py::_cooling_unswitched", "thermal_model.py::probe_install")},
                  **{site: "names the entity a write goes to" for site in (
                      "coordinator.py::HeatPumpOptimizerCoordinator._write_supply", "early_cutoff.py::on_room_event",
@@ -5787,6 +5787,9 @@ for _ec_key in ("CONF_DHW_TEMP_ENTITY", "CONF_BUFFER_TANK_TEMP_ENTITY"):
         "store_probes asks which probes the install wires, off the mapping ArbiterInputs.config carries")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
+    "setting_rules.py": "the judge asks whether an entity, a schedule or a rule text is given at all, and which mode a form "
+                        "chose, over what a save would leave; the keys it reads raw have no parsed field that says so",
+    "slab_seed.py": "tank_read_as_loop compares which entity two slots name, and the valve's kind",
     "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
                         "EntryConfig gains them with the options that offer them (#4001 part 3b)",
     "away.py": "config_from_mapping builds AwayConfig, the away subsystem's own parsed "
@@ -8735,7 +8738,7 @@ for _sm in _SUBMENUS:
     )
 
 #: The slots an options page offers with no default, so that emptying one clears it.
-_CLEARABLE_SLOTS = {row.key for row in config_flow._OPTION_FIELDS if row.default is config_flow._STORED}
+_CLEARABLE_SLOTS = {row.key for row in config_flow._OPTION_FIELDS if row.default is config_flow.STORED}
 for key in (
     const.CONF_POWER_ENTITY,
     const.CONF_ENERGY_ENTITY,
@@ -23483,7 +23486,7 @@ _a5_seed_missing = [
     for row in config_flow._OPTION_FIELDS
     if row.default
     not in (
-        config_flow._STORED,
+        config_flow.STORED,
         config_flow._DYNAMIC,
         config_flow._SUGGESTED,
     )
@@ -54071,7 +54074,7 @@ R.check(
     _pvf_k == "pv_forecast_entities"
     and const.INPUT_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
     and const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
-    and _pvf_k in {row.key for row in _pvf_cf._OPTION_FIELDS if row.default is _pvf_cf._STORED}
+    and _pvf_k in {row.key for row in _pvf_cf._OPTION_FIELDS if row.default is _pvf_cf.STORED}
     and _pvf_k in _pvf_ec.FACTORY_KEPT
     and hasattr(_pvf_mod, "read_forecast") and hasattr(_pvf_mod, "save_errors"),
     f"k={_pvf_k!r} age={const.INPUT_MAX_AGE_MINUTES.get(_pvf_k)!r}",

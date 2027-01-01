@@ -166,6 +166,11 @@ COMFORT_DAY: Final = Number(c.COMFORT_TEMP_DAY_SELECTOR_MIN, c.COMFORT_TEMP_DAY_
 COMFORT_NIGHT: Final = Number(c.COMFORT_TEMP_NIGHT_SELECTOR_MIN, c.COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, "°C", slider=True)
 DAY_START: Final = Number(0, 23, 1, slider=True)
 DAY_END: Final = Number(1, 24, 1, slider=True)
+#: What a weekend's or a holiday's own hour and temperature are while nobody set them: the weekday's.
+AS_WEEKDAY: Final = Follows(c.CONF_COMFORT_TEMP_DAY, c.DEFAULT_COMFORT_TEMP_DAY)
+AS_WEEKNIGHT: Final = Follows(c.CONF_COMFORT_TEMP_NIGHT, c.DEFAULT_COMFORT_TEMP_NIGHT)
+STARTS_AS_WEEKDAY: Final = Follows(c.CONF_DAY_START_HOUR, c.DEFAULT_DAY_START_HOUR)
+ENDS_AS_WEEKDAY: Final = Follows(c.CONF_DAY_END_HOUR, c.DEFAULT_DAY_END_HOUR)
 COMPRESSOR_HZ: Final = Number(1, 250, 1, "Hz")
 #: The heating ceiling and the manual high limit: one water set-point range, °C.
 WATER_LIMIT_C: Final = Number(c.FLOW_LIMIT_C_MIN, c.FLOW_HEAT_C_MAX, 0.5, "°C")
@@ -350,14 +355,14 @@ OPTION_ROWS: Final[tuple[Row, ...]] = (
     Row("comfort", c.CONF_COMFORT_TEMP_NIGHT, c.DEFAULT_COMFORT_TEMP_NIGHT, COMFORT_NIGHT, required=True, group="schedule"),
     Row("comfort", c.CONF_DAY_START_HOUR, c.DEFAULT_DAY_START_HOUR, DAY_START, required=True, group="schedule"),
     Row("comfort", c.CONF_DAY_END_HOUR, c.DEFAULT_DAY_END_HOUR, DAY_END, required=True, group="schedule"),
-    Row("comfort", c.CONF_COMFORT_TEMP_DAY_WEEKEND, Follows(c.CONF_COMFORT_TEMP_DAY, c.DEFAULT_COMFORT_TEMP_DAY), COMFORT_DAY, group="weekend"),
-    Row("comfort", c.CONF_COMFORT_TEMP_NIGHT_WEEKEND, Follows(c.CONF_COMFORT_TEMP_NIGHT, c.DEFAULT_COMFORT_TEMP_NIGHT), COMFORT_NIGHT, group="weekend"),
-    Row("comfort", c.CONF_DAY_START_HOUR_WEEKEND, Follows(c.CONF_DAY_START_HOUR, c.DEFAULT_DAY_START_HOUR), DAY_START, group="weekend"),
-    Row("comfort", c.CONF_DAY_END_HOUR_WEEKEND, Follows(c.CONF_DAY_END_HOUR, c.DEFAULT_DAY_END_HOUR), DAY_END, group="weekend"),
-    Row("comfort", c.CONF_HOLIDAY_COMFORT_DAY, Follows(c.CONF_COMFORT_TEMP_DAY, c.DEFAULT_COMFORT_TEMP_DAY), COMFORT_DAY, group="holiday"),
-    Row("comfort", c.CONF_HOLIDAY_COMFORT_NIGHT, Follows(c.CONF_COMFORT_TEMP_NIGHT, c.DEFAULT_COMFORT_TEMP_NIGHT), COMFORT_NIGHT, group="holiday"),
-    Row("comfort", c.CONF_HOLIDAY_DAY_START_HOUR, Follows(c.CONF_DAY_START_HOUR, c.DEFAULT_DAY_START_HOUR), DAY_START, group="holiday"),
-    Row("comfort", c.CONF_HOLIDAY_DAY_END_HOUR, Follows(c.CONF_DAY_END_HOUR, c.DEFAULT_DAY_END_HOUR), DAY_END, group="holiday"),
+    Row("comfort", c.CONF_COMFORT_TEMP_DAY_WEEKEND, AS_WEEKDAY, COMFORT_DAY, group="weekend"),
+    Row("comfort", c.CONF_COMFORT_TEMP_NIGHT_WEEKEND, AS_WEEKNIGHT, COMFORT_NIGHT, group="weekend"),
+    Row("comfort", c.CONF_DAY_START_HOUR_WEEKEND, STARTS_AS_WEEKDAY, DAY_START, group="weekend"),
+    Row("comfort", c.CONF_DAY_END_HOUR_WEEKEND, ENDS_AS_WEEKDAY, DAY_END, group="weekend"),
+    Row("comfort", c.CONF_HOLIDAY_COMFORT_DAY, AS_WEEKDAY, COMFORT_DAY, group="holiday"),
+    Row("comfort", c.CONF_HOLIDAY_COMFORT_NIGHT, AS_WEEKNIGHT, COMFORT_NIGHT, group="holiday"),
+    Row("comfort", c.CONF_HOLIDAY_DAY_START_HOUR, STARTS_AS_WEEKDAY, DAY_START, group="holiday"),
+    Row("comfort", c.CONF_HOLIDAY_DAY_END_HOUR, ENDS_AS_WEEKDAY, DAY_END, group="holiday"),
     Row("comfort", c.CONF_MOLD_GUARD_ENABLED, c.DEFAULT_MOLD_GUARD_ENABLED, bool, group="mold"),
     Row("comfort", c.CONF_INDOOR_HUMIDITY_ENTITY, STORED, Entity(("sensor",), "humidity"), group="mold"),
     Row("comfort", c.CONF_THERMAL_BRIDGE_FRSI, c.DEFAULT_THERMAL_BRIDGE_FRSI, Number(0.3, 0.98, 0.01), group="mold"),
@@ -588,12 +593,13 @@ OPTION_ROWS: Final[tuple[Row, ...]] = (
 )
 
 
+_SECOND_SOURCE: Final = {c.CONF_HYBRID_SOURCE_ENABLED: True, c.CONF_HYBRID_SOURCE_OWNS_DHW: None}
 #: Each assigned entity that only a switch or a mode makes the integration read, with the settings that do: ``None`` for
 #: one that stays at any value. The entity is in use while every other one has the value named.
 READ_BY: Final[dict[str, dict[str, Any]]] = {
     c.CONF_GRID_FEE_ENTITY: {c.CONF_GRID_FEE_MODE: "entity"},
-    c.CONF_HYBRID_SOURCE_COST_ENTITY: {c.CONF_HYBRID_SOURCE_ENABLED: True, c.CONF_HYBRID_SOURCE_OWNS_DHW: None},
-    c.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: {c.CONF_HYBRID_SOURCE_ENABLED: True, c.CONF_HYBRID_SOURCE_OWNS_DHW: None},
+    c.CONF_HYBRID_SOURCE_COST_ENTITY: _SECOND_SOURCE,
+    c.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: _SECOND_SOURCE,
     c.CONF_EXTERNAL_HEAT_ENTITY: {c.CONF_EXTERNAL_HEAT_ENABLED: True},
     c.CONF_PV_PRODUCTION_ENTITY: {c.CONF_PV_ENABLED: True},
     c.CONF_PV_FORECAST_ENTITIES: {c.CONF_PV_ENABLED: True},

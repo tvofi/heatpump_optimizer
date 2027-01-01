@@ -7801,7 +7801,7 @@ _s7_rise = _pl_coord.HeatPumpOptimizerCoordinator._max_pump_rise(_s7_fk, "buffer
 _s7_cop = max(_s7_m.compute_cop(-10.0), 1.0)
 _s7_rise_want = float(_hm_tm.delivered_heat_kw(_s7_p, _s7_cop, 4.0)) / _s7_p.buffer_tank_thermal_mass
 _s7_u = float(_s7_m.effective_heat_loss_coefficient(_s7_p.house_heat_loss_base))
-_s7_w = _pl_sav._thermostat_weight(_NS_P6(get_comfort_temp=lambda _h: 21.0), _s7_m, -10.0, _pl_dt(2026, 1, 5, 3, tzinfo=_pl_tz.utc), _s7_u)
+_s7_w = _pl_sav._thermostat_weight(_NS_P6(get_comfort_temp=lambda _h, _when=None: 21.0), _s7_m, -10.0, _pl_dt(2026, 1, 5, 3, tzinfo=_pl_tz.utc), _s7_u)
 _s7_dem = max(0.0, _s7_u * 31.0 - _s7_p.internal_gains)
 _s7_w_want = min(4.0, max(0.0, _hm_tm.power_for_heat_kw(_s7_p, max(float(_s7_m.compute_cop(-10.0)), 1e-3), _s7_dem)))
 _s7_sid = _pl_sid.SystemIdentification()

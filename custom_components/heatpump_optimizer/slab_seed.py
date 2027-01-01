@@ -18,10 +18,10 @@ from typing import TYPE_CHECKING, Any, Final
 
 from . import presets
 from .const import (
-    BUFFER_STORE_MIN_VOLUME, CONF_BUFFER_TANK_TEMP_ENTITY, CONF_BUFFER_TANK_VOLUME, CONF_FLOOR_RETURN_TEMP_ENTITY,
-    CONF_MIXING_VALVE_MODE, DEFAULT_BUFFER_TANK_VOLUME, finite_float,
+    BUFFER_STORE_MIN_VOLUME, CONF_BUFFER_TANK_TEMP_ENTITY, CONF_FLOOR_RETURN_TEMP_ENTITY, CONF_MIXING_VALVE_MODE, finite_float,
 )
 from .drift import stored_instant, utc_elapsed_seconds
+from .entry_config import EntryConfig
 from .emitters import Slab, loop_stopped as loop_stopped, slabs
 from .freq_control import defrost_interval
 from .mixing_valve import is_throttling
@@ -60,7 +60,7 @@ def tank_read_as_loop(config: Any) -> bool:
     """
     loop = config.get(CONF_FLOOR_RETURN_TEMP_ENTITY)
     apart = is_throttling(config.get(CONF_MIXING_VALVE_MODE)) or (
-        finite_float(config.get(CONF_BUFFER_TANK_VOLUME), DEFAULT_BUFFER_TANK_VOLUME) >= BUFFER_STORE_MIN_VOLUME)
+        EntryConfig.from_mapping(config).buffer_tank_volume >= BUFFER_STORE_MIN_VOLUME)
     return bool(loop) and loop == config.get(CONF_BUFFER_TANK_TEMP_ENTITY) and apart
 
 

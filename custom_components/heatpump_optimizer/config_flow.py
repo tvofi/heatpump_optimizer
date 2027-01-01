@@ -186,7 +186,7 @@ def price_entity_error(hass: HomeAssistant, view: Mapping[str, Any], current: Ma
     if not entity_id:
         return "price_entity_required"
     newly = newly_read(CONF_PRICE_ENTITY, view, current, _reads_price_entity)
-    return series_error(hass.states.get(entity_id), hass, view, figure_currency(hass, price_feed(view))) if newly else None
+    return series_error(hass.states.get(entity_id), hass, view) if newly else None
 
 
 # The first-screen answers that identify the plant an entry describes
@@ -808,13 +808,14 @@ def _questionnaire_fields(
     either page adds around these (the enable flag, the structural extras)
     stays that page's own.
     """
+    emitter = _select(list(presets.EMITTERS), "emitter")
     widgets = {
         CONF_BUILDING_STRUCTURE: _select(list(presets.STRUCTURES), "building_structure"),
         CONF_BUILDING_ERA: _select(list(presets.ERAS), "building_era"),
         CONF_BUILDING_FOUNDATION: _select(list(presets.FOUNDATIONS), "building_foundation"),
         CONF_HEATED_AREA: _number(20, 1000, 5, "m²"),
-        CONF_UPPER_EMITTER: _select(list(presets.EMITTERS), "emitter"),
-        CONF_LOWER_EMITTER: _select(list(presets.EMITTERS), "emitter"),
+        CONF_UPPER_EMITTER: emitter,
+        CONF_LOWER_EMITTER: emitter,
     }
     return {
         (
@@ -2036,7 +2037,7 @@ async def _setup_overview_form(
 #: The factory reset's one form: which scope, and the explicit confirmation.
 _FACTORY_RESET_SCHEMA: Final = vol.Schema({
     vol.Required("scope", default=FACTORY_RESET_SCOPES[2]): _select(list(FACTORY_RESET_SCOPES), "factory_reset_scope"),
-    vol.Required("confirm", default=False): selector.BooleanSelector(),
+    **setup_page.confirm_field(),
 })
 
 
