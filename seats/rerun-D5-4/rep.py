@@ -13,8 +13,7 @@ for m in mds:
 open("rows.md","w").write("\n".join(head+[lines[f["id"]] for f in F])+"\n")
 code={}
 for l in open("code_arm.log"):
-    m=re.search(r"RESULT (?:c1_false_comments|false_strings)\[[^\]]*\]=(\d+)",l); u=re.search(r"true_rows_unanchored=(\d+)",l)
-    code[l.split()[0]]=(int(m.group(1)),int(u.group(1)))
+    p=l.split(); code[p[0]]=(int(p[1]),int(p[2]))
 def n(x): x=float(x); return int(x) if x==int(x) else x
 out=[]
 for f in F:
@@ -30,7 +29,7 @@ for f in F:
     else:
         loo=f"{got-1} (one unit of the file dropped)"
         c,u=code[i]
-        note+=f"; metric renamed by c1w.sh because judge_batch cannot read a bracketed RESULT name (first batch pass: got empty); second arm by hand --perturb code: {c}, true_rows_unanchored={u}"
+        note+=f"; metric read from the harness's total over the --file selection, because judge_batch cannot read the bracketed per-file RESULT name; second arm by hand --perturb code: {c}, true_rows_unanchored={u}"
     J={x["id"]:x["judge_batch"] for x in json.load(open("INPUT.json"))}[i]; cmd=J["run"]+"  | perturb: "+J["perturb"]
     ok="yes" if float(got)==float(exp) else "no"
     out.append({"id":i,"reproduced":ok,"expected":exp,"got":got,"tolerance":"exact","perturbation":r["perturbation"],"perturbed":pv,"null":nul,"null_value":nv,"leave_one_out":loo,"load1":n(r["load1"]),"thread_factor":n(r["thread_factor"]),"how":"batch","command":cmd,"note":note})
