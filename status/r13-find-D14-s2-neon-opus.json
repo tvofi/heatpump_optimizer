@@ -1,1 +1,52 @@
-{"job_id": "r13-find-D14-s2-neon-opus", "state": "cancelled", "updated_at": "2026-12-31T23:29:54Z", "note": "cancelled: superseded by r13-find-D14-s2-neon-opus2 (heartbeat + inbox protocol)"}
+{
+  "state": "done",
+  "head": "dacd1cc85ae79963dc1b0d4d3465f2ccbf582bab",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D14-s2-neon"
+  ],
+  "note": "INCOMPLETE despite commit subject starting final: 7 of 9 remaining classes executed (2 partly); I1 mutation_table failed on stripped tree (tar rc 2), P2 self-test hit 900s internal cap, I2 closure record/check unfinished, N-solve-recompute not run (stress.py forbidden). No new findings; results provisional (load 5-18). Model neon-high.",
+  "checks": [
+    {
+      "cmd": "tests/doc_claims.py",
+      "rc": 0,
+      "last_line": "ALL 493 checks PASSED"
+    },
+    {
+      "cmd": "field_coverage.mjs",
+      "rc": 0,
+      "last_line": "FIELD COVERAGE ok"
+    },
+    {
+      "cmd": "tests/arch_score_head.py",
+      "rc": 0,
+      "last_line": "ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/features.py",
+      "rc": 1,
+      "last_line": "1 of 6435 FEATURE CHECKS FAILED"
+    },
+    {
+      "cmd": "tests/entities.py",
+      "rc": 1,
+      "last_line": "3 of 3527 ENTITY CHECKS FAILED"
+    },
+    {
+      "cmd": "tests/class_ratchet.py --self-test",
+      "rc": 1,
+      "last_line": "subprocess.TimeoutExpired ... p2_fact_twice.py --perturb --live timed out after 900 seconds"
+    },
+    {
+      "cmd": "tests/mutation_table.py --scope changed --base 1a7fac2950",
+      "rc": 1,
+      "last_line": "subprocess.CalledProcessError: Command tar -c --null -T - -f - returned non-zero exit status 2."
+    }
+  ],
+  "not_run": [
+    "N-solve-recompute (stress.py forbidden)",
+    "I2 closure record/check (unfinished)",
+    "I1 and P2 self-test need full export tree"
+  ],
+  "worker": "cloud-1",
+  "updated_at": "2027-01-01T02:15:58Z"
+}
