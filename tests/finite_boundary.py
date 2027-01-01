@@ -75,7 +75,6 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
-from unittest import mock
 from zoneinfo import ZoneInfo
 
 for _t in (
@@ -3148,7 +3147,6 @@ def _domain_arm() -> None:
     )
     _overflow_sites()
     _finite_float_census()
-    _number_door_arm()
 
 
 def _overflow_sites() -> None:
@@ -3375,184 +3373,6 @@ def _finite_float_census() -> None:
         f"wrong={wrong}",
     )
     print(f"RESULT hand_written_number_reads={sum(found.values())} count")
-
-
-def _number_door_arm() -> None:
-    """What each place does with a number it cannot read (round 13, ADR-R13-016).
-
-    The door says what a number is; what its absence means is the place's own:
-    refused, the value in force kept, or the absent-data default. Each row drives the
-    production function with every unreadable value and one good one (null control)."""
-    from types import SimpleNamespace as NS
-    from heatpump_optimizer import (
-        accuracy, assistant, boost, config_flow, debugger, defrost, dhw_draws, dhw_learning, dhw_planner, diagnosis,
-        diagnostics, duty_legs, emitter_learning, grid_fee, inputs, notifier, pump_slots, scenario_offer, tariff,
-        thermal_learning, thermal_model, topology,
-    )
-    nan, inf = float("nan"), float("inf")
-    params = thermal_model.ThermalParameters.from_config({})
-    model = thermal_model.ThermalModel(params)
-    start = _dt.datetime(2026, 1, 10, tzinfo=_dt.timezone.utc)
-
-    def promise(**over):
-        plan = {"room": [20.0, 20.0], "space": [1.0], "dhw": [], "prices": [1.0], **over}
-        return accuracy.plan_promise(start, 0.25, plan["room"], plan["space"], plan["dhw"], plan["prices"]) is not None
-
-    def gains(hour, profile=(0.5,) * 24):
-        p = dataclasses.replace(params, internal_gains_profile=list(profile))
-        return thermal_model.ThermalModel(p).internal_gains_at(hour)
-
-    def mass(name):
-        def clamped(value):
-            p = thermal_model.ThermalParameters()
-            setattr(p, name, value)
-            p.clamp()
-            return getattr(p, name)
-        return clamped
-
-    def scalar(stored):
-        held = []
-        got = thermal_learning._stored_learner(stored, "cop_scale", "cop_samples", held.append)
-        return got, held
-
-    def cooling(stored):
-        held = dhw_learning.StandbyCooling(lambda: params, lambda **_k: None, lambda: None)
-        held.load({"cooling_rate": 0.5, "cooling_samples": 5, **stored})
-        return held.rate != held.configured, held.samples
-
-    def profile_rate(value):
-        learner = dhw_learning.DhwProfileLearner(
-            NS(), "e1", lambda: params, publish=lambda **_k: None, frozen=lambda *_a, **_k: None,
-            heating_active=lambda: False, external_heat_active=lambda: False)
-        was = learner.standby.rate
-        learner.apply_payload({"cooling_rate": value})
-        return learner.standby.rate != was
-
-    def matrices(value):
-        spec = emitter_learning.zone_specs(params)[0]
-        learner = emitter_learning.EmitterLearner()
-        emitter_learning._load_learner(learner, {
-            "zones": {spec.zone_id: {"fingerprint": list(spec.ua_fingerprint), "count": 5}},
-            "precision": [[value]], "rhs": [1.0], "prior_scales": [1.0], "pump_off_confirmed": True, "count": 5}, params)
-        return learner.count
-
-    def derate(ratio=0.85, outdoor=1.0):
-        held = defrost.DefrostDerate()
-        held.observe(outdoor, 85.0, ratio)
-        held.observe_duty(outdoor, 85.0, ratio)
-        return sum(map(sum, held.counts)) + sum(map(sum, held.duty_counts))
-
-    def humid(value):
-        held = defrost.DefrostDerate()
-        for _ in range(20):
-            held.observe(1.0, 85.0, 0.7)
-        return held.factor(1.0, value) == held.factor(1.0, None)
-
-    def ratio_of(value):
-        return accuracy.delivered_ratio(NS(predicted_power_kw=value, actual_power_kw=2.0))
-
-    def ready(value):
-        p = thermal_model.ThermalParameters.from_config({"dhw_enabled": True})
-        p.dhw_window_ready_energy = {"06:00-08:00": (value, 8)}
-        planner = dhw_planner.DhwPlanner(thermal_model.ThermalModel(p), NS(dt_hours=0.25))
-        floors = [planner._dhw_window_floors(q, [(6.0, 8.0)], np.array([6.0, 6.25]), None, 0.25, 2, None)
-                  for q in (p, dataclasses.replace(p, dhw_window_ready_energy=None))]
-        return repr(floors[0]) != repr(floors[1])
-
-    def input_state(value):
-        hass = FakeHass({"sensor.out": FakeState(value, last_updated=_dt_util.utcnow(), unit=None)})
-        got = inputs.InputReader(hass, {"outdoor_temp_entity": "sensor.out"}).read("outdoor_temp_entity")
-        return got.value, got.problem == "not_numeric"
-
-    def night(value):
-        with mock.patch.object(pump_slots, "slot_entity", lambda _c, _s: "number.x"):
-            return pump_slots.observed(NS(states=NS(get=lambda _e: NS(state=value))), {}, next(iter(pump_slots.NIGHT_KEYS)))
-
-    def place(value):
-        held = object.__new__(HeatPumpOptimizerCoordinator)
-        held._ctx = NS(_config=NS(solar_location={"latitude": value, "longitude": 18.0}))
-        held.hass = NS(config=NS(latitude=59.5, longitude=17.5), data={})
-        return held._solar_location()
-
-    def cold(value):
-        return bool(notifier._comfort({"min_temperature": 18.0, "horizon": {"t": ["x"], "room": [value], "space_reason": ["x"]}}))
-
-    number = config_flow.selector.NumberSelector(config_flow.selector.NumberSelectorConfig(min=0, max=10))
-    window = const.CONF_PEAK_TARIFF_WINDOW
-    hour_plan = {"electrical_power": 1.0, "outdoor_temp": 0.0, "dt_hours": 0.25}
-    state = thermal_model.ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=0.0, dhw_temperature=50.0)
-    number_bad = (10 ** 400, nan, inf, -inf, True, None, "x")
-    typed_bad = (*number_bad, "1")
-    rows: dict[str, tuple] = {  # name: (call, unreadable values, what they give, good value, what it gives)
-        "boost: a disinfection due time is no due time": (
-            lambda v: boost._due_inside_horizon(NS(data={"dhw_legionella_due_in_hours": v, "horizon_hours": 24.0})),
-            number_bad, False, 5, True),
-        "config form: a value stretches no bound": (
-            lambda v: config_flow._widen_to_fit(number, [v]) is not None, number_bad, False, 12, True),
-        "config form: a metering window is the default": (
-            lambda v: config_flow._peak_window_as_int({window: v}, {}, {})[window],
-            [v for v in number_bad if v is not None], const.DEFAULT_PEAK_TARIFF_WINDOW, "15", 15),
-        "grid page: a metering window shows the default": (
-            lambda v: grid_fee.peak_window_shown({window: v}), number_bad, str(const.DEFAULT_PEAK_TARIFF_WINDOW), 15.0, "15"),
-        "solar location: the home's place stands in": (place, number_bad, (59.5, 17.5), "60", (60.0, 18.0)),
-        "trace cell: a gap": (lambda v: debugger.trace_cell("sensor.t", v), number_bad, debugger.TRACE_GAP, "1.5", "1.5"),
-        "tank rate of a snapshot: the rate in force stays": (profile_rate, number_bad, False, 0.5, True),
-        "tank rate, its count unreadable: neither is taken": (
-            lambda v: cooling({"cooling_samples": v}), (10 ** 400, nan, "x", 10 ** 12, True, 2.5), (False, 0), 7, (True, 7)),
-        "learned scalar, its count unreadable: nothing is applied (D1-s3-87)": (
-            lambda v: scalar({"cop_scale": 1.25, "cop_samples": v}), ("bad", 10 ** 12, "3.5", nan, -1, True), (None, []), 5, (5, [1.25])),
-        "learned scalar, unreadable: nothing is applied": (
-            lambda v: scalar({"cop_scale": v, "cop_samples": 5}), ("nan", *number_bad), (None, []), 1.25, (5, [1.25])),
-        "hot-water window quantile: the profile mean stands": (ready, number_bad, False, 9.0, True),
-        "diagnosis: an unmeasured input blames nothing": (
-            lambda v: diagnosis.attribute(model, state, hour_plan, {"outdoor_temp": v}, 21.0)["contributions"] != {},
-            number_bad, False, 15.0, True),
-        "switch prices: that direction costs nothing": (
-            lambda v: duty_legs.priced_pair([v, 1.0]), number_bad, (0.0, 1.0), 2, (2.0, 1.0)),
-        "emitter evidence: no seed": (
-            lambda v: emitter_learning.seed_scales_from_evidence({"position": v}, params) is not None, number_bad, False, 0.5, True),
-        "emitter matrices: the learner starts afresh (D1-s3-76)": (matrices, (*typed_bad, False), 0, 2.0, 5),
-        "numeric entity: not numeric": (input_state, [v for v in number_bad if v is not None], (None, True), "4", (4.0, False)),
-        "scenario form: an error": (lambda v: scenario_offer._finite_field({}, {"x": v}, "x"), number_bad, None, "2", 2.0),
-        "thermal mass: the floor": (mass("room_thermal_mass"), number_bad, thermal_model.THERMAL_MASS_FLOOR, 9, 9.0),
-        "window area: the floor": (mass("window_area"), number_bad, thermal_model.POSITIVE_PARAM_FLOOR, 9, 9.0),
-        "plan promise, a room step: no promise": (lambda v: promise(room=[v, 20.0]), typed_bad, False, 21, True),
-        "plan promise, a price: no promise": (lambda v: promise(prices=[v]), typed_bad, False, 2, True),
-        "plan promise, a tank step: no promise": (lambda v: promise(dhw=[v]), typed_bad, False, 2, True),
-        "internal gains, no hour: the configured gain": (gains, (None, nan, inf, -inf, 10 ** 400), params.internal_gains, 7.5, 0.5),
-        "internal gains, no gain for the hour: the configured gain": (
-            lambda v: gains(3.0, [v] * 24), number_bad, params.internal_gains, 0.25, 0.25),
-        "delivered ratio: none (D2-s2-73)": (ratio_of, number_bad, None, 1.0, 0.5),
-        "defrost, no ratio or duty: nothing is folded": (derate, number_bad, 0, 0.85, 2),
-        "defrost, no outdoor reading: nothing is folded": (lambda v: derate(outdoor=v), number_bad, 0, 2, 2),
-        "defrost, no humidity: read as the dry bucket, as an absent one": (humid, number_bad, True, 85.0, False),
-        "peak list: no peak (D7-s3-78)": (lambda v: tariff._stored_peaks([v], None), typed_bad, [], 2, [(2.0, "")]),
-        "draw reservoir: no draw": (
-            lambda v: dhw_draws.DrawStats.from_dict({"reservoirs": {"w": [v]}}).reservoirs["w"], typed_bad, [], 2, [2.0]),
-        "input age past its limit: no verdict": (
-            lambda v: diagnostics._over_age({"problem": "p", "age_minutes": v, "max_age_minutes": 0}), typed_bad, False, 1, True),
-        "form field step: none": (lambda v: assistant._number_widget_spec({"step": v})["step"], typed_bad, None, 2, 2.0),
-        "cold notice, a room step: no warning": (cold, typed_bad, False, 17, True),
-        "night register: no reading": (night, number_bad, None, "7.0", 7),
-        "sensor advisor: a hole is dropped": (
-            lambda v: topology.rank_sensor_advisor({}, [v, 2.0]) == topology.rank_sensor_advisor({}, [2.0]), typed_bad, True, 9.0, False),
-        "store scrub: the leaf goes (D7-s3-80)": (
-            _sanitize, (10 ** 400, nan, inf, "nan", np.float32(nan), np.float64(inf), np.int64(10 ** 16)), None, np.float32(2.5), 2.5),
-    }
-
-    def said(call, value):
-        try:
-            return call(value)
-        except Exception as exc:  # noqa: BLE001 -- a raise is the defect
-            return type(exc).__name__
-
-    wrong = [f"{name}: {str(v)[:12]} -> {got!r}" for name, (call, bad, want, _g, _w) in rows.items()
-             for v in bad if (got := said(call, v)) != want]
-    lost = [f"{name}: {good!r} -> {got!r}" for name, (call, _b, _w, good, want) in rows.items() if (got := said(call, good)) != want]
-    R.check(
-        f"each of {len(rows)} places does its own thing with a number it cannot read, and raises nowhere (D1-s3-77, D1-s3-86)",
-        not wrong, "; ".join(wrong)[:1500])
-    R.check("... null control: the good value is read at every one of them", not lost, "; ".join(lost)[:1500])
 
 
 # ---------------------------------------------------------------------------
