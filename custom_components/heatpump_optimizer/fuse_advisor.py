@@ -88,6 +88,8 @@ class FuseWatch:
         self.due = utc_shift(ask.now, timedelta(days=1) if failed else EVERY)
         if failed:
             self.failed_in = month
+            _LOGGER.warning("Fuse advisor: the what-if for a %d A fuse failed (%s); asking again tomorrow",
+                            ask.smaller, answer.get("error", "the cap was not applied"))
             if "candidate_kw" not in self.verdict:
                 self.verdict = {"month": month, "candidate_fuse_a": int(ask.smaller), "error": answer.get("error", "rate_limited")}
             return

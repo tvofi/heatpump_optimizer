@@ -665,8 +665,24 @@ def apply_config_keys(config: dict[str, Any], params: Mapping[str, Any]) -> None
         config[CONF_SILENT_MODE_FRACTION] = params[CONF_SILENT_MODE_FRACTION]
 
 
-def state_snapshot(config: Mapping[str, Any], get_state: Callable[[str], Any]) -> dict[str, Any]:
-    """Capture every entity state read by ``compose_with_silent`` (#4479)."""
+@dataclass(frozen=True)
+class HeldState:
+    """What a reader takes of a state, as plain data: a live ``State`` caches a JSON fragment that cannot be copied."""
+
+    entity_id: str
+    state: str
+    attributes: dict[str, Any]
+    last_updated: datetime | None
+    last_reported: datetime | None
+
+
+def _held(entity_id: str, live: Any) -> HeldState | None:
+    return None if live is None else HeldState(
+        entity_id, live.state, dict(live.attributes), getattr(live, "last_updated", None), getattr(live, "last_reported", None))
+
+
+def state_snapshot(config: Mapping[str, Any], get_state: Callable[[str], Any]) -> dict[str, HeldState | None]:
+    """Capture every entity state read by ``compose_with_silent`` (#4479), copied for a paced turn to keep."""
     ids: set[str] = {
         eid for key in (CONF_POWER_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_FREQ_SENSOR,
                         CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY)
@@ -675,7 +691,7 @@ def state_snapshot(config: Mapping[str, Any], get_state: Callable[[str], Any]) -
     prefix = package_prefix(config.get(CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY))
     if prefix:
         ids.update(night_mode_write_ids(prefix).values())
-    return {eid: get_state(eid) for eid in sorted(ids)}
+    return {eid: _held(eid, get_state(eid)) for eid in sorted(ids)}
 
 
 def _parse_spec_pair(
