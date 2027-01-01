@@ -165,3 +165,4 @@
 1798804515 HB waits for done-mut
 1798804611 CKPT container restarted, nothing lost; last scripts on the final head snapshot 619deb400b9b
 1798804615 HB waits for done-tail1
+1798804867 INBOX acked through 7
