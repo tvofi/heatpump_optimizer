@@ -4683,7 +4683,9 @@
    "architect_note": "",
    "gates_finders": false,
    "brief": "F1 and F7: one way into main.",
-   "carry": [],
+   "carry": [
+    "From R13-GATE-test-box (head 5ce30743b1, tools/ci/record.py on that branch), three preconditions for letting the gate read a record. (1) A record counts only after the owner has put a public key at tools/ci/record_signer.pem and set a GitHub rule on the record branches against deletion and update; until both exist the reader refuses every record. Someone who may lift that rule can still delete a record and put it back, and the reader cannot see it. (2) The caller passes what a head owes, measured from the record's own base with that base's programs, and the pins per check. (3) git merge-tree ends with 1 both for a conflict and for a commit it cannot find; only the printed tree tells them apart. Step 4 of the gate design was never approved: letting the gate decide by a record needs its own approved design first."
+   ],
    "resume": {
     "stage": "in-review",
     "branch": "",
