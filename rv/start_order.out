@@ -1,0 +1,96 @@
+normal, rule reviewed, Home Assistant 2026.12.0
+  entry set up while Home Assistant is NOT_RUNNING
+  after the start: house_cold in Repairs True, fired [('house_cold', 'NOT_RUNNING', None)], on the phone 0 of 1, marked told True; other messages 1, on the phone 0
+normal, rule 60, Home Assistant 2026.12.0
+  entry set up while Home Assistant is NOT_RUNNING
+  after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.1)], on the phone 50 of 50, marked told True; other messages 1, on the phone 50
+plain 0, 1 automation(s), Home Assistant 2026.12.0
+  entry loaded while NOT_RUNNING -
+  75 s or more after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.1)], on the phone 1 of 1, marked told True; other messages 0, on the phone 0
+late 30, 1 automation(s), Home Assistant 2026.12.0
+  entry loaded while NOT_RUNNING -
+  automation up at 30.2
+  75 s or more after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.1)], on the phone 0 of 1, marked told True; other messages 0, on the phone 0
+late 90, 1 automation(s), Home Assistant 2026.12.0
+  entry loaded while NOT_RUNNING -
+  automation up at 90.3
+  75 s or more after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.1)], on the phone 0 of 1, marked told True; other messages 0, on the phone 0
+stop 30, 1 automation(s), Home Assistant 2026.12.0
+  entry loaded while NOT_RUNNING -
+  ended 30 s after the start: house_cold in Repairs True, fired [], on the phone 0 of 1, marked told False; other messages 0, on the phone 0
+again60 0, 1 automation(s), Home Assistant 2026.12.0
+  entry loaded while NOT_RUNNING -
+  75 s or more after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.0)], on the phone 1 of 1, marked told True; other messages 0, on the phone 0
+retry 0, 200 automation(s), Home Assistant 2026.12.0
+  entry setup_retry while NOT_RUNNING -
+  entry loaded while RUNNING 5.55
+  75 s or more after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 0.7)], on the phone 200 of 200, marked told True; other messages 0, on the phone 0
+reload, rule 60, Home Assistant 2026.12.0
+  entry set up while Home Assistant is NOT_RUNNING
+  after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.0)], on the phone 1 of 1, marked told True; other messages 1, on the phone 1
+  entry set up while Home Assistant is RUNNING
+  reloaded, already told: house_cold in Repairs True, fired [], on the phone 0 of 1, marked told True; other messages 0, on the phone 0
+  entry set up while Home Assistant is RUNNING
+  set up anew while it runs, not told: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 0.4)], on the phone 1 of 1, marked told True; other messages 1, on the phone 1
+stopped, rule note, Home Assistant 2026.12.0
+  entry set up while Home Assistant is NOT_RUNNING
+  stopped while it starts: house_cold in Repairs True, fired [], on the phone 0 of 1, marked told False; other messages 0, on the phone 0
+  state STOPPING: house_cold in Repairs True, fired [], on the phone 0 of 1, marked told False; other messages 0, on the phone 0
+END
+normal, rule reviewed, Home Assistant 2025.6.0
+  entry set up while Home Assistant is NOT_RUNNING
+  after the start: house_cold in Repairs True, fired [('house_cold', 'NOT_RUNNING', None)], on the phone 0 of 1, marked told True; other messages 1, on the phone 0
+normal, rule 60, Home Assistant 2025.6.0
+  entry set up while Home Assistant is NOT_RUNNING
+  after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.2)], on the phone 50 of 50, marked told True; other messages 1, on the phone 50
+plain 0, 1 automation(s), Home Assistant 2025.6.0
+  entry loaded while NOT_RUNNING -
+  75 s or more after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.0)], on the phone 1 of 1, marked told True; other messages 0, on the phone 0
+late 30, 1 automation(s), Home Assistant 2025.6.0
+  entry loaded while NOT_RUNNING -
+  automation up at 30.0
+  75 s or more after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.0)], on the phone 0 of 1, marked told True; other messages 0, on the phone 0
+late 90, 1 automation(s), Home Assistant 2025.6.0
+  entry loaded while NOT_RUNNING -
+  automation up at 90.0
+  75 s or more after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.0)], on the phone 0 of 1, marked told True; other messages 0, on the phone 0
+stop 30, 1 automation(s), Home Assistant 2025.6.0
+  entry loaded while NOT_RUNNING -
+  ended 30 s after the start: house_cold in Repairs True, fired [], on the phone 0 of 1, marked told False; other messages 0, on the phone 0
+again60 0, 1 automation(s), Home Assistant 2025.6.0
+  entry loaded while NOT_RUNNING -
+  75 s or more after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.0)], on the phone 1 of 1, marked told True; other messages 0, on the phone 0
+retry 0, 200 automation(s), Home Assistant 2025.6.0
+  entry setup_retry while NOT_RUNNING -
+  entry loaded while RUNNING 2.72
+  75 s or more after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 1.2)], on the phone 200 of 200, marked told True; other messages 0, on the phone 0
+reload, rule 60, Home Assistant 2025.6.0
+  entry set up while Home Assistant is NOT_RUNNING
+  after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.0)], on the phone 1 of 1, marked told True; other messages 1, on the phone 1
+  entry set up while Home Assistant is RUNNING
+  reloaded, already told: house_cold in Repairs True, fired [], on the phone 0 of 1, marked told True; other messages 0, on the phone 0
+  entry set up while Home Assistant is RUNNING
+  set up anew while it runs, not told: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 0.0)], on the phone 1 of 1, marked told True; other messages 1, on the phone 1
+stopped, rule note, Home Assistant 2025.6.0
+  entry set up while Home Assistant is NOT_RUNNING
+  stopped while it starts: house_cold in Repairs True, fired [], on the phone 0 of 1, marked told False; other messages 0, on the phone 0
+  state STOPPING: house_cold in Repairs True, fired [], on the phone 0 of 1, marked told False; other messages 0, on the phone 0
+END
+== late again, the automations counted (the two late runs above loaded none: a fault of the script, mended)
+late 30, 1 automation(s), Home Assistant 2026.12.0
+  entry loaded while NOT_RUNNING -
+  automation up at 30.4 with ['automation.a0']
+  75 s or more after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.1)], on the phone 1 of 1, marked told True; other messages 0, on the phone 0
+late 90, 1 automation(s), Home Assistant 2026.12.0
+  entry loaded while NOT_RUNNING -
+  automation up at 90.3 with ['automation.a0']
+  75 s or more after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.2)], on the phone 0 of 1, marked told True; other messages 0, on the phone 0
+late 30, 1 automation(s), Home Assistant 2025.6.0
+  entry loaded while NOT_RUNNING -
+  automation up at 30.2 with ['automation.a0']
+  75 s or more after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.0)], on the phone 1 of 1, marked told True; other messages 0, on the phone 0
+late 90, 1 automation(s), Home Assistant 2025.6.0
+  entry loaded while NOT_RUNNING -
+  automation up at 90.2 with ['automation.a0']
+  75 s or more after the start: house_cold in Repairs True, fired [('house_cold', 'RUNNING', 60.0)], on the phone 0 of 1, marked told True; other messages 0, on the phone 0
+END

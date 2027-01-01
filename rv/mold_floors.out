@@ -1,0 +1,2 @@
+mold guard False: floor 16.00..16.00, 1 values, floors kept at most 1, stored 1 times in 1440 cycles, 1022 bytes
+mold guard True: floor 16.00..19.00, 72 values, floors kept at most 72, stored 555 times in 1440 cycles, 4772 bytes

@@ -1,0 +1,45 @@
+two weeks of dates at 16           seed  11 healthy                floor 16.0..19.0  alarms   0 in   0 of 100 houses
+two weeks of dates at 16           seed  11 pump dies at h 480     floor 16.0..19.0  found 100, h median/90%/max 22.7/114.2/151.8
+two weeks of dates at 16           seed  11 pump dies at h 1000    floor 16.0..19.0  found 100, h median/90%/max 11.6/53.8/67.3
+two weeks of dates at 16           seed  23 healthy                floor 16.0..19.0  alarms   0 in   0 of 100 houses
+two weeks of dates at 16           seed  23 pump dies at h 480     floor 16.0..19.0  found 100, h median/90%/max 22.9/113.4/177.5
+two weeks of dates at 16           seed  23 pump dies at h 1000    floor 16.0..19.0  found 100, h median/90%/max 12.0/52.7/70.8
+every weekend at 16                seed  11 healthy                floor 16.0..19.0  alarms   0 in   0 of 100 houses
+every weekend at 16                seed  11 pump dies at h 720     floor 16.0..19.0  found 100, h median/90%/max 22.5/112.4/176.7
+Terminated
+dates at 16 inside a trip at 15    seed  11 healthy                floor 15.0..19.0  alarms   0 in   0 of 100 houses
+dates at 16 inside a trip at 15    seed  11 pump dies at h 480     floor 15.0..19.0  found 100, h median/90%/max 26.7/131.6/179.2
+dates at 16 inside a trip at 15    seed  11 pump dies at h 800     floor 15.0..19.0  found 100, h median/90%/max 11.7/44.2/72.8
+dates at 16 inside a trip at 15    seed  23 healthy                floor 15.0..19.0  alarms   0 in   0 of 100 houses
+dates at 16 inside a trip at 15    seed  23 pump dies at h 480     floor 15.0..19.0  found 100, h median/90%/max 27.1/132.1/199.0
+dates at 16 inside a trip at 15    seed  23 pump dies at h 800     floor 15.0..19.0  found 100, h median/90%/max 12.7/44.5/69.5
+dates at 18                        seed  11 healthy                floor 18.0..19.0  alarms   0 in   0 of 100 houses
+dates at 18                        seed  11 pump dies at h 480     floor 18.0..19.0  found 100, h median/90%/max 14.4/77.3/109.7
+dates at 18                        seed  23 healthy                floor 18.0..19.0  alarms   0 in   0 of 100 houses
+dates at 18                        seed  23 pump dies at h 480     floor 18.0..19.0  found 100, h median/90%/max 14.3/75.4/123.8
+list of 3 zones, weekday absences  seed  11 healthy                floor 15.8..17.8  alarms   0 in   0 of 100 houses
+list of 3 zones, weekday absences  seed  11 pump dies at h 720     floor 15.8..17.8  found 100, h median/90%/max 16.4/88.7/150.8
+list of 3 zones, weekday absences  seed  23 healthy                floor 15.8..17.8  alarms   0 in   0 of 100 houses
+list of 3 zones, weekday absences  seed  23 pump dies at h 720     floor 15.8..17.8  found 100, h median/90%/max 18.1/79.8/123.8
+list of 2 zones, two weeks at 16   seed  11 healthy                floor 13.8..16.0  alarms   0 in   0 of 100 houses
+list of 2 zones, two weeks at 16   seed  11 pump dies at h 480     floor 13.8..16.0  found 100, h median/90%/max 22.5/114.2/164.8
+list of 2 zones, two weeks at 16   seed  11 pump dies at h 1000    floor 13.8..16.0  found 100, h median/90%/max 12.7/59.4/80.3
+list of 2 zones, two weeks at 16   seed  23 healthy                floor 13.8..16.0  alarms   0 in   0 of 100 houses
+list of 2 zones, two weeks at 16   seed  23 pump dies at h 480     floor 13.8..16.0  found 100, h median/90%/max 22.8/113.7/188.5
+list of 2 zones, two weeks at 16   seed  23 pump dies at h 1000    floor 13.8..16.0  found 100, h median/90%/max 13.2/60.3/86.3
+first zone at 22                   seed  11 healthy                floor 21.5..21.5  alarms   1 in   1 of 100 houses
+first zone at 22                   seed  11 pump dies at h 720     floor 21.5..21.5  found 100, h median/90%/max 10.2/52.0/76.3
+first zone at 22                   seed  23 healthy                floor 21.5..21.5  alarms   3 in   2 of 100 houses
+first zone at 22                   seed  23 pump dies at h 720     floor 21.5..21.5  found 100, h median/90%/max 10.7/49.4/64.8
+first zone at 22, pump to spare    seed  11 healthy                floor 21.5..21.5  alarms   0 in   0 of 100 houses
+first zone at 22, pump to spare    seed  11 pump dies at h 720     floor 21.5..21.5  found 100, h median/90%/max 10.2/52.0/76.3
+first zone at 22, pump to spare    seed  23 healthy                floor 21.5..21.5  alarms   0 in   0 of 100 houses
+first zone at 22, pump to spare    seed  23 pump dies at h 720     floor 21.5..21.5  found 100, h median/90%/max 10.7/49.4/64.8
+night 1 K lower                    seed  11 healthy                floor 19.0..19.0  alarms   0 in   0 of 100 houses
+night 1 K lower                    seed  23 healthy                floor 19.0..19.0  alarms   0 in   0 of 100 houses
+night 2 K lower                    seed  11 healthy                floor 19.0..19.0  alarms   0 in   0 of 100 houses
+night 2 K lower                    seed  23 healthy                floor 19.0..19.0  alarms   0 in   0 of 100 houses
+night 3 K lower                    seed  11 healthy                floor 19.0..19.0  alarms  12 in   5 of 100 houses
+night 3 K lower                    seed  23 healthy                floor 19.0..19.0  alarms  11 in   7 of 100 houses
+night 3 K, pump to spare           seed  11 healthy                floor 19.0..19.0  alarms   0 in   0 of 100 houses
+night 3 K, pump to spare           seed  23 healthy                floor 19.0..19.0  alarms   0 in   0 of 100 houses
