@@ -4170,6 +4170,10 @@
           "name": "Sedan",
           "description": "Bara meddelanden som skickats från den här tiden."
         },
+        "until": {
+          "name": "Till",
+          "description": "Bara meddelanden som skickats före den här tiden. Utelämna för alla fram till nu."
+        },
         "groups": {
           "name": "Grupper",
           "description": "Bara meddelanden i de här grupperna: house, hot_water, pump, prices, plan, sensors, settings, money, manual. Utelämna för alla."

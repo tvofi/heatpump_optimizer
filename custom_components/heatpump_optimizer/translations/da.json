@@ -4170,6 +4170,10 @@
           "name": "Siden",
           "description": "Kun meddelelser sendt fra dette tidspunkt."
         },
+        "until": {
+          "name": "Indtil",
+          "description": "Kun meddelelser sendt før dette tidspunkt. Udelad for alle indtil nu."
+        },
         "groups": {
           "name": "Grupper",
           "description": "Kun meddelelser i disse grupper: house, hot_water, pump, prices, plan, sensors, settings, money, manual. Udelad for alle."

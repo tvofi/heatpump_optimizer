@@ -1,4 +1,4 @@
-"""The domain's eighteen services: schemas, handlers and registration.
+"""The domain's nineteen services: schemas, handlers and registration.
 
 Moved verbatim from ``__init__.py`` (#222, the decomposition program's
 opener; the block used to be ``_async_register_services`` and the module
@@ -374,6 +374,7 @@ SERVICE_SCHEMA_SUGGEST_SETTINGS = vol.Schema(
 SERVICE_SCHEMA_GET_MESSAGES = vol.Schema(
     {
         vol.Required("since"): cv.datetime,
+        vol.Optional("until"): cv.datetime,
         vol.Optional("groups"): [cv.string],
         vol.Optional("entry_id"): cv.string,
     }
@@ -1532,10 +1533,10 @@ async def handle_export_tuning_brief(hass: HomeAssistant, call: ServiceCall) -> 
 
 async def handle_get_messages(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """What quiet hours held back and still stands: ``notifier.Notifier.waiting`` of each entry, the chosen groups."""
-    since, groups = dt_util.as_utc(call.data["since"]), call.data.get("groups")
+    since, until, groups = dt_util.as_utc(call.data["since"]), call.data.get("until"), call.data.get("groups")
     return {"messages": [
         message for _entry_id, coordinator in _loaded_coordinators(hass, call.data.get("entry_id"))
-        for message in notifier.waiting(coordinator, since) if groups is None or message["group"] in groups]}
+        for message in notifier.waiting(coordinator, since, until and dt_util.as_utc(until)) if groups is None or message["group"] in groups]}
 
 
 async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:

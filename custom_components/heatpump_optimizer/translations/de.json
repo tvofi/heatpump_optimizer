@@ -4170,6 +4170,10 @@
           "name": "Seit",
           "description": "Nur Meldungen, die ab diesem Zeitpunkt gesendet wurden."
         },
+        "until": {
+          "name": "Bis",
+          "description": "Nur Meldungen, die vor diesem Zeitpunkt gesendet wurden. Weglassen für alle bis jetzt."
+        },
         "groups": {
           "name": "Gruppen",
           "description": "Nur Meldungen dieser Gruppen: house, hot_water, pump, prices, plan, sensors, settings, money, manual. Weglassen für alle."

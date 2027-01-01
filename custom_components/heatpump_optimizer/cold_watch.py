@@ -15,6 +15,8 @@ import math
 from datetime import datetime, timedelta
 from typing import Any, Final, NamedTuple
 
+from .drift import stored_instant
+
 BELOW_K: Final = 2.0
 CLEAR_K: Final = 0.5
 #: The least gain that counts as a rise, K: over a thermometer's tenth and its noise.
@@ -101,11 +103,11 @@ def dump(cold: Cold) -> dict[str, Any]:
             "since": cold.since and cold.since.isoformat(), "gained": rows((cold.gained,) if cold.gained else ())}
 
 
-def _instant(text: str) -> datetime:
-    """A stored time; one without a zone cannot be compared with the clock, and is refused."""
-    at = datetime.fromisoformat(text)
-    if at.tzinfo is None:
-        raise ValueError(f"no time zone: {text}")
+def _instant(raw: Any) -> datetime:
+    """A stored time; what is none is refused."""
+    at = stored_instant(raw)
+    if at is None:
+        raise ValueError(f"not a time: {raw}")
     return at
 
 

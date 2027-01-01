@@ -674,6 +674,9 @@ get_messages:
       required: true
       selector:
         datetime: null
+    until:
+      selector:
+        datetime: null
     groups:
       selector:
         select:

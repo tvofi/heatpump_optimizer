@@ -16288,7 +16288,7 @@ R.check("a restart before every cycle moves what the alarm does by no more than 
             == [(up, True) for _, up in _mp_run(rows)[0]] for rows in (_mp_flat(6, 17.9), _mp_dead, _mp_slow, _mp_back, _mp_flat(5, 15.0) + _mp_flat(6, 20.0, start=6))))
 R.check("a stored state that is no state is a fresh start",
         all(_mp_cw.load(raw, _MP_T0) == _mp_cw.Cold() for raw in (None, {}, [], {"floors": [["x", 1]]}, {
-            **_mp_cw.dump(_mp_run(_mp_flat(5, 15.0))[1]), "since": "2027-01-01T00:00:00"}, {
+            **_mp_cw.dump(_mp_run(_mp_flat(5, 15.0))[1]), "since": "yesterday"}, {
             **_mp_cw.dump(_mp_run(_mp_flat(5, 15.0))[1]), "readings": [["2027-01-01T00:00:00+00:00", None]]})))
 
 # Off windows that leave no room for the rule.
@@ -16487,7 +16487,7 @@ async def _mp_lives():
         async def ask(**data):
             found = await _mp_svc.handle_get_messages(h.hass, _mp_types.SimpleNamespace(data=data))
             return [m["id"] for m in found["messages"]]
-        out["morning"] = await ask(since=since), await ask(since=since, groups=["plan"]), await ask(since=h.now + _MP_H), await ask(since=since, groups=[])
+        out["morning"] = await ask(since=since), await ask(since=since, groups=["plan"]), await ask(since=h.now + _MP_H), await ask(since=since, groups=[]), await ask(since=since, until=h.now)
         out["ignored"] = h.up()
         h.hass.issues[:] = [(d, i, {**k, "dismissed_version": "12.0.0"}) for d, i, k in h.hass.issues]
         out["ignored"] = h.up(), await ask(since=since)
@@ -16572,7 +16572,7 @@ R.check("notices raised one after another are told 10 s after the first, one mes
         _mp["burst"] == ([], [10.0], ["pump_fault_hold", "price_feed_stale"]), f"{_mp['burst']}")
 R.check(
     "the morning's answer has what quiet hours held back and still stands, by group, and neither the urgent nor the ended",
-    _mp["morning"] == (["price_feed_stale", "plan_stale"], ["plan_stale"], [], []) and _mp["ignored"] == ([], ["plan_stale"]),
+    _mp["morning"] == (["price_feed_stale", "plan_stale"], ["plan_stale"], [], [], []) and _mp["ignored"] == ([], ["plan_stale"]),
     f"{_mp['morning']} {_mp['ignored']}",
 )
 _mp_three = ["pump_fault_hold", "plan_below_comfort_floor", "price_feed_stale"]

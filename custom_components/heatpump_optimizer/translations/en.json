@@ -4170,6 +4170,10 @@
           "name": "Since",
           "description": "Only messages sent from this time on."
         },
+        "until": {
+          "name": "Until",
+          "description": "Only messages sent before this time. Leave it out for all up to now."
+        },
         "groups": {
           "name": "Groups",
           "description": "Only messages of these groups: house, hot_water, pump, prices, plan, sensors, settings, money, manual. Leave it out for all."

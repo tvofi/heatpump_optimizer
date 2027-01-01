@@ -11896,7 +11896,7 @@ for name, data in files.items():
 
 def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str, object]]) -> tuple[list[str], list[str], list[str]]:
     """Return ``(key_count, unresolved_sites, missing_entries)`` across every raisable repair issue."""
-    from heatpump_optimizer import plan_breach, pump_mode, setup_check, supply_hold
+    from heatpump_optimizer import messages, plan_breach, pump_mode, setup_check, supply_hold
 
     consts: dict[tuple[str, str], str] = {}
     trees: dict[str, ast.Module] = {}
@@ -12039,7 +12039,8 @@ def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str
                 unresolved.append(f"{fname}:{node.lineno}: {ast.unparse(key_expr)}")
                 continue
             for k in keys:
-                raised.setdefault(k, set()).add(f"{fname}:{node.lineno}")
+                if messages.row_of(k).urgency != "log":  # a log row is a line of ``messages``, and has no text in Repairs
+                    raised.setdefault(k, set()).add(f"{fname}:{node.lineno}")
 
     def _has_text(entry: object) -> bool:
         if not isinstance(entry, dict):

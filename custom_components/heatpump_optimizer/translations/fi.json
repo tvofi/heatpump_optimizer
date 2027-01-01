@@ -4170,6 +4170,10 @@
           "name": "Alkaen",
           "description": "Vain tästä ajasta alkaen lähetetyt viestit."
         },
+        "until": {
+          "name": "Asti",
+          "description": "Vain ennen tätä aikaa lähetetyt viestit. Jätä pois, jos haluat kaikki tähän asti."
+        },
         "groups": {
           "name": "Ryhmät",
           "description": "Vain näiden ryhmien viestit: house, hot_water, pump, prices, plan, sensors, settings, money, manual. Jätä pois, jos haluat kaikki."

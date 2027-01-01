@@ -50,7 +50,7 @@ from homeassistant.helpers.translation import async_get_cached_translations, asy
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN, MODE_OFF
-from .drift import utc_elapsed_seconds
+from .drift import stored_instant, utc_elapsed_seconds
 from .entry_config import EntryConfig, two_zone_from_config
 from . import cold_watch, issues, messages, plan_rows, quiet_windows
 from .payload import InputProblem, Payload
@@ -191,10 +191,8 @@ def _comfort(data: Payload) -> Detected:
 
 def _clock(at: Any) -> str:
     """The wall time of a payload's instant, or the instant as it stands where it is none."""
-    try:
-        return dt_util.as_local(datetime.fromisoformat(at)).strftime("%H:%M")
-    except (TypeError, ValueError):
-        return str(at)
+    when = dt_util.parse_datetime(at) if isinstance(at, str) else None
+    return str(at) if when is None else dt_util.as_local(when).strftime("%H:%M")
 
 
 def _inputs(data: Payload) -> Detected:
@@ -316,6 +314,8 @@ class FloorReturnWatch:
 
 ISSUE_HOUSE_COLD = "house_cold"
 ISSUE_COLD_UNWATCHED = "cold_unwatched"
+#: The same notice's text where Off windows are the reason.
+ISSUE_COLD_UNWATCHED_WINDOWS = "cold_unwatched_windows"
 
 
 def cold_gap(config: EntryConfig) -> str | None:
@@ -324,7 +324,7 @@ def cold_gap(config: EntryConfig) -> str | None:
     if not (config.indoor_temp_entity or listed):
         return ISSUE_COLD_UNWATCHED
     open_h = quiet_windows.longest_open_h(config.quiet_off_windows)
-    return None if open_h >= needed_h(config) else "cold_unwatched_windows"
+    return None if open_h >= needed_h(config) else ISSUE_COLD_UNWATCHED_WINDOWS
 
 
 def needed_h(config: EntryConfig) -> float:
@@ -374,8 +374,7 @@ class Told(NamedTuple):
     def load(cls, raw: Any) -> Told | None:
         """What :meth:`dump` wrote; None for anything else, which costs a repeat."""
         try:
-            at = datetime.fromisoformat(raw["at"]) if raw["at"] else None
-            return None if at and at.tzinfo is None else cls(str(raw["key"]), at, max(1, int(raw["times"])))
+            return cls(str(raw["key"]), stored_instant(raw["at"]), max(1, int(raw["times"])))
         except (KeyError, TypeError, ValueError):
             return None
 
@@ -413,10 +412,10 @@ class Outbox:
         wait = messages.again_after(oid, told.times)
         return wait is not None and told.at is not None and not timedelta(0) <= now - told.at < wait
 
-    def waiting(self, since: datetime, standing: Container[str]) -> list[str]:
-        """The ids told from ``since`` on that still stand and were not urgent: what quiet hours held back."""
+    def waiting(self, since: datetime, until: datetime | None, standing: Container[str]) -> list[str]:
+        """The ids told from ``since`` to ``until`` (None: now) that still stand and were not urgent: what quiet hours held back."""
         return [oid for oid, told in self.told.items() if told.at is not None and told.at >= since
-                and oid in standing and messages.row_of(oid).urgency != "act_now"]
+                and (until is None or told.at < until) and oid in standing and messages.row_of(oid).urgency != "act_now"]
 
 
 def told_before(sent: Mapping[str, str], known: Iterable[str]) -> dict[str, Told]:
@@ -431,10 +430,10 @@ def told_before(sent: Mapping[str, str], known: Iterable[str]) -> dict[str, Told
 _NOTIFIERS: WeakKeyDictionary[Any, Notifier] = WeakKeyDictionary()
 
 
-def waiting(coordinator: Any, since: datetime) -> list[dict[str, Any]]:
-    """What ``coordinator``'s entry told from ``since`` on, still stands and was not urgent, a message each."""
+def waiting(coordinator: Any, since: datetime, until: datetime | None) -> list[dict[str, Any]]:
+    """What ``coordinator``'s entry told from ``since`` to ``until``, still stands and was not urgent, a message each."""
     notifier = _NOTIFIERS.get(coordinator)
-    return [] if notifier is None else notifier.waiting(since)
+    return [] if notifier is None else notifier.waiting(since, until)
 
 
 class Notifier:
@@ -565,9 +564,9 @@ class Notifier:
             self._gathering()
             self._gathering = None
 
-    def waiting(self, since: datetime) -> list[dict[str, Any]]:
+    def waiting(self, since: datetime, until: datetime | None) -> list[dict[str, Any]]:
         """What quiet hours held back, a message each, in today's words."""
-        return [self._message([oid]) for oid in self._outbox.waiting(since, self._standing())]
+        return [self._message([oid]) for oid in self._outbox.waiting(since, until, self._standing())]
 
     def _standing(self) -> dict[str, str]:
         """Every message that could be told now, by id: the notices up, and what the detectors see, each with its key."""
@@ -619,7 +618,8 @@ async def async_setup_notifier(
         await async_get_translations(hass, hass.config.language, category, {DOMAIN})
     config = coordinator.effective_config
     gap = cold_gap(config)
-    set_issue(hass, ISSUE_COLD_UNWATCHED, gap is not None, translation_key=gap, entry_id=entry.entry_id,
+    set_issue(hass, ISSUE_COLD_UNWATCHED, gap is not None, entry_id=entry.entry_id,
+              translation_key=ISSUE_COLD_UNWATCHED_WINDOWS if gap == ISSUE_COLD_UNWATCHED_WINDOWS else ISSUE_COLD_UNWATCHED,
               placeholders={"name": entry.title, "hours": f"{needed_h(config):.1f}".removesuffix(".0")})
     floor_return = FloorReturnWatch(hass, entry.entry_id)
 

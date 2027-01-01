@@ -4170,6 +4170,10 @@
           "name": "Siden",
           "description": "Bare meldinger sendt fra dette tidspunktet."
         },
+        "until": {
+          "name": "Til",
+          "description": "Bare meldinger sendt før dette tidspunktet. Utelat for alle til nå."
+        },
         "groups": {
           "name": "Grupper",
           "description": "Bare meldinger i disse gruppene: house, hot_water, pump, prices, plan, sensors, settings, money, manual. Utelat for alle."

@@ -1968,17 +1968,17 @@ its typical value and sends only the answers you change, with **Save plumbing**.
 
 ## Services
 
-18 services are registered under the `heatpump_optimizer` domain. The fourteen
+19 services are registered under the `heatpump_optimizer` domain. The fifteen
 that act on a specific config entry also accept an `entry_id`: optional on
-thirteen, where omitting it applies the call to every loaded entry (or requires
+fourteen, where omitting it applies the call to every loaded entry (or requires
 `entry_id` on `export_tuning_brief` and `suggest_settings` when multiple entries
-are loaded), and required on `factory_reset`. Of those fourteen,
+are loaded), and required on `factory_reset`. Of those fifteen,
 `assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect`,
 `factory_reset` and `set_thermal_parameters` write configuration back into the entry —
 `debug_collect`'s start turns the collection option on, which reloads the
 entry — `export_tuning_brief` and `suggest_settings` are read-only AI setup
-assistant actions (staging at most an in-memory proposal), and the other six
-act on the running coordinator. `run_optimization`, `set_away`, `set_mode` and
+assistant actions (staging at most an in-memory proposal), `get_messages`
+only answers, and the other six act on the running coordinator. `run_optimization`, `set_away`, `set_mode` and
 `simulate_plan` always act on every loaded entry.
 
 Ten services need an administrator: `set_thermal_parameters`,
@@ -1988,7 +1988,7 @@ Ten services need an administrator: `set_thermal_parameters`,
 `export_tuning_brief` and `suggest_settings`. A call from a
 logged-in user who is not an administrator fails with *Unauthorized* and
 changes nothing; a call with no user — an automation, a script — runs as
-before. The other eight are open to every user.
+before. The other nine are open to every user.
 
 The services are registered when the integration loads and stay registered
 while every entry is unloaded, so an automation that names one still validates.
@@ -2238,6 +2238,8 @@ needs it.
 **`export_tuning_brief`** (administrator only, returns response) builds and returns the redacted configuration brief and prompt (`brief`, `prompt`, `entry_id`) for an entry without modifying any option, entity, or store. Accepts an optional `entry_id` (required when more than one entry is loaded).
 
 **`suggest_settings`** (administrator only, returns response) parses and validates an `hpo-suggest/1` JSON answer against the entry's active suggestible catalog and plant-shape guard without writing options or store files. Accepts exactly one of `answer` and `ai_task_entity` (an AI Task entity asked with the same prompt `export_tuning_brief` returns, 60-second limit, the reply then validated as a pasted `answer` would be), optional `entry_id`, and `stage` (boolean, default `false`); when `stage` is `true` and accepted changes exist, holds them in memory for 5 minutes for one single-use review upon opening **Configure**.
+
+**`get_messages`** (returns response) answers with `messages`: what the `heatpump_optimizer_message` event has told from `since` until `until` (now, if left out), as far as it still applies and did not need you at once. Each has the event's own data ([docs/automations.md](automations.md)). `groups` and `entry_id` limit it. Nothing is changed.
 
 ---
 

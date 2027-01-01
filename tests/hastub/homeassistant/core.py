@@ -26,9 +26,6 @@ class Event:
         self.event_type = event_type
         self.data = data or {}
 
-    def __class_getitem__(cls, _item):
-        return cls
-
 
 class Context:
     """Who triggered something; upstream's constructor and equality by ``id``."""
