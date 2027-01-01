@@ -394,53 +394,58 @@
    "id": "D11-s5-01",
    "scope": "D11-s5",
    "step": "D11.M4",
-   "title": "An instrument's exit status can be neutered and its self-test stays green",
+   "title": "An instrument's exit status can be neutered and its own control stays green",
    "severity": "medium",
-   "claim": "68 of 103 exit-status sites in the p*-z* seat instruments can be made to return 0 with every control run here green; review_carry.py's 'cannot decide' exit then reads as CARRY to its merge-path callers in 2 of 2 arms.",
+   "claim": "67 of 103 exit-status sites in the p*-z* seat instruments can be made to return 0 with the instrument's own control green; for review_packet.py's refusal exit its four callers' controls stay green too, and bus.sh's branch then dispatches 2 of 2 refused heads.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/classes.py -v",
     "harness_path": "dev/audit/rounds/round13/D11/s5/classes.py",
-    "value": 68,
+    "value": 67,
     "unit": "sites",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "4-core Linux container, 15 GB",
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 0.65,
+    "load1": 0.76,
     "thread_factor": 1.0
    },
-   "instrumented_symbol": "tools/audit/seat/review_carry.py:main",
+   "instrumented_symbol": "tools/audit/seat/review_packet.py:main",
    "perturbation": {
-    "change": "add the missing assertion on main()'s and run()'s status as a control (pins.py exit; CMAP=perturb_map.json refusal_mutants.py)",
-    "expected_direction": "to_zero",
-    "observed_value": "review_carry.py: 3 surviving exit sites -> 0"
+    "change": "add the missing assertion on main()'s status as a control (pins.py packet; CMAP=perturb_map.json refusal_mutants.py)",
+    "expected_direction": "down",
+    "observed_value": "review_packet.py line 2342 survives -> killed; one site fewer, 67 -> 66"
    },
-   "metric_definition": "status-returning sites of main/run whose neutering leaves the instrument's controls green",
+   "metric_definition": "status-returning sites of main/run whose neutering leaves the instrument's own control green",
    "phenomenon_property": "every non-zero exit an instrument documents is asserted by a control on the process or on main(), not only on the inner function",
    "seam_rule": "python3 dev/audit/rounds/round13/D11/s5/classes.py -v  (lines starting 'exit')",
    "stop_rule_class": "bug",
    "class_guess": "I1",
    "files": [
-    "tools/audit/seat/review_carry.py",
+    "tools/audit/seat/review_packet.py",
     "tools/audit/seat/plan_audit.py",
     "tools/audit/seat/plan_phases.py",
     "tools/audit/seat/queue_pre_flight.py",
     "tools/audit/seat/proof_watch.py",
-    "tools/audit/seat/review_packet.py",
-    "tools/audit/seat/selftest_mutants.py"
+    "tools/audit/seat/prune_refs.py",
+    "tools/audit/seat/selftest_mutants.py",
+    "tools/audit/seat/r10_ledger_mutants.py"
    ],
-   "proposed_fix_scope": "Assert the status of main() in each self-test (a shared helper over a table of argv and expected status); review_carry.py first.",
+   "proposed_fix_scope": "Assert the status of main() in each self-test (a shared helper over a table of argv and expected status); review_packet.py's refusal exit first.",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/packet_exit.py",
+    "value": "0 of 2",
+    "note": "refused heads dispatched with the unedited script"
+   },
    "leave_one_out": {
     "cells": 30,
     "min": 1,
     "max": 5,
-    "drop_most_favourable": 63
+    "drop_most_favourable": 62
    },
    "reproduction_steps": [
-    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/refusal_mutants.py $TMPDIR/m.tsv tools/audit/seat/review_carry.py",
-    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/carry_exit.py",
-    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/entities_slice.py"
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/refusal_mutants.py $TMPDIR/m.tsv tools/audit/seat/review_packet.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/packet_exit.py"
    ]
   },
   {
@@ -449,7 +454,7 @@
    "step": "D11.M4",
    "title": "Refusals on a failed read are deleted with every self-test green",
    "severity": "medium",
-   "claim": "74 of 114 `raise` sites that stop an instrument when a command it reads fails can be deleted with every control run here green (roster_sync.py, review_packet.py and proof_watch.py hold the most).",
+   "claim": "74 of 114 `raise` sites that stop an instrument when a command it reads fails can be deleted with the instrument's own control green (roster_sync.py, review_packet.py and proof_watch.py hold the most).",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/classes.py -v",
     "harness_path": "dev/audit/rounds/round13/D11/s5/classes.py",
@@ -460,14 +465,14 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 0.65,
+    "load1": 0.76,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/roster_sync.py:run",
    "perturbation": {
     "change": "add a control that makes the read fail (pins.py read; CMAP=perturb_map.json refusal_mutants.py)",
-    "expected_direction": "to_zero",
-    "observed_value": "roster_sync.py lines 152, 174: 2 survivors -> 0"
+    "expected_direction": "down",
+    "observed_value": "roster_sync.py lines 152 and 174 survive -> killed; two sites fewer, 74 -> 72"
    },
    "metric_definition": "raise sites guarded by a return code or an except clause whose deletion leaves the instrument's controls green",
    "phenomenon_property": "every fail-closed read has one control in which the read fails and the instrument refuses",
@@ -512,7 +517,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 0.65,
+    "load1": 0.76,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/selftest_wiring.py:check_controls",
@@ -538,9 +543,9 @@
    "id": "D11-s5-04",
    "scope": "D11-s5",
    "step": "D11.M4",
-   "title": "verify_eight.py counts a mutant whose test run crashed or timed out as killed",
+   "title": "verify_eight.py counts a mutant whose test run timed out as killed",
    "severity": "low",
-   "claim": "When tests/features.py times out under a mutant, verify_eight.main records RUNERROR in the kill set, prints 'killed 1 survivors 0' and exits 0.",
+   "claim": "When tests/features.py times out under a mutant, verify_eight.main records RUNERROR in the kill set, prints 'killed 1 survivors 0' and exits 0; a run that crashes without a FAIL line is counted a survivor.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/uncontrolled.py verify",
     "harness_path": "dev/audit/rounds/round13/D11/s5/uncontrolled.py",
@@ -551,7 +556,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 0.65,
+    "load1": 0.76,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/verify_eight.py:main",
@@ -587,7 +592,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 0.65,
+    "load1": 0.76,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/row_position.py:classify",
@@ -623,7 +628,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 0.65,
+    "load1": 0.76,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/unread.py:tally",
@@ -660,7 +665,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 0.65,
+    "load1": 0.76,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/train.sh:live-pidfile refusal (line 511) and self-test arm 2 (line 184)",
@@ -692,9 +697,9 @@
    "value": "no direct --self-test red; the 9 non-zero rows are files with no such flag"
   },
   {
-   "claim": "review_carry.py's 'fresh review' exit is pinned, by tests/entities.py and not by its own self-test",
-   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/entities_slice.py",
-   "value": "3 of 5 arms red on that edit, 0 unedited; the script's closure holds the file"
+   "claim": "review_carry.py's exits are pinned by its callers, not by its own self-test: a disproved lead",
+   "command": "CMAP=cross_map.json NOPID=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/refusal_mutants.py $TMPDIR/x.tsv tools/audit/seat/review_carry.py",
+   "value": "line 348 killed by bus.sh's self-test and by 3 of 5 arms of tests/entities.py (entities_slice.py); line 812 by merge_train.py's, red 2 of 2 edited and 0 of 2 unedited"
   },
   {
    "claim": "sweep_render.py refuses every dropped placeholder row of sweep_template.md",
@@ -718,13 +723,13 @@
   }
  ],
  "harnesses": [
-  "dev/audit/rounds/round13/D11/s5/carry_exit.py",
   "dev/audit/rounds/round13/D11/s5/classes.py",
   "dev/audit/rounds/round13/D11/s5/controls.py",
   "dev/audit/rounds/round13/D11/s5/entities_slice.py",
   "dev/audit/rounds/round13/D11/s5/flake.py",
   "dev/audit/rounds/round13/D11/s5/m5_started.py",
   "dev/audit/rounds/round13/D11/s5/nocontrol.py",
+  "dev/audit/rounds/round13/D11/s5/packet_exit.py",
   "dev/audit/rounds/round13/D11/s5/pins.py",
   "dev/audit/rounds/round13/D11/s5/refusal_mutants.py",
   "dev/audit/rounds/round13/D11/s5/survivors.py",

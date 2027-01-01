@@ -2,25 +2,25 @@
 
 ## Method
 
-Each refusal site of each instrument was neutered alone in a private clone, without network or credentials, and its control run: 810 sites, 453 killed, 357 survived. Survivors that matter to a caller were run again under the callers' own controls (cross.tsv). Counts below are after both passes. A site is by syntax, so some survivors are argument checks; the property, not the count, is what a fix is held to.
+Each refusal site of each instrument was neutered alone in a private clone, without network or credentials, and its control run: 810 sites, 453 killed, 357 survived. 19 survivors whose status or refusal a caller reads were run again under the callers' own controls, which killed 4 of them (cross*.tsv); the counts below are after both passes. The other survivors were run under their own control only, so a caller's control may pin some of them. A site is by syntax, so some survivors are argument checks; the property, not the count, is what a fix is held to.
 
 ## Findings
 
-### D11-s5-01 (medium, bug): An instrument's exit status can be neutered and its self-test stays green
+### D11-s5-01 (medium, bug): An instrument's exit status can be neutered and its own control stays green
 
-68 of 103 exit-status sites in the p*-z* seat instruments can be made to return 0 with every control run here green; review_carry.py's 'cannot decide' exit then reads as CARRY to its merge-path callers in 2 of 2 arms.
+67 of 103 exit-status sites in the p*-z* seat instruments can be made to return 0 with the instrument's own control green; for review_packet.py's refusal exit its four callers' controls stay green too, and bus.sh's branch then dispatches 2 of 2 refused heads.
 
-- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/classes.py -v` gives 68 sites.
-- Perturbation: add the missing assertion on main()'s and run()'s status as a control (pins.py exit; CMAP=perturb_map.json refusal_mutants.py): review_carry.py: 3 surviving exit sites -> 0.
+- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/classes.py -v` gives 67 sites.
+- Perturbation: add the missing assertion on main()'s status as a control (pins.py packet; CMAP=perturb_map.json refusal_mutants.py): review_packet.py line 2342 survives -> killed; one site fewer, 67 -> 66.
 - Property: every non-zero exit an instrument documents is asserted by a control on the process or on main(), not only on the inner function.
-- Fix: Assert the status of main() in each self-test (a shared helper over a table of argv and expected status); review_carry.py first.
+- Fix: Assert the status of main() in each self-test (a shared helper over a table of argv and expected status); review_packet.py's refusal exit first.
 
 ### D11-s5-02 (medium, bug): Refusals on a failed read are deleted with every self-test green
 
-74 of 114 `raise` sites that stop an instrument when a command it reads fails can be deleted with every control run here green (roster_sync.py, review_packet.py and proof_watch.py hold the most).
+74 of 114 `raise` sites that stop an instrument when a command it reads fails can be deleted with the instrument's own control green (roster_sync.py, review_packet.py and proof_watch.py hold the most).
 
 - Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/classes.py -v` gives 74 sites.
-- Perturbation: add a control that makes the read fail (pins.py read; CMAP=perturb_map.json refusal_mutants.py): roster_sync.py lines 152, 174: 2 survivors -> 0.
+- Perturbation: add a control that makes the read fail (pins.py read; CMAP=perturb_map.json refusal_mutants.py): roster_sync.py lines 152 and 174 survive -> killed; two sites fewer, 74 -> 72.
 - Property: every fail-closed read has one control in which the read fails and the instrument refuses.
 - Fix: One failing-command fixture per instrument's reader function; a shared 'reader refuses rc != 0' check covers most sites.
 
@@ -33,9 +33,9 @@ r9_rc_bus_fetchhead.sh, row_position.py and verify_eight.py have no self-test an
 - Property: every executable under tools/audit/seat/ has a control that runs, or selftest_wiring.py --check refuses it.
 - Fix: Delete the three one-shot tools (no code starts them), and make selftest_wiring.py --check refuse a seat executable with no control.
 
-### D11-s5-04 (low, bug): verify_eight.py counts a mutant whose test run crashed or timed out as killed
+### D11-s5-04 (low, bug): verify_eight.py counts a mutant whose test run timed out as killed
 
-When tests/features.py times out under a mutant, verify_eight.main records RUNERROR in the kill set, prints 'killed 1 survivors 0' and exits 0.
+When tests/features.py times out under a mutant, verify_eight.main records RUNERROR in the kill set, prints 'killed 1 survivors 0' and exits 0; a run that crashes without a FAIL line is counted a survivor.
 
 - Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/uncontrolled.py verify` gives 0 exit.
 - Perturbation: let the features.py run answer cleanly instead of timing out: exit 1, 'killed 0 survivors 1'.
@@ -77,7 +77,7 @@ The arm launches with --queue /dev/null, so the script stops at 'queue file not 
 ## Non-findings
 
 - Every self-testing p*-z* instrument is green at the baseline (55 direct; helpers run through their parents): no direct --self-test red; the 9 non-zero rows are files with no such flag (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/controls.py $TMPDIR/c.tsv`)
-- review_carry.py's 'fresh review' exit is pinned, by tests/entities.py and not by its own self-test: 3 of 5 arms red on that edit, 0 unedited; the script's closure holds the file (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/entities_slice.py`)
+- review_carry.py's exits are pinned by its callers, not by its own self-test: a disproved lead: line 348 killed by bus.sh's self-test and by 3 of 5 arms of tests/entities.py (entities_slice.py); line 812 by merge_train.py's, red 2 of 2 edited and 0 of 2 unedited (`CMAP=cross_map.json NOPID=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/refusal_mutants.py $TMPDIR/x.tsv tools/audit/seat/review_carry.py`)
 - sweep_render.py refuses every dropped placeholder row of sweep_template.md: 33 of 33 (`in a clone: python3 template.py`)
 - seat_gen.py's self-test does not flake under load: 0 red of 40 at 8 in parallel; the red seen first was the harness's PID namespace (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/flake.py`)
 - The harness's own artefact: pr_args.sh, update_pr.sh, seat_gen.py and merge_train.py self-tests go red in a PID namespace; they were driven without one: controls green (`NOPID=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/refusal_mutants.py`)
@@ -91,13 +91,13 @@ Items C1-C13 and C20-C88 lie in other seats' cells; C89-C91 were answered for th
 
 ## Harnesses
 
-- `dev/audit/rounds/round13/D11/s5/carry_exit.py`
 - `dev/audit/rounds/round13/D11/s5/classes.py`
 - `dev/audit/rounds/round13/D11/s5/controls.py`
 - `dev/audit/rounds/round13/D11/s5/entities_slice.py`
 - `dev/audit/rounds/round13/D11/s5/flake.py`
 - `dev/audit/rounds/round13/D11/s5/m5_started.py`
 - `dev/audit/rounds/round13/D11/s5/nocontrol.py`
+- `dev/audit/rounds/round13/D11/s5/packet_exit.py`
 - `dev/audit/rounds/round13/D11/s5/pins.py`
 - `dev/audit/rounds/round13/D11/s5/refusal_mutants.py`
 - `dev/audit/rounds/round13/D11/s5/survivors.py`

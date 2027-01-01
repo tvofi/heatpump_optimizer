@@ -1,7 +1,5 @@
-tools/audit/seat/review_carry.py	CONTROL	ok	0.6	python3 $SEAT_TREE/dev/audit/rounds/round13/D11/s5/pins.py exit -> 0 pins: ok
-tools/audit/seat/roster_sync.py	CONTROL	ok	0.8	python3 $SEAT_TREE/dev/audit/rounds/round13/D11/s5/pins.py read -> 0 pins: ok
-tools/audit/seat/review_carry.py	348:status:15657	killed	0.6	1 AssertionError: a fresh review must exit 1 // Traceback (most recent call last): // AssertionError: a fresh review must exit 1
-tools/audit/seat/review_carry.py	805:return:41564	killed	0.6	1 AssertionError: no arguments must exit 2 // Traceback (most recent call last): // AssertionError: no arguments must exit 2
-tools/audit/seat/review_carry.py	812:return:41774	killed	0.4	1 AssertionError: undecidable must exit 2 // Traceback (most recent call last): // AssertionError: undecidable must exit 2
-tools/audit/seat/roster_sync.py	152:raise:7839	killed	0.5	1 AssertionError: a failed command must refuse // Traceback (most recent call last): // AssertionError: a failed command must refuse
-tools/audit/seat/roster_sync.py	174:raise:8565	killed	0.5	1 UnboundLocalError: cannot access local variable 'number' where it is not associated with a value // Traceback (most recent call last): // UnboundLocalError: cannot access local variable 'number' where it is not associated with a value
+tools/audit/seat/review_packet.py	CONTROL	ok	0.1	python3 $SEAT_TREE/dev/audit/rounds/round13/D11/s5/pins.py packet -> 0 pins: ok
+tools/audit/seat/roster_sync.py	CONTROL	ok	0.2	python3 $SEAT_TREE/dev/audit/rounds/round13/D11/s5/pins.py read -> 0 pins: ok
+tools/audit/seat/review_packet.py	2342:status:139209	killed	0.2	1 AssertionError: a refused head must exit 1 // Traceback (most recent call last): // AssertionError: a refused head must exit 1
+tools/audit/seat/roster_sync.py	152:raise:7839	killed	0.2	1 AssertionError: a failed command must refuse // Traceback (most recent call last): // AssertionError: a failed command must refuse
+tools/audit/seat/roster_sync.py	174:raise:8565	killed	0.1	1 UnboundLocalError: cannot access local variable 'number' where it is not associated with a value // Traceback (most recent call last): // UnboundLocalError: cannot access local variable 'number' where it is not associated with a value

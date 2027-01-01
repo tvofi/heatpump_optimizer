@@ -4,6 +4,7 @@ import json, os, re, subprocess, sys
 H = "dev/audit/rounds/round13/D11/s5/"; SHA = "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894"; S = "tools/audit/seat/"
 P = "PYTHONPATH=tests/hastub python3 " + H
 c = dict(re.findall(r"RESULT (\w+)=(\d+)", subprocess.run([sys.executable, H + "classes.py"], capture_output=True, text=True, check=True).stdout))
+X = {(r[0], r[1]): r[2] for t in ("cross", "cross2") for l in open(H + t + ".tsv") for r in [l.rstrip("\n").split("\t")] if r[1] != "CONTROL"}
 rows = [l.rstrip("\n").split("\t") for t in ("mutants", "mutants_pr", "mutants_np") for l in open(H + t + ".tsv")]
 sites = {(r[0], r[1]) for r in rows if r[1] != "CONTROL"}
 listed = subprocess.run([sys.executable, H + "refusal_mutants.py", "--list"], capture_output=True, text=True, check=True).stdout.split()
@@ -17,20 +18,21 @@ def F(n, sev, cls, title, claim, e, sym, change, direction, obs, metric, prop, r
                 seam_rule=rule, stop_rule_class=kind, class_guess=cls, files=files, proposed_fix_scope=fix, **k)
 ex, exn, rd, rdn = (int(c[k]) for k in ("exit_survivors", "exit_sites", "read_survivors", "read_sites"))
 f = [
- F(1, "medium", "I1", "An instrument's exit status can be neutered and its self-test stays green",
-   f"{ex} of {exn} exit-status sites in the p*-z* seat instruments can be made to return 0 with every control run here green; review_carry.py's 'cannot decide' exit then reads as CARRY to its merge-path callers in 2 of 2 arms.",
-   ev(P + "classes.py -v", ex, "sites"), "tools/audit/seat/review_carry.py:main",
-   "add the missing assertion on main()'s and run()'s status as a control (pins.py exit; CMAP=perturb_map.json refusal_mutants.py)", "to_zero", "review_carry.py: 3 surviving exit sites -> 0",
-   "status-returning sites of main/run whose neutering leaves the instrument's controls green",
+ F(1, "medium", "I1", "An instrument's exit status can be neutered and its own control stays green",
+   f"{ex} of {exn} exit-status sites in the p*-z* seat instruments can be made to return 0 with the instrument's own control green; for review_packet.py's refusal exit its four callers' controls stay green too, and bus.sh's branch then dispatches 2 of 2 refused heads.",
+   ev(P + "classes.py -v", ex, "sites"), "tools/audit/seat/review_packet.py:main",
+   "add the missing assertion on main()'s status as a control (pins.py packet; CMAP=perturb_map.json refusal_mutants.py)", "down", f"review_packet.py line 2342 survives -> killed; one site fewer, {ex} -> {ex - 1}",
+   "status-returning sites of main/run whose neutering leaves the instrument's own control green",
    "every non-zero exit an instrument documents is asserted by a control on the process or on main(), not only on the inner function",
-   "python3 " + H + "classes.py -v  (lines starting 'exit')", [S + "review_carry.py", S + "plan_audit.py", S + "plan_phases.py", S + "queue_pre_flight.py", S + "proof_watch.py", S + "review_packet.py", S + "selftest_mutants.py"],
-   "Assert the status of main() in each self-test (a shared helper over a table of argv and expected status); review_carry.py first.",
+   "python3 " + H + "classes.py -v  (lines starting 'exit')", [S + x for x in ("review_packet.py", "plan_audit.py", "plan_phases.py", "queue_pre_flight.py", "proof_watch.py", "prune_refs.py", "selftest_mutants.py", "r10_ledger_mutants.py")],
+   "Assert the status of main() in each self-test (a shared helper over a table of argv and expected status); review_packet.py's refusal exit first.",
+   null_control=dict(command=P + "packet_exit.py", value="0 of 2", note="refused heads dispatched with the unedited script"),
    leave_one_out=dict(cells=int(c["exit_instruments_with_survivor"]), min=1, max=ex - int(c["exit_survivors_worst_instrument_dropped"]), drop_most_favourable=int(c["exit_survivors_worst_instrument_dropped"])),
-   reproduction_steps=[P + "refusal_mutants.py $TMPDIR/m.tsv " + S + "review_carry.py", P + "carry_exit.py", P + "entities_slice.py"]),
+   reproduction_steps=[P + "refusal_mutants.py $TMPDIR/m.tsv " + S + "review_packet.py", P + "packet_exit.py"]),
  F(2, "medium", "I1", "Refusals on a failed read are deleted with every self-test green",
-   f"{rd} of {rdn} `raise` sites that stop an instrument when a command it reads fails can be deleted with every control run here green (roster_sync.py, review_packet.py and proof_watch.py hold the most).",
+   f"{rd} of {rdn} `raise` sites that stop an instrument when a command it reads fails can be deleted with the instrument's own control green (roster_sync.py, review_packet.py and proof_watch.py hold the most).",
    ev(P + "classes.py -v", rd, "sites"), "tools/audit/seat/roster_sync.py:run",
-   "add a control that makes the read fail (pins.py read; CMAP=perturb_map.json refusal_mutants.py)", "to_zero", "roster_sync.py lines 152, 174: 2 survivors -> 0",
+   "add a control that makes the read fail (pins.py read; CMAP=perturb_map.json refusal_mutants.py)", "down", f"roster_sync.py lines 152 and 174 survive -> killed; two sites fewer, {rd} -> {rd - 2}",
    "raise sites guarded by a return code or an except clause whose deletion leaves the instrument's controls green",
    "every fail-closed read has one control in which the read fails and the instrument refuses",
    "python3 " + H + "classes.py -v  (lines starting 'read')", [S + x for x in ("roster_sync.py", "review_packet.py", "proof_watch.py", "roster_queue.py", "state_docs.py", "plan_audit.py", "roster_lib.py", "toolchain.py")],
@@ -45,8 +47,8 @@ f = [
    "every executable under tools/audit/seat/ has a control that runs, or selftest_wiring.py --check refuses it",
    "PYTHONPATH=tests/hastub python3 " + H + "nocontrol.py  (RESULT uncontrolled)", [S + "r9_rc_bus_fetchhead.sh", S + "row_position.py", S + "verify_eight.py", S + "selftest_wiring.py"],
    "Delete the three one-shot tools (no code starts them), and make selftest_wiring.py --check refuse a seat executable with no control.", "hygiene"),
- F(4, "low", "I1", "verify_eight.py counts a mutant whose test run crashed or timed out as killed",
-   "When tests/features.py times out under a mutant, verify_eight.main records RUNERROR in the kill set, prints 'killed 1 survivors 0' and exits 0.",
+ F(4, "low", "I1", "verify_eight.py counts a mutant whose test run timed out as killed",
+   "When tests/features.py times out under a mutant, verify_eight.main records RUNERROR in the kill set, prints 'killed 1 survivors 0' and exits 0; a run that crashes without a FAIL line is counted a survivor.",
    ev(P + "uncontrolled.py verify", 0, "exit"), "tools/audit/seat/verify_eight.py:main",
    "let the features.py run answer cleanly instead of timing out", "up", "exit 1, 'killed 0 survivors 1'",
    "exit status of verify_eight.main for one site when the features.py run raises TimeoutExpired",
@@ -75,7 +77,7 @@ f = [
 ]
 nf = [
  ("Every self-testing p*-z* instrument is green at the baseline (55 direct; helpers run through their parents)", P + "controls.py $TMPDIR/c.tsv", "no direct --self-test red; the 9 non-zero rows are files with no such flag"),
- ("review_carry.py's 'fresh review' exit is pinned, by tests/entities.py and not by its own self-test", P + "entities_slice.py", "3 of 5 arms red on that edit, 0 unedited; the script's closure holds the file"),
+ ("review_carry.py's exits are pinned by its callers, not by its own self-test: a disproved lead", "CMAP=cross_map.json NOPID=1 " + P + "refusal_mutants.py $TMPDIR/x.tsv " + S + "review_carry.py", "line 348 killed by bus.sh's self-test and by 3 of 5 arms of tests/entities.py (entities_slice.py); line 812 by merge_train.py's, red 2 of 2 edited and 0 of 2 unedited"),
  ("sweep_render.py refuses every dropped placeholder row of sweep_template.md", "in a clone: python3 template.py", "33 of 33"),
  ("seat_gen.py's self-test does not flake under load", P + "flake.py", "0 red of 40 at 8 in parallel; the red seen first was the harness's PID namespace"),
  ("The harness's own artefact: pr_args.sh, update_pr.sh, seat_gen.py and merge_train.py self-tests go red in a PID namespace; they were driven without one", "NOPID=1 " + P + "refusal_mutants.py", "controls green"),
@@ -96,7 +98,7 @@ json.dump(rep, open(H + "REPORT.json", "w"), indent=1)
 res = {(r[0], r[1]): r[2] for r in rows if r[1] != "CONTROL"}; kill = sum(v == "killed" for v in res.values()); surv = len(res) - kill
 md = ["# D11-s5: seat instruments p*-z*, steps M4 and M5", "", "## Method", "",
  f"Each refusal site of each instrument was neutered alone in a private clone, without network or credentials, and its control run: {len(sites)} sites, {kill} killed, {surv} survived. "
- "Survivors that matter to a caller were run again under the callers' own controls (cross.tsv). Counts below are after both passes. A site is by syntax, so some survivors are argument checks; the property, not the count, is what a fix is held to.", "", "## Findings", ""]
+ f"{len(X)} survivors whose status or refusal a caller reads were run again under the callers' own controls, which killed {sum(v == 'killed' for v in X.values())} of them (cross*.tsv); the counts below are after both passes. The other survivors were run under their own control only, so a caller's control may pin some of them. A site is by syntax, so some survivors are argument checks; the property, not the count, is what a fix is held to.", "", "## Findings", ""]
 for x in f:
     md += [f"### {x['id']} ({x['severity']}, {x['stop_rule_class']}): {x['title']}", "", x["claim"], "", f"- Command: `{x['evidence']['command']}` gives {x['evidence']['value']} {x['evidence']['unit']}.",
            f"- Perturbation: {x['perturbation']['change']}: {x['perturbation']['observed_value']}.", f"- Property: {x['phenomenon_property']}.", f"- Fix: {x['proposed_fix_scope']}", ""]

@@ -9,15 +9,13 @@ Run: python3 dev/audit/rounds/round13/D11/s5/classes.py [-v]      Baseline 9b111
 """
 import ast, collections, glob, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); res, files = {}, set()
-for t in ("mutants.tsv", "mutants_pr.tsv", "mutants_np.tsv", "cross.tsv"):
+for t in ("mutants.tsv", "mutants_pr.tsv", "mutants_np.tsv", "cross.tsv", "cross2.tsv"):
     if not os.path.exists(f"{HERE}/{t}"): continue
     for l in open(f"{HERE}/{t}"):
         r = l.rstrip("\n").split("\t"); files.add(r[0])
         if r[1] == "CONTROL": continue
         k = (r[0], int(r[1].split(":")[0]), r[1].split(":")[1])
-        if t != "cross.tsv" or r[2] == "killed": res[k] = r[2]
-# killed by a control no map above runs whole: tests/entities.py's recarry fixture (entities_slice.py measures it)
-res[("tools/audit/seat/review_carry.py", 348, "status")] = "killed"
+        if not t.startswith("cross") or r[2] == "killed": res[k] = r[2]
 A, B, other = [collections.defaultdict(lambda: [[], 0]) for _ in range(3)]
 READ = re.compile(r"\breturncode\b|\brc\b|\bcode\b|\bstatus\b|\bprc\b")
 info = {}
