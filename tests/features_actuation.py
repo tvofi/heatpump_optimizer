@@ -11551,10 +11551,10 @@ R.check("a set-point the pump does not hold is warned of once in a run of misses
         _wd_not_held() == (1, 3), f"{_wd_not_held()!r}")
 
 
-async def _wd_coord_owes(state):
+async def _wd_coord_owes(state, **without):
     """What the coordinator's frequency and pump writers answer the tail for entities in ``state``, and whether the write is stamped."""
     c = _rb_coord({"number.f": FakeState(state, unit="Hz", attributes={"min": 20, "max": 100, "step": 1}), "switch.v": FakeState(state), "switch.s": FakeState(state)},
-                  compressor_freq_entity="number.f", freq_control_mode="control", vvc_pump_entity="switch.v", space_circulation_pump_entity="switch.s")
+                  compressor_freq_entity="number.f", freq_control_mode="control", **{"vvc_pump_entity": "switch.v", "space_circulation_pump_entity": "switch.s", **without})
     for hz in range(20, 101, 4):
         for _ in range(40):
             learners_of(c).freq_map.observe(float(hz), hz / 20.0, 20.0, 100.0)
@@ -11567,9 +11567,10 @@ async def _wd_coord_owes(state):
 
 
 _wd_ow = [_wd_run(_wd_coord_owes(s)) for s in ("off", "unavailable")]
-_wd_ow.append(_wd_run(_wd_coord_owes("unknown")))
+_wd_ow += [_wd_run(_wd_coord_owes("unknown")), _wd_run(_wd_coord_owes("unavailable", vvc_pump_entity=None))]
 R.check("the frequency and the circulation pumps owe the tick what an entity that is away did not take; null: one that took it owes nothing and is stamped",
-        _wd_ow == [(False, False, True, ["number.f", "switch.s", "switch.v"]), (True, True, False, []), (False, False, True, ["number.f", "switch.s", "switch.v"])], f"{_wd_ow!r}")
+        _wd_ow == [(False, False, True, ["number.f", "switch.s", "switch.v"]), (True, True, False, []), (False, False, True, ["number.f", "switch.s", "switch.v"]),
+                   (True, True, False, [])], f"{_wd_ow!r}")
 
 
 async def _wd_pump_refused(busy):

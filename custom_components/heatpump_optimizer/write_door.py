@@ -7,10 +7,11 @@ entity that is not available and raises nothing, so a caller records a value
 only on :attr:`Sent.LANDED`.
 
 A value is put on the entity's step and inside its range before it gets here
-(``inputs.write_setpoint``). Whether a write is armed for the off restore is
-``off_restore``'s, and how long a device may take to show a value is its
-owner's: ``write_record.Standing`` carries the heat curve's, the valve's and the
-circulation pumps', the pump arbiter has its own.
+(``inputs.write_setpoint``). ``off_restore`` arms the restore of a write. How
+long a device may take to show a value is its owner's: ``write_record.Standing``
+carries the heat curve's, the valve's and the circulation pumps', and the pump
+arbiter has its own. How often a call that raises is sent again is
+:func:`owed`'s, for all but the arbiter's slots, which retry on their own pass.
 """
 from __future__ import annotations
 
@@ -45,6 +46,11 @@ def _raised(hass: Any, target: str) -> deque[float]:
     return stamps
 
 
+def _note_raise(hass: Any, target: str) -> None:
+    """A call to ``target`` raised just now: it may have arrived or not."""
+    _raised(hass, target).append(dt_util.utcnow().timestamp())
+
+
 def owed(hass: Any, *targets: Any) -> Sent:
     """What a command that did not arrive is: :attr:`Sent.OWED`, the next minute's, and :attr:`Sent.HELD`, the next step's or
     cycle's, once :data:`RETRIES_PER_DAY` calls of one of ``targets`` have raised in 24 h. An entity that is away costs no call."""
@@ -62,7 +68,7 @@ async def call(hass: Any, domain: str, service: str, data: dict[str, Any]) -> Se
     try:
         await hass.services.async_call(domain, service, data, blocking=True)
     except Exception:
-        _raised(hass, str(entity_id or data.get("topic"))).append(dt_util.utcnow().timestamp())
+        _note_raise(hass, str(entity_id or data.get("topic")))
         raise
     return Sent.LANDED
 
