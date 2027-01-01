@@ -1,3 +1,1 @@
-INCOMPLETE
-
-Unit rerun-D13: input written, runs in progress.
+Rows done: 10 of 10
