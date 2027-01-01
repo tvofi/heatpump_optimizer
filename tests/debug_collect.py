@@ -3913,6 +3913,15 @@ R.check(
     replay_doc.unread({"states": _held}, {"states": _cut}) == {"states": ["sensor.a"], "options": ["sensor.b"]}
     and replay_doc.unread({"states": _held}, {"states": _held}) == {"states": [], "options": []},
 )
+_nowhere: list = []
+R.check(
+    "under a coordinate's key a number is cut, a text that is none is dropped, and a flag or a "
+    "mapping is cleaned as anywhere else",
+    replay_doc.clean_value({"latitude": "59.334591", "longitude": "hemma", "lat": True,
+                            "lon": {"x": "a, b"}}, _nowhere)
+    == {"latitude": 59.33, "longitude": None, "lat": True, "lon": {"x": None}} and _nowhere == ["hemma", "a, b"],
+    str(_nowhere),
+)
 _layout = {"zone_groups": [{"label": "Annas rum, 2", "share": 0.5}], "two_zone_mode": "on"}
 R.check(
     "a setting that lost one part, at any depth, is named; one carried whole is not",

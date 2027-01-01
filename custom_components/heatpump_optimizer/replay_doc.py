@@ -273,7 +273,7 @@ def _windows(text: str) -> str:
     for chunk in re.split(r"[,;\n]", re.sub("[\u2013\u2014]", "-", text)):
         if not (chunk := chunk.strip()):
             continue
-        if not re.search(r"\d", chunk) and _selector_days(chunk):
+        if not re.search(r"\d", chunk):
             waiting.append(chunk)
             continue
         found = _SELECTED.match(chunk)
@@ -520,11 +520,11 @@ def _is_coordinate(key: str) -> bool:
 
 def _coordinate(value: int | float | str, dropped: list[str]) -> float | None:
     """A coordinate cut to ``MAX_COORDINATE_DECIMALS``; ``None`` for what is no number."""
-    if numeric(value):
-        return round(float(value), MAX_COORDINATE_DECIMALS)
-    if isinstance(value, str):
-        dropped.append(value)
-    return None
+    if not numeric(value):
+        if isinstance(value, str):
+            dropped.append(value)
+        return None
+    return round(float(value), MAX_COORDINATE_DECIMALS)
 
 
 def clean_value(node: object, dropped: list[str]) -> object:
@@ -812,11 +812,10 @@ def _carries_less(held: object, kept: object) -> bool:
     """Whether ``kept``, the document's copy of ``held``, lacks a part of it."""
     if kept is None:
         return held not in (None, "", [], {}, ())
-    if isinstance(held, dict) and isinstance(kept, dict):
-        return any(_carries_less(value, kept.get(key)) for key, value in held.items())
-    if isinstance(held, (list, tuple)) and isinstance(kept, list):
-        return len(held) != len(kept) or any(map(_carries_less, held, kept))
-    return False
+    if isinstance(kept, dict):
+        return any(_carries_less(value, kept.get(key)) for key, value in cast(Json, held).items())
+    return isinstance(kept, list) and (
+        len(cast("list[Any]", held)) != len(kept) or any(map(_carries_less, cast("list[Any]", held), kept)))
 
 
 def withheld(entry: Json, doc: Json, conf: frozenset[str]) -> list[str]:
