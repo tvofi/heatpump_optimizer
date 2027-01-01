@@ -593,7 +593,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "written/silent/0": _FLAG._replace(whole=_WRITTEN),
         # A loop move's dropped space write (``pump_arbiter._note_sent``).
         "dropped/space_setpoint": _R,
-        # The last stop on a target a coarse step put under the water (``arbiter_record.ArbiterState.low_stop``).
+        # The last stop on a value the power-feedback loop kept (``arbiter_record.ArbiterState.low_stop``).
         "low_stop": _AT0,
         **{f"written/night_{e}_hour/0": Domain("int", 0, 23, whole=_WRITTEN) for e in ("start", "end")},
         **{f"written/night_{e}_minute/0": Domain("int", 0, 59, whole=_WRITTEN) for e in ("start", "end")},

@@ -866,7 +866,8 @@ def _feedback_stopped(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, 
     _learn_offset(held, rec, now, 0.0)
     if was_running:
         rec.start = now
-    held.note_low_stop(rec, now)
+    if rec.low:
+        held.low_stop, rec.low = now, False
     rec.sent_c = rec.loop_c = None  # a start is an ordinary write: a cut of it is no limit of the loop's
     if utc_elapsed_seconds(now, rec.start) >= FEEDBACK_START_HOLD.total_seconds():
         return base
@@ -881,23 +882,24 @@ def _feedback_running(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, 
         rec.start = now
     lo, hi = _feedback_bounds(rec, inp, level)
     rec.w_c = min(max(level + FEEDBACK_K_PER_KW * (aim - draw), lo), hi)
-    out = rec.loop_c = _on_asked_side(held, rec, inp, now, level, hi, aim - draw)
+    out = rec.loop_c = _on_step(held, rec, inp, now, level, hi, aim - draw)
     wanted, sent = rec.w_c - level, 0.0 if out is None else out - level
     rec.ask_k = wanted if wanted * sent > 0 and level >= _heating_floor_c(inp)[0] else 0.0
     _note_sent(held, rec, out, base)
     return out
 
 
-def _on_asked_side(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now: datetime, level: float, hi: float, short_kw: float) -> float | None:
-    """The run's target on the entity's step, rounded up, but where a coarse step follows the water up (:meth:`.FeedbackRun.placed`)."""
+def _on_step(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now: datetime, level: float, hi: float, short_kw: float) -> float | None:
+    """The run's target on the entity's step, rounded up, or the last value where a coarse step keeps it (:meth:`.FeedbackRun.placed`)."""
     out, rec.low = _bounded(inp, "space_setpoint", rec.w_c, lo=rec.w_c, hi=hi), False
     if out is None or rec.loop_c is None or now - rec.start < FEEDBACK_START_RUN:
         return out
     hyst, step = finite_float(getattr(inp.state, "space_start_hysteresis_k", None)), cast(SetpointGrid, _grid(inp, "space_setpoint")).step
-    least, gap = _feedback_bounds(rec, inp, -math.inf)[0], held.coarse_gap_k(hyst, step) if step > FEEDBACK_DOWN_K else 0.0
-    floor = cast(float, _bounded(inp, "space_setpoint", least, lo=least, hi=hi))
-    under = cast(float, _bounded(inp, "space_setpoint", rec.w_c, hi=level - FEEDBACK_GATE_CLEAR_K)) if held.steps_under(now) else out
-    return rec.placed(out, under, floor, level, gap, short_kw, now)
+    gap = held.coarse_gap_k(hyst, step, now) if step > FEEDBACK_DOWN_K else 0.0
+    if not gap:
+        return out
+    least = _feedback_bounds(rec, inp, -math.inf)[0]
+    return rec.placed(out, cast(float, _bounded(inp, "space_setpoint", least, lo=least, hi=hi)), level, gap, short_kw, now)
 
 
 def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float | None, on: bool, switch: Any = None) -> float | None:
