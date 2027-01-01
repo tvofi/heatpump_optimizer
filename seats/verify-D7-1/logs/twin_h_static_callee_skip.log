@@ -1,0 +1,17 @@
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._silent_mode.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._tank_memory.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._defrost.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._comfort_band.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._dhw_draws.py
+live CoordinatorDiagnostics._read params: baseline=['path'] patched=['coord']
+synthetic _touch params: baseline=['other'] patched=['coord']
+synthetic writers: baseline=['_benign'] patched=['_secret']
+RESULT baseline_read_misbound=1 count
+RESULT patched_read_misbound=0 count
+RESULT synth_baseline_secret_reach=0 count
+RESULT synth_patched_secret_reach=3 count
+RESULT synth_baseline_benign_misattributed=3 count
+RESULT synth_patched_benign_misattributed=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=2.29 load
+RESULT swapins=0 count

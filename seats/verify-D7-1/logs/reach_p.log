@@ -1,0 +1,21 @@
+RESULT module_reach_ratchet_perturbed=6 count
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  beside coordinator:CoordinatorDiagnostics._read: ['_learned']
+  beside coordinator:CoordinatorDiagnostics.of: ['_accuracy', '_comfort_learner', '_learned', '_price_model', '_solve_failures', '_tibber_outage_cycles', '_tibber_reauth_started']
+RESULT module_reach_ratchet=9 count
+RESULT private_reach_ratchet=0 count
+RESULT observed_beside_pairs=8 count
+RESULT observed_beside_pairs_unlisted=5 count
+RESULT observed_outside_pairs=0 count
+RESULT observed_outside_pairs_unlisted=0 count
+RESULT run_errors=0 count
+  constant private paths in CoordinatorDiagnostics: {'_accuracy.summary': 1, '_comfort_learner.summary': 1, '_learned.curve_learner.summary': 1, '_price_model.summary': 1, '_tibber_outage_cycles': 1, '_tibber_reauth_started': 1, '_solve_failures': 1, '_learned.cop_scale': 1, '_learned.cop_samples': 1, '_learned.house_heat_loss_scale': 1}
+RESULT private_paths_in_diagnostics=10 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=3.14 load
+RESULT swapins=0 count

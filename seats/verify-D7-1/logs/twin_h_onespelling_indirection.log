@@ -1,0 +1,31 @@
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._silent_mode.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._tank_memory.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._defrost.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._comfort_band.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._dhw_draws.py
+baseline sites:
+  ('custom_components/heatpump_optimizer/coordinator.py', 1817, '_ctx', 'write', 'publish')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1825, '_ctx', 'write', 'publish_config')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1880, '_tibber_outage_cycles', 'read', 'of')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1881, '_tibber_reauth_started', 'read', 'of')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1882, '_solve_failures', 'read', 'of')
+perturbed sites:
+  ('custom_components/heatpump_optimizer/coordinator.py', 1817, '_ctx', 'write', 'publish')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1825, '_ctx', 'write', 'publish_config')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1870, '_accuracy', 'read', 'of')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1871, '_comfort_learner', 'read', 'of')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1872, '_learned', 'read', 'of')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1873, '_price_model', 'read', 'of')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1885, '_tibber_outage_cycles', 'read', 'of')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1886, '_tibber_reauth_started', 'read', 'of')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1887, '_solve_failures', 'read', 'of')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1889, '_learned', 'read', 'of')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1890, '_learned', 'read', 'of')
+  ('custom_components/heatpump_optimizer/coordinator.py', 1891, '_learned', 'read', 'of')
+RESULT baseline_module_reach=9 count
+RESULT perturbed_module_reach=16 count
+RESULT module_reach_delta=7 count
+RESULT loop_setattr_writers=2 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=2.29 load
+RESULT swapins=0 count

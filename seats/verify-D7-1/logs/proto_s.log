@@ -1,0 +1,7 @@
+  Protocol classes in the package: ['Named', '_AwayCoord', '_BoostCoord', '_GetThreadsFn', '_Horizon', '_PlannerConfig', '_SetThreadsFn', '_SetbackConfig', '_SetbackThermal', '_ShowFormParent']
+RESULT name_kept_strip=7 count
+RESULT name_kept_on_protocol_declarations_strip=0 count
+RESULT dead_methods_strip=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=2.61 load
+RESULT swapins=0 count

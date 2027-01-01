@@ -1,0 +1,14 @@
+  live: [('accuracy', 'ScaleDither', 'levels', 1069), ('accuracy', 'MeasuredCop', '_admits', 1442), ('accuracy', 'MeasuredCop', '_base_folds', 1455), ('accuracy', 'MeasuredCop', '_admits', 1484), ('accuracy', 'MeasuredCop', '_base_folds', 1502), ('binary_sensor', 'MoldFloorBreachBinarySensor', '_plan_outdoor_now', 182), ('coordinator', 'CoordinatorDiagnostics', '_read', 1884), ('coordinator', 'CoordinatorDiagnostics', '_read', 1885), ('coordinator', 'CoordinatorDiagnostics', '_read', 1886), ('defrost', 'DefrostDerate', '_trusted', 293), ('defrost', 'DefrostDerate', '_trusted', 294), ('defrost', 'DefrostDerate', '_trusted', 440), ('defrost', 'DefrostDerate', '_trusted', 441), ('defrost', 'DefrostWindow', '_elapsed', 784), ('defrost', 'DefrostWindow', '_elapsed', 732), ('defrost', 'DefrostWindow', '_elapsed', 790), ('dhw_planner', 'DhwPlanner', '_apply_dhw_pins', 1180), ('optimizer', 'HeatPumpOptimizer', '_normalise_pins', 4480), ('optimizer', 'HeatPumpOptimizer', '_normalise_pins', 4481), ('optimizer', 'HeatPumpOptimizer', '_seed_pinned_guess', 4891), ('optimizer', 'HeatPumpOptimizer', '_seed_pinned_guess', 5349), ('optimizer', 'HeatPumpOptimizer', '_terminal_cost_batch', 3862), ('optimizer', 'HeatPumpOptimizer', '_expand_off_blocks', 5144), ('optimizer', 'HeatPumpOptimizer', '_expand_off_blocks', 5145), ('thermal_model', 'ThermalParameters', '_tabled_values', 1114)]
+RESULT live_self_or_cls_calls_of_staticmethods=25 count
+  rows before {'module_reach': 9, 'private_reach': 0, 'attrs': 101, 'multi': 70, 'helpers': 45}
+  rows after  {'module_reach': 9, 'private_reach': 0, 'attrs': 101, 'multi': 70, 'helpers': 45}
+  static params before {'_read': ['path']} after {'_read': ['coord']}
+RESULT live_rows_moved_by_the_fix=0 count
+RESULT live_static_units_with_other_params=1 count
+RESULT probe_writes_executed=1 count
+RESULT probe_static_reach=0 count
+RESULT probe_static_reach_fixed=3 count
+RESULT null_method_reach=3 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=2.51 load
+RESULT swapins=0 count

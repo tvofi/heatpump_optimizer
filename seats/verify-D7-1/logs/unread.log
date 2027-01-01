@@ -1,0 +1,51 @@
+  SPLAT coordinator 1526 vars(experiment)
+  SPLAT coordinator 3234 vars(st)
+  SPLAT debugger 322 dataclasses.asdict(record)
+  SPLAT debugger 1062 vars(const)
+  SPLAT entity 383 vars(k)
+  SPLAT entity 361 vars(k)
+  SPLAT entry_config 193 fields(EntryConfig)
+  SPLAT entry_config 546 fields(EntryConfig)
+  SPLAT entry_config 483 fields(cls)
+  SPLAT entry_config 504 fields(self)
+  SPLAT entry_config 616 vars(const)
+  SPLAT optimizer 5525 vars(played(space, dhw, heat))
+  SPLAT setup_history 303 asdict(verdict)
+  SPLAT sysid 1819 vars(experiment)
+  SPLAT thermal_model 3544 astuple(weather)
+  SPLAT zone_groups 228 asdict(group)
+  UNREAD field dhw_planner.py:206 DhwPlan.windows_learned
+  UNREAD field fd_gradient.py:198 _ThreadHandle.library
+  UNREAD field optimizer.py:2576 OptimizationResult.manual_pins_active
+  UNREAD field optimizer.py:2551 OptimizationResult.space_drivers
+  UNREAD field optimizer.py:2512 OptimizationResult.store_flux
+  UNREAD field optimizer.py:2515 OptimizationResult.upper_slab_temp_trajectory
+  UNREAD field optimizer.py:2500 OptimizationResult.wood_temp_trajectory
+  UNREAD field quiet_windows.py:120 QuietCompose.silent_dropped
+  UNREAD field solve_gate.py:203 SolveGate.recovered
+  UNREAD field sysid.py:556 SysIdResult.sensor_drift_c_per_h
+  UNREAD attribute emitter_learning.py:736 EmitterLearner._last_separable
+  UNREAD attribute sysid.py:1876 SystemIdentification._slab_fit_used
+  UNREAD attribute thermal_model.py:2789 ThermalModel._last_store_below_refused
+  UNREAD attribute thermal_model.py:2786 ThermalModel._step_buffer_refused
+  UNREAD attribute thermal_model.py:3220 ThermalModel._step_dhw_draw_kw
+  UNREAD attribute thermal_model.py:3219 ThermalModel._step_dhw_floor_injected
+  UNREAD attribute thermal_model.py:3219 ThermalModel._step_dhw_refused
+  UNREAD attribute thermal_model.py:2788 ThermalModel._step_store_below_refused
+  UNREAD attribute thermal_model.py:2787 ThermalModel._step_wood_refused
+RESULT unread_record_fields_perturbed=9 count
+  NamedTuple fields no name loads (an index or an unpacking may read them; not counted): ['dhw_planner._DhwLegionellaPlan.lp_max_temp', 'dhw_planner._DhwLegionellaPlan.runup_temps', 'draw_range.Span.end_s', 'emitters.House.curve_ua', 'emitters.House.through', 'name_match.Match.runner_up', 'store_schema.Domain.order_free', 'store_schema.Domain.whole', 'valve_store.MeteredStep.shortfall_kw', 'valve_store.MeteredStep.unconverged', 'valve_store.MeteredStep.unforced', 'valve_store.StepLimits.need_c', 'zone_physics.NZoneRun.emitted', 'zone_physics.NZoneRun.wood_refused', 'zone_physics._Flows.emitted', 'zone_physics._Flows.wood_refused']
+  of the unread fields, never even written: ['optimizer.OptimizationResult.space_drivers', 'optimizer.OptimizationResult.store_flux', 'quiet_windows.QuietCompose.silent_dropped']
+RESULT unread_members_a_ratchet_row_counts=3 count
+  ratchet dead rows before {'symbols': 4, 'methods': 0, 'kept': 33, 'constants': 4, 'nested': 0} after ten unread fields more {'symbols': 4, 'methods': 0, 'kept': 33, 'constants': 4, 'nested': 0}
+RESULT ratchet_dead_rows_moved_by_ten_more=0 count
+RESULT unread_record_fields_with_ten_more=20 count
+RESULT record_fields=2553 count
+RESULT unread_record_fields=10 count
+  top-level names no code loads: [('config_flow', 'HeatPumpOptimizerConfigFlow'), ('const', 'CONF_BUFFER_TANK_LOSS'), ('const', 'CONF_HOUSE_HEAT_LOSS_SCALE'), ('const', 'CONF_LOWER_FLOOR_LOSS_RATIO'), ('const', 'CONF_SOLAR_UPPER_FRACTION'), ('dhw_charges', 'padded'), ('entity', 'ConfiguredInputMixin'), ('fd_gradient', 'batch_fd_gradient'), ('fd_gradient', 'run_once'), ('grid_fee', 'max_abs_component'), ('grid_fee', 'min_component')]
+  nested defs no code loads: []
+RESULT instance_attributes=758 count
+RESULT unread_instance_attributes=9 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=3.51 load
+RESULT swapins=0 count

@@ -1,0 +1,10 @@
+  {'_accuracy': 1, '_comfort_learner': 1, '_learned': 4, '_price_model': 1, '_tibber_outage_cycles': 1, '_tibber_reauth_started': 1, '_solve_failures': 1}
+RESULT private_reads=10 count
+RESULT distinct_private_members=7 count
+RESULT members_by_direct_spelling=3 count
+RESULT members_by_dotted_string_only=4 count
+RESULT private_reads_one_learner_less=9 count
+RESULT weighted_reach_with_two_context_writes=16 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.41 load
+RESULT swapins=0 count

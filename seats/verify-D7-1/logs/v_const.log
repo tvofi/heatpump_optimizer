@@ -1,0 +1,21 @@
+RESULT keys_returned=314 count
+RESULT conf_names=315 count
+RESULT result_changed_by_renaming_a_symbol=0 count
+RESULT conf_names_spelt_in_debugger=1 count
+RESULT conf_names_spelt_in_replay_doc=0 count
+   debugger.py 1062 vars(const)
+   entry_config.py 616 vars(const)
+   thermal_model.py 1640 getattr(const, attr)
+   thermal_model.py 1642 hasattr(const, attr)
+   thermal_model.py 1089 getattr(const, f'CONF_{key}')
+   thermal_model.py 1089 getattr(const, f'DEFAULT_{key}')
+   thermal_model.py 1101 getattr(const, f'CONF_{key}')
+   thermal_model.py 1101 getattr(const, f'DEFAULT_{key}')
+RESULT dynamic_sites=8 count
+RESULT dynamic_sites_with_a_literal_name=0 count
+RESULT coordinator_const_names=76 count
+RESULT coordinator_respelt_getattr_literal=0 count
+RESULT coordinator_respelt_attribute_null=76 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.41 load
+RESULT swapins=0 count

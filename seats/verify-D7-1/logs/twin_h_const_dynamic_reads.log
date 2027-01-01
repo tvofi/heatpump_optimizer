@@ -1,0 +1,20 @@
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._silent_mode.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._tank_memory.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._defrost.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._comfort_band.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._dhw_draws.py
+const.py public=744 CONF_*=315
+vars(const) modules: ['debugger.py', 'entry_config.py']
+getattr(const, ...) modules: ['thermal_model.py']
+baseline >50 (4): [('config_flow.py', 507), ('coordinator.py', 76), ('entry_config.py', 219), ('thermal_model.py', 138)]
+expanded >50 (5): [('config_flow.py', 507), ('coordinator.py', 76), ('debugger.py', 321), ('entry_config.py', 486), ('thermal_model.py', 138)]
+debugger.py: baseline=7 expanded=321
+entry_config.py: baseline=219 expanded=486
+RESULT conf_symbols_in_const=315 count
+RESULT baseline_debugger_const_names=7 count
+RESULT expanded_debugger_const_names=321 count
+RESULT baseline_const_modules_over_50=4 count
+RESULT expanded_const_modules_over_50=5 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.51 load
+RESULT swapins=0 count

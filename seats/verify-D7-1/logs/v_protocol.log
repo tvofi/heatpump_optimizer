@@ -1,0 +1,14 @@
+  a row: ('custom_components/heatpump_optimizer/accuracy.py', 'AccuracySample', 'as_dict')
+  by Protocol: {'_BoostCoord': 1, '_ShowFormParent': 1, '_Horizon': 16, 'Named': 6}
+  the rest: [('custom_components/heatpump_optimizer/accuracy.py', 'AccuracySample', 'as_dict'), ('custom_components/heatpump_optimizer/battery.py', 'StorageComponent', 'as_dict'), ('custom_components/heatpump_optimizer/boost.py', 'BoostState', 'as_dict'), ('custom_components/heatpump_optimizer/coordinator.py', 'HeatPumpOptimizerCoordinator', 'adopt_action'), ('custom_components/heatpump_optimizer/device_prefill.py', 'EntityRecord', 'domain'), ('custom_components/heatpump_optimizer/pump_signals.py', 'PumpSignals', 'as_dict'), ('custom_components/heatpump_optimizer/pump_signals.py', 'PumpSignals', 'space_heat'), ('custom_components/heatpump_optimizer/store.py', 'QuarantiningStore', 'async_load'), ('custom_components/heatpump_optimizer/sysid.py', 'SysIdResult', 'as_dict')]
+RESULT rows=33 count
+RESULT rows_on_protocols=24 count
+RESULT rows_on_protocols_with_typed_load=24 count
+RESULT protocol_classes=4 count
+RESULT without__BoostCoord=23 of 32 count
+RESULT without__ShowFormParent=23 of 32 count
+RESULT without__Horizon=8 of 17 count
+RESULT without_Named=18 of 27 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.71 load
+RESULT swapins=0 count

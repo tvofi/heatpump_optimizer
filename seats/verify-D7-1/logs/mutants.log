@@ -1,0 +1,15 @@
+RESULT mutant_s1-03_rc=0 code | moved: {} | rows 25/25
+RESULT mutant_s1-02_rc=1 code | moved: {} | rows 23/25
+     FAIL module_excess_loc 16680 > 16678 (+2)
+     FAIL name_kept_members 34 > 33 (+1)
+RESULT mutant_s1-01_rc=2 code | moved: {} | rows 24/25
+RESULT mutant_null_rc=0 code | moved: {} | rows 25/25
+RESULT mutant_s1-04_rc=0 code | moved: {} | rows 25/25
+in-place second writer of _input_returns
+RESULT mutant_s1-72_rc=0 code | moved: {} | rows 25/25
+RESULT mutant_s1-72-control_rc=1 code | moved: {} | rows 23/25
+     FAIL coordinator_attrs 102 > 101 (+1)
+     FAIL coordinator_module_reach 12 > 9 (+3)
+RESULT mutant_s1-73_rc=1 code | moved: {} | rows 24/25
+     FAIL seam_cut_total 411 > 306 (+105)
+RESULT mutant_s1-75_rc=0 code | moved: {} | rows 25/25

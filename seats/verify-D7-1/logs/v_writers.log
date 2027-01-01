@@ -1,0 +1,14 @@
+   _update_external_heat_detection 3682 self._external_heat.config
+   _async_load_energy_totals 5843 self._energy_totals[key]
+   _accumulate_energy 7287 self._energy_totals['space_energy_kwh']
+   _accumulate_energy 7288 self._energy_totals['dhw_energy_kwh']
+   _accumulate_energy 7289 self._energy_totals['total_energy_kwh']
+   _accumulate_energy 7315 self._energy_totals[key]
+   _adopt_system_identification 7939 self._sysid.result
+RESULT rebound_by_two=67 count
+RESULT plus_subscript=68 count
+RESULT plus_component_field=70 count
+   subscript adds ['_energy_totals'] field adds ['_external_heat', '_sysid']
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.93 load
+RESULT swapins=0 count

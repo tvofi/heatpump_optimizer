@@ -1,0 +1,36 @@
+RESULT base=306 (cross_edges 196) count
+RESULT undotted_respelt_null=306 (cross_edges 196) count
+RESULT all_dotted_respelt=411 (cross_edges 219) count
+RESULT all_dotted_but__learned_measured_cop=411 (cross_edges 219) count
+RESULT all_dotted_but__pipeline_hub_result=365 (cross_edges 210) count
+RESULT all_dotted_but__pipeline_hub_solved_at=411 (cross_edges 218) count
+RESULT all_dotted_but__pipeline_hub_failures=411 (cross_edges 219) count
+RESULT all_dotted_but__pipeline_hub_next_at=412 (cross_edges 218) count
+RESULT all_dotted_but__pipeline_hub_action=416 (cross_edges 207) count
+RESULT all_dotted_but__fuse_verdict=410 (cross_edges 219) count
+RESULT all_dotted_but__fuse_due=412 (cross_edges 219) count
+RESULT only__learned_measured_cop=306 (cross_edges 196) count
+RESULT only__pipeline_hub_result=417 (cross_edges 205) count
+RESULT only__pipeline_hub_solved_at=317 (cross_edges 197) count
+RESULT only__pipeline_hub_failures=306 (cross_edges 196) count
+RESULT only__pipeline_hub_next_at=316 (cross_edges 197) count
+RESULT only__pipeline_hub_action=366 (cross_edges 208) count
+RESULT only__fuse_verdict=307 (cross_edges 196) count
+RESULT only__fuse_due=305 (cross_edges 196) count
+   _init_dhw_learning ('dhw', ['_current_action', '_optimization_result'])
+   arbiter_inputs ('views', ['_current_action', '_optimization_result'])
+   _dhw_effective_windows ('dhw', ['_optimization_result'])
+   async_publish_ecl110_command ('views', ['_current_action'])
+   async_publish_current_action ('views', ['_current_action'])
+   _dhw_view ('dhw', ['_optimization_result'])
+   _learning_view ('learning', ['_optimization_result'])
+   _ecl110_view ('views', ['_current_action'])
+   _build_data_dict ('views', ['_current_action', '_last_optimization', '_next_optimization', '_optimization_result'])
+   _power_headroom ('grid', ['_current_action', '_optimization_result'])
+   _narrative_view ('views', ['_optimization_result'])
+   _record_quiet_comfort_period ('learning', ['_optimization_result'])
+RESULT noncore_methods_reading_a_pipeline_view=12 count
+RESULT seams_among_them=4 count
+RESULT thread_factor=1.108 ratio
+RESULT load1=3.30 load
+RESULT swapins=0 count

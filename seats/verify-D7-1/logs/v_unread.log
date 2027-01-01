@@ -1,0 +1,31 @@
+   dhw_planner.DhwPlan.windows_learned package reads: [] | named in: ['features.py']
+   fd_gradient._ThreadHandle.library package reads: [] | named in: ['agreement_py.py', 'arch_score.py', 'bare_array.py', 'ci_predict.py', 'closure.py', 'common.py']
+   optimizer.OptimizationResult.manual_pins_active package reads: [] | named in: ['features.py', 'manual_plan.py', 'stress.py']
+   optimizer.OptimizationResult.space_drivers package reads: [] | named in: []
+   optimizer.OptimizationResult.store_flux package reads: [] | named in: []
+   optimizer.OptimizationResult.upper_slab_temp_trajectory package reads: [] | named in: ['features_model.py']
+   optimizer.OptimizationResult.wood_temp_trajectory package reads: [] | named in: ['features.py', 'golden.py']
+   quiet_windows.QuietCompose.silent_dropped package reads: [] | named in: ['features.py', 'guard_pins.py']
+   solve_gate.SolveGate.recovered package reads: [] | named in: ['block_duty.py', 'config_flow_steps.py', 'entities.py', 'features.py', 'features_surface.py', 'merge_train.py']
+   sysid.SysIdResult.sensor_drift_c_per_h package reads: [] | named in: ['features.py', 'guard_pins.py']
+   emitter_learning.EmitterLearner._last_separable package reads: [('emitter_learning.py', 736)] | named in: []
+   sysid.SystemIdentification._slab_fit_used package reads: [('sysid.py', 1876)] | named in: ['features.py']
+   thermal_model.ThermalModel._last_store_below_refused package reads: [('thermal_model.py', 2789)] | named in: ['features_model.py', 'guard_pins.py']
+   thermal_model.ThermalModel._step_buffer_refused package reads: [('zone_physics.py', 975)] | named in: ['features.py', 'features_model.py', 'guard_pins.py', 'physics_metamorphic.py']
+   thermal_model.ThermalModel._step_dhw_draw_kw package reads: [('thermal_model.py', 3220)] | named in: ['features.py']
+   thermal_model.ThermalModel._step_dhw_floor_injected package reads: [('thermal_model.py', 3219)] | named in: ['features.py']
+   thermal_model.ThermalModel._step_dhw_refused package reads: [('thermal_model.py', 3219)] | named in: ['features.py']
+   thermal_model.ThermalModel._step_store_below_refused package reads: [('thermal_model.py', 2788)] | named in: ['features_model.py', 'guard_pins.py']
+   thermal_model.ThermalModel._step_wood_refused package reads: [('zone_physics.py', 975)] | named in: ['features.py', 'guard_pins.py', 'physics_metamorphic.py']
+RESULT members_checked=19 count
+RESULT unread_by_tokens=10 count
+RESULT named_by_tests_tools_or_card=16 count
+   named nowhere else: ['optimizer.OptimizationResult.space_drivers', 'optimizer.OptimizationResult.store_flux', 'emitter_learning.EmitterLearner._last_separable']
+RESULT named_nowhere_else=3 count
+RESULT OptimizationResult_fields=62 count
+RESULT OptimizationResult_unread=5 count
+   ['wood_temp_trajectory', 'store_flux', 'upper_slab_temp_trajectory', 'space_drivers', 'manual_pins_active']
+RESULT control_read_fields=57 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.24 load
+RESULT swapins=0 count

@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/root/audit-r13-baseline/dev/audit/rounds/round13/D7/s1-twin/h_static_callee_skip.py", line 131, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/root/audit-r13-baseline/dev/audit/rounds/round13/D7/s1-twin/h_static_callee_skip.py", line 92, in main
+    (p, ast.parse(p.read_text(encoding="utf-8"), str(p)))
+                  ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/pathlib/__init__.py", line 788, in read_text
+    return f.read()
+           ~~~~~~^^
+  File "<frozen codecs>", line 325, in decode
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa3 in position 45: invalid start byte

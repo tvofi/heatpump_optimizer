@@ -1,0 +1,15 @@
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._silent_mode.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._tank_memory.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._defrost.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._comfort_band.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._dhw_draws.py
+added by attr/subscript mutations: ['_energy_totals', '_external_heat', '_sysid', '_thermal_model']
+added by MUTATOR_METHODS only: ['_peak_guard']
+RESULT baseline_coordinator_attrs=101 count
+RESULT baseline_multiassigned=70 count
+RESULT with_attr_sub_mutations_multiassigned=74 count
+RESULT with_all_reach_mutations_multiassigned=75 count
+RESULT attr_sub_delta=4 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=2.29 load
+RESULT swapins=0 count

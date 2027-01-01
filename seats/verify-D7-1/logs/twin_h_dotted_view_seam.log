@@ -1,0 +1,23 @@
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._silent_mode.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._tank_memory.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._defrost.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._comfort_band.py
+  LEFT OUT (not UTF-8): /root/audit-r13-baseline/custom_components/heatpump_optimizer/._dhw_draws.py
+dotted descriptors (8): [('measured_cop', '_learned.measured_cop'), ('_optimization_result', '_pipeline.hub.result'), ('_last_optimization', '_pipeline.hub.solved_at'), ('_solve_failures', '_pipeline.hub.failures'), ('_next_optimization', '_pipeline.hub.next_at'), ('_current_action', '_pipeline.hub.action'), ('_fuse_advisor', '_fuse.verdict'), ('_fuse_advisor_due', '_fuse.due')]
+baseline seam_rows=[('dhw', 14, 3, 27, 6, 33), ('learning', 30, 3, 37, 14, 51), ('fetch', 26, 9, 46, 11, 57), ('grid', 25, 22, 72, 20, 92), ('views', 18, 3, 64, 9, 73)]
+dotted_all seam_rows=[('dhw', 14, 3, 52, 8, 60), ('learning', 30, 3, 60, 16, 76), ('fetch', 26, 9, 69, 11, 80), ('grid', 25, 22, 91, 21, 112), ('views', 18, 3, 69, 14, 83)]
+direct _pipeline buckets=['core'] new via _view=['dhw', 'grid', 'learning', 'views']
+methods losing transparent (11): ['_capture_diagnosis_inputs', '_dhw_effective_windows', '_dhw_in_demand_window', '_dhw_next_window_in_hours', '_dhw_view', '_ecl110_view', '_insight_view', '_learning_view', '_narrative_view', '_plan_age_minutes', '_power_headroom']
+RESULT dotted_descriptor_count=8 count
+RESULT baseline_seam_cut_total=306 count
+RESULT dotted_plain_only_seam_cut_total=306 count
+RESULT dotted_pipeline_only_seam_cut_total=411 count
+RESULT dotted_all_seam_cut_total=411 count
+RESULT seam_cut_delta=105 count
+RESULT baseline_cross_edges=196 count
+RESULT dotted_all_cross_edges=219 count
+RESULT new_pipeline_buckets=4 count
+RESULT lost_transparent=11 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.83 load
+RESULT swapins=0 count

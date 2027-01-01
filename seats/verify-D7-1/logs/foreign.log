@@ -1,0 +1,19 @@
+  dhw_charges.py -> (('dhw_planner', 'DhwPlanner'),): 6 ['_clamp_dhw_to_capacity', '_ctx_clamp', '_ctx_temps', '_dhw_cop_profile', '_dhw_extend_temps'] lines [488, 290, 446, 497, 571, 581]
+  heat_price.py -> (('dhw_planner', 'DhwPlanner'),): 1 ['_dhw_cop_profile'] lines [125]
+  optimizer.py -> (('dhw_planner', 'DhwPlanner'),): 11 ['_baseline_dhw_economics', '_build_dhw_requirements', '_dhw_coil_wood_forecast', '_dhw_planner_draws', '_dhw_shortfall'] lines [476, 5473, 5532, 532, 1859, 4059, 1826, 1836, 1921, 4064, 521]
+  scenario_offer.py -> (('config_flow', 'HeatPumpOptimizerOptionsFlow'),): 4 ['_current', '_page'] lines [769, 771, 770, 774]
+  scenario_savings.py -> (('ledger', 'MonthlyLedger'),): 2 ['_month'] lines [301, 142]
+  settings_index.py -> (('config_flow', 'HeatPumpOptimizerOptionsFlow'),): 1 ['_current'] lines [334]
+  setup_page.py -> (('config_flow', 'HeatPumpOptimizerOptionsFlow'),): 3 ['_current'] lines [117, 139, 140]
+  whatif.py -> (('dhw_planner', 'DhwPlanner'),): 1 ['_baseline_dhw_economics'] lines [212]
+  whatif.py -> (('optimizer', 'HeatPumpOptimizer'),): 2 ['_compute_baseline_power', '_solve_objectives'] lines [210, 211]
+  zone_flow.py -> (('config_flow', 'HeatPumpOptimizerOptionsFlow'),): 4 ['_assistant_ctx', '_current', '_parent_menu', '_save_or_menu'] lines [287, 291, 298, 302]
+  zone_physics.py -> (('thermal_model', 'ThermalModel'),): 2 ['_step_pump_heat'] lines [879, 967]
+RESULT foreign_private_sites=37 count
+RESULT reaching_modules=10 count
+RESULT private_reach_ratchet=0 count
+RESULT foreign_private_sites_one_more=38 count
+RESULT private_reach_ratchet_one_more=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=3.51 load
+RESULT swapins=0 count

@@ -1,0 +1,16 @@
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  reads of the listed members: {}
+  other reads per owner (0 = not driven, proves nothing): {'OptimizationResult': 3772, 'DhwPlan': 0, 'QuietCompose': 24, 'SolveGate': 150, 'SysIdResult': 168, 'SystemIdentification': 423, 'EmitterLearner': 90, 'ThermalModel': 1350}
+RESULT cycles_with_a_plan=6 count
+RESULT run_errors=0 count
+RESULT reads_of_unread_members=0 count
+RESULT owners_driven=7 count
+RESULT owners=8 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=3.42 load
+RESULT swapins=0 count
