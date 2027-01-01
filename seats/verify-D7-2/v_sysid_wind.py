@@ -47,13 +47,15 @@ def fit():
         r=ident.result
         if not r.completed: return None
         d=S.adoption_decision(r,p); return r.heat_loss_kw_per_c/UA-1,d.admit,d.weight,d.scale/p.house_heat_loss_scale-1
-    def gust(mean,seed):
+    def gust(mean,seed,sd=1.44):
         g=np.random.default_rng(seed); x=np.zeros(600); 
-        for i in range(1,600): x[i]=.97*x[i-1]+g.normal(0,.35)
+        for i in range(1,600): x[i]=.97*x[i-1]+g.normal(0,sd*(1-.97**2)**.5)
         return np.clip(mean+x,0,None)
     P=[(n,H.params_of(pr)) for n,pr in H.presets() if "/1z/" in n]
     P=[(n,p) for n,p in P if p.lower_floor_emitter in ("floor","radiators")]
     arms={"calm":np.zeros(600),"wind5":np.full(600,5.),"gust3":gust(3,1),"gust5":gust(5,2)}
+    for sd in (.25,.5,1.0,1.44):
+        for sdseed in (5,6): arms[f"g5sd{sd}s{sdseed}"]=gust(5,sdseed,sd)   # AR(1), 1-min steps, 33-min memory, sd in m/s
     for a,w in arms.items():
         if len(sys.argv)>2 and a not in sys.argv[2].split(","): continue
         rows=[x for n,p in P for o in (0.,) if (x:=night(p,w,o))]
