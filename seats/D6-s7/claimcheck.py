@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[5]
+ROOT = Path(os.environ.get("CLAIM_ROOT") or HERE.parents[5])   # CLAIM_ROOT: a copy of the tree without stray macOS ._* files
 BASE = "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894"
 REPO = None
 _git = None
