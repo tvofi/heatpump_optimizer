@@ -1,0 +1,22 @@
+tests/features.py rc=1 RuntimeError: No def main() in tests/features.py
+tests/manual_plan.py rc=0 RESULT swapins=0 count
+tests/features_plan.py rc=1 RuntimeError: No def main() in tests/features_plan.py
+tests/env_drift.py rc=0 RESULT swapins=0 count
+tests/guard_pins.py rc=0 RESULT swapins=0 count
+tests/features_model.py rc=1 RuntimeError: No def main() in tests/features_model.py
+tests/features_actuation.py rc=1 RuntimeError: No def main() in tests/features_actuation.py
+tests/plan_view.py rc=1 RuntimeError: No def main() in tests/plan_view.py
+gp_uk1 rc=0 RESULT swapins=0 count
+gp_uk2 rc=0 RESULT swapins=0 count
+feat_uk1 rc=0 RESULT swapins=0 count
+feat_uk2 rc=0 RESULT swapins=0 count
+feat_uk3 rc=0 RESULT swapins=0 count
+feat_uk4 rc=0 RESULT swapins=0 count
+feat_uk5 rc=0 RESULT swapins=0 count
+feat_uk6 rc=0 RESULT swapins=0 count
+fmod_uk rc=0 RESULT swapins=0 count
+fmod_uk2 rc=0 RESULT swapins=0 count
+solar_alignment_uk rc=0 RESULT swapins=0 count
+debug_collect_uk rc=0 RESULT swapins=0 count
+d3_m1_census rc=0 RESULT swapins=0 count
+d3_m5_resources rc=0 RESULT swapins=0 count

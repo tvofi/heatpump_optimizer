@@ -1,0 +1,375 @@
+{
+  "universe": 3270,
+  "decided": 1525,
+  "undecided": 1745,
+  "deferred_attempted": 621,
+  "never_attempted": 1124,
+  "decided_by_status": {
+    "killed": 1507,
+    "survived": 5,
+    "bytecode_identical": 13
+  },
+  "decided_by_method": {
+    "fork_code_swap": 1038,
+    "compile_eq": 13,
+    "fork_code_swap_unit": 474
+  },
+  "deferred_by_status": {
+    "needs_subprocess": 80,
+    "timeout_only": 41,
+    "slow_only": 373,
+    "null_failed": 63,
+    "not_hit": 64
+  },
+  "by_driver": {
+    "tests/features.py": {
+      "decided": 524,
+      "total": 1360,
+      "remaining": 836
+    },
+    "tests/guard_pins.py": {
+      "decided": 568,
+      "total": 798,
+      "remaining": 230
+    },
+    "None": {
+      "decided": 26,
+      "total": 217,
+      "remaining": 191
+    },
+    "tests/features_model.py": {
+      "decided": 126,
+      "total": 208,
+      "remaining": 82
+    },
+    "tests/typing_ruler.py": {
+      "decided": 67,
+      "total": 102,
+      "remaining": 35
+    },
+    "tests/features_actuation.py": {
+      "decided": 60,
+      "total": 72,
+      "remaining": 12
+    },
+    "tests/plan_view.py": {
+      "decided": 67,
+      "total": 69,
+      "remaining": 2
+    },
+    "tests/manual_plan.py": {
+      "decided": 0,
+      "total": 64,
+      "remaining": 64
+    },
+    "tests/features_plan.py": {
+      "decided": 0,
+      "total": 61,
+      "remaining": 61
+    },
+    "tests/env_drift.py": {
+      "decided": 21,
+      "total": 50,
+      "remaining": 29
+    },
+    "tests/features_surface.py": {
+      "decided": 0,
+      "total": 33,
+      "remaining": 33
+    },
+    "tests/features_cycle.py": {
+      "decided": 30,
+      "total": 30,
+      "remaining": 0
+    },
+    "tests/entities.py": {
+      "decided": 0,
+      "total": 29,
+      "remaining": 29
+    },
+    "tests/finite_boundary.py": {
+      "decided": 0,
+      "total": 28,
+      "remaining": 28
+    },
+    "tests/solar_alignment.py": {
+      "decided": 18,
+      "total": 27,
+      "remaining": 9
+    },
+    "tests/features_dhw.py": {
+      "decided": 0,
+      "total": 23,
+      "remaining": 23
+    },
+    "tests/structure.py": {
+      "decided": 12,
+      "total": 22,
+      "remaining": 10
+    },
+    "tests/features_inputs.py": {
+      "decided": 0,
+      "total": 18,
+      "remaining": 18
+    },
+    "tests/block_duty.py": {
+      "decided": 0,
+      "total": 13,
+      "remaining": 13
+    },
+    "tests/config_flow_steps.py": {
+      "decided": 0,
+      "total": 11,
+      "remaining": 11
+    },
+    "tests/debug_collect.py": {
+      "decided": 2,
+      "total": 7,
+      "remaining": 5
+    },
+    "tests/harness_headers.py": {
+      "decided": 4,
+      "total": 6,
+      "remaining": 2
+    },
+    "tests/deployment_shape.py": {
+      "decided": 0,
+      "total": 5,
+      "remaining": 5
+    },
+    "tests/doc_claims.py": {
+      "decided": 0,
+      "total": 5,
+      "remaining": 5
+    },
+    "tests/validate.py": {
+      "decided": 0,
+      "total": 4,
+      "remaining": 4
+    },
+    "tests/optimality.py": {
+      "decided": 0,
+      "total": 3,
+      "remaining": 3
+    },
+    "tests/setup_check.py": {
+      "decided": 0,
+      "total": 2,
+      "remaining": 2
+    },
+    "tests/cycle_lane.py": {
+      "decided": 0,
+      "total": 1,
+      "remaining": 1
+    },
+    "tests/boost_drift_replay.py": {
+      "decided": 0,
+      "total": 1,
+      "remaining": 1
+    },
+    "tests/edge.py": {
+      "decided": 0,
+      "total": 1,
+      "remaining": 1
+    }
+  },
+  "by_file": {
+    "custom_components/heatpump_optimizer/batchmath.py": {
+      "decided": 9,
+      "total": 15,
+      "remaining": 6
+    },
+    "custom_components/heatpump_optimizer/coordinator.py": {
+      "decided": 300,
+      "total": 784,
+      "remaining": 484
+    },
+    "custom_components/heatpump_optimizer/defrost.py": {
+      "decided": 70,
+      "total": 105,
+      "remaining": 35
+    },
+    "custom_components/heatpump_optimizer/dhw_planner.py": {
+      "decided": 74,
+      "total": 210,
+      "remaining": 136
+    },
+    "custom_components/heatpump_optimizer/flow_lift.py": {
+      "decided": 62,
+      "total": 89,
+      "remaining": 27
+    },
+    "custom_components/heatpump_optimizer/grid_fee.py": {
+      "decided": 54,
+      "total": 69,
+      "remaining": 15
+    },
+    "custom_components/heatpump_optimizer/optimizer.py": {
+      "decided": 346,
+      "total": 783,
+      "remaining": 437
+    },
+    "custom_components/heatpump_optimizer/price_model.py": {
+      "decided": 72,
+      "total": 148,
+      "remaining": 76
+    },
+    "custom_components/heatpump_optimizer/process_worker.py": {
+      "decided": 0,
+      "total": 3,
+      "remaining": 3
+    },
+    "custom_components/heatpump_optimizer/sysid.py": {
+      "decided": 215,
+      "total": 440,
+      "remaining": 225
+    },
+    "custom_components/heatpump_optimizer/tariff.py": {
+      "decided": 109,
+      "total": 197,
+      "remaining": 88
+    },
+    "custom_components/heatpump_optimizer/thermal_model.py": {
+      "decided": 214,
+      "total": 427,
+      "remaining": 213
+    }
+  },
+  "sources": {
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-neon/m2_fork/features.jsonl": {
+      "needs_subprocess": 33,
+      "killed": 42
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-neon/m2_fork/features_actuation.jsonl": {
+      "needs_subprocess": 3,
+      "killed": 60,
+      "timeout_only": 8,
+      "slow_only": 1
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-neon/m2_fork/features_cycle.jsonl": {
+      "killed": 23
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-neon/m2_fork/features_inputs.jsonl": {},
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-neon/m2_fork/features_model.jsonl": {
+      "needs_subprocess": 7,
+      "killed": 33
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-neon/m2_fork/features_plan.jsonl": {
+      "needs_subprocess": 4
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-neon/m2_fork/guard_pins.jsonl": {
+      "needs_subprocess": 22,
+      "slow_only": 776
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-neon/m2_fork/manual_plan.jsonl": {
+      "slow_only": 64
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-neon/m2_fork/plan_view.jsonl": {
+      "killed": 65,
+      "survived": 2,
+      "not_hit": 2
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-twin/m2_results/features.jsonl": {
+      "needs_subprocess": 33,
+      "killed": 236
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-twin/m2_results/features_cycle.jsonl": {
+      "killed": 30
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-twin/m2_results/probe_features_actuation.jsonl": {
+      "bytecode_identical": 13,
+      "needs_subprocess": 10,
+      "killed": 34
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-twin/m2_results/probe_features_cycle.jsonl": {
+      "bytecode_identical": 13,
+      "needs_subprocess": 10,
+      "killed": 22,
+      "survived": 4,
+      "timeout_only": 156,
+      "not_hit": 193
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-twin/m2_results/probe_features_model.jsonl": {
+      "bytecode_identical": 13,
+      "needs_subprocess": 10,
+      "killed": 51,
+      "survived": 1,
+      "slow_only": 106,
+      "not_hit": 108,
+      "timeout_only": 109
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-twin/m2_results/probe_features_plan.jsonl": {
+      "bytecode_identical": 13,
+      "needs_subprocess": 10,
+      "killed": 45,
+      "null_failed": 1,
+      "slow_only": 183,
+      "timeout_only": 53,
+      "not_hit": 93
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-twin/m2_results/probe_features_surface.jsonl": {
+      "bytecode_identical": 13,
+      "needs_subprocess": 10,
+      "killed": 26
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-twin/m2_results/x_guard_pins.jsonl": {
+      "needs_subprocess": 22,
+      "killed": 489,
+      "null_failed": 16
+    },
+    "43bc75f757:dev/audit/rounds/round13/D3/s1-twin/m2_results/x_probe_guard_pins.jsonl": {
+      "bytecode_identical": 13,
+      "needs_subprocess": 10,
+      "killed": 64,
+      "null_failed": 29
+    },
+    "work/r_debug_collect_uk.jsonl": {
+      "needs_subprocess": 1,
+      "killed": 2
+    },
+    "work/r_env_drift.jsonl": {
+      "needs_subprocess": 1
+    },
+    "work/r_features.jsonl": {
+      "needs_subprocess": 33
+    },
+    "work/r_features_actuation.jsonl": {
+      "needs_subprocess": 3
+    },
+    "work/r_features_model.jsonl": {
+      "needs_subprocess": 7
+    },
+    "work/r_features_model_uk.jsonl": {
+      "needs_subprocess": 7,
+      "killed": 93
+    },
+    "work/r_features_plan.jsonl": {
+      "needs_subprocess": 4
+    },
+    "work/r_features_uk.jsonl": {
+      "needs_subprocess": 33,
+      "killed": 435
+    },
+    "work/r_guard_pins.jsonl": {
+      "needs_subprocess": 22,
+      "killed": 495,
+      "null_failed": 45
+    },
+    "work/r_guard_pins_fast.jsonl": {
+      "needs_subprocess": 22
+    },
+    "work/r_guard_pins_uk.jsonl": {
+      "needs_subprocess": 22,
+      "killed": 73
+    },
+    "work/r_manual_plan.jsonl": {},
+    "work/r_plan_view.jsonl": {},
+    "work/r_solar_alignment_uk.jsonl": {
+      "killed": 18
+    },
+    "work/t2.jsonl": {
+      "needs_subprocess": 2,
+      "killed": 11
+    }
+  }
+}

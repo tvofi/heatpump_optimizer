@@ -1,0 +1,104 @@
+{
+  "total_all": 13417,
+  "total_s1": 3270,
+  "states": {
+    "killed": 3053,
+    "debt:D3-s1": 33,
+    "triaged": 184
+  },
+  "by_driver": {
+    "tests/features.py": 1360,
+    "tests/guard_pins.py": 798,
+    "tests/features_model.py": 208,
+    "tests/typing_ruler.py": 102,
+    "tests/features_actuation.py": 72,
+    "tests/plan_view.py": 69,
+    "tests/manual_plan.py": 64,
+    "tests/features_plan.py": 61,
+    "tests/env_drift.py": 50,
+    "tests/features_surface.py": 33,
+    "tests/features_cycle.py": 30,
+    "tests/entities.py": 29,
+    "tests/finite_boundary.py": 28,
+    "tests/solar_alignment.py": 27,
+    "tests/features_dhw.py": 23,
+    "tests/structure.py": 22,
+    "tests/features_inputs.py": 18,
+    "tests/block_duty.py": 13,
+    "tests/config_flow_steps.py": 11,
+    "tests/debug_collect.py": 7,
+    "tests/harness_headers.py": 6,
+    "tests/deployment_shape.py": 5,
+    "tests/doc_claims.py": 5,
+    "tests/validate.py": 4,
+    "tests/optimality.py": 3,
+    "tests/setup_check.py": 2,
+    "tests/cycle_lane.py": 1,
+    "tests/boost_drift_replay.py": 1,
+    "tests/edge.py": 1
+  },
+  "by_file": {
+    "custom_components/heatpump_optimizer/batchmath.py": {
+      "killed": 15,
+      "total": 15
+    },
+    "custom_components/heatpump_optimizer/coordinator.py": {
+      "killed": 763,
+      "total": 784,
+      "debt:D3-s1": 4,
+      "triaged": 17
+    },
+    "custom_components/heatpump_optimizer/defrost.py": {
+      "killed": 98,
+      "total": 105,
+      "triaged": 7
+    },
+    "custom_components/heatpump_optimizer/dhw_planner.py": {
+      "killed": 184,
+      "total": 210,
+      "triaged": 26
+    },
+    "custom_components/heatpump_optimizer/flow_lift.py": {
+      "killed": 87,
+      "total": 89,
+      "triaged": 2
+    },
+    "custom_components/heatpump_optimizer/grid_fee.py": {
+      "killed": 67,
+      "total": 69,
+      "triaged": 2
+    },
+    "custom_components/heatpump_optimizer/optimizer.py": {
+      "killed": 726,
+      "total": 783,
+      "debt:D3-s1": 13,
+      "triaged": 44
+    },
+    "custom_components/heatpump_optimizer/price_model.py": {
+      "killed": 141,
+      "total": 148,
+      "triaged": 7
+    },
+    "custom_components/heatpump_optimizer/process_worker.py": {
+      "killed": 3,
+      "total": 3
+    },
+    "custom_components/heatpump_optimizer/sysid.py": {
+      "killed": 408,
+      "total": 440,
+      "debt:D3-s1": 15,
+      "triaged": 17
+    },
+    "custom_components/heatpump_optimizer/tariff.py": {
+      "killed": 163,
+      "total": 197,
+      "triaged": 34
+    },
+    "custom_components/heatpump_optimizer/thermal_model.py": {
+      "killed": 398,
+      "total": 427,
+      "triaged": 28,
+      "debt:D3-s1": 1
+    }
+  }
+}

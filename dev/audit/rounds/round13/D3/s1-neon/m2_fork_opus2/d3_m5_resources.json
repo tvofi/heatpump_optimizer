@@ -1,0 +1,484 @@
+{
+  "scripts": [
+    {
+      "script": "tests/entities.py",
+      "recorded_s": 4064.8,
+      "recorded_rc": 0,
+      "loc": 55279,
+      "assert_stmts": 7,
+      "check_calls": 2342,
+      "solve_calls": 1,
+      "checks_per_solve": 2349.0
+    },
+    {
+      "script": "tests/features.py",
+      "recorded_s": 3182.7,
+      "recorded_rc": 0,
+      "loc": 105150,
+      "assert_stmts": 11,
+      "check_calls": 5881,
+      "solve_calls": 68,
+      "checks_per_solve": 86.65
+    },
+    {
+      "script": "tests/stress.py",
+      "recorded_s": 2826.0,
+      "recorded_rc": 1,
+      "loc": 7006,
+      "assert_stmts": 0,
+      "check_calls": 132,
+      "solve_calls": 18,
+      "checks_per_solve": 7.33
+    },
+    {
+      "script": "tests/features_plan.py",
+      "recorded_s": 1890.8,
+      "recorded_rc": 0,
+      "loc": 13610,
+      "assert_stmts": 1,
+      "check_calls": 619,
+      "solve_calls": 56,
+      "checks_per_solve": 11.07
+    },
+    {
+      "script": "tests/features_model.py",
+      "recorded_s": 1330.7,
+      "recorded_rc": 0,
+      "loc": 16573,
+      "assert_stmts": 6,
+      "check_calls": 987,
+      "solve_calls": 19,
+      "checks_per_solve": 52.26
+    },
+    {
+      "script": "tests/arch_score.py",
+      "recorded_s": 749.7,
+      "recorded_rc": 0,
+      "loc": 2840,
+      "assert_stmts": 0,
+      "check_calls": 147,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/features_actuation.py",
+      "recorded_s": 455.8,
+      "recorded_rc": 0,
+      "loc": 10654,
+      "assert_stmts": 2,
+      "check_calls": 435,
+      "solve_calls": 2,
+      "checks_per_solve": 218.5
+    },
+    {
+      "script": "tests/doc_claims.py",
+      "recorded_s": 444.9,
+      "recorded_rc": 0,
+      "loc": 6265,
+      "assert_stmts": 0,
+      "check_calls": 309,
+      "solve_calls": 1,
+      "checks_per_solve": 309.0
+    },
+    {
+      "script": "tests/harness_headers.py",
+      "recorded_s": 399.2,
+      "recorded_rc": 1,
+      "loc": 1423,
+      "assert_stmts": 0,
+      "check_calls": 30,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/boost_drift_replay.py",
+      "recorded_s": 341.1,
+      "recorded_rc": 0,
+      "loc": 861,
+      "assert_stmts": 0,
+      "check_calls": 33,
+      "solve_calls": 1,
+      "checks_per_solve": 33.0
+    },
+    {
+      "script": "tests/optimality.py",
+      "recorded_s": 296.2,
+      "recorded_rc": 0,
+      "loc": 1174,
+      "assert_stmts": 0,
+      "check_calls": 31,
+      "solve_calls": 15,
+      "checks_per_solve": 2.07
+    },
+    {
+      "script": "tests/arch_score_head.py",
+      "recorded_s": 232.9,
+      "recorded_rc": 0,
+      "loc": 226,
+      "assert_stmts": 0,
+      "check_calls": 17,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/features_dhw.py",
+      "recorded_s": 210.0,
+      "recorded_rc": 0,
+      "loc": 3511,
+      "assert_stmts": 0,
+      "check_calls": 115,
+      "solve_calls": 8,
+      "checks_per_solve": 14.38
+    },
+    {
+      "script": "tests/backtest.py",
+      "recorded_s": 183.6,
+      "recorded_rc": 0,
+      "loc": 481,
+      "assert_stmts": 0,
+      "check_calls": 12,
+      "solve_calls": 4,
+      "checks_per_solve": 3.0
+    },
+    {
+      "script": "tests/cycle_lane.py",
+      "recorded_s": 182.1,
+      "recorded_rc": 0,
+      "loc": 430,
+      "assert_stmts": 0,
+      "check_calls": 0,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/card.mjs",
+      "recorded_s": 172.5,
+      "recorded_rc": 0,
+      "loc": 0,
+      "assert_stmts": 0,
+      "check_calls": 0,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/class_ratchet.py",
+      "recorded_s": 156.8,
+      "recorded_rc": 0,
+      "loc": 137,
+      "assert_stmts": 0,
+      "check_calls": 0,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/features_surface.py",
+      "recorded_s": 151.2,
+      "recorded_rc": 0,
+      "loc": 15285,
+      "assert_stmts": 6,
+      "check_calls": 699,
+      "solve_calls": 7,
+      "checks_per_solve": 100.71
+    },
+    {
+      "script": "tests/finite_boundary.py",
+      "recorded_s": 142.9,
+      "recorded_rc": 0,
+      "loc": 4852,
+      "assert_stmts": 0,
+      "check_calls": 122,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/features_inputs.py",
+      "recorded_s": 114.0,
+      "recorded_rc": 0,
+      "loc": 7244,
+      "assert_stmts": 0,
+      "check_calls": 352,
+      "solve_calls": 1,
+      "checks_per_solve": 352.0
+    },
+    {
+      "script": "tests/config_flow_steps.py",
+      "recorded_s": 100.8,
+      "recorded_rc": 0,
+      "loc": 12897,
+      "assert_stmts": 7,
+      "check_calls": 625,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/setup_check.py",
+      "recorded_s": 91.7,
+      "recorded_rc": 0,
+      "loc": 1725,
+      "assert_stmts": 1,
+      "check_calls": 241,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/edge.py",
+      "recorded_s": 67.5,
+      "recorded_rc": 0,
+      "loc": 263,
+      "assert_stmts": 0,
+      "check_calls": 13,
+      "solve_calls": 4,
+      "checks_per_solve": 3.25
+    },
+    {
+      "script": "tests/guard_pins.py",
+      "recorded_s": 65.5,
+      "recorded_rc": 0,
+      "loc": 19276,
+      "assert_stmts": 3,
+      "check_calls": 99,
+      "solve_calls": 13,
+      "checks_per_solve": 7.85
+    },
+    {
+      "script": "tests/structure.py",
+      "recorded_s": 63.7,
+      "recorded_rc": 0,
+      "loc": 8328,
+      "assert_stmts": 1,
+      "check_calls": 0,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/validate.py",
+      "recorded_s": 45.0,
+      "recorded_rc": 0,
+      "loc": 299,
+      "assert_stmts": 0,
+      "check_calls": 0,
+      "solve_calls": 1,
+      "checks_per_solve": 0.0
+    },
+    {
+      "script": "tests/manual_plan.py",
+      "recorded_s": 25.9,
+      "recorded_rc": 0,
+      "loc": 2615,
+      "assert_stmts": 2,
+      "check_calls": 173,
+      "solve_calls": 1,
+      "checks_per_solve": 175.0
+    },
+    {
+      "script": "tests/block_duty.py",
+      "recorded_s": 18.0,
+      "recorded_rc": 0,
+      "loc": 2482,
+      "assert_stmts": 4,
+      "check_calls": 281,
+      "solve_calls": 1,
+      "checks_per_solve": 285.0
+    },
+    {
+      "script": "tests/assistant.py",
+      "recorded_s": 16.4,
+      "recorded_rc": 0,
+      "loc": 2356,
+      "assert_stmts": 25,
+      "check_calls": 190,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/card_drift.mjs",
+      "recorded_s": 15.5,
+      "recorded_rc": 0,
+      "loc": 0,
+      "assert_stmts": 0,
+      "check_calls": 0,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/features_cycle.py",
+      "recorded_s": 9.5,
+      "recorded_rc": 0,
+      "loc": 2158,
+      "assert_stmts": 0,
+      "check_calls": 75,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/plan_view.py",
+      "recorded_s": 6.2,
+      "recorded_rc": 0,
+      "loc": 395,
+      "assert_stmts": 0,
+      "check_calls": 0,
+      "solve_calls": 2,
+      "checks_per_solve": 0.0
+    },
+    {
+      "script": "tests/deployment_shape.py",
+      "recorded_s": 3.3,
+      "recorded_rc": 0,
+      "loc": 472,
+      "assert_stmts": 0,
+      "check_calls": 15,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/debug_collect.py",
+      "recorded_s": 3.0,
+      "recorded_rc": 0,
+      "loc": 3813,
+      "assert_stmts": 0,
+      "check_calls": 234,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/boost_duration.py",
+      "recorded_s": 1.7,
+      "recorded_rc": 0,
+      "loc": 594,
+      "assert_stmts": 0,
+      "check_calls": 76,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/solar_alignment.py",
+      "recorded_s": 1.7,
+      "recorded_rc": 0,
+      "loc": 287,
+      "assert_stmts": 0,
+      "check_calls": 14,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/env_drift.py",
+      "recorded_s": 1.2,
+      "recorded_rc": 0,
+      "loc": 3328,
+      "assert_stmts": 0,
+      "check_calls": 0,
+      "solve_calls": 2,
+      "checks_per_solve": 0.0
+    },
+    {
+      "script": "tests/typing_ruler.py",
+      "recorded_s": 1.0,
+      "recorded_rc": 0,
+      "loc": 1187,
+      "assert_stmts": 0,
+      "check_calls": 27,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    },
+    {
+      "script": "tests/golden.py",
+      "recorded_s": 0.8,
+      "recorded_rc": 0,
+      "loc": 1592,
+      "assert_stmts": 0,
+      "check_calls": 1,
+      "solve_calls": 4,
+      "checks_per_solve": 0.25
+    },
+    {
+      "script": "tests/wood_advisor.py",
+      "recorded_s": 0.8,
+      "recorded_rc": 0,
+      "loc": 861,
+      "assert_stmts": 0,
+      "check_calls": 49,
+      "solve_calls": 0,
+      "checks_per_solve": null
+    }
+  ],
+  "low_check_per_solve_scripts": [
+    "tests/backtest.py",
+    "tests/edge.py",
+    "tests/golden.py",
+    "tests/optimality.py"
+  ],
+  "file_summary": [
+    {
+      "file": "custom_components/heatpump_optimizer/batchmath.py",
+      "closure_scripts": 40,
+      "direct_mention_scripts": 3,
+      "closure_recorded_s": 18067.1
+    },
+    {
+      "file": "custom_components/heatpump_optimizer/coordinator.py",
+      "closure_scripts": 34,
+      "direct_mention_scripts": 30,
+      "closure_recorded_s": 13899.1
+    },
+    {
+      "file": "custom_components/heatpump_optimizer/defrost.py",
+      "closure_scripts": 34,
+      "direct_mention_scripts": 15,
+      "closure_recorded_s": 13899.1
+    },
+    {
+      "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+      "closure_scripts": 39,
+      "direct_mention_scripts": 10,
+      "closure_recorded_s": 17317.4
+    },
+    {
+      "file": "custom_components/heatpump_optimizer/flow_lift.py",
+      "closure_scripts": 40,
+      "direct_mention_scripts": 10,
+      "closure_recorded_s": 18067.1
+    },
+    {
+      "file": "custom_components/heatpump_optimizer/grid_fee.py",
+      "closure_scripts": 39,
+      "direct_mention_scripts": 18,
+      "closure_recorded_s": 17317.4
+    },
+    {
+      "file": "custom_components/heatpump_optimizer/optimizer.py",
+      "closure_scripts": 39,
+      "direct_mention_scripts": 38,
+      "closure_recorded_s": 17317.4
+    },
+    {
+      "file": "custom_components/heatpump_optimizer/price_model.py",
+      "closure_scripts": 34,
+      "direct_mention_scripts": 9,
+      "closure_recorded_s": 13899.1
+    },
+    {
+      "file": "custom_components/heatpump_optimizer/process_worker.py",
+      "closure_scripts": 24,
+      "direct_mention_scripts": 4,
+      "closure_recorded_s": 13407.5
+    },
+    {
+      "file": "custom_components/heatpump_optimizer/sysid.py",
+      "closure_scripts": 34,
+      "direct_mention_scripts": 11,
+      "closure_recorded_s": 13899.1
+    },
+    {
+      "file": "custom_components/heatpump_optimizer/tariff.py",
+      "closure_scripts": 39,
+      "direct_mention_scripts": 21,
+      "closure_recorded_s": 17317.4
+    },
+    {
+      "file": "custom_components/heatpump_optimizer/thermal_model.py",
+      "closure_scripts": 40,
+      "direct_mention_scripts": 32,
+      "closure_recorded_s": 18067.1
+    }
+  ]
+}
