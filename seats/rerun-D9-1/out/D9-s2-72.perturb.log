@@ -1,0 +1,14 @@
+RESULT baseline_coordinator_ru_maxrss_kb=108944 KiB
+RESULT baseline_coordinator_ru_maxrss_mib=106.39 MiB
+RESULT mode=coord name
+RESULT fixture=owner name
+RESULT cycles=2 cycles
+RESULT no_solve=1 flag
+RESULT wall_s=0.00 s
+RESULT ru_maxrss_kb=115760 KiB
+RESULT ru_maxrss_mib=113.05 MiB
+RESULT thread_factor=1.0057 ratio
+RESULT load1=0.97 load
+RESULT swapins=0 count
+RESULT rss_attrib_kb=6816 KiB
+RESULT rss_attrib_mib=6.66 MiB
