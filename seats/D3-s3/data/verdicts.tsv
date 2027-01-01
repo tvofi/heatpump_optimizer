@@ -69,7 +69,7 @@ arbiter_record.py:225	RETURN_DEL	KILLED	tests/features_actuation.py	7559	3
 arbiter_record.py:242	BOOLOP	KILLED	tests/features_actuation.py	444	3
 arbiter_record.py:263	GUARD_OFF	KILLED	tests/solar_alignment.py	272	4
 arbiter_record.py:266	RETURN_DEL	KILLED	tests/solar_alignment.py	272	4
-arbiter_record.py:296	GUARD_OFF	UNDECIDED	tests/block_duty.py		
+arbiter_record.py:296	GUARD_OFF	KILLED	tests/features_surface.py	3571	3
 arbiter_record.py:301	GUARD_OFF	KILLED	tests/guard_pins.py	8908	4
 arbiter_record.py:303	GUARD_OFF	KILLED	tests/features.py	68718	3
 arbiter_record.py:311	BOOLOP	KILLED	tests/features.py	69636	3
@@ -364,7 +364,7 @@ away.py:374	CLAMP_DROP	KILLED	tests/features_actuation.py	4301	3
 away.py:374	RETURN_DEL	KILLED	tests/features_actuation.py	4301	3
 away.py:381	RETURN_DEL	KILLED	tests/guard_pins.py	8987	3
 away.py:389	GUARD_OFF	KILLED	tests/features_actuation.py	707	3
-away.py:393	CLAMP_DROP	UNDECIDED	tests/features_actuation.py		
+away.py:393	CLAMP_DROP	KILLED	tests/features.py	59013	3
 away.py:394	CLAMP_DROP	KILLED	tests/guard_pins.py	8955	3
 away.py:404	GUARD_OFF	KILLED	tests/features_cycle.py	557	4
 away.py:407	RETURN_DEL	KILLED	tests/guard_pins.py	9009	3
@@ -375,7 +375,7 @@ away.py:430	GUARD_OFF	KILLED	tests/guard_pins.py	8955	3
 away.py:431	CLAMP_DROP	KILLED	tests/guard_pins.py	8955	3
 away.py:432	CLAMP_DROP	KILLED	tests/guard_pins.py	8955	3
 away.py:432	RETURN_DEL	KILLED	tests/features.py	19607	4
-away.py:437	GUARD_OFF	UNDECIDED	tests/features_actuation.py		
+away.py:437	GUARD_OFF	KILLED	tests/features.py	59013	3
 away.py:440	RETURN_DEL	KILLED	tests/guard_pins.py	8983	4
 away.py:450	GUARD_OFF	KILLED	tests/features_surface.py	14037	3
 away.py:453	RETURN_DEL	KILLED	tests/features_cycle.py	1083	4
@@ -429,7 +429,7 @@ away.py:760	CMP_BOUND	KILLED	tests/features.py	20673	3
 away.py:763	CMP_BOUND	KILLED	tests/features.py	58933	3
 away.py:763	GUARD_OFF	KILLED	tests/features.py	58933	3
 away.py:765	RETURN_DEL	KILLED	tests/features.py	20673	4
-away.py:770	RETURN_DEL	UNDECIDED	tests/features.py		
+away.py:770	RETURN_DEL	KILLED	tests/features_surface.py	2899	3
 away.py:781	GUARD_OFF	UNDECIDED	tests/features_cycle.py		
 away.py:787	RETURN_DEL	KILLED	tests/features.py	225	3
 battery.py:43	CMP_BOUND	KILLED	tests/features_model.py	8255	3
@@ -448,9 +448,9 @@ battery.py:141	CMP_BOUND	KILLED	tests/features_plan.py	4736	3
 battery.py:141	GUARD_OFF	KILLED	tests/features_plan.py	4736	3
 battery.py:143	RETURN_DEL	KILLED	tests/features.py	8667	3
 battery.py:153	CMP_BOUND	KILLED	tests/features_plan.py	4736	3
-battery.py:153	GUARD_OFF	UNDECIDED	tests/features_cycle.py		
-battery.py:156	CLAMP_DROP	UNDECIDED	tests/features_cycle.py		
-battery.py:156	CLAMP_DROP	UNDECIDED	tests/features_cycle.py		
+battery.py:153	GUARD_OFF	UNDECIDED	tests/entities.py		
+battery.py:156	CLAMP_DROP	UNDECIDED	tests/entities.py		
+battery.py:156	CLAMP_DROP	UNDECIDED	tests/entities.py		
 battery.py:156	RETURN_DEL	KILLED	tests/features.py	8667	4
 battery.py:222	RETURN_DEL	KILLED	tests/finite_boundary.py	4835	3
 battery.py:253	GUARD_OFF	KILLED	tests/features.py	30597	4
@@ -460,8 +460,8 @@ battery.py:321	GUARD_OFF	KILLED	tests/guard_pins.py	9017	3
 battery.py:342	GUARD_OFF	KILLED	tests/features.py	8683	3
 battery.py:386	CLAMP_DROP	KILLED	tests/features_model.py	8128	4
 boost.py:58	CONST	KILLED	tests/finite_boundary.py	4807	3
-boost.py:60	CONST	UNDECIDED	tests/assistant.py		
-boost.py:66	CONST	UNDECIDED	tests/assistant.py		
+boost.py:60	CONST	KILLED	tests/block_duty.py		1
+boost.py:66	CONST	KILLED	tests/block_duty.py		1
 boost.py:75	CONST	KILLED	tests/block_duty.py	1013	3
 boost.py:76	CONST	KILLED	tests/block_duty.py	1013	3
 boost.py:77	CONST	KILLED	tests/block_duty.py	1013	3
@@ -512,7 +512,7 @@ boost.py:372	BOOLOP	KILLED	tests/block_duty.py	631	3
 boost.py:372	GUARD_OFF	KILLED	tests/features.py	5007	3
 boost.py:375	GUARD_OFF	KILLED	tests/block_duty.py	1013	3
 boost.py:378	GUARD_OFF	KILLED	tests/boost_duration.py	583	3
-boost.py:393	GUARD_OFF	UNDECIDED	tests/block_duty.py		
+boost.py:393	GUARD_OFF	KILLED	tests/features.py	59364	3
 boost.py:395	BOOLOP	KILLED	tests/block_duty.py	595	4
 boost.py:395	GUARD_OFF	KILLED	tests/boost_duration.py	583	3
 boost.py:398	GUARD_OFF	KILLED	tests/block_duty.py	595	3
@@ -544,7 +544,7 @@ boost.py:590	CMP_BOUND	UNDECIDED	tests/boost_duration.py
 boost.py:590	GUARD_OFF	KILLED	tests/features_dhw.py	1040	4
 boost.py:592	CMP_BOUND	KILLED	tests/boost_duration.py	583	3
 boost.py:592	RETURN_DEL	KILLED	tests/boost_duration.py	583	3
-boost.py:603	GUARD_OFF	PENDING			
+boost.py:603	GUARD_OFF	UNDECIDED	tests/entities.py		
 boost.py:605	GUARD_OFF	KILLED	tests/features.py	88843	3
 boost.py:629	GUARD_OFF	KILLED	tests/features.py	4927	3
 boost.py:638	GUARD_OFF	KILLED	tests/features.py	4927	3
@@ -671,12 +671,12 @@ circulation.py:197	GUARD_OFF	KILLED	tests/features_actuation.py	9693	3
 circulation.py:200	GUARD_OFF	KILLED	tests/features_actuation.py	9693	3
 circulation.py:202	RETURN_DEL	PENDING			
 circulation.py:212	RETURN_DEL	KILLED	tests/features_actuation.py	9693	3
-circulation.py:220	GUARD_OFF	UNDECIDED	tests/features_actuation.py		
+circulation.py:220	GUARD_OFF	UNDECIDED	tests/entities.py		
 circulation.py:232	GUARD_OFF	KILLED	tests/features_actuation.py	9803	3
 circulation.py:234	GUARD_OFF	KILLED	tests/features_actuation.py	9768	3
 circulation.py:238	GUARD_OFF	KILLED	tests/features_actuation.py	9657	3
 comfort_band.py:95	GUARD_OFF	KILLED	tests/entities.py	20138	3
-comfort_band.py:97	RETURN_DEL	PENDING			
+comfort_band.py:97	RETURN_DEL	UNDECIDED	tests/entities.py		
 comfort_band.py:122	RETURN_DEL	KILLED	tests/config_flow_steps.py	12648	4
 comfort_band.py:131	BOOLOP	KILLED	tests/config_flow_steps.py	12668	3
 comfort_band.py:131	CMP_BOUND	KILLED	tests/config_flow_steps.py	12726	3
@@ -723,7 +723,7 @@ comfort_band.py:380	RETURN_DEL	KILLED	tests/entities.py	20103	3
 comfort_band.py:392	RETURN_DEL	KILLED	tests/entities.py	20138	3
 comfort_band.py:397	RETURN_DEL	UNDECIDED	tests/block_duty.py		
 comfort_floor.py:15	CONST	KILLED	tests/guard_pins.py	9009	3
-comfort_floor.py:34	BOOLOP	UNDECIDED	tests/block_duty.py		
+comfort_floor.py:34	BOOLOP	KILLED	tests/features.py	38111	3
 comfort_floor.py:34	GUARD_OFF	KILLED	tests/features.py	104879	3
 comfort_floor.py:36	GUARD_OFF	KILLED	tests/features.py	24494	3
 comfort_floor.py:38	GUARD_OFF	KILLED	tests/features.py	38122	3
@@ -775,7 +775,7 @@ comfort_learning.py:271	GUARD_OFF	KILLED	tests/finite_boundary.py	4831	3
 comfort_learning.py:290	GUARD_OFF	KILLED	tests/features.py	8626	3
 comfort_learning.py:297	CMP_BOUND	KILLED	tests/features_model.py	208	3
 comfort_learning.py:297	GUARD_OFF	KILLED	tests/features.py	8626	3
-comfort_learning.py:303	CLAMP_DROP	UNDECIDED	tests/features.py		
+comfort_learning.py:303	CLAMP_DROP	KILLED	tests/features.py	51675	3
 comfort_learning.py:307	RETURN_DEL	KILLED	tests/features.py	8631	4
 comfort_learning.py:316	GUARD_OFF	KILLED	tests/finite_boundary.py	4831	3
 config_flow.py:20	GUARD_OFF	UNDECIDED	tests/typing_ruler.py		
@@ -962,7 +962,7 @@ config_flow.py:2568	GUARD_OFF	KILLED	tests/config_flow_steps.py	12677	3
 config_flow.py:2570	GUARD_OFF	KILLED	tests/config_flow_steps.py	12677	4
 config_flow.py:2572	GUARD_OFF	KILLED	tests/config_flow_steps.py	12677	3
 config_flow.py:2574	RETURN_DEL	KILLED	tests/config_flow_steps.py	12677	4
-config_flow.py:2584	BOOLOP	PENDING			
+config_flow.py:2584	BOOLOP	UNDECIDED	tests/config_flow_steps.py		
 config_flow.py:2641	BOOLOP	KILLED	tests/config_flow_steps.py	12896	4
 config_flow.py:2641	GUARD_OFF	KILLED	tests/config_flow_steps.py	12668	3
 config_flow.py:2643	RETURN_DEL	KILLED	tests/config_flow_steps.py	12896	4
@@ -984,7 +984,7 @@ config_flow.py:2811	RETURN_DEL	KILLED	tests/config_flow_steps.py	12658	4
 config_flow.py:2817	GUARD_OFF	KILLED	tests/config_flow_steps.py	12648	3
 config_flow.py:2819	GUARD_OFF	KILLED	tests/config_flow_steps.py	12648	3
 config_flow.py:2821	RETURN_DEL	KILLED	tests/features_surface.py	1654	3
-config_flow.py:2823	GUARD_OFF	PENDING			
+config_flow.py:2823	GUARD_OFF	UNDECIDED	tests/entities.py		
 config_flow.py:2833	RETURN_DEL	KILLED	tests/features_surface.py	1654	3
 config_flow.py:2840	RETURN_DEL	KILLED	tests/features_surface.py	1654	3
 config_flow.py:2848	RETURN_DEL	KILLED	tests/features_surface.py	1654	3
@@ -1136,7 +1136,7 @@ cop_law.py:156	CMP_BOUND	KILLED	tests/features_model.py	706	3
 cop_law.py:156	GUARD_OFF	KILLED	tests/features_model.py	706	3
 cop_law.py:161	CMP_BOUND	KILLED	tests/features_model.py	396	3
 cop_law.py:161	CMP_BOUND	UNDECIDED	tests/features_model.py		
-cop_law.py:161	GUARD_OFF	UNDECIDED	tests/features_model.py		
+cop_law.py:161	GUARD_OFF	KILLED	tests/features_model.py	396	3
 cop_law.py:165	CMP_BOUND	KILLED	tests/features_model.py	7691	3
 cop_law.py:165	GUARD_OFF	KILLED	tests/structure.py		1
 cop_law.py:167	RETURN_DEL	PENDING			
@@ -1326,11 +1326,11 @@ debugger.py:762	CLAMP_DROP	KILLED	tests/debug_collect.py	1164	3
 debugger.py:765	RETURN_DEL	KILLED	tests/debug_collect.py	878	4
 debugger.py:804	GUARD_OFF	KILLED	tests/debug_collect.py	285	3
 debugger.py:820	BOOLOP	KILLED	tests/debug_collect.py	2284	3
-debugger.py:820	GUARD_OFF	UNDECIDED	tests/debug_collect.py		
+debugger.py:820	GUARD_OFF	KILLED	tests/debug_collect.py	674	3
 debugger.py:829	RETURN_DEL	KILLED	tests/debug_collect.py	878	4
 debugger.py:837	GUARD_OFF	KILLED	tests/debug_collect.py	3268	3
 debugger.py:854	GUARD_OFF	KILLED	tests/debug_collect.py	3317	3
-debugger.py:859	GUARD_OFF	UNDECIDED	tests/debug_collect.py		
+debugger.py:859	GUARD_OFF	KILLED	tests/debug_collect.py	2263	3
 debugger.py:873	GUARD_OFF	KILLED	tests/debug_collect.py	2751	4
 debugger.py:875	CMP_BOUND	KILLED	tests/debug_collect.py	2854	3
 debugger.py:875	GUARD_OFF	KILLED	tests/debug_collect.py	2854	3
@@ -1353,7 +1353,7 @@ debugger.py:948	RETURN_DEL	KILLED	tests/debug_collect.py	645	4
 debugger.py:960	BOOLOP	KILLED	tests/debug_collect.py	702	3
 debugger.py:960	GUARD_OFF	KILLED	tests/debug_collect.py	645	3
 debugger.py:1029	GUARD_OFF	KILLED	tests/debug_collect.py	2993	4
-debugger.py:1041	RETURN_DEL	PENDING			
+debugger.py:1041	RETURN_DEL	UNDECIDED	tests/debug_collect.py		
 debugger.py:1047	GUARD_OFF	KILLED	tests/debug_collect.py	1120	3
 debugger.py:1063	RETURN_DEL	KILLED	tests/debug_collect.py	1019	4
 debugger.py:1078	GUARD_OFF	KILLED	tests/debug_collect.py	306	4
@@ -1391,7 +1391,7 @@ dhw_approach.py:68	BOOLOP	KILLED	tests/features_plan.py	6281	3
 dhw_approach.py:68	CMP_BOUND	KILLED	tests/features_plan.py	6281	4
 dhw_approach.py:68	GUARD_OFF	KILLED	tests/features_plan.py	6281	3
 dhw_approach.py:70	RETURN_DEL	KILLED	tests/features_plan.py	6297	4
-dhw_approach.py:75	CMP_BOUND	UNDECIDED	tests/features_cycle.py		
+dhw_approach.py:75	CMP_BOUND	UNDECIDED	tests/entities.py		
 dhw_approach.py:75	GUARD_OFF	KILLED	tests/features_plan.py	6343	3
 dhw_approach.py:77	CLAMP_DROP	KILLED	tests/features_plan.py	6281	3
 dhw_approach.py:77	RETURN_DEL	KILLED	tests/features_plan.py	6281	4
@@ -1539,10 +1539,10 @@ dhw_charges.py:586	CONST	KILLED	tests/guard_pins.py	9038	3
 dhw_charges.py:588	CONST	KILLED	tests/guard_pins.py	9038	3
 dhw_charges.py:593	GUARD_OFF	KILLED	tests/features_model.py	16480	3
 dhw_charges.py:598	RETURN_DEL	KILLED	tests/typing_ruler.py		
-dhw_charges.py:610	CMP_BOUND	UNDECIDED	tests/block_duty.py		
+dhw_charges.py:610	CMP_BOUND	KILLED	tests/features.py	37363	3
 dhw_charges.py:616	CMP_BOUND	KILLED	tests/guard_pins.py	9038	3
 dhw_charges.py:616	RETURN_DEL	KILLED	tests/guard_pins.py	9038	3
-dhw_charges.py:619	GUARD_OFF	UNDECIDED	tests/block_duty.py		
+dhw_charges.py:619	GUARD_OFF	KILLED	tests/features.py	37363	3
 dhw_charges.py:621	CLAMP_DROP	UNDECIDED	tests/block_duty.py		
 dhw_charges.py:622	GUARD_OFF	KILLED	tests/features_model.py	16510	3
 dhw_charges.py:628	RETURN_DEL	KILLED	tests/features_model.py	2777	4
@@ -1565,10 +1565,10 @@ dhw_draws.py:44	CONST	KILLED	tests/features.py	20127	3
 dhw_draws.py:75	GUARD_OFF	KILLED	tests/features.py	20117	3
 dhw_draws.py:81	GUARD_OFF	KILLED	tests/guard_pins.py	8896	3
 dhw_draws.py:82	CLAMP_DROP	KILLED	tests/guard_pins.py	8896	3
-dhw_draws.py:84	GUARD_OFF	UNDECIDED	tests/features.py		
+dhw_draws.py:84	GUARD_OFF	KILLED	tests/features.py	64765	3
 dhw_draws.py:95	CLAMP_DROP	KILLED	tests/features.py	64756	3
 dhw_draws.py:95	CLAMP_DROP	KILLED	tests/features.py	64756	3
-dhw_draws.py:98	RETURN_DEL	PENDING			
+dhw_draws.py:98	RETURN_DEL	KILLED	tests/features.py	40229	4
 dhw_draws.py:101	GUARD_OFF	KILLED	tests/features.py	20117	3
 dhw_draws.py:114	GUARD_OFF	KILLED	tests/features.py	20155	3
 dhw_draws.py:124	GUARD_OFF	KILLED	tests/finite_boundary.py	4830	3
@@ -1691,7 +1691,7 @@ dhw_learning.py:580	BOOLOP	KILLED	tests/features_model.py	14844	3
 dhw_learning.py:580	GUARD_OFF	KILLED	tests/features_model.py	10446	3
 dhw_learning.py:595	BOOLOP	KILLED	tests/finite_boundary.py	4686	3
 dhw_learning.py:595	GUARD_OFF	KILLED	tests/finite_boundary.py	4831	3
-dhw_learning.py:597	GUARD_OFF	UNDECIDED	tests/features.py		
+dhw_learning.py:597	GUARD_OFF	KILLED	tests/features.py	60206	3
 dhw_learning.py:602	CLAMP_DROP	KILLED	tests/finite_boundary.py	4831	3
 dhw_learning.py:608	GUARD_OFF	KILLED	tests/finite_boundary.py	4831	3
 dhw_learning.py:625	GUARD_OFF	KILLED	tests/finite_boundary.py	4831	3
@@ -1705,7 +1705,7 @@ dhw_learning.py:687	RETURN_DEL	KILLED	tests/features_inputs.py	1776	3
 dhw_learning.py:692	GUARD_OFF	KILLED	tests/features.py	1079	4
 dhw_learning.py:696	CMP_BOUND	KILLED	tests/features_model.py	345	3
 dhw_learning.py:696	CMP_BOUND	KILLED	tests/features_model.py	345	3
-dhw_learning.py:696	GUARD_OFF	PENDING			
+dhw_learning.py:696	GUARD_OFF	UNDECIDED	tests/entities.py		
 dhw_learning.py:698	RETURN_DEL	KILLED	tests/features_inputs.py	1776	3
 dhw_learning.py:701	CMP_BOUND	KILLED	tests/features.py	64765	3
 dhw_learning.py:703	GUARD_OFF	KILLED	tests/guard_pins.py	8861	3
@@ -1728,7 +1728,7 @@ dhw_learning.py:796	GUARD_OFF	KILLED	tests/features.py	64756	3
 dhw_learning.py:800	CMP_BOUND	KILLED	tests/features_model.py	324	3
 dhw_learning.py:800	GUARD_OFF	KILLED	tests/features.py	9091	3
 dhw_learning.py:824	GUARD_OFF	KILLED	tests/features_model.py	324	3
-dhw_learning.py:832	GUARD_OFF	UNDECIDED	tests/features.py		
+dhw_learning.py:832	GUARD_OFF	KILLED	tests/features.py	64765	3
 dhw_learning.py:871	GUARD_OFF	KILLED	tests/features_model.py	2118	4
 dhw_learning.py:878	CLAMP_DROP	KILLED	tests/features_model.py	14211	3
 dhw_learning.py:895	CLAMP_DROP	KILLED	tests/features_model.py	14211	3
@@ -1747,12 +1747,12 @@ dhw_learning.py:937	RETURN_DEL	KILLED	tests/guard_pins.py	9003	3
 dhw_learning.py:940	GUARD_OFF	KILLED	tests/guard_pins.py	8925	3
 dhw_learning.py:945	GUARD_OFF	KILLED	tests/features.py	15541	3
 dhw_learning.py:947	RETURN_DEL	KILLED	tests/guard_pins.py	8925	3
-dhw_learning.py:948	BOOLOP	UNDECIDED	tests/features_model.py		
-dhw_learning.py:948	GUARD_OFF	UNDECIDED	tests/features_model.py		
+dhw_learning.py:948	BOOLOP	UNDECIDED	tests/entities.py		
+dhw_learning.py:948	GUARD_OFF	UNDECIDED	tests/entities.py		
 dhw_learning.py:950	RETURN_DEL	UNDECIDED	tests/features_model.py		
 dhw_learning.py:951	RETURN_DEL	KILLED	tests/guard_pins.py	8925	3
 dhw_schedule.py:110	RETURN_DEL	KILLED	tests/features.py	5866	4
-dhw_schedule.py:122	GUARD_OFF	UNDECIDED	tests/features.py		
+dhw_schedule.py:122	GUARD_OFF	UNDECIDED	tests/entities.py		
 dhw_schedule.py:125	GUARD_OFF	KILLED	tests/guard_pins.py	8908	3
 dhw_schedule.py:127	GUARD_OFF	KILLED	tests/guard_pins.py	8908	3
 dhw_schedule.py:130	GUARD_OFF	KILLED	tests/features_dhw.py	835	3
@@ -1901,7 +1901,7 @@ dhw_start.py:69	CMP_BOUND	KILLED	tests/block_duty.py	1012	3
 dhw_start.py:70	BOOLOP	KILLED	tests/block_duty.py	1012	3
 dhw_start.py:73	BOOLOP	KILLED	tests/block_duty.py	1012	3
 dhw_start.py:74	RETURN_DEL	KILLED	tests/block_duty.py	1012	3
-dhw_start.py:80	CMP_BOUND	UNDECIDED	tests/block_duty.py		
+dhw_start.py:80	CMP_BOUND	KILLED	tests/features_actuation.py	8463	3
 dhw_start.py:80	RETURN_DEL	KILLED	tests/features_actuation.py	8524	3
 dhw_start.py:86	CONST	KILLED	tests/features_actuation.py	8514	3
 dhw_start.py:92	BOOLOP	KILLED	tests/features_actuation.py	8463	4
@@ -1936,7 +1936,7 @@ disinfection.py:93	RETURN_DEL	KILLED	tests/typing_ruler.py
 disinfection.py:98	RETURN_DEL	KILLED	tests/features_actuation.py	4569	3
 disinfection.py:145	RETURN_DEL	KILLED	tests/features.py	62757	3
 disinfection.py:150	RETURN_DEL	KILLED	tests/features.py	62571	3
-disinfection.py:155	BOOLOP	UNDECIDED	tests/features.py		
+disinfection.py:155	BOOLOP	KILLED	tests/features.py	63230	3
 disinfection.py:155	RETURN_DEL	KILLED	tests/features.py	63163	3
 disinfection.py:164	GUARD_OFF	KILLED	tests/features.py	62571	3
 disinfection.py:166	GUARD_OFF	KILLED	tests/features.py	62587	3
@@ -2043,7 +2043,7 @@ draw_range.py:381	CMP_BOUND	KILLED	tests/features_actuation.py	2123	3
 draw_range.py:386	RETURN_DEL	PENDING			
 draw_range.py:389	CMP_BOUND	KILLED	tests/features_actuation.py	2585	4
 draw_range.py:393	RETURN_DEL	KILLED	tests/features_actuation.py	2123	4
-draw_range.py:409	GUARD_OFF	UNDECIDED	tests/features.py		
+draw_range.py:409	GUARD_OFF	UNDECIDED	tests/entities.py		
 draw_range.py:411	GUARD_OFF	KILLED	tests/features.py	102492	3
 draw_range.py:418	CMP_BOUND	KILLED	tests/features_surface.py	10777	3
 draw_range.py:418	GUARD_OFF	KILLED	tests/features_actuation.py	2147	3
@@ -2054,8 +2054,8 @@ draw_range.py:429	GUARD_OFF	KILLED	tests/features.py	102492	3
 draw_range.py:432	GUARD_OFF	KILLED	tests/features.py	102492	3
 draw_range.py:434	RETURN_DEL	KILLED	tests/features.py	102492	4
 draw_range.py:439	GUARD_OFF	KILLED	tests/features.py	102596	3
-draw_range.py:495	CMP_BOUND	UNDECIDED	tests/features.py		
-draw_range.py:495	RETURN_DEL	UNDECIDED	tests/features_cycle.py		
+draw_range.py:495	CMP_BOUND	UNDECIDED	tests/entities.py		
+draw_range.py:495	RETURN_DEL	UNDECIDED	tests/entities.py		
 draw_range.py:500	RETURN_DEL	KILLED	tests/features.py	78836	4
 draw_range.py:504	RETURN_DEL	KILLED	tests/features_dhw.py	967	3
 draw_range.py:510	RETURN_DEL	KILLED	tests/features.py	93469	3
@@ -2130,7 +2130,7 @@ draw_range.py:840	CMP_BOUND	KILLED	tests/features.py	93423	4
 draw_range.py:841	CMP_BOUND	KILLED	tests/features.py	94111	3
 draw_range.py:841	GUARD_OFF	KILLED	tests/features.py	93423	3
 draw_range.py:843	RETURN_DEL	KILLED	tests/features.py	5374	4
-draw_range.py:849	CLAMP_DROP	UNDECIDED	tests/features.py		
+draw_range.py:849	CLAMP_DROP	UNDECIDED	tests/entities.py		
 draw_range.py:849	RETURN_DEL	KILLED	tests/features.py	100790	3
 draw_range.py:860	BOOLOP	KILLED	tests/features_surface.py	15251	4
 draw_range.py:860	CMP_BOUND	KILLED	tests/features_surface.py	15251	3
@@ -2142,7 +2142,7 @@ draw_range.py:870	RETURN_DEL	KILLED	tests/features.py	82332	3
 draw_range.py:891	GUARD_OFF	KILLED	tests/features.py	39469	4
 draw_range.py:894	CMP_BOUND	KILLED	tests/features.py	79055	3
 draw_range.py:894	GUARD_OFF	KILLED	tests/features.py	2360	4
-draw_range.py:895	CMP_BOUND	UNDECIDED	tests/features.py		
+draw_range.py:895	CMP_BOUND	UNDECIDED	tests/entities.py		
 draw_range.py:897	CMP_BOUND	UNDECIDED	tests/features.py		
 draw_range.py:897	GUARD_OFF	PENDING			
 draw_range.py:906	BOOLOP	KILLED	tests/features.py	78952	3
@@ -2150,7 +2150,7 @@ draw_range.py:906	CMP_BOUND	UNDECIDED	tests/features.py
 draw_range.py:906	CMP_BOUND	UNDECIDED	tests/features.py		
 draw_range.py:906	RETURN_DEL	PENDING			
 draw_range.py:918	RETURN_DEL	KILLED	tests/features.py	78728	3
-draw_range.py:940	CMP_BOUND	UNDECIDED	tests/features.py		
+draw_range.py:940	CMP_BOUND	UNDECIDED	tests/entities.py		
 draw_range.py:940	GUARD_OFF	KILLED	tests/features.py	78670	4
 draw_range.py:943	GUARD_OFF	KILLED	tests/features.py	78806	4
 draw_range.py:945	CLAMP_DROP	KILLED	tests/features.py	78297	3
@@ -2199,7 +2199,7 @@ draw_range.py:1270	CMP_BOUND	KILLED	tests/features_plan.py	3389	3
 draw_range.py:1270	RETURN_DEL	KILLED	tests/features_plan.py	3388	4
 draw_range.py:1277	GUARD_OFF	KILLED	tests/features_plan.py	3159	3
 draw_range.py:1279	RETURN_DEL	KILLED	tests/features.py	40424	4
-draw_range.py:1297	GUARD_OFF	PENDING			
+draw_range.py:1297	GUARD_OFF	UNDECIDED	tests/entities.py		
 draw_range.py:1302	GUARD_OFF	KILLED	tests/features.py	81910	4
 draw_range.py:1305	GUARD_OFF	KILLED	tests/features.py	81910	3
 draw_range.py:1306	CLAMP_DROP	KILLED	tests/features.py	81915	3
@@ -2233,8 +2233,8 @@ drift.py:85	GUARD_OFF	KILLED	tests/features.py	59591	3
 drift.py:90	RETURN_DEL	KILLED	tests/features.py	4163	3
 drift.py:101	RETURN_DEL	KILLED	tests/debug_collect.py	197	4
 drift.py:111	BOOLOP	KILLED	tests/guard_pins.py	8935	3
-drift.py:111	CMP_BOUND	UNDECIDED	tests/block_duty.py		
-drift.py:111	RETURN_DEL	UNDECIDED	tests/block_duty.py		
+drift.py:111	CMP_BOUND	KILLED	tests/features_surface.py	3441	3
+drift.py:111	RETURN_DEL	KILLED	tests/features_surface.py	3441	3
 drift.py:120	BOOLOP	KILLED	tests/guard_pins.py	8914	4
 drift.py:120	CMP_BOUND	KILLED	tests/features_inputs.py	5727	3
 drift.py:120	RETURN_DEL	KILLED	tests/features_inputs.py	5727	3
@@ -2303,7 +2303,7 @@ driving_grade.py:55	CLAMP_DROP	KILLED	tests/features.py	25418	3
 driving_grade.py:57	GUARD_OFF	KILLED	tests/features_surface.py	12389	3
 driving_grade.py:61	CLAMP_DROP	KILLED	tests/features_surface.py	12389	3
 driving_grade.py:62	BOOLOP	KILLED	tests/features.py	94601	3
-driving_grade.py:62	CMP_BOUND	UNDECIDED	tests/features.py		
+driving_grade.py:62	CMP_BOUND	UNDECIDED	tests/entities.py		
 driving_grade.py:62	GUARD_OFF	KILLED	tests/features.py	25418	3
 driving_grade.py:65	RETURN_DEL	KILLED	tests/typing_ruler.py		
 driving_grade.py:70	GUARD_OFF	KILLED	tests/features_surface.py	12403	4
@@ -3047,14 +3047,14 @@ entry_tasks.py:50	GUARD_OFF	UNDECIDED	tests/block_duty.py
 entry_tasks.py:56	GUARD_OFF	UNDECIDED	tests/block_duty.py		
 entry_tasks.py:59	RETURN_DEL	UNDECIDED	tests/block_duty.py		
 entry_tasks.py:63	GUARD_OFF	KILLED	tests/features_actuation.py	6339	3
-entry_tasks.py:82	GUARD_OFF	UNDECIDED	tests/features_actuation.py		
+entry_tasks.py:82	GUARD_OFF	KILLED	tests/features_actuation.py	6376	3
 entry_tasks.py:85	BOOLOP	KILLED	tests/features_actuation.py	3310	3
 entry_tasks.py:89	BOOLOP	KILLED	tests/typing_ruler.py		
 entry_tasks.py:90	CMP_BOUND	PENDING			
 entry_tasks.py:90	GUARD_OFF	KILLED	tests/features_actuation.py	6339	4
-entry_tasks.py:96	GUARD_OFF	UNDECIDED	tests/features_actuation.py		
-entry_tasks.py:98	GUARD_OFF	UNDECIDED	tests/features_actuation.py		
-entry_tasks.py:105	GUARD_OFF	UNDECIDED	tests/features_actuation.py		
+entry_tasks.py:96	GUARD_OFF	KILLED	tests/features_actuation.py	6376	3
+entry_tasks.py:98	GUARD_OFF	KILLED	tests/features_actuation.py	6376	3
+entry_tasks.py:105	GUARD_OFF	KILLED	tests/features_actuation.py	6376	3
 entry_tasks.py:125	GUARD_OFF	KILLED	tests/features_actuation.py	3038	4
 entry_tasks.py:128	GUARD_OFF	KILLED	tests/features_actuation.py	6376	3
 entry_tasks.py:135	BOOLOP	UNDECIDED	tests/block_duty.py		
@@ -3089,13 +3089,13 @@ external_heat.py:215	CLAMP_DROP	KILLED	tests/features_inputs.py	444	3
 external_heat.py:215	CMP_BOUND	KILLED	tests/features_inputs.py	444	3
 external_heat.py:215	RETURN_DEL	KILLED	tests/features_inputs.py	403	4
 external_heat.py:234	BOOLOP	KILLED	tests/features_inputs.py	698	3
-external_heat.py:271	CMP_BOUND	UNDECIDED	tests/features.py		
-external_heat.py:271	CMP_BOUND	UNDECIDED	tests/features.py		
-external_heat.py:271	RETURN_DEL	UNDECIDED	tests/features.py		
+external_heat.py:271	CMP_BOUND	UNDECIDED	tests/entities.py		
+external_heat.py:271	CMP_BOUND	UNDECIDED	tests/entities.py		
+external_heat.py:271	RETURN_DEL	KILLED	tests/features_surface.py	4289	3
 external_heat.py:294	GUARD_OFF	KILLED	tests/features.py	76961	4
 external_heat.py:296	RETURN_DEL	KILLED	tests/features.py	76961	4
-external_heat.py:306	CMP_BOUND	UNDECIDED	tests/features_cycle.py		
-external_heat.py:306	CMP_BOUND	UNDECIDED	tests/features_cycle.py		
+external_heat.py:306	CMP_BOUND	UNDECIDED	tests/entities.py		
+external_heat.py:306	CMP_BOUND	UNDECIDED	tests/entities.py		
 external_heat.py:306	GUARD_OFF	KILLED	tests/features_inputs.py	419	3
 external_heat.py:309	GUARD_OFF	KILLED	tests/features_inputs.py	419	3
 external_heat.py:311	CMP_BOUND	KILLED	tests/features_inputs.py	403	3
@@ -3107,13 +3107,13 @@ external_heat.py:327	GUARD_OFF	KILLED	tests/features_inputs.py	426	3
 external_heat.py:331	GUARD_OFF	KILLED	tests/features_inputs.py	152	3
 external_heat.py:334	RETURN_DEL	KILLED	tests/features_inputs.py	403	4
 external_heat.py:342	BOOLOP	KILLED	tests/features_inputs.py	426	3
-external_heat.py:342	GUARD_OFF	UNDECIDED	tests/block_duty.py		
+external_heat.py:342	GUARD_OFF	KILLED	tests/features_inputs.py	316	3
 external_heat.py:344	RETURN_DEL	KILLED	tests/typing_ruler.py		
 external_heat.py:368	GUARD_OFF	KILLED	tests/features.py	1269	3
 external_heat.py:371	GUARD_OFF	KILLED	tests/features.py	2060	4
-external_heat.py:375	CMP_BOUND	UNDECIDED	tests/features_inputs.py		
+external_heat.py:375	CMP_BOUND	UNDECIDED	tests/entities.py		
 external_heat.py:375	CMP_BOUND	KILLED	tests/features_inputs.py	7077	3
-external_heat.py:375	GUARD_OFF	UNDECIDED	tests/features.py		
+external_heat.py:375	GUARD_OFF	UNDECIDED	tests/entities.py		
 external_heat.py:377	RETURN_DEL	KILLED	tests/features.py	3548	4
 external_heat.py:385	RETURN_DEL	KILLED	tests/features.py	1269	3
 external_heat.py:403	GUARD_OFF	KILLED	tests/features.py	3595	3
@@ -3295,7 +3295,7 @@ fault_hold.py:96	CLAMP_DROP	UNDECIDED	tests/features.py
 fault_hold.py:98	BOOLOP	KILLED	tests/features_actuation.py	561	3
 fault_hold.py:98	CMP_BOUND	KILLED	tests/guard_pins.py	8977	3
 fault_hold.py:98	RETURN_DEL	KILLED	tests/guard_pins.py	8977	3
-fault_hold.py:103	BOOLOP	UNDECIDED	tests/block_duty.py		
+fault_hold.py:103	BOOLOP	KILLED	tests/features.py	45349	3
 fault_hold.py:103	GUARD_OFF	UNDECIDED	tests/block_duty.py		
 fault_hold.py:108	BOOLOP	UNDECIDED	tests/block_duty.py		
 fault_hold.py:108	GUARD_OFF	KILLED	tests/features.py	91370	3
@@ -3343,16 +3343,16 @@ fault_log.py:165	BOOLOP	KILLED	tests/features_surface.py	1976	4
 fault_log.py:166	GUARD_OFF	KILLED	tests/features_surface.py	1976	3
 fault_log.py:168	CMP_BOUND	PENDING			
 fault_log.py:168	CMP_BOUND	PENDING			
-fault_log.py:168	GUARD_OFF	PENDING			
+fault_log.py:168	GUARD_OFF	KILLED	tests/features_surface.py	1976	3
 fault_log.py:170	RETURN_DEL	KILLED	tests/features_surface.py	1976	3
-fault_log.py:184	GUARD_OFF	PENDING			
+fault_log.py:184	GUARD_OFF	KILLED	tests/features_surface.py	2034	3
 fault_log.py:193	BOOLOP	KILLED	tests/features_surface.py	2034	4
 fault_log.py:201	GUARD_OFF	KILLED	tests/features_surface.py	2115	4
 fault_log.py:204	RETURN_DEL	KILLED	tests/features_surface.py	2270	4
 fault_log.py:239	RETURN_DEL	KILLED	tests/features_surface.py	2115	4
-fault_log.py:245	GUARD_OFF	PENDING			
+fault_log.py:245	GUARD_OFF	KILLED	tests/features_surface.py	2115	3
 fault_log.py:247	GUARD_OFF	KILLED	tests/features_surface.py	2115	3
-fault_log.py:250	RETURN_DEL	PENDING			
+fault_log.py:250	RETURN_DEL	KILLED	tests/features_surface.py	2115	3
 fault_log.py:252	GUARD_OFF	KILLED	tests/features_surface.py	2289	4
 fault_log.py:255	RETURN_DEL	KILLED	tests/features_surface.py	2289	4
 fault_log.py:266	GUARD_OFF	KILLED	tests/features_surface.py	2115	4
@@ -3639,7 +3639,7 @@ fuse_advisor.py:89	GUARD_OFF	KILLED	tests/features_cycle.py	1529	3
 fuse_advisor.py:91	GUARD_OFF	KILLED	tests/features_cycle.py	1529	3
 heat_curve.py:73	GUARD_OFF	KILLED	tests/typing_ruler.py		
 heat_curve.py:96	CONST	KILLED	tests/features.py	44235	3
-heat_curve.py:99	CONST	KILLED	tests/features.py	44678	3
+heat_curve.py:99	CONST	KILLED	tests/features.py	44680	3
 heat_curve.py:125	GUARD_OFF	KILLED	tests/features.py	1269	3
 heat_curve.py:127	RETURN_DEL	KILLED	tests/features.py	1269	3
 heat_curve.py:141	RETURN_DEL	KILLED	tests/config_flow_steps.py	12714	3
@@ -3681,7 +3681,7 @@ heat_curve.py:409	CLAMP_DROP	KILLED	tests/features.py	44177	3
 heat_curve.py:410	RETURN_DEL	KILLED	tests/features.py	44177	4
 heat_curve.py:415	BOOLOP	KILLED	tests/features.py	44177	3
 heat_curve.py:415	CMP_BOUND	UNDECIDED	tests/features.py		
-heat_curve.py:415	GUARD_OFF	UNDECIDED	tests/features.py		
+heat_curve.py:415	GUARD_OFF	KILLED	tests/features.py	44906	3
 heat_curve.py:417	RETURN_DEL	KILLED	tests/features_model.py	6607	3
 heat_curve.py:418	CMP_BOUND	KILLED	tests/features.py	44670	3
 heat_curve.py:418	GUARD_OFF	KILLED	tests/features.py	44232	3
@@ -3713,7 +3713,7 @@ heat_curve.py:497	RETURN_DEL	KILLED	tests/features.py	44305	3
 heat_curve.py:499	RETURN_DEL	KILLED	tests/features.py	44683	3
 heat_curve.py:509	RETURN_DEL	KILLED	tests/guard_pins.py	8977	4
 heat_curve.py:528	RETURN_DEL	KILLED	tests/features.py	45100	4
-heat_curve.py:538	CMP_BOUND	UNDECIDED	tests/features.py		
+heat_curve.py:538	CMP_BOUND	KILLED	tests/features.py	45490	3
 heat_curve.py:538	GUARD_OFF	KILLED	tests/features.py	45180	3
 heat_curve.py:540	CMP_BOUND	KILLED	tests/features.py	45461	3
 heat_curve.py:540	GUARD_OFF	KILLED	tests/features.py	45343	3
@@ -3723,25 +3723,25 @@ heat_curve.py:543	RETURN_DEL	KILLED	tests/features.py	45303	3
 heat_curve.py:554	CLAMP_DROP	KILLED	tests/features.py	45100	3
 heat_curve.py:554	CLAMP_DROP	KILLED	tests/features.py	45100	3
 heat_curve.py:557	RETURN_DEL	KILLED	tests/features.py	45100	4
-heat_curve.py:562	GUARD_OFF	UNDECIDED	tests/features.py		
+heat_curve.py:562	GUARD_OFF	KILLED	tests/features.py	45347	3
 heat_curve.py:563	CLAMP_DROP	KILLED	tests/features.py	45100	3
-heat_curve.py:564	GUARD_OFF	UNDECIDED	tests/features.py		
+heat_curve.py:564	GUARD_OFF	KILLED	tests/features.py	45347	3
 heat_curve.py:565	CLAMP_DROP	KILLED	tests/features.py	45100	3
 heat_curve.py:566	RETURN_DEL	KILLED	tests/features.py	45100	4
 heat_curve.py:575	CMP_BOUND	KILLED	tests/config_flow_steps.py	12662	3
 heat_curve.py:575	CMP_BOUND	KILLED	tests/config_flow_steps.py	12662	3
 heat_curve.py:575	RETURN_DEL	KILLED	tests/config_flow_steps.py	12662	3
-heat_curve.py:581	GUARD_OFF	UNDECIDED	tests/features.py		
-heat_curve.py:583	GUARD_OFF	UNDECIDED	tests/features.py		
-heat_curve.py:586	GUARD_OFF	UNDECIDED	tests/features.py		
-heat_curve.py:588	GUARD_OFF	UNDECIDED	tests/features.py		
+heat_curve.py:581	GUARD_OFF	KILLED	tests/features.py	45349	3
+heat_curve.py:583	GUARD_OFF	KILLED	tests/features.py	45349	4
+heat_curve.py:586	GUARD_OFF	KILLED	tests/features.py	45525	3
+heat_curve.py:588	GUARD_OFF	KILLED	tests/features.py	45349	3
 heat_curve.py:590	RETURN_DEL	KILLED	tests/features.py	45100	4
 heat_curve.py:607	BOOLOP	KILLED	tests/features.py	45100	4
 heat_curve.py:607	GUARD_OFF	UNDECIDED	tests/features.py		
 heat_curve.py:610	GUARD_OFF	KILLED	tests/features.py	45216	3
 heat_curve.py:620	GUARD_OFF	KILLED	tests/features.py	45461	3
 heat_curve.py:633	RETURN_DEL	KILLED	tests/typing_ruler.py		
-heat_curve.py:644	CMP_BOUND	UNDECIDED	tests/features.py		
+heat_curve.py:644	CMP_BOUND	KILLED	tests/features.py	45490	3
 heat_curve.py:644	GUARD_OFF	KILLED	tests/features.py	45180	3
 heat_curve.py:647	RETURN_DEL	KILLED	tests/features.py	45175	3
 heat_curve.py:648	CMP_BOUND	UNDECIDED	tests/features.py		
@@ -3792,14 +3792,14 @@ heat_energy.py:212	BOOLOP	KILLED	tests/manual_plan.py	2601	4
 heat_energy.py:212	GUARD_OFF	KILLED	tests/features.py	89367	3
 heat_energy.py:214	GUARD_OFF	KILLED	tests/manual_plan.py	2601	4
 heat_energy.py:217	BOOLOP	KILLED	tests/features.py	1530	3
-heat_energy.py:219	GUARD_OFF	UNDECIDED	tests/features.py		
+heat_energy.py:219	GUARD_OFF	UNDECIDED	tests/entities.py		
 heat_energy.py:221	GUARD_OFF	KILLED	tests/features.py	89046	3
 heat_energy.py:222	BOOLOP	KILLED	tests/features.py	89388	3
 heat_energy.py:226	GUARD_OFF	KILLED	tests/manual_plan.py	2601	4
-heat_energy.py:228	GUARD_OFF	UNDECIDED	tests/features.py		
+heat_energy.py:228	GUARD_OFF	UNDECIDED	tests/entities.py		
 heat_energy.py:232	CMP_BOUND	KILLED	tests/features.py	2015	3
 heat_energy.py:235	GUARD_OFF	KILLED	tests/features.py	89369	3
-heat_energy.py:237	GUARD_OFF	UNDECIDED	tests/features_inputs.py		
+heat_energy.py:237	GUARD_OFF	KILLED	tests/features_inputs.py	4148	3
 heat_energy.py:239	GUARD_OFF	KILLED	tests/features.py	2412	3
 heat_energy.py:241	GUARD_OFF	KILLED	tests/features_inputs.py	1882	3
 heat_energy.py:243	CMP_BOUND	KILLED	tests/features_inputs.py	2319	3
@@ -3868,7 +3868,7 @@ heat_energy.py:671	BOOLOP	KILLED	tests/features_inputs.py	1507	3
 heat_energy.py:671	GUARD_OFF	KILLED	tests/features_inputs.py	6579	3
 heat_energy.py:676	BOOLOP	KILLED	tests/features.py	88344	3
 heat_energy.py:677	GUARD_OFF	KILLED	tests/features.py	88038	3
-heat_energy.py:679	GUARD_OFF	UNDECIDED	tests/block_duty.py		
+heat_energy.py:679	GUARD_OFF	KILLED	tests/features_inputs.py	4144	3
 heat_energy.py:684	BOOLOP	KILLED	tests/features.py	53355	4
 heat_energy.py:684	GUARD_OFF	UNDECIDED	tests/block_duty.py		
 heat_energy.py:686	GUARD_OFF	UNDECIDED	tests/block_duty.py		
@@ -4018,13 +4018,13 @@ hybrid_source.py:473	GUARD_OFF	KILLED	tests/features_model.py	5026	3
 hybrid_source.py:487	BOOLOP	KILLED	tests/features_model.py	5057	3
 hybrid_source.py:499	BOOLOP	KILLED	tests/features_model.py	5527	3
 hybrid_source.py:506	RETURN_DEL	KILLED	tests/features_model.py	5042	4
-hybrid_source.py:514	GUARD_OFF	UNDECIDED	tests/features_cycle.py		
+hybrid_source.py:514	GUARD_OFF	UNDECIDED	tests/entities.py		
 hybrid_source.py:517	RETURN_DEL	KILLED	tests/features_model.py	5057	4
 hybrid_source.py:526	GUARD_OFF	KILLED	tests/features_model.py	5035	3
 hybrid_source.py:539	GUARD_OFF	KILLED	tests/features_model.py	5527	4
 hybrid_source.py:541	RETURN_DEL	KILLED	tests/features_model.py	5527	3
 hybrid_source.py:546	RETURN_DEL	KILLED	tests/features_model.py	5527	3
-issued_forecasts.py:21	CONST	UNDECIDED	tests/assistant.py		
+issued_forecasts.py:21	CONST	KILLED	tests/debug_collect.py		1
 issued_forecasts.py:66	BOOLOP	KILLED	tests/debug_collect.py	3645	3
 issued_forecasts.py:70	GUARD_OFF	KILLED	tests/debug_collect.py	3268	4
 issued_forecasts.py:72	BOOLOP	KILLED	tests/debug_collect.py	3666	3
@@ -4108,11 +4108,11 @@ issues.py:116	RETURN_DEL	KILLED	tests/typing_ruler.py
 issues.py:141	GUARD_OFF	KILLED	tests/features_plan.py	12509	3
 issues.py:158	GUARD_OFF	KILLED	tests/features_surface.py	12486	3
 issues.py:178	CMP_BOUND	KILLED	tests/features.py	30864	3
-issues.py:178	GUARD_OFF	UNDECIDED	tests/features.py		
+issues.py:178	GUARD_OFF	KILLED	tests/features_surface.py	2761	3
 issues.py:180	GUARD_OFF	KILLED	tests/features.py	30864	3
 issues.py:185	GUARD_OFF	KILLED	tests/features.py	30881	3
 issues.py:188	RETURN_DEL	KILLED	tests/features_cycle.py	481	4
-issues.py:193	GUARD_OFF	UNDECIDED	tests/features.py		
+issues.py:193	GUARD_OFF	KILLED	tests/features_surface.py	2708	4
 issues.py:195	GUARD_OFF	KILLED	tests/features.py	31042	3
 issues.py:209	BOOLOP	KILLED	tests/guard_pins.py	9023	3
 issues.py:217	CONST	KILLED	tests/guard_pins.py	9038	3
@@ -4158,7 +4158,7 @@ learner_progress.py:285	BOOLOP	KILLED	tests/guard_pins.py	9015	3
 learner_progress.py:320	CMP_BOUND	KILLED	tests/features.py	26141	3
 learner_progress.py:329	CMP_BOUND	KILLED	tests/features_model.py	11385	3
 learner_progress.py:342	RETURN_DEL	KILLED	tests/typing_ruler.py		
-learning_freeze.py:140	RETURN_DEL	PENDING			
+learning_freeze.py:140	RETURN_DEL	UNDECIDED	tests/guard_pins.py		
 learning_freeze.py:151	RETURN_DEL	KILLED	tests/features.py	104299	3
 learning_freeze.py:168	BOOLOP	UNDECIDED	tests/assistant.py		
 learning_freeze.py:170	BOOLOP	UNDECIDED	tests/assistant.py		
@@ -4196,16 +4196,16 @@ legionella.py:131	BOOLOP	KILLED	tests/features_inputs.py	6733	4
 legionella.py:131	RETURN_DEL	KILLED	tests/features_dhw.py	1326	3
 legionella.py:172	BOOLOP	KILLED	tests/finite_boundary.py	4831	3
 legionella.py:181	GUARD_OFF	KILLED	tests/features_inputs.py	6688	3
-legionella.py:183	GUARD_OFF	UNDECIDED	tests/features_dhw.py		
+legionella.py:183	GUARD_OFF	KILLED	tests/features_dhw.py	1278	3
 legionella.py:185	GUARD_OFF	KILLED	tests/features_dhw.py	2160	3
 legionella.py:187	GUARD_OFF	KILLED	tests/features_dhw.py	2160	3
 legionella.py:189	GUARD_OFF	KILLED	tests/features_dhw.py	2619	3
 legionella.py:191	GUARD_OFF	KILLED	tests/features_dhw.py	2619	3
-legionella.py:193	GUARD_OFF	UNDECIDED	tests/features_dhw.py		
+legionella.py:193	GUARD_OFF	KILLED	tests/features_dhw.py	1278	3
 legionella.py:196	GUARD_OFF	KILLED	tests/features_dhw.py	1679	3
 legionella.py:198	GUARD_OFF	KILLED	tests/features_dhw.py	1679	3
 legionella.py:200	GUARD_OFF	KILLED	tests/features_dhw.py	1679	3
-legionella.py:202	GUARD_OFF	UNDECIDED	tests/features_dhw.py		
+legionella.py:202	GUARD_OFF	KILLED	tests/features_dhw.py	1607	3
 legionella.py:204	RETURN_DEL	KILLED	tests/features_dhw.py	1679	3
 legionella.py:239	GUARD_OFF	KILLED	tests/features.py	63060	3
 legionella.py:253	BOOLOP	KILLED	tests/features_dhw.py	1112	4
@@ -4246,33 +4246,33 @@ legionella.py:487	GUARD_OFF	KILLED	tests/guard_pins.py	8914	3
 legionella.py:491	BOOLOP	KILLED	tests/features.py	2526	4
 legionella.py:491	CMP_BOUND	UNDECIDED	tests/features.py		
 legionella.py:491	GUARD_OFF	UNDECIDED	tests/features.py		
-legionella.py:517	GUARD_OFF	UNDECIDED	tests/features.py		
+legionella.py:517	GUARD_OFF	UNDECIDED	tests/entities.py		
 legionella.py:525	BOOLOP	KILLED	tests/features.py	41072	3
-legionella.py:526	GUARD_OFF	UNDECIDED	tests/features_cycle.py		
+legionella.py:526	GUARD_OFF	KILLED	tests/features_dhw.py	1473	3
 legionella.py:529	GUARD_OFF	KILLED	tests/features_dhw.py	263	4
 legionella.py:530	GUARD_OFF	KILLED	tests/features_dhw.py	2320	3
 legionella.py:540	CMP_BOUND	KILLED	tests/features_dhw.py	1766	3
 legionella.py:542	GUARD_OFF	KILLED	tests/features_dhw.py	455	3
 legionella.py:545	GUARD_OFF	KILLED	tests/features_dhw.py	263	3
 legionella.py:547	GUARD_OFF	KILLED	tests/features_dhw.py	2971	4
-legionella.py:550	BOOLOP	UNDECIDED	tests/features_dhw.py		
+legionella.py:550	BOOLOP	KILLED	tests/features_dhw.py	1473	3
 legionella.py:555	GUARD_OFF	KILLED	tests/features_dhw.py	337	3
-legionella.py:562	GUARD_OFF	UNDECIDED	tests/features_dhw.py		
+legionella.py:562	GUARD_OFF	KILLED	tests/features_dhw.py	1473	3
 legionella.py:576	BOOLOP	KILLED	tests/features_dhw.py	337	4
-legionella.py:576	CMP_BOUND	UNDECIDED	tests/features_dhw.py		
+legionella.py:576	CMP_BOUND	KILLED	tests/features.py	41201	3
 legionella.py:594	GUARD_OFF	KILLED	tests/features_dhw.py	263	3
 legionella.py:600	GUARD_OFF	KILLED	tests/features_dhw.py	1244	3
 legionella.py:602	GUARD_OFF	KILLED	tests/features_dhw.py	337	3
 legionella.py:604	GUARD_OFF	KILLED	tests/features_dhw.py	337	3
 legionella.py:606	GUARD_OFF	KILLED	tests/features_dhw.py	2212	3
 legionella.py:608	GUARD_OFF	KILLED	tests/features_dhw.py	2212	3
-legionella.py:610	GUARD_OFF	UNDECIDED	tests/features_dhw.py		
+legionella.py:610	GUARD_OFF	KILLED	tests/features.py	41284	3
 legionella.py:612	BOOLOP	KILLED	tests/features_dhw.py	337	3
 legionella.py:612	GUARD_OFF	KILLED	tests/features_dhw.py	337	3
 legionella.py:638	BOOLOP	KILLED	tests/features_dhw.py	263	3
 legionella.py:639	GUARD_OFF	KILLED	tests/features.py	63163	3
 legionella.py:640	GUARD_OFF	KILLED	tests/features_dhw.py	263	3
-legionella.py:662	GUARD_OFF	UNDECIDED	tests/features_cycle.py		
+legionella.py:662	GUARD_OFF	KILLED	tests/features_dhw.py	3004	3
 legionella.py:664	GUARD_OFF	KILLED	tests/features_dhw.py	263	3
 legionella.py:669	RETURN_DEL	KILLED	tests/typing_ruler.py		
 legionella.py:680	BOOLOP	KILLED	tests/features_dhw.py	2860	3
@@ -4285,7 +4285,7 @@ legionella.py:706	GUARD_OFF	KILLED	tests/features_dhw.py	1416	3
 legionella.py:709	RETURN_DEL	KILLED	tests/typing_ruler.py		
 legionella.py:714	GUARD_OFF	KILLED	tests/features_dhw.py	1637	3
 legionella.py:725	GUARD_OFF	KILLED	tests/features_dhw.py	1040	4
-legionella.py:731	CMP_BOUND	UNDECIDED	tests/features_dhw.py		
+legionella.py:731	CMP_BOUND	KILLED	tests/features_dhw.py	2688	3
 legionella.py:741	RETURN_DEL	KILLED	tests/features_dhw.py	2282	3
 legionella.py:747	BOOLOP	KILLED	tests/typing_ruler.py		
 legionella.py:747	RETURN_DEL	KILLED	tests/typing_ruler.py		
@@ -4298,7 +4298,7 @@ legionella.py:767	RETURN_DEL	KILLED	tests/features_dhw.py	1648	3
 legionella.py:780	CMP_BOUND	KILLED	tests/guard_pins.py	8965	3
 legionella.py:780	RETURN_DEL	KILLED	tests/guard_pins.py	8965	3
 legionella.py:784	RETURN_DEL	KILLED	tests/features.py	41035	3
-legionella.py:828	GUARD_OFF	UNDECIDED	tests/block_duty.py		
+legionella.py:828	GUARD_OFF	KILLED	tests/features.py	41033	3
 legionella.py:829	CLAMP_DROP	KILLED	tests/features.py	41035	3
 legionella.py:831	CLAMP_DROP	KILLED	tests/features.py	41035	3
 legionella.py:832	GUARD_OFF	KILLED	tests/features.py	30734	3
@@ -4337,7 +4337,7 @@ legionella_notices.py:129	CMP_BOUND	KILLED	tests/features_dhw.py	1898	3
 legionella_notices.py:141	GUARD_OFF	KILLED	tests/features_dhw.py	1898	3
 legionella_notices.py:157	RETURN_DEL	KILLED	tests/features_dhw.py	1875	3
 legionella_notices.py:175	BOOLOP	KILLED	tests/features_dhw.py	2320	3
-legionella_notices.py:175	GUARD_OFF	UNDECIDED	tests/boost_duration.py		
+legionella_notices.py:175	GUARD_OFF	KILLED	tests/features_dhw.py	1473	3
 legionella_notices.py:183	BOOLOP	KILLED	tests/features_dhw.py	3498	3
 legionella_notices.py:183	GUARD_OFF	KILLED	tests/features_dhw.py	3498	3
 legionella_notices.py:185	BOOLOP	KILLED	tests/boost_duration.py	583	3
@@ -4488,7 +4488,7 @@ mixing_valve.py:244	GUARD_OFF	KILLED	tests/features.py	13628	3
 mixing_valve.py:246	GUARD_OFF	KILLED	tests/features_cycle.py	726	3
 mixing_valve.py:249	GUARD_OFF	KILLED	tests/features.py	13628	3
 mixing_valve.py:251	RETURN_DEL	KILLED	tests/features.py	67445	3
-modbus_prefill.py:108	CONST	UNDECIDED	tests/assistant.py		
+modbus_prefill.py:108	CONST	KILLED	tests/features.py	61379	3
 modbus_prefill.py:111	CONST	KILLED	tests/features.py	61380	3
 modbus_prefill.py:121	GUARD_OFF	KILLED	tests/guard_pins.py	8908	4
 modbus_prefill.py:124	GUARD_OFF	KILLED	tests/guard_pins.py	8908	3
@@ -4576,7 +4576,7 @@ notifier.py:138	GUARD_OFF	KILLED	tests/features.py	27944	4
 notifier.py:141	CMP_BOUND	KILLED	tests/features.py	76238	3
 notifier.py:141	GUARD_OFF	KILLED	tests/features.py	75350	3
 notifier.py:154	GUARD_OFF	KILLED	tests/features.py	75147	4
-notifier.py:168	GUARD_OFF	UNDECIDED	tests/features.py		
+notifier.py:168	GUARD_OFF	UNDECIDED	tests/entities.py		
 notifier.py:170	GUARD_OFF	KILLED	tests/features.py	27897	4
 notifier.py:180	GUARD_OFF	KILLED	tests/features.py	27897	4
 notifier.py:186	GUARD_OFF	UNDECIDED	tests/features.py		
@@ -4586,7 +4586,7 @@ notifier.py:228	GUARD_OFF	KILLED	tests/features.py	83326	3
 notifier.py:231	CMP_BOUND	KILLED	tests/features_surface.py	10412	3
 notifier.py:231	GUARD_OFF	KILLED	tests/features_surface.py	10412	3
 notifier.py:250	GUARD_OFF	KILLED	tests/features.py	83316	4
-notifier.py:287	GUARD_OFF	UNDECIDED	tests/features.py		
+notifier.py:287	GUARD_OFF	UNDECIDED	tests/entities.py		
 notifier.py:290	BOOLOP	UNDECIDED	tests/features.py		
 notifier.py:302	BOOLOP	KILLED	tests/features.py	75147	3
 notifier.py:304	BOOLOP	KILLED	tests/features.py	75147	3
@@ -4595,16 +4595,16 @@ notifier.py:310	GUARD_OFF	KILLED	tests/features.py	75147	3
 notifier.py:314	BOOLOP	KILLED	tests/features.py	75147	3
 notifier.py:314	GUARD_OFF	KILLED	tests/features.py	75147	3
 notifier.py:320	BOOLOP	KILLED	tests/features.py	75147	3
-notifier.py:323	GUARD_OFF	UNDECIDED	tests/features.py		
+notifier.py:323	GUARD_OFF	UNDECIDED	tests/entities.py		
 notifier.py:342	GUARD_OFF	KILLED	tests/features.py	75350	3
 number_restore.py:26	GUARD_OFF	KILLED	tests/structure.py		1
-number_restore.py:55	GUARD_OFF	UNDECIDED	tests/features.py		
-number_restore.py:60	GUARD_OFF	UNDECIDED	tests/features.py		
+number_restore.py:55	GUARD_OFF	KILLED	tests/features.py	66686	3
+number_restore.py:60	GUARD_OFF	KILLED	tests/features.py	66686	3
 number_restore.py:67	RETURN_DEL	KILLED	tests/features.py	84581	3
 number_restore.py:79	BOOLOP	KILLED	tests/features_actuation.py	4189	3
 number_restore.py:79	GUARD_OFF	KILLED	tests/features_actuation.py	4189	3
 off_restore.py:106	GUARD_OFF	KILLED	tests/structure.py		1
-off_restore.py:112	CONST	KILLED	tests/features.py	44532	3
+off_restore.py:112	CONST	KILLED	tests/features.py	44863	3
 off_restore.py:118	CONST	KILLED	tests/features_actuation.py	3442	3
 off_restore.py:122	CONST	KILLED	tests/features_actuation.py	8059	3
 off_restore.py:221	GUARD_OFF	UNDECIDED	tests/assistant.py		
@@ -4613,7 +4613,7 @@ off_restore.py:235	GUARD_OFF	KILLED	tests/features_actuation.py	3511	3
 off_restore.py:281	GUARD_OFF	KILLED	tests/manual_plan.py	2603	4
 off_restore.py:283	GUARD_OFF	UNDECIDED	tests/block_duty.py		
 off_restore.py:286	GUARD_OFF	KILLED	tests/features.py	44528	3
-off_restore.py:290	GUARD_OFF	UNDECIDED	tests/block_duty.py		
+off_restore.py:290	GUARD_OFF	KILLED	tests/features_actuation.py	3322	3
 off_restore.py:293	GUARD_OFF	UNDECIDED	tests/block_duty.py		
 off_restore.py:296	RETURN_DEL	KILLED	tests/manual_plan.py	2603	4
 off_restore.py:302	BOOLOP	KILLED	tests/features_actuation.py	4645	3
@@ -4624,8 +4624,8 @@ off_restore.py:326	BOOLOP	KILLED	tests/features_actuation.py	7284	3
 off_restore.py:326	GUARD_OFF	KILLED	tests/features_actuation.py	5684	3
 off_restore.py:328	GUARD_OFF	KILLED	tests/features_actuation.py	796	3
 off_restore.py:332	RETURN_DEL	KILLED	tests/typing_ruler.py		
-off_restore.py:337	GUARD_OFF	UNDECIDED	tests/block_duty.py		
-off_restore.py:339	GUARD_OFF	UNDECIDED	tests/block_duty.py		
+off_restore.py:337	GUARD_OFF	KILLED	tests/features.py	45768	3
+off_restore.py:339	GUARD_OFF	KILLED	tests/features_actuation.py	3442	3
 off_restore.py:363	BOOLOP	KILLED	tests/features_actuation.py	7396	3
 off_restore.py:363	GUARD_OFF	KILLED	tests/features_model.py	153	3
 off_restore.py:376	RETURN_DEL	KILLED	tests/features_actuation.py	390	3
@@ -4635,14 +4635,14 @@ off_restore.py:390	RETURN_DEL	KILLED	tests/features_actuation.py	9768	3
 off_restore.py:398	BOOLOP	KILLED	tests/features_actuation.py	390	3
 off_restore.py:469	BOOLOP	KILLED	tests/features.py	13628	3
 off_restore.py:469	GUARD_OFF	KILLED	tests/features.py	44530	3
-off_restore.py:472	GUARD_OFF	UNDECIDED	tests/block_duty.py		
-off_restore.py:474	GUARD_OFF	UNDECIDED	tests/block_duty.py		
+off_restore.py:472	GUARD_OFF	KILLED	tests/features_actuation.py	6245	3
+off_restore.py:474	GUARD_OFF	KILLED	tests/features_actuation.py	7320	3
 off_restore.py:476	GUARD_OFF	KILLED	tests/features.py	44530	3
 off_restore.py:478	GUARD_OFF	KILLED	tests/features.py	66164	3
 off_restore.py:481	RETURN_DEL	KILLED	tests/features.py	65387	3
 off_restore.py:489	GUARD_OFF	KILLED	tests/features.py	44530	3
 off_restore.py:491	GUARD_OFF	KILLED	tests/features.py	44235	4
-off_restore.py:496	BOOLOP	UNDECIDED	tests/features.py		
+off_restore.py:496	BOOLOP	KILLED	tests/features.py	45598	3
 off_restore.py:496	GUARD_OFF	KILLED	tests/features.py	13657	3
 off_restore.py:498	GUARD_OFF	KILLED	tests/features.py	45598	3
 off_restore.py:503	GUARD_OFF	KILLED	tests/features.py	44528	3
@@ -4675,7 +4675,7 @@ off_restore.py:649	GUARD_OFF	KILLED	tests/features_actuation.py	7828	3
 off_restore.py:652	RETURN_DEL	KILLED	tests/features_actuation.py	7753	3
 off_restore.py:658	BOOLOP	KILLED	tests/features_actuation.py	3038	4
 off_restore.py:658	RETURN_DEL	KILLED	tests/features_actuation.py	3038	4
-off_restore.py:668	GUARD_OFF	UNDECIDED	tests/features_actuation.py		
+off_restore.py:668	GUARD_OFF	KILLED	tests/features_actuation.py	8299	3
 off_restore.py:674	RETURN_DEL	KILLED	tests/features_actuation.py	7773	3
 off_restore.py:692	GUARD_OFF	KILLED	tests/features.py	44532	3
 off_restore.py:696	BOOLOP	UNDECIDED	tests/block_duty.py		
@@ -4685,7 +4685,7 @@ off_restore.py:708	BOOLOP	KILLED	tests/features.py	44449	3
 off_restore.py:708	RETURN_DEL	KILLED	tests/features.py	27686	4
 off_restore.py:723	GUARD_OFF	KILLED	tests/features_actuation.py	3310	3
 off_restore.py:727	GUARD_OFF	KILLED	tests/features_actuation.py	3310	3
-off_restore.py:737	GUARD_OFF	UNDECIDED	tests/features_actuation.py		
+off_restore.py:737	GUARD_OFF	KILLED	tests/features_actuation.py	3038	3
 off_restore.py:739	GUARD_OFF	KILLED	tests/features_actuation.py	3511	3
 off_restore.py:742	RETURN_DEL	KILLED	tests/features_actuation.py	3038	4
 off_restore.py:752	BOOLOP	KILLED	tests/features_actuation.py	3475	3
@@ -4711,7 +4711,7 @@ off_restore.py:897	RETURN_DEL	KILLED	tests/features.py	45100	4
 off_restore.py:903	RETURN_DEL	KILLED	tests/features.py	45100	4
 off_restore.py:922	GUARD_OFF	KILLED	tests/features.py	45755	3
 off_restore.py:936	GUARD_OFF	KILLED	tests/debug_collect.py	878	4
-open_meteo.py:80	CONST	UNDECIDED	tests/assistant.py		
+open_meteo.py:80	CONST	KILLED	tests/open_meteo.py		1
 open_meteo.py:123	RETURN_DEL	KILLED	tests/open_meteo.py	698	3
 open_meteo.py:133	GUARD_OFF	UNDECIDED	tests/open_meteo.py		
 open_meteo.py:137	CMP_BOUND	UNDECIDED	tests/open_meteo.py		
@@ -4722,7 +4722,7 @@ open_meteo.py:146	CMP_BOUND	UNDECIDED	tests/open_meteo.py
 open_meteo.py:146	GUARD_OFF	KILLED	tests/open_meteo.py	139	3
 open_meteo.py:151	CMP_BOUND	UNDECIDED	tests/open_meteo.py		
 open_meteo.py:151	GUARD_OFF	UNDECIDED	tests/open_meteo.py		
-open_meteo.py:157	CMP_BOUND	UNDECIDED	tests/open_meteo.py		
+open_meteo.py:157	CMP_BOUND	KILLED	tests/open_meteo.py		1
 open_meteo.py:157	GUARD_OFF	KILLED	tests/open_meteo.py	318	3
 open_meteo.py:159	RETURN_DEL	KILLED	tests/open_meteo.py	139	3
 open_meteo.py:166	BOOLOP	KILLED	tests/open_meteo.py	409	3
@@ -4733,10 +4733,10 @@ open_meteo.py:168	GUARD_OFF	KILLED	tests/open_meteo.py	519	4
 open_meteo.py:170	CMP_BOUND	KILLED	tests/open_meteo.py	977	3
 open_meteo.py:170	GUARD_OFF	KILLED	tests/open_meteo.py	409	3
 open_meteo.py:172	RETURN_DEL	KILLED	tests/open_meteo.py	409	3
-open_meteo.py:191	GUARD_OFF	UNDECIDED	tests/open_meteo.py		
-open_meteo.py:195	GUARD_OFF	UNDECIDED	tests/open_meteo.py		
+open_meteo.py:191	GUARD_OFF	KILLED	tests/open_meteo.py		1
+open_meteo.py:195	GUARD_OFF	KILLED	tests/open_meteo.py		1
 open_meteo.py:203	CMP_BOUND	KILLED	tests/open_meteo.py	143	3
-open_meteo.py:203	CMP_BOUND	UNDECIDED	tests/open_meteo.py		
+open_meteo.py:203	CMP_BOUND	KILLED	tests/open_meteo.py		1
 open_meteo.py:203	GUARD_OFF	KILLED	tests/open_meteo.py	206	3
 open_meteo.py:206	GUARD_OFF	KILLED	tests/open_meteo.py	265	3
 open_meteo.py:211	CMP_BOUND	KILLED	tests/open_meteo.py	206	3
@@ -4788,7 +4788,7 @@ open_meteo.py:544	CLAMP_DROP	KILLED	tests/debug_collect.py	3486	3
 open_meteo.py:544	CLAMP_DROP	KILLED	tests/debug_collect.py	3486	3
 open_meteo.py:546	GUARD_OFF	KILLED	tests/debug_collect.py	3486	3
 open_meteo.py:547	CLAMP_DROP	KILLED	tests/debug_collect.py	3486	3
-published_plan.py:28	GUARD_OFF	UNDECIDED	tests/typing_ruler.py		
+published_plan.py:28	GUARD_OFF	KILLED	tests/structure.py		1
 published_plan.py:41	GUARD_OFF	UNDECIDED	tests/features_cycle.py		
 published_plan.py:43	GUARD_OFF	KILLED	tests/features.py	58141	3
 published_plan.py:45	GUARD_OFF	KILLED	tests/features.py	58141	3
@@ -4813,10 +4813,10 @@ published_plan.py:195	CMP_BOUND	KILLED	tests/guard_pins.py	8949	3
 published_plan.py:199	CLAMP_DROP	KILLED	tests/guard_pins.py	9009	3
 published_plan.py:199	CMP_BOUND	KILLED	tests/guard_pins.py	9009	3
 published_plan.py:211	CLAMP_DROP	KILLED	tests/guard_pins.py	8949	3
-published_plan.py:266	GUARD_OFF	UNDECIDED	tests/features.py		
+published_plan.py:266	GUARD_OFF	UNDECIDED	tests/entities.py		
 published_plan.py:268	RETURN_DEL	KILLED	tests/typing_ruler.py		
 schema_lib.py:11	GUARD_OFF	KILLED	tests/typing_ruler.py		
-solve_pipeline.py:22	GUARD_OFF	UNDECIDED	tests/typing_ruler.py		
+solve_pipeline.py:22	GUARD_OFF	KILLED	tests/features_cycle.py		1
 solve_pipeline.py:47	RETURN_DEL	KILLED	tests/typing_ruler.py		
 solve_pipeline.py:109	GUARD_OFF	KILLED	tests/features_cycle.py	1255	3
 solve_pipeline.py:112	GUARD_OFF	KILLED	tests/features_cycle.py	1412	3
@@ -4839,7 +4839,7 @@ solve_pipeline.py:173	GUARD_OFF	KILLED	tests/features_cycle.py	1223	3
 solve_pipeline.py:175	RETURN_DEL	KILLED	tests/features.py	86283	3
 solve_pipeline.py:176	GUARD_OFF	KILLED	tests/features_cycle.py	1223	3
 solve_pipeline.py:190	RETURN_DEL	KILLED	tests/typing_ruler.py		
-solve_record.py:18	GUARD_OFF	UNDECIDED	tests/typing_ruler.py		
+solve_record.py:18	GUARD_OFF	KILLED	tests/features_cycle.py		1
 solve_record.py:74	BOOLOP	KILLED	tests/features.py	93866	3
 solve_record.py:74	GUARD_OFF	KILLED	tests/features.py	93866	3
 solve_record.py:76	RETURN_DEL	KILLED	tests/features.py	93846	4
@@ -4859,7 +4859,7 @@ store_schema.py:123	GUARD_OFF	KILLED	tests/finite_boundary.py	4831	3
 store_schema.py:128	RETURN_DEL	KILLED	tests/finite_boundary.py	4831	4
 store_schema.py:714	BOOLOP	PENDING			
 store_schema.py:761	GUARD_OFF	KILLED	tests/typing_ruler.py		
-store_schema.py:763	GUARD_OFF	UNDECIDED	tests/block_duty.py		
+store_schema.py:763	GUARD_OFF	KILLED	tests/features_surface.py	2034	4
 store_schema.py:771	RETURN_DEL	KILLED	tests/finite_boundary.py	4663	4
 store_schema.py:782	GUARD_OFF	KILLED	tests/debug_collect.py	132	3
 store_schema.py:784	RETURN_DEL	KILLED	tests/debug_collect.py	132	4
@@ -4919,14 +4919,14 @@ tank_memory.py:250	RETURN_DEL	KILLED	tests/features_dhw.py	1979	3
 tank_memory.py:269	RETURN_DEL	KILLED	tests/features_dhw.py	2031	3
 tank_memory.py:276	GUARD_OFF	KILLED	tests/features_dhw.py	2135	3
 tank_memory.py:278	GUARD_OFF	KILLED	tests/features_dhw.py	2253	3
-thermal_learning.py:84	CONST	UNDECIDED	tests/assistant.py		
+thermal_learning.py:84	CONST	KILLED	tests/features_surface.py	378	3
 thermal_learning.py:90	CONST	KILLED	tests/finite_boundary.py	4769	3
 thermal_learning.py:117	GUARD_OFF	KILLED	tests/features_model.py	15421	3
 thermal_learning.py:120	BOOLOP	KILLED	tests/features_model.py	591	3
 thermal_learning.py:120	RETURN_DEL	KILLED	tests/features_model.py	15421	3
-thermal_learning.py:144	GUARD_OFF	UNDECIDED	tests/features_model.py		
+thermal_learning.py:144	GUARD_OFF	UNDECIDED	tests/entities.py		
 thermal_learning.py:146	BOOLOP	KILLED	tests/features_model.py	15367	3
-thermal_learning.py:146	GUARD_OFF	UNDECIDED	tests/features_model.py		
+thermal_learning.py:146	GUARD_OFF	UNDECIDED	tests/entities.py		
 thermal_learning.py:148	GUARD_OFF	KILLED	tests/guard_pins.py	9072	3
 thermal_learning.py:150	RETURN_DEL	KILLED	tests/features_model.py	15367	3
 thermal_learning.py:153	GUARD_OFF	KILLED	tests/guard_pins.py	9072	3
@@ -4979,7 +4979,7 @@ thermal_learning.py:660	GUARD_OFF	UNDECIDED	tests/block_duty.py
 thermal_learning.py:662	GUARD_OFF	UNDECIDED	tests/features_model.py		
 thermal_learning.py:664	GUARD_OFF	UNDECIDED	tests/block_duty.py		
 thermal_learning.py:692	GUARD_OFF	KILLED	tests/features.py	52581	3
-thermal_learning.py:703	GUARD_OFF	UNDECIDED	tests/features.py		
+thermal_learning.py:703	GUARD_OFF	KILLED	tests/features.py	52603	3
 thermal_learning.py:706	GUARD_OFF	KILLED	tests/features.py	15994	4
 thermal_learning.py:713	GUARD_OFF	KILLED	tests/typing_ruler.py		
 thermal_learning.py:740	BOOLOP	UNDECIDED	tests/block_duty.py		
@@ -5131,7 +5131,7 @@ thermal_learning.py:1678	GUARD_OFF	KILLED	tests/features_model.py	15142	3
 thermal_learning.py:1680	GUARD_OFF	KILLED	tests/features_model.py	15142	3
 thermal_learning.py:1683	GUARD_OFF	KILLED	tests/features.py	35893	4
 work.py:41	CONST	KILLED	tests/guard_pins.py	9038	3
-work.py:43	CONST	UNDECIDED	tests/assistant.py		
+work.py:43	CONST	KILLED	tests/guard_pins.py	9009	3
 work.py:45	CONST	UNDECIDED	tests/assistant.py		
 work.py:47	CONST	KILLED	tests/guard_pins.py	9038	3
 work.py:50	CONST	KILLED	tests/guard_pins.py	9038	3
@@ -5240,23 +5240,23 @@ worker_pipe.py:91	GUARD_OFF	KILLED	tests/guard_pins.py	9038	3
 worker_pipe.py:93	RETURN_DEL	KILLED	tests/guard_pins.py	9038	3
 worker_pipe.py:106	RETURN_DEL	KILLED	tests/features.py	46400	3
 worker_pipe.py:119	CMP_BOUND	UNDECIDED	tests/features_cycle.py		
-worker_pipe.py:119	GUARD_OFF	UNDECIDED	tests/features_cycle.py		
-worker_pipe.py:138	CMP_BOUND	UNDECIDED	tests/features.py		
+worker_pipe.py:119	GUARD_OFF	UNDECIDED	tests/entities.py		
+worker_pipe.py:138	CMP_BOUND	UNDECIDED	tests/entities.py		
 worker_pipe.py:142	CMP_BOUND	UNDECIDED	tests/features_cycle.py		
-worker_pipe.py:142	GUARD_OFF	UNDECIDED	tests/features.py		
-worker_pipe.py:148	GUARD_OFF	UNDECIDED	tests/features.py		
+worker_pipe.py:142	GUARD_OFF	UNDECIDED	tests/entities.py		
+worker_pipe.py:148	GUARD_OFF	UNDECIDED	tests/entities.py		
 worker_pipe.py:152	RETURN_DEL	KILLED	tests/features.py	46400	3
 worker_pipe.py:157	BOOLOP	KILLED	tests/features.py	46925	4
 worker_pipe.py:159	RETURN_DEL	KILLED	tests/features.py	46925	3
 worker_pipe.py:161	RETURN_DEL	KILLED	tests/features.py	46400	3
-worker_pipe.py:176	GUARD_OFF	UNDECIDED	tests/features.py		
+worker_pipe.py:176	GUARD_OFF	UNDECIDED	tests/entities.py		
 worker_pipe.py:180	RETURN_DEL	KILLED	tests/features.py	46400	3
 zone_answers.py:30	GUARD_OFF	UNDECIDED	tests/typing_ruler.py		
 zone_answers.py:59	RETURN_DEL	KILLED	tests/config_flow_steps.py	12678	4
 zone_answers.py:64	RETURN_DEL	KILLED	tests/config_flow_steps.py	12678	4
 zone_answers.py:74	CMP_BOUND	KILLED	tests/features_surface.py	14012	3
-zone_answers.py:91	GUARD_OFF	UNDECIDED	tests/assistant.py		
-zone_answers.py:93	GUARD_OFF	UNDECIDED	tests/assistant.py		
+zone_answers.py:91	GUARD_OFF	KILLED	tests/features_surface.py	14134	3
+zone_answers.py:93	GUARD_OFF	KILLED	tests/features_surface.py	13616	3
 zone_answers.py:95	GUARD_OFF	KILLED	tests/assistant.py	2350	3
 zone_answers.py:97	BOOLOP	KILLED	tests/features_surface.py	13616	3
 zone_answers.py:97	GUARD_OFF	KILLED	tests/assistant.py	2350	3
@@ -5297,13 +5297,13 @@ zone_answers.py:261	GUARD_OFF	KILLED	tests/features_surface.py	13722	3
 zone_answers.py:263	GUARD_OFF	KILLED	tests/assistant.py	2350	3
 zone_answers.py:265	RETURN_DEL	KILLED	tests/features_surface.py	13722	4
 zone_flow.py:45	GUARD_OFF	UNDECIDED	tests/typing_ruler.py		
-zone_flow.py:70	GUARD_OFF	UNDECIDED	tests/features_surface.py		
+zone_flow.py:70	GUARD_OFF	KILLED	tests/features_surface.py	14210	4
 zone_flow.py:72	RETURN_DEL	KILLED	tests/features_surface.py	13764	4
 zone_flow.py:91	GUARD_OFF	KILLED	tests/features_surface.py	14229	3
 zone_flow.py:94	RETURN_DEL	KILLED	tests/config_flow_steps.py	12679	4
 zone_flow.py:115	RETURN_DEL	KILLED	tests/config_flow_steps.py	12670	4
 zone_flow.py:127	CMP_BOUND	KILLED	tests/features_surface.py	14229	3
-zone_flow.py:127	GUARD_OFF	UNDECIDED	tests/features_surface.py		
+zone_flow.py:127	GUARD_OFF	KILLED	tests/structure.py		1
 zone_flow.py:130	GUARD_OFF	KILLED	tests/features_surface.py	13735	3
 zone_flow.py:146	RETURN_DEL	KILLED	tests/config_flow_steps.py	12670	4
 zone_flow.py:151	GUARD_OFF	KILLED	tests/features_surface.py	13664	4
@@ -5317,11 +5317,11 @@ zone_flow.py:170	RETURN_DEL	KILLED	tests/config_flow_steps.py	12670	4
 zone_flow.py:178	GUARD_OFF	KILLED	tests/config_flow_steps.py	12679	4
 zone_flow.py:180	GUARD_OFF	KILLED	tests/features_surface.py	13677	3
 zone_flow.py:182	RETURN_DEL	KILLED	tests/features_surface.py	14229	3
-zone_flow.py:195	CMP_BOUND	UNDECIDED	tests/features_surface.py		
+zone_flow.py:195	CMP_BOUND	KILLED	tests/features_surface.py	14236	3
 zone_flow.py:198	GUARD_OFF	KILLED	tests/config_flow_steps.py	12679	3
 zone_flow.py:201	RETURN_DEL	KILLED	tests/features_surface.py	13616	4
 zone_flow.py:212	RETURN_DEL	KILLED	tests/features_surface.py	13764	4
-zone_flow.py:218	GUARD_OFF	UNDECIDED	tests/features_surface.py		
+zone_flow.py:218	GUARD_OFF	KILLED	tests/features_surface.py	14210	3
 zone_flow.py:232	GUARD_OFF	KILLED	tests/features_surface.py	14228	4
 zone_flow.py:237	RETURN_DEL	KILLED	tests/config_flow_steps.py	12702	3
 zone_flow.py:245	RETURN_DEL	KILLED	tests/config_flow_steps.py	12679	4
@@ -5347,7 +5347,7 @@ zone_flow.py:335	RETURN_DEL	KILLED	tests/config_flow_steps.py	12653	4
 zone_flow.py:340	BOOLOP	KILLED	tests/config_flow_steps.py	12682	3
 zone_flow.py:340	RETURN_DEL	KILLED	tests/features_surface.py	13706	3
 zone_flow.py:352	RETURN_DEL	KILLED	tests/features_surface.py	13722	4
-zone_groups.py:28	GUARD_OFF	UNDECIDED	tests/typing_ruler.py		
+zone_groups.py:28	GUARD_OFF	KILLED	tests/structure.py		1
 zone_groups.py:34	CONST	KILLED	tests/features_inputs.py	5380	3
 zone_groups.py:53	BOOLOP	KILLED	tests/features_inputs.py	5569	4
 zone_groups.py:53	RETURN_DEL	KILLED	tests/typing_ruler.py		
@@ -5399,9 +5399,9 @@ zone_groups.py:237	BOOLOP	KILLED	tests/setup_check.py	1170	3
 zone_groups.py:237	GUARD_OFF	KILLED	tests/features_surface.py	13692	3
 zone_groups.py:239	GUARD_OFF	KILLED	tests/features_surface.py	14177	3
 zone_groups.py:241	RETURN_DEL	KILLED	tests/features_surface.py	13657	4
-zone_groups.py:256	GUARD_OFF	UNDECIDED	tests/features_cycle.py		
-zone_groups.py:259	GUARD_OFF	UNDECIDED	tests/features_cycle.py		
-zone_groups.py:261	GUARD_OFF	UNDECIDED	tests/features_cycle.py		
+zone_groups.py:256	GUARD_OFF	KILLED	tests/features_inputs.py	4621	3
+zone_groups.py:259	GUARD_OFF	KILLED	tests/features_inputs.py	4621	3
+zone_groups.py:261	GUARD_OFF	KILLED	tests/features_inputs.py	4621	3
 zone_groups.py:263	CMP_BOUND	KILLED	tests/features_inputs.py	5382	3
 zone_groups.py:263	GUARD_OFF	KILLED	tests/features_inputs.py	5455	3
 zone_groups.py:270	RETURN_DEL	KILLED	tests/typing_ruler.py		
@@ -5562,7 +5562,7 @@ zone_learning.py:478	RETURN_DEL	KILLED	tests/guard_pins.py	8991	3
 zone_learning.py:483	GUARD_OFF	KILLED	tests/guard_pins.py	8989	3
 zone_learning.py:485	RETURN_DEL	KILLED	tests/guard_pins.py	8999	3
 zone_learning.py:486	RETURN_DEL	KILLED	tests/guard_pins.py	8989	3
-zone_physics.py:41	GUARD_OFF	UNDECIDED	tests/typing_ruler.py		
+zone_physics.py:41	GUARD_OFF	KILLED	tests/structure.py		1
 zone_physics.py:59	CONST	UNDECIDED	tests/assistant.py		
 zone_physics.py:85	RETURN_DEL	KILLED	tests/guard_pins.py	8937	3
 zone_physics.py:98	RETURN_DEL	KILLED	tests/guard_pins.py	8937	3
@@ -5592,7 +5592,7 @@ zone_physics.py:244	CLAMP_DROP	KILLED	tests/features_surface.py	721	3
 zone_physics.py:275	RETURN_DEL	KILLED	tests/validate.py	253	4
 zone_physics.py:287	GUARD_OFF	KILLED	tests/guard_pins.py	9058	4
 zone_physics.py:289	GUARD_OFF	KILLED	tests/features_surface.py	904	3
-zone_physics.py:292	CMP_BOUND	UNDECIDED	tests/manual_plan.py		
+zone_physics.py:292	CMP_BOUND	UNDECIDED	tests/entities.py		
 zone_physics.py:292	GUARD_OFF	KILLED	tests/guard_pins.py	8985	3
 zone_physics.py:297	RETURN_DEL	KILLED	tests/guard_pins.py	8985	3
 zone_physics.py:298	RETURN_DEL	KILLED	tests/guard_pins.py	8985	4
@@ -5638,7 +5638,7 @@ zone_physics.py:532	GUARD_OFF	KILLED	tests/features_surface.py	15079	4
 zone_physics.py:537	GUARD_OFF	UNDECIDED	tests/block_duty.py		
 zone_physics.py:554	GUARD_OFF	KILLED	tests/guard_pins.py	9058	3
 zone_physics.py:559	GUARD_OFF	KILLED	tests/guard_pins.py	9089	4
-zone_physics.py:565	GUARD_OFF	UNDECIDED	tests/block_duty.py		
+zone_physics.py:565	GUARD_OFF	KILLED	tests/features_surface.py	15078	3
 zone_physics.py:568	GUARD_OFF	KILLED	tests/guard_pins.py	9015	3
 zone_physics.py:611	BOOLOP	UNDECIDED	tests/block_duty.py		
 zone_physics.py:611	GUARD_OFF	KILLED	tests/guard_pins.py	9058	3
@@ -5649,8 +5649,8 @@ zone_physics.py:679	GUARD_OFF	KILLED	tests/guard_pins.py	9009	3
 zone_physics.py:693	GUARD_OFF	KILLED	tests/validate.py	253	4
 zone_physics.py:696	RETURN_DEL	KILLED	tests/guard_pins.py	9009	3
 zone_physics.py:766	GUARD_OFF	UNDECIDED	tests/block_duty.py		
-zone_physics.py:774	CMP_BOUND	UNDECIDED	tests/block_duty.py		
-zone_physics.py:774	GUARD_OFF	UNDECIDED	tests/block_duty.py		
+zone_physics.py:774	CMP_BOUND	KILLED	tests/guard_pins.py	9082	3
+zone_physics.py:774	GUARD_OFF	KILLED	tests/guard_pins.py	9082	3
 zone_physics.py:777	RETURN_DEL	KILLED	tests/validate.py	253	4
 zone_physics.py:780	GUARD_OFF	PENDING			
 zone_physics.py:783	GUARD_OFF	KILLED	tests/validate.py	284	4
@@ -5669,7 +5669,7 @@ zone_physics.py:812	GUARD_OFF	KILLED	tests/guard_pins.py	9082	3
 zone_physics.py:814	CMP_BOUND	UNDECIDED	tests/block_duty.py		
 zone_physics.py:814	GUARD_OFF	KILLED	tests/guard_pins.py	9082	3
 zone_physics.py:817	RETURN_DEL	KILLED	tests/guard_pins.py	9082	3
-zone_physics.py:823	GUARD_OFF	UNDECIDED	tests/block_duty.py		
+zone_physics.py:823	GUARD_OFF	KILLED	tests/guard_pins.py	9080	3
 zone_physics.py:827	RETURN_DEL	KILLED	tests/guard_pins.py	8921	4
 zone_physics.py:832	GUARD_OFF	KILLED	tests/entities.py	10487	3
 zone_physics.py:833	CMP_BOUND	KILLED	tests/guard_pins.py	8985	4

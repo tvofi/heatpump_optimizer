@@ -139,6 +139,7 @@ def index_and_freeze():
 
 
 OLD, NEW = {}, {}
+FOLLOW, CAP = 12, 1.5  # statements and seconds a fork runs past the covering one
 
 
 def prepare(mut, null=False):
@@ -308,7 +309,7 @@ def drive(script, cover, muts, out, jobs, cap_units, maxsec):
                 log = f"{tmp}/{k}"
                 pid = os.fork()
                 if pid == 0:
-                    child(*todo[k], i, body, path, flags, ns, log, 12, max(1.5, C["secs"][i]), C["secs"])
+                    child(*todo[k], i, body, path, flags, ns, log, FOLLOW, max(CAP, C["secs"][i]), C["secs"])
                 live[pid] = (k, log, time.time())
                 k += 1
             pid, st = os.waitpid(-1, os.WNOHANG)
@@ -319,7 +320,7 @@ def drive(script, cover, muts, out, jobs, cap_units, maxsec):
                 res[kk] = (os.waitstatus_to_exitcode(st), (hit or [""])[0][:200])
                 continue
             for p, (kk, log, t) in list(live.items()):
-                if time.time() - t > 20 + 6 * cap:
+                if time.time() - t > 20 + 6 * max(cap, CAP):
                     try:
                         os.killpg(p, signal.SIGKILL)
                     except ProcessLookupError:
@@ -370,5 +371,6 @@ if __name__ == "__main__":
     elif a[0] == "whole":
         whole(a[1], json.load(open(a[2])))
     else:
+        FOLLOW, CAP = opt("--follow", 12), opt("--cap", 1) + 0.5
         J, U = opt("--jobs", 4), opt("--units", 80)
         drive(a[1], *map(os.path.abspath, a[2:5]), J, U, opt("--maxsec", 120))
