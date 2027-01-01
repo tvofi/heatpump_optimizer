@@ -1,14 +1,15 @@
-updated_utc=2027-01-01T13:28:48Z
+updated_utc=2027-01-01T13:38:04Z
 baseline_sha=9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
-load1=5.58
+load1=5.24
 m1_census=1383/1383
 equiv_verify=35/35 hold (0 counterexamples)
-m2_killed_by_rows=1249/1335 (93.6%)
-  m2_results_jsonl=546 (killed=545, unkilled=1)
-  m2_features_block_jsonl=460/515 (killed=386, unkilled=74)
+m2_killed_by_rows=1269/1335 (95.1%)
+  m2_results_jsonl=547 (killed=546, unkilled=1)
+  m2_features_block_jsonl=479/515 (killed=404, unkilled=75)
   m2_entities_block_jsonl=212/229 (killed=209, unkilled=3)
   m2_model_block_jsonl=24/24 (killed=18, unkilled=6)
   m2_plan_block_jsonl=7/7 (killed=7, unkilled=0)
-env_drift_cache=warmed (57/57 NO UNCLAIMED DRIFT, NO STALE FIXTURE)
-active_jobs=fblock(features.py 460/515), act_env(env_drift 14 sites), card_debt(card.mjs+debt_remaining), eblock_p4(entities.py 20 remaining)
+m2_debt_remaining_rows=64/177 fast (killed=0)
+env_drift_cache=warmed (cold=999s, warm=423s, 57/57 clean)
+active_jobs=fblock(features.py 479/515), act_env(env_drift 1/14), card_debt(debt_remaining 64/177), eblock_p4(entities.py)
 confirmed_stale_pins_so_far=inputs.py:1253 (block_duty), entity.py:277 (structure), inputs.py:552 (structure)
