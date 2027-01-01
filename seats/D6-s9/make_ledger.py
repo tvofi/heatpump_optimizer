@@ -17,7 +17,8 @@ for l in Path(sys.argv[1]).read_text().splitlines():
     m = re.match(r"([\w./-]+?)(?::(\d+))?$", ref)
     path = next((p for p in ((C + m.group(1), m.group(1)) if m else ()) if Path(p).exists()), None)
     if ref.startswith("probe:"): cmd, res = f"probes.py {ref[6:]}", "CONTRADICTED"
-    elif ref in ("plans.py", "nav.sh"): cmd, res = ref, note
+    elif ref.startswith("probe2:"): cmd, res = f"probes2.py {ref[7:]}", "CONTRADICTED"
+    elif ref in ("plans.py", "nav.sh", "decide.py"): cmd, res = ref, note
     elif quote == note and verdict == "true": cmd, res = f"see result; code: {ref}", note
     elif path and m.group(2): 
         L = Path(path).read_text().splitlines(); k = min(int(m.group(2)), len(L)); cmd, res = f"sed -n {k}p {path}", L[k - 1].strip()[:160] or quote

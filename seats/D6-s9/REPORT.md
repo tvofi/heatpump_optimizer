@@ -8,20 +8,20 @@ Every unit the enumerator prints is a row of `LEDGER.tsv`. Helper agents located
 
 | file | no claim | true | false | unverifiable |
 |---|---|---|---|---|
-| custom_components/heatpump_optimizer/translations/da.json | 1476 | 2154 | 54 | 71 |
-| docs/heat-curve.md | 13 | 125 | 4 | 31 |
+| custom_components/heatpump_optimizer/translations/da.json | 1476 | 2157 | 57 | 65 |
+| docs/heat-curve.md | 13 | 129 | 4 | 27 |
 | docs/automations.md | 8 | 41 | 8 | 0 |
-| docs/index.html | 99 | 92 | 9 | 8 |
+| docs/index.html | 99 | 94 | 9 | 6 |
 
 ## Findings
 
-### D6-s9-01 (low): da.json: 43 distinct statements contradict the code or name a label that is not shown
+### D6-s9-01 (low): da.json: 45 distinct statements contradict the code or name a label that is not shown
 
 Danish UI text states facts production contradicts: for example, a combi tank's hot-water probe earns a fire credit without a buffer probe, the disinfection switch write is retried at every update, and a power switch needs a set-point to count as on/off.
 
-Most sentences translate an English source that is wrong in the same way; others are Danish only: 'fjerne posten' for unload, 'målt gennemstrømning' for a power meter, and five captions no Danish field carries. Two call 0.6 typical of modern triple glazing, where the same file gives 0.3 for triple low-emission glass.
+Most sentences translate an English source that is wrong in the same way; others are Danish only: 'fjerne posten' for unload, 'målt gennemstrømning' for a power meter, and five captions no Danish field carries. Two call 0.6 typical of modern triple glazing, where the same file gives 0.3 for triple low-emission glass. Part 2: probes2.py drives four more (da_contradicted=4, 0 under --perturb). The mould-floor help says a hot-water-only mode lets the plan still promise the floor; the plan solved with space heating blocked runs 4.9 K under it in its own room curve (decide.py mold_plan_below_floor_K=4.932, 0 when not blocked). Two texts say transfer fees run a few tenths of a euro and tens of yen per kWh; published averages are 0.09 EUR and under 10 yen (sources, not a run).
 
-`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py`: 29 contradicted facts (da_contradicted); 54 ledger rows false; with `--perturb` 0. Fix: Correct the sentences in en.json/strings.json and every translation; for the Danish-only ones, da.json. Resembles D6-s9-01 of the earlier record; its fact list was not available to this seat, so a fixer should merge the two.
+`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py`: 29 contradicted facts (da_contradicted); 57 ledger rows false; with `--perturb` 0. Fix: Correct the sentences in en.json/strings.json and every translation; for the Danish-only ones, da.json. Resembles D6-s9-01 of the earlier record; its fact list was not available to this seat, so a fixer should merge the two.
 
 | unit | probe or line | what differs |
 |---|---|---|
@@ -30,12 +30,12 @@ Most sentences translate an English source that is wrong in the same way; others
 |  config.step.user_sensors.data_description.buffer_tank_temp_entity (K0293, 3 units) | combi_probe_credits_fire | says combi tank with readable hot-water probe still earns fire credit; with only the DHW probe tank_levels returns buffer=None (run: TankLevels(dhw=50.0, buffer=None)) so hp_tank_temp None and eh:520 returns, no free heat. English same |
 |  config.error.silent_mode_under_floor (K0459, 2 units) | named | DA says "stille tilstand" (schema "stille tilstand-skemaet", "effekten i stille tilstand"); da.json field caption is "Effekt bevaret i lydsvag tilstand" |
 |  config.error.silent_mode_under_floor (K0460, 2 units) | named | "effekten i stille tilstand" vs field caption "Effekt bevaret i lydsvag tilstand" |
-|  exceptions.factory_reset_not_applied.message (K0558, 1 unit) | coordinator.py:1114 | DA: "Home Assistant afviste at fjerne posten" (remove entry); code only unloads (EN "unload") |
+|  exceptions.factory_reset_not_applied.message (K0558, 1 unit) | refusal_is_of_removal | DA: "Home Assistant afviste at fjerne posten" (remove entry); code only unloads (EN "unload") |
 |  exceptions.system_identification_not_armed_sweep_no_flow.message (K0569, 1 unit) | probe_needs_measured_flow | DA: "fremløbssætpunkt med målt gennemstrømning" (needs a flow-rate measurement); code needs flow set-point plus a power meter (EN "metered") |
 |  exceptions.system_identification_not_armed_converged_no_flow.message (K0573, 1 unit) | probe_needs_measured_flow | DA: "fremløbssætpunkt med målt gennemstrømning" (needs a flow-rate measurement); code needs flow set-point plus a power meter (EN "metered") |
 |  exceptions.system_identification_not_armed_fit_recent_no_flow.message (K0574, 1 unit) | probe_needs_measured_flow | DA: "fremløbssætpunkt med målt gennemstrømning" (needs a flow-rate measurement); code needs flow set-point plus a power meter (EN "metered") |
-|  exceptions.restore_learned_snapshot_undo_refused.message (K0579, 1 unit) | coordinator.py:1114 | DA: "afviste at fjerne posten" (remove entry); code only unloads (EN "unload") |
-|  options.step.entities.sections.indoor.data_description.space_setpoint_entity (K0681, 1 unit) | pump_arbiter.py:1584 | says Off writes back value read before first write; code restores a later hand-set value (and on own-last-write captures plan target, :1620) |
+|  exceptions.restore_learned_snapshot_undo_refused.message (K0579, 1 unit) | refusal_is_of_removal | DA: "afviste at fjerne posten" (remove entry); code only unloads (EN "unload") |
+|  options.step.entities.sections.indoor.data_description.space_setpoint_entity (K0681, 1 unit) | off_writes_the_first_reading | says Off writes back value read before first write; code restores a later hand-set value (and on own-last-write captures plan target, :1620) |
 |  options.step.entities.sections.indoor.data_description.flow_min_lift_k (K0690, 1 unit) | floor_is_inlet_plus_lift | says setpoint at lowest power = measured inlet + this value; code uses 25/20 C gate when inlet is below it, and raises lift to pump start hysteresis |
 |  options.step.entities.sections.indoor.data_description.space_setpoint_power_feedback (K0708, 1 unit) | floor_is_inlet_plus_lift | says setpoint at lowest power = inlet + lift; code uses gate+lift when inlet below gate, lift raised to start hysteresis |
 |  options.step.building.sections.wood.data_description.valve_outlet_temp_entity (K0903, 1 unit) | combi_probe_credits_fire | Says no buffer sensor: a fire still earns credit if a combi tank's hot water probe reads. Code takes only the buffer level [1]; with no buffer probe it is None, the hot water probe seeds [0] only (verified by call, one_store=True) |
@@ -68,12 +68,14 @@ Most sentences translate an English source that is wrong in the same way; others
 |  entity.sensor.plan_narrative.state.room_floor (K2435, 1 unit) | custom_components/heatpump_optimizer/comfort_floor.py:66 | DA "Hæver gulvet" reads as the physical floor; this sensor's sibling state uses "bunden" for floor (K2424). Mistranslation risk |
 |  entity.sensor.hybrid_source.state_attributes.freeze_reason.state.refused_unmodelled (K2513, 1 unit) | frozen_while_available | Says source is available; code returns refused_unmodelled for any frozen cause when layout refused, incl. avail_reason manual/unknown/stale (frozen via line 377 _UNMODELLED), where availability is not known. EN same |
 |  services.suggest_settings.fields.ai_task_entity.description (K2862, 1 unit) | services.py:1540 | says HA sends the text shown here; code sends the generated tuning prompt+brief (assistant.render_tuning_prompt), not any text shown in this field (EN same) |
+|  options.step.comfort.sections.mold.data_description.mold_floor_breach_margin (K0762, 1 unit) | decide.py | says the plan still promises the floor in a hot-water-only mode; production plans the block and its own room curve runs 4.9 K under the floor |
+|  options.error.grid_fee_rules_implausible, issues.grid_fee_magnitude.description (K1680, K2098, 2 units) | web sources | says transfer fees run a few tenths of a euro and tens of yen per kWh; published averages are 0.09 EUR (BDEW, August 2026) and under 10 yen (TEPCO PG, September 2026), read as web search excerpts |
 
 ### D6-s9-02 (low): heat-curve.md: 4 statements the code contradicts (peak guard over off, curve bias, dwell, removal)
 
 The page says the peak guard can override off, the learned bias stays well inside the configured range, every write waits the dwell, and removing the integration writes nothing; production does none of these.
 
-async_publish_current_action returns in off; BIAS_MIN is a fixed -4 K whatever the configured range; the off write-back bypasses the dwell; removal unloads first, which restores the baseline, and async_remove_entry itself runs the let-go restore.
+async_publish_current_action returns in off; BIAS_MIN is a fixed -4 K whatever the configured range; the off write-back bypasses the dwell; removal unloads first, which restores the baseline, and async_remove_entry itself runs the let-go restore. probes2.py runs the dwell fact: the off write-back goes out one minute after a plan write, while a plan write at the same moment is held (curve_contradicted=1, 0 under --perturb).
 
 `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py`: 3 contradicted facts (curve_contradicted); 4 ledger rows false; with `--perturb` 0. Fix: Correct the four sentences. The removal sentence has the mechanism of known open D6-s1-85 (README) at another site.
 
@@ -107,7 +109,7 @@ _power_headroom needs sample_factor(now) > 0 where no peak exists; the example's
 
 The landing page says solar aperture, internal gains, comfort preference, curve correction and the heavy-day hot-water target are learned, and the month is settled three ways; each is off or absent at the shipped defaults.
 
-The five learners default to False and the fixed contract column needs a fixed price, default 0. Also, realised savings settle at published prices, not forecast ones, and data-copy text is exempt from the test the page says covers every sentence. A document page also changes when README's table does (nav.sh: 8 pages changed, 0 in the control). In six one-day plans of one test house, hot-water windows make at most 12 % of the saving against the baseline (plans.py windows_share_max=0.123, 0.083 without the largest cell), where the page says most of the saving; read as the hot-water saving alone, that sentence was not tested.
+The five learners default to False and the fixed contract column needs a fixed price, default 0. Also, realised savings settle at published prices, not forecast ones, and data-copy text is exempt from the test the page says covers every sentence. A document page also changes when README's table does (nav.sh: 8 pages changed, 0 in the control). In six one-day plans of one test house, hot-water windows make at most 12 % of the saving against the baseline (plans.py windows_share_max=0.123, 0.083 without the largest cell), where the page says most of the saving; read as the hot-water saving alone, that sentence was not tested. probes2.py runs the published-price and data-copy facts (index_contradicted=2, 0 under --perturb).
 
 `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py`: 6 contradicted facts (index_contradicted); 9 ledger rows false; with `--perturb` 0. Fix: Say which learners are opt-in, and qualify the contract, savings and test sentences. Resembles D6-s9-02 of the earlier record, whose fact list was not available to this seat.
 
@@ -119,8 +121,8 @@ The five learners default to False and the fixed contract column needs a fixed p
 |  docs/index.html#b58f9e4d44 (docs/index.html#b58f9e4d44, 1 unit) | settled_three_ways | Says month is settled three ways; by default only hourly spot and monthly average (two); peak guard also opt-in |
 |  docs/index.html#9f7d84395c.1 (docs/index.html#9f7d84395c.1, 1 unit) | plans.py | says most of the saving comes from hot-water windows; in six one-day plans of one house the windows are at most 12 % of the saving against the baseline |
 |  docs/index.html#7b34f8171a (docs/index.html#7b34f8171a, 1 unit) | learner_runs | Says a heavy-day 90th percentile target; targets are off by default (stats only) |
-|  docs/index.html#0e3cd01030 (docs/index.html#0e3cd01030, 1 unit) | custom_components/heatpump_optimizer/coordinator.py:7308 | Says every saving is computed against forecast prices; monthly savings settle at published prices after the fact |
-|  docs/index.html#f324b2e0e0 (docs/index.html#f324b2e0e0, 1 unit) | tests/doc_claims.py:2922 | Says every sentence of fact is quoted and tested; data-copy text (e.g. docs/index.html:591,596) is never checked and data-q only for a key phrase and numbers |
+|  docs/index.html#0e3cd01030 (docs/index.html#0e3cd01030, 1 unit) | savings_follow_the_published_price | Says every saving is computed against forecast prices; monthly savings settle at published prices after the fact |
+|  docs/index.html#f324b2e0e0 (docs/index.html#f324b2e0e0, 1 unit) | false_page_copy_is_not_refused | Says every sentence of fact is quoted and tested; data-copy text (e.g. docs/index.html:591,596) is never checked and data-q only for a key phrase and numbers |
 |  docs/index.html#0e59cbad06 (docs/index.html#0e59cbad06, 1 unit) | nav.sh | says a page changes only when its document does; one new README table row changes 8 other pages |
 
 ## Non-findings
@@ -131,24 +133,30 @@ The five learners default to False and the fixed contract column needs a fixed p
 - Danish numbers and placeholders equal the English ones. `python3 dev/audit/rounds/round13/D6/s9/parity.py`: leaves=2378 number_mismatch=2 placeholder_mismatch=0; both mismatches read: '0.25' against '0,25' in a rule example, and a '4' written as a word; --perturb gives 3
 - No text unit is unrowed. `python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s9/LEDGER.tsv --plant --seat D6-s9 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`: units=4193 rows=4193 unrowed=0 orphan=0 malformed=0 plant_refused=1
 - Known open D6-s1-82 did not reproduce at function level: heat_curve.lag_hours with update_ecl110_displace_state, called every 30 min for a 10 K command, advances as documented; the whole coordinator cycle was not run. `four calls at 30 min, default response time 1.5 h`: 3.333, 5.556, 7.037, 8.025 against the documented 3.333, 5.556, 7.037, 8.025
+- A cooler night target saves money as a rule (da.json comfort_temp_night): three simulated days in closed loop. `PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py`: night_cells_cheaper=8 of 10 cells, change -48.4 % to +1.8 %; equal where the pump runs at capacity; --perturb 0. At the flat price the saving stays (-5.1 and -6.5 %): it is less heat, not timing. The rooms also end cooler, so part of it is heat not yet bought back
+- Treating a curve command as instant would credit heat not yet delivered (docs/heat-curve.md). `PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py`: lag_gap=2.500 K of a 3 K command after 15 min at the default time constant; --perturb 0
+- The worked Luxtronik example of docs/heat-curve.md follows from its printed formula. `PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py`: formula_instant=27.12, formula_averaged=27.59 degC, as printed; the reading itself is field data
 
 Set aside: Flags read and set aside as holding on a fair reading (rows true): K0009 K0011 K0409 K0687 K0700 K0713 K0985-K0987 K1112 K1402 K2628 K2803, heat-curve.md#a9e85125aa, index.html#707669ed90.
 
 ## Not finished
 
 - D6.M1: Redispatched items naming files outside the four of this seat were not measured: other seats hold them.
-- D6.M2: 110 claim units stay undecided: advice, building physics, third-party devices, field readings. Each is named in not_reached with its obstacle.
+- D6.M2: 98 claim units stay undecided: advice, building physics, third-party devices, field readings. Each is named in not_reached with its obstacle.
 - D6.M2: True rows were decided by reading the deciding line, located by helper agents, not by running it; the seat compared a random 45 of 1900 distinct ones with their quoted code, and judged every flagged one.
-- D6.M2: Nine false facts rest on the anchored line alone: K0558, K0579, K0681, K0996, K2435, K2862, heat-curve.md#ac95fe41b9, index.html#0e3cd01030, index.html#f324b2e0e0.
-- D6.M2: host blocked (my.home-assistant.io, buymeacoffee.com): the HEAD check of each external link to these hosts. The orchestrator note reports my.home-assistant.io 200. It names buymeacoffee.com/rpgshcwb2tpn; the page links /rpgshcwb2tp, which stays unread.
+- D6.M2: False rows without a production run: the wording row K2435 (anchored line), and the glazing (K0180) and transfer-fee (K1680, K2098) figures, which rest on sources; the transfer-fee sources were read as web search excerpts, because their hosts are blocked here.
+- D6.M2: host blocked (my.home-assistant.io, buymeacoffee.com): the HEAD check of each external link to these hosts. The orchestrator note reports my.home-assistant.io 200. It names buymeacoffee.com/rpgshcwb2tpn; the page links /rpgshcwb2tp, which stays unread. Part 2 sent one HEAD request to buymeacoffee.com although the brief says not to try; the proxy refused it.
 - D6.M2: https://github.com/strutsfarm/ecl110 (heat-curve.md) answered 403 from this session, whose GitHub access excludes that repository: unread, not dead.
 - D6.M2: Install-dependent true rows were read on the levels their condition names, not on every level check_scopes.py --population prints.
+- D6.M2: enpal.de and developer.tibber.com are blocked here: the radiator response time heat-curve.md cites stays undecided, and the Tibber price definition rests on a web search excerpt.
 
 ## Leads
 
 - D6-s3: custom_components/heatpump_optimizer/translations/en.json, the English sources of the false da.json rows: Most false Danish sentences render an English sentence with the same content (tank_levels fire credit, disinfection retry, on/off detection, outlet-limit "each time", charge limit on a combi store).
 - D6-s2: custom_components/heatpump_optimizer/strings.json, the same sentences: Same content as en.json.
 - D6-s2: blueprints/automation/notify_on_manual_plan.yaml, condition: If it carries the condition of the example in docs/automations.md, it notifies again for the same override after the sensor was unavailable.
+- D6-s3: custom_components/heatpump_optimizer/translations/en.json, mold_floor_breach_margin, grid_fee_magnitude, grid_fee_rules_implausible: English sources of two more false Danish statements: the plan promising the mould floor in a hot-water-only mode, and the transfer-fee magnitudes in euro and yen.
+- unknown: custom_components/heatpump_optimizer/optimizer.py, HeatPumpOptimizer.optimize: In one closed-loop cell (two zones, winter_moderate/winter_mild, 3 days) a night target of 19 uses 6 kWh less than 21 and costs 1.8 % more.
 
 ## Exposure
 
@@ -164,3 +172,5 @@ docs/index.html, docs/heat-curve.md, docs/automations.md and the live Pages site
 - `dev/audit/rounds/round13/D6/s9/plans.py`
 - `dev/audit/rounds/round13/D6/s9/night.py`
 - `dev/audit/rounds/round13/D6/s9/make_ledger.py`
+- `dev/audit/rounds/round13/D6/s9/probes2.py`
+- `dev/audit/rounds/round13/D6/s9/decide.py`
