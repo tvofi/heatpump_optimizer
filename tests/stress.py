@@ -941,8 +941,8 @@ class SolverWork:
         self.calls = 0
         self.simulate_steps = 0
         self.kernel_ms = 0.0
-        #: The hot-water step's part of ``kernel_ms``, judged apart (D9-s3-74).
-        self.dhw_kernel_ms = 0.0
+        #: The hot-water step's part of both, judged apart (D9-s3-74).
+        self.dhw_steps, self.dhw_kernel_ms = 0, 0.0
 
     def __enter__(self) -> "SolverWork":
         outer = self
@@ -992,6 +992,7 @@ class SolverWork:
             res = SolverWork._dhw_step_wrapped(*args, **kwargs)
             _ms = (time.process_time() - _t0) * 1000.0
             outer.kernel_ms += _ms
+            outer.dhw_steps += 1
             outer.dhw_kernel_ms += _ms
             return res
 
@@ -1302,7 +1303,7 @@ def build_case(
         # seams. A kernel that got slower per call moves no count and
         # leaves the plan bit-identical; only its own time moves.
         "solver_kernel_ms": work.kernel_ms,
-        "solver_dhw_kernel_ms": work.dhw_kernel_ms,
+        "solver_dhw": (work.dhw_steps, work.dhw_kernel_ms),
         "model": model,
         "params": params,
         "config": opt_cfg,
@@ -2065,6 +2066,19 @@ def work_over_verdict(
     return observed > recorded * factor
 
 
+def vouched_work(evals: int, base_evals: int, simulate: int | None, base_simulate: int | None) -> float:
+    """How much more a solve may cost for the work it was counted doing: the larger count ratio, never under 1.
+
+    A solve also costs what no count moves. One that drops evaluations is
+    cheaper and dearer per evaluation, so work saved lowers no allowance: the
+    baseline's own cost stays allowed.
+    """
+    ratio = evals / base_evals
+    if isinstance(base_simulate, int) and base_simulate > 0 and simulate is not None:
+        ratio = max(ratio, int(simulate) / base_simulate)
+    return max(1.0, ratio)
+
+
 def simulate_work_factor(table: dict, label: str, base_sim: int) -> float:
     """The simulate-channel factor for one scenario: its recorded allowance
     where one applies, else SCENARIO_WORK_FACTOR.
@@ -2092,17 +2106,22 @@ DHW_KERNEL_MIN_MS = 5.0
 
 
 def kernel_parts(
-    here_ms: float, base_ms: float, here_dhw_ms: float | None, base_dhw_ms: float | None
-) -> list[tuple[str, float, float]]:
-    """``(name, here, baseline)`` of each kernel judged on its own (D9-s3-74).
+    here_ms: float, base_ms: float, vouched: float,
+    here_dhw: tuple[int, float] | None, base_dhw: tuple[int | None, float | None],
+) -> list[tuple[str, float, float, float]]:
+    """``(name, here, baseline, vouched work)`` of each kernel judged on its own (D9-s3-74).
 
     The hot-water step is a small share of the kernel seconds, so twice its cost
-    never reaches SCENARIO_KERNEL_FACTOR in the sum. A baseline that does not
-    meter it apart is judged on the sum, as before.
+    never reaches SCENARIO_KERNEL_FACTOR in the sum; it is judged on its own
+    steps. ``*_dhw`` is ``(steps, ms)``. A baseline that does not meter it apart
+    is judged on the sum, as before.
     """
-    if here_dhw_ms is None or base_dhw_ms is None or base_dhw_ms < DHW_KERNEL_MIN_MS:
-        return [("kernel", here_ms, base_ms)]
-    parts = [("space kernel", here_ms - here_dhw_ms, base_ms - base_dhw_ms), ("hot-water kernel", here_dhw_ms, base_dhw_ms)]
+    base_steps, base_dhw_ms = base_dhw
+    if here_dhw is None or not base_steps or base_dhw_ms is None or base_dhw_ms < DHW_KERNEL_MIN_MS:
+        return [("kernel", here_ms, base_ms, vouched)]
+    steps, dhw_ms = here_dhw
+    parts = [("space kernel", here_ms - dhw_ms, base_ms - base_dhw_ms, vouched),
+             ("hot-water kernel", dhw_ms, base_dhw_ms, max(1.0, steps / base_steps))]
     return [part for part in parts if part[2] > 0.0]
 
 
@@ -2175,9 +2194,7 @@ def solve_cpu_ratios(
         got_ms = observed_ms.get(label, 0.0)
         if not isinstance(base_ms, (int, float)) or base_ms <= 0.0 or got_ms <= 0.0:
             continue
-        vouched = observed_evals[label] / entry["evals"]
-        if isinstance(entry.get("simulate"), int) and entry["simulate"] > 0:
-            vouched = max(vouched, observed_simulate[label] / entry["simulate"])
+        vouched = vouched_work(observed_evals[label], entry["evals"], observed_simulate[label], entry.get("simulate"))
         ratios[label] = got_ms / (float(base_ms) * vouched)
     return ratios
 
@@ -2438,7 +2455,7 @@ def cpu_scaler(factor: float = 2.0):
 def per_call_cost_rounds(
     probe: dict, rounds: int = KERNEL_ARM_ROUNDS, solve=None,
     seams: tuple[str, ...] = ("_batch_wrapped", "_step_wrapped"),
-    channel: str = "solver_kernel_ms",
+    channel=lambda run: float(run.get("solver_kernel_ms", 0.0)),
 ):
     """Solve ``probe`` plain, with every kernel seam call's CPU doubled, and
     plain again, ``rounds`` times interleaved; return the three arms' median
@@ -2463,7 +2480,7 @@ def per_call_cost_rounds(
     ``solve(kind)`` returns one run dict for ``kind`` in "base", "slow" and
     "null"; left None it is the real solve above. A stub is how the round
     and batch decisions are pinned without a clock. ``seams`` are the
-    SolverWork attributes doubled and ``channel`` the meter read.
+    SolverWork attributes doubled and ``channel`` reads the meter off a run.
     """
     saved = {seam: getattr(SolverWork, seam) for seam in seams}
     _cost_twice = cpu_scaler(2.0) if solve is None else None
@@ -2501,11 +2518,11 @@ def per_call_cost_rounds(
     for _ in range(rounds * KERNEL_ARM_BATCHES):
         if len(base_ms) >= rounds and len(base_ms) % rounds == 0 and not _in_doubt():
             break
-        base_ms.append(float(solve("base").get(channel, 0.0)))
+        base_ms.append(channel(solve("base")))
         slower = solve("slow")
-        slow_ms.append(float(slower.get(channel, 0.0)))
+        slow_ms.append(channel(slower))
         null = solve("null")
-        null_ms.append(float(null.get(channel, 0.0)))
+        null_ms.append(channel(null))
     return (float(np.median(base_ms)), float(np.median(slow_ms)),
             float(np.median(null_ms)), slower, null)
 
@@ -2839,7 +2856,7 @@ def solve_again(stress, run, quick=False):
     return {
         "result": result, "solve_cpu_ms": cpu_ms, "solver_evals": work.evaluations, "solver_calls": work.calls,
         "solver_simulate_steps": work.simulate_steps, "solver_kernel_ms": work.kernel_ms,
-        "solver_dhw_kernel_ms": getattr(work, "dhw_kernel_ms", None),
+        "solver_dhw": (work.dhw_steps, work.dhw_kernel_ms) if hasattr(work, "dhw_steps") else None,
     }
 
 
@@ -3012,8 +3029,8 @@ for combo in stress.sweep_combinations():
         "solve_cpu_ms": round(float(run.get("solve_cpu_ms") or 0.0), 3),
     }
     # The hot-water kernel apart, from a tree that meters it so (D9-s3-74).
-    if run.get("solver_dhw_kernel_ms") is not None:
-        rows[label]["dhw_kernel_ms"] = round(run["solver_dhw_kernel_ms"], 3)
+    if run.get("solver_dhw"):
+        rows[label]["dhw_steps"], rows[label]["dhw_kernel_ms"] = run["solver_dhw"]
     if wants_quick:
         again = solve_again(stress, run, quick=True)
         row = rows[label + QUICK] = {
@@ -3023,8 +3040,8 @@ for combo in stress.sweep_combinations():
             "kernel_ms": round(again["solver_kernel_ms"], 3),
             "solve_cpu_ms": round(again["solve_cpu_ms"], 3),
         }
-        if again["solver_dhw_kernel_ms"] is not None:
-            row["dhw_kernel_ms"] = round(again["solver_dhw_kernel_ms"], 3)
+        if again["solver_dhw"]:
+            row["dhw_steps"], row["dhw_kernel_ms"] = again["solver_dhw"]
 with open(out_path, "w") as fh:
     json.dump(rows, fh, indent=1, sort_keys=True)
 '''
@@ -3238,9 +3255,7 @@ def calls_drift(here: dict[str, dict], baseline: dict[str, dict]) -> dict[str, l
             out["replanned"].append(label)
             continue
         out["covered"].append(label)
-        vouched = h["evals"] / b["evals"]
-        if b["simulate"] > 0:
-            vouched = max(vouched, h["simulate"] / b["simulate"])
+        vouched = vouched_work(h["evals"], b["evals"], h["simulate"], b["simulate"])
         verdict = calls_over_verdict(h["calls"], b["calls"], vouched)
         if verdict:
             out["over"].append(f"{label}: {verdict}")
@@ -3469,7 +3484,7 @@ def work_drift_compare(
     baseline: dict[str, dict],
     doubt_over_factor: bool = False,
     table: dict | None = None,
-    observed_dhw_kernel: dict[str, float] | None = None,
+    observed_dhw: dict[str, tuple[int, float]] | None = None,
 ) -> WorkDrift:
     """Judge this tree's solver work against the baseline's, per scenario.
 
@@ -3561,6 +3576,16 @@ def work_drift_compare(
                 f"{sim_factor:.2f}x factor, on an unchanged "
                 f"plan (objective {_fmt_objective(objective)})"
             )
+        # The hot-water steps on their own, a few hundred among the many
+        # thousands above: their kernel is judged on them (kernel_parts).
+        base_wet = entry.get("dhw_steps")
+        got_wet = (observed_dhw or {}).get(label, (0, 0.0))[0]
+        if isinstance(base_wet, int) and base_wet > 0 and work_over_verdict(got_wet, base_wet):
+            verdict.sim_over.append(
+                f"{label} took {got_wet} hot-water steps against the baseline's {base_wet} = "
+                f"{got_wet / base_wet:.2f}x, over the {SCENARIO_WORK_FACTOR:.2f}x factor, on an "
+                f"unchanged plan (objective {_fmt_objective(objective)})"
+            )
         # The per-call-cost channel (round-5 D9-07). The counts above
         # vouch for the WORK this solve did; this judges what each unit
         # of that work cost in kernel CPU, against the baseline captured
@@ -3572,12 +3597,10 @@ def work_drift_compare(
         if (isinstance(base_kernel, (int, float))
                 and not isinstance(base_kernel, bool)
                 and base_kernel > 0.0):
-            vouched = got / base_evals
-            if isinstance(base_sim, int) and base_sim > 0:
-                vouched = max(vouched, int(got_sim) / base_sim)
             over, doubtful = [], False
-            for name, here_ms, base_ms in kernel_parts(
-                got_kernel, float(base_kernel), (observed_dhw_kernel or {}).get(label), entry.get("dhw_kernel_ms"),
+            for name, here_ms, base_ms, vouched in kernel_parts(
+                got_kernel, float(base_kernel), vouched_work(got, base_evals, got_sim, base_sim),
+                (observed_dhw or {}).get(label), (entry.get("dhw_steps"), entry.get("dhw_kernel_ms")),
             ):
                 if kernel_cost_over_verdict(here_ms, base_ms, vouched):
                     over.append(
@@ -3637,7 +3660,7 @@ def judge_work(
     rounds: int = KERNEL_DOUBT_ROUNDS,
     remeasure=None,
     table: dict | None = None,
-    observed_dhw_kernel: dict[str, float] | None = None,
+    observed_dhw: dict[str, tuple[int, float]] | None = None,
 ) -> tuple[WorkDrift, bool, str]:
     """work_drift_compare, with the kernel doubt band re-measured.
 
@@ -3660,7 +3683,7 @@ def judge_work(
     drift = work_drift_compare(
         observed_evals, observed_simulate, observed_objective,
         observed_kernel, baseline, doubt_over_factor=True, table=table,
-        observed_dhw_kernel=observed_dhw_kernel,
+        observed_dhw=observed_dhw,
     )
     doubt = list(drift.cost_doubt)
     if not doubt:
@@ -3686,12 +3709,12 @@ def judge_work(
                     here_ms[label].append(float(run.get("solver_kernel_ms", 0.0)))
                     if "dhw_kernel_ms" in rows[label]:
                         base_dhw[label].append(float(rows[label]["dhw_kernel_ms"]))
-                        here_dhw[label].append(float(run["solver_dhw_kernel_ms"]))
+                        here_dhw[label].append(float(run["solver_dhw"][1]))
         where = f"a worktree of {ref}"
     else:
         here_ms, base_ms = remeasure(doubt)
         where = "a stubbed re-measure"
-    kernel, dhw_kernel = dict(observed_kernel), dict(observed_dhw_kernel or {})
+    kernel, dhw = dict(observed_kernel), dict(observed_dhw or {})
     rebased = dict(baseline)
     for label in doubt:
         kernel[label] = float(np.median(here_ms[label]))
@@ -3699,11 +3722,11 @@ def judge_work(
             baseline[label], kernel_ms=float(np.median(base_ms[label]))
         )
         if base_dhw[label]:
-            dhw_kernel[label] = float(np.median(here_dhw[label]))
+            dhw[label] = (dhw[label][0], float(np.median(here_dhw[label])))
             rebased[label]["dhw_kernel_ms"] = float(np.median(base_dhw[label]))
     judged = work_drift_compare(
         observed_evals, observed_simulate, observed_objective, kernel, rebased,
-        table=table, observed_dhw_kernel=dhw_kernel,
+        table=table, observed_dhw=dhw,
     )
     return judged, True, (
         f"kernel doubt band: re-solved {len(doubt)} scenario(s) "
@@ -5712,11 +5735,11 @@ if __name__ == "__main__":
     _by_label = {c["label"]: {k: v for k, v in c.items() if k != "label"} for c in sweep_combinations()}
     _wet_label = "summer/1z/dhw"
     _wbase_ms, _wslow_ms, _wnull_ms, _wslow, _wnull = per_call_cost_rounds(
-        _by_label[_wet_label], seams=("_dhw_step_wrapped",), channel="solver_dhw_kernel_ms")
+        _by_label[_wet_label], seams=("_dhw_step_wrapped",), channel=lambda run: run["solver_dhw"][1])
     _wrow = {
         "evals": int(_wnull["solver_evals"]), "simulate": int(_wnull["solver_simulate_steps"]),
         "objective": float(_wnull["result"].objective_value),
-        "kernel_ms": float(_wnull["solver_kernel_ms"]), "dhw_kernel_ms": _wbase_ms,
+        "kernel_ms": float(_wnull["solver_kernel_ms"]), "dhw_kernel_ms": _wbase_ms, "dhw_steps": _wnull["solver_dhw"][0],
     }
 
     def _wet_rule(run, dhw_ms):
@@ -5725,7 +5748,7 @@ if __name__ == "__main__":
             {_wet_label: int(run["solver_evals"])}, {_wet_label: int(run["solver_simulate_steps"])},
             {_wet_label: float(run["result"].objective_value)},
             {_wet_label: _wrow["kernel_ms"] - _wbase_ms + (_wslow_ms if dhw_ms is None else dhw_ms)},
-            {_wet_label: _wrow}, observed_dhw_kernel=None if dhw_ms is None else {_wet_label: dhw_ms},
+            {_wet_label: _wrow}, observed_dhw=None if dhw_ms is None else {_wet_label: (run["solver_dhw"][0], dhw_ms)},
         ).cost_over
 
     R.check(
@@ -5735,6 +5758,29 @@ if __name__ == "__main__":
         and not _wet_rule(_wslow, None),
         f"{_wet_label}: {_wbase_ms:.1f} ms of hot-water kernel plain, {_wnull_ms:.1f} ms plain again, "
         f"{_wslow_ms:.1f} ms doubled, of {_wrow['kernel_ms']:.1f} ms in both kernels",
+    )
+
+    # A solver that does less is never slower for it. A tenth of the evaluations
+    # at half the CPU, as one start instead of several reads on a summer day,
+    # with the hot-water kernel untouched; and twice the hot-water steps, which
+    # the many thousand space steps beside them would hide.
+    _less = {"evals": 10, "simulate": 1000, "objective": 1.0, "kernel_ms": 30.0, "dhw_steps": 300, "dhw_kernel_ms": 20.0}
+    _more = {**_less, "evals": 100, "simulate": 10000, "kernel_ms": 60.0}
+
+    def _fired(here, base):
+        columns = [{"x": here[key]} for key in ("evals", "simulate", "objective", "kernel_ms")]
+        judged = work_drift_compare(*columns, {"x": base}, observed_dhw={"x": (here["dhw_steps"], here["dhw_kernel_ms"])})
+        return len(judged.sim_over), len(judged.cost_over)
+
+    R.check(
+        "a solver that drops evaluations and gets cheaper fires no cost verdict, and "
+        "twice the hot-water steps fire the work one",
+        solve_cpu_ratios({"x": 50.0}, {"x": 10}, {"x": 1000}, {"x": {**_more, "solve_cpu_ms": 100.0}}, ["x"]) == {"x": 0.5}
+        and _fired(_less, _more) == (0, 0)
+        and calls_over_verdict({"a.py": 500}, {"a.py": 1000}, vouched_work(10, 100, 1000, 10000)) is None
+        and _fired({**_more, "dhw_steps": 600, "dhw_kernel_ms": 40.0}, _more) == (1, 0),
+        f"less work {_fired(_less, _more)}, twice the hot-water steps "
+        f"{_fired({**_more, 'dhw_steps': 600, 'dhw_kernel_ms': 40.0}, _more)}",
     )
 
     # Twice the solve CPU on every scenario with a power tariff, then on one
@@ -5926,7 +5972,7 @@ if __name__ == "__main__":
     observed_evals: dict[str, int] = {}
     observed_simulate: dict[str, int] = {}
     observed_kernel: dict[str, float] = {}
-    observed_dhw_kernel: dict[str, float] = {}
+    observed_dhw: dict[str, tuple[int, float]] = {}
     observed_objective: dict[str, float] = {}
     observed_solve_cpu: dict[str, float] = {}
     if not record_mode and not budget_table:
@@ -5967,7 +6013,7 @@ if __name__ == "__main__":
             observed_evals[label + QUICK] = int(again["solver_evals"])
             observed_simulate[label + QUICK] = int(again["solver_simulate_steps"])
             observed_kernel[label + QUICK] = float(again["solver_kernel_ms"])
-            observed_dhw_kernel[label + QUICK] = float(again["solver_dhw_kernel_ms"])
+            observed_dhw[label + QUICK] = again["solver_dhw"]
             observed_objective[label + QUICK] = float(again["result"].objective_value)
             observed_solve_cpu[label + QUICK] = float(again["solve_cpu_ms"])
         if label in REUSED_BY_ECONOMICS:
@@ -5988,7 +6034,7 @@ if __name__ == "__main__":
         # that moves when neither count does, ``.get`` for the same
         # failing-first reason.
         observed_kernel[label] = float(run.get("solver_kernel_ms", 0.0))
-        observed_dhw_kernel[label] = float(run.get("solver_dhw_kernel_ms", 0.0))
+        observed_dhw[label] = run["solver_dhw"]
         # NaN when the solve failed, which same_basin() reads as "cannot
         # tell" rather than as agreement.
         observed_objective[label] = float(run["result"].objective_value)
@@ -6193,7 +6239,7 @@ if __name__ == "__main__":
             observed_evals, observed_simulate, observed_objective,
             observed_kernel, baseline_work, repository_root(),
             WORK_DRIFT_REF, combos_by_label, table=budget_table,
-            observed_dhw_kernel=observed_dhw_kernel,
+            observed_dhw=observed_dhw,
         )
         print(f"  {_doubt_note}")
         R.check(
@@ -6244,7 +6290,7 @@ if __name__ == "__main__":
             "and mean nothing",
         )
         _wet = [label for label, kinds in _kinds.items()
-                if "hot water" in kinds and observed_dhw_kernel[label] <= 0.0]
+                if "hot water" in kinds and min(observed_dhw[label]) <= 0]
         R.check(
             "the hot-water kernel was metered apart in every solve with hot water (D9-s3-74)",
             not _wet,
