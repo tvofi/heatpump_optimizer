@@ -1947,8 +1947,8 @@ logged-in user who is not an administrator fails with *Unauthorized* and
 changes nothing; a call with no user — an automation, a script — runs as
 before. The other eight are open to every user.
 
-The actions `export_tuning_brief` and `suggest_settings` no longer exist. Remove
-them from any automation or script that calls them.
+There is no `export_tuning_brief` or `suggest_settings` action: take either one out of
+any automation or script that calls it.
 
 The services are registered when the integration loads and stay registered
 while every entry is unloaded, so an automation that names one still validates.
