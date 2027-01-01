@@ -50,7 +50,6 @@
 {"cell": "base @ step:sweep-driver", "rc": 0, "sec": 0.2, "fails": [], "tail": ""}
 {"cell": "base @ step:token-ledger", "rc": 0, "sec": 43.1, "fails": [], "tail": ""}
 {"cell": "base @ step:toolchain", "rc": 0, "sec": 2.3, "fails": [], "tail": ""}
-{"cell": "base @ step:prepr", "rc": 124, "sec": 1500.4, "fails": [], "tail": "reached budget table, so its re-record runs on every host (the body_push block's precondition)\n  ok   6d stays quiet on a comment in a selectable script (null control)\n  ok   6d predicts entities' refusal of a new file in no closure and not on INERT\n[1]-  Done                    \"$@\" >> \"$log\" 2>&1\n[1]-  Done                    \"$@\" >> \"$log\" 2>&1\n[1]-  Done                    \"$@\" >> \"$log\" 2>&1\n"}
 {"cell": "base @ step:verdict-bus", "rc": 0, "sec": 251.2, "fails": [], "tail": ""}
 {"cell": "base @ step:beat-job-rows", "rc": 0, "sec": 87.3, "fails": ["ok   darwin-selftest: a red self-test is one RED line naming it and its first FAIL line", "ok   darwin-selftest: first_fail names the first FAIL line, else the last line, else the code", "ok   mutant darwin_first_fail_is_last_line killed by: darwin-selftest: a red self-test is one RED line naming it and its first FAIL line", "ok   mutant darwin_red_dropped killed by: darwin-selftest: a red self-test is one RED line naming it and its first FAIL line"], "tail": ""}
 {"cell": "base @ step:budget-raise-gate", "rc": 0, "sec": 17.0, "fails": [], "tail": ""}

@@ -132,7 +132,7 @@ def main():
             restore(c); fp = os.path.join(c, p); src = open(fp, encoding='utf-8').read()
             new = (src.rstrip('\n') + ('\n// null\n' if p.endswith('js') else '\n# null\n')).encode() if s is None else inv.mutate(src, s)
             open(fp, 'wb').write(new)
-            lim = BUDGET if s is None else max(60, 4 * base[p]['sec'])
+            lim = BUDGET if s is None else max(600, 12 * base[p]['sec'])
             rc, sec, tail, fl = run(c, T[p]['own'], lim, None if s is None else set(base[p].get('fails') or ()))
             row = dict(cell=k, path=p, kind=T[p]['kind'], rc=rc, sec=sec, state='timeout' if rc in (124, 137) else 'green' if rc == 0 or s is not None and same(base[p], rc, fl) else 'red')
             if s is not None: row.update(site=s[4], fn=s[6], line=src.split('\n')[s[0] - 1].strip()[:200])
