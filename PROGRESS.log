@@ -28,3 +28,4 @@
 1798832101 HB waits for done-gate
 1798833530 INIT r12-fix-r13-nzone-publish
 1798833877 HB alive
+1798833892 CKPT resumed from 51de7b4dc5db; merged main snapshot 4186dec64d34
