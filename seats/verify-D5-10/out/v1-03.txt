@@ -1,0 +1,14 @@
+   ran ('dev/programme/rosters/wave-r11-groups.json',) in 19 s
+   ran ('dev/programme/rosters/wave-r10-groups.json',) in 25 s
+   ran ('dev/programme/rosters/wave-r12-groups.json',) in 15 s
+   ran ('dev/programme/rosters/wave-r13-groups.json',) in 15 s
+   ran ('dev/programme/rosters/wave-r9-groups.json',) in 8 s
+   ran default in 148 s
+   dev/programme/rosters/wave-r10-groups.json 3 errors (not named by the default run)
+   dev/programme/rosters/wave-r11-groups.json 1 errors (not named by the default run)
+   dev/programme/rosters/wave-r12-groups.json 0 errors (not named by the default run)
+   dev/programme/rosters/wave-r13-groups.json 0 errors (not named by the default run)
+   dev/programme/rosters/wave-r9-groups.json 0 errors (not named by the default run)
+RESULT live_rosters=5 files
+RESULT default_run_names=0 files
+RESULT unlinted_errors=4 errors

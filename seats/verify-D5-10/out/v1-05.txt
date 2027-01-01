@@ -1,0 +1,9 @@
+RESULT recorded_rows=6 units
+RESULT contradicted_units=6 units
+RESULT kind_code=6 units
+  per file .claude/workflows/web-fix-wave.js 2
+  per file .claude/workflows/web-stamp.js 2
+  per file .claude/workflows/web-triage.js 2
+RESULT thread_factor=1.000
+RESULT load1=2.51
+RESULT swapins=0

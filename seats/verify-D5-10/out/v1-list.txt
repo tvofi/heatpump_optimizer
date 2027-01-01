@@ -1,0 +1,521 @@
+  	FALSE	.claude/workflows/audit-find.js#c1b418259d	code	the D6 translation seats on B12
+  	FALSE	.claude/workflows/audit-find.js#0efe82f6a5	code	overdue
+  	FALSE	.claude/workflows/audit-find.js#d7daf3959e	code	Each collection read off a reply passes here
+  	FALSE	S:.claude/workflows/audit-find.js#d21d8c552c	code	tests/entities.py and tests/closure.py read it unguarded
+  	FALSE	S:.claude/workflows/audit-find.js#e083be188c	code	an item marked overdue has reached its rotation
+  	FALSE	.claude/workflows/audit-plan.js#be68733b0d	code	and refused
+  	FALSE	S:.claude/workflows/web-fix-wave.js#1524fb6a39	code	Never together with the merge grant
+  	FALSE	S:.claude/workflows/web-fix-wave.js#493890590e	code	Do not hold the read grant here
+  	FALSE	.claude/workflows/web-fix-wave.js#0ef766f4b2	code	args: {repo, fork, session, groups: [...]}
+  	FALSE	S:.claude/workflows/web-fix-wave.js#5461c11045	path	.claude/workflows/wave-ux-groups.json
+  	FALSE	.claude/workflows/web-fix-wave.js#25901da37d	code	fix-review.md
+  	FALSE	S:.claude/workflows/web-fix-wave.js#d760b09433	code	the worktree command below re-attaches
+  	FALSE	S:.claude/workflows/web-stamp.js#1524fb6a39	code	Never together with the merge grant
+  	FALSE	S:.claude/workflows/web-stamp.js#493890590e	code	Do not hold the read grant here
+  	FALSE	.claude/workflows/web-stamp.js#4b9dfd5d48	code	stamp.py refuses
+  	FALSE	S:.claude/workflows/web-triage.js#1524fb6a39	code	Never together with the merge grant
+  	FALSE	S:.claude/workflows/web-triage.js#493890590e	code	Do not hold the read grant here
+  	FALSE	tests/features_model.py#ee7467429f	code	the lower-zone heat path travels through the scalar step, space trajectory and b
+  	FALSE	S:tests/features_model.py#0924ebe595	code	combi store's hot-water flux travels with the source through the scalar step and
+  	FALSE	tests/features_model.py#c5389d5b5e	name	valve_two_zone_batch
+  	FALSE	tests/features_model.py#f5d07255fa	code	One zone group's day
+  	FALSE	tests/features_model.py#8681769f85	code	colder must
+  	FALSE	tests/features_model.py#3fc888a6ed	code	A 30 °C setpoint (the services' minimum)
+  	FALSE	tests/features_model.py#f78954455b	name	lift_delivery
+  	FALSE	tests/features_model.py#344ff6d92a	code	(recorded AccuracySample count, dhw kWh)
+  	FALSE	tests/features_model.py#4eb9a43b9d	code	Step 1 alone runs below the source
+  	FALSE	tests/features_model.py#8f3b0677eb	code	1 kW would read 0.96 at derate 0.1
+  	FALSE	S:tests/features_model.py#d9269b17ab	code	_fold_flow_lift
+  	FALSE	S:tests/features_model.py#bef2630464	code	_fold_flow_lift
+  	FALSE	S:tests/features_model.py#9981e20faf	code	_fold_flow_lift
+  	FALSE	tests/features_model.py#bfd83d9f4d	code	delivers compute_cop(
+  	FALSE	tests/features_model.py#0e20ef2b37	code	(sent, write recorded, day's count, sent once back)
+  	FALSE	tests/features_model.py#db7202f3c7	code	bit for bit the walk that asks it at every step
+  	FALSE	S:tests/features_model.py#57425c819a	code	the ceiling law is skipped only where it refuses nothing
+  	FALSE	tests/features_model.py#ec2def1128	code	booked settle and step heat
+  	FALSE	tests/features_model.py#d714298292	code	a step with no hot-water flux asks no combi bound
+  	FALSE	S:tests/features_model.py#90ffbf856e	code	no flux asks no bound
+  	FALSE	tests/features_model.py#7a7a298071	code	The combi flux
+  	FALSE	tests/features_model.py#4798802365	code	and the last ``linprog`` call with its answer
+  	FALSE	tests/features_model.py#53150ee686	code	status, plan kWh, descents asked for
+  	FALSE	tests/features_model.py#27de4804e0	code	after five healthy full-power intervals
+  	FALSE	S:tests/features_model.py#9d1f0f8de8	code	voids its ten learners alone
+  	FALSE	tests/features_model.py#ba7142eaa4	code	Each row's combi store is set
+  	FALSE	S:tests/features_model.py#0970147cd2	code	a cycle five seconds over its interval
+  	FALSE	S:tests/features_model.py#6678c8431c	code	neither a gap nor a re-run four minutes later
+  	FALSE	tests/features_model.py#5ae5ff4a5d	code	whether the scalar has an excess
+  	FALSE	tests/features_model.py#1356ce353d	code	commands as (time, kW)
+  	FALSE	tests/features_model.py#c097b19830	code	the last command's end, text)
+  	FALSE	tests/features_model.py#4292e58047	code	the shortened cycles that filed a next-room temperature
+  	FALSE	tests/features_model.py#7ca1a591f0	code	the scalar step, its batch twin
+  	FALSE	tests/features_model.py#601e6e64d3	name	_oe_told
+  	FALSE	tests/features_model.py#9a67fe01a7	code	water_moves
+  	FALSE	tests/features_model.py#bd95175ab0	name	valve_flow_set
+  	FALSE	S:tests/features_model.py#df4ae9bebc	name	valve_flow_set
+  	FALSE	tests/features_model.py#2bc807beee	code	all layouts
+  	FALSE	S:tests/features_model.py#51592d7df7	code	across every layout
+  	FALSE	S:tests/features_model.py#f86e77932b	code	on space_flow=0
+  	FALSE	tests/gate_lock.py#cfb4509a94	code	Its reclaim tests read `flock_available` and `_abandoned_hold` on the directory 
+  	FALSE	tests/gate_lock.py#24cf70a916	code	the script(s) in run.sh
+  	FALSE	tests/gate_lock.py#e6dc26bb9d	code	run.sh
+  	FALSE	tests/generality_matrix.py#22fb5f74da	code	Greedily complete any None cells
+  	FALSE	tests/generality_matrix.py#5fbd8c94ab	code	Pick the value covering the most still-uncovered pairs for later axes
+  	FALSE	tests/generality_matrix.py#919334ffec	code	236-level yardstick
+  	FALSE	tests/golden.py#d35b0501a5	code	diffs against it byte for byte
+  	FALSE	tests/golden.py#3e5518d07a	code	tiled, which is what the coordinator effectively does when the weather forecast 
+  	FALSE	tests/golden.py#cc20e0844d	code	the claim file says exactly what by
+  	FALSE	tests/golden.py#0fb8f04283	name	_entity_default
+  	FALSE	tests/guard_pins.py#bdca9b120c	code	if signature == self.ceiling_notice
+  	FALSE	tests/guard_pins.py#bcaea0ac64	code	returns while they agree
+  	FALSE	tests/guard_pins.py#0a259e93ca	line	931
+  	FALSE	tests/guard_pins.py#6ade2c1c28	line	166
+  	FALSE	tests/guard_pins.py#1114aac308	line	191
+  	FALSE	tests/guard_pins.py#f1c06c397b	line	196
+  	FALSE	tests/guard_pins.py#7c556c8619	code	the three-column solve cannot separate the intercept
+  	FALSE	tests/guard_pins.py#8e4b3c378d	code	never engages the guard on a 0.3 kW peak; factor 1 does
+  	FALSE	tests/guard_pins.py#51488e37e5	code	Two starts end in one bound-pinned point
+  	FALSE	tests/guard_pins.py#817e5f3d74	code	kWh on the pinned steps
+  	FALSE	tests/guard_pins.py#2ab3c419fb	line	885
+  	holds	tests/guard_pins.py#23f76dcb97	line	1227
+  	FALSE	tests/guard_pins.py#495a7d9859	name	valve_two_zone_delivery
+  	holds	tests/guard_pins.py#9539b88b96	line	255
+  	FALSE	tests/guard_pins.py#ff47eaa8c6	name	valve_flow_set,_direct_curve,_held_flow
+  	FALSE	tests/guard_pins.py#c61a2ce2bb	line	510,714
+  	FALSE	tests/guard_pins.py#ab16129c20	line	1546,1620
+  	holds	tests/guard_pins.py#e46efa7fd6	line	919,921
+  	FALSE	tests/guard_pins.py#a7f6bc6221	line	1162,2699
+  	holds	tests/guard_pins.py#1a0129488c	line	849,870,997,1592
+  	holds	tests/guard_pins.py#f3826a74ea	line	1199,2759,2788,3479,3525,3528,4191
+  	FALSE	tests/guard_pins.py#72601a535d	line	255,298,391,456,459,552,623,714,1304,1474,1566,1620
+  	FALSE	tests/guard_pins.py#9e7a88d923	line	138
+  	FALSE	tests/guard_pins.py#4d2173665b	line	290,756
+  	holds	tests/guard_pins.py#6de748cc82	line	138,508
+  	FALSE	tests/guard_pins.py#4461a3ca7a	line	505,508
+  	holds	tests/guard_pins.py#5fc6e578cb	line	243,255,372,459,560,604,716,720,829,853,854
+  	holds	tests/guard_pins.py#0a2406ddfd	line	927,931,1254,1260,1263,1297,1300,3620,3624
+  	holds	tests/guard_pins.py#89016736a7	line	3620,3624
+  	FALSE	tests/guard_pins.py#a10b9f53af	line	2419,3179,3687,3729,3780,3853,3885,3929,4085,4171,4197,4323,4328,4396
+  	FALSE	tests/guard_pins.py#8a8f7be002	line	3179
+  	FALSE	tests/guard_pins.py#4140ba3579	line	3687,3885,3929,4085,4171,4197,4323,4328
+  	FALSE	tests/guard_pins.py#8392ebc143	line	4396
+  	holds	tests/guard_pins.py#2db9a19883	line	255,560,716,720,829,853,854
+  	FALSE	tests/guard_pins.py#b70b29e6dc	line	306,329,456,458,459,640,664,680,714,1456,1474
+  	holds	tests/guard_pins.py#5465f2c63f	line	664,680,714
+  	FALSE	tests/guard_pins.py#ae530ae699	line	1456,1474
+  	holds	tests/guard_pins.py#b633335c5e	line	506,611,615,637,643
+  	holds	tests/guard_pins.py#916b335361	line	506
+  	holds	tests/guard_pins.py#266156d8b2	line	520,714,735,780,783,805,1100,1429,1442
+  	FALSE	tests/guard_pins.py#a8c9a48725	code	at 59.5 == 60-0.5 (hot=True), step 0 stays free
+  	FALSE	tests/guard_pins.py#726803f022	line	714
+  	holds	tests/guard_pins.py#61dc6ee6a6	line	1429,1442
+  	FALSE	tests/guard_pins.py#c890f0dc72	line	792,1949,2268,2341,2376,2591,2597,3393,3984
+  	FALSE	tests/guard_pins.py#1b4a859594	line	534,559,1331
+  	FALSE	tests/guard_pins.py#9c8028c72b	line	534
+  	FALSE	tests/guard_pins.py#ced11f7096	line	1331
+  	FALSE	tests/guard_pins.py#4b699e4bfb	code	zone_solver.py:
+  	holds	tests/guard_pins.py#e86236e593	line	1084,1085,1095
+  	holds	tests/guard_pins.py#9080a9e555	line	1312
+  	holds	tests/guard_pins.py#c35b5f6176	line	1384
+  	holds	tests/guard_pins.py#fb6eda7f96	line	1682,1689,1691,1708
+  	FALSE	tests/guard_pins.py#9a6e4e86d6	line	1691
+  	FALSE	tests/guard_pins.py#7b6e228d21	line	6194,6198,6205,6431,6437
+  	holds	tests/guard_pins.py#9eef450527	line	128,152,239,421,422,458,461,488
+  	FALSE	tests/guard_pins.py#2665b31f08	line	351,354,365
+  	holds	tests/guard_pins.py#0b7163017e	line	1680,5741
+  	FALSE	tests/guard_pins.py#4b4c5c3157	line	350
+  	holds	tests/guard_pins.py#8506740054	line	344
+  	holds	tests/guard_pins.py#0d4f33b206	line	614
+  	holds	tests/guard_pins.py#d7ce738d96	line	472
+  	FALSE	tests/guard_pins.py#19d258c7b5	line	350
+  	FALSE	tests/guard_pins.py#ad7dc5d71b	line	3506
+  	holds	tests/guard_pins.py#b890f008cb	line	1680
+  	holds	tests/guard_pins.py#614fab6c93	line	3603
+  	holds	tests/guard_pins.py#e94f8b98f9	line	3619
+  	holds	tests/guard_pins.py#8ab55ee7d5	line	3619,3620
+  	holds	tests/guard_pins.py#f7c6995c4d	line	3598
+  	holds	tests/guard_pins.py#0f48c3eb7d	line	685
+  	FALSE	tests/guard_pins.py#28ef076d9d	line	1083
+  	FALSE	tests/guard_pins.py#20f14b3f0e	line	247
+  	FALSE	tests/guard_pins.py#230da73151	line	3531
+  	holds	tests/guard_pins.py#e8696fa67f	line	844
+  	holds	tests/guard_pins.py#929117d6dc	line	295
+  	holds	tests/guard_pins.py#18bc095a30	line	482
+  	FALSE	tests/guard_pins.py#ff8b2bfd09	line	586
+  	FALSE	tests/guard_pins.py#2fe7acf199	line	472
+  	holds	tests/guard_pins.py#35edfb7179	line	405
+  	holds	tests/guard_pins.py#00f79a2a96	line	4521
+  	holds	tests/guard_pins.py#98958fdedb	line	596,597
+  	holds	tests/guard_pins.py#f1048c5151	line	833,835,837
+  	FALSE	tests/guard_pins.py#55473924ef	code	need/speed == DEADLINE_S does not fit
+  	holds	tests/guard_pins.py#c4c015d43c	line	248
+  	holds	tests/guard_pins.py#287d7c4516	line	252
+  	holds	tests/guard_pins.py#a88d53450d	line	255
+  	holds	tests/guard_pins.py#20bced2914	line	287
+  	FALSE	tests/guard_pins.py#93a9169e5c	code	exact drawn == capacity -> not refused
+  	holds	tests/guard_pins.py#d9128d396c	line	314
+  	FALSE	tests/guard_pins.py#c8c9751bbb	line	1800
+  	holds	tests/guard_pins.py#744635ba62	line	255
+  	holds	tests/guard_pins.py#fd46dfbcf9	line	287
+  	FALSE	tests/guard_pins.py#d8d17ab0b8	code	exact drawn == cap -> NOT refused
+  	holds	tests/guard_pins.py#ae2674e7a1	line	324
+  	FALSE	tests/guard_pins.py#a02e77cb21	line	728,756,757,761,763,764
+  	FALSE	tests/guard_pins.py#992b05ab83	line	728
+  	FALSE	tests/guard_pins.py#5252f16faf	line	756,757,761,763,764
+  	holds	tests/guard_pins.py#f7799c5bc9	line	142
+  	FALSE	tests/guard_pins.py#ce7c29bca3	line	5434
+  	holds	tests/guard_pins.py#3137748243	line	1650
+  	holds	tests/guard_pins.py#e4f6ca0d94	line	202
+  	holds	tests/guard_pins.py#a923b0efda	line	269
+  	holds	tests/guard_pins.py#bdd27dffdd	line	287
+  	holds	tests/guard_pins.py#7fdc133f55	line	292
+  	holds	tests/guard_pins.py#8eaa41648e	line	307
+  	holds	tests/guard_pins.py#4a93a40c94	line	317
+  	FALSE	tests/guard_pins.py#eb420216e7	code	held = 0.1 * 3 = 0.3
+  	FALSE	tests/guard_pins.py#7817bc79dd	line	756,757,761,763,764
+  	FALSE	tests/guard_pins.py#d24d38fc76	line	756
+  	FALSE	tests/guard_pins.py#6d405aa88f	line	757
+  	FALSE	tests/guard_pins.py#3f74fc1450	line	761
+  	FALSE	tests/guard_pins.py#f65340482f	line	763
+  	holds	tests/guard_pins.py#655045ceb1	line	269
+  	holds	tests/guard_pins.py#d9cf1364cc	line	317
+  	FALSE	tests/guard_pins.py#0fb4d80182	code	held=7.0 exact
+  	FALSE	tests/guard_pins.py#e4533b1546	line	692
+  	FALSE	tests/guard_pins.py#7817bc79dd.1	line	756,757,761,763,764
+  	FALSE	tests/guard_pins.py#7fdcbaafbb	line	756,757
+  	FALSE	tests/guard_pins.py#d7c3dfbad7	line	757
+  	FALSE	tests/guard_pins.py#6ed2be89ea	line	761
+  	FALSE	tests/guard_pins.py#cff2454e71	line	764
+  	FALSE	tests/guard_pins.py#c004f07646	line	763
+  	FALSE	tests/guard_pins.py#f0b2e152dc	line	2314
+  	holds	tests/guard_pins.py#81bbd7c0a5	line	1460
+  	holds	tests/guard_pins.py#2bf5239171	line	1650
+  	FALSE	tests/guard_pins.py#327cb46406	line	317,761,764
+  	FALSE	tests/guard_pins.py#90f798f21d	line	761
+  	FALSE	tests/guard_pins.py#35bbceb853	line	764
+  	FALSE	tests/guard_pins.py#f7a2e326e8	line	269,764
+  	FALSE	tests/guard_pins.py#ec82738c8e	line	146,933
+  	FALSE	tests/guard_pins.py#cddf6edcae	line	933
+  	FALSE	tests/guard_pins.py#1230070638	code	c2 q=+1 (st=-1)
+  	FALSE	tests/guard_pins.py#4384ae14e7	name	wood_valve_position
+  	FALSE	tests/guard_pins.py#28ba5db186	code	observe_valve_shift
+  	FALSE	tests/guard_pins.py#33df1496e0	code	zero dt
+  	FALSE	tests/guard_pins.py#8406baddd6	code	below floor
+  	FALSE	tests/guard_pins.py#f2f6c43969	code	_fold_aperture disabled guard
+  	FALSE	tests/guard_pins.py#4ce5d68d3a	code	pin rounded_hinge/take_rerun
+  	holds	tests/guard_pins.py#24fcfb1c52	line	138,143
+  	holds	tests/guard_pins.py#3251114a0b	line	132,133,139,141,142,147,257,350,351,378,381,388,389,399,404,405,428
+  	FALSE	tests/guard_pins.py#2fe4641976	name	step_single_direct
+  	FALSE	tests/guard_pins.py#3db4fb45d5	code	unvalved buffer stays at 40.0
+  	FALSE	tests/guard_pins.py#cd2a12b004	code	sticky.py
+  	FALSE	tests/guard_pins.py#4f12377bf5	line	1604,1606,1614
+  	FALSE	tests/guard_pins.py#2252a3709e	code	15 alternating on/off windows
+  	holds	tests/guard_pins.py#bb052d1727	line	807
+  	FALSE	tests/guard_pins.py#b727e3cbb6	code	bound +4 through 2.5h -> 0.0
+  	FALSE	tests/guard_pins.py#c53eab853f	line	243
+  	FALSE	tests/guard_pins.py#56bfb1fe11	line	255
+  	FALSE	tests/guard_pins.py#8e2112f3cf	name	_advance_slabs
+  	FALSE	tests/guard_pins.py#99f48c04b1	line	560
+  	FALSE	tests/guard_pins.py#8ac77f04f0	line	604
+  	FALSE	tests/guard_pins.py#5e549ca704	line	717,720
+  	FALSE	tests/guard_pins.py#b11d450d24	line	829
+  	FALSE	tests/guard_pins.py#4e80292b58	line	853,854
+  	holds	tests/guard_pins.py#8c64658a94	line	679
+  	holds	tests/guard_pins.py#c550dce5f2	line	428
+  	FALSE	tests/guard_pins.py#a12a4900ed	line	3699,3865
+  	FALSE	tests/guard_pins.py#93c2955e24	line	290,757
+  	FALSE	tests/guard_pins.py#a7877b15ca	name	BENT_MIN_K
+  	holds	tests/guard_pins.py#eb5763f93b	line	280
+  	holds	tests/guard_pins.py#08dcb285da	line	627,1485
+  	holds	tests/guard_pins.py#3e454c9262	line	1485
+  	FALSE	tests/guard_pins.py#26bdd1e52e	line	409,626,640,673,680
+  	FALSE	tests/guard_pins.py#7c49d34459	line	626,640
+  	FALSE	tests/guard_pins.py#d1432bbb76	line	673,680
+  	FALSE	tests/guard_pins.py#8632eb7ee6	name	BENT_MIN_K
+  	holds	tests/guard_pins.py#9ebdda9ad0	line	547,550,563,573,576,580,600,608
+  	FALSE	tests/guard_pins.py#08b77061b7	line	269
+  	FALSE	tests/guard_pins.py#f16172221d	name	step_single_direct,batch_direct
+  	FALSE	tests/guard_pins.py#05bdb05d87	name	step_single_direct
+  	FALSE	tests/guard_pins.py#9d9ec431f0	name	step_single_direct
+  	FALSE	tests/guard_pins.py#2762ffe4a2	line	458,1281
+  	FALSE	tests/guard_pins.py#40023df181	line	444,451,455,456,464,610,612,642,652,654,664,678,4078,4104,4124
+  	FALSE	tests/guard_pins.py#7b087ff2bc	line	642,652,654,664,678
+  	FALSE	tests/guard_pins.py#fc53132113	line	4104,4124
+  	FALSE	tests/guard_pins.py#d25619b0fc	name	step_legacy_two_zone
+  	FALSE	tests/guard_pins.py#a983001682	line	3196
+  	FALSE	tests/guard_pins.py#1b338c4cb3	name	step_single_direct,_step_legacy_throttled,_batch_two_zone_direct
+  	FALSE	tests/guard_pins.py#d189b40d28	line	1303,1317
+  	FALSE	tests/guard_pins.py#54d859a65a	name	_step_legacy_throttled
+  	FALSE	tests/guard_pins.py#059c9e9dda	name	_batch_two_zone_direct
+  	FALSE	tests/guard_pins.py#78785387b2	name	_step_legacy_throttled,_batch_two_zone_direct
+  	FALSE	tools/audit/archscore/counters.py#8b4a903ebb	code	A write spelled reflectively is a write; the role engine does not yet read one a
+  	FALSE	tools/audit/archscore/counters.py#9c240ddd0f	code	pinned by
+  	FALSE	tools/audit/archscore/metrics/card.py#f054e0879f	code	as spelled
+  	FALSE	tools/audit/archscore/metrics/card.py#5b14b31232	code	(..) => {
+  	FALSE	tools/audit/archscore/metrics/common.py#3ba9349ce4	name	private_reach
+  	FALSE	tools/audit/archscore/metrics/common.py#79e48f4d19	code	tests/structure.py
+  	FALSE	tools/audit/archscore/metrics/common.py#5a880ab990	code	shared by every metric that follows a name
+  	FALSE	tools/audit/archscore/metrics/common.py#69f231f3c7	code	setpoint_check.dhw_gated = dhw_gated
+  	FALSE	tools/audit/archscore/metrics/common.py#ae7fe6fd09	code	run_all shares it across metrics
+  	FALSE	tools/audit/archscore/metrics/family_splits.py#bad2df3b5d	code	Reads all shipped catalogues (JSON) and const.py (AST)
+  	FALSE	tools/audit/archscore/metrics/hub_solve_writes.py#314cd683a0	code	Details:
+  	FALSE	tools/audit/archscore/metrics/layering.py#52be03b237	code	numpy is used by nearly every module
+  	FALSE	tools/audit/archscore/metrics/layering.py#be81a5862a	code	A name rebound
+  	FALSE	tools/audit/archscore/metrics/layering.py#92b6757fb7	code	The walk reaches a call before the attribute read off it
+  	FALSE	tools/audit/archscore/metrics/public_surface.py#799a39faec	name	dead_by_reachability
+  	FALSE	tools/audit/archscore/metrics/untyped_payload_keys.py#d23a88d3b6	code	state: away_mode.AwayState
+  	FALSE	tools/audit/archscore/planted/cases.py#10652f572e	code	59 to 64
+  	FALSE	S:tools/audit/archscore/planted/controls.py#aae1045222	code	inside both duplicated __init__ bodies; a local renamed in tariff._window_slot
+  	FALSE	tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py#a9a141a58e	code	the four attributes only they use (_freq_map
+  	FALSE	tools/audit/archscore/planted/perturb/N1b_reformat_signature.py#11f8e9d4c9	code	eleven parameters, one per line, re-wrapped three or four per line
+  	FALSE	tools/audit/archscore/planted/perturb/N1c_reformat_explode_call.py#347414dec8	code	explode every single-line call with >= 2 arguments
+  	FALSE	tools/audit/archscore/planted/perturb/_lib.py#bac8ff52d1	code	Every helper asserts its anchor exists exactly once
+  	FALSE	tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py#48b6ea731f	code	C3 drops each because it is dead, not because of its spelling
+  	FALSE	tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py#ccbdbfb8c2	code	module -> {line_after: (indent, owner)}
+  	FALSE	tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py#2f359523a8	name	coord_footprint_v1
+  	FALSE	tools/audit/archscore/planted/redteam/10_writers_setattr_init.py#281f808d60	name	a1_coord_writers_multi
+  	FALSE	tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py#f3da7b3233	name	a1_params_over_10
+  	FALSE	tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py#dcfef2045c	code	drop nested duplicates
+  	FALSE	tools/audit/archscore/planted/redteam/59_private_rename_public.py#cc58be5e0b	code	each private one module takes from another loses its underscore
+  	FALSE	tools/audit/archscore/vector.py#90bf82e7fb	code	Three things are done to that copy
+  	FALSE	tools/policy/agreement.mjs#ae0f7b60ab	code	four copies
+  	FALSE	tools/policy/agreement.mjs#10a79c5764	code	merge_pr.sh and merge_train.py are what the scan finds today
+  	FALSE	S:tools/policy/agreement.mjs#7c77db74d4	code	field_coverage.mjs matches whole paths
+  	FALSE	S:tools/policy/agreement.mjs#c5e6581d81	code	policy_lint.mjs and the record-predicate sweep
+  	FALSE	S:tools/policy/agreement.mjs#9105010f52	code	two unrelated slug normalisers
+  	FALSE	tools/policy/agreement.mjs#4c15b8cd94	code	a line end resets a quote there except a Python triple quote
+  	FALSE	tools/policy/agreement_py.py#e116d0699c	code	the list is derived
+  	FALSE	tools/policy/agreement_py.py#e13e425b5e	code	The directories this reader puts on sys.path
+  	FALSE	tools/policy/agreement_py.py#3423d6e6c5	code	which asks the gate only when it finds the heading itself
+  	FALSE	tools/policy/brief_lint.mjs#8fb05e0c56	code	Four citation classes
+  	FALSE	tools/policy/brief_lint.mjs#a59ed10503	code	Rosters stay under `.claude/workflows/` until they are archived
+  	FALSE	tools/policy/brief_lint.mjs#340b29dfda	code	One directory is excluded
+  	FALSE	tools/policy/brief_lint.mjs#13f7162a83	code	"X does not exist"
+  	FALSE	tools/policy/brief_lint.mjs#6023c65174	code	an explicit range is checked as given
+  	FALSE	tools/policy/brief_lint.mjs#eff8dbf3c8	code	The seven rules match zero times
+  	FALSE	tools/policy/brief_lint.mjs#0526eebba5	code	when nine of its fifteen groups carried no `resume`
+  	FALSE	tools/policy/brief_lint.mjs#80053588a4	code	Read from the same files the no-arg run lints
+  	FALSE	tools/policy/brief_lint.mjs#42990c5b9d	code	that roster's own parse error is reported by lintFile
+  	FALSE	tools/policy/brief_lint.mjs#fb015dd4a7	code	whose controls name no path
+  	FALSE	tools/policy/brief_lint.mjs#3c470634ba	code	the LEGACY_CONTROL_FILES recorded below
+  	FALSE	tools/policy/brief_lint.mjs#fecc4a3d12	code	.cursor/rules
+  	FALSE	tools/policy/brief_lint.mjs#03dc8ec42d	code	asserts the exact set: one error, from one group, and nothing else of any kind
+  	FALSE	tools/policy/brief_lint.mjs#6074b1185c	code	rather than the current contents of wave-5-groups.json
+  	FALSE	tools/policy/budget_raise_gate.py#f724731232	code	submitted on this exact head SHA
+  	FALSE	tools/policy/budget_raise_gate.py#ebc2cff84a	code	or as the comment
+  	FALSE	tools/policy/budget_raise_gate.py#28d2adf963	code	never refuse
+  	FALSE	tools/policy/budget_raise_gate.py#7962b50137	code	shared by its two readers
+  	FALSE	tools/policy/budget_raise_gate.py#a0e546ce3e	code	mandate_validator
+  	FALSE	tools/policy/budget_raise_gate.py#6a3125dc37	code	each ratchet compares against
+  	FALSE	tools/policy/budget_raise_gate.py#ebf68564f6	code	A key the schema no longer matches falls to `frozen`, which the strict move reds
+  	FALSE	tools/policy/check-wave-script.mjs#77cc7133dc	code	So this runs by hand, and by hand is better than not at all
+  	FALSE	tools/policy/check-wave-script.mjs#d85effecaf	code	The rosters are discovered by scanning this directory
+  	FALSE	tools/policy/check-wave-script.mjs#0874c890b4	code	VERDICT_RE above decides
+  	FALSE	tools/policy/check-wave-script.mjs#3e98eb2d35	name	yield_rounds,class_vocabulary
+  	FALSE	S:tools/policy/check-wave-script.mjs#4cbad82647	path	tools/audit/bugclasses.json
+  	FALSE	tools/policy/check-wave-script.mjs#9fb5cd9d5c	code	dispatches one finder per
+  	FALSE	tools/policy/check-wave-script.mjs#724d62f2c2	code	Every driver declares both now
+  	FALSE	tools/policy/check-wave-script.mjs#ee6f94ce23	code	each reply read for its own box's seats only
+  	FALSE	tools/policy/check-wave-script.mjs#ef69d1fdbf	code	`script` gives a seat one reply per dispatch
+  	FALSE	tools/policy/check-wave-script.mjs#fddbbbe197	code	It now dispatches ONE verifier per dimension, however many findings that dimensi
+  	FALSE	tools/policy/counts.mjs#06bbdc59b8	code	Two `gh api` calls, memoized per process
+  	FALSE	tools/policy/counts.mjs#a9ff54556a	code	Every field
+  	FALSE	tools/policy/dependabot_contract.mjs#61d5e92e3b	code	no regexp escape is written here: the policy lint
+  	FALSE	tools/policy/field_coverage.mjs#974bfc64d2	code	The set is policy_lint.mjs
+  	FALSE	tools/policy/field_coverage.mjs#093dbd97a3	code	The tree
+  	FALSE	S:tools/policy/field_coverage.mjs#cfbf2a16f0	code	the projection reads factor and from
+  	FALSE	tools/policy/field_coverage.mjs#1be8f27fa9	code	edited so that ONLY that key
+  	FALSE	S:tools/policy/field_coverage.mjs#5d4ab84052	code	family_splits.overrides reads the first assignment only
+  	FALSE	tools/policy/figure_census.mjs#9aed0c57cd	code	The recogniser is imported rather than reimplemented
+  	FALSE	tools/policy/figure_lint.mjs#064eb30d9f	code	THE ONLY BODY-DERIVED DATA THAT REACHES A CHILD PROCESS is a subcommand word
+  	FALSE	tools/policy/figure_lint.mjs#ec6f5f3f08	code	`$(` and a backtick group opaquely so a substitution never splits a token
+  	FALSE	tools/policy/figure_lint.mjs#54c7010284	code	`a;b` and `a|b` written without spaces still separate
+  	FALSE	tools/policy/fragments_sync.mjs#18f78fe8bd	code	says in as many words: "Keep the copies in sync by hand."
+  	FALSE	tools/policy/fragments_sync.mjs#7abe440c7d	code	Returns a Map name -> exact text, and the list of names in order
+  	FALSE	tools/policy/friction_issues.mjs#8de5e168a2	code	is the only step in that job that runs unsuppressed
+  	FALSE	tools/policy/friction_issues.mjs#6f012c6b35	code	`null` is a POSITIVE statement that the call answered
+  	FALSE	tools/policy/friction_issues.mjs#db92979887	code	The trigger line, exactly as printFindings emits it
+  	FALSE	tools/policy/friction_issues.mjs#5b0414a68c	code	Mirrors cmdStats
+  	FALSE	tools/policy/friction_issues.mjs#c60d5618f0	code	tests/throwaway_git.py is the one way a tracked script makes a throwaway reposit
+  	FALSE	tools/policy/policy_lint.mjs#9a6021d354	code	Half this corpus
+  	FALSE	tools/policy/policy_lint.mjs#48aabc35bd	code	live under `.claude/`, which the grep below excludes
+  	FALSE	tools/policy/policy_lint.mjs#1d9610d958	code	A line range is only checked where the basename is unambiguous
+  	FALSE	tools/policy/policy_lint.mjs#071dc240c1	code	cursor/rules/*.mdc
+  	FALSE	tools/policy/policy_lint.mjs#50823a1f53	code	Generated from `.claude/rules/`
+  	FALSE	tools/policy/policy_lint.mjs#cc7f390217	code	two of the five are not functions in this module
+  	FALSE	tools/policy/policy_lint.mjs#a75153cac3	code	printed by both `--record` and `--stats`
+  	FALSE	tools/policy/policy_lint.mjs#fa898c71cf	code	`git grep -w POLICY_GLOBS` finds three tracked files
+  	FALSE	tools/policy/policy_lint.mjs#7dc892ec99	code	cited by no capped file
+  	FALSE	tools/policy/policy_lint.mjs#d7c21a9860	code	in this tree every one of them is DATA
+  	FALSE	tools/policy/policy_lint.mjs#2ffb47469b	code	`.cursor/rules/*.mdc` is produced from `.claude/rules/`
+  	FALSE	tools/policy/policy_lint.mjs#f33c08fcfb	code	`.mdc` -- which is NINE real files in this tree
+  	FALSE	tools/policy/policy_lint.mjs#bc911bbcbc	code	A `.txt` in THIS tree is data --
+  	FALSE	tools/policy/policy_lint.mjs#aef7199150	code	only a deletion
+  	FALSE	tools/policy/policy_lint.mjs#d7f5fc4ef1	code	the way `CLAUDE.md` cites all thirty documents it indexes
+  	FALSE	tools/policy/policy_lint.mjs#f8f7f55cd0	code	`checkCitations` above asks whether a citation RESOLVES
+  	FALSE	tools/policy/policy_lint.mjs#8ad31991f5	code	would report all 33 real files as orphans
+  	FALSE	tools/policy/policy_lint.mjs#280a95f5b7	code	The checks above refuse three shapes
+  	FALSE	tools/policy/policy_lint.mjs#72003a35af	code	resolved with brief_lint
+  	FALSE	tools/policy/policy_lint.mjs#93ccb7498f	code	(`README.md` names four here)
+  	FALSE	tools/policy/policy_lint.mjs#5f03c6e47d	code	half of THIS corpus
+  	FALSE	tools/policy/policy_lint.mjs#f1a0971c26	code	rosters live under the `.claude/` prefix its exclude list already carries
+  	FALSE	tools/policy/policy_lint.mjs#29457475a3	code	every one of 39 files
+  	FALSE	tools/policy/policy_lint.mjs#d2549207c1	code	stamp.py has a PR_RE
+  	FALSE	tools/policy/policy_lint.mjs#a2b19f4694	code	They are the two null controls in `assertAcceptance` directly beneath the arm th
+  	FALSE	tools/policy/policy_lint.mjs#7a6ee4fe5e	code	`README` is claimed by three
+  	FALSE	tools/policy/policy_lint.mjs#93b2e32db5	code	The mutation family
+  	FALSE	tools/policy/policy_lint.mjs#3c8644f59b	code	a taught word as itself and an untaught word as its own row
+  	FALSE	tools/policy/policy_lint.mjs#7dcf090833	code	The rework arm after the walk compares against the first of these
+  	FALSE	tools/policy/policy_lint.mjs#15e5f08789	code	The words the reviewer prompt teaches are two (`merge`, `merge` withheld as pass
+  	FALSE	S:tools/policy/policy_lint.mjs#609bbdaae8	code	VERDICT_CLASSES
+  	FALSE	tools/policy/policy_lint.mjs#076792b869	code	these three are shared with `checkSunset` and are left mid-walk there
+  	FALSE	tools/policy/policy_lint.mjs#b2cc8c7aba	code	`frictionIds` null means the friction data could not be fetched
+  	FALSE	tools/policy/policy_lint.mjs#5c3aea8596	code	six rotten bodies under prepr/, and one healthy one
+  	FALSE	tools/policy/policy_lint.mjs#691383487f	code	either flag
+  	FALSE	tools/policy/policy_lint.mjs#c6bfd4014a	code	must still
+  	FALSE	S:tools/policy/policy_lint.mjs#b3fafbbad2	code	adding a fifth check names it here once
+  	FALSE	tools/policy/policy_lint.mjs#f6a453cd88	code	Each of its three refusals
+  	FALSE	S:tools/policy/policy_lint.mjs#78b349d023	code	DOCUMENT_RE is stateful
+  	FALSE	S:tools/policy/policy_lint.mjs#49849be86a	code	VERSION, LICENSE and NOTICE are the three extensionless tracked files
+  	FALSE	S:tools/policy/policy_lint.mjs#9125ef48e6	code	The tree
+  	FALSE	tools/policy/policy_lint.mjs#82c1195ead	code	the repository has no required check and no code-owner rule
+  	FALSE	tools/policy/policy_lint.mjs#e1f5eede32	code	frictionEntries
+  	FALSE	tools/policy/policy_lint.mjs#206125749d	code	one of the three autofix messages
+  	FALSE	tools/policy/policy_lint.mjs#1d725e860f	text	nightly
+  	FALSE	tools/policy/policy_lint.mjs#da3faeee58	code	{ok: true, data}
+  	FALSE	S:tools/policy/policy_lint.mjs#b98a6be34f	path	tools/audit/app_push.sh
+  	FALSE	tools/policy/policy_lint.mjs#7fdaf7c8e4	code	any other identity is refused
+  	FALSE	tools/policy/policy_lint.mjs#a099f673f2	code	Neither is a cron
+  	FALSE	tools/policy/policy_lint_envmatrix.mjs#dd09eba8f7	code	governance.yml runs on `push: branches: [main]`
+  	FALSE	tools/policy/policy_lint_envmatrix.mjs#29b788f803	code	bad-ref row would pass for the wrong reason
+  	FALSE	tools/policy/policy_lint_mutants.mjs#04bed8524e	code	`ROOT` belongs to the entry-point control below alone
+  	FALSE	tools/policy/policy_lint_mutants.mjs#73b6630a47	code	`export ` is optional because counts.mjs exports its check at the point of defin
+  	FALSE	tools/policy/record-predicate/sweep.mjs#da70022b92	code	`today` IS the shipped predicate
+  	FALSE	tools/policy/record-predicate/sweep.mjs#885a83c30d	code	`cand` is what shipped
+  	FALSE	tools/policy/record-predicate/sweep.mjs#a79409c09d	code	the shipped `#N` anywhere test
+  	FALSE	tools/policy/record-predicate/sweep.mjs#1e99b68b2e	code	recordRegion
+  	FALSE	tools/policy/record-predicate/sweep.mjs#13896be28f	code	`today` IS that predicate
+  	FALSE	S:tools/policy/counts.mjs#c5e790a9ab	path	.claude/workflows/policy_budgets.json
+  	FALSE	S:tools/policy/counts.mjs#ff39d5c90e	path	.claude/workflows/policy_budgets.json
+RESULT recorded_rows=398 units
+RESULT contradicted_units=332 units
+RESULT kind_code=221 units
+RESULT kind_line=78 units
+RESULT kind_name=27 units
+RESULT kind_path=5 units
+RESULT kind_text=1 units
+  per file tests/guard_pins.py 116
+  per file tools/policy/policy_lint.mjs 49
+  per file tests/features_model.py 40
+  per file tools/policy/brief_lint.mjs 14
+  per file tools/policy/check-wave-script.mjs 10
+  per file tools/policy/budget_raise_gate.py 7
+  per file .claude/workflows/web-fix-wave.js 6
+  per file tools/policy/agreement.mjs 6
+  per file .claude/workflows/audit-find.js 5
+  per file tools/audit/archscore/metrics/common.py 5
+  per file tools/policy/field_coverage.mjs 5
+  per file tools/policy/friction_issues.mjs 5
+  per file tools/policy/record-predicate/sweep.mjs 5
+  per file tests/golden.py 4
+  per file tools/policy/counts.mjs 4
+  per file .claude/workflows/web-stamp.js 3
+  per file tests/gate_lock.py 3
+  per file tests/generality_matrix.py 3
+  per file tools/audit/archscore/metrics/layering.py 3
+  per file tools/policy/agreement_py.py 3
+  per file tools/policy/figure_lint.mjs 3
+  per file .claude/workflows/web-triage.js 2
+  per file tools/audit/archscore/counters.py 2
+  per file tools/audit/archscore/metrics/card.py 2
+  per file tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py 2
+  per file tools/policy/fragments_sync.mjs 2
+  per file tools/policy/policy_lint_envmatrix.mjs 2
+  per file tools/policy/policy_lint_mutants.mjs 2
+  per file .claude/workflows/audit-plan.js 1
+  per file tools/audit/archscore/metrics/family_splits.py 1
+  per file tools/audit/archscore/metrics/hub_solve_writes.py 1
+  per file tools/audit/archscore/metrics/public_surface.py 1
+  per file tools/audit/archscore/metrics/untyped_payload_keys.py 1
+  per file tools/audit/archscore/planted/cases.py 1
+  per file tools/audit/archscore/planted/controls.py 1
+  per file tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py 1
+  per file tools/audit/archscore/planted/perturb/N1b_reformat_signature.py 1
+  per file tools/audit/archscore/planted/perturb/N1c_reformat_explode_call.py 1
+  per file tools/audit/archscore/planted/perturb/_lib.py 1
+  per file tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py 1
+  per file tools/audit/archscore/planted/redteam/10_writers_setattr_init.py 1
+  per file tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py 1
+  per file tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py 1
+  per file tools/audit/archscore/planted/redteam/59_private_rename_public.py 1
+  per file tools/audit/archscore/vector.py 1
+  per file tools/policy/dependabot_contract.mjs 1
+  per file tools/policy/figure_census.mjs 1
+  not counted tests/guard_pins.py#23f76dcb97 line fact does not hold
+  not counted tests/guard_pins.py#9539b88b96 line fact does not hold
+  not counted tests/guard_pins.py#e46efa7fd6 line fact does not hold
+  not counted tests/guard_pins.py#1a0129488c line fact does not hold
+  not counted tests/guard_pins.py#f3826a74ea line fact does not hold
+  not counted tests/guard_pins.py#6de748cc82 line fact does not hold
+  not counted tests/guard_pins.py#5fc6e578cb line fact does not hold
+  not counted tests/guard_pins.py#0a2406ddfd line fact does not hold
+  not counted tests/guard_pins.py#89016736a7 line fact does not hold
+  not counted tests/guard_pins.py#2db9a19883 line fact does not hold
+  not counted tests/guard_pins.py#5465f2c63f line fact does not hold
+  not counted tests/guard_pins.py#b633335c5e line fact does not hold
+  not counted tests/guard_pins.py#916b335361 line fact does not hold
+  not counted tests/guard_pins.py#266156d8b2 line fact does not hold
+  not counted tests/guard_pins.py#61dc6ee6a6 line fact does not hold
+  not counted tests/guard_pins.py#e86236e593 line fact does not hold
+  not counted tests/guard_pins.py#9080a9e555 line fact does not hold
+  not counted tests/guard_pins.py#c35b5f6176 line fact does not hold
+  not counted tests/guard_pins.py#fb6eda7f96 line fact does not hold
+  not counted tests/guard_pins.py#9eef450527 line fact does not hold
+  not counted tests/guard_pins.py#0b7163017e line fact does not hold
+  not counted tests/guard_pins.py#8506740054 line fact does not hold
+  not counted tests/guard_pins.py#0d4f33b206 line fact does not hold
+  not counted tests/guard_pins.py#d7ce738d96 line fact does not hold
+  not counted tests/guard_pins.py#b890f008cb line fact does not hold
+  not counted tests/guard_pins.py#614fab6c93 line fact does not hold
+  not counted tests/guard_pins.py#e94f8b98f9 line fact does not hold
+  not counted tests/guard_pins.py#8ab55ee7d5 line fact does not hold
+  not counted tests/guard_pins.py#f7c6995c4d line fact does not hold
+  not counted tests/guard_pins.py#0f48c3eb7d line fact does not hold
+  not counted tests/guard_pins.py#e8696fa67f line fact does not hold
+  not counted tests/guard_pins.py#929117d6dc line fact does not hold
+  not counted tests/guard_pins.py#18bc095a30 line fact does not hold
+  not counted tests/guard_pins.py#35edfb7179 line fact does not hold
+  not counted tests/guard_pins.py#00f79a2a96 line fact does not hold
+  not counted tests/guard_pins.py#98958fdedb line fact does not hold
+  not counted tests/guard_pins.py#f1048c5151 line fact does not hold
+  not counted tests/guard_pins.py#c4c015d43c line fact does not hold
+  not counted tests/guard_pins.py#287d7c4516 line fact does not hold
+  not counted tests/guard_pins.py#a88d53450d line fact does not hold
+  not counted tests/guard_pins.py#20bced2914 line fact does not hold
+  not counted tests/guard_pins.py#d9128d396c line fact does not hold
+  not counted tests/guard_pins.py#744635ba62 line fact does not hold
+  not counted tests/guard_pins.py#fd46dfbcf9 line fact does not hold
+  not counted tests/guard_pins.py#ae2674e7a1 line fact does not hold
+  not counted tests/guard_pins.py#f7799c5bc9 line fact does not hold
+  not counted tests/guard_pins.py#3137748243 line fact does not hold
+  not counted tests/guard_pins.py#e4f6ca0d94 line fact does not hold
+  not counted tests/guard_pins.py#a923b0efda line fact does not hold
+  not counted tests/guard_pins.py#bdd27dffdd line fact does not hold
+  not counted tests/guard_pins.py#7fdc133f55 line fact does not hold
+  not counted tests/guard_pins.py#8eaa41648e line fact does not hold
+  not counted tests/guard_pins.py#4a93a40c94 line fact does not hold
+  not counted tests/guard_pins.py#655045ceb1 line fact does not hold
+  not counted tests/guard_pins.py#d9cf1364cc line fact does not hold
+  not counted tests/guard_pins.py#81bbd7c0a5 line fact does not hold
+  not counted tests/guard_pins.py#2bf5239171 line fact does not hold
+  not counted tests/guard_pins.py#24fcfb1c52 line fact does not hold
+  not counted tests/guard_pins.py#3251114a0b line fact does not hold
+  not counted tests/guard_pins.py#bb052d1727 line fact does not hold
+  not counted tests/guard_pins.py#8c64658a94 line fact does not hold
+  not counted tests/guard_pins.py#c550dce5f2 line fact does not hold
+  not counted tests/guard_pins.py#eb5763f93b line fact does not hold
+  not counted tests/guard_pins.py#08dcb285da line fact does not hold
+  not counted tests/guard_pins.py#3e454c9262 line fact does not hold
+  not counted tests/guard_pins.py#9ebdda9ad0 line fact does not hold
+RESULT thread_factor=1.000
+RESULT load1=2.51
+RESULT swapins=0

@@ -1,0 +1,12 @@
+   | 10574 | (c_held, c_comf, c_mold) | no comfort_floor.comfort_floor_series, own fallback figures
+   | 10578 | dhw_learning draw table empty vs populated | no dhw_learning._draw_table
+   | 10588 | topology emitter_kind helpers | no topology.kind_word
+   | 10596 | away margin helper returns None without floor | no away.margin_to_floor
+   | 10600 | external_heat tank margin positive above hp_tank | no external_heat.wood_tank_margin
+   | 14496 | zone_solver._comfort_band clamp | assigned True
+   | 16375 | qag7 valve_store wood_valve_position r2/v3 boundaries | no valve_store.wood_valve_position
+RESULT vacuous_pins=7 pins
+RESULT vacuous_after=0 pins
+RESULT thread_factor=1.000
+RESULT load1=1.13
+RESULT swapins=0

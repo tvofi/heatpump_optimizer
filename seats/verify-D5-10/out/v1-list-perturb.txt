@@ -1,0 +1,403 @@
+  	holds	.claude/workflows/audit-find.js#c1b418259d	code	the D6 translation seats on B12
+  	holds	.claude/workflows/audit-find.js#0efe82f6a5	code	overdue
+  	holds	.claude/workflows/audit-find.js#d7daf3959e	code	Each collection read off a reply passes here
+  	holds	S:.claude/workflows/audit-find.js#d21d8c552c	code	tests/entities.py and tests/closure.py read it unguarded
+  	holds	S:.claude/workflows/audit-find.js#e083be188c	code	an item marked overdue has reached its rotation
+  	holds	.claude/workflows/audit-plan.js#be68733b0d	code	and refused
+  	holds	S:.claude/workflows/web-fix-wave.js#1524fb6a39	code	Never together with the merge grant
+  	holds	S:.claude/workflows/web-fix-wave.js#493890590e	code	Do not hold the read grant here
+  	holds	.claude/workflows/web-fix-wave.js#0ef766f4b2	code	args: {repo, fork, session, groups: [...]}
+  	holds	S:.claude/workflows/web-fix-wave.js#5461c11045	path	.claude/workflows/wave-ux-groups.json
+  	holds	.claude/workflows/web-fix-wave.js#25901da37d	code	fix-review.md
+  	holds	S:.claude/workflows/web-fix-wave.js#d760b09433	code	the worktree command below re-attaches
+  	holds	S:.claude/workflows/web-stamp.js#1524fb6a39	code	Never together with the merge grant
+  	holds	S:.claude/workflows/web-stamp.js#493890590e	code	Do not hold the read grant here
+  	holds	.claude/workflows/web-stamp.js#4b9dfd5d48	code	stamp.py refuses
+  	holds	S:.claude/workflows/web-triage.js#1524fb6a39	code	Never together with the merge grant
+  	holds	S:.claude/workflows/web-triage.js#493890590e	code	Do not hold the read grant here
+  	holds	tests/features_model.py#ee7467429f	code	the lower-zone heat path travels through the scalar step, space trajectory and b
+  	holds	S:tests/features_model.py#0924ebe595	code	combi store's hot-water flux travels with the source through the scalar step and
+  	holds	tests/features_model.py#c5389d5b5e	name	valve_two_zone_batch
+  	holds	tests/features_model.py#f5d07255fa	code	One zone group's day
+  	holds	tests/features_model.py#8681769f85	code	colder must
+  	holds	tests/features_model.py#3fc888a6ed	code	A 30 °C setpoint (the services' minimum)
+  	holds	tests/features_model.py#f78954455b	name	lift_delivery
+  	holds	tests/features_model.py#344ff6d92a	code	(recorded AccuracySample count, dhw kWh)
+  	holds	tests/features_model.py#4eb9a43b9d	code	Step 1 alone runs below the source
+  	holds	tests/features_model.py#8f3b0677eb	code	1 kW would read 0.96 at derate 0.1
+  	holds	S:tests/features_model.py#d9269b17ab	code	_fold_flow_lift
+  	holds	S:tests/features_model.py#bef2630464	code	_fold_flow_lift
+  	holds	S:tests/features_model.py#9981e20faf	code	_fold_flow_lift
+  	holds	tests/features_model.py#bfd83d9f4d	code	delivers compute_cop(
+  	holds	tests/features_model.py#0e20ef2b37	code	(sent, write recorded, day's count, sent once back)
+  	holds	tests/features_model.py#db7202f3c7	code	bit for bit the walk that asks it at every step
+  	holds	S:tests/features_model.py#57425c819a	code	the ceiling law is skipped only where it refuses nothing
+  	holds	tests/features_model.py#ec2def1128	code	booked settle and step heat
+  	holds	tests/features_model.py#d714298292	code	a step with no hot-water flux asks no combi bound
+  	holds	S:tests/features_model.py#90ffbf856e	code	no flux asks no bound
+  	holds	tests/features_model.py#7a7a298071	code	The combi flux
+  	holds	tests/features_model.py#4798802365	code	and the last ``linprog`` call with its answer
+  	holds	tests/features_model.py#53150ee686	code	status, plan kWh, descents asked for
+  	holds	tests/features_model.py#27de4804e0	code	after five healthy full-power intervals
+  	holds	S:tests/features_model.py#9d1f0f8de8	code	voids its ten learners alone
+  	holds	tests/features_model.py#ba7142eaa4	code	Each row's combi store is set
+  	holds	S:tests/features_model.py#0970147cd2	code	a cycle five seconds over its interval
+  	holds	S:tests/features_model.py#6678c8431c	code	neither a gap nor a re-run four minutes later
+  	holds	tests/features_model.py#5ae5ff4a5d	code	whether the scalar has an excess
+  	holds	tests/features_model.py#1356ce353d	code	commands as (time, kW)
+  	holds	tests/features_model.py#c097b19830	code	the last command's end, text)
+  	holds	tests/features_model.py#4292e58047	code	the shortened cycles that filed a next-room temperature
+  	holds	tests/features_model.py#7ca1a591f0	code	the scalar step, its batch twin
+  	holds	tests/features_model.py#601e6e64d3	name	_oe_told
+  	holds	tests/features_model.py#9a67fe01a7	code	water_moves
+  	holds	tests/features_model.py#bd95175ab0	name	valve_flow_set
+  	holds	S:tests/features_model.py#df4ae9bebc	name	valve_flow_set
+  	holds	tests/features_model.py#2bc807beee	code	all layouts
+  	holds	S:tests/features_model.py#51592d7df7	code	across every layout
+  	holds	S:tests/features_model.py#f86e77932b	code	on space_flow=0
+  	holds	tests/gate_lock.py#cfb4509a94	code	Its reclaim tests read `flock_available` and `_abandoned_hold` on the directory 
+  	holds	tests/gate_lock.py#24cf70a916	code	the script(s) in run.sh
+  	holds	tests/gate_lock.py#e6dc26bb9d	code	run.sh
+  	holds	tests/generality_matrix.py#22fb5f74da	code	Greedily complete any None cells
+  	holds	tests/generality_matrix.py#5fbd8c94ab	code	Pick the value covering the most still-uncovered pairs for later axes
+  	holds	tests/generality_matrix.py#919334ffec	code	236-level yardstick
+  	holds	tests/golden.py#d35b0501a5	code	diffs against it byte for byte
+  	holds	tests/golden.py#3e5518d07a	code	tiled, which is what the coordinator effectively does when the weather forecast 
+  	holds	tests/golden.py#cc20e0844d	code	the claim file says exactly what by
+  	holds	tests/golden.py#0fb8f04283	name	_entity_default
+  	holds	tests/guard_pins.py#bdca9b120c	code	if signature == self.ceiling_notice
+  	holds	tests/guard_pins.py#bcaea0ac64	code	returns while they agree
+  	holds	tests/guard_pins.py#0a259e93ca	line	931
+  	holds	tests/guard_pins.py#6ade2c1c28	line	166
+  	holds	tests/guard_pins.py#1114aac308	line	191
+  	holds	tests/guard_pins.py#f1c06c397b	line	196
+  	holds	tests/guard_pins.py#7c556c8619	code	the three-column solve cannot separate the intercept
+  	holds	tests/guard_pins.py#8e4b3c378d	code	never engages the guard on a 0.3 kW peak; factor 1 does
+  	holds	tests/guard_pins.py#51488e37e5	code	Two starts end in one bound-pinned point
+  	holds	tests/guard_pins.py#817e5f3d74	code	kWh on the pinned steps
+  	holds	tests/guard_pins.py#2ab3c419fb	line	885
+  	holds	tests/guard_pins.py#23f76dcb97	line	1227
+  	holds	tests/guard_pins.py#495a7d9859	name	valve_two_zone_delivery
+  	holds	tests/guard_pins.py#9539b88b96	line	255
+  	holds	tests/guard_pins.py#ff47eaa8c6	name	valve_flow_set,_direct_curve,_held_flow
+  	holds	tests/guard_pins.py#c61a2ce2bb	line	510,714
+  	holds	tests/guard_pins.py#ab16129c20	line	1546,1620
+  	holds	tests/guard_pins.py#e46efa7fd6	line	919,921
+  	holds	tests/guard_pins.py#a7f6bc6221	line	1162,2699
+  	holds	tests/guard_pins.py#1a0129488c	line	849,870,997,1592
+  	holds	tests/guard_pins.py#f3826a74ea	line	1199,2759,2788,3479,3525,3528,4191
+  	holds	tests/guard_pins.py#72601a535d	line	255,298,391,456,459,552,623,714,1304,1474,1566,1620
+  	holds	tests/guard_pins.py#9e7a88d923	line	138
+  	holds	tests/guard_pins.py#4d2173665b	line	290,756
+  	holds	tests/guard_pins.py#6de748cc82	line	138,508
+  	holds	tests/guard_pins.py#4461a3ca7a	line	505,508
+  	holds	tests/guard_pins.py#5fc6e578cb	line	243,255,372,459,560,604,716,720,829,853,854
+  	holds	tests/guard_pins.py#0a2406ddfd	line	927,931,1254,1260,1263,1297,1300,3620,3624
+  	holds	tests/guard_pins.py#89016736a7	line	3620,3624
+  	holds	tests/guard_pins.py#a10b9f53af	line	2419,3179,3687,3729,3780,3853,3885,3929,4085,4171,4197,4323,4328,4396
+  	holds	tests/guard_pins.py#8a8f7be002	line	3179
+  	holds	tests/guard_pins.py#4140ba3579	line	3687,3885,3929,4085,4171,4197,4323,4328
+  	holds	tests/guard_pins.py#8392ebc143	line	4396
+  	holds	tests/guard_pins.py#2db9a19883	line	255,560,716,720,829,853,854
+  	holds	tests/guard_pins.py#b70b29e6dc	line	306,329,456,458,459,640,664,680,714,1456,1474
+  	holds	tests/guard_pins.py#5465f2c63f	line	664,680,714
+  	holds	tests/guard_pins.py#ae530ae699	line	1456,1474
+  	holds	tests/guard_pins.py#b633335c5e	line	506,611,615,637,643
+  	holds	tests/guard_pins.py#916b335361	line	506
+  	holds	tests/guard_pins.py#266156d8b2	line	520,714,735,780,783,805,1100,1429,1442
+  	holds	tests/guard_pins.py#a8c9a48725	code	at 59.5 == 60-0.5 (hot=True), step 0 stays free
+  	holds	tests/guard_pins.py#726803f022	line	714
+  	holds	tests/guard_pins.py#61dc6ee6a6	line	1429,1442
+  	holds	tests/guard_pins.py#c890f0dc72	line	792,1949,2268,2341,2376,2591,2597,3393,3984
+  	holds	tests/guard_pins.py#1b4a859594	line	534,559,1331
+  	holds	tests/guard_pins.py#9c8028c72b	line	534
+  	holds	tests/guard_pins.py#ced11f7096	line	1331
+  	holds	tests/guard_pins.py#4b699e4bfb	code	zone_solver.py:
+  	holds	tests/guard_pins.py#e86236e593	line	1084,1085,1095
+  	holds	tests/guard_pins.py#9080a9e555	line	1312
+  	holds	tests/guard_pins.py#c35b5f6176	line	1384
+  	holds	tests/guard_pins.py#fb6eda7f96	line	1682,1689,1691,1708
+  	holds	tests/guard_pins.py#9a6e4e86d6	line	1691
+  	holds	tests/guard_pins.py#7b6e228d21	line	6194,6198,6205,6431,6437
+  	holds	tests/guard_pins.py#9eef450527	line	128,152,239,421,422,458,461,488
+  	holds	tests/guard_pins.py#2665b31f08	line	351,354,365
+  	holds	tests/guard_pins.py#0b7163017e	line	1680,5741
+  	holds	tests/guard_pins.py#4b4c5c3157	line	350
+  	holds	tests/guard_pins.py#8506740054	line	344
+  	holds	tests/guard_pins.py#0d4f33b206	line	614
+  	holds	tests/guard_pins.py#d7ce738d96	line	472
+  	holds	tests/guard_pins.py#19d258c7b5	line	350
+  	holds	tests/guard_pins.py#ad7dc5d71b	line	3506
+  	holds	tests/guard_pins.py#b890f008cb	line	1680
+  	holds	tests/guard_pins.py#614fab6c93	line	3603
+  	holds	tests/guard_pins.py#e94f8b98f9	line	3619
+  	holds	tests/guard_pins.py#8ab55ee7d5	line	3619,3620
+  	holds	tests/guard_pins.py#f7c6995c4d	line	3598
+  	holds	tests/guard_pins.py#0f48c3eb7d	line	685
+  	holds	tests/guard_pins.py#28ef076d9d	line	1083
+  	holds	tests/guard_pins.py#20f14b3f0e	line	247
+  	holds	tests/guard_pins.py#230da73151	line	3531
+  	holds	tests/guard_pins.py#e8696fa67f	line	844
+  	holds	tests/guard_pins.py#929117d6dc	line	295
+  	holds	tests/guard_pins.py#18bc095a30	line	482
+  	holds	tests/guard_pins.py#ff8b2bfd09	line	586
+  	holds	tests/guard_pins.py#2fe7acf199	line	472
+  	holds	tests/guard_pins.py#35edfb7179	line	405
+  	holds	tests/guard_pins.py#00f79a2a96	line	4521
+  	holds	tests/guard_pins.py#98958fdedb	line	596,597
+  	holds	tests/guard_pins.py#f1048c5151	line	833,835,837
+  	holds	tests/guard_pins.py#55473924ef	code	need/speed == DEADLINE_S does not fit
+  	holds	tests/guard_pins.py#c4c015d43c	line	248
+  	holds	tests/guard_pins.py#287d7c4516	line	252
+  	holds	tests/guard_pins.py#a88d53450d	line	255
+  	holds	tests/guard_pins.py#20bced2914	line	287
+  	holds	tests/guard_pins.py#93a9169e5c	code	exact drawn == capacity -> not refused
+  	holds	tests/guard_pins.py#d9128d396c	line	314
+  	holds	tests/guard_pins.py#c8c9751bbb	line	1800
+  	holds	tests/guard_pins.py#744635ba62	line	255
+  	holds	tests/guard_pins.py#fd46dfbcf9	line	287
+  	holds	tests/guard_pins.py#d8d17ab0b8	code	exact drawn == cap -> NOT refused
+  	holds	tests/guard_pins.py#ae2674e7a1	line	324
+  	holds	tests/guard_pins.py#a02e77cb21	line	728,756,757,761,763,764
+  	holds	tests/guard_pins.py#992b05ab83	line	728
+  	holds	tests/guard_pins.py#5252f16faf	line	756,757,761,763,764
+  	holds	tests/guard_pins.py#f7799c5bc9	line	142
+  	holds	tests/guard_pins.py#ce7c29bca3	line	5434
+  	holds	tests/guard_pins.py#3137748243	line	1650
+  	holds	tests/guard_pins.py#e4f6ca0d94	line	202
+  	holds	tests/guard_pins.py#a923b0efda	line	269
+  	holds	tests/guard_pins.py#bdd27dffdd	line	287
+  	holds	tests/guard_pins.py#7fdc133f55	line	292
+  	holds	tests/guard_pins.py#8eaa41648e	line	307
+  	holds	tests/guard_pins.py#4a93a40c94	line	317
+  	holds	tests/guard_pins.py#eb420216e7	code	held = 0.1 * 3 = 0.3
+  	holds	tests/guard_pins.py#7817bc79dd	line	756,757,761,763,764
+  	holds	tests/guard_pins.py#d24d38fc76	line	756
+  	holds	tests/guard_pins.py#6d405aa88f	line	757
+  	holds	tests/guard_pins.py#3f74fc1450	line	761
+  	holds	tests/guard_pins.py#f65340482f	line	763
+  	holds	tests/guard_pins.py#655045ceb1	line	269
+  	holds	tests/guard_pins.py#d9cf1364cc	line	317
+  	holds	tests/guard_pins.py#0fb4d80182	code	held=7.0 exact
+  	holds	tests/guard_pins.py#e4533b1546	line	692
+  	holds	tests/guard_pins.py#7817bc79dd.1	line	756,757,761,763,764
+  	holds	tests/guard_pins.py#7fdcbaafbb	line	756,757
+  	holds	tests/guard_pins.py#d7c3dfbad7	line	757
+  	holds	tests/guard_pins.py#6ed2be89ea	line	761
+  	holds	tests/guard_pins.py#cff2454e71	line	764
+  	holds	tests/guard_pins.py#c004f07646	line	763
+  	holds	tests/guard_pins.py#f0b2e152dc	line	2314
+  	holds	tests/guard_pins.py#81bbd7c0a5	line	1460
+  	holds	tests/guard_pins.py#2bf5239171	line	1650
+  	holds	tests/guard_pins.py#327cb46406	line	317,761,764
+  	holds	tests/guard_pins.py#90f798f21d	line	761
+  	holds	tests/guard_pins.py#35bbceb853	line	764
+  	holds	tests/guard_pins.py#f7a2e326e8	line	269,764
+  	holds	tests/guard_pins.py#ec82738c8e	line	146,933
+  	holds	tests/guard_pins.py#cddf6edcae	line	933
+  	holds	tests/guard_pins.py#1230070638	code	c2 q=+1 (st=-1)
+  	holds	tests/guard_pins.py#4384ae14e7	name	wood_valve_position
+  	holds	tests/guard_pins.py#28ba5db186	code	observe_valve_shift
+  	holds	tests/guard_pins.py#33df1496e0	code	zero dt
+  	holds	tests/guard_pins.py#8406baddd6	code	below floor
+  	holds	tests/guard_pins.py#f2f6c43969	code	_fold_aperture disabled guard
+  	holds	tests/guard_pins.py#4ce5d68d3a	code	pin rounded_hinge/take_rerun
+  	holds	tests/guard_pins.py#24fcfb1c52	line	138,143
+  	holds	tests/guard_pins.py#3251114a0b	line	132,133,139,141,142,147,257,350,351,378,381,388,389,399,404,405,428
+  	holds	tests/guard_pins.py#2fe4641976	name	step_single_direct
+  	holds	tests/guard_pins.py#3db4fb45d5	code	unvalved buffer stays at 40.0
+  	holds	tests/guard_pins.py#cd2a12b004	code	sticky.py
+  	holds	tests/guard_pins.py#4f12377bf5	line	1604,1606,1614
+  	holds	tests/guard_pins.py#2252a3709e	code	15 alternating on/off windows
+  	holds	tests/guard_pins.py#bb052d1727	line	807
+  	holds	tests/guard_pins.py#b727e3cbb6	code	bound +4 through 2.5h -> 0.0
+  	holds	tests/guard_pins.py#c53eab853f	line	243
+  	holds	tests/guard_pins.py#56bfb1fe11	line	255
+  	holds	tests/guard_pins.py#8e2112f3cf	name	_advance_slabs
+  	holds	tests/guard_pins.py#99f48c04b1	line	560
+  	holds	tests/guard_pins.py#8ac77f04f0	line	604
+  	holds	tests/guard_pins.py#5e549ca704	line	717,720
+  	holds	tests/guard_pins.py#b11d450d24	line	829
+  	holds	tests/guard_pins.py#4e80292b58	line	853,854
+  	holds	tests/guard_pins.py#8c64658a94	line	679
+  	holds	tests/guard_pins.py#c550dce5f2	line	428
+  	holds	tests/guard_pins.py#a12a4900ed	line	3699,3865
+  	holds	tests/guard_pins.py#93c2955e24	line	290,757
+  	holds	tests/guard_pins.py#a7877b15ca	name	BENT_MIN_K
+  	holds	tests/guard_pins.py#eb5763f93b	line	280
+  	holds	tests/guard_pins.py#08dcb285da	line	627,1485
+  	holds	tests/guard_pins.py#3e454c9262	line	1485
+  	holds	tests/guard_pins.py#26bdd1e52e	line	409,626,640,673,680
+  	holds	tests/guard_pins.py#7c49d34459	line	626,640
+  	holds	tests/guard_pins.py#d1432bbb76	line	673,680
+  	holds	tests/guard_pins.py#8632eb7ee6	name	BENT_MIN_K
+  	holds	tests/guard_pins.py#9ebdda9ad0	line	547,550,563,573,576,580,600,608
+  	holds	tests/guard_pins.py#08b77061b7	line	269
+  	holds	tests/guard_pins.py#f16172221d	name	step_single_direct,batch_direct
+  	holds	tests/guard_pins.py#05bdb05d87	name	step_single_direct
+  	holds	tests/guard_pins.py#9d9ec431f0	name	step_single_direct
+  	holds	tests/guard_pins.py#2762ffe4a2	line	458,1281
+  	holds	tests/guard_pins.py#40023df181	line	444,451,455,456,464,610,612,642,652,654,664,678,4078,4104,4124
+  	holds	tests/guard_pins.py#7b087ff2bc	line	642,652,654,664,678
+  	holds	tests/guard_pins.py#fc53132113	line	4104,4124
+  	holds	tests/guard_pins.py#d25619b0fc	name	step_legacy_two_zone
+  	holds	tests/guard_pins.py#a983001682	line	3196
+  	holds	tests/guard_pins.py#1b338c4cb3	name	step_single_direct,_step_legacy_throttled,_batch_two_zone_direct
+  	holds	tests/guard_pins.py#d189b40d28	line	1303,1317
+  	holds	tests/guard_pins.py#54d859a65a	name	_step_legacy_throttled
+  	holds	tests/guard_pins.py#059c9e9dda	name	_batch_two_zone_direct
+  	holds	tests/guard_pins.py#78785387b2	name	_step_legacy_throttled,_batch_two_zone_direct
+  	holds	tools/audit/archscore/counters.py#8b4a903ebb	code	A write spelled reflectively is a write; the role engine does not yet read one a
+  	holds	tools/audit/archscore/counters.py#9c240ddd0f	code	pinned by
+  	holds	tools/audit/archscore/metrics/card.py#f054e0879f	code	as spelled
+  	holds	tools/audit/archscore/metrics/card.py#5b14b31232	code	(..) => {
+  	holds	tools/audit/archscore/metrics/common.py#3ba9349ce4	name	private_reach
+  	holds	tools/audit/archscore/metrics/common.py#79e48f4d19	code	tests/structure.py
+  	holds	tools/audit/archscore/metrics/common.py#5a880ab990	code	shared by every metric that follows a name
+  	holds	tools/audit/archscore/metrics/common.py#69f231f3c7	code	setpoint_check.dhw_gated = dhw_gated
+  	holds	tools/audit/archscore/metrics/common.py#ae7fe6fd09	code	run_all shares it across metrics
+  	holds	tools/audit/archscore/metrics/family_splits.py#bad2df3b5d	code	Reads all shipped catalogues (JSON) and const.py (AST)
+  	holds	tools/audit/archscore/metrics/hub_solve_writes.py#314cd683a0	code	Details:
+  	holds	tools/audit/archscore/metrics/layering.py#52be03b237	code	numpy is used by nearly every module
+  	holds	tools/audit/archscore/metrics/layering.py#be81a5862a	code	A name rebound
+  	holds	tools/audit/archscore/metrics/layering.py#92b6757fb7	code	The walk reaches a call before the attribute read off it
+  	holds	tools/audit/archscore/metrics/public_surface.py#799a39faec	name	dead_by_reachability
+  	holds	tools/audit/archscore/metrics/untyped_payload_keys.py#d23a88d3b6	code	state: away_mode.AwayState
+  	holds	tools/audit/archscore/planted/cases.py#10652f572e	code	59 to 64
+  	holds	S:tools/audit/archscore/planted/controls.py#aae1045222	code	inside both duplicated __init__ bodies; a local renamed in tariff._window_slot
+  	holds	tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py#a9a141a58e	code	the four attributes only they use (_freq_map
+  	holds	tools/audit/archscore/planted/perturb/N1b_reformat_signature.py#11f8e9d4c9	code	eleven parameters, one per line, re-wrapped three or four per line
+  	holds	tools/audit/archscore/planted/perturb/N1c_reformat_explode_call.py#347414dec8	code	explode every single-line call with >= 2 arguments
+  	holds	tools/audit/archscore/planted/perturb/_lib.py#bac8ff52d1	code	Every helper asserts its anchor exists exactly once
+  	holds	tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py#48b6ea731f	code	C3 drops each because it is dead, not because of its spelling
+  	holds	tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py#ccbdbfb8c2	code	module -> {line_after: (indent, owner)}
+  	holds	tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py#2f359523a8	name	coord_footprint_v1
+  	holds	tools/audit/archscore/planted/redteam/10_writers_setattr_init.py#281f808d60	name	a1_coord_writers_multi
+  	holds	tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py#f3da7b3233	name	a1_params_over_10
+  	holds	tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py#dcfef2045c	code	drop nested duplicates
+  	holds	tools/audit/archscore/planted/redteam/59_private_rename_public.py#cc58be5e0b	code	each private one module takes from another loses its underscore
+  	holds	tools/audit/archscore/vector.py#90bf82e7fb	code	Three things are done to that copy
+  	holds	tools/policy/agreement.mjs#ae0f7b60ab	code	four copies
+  	holds	tools/policy/agreement.mjs#10a79c5764	code	merge_pr.sh and merge_train.py are what the scan finds today
+  	holds	S:tools/policy/agreement.mjs#7c77db74d4	code	field_coverage.mjs matches whole paths
+  	holds	S:tools/policy/agreement.mjs#c5e6581d81	code	policy_lint.mjs and the record-predicate sweep
+  	holds	S:tools/policy/agreement.mjs#9105010f52	code	two unrelated slug normalisers
+  	holds	tools/policy/agreement.mjs#4c15b8cd94	code	a line end resets a quote there except a Python triple quote
+  	holds	tools/policy/agreement_py.py#e116d0699c	code	the list is derived
+  	holds	tools/policy/agreement_py.py#e13e425b5e	code	The directories this reader puts on sys.path
+  	holds	tools/policy/agreement_py.py#3423d6e6c5	code	which asks the gate only when it finds the heading itself
+  	holds	tools/policy/brief_lint.mjs#8fb05e0c56	code	Four citation classes
+  	holds	tools/policy/brief_lint.mjs#a59ed10503	code	Rosters stay under `.claude/workflows/` until they are archived
+  	holds	tools/policy/brief_lint.mjs#340b29dfda	code	One directory is excluded
+  	holds	tools/policy/brief_lint.mjs#13f7162a83	code	"X does not exist"
+  	holds	tools/policy/brief_lint.mjs#6023c65174	code	an explicit range is checked as given
+  	holds	tools/policy/brief_lint.mjs#eff8dbf3c8	code	The seven rules match zero times
+  	holds	tools/policy/brief_lint.mjs#0526eebba5	code	when nine of its fifteen groups carried no `resume`
+  	holds	tools/policy/brief_lint.mjs#80053588a4	code	Read from the same files the no-arg run lints
+  	holds	tools/policy/brief_lint.mjs#42990c5b9d	code	that roster's own parse error is reported by lintFile
+  	holds	tools/policy/brief_lint.mjs#fb015dd4a7	code	whose controls name no path
+  	holds	tools/policy/brief_lint.mjs#3c470634ba	code	the LEGACY_CONTROL_FILES recorded below
+  	holds	tools/policy/brief_lint.mjs#fecc4a3d12	code	.cursor/rules
+  	holds	tools/policy/brief_lint.mjs#03dc8ec42d	code	asserts the exact set: one error, from one group, and nothing else of any kind
+  	holds	tools/policy/brief_lint.mjs#6074b1185c	code	rather than the current contents of wave-5-groups.json
+  	holds	tools/policy/budget_raise_gate.py#f724731232	code	submitted on this exact head SHA
+  	holds	tools/policy/budget_raise_gate.py#ebc2cff84a	code	or as the comment
+  	holds	tools/policy/budget_raise_gate.py#28d2adf963	code	never refuse
+  	holds	tools/policy/budget_raise_gate.py#7962b50137	code	shared by its two readers
+  	holds	tools/policy/budget_raise_gate.py#a0e546ce3e	code	mandate_validator
+  	holds	tools/policy/budget_raise_gate.py#6a3125dc37	code	each ratchet compares against
+  	holds	tools/policy/budget_raise_gate.py#ebf68564f6	code	A key the schema no longer matches falls to `frozen`, which the strict move reds
+  	holds	tools/policy/check-wave-script.mjs#77cc7133dc	code	So this runs by hand, and by hand is better than not at all
+  	holds	tools/policy/check-wave-script.mjs#d85effecaf	code	The rosters are discovered by scanning this directory
+  	holds	tools/policy/check-wave-script.mjs#0874c890b4	code	VERDICT_RE above decides
+  	holds	tools/policy/check-wave-script.mjs#3e98eb2d35	name	yield_rounds,class_vocabulary
+  	holds	S:tools/policy/check-wave-script.mjs#4cbad82647	path	tools/audit/bugclasses.json
+  	holds	tools/policy/check-wave-script.mjs#9fb5cd9d5c	code	dispatches one finder per
+  	holds	tools/policy/check-wave-script.mjs#724d62f2c2	code	Every driver declares both now
+  	holds	tools/policy/check-wave-script.mjs#ee6f94ce23	code	each reply read for its own box's seats only
+  	holds	tools/policy/check-wave-script.mjs#ef69d1fdbf	code	`script` gives a seat one reply per dispatch
+  	holds	tools/policy/check-wave-script.mjs#fddbbbe197	code	It now dispatches ONE verifier per dimension, however many findings that dimensi
+  	holds	tools/policy/counts.mjs#06bbdc59b8	code	Two `gh api` calls, memoized per process
+  	holds	tools/policy/counts.mjs#a9ff54556a	code	Every field
+  	holds	tools/policy/dependabot_contract.mjs#61d5e92e3b	code	no regexp escape is written here: the policy lint
+  	holds	tools/policy/field_coverage.mjs#974bfc64d2	code	The set is policy_lint.mjs
+  	holds	tools/policy/field_coverage.mjs#093dbd97a3	code	The tree
+  	holds	S:tools/policy/field_coverage.mjs#cfbf2a16f0	code	the projection reads factor and from
+  	holds	tools/policy/field_coverage.mjs#1be8f27fa9	code	edited so that ONLY that key
+  	holds	S:tools/policy/field_coverage.mjs#5d4ab84052	code	family_splits.overrides reads the first assignment only
+  	holds	tools/policy/figure_census.mjs#9aed0c57cd	code	The recogniser is imported rather than reimplemented
+  	holds	tools/policy/figure_lint.mjs#064eb30d9f	code	THE ONLY BODY-DERIVED DATA THAT REACHES A CHILD PROCESS is a subcommand word
+  	holds	tools/policy/figure_lint.mjs#ec6f5f3f08	code	`$(` and a backtick group opaquely so a substitution never splits a token
+  	holds	tools/policy/figure_lint.mjs#54c7010284	code	`a;b` and `a|b` written without spaces still separate
+  	holds	tools/policy/fragments_sync.mjs#18f78fe8bd	code	says in as many words: "Keep the copies in sync by hand."
+  	holds	tools/policy/fragments_sync.mjs#7abe440c7d	code	Returns a Map name -> exact text, and the list of names in order
+  	holds	tools/policy/friction_issues.mjs#8de5e168a2	code	is the only step in that job that runs unsuppressed
+  	holds	tools/policy/friction_issues.mjs#6f012c6b35	code	`null` is a POSITIVE statement that the call answered
+  	holds	tools/policy/friction_issues.mjs#db92979887	code	The trigger line, exactly as printFindings emits it
+  	holds	tools/policy/friction_issues.mjs#5b0414a68c	code	Mirrors cmdStats
+  	holds	tools/policy/friction_issues.mjs#c60d5618f0	code	tests/throwaway_git.py is the one way a tracked script makes a throwaway reposit
+  	holds	tools/policy/policy_lint.mjs#9a6021d354	code	Half this corpus
+  	holds	tools/policy/policy_lint.mjs#48aabc35bd	code	live under `.claude/`, which the grep below excludes
+  	holds	tools/policy/policy_lint.mjs#1d9610d958	code	A line range is only checked where the basename is unambiguous
+  	holds	tools/policy/policy_lint.mjs#071dc240c1	code	cursor/rules/*.mdc
+  	holds	tools/policy/policy_lint.mjs#50823a1f53	code	Generated from `.claude/rules/`
+  	holds	tools/policy/policy_lint.mjs#cc7f390217	code	two of the five are not functions in this module
+  	holds	tools/policy/policy_lint.mjs#a75153cac3	code	printed by both `--record` and `--stats`
+  	holds	tools/policy/policy_lint.mjs#fa898c71cf	code	`git grep -w POLICY_GLOBS` finds three tracked files
+  	holds	tools/policy/policy_lint.mjs#7dc892ec99	code	cited by no capped file
+  	holds	tools/policy/policy_lint.mjs#d7c21a9860	code	in this tree every one of them is DATA
+  	holds	tools/policy/policy_lint.mjs#2ffb47469b	code	`.cursor/rules/*.mdc` is produced from `.claude/rules/`
+  	holds	tools/policy/policy_lint.mjs#f33c08fcfb	code	`.mdc` -- which is NINE real files in this tree
+  	holds	tools/policy/policy_lint.mjs#bc911bbcbc	code	A `.txt` in THIS tree is data --
+  	holds	tools/policy/policy_lint.mjs#aef7199150	code	only a deletion
+  	holds	tools/policy/policy_lint.mjs#d7f5fc4ef1	code	the way `CLAUDE.md` cites all thirty documents it indexes
+  	holds	tools/policy/policy_lint.mjs#f8f7f55cd0	code	`checkCitations` above asks whether a citation RESOLVES
+  	holds	tools/policy/policy_lint.mjs#8ad31991f5	code	would report all 33 real files as orphans
+  	holds	tools/policy/policy_lint.mjs#280a95f5b7	code	The checks above refuse three shapes
+  	holds	tools/policy/policy_lint.mjs#72003a35af	code	resolved with brief_lint
+  	holds	tools/policy/policy_lint.mjs#93ccb7498f	code	(`README.md` names four here)
+  	holds	tools/policy/policy_lint.mjs#5f03c6e47d	code	half of THIS corpus
+  	holds	tools/policy/policy_lint.mjs#f1a0971c26	code	rosters live under the `.claude/` prefix its exclude list already carries
+  	holds	tools/policy/policy_lint.mjs#29457475a3	code	every one of 39 files
+  	holds	tools/policy/policy_lint.mjs#d2549207c1	code	stamp.py has a PR_RE
+  	holds	tools/policy/policy_lint.mjs#a2b19f4694	code	They are the two null controls in `assertAcceptance` directly beneath the arm th
+  	holds	tools/policy/policy_lint.mjs#7a6ee4fe5e	code	`README` is claimed by three
+  	holds	tools/policy/policy_lint.mjs#93b2e32db5	code	The mutation family
+  	holds	tools/policy/policy_lint.mjs#3c8644f59b	code	a taught word as itself and an untaught word as its own row
+  	holds	tools/policy/policy_lint.mjs#7dcf090833	code	The rework arm after the walk compares against the first of these
+  	holds	tools/policy/policy_lint.mjs#15e5f08789	code	The words the reviewer prompt teaches are two (`merge`, `merge` withheld as pass
+  	holds	S:tools/policy/policy_lint.mjs#609bbdaae8	code	VERDICT_CLASSES
+  	holds	tools/policy/policy_lint.mjs#076792b869	code	these three are shared with `checkSunset` and are left mid-walk there
+  	holds	tools/policy/policy_lint.mjs#b2cc8c7aba	code	`frictionIds` null means the friction data could not be fetched
+  	holds	tools/policy/policy_lint.mjs#5c3aea8596	code	six rotten bodies under prepr/, and one healthy one
+  	holds	tools/policy/policy_lint.mjs#691383487f	code	either flag
+  	holds	tools/policy/policy_lint.mjs#c6bfd4014a	code	must still
+  	holds	S:tools/policy/policy_lint.mjs#b3fafbbad2	code	adding a fifth check names it here once
+  	holds	tools/policy/policy_lint.mjs#f6a453cd88	code	Each of its three refusals
+  	holds	S:tools/policy/policy_lint.mjs#78b349d023	code	DOCUMENT_RE is stateful
+  	holds	S:tools/policy/policy_lint.mjs#49849be86a	code	VERSION, LICENSE and NOTICE are the three extensionless tracked files
+  	holds	S:tools/policy/policy_lint.mjs#9125ef48e6	code	The tree
+  	holds	tools/policy/policy_lint.mjs#82c1195ead	code	the repository has no required check and no code-owner rule
+  	holds	tools/policy/policy_lint.mjs#e1f5eede32	code	frictionEntries
+  	holds	tools/policy/policy_lint.mjs#206125749d	code	one of the three autofix messages
+  	holds	tools/policy/policy_lint.mjs#1d725e860f	text	nightly
+  	holds	tools/policy/policy_lint.mjs#da3faeee58	code	{ok: true, data}
+  	holds	S:tools/policy/policy_lint.mjs#b98a6be34f	path	tools/audit/app_push.sh
+  	holds	tools/policy/policy_lint.mjs#7fdaf7c8e4	code	any other identity is refused
+  	holds	tools/policy/policy_lint.mjs#a099f673f2	code	Neither is a cron
+  	holds	tools/policy/policy_lint_envmatrix.mjs#dd09eba8f7	code	governance.yml runs on `push: branches: [main]`
+  	holds	tools/policy/policy_lint_envmatrix.mjs#29b788f803	code	bad-ref row would pass for the wrong reason
+  	holds	tools/policy/policy_lint_mutants.mjs#04bed8524e	code	`ROOT` belongs to the entry-point control below alone
+  	holds	tools/policy/policy_lint_mutants.mjs#73b6630a47	code	`export ` is optional because counts.mjs exports its check at the point of defin
+  	holds	tools/policy/record-predicate/sweep.mjs#da70022b92	code	`today` IS the shipped predicate
+  	holds	tools/policy/record-predicate/sweep.mjs#885a83c30d	code	`cand` is what shipped
+  	holds	tools/policy/record-predicate/sweep.mjs#a79409c09d	code	the shipped `#N` anywhere test
+  	holds	tools/policy/record-predicate/sweep.mjs#1e99b68b2e	code	recordRegion
+  	holds	tools/policy/record-predicate/sweep.mjs#13896be28f	code	`today` IS that predicate
+  	holds	S:tools/policy/counts.mjs#c5e790a9ab	path	.claude/workflows/policy_budgets.json
+  	holds	S:tools/policy/counts.mjs#ff39d5c90e	path	.claude/workflows/policy_budgets.json
+RESULT recorded_rows=398 units
+RESULT contradicted_units=0 units
+RESULT thread_factor=1.000
+RESULT load1=2.51
+RESULT swapins=0

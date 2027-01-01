@@ -1,0 +1,13 @@
+   | DIFFERS | features_model.py:5300 factor at 1 kW | 0.96 | 0.98
+   | DIFFERS | figure_lint.mjs:225 words of echo `git log | wc -l` (a backtick groups) | 2 | 6
+   | DIFFERS | figure_lint.mjs:264 segments of a;b (written without spaces still separate) | 2 | 1
+   | DIFFERS | layering.py:378 first node met of f().x | Call | Attribute
+   | DIFFERS | web-fix-wave.js:16 write grant held with the merge grant | False | True
+RESULT statements_contradicted=5 statements
+  never passed on: space_flow_val of _r3_2z_parity 15002
+  never passed on: _lay, four layouts 14282
+RESULT cases_never_run=2 cases
+RESULT cases_after=0 cases
+RESULT thread_factor=1.000
+RESULT load1=1.13
+RESULT swapins=0

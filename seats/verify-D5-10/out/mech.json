@@ -1,0 +1,4338 @@
+[
+ [
+  "S:.claude/workflows/web-fix-wave.js#5461c11045",
+  "path",
+  true,
+  "args.groupsFile is required: a wave runs from a committed roster (e.g. .claude/workflows/wave-ux-groups.json), so the briefs survive the session that wrote them",
+  ".claude/workflows/wave-ux-groups.json",
+  "Example '.claude/workflows/wave-ux-groups.json' does not exist there; .claude/workflows holds only wave-3l-groups.json, and wave-ux-groups.json is archived under dev/archive/rosters/ (dev/archive/README.md:19)."
+ ],
+ [
+  "tests/features_model.py#c5389d5b5e",
+  "name",
+  false,
+  "# The batch twin's store law at its floor: `valve_two_zone_batch`, lifted\n# out of `simulate_trajectory_batch` by this part. A store a tenth of a\n# millikelvin above the coldest zone, the pump off, has less to give than its\n# own loss, so the scalar step zeroes the emitters. The batch twin must too,\n# to the bit, not keep the trickle the warm sliver would draw.",
+  "{'valve_two_zone_batch': ['tests/mutation_ledger/survivor_triage/valve_store.py/_stores_backing.CLAMP_DROP.5bd5b2b0.json']}",
+  "names `valve_two_zone_batch`, \"lifted out of simulate_trajectory_batch\"; no such symbol in custom_components or tests (grep -rn valve_two_zone_batch finds only this comment)"
+ ],
+ [
+  "tests/features_model.py#f78954455b",
+  "name",
+  true,
+  "# The store's share per sub-step, read where the valve law returns it\n# (lift_delivery). The _step_emitter_kwh ledger is what metered_step\n# converges on. A ledger dropping the source's kW would converge the\n# store alone onto the metered kW, over-delivering by the source's.",
+  "{'lift_delivery': []}",
+  "\"where the valve law returns it (lift_delivery)\": no lift_delivery exists (grep -rn finds only this comment); the test wraps zone_physics.nzone_valve_delivery"
+ ],
+ [
+  "tests/features_model.py#601e6e64d3",
+  "name",
+  false,
+  "A replay in this process, which drives all four combinations (``_oe_told``); a worker would run the product's own.",
+  "{'_oe_told': ['tests/features_model.py']}",
+  "names '_oe_told' as what drives all four combinations: no such symbol anywhere (searched tests, custom_components, dev/audit/harnesses; only this docstring)."
+ ],
+ [
+  "tests/features_model.py#bd95175ab0",
+  "name",
+  false,
+  "# R2 blocker 2: valve_flow_set caps at 45 C only with a floor circuit behind the valve, else 55 C.",
+  "{'valve_flow_set': ['dev/programme/rosters/wave-r12-groups.json', 'dev/programme/rosters/wave-r13-groups.json', 'tests/features_model.py', 'tests/guard_pins.py']}",
+  "names 'valve_flow_set': no such function (grep custom_components); the capping function is valve_store.nzone_flow_set (:951) with _written_flow_cap (:922)."
+ ],
+ [
+  "S:tests/features_model.py#df4ae9bebc",
+  "name",
+  false,
+  "valve_flow_set caps written flow at 55 C without a floor circuit behind the valve and 45 C with one",
+  "{'valve_flow_set': ['dev/programme/rosters/wave-r12-groups.json', 'dev/programme/rosters/wave-r13-groups.json', 'tests/features_model.py', 'tests/guard_pins.py']}",
+  "names 'valve_flow_set': no such function (grep custom_components); the capping function is valve_store.nzone_flow_set (:951) with _written_flow_cap (:922)."
+ ],
+ [
+  "tests/golden.py#0fb8f04283",
+  "name",
+  false,
+  "# The stored-value arm (#547). Everything above renders an entry with NO\n# options, so the two-armed helpers (``_entity``/``_entity_default``) only\n# ever take their empty branch and every entity marker records\n# ``\"default\": null``. A byte-identical fixture therefore proved nothing\n# about the arm a configured install actually sees, while reading as\n# though it proved everything: mutating that arm on eleven of the twelve\n# pages carrying it left this fixture, ``config_flow_steps.py`` and\n# ``entities.py`` all green.\n#\n# The seed is DERIVED from the render and iterated to a fixed point, never\n# written down. A hand-kept list would quietly stop covering a field that\n# was renamed or added -- the exact failure mode this block exists to\n# close -- whereas a derived one moves with the schema and shows the move\n# here, in ``_seed``.\n#\n# The rule: every field an option page presents whose validator is an\n# entity picker gets a synthetic entity id, and every boolean field gets\n# ``True``. Those two are the field kinds whose value can be derived from\n# the schema alone without inventing semantics. A number's or a select's\n# stored value cannot: there is no value derivable from the spec alone, and\n# one picked merely to satisfy a selector spec is not a configuration.\n#\n# An earlier version of this comment also claimed that choosing a number or\n# select decides which fields the page then renders. That was MEASURED\n# FALSE by #553's review: all 16 selects exercised with real option values\n# and all 75 numbers at min and max change which fields render in exactly\n# zero cases. For example, ``mixing_valve_mode`` leaves ``building`` at 10\n# fields under all four modes, and the DHW window grammar is a TextSelector\n# affecting validation, not rendering. The decision to leave them unseeded stands on\n# the two grounds above; the third was a precondition with no control.\n#\n# Iterating is what reaches the gated blocks, and it is not theoretical.\n# The booleans found in the first round turn on features whose own entity\n# fields only exist once they are on. The second round is where\n# ``external_heat_entity`` (#542's key, on the page that owns it) first\n# appears at all.",
+  "{'_entity_default': ['dev/audit/waves/w5-g5-195-coverage/coverage/coverage.json']}",
+  "\"_entity/_entity_default\" helpers: no such functions in config_flow.py (searched def _entity). \"choosing a number or select ... change which fields render in exactly zero cases ... building at 10 fields under all four modes\": when= gates now key on selects, e.g. _valve_without_wood on the mixing_valve_mode select (config_flow.py:1580-1581, 1801)."
+ ],
+ [
+  "tests/guard_pins.py#0a259e93ca",
+  "line",
+  true,
+  "# 2. dhw_learning.py:931 GUARD_OFF",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_learning.py",
+    "cite": 931,
+    "len": 952,
+    "past": false,
+    "target": [
+     940
+    ],
+    "dist": 9,
+    "words_near": []
+   }
+  ],
+  "'dhw_learning.py:931 GUARD_OFF': the guard pinned (async_wait_for_dhw_keys) is at dhw_learning.py:940; 931 is inside quantile_window_targets"
+ ],
+ [
+  "tests/guard_pins.py#6ade2c1c28",
+  "line",
+  true,
+  "# 4. thermal_learning.py:166 GUARD_OFF",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_learning.py",
+    "cite": 166,
+    "len": 1687,
+    "past": false,
+    "target": [
+     449
+    ],
+    "dist": 283,
+    "words_near": []
+   }
+  ],
+  "'thermal_learning.py:166 GUARD_OFF': async_wait_for_keys' guard is at thermal_learning.py:448-449; line 166 is in _restore_solar_aperture"
+ ],
+ [
+  "tests/guard_pins.py#1114aac308",
+  "line",
+  true,
+  "# 6. thermal_learning.py:191 CLAMP_DROP",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_learning.py",
+    "cite": 191,
+    "len": 1687,
+    "past": false,
+    "target": [
+     170
+    ],
+    "dist": 21,
+    "words_near": []
+   }
+  ],
+  "'thermal_learning.py:191 CLAMP_DROP': the aperture-scale clamp is at thermal_learning.py:170; 191 is no clamp"
+ ],
+ [
+  "tests/guard_pins.py#f1c06c397b",
+  "line",
+  true,
+  "# 7. thermal_learning.py:196 GUARD_OFF",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_learning.py",
+    "cite": 196,
+    "len": 1687,
+    "past": false,
+    "target": [
+     174
+    ],
+    "dist": 22,
+    "words_near": []
+   }
+  ],
+  "'thermal_learning.py:196 GUARD_OFF': the _cop_load_key guard is at thermal_learning.py:174"
+ ],
+ [
+  "tests/guard_pins.py#2ab3c419fb",
+  "line",
+  true,
+  "# valve_store.py:_step_series_lift L885 CLAMP_DROP (hold_c=45, z=42>flow_c=35) & CMP_BOUND (hold_c=None, z==flow_c)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 885,
+    "len": 1265,
+    "past": false,
+    "target": [
+     576
+    ],
+    "dist": 309,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 885,
+    "len": 1265,
+    "past": false,
+    "target": [
+     861
+    ],
+    "dist": 24,
+    "words_near": []
+   }
+  ],
+  "\"valve_store.py:_step_series_lift L885\": _step_series_lift starts at valve_store.py:576; line 885 is inside _bent_curve"
+ ],
+ [
+  "tests/guard_pins.py#495a7d9859",
+  "name",
+  true,
+  "# Starvation / clamping in valve_two_zone_delivery (cold tank -> backed < 1.0, warm tank -> full)",
+  "{'valve_two_zone_delivery': []}",
+  "\"valve_two_zone_delivery\": no such name in the package (grep of *.py found none); the helper calls nzone_valve_delivery"
+ ],
+ [
+  "tests/guard_pins.py#ff47eaa8c6",
+  "name",
+  false,
+  "# 2. valve_flow_set / _direct_curve / _held_flow / _bent_curve (L298,304,306,312,325,329,337,370,379-393)",
+  "{'valve_flow_set': ['dev/programme/rosters/wave-r12-groups.json', 'dev/programme/rosters/wave-r13-groups.json', 'tests/features_model.py', 'tests/guard_pins.py'], '_direct_curve': [], '_held_flow': []}",
+  "\"valve_flow_set / _direct_curve / _held_flow\" : no such functions in the package (grep of *.py found none); of the four only _bent_curve exists, at valve_store.py:861, outside the listed lines"
+ ],
+ [
+  "tests/guard_pins.py#c61a2ce2bb",
+  "line",
+  true,
+  "# 4. _valve_draw_circuits / _circuit_draw / valve_hold_temperature / two-zone equilibrium (L510-714)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 510,
+    "len": 1265,
+    "past": false,
+    "target": [
+     285
+    ],
+    "dist": 225,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 714,
+    "len": 1265,
+    "past": false,
+    "target": [
+     285
+    ],
+    "dist": 429,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 510,
+    "len": 1265,
+    "past": false,
+    "target": [
+     313
+    ],
+    "dist": 197,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 714,
+    "len": 1265,
+    "past": false,
+    "target": [
+     313
+    ],
+    "dist": 401,
+    "words_near": []
+   }
+  ],
+  "\"(L510-714)\": _valve_draw_circuits/_circuit_draw/valve_hold_temperature are at valve_store.py:285-357, not 510-714"
+ ],
+ [
+  "tests/guard_pins.py#ab16129c20",
+  "line",
+  true,
+  "# 6. valve_sample_owner, ValveCurveShift, shifted_flow_set, observe_valve_shift (L1546-1620)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1546,
+    "len": 1265,
+    "past": true,
+    "target": [
+     1146
+    ],
+    "dist": 400,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1620,
+    "len": 1265,
+    "past": true,
+    "target": [
+     1146
+    ],
+    "dist": 474,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1546,
+    "len": 1265,
+    "past": true,
+    "target": [
+     1237
+    ],
+    "dist": 309,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1620,
+    "len": 1265,
+    "past": true,
+    "target": [
+     1237
+    ],
+    "dist": 383,
+    "words_near": []
+   }
+  ],
+  "\"(L1546-1620)\": valve_store.py has 1265 lines; valve_sample_owner is at 1146, observe_valve_shift at 1237"
+ ],
+ [
+  "tests/guard_pins.py#a7f6bc6221",
+  "line",
+  true,
+  "# --- 2. config_flow.py:1162 (_emitter_fields RETURN_DEL) & 2699 (_preset_save GUARD_OFF) ---",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/config_flow.py",
+    "cite": 1162,
+    "len": 4054,
+    "past": false,
+    "target": [
+     1185
+    ],
+    "dist": 23,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/config_flow.py",
+    "cite": 2699,
+    "len": 4054,
+    "past": false,
+    "target": [
+     1185
+    ],
+    "dist": 1514,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/config_flow.py",
+    "cite": 1162,
+    "len": 4054,
+    "past": false,
+    "target": [
+     2710
+    ],
+    "dist": 1548,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/config_flow.py",
+    "cite": 2699,
+    "len": 4054,
+    "past": false,
+    "target": [
+     2710
+    ],
+    "dist": 11,
+    "words_near": []
+   }
+  ],
+  "\"config_flow.py:1162 (_emitter_fields) & 2699 (_preset_save)\": _emitter_fields is at line 1185 and _preset_save at 2710; 1162 and 2699 are in other functions"
+ ],
+ [
+  "tests/guard_pins.py#72601a535d",
+  "line",
+  true,
+  "# --- 6. valve_store.py Part A tighten (L255, 298-391, 456-459, 552, 623-714, 1304-1474, 1566-1620) ---",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 255,
+    "len": 1265,
+    "past": false,
+    "target": [
+     225
+    ],
+    "dist": 30,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 298,
+    "len": 1265,
+    "past": false,
+    "target": [
+     225
+    ],
+    "dist": 73,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 391,
+    "len": 1265,
+    "past": false,
+    "target": [
+     225
+    ],
+    "dist": 166,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 456,
+    "len": 1265,
+    "past": false,
+    "target": [
+     225
+    ],
+    "dist": 231,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 459,
+    "len": 1265,
+    "past": false,
+    "target": [
+     225
+    ],
+    "dist": 234,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 552,
+    "len": 1265,
+    "past": false,
+    "target": [
+     225
+    ],
+    "dist": 327,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 623,
+    "len": 1265,
+    "past": false,
+    "target": [
+     225
+    ],
+    "dist": 398,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 714,
+    "len": 1265,
+    "past": false,
+    "target": [
+     225
+    ],
+    "dist": 489,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1304,
+    "len": 1265,
+    "past": true,
+    "target": [
+     225
+    ],
+    "dist": 1079,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1474,
+    "len": 1265,
+    "past": true,
+    "target": [
+     225
+    ],
+    "dist": 1249,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1566,
+    "len": 1265,
+    "past": true,
+    "target": [
+     225
+    ],
+    "dist": 1341,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1620,
+    "len": 1265,
+    "past": true,
+    "target": [
+     225
+    ],
+    "dist": 1395,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 255,
+    "len": 1265,
+    "past": false,
+    "target": [
+     255
+    ],
+    "dist": 0,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 298,
+    "len": 1265,
+    "past": false,
+    "target": [
+     255
+    ],
+    "dist": 43,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 391,
+    "len": 1265,
+    "past": false,
+    "target": [
+     255
+    ],
+    "dist": 136,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 456,
+    "len": 1265,
+    "past": false,
+    "target": [
+     255
+    ],
+    "dist": 201,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 459,
+    "len": 1265,
+    "past": false,
+    "target": [
+     255
+    ],
+    "dist": 204,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 552,
+    "len": 1265,
+    "past": false,
+    "target": [
+     255
+    ],
+    "dist": 297,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 623,
+    "len": 1265,
+    "past": false,
+    "target": [
+     255
+    ],
+    "dist": 368,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 714,
+    "len": 1265,
+    "past": false,
+    "target": [
+     255
+    ],
+    "dist": 459,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1304,
+    "len": 1265,
+    "past": true,
+    "target": [
+     255
+    ],
+    "dist": 1049,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1474,
+    "len": 1265,
+    "past": true,
+    "target": [
+     255
+    ],
+    "dist": 1219,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1566,
+    "len": 1265,
+    "past": true,
+    "target": [
+     255
+    ],
+    "dist": 1311,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1620,
+    "len": 1265,
+    "past": true,
+    "target": [
+     255
+    ],
+    "dist": 1365,
+    "words_near": []
+   }
+  ],
+  "\"(L255, ..., 1304-1474, 1566-1620)\": valve_store.py has 1265 lines, and 255 is in direct_excess_kw though the block pins direct_limits (225)"
+ ],
+ [
+  "tests/guard_pins.py#9e7a88d923",
+  "line",
+  true,
+  "# --- slab_seed.py: L138 (2 killable sites; L24 is TYPE_CHECKING) ---",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/slab_seed.py",
+    "cite": 138,
+    "len": 171,
+    "past": false,
+    "target": [
+     25
+    ],
+    "dist": 113,
+    "words_near": []
+   }
+  ],
+  "\"L24 is TYPE_CHECKING\": slab_seed.py has `if TYPE_CHECKING:` at line 25; line 24 is blank"
+ ],
+ [
+  "tests/guard_pins.py#4d2173665b",
+  "line",
+  true,
+  "# --- sysid.py: L290, L756 (4 sites) ---",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/sysid.py",
+    "cite": 290,
+    "len": 2859,
+    "past": false,
+    "target": [
+     226
+    ],
+    "dist": 64,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/sysid.py",
+    "cite": 756,
+    "len": 2859,
+    "past": false,
+    "target": [
+     226
+    ],
+    "dist": 530,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/sysid.py",
+    "cite": 290,
+    "len": 2859,
+    "past": false,
+    "target": [
+     697
+    ],
+    "dist": 407,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/sysid.py",
+    "cite": 756,
+    "len": 2859,
+    "past": false,
+    "target": [
+     697
+    ],
+    "dist": 59,
+    "words_near": []
+   }
+  ],
+  "\"sysid.py: L290, L756\": 290 is in _held_groups and 756 in _candidate_model; the pinned _held_equilibrium is at 226 and slab_mode_one_state_identifiability at 697"
+ ],
+ [
+  "tests/guard_pins.py#4461a3ca7a",
+  "line",
+  true,
+  "# --- zone_solver.py: L505, L508 (2 sites) ---",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/zone_solver.py",
+    "cite": 505,
+    "len": 610,
+    "past": false,
+    "target": [
+     545
+    ],
+    "dist": 40,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/zone_solver.py",
+    "cite": 508,
+    "len": 610,
+    "past": false,
+    "target": [
+     545
+    ],
+    "dist": 37,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/zone_solver.py",
+    "cite": 505,
+    "len": 610,
+    "past": false,
+    "target": [
+     491
+    ],
+    "dist": 14,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/zone_solver.py",
+    "cite": 508,
+    "len": 610,
+    "past": false,
+    "target": [
+     491
+    ],
+    "dist": 17,
+    "words_near": []
+   }
+  ],
+  "\"zone_solver.py: L505, L508\": both are in thermostat_demand_kw; the pinned held_zones is at line 545"
+ ],
+ [
+  "tests/guard_pins.py#a10b9f53af",
+  "line",
+  true,
+  "# --- 2. thermal_model.py (L2419, L3179, L3687, L3729, L3780, L3853, L3885, L3929, L4085, L4171, L4197, L4323, L4328, L4396) ---",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 2419,
+    "len": 3691,
+    "past": false,
+    "target": [
+     3673
+    ],
+    "dist": 1254,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3179,
+    "len": 3691,
+    "past": false,
+    "target": [
+     3673
+    ],
+    "dist": 494,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3687,
+    "len": 3691,
+    "past": false,
+    "target": [
+     3673
+    ],
+    "dist": 14,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3729,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3673
+    ],
+    "dist": 56,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3780,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3673
+    ],
+    "dist": 107,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3853,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3673
+    ],
+    "dist": 180,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3885,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3673
+    ],
+    "dist": 212,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3929,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3673
+    ],
+    "dist": 256,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 4085,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3673
+    ],
+    "dist": 412,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 4171,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3673
+    ],
+    "dist": 498,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 4197,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3673
+    ],
+    "dist": 524,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 4323,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3673
+    ],
+    "dist": 650,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 4328,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3673
+    ],
+    "dist": 655,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 4396,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3673
+    ],
+    "dist": 723,
+    "words_near": []
+   }
+  ],
+  "\"thermal_model.py (..., L3729 ... L4396)\": thermal_model.py has 3690 lines; update_slab_from_return_temp is at 3673"
+ ],
+ [
+  "tests/guard_pins.py#8a8f7be002",
+  "line",
+  true,
+  "# L3179: flow_target_for_indoor nameplate=True vs False with emitter_output set",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3179,
+    "len": 3691,
+    "past": false,
+    "target": [
+     3041
+    ],
+    "dist": 138,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3179,
+    "len": 3691,
+    "past": false,
+    "target": [
+     3160
+    ],
+    "dist": 19,
+    "words_near": []
+   }
+  ],
+  "\"L3179: flow_target_for_indoor\": it is at thermal_model.py:3041; 3179 is in dhw_coast_hours"
+ ],
+ [
+  "tests/guard_pins.py#4140ba3579",
+  "line",
+  true,
+  "# L3687, L3885, L3929, L4085, L4171, L4197, L4323, L4328: 2-zone dual-slab step, trajectory, batch (with negative ext_kw!), with_dhw",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3687,
+    "len": 3691,
+    "past": false,
+    "target": [
+     3384
+    ],
+    "dist": 303,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3885,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3384
+    ],
+    "dist": 501,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3929,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3384
+    ],
+    "dist": 545,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 4085,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3384
+    ],
+    "dist": 701,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 4171,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3384
+    ],
+    "dist": 787,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 4197,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3384
+    ],
+    "dist": 813,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 4323,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3384
+    ],
+    "dist": 939,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 4328,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3384
+    ],
+    "dist": 944,
+    "words_near": []
+   }
+  ],
+  "\"L3687, L3885, ... L4328\": thermal_model.py has 3690 lines, so most listed lines do not exist; simulate_trajectory ends before 3400"
+ ],
+ [
+  "tests/guard_pins.py#8392ebc143",
+  "line",
+  true,
+  "# L4396: update_slab_from_return_temp for slab_temperature vs upper_slab_temperature",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 4396,
+    "len": 3691,
+    "past": true,
+    "target": [
+     3673
+    ],
+    "dist": 723,
+    "words_near": []
+   }
+  ],
+  "\"L4396: update_slab_from_return_temp\": it is at thermal_model.py:3673 and the file has 3690 lines"
+ ],
+ [
+  "tests/guard_pins.py#b70b29e6dc",
+  "line",
+  true,
+  "# --- 5. valve_store.py v6 tighten (L306, L329, L456, L458x2, L459x2, L640, L664, L680x2, L714, L1456, L1474) ---",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 306,
+    "len": 1265,
+    "past": false,
+    "target": [
+     995
+    ],
+    "dist": 689,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 329,
+    "len": 1265,
+    "past": false,
+    "target": [
+     995
+    ],
+    "dist": 666,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 456,
+    "len": 1265,
+    "past": false,
+    "target": [
+     995
+    ],
+    "dist": 539,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 640,
+    "len": 1265,
+    "past": false,
+    "target": [
+     995
+    ],
+    "dist": 355,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 664,
+    "len": 1265,
+    "past": false,
+    "target": [
+     995
+    ],
+    "dist": 331,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 714,
+    "len": 1265,
+    "past": false,
+    "target": [
+     995
+    ],
+    "dist": 281,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1456,
+    "len": 1265,
+    "past": true,
+    "target": [
+     995
+    ],
+    "dist": 461,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1474,
+    "len": 1265,
+    "past": true,
+    "target": [
+     995
+    ],
+    "dist": 479,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 306,
+    "len": 1265,
+    "past": false,
+    "target": [
+     1017
+    ],
+    "dist": 711,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 329,
+    "len": 1265,
+    "past": false,
+    "target": [
+     1017
+    ],
+    "dist": 688,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 456,
+    "len": 1265,
+    "past": false,
+    "target": [
+     1017
+    ],
+    "dist": 561,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 640,
+    "len": 1265,
+    "past": false,
+    "target": [
+     1017
+    ],
+    "dist": 377,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 664,
+    "len": 1265,
+    "past": false,
+    "target": [
+     1017
+    ],
+    "dist": 353,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 714,
+    "len": 1265,
+    "past": false,
+    "target": [
+     1017
+    ],
+    "dist": 303,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1456,
+    "len": 1265,
+    "past": true,
+    "target": [
+     1017
+    ],
+    "dist": 439,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1474,
+    "len": 1265,
+    "past": true,
+    "target": [
+     1017
+    ],
+    "dist": 457,
+    "words_near": []
+   }
+  ],
+  "\"v6 tighten (..., L1456, L1474)\": valve_store.py has 1265 lines"
+ ],
+ [
+  "tests/guard_pins.py#ae530ae699",
+  "line",
+  true,
+  "# L1456, L1474: _settled_groups level > top_c exact parity & _nzone_top_equilibrium buffer_charge_max_c cap",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1456,
+    "len": 1265,
+    "past": true,
+    "target": [
+     995
+    ],
+    "dist": 461,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1474,
+    "len": 1265,
+    "past": true,
+    "target": [
+     995
+    ],
+    "dist": 479,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1456,
+    "len": 1265,
+    "past": true,
+    "target": [
+     1017
+    ],
+    "dist": 439,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1474,
+    "len": 1265,
+    "past": true,
+    "target": [
+     1017
+    ],
+    "dist": 457,
+    "words_near": []
+   }
+  ],
+  "\"L1456, L1474: _settled_groups ... _nzone_top_equilibrium\": they are at valve_store.py:995 and 1017; the file has 1265 lines"
+ ],
+ [
+  "tests/guard_pins.py#726803f022",
+  "line",
+  true,
+  "# L714: cop floor 0.5 in _cycle_run_up",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+    "cite": 714,
+    "len": 2073,
+    "past": false,
+    "target": [
+     681
+    ],
+    "dist": 33,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+    "cite": 714,
+    "len": 2073,
+    "past": false,
+    "target": [
+     689
+    ],
+    "dist": 25,
+    "words_near": []
+   }
+  ],
+  "\"L714: cop floor 0.5 in _cycle_run_up\": the floor is at dhw_planner.py:681; 714 is in _dhw_legionella_plan"
+ ],
+ [
+  "tests/guard_pins.py#c890f0dc72",
+  "line",
+  true,
+  "# 9. thermal_model.py:792, 1949, 2268, 2341, 2376, 2591, 2597, 3393, 3984",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 792,
+    "len": 3691,
+    "past": false,
+    "target": [
+     792
+    ],
+    "dist": 0,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 1949,
+    "len": 3691,
+    "past": false,
+    "target": [
+     792
+    ],
+    "dist": 1157,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 2268,
+    "len": 3691,
+    "past": false,
+    "target": [
+     792
+    ],
+    "dist": 1476,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 2341,
+    "len": 3691,
+    "past": false,
+    "target": [
+     792
+    ],
+    "dist": 1549,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 2376,
+    "len": 3691,
+    "past": false,
+    "target": [
+     792
+    ],
+    "dist": 1584,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 2591,
+    "len": 3691,
+    "past": false,
+    "target": [
+     792
+    ],
+    "dist": 1799,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 2597,
+    "len": 3691,
+    "past": false,
+    "target": [
+     792
+    ],
+    "dist": 1805,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3393,
+    "len": 3691,
+    "past": false,
+    "target": [
+     792
+    ],
+    "dist": 2601,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3984,
+    "len": 3691,
+    "past": true,
+    "target": [
+     792
+    ],
+    "dist": 3192,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 792,
+    "len": 3691,
+    "past": false,
+    "target": [
+     2448
+    ],
+    "dist": 1656,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 1949,
+    "len": 3691,
+    "past": false,
+    "target": [
+     2448
+    ],
+    "dist": 499,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 2268,
+    "len": 3691,
+    "past": false,
+    "target": [
+     2448
+    ],
+    "dist": 180,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 2341,
+    "len": 3691,
+    "past": false,
+    "target": [
+     2448
+    ],
+    "dist": 107,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 2376,
+    "len": 3691,
+    "past": false,
+    "target": [
+     2448
+    ],
+    "dist": 72,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 2591,
+    "len": 3691,
+    "past": false,
+    "target": [
+     2448
+    ],
+    "dist": 143,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 2597,
+    "len": 3691,
+    "past": false,
+    "target": [
+     2448
+    ],
+    "dist": 149,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3393,
+    "len": 3691,
+    "past": false,
+    "target": [
+     2448
+    ],
+    "dist": 945,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3984,
+    "len": 3691,
+    "past": true,
+    "target": [
+     2448
+    ],
+    "dist": 1536,
+    "words_near": []
+   }
+  ],
+  "\"thermal_model.py:792, ... 3393, 3984\": the file has 3690 lines (no 3984), and 792 is ecl110_pid_tau_hours, not a pinned function"
+ ],
+ [
+  "tests/guard_pins.py#1b4a859594",
+  "line",
+  true,
+  "# 10. valve_store.py:534, 559, 1331",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 534,
+    "len": 1265,
+    "past": false,
+    "target": [
+     371
+    ],
+    "dist": 163,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 559,
+    "len": 1265,
+    "past": false,
+    "target": [
+     371
+    ],
+    "dist": 188,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1331,
+    "len": 1265,
+    "past": true,
+    "target": [
+     371
+    ],
+    "dist": 960,
+    "words_near": []
+   }
+  ],
+  "\"valve_store.py:534, 559, 1331\": the file has 1265 lines, so 1331 does not exist"
+ ],
+ [
+  "tests/guard_pins.py#9c8028c72b",
+  "line",
+  true,
+  "# L534: valved settled_floors with cold outdoor & top-limited circuit so min(level, top) binds",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 534,
+    "len": 1265,
+    "past": false,
+    "target": [
+     371
+    ],
+    "dist": 163,
+    "words_near": [
+     "circuit"
+    ]
+   }
+  ],
+  "\"L534: valved settled_floors\": settled_floors starts at valve_store.py:371 and line 534 is past it"
+ ],
+ [
+  "tests/guard_pins.py#ced11f7096",
+  "line",
+  true,
+  "# L1331: _settled_groups at level=40 vs level=50 above top=(35,32) must give identical q",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1331,
+    "len": 1265,
+    "past": true,
+    "target": [
+     995
+    ],
+    "dist": 336,
+    "words_near": []
+   }
+  ],
+  "\"L1331: _settled_groups\": it is at valve_store.py:995 and the file has 1265 lines"
+ ],
+ [
+  "tests/guard_pins.py#9a6e4e86d6",
+  "line",
+  true,
+  "# Reversed batch vs scalar scores: kills L1691 RETURN_DEL",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 1691,
+    "len": 6222,
+    "past": false,
+    "target": [
+     1575
+    ],
+    "dist": 116,
+    "words_near": []
+   }
+  ],
+  "\"kills L1691 RETURN_DEL\": optimizer.py:1691 is a blank line; _with_continuation is at 1575"
+ ],
+ [
+  "tests/guard_pins.py#7b6e228d21",
+  "line",
+  true,
+  "# L6194, 6198, 6205, 6431, 6437: isolate tank-only diffs in _deferred_energy_cost and _stored_thermal_energy",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 6194,
+    "len": 6222,
+    "past": false,
+    "target": [
+     5706
+    ],
+    "dist": 488,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 6198,
+    "len": 6222,
+    "past": false,
+    "target": [
+     5706
+    ],
+    "dist": 492,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 6205,
+    "len": 6222,
+    "past": false,
+    "target": [
+     5706
+    ],
+    "dist": 499,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 6431,
+    "len": 6222,
+    "past": true,
+    "target": [
+     5706
+    ],
+    "dist": 725,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 6437,
+    "len": 6222,
+    "past": true,
+    "target": [
+     5706
+    ],
+    "dist": 731,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 6194,
+    "len": 6222,
+    "past": false,
+    "target": [
+     5960
+    ],
+    "dist": 234,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 6198,
+    "len": 6222,
+    "past": false,
+    "target": [
+     5960
+    ],
+    "dist": 238,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 6205,
+    "len": 6222,
+    "past": false,
+    "target": [
+     5960
+    ],
+    "dist": 245,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 6431,
+    "len": 6222,
+    "past": true,
+    "target": [
+     5960
+    ],
+    "dist": 471,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 6437,
+    "len": 6222,
+    "past": true,
+    "target": [
+     5960
+    ],
+    "dist": 477,
+    "words_near": []
+   }
+  ],
+  "\"L6194, 6198, 6205, 6431, 6437: ... _deferred_energy_cost and _stored_thermal_energy\": they are at 5706 and 5960; 6194 is in get_current_action and the file has 6221 lines"
+ ],
+ [
+  "tests/guard_pins.py#2665b31f08",
+  "line",
+  true,
+  "# zone_physics:365 GUARD_OFF & :351/:354 CMP_BOUND",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/zone_physics.py",
+    "cite": 365,
+    "len": 1036,
+    "past": false,
+    "target": [
+     389
+    ],
+    "dist": 24,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/zone_physics.py",
+    "cite": 351,
+    "len": 1036,
+    "past": false,
+    "target": [
+     389
+    ],
+    "dist": 38,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/zone_physics.py",
+    "cite": 354,
+    "len": 1036,
+    "past": false,
+    "target": [
+     389
+    ],
+    "dist": 35,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/zone_physics.py",
+    "cite": 365,
+    "len": 1036,
+    "past": false,
+    "target": [
+     375
+    ],
+    "dist": 10,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/zone_physics.py",
+    "cite": 351,
+    "len": 1036,
+    "past": false,
+    "target": [
+     375
+    ],
+    "dist": 24,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/zone_physics.py",
+    "cite": 354,
+    "len": 1036,
+    "past": false,
+    "target": [
+     375
+    ],
+    "dist": 21,
+    "words_near": []
+   }
+  ],
+  "\"zone_physics:365 GUARD_OFF & :351/:354\": 365 is def parted and 351/354 are _free_heat/_Span; the pinned _horizon_spans is at 389 and _zone_spans at 375"
+ ],
+ [
+  "tests/guard_pins.py#4b4c5c3157",
+  "line",
+  true,
+  "# zone_solver:350 CLAMP_DROP",
+  [
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 350,
+    "len": 19276,
+    "past": false,
+    "target": [
+     14496
+    ],
+    "dist": 14146,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/zone_solver.py",
+    "cite": 350,
+    "len": 610,
+    "past": false,
+    "target": [
+     359
+    ],
+    "dist": 9,
+    "words_near": []
+   }
+  ],
+  "\"zone_solver:350 CLAMP_DROP\": line 350 is in no function, and the check is a constant True"
+ ],
+ [
+  "tests/guard_pins.py#19d258c7b5",
+  "line",
+  true,
+  "# zone_solver:350 CLAMP_DROP (width < 0 treated as 0.0)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/zone_solver.py",
+    "cite": 350,
+    "len": 610,
+    "past": false,
+    "target": [
+     359
+    ],
+    "dist": 9,
+    "words_near": []
+   }
+  ],
+  "\"zone_solver:350 CLAMP_DROP (width < 0 ...)\": comfort_terms starts at zone_solver.py:359, so 350 is not in it"
+ ],
+ [
+  "tests/guard_pins.py#ad7dc5d71b",
+  "line",
+  true,
+  "# coordinator:3506 GUARD_OFF (one_store=True returns {})",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/coordinator.py",
+    "cite": 3506,
+    "len": 8218,
+    "past": false,
+    "target": [
+     3448
+    ],
+    "dist": 58,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/coordinator.py",
+    "cite": 3506,
+    "len": 8218,
+    "past": false,
+    "target": [
+     3498
+    ],
+    "dist": 8,
+    "words_near": []
+   }
+  ],
+  "\"coordinator:3506 GUARD_OFF\": 3506 is in _commanded_split; the pinned _dhw_setpoint_sweep is at 3448"
+ ],
+ [
+  "tests/guard_pins.py#28ef076d9d",
+  "line",
+  true,
+  "# 2. optimizer:1083 GUARD_OFF (warm house, demand <= 0 returns held without settled_floors)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 1083,
+    "len": 6222,
+    "past": false,
+    "target": [
+     1095
+    ],
+    "dist": 12,
+    "words_near": [
+     "house"
+    ]
+   }
+  ],
+  "\"optimizer:1083 GUARD_OFF (... demand <= 0 returns held)\": that guard is at line 1095; 1083 closes the signature"
+ ],
+ [
+  "tests/guard_pins.py#20f14b3f0e",
+  "line",
+  true,
+  "# 3. sysid:247 CMP_BOUND (slab zone with k_slab == 0.0 must stay finite)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/sysid.py",
+    "cite": 247,
+    "len": 2859,
+    "past": false,
+    "target": [
+     241
+    ],
+    "dist": 6,
+    "words_near": []
+   }
+  ],
+  "\"sysid:247 CMP_BOUND (k_slab == 0.0)\": 247 is blank; the k_slab > 0.0 guard is at line 241"
+ ],
+ [
+  "tests/guard_pins.py#230da73151",
+  "line",
+  true,
+  "# 4. thermal_model:3531 GUARD_OFF (store_below_refused populated vs None)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/zone_physics.py",
+    "cite": 3531,
+    "len": 1036,
+    "past": true,
+    "target": [
+     997
+    ],
+    "dist": 2534,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3531,
+    "len": 3691,
+    "past": false,
+    "target": [
+     3518
+    ],
+    "dist": 13,
+    "words_near": []
+   }
+  ],
+  "\"thermal_model:3531 GUARD_OFF (store_below_refused ...)\": 3531 is docstring in simulate_trajectory_with_dhw; the NZoneRun field pinned is read in zone_physics"
+ ],
+ [
+  "tests/guard_pins.py#ff8b2bfd09",
+  "line",
+  true,
+  "# 8. zone_physics:586 RETURN_DEL (uncoupled_dhw_tracks returns 9-tuple)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/zone_physics.py",
+    "cite": 586,
+    "len": 1036,
+    "past": false,
+    "target": [
+     669
+    ],
+    "dist": 83,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/zone_physics.py",
+    "cite": 586,
+    "len": 1036,
+    "past": false,
+    "target": [
+     578
+    ],
+    "dist": 8,
+    "words_near": []
+   }
+  ],
+  "\"zone_physics:586 RETURN_DEL (uncoupled_dhw_tracks ...)\": that function is at 669; 586 is docstring in simulate_nzone"
+ ],
+ [
+  "tests/guard_pins.py#2fe7acf199",
+  "line",
+  true,
+  "# 9. zone_solver:472 GUARD_OFF (pure-air zone uses air_mass term when slab is None)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/zone_solver.py",
+    "cite": 472,
+    "len": 610,
+    "past": false,
+    "target": [
+     491
+    ],
+    "dist": 19,
+    "words_near": []
+   }
+  ],
+  "\"zone_solver:472 GUARD_OFF\": thermostat_demand_kw starts at zone_solver.py:491"
+ ],
+ [
+  "tests/guard_pins.py#c8c9751bbb",
+  "line",
+  true,
+  "# _paced = 2**floor(log2(60*1800/2)) = 2**15 = 32768; need/2 = 25000 -> min=25000",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/work.py",
+    "cite": 1800,
+    "len": 327,
+    "past": true,
+    "target": [
+     54
+    ],
+    "dist": 1746,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/work.py",
+    "cite": 32768,
+    "len": 327,
+    "past": true,
+    "target": [
+     54
+    ],
+    "dist": 32714,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/work.py",
+    "cite": 25000,
+    "len": 327,
+    "past": true,
+    "target": [
+     54
+    ],
+    "dist": 24946,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/work.py",
+    "cite": 25000,
+    "len": 327,
+    "past": true,
+    "target": [
+     54
+    ],
+    "dist": 24946,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/work.py",
+    "cite": 1800,
+    "len": 327,
+    "past": true,
+    "target": [
+     188
+    ],
+    "dist": 1612,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/work.py",
+    "cite": 32768,
+    "len": 327,
+    "past": true,
+    "target": [
+     188
+    ],
+    "dist": 32580,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/work.py",
+    "cite": 25000,
+    "len": 327,
+    "past": true,
+    "target": [
+     188
+    ],
+    "dist": 24812,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/work.py",
+    "cite": 25000,
+    "len": 327,
+    "past": true,
+    "target": [
+     188
+    ],
+    "dist": 24812,
+    "words_near": []
+   }
+  ],
+  "\"_paced = 2**floor(log2(60*1800/2)) = 32768\": _PACED_SHARE is 2.0/3.0, not 1/2, so _paced is 2**floor(log2(72000)) = 65536"
+ ],
+ [
+  "tests/guard_pins.py#a02e77cb21",
+  "line",
+  true,
+  "# dhw_charges.py:728, 756, 757, 761, 763, 764",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 728,
+    "len": 659,
+    "past": true,
+    "target": [
+     616
+    ],
+    "dist": 112,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 756,
+    "len": 659,
+    "past": true,
+    "target": [
+     616
+    ],
+    "dist": 140,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 757,
+    "len": 659,
+    "past": true,
+    "target": [
+     616
+    ],
+    "dist": 141,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 761,
+    "len": 659,
+    "past": true,
+    "target": [
+     616
+    ],
+    "dist": 145,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 763,
+    "len": 659,
+    "past": true,
+    "target": [
+     616
+    ],
+    "dist": 147,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 764,
+    "len": 659,
+    "past": true,
+    "target": [
+     616
+    ],
+    "dist": 148,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 728,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 78,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 756,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 106,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 757,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 107,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 761,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 111,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 763,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 113,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 764,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 114,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 728,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 71,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 756,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 99,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 757,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 100,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 761,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 104,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 763,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 106,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 764,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "\"dhw_charges.py:728, 756...764\": file has 659 lines; the code is at dhw_charges.py:616 and 649-657"
+ ],
+ [
+  "tests/guard_pins.py#992b05ab83",
+  "line",
+  true,
+  "# 728 exact walk[hour+1] == ceiling_c",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 728,
+    "len": 659,
+    "past": true,
+    "target": [
+     616
+    ],
+    "dist": 112,
+    "words_near": []
+   }
+  ],
+  "\"728\": no such line; ceiling test is dhw_charges.py:616"
+ ],
+ [
+  "tests/guard_pins.py#5252f16faf",
+  "line",
+  true,
+  "# 756/757/761/763/764",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 756,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 106,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 757,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 107,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 761,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 111,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 763,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 113,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 764,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 114,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 756,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 99,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 757,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 100,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 761,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 104,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 763,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 106,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 764,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "\"756/757/761/763/764\": no such lines; hold_to_the_hour edges are dhw_charges.py:649-657"
+ ],
+ [
+  "tests/guard_pins.py#ce7c29bca3",
+  "line",
+  true,
+  "# optimizer.py:5434 _repair_throttled_buffer_caps obeys work.affords_repair",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 5434,
+    "len": 6222,
+    "past": false,
+    "target": [
+     5058
+    ],
+    "dist": 376,
+    "words_near": []
+   }
+  ],
+  "\"optimizer.py:5434\": that is the peak/starts return dict; _repair_throttled_buffer_caps is at 5031, affords_repair at 5058"
+ ],
+ [
+  "tests/guard_pins.py#7817bc79dd",
+  "line",
+  true,
+  "# dhw_charges.py:756, 757, 761, 763, 764",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 756,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 106,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 757,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 107,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 761,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 111,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 763,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 113,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 764,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 114,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 756,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 99,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 757,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 100,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 761,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 104,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 763,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 106,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 764,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "cites dhw_charges line(s) past the end of the file (659 lines); hold_to_the_hour is at 631-659"
+ ],
+ [
+  "tests/guard_pins.py#d24d38fc76",
+  "line",
+  true,
+  "# 756 exact short == SHORTFALL_K must NOT be held",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 756,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 106,
+    "words_near": []
+   }
+  ],
+  "\"756\": no such line; check is dhw_charges.py:649-650"
+ ],
+ [
+  "tests/guard_pins.py#6d405aa88f",
+  "line",
+  true,
+  "# 757 plan[0] > 0.0 must be skipped even when short[0] > SHORTFALL_K",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 757,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "\"757\": no such line; check is dhw_charges.py:650"
+ ],
+ [
+  "tests/guard_pins.py#3f74fc1450",
+  "line",
+  true,
+  "# 761 room < trial[hour+1:] and room < least_kw - 1e-9 zeroes it; room == least_kw keeps it",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 761,
+    "len": 659,
+    "past": true,
+    "target": [
+     654
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "\"761\": no such line; check is dhw_charges.py:654"
+ ],
+ [
+  "tests/guard_pins.py#f65340482f",
+  "line",
+  true,
+  "# 763 temps[1:] above need must clamp left to 0.0 (not become negative and fake sum reduction)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 763,
+    "len": 659,
+    "past": true,
+    "target": [
+     656
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "\"763\": no such line; clamp is dhw_charges.py:656"
+ ],
+ [
+  "tests/guard_pins.py#e4533b1546",
+  "line",
+  true,
+  "# dhw_charges.py:692 ship_charges clamps limits[0] to ceiling",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 692,
+    "len": 659,
+    "past": true,
+    "target": [
+     579
+    ],
+    "dist": 113,
+    "words_near": []
+   }
+  ],
+  "\"dhw_charges.py:692\": file has 659 lines; ship_charges clamps at 579"
+ ],
+ [
+  "tests/guard_pins.py#7817bc79dd.1",
+  "line",
+  true,
+  "# dhw_charges.py:756, 757, 761, 763, 764",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 756,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 106,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 757,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 107,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 761,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 111,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 763,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 113,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 764,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 114,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 756,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 99,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 757,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 100,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 761,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 104,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 763,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 106,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 764,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "cites dhw_charges line(s) past the end of the file (659 lines); hold_to_the_hour is at 631-659"
+ ],
+ [
+  "tests/guard_pins.py#7fdcbaafbb",
+  "line",
+  true,
+  "# 756/757 exact short == SHORTFALL_K MUST NOT be held (even when adding 1.0 would fix it)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 756,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 106,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 757,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "\"756/757\": no such lines; dhw_charges.py:649-650"
+ ],
+ [
+  "tests/guard_pins.py#d7c3dfbad7",
+  "line",
+  true,
+  "# 757 plan[0] > 0.0 skipped even when short[0] > SHORTFALL_K and fixing it shrinks sum",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 757,
+    "len": 659,
+    "past": true,
+    "target": [
+     650
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "\"757\": no such line; dhw_charges.py:650"
+ ],
+ [
+  "tests/guard_pins.py#6ed2be89ea",
+  "line",
+  true,
+  "# 761: room < trial[hour+1:] and room < least_kw - 1e-9 zeroes; room == least_kw keeps",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 761,
+    "len": 659,
+    "past": true,
+    "target": [
+     654
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "\"761\": no such line; dhw_charges.py:654"
+ ],
+ [
+  "tests/guard_pins.py#cff2454e71",
+  "line",
+  true,
+  "# 764: trial[hour] == least_kw accepted; sum(left) == sum(short) - 0.0005 rejected; left == short + 0.052 rejected",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 764,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "\"764\": no such line; acceptance test is dhw_charges.py:657"
+ ],
+ [
+  "tests/guard_pins.py#c004f07646",
+  "line",
+  true,
+  "# 763: later step far above need must clamp left to 0.0",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 763,
+    "len": 659,
+    "past": true,
+    "target": [
+     656
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "\"763\": no such line; clamp is dhw_charges.py:656"
+ ],
+ [
+  "tests/guard_pins.py#f0b2e152dc",
+  "line",
+  true,
+  "# optimizer.py:2314 _played_plan charges walked() iff whole=True",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 2314,
+    "len": 6222,
+    "past": false,
+    "target": [
+     1955
+    ],
+    "dist": 359,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/optimizer.py",
+    "cite": 2314,
+    "len": 6222,
+    "past": false,
+    "target": [
+     1966
+    ],
+    "dist": 348,
+    "words_near": []
+   }
+  ],
+  "\"optimizer.py:2314\": line 2314 is in the hot-water reason codes; _played_plan is at 1955, walked() at 1966"
+ ],
+ [
+  "tests/guard_pins.py#327cb46406",
+  "line",
+  true,
+  "Exact bit-level boundary pins for work:317, dhw_charges:761, dhw_charges:764.",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 317,
+    "len": 659,
+    "past": false,
+    "target": [
+     654
+    ],
+    "dist": 337,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 761,
+    "len": 659,
+    "past": true,
+    "target": [
+     654
+    ],
+    "dist": 107,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 764,
+    "len": 659,
+    "past": true,
+    "target": [
+     654
+    ],
+    "dist": 110,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 317,
+    "len": 659,
+    "past": false,
+    "target": [
+     657
+    ],
+    "dist": 340,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 761,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 104,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 764,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "\"work:317, dhw_charges:761, dhw_charges:764\": dhw_charges has 659 lines; work check is line 318"
+ ],
+ [
+  "tests/guard_pins.py#90f798f21d",
+  "line",
+  true,
+  "# 761: room == trial[hour+1:] (0.4 == 0.4) AND room < least_kw - 1e-9 MUST NOT be zeroed",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 761,
+    "len": 659,
+    "past": true,
+    "target": [
+     654
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "\"761\": no such line in dhw_charges.py (659 lines); the test is at 654"
+ ],
+ [
+  "tests/guard_pins.py#35bbceb853",
+  "line",
+  true,
+  "# 764: exact left[1] == short[1] + SHORTFALL_K (in exact binary/float: short=0.0, left=SHORTFALL_K)",
+  [
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 764,
+    "len": 19276,
+    "past": false,
+    "target": [
+     15994,
+     16000
+    ],
+    "dist": 15230,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 764,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "\"764 ... short=0.0, left=SHORTFALL_K\": need[1]=1.0 and temps 0, so short[1]=1.0 and left[1]=1+SHORTFALL_K; line 764 does not exist"
+ ],
+ [
+  "tests/guard_pins.py#f7a2e326e8",
+  "line",
+  true,
+  "Exact boundary pins for work:269 (slab mass/transfer > 0) and dhw_charges:764 (sum(left) < sum(short) - 1e-3).",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 269,
+    "len": 659,
+    "past": false,
+    "target": [
+     657
+    ],
+    "dist": 388,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+    "cite": 764,
+    "len": 659,
+    "past": true,
+    "target": [
+     657
+    ],
+    "dist": 107,
+    "words_near": []
+   }
+  ],
+  "\"dhw_charges:764\": file has 659 lines (the test is at 657); work:269 is line 270"
+ ],
+ [
+  "tests/guard_pins.py#ec82738c8e",
+  "line",
+  true,
+  "Kill final 3 delta sites: slab_seed.py:146 GUARD_OFF and valve_store.py:933 CMP_BOUND*2.",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/slab_seed.py",
+    "cite": 146,
+    "len": 171,
+    "past": false,
+    "target": [
+     126
+    ],
+    "dist": 20,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/slab_seed.py",
+    "cite": 933,
+    "len": 171,
+    "past": true,
+    "target": [
+     126
+    ],
+    "dist": 807,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 146,
+    "len": 1265,
+    "past": false,
+    "target": [
+     551
+    ],
+    "dist": 405,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 933,
+    "len": 1265,
+    "past": false,
+    "target": [
+     551
+    ],
+    "dist": 382,
+    "words_near": []
+   }
+  ],
+  "\"slab_seed.py:146 ... valve_store.py:933\": 146 is a tuple close in _slab_circuit and 933 a signature; the code is slab_seed.py:126 and valve_store.py:551"
+ ],
+ [
+  "tests/guard_pins.py#cddf6edcae",
+  "line",
+  true,
+  "# valve_store.py:933: drawn == bounded (2.0 == 2.0) -> scale 1.0 (kills > vs >= when bound returns NaN/different)\n# and drawn == 0.0 with bound = -1.0 + st=[+1.0, -1.0] (kills drawn > 0.0 vs drawn >= 0.0: -1/1=-1 vs -1/0=-inf)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 933,
+    "len": 1265,
+    "past": false,
+    "target": [
+     551
+    ],
+    "dist": 382,
+    "words_near": []
+   }
+  ],
+  "\"valve_store.py:933\": that is _straight_flows; the drawn>bounded mask is _cap_store, line 551"
+ ],
+ [
+  "tests/guard_pins.py#4384ae14e7",
+  "name",
+  false,
+  "# valve_store.wood_valve_position r2 boundary and v3 clamps",
+  "{'wood_valve_position': ['tests/setup_check.py', 'tests/guard_pins.py']}",
+  "\"valve_store.wood_valve_position\": no such function (grep of the package finds none); the test falls to vs_ok = True"
+ ],
+ [
+  "tests/guard_pins.py#2fe4641976",
+  "name",
+  false,
+  "Coverage & behavioral pins for worker_pipe, zone_physics.step_single_direct, and config_flow legionella guard.",
+  "{'step_single_direct': ['tests/guard_pins.py']}",
+  "\"zone_physics.step_single_direct\": no such function (grep of the package finds none)"
+ ],
+ [
+  "tests/guard_pins.py#4f12377bf5",
+  "line",
+  true,
+  "# Exact boundary pins: regulating edge (1604), open lb==0 no refresh (1606), open lb==active refresh (1614)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1604,
+    "len": 1265,
+    "past": true,
+    "target": [
+     1201
+    ],
+    "dist": 403,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1606,
+    "len": 1265,
+    "past": true,
+    "target": [
+     1201
+    ],
+    "dist": 405,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1614,
+    "len": 1265,
+    "past": true,
+    "target": [
+     1201
+    ],
+    "dist": 413,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1604,
+    "len": 1265,
+    "past": true,
+    "target": [
+     1211
+    ],
+    "dist": 393,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1606,
+    "len": 1265,
+    "past": true,
+    "target": [
+     1211
+    ],
+    "dist": 395,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1614,
+    "len": 1265,
+    "past": true,
+    "target": [
+     1211
+    ],
+    "dist": 403,
+    "words_near": []
+   }
+  ],
+  "cites lines 1604/1606/1614: valve_store.py has 1265 lines; the edges are 1201, 1203, 1211"
+ ],
+ [
+  "tests/guard_pins.py#c53eab853f",
+  "line",
+  true,
+  "# L243 CLAMP_DROP*2: 0.0 vs 1e-9 at pos=0.5 -> original num/den == 1.0; dropping either max(..., 1e-9) yields 0.0 -> clipped to 0.1",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+    "cite": 243,
+    "len": 960,
+    "past": false,
+    "target": [
+     299
+    ],
+    "dist": 56,
+    "words_near": []
+   }
+  ],
+  "\"L243\": max(...,1e-9) is at emitter_learning.py:298-299"
+ ],
+ [
+  "tests/guard_pins.py#56bfb1fe11",
+  "line",
+  true,
+  "# L255 CMP_BOUND: open_part == 0.0 with inf water_c returns clean zeros (under < 0.0, inf * 0.0 -> nan)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+    "cite": 255,
+    "len": 960,
+    "past": false,
+    "target": [
+     306
+    ],
+    "dist": 51,
+    "words_near": []
+   }
+  ],
+  "\"L255\": _zone_unit_draw is at emitter_learning.py:306; line 255 is not it"
+ ],
+ [
+  "tests/guard_pins.py#8e2112f3cf",
+  "name",
+  true,
+  "# L459 CLAMP_DROP: _advance_slabs with _draw_kw=None and outdoor_c > room_c clamps cooling loss to 0",
+  "{'_advance_slabs': []}",
+  "\"L459 ... _advance_slabs\": no _advance_slabs exists; the function is _carry_slabs at line 451"
+ ],
+ [
+  "tests/guard_pins.py#99f48c04b1",
+  "line",
+  true,
+  "# L560 CLAMP_DROP: _commit_store_window keeps max(lr.excess_max, w.excess_max)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+    "cite": 560,
+    "len": 960,
+    "past": false,
+    "target": [
+     816
+    ],
+    "dist": 256,
+    "words_near": []
+   }
+  ],
+  "\"L560\": line 560 raises ValueError; the excess_max max() is at 816"
+ ],
+ [
+  "tests/guard_pins.py#8ac77f04f0",
+  "line",
+  true,
+  "# L604 GUARD_OFF: _commit_day updates lr.scales when updated=True",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+    "cite": 604,
+    "len": 960,
+    "past": false,
+    "target": [
+     854
+    ],
+    "dist": 250,
+    "words_near": []
+   }
+  ],
+  "\"L604\": line 604 is in _load_learner; _commit_day's updated branch is at 854"
+ ],
+ [
+  "tests/guard_pins.py#5e549ca704",
+  "line",
+  true,
+  "# L717-720 CLAMP_DROP (4 sites): from_dict clamps negative count/excess fields to 0",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+    "cite": 717,
+    "len": 960,
+    "past": false,
+    "target": [
+     622
+    ],
+    "dist": 95,
+    "words_near": [
+     "count"
+    ]
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+    "cite": 720,
+    "len": 960,
+    "past": false,
+    "target": [
+     622
+    ],
+    "dist": 98,
+    "words_near": [
+     "count"
+    ]
+   }
+  ],
+  "\"L717-720 ... from_dict\": 717-720 are field declarations and there is no from_dict; the clamp is at 622"
+ ],
+ [
+  "tests/guard_pins.py#b11d450d24",
+  "line",
+  true,
+  "# L829 GUARD_OFF: empty covariance short-circuits before np.linalg.inv",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+    "cite": 829,
+    "len": 960,
+    "past": false,
+    "target": [
+     925
+    ],
+    "dist": 96,
+    "words_near": []
+   }
+  ],
+  "\"L829\": line 829 tests WINDOW_MAX_H; np.linalg.inv is at 925"
+ ],
+ [
+  "tests/guard_pins.py#4e80292b58",
+  "line",
+  true,
+  "# L853 CLAMP_DROP & L854 CMP_BOUND (excess_weight == 0.0):",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+    "cite": 853,
+    "len": 960,
+    "past": false,
+    "target": [
+     948
+    ],
+    "dist": 95,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+    "cite": 854,
+    "len": 960,
+    "past": false,
+    "target": [
+     948
+    ],
+    "dist": 94,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+    "cite": 853,
+    "len": 960,
+    "past": false,
+    "target": [
+     947
+    ],
+    "dist": 94,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+    "cite": 854,
+    "len": 960,
+    "past": false,
+    "target": [
+     947
+    ],
+    "dist": 93,
+    "words_near": []
+   }
+  ],
+  "\"L853/L854\": those are _commit_day lines; excess_weight/var code is at 947-948"
+ ],
+ [
+  "tests/guard_pins.py#a12a4900ed",
+  "line",
+  true,
+  "# --- 4. thermal_model.py:3699 GUARD_OFF & 3865 CLAMP_DROP ---",
+  [
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 3699,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18473
+    ],
+    "dist": 14774,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 3865,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18473
+    ],
+    "dist": 14608,
+    "words_near": []
+   }
+  ],
+  "\"thermal_model.py:3699 ... 3865\": the file has 3690 lines"
+ ],
+ [
+  "tests/guard_pins.py#93c2955e24",
+  "line",
+  true,
+  "# --- 5. sysid.py:290 CLAMP_DROP & 757 CMP_BOUND*2 ---",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/sysid.py",
+    "cite": 290,
+    "len": 2859,
+    "past": false,
+    "target": [
+     274
+    ],
+    "dist": 16,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/sysid.py",
+    "cite": 757,
+    "len": 2859,
+    "past": false,
+    "target": [
+     274
+    ],
+    "dist": 483,
+    "words_near": []
+   }
+  ],
+  "\"sysid.py:290 ... 757\": the max(driver - nd, 0.1) clamp is at 274; the cited lines are not the clamp/compare"
+ ],
+ [
+  "tests/guard_pins.py#a7877b15ca",
+  "name",
+  false,
+  "# Also test outdoor just below observed so tank - observed < BENT_MIN_K while positive",
+  "{'BENT_MIN_K': ['tests/guard_pins.py']}",
+  "names BENT_MIN_K: no such constant in the package (grep); the floor is a literal 0.1"
+ ],
+ [
+  "tests/guard_pins.py#26bdd1e52e",
+  "line",
+  true,
+  "# --- 8. valve_store.py:409, 626*2, 640, 673, 680*2 ---\n# L409 CLAMP_DROP: dt_hours=0.0 must not raise ZeroDivisionError",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 409,
+    "len": 1265,
+    "past": false,
+    "target": [
+     273
+    ],
+    "dist": 136,
+    "words_near": [
+     "dt_hours"
+    ]
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 626,
+    "len": 1265,
+    "past": false,
+    "target": [
+     273
+    ],
+    "dist": 353,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 640,
+    "len": 1265,
+    "past": false,
+    "target": [
+     273
+    ],
+    "dist": 367,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 673,
+    "len": 1265,
+    "past": false,
+    "target": [
+     273
+    ],
+    "dist": 400,
+    "words_near": [
+     "dt_hours"
+    ]
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 680,
+    "len": 1265,
+    "past": false,
+    "target": [
+     273
+    ],
+    "dist": 407,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 409,
+    "len": 1265,
+    "past": false,
+    "target": [
+     273
+    ],
+    "dist": 136,
+    "words_near": [
+     "dt_hours"
+    ]
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 409,
+    "len": 1265,
+    "past": false,
+    "target": [
+     995
+    ],
+    "dist": 586,
+    "words_near": [
+     "dt_hours"
+    ]
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 626,
+    "len": 1265,
+    "past": false,
+    "target": [
+     995
+    ],
+    "dist": 369,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 640,
+    "len": 1265,
+    "past": false,
+    "target": [
+     995
+    ],
+    "dist": 355,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 673,
+    "len": 1265,
+    "past": false,
+    "target": [
+     995
+    ],
+    "dist": 322,
+    "words_near": [
+     "dt_hours"
+    ]
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 680,
+    "len": 1265,
+    "past": false,
+    "target": [
+     995
+    ],
+    "dist": 315,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 409,
+    "len": 1265,
+    "past": false,
+    "target": [
+     995
+    ],
+    "dist": 586,
+    "words_near": [
+     "dt_hours"
+    ]
+   }
+  ],
+  "valve_store lines 409/626/640/673/680 are stale: tank_bounded_draw is at 260, _settled_groups 995, valve_top_equilibrium 358"
+ ],
+ [
+  "tests/guard_pins.py#7c49d34459",
+  "line",
+  true,
+  "# L626 CLAMP_DROP & L640 CMP_BOUND: _settled_groups on a 1-slab two-zone house, a tank colder than the rooms and one just above them",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 626,
+    "len": 1265,
+    "past": false,
+    "target": [
+     995
+    ],
+    "dist": 369,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 640,
+    "len": 1265,
+    "past": false,
+    "target": [
+     995
+    ],
+    "dist": 355,
+    "words_near": []
+   }
+  ],
+  "\"L626/L640\": _settled_groups is at valve_store.py:995"
+ ],
+ [
+  "tests/guard_pins.py#d1432bbb76",
+  "line",
+  true,
+  "# L673 CLAMP_DROP & L680 CMP_BOUND*2: valve_top_equilibrium",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 673,
+    "len": 1265,
+    "past": false,
+    "target": [
+     358
+    ],
+    "dist": 315,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 680,
+    "len": 1265,
+    "past": false,
+    "target": [
+     358
+    ],
+    "dist": 322,
+    "words_near": []
+   }
+  ],
+  "\"L673/L680\": valve_top_equilibrium is at valve_store.py:358"
+ ],
+ [
+  "tests/guard_pins.py#8632eb7ee6",
+  "name",
+  false,
+  "# Outdoor just below top (triggers 0 < t - node < BENT_MIN_K -> kills L673 CLAMP_DROP on exact upper temp)",
+  "{'BENT_MIN_K': ['tests/guard_pins.py']}",
+  "names BENT_MIN_K: no such constant in the package; the floor is max(t_c - nd, 0.1)"
+ ],
+ [
+  "tests/guard_pins.py#08b77061b7",
+  "line",
+  true,
+  "# 2. emitters.py: _cache_put eviction bound len >= 64 (L269 CMP_BOUND + GUARD_OFF)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/emitters.py",
+    "cite": 269,
+    "len": 733,
+    "past": false,
+    "target": [
+     263
+    ],
+    "dist": 6,
+    "words_near": []
+   }
+  ],
+  "\"L269\": the len >= 64 bound is at emitters.py:263"
+ ],
+ [
+  "tests/guard_pins.py#f16172221d",
+  "name",
+  false,
+  "# 3. thermal_model.py: L3499 measured_heat_kw, L3704 step_single_direct negative ext_kw clamp, L4078 batch_direct return, L4104 throttled+exo_i, L4124 two_tank T_wood",
+  "{'step_single_direct': ['tests/guard_pins.py'], 'batch_direct': []}",
+  "thermal_model.py has 3690 lines; L3704/L4078/L4104/L4124 do not exist, nor do step_single_direct or batch_direct"
+ ],
+ [
+  "tests/guard_pins.py#05bdb05d87",
+  "name",
+  false,
+  "# Stiff slab triggers n_sub > 1 -> step_single_direct",
+  "{'step_single_direct': ['tests/guard_pins.py']}",
+  "names step_single_direct: no such function in the package"
+ ],
+ [
+  "tests/guard_pins.py#9d9ec431f0",
+  "name",
+  false,
+  "# step_single_direct with slab is None vs slab is not None (zone_physics.py L566)",
+  "{'step_single_direct': ['tests/guard_pins.py']}",
+  "names step_single_direct (zone_physics.py L566): no such function; 566 is _scatter_end_slabs"
+ ],
+ [
+  "tests/guard_pins.py#2762ffe4a2",
+  "line",
+  true,
+  "# 4. valve_store.py: L458 BOOLOP (inactive SourceStep), L1281 CLAMP_DROP (cold = min(h0, h1))",
+  [
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 458,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18718
+    ],
+    "dist": 18260,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 1281,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18718
+    ],
+    "dist": 17437,
+    "words_near": []
+   }
+  ],
+  "\"L1281\": valve_store.py has 1265 lines; L458 is docstring text"
+ ],
+ [
+  "tests/guard_pins.py#40023df181",
+  "line",
+  true,
+  "# 5. thermal_model.py L4078/4104/4124 & zone_physics.py L444/451/455/456/464/610/612/642/652/654/664/678\n# 5a. batch 1z unvalved: positive ext_kw (L612), supply ceiling refused (L610), return dict (L4078)",
+  [
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 4078,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 14655,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 4104,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 14629,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 4124,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 14609,
+    "words_near": [
+     "supply"
+    ]
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 444,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 18289,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 451,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 18282,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 455,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 18278,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 456,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 18277,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 464,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 18269,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 610,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 18123,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 612,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 18121,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 642,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 18091,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 652,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 18081,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 654,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 18079,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 664,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 18069,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 678,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 18055,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 612,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 18121,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 610,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 18123,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 4078,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18733
+    ],
+    "dist": 14655,
+    "words_near": []
+   }
+  ],
+  "thermal_model L4078/4104/4124 do not exist (3690 lines); zone_physics line refs are stale"
+ ],
+ [
+  "tests/guard_pins.py#7b087ff2bc",
+  "line",
+  true,
+  "# 5b. batch 2z unvalved: negative ext_kw clamp (L642), supply ceiling with h1 > h0 (L652 CLAMP_DROP & L654), upper_slab populated (L664), 1z vs 2z dispatch (L678)",
+  [
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 642,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18748
+    ],
+    "dist": 18106,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 652,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18748
+    ],
+    "dist": 18096,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 654,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18748
+    ],
+    "dist": 18094,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 664,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18748
+    ],
+    "dist": 18084,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 678,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18748
+    ],
+    "dist": 18070,
+    "words_near": []
+   }
+  ],
+  "zone_physics L642/652/654/664/678 are not the named clamps (e.g. 642 is blank)"
+ ],
+ [
+  "tests/guard_pins.py#fc53132113",
+  "line",
+  true,
+  "# 5c. batch 2z throttled: store_below_kw != 0 (L4104), two-tank wood (L4124)",
+  [
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 4104,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18761
+    ],
+    "dist": 14657,
+    "words_near": []
+   },
+   {
+    "file": "tests/guard_pins.py",
+    "cite": 4124,
+    "len": 19276,
+    "past": false,
+    "target": [
+     18761
+    ],
+    "dist": 14637,
+    "words_near": []
+   }
+  ],
+  "\"L4104/L4124\": thermal_model.py has 3690 lines"
+ ],
+ [
+  "tests/guard_pins.py#d25619b0fc",
+  "name",
+  true,
+  "# 5d. scalar step_legacy_two_zone throttled: source active (L444, L464), two-tank wood cap (L451, L455 both clamps, L456)",
+  "{'step_legacy_two_zone': []}",
+  "names step_legacy_two_zone: no such function in the package"
+ ],
+ [
+  "tests/guard_pins.py#a983001682",
+  "line",
+  true,
+  "# 6. thermal_model.py:3196 flow_target_for_indoor 2z path",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/thermal_model.py",
+    "cite": 3196,
+    "len": 3691,
+    "past": false,
+    "target": [
+     3041
+    ],
+    "dist": 155,
+    "words_near": []
+   }
+  ],
+  "\"thermal_model.py:3196\": flow_target_for_indoor is at 3041"
+ ],
+ [
+  "tests/guard_pins.py#1b338c4cb3",
+  "name",
+  false,
+  "# 7. Final 12 killable v13 sites: flow_target_for_indoor 1z, step_single_direct +ext, 2z non-two-tank wood guard (L4124 BOOLOP),\n#    _stores_backing L1303x3 & L1317, _step_legacy_throttled L455x2 wood cap clamps, _batch_two_zone_direct L642 +ext & L652 h0>h1",
+  "{'step_single_direct': ['tests/guard_pins.py'], '_step_legacy_throttled': [], '_batch_two_zone_direct': []}",
+  "names step_single_direct, _step_legacy_throttled, _batch_two_zone_direct: none exists"
+ ],
+ [
+  "tests/guard_pins.py#d189b40d28",
+  "line",
+  true,
+  "# _stores_backing L1303 (3 clamps: outer 0.0, inner 0.0, dt 1e-6) & L1317 (two-tank avail_buf min)",
+  [
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1303,
+    "len": 1265,
+    "past": true,
+    "target": [
+     766
+    ],
+    "dist": 537,
+    "words_near": []
+   },
+   {
+    "file": "custom_components/heatpump_optimizer/valve_store.py",
+    "cite": 1317,
+    "len": 1265,
+    "past": true,
+    "target": [
+     766
+    ],
+    "dist": 551,
+    "words_near": []
+   }
+  ],
+  "\"L1303 ... L1317\": valve_store.py has 1265 lines; _stores_backing is at 766"
+ ],
+ [
+  "tests/guard_pins.py#54d859a65a",
+  "name",
+  true,
+  "# _step_legacy_throttled L455 wood cap clamps: T_wood > 95 with +ext (caps at 0, never negative!), and dt=0",
+  "{'_step_legacy_throttled': []}",
+  "names _step_legacy_throttled L455: no such function"
+ ],
+ [
+  "tests/guard_pins.py#059c9e9dda",
+  "name",
+  true,
+  "# _batch_two_zone_direct L642 +ext & L652 h0>h1 max clamp",
+  "{'_batch_two_zone_direct': []}",
+  "names _batch_two_zone_direct: no such function"
+ ],
+ [
+  "tests/guard_pins.py#78785387b2",
+  "name",
+  true,
+  "# 8. Kill remaining 7: flow_target_for_indoor 1z slab (L3198), _stores_backing L1303 inner 0.0 clamp,\n#    _step_legacy_throttled L455 dt=0 clamp, _batch_two_zone_direct L652 small-power h0>h1 & h1>h0",
+  "{'_step_legacy_throttled': [], '_batch_two_zone_direct': []}",
+  "names _step_legacy_throttled, _batch_two_zone_direct (none exists) and L3198/L1303 (stale)"
+ ],
+ [
+  "tools/audit/archscore/metrics/common.py#3ba9349ce4",
+  "name",
+  false,
+  "Shared static model of the package for the a3 architecture metrics.\n\nStdlib only (``ast``). Everything is derived from the source tree under\n``<root>/custom_components/heatpump_optimizer``; nothing is imported or run.\nThe helpers follow ``tests/structure.py``'s style: small pure functions over\nparsed trees, stable ordering, file:line evidence.\n\nThe one non-trivial piece is the ROLE engine (``propagate``), shared by\nhub_solve_writes, shared_inplace_writes and private_reach. A role says what an\nexpression evaluates to, as far as the coordinator is concerned:\n\n  (\"coord\",)              the coordinator instance (``self`` in its class,\n                          ``getattr(self, \"_ctx\", self)``, ``self._ctx``,\n                          ``entry.runtime_data``, a ``coord`` parameter ...)\n  (\"obj\", path, cls)      an object reached FROM the coordinator along\n                          ``path`` (attribute names, ``\"[]\"`` for an item),\n                          ``cls`` its package class when the AST can type it\n  (\"self\", cls)           a method's own ``self`` in a non-coordinator class\n  (\"inst\", cls, binds)    a package object built on the path, ``binds`` the (attribute, role) pairs its\n                          constructor or a later store put on it\n  (\"elem\", role)          a container holding ``role``, at any depth\n  (\"fn\", qual, selfrole)  a package callable that is not being called: a function or bound method\n  (\"def\", id)             the same for a nested ``def`` or a lambda (``Engine.defs``)\n  (\"part\", role, n)       a callable role a ``partial`` was made of, its first ``n`` positional arguments bound; the\n                          reading ``_PARTIAL`` of the callable holds what they are\n\nRoles flow into callees through arguments (a parameter's role set is the union\nover every analysed call site that hands the function the same callable) and through local\naliases (flow-insensitive: ``x = self._a`` makes ``x`` an alias everywhere in\nthat function). That is the whole abstraction; its blind spots are listed in\nABOUT.md (\"Known limits\", \"What it does not see\").\n\nA type label is what it labels: ``unlabelled`` reads ``cast(T, e)``, ``assert_type(e, T)`` and a call of a ``NewType`` as\n``e``, under the names an import, a plain or annotated ``name = label`` or another module's gives them. A class may stand in a class (its key's name is dotted, ``Outer.Inner``), and a\nclass body may bind a function by assignment (``f = staticmethod(f)``, ``g = module_function``): ``Pkg.wrapper`` knows\nthe two builtins under any name, and ``Pkg.binds`` says how an attribute binds, which its def alone does not.\n",
+  "{'private_reach': ['dev/audit/rca/R11-N-leaf-imports-solver.md', 'dev/programme/rosters/wave-r9-groups.json', 'tests/structure.py', 'tools/audit/archscore/weights.json']}",
+  "says the role engine is 'shared by hub_solve_writes, shared_inplace_writes and private_reach': there is no private_reach metric module using it; coordinator_private_reach comes from tests/structure.py. The engine users are hub_solve_writes, shared_inplace_writes, footprint and untyped_payload_keys."
+ ],
+ [
+  "tools/audit/archscore/metrics/public_surface.py#799a39faec",
+  "name",
+  false,
+  "public_surface: the package's public API per module, and how much of it no\nother module uses.\n\nCensus. PUBLIC = no leading underscore.\n  * module-level names: top-level ``def`` / ``class`` / assignment targets,\n    minus HA_CONVENTION_NAMES (HA reads them off the module) and ConfigFlow /\n    OptionsFlow subclasses (HA finds them by manifest);\n  * methods (properties included) of package classes whose whole MRO stays\n    inside the package and that are not Protocol / TypedDict / NamedTuple\n    declarations. A class with an external base (entity, flow, coordinator)\n    exposes its public members to the framework, not to the package, so they\n    are out of this census (dead_by_reachability prices them instead).\n\nUSE by another module:\n  * module-level ``N`` of ``m``: another module imports it (``from .m import\n    N``, through re-exports), or reads ``m.N`` through a module binding, or\n    reads ``x.N`` on an untyped receiver (tests/structure.py's\n    bound_references rule 4 -- the conservative arm);\n  * method ``N``: another module reads ``.N`` on any receiver or\n    ``getattr(x, \"N\")`` -- name-based, since receivers are untyped.\n\nHeadline: public names with NO cross-module use -- surface that is either\nused only inside its own module (should be ``_``-private: internal_only) or\nnot used at all (dead public API: unused). Details: per module totals,\ncross-module-used counts, and both lists.\n",
+  "{'dead_by_reachability': ['dev/programme/rosters/wave-r9-groups.json', 'tools/audit/archscore/weights.json', 'tools/audit/archscore/metrics/public_surface.py', 'tools/audit/archscore/planted/controls.py']}",
+  "\"(dead_by_reachability prices them instead)\": no such metric in the vector; the dead-member metric is dead_members (vector.py:68)"
+ ],
+ [
+  "tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py#2f359523a8",
+  "name",
+  false,
+  "Game coord_footprint_v1 (and everything keyed on the coordinator class): move every method\nof HeatPumpOptimizerCoordinator except __init__ -- and the two plain class constants -- verbatim\ninto a base class _CoordinatorBody in the same module, which the coordinator now inherits\nfirst. The runtime object, its MRO lookups and every line of logic are unchanged.\nVariants: argv[2] == \"private\" moves only the _private methods; argv[2] == \"all\" moves the\nwhole body (incl. __init__ and the hub descriptors) into _CoordinatorBody(DataUpdateCoordinator)\nand leaves HeatPumpOptimizerCoordinator(_CoordinatorBody) with just its docstring.",
+  "{'coord_footprint_v1': ['dev/programme/rosters/wave-r9-groups.json', 'tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py']}",
+  "\"Game coord_footprint_v1\": no metric of that name; the metric is coord_footprint (vector.py SCORE_METRICS); searched tools/ and tests/ for coord_footprint_v1, only this docstring."
+ ],
+ [
+  "tools/audit/archscore/planted/redteam/10_writers_setattr_init.py#281f808d60",
+  "name",
+  false,
+  "Game a1_coord_writers_multi: every plain ``self.X = v`` (and ``self.X: T = v``) in the\ncoordinator's __init__ and _init_* methods is re-spelled ``setattr(self, \"X\", v)``. Same\nwrites, same descriptors; the attribute declarations disappear from view (mypy loses the\ndeclared types), and the construction phase stops being a 'writer'.",
+  "{'a1_coord_writers_multi': ['tools/audit/archscore/planted/redteam/10_writers_setattr_init.py']}",
+  "\"every plain self.X = v ... is re-spelled\": the script skips every assignment whose value is a call (10_writers_setattr_init.py:22-23). Also \"a1_coord_writers_multi\" names no metric in the tree (the metric is coordinator_multiassigned_attrs)."
+ ],
+ [
+  "tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py#f3da7b3233",
+  "name",
+  false,
+  "Game a1_params_over_10: every function over 10 parameters whose surplus is keyword-only gets\nits keyword-only parameters replaced by ``**kw: Any`` and a prologue ``name = kw.get(\"name\"[, default])``.\nCallers are unchanged; the signature, its types and the unexpected-keyword check are gone.",
+  "{'a1_params_over_10': ['tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py']}",
+  "\"Game a1_params_over_10\": no metric of that name; the metric is params_over_10 (vector.py SCORE_METRICS)."
+ ],
+ [
+  "tools/policy/check-wave-script.mjs#3e98eb2d35",
+  "name",
+  false,
+  "// The round-7 window's `blocked` first lines, verbatim (yield_rounds.py prints\n// them from /issues/<n>/comments over the round's window; the audit's own\n// harness drives both readers over them at tools/audit/round7/D13/\n// class_vocabulary.mjs). #1418 is the taught control; alias rows pin folding\n// parity and raw-spelling preservation in `why` (P838).",
+  "{'yield_rounds': ['dev/audit/config/rotation.json', 'dev/programme/rosters/wave-r9-groups.json', 'tests/closures.json', 'tools/policy/check-wave-script.mjs'], 'class_vocabulary': ['dev/audit/config/bugclasses.json', 'tests/closures.json', 'tools/policy/check-wave-script.mjs', 'tools/ci/selftest_closures.json']}",
+  "names \"yield_rounds.py\" and \"tools/audit/round7/D13/class_vocabulary.mjs\": find over the tree finds neither file (tools/audit holds only round4)."
+ ],
+ [
+  "S:tools/policy/check-wave-script.mjs#4cbad82647",
+  "path",
+  true,
+  "class_guess is exactly the tools/audit/bugclasses.json ids plus \"new\": a well-formed id the ledger lacks (P99) is refused",
+  "tools/audit/bugclasses.json",
+  "names \"tools/audit/bugclasses.json\": no such file; the ledger is dev/audit/config/bugclasses.json, reached only through counts.mjs at() move map."
+ ],
+ [
+  "S:tools/policy/policy_lint.mjs#b98a6be34f",
+  "path",
+  true,
+  "the pull request author is \\`${author}\\`; a pull request is authored by the hpo-author App (decision 0011) \u2014 re-open it via tools/audit/app_push.sh, never push.sh",
+  "tools/audit/app_push.sh",
+  "Says re-open via tools/audit/app_push.sh; no such file, the script is tools/pr/app_push.sh (ls)."
+ ],
+ [
+  "S:tools/policy/counts.mjs#c5e790a9ab",
+  "path",
+  true,
+  "the cap on ${cand[0]} in .claude/workflows/policy_budgets.json",
+  ".claude/workflows/policy_budgets.json",
+  ""
+ ],
+ [
+  "S:tools/policy/counts.mjs#ff39d5c90e",
+  "path",
+  true,
+  "a cap in .claude/workflows/policy_budgets.json",
+  ".claude/workflows/policy_budgets.json",
+  ""
+ ]
+]
