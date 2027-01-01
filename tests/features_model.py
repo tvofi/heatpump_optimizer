@@ -16943,6 +16943,7 @@ R.check("an outlet-capped store does not spin the greedy planner on a physically
 
 R.section("#5184: a comfort weight from before the currency's own scale is restated once")
 from heatpump_optimizer.comfort_learning import ComfortLearner as _CmLearner  # noqa: E402
+from heatpump_optimizer import comfort_learning as _cm_cl  # noqa: E402
 
 _CM_EUR, _CM_JPY = 0.088, 15.3
 
@@ -16952,7 +16953,7 @@ def _cm_restated(level, configured, learned=None, **record):
     learner = _CmLearner.from_dict({"configured_weight": configured, "learned_weight": learned or configured, **record}, configured)
     out = []
     for _ in range(2):
-        learner.restate(level)
+        learner = _cm_cl.restated(learner, level)
         out.append((learner.configured_weight, learner.learned_weight))
     return out
 
@@ -16962,10 +16963,10 @@ _cm_rows = {  # level, configured, learned -> both after it: the weight that cos
     (_CM_EUR, 5.0, 5.0): (5.0, 5.0), (_CM_EUR, 10.0, 12.0): (10.0, 12.0), (_CM_EUR, 5.0, 1.0): (5.0, 5.0),
     (_CM_JPY, 20.0, 20.0): (5.0, 5.0), (_CM_JPY, 2.0, 2.0): (2.0, 2.0), (1.5, 9.0, 6.0): (6.0, 5.0),
     (1.0, 0.5, 1.0): (0.5, 1.0), (1.0, 12.0, 30.0): (12.0, 30.0)}
-_cm_got = {row: _cm_restated(*row) for row in _cm_rows} if hasattr(_CmLearner, "restate") else {}
+_cm_got = {row: _cm_restated(*row) for row in _cm_rows} if hasattr(_cm_cl, "restated") else {}
 R.check("#5184: each weight becomes the one that costs the same, no further than the default, and a second call moves nothing; "
         "a level of 1 moves none", _cm_got == {row: [want, want] for row, want in _cm_rows.items()},
-        repr({r: (v, _cm_rows[r]) for r, v in _cm_got.items() if v != [_cm_rows[r]] * 2}) if _cm_got else "no restate")
+        repr({r: (v, _cm_rows[r]) for r, v in _cm_got.items() if v != [_cm_rows[r]] * 2}) if _cm_got else "no restated")
 
 
 def _cm_mark(data, weight, **kw):

@@ -25,13 +25,14 @@ resettable, because an invisible self-adjusting objective would be alarming.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any
 
 import numpy as np
 
-from .const import DEFAULT_COMFORT_WEIGHT, finite_float
+from .const import CONF_COMFORT_WEIGHT, CONF_COMFORT_WEIGHT_OLD_SCALE, DEFAULT_COMFORT_WEIGHT, finite_float
 from .drift import utc_elapsed_seconds
 from .drift import stored_instant
 from .payload import ComfortLearning
@@ -227,18 +228,6 @@ class ComfortLearner:
         self.overrides = 0
         self.history = []
 
-    def restate(self, level: float) -> None:
-        """Put weights from before the currency's own scale on it, once.
-
-        Each becomes the weight that costs the same as before at ``level``
-        (``currency.price_level``), no further from the one set than the default.
-        """
-        if not self.per_currency and level != 1.0:
-            self.configured_weight, self.learned_weight = (
-                sorted((w, round(w / level, 1), DEFAULT_COMFORT_WEIGHT))[1]
-                for w in (self.configured_weight, self.learned_weight))
-        self.per_currency = True
-
     # -- reporting / persistence -------------------------------------------
 
     def weight_in_force(self, learning: bool) -> float:
@@ -326,6 +315,27 @@ class ComfortLearner:
             return learner
         learner.learned_weight, learner.evidence, learner.overrides = weight, evidence, overrides
         return learner
+
+
+def restated(learner: ComfortLearner, level: float) -> ComfortLearner:
+    """``learner`` with its weights of before the currency's own scale put on it (#5184).
+
+    Each weight becomes the one that costs the same as before at ``level``
+    (``currency.price_level``), no further from the one set than the default.
+    """
+    if learner.per_currency or level == 1.0:
+        return replace(learner, per_currency=True)
+    configured, learned = (sorted((w, round(w / level, 1), DEFAULT_COMFORT_WEIGHT))[1]
+                           for w in (learner.configured_weight, learner.learned_weight))
+    return replace(learner, configured_weight=configured, learned_weight=learned, per_currency=True)
+
+
+def restated_options(options: Mapping[str, Any], weight: float, level: float) -> dict[str, Any] | None:
+    """The entry's options with the restated ``weight`` and without the mark; None where they stand, at the krona's level always."""
+    marked = CONF_COMFORT_WEIGHT_OLD_SCALE in options
+    if level == 1.0 or not marked and weight == options.get(CONF_COMFORT_WEIGHT, DEFAULT_COMFORT_WEIGHT):
+        return None
+    return {**{k: v for k, v in options.items() if k != CONF_COMFORT_WEIGHT_OLD_SCALE}, CONF_COMFORT_WEIGHT: weight}
 
 
 #: The fields ``record_override`` writes into one history row, beside its stamp.

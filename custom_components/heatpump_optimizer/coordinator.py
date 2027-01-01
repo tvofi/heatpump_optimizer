@@ -106,7 +106,7 @@ from .const import (
     CONF_DHW_LEGIONELLA_ENABLED,
     CONF_DHW_LEGIONELLA_TEMP,
     CONF_DHW_LEGIONELLA_INTERVAL_DAYS,
-    CONF_COMFORT_WEIGHT, CONF_COMFORT_WEIGHT_OLD_SCALE, CONF_TARGET_TEMP,
+    CONF_TARGET_TEMP,
     CONF_BUFFER_TANK_TEMP_ENTITY,
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
     FACTORY_RESET_SCOPES,
@@ -236,7 +236,7 @@ from .accuracy import (
     utc_elapsed_seconds,
 )
 from .arbiter_record import LIVE_KEYS, live_state
-from .comfort_learning import ComfortLearner, OverrideEvent
+from .comfort_learning import ComfortLearner, OverrideEvent, restated, restated_options
 from .defrost import DefrostDerate, DefrostWindow, in_frost_band
 from . import worker_pipe
 from .entry_tasks import EntryTasks
@@ -1095,23 +1095,16 @@ async def async_arm_sysid(coord: HeatPumpOptimizerCoordinator, sweep: bool = Fal
 
 
 async def _async_restate_comfort(coord: HeatPumpOptimizerCoordinator) -> None:
-    """Put a comfort weight from before the currency's own scale on it, once (#5184).
-
-    Only while prices are held: the feed is up, so the currency is the one the
-    plan uses. The record is saved before the entry, whose write reloads it.
-    """
+    """Restate a comfort weight of before the currency's own scale while prices are held, which
+    makes the currency certain; the record first, then the entry, whose write reloads it."""
     await coord._accuracy_store.async_wait_for_read()
-    config, learner, level = _ctx_of(coord)._config, coord._comfort_learner, price_level(coord.currency)
-    if not coord._prices:
-        return
-    if not learner.per_currency:
-        learner.restate(level)
+    if coord._prices and (_ctx_of(coord)._config.comfort_weight_old_scale or not coord._comfort_learner.per_currency):
+        level = price_level(coord.currency)
+        coord._comfort_learner = restated(coord._comfort_learner, level)
         coord._apply_comfort_weight()
         await coord._async_save_accuracy()
-    weight = learner.configured_weight
-    if weight != config.comfort_weight or (config.comfort_weight_old_scale and level != 1.0):  # krona: no write, no reload
-        kept = {k: v for k, v in coord.entry.options.items() if k != CONF_COMFORT_WEIGHT_OLD_SCALE}
-        coord.hass.config_entries.async_update_entry(coord.entry, options={**kept, CONF_COMFORT_WEIGHT: weight})
+        if options := restated_options(coord.entry.options, coord._comfort_learner.configured_weight, level):
+            coord.hass.config_entries.async_update_entry(coord.entry, options=options)
 
 
 async def _async_store_documents(coord: Any) -> dict[str, Any]:
@@ -6623,8 +6616,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "defrost": self._defrost.as_dict(),
             "room_source": room_source.learned_payload(room_source.states_for(self)),
             **({} if duty is None else {"duty_switch": duty}),
-            # peak_tracker deliberately absent: realised monthly peaks are
-            # billed facts, not learned state — see _apply_learner_payloads.
+            # peak_tracker deliberately absent: see _apply_learner_payloads.
         }
 
     def _apply_learner_payloads(self, learners: dict[str, Any]) -> None:
@@ -6646,12 +6638,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         prices = learners.get("price_model")
         if isinstance(prices, dict):
             self._price_learner.adopt_model(prices)
-        # The accuracy tracker is deliberately NOT restored: it is the
-        # evidence the drift alarm judges, not a learner. Restoring it
-        # made the rollback erase its own justification — the next
-        # counted day saw in-band bias, released the alarm, deleted the
-        # notice, and under genuine drift the cycle repeated until a
-        # drifted snapshot laundered itself into the restore pool.
+        # The accuracy tracker is NOT restored: it is the evidence the drift alarm judges. Restoring it
+        # released the alarm a day later, and the cycle repeated until a drifted snapshot was in the pool.
         comfort = learners.get("comfort")
         if isinstance(comfort, dict):
             self._comfort_learner = ComfortLearner.from_dict(
@@ -6671,12 +6659,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         duty = learners.get("duty_switch")
         if isinstance(duty, dict):
             duty_switch.restore_learned(duty_switch.record_for(self), duty)
-        # The peak tracker is deliberately NOT restored: the month's
-        # realised peaks are billed facts — the DSO already metered them —
-        # not learned state. Restoring a week-old peak list lowered
-        # threshold_kw below what this month will actually be billed at,
-        # mis-arming the live peak guard against a ceiling that no longer
-        # exists. Old snapshots still carrying the key are simply ignored.
+        # The peak tracker is NOT restored: realised peaks are billed facts, and a week-old
+        # list armed the live guard under a ceiling already passed. An old snapshot's key is ignored.
 
     def _inputs_unhealthy(self) -> str | None:
         """Why the snapshot inputs are unhealthy this tick, or ``None``; a room list standing in for the indoor sensor is that sensor."""

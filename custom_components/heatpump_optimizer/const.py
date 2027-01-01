@@ -1487,9 +1487,7 @@ CONF_RAIN_HEAT_LOSS_MULTIPLIER: Final = "rain_heat_loss_multiplier"  # multiplie
 CONF_OPTIMIZATION_INTERVAL: Final = "optimization_interval"  # minutes
 CONF_PRICE_WEIGHT: Final = "price_weight"
 CONF_COMFORT_WEIGHT: Final = "comfort_weight"
-# No field: the migration to 7.5 sets it beside a weight that is not the default,
-# and the first cycle that holds prices restates the weight and drops it.
-CONF_COMFORT_WEIGHT_OLD_SCALE: Final = "comfort_weight_old_scale"
+CONF_COMFORT_WEIGHT_OLD_SCALE: Final = "comfort_weight_old_scale"  # no field: set by the migration to 7.5, dropped by comfort_learning.restated_options
 
 # Defaults
 DEFAULT_TARGET_TEMP: Final = 21.0
