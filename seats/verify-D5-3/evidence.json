@@ -4072,7 +4072,7 @@
 "TO_REDACT = {CONF_TIBBER_TOKEN, CONF_NAME, *LOCATION_KEYS, *AWAY_ENTITY_KEYS}"
 ]
 ],
-"says": "Away presence, return and holiday calendar options are redacted by key whatever their domain (e.g. binary_sensor): a third kind beyond person/device_tracker/calendar."
+"says": "owner-only"
 },
 {
 "u": "c4874ea436",
@@ -4090,7 +4090,7 @@
 "return {key: _without_private_ids(item) for key, item in value.items()}"
 ]
 ],
-"says": "Ids in string values and list items are redacted at any depth; mapping keys are copied unchanged, so an id used as a key is kept."
+"says": "owner-only"
 },
 {
 "u": "6e26812785",
@@ -4103,7 +4103,7 @@
 "return {text} if removed and len(text) >= replay_doc.LEAK_MIN_CHARS else set()"
 ]
 ],
-"says": "Texts shorter than LEAK_MIN_CHARS (6) are dropped, so a short value removed by the keyed pass is absent from the returned set."
+"says": "owner-only"
 },
 {
 "u": "35ac6eb922",
@@ -4121,7 +4121,7 @@
 "return {text} if removed and len(text) >= replay_doc.LEAK_MIN_CHARS else set()"
 ]
 ],
-"says": "Values under 6 characters are not searched for, so a short credential-keyed value is not redacted wherever else it appears."
+"says": "owner-only"
 },
 {
 "u": "10a5cb9367",
@@ -4139,7 +4139,7 @@
 "(\"emitters\", lambda c: c._learned.emitter_diagnostics()),"
 ]
 ],
-"says": "Most rows call module views, but solve_pace is built in diagnostics.py and emitters reads private c._learned, not public views."
+"says": "owner-only"
 },
 {
 "u": "82602e17c7",
