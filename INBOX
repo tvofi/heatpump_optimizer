@@ -1,0 +1,1 @@
+1 1798773101 NOTE One more step after your votes: draw 30 rows at random (seed 13) whose verdict is true from each LEDGER.tsv of your unit, check each sentence yourself against the code, and report per finder seat how many are false or unsupported as its miss rate, with the rows. A false sentence you meet there is a lead, not a new finding.
