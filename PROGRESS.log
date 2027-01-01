@@ -13,3 +13,4 @@
 1798803046 HB load 4.03; ciwin running 6m lines=63 last=readings=5901 allowance_left=13241 11:30:43; s1 ended rc=0 lines=5 last=| D13-s1-03 | double_posts |  | 16 | by-hand | down | 15 | moved | False | 16 | ; s2 ended rc=0 lines=4 last=| D13-s2-02 | bus_real |  | 13 | by-hand | up | 14 | moved | False | by-hand | 2
 1798803229 CKPT s2 run done, s3 started snapshot be5b10f63117
 1798803233 HB waits for rows_s3.md
+1798803306 DONE returned
