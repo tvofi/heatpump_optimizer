@@ -74,13 +74,13 @@
    "step": "D5.M3",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D5-s2 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 14081,
-   "examined": 13986,
+   "examined": 13988,
    "not_reached": [
-    "docs/how-it-works.md: 26 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "docs/how-it-works.md: 25 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
     "README.md: 21 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
     "docs/heat-curve.md: 17 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
     "docs/dashboard-card.md: 16 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "docs/configuration.md: 12 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "docs/configuration.md: 11 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
     "docs/architecture.md: 3 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
     "docs/setup.md: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)"
    ],
@@ -134,18 +134,15 @@
      "state": "examined"
     }
    ],
-   "evidence": "ledger_m3.tsv: {'-': 10161, 'true': 3750, 'unverifiable': 114, 'false': 56}. All ten documents were read in full beside the code by delegated readers; every contradiction kept is re-executed by claims.py, and anchors.py checks the code line under each unit that names none. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11."
+   "evidence": "ledger_m3.tsv: {'-': 10161, 'true': 3752, 'unverifiable': 112, 'false': 56}. All ten documents were read in full beside the code by delegated readers; every contradiction kept is re-executed by claims.py, and anchors.py checks the code line under each unit that names none. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11."
   },
   {
    "step": "D5.M4",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 --seat D5-s2 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4222,
-   "examined": 4216,
+   "examined": 4219,
    "not_reached": [
-    "dev/audit/harnesses/r10_ci_gate_core.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
     "dev/audit/harnesses/r10_duty_switch_price_section.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r10_seat_selftests_mutants.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r10_tick_train_mutants.sh: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
     "dev/audit/harnesses/r11_kernel_step_agree.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
     "dev/audit/harnesses/superseded_runs.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
     "dev/audit/harnesses/learner_state_bits.py: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
@@ -1615,7 +1612,7 @@
      "state": "examined"
     }
    ],
-   "evidence": "ledger_m4.tsv: {'-': 551, 'true': 3592, 'false': 68, 'unverifiable': 11}; text_ledger.py check passes (check.out). Every file was read in full beside its code; a true row means its named anchors, or the code line recorded in anchors.jsonl, stand in live code and the reading found no contradiction, not that each sentence was executed. Known open met: D5-s5-01, D5-s5-02, D5-s5-03, D5-k1-51, D5-s10-07, D5-s2-04, D5-s2-06, D5-k2-1."
+   "evidence": "ledger_m4.tsv: {'-': 551, 'true': 3595, 'false': 68, 'unverifiable': 8}; text_ledger.py check passes (check.out). Every file was read in full beside its code; a true row means its named anchors, or the code line recorded in anchors.jsonl, stand in live code and the reading found no contradiction, not that each sentence was executed. Known open met: D5-s5-01, D5-s5-02, D5-s5-03, D5-k1-51, D5-s10-07, D5-s2-04, D5-s2-06, D5-k2-1."
   }
  ],
  "unfinished": [
@@ -1629,7 +1626,7 @@
   },
   {
    "step": "D5.M3",
-   "what": "95 document units are rowed unverifiable, each with its obstacle in ledger_m3.tsv: history, a past measurement or an outside fact. No check of this tree settles them."
+   "what": "93 document units are rowed unverifiable, each with its obstacle in ledger_m3.tsv: the sentence states a third party's product, physics, a licence or service of another project, a field measurement or this project's own history. Tried: the tree, this repository's git history (4 units settled) and a re-solve (1 settled). Pages of other GitHub repositories are outside the seat's repository scope and answer 403; their read was refused and not repeated."
   },
   {
    "step": "D5.M3",
@@ -1637,11 +1634,11 @@
   },
   {
    "step": "D5.M3",
-   "what": "The comfort-weight table of how-it-works.md (lines 1690 to 1693) and the other measured figures (savings, rollouts, SVG contents) were not re-run: the document names no command that prints them."
+   "what": "The documents' other measured figures (savings in prose, rollouts, SVG contents) were not re-run: the documents name no command that prints them."
   },
   {
    "step": "D5.M4",
-   "what": "6 comment units are rowed unverifiable, each with its obstacle in ledger_m4.tsv: history, a past measurement or an outside fact. No check of this tree settles them."
+   "what": "3 comment units are rowed unverifiable, each with its obstacle in ledger_m4.tsv: the sentence states a third party's product, physics, a licence or service of another project, a field measurement or this project's own history. Tried: the tree, this repository's git history (4 units settled) and a re-solve (1 settled). Pages of other GitHub repositories are outside the seat's repository scope and answer 403; their read was refused and not repeated."
   },
   {
    "step": "D5.M4",
@@ -4229,6 +4226,16 @@
    "value": "read beside the code: circulation_space, mixing_valve_target and heat_curve True"
   },
   {
+   "claim": "how-it-works.md's comfort-weight table and its shape sentence hold",
+   "command": "comfort_table.py",
+   "value": "drift=0, shape_breaks=0; --null gives 5 and 3"
+  },
+  {
+   "claim": "Four history statements hold at the commits they name",
+   "command": "history_checks.py",
+   "value": "held=4 of 4"
+  },
+  {
    "claim": "No comment unit fails C4 by the history-marker count",
    "command": "history_share.py",
    "value": "candidates=2 of 4212 units, both labels when read; --plant gives 3"
@@ -4324,6 +4331,8 @@
   "dev/audit/rounds/round13/D5/s2/expect_rerun.py",
   "dev/audit/rounds/round13/D5/s2/held.py",
   "dev/audit/rounds/round13/D5/s2/history_share.py",
+  "dev/audit/rounds/round13/D5/s2/history_checks.py",
+  "dev/audit/rounds/round13/D5/s2/comfort_table.py",
   "dev/audit/rounds/round13/D5/s2/build_report.py"
  ],
  "leads": [

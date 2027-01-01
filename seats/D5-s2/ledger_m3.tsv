@@ -8553,7 +8553,7 @@ docs/configuration.md#1dcb93692f	947	claim	comment_check.py; read beside the cod
 docs/configuration.md#f50b3fcb95	947	claim	comment_check.py; read beside the code	7 named anchors resolve; no contradiction read	true	
 docs/configuration.md#e9a3aa7a91	947	claim	anchors.py	live in custom_components/heatpump_optimizer/pump_arbiter.py: for slot, (value, at) in list(held.written.items()):	true	
 docs/configuration.md#b1b22a6018	947	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
-docs/configuration.md#4cb6d8175e	959	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: history: behaviour of an older version
+docs/configuration.md#4cb6d8175e	959	claim	history_checks.py	the version before 1ec0c8cacb has no return unit and falls back to indoor	true	
 docs/configuration.md#941629ebb8	959	no-claim	comment_check.py; read beside the code	advice: before downgrading	-	
 docs/configuration.md#dbb72eebbe	962	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	
 docs/configuration.md#3786c4699f	962	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
@@ -11051,7 +11051,7 @@ docs/how-it-works.md#4e54d2ee50	1683	claim	comment_check.py; read beside the cod
 docs/how-it-works.md#1b97d883fa	1688	no-claim	comment_check.py; read beside the code	label: table header	-	
 docs/how-it-works.md#f3ea31447f	1690	no-claim	comment_check.py; read beside the code	string literal, marker or file	-	
 docs/how-it-works.md#1f8a63b894	1695	no-claim	comment_check.py; read beside the code	advice: results vary	-	
-docs/how-it-works.md#e9f191ef66	1695	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: measurement: reading of a past scenario table
+docs/how-it-works.md#e9f191ef66	1695	claim	comfort_table.py	drift=0 of 8 cells, shape_breaks=0	true	
 docs/how-it-works.md#a99ee7b52e	1695	no-claim	comment_check.py; read beside the code	opinion: both levers work	-	
 docs/how-it-works.md#a562d24ed7	1701	no-claim	comment_check.py; read beside the code	label: heading	-	
 docs/how-it-works.md#15f735b712	1703	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	

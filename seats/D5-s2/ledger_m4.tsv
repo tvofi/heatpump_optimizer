@@ -414,7 +414,7 @@ dev/audit/harnesses/r10_ci_gate_core.py#3f48238b76	207	claim	comment_check.py; r
 dev/audit/harnesses/r10_ci_gate_core.py#21b6a2eda7	230	claim	anchors.py	live in tools/ci/gate.py: and not (r["id"] > ctx["run_id"] and started(r)))	true	
 dev/audit/harnesses/r10_ci_gate_core.py#3b72c72c8d	235	claim	anchors.py	live in tools/ci/prelude.py: if jobs.get(u, ("",))[0] == "completed":	true	
 dev/audit/harnesses/r10_ci_gate_core.py#a043d15110	237	claim	anchors.py	live in tools/ci/gate.py: for r in sorted(others + [me], key=lambda r: fresh(r, unit), reverse=True):	true	
-dev/audit/harnesses/r10_ci_gate_core.py#09bf3eb16b	240	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: history: records a retired mutant and why
+dev/audit/harnesses/r10_ci_gate_core.py#09bf3eb16b	240	claim	history_checks.py	gate.py holds `> bound:` before #3287's merge 5c1fa41f and not after	true	
 dev/audit/harnesses/r10_ci_gate_core.py#e0093a2fce	292	claim	anchors.py	live in dev/audit/harnesses/r10_ci_gate_core.py: mutant_guard.select([], opts)	true	
 dev/audit/harnesses/r10_ci_gate_ready.py#a7d1186204	2	claim	comment_check.py; read beside the code	16 named anchors resolve; no contradiction read	true	
 dev/audit/harnesses/r10_ci_layout_p0_fast_offsets.py#90dbb09be4	2	claim	comment_check.py; read beside the code	12 named anchors resolve; no contradiction read	true	
@@ -1250,7 +1250,7 @@ dev/audit/harnesses/r10_seat_selftests_mutants.py#8e524c52e8	156	claim	anchors.p
 dev/audit/harnesses/r10_seat_selftests_mutants.py#a0f814ab83	161	claim	claims.py --file dev/audit/harnesses/r10_seat_selftests_mutants.py	states=201 live=3394	false	'the #201 line carries the whole sha'
 dev/audit/harnesses/r10_seat_selftests_mutants.py#4aba4eec4c	170	claim	comment_check.py; read beside the code	7 named anchors resolve; no contradiction read	true	
 dev/audit/harnesses/r10_seat_selftests_mutants.py#f814d7879a	189	claim	anchors.py	live in dev/audit/harnesses/r10_seat_selftests_mutants.py: ("S31", "tick_loop.sh", '  if kill -0 "$hp" 2>/dev/null; then rrc=running; return 0; fi	true	
-dev/audit/harnesses/r10_seat_selftests_mutants.py#cb8720980a	195	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: history: names the base's old relay step
+dev/audit/harnesses/r10_seat_selftests_mutants.py#cb8720980a	195	claim	history_checks.py	tick_loop.sh at 0cc148b2f runs the relay step serially	true	
 dev/audit/harnesses/r10_seat_selftests_mutants.py#f31454c5e2	199	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 dev/audit/harnesses/r10_seat_selftests_mutants.py#252187539e	208	claim	anchors.py	live in dev/audit/harnesses/r10_seat_selftests_mutants.py: ("merge_train-1", "merge_train.py", "names = [n for n in required if n not in NOT_GATING]",	true	
 dev/audit/harnesses/r10_seat_selftests_mutants.py#b051ac4696	226	claim	anchors.py	live in dev/audit/harnesses/r10_seat_selftests_mutants.py: ("merge_train-25", "merge_train.py", "                self.infra_rerun(latest_runs(runs), red)\n", ""),	true	
@@ -1431,7 +1431,7 @@ dev/audit/harnesses/r10_tick_selftest_checkout.sh#2b133da960	223	claim	comment_c
 dev/audit/harnesses/r10_tick_selftest_checkout.sh#3d9c9615e9	236	claim	anchors.py	live in dev/audit/harnesses/r10_tick_selftest_checkout.sh: env "${fctl[@]}" "$b" -c 'cd /; git status; mktemp; exit 0'	true	
 dev/audit/harnesses/r10_tick_train_mutants.sh#b10d9baa3b	2	claim	comment_check.py; read beside the code	7 named anchors resolve; no contradiction read	true	
 dev/audit/harnesses/r10_tick_train_mutants.sh#468beaff54	16	claim	anchors.py	live in dev/audit/harnesses/r10_tick_train_mutants.sh: import sys; p,o,n=sys.argv[1:]; s=open(p).read(); assert s.count(o)==1; open(p,'w').write(s.replace(o,n))	true	
-dev/audit/harnesses/r10_tick_train_mutants.sh#548ef0e3a4	30	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: history: records which function an earlier mutant was planted in
+dev/audit/harnesses/r10_tick_train_mutants.sh#548ef0e3a4	30	claim	history_checks.py	dad8e723cb (R10-TRAIN-RAISE-HOLD) removes _owner_at_head, which raise_hold replaces	true	
 dev/audit/harnesses/r10_tick_train_mutants.sh#07693d1dd8	40	claim	anchors.py	live in dev/audit/harnesses/r10_tick_train_mutants.sh: mut R9b '            self.skip_report(len(queue))	true	
 dev/audit/harnesses/r10_tick_which_roster.py#0d3883e977	2	claim	comment_check.py; read beside the code	16 named anchors resolve; no contradiction read	true	
 dev/audit/harnesses/r10_tick_which_roster.py#c654c3da9a	52	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	

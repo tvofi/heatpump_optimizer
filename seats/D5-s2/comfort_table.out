@@ -1,0 +1,15 @@
+
+=== Stress and economics ===
+weight 5: documented 19.4 C 53 %, solved 19.44 C 52.2 %
+weight 10: documented 19.8 C 51 %, solved 19.75 C 50.8 %
+weight 20: documented 20.2 C 49 %, solved 20.21 C 48.1 %
+weight 40: documented 20.4 C 47 %, solved 20.39 C 46.6 %
+minimum 17: solved 19.44 C 52.2 %
+minimum 18: solved 19.72 C 50.8 %
+minimum 19: solved 20.28 C 47.5 %
+RESULT rows=4 rows
+RESULT drift=0 cells
+RESULT shape_breaks=0 steps
+RESULT thread_factor=1.000
+RESULT load1=0.31
+RESULT swapins=0
