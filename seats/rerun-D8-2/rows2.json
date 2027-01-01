@@ -1,0 +1,125 @@
+[
+ {
+  "id": "D8-s3-02",
+  "harness": "dev/audit/rounds/round13/D8/s3/m5_gate_reads.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "unseen_reads",
+  "expected": null,
+  "got": "6",
+  "rc": 0,
+  "seconds": 0.9,
+  "reproduced": "by-hand",
+  "other": {
+   "card_reads_default_off": "6",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.19",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D8-s3-72",
+  "harness": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_ecl110_displace.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "ecl110_effective_disagreements",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.34",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D8-s3-74",
+  "harness": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_raw_float.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "raw_float_and_bounds_defects",
+  "expected": null,
+  "got": "6",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.34",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D8-s3-76",
+  "harness": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py",
+  "flags": [
+   "tree unchecked",
+   "rc=1",
+   "load1 from batch",
+   "no thread_factor",
+   "perturb rc=1"
+  ],
+  "metric": "enabled_dead_no_marker",
+  "expected": null,
+  "got": null,
+  "rc": 1,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "1.34",
+  "thread_factor": null,
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D8-s3-78",
+  "harness": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_card_gate.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "card_disabled_missed",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 0.9,
+  "reproduced": "by-hand",
+  "other": {
+   "card_ids_seen": "10",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.34",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
