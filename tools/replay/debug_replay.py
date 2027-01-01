@@ -308,7 +308,8 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
 
         def seeded(doc, given, _step):
             seen.append((doc["window"], given))
-            return {"cycles": cycles, "time_zone": "UTC", "counts": {**dict.fromkeys(JUDGED, 0), **(counts or {})}, "cold_restarts": [], "cold_restarts_not_replayed": []}
+            return {"cycles": cycles, "time_zone": "UTC", "counts": {**dict.fromkeys(JUDGED, 0), **(counts or {})},
+                    "results": {"agreement": []}, "cold_restarts": [], "cold_restarts_not_replayed": []}
 
         with mock.patch.object(debug_ingest, "load_bundle", lambda _path: bundle), \
                 mock.patch.dict(globals(), run_seeded=seeded), contextlib.redirect_stdout(out):
@@ -500,8 +501,9 @@ def main(argv: list[str] | None = None) -> int:
     restarted: list[str] = []
     if args.bundle:
         bundle = debug_ingest.load_bundle(args.bundle)
+        half = home_download.replay_half(bundle)
         bundle["stores"], restarted = home_download.seed_documents(bundle)
-        replay_doc = {**(trace_document(bundle) if args.trace else home_download.replay_half(bundle)),
+        replay_doc = {**(trace_document(bundle) if args.trace else half),
                       "issued_prices": home_download.issued_prices(bundle)}
     elif args.fixture:
         replay_doc = json.loads(args.fixture.read_text())
@@ -533,8 +535,7 @@ def main(argv: list[str] | None = None) -> int:
         print(line)
     for line in seed_lines:
         print(line)
-    offenders = (verdict.get("results") or {}).get("agreement") or []
-    for line in offenders[:8]:
+    for line in verdict["results"]["agreement"][:8]:
         print(f"RESULT agreement_line={line}")
     # No cycle replayed is nothing judged, never a pass.
     failed = not cycles or any(counts[name] for name in JUDGED if name != "agreement")

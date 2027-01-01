@@ -240,7 +240,7 @@ def ingest(bundle: dict, *, corrupt: str = "") -> Results:
     export = load_export()
     why = missing_replay(bundle)
     results.check("replay-present", why is None, why or "")
-    replay_doc = bundle.get("replay") or {}
+    replay_doc = {} if why else bundle["replay"]
     found = export.violations(replay_doc)
     results.check("replay-clean", not found, "; ".join(found[:3]))
 

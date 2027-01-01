@@ -3171,9 +3171,10 @@ def _conf_reaches_writers_checks() -> list[tuple[str, bool, str]]:
     wants = {"inputs": [outdoor], "candidates": None, "config": {}, "published": [],
              "entry": {"entry_id": "01JX", "data": {}, "options": {
                  "legacy_probe_entity": outdoor, "outdoor_temp_entity": outdoor}}}
+    wants["stored"] = wants["entry"]
     try:
         doc = debugger.replay_document(
-            wants, [], {outdoor: []}, (start, start + timedelta(days=1)), "UTC", 48,
+            wants, [], debugger.Recorded({outdoor: []}), (start, start + timedelta(days=1)), "UTC", 48,
             export.entry_keys(*export.default_const_paths()))
         integ, why_int = outdoor not in json.dumps(doc), "sealed"
     except Exception as err:  # noqa: BLE001 -- the refusal is the finding

@@ -63,11 +63,13 @@ def missing_replay(bundle: dict) -> str | None:
     """Why ``bundle`` has no day to replay, or ``None`` when it has one."""
     doc = bundle.get("replay")
     if not isinstance(doc, dict):
-        ran = (bundle.get("manifest") or {}).get("replay")
+        manifest = bundle.get("manifest")
+        ran = manifest.get("replay") if isinstance(manifest, dict) else None
         return "the bundle holds no replay half" + (f" (its manifest says: {ran})" if ran else "")
-    if not isinstance((doc.get("entry") or {}).get("data"), dict):
+    entry, states = doc.get("entry"), doc.get("states")
+    if not isinstance(entry, dict) or not isinstance(entry.get("data"), dict):
         return "the replay half holds no configuration"
-    if not any(row for rows in (doc.get("states") or {}).values() for row in rows or ()):
+    if not isinstance(states, dict) or not any(states.values()):
         return "the replay half holds no recorded state"
     return None
 
@@ -80,9 +82,10 @@ def replay_half(bundle: dict) -> dict:
 
 
 def config_of(doc: dict) -> dict:
-    """The configuration a replay document runs on: its options laid over its data."""
-    entry = doc.get("entry") or {}
-    return {**(entry.get("data") or {}), **(entry.get("options") or {})}
+    """The configuration a replay document runs on: its options, where it has any, laid
+    over its data."""
+    entry = doc["entry"]
+    return {**entry["data"], **(entry.get("options") or {})}
 
 
 # --- one id map ----------------------------------------------------------------
@@ -111,7 +114,7 @@ def _pairs(real: object, masked: object) -> Iterator[tuple[str, str]]:
 
 def id_map(bundle: dict) -> dict[str, str]:
     """Each real entity id the download's configuration holds -> its id in the replay half."""
-    return dict(_pairs(bundle.get(CONFIG_KEY), config_of(bundle.get("replay") or {})))
+    return dict(_pairs(bundle.get(CONFIG_KEY), config_of(replay_half(bundle))))
 
 
 def _renamed(node: object, names: dict[str, str]) -> object:
@@ -140,9 +143,10 @@ def seed_documents(bundle: dict) -> tuple[dict, list[str]]:
     """The bundle's store documents under the replay half's ids, and the configuration
     keys whose learner still names another sensor than the replay half does: what
     was learned on those starts again in the replay."""
-    stores = bundle.get("stores") or {}
-    renamed = _renamed(stores, id_map(bundle))
-    config = config_of(bundle.get("replay") or {})
+    if not bundle.get("stores"):
+        return {}, []
+    renamed = _renamed(bundle["stores"], id_map(bundle))
+    config = config_of(bundle["replay"])
     keys = frozenset(key for key, value in config.items() if isinstance(value, str))
     return renamed, sorted({key for key, held in _learner_ids(renamed, keys) if held != config[key]})
 
@@ -153,7 +157,7 @@ def seed_documents(bundle: dict) -> tuple[dict, list[str]]:
 def _states(doc: dict, entity_id: str | None) -> Iterator[tuple[datetime, SimpleNamespace]]:
     """Each row of ``entity_id`` as the state it was, its attributes carried forward."""
     attributes: dict = {}
-    for updated, state, attrs, _reported in (doc.get("states") or {}).get(entity_id) or ():
+    for updated, state, attrs, _reported in doc["states"].get(entity_id, ()):
         attributes = attributes if attrs is None else attrs
         yield datetime.fromisoformat(updated), SimpleNamespace(state=state, attributes=attributes)
 

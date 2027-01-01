@@ -510,7 +510,7 @@ def build_export(
         if price_entity:
             inputs.add(price_entity)
         # The recorder drops a select's option list; the registry keeps it.
-        offered = {e.get("entity_id"): (e.get("capabilities") or {}).get("options") for e in registry}
+        offered = {e["entity_id"]: e["capabilities"].get("options") for e in registry if e.get("capabilities")}
         states = {
             eid: _doc.with_options(
                 read_states(rec, eid, start.timestamp(), end.timestamp()), offered.get(eid))
