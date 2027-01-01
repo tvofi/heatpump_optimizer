@@ -60,8 +60,8 @@ Before closure, move round N's own documentation (its state folder, finished
 rosters, closed carries and spent design plans) to `dev/archive/` once every
 still-owed item has an owner in round N+1; `tools/audit/seat/closeout.py`
 checks closeout readiness and archives refs. Replay `fix-review.md` step 19
-blind over the 21 merges of `diffread_key.json` (`probe/pre-t-judge-r13-doc-map`,
-or its `archive/` tag); readers finding under 7 of its 25 sentences withdraw it.
+blind over the 21 keyed merges of `probe/pre-t-judge-r13-doc-map` (or its
+`archive/` tag); readers finding under 7 of its 25 sentences withdraw it.
 Run `tools/audit/seat/closeout.py
 --apply` (leaving at most four branches on `origin`), verify
 `tools/audit/seat/loop_ledger.py --require-recorded` and round N's objective
