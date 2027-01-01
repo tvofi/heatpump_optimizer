@@ -343,8 +343,12 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "measured_cop/curve_dhw": _FLAG, "measured_cop/dhw_temp": _N._replace(whole=_READING),
         "measured_cop/at": _AT0._replace(whole=_READING),
         # R11-OUTSIDE-SELF-SETTING-PUMP: MeasuredCop.from_dict reads it apart from the measurement.
-        "measured_cop/scale_response": Domain("choice", choices=(ASK_PENDING, ASK_FOLLOWS, ASK_IGNORED)),
-        "measured_cop/scale_base": Domain("real", c.COP_SCALE_MIN, c.COP_SCALE_MAX, null=True),
+        # Hot water's question keeps its own of each, and the draws it was judged on (#5133).
+        **{f"measured_cop/{kind}{k}": d for kind in ("", "hot_water/") for k, d in (
+            ("scale_response", Domain("choice", choices=(ASK_PENDING, ASK_FOLLOWS, ASK_IGNORED))),
+            ("scale_base", Domain("real", c.COP_SCALE_MIN, c.COP_SCALE_MAX, null=True)),
+            ("scale_since", _COUNT), ("scale_pairs/#", Domain("real")))},
+        **{f"measured_cop/hot_water/{k}/#": Domain("real", 0.0) for k in ("drawn", "asked")},
         # The cap, as Cusum.as_dict rounds it (1.2 * 1.5 is 1.7999999999999998).
         "vent_cusum/stat": Domain("real", 0.0, round(c.VENT_CUSUM_THRESHOLD_C * STAT_CAP_FACTOR, 4)),
         **{f"vent_cusum/{f}": d for f, d in (("tripped", _FLAG), ("evidence/#", _TEXT), ("last_fed", _AT0))},
