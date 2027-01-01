@@ -1,4 +1,4 @@
-INCOMPLETE (4 of 11)
+INCOMPLETE (8 of 11)
 
 # help-r13-d11s3-7: rows for finder D11-s3, tools/pr/prepr.sh
 
@@ -17,6 +17,12 @@ Rows are as perturb.py printed them (rows.jsonl); only temporary and home paths 
 {"cell": "tools/pr/prepr.sh:375:4", "path": "tools/pr/prepr.sh", "kind": "pr-tool", "rc": 0, "sec": 3444.8, "state": "green", "site": "pyexit", "fn": "scopes_ledger_line", "line": "sys.exit(3)"}
 ```
 
+- load at start 0.82 1.01 1.00 (2027-01-01T10:45:07Z), at end 4.21 4.36 4.52 (2027-01-01T11:43:18Z), exit 0
+
+```
+{"cell": "tools/pr/prepr.sh:545:2", "path": "tools/pr/prepr.sh", "kind": "pr-tool", "rc": 1, "sec": 3470.9, "state": "red", "site": "return", "fn": "line_revert_advisory", "line": "return \"$r\"", "tail": "CUT AT:   FAIL (P839) rule C advises when body omits a drawn LINE_REVERT site (got 0|1, wanted 2|1)\n", "fails": ["FAIL (P#) rule C advises when body omits a drawn LINE_REVERT site (got #|#, wanted #|#)"]}
+```
+
 - load at start 0.82 1.01 1.00 (2027-01-01T10:45:07Z), at end 3.29 4.83 3.42 (2027-01-01T10:56:51Z), exit 0
 
 ```
@@ -27,4 +33,22 @@ Rows are as perturb.py printed them (rows.jsonl); only temporary and home paths 
 
 ```
 {"cell": "tools/pr/prepr.sh:984:113", "path": "tools/pr/prepr.sh", "kind": "pr-tool", "rc": 1, "sec": 3404.5, "state": "red", "site": "return", "fn": "fill_red", "line": "case \"$sec\" in *'tests / mutation'*) echo \"\\`## Red checks\\` already names tests / mutation; nothing written\"; return 3 ;; esac", "tail": "CUT AT:   FAIL a body already naming mutation is left alone (got 0, wanted 3)\n", "fails": ["FAIL a body already naming mutation is left alone (got #, wanted #)"]}
+```
+
+- load at start 3.29 4.83 3.42 (2027-01-01T10:56:51Z), at end 2.71 4.10 4.34 (2027-01-01T11:53:23Z), exit 0
+
+```
+{"cell": "tools/pr/prepr.sh:1286:8", "path": "tools/pr/prepr.sh", "kind": "pr-tool", "rc": 0, "sec": 3373.9, "state": "green", "site": "pyexit", "fn": "raise_red", "line": "sys.exit(3)"}
+```
+
+- load at start 4.21 4.36 4.52 (2027-01-01T11:43:18Z), at end 4.02 3.75 4.19 (2027-01-01T11:49:00Z), exit 0
+
+```
+{"cell": "tools/pr/prepr.sh:1788:107", "path": "tools/pr/prepr.sh", "kind": "pr-tool", "rc": 1, "sec": 323.3, "state": "red", "site": "return", "fn": "ancestry_reds", "line": "echo \"no pushed commit carries any check run, so there is no red to answer and none confirmed absent\"; return 3", "tail": "CUT AT:   FAIL an ancestry no commit of which carries any check run skips, never refuses (got 1, wanted 3)\n", "fails": ["FAIL an ancestry no commit of which carries any check run skips, never refuses (got #, wanted #)"]}
+```
+
+- load at start 4.02 3.75 4.19 (2027-01-01T11:49:00Z), at end 5.87 5.06 4.65 (2027-01-01T11:51:19Z), exit 0
+
+```
+{"cell": "tools/pr/prepr.sh:1890:33", "path": "tools/pr/prepr.sh", "kind": "pr-tool", "rc": 1, "sec": 120.6, "state": "red", "site": "return", "fn": "push_order", "line": "if [ \"${3:-0}\" -gt 0 ]; then return 5; fi # 5 both moved: a non-fast-forward", "tail": "CUT AT:   FAIL a diverged branch is refused (got 0, wanted 5)\n", "fails": ["FAIL a diverged branch is refused (got #, wanted #)"]}
 ```
