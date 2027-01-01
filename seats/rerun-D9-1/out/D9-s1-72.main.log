@@ -1,0 +1,72 @@
+
+=== Stress and economics ===
+RESULT ref_proc_ms=29.555 ms
+
+=== SOLVES PER CYCLE TABLE ===
+coord:coord_minimal                  opt= 1 msm= 1 lbf= 10 rc=0 rd=0 diag=0 sstep= 96 cpu=  216.4ms pi=  1.08s ref_x=  7.3 
+    msm_by_caller={'_solve_space_only': 1}
+coord:coord_dhw                      opt= 1 msm= 2 lbf= 14 rc=0 rd=0 diag=0 sstep= 96 cpu=  338.5ms pi=  1.69s ref_x= 11.4 
+    msm_by_caller={'_relaxed_plans': 2}
+coord:coord_two_zone                 opt= 1 msm= 1 lbf= 10 rc=0 rd=0 diag=0 sstep= 96 cpu=  318.5ms pi=  1.59s ref_x= 10.8 
+    msm_by_caller={'_solve_space_only': 1}
+coord:coord_grid_fee                 opt= 1 msm= 1 lbf= 10 rc=0 rd=0 diag=0 sstep= 96 cpu=  168.1ms pi=  0.84s ref_x=  5.7 
+    msm_by_caller={'_solve_space_only': 1}
+coord:coord_all_features             opt= 1 msm= 1 lbf= 15 rc=0 rd=0 diag=0 sstep= 96 cpu= 1465.2ms pi=  7.33s ref_x= 49.6 
+    msm_by_caller={'_relaxed_plans': 1}
+coord:coord_pv_forecast_sensor       opt= 1 msm= 1 lbf= 10 rc=0 rd=0 diag=0 sstep= 96 cpu=  649.4ms pi=  3.25s ref_x= 22.0 
+    msm_by_caller={'_solve_space_only': 1}
+wf_setup:main_solve                  opt= 1 msm= 2 lbf= 14 rc=0 rd=0 diag=0 sstep= 96 cpu=  332.8ms pi=  1.66s ref_x= 11.3 
+    msm_by_caller={'_relaxed_plans': 2}
+price_tile:turn_0                    opt= 1 msm= 2 lbf= 14 rc=0 rd=0 diag=0 sstep=288 cpu=  452.1ms pi=  2.26s ref_x= 15.3 
+    msm_by_caller={'_relaxed_plans': 2}
+price_tile:turn_1                    opt= 1 msm= 2 lbf= 14 rc=0 rd=0 diag=0 sstep=288 cpu=  393.4ms pi=  1.97s ref_x= 13.3 
+    msm_by_caller={'_relaxed_plans': 2}
+price_tile:turn_2                    opt= 0 msm= 0 lbf=  0 rc=0 rd=0 diag=0 sstep=  0 cpu=    0.0ms pi=  0.00s ref_x=  0.0 
+price_tile:turn_3                    opt= 3 msm= 4 lbf= 38 rc=0 rd=1 diag=0 sstep=864 cpu= 1087.4ms pi=  5.44s ref_x= 36.8 
+    msm_by_caller={'_relaxed_plans': 4}
+async_simulate:schedule_steady       opt= 3 msm= 6 lbf= 42 rc=0 rd=1 diag=0 sstep=672 cpu= 1155.4ms pi=  5.78s ref_x= 39.1 keys=['baseline_cost', 'baseline_min_dhw_temperature', 'baseline_min_room_temperature', 'compressor_starts', 'cost_delta', 'dhw_slots', 'min_dhw_temperature', 'min_room_temperature', 'monthly_cost_delta', 'monthly_held_cost_delta', 'monthly_settled_cost_delta', 'monthly_steady_cost_delta', 'overrides', 'projected_peak_kw', 'rate_limited', 'savings_percentage', 'simulated_cost', 'space_slots']
+    msm_by_caller={'_relaxed_plans': 6}
+async_simulate:comfort_day_steady    opt= 2 msm= 4 lbf= 28 rc=0 rd=1 diag=0 sstep=576 cpu=  758.3ms pi=  3.79s ref_x= 25.7 keys=['baseline_cost', 'baseline_min_dhw_temperature', 'baseline_min_room_temperature', 'compressor_starts', 'cost_delta', 'dhw_slots', 'min_dhw_temperature', 'min_room_temperature', 'monthly_cost_delta', 'monthly_held_cost_delta', 'monthly_settled_cost_delta', 'monthly_steady_cost_delta', 'overrides', 'projected_peak_kw', 'rate_limited', 'savings_percentage', 'simulated_cost', 'space_slots']
+    msm_by_caller={'_relaxed_plans': 4}
+async_simulate:cap_steady_cold       opt= 3 msm= 4 lbf= 38 rc=0 rd=1 diag=0 sstep=672 cpu=  993.7ms pi=  4.97s ref_x= 33.6 err=None
+    msm_by_caller={'_relaxed_plans': 4}
+async_simulate:cap_steady_warm       opt= 2 msm= 2 lbf= 24 rc=0 rd=1 diag=0 sstep=576 cpu=  457.3ms pi=  2.29s ref_x= 15.5 err=None
+    msm_by_caller={'_relaxed_plans': 2}
+async_simulate:base_nonbinding_cap   opt= 0 msm= 0 lbf=  0 rc=0 rd=1 diag=0 sstep=576 cpu=   37.3ms pi=  0.19s ref_x=  1.3 
+whatif:reference_cost                opt= 1 msm= 0 lbf=  0 rc=1 rd=0 diag=0 sstep= 96 cpu=    9.6ms pi=  0.05s ref_x=  0.3 val=38.93
+fuse_advisor:cold                    opt= 0 msm= 0 lbf=  0 rc=0 rd=1 diag=0 sstep=576 cpu=   38.4ms pi=  0.19s ref_x=  1.3 fuse_kw=13.8 fuse_due=2026-01-22 00:00:00+00:00 bg=True
+combined_cycle:main+fuse+cap_tile    opt= 1 msm= 2 lbf= 14 rc=0 rd=1 diag=0 sstep=672 cpu=  377.6ms pi=  1.89s ref_x= 12.8 extras=2 bg=True fuse_kw=13.8 fuse_due=2026-01-22 00:00:00+00:00 cursor=2
+    msm_by_caller={'_relaxed_plans': 2}
+diagnose:settled_two_zone            opt= 0 msm= 0 lbf=  0 rc=0 rd=0 diag=1 sstep=  6 cpu=    1.5ms pi=  0.01s ref_x=  0.1 report=ok
+diagnose:no_record                   opt= 0 msm= 0 lbf=  0 rc=0 rd=0 diag=1 sstep=  0 cpu=    0.0ms pi=  0.00s ref_x=  0.0 report=None
+opt:wood_coil                        opt= 1 msm= 3 lbf= 18 rc=0 rd=0 diag=0 sstep=1536 cpu= 6178.2ms pi= 30.89s ref_x=209.1 st=optimal
+    msm_by_caller={'_relaxed_plans': 3}
+opt:everything_on                    opt= 1 msm= 1 lbf= 17 rc=0 rd=0 diag=0 sstep= 96 cpu= 2782.9ms pi= 13.91s ref_x= 94.2 st=optimal
+    msm_by_caller={'_relaxed_plans': 1}
+opt:cycling_cost_dhw                 opt= 1 msm= 2 lbf= 18 rc=0 rd=0 diag=0 sstep= 96 cpu=  315.0ms pi=  1.57s ref_x= 10.7 st=optimal
+    msm_by_caller={'_relaxed_plans': 2}
+opt:priced_stops_dhw                 opt= 1 msm= 8 lbf= 72 rc=0 rd=0 diag=0 sstep= 96 cpu=  890.7ms pi=  4.45s ref_x= 30.1 st=optimal
+    msm_by_caller={'_relaxed_plans': 8}
+opt:priced_stops_wood_coil           opt= 1 msm= 8 lbf= 62 rc=0 rd=0 diag=0 sstep=1440 cpu=25490.1ms pi=127.45s ref_x=862.5 st=optimal
+    msm_by_caller={'_relaxed_plans': 8}
+opt:nzone_3_dhw                      opt= 1 msm= 2 lbf= 18 rc=0 rd=0 diag=0 sstep= 96 cpu= 2357.0ms pi= 11.79s ref_x= 79.8 st=optimal
+    msm_by_caller={'_relaxed_plans': 1, '_with_group_continuation': 1}
+opt:priced_stops_dhw_branch          opt= 1 msm= 8 lbf= 72 rc=0 rd=0 diag=0 sstep= 96 cpu=  948.6ms pi=  4.74s ref_x= 32.1 st=optimal
+    msm_by_caller={'_relaxed_plans': 8}
+opt:priced_stops_wood_coil_branch    opt= 1 msm=15 lbf=120 rc=0 rd=0 diag=0 sstep=2784 cpu=30213.3ms pi=151.07s ref_x=1022.3 st=optimal
+    msm_by_caller={'_relaxed_plans': 15}
+RESULT cap_steady_cold_optimize=3 count
+RESULT cap_steady_cold_msm=4 count
+RESULT cap_steady_cold_pi_s=4.969 s
+RESULT cap_steady_warm_optimize=2 count
+RESULT combined_cycle_optimize=1 count
+RESULT combined_cycle_msm=2 count
+RESULT combined_cycle_pi_s=1.888 s
+RESULT diagnose_settled_optimize=0 count
+RESULT diagnose_settled_sim_step=6 count
+RESULT max_row_msm=15 count
+RESULT max_row_pi_s=151.066 s
+RESULT over_b1_60s_count=2 count
+RESULT thread_factor=1.0001 ratio
+RESULT load1=1.035 load
+RESULT swapins=1 count

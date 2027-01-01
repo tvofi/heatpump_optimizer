@@ -1,0 +1,220 @@
+[
+ {
+  "id": "D9-s1-74",
+  "scope": "D9-s1",
+  "step": "D9.M1",
+  "title": "Executor-thread whatif.reference_days starves the event loop 135-227 ms (96-98% starvation, >B2 on Xeon)",
+  "severity": "medium",
+  "claim": "coordinator.py:8074 dispatches whatif.reference_days to the executor thread via _await_off_loop (never optimize_in_process and zero _gil_yield calls), holding the GIL and stalling a real asyncio 1 ms heartbeat for 135.11-227.48 ms (starvation share 0.963-0.976, exceeding the 100 ms B2 budget on Xeon in 4 of 5 arms).",
+  "mechanism": "whatif.reference_days (whatif.py:229-235) calls optimizer.reference_day (optimizer.py:5785-5817) on both live and simulated sides, running _compute_baseline_power 4 times (8 times when weekday/weekend schedules differ) inside a single Python ThreadPoolExecutor job with zero _gil_yield calls (yc=0 across all 5 arms of gil_hold.py). Because it runs via _await_off_loop rather than _await_process / optimize_in_process, it escapes process isolation and cannot be helped by patching optimizer._gil_yield. Across arms: baseline max_gap=135.11 ms (starv=0.9705), no_yield=186.21 ms (0.976), sleep_1ms=227.48 ms (0.974), contyield_5ms=157.59 ms (0.963); sleep_2ms happened to hit OS switchinterval luck at 26.51 ms (0.172) despite yc=0. Distinct from known open D9-s1-02 (which concerns _gil_yield's sleep(0) inside an in-process solve). Provisional: true.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/gil_hold.py --repeats 2 --only winter_single_dhw,winter_two_zone_dhw,wood_coil,dhw_build_store_program,whatif_reference_days,two_zone_dhw_48h",
+   "harness_path": "dev/audit/rounds/round13/D9/s1-twin/gil_hold.py",
+   "value": 135.11,
+   "unit": "ms max asyncio heartbeat gap (baseline wall=174.8 ms, p99=134.11 ms, starvation=0.9705, yc=0; no_yield=186.21 ms, sleep_1ms=227.48 ms, contyield_5ms=157.59 ms; provisional: true)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, Intel Xeon @ 2.00GHz, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+   "cpu_or_wall": "wall",
+   "contention_note": "shared box load1_start=2.397, load1=2.115, swapins=0, ref_proc_ms=86.094 ms, adjusted thread_factor=1.0100 (subtracted_exec_cpu_ms=359168.77 ms); provisional: true",
+   "tolerance": "\u00b125 % wall gap (load/scheduler sensitive)",
+   "load1": 2.115,
+   "thread_factor": 1.01
+  },
+  "instrumented_symbol": "heatpump_optimizer.whatif:reference_days",
+  "perturbation": {
+   "change": "Run across _gil_yield arms (no_yield, sleep_1ms, sleep_2ms, contyield_5ms) vs baseline \u2014 yc stays 0 in every arm, confirming reference_days bypasses _gil_yield completely; compare against idle 1 ms heartbeat",
+   "expected_direction": "up",
+   "observed_value": "yc=0 in all 5 arms; max_gap_ms 135.11 (baseline), 186.21 (no_yield), 227.48 (sleep_1ms), 157.59 (contyield_5ms) vs 5.13 ms idle heartbeat"
+  },
+  "metric_definition": "Maximum gap between 1 ms heartbeat ticks on a real asyncio event loop while whatif.reference_days runs in ThreadPoolExecutor(max_workers=1), and starvation share (sum(gaps > 5 ms) / wall_ms).",
+  "phenomenon_property": "whatif.reference_days executes in the process worker (or yields cleanly) so steady what-if calls never hold the GIL beyond the 100 ms B2 callback limit.",
+  "seam_rule": "rg -n \"_await_off_loop\\(\" custom_components/heatpump_optimizer/coordinator.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb null_humidity",
+   "value": 5.13,
+   "note": "Same host and Python 3.14 real asyncio 1 ms heartbeat loop with near-zero GIL work (3.931 ms): max_gap_ms=5.13 ms"
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/gil_hold.py --repeats 2 --only winter_single_dhw,winter_two_zone_dhw,wood_coil,dhw_build_store_program,whatif_reference_days,two_zone_dhw_48h"
+  ],
+  "proposed_fix_scope": "Route whatif.reference_days (and if warranted whatif.reference_cost) through _await_process (the worker pipe) instead of _await_off_loop in coordinator.py:8074.",
+  "files": [
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/whatif.py",
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P10",
+  "report_dir": "dev/audit/rounds/round13/D9/s1-twin",
+  "judge_batch": {
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/gil_hold.py --repeats 2 --only winter_single_dhw,winter_two_zone_dhw,wood_coil,dhw_build_store_program,whatif_reference_days,two_zone_dhw_48h | tee /root/rerun-D9-1/out/D9-s1-74.main.log",
+   "metric": "baseline_worst_max_gap_ms",
+   "tolerance": "\u00b125 % wall gap (load/scheduler sensitive)",
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb null_humidity | tee /root/rerun-D9-1/out/D9-s1-74.null.log"
+  }
+ },
+ {
+  "id": "D9-s1-75",
+  "scope": "D9-s1",
+  "step": "D9.M1",
+  "title": "Open-Meteo IrradianceSeries.mean_over linear scan takes 52% of cycle loop CPU and hits 1.65 s Pi at 10x density",
+  "severity": "medium",
+  "claim": "IrradianceSeries.mean_over linearly scans every timestamp in the sorted series on every horizon step from the event-loop thread, consuming 32.9 ms (51.6% of the 63.7 ms cycle loop CPU) at 24h/1x, 79.9-85.8 ms (0.40-0.43 s Pi, 80-86% of B3) at 48h/1x, and 329.3-336.5 ms (1.65-1.68 s Pi, 3.3x B3) at 24h/10x.",
+  "mechanism": "open_meteo._parse_block (line 214) sorts self.times ascending, yet IrradianceSeries.mean_over (lines 142-150) scans the entire tuple of (t, v) pairs with Python timedelta subtraction on every call. Both coordinator._apply_open_meteo (line 4902) and open_meteo.overlay_humidity_snow (line 540) invoke it per step on the event-loop thread (296 calls / 57,600 iterations at 24h/1x; 680 calls / 140,544 iterations at 48h/1x; 296 calls / 576,000 iterations at 24h/10x). Scaling is strictly linear in series length (ratio_10x_to_1x=10.20). Provisional: true (Pi figures assume F=5).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb scale_10x",
+   "harness_path": "dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py",
+   "value": 329.332,
+   "unit": "ms loop-thread CPU (1.6467 s Pi at F=5, 3.3x B3, 576,000 iterations; 24h/1x: 32.999 ms / 0.1650 s Pi, 57,600 iters; 48h/1x: 79.896 ms / 0.3995 s Pi, 140,544 iters; provisional: true)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, Intel Xeon @ 2.00GHz, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+   "cpu_or_wall": "cpu",
+   "contention_note": "shared box load1=1.900, swapins=0 (main table at load1=4.762: 24h/1x 32.999 ms, 48h/1x 85.767 ms, 10x 336.534 ms, ratio_10x_to_1x=10.20; loop_thread_work.py cycle:feat_open_meteo_1x=63.677 ms with overlay=32.886 ms at load1=1.900); provisional: true",
+   "tolerance": "\u00b110 % CPU, exact call/iteration counts",
+   "load1": 1.9,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.open_meteo:IrradianceSeries.mean_over",
+  "perturbation": {
+   "change": "--perturb scale_10x (10x series density, 2880 forecast + 4320 observed points vs 288 + 432) and --perturb horizon_48h (192 steps vs 96)",
+   "expected_direction": "up",
+   "observed_value": "iters 57600 -> 576000 (10x) / 140544 (48h); loop_thread_ms 32.999 -> 329.332 ms (10x) / 79.896 ms (48h)"
+  },
+  "metric_definition": "time.thread_time() on the event-loop thread and loop iterations inside IrradianceSeries.mean_over per cycle across coordinator._apply_open_meteo and overlay_humidity_snow.",
+  "phenomenon_property": "Window-mean lookups on sorted IrradianceSeries run in O(log N + k) via bisect (or single-pass merge) so Open-Meteo overlay work stays O(steps + samples) on the event-loop thread.",
+  "seam_rule": "rg -n \"for t, v in zip\\(self\\.times, self\\.values\\)\" custom_components/heatpump_optimizer/open_meteo.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb null_empty",
+   "value": 0,
+   "note": "Empty OpenMeteoSolar series: 192 calls, 0 iterations, 0.103 ms (0.0005 s Pi)"
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb scale_10x",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb horizon_48h",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb null_empty"
+  ],
+  "proposed_fix_scope": "Use bisect_left/bisect_right on the sorted self.times tuple in IrradianceSeries.mean_over (and latest_before) so each query touches only overlapping samples instead of scanning the full series.",
+  "files": [
+   "custom_components/heatpump_optimizer/open_meteo.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-solve-recompute",
+  "report_dir": "dev/audit/rounds/round13/D9/s1-twin",
+  "judge_batch": {
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb scale_10x | tee /root/rerun-D9-1/out/D9-s1-75.main.log",
+   "metric": "loop_thread_ms",
+   "tolerance": "\u00b110 % CPU, exact call/iteration counts",
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py | tee /root/rerun-D9-1/out/D9-s1-75.perturb.log",
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb null_empty | tee /root/rerun-D9-1/out/D9-s1-75.null.log"
+  }
+ },
+ {
+  "id": "D9-s1-76",
+  "scope": "D9-s1",
+  "step": "D9.M1",
+  "title": "DhwPlanner._apply_dhw_min_run refreshes base suffix to horizon on every rejected weak slot (30,444 step-eq on 48h)",
+  "severity": "low",
+  "claim": "In DhwPlanner._apply_dhw_min_run (dhw_planner.py:1889), every rejected weak slot calls self._dhw_extend_temps(base, slot, ...) unconditionally to the end of the horizon, producing 30,444 step-equivalents across 2 builds on horizon_48h (~79 full horizons/build, 133.8 ms) and 13,544 step-equivalents on dhw_schedule_off (59.8 ms).",
+  "mechanism": "Although _dhw_raise_fits (dhw_planner.py:1893-1923) chunks candidate raises by _DHW_MIN_RUN_CHUNK and stops at the first breaching chunk, the rejection branch at line 1889 always extends base from slot all the way to len(plan) before iterating to the next weak slot. When many weak slots are rejected consecutively, base[slot+2:] is repeatedly recomputed and discarded. Across the 50 golden scenarios, apply_dhw_min_run averages 25-35% of DHW build CPU: 30,444 step-eq / 133.8 ms on horizon_48h (and 128.4 ms on extra_two_zone_dhw_48h), 13,544 step-eq / 59.8 ms on dhw_schedule_off, and 9,784 step-eq / 41.7 ms on winter_single_dhw.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only winter_single_dhw,horizon_48h",
+   "harness_path": "dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py",
+   "value": 30444,
+   "unit": "DHW step-equivalents across 2 builds (horizon_48h, 133.8 ms thread CPU = 25.1% of 533.8 ms DHW build; winter_single_dhw: 9,784 step-eq / 41.7 ms; dhw_schedule_off: 13,544 step-eq / 59.8 ms; provisional: true for ms)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, Intel Xeon @ 2.00GHz, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+   "cpu_or_wall": "count",
+   "contention_note": "exact step-equivalent count; timing measured at load1=1.926 (horizon_48h), load1=2.029 (dhw_schedule_off/horizon_6h), swapins=0; provisional: true for ms",
+   "tolerance": "exact count",
+   "load1": 1.926,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.dhw_planner:DhwPlanner._apply_dhw_min_run",
+  "perturbation": {
+   "change": "Shorten horizon from 48 h (192 steps) to 24 h (winter_single_dhw, 96 steps) to 6 h (horizon_6h, 24 steps)",
+   "expected_direction": "down",
+   "observed_value": "30444 step-eq (horizon_48h, 133.8 ms) -> 9784 step-eq (winter_single_dhw, 41.7 ms) -> 0 step-eq (horizon_6h, 0.0 ms)"
+  },
+  "metric_definition": "Total DHW step-equivalents (extend_dhw_temps + simulate_dhw_only + simulate_dhw_step steps) executed inside DhwPlanner._apply_dhw_min_run per solve.",
+  "phenomenon_property": "On rejected weak slots, _apply_dhw_min_run advances base lazily only up to the next weak slot / needed chunk rather than re-simulating to the horizon on every rejection.",
+  "seam_rule": "rg -n \"_dhw_extend_temps\\(\" custom_components/heatpump_optimizer/dhw_planner.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only horizon_6h",
+   "value": 0,
+   "note": "horizon_6h (24 steps, 1 build): apply_dhw_min_run eq=0, ms=0.0"
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only winter_single_dhw,horizon_48h,dhw_schedule_off,horizon_6h"
+  ],
+  "proposed_fix_scope": "Track a valid_until cursor on base inside _apply_dhw_min_run so a rejected slot invalidates past slot and refreshes base lazily only as far as the next weak slot (and _dhw_raise_fits chunk) actually reads.",
+  "files": [
+   "custom_components/heatpump_optimizer/dhw_planner.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-solve-recompute",
+  "report_dir": "dev/audit/rounds/round13/D9/s1-twin",
+  "judge_batch": {
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only winter_single_dhw,horizon_48h | tee /root/rerun-D9-1/out/D9-s1-76.main.log",
+   "metric": "max_dhw_build_total_cpu_ms",
+   "tolerance": "exact count",
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only winter_single_dhw | tee /root/rerun-D9-1/out/D9-s1-76.perturb.log",
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only horizon_6h | tee /root/rerun-D9-1/out/D9-s1-76.null.log"
+  }
+ },
+ {
+  "id": "D9-s1-77",
+  "scope": "D9-s1",
+  "step": "D9.M1",
+  "title": "Throttled buffer cap repair re-solves 2x on hot small tanks, hitting 384-544 s Pi (6.4x-9.1x B1)",
+  "severity": "high",
+  "claim": "When a throttled buffer tank starts near its maximum temperature, HeatPumpOptimizer._repair_throttled_buffer_caps (optimizer.py:4651-4655, 5031-5068) triggers 2 additional full _multi_start_minimize solves (msm 1 -> 3, lbfgsb 15 -> 47, SSE 39,718 -> 104,731), multiplying host CPU 2.88x from 26,649.91 ms (133.25 s Pi) to 76,860.77 ms (384.30 s Pi, 6.4x B1) on a 50 L tank and reaching 108,730.57 ms (543.65 s Pi, 9.1x B1, 1,315.2x ref, 771,264 _valved_flows calls) on a 35 L tank.",
+  "mechanism": "In HeatPumpOptimizer.optimize (optimizer.py:4651-4655), any throttling configuration enters _repair_throttled_buffer_caps (lines 5031-5068), which loops up to _SAFETY_REPAIR_ROUNDS=3 times calling solve(_cap_tighten_starts(...)) whenever _tighten_buffer_caps lowers a ceiling. With default work_budget=None, work.current().affords_repair(...) never stops the loop. Distinct from D9-s1-71 (per-substep valve physics inside a single solve) and D9-s1-72 (self-priced wood-coil fan-out), this is an outer-loop solve multiplier on throttled buffer topologies: on a single-zone + DHW + smart_write 50 L tank, raising tank temperature from 25.0/70.0 C (cap_repair_cold_null, cap_repair_solves=0) to 44.5/45.0 C (cap_repair_v3, cap_repair_solves=2) raises msm 1 -> 3, lbfgsb 15 -> 47, SSE 39,718 -> 104,731 (2.64x), valved_calls 182,016 -> 521,472 (2.87x), and host CPU 26,649.91 -> 76,860.77 ms (2.88x). On a 35 L tank (cap_repair_35l), the same 2 repair re-solves reach 108,730.57 ms (543.65 s Pi, 9.1x B1, 1,315.2x ref, 771,264 _valved_flows calls). Provisional: true (Pi figures assume F=5).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_35l",
+   "harness_path": "dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py",
+   "value": 108730.57,
+   "unit": "ms host CPU (543.653 s Pi at F=5, 1,315.2x ref, msm=3, lbf=47, sse=100,491, valved_calls=771,264, cap_repair_solves=2; 50 L cap_repair_v3: 76,860.77 ms / 384.304 s Pi, 976.2x ref, msm=3, lbf=47, sse=104,731, valved_calls=521,472; provisional: true)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, Intel Xeon @ 2.00GHz, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+   "cpu_or_wall": "cpu",
+   "contention_note": "shared box load1_start=4.310, load1=3.020, swapins=0, ref_proc_ms=82.676 ms (cap_repair_v3 run in unreached_solves.py default at load1_start=2.838, load1=4.310, ref_proc_ms=78.735 ms, swapins=0; cold null standalone at load1_start=1.087, load1=1.051, ref_proc_ms=87.681 ms, 26,783.34 ms); provisional: true",
+   "tolerance": "\u00b110 % host CPU, exact msm/lbfgsb/cap_repair_solves/valved_calls counts",
+   "load1": 3.02,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.optimizer:HeatPumpOptimizer._repair_throttled_buffer_caps",
+  "perturbation": {
+   "change": "Raise initial/max buffer tank temperature from cold null (25.0 C / 70.0 C max) to hot throttled (44.5 C / 45.0 C max) on 50 L (cap_repair_v3) and shrink tank 50 L -> 35 L (--perturb cap_repair_35l)",
+   "expected_direction": "up",
+   "observed_value": "cap_repair_solves 0 -> 2, msm 1 -> 3, lbfgsb 15 -> 47, SSE 39,718 -> 104,731 (50 L) / 100,491 (35 L), valved_calls 182,016 -> 521,472 (50 L) / 771,264 (35 L), cpu_ms 26,649.91 (26,783.34 standalone) -> 76,860.77 ms (50 L, 384.30 s Pi) -> 108,730.57 ms (35 L, 543.65 s Pi)"
+  },
+  "metric_definition": "Process CPU (time.process_time()), _multi_start_minimize / _lbfgsb_run / SSE / _valved_flows counts, and cap_repair_solves inside HeatPumpOptimizer._repair_throttled_buffer_caps.",
+  "phenomenon_property": "Throttled buffer cap repair enforces refused-heat limits without multiplying a full multi-start solve up to 4x beyond the 60 s Pi B1 budget on small hot tanks.",
+  "seam_rule": "rg -n \"def _repair_throttled_buffer_caps|_repair_throttled_buffer_caps\\(\" custom_components/heatpump_optimizer/",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_cold",
+   "value": 26783.34,
+   "note": "Same 50 L single-zone + DHW + smart_write tank starting cold (25.0 C / 70.0 C max): cap_repair_solves=0, msm=1, lbf=15, sse=39,718, valved_calls=182,016, cpu_ms=26,783.34 ms (133.92 s Pi, ref_x=305.5, load1=1.051, tf=1.0004; default batch: 26,649.91 ms / 133.25 s Pi). Still >B1 due to D9-s1-71 substep physics."
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_35l",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_cold"
+  ],
+  "proposed_fix_scope": "Warm-start and narrow multi-start seeds (or run a single bounded local descent from the clamped incumbent) inside _repair_throttled_buffer_caps, tighten caps in fewer rounds using the analytical refused-heat margin, and enforce a per-cycle repair time/work budget alongside fixing D9-s1-71's substep cost.",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-solve-recompute",
+  "report_dir": "dev/audit/rounds/round13/D9/s1-twin",
+  "judge_batch": {
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_35l | tee /root/rerun-D9-1/out/D9-s1-77.main.log",
+   "metric": "max_opt_pi_s",
+   "tolerance": "\u00b110 % host CPU, exact msm/lbfgsb/cap_repair_solves/valved_calls counts",
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py | tee /root/rerun-D9-1/out/D9-s1-77.perturb.log",
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_cold | tee /root/rerun-D9-1/out/D9-s1-77.null.log"
+  }
+ }
+]

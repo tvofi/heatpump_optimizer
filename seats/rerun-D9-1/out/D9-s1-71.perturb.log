@@ -1,0 +1,13 @@
+
+=== Stress and economics ===
+RESULT ref_proc_ms=33.157 ms
+RESULT perturb=horizon_6h label
+RESULT n_steps=24 steps
+RESULT valved_flows_calls=1512 count
+RESULT wood_share_calls=1512 count
+RESULT clean_proc_ms=211.23 ms
+RESULT pi_s=1.056 s
+RESULT cpu_ms_per_1k_sse=150.23 ms
+RESULT thread_factor=1.0000 ratio
+RESULT load1=1.007 load
+RESULT swapins=0 count

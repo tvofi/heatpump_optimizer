@@ -1,0 +1,42 @@
+
+=== Stress and economics ===
+RESULT ref_proc_ms=29.046 ms
+winter_two_zone_no_dhw   n=96 nsub= 1 clean=  1594.2ms pi=  7.97s ref_x= 54.9 sse= 72961 ms/1k= 21.85 rs= 9026 ds= 9026 vf=      0 ws=      0 all_r1=     0 r2=     0 r3=     0 coil= 0(0.0ms)
+valve_storage            n=96 nsub= 1 clean=  5596.2ms pi= 27.98s ref_x=192.7 sse= 52494 ms/1k=106.61 rs= 6493 ds=    0 vf=  52992 ws=      0 all_r1=     0 r2=     0 r3=     0 coil= 0(0.0ms)
+valve_storage_small_tank n=96 nsub= 9 clean= 37931.3ms pi=189.66s ref_x=1305.9 sse= 89843 ms/1k=422.20 rs=11115 ds=    0 vf= 813024 ws=      0 all_r1=     0 r2=     0 r3=     0 coil= 0(0.0ms)
+wood_two_tank            n=96 nsub= 1 clean=  9495.8ms pi= 47.48s ref_x=326.9 sse= 88290 ms/1k=107.55 rs=10919 ds=    0 vf=  88416 ws=  88416 all_r1=  5520 r2= 17944 r3= 64952 coil= 0(0.0ms)
+wood_coil                n=96 nsub= 1 clean=  6530.9ms pi= 32.65s ref_x=224.8 sse= 52989 ms/1k=123.25 rs= 6392 ds=    0 vf=  55392 ws=  55392 all_r1=  3456 r2= 11699 r3= 40266 coil= 9(193.2ms)
+RESULT direct_valved_flows_calls=0 count
+RESULT direct_wood_share_calls=0 count
+RESULT direct_ms_per_1k_sse=21.85 ms
+RESULT valve_storage_n_sub=1 count
+RESULT valve_storage_proc_ms=5596.22 ms
+RESULT valve_storage_pi_s=27.981 s
+RESULT valve_storage_valved_flows_calls=52992 count
+RESULT valve_storage_ms_per_1k_sse=106.61 ms
+RESULT valve_storage_small_tank_n_sub=9 count
+RESULT valve_storage_small_tank_proc_ms=37931.28 ms
+RESULT valve_storage_small_tank_pi_s=189.656 s
+RESULT valve_storage_small_tank_ref_x=1305.9 ratio
+RESULT valve_storage_small_tank_valved_flows_calls=813024 count
+RESULT valve_storage_small_tank_ms_per_1k_sse=422.20 ms
+RESULT valve_storage_small_tank_vs_direct_rate=19.32 ratio
+RESULT wood_two_tank_n_sub=1 count
+RESULT wood_two_tank_proc_ms=9495.83 ms
+RESULT wood_two_tank_pi_s=47.479 s
+RESULT wood_two_tank_ref_x=326.9 ratio
+RESULT wood_two_tank_valved_flows_calls=88416 count
+RESULT wood_two_tank_wood_share_calls=88416 count
+RESULT wood_two_tank_wood_share_all_r1=5520 count
+RESULT wood_two_tank_ms_per_1k_sse=107.55 ms
+RESULT wood_two_tank_vs_direct_rate=4.92 ratio
+RESULT wood_coil_proc_ms=6530.93 ms
+RESULT wood_coil_pi_s=32.655 s
+RESULT wood_coil_valved_flows_calls=55392 count
+RESULT wood_coil_coil_forecast_calls=9 count
+RESULT wood_coil_coil_forecast_ms=193.23 ms
+RESULT wood_coil_ms_per_1k_sse=123.25 ms
+RESULT wood_coil_vs_direct_rate=5.64 ratio
+RESULT thread_factor=1.0001 ratio
+RESULT load1=1.008 load
+RESULT swapins=0 count

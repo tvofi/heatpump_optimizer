@@ -1,0 +1,110 @@
+RESULT coil.wood_coil_priced_none.cpu_ref=231.873 reference_solves
+RESULT coil.wood_coil_priced_none.cpu_pi_s_at_F5=30.403 s
+RESULT coil.wood_coil_priced_none.grads=530 count
+RESULT coil.wood_coil_priced_none.runs=18 count
+RESULT coil.wood_coil_priced_none.n_sub=1 count
+RESULT coil.wood_coil_priced_none.ms_per_gradient=11.4728 ms
+STATUS coil.wood_coil_priced_none optimal work units 62730
+RESULT coil.wood_coil_start.cpu_ref=574.685 reference_solves
+RESULT coil.wood_coil_start.cpu_pi_s_at_F5=78.9353 s
+RESULT coil.wood_coil_start.grads=1249 count
+RESULT coil.wood_coil_start.runs=37 count
+RESULT coil.wood_coil_start.n_sub=1 count
+RESULT coil.wood_coil_start.ms_per_gradient=12.6398 ms
+STATUS coil.wood_coil_start optimal work units 146026
+RESULT coil.wood_coil_start_stop.cpu_ref=1497.91 reference_solves
+RESULT coil.wood_coil_start_stop.cpu_pi_s_at_F5=181.213 s
+RESULT coil.wood_coil_start_stop.grads=3045 count
+RESULT coil.wood_coil_start_stop.runs=91 count
+RESULT coil.wood_coil_start_stop.n_sub=1 count
+RESULT coil.wood_coil_start_stop.ms_per_gradient=11.9023 ms
+STATUS coil.wood_coil_start_stop optimal work units 331432
+RESULT coil.wood_coil_clamp.cpu_ref=477.924 reference_solves
+RESULT coil.wood_coil_clamp.cpu_pi_s_at_F5=74.3784 s
+RESULT coil.wood_coil_clamp.grads=1249 count
+RESULT coil.wood_coil_clamp.runs=37 count
+RESULT coil.wood_coil_clamp.n_sub=1 count
+RESULT coil.wood_coil_clamp.ms_per_gradient=11.9101 ms
+STATUS coil.wood_coil_clamp optimal work units 146026
+RESULT coil.wood_coil_clamp_stop.cpu_ref=1053.87 reference_solves
+RESULT coil.wood_coil_clamp_stop.cpu_pi_s_at_F5=162.606 s
+RESULT coil.wood_coil_clamp_stop.grads=2717 count
+RESULT coil.wood_coil_clamp_stop.runs=73 count
+RESULT coil.wood_coil_clamp_stop.n_sub=1 count
+RESULT coil.wood_coil_clamp_stop.ms_per_gradient=11.9695 ms
+STATUS coil.wood_coil_clamp_stop optimal work units 293496
+RESULT coil.winter_two_zone_dhw_priced_none.cpu_ref=78.6075 reference_solves
+RESULT coil.winter_two_zone_dhw_priced_none.cpu_pi_s_at_F5=8.14655 s
+RESULT coil.winter_two_zone_dhw_priced_none.grads=692 count
+RESULT coil.winter_two_zone_dhw_priced_none.runs=14 count
+RESULT coil.winter_two_zone_dhw_priced_none.n_sub=1 count
+RESULT coil.winter_two_zone_dhw_priced_none.ms_per_gradient=2.35449 ms
+STATUS coil.winter_two_zone_dhw_priced_none optimal work units 74635
+RESULT coil.winter_two_zone_dhw_start.cpu_ref=101.115 reference_solves
+RESULT coil.winter_two_zone_dhw_start.cpu_pi_s_at_F5=12.2739 s
+RESULT coil.winter_two_zone_dhw_start.grads=927 count
+RESULT coil.winter_two_zone_dhw_start.runs=22 count
+RESULT coil.winter_two_zone_dhw_start.n_sub=1 count
+RESULT coil.winter_two_zone_dhw_start.ms_per_gradient=2.64808 ms
+STATUS coil.winter_two_zone_dhw_start optimal work units 98290
+RESULT coil.winter_two_zone_dhw_start_stop.cpu_ref=198.674 reference_solves
+RESULT coil.winter_two_zone_dhw_start_stop.cpu_pi_s_at_F5=30.7626 s
+RESULT coil.winter_two_zone_dhw_start_stop.grads=2075 count
+RESULT coil.winter_two_zone_dhw_start_stop.runs=49 count
+RESULT coil.winter_two_zone_dhw_start_stop.n_sub=1 count
+RESULT coil.winter_two_zone_dhw_start_stop.ms_per_gradient=2.96507 ms
+STATUS coil.winter_two_zone_dhw_start_stop optimal work units 224540
+RESULT coil.winter_two_zone_dhw_clamp.cpu_ref=92.2161 reference_solves
+RESULT coil.winter_two_zone_dhw_clamp.cpu_pi_s_at_F5=10.8955 s
+RESULT coil.winter_two_zone_dhw_clamp.grads=927 count
+RESULT coil.winter_two_zone_dhw_clamp.runs=22 count
+RESULT coil.winter_two_zone_dhw_clamp.n_sub=1 count
+RESULT coil.winter_two_zone_dhw_clamp.ms_per_gradient=2.35069 ms
+STATUS coil.winter_two_zone_dhw_clamp optimal work units 98290
+RESULT coil.winter_two_zone_dhw_clamp_stop.cpu_ref=220.96 reference_solves
+RESULT coil.winter_two_zone_dhw_clamp_stop.cpu_pi_s_at_F5=35.2002 s
+RESULT coil.winter_two_zone_dhw_clamp_stop.grads=2322 count
+RESULT coil.winter_two_zone_dhw_clamp_stop.runs=49 count
+RESULT coil.winter_two_zone_dhw_clamp_stop.n_sub=1 count
+RESULT coil.winter_two_zone_dhw_clamp_stop.ms_per_gradient=3.03188 ms
+STATUS coil.winter_two_zone_dhw_clamp_stop optimal work units 252816
+RESULT coil.winter_single_dhw_priced_none.cpu_ref=6.20648 reference_solves
+RESULT coil.winter_single_dhw_priced_none.cpu_pi_s_at_F5=0.861838 s
+RESULT coil.winter_single_dhw_priced_none.grads=33 count
+RESULT coil.winter_single_dhw_priced_none.runs=7 count
+RESULT coil.winter_single_dhw_priced_none.n_sub=1 count
+RESULT coil.winter_single_dhw_priced_none.ms_per_gradient=5.22326 ms
+STATUS coil.winter_single_dhw_priced_none optimal work units 6187
+RESULT coil.winter_single_dhw_start.cpu_ref=9.24575 reference_solves
+RESULT coil.winter_single_dhw_start.cpu_pi_s_at_F5=1.63333 s
+RESULT coil.winter_single_dhw_start.grads=33 count
+RESULT coil.winter_single_dhw_start.runs=11 count
+RESULT coil.winter_single_dhw_start.n_sub=1 count
+RESULT coil.winter_single_dhw_start.ms_per_gradient=9.89895 ms
+STATUS coil.winter_single_dhw_start optimal work units 9202
+RESULT coil.winter_single_dhw_start_stop.cpu_ref=46.9419 reference_solves
+RESULT coil.winter_single_dhw_start_stop.cpu_pi_s_at_F5=6.67567 s
+RESULT coil.winter_single_dhw_start_stop.grads=78 count
+RESULT coil.winter_single_dhw_start_stop.runs=26 count
+RESULT coil.winter_single_dhw_start_stop.n_sub=1 count
+RESULT coil.winter_single_dhw_start_stop.ms_per_gradient=17.1171 ms
+STATUS coil.winter_single_dhw_start_stop optimal work units 26413
+RESULT coil.winter_single_dhw_clamp.cpu_ref=9.37204 reference_solves
+RESULT coil.winter_single_dhw_clamp.cpu_pi_s_at_F5=1.88566 s
+RESULT coil.winter_single_dhw_clamp.grads=33 count
+RESULT coil.winter_single_dhw_clamp.runs=11 count
+RESULT coil.winter_single_dhw_clamp.n_sub=1 count
+RESULT coil.winter_single_dhw_clamp.ms_per_gradient=11.4282 ms
+STATUS coil.winter_single_dhw_clamp optimal work units 9202
+RESULT coil.winter_single_dhw_clamp_stop.cpu_ref=46.2936 reference_solves
+RESULT coil.winter_single_dhw_clamp_stop.cpu_pi_s_at_F5=6.34969 s
+RESULT coil.winter_single_dhw_clamp_stop.grads=78 count
+RESULT coil.winter_single_dhw_clamp_stop.runs=28 count
+RESULT coil.winter_single_dhw_clamp_stop.n_sub=1 count
+RESULT coil.winter_single_dhw_clamp_stop.ms_per_gradient=16.2813 ms
+STATUS coil.winter_single_dhw_clamp_stop optimal work units 26413
+RESULT solve_thread_factor_max=1.03948 1
+RESULT coil.cases_over_B1=4 of_15
+RESULT thread_factor=1.81907 1
+RESULT load1=0.998535 1
+RESULT swapins=0 count

@@ -1,0 +1,381 @@
+[
+ {
+  "id": "D9-s1-01",
+  "scope": "D9-s1",
+  "step": "D9.M1",
+  "title": "The setup wizard's pre-fill offer scans every device on the event loop, 1.6 Pi s at 2000 entities",
+  "severity": "low",
+  "claim": "With the pre-fill offer on, submitting the entity page holds the event loop for about 1650 Pi ms on an install of 2000 entities (348 at 500, 4604 at 5000), failing B2's 100 ms. F = 5 is D9-criteria.md's assumption (host 2.3 GHz Xeon core to Pi 4 core), not a measurement.",
+  "mechanism": "async_step_user_sensors calls prefill_offer.offered over the whole entity registry without a suspension. For each device name_match._candidates scores every filtered record against every phrase of every role with difflib, and re-tokenises the same names each time: 3360 score_name and 7710 tokens calls at 500 entities. The caller uses only whether any device qualifies.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/prefill_flow.py",
+   "harness_path": "dev/audit/rounds/round13/D9/s1/prefill_flow.py",
+   "value": 1650,
+   "unit": "Pi ms (F=5) of one loop callback, n2000_t10",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core x86-64 cloud container, Xeon 2.30 GHz, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+   "cpu_or_wall": "cpu",
+   "contention_note": "other harnesses of this seat on the other cores; provisional, for the quiet re-take",
+   "tolerance": "\u00b145 % (330, 356 and 208 ms host in three runs); calls exact",
+   "load1": 2.64,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.prefill_offer:offered",
+  "perturbation": {
+   "change": "switch the offer off (null_offer_off_500), or put no entity in a device",
+   "expected_direction": "to_zero",
+   "observed_value": "0.7 Pi ms; score_name calls 0"
+  },
+  "metric_definition": "thread CPU of the loop callback that runs async_step_user_sensors's submit, x F = 5",
+  "phenomenon_property": "No config-flow or options-flow step runs name matching over registry records on the event loop for longer than B2 allows, whatever the registry's size.",
+  "seam_rule": "grep -nE 'prefill_offer\\.offered\\(|_device_source\\(' custom_components/heatpump_optimizer/config_flow.py",
+  "stop_rule_class": "bug",
+  "class_guess": "P10",
+  "files": [
+   "custom_components/heatpump_optimizer/config_flow.py",
+   "custom_components/heatpump_optimizer/prefill_offer.py",
+   "custom_components/heatpump_optimizer/name_match.py",
+   "custom_components/heatpump_optimizer/device_prefill.py"
+  ],
+  "proposed_fix_scope": "Run the scan off the loop, or stop at the first qualifying device and tokenise each name and phrase once; the single-device page (_device_source, 278 Pi ms at 160 entities in one device) takes the same matcher.",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/prefill_flow.py",
+   "value": "0.7 Pi ms, 0 score_name calls",
+   "note": "offer off, 500 entities; 0.8 Pi ms with 500 entities in no device; 67 Pi ms with no temperature sensor among them"
+  },
+  "provisional": true,
+  "report_dir": "dev/audit/rounds/round13/D9/s1",
+  "judge_batch": {
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/prefill_flow.py | tee /root/rerun-D9-1/out/D9-s1-01.main.log",
+   "metric": "n2000_t10.loop_hold_pi_ms_at_F5",
+   "tolerance": "\u00b145 % (330, 356 and 208 ms host in three runs); calls exact"
+  }
+ },
+ {
+  "id": "D9-s1-02",
+  "scope": "D9-s1",
+  "step": "D9.M1",
+  "title": "A solve of a small tank behind a mixing valve costs up to 198 Pi s: the gradient walks each sub-step",
+  "severity": "medium",
+  "claim": "One full solve of the golden valve house costs 198 Pi s with its 35 l tank, 115 at 60 l and 61 at 100 l, over B1's 60, against 14 at 750 l for a like number of gradients. F = 5 is D9-criteria.md's assumption (host 2.3 GHz Xeon core to Pi 4 core), not a measurement.",
+  "mechanism": "nzone_substeps cuts a 15 min step into 9 sub-steps at 35 l (1 at 500 l). _run_span walks every sub-step of every step in the interpreter through _valved_flows, for each of ~900 gradients. The cost per gradient follows: 42.7 ms at 9 sub-steps, 24.7 at 6, 5.2 at 1; a house without a valve pays about 2. Rows per gradient stay 97, so B7's count and Work.ran's units (evaluations x variables) do not see it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group tank --jobs 1",
+   "harness_path": "dev/audit/rounds/round13/D9/s1/solve_cpu.py",
+   "value": 197.7,
+   "unit": "Pi s (F=5) per solve, tank.l35",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core x86-64 cloud container, Xeon 2.30 GHz, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+   "cpu_or_wall": "cpu",
+   "contention_note": "other harnesses of this seat on the other cores; provisional, for the quiet re-take",
+   "tolerance": "\u00b125 %; n_sub=9 and grads=925 exact",
+   "load1": 2.73,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.zone_physics:nzone_substeps",
+  "perturbation": {
+   "change": "buffer_tank_volume 35 -> 750 l",
+   "expected_direction": "down",
+   "observed_value": "14.1 Pi s, n_sub 1, 540 gradients"
+  },
+  "metric_definition": "process CPU of one HeatPumpOptimizer.optimize without a work budget, x F = 5",
+  "phenomenon_property": "One full solve stays inside B1 whatever the plumbing: the cost of a gradient does not multiply with the valve's sub-steps.",
+  "seam_rule": "grep -nE 'n_sub\\b|_valved_flows\\(' custom_components/heatpump_optimizer/zone_physics.py",
+  "stop_rule_class": "bug",
+  "class_guess": "N-solve-recompute",
+  "files": [
+   "custom_components/heatpump_optimizer/zone_physics.py",
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "proposed_fix_scope": "The valved span's sub-step walk (_run_span, _valved_flows): fewer interpreter operations per sub-step, or an exact step that needs no subdivision.",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture synthetic --heat --set 'mixing_valve_mode=\"manual\"' --set buffer_tank_volume=500.0",
+   "value": "28 Pi s per cycle at 500 l against 146 at 60 l",
+   "note": "whole coordinator cycles, the same two-zone house in both arms"
+  },
+  "leave_one_out": {
+   "cells": 7,
+   "min": 14.1,
+   "max": 197.7,
+   "drop_most_favourable": 115.0
+  },
+  "provisional": true,
+  "report_dir": "dev/audit/rounds/round13/D9/s1",
+  "judge_batch": {
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group tank --jobs 1 | tee /root/rerun-D9-1/out/D9-s1-02.main.log",
+   "metric": "tank.l35.cpu_pi_s_at_F5",
+   "tolerance": "\u00b125 %; n_sub=9 and grads=925 exact",
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture synthetic --heat --set 'mixing_valve_mode=\"manual\"' --set buffer_tank_volume=500.0 | tee /root/rerun-D9-1/out/D9-s1-02.null.log"
+  }
+ },
+ {
+  "id": "D9-s1-03",
+  "scope": "D9-s1",
+  "step": "D9.M1",
+  "title": "On a wood coil a start price and learned duty-switch stops take a solve from 26 to 152 Pi s",
+  "severity": "medium",
+  "claim": "The golden wood_coil house solves in 26 Pi s with 530 gradients in 18 descents; with a start price of 0.5 and a stop learned in both directions it takes 152 Pi s, 3045 gradients in 91 descents, over B1's 60. F = 5 is D9-criteria.md's assumption (host 2.3 GHz Xeon core to Pi 4 core), not a measurement.",
+  "mechanism": "With a priced stop _first_solve_branches runs both descents of _relaxed_plans and two more arms through every stage call, and on a coil _self_priced_descent adds up to six re-pricing rounds, twice (kept and candidate), each a fresh multi-start. Each gradient costs about 10 ms here because the house has two tanks behind a valve.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group coil --jobs 1",
+   "harness_path": "dev/audit/rounds/round13/D9/s1/solve_cpu.py",
+   "value": 152.4,
+   "unit": "Pi s (F=5) per solve, coil.wood_coil_start_stop",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core x86-64 cloud container, Xeon 2.30 GHz, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+   "cpu_or_wall": "cpu",
+   "contention_note": "other harnesses of this seat on the other cores; provisional, for the quiet re-take",
+   "tolerance": "\u00b125 %; grads=3045 and runs=91 exact",
+   "load1": 2.72,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.optimizer:_scoped_minimize",
+  "perturbation": {
+   "change": "take the start price and the learned stop away (priced_none)",
+   "expected_direction": "down",
+   "observed_value": "26.1 Pi s, 530 gradients, 18 descents; 61.1 with the start price alone"
+  },
+  "metric_definition": "process CPU of one HeatPumpOptimizer.optimize without a work budget, x F = 5",
+  "phenomenon_property": "Pricing starts and stops does not multiply a solve's descents past B1 on any house.",
+  "seam_rule": "grep -nE '_self_priced_rounds\\(|_lowest_arm\\(|_relaxed_plans\\(' custom_components/heatpump_optimizer/optimizer.py",
+  "stop_rule_class": "bug",
+  "class_guess": "N-solve-recompute",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "proposed_fix_scope": "How many arms and self-pricing rounds each start a full multi-start on a coil; warm-start the later rounds from the previous round's end.",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group coil --jobs 1",
+   "value": "26.1 Pi s",
+   "note": "the same house unpriced; without a coil the same prices cost 24.6 Pi s (two-zone) and 5 (one-zone), under B1"
+  },
+  "provisional": true,
+  "report_dir": "dev/audit/rounds/round13/D9/s1",
+  "judge_batch": {
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group coil --jobs 1 | tee /root/rerun-D9-1/out/D9-s1-03.main.log",
+   "metric": "coil.wood_coil_start_stop.cpu_pi_s_at_F5",
+   "tolerance": "\u00b125 %; grads=3045 and runs=91 exact"
+  }
+ },
+ {
+  "id": "D9-s1-04",
+  "scope": "D9-s1",
+  "step": "D9.M1",
+  "title": "On the recorded real install a price tile's solve takes the cycle to 177 Pi s of solver CPU",
+  "severity": "medium",
+  "claim": "Replaying tests/replay/install-away.json with the install's own options, 12 of 17 cycles spend over B1's 60 Pi s of solver CPU, at most 177; without the tiles at most 106. F = 5 is D9-criteria.md's assumption (host 2.3 GHz Xeon core to Pi 4 core), not a measurement.",
+  "mechanism": "After the main solve solve_gate.admit_background lets one what-if run in the same cycle, and the only cost it weighs is wall time: it paces when three main solves would fill the interval (300 s each at 15 min). A 60 Pi s main solve is far below that, so a tile adds a second full solve and the fuse advisor three. This house's main solve alone reaches 106 Pi s at about 10 ms a gradient (two tanks behind a valve, the cost D9-s1-02 describes), so the tile lands on a cycle with no room.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16",
+   "harness_path": "dev/audit/rounds/round13/D9/s1/cycle_cost.py",
+   "value": 177.2,
+   "unit": "Pi s (F=5), the dearest cycle",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core x86-64 cloud container, Xeon 2.30 GHz, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+   "cpu_or_wall": "cpu",
+   "contention_note": "other harnesses of this seat on the other cores; provisional, for the quiet re-take",
+   "tolerance": "\u00b120 %; optimize_per_cycle_max=2 exact",
+   "load1": 1.56,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.solve_gate:admit_background",
+  "perturbation": {
+   "change": "--set price_tiles_enabled=false",
+   "expected_direction": "down",
+   "observed_value": "105.8 Pi s; optimize_per_cycle_max 1; 10 of 17 cycles still over B1"
+  },
+  "metric_definition": "solver CPU summed over the solves of one coordinator cycle, x F = 5",
+  "phenomenon_property": "The solves of one cycle, background what-ifs included, stay inside B1 together.",
+  "seam_rule": "grep -nE 'admit_background\\(|TURN_SOLVES' -r custom_components/heatpump_optimizer --include=*.py",
+  "stop_rule_class": "bug",
+  "class_guess": "N-unbudgeted-background",
+  "files": [
+   "custom_components/heatpump_optimizer/solve_gate.py",
+   "custom_components/heatpump_optimizer/price_tiles.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "proposed_fix_scope": "The background admission's rule: weigh the main solve's measured CPU against the cycle's budget, and split or defer a what-if that does not fit.",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16 --set price_tiles_enabled=false",
+   "value": "105.8 Pi s at most, 10 of 17 cycles over",
+   "note": "the synthetic heated house with tiles on stays at 21.9 Pi s"
+  },
+  "reproduction_steps": [
+   "With --features --fuse 20 --cycles 4 the fuse advisor's cycle runs 4 solves and spends 197 Pi s."
+  ],
+  "provisional": true,
+  "report_dir": "dev/audit/rounds/round13/D9/s1",
+  "judge_batch": {
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16 | tee /root/rerun-D9-1/out/D9-s1-04.main.log",
+   "metric": "solver_cpu_per_cycle_max_pi_s_at_F5",
+   "tolerance": "\u00b120 %; optimize_per_cycle_max=2 exact",
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16 --set price_tiles_enabled=false | tee /root/rerun-D9-1/out/D9-s1-04.perturb.log"
+  }
+ },
+ {
+  "id": "D9-s1-71",
+  "scope": "D9-s1",
+  "step": "D9.M1",
+  "title": "Valved and two-tank per-substep Python loop exceeds B1 (398.5 s Pi on small tank, 113.9 s Pi on two-tank)",
+  "severity": "high",
+  "claim": "On valved buffer and two-tank wood topologies, zone_physics._run_span drops into a per-substep Python loop calling _valved_flows, nzone_valve_delivery, _stores_backing, and wood_share up to 711,936 times per solve, inflating CPU per 1,000 SSE by 3.58x-23.80x over direct two-zone and pushing four golden scenarios above the 60 s Pi B1 budget (up to 398.5 s Pi on valve_storage_small_tank).",
+  "mechanism": "When mixing_valve throttling is active, zone_physics._run_span (lines 472-486) bypasses _direct_span and loops over every step and every Euler substep (nzone_substeps at lines 144-176). For valve_storage_small_tank (35 L buffer), n_sub rises to 9, yielding 711,936 Python calls to _valved_flows (1,012.78 ms/1k SSE vs 42.55 ms/1k SSE direct, 23.80x). For wood_two_tank and wood_coil (n_sub=1), _stores_backing calls valve_store.wood_share (lines 728-763) 86,976 and 55,104 times respectively with 14+ temporary numpy array allocations per call (262.67 and 285.54 ms/1k SSE, 6.17x-6.71x direct), and wood_coil adds 9 scalar-walk calls to DhwPlanner._dhw_coil_wood_forecast (527.88 ms). Only 6.2% (5,430/86,976) of wood_share calls are all-r1, so a naive all-r1 short-circuit gives no end-to-end speedup (measured via --perturb wood_share_fast_r1). All valved scenarios have avg_sse=97.0 and sfd=0, so this is distinct from D9-s1-01 (batching) and D9-s1-02 (_gil_yield sleep(0)). Provisional: true (Pi figures assume F=5).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py",
+   "harness_path": "dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py",
+   "value": 79691.31,
+   "unit": "ms host CPU (398.457 s Pi at F=5, 982.1x ref, 711,936 _valved_flows calls, 1,012.78 ms/1k SSE; wood_two_tank 22,783.40 ms / 113.917 s Pi; wood_coil 15,047.53 ms / 75.238 s Pi; provisional: true)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, Intel Xeon @ 2.00GHz, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+   "cpu_or_wall": "cpu",
+   "contention_note": "shared box load1=5.846, swapins=0, ref_proc_ms=81.144 ms (sse_per_gradient.py batch B measured valve_storage_small_tank=81,724.2 ms / 408.621 s Pi at load1=2.099, wood_two_tank_smart_write=39,659.7 ms / 198.3 s Pi, valve_storage_smart_write=16,692.8 ms / 83.5 s Pi); provisional: true",
+   "tolerance": "\u00b110 % host CPU, exact call counts",
+   "load1": 5.846,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.zone_physics:_valved_flows",
+  "perturbation": {
+   "change": "--perturb horizon_6h (reduces wood_two_tank horizon from 24 h / 96 steps to 6 h / 24 steps); also --perturb wood_share_fast_r1 (checks all-r1 short-circuit parity & microbench: 3.78x faster on hot rows, slower 2022.08 -> 2298.91 ms on mixed rows, no solve speedup at 22,952.18 ms)",
+   "expected_direction": "down",
+   "observed_value": "valved_flows_calls 86976 -> 1512, clean_proc_ms 22783.40 -> 524.46 ms (pi_s 113.917 -> 2.622 s) at load1=6.083"
+  },
+  "metric_definition": "Process CPU (time.process_time()) and call counts of _valved_flows, nzone_valve_delivery, _stores_backing, wood_share, and _dhw_coil_wood_forecast per 1,000 SSE vs direct two-zone and reference_solve.",
+  "phenomenon_property": "A throttled or two-tank solve over a 24 h horizon executes without exceeding the 60 s Pi B1 budget (F=5) or inflating per-SSE CPU more than an order of magnitude above direct two-zone.",
+  "seam_rule": "rg -n \"def _run_span|def _valved_flows|def nzone_valve_delivery|def wood_share|def _dhw_coil_wood_forecast\" custom_components/heatpump_optimizer/",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py --perturb null_direct",
+   "value": 0,
+   "note": "winter_two_zone_no_dhw (direct two-zone, no valve): valved_flows_calls=0, wood_share_calls=0, clean_proc_ms=2705.38 ms, cpu_ms_per_1k_sse=43.10 ms (main pass: 2671.1 ms, 42.55 ms/1k SSE)"
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py --perturb null_direct",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py --perturb horizon_6h",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py --perturb wood_share_fast_r1"
+  ],
+  "proposed_fix_scope": "Replace explicit substep Python dispatch in zone_physics._run_span / _valved_flows with an unconditionally stable or semi-implicit tank step (removing n_sub=9 explosion on small buffer tanks) and fuse _stores_backing / wood_share / two_tank_rates to eliminate per-substep intermediate array allocations.",
+  "files": [
+   "custom_components/heatpump_optimizer/zone_physics.py",
+   "custom_components/heatpump_optimizer/valve_store.py",
+   "custom_components/heatpump_optimizer/dhw_planner.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-solve-recompute",
+  "report_dir": "dev/audit/rounds/round13/D9/s1-twin",
+  "judge_batch": {
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py | tee /root/rerun-D9-1/out/D9-s1-71.main.log",
+   "metric": "valve_storage_small_tank_proc_ms",
+   "tolerance": "\u00b110 % host CPU, exact call counts",
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py --perturb horizon_6h | tee /root/rerun-D9-1/out/D9-s1-71.perturb.log",
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py --perturb null_direct | tee /root/rerun-D9-1/out/D9-s1-71.null.log"
+  }
+ },
+ {
+  "id": "D9-s1-72",
+  "scope": "D9-s1",
+  "step": "D9.M1",
+  "title": "Priced-stops wood-coil self-pricing fan-out multiplies _multi_start_minimize to 8-16 calls (290-341 s Pi)",
+  "severity": "high",
+  "claim": "Enabling priced duty-switch stops on a wood-coil installation multiplies _multi_start_minimize entries from 3 (wood_coil) to 8 (loop A + B) and 16 (with branch_descents=True), burning 58.0-68.2 s host CPU (290.1-340.8 s Pi at F=5, 4.8x-5.7x B1) inside a single optimize() call.",
+  "mechanism": "optimizer._self_priced_descent (lines 1847-1871) runs _self_priced_rounds (lines 1817-1844, up to _DESCENDED_PRICING_ROUNDS=6 outer space+DHW rounds plus 3 fixed-space rounds) in loop A and again in loop B after _avoid_priced_switches, multiplying every descended arm by repeated full _multi_start_minimize descents. Even without a wood coil, priced stops raise _multi_start_minimize from 2 (opt:cycling_cost_dhw, 649.7 ms) to 8 (opt:priced_stops_dhw, 1,924.3 ms). On wood_coil, the same algorithmic fan-out amplifies 3 -> 8 -> 16 _multi_start_minimize calls (62 -> 124 _lbfgsb_run calls) and 16.1 s -> 58.0 s -> 68.2 s host CPU (80.4 s -> 290.1 s -> 340.8 s Pi). Distinct from D9-s1-71: this is outer-loop solve multiplication rather than per-substep valve physics. Provisional: true (Pi figures assume F=5).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py",
+   "harness_path": "dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py",
+   "value": 68164.0,
+   "unit": "ms host CPU (340.820 s Pi at F=5, 874.2x ref, msm=16, lbf=124; without branch_descents: 58,021.0 ms / 290.11 s Pi, msm=8, lbf=62; provisional: true)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, Intel Xeon @ 2.00GHz, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+   "cpu_or_wall": "cpu",
+   "contention_note": "shared box load1=2.089, swapins=0, ref_proc_ms=77.971 ms; provisional: true",
+   "tolerance": "\u00b110 % host CPU, exact msm/lbfgsb counts",
+   "load1": 2.089,
+   "thread_factor": 1.0001
+  },
+  "instrumented_symbol": "heatpump_optimizer.optimizer:_multi_start_minimize",
+  "perturbation": {
+   "change": "Compare opt:cycling_cost_dhw / opt:wood_coil (no priced stops) vs opt:priced_stops_wood_coil vs opt:priced_stops_wood_coil_branch (branch_descents=True)",
+   "expected_direction": "up",
+   "observed_value": "msm 3 (16076.8 ms) -> 8 (58021.0 ms) -> 16 (68164.0 ms); without wood coil msm 2 (649.7 ms) -> 8 (1924.3 ms)"
+  },
+  "metric_definition": "Entries into optimizer._multi_start_minimize, _lbfgsb_run calls, and process CPU inside one HeatPumpOptimizer.optimize() call across coordinator and heavy feature configurations.",
+  "phenomenon_property": "A single optimize() call with priced duty-switch stops and wood coil stays within the 60 s Pi B1 cycle budget (F=5) instead of fanning out to 8-16 full multi-start descents.",
+  "seam_rule": "python3 tools/audit/enumerate.py d9-solves",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py",
+   "value": 429.0,
+   "note": "coord:coord_minimal in the same run: optimize=1, msm=1, lbf=10, cpu=429.0 ms (2.15 s Pi); opt:cycling_cost_dhw: msm=2, cpu=649.7 ms (3.25 s Pi)"
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py"
+  ],
+  "proposed_fix_scope": "Cap total self-pricing _multi_start_minimize descents across _self_priced_descent / _self_priced_rounds and warm-start or reuse the prior round's optimum / skip redundant loop-B re-descents when space power and wood forecast converge or move negligibly.",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-solve-recompute",
+  "report_dir": "dev/audit/rounds/round13/D9/s1-twin",
+  "judge_batch": {
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py | tee /root/rerun-D9-1/out/D9-s1-72.main.log",
+   "metric": "max_row_pi_s",
+   "tolerance": "\u00b110 % host CPU, exact msm/lbfgsb counts"
+  }
+ },
+ {
+  "id": "D9-s1-73",
+  "scope": "D9-s1",
+  "step": "D9.M1",
+  "title": "Synchronous prefill_offer.offered / name_match.score_name stalls the asyncio event loop 283-1,258 ms on setup submit",
+  "severity": "medium",
+  "claim": "config_flow.py:2891 invokes prefill_offer.offered synchronously on the event-loop thread across all entity-registry devices, calling name_match.score_name (regex tokenization + difflib.SequenceMatcher) 4,500-27,000 times and blocking a real asyncio 1 ms heartbeat loop for 283-1,258 ms on Xeon (2.8x-12.6x B2; 1.40-6.18 s Pi at F=5).",
+  "mechanism": "On fresh setup submission in async_step_user_sensors (config_flow.py:2891-2893), prefill_offer.offered(_records_by_device(self.hass)) runs inline on the event loop without executor offload or early exit. name_match.score_name (lines 289-302) re-tokenizes both phrase and entity name via regex (tokens, lines 278-286) and constructs a fresh difflib.SequenceMatcher for every (role, entity, name_field, phrase) combination. At 50 temperature entities (5 devices), max_gap hits 283.10 ms (1.398 s Pi, load1=4.762); at 100 entities, 379.98 ms (1.882 s Pi); at 300 entities, 1,228.55 ms (load1=1.909, 5.980 s Pi) to 1,257.61 ms (load1=4.762, 6.182 s Pi). Provisional: true (Pi figures assume F=5).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb entities_300",
+   "harness_path": "dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py",
+   "value": 1228.55,
+   "unit": "ms max asyncio heartbeat gap (loop_thread_ms=1195.935 ms, 5.9797 s Pi at F=5, 27,000 score_name calls, 57,900 tokens calls; provisional: true)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, Intel Xeon @ 2.00GHz, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+   "cpu_or_wall": "wall",
+   "contention_note": "shared box load1=1.909, swapins=0 (main table run at load1=4.762: temp_20 gap=79.07 ms, temp_50 gap=283.10 ms, temp_100 gap=379.98 ms, temp_300 gap=1257.61 ms); provisional: true",
+   "tolerance": "\u00b115 % wall gap, exact call counts",
+   "load1": 1.909,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.name_match:score_name",
+  "perturbation": {
+   "change": "--perturb entities_300 (300 temperature entities across 10 devices vs 20 temp entities on 1 device)",
+   "expected_direction": "up",
+   "observed_value": "score_name_calls 1800 -> 27000, max_gap_ms 79.07 -> 1228.55 ms (1257.61 ms in main table)"
+  },
+  "metric_definition": "Event-loop thread CPU (time.thread_time()) and max gap of a 1 ms asyncio heartbeat during synchronous prefill_offer.offered(devices) matching config_flow.py:2891.",
+  "phenomenon_property": "Setup prefill discovery never stalls the event loop beyond the 100 ms B2 callback limit (offloaded to executor and/or pre-tokenized without repeated per-pair regex + SequenceMatcher work).",
+  "seam_rule": "rg -n \"prefill_offer\\.offered|name_match\\.(score_name|matches)\" custom_components/heatpump_optimizer/",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb null_humidity",
+   "value": 5.13,
+   "note": "300 humidity entities failing hard device_class/unit filter: score_name_calls=0, tokens_calls=300, loop_thread_ms=3.931 ms, max_gap_ms=5.13 ms (main table: 3.73 ms, gap=5.86 ms)"
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb entities_300",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb null_humidity"
+  ],
+  "proposed_fix_scope": "Offload prefill_offer.offered to hass.async_add_executor_job in config_flow.py:2891 and cache tokenized phrases/names (or stop scanning after the first qualifying device).",
+  "files": [
+   "custom_components/heatpump_optimizer/config_flow.py",
+   "custom_components/heatpump_optimizer/prefill_offer.py",
+   "custom_components/heatpump_optimizer/name_match.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P10",
+  "report_dir": "dev/audit/rounds/round13/D9/s1-twin",
+  "judge_batch": {
+   "run": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb entities_300 | tee /root/rerun-D9-1/out/D9-s1-73.main.log",
+   "metric": "max_gap_ms",
+   "tolerance": "\u00b115 % wall gap, exact call counts",
+   "perturb": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py | tee /root/rerun-D9-1/out/D9-s1-73.perturb.log",
+   "null": "set -o pipefail; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb null_humidity | tee /root/rerun-D9-1/out/D9-s1-73.null.log"
+  }
+ }
+]

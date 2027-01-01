@@ -1,0 +1,20 @@
+null_humidity_300  ent=300 dev=10 score=     0 tok=    300 thr=   3.07ms gap=   4.37ms pi=0.015s
+temp_20_1dev       ent= 20 dev= 1 score=  1800 tok=   3860 thr=  42.49ms gap=  43.72ms pi=0.212s
+temp_50_5dev       ent= 50 dev= 5 score=  4500 tok=   9650 thr= 100.53ms gap= 102.62ms pi=0.503s
+temp_100_10dev     ent=100 dev=10 score=  9000 tok=  19300 thr= 199.44ms gap= 200.77ms pi=0.997s
+temp_300_10dev     ent=300 dev=10 score= 27000 tok=  57900 thr= 652.57ms gap= 653.91ms pi=3.263s
+RESULT null_score_name_calls=0 count
+RESULT temp_20_score_calls=1800 count
+RESULT temp_20_thr_ms=42.49 ms
+RESULT temp_20_pi_s=0.212 s
+RESULT temp_100_thr_ms=199.44 ms
+RESULT temp_100_max_gap_ms=200.77 ms
+RESULT temp_100_pi_s=0.997 s
+RESULT temp_300_score_calls=27000 count
+RESULT temp_300_tokens_calls=57900 count
+RESULT temp_300_thr_ms=652.57 ms
+RESULT temp_300_max_gap_ms=653.91 ms
+RESULT temp_300_pi_s=3.263 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=1.032 load
+RESULT swapins=0 count

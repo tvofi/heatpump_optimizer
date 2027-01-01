@@ -1,0 +1,9 @@
+RESULT perturb=entities_300 label
+RESULT score_name_calls=27000 count
+RESULT tokens_calls=57900 count
+RESULT loop_thread_ms=609.618 ms
+RESULT max_gap_ms=610.98 ms
+RESULT pi_s=3.0481 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=1.032 load
+RESULT swapins=0 count

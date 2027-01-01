@@ -1,0 +1,45 @@
+RESULT null_offer_off_500.loop_hold_ms=0.630862 ms
+RESULT null_offer_off_500.heartbeat_gap_ms=1.90229 ms
+RESULT null_offer_off_500.loop_hold_pi_ms_at_F5=3.15431 ms
+RESULT null_offer_off_500.score_name_calls=0 count
+RESULT null_offer_off_500.tokens_calls=0 count
+STEP null_offer_off_500 -> finish_setup
+RESULT null_no_devices_500.loop_hold_ms=0.146525 ms
+RESULT null_no_devices_500.heartbeat_gap_ms=1.31662 ms
+RESULT null_no_devices_500.loop_hold_pi_ms_at_F5=0.732625 ms
+RESULT null_no_devices_500.score_name_calls=0 count
+RESULT null_no_devices_500.tokens_calls=0 count
+STEP null_no_devices_500 -> finish_setup
+RESULT n500_t0.loop_hold_ms=10.3199 ms
+RESULT n500_t0.heartbeat_gap_ms=11.5212 ms
+RESULT n500_t0.loop_hold_pi_ms_at_F5=51.5996 ms
+RESULT n500_t0.score_name_calls=400 count
+RESULT n500_t0.tokens_calls=1400 count
+STEP n500_t0 -> finish_setup
+RESULT n500_t10.loop_hold_ms=48.8593 ms
+RESULT n500_t10.heartbeat_gap_ms=50.0938 ms
+RESULT n500_t10.loop_hold_pi_ms_at_F5=244.297 ms
+RESULT n500_t10.score_name_calls=3360 count
+RESULT n500_t10.tokens_calls=7710 count
+STEP n500_t10 -> device_prefill
+RESULT n500_t40.loop_hold_ms=209.858 ms
+RESULT n500_t40.heartbeat_gap_ms=211.08 ms
+RESULT n500_t40.loop_hold_pi_ms_at_F5=1049.29 ms
+RESULT n500_t40.score_name_calls=12240 count
+RESULT n500_t40.tokens_calls=26640 count
+STEP n500_t40 -> device_prefill
+RESULT n1000_t10.loop_hold_ms=186.521 ms
+RESULT n1000_t10.heartbeat_gap_ms=187.754 ms
+RESULT n1000_t10.loop_hold_pi_ms_at_F5=932.605 ms
+STEP n1000_t10 -> device_prefill
+RESULT n2000_t10.loop_hold_ms=248.541 ms
+RESULT n2000_t10.heartbeat_gap_ms=248.65 ms
+RESULT n2000_t10.loop_hold_pi_ms_at_F5=1242.7 ms
+STEP n2000_t10 -> device_prefill
+RESULT n5000_t10.loop_hold_ms=617.697 ms
+RESULT n5000_t10.heartbeat_gap_ms=619.825 ms
+RESULT n5000_t10.loop_hold_pi_ms_at_F5=3088.49 ms
+STEP n5000_t10 -> device_prefill
+RESULT thread_factor=1 1
+RESULT load1=0.15332 1
+RESULT swapins=0 count

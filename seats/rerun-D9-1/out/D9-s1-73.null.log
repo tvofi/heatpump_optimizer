@@ -1,0 +1,9 @@
+RESULT perturb=null_humidity label
+RESULT score_name_calls=0 count
+RESULT tokens_calls=300 count
+RESULT loop_thread_ms=2.520 ms
+RESULT max_gap_ms=3.86 ms
+RESULT pi_s=0.0126 s
+RESULT thread_factor=0.9997 ratio
+RESULT load1=1.032 load
+RESULT swapins=0 count
