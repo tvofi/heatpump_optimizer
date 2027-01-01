@@ -1,0 +1,2 @@
+failed call: {'error': 'worker exploded', 'rate_limited': False}; next call: {'error': 'worker exploded', 'rate_limited': True}
+RESULT stale_success_returned=0 count

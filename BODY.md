@@ -54,7 +54,7 @@ none
 
 ## Forward-carry
 
-- The card's ask in an absence with no return inside the plan is taken as a wish for now and lifts the setback, so a restated minimum answers 17.34 SEK and a restated target 1.91 (`probe_restated.py` on the reviewer's ref; at home, in economy and with a return in 6 h every restated figure answers 0). The page that puts more sliders on it has to say which of the two it means. Carry: R13-WHAT-IF-PAGE
+- The card's ask in an absence with no return inside the plan is taken as a wish for now and lifts the setback, so a restated minimum answers 17.34 SEK and a restated target 1.91 (read by the reviewer's probe; at home, in economy and with a return in 6 h every restated figure answers 0). The page that puts more sliders on it has to say which of the two it means. It belongs in `dev/programme/rosters/wave-r13-groups.json`, that group's `carry`; not written there yet, since this seat may not push the roster. Carry: R13-WHAT-IF-PAGE
 
 ## Friction
 

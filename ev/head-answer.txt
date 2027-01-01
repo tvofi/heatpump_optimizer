@@ -1,0 +1,12 @@
+HOUSE one zone: plan 23.5 cost_delta 0.0
+HOUSE two zones, hot water: plan 28.23 cost_delta 0.0
+HOUSE buffer tank, manual valve: plan 19.84 cost_delta 0.0
+HOUSE buffer tank, smart valve: plan 19.84 cost_delta 0.0
+HOUSE manual pins: plan 25.63 cost_delta 0.0
+HOUSE fuse guard: plan 21.98 cost_delta 0.0
+HOUSE learned capacity: plan 21.96 cost_delta 0.0
+HOUSE free heat: plan 20.94 cost_delta 0.0
+HOUSE economy: plan 22.88 cost_delta 0.0
+HOUSE away: plan 4.35 cost_delta 0.0
+RESULT houses=10 count
+RESULT houses_moved=0 count
