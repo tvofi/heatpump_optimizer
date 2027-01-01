@@ -1,0 +1,20 @@
+RESULT d5_units=4314 units
+RESULT d6_units=13443 units
+RESULT bare_carry_units=0 units
+RESULT bare_carry_files=0 files
+UNIT tools/audit/seat/prune_refs.py:1612 restated=1 uncovered=[]
+UNIT tools/audit/seat/resume_doc.py:192 restated=1 uncovered=[]
+UNIT tools/audit/seat/resume_doc.py:205 restated=1 uncovered=[]
+RESULT restated_units=3 units
+RESULT long_units=171 units
+RESULT long_files=92 files
+RESULT flags_checked=679 citations
+RESULT flags_unresolved=0 citations
+UNIT tools/audit/seat/record_row.py#ac947aca36 line=519 dead path tools/audit/seat/row
+RESULT dead_string_paths=1 units
+UNIT ref_privacy.py:716 says tools/audit/seat/session_yield.py runs none; it calls subprocess at lines [146, 692, 962, 967]
+UNIT ref_privacy.py:726 says tools/audit/seat/gh_read.py runs none; it calls subprocess at lines [144]
+RESULT false_reason_strings=2 units
+RESULT thread_factor=1.000
+RESULT load1=3.88
+RESULT swapins=0

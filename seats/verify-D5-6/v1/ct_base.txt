@@ -1,0 +1,103 @@
+UNIT tools/audit/carry_audit.py#7f7af316d1 line=983 contradicted=1 symbol=carry_audit:owner_corpus :: owner_corpus also reads key 'rca'
+UNIT tools/audit/carry_audit.py#6b8e2d90b7 line=2062 contradicted=1 symbol=carry_audit:landed :: landed reads group_text, which includes the brief
+UNIT tools/audit/enumerate.py#d22631aff7 line=728 contradicted=1 symbol=enumerate:si_gate :: si_gate branches on ['k1', 'k2', 'k3', 'k5', 'k6']
+UNIT tools/audit/fold_ledger.py#d6536f4617 line=1154 contradicted=1 symbol=fold_ledger:non_round_instances :: the day-6 fixture writes [3, 3] rows
+UNIT tools/audit/machinery_ratchet.py#1078071152 line=327 contradicted=1 symbol=machinery_ratchet:load_target :: load_target returns a document whose anchor is no ancestor
+UNIT tools/audit/prepare_baseline.sh#f2b5c55584 line=352 contradicted=1 symbol=prepare_baseline.sh:BASELINE.md heredoc :: the BASELINE.md text never mentions deletions or status
+UNIT tools/audit/merge_throughput.py#a32dca7a73 line=411 contradicted=1 symbol=merge_throughput:train_batches :: the planted log holds 3 BATCH banners
+UNIT tools/audit/merge_throughput.py#75a2829990 line=1059 contradicted=1 symbol=merge_throughput:bus_verdicts :: both ref patterns are literals in this function
+UNIT tools/audit/merge_throughput.py#8ec18f28c0 line=673 contradicted=1 symbol=merge_throughput:<module> :: the last line is 'sys.exit(main(sys.argv[1:]))'
+UNIT tools/audit/product_reads.py#de63b850e3 line=2 contradicted=1 symbol=product_reads:<module> :: no code defines STATE_TOKENS
+UNIT tools/audit/worktree_gc.sh#1e366801e3 line=578 contradicted=1 symbol=worktree_gc.sh:cwd_free :: the orphan-seat arm runs rm -rf and never calls cwd_free
+UNIT tools/audit/worktree_gc.sh#b5c29f9b0e line=765 contradicted=1 symbol=worktree_gc.sh:cwd_free :: the orphan-seat arm runs rm -rf and never calls cwd_free
+UNIT tools/audit/worktree_gc.sh#1ebaad3dd8 line=951 contradicted=1 symbol=worktree_gc.sh:topic_pr_state :: a CLOSED fix/<topic> pull request frees the seat too
+UNIT tools/audit/seat/plan_audit.py#a6e83b2dd1 line=2 contradicted=1 symbol=plan_audit:main :: snapshot --window 5 exits 2: plan_audit.py: error: unrecognized arguments: --window 5
+UNIT tools/audit/seat/plan_page.py#dc35524389 line=284 contradicted=1 symbol=plan_page:resolve_batches :: a one-group batch with a pr and no name gives 1 batch
+UNIT tools/audit/seat/prune_refs.py#ffe26e94aa line=423 contradicted=1 symbol=prune_refs:classify :: a 60 s old ci-probe ref with no pull request is 'keep-young-tip'
+UNIT tools/audit/seat/prune_refs.py#63e41d7470 line=784 contradicted=1 symbol=prune_refs:plan_topic :: a handoff-body tip with a '+' cherry line is planned archive-delete, not refused
+UNIT tools/audit/seat/prune_refs.py#ef1f5935b5 line=813 contradicted=1 symbol=prune_refs:plan_topic :: a handoff-body tip with a '+' cherry line is planned archive-delete, not refused
+UNIT tools/audit/seat/prune_refs.py#150426c568 line=1177 contradicted=1 symbol=prune_refs:apply_plan_push :: fix/n3 is moved before the call that pushes its tag
+UNIT tools/audit/seat/probe_bridge.py#221b381c2c line=78 contradicted=1 symbol=probe_bridge:<log reader> :: the table is merged under the ok lines, not used only without them
+UNIT tools/audit/seat/record_row.py#649fe2bd4c line=1121 contradicted=1 symbol=handoff_push.sh:<script> :: handoff_push.sh holds no row writer
+UNIT tools/audit/seat/record_row.py#25c31883dd line=1286 contradicted=1 symbol=record_row:row_line :: the title 'a | b' is written 'a / b'
+UNIT tools/audit/seat/r10_deeplink_mutants.py#9a5d6383f9 line=244 contradicted=1 symbol=r10_deeplink_mutants:GREEN :: 5 other plants are expected green too
+UNIT tools/audit/seat/r9_rc_bus_fetchhead.sh#c79ec734c3 line=67 contradicted=1 symbol=bus.sh:dispatch :: bus.sh's own self-test pins the opposite
+UNIT tools/audit/seat/r9_rc_bus_fetchhead.sh#37a8599023 line=187 contradicted=1 symbol=body_push.sh:<script> :: the parent is the ls-remote answer
+UNIT tools/audit/seat/r9_rc_bus_fetchhead.sh#95d8c17005 line=231 contradicted=1 symbol=handoff_push.sh:<script> :: the body is read at the ls-remote sha
+UNIT tools/audit/seat/review_packet.py#8a1174756d line=440 contradicted=1 symbol=review_packet:head_note_repair :: it returns an update_pr.sh command naming the branch
+UNIT tools/audit/seat/review_strength.py#9a77298f98 line=998 contradicted=1 symbol=review_strength:_self_test_seams :: it plants PRs [16, 17, 18, 19, 20, 21, 22, 23, 119, 219]
+UNIT tools/audit/seat/review_strength.py#64f16d7763 line=596 contradicted=1 symbol=review_strength:tally :: the pinned bookkeeping count goes 1 -> 2
+UNIT tools/audit/seat/roster_edit.py#e97872d208 line=2 contradicted=1 symbol=roster_edit:STRUCTURAL_OPS :: STRUCTURAL_OPS also holds ['move-finding', 'set-field']
+UNIT tools/audit/seat/roster_edit.py#0a9e77ed76 line=3061 contradicted=1 symbol=roster_lib:carry_receivable :: a group WITH a brief and files [] is refused as a sink
+UNIT tools/audit/seat/roster_sync.py#b2f98fea63 line=2 contradicted=1 symbol=roster_sync:DERIVABLE_STAGES :: rca-done is in DERIVABLE_STAGES and passes the skip report
+UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
+UNIT tools/audit/seat/round_metrics.py#ebf1d1547d line=2 contradicted=1 symbol=round_metrics:coverage_lines :: the coverage read lists and shows reports through git too
+UNIT tools/audit/seat/session_yield.py#dca8766b3a line=482 contradicted=1 symbol=session_yield:cloud_counts :: with no session id it counts every session as 'cloud-batch'
+UNIT tools/audit/seat/state_docs.py#c9fbed6e1f line=386 contradicted=1 symbol=state_docs:beat_pass :: an unchanged pass reads 2 remote tips
+UNIT tools/audit/seat/train.sh#6c3470d2ff line=87 contradicted=1 symbol=train.sh:add :: add also keeps back ['--priority', '--front', '--only']
+UNIT tools/audit/seat/tick_loop.sh#b2729eb08c line=101 contradicted=1 symbol=tick_loop.sh:relay holder :: it writes three fields, the end epoch last
+UNIT tools/audit/seat/wt_sync.sh#d2b804b8c7 line=2 contradicted=1 symbol=wt_sync.sh:<status> :: no loop_effect.py is in the tree
+UNIT tools/audit/seat/roster_queue.py#5b8d66dfd2 line=2 contradicted=1 symbol=roster_queue:readback :: a carry that did not land reports "G aaaaaaaaa n_carry=1 exact-match-index=[] last120='another'", without FAILED
+UNIT tools/audit/seat/roster_queue.py#4fba0c98e0 line=546 contradicted=1 symbol=roster_queue:unwired :: unwired returns ['ISSUE-UNLISTED #9']
+UNIT tools/audit/seat/roster_queue.py#42aaac0da6 line=1243 contradicted=1 symbol=roster_queue:_run_batch :: the batch refuses that line in place and batches the rest
+UNIT tools/ci/alert_list.py#a417183e00 line=176 contradicted=1 symbol=alert_list:<fixture get> :: that read is answered 404
+UNIT tools/ci/ghapi.py#9916f360bc line=2 contradicted=1 symbol=ha_typing_bump:<imports> :: urllib importers: ['ghapi.py', 'ha_typing_bump.py']
+UNIT tools/ci/ha_typing_bump.py#379ca3ea84 line=223 contradicted=1 symbol=ha_typing_bump:fetch_pypi_release :: returned keys: ['any_yanked', 'available', 'has_py314', 'has_wheel', 'http_status', 'newest_upload_iso', 'requires_dist', 'sha256']
+UNIT tools/ci/nightly_gate.py#597a001636 line=170 contradicted=1 symbol=nightly_gate:LANES :: LANES holds 6
+UNIT tools/ci/prelude.py#d1d5d49045 line=373 contradicted=1 symbol=prelude:waits_on :: a later run with an unreadable title is waited on too
+UNIT tools/ci/ruleset_cutover.py#d5e907a815 line=813 contradicted=1 symbol=ruleset_cutover:window_off :: enforcement stays active; only the status-check rule goes
+UNIT tools/ci/selftest_scope.py#d21c038188 line=2 contradicted=1 symbol=selftest_scope:LIST_KINDS :: LIST_KINDS is ('files', 'probes', 'dirs', 'git')
+UNIT tools/ci/sweep_selftest.py#4dbc6fbd6e line=100 contradicted=1 symbol=sweep_selftest:own_completion :: two sweeps posting once each return [1, 2]
+UNIT tools/devices/gen_device_fixtures.py#c887a0282e line=166 contradicted=1 symbol=gen_device_fixtures:CORPUS :: the corpus holds 4 hand-shaped localtuya devices
+LEDGER-MERGE: resolved tests/closures.json
+  recorded.a.seconds: took the larger of 21.1 and 27.2
+  closures.a: merged as a set (2 entries)
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: refused tests/mutation_budgets.json: survivor_triage.k1: both sides rewrote this record differently
+LEDGER-MERGE: tests/closures.json: text merge (a side is not in its writer's own JSON format)
+UNIT tools/merge/d6_register.py#25139103d9 line=1 contradicted=1 symbol=ledger_merge:self_test :: ledger_merge.self_test calls d6_register.self_test 0 times
+UNIT tools/replay/export.py#63db7a20e1 line=2 contradicted=1 symbol=export:MYSQL_LABEL :: named 'MySQL/MariaDB database' / 'SQLite database'
+UNIT tools/site/build_docs.mjs#8e6ca0f938 line=1 contradicted=1 symbol=build_docs.mjs:md.renderer.rules.image :: any third-party Markdown image renders as its words; no error is pushed
+RESULT false_units[tools/audit/carry_audit.py]=2 units
+RESULT false_units[tools/audit/enumerate.py]=1 units
+RESULT false_units[tools/audit/fold_ledger.py]=1 units
+RESULT false_units[tools/audit/machinery_ratchet.py]=1 units
+RESULT false_units[tools/audit/merge_throughput.py]=3 units
+RESULT false_units[tools/audit/prepare_baseline.sh]=1 units
+RESULT false_units[tools/audit/product_reads.py]=1 units
+RESULT false_units[tools/audit/seat/plan_audit.py]=1 units
+RESULT false_units[tools/audit/seat/plan_page.py]=1 units
+RESULT false_units[tools/audit/seat/probe_bridge.py]=1 units
+RESULT false_units[tools/audit/seat/prune_refs.py]=4 units
+RESULT false_units[tools/audit/seat/r10_deeplink_mutants.py]=1 units
+RESULT false_units[tools/audit/seat/r9_rc_bus_fetchhead.sh]=3 units
+RESULT false_units[tools/audit/seat/record_row.py]=2 units
+RESULT false_units[tools/audit/seat/review_packet.py]=1 units
+RESULT false_units[tools/audit/seat/review_strength.py]=2 units
+RESULT false_units[tools/audit/seat/roster_edit.py]=2 units
+RESULT false_units[tools/audit/seat/roster_queue.py]=3 units
+RESULT false_units[tools/audit/seat/roster_sync.py]=2 units
+RESULT false_units[tools/audit/seat/round_metrics.py]=1 units
+RESULT false_units[tools/audit/seat/session_yield.py]=1 units
+RESULT false_units[tools/audit/seat/state_docs.py]=1 units
+RESULT false_units[tools/audit/seat/tick_loop.sh]=1 units
+RESULT false_units[tools/audit/seat/train.sh]=1 units
+RESULT false_units[tools/audit/seat/wt_sync.sh]=1 units
+RESULT false_units[tools/audit/worktree_gc.sh]=3 units
+RESULT false_units[tools/ci/alert_list.py]=1 units
+RESULT false_units[tools/ci/ghapi.py]=1 units
+RESULT false_units[tools/ci/ha_typing_bump.py]=1 units
+RESULT false_units[tools/ci/nightly_gate.py]=1 units
+RESULT false_units[tools/ci/prelude.py]=1 units
+RESULT false_units[tools/ci/ruleset_cutover.py]=1 units
+RESULT false_units[tools/ci/selftest_scope.py]=1 units
+RESULT false_units[tools/ci/sweep_selftest.py]=1 units
+RESULT false_units[tools/devices/gen_device_fixtures.py]=1 units
+RESULT false_units[tools/merge/d6_register.py]=1 units
+RESULT false_units[tools/replay/export.py]=1 units
+RESULT false_units[tools/site/build_docs.mjs]=1 units
+RESULT false_units_total=54 units
+RESULT checks_broken=0 checks
+RESULT thread_factor=1.000
+RESULT load1=1.76
+RESULT swapins=0
