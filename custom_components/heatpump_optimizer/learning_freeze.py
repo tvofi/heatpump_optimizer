@@ -124,10 +124,6 @@ class Facts:
     #: ``circulation.flow_of``: :data:`PUMP_STILL`, :data:`PUMP_MIXED`, or None: it ran, or no tank is proven to stand between
     space_pump: str | None = None
 
-    def standing(self) -> tuple[str, ...]:
-        """The plant states whose end :class:`Stood` keeps."""
-        return tuple(filter(None, (self.external_heat and REASON_EXTERNAL_HEAT, self.signals, self.defrosting and REASON_DEFROSTING)))
-
 
 @dataclass(frozen=True)
 class Evidence:

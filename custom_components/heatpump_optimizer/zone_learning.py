@@ -33,7 +33,7 @@ from .const import (
 )
 from . import mixing_valve, room_history
 from .fabric_learning import (
-    HOUSE_LOSS_ALPHA, HOUSE_LOSS_MIN_DELTA, LEARNER_TRUST_REGION, loss_residual_rejected, reanchor_zones, sensor_changed, swapped_learners, taught,
+    HOUSE_LOSS_ALPHA, HOUSE_LOSS_MIN_DELTA, loss_residual_rejected, loss_trust, reanchor_zones, sensor_changed, swapped_learners, taught,
 )
 from .rooms import RoomReading
 from .thermal_model import (
@@ -114,7 +114,7 @@ def fold_splits(
         step = learner_newton_step(
             was.ratio, zone.base_u * scale, zone.capacity, residual,
             zone.air_c(opening) - opening.outdoor_temperature, dt_h,
-            trust_region=LEARNER_TRUST_REGION, alpha=HOUSE_LOSS_ALPHA)
+            trust_region=loss_trust(was.samples, dt_h), alpha=HOUSE_LOSS_ALPHA)
         if step is not None:
             yield zone.zone_id, Split(clipped(step[1]), was.samples + 1), residual, step[0]
 

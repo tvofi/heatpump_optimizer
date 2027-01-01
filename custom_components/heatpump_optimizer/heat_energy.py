@@ -660,10 +660,6 @@ class HeatEnergyMeter:
             and (a.observed or space_heat or not mode_observed),
         )
 
-    def pending_unplanned_charge(self, plan_split: tuple[float, float] | None, capacity_kwh_per_c: float | None = None) -> bool:
-        """Whether a pending interval's commanded split saw an unplanned DHW tank charge."""
-        return plan_split is not None and self.unplanned_charge(plan_split, capacity_kwh_per_c)
-
     def attribution(self, plan_split: tuple[float, float], capacity_kwh_per_c: float | None = None) -> Attribution:
         """This cycle's interval, split by the dwell where observed, else by ``plan_split``."""
         a = attribution(self.dwell.shares(*self.cycle), plan_split)

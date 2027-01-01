@@ -202,7 +202,9 @@ from .fabric_learning import (
     HOUSE_LOSS_MAX_RESIDUAL,
     HOUSE_LOSS_MIN_DELTA,
     learner_entities,
-    sensor_changed,
+    LEARNERS,
+    ROOM_BAND_KEYS,
+    swapped_learners,
     without_swapped,
     house_loss_converged,
     house_loss_terms as _house_loss_terms,
@@ -634,6 +636,10 @@ def forecast_outdoor_now(forecast: list[dict[str, Any]], now: datetime) -> float
         return None
     temperature = entry.get("temperature")
     return None if temperature is None else finite_float(temperature, 5.0)
+
+
+#: A humidity further from now than half a three-hourly forecast's step is another weather's.
+HUMIDITY_ROW_MAX_H = 1.5
 
 
 def forecast_reply_problem(
@@ -1072,10 +1078,8 @@ async def async_adopt_heat_loss_refit(coord: Any) -> bool:
 #: latch, the billed peaks and the operation mode.
 _FACTORY_VOID: Final[tuple[tuple[str, tuple[str, ...] | None], ...]] = (
     ("thermal_learning", (
-        "buffer_cooling_rate", "buffer_cooling_samples", thermal_learning.COP_STORE_KEY, "cop_samples",
-        "vent_cusum", thermal_learning.COP_BASELINE_KEY, thermal_learning.COP_HEALTH_CUSUM_KEY, "immersion_events",
-        "capacity_envelope", "solar_aperture", "internal_gains_profile",
-        "curve_learner", "freq_map", "flow_bias", "emitter_evidence", "emitter_output",
+        *(key for row in LEARNERS.values() if row.store == "thermal_learning" for key in row.keys if key not in HEAT_LOSS_LEARNERS),
+        "buffer_cooling_samples", "cop_samples", "immersion_events", "freq_map",
     )),
     ("dhw_profile", None),
     ("dhw_draws", None),
@@ -4408,7 +4412,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         # External heat runs before health/arm so its slots join both (#4494).
         self._update_external_heat_detection(reader)
-        learning_freeze.stood_of(self).observe(dt_util.now(), _freeze_facts(self).standing())
+        learning_freeze.stood_of(self).observe(dt_util.now(), pump_signals.standing_now(self._pump_signals, self._external_heat_active))
         # Complete the health snapshot before any learner consults it.
         self._input_health = reader.health
         self._input_returns.arm(reader.health)
@@ -5793,10 +5797,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if stored is None:
             return
         was, live = stored.get("learner_entities"), learner_entities(_ctx_of(self)._config)
-        moved = [k for k, v in live.items() if isinstance(was, Mapping) and sensor_changed(was.get(k), v)]
         stored = without_swapped(stored, was, live)
         self._accuracy = AccuracyTracker.from_dict(stored.get("accuracy"), int(dt_util.now().timestamp()) // 60)
-        if CONF_INDOOR_TEMP_ENTITY in moved:
+        if ROOM_BAND_KEYS[0] in swapped_learners(was, live):
             self._accuracy.restart_evidence(dt_util.now())
         # Additive keys: an older store has none; an older build ignores extras.
         self._dhw_accuracy = AccuracyTracker.from_dict(stored.get("dhw_accuracy"))
@@ -6895,35 +6898,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     # Closed-loop accuracy and the defrost derate (items 11, 14)
     def _current_humidity(self) -> float | None:
-        """Outdoor relative humidity, from the forecast entry covering now.
+        """Outdoor relative humidity of the forecast row nearest now, ``None`` past ``HUMIDITY_ROW_MAX_H``.
 
-        Entry 0 used to be read positionally — the last of the positional
-        reads the v3.8.0 audit aligned, deferred then because the defrost
-        bucket tolerates a stale-by-hours humidity. It reuses the same
-        timestamp comparison as the horizon alignment: the entry nearest the
-        current time wins, and a forecast with no timestamps at all falls
-        back to the old first-entry behaviour rather than reading nothing.
+        A forecast with no timestamps at all reads its first row that has one.
         """
-        if not self._weather_forecast:
-            return None
         now = dt_util.now()
-        best: tuple[float, Any] | None = None
-        for entry in self._weather_forecast:
-            raw = entry.get("humidity")
-            if raw is None:
-                continue
-            ts = _comparable_ts(entry.get("datetime"), now)
-            distance = (
-                abs(utc_elapsed_seconds(ts, now))
-                if ts is not None
-                else float("inf")
-            )
-            if best is None or distance < best[0]:
-                best = (distance, raw)
-        value = finite_float(best[1]) if best is not None else None
-        return value if value is not None and 0.0 <= value <= 100.0 else None
+        rows = [(_comparable_ts(row.get("datetime"), now), row["humidity"])
+                for row in self._weather_forecast if row.get("humidity") is not None]
+        aged = [(abs(utc_elapsed_seconds(at, now)) / 3600.0, raw) for at, raw in rows if at is not None]
+        hours, raw = min(aged, key=lambda row: row[0]) if aged else (0.0, rows[0][1] if rows else None)
+        value = finite_float(raw)
+        return value if value is not None and hours <= HUMIDITY_ROW_MAX_H and 0.0 <= value <= 100.0 else None
 
-    def _settle_defrost(self, sample: AccuracySample, window: Any, unplanned: bool = False) -> None:
+    def _settle_defrost(self, sample: AccuracySample, window: Any, told: learning_freeze.Evidence = learning_freeze.NO_EVIDENCE) -> None:
         """Teach the derate from the interval that has just been settled.
 
         With a legible flag the derate learns from **measured duty**, in every
@@ -6960,7 +6947,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # what it decides, so drawn over asked is no delivery ratio there.
         ignored = self._learned.measured_cop.scale_response == draw_range.ASK_IGNORED
         if ratio is not None and in_frost_band(outdoor) and not _cop_fold_blocked(self) and self._learning_frozen(  # a tank charge is no ratio (#3760)
-                sample=learning_freeze.Sample.DELIVERED_RATIO, evidence=learning_freeze.Evidence(unplanned_charge=unplanned, ask_ignored=ignored)) is None:
+                sample=learning_freeze.Sample.DELIVERED_RATIO, evidence=replace(told, ask_ignored=ignored)) is None:
             self._defrost.observe(outdoor, sample.humidity, ratio)
 
     def _record_accuracy(self) -> None:
@@ -6978,7 +6965,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # T7 #61: one frequency sample for the kW-per-Hz map (plus the
         # control watchdog, when that stage is armed).
         self._observe_frequency((pending or {}).get("split"))
-        power_frozen = self._learning_frozen(CONF_POWER_ENTITY, evidence=learning_freeze.EXCLUDED_ROOM_EVIDENCE, since=opened)  # read once: the defrost settlement below gates on it too
+        told = learning_freeze.NO_EVIDENCE if pending is None or pending.get("split") is None else self._learned.space_evidence(pending["split"], room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)
         # The meter read now closes the interval ``pending`` governed, so the
         # draw pairs with that interval's ask and set-point, not the next one's
         # (#2262); a prediction recording no split is none, and a dwell that saw hot water moves only the approach's run clock.
@@ -6990,7 +6977,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # An unplanned charge is no running space sample (#3760): the pending split's own evidence.
             self._learned.fold_flow_lift(pending["split"], opened)  # #1067: the closing interval's supply residual, on its split
             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT, since=opened,
-                                                 evidence=self._learned.space_evidence(pending["split"], room_heat=learning_freeze.ROOM_HEAT_EXCLUDED))
+                                                 evidence=told)
             draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self, ctx._thermal_params, opened), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification", not flow_setpoint_driven(ctx._config)))
 
         # T5 #16: settle every matured lead-time promise against the same
@@ -7045,8 +7032,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # above is set — open window, external heat, pump fault, or
             # an unusable indoor sensor. Energy below is still
             # accumulated: it really was drawn.
-            unplanned = heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"), ctx._thermal_params.dhw_store.capacity_kwh_per_c)  # #3760: one verdict per interval
-            if _accuracy_freeze_allows_sample(indoor_frozen, unplanned):
+            if _accuracy_freeze_allows_sample(indoor_frozen, told.unplanned_charge):
                 self._accuracy.record(sample)
             self._accumulate_energy(sample, elapsed, pending)
 
@@ -7054,11 +7040,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _settle_interval_diag(self, sample, pending, elapsed, now)
 
             # The defrost derate, from whichever estimator this install
-            # can support, while the learners are not frozen for some
-            # other reason — "defrosting" alone is exempted, because
-            # that interval is the derate's own evidence (#944).
-            if power_frozen in (None, "defrosting") and CONF_OUTDOOR_TEMP_ENTITY not in _freeze_facts(self).unusable:
-                self._settle_defrost(sample, defrost_window, unplanned)
+            # can support, its bucket keyed on the outdoor reading. A defrost
+            # refuses no room-air sample: that interval is the derate's own evidence (#944).
+            if self._learning_frozen(CONF_POWER_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, evidence=learning_freeze.EXCLUDED_ROOM_EVIDENCE, since=opened) is None:
+                self._settle_defrost(sample, defrost_window, told)
 
         self._pending_prediction = {
             "when": now,

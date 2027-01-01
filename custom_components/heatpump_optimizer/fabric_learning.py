@@ -564,8 +564,12 @@ class Learner(NamedTuple):
     keys: tuple[str, ...]
     #: the sensors its value is fitted on: one replaced voids it
     fitted: tuple[str, ...]
+    #: the store that holds them
+    store: str = "thermal_learning"
 
 
+#: The room promises, how far off they were, and the drift watch's days of them.
+ROOM_BAND_KEYS = ("accuracy/lead_sigma", "accuracy/lead_counts", "accuracy/lead_pending", "accuracy/drift_days")
 _HEAT_SENSORS = (CONF_POWER_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_FLOW_METER_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
 LEARNERS: dict[str, Learner] = {
     "house": Learner((HEAT_LOSS_LEARNERS[0], "vent_cusum", "internal_gains_profile"), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY)),
@@ -579,14 +583,14 @@ LEARNERS: dict[str, Learner] = {
     "coupling": Learner(("flow_bias/coupling",), (CONF_BUFFER_TANK_TEMP_ENTITY, CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY)),
     "charge_dhw": Learner(("flow_bias/charge_dhw",), (CONF_DHW_TEMP_ENTITY,)),
     "buffer": Learner(("buffer_cooling_rate",), (CONF_BUFFER_TANK_TEMP_ENTITY,)),
-    "defrost": Learner(("defrost",), (CONF_OUTDOOR_TEMP_ENTITY,)),
+    "defrost": Learner(("defrost",), (CONF_OUTDOOR_TEMP_ENTITY,), "accuracy"),
     "emitter": Learner(("emitter_output", "emitter_evidence"), (
         CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_BUFFER_TANK_TEMP_ENTITY,
         CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY,
         CONF_VALVE_OUTLET_TEMP_ENTITY, *_HEAT_SENSORS)),
-    "room_band": Learner(("accuracy/lead_sigma", "accuracy/lead_counts", "accuracy/lead_pending"), (CONF_INDOOR_TEMP_ENTITY,)),
-    "draw": Learner(("accuracy/draw",), (CONF_POWER_ENTITY,)),
-    "dhw_accuracy": Learner(("dhw_accuracy",), (CONF_DHW_TEMP_ENTITY,)),
+    "room_band": Learner(ROOM_BAND_KEYS, (CONF_INDOOR_TEMP_ENTITY,), "accuracy"),
+    "draw": Learner(("accuracy/draw",), (CONF_POWER_ENTITY,), "accuracy"),
+    "dhw_accuracy": Learner(("dhw_accuracy",), (CONF_DHW_TEMP_ENTITY,), "accuracy"),
 }
 #: The same by sensor, for the swap check and the stored ids.
 SENSOR_LEARNERS: dict[str, tuple[str, ...]] = {

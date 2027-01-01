@@ -651,6 +651,12 @@ def read(
     return signals
 
 
+def standing_now(signals: PumpSignals, external_heat: bool) -> tuple[str, ...]:
+    """The plant states this cycle's read found standing, for ``learning_freeze.Stood``."""
+    found = ((signals.freeze_reason, True), (REASON_EXTERNAL_HEAT, external_heat), (REASON_DEFROSTING, signals.defrosting))
+    return tuple(why for why, stands in found if why and stands)
+
+
 def standing(key: str, state: Any) -> str | None:
     """The plant state the slot ``key``'s ``state`` names as standing, in the freeze's words, or ``None``."""
     raw = getattr(state, "state", None)

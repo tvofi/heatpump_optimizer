@@ -9903,6 +9903,7 @@ async def _sg_seeded(route, learns):
         c = _sr_cm.HeatPumpOptimizerCoordinator(hass, entry)
         learners_of(c).internal_gains_profile = [0.9] * 24
         learners_of(c)._apply_house_scale(1.3)
+        learners_of(c).house_heat_loss_samples = 1
         c._refresh_model_corrections()
         if route in ("rollback", "reset", "started"):
             await _sr_cm.async_arm_sysid(c)
@@ -9912,7 +9913,7 @@ async def _sg_seeded(route, learns):
                 await c.async_reset_heat_loss_learners()
             else:
                 c._apply_learner_payloads({"thermal_learning": {
-                    **learners_of(c).payload(), "internal_gains_profile": [0.5] * 24, "house_heat_loss_scale": 1.1}})
+                    **learners_of(c).payload(), "internal_gains_profile": [0.5] * 24, "house_heat_loss_scale": 1.1, "house_heat_loss_samples": 1}})
             c._refresh_model_corrections()
         else:
             await learners_of(c).async_save()
@@ -10202,7 +10203,8 @@ def _la_facts(**facts):
 
 
 def _la_unplanned(on):
-    return _la_mock.patch.object(_la_he.HeatEnergyMeter, "unplanned_charge", lambda self, split, capacity_kwh_per_c=None: on)
+    real = _la_he.HeatEnergyMeter.attribution
+    return _la_mock.patch.object(_la_he.HeatEnergyMeter, "attribution", lambda self, split, cap=None: _la_he.Attribution(0.0, 1.0, False, _la_he.TANK) if on else real(self, split, cap))
 
 
 def _la_stale(key):
@@ -10396,6 +10398,7 @@ def _la_teach(c):
     d = c._dhw_learner
     d.hourly_profile, d.draw_stats.reservoirs["06:00-09:00"] = d.normalize_profile([1.0] * 12 + [3.0] * 12), [2.5]
     d.standby.apply(d.standby.rate * 1.4)
+    d.standby.samples = 60
 
 
 def _la_known(c):
@@ -10476,13 +10479,13 @@ _la_ids = _la_cm.learner_entities({_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in"})
 _la_proof = [len(_la_fab.swapped_learners(w, _la_ids)) for w in (
     None, 3.0, {}, {_la_c.CONF_INDOOR_TEMP_ENTITY: None}, {_la_c.CONF_INDOOR_TEMP_ENTITY: 7.0}, _la_ids,
     {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: ""}, {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"})]
-R.check("... an absent or unreadable id proves no change; an added or replaced sensor is one", _la_proof == [0] * 6 + [5, 5], f"{_la_proof}")
+R.check("... an absent or unreadable id proves no change; an added or replaced sensor is one", _la_proof == [0] * 6 + [10, 10], f"{_la_proof}")
 _la_was = {_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"}
 _la_doc = {"house_heat_loss_scale": 1.3, "vent_cusum": {"stat": 1.0}, "cop_scale": 1.2}
 R.check("... the heat-loss pair is left to its own void path, which re-anchors what remains", _la_cm.without_swapped(
     _la_doc, _la_was, dict(_la_cm.learner_entities({}), **{_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.new"})) == {"house_heat_loss_scale": 1.3, "cop_scale": 1.2})
 _la_pre = _la_coord(entry_id="la_pre")
-_la_pre_doc = {k: v for k, v in _la_pre._dhw_learner.payload().items() if k != "tank_entity"} | {"cooling_rate": 0.4}
+_la_pre_doc = {k: v for k, v in _la_pre._dhw_learner.payload().items() if k != "tank_entity"} | {"cooling_rate": 0.4, "cooling_samples": 60}
 _la_pre._dhw_learner.apply_payload(_la_pre_doc)
 with _la_mock.patch("heatpump_optimizer.dhw_learning._LOGGER.warning") as _la_said:
     _la_pre._dhw_learner.apply_payload({**_la_pre_doc, "tank_entity": "sensor.tank"})
@@ -11278,11 +11281,11 @@ def _zk_restored(path, ratio, count):
 
 _zk_unreadable = [(None, 400), ("warm", 400), (float("nan"), 400), ([0.7], 400), (0.7, None), (0.7, float("nan")), (0.7, "many"), (0.7, -1), (0.7, 2**31 + 1)]
 _zk_damaged = {(path, str(bad)): _zk_restored(path, *bad) for path in ("store", "snapshot") for bad in _zk_unreadable}
-_zk_readable = [_zk_restored(path, *good) for path in ("store", "snapshot") for good in ((0.7, 0), (0.7, 2**31))]
+_zk_readable = [_zk_restored(path, *good) for path in ("store", "snapshot") for good in ((0.7, 1), (0.7, 2**31))]
 R.check("one group's unreadable ratio or count leaves that group unlearned; the next group keeps the loss it measured and the COP loads, from the store and from a snapshot; "
         "null control, a count at either end of what a fold writes loads",
         set(_zk_damaged.values()) == {((1.0, 0), (1.68, 400), 0.9)}
-        and _zk_readable == [((0.7, n), (1.68, 400), 0.9) for _path in range(2) for n in (0, 2**31)], f"{_zk_damaged} {_zk_readable}")
+        and _zk_readable == [((0.7, n), (1.68, 400), 0.9) for _path in range(2) for n in (1, 2**31)], f"{_zk_damaged} {_zk_readable}")
 _zk_heavier = _zk_reload(_zk_saved, _zk_groups(3, ua_share=[1.0, 2.0, 1.0]))
 _zk_total = lambda scale, shares, ratios: scale * 0.2 * sum(u * r for u, r in zip(shares, ratios)) / sum(shares)  # noqa: E731
 R.check("one group's configured loss doubled: at full evidence every group keeps the loss it measured",
@@ -11481,7 +11484,7 @@ def _sf_joint(gains, true_scale=1.0, days=42, *, sigma=0.0, quantum=0.0, outdoor
                                        power, seen, (0.0, 0.0), 0.25, hour, float(plant.compute_cop(out[i])) * power)
             residual, folded = after - told.room_temperature, [profile]
             step = _sf_fl.fold_house_heat_loss_step(
-                moments, scale, profile, learner.params, at, residual, before - seen, 0.25, joint_enabled=True,
+                moments, scale, profile, learner.params, at, residual, before - seen, 0.25,
                 fallback=(lambda: folded.__setitem__(0, _sf_fl.fold_internal_gains(
                     folded[0], learner.params, at, residual, 0.25)), lambda: folded[0])) if abs(residual) <= 1.0 else None
             if step is not None:
@@ -11658,7 +11661,7 @@ def _sf_cycle(minutes, gap_min):
     try:
         with _la_mock.patch.object(type(c), "_interval_space_power", lambda self: 1.0), _la_mock.patch.object(LEARNERS_CODE, '_replay_interval', replay), \
                 _la_mock.patch.object(_la_cm.draw_range, "space_draw_kw", lambda *a, **k: 1.0), \
-                _la_mock.patch.object(_la_he.HeatEnergyMeter, "observe_cycle", lambda self, *a: seen.append(a)):
+                _la_mock.patch.object(_la_he.HeatEnergyMeter, "observe_cycle", lambda self, *a, **k: seen.append(a)):
             _la_aio.run(learners_of(c)._propagated_slab(st, prior_at))
             slab = len(seen) == 1
             _la_cm._observe_heat_energy(c, _la_ns(read=lambda key: _la_ns(ok=False, value=None)), now)
