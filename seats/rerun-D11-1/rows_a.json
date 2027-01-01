@@ -1,0 +1,75 @@
+[
+ {
+  "id": "D11-s1-01",
+  "harness": "dev/audit/rounds/round13/D11/s1/cycle_payload.py",
+  "flags": [
+   "rc=1",
+   "load1 from batch",
+   "no thread_factor",
+   "null rc=1"
+  ],
+  "metric": "doubled_accepted",
+  "expected": null,
+  "got": null,
+  "rc": 1,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "0.12",
+  "thread_factor": null,
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": null
+ },
+ {
+  "id": "D11-s1-02",
+  "harness": "dev/audit/rounds/round13/D11/s1/hand_only.py",
+  "flags": [
+   "rc=1",
+   "load1 from batch",
+   "no thread_factor",
+   "null rc=1"
+  ],
+  "metric": "hand_only",
+  "expected": null,
+  "got": null,
+  "rc": 1,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "0.12",
+  "thread_factor": null,
+  "direction": "down",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": null
+ },
+ {
+  "id": "D11-s1-03",
+  "harness": "dev/audit/rounds/round13/D11/s1/verdicts.py",
+  "flags": [
+   "rc=1",
+   "load1 from batch",
+   "no thread_factor",
+   "perturb rc=1",
+   "null rc=1"
+  ],
+  "metric": "accepted_and_green",
+  "expected": null,
+  "got": null,
+  "rc": 1,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "0.12",
+  "thread_factor": null,
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": null
+ }
+]
