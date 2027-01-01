@@ -1,0 +1,5 @@
+id	sent	head	kind	finding	settled at	how checked
+W1	21:41Z	626f087bd6	blocking	valve resend has no bound when the target drifts: write_record.py Standing.note, mixing_valve.py ValveTarget.command. 96 writes in 24 h against RESENDS_PER_DAY 6 (base: 1)	open	
+W2	21:41Z	626f087bd6	blocking	a write that raises is sent every minute, without a bound: heat_curve.py write_displace/publish OWED, circulation.py command, pump_arbiter.py switch_supply. 744 calls in 12 h each (base: 48, 48, 24)	open	
+W3	21:41Z	626f087bd6	blocking	a person's valve target on a climate entity is overwritten after its next room reading: write_record.py by_person/resend. 30 set at minute 50, 22 written at minute 60 (base: left alone)	open	
+W4	21:41Z	626f087bd6	note	a household automation's switching of the hot-water circulation pump is undone: circulation.py command. 9 commands in 24 h (base: 5)	open	
