@@ -1,6 +1,6 @@
 import json,os
 H=os.environ['HOME'];d=json.load(open(H+'/FINDINGS.json'))
-env='PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer'
+env='PYTHONPATH=tests/hastub REPO=<git checkout>'
 R='python3 dev/audit/rounds/round13/D5/s1/'
 for f in d:
     n=f['id'].split('-')[-1];k=int(n);j={'tolerance':f['evidence']['tolerance']}

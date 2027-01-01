@@ -41,7 +41,7 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/reader_paths.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/reader_paths.py",
    "metric": "reader_troubles"
   }
  },
@@ -86,10 +86,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_02",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 02",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 03"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 02",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 03"
   }
  },
  {
@@ -132,10 +132,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_03",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 03",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 04"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 03",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 04"
   }
  },
  {
@@ -179,10 +179,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_04",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 04",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 05"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 04",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 05"
   }
  },
  {
@@ -225,10 +225,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_05",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 05",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 06"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 05",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 06"
   }
  },
  {
@@ -270,10 +270,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_06",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 06",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 07"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 06",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 07"
   }
  },
  {
@@ -315,10 +315,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_07",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 07",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 08"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 07",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 08"
   }
  },
  {
@@ -360,10 +360,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_08",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 08",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 09"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 08",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 09"
   }
  },
  {
@@ -405,10 +405,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_09",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 09",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 10"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 09",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 10"
   }
  },
  {
@@ -450,10 +450,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_10",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 10",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 11"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 10",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 11"
   }
  },
  {
@@ -495,10 +495,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_11",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 11",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 12"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 11",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 12"
   }
  },
  {
@@ -540,10 +540,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_12",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 12",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 13"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 12",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 13"
   }
  },
  {
@@ -585,10 +585,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_13",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 13",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 14"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 13",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 14"
   }
  },
  {
@@ -630,10 +630,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_14",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 14",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 15"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 14",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 15"
   }
  },
  {
@@ -675,10 +675,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_15",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 15",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 16"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 15",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 16"
   }
  },
  {
@@ -720,10 +720,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_16",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 16",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 17"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 16",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 17"
   }
  },
  {
@@ -765,10 +765,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_17",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 17",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 18"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 17",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 18"
   }
  },
  {
@@ -810,10 +810,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_18",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 18",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 19"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 18",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 19"
   }
  },
  {
@@ -855,10 +855,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_19",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 19",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 20"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 19",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 20"
   }
  },
  {
@@ -900,10 +900,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_20",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 20",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 21"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 20",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 21"
   }
  },
  {
@@ -945,10 +945,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_21",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 21",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 22"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 21",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 22"
   }
  },
  {
@@ -990,10 +990,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_22",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 22",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 23"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 22",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 23"
   }
  },
  {
@@ -1035,10 +1035,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_23",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 23",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 24"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 23",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 24"
   }
  },
  {
@@ -1080,10 +1080,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_24",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 24",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 25"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 24",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 25"
   }
  },
  {
@@ -1125,10 +1125,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_25",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 25",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 26"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 25",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 26"
   }
  },
  {
@@ -1170,10 +1170,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_26",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 26",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 27"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 26",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 27"
   }
  },
  {
@@ -1215,10 +1215,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_27",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 27",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 28"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 27",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 28"
   }
  },
  {
@@ -1260,10 +1260,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_28",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 28",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 29"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 28",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 29"
   }
  },
  {
@@ -1305,10 +1305,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_29",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 29",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 30"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 29",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 30"
   }
  },
  {
@@ -1350,10 +1350,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_30",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 30",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 31"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 30",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 31"
   }
  },
  {
@@ -1395,10 +1395,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_31",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 31",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 32"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 31",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 32"
   }
  },
  {
@@ -1440,10 +1440,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_32",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 32",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 33"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 32",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 33"
   }
  },
  {
@@ -1485,10 +1485,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_33",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 33",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 34"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 33",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 34"
   }
  },
  {
@@ -1530,10 +1530,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_34",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 34",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 35"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 34",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 35"
   }
  },
  {
@@ -1575,10 +1575,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_35",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 35",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 36"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 35",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 36"
   }
  },
  {
@@ -1620,10 +1620,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_36",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 36",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 37"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 36",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 37"
   }
  },
  {
@@ -1665,10 +1665,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_37",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 37",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 38"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 37",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 38"
   }
  },
  {
@@ -1710,10 +1710,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_38",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 38",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 39"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 38",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 39"
   }
  },
  {
@@ -1755,10 +1755,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_39",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 39",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 40"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 39",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 40"
   }
  },
  {
@@ -1800,10 +1800,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_40",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 40",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 41"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 40",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 41"
   }
  },
  {
@@ -1845,10 +1845,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_41",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 41",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 42"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 41",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 42"
   }
  },
  {
@@ -1890,10 +1890,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_42",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 42",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 43"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 42",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 43"
   }
  },
  {
@@ -1935,10 +1935,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_43",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 43",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 44"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 43",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 44"
   }
  },
  {
@@ -1980,10 +1980,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_44",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 44",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 45"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 44",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 45"
   }
  },
  {
@@ -2025,10 +2025,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_45",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 45",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 46"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 45",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 46"
   }
  },
  {
@@ -2070,10 +2070,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_46",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 46",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 47"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 46",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 47"
   }
  },
  {
@@ -2115,10 +2115,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_47",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 47",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 48"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 47",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 48"
   }
  },
  {
@@ -2160,10 +2160,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_48",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 48",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 49"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 48",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 49"
   }
  },
  {
@@ -2205,10 +2205,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_49",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 49",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 50"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 49",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 50"
   }
  },
  {
@@ -2250,10 +2250,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_50",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 50",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 51"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 50",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 51"
   }
  },
  {
@@ -2295,10 +2295,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py",
    "metric": "finding_51",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 51",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 02"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 51",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/truth.py --perturb-finding 02"
   }
  },
  {
@@ -2369,9 +2369,9 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/mech.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/mech.py",
    "metric": "long_sentence_units",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/mech.py --perturb"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/mech.py --perturb"
   }
  },
  {
@@ -2415,10 +2415,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/concise.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py",
    "metric": "c3_fail",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/concise.py --perturb custom_components/heatpump_optimizer/optimizer.py",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/concise.py --perturb tools/plan/replan.py"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py --perturb custom_components/heatpump_optimizer/optimizer.py",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py --perturb tools/plan/replan.py"
   }
  },
  {
@@ -2462,10 +2462,10 @@
   "report_dir": "dev/audit/rounds/round13/D5/s1",
   "judge_batch": {
    "tolerance": "0",
-   "run": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/concise.py",
+   "run": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py",
    "metric": "c4_fail",
-   "perturb": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/concise.py --perturb tools/plan/replan.py",
-   "null": "PYTHONPATH=tests/hastub REPO=/home/user/heatpump_optimizer python3 dev/audit/rounds/round13/D5/s1/concise.py --perturb custom_components/heatpump_optimizer/optimizer.py"
+   "perturb": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py --perturb tools/plan/replan.py",
+   "null": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py --perturb custom_components/heatpump_optimizer/optimizer.py"
   }
  }
 ]

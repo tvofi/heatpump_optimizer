@@ -1,0 +1,56 @@
+| id | metric | expected | got | reproduced | direction | perturbed | perturbation | void | null_value | load1 | thread_factor | flags |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| D5-s1-01 | reader_troubles |  | 12 | by-hand | to_zero |  | by-hand |  | by-hand | 1.63 | 1.000 | tree unchecked |
+| D5-s1-02 | finding_02 |  | 7 | by-hand | to_zero | 0 | moved | False | 7 | 1.83 | 1.000 | tree unchecked |
+| D5-s1-03 | finding_03 |  | 9 | by-hand | to_zero | 0 | moved | False | 9 | 1.82 | 1.000 | tree unchecked |
+| D5-s1-04 | finding_04 |  | 5 | by-hand | to_zero | 0 | moved | False | 5 | 1.32 | 1.000 | tree unchecked |
+| D5-s1-05 | finding_05 |  | 5 | by-hand | to_zero | 0 | moved | False | 5 | 1.08 | 1.000 | tree unchecked |
+| D5-s1-06 | finding_06 |  | 2 | by-hand | to_zero | 0 | moved | False | 2 | 1.02 | 1.000 | tree unchecked |
+| D5-s1-07 | finding_07 |  | 5 | by-hand | to_zero | 0 | moved | False | 5 | 1.03 | 1.000 | tree unchecked |
+| D5-s1-08 | finding_08 |  | 2 | by-hand | to_zero | 0 | moved | False | 2 | 1.04 | 1.000 | tree unchecked |
+| D5-s1-09 | finding_09 |  | 5 | by-hand | to_zero | 0 | moved | False | 5 | 1.08 | 1.000 | tree unchecked |
+| D5-s1-10 | finding_10 |  | 4 | by-hand | to_zero | 0 | moved | False | 4 | 1.01 | 1.000 | tree unchecked |
+| D5-s1-11 | finding_11 |  | 22 | by-hand | to_zero | 0 | moved | False | 22 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-12 | finding_12 |  | 35 | by-hand | to_zero | 0 | moved | False | 35 | 0.95 | 1.000 | tree unchecked |
+| D5-s1-13 | finding_13 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.01 | 1.000 | tree unchecked |
+| D5-s1-14 | finding_14 |  | 20 | by-hand | to_zero | 0 | moved | False | 20 | 1.02 | 1.000 | tree unchecked |
+| D5-s1-15 | finding_15 |  | 3 | by-hand | to_zero | 0 | moved | False | 3 | 1.06 | 1.000 | tree unchecked |
+| D5-s1-16 | finding_16 |  | 3 | by-hand | to_zero | 0 | moved | False | 3 | 1.01 | 1.000 | tree unchecked |
+| D5-s1-17 | finding_17 |  | 2 | by-hand | to_zero | 0 | moved | False | 2 | 0.97 | 1.000 | tree unchecked |
+| D5-s1-18 | finding_18 |  | 2 | by-hand | to_zero | 0 | moved | False | 2 | 0.99 | 1.000 | tree unchecked |
+| D5-s1-19 | finding_19 |  | 3 | by-hand | to_zero | 0 | moved | False | 3 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-20 | finding_20 |  | 4 | by-hand | to_zero | 0 | moved | False | 4 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-21 | finding_21 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-22 | finding_22 |  | 15 | by-hand | to_zero | 0 | moved | False | 15 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-23 | finding_23 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-24 | finding_24 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-25 | finding_25 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.07 | 1.000 | tree unchecked |
+| D5-s1-26 | finding_26 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.01 | 1.000 | tree unchecked |
+| D5-s1-27 | finding_27 |  | 3 | by-hand | to_zero | 0 | moved | False | 3 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-28 | finding_28 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-29 | finding_29 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-30 | finding_30 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.02 | 1.000 | tree unchecked |
+| D5-s1-31 | finding_31 |  | 2 | by-hand | to_zero | 0 | moved | False | 2 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-32 | finding_32 |  | 2 | by-hand | to_zero | 0 | moved | False | 2 | 0.99 | 1.000 | tree unchecked |
+| D5-s1-33 | finding_33 |  | 3 | by-hand | to_zero | 0 | moved | False | 3 | 1.06 | 1.000 | tree unchecked |
+| D5-s1-34 | finding_34 |  | 17 | by-hand | to_zero | 0 | moved | False | 17 | 1.01 | 1.000 | tree unchecked |
+| D5-s1-35 | finding_35 |  | 21 | by-hand | to_zero | 0 | moved | False | 21 | 1.04 | 1.000 | tree unchecked |
+| D5-s1-36 | finding_36 |  | 22 | by-hand | to_zero | 0 | moved | False | 22 | 1.06 | 1.000 | tree unchecked |
+| D5-s1-37 | finding_37 |  | 18 | by-hand | to_zero | 0 | moved | False | 18 | 1.08 | 1.000 | tree unchecked |
+| D5-s1-38 | finding_38 |  | 10 | by-hand | to_zero | 0 | moved | False | 10 | 1.07 | 1.000 | tree unchecked |
+| D5-s1-39 | finding_39 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.02 | 1.000 | tree unchecked |
+| D5-s1-40 | finding_40 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.06 | 1.000 | tree unchecked |
+| D5-s1-41 | finding_41 |  | 4 | by-hand | to_zero | 0 | moved | False | 4 | 1.02 | 1.000 | tree unchecked |
+| D5-s1-42 | finding_42 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 0.98 | 1.000 | tree unchecked |
+| D5-s1-43 | finding_43 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-44 | finding_44 |  | 2 | by-hand | to_zero | 0 | moved | False | 2 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-45 | finding_45 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-46 | finding_46 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-47 | finding_47 |  | 1 | by-hand | to_zero | 0 | moved | False | 1 | 1.04 | 1.000 | tree unchecked |
+| D5-s1-48 | finding_48 |  | 3 | by-hand | to_zero | 0 | moved | False | 3 | 1.01 | 1.000 | tree unchecked |
+| D5-s1-49 | finding_49 |  | 15 | by-hand | to_zero | 0 | moved | False | 15 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-50 | finding_50 |  | 3 | by-hand | to_zero | 0 | moved | False | 3 | 1.00 | 1.000 | tree unchecked |
+| D5-s1-51 | finding_51 |  | 2 | by-hand | to_zero | 0 | moved | False | 2 | 1.13 | 1.000 | tree unchecked |
+| D5-s1-52 | long_sentence_units |  | 183 | by-hand | up | 184 | moved | False | by-hand | 1.66 | 1.000 | tree unchecked |
+| D5-s1-53 | c3_fail |  | 10 | by-hand | down | 2 | moved | False | 10 | 1.71 |  | tree unchecked; load1 from batch; no thread_factor |
+| D5-s1-54 | c4_fail |  | 4 | by-hand | down | 2 | moved | False | 4 | 1.76 |  | tree unchecked; load1 from batch; no thread_factor |
