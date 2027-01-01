@@ -1,3 +1,4 @@
 1798769977 INIT r13-verify-D13
 1798770121 HB load 2.38
 1798770121 HB alive
+1798770424 HB load 4.19; s2run ended rc=0 lines=187 last=RESULT swapins=0 (counts only); s3fetch running 3m lines=30 last=readings=2601 allowance_left=14262 02:27:00
