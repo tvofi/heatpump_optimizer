@@ -61,3 +61,6 @@ Next: other houses and null rows finish, then the note (drafted).
 # 22:02Z, final rule, all rows done but one check
 buffer 17.2 to 4.3, 18.1 to 3.9 (cost -0.06, -0.16); floor 8.6 to 1.6, 9.3 to 3.4 (-0.09, +0.02); heavy 9.7 to 1.2, 10.0 to 1.8 (0, -0.45); radiators 8.9 to 3.3, 11.4 to 2.8 (-1.62, +0.08); starts 26 to 26 over these eight.
 Tenths, light, two zones, shoulder season: equal. Radiators with hot water +2.22 of 33 over one day: the run ends at 06:00 with the night's heat still in the slab, valued at the night price. Repeated to midnight (`m-` rows, running), with the valve house.
+
+# 22:40Z
+Done: the note is published, see RESULT.md. Nothing is running.
