@@ -90,7 +90,7 @@ def built(h, seed):
         dhw_cooling_rate=0.15, buffer_cooling_rate=0.1, dhw_setpoint=50.0, dhw_min_temp=42.0, cop_partload_derate=h.get("derate", 0.0),
         **coil, **STORES[h["store"]]))
     config = replace(made["optimizer"].config, **(dict(
-        start_price=h["start_cost"], clamp_planned_levels=h["limited"]) if "start_cost" in h else {}))
+        cycling_cost=h["start_cost"], clamp_planned_levels=h["limited"]) if "start_cost" in h else {}))
     hours, rng = np.arange(N) * DT, np.random.default_rng(seed)
     base = 1.2 + 0.7 * np.sin((hours - 9.0) * np.pi / 12.0) + 0.6 * np.exp(-((hours % 24 - 17.5) / 1.5) ** 2)
     price = np.repeat(np.maximum(base[::4] * rng.uniform(0.5, 1.6, len(base[::4])), 0.05), 4)[:N]
