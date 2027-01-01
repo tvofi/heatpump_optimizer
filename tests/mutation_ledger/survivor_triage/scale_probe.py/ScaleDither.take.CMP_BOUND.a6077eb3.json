@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scale_probe.py:ScaleDither.take CMP_BOUND a6077eb3",
+  "old": "        elif coin * math.log(first.heat_ask_kw / row.heat_ask_kw) >= FOLLOW_SLOPE_MIN * step:",
+  "reason": "Equivalent (CMP_BOUND, `>=` -> `>`), carried from the triage of the same comparison at anchor 4dbfdd33, whose `if` R13-COP-LEARNER turned into an `elif` and nothing else. The arms differ only where `math.log(r)` of a double ratio equals the double 0.5 * log 1.15, and no double reaches it: re-measured here on the 17 doubles around exp(0.5 * log 1.15) and the 17 around its inverse, none does, and `math.log` is monotone.",
+  "verdict": "equivalent"
+}

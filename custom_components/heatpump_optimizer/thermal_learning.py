@@ -27,7 +27,7 @@ from .emitters import read_fields, slab_estimates, slab_fields
 from .accuracy import (
     COP_REFUSED_BLENDED, COP_REFUSED_DISTORTED, COP_REFUSED_FROST_BAND, COP_REFUSED_FROZEN,
     COP_REFUSED_LEARNING_OFF, COP_REFUSED_MODELLED, COP_REFUSED_NO_COP, COP_REFUSED_NO_HEAT,
-    COP_REFUSED_NO_POWER, COP_REFUSED_OBSERVED, COP_REFUSED_SPAN_OPEN, COP_REFUSED_UNALIGNED, CopInterval,
+    COP_REFUSED_NO_POWER, COP_REFUSED_OBSERVED, COP_REFUSED_SPAN_OPEN, COP_REFUSED_UNALIGNED,
     MeasuredCop, utc_elapsed_seconds,
 )
 from .const import (
@@ -63,6 +63,7 @@ from .learner_progress import FreezeRecord, log_skip
 from .payload import CurrentAction
 from .pump_signals import PumpSignals
 from .rooms import RoomReading
+from .scale_probe import CopInterval
 from .store import QuarantiningStore, save_held
 from .thermal_model import (
     channel_heating_steps, immersion_over, is_sunlit_interval, learner_room_unread, planned_draw_runs, probe_install, pump_heat_now_kw,
