@@ -4,3 +4,4 @@
 1798778634 HB REPLY verify-D6-1: QUESTION D6-s1-03: its harnesses release_prs.py and release_entry_version.py need REPO=<full clone> and read merge commits, but my task says not to compare the tree with the repository's history. May I run these two harnesses on the clone for that finding only? Until you answer I measure only what the tree itself decides and mark the rest not run.
 1798778858 HB load 0.57
 1798779161 HB alive
+1798779162 HB load 0.81; pages ended rc=1 lines=1 last=FAIL: plan payload /root/work/plandata not found  run tests/plan_view.py first; pages2 ended rc=1 lines=24 last=HPO_PLANDATA must live under a temp root (/tmp, /tmp): /root/work/plandata; pages3 running 0m lines=88 last=  ok    P9 instrument: a text run clipped by its own box reads as clipped, and a
