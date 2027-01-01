@@ -1,3 +1,4 @@
 1798806064 INIT r12-review-r13-hotfix-late-quarter-25537fa7
 1798806068 HB waits for done-fetch
 1798806203 HB alive
+1798806240 DONE ended without a verdict, nothing pushed to the result ref: this job was parked by the lead (claim/q12/review-r13-hotfix-late-quarter-25537fa7, 12:07Z) and its review is live on probe/pre-t-review-r13-hotfix-late-quarter-25537fa7 (f6d546cc). claim.sh strips only a three-digit number, so the park of a four-digit job (1059-) is not seen and a box claims it again
