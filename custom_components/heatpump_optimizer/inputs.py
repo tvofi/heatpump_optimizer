@@ -1600,10 +1600,9 @@ def read_groups(
 ) -> list[float | None]:
     """Each zone group's temperature, None where nothing in it reads.
 
-    Its own thermometer. Without one the indoor thermometer, ``indoor_c``, stands for the
-    first group, and the mean of its own rooms among ``rooms`` for any group
-    (:func:`.rooms.whole_c`): the thermostats the page was given, while all of them read,
-    since the house learner takes this temperature too.
+    Its own thermometer. Without one, the indoor thermometer ``indoor_c`` stands for the first group.
+    Any other is the mean of its own rooms among ``rooms``: the thermostats the page was given.
+    All of them must read (:func:`.rooms.whole_c`), since the house learner takes this temperature too.
     """
     def of(i: int, group: ZoneGroupSpec) -> float | None:
         if group.sensor_entity:
