@@ -14,15 +14,20 @@ Independent: never read the other finder's refs or folders (no -twin), nothing a
 - Owner-side: orchestration folder hpo-orch/r10s6/r13/d3-twins/ (push_rows.py [DIR sN], box/ = last pulled
   rows). Results refs refs/heads/handoff-wip/finder-r13-D3-sN-twin, pushed at least hourly.
 
-## Order in force (coordinator, Fri 18:30 UTC)
-1. First-group sites without a recorded killer (589, all triaged: 517 equivalent, 72 gap), riskiest files first.
-2. (none: every site without a recorded killer is in group 1.)
-3. Sites with a recorded killer: that script only, once, seeded spread over the files. If cut short: report the
-   stale-kill rate with the sample size, list the rest by file as "ledger entry not rechecked", apart from
-   "never examined".
-Null control per script and per start (null.jsonl). One message to the coordinator when group 1 is done, or at
-02:00 UTC with what is left; nothing between unless something breaks. Cut 11:30 UTC; rows, STATE.md and the
-list of unexamined sites pushed by 11:45 UTC. This file is refreshed after each hour.
+## Order in force (coordinator, Fri 18:40 UTC)
+Server kept 48 h longer: last new jobs Mon 2027-01-04 09:14 UTC, processes stop 12:09, deleted 12:14.
+OUR cut: Mon 08:00 UTC (plain.py CUT); everything pushed by 09:00.
+1. Every site with a recorded killer, that script only, one plain run, in ONE random order over all of them:
+   random.Random(13).shuffle over the sorted site ids, written once to work/order.json (7,529 sites). Any
+   finished prefix is a fair sample. A stale one (recorded script passes) then gets the other scripts of its
+   closure (workers 13-15); if all pass, it is a finding candidate. The whole universe is now in scope.
+2. Sites without a recorded killer are NOT run: all 589 carry a triage verdict (517 equivalent, 72 gap) and
+   are in EQUIVALENT.tsv on the s1-twin ref; a cloud seat reads them. Run what that seat returns.
+3. Rows of the earlier passes stay (they are not repeated: an open site is one without a verdict from its
+   recorded script).
+Message the coordinator once after the first 500 sites of the order (done, stale, survivors, rate per hour),
+then at most one a day, or when something breaks. Rows and STATE.md pushed every hour (hourly.sh).
+reprove.py (second pass over the stopped finder's findings) and the reports are still owed.
 
 ## History that matters for the report
 - The forked runner is gone (three faults). Voided: 2,882 rows (skipped statements), 1,100 (parent crashed),
@@ -30,7 +35,7 @@ list of unexamined sites pushed by 11:45 UTC. This file is refreshed after each 
   reproduced. Plain pass: one process per mutant, early stop at the first new failing check.
 - Earlier rows adopted for s1, s2, s3 (sample 72/72); s4 had none.
 - On the stripped tree harness_headers (16 fails) and entities (5) are red clean: only a new failing check counts.
-- reprove.py was stopped at 18:31 UTC; run it after group 1 (findings s1-71..74, s2-71..78, s4-71..73 partly
+- reprove.py was stopped at 18:31 UTC; run it when cores are free or before the reports (findings s1-71..74, s2-71..78, s4-71..73 partly
   driven, all survived behaviourally so far). s1-75, s3-71..75, s4-74 are census or reading checks.
 - An earlier restart script of this seat may have killed other seats' test runs (12:56-13:28 UTC); reported.
 
