@@ -1,6 +1,6 @@
 INCOMPLETE
 
-Cells done: 10 of 12
+Cells done: 11 of 12
 
 Helper rows for finder D11-s3, baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, driver from a469efffa30f60efe9fc37e73c67123ad31da528.
 rows.jsonl holds each row as perturb.py printed it, plus load_start and load_end (1, 5, 15 minute load). The one edit: box, sandbox-home and temporary paths are replaced by <box>, <sbx-home> and <tmp>.
@@ -18,3 +18,4 @@ Box: 4 cores. Cell 251:115 ran alone; the others four at a time, one clone each.
 | tools/pr/prepr.sh:1447:119 | red | 1 | 697.3 | 4.21 4.33 4.42 | 2.96 4.18 4.37 | 2027-01-01T11:51:38Z | 2027-01-01T12:03:35Z |
 | tools/pr/prepr.sh:1739:159 | red | 1 | 274.9 | 4.10 4.28 4.40 | 2.20 3.44 4.06 | 2027-01-01T11:52:07Z | 2027-01-01T11:57:02Z |
 | tools/pr/prepr.sh:1859:25 | red | 1 | 688.6 | 4.25 4.31 4.41 | 3.07 4.11 4.34 | 2027-01-01T11:52:11Z | 2027-01-01T12:04:00Z |
+| tools/pr/prepr.sh:2269:2 | red | 1 | 2309.4 | 2.96 4.18 4.37 | 2.15 2.23 2.36 | 2027-01-01T12:03:35Z | 2027-01-01T12:42:24Z |
