@@ -7,7 +7,7 @@ Default: rows whose killer runs under ten minutes alone. --all adds features.py,
 Rows of one killer share a tree (never two on a line): a green script kills none of them; a red one is driven row by row.
 --control (the perturbation): one row per killer that this seat saw killed; stale_rows falls to 0.
 Hooks tests/mutation_table.py:load_budgets/run_script. Null control: each killer's unmutated run must be green or is the base.
-Expected: stale_rows=18 of 18 default. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86-64, Python 3.14."""
+Expected: stale_rows=18 of 23 default; --control 0 of 3. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86-64, Python 3.14."""
 import os, sys, subprocess, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
