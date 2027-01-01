@@ -1,4 +1,4 @@
-INCOMPLETE (5 of 12)
+INCOMPLETE (6 of 12)
 
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; harness from a469efffa30f60efe9fc37e73c67123ad31da528; four clones, one cell per clone; c247_85 ran alone.
 rows.jsonl holds the rows as printed, except that sandbox and box paths are replaced by placeholders.
@@ -10,4 +10,5 @@ rows.jsonl holds the rows as printed, except that sandbox and box paths are repl
 | prepr.sh:477:90 | green | 0 | 2970.6 | 0.56 0.91 0.96 | 3.54 4.11 4.32 |
 | prepr.sh:799:0 | green | 0 | 2969.3 | 0.56 0.91 0.96 | 3.54 4.11 4.32 |
 | prepr.sh:917:74 | red | 1 | 2945.2 | 0.56 0.91 0.96 | 4.32 4.29 4.39 |
+| prepr.sh:1738:100 | red | 1 | 301.0 | 3.29 4.00 4.28 | 5.22 3.72 4.01 |
 
