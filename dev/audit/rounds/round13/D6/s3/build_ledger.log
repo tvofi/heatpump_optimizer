@@ -1,0 +1,6 @@
+RESULT rows_false=43 rows
+RESULT rows_no_claim=1524 rows
+RESULT rows_true=2524 rows
+RESULT rows_unverifiable=86 rows
+RESULT anchor_missing=0 rows
+RESULT units=4177 units

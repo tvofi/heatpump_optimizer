@@ -1,0 +1,190 @@
+1758	label	-	custom_components/heatpump_optimizer/config_flow.py:1899	_F("building_preset", CONF_BUILDING_PRESET_ENABLED, ..., group="derivation")	section name
+1759	label	-	custom_components/heatpump_optimizer/config_flow.py:1899	_F("building_preset", CONF_BUILDING_PRESET_ENABLED	-
+1760	claim	match	custom_components/heatpump_optimizer/config_flow.py:2717	saved.update(_derive_preset(saved, stored))	runs on every building_preset save while enabled; a hand edit of a derived value on thermal pages switches it off
+1761	label	-	custom_components/heatpump_optimizer/config_flow.py:1900	_F("building_preset", CONF_WINDOW_AREA, ..., group="climate")	section name
+1770	claim	match	custom_components/heatpump_optimizer/thermal_learning.py:145	learner.reset_solar_aperture(); changed = True	resets whenever window_area*shgc*orientation changes
+1777	claim	partial	custom_components/heatpump_optimizer/config_flow.py:3228	CONF_HOUSE_THERMAL_MASS: DEFAULT_HOUSE_THERMAL_MASS,	setup asks mass/loss/slab/nameplate only; max outlet, modulation, part-load derate, COP map, COP learning on this page are not in the setup thermal step
+1778	claim	match	custom_components/heatpump_optimizer/config_flow.py:1839	_F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, ..., when=_single_zone)	suggested-only fields; COP map is not a number
+1779	claim	match	custom_components/heatpump_optimizer/entry_config.py:751	return any(key in config for key in TWO_ZONE_FIELDS)	ON/OFF override at entry_config.py:747-750
+1787	label	-	custom_components/heatpump_optimizer/config_flow.py:1846	_F("thermal_model", CONF_HEAT_PUMP_MAX_OUTLET_TEMP	-
+1788	label	-	custom_components/heatpump_optimizer/config_flow.py:1847	_F("thermal_model", CONF_COMPRESSOR_MODULATION	-
+1789	label	-	custom_components/heatpump_optimizer/config_flow.py:1848	_F("thermal_model", CONF_HEAT_PUMP_COP_PARTLOAD_DERATE	-
+1790	label	-	custom_components/heatpump_optimizer/config_flow.py:1849	_F("thermal_model", CONF_COP_MAP	-
+1791	label	-	custom_components/heatpump_optimizer/config_flow.py:1850	_F("thermal_model", CONF_COP_MAP_INCLUDES_DEFROST	-
+1792	label	-	custom_components/heatpump_optimizer/config_flow.py:1851	_F("thermal_model", CONF_COP_LEARNING_ENABLED	-
+1797	claim	match	custom_components/heatpump_optimizer/config_flow.py:1839	_F("thermal_model", CONF_HOUSE_THERMAL_MASS, ..., when=_single_zone)	-
+1800	claim	match	custom_components/heatpump_optimizer/fabric_learning.py:585	phi = [house_loss_confidence(scale_samples), *(house_loss_confidence(n) for n in samples)]	service path: coordinator.py:4198 sync_settings
+1808	claim	match	custom_components/heatpump_optimizer/thermal_learning.py:147	learner.reset_cop(); changed = True	guarded by params.cop_map is None
+1812	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1168	values["pump_max_outlet_c"] = parsed.heat_pump_max_outlet_temp	-
+1813	claim	match	custom_components/heatpump_optimizer/thermal_model.py:2271	return min(heat_kw, max(ceiling - temp, 0.0) * store.capacity_kwh_per_c / max(dt_hours, 1e-6))	taper via dhw_cap_per_cop_kw; none when empty
+1814	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1477	return self.frequency or "frequency" in self.writes or "switch" not in self.writes	-
+1815	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1668	return not duty_cycle_realizable(config)	levels project onto {0} U [p_min,p_max]
+1816	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1663	return declared_modulation(cfg) is True or cap.can_duty_cycle()	-
+1817	claim	mismatch	custom_components/heatpump_optimizer/thermal_model.py:1477	return self.frequency or "frequency" in self.writes or "switch" not in self.writes	a power switch ALONE (no setpoint) with no frequency also counts as on/off; setpoint not required. Also legacy clamp_planned_levels overrides under auto
+1818	claim	match	custom_components/heatpump_optimizer/thermal_model.py:2345	return 1.0 - params.cop_partload_derate * x	x runs 0 at min power to 1 at max
+1819	claim	external	-	-	heat-exchanger physics
+1820	claim	partial	custom_components/heatpump_optimizer/thermal_model.py:2345	return 1.0 - params.cop_partload_derate * x	0 = off matches; typical 0.05-0.15 for air-to-water is external
+1821	claim	match	custom_components/heatpump_optimizer/config_flow.py:1848	_F("thermal_model", CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, _SUGGESTED, _number(0, MAX_HEAT_PUMP_COP_PARTLOAD_DERATE, 0.01))	entered by hand
+1822	claim	match	custom_components/heatpump_optimizer/thermal_model.py:2312	return band / (band + p_max)	at/above the limit the form refuses and model uses 0
+1824	claim	match	custom_components/heatpump_optimizer/cop_law.py:288	cop = map_cop(params.cop_map, outdoor_c, supply_c, params.cop_reference_temp) * params.cop_scale	-
+1825	claim	match	custom_components/heatpump_optimizer/cop_law.py:122	outdoor = _row_values(lines[0])	blank and # lines skipped
+1826	claim	match	custom_components/heatpump_optimizer/cop_law.py:123	rows = [_row_values(ln) for ln in lines[1:]]	-
+1827	claim	match	custom_components/heatpump_optimizer/cop_law.py:54	_SEPARATORS = re.compile(r"[;\t ]+")	-
+1828	claim	match	custom_components/heatpump_optimizer/config_flow.py:1849	_F("thermal_model", CONF_COP_MAP, _Suggested(DEFAULT_COP_MAP, ""), _multiline_text())	_store_emptied writes ""
+1829	claim	match	custom_components/heatpump_optimizer/cop_law.py:305	if not law_moved(stored, cop_map):	fingerprint change restarts scale
+1830	claim	match	custom_components/heatpump_optimizer/cop_law.py:289	if params.defrost_derate is not None and not params.cop_map.includes_defrost:	EN 14511 remark external
+1831	no-claim	-	-	-	instruction
+1832	claim	partial	custom_components/heatpump_optimizer/thermal_learning.py:1035	if self._ports.measured_power() is None and not self._meter.counter:	default on matches; learning needs a power meter or a heat energy counter: a thermal power meter or COP sensor alone does not learn
+1833	claim	match	custom_components/heatpump_optimizer/flow_meter.py:110	return bool((config or {}).get(const.CONF_COP_LEARNING_ENABLED, const.DEFAULT_COP_LEARNING_ENABLED))	off: stored scale not loaded, configured COP scale used
+1836	no-claim	-	-	-	page intro
+1837	claim	external	-	-	Swedish DSO practice
+1838	label	-	custom_components/heatpump_optimizer/config_flow.py:1905	_F("grid", CONF_PEAK_TARIFF_ENABLED	-
+1839	label	-	custom_components/heatpump_optimizer/config_flow.py:1906	_F("grid", CONF_PEAK_TARIFF_PRICE	-
+1840	label	-	custom_components/heatpump_optimizer/config_flow.py:1907	_F("grid", CONF_PEAK_TARIFF_COUNT	-
+1841	label	-	custom_components/heatpump_optimizer/config_flow.py:1908	_F("grid", CONF_PEAK_TARIFF_WINDOW	-
+1842	label	-	custom_components/heatpump_optimizer/config_flow.py:1909	_F("grid", CONF_PEAK_TARIFF_MONTHS	-
+1843	label	-	custom_components/heatpump_optimizer/config_flow.py:1910	_F("grid", CONF_PEAK_TARIFF_HOURS	-
+1844	label	-	custom_components/heatpump_optimizer/config_flow.py:1911	_F("grid", CONF_PEAK_TARIFF_WEEKDAYS_ONLY	-
+1845	label	-	custom_components/heatpump_optimizer/config_flow.py:1912	_F("grid", CONF_PEAK_TARIFF_OFFPEAK_FACTOR	-
+1846	label	-	custom_components/heatpump_optimizer/config_flow.py:1913	_F("grid", CONF_PEAK_TARIFF_DISTINCT_DAYS	-
+1848	claim	match	custom_components/heatpump_optimizer/coordinator.py:6043	return CapacityTariff(	-
+1849	claim	external	-	-	varies by grid company
+1850	claim	external	custom_components/heatpump_optimizer/const.py:520	DEFAULT_PEAK_TARIFF_COUNT: Final = 3	market claim; default peaks_averaged is 3
+1851	no-claim	-	-	-	instruction
+1852	claim	external	custom_components/heatpump_optimizer/const.py:521	DEFAULT_PEAK_TARIFF_WINDOW: Final = 60  # minutes	market claim; default window 60
+1853	claim	external	custom_components/heatpump_optimizer/grid_fee.py:113	PEAK_WINDOW_OPTIONS = ("15", "60")	market claim; 15-minute option exists
+1854	claim	match	custom_components/heatpump_optimizer/grid_fee.py:177	return _parse_cyclic_range(token, _MONTHS, 1, 12, "month")	range wraps Nov-Mar
+1855	claim	match	custom_components/heatpump_optimizer/tariff.py:174	if self.months and when.month not in self.months:	empty set = every month
+1856	claim	match	custom_components/heatpump_optimizer/tariff.py:174	if self.months and when.month not in self.months:	factor 0.0 outside months
+1857	claim	match	custom_components/heatpump_optimizer/tariff.py:75	return tuple(parse_windows(spec.strip()))	-
+1858	claim	match	custom_components/heatpump_optimizer/tariff.py:179	elif self.peak_hours:	no windows = never off-peak by hour
+1859	claim	match	custom_components/heatpump_optimizer/tariff.py:184	return float(min(1.0, max(0.0, self.offpeak_factor)))	-
+1860	claim	external	-	-	market claim
+1861	claim	match	custom_components/heatpump_optimizer/tariff.py:177	if self.weekdays_only and when.weekday() >= 5:	-
+1862	claim	match	custom_components/heatpump_optimizer/tariff.py:184	return float(min(1.0, max(0.0, self.offpeak_factor)))	-
+1863	claim	partial	custom_components/heatpump_optimizer/tariff.py:184	return float(min(1.0, max(0.0, self.offpeak_factor)))	0 = free matches; "0.5 is the common half-rate night peak" is market claim (external)
+1864	claim	partial	custom_components/heatpump_optimizer/tariff.py:152	distinct_days: bool = True	one peak per day matches; "Most Swedish tariffs" is external
+1865	no-claim	-	-	-	instruction
+1868	claim	partial	custom_components/heatpump_optimizer/pv.py:179	paid = np.where(share > 0, imports - share * import_margin(imports, export_price), imports)	margin is signed: self-consumption does not beat export when export price exceeds import price
+1869	claim	match	custom_components/heatpump_optimizer/pv.py:179	paid = np.where(share > 0, imports - share * import_margin(imports, export_price), imports)	-
+1870	label	-	custom_components/heatpump_optimizer/config_flow.py:1939	_F("solar_pv", CONF_PV_ENABLED	-
+1871	label	-	custom_components/heatpump_optimizer/config_flow.py:1940	_F("solar_pv", CONF_PV_PEAK_KW	-
+1872	label	-	custom_components/heatpump_optimizer/config_flow.py:1941	_F("solar_pv", CONF_PV_EFFICIENCY	-
+1873	label	-	custom_components/heatpump_optimizer/config_flow.py:1942	_F("solar_pv", CONF_PV_EXPORT_PRICE	-
+1874	label	-	custom_components/heatpump_optimizer/config_flow.py:1943	_F("solar_pv", CONF_PV_EXPORT_PRICE_ENTITY	-
+1875	label	-	custom_components/heatpump_optimizer/config_flow.py:1944	_F("solar_pv", CONF_PV_PRODUCTION_ENTITY	-
+1876	label	-	custom_components/heatpump_optimizer/config_flow.py:1945	_F("solar_pv", CONF_PV_FORECAST_ENTITIES	-
+1878	claim	match	custom_components/heatpump_optimizer/pv.py:76	config.peak_kw * config.system_efficiency * irradiance / STC_IRRADIANCE	one lumped factor
+1879	claim	external	custom_components/heatpump_optimizer/const.py:695	DEFAULT_PV_EFFICIENCY: Final = 0.80	typical value external; default 0.80
+1880	claim	match	custom_components/heatpump_optimizer/pv.py:179	paid = np.where(share > 0, imports - share * import_margin(imports, export_price), imports)	definition
+1881	claim	match	custom_components/heatpump_optimizer/pv.py:179	paid = np.where(share > 0, imports - share * import_margin(imports, export_price), imports)	-
+1882	claim	match	custom_components/heatpump_optimizer/coordinator.py:6824	return self.effective_config.pv_export_price if live is None else live	entity wins over fixed price when readable
+1883	claim	match	custom_components/heatpump_optimizer/pv.py:179	paid = np.where(share > 0, imports - share * import_margin(imports, export_price), imports)	-
+1884	claim	match	custom_components/heatpump_optimizer/pv.py:80	capped: np.ndarray = np.clip(production, 0.0, config.peak_kw)	-
+1885	claim	match	custom_components/heatpump_optimizer/pv.py:76	config.peak_kw * config.system_efficiency * irradiance / STC_IRRADIANCE	-
+1887	claim	partial	custom_components/heatpump_optimizer/pv.py:229	out[0] = min(measured_kw, peak_kw) if peak_kw > 0 else measured_kw	capped only when installed capacity > 0; with 0 kWp (allowed with forecast sensors) uncapped
+1889	claim	match	custom_components/heatpump_optimizer/pv_forecast.py:35	MAX_PV_FORECAST_ENTITIES = 8	attributes: forecast, detailedForecast, detailedHourly, watts (replay_doc.py:92-96)
+1890	claim	partial	custom_components/heatpump_optimizer/inputs.py:1282	if self.enabled and limit is not None and age is not None and age > limit:	1440 min is multiplied by staleness_max_age_scale and not applied with watchdog off; covered steps are also capped at peak kWp (pv.py:276)
+1891	claim	partial	custom_components/heatpump_optimizer/coordinator.py:4312	irradiance = solar.ok_value	a configured solar radiation sensor wins for current irradiance; sentence names only weather entity or Open-Meteo
+1894	claim	external	-	-	general claim
+1895	claim	match	custom_components/heatpump_optimizer/away.py:659	if hours_left <= recovery_hours + RECOVERY_MARGIN_HOURS:	recovery before return; optimizer places heat by price
+1896	label	-	custom_components/heatpump_optimizer/config_flow.py:1947	_F("away", CONF_AWAY_PRESENCE_ENTITY	-
+1897	label	-	custom_components/heatpump_optimizer/config_flow.py:1948	_F("away", CONF_HOLIDAY_CALENDAR_ENTITY	-
+1898	label	-	custom_components/heatpump_optimizer/config_flow.py:1949	_F("away", CONF_AWAY_TEMPERATURE	-
+1899	label	-	custom_components/heatpump_optimizer/config_flow.py:1950	_F("away", CONF_AWAY_DHW_MIN_TEMP	-
+1901	claim	match	custom_components/heatpump_optimizer/config_flow.py:1947	_entity_of(['person', 'device_tracker', 'calendar', 'binary_sensor'])	-
+1902	claim	partial	custom_components/heatpump_optimizer/away.py:296	if active and return_time is not None and now >= return_time:	toggle also ends by itself when its return time passes
+1903	claim	match	custom_components/heatpump_optimizer/away.py:186	if value in ("not_home", "away"):	-
+1904	claim	match	custom_components/heatpump_optimizer/optimizer.py:2807	if when is not None and when.date() in self.holiday_dates:	unset holiday fields keep everyday value, not weekend
+1906	claim	match	custom_components/heatpump_optimizer/away.py:703	state.dhw_min_temperature = config.away_dhw_min_temperature	away changes only temps/minimum; no legionella retiming found
+1907	claim	match	custom_components/heatpump_optimizer/away.py:702	state.target_temperature = state.setback_temperature = config.away_temperature	-
+1908	no-claim	-	-	-	advice
+1911	claim	match	custom_components/heatpump_optimizer/config_flow.py:1251	**_questionnaire_fields(current, suggested),	-
+1912	claim	match	custom_components/heatpump_optimizer/quick_setup.py:272	return None	None = nothing written; otherwise derive()
+1913	claim	match	custom_components/heatpump_optimizer/config_flow.py:1509	_P("modbus_prefill", "Pre-fill from a heat pump device", _OVERVIEW),	quick-setup schema has no device pre-fill
+1957	no-claim	-	-	-	page intro
+1958	no-claim	-	-	-	framing
+1959	claim	match	custom_components/heatpump_optimizer/const.py:311	DEFAULT_STALENESS_ENABLED: Final = True	price prior True (const.py:506); comfort, sysid, debug False
+1960	label	-	custom_components/heatpump_optimizer/config_flow.py:1952	_F("learning", CONF_STALENESS_ENABLED	-
+1961	label	-	custom_components/heatpump_optimizer/config_flow.py:1953	_F("learning", CONF_STALENESS_SCALE	-
+1962	label	-	custom_components/heatpump_optimizer/config_flow.py:1954	_F("learning", CONF_COMFORT_LEARNING_ENABLED	-
+1963	label	-	custom_components/heatpump_optimizer/config_flow.py:1955	_F("learning", CONF_SYSID_ENABLED	-
+1964	label	-	custom_components/heatpump_optimizer/config_flow.py:1956	_F("learning", CONF_PRICE_PRIOR_ENABLED	-
+1965	label	-	custom_components/heatpump_optimizer/config_flow.py:1957	_F("learning", CONF_DEBUG_COLLECT	-
+1967	claim	external	-	-	device behaviour
+1968	claim	external	-	-	consequence claim; not decided by one site
+1969	claim	partial	custom_components/heatpump_optimizer/const.py:2068	), math.inf),	sources that only report on change (power, energy, flow, COP, freq etc.) have no age limit, so an old value is not treated as missing
+1970	no-claim	-	-	-	instruction
+1971	no-claim	-	-	-	framing
+1972	claim	match	custom_components/heatpump_optimizer/coordinator.py:7832	if not ctx._config.comfort_learning_enabled:	adjusts comfort weight from overrides
+1973	claim	match	custom_components/heatpump_optimizer/button.py:199	await self.coordinator.async_reset_comfort_weight()	sensor.py:2434 comfort weight sensor
+1974	claim	match	custom_components/heatpump_optimizer/sysid.py:118	SWEEP_FRACTIONS = (0.0, 0.5, 0.25, 1.0, 0.75)	armed only by buttons (button.py:145); gates -5..10 C, cheapest 30 %, 23-05 (sysid.py:463-468)
+1975	claim	match	custom_components/heatpump_optimizer/sysid.py:2069	and abs(room_temp - base) > self.config.max_excursion_c	bounded to 0.8 C
+1976	claim	partial	custom_components/heatpump_optimizer/pump_arbiter.py:1349	return "dhw" if _sweep_tank_cold(inp) else ("space" if planned_draw_runs(experiment_kw) else "idle")	a sweep yields to hot water when the tank is below the pump start temperature; duty is applied only under pump duty control
+1977	claim	match	custom_components/heatpump_optimizer/sysid.py:2069	and abs(room_temp - base) > self.config.max_excursion_c	abort in step()
+1978	claim	external	-	-	Nord Pool publication time
+1979	claim	partial	custom_components/heatpump_optimizer/price_model.py:586	prices.append(last_known)	learned shape used only once it has confidence; before that repeats last price. Estimated steps marked by mask
+1980	claim	match	custom_components/heatpump_optimizer/price_model.py:586	prices.append(last_known)	coordinator.py:6032 returns no model when off
+1981	claim	match	custom_components/heatpump_optimizer/debugger.py:88	COLLECT_SPAN = timedelta(days=7)	SNAPSHOT_EVERY 1 day, TRACE_EVERY 1 min
+1982	claim	partial	custom_components/heatpump_optimizer/debugger.py:315	return _trace_text(state) if entity_id.partition(".")[0] in TRACE_TEXT_DOMAINS else TRACE_GAP	"unavailable"/"unknown" are kept for any entity, and arbiter record text columns are also kept (debugger.py:313, 306)
+1983	claim	match	custom_components/heatpump_optimizer/debugger.py:93	SELF_TEST_BUDGET = timedelta(minutes=15)	-
+1984	claim	match	custom_components/heatpump_optimizer/debugger.py:1004	"days": COLLECT_SPAN.days,	bundle may be cut to fit the download cap
+1985	claim	match	custom_components/heatpump_optimizer/debugger.py:1079	await _store(hass, entry.entry_id).async_remove()	-
+1988	no-claim	-	-	-	page contents summary
+2005	label	-	custom_components/heatpump_optimizer/config_flow.py:1679	_F("entities_metering", CONF_POWER_ENTITY, ..., group="meters")	section name
+2006	label	-	custom_components/heatpump_optimizer/config_flow.py:1684	_F("entities_metering", CONF_ENERGY_ENTITY	-
+2007	label	-	custom_components/heatpump_optimizer/config_flow.py:1685	_F("entities_metering", CONF_HEAT_ENERGY_ENTITY	-
+2008	label	-	custom_components/heatpump_optimizer/config_flow.py:1679	_F("entities_metering", CONF_POWER_ENTITY	-
+2009	label	-	custom_components/heatpump_optimizer/config_flow.py:1682	_F("entities_metering", CONF_THERMAL_POWER_ENTITY	-
+2010	label	-	custom_components/heatpump_optimizer/config_flow.py:1681	_F("entities_metering", CONF_POWER_SOURCE	-
+2011	label	-	custom_components/heatpump_optimizer/config_flow.py:1683	_F("entities_metering", CONF_THERMAL_POWER_SOURCE	-
+2012	label	-	custom_components/heatpump_optimizer/config_flow.py:1686	_F("entities_metering", CONF_HEAT_METER_SEES_DHW	-
+2013	label	-	custom_components/heatpump_optimizer/config_flow.py:1687	_F("entities_metering", CONF_COP_ENTITY	-
+2014	label	-	custom_components/heatpump_optimizer/config_flow.py:1688	_F("entities_metering", CONF_COP_SOURCE	-
+2015	label	-	custom_components/heatpump_optimizer/config_flow.py:1689	_F("entities_metering", CONF_COP_SEES_DHW	-
+2016	label	-	custom_components/heatpump_optimizer/config_flow.py:1690	_F("entities_metering", CONF_HOUSE_POWER_ENTITY	-
+2017	no-claim	-	-	-	field definition/instruction
+2018	claim	match	custom_components/heatpump_optimizer/heat_energy.py:704	elec = self.elec.delta_over(start_at, at)	-
+2019	claim	match	custom_components/heatpump_optimizer/coordinator.py:4307	self._measured_energy = reader.read(CONF_ENERGY_ENTITY).ok_value	consumed only by the heat-counter span and a sensor attribute
+2020	no-claim	-	-	-	field definition
+2021	claim	match	custom_components/heatpump_optimizer/flow_meter.py:169	if cfg.get(const.CONF_HEAT_ENERGY_ENTITY):	returns None: counter alone; span closes within at most 1.5 h bound
+2022	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1444	(self.cop_sensor or self.measured_heat and self.cop_electric())	estimate flags excepted
+2023	claim	partial	custom_components/heatpump_optimizer/heat_energy.py:308	return heat_kw if a.dhw <= 0.0 < a.space else None	without an observed duty the plan split decides: a charge the plan did not ask for is read as space heat unless a tank thermometer shows the rise (heat_energy.py:332)
+2024	no-claim	-	-	-	field definition
+2025	claim	partial	custom_components/heatpump_optimizer/coordinator.py:4307	self._measured_energy = reader.read(CONF_ENERGY_ENTITY).ok_value	without a power meter an energy counter plus heat counter still measures electricity per span
+2026	claim	partial	custom_components/heatpump_optimizer/thermal_model.py:1444	(self.cop_sensor or self.measured_heat and self.cop_electric())	power meter alone gives no measured COP (needs heat or COP sensor); other effects match
+2027	claim	match	custom_components/heatpump_optimizer/inputs.py:1421	def read_power_kw(self, key: str) -> InputReading:	unit-converted reader
+2028	claim	match	custom_components/heatpump_optimizer/flow_meter.py:172	heat = reader.read_power_kw(const.CONF_THERMAL_POWER_ENTITY)	-
+2029	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1444	(self.cop_sensor or self.measured_heat and self.cop_electric())	estimated sources excluded
+2030	claim	match	custom_components/heatpump_optimizer/flow_meter.py:171	if cfg.get(const.CONF_THERMAL_POWER_ENTITY):	heat energy meter still outranks it
+2031	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1578	if source == const.METER_SOURCE_ESTIMATE:	-
+2032	claim	partial	custom_components/heatpump_optimizer/thermal_model.py:1444	(self.cop_sensor or self.measured_heat and self.cop_electric())	a metered COP sensor is also graded as measured COP, not only metered heat over metered power
+2033	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1582	return const.ESTIMATE_ID_MARK in str(entity_id or "").lower()	-
+2034	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1578	if source == const.METER_SOURCE_ESTIMATE:	-
+2035	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1421	return self.measured_heat and not self.heat_estimated	cop_estimated also blocks measured COP
+2037	claim	match	custom_components/heatpump_optimizer/flow_meter.py:169	if cfg.get(const.CONF_HEAT_ENERGY_ENTITY):	precedence energy > thermal power > flow
+2038	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1446	and (self.cop_sees_dhw or not dhw)	a COP sensor has its own flag
+2039	no-claim	-	-	-	field definition
+2040	no-claim	-	-	-	instruction
+2041	claim	match	custom_components/heatpump_optimizer/thermal_learning.py:1101	if (measured := install.cop_sample(observed_cop if install.cop_sensor else heat_kw, bool(cop_curve_dhw))) is None:	range flow_meter.py:51 (0.5, 10.0) inclusive
+2042	claim	match	custom_components/heatpump_optimizer/flow_meter.py:103	if changed and saved.get(keys[0]) and not any(map(saved.get, keys[1:])):	-
+2043	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1517	return _estimated(cfg.get(const.CONF_COP_SOURCE, const.DEFAULT_METER_SOURCE), cop_entity), heat_est	-
+2044	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1445	and not self.cop_estimated	-
+2046	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1446	and (self.cop_sees_dhw or not dhw)	instruction
+2048	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1548	cop_sees_dhw=bool(cfg.get(const.CONF_COP_SEES_DHW, heat_sees_dhw)) if cop_entity else heat_sees_dhw,	-
+2049	no-claim	-	-	-	field definition
+2050	claim	match	custom_components/heatpump_optimizer/coordinator.py:6077	house = self._measured_power if measured is None else measured	-
+2051	label	-	custom_components/heatpump_optimizer/config_flow.py:1691	_F("entities_metering", CONF_COMPRESSOR_FREQ_ENTITY, ..., group="compressor")	section name
+2052	label	-	custom_components/heatpump_optimizer/config_flow.py:1691	_F("entities_metering", CONF_COMPRESSOR_FREQ_ENTITY	-
+2054	label	-	custom_components/heatpump_optimizer/config_flow.py:1694	_F("entities_metering", CONF_FREQ_CONTROL_MODE	-
+2055	label	-	custom_components/heatpump_optimizer/config_flow.py:1695	_F("entities_metering", CONF_COMPRESSOR_FREQ_MIN_HZ	-
+2056	label	-	custom_components/heatpump_optimizer/config_flow.py:1696	_F("entities_metering", CONF_COMPRESSOR_FREQ_MAX_HZ	-
+2057	claim	match	custom_components/heatpump_optimizer/config_flow.py:1691	_F("entities_metering", CONF_COMPRESSOR_FREQ_ENTITY, _STORED, _entity_of('number')	Modbus/ESPHome remark external
+2058	claim	partial	custom_components/heatpump_optimizer/coordinator.py:7723	if self._measured_power is None or _freq_fold_blocked(self, split or self._commanded_split()):	map is learned only with a heat pump power meter; observe-only default matches
+2059	claim	match	custom_components/heatpump_optimizer/freq_control.py:182	reading = reader.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=sensor_id or number_id)	-
+2060	claim	match	custom_components/heatpump_optimizer/freq_control.py:182	reading = reader.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=sensor_id or number_id)	sensor wins over number echo
+2061	no-claim	-	-	-	instruction
+2062	claim	match	custom_components/heatpump_optimizer/freq_control.py:100	return FREQ_MODE_OBSERVE	control requires compressor_freq_entity (:97)
+2063	claim	match	custom_components/heatpump_optimizer/coordinator.py:7735	if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or self._mode == MODE_OFF or _plan_let_go(self)	-
+2064	claim	match	custom_components/heatpump_optimizer/coordinator.py:7756	"number", "set_value", {"entity_id": entity_id, "value": hz}, blocking=True),	300 s, 3 ticks, >5 Hz, range clamp (freq_control.py:65-69)
+2065	claim	match	custom_components/heatpump_optimizer/freq_control.py:111	if not cfg.compressor_freq_entity:	-

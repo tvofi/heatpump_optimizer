@@ -1,0 +1,492 @@
+{
+"437": [
+"true",
+"",
+"physics.py",
+"room at 22:00 with a 19 C night 19.62 C, with a 21 C night 20.15 C"
+],
+"507": [
+"unverifiable",
+"an opinion or a superlative; no measurement defines it"
+],
+"509": [
+"true",
+"",
+"physics.py",
+"mean |room - 21 C| over 10 cells by weight 5/10/20: [0.581, 0.437, 0.362]  [limits: at winter prices the room still swings about 2 K in a day at weight 20]"
+],
+"1642": [
+"unverifiable",
+"\"insight feature\" names no set in the code, so the count cannot be taken"
+],
+"4164": [
+"unverifiable",
+"the only model map in the tree is the cloud dispatcher's (opus -> pro); local subagent routing is not in the tree"
+],
+"4148": [
+"unverifiable",
+"names files of the state directory on the orchestrator host; searched the tree: not there"
+],
+"4149": [
+"unverifiable",
+"names files of the state directory on the orchestrator host; searched the tree: not there"
+],
+"4150": [
+"unverifiable",
+"names files of the state directory on the orchestrator host; searched the tree: not there"
+],
+"4151": [
+"unverifiable",
+"the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there"
+],
+"4154": [
+"unverifiable",
+"the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there"
+],
+"4158": [
+"unverifiable",
+"the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there"
+],
+"4159": [
+"unverifiable",
+"the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there"
+],
+"4166": [
+"unverifiable",
+"the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there"
+],
+"4167": [
+"unverifiable",
+"the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there"
+],
+"4168": [
+"unverifiable",
+"the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there"
+],
+"4169": [
+"unverifiable",
+"the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there"
+],
+"4172": [
+"unverifiable",
+"the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there"
+],
+"4132": [
+"unverifiable",
+"names $HPO_PLUGIN_ROOT and a Python version the script does not set; the plugin install is not in the tree"
+],
+"4135": [
+"unverifiable",
+"the plugin's hooks.json is not in the tree; no file in tools/ names hpo-main-checkout-guard.sh"
+],
+"3791": [
+"true",
+"",
+"physics.py",
+"unheated day at -5 C from 21 C: mass 3 -> 12.03 C, 12 -> 16.40 C"
+],
+"3796": [
+"true",
+"",
+"physics.py",
+"unheated day: 0.1 kW/K -> 17.65 C, 0.3 kW/K -> 11.27 C"
+],
+"3811": [
+"true",
+"",
+"physics.py",
+"floor difference after 6 h: transfer 0.1 -> -1.04 K, 1.0 -> -0.95 K"
+],
+"547": [
+"true",
+"",
+"physics.py",
+"gain at 500 W/m2: factor 1.0 -> 3.50 kW, 0.5 -> 1.75 kW"
+],
+"2371": [
+"true",
+"",
+"physics.py",
+"liquid fraction: rain 1.0, snow 0.00"
+],
+"3217": [
+"true",
+"",
+"physics.py",
+"steps to 55 C: no draw 3, 1.5 kW draw 4"
+],
+"589": [
+"true",
+"",
+"physics.py",
+"12 h standby from 55 C: 0.1 C/h -> 53.4 C, 1.0 C/h -> 41.6 C"
+],
+"1702": [
+"true",
+"",
+"physics.py",
+"learned scale 1.0 -> 15.82 C, 1.3 -> 14.32 C after one day on the same entered values"
+],
+"1188": [
+"true",
+"",
+"EntryConfig.from_mapping at 1ec0c8cacb^ (the release tree before the option)",
+"'return' parses as 'indoor', 'flow' as 'flow'"
+],
+"3285": [
+"true",
+"",
+"git show v5.1.6 and v5.1.7: climate.py _attr_max_temp",
+"v5.1.6: max_temp + 1; v5.1.7: max_temp"
+],
+"4122": [
+"true",
+"",
+"sections of the file against the section names both generators request",
+"index by rules_sync.mjs; header, header-minimal and orchestrator by agy_sync_from_claude.py: all four copied"
+],
+"575": [
+"true",
+"",
+"const.DHW_MIXED_USE_TEMP",
+"tap water is mixed at 40 C, below 45 C"
+],
+"1189": [
+"true",
+"",
+"read pump_arbiter.py:555 and const.DEFAULT_TARGET_TEMP",
+"an indoor-unit slot is written the room target, 21 C by default; water at room temperature gives the room no heat"
+],
+"1430": [
+"true",
+"",
+"read coordinator.py:5233-5240 and const.DEFAULT_TARGET_TEMP",
+"without the flow kind the indoor target, 21 C by default, is written as it is"
+],
+"1204": [
+"true",
+"",
+"read frost_hold.py:102",
+"with frost_hold off the gate returns the plan's OFF unchanged"
+],
+"469": [
+"true",
+"",
+"read thermal_model.py:compute_cop",
+"heat = electricity x COP"
+],
+"1978": [
+"true",
+"",
+"web search 2027-01-01: nordpoolgroup.com Day-ahead market",
+"prices typically announced at 12:45 CET or later"
+],
+"1541": [
+"true",
+"",
+"web search 2027-01-01: BFE heat pump manual; homebuilding.co.uk",
+"5 K underfloor, 8 to 10 K radiator circuits"
+],
+"3819": [
+"true",
+"",
+"web search 2027-01-01: courses.ems.psu.edu EGEE 102; wbdg.org",
+"single clear 0.79 to 0.81; low-e triple and solar-control 0.25 to 0.37"
+],
+"1320": [
+"true",
+"",
+"web search 2027-01-01: SS-EN ISO 13788; RISE mould report",
+"critical surface humidity 75 to 80 % for the most sensitive products"
+],
+"1837": [
+"true",
+"",
+"web search 2027-01-01: byggahus.se, the twelve largest grid companies",
+"Ellevio, Goteborg Energi, Oresundskraft, Sollentuna, Tekniska verken, Lulea Energi bill a monthly peak"
+],
+"1849": [
+"true",
+"",
+"web search 2027-01-01: byggahus.se",
+"models and rates differ between the companies listed"
+],
+"1850": [
+"true",
+"",
+"web search 2027-01-01: byggahus.se",
+"three highest hours: Goteborg Energi, Oresundskraft, Sollentuna; five: Tekniska verken  [limits: the companies found, not all]"
+],
+"1852": [
+"true",
+"",
+"web search 2027-01-01: byggahus.se; svk.se tariff review",
+"hourly peaks in every tariff found"
+],
+"1860": [
+"true",
+"",
+"web search 2027-01-01: byggahus.se",
+"weekday hours only: Goteborg Energi (time model), Oresundskraft, Sollentuna, Lulea Energi"
+],
+"2323": [
+"true",
+"",
+"web search 2027-01-01: developer.tibber.com reference; docs.evcc.io",
+"total = energy + tax; grid charges are added separately by the user"
+],
+"379": [
+"true",
+"",
+"web search 2027-01-01: developer.tibber.com",
+"the developer portal issues the API access token"
+],
+"4126": [
+"true",
+"",
+"web search 2027-01-01: codelabs.developers.google.com Antigravity skills",
+"only names and descriptions are shown each turn; the skill body loads on demand"
+],
+"1461": [
+"true",
+"",
+"web search 2027-01-01: ta.co.at Fristar manual",
+"60 C at most above 15 dH, 65 C to 15 dH, 70 C to 10 dH  [limits: softer water allows more]"
+],
+"1696": [
+"true",
+"",
+"web search 2027-01-01: arduino-altherma-controller; 7000/365",
+"under 19 writes a day is that controller's rule; 7000/365 = 19.2"
+],
+"1694": [
+"true",
+"",
+"web search 2027-01-01: arduino-altherma-controller; 12 x 365",
+"4380 a year, under 7000; the same source gives 19 a day  [limits: no Daikin page stating 7000 was found]"
+],
+"470": [
+"unverifiable",
+"searched twice: sources found give seasonal 2.3 to 3.5, no typical data-sheet COP range"
+],
+"548": [
+"unverifiable",
+"searched: published tables give 0.25 to 0.49 for low-e triple glazing, which speaks against 0.6; \"modern\" is undefined, and unit 3819 of this file says 0.3"
+],
+"1326": [
+"unverifiable",
+"the direction holds (physics.py: floor 24.8, 20.2, 16.6 C for fRsi 0.65, 0.75, 0.85); searched: no Boverket page found that states 0.75"
+],
+"1853": [
+"unverifiable",
+"searched: no grid company with a 15-minute window found; the SvK review keeps hourly values"
+],
+"2292": [
+"unverifiable",
+"searched twice: no share of three-phase houses found"
+],
+"2150": [
+"unverifiable",
+"searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read"
+],
+"1211": [
+"unverifiable",
+"searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read"
+],
+"1690": [
+"unverifiable",
+"searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read"
+],
+"1194": [
+"unverifiable",
+"searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read"
+],
+"810": [
+"unverifiable",
+"searched: nothing found on the GCHV register map; its package is on GitHub, which this dimension may not read"
+],
+"848": [
+"unverifiable",
+"searched: nothing found on the GCHV register map; its package is on GitHub, which this dimension may not read"
+],
+"4131": [
+"unverifiable",
+"antigravity.google does not resolve from this box (network policy); searched: no page on hooks, schedule or subagent tools found"
+],
+"4160": [
+"unverifiable",
+"antigravity.google does not resolve from this box (network policy); searched: no page on hooks, schedule or subagent tools found"
+],
+"4161": [
+"unverifiable",
+"antigravity.google does not resolve from this box (network policy); searched: no page on hooks, schedule or subagent tools found"
+],
+"4162": [
+"unverifiable",
+"antigravity.google does not resolve from this box (network policy); searched: no page on hooks, schedule or subagent tools found"
+],
+"4133": [
+"unverifiable",
+"names files of the state directory on the orchestrator host; searched the tree: not there"
+],
+"4147": [
+"unverifiable",
+"names files of the state directory on the orchestrator host; searched the tree: not there"
+],
+"3484": [
+"true",
+"",
+"physics.py",
+"true scale 1.0, scale that fits the day 0.87 (room 19.47 C against 18.71 C without the stove)"
+],
+"3276": [
+"true",
+"",
+"physics.py",
+"modelled against a 20 % leakier lower floor after 6/24/72 h: [0.27, 0.94, 2.07] K apart"
+],
+"1879": [
+"true",
+"",
+"web search 2027-01-01: NREL and DOE performance-ratio reports",
+"75 federal systems average 0.786, median 0.79"
+],
+"2369": [
+"true",
+"",
+"web search 2027-01-01: arXiv 1810.05734, Montana State thesis",
+"cold load pickup: after an outage thermostatic loads coincide  [limits: the sources speak of feeders, not of one house's bill]"
+],
+"3199": [
+"true",
+"",
+"web search 2027-01-01: rehva.eu; hotwater.org.uk",
+"most units deliver about 55 C and use an immersion heater for the disinfection hold"
+],
+"669": [
+"true",
+"",
+"web search 2027-01-01: lennox.com, trane.com",
+"the reversing valve sends hot refrigerant to the outdoor coil to thaw it"
+],
+"670": [
+"true",
+"",
+"web search 2027-01-01: lennox.com, trane.com",
+"during defrost the heat goes to the outdoor coil and the house is not heated"
+],
+"3113": [
+"true",
+"",
+"web search 2027-01-01: docs.python.org asyncio-threading",
+"CPU-bound work in threads of one CPython process is limited by the global interpreter lock"
+],
+"436": [
+"unverifiable",
+"an opinion or a superlative; no measurement defines it"
+],
+"1894": [
+"unverifiable",
+"an opinion or a superlative; no measurement defines it"
+],
+"2381": [
+"unverifiable",
+"an opinion or a superlative; no measurement defines it"
+],
+"476": [
+"unverifiable",
+"a judgement of fit (\"typical house\"): the tree holds the default values but no house to compare them with"
+],
+"592": [
+"unverifiable",
+"a pointer to local guidance, not a rule in the tree"
+],
+"634": [
+"unverifiable",
+"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
+],
+"671": [
+"unverifiable",
+"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
+],
+"674": [
+"unverifiable",
+"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
+],
+"675": [
+"unverifiable",
+"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
+],
+"1967": [
+"unverifiable",
+"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
+],
+"2143": [
+"unverifiable",
+"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
+],
+"3093": [
+"unverifiable",
+"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
+],
+"3174": [
+"unverifiable",
+"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
+],
+"3359": [
+"unverifiable",
+"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
+],
+"3509": [
+"unverifiable",
+"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
+],
+"1502": [
+"unverifiable",
+"the meaning of a probe the user places; nothing in the tree can observe the placement"
+],
+"3497": [
+"unverifiable",
+"the meaning of a probe the user places; nothing in the tree can observe the placement"
+],
+"3525": [
+"unverifiable",
+"the meaning of a probe the user places; nothing in the tree can observe the placement"
+],
+"1463": [
+"unverifiable",
+"searched: makers' pages give whole-store sizes (100 to 600 L), none the inner tank's range"
+],
+"1698": [
+"unverifiable",
+"the sentence itself calls it a forum estimate; no source is named"
+],
+"1819": [
+"unverifiable",
+"textbook heat transfer; the model has no heat exchanger to drive"
+],
+"1968": [
+"unverifiable",
+"an effect on learners over weeks; the limit is switched off in inputs.py:1282, the damage was not reproduced on this box"
+],
+"2387": [
+"unverifiable",
+"how people use a house; no data in the tree"
+],
+"2785": [
+"unverifiable",
+"the krona part agrees with SWEDEN_CATALOG (0.07 and 0.23 per kWh); no forint or yen tariff is in the tree or was looked up"
+],
+"3265": [
+"unverifiable",
+"the krona part agrees with SWEDEN_CATALOG (0.07 and 0.23 per kWh); no forint or yen tariff is in the tree or was looked up"
+],
+"3109": [
+"unverifiable",
+"a property of the user's own computer"
+],
+"3187": [
+"unverifiable",
+"needs a combi store at its limit over a cold spell to change into mild weather; the harness builders hold one fixed climate per run"
+]
+}
