@@ -83,3 +83,4 @@
 1798846223 INBOX acked through 12
 1798846348 INBOX acked through 14
 1798846417 CKPT W9 proposal for your matrix: a standing value counts as lost only where (a) the entity never showed it since the write, (b) the entity was away or unknown between showing it and showing another, or (c) for a number, it reads what it read before the write again; any other change while the entity stays available is someone's and is left until the plan's next value, whoever made it. For an on/off pump (c) is dropped: off is always the value before. Cost: D16-s1-06 for a pump that restarts without going away stays as on main. Not built into the head yet; waiting for your rule. snapshot c41013f6243e
+1798846429 HB waits for done-g3
