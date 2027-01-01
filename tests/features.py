@@ -64260,7 +64260,7 @@ R.check(
     f"got {_p8_sp_c!r}",
 )
 _p8_flow = _sp_repairs.DhwSetpointRepairFlow()
-_p8_flow.hass = _FakeHass({})
+_p8_flow.hass = _FakeHass({(_p8_sp_f[0][2].get("data") or {}).get("entity_id") if _p8_sp_f else "": FakeState("122", unit="°F")})
 _p8_flow.data = dict(_p8_sp_f[0][2].get("data", {})) if _p8_sp_f else {}
 _asyncio.run(_p8_flow.async_step_confirm({}))
 R.check(
@@ -67569,19 +67569,21 @@ async def _r11ar_tail_scn(kind, last, target):
     """One write tail from ``last`` to ``target``: (its answer, the values sent)."""
     from heatpump_optimizer.freq_control import FrequencyWatchdog
     from heatpump_optimizer.mixing_valve import ValveTarget
+    from heatpump_optimizer.write_record import Sent, Standing
     sent = []
 
     async def arm():
         return True
 
     async def send(value):
-        sent.append(value)  # the valve's send answers None: written
+        sent.append(value)
+        return Sent.LANDED if kind == "freq" else None  # the valve's send answers None: written
     if kind == "freq":
         tail = FrequencyWatchdog()
         tail.commanded = last
     else:
-        tail = ValveTarget(epsilon_k=0.5, commanded_c=last)
-    return await tail.command(target, arm, send), sent
+        tail = ValveTarget(epsilon_k=0.5, standing=Standing(written=last))
+    return bool(await tail.command(target, arm, send)), sent
 
 
 _r11ar_tails = {
@@ -70874,7 +70876,7 @@ def _p6_coord(states, **cfg):
 
 
 async def _p6_switch(eid):
-    coord = _p6_coord({}, **{hp_const.CONF_HEAT_PUMP_SWITCH_ENTITY: eid})
+    coord = _p6_coord({eid: FakeState("unknown")}, **{hp_const.CONF_HEAT_PUMP_SWITCH_ENTITY: eid})
 
     async def _no_publish(**_kw):
         return None
@@ -70925,7 +70927,7 @@ async def _p6_freq(eid):
 
 
 async def _p6_setpoint(eid):
-    hass = FakeHass({})
+    hass = FakeHass({eid: FakeState("50")})
     await _p6_inputs.write_setpoint(hass, eid, 55.0)
     return hass.services.calls
 
