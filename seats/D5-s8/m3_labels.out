@@ -1,0 +1,66 @@
+DEAD tests/case_select.py 1455 tests/fx.py
+DEAD tests/case_select.py 1461 tests/fx.py
+DEAD tests/case_select.py 1449 tests/fx.py
+DEAD tests/case_select.py 1487 tests/x.py
+DEAD tests/case_select.py 1487 tests/x.py
+DEAD tests/case_select.py 1757 tests/x.py
+DEAD tests/case_select.py 1757 tests/x.py
+DEAD tests/closure.py 4801 tests/x.py
+DEAD tests/closure.py 5049 tests/p2.py
+DEAD tests/closure.py 5138 tests/q1.py tests/q1.py tests/q2.py
+DEAD tests/closure.py 3311 tests/z.sh
+DEAD tests/closure.py 3314 tests/c.sh
+DEAD tests/doc_claims.py 4145 tests/a.py docs/y.md
+DEAD tests/doc_claims.py 4175 tests/a.py
+DEAD tests/doc_claims.py 4182 docs/gone.md
+DEAD tests/doc_claims.py 4215 tools/x.sh
+DEAD tests/doc_claims.py 3263 docs/a.md docs/a.md
+DEAD tests/doc_claims.py 4227 tools/x.sh
+DEAD tests/doc_claims.py 4227 tools/y.sh
+DEAD tests/doc_claims.py 4228 tools/x.sh
+DEAD tests/doc_claims.py 4228 tools/x.sh
+DEAD tests/doc_claims.py 4244 tools/x.sh
+DEAD tests/doc_claims.py 4245 tools/y.sh
+DEAD tests/doc_claims.py 4185 docs/gone.md
+FILE tests/backtest.py {'data': 18, 'held': 14}
+FILE tests/block_duty.py {'held': 286, 'data': 5, 'label_not_run': 1}
+FILE tests/boost_drift_replay.py {'data': 10, 'held': 30, 'label_not_run': 6}
+FILE tests/boost_duration.py {'held': 74, 'data': 3}
+FILE tests/card.mjs {'data': 1002, 'held': 2107, 'label_not_run': 8}
+FILE tests/card_browser.mjs {'data': 166, 'held': 136}
+FILE tests/card_drift.mjs {'data': 34, 'failed': 1}
+FILE tests/card_rig.mjs {'data': 51}
+FILE tests/case_select.py {'data': 108, 'held': 114}
+FILE tests/ci_ratchet.py {'data': 94, 'held': 96}
+FILE tests/class_ratchet.py {'held': 2, 'data': 11, 'failed': 1}
+FILE tests/closure.py {'data': 210, 'held': 131, 'failed': 4}
+FILE tests/comment_ratchet.py {'data': 16, 'held': 30}
+FILE tests/config_flow_steps.py {'held': 757, 'data': 176, 'label_not_run': 83}
+FILE tests/coverage_ratchet.py {'data': 37, 'held': 2}
+FILE tests/cycle_lane.py {'data': 6}
+FILE tests/debug_collect.py {'data': 70, 'held': 220, 'failed': 1}
+FILE tests/delivery_status.py {'data': 21}
+FILE tests/deployment_shape.py {'data': 16, 'held': 15, 'label_not_run': 1}
+FILE tests/derive_closures.sh {'data': 1}
+FILE tests/doc_claims.py {'data': 707, 'held': 303, 'label_not_run': 138, 'failed': 9}
+FILE tests/dom_stub.mjs {'data': 1}
+FILE tests/dst_checks.py {'data': 37, 'held': 161, 'failed': 8, 'label_not_run': 17}
+FILE tests/features_cycle.py {'data': 66, 'held': 118, 'label_not_run': 20}
+FILE tests/frontend.py {'data': 8, 'held': 22}
+FILE tests/manual_plan.py {'data': 55, 'held': 183, 'label_not_run': 24}
+FILE tests/md_tables.mjs {'data': 15}
+FILE tests/mutation_table.py {'data': 237, 'held': 5}
+FILE tests/replay.py {'data': 156, 'held': 13, 'label_not_run': 4}
+FILE tests/rolling.py {'data': 22, 'held': 32, 'label_not_run': 5}
+FILE tests/run.sh {'data': 1}
+FILE tools/audit/round4/D11/d11lib.py {'data': 7, 'label_not_run': 15}
+FILE tools/audit/round4/D11/governance_cost.py {'data': 4, 'held': 11}
+RESULT units=8579 units
+RESULT data=3371 units
+RESULT dead_path=24 units
+RESULT failed=24 units
+RESULT held=4862 units
+RESULT label_not_run=322 units
+RESULT thread_factor=1.000
+RESULT load1=2.04
+RESULT swapins=0 count

@@ -1,0 +1,3168 @@
+{
+ "dimension": "D5",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D5/s8/REPORT.md",
+ "exposure": "Comments in the cells cite earlier finding ids, and the task listed the known open findings. tests/README.md, docs/ pages and dev/governance files were opened where a unit names them. Two scripts under dev/audit/harnesses and the path list of the repository were read; no earlier report was opened.",
+ "coverage": [
+  {
+   "step": "D5.M1",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --seat D5-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C353",
+     "state": "not_reached"
+    },
+    {
+     "item": "C361",
+     "state": "not_reached"
+    },
+    {
+     "item": "C370",
+     "state": "not_reached"
+    },
+    {
+     "item": "C372",
+     "state": "not_reached"
+    },
+    {
+     "item": "C381",
+     "state": "not_reached"
+    },
+    {
+     "item": "C383",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "The seat holds no document, so outline prints no row and no reader path starts in its cells. The handed-over items name docs/ or other seats and belong to those seats."
+  },
+  {
+   "step": "D5.M2",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --seat D5-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C384",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "No heading or link row in these cells."
+  },
+  {
+   "step": "D5.M3",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D5-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 8579,
+   "examined": 8233,
+   "not_reached": [
+    "tests/block_duty.py (1 check labels no run here printed as ok)",
+    "tests/boost_drift_replay.py (6 check labels no run here printed as ok)",
+    "tests/card.mjs (8 check labels no run here printed as ok)",
+    "tests/card_drift.mjs (1 check labels no run here printed as ok)",
+    "tests/class_ratchet.py (1 check labels no run here printed as ok)",
+    "tests/closure.py (4 check labels no run here printed as ok)",
+    "tests/config_flow_steps.py (83 check labels no run here printed as ok)",
+    "tests/debug_collect.py (1 check labels no run here printed as ok)",
+    "tests/deployment_shape.py (1 check labels no run here printed as ok)",
+    "tests/doc_claims.py (147 check labels no run here printed as ok)",
+    "tests/dst_checks.py (25 check labels no run here printed as ok)",
+    "tests/features_cycle.py (20 check labels no run here printed as ok)",
+    "tests/manual_plan.py (24 check labels no run here printed as ok)",
+    "tests/replay.py (4 check labels no run here printed as ok)",
+    "tests/rolling.py (5 check labels no run here printed as ok)",
+    "tools/audit/round4/D11/d11lib.py (15 check labels no run here printed as ok)"
+   ],
+   "redispatched": [
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C354",
+     "state": "not_reached"
+    },
+    {
+     "item": "C362",
+     "state": "not_reached"
+    },
+    {
+     "item": "C371",
+     "state": "not_reached"
+    },
+    {
+     "item": "C373",
+     "state": "not_reached"
+    },
+    {
+     "item": "C382",
+     "state": "not_reached"
+    },
+    {
+     "item": "C385",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "These cells hold no document; the rows are string literals of test code. m3_labels.py: 4862 are check labels a suite run printed ok, so the stated behaviour held when executed; 3371 are data (fixtures, patterns, snippets, failure details) and explain no mechanism; 24 name absent paths, every one a planted fixture read by hand. Not reached: 346 labels no run here printed as ok."
+  },
+  {
+   "step": "D5.M4",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 --seat D5-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 4199,
+   "examined": 4162,
+   "not_reached": [
+    "tests/backtest.py#fe75af02ab",
+    "tests/block_duty.py#a313e08d34",
+    "tests/card.mjs#1ca890c6bb",
+    "tests/card.mjs#9fd1aa6b5d",
+    "tests/card.mjs#e7931841f8",
+    "tests/card.mjs#b11836a5ac",
+    "tests/card.mjs#293a2a06c4",
+    "tests/card.mjs#5325d65b24",
+    "tests/card.mjs#f5839d6c2d",
+    "tests/card.mjs#e67a0197c6",
+    "tests/card.mjs#22965e3e98",
+    "tests/card.mjs#25c58848a1",
+    "tests/card_browser.mjs#a33a8f10fc",
+    "tests/card_browser.mjs#a4e21bd609",
+    "tests/closure.py#f8db6ac904",
+    "tests/closure.py#3b5641d334",
+    "tests/comment_ratchet.py#f07a455a78",
+    "tests/config_flow_steps.py#acf72b1255",
+    "tests/config_flow_steps.py#17cb4b4dd5",
+    "tests/config_flow_steps.py#045a9b83c2",
+    "tests/coverage_ratchet.py#f0dc26d162",
+    "tests/debug_collect.py#27a2e8e8ff",
+    "tests/debug_collect.py#b1192af2d6",
+    "tests/debug_collect.py#0d16589a8a",
+    "tests/doc_claims.py#8ea328d101",
+    "tests/doc_claims.py#c09399f400",
+    "tests/doc_claims.py#2c3d459d5b",
+    "tests/doc_claims.py#6c414bd07e",
+    "tests/doc_claims.py#808d1c8aae",
+    "tests/frontend.py#41d3812bf8",
+    "tests/manual_plan.py#0dcade7c6e",
+    "tests/mutation_table.py#e2b1af4b28",
+    "tests/replay.py#d14342df42",
+    "tests/replay.py#ed757123ca",
+    "tests/run.sh#c2ec64d6dd",
+    "tests/run.sh#7f4b67fffc",
+    "tests/run.sh#928da11407"
+   ],
+   "redispatched": [
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "examined"
+    },
+    {
+     "item": "C133",
+     "state": "examined"
+    },
+    {
+     "item": "C134",
+     "state": "examined"
+    },
+    {
+     "item": "C135",
+     "state": "examined"
+    },
+    {
+     "item": "C136",
+     "state": "examined"
+    },
+    {
+     "item": "C137",
+     "state": "examined"
+    },
+    {
+     "item": "C138",
+     "state": "examined"
+    },
+    {
+     "item": "C139",
+     "state": "examined"
+    },
+    {
+     "item": "C140",
+     "state": "examined"
+    },
+    {
+     "item": "C141",
+     "state": "examined"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "not_reached"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "not_reached"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    },
+    {
+     "item": "C152",
+     "state": "not_reached"
+    },
+    {
+     "item": "C153",
+     "state": "not_reached"
+    },
+    {
+     "item": "C154",
+     "state": "not_reached"
+    },
+    {
+     "item": "C155",
+     "state": "not_reached"
+    },
+    {
+     "item": "C156",
+     "state": "not_reached"
+    },
+    {
+     "item": "C157",
+     "state": "not_reached"
+    },
+    {
+     "item": "C158",
+     "state": "not_reached"
+    },
+    {
+     "item": "C159",
+     "state": "not_reached"
+    },
+    {
+     "item": "C160",
+     "state": "not_reached"
+    },
+    {
+     "item": "C161",
+     "state": "not_reached"
+    },
+    {
+     "item": "C162",
+     "state": "not_reached"
+    },
+    {
+     "item": "C163",
+     "state": "not_reached"
+    },
+    {
+     "item": "C164",
+     "state": "not_reached"
+    },
+    {
+     "item": "C165",
+     "state": "not_reached"
+    },
+    {
+     "item": "C166",
+     "state": "not_reached"
+    },
+    {
+     "item": "C167",
+     "state": "not_reached"
+    },
+    {
+     "item": "C168",
+     "state": "not_reached"
+    },
+    {
+     "item": "C169",
+     "state": "not_reached"
+    },
+    {
+     "item": "C170",
+     "state": "not_reached"
+    },
+    {
+     "item": "C171",
+     "state": "not_reached"
+    },
+    {
+     "item": "C172",
+     "state": "not_reached"
+    },
+    {
+     "item": "C173",
+     "state": "not_reached"
+    },
+    {
+     "item": "C174",
+     "state": "not_reached"
+    },
+    {
+     "item": "C175",
+     "state": "not_reached"
+    },
+    {
+     "item": "C176",
+     "state": "not_reached"
+    },
+    {
+     "item": "C177",
+     "state": "not_reached"
+    },
+    {
+     "item": "C178",
+     "state": "not_reached"
+    },
+    {
+     "item": "C179",
+     "state": "not_reached"
+    },
+    {
+     "item": "C180",
+     "state": "not_reached"
+    },
+    {
+     "item": "C181",
+     "state": "not_reached"
+    },
+    {
+     "item": "C182",
+     "state": "not_reached"
+    },
+    {
+     "item": "C183",
+     "state": "not_reached"
+    },
+    {
+     "item": "C184",
+     "state": "not_reached"
+    },
+    {
+     "item": "C185",
+     "state": "not_reached"
+    },
+    {
+     "item": "C186",
+     "state": "not_reached"
+    },
+    {
+     "item": "C187",
+     "state": "not_reached"
+    },
+    {
+     "item": "C188",
+     "state": "not_reached"
+    },
+    {
+     "item": "C189",
+     "state": "not_reached"
+    },
+    {
+     "item": "C190",
+     "state": "not_reached"
+    },
+    {
+     "item": "C191",
+     "state": "not_reached"
+    },
+    {
+     "item": "C192",
+     "state": "not_reached"
+    },
+    {
+     "item": "C193",
+     "state": "not_reached"
+    },
+    {
+     "item": "C194",
+     "state": "not_reached"
+    },
+    {
+     "item": "C195",
+     "state": "not_reached"
+    },
+    {
+     "item": "C196",
+     "state": "not_reached"
+    },
+    {
+     "item": "C197",
+     "state": "not_reached"
+    },
+    {
+     "item": "C198",
+     "state": "not_reached"
+    },
+    {
+     "item": "C199",
+     "state": "not_reached"
+    },
+    {
+     "item": "C200",
+     "state": "not_reached"
+    },
+    {
+     "item": "C201",
+     "state": "not_reached"
+    },
+    {
+     "item": "C202",
+     "state": "not_reached"
+    },
+    {
+     "item": "C203",
+     "state": "not_reached"
+    },
+    {
+     "item": "C204",
+     "state": "not_reached"
+    },
+    {
+     "item": "C205",
+     "state": "not_reached"
+    },
+    {
+     "item": "C206",
+     "state": "not_reached"
+    },
+    {
+     "item": "C207",
+     "state": "not_reached"
+    },
+    {
+     "item": "C208",
+     "state": "not_reached"
+    },
+    {
+     "item": "C209",
+     "state": "not_reached"
+    },
+    {
+     "item": "C210",
+     "state": "not_reached"
+    },
+    {
+     "item": "C211",
+     "state": "not_reached"
+    },
+    {
+     "item": "C212",
+     "state": "not_reached"
+    },
+    {
+     "item": "C213",
+     "state": "not_reached"
+    },
+    {
+     "item": "C214",
+     "state": "not_reached"
+    },
+    {
+     "item": "C215",
+     "state": "not_reached"
+    },
+    {
+     "item": "C216",
+     "state": "not_reached"
+    },
+    {
+     "item": "C217",
+     "state": "not_reached"
+    },
+    {
+     "item": "C218",
+     "state": "not_reached"
+    },
+    {
+     "item": "C219",
+     "state": "not_reached"
+    },
+    {
+     "item": "C220",
+     "state": "not_reached"
+    },
+    {
+     "item": "C221",
+     "state": "not_reached"
+    },
+    {
+     "item": "C222",
+     "state": "not_reached"
+    },
+    {
+     "item": "C223",
+     "state": "not_reached"
+    },
+    {
+     "item": "C224",
+     "state": "not_reached"
+    },
+    {
+     "item": "C225",
+     "state": "not_reached"
+    },
+    {
+     "item": "C226",
+     "state": "not_reached"
+    },
+    {
+     "item": "C227",
+     "state": "not_reached"
+    },
+    {
+     "item": "C228",
+     "state": "not_reached"
+    },
+    {
+     "item": "C229",
+     "state": "not_reached"
+    },
+    {
+     "item": "C230",
+     "state": "not_reached"
+    },
+    {
+     "item": "C231",
+     "state": "not_reached"
+    },
+    {
+     "item": "C232",
+     "state": "not_reached"
+    },
+    {
+     "item": "C233",
+     "state": "not_reached"
+    },
+    {
+     "item": "C234",
+     "state": "not_reached"
+    },
+    {
+     "item": "C235",
+     "state": "not_reached"
+    },
+    {
+     "item": "C236",
+     "state": "not_reached"
+    },
+    {
+     "item": "C237",
+     "state": "not_reached"
+    },
+    {
+     "item": "C238",
+     "state": "not_reached"
+    },
+    {
+     "item": "C239",
+     "state": "not_reached"
+    },
+    {
+     "item": "C240",
+     "state": "not_reached"
+    },
+    {
+     "item": "C241",
+     "state": "not_reached"
+    },
+    {
+     "item": "C242",
+     "state": "not_reached"
+    },
+    {
+     "item": "C243",
+     "state": "not_reached"
+    },
+    {
+     "item": "C244",
+     "state": "not_reached"
+    },
+    {
+     "item": "C245",
+     "state": "not_reached"
+    },
+    {
+     "item": "C246",
+     "state": "not_reached"
+    },
+    {
+     "item": "C247",
+     "state": "not_reached"
+    },
+    {
+     "item": "C248",
+     "state": "not_reached"
+    },
+    {
+     "item": "C249",
+     "state": "not_reached"
+    },
+    {
+     "item": "C250",
+     "state": "not_reached"
+    },
+    {
+     "item": "C251",
+     "state": "not_reached"
+    },
+    {
+     "item": "C252",
+     "state": "not_reached"
+    },
+    {
+     "item": "C253",
+     "state": "not_reached"
+    },
+    {
+     "item": "C254",
+     "state": "not_reached"
+    },
+    {
+     "item": "C255",
+     "state": "not_reached"
+    },
+    {
+     "item": "C256",
+     "state": "not_reached"
+    },
+    {
+     "item": "C257",
+     "state": "not_reached"
+    },
+    {
+     "item": "C258",
+     "state": "not_reached"
+    },
+    {
+     "item": "C259",
+     "state": "not_reached"
+    },
+    {
+     "item": "C260",
+     "state": "not_reached"
+    },
+    {
+     "item": "C261",
+     "state": "not_reached"
+    },
+    {
+     "item": "C262",
+     "state": "not_reached"
+    },
+    {
+     "item": "C263",
+     "state": "not_reached"
+    },
+    {
+     "item": "C264",
+     "state": "not_reached"
+    },
+    {
+     "item": "C265",
+     "state": "not_reached"
+    },
+    {
+     "item": "C266",
+     "state": "not_reached"
+    },
+    {
+     "item": "C267",
+     "state": "not_reached"
+    },
+    {
+     "item": "C268",
+     "state": "not_reached"
+    },
+    {
+     "item": "C269",
+     "state": "not_reached"
+    },
+    {
+     "item": "C270",
+     "state": "not_reached"
+    },
+    {
+     "item": "C271",
+     "state": "not_reached"
+    },
+    {
+     "item": "C272",
+     "state": "not_reached"
+    },
+    {
+     "item": "C273",
+     "state": "not_reached"
+    },
+    {
+     "item": "C274",
+     "state": "not_reached"
+    },
+    {
+     "item": "C275",
+     "state": "not_reached"
+    },
+    {
+     "item": "C276",
+     "state": "not_reached"
+    },
+    {
+     "item": "C277",
+     "state": "not_reached"
+    },
+    {
+     "item": "C278",
+     "state": "not_reached"
+    },
+    {
+     "item": "C279",
+     "state": "not_reached"
+    },
+    {
+     "item": "C280",
+     "state": "not_reached"
+    },
+    {
+     "item": "C281",
+     "state": "not_reached"
+    },
+    {
+     "item": "C282",
+     "state": "not_reached"
+    },
+    {
+     "item": "C283",
+     "state": "not_reached"
+    },
+    {
+     "item": "C284",
+     "state": "not_reached"
+    },
+    {
+     "item": "C285",
+     "state": "not_reached"
+    },
+    {
+     "item": "C286",
+     "state": "not_reached"
+    },
+    {
+     "item": "C287",
+     "state": "not_reached"
+    },
+    {
+     "item": "C288",
+     "state": "not_reached"
+    },
+    {
+     "item": "C289",
+     "state": "not_reached"
+    },
+    {
+     "item": "C290",
+     "state": "not_reached"
+    },
+    {
+     "item": "C291",
+     "state": "not_reached"
+    },
+    {
+     "item": "C292",
+     "state": "not_reached"
+    },
+    {
+     "item": "C293",
+     "state": "not_reached"
+    },
+    {
+     "item": "C294",
+     "state": "not_reached"
+    },
+    {
+     "item": "C295",
+     "state": "not_reached"
+    },
+    {
+     "item": "C296",
+     "state": "not_reached"
+    },
+    {
+     "item": "C297",
+     "state": "not_reached"
+    },
+    {
+     "item": "C298",
+     "state": "not_reached"
+    },
+    {
+     "item": "C299",
+     "state": "not_reached"
+    },
+    {
+     "item": "C300",
+     "state": "not_reached"
+    },
+    {
+     "item": "C301",
+     "state": "not_reached"
+    },
+    {
+     "item": "C302",
+     "state": "not_reached"
+    },
+    {
+     "item": "C303",
+     "state": "not_reached"
+    },
+    {
+     "item": "C304",
+     "state": "not_reached"
+    },
+    {
+     "item": "C305",
+     "state": "not_reached"
+    },
+    {
+     "item": "C306",
+     "state": "not_reached"
+    },
+    {
+     "item": "C307",
+     "state": "not_reached"
+    },
+    {
+     "item": "C308",
+     "state": "not_reached"
+    },
+    {
+     "item": "C309",
+     "state": "not_reached"
+    },
+    {
+     "item": "C310",
+     "state": "not_reached"
+    },
+    {
+     "item": "C311",
+     "state": "not_reached"
+    },
+    {
+     "item": "C312",
+     "state": "not_reached"
+    },
+    {
+     "item": "C313",
+     "state": "not_reached"
+    },
+    {
+     "item": "C314",
+     "state": "not_reached"
+    },
+    {
+     "item": "C315",
+     "state": "not_reached"
+    },
+    {
+     "item": "C316",
+     "state": "not_reached"
+    },
+    {
+     "item": "C317",
+     "state": "not_reached"
+    },
+    {
+     "item": "C318",
+     "state": "not_reached"
+    },
+    {
+     "item": "C319",
+     "state": "not_reached"
+    },
+    {
+     "item": "C320",
+     "state": "not_reached"
+    },
+    {
+     "item": "C321",
+     "state": "not_reached"
+    },
+    {
+     "item": "C322",
+     "state": "not_reached"
+    },
+    {
+     "item": "C323",
+     "state": "not_reached"
+    },
+    {
+     "item": "C324",
+     "state": "not_reached"
+    },
+    {
+     "item": "C325",
+     "state": "not_reached"
+    },
+    {
+     "item": "C326",
+     "state": "not_reached"
+    },
+    {
+     "item": "C327",
+     "state": "not_reached"
+    },
+    {
+     "item": "C328",
+     "state": "not_reached"
+    },
+    {
+     "item": "C329",
+     "state": "not_reached"
+    },
+    {
+     "item": "C330",
+     "state": "not_reached"
+    },
+    {
+     "item": "C331",
+     "state": "not_reached"
+    },
+    {
+     "item": "C332",
+     "state": "not_reached"
+    },
+    {
+     "item": "C333",
+     "state": "not_reached"
+    },
+    {
+     "item": "C334",
+     "state": "not_reached"
+    },
+    {
+     "item": "C335",
+     "state": "not_reached"
+    },
+    {
+     "item": "C336",
+     "state": "not_reached"
+    },
+    {
+     "item": "C337",
+     "state": "not_reached"
+    },
+    {
+     "item": "C338",
+     "state": "not_reached"
+    },
+    {
+     "item": "C339",
+     "state": "not_reached"
+    },
+    {
+     "item": "C340",
+     "state": "not_reached"
+    },
+    {
+     "item": "C341",
+     "state": "not_reached"
+    },
+    {
+     "item": "C342",
+     "state": "not_reached"
+    },
+    {
+     "item": "C343",
+     "state": "not_reached"
+    },
+    {
+     "item": "C344",
+     "state": "not_reached"
+    },
+    {
+     "item": "C345",
+     "state": "not_reached"
+    },
+    {
+     "item": "C346",
+     "state": "not_reached"
+    },
+    {
+     "item": "C347",
+     "state": "not_reached"
+    },
+    {
+     "item": "C348",
+     "state": "not_reached"
+    },
+    {
+     "item": "C349",
+     "state": "not_reached"
+    },
+    {
+     "item": "C350",
+     "state": "not_reached"
+    },
+    {
+     "item": "C351",
+     "state": "not_reached"
+    },
+    {
+     "item": "C352",
+     "state": "not_reached"
+    },
+    {
+     "item": "C355",
+     "state": "not_reached"
+    },
+    {
+     "item": "C356",
+     "state": "not_reached"
+    },
+    {
+     "item": "C357",
+     "state": "not_reached"
+    },
+    {
+     "item": "C358",
+     "state": "not_reached"
+    },
+    {
+     "item": "C359",
+     "state": "not_reached"
+    },
+    {
+     "item": "C360",
+     "state": "not_reached"
+    },
+    {
+     "item": "C363",
+     "state": "not_reached"
+    },
+    {
+     "item": "C364",
+     "state": "not_reached"
+    },
+    {
+     "item": "C365",
+     "state": "not_reached"
+    },
+    {
+     "item": "C366",
+     "state": "not_reached"
+    },
+    {
+     "item": "C367",
+     "state": "not_reached"
+    },
+    {
+     "item": "C368",
+     "state": "not_reached"
+    },
+    {
+     "item": "C369",
+     "state": "not_reached"
+    },
+    {
+     "item": "C374",
+     "state": "not_reached"
+    },
+    {
+     "item": "C375",
+     "state": "not_reached"
+    },
+    {
+     "item": "C376",
+     "state": "not_reached"
+    },
+    {
+     "item": "C377",
+     "state": "not_reached"
+    },
+    {
+     "item": "C378",
+     "state": "not_reached"
+    },
+    {
+     "item": "C379",
+     "state": "not_reached"
+    },
+    {
+     "item": "C380",
+     "state": "not_reached"
+    },
+    {
+     "item": "C386",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "LEDGER.tsv rows all 4199 units: 3388 true, 262 false, 282 no-claim, 267 unverifiable. 37 of the unverifiable have no anchor to run (history, GitHub or Home Assistant facts) and are not_reached; the rest are disputed readings whose anchors ran (DISPUTED.tsv). D5-s8-03, -04, -05 still reproduce."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D5.M3",
+   "what": "346 check labels were not printed as ok by any run here: branches the run did not take, or a tree without its git history."
+  },
+  {
+   "step": "D5.M4",
+   "what": "37 units rest on history, GitHub or Home Assistant facts this seat may not or cannot read; issue numbers were not resolved."
+  },
+  {
+   "step": "D5.M4",
+   "what": "A true row proves one to three anchors a unit, proposed by a reader and executed by ledger_m4.py, not every sentence of a long unit. Each unit was read once."
+  },
+  {
+   "step": "D5.M4",
+   "what": "C3 (restatement) and C4 (history share) were judged by one reading with no executed criterion; the flags are in STYLE.tsv and give no finding."
+  }
+ ],
+ "findings": [
+  {
+   "step": "D5.M4",
+   "title": "delivery_status.py --check --require-rows exits 0 EMPTY when git log cannot read the window",
+   "severity": "low",
+   "claim": "With an unresolvable --head, an unresolvable --since tag or no repository, tests/delivery_status.py --check --require-rows prints EMPTY and exits 0 in 3 of 3 cells, although its own comment says a ledger that could not be built must not read as one with nothing in it.",
+   "mechanism": "gather() runs `git log` through subprocess.run without check and reads only stdout, so exit 128 gives no commits, no merges and verdict EMPTY; main() reaches its UNREADABLE branch only on an exception. tools/release/stamp.py runs this script with --require-rows as its disposition gate.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/delivery_gate.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/delivery_gate.py",
+    "value": 3,
+    "unit": "cells",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 2.04,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/delivery_status.py:gather",
+   "perturbation": {
+    "change": "`git log` with a non-zero exit raises (check=True semantics), patched in memory (--perturb)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "unreadable windows (bad head, bad since tag, no repository) for which --check --require-rows exits 0",
+   "phenomenon_property": "a git read that failed must give UNREADABLE and a non-zero exit, never the verdict of an empty window",
+   "seam_rule": "grep -nE 'subprocess\\.run\\(' -A4 tests/delivery_status.py | grep -n stdout",
+   "null_control": {
+    "command": "same harness, readable repository with one merge without a row",
+    "value": 1,
+    "note": "exits 1, so the gate does refuse when it can read"
+   },
+   "stop_rule_class": "bug",
+   "class_guess": "N-silent-zero",
+   "files": [
+    "tests/delivery_status.py"
+   ],
+   "proposed_fix_scope": "Check the exit status of the `git log` and `git describe` reads in gather(); the existing UNREADABLE branch then answers exit 2.",
+   "id": "D5-s8-01",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "cycle_lane.py's real_yields floor counts 0 multi-start starts; the documented floor would be red",
+   "severity": "low",
+   "claim": "tests/cycle_lane.py counts 0 of 34 descent starts on winter/1z/space, so the lane passes with 8 real pauses against floor 6; counted as its docstring says, the floor is 13 and the lane would fail.",
+   "mechanism": "instrument() counts a start only when the caller of _lbfgsb_run is named _multi_start_minimize. Starts are run by _Descents.run, so the count is always 0 and the floor is restarts minus multi-starts. Production pauses once per restart and not once per start, so the docstring describes a floor neither side meets.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/cycle_starts.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/cycle_starts.py",
+    "value": 0,
+    "unit": "starts counted",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact in counted starts; real starts may move with the BLAS build",
+    "load1": 11.1,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.optimizer:_Descents.run",
+   "perturbation": {
+    "change": "_Descents.run carries the co_name the counter asks for, in memory (--perturb); the cycle floor goes 6 to 13",
+    "expected_direction": "up",
+    "observed_value": 34
+   },
+   "metric_definition": "descent starts tests/cycle_lane.py:instrument counts in one winter/1z/space measurement; real starts beside it",
+   "phenomenon_property": "a counter keyed on a caller name must still see a non-zero count where production runs the counted event, and the documented floor must be the enforced one",
+   "seam_rule": "grep -nE 'f_code\\.co_name|co_filename' tests/cycle_lane.py",
+   "stop_rule_class": "bug",
+   "class_guess": "N-structure-blind",
+   "files": [
+    "tests/cycle_lane.py"
+   ],
+   "proposed_fix_scope": "Either count starts at _Descents.run and settle the floor against the pauses production makes, or drop the start term from the code and the docstring.",
+   "id": "D5-s8-02",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/card.mjs: 53 of 1104 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "53 of 1104 comment units of tests/card.mjs state something the baseline's code contradicts, e.g. line 53: \"the link census at the end of this file records through it\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles D5-s8-05, which names other units or paths.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/card.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 53,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/card.mjs:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/card.mjs's units are cut in memory (--perturb tests/card.mjs)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/card.mjs#'",
+   "reproduction_steps": [
+    "tests/card.mjs:53 \"the link census at the end of this file records through it\": 'the link census at the end of this file records through it': the census block closes at tests/card.mjs:15759 and some 5000 lines of other checks follow it.",
+    "tests/card.mjs:460 \"the link census at the end of the file wraps each member of the graph with a recorder\": 'the link census at the end of the file wraps each member of the graph with a recorder': the census ends at tests/card.mjs:15759 of 21057 and wraps nothing there; it sets navHook.record for members instrumented at lines 93-139.",
+    "tests/card.mjs:1333 \"a click anywhere in the panel reaches the card handler and collapses the dialog\": 'a click anywhere in the panel reaches the card handler and collapses the dialog': the card handler only calls dialog.open(), which returns when already expanded (card.js:23451, 16626); only a backdrop or close-button click closes it.",
+    "tests/card.mjs:1770 \"The gap between the price axis and the left-hand value axes (price excluded from solar, all drawn on `side: \"left\"`) share a fixed gap\": 'The gap between the price axis and the left-hand value axes (price excluded from solar, all drawn on `side: \"left\"`) share a fixed gap': there is one value axis per panel, stacked, and solar has no axis or title (card.js:6616-6631).",
+    "tests/card.mjs:1790 \"with solar hidden this stops testing the two-axis case\": '`_hidden` is persisted ... with solar hidden this stops testing the two-axis case': the field is Legend.hidden (card.js:13832) and solar has no axis since the three-panel split.",
+    "tests/card.mjs:1868 \"its ceiling is one the dialog's 1700 px width cap can actually reach\": 'its ceiling is one the dialog's 1700 px width cap can actually reach': 1700 x 0.0105 = 17.85 px, below DIALOG_FONT_PX_MAX 18 (card.js:7043-7045); the check allows 0.2 short.",
+    "tests/card.mjs:2062 \"the authored 92-unit left margin\": 'the authored 92-unit left margin': MARGIN.left is 52 (card.js:6618).",
+    "tests/card.mjs:2203 \"Every setting the panel shows is changed, so every one it may send is sent\": 'Every setting the panel shows is changed, so every one it may send is sent': only day start, first window start, comfort and DHW minimum change; the day end and quiet settings are untouched and not sent (lines 2204-2208).",
+    "tests/card.mjs:2649 \"never taps past x=651 on a 900-wide stub chart\": 'never taps past x=651 on a 900-wide stub chart': with MARGIN.left 52 the frozen fixture's hi-60000 maps to about x=672 (plotR 880); 651 matches the former 92-unit margin.",
+    "tests/card.mjs:2797 \"The forecast's `t` is local wall time with no offset, as the sensor publishes it\": 'The forecast's `t` is local wall time with no offset, as the sensor publishes it': the sensor publishes ts.isoformat() of a timezone-aware anchor, so real timestamps carry an offset (published_plan.py:115, plan_step.py:50-54).",
+    "tests/card.mjs:2958 \"sending [] would switch hot water off until midnight\": 'sending [] would switch hot water off until midnight': an override lasts MANUAL_PLAN_WINDOW_HOURS = 20 from when it is applied (const.py:1836, manual_plan.py), not until midnight.",
+    "tests/card.mjs:3524 \"there is no recorded history to scroll back into\": 'there is no recorded history to scroll back into': the card extends leftBound with a history source's historyLeft (card.js ViewWindow.apply), so the view can pan before the plan start.",
+    "tests/card.mjs:3646 \"or _scaleDialogFont skips the write\": 'or _scaleDialogFont skips the write': no such function exists; the method is ExpandedDialog.scaleFont, with resetFontMemo.",
+    "tests/card.mjs:4116 \"with a valve BOTH floor boxes hang off the mixing valve\": 'with a valve BOTH floor boxes hang off the mixing valve' and the slab-from-tank drawing is 'unmodelled': layout valve_upper_direct_slab feeds the lower zone from buffer_tank (topology.py:952-959).",
+    "tests/card.mjs:4788 \"the two slots the advisor rows below act on\": 'the two slots the advisor rows below act on': advTopo declares four slots (indoor, lower floor, buffer tank, outdoor).",
+    "tests/card.mjs:5016 \"An advisor that is off by default is offered, never read: tests/entities.py refuses a card read of one\": 'An advisor that is off by default is offered, never read: tests/entities.py refuses a card read of one': the card reads the off-by-default wood-burn and frequency advisor entities (card.js ADVISOR_OPT_IN.on), and entities.py scans only full ids and HEADLINE_SUFFIXES (entities.py:15346-15361), so it does not refuse a suffix read",
+    "tests/card.mjs:5480 \"only a key -- never a free-form graph -- is ever saved\": 'only a key -- never a free-form graph -- is ever saved': the editor saves the layout key and the box positions (card.js LayoutEditor.save).",
+    "tests/card.mjs:5578 \"from `_layoutBoxes`\": 'from `_layoutBoxes`': no such member exists; boxes come from layoutEditor.boxes.",
+    "tests/card.mjs:5691 \"Only the key travels\": 'Only the key travels': the save call also sends positions, which the check below requires.",
+    "tests/card.mjs:5942 \"the layout editor has no keyboard route -- removing a pipe, drawing a pipe and moving a box are all pointer-only\": 'the layout editor has no keyboard route -- removing a pipe, drawing a pipe and moving a box are all pointer-only': onKeyDown does all three (card.js LayoutEditor).",
+    "tests/card.mjs:7872 \"no stroke lands anywhere on a card but its outline and its header rule\": 'no stroke lands anywhere on a card but its outline and its header rule': cards also draw the corner type badge disc and glyph (card.js:9107)",
+    "tests/card.mjs:8056 \"level only when its two boxes have equal heights AND equal tops\": 'The five orientations' and 'level only when its two boxes have equal heights AND equal tops': six cases are listed (card.mjs:8102-8111) and flatCard levels by equal centres, yB = 100 + a.h/2 - b.h/2 (8085)",
+    "tests/card.mjs:8236 \"the margin is 14 units on both sides\": 'against contour walls at x and x+w' and 'the margin is 14 units on both sides': the card border is the rect at x..x+colW and text is inset SETUP_PAD=16, so the margin is 16 (card.js:7071,9121,9125)",
+    "tests/card.mjs:8461 \"only the LABEL is ever ellipsized\": 'only the LABEL is ever ellipsized': the label wraps and the VALUE is ellipsized when no spelling fits (card.js:7338-7340)",
+    "tests/card.mjs:8483 \"Every spelling of the fallback the card can actually produce\": 'in both languages' / 'Every spelling of the fallback the card can actually produce': STRINGS has en, sv, de, fi, nb and da, each with its own setup.source_weather",
+    "tests/card.mjs:8536 \"the longest fallback the card can write\": 'the longest fallback the card can write': the German 'Wettervorhersage' spelling measures wider (177 vs 170 units by setupTextW) than 'weather forecast'",
+    "tests/card.mjs:8856 \"past the cap alphabetically\": 'past the cap alphabetically': the searched 'sensor.example' sorts before the 400 'sensor.zz_probe_*' ids, so it is inside the first 200",
+    "tests/card.mjs:8979 \"Focus goes back to the row only when the keyboard sent it there\": 'Focus goes back to the row only when the keyboard sent it there': the Escape handler calls restoreFocus(key) unconditionally, also for a mouse-opened picker (card.js onEscape); only Cancel checks viaKeyboard",
+    "tests/card.mjs:9738 \"The id is scoped to the legend COPY (card-/dlg-)\": 'The id is scoped to the legend COPY (card-/dlg-)': the only legend rendered passes \"dlg-\" (card.js:23054); there is no card- copy",
+    "tests/card.mjs:9764 \"The legend chip carries the explanation\": 'The legend chip carries the explanation': the band's explanation is a separate p.legend-note under the chips, not in the chip or its title (card.js:13957-13978)",
+    "tests/card.mjs:9788 \"the explanatory sentence that follows legitimately contains them again\": 'the explanatory sentence that follows legitimately contains them again': a title with extras is legend.multi_trace_title, ending 'Hover the chart to read each trace.', with no band note",
+    "tests/card.mjs:9884 \"This branch draws one chip per named trace\": 'This branch draws one chip per named trace': the card draws one chip per series and names the extras in its title (card.js:13955-13970)",
+    "tests/card.mjs:9935 \"both dictionaries carry the new keys, or the band is explained to half the users only\": 'both dictionaries carry the new keys, or the band is explained to half the users only': STRINGS has six languages (en, sv, de, fi, nb, da)",
+    "tests/card.mjs:10277 \"`_onWhatIfInput` writes one number into the memoised draft and schedules `_runWhatIf`\": \"`_onWhatIfInput` writes one number into the memoised draft and schedules `_runWhatIf`\" validating the \"20:00-24:00\" seed: neither method exists (they are onInput and run(), card.js:18476-18501), and rows are now seeded through endOfDayAsMidnight (card.js:7706-7707), so the draft no longer holds 24:00.",
+    "tests/card.mjs:11764 \"that is the live bug: set_away is called and the signature ignores the switch\": The comment says \"that is the live bug: set_away is called and the signature ignores the switch\": the card's _signature includes plan.awaySignature() (card.js:22895), which hashes the away switch state (card.js:11146-11154).",
+    "tests/card.mjs:13394 \"env_drift.py runs `inherited_claims_error` against the CARD claim file gated on this same predicate\": \"env_drift.py runs `inherited_claims_error` against the CARD claim file gated on this same predicate\" (the union): env_drift gates the card file on moves_card_claimable only (env_drift.py:2464, 2525-2527).",
+    "tests/card.mjs:13989 \"slot/action bands at 35%\": \"slot/action bands at 35%\": the step-bar slot series are 0.35 (card.js:13329) but the actioned band is drawn at fill-opacity=\"0.3\" (card.js:12933).",
+    "tests/card.mjs:14158 \"in every shipped language\": \"in every shipped language\": the test maps only [\"en\", \"sv\", \"de\"] (tests/card.mjs:14165) while STRINGS also ships fi, nb and da.",
+    "tests/card.mjs:14269 \"the lower floor only once learned\": \"the lower floor only once learned\": the row is also drawn when unlearned if learner_progress has a lower phase (`lf.learned || lower`, card.js:15725).",
+    "tests/card.mjs:14411 \"has words in both languages\": \"has words in both languages\": the card ships six STRINGS tables and the loop below checks each (tests/card.mjs:14429).",
+    "tests/card.mjs:14425 \"read from both tables directly\": \"read from both tables directly\": the loop is over Object.keys(strings), six tables (tests/card.mjs:14429).",
+    "tests/card.mjs:14551 \"in both languages\": \"in both languages\": the hover loop runs NO_DATA for en, sv, de, fi, nb and da (tests/card.mjs:14572-14578).",
+    "tests/card.mjs:14677 \"has words in both languages\": \"has words in both languages\": the loop covers every STRINGS language, six of them (tests/card.mjs:14681).",
+    "tests/card.mjs:14687 \"heat metered, estimated inputs, the COP sensor, and a watched COP\": \"heat metered, estimated inputs, the COP sensor, and a watched COP\": the row set has no watched-COP row; its last row is `unwatched: { watched_buckets: 0, cop_refusal: \"duty_floor\" }` (tests/card.mjs:14702).",
+    "tests/card.mjs:14788 \"never fetchWithAuth/blob:\": \"never fetchWithAuth/blob:\": downloadDiagnostics calls hass.fetchWithAuth(endpoint) before signing (card.js downloadDiagnostics) and the check asserts fetched[0] is that endpoint (tests/card.mjs:14804).",
+    "tests/card.mjs:15077 \"whose two branches no other scenario renders\": \"whose two branches no other scenario renders\": the R9-UX-9 scenarios render the feedback row through fbStates and press dismiss_feedback (tests/card.mjs:5398-5416).",
+    "tests/card.mjs:16014 \"Every new string in every card language\": \"Every new string in every card language\": only en, sv and de are compared (tests/card.mjs:16017); fi, nb and da are not.",
+    "tests/card.mjs:18100 \"the geometry reads the plant and the template only\": 'the geometry reads the plant and the template only': processGeometry and processLabelBoxes also read the current language's strings (processModeWidth(), L(\"process.to_taps\"), L(k)), card.js:19793,20015,20124,20148.",
+    "tests/card.mjs:18113 \"3-way mixing_valve and slab_shunt match processPlace port triangles and labels\": '3-way mixing_valve and slab_shunt match processPlace port triangles and labels': only mixing_valve on a single_tank_valve cell is checked here (card.mjs:18138-18145); slab_shunt is not.",
+    "tests/card.mjs:18211 \"11 ramp samples per theme against --hpo-surface\": '11 ramp samples per theme against --hpo-surface': surf is computed from toks[\"--hpo-plot\"] (card.mjs:18220).",
+    "tests/card.mjs:18780 \"over the cells, each run state and the alerts\": 'over the cells, each run state and the alerts': the loop draws only PV_RUN.none, stopped and metered (not power, vvcOff, vvcOn) and sets no alert entity, though the view has alerts (card.js:20269-20275).",
+    "tests/card.mjs:19311 \"keeps both 11px lines\": 'keeps both 11px lines': .setup-chip-label and .setup-chip-page are var(--hpo-text-xs, 12px) and --hpo-text-xs is 12px (card.js:10134-10141, 9213).",
+    "tests/card.mjs:20931 \"Every button of the panel stops its press and reads the open fields before it acts\": 'Every button of the panel stops its press and reads the open fields before it acts': onReset only stops and discards the draft without reading fields (card.js:18603), and only four buttons are tested."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/card.mjs"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-03",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/config_flow_steps.py: 47 of 571 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "47 of 571 comment units of tests/config_flow_steps.py state something the baseline's code contradicts, e.g. line 1: \"It breaks the duplicate guard, the token probe\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/config_flow_steps.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 47,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/config_flow_steps.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/config_flow_steps.py's units are cut in memory (--perturb tests/config_flow_steps.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/config_flow_steps.py#'",
+   "reproduction_steps": [
+    "tests/config_flow_steps.py:1 \"It breaks the duplicate guard, the token probe\": \"It breaks the duplicate guard, the token probe, ... grammar\" lists five mutations but self_check runs six (the nest no-op too, config_flow_steps.py:6641, \"all six mutations\"); \"29-page OPTIONS flow\" is 31 pages and the walk \"user -> user_sensors\" skips the price_tibber page config_flow.py async_step_user opens.",
+    "tests/config_flow_steps.py:164 \"at the defaults the forms themselves pre-fill\": \"at the defaults the forms themselves pre-fill\" is contradicted: DHW_SCREEN_ANSWERS gives set-point 52.0 (config_flow_steps.py:212) where DEFAULT_DHW_SETPOINT is 55.0, and ZONES_ANSWERS 4.0/3.0/0.1 differ from defaults 3.0/8.0/0.5.",
+    "tests/config_flow_steps.py:253 \"Valid answers for the 29 options pages\": \"Valid answers for the 29 options pages\" and \"One dict per page\": the registry holds 31 pages (_OPTION_PAGES) and several, such as rooms, have no dict here.",
+    "tests/config_flow_steps.py:274 \"three lines above\": \"the module import of grid_fee sitting three lines above the .dhw_schedule one\": grid_fee is imported at config_flow.py:358, some forty lines above from .dhw_schedule at config_flow.py:400.",
+    "tests/config_flow_steps.py:636 \"the 25 options-flow steps. Each row is one of HeatPumpOptimizerOptionsFlow's step methods\": \"the 25 options-flow steps. Each row is one of HeatPumpOptimizerOptionsFlow's step methods\": the class has no async_step_advanced for the opt_advanced row, and it has far more than 25 step methods (rooms, factory_reset, the menu_* steps).",
+    "tests/config_flow_steps.py:706 \"Second-screen submit opened the continue-or-finish menu\": \"Second-screen submit opened the continue-or-finish menu\": since the price page split, the menu opens on the third screen's submit (user, then price_tibber/price_sensor, then user_sensors).",
+    "tests/config_flow_steps.py:732 \"user: the credential screen. Token verdicts through the real validate\": \"user: the credential screen. Token verdicts through the real validate\": the user page takes no token (name, price source, weather only); the verdicts are shown by price_tibber.",
+    "tests/config_flow_steps.py:1260 \"finish-setup-now after the second screen\": \"finish-setup-now after the second screen\": the menu now follows the third screen (user, price page, user_sensors).",
+    "tests/config_flow_steps.py:1723 \"Every page is submitted through the handler that really runs\": \"Every page is submitted through the handler that really runs\": the registry page setup_check has no async_step_setup_check call anywhere in this driver, so it is never submitted.",
+    "tests/config_flow_steps.py:1806 \"Both seams -- the user step and the options entities page -- now read the entity\": \"Both seams -- the user step and the options entities page -- now read the entity\": async_step_user only dispatches; the read is in async_step_price_sensor (config_flow.py price_entity_error).",
+    "tests/config_flow_steps.py:2283 \"six top pages\": \"six top pages\": options_walk shows and submits ten pages (setup_overview, comfort, hot_water, hot_water_tank, hot_water_pumps, building, tuning, grid, grid_fees, away).",
+    "tests/config_flow_steps.py:2429 \"grid: the fee and tariff page\": \"grid: the fee and tariff page\": the fees are a separate page, grid_fees (config_flow.py _F(\"grid_fees\", CONF_GRID_FEE_MODE ...)), submitted separately below.",
+    "tests/config_flow_steps.py:2439 \"(_omit_unstored_defaults)\": \"(_omit_unstored_defaults)\": the window row is _Computed, so it is not in _ABSENT_FALLBACKS and _omit_unstored_defaults keeps it; _omit_unstored_computed is what drops it.",
+    "tests/config_flow_steps.py:2473 \"Six pages in\": \"Six pages in\": by this point ten pages were submitted and the check requires nine saves (updated == 9).",
+    "tests/config_flow_steps.py:2663 \"The seven advanced pages\": \"The seven advanced pages\": the function drives eight pages (entities, building, thermal_model, thermal_model_zones, building_preset, solar_pv, learning, heat_curve), and no \"advanced\" menu exists.",
+    "tests/config_flow_steps.py:3691 \"is dead code (#542)\": \"the arm on learning is dead code (#542)\": there is no per-page arm on learning any more; one _field_marker serves every page and learning has no _STORED row.",
+    "tests/config_flow_steps.py:3736 \"every other check in this file drives the empty one\": \"every other check in this file drives the empty one\": entity_clear_survives_the_flow_manager seeds stored values and renders the stored arm (config_flow_steps.py:3873).",
+    "tests/config_flow_steps.py:3804 \"the one post a browser never sends is the only one ever tested\": \"every other check in this file skips\" the submit path and \"the one post a browser never sends is the only one ever tested\": other checks now pass posts through data_schema (config_flow_steps.py:5302, 7657, 7763).",
+    "tests/config_flow_steps.py:3943 \"the path every other check takes: no schema call at all\": \"the path every other check takes: no schema call at all\": other checks do call data_schema on the post before the step (config_flow_steps.py:5302, 7657, 7763).",
+    "tests/config_flow_steps.py:4236 \"Every per-page validation error\": \"Every per-page validation error\": the function probes only comfort, hot_water, thermal_model and the grid pages; flow_target_needs_two_zone and other building errors are not in it.",
+    "tests/config_flow_steps.py:4239 \"the comfort band, one rule at a time\": \"the comfort band, one rule at a time\": only one rule, min_above_target, is probed here.",
+    "tests/config_flow_steps.py:4432 \"it is not written at all (_omit_unstored_defaults)\": \"it is not written at all (_omit_unstored_defaults)\": the window row is _Computed, excluded from _ABSENT_FALLBACKS, so _omit_unstored_defaults keeps it; _omit_unstored_computed drops it.",
+    "tests/config_flow_steps.py:4465 \"empty-group guard\": \"One branch here is NOT covered: _page_schema's empty-group guard\": _page_schema has no empty-group guard in this tree; it was removed.",
+    "tests/config_flow_steps.py:4477 \"reads as undefaulted there\": \"schema_default reads marker.default; a suggested value ... reads as undefaulted there\": schema_default falls back to description[\"suggested_value\"] (config_flow_steps.py:5450 onwards).",
+    "tests/config_flow_steps.py:5407 \"two arms differ only in whether a default is attached\": \"two arms differ only in whether a default is attached\" and \"Every walk above starts from an entry with no options\": the stored arm attaches a suggested_value, never a default (config_flow.py:968), and walks above seed options (tests/config_flow_steps.py:5395).",
+    "tests/config_flow_steps.py:5476 \"Every page re-rendered over stored values\": \"Every page re-rendered over stored values\": the loop iterates only the six pages of SEEDED_ENTITIES (tests/config_flow_steps.py:5482).",
+    "tests/config_flow_steps.py:5641 \"Every list below is DERIVED\": \"Every list below is DERIVED\": WIDE_PAGES below is a hand-written page list (tests/config_flow_steps.py:6050).",
+    "tests/config_flow_steps.py:5658 \"without it eight of the building page's fields never render\": \"without it eight of the building page's fields never render\": the wood toggle alone reveals 14 fields and the hybrid toggle 7, more with the room-source kinds.",
+    "tests/config_flow_steps.py:5774 \"the two checks after the loop hold it to being transient\": \"the two checks after the loop hold it to being transient\": the transient checks run before the page loop (tests/config_flow_steps.py:5813-5831; loop at 5836).",
+    "tests/config_flow_steps.py:6966 \"three surfaces, one secret\": \"three surfaces, one secret\": only two surfaces render the token; the check asserts the options page omits it (tests/config_flow_steps.py:6996).",
+    "tests/config_flow_steps.py:7127 \"diagnostics.py echoes the stored entry verbatim\": \"diagnostics.py echoes the stored entry verbatim\": it redacts the token, name, location and away entities (diagnostics.py:116, 180).",
+    "tests/config_flow_steps.py:7620 \"Submit every options page untouched\": \"Submit every options page untouched\": setup_overview is skipped (tests/config_flow_steps.py:7631).",
+    "tests/config_flow_steps.py:8546 \"With the switch off the wizard is the merge base's, page for page: nothing new renders\": \"With the switch off the wizard is the merge base's, page for page: nothing new renders\": the quick-setup path opens device_prefill whatever the switch says (config_flow.py:3083-3085).",
+    "tests/config_flow_steps.py:8559 \"A hass holding the G7b fixture device, its states, and one entry\": \"A hass holding the G7b fixture device, its states, and one entry\": an entry is added only when options is given, and the default call holds none (tests/config_flow_steps.py:8574, 9008).",
+    "tests/config_flow_steps.py:8714 \"The fix is a page on the options top menu\": \"The fix is a page on the options top menu\": quick_setup is listed under System overview & setup (config_flow.py:1508) and the test asserts it is not on the top menu.",
+    "tests/config_flow_steps.py:8817 \"an untouched submit re-derives the entry\": \"an untouched submit re-derives the entry\": reanswer returns None before derive is ever called (quick_setup.py:270-272), so nothing is re-derived.",
+    "tests/config_flow_steps.py:8963 \"its own page on the first menu\": \"its own page on the first menu\": modbus_prefill is registered under menu_overview_setup, a submenu, not the first (init) menu (config_flow.py:1509).",
+    "tests/config_flow_steps.py:9067 \"its navigation being always finish_setup\": \"its navigation being always finish_setup\": after the device page the wizard goes to quick_setup when _quick_path is set, else finish_setup (config_flow.py _after_device_page).",
+    "tests/config_flow_steps.py:9113 \"an unchanged submit stores nothing of the pre-fill\": \"an unchanged submit stores nothing of the pre-fill\": only values equal to a default are dropped, so the suggested entity ids and the 50.0 set-point (default 55.0) would be stored; the check below submits an empty post, not an unchanged one.",
+    "tests/config_flow_steps.py:9571 \"The preview renders six suggested fields plus the after-save choice\": \"The preview renders six suggested fields plus the after-save choice\": the wizard preview is _prefill_fields without _options_schema and this file checks it has no after-save choice (config_flow_steps.py:9080).",
+    "tests/config_flow_steps.py:9804 \"the options twin, which ships the nine texts\": \"the options twin, which ships the nine texts\": the walk covers the universe of hot_water, plant and _NAMED fields, which is 16 fields.",
+    "tests/config_flow_steps.py:9901 \"finishing quick setup lands on the menu that offers it again\": \"finishing quick setup lands on the menu that offers it again\": finish_setup drops the quick_setup entry once the building structure is answered (config_flow.py async_step_finish_setup).",
+    "tests/config_flow_steps.py:10096 \"every validating options page runs ``_page``'s one sequence\": \"every validating options page runs _page's one sequence\": async_step_modbus_prefill is an options page with its own validation (_prefill_errors) and never calls _page.",
+    "tests/config_flow_steps.py:10269 \"The page writes that default before ``_page`` lifts any section\": \"The page writes that default before _page lifts any section\": _page flattens first, calling _store_emptied(_flatten_section_input(user_input), ...), which writes the emptied default into the already lifted dict.",
+    "tests/config_flow_steps.py:10355 \"The data-only set is derived from the forms, never carried: a new options row\": \"The data-only set is derived from the forms, never carried: a new options row ... moves that key to options\": DATA_ONLY is a literal frozenset in entry_config.py:629; only the test derives a set to compare with it.",
+    "tests/config_flow_steps.py:10623 \"presets.grade passes the stored configuration as the answers\": \"presets.grade passes the stored configuration as the answers\": presets.py has no grade function; the callers are house_grade and setup_floors.",
+    "tests/config_flow_steps.py:11667 \"persists decline & clears offer placeholder\": \"persists decline & clears offer placeholder\": the options step only saves the declined flags; it clears no placeholder or offer issue (that is done in repairs.py)."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/config_flow_steps.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-04",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/closure.py: 26 of 380 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "26 of 380 comment units of tests/closure.py state something the baseline's code contradicts, e.g. line 2: \"[--out-dir DIR]\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles D5-s8-03, which names other units or paths.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/closure.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 27,
+    "unit": "units (1 of them already known: D5-s8-03)",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/closure.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/closure.py's units are cut in memory (--perturb tests/closure.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/closure.py#'",
+   "reproduction_steps": [
+    "tests/closure.py:2 \"[--out-dir DIR]\": \"records ... every compile/exec of a file\" is contradicted: the hook does `pass` for compile/exec (tests/closure.py:1466-1467); also \"lane-plan ... [--out-dir DIR]\" shows it optional but it is required=True (tests/closure.py:5694).",
+    "tests/closure.py:112 \"which strace on main will grow with dom_stub.mjs next run\": \"which strace on main will grow with dom_stub.mjs next run\" is stale: the committed card.mjs closure already lists tests/dom_stub.mjs (tests/closures.json).",
+    "tests/closure.py:184 \"Each has its own CI job, which is never scoped and runs on every pull request\": \"Each has its own CI job, which is never scoped and runs on every pull request\" is contradicted: coverage measures the closure.py select plan and is skipped on coverage_skip (.github/workflows/tests.yml:869-880), and coverage-ratchet skips when coverage is skipped.",
+    "tests/closure.py:228 \"which is never scoped\": \"--check and --self-test run in governance's instrument-self-tests, which is never scoped\" is contradicted: that step runs only if steps.scope.outputs.throwaway-git-helper is true and the job is conditional (.github/workflows/governance.yml).",
+    "tests/closure.py:302 \"the nightly's `case_select.py underscoped` read\": \"Only `case_select.plan` reads it\" and \"the nightly's `case_select.py underscoped` read\" are contradicted: tools/ci/nightly_gate.py:347 also reads tests/case_closures.json, and no workflow runs `underscoped`.",
+    "tests/closure.py:312 \"No gate script reads it\": \"No gate script reads it\" is contradicted: tests/entities.py reads the committed record (tests/closures.json lists it for entities.py; INERT_EXCEPT names it, tests/closure.py:1159).",
+    "tests/closure.py:437 \"nothing in this gate opens it\": \"nothing in this gate opens it\" is contradicted: tests/closures.json records .github/CODEOWNERS under inert_reads for tests/entities.py.",
+    "tests/closure.py:454 \"`recorded_table` is the one reader\": \"`recorded_table` is the one reader\" is contradicted: recorded_table_at reads the same files through git ls-tree/show (tests/closure.py:2080-2096) and tools/ci/shards.py uses it.",
+    "tests/closure.py:495 \"File `tests.yml` ALONE, not the whole directory\": \"File `tests.yml` ALONE, not the whole directory\" is contradicted: GATE_FILES also lists ci.yml, gate-sweep.yml and nightly.yml (tests/closure.py:509,512,521).",
+    "tests/closure.py:505 \"PR 0 lands it as an inert `workflow_dispatch` stub\": \"PR 0 lands it as an inert `workflow_dispatch` stub\" is stale: ci.yml is the live umbrella triggered on pull_request (.github/workflows/ci.yml:31).",
+    "tests/closure.py:572 \"preflight.sh is the exception\": \"preflight.sh is the exception\" to the tools/audit/ prefix and \"policy_lint.mjs\" under `.claude/workflows/` are stale: the excepted file is tools/pr/preflight.sh (tests/closure.py:600) and policy_lint.mjs is in tools/policy/ (:925).",
+    "tests/closure.py:793 \"a reader doc like the four above\": \"a reader doc like the four above\" is a wrong count: the block above lists five reader docs, dashboard-card, ecl110, heat-curve, how-it-works and setup (tests/closure.py:788-792).",
+    "tests/closure.py:802 \"the page's images are only stat()ed by that arm\": \"the page's images are only stat()ed by that arm ... so they stay under the docs/ prefix\" is contradicted: the page's PNGs are excepted from docs/ right below (tests/closure.py:814-823).",
+    "tests/closure.py:978 \"The `.json` artifact is under the `.claude/` prefix\": \"The `.json` artifact is under the `.claude/` prefix\" is contradicted: cfr_exclusions.json is dev/governance/config/cfr_exclusions.json (tests/closure.py:989).",
+    "tests/closure.py:1011 \"carry-201 commands this one\": \"carry-201 commands this one\" is stale: dev/programme/carries/ holds no carry-201.json (only carry-3529 and carry-3885).",
+    "tests/closure.py:1098 \"tests/harness_headers.py imports repo_root.py\": \"tests/harness_headers.py imports repo_root.py\" and \"_is_header_corpus (five)\" are contradicted: harness_headers reads it with read_text (tests/harness_headers.py:426-427) and the predicate requires six or four parts (tests/closure.py:1196,1201).",
+    "tests/closure.py:2199 \"The merge fast path (`tools/audit/merge_fastpath.py`) must know which INERT files such a script actually opened\": \"The merge fast path (`tools/audit/merge_fastpath.py`) must know which INERT files such a script actually opened\": merge_fastpath.py never reads inert_reads (its ask-step is retired; it only classifies files for merge_train.py).",
+    "tests/closure.py:2421 \"``_apply_house_heat_loss_scale``\": \"a test file defining its own `_apply_house_heat_loss_scale` is exactly as bad\": no production symbol has that name (the method is _apply_house_scale, thermal_learning.py:822, and methods are not top-level), so production_names never lists it.",
+    "tests/closure.py:2563 \"The merge fast path then believes a script reads a file that cannot change\": \"The merge fast path then believes a script reads a file that cannot change\": merge_fastpath.py does not read inert_reads at all.",
+    "tests/closure.py:2619 \"The INERT reads the merge fast path trusts\": \"The INERT reads the merge fast path trusts\": merge_fastpath.py does not read inert_reads.",
+    "tests/closure.py:2951 \"Quiet is true only where that check PASSED\": \"Quiet is true only where that check PASSED\" and \"any other failure (INERT READS, PHANTOM...) is not the bot's to repair\": a missing check.txt is also quiet (lines is None, closure.py:2959) and INERT READS is a failure this function repairs (2950).",
+    "tests/closure.py:2963 \"Past this line UNDER-SCOPED was printed\": \"Past this line UNDER-SCOPED was printed\": the guard above also lets an INERT READS UNDER-APPROXIMATED output with no UNDER-SCOPED through (tests/closure.py:2950).",
+    "tests/closure.py:4658 \"the arm that prevents the merge fast path from treating a read INERT file as unread\": \"the arm that prevents the merge fast path from treating a read INERT file as unread\": merge_fastpath.py does not read inert_reads.",
+    "tests/closure.py:5070 \"a stub planner that derives its roster the way the real one does: from the tree\": \"a stub planner that derives its roster the way the real one does: from the tree\": the stub prints a hard-coded tests/q1.py, q2.py, q3.py into scripts.txt (tests/closure.py:5141-5142).",
+    "tests/closure.py:5363 \"Two branches re-record the same script, both inside the band\": \"Two branches re-record the same script, both inside the band\": branch b records 450.0 against 200.0, outside the 2x band, and is pinned as outside-band (tests/closure.py:5368-5371).",
+    "tests/closure.py:5590 \"so the table is in its layout and check() reaches the phantom test rather than refusing the order\": \"so the table is in its layout and check() reaches the phantom test rather than refusing the order\": check() runs the phantom test (line 2584) before layout_errors (2704), so order could never stop it reaching it."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/closure.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-05",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/mutation_table.py: 21 of 246 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "21 of 246 comment units of tests/mutation_table.py state something the baseline's code contradicts, e.g. line 3948: \"a green one kills under any baseline\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/mutation_table.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 21,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/mutation_table.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/mutation_table.py's units are cut in memory (--perturb tests/mutation_table.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/mutation_table.py#'",
+   "reproduction_steps": [
+    "tests/mutation_table.py:3948 \"a green one kills under any baseline\": \"a green one kills under any baseline\" is contradicted: killed() returns run.rc != 0 and ..., and LazyBaselines.killed returns False for rc == 0 (tests/mutation_table.py:4150), so a green run never kills.",
+    "tests/mutation_table.py:3971 \"need the pair there\": \"--pin-killed and --drain both need the pair there [pull-request scope]\" is contradicted: main() refuses --drain unless --scope full (tests/mutation_table.py:4466), the scope that drops the pair.",
+    "tests/mutation_table.py:4035 \"it holds one script's wall-clock seconds in the 3-worker pool\": \"it holds one script's wall-clock seconds in the 3-worker pool\" is contradicted: write_pool_seconds stores every script's seconds, and the saved measurement comes from the --make-plan job run with --jobs 4 (.github/workflows/nightly.yml:305).",
+    "tests/mutation_table.py:4044 \"The pool cost is what the 3-worker lane actually pays\": \"The pool cost is what the 3-worker lane actually pays\" is contradicted: the measurement the cache saves is the --make-plan job's, run with --jobs 4 (.github/workflows/nightly.yml:305).",
+    "tests/mutation_table.py:4072 \"One script's seconds\": \"in the canonical layout closure.write_closures uses for the solo table\" and \"One script's seconds\" are stale: solo recordings are per-script files written by closure.write_recorded, and this payload holds all scripts.",
+    "tests/mutation_table.py:4252 \"a solo recording\": \"this lane bounds it by TIMEOUT_SCALE x a solo recording\" is contradicted: the bound is driver_timeout(args.timeout, seed_pool_seconds(recorded, prior pool)), the larger of solo and pool cost with a --timeout floor (tests/mutation_table.py:4823,4834).",
+    "tests/mutation_table.py:2 \"Every run also drives one comment-only edit through every driver in play\": \"The budget carries two caps\" and \"committed nowhere\": a third committed cap max_unpinned_sites exists (tests/mutation_table.py:927, tests/mutation_budgets.json:42); also \"Every run also drives one comment-only edit through every driver in play\" is untrue for lazy drivers under --scope changed, whose null control runs only after",
+    "tests/mutation_table.py:112 \"the three drivers that keep their own counter\": \"the three drivers that keep their own counter\": more than three recorded drivers count and print FAIL themselves (frontend.py:30, deployment_shape.py:107, edge.py:58, open_meteo.py:106, solar_alignment.py:48, typing_ruler.py:185, structure.py:5015).",
+    "tests/mutation_table.py:205 \"assistant.py:228,234,240\": \"ast.Assert (22 total, 19 dark ... assistant.py:228,234,240 ... replay_doc.py:442)\": the package now has 28 asserts, assistant.py asserts sit at lines 237,240,243,246,252 and replay_doc.py at 445.",
+    "tests/mutation_table.py:822 \"the completeness check refuses when the ledger disagrees with the inventory in either direction\": \"the completeness check refuses when the ledger disagrees with the inventory in either direction\": completeness_problems only refuses dispositions naming no site.",
+    "tests/mutation_table.py:839 \"`rglob` sorts the files\": \"rglob sorts the files\": rglob does not sort; the order comes from the sorted() wrapped around it (tests/mutation_table.py:847).",
+    "tests/mutation_table.py:1500 \"Three shapes\": \"Three shapes\": ledger_form_problems checks four, also refusing keys that are neither line keys nor FILE:SCOPE KIND DIGEST (tests/mutation_table.py:1515).",
+    "tests/mutation_table.py:1595 \"{anchor: {\"old\", \"run\", \"head\"}}\": \"{anchor: {\\\"old\\\", \\\"run\\\", \\\"head\\\"}}\": record_survivors also writes a \"since\" key (tests/mutation_table.py:1635) and rows may carry an owner.",
+    "tests/mutation_table.py:2308 \"Only files whose bytes change are written\": \"Only files whose bytes change are written\": the caps file is rewritten unconditionally (tests/mutation_table.py:2328), and any file under the row directory not wanted is unlinked, not only departed rows.",
+    "tests/mutation_table.py:2347 \"The fix for every one is `--normalize`\": \"The fix for every one is `--normalize`\": an anchor recorded in both maps survives --normalize, which rewrites each map separately and dedupes nothing across them.",
+    "tests/mutation_table.py:2464 \"Every way the ledger and the deterministic inventory disagree. Two directions\": \"Every way the ledger and the deterministic inventory disagree. Two directions\": only stale dispositions (and an empty inventory) are refused; a site with no disposition is not checked here.",
+    "tests/mutation_table.py:2485 \"This grader is a single standard-library file on purpose\": \"This grader is a single standard-library file on purpose\": it imports tests/closure.py, loads tools/audit/check_scopes.py and imports roster_lib.",
+    "tests/mutation_table.py:2632 \"(exit status, failed-check count, seconds, stdout, stderr)\": \"(exit status, failed-check count, seconds, stdout, stderr)\": the returned ScriptRun has a sixth field, timed_out.",
+    "tests/mutation_table.py:3042 \"or a count that does not add up either way\": \"or a count that does not add up either way\": reach_problems refuses only recorded < started; extra records are accepted.",
+    "tests/mutation_table.py:3079 \"`H` an executed line, `R` a source read, `F`\": \"`H` an executed line, `R` a source read, `F` ..., `U` ..., `C` a counted one\" as the records: the hook also writes an `S` record per process start, which collect() counts.",
+    "tests/mutation_table.py:3704 \"900 s sits between the two drivers over it (features.py, entities.py) and the next shared one by `recorded_seconds` (boost_drift_replay.py)\": \"900 s sits between the two drivers over it (features.py, entities.py) and the next shared one by `recorded_seconds` (boost_drift_replay.py)\": recordings now put features_plan.py (1891 s) and features_model.py (1331 s) over 900 s, and boost_drift_replay.py at 341 s."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/mutation_table.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-06",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/doc_claims.py: 14 of 277 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "14 of 277 comment units of tests/doc_claims.py state something the baseline's code contradicts, e.g. line 104: \"CONF_ECL110_*_TOPIC, \"\", str)\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles D5-s8-04, which names other units or paths.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/doc_claims.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 17,
+    "unit": "units (3 of them already known: D5-s8-04)",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/doc_claims.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/doc_claims.py's units are cut in memory (--perturb tests/doc_claims.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/doc_claims.py#'",
+   "reproduction_steps": [
+    "tests/doc_claims.py:104 \"CONF_ECL110_*_TOPIC, \"\", str)\": \"_F(\\\"heat_curve\\\", CONF_ECL110_*_TOPIC, \\\"\\\", str)\": the rows pass _Suggested(\"\", \"\") as default (config_flow.py:1880-1882), not \"\".",
+    "tests/doc_claims.py:135 \"{self._attr_translation_key}\": \"object_id = f\\\"<prefix>_{self._attr_translation_key}\\\"\": the base rule is f\"heat_pump_optimizer_{lead}{translation_key}\" with a local (entity.py:431).",
+    "tests/doc_claims.py:1079 \"The six DHW entities gated on has_hot_water() alone (no separate probe)\": \"The six DHW entities gated on has_hot_water() alone (no separate probe)\": the DHW Boost and Block DHW switches use the same mixin with no probe slot, so at least eight are (switch.py:225,247).",
+    "tests/doc_claims.py:1210 \"What the arms above cannot see. Each of them\": \"What the arms above cannot see. Each of them ... check_service_fields reads\": check_service_fields is defined and run below this comment (tests/doc_claims.py:2345).",
+    "tests/doc_claims.py:1319 \"This predicate is the one entities.py's #939 derived figures use\": \"This predicate is the one entities.py's #939 derived figures use\": entities.py's _arch_toplevel skips `if TYPE_CHECKING:` blocks (tests/entities.py:1242-1243); this one descends into every if.",
+    "tests/doc_claims.py:1355 \"the helper the F8.3 arm above uses\": \"the helper the F8.3 arm above uses\": registered_service_fields and the F8.3 arms are below (tests/doc_claims.py:2302).",
+    "tests/doc_claims.py:1552 \"planted in both documents that state it\": \"planted in both documents that state it\": four documents state an options-page count (README.md:885, architecture.md:124 too); only configuration.md and setup.md use the replaced phrase.",
+    "tests/doc_claims.py:1571 \"README.md is the one document stating the editable-page and named-field shapes\": \"README.md is the one document stating the editable-page and named-field shapes\": no shape reads an editable-page count; _PROSE_COUNT_SHAPES has none (tests/doc_claims.py:1249-1289).",
+    "tests/doc_claims.py:1605 \"through the next rule's key\": \"through the next rule's key\": the lookahead stops before the next key and does not include it (tests/doc_claims.py:1606).",
+    "tests/doc_claims.py:1914 \"Hold all three censuses\": \"Hold all three censuses\": it holds four (bare_entry_annotations, untyped_entry_params, untyped_coordinators, exception_raise_census).",
+    "tests/doc_claims.py:2186 \"the per-fold step a settled fold takes at a +10 K residual\": \"the per-fold step a settled fold takes at a +10 K residual\": the measured fold is observe(40.0, 40.0), a 0 K residual after settling at +10 K (tests/doc_claims.py:2202).",
+    "tests/doc_claims.py:3504 \"The scanned corpus above (README.md and DOCS) plus every top-level docs/*.html, which GitHub Pages serves\": \"The scanned corpus above (README.md and DOCS) plus every top-level docs/*.html, which GitHub Pages serves\": CORPUS also holds the blueprints (line 96), and pages.yml stages only docs/index.html of the top-level html.",
+    "tests/doc_claims.py:5264 \"needs the buffer probe (or a combi tank's hot-water probe)\": \"needs the buffer probe (or a combi tank's hot-water probe)\": with only a hot-water probe a combi store reads no lower probe (tank_memory.py:127-128,137), so hp_tank_temp is None; the buffer probe is needed.",
+    "tests/doc_claims.py:5871 \"`hours:<field>`\": \"`hours:<field>`\": hours recurses on the rest as a full reference (hours:age:<slot>); a bare field has no kind and would fail (tests/doc_claims.py:5953)."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/doc_claims.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-07",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/replay.py: 13 of 251 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "13 of 251 comment units of tests/replay.py state something the baseline's code contradicts, e.g. line 4034: \"the thread-local flags below\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/replay.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 13,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/replay.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/replay.py's units are cut in memory (--perturb tests/replay.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/replay.py#'",
+   "reproduction_steps": [
+    "tests/replay.py:4034 \"the thread-local flags below\": 'the thread-local flags below': the flags are a contextvars.ContextVar, not thread-local (tests/replay.py:4080 flags: ContextVar[dict]).",
+    "tests/replay.py:4108 \"(``_replay_step``)\": 'a job shipped by name (_replay_step)': no _replay_step exists; the job shipped is thermal_learning.replay_step (coordinator.py:2626, thermal_learning.py:320).",
+    "tests/replay.py:4332 \"True when every present doubled arm fired over budget\": 'True when every present doubled arm fired over budget': an absent arm makes it False -- if kind not in hots: return False (tests/replay.py:4335-4336), so all three arms must be present.",
+    "tests/replay.py:2 \"WHAT IS SUBSTITUTED, and nothing else\": 'WHAT IS SUBSTITUTED, and nothing else' lists worker, forecasts and Tibber price, but run_fixture also replaces coord._fetch_solar_forecast (tests/replay.py:3679-3684); also 'three more times' is skipped for install-away (:4464) and replay_reach also fires on tools/replay/install_replay.py (tests/closure.py:3931).",
+    "tests/replay.py:151 \"Used only when the real table is not importable\": 'Used only when the real table is not importable' is wrong: controls() assigns table = UNITS_FALLBACK unconditionally (tests/replay.py:1520).",
+    "tests/replay.py:484 \"Synthetic ``cpu_ratio`` is keyed by runner class, ``COST_CLASS_BUDGETS``\": 'Synthetic ``cpu_ratio`` is keyed by runner class, ``COST_CLASS_BUDGETS``' is wrong: every synthetic class entry there is empty and cpu_ratio 2.7082 is flat in COST_BUDGETS (tests/replay.py:605, 646).",
+    "tests/replay.py:609 \"median ``ref_ms`` over the fixture's runs in one job\": 'median ``ref_ms`` over the fixture's runs in one job' is wrong: draw_rulers and grade_ran pool every run of every fixture in the job (tests/replay.py:1388-1391, 4361).",
+    "tests/replay.py:681 \"``from`` is the commit's own time, not its merge's\": '``from`` is the commit's own time, not its merge's' is wrong: cuts such as 2c84a85c8c and the LOOP_CREEP_STEPS rows use the merge's time as from (tests/replay.py:707-708, 813-821).",
+    "tests/replay.py:767 \"the table's one draw before it on the new rows is main's nightly (job 150873224933)\": 'the table's one draw before it on the new rows is main's nightly (job 150873224933)': tests/replay_cost_draws.tsv has no job 150873224933.",
+    "tests/replay.py:2395 \"(``export.py``'s TIBBER_* cite the source)\": '(``export.py``'s TIBBER_* cite the source)' is wrong: TIBBER_PLATFORM and TIBBER_PRICE_KEY are defined in replay_doc.py:227-228; export.py has no TIBBER_ name.",
+    "tests/replay.py:2672 \"``MySQLdb`` (and ``pymysql``) replaced by ``fake``\": '``MySQLdb`` (and ``pymysql``) replaced by ``fake``' is wrong: pymysql is always set to None, only MySQLdb gets fake (tests/replay.py:2679-2680).",
+    "tests/replay.py:2710 \"on each of its three branches\": 'on each of its three branches' is wrong: open_recorder prints on four branches (MySQL, sqlite URL, --db, default; tools/replay/export.py:366-380) and this function drives four cases.",
+    "tests/replay.py:3111 \"none is in the installed allowlist\": 'none is in the installed allowlist' (no ``_entities`` key) is wrong: const.py defines room_temperature_entities, heat_pump_fault_text_entities and pv_forecast_entities CONF_ values, which conf_keys includes."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/replay.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-08",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/run.sh: 11 of 101 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "11 of 101 comment units of tests/run.sh state something the baseline's code contradicts, e.g. line 2: \"the only files any of them write are the plan payload above and per-run temporary directories. Two scripts touch git\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles D5-s9-02, which names other units or paths.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/run.sh",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 11,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/run.sh:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/run.sh's units are cut in memory (--perturb tests/run.sh)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/run.sh#'",
+   "reproduction_steps": [
+    "tests/run.sh:2 \"the only files any of them write are the plan payload above and per-run temporary directories. Two scripts touch git\": \"the only files any of them write are the plan payload above and per-run temporary directories. Two scripts touch git\": setup_qa_render.mjs:58-89 writes SVGs to ../setup-qa/, and card_drift.mjs:724, arch_score.py:79, entities.py:21212, doc_claims.py:4123 and others also run git; \"the smaller of `nproc` and 3 lanes\" while run.sh:",
+    "tests/run.sh:137 \"this prints first, on every run of this script\": \"this prints first, on every run of this script\": when GATE_JOBS is unset run.sh:127 echoes the \"lane count:\" line before the environment block at run.sh:202-208.",
+    "tests/run.sh:378 \"(>= SLOT_MIN_SECONDS in closures.json's recordings)\": \"(>= SLOT_MIN_SECONDS in closures.json's recordings)\": the recordings live in the per-script tests/closures_recorded/ directory (closure.py:2041-2043 recorded_dir); closures.json holds only closures and inert_reads.",
+    "tests/run.sh:479 \"tests/<name>` grep above cannot see that\": \"the `run ... tests/<name>` grep above cannot see that\": that grep is below skip(), at run.sh:586.",
+    "tests/run.sh:519 \"Wiring it into the suite would make the suite run itself\": \"Wiring it into the suite would make the suite run itself\": closure.py is wired into the suite, as `run_always ... tests/closure.py selftest` at run.sh:602.",
+    "tests/run.sh:524 \"instrument-self-tests runs it on every pull request\": \"instrument-self-tests runs it on every pull request\": that job runs on a pull request only when inputs.selftests != 'none', and the step only when steps.scope.outputs.lane-skip-decision is true (governance.yml:287-295,492).",
+    "tests/run.sh:574 \"Each has its own CI job, which is never scoped and runs on every pull request\": \"Each has its own CI job, which is never scoped and runs on every pull request\": coverage-ratchet is skipped when coverage is skipped and stands down when the prelude lists coverage in stand_down (tests.yml coverage-ratchet if/env).",
+    "tests/run.sh:594 \"Unit-style checks: fast\": \"Unit-style checks: fast\": lane_units runs features.py and entities.py, recorded at about 3183 s and 4065 s in tests/closures_recorded/, and run.sh:756 says lane_units ends last in CI's fast job.",
+    "tests/run.sh:621 \"a span naming no production module but const, coordinator and the package\": \"a span naming no production module but const, coordinator and the package\": the excluded set also holds solve_pipeline, solve_record and fuse_advisor (features_freeze.py:143), so such spans go to cycle too.",
+    "tests/run.sh:670 \"The `# type: ignore` count is a source scan and runs here on every pull request\": \"The `# type: ignore` count is a source scan and runs here on every pull request\": it is wired with scopable `run`, and CI pull requests run GATE_SCOPE=auto, which skips it when no file in its closure changed.",
+    "tests/run.sh:750 \"it measures a pinned tree, so the integration does not select it\": \"it measures a pinned tree, so the integration does not select it\": tests/arch_score.py's closure in closures.json lists custom_components files such as const.py, so closure.py select runs it when they change."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/run.sh"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-09",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/dst_checks.py: 9 of 141 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "9 of 141 comment units of tests/dst_checks.py state something the baseline's code contradicts, e.g. line 191: \"every divisor-of-60 config\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/dst_checks.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 9,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/dst_checks.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/dst_checks.py's units are cut in memory (--perturb tests/dst_checks.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/dst_checks.py#'",
+   "reproduction_steps": [
+    "tests/dst_checks.py:191 \"every divisor-of-60 config\": \"a full day ... minute by minute\" (and \"every divisor-of-60 config\") is contradicted: the loop at tests/dst_checks.py:216 steps range(0, 26*60, 7), every seventh minute, and only windows (15, 30, 60) at line 205.",
+    "tests/dst_checks.py:677 \"a backward clock step publishes negative weather staleness\": \"Every seam below subtracts two datetimes ... so an age spanning a transition is off\" and \"a backward clock step publishes negative weather staleness\" are contradicted: coordinator.py:4656-4657 and 5255 age through _utc_age_seconds (true UTC) and clamp with max(0.0, ...).",
+    "tests/dst_checks.py:793 \"across a fold the handover reads half its true age, and a 2 h-old plan is reborn as fresh\": \"across a fold the handover reads half its true age, and a 2 h-old plan is reborn as fresh\" is contradicted: __init__.py:163 subtracts dt_util.as_utc(now) - dt_util.as_utc(stamped_at), the true age.",
+    "tests/dst_checks.py:845 \"the same shared-ZoneInfo shape\": \"The plan-step walk in _async_drive_pumps derives the step index from now - timestamps[0] -- the same shared-ZoneInfo shape\" is contradicted: the walk is pump_schedule.space_pump_follows (pump_schedule.py:269), reached via circulation.async_drive_space, and uses utc_elapsed_seconds.",
+    "tests/dst_checks.py:886 \"The fold reads a true-200-minute-old mode as 140 minutes\": \"The fold reads a true-200-minute-old mode as 140 minutes ... keeps suppressing\" is contradicted: coordinator.py:4362 ages _pump_mode_last_good_at with _utc_age_seconds (also 200 min is 3 h 20 min, not \"three and a half hours\").",
+    "tests/dst_checks.py:954 \"across the fold a true-2 h defrost settles as one hour of duty\": \"across the fold a true-2 h defrost settles as one hour of duty\" (the shared-ZoneInfo subtraction) is contradicted: defrost.py:721-722 _elapsed subtracts dt_util.as_utc(now) - dt_util.as_utc(then).",
+    "tests/dst_checks.py:1809 \"2.5 true days after the last heavy fall\": \"2.5 true days after the last heavy fall\" is contradicted: the fall is 2026-10-23 02:55 CEST and _hold_now 10-25 02:25 CET (dst_checks.py:1811-1813), 2 days 30 minutes true, as the check text at line 1815 says.",
+    "tests/dst_checks.py:2360 \"tests/open_meteo.py execs open_meteo.py and const.py\": \"tests/open_meteo.py execs open_meteo.py and const.py\" is stale: tests/open_meteo.py:87 loads const, drift, replay_doc and open_meteo.",
+    "tests/dst_checks.py:2465 \"a 30-minute run\": \"a 30-minute run\" is contradicted: the switch is on since 02:30Z and the reading that the guard judges is at 03:10Z (dst_checks.py:2467-2468), a 40-minute run."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/dst_checks.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-10",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/card_browser.mjs: 8 of 157 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "8 of 157 comment units of tests/card_browser.mjs state something the baseline's code contradicts, e.g. line 1: \"its dependency closure is the card source, the payload and itself\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles D5-s8-08, which names other units or paths.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/card_browser.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 8,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/card_browser.mjs:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/card_browser.mjs's units are cut in memory (--perturb tests/card_browser.mjs)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/card_browser.mjs#'",
+   "reproduction_steps": [
+    "tests/card_browser.mjs:1 \"its dependency closure is the card source, the payload and itself\": \"its dependency closure is the card source, the payload and itself\": the lane also imports tests/card_rig.mjs (card_browser.mjs:51), reads translations/*.json (:2466) and docs/img/card/pages.json (:1775), and runs the integration's Python topology modules (:118-121, :1105-1121).",
+    "tests/card_browser.mjs:60 \"Same plan-payload resolution as tests/card.mjs\": \"Same plan-payload resolution as tests/card.mjs\": card.mjs:25-32 falls back to the legacy /tmp/plandata.json when the default is missing; this lane exits 1 (card_browser.mjs:69-71).",
+    "tests/card_browser.mjs:314 \"owner's reference cell and the no-buffer cell\": \"owner's reference cell and the no-buffer cell\": the list holds three process cells; process_dhw_charge (card_browser.mjs:341) is not mentioned.",
+    "tests/card_browser.mjs:407 \"the three default-on advisors\": \"the three default-on advisors\": the card's advisor inbox reads four default-on suffixes (gap, dhw, valve, restart; card.js:14956-14961); the fixture supplies only three.",
+    "tests/card_browser.mjs:432 \"These are narrative.render's English lines\": \"These are narrative.render's English lines\": \"hot water needed now\" and \"charging the tank while electricity is cheap\" are in no template; dhw_window renders \"hot water inside a hot water window\" and dhw_preheat \"charging the tank ahead of the hot water windows\" (narrative.py).",
+    "tests/card_browser.mjs:3402 \"Playwright 1.49's emulateMedia\": \"Playwright 1.49's emulateMedia\": the lane's pinned playwright is 1.66.1 (tests/pwlane/package.json).",
+    "tests/card_browser.mjs:4249 \"through every view (the tile and each dialog page)\": \"through every view (the tile and each dialog page)\": ORDER_VIEWS has no health page (card_browser.mjs:4348-4355) although the dialog has one.",
+    "tests/card_browser.mjs:4344 \"Every view the card draws\": \"Every view the card draws ... and each dialog page\": ORDER_VIEWS omits the health dialog page."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/card_browser.mjs"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-11",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/card_rig.mjs: 6 of 47 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "6 of 47 comment units of tests/card_rig.mjs state something the baseline's code contradicts, e.g. line 1: \"for the Node card harnesses: tests/card.mjs, tests/setup_qa_render.mjs and tests/card_drift.mjs\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/card_rig.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 6,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/card_rig.mjs:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/card_rig.mjs's units are cut in memory (--perturb tests/card_rig.mjs)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/card_rig.mjs#'",
+   "reproduction_steps": [
+    "tests/card_rig.mjs:1 \"for the Node card harnesses: tests/card.mjs, tests/setup_qa_render.mjs and tests/card_drift.mjs\": 'for the Node card harnesses: tests/card.mjs, tests/setup_qa_render.mjs and tests/card_drift.mjs' / 'three importers', but tests/card_browser.mjs:54 also imports ./card_rig.mjs.",
+    "tests/card_rig.mjs:182 \"minimal_response/no_attributes honored\": 'minimal_response/no_attributes honored', but the stub reads only no_attributes (card_rig.mjs:237) and drives both the later-row truncation and empty attributes from it; minimal_response is never read.",
+    "tests/card_rig.mjs:363 \"a multi-hour stable stretch overnight\": 'The price only when it steps, roughly hourly' - the price is pushed every second phase with steps of 4..11 min (about 15 min); and 'a multi-hour stable stretch overnight' - temperatures pause five hours in every six, round the clock (card_rig.mjs:409,419,444).",
+    "tests/card_rig.mjs:404 \"the temperatures record only during the first hour of every six\": 'the temperatures record only during the first hour of every six', but the tank temperature is pushed every third phase regardless of `recording` (card_rig.mjs:415-417).",
+    "tests/card_rig.mjs:469 \"The attributes below are the ones a real install publishes\": 'The attributes below are the ones a real install publishes', but the fixture's options list includes \"unknown\", which HEAT_PUMP_ACTION_STATES (const.py:1888) does not.",
+    "tests/card_rig.mjs:776 \"gated on this same union\": 'env_drift.py runs inherited_claims_error against the CARD claim file too, gated on this same union' - claims_hygiene_verdict gates per file on claim_kinds (card only when the card JS moved), and card_drift.mjs:808 itself passes justifiesCardClaim, not the union."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/card_rig.mjs"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-12",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/manual_plan.py: 6 of 101 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "6 of 101 comment units of tests/manual_plan.py state something the baseline's code contradicts, e.g. line 356: \"a coordinator restore\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/manual_plan.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 6,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/manual_plan.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/manual_plan.py's units are cut in memory (--perturb tests/manual_plan.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/manual_plan.py#'",
+   "reproduction_steps": [
+    "tests/manual_plan.py:356 \"a coordinator restore\": 'a coordinator restore' passes datetime objects: the restore goes through ManualOverride.from_dict, which hands parse_channel the stored ISO strings written by to_dict (manual_plan.py:_slots_to_payload isoformat; from_dict parse_channel(data.get(\"space_slots\"), ...)).",
+    "tests/manual_plan.py:531 \"The one place the Off mask is fitted to the horizon\": 'The one place the Off mask is fitted to the horizon': optimizer._padded_mask also cuts and pads off_steps to n_steps (optimizer.py:791-805) and _build_space_power_caps uses it.",
+    "tests/manual_plan.py:1212 \"the test stub's clock is naive\": 'the test stub's clock is naive': the stub's dt_util.now() returns an aware datetime (tests/hastub/homeassistant/util/dt.py:60 datetime.now(DEFAULT_TIME_ZONE); a frozen naive value gets tzinfo at :59).",
+    "tests/manual_plan.py:1577 \"Letting it raise would abort the whole integration's setup\": 'Letting it raise would abort the whole integration's setup': _async_load_manual_plan is not awaited by setup; the coordinator spawns it as a tracked task (coordinator.py:2789-2800 for load in (...): self._spawn(load())), so a raise fails that task only.",
+    "tests/manual_plan.py:1620 \"nothing was written here, so no consumer reads it\": 'nothing was written here, so no consumer reads it': unload passes coordinator.effective_config to boost.persist_room_source, which reads it via room_source.configured(config) (__init__.py:445-446, boost.py:946); the stub's async_shutdown only skips the off restore.",
+    "tests/manual_plan.py:2045 \"the docs example is the blueprint's own trigger and condition\": 'the docs example is the blueprint's own trigger and condition': the check compares only condition (doc_conditions == bp[\"condition\"]); the trigger is never compared."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/manual_plan.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-13",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/boost_drift_replay.py: 5 of 49 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "5 of 49 comment units of tests/boost_drift_replay.py state something the baseline's code contradicts, e.g. line 2: \"The true house and the configured model share a parameter set\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/boost_drift_replay.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 5,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/boost_drift_replay.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/boost_drift_replay.py's units are cut in memory (--perturb tests/boost_drift_replay.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/boost_drift_replay.py#'",
+   "reproduction_steps": [
+    "tests/boost_drift_replay.py:2 \"The true house and the configured model share a parameter set\": 'The true house and the configured model share a parameter set' -> build_house sets heat_pump_max_power 6.0 while build_coord sets none, so the model's max_electrical_power is the 5.0 default (checked by building both).",
+    "tests/boost_drift_replay.py:91 \"driven only by dev/audit/harnesses/boost_press_tail_walk.py\": 'driven only by dev/audit/harnesses/boost_press_tail_walk.py' -> dev/audit/harnesses/boost_freeze_fold_walk.py also drives these surfaces (defaults freeze:120:1 and freeze:10:1, line 83).",
+    "tests/boost_drift_replay.py:118 \"so the learner never sees an identical day twice\": 'so the learner never sees an identical day twice' -> base = -6 + 3*sin(day_index*pi/8) repeats: days 3 and 5, 2 and 6, 1 and 7, 0 and 8 are identical.",
+    "tests/boost_drift_replay.py:179 \"the mode select is driven only when its wanted mode differs from auto\": 'the mode select is driven only when its wanted mode differs from auto' -> it is driven when the wanted mode differs from the current one (want != mode_is_boost state), so it is also driven to 'auto' after a window (boost_drift_replay.py:343).",
+    "tests/boost_drift_replay.py:538 \"the 03:00 row before the first window\": 'the 03:00 row before the first window' -> pre is daily[BOOST_DAYS[0]-1] (day 4's row); the last 03:00 row before the first window (day 5 07:00) is daily[5]."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/boost_drift_replay.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-14",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/card_drift.mjs: 5 of 32 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "5 of 32 comment units of tests/card_drift.mjs state something the baseline's code contradicts, e.g. line 137: \"the tree's card has no `_` seams\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/card_drift.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 5,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/card_drift.mjs:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/card_drift.mjs's units are cut in memory (--perturb tests/card_drift.mjs)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/card_drift.mjs#'",
+   "reproduction_steps": [
+    "tests/card_drift.mjs:137 \"the tree's card has no `_` seams\": 'the tree's card has no `_` seams ... Every driver goes through these': drivers call c._onCardClick, c._render, c._geom, c._plot and c._onPointerMove directly, and the tree card defines _onCardClick (card.js:23438).",
+    "tests/card_drift.mjs:427 \"through the same tab switch a reader uses\": 'through the same tab switch a reader uses': api.setPage assigns dialog.page and the state calls _render, while a reader's tab press runs goTo, which also resets scroll (card.js:16484, 16576).",
+    "tests/card_drift.mjs:607 \"The comparison ref has no history at all, so its window stays clamped at now\": 'The comparison ref has no history at all, so its window stays clamped at now': the default ref is origin/main, and the card this tree ships already has the history pan (HistorySource), so current refs render history too.",
+    "tests/card_drift.mjs:796 \"The stamp check above is NOT gated on it\": 'The stamp check above is NOT gated on it': the claimVersionError stamp check comes below this comment and the claimsAreOurs line (card_drift.mjs:811).",
+    "tests/card_drift.mjs:854 \"The shared-step pattern ids count up per render, process-wide\": 'The shared-step pattern ids count up per render, process-wide': the page-global counter is gone (card.mjs:11225 asserts no _sharedPatternSeq on Card); ids are handed out by the card's nextPatternId."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/card_drift.mjs"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-15",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/coverage_ratchet.py: 4 of 20 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "4 of 20 comment units of tests/coverage_ratchet.py state something the baseline's code contradicts, e.g. line 2: \"Three numbers, all recorded in\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/coverage_ratchet.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 4,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/coverage_ratchet.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/coverage_ratchet.py's units are cut in memory (--perturb tests/coverage_ratchet.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/coverage_ratchet.py#'",
+   "reproduction_steps": [
+    "tests/coverage_ratchet.py:2 \"Three numbers, all recorded in\": 'Three numbers, all recorded in coverage_budgets.json' - five recorded numbers are required: package floor, ceiling, config-flow floor, module floor and pragmas (coverage_ratchet.py:253-256).",
+    "tests/coverage_ratchet.py:181 \"the recorded-number barrier every ratchet shares\": 'the recorded-number barrier every ratchet shares' - tests/ci_ratchet.py and tests/class_ratchet.py do not call cap_problem (ci_ratchet has its own _finite_number).",
+    "tests/coverage_ratchet.py:189 \"So every ratchet calls this on load\": 'So every ratchet calls this on load' - tests/ci_ratchet.py and tests/class_ratchet.py never call it.",
+    "tests/coverage_ratchet.py:243 \"the barrier every ratchet shares\": 'cap_problem ... the barrier every ratchet shares' - tests/ci_ratchet.py and tests/class_ratchet.py do not use it."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/coverage_ratchet.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-16",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/ci_ratchet.py: 4 of 91 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "4 of 91 comment units of tests/ci_ratchet.py state something the baseline's code contradicts, e.g. line 2: \"stdlib only besides the archscore import\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/ci_ratchet.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 4,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/ci_ratchet.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/ci_ratchet.py's units are cut in memory (--perturb tests/ci_ratchet.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/ci_ratchet.py#'",
+   "reproduction_steps": [
+    "tests/ci_ratchet.py:2 \"stdlib only besides the archscore import\": \"stdlib only besides the archscore import\" is contradicted: ci_ratchet.py also imports the repo modules gh_read (line 699) and unread (line 846) from tools/audit/seat.",
+    "tests/ci_ratchet.py:125 \"This lane's input is two API calls: the artifacts list\": \"This lane's input is two API calls: the artifacts list ... and up to 45 artifact zips\" - fetch_window loops over three WINDOW_LANES and makes one list call per lane (lines 289-295).",
+    "tests/ci_ratchet.py:956 \"Every arm goes through this, so a mutant that crashes REDDENS its own named check\": \"Every arm goes through this, so a mutant that crashes REDDENS its own named check\" - safe catches only SystemExit (line 961), and arms such as run_minutes(tests_run) and compare call directly, so a crash aborts the self-test.",
+    "tests/ci_ratchet.py:1579 \"300 more seconds of work on the same hosts, in the newest 9 of 16 runs\": \"300 more seconds of work on the same hosts, in the newest 9 of 16 runs\" - the grown runs are i in range(1, 10), and probed(i) is created at t0 + i*7200, so they are the oldest 9."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/ci_ratchet.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-17",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/delivery_status.py: 4 of 40 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "4 of 40 comment units of tests/delivery_status.py state something the baseline's code contradicts, e.g. line 120: \"Both are read whole: a row in either satisfies `record`, and this must agree with it\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/delivery_status.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 4,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/delivery_status.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/delivery_status.py's units are cut in memory (--perturb tests/delivery_status.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/delivery_status.py#'",
+   "reproduction_steps": [
+    "tests/delivery_status.py:120 \"Both are read whole: a row in either satisfies `record`, and this must agree with it\": \"Both are read whole: a row in either satisfies `record`, and this must agree with it\" - record reads only the plan's \"Delivery status\" section (policy_lint.mjs recordRegion), while read_texts reads the whole plan.",
+    "tests/delivery_status.py:366 \"`merges` carries, per entry\": \"`merges` carries, per entry, ... `merged_at`\" - collect builds number, title, merge_sha, commits_after and record_class only; no merged_at exists.",
+    "tests/delivery_status.py:678 \"a ledger that could not be built must not read as a ledger with nothing in it\": \"a ledger that could not be built must not read as a ledger with nothing in it\" - git log runs without check, so a failing git yields EMPTY and exit 0 (run in the non-git baseline tree: \"DELIVERY STATUS EMPTY\", rc 0).",
+    "tests/delivery_status.py:729 \"The `delivery-status-publish` lane passes `--emit`\": \"The `delivery-status-publish` lane passes `--emit`\" and \"`delivery-status` is not a required context\" lane - no workflow runs delivery_status.py; only stamp.py invokes it."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/delivery_status.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-18",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/debug_collect.py: 4 of 115 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "4 of 115 comment units of tests/debug_collect.py state something the baseline's code contradicts, e.g. line 459: \"the domain declares predicted_cost not nullable\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/debug_collect.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 4,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/debug_collect.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/debug_collect.py's units are cut in memory (--perturb tests/debug_collect.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/debug_collect.py#'",
+   "reproduction_steps": [
+    "tests/debug_collect.py:459 \"the domain declares predicted_cost not nullable\": 'the domain declares predicted_cost not nullable': predicted_cost takes _N, which is Domain(\"real\", null=True) (store_schema.py:143, 207).",
+    "tests/debug_collect.py:1890 \"refuses to write\": 'seal refuses to write a dropped value in it': seal searches only Credential values (credential-named keys), not a dropped name or coordinate (replay_doc.py:849-865).",
+    "tests/debug_collect.py:3369 \"3-tuple monkeypatch compatibility\": '3-tuple monkeypatch compatibility': the monkeypatched _price_series returns four arrays and _forecast_arrays unpacks four (coordinator.py:4956).",
+    "tests/debug_collect.py:3454 \"returns (status, rows, meta, horizon, raised)\": 'returns (status, rows, meta, horizon, raised)': the fifth value is c._solve_failures, a failure count, not anything raised."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/debug_collect.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-19",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/cycle_lane.py: 3 of 15 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "3 of 15 comment units of tests/cycle_lane.py state something the baseline's code contradicts, e.g. line 2: \"one pause per L-BFGS-B restart and one per start after the first of each multi-start\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/cycle_lane.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/cycle_lane.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/cycle_lane.py's units are cut in memory (--perturb tests/cycle_lane.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/cycle_lane.py#'",
+   "reproduction_steps": [
+    "tests/cycle_lane.py:2 \"one pause per L-BFGS-B restart and one per start after the first of each multi-start\": real_yields floor is not \"one pause per L-BFGS-B restart and one per start after the first of each multi-start\": starts counts only callers named _multi_start_minimize and none calls _lbfgsb_run (it is called from _Descents.run, optimizer.py:1559), so starts stays 0 and the floor is restarts minus multi-starts (a run read starts",
+    "tests/cycle_lane.py:108 \"and the function-local `import time` site\": \"and the function-local `import time` site\" - optimizer.py has no function-local import of time; all three sleeps use the module-level _time_mod.",
+    "tests/cycle_lane.py:195 \"A multi-start's own starts\": \"A multi-start's own starts\" - the counter requires the caller to be named _multi_start_minimize, which never calls _lbfgsb_run (starts run from _Descents.run, optimizer.py:1559), so no start is ever counted."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/cycle_lane.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-20",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/rolling.py: 3 of 30 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "3 of 30 comment units of tests/rolling.py state something the baseline's code contradicts, e.g. line 1: \"Every other test solves once\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/rolling.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/rolling.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/rolling.py's units are cut in memory (--perturb tests/rolling.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/rolling.py#'",
+   "reproduction_steps": [
+    "tests/rolling.py:1 \"Every other test solves once\": 'Every other test solves once': tests/replay.py drives the real coordinator through many cycles of recorded days, and tests/manual_plan.py runs repeated coordinator cycles.",
+    "tests/rolling.py:455 \"Nothing else tests the heat-loss learner against a house that really is different from its model\": 'Nothing else tests the heat-loss learner against a house that really is different from its model ... every other suite hands the optimizer a model that is true by construction': tests/features_model.py:4192-4216 drives the coordinator's learner against a truth model with a different house_heat_loss_scale.",
+    "tests/rolling.py:566 \"the cap itself, read from the module's documented limit\": 'the cap itself, read from the module's documented limit': the test writes the literal 512 and reads nothing from accuracy.py (tests/rolling.py:566), which holds its own literal at :265."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/rolling.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-21",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/dom_stub.mjs: 2 of 10 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "2 of 10 comment units of tests/dom_stub.mjs state something the baseline's code contradicts, e.g. line 1: \"both harnesses build it against their own `document`\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/dom_stub.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/dom_stub.mjs:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/dom_stub.mjs's units are cut in memory (--perturb tests/dom_stub.mjs)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/dom_stub.mjs#'",
+   "reproduction_steps": [
+    "tests/dom_stub.mjs:1 \"both harnesses build it against their own `document`\": 'both harnesses build it against their own `document`': makeDomStub is called only by tests/card_rig.mjs, which the harnesses import.",
+    "tests/dom_stub.mjs:112 \"the card and its editor only ever listen on the element the event is dispatched on\": 'the card and its editor only ever listen on the element the event is dispatched on': the editor listens on .setup-canvas and reads ev.target (delegation from boxes and pipes)."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/dom_stub.mjs"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-22",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/case_select.py: 2 of 86 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "2 of 86 comment units of tests/case_select.py state something the baseline's code contradicts, e.g. line 808: \"until the nightly re-records it\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/case_select.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/case_select.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/case_select.py's units are cut in memory (--perturb tests/case_select.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/case_select.py#'",
+   "reproduction_steps": [
+    "tests/case_select.py:808 \"until the nightly re-records it\": 'plan runs the script whole until the nightly re-records it' - no workflow runs case_select record or derive_closures --cases (derive_closures.sh says 'No workflow runs --cases').",
+    "tests/case_select.py:924 \"a stale entry is the nightly's work\": 'a stale entry is the nightly's work' - no workflow runs case_select stale or record."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/case_select.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-23",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/deployment_shape.py: 2 of 20 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "2 of 20 comment units of tests/deployment_shape.py state something the baseline's code contradicts, e.g. line 1: \"reach every production file\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/deployment_shape.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/deployment_shape.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/deployment_shape.py's units are cut in memory (--perturb tests/deployment_shape.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/deployment_shape.py#'",
+   "reproduction_steps": [
+    "tests/deployment_shape.py:1 \"reach every production file\": Contradicted: \"Every other script ... imports the integration as heatpump_optimizer.*\" (features.py imports custom_components.heatpump_optimizer.coordinator); \"_worker_env branches on that sibling directory\" (it adds both parents unconditionally, coordinator.py:1300); \"Only three closures ... reach every production file\" (class_",
+    "tests/deployment_shape.py:278 \"the only package file it covers\": \"INERT means no test reads it, and `quality_scale.yaml` -- the only package file it covers\" - closure.is_inert returns False for quality_scale.yaml (it left INERT when entities.py began reading it; closure.py:1870 NEVER_WIDENED), so INERT covers no package file."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/deployment_shape.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-24",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/features_cycle.py: 2 of 85 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "2 of 85 comment units of tests/features_cycle.py state something the baseline's code contradicts, e.g. line 1: \"The first span is D1-s1-02\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/features_cycle.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/features_cycle.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/features_cycle.py's units are cut in memory (--perturb tests/features_cycle.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/features_cycle.py#'",
+   "reproduction_steps": [
+    "tests/features_cycle.py:1 \"The first span is D1-s1-02\": \"The first span is D1-s1-02 ... The second is R9-P3\": the first span is Batch D (line 57) and D1-s1-02 is at line 384; also the exclusion list \"const, coordinator and __init__\" omits solve_pipeline, solve_record, fuse_advisor (features_freeze.py:143).",
+    "tests/features_cycle.py:668 \"The update-failure hold (``_fail_update_held``) and the price latch both raise inside ``_async_read_inputs``\": \"The update-failure hold (``_fail_update_held``) and the price latch both raise inside ``_async_read_inputs``\": _fail_update_held is called from the except clause of _async_update_data (coordinator.py:3881), not inside _async_read_inputs."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/features_cycle.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-25",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/backtest.py: 1 of 19 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of 19 comment units of tests/backtest.py state something the baseline's code contradicts, e.g. line 1: \"publishes a prediction with no realised counterpart\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/backtest.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/backtest.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/backtest.py's units are cut in memory (--perturb tests/backtest.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/backtest.py#'",
+   "reproduction_steps": [
+    "tests/backtest.py:1 \"publishes a prediction with no realised counterpart\": 'PredictedSavingsSensor publishes a prediction with no realised counterpart, so the savings figure has always been a simulation result' -> MonthlySavingsSensor (sensor.py:516-572) publishes the open month's saving computed against the metered actual."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/backtest.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-26",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/block_duty.py: 1 of 99 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of 99 comment units of tests/block_duty.py state something the baseline's code contradicts, e.g. line 2: \"without that script's solves\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/block_duty.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/block_duty.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/block_duty.py's units are cut in memory (--perturb tests/block_duty.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/block_duty.py#'",
+   "reproduction_steps": [
+    "tests/block_duty.py:2 \"without that script's solves\": 'driven without a solve' / 'without that script's solves' -> the script runs the real optimizer: _solve_winter_mild calls opt.optimize (block_duty.py:1981), used by hysteresis_checks' end-to-end section."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/block_duty.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-27",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/md_tables.mjs: 1 of 2 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of 2 comment units of tests/md_tables.mjs state something the baseline's code contradicts, e.g. line 1: \"The finder's copy is under dev/audit/rounds/round9/ (evidence-only, not in main's tree\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/md_tables.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/md_tables.mjs:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/md_tables.mjs's units are cut in memory (--perturb tests/md_tables.mjs)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/md_tables.mjs#'",
+   "reproduction_steps": [
+    "tests/md_tables.mjs:1 \"The finder's copy is under dev/audit/rounds/round9/ (evidence-only, not in main's tree\": 'The finder's copy is under dev/audit/rounds/round9/ (evidence-only, not in main's tree': dev/audit/rounds/round9/D5/s1/md_tables.mjs is present in this tree."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/md_tables.mjs"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-28",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "tests/comment_ratchet.py: 1 of 19 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of 19 comment units of tests/comment_ratchet.py state something the baseline's code contradicts, e.g. line 218: \"(base sha or None, refusal lines, summary line)\".",
+   "mechanism": "The code under or behind the comment changed (or the comment was written for a plan or a pre-fix state) and the sentence stayed. Each unit, its quoted words and the contradicting line are in false.json. Resembles the D5-k1/k2/k3 entries on test-suite comments, which name a class and no site here.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/comment_ratchet.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/comment_ratchet.py:comment units, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "the contradicted words of tests/comment_ratchet.py's units are cut in memory (--perturb tests/comment_ratchet.py)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units whose quoted words stand in the unit text while every anchor holds in the comment-free code",
+   "phenomenon_property": "every comment unit is true of the code it describes and names only what the tree holds (D5-criteria C1, C2)",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D5/s8/LEDGER.tsv | grep '^tests/comment_ratchet.py#'",
+   "reproduction_steps": [
+    "tests/comment_ratchet.py:218 \"(base sha or None, refusal lines, summary line)\": '(base sha or None, refusal lines, summary line)' - measure returns four values, adding the head unit map (comment_ratchet.py:222,227)."
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/comment_ratchet.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the quoted words in the listed units; comments and docstrings only.",
+   "id": "D5-s8-29",
+   "scope": "D5-s8"
+  },
+  {
+   "step": "D5.M4",
+   "title": "146 comment units in 18 of the seat's 33 files hold a sentence over 40 words (C5)",
+   "severity": "low",
+   "claim": "146 of 4199 comment units in 18 files carry a sentence over 40 words: tests/mutation_table.py 60, tests/replay.py 21, tests/card.mjs 21, tests/run.sh 14, tests/config_flow_steps.py 6, tests/manual_plan.py 5, tests/dst_checks.py 3, tools/audit/round4/D11/governance_cost.py 2, tests/doc_claims.py 2, tests/closure.py 2, tests/ci_ratchet.py 2, tests/card_browser.mjs 2, tests/rolling.py 1, tests/debug_collect.py 1, tests/cycle_lane.py 1, tests/case_select.py 1, tests/boost_drift_replay.py 1, tests/block_duty.py 1.",
+   "mechanism": "Resembles D5-s8-06 and D5-s10-08, whose cells were other files, and the D5-k3 class entries; the per-file sites here are new to those records as given.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/mech.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s8/mech.py",
+    "value": 146,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "other suites ran beside it; counts are contention-immune",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:sentences",
+   "perturbation": {
+    "change": "sentences cut at 40 words in memory (--perturb-split)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units with at least one sentence of more than 40 whitespace-separated words, list items and paragraphs split first",
+   "phenomenon_property": "no comment sentence exceeds 40 words (D5-criteria C5)",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/mech.py",
+   "leave_one_out": {
+    "cells": 18,
+    "min": 1.0,
+    "max": 60.0,
+    "drop_most_favourable": 86.0
+   },
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/mutation_table.py",
+    "tests/replay.py",
+    "tests/card.mjs",
+    "tests/run.sh",
+    "tests/config_flow_steps.py",
+    "tests/manual_plan.py",
+    "tests/dst_checks.py",
+    "tools/audit/round4/D11/governance_cost.py",
+    "tests/doc_claims.py",
+    "tests/closure.py",
+    "tests/ci_ratchet.py",
+    "tests/card_browser.mjs",
+    "tests/rolling.py",
+    "tests/debug_collect.py",
+    "tests/cycle_lane.py",
+    "tests/case_select.py",
+    "tests/boost_drift_replay.py",
+    "tests/block_duty.py"
+   ],
+   "proposed_fix_scope": "Split the sentences; comments only.",
+   "id": "D5-s8-30",
+   "scope": "D5-s8"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Every JS comment unit of the cells carries the line its text stands on (D5-s8-07 and D5-s4-03 do not reproduce in these cells)",
+   "command": "lib.units against the file text, all 4199 units",
+   "value": "0 wrong lines"
+  },
+  {
+   "claim": "text_ledger.py check --plant accepts the ledger and refuses a planted unit",
+   "command": "python3 tools/audit/text_ledger.py check --dim D5 dev/audit/rounds/round13/D5/s8/LEDGER.tsv --plant --seat D5-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "value": "exit 0; units=4199; rows=4199; claims=3917; false=262; stale=0; true=3388; unverifiable=267; unrowed=0; orphan=0; malformed=0; plant_refused=1 planted_units=1 in tests/backtest.py"
+  },
+  {
+   "claim": "known open D5-s8-03 still reproduces",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/closure.py",
+   "value": "1 unit (1bde777cda) names the absent dev/audit/rounds/round4/D11/governance_cost.py"
+  },
+  {
+   "claim": "known open D5-s8-04 still reproduces",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py --file tests/doc_claims.py",
+   "value": "3 units (34068053f7, b32560c883, 930c97aaab)"
+  },
+  {
+   "claim": "known open D5-s8-05 still reproduces in part",
+   "command": "grep -n 'DESIGN.md' tests/card.mjs; git ls-tree -r --name-only <ref> | grep DESIGN.md",
+   "value": "tests/card.mjs cites DESIGN.md, no such file at the ref"
+  },
+  {
+   "claim": "Repository paths named in the other comment units resolve at the ref",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/mech.py",
+   "value": "8 units flagged and read: 3 dead paths are D5-s8-03/-04; the rest name a pinned commit, another repository, a removed file as history, or a record the export leaves out"
+  },
+  {
+   "claim": "Every anchor of a true row holds in the comment-free code",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+   "value": "3388 true rows, 0 failed anchors"
+  },
+  {
+   "claim": "Check labels state behaviour that held when run",
+   "command": "bash dev/audit/rounds/round13/D5/s8/run_suites.sh $TMPDIR/out; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s8/m3_labels.py $TMPDIR/out",
+   "value": "4862 labels held"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D5/s8/ledger_m4.py",
+  "dev/audit/rounds/round13/D5/s8/mech.py",
+  "dev/audit/rounds/round13/D5/s8/m3_labels.py",
+  "dev/audit/rounds/round13/D5/s8/delivery_gate.py",
+  "dev/audit/rounds/round13/D5/s8/cycle_starts.py",
+  "dev/audit/rounds/round13/D5/s8/run_suites.sh"
+ ],
+ "leads": []
+}

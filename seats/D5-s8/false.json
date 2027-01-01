@@ -2058,7 +2058,8 @@
     "f": "tests/entities.py",
     "re": "Path\\(\"tools/audit/round4/D11/governance_cost\\.py\"\\)"
    }
-  ]
+  ],
+  "known": "D5-s8-03"
  },
  {
   "u": "tests/closure.py#415fec0699",
@@ -3097,7 +3098,8 @@
     "lo": 6202,
     "hi": 6262
    }
-  ]
+  ],
+  "known": "D5-s8-04"
  },
  {
   "u": "tests/doc_claims.py#05f70c6ec5",
@@ -3312,7 +3314,8 @@
    {
     "absent_path": "dev/programme/designs/R10-ARCH-DOCS-FIRST.md"
    }
-  ]
+  ],
+  "known": "D5-s8-04"
  },
  {
   "u": "tests/doc_claims.py#b32560c883",
@@ -3326,7 +3329,8 @@
     "f": "tests/doc_claims.py",
     "re": "\\[\"compact\",\\ \\*dict\\.fromkeys\\("
    }
-  ]
+  ],
+  "known": "D5-s8-04"
  },
  {
   "u": "tests/doc_claims.py#fe2334ed73",
@@ -4234,6 +4238,196 @@
    {
     "f": "custom_components/heatpump_optimizer/replay_doc.py",
     "re": "if\\ name\\.startswith\\(\"CONF_\"\\)\\ and\\ isinstance\\(value,\\ str\\)\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#7b0fdb9b4f",
+  "quote": "the only files any of them write are the plan payload above and per-run temporary directories. Two scripts touch git",
+  "why": "\"the only files any of them write are the plan payload above and per-run temporary directories. Two scripts touch git\": setup_qa_render.mjs:58-89 writes SVGs to ../setup-qa/, and card_drift.mjs:724, arch_score.py:79, entities.py:21212, doc_claims.py:4123 and others also run git; \"the smaller of `nproc` and 3 lanes\" while run.sh:873 starts all three lanes whatever JOBS>1 is; \"four concurrent scripts\" when at most three lanes run at once.",
+  "a": [
+   {
+    "f": "tests/setup_qa_render.mjs",
+    "re": "fs\\.writeFileSync\\(file, withStyle\\)"
+   },
+   {
+    "f": "tests/card_drift.mjs",
+    "re": "execFileSync\\(\"git\""
+   },
+   {
+    "f": "tests/run.sh",
+    "re": "for lane in \\$LANES; do",
+    "lo": 873,
+    "hi": 873
+   },
+   {
+    "f": "tests/run.sh",
+    "re": "^LANES=\"units golden e2e\"",
+    "lo": 857,
+    "hi": 857
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#aaed801772",
+  "quote": "this prints first, on every run of this script",
+  "why": "\"this prints first, on every run of this script\": when GATE_JOBS is unset run.sh:127 echoes the \"lane count:\" line before the environment block at run.sh:202-208.",
+  "a": [
+   {
+    "f": "tests/run.sh",
+    "re": "echo \"lane count: nproc=",
+    "lo": 127,
+    "hi": 127
+   },
+   {
+    "f": "tests/run.sh",
+    "re": "echo \"########## environment ##########\"",
+    "lo": 203,
+    "hi": 203
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#56279de354",
+  "quote": "(>= SLOT_MIN_SECONDS in closures.json's recordings)",
+  "why": "\"(>= SLOT_MIN_SECONDS in closures.json's recordings)\": the recordings live in the per-script tests/closures_recorded/ directory (closure.py:2041-2043 recorded_dir); closures.json holds only closures and inert_reads.",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "def recorded_dir\\("
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "Path\\(RECORDED_REL\\)\\.name"
+   },
+   {
+    "f": "tests/closures.json",
+    "re": "\"seconds\"",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#4b779d2d2f",
+  "quote": "tests/<name>` grep above cannot see that",
+  "why": "\"the `run ... tests/<name>` grep above cannot see that\": that grep is below skip(), at run.sh:586.",
+  "a": [
+   {
+    "f": "tests/run.sh",
+    "re": "run\\(_always\\)\\? \\.\\*tests/",
+    "lo": 586,
+    "hi": 586
+   },
+   {
+    "f": "tests/run.sh",
+    "re": "^skip\\(\\) \\{",
+    "lo": 485,
+    "hi": 485
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#fa46df0113",
+  "quote": "Wiring it into the suite would make the suite run itself",
+  "why": "\"Wiring it into the suite would make the suite run itself\": closure.py is wired into the suite, as `run_always ... tests/closure.py selftest` at run.sh:602.",
+  "a": [
+   {
+    "f": "tests/run.sh",
+    "re": "run_always \"\\$PYTHON\" tests/closure\\.py selftest",
+    "lo": 602,
+    "hi": 602
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#0ce5c13f3e",
+  "quote": "instrument-self-tests runs it on every pull request",
+  "why": "\"instrument-self-tests runs it on every pull request\": that job runs on a pull request only when inputs.selftests != 'none', and the step only when steps.scope.outputs.lane-skip-decision is true (governance.yml:287-295,492).",
+  "a": [
+   {
+    "f": ".github/workflows/governance.yml",
+    "re": "inputs\\.selftests != 'none'"
+   },
+   {
+    "f": ".github/workflows/governance.yml",
+    "re": "if: steps\\.scope\\.outputs\\.lane-skip-decision == 'true'"
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#62abc91807",
+  "quote": "Each has its own CI job, which is never scoped and runs on every pull request",
+  "why": "\"Each has its own CI job, which is never scoped and runs on every pull request\": coverage-ratchet is skipped when coverage is skipped and stands down when the prelude lists coverage in stand_down (tests.yml coverage-ratchet if/env).",
+  "a": [
+   {
+    "f": ".github/workflows/tests.yml",
+    "re": "needs\\.coverage\\.result != 'skipped'"
+   },
+   {
+    "f": ".github/workflows/tests.yml",
+    "re": "inputs\\.stand_down\\), ' coverage '\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#25cf2b265a",
+  "quote": "Unit-style checks: fast",
+  "why": "\"Unit-style checks: fast\": lane_units runs features.py and entities.py, recorded at about 3183 s and 4065 s in tests/closures_recorded/, and run.sh:756 says lane_units ends last in CI's fast job.",
+  "a": [
+   {
+    "f": "tests/run.sh",
+    "re": "run \"\\$PYTHON\" tests/features\\.py",
+    "lo": 603,
+    "hi": 603
+   },
+   {
+    "f": "tests/run.sh",
+    "re": "run \"\\$PYTHON\" tests/entities\\.py",
+    "lo": 629,
+    "hi": 629
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#5129c940f2",
+  "quote": "a span naming no production module but const, coordinator and the package",
+  "why": "\"a span naming no production module but const, coordinator and the package\": the excluded set also holds solve_pipeline, solve_record and fuse_advisor (features_freeze.py:143), so such spans go to cycle too.",
+  "a": [
+   {
+    "f": "dev/audit/harnesses/features_freeze.py",
+    "re": "\"__init__\", \"solve_pipeline\", \"solve_record\", \"fuse_advisor\""
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#82607002b8",
+  "quote": "The `# type: ignore` count is a source scan and runs here on every pull request",
+  "why": "\"The `# type: ignore` count is a source scan and runs here on every pull request\": it is wired with scopable `run`, and CI pull requests run GATE_SCOPE=auto, which skips it when no file in its closure changed.",
+  "a": [
+   {
+    "f": "tests/run.sh",
+    "re": "run \"\\$PYTHON\" tests/typing_ruler\\.py",
+    "lo": 682,
+    "hi": 682
+   },
+   {
+    "f": ".github/workflows/tests.yml",
+    "re": "GATE_SCOPE: \\$\\{\\{ inputs\\.gate_scope == 'auto'"
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#d67156806d",
+  "quote": "it measures a pinned tree, so the integration does not select it",
+  "why": "\"it measures a pinned tree, so the integration does not select it\": tests/arch_score.py's closure in closures.json lists custom_components files such as const.py, so closure.py select runs it when they change.",
+  "a": [
+   {
+    "f": "tests/closures.json",
+    "re": "\"tests/arch_score\\.py\": \\[[^\\]]*custom_components/heatpump_optimizer/const\\.py"
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "& set\\(closures\\[s\\]\\)"
    }
   ]
  }

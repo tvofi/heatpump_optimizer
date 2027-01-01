@@ -14,9 +14,19 @@ Inputs: claims.jsonl (one row per unit: verdict, reason, anchors), false.json (t
 """
 import os
 for v in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","NUMEXPR_NUM_THREADS","VECLIB_MAXIMUM_THREADS"): os.environ.setdefault(v,"1")
-import collections, json, sys, time
+import collections, functools, json, sys, time
 from lib import *
 HERE = Path(__file__).parent
+
+
+@functools.lru_cache(None)
+def code_lines(path):
+    return code_only(path).split("\n")
+
+
+@functools.lru_cache(None)
+def count(path, lo, hi, pattern):
+    return len(re.findall(pattern, "\n".join(code_lines(path)[lo - 1:hi]), re.M))
 
 
 def anchor(a):
@@ -25,9 +35,8 @@ def anchor(a):
         return not (ROOT / a["absent_path"]).exists(), f"absent {a['absent_path']}"
     if "path" in a:
         return (ROOT / a["path"]).exists(), f"exists {a['path']}"
-    L = code_only(a["f"]).split("\n")
-    lo, hi = a.get("lo", 1), a.get("hi", len(L))
-    n = len(re.findall(a["re"], "\n".join(L[lo - 1:hi]), re.M))
+    lo, hi = a.get("lo", 1), a.get("hi", len(code_lines(a["f"])))
+    n = count(a["f"], lo, hi, a["re"])
     return (n == a["n"] if a.get("n") is not None else n > 0), f"{a['f']}:{lo}-{hi} n={n}"
 
 
@@ -41,7 +50,11 @@ def main():
     false = {r["u"]: r for r in json.loads((HERE / "false.json").read_text())}
     rows, count, tally, failed = [], collections.Counter(), collections.Counter(), []
     for f in FILES:
+        if arg("--perturb") not in (None, f):
+            continue
         for u, ln, kind, t in units(f):
+            if arg("--perturb") and u not in false:
+                continue   # the perturbation moves false rows only
             r = false.get(u) or claims[u]
             v = "false" if u in false else r["v"]
             text = norm(t)
