@@ -37,7 +37,7 @@ Carry: #5065
 
 ## The points
 
-1. **Fault reproduced.** Merge base: one full quarter of hot water (1.0 kWh) is booked in a quarter over at landing in all 8 rows of 20 where the plan lands after it; first charge 34 to 45 min after the request. Commit: 0 kWh in all 20 rows, first charge 8 to 27 min after the request in those 8. The reported fault is repaired in an uncapped house.
+1. **Fault reproduced.** Merge base: one full quarter of hot water (1.0 kWh) is booked in a quarter over at landing in all 9 rows of 20 where the plan lands after it; first charge 34 to 45 min after the request. Commit: 0 kWh in all 20 rows, first charge 8 to 27 min after the request in those 9. The reported fault is repaired in an uncapped house.
 2. **Cause.** Owned in the right place (pipeline, one module, both legs), and the plan's start does not move. The `p_max / 2` test is the part that does not hold: B1.
 3. **Null controls.** Nine houses at 20-second solves (one zone, two zones, no hot water, commanded valve on a store, hand-set valve, a second store on wood, combi, levels held to the floor, main fuse at 2.1 to 2.3 kW): every schedule, temperature and cost equal, largest difference 0.0. The same nine at 480 s, where the rule acts: predicted cost between -1.04 (commanded valve) and +0.06 (one zone) against main, hot water up to 4.0 kW moved by a quarter.
    Uncapped closed loop, minutes under 45 °C, main to here: 8/0 12 to 25, 8/3 44 to 24, 8/8 72 to 21, 14/0 138 to 25, 14/3 142 to 23, 14/8 97 to 29. Better in five of six.
