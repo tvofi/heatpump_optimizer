@@ -1,0 +1,7 @@
+ROW {"arm": "free73", "cell": "flat/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h", "replan": 4, "days": 1.0, "gain": -0.102703471102501, "bill_gain": -1.9795055329044402, "pct": -0.05776209659020798, "prod": {"money": 62.43256245961594, "togo": 115.37170221437725, "J": 177.8042646739932, "cold": 0.0, "hot": 0.0, "kwh": 52.02713538301329, "starts": 3, "holds": 0, "end": [18.55, 18.55, 18.55, 34.98, 54.15]}, "fix": {"money": 64.41206799252038, "togo": 113.49490015257533, "J": 177.9069681450957, "cold": 0.0, "hot": 0.0, "kwh": 53.67672332710031, "starts": 3, "holds": 0, "end": [18.74, 18.74, 18.74, 34.99, 54.15]}}
+RESULT gain[free73|flat/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h|60m|1.0d]=-0.1027 SEK bill_gain=-1.9795 cold 0.00->0.00 hot 0.00->0.00 holds 0->0
+RESULT wall_s=217.446 s
+RESULT cpu_s=211.901 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=3.75 load
+RESULT swapins=0 count

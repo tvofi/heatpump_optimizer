@@ -1,0 +1,4 @@
+RESULT realised_gap[winter_extreme/winter_mild/two-zone/dhw/plain/24h]=-0.1037 SEK {'realised_pct': -0.1063633517749323}
+RESULT thread_factor=1.000 ratio
+RESULT load1=3.50 load
+RESULT swapins=0 count

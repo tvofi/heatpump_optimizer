@@ -13,12 +13,8 @@ ROW {"cell": "flat/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/24h", 
 ROW {"cell": "flat/shoulder/single-zone/dhw/manual-valve-buffer/24h", "saving": 0.0, "bill": 11.214406947831325, "drops": 0, "moves": 0}
 ROW {"cell": "flat/winter_mild/two-zone/dhw/valve-storage/24h", "saving": 0.0, "bill": 38.58496014828508, "drops": 0, "moves": 0}
 ROW {"cell": "flat/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h", "saving": 0.0, "bill": 63.21267293711876, "drops": 0, "moves": 0}
-RESULT wall_s=66.965 s
-RESULT cpu_s=55.476 s
+RESULT wall_s=52.576 s
+RESULT cpu_s=51.753 s
 RESULT thread_factor=1.0001 ratio
-RESULT load1=4.47 load
+RESULT load1=3.78 load
 RESULT swapins=0 count
-
-real	1m7.796s
-user	0m56.122s
-sys	0m0.120s

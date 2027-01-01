@@ -1,0 +1,9 @@
+ROW {"arm": "cont74", "cell": "flat/winter_mild/two-zone/dhw/plain/24h", "gap": 4.775093877640302e-06, "pct": 1.1610092180855169e-05, "dhw_same": true, "prod": {"V": 41.12881967909217, "obj": 41.12881967909217, "bill": 34.53756166750351, "cold": 0.0, "hot": 0.0, "s0": 0.0, "hold": false, "starts": 1}, "fix": {"V": 41.12881490399829, "obj": 41.12881490399829, "bill": 34.53742885120014, "cold": 0.0, "hot": 0.0, "s0": 0.0, "hold": false, "starts": 1}}
+ROW {"arm": "cont74", "cell": "flat/shoulder/two-zone/dhw/plain/24h", "gap": 0.0, "pct": 0.0, "dhw_same": true, "prod": {"V": 16.0687416981761, "obj": 16.0687416981761, "bill": 12.799209646394996, "cold": 0.0, "hot": 0.0, "s0": 0.0, "hold": false, "starts": 7}, "fix": {"V": 16.0687416981761, "obj": 16.0687416981761, "bill": 12.799209646394996, "cold": 0.0, "hot": 0.0, "s0": 0.0, "hold": false, "starts": 7}}
+ROW {"arm": "cont74", "cell": "flat/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h", "gap": 0.21337891355614147, "pct": 0.16598194945234596, "dhw_same": true, "prod": {"V": 128.55549308836342, "obj": 128.55549308836342, "bill": 90.19711016686034, "cold": 2.544796560144391e-07, "hot": 0.0, "s0": 0.0, "hold": false, "starts": 4}, "fix": {"V": 128.34211417480728, "obj": 128.34211417480728, "bill": 88.71282740135065, "cold": 0.0, "hot": 0.0, "s0": 0.0, "hold": false, "starts": 3}}
+ROW {"arm": "cont74", "cell": "flat/winter_cold/two-zone/dhw/plain/24h", "gap": 0.0, "pct": 0.0, "dhw_same": true, "prod": {"V": 92.42003360237027, "obj": 92.42003360237027, "bill": 82.4160084173421, "cold": 0.0, "hot": 0.0, "s0": 0.09538376044974213, "hold": false, "starts": 1}, "fix": {"V": 92.42003360237027, "obj": 92.42003360237027, "bill": 82.4160084173421, "cold": 0.0, "hot": 0.0, "s0": 0.09538376044974213, "hold": false, "starts": 1}}
+RESULT wall_s=31.238 s
+RESULT cpu_s=30.646 s
+RESULT thread_factor=1.0002 ratio
+RESULT load1=3.84 load
+RESULT swapins=0 count

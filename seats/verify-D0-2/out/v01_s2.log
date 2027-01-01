@@ -1,0 +1,20 @@
+ROW {"cell": "winter_moderate/winter_cold/single-zone/dhw/valve-storage/24h", "saving": 0.08250000000000002, "bill": 39.82297335067982, "drops": 0, "moves": 1}
+ROW {"cell": "winter_extreme/shoulder/single-zone/dhw/plain/24h", "saving": 0.18000000000000005, "bill": 17.3536371516828, "drops": 0, "moves": 2}
+ROW {"cell": "winter_extreme/winter_mild/two-zone/dhw/manual-valve-buffer/24h", "saving": 1.02, "bill": 38.50277230978482, "drops": 0, "moves": 2}
+ROW {"cell": "winter_moderate/winter_cold/two-zone/dhw/plain/24h", "saving": 0.15750000000000003, "bill": 80.06641864628513, "drops": 0, "moves": 2}
+ROW {"cell": "winter_narrow/winter_cold/single-zone/dhw/manual-valve-buffer/24h", "saving": 0.0, "bill": 63.501343121934, "drops": 0, "moves": 0}
+ROW {"cell": "winter_extreme/winter_mild/single-zone/dhw/plain/24h", "saving": 1.02, "bill": 34.819713733320924, "drops": 0, "moves": 2}
+ROW {"cell": "winter_narrow/winter_mild/two-zone/dhw/manual-valve-buffer/24h", "saving": 0.09749999999999998, "bill": 38.45403936588855, "drops": 0, "moves": 2}
+ROW {"cell": "winter_moderate/winter_mild/single-zone/dhw/manual-valve-buffer/24h", "saving": 0.15750000000000003, "bill": 24.36713640076672, "drops": 0, "moves": 2}
+ROW {"cell": "winter_moderate/shoulder/two-zone/dhw/manual-valve-buffer/24h", "saving": 0.07500000000000001, "bill": 14.224735579913643, "drops": 0, "moves": 2}
+ROW {"cell": "winter_extreme/winter_mild/single-zone/dhw/plain/24h", "saving": 1.02, "bill": 34.819713733320924, "drops": 0, "moves": 2}
+ROW {"cell": "winter_extreme/winter_mild/two-zone/dhw/wood/24h", "saving": 1.0200000000000002, "bill": 34.9449473476244, "drops": 0, "moves": 2}
+ROW {"cell": "winter_narrow/shoulder/two-zone/dhw/manual-valve-buffer/24h", "saving": 0.02999999999999997, "bill": 18.583390796631157, "drops": 0, "moves": 2}
+ROW {"cell": "winter_moderate/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h", "saving": 0.1375, "bill": 67.24934400307086, "drops": 0, "moves": 1}
+ROW {"cell": "winter_typical/winter_mild/two-zone/dhw/manual-valve-buffer/24h", "saving": 0.23249999999999998, "bill": 22.529222850674458, "drops": 0, "moves": 1}
+ROW {"cell": "winter_narrow/winter_cold/single-zone/dhw/plain/24h", "saving": 0.0, "bill": 67.91051848947588, "drops": 0, "moves": 0}
+RESULT wall_s=95.784 s
+RESULT cpu_s=94.861 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=3.73 load
+RESULT swapins=0 count

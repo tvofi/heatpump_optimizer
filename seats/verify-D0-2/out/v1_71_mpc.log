@@ -1,0 +1,13 @@
+  [MPC] winter_extreme/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/6h cad=30m gap_jr=7.0481 (5.26%) vt=7->19/48 cost=55.75->49.70
+  [MPC] winter_extreme/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/6h cad=120m gap_jr=1.2432 (0.90%) vt=2->5/12 cost=60.26->58.35
+  [MPC] winter_moderate/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/6h cad=30m gap_jr=1.9345 (1.70%) vt=7->18/48 cost=56.25->56.19
+  [MPC] winter_moderate/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/6h cad=120m gap_jr=1.1330 (0.99%) vt=2->6/12 cost=54.51->52.68
+RESULT mpc_runs=4 count
+RESULT mpc_max_gap_jr=7.0481 sek_eq
+RESULT mpc_flat_max_gap_jr=0.0000 sek_eq
+RESULT out_path=/root/verify-D0-2/out/v1_71_mpc.jsonl path
+RESULT wall_s=200.737 s
+RESULT cpu_s=193.646 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=2.36 load
+RESULT swapins=0 count

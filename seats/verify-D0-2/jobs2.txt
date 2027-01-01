@@ -1,3 +1,4 @@
+v1_73_full|python3 dev/audit/rounds/round13/D0/s2-twin/f3_run_bounds_dhw_headroom.py --out $O/v1_73_full.jsonl
 day74_winter_narrow-winter_cold-two-zone-dhw-wood|python3 /root/verify-D0-2/vloop2.py cont74 winter_narrow/winter_cold/two-zone/dhw/wood/24h 4 1
 day74_winter_moderate-winter_cold-two-zone-dhw-wood|python3 /root/verify-D0-2/vloop2.py cont74 winter_moderate/winter_cold/two-zone/dhw/wood/24h 4 1
 day74_flat-winter_cold-two-zone-dhw-wood|python3 /root/verify-D0-2/vloop2.py cont74 flat/winter_cold/two-zone/dhw/wood/24h 4 1
