@@ -1,10 +1,10 @@
-ts=2027-01-01T15:08:00Z
-killed_by_unique_rows=1317/1335 killed=1274
-  m2_results_jsonl=COMPLETE raw:560 uniq:560 killed:559 (env_drift 14/14 done)
-  m2_features_block_jsonl=raw:497 uniq:497 killed:457
+ts=2027-01-01T15:26:30Z
+killed_by_unique_rows=1319/1335 killed=1276
+  m2_results_jsonl=COMPLETE raw:560 uniq:560 killed:559
+  m2_features_block_jsonl=raw:499 uniq:499 killed:459
   m2_entities_block_jsonl=raw:229 uniq:229 killed:228
   m2_model_block_jsonl=raw:27 uniq:24 killed:23 (+1 equiv twin: accuracy.py:350#2)
   m2_plan_block_jsonl=COMPLETE raw:7 uniq:7 killed:7
-m2_debt_results_jsonl=raw:132 killed:1
-m2_listed_results_jsonl=raw:229 killed:7
-active_jobs=fblock_p3(496/515, skipping R8-P3), debt_env(9 debt sites vs env_drift --all), debt_p2(132/177), listed_p1(228/646, 7 kills)
+m2_debt_results_jsonl=raw:140 killed:1
+m2_listed_results_jsonl=raw:240 killed:7
+active_jobs=fblock_p3(499/515, R10-PUMP-MODEL prelude 7.5KB), debt_env(2/9), debt_p2(140/177), listed_p1(240/646, 7 kills)
