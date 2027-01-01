@@ -7282,12 +7282,12 @@ _ZF_ROOMS = ["sensor.zf_kitchen", "sensor.zf_bed"]
 
 
 async def _zf_saved():
-    """The options the zone editor leaves of two zones, a heated floor and radiators."""
+    """The options the zone editor leaves of two zones, one on a slab."""
     entry = FakeEntry(data={"room_temperature_entities": _ZF_ROOMS}, unique_id="zf")
     flow = _zf_cf.HeatPumpOptimizerConfigFlow.async_get_options_flow(entry)
     flow.hass = FakeHass()
     flow.hass.config_entries.entries.append(entry)
-    for room, label, emitter in zip(_ZF_ROOMS, ("Kitchen", "Bedroom"), ("floor", "radiators")):
+    for room, label, emitter in zip(_ZF_ROOMS, ("Kitchen", "Bedroom"), ("slab", "direct")):
         await flow.async_step_zone_groups({_zf_zf.FIELD_PICK: _zf_zf.PICK_ADD})
         await flow.async_step_zone_group({_zf_zf.FIELD_LABEL: label, _zf_zf.FIELD_ROOMS: [room], _zf_zf.FIELD_EMITTER: emitter, _zf_zf.FIELD_AREA: 40.0})
     await flow.async_step_zone_groups({_zf_zf.FIELD_PICK: _zf_zf.PICK_DONE})
