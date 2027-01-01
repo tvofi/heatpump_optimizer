@@ -1621,7 +1621,7 @@ class ThermalLearning:
         changed, so callers can gate the one write."""
         self._meter.restore_basis(stored.get("house_heat_loss_basis"))
         live, was = self._anchors(), {zone: split.ratio for zone, split in self.splits.items()}
-        swapped = self._void(*zone_learning.swapped(stored, live), "its temperature sensor changed")
+        swapped = self._void(*zone_learning.swapped(stored, live), "its sensor changed")
         new = zone_learning.reanchored(
             (self.house_heat_loss_scale, self.house_heat_loss_samples), self.splits, was, stored, self._anchors())
         if new is None:  # below the gate, or a store with no anchor, which the caller adopts on its next save

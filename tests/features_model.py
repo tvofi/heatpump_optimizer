@@ -17171,7 +17171,7 @@ R.check("a house loss an experiment settled is counted, or the next start would 
         (learners_of(_le_hand).house_heat_loss_samples, learners_of(_le_weightless).house_heat_loss_samples) == (1, 0))
 
 # The bounded step.
-_le_trust = [round(_la_fab.loss_trust(n, h), 9) for n, h in ((0, 0.5), (148, 0.5), (149, 0.5), (149, 1.5), (400, 0.25), (400, 6.0))]
+_le_trust = [round(_la_fab.loss_trust(n, h), 9) for n, h in ((0, 0.5), (113, 0.5), (114, 0.5), (114, 1.5), (400, 0.25), (400, 6.0))]
 R.check("D7-s2-02: a settled loss may be pulled a fifth an hour, a young one by half whatever the sample spans", _le_trust == [0.5, 0.5, 0.1, 0.3, 0.05, 0.5], f"{_le_trust}")
 
 
@@ -17184,8 +17184,8 @@ def _le_zone(samples):
 
 from heatpump_optimizer import zone_learning as _la_zl  # noqa: E402
 
-_le_zones = [_le_zone(n) for n in (0, 148, 149)]
-R.check("... and a settled group's ratio with it", _le_zones == [[0.01], [0.01], [0.002]], f"{_le_zones}")
+_le_zones = [_le_zone(n) for n in (0, 227, 228)]
+R.check("... and a group's ratio with it, settled later", _le_zones == [[0.01], [0.01], [0.002]], f"{_le_zones}")
 
 
 # The small ones.

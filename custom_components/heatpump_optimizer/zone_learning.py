@@ -45,6 +45,11 @@ from .zone_groups import ZoneGroupSpec, house_temperatures, zone_arrays, zone_te
 LOWER = "lower floor"
 
 
+#: How much of its way a ratio has travelled when one sample's pull is bounded. Later than the house's level, beside
+#: which it learns from one zone's small share: bounded from 0.9 on, a group 40 % off was still 0.055 off after four days.
+RATIO_SETTLED_CONFIDENCE = 0.99
+
+
 class Split(NamedTuple):
     """One zone's learned ratio on its configured loss, and the samples behind it."""
 
@@ -114,7 +119,7 @@ def fold_splits(
         step = learner_newton_step(
             was.ratio, zone.base_u * scale, zone.capacity, residual,
             zone.air_c(opening) - opening.outdoor_temperature, dt_h,
-            trust_region=loss_trust(was.samples, dt_h), alpha=HOUSE_LOSS_ALPHA)
+            trust_region=loss_trust(was.samples, dt_h, RATIO_SETTLED_CONFIDENCE), alpha=HOUSE_LOSS_ALPHA)
         if step is not None:
             yield zone.zone_id, Split(clipped(step[1]), was.samples + 1), residual, step[0]
 
