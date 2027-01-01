@@ -1,13 +1,13 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2027-01-01T02:25:41Z",
+  "updated_at": "2027-01-01T11:34:15Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 2,
   "active_jobs": [
     "r13-find-D0-s2-neon-resume2"
   ],
-  "load_avg": 2.35,
-  "mem_free_mb": 14790,
-  "note": "claimed 1 jobs"
+  "load_avg": 4.26,
+  "mem_free_mb": 14931,
+  "note": "restarted D0-s2-neon-resume2 after quota error"
 }
