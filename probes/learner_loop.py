@@ -6,7 +6,9 @@ Both trees: PYTHONPATH=custom_components:tests:tests/hastub, this file's first a
   replaced <true> <gain>            30 days of pump A, then 60 of pump B, with and without other limits
   kinds    <summer|winter> <true> <comma list of the hot water's own power, in shares of 2.4 kW, 0: it delivers the heat asked> <flat|moving|plan180|plan300>
            (plan180, plan300: the running steps the real plan gave a 180 and a 300 litre tank over two summer days at spot prices)
-  maximum  <true> <share of a day's intervals asked at the maximum> <days> [seeds]"""
+  maximum  <true> <share of a day's intervals asked at the maximum> <days> [seeds]
+  scatter  <true> <comma list of the draw's scatter, one standard deviation> <days> [seeds]
+  cycling  <true> <comma list of litres between pump and house> <fixed|inverter> <days> [seeds]   (a thermostat's own on and off, 5 K, minute by minute)"""
 import sys
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -153,6 +155,65 @@ def maximum(true, share, days, seeds=3):
         print(NAME, f"heat-led, true {true}, {share} of the intervals at the maximum, seed {seed}: each 5 days {path}; {h.state()}; first verdict {h.first}", flush=True)
 
 
+def contrasts_of(h):
+    """Every pair's contrast, kept beside the learner's own list (head only)."""
+    kept, cls = [], getattr(acc, "ScaleDither", None)
+    if cls is None or not hasattr(cls, "take"):
+        return kept
+    real = cls.take
+
+    def take(row, *args, **kw):
+        n = len(h.cop.probe.dither.contrasts)
+        real(h.cop.probe.dither, row, *args, **kw)
+        kept.extend(h.cop.probe.dither.contrasts[n:])
+    h.cop.probe.dither.take = take
+    return kept
+
+
+def line(h, path, kept, what):
+    c = f"; {len(kept)} pairs, mean contrast {np.mean(kept):.2f} (1 follows the heat, 0 does not, 0.5 decides)" if kept else ""
+    print(NAME, f"{what}: each 10 days {path}; {h.state()}; first verdict {h.first}{c}", flush=True)
+
+
+def scatter(true, sds, days, seeds=3):
+    global NOISE
+    for sd in sds:
+        NOISE = sd
+        for seed in range(1, seeds + 1):
+            h, path = House(seed), []
+            kept = contrasts_of(h)
+            for i in range(days * 48):
+                ask = ask_of(h)
+                h.cycle(T0 + timedelta(minutes=30 * i), ask, ask * h.scale / true)
+                if i % 480 == 479:
+                    path.append(round(h.scale, 3))
+            line(h, path, kept, f"heat-led, true {true}, scatter {sd}, seed {seed}")
+
+
+def cycling(true, litres, kind, days, seeds=2):
+    """The heat the plan priced leaves the water; the pump holds it within 5 K by its own thermostat."""
+    global NOISE
+    NOISE, cop = 0.0, 3.5
+    for volume in litres:
+        for seed in range(1, seeds + 1):
+            h, path, band, e, on, ratios = House(seed), [], volume * 1.163e-3 * 5.0, 0.0, False, []
+            kept = contrasts_of(h)
+            for i in range(days * 48):
+                ask = ask_of(h)
+                need = ask * h.scale * cop  # kW of heat, what the plan priced
+                used = 0.0
+                for _ in range(30):
+                    on = True if e <= 0.0 else False if e >= band else on
+                    kw = 0.0 if not on else TOP if kind == "fixed" else min(TOP, max(0.5 * TOP, need / (cop * true)))
+                    e += (kw * cop * true - need) / 60
+                    used += kw / 30
+                ratios.append(used / (ask * h.scale / true))
+                h.cycle(T0 + timedelta(minutes=30 * i), ask, used)
+                if i % 480 == 479:
+                    path.append(round(h.scale, 3))
+            line(h, path, kept, f"heat-led {kind} pump on its own thermostat, {volume:.0f} l, true {true}, seed {seed}, scatter of the half-hour draw {np.std(ratios):.2f} round {np.mean(ratios):.2f}")
+
+
 A = sys.argv[2:]
 nums = lambda s: [float(x) for x in s.split(",")]  # noqa: E731
 if sys.argv[1] == "restart":
@@ -161,5 +222,9 @@ elif sys.argv[1] == "replaced":
     replaced(float(A[0]), float(A[1]))
 elif sys.argv[1] == "kinds":
     kinds(A[0], float(A[1]), nums(A[2]), A[3])
+elif sys.argv[1] == "scatter":
+    scatter(float(A[0]), nums(A[1]), int(A[2]), int(A[3]) if len(A) > 3 else 3)
+elif sys.argv[1] == "cycling":
+    cycling(float(A[0]), nums(A[1]), A[2], int(A[3]), int(A[4]) if len(A) > 4 else 2)
 else:
     maximum(float(A[0]), float(A[1]), int(A[2]), int(A[3]) if len(A) > 3 else 3)
