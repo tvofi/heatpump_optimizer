@@ -12,6 +12,12 @@ from heatpump_optimizer import heat_curve, pump_arbiter as arb
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
 from heatpump_optimizer.optimizer import OptimizationResult
 logging.disable(logging.CRITICAL)
+try:
+    from heatpump_optimizer import write_door as _door      # its day runs on the system clock from 79054b2fd0 on
+    if hasattr(_door, "time"):
+        _door.time = type("W", (), {"time": staticmethod(lambda: dt_util.utcnow().timestamp())})
+except ImportError:
+    pass
 SC = sys.argv[1]; HOURS = int(sys.argv[2]) if len(sys.argv) > 2 else 24
 t0, minute = datetime(2026, 1, 14, 12, tzinfo=timezone.utc), timedelta(minutes=1)
 clock = [0.0]
