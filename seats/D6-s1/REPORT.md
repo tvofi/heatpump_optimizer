@@ -4,29 +4,30 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. Files: README.md, docs/conf
 
 ## How the claims were settled
 
-4457 units, 3577 claims: **976 by a run, 2538 by reading the named lines, 63 unverifiable**. 48 claims are false.
+4457 units, 3577 claims: **985 by a run, 2548 by reading the named lines, 44 unverifiable**. 49 claims are false.
 
 | file | run | read | unverifiable | false |
 |---|---|---|---|---|
 | DISCLAIMER.md | 3 | 9 | 5 | 0 |
-| README.md | 64 | 490 | 12 | 9 |
-| RELEASE_NOTES.md | 82 | 667 | 32 | 9 |
+| README.md | 66 | 492 | 8 | 10 |
+| RELEASE_NOTES.md | 89 | 667 | 25 | 9 |
 | ROADMAP.md | 3 | 3 | 3 | 1 |
 | custom_components/heatpump_optimizer/topology.py | 693 | 32 | 0 | 11 |
-| docs/configuration.md | 131 | 1322 | 11 | 18 |
+| docs/configuration.md | 131 | 1330 | 3 | 18 |
 | tools/site/build_docs.mjs | 0 | 15 | 0 | 0 |
 
 A `run:` row was decided by a harness or a command that computes the value. A `read:` row was decided by reading the code lines in its command; nothing was driven, so it shows what the code says, not what an install does. For RELEASE_NOTES.md the lines are mostly those of the release's own tag, in its code or in the suite check that drives the behaviour (the suites of old tags were read, not run), and a sentence with several clauses counts as read where its deciding clause was found. About 400 of those rows are one-line bullets on a merge: for each, the lines of the merge's own diff nearest to the bullet were read, which shows that the change was made, not that it has the effect. In topology.py the runs render every sentence on 3,948 configurations and show that it appears where its condition holds; what a sentence then says about the model was read in the code. An unverifiable row names its obstacle. The first session had marked 2,679 rows true from a shared word; those verdicts were dropped and each row was judged again. `build_ledger.py` now folds only the two verdict files, `judged.tsv` and `part2.tsv`.
 
 ## Findings
 
-### D6-s1-01 (low) README.md: 8 statements the code contradicts
+### D6-s1-01 (low) README.md: 9 statements the code contradicts
 
-8 statements of README.md (learners said to run by default, two retired repair notices, a read-only set-up check, the disinfection target, six entities, a retry on every update) differ from what production does.
+9 statements of README.md (learners said to run by default, two retired repair notices, a read-only set-up check, the disinfection target, six entities, a retry on every update, the order of the Quick setup screens) differ from what production does.
 
 - Measured: 5 with `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/doc_probes.py`; with doc_probes.py --perturb cycle_above makes a cycle write the disinfection temperature alone: 4.
 - README.md#b6724fac8e, line 57: Solar-aperture and internal-gains learning are off until switched on under Advanced learning features. (run: learners: solar aperture and internal gains learning off on a default install)
 - README.md#4c15fe28c4, line 57: The comfort preference and the heat-curve correction are learned only after their options are switched on. (run: learners: comfort-preference and heat-curve learning off on a default install)
+- README.md#81184b8af4, line 393: Quick setup opens the heat pump device page first and asks the house questions after it (run: quick_first: the first screen after choosing Quick setup is device_prefill, and the house questions follow it; the other arrows follow config_flow.py:3029-3106 and 3185-3262)
 - README.md#a8a84dafa7, line 636: Eight more are disabled without a hot water tank: the six sensors and the DHW Boost and Block DHW switches. (run: 28 entities are off without hot water against 20 with it: the six named and the switches DHW Boost and Block DHW)
 - README.md#07b45b56e6, line 885: Set-up check saves a suggested figure once it is confirmed; only the overview and the text page are read-only. (run: check_readonly: confirming a suggested figure wrote heat_pump_max_power=6.5 to the options)
 - README.md#be83f3f2ab, line 1001: The turn-on is tried twice in one cycle, then not again until the next cycle. (run: disinfection_retry: 2 turn-on calls in 10 updates with a refusing service)
@@ -115,7 +116,7 @@ README.md#cf23ea8ed6 is false as well and is not counted above: it is known open
 
 - D6.M2: host blocked (img.shields.io, developer.tibber.com, my.home-assistant.io, www.python.org, hacs.xyz, buymeacoffee.com): the HEAD check of each external link to these hosts
 - D6.M2: host blocked (github.com for the repositories strutsfarm/heatpump_optimizer, strutsfarm/ecl110, tvofi/ha-nuclear-whatif, tvofi/esphome-heating-monitor, tvofi/tuya_heat_pump): this box's GitHub access answers 403 for repositories outside its scope, so the HEAD check of these links says nothing about them
-- D6.M2: 63 claim rows stay unverifiable: RELEASE_NOTES.md 32, docs/configuration.md 11, README.md 12, DISCLAIMER.md 5, ROADMAP.md 3; each row names its obstacle
+- D6.M2: 44 claim rows stay unverifiable: RELEASE_NOTES.md 25, docs/configuration.md 3, README.md 8, DISCLAIMER.md 5, ROADMAP.md 3; each row names its obstacle
 - D6.M2: Install-dependent claims were run on the states the probes build or read in the deciding code, not on each of the 35 levels check_scopes.py --population prints, nor in a live Home Assistant or a browser
 
 ## Leads

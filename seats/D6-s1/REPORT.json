@@ -846,27 +846,21 @@
    "step": "D6.M2",
    "enumerator": "python3 $REPO/tools/audit/text_ledger.py units --dim D6 --seat D6-s1 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4457,
-   "examined": 4385,
+   "examined": 4404,
    "not_reached": [
     "DISCLAIMER.md#eeaf8ebb3e",
     "DISCLAIMER.md#236d8ee9aa",
     "DISCLAIMER.md#8408fb9cd7",
     "DISCLAIMER.md#1014c97f52",
     "DISCLAIMER.md#e8ee4ef22b",
-    "README.md#09821fe034",
-    "README.md#07dd328d0b",
     "README.md#44ce882061",
     "README.md#e1218134de",
     "README.md#787024594e",
     "README.md#b039f288ac",
-    "README.md#3987e8e9db",
     "README.md#c3d2d61a91",
     "README.md#46b4a55a25",
     "README.md#ca72c01fc0",
-    "README.md#81184b8af4",
     "README.md#61abeba599",
-    "RELEASE_NOTES.md#1c4c8bf200",
-    "RELEASE_NOTES.md#4d7f1c3610",
     "RELEASE_NOTES.md#0d929d8cd2",
     "RELEASE_NOTES.md#59f846eecb",
     "RELEASE_NOTES.md#06105889c4",
@@ -884,8 +878,6 @@
     "RELEASE_NOTES.md#b98618aed6",
     "RELEASE_NOTES.md#626b31fde1",
     "RELEASE_NOTES.md#52d74f9a53",
-    "RELEASE_NOTES.md#f9fdbe0351",
-    "RELEASE_NOTES.md#54b7861023",
     "RELEASE_NOTES.md#f1f412e083",
     "RELEASE_NOTES.md#ed4410c73c",
     "RELEASE_NOTES.md#b53049a713",
@@ -894,21 +886,10 @@
     "RELEASE_NOTES.md#6c5b91f01e.12",
     "RELEASE_NOTES.md#e055a6a5d0",
     "RELEASE_NOTES.md#665e7600e4",
-    "RELEASE_NOTES.md#ed4eaad7fc",
-    "RELEASE_NOTES.md#c0d82b5637",
-    "RELEASE_NOTES.md#66de8e23ac",
     "ROADMAP.md#bfedc4f54c",
     "ROADMAP.md#a75278a764",
     "ROADMAP.md#b936691472",
-    "docs/configuration.md#30a8ac1bb2",
-    "docs/configuration.md#3aba28d55b",
-    "docs/configuration.md#13246537b3",
-    "docs/configuration.md#587d7463c2",
-    "docs/configuration.md#85ba9b6c33",
-    "docs/configuration.md#34ec37ed67",
-    "docs/configuration.md#487a2f2eab",
     "docs/configuration.md#61e14b3125",
-    "docs/configuration.md#f5c933cafa",
     "docs/configuration.md#69fdeceb8d",
     "docs/configuration.md#d9c0fa8973",
     "README.md#cde1242fd3 (HEAD of its external link)",
@@ -3735,7 +3716,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "Claims settled by a run: 976. By reading the named lines: 2538. Unverifiable, with the obstacle in the row: 63. 48 claims are false. A read row says what the lines do; no run was observed for it. C240 to C252, C630, C631, C634 and C639 were tried row by row; some of their rows are among the unverifiable ones. Known open met: D6-s1-85, D6-s1-91, D6-s8-02, D6-s11-13."
+   "evidence": "Claims settled by a run: 985. By reading the named lines: 2548. Unverifiable, with the obstacle in the row: 44. 49 claims are false. A read row says what the lines do; no run was observed for it. C240 to C252, C630, C631, C634 and C639 were tried row by row; some of their rows are among the unverifiable ones. Known open met: D6-s1-85, D6-s1-91, D6-s8-02, D6-s11-13."
   },
   {
    "step": "D6.M3",
@@ -3763,7 +3744,7 @@
   },
   {
    "step": "D6.M2",
-   "what": "63 claim rows stay unverifiable: RELEASE_NOTES.md 32, docs/configuration.md 11, README.md 12, DISCLAIMER.md 5, ROADMAP.md 3; each row names its obstacle"
+   "what": "44 claim rows stay unverifiable: RELEASE_NOTES.md 25, docs/configuration.md 3, README.md 8, DISCLAIMER.md 5, ROADMAP.md 3; each row names its obstacle"
   },
   {
    "step": "D6.M2",
@@ -3775,10 +3756,10 @@
    "id": "D6-s1-01",
    "scope": "D6-s1",
    "step": "D6.M2",
-   "title": "README.md: 8 statements the code contradicts",
+   "title": "README.md: 9 statements the code contradicts",
    "severity": "low",
-   "claim": "8 statements of README.md (learners said to run by default, two retired repair notices, a read-only set-up check, the disinfection target, six entities, a retry on every update) differ from what production does.",
-   "mechanism": "The text was written for an earlier behaviour, or describes one case as the whole. What holds instead, per statement: line 57: Solar-aperture and internal-gains learning are off until switched on under Advanced learning features. | line 57: The comfort preference and the heat-curve correction are learned only after their options are switched on. | line 636: Eight more are disabled without a hot water tank: the six sensors and the DHW Boost and Block DHW switches. | line 885: Set-up check saves a suggested figure once it is confirmed; only the overview and the text page are read-only. | line 1001: The turn-on is tried twice in one cycle, then not again until the next cycle. | line 1012: A cycle writes the higher of the charge limit and the disinfection temperature. | line 1032: The notice was retired; the Set-up check's 'One sensor is chosen for two different waters' covers it. | line 1033: The notice was retired; the Set-up check's 'A floor loop is warmer than floor heating gets' covers it. The reading is still ignored.",
+   "claim": "9 statements of README.md (learners said to run by default, two retired repair notices, a read-only set-up check, the disinfection target, six entities, a retry on every update, the order of the Quick setup screens) differ from what production does.",
+   "mechanism": "The text was written for an earlier behaviour, or describes one case as the whole. What holds instead, per statement: line 57: Solar-aperture and internal-gains learning are off until switched on under Advanced learning features. | line 57: The comfort preference and the heat-curve correction are learned only after their options are switched on. | line 393: Quick setup opens the heat pump device page first and asks the house questions after it | line 636: Eight more are disabled without a hot water tank: the six sensors and the DHW Boost and Block DHW switches. | line 885: Set-up check saves a suggested figure once it is confirmed; only the overview and the text page are read-only. | line 1001: The turn-on is tried twice in one cycle, then not again until the next cycle. | line 1012: A cycle writes the higher of the charge limit and the disinfection temperature. | line 1032: The notice was retired; the Set-up check's 'One sensor is chosen for two different waters' covers it. | line 1033: The notice was retired; the Set-up check's 'A floor loop is warmer than floor heating gets' covers it. The reading is still ignored.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/doc_probes.py",
     "harness_path": "dev/audit/rounds/round13/D6/s1/doc_probes.py",
@@ -3809,7 +3790,7 @@
    "proposed_fix_scope": "Correct the named statements to the truth column of LEDGER.tsv; no code change.",
    "reproduction_steps": [
     "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/doc_probes.py",
-    "the other two: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/part2_probes.py (README count 2; --perturb six_more and --perturb disinfection_retry each give 1)"
+    "the other three: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/part2_probes.py (README count 3; --perturb six_more, disinfection_retry and quick_first each give 2)"
    ]
   },
   {

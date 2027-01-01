@@ -121,6 +121,16 @@ def room_source_stale():
     return any(b != 60.0 for _a, b in got), f"age limit in minutes (source that polls, source that reports on change): surface {got[0]}, power {got[1]}"
 
 
+@probe("README.md", "quick_first", "393-430")
+def quick_first():
+    """Setup diagram: 'Quick setup (recommended)' leads to the house questions, and those lead to the device page."""
+    from heatpump_optimizer import config_flow
+    flow = config_flow.HeatPumpOptimizerConfigFlow()
+    flow.hass, flow.context, flow._quick_path = FakeHass(), {"source": "user"}, PERT == "quick_first"
+    first = asyncio.run(flow.async_step_quick_setup(None))["step_id"]
+    return first != "quick_setup", f"first screen of Quick setup: {first}"
+
+
 if __name__ == "__main__":
     t0, c0 = time.process_time(), time.thread_time()
     counts = {}
