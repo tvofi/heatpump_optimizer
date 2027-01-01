@@ -9,7 +9,7 @@ The reviewer's rv/attack.py, extended, is spike/review_points.py.
 4. Temperatures: settled. The reading at an interval's close stands for the whole interval: 192 of 192 at 10, 15, 30, 60 and 120 minutes. An empty cell now means no usable reading; the carry says so.
 - Note, longest action: settled. Stretches are summed per action: 9 minutes wins over 6 with 0, 1 and 2 cuts.
 - Note, start in the middle of a quarter: in the carry to R13-LOOK-BACK, unmarked in the record.
-- Found on the way: the last interval was lost at unload (the flush now takes what waits), and facts heard before the file could be read (six hours unreadable: nothing lost).
+- Deferring the work to the cycle's step needed two cares, both measured: the flush takes what still waits, so the last interval is not lost at unload; and facts wait until the file is read (six hours unreadable: nothing lost).
 
 Again, as in round one: 30 house runs, kWh equal and cost within 0.0002; totals identical to untouched main, 30 of 30. File 71 KB (was 64), memory 81 KB, 1 to 3 bytes a cycle.
 Suites on the prototype: structure (no budget raised), finite_boundary, debug_collect, features_surface pass on the final code; features_cycle, features_dhw, features_model passed just before one last edit that only respells four sensor reads.
@@ -21,4 +21,4 @@ Not run: the full gate, tests/stress.py, tests/features.py, a real Home Assistan
 Decisions routed by the review, still open:
 - Owner: the record has no switch to turn it off, and it stays at a reset and after removal. With point 1 corrected, it is in Home Assistant's folder and its backups, and not in the bundle or diagnostics.
 - Orchestrator: coordinator.py after R13-CALENDAR-AND-SMALL; ledger.py in turn with R13-HONEST-SAVING; the group also edits debugger.py, room_history.py and __init__.py.
-Comms: checkpoint and heartbeat pushes to the comms ref failed after the first one in this box; the inbox showed no command.
+Comms: one checkpoint push failed; the later heartbeats landed. The inbox showed no command.
