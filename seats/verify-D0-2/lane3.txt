@@ -1,0 +1,2 @@
+v1_74_wood|python3 dev/audit/rounds/round13/D0/s2-twin/f4_dhw_continuation.py --profiles winter_narrow,winter_moderate,flat --weathers winter_cold --plants wood --out $O/v1_74_wood.jsonl
+v1_74_plain_vs|python3 dev/audit/rounds/round13/D0/s2-twin/f4_dhw_continuation.py --profiles winter_typical,winter_extreme,flat --weathers winter_cold --plants plain,valve-storage --out $O/v1_74_plain_vs.jsonl

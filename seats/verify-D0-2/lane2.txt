@@ -1,0 +1,5 @@
+v1_01_cell|python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --cells winter_extreme/winter_mild/two-zone/dhw/plain/24h
+v1_01_flat|python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --cells winter_extreme/winter_mild/two-zone/dhw/plain/24h --price flat
+v1_01_pinned|python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --cells winter_extreme/winter_mild/two-zone/dhw/plain/24h --perturb pinned
+v1_01_stage|python3 dev/audit/rounds/round13/D0/s2/dhwstage.py winter_extreme/winter_mild/two-zone/dhw/plain/24h
+v1_73_quick|python3 dev/audit/rounds/round13/D0/s2-twin/f3_run_bounds_dhw_headroom.py --quick --out $O/v1_73_quick.jsonl

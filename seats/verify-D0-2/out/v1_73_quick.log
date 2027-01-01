@@ -1,0 +1,15 @@
+[1/2] winter_narrow/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h gap=0.040478 (0.0304%) s0=6.0 starts=5->5 res=0.0
+[2/2] flat/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h gap=0.012100 (0.0114%) s0=1.19415 starts=3->3 res=0.0
+RESULT cells=2 count
+RESULT nonflat_hits_gt_0_01=1 count
+RESULT flat_hits_gt_0_01=1 count
+RESULT max_gap_obj=0.040478 sek_eq
+RESULT max_gap_pct=0.0304 pct
+RESULT max_gap_cell=winter_narrow/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h cell
+RESULT max_flat_gap_obj=0.012100 sek_eq
+RESULT out_path=/root/verify-D0-2/out/v1_73_quick.jsonl path
+RESULT wall_s=40.372 s
+RESULT cpu_s=29.345 s
+RESULT thread_factor=1.0002 ratio
+RESULT load1=3.74 load
+RESULT swapins=0 count

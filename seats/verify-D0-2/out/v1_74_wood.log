@@ -1,0 +1,16 @@
+[1/3] winter_narrow/winter_cold/two-zone/dhw/wood/24h gap=1.410879 (0.9649%) cost=77.85->82.54 s0=1.50307 res=0.0
+[2/3] winter_moderate/winter_cold/two-zone/dhw/wood/24h gap=0.718034 (0.6493%) cost=64.21->54.96 s0=0.6644 res=0.0
+[3/3] flat/winter_cold/two-zone/dhw/wood/24h gap=0.521024 (0.4536%) cost=75.83->77.26 s0=1.48835 res=0.0
+RESULT cells=3 count
+RESULT nonflat_hits_gt_0_05=2 count
+RESULT flat_hits_gt_0_05=1 count
+RESULT max_gap_obj=1.410879 sek_eq
+RESULT max_gap_pct=0.9649 pct
+RESULT max_gap_cell=winter_narrow/winter_cold/two-zone/dhw/wood/24h cell
+RESULT max_flat_gap_obj=0.521024 sek_eq
+RESULT out_path=/root/verify-D0-2/out/v1_74_wood.jsonl path
+RESULT wall_s=83.708 s
+RESULT cpu_s=72.552 s
+RESULT thread_factor=1.0001 ratio
+RESULT load1=3.84 load
+RESULT swapins=0 count

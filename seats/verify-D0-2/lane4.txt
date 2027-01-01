@@ -1,0 +1,2 @@
+v1_72_quick|python3 dev/audit/rounds/round13/D0/s2-twin/f2_commit_zero_floor.py --mode quick --out $O/v1_72_quick.jsonl
+v1_72_open|python3 dev/audit/rounds/round13/D0/s2-twin/f2_commit_zero_floor.py --mode open --profiles winter_typical,winter_extreme,winter_narrow,winter_moderate,flat --weathers shoulder,winter_cold --dhw no-dhw --plants flow-setpoint-behind-valve --out $O/v1_72_open.jsonl

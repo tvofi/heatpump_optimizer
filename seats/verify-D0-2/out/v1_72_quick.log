@@ -1,0 +1,17 @@
+[1/2] winter_typical/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/24h gap=0.095656 pct=0.5609 s0=0.0 sub_kwh=0.53646
+[2/2] flat/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/24h gap=0.0 pct=0.0 s0=0.0 sub_kwh=3.04633
+RESULT cells=2 count
+RESULT errors=0 count
+RESULT nonflat_hits_gt_0_01=1 count
+RESULT flat_hits_gt_0_01=0 count
+RESULT step0_flips=0 count
+RESULT max_gap_obj=0.095656 sek_eq
+RESULT max_gap_pct=0.5609 pct
+RESULT max_flat_gap_obj=0.000000 sek_eq
+RESULT max_pert_residual=0.000000 sek_eq
+RESULT out_path=/root/verify-D0-2/out/v1_72_quick.jsonl path
+RESULT wall_s=12.213 s
+RESULT cpu_s=9.407 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=2.42 load
+RESULT swapins=0 count

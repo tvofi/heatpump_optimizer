@@ -1,0 +1,2 @@
+v1_71_open6h|python3 dev/audit/rounds/round13/D0/s2-twin/f1_hold_schedule_coupling.py --mode open-6h --out $O/v1_71_open6h.jsonl
+v1_71_mpc_flat|python3 dev/audit/rounds/round13/D0/s2-twin/f1_hold_schedule_coupling.py --mode mpc --mpc-cases flat/winter_cold,flat/shoulder --cadences 2,8 --out $O/v1_71_mpc_flat.jsonl

@@ -1,0 +1,4 @@
+[1/20] winter_typical/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/24h gap=0.095656 pct=0.5609 s0=0.0 sub_kwh=0.53646
+[6/20] winter_extreme/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/24h gap=0.09612 pct=0.3465 s0=0.0 sub_kwh=0.47816
+[8/20] winter_extreme/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/24h gap=0.077072 pct=0.0619 s0=0.00261 sub_kwh=0.6706
+[10/20] winter_narrow/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/24h gap=0.0 pct=0.0 s0=0.0 sub_kwh=0.0

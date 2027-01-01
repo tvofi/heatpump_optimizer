@@ -1,0 +1,79 @@
+  winter_typical/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.2824 (0.94%) s0=6.000 feas=True res=0.00000
+  winter_typical/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/6h    prop=0 vt=0->1 gap=0.2824 (0.94%) s0=6.000 feas=True res=0.00000
+  winter_typical/winter_mild/two-zone/no-dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.0740 (0.46%) s0=0.000 feas=True res=0.00000
+  winter_typical/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/6h    prop=0 vt=0->1 gap=0.0740 (0.46%) s0=0.000 feas=True res=0.00000
+  winter_typical/winter_mild/single-zone/no-dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.0197 (0.14%) s0=0.000 feas=True res=0.00000
+  winter_typical/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.0197 (0.14%) s0=0.000 feas=True res=0.00000
+  winter_typical/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/6h    prop=0 vt=0->1 gap=0.4797 (3.98%) s0=0.000 feas=True res=0.00000
+  winter_typical/shoulder/two-zone/dhw/flow-setpoint-behind-valve/6h       prop=0 vt=0->1 gap=0.4797 (3.98%) s0=0.000 feas=True res=0.00000
+  winter_typical/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.1193 (1.06%) s0=0.000 feas=True res=0.00000
+  winter_typical/shoulder/single-zone/dhw/flow-setpoint-behind-valve/6h    prop=0 vt=0->1 gap=0.1193 (1.06%) s0=0.000 feas=True res=0.00000
+  winter_typical/winter_cold/two-zone/no-dhw/valve-storage/6h:cc0.5        prop=0 vt=0->1 gap=0.0471 (0.16%) s0=0.000 feas=True res=0.00000
+  winter_typical/winter_cold/two-zone/no-dhw/valve-storage/6h:cc0.1        prop=0 vt=0->1 gap=0.2824 (0.94%) s0=6.000 feas=True res=0.00000
+  winter_extreme/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.4108 (0.94%) s0=6.000 feas=True res=0.00000
+  winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/6h    prop=0 vt=0->1 gap=0.4108 (0.94%) s0=6.000 feas=True res=0.00000
+  winter_extreme/winter_mild/two-zone/no-dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.0915 (0.40%) s0=0.000 feas=True res=0.00000
+  winter_extreme/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/6h    prop=0 vt=0->1 gap=0.0915 (0.40%) s0=0.000 feas=True res=0.00000
+  winter_extreme/winter_mild/single-zone/no-dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.0186 (0.09%) s0=0.000 feas=True res=0.00000
+  winter_extreme/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.0186 (0.09%) s0=0.000 feas=True res=0.00000
+  winter_extreme/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/6h    prop=0 vt=0->1 gap=0.5089 (2.98%) s0=0.000 feas=True res=0.00000
+  winter_extreme/shoulder/two-zone/dhw/flow-setpoint-behind-valve/6h       prop=0 vt=0->1 gap=0.5089 (2.98%) s0=0.000 feas=True res=0.00000
+  winter_extreme/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.1119 (0.70%) s0=0.000 feas=True res=0.00000
+  winter_extreme/shoulder/single-zone/dhw/flow-setpoint-behind-valve/6h    prop=0 vt=0->1 gap=0.1119 (0.70%) s0=0.000 feas=True res=0.00000
+  winter_extreme/winter_cold/two-zone/no-dhw/valve-storage/6h:cc0.5        prop=0 vt=0->1 gap=0.0534 (0.12%) s0=0.000 feas=True res=0.00000
+  winter_extreme/winter_cold/two-zone/no-dhw/valve-storage/6h:cc0.1        prop=0 vt=0->1 gap=0.4108 (0.94%) s0=6.000 feas=True res=0.00000
+  winter_narrow/winter_mild/two-zone/no-dhw/flow-setpoint-behind-valve/6h  prop=0 vt=0->1 gap=0.1229 (0.34%) s0=0.000 feas=True res=0.00000
+  winter_narrow/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/6h     prop=0 vt=0->1 gap=0.1229 (0.34%) s0=0.000 feas=True res=0.00000
+  winter_narrow/winter_mild/single-zone/no-dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.0166 (0.05%) s0=0.000 feas=True res=0.00000
+  winter_narrow/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/6h  prop=0 vt=0->1 gap=0.0166 (0.05%) s0=0.000 feas=True res=0.00000
+  winter_narrow/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/6h     prop=0 vt=0->1 gap=0.5610 (2.15%) s0=0.000 feas=True res=0.00000
+  winter_narrow/shoulder/two-zone/dhw/flow-setpoint-behind-valve/6h        prop=0 vt=0->1 gap=0.5610 (2.15%) s0=0.000 feas=True res=0.00000
+  winter_narrow/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/6h  prop=0 vt=0->1 gap=0.0987 (0.41%) s0=0.000 feas=True res=0.00000
+  winter_narrow/shoulder/single-zone/dhw/flow-setpoint-behind-valve/6h     prop=0 vt=0->1 gap=0.0987 (0.41%) s0=0.000 feas=True res=0.00000
+  winter_narrow/winter_cold/two-zone/no-dhw/valve-storage/6h:cc0.5         prop=0 vt=0->1 gap=0.2401 (0.35%) s0=6.000 feas=True res=0.00000
+  winter_moderate/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.4338 (0.94%) s0=6.000 feas=True res=0.00000
+  winter_moderate/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/6h   prop=0 vt=0->1 gap=0.4338 (0.94%) s0=6.000 feas=True res=0.00000
+  winter_moderate/winter_mild/two-zone/no-dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.0946 (0.39%) s0=0.000 feas=True res=0.00000
+  winter_moderate/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/6h   prop=0 vt=0->1 gap=0.0946 (0.39%) s0=0.000 feas=True res=0.00000
+  winter_moderate/winter_mild/single-zone/no-dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.0184 (0.08%) s0=0.000 feas=True res=0.00000
+  winter_moderate/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.0184 (0.08%) s0=0.000 feas=True res=0.00000
+  winter_moderate/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/6h   prop=0 vt=0->1 gap=0.5141 (2.86%) s0=0.000 feas=True res=0.00000
+  winter_moderate/shoulder/two-zone/dhw/flow-setpoint-behind-valve/6h      prop=0 vt=0->1 gap=0.5141 (2.86%) s0=0.000 feas=True res=0.00000
+  winter_moderate/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/6h prop=0 vt=0->1 gap=0.1105 (0.66%) s0=0.000 feas=True res=0.00000
+  winter_moderate/shoulder/single-zone/dhw/flow-setpoint-behind-valve/6h   prop=0 vt=0->1 gap=0.1105 (0.66%) s0=0.000 feas=True res=0.00000
+  winter_moderate/winter_cold/two-zone/no-dhw/valve-storage/6h:cc0.5       prop=0 vt=0->1 gap=0.0546 (0.12%) s0=0.000 feas=True res=0.00000
+  winter_moderate/winter_cold/two-zone/no-dhw/valve-storage/6h:cc0.1       prop=0 vt=0->1 gap=0.4338 (0.94%) s0=6.000 feas=True res=0.00000
+  flat/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/6h           prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+  flat/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/6h              prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+  flat/winter_cold/single-zone/no-dhw/flow-setpoint-behind-valve/6h        prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+  flat/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/6h           prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+  flat/winter_mild/two-zone/no-dhw/flow-setpoint-behind-valve/6h           prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+  flat/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/6h              prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+  flat/winter_mild/single-zone/no-dhw/flow-setpoint-behind-valve/6h        prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+  flat/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/6h           prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+  flat/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/6h              prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+  flat/shoulder/two-zone/dhw/flow-setpoint-behind-valve/6h                 prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+  flat/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/6h           prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+  flat/shoulder/single-zone/dhw/flow-setpoint-behind-valve/6h              prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+  flat/winter_cold/two-zone/no-dhw/valve-storage/6h:cc0.5                  prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+  flat/winter_cold/two-zone/no-dhw/valve-storage/6h:cc0.1                  prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+  flat/winter_cold/two-zone/no-dhw/valve-storage/6h                        prop=0 vt=0->0 gap=0.0000 (0.00%) s0=0.000 feas=True res=0.00000
+RESULT mode=open-6h count
+RESULT open_cells=75 count
+RESULT nonflat_hits_gt_0_01=45 count
+RESULT flat_hits_gt_0_01=0 count
+RESULT max_gap_obj=0.560968 sek_eq
+RESULT max_gap_pct=2.1472 pct
+RESULT max_gap_cell=winter_narrow/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/6h cell
+RESULT pert_residual_at_max=0.000000 sek_eq
+RESULT loo_min=0.016572 sek_eq
+RESULT loo_max=0.560968 sek_eq
+RESULT loo_mean_drop_best=0.207628 sek_eq
+RESULT flat_max_gap_obj=0.000000 sek_eq
+RESULT step0_differs_among_hits=10 count
+RESULT out_path=/root/verify-D0-2/out/v1_71_open6h.jsonl path
+RESULT wall_s=124.915 s
+RESULT cpu_s=93.566 s
+RESULT thread_factor=1.0763 ratio
+RESULT load1=3.79 load
+RESULT swapins=0 count

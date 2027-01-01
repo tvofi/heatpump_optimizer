@@ -1,0 +1,4 @@
+RESULT dhw_gap[winter_extreme/winter_mild/two-zone/dhw/plain/24h]=1.0200 SEK dE=1.020 of 44.1 step0=False evals=1217 cpu=4
+RESULT thread_factor=1.001 ratio
+RESULT load1=2.03 load
+RESULT swapins=0 count
