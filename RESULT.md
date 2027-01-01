@@ -1,10 +1,13 @@
 INCOMPLETE
-Second review of R13-WRITE-DOOR at 9ee7ed67e60b99b547535211b98ed54e08756da6 (two commits after 9dc54796), base 4989674191b5. Reading done, probes running.
+Second review of R13-WRITE-DOOR, second reviewer. Read and probed at 9ee7ed67e60b and at its repair 55db8fafbc23a02c70c9c196bfca570fa5cab58a; base 4989674191b5. Written before the first reviewer's ref was opened.
 
-Census of service calls in custom_components at this head (own search): write_door.py:60 is the only device call. Outside it: coordinator.py:4558 weather.get_forecasts (a read), assistant_flow.py:141 ai_task.generate_data (no device), services.py async_register (no call). Every writer reaches the door: inputs.write_setpoint, pump_slots.send, pump_arbiter._send_supply, circulation._send and command, heat_curve publish_one, pump_mode.write_mode, DisinfectionSwitch (coordinator.py:2469).
+## Blocking at 9ee7ed67e60b, sent to the fixer, repaired at 55db8fafbc
+1. Heat curve, kind offset (heat_curve.py:466): a call that raised counted against the 24 h write guard. One 16-minute fault at minute 120, then a healthy entity: 360 / 240 / 120 minutes off the plan's offset with cycles of 120 / 60 / 30 minutes; base 0 / 0 / 0. The publisher answered "landed" meanwhile. By probe. At 55db8fafbc: 0 / 0 / 0, and after faults of 2.5, 9 and 21 h the first landed write comes at once (was 1350, 960, 210 minutes).
+2. The same function: a lost offset whose one re-send raised was counted as a second miss: a false "does not hold" and the next call six hours on (base too). At 55db8fafbc it is sent in the next minute, as the valve and the pump are.
 
-Written down before the first reviewer's ref was opened, to be proven by probe next:
-- C1 heat curve, offset kind: a call that raised counts against the 24 h write guard, and after recovery the curve is refused until the first stamps are a day old; the publisher answers "landed" meanwhile.
-- C5 heat curve: a lost offset whose one re-send raises or is refused is counted as the second miss: a false "does not hold" warning and six hours without a re-send.
-- C8 an owed write of the power switch, valve, frequency, pumps and curve is not sent on the next minute in Comfort or Boost mode.
-- C2 a change made by an automation counts as a loss (named as a known limit in the change's own text, not in the user's documents).
+## Open, not blocking
+3. Medium, new with this change, by probe: a change on the valve or a circulation pump that names no user is taken back. That is Apple Home, the button on the device, and a signed-in person whose device answers more than 5 s after the call (Home Assistant drops the caller's context then, helpers/entity.py CONTEXT_RECENT_TIME_SECONDS). Changed at minute 65, undone at minute 75, up to six times a day; base never. The body names only an automation, and promises the signed-in person's change stays; the user's documents say nothing.
+4. Low, as base, by probe: the promise "sent when it is back, on the next minute" holds in Auto and Economy only. In Comfort and Boost an owed write waits for the next cycle (devices away in minutes 29-32: minute 60 with a cycle of 30, minute 240 with 120). pump_arbiter.step_gate and _action_supply.
+5. Low, new, by probe: nobody is told that the power switch is renamed, removed or away. switch_supply answers "owed" before any log (pump_arbiter.py:1906). Base made the call and Home Assistant warned of it, 77 times in a day. The valve, the frequency, the pumps and the arbiter's slots are silent on base too; the curve alone says it.
+6. Low, as base, by path: the peak guard's nudge and its release are published outside run_writers (step_transition), so one that raises waits for the next quarter, not the next minute.
+7. Low, as base, by probe: a hot-water set-point call that raises and still arrives while the entry unloads leaves the tank at its 30 °C gate: the release compares with the record, which still says 50.
