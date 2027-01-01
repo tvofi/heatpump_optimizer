@@ -1,0 +1,251 @@
+# ids ~ file under custom_components/heatpump_optimizer (or repo path) ~ exact code substring that decides the sentence
+H2,H703-H708 ~ @exists ~ README.md docs/configuration.md docs/architecture.md docs/dashboard-card.md docs/heat-curve.md
+H21 ~ const.py ~ DEFAULT_OPTIMIZATION_INTERVAL: Final = 30
+H22 ~ pump_arbiter.py ~ if held.step_cut != step or held.step_pending:
+H26,H28,H40 ~ optimizer.py ~ method="L-BFGS-B"
+H27,H28,H235,H236 ~ dhw_planner.py ~ objective, A_ub=a_ub, b_ub=b_ub, bounds=bounds, method="highs"
+H32,H31 ~ dhw_charges.py ~ _DHW_REFILL_WINDOW_HOURS
+H38,H39 ~ optimizer.py ~ def _space_only_starts(
+H39 ~ optimizer.py ~ _CONTINUATION_WIDTH_K, _CONTINUATION_KEPT = 0.1, 2
+H42,H44 ~ optimizer.py ~ for step in range(_DESCENDED_PRICING_ROUNDS + 3):
+H56,H85 ~ optimizer.py ~ def _terminal_cost(
+H61,H62 ~ optimizer.py ~ _COMFORT_FLOOR_L1
+H65 ~ @raw optimizer.py ~ 28.55 -> 23.28 SEK
+H87 ~ optimizer.py ~ _REFILL_PRICE_QUANTILE
+H88 ~ thermal_model.py ~ def marginal_cop(
+H89 ~ thermal_model.py ~ return self.compute_cop(outdoor_temp, humidity=humidity)
+H90 ~ thermal_model.py ~ store_temp, p.charge_offset_space_k, p.pump_max_outlet_c))
+H91 ~ thermal_model.py ~ return self._cop_law(outdoor_temp, humidity, dhw_temp, tank=True)
+H96,H97 ~ docs/img/model/make_model_figures.py ~ marginal_cop
+H101,H102,H103 ~ thermal_model.py ~ charging_outlet_c(tank, p.charge_offset_dhw_k, p.pump_max_outlet_c)
+H110 ~ optimizer.py ~ caps["wood"] = WOOD_TANK_MAX_TEMP
+H118,H117 ~ optimizer.py ~ def _buffer_charge_ceiling(
+H119 ~ optimizer.py ~ for _ in range(32):
+H120,H168 ~ thermal_model.py ~ base_u = base_u * p.house_heat_loss_scale
+H121,H122,H123 ~ optimizer.py ~ max(ceiling, float(initial))
+H125 ~ optimizer.py ~ caps["wood"] = WOOD_TANK_MAX_TEMP
+H138,H140 ~ zone_groups.py ~ exposure_factor=0.5,
+H139 ~ thermal_model.py ~ u_wind = base_u * wind_factor
+H143 ~ thermal_model.py ~ rain_intensity = min(precipitation / 2.0, 1.0)
+H145 ~ coordinator.py ~ np.clip((precip - snow_water) / precip, 0.0, 1.0),
+H146 ~ coordinator.py ~ solar_list = [s * SNOW_ROOF_DAMPING for s in solar_list]
+H149 ~ zone_groups.py ~ solar_share=1.0 - p.solar_upper_fraction,
+H153,H154,H155 ~ thermal_model.py ~ merged_slab = 0.7 * (return_temp + 1.0) + 0.3 * state.slab_temperature
+H160,H165,H43w ~ coordinator.py ~ state.lower_floor_temperature = state.room_temperature
+H161 ~ coordinator.py ~ "lower_floor_modelled", True if wanted else None
+H163,H164 ~ zone_learning.py ~ return key != LOWER or bool(config.lower_floor_temp_entity)
+H171,H173 ~ const.py ~ DEFAULT_LOWER_FLOOR_LOSS_RATIO: Final = 1.0
+H174 ~ const.py ~ HEAT_LOSS_LEARNERS: Final = ("house_heat_loss_scale", "lower_floor_loss_ratio")
+H177,H181 ~ mixing_valve.py ~ return (mode or MODE_NONE) in THROTTLING_MODES
+H182 ~ config_flow.py ~ mixing_valve.MODE_NONE, _select(list(mixing_valve.SELECTABLE_MODES)
+H193 ~ optimizer.py ~ float(p.buffer_max_temp), max(ceiling, float(initial))
+H194 ~ thermal_model.py ~ >= BUFFER_STORE_MIN_VOLUME
+H199,H204,H205 ~ dhw_planner.py ~ floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)
+H202 ~ dhw_planner.py ~ needed_delta + params.dhw_ready_margin_c
+H207 ~ docs/img/model/make_model_figures.py ~ parse_windows
+H208 ~ dhw_schedule.py ~ flat.append((start, 24.0))
+H209 ~ dhw_schedule.py ~ if t == "weekdays":
+H214 ~ quiet_windows.py ~ ACTION_OFF: Final = 2
+H215 ~ quiet_windows.py ~ return bool(a[0] < b[1] and b[0] < a[1])
+H216 ~ quiet_windows.py ~ if not optimizer_active:
+H217,H219,H221,H228 ~ frost_hold.py ~ if out is None or out < cfg.frost_hold_below_c:
+H222 ~ frost_hold.py ~ elif out >= cfg.frost_hold_below_c + CLEAR_K:
+H223 ~ early_cutoff.py ~ if reason is None and wiring.frost_off():
+H224 ~ pump_arbiter.py ~ if state_for(coord).frost_holding:
+H226 ~ frost_hold.py ~ if power is None or float(power) >= ran_kw(inp):
+H227 ~ frost_hold.py ~ cause = (CAUSE_NO_READING if inp.outdoor_c is None else CAUSE_COLD) if on else None
+H234,H240,H244 ~ dhw_planner.py ~ def _plan_dhw_cheapest_first(
+H237,H238 ~ dhw_planner.py ~ np.full(n_steps, shortfall_price(prices))
+H239 ~ dhw_planner.py ~ return 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
+H241,H242,H243 ~ dhw_planner.py ~ weak = np.where((plan > 1e-6) & (plan < min_run_power))[0]
+H245,H246 ~ dhw_planner.py ~ def _clamp_dhw_to_capacity(
+H247,H249,H250 ~ dhw_planner.py ~ for _ in range(48):
+H254 ~ thermal_model.py ~ return min(70.0, self.dhw_tank_setpoint)
+H256,H257,H263 ~ thermal_model.py ~ draw = draw_nominal_kw * dhw_draw_scale(store.tap_temp_for_store(temp), store.inlet_c)
+H258-H262 ~ thermal_model.py ~ return min(1.0, max(0.0, dhw_temp - inlet_temp) / span)
+H268-H271 ~ dhw_learning.py ~ time_constant = -np.log(end_delta / start_delta) / dt_h
+H272,H273,H615 ~ dhw_learning.py ~ if observed < self.rate
+H274 ~ dhw_learning.py ~ np.clip(rate, DHW_COOLING_RATE_MIN, DHW_COOLING_RATE_MAX)
+H275 ~ dhw_planner.py ~ max_lead_hours = self.model.dhw_hold_hours()
+H276,H616 ~ fabric_learning.py ~ else BUFFER_COOLING_ALPHA_UP
+H277,H278 ~ const.py ~ diameter: float = (volume_m3 / 1.963) ** (1.0 / 3.0)
+H283 ~ legionella.py ~ return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if soon else interval_h
+H284 ~ legionella.py ~ elif dhw_temp < target - CREDIT_INSTANT_MARGIN_K:
+H285,H286 ~ legionella.py ~ expired = utc_elapsed_seconds(now, started) >= DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
+H287 ~ legionella.py ~ if fault_hold.held(entry) or signals.dhw_blocked:
+H288 ~ legionella.py ~ SAMPLE_EVERY = timedelta(minutes=1)
+H290,H291 ~ running_cycle.py ~ allowed_s = STALL_MINUTES * 60.0 * (CLIMB_K + self._step_c)
+H292 ~ legionella.py ~ last, confirmed = instant("last_cycle"), stored.get("confirmed") is True
+H293 ~ legionella.py ~ counted_from=instant("counted_from") or (None if confirmed else last),
+H295 ~ legionella.py ~ if self.hold_last is None or self.hold_minutes < DHW_LEGIONELLA_HOLD_MINUTES:
+H296 ~ legionella.py ~ if seen is not None and utc_elapsed_seconds(now, seen) > HOLD_GAP_MINUTES * 60.0:
+H297,H298 ~ dhw_planner.py ~ >= float(params.dhw_legionella_min_interval_days) * 24.0
+H304 ~ dhw_learning.py ~ p90 = draw_stats.quantile(label, 0.9)
+H308 ~ dhw_learning.py ~ if meets and (best is None or cost_day < best["cost_per_day"]):
+H309 ~ pump_schedule.py ~ return True, "no demand windows; hot water always required"
+H310 ~ pump_schedule.py ~ if curve_driven:
+H311 ~ pump_schedule.py ~ return min(temps) > house.target_c and (begun or max(temps) >= house.top_c)
+H312 ~ pump_schedule.py ~ return bool(params.buffer_is_store and CONF_BUFFER_TANK_VOLUME in config
+H313 ~ pump_schedule.py ~ if float(outdoor_temp) < 0.0:
+H314 ~ learning_freeze.py ~ if facts.space_pump == PUMP_MIXED and (sample in _PUMPED_KINDS or sample is Sample.STORE):
+H328,H330 ~ const.py ~ OPEN_METEO_FORECAST_URL: Final = "https://api.open-meteo.com/v1/forecast"
+H328,H331 ~ const.py ~ OPEN_METEO_SATELLITE_URL: Final = "https://satellite-api.open-meteo.com/v1/archive"
+H330 ~ open_meteo.py ~ "minutely_15": _VARIABLE,
+H334 ~ open_meteo.py ~ _VARIABLE = "shortwave_radiation"
+H342 ~ price_model.py ~ return PROFILE_WEEKEND if when.weekday() >= 5 else PROFILE_WEEKDAY
+H344 ~ price_model.py ~ if known_count >= n_steps:
+H345 ~ price_model.py ~ return min(1.0, self.days[idx] / SHAPE_CONFIDENCE_DAYS)
+H346 ~ price_model.py ~ updated = updated / max(float(np.mean(updated)), 1e-6)
+H347 ~ price_model.py ~ return np.full(n_steps, fallback, dtype=float), mask, sigma
+H349 ~ price_model.py ~ if trust <= 0.0:
+H353 ~ grid_fee.py ~ MODES = (MODE_NONE, MODE_RULES, MODE_ENTITY)
+H354 ~ ledger.py ~ BILLED_LINES = ("spot", "grid_fee", "capacity"
+H355 ~ grid_fee.py ~ if any(rule.rate > fee_bound(currency) for rule in rules):
+H356 ~ coordinator.py ~ "grid_fee_magnitude", worst if worst > fee_bound(currency) else None
+H360,H367,H368 ~ tariff.py ~ return float(np.sum(np.sort(excess)[-k:]))
+H362,H363 ~ coordinator.py ~ self._measured_house_power = reader.read_power_kw(CONF_HOUSE_POWER_ENTITY).ok_value
+H364 ~ tariff.py ~ return threshold_excess(windows, _window_thresholds(bill, windows.shape[-1]), hinge_kw)
+H366 ~ tariff.py ~ return float("inf")
+H369 ~ tariff.py ~ _PEAK_SMOOTH_TAU = 0.05
+H372 ~ tariff.py ~ if self.months and when.month not in self.months:
+H373 ~ tariff.py ~ midnight = when.replace(hour=0, minute=0, second=0, microsecond=0)
+H376,H377 ~ power_guard.py ~ def project_window_mean(
+H378 ~ power_guard.py ~ if self.suppressing and self._clear_count >= HYSTERESIS_SAMPLES:
+H380,H379 ~ config_flow.py ~ CONF_FUSE_GUARD_ENABLED, DEFAULT_FUSE_GUARD_ENABLED, bool)
+H381 ~ sensor.py ~ _payload_path = ("power_headroom", "headroom_kw")
+H385 ~ coordinator.py ~ 60.0 * _longest_h(self, OUTAGE_GAP_MINUTES / 60.0)
+H389 ~ const.py ~ DEFAULT_CYCLING_COST: Final = 0.0
+H391 ~ wear.py ~ utc_elapsed_seconds(when, pending[1]) < EDGE_DEBOUNCE_S:
+H392 ~ wear.py ~ return float(replacement_cost) / max(1, int(rated_starts))
+H395 ~ duty_switch.py ~ class DutySwitchLearner
+H398 ~ external_heat.py ~ if rate > ceiling * cfg.capacity_margin:
+H399,H408,H410 ~ external_heat.py ~ self._activate(obs.now, "entity", ["user entity reports active"])
+H403,H404 ~ external_heat.py ~ remaining = max(0.0, 1.0 - elapsed / cfg.decay_minutes)
+H405,H406 ~ learning_freeze.py ~ if facts.external_heat:
+H409 ~ external_heat.py ~ return detector.suppressing and not ignore_effective(detector, ignored)
+H411,H412 ~ external_heat.py ~ return ignored and detector.config.enabled
+H413,H414 ~ external_heat.py ~ fade = 1.0 - i / max(horizon_steps, 1)
+H415 ~ external_heat.py ~ if spent or state.last_active is None or cfg.decay_minutes <= 0:
+H416 ~ external_heat.py ~ return top - 5.0
+H418 ~ thermal_model.py ~ def store_as_two_tanks(
+H421,H423 ~ wood_fuel.py ~ return "estimated" if data.get(WOOD_FUEL_PRICE_KEY) is not None else "not_counted"
+H425 ~ ledger.py ~ return max(1.0, measured), "wood_floor"
+H431,H433 ~ valve_store.py ~ room = (WOOD_TANK_MAX_TEMP - wood_c) * c_w / dt_hours
+H436,H438 ~ config_flow.py ~ CONF_DHW_WOOD_COIL_ENABLED, DEFAULT_DHW_WOOD_COIL_ENABLED, bool, when=wood_furnace_on
+H440 ~ const.py ~ def topology_layout_valid(
+H441 ~ external_heat.py ~ enabled: bool = False
+H442 ~ room_source.py ~ return 0.5, 0.5
+H443 ~ room_source.py ~ decay = math.exp(-age_h / tau)
+H446 ~ away.py ~ "dhw_daily_consumption": 0.0, "dhw_window_ready_energy": None
+H449 ~ away.py ~ for key in ("end_time", "end", "next_event_end"):
+H450 ~ away.py ~ if value in ("not_home", "away"):
+H452 ~ away.py ~ if not 0.0 < hours <= opt_config.horizon_hours:
+H455 ~ dhw_schedule.py ~ if holiday and holiday_windows is not None:
+H457 ~ away.py ~ name="heatpump_optimizer_away_refresh"
+H458,H464,H465 ~ away.py ~ floor = max(floor, float(mold[0]))
+H459 ~ thermal_model.py ~ return outdoor_temp_c + (t_surface_min - outdoor_temp_c) / frsi
+H460,H461,H636 ~ coordinator.py ~ cap = float(target_cap) if target_cap is not None else ctx._config.target_temperature
+H468 ~ inputs.py ~ _INVALID_STATES = ("unknown", "unavailable", "none", "")
+H472 ~ inputs.py ~ if self.enabled and limit is not None and age is not None and age > limit:
+H473 ~ const.py ~ INPUT_MAX_AGE_MINUTES[CONF_LOWER_FLOOR_TEMP_ENTITY] = QUIET_STORE_MAX_AGE_MINUTES
+H474 ~ binary_sensor.py ~ return bool(data.get("stale_inputs") or data.get("input_problems"))
+H476 ~ learning_freeze.py ~ if sample in _ROOM_AIR_KINDS and facts.ventilation:
+H477 ~ config_flow.py ~ _F("entities_pump", CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES
+H478,H487 ~ pump_signals.py ~ FREEZE_COOLING = "pump_cooling"
+H479 ~ learning_freeze.py ~ if facts.defrosting:
+H480,H484 ~ pump_signals.py ~ FREEZE_OFFLINE = "pump_offline"
+H486 ~ pump_signals.py ~ FREEZE_FAULT = "pump_fault"
+H489 ~ pump_signals.py ~ elif mode_reading.problem == "unknown_value":
+H492 ~ inputs.py ~ QUIET_WHEN_PUSHED_KEYS: frozenset[str] = frozenset({
+H500 ~ inputs.py ~ if factor is None:
+H503,H504,H505 ~ fabric_learning.py ~ def fold_house_heat_loss(
+H506 ~ thermal_learning.py ~ np.clip(scale, HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_HEAT_LOSS_SCALE_MAX)
+H509,H617 ~ fabric_learning.py ~ if abs(residual) <= HOUSE_LOSS_MAX_RESIDUAL:
+H518 ~ thermal_learning.py ~ self._apply_house_scale(DEFAULT_HOUSE_HEAT_LOSS_SCALE)
+H519,H521 ~ fabric_learning.py ~ return isinstance(was, str) and was != now
+H525 ~ thermal_learning.py ~ self.cop_scale = float(np.clip(scale, COP_SCALE_MIN, COP_SCALE_MAX))
+H526 ~ thermal_model.py ~ max(0.8 * self.min_electrical_power, 0.2)
+H527 ~ draw_range.py ~ return max(float(on_threshold_kw(params)), min(floor, low_kw))
+H530 ~ thermal_learning.py ~ if measured:
+H532,H536 ~ thermal_model.py ~ return band / (band + p_max)
+H537,H538,H539 ~ thermal_learning.py ~ if not window.observed or window.any_defrost:
+H541 ~ defrost.py ~ duty = min(max(float(duty), 0.0), DEFROST_DUTY_MAX)
+H546 ~ defrost.py ~ instance.factors[t][h] = min(DERATE_MAX, max(DERATE_MIN, f))
+H547,H551 ~ defrost.py ~ if inferred < measured:
+H549,H550 ~ const.py ~ DERATE_MAX: Final = 1.0
+H552 ~ defrost.py ~ trust = min(1.0, n / DERATE_CONFIDENCE_SAMPLES)
+H555,H556,H557 ~ thermal_learning.py ~ self.measured_cop.judge_ratio(ewma, row, params, draw, measured_heat)
+H558 ~ thermal_learning.py ~ cop_scale_step(self.cop_scale, target_scale, COP_LEARNING_ALPHA, COP_LEARNING_MAX_STEP)
+H559,H560 ~ thermal_learning.py ~ if not cop_curve_dhw and heat_energy.dhw_share(
+H565 ~ sysid.py ~ if learner_samples >= cfg.converged_samples:
+H567 ~ sysid.py ~ return max((d for d in (10.0, 15.0, 30.0) if d <= configured_min), default=configured_min)
+H568 ~ sysid.py ~ if phase not in (PHASE_SETTLING, PHASE_STEP, PHASE_RELAX):
+H569,H575,H577 ~ sysid.py ~ wait = PROBE_DAYS_LEARNED if probe.learned_max_kw(now.timestamp()) is not None else PROBE_DAYS_UNLEARNED
+H570 ~ sysid.py ~ min_outdoor_temp: float = -5.0
+H571 ~ sysid.py ~ PROBE_MIN_CYCLES = 2
+H572 ~ draw_range.py ~ return None if ceiling_contradicted(self) else self._ceiling_median()
+H573 ~ draw_range.py ~ if learned >= (1.0 - AGREE_TOLERANCE) * cfg_max:
+H574 ~ draw_range.py ~ if self.overdraws >= CEILING_OVERDRAWS:
+H576,H597 ~ sensor.py ~ _pump_min_power(data.get("pump_max_power"))
+H578,H585 ~ sysid.py ~ return SWEEP_WARM_REASON if band < SWEEP_MIN_BAND_K else None
+H580 ~ sysid.py ~ if elapsed >= cfg.settle_hours:
+H581,H582,H583 ~ sysid.py ~ SWEEP_FRACTIONS = (0.0, 0.5, 0.25, 1.0, 0.75)
+H586 ~ sysid.py ~ for q_kw in (top_heat_kw, 0.0)
+H587,H588 ~ sysid.py ~ if index and (price is None or _hour_price_refusal(experiment.config, now, price, price_horizon, False)):
+H589 ~ pump_arbiter.py ~ return "dhw" if _sweep_tank_cold(inp) else
+H590 ~ sysid.py ~ len(sweep) * CYCLE_HOURS * top_kw
+H591 ~ draw_range.py ~ if experiment_s is not None and draw.takes_ceiling(drawn_kw, command):
+H593,H594,H595 ~ draw_range.py ~ moved = low if low > (1.0 + AGREE_TOLERANCE) * cfg_min else None
+H607 ~ sysid.py ~ if not (-0.5 <= gains_kw <= 2.0):
+H608 ~ sysid.py ~ if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):
+H609 ~ sysid.py ~ min(1.0, samples / 12.0), ss_res
+H611 ~ sysid.py ~ result.heat_loss_kw_per_c / base_u,
+H612 ~ sensor.py ~ "heat_loss_w_per_k": None if effective is None
+H618 ~ fabric_learning.py ~ ratio_bounds=(LOWER_FLOOR_LOSS_RATIO_MIN, LOWER_FLOOR_LOSS_RATIO_MAX),
+H624 ~ curve_learning.py ~ self.bias = float(np.clip(self.bias - step, BIAS_MIN, BIAS_MAX))
+H625 ~ comfort_learning.py ~ if abs(self.evidence) < EVIDENCE_THRESHOLD:
+H626 ~ dhw_learning.py ~ weekend = now.weekday() >= 5
+H627 ~ price_model.py ~ normalised = np.clip(values / mean, SHAPE_MIN, SHAPE_MAX)
+H629,H630 ~ coordinator.py ~ relax = self._learned.vent_cusum.tripped and _ctx_of(self)._config.open_window_relax_enabled
+H631 ~ const.py ~ IMMERSION_FACTOR: Final = 1.15
+H633,H634 ~ const.py ~ CONFIDENCE_MARGIN_CAP_C: Final = 0.8
+H635 ~ thermal_model.py ~ t_surface_min = dew_point_for_pressure(
+H641 ~ snapshots.py ~ del self.snapshots[:-RING_SIZE]
+H642 ~ snapshots.py ~ if not self.alarmed and self._bias_days >= BIAS_TRIP_DAYS:
+H643 ~ snapshots.py ~ if bias is None or abs(bias) > BIAS_BAND_C:
+H644 ~ snapshots.py ~ return self.alarmed and self._drift_inputs_healthy
+H645 ~ const.py ~ SERVICE_RESTORE_SNAPSHOT: Final = "restore_learned_snapshot"
+H646 ~ thermal_learning.py ~ shortfall
+H647 ~ coordinator.py ~ "cop_degradation", coord.entry.entry_id
+H649 ~ drift.py ~ self.threshold * STAT_CAP_FACTOR,
+H651,H653 ~ payload.py ~ REASON_SCHEDULED = "scheduled"
+H656 ~ narrative.py ~ TEMPLATES
+H657 ~ sensor.py ~ class ContractComparisonSensor
+H658 ~ coordinator.py ~ def compose_scores
+H659 ~ button.py ~ class DiagnoseIntervalButton
+H660 ~ sensor.py ~ class PredictionAccuracySensor
+H661 ~ sensor.py ~ class ThermalBatterySensor
+H662,H663,H664 ~ solve_gate.py ~ def too_slow(
+H665,H667 ~ price_tiles.py ~ if name is None or (name != going and ages[name] < STEADY_REFRESH_HOURS * 3600.0):
+H666 ~ price_tiles.py ~ < PRICE_PERIOD_HOURS * 3600.0:
+H668 ~ price_tiles.py ~ {"power_cap_kw": round(0.75 * max_kw, 2)}
+H669,H670 ~ price_tiles.py ~ if 0.0 <= utc_elapsed_seconds(now, turn.steady_taken) < STEADY_REFRESH_HOURS * 3600.0:
+H671 ~ price_tiles.py ~ else "monthly_held_cost_delta"
+H673 ~ price_tiles.py ~ mean = sum(d["sum"] / d["count"] for d in days) / len(days)
+H675,H677 ~ tests/rolling.py ~ plant_error: float = 1.25,
+H678 ~ tests/rolling.py ~ R.check("every plan solved"
+H679 ~ tests/rolling.py ~ float(h["room"].min()) > 5.0 and float(h["room"].max()) < 35.0,
+H680 ~ tests/rolling.py ~ violation < 3.0,
+H681 ~ tests/rolling.py ~ settle_step < 0.5 and settle_step <= first_step + 1e-9
+H682 ~ tests/rolling.py ~ max(day_costs) / max(min(day_costs), 1e-6) < 1.6,
+H683 ~ tests/rolling.py ~ float(np.mean(swings)) < p_max * 0.5,
+H684 ~ tests/rolling.py ~ cheap = h["price"] <= np.percentile(h["price"], 25)
+H685 ~ tests/rolling.py ~ TRUE_ERROR = 1.35
+H686 ~ tests/rolling.py ~ int(samples[-1]) > 10,
+H687,H694 ~ tests/rolling.py ~ scale[-1] > scale[0] + 0.05,
+H688 ~ tests/rolling.py ~ scale[-1] <= TRUE_ERROR + 0.15,
+H689 ~ tests/rolling.py ~ float(np.std(scale[-len(scale) // 4 :])) < 0.05,
+H690 ~ tests/rolling.py ~ breach_learned < breach_plain,
+H691 ~ tests/rolling.py ~ abs(float(drift[-1]) - 1.0) < 0.12,
+H692 ~ tests/rolling.py ~ overshoot < 3.0,
+H696,H698,H700 ~ tests/stress.py ~ documented = {5.0: (19.4, 53)

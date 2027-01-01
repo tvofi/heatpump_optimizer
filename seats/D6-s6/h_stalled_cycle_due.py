@@ -5,7 +5,7 @@ Metric: due_in_hours() of the production LegionellaGuard right after a cycle clo
   how-it-works.md line 704 says such a cycle "stays due" (0 h, or at most the 24 h retry of line 693).
 Key: the delivered countdown `LegionellaGuard.due_in_hours()`, never an input attribute.
 Run:  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s6/h_stalled_cycle_due.py
-Expected: due_after_stall_h=168 exact (interval 7 d), due_after_shortfall_h=24 exact (control).
+Expected: due_after_stall_h=167.9 +-0.2 (interval 7 d), due_after_shortfall_h=24 exact (control).
 Perturbation: --perturb makes LegionellaGuard._retry_hours ignore attempt_stalled; due_after_stall_h goes to 24.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: cloud container, 4 cores, Linux, CPython 3.14.
 """
