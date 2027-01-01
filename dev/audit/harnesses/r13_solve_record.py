@@ -7,7 +7,11 @@ them: milder days, emitters, a low supply ceiling, learned approach, priced mode
 source, each combi store. 30-minute steps over ``--hours``; the golden scenarios keep their own clock. Left out are
 ``solve_time_ms`` and ``_dhw_requirement``, which one tree keeps on the optimizer.
 
-RESULT moved_<set>: plans with any published field that differs between the trees, and which fields.
+``outlets``, run only where ``--only`` names it, is a sample of houses under a low supply ceiling, for a change that sends a descent to
+another of several minima: read its mean by kind, not one house.
+
+RESULT moved_<set>: plans with any published field that differs between the trees, and which fields; apart, those whose own counters alone differ.
+RESULT score_by_kind: the objective of each kind of ``outlets`` house, after less before.
 RESULT colder / tank_colder: the most K h any house spends further under its floor after than before.
 RESULT cost_up: the most any plan's predicted cost rises, money; RESULT score_up: its objective.
 RESULT cpu_ratio: process time of all solves, after over before, lowest of ``--repeats``; and per case the worst one.
@@ -32,6 +36,7 @@ for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 
 HERE = Path(__file__).resolve()
 SHARDS = 32
+BOOKKEEPING = {"work_spent", "_ranked_dhw_breach_cost"}  # what a solve counts about itself: no step of a plan reads either
 
 
 def repo_root(start):
@@ -91,6 +96,15 @@ def cases(steps):
                money, {"wood": wood})
 
 
+def outlets(steps):
+    """The houses whose descents meet a low supply ceiling: three outlets, one and two zones, two days, eight shifts of the price curve."""
+    money = {"cycling_cost": 0.5, "peak_price_per_kw": 2.0, "pv_export_price": 0.3}
+    for outlet, zones, day, shift in itertools.product((28.0, 32.0, 35.0), (False, True), ("winter_cold", "winter_mild"), range(2, 24, 3)):
+        yield (f"{outlet:.0f} C, {2 if zones else 1} zone, {day}/+{shift} h",
+               {"two_zone": zones, "dhw": False, "buffer_tank_volume": 0.0, "mixing_valve_mode": "none", "dhw_enabled": False,
+                "two_zone_mode": "on" if zones else "off", "heat_pump_max_outlet_temp": outlet}, money, {"day": day, "shift": shift})
+
+
 def plain(value):
     """``value`` as JSON keeps it, floats to the last bit."""
     import numpy as np
@@ -144,7 +158,7 @@ def solve(steps, options, config, given):
     opt = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(
         horizon_hours=steps / 2, time_step_minutes=30, target_temp=21.0, min_temp=19.0, max_temp=23.0, **config))
     out, wind, rain, sun = (np.asarray(series)[half][:steps] for series in weather(given.pop("day", "winter_cold"), start))
-    approach, wood = given.pop("approach", False), given.pop("wood", False)
+    approach, wood, shift = given.pop("approach", False), given.pop("wood", False), given.pop("shift", 0)
     for name in ("space_pins", "dhw_pins"):
         if name in given:
             given[name] = np.array([np.nan if v is None else v for v in given[name]], dtype=float)
@@ -159,7 +173,7 @@ def solve(steps, options, config, given):
         initial_state=ThermalState(
             room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0]), upper_floor_temperature=21.0,
             lower_floor_temperature=21.0, dhw_temperature=50.0, buffer_tank_temperature=40.0, **({"wood_tank_temperature": 60.0} if wood else {})),
-        prices=np.asarray(prices("winter_typical", start))[half][:steps], outdoor_temps=out, wind_speeds=wind, precipitation=rain,
+        prices=np.roll(np.asarray(prices("winter_typical", start)), 4 * shift)[half][:steps], outdoor_temps=out, wind_speeds=wind, precipitation=rain,
         solar_radiation=sun, start_time=start, **given)
     if approach:
         inputs = replace(inputs, approach=runs.Approach(np.array([3.0, 2.5]), np.array([1.0]), 0.0, 0.5))
@@ -190,7 +204,8 @@ def golden_case(name):
 def listed(only, steps):
     import golden
     return [*(("golden", name, None) for name in golden.SCENARIOS if only in f"golden {name}"),
-            *(("houses", name, rest) for name, *rest in cases(steps) if only in f"houses {name}")]
+            *(("houses", name, rest) for name, *rest in cases(steps) if only in f"houses {name}"),
+            *(("outlets", name, rest) for name, *rest in outlets(steps) if only and only in f"outlets {name}")]
 
 
 def shard(i, only, steps):
@@ -252,19 +267,27 @@ def main():
     before, after = sides["before"], sides["after"]
     if not after:
         raise SystemExit(f"no case is named by --only {args.only!r}")
-    for kind in ("golden", "houses"):
+    for kind in ("golden", "houses", "outlets"):
         names = [n for n in after if n.startswith(kind + "|")]
         moved = {n: [f for f in {**before[n]["fields"], **after[n]["fields"]}
                      if not same(before[n]["fields"].get(f), after[n]["fields"].get(f))] for n in names}
-        moved = {n: f for n, f in moved.items() if f}
+        book = sum(bool(f) and set(f) <= BOOKKEEPING for f in moved.values())
+        moved = {n: f for n, f in moved.items() if set(f) - BOOKKEEPING}
         for n, which in moved.items():
             b, a = before[n], after[n]
             print(f"  {n}: {', '.join(which)[:300]}\n      cost {b['fields'].get('predicted_cost')} -> {a['fields'].get('predicted_cost')}, "
                   f"objective {b['fields'].get('objective_value')} -> {a['fields'].get('objective_value')}, "
                   f"under {b['under']:.3f} -> {a['under']:.3f} K h, tank {b['cold']:.3f} -> {a['cold']:.3f} K h")
-        print(f"RESULT moved_{kind}={len(moved)} of {len(names)}")
+        print(f"RESULT moved_{kind}={len(moved)} of {len(names)}; bookkeeping alone in {book}")
         print(f"RESULT raised_{kind}={sum('raised' in after[n]['fields'] for n in names)} after, "
               f"{sum('raised' in before[n]['fields'] for n in names)} before")
+
+    groups: dict[str, list[float]] = {}
+    for n in (n for n in after if n.startswith("outlets|")):
+        groups.setdefault(n.split("/+")[0], []).append(after[n]["fields"]["objective_value"] - before[n]["fields"]["objective_value"])
+    for name, by in {**groups, **({"outlets|all": [d for ds in groups.values() for d in ds]} if groups else {})}.items():
+        print(f"RESULT score_by_kind {name}: mean {sum(by) / len(by):+.4f}, {min(by):+.4f} to {max(by):+.4f}, "
+              f"worse {sum(d > 1e-3 for d in by)} better {sum(d < -1e-3 for d in by)} of {len(by)}")
 
     def rise(key):
         return max((float(after[n]["fields"].get(key, 0.0)) - float(before[n]["fields"].get(key, 0.0)) for n in after), default=0.0)

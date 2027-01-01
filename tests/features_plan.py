@@ -9330,7 +9330,7 @@ def _r12_descents(first=True, pair=_SCO_PAIR):
     def spy(objective, starts, bounds, args=(), **kw):
         fun = objective.func if isinstance(objective, _sco_om.partial) else objective
         words = dict(objective.keywords) if isinstance(objective, _sco_om.partial) else {}
-        key = (getattr(fun, "__qualname__", ""),
+        key = (getattr(fun, "__qualname__", ""), words.get("descent"),
                tuple(None if words.get(k) is None else np.asarray(words[k]).tobytes() for k in ("avail", "buffer_exo_kw")),
                tuple(bounds), tuple(np.asarray(a).tobytes() for a in args), tuple(x.tobytes() for x in starts))
         before = len(ran)
@@ -13465,7 +13465,7 @@ R.check("a day tied with the last one billed has a slope whatever stands above t
         _sr_slopes[0] > 5.0 and _sr_slopes[1] > 5.0 and _sr_slopes[2] == _sr_slopes[3] == 0.0, repr(_sr_slopes))
 
 # #5119: the end the settlement is handed is the published walk's own, on both paths, with a learned approach and without.
-_sr_ends = {name: [abs(getattr(s.got["_settle_horizon"][0][4], field) - getattr(s.result, track)[-1]) for field, track in (
+_sr_ends = {name: [abs(getattr(s.got["_settle_horizon"][0][5], field) - getattr(s.result, track)[-1]) for field, track in (
     ("room_temperature", "room_temp_trajectory"), ("slab_temperature", "slab_temp_trajectory"))] for name, s in _fr_all.items()}
 R.check("the saving settles the heat the published walk ends with (#5119)", all(gap == [0.0, 0.0] for gap in _sr_ends.values()), repr(_sr_ends))
 
