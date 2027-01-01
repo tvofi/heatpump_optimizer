@@ -1,3 +1,4 @@
 1798773219 INIT r12-review-r13-hotfix-late-quarter-20957512
 1798773224 HB waits for done-fetch
 1798773242 HB alive
+1798773498 CKPT read diff; gate and harness running snapshot 520e7fa27e30
