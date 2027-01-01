@@ -143,7 +143,7 @@ report() {
   printf 'toolchain:      %s\n' "$(toolchain)"
   # Last, so it stands over the plain name the toolchain's lines set, and on every one of its answers.
   # A name without a hash where one was due is said here, on stdout too: a session does not see a hook's stderr.
-  [ -z "${CLAUDE_ENV_FILE:-}" ] || { seat_name_lines 2>&1 >> "$CLAUDE_ENV_FILE"; } | tee /dev/stderr
+  [ -z "${CLAUDE_ENV_FILE:-}" ] || { seat_name_lines 2>&1 >> "$CLAUDE_ENV_FILE"; } | while IFS= read -r l; do printf '%s\n' "$l"; printf '%s\n' "$l" >&2; done
 }
 
 role_pack() { # the `role pack:` line, printed only when HPO_SEAT_ROLE is set
@@ -242,7 +242,7 @@ if [ "${1:-}" = "--self-test" ]; then
   ans "$(cat "$T/env.out" "$T/env.err" | grep -c '^seat name:')" 0 "... and nothing is said about it"
   # No hash to give: the plain base, said where the session reads it (stdout) and on stderr, and never a long wait.
   . tools/audit/seat/seat_name.sh
-  for how in absent fails slow "no id"; do
+  for how in absent fails slow empty rubbish "no id"; do
     if [ "$how" = "no id" ]; then set -- HPO_SEAT_ID=fixer-1; else set -- $id "HPO_SEATS_PY=$(seat_name_fake "$how" "$T")"; fi
     SECONDS=0; is "$(name file "$cloud" "$@")" "hpo-fixer" "no hash to give ($how): the hook writes the plain base"
     if [ "$SECONDS" -lt 20 ] && [ "$(grep -c '^seat name: .* plain name hpo-fixer' "$T/env.out")" = 1 ] && [ "$(grep -c '^seat name: ' "$T/env.err")" = 1 ]; then
@@ -251,6 +251,14 @@ if [ "${1:-}" = "--self-test" ]; then
     is "$(name env-lines "$cloud" "$@")" "hpo-fixer" "... and so does --env-lines ($how)"
     ans "$(grep -c '^seat name: ' "$T/env.err")" 1 "... with its line on stderr ($how)"
   done
+  # THE LINE GOES TO THE OPEN STDERR. Its path opened again (tee /dev/stderr) truncates the file behind it,
+  # which under a closed stderr was the hook itself.
+  said() { env -i HOME="$T" PATH="$PY3:/usr/bin:/bin" CLAUDE_PROJECT_DIR="$T/c" HPO_SELFTEST_NO_GUARD=1 GIT_CONFIG_NOSYSTEM=1 \
+    CLAUDE_ENV_FILE="$T/env" "$cloud" "$id" "HPO_SEATS_PY=$(seat_name_fake absent "$T")" bash "$1" >/dev/null </dev/null; }
+  echo kept > "$T/log"; said "$me" 2>> "$T/log"
+  ans "$(head -1 "$T/log")|$(grep -c '^seat name: ' "$T/log")" "kept|1" "stderr appended to a file keeps the file's line, and gets the name's line"
+  cp "$me" "$T/hook.sh"; said "$T/hook.sh" 2>&-
+  ans "$(cmp -s "$me" "$T/hook.sh" && echo whole || echo changed)" whole "a closed stderr leaves the hook's own bytes"
   rm -rf "$T"
   # AND THE LINE MUST CARRY THE DISTANCE, not a quantity that reads as healthy.
   # The precise defect #1148 records is that the hook printed `merge-base`, which

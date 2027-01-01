@@ -2571,4 +2571,4 @@ jobs:
             echo "REFUSED fails this job (D11-04): a rowless merge is the batch interval"
             echo "the record protocol promises, cleared by the next \`record:\` beat writing"
             echo "the row. The job is not a required context and must not become one."
-          } | tee /dev/stderr >> "$GITHUB_STEP_SUMMARY"
+          } | while IFS= read -r l; do printf '%s\n' "$l" >> "$GITHUB_STEP_SUMMARY"; printf '%s\n' "$l" >&2; done
