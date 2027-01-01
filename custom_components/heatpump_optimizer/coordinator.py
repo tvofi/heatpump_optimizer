@@ -2530,7 +2530,7 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
     return circulation.SpaceFacts(
         now=now, result=coord._optimization_result, action=coord._current_action or {}, params=ctx._thermal_params,
         opt_config=ctx._opt_config, state=ctx._current_state, health=coord._input_health, listed=listed,
-        rails=coord.floor_rails(now, listed), away_state=coord._away_state,
+        rails=coord._floor_rails(now, listed), away_state=coord._away_state,
         holidays=away_mode.holiday_dates(coord.hass, ctx._config.holiday_calendar_entity, now),
         forecast_c=forecast_outdoor_now(coord._weather_forecast, now), external_heat=freezes.external_heat,
         overridden=coord._mode not in SOLVING_MODES or boost.space_boost_active(coord, now) or fault_hold.held(coord.entry)
@@ -3203,7 +3203,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if self._mode != MODE_OFF and (override := self._manual_override) is not None:
             now, state, params = dt_util.now(), ctx._current_state, ctx._thermal_params
             row = apply_fixed_pin(row, override.judge_now(
-                plan_step_start(now), ctx._opt_config.dt_hours, self.floor_rails(now),
+                plan_step_start(now), ctx._opt_config.dt_hours, self._floor_rails(now),
                 store_short_of_tap(params, state.dhw_temperature) if params.dhw_enabled else None,
             ), self._ecl110_displace_min, params.max_electrical_power * 0.8)
         p_max = self._thermal_model.params.max_electrical_power
@@ -6224,19 +6224,22 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         engage and release immediately.
         """
         ctx = getattr(self, "_ctx", self)
-        params = ctx._thermal_params
-        state = ctx._current_state
-        if store_short_of_tap(params, state.dhw_temperature):
+        if store_short_of_tap(ctx._thermal_params, ctx._current_state.dhw_temperature):
             return True
-        return any(t < floor for t, floor in self.floor_rails(dt_util.now()))
+        return any(t < floor for t, floor in self._floor_rails(dt_util.now()))
 
-    def floor_rails(self, now: datetime, listed: Sequence[rooms.RoomReading] = ()) -> list[tuple[float, float]]:
-        """Each zone's temperature, and ``listed`` rooms', beside the floor the rails hold it to now (``away.delivered_floors_c``)."""
+    def _floor_rails(self, now: datetime, listed: Sequence[rooms.RoomReading] = ()) -> list[tuple[float, float]]:
+        """Each zone's temperature, and ``listed`` rooms', beside the floor the rails hold it to now."""
         ctx = getattr(self, "_ctx", self)
-        return pump_schedule.floor_rails(ctx._thermal_params, ctx._current_state, away_mode.delivered_floors_c(
-            ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
-                self.hass, ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature,
-            self._mold_floor_series), listed)
+        return pump_schedule.floor_rails(ctx._thermal_params, ctx._current_state, self.comfort_floors_c(now), listed)
+
+    def comfort_floors_c(self, now: datetime) -> tuple[float, ...]:
+        """The comfort floor in force now, °C: each zone group's, heated or not, or the house's one (``away.delivered_floors_c``)."""
+        ctx = getattr(self, "_ctx", self)
+        return away_mode.delivered_floors_c(
+            ctx._opt_config, self._away_state, now, away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, now),
+            ctx._current_state.outdoor_temperature, self._mold_floor_series)
+
     async def _async_peak_guard_transition(self) -> None:
         """Actuate one suppression transition — and only transitions.
 

@@ -7121,7 +7121,7 @@ def _zr_named(call):
 
 _ca_dt.freeze(_ZR_NOW)
 _zr_figures = [[_zr_named(call) for call in (
-    lambda: [floor for _air, floor in c.floor_rails(_ZR_NOW)], lambda: round(c._space_demand_kw(), 6),
+    lambda: [floor for _air, floor in c._floor_rails(_ZR_NOW)], lambda: round(c._space_demand_kw(), 6),
     lambda: _zr_ec.threshold(c.arbiter_inputs(), _ZR_NOW))] for c in (_zr_planned(_zr_coord(())), _zr_planned(_zr_coord(_ZR_THREE, _ZR_WARM)))]
 _zr_figures.append(_zr_named(lambda: _zr_ec._planned_room(None, _ZR_NOW, True)))
 R.check("a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold",
@@ -7170,7 +7170,7 @@ _zr_away = _zr_coord(_ZR_THREE, _ZR_WARM)
 _zr_floors = []
 for _zr_state in (_ZrAway(), _ZrAway(active=True, hours_until_return=48.0, target_temperature=16.0, setback_temperature=16.0)):
     _zr_away._away_state = _zr_state
-    _zr_floors.append([floor for _air, floor in _zr_away.floor_rails(_ZR_NOW)])
+    _zr_floors.append([floor for _air, floor in _zr_away._floor_rails(_ZR_NOW)])
 R.check("each heated group's rail is its own floor, and away lowers it to the away target, never raises it",
         _zr_floors == [[19.0, 17.0], [16.0, 16.0]], str(_zr_floors))
 
@@ -7482,7 +7482,7 @@ def _rf_rooms_on(temps, zones=1, problem=None, floor=20.0):
         try:
             await coord._update_current_state()
             _rf_rooms.record(coord, [_rf_rooms.RoomReading(f"sensor.r{i}", t, problem=problem) for i, t in enumerate(temps)])
-            coord.floor_rails = lambda _now, listed=(): _zr_cm.pump_schedule.floor_rails(
+            coord._floor_rails = lambda _now, listed=(): _zr_cm.pump_schedule.floor_rails(
                 coord._ctx._thermal_params, coord._ctx._current_state, (floor,), listed)
             await coord._async_drive_pumps()
         finally:
