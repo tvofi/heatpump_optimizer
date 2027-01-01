@@ -1,0 +1,13 @@
+RESULT outline_rows=496 rows
+RESULT broken_internal_links=1 links
+RESULT external_links=24 urls
+RESULT heading_defects=0 headings
+RESULT duplicate_paragraphs=1 paragraphs
+RESULT orphan_docs=0 documents
+RESULT comment_blocks=4304 blocks
+RESULT dead_paths=11 paths
+RESULT long_sentence_units=184 units
+RESULT thread_factor=1.000
+RESULT load1=4.15
+RESULT swapins=0
+rc 0

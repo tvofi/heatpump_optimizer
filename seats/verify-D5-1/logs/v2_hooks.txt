@@ -1,0 +1,5 @@
+RESULT bare_git_pull_rc=2 (2 = refused; null control)
+RESULT subshell_cd_then_pull_rc=0 (0 = the carried cd refused LESS)
+RESULT arm_cases_with_red_stub:   ok   END TO END: a mutation arm is named and the turn still ends;  ok   END TO END: and nothing is said once the arm is restored (null control);
+RESULT arm_cases_with_green_stub:   ok   END TO END: a mutation arm is named and the turn still ends;  ok   END TO END: and nothing is said once the arm is restored (null control);
+RESULT helper_cases_before_e2e=19 (the comment says 13)

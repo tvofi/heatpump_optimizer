@@ -1,0 +1,14 @@
+RESULT units=4313 units
+RESULT c3_screen=21 units
+RESULT c4_screen=368 units
+RESULT c3_first_reading=67 units
+RESULT c4_first_reading=7 units
+RESULT c3_fail=10 units
+RESULT c4_fail=3 units
+RESULT unjudged=0 units
+RESULT c3_fail_in_custom_components/heatpump_optimizer/optimizer.py=8 units
+RESULT c3_fail_in_tests/env_drift.py=1 units
+RESULT c3_fail_in_tests/features_surface.py=1 units
+RESULT c4_fail_in_tests/features_plan.py=1 units
+RESULT c4_fail_in_tools/plan/replan.py=2 units
+rc 0

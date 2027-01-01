@@ -1,0 +1,5 @@
+RESULT c5_long_units_plain=168 units in 23 files
+   {'custom_components/heatpump_optimizer/optimizer.py': 45, 'tools/release/stamp.py': 34, 'tests/env_drift.py': 31, 'tests/structure.py': 24, '.claude/hooks/pre-bash.sh': 4, '.claude/hooks/pre-edit.sh': 3, '.claude/hooks/session-start.sh': 3, 'custom_components/heatpump_optimizer/open_meteo.py': 3}
+RESULT c5_long_units_strict=83 units in 15 files
+   {'custom_components/heatpump_optimizer/optimizer.py': 25, 'tests/env_drift.py': 18, 'tools/release/stamp.py': 15, 'tests/structure.py': 13, '.claude/hooks/pre-edit.sh': 2, 'custom_components/heatpump_optimizer/off_restore.py': 1, 'custom_components/heatpump_optimizer/worker_pipe.py': 1, 'custom_components/heatpump_optimizer/zone_physics.py': 1}
+RESULT null_short_text= False RESULT planted= True

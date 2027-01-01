@@ -1,0 +1,295 @@
+81184b8af4|two-zone and solar<br/>per-floor masses, buffer tank|config_flow.py|CONF_BUFFER_TANK_VOLUME: DEFAULT_BUFFER_TANK_VOLUME, CONF_OPTIMIZATION_INTERVAL
+3bd3be8603|After Quick setup|config_flow.py|self._quick_path = True return await self.async_step_device_prefill()
+1a75b8a2f8|moves straight to a screen that reads|config_flow.py|self._offer(late, notes) if late else await self.async_step_finish_setup()
+619dc2fe51|the wizard continues to the menu|config_flow.py|self.async_step_quick_setup() if self._quick_path else self.async_step_finish_setup()
+836bfb72bf|the flow continues to the menu|config_flow.py|self.async_step_quick_setup() if self._quick_path else self.async_step_finish_setup()
+d67697d905|is the second page|config_flow.py|_P("setup_check", "Set-up check", _OVERVIEW), _P("quick_setup", "Quick setup", _OVERVIEW)
+40be79f91e|not even the fallback row|pump_arbiter.py|if not await _command(coord, inp, baseline_row(coord, inp, now), now, release=True)
+0f55492113|nothing is written|coordinator.py|lambda: _best_effort_cycle_step(self._command_frequency
+aa873c5cce|writes nothing|supply_hold.py|if not cfg.no_cooling_circuit or inp.mode == MODE_OFF
+0abb6bfcc5|does neither|supply_hold.py|if not cfg.no_cooling_circuit or inp.mode == MODE_OFF
+07c5b43176|the pump switched on|circulation.py|baseline_of=_reading, restored=restored, unread_value=1.0
+9f7f52f2b6|Idle steps leave the mode alone|pump_arbiter.py|_mode_for(inp, "dhw" if gated else duty)
+2e32b20e3e|a system-identification experiment|pump_arbiter.py|if experiment is not None: return _experiment_duty(inp, experiment)
+fd5cb04922|Without a heat pump on/off switch|README.md|as long as&&Pump duty control
+7830743463|Without it|README.md|as long as&&Pump duty control
+4f325978e8|Real COP|thermal_model.py|self.cop_sensor or self.measured_heat and self.cop_electric()
+401bc82ee0|With a power meter, COP becomes observable|thermal_model.py|self.cop_sensor or self.measured_heat and self.cop_electric()
+e0f2af6e90|only where both sides are meters|thermal_model.py|measured_heat=metered or flow_heat
+d6412c8d6a|need metered heat over metered power|accuracy.py|if sensor: return COP_SENSOR_ESTIMATE if estimated else COP_SENSOR if not measured_heat
+56265508ed|no measured heat, which reads|accuracy.py|if sensor: return COP_SENSOR_ESTIMATE if estimated else COP_SENSOR if not measured_heat
+86c346323c|top or bottom|external_heat.py|if top is None: return None
+c1799d9080|bounded free heat|external_heat.py|or obs.wood_top is None
+cca59bcf45|either probe below it|external_heat.py|if top is None: return None
+20be1e94cd|hot top sits over a cold bottom|external_heat.py|mean = wood_mean_temperature(top, bottom)
+db3b2e5e25|hot top over a cold bottom|external_heat.py|mean = wood_mean_temperature(top, bottom)
+2ce98b85f0|writes nothing|config_flow.py|vol.Optional(key, description={"suggested_value": in_force[key]})
+5d2c449e80|never proposed|zone_answers.py|"day_c": TARGET_C, "night_c": TARGET_C
+935aacc505|a **constant**|sysid.py|if self._slab_pair is not None: self.result = self.identify_slab()
+8c0eef230a|configured internal gains divided by|sysid.py|self.config.gains_prior_kw = night_gains_prior_kw(plant, self.config)
+2a276fcdc9|±0.5 kW|sysid.py|SLAB_INTERCEPT_PRIOR_SD_KW = 0.1
+b5a741ba18|leans on the prior|sysid.py|_ridged(error, self.config.gains_prior_kw, SLAB_INTERCEPT_PRIOR_SD_KW)
+c4708c2f88|two-column form|sysid.py|if self._slab_pair is not None: self.result = self.identify_slab()
+bc13bff1b1|are the same sensor|setup_history.py|for retired in ("combi_store_direct_slab", "floor_return_implausible", "return_sensor_shared"): issues.clear_issue
+9e067a3341|far warmer than any floor loop|setup_history.py|for retired in ("combi_store_direct_slab", "floor_return_implausible", "return_sensor_shared"): issues.clear_issue
+468cd7b1c0|buffer tank volume|config_flow.py|CONF_BUFFER_TANK_VOLUME: DEFAULT_BUFFER_TANK_VOLUME, CONF_OPTIMIZATION_INTERVAL
+37dfa257b5|and saying which|sensor.py|super().available and self._waiting_for is None
+09f83e7379|instance currency|currency.py|return feed_currency(hass, feed) or adopted or resolve_currency(hass)
+5f882f810e|the one field|config_flow.py|{vol.Required(own): _prefill_row(own).widget}
+8b462bcc79|capacity-tariff caps|optimizer.py|peak_cost_smooth
+fe8bf10e5f|never imported|price_model.py|session.post( TIBBER_API_URL
+c6e1870c4c|owns the network client|price_model.py|session.post( TIBBER_API_URL
+5d3a66432d|PV surplus replaces the import price|coordinator.py|surplus, _ = self._pv_forecast(
+bb44819856|from one field registry|config_flow.py|async_step_zone_groups = zone_flow.groups_step
+49d894d11a|off|scenario_offer.py|if want_scen: flow._data[c.CONF_SCENARIO_SAVINGS_ENABLED] = True
+574aa1e1ec|switches the two-zone model on|zone_flow.py|TWO_ZONE_MODE_ON if answers.pop(quick_setup.FIELD_TWO_ZONE) else TWO_ZONE_MODE_OFF
+99ac75706c|Set-up check|setup_page.py|async_update_entry(flow._entry, options={**flow._entry.options, **saved})
+0862ae5798|never touches another page|config_flow.py|saved.update(_derive_preset(saved, stored))
+4f44912c4e|35 °C when no return sensor|flow_anchor.py|CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_BUFFER_TANK_TEMP_ENTITY, CONF_FLOOR_RETURN_TEMP_ENTITY
+36403cbcac|at least 5 K|pump_arbiter.py|inlet, lift = _flow_inlet_c(inp), _floor_lift_k(inp)
+5e7b01745e|one set by anybody else does|pump_arbiter.py|signals.mode.key not in _OWN_MODES
+6a117f9d52|keeps its own verdict|duty_ledger.py|row["faulted"] = row["faulted"] or faulted
+bb53b590dd|mode writes made in it with their reason|pump_arbiter.py|reason: str = "step"
+aa6ebc4c79|is still the one the model runs on|coordinator.py|return rooms.house_c(readings, two_zone, held_c if planned_c is None else planned_c)
+51346b7059|changes nothing in the plan|coordinator.py|return rooms.house_c(readings, two_zone, held_c if planned_c is None else planned_c)
+59ac43d001|holds the house at its target|rooms.py|ROOM_LIFT_CAP_C = 1.0
+bffc1258b3|0–10 per kWh|config_flow.py|top = maximum * money_scale(currency)
+d40142addf|a floor with several kinds stays|emitters.py|("no_valve", not mixing_valve.is_throttling(p.mixing_valve_mode))&&("several_kinds", any(
+c7df663538|the ten derived values on *Thermal model (expert)*|config_flow.py|CONF_RADIATOR_POWER_FRACTION, )
+0758c57241|never runs at any other time|config_flow.py|self._data[CONF_BUILDING_PRESET_ENABLED] = True self._data.update(_derive_preset(user_input, self._data))
+3ad7f5da2d|anything else as modulating|thermal_model.py|or "switch" not in self.writes
+ab6dacf0fb|is retried on the next update|disinfection.py|if self.on_attempts >= ON_ATTEMPTS_PER_BOOST: return False
+765f2287a9|at most 10 per kWh|grid_fee.py|IMPLAUSIBLE_FEE_SEK_PER_KWH * money_scale(currency)
+1b33070272|feeds the hot water tank directly|topology.py|"buffer_tank" if combi else "heat_pump", "dhw_tank"
+f3f4ade5ac|call this service|switch.py|self.coordinator.async_set_away(active=True
+4d81106e62|five self-tests|debugger.py|("setup", partial(setup_history.async_report
+cf0573d63d|re-takes all of them|docs/img/model/make_card_weekly_figure.mjs|docs/img/model/card-dhw-band-weekly.png
+a44c253dc1|in this order of precedence|heatpump-optimizer-card.js|=== "first_solve") { return { key: "planning"
+2e38c75868|at most one optimization interval|solve_gate.py|"first_solve_pending_bound_s": bound.total_seconds()
+c79211eae7|at most one optimization interval|solve_gate.py|"first_solve_pending_bound_s": bound.total_seconds()
+105dfb5e0a|divided by the COP|heatpump-optimizer-card.js|Second heat source's fuel cost per kWh of heat delivered
+1557938637|The two photographs further down|docs/dashboard-card.md|img/card/health&&img/card/savings
+9c73ea5708|whole-house temperature the optimizer plans against|zone_solver.py|range(len(zones))
+2ccfd73fcb|hover text also carries the sentence|heatpump-optimizer-card.js|L("legend.multi_trace_title"&&also drawn: {names}
+d7eedd5ac6|sensor's own, already in|heatpump-optimizer-card.js|const key = REASON_LABELS[it.reason]
+ab2092066f|No evidence yet|heatpump-optimizer-card.js|scoreReasonText(reasons[key])
+7bc04407e3|a line says how cold|heatpump-optimizer-card.js|floorText("whynow.without", ch.floor)
+95be861122|go blank between optimizer runs|published_plan.py|"predicted_savings": result.predicted_savings
+f4a9d054c1|sized in `em`|heatpump-optimizer-card.js|"--hpo-type-scale", (px / DIALOG_FONT_PX_MIN)
+5a9b078e7e|only when the plan is long enough|heatpump-optimizer-card.js|lim.leftBound < lim.floor
+86c45ddec4|nothing stores what an earlier plan said|heatpump-optimizer-card.js|st.attributes.plan_replay
+5f07301204|one small request|heatpump-optimizer-card.js|historyPath(start, end, [ids.action], false)
+af69e86acd|Enter to add a slot|heatpump-optimizer-card.js|Press Enter to add or edit a slot.
+969f5a5166|adds nothing to this figure|price_tiles.py|* horizon_hours / 24.0 + extra, horizon_hours)
+ba61d7384e|*Every day*, *Weekdays* or *Weekend*|heatpump-optimizer-card.js|"whatif.days_monday": "Monday"
+c0e65e909a|Two buttons act on it|heatpump-optimizer-card.js|"whatif.reset": "Reset"
+e63f0ffee3|More advice, once turned on|heatpump-optimizer-card.js|"advisor.optin_heading": "More advice",
+0ad03aac59|More advice, once turned on|heatpump-optimizer-card.js|"advisor.optin_heading": "More advice",
+ff29ff1a06|computes no figure of its own|heatpump-optimizer-card.js|callOwn(host.hass, "debug_collect"
+ebfdb322df|cannot read the sensor's own `waiting_for`|heatpump-optimizer-card.js|"_plan_monthly_savings").waiting_for
+5bac29daa3|stale, unavailable, entity not found|heatpump-optimizer-card.js|"health.p_unknown_unit": "Unknown unit"&&"health.p_no_flow"
+6cf33f63e9|once learned|heatpump-optimizer-card.js|lf.learned ? 1 : lower.share
+4ecc10c2ef|lower floor a slatted slab|heatpump-optimizer-card.js|SETUP_EMITTER_TYPE[(topo.zone_emitters
+21e998fbdc|it is shown on purpose|heatpump-optimizer-card.js|for (const row of b.foldOpen ? b.unsetRows : [])
+76529a072f|While any plumbing answer is unset|heatpump-optimizer-card.js|const typical = (tankCoupling(plant) || {}).typical || plant.parts.some((p) => p.typical)
+6c3541a826|under the drawing|heatpump-optimizer-card.js|${this.setup.plumbingHtml(topo)}${processPlanHtml(this.plan, drawn)}
+1efc2ae107|so it has no litres|process_plant.py|volume_l=p.dhw_tank_volume
+d6f43d6574|reads as cooling, its status says|heatpump-optimizer-card.js|cooling: coolingMode && hp === true && !dhw
+28ca37a0db|Everything clickable is a real button|heatpump-optimizer-card.js|<rect class="setup-chip-hit"
+80e903bf42|only the Simulate, Save and Apply|heatpump-optimizer-card.js|this.timer = setTimeout(() => this.run(), 400)
+bd8d931fbd|rendered as disabled|heatpump-optimizer-card.js|(hasData ? "" : " nodata")
+f44ec26712|at the next off or unload|coordinator.py|await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord._mode == MODE_OFF
+29af460989|plus the two best continuation|optimizer.py|.__getitem__)[:_CONTINUATION_KEPT]
+abee764443|cost the same per kWh|flow_lift.py|CHARGE_OFFSET_SPACE_PRIOR_K if p.one_store else CHARGE_OFFSET_COIL_PRIOR_K
+20db0b7abb|ThermalModel._zone_loss|thermal_model.py|~def _zone_loss
+f5bc6cf018|nothing corrects it|coordinator.py|state.lower_floor_temperature = state.room_temperature
+846231e346|no availability requirement at all|dhw_planner.py|store.store_temp_for_tap(params.dhw_idle_min_temp)
+18f3321713|caps the compressor in those hours|quiet_windows.py|return not (gchv_schedule_ready(config, get_state) and gchv_fits_pump(spec))
+9784a1b232|Six passes|dhw_planner.py|schedule = ship_charges(self, schedule, tank
+e374462cc8|none is applied|dhw_planner.py|max_lead_steps = max(1, min(n_steps
+bea195fb0a|planned again a day later|legionella.py|if soon else interval_h
+e77f9d2b97|weekdays and weekends separately|dhw_draws.py|f"{format_clock(s)}-{format_clock(e)}"
+65af954395|an 8 kW hour is free|tariff.py|def threshold_kw
+e4c88ff7e8|crosses the billed threshold|power_guard.py|projection_kw > threshold_kw - margin_kw
+cd14d6585c|answers, monthly|fuse_advisor.py|EVERY = timedelta(days=7)
+87810985fd|from the power meter|running_signal.py|def _by_frequency
+d6d24eae22|from a datetime helper|coordinator.py|return_raw=None
+798e62a91d|an unavailable entity|const.py|MODE_LAST_GOOD_MAX_AGE_MINUTES: Final = 180.0
+683233583e|Weekday/weekend split|dhw_draws.py|~weekend
+225d79e35b|ease the heating target by 1|coordinator.py|(relax, OPEN_WINDOW_RELAX_C)
+f83a1b5d21|All three detectors|snapshots.py|~Cusum(
+23e8c838da|never overshoots|tests/rolling.py|scale[-1] <= TRUE_ERROR + 0.15
+be1fc284e9|with a picture of each|docs/setup.md|img/setup/07-wizard-temperatures.png
+b493ee1ef5|will not proceed without|coordinator.py|"no_weather_forecast", not self._weather_forecast
+0a95e4f4f2|seven sliders|config_flow.py|CONF_MIN_TEMP: DEFAULT_MIN_TEMP, CONF_NIGHT_MIN_OFFSET: DEFAULT_NIGHT_MIN_OFFSET
+f3e6899510|a process killed by NAME|.claude/hooks/pre-bash.sh|MOVERS = {
+962a6ac49d|can only refuse more|.claude/hooks/pre-bash.sh|cur = under(cur, to[0])
+f6dbb2d7dd|every case above|.claude/hooks/pre-bash.sh|bash "$self" 2>&1 >/dev/null <<<"$payload"
+f061164a8c|the manifest version|.claude/hooks/pre-edit.sh|if rel in STAMPED and branch != "main"
+f6390d7ea4|Two cases are enough|.claude/hooks/pre-edit.sh|generated Cursor rule exits 2&&generated Antigravity skill exits 2
+4c9e50e420|installs the one thing|.claude/hooks/session-start.sh|--install-merge-driver&&ledger
+534d9d2294|the three measured|tools/merge/ledger_merge.py|"dev/audit/config/bugclasses.json": "refuse"
+84b2307e32|exits 0 and says so|.claude/hooks/stop-selfcheck.sh|= yes ] && exit 0
+38992f8a37|13 of 13|.claude/hooks/stop-selfcheck.sh|touches_policy
+cfb27f6552|both arm cases FAIL outright|.claude/hooks/stop-selfcheck.sh|touches_policy "$CHANGED" || exit 0
+7e76b0fabb|back at its ``neutral``|off_restore.py|over = before is True and _named(new)
+0e8e76d00e|Called on the transition into|off_restore.py|only=_STOP_RESTORES
+bdc87f97d1|"value": float|off_restore.py|entries[str(key)] = finite_float(stored)
+c4911690f1|no listener since the unload|off_restore.py|_unwatch(held
+f0ae54869f|with ``const.py`` alone|tests/open_meteo.py|("const", "drift", "replay_doc", "open_meteo")
+ad55911d1c|The fields with a default are|optimizer.py|buffer_temps: np.ndarray | None wood_temps: np.ndarray | None source_kw: np.ndarray | None
+6beb17c71c|only shape the solver's *initial guess*|optimizer.py|(wind_factor - 1.0) * 3.0
+791354c108|[P_space[0..n-1], P_dhw[0..n-1]]|optimizer.py|optimal_dhw = dhw_plan.schedule
+ca248410d2|the floor in force at its time|optimizer.py|low = self.config.in_force_at(when).min_temp
+b5fbab0c6c|_wood_share_vec|valve_store.py|def wood_share(
+e82690a601|constant-temp strategy|optimizer.py|_compute_baseline_power
+1ca5da2300|kW per step|optimizer.py|store_flux: np.ndarray | None = None&&~store_flux=
+81bf6cb52f|30-second Home Assistant update|const.py|DEFAULT_OPTIMIZATION_INTERVAL: Final = 30
+91246195ea|savings baseline simulate with|optimizer.py|def _compute_baseline_power
+f9adef5311|same two multiplies|optimizer.py|coef * max(0.0, cap - ends[name])
+af5618625e|cheap electricity now|optimizer.py|(wind_anticipation - 1.0) * 3.0 + (rain_anticipation - 1.0) * 5.0 - (1.0 - solar_reduction) * 2.0
+6ac9be6a03|always prices a start|optimizer.py|opt.config.start_price > 0 or opt.config.clamp_planned_levels
+cd5ffaba8d|Every other field stays as measured|optimizer.py|_NO_WOOD_TANK_C
+168fe97d51|The one place|optimizer.py|run = _lbfgsb_run(scope[1], scope[2], plan, box, args, maxiter, memo)
+36382b3637|lockstep|optimizer.py|(run_sequentially if shared_memos is not None else run_in_order)
+d9fa39ae20|absent when the pair did not run|price_tiles.py|return {"monthly_steady_cost_delta": month(mean_price)
+27b4a2015b|in this order|work.py|return "negative_prices" return _held_refusal(params, config, minutes) or _day_refusal
+815e322033|it is all ``build_groups`` stores|zone_answers.py|before or ZoneGroupSpec(group_id=group_id, label="")
+ff943ebb73|unclamped and not normalised|emitters.py|SLAB_MASS_PER_M2 * m2 * mass_fit, THERMAL_MASS_FLOOR
+8e8f8d98b6|the coordinator asks the freeze question|thermal_learning.py|async def _async_learn_splits
+668323c7e6|a coordinator's|thermal_learning.py|zone_learning.watch_of(self, params)
+656739a2a9|learns only where|zone_learning.py|if not params.emitter_output: return open_
+089cb8f9ca|only an extreme configuration|zone_physics.py|tanks = ua / c_buf
+e979087861|by its slab-fed zone alone|zone_solver.py|range(len(zones) - 1, len(zones))
+18e5cdfade|any earlier one|tests/plan_view.py|START = datetime(2026,1,15,0,0)
+16655fbe6d|corpus and weights only, seconds|tests/arch_score.py|base_runs_the_gate() hub_spellings()
+fd6375e3a9|into the scheduled cycle|tests/arch_score.py|"event": " def _on_event(self, event)
+66f8b06a58|one parameter planted|tests/arch_score_head.py|for i in range(7))
+34bbea8e29|the cycle and the|tools/audit/archscore/metrics/hub_solve_writes.py|fixed + event_roots(pkg)
+11df6bf3be|coord_all_features|tests/assistant.py|all_on = _base_config(
+4f1400395e|and direct values|tests/assistant.py|p_nan = _parse(bare
+2516b094ab|Multi-page equality|tests/assistant.py|multi-page atomic refusal
+496c995876|the run fails|tests/env_drift.py|if claim_file in carried: inherited = None
+a766b3067f|set), so the exemption|tests/env_drift.py|tuple(RUNNER_CONDITIONAL_4183) + tuple(RUNNER_CONDITIONAL_4952)
+9433bb9eb7|it may only name fixtures|tests/env_drift.py|tuple(RUNNER_CONDITIONAL_4183) + tuple(RUNNER_CONDITIONAL_4952)
+623847eb2a|skips this script entirely|tests/run.sh|run_always "$PYTHON" tests/env_drift.py --claims-only
+fb0166011c|Comment lines assert nothing|tests/env_drift.py|def _marker_key
+c6ef12950c|it cannot have moved a claimed fixture|tests/env_drift.py|or path in CAPTURE_SOURCES
+9f52c0cd83|trap 11|dev/programme/HANDOVER.md|~trap 11
+b4df48c465|refuses it first|tests/env_drift.py|if claim_file in carried: inherited = None
+b0f2018763|refuses a claim naming it|tests/env_drift.py|out.pop(claimed_name, None)
+533d206c89|a SENSITIVE fixture|tests/env_drift.py|tuple(RUNNER_CONDITIONAL_4183) + tuple(RUNNER_CONDITIONAL_4952)
+3112b88f24|Those five fixtures|tests/env_drift.py|tuple(RUNNER_CONDITIONAL_4183) + tuple(RUNNER_CONDITIONAL_4952)
+6287023c58|interpreter's own switches|tests/env_drift.py|CACHE_ENV_NAMES = ( "TZ", "LANG"&&"PYTHONHASHSEED"
+45b6b162c5|its only caller|tests/env_drift.py|"--capture", repo, out_path, "--all"&&"--capture", root, out_path
+509c3bc052|refused by the merge driver when both sides|tests/env_drift.py|blocks.setdefault(line.partition("#")[0].strip()
+bc2f9c7644|How many recorded instances|tests/env_drift.py|RUNNER_CONDITIONAL_REOPEN_AT = 3
+0ea45619f5|nightly runs for its level 3|.github/workflows/nightly.yml|tests/env_drift.py --all "$GOLDEN_REF"
+067849ac0c|from a real checkout|tests/env_drift.py|_show_at(repo, ref
+d504d12190|each of the six variants|comfort_band.py|"night_above_day"
+fb37489b5e|stays source-free|optimizer.py|EndGap(house_end, held_over), source_price
+46ff7664ac|stays unchanged (both signs)|optimizer.py|return cost - house[0] + house[1]
+7ed871a3e8|only the emitters' evidence reads|emitters.py|kinds = p.upper_floor_emitter, p.lower_floor_emitter
+7602a46131|combi callers|dhw_planner.py|gaps = hot_water_gaps(requirement, temps, dead_band=0.0)
+447eed6897|_hot_water_score|optimizer.py|~_hot_water_score&&_hot_water_better(
+bbc31f3f55|the spies above|tests/features_plan.py|from plants import ( _wf_mod
+5c0598b866|at its initial guess|optimizer.py|(off := _lower_bound_start(bounds)), "optimal"
+b3cd8eb71d|its third round's build|optimizer.py|def _self_priced_rounds
+58c05d3d6d|None, avail)|optimizer.py|objective(*kept.plan[:2], kept.avail)
+1c89a72aff|Tomorrow's 6 kW peak|tests/features_plan.py|np.full(48, 4.5), np.full(48, 5.0)
+f4261dbdbd|must not be double-counted|optimizer.py|stored += p.buffer_tank_thermal_mass&&stored += p.dhw_store.capacity_kwh_per_c
+5952266abd|every number has more decimals|tests/features_plan.py|optimal_setpoints=[20.5, 21.5, 22.5]
+f28abf30db|temperature it cuts at|tests/features_plan.py|a defrost keeps the pump on where its flag is up
+b7a01ce548|``under`` itself|duty_legs.py|~def under(&&def short_of
+ab42cedac3|as tests/features.py|tests/features_model.py|_CR_PRICES[:20] = 0.8
+cc2c48b3ac|built below rather than imported|tests/features_plan.py|from profiles import house as _un_house
+5ae5ff4a5d|whether the scalar has an excess|tests/features_plan.py|bill) is None)
+6b39fc12e9|its worst hot-water shortfall|tests/features_plan.py|cost_of(req, got.walk[4], prices)
+a5bb09a409|the pump's maximum and the answer|tests/features_plan.py|async def _r12sc_cap_case
+4f62b792f2|Live coordinator._weather_series|tests/features_plan.py|_oa_ps.hold_current_hour(_oa_fc_raw
+69e6e6ff1a|x each key, alone and beside|tests/features_surface.py|_AS_PRESENT
+13ae5a4b7f|No message keeps an {error} slot|coordinator.py|_raise_update_failed("update_failed"&&error=str(err)
+0def630ecd|Every other manual-plan rule|services.py|manual_plan_invalid_expires_at
+239d333a09|answer changes the catalog|topology.py|kinds=_floors_kinds(p)
+96557571ba|reads no such key|process_plant.py|config.get(CONF_EXTERNAL_HEAT_ENABLED) and "wood_tank" not in places
+99e2a195f4|then returns None|thermal_learning.py|if not fields: return {}
+5dd33bd04e|after 2h firing|tests/features_surface.py|burn_h=1.5
+f2d2918db9|649 skip|scenario_savings.py|SCENARIO_BACKFILL_BASIS_META) == basis: continue
+7437559d5c|both circuits run steps 1 and 2|tests/features_surface.py|tank = _why.RunWhy(range(1, 2)
+970cbc2907|fault record|tests/features_surface.py|R.section("Batch C: what one interval settles
+c8d3532c5e|W1067-G7b-1's table above|tests/features_surface.py|~R.section("#1067
+825c60bcf4|Every check carries its null control|tests/features_surface.py|("an ON passes and ends a hold"
+3b7dfd91c5|08:00-10:00|tests/features_surface.py|480
+85df8a29bd|the eight|tests/features_surface.py|"export_tuning_brief": "handle_export_tuning_brief"&&"suggest_settings": "handle_suggest_settings"
+a9a7d9a449|_ad_const.py|tests/features_surface.py|from heatpump_optimizer import const as _ad_const
+314523de0d|2-interval loop|tests/features_surface.py|for _i in range(97)
+289168f83d|(response, each entry's options)|tests/features_surface.py|return resp, [dict(e.options) for e in made], made
+38b8e6ca28|The refusal's key, or ``stored``|tests/features_surface.py|("stored" if at.saved else "nothing")
+bb9ca6f11f|night target|tests/features_surface.py|own.in_force_at(at).comfort_temp_day) for at in
+e37b31f866|x combi draw|tests/features_surface.py|(False, True), (False, True)):
+bddd96477b|never the air or the slabs|zone_physics.py|own = np.where(zones.is_slab, zones.k_slab, beside)
+d2bfecb0d1|two values each|tests/features_surface.py|CONF_MIXING_VALVE_MODE: (_ZE_DIRECT, ("none",))
+81431ccf79|It has two arms|tests/finite_boundary.py|_a6_
+2405c4b450|aware datetime|tests/finite_boundary.py|fromisoformat(
+c648c89744|("key", path, k)|tests/finite_boundary.py|(("<key>",) + path + (k,), None)
+50b758ffc6|Everything the coordinator owns|tests/finite_boundary.py|"hass", "entry", "_ctx"
+da5548b2d1|each over every store|tests/finite_boundary.py|race_
+ca7727d531|one month mean|tests/finite_boundary.py|"scenario_backfill_basis", 123456.0
+2186d80f4b|until a cycle has completed|legionella.py|if self.anchor is None: return
+cf846e94a2|Over EVERY object|tests/finite_boundary.py|"hass", "entry", "_ctx"
+91881abca0|the two stores that hold legitimate futures|store_schema.py|ahead_h=7 * 24
+ce893404b0|``store.DOMAINS``|store_schema.py|DOMAINS: dict[str, dict[str, Domain | str]] = {
+d14f889354|a weekend|tests/finite_boundary.py|t0 = _A4_NOW
+84318973f1|every draw/ leaf is driven|draw_range.py|{"map_rows": self.map.as_columns()} if self.map.rows else {}
+7a82ce6574|every learner store it|coordinator.py|duty_switch.record_for(coord).store, boost.room_source_store(coord)
+0640c5d1cc|coordinator.py:1371|inputs.py|return window[0] <= value_c <= window[1]
+e4d264e0ca|flow_lift.py:210|flow_lift.py|if not np.isfinite(bias) or samples < 0
+31979efa0b|price_model.py:368|price_model.py|[[max(0.0, v) for v in s] for s in var]
+809852ea7c|dhw_draws.py:136|dhw_draws.py|stats._open_kwh = max(0.0, float(data.get("open_kwh", 0.0)))
+226d4cb0bb|ledger.py:117|ledger.py|if not (np.isfinite(kwh) and np.isfinite(sek))
+d49bdd39fd|silences every class's member|tests/structure.py|if name in HA_CONVENTION_METHODS or name in HA_ENTITY_METHODS: return has_entity
+d079117696|shared by every ratchet|tests/ci_ratchet.py|~cap_problem
+fb65120004|plus one fraction|tests/structure.py|cross_seam_fraction
+f9ea03b6ac|for the dead-METHOD screen|tests/structure.py|refs = module_references(ast.parse(SELF_CHECK_SOURCE))
+2c699efba8|every module-scope binding|tests/structure.py|def _top_level_bindings
+990c9e7a0b|A name that is not a constant is not rewritten|tests/structure.py|self.literals = self._literal_names(node)
+c06ed46745|every ratchet calls this on load|tests/cycle_lane.py|~cap_problem
+d417412754|``("call", unit)``|tests/structure.py|("call", u, False) for u in via
+b4b5340e53|self, cls, ``ann`` A, ``val`` V|tests/structure.py|("import", None)&&("unpack"
+8dfc685f04|drops bare AnnAssign|tests/structure.py|ast.fix_missing_locations(assign) return self.generic_visit(assign) return n
+28ae1c964d|`write_setpoint_c`|tools/audit/classes/n_record_before_send.py|"write_setpoint_c", "write_setpoint"}
+0a3322ccf4|buckets written with a lifecycle key|tools/audit/classes/n_registry_leak.py|"hass", "self", "_store_key"})
+1831b48544|it is one that is decorated|tools/audit/classes/n_stale_step_actuation.py|PLAIN_CLASS_DECORATORS = {"dataclass"}
+6f4aa89d9e|targets(call, ctx)|tools/audit/classes/n_stale_step_actuation.py|def targets(self, call, rec)
+e822f9f0ce|``_attrs`` reads|tools/audit/classes/n_stale_step_actuation.py|~def _attrs
+9cfe0aa750|_commanded_power -> _command_frequency|coordinator.py|served_kw(self, self._commanded_split())
+5abc3df33b|write_setpoint's _on_step(...)|tools/audit/classes/n_step_grid.py|old = "on_entity_grid(hass, entity_id, value)"
+c937018256|its one literal raise|issues.py|set_issue(hass, "solve_shortened", True
+e9cd2ef9ad|_register_number_restore|tools/audit/classes/n_unreleased_hold.py|~_register_number_restore
+21c7190131|caller module imports it|tools/audit/classes/n_unreleased_hold.py|mod_registers
+cc861810c2|local name|tools/audit/classes/p11_write_record.py|cls = self.type_of(key, t.value) if isinstance(t, ast.Attribute) else None
+e817cf7f97|on the converted value|tools/audit/classes/p1_nonfinite_input.py|or _has_two_sided_bound(own)
+cce583445d|counts in ``untyped=``|tools/audit/classes/p7_dst_compare.py|UNTYPED
+af039e9819|falling back to the role mean|tools/plan/group_costs.py|elif same_role: prior_h = sum(same_role) / len(same_role)
+811d2b93e4|never falls back|tools/audit/seat/roster_lib.py|is absent in this clone (fetch it); reading
+610a69f074|costs less than a fresh group|tools/plan/group_costs.py|assert r1["groups"]["G-OPEN"]["p50"] > 0 and r1["groups"]["G-NEW"]["p50"] > 0
+5eec92b7de|`stamp_every` production fixes have merged|tools/plan/replan.py|"stamp_unit": "batches"
+323c89c11c|whitespace-only change|tools/plan/replan.py|if body and not body.startswith("#"): return True
+dee85d7284|fixes.|tools/plan/replan.py|"stamp_unit": "batches"
+e3111d4386|18 h left|tools/plan/replan.py|grp("B", "S", "instrument", after=["A"])
+0f5d056abc|neither inside closure|tools/plan/replan.py|closure_at = max([stamps[-1]["at"]] + list(post_end.values()))
+d229729a73|critical-path groups started past|tools/plan/replan.py|m = pick(sorted(ready), t, cap_exempt=True)
+49932285a8|that unblocks waiting finished work|tools/plan/replan.py|while ready: m = pick(sorted(ready), t, cap_exempt=True)
+9db373fc91|then priority|tools/plan/replan.py|u[0], min(priority(m) for m in u[1])
+9f3fb2b595|fewer-than-`every`|tools/plan/replan.py|more_prod
+d59b6f7d7f|production fixes cut one patch stamp|tools/plan/replan.py|"stamp_unit": "batches"
+91582aad21|remotes of round N only|tools/plan/replan.py|((newest - 3, newest - 2), newest - 2)
+c1151d6c7a|The six behaviours|tools/plan/replan.py|("stamp-credit-lane"&&("since-tag-first-parent"
+a44f274dce|the short production group is queued|tools/plan/replan.py|p8["groups"]["TALL"]["inherited"] is True
+bd73af45a6|carries `XS`|dev/programme/rosters/wave-r13-groups.json|~"size": "XS"
+4ea0a4bc2f|interim stamps stay patch bumps|tools/plan/replan.py|("patch", "minor")
+72fd59fc49|listed under `unmeasured`|tools/plan/size_durations.py|~unmeasured[&&~"unmeasured"
+18b519cbbd|three reads per PR|tools/plan/size_durations.py|get(f"pulls/{n}/commits?per_page=1")&&get(f"issues/{n}/comments?per_page=100")
+968523e7c4|`carry_model`|tools/plan/size_durations.py|def carry_model
+057d6c939e|`blind_merges` below|tools/release/stamp.py|def blind_merges
+d34c61acd3|main() is the last function|tools/release/stamp.py|def stamp_run
