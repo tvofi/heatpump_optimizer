@@ -13,3 +13,9 @@ Next
 Ruled out
 - Raising `min_electrical_power` alone (above).
 - A step under the water for pumps whose hysteresis is read: the hotfix's own grid counted 1586 starts against 1070, and no setting gives the stop hysteresis.
+
+Measured since (1 K step, hysteresis not read, harness `r13_power_loop.py`, 30 h, house and pump independent of the planner)
+- The level a run holds is no constant of the pump. A cold run follows its plan (asked 2.0, drew 2.0); with the water at 55 every ask from 1.3 to 2.9 kW draws 3.9 until the pump stops. A learned floor is the wrong fact, and gathered 32 to 34 of its 48 samples in four days.
+- Floor house, kWh over the plan: today 10.3, the held level told to the solve 6.0, runs committed at the configured minimum 1.8. Cost -0.20 of 29.3, starts 5 to 2.
+- Light house: no arm moves more than 0.04.
+Running: heavy, hot water, buffer, two zones, radiators, valve, half-degree step, another solve minute, and the two null rows.
