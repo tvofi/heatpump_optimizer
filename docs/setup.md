@@ -154,12 +154,12 @@ required there:
 
 ## Screen 2 · Optional sensors
 
-![The optional-sensors screen: three groups — Room temperatures, Solar forecast, and Heat pump and tanks](img/setup/02-optional-sensors.png)
+![The optional-sensors screen: three groups — indoor and outdoor temperature, Solar forecast, and Heat pump and tanks](img/setup/02-optional-sensors.png)
 
 *Every picker here is optional. Skip any you do not have — the optimizer
 still works, just with less accuracy.*
 
-The pickers sit in three groups. **Room temperatures** (indoor, outdoor),
+The pickers sit in three groups. **Indoor and outdoor temperature**,
 **Solar forecast** (an irradiance sensor, or a free Open-Meteo forecast for a
 coordinate), and **Heat pump and tanks** — the on/off switch, floor-loop and
 tank probes, and the pump's mode, defrost, online and fault signals. The
@@ -224,7 +224,11 @@ sensible value you can refine later in Options.
 | Buffer tank | off | A tank between the heat pump and the heating circuits, large enough to store heat. "Yes" records a store-sized tank (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat). The tank is only treated as a store — holding cheap heat and releasing it during expensive hours — if your heating system page also has a throttling mixing valve. |
 | Hot water tank | **on** | A tank the heat pump keeps full of domestic hot water. Leave it on if your heat pump makes hot water; turning it off removes hot water from the plan entirely. |
 | Wood furnace | off | A wood furnace heating the same water loop. Once **Detect a wood furnace or other heat source** is switched on in Options (it is off by default), hot-water charging the tank can do without is held back while a fire is detected. With the wood tank top, pump-side tank and after-valve sensors the plan also counts the fire's heat. No throttling mixing valve is required. |
-| Wood buffer tank | off | A second tank the wood furnace heats, separate from the heat pump's buffer. "Yes" records the tank's volume — and with a throttling mixing valve and the two-zone model, either probe below it switches the two-tank physics on. |
+| Wood buffer tank | off | A second tank the wood furnace heats, separate from the heat pump's buffer. "Yes" records the tank's volume — and with a throttling mixing valve and the two-zone model, either probe below it switches the two-tank physics on. With "no", a probe picked below is not stored. |
+
+Under the questions the page asks whether one tank is a **combi store**, serving the
+rooms and the taps. Leave it at two separate tanks if not. Any other answer needs the
+hot water tank on and a throttling mixing valve, and asks for the valve on the same page.
 
 The two probe pickers under the wood questions are the wood buffer's own
 gate — the volume alone changes nothing the model reads:
