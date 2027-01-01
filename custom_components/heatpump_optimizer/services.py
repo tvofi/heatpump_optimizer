@@ -41,6 +41,7 @@ from . import topology, valve_store
 from .currency import MAX_MONEY_SCALE
 from .drift import utc_shift
 from .const import (
+    CONF_WOOD_PRICE_SEK_M3,
     DOMAIN,
     CONF_COMFORT_TEMP_DAY,
     CONF_DAY_END_HOUR,
@@ -88,7 +89,8 @@ from .const import (
     POSITIVE_PARAM_FLOOR,
     topology_layout_valid,
 )
-from .config_flow import identity_update, option_range
+from .config_flow import identity_update
+from .setting_ranges import money_top, option_range
 from .entity import has_hot_water
 from .coordinator import (
     HeatPumpOptimizerConfigEntry,
@@ -173,7 +175,7 @@ SERVICE_SCHEMA_SIMULATE_PLAN = vol.Schema(
         vol.Optional("wood_type"): vol.In(WOOD_TYPES),
         vol.Optional("wood_packing"): vol.In(WOOD_PACKINGS),
         # The options page's money bound follows the home's currency; the schema takes the widest.
-        vol.Optional("wood_price_sek_m3"): _float_range(0, 10000 * MAX_MONEY_SCALE),
+        vol.Optional("wood_price_sek_m3"): _float_range(0, money_top(CONF_WOOD_PRICE_SEK_M3) * MAX_MONEY_SCALE),
     }
 )
 

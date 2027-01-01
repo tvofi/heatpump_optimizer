@@ -249,5 +249,5 @@ def bind_steps(cls: type[Any], nodes: Sequence[Any], fields: Sequence[Any], vali
     """Attach the set-up check, confirm step, and all four ``take_over_<key>`` steps to ``cls``."""
     cls.async_step_setup_check = check_step(nodes, fields, validate)
     cls.async_step_setup_check_apply = apply_step(nodes, validate)
-    for key in setup_check.SUGGESTED_SPECS:
+    for key in setup_check.SUGGESTED_KEYS:
         setattr(cls, f"async_step_take_over_{key}", take_over_step(key, nodes, validate))

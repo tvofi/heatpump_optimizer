@@ -14,7 +14,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, NamedTuple
 
 from . import const as c
-from .comfort_learning import COMFORT_WEIGHT_MAX, COMFORT_WEIGHT_MIN
+from .comfort_learning import COMFORT_WEIGHT_MIN
 from .curve_learning import BIAS_MAX, BIAS_MIN
 from .emitter_learning import SCALE_MAX, SCALE_MIN, START_MAX, START_MIN
 from .draw_range import ASK_FOLLOWS, ASK_IGNORED, ASK_PENDING, MAP_COLUMNS, RUNNING_FLOOR_KW
@@ -302,6 +302,9 @@ _SPAN_MAX_H = (datetime.max - datetime.min) // timedelta(hours=1)
 
 #: The sensors learned evidence is fitted on.
 _LEARNER_SENSORS = tuple(SENSOR_LEARNERS)
+#: The highest comfort weight a version before the learner took the settings' own range could store. Admitted, so an
+#: upgrade keeps the evidence; ``ComfortLearner.from_dict`` clips the weight itself.
+_COMFORT_WEIGHT_STORED_MAX = 40.0
 
 #: The id of a sensor evidence was fitted on, "" where unset; null is an unreadable one, which voids nothing.
 _SENSOR_ID = Domain("text", null=True)
@@ -447,10 +450,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "peaks/window_factor": Domain("real", 0.0, 1.0, whole=_WINDOW),
         # The stored configured weight keys the estimator: unreadable or since
         # changed, the estimator restarts.
-        "comfort/configured_weight": Domain("real", COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX, unread=(
+        "comfort/configured_weight": Domain("real", COMFORT_WEIGHT_MIN, _COMFORT_WEIGHT_STORED_MAX, unread=(
             "the configured weight is the options' on every load (ComfortLearner.from_dict)"),
             whole="the configured weight keys the comfort estimator: unreadable, the estimator restarts"),
-        "comfort/learned_weight": Domain("real", COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX, whole=_ESTIMATOR),
+        "comfort/learned_weight": Domain("real", COMFORT_WEIGHT_MIN, _COMFORT_WEIGHT_STORED_MAX, whole=_ESTIMATOR),
         "comfort/evidence": _R._replace(whole=_ESTIMATOR),
         "comfort/overrides": _COUNT._replace(whole=_ESTIMATOR), "comfort/last_update": _AT0,
         # One override's row, as record_override writes it: kept or dropped whole.

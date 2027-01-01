@@ -6131,7 +6131,7 @@ R.check(
 
 # -- D7-s3-03: a service takes a setting's number exactly where the options page does --
 import yaml as _or_yaml  # noqa: E402
-from heatpump_optimizer import config_flow as _or_cf  # noqa: E402
+from heatpump_optimizer import config_flow as _or_cf, setting_ranges as _or_rng  # noqa: E402
 
 _OR_ALIAS = {"target_temp": "target_temperature", "min_temp": "min_temperature", "max_temp": "max_temperature",
              "manual_setpoint": "mixing_valve_target"}
@@ -6157,7 +6157,7 @@ def _or_differs(service, taken, selectors):
         if field in _OR_OWN:
             continue
         seen += 1
-        offered = _or_cf.option_range(_OR_ALIAS.get(field, field))
+        offered = _or_rng.option_range(_OR_ALIAS.get(field, field))
         form = selectors[field]["selector"]["number"]
         if took != offered or (form["min"], form["max"]) != offered:
             bad.append((service, field, took, (form["min"], form["max"]), offered))

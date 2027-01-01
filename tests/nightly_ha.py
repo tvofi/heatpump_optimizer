@@ -1345,17 +1345,17 @@ def option_resubmit(step: str, current: dict) -> dict:
     for row in cf._page_rows(step, current):
         if row.group:
             nested.setdefault(row.group, {})
-        if row.default is cf._DYNAMIC:
+        if row.default is cf.DYNAMIC:
             continue
         value = current.get(row.key)
         if value is None:
             continue
-        if isinstance(row.default, cf._Computed):
+        if isinstance(row.default, (cf.Computed, cf.Follows)):
             # The frontend posts what the form shows, in the widget's own
             # shape. The peak-window select shows the stored whole number 60
             # as the option text '60', and real Home Assistant validates that
             # text, never the stored int.
-            value = row.default.of(current, None)
+            value = cf._computed(row, current, None)
         if row.group:
             nested[row.group][row.key] = value
         else:
@@ -3464,11 +3464,11 @@ def _live_option_defaults() -> dict:
             sys.path.insert(0, path)
     from heatpump_optimizer import config_flow as cf
 
-    skip = {cf._STORED, cf._DYNAMIC, cf._SUGGESTED}
+    skip = {cf.STORED, cf.DYNAMIC, _prod_mod("setting_ranges").SUGGESTED}
     out: dict = {}
     for row in cf._OPTION_FIELDS:
         default = row.default
-        if default in skip or isinstance(default, (cf._Computed, cf._Suggested)):
+        if default in skip or isinstance(default, (cf.Computed, cf.Follows, cf.Suggested)):
             continue
         if default is None:
             continue
