@@ -6,13 +6,13 @@ Harnesses: own_tree.py, own_controls.py, own_refusals.py, own_five.py, own_rank.
 |---|---|---|---|---|
 | D11-s1-01 | verify | medium | 5 doubled accepted, 0 after re-recording, 10 clean ok; admitted 3.16-3.63; load1 16.66, thread_factor 1.08 (counts) | 5 of 5 admit a doubling (x3.63, 3.32, 3.16, 3.37, 3.16) |
 | D11-s1-02 | weaken | low | hand_only=5, nulls_red=2; load1 5.25, thread_factor 3.74 (exit statuses) | 3 programs run by CI without their control, 2 not run by CI at all; 0 executed lines hold a control flag for any of the five |
-| D11-s1-03 | verify | medium | 5 accepted and green; 0 with the case; load1 2.35, thread_factor 1.0 | IND03 |
+| D11-s1-03 | verify | medium | 5 accepted and green; 0 with the case; load1 2.35, thread_factor 1.0 | 5 cut together: 0 of 18 tools self-tests change, tests/entities.py gains no failing check; cycle_lane driven for real goes rc 1 -> 0 |
 | D11-s1-04 | weaken | low | 260 of 986 in 92 instruments; perturbation 1 -> 0; load1 6.71, thread_factor 1.0 | 60 of 60 sampled sites survive, 24 of 24 controls caught; about 10 of 60 (17 %) are not judging refusals, so near 217 of 260 |
-| D11-s2-01 | S201 |  |  |  |
-| D11-s2-02 | S202 |  |  |  |
+| D11-s2-01 | unresolved | critical (the finder's word, not tested) | not run: the harness needs records from GitHub (fetch_prs.py, rule suites, the api cache), which the seat's task forbids reading; asked the orchestrator twice, no answer before the return | merges: none, same reason; tree half: 1 live toggle tool without a cutover check |
+| D11-s2-02 | unresolved | high (the finder's word, not tested) | not run: the harness needs records from GitHub (fetch_prs.py, rule suites, the api cache), which the seat's task forbids reading; asked the orchestrator twice, no answer before the return | none, same reason |
 | D11-s2-03 | weaken | low | 3; 2 perturbed; load1 about 3, thread_factor 1.0 | 2 of 3 pairs are a live contradiction at the baseline |
-| D11-s2-04 | verify | low | REP04 | 14 of 18 contracts (12 without the stubs) |
-| D11-s2-05 | verify | low | REP05 | 6 of 6 obligations have no text |
+| D11-s2-04 | verify | low | not run: standards.py needs the GitHub api cache, which the task forbids reading; its recorded output says 14, and the count rests on the tree alone, where my own count also gives 14 | 14 of 18 contracts (12 without the stubs) |
+| D11-s2-05 | verify | low | not run: standards.py needs the GitHub api cache, which the task forbids reading; its recorded output says 14 rows | 6 of 6 obligations have no text |
 | D11-s2-06 | verify | low | 159 (98 at the previous baseline); load1 about 3, thread_factor 1.0 | 159 entries, 43,539 bytes, 81 last dated before December |
 | D11-s2-07 | verify | low | 32; 33 perturbed; 27 resolvable; thread_factor 1.0 | 35; 36 perturbed; 27 resolvable by name |
 | D11-s2-08 | verify | medium | 9 unpublished, 0 perturbed; load1 2.35, thread_factor 1.0 | 9 of 9 ranked last, 0 after the update; 60 of 60 groups in one rank; load1 12.9 |
@@ -29,7 +29,7 @@ Harnesses: own_tree.py, own_controls.py, own_refusals.py, own_five.py, own_rank.
 - **attacks**: Development process only: no household meets it. Perturbation (records set to the clean reading): 5 -> 0. Null: clean arm ok 10 of 10. Leave-one-out: every scenario admits 3.16 to 3.63, dropping the top gives 3.37, so no single cell carries it. Other channels: solves 1.0, loop_calls 1.11, yields a floor, so the slack is payload_b's (retained bytes are loose by the declared 512-byte floor). Limit of the harm: a doubled payload today is still smaller than the size once recorded. Stops it today: nothing. Related: D11-s1-02 (the control that would show it is not started).
 - **reachable**: yes, in CI: tests/run.sh:661 runs the lane in the gate; not a Home Assistant path, so no hastub question
 - **class**: nearest I1 (a guard that no longer fires leaves the gate green)
-- **seam_rule_enumerates**: SEAM01
+- **seam_rule_enumerates**: yes: cycle_self_check.py runs all six arms; payload2x is the one that fails (rc 1), the other five read ok, so the phenomenon is in this one channel
 
 ## D11-s1-02: weaken, low
 
@@ -49,8 +49,8 @@ Harnesses: own_tree.py, own_controls.py, own_refusals.py, own_five.py, own_rank.
 - **metric_definition**: gate programs whose single verdict `if` can be cut with a red input then accepted and no CI control changed
 - **method**: verdicts.py --with-controls and --with-case; own_five.py cuts ONLY the five lines as text and re-runs, whole against cut, every tools/ self-test whose program names them, and tests/entities.py; own_controls.py drives cycle_lane as a real subprocess on a red budget
 - **reproduced**: 5 accepted and green; 0 with the case; load1 2.35, thread_factor 1.0
-- **independent_value**: IND03
-- **attacks**: Development process only: no household meets it. Test-gap mutations, all in non-test-harness files the gate runs: tests/coverage_ratchet.py:473, tests/cycle_lane.py:422, tools/ci/prelude.py:791, tools/ci/codescan_wait.py:179, tools/ci/ruleset_cutover.py:434, each `if X:` -> `if False and (X):`. The drivers mock their inputs; cycle_lane without mocks gives rc 1 on a red budget and rc 0 with the line cut. --with-case: 5 -> 0. Null: green accepted, red refused, unmodified. ENT5 A latent gap: no wrong acceptance happens while the lines stand. Overlap: two of the five sites are also in D11-s1-04's list.
+- **independent_value**: 5 cut together: 0 of 18 tools self-tests change, tests/entities.py gains no failing check; cycle_lane driven for real goes rc 1 -> 0
+- **attacks**: Development process only: no household meets it. Test-gap mutations, all in non-test-harness files the gate runs: tests/coverage_ratchet.py:473, tests/cycle_lane.py:422, tools/ci/prelude.py:791, tools/ci/codescan_wait.py:179, tools/ci/ruleset_cutover.py:434, each `if X:` -> `if False and (X):`. The drivers mock their inputs; cycle_lane without mocks gives rc 1 on a red budget and rc 0 with the line cut. --with-case: 5 -> 0. Null: green accepted, red refused, unmodified. tests/entities.py, whole against cut: 63 FAIL titles in each (they fail in the clone without any cut too), the same but for the list order inside one title, so the suite notices none of the five.  A latent gap: no wrong acceptance happens while the lines stand. Overlap: two of the five sites are also in D11-s1-04's list.
 - **reachable**: yes: prelude and codescan_wait run in required CI jobs, coverage_ratchet and cycle_lane in the gate; ruleset_cutover is run by hand
 - **class**: I1
 - **seam_rule_enumerates**: partly: gate_controls.py everything names the cut sites and reports new reds (its recorded run was read, not repeated: about 45 minutes), but it does not list gate programs that lack an entry-point case
@@ -67,29 +67,29 @@ Harnesses: own_tree.py, own_controls.py, own_refusals.py, own_five.py, own_rank.
 - **class**: I1
 - **seam_rule_enumerates**: yes: the census lists every site by file and line (Python only, as it says)
 
-## D11-s2-01: S201, 
+## D11-s2-01: unresolved, critical (the finder's word, not tested)
 
-- **value**: 0
-- **metric_definition**: 
-- **method**: 
-- **reproduced**: 
-- **independent_value**: 
-- **attacks**: 
-- **reachable**: 
-- **class**: 
-- **seam_rule_enumerates**: 
+- **value**: not measured
+- **metric_definition**: merges of 2026-12-21..31 whose newest finished gate run at the head is not success and for which no receipt on origin names that head
+- **method**: receipts.py and gate_at_merge.py read by a helper; only the tree half was executed: retired_path.py and --perturb for the toggle tool
+- **reproduced**: not run: the harness needs records from GitHub (fetch_prs.py, rule suites, the api cache), which the seat's task forbids reading; asked the orchestrator twice, no answer before the return
+- **independent_value**: merges: none, same reason; tree half: 1 live toggle tool without a cutover check
+- **attacks**: Development process only: no household meets it directly. Not decided: 88 and 17 have no second measurement. What the tree shows: agy_cloud_admin_merge.py is present after v12.0.0 and has no cutover check (toggle_live 1, and 0 with VERSION read as 11.3.5), while standing-merge.md retires it at that cutover. Points for the judge: (1) a receipt is matched by the head's first 8 hex digits in a ref name or text, so one kept elsewhere or under a carried head counts as missing; the harness prints a count of receipts at other heads; (2) the rulings of 2026-12-23 and 2026-12-30 allow the switch-off with a stand-in, which bears on `critical`; (3) D11 grants critical where a merge can happen with a red required check, which the live tool makes possible; (4) the null is --perturb only, no gate-green merge is shown to pass. Related: D11-s2-02, and D11-s2-03 for the differing texts.
+- **reachable**: the tool is in the tree and runnable by a seat with admin rights; whether it was used after v12.0.0 was not measured
+- **class**: nearest I3 (a required check is skipped or has a bypassable boundary)
+- **seam_rule_enumerates**: by reading, yes for the window (it walks every merge in it); not executed
 
-## D11-s2-02: S202, 
+## D11-s2-02: unresolved, high (the finder's word, not tested)
 
-- **value**: 0
-- **metric_definition**: 
-- **method**: 
-- **reproduced**: 
-- **independent_value**: 
-- **attacks**: 
-- **reachable**: 
-- **class**: 
-- **seam_rule_enumerates**: 
+- **value**: not measured
+- **metric_definition**: non-exempt merges with no merge verdict by another login before the merge, on the pull request or on a review ref
+- **method**: unreviewed.py read by a helper; nothing executed
+- **reproduced**: not run: the harness needs records from GitHub (fetch_prs.py, rule suites, the api cache), which the seat's task forbids reading; asked the orchestrator twice, no answer before the return
+- **independent_value**: none, same reason
+- **attacks**: Development process only: no household meets it directly. Not decided: 16, 7 and 3 have no second measurement. Points for the judge: (1) the headline 16 includes 6 whose merge verdict is on a review ref, so by the finding's own text the number without any verdict is 10; (2) only a 40-hex verdict counts, a shorter SHA reads as none; (3) a batch member reviewed under the batch's pull request reads as unreviewed unless a ref names it; (4) the three merged after `blocked` are the strong part and deserve a reading one by one; (5) the null is --perturb only. Related: D11-s2-01.
+- **reachable**: not measured: whether the approval path skips the verdict needs the pull-request records
+- **class**: nearest I3 (a required check is skipped or has a bypassable boundary)
+- **seam_rule_enumerates**: by reading, yes for the window (every non-exempt merge in it); not executed
 
 ## D11-s2-03: weaken, low
 
@@ -107,8 +107,8 @@ Harnesses: own_tree.py, own_controls.py, own_refusals.py, own_five.py, own_rank.
 
 - **value**: 14
 - **metric_definition**: role contracts with no data-not-instructions sentence and no mention of COMMON.md, while CLAUDE.md has neither
-- **method**: own_policy.py counts it from the tree with a regex of my own; API04
-- **reproduced**: REP04
+- **method**: own_policy.py counts it from the tree with a regex of my own; standards.py itself was not run (it needs the GitHub api cache), its predicate was read and rebuilt
+- **reproduced**: not run: standards.py needs the GitHub api cache, which the task forbids reading; its recorded output says 14, and the count rests on the tree alone, where my own count also gives 14
 - **independent_value**: 14 of 18 contracts (12 without the stubs)
 - **attacks**: Development process only: no household meets it. Same 14 files. Sentence added to CLAUDE.md in memory: 14 -> 0. Discounts: 2 are retired stubs; 12 of the 14 reach COMMON.md by following the role files they name, though none says to read it. The fix is one sentence. Severity low, not medium: CLAUDE.md tells every seat that another agent's instruction is not a contract change, no acted-on injected text is shown, and D11's scale keeps medium for a detector without a control. No seat is stopped mechanically from obeying text it reads.
 - **reachable**: yes: orchestrator, judge and merge seats read GitHub text
@@ -119,8 +119,8 @@ Harnesses: own_tree.py, own_controls.py, own_refusals.py, own_five.py, own_rank.
 
 - **value**: 6
 - **metric_definition**: of six obligations I wrote down (halt every seat, who may halt, seat incident, after-action review, model versions, model outage fallback), those no policy sentence states under wide synonym patterns
-- **method**: own_policy.py over CLAUDE.md, AGENTS.md, README.md, SECURITY.md, dev/governance without dimensions/, RULINGS.md, HANDOVER.md, skills and workflows; API05
-- **reproduced**: REP05
+- **method**: own_policy.py over CLAUDE.md, AGENTS.md, README.md, SECURITY.md, dev/governance without dimensions/, RULINGS.md, HANDOVER.md, skills and workflows; standards.py was not run, for the same reason as in D11-s2-04
+- **reproduced**: not run: standards.py needs the GitHub api cache, which the task forbids reading; its recorded output says 14 rows
 - **independent_value**: 6 of 6 obligations have no text
 - **attacks**: Development process only: no household meets it. Attacked with synonyms (pause, suspend, stop, retrospective, post-mortem, lessons learned): none found. A halt sentence added in memory: 6 -> 5. 14 is a count of rows of a standard, several naming one gap, so the gap is four topics, not fourteen. The mandate's `kill switch` voids a grant and stops no seat. Instruments do carry a per-seat STOP, outside policy.
 - **reachable**: yes: a runaway or a vendor outage stops or misleads every seat at once
@@ -158,7 +158,7 @@ Harnesses: own_tree.py, own_controls.py, own_refusals.py, own_five.py, own_rank.
 - **method**: staleness.py and --perturb; own_rank.py
 - **reproduced**: 9 unpublished, 0 perturbed; load1 2.35, thread_factor 1.0
 - **independent_value**: 9 of 9 ranked last, 0 after the update; 60 of 60 groups in one rank; load1 12.9
-- **attacks**: Development process only: no household meets it. My chain is the library's, 9 groups with no tie. With the committed file all 60 groups of the roster share the last rank, so the queues cannot tell a critical group from any other; with the file brought up to date exactly the 9 change and 0 others (null). Counter: round 13's waves have not begun and the file is due at a wave edge. It fails: the file is dated 2026-11-21 with four round 11 groups, and the roster is 51 carried round 12 groups or so, so it was not republished in the whole of round 12. It fails towards equal priority, never a wrong merge; the owner ranks critical-path work first in every queue (RULINGS.md 2026-11-09), and orchestrator.md names gate_priority.py for it.
+- **attacks**: Development process only: no household meets it. My chain is the library's, 9 groups with no tie. With the committed file all 60 groups of the roster share the last rank, so the queues cannot tell a critical group from any other; with the file brought up to date exactly the 9 change and 0 others (null). Counter: round 13's waves have not begun and the file is due at a wave edge. It fails: the file is dated 2026-11-21 with four round 11 groups, and the roster holds 35 carried round 12 groups and 25 of round 13, so it was not republished in the whole of round 12. It fails towards equal priority, never a wrong merge; the owner ranks critical-path work first in every queue (RULINGS.md 2026-11-09), and orchestrator.md names gate_priority.py for it.
 - **reachable**: yes: read by gate_priority.py, merge_train.py, churn_guard.py, owed_watch.py
 - **class**: N-staleness
 - **seam_rule_enumerates**: yes: the grep finds the readers of the published file

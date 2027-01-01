@@ -1,0 +1,11 @@
+cut tests/coverage_ratchet.py 473 if False and (failures):
+cut tests/cycle_lane.py 422 if False and (bad):
+cut tools/ci/prelude.py 791 if False and (why):
+cut tools/ci/codescan_wait.py 179 if False and (not ok):
+cut tools/ci/ruleset_cutover.py 434 if False and (not same(after, want)):
+RESULT entities_rc_whole=1 rc_cut=1
+RESULT entities_fails_whole=63 cut=63
+NEW  FAIL a#:register_once  [# registered after two entries; catalog #; extra=['restore_learned_snapshot__dup', 'run_optimization__dup'
+GONE FAIL a#:register_once  [# registered after two entries; catalog #; extra=['run_optimization__dup', 'set_away__dup', 'set_boost__du
+RESULT load1 1.2001953125 
+RESULT thread_factor=1.0 (subprocess exit statuses)

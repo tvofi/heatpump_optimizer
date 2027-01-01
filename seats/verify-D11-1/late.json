@@ -1,0 +1,39 @@
+{
+ "replace": {
+  "SEAM01": "yes: cycle_self_check.py runs all six arms; payload2x is the one that fails (rc 1), the other five read ok, so the phenomenon is in this one channel",
+  "ENT5": "tests/entities.py, whole against cut: 63 FAIL titles in each (they fail in the clone without any cut too), the same but for the list order inside one title, so the suite notices none of the five. ",
+  "IND03": "5 cut together: 0 of 18 tools self-tests change, tests/entities.py gains no failing check; cycle_lane driven for real goes rc 1 -> 0",
+  "API04": "standards.py itself was not run (it needs the GitHub api cache), its predicate was read and rebuilt",
+  "API05": "standards.py was not run, for the same reason as in D11-s2-04",
+  "REP04": "not run: standards.py needs the GitHub api cache, which the task forbids reading; its recorded output says 14, and the count rests on the tree alone, where my own count also gives 14",
+  "REP05": "not run: standards.py needs the GitHub api cache, which the task forbids reading; its recorded output says 14 rows"
+ },
+ "votes": {
+  "D11-s2-01": {
+   "vote": "unresolved",
+   "severity": "critical (the finder's word, not tested)",
+   "value": "not measured",
+   "metric_definition": "merges of 2026-12-21..31 whose newest finished gate run at the head is not success and for which no receipt on origin names that head",
+   "method": "receipts.py and gate_at_merge.py read by a helper; only the tree half was executed: retired_path.py and --perturb for the toggle tool",
+   "attacks": "Development process only: no household meets it directly. Not decided: 88 and 17 have no second measurement. What the tree shows: agy_cloud_admin_merge.py is present after v12.0.0 and has no cutover check (toggle_live 1, and 0 with VERSION read as 11.3.5), while standing-merge.md retires it at that cutover. Points for the judge: (1) a receipt is matched by the head's first 8 hex digits in a ref name or text, so one kept elsewhere or under a carried head counts as missing; the harness prints a count of receipts at other heads; (2) the rulings of 2026-12-23 and 2026-12-30 allow the switch-off with a stand-in, which bears on `critical`; (3) D11 grants critical where a merge can happen with a red required check, which the live tool makes possible; (4) the null is --perturb only, no gate-green merge is shown to pass. Related: D11-s2-02, and D11-s2-03 for the differing texts.",
+   "reproduced": "not run: the harness needs records from GitHub (fetch_prs.py, rule suites, the api cache), which the seat's task forbids reading; asked the orchestrator twice, no answer before the return",
+   "independent_value": "merges: none, same reason; tree half: 1 live toggle tool without a cutover check",
+   "reachable": "the tool is in the tree and runnable by a seat with admin rights; whether it was used after v12.0.0 was not measured",
+   "class": "nearest I3 (a required check is skipped or has a bypassable boundary)",
+   "seam_rule_enumerates": "by reading, yes for the window (it walks every merge in it); not executed"
+  },
+  "D11-s2-02": {
+   "vote": "unresolved",
+   "severity": "high (the finder's word, not tested)",
+   "value": "not measured",
+   "metric_definition": "non-exempt merges with no merge verdict by another login before the merge, on the pull request or on a review ref",
+   "method": "unreviewed.py read by a helper; nothing executed",
+   "attacks": "Development process only: no household meets it directly. Not decided: 16, 7 and 3 have no second measurement. Points for the judge: (1) the headline 16 includes 6 whose merge verdict is on a review ref, so by the finding's own text the number without any verdict is 10; (2) only a 40-hex verdict counts, a shorter SHA reads as none; (3) a batch member reviewed under the batch's pull request reads as unreviewed unless a ref names it; (4) the three merged after `blocked` are the strong part and deserve a reading one by one; (5) the null is --perturb only. Related: D11-s2-01.",
+   "reproduced": "not run: the harness needs records from GitHub (fetch_prs.py, rule suites, the api cache), which the seat's task forbids reading; asked the orchestrator twice, no answer before the return",
+   "independent_value": "none, same reason",
+   "reachable": "not measured: whether the approval path skips the verdict needs the pull-request records",
+   "class": "nearest I3 (a required check is skipped or has a bypassable boundary)",
+   "seam_rule_enumerates": "by reading, yes for the window (every non-exempt merge in it); not executed"
+  }
+ }
+}
