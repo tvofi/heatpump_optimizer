@@ -54,3 +54,26 @@ G1542,G1543 ~ coordinator.py ~ np.clip((precip - snow_water) / precip, 0.0, 1.0)
 G1545 ~ coordinator.py ~ solar_list = [s * SNOW_ROOF_DAMPING for s in solar_list]
 G1564 ~ coordinator.py ~ return 2.0 if recent >= 3 else 0.0
 G2427,G2669 ~ services.py ~ admin
+G1083,G1082 ~ emitters.py ~ def _first_value(
+G146,G324,G1211 ~ thermal_model.py ~ def buffer_is_store(self) -> bool:
+G268 ~ coordinator.py ~ if self._solar_forecast_source() != SOLAR_SOURCE_OPEN_METEO:
+G212 ~ thermal_model.py ~ return self._one_store_limit(max(self.dhw_setpoint, inlet + (self.dhw_min_temp + const.COMBI_TAP_MARGIN_K - inlet) / _clamp_effectiveness(self.dhw_effectiveness)))
+G219 ~ dhw_learning.py ~ stored.get("cooling_configured") != self.configured
+G217,G1427 ~ dhw_learning.py ~ if observed < self.rate
+G1119 ~ thermal_learning.py ~ if params.cop_map is None and _cop_nominal_anchor(prior_params) != _cop_nominal_anchor(params):
+G1131 ~ cop_law.py ~ return parse_map(text if isinstance(text, str) else "", bool(includes_defrost))
+G283,G2092 ~ supply_hold.py ~ if not cfg.no_cooling_circuit or inp.mode == MODE_OFF or inp.entry_released or not live.cooling:
+G1305,G1309 ~ coordinator.py ~ ctx._config.freq_control_mode != FREQ_MODE_CONTROL
+G1440 ~ coordinator.py ~ inlet = _dhw_inlet_c(reader, config.dhw_inlet_entity)
+G1434 ~ coordinator.py ~ flow = ctx._config.shower_flow_lpm
+G551 ~ services.py ~ return _refused(f"simulate_plan_{error if error in known else 'failed'}", entry_ids)
+G538 ~ wood_fuel.py ~ def _wood_slots_error(
+G1493 ~ optimizer.py ~ plan_breach.publish_causes(result, room_gaps, tank_gaps, plan_breach.Limits(
+G1637 ~ assistant.py ~ def build_tuning_brief(
+G185,G210 ~ dhw_planner.py ~ needed_delta + params.dhw_ready_margin_c
+G1631 ~ coordinator.py ~ done = await _async_rewrite_entry(coord, voided, settings)
+G23 ~ price_model.py ~ if entity_priced(config):
+G2179 ~ slab_seed.py ~ if return_c is not None and refusal(return_c, state.room_temperature, signals, stopped, limit_k) is None:
+G753 ~ dhw_planner.py ~ floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)
+G2424 ~ services.py ~ SERVICE_SCHEMA_SET_THERMAL_PARAMS = vol.Schema(
+G1646 ~ setup_page.py ~ return cast("ConfigFlowResult", flow.async_show_menu(step_id=STEP, menu_options=options, description_placeholders=shown))

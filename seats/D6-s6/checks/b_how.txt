@@ -250,3 +250,10 @@ H691 ~ tests/rolling.py ~ abs(float(drift[-1]) - 1.0) < 0.12,
 H692 ~ tests/rolling.py ~ overshoot < 3.0,
 H696,H698,H700 ~ tests/stress.py ~ documented = {5.0: (19.4, 53)
 H162 ~ www/heatpump-optimizer-card.js ~ "series.lower_floor_modelled": "Lower floor (modelled)",
+H322,H325,H327 ~ coordinator.py ~ if self._solar_forecast_source() != SOLAR_SOURCE_OPEN_METEO:
+H324 ~ coordinator.py ~ irradiance = om.current_irradiance(dt_util.utcnow())
+H232 ~ docs/img/model/make_model_figures.py ~ kwh = 0.05
+H299 ~ dhw_planner.py ~ if float(dhw_prices[idx]) <= float(
+H599 ~ sysid.py ~ rows.append([-delta, previous.power_kw, 1.0, since])
+H130 ~ const.py ~ DEFAULT_RADIATOR_POWER_FRACTION
+H426 ~ valve_store.py ~ return p.two_tank_modelled and state.wood_tank_temperature is not None
