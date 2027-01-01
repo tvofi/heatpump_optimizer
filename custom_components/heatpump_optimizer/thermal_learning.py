@@ -103,7 +103,7 @@ def _buffer_volume_anchor(params: ThermalParameters) -> float:
 
 def _buffer_default_rate(config: EntryConfig, params: ThermalParameters) -> float:
     """The owner's configured rate, else this tank's own; never ``params``' rate, which carries the learned one."""
-    return finite_float(config.get(CONF_BUFFER_COOLING_RATE)) or default_buffer_cooling_rate(params.buffer_tank_volume)
+    return float(ThermalParameters.from_config(config).buffer_cooling_rate or default_buffer_cooling_rate(params.buffer_tank_volume))
 
 THERMAL_LEARNER_KEYS: Final = frozenset((
     "house_heat_loss_coefficient", "upper_floor_heat_loss", "lower_floor_heat_loss",
