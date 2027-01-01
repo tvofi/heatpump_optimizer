@@ -87,7 +87,7 @@ FAILRX = re.compile(r'\s*(FAIL|not ok|\u2717|x )')
 def run(c, cmd, lim, early=None):
     """(rc, seconds, tail, failing lines); with <early>, the lines the unedited control may print as failing, the run ends at
     the first failing line not among them: the control has gone red, and the rest of it cannot make it green"""
-    t = time.time(); buf = []; cut = None
+    t = time.time(); buf = []; cut = None; cmd = [y for x in cmd for y in ((x, '-u') if x == 'python3' else (x,))]  # a failing line is seen when it is printed
     p = subprocess.Popen(['bash', os.path.join(HERE, 'sandbox.sh'), c, str(int(lim)), *cmd], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', env=dict(os.environ, PATH=PATHENV), stdin=subprocess.DEVNULL)
     for l in p.stdout:
         buf.append(l)
