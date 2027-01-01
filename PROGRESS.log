@@ -42,3 +42,4 @@
 1798773910 HB load 3.10; hubnofilter running 5m lines=1 last=RESULT shipped {"arm": "shipped", "cpu": 26.3, "load1": 3.26953125, "reading": {; selftests running 6m lines=39 last=tools/audit/seat/content_guard.py 0 6.3s offline_spy: tools/audit/seat/content_g
 1798774209 HB alive
 1798774214 HB load 2.72; hubnofilter running 10m lines=1 last=RESULT shipped {"arm": "shipped", "cpu": 26.3, "load1": 3.26953125, "reading": {; selftests running 11m lines=88 last=tools/audit/seat/resume_doc.py 0 0.2s offline_spy: tools/audit/seat/resume_doc.p
+1798774517 HB load 2.61; hubnofilter running 15m lines=1 last=RESULT shipped {"arm": "shipped", "cpu": 26.3, "load1": 3.26953125, "reading": {; selftests running 16m lines=114 last=tools/audit/seat/token_ledger.py 1 47.4s  git repository fatal: Could not read f
