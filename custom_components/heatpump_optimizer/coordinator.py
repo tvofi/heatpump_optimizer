@@ -3181,6 +3181,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     # write now has its one owner here, and what a collaborator reads it
     # receives as an explicit input or a published view.
 
+    def _mode_in_force(self) -> str:
+        """The mode this cycle runs: an empty house in Comfort or Boost is planned as Auto plans it."""
+        return MODE_AUTO if self._away_state.active and self._mode in (MODE_COMFORT, MODE_BOOST) else self._mode
+
     def _fixed_mode_action(self) -> CurrentAction:
         """Comfort, boost or off's fixed-rule action, priced, built whole before adoption.
         ``boost.adopt_plan`` keeps the dict as the overlay's plan base, so a field
@@ -3233,11 +3237,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             tp, seen = ctx._thermal_params, [self.hass.states.get(eid) if isinstance(eid := ctx._config.get(key), str) else None for key in LIVE_KEYS]
             st = pump_arbiter.state_for(self).live.at((dt_util.utcnow().replace(second=0, microsecond=0), dict(vars(st)), tp.one_store, tp.combi_read_lower_probe, seen), lambda: live_state(st, _live_reader(self), tp.one_store, tp.combi_read_lower_probe))
         return pump_arbiter.ArbiterInputs(
-            hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, plan=duty_switch.carried(duty_switch.record_for(self), self._optimization_result, dt_util.now(), ctx._config, boost.held_for(self).block_in_force(boost.CHANNEL_DHW, dt_util.now())), plan_stale=self._plan_is_stale(),
+            hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode_in_force(), plan=duty_switch.carried(duty_switch.record_for(self), self._optimization_result, dt_util.now(), ctx._config, boost.held_for(self).block_in_force(boost.CHANNEL_DHW, dt_util.now())), plan_stale=self._plan_is_stale(),
             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
             draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
-            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None)
+            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None,
+            tank_measured=self._reading_ok(CONF_DHW_TEMP_ENTITY))
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:
         """What diagnostics may read about this instance, as one view (#1739)."""
@@ -3832,11 +3837,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         actuated = False
         try:
             await self._async_read_inputs()
-            if self._mode in SOLVING_MODES:
+            if self._mode_in_force() not in SOLVING_MODES:
+                await self._resolve_away()
+            if self._mode_in_force() in SOLVING_MODES:
                 if solve_gate.reads_ahead(self.data, self._thermal_view()["reading_ok"]):
                     await _publish_uncycled(self)  # THE READS AHEAD (solve_gate)
                 solve_gate.gate_for(self).reason = await self.async_run_optimization()
-            elif self._mode in (MODE_COMFORT, MODE_BOOST, MODE_OFF):
+            else:
                 boost.adopt_plan(self, self._fixed_mode_action())
             # #237: everything below writes to the world, and a plan cut
             # before a reload must not land on the instance that replaced us.
@@ -3893,7 +3900,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         held = pump_arbiter.state_for(self)
         self._overlay_boost()
         extras = await solve_gate.async_publish_solved(
-            solve_gate.gate_for(self), self.data, self._mode, self.last_update_success, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
+            solve_gate.gate_for(self), self.data, self._mode_in_force(), self.last_update_success, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
         await self._apply_action()
         async with held.tail_lock:
             await held.run_tail(self._async_step_tail)
@@ -4105,7 +4112,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return SolvePipeline(SolveReads(
             clock=lambda: dt_util.now(),
             gate=lambda: solve_gate.gate_for(self),
-            mode=lambda: self._mode,
+            mode=lambda: self._mode_in_force(),
             released=lambda: self._entry_released,
             stopping=lambda: solve_gate.worker_stopping(self.hass),
             horizon=lambda now: self._forecast_arrays(now),
@@ -4160,7 +4167,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         _schedule_next_cycle(self)
         self._adopt_system_identification()
         # Run once the plan is out: the weekly fuse advisor (#3), else one price tile (T6 #39).
-        solve_gate.gate_for(self).asked = price_tiles.asked_under(self._mode, self._prices, record.config)
+        solve_gate.gate_for(self).asked = price_tiles.asked_under(self._mode_in_force(), self._prices, record.config)
         solve_gate.gate_for(self).extras = ((functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s"),
                                             (functools.partial(self._maybe_refresh_price_tile, record), "Price tile skipped: %s"))
         await _best_effort_cycle_step(
@@ -5192,7 +5199,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _overlay_boost(self) -> None:
         boost.apply(self, boost.BoostOverlay(float(self._thermal_model.params.max_electrical_power),
-                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min)))
+                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min),
+                                             off=self._mode == MODE_OFF, no_duty=(self._pump_signals.space_blocked, self._pump_signals.dhw_blocked)))
 
     async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
         """Step-derived writers (best-effort); True if a write is still owed (#4409)."""
@@ -5958,7 +5966,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         Raw ``now`` read an override expiring mid-step as inactive while the live plan still forced it.
         """
         override = self._manual_override
-        return None if override is None else override.state_at(plan_step_start(dt_util.now()), self._mode)
+        return None if override is None else override.state_at(plan_step_start(dt_util.now()), self._mode_in_force())
 
     async def async_apply_manual_plan(
         self, override: ManualOverride
@@ -7187,7 +7195,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         score will use reads the upper floor.
         """
         ctx = getattr(self, "_ctx", self)
-        if self._mode not in SOLVING_MODES:
+        if self._mode_in_force() not in SOLVING_MODES:
             return
         if self._sysid.active:
             # A step-response experiment overrides the plan for its
@@ -7226,7 +7234,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         model with errors it never made.
         """
         ctx = getattr(self, "_ctx", self)
-        if self._mode not in SOLVING_MODES:
+        if self._mode_in_force() not in SOLVING_MODES:
             return None
         # #1935: the channel overlay leaves ``_mode`` "auto" while it governs
         # the action, so the gate above cannot see it — the same
