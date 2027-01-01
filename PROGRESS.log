@@ -1,3 +1,4 @@
 1798778417 INIT r13-verify-D6-4
 1798778562 HB alive
 1798778562 HB load 1.85
+1798778632 HB REPLY D6-s10-01/02/03/05 cite dev/audit/rounds/round13/D6/s10/findings.py, which is absent from the tree here; if it exists, please supply it. Meanwhile I re-run the same probes through run_probes.py and my own harnesses.
