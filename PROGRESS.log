@@ -1,3 +1,4 @@
 1798797604 INIT r12-gate-1b-build-3
 1798797610 HB waits for done-fetch
 1798797627 HB alive
+1798797925 CKPT read the review; wrote the shared fallback snapshot a52cd17ad23d
