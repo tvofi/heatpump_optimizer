@@ -1,17 +1,43 @@
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index 1168b2f09..b6b4ea276 100644
+index 1168b2f093..ce2244ec65 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
-@@ -2584,7 +2584,7 @@ def _freeze_facts(coord: Any, since: datetime | None = None) -> learning_freeze.
+@@ -202,6 +202,7 @@ from .fabric_learning import (
+     HOUSE_LOSS_MAX_RESIDUAL,
+     HOUSE_LOSS_MIN_DELTA,
+     learner_entities,
++    sensor_changed,
+     without_swapped,
+     house_loss_converged,
+     house_loss_terms as _house_loss_terms,
+@@ -857,6 +858,7 @@ def _observe_heat_energy(coord: Any, reader: Any, at: datetime) -> None:
+         at, coord._pump_signals, heat, coord._measured_energy, ctx._config.optimization_interval,
+         (thermal_learning.HOUSE_LOSS_MIN_SAMPLE_HOURS, _longest_h(coord)), ctx._thermal_params, tank.value if tank.ok else None,
+         probe_install(ctx._config).heat_sees_dhw and not (coord._immersion_active or coord._pump_signals.electric_heat.resistive_heat),
++        ran=None if (drew := cycle_draw.mean_kw(coord, coord._measured_power)) is None else drew > draw_range.RUNNING_FLOOR_KW,
+     )
+ 
+ 
+@@ -1047,7 +1049,8 @@ async def async_adopt_heat_loss_refit(coord: Any) -> bool:
+         return False
+     previous = coord._learned.house_heat_loss_scale
+     coord._apply_learner_payloads(
+-        {"thermal_learning": {**coord._learned.payload(), "house_heat_loss_scale": scale}}
++        {"thermal_learning": {**(held := coord._learned.payload()), "house_heat_loss_scale": scale,
++                              "house_heat_loss_samples": max(1, held["house_heat_loss_samples"])}}
+     )
+     _LOGGER.info(
+         "House heat-loss scale restarted from the drift refit on request: "
+@@ -2584,7 +2587,7 @@ def _freeze_facts(coord: Any, since: datetime | None = None) -> learning_freeze.
      return learning_freeze.Facts(
          external_heat=bool(coord._external_heat_active),
          signals=signals.freeze_reason,
 -        defrosting=bool(signals.defrosting),
-+        defrosting=bool(signals.defrosting or coord._defrost_window.peek(dt_util.now()).any_defrost),
++        defrosting=bool(signals.defrosting or since is not None and departed((("defrosting", coord._defrost_window.last_on),), since)),
          unusable={} if health is None else {
              key: reading.problem for key, reading in health.readings.items()
              if reading is not None and reading.entity_id and not reading.ok
-@@ -3555,7 +3555,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3555,7 +3558,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          unplanned charge (#3760), leaves the reading and the ask no space figure.
          """
          commanded_space, dhw_share = self._commanded_split()
@@ -20,7 +46,21 @@ index 1168b2f09..b6b4ea276 100644
              return None
          if not getattr(self, "_ctx", self)._config.heat_pump_power_entity:
              return commanded_space
-@@ -6663,9 +6663,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -5786,8 +5789,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         stored = await load_mapping(self._accuracy_store, "accuracy history")
+         if stored is None:
+             return
+-        stored = without_swapped(stored, stored.get("learner_entities"), learner_entities(_ctx_of(self)._config))
++        was, live = stored.get("learner_entities"), learner_entities(_ctx_of(self)._config)
++        moved = [k for k, v in live.items() if isinstance(was, Mapping) and sensor_changed(was.get(k), v)]
++        stored = without_swapped(stored, was, live)
+         self._accuracy = AccuracyTracker.from_dict(stored.get("accuracy"), int(dt_util.now().timestamp()) // 60)
++        if CONF_INDOOR_TEMP_ENTITY in moved:
++            self._accuracy.restart_evidence(dt_util.now())
+         # Additive keys: an older store has none; an older build ignores extras.
+         self._dhw_accuracy = AccuracyTracker.from_dict(stored.get("dhw_accuracy"))
+         self._defrost = DefrostDerate.from_dict(stored.get("defrost"))
+@@ -6663,9 +6670,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
      def _inputs_unhealthy(self) -> str | None:
          """Why the snapshot inputs are unhealthy this tick, or ``None``; a room list standing in for the indoor sensor is that sensor."""
          room = learner_room_unread((ctx := _ctx_of(self))._config, rooms.whole_since(self, ctx._thermal_params.two_floors))
@@ -32,7 +72,7 @@ index 1168b2f09..b6b4ea276 100644
          ) or (room if room == ROOMS_PARTIAL_FREEZE else None)
  
      async def _async_watch_learning_drift(self) -> None:
-@@ -6896,6 +6895,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -6896,6 +6902,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          )
          # The await lets async_set_away write the live state; never revert its write.
          if self._away_state is written:
@@ -41,7 +81,7 @@ index 1168b2f09..b6b4ea276 100644
              self._away_state = away_mode.with_tank_recovery(replace(resolved, migrated_helpers=written.migrated_helpers), self._thermal_model, ctx._current_state, written)
  
      def _adopt_away_override(self, payload: dict[str, Any]) -> away_mode.AwayState:
-@@ -7095,7 +7096,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7095,7 +7103,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              # can support, while the learners are not frozen for some
              # other reason — "defrosting" alone is exempted, because
              # that interval is the derate's own evidence (#944).
@@ -50,8 +90,90 @@ index 1168b2f09..b6b4ea276 100644
                  self._settle_defrost(sample, defrost_window, unplanned)
  
          self._pending_prediction = {
+diff --git a/custom_components/heatpump_optimizer/defrost.py b/custom_components/heatpump_optimizer/defrost.py
+index b17a1bb9b8..9bf68af105 100644
+--- a/custom_components/heatpump_optimizer/defrost.py
++++ b/custom_components/heatpump_optimizer/defrost.py
+@@ -695,6 +695,8 @@ class DefrostWindow:
+         self._seconds_on: float = 0.0
+         self._events: int = 0
+         self._state: bool | None = None
++        #: The last instant a defrost stood, kept across closes: a sample asks with its own opening.
++        self.last_on: Any = None
+         self._since: Any = None
+         self._observed: bool = False
+         #: True once any reading in THIS interval came back unreadable.
+@@ -729,6 +731,7 @@ class DefrostWindow:
+ 
+     def _accrue(self, now: Any) -> None:
+         if self._state and self._since is not None:
++            self.last_on = now
+             delta = self._elapsed(now, self._since)
+             if delta is not None and delta > 0:
+                 self._seconds_on += delta
+@@ -770,6 +773,8 @@ class DefrostWindow:
+         if flag and not self._state:
+             self._events += 1
+         self._state = bool(flag)
++        if flag:
++            self.last_on = now
+         self._observed = True
+ 
+     def peek(self, now: Any) -> DefrostObservation:
+diff --git a/custom_components/heatpump_optimizer/dhw_learning.py b/custom_components/heatpump_optimizer/dhw_learning.py
+index f5262b8609..0e3f06d036 100644
+--- a/custom_components/heatpump_optimizer/dhw_learning.py
++++ b/custom_components/heatpump_optimizer/dhw_learning.py
+@@ -40,7 +40,7 @@ from .const import (
+     DOMAIN,
+     finite_float,
+ )
+-from .fabric_learning import sensor_changed
++from .fabric_learning import sensor_changed, taught
+ from .dhw_schedule import hour_in_windows, overlap_fraction, windows_in_force
+ from .dhw_draws import DrawStats, labels_for, window_label as draw_window_label
+ from .heat_energy import SPAN_CLOSE_ALLOWANCE_H, HeatStep
+@@ -275,11 +275,11 @@ class StandbyCooling:
+     def load(self, stored: dict[str, Any]) -> None:
+         """Restore the rate and its sample count from the profile store."""
+         rate = stored.get("cooling_rate")
+-        if rate is None or self.superseded(stored):
++        if rate is None or not taught(stored.get("cooling_samples")) or self.superseded(stored):
+             return
+         try:
+             self.apply(float(rate))
+-            self.samples = max(0, int(stored.get("cooling_samples", 0)))
++            self.samples = max(0, int(stored["cooling_samples"]))
+         except (TypeError, ValueError, OverflowError) as err:
+             _LOGGER.debug("Could not load learned DHW cooling rate: %s", err)
+             return
+@@ -305,13 +305,8 @@ class StandbyCooling:
+         was written (#4926). A record from before either anchor was stored says
+         nothing of that: it gives way only when nothing had been learned."""
+         began = stored.get("cooling_configured")
+-        if began is None:
+-            if stored.get("cooling_samples") == 0:
+-                return True
+-        else:
+-            val = finite_float(began)
+-            if val is not None and val != self.configured:
+-                return True
++        if began is not None and (val := finite_float(began)) is not None and val != self.configured:
++            return True
+         stored_vol = stored.get("cooling_tank_volume")
+         if stored_vol is not None and self.tank_volume is not None:
+             vol = finite_float(stored_vol)
+@@ -577,7 +572,7 @@ class DhwProfileLearner:
+         # day shapes — half of one week, half of another.
+         self._restore_daytypes(profile, reset_missing=False)
+         rate = profile.get("cooling_rate")
+-        if rate is not None and not self.standby.superseded(profile):
++        if rate is not None and taught(profile.get("cooling_samples")) and not self.standby.superseded(profile):
+             try:
+                 self.standby.apply(float(rate))
+             except (TypeError, ValueError):
 diff --git a/custom_components/heatpump_optimizer/fabric_learning.py b/custom_components/heatpump_optimizer/fabric_learning.py
-index 49d6fb042..e3feff01e 100644
+index 49d6fb042c..0565e6079b 100644
 --- a/custom_components/heatpump_optimizer/fabric_learning.py
 +++ b/custom_components/heatpump_optimizer/fabric_learning.py
 @@ -13,7 +13,7 @@ import logging
@@ -147,7 +269,7 @@ index 49d6fb042..e3feff01e 100644
      return None if step is None else (step[0], step[1], updated_profile)
  
  
-@@ -500,17 +518,39 @@ def house_heat_loss_anchor(params: ThermalParameters, ratio: float) -> float:
+@@ -500,20 +518,49 @@ def house_heat_loss_anchor(params: ThermalParameters, ratio: float) -> float:
  #: (R10-HOTFIX-LEARNER-INPUTS, D2-s3-04). Evidence fitted against one sensor
  #: says nothing about a sensor in another place. The hot-water stores carry
  #: their tank sensor themselves (``DhwProfileLearner``).
@@ -180,6 +302,8 @@ index 49d6fb042..e3feff01e 100644
 +        CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_BUFFER_TANK_TEMP_ENTITY,
 +        CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY,
 +        CONF_VALVE_OUTLET_TEMP_ENTITY, *_HEAT_SENSORS)),
++    "room_band": Learner(("accuracy/lead_sigma", "accuracy/lead_counts", "accuracy/lead_pending"), (CONF_INDOOR_TEMP_ENTITY,)),
++    "draw": Learner(("accuracy/draw",), (CONF_POWER_ENTITY,)),
 +    "dhw_accuracy": Learner(("dhw_accuracy",), (CONF_DHW_TEMP_ENTITY,)),
 +}
 +#: The same by sensor, for the swap check and the stored ids.
@@ -197,8 +321,25 @@ index 49d6fb042..e3feff01e 100644
  }
  
  
++def taught(count: Any) -> bool:
++    """THE COUNT RULE: a stored value is evidence only with a sample count above 0; an absent count is none."""
++    return bool(count) and count > 0
++
++
+ def learner_entities(config: Any) -> dict[str, str]:
+     """The ``SENSOR_LEARNERS`` ids configured now, "" where unset."""
+     cfg = config or {}
+@@ -552,7 +599,7 @@ def without_swapped(stored: Mapping[str, Any], was: Any, now: Mapping[str, Any])
+             kept[head] = {k: v for k, v in kept[head].items() if k != leaf}
+         else:
+             del kept[head]
+-        _LOGGER.warning("Learned %s starts again: its temperature sensor changed", path)
++        _LOGGER.warning("Learned %s starts again: its sensor changed", path)
+     return kept
+ 
+ 
 diff --git a/custom_components/heatpump_optimizer/heat_energy.py b/custom_components/heatpump_optimizer/heat_energy.py
-index da2cad494..35c738d5f 100644
+index da2cad494b..33ba9353d6 100644
 --- a/custom_components/heatpump_optimizer/heat_energy.py
 +++ b/custom_components/heatpump_optimizer/heat_energy.py
 @@ -48,6 +48,10 @@ NO_HEAT = "no_heat"
@@ -207,7 +348,7 @@ index da2cad494..35c738d5f 100644
  UNSEEN = "unseen"
 +#: ``Attribution.by``
 +SEEN, TANK, ASKED, MISSED = "seen", "tank", "asked", "missed"
-+#: How long a duty reading that fell silent still marks the time as missed; then the plan's word is all there is.
++#: A duty reading that saw no whole interval for this long cannot see: the plan's word is all there is.
 +MISSED_MAX_H = 3.0
  
  #: Refresh drift tolerated in the close: Home Assistant schedules a refresh
@@ -238,30 +379,7 @@ index da2cad494..35c738d5f 100644
          self.last, self.last_at = kwh, at
          if self.start is None:
              self.rebase()
-@@ -202,8 +210,10 @@ class ModeDwell:
- 
-     segments: list[Segment] = field(default_factory=list)
-     seen_at: datetime | None = None
-+    #: The last read that named a duty.
-+    named_at: datetime | None = None
- 
--    def observe(self, at: datetime, duty: str | None, changed_at: datetime | None) -> None:
-+    def observe(self, at: datetime, duty: str | None, changed_at: datetime | None, silent: bool = False) -> None:
-         """Fold one cycle's mode read; ``changed_at`` ahead of the read is the read.
-         A read before the last one drops the history."""
-         seen, self.seen_at = self.seen_at, at
-@@ -211,6 +221,10 @@ class ModeDwell:
-             self.segments.clear()
-         if changed_at is not None and _after(changed_at, at):
-             changed_at = at
-+        if duty is not None:
-+            self.named_at = at
-+        elif silent and self.named_at is not None and 0.0 <= _hours(at, self.named_at) <= MISSED_MAX_H:
-+            duty, changed_at = UNSEEN, None  # the reading that names the duty fell silent: missed, not "the plan's word"
-         if not self.segments or seen is None:
-             self.segments.append(Segment(changed_at or at, duty))
-             return
-@@ -283,12 +297,15 @@ class Attribution(NamedTuple):
+@@ -283,12 +291,15 @@ class Attribution(NamedTuple):
      space: float
      dhw: float
      observed: bool
@@ -278,36 +396,55 @@ index da2cad494..35c738d5f 100644
      return Attribution(float(plan_split[0]), float(plan_split[1]), False)
  
  
-@@ -374,7 +391,7 @@ def unplanned_charge(
+@@ -364,7 +375,7 @@ def unplanned_charge_rise_k(capacity_kwh_per_c: float | None = None) -> float:
+ 
+ 
+ def unplanned_charge(
+-    a: Attribution, tank_rise_k: float | None, capacity_kwh_per_c: float | None = None
++    a: Attribution, tank_rise_k: float | None, capacity_kwh_per_c: float | None = None, ran: bool | None = None
+ ) -> bool:
+     """Whether an interval was a hot-water charge its plan split never asked for.
+ 
+@@ -374,7 +385,7 @@ def unplanned_charge(
      tank thermometer, reads ``False``: the plan split stands, as before.
      """
      return (
 -        not a.observed and a.dhw <= 0.0 < a.space
-+        not a.observed and a.dhw <= 0.0
++        not a.observed and a.dhw <= 0.0 and (a.space > 0.0 if ran is None else ran)
          and tank_rise_k is not None and tank_rise_k > unplanned_charge_rise_k(capacity_kwh_per_c)
      )
  
-@@ -515,6 +532,9 @@ class HeatEnergyMeter:
+@@ -515,6 +526,11 @@ class HeatEnergyMeter:
      #: per-cycle attribution splits.
      cycle: tuple[datetime | None, datetime | None] = (None, None)
      _opened: bool = False
++    #: Whether a power reading showed the pump running in this cycle's interval; ``None`` with no reading.
++    ran: bool | None = None
 +    _longest_h: float = 0.0
 +    #: The last cycle whose whole interval the dwell saw.
 +    _saw_at: datetime | None = None
      _anchor: tuple[Any, datetime] | None = None
      _dhw_kwh: float | None = 0.0
      _dhw_seen: bool = False
-@@ -537,7 +557,8 @@ class HeatEnergyMeter:
-     ) -> None:
-         """Fold this cycle's duty into the dwell (:func:`observed_duty`): the actual-duty role's
-         ``served`` since ``served_since`` where it read, else the mode's key, read live or not, since ``changed_at``."""
--        self.dwell.observe(at, observed_duty(mode_key, live, served), changed_at if served is None else served_since)
-+        self.dwell.observe(at, observed_duty(mode_key, live, served), changed_at if served is None else served_since,
-+                           silent=served is None and not live)
+@@ -541,7 +557,7 @@ class HeatEnergyMeter:
  
      def observe_cycle(
          self, at: datetime, signals: Any, heat: Any, elec_kwh: float | None, cadence_min: float,
-@@ -600,10 +621,7 @@ class HeatEnergyMeter:
+-        bounds_h: tuple[float, float], params: Any, tank_c: float | None = None, sees_dhw: bool = False,
++        bounds_h: tuple[float, float], params: Any, tank_c: float | None = None, sees_dhw: bool = False, ran: bool | None = None,
+     ) -> None:
+         """This cycle's mode and counter reads (#2261), as the coordinator holds them.
+ 
+@@ -555,7 +571,7 @@ class HeatEnergyMeter:
+         counter is declared to see the hot-water circuit with no immersion
+         element or pump heater on, the heat :meth:`dhw_heat_step` reads.
+         """
+-        self.tank_c = (self.tank_c[1], tank_c)
++        self.tank_c, self.ran = (self.tank_c[1], tank_c), ran
+         self._store_cap = getattr(getattr(params, "dhw_store", None), "capacity_kwh_per_c", None)
+         self.observe_mode(at, signals.mode.key, signals.mode_live, signals.mode_changed_at, signals.duty, signals.duty_since)
+         last, last_at, heat_kwh = self.heat.last, self.heat.last_at, heat.value if heat.ok else None
+@@ -600,10 +616,7 @@ class HeatEnergyMeter:
          self, plan_split: tuple[float, float], capacity_kwh_per_c: float | None = None
      ) -> bool:
          """This cycle's interval, on ``plan_split``, was a charge the plan never asked for."""
@@ -319,7 +456,7 @@ index da2cad494..35c738d5f 100644
  
      def booked_dhw_share(
          self, plan_split: tuple[float, float], capacity_kwh_per_c: float | None = None
-@@ -651,9 +669,19 @@ class HeatEnergyMeter:
+@@ -651,9 +664,19 @@ class HeatEnergyMeter:
          """Whether a pending interval's commanded split saw an unplanned DHW tank charge."""
          return plan_split is not None and self.unplanned_charge(plan_split, capacity_kwh_per_c)
  
@@ -331,7 +468,7 @@ index da2cad494..35c738d5f 100644
 +        if a.observed:
 +            return a
 +        prev, now = self.tank_c
-+        if unplanned_charge(a, None if prev is None or now is None else now - prev, self._store_cap if capacity_kwh_per_c is None else capacity_kwh_per_c):
++        if unplanned_charge(a, None if prev is None or now is None else now - prev, self._store_cap if capacity_kwh_per_c is None else capacity_kwh_per_c, self.ran):
 +            return Attribution(0.0, 1.0, False, TANK)
 +        since, at = self.cycle
 +        # A reading that saw no interval for hours (an entity that flaps at every read) cannot see: the plan's word stands.
@@ -341,7 +478,7 @@ index da2cad494..35c738d5f 100644
  
      def observe_counters(
          self,
-@@ -676,6 +704,7 @@ class HeatEnergyMeter:
+@@ -676,6 +699,7 @@ class HeatEnergyMeter:
          leaves the instants in order and cannot be seen from them.
          """
          self.closed = self.refusal = None
@@ -349,7 +486,7 @@ index da2cad494..35c738d5f 100644
          previous = self.cycle[1]
          set_back = _set_back(previous, at)
          self.counter, self.cycle = configured, (None if set_back else previous, at)
-@@ -690,11 +719,18 @@ class HeatEnergyMeter:
+@@ -690,11 +714,18 @@ class HeatEnergyMeter:
              self._close(at, start_at, heat_kwh - start, cadence_h, bounds_h, max_heat_kw)
          if self._opened:
              self._dhw_kwh, self._dhw_seen, self._unseen = 0.0, False, False
@@ -368,7 +505,7 @@ index da2cad494..35c738d5f 100644
          if keep is not None:
              self.dwell.prune(keep)
  
-@@ -726,10 +762,14 @@ class HeatEnergyMeter:
+@@ -726,10 +757,14 @@ class HeatEnergyMeter:
          last, last_at = self.heat.last, self.heat.last_at
          if heat_kwh is None or last is None or last_at is None or not open_span:
              return
@@ -386,7 +523,7 @@ index da2cad494..35c738d5f 100644
          self._dhw_seen |= shares[1] > 0.0
          if self._dhw_kwh is not None:
 diff --git a/custom_components/heatpump_optimizer/learning_freeze.py b/custom_components/heatpump_optimizer/learning_freeze.py
-index a170e8dbf..7a8e1b750 100644
+index a170e8dbfb..55c081f346 100644
 --- a/custom_components/heatpump_optimizer/learning_freeze.py
 +++ b/custom_components/heatpump_optimizer/learning_freeze.py
 @@ -29,6 +29,7 @@ REASON_VENTILATION = "ventilation"
@@ -403,7 +540,7 @@ index a170e8dbf..7a8e1b750 100644
  )
 +#: Kinds that read the pump's heat or its water at one instant: a defrost anywhere in the interval spoils them. Every
 +#: other kind replays the interval, whose derate carries the defrost's loss, or reads a room or an idle tank.
-+_INSTANT_KINDS = frozenset({Sample.METERED_SPACE_HEAT, Sample.STORE, Sample.CEILING})
++_INSTANT_KINDS = frozenset({Sample.METERED_SPACE_HEAT, Sample.STORE, Sample.CEILING, Sample.COMFORT})
  #: Kinds an away period falsifies: the occupancy-borne ones.
  _AWAY_KINDS = frozenset({Sample.OCCUPANCY, Sample.COMFORT, Sample.TANK_DRAW})
  #: Kinds a standing space pump falsifies: each replays or scores heat the plan
@@ -451,7 +588,7 @@ index a170e8dbf..7a8e1b750 100644
      # An unusable input outranks ventilation deliberately: the heat-loss
      # learner treats "ventilation" as a pass-through to keep feeding
 diff --git a/custom_components/heatpump_optimizer/thermal_learning.py b/custom_components/heatpump_optimizer/thermal_learning.py
-index 4f9fdb1dc..cee2d1dd0 100644
+index 4f9fdb1dc0..9fa9c1175a 100644
 --- a/custom_components/heatpump_optimizer/thermal_learning.py
 +++ b/custom_components/heatpump_optimizer/thermal_learning.py
 @@ -31,6 +31,7 @@ from .accuracy import (
@@ -467,11 +604,49 @@ index 4f9fdb1dc..cee2d1dd0 100644
      learned_zone_temperature as _learned_zone_temperature, learner_entities, longest_sample_hours,
      loss_residual_rejected, opening_lower_interval, reset_joint_gains_moments, restored_gains_profile,
 -    slab_prior, without_swapped, zone_capacity as _zone_capacity,
-+    loss_trust, slab_prior, without_swapped, zone_capacity as _zone_capacity,
++    loss_trust, slab_prior, taught, without_swapped, zone_capacity as _zone_capacity,
  )
  from .flow_lift import COUPLING_ANCHOR_MAX_H, curve_supply_temp, FlowCurveBias
  from .flow_meter import (
-@@ -750,7 +751,7 @@ class ThermalLearning:
+@@ -122,7 +123,7 @@ def _gives_way(stored: Mapping[str, Any], anchor_key: str, live: float, samples:
+     if _anchor_moved(stored, anchor_key, live):
+         _LOGGER.info("The setting behind %s changed; what was learned against it starts again", anchor_key)
+         return True
+-    return bool(samples == 0)
++    return not taught(samples)
+ 
+ def _needs_anchor_save(stored: Mapping[str, Any], params: ThermalParameters, sensors: Any, live: Mapping[str, Any]) -> bool:
+     raw_ap = stored.get("solar_aperture")
+@@ -235,14 +236,17 @@ class LearningPorts:
+     planned_value: Callable[[str], float | None] | None = None
+ 
+ 
+-def _stored_learner(stored: Mapping[str, Any], key: str | None, samples: str, apply: Callable[[float], None]) -> int | None:
++def _stored_learner(stored: Mapping[str, Any], key: str | None, samples: str, apply: Callable[[float], None], start: Callable[[], Any]) -> int | None:
+     """Apply a scalar learner's stored ``key`` (the thermal store's four); its
+     ``samples`` count, or None where the key is absent (or ``None``) or does not parse."""
+     if key is None or (value := stored.get(key)) is None:
+         return None
+     try:
+-        apply(float(value))
+         count = _storable_sample_count(stored.get(samples, 0))
++        if not taught(count):
++            start()
++            return 0
++        apply(float(value))
+     except (TypeError, ValueError, OverflowError) as err:
+         _LOGGER.debug("Could not load %s: %s", key, err)
+         return None
+@@ -469,7 +473,7 @@ class ThermalLearning:
+     def adopt_house(self, scale: float, weight: float) -> None:
+         """Blend an experiment's scale in at ``weight``; the caller saves."""
+         self._apply_house_scale((1.0 - weight) * self.house_heat_loss_scale + weight * scale)
+-        self.house_heat_loss_samples = max(self.house_heat_loss_samples, int(20 * weight))
++        self.house_heat_loss_samples = max(self.house_heat_loss_samples, int(20 * weight), int(weight > 0.0))
+ 
+     def observe_water(self, reader: Any, config: Any, running: bool | None, cooling: bool) -> None:
+         """This cycle's supply temperature, heat output and COP reading, every cycle, the unreadable one too (#1067)."""
+@@ -750,7 +754,7 @@ class ThermalLearning:
          # private ``SolveRecord`` copy), so every vacation, and its recovery,
          # would read as a comfort miss and wipe the learned bias: the comfort kind's own reasons. Same for
          # a tripped window detector, a stale indoor sensor or none bar a whole room list (#2508): no evidence.
@@ -480,7 +655,25 @@ index 4f9fdb1dc..cee2d1dd0 100644
                  or learner_room_unread(ctx_config, self._ports.rooms_whole_since(ctx_params.two_floors))) is not None:
              return False
          try:
-@@ -983,12 +984,13 @@ class ThermalLearning:
+@@ -773,12 +777,12 @@ class ThermalLearning:
+         """The four scalar learners and their sample counts: the store loader's and the snapshot restore's one parser
+         (a COP scale learned on another law than the one in force is not loaded: ``cop_law.scale_key``, nor one turned off)."""
+         params = self._ports.params()
+-        n = [_stored_learner(stored, key, samples, apply) for key, samples, apply in (
+-            (_buffer_load_key(self, stored, params), "buffer_cooling_samples", self._apply_buffer_rate),
+-            ("house_heat_loss_scale", "house_heat_loss_samples", self._apply_house_scale),
++        n = [_stored_learner(stored, key, samples, apply, start) for key, samples, apply, start in (
++            (_buffer_load_key(self, stored, params), "buffer_cooling_samples", self._apply_buffer_rate, lambda: self.reset_buffer(_buffer_default_rate(self._ports.config(), params))),
++            ("house_heat_loss_scale", "house_heat_loss_samples", self._apply_house_scale, lambda: self._apply_house_scale(DEFAULT_HOUSE_HEAT_LOSS_SCALE)),
+             ("lower_floor_loss_ratio", "lower_floor_loss_samples",
+-             lambda ratio: self._apply_split(LOWER, self.splits[LOWER]._replace(ratio=ratio))),
+-            (_cop_load_key(self, stored, params), "cop_samples", self._apply_cop_scale))]
++             lambda ratio: self._apply_split(LOWER, self.splits[LOWER]._replace(ratio=ratio)), lambda: self._apply_split(LOWER, zone_learning.Split())),
++            (_cop_load_key(self, stored, params), "cop_samples", self._apply_cop_scale, self.reset_cop))]
+         cur = (self.buffer_cooling_samples, self.house_heat_loss_samples, self.splits[LOWER].samples, self.cop_samples)
+         self.buffer_cooling_samples, self.house_heat_loss_samples, lower, self.cop_samples = (c if v is None else v for v, c in zip(n, cur))
+         self.splits[LOWER] = self.splits[LOWER]._replace(samples=lower)
+@@ -983,12 +987,13 @@ class ThermalLearning:
          self._fold_aperture(previous_state, residual, dt_h, heat_kw)
          if is_sunlit_interval(previous_state.solar_radiation):
              return log_skip(clean, "house heat loss", "sunlit interval")
@@ -498,17 +691,17 @@ index 4f9fdb1dc..cee2d1dd0 100644
              fallback=(lambda: self._fold_gains(previous_time, previous_state, residual, dt_h),
                        lambda: self.internal_gains_profile),
          )
-@@ -1512,7 +1514,7 @@ class ThermalLearning:
+@@ -1512,7 +1517,7 @@ class ThermalLearning:
          self, split: tuple[float, float], *, room_heat: str = learning_freeze.ROOM_HEAT_UNSEEN,
      ) -> learning_freeze.Evidence:
          """A space-heat ask's evidence for the interval ``split`` planned (#3760, D12-s3-03)."""
 -        return learning_freeze.Evidence(unplanned_charge=self._meter.unplanned_charge(split, self._ports.params().dhw_store.capacity_kwh_per_c), room_heat=room_heat)
-+        return learning_freeze.Evidence(unplanned_charge=(by := self._meter.attribution(split).by) == heat_energy.TANK, duty_missed=by == heat_energy.MISSED and not self._meter.counter, room_heat=room_heat)
++        return learning_freeze.Evidence(unplanned_charge=(by := self._meter.attribution(split).by) == heat_energy.TANK, duty_missed=by == heat_energy.MISSED, room_heat=room_heat)
  
      def _store_admitted(self, split: tuple[float, float], since: datetime | None, *keys: str) -> bool:
          """Whether the interval ``split`` planned may teach a learner of a charged store read through ``keys``."""
 diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
-index b8db11def..496b91b1d 100644
+index b8db11def5..496b91b1db 100644
 --- a/custom_components/heatpump_optimizer/thermal_model.py
 +++ b/custom_components/heatpump_optimizer/thermal_model.py
 @@ -1533,7 +1533,7 @@ def probe_install(config: Any) -> InstallCapability:
@@ -520,3 +713,25 @@ index b8db11def..496b91b1d 100644
          ))),
          measured_power=bool(cfg.get(const.CONF_POWER_ENTITY)),
          frequency=bool(freq_entity or cfg.get(const.CONF_COMPRESSOR_FREQ_SENSOR)),
+diff --git a/custom_components/heatpump_optimizer/zone_learning.py b/custom_components/heatpump_optimizer/zone_learning.py
+index 1208edc3a6..4bf3be1a5b 100644
+--- a/custom_components/heatpump_optimizer/zone_learning.py
++++ b/custom_components/heatpump_optimizer/zone_learning.py
+@@ -33,7 +33,7 @@ from .const import (
+ )
+ from . import mixing_valve, room_history
+ from .fabric_learning import (
+-    HOUSE_LOSS_ALPHA, HOUSE_LOSS_MIN_DELTA, LEARNER_TRUST_REGION, loss_residual_rejected, reanchor_zones, sensor_changed, swapped_learners,
++    HOUSE_LOSS_ALPHA, HOUSE_LOSS_MIN_DELTA, LEARNER_TRUST_REGION, loss_residual_rejected, reanchor_zones, sensor_changed, swapped_learners, taught,
+ )
+ from .rooms import RoomReading
+ from .thermal_model import (
+@@ -353,7 +353,7 @@ def stored_splits(stored: Mapping[str, Any], groups: Sequence[ZoneGroupSpec]) ->
+ 
+     def split(name: str) -> Split:
+         ratio, count = finite_float(ratios.get(name)), finite_float(samples.get(name, 0))
+-        if ratio is None or count is None or not 0.0 <= count <= 2**31:
++        if ratio is None or count is None or not taught(count) or not 0.0 <= count <= 2**31:
+             return Split()
+         return Split(clipped(ratio), int(count))
+ 
