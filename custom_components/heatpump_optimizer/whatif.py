@@ -118,7 +118,7 @@ class Ask:
     params: Any
     state: Any
     horizon: Any
-    start: datetime
+    start: Any
     readings: Any
     #: The plan its answer is differenced with.
     result: Any
