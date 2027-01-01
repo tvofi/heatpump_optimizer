@@ -27,3 +27,4 @@
 1798767994 HB waits for done-gate
 1798768093 HB waits for done-gate
 1798768202 HB waits for done-gate
+1798768520 CKPT fixtures corrected; scoped gate restarted at the final code head snapshot 53323dad8806
