@@ -765,7 +765,7 @@ def si_gate(mod, spec):
         def k6(c):
             m, now = si_mapping(c), datetime.now(timezone.utc)
             eid = m.get(key)
-            st = types.SimpleNamespace(entity_id=eid, state=spec["value"], attributes={"unit_of_measurement": spec["unit"]}, last_updated=now, last_changed=now) if eid else None
+            st = types.SimpleNamespace(entity_id=eid, state=spec["value"], attributes={"unit_of_measurement": spec["unit"]}, last_updated=now, last_reported=now, last_changed=now) if eid else None
             p = params_cls.from_config(m)
             return getattr(dataclasses.replace(p, **producer(_Hass(st, eid), cfg_cls.from_mapping(m), p, now)), call) is not None
         return k6

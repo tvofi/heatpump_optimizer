@@ -460,6 +460,7 @@ R.check(
 # fresh, but rejecting it would break every stubbed integration.
 class Timeless:
     state = "20.0"
+    last_reported = None
 
 
 timeless = reader({"sensor.indoor": Timeless()})
@@ -50992,6 +50993,7 @@ R.check(
 
 
 class _S6State:
+    last_reported = None
     def __init__(self, state):
         self.state = state
 
@@ -54604,6 +54606,7 @@ R.check(
 # reaching into the tracker.
 class _T3PowerState:
     """The two attributes the power listener reads off a state object."""
+    last_reported = None
 
     def __init__(self, state, unit="kW"):
         self.state = state
@@ -55199,6 +55202,7 @@ R.check(
 
 class _T4NoAttrs:
     """A state whose attributes are absent, which some integrations publish."""
+    last_reported = None
 
     state = "7"
     attributes = None
@@ -56416,6 +56420,7 @@ R.check(
 # -- `_on_defrost_event`: a transition is a report by definition ------------
 class _T4DefrostState:
     """The one attribute the defrost listener reads off a state."""
+    last_reported = None
 
     def __init__(self, state):
         self.state = state
@@ -58924,6 +58929,7 @@ R.check(
 
 # -- setpoint_check: every way a set-point entity can be unreadable ---------
 class _G8SpState:
+    last_reported = None
     def __init__(self, state, attributes=None):
         self.state = state
         self.attributes = attributes or {}
@@ -59048,6 +59054,7 @@ _G8_NOW = datetime(2026, 7, 10, 9, 0, tzinfo=UTC)
 
 
 class _G8CalState:
+    last_reported = None
     def __init__(self, state, **attrs):
         self.state = state
         self.attributes = dict(attrs)

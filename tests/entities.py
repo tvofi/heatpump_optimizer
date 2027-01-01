@@ -5914,9 +5914,9 @@ from heatpump_optimizer import modbus_prefill as _p6_modbus_prefill  # noqa: E40
 #: read; their producer is upstream, so they are not this class.
 P6_UPSTREAM_PROBES = {
     "async_update_entry", "_get_reauth_entry", "cur_step", "async_on_unload",
-    "async_start_reauth", "last_update_success", "async_items",
+    "last_update_success", "async_items",
     "register_static_path", "async_update_item", "last_updated", "last_changed",
-    "last_reported", "isoformat", "temperature_unit",
+    "isoformat", "temperature_unit",
     # SensorDeviceClass member since 2025.11.0, read above the hacs.json floor (D10-s2-04).
     "TEMPERATURE_DELTA",
     # HomeAssistant core and EntityRegistry Entry attributes probed by scenario_offer.

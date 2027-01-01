@@ -749,6 +749,7 @@ class _QuietCoord:
 class _PowerState:
     def __init__(self, state: str, unit: str | None = "W") -> None:
         self.state = state
+        self.last_reported = None
         self.attributes = {} if unit is None else {"unit_of_measurement": unit}
 
 

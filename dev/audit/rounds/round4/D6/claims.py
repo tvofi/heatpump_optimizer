@@ -532,7 +532,7 @@ def _spy(domain, service, handler, schema=None, supports_response=None, **kw):
 
 
 _hass_probe.services.async_register = _spy
-svc.async_register_services(_hass_probe)
+svc.async_setup_services(_hass_probe)
 _returns_doc = {
     m.group(1): m.group(2).strip()
     for m in re.finditer(r"^\| `([a-z_]+)` \| [^|]*\| ([^|]*)\|$",
