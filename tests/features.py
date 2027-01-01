@@ -23720,7 +23720,7 @@ R.check(
 )
 R.check(
     "the envelope composes through caps_extra, never a second channel",
-    all(s in inspect.getsource(inspect.getmodule(_Coord)._solve_readings) + inspect.getsource(inspect.getmodule(_Coord).solve_record.limits_for) for s in ("quiet_windows.tighten_caps(", "coord._capacity_caps(", "REASON_IDLE_CAPACITY", "quiet_windows.compose_with_silent(", "power_caps_extra=quiet.caps", "power_caps_reasons=quiet.cap_reasons"))
+    all(s in inspect.getsource(inspect.getmodule(_Coord)._solve_readings) + inspect.getsource(inspect.getmodule(_Coord).solve_record) for s in ("quiet_windows.tighten_caps(", "coord._capacity_caps(", "REASON_IDLE_CAPACITY", "quiet_windows.compose_with_silent(", "power_caps_extra=quiet.caps", "power_caps_reasons=quiet.cap_reasons"))
     and "np.minimum(caps, other)" in inspect.getsource(__import__("heatpump_optimizer.quiet_windows", fromlist=["tighten_caps"]).tighten_caps),
 )
 

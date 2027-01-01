@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/solve_record.py:SolveReadings.lasting RETURN_DEL e88a6f2c",
-  "killed_by": "tests/features_cycle.py",
-  "old": "        return replace(self, space_pins=None, dhw_pins=None, external_heat_kw=None, room_heat_kw=None)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
-}

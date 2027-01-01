@@ -15,7 +15,7 @@ import numpy as np
 from . import draw_range, quiet_windows, rooms
 from .const import MOLD_SURFACE_RH_LIMIT
 from .entry_config import EntryConfig
-from .payload import REASON_IDLE_FUSE
+from .payload import REASON_IDLE_CAPACITY, REASON_IDLE_FUSE
 from .tariff import CapacityTariff
 from .thermal_model import ThermalParameters, levels_clamped, mold_safe_room_floor, probe_install
 
@@ -160,6 +160,13 @@ def fuse_caps(config: EntryConfig, house_kw: np.ndarray) -> np.ndarray | None:
     """
     fuse_kw = config.fuse_kw() if config.fuse_guard_enabled else None
     return None if fuse_kw is None else np.clip(fuse_kw - house_kw, 0.0, None)
+
+
+def ceiling(
+    config: EntryConfig, house_kw: np.ndarray, capacity_kw: np.ndarray | None,
+) -> tuple[np.ndarray | None, np.ndarray | None]:
+    """What the fuse leaves beside ``house_kw`` (#3) under the learned capacity (#17), kW, and which of the two binds."""
+    return quiet_windows.tighten_caps(fuse_caps(config, house_kw), None, capacity_kw, REASON_IDLE_CAPACITY)
 
 
 def capped_floors(floors: np.ndarray | None, cap_c: float) -> np.ndarray | None:

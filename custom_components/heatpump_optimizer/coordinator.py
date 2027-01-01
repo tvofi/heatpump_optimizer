@@ -74,7 +74,6 @@ from .payload import (
     Pv,
     REASON_BOOST,
     REASON_COMFORT_MODE,
-    REASON_IDLE_CAPACITY,
     REASON_UNTAGGED,
     Scores,
     SolarForecastStep,
@@ -7952,10 +7951,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
           (``solve_gate.user_slot``). ``limited=False``: a caller that neither
           reads nor writes the user limiter or the card cache.
 
-        It prices against the hubs as they stand, with this moment's solve
-        values and readings; a background ask against its record's
-        (:meth:`_simulate_against`).
-
         ``steady`` adds the steady-state monthly figure (#2257): two more
         solves, off the loop and outside the #783 streak, never a seed and
         never the plan (``whatif.steady_pair``).
@@ -7977,7 +7972,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 raise whatif.Refused("no_prices")
             config, params, state = self._solve_hubs(len(horizon.prices))
             start = plan_step_start(now)
-            # One set of readings for slot stamps, live inputs, and the shadow solve (#463, #4479).
             return whatif.Ask(
                 config, params, state, horizon, start, _capture_whatif(self, horizon, params, start), result, solve_gate.Turn(), result)
 
@@ -8125,9 +8119,7 @@ def _solve_readings(
     capacity = coord._capacity_caps(
         horizon.outdoor_temps, horizon.humidity, ThermalModel(params),
         params.min_electrical_power if opt_config.clamp_planned_levels else None)
-    (caps, cap_reasons), lasting_caps = (  # the fuse guard (#3), then the learned capacity (#17)
-        quiet_windows.tighten_caps(solve_record.fuse_caps(cfg, house_kw), None, capacity, REASON_IDLE_CAPACITY)
-        for house_kw in (coord._baseline_house_load(n), np.zeros(n)))
+    (caps, cap_reasons), lasting_caps = (solve_record.ceiling(cfg, house_kw, capacity) for house_kw in (coord._baseline_house_load(n), np.zeros(n)))
     return solve_record.SolveReadings(
         config_raw=raw, dt_hours=opt_config.dt_hours, horizon_hours=opt_config.horizon_hours,
         optimizer_active=coord._mode != MODE_OFF, quiet_states=quiet_windows.state_snapshot(raw, ctx.hass.states.get),
