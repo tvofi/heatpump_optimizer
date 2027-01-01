@@ -786,7 +786,7 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
 
 async def persist(coord: _BoostCoord) -> None:
     await save_held(
-        coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
+        coord, "boost state", lambda: _store(coord).async_save(lambda: _store_payload(held_for(coord))),
     )
 
 
@@ -945,6 +945,7 @@ async def persist_room_source(coord: Any, config: Mapping[str, Any], *, throttle
     """Persist room-source stored state hourly during cycles or at unload."""
     if not room_source.configured(config):
         return
+    await session_restored(coord)
     now = dt_util.now()
     if throttle and (prev := _ROOM_SAVED_AT.get(coord)) is not None:
         if utc_elapsed_seconds(now, prev) < 3600.0:
@@ -1103,7 +1104,12 @@ def _floor_snap(coord: Any) -> Any:
 
 
 def _schedule_persist(coord: Any) -> None:
-    coord.tasks.spawn(persist(coord))
+    coord.tasks.spawn(_persist_restored(coord))
+
+
+async def _persist_restored(coord: _BoostCoord) -> None:
+    await session_restored(coord)  # the restore reads this store late
+    await persist(coord)
 
 
 def _due_inside_horizon(coord: Any) -> bool:

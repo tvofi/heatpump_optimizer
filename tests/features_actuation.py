@@ -10847,6 +10847,10 @@ def _sp_stops():
         bounded = None
 
         async def async_save(self, data):
+            if callable(data):  # a store builds the document at its write
+                data = data()
+            if callable(data):  # a store builds the document at its write
+                data = data()
             saved.update(__import__("json").loads(__import__("json").dumps(data)))
 
         async def async_load(self):
