@@ -41,3 +41,4 @@
 1798846841 HB alive
 1798846968 HB waits for done-pred
 1798847043 CKPT two commits on the predecessor's head; gate on that tree snapshot 26c5dd677b2a
+1798847074 HB waits for done-sites
