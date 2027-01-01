@@ -1,0 +1,1 @@
+{"cell": "tools/pr/prepr.sh:298:2", "path": "tools/pr/prepr.sh", "kind": "pr-tool", "rc": 1, "sec": 3003.5, "state": "red", "site": "return", "fn": "privacy_line", "line": "return 1", "tail": "CUT AT:   FAIL privacy_line refuses a host path in an added line (got 0, wanted 1)\n", "fails": ["FAIL privacy_line refuses a host path in an added line (got #, wanted #)"]}
