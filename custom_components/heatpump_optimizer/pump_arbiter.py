@@ -301,6 +301,8 @@ FEEDBACK_DEADBAND_SHARE = 0.1
 #: any permitted hysteresis, because a loop write is sent even when it moves
 #: less than :data:`SETPOINT_TOLERANCE` (:func:`_note_sent`).
 FEEDBACK_DOWN_K = 0.3
+#: How long a target the pump stopped under is not asked for again.
+FEEDBACK_STOP_MEMORY = timedelta(hours=1)
 #: The most a sensor and the pump's own reading are taken to differ, K.
 FEEDBACK_OFFSET_K = 1.5
 #: Past the gate by any amount the entity's step rounding does not absorb,
@@ -885,6 +887,8 @@ def _feedback_stopped(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, 
     _learn_offset(held, rec, now, 0.0)
     if was_running:
         rec.start = now
+        if rec.gap_k > 0:
+            held.stop = (rec.gap_k, now)
     rec.sent_c = None  # a start is an ordinary write: a cut of it is no limit of the loop's
     if utc_elapsed_seconds(now, rec.start) >= FEEDBACK_START_HOLD.total_seconds():
         return base
@@ -894,16 +898,31 @@ def _feedback_stopped(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, 
 
 def _feedback_running(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now: datetime, base: float, level: float, aim: float, draw: float, was_running: bool) -> float | None:
     _learn_offset(held, rec, now, draw)
-    level += held.offset_k
+    reading, level = level, level + held.offset_k
     if not was_running:
         rec.start = now
     lo, hi = _feedback_bounds(rec, inp, level)
     rec.w_c = min(max(level + FEEDBACK_K_PER_KW * (aim - draw), lo), hi)
-    out = _bounded(inp, "space_setpoint", rec.w_c, _gate_floor_c(inp.config), lo=rec.w_c, hi=hi)
+    out = _on_asked_side(held, rec, inp, now, reading, hi)
+    rec.gap_k = 0.0 if out is None else reading - out
     wanted, sent = rec.w_c - level, 0.0 if out is None else out - level
     rec.ask_k = wanted if wanted * sent > 0 and level >= _heating_floor_c(inp)[0] else 0.0
     _note_sent(held, rec, out, base)
     return out
+
+
+def _on_asked_side(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now: datetime, reading: float, hi: float) -> float | None:
+    """The run's target on the entity's step, on the side of the water it asks for: up from ``w_c`` to speed the pump up,
+    under the water to slow it. Rounded up alone, a step coarser than :data:`FEEDBACK_DOWN_K` never asked for less
+    (#5064). Never as far under the reading as the pump stopped within :data:`FEEDBACK_STOP_MEMORY`."""
+    level, least = reading + held.offset_k, _feedback_bounds(rec, inp, -math.inf)[0]
+    gap, at = held.stop or (math.inf, now)
+    if utc_elapsed_seconds(now, at) < FEEDBACK_STOP_MEMORY.total_seconds():
+        least = max(least, reading - gap + FEEDBACK_GATE_CLEAR_K)
+    slower = rec.w_c < level
+    out = _bounded(inp, "space_setpoint", rec.w_c, lo=None if slower else rec.w_c, hi=min(hi, level - FEEDBACK_GATE_CLEAR_K) if slower else hi)
+    floor = _bounded(inp, "space_setpoint", least, lo=least, hi=hi)
+    return None if out is None or floor is None else max(out, floor)
 
 
 def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float | None, on: bool, switch: Any = None) -> float | None:
@@ -934,6 +953,8 @@ def _learn_offset(held: ArbiterState, rec: FeedbackRun, now: datetime, draw: flo
     A draw that went the way the last target asked says the reading is right. One that did not, or a pump that
     stopped, moves the offset the way it was asked, at most :data:`FEEDBACK_DOWN_K` in each start hold."""
     minutes = min(max(0.0, utc_elapsed_seconds(now, rec.seen)), FEEDBACK_WINDOW.total_seconds())
+    if held.written.get("space_setpoint") is None:
+        rec.ask_k = None
     ask = rec.ask_k if draw or rec.ask_k is None else FEEDBACK_DOWN_K
     if ask is not None and (not draw or ask * (draw - rec.draw_kw) <= 0):
         step = min(max(ask, -FEEDBACK_DOWN_K), FEEDBACK_DOWN_K) * minutes / FEEDBACK_START_HOLD.total_seconds()
