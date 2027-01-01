@@ -32,7 +32,7 @@ sys.path.insert(0, "custom_components")
 
 import heatpump_optimizer.legionella as legionella_mod
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
-from harness import with_learners, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
+from harness import notice_key, with_learners, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
 from heatpump_optimizer.dhw_learning import DhwProfileLearner
 from heatpump_optimizer.optimizer import _Horizon
 from heatpump_optimizer.thermal_model import ThermalState
@@ -889,7 +889,7 @@ def _step_notice(everyday, disinfection, step, *, hold=False, cycle=True, dhw=Tr
         dhw_blocked=lambda: False,
     )
     asyncio.run(guard.async_observe(None, None))
-    raised = [i for i in getattr(hass, "issues", []) if i[1] == _STEP_ISSUE]
+    raised = [i for i in getattr(hass, "issues", []) if notice_key(i[1]) == _STEP_ISSUE]
     return raised[-1][2].get("translation_placeholders") if raised else None
 
 
@@ -906,7 +906,7 @@ def _slider_count(*, hold=False, on_step=None, steps=_SLIDER_STEPS, rows=_slider
 
 def _standing_ids(hass):
     """The issue ids standing on the stub registry (``hass.issues``)."""
-    return {i[1] for i in getattr(hass, "issues", [])}
+    return {notice_key(i[1]) for i in getattr(hass, "issues", [])}
 
 
 def _unreachable_yields_to_the_step_notice() -> bool:

@@ -177,7 +177,6 @@ from .inputs import (
     parse_bool,
     read_groups,
     read_rooms,
-    read_setpoints,
     read_start_hysteresis,
     reading_price,
     setpoint_grid,
@@ -243,7 +242,7 @@ from . import worker_pipe
 from .entry_tasks import EntryTasks
 from .worker_pipe import ProcessWorkerTimeout, ProcessWorkerUnavailable as ProcessWorkerUnavailable
 from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, pump_signals, supply_hold
-from . import issues, setpoint_check
+from . import issues
 from . import quiet_windows
 from . import room_record, rooms, slab_keep, slab_seed, tank_memory
 from .tank_memory import open_loop_plan_value as _open_loop_plan_value, tank_levels
@@ -2079,27 +2078,6 @@ def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any], entry_id:
     )
 
 
-def _check_setpoints(coord: Any) -> None:
-    """Read the set-point entities and write what the checks say of them: a balky entity must not break a solve.
-
-    The arbiter's own gate is wired here: the coordinator owns both sides of the seam (#1739).
-    """
-    try:
-        found = setpoint_check.evaluate(
-            read_setpoints(coord.hass, coord.effective_config), coord.effective_config, coord.thermal_params,
-            lambda pump: pump_arbiter.dhw_gated(coord, pump))
-    except Exception as err:  # noqa: BLE001 - never break a solve
-        _LOGGER.debug("Set-point consistency check skipped: %s", err)
-    else:
-        issues.sync_findings(coord.hass, found, coord.entry.entry_id)
-
-
-def _record_rescue(coord: Any, at: datetime) -> None:
-    """Remember an electric rescue of the hot water, at once: in summer no learner saves the store for it (D17-s1-04)."""
-    pump_signals.record_immersion(coord._immersion_events, at)
-    coord._spawn(coord._learned.async_save())
-
-
 def _dhw_inlet_c(reader: InputReader, entity_id: str | None) -> float | None:
     """Live DHW inlet probe in degC via :class:`InputReader` (#4563), or ``None``."""
     return reader.read(CONF_DHW_INLET_ENTITY, entity_id=entity_id).ok_value
@@ -2798,7 +2776,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self, self._spawn, self._adopt_away_override, config, self._entity_state
         )
         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
-        pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, functools.partial(_record_rescue, self))
+        pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, self._record_rescue)
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
             entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)
         watch_tank(hass, entry, self._legionella, lambda: pump_arbiter.state_for(self).tail_lock, self.async_request_refresh)
@@ -4378,7 +4356,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._learned.observe_water(reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)),
                                     pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)
         self._check_pump_mode_expired()
-        _check_setpoints(self)
+        pump_arbiter.check_setpoints(self)
         self._learned.end_unfed_cop_watch()
         issues.sync_combi_store_issue(self.hass, getattr(self, "entry", None), _ctx_of(self)._thermal_params.one_store, _ctx_of(self)._config.combi_store)
         # Flag level once per cycle; the listener only sees transitions.
@@ -6406,7 +6384,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     f"measured {measured:.1f} kW over {params.max_electrical_power:.1f} kW "
                     "nameplate; immersion element running",
                 )
-                _record_rescue(self, now)
+                self._record_rescue(now)
                 _LOGGER.info(
                     "Immersion element detected (%.1f kW measured, %.1f kW "
                     "nameplate)",
@@ -6420,7 +6398,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self._immersion_active = False
                 self._immersion_log.note(now, "draw back under nameplate; released")
         if pump_signals.claim_cycle_booster_edge(self.entry, self._pump_signals.electric_heat.dhw_booster, self._pump_signals.electric_heat.dhw_booster_started):
-            _record_rescue(self, now)
+            self._record_rescue(now)
+
+    def _record_rescue(self, at: datetime) -> None:
+        """Remember an electric rescue, saved at once: in summer no learner saves the store for it (D17-s1-04)."""
+        pump_signals.record_immersion(self._immersion_events, at)
+        self._spawn(self._learned.async_save())
 
     # -- T5 comfort floors (#16 #54), both gated ---------------------------
 

@@ -26,7 +26,6 @@ from heatpump_optimizer import entity as entity_mod  # noqa: E402
 from heatpump_optimizer import pump_arbiter as arb  # noqa: E402
 from heatpump_optimizer import duty_ledger  # noqa: E402
 from heatpump_optimizer import setpoint_check  # noqa: E402
-from heatpump_optimizer.coordinator import _check_setpoints  # noqa: E402
 from heatpump_optimizer.inputs import read_setpoints  # noqa: E402
 from heatpump_optimizer.issues import notice_id, sync_findings  # noqa: E402
 from heatpump_optimizer import switch as switch_mod  # noqa: E402
@@ -1906,8 +1905,8 @@ def hysteresis_checks() -> None:
     check("the start temperature is the everyday target's even with a disinfection cycle active",
           lambda: len(raised(52.0, cycle=True)) == 1
           and raised(52.0, cycle=True)[0][2]["translation_placeholders"]["target"] == "55.0")
-    check("the coordinator's set-point check raises it: evaluate() reaches the start notice",
-          lambda: len(raised(52.0, through=_check_setpoints)) == 1)
+    check("the arbiter's set-point check raises it: evaluate() reaches the start notice",
+          lambda: len(raised(52.0, through=arb.check_setpoints)) == 1)
     check("a minimum below the start temperature raises nothing", lambda: raised(45.0) == [])
     check("a minimum exactly at the start temperature raises nothing", lambda: raised(51.0) == [])
     check("with no hysteresis entity configured a minimum of 52 raises nothing",

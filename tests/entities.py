@@ -46,7 +46,7 @@ from throwaway_git import throwaway_git_clone, throwaway_git_env, throwaway_git_
 # follows the same file the `node <locate>` invocations already run.
 _PL_IMPORT = "import('./" + _layout_locate(".claude/workflows/policy_lint.mjs") + "')"
 _COUNTS_IMPORT = "import('./" + _layout_locate(".claude/workflows/counts.mjs") + "')"
-from harness import (
+from harness import (notice_key, 
     SHIPPED_LANGS,
     TRANSLATED_LANGS,
     EagerHass,
@@ -20175,7 +20175,7 @@ _pre_coord = _pre_entry.runtime_data
 asyncio.run(_pre_coord._update_current_state())
 _band_issues = [
     i for i in getattr(_pre_hass, "issues", [])
-    if i[1] == "comfort_band_contradiction"
+    if notice_key(i[1]) == "comfort_band_contradiction"
 ]
 R.check(
     "a stored contradiction raises a repair issue instead",
@@ -20196,7 +20196,7 @@ R.check(
     "and correcting the band clears it across the reload",
     not [
         i for i in getattr(_pre_hass, "issues", [])
-        if i[1] == "comfort_band_contradiction"
+        if notice_key(i[1]) == "comfort_band_contradiction"
     ],
 )
 _window_rejected = None
@@ -20274,7 +20274,7 @@ for _hol_dhw in (True, False):
             except ServiceValidationError:
                 _hol_slider = False
             asyncio.run(_hol_coord._update_current_state())
-            _hol_issue = any(i[1] == "comfort_band_contradiction" for i in getattr(_hol_hass, "issues", []))
+            _hol_issue = any(notice_key(i[1]) == "comfort_band_contradiction" for i in getattr(_hol_hass, "issues", []))
             # apply_schedule refuses only what it introduces, so it saves on both.
             _hol_want = (True, _hol_ok, not _hol_ok)
             if (_hol_sched, _hol_slider, _hol_issue) != _hol_want:
@@ -22902,7 +22902,7 @@ def _nightly_a4_outage(endless: bool = False) -> dict:
     checks = _nightly.Checks()
     with _hs_mock.patch.object(coordinator_module, "pull_prices", _pull), \
             _hs_mock.patch.object(coordinator_module, "async_get_clientsession", lambda hass: None), \
-            _hs_mock.patch.object(_nightly, "_a4_issue_raised", lambda hass, key: any(i[1] == key for i in hass.issues)), \
+            _hs_mock.patch.object(_nightly, "_a4_issue_raised", lambda hass, key: any(notice_key(i[1]) == key for i in hass.issues)), \
             _hs_mock.patch.object(_nightly, "_a4_records", lambda hass, entry: [
                 {"entity_id": e, "state": "1" if walk.last_update_success else "unavailable"} for e in ("sensor.a", "button.b")]), \
             _hs_mock.patch.object(sys, "stdout", _io.StringIO()):
@@ -25286,10 +25286,10 @@ if callable(_f2_create):
         learn_more_url="https://example.invalid/doc",
     )
 _f2_default = [
-    i for i in getattr(_f2_hass, "issues", []) if i[1] == "f2_default"
+    i for i in getattr(_f2_hass, "issues", []) if notice_key(i[1]) == "f2_default"
 ]
 _f2_explicit = [
-    i for i in getattr(_f2_hass, "issues", []) if i[1] == "f2_explicit"
+    i for i in getattr(_f2_hass, "issues", []) if notice_key(i[1]) == "f2_explicit"
 ]
 R.check(
     "a repair notice raised through the helper carries the documentation link",

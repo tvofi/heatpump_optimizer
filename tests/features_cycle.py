@@ -34,7 +34,7 @@ from homeassistant.exceptions import (
     ConfigEntryNotReady as _OU_NotReady,
 )
 
-from harness import with_learners, learners_of, LEARNERS_CODE, _LC_DATA, FakeEntry, FakeHass, FakeState, Results
+from harness import notice_key, with_learners, learners_of, LEARNERS_CODE, _LC_DATA, FakeEntry, FakeHass, FakeState, Results
 from harness import ha_setup_entry as _ha_setup_entry, ha_unload_entry as _ha_unload_entry
 from plants import (  # the shared fixture plants, not local copies
     _R9F13_NOW,
@@ -486,14 +486,14 @@ try:
     }))
     _asyncio.run(_c_489._fetch_tibber_prices())
     _after_stale_489 = (len(_c_489._prices), _c_489._tibber_outage_cycles,
-                        any(i[1] == "price_feed_stale" for i in _h_489.issues))
+                        any(notice_key(i[1]) == "price_feed_stale" for i in _h_489.issues))
     _dtu_489.freeze(_now_489 + _td_489(days=2))
     _raised_489 = False
     try:
         _asyncio.run(_c_489._fetch_tibber_prices())
     except _cm_489.UpdateFailed:
         _raised_489 = True
-    _issue_489 = any(i[1] == "price_feed_stale" for i in _h_489.issues)
+    _issue_489 = any(notice_key(i[1]) == "price_feed_stale" for i in _h_489.issues)
 finally:
     _dtu_489.freeze(None)
 R.check(
@@ -2127,7 +2127,7 @@ def _ek_notices(stored):
     seen = []
     for _ in range(2):
         _asyncio.run(_ek_integration.async_setup_entry(hass, entry))
-        seen.append([kw["translation_placeholders"] for _domain, key, kw in getattr(hass, "issues", []) if key == "emitter_kind_unknown"])
+        seen.append([kw["translation_placeholders"] for _domain, key, kw in getattr(hass, "issues", []) if notice_key(key) == "emitter_kind_unknown"])
     return seen
 
 

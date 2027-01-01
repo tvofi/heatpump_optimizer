@@ -38,7 +38,7 @@ from types import SimpleNamespace
 import numpy as np
 from homeassistant.util import dt as _sa_dt
 
-from harness import SEPARATE_TANK, EndedTask, with_learners, learners_of, LEARNERS_CODE, FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC, with_rows
+from harness import notice_key, SEPARATE_TANK, EndedTask, with_learners, learners_of, LEARNERS_CODE, FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC, with_rows
 from plants import _run_supply  # noqa: E402
 from profiles import house as _un_house, prices as _un_prices, solve_inputs, weather as _un_weather
 
@@ -5287,7 +5287,7 @@ def _cl_latch(failure, *, covered, auth=False):
     finally:
         _cl_coord._known_prices_for = _cl_saved
         _cl_coord._tibber_reauth_started = True  # no reauth flow from the probe
-    stale = [i[2] for i in _cl_ehass.issues if i[1] == "price_feed_stale"]
+    stale = [i[2] for i in _cl_ehass.issues if notice_key(i[1]) == "price_feed_stale"]
     return (type(raised).__name__ if raised else None, getattr(raised, "translation_key", None),
             dict(getattr(raised, "translation_placeholders", None) or {}), str(raised) if raised else None,
             [(k.get("translation_key"), k.get("translation_placeholders")) for k in stale])
@@ -5461,7 +5461,7 @@ try:
 finally:
     for _cl_log in (_cl_latch_log, _cl_pump._LOGGER):
         _cl_log.removeHandler(_cl_tap)
-_cl_repairs = [(i[1], i[2].get("translation_key"), i[2].get("translation_placeholders")) for i in _cl_hass.issues]
+_cl_repairs = [(notice_key(i[1]), i[2].get("translation_key"), i[2].get("translation_placeholders")) for i in _cl_hass.issues]
 R.check(
     "a newer store and a version mismatch each key their own sentence with digits; an unheld pump write "
     "fills the entity id and its two values; every log line keeps its English (#3798)",
@@ -5543,7 +5543,7 @@ try:
 finally:
     _cl_band.violations = _cl_real_violations
 _cl_contra = [(i[2].get("translation_key"), i[2].get("translation_placeholders")) for i in _cl_ehass.issues
-              if i[1] == "comfort_band_contradiction"]
+              if notice_key(i[1]) == "comfort_band_contradiction"]
 R.check(
     "a stored contradiction raises its variant's repair under the one issue id, digits and the count (#3798)",
     _cl_contra == [("comfort_band_contradiction_max_below_target", {"maximum": "23", "target": "24.5", "count": "1"})],
