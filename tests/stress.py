@@ -88,6 +88,7 @@ import numpy as np
 from scipy.optimize import minimize
 
 from profiles import DT, SOLVE_SHAPES, house, prices, weather
+from heatpump_optimizer import mixing_valve, zone_groups, zone_physics
 from heatpump_optimizer import optimizer as optimizer_module
 from heatpump_optimizer.valve_store import SecondSource
 from heatpump_optimizer.thermal_model import WeatherSeries
@@ -2232,36 +2233,80 @@ def judge_solve_cpu(
     )
 
 
-def remeasured_solve_cpu(
+def judge_replanned_kinds(
+    observed_ms: dict[str, float], baseline: dict[str, dict], kinds: dict[str, tuple[str, ...]],
+    judged, remeasure,
+) -> tuple[list[str], list[str], str]:
+    """``(slow kinds, kinds without a baseline, note)`` of the kinds no ``judged`` scenario speaks for.
+
+    A branch that re-plans every scenario of a kind leaves kind_medians nothing
+    to read, and a kind nobody judged must not read as one that passed. Its
+    scenarios' solve CPU is then summed on both trees and held to the same
+    factor, whatever work the new plans took, as sweep_budget_verdict does for
+    the sweep. ``remeasure(labels)`` returns ``({label: (ms here, ms there)},
+    note)``, or None for the readings when it failed: the first then stand.
+    """
+    open_kinds: dict[str, list[str]] = {}
+    for label, names in kinds.items():
+        for kind in names:
+            open_kinds.setdefault(kind, []).append(label)
+    read = {label: (ms, float(baseline[label]["solve_cpu_ms"])) for label, ms in observed_ms.items()
+            if float((baseline.get(label) or {}).get("solve_cpu_ms") or 0.0) > 0.0}
+    open_kinds = {kind: [label for label in labels if label in read]
+                  for kind, labels in sorted(open_kinds.items()) if not set(labels) & set(judged)}
+
+    def grown(readings) -> dict[str, float]:
+        return {kind: sum(readings[lb][0] for lb in labels) / sum(readings[lb][1] for lb in labels)
+                for kind, labels in open_kinds.items() if labels}
+
+    doubt = sorted({lb for kind, ratio in grown(read).items() if solve_cpu_over_verdict(ratio) for lb in open_kinds[kind]})
+    note = "no re-planned kind over the factor"
+    if doubt:
+        again, note = remeasure(doubt)
+        read.update(again or {})
+    return (
+        [f"{kind}: {ratio:.2f}x the solve CPU, every plan of it changed" for kind, ratio in grown(read).items()
+         if solve_cpu_over_verdict(ratio)],
+        [kind for kind, labels in open_kinds.items() if not labels],
+        note,
+    )
+
+
+def second_look(
     repo: str, ref: str, labels: list[str], rounds: int = BUDGET_REMEASURE_ROUNDS
-) -> tuple[dict[str, float] | None, str]:
-    """``labels`` solved ``rounds`` times on ``ref`` and on this tree in turn, each in a
-    fresh process, and the solve CPU ratio of the medians on vouched work."""
+) -> tuple[dict[str, dict] | None, dict[str, dict] | None, str]:
+    """``(this tree's rows, ref's rows, note)`` of ``labels``, each side solved ``rounds`` times
+    in turn in a fresh process, with the median solve CPU; rows None when a solve failed."""
     sides: dict[str, list[dict]] = {"base": [], "here": []}
     started = time.perf_counter()
     with baseline_worktree(repo, ref) as (worktree, tmp, where):
         if worktree is None:
-            return None, f"no worktree to re-solve {labels} in: {where}"
+            return None, None, f"no worktree to re-solve {labels} in: {where}"
         for turn in range(rounds):
             for side, root in (("base", worktree), ("here", repo)):
                 rows, note = capture_work_rows(root, os.path.join(tmp, f"cpu{turn}{side}.json"), labels)
                 if rows is None or set(labels) - set(rows):
-                    return None, f"re-solving {labels} ({side}) failed: {note}"
+                    return None, None, f"re-solving {labels} ({side}) failed: {note}"
                 sides[side].append(rows)
-    base, here = (
+    here, base = (
         {lb: {**got[0][lb], "solve_cpu_ms": float(np.median([rows[lb]["solve_cpu_ms"] for rows in got]))}
          for lb in labels}
-        for got in (sides["base"], sides["here"])
+        for got in (sides["here"], sides["base"])
     )
-    ratios = solve_cpu_ratios(
-        *({lb: row[key] for lb, row in here.items()} for key in ("solve_cpu_ms", "evals", "simulate")),
-        base, labels)
-    return ratios, (
+    return here, base, (
         f"solve CPU: re-solved {len(labels)} scenario(s) {rounds}x on both trees in "
         f"{time.perf_counter() - started:.1f} s; "
         + "; ".join(f"{lb} median {here[lb]['solve_cpu_ms']:.0f} ms against {base[lb]['solve_cpu_ms']:.0f} ms"
                     for lb in labels)
     )
+
+
+def second_ratios(here: dict[str, dict] | None, base: dict[str, dict] | None) -> dict[str, float] | None:
+    """solve_cpu_ratios of a second look's rows; None when it failed."""
+    if here is None or base is None:
+        return None
+    columns = ({lb: row[key] for lb, row in here.items()} for key in ("solve_cpu_ms", "evals", "simulate"))
+    return solve_cpu_ratios(*columns, base, list(here))
 
 
 def solve_cpu_over_verdict(ratio: float) -> bool:
@@ -4113,6 +4158,15 @@ def sweep_combinations() -> list[dict]:
         dict(season="winter", building="typical_slab", dhw=True, hours=16, cycling=0.5,
              stop_probability=0.5, label="winter/1z/dhw/priced-stop"),
     ])
+    # A small tank behind a valve (#5434): the walk takes nine sub-steps a step,
+    # and every valved house above takes one. Six hours, because a whole winter
+    # day of it takes as long as the rest of this list's valved houses together.
+    for two_zone in (False, True):
+        combinations.append(
+            dict(season="winter", two_zone=two_zone, dhw=False, hours=6,
+                 config={"buffer_tank_volume": 35.0, "buffer_max_temperature": 70.0, "mixing_valve_mode": "manual"},
+                 state={"buffer_tank_temperature": 32.0}, label=f"winter/{'2z' if two_zone else '1z'}/space/valve-small-tank")
+        )
     # A day with heating for each kind of house with a store or zone groups.
     # Above they stand in summer, where a quick solve is over after two
     # evaluations; quick_population reads it on these.
@@ -4181,7 +4235,9 @@ def house_kind(params) -> str:
     store = ("a tank for both" if params.one_store
              else "a coil in the wood tank" if params.dhw_coil_active
              else "a wood tank" if params.two_tank_modelled
-             else "a tank" if params.buffer_is_store else "no tank")
+             else "a tank" if params.buffer_is_store
+             else "a small tank behind a valve" if mixing_valve.is_throttling(params.mixing_valve_mode)
+             else "no tank")
     return f"{zones}, {store}"
 
 
@@ -4198,6 +4254,12 @@ def solve_kinds(opt, inputs) -> tuple[str, ...]:
         "a power cap": inputs.limits.power_caps_extra is not None,
     }
     return (house_kind(opt.model.params), *(name for name, on in parts.items() if on))
+
+
+def sub_steps(opt) -> int:
+    """How many sub-steps the plant's walk takes in one step: over one only behind a valve with little water."""
+    p = opt.model.params
+    return zone_physics.nzone_substeps(p, zone_groups.zone_arrays(p.zones), DT, p.two_tank_modelled)
 
 
 def quick_population(kinds: dict[str, tuple[str, ...]], table: dict) -> list[str]:
@@ -4270,7 +4332,7 @@ def unswept_seams(seams: dict[int, str], hit: set[int]) -> list[str]:
 
 def unsampled_plant_axes(seen: dict[str, tuple[str, str]]) -> list[str]:
     """Production axis values no sampled plant reaches, by name."""
-    from heatpump_optimizer import mixing_valve, topology
+    from heatpump_optimizer import topology
 
     required = {f"layout:{key}" for key, lay in topology.LAYOUTS.items() if lay.selectable}
     required |= {f"valve_mode:{mode}" for mode in mixing_valve.MODES}
@@ -4340,6 +4402,13 @@ if __name__ == "__main__":
         "a sweep of one no-valve plant must leave the valve axes unsampled",
     )
 
+    _walked = {solve_kinds(*built)[0]: sub_steps(built[0]) for built in built_plants(sweep_combinations()).values()}
+    R.check(
+        "the sweep walks several sub-steps a step in one zone and in two, each a kind of its own (#5434)",
+        {kind for kind, steps in _walked.items() if steps > 1}
+        == {f"{zones}, a small tank behind a valve" for zones in ("one zone", "two zones")},
+        repr(_walked),
+    )
     _seams = solve_seams()
     R.check(
         "solve-call coverage: a call nothing ran is named, one that ran is not, "
@@ -5696,7 +5765,28 @@ if __name__ == "__main__":
         and _cpu_judged([], lambda reading: 1 / 0)[1:] == ([], []),
         "the second look decides only what it measured",
     )
-    _again_ratios, _again_note = remeasured_solve_cpu(repository_root(), WORK_DRIFT_REF, [_probe_label], rounds=1)
+    # A kind whose every plan the branch changed is judged on its whole solve
+    # CPU, and one the baseline never solved is named as not judged.
+    _tanked = [label for label, kinds in _sweep_kinds.items() if "two zones, a tank" in kinds]
+
+    def _replanned(factor, again=None, drop=()):
+        base = {label: {"solve_cpu_ms": 100.0} for label in _sweep_kinds if label not in drop}
+        here = {label: 100.0 * (factor if label in _tanked else 1.0) for label in _sweep_kinds}
+        slow, unread, _ = judge_replanned_kinds(
+            here, base, _sweep_kinds, [lb for lb in _sweep_kinds if lb not in _tanked], lambda labels: (again, "stub"))
+        return [line.split(":")[0] for line in slow], unread
+
+    R.check(
+        "a kind whose every scenario was re-planned is judged on its whole solve CPU, "
+        "clears on a second look that reads it unchanged, and is named when the baseline has none",
+        _replanned(2.9) == (["two zones, a tank"], [])
+        and _replanned(1.0) == ([], [])
+        and _replanned(2.9, {lb: (100.0, 100.0) for lb in _tanked}) == ([], [])
+        and _replanned(2.9, drop=_tanked) == ([], ["two zones, a tank"]),
+        f"{_tanked}: {_replanned(2.9)}, {_replanned(1.0)}, {_replanned(2.9, drop=_tanked)}",
+    )
+    *_again_rows, _again_note = second_look(repository_root(), WORK_DRIFT_REF, [_probe_label], rounds=1)
+    _again_ratios = second_ratios(*_again_rows)
     R.check(
         "the second look solves a named scenario on both trees",
         _again_ratios is not None and list(_again_ratios) == [_probe_label] and _again_ratios[_probe_label] > 0.0,
@@ -5729,7 +5819,7 @@ if __name__ == "__main__":
     record_mode = "--record-budgets" in sys.argv
     _kinds = {label: solve_kinds(*built) for label, built in built_plants(combinations).items()}
     _quick = quick_population(_kinds, load_budget_table())
-    _kinds.update({label + QUICK: ("a quick solve", _kinds[label][0]) for label in _quick})
+    _kinds.update({label + QUICK: ("a quick solve", _kinds[label][0] + QUICK) for label in _quick})
 
     if "--record-memory" in sys.argv:
         # Memory-only recording (#949): no sweep, no solver-work baseline,
@@ -6253,19 +6343,32 @@ if __name__ == "__main__":
             "second and no production call, so this is the only channel "
             "that sees it under SCENARIO_BUDGET_FACTOR",
         )
+        def _look_again(labels):
+            here, base, note = second_look(repository_root(), WORK_DRIFT_REF, labels)
+            return second_ratios(here, base), note
+
+        def _look_again_ms(labels):
+            here, base, note = second_look(repository_root(), WORK_DRIFT_REF, labels)
+            return here and {lb: (here[lb]["solve_cpu_ms"], base[lb]["solve_cpu_ms"]) for lb in here}, note
+
         # The same ratios per kind of house and day, and per scenario, after a
         # second look at each one over the factor (D9-s3-02, D9-s3-71).
         _slow_kinds, _slow_solves, _cpu_ratios, _cpu_note = judge_solve_cpu(
             solve_cpu_ratios(observed_solve_cpu, observed_evals, observed_simulate, baseline_work, drift.covered),
-            _kinds,
-            lambda labels: remeasured_solve_cpu(repository_root(), WORK_DRIFT_REF, labels),
+            _kinds, _look_again,
         )
         print(f"  {_cpu_note}")
+        _slow_replanned, _unread_kinds, _replan_note = judge_replanned_kinds(
+            observed_solve_cpu, baseline_work, _kinds, _cpu_ratios, _look_again_ms)
+        _slow_kinds += _slow_replanned
+        print(f"  {_replan_note}")
+        if _unread_kinds:
+            print(f"    NOT JUDGED, the baseline solved none of them: {'; '.join(_unread_kinds)}")
         for _kind, (_median, _n) in kind_medians(_cpu_ratios, _kinds).items():
             print(f"    {_kind}: {_median:.3f}x over {_n} scenario(s)")
         timing_check(
-            "no kind of house and no kind of day got slower to solve per unit of "
-            "counted work (D9-s3-02)",
+            "no kind of house and no kind of day the baseline also solved got slower "
+            "to solve (D9-s3-02)",
             not _slow_kinds,
             f"{'; '.join(_slow_kinds)}; over the {SWEEP_SOLVE_CPU_FACTOR:.3f}x factor",
         )
@@ -6278,7 +6381,8 @@ if __name__ == "__main__":
               f"seconds of a Pi 4 at {PI4_FACTOR:.0f}x this machine (D9-criteria.md):")
         for _label in _quick:
             _full_s, _quick_s = (observed_solve_cpu[lb] * PI4_FACTOR / 1000.0 for lb in (_label, _label + QUICK))
-            print(f"    {_kinds[_label][0]}: {_quick_s:.1f} s quick, {_full_s:.1f} s full ({_label})")
+            print(f"    {_kinds[_label][0]}: {_quick_s:.1f} s quick, {_full_s:.1f} s full "
+                  f"({_label}, {combos_by_label[_label].get('hours', 24)} h)")
         # The production-call channel (round 9): every call production
         # bytecode executes, both trees, one scenario per family.
         _calls_pop = calls_population(sweep_combinations(), budget_table)

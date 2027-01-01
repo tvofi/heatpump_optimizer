@@ -297,6 +297,12 @@
     "rss_peak_mb": 79.0,
     "traced_peak_mb": 1.74
   },
+  "winter/1z/space/valve-small-tank": {
+    "ratio": 25.93,
+    "rss_attrib_mb": 2.0,
+    "rss_peak_mb": 103.9,
+    "traced_peak_mb": 0.43
+  },
   "winter/2z/dhw": {
     "ratio": 52.49,
     "rss_attrib_mb": 7.0,
@@ -308,6 +314,12 @@
     "rss_attrib_mb": 2.8,
     "rss_peak_mb": 78.6,
     "traced_peak_mb": 2.0
+  },
+  "winter/2z/space/valve-small-tank": {
+    "ratio": 69.36,
+    "rss_attrib_mb": 1.6,
+    "rss_peak_mb": 103.6,
+    "traced_peak_mb": 0.23
   },
   "winter/cycle": {
     "ratio": 84.45,
