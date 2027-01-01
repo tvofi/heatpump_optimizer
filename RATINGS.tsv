@@ -1,0 +1,606 @@
+round	id	old	new	effect	reach	size	basis	why
+11	D0-s2-01	low	low	noticeable	some	1.47-2.03 objective units; household size not measured	one rater	Needs wood plus two zones; mild days ship an all-off plan.
+11	D0-s3-01	medium	low	none	rare	enumerator prints 0 lines after strip	one rater	exception: audit tooling fault, nothing in the shipped product.
+11	D0-s3-02	low	low	noticeable	some	1.8-7.4 % objective, 16/60 cells	one rater	Worse plan on storage plants at negative prices; replanning masks most within a day
+11	D1-s1-01	low	low	noticeable	some	1 stale repair issue	one rater	False repair persists, only after stopping mid-solve.
+11	D1-s1-03	medium	low	noticeable	some	7 of 8 writes stale until next interval	one rater	Write during an in-flight solve is ignored briefly; next update fixes it.
+11	D1-s1-51	low	low	none	some	2 reasons on a tie	one rater	Only the label of a tied slot differs after restart.
+11	D1-s2-01	low	low	noticeable	rare	3 of 515 leaves	third reader	No real path to a stored NaN shown; loses accuracy and snapshot records.
+11	D1-s2-02	medium	low	noticeable	some	5.0 kW stale, 6 of 6 ages	two raters, same	Needs a silent PV meter, which is seldom.
+11	D1-s2-03	high	low	noticeable	some	size not measured; 3.7 K outdoor error	one rater	Provider must stop advancing, seldom; plan uses held temperature shown as fresh.
+11	D1-s2-04	medium	low	large	rare	hold kept and baseline lost, 2 of 2	one rater	Needs a second caller during the very first store read.
+11	D1-s2-05	low	low	large	rare	142 of 1200 mutants	one rater	Setup or cycles fail, but no real path to wrong-typed option shown
+11	D1-s2-06	low	low	noticeable	rare	8 of 10 restarts raise	one rater	Needs an absurd stored boost value; no real path to it shown.
+11	D1-s2-51	medium	low	noticeable	some	15 of 15 keys; size not measured	one rater	Implausibly high readings accepted, only when a sensor misreads.
+11	D1-s2-52	low	low	noticeable	some	2 of 2 arms withhold	one rater	Changed staleness settings plus an old humidity reading drop the mould floor.
+11	D1-s3-01	medium	low	noticeable	some	10 false flags from 5 tokens	two raters, same	Only when a flag sensor reports a non-finite number.
+11	D1-s3-02	low	low	noticeable	rare	3 of 3 booleans accepted	one rater	Needs ECL110 control and a wrong or hostile topic.
+11	D1-s3-03	low	low	large	rare	3 of 3 solves fail	one rater	Year-1 timestamp has no shown path from the real service.
+11	D1-s3-04	medium	low	large	rare	lock still held after 8 s	two raters, same	Needs a transport error and a child that survives kill.
+11	D1-s3-05	low	low	noticeable	rare	10 of 10 handlers silent	third reader	Needs a persistently failing save, which was only forced; the fault itself is the missing warning.
+11	D1-s3-06	low	low	none	some	about 96 tracebacks a day	one rater	Repeated error logging during a stuck fault; log noise only.
+11	D1-s3-07	low	low	none	rare	7 silent handlers	one rater	exception: class finding about missing logs, no live fault shown.
+11	D2-s1-01	critical	medium	noticeable	wide	COP factor 1.586 instead of derate at 60 C	one rater	Hot-water and buffer COP boosted instead of derated; cost effect unmeasured.
+11	D2-s1-02	high	low	noticeable	some	1.71 K model difference; 87.5 kWh misbooked over 9 plans	third reader	Needs two zones plus a valve, and a tank colder than a zone; plan error, no household loss shown.
+11	D2-s1-51	medium	medium	noticeable	wide	1.55x heat loss in 36 of 36 cells	one rater	Low-energy preset models a leakier house; room or cost effect unmeasured.
+11	D2-s2-02	high	medium	noticeable	wide	COP ratio 1.0 against 0.70 at 20% duty	one rater	Frost-band plans over-promise heat on any defrost-flag install; household effect unmeasured.
+11	D2-s3-01	medium	medium	noticeable	wide	12.46 currency inflated savings	one rater	Published cost and savings include a premium nobody pays.
+11	D2-s3-02	critical	medium	noticeable	wide	prices 100x too high, 8 units	one rater	Shown and booked prices wrong; room or cost effect not measured.
+11	D2-s3-03	high	medium	noticeable	wide	40 of 96 steps priced; cost size not measured	one rater	Every afternoon Tibber users plan on guessed prices although tomorrow's are published.
+11	D2-s3-04	high	medium	noticeable	wide	192 of 672 quarter steps wrong fee	one rater	Weekday fee rules shifted weekly, so plan and ledger use wrong fees.
+11	D2-s3-05	high	medium	noticeable	wide	billed peak 2.1 kW low	one rater	Capacity tariff peak and threshold understated on every tracked day.
+11	D2-s3-06	medium	medium	noticeable	wide	peak cost off by up to 41.5 currency	one rater	Published capacity charge is badly understated on capacity tariffs.
+11	D2-s3-07	low	low	none	some	0.13 % high	one rater	Negligible scale error in the spring month only.
+11	D2-s3-08	medium	medium	noticeable	wide	3.016 kWh phantom draw per long charge	one rater	Combi tank is one step off; learned draw profile inflates the hot-water target.
+11	D2-s3-09	medium	medium	large	some	max narrowed 4.1 kW (6.0 to 1.5)	two raters, same	Needs load-limited probes; then every solve is capped for days.
+11	D2-s3-10	medium	low	noticeable	some	up to 11.7 % UA error into heat loss	one rater	Only after a seldom identification experiment with noisy readings.
+11	D2-s3-11	low	low	none	wide	gain learned at 55%, scale -2.75%	one rater	Learner's inner state split wrongly; no household effect shown.
+11	D4-s1-01	medium	medium	noticeable	wide	hit band 2.75-5.75 px	one rater	Pipe removal is very hard to click or tap in every layout-editor use.
+11	D4-s1-03	low	low	none	some	32-39 px against 44 px	two raters, same	Slightly small touch targets; looks only.
+11	D4-s2-01	low	low	none	some	8 placeholder-language pairs	one rater	Raw placeholder in an error message; wording only
+11	D4-s2-02	low	low	none	some	1 placeholder mismatch	one rater	One German error message leaves a placeholder unfilled; wording only.
+11	D4-s2-51	low	low	none	wide	3 languages miss a hint	two raters, same	Wording only; the token field already carries the hint.
+11	D4-s3-01	low	low	none	wide	24 of 24 error cells	one rater	Error detail shown in English in sv/de; wording only.
+11	D4-s3-02	low	low	none	some	14 px, 12 of 12 German rows	one rater	Looks only: headline numbers misaligned at phone width.
+11	D4-s3-03	low	low	none	wide	78 of 900 cells below 12 px	one rater	Small text, looks only.
+11	D4-s3-04	low	low	none	wide	5 colour pairs across 50 states	one rater	Looks only: one status role painted in two shades.
+11	D4-s3-05	low	low	none	wide	14-17 off-scale font sizes	one rater	Looks only.
+11	D4-s3-06	low	low	none	wide	6 of 41 titles	one rater	Title capitalisation only
+11	D4-s3-07	low	low	none	wide	27 straight quotes, 2 bare degrees	one rater	Wording and typography only.
+11	D8-s1-01	medium	medium	noticeable	wide	12 of 22 cell-cycles priced	one rater	Advisor urges a hot-water sensor on homes without hot water.
+11	D8-s1-02	medium	low	noticeable	rare	1728 currency swing, x2688 scale	two raters, same	Monthly savings wildly wrong at month start, then settles by itself.
+11	D8-s1-03	low	low	none	wide	1 of 17 cycles	one rater	Unknown rather than unavailable for one cycle at rollover.
+11	D8-s2-02	low	low	none	wide	2 excess runs	one rater	Entity id sort order only
+11	D8-s3-01	medium	medium	noticeable	wide	3 accumulators rejected	one rater	Energy dashboard cannot offer the energy sensors; warnings on every write.
+11	D9-s1-01	low	low	none	wide	1.05 s CPU per press	one rater	Diagnose press re-solves needlessly; household sees nothing wrong
+11	D9-s1-02	low	low	none	some	judge: 47.2 Pi-s against 60 budget	one rater	Judge's re-run stays within the solve budget.
+11	D9-s1-03	medium	low	noticeable	some	scheduled solve 12x solo latency	two raters, same	Slider use delays the solve, which catches up by itself within minutes.
+11	D9-s1-04	low	low	noticeable	some	30-134 ms loop block on Pi	one rater	Brief stall over budget on some what-ifs; clears at once.
+11	D9-s2-01	low	low	none	some	1448 rows per day	one rater	Slow browser memory growth; no visible effect shown.
+11	D9-s3-01	low	low	noticeable	wide	48 of 54 scenarios unprobed for 2x memory	one rater	exception: test gap, one level below the over-budget memory growth that passes.
+11	D9-s3-02	low	low	noticeable	wide	2x solves, payload doubled, +205 kB per cycle undetected	one rater	exception: test gap, one level below the medium over-budget regressions shown passing.
+11	D10-s1-01	medium	low	noticeable	some	6 of 6 bad strings accepted	third reader	Only on a malformed return time, which is seldom; stored return is silently cleared.
+11	D10-s1-02	low	medium	noticeable	wide	2 of 2 presses acknowledged	one rater	Default-off identification button appears to succeed while doing nothing; user not told.
+11	D10-s1-03	low	low	none	wide	41 settings in entry data	two raters, same	Structural storage placement; no live household fault shown.
+11	D10-s1-05	low	low	none	rare	51 of 53 errors unrecovered in tests	one rater	Test gap with no fault shown to get through.
+11	D10-s1-06	low	low	none	rare	34 of 95 modules below 95%	one rater	exception: register claim overstated; no fault shown getting through.
+11	D10-s2-01	medium	low	noticeable	some	2 of 2 changed keys ignored	one rater	Reconfigure silently ineffective, only after Options saved entities; seldom used.
+11	D10-s2-03	low	low	none	some	2 of 37 raise sites	one rater	German users see an English message; wording only.
+11	D10-s2-04	low	low	none	some	3 sensors without device class	one rater	Only Fahrenheit display of temperature differences goes unconverted.
+11	D10-s3-01	low	low	none	rare	1 untyped requirement	one rater	Quality-scale row overstated; no live fault.
+11	D10-s3-02	low	low	none	wide	1 class lacking annotation	one rater	Typing annotation only.
+11	D12-s1-01	low	low	none	wide	96 duplicate floor rows	one rater	Extra floor columns merely repeat room temperature; structure and looks.
+11	D12-s2-01	high	high	large	wide	47 of 47 cells; 0 against 32.7 kWh response	third reader	Default install plans an invented zone and ignores the entered heat loss.
+11	D12-s3-01	high	high	large	wide	0 of 10 cells clamped; 166 sub-minimum steps	third reader	Declared on/off pumps get plans they cannot run, in every cell, so control departs from plan continually.
+11	D12-s3-02	medium	medium	noticeable	wide	8 of 12 writes out of range	two raters, same	Offered Fix fails on pumps capped below the floor; notice never clears.
+11	D12-s3-03	medium	low	none	some	4.54 vs 0.79 kW in span	one rater	Contaminates a learner's inner state; no household effect shown.
+11	D16-s1-01	low	low	none	wide	0.5 Hz off step	third reader	Half a hertz off the grid; no refused command or household effect was shown.
+11	D16-s1-02	low	low	noticeable	some	30 C written over 20 C tank	one rater	Only no-heating-only pumps with an unusually cold tank; cost unmeasured.
+11	D16-s1-03	medium	medium	noticeable	wide	21 C held instead of 23 C	one rater	Boost does not raise the indoor set-point on partial steps.
+11	D16-s1-04	high	medium	large	some	5 of 5 rigs left off	third reader	Pump stays off after the plan goes stale; failing solves following an idle step are seldom.
+11	D16-s1-05	low	low	none	some	one tick, one phantom switch	one rater	Skipped write is rewritten next pass after the entity returns.
+11	D16-s2-01	medium	medium	noticeable	wide	45-57 % of minutes on another step's command	one rater	Frequency and curve commands lag the plan every cycle; house effect unmeasured.
+11	D16-s2-02	medium	medium	noticeable	wide	0 of 30 minutes inside window	one rater	Disinfection still runs but an interval late, at every cycle.
+11	D16-s2-03	low	low	none	some	one tick wrong mode	one rater	Heating mode follows one tick after switch-on.
+11	D16-s2-04	medium	high	large	wide	30 starts in 2.5 h (12 per hour)	third reader	Compressor short-cycles for hours at floor steps under set-point control; feedback never corrects it.
+11	D16-s3-01	high	high	large	wide	1 to 2 entities left; room effect not measured	third reader	Off can leave the pump in hot-water-only mode, without space heating, until someone notices.
+11	D16-s3-02	high	high	large	wide	4 entities left; room effect not measured	third reader	Off or removal after an idle step leaves the pump switched off indefinitely; only pump control is off reference.
+11	D16-s3-03	medium	low	noticeable	some	set-point left 60 instead of 50	two raters, same	Only when unloading during a held disinfection run.
+11	D16-s3-04	medium	medium	large	some	set-point 25 not 45, offset +3 K, 6 h+	one rater	Failed restore on Off is never retried; needs a seldom write failure.
+11	D17-s1-01	medium	low	none	rare	156 of 286 option fields omitted	one rater	exception: audit enumerator tool, no live fault in the product.
+11	D17-s1-02	high	medium	large	some	8 of 8 fields; example 1.5 K	third reader	Weekend planned at 21.0 instead of 22.5 shown; only when the same save changes an unstored default's source.
+11	D17-s1-03	medium	medium	noticeable	wide	1 inert field	third reader	Setting offered on ordinary two-zone houses does nothing; its text says it applies.
+11	D17-s1-05	high	medium	noticeable	wide	69 of 300 minute-samples wrong	one rater	Peak guard acts late on real peaks and holds back non-peaks whenever enabled.
+11	D17-s2-02	medium	medium	noticeable	wide	size not measured	one rater	Documented current-hour outdoor sensor never reaches the plan whenever a forecast exists, every cycle.
+11	D17-s2-03	medium	medium	noticeable	wide	0.0 kWh spread	two raters, same	Quick setup's wood answers have no effect on the plan.
+11	D17-s2-04	medium	medium	noticeable	wide	0.0 kW cap inside window	one rater	Night schedule kept at setup limits nothing.
+11	D17-s2-05	low	low	none	wide	1 unused key per new entry	one rater	Unread stored data, no effect.
+11	D17-s3-01	medium	low	noticeable	some	published price 0.5 instead of 2.0	one rater	Action leaves old plan shown until the next scheduled update.
+11	D17-s3-02	medium	medium	noticeable	wide	plan moves 0.000 in 4 cells	one rater	Action acknowledged but ineffective on two-zone, at every use, with no warning.
+11	D17-s3-03	low	low	noticeable	some	scale 1.3 to 1.0; size not measured	one rater	Only fresh-install restore or rollback; discards some learning.
+11	D17-s3-51	low	low	noticeable	some	18 of 336 half-hours wrong	one rater	Demand-window flag wrong for hours at a time, then right again.
+12	D0-k1-1	low	low	none	some	up to 0.78 % objective	one rater	Two-zone winter days only; gain under one percent and patched bill higher.
+12	D0-k2-1	low	low	noticeable	some	1.25 % objective, 10.1 % one day's bill	one rater	Two-zone manual-valve no-hot-water layout; one day, vanishes with hourly re-planning.
+12	D0-s1-02	low	low	none	some	0.19 % objective gap; 1.57 kW first step	one rater	Cost difference far below 1 %.
+12	D0-s1-03	low	low	none	wide	0.21 % objective gap	one rater	Cost gap far below one percent.
+12	D0-s3-02	medium	low	noticeable	some	27 of 96 offsets; cost not measured	one rater	Only with negative prices near the horizon end.
+12	D0-s3-04	medium	low	none	rare	9.72 degree-hours unscored	one rater	exception: scoring tool finding, no live fault.
+12	D1-k1-1	high	low	large	rare	1 switch left off	third reader	Needs the cut-off and an unload to coincide within a short save window.
+12	D1-k1-3	medium	low	noticeable	some	41.67 monthly delta instead of 0	one rater	Wrong what-if figure when humidity changes between asks; passes within the quarter-hour.
+12	D1-k2-1	high	low	large	rare	size not measured	one rater	Entry never loads, but only mutated stores shown; no real path to such records.
+12	D1-k2-2	medium	low	noticeable	rare	size not measured	two raters, same	Needs a writer clock running ahead plus restarts; extra hot-water boost.
+12	D1-k2-3	low	low	noticeable	some	no room history for 48 h	one rater	Needs a writer clock far ahead; history silently stops until the clock passes.
+12	D1-k2-4	low	low	none	rare	size not measured	one rater	Only missing log lines when a stored document is corrupt.
+12	D1-k2-5	low	low	large	rare	120 of 132 setups fail	one rater	Integration never starts, but only from a malformed stored option with no shown path.
+12	D1-k2-6	medium	low	none	rare	size not measured	one rater	Only an unreadable record; learner stays idle and warnings repeat.
+12	D1-k2-7	low	low	none	rare	68 of 200 mutants silent	one rater	Corrupt defrost record only; missing warning and wrong info line.
+12	D1-k2-8	medium	low	noticeable	some	0.80 SEK unbooked per interval	two raters, same	Fee booked as zero only when sensor is unavailable at capture.
+12	D1-k2-9	medium	low	large	rare	dead and future readings latch stand-down	one rater	Needs silent or future source; household told by repair issue and can undo.
+12	D1-k2-10	medium	medium	large	some	no planning; repair cleared	one rater	A frozen price feed stops planning and the household is not told.
+12	D1-k2-11	low	low	noticeable	some	3.0 kW cap on 5 kW pump	one rater	Needs the power meter silent for hours.
+12	D1-k2-12	high	low	noticeable	some	650 W/m2 held for 25 dark cycles	two raters, same	Sensor loss is seldom; stale irradiance is shown and learned from.
+12	D1-k2-13	high	low	noticeable	rare	92/96 steps at 5 C vs -15 C	one rater	Weather unavailable at boot is seldom; corrects once a fetch succeeds.
+12	D1-k2-14	medium	low	noticeable	some	unknown in 13 of 16 night cycles	one rater	Steady on-change probes read stale overnight, recovering once the value changes.
+12	D1-k2-15	medium	low	noticeable	some	8 slots unwatched and unflagged	one rater	Only when one of these entities is unavailable; not reported.
+12	D1-k2-16	low	low	noticeable	some	size not measured	one rater	Stale export price keeps pricing PV surplus; a silent source is seldom.
+12	D1-k3-1	high	critical	harm	some	1 of 1 documents overwritten	third reader	One failed read permanently overwrites the intact learned or hygiene record; a read failure is seldom, any set-up.
+12	D1-k3-2	medium	low	large	rare	size not measured	one rater	Needs year-1 or year-9999 instants or infinity; no realistic path.
+12	D1-k3-3	medium	low	noticeable	rare	0 of 96 steps priced	two raters, same	Stale price reply is seldom and the next good fetch restores planning.
+12	D1-k3-4	low	low	noticeable	rare	4 of 4 hostile replies raise	one rater	Needs hostile or corrupt input; flow errors only.
+12	D1-k3-5	low	low	none	some	96 warnings a day	one rater	Log noise only.
+12	D1-k3-6	low	low	none	some	5 probes without log	one rater	Missing debug log on token check; the user still sees the refusal.
+12	D1-k3-7	low	low	noticeable	rare	size not measured	one rater	Needs a programming error before the quiet log matters.
+12	D1-k3-10	low	low	noticeable	rare	1 inf field	one rater	Needs an absurd 1e306 energy reading; no real path.
+12	D1-k3-11	low	low	noticeable	rare	cost 5.2e300 shown	one rater	Needs an absurd price from the source; no real path shown.
+12	D1-k3-12	low	low	noticeable	rare	size not measured	one rater	Only hand-typed nan or inf in the what-if yields nonsense figures.
+12	D1-k3-13	low	low	noticeable	rare	6 s loop block at 96k characters	one rater	Needs an abnormally long model-supplied reason.
+12	D1-s1-01	low	low	noticeable	rare	2 of 2 aborts undone; size not measured	one rater	Abort must land during an off-loop step of an identification run.
+12	D1-s1-02	medium	low	noticeable	rare	source heat 1.5 to 0.0 kWh	one rater	Needs thread fallback and a concurrent simulation together.
+12	D1-s1-03	high	low	noticeable	rare	1 backfill; size not measured	one rater	Needs a slow ledger load coinciding with a reload.
+12	D1-s1-04	low	low	none	some	1 finished task kept	one rater	Leftover table entry only.
+12	D1-s1-05	medium	low	none	some	2 tasks survive unload	one rater	Only a stray notice for a removed entry.
+12	D1-s1-06	medium	low	noticeable	rare	size not measured	one rater	Needs a cycle still running at unload; no loss shown.
+12	D1-s1-71	critical	low	large	rare	4 of 4 seams	third reader	Pump can be left off, but only when an unload coincides with a task in flight.
+12	D1-s1-73	medium	low	none	rare	1 repeated warning	one rater	Only log noise, and needs two entries.
+12	D1-s1-74	medium	low	none	rare	1 listener call	one rater	Unload mid-solve only; internal notification with no shown household effect.
+12	D1-s1-77	low	low	none	rare	misses 5 of 5 functions	one rater	exception: enumerator gap in a tool, no live fault shown.
+12	D1-s2-03	medium	low	noticeable	some	size not measured	one rater	Stale or future power readings accepted as ceiling, seldom occurring.
+12	D1-s2-04	medium	low	noticeable	some	3 of 3 uses stale after 48 h	one rater	Needs a sensor gone stale, which is seldom.
+12	D1-s2-08	medium	low	noticeable	rare	1 turn-on call	one rater	Needs a corrupted stored baseline before an off pump is turned on.
+12	D1-s2-10	low	low	none	rare	confidence high by 0.6667	one rater	Needs a clock step back; detector inner value only.
+12	D1-s2-11	low	low	noticeable	some	7 of 7 stale sensors unlisted	one rater	Health wrongly reads fine, but only when a secondary sensor goes stale.
+12	D1-s2-71	high	low	noticeable	rare	3 stores	one rater	Needs a future timestamp in storage, no real path shown.
+12	D1-s2-72	medium	low	noticeable	rare	size not measured	one rater	Needs odd or future-stamped stored times before anything goes wrong.
+12	D1-s2-73	high	low	noticeable	rare	8 flags load true	one rater	No real path shown that stores the text false.
+12	D1-s2-74	medium	low	noticeable	rare	size not measured	one rater	Needs a save to land while a load of the same store is suspended.
+12	D1-s2-75	low	low	none	rare	1 attempt; retry blocked one hour	one rater	Inner record retry delayed only after a failed save.
+12	D1-s2-77	medium	low	noticeable	some	4 of 4 stale reads accepted	one rater	Only when a price entity goes stale or is misstamped.
+12	D1-s2-78	medium	low	noticeable	some	3 of 3 invalid states; size not measured	one rater	Early cutoff disabled only when the defrost entity holds odd values.
+12	D1-s2-79	low	low	noticeable	rare	age off by one hour at DST changes	one rater	Twice yearly and corrects itself.
+12	D1-s3-04	medium	low	none	wide	1 job re-run	one rater	Extra thread solve at shutdown; no household effect shown.
+12	D1-s3-09	low	low	noticeable	rare	size not measured	one rater	Needs non-finite or huge input; no real Home Assistant path shown.
+12	D1-s3-71	medium	low	large	rare	send blocks past 2.5 s	one rater	Needs a stalled solver process; no real path shown.
+12	D1-s3-73	high	medium	large	some	owned-switch record lost after 1 read error	third reader	Owned switches may stay uncontrolled; needs a seldom read error.
+12	D1-s3-75	medium	low	noticeable	rare	size not measured	two raters, same	Needs non-finite or huge inputs, which real use hardly produces.
+12	D1-s3-76	medium	low	none	rare	2 of 2 exception kinds escape	one rater	Only changes how an already failed what-if call reports.
+12	D1-s3-78	medium	low	noticeable	rare	2 of 2 infinite states raise	one rater	An infinite night-mode state has no shown real path.
+12	D1-s3-79	low	low	none	some	16 extra log lines	one rater	Repeated error logging only, during actuator failures.
+12	D1-s3-80	low	low	noticeable	rare	notice stays after 3 recoveries	one rater	Needs a notice deletion to fail; no real path shown.
+12	D1-s3-84	low	low	none	rare	2 boolean samples kept	one rater	No real weather source shown sending booleans as radiation.
+12	D2-k1-1	low	low	none	some	0.087 K slab state	one rater	Learner-side slab estimate absorbs hot-water energy; well under 0.3 K.
+12	D2-k1-2	low	low	noticeable	some	0.455 K at 500 L/day	one rater	Wood coil overstates tank only under heavy draw on small wood tank.
+12	D2-k1-3	low	low	none	rare	0.12 K under floor at 2 kW; large only near 30 kW	one rater	Realistic draws barely cross the floor; large undershoot needs implausible draws.
+12	D2-k1-4	low	low	noticeable	rare	up to 78 C only at forced power	one rater	No solved plan came within 26 K of the ceiling.
+12	D2-k2-1	low	medium	noticeable	wide	COP down to 0.874; 56 of 288 cells	one rater	Cold-weather hot water heat priced below resistive; published heat price wrong.
+12	D2-k2-2	low	low	noticeable	some	size not measured	one rater	Needs a mistyped map cell; then the accepted COP misprices the plan, unmeasured.
+12	D2-k2-3	high	medium	noticeable	wide	heat at cap 0.60-0.72; room not measured	one rater	Learned cap under-heats in cold weather on throttled-valve plants.
+12	D2-k2-4	medium	medium	noticeable	wide	47 % space shortfall on two-leg steps	one rater	Water set-point control under-delivers heat whenever both legs share a step.
+12	D2-k2-5	low	medium	noticeable	wide	2-4 steps, 0.6-1.24 kWh priced but not commanded	one rater	Planned space heat silently never commanded; room effect unmeasured.
+12	D2-k2-6	low	medium	noticeable	wide	booked heat overstated 6.6-10.8% on two-leg steps	one rater	Plan overbooks heat whenever both legs run with derate set; household effect unmeasured.
+12	D2-k3-1	medium	medium	noticeable	wide	predicted cost under by mean 7.7-17%, synthetic approach	one rater	Shown cost and savings disagree with planned draw once a run approach is learned.
+12	D2-k3-2	medium	medium	noticeable	wide	stored heat undervalued 10-30%; cost size not measured	one rater	Horizon end can buy too little heat; household cost never measured.
+12	D2-k3-3	low	low	none	rare	objective jump 0.270; plan charge 0	one rater	No plan consequence demonstrated.
+12	D2-k3-4	low	low	noticeable	some	about 5.2 SEK per month	one rater	Valved single-zone monthly savings line miscounts buffer drawdown.
+12	D2-k3-5	medium	medium	noticeable	wide	-2.38 kWh_th, -1.36 SEK per day	one rater	Two zones without valve: reported baseline and savings understated every day.
+12	D2-k3-6	medium	low	none	wide	mean +0.63% booked cost	one rater	Booking error averages under one percent.
+12	D2-k3-7	low	medium	noticeable	wide	peak cost 2.5x (50 vs 20 SEK)	one rater	Today's recorded peak charged again in plan and projected peak cost.
+12	D2-k3-8	medium	medium	noticeable	wide	booked cost -0.3 to 4.5 times plan price	one rater	Solar installs see wrong realised cost and ledger on every surplus interval.
+12	D2-k3-9	low	low	noticeable	some	10 steps/week, 0.20 SEK/kWh; cost not measured	one rater	Only fee windows typed with off-grid minutes are mispriced.
+12	D2-k3-10	low	low	none	rare	95 of 200 fits outside interval, worst +17.3%	one rater	Learner fit bias needing a drifting sensor; household effect not shown.
+12	D2-k3-11	medium	low	none	wide	gains -0.55 kW, scale -9% (learner state)	one rater	Shown only as learner state; no household effect measured.
+12	D2-k3-12	low	low	none	wide	gains +0.142 to +0.436 kW, scale +6.84%	one rater	Learner's inner state biased by noise; no household effect shown.
+12	D2-k3-13	medium	low	none	some	0.74-1.52 kWh booked as draw	one rater	Learner's inner state; needs late dip and short cadence.
+12	D2-k3-14	high	medium	large	some	learned max 6.0 falls to 1.5-1.8 kW	one rater	Capacity badly understated, under particular ceiling-control conditions.
+12	D2-k3-15	low	low	noticeable	some	500 samples voided; effect not measured	one rater	Declared estimate ranks as measured heat and discards learned evidence once.
+12	D2-s1-02	high	medium	noticeable	wide	15 K over outlet limit in the model	third reader	Only the tank layout is off reference; plan assumes unreachable heat, household effect not measured.
+12	D2-s1-03	medium	low	noticeable	rare	5.0 K overshoot in one step	one rater	Needs wood tank, buffer and outlet offset together.
+12	D2-s1-04	low	low	noticeable	some	2.28 kWh in one step; comfort size not measured	one rater	Needs wood tank drawn down to inlet temperature, seldom.
+12	D2-s2-02	high	medium	noticeable	wide	37.9% false capacity shortfall	one rater	Healthy pump capped well below rating after hot-water runs; room effect unmeasured.
+12	D2-s2-03	high	medium	noticeable	wide	23.7 % COP error	two raters, same	Reference house gets flow temperature too low; cost effect not measured.
+12	D2-s2-04	high	medium	noticeable	wide	0.99 K rise above limit; cost not measured	two raters, same	Buffer plants plan unreachable temperatures at too good a COP.
+12	D2-s2-05	medium	medium	noticeable	wide	0.79 kW over headroom at derate 0.30	two raters, same	Plan exceeds its own electrical headroom on competing steps.
+12	D2-s3-03	medium	low	none	wide	size not measured	one rater	Only a learner's inner state shown; no plan or comfort change measured.
+12	D2-s3-04	medium	low	none	some	7 of 8 pairs	two raters, same	Learner inner state kept after a seldom sensor change.
+12	D2-s3-05	medium	medium	noticeable	wide	heat loss fitted 18.5 % low	one rater	Ordinary sensor noise biases the heat loss the plan relies on.
+12	D2-s3-06	low	medium	noticeable	wide	size not measured	one rater	Stored-heat value far off in half the scenarios; household cost unmeasured.
+12	D2-s3-81	medium	medium	noticeable	wide	23 % of true gain shape; UA +2 to +11 %	one rater	Gain profile loses hour shape and biases heat loss the plan uses.
+12	D2-s3-82	medium	medium	noticeable	wide	+20 % heat-loss scale at 0.1 C noise	one rater	Ordinary sensor noise biases the loss used for planning.
+12	D2-s3-83	medium	low	noticeable	some	COP 7% off, 49 samples to recover	one rater	Seldom sensor change; old charging offset fades by itself.
+12	D4-k1-1	low	low	none	wide	boxes overlap 0.7-4.6 px	one rater	Only text boxes overlap; drawn glyphs never touch.
+12	D4-k1-2	low	low	none	wide	0.7 px overlap	one rater	Looks only.
+12	D4-k1-3	low	low	none	wide	21 out-of-order Tab steps	one rater	Tab order is awkward, yet every element stays reachable.
+12	D4-k2-A1	medium	medium	noticeable	wide	4 of 11 money fields unscaled	one rater	Options pages refuse valid amounts in high-denomination currencies.
+12	D4-k2-A2	medium	low	noticeable	some	0 of 200 readings learned	one rater	Only after user enters an inverted range; frequency learning then silently dead.
+12	D4-k2-A3	low	low	none	wide	4 split groups	one rater	Wizard field order; looks only.
+12	D4-k2-A4	low	low	none	wide	1 split field group	one rater	Field ordering only.
+12	D4-k2-A5	low	low	none	wide	6 error codes without range	one rater	Error text states the conflict but no accepted value; wording only.
+12	D4-k2-A6	low	low	none	wide	1 unmarked required field	one rater	Form refuses blank and says so; setup friction only.
+12	D4-k2-B1	low	low	none	some	28 of 28 messages name no bound	one rater	Error message wording only.
+12	D4-k2-B2	low	low	none	wide	5 of 2680 help cells	one rater	Translated help omits two reference values; wording only.
+12	D4-k2-C1	medium	low	noticeable	some	3 plan kinds lose series	one rater	Needs the user to pick a wrong sensor; series silently vanish, seldom.
+12	D4-k2-C2	low	low	none	rare	3 malformed renders	one rater	Needs a wrongly typed currency in card YAML; garbled unit only.
+12	D4-k2-C3	low	low	none	wide	13 of 23 fields	one rater	Missing helper text in card editor is wording only
+12	D4-k2-C4	low	low	none	some	4 unfiltered selectors	two raters, same	Picker convenience only; defaults pre-filled.
+12	D4-k3-1	medium	low	none	wide	2 lanes below 3:1 contrast	two raters, same	Colour inconsistency and contrast; looks.
+12	D4-k3-2	medium	low	none	wide	contrast 2.63:1	one rater	Looks only: a toggle chip's contrast.
+12	D4-k3-3	low	low	none	wide	size not measured; 12 px vs 15.3 px	one rater	Looks only; some text does not follow the type scale.
+12	D4-k3-4	low	low	none	wide	3 selectors	one rater	Button font differs; looks only
+12	D4-s1-01	high	medium	noticeable	wide	149 marks below contrast, lowest 1.02:1	two raters, same	Shown information near invisible whenever theme and dark-mode switch disagree.
+12	D4-s1-02	high	medium	noticeable	wide	smallest caption 2.42 px	two raters, same	Process diagram is unreadable and unscrollable on every phone view.
+12	D4-s1-03	medium	low	none	wide	6 of 6 languages overlap	one rater	Layout overlap only, while panned.
+12	D4-s1-04	low	low	none	wide	4.22:1 contrast	one rater	Hover contrast slightly under limit; looks only
+12	D4-s2-01	high	medium	noticeable	wide	4 of 11 money options	two raters, same	Realistic values refused in large-number currencies; currency does not narrow reach.
+12	D4-s2-02	medium	low	none	some	3 of 3 empty previews	one rater	Missing message only; nothing is changed.
+12	D4-s2-03	medium	low	none	some	3 of 4 values refused	one rater	Only the quoted limit in an error text is slightly wrong.
+12	D4-s2-04	medium	low	none	some	5 of 97 error entries	one rater	Wording of validation errors only.
+12	D4-s2-05	low	low	none	wide	2 groups, 4 controls	one rater	Options page layout only
+12	D4-s2-06	medium	low	none	wide	8 text surfaces	one rater	Wrong currency wording only.
+12	D4-s2-07	low	low	noticeable	rare	4 of 4 values	one rater	Only on invalid input; card refuses visibly and user can fix.
+12	D4-s3-03	medium	low	none	wide	track opacity 0 in dark mode	two raters, same	Looks only.
+12	D4-s3-04	low	low	none	wide	7 fixed font sizes	one rater	Looks only.
+12	D8-k1-1	medium	low	none	rare	2 of 25 cells, one cycle	one rater	One traceback on first cycle; publishes correctly from the next.
+12	D8-k1-2	low	medium	noticeable	wide	24 wrong readings	one rater	Schedule omits hot-water power, showing 0 kW while the pump runs.
+12	D8-k1-3	medium	low	none	wide	172 wrong reason readings	one rater	Only the reason wording is wrong in steady wind.
+12	D8-k1-4	low	low	none	wide	27 readings	one rater	Reserved word shows as unknown before an action exists; little lost
+12	D8-k2-1	low	low	none	some	1 duplicate name per language	one rater	Sensor and switch share a display name; cosmetic confusion
+12	D8-k2-2	low	low	noticeable	some	84 duplicate names	one rater	Second pump's entities look identical; visible and fixed by renaming.
+12	D8-k3-2	low	low	none	wide	1 button	one rater	Unusable button shown enabled; clutter only
+12	D8-s1-02	high	low	noticeable	some	2 blocked cases at 0.0 kW	one rater	Climate shows heating while blocked; only during blocks.
+12	D8-s1-03	medium	low	noticeable	rare	1 case	one rater	Wrong hot-water status only before the first plan.
+12	D8-s1-05	low	low	none	some	1 case	one rater	Display differs only before a first plan exists.
+12	D8-s1-06	low	low	none	wide	7 of 7 set-ups	one rater	Irrelevant set-point displayed; unlikely to cause a wrong choice.
+12	D8-s2-01	medium	low	none	wide	group split in 5 of 6 languages	one rater	Only entity sorting and looks in the dashboard.
+12	D9-k1-1	medium	medium	noticeable	wide	4-5x solver CPU, over B1 budget	one rater	Solve over D9 budget every cycle on ordinary priced-switch installs.
+12	D9-k3-1	medium	low	noticeable	wide	8 KiB/cycle leak passes, about 431 MiB/year	two raters, same	exception: test gap, one level below the medium leak shown to get through.
+12	D9-k3-2	low	low	none	rare	loop_calls covers 33.6 %	one rater	exception: gate work counter blind to other modules; no live fault
+12	D9-k3-4	low	low	none	rare	warm evals up to 1.17x unjudged	one rater	exception: gate gap; no household fault shown getting through.
+12	D9-k3-5	medium	low	none	rare	2 KiB per solve injected leak unseen	one rater	exception: gate blind spot, no live fault shown.
+12	D9-s1-01	high	medium	noticeable	wide	637.58 times reference solve	one rater	Solve exceeds its processor budget with a hot-water tank, a common set-up.
+12	D9-s1-02	low	low	none	wide	1.40 processor time; over half of DHW plan	one rater	No budget breach or household effect shown.
+12	D9-s2-01	low	low	none	wide	81,409 bytes per cycle	one rater	Payload duplication; no household effect shown.
+12	D9-s2-02	medium	low	none	some	about 275 bytes per distinct error	one rater	Unbounded set, but memory growth is negligible.
+12	D9-s2-03	low	low	none	rare	200 latches after 200 unloads	one rater	Inner log state left in memory; household sees nothing.
+12	D9-s3-02	medium	low	none	rare	34 of 54 scenarios uncounted	one rater	exception: test or tool gap showing no live fault.
+12	D9-s3-03	medium	low	none	rare	0 of 2 doubled steps noticed	one rater	exception: test gap; slow hot-water step slips through, one level below its fault.
+12	D9-s3-04	medium	low	none	rare	doubled history passes	one rater	exception: test gap with no fault shown to get through.
+12	D9-s3-05	medium	low	none	rare	doubled leak passes in 5 scenarios	one rater	exception: loose test threshold, no live leak shown.
+12	D9-s3-06	medium	low	none	rare	0 counted of 5,300 added calls	one rater	exception: tool gap in the cycle check; no live fault shown
+12	D9-s3-07	medium	low	none	rare	2 of 5 scenarios differ	one rater	exception: check tool measures a different house; no live fault.
+12	D9-s3-08	medium	low	none	some	size not measured	one rater	exception: check passes with all pauses removed; test or tool gap, no live fault shown.
+12	D10-k1-1	low	low	none	some	2 log-and-raise blocks	two raters, same	Duplicate log line only.
+12	D10-k1-3	low	low	none	wide	3 buckets, 0 left after unload	one rater	Placement of runtime state only; no leak.
+12	D10-k1-4	medium	low	none	wide	about 129 KiB per reload	one rater	Memory leak per reload, too small for the household to notice.
+12	D10-k1-5	low	low	noticeable	rare	2 of 2 seams save duplicate	two raters, same	Needs a user to reconfigure one entry onto another's plant.
+12	D10-k1-6	medium	low	large	rare	3 of 3 unreadable entities accepted	two raters, same	Needs a wrong pick; failed setup tells the household, who can redo it.
+12	D10-k1-7	low	low	none	some	1 extra log line per retry	one rater	Only duplicate or excess log lines during outages.
+12	D10-k1-8	low	low	none	wide	3 required keys in options	one rater	exception: structure finding with no live fault.
+12	D10-k2-2	medium	low	noticeable	some	1 repair never deleted	one rater	Stale repair only after a switch is lost.
+12	D10-k2-3	low	low	none	some	1 key	one rater	Repair wording says nothing is required; no household effect
+12	D10-k2-4	low	low	none	some	6 of 24 cells hold Infinity	one rater	Download still produced; only strict parsers refuse it, with debug collection on.
+12	D10-k2-5	low	low	none	wide	1 sensor	one rater	Missing device class on a spread sensor; presentation only.
+12	D10-k2-6	low	low	none	wide	5 untranslated states	one rater	Sensor states shown as raw keys; wording only.
+12	D10-k2-7	low	low	none	wide	3 buttons uncategorised	one rater	Entity category only; placement on the device page, nothing in the house changes.
+12	D10-k2-8	low	low	none	wide	4 icons frozen	one rater	Looks only.
+12	D10-k2-9	low	low	none	some	3 of 91 entities	one rater	Missing documentation entries for hybrid-source entities
+12	D10-k3-1	low	low	none	rare	16 parameters typed Any	one rater	Type annotations only; no live fault.
+12	D10-k3-2	low	low	none	rare	2 of 3 requirements untyped	one rater	Quality-scale comment names one of two untyped packages; no household effect
+12	D10-s1-01	low	low	none	some	1 option	one rater	User-set polling interval is a quality-scale matter only.
+12	D10-s1-04	low	low	none	rare	1 object, 1 unread key	one rater	exception: storage structure, no live fault.
+12	D10-s1-07	low	low	none	wide	1 entity id	one rater	Naming convention only.
+12	D10-s2-01	low	low	none	wide	41 raise sites	one rater	Quality-scale form only; translated message still shown.
+12	D10-s2-02	medium	low	noticeable	some	8 of 8 notices removed	one rater	Needs a second entry and a raised notice; the lost warning is seldom.
+12	D10-s3-01	low	low	none	wide	2 libraries untyped	one rater	Typing status only.
+12	D10-s3-02	low	low	none	rare	11 untyped arguments	one rater	exception: structure and check gap showing no live fault.
+12	D12-k1-1	low	medium	noticeable	wide	10 phantom rows over 7 cells	one rater	One-zone homes are advised to fit sensors for features they lack.
+12	D12-k2-2	low	low	none	wide	3 displace claims	one rater	Stray attribute and payload claim a command; dedicated sensors already unavailable.
+12	D12-k2-3	medium	medium	noticeable	wide	savings 33.15 against 32.27	third reader	Only the valve is off reference; plan and shown savings count a valve nobody moves, every cycle.
+12	D12-k3-1	medium	low	noticeable	some	+4 kW absorbed; house effect unmeasured	one rater	Needs counter meters, no tank probe and a short unseen charge.
+12	D12-k3-2	medium	medium	noticeable	wide	0.16-0.84 kWh understated per day	two raters, same	Switch-only plants run full steps the plan priced below minimum power.
+12	D12-k3-3	low	low	none	some	3 attributes wrongly filled	one rater	Stray attributes for an absent heat-curve surface; sensors correctly unavailable.
+12	D12-s1-03	medium	low	noticeable	some	4 of 14 units	one rater	Only uncommon statistic units are affected.
+12	D12-s3-03	medium	medium	noticeable	wide	8 of 8 steps without heat	two raters, same	Quiet schedule blacks out heating on an on/off pump.
+12	D12-s3-04	medium	medium	noticeable	wide	2 of 4 minimum powers	one rater	Hot-water charge placement gives up on high-minimum pumps.
+12	D12-s3-05	low	low	noticeable	some	size not measured	one rater	On/off pump accepts frequency control and gets a frequency write; contradictory, seldom set-up
+12	D16-k1-1	high	medium	large	some	pump stays off after stale plan	one rater	Outage or update failure after an idle step leaves the pump off until a cycle succeeds.
+12	D16-k1-2	medium	low	noticeable	some	44 of 96 indices; room effect not measured	one rater	Heating leg dropped by float noise; next step corrects it.
+12	D16-k1-3	medium	low	noticeable	some	+2 or -3 K offset held	one rater	Heat-curve control with a stale plan, which is seldom.
+12	D16-k2-1	medium	high	large	wide	3.81 kW against 2.5 kW booked (+52%)	third reader	Set-point control cannot deliver partial levels, so the pump systematically departs from the plan.
+12	D16-k2-2	medium	medium	noticeable	wide	5 starts against 1 in one run	one rater	Extra compressor starts under supply control; below the large start rate.
+12	D16-k2-3	medium	low	noticeable	rare	0 kWh against 0.5 kWh booked	third reader	Seldom case of a warm tank at a booked step; next solves correct it, tank still 45 C.
+12	D16-k2-4	medium	low	noticeable	rare	stale 45 min instead of 15	one rater	Needs a failed write; displace arrives at next cycle, self-correcting.
+12	D16-k2-5	low	low	noticeable	rare	15 min stale; room effect size not measured	one rater	Failed write is seldom and corrects by the next step.
+12	D16-k2-6	low	low	noticeable	rare	11 minutes of stale frequency	one rater	Frequency control plus a re-solve just after the boundary; corrects at next step.
+12	D16-k2-7	low	low	none	some	2 late writes, under 60 s	one rater	Stale displace corrected by next tick within a minute
+12	D16-k2-8	medium	medium	noticeable	wide	+6.3% mean power over plan, 15 of 16 steps	one rater	Frequency control persistently draws more than planned.
+12	D16-k2-9	medium	low	noticeable	some	600 s hot water not asked	one rater	Booked short charge skipped in one step; later plans recover it.
+12	D16-k2-10	low	low	none	some	up to 60 s	one rater	Set-points lag mode by one pass, then hold; negligible energy
+12	D16-k2-11	medium	low	noticeable	some	325 s tank asked in idle step	one rater	Brief unplanned tank charge after a re-solve just after partial.
+12	D16-k3-1	high	medium	large	some	plan 10 h stale, writes held	two raters, same	Price outage or read failure is seldom; pump stays on old command.
+12	D16-k3-2	high	medium	large	some	3 of 3 entities left off baseline	one rater	Unavailable at release: pump supply stays off, seldom moment.
+12	D16-k3-3	medium	low	large	rare	0 writes over 48 publishes	one rater	Needs refused writes first; household is told and can release the latch.
+12	D16-k3-4	medium	low	noticeable	some	displace left at +3	one rater	Only when a plan goes stale, which is seldom.
+12	D16-k3-5	low	low	none	some	2 turn_off calls instead of 1	two raters, same	Redundant turn_off to a switch already off.
+12	D16-s1-02	medium	low	noticeable	some	1 change skipped, 2 repeated writes; size not measured	third reader	Skips changes around one entity step only; seldom matters and a later change corrects it.
+12	D16-s1-03	low	low	noticeable	some	up to 4 Hz outside range	one rater	Only frequency entities without limits, at range edges after rounding.
+12	D16-s1-04	low	low	noticeable	rare	size not measured	one rater	Wrong note only when a fault hold blocks the send.
+12	D16-s1-05	medium	low	none	rare	5 states unrecorded	two raters, same	exception: coverage tool gap with no live fault shown.
+12	D16-s2-01	high	low	noticeable	rare	5 outputs with old step value	one rater	Only when post-solve work crosses a quarter boundary; corrects within minutes.
+12	D16-s3-03	medium	medium	large	some	2 of 2 pumps	two raters, same	Removing a held pump entity from settings is seldom; pump stays put.
+12	D16-s3-04	low	low	noticeable	rare	1 second restore	one rater	Needs a control move to an unreadable entity and then a restart.
+12	D16-s3-05	high	low	noticeable	some	6 of 6 releases; effect size not measured	one rater	Silent mode left on, only when released inside a silent window.
+12	D17-k1-A1	medium	medium	noticeable	wide	curve delta 0.00 K; cost not measured	one rater	Reference house: priced lift uses default heat loss, not the configured one.
+12	D17-k1-A2	low	low	none	some	size not measured	one rater	Document promises a return; user closes the dialog instead.
+12	D17-k1-B1	medium	medium	noticeable	wide	size not measured	one rater	Saving a time frame leaves hot water planning off, contrary to help text, at each use.
+12	D17-k1-B2	low	low	noticeable	some	0 of 3 booster runs booked	one rater	Short booster runs between cycles go uncounted.
+12	D17-k1-B3	low	low	noticeable	rare	1 dropped choice	one rater	User lands on the menu instead of closing; visible and easily undone.
+12	D17-k1-B4	medium	medium	large	some	room 3 K under plan, hot-water only 173 min	one rater	Capped lease bypassed on mode-select control; common set-up, but the stretch ends itself within a day.
+12	D17-k1-C1	high	medium	large	some	3.67 K too warm	third reader	Heats the empty house well above the away setting, but needs away with Economy or an open window.
+12	D17-k1-C2	medium	medium	noticeable	wide	1.68 kWh per 24 h while away	one rater	Each away use heats hot water nobody draws.
+12	D17-k1-C3	medium	medium	large	some	1.46 K short at return	one rater	Away return arrives cold; house recovers within a day.
+12	D17-k1-D1	medium	medium	noticeable	wide	8 of 8 texts refused or misplanned	one rater	Documented two-rule fee text is refused, or plans with no fee.
+12	D17-k1-D2	medium	medium	noticeable	wide	6 of 6 edits lost	one rater	With a grid product selected, edits never stick.
+12	D17-k1-D3	low	medium	noticeable	wide	32 of 192 steps	one rater	Plan blames a fuse the user lacks, inviting a wrong choice
+12	D17-k1-E1	medium	medium	noticeable	wide	19 question-direction cases tested; size not measured	one rater	Changed quick-setup answers silently not saved.
+12	D17-k1-E2	medium	low	noticeable	some	room-source keys and combi flag lost	one rater	Reset is seldom; drops wiring it promised to keep.
+12	D17-k1-E3	medium	low	noticeable	some	coefficient 0.9 vs 0.08 kW/K	one rater	Reset is seldom and needs a room-side heat source.
+12	D17-k1-E4	low	medium	noticeable	wide	size not measured	one rater	Saving zone loss values does not enable two-zone as the help promises.
+12	D17-k2-1	low	low	noticeable	rare	28 night steps at 600 W/m2; room effect not measured	one rater	Solar sensor plus missing forecast; clears once forecast returns.
+12	D17-k2-2	medium	medium	noticeable	wide	2 to 3 kept values overwritten	one rater	Documented Continue setup route silently replaces kept values with defaults.
+12	D17-k2-3	low	medium	noticeable	wide	5 fields never pre-filled	one rater	Documented pre-fill does not happen on the setup page.
+12	D17-k2-4	low	medium	noticeable	wide	3 slots missing from review	one rater	Setup review omits assigned sensors it promises to show.
+12	D17-k2-5	low	low	noticeable	some	up to 0.62 K over max, 0.18 K default	one rater	Overshoot in negative-price hours, ends by itself within the day.
+12	D17-k2-6	low	medium	noticeable	wide	0.5-0.8 K mean evening sag, up to 1.08 K	one rater	Every day the evening room sits below the chosen comfort temperature.
+12	D17-k2-7	high	medium	noticeable	wide	0.5 K below the 15 C floor at night	one rater	Economy with low configured minimum plans 14.5 C every night.
+12	D17-k3-1	low	low	noticeable	some	size not measured	one rater	Pins ignored only in comfort or boost, yet reported active.
+12	D17-k3-2	medium	low	noticeable	rare	3 of 3 cases wrong	two raters, same	Two-tank with wood and a seldom toggle.
+12	D17-k3-3	high	medium	noticeable	wide	floor 14.5 C, 0.5 K low	one rater	Economy nights go below the documented floor at minimums near 15 C.
+12	D17-k3-4	low	low	noticeable	some	93 of 96 steps on prior	one rater	Needs a price sensor publishing under four hours; plan shown optimal meanwhile.
+12	D17-k3-5	low	low	noticeable	some	whole call refused	one rater	Tankless installs passing hot-water fields are refused, but told and can resend.
+12	D17-k3-6	low	low	noticeable	some	armed experiment and 30-day gap lost	one rater	Needs a button press followed by a restart before the night.
+12	D17-k3-7	high	medium	noticeable	wide	0 of 8 overrides counted	one rater	Enabled comfort learning never sees thermostat overrides.
+12	D17-k3-8	medium	medium	noticeable	wide	pump keeps heating whole block	one rater	Block Space Heating does nothing on mode-select duty control, at each use.
+12	D17-k3-9	medium	low	noticeable	rare	8 notifications in 8 solves	one rater	Needs override with safety release; repeated notifications, user can cancel.
+12	D17-k3-10	low	low	noticeable	some	note missing, size not measured	one rater	Wood houses lacking price sensors get a monthly receipt without saving or reason.
+12	D17-k3-11	low	low	noticeable	rare	1 notification not sent	one rater	Needs a future-stamped input; then that stale episode goes unannounced.
+12	D17-s1-01	high	medium	noticeable	wide	4 of 4 edited fields overwritten	one rater	Each re-save silently restores catalogue fees over the user's edits.
+12	D17-s1-02	medium	low	none	some	0 samples over five intervals	one rater	Only learner samples pause; learner inner state.
+12	D17-s1-03	low	low	noticeable	some	4 of 8 fields	one rater	Two-zone stays off when only these fields saved, contrary to text
+12	D17-s1-04	medium	medium	noticeable	wide	3 of 3 answers lost	one rater	Quick setup does not keep the tank answers given.
+12	D17-s1-05	medium	medium	noticeable	wide	15 of 16 fields	one rater	Clearing an optional field does not work in ordinary options use.
+12	D17-s1-06	high	low	none	rare	197 of 407 fields omitted	one rater	exception: audit tool gap, no live fault shown.
+12	D17-s2-01	high	medium	noticeable	wide	4 of 4 submissions misjudged	two raters, same	First-setup currency check refuses right entities and accepts wrong ones.
+12	D17-s2-02	high	low	noticeable	some	2 of 2 set-ups stay off	one rater	Prefill window fails to enable hot water, only after quick setup disabled it.
+12	D17-s3-01	high	low	noticeable	some	3 of 3 answers dropped	one rater	Settings reset is seldom and needs a special tank layout.
+12	D17-s3-02	high	low	noticeable	some	3 of 3 services accept overlap	two raters, same	Validation missed only when windows and quiet hours are set separately.
+12	D17-s3-03	medium	low	noticeable	rare	3 of 3 combined calls	one rater	Seldom combined configuration call on wood set-up gets wrong outcome.
+12	D17-s3-05	medium	low	noticeable	some	5 steps reported pinned	one rater	Manual hot-water slots on tankless house falsely shown as pinned.
+13	D0-s1-01	low	medium	noticeable	wide	1.25 SEK of 39.3 (3%); mean 0.28 SEK	one rater	Hot-water plan costs more than an equal-comfort alternative.
+13	D0-s1-02	low	low	none	wide	under 0.01 SEK/day realised	one rater	Plan score gap only; not shown to be money.
+13	D0-s1-71	medium	low	none	wide	0.71% at most, 1.07 SEK per day	two raters, same	Cost gap stays under 1%.
+13	D0-s1-72	low	medium	noticeable	wide	up to 1.96 SEK/day, 4.44 %	one rater	Cheaper run masks dropped, so households pay a few percent more
+13	D0-s1-73	low	low	noticeable	some	size not measured	one rater	Seed scores distorted under manual pins; effect on the shipped plan unmeasured.
+13	D0-s1-74	medium	low	none	wide	up to 1.99 % a day, mean about 0.4 %	one rater	Typical season cost difference stays under one percent.
+13	D0-s2-01	low	low	none	wide	1.02 SEK per plan, not realised closed-loop	one rater	Closed-loop replanning does not realise the loss.
+13	D0-s2-71	low	low	noticeable	some	up to 5.26 % cost, one day	one rater	Missed valve holds on valve-storage installs; uncommon layout, worst-case day figures.
+13	D0-s2-72	low	low	none	some	0.56 % open-loop	one rater	Cost loss below one percent.
+13	D0-s3-01	low	low	noticeable	some	2.9% of hot-water bill	one rater	Extra charging cost, mostly removed by half-hourly re-planning.
+13	D0-s3-71	low	low	noticeable	some	13.5 kWh, 1.62 SEK open-loop	one rater	Negative refill price withholds heat; replanning recovers it, 24 h loss zero
+13	D0-s3-72	low	medium	noticeable	wide	0.22-3.44 SEK	one rater	Reported savings disagree with optimizer valuation on valve storage plants
+13	D1-s1-01	low	low	noticeable	rare	one cycle late; 2 cells	one rater	Mode change must land during the experiment step; next cycle corrects.
+13	D1-s1-02	low	low	noticeable	rare	1 solve inside setup	one rater	Only first setup with savings on; error also needs an unavailable sensor
+13	D1-s1-03	low	low	noticeable	rare	1 collection lacks tests	one rater	Reload must follow a debug collection within moments.
+13	D1-s1-72	low	low	noticeable	rare	2 race failures	one rater	Needs history mutation during the off-loop report.
+13	D1-s1-73	low	low	noticeable	rare	4 unguarded seams	one rater	Race with mode off or release during a solve; next cycle corrects.
+13	D1-s1-74	low	low	none	rare	8 functions omitted	one rater	exception: audit enumerator tool, no live fault.
+13	D1-s1-75	low	low	none	rare	1 coordinator retained	one rater	Memory held after failed setup; no household effect.
+13	D1-s1-78	low	low	none	rare	1 tick after unload	one rater	Unload must land mid-sample; no household effect shown.
+13	D1-s2-01	medium	medium	large	some	38.4 kWh short over 12 h	two raters, same	No outdoor sensor and empty forecast reply; plans far too little heat.
+13	D1-s2-02	low	low	noticeable	some	0.7 kWh lost per event	one rater	Meter unavailable exactly at closing read drops the interval's energy.
+13	D1-s2-03	low	low	noticeable	rare	size not measured	one rater	Entity loss is seldom and flagged as input problem, so one step to rare.
+13	D1-s2-71	low	high	harm	rare	10 of 16 savers overwrite	third reader	Persisted state lost for good, but needs a save while the startup load is held in flight.
+13	D1-s2-72	low	low	noticeable	rare	size not measured	one rater	Needs overlapping loads of one key; no household path shown.
+13	D1-s2-74	low	low	noticeable	rare	3 helpers read 0.0, clock 2 h back	one rater	Stale shows as fresh, only after an unusual backward clock step.
+13	D1-s3-01	medium	low	noticeable	rare	17.01 K outdoor input error	one rater	Temperature-less reply is seldom and the next good reply corrects it.
+13	D1-s3-02	low	low	none	some	12 warnings in 6 cycles	one rater	Repeated log lines only, while a fault holds.
+13	D1-s3-03	low	low	noticeable	some	2 of 2 states	one rater	Repair notice reports fixed though no write delivered; needs unavailable set-point entity
+13	D1-s3-71	low	low	none	rare	7 payload shapes raise	two raters, same	Malformed replies not shown to occur; broad except catches them.
+13	D1-s3-72	low	low	noticeable	rare	3 of 4 bodies	one rater	Needs a malformed 200 reply from Tibber; wrong setup error.
+13	D1-s3-73	low	low	none	rare	2 of 3 payloads non-finite	one rater	Internal refused-value field holds inf only on absurd assistant numbers; no household effect shown.
+13	D1-s3-74	low	low	noticeable	rare	2 of 3 fixtures fail	one rater	Needs a corrupted store, and only then diagnostics export fails.
+13	D1-s3-75	medium	low	noticeable	rare	size not measured	one rater	No real path to a 1e308 W forecast shown.
+13	D1-s3-76	low	low	none	rare	1 boolean payload accepted	one rater	Only a corrupted store reaches learner inner state.
+13	D1-s3-77	low	low	noticeable	rare	size not measured	one rater	Needs absurd values like 10**400; no real Home Assistant path shown.
+13	D1-s3-78	low	low	noticeable	rare	1 silent failure; size not measured	one rater	ECL110 control is uncommon and setup subscription failure is seldom.
+13	D1-s3-79	medium	low	noticeable	some	2 cycles with no warning	two raters, same	Solar fetch arm fails silently; needs solar set-up and a persistent fetch error.
+13	D1-s3-80	low	low	none	rare	3 lifecycle checks	one rater	Needs worker kill or load failure; no household effect shown.
+13	D1-s3-82	low	low	noticeable	rare	1 stale answer	one rater	Needs a failed simulation followed by a rate-limited call.
+13	D1-s3-83	low	low	noticeable	rare	1 KeyError; size not measured	one rater	No path shown to a record lacking its time.
+13	D1-s3-85	low	low	noticeable	some	size not measured	one rater	Discarded pass leaves state used for reported shortfall; household effect unshown.
+13	D1-s3-86	low	low	noticeable	rare	7 inputs raise	one rater	Needs huge integers or infinite hours; no real path shown.
+13	D1-s3-87	low	low	none	rare	4 corrupt payloads	one rater	Learner state and log wrong only with corrupt store data
+13	D1-s3-88	low	low	noticeable	rare	size not measured	one rater	Needs the solver failing and objective raising together; no real trigger shown.
+13	D2-s1-01	low	low	none	wide	at most 2.8e-13 K	one rater	Last-bit float differences only.
+13	D2-s1-71	medium	low	noticeable	some	5.0 kW misrouted in model	one rater	Capped second source with cold tank; household effect unmeasured.
+13	D2-s1-72	medium	medium	noticeable	wide	2.8 K buffer gap, 0.81 kWh per day	one rater	Combi plan with charge-below diverges from simulation; household effect unmeasured.
+13	D2-s1-73	low	low	none	some	slab state off about 0.0065 K	one rater	Learner's inner state misses one cycle's correction; negligible.
+13	D2-s1-76	low	low	noticeable	some	0.83 K model tank; household size not measured	one rater	Joined wood and buffer tanks under draw only; uncommon set-up.
+13	D2-s2-01	medium	medium	noticeable	wide	electricity priced 4.0-10.5 % low on humid days	one rater	Normal humid frost weather prices COP too high.
+13	D2-s2-71	low	low	noticeable	rare	COP 1.26x Carnot; cost not measured	one rater	Needs a user COP map with knots near Carnot or extreme edges.
+13	D2-s2-72	low	low	noticeable	rare	2 non-finite results	one rater	Needs NaN or infinite temperature inputs; no real path shown.
+13	D2-s2-73	low	low	large	rare	2 non-finite COP outputs	one rater	Would stop planning until restart, but no real source of NaN power shown.
+13	D2-s2-74	medium	medium	noticeable	wide	rise ceiling 1.61x too high	one rater	External heat detector misses real heat source it exists to catch.
+13	D2-s2-75	medium	low	none	some	0.35 kW conversion error	two raters, same	Only feeds the heat-loss learner; no household effect shown.
+13	D2-s2-77	low	low	noticeable	some	3.6 kW spurious cap	one rater	Needs frequency sensor reading idle hertz while capacity limit is on.
+13	D2-s2-78	low	low	noticeable	rare	bias -15 K, COP 1.114 to 1.138	one rater	Needs a faulty sub-freezing supply reading.
+13	D2-s3-01	medium	high	large	wide	9.3 to 87.3% more cost	third reader	Ordinary euro-sized prices give much costlier plans on 16 of 16 days; currency is not uncommon.
+13	D2-s3-71	low	low	none	some	4 quarter-hour steps dropped	one rater	Only the final published hour is lost, with duplicate price attributes.
+13	D2-s3-72	low	low	noticeable	some	sigma -0.83 per kWh	one rater	Only negative prices with risk premium; premium turns into discount, effect unmeasured.
+13	D2-s3-74	low	low	noticeable	some	slope 0.0 versus 20	one rater	Solver smoothing lost only at tied peak runners-up; household effect unmeasured.
+13	D2-s3-76	low	medium	noticeable	wide	0.47 K, 2.39 currency	one rater	Predicted savings and end state wrong on space-only installs under Approach
+13	D2-s3-77	low	low	noticeable	rare	0.25 booked vs 0.10 SEK	one rater	Needs missing spot plus co-varying fee and solar surplus.
+13	D2-s3-78	low	medium	large	some	price read 100x high	one rater	Cent-sign units plan on 100x prices; a warning tells the household, who can fix it.
+13	D2-s4-01	high	medium	noticeable	wide	COP scale to 1.6 or 0.5; household size not measured	one rater	Constant meter gain drives learned COP to clamp, distorting plans.
+13	D2-s4-02	medium	medium	noticeable	wide	3.36x true standby rate (mean)	one rater	Coarse probes are common; published rate and planned tank loss are wrong.
+13	D2-s4-04	medium	low	noticeable	some	learned top 0.24 of true; house effect not measured	one rater	Needs a mis-set minimum and load-held experiment intervals.
+13	D2-s4-71	low	low	noticeable	some	UA error 17.2 %	one rater	Biased fit admitted only after identification without metered heat; household effect unmeasured.
+13	D2-s4-73	low	low	none	some	aperture -43 to -48 %	one rater	Only a learned aperture shown wrong; no household temperature or cost effect measured.
+13	D2-s4-74	medium	low	noticeable	some	size not measured	one rater	Swapped sensors, a seldom event, leave stale learned state.
+13	D2-s4-75	low	low	none	some	deferred samples replayed: 0	one rater	Loses a few learner samples on combi layouts; learner inner state.
+13	D2-s4-79	medium	low	none	some	blocked 276+ samples, up to 336	one rater	Only a learner's internal state is stalled; no household effect shown.
+13	D4-s1-01	low	low	none	some	80 of 186 rows cut	one rater	Truncated labels in some languages on the Setup page; looks only.
+13	D4-s1-02	medium	low	none	wide	1115 texts	one rater	Number and clock formatting only.
+13	D4-s1-04	low	low	none	wide	5 lower-cased nouns	one rater	Wording only.
+13	D4-s1-71	medium	low	none	wide	up to 766 px overflow	one rater	Layout clipping of explanation text.
+13	D4-s1-72	low	low	none	wide	4 controls at 21 to 22 px	one rater	Small hit targets; looks and comfort of use only.
+13	D4-s1-73	low	low	none	wide	up to 187.9 px overflow, 17 cells	one rater	Layout: phone tables scroll the whole dialog without a cue.
+13	D4-s1-74	low	low	none	wide	up to 100 px overflow	one rater	Layout: dialog scrolls sideways on phones; controls still work.
+13	D4-s1-75	low	low	none	wide	contrast 2.74:1 worst, 8 traces	one rater	Looks only: dashed chart lines slightly under the contrast floor.
+13	D4-s2-02	low	medium	noticeable	wide	6 of 6 pairs inert	one rater	Features appear switched on yet do nothing, with no warning.
+13	D4-s2-03	medium	medium	noticeable	wide	11 of 36 cases; 48 switches daily	two raters, same	Default blueprint thresholds cycle the charger all day.
+13	D4-s2-04	medium	medium	noticeable	wide	5 of 7 days not switching both ways	third reader	Shipped blueprint defaults fail on most days; house can stay in Economy, room loss not measured.
+13	D4-s2-05	medium	medium	noticeable	wide	prices cut to a quarter	one rater	Rate typed as multiplier accepted without notice; shown prices badly wrong.
+13	D4-s2-06	low	medium	noticeable	wide	4 messages for one plan	one rater	Manual-plan users get false heating claims and repeats after every reload.
+13	D4-s2-07	low	low	none	some	20 of 55 cells in English	one rater	Untranslated wording only.
+13	D4-s2-08	low	low	none	some	6 of 6 languages	one rater	Error text names a missing page; wording only.
+13	D4-s2-09	low	low	none	wide	8 pages mix Sie and du	one rater	Wording only.
+13	D4-s2-73	low	low	none	rare	1 failure case shows '-'	one rater	Only error wording, on a seldom oversize-brief failure.
+13	D4-s2-74	low	low	noticeable	some	size not measured	one rater	Following the blueprint text on a second entry may read the first entry's sensors.
+13	D4-s2-75	low	low	none	wide	8 select fields untranslated	one rater	Wording only: raw tokens in service dropdowns.
+13	D4-s2-76	low	low	none	wide	12 fields	one rater	Option section headings mislabel fields; wording and layout.
+13	D4-s3-01	medium	medium	noticeable	wide	tooltip price up to 42.9% off	two raters, same	Hovered euro prices are wrong and merge distinct values.
+13	D4-s3-03	low	low	none	wide	72-96 px legend gap	one rater	Looks only.
+13	D4-s3-04	low	low	none	wide	7.2 px misalignment	one rater	Bar alignment; looks only.
+13	D4-s3-06	low	low	none	wide	20 of 96 amounts wrap	one rater	Looks only: unit wraps to the next line.
+13	D4-s3-07	low	low	none	wide	21.7 px text at 1280	one rater	Looks only: chart text scales too large.
+13	D4-s3-08	low	low	none	wide	4 of 4 style properties	one rater	Looks only.
+13	D4-s3-09	low	low	none	wide	2 percent styles	one rater	Typography only.
+13	D4-s3-10	low	low	none	rare	2 of 10 states empty	two raters, same	exception: test tool gap with no live fault shown.
+13	D4-s3-71	medium	low	none	some	contrast 2.39:1	one rater	Legibility only, and only under theme and darkMode mismatch.
+13	D4-s3-72	medium	low	none	some	11 contrast failures, min 1.06:1	one rater	Contrast and looks, in theme-mismatch or unthemed arms.
+13	D4-s3-73	low	low	none	wide	130 text nodes, min 9 px	one rater	Small chart text on some screen widths; looks only.
+13	D4-s3-75	low	low	none	some	4 style properties	one rater	Banner styling differs; looks only
+13	D8-s1-01	medium	medium	noticeable	wide	576 publications, up to 120 h old	one rater	Expired plans and savings shown as current in Off, Boost, Comfort.
+13	D8-s1-02	medium	low	noticeable	some	216 publications	one rater	Shows heating while pump mode blocks it; only in those modes.
+13	D8-s1-03	medium	medium	noticeable	wide	16 cells show none	one rater	Wood advisor never advises outside two-tank layout.
+13	D8-s1-04	low	low	noticeable	some	24 cycles; size not measured	one rater	Invented modelled COP only without outdoor thermometer or forecast.
+13	D8-s1-73	low	low	noticeable	rare	39.38 vs 0.88 SEK/month	one rater	Needs peak tariff enabled with zero price.
+13	D8-s1-74	low	low	none	some	one sensor text	one rater	Wording only: "0 heating periods" where siblings say none planned.
+13	D8-s1-75	low	low	none	some	46 of 47 steps mislabelled	one rater	Reason wording only, on flat prices.
+13	D8-s2-01	low	low	none	wide	25 of 35 cells	one rater	Mistranslated limit labels; wording only.
+13	D8-s2-72	low	low	none	rare	6 of 6 splits missed	one rater	exception: scoring tool defect, no live fault.
+13	D8-s3-01	medium	medium	noticeable	wide	3 sensors hidden	one rater	Card says nothing to do while a valve recommendation waits.
+13	D8-s3-02	low	medium	noticeable	wide	6 default-off sensors unseen	one rater	exception: test gap, one level below the disabled-sensor card reads that got through.
+13	D8-s3-72	low	low	noticeable	some	2 of 2 checks disagree	one rater	Only state-topic-only ECL110 installs see conflicting values.
+13	D8-s3-76	low	medium	noticeable	wide	29 cells	one rater	Climate entity and sensors unavailable without indoor thermometer, with no reason given
+13	D9-s1-01	low	low	noticeable	some	1.2-1.6 Pi s loop stall	one rater	Over budget only at setup submit on large installs, and clears itself at once.
+13	D9-s1-02	medium	medium	noticeable	wide	198 Pi s vs 60 budget	one rater	Solve far over D9 budget with mixing valve and small tank.
+13	D9-s1-03	medium	low	noticeable	some	152 Pi s against 60 budget	one rater	Solve over budget only on wood coil with valve and start price.
+13	D9-s1-04	low	medium	noticeable	wide	177-189 Pi s against 60 budget, 12-13 of 17 cycles	one rater	Solve runs over its CPU budget on most cycles of a real install.
+13	D9-s1-75	low	low	noticeable	rare	0.17 s Pi at 1x; 1.65 s at 10x density	one rater	Budget exceeded only at a tenfold series density not shown to occur.
+13	D9-s1-76	low	low	none	wide	30444 step-equivalents, about 58-134 ms	one rater	No D9 budget breach shown.
+13	D9-s1-77	medium	low	noticeable	some	6.4x-9.1x solve budget (Pi)	one rater	Over budget only when a throttled buffer starts near maximum temperature.
+13	D9-s2-71	low	low	none	wide	8,497 B per cycle, within budget	one rater	Recorder growth stays under the daily budget.
+13	D9-s3-01	medium	low	noticeable	some	2x solve unseen on 7 of 7 plants	two raters, same	exception: test gap, one level below a solve-budget fault on uncommon plants.
+13	D9-s3-02	low	low	noticeable	some	2x CPU, 0 gates fired	one rater	exception: test gap, one level below a hypothetical solve-budget slowdown.
+13	D9-s3-03	low	low	none	rare	exit status 1 on one house	one rater	Developer tool refuses a replay house; no live product fault.
+13	D9-s3-04	low	low	none	rare	4.9-5.3x kernel CPU against record	one rater	exception: gate tool row stale; no live household fault shown
+13	D9-s3-71	low	low	none	rare	2x slowdown undetected	one rater	exception: test tool blind spot, no live slowdown shown.
+13	D9-s3-72	low	low	none	rare	2x warm kernel slowdown missed	one rater	exception: gate gap on injected slowdown; no live fault shown to get through
+13	D9-s3-73	low	low	none	some	15 of 34 sites unexecuted	one rater	exception: test coverage gap with no fault shown getting through.
+13	D9-s3-74	low	low	none	rare	2x step slowdown passes, solve 1.50x	one rater	exception: test gap; the slowdown let through shows no budget breach.
+13	D9-s3-75	low	low	none	rare	4 call sites	one rater	exception: audit harness crashes, no live fault.
+13	D9-s3-76	low	low	none	rare	2.975x slowdown undetected	one rater	exception: test tool blind spot, no live slowdown shown.
+13	D10-s1-01	low	low	none	some	48 warnings in 48 cycles	one rater	Log noise only while a command keeps failing.
+13	D10-s1-02	medium	medium	large	some	2 of 4 refused-token replies	two raters, same	Refused token is seldom; no reauthentication, so no plan until household works it out.
+13	D10-s1-71	low	low	none	wide	2 flow screens	one rater	Quality-scale rule claim; no household effect shown.
+13	D10-s1-72	low	low	none	wide	1 extra name field	one rater	A setup name prompt against a platform convention; no household effect.
+13	D10-s1-74	low	low	noticeable	rare	size not measured	one rater	Requires reauthentication with a different account's token.
+13	D10-s1-75	low	low	none	wide	3 shape violations	one rater	Code structure; registration still happens correctly.
+13	D10-s1-76	low	low	none	wide	2 unpinned requirements	one rater	Packaging rule mismatch; no household effect shown.
+13	D10-s1-77	low	low	none	wide	2 of 87 entities	one rater	Naming convention only; nothing changes in the house.
+13	D10-s1-78	low	low	none	rare	29 false mypy errors	one rater	exception: typing ruler tool accepts shadowing stubs; no live product fault
+13	D10-s2-01	medium	low	none	some	6 orphaned repair notices	one rater	Leftover notices after removing the integration; nothing in the house changes.
+13	D10-s2-02	medium	low	noticeable	some	3 of 5 notices stay up	one rater	Stale repairs mislead, only after switching a feature off.
+13	D10-s2-71	low	low	noticeable	rare	1 notice overwritten	one rater	Needs two entries with coinciding issues; one repair notice hides another.
+13	D10-s2-72	low	low	noticeable	some	4 issue deletions per unload	one rater	Reload erases repair issues and ignore flags; conditions get raised again.
+13	D10-s2-73	low	low	none	wide	42 raise sites	one rater	Lint rule conformity; the household sees the translated message.
+13	D10-s2-74	low	low	none	wide	sensor header 62 vs 68	one rater	README counts and rows drifted; following it harms nothing.
+13	D10-s2-75	low	low	none	wide	2 undocumented constants	one rater	Missing documentation section; following the docs causes no fault.
+13	D10-s3-01	low	low	none	wide	4 attributes typed Any	one rater	exception: structure finding showing no live fault.
+13	D10-s3-71	low	low	none	wide	1 untyped requirement	one rater	exception: quality-scale claim inaccurate, no household effect.
+13	D12-s1-01	medium	medium	large	some	30 C for 9 h of a day	one rater	Hot water disabled yet tank set-point commanded low; uncommon set-up.
+13	D12-s1-71	low	low	none	wide	4 leaked signals	one rater	Stray legionella state on plants without hot water; no wrong action shown.
+13	D12-s1-72	low	low	none	rare	size not measured	one rater	exception: test matrix tool skips combi rows; no live fault shown to get through
+13	D12-s1-73	low	low	none	rare	3 fields, 41 levels omitted	one rater	exception: audit tool coverage gap showing no live fault.
+13	D12-s2-01	medium	low	noticeable	some	savings -14.7% to -43.9% instead of 0	one rater	Wrong saving shown, only while the pump cannot hold the house.
+13	D12-s2-02	medium	low	noticeable	some	2.8 kWh booked at 0.00, no disclosure	one rater	Needs live-fee mode left without its sensor.
+13	D12-s2-03	medium	high	large	wide	0 plans	third reader	Never any plan for such an account; no option picks a home, and account layout is not uncommon by definition.
+13	D12-s2-04	high	medium	large	some	no plan in 20 installs	one rater	Two-zone valve with mixed emitters is uncommon; never plans there.
+13	D12-s2-05	low	low	none	rare	41-42 of 240 levels uncountable	one rater	exception: tool blind spot, no live fault shown.
+13	D12-s2-71	low	low	noticeable	some	3 spurious Repairs issues	one rater	Only after reconfiguring leaves stale slots; warnings about unused entities.
+13	D12-s2-72	low	low	noticeable	some	7 false problems	one rater	Needs entities mapped for disabled features and then missing.
+13	D12-s2-73	medium	low	noticeable	some	1 missed input problem	one rater	Health report wrong only with both frequency entities and one broken.
+13	D12-s2-77	low	medium	noticeable	wide	13 of 20 currencies blocked	one rater	Blueprint cannot take a sensible price threshold; currency does not narrow reach.
+13	D12-s2-78	medium	low	noticeable	some	1 spurious Repairs issue	one rater	Hot water disabled with leftover entity; user is asked before any write.
+13	D12-s3-01	medium	medium	noticeable	wide	12.6 kWh misbooked over 5 days	one rater	Self-started hot-water charges shown and costed as space heating.
+13	D12-s3-02	medium	medium	noticeable	wide	1.8x pump maximum booked	one rater	Boost without power meter inflates energy and cost totals shown.
+13	D12-s3-71	low	low	noticeable	rare	size not measured	one rater	Needs control mode left on for an on/off compressor.
+13	D12-s3-72	low	low	none	rare	1 span admitted	one rater	Learner takes one blended span; needs unseen excursion plus delayed tick.
+13	D12-s3-73	low	low	noticeable	some	size not measured	one rater	Wood probes entered while answering no turns wood buffer on; seldom combination.
+13	D12-s3-74	low	low	none	rare	900 s accounting lost	one rater	Re-press must beat every expiry call; only boost bookkeeping shown affected.
+13	D12-s3-75	low	low	none	some	2 roles misattributed	one rater	Disclaimer names the wrong platform on mixed devices; wording only.
+13	D12-s3-76	low	low	none	rare	1 reached-only level	one rater	Audit tool injects a wrong type; no live product fault.
+13	D16-s1-01	medium	medium	noticeable	wide	90 of 90 idle minutes	one rater	Tank charges in hours planned idle; cost not measured.
+13	D16-s1-02	medium	medium	large	some	180 of 180 min heating refused	one rater	Select lacking a combined mode leaves the house without heating.
+13	D16-s1-03	low	medium	noticeable	wide	45 C written, 10 K short	one rater	Boost fails its job at every use where the water set-point maximum exceeds 70 C.
+13	D16-s1-04	low	low	none	rare	282 of 1022 cells unwitnessable	one rater	exception: audit tool coverage gap, no live fault.
+13	D16-s1-05	low	low	none	rare	0 of 2630 holds recorded	one rater	exception: audit harness fault with no live product fault.
+13	D16-s1-06	medium	medium	large	some	180 of 180 min off target	one rater	Space pump stays off after a device restart, which is seldom.
+13	D16-s1-75	low	low	none	rare	0.1 to 0.5 units below entity minimum	one rater	Needs contrived entity ranges; deviation negligible.
+13	D16-s1-76	low	low	none	wide	0.4 K past band	one rater	Rounding oversteps the curve band by under half a kelvin of supply setting.
+13	D16-s1-77	low	low	noticeable	rare	1 write slot consumed; size not measured	one rater	Entity must drop mid-write; dwell and daily count recover themselves.
+13	D16-s1-78	low	low	none	rare	1 wrong line	one rater	Audit tool lists wrong call site; no live fault.
+13	D16-s1-79	low	medium	noticeable	wide	1 spurious turn_on; size not measured	one rater	Space circulation runs on hot-water-only steps in a common set-up.
+13	D16-s2-01	medium	high	large	wide	365 of 1410 minutes wrong frequency	third reader	Compressor not run as planned routinely under frequency control with mode select.
+13	D16-s2-02	medium	low	noticeable	rare	13 to 45 minutes per missed write	one rater	Seldom failed write that corrects itself at the next cycle.
+13	D16-s2-03	low	low	none	rare	524 of 754 calls uncounted	one rater	exception: audit tool blind spot, no live fault.
+13	D16-s2-04	medium	medium	noticeable	wide	246 min of disinfection steps switch off	one rater	Disinfection switch comes on late, losing much of the planned cycle.
+13	D16-s2-71	medium	medium	noticeable	wide	0.96 kW above 2.0 kW planned	one rater	Default set-point step makes partial steps draw much more than planned.
+13	D16-s2-72	medium	medium	noticeable	wide	supply on in 5 of 5 cells; size not measured	two raters, same	Supply switch stays on during hot-water-only steps with a warm tank.
+13	D16-s2-74	low	low	none	some	10 K wrong target until next tick	one rater	Next one-minute apply rewrites the target; no hygiene or comfort loss shown.
+13	D16-s2-75	low	low	noticeable	some	0.84 K offset drift, 1 K jump	one rater	Only when the setpoint entity is unavailable for a while.
+13	D16-s2-76	low	low	noticeable	some	size not measured	one rater	Unavailable switch or select: dropped command recorded as sent; seldom.
+13	D16-s3-01	medium	medium	large	some	8 of 30 cells	two raters, same	Re-pointing during a hold is seldom; old entity stays on plan value.
+13	D16-s3-02	low	medium	large	some	27 entities left over	one rater	Pump registers stay on optimizer values after let-go; needs an entity unavailable then
+13	D16-s3-03	low	low	large	rare	2 entities left in optimizer mode	one rater	Needs a failed mode write and a disable within its five-minute retry wait.
+13	D16-s3-04	medium	low	noticeable	rare	size not measured	one rater	Watchdog trip is seldom; repair notice tells household, who can re-arm.
+13	D16-s3-06	medium	medium	large	some	off for all 24 cycles	one rater	No cooling all season, unnoticed, when mode changes during an idle step.
+13	D16-s3-71	medium	low	large	rare	2 slots not restored	one rater	Needs a latched fault and a reconfigure or removal together.
+13	D16-s3-74	low	low	noticeable	some	1 wrong write; size not measured	one rater	Needs reconfiguring the capacity switch; old baseline lands on the new one.
+13	D16-s3-75	low	medium	large	some	0 frequency writes after 24 h and reload	one rater	After divergent reports, frequency control stays off and Hz unrestored until a person acts.
+13	D16-s3-76	low	medium	large	some	0 restore calls	two raters, same	Select unavailable at off or unload; mode never restored.
+13	D16-s3-78	low	low	noticeable	rare	2 publishes during restore	one rater	Publish must land inside an in-flight restore; household effect unmeasured.
+13	D17-s1-01	medium	medium	noticeable	wide	5.58 kWh/24 h planned; cost unmeasured	one rater	Option does not work; pump still plans and drives hot water.
+13	D17-s1-02	medium	medium	noticeable	wide	pause in 0 of 24 idle cycles	one rater	Documented circulation pump pause never happens without a heat-curve output.
+13	D17-s1-03	medium	medium	noticeable	wide	0.7 C minimum raise	one rater	Zoned homes with room lift get a needless raise on a satisfied room.
+13	D17-s1-04	low	low	noticeable	some	3 events, 2.0 C margin	one rater	Needs a summer restart; learned hot-water rescue margin is lost.
+13	D17-s1-05	medium	medium	large	some	2 targets changed, 25/24 vs 21/19 C	one rater	Assistant alters comfort temperatures; review page lets the household refuse or undo.
+13	D17-s1-71	low	low	none	rare	1 error message replaced	one rater	Only which error wording shows, when two failures coincide.
+13	D17-s1-72	low	medium	noticeable	wide	5.87 kW excess forecast; room size not measured	one rater	Stored stove heat overstated beyond rating, so plan may under-heat.
+13	D17-s1-73	medium	medium	noticeable	wide	3 COP samples over 3 intervals	one rater	Off setting ignored with thermal power meter; hot-water runs recorded as COP.
+13	D17-s2-01	medium	high	large	wide	0 kWh planned against 16.54 kWh	third reader	Sensor placed as the help says removes all planned heating; only the emitter layout is off reference.
+13	D17-s2-71	low	low	noticeable	rare	4 wrong suggestions	one rater	Wrong-unit suggestions at setup, visible to the user and editable.
+13	D17-s2-73	low	low	none	some	2 refusals	one rater	Disabled hot-water form still validates; user is told and can correct.
+13	D17-s3-01	medium	medium	noticeable	wide	8.26 kWh in first 4 h	one rater	Forced-off manual plan is dropped whole, pump runs at once.
+13	D17-s3-02	low	high	large	wide	2.25 K below the documented floor	third reader	At each use the room may fall over 2 K lower than documented.
+13	D17-s3-03	medium	low	noticeable	some	10.0 kWh booked falsely	one rater	Wrong energy and cost shown, only when boost is pressed while Off.
+13	D17-s3-04	medium	medium	noticeable	wide	2 of 2 modes ignore Away	one rater	Away switch shows on but does nothing in Comfort and Boost.
+13	D17-s3-05	medium	medium	noticeable	wide	3 of 3 receipts undelivered	one rater	Blueprint defaults drop every monthly receipt in quiet hours.
+13	D17-s3-06	low	low	noticeable	some	3 extra notifications over 3 reloads	one rater	Repeat notification breaks the one-per-override promise, only when the entry reloads during an override.
+13	D17-s3-07	medium	high	large	wide	0.003 K moved; 1.58 K when corrected	third reader	Raising the comfort target as described leaves the room over 1 K short, at every use.
+13	D17-s3-71	low	medium	noticeable	wide	2 unmeasured-sensor scenarios keep pump on	one rater	User's block is ignored whenever the tank is unmeasured, at each use.
+13	D17-s3-72	low	low	noticeable	some	size not measured	one rater	Hand-made service call mixing house and zone fields flips model to two zones; seldom.
+13	D17-s3-73	low	low	noticeable	some	example 6.0 clipped to 3.167	one rater	Selector ranges differ from schema; clipping only on small buffers.
+13	D17-s3-74	low	low	noticeable	rare	1 duplicate event	one rater	Payload omitting the key, or mode toggling, repeats one event.
+13	D17-s3-75	low	low	noticeable	some	1 missed notification case	one rater	Notification missed only when an override is replaced keeping the same expiry.
+13	D17-s3-76	low	low	none	rare	1 solve run before refusal	one rater	Multi-entry simulate with a bad second entry; caller is told.

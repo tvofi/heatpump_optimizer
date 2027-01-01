@@ -1,0 +1,56 @@
+id	old	new	effect	reach	size
+D1-s2-71	low	high	harm	rare	10 of 16 savers overwrite
+D2-s3-01	medium	high	large	wide	9.3 to 87.3% more cost
+D12-s2-03	medium	high	large	wide	0 plans
+D16-s2-01	medium	high	large	wide	365 of 1410 minutes wrong frequency
+D17-s2-01	medium	high	large	wide	0 kWh planned against 16.54 kWh
+D17-s3-02	low	high	large	wide	2.25 K below the documented floor
+D17-s3-07	medium	high	large	wide	0.003 K moved; 1.58 K when corrected
+D0-s1-01	low	medium	noticeable	wide	1.25 SEK of 39.3 (3%); mean 0.28 SEK
+D0-s1-72	low	medium	noticeable	wide	up to 1.96 SEK/day, 4.44 %
+D0-s3-72	low	medium	noticeable	wide	0.22-3.44 SEK
+D2-s3-76	low	medium	noticeable	wide	0.47 K, 2.39 currency
+D2-s3-78	low	medium	large	some	price read 100x high
+D2-s4-01	high	medium	noticeable	wide	COP scale to 1.6 or 0.5; household size not measured
+D4-s2-02	low	medium	noticeable	wide	6 of 6 pairs inert
+D4-s2-06	low	medium	noticeable	wide	4 messages for one plan
+D8-s3-02	low	medium	noticeable	wide	6 default-off sensors unseen
+D8-s3-76	low	medium	noticeable	wide	29 cells
+D9-s1-04	low	medium	noticeable	wide	177-189 Pi s against 60 budget, 12-13 of 17 cycles
+D12-s2-04	high	medium	large	some	no plan in 20 installs
+D12-s2-77	low	medium	noticeable	wide	13 of 20 currencies blocked
+D16-s1-03	low	medium	noticeable	wide	45 C written, 10 K short
+D16-s1-79	low	medium	noticeable	wide	1 spurious turn_on; size not measured
+D16-s3-02	low	medium	large	some	27 entities left over
+D16-s3-75	low	medium	large	some	0 frequency writes after 24 h and reload
+D16-s3-76	low	medium	large	some	0 restore calls
+D17-s1-72	low	medium	noticeable	wide	5.87 kW excess forecast; room size not measured
+D17-s3-71	low	medium	noticeable	wide	2 unmeasured-sensor scenarios keep pump on
+D0-s1-71	medium	low	none	wide	0.71% at most, 1.07 SEK per day
+D0-s1-74	medium	low	none	wide	up to 1.99 % a day, mean about 0.4 %
+D1-s3-01	medium	low	noticeable	rare	17.01 K outdoor input error
+D1-s3-75	medium	low	noticeable	rare	size not measured
+D1-s3-79	medium	low	noticeable	some	2 cycles with no warning
+D2-s1-71	medium	low	noticeable	some	5.0 kW misrouted in model
+D2-s2-75	medium	low	none	some	0.35 kW conversion error
+D2-s4-04	medium	low	noticeable	some	learned top 0.24 of true; house effect not measured
+D2-s4-74	medium	low	noticeable	some	size not measured
+D2-s4-79	medium	low	none	some	blocked 276+ samples, up to 336
+D4-s1-02	medium	low	none	wide	1115 texts
+D4-s1-71	medium	low	none	wide	up to 766 px overflow
+D4-s3-71	medium	low	none	some	contrast 2.39:1
+D4-s3-72	medium	low	none	some	11 contrast failures, min 1.06:1
+D8-s1-02	medium	low	noticeable	some	216 publications
+D9-s1-03	medium	low	noticeable	some	152 Pi s against 60 budget
+D9-s1-77	medium	low	noticeable	some	6.4x-9.1x solve budget (Pi)
+D9-s3-01	medium	low	noticeable	some	2x solve unseen on 7 of 7 plants
+D10-s2-01	medium	low	none	some	6 orphaned repair notices
+D10-s2-02	medium	low	noticeable	some	3 of 5 notices stay up
+D12-s2-01	medium	low	noticeable	some	savings -14.7% to -43.9% instead of 0
+D12-s2-02	medium	low	noticeable	some	2.8 kWh booked at 0.00, no disclosure
+D12-s2-73	medium	low	noticeable	some	1 missed input problem
+D12-s2-78	medium	low	noticeable	some	1 spurious Repairs issue
+D16-s2-02	medium	low	noticeable	rare	13 to 45 minutes per missed write
+D16-s3-04	medium	low	noticeable	rare	size not measured
+D16-s3-71	medium	low	large	rare	2 slots not restored
+D17-s3-03	medium	low	noticeable	some	10.0 kWh booked falsely

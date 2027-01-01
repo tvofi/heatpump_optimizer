@@ -1,0 +1,14 @@
+labels	certainty	fault
+11:D8-s1-01 12:D12-k1-1	sure	Sensor advisor gap list prices hot-water thermometer without checking that hot water is configured
+12:D16-k1-1 12:D16-k3-1	sure	Failed-update and price-outage cycles raise before _apply_action, so off_restore.async_cycle stale hand-back never runs
+12:D17-k1-A1 12:D2-s2-03	sure	Single-zone valveless flow curve uses two-zone heat-loss fields instead of house heat-loss coefficient
+12:D17-k1-D2 12:D17-s1-01	sure	Grid-fees save re-applies the catalogue row although the selected product is unchanged, discarding user edits
+12:D17-k1-E1 12:D17-s1-04	sure	Quick setup's answer mapping does not write no, cleared or default-equal yes answers
+12:D17-k2-7 12:D17-k3-3	sure	Economy 15 C clamp in away.solve_bands is applied before get_temp_bounds subtracts the night offset
+12:D4-k2-A1 12:D4-s2-01	sure	Four money option selectors bypass config_flow _money, lacking currency unit and scaled maximum
+12:D2-k3-2 12:D2-s3-06	sure	Terminal cost values end-of-horizon heat at a price that mismatches its worth in the next window
+12:D1-k3-1 12:D1-s3-73	likely	Store loader swallows a read failure, adopts defaults, and the next save overwrites the intact record
+12:D2-k2-3 12:D2-s2-02	likely	Learned capacity envelope converts heat to electrical cap at a COP other than the delivery's
+12:D9-k1-1 12:D9-s1-01	likely	Priced-stop solve pipeline repeats the multi-start solver several times per planning call
+11:D2-s3-09 12:D2-k3-14	likely	Floor-limited draws accepted as ceiling evidence in draw_range, collapsing learned maximum to 1.5 kW
+12:D2-s3-05 12:D2-s3-82	likely	Joint heat-loss and gains fit has no correction for temperature sensor noise, biasing its estimates
