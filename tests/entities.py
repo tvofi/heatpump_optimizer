@@ -5041,6 +5041,8 @@ _P2_PLANTS["plan_running_rule"] = "\n\ndef _p2_plant(p):\n    return p > 0.1\n"
 _P2_PLANTS["peak_tie_rule"] = (
     "\n\ndef _p2_plant(x, peak):\n    return x >= peak - _PEAK_TIE_BAND\n"
 )
+_P2_PLANTS["plan_end_state"] = "\n\ndef _p2_plant(start, run, weather):\n    return end_state(start, run, weather)\n"
+_P2_PLANTS["objective_terms"] = "\n\ndef _p2_plant(opt, air):\n    return opt._comfort_terms(air)\n"
 _P2_PLANTS["cyclic_range_wrap"] = (
     "\n\ndef _p2_plant(lo, hi):\n    return [(lo + k) % 12 for k in range(hi)]\n"
 )
