@@ -12,3 +12,4 @@
 1798803418 HB load 0.99; shard_a running 14m lines=0 last=
 1798803418 HB waits for rows_a.json
 1798803438 HB waits for rows_b.json
+1798803495 DONE returned
