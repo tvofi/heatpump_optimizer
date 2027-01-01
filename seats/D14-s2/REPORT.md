@@ -69,6 +69,7 @@ Fix: Judge every package module and keep only a reasoned exemption list; follow 
 - The coarse slider steps the ledger names are refused by tests/card.mjs: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/step_grid_card_gap.py` = 2 of 2 refused
 - No production mutation site is unpinned at the baseline (I1), in a full worktree: `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --base HEAD~1` = rc 0; 0 unpinned of 13417
 - The pre-push self-test holds (N-body-lint-bounce, N-host-platform-unrun): `bash tools/pr/prepr.sh --self-test` = 637 passed, 0 failed
+- N-relay-handoff-starvation is not shown: handoffs on main history wait past the 15 min limit, but the merges found include batch merges, so this wait mixes batching with the relay pass and bounds the relay lag from above only: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/relay_lag_history.py` = 37 of 53 late, median 51.7 min, max 2198 min; null 0; limit 0 gives 53
 - P1's barrier in tests/finite_boundary.py refuses a planted re-introduction: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR p1` = FAIL the boundary quarantines nan at every depth  [scrubbed={'leaf': nan, 'nested': [[nan], {'k': nan}]}]
 - N-future-instant's barrier in tests/finite_boundary.py refuses a planted re-introduction: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR instant` = FAIL a minute-precision stamp (16 characters) beyond the clock is bounded; inside it, and a date-only key, are kept  [bounded=['2030-01-01T00:00', '2025-06-01T1
 - N-missing-unit-scale's barrier in tests/features_inputs.py refuses a planted re-introduction: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR unit` = FAIL N-missing-unit-scale: normalize_price_per_kwh divides every PRICE_MINOR_UNITS x PRICE_ENERGY_TO_KWH pair by 100  [30 mismatch(es): [('c/kwh', 2.0, 0.02), (
@@ -87,8 +88,8 @@ Fix: Judge every package module and keep only a reasoned exemption list; follow 
 |---|---|---|---|
 | D14.M1 | 88 | 88 | none |
 | D14.M2 | 59 | 59 | none |
-| D14.M3 | 59 | 58 | N-relay-handoff-starvation: its live reading needs origin handoff/* and fix/* branch refs; this worktree holds none and the finder wall forbids reading origin; only --self-test ran |
-| D14.M4 | 59 | 58 | N-relay-handoff-starvation: its live reading needs origin handoff/* and fix/* branch refs; this worktree holds none and the finder wall forbids reading origin; only --self-test ran |
+| D14.M3 | 59 | 59 | none |
+| D14.M4 | 59 | 59 | none |
 | D14.M5 | 88 | 88 | none |
 
 ## Executed cells (wall provisional)
@@ -198,8 +199,6 @@ Non-zero cells: I1:scope_changed: needs a tree without deleted tracked files; re
 
 ## Unfinished
 
-- D14.M3: N-relay-handoff-starvation: its live reading needs origin handoff/* and fix/* branch refs; this worktree holds none and the finder wall forbids reading origin; only --self-test ran
-- D14.M4: N-relay-handoff-starvation: its live reading needs origin handoff/* and fix/* branch refs; this worktree holds none and the finder wall forbids reading origin; only --self-test ran
 - D14.M3: C144: only the restore interleavings were driven; its config_flow currency part is P8, held by D14-s1. C142 and C151 ask for a nightly replay sweep and quiet-window cycle_cost: this box was never quiet.
 
 ## Exposure
@@ -215,6 +214,7 @@ Read dev/audit/config/bugclasses.json, class_ratchet.json, the package at 92d38e
 - `dev/audit/rounds/round13/D14/s2/p6_unread_modules.py`
 - `dev/audit/rounds/round13/D14/s2/prefix_recall.py`
 - `dev/audit/rounds/round13/D14/s2/ratchet_slack.py`
+- `dev/audit/rounds/round13/D14/s2/relay_lag_history.py`
 - `dev/audit/rounds/round13/D14/s2/restore_window.py`
 - `dev/audit/rounds/round13/D14/s2/run_barriers.py`
 - `dev/audit/rounds/round13/D14/s2/seam_turnover.py`

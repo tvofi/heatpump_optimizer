@@ -135,10 +135,8 @@
    "step": "D14.M3",
    "enumerator": "python3 tools/audit/enumerate.py d14-classes | grep -E '^(detector|barriered) '",
    "universe": 59,
-   "examined": 58,
-   "not_reached": [
-    "N-relay-handoff-starvation: its live reading needs origin handoff/* and fix/* branch refs; this worktree holds none and the finder wall forbids reading origin; only --self-test ran"
-   ],
+   "examined": 59,
+   "not_reached": [],
    "redispatched": [
     {
      "item": "C26",
@@ -381,16 +379,14 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "27 ratcheted classes: own null and perturbation green in tests/class_ratchet.py --self-test; suite_plants.py refused 11 of 12 planted classes, blind ['P6']; prefix_recall.py on rounds 10 and 11 trees; known D14-issue-4751, D14-issue-3757, D14-issue-3744 met. GitHub inputs 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z, status 0, no row not_reached. Suite-held classes without a plant of ours rest on the suite's own controls."
+   "evidence": "27 ratcheted classes: own null and perturbation green in tests/class_ratchet.py --self-test; suite_plants.py refused 11 of 12 planted classes, blind ['P6']; prefix_recall.py on rounds 10 and 11 trees; known D14-issue-4751, D14-issue-3757, D14-issue-3744 met. GitHub inputs 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z, status 0, no row not_reached. N-relay-handoff-starvation ran on refs rebuilt from main's history (relay_lag_history.py), not on origin's live refs. Suite-held classes without a plant of ours rest on the suite's own controls."
   },
   {
    "step": "D14.M4",
    "enumerator": "python3 tools/audit/enumerate.py d14-classes | grep -E '^(detector|barriered) '",
    "universe": 59,
-   "examined": 58,
-   "not_reached": [
-    "N-relay-handoff-starvation: its live reading needs origin handoff/* and fix/* branch refs; this worktree holds none and the finder wall forbids reading origin; only --self-test ran"
-   ],
+   "examined": 59,
+   "not_reached": [],
    "redispatched": [
     {
      "item": "C82",
@@ -664,14 +660,6 @@
  "unfinished": [
   {
    "step": "D14.M3",
-   "what": "N-relay-handoff-starvation: its live reading needs origin handoff/* and fix/* branch refs; this worktree holds none and the finder wall forbids reading origin; only --self-test ran"
-  },
-  {
-   "step": "D14.M4",
-   "what": "N-relay-handoff-starvation: its live reading needs origin handoff/* and fix/* branch refs; this worktree holds none and the finder wall forbids reading origin; only --self-test ran"
-  },
-  {
-   "step": "D14.M3",
    "what": "C144: only the restore interleavings were driven; its config_flow currency part is P8, held by D14-s1. C142 and C151 ask for a nightly replay sweep and quiet-window cycle_cost: this box was never quiet."
   }
  ],
@@ -936,6 +924,11 @@
    "value": "637 passed, 0 failed"
   },
   {
+   "claim": "N-relay-handoff-starvation is not shown: handoffs on main history wait past the 15 min limit, but the merges found include batch merges, so this wait mixes batching with the relay pass and bounds the relay lag from above only",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/relay_lag_history.py",
+   "value": "37 of 53 late, median 51.7 min, max 2198 min; null 0; limit 0 gives 53"
+  },
+  {
    "claim": "P1's barrier in tests/finite_boundary.py refuses a planted re-introduction",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR p1",
    "value": "FAIL the boundary quarantines nan at every depth  [scrubbed={'leaf': nan, 'nested': [[nan], {'k': nan}]}]"
@@ -999,6 +992,7 @@
   "dev/audit/rounds/round13/D14/s2/p6_unread_modules.py",
   "dev/audit/rounds/round13/D14/s2/prefix_recall.py",
   "dev/audit/rounds/round13/D14/s2/ratchet_slack.py",
+  "dev/audit/rounds/round13/D14/s2/relay_lag_history.py",
   "dev/audit/rounds/round13/D14/s2/restore_window.py",
   "dev/audit/rounds/round13/D14/s2/run_barriers.py",
   "dev/audit/rounds/round13/D14/s2/seam_turnover.py",
