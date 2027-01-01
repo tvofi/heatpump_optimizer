@@ -27,7 +27,8 @@ P = "custom_components/heatpump_optimizer/"
 
 class _Exit(ast.NodeTransformer):
     def visit_Return(self, n):
-        return ast.copy_location(ast.fix_missing_locations(ast.Raise(exc=ast.Call(func=ast.Name("SystemExit", ast.Load()), args=[n.value or ast.Constant(0)], keywords=[], lineno=n.lineno, col_offset=0), cause=None, lineno=n.lineno, col_offset=0)), n)
+        e = ast.Call(func=ast.Name("SystemExit", ast.Load()), args=[n.value or ast.Constant(0)], keywords=[])
+        return ast.fix_missing_locations(ast.copy_location(ast.Raise(exc=e, cause=None), n))
     def visit_FunctionDef(self, n): return n
     visit_AsyncFunctionDef = visit_Lambda = visit_ClassDef = visit_FunctionDef
 
