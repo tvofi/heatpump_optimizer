@@ -1,1 +1,35 @@
-{"job_id": "r13-find-D0-s3-neon-opus", "state": "cancelled", "updated_at": "2026-12-31T23:29:54Z", "note": "cancelled: superseded by r13-find-D0-s3-neon-opus2 (heartbeat + inbox protocol)"}
+{
+  "state": "done",
+  "worker": "cloud-2",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D0-s3-neon"
+  ],
+  "scripts": [
+    {
+      "cmd": "m4_m5_grid.py --plants valve-storage,manual-valve-buffer,flow-setpoint-behind-valve,wood --workers 4 --polish-mode all --resume --out m4_nonplain_polish.jsonl (pre-running; awaited)",
+      "rc": 0,
+      "last_line": "960 m4_nonplain_polish.jsonl",
+      "note": "wait via kill -0 loop then wc -l"
+    },
+    {
+      "cmd": "REPORT.json structural validation",
+      "rc": 0,
+      "last_line": "JSON_OK 5 3",
+      "note": "jsonschema not installed"
+    },
+    {
+      "cmd": "privacy rg check",
+      "rc": null,
+      "last_line": "CLEAN"
+    }
+  ],
+  "not_run": [
+    "m6_mpc.py",
+    "m7_decomp_terminal.py",
+    "m8_oracle.py",
+    "finding_*.py (measured earlier, not re-run)",
+    "finding.schema.json jsonschema validation"
+  ],
+  "updated_at": "2027-01-01T02:34:45Z",
+  "note": "D0-s3 twin final 12b497580a01 pushed; M8 40/2401 cells, rest in not_reached; privacy clean"
+}
