@@ -25,3 +25,4 @@
 1798833695 CKPT resumed, merged main, pushed snapshot 4d8326293198
 1798833876 CKPT gate started, harnesses run snapshot 723c2c5caf53
 1798833894 HB alive
+1798834137 HB waits for done-gate
