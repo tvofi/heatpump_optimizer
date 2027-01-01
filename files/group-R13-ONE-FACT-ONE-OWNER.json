@@ -1,0 +1,80 @@
+{
+ "group": "R13-ONE-FACT-ONE-OWNER",
+ "lane": "CORE",
+ "kind": "refactor",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "M",
+ "wave": 3,
+ "issues": [
+  5396
+ ],
+ "findings": [
+  "D7-s3-01"
+ ],
+ "after": [
+  "R13-MEASURES-HONEST",
+  "R13-SETTINGS-TABLE",
+  "R13-SYSID-ONE-FIT"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/const.py",
+  "custom_components/heatpump_optimizer/optimizer.py",
+  "custom_components/heatpump_optimizer/name_match.py",
+  "custom_components/heatpump_optimizer/defrost.py",
+  "custom_components/heatpump_optimizer/store_schema.py",
+  "custom_components/heatpump_optimizer/narrative.py",
+  "custom_components/heatpump_optimizer/services.yaml",
+  "custom_components/heatpump_optimizer/strings.json",
+  "tests/features_surface.py"
+ ],
+ "seam": "settings",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/optimizer.py",
+  "custom_components/heatpump_optimizer/strings.json"
+ ],
+ "classes": [
+  "N-duplicated-rule"
+ ],
+ "adr": "ADR-R13-016",
+ "design": "adr",
+ "carry": [],
+ "architect_note": "The facts of the one-source study that have no comparing check, and the repeated rows that are one fact. Python owns; card, services and texts are compared by the test #5063 began. Nine solver defaults read const. D7-s3-01 is cured by #5063: its harness is run and it closes here. Predict from the counter after R13-MEASURES-HONEST. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
+ "brief": "The facts of the one-source study that have no comparing check, and the repeated rows that are one fact. Python owns; card, services and texts are compared by the test #5063 began. Nine solver defaults read const. D7-s3-01 is cured by #5063: its harness is run and it closes here. Predict from the counter after R13-MEASURES-HONEST. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; a name is added only for one fact, never for equal values; the comparing test fails when either side moves; duplication_copies and params_over_10 do not rise.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "a name is added only for one fact, never for equal values",
+  "the comparing test fails when either side moves",
+  "duplication_copies and params_over_10 do not rise"
+ ]
+}

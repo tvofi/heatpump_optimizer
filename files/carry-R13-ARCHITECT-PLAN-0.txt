@@ -1,0 +1,1 @@
+R13-HA-DEPS changes custom_components/heatpump_optimizer/manifest.json and has no edge to this group: say in the plan that it runs before it on the owner's order (Home Assistant changes before the baseline), or add the edge. (Review of pull request 5036, note 2.)

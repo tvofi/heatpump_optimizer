@@ -1,0 +1,90 @@
+{
+ "group": "R13-RECORDS-ONE-READER",
+ "lane": "C",
+ "kind": "instrument",
+ "class": "instrument",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "M",
+ "wave": 2,
+ "issues": [
+  5342,
+  5343,
+  5379,
+  5380,
+  5410,
+  5425,
+  5426,
+  5465,
+  5477,
+  5484,
+  5485,
+  5498
+ ],
+ "findings": [
+  "D13-s1-01",
+  "D13-s1-02",
+  "D13-s1-03",
+  "D13-s2-01",
+  "D13-s2-02",
+  "D13-s3-01",
+  "D13-s3-02",
+  "D13-s3-03",
+  "D13-s3-05",
+  "D14-s1-04",
+  "D14-s2-02",
+  "D14-s2-73"
+ ],
+ "after": [
+  "R13-PLAN-one-date"
+ ],
+ "files": [
+  "tools/audit/seat/batch_build.py",
+  "tools/audit/seat/review_strength.py",
+  "tools/audit/seat/round_metrics.py",
+  "tools/pr/app_comment.sh",
+  "tools/audit/seat/ci_pause.py"
+ ],
+ "seam": "governance records",
+ "hot_files": [],
+ "classes": [
+  "I4",
+  "N-approval-rebuy",
+  "N-event-misattribution",
+  "N-livehead-operator-cancel",
+  "N-provisional-gate-red-read-final",
+  "N-silent-zero",
+  "N-vocabulary-drift",
+  "P2"
+ ],
+ "adr": "ADR-R13-015",
+ "design": "adr",
+ "carry": [],
+ "architect_note": "Merges, runs and verdicts are each read in one place; a verdict is posted once; a cancelled run names its cause. First-verdict yield is 0.698, not 0.852.",
+ "brief": "Merges, runs and verdicts are each read in one place; a verdict is posted once; a cancelled run names its cause. First-verdict yield is 0.698, not 0.852."
+}

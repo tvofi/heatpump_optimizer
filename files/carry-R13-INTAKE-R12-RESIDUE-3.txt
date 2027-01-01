@@ -1,0 +1,1 @@
+From R12-TEXT-docs-setup carry 3 (0-based) at roster 4600f0adf5ef: Duplicate D6-s1-89 of #4521 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): one sentence: configuration.md:789 says the bare 35 degC hold is written above a lower ceiling; 30 is written under a 30 degC ceiling. Add it to the fix of #4521.

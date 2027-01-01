@@ -1,0 +1,80 @@
+{
+ "group": "R13-QUICK-SOLVE",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "M",
+ "wave": 2,
+ "issues": [
+  5433,
+  5435,
+  5438,
+  5503
+ ],
+ "findings": [
+  "D15-s3-77",
+  "D9-s1-03",
+  "D9-s1-04",
+  "D9-s1-77"
+ ],
+ "after": [
+  "R13-SEAM-SOLVE-RECORD",
+  "R13-SEAM-SPEED"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/optimizer.py",
+  "custom_components/heatpump_optimizer/work.py",
+  "custom_components/heatpump_optimizer/solve_gate.py",
+  "custom_components/heatpump_optimizer/whatif.py",
+  "tests/stress.py"
+ ],
+ "seam": "solver",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/optimizer.py"
+ ],
+ "classes": [
+  "N-solve-recompute",
+  "N-unbudgeted-background"
+ ],
+ "adr": "ADR-R13-007",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "The solve from the plan in hand, and the quick solve. A solve after a changed bound descends from the plan that stands; one quick solve (from today's plan, one start) serves the what-if page, the wish's answer and the room ceilings. Background solves take their turn by what they cost. Aim: the quick solve under 9 s on a Pi 4 in every kind of house; estimated before this round's work 1 to 4 s without a buffer tank, 12 s with one zone and a tank, 40 s with two, 33 to 45 s with a wood tank. The check: one row per kind of house in the stress run. A kind that reads under 9 s may not rise above it; a kind above it stands in a list with its figure, which may only fall. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target. If R13-THERMOSTAT is on main first, its answer to a wish moves to the quick solve here. In optimizer.py it goes before R13-SEAM-OBJECTIVE where both are ready.",
+ "brief": "The solve from the plan in hand, and the quick solve. A solve after a changed bound descends from the plan that stands; one quick solve (from today's plan, one start) serves the what-if page, the wish's answer and the room ceilings. Background solves take their turn by what they cost. Aim: the quick solve under 9 s on a Pi 4 in every kind of house; estimated before this round's work 1 to 4 s without a buffer tank, 12 s with one zone and a tank, 40 s with two, 33 to 45 s with a wood tank. The check: one row per kind of house in the stress run. A kind that reads under 9 s may not rise above it; a kind above it stands in a list with its figure, which may only fall. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target. If R13-THERMOSTAT is on main first, its answer to a wish moves to the quick solve here. In optimizer.py it goes before R13-SEAM-OBJECTIVE where both are ready.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; quick solve per kind of house: under 9 s on a Pi 4 it stays there, above it the listed figure only falls; duplication_copies and params_over_10 do not rise.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "quick solve per kind of house: under 9 s on a Pi 4 it stays there, above it the listed figure only falls",
+  "duplication_copies and params_over_10 do not rise"
+ ]
+}

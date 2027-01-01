@@ -1,0 +1,56 @@
+{
+ "group": "R13-NZONE-BARE-VALVES",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "L",
+ "wave": 4,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-NZONE-ACTUATION"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/room_actuation.py",
+  "custom_components/heatpump_optimizer/rooms.py",
+  "custom_components/heatpump_optimizer/off_restore.py",
+  "custom_components/heatpump_optimizer/zone_flow.py",
+  "tests/room_plant.py",
+  "docs/configuration.md"
+ ],
+ "seam": "other writes",
+ "hot_files": [],
+ "classes": [],
+ "adr": "ADR-R13-019",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "Rooms whose valve has no thermostat of its own. A design note and its review come first, and may start as soon as the plan is approved. Ruled: such a valve may be controlled even if it does not open by itself. The test at setup closes it, falls silent, and watches whether it opens; the result chooses the text, not whether control is allowed. A valve that stays shut, or was not tested, gets a very clear warning, which the person accepts for that valve before control can be switched on, and which stays visible afterwards in the form and on the card. It says: if Home Assistant stops, the battery or the radio dies, or the integration is removed, the valve stays where it was, the room may go cold, and the water flow past the pump may fall too low. Another valve in its place asks again. The note answers with measurements: does opening such valves before a planned stop, restart or removal reach them in time; how long may one stay shut before it is opened or the command renewed, so that a crash finds few of them shut, and what does that cost in battery and comfort; how many circuits must stay open for the pump's minimum flow, a silent valve counted as shut; and who holds the room's temperature between two cycles. Holds in the ledger, writes through the door, seven shadow days of ten as for thermostats. Control: a house that does not use it is unchanged, byte for byte. No such valve can be controlled when this group is merged: the writer refuses a valve that has no stored acceptance, and only R13-NZONE-BARE-FORM can store one. A check proves the refusal. Until then such rooms may collect shadow days if the note allows it.",
+ "brief": "Rooms whose valve has no thermostat of its own. A design note and its review come first, and may start as soon as the plan is approved. Ruled: such a valve may be controlled even if it does not open by itself. The test at setup closes it, falls silent, and watches whether it opens; the result chooses the text, not whether control is allowed. A valve that stays shut, or was not tested, gets a very clear warning, which the person accepts for that valve before control can be switched on, and which stays visible afterwards in the form and on the card. It says: if Home Assistant stops, the battery or the radio dies, or the integration is removed, the valve stays where it was, the room may go cold, and the water flow past the pump may fall too low. Another valve in its place asks again. The note answers with measurements: does opening such valves before a planned stop, restart or removal reach them in time; how long may one stay shut before it is opened or the command renewed, so that a crash finds few of them shut, and what does that cost in battery and comfort; how many circuits must stay open for the pump's minimum flow, a silent valve counted as shut; and who holds the room's temperature between two cycles. Holds in the ledger, writes through the door, seven shadow days of ten as for thermostats. Control: a house that does not use it is unchanged, byte for byte. No such valve can be controlled when this group is merged: the writer refuses a valve that has no stored acceptance, and only R13-NZONE-BARE-FORM can store one. A check proves the refusal. Until then such rooms may collect shadow days if the note allows it."
+}

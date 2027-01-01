@@ -1,0 +1,1 @@
+Away, `solve_bands` (#4749): one draw band holds for the whole plan, so hot-water draws before the stated return are counted while nobody is home. Lever: no draws planned. 300 l uniform store, 5 C, return 23:00: arrives at 47.2 C, 55.0 with the lever. A repair needs draws by step, zero before the return. Harness: nodraw.py on probe/pre-t-review-r13-tank-recovery-4.

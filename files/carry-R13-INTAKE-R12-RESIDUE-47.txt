@@ -1,0 +1,1 @@
+From R12-OWNER-EMITTER-P3 carry 0 (0-based) at roster 4600f0adf5ef: Design review 5de7b8d89d, item replay-closed-circuit: zone_learning.replay_params must close the circuit in the owner's list, by water_moves; check that a group with learned emitters whose thermostats are all closed draws 0 in the replay.

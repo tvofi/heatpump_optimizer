@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): coordinator.py, _plan_age_minutes(): a stamp ahead of the clock reads as age 0; the rule is unknown. First show what follows from it. [Read at main 3080188d92: coordinator.py:5251-5256 clamps a negative plan age to 0, so after a clock step back an old plan reads fresh]

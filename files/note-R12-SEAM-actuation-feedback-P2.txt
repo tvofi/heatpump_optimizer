@@ -1,0 +1,1 @@
+plan r12 revision 18; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P03, R12-OWNER-COMBI-LAYERED-P0, R12-SIMPLIFY-P04, R12-SIMPLIFY-P06): Plan revision 21 (0a305e1fa3): row added with its edges. | set-bugs 2 row(s) | round 13 plan (plan/r13): absorbed into R13-SEAM-POWER-LOOP

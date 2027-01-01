@@ -1,0 +1,1 @@
+Forecast that has ended, its last whole day repeated (fix 7d91f77b2e), trade 3 of 3, from the review at 84450037e0: A storm in the last day is repeated. Re-measure at your own base: tests/features_inputs.py drives read_instants; no run in the review replans from a measured room. Null control: a forecast that reaches the horizon's end plans as before.

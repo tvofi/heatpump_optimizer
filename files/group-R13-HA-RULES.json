@@ -1,0 +1,70 @@
+{
+ "group": "R13-HA-RULES",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "S",
+ "wave": 2,
+ "issues": [
+  5152,
+  5153,
+  5154,
+  5156,
+  5157,
+  5158,
+  5456
+ ],
+ "findings": [
+  "D10-s1-71",
+  "D10-s1-72",
+  "D10-s1-75",
+  "D10-s1-76",
+  "D10-s1-77",
+  "D10-s3-71",
+  "D7-s3-81"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/quality_scale.yaml",
+  "custom_components/heatpump_optimizer/manifest.json",
+  "custom_components/heatpump_optimizer/entity_shims.py"
+ ],
+ "seam": "surface",
+ "hot_files": [],
+ "classes": [
+  "I5",
+  "N-structure-blind"
+ ],
+ "adr": "ADR-R13-016",
+ "design": "none",
+ "carry": [],
+ "architect_note": "Three quality rules are deliberately not met: say so, each with its reason. The stub's package named right; the shims below the lowest Home Assistant go.",
+ "brief": "Three quality rules are deliberately not met: say so, each with its reason. The stub's package named right; the shims below the lowest Home Assistant go."
+}

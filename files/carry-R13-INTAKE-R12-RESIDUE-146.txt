@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4625. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: for the owner Owner to cut: R13-GOV-INSTRUMENTS.

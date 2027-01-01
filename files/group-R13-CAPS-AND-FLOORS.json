@@ -1,0 +1,58 @@
+{
+ "group": "R13-CAPS-AND-FLOORS",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "M",
+ "wave": 3,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-SOLVE-INPUTS"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/comfort_floor.py",
+  "custom_components/heatpump_optimizer/whatif.py",
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/solve_record.py",
+  "custom_components/heatpump_optimizer/inputs.py",
+  "custom_components/heatpump_optimizer/power_guard.py"
+ ],
+ "seam": "solve run",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/coordinator.py"
+ ],
+ "classes": [],
+ "adr": "ADR-R13-005",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "One list of ceilings and floors, each with its reason: the power limit other automations can set, and the mold guard with each humidity beside its own temperature, a slow mean over days, and the setting explained. Steady humidity and one sensor give the same floor as today. The limit ends when its source goes stale. A limit under the pump's lowest level is reported, and the design decides what the rooms and the tank then get: today's solver would switch an on/off pump off for as long as it stands. The frost hold stands above it.",
+ "brief": "One list of ceilings and floors, each with its reason: the power limit other automations can set, and the mold guard with each humidity beside its own temperature, a slow mean over days, and the setting explained. Steady humidity and one sensor give the same floor as today. The limit ends when its source goes stale. A limit under the pump's lowest level is reported, and the design decides what the rooms and the tank then get: today's solver would switch an on/off pump off for as long as it stands. The frost hold stands above it."
+}

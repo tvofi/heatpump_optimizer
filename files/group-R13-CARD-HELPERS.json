@@ -1,0 +1,90 @@
+{
+ "group": "R13-CARD-HELPERS",
+ "lane": "CARD",
+ "kind": "refactor",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "L",
+ "wave": 1,
+ "issues": [
+  4753,
+  5123,
+  5281,
+  5288,
+  5291,
+  5294,
+  5295,
+  5302,
+  5305,
+  5398,
+  5409
+ ],
+ "findings": [
+  "D4-s1-02",
+  "D4-s1-04",
+  "D4-s1-75",
+  "D4-s3-01",
+  "D4-s3-06",
+  "D4-s3-09",
+  "D4-s3-71",
+  "D4-s3-72",
+  "D7-s3-03",
+  "D7-s4-05"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+  "tests/card.mjs"
+ ],
+ "seam": "card",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "classes": [
+  "N-copy-style",
+  "N-duplicated-rule",
+  "P2",
+  "P8",
+  "P9"
+ ],
+ "adr": "ADR-R13-012",
+ "design": "adr",
+ "carry": [],
+ "architect_note": "What the new card would otherwise copy again: one place for an icon button's name, the lane strip's position, the open edit of the layout editor, one remove handler, patch pD, one formatter for numbers, money and clock in the reader's own locale, and text with its ground colour from one switch. Numbers stand in the reader's own language (21,5), in place of the point house.md C6 chose: decided. Chart readings carry their own unit (#4753). All four parts have a prototype in source/prototypes (buttons, gestures, lanerows, pD); +1.04 is the four together. The buttons change the blanks between attributes, which card_drift reports as 48 differences: claim them, and nothing else may differ. The reviewer compared all 50 states that card_drift draws: only blanks differ. They never draw the feedback row (`feedbackRowHtml`), where two buttons are rewritten: add that state before the claim.",
+ "brief": "What the new card would otherwise copy again: one place for an icon button's name, the lane strip's position, the open edit of the layout editor, one remove handler, patch pD, one formatter for numbers, money and clock in the reader's own locale, and text with its ground colour from one switch. Numbers stand in the reader's own language (21,5), in place of the point house.md C6 chose: decided. Chart readings carry their own unit (#4753). All four parts have a prototype in source/prototypes (buttons, gestures, lanerows, pD); +1.04 is the four together. The buttons change the blanks between attributes, which card_drift reports as 48 differences: claim them, and nothing else may differ. The reviewer compared all 50 states that card_drift draws: only blanks differ. They never draw the feedback row (`feedbackRowHtml`), where two buttons are rewritten: add that state before the claim.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; card_drift: same markup from the same inputs, but for the claimed blanks between attributes; no function leaves the census by losing its braces.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "card_drift: same markup from the same inputs, but for the claimed blanks between attributes",
+  "no function leaves the census by losing its braces"
+ ]
+}

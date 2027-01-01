@@ -1,0 +1,1 @@
+From R12-TEXT-docs-mechanics carry 7 (0-based) at roster 4600f0adf5ef: The user pages that still state facts 1, 2, 4, 6, 7 and 8 of R12-TEXT-act-wrong-first the old way (listed in that body) belong in this group's brief.

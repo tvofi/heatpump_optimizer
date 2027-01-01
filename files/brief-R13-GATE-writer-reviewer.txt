@@ -1,0 +1,1 @@
+F3: a reviewer is not a writer of the branch. No merge without a standing verdict (D11-s2-02): merge_pr.sh asks for it.

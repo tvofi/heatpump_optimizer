@@ -1,0 +1,1 @@
+added 2026-12-25; overlap admitted (R12-TEXT-tests-readme, R12-TEXT-verify-dev): owner group 25 December: stale and dead documents | set-size L -> S | round 13 plan (plan/r13): absorbed into R12-TEXT-dev-docs

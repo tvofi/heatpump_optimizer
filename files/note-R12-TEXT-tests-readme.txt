@@ -1,0 +1,1 @@
+plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings | move-finding #4540 from R12-TEXT-dev-docs (issues) | round 13 plan (plan/r13): absorbed into R12-TEXT-comments-tests

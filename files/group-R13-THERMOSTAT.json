@@ -1,0 +1,68 @@
+{
+ "group": "R13-THERMOSTAT",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "high",
+ "size": "L",
+ "wave": 3,
+ "issues": [
+  5168
+ ],
+ "findings": [
+  "D17-s3-07"
+ ],
+ "after": [
+  "R13-HONEST-SAVING",
+  "R13-SEAM-SOLVE-RECORD",
+  "R13-SOLVE-INPUTS",
+  "R13-TIMED-WISH"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/climate.py",
+  "custom_components/heatpump_optimizer/zone_solver.py",
+  "custom_components/heatpump_optimizer/solve_record.py",
+  "custom_components/heatpump_optimizer/comfort_learning.py",
+  "custom_components/heatpump_optimizer/rooms.py",
+  "custom_components/heatpump_optimizer/button.py",
+  "custom_components/heatpump_optimizer/strings.json"
+ ],
+ "seam": "comfort bounds",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/strings.json"
+ ],
+ "classes": [
+  "N-dead-input"
+ ],
+ "adr": "ADR-R13-004",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "Turning the thermostat moves the floor and the target of that zone, per step, for a chosen time; never the comfort weight. With the buttons too cold and too warm. The array is zone by step from the first day, as the n-zone model needs. The savings reference holds the same wish. An old stored value stays quiet at the update. The field's text is corrected first, as its own small change. A call without an end, as an automation makes it, keeps today's meaning: the value stays until it is changed. An end is given by the card and by the new action. Comfort mode keeps its stored target at the update. Waits for the solve record, which carries the target per step, and not for the quick solve: until R13-QUICK-SOLVE the answer to a wish comes with the ordinary solve, up to a minute on a Pi 4, and the card shows that it is calculating. Today's text promises that the plan holds the value, which moves the room by 0.003 K (D17-s3-07); the text goes ahead as its own small pull request.",
+ "brief": "Turning the thermostat moves the floor and the target of that zone, per step, for a chosen time; never the comfort weight. With the buttons too cold and too warm. The array is zone by step from the first day, as the n-zone model needs. The savings reference holds the same wish. An old stored value stays quiet at the update. The field's text is corrected first, as its own small change. A call without an end, as an automation makes it, keeps today's meaning: the value stays until it is changed. An end is given by the card and by the new action. Comfort mode keeps its stored target at the update. Waits for the solve record, which carries the target per step, and not for the quick solve: until R13-QUICK-SOLVE the answer to a wish comes with the ordinary solve, up to a minute on a Pi 4, and the card shows that it is calculating. Today's text promises that the plan holds the value, which moves the room by 0.003 K (D17-s3-07); the text goes ahead as its own small pull request."
+}

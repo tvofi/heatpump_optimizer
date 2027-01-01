@@ -1,0 +1,54 @@
+{
+ "group": "R13-BACKUP-HEATER",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "S",
+ "wave": 3,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-HONEST-SAVING",
+  "R13-MESSAGE-PATH"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/ledger.py",
+  "custom_components/heatpump_optimizer/pump_signals.py",
+  "custom_components/heatpump_optimizer/sensor.py"
+ ],
+ "seam": "money",
+ "hot_files": [],
+ "classes": [],
+ "adr": "ADR-R13-011",
+ "design": "none",
+ "carry": [],
+ "architect_note": "What the electric heater costs, as one line of the same settlement and one row of the message table. No signal, no line.",
+ "brief": "What the electric heater costs, as one line of the same settlement and one row of the message table. No signal, no line."
+}

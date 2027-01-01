@@ -1,0 +1,56 @@
+{
+ "group": "R13-NZONE-ROOM-LAW",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 3,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-EMITTER-KNOWN",
+  "R13-ONE-ENGINE-END",
+  "R13-QUICK-SOLVE"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/room_alloc.py",
+  "custom_components/heatpump_optimizer/zone_solver.py",
+  "custom_components/heatpump_optimizer/solve_record.py",
+  "custom_components/heatpump_optimizer/emitters.py"
+ ],
+ "seam": "solver",
+ "hot_files": [],
+ "classes": [],
+ "adr": "ADR-R13-013",
+ "design": "approved: design/r13-per-room-r5",
+ "carry": [],
+ "architect_note": "Part 1 of the approved design: thermostat law, circuit supply, ceilings per room, one judge. Shadow only, writes nothing. Its extra solves are the quick solve.",
+ "brief": "Part 1 of the approved design: thermostat law, circuit supply, ceilings per room, one judge. Shadow only, writes nothing. Its extra solves are the quick solve."
+}

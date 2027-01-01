@@ -1,0 +1,17 @@
+groups: live 62 draft 112 after 144 expected 144
+cutover kept: True
+open carries: before 275 after 346
+fate: {'kept in place': 55, 'moved': 193, 'dismissed': 27} | newly added from the draft: 98 | problems: 0 []
+open carry texts present more than once: [] 0
+sum check: 346 == 346
+findings: draft 953 distinct 953 | after: rows 794 distinct 726 | draft ids absent 547 | in two groups 68
+finding issues wired in the draft group: 952 of 952 missing []
+edges: draft 286 after (draft groups) 286 equal True
+cycles: []
+32 settled: Counter({'absorbed': 31, 'carries-open': 1}) pending on them: 0
+30 shared stages changed: [('R12-TEXT-product-strings', 'carries-open', 'not-started'), ('R12-TEXT-comments-production', 'carries-open', 'not-started'), ('R12-TEXT-dev-docs', 'carries-open', 'not-started')]
+live resume fields of the 30 changed: [('R12-TEXT-product-strings', 'note'), ('R12-TEXT-comments-production', 'note'), ('R12-TEXT-comments-tooling', 'note'), ('R12-TEXT-dev-docs', 'note'), ('R12-LEDGERED-SURVIVORS', 'note'), ('R12-TEXT-comments-tests', 'note'), ('R13-HELP-PAGE', 'note'), ('R13-ASSISTANT-REMOVAL', 'note'), ('R13-CARD-HOUSE', 'note'), ('R13-HOT-WATER-STEP', 'note')]
+PRODUCT stage/carry unchanged: True True
+issues of the 32 held by no draft group: 16 [('R12-GOV-merge-classes', 4546), ('R12-ONE-ENGINE-CPU', 3794), ('R12-SEAM-actuation-feedback-P2', 4402), ('R12-SEAM-actuation-feedback-P2', 4403), ('R12-SEAM-actuation-feedback-P2', 4654), ('R12-SEAM-actuation-feedback-P2', 4747), ('R12-SEAM-solver-objective', 3785), ('R12-SEAM-solver-objective', 4450), ('R12-SEAM-solver-objective', 4570), ('R12-SEAM-solver-objective', 4586), ('R12-SEAM-solver-objective', 4590), ('R12-SEAM-solver-objective', 4690), ('R12-SEAM-solver-objective', 4713), ('R12-SEAM-solver-objective', 4766), ('R12-SEAM-solver-tank-credit', 4941), ('R12-SEAM-solver-tank-credit', 4942)]
+unwired issues held by no draft group: [4381, 4425, 4477, 4524, 4530, 4532, 4542, 4547]
+findings ids in PRODUCT carries kept: ['D1-s3-05', 'D1-s3-06', 'D1-s3-08', 'D1-s3-74', 'D1-s3-77', 'D1-s3-83', 'D10-s1-01', 'D10-s1-02', 'D10-s1-03', 'D10-s1-07', 'D12-s2-02', 'D17-s3-04', 'D8-s1-04']

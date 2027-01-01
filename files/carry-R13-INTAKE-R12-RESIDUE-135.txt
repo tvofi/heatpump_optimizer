@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): debugger._trace_cuts: rows[gone:] swapped for rows[:-gone] drops the newest forecast rows and tests/debug_collect.py stays green; days[:-gone] survives likewise. At main 3080188d92: still green with both faults planted (debugger.py:733 and :744, tests/debug_collect.py 238 of 238). Owner to cut: R13-TEST-PINS.

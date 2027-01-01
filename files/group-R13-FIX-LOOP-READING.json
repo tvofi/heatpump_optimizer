@@ -1,0 +1,61 @@
+{
+ "group": "R13-FIX-LOOP-READING",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "high",
+ "size": "S",
+ "wave": 2,
+ "issues": [
+  5176
+ ],
+ "findings": [
+  "D17-s2-01"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/emitters.py",
+  "custom_components/heatpump_optimizer/slab_keep.py",
+  "custom_components/heatpump_optimizer/strings.json",
+  "tests/guard_pins.py",
+  "tests/features_model.py"
+ ],
+ "seam": "plant",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/strings.json"
+ ],
+ "classes": [
+  "N-event-misattribution"
+ ],
+ "adr": "ADR-R13-008",
+ "design": "none",
+ "carry": [],
+ "architect_note": "Radiators below and floor heating above, with the sensor in the radiator loop as the help text says: the hot water is read as a warm floor and the plan stops heating. `read_fields` names the lower floor's slab, or nothing where that floor has none. The saved estimate of an only slab must still go to both state fields (slab_keep.py), or the first cycle fails. This reverses a tested decision: features_model.py and two checks in guard_pins.py say that in such a house the sensor reads the upper floor's loop, while the help text sends people to the radiator loop. Nothing tells the two placements apart, so the reading is not used there, which is the plan of a house without the sensor; the help text says so. Those three checks change, each with this reason. R13-EMITTER-KNOWN later asks which loop the sensor is in and gives each loop its own store, in the same function. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding. The pull request names the three reversed checks.",
+ "brief": "Radiators below and floor heating above, with the sensor in the radiator loop as the help text says: the hot water is read as a warm floor and the plan stops heating. `read_fields` names the lower floor's slab, or nothing where that floor has none. The saved estimate of an only slab must still go to both state fields (slab_keep.py), or the first cycle fails. This reverses a tested decision: features_model.py and two checks in guard_pins.py say that in such a house the sensor reads the upper floor's loop, while the help text sends people to the radiator loop. Nothing tells the two placements apart, so the reading is not used there, which is the plan of a house without the sensor; the help text says so. Those three checks change, each with this reason. R13-EMITTER-KNOWN later asks which loop the sensor is in and gives each loop its own store, in the same function. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding. The pull request names the three reversed checks."
+}

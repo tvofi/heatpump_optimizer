@@ -1,0 +1,62 @@
+{
+ "group": "R13-CALENDAR-AND-SMALL",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "S",
+ "wave": 1,
+ "issues": [
+  5502
+ ],
+ "findings": [
+  "D9-s2-71"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/calendar.py",
+  "custom_components/heatpump_optimizer/__init__.py",
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/sensor.py",
+  "custom_components/heatpump_optimizer/strings.json"
+ ],
+ "seam": "surface",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/strings.json"
+ ],
+ "classes": [
+  "N-unbounded-retention"
+ ],
+ "adr": "ADR-R13-011",
+ "design": "none",
+ "carry": [],
+ "architect_note": "The plan as a calendar, off from the start; the forecast row that is no mapping; the fuse advisor that cannot pickle a JSON fragment and then is silent (reproduce first); the plan sensor's attribute size.",
+ "brief": "The plan as a calendar, off from the start; the forecast row that is no mapping; the fuse advisor that cannot pickle a JSON fragment and then is silent (reproduce first); the plan sensor's attribute size."
+}

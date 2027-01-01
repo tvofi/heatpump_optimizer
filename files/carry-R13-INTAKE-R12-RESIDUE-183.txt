@@ -1,0 +1,1 @@
+The service double returns None where Home Assistant raises HomeAssistantError: return_response=True with no available target (coordinator.py calls weather.get_forecasts that way). From the fix review of fc0f6f26418091b4876c8c7273fa6a7b887d2cc1 (probe/pre-t-review-r13-p3-survivor-tests, notes 1 to 4).

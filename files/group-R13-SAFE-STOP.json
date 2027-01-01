@@ -1,0 +1,57 @@
+{
+ "group": "R13-SAFE-STOP",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "M",
+ "wave": 3,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-SEAM-HOLD-LEDGER"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/setup_check.py",
+  "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "custom_components/heatpump_optimizer/off_restore.py",
+  "docs/setup.md",
+  ".github/ISSUE_TEMPLATE/"
+ ],
+ "seam": "pump duty",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/pump_arbiter.py"
+ ],
+ "classes": [],
+ "adr": "ADR-R13-001",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "Heat returns if Home Assistant stops. Part 1: a check row, and recipes per relay and per make of pump (the form and the example of #4243, with its author's consent). Part 2: an off order that expires and is renewed each tick. Covers houses with a timed switch. For a driven curve or set point without one the check row says `not covered`.",
+ "brief": "Heat returns if Home Assistant stops. Part 1: a check row, and recipes per relay and per make of pump (the form and the example of #4243, with its author's consent). Part 2: an off order that expires and is renewed each tick. Covers houses with a timed switch. For a driven curve or set point without one the check row says `not covered`."
+}

@@ -1,0 +1,64 @@
+{
+ "group": "R13-CARD-DRAWINGS",
+ "lane": "CARD",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "M",
+ "wave": 1,
+ "issues": [
+  5283,
+  5289,
+  5292,
+  5296
+ ],
+ "findings": [
+  "D4-s1-01",
+  "D4-s3-03",
+  "D4-s3-07",
+  "D4-s3-73"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+  "tests/card.mjs"
+ ],
+ "seam": "card",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "classes": [
+  "P9"
+ ],
+ "adr": "ADR-R13-012",
+ "design": "approved: r13 card house, Known faults",
+ "carry": [],
+ "architect_note": "The pipe that leads nowhere (`processTagRouting`, `teeAt`; the trial diff in house.md clears all seven test houses), the empty space below the setup boxes, a box as wide as its widest row in the language, and one frame that draws from the measured width.",
+ "brief": "The pipe that leads nowhere (`processTagRouting`, `teeAt`; the trial diff in house.md clears all seven test houses), the empty space below the setup boxes, a box as wide as its widest row in the language, and one frame that draws from the measured width."
+}

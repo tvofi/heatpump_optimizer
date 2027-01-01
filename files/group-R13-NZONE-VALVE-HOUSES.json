@@ -1,0 +1,53 @@
+{
+ "group": "R13-NZONE-VALVE-HOUSES",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 4,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-NZONE-ROOM-LAW"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/room_alloc.py",
+  "custom_components/heatpump_optimizer/emitter_learning.py",
+  "custom_components/heatpump_optimizer/zone_learning.py"
+ ],
+ "seam": "solver",
+ "hot_files": [],
+ "classes": [],
+ "adr": "ADR-R13-013",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "Houses behind a mixing valve, where the zone's emitters are learned. No second learner: main's has the source already. What is missing is the proof: five cells at 30 minutes over the full weather set.",
+ "brief": "Houses behind a mixing valve, where the zone's emitters are learned. No second learner: main's has the source already. What is missing is the proof: five cells at 30 minutes over the full weather set."
+}

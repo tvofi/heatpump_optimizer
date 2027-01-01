@@ -1,0 +1,59 @@
+{
+ "group": "R13-HUB-SPLIT",
+ "lane": "CORE",
+ "kind": "refactor",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "M",
+ "wave": 3,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-SEAM-FEEDS",
+  "R13-SEAM-LIFECYCLE",
+  "R13-SOLVE-INPUTS"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/worker_pipe.py",
+  "custom_components/heatpump_optimizer/solve_record.py",
+  "custom_components/heatpump_optimizer/entry_config.py",
+  "custom_components/heatpump_optimizer/rooms.py"
+ ],
+ "seam": "hub",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/coordinator.py"
+ ],
+ "classes": [],
+ "adr": "ADR-R13-010",
+ "design": "adr",
+ "carry": [],
+ "architect_note": "The process worker leaves the coordinator (about 400 lines and seven globals), yes/no questions about the installation move to entry_config, and room readings stop loading solver arithmetic. No finding: it ends three calls that go the wrong way, and takes 400 lines out of the hub.",
+ "brief": "The process worker leaves the coordinator (about 400 lines and seven globals), yes/no questions about the installation move to entry_config, and room readings stop loading solver arithmetic. No finding: it ends three calls that go the wrong way, and takes 400 lines out of the hub."
+}

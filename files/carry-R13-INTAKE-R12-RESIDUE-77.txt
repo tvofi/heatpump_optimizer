@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): Harness gap of the why-now matrix (coordinator, 26 December): it has no hot-water run; add one. [Read at main 3080188d92: dev/audit/harnesses/r12_outside_why_now.py exists; no hot-water run of the matrix was found]

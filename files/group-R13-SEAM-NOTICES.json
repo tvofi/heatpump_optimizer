@@ -1,0 +1,93 @@
+{
+ "group": "R13-SEAM-NOTICES",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 2,
+ "issues": [
+  4746,
+  5093,
+  5097,
+  5112,
+  5200,
+  5231,
+  5232,
+  5233,
+  5310,
+  5321,
+  5460
+ ],
+ "findings": [
+  "D1-s2-74",
+  "D10-s2-01",
+  "D10-s2-02",
+  "D10-s2-71",
+  "D10-s2-72",
+  "D12-s1-71",
+  "D12-s2-78",
+  "D17-s1-04",
+  "D17-s3-74",
+  "D7-s4-74"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/issues.py",
+  "custom_components/heatpump_optimizer/repairs.py",
+  "custom_components/heatpump_optimizer/setpoint_check.py",
+  "custom_components/heatpump_optimizer/notifier.py",
+  "custom_components/heatpump_optimizer/legionella.py",
+  "custom_components/heatpump_optimizer/legionella_notices.py",
+  "custom_components/heatpump_optimizer/__init__.py"
+ ],
+ "seam": "install services",
+ "hot_files": [],
+ "classes": [
+  "N-future-instant",
+  "N-restart",
+  "N-shared-config",
+  "N-structure-blind",
+  "N-uncleared-issue",
+  "P2"
+ ],
+ "adr": "ADR-R13-011",
+ "design": "adr",
+ "carry": [],
+ "architect_note": "A notice is raised with its entry, kept over a reload, and cleared by the first settled cycle that does not raise it again. Checks return findings and never touch the registry. A feature switched off withdraws what it said. Reverses D6-s6-03's repair: its test stays and must hold. D12-s2-78 ships first, alone: a house without hot water is offered a wrong write to the tank. The prototype shows the score, not the finished move: it still hands `hass` to every check, and block_duty fails 8 of 286. A check takes readings and settings only.",
+ "brief": "A notice is raised with its entry, kept over a reload, and cleared by the first settled cycle that does not raise it again. Checks return findings and never touch the registry. A feature switched off withdraws what it said. Reverses D6-s6-03's repair: its test stays and must hold. D12-s2-78 ships first, alone: a house without hot water is offered a wrong write to the tank. The prototype shows the score, not the finished move: it still hands `hass` to every check, and block_duty fails 8 of 286. A check takes readings and settings only.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; setpoint_check imports neither homeassistant nor issues and names no hass.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "setpoint_check imports neither homeassistant nor issues and names no hass"
+ ]
+}

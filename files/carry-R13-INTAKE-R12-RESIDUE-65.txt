@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): Open note of the cycle-mean-draw review (bbcb9d6fb2): _fold_measured_cop and cycle_elec_kwh still use one reading a cycle. [Read at main 3080188d92: flow_meter.py:374 and heat_energy.py:579-585: one power reading a cycle on a counter meter]

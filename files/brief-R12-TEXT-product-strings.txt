@@ -1,0 +1,1 @@
+Every string after the last change that moves one, with one table of writing rules per language checked beside sentence case.

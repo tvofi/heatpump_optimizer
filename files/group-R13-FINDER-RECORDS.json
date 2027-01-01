@@ -1,0 +1,50 @@
+{
+ "group": "R13-FINDER-RECORDS",
+ "lane": "C",
+ "kind": "record",
+ "class": "instrument",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "S",
+ "wave": 1,
+ "issues": [],
+ "findings": [],
+ "after": [],
+ "files": [
+  "dev/audit/rounds/round12/",
+  "dev/audit/rounds/round13/"
+ ],
+ "seam": "governance records",
+ "hot_files": [],
+ "classes": [],
+ "adr": "ADR-R13-015",
+ "design": "none",
+ "carry": [],
+ "architect_note": "Round 12's finder reports and one judge record land, round 13's with them, without which three terms of the objective cannot be read. Coverage is read per step from round 13's reports and each short step is named.",
+ "brief": "Round 12's finder reports and one judge record land, round 13's with them, without which three terms of the objective cannot be read. Coverage is read per step from round 13's reports and each short step is named."
+}

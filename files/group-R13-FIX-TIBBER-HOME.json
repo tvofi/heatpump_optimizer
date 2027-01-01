@@ -1,0 +1,56 @@
+{
+ "group": "R13-FIX-TIBBER-HOME",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "high",
+ "size": "S",
+ "wave": 2,
+ "issues": [
+  5188
+ ],
+ "findings": [
+  "D12-s2-03"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/price_model.py",
+  "tests/features_plan.py"
+ ],
+ "seam": "solver",
+ "hot_files": [],
+ "classes": [
+  "N-partial-payload-parse"
+ ],
+ "adr": "ADR-R13-010",
+ "design": "none",
+ "carry": [],
+ "architect_note": "An account whose first home has no subscription gets no prices, and the setup never ends. The rule: the first home where it has a subscription, as today; else the only home that has one. Where several others have one, nothing is guessed: prices differ by area, so the choice comes with R13-SEAM-FEEDS, which moves this rule as it stands into the one Tibber client. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding.",
+ "brief": "An account whose first home has no subscription gets no prices, and the setup never ends. The rule: the first home where it has a subscription, as today; else the only home that has one. Where several others have one, nothing is guessed: prices differ by area, so the choice comes with R13-SEAM-FEEDS, which moves this rule as it stands into the one Tibber client. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding."
+}

@@ -1,0 +1,1 @@
+From R12-OWNER-COMBI-LAYERED-P0 carry 1 (0-based) at roster 4600f0adf5ef: From P17's first review (probe/pre-simplify-p17-a0da6e41-local f2829105). Plan row revision 21 asks P17 to draw the combi store as one tank from the stored kind that P0 brings, with new browser rows; P17's branch does not hold it, and the row merges behind P0.

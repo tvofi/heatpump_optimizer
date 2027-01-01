@@ -1,0 +1,60 @@
+{
+ "group": "R13-FIX-BLOCK-FLOOR",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "high",
+ "size": "S",
+ "wave": 2,
+ "issues": [
+  5108
+ ],
+ "findings": [
+  "D17-s3-02"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/boost.py",
+  "README.md",
+  "docs/dashboard-card.md",
+  "tests/block_duty.py",
+  "tests/boost_duration.py",
+  "tests/features_actuation.py"
+ ],
+ "seam": "overrides",
+ "hot_files": [],
+ "classes": [
+  "P2"
+ ],
+ "adr": "ADR-R13-003",
+ "design": "none",
+ "carry": [],
+ "architect_note": "With heating blocked the room falls to 15.25 degrees in every house. The block ends at the floor the README names: the house's lowest comfort temperature less economy's 1.5 degrees, never under 15, taken from the function the plan itself uses (`zone_solver.widened_floor`) on the band before it was widened. R13-TIMED-WISH then asks the same function, per zone. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding. Two checks in features_actuation.py expect the old 15 degrees (the house without an indoor sensor, and the resume margins) and change with it.",
+ "brief": "With heating blocked the room falls to 15.25 degrees in every house. The block ends at the floor the README names: the house's lowest comfort temperature less economy's 1.5 degrees, never under 15, taken from the function the plan itself uses (`zone_solver.widened_floor`) on the band before it was widened. R13-TIMED-WISH then asks the same function, per zone. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding. Two checks in features_actuation.py expect the old 15 degrees (the house without an indoor sensor, and the resume margins) and change with it."
+}

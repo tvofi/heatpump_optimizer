@@ -1,0 +1,56 @@
+{
+ "group": "R13-ALL-WELL",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "M",
+ "wave": 3,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-CARD-HOUSE",
+  "R13-MESSAGE-PATH"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/all_well.py",
+  "custom_components/heatpump_optimizer/sensor.py",
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "seam": "surface",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "classes": [],
+ "adr": "ADR-R13-011",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "One line, one sensor, one place that writes the sentence; the card prints it. With `still learning`. A stale input gives `cannot see`, never `well`. The score moves to the health page. A house without a room sensor reads `room not measured`, not a fault.",
+ "brief": "One line, one sensor, one place that writes the sentence; the card prints it. With `still learning`. A stale input gives `cannot see`, never `well`. The score moves to the health page. A house without a room sensor reads `room not measured`, not a fault."
+}

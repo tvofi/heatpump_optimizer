@@ -1,0 +1,66 @@
+{
+ "group": "R13-EMITTER-KNOWN",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 2,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-FIX-LOOP-READING",
+  "R13-HOTFIX-LIVE-1"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/emitters.py",
+  "custom_components/heatpump_optimizer/emitter_learning.py",
+  "custom_components/heatpump_optimizer/thermal_learning.py",
+  "custom_components/heatpump_optimizer/valve_store.py",
+  "custom_components/heatpump_optimizer/store_schema.py",
+  "custom_components/heatpump_optimizer/slab_seed.py",
+  "custom_components/heatpump_optimizer/thermal_model.py"
+ ],
+ "seam": "physics",
+ "hot_files": [],
+ "classes": [],
+ "adr": "ADR-R13-008",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "What counts as known. One rule: a value with no samples gives way (COP, solar, buffer, emitters, hot water). The first figure of every emitter kind comes from the house's own loss and design temperature, since the nameplate is 3 to 10 times what one night measured. A floor for the supply temperature that emitters can use. Plans move in every house with emitters: claim the direction. A return reading goes to the store of its own loop; the form asks which loop the sensor is in. Until then, by R13-FIX-LOOP-READING, it is not used where the lower floor has radiators and the upper a floor loop. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
+ "brief": "What counts as known. One rule: a value with no samples gives way (COP, solar, buffer, emitters, hot water). The first figure of every emitter kind comes from the house's own loss and design temperature, since the nameplate is 3 to 10 times what one night measured. A floor for the supply temperature that emitters can use. Plans move in every house with emitters: claim the direction. A return reading goes to the store of its own loop; the form asks which loop the sensor is in. Until then, by R13-FIX-LOOP-READING, it is not used where the lower floor has radiators and the upper a floor loop. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; duplication_copies and params_over_10 do not rise.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "duplication_copies and params_over_10 do not rise"
+ ]
+}

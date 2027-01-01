@@ -1,0 +1,1 @@
+plan r12 revision 17; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-SIMPLIFY-P08, R12-SIMPLIFY-P11): Plan revision 21 (0a305e1fa3): row added with its edges. | round 13 plan (plan/r13): absorbed into R13-SEAM-SOLVE-RECORD

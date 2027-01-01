@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): D14-s1-03: unbuilt; carried from R12-SEAM-cycle-lifecycle. [Read at main 3080188d92: only the register row is on origin, without a text; ask round 12's D14 record for it or close the row as unreadable]

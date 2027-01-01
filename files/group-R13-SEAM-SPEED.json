@@ -1,0 +1,78 @@
+{
+ "group": "R13-SEAM-SPEED",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "L",
+ "wave": 2,
+ "issues": [
+  5432,
+  5434,
+  5508
+ ],
+ "findings": [
+  "D14-s3-06",
+  "D9-s1-02",
+  "D9-s3-04"
+ ],
+ "after": [
+  "R13-SEAM-STEP-KERNEL",
+  "R13-STRESS-GUARD"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/zone_physics.py",
+  "custom_components/heatpump_optimizer/optimizer.py",
+  "custom_components/heatpump_optimizer/work.py",
+  "custom_components/heatpump_optimizer/solve_gate.py"
+ ],
+ "seam": "solver",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/optimizer.py"
+ ],
+ "classes": [
+  "N-solve-recompute",
+  "R9-ROW-STALE"
+ ],
+ "adr": "ADR-R13-007",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "The valved walk. First re-measure at main: pull requests 5045 and 5058 made a step cheaper after the baseline. Then the valved sub-step walk as one array operation. One limit for a plan: 60 s on a Pi 4 (B1 of D9-criteria.md), the box figure derived from it; the older 30 s on the box goes. The two reflective writes the merged step-speed work added to zone_physics.py go here. It also pays the larger part of the what-if page's aim: the house with two zones and a tank needs a walk about five times cheaper for a quick solve under 9 s on a Pi 4. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
+ "brief": "The valved walk. First re-measure at main: pull requests 5045 and 5058 made a step cheaper after the baseline. Then the valved sub-step walk as one array operation. One limit for a plan: 60 s on a Pi 4 (B1 of D9-criteria.md), the box figure derived from it; the older 30 s on the box goes. The two reflective writes the merged step-speed work added to zone_physics.py go here. It also pays the larger part of the what-if page's aim: the house with two zones and a tank needs a walk about five times cheaper for a quick solve under 9 s on a Pi 4. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; reflective_writes back to 13, its value at the baseline; golden plans equal, or claimed with their direction; duplication_copies and params_over_10 do not rise.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "reflective_writes back to 13, its value at the baseline",
+  "golden plans equal, or claimed with their direction",
+  "duplication_copies and params_over_10 do not rise"
+ ]
+}

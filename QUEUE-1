@@ -1,0 +1,254 @@
+set-stage R12-TEXT-product-strings not-started
+set-stage R12-TEXT-comments-production not-started
+set-stage R12-TEXT-dev-docs not-started
+set-stage R12-CLASS-CLOSE-GOV not-started
+append-group R13-FIX-TWO-FLOOR-VALVE @files/group-R13-FIX-TWO-FLOOR-VALVE.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-STRESS-GUARD @files/group-R13-STRESS-GUARD.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-MEASURES-HONEST @files/group-R13-MEASURES-HONEST.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-CHECKS-SAY-RED @files/group-R13-CHECKS-SAY-RED.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-REPLAY-HOME @files/group-R13-REPLAY-HOME.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-CARD-HELPERS @files/group-R13-CARD-HELPERS.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-CARD-DRAWINGS @files/group-R13-CARD-DRAWINGS.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-DAY-RECORD @files/group-R13-DAY-RECORD.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-CALENDAR-AND-SMALL @files/group-R13-CALENDAR-AND-SMALL.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-BLUEPRINTS @files/group-R13-BLUEPRINTS.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-STEP-KERNEL @files/group-R13-SEAM-STEP-KERNEL.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-SPEED @files/group-R13-SEAM-SPEED.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-SOLVE-RECORD @files/group-R13-SEAM-SOLVE-RECORD.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-PINS @files/group-R13-SEAM-PINS.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-COMFORT-MONEY @files/group-R13-COMFORT-MONEY.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-OBJECTIVE @files/group-R13-SEAM-OBJECTIVE.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-FIX-FREQ-SPLIT @files/group-R13-FIX-FREQ-SPLIT.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-WRITE-DOOR @files/group-R13-SEAM-WRITE-DOOR.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-HOLD-LEDGER @files/group-R13-SEAM-HOLD-LEDGER.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-STEP-PASS @files/group-R13-SEAM-STEP-PASS.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-HYBRID-SOURCE @files/group-R13-HYBRID-SOURCE.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-POWER-LOOP @files/group-R13-SEAM-POWER-LOOP.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SAFE-STOP @files/group-R13-SAFE-STOP.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-FIX-BLOCK-FLOOR @files/group-R13-FIX-BLOCK-FLOOR.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-TIMED-WISH @files/group-R13-TIMED-WISH.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-HONEST-SAVING @files/group-R13-HONEST-SAVING.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SOLVE-INPUTS @files/group-R13-SOLVE-INPUTS.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-THERMOSTAT @files/group-R13-THERMOSTAT.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-HOT-WATER-WISH @files/group-R13-HOT-WATER-WISH.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-COP-LEARNER @files/group-R13-COP-LEARNER.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-LEARN-EVIDENCE @files/group-R13-SEAM-LEARN-EVIDENCE.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-LEARNER-LAWS @files/group-R13-LEARNER-LAWS.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-FIX-LOOP-READING @files/group-R13-FIX-LOOP-READING.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-EMITTER-KNOWN @files/group-R13-EMITTER-KNOWN.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-NOTICES @files/group-R13-SEAM-NOTICES.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-MESSAGE-PATH @files/group-R13-MESSAGE-PATH.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SENSOR-PLACEMENT @files/group-R13-SENSOR-PLACEMENT.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SYSID-ONE-FIT @files/group-R13-SYSID-ONE-FIT.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-STEP-INPUT @files/group-R13-STEP-INPUT.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-READINGS @files/group-R13-SEAM-READINGS.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-NUMBER-DOOR @files/group-R13-NUMBER-DOOR.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-FIX-TIBBER-HOME @files/group-R13-FIX-TIBBER-HOME.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-FEEDS @files/group-R13-SEAM-FEEDS.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SETTINGS-TABLE @files/group-R13-SETTINGS-TABLE.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-PRICE-SOURCES @files/group-R13-PRICE-SOURCES.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-FIX-STORE-SAVE @files/group-R13-FIX-STORE-SAVE.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-LIFECYCLE @files/group-R13-SEAM-LIFECYCLE.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-HUB-SPLIT @files/group-R13-HUB-SPLIT.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-CAPS-AND-FLOORS @files/group-R13-CAPS-AND-FLOORS.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-BACKUP-HEATER @files/group-R13-BACKUP-HEATER.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-ALL-WELL @files/group-R13-ALL-WELL.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEAM-ENTITIES @files/group-R13-SEAM-ENTITIES.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-INPUT-RANKING @files/group-R13-INPUT-RANKING.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-FIRST-HOUR @files/group-R13-FIRST-HOUR.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-NZONE-PUBLISH @files/group-R13-NZONE-PUBLISH.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-CARD-HOUSE-ZONES @files/group-R13-CARD-HOUSE-ZONES.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-PAUSE @files/group-R13-PAUSE.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-FAMILY-VIEW @files/group-R13-FAMILY-VIEW.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-QUICK-SOLVE @files/group-R13-QUICK-SOLVE.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-WHAT-IF-PAGE @files/group-R13-WHAT-IF-PAGE.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-LOOK-BACK @files/group-R13-LOOK-BACK.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-ONE-ENGINE-END @files/group-R13-ONE-ENGINE-END.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-NZONE-ROOM-LAW @files/group-R13-NZONE-ROOM-LAW.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-NZONE-ACTUATION @files/group-R13-NZONE-ACTUATION.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-NZONE-FORM @files/group-R13-NZONE-FORM.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-NZONE-VALVE-HOUSES @files/group-R13-NZONE-VALVE-HOUSES.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-ONE-FACT-ONE-OWNER @files/group-R13-ONE-FACT-ONE-OWNER.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-HA-RULES @files/group-R13-HA-RULES.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-RECORDS-ONE-READER @files/group-R13-RECORDS-ONE-READER.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-FINDER-RECORDS @files/group-R13-FINDER-RECORDS.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-AUDIT-UNIVERSE @files/group-R13-AUDIT-UNIVERSE.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-HELD-OUT @files/group-R13-HELD-OUT.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-SEVERITY-TEXT @files/group-R13-SEVERITY-TEXT.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-AUDIT-PLAN-PERMANENT @files/group-R13-AUDIT-PLAN-PERMANENT.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-BETA-CHANNEL @files/group-R13-BETA-CHANNEL.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-ONE-RECORD @files/group-R13-ONE-RECORD.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-MESSAGE-FORM @files/group-R13-MESSAGE-FORM.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-NZONE-BARE-VALVES @files/group-R13-NZONE-BARE-VALVES.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-NZONE-BARE-FORM @files/group-R13-NZONE-BARE-FORM.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-WHAT-IF-DAY-WARMTH @files/group-R13-WHAT-IF-DAY-WARMTH.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-TEXT-DOCS @files/group-R13-TEXT-DOCS.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+append-group R13-TEXT-VERIFY @files/group-R13-TEXT-VERIFY.json --reason 'round 13 approved plan (plan/r13 e4dd4e526)'
+set-after R13-ASSISTANT-REMOVAL -
+edit-brief R13-ASSISTANT-REMOVAL @files/brief-R13-ASSISTANT-REMOVAL.txt
+set-files R13-ASSISTANT-REMOVAL '' --set-files custom_components/heatpump_optimizer/assistant.py,custom_components/heatpump_optimizer/assistant_flow.py,custom_components/heatpump_optimizer/config_flow.py,custom_components/heatpump_optimizer/zone_answers.py,custom_components/heatpump_optimizer/services.yaml,custom_components/heatpump_optimizer/strings.json,docs/configuration.md --set-hot config_flow.py,strings.json
+set-field R13-ASSISTANT-REMOVAL source audit
+set-field R13-ASSISTANT-REMOVAL class production
+set-resume R13-ASSISTANT-REMOVAL 'after the owner approves the plan: the fixer' --field next_step
+set-after R13-HOT-WATER-STEP R13-SEAM-SOLVE-RECORD
+edit-brief R13-HOT-WATER-STEP @files/brief-R13-HOT-WATER-STEP.txt
+set-files R13-HOT-WATER-STEP '' --set-files custom_components/heatpump_optimizer/dhw_planner.py,custom_components/heatpump_optimizer/dhw_charges.py,custom_components/heatpump_optimizer/thermal_model.py,custom_components/heatpump_optimizer/duty_ledger.py,custom_components/heatpump_optimizer/heat_energy.py,custom_components/heatpump_optimizer/optimizer.py,custom_components/heatpump_optimizer/strings.json --set-hot optimizer.py,strings.json
+set-size R13-HOT-WATER-STEP L
+set-field R13-HOT-WATER-STEP source audit
+set-field R13-HOT-WATER-STEP class production
+set-field R13-HOT-WATER-STEP kind defect
+set-resume R13-HOT-WATER-STEP 'after the owner approves the plan: the design' --field next_step
+set-after R13-HELP-PAGE R13-ASSISTANT-REMOVAL
+edit-brief R13-HELP-PAGE @files/brief-R13-HELP-PAGE.txt
+set-files R13-HELP-PAGE '' --set-files custom_components/heatpump_optimizer/config_flow.py,custom_components/heatpump_optimizer/solve_pipeline.py,custom_components/heatpump_optimizer/strings.json,custom_components/heatpump_optimizer/services.py,custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js --set-hot config_flow.py,strings.json,coordinator.py,heatpump-optimizer-card.js
+set-size R13-HELP-PAGE L
+set-field R13-HELP-PAGE source audit
+set-field R13-HELP-PAGE class production
+set-resume R13-HELP-PAGE 'after the owner approves the plan: the fixer' --field next_step
+set-after R13-CARD-HOUSE R13-CARD-HELPERS
+edit-brief R13-CARD-HOUSE @files/brief-R13-CARD-HOUSE.txt
+set-files R13-CARD-HOUSE '' --set-files custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js,tests/card.mjs,tests/card_browser.mjs,docs/dashboard-card.md --set-hot heatpump-optimizer-card.js
+set-size R13-CARD-HOUSE XL
+set-field R13-CARD-HOUSE source audit
+set-field R13-CARD-HOUSE class production
+set-resume R13-CARD-HOUSE 'after the owner approves the plan: the fixer' --field next_step
+set-after R12-TEXT-product-strings R12-LEDGERED-SURVIVORS,R13-BACKUP-HEATER,R13-BLUEPRINTS,R13-CALENDAR-AND-SMALL,R13-CAPS-AND-FLOORS,R13-CARD-DRAWINGS,R13-COP-LEARNER,R13-FAMILY-VIEW,R13-FIRST-HOUR,R13-FIX-TWO-FLOOR-VALVE,R13-HA-DEPS,R13-HA-RULES,R13-HELP-PAGE,R13-HUB-SPLIT,R13-HYBRID-SOURCE,R13-LEARNER-LAWS,R13-LOOK-BACK,R13-MESSAGE-FORM,R13-NUMBER-DOOR,R13-NZONE-BARE-FORM,R13-NZONE-VALVE-HOUSES,R13-ONE-FACT-ONE-OWNER,R13-PRICE-SOURCES,R13-SAFE-STOP,R13-SEAM-ENTITIES,R13-SEAM-PINS,R13-SEAM-READINGS,R13-SENSOR-PLACEMENT,R13-STEP-INPUT,R13-WHAT-IF-DAY-WARMTH
+edit-brief R12-TEXT-product-strings @files/brief-R12-TEXT-product-strings.txt
+set-files R12-TEXT-product-strings '' --set-files custom_components/heatpump_optimizer/strings.json,custom_components/heatpump_optimizer/translations/ --set-hot strings.json
+set-size R12-TEXT-product-strings M
+set-field R12-TEXT-product-strings class production
+unwire-issue R12-TEXT-product-strings 4425
+unwire-issue R12-TEXT-product-strings 4532
+unwire-issue R12-TEXT-product-strings 4547
+set-after R12-TEXT-comments-production R12-LEDGERED-SURVIVORS,R13-BACKUP-HEATER,R13-BLUEPRINTS,R13-CALENDAR-AND-SMALL,R13-CAPS-AND-FLOORS,R13-CARD-DRAWINGS,R13-COP-LEARNER,R13-FAMILY-VIEW,R13-FIRST-HOUR,R13-FIX-TWO-FLOOR-VALVE,R13-HA-DEPS,R13-HA-RULES,R13-HELP-PAGE,R13-HUB-SPLIT,R13-HYBRID-SOURCE,R13-LEARNER-LAWS,R13-LOOK-BACK,R13-MESSAGE-FORM,R13-NUMBER-DOOR,R13-NZONE-BARE-FORM,R13-NZONE-VALVE-HOUSES,R13-ONE-FACT-ONE-OWNER,R13-PRICE-SOURCES,R13-SAFE-STOP,R13-SEAM-ENTITIES,R13-SEAM-PINS,R13-SEAM-READINGS,R13-SENSOR-PLACEMENT,R13-STEP-INPUT,R13-WHAT-IF-DAY-WARMTH
+edit-brief R12-TEXT-comments-production @files/brief-R12-TEXT-comments-production.txt
+set-files R12-TEXT-comments-production '' --set-files custom_components/heatpump_optimizer/ --set-hot -
+set-field R12-TEXT-comments-production class production
+unwire-issue R12-TEXT-comments-production 4381
+set-after R12-TEXT-comments-tooling R13-CHECKS-SAY-RED
+edit-brief R12-TEXT-comments-tooling @files/brief-R12-TEXT-comments-tooling.txt
+set-files R12-TEXT-comments-tooling '' --set-files tools/,.claude/workflows/,.github/ --set-hot -
+set-field R12-TEXT-comments-tooling class instrument
+set-after R12-TEXT-dev-docs -
+edit-brief R12-TEXT-dev-docs @files/brief-R12-TEXT-dev-docs.txt
+set-files R12-TEXT-dev-docs '' --set-files dev/,CLAUDE.md,ROADMAP.md --set-hot -
+set-field R12-TEXT-dev-docs class instrument
+unwire-issue R12-TEXT-dev-docs 4477
+unwire-issue R12-TEXT-dev-docs 4524
+unwire-issue R12-TEXT-dev-docs 4530
+unwire-issue R12-TEXT-dev-docs 4542
+set-after R12-TEXT-comments-tests R12-LEDGERED-SURVIVORS,R13-BACKUP-HEATER,R13-BLUEPRINTS,R13-CALENDAR-AND-SMALL,R13-CAPS-AND-FLOORS,R13-CARD-DRAWINGS,R13-COP-LEARNER,R13-FAMILY-VIEW,R13-FIRST-HOUR,R13-FIX-TWO-FLOOR-VALVE,R13-HA-DEPS,R13-HA-RULES,R13-HELP-PAGE,R13-HUB-SPLIT,R13-HYBRID-SOURCE,R13-LEARNER-LAWS,R13-LOOK-BACK,R13-MESSAGE-FORM,R13-NUMBER-DOOR,R13-NZONE-BARE-FORM,R13-NZONE-VALVE-HOUSES,R13-ONE-FACT-ONE-OWNER,R13-PRICE-SOURCES,R13-SAFE-STOP,R13-SEAM-ENTITIES,R13-SEAM-PINS,R13-SEAM-READINGS,R13-SENSOR-PLACEMENT,R13-STEP-INPUT,R13-WHAT-IF-DAY-WARMTH
+edit-brief R12-TEXT-comments-tests @files/brief-R12-TEXT-comments-tests.txt
+set-files R12-TEXT-comments-tests '' --set-files tests/ --set-hot -
+set-field R12-TEXT-comments-tests class instrument
+edit-brief R13-HOTFIX-LIVE-1 @files/brief-R13-HOTFIX-LIVE-1.txt
+edit-brief R13-GATE-writer-reviewer @files/brief-R13-GATE-writer-reviewer.txt
+edit-brief R13-ROSTER-derived-done @files/brief-R13-ROSTER-derived-done.txt
+set-after R12-LEDGERED-SURVIVORS -
+set-files R12-LEDGERED-SURVIVORS '' --set-hot -
+set-after R12-OWNER-BUG-CAUSE -
+set-after R12-OWNER-SETUP-TESTS R13-SEAM-SOLVE-RECORD
+set-after R12-CLASS-CLOSE-PRODUCT R12-LEDGERED-SURVIVORS,R13-BACKUP-HEATER,R13-BLUEPRINTS,R13-CALENDAR-AND-SMALL,R13-CAPS-AND-FLOORS,R13-CARD-DRAWINGS,R13-COP-LEARNER,R13-FAMILY-VIEW,R13-FIRST-HOUR,R13-FIX-TWO-FLOOR-VALVE,R13-HA-DEPS,R13-HA-RULES,R13-HELP-PAGE,R13-HUB-SPLIT,R13-HYBRID-SOURCE,R13-LEARNER-LAWS,R13-LOOK-BACK,R13-MESSAGE-FORM,R13-NUMBER-DOOR,R13-NZONE-BARE-FORM,R13-NZONE-VALVE-HOUSES,R13-ONE-FACT-ONE-OWNER,R13-PRICE-SOURCES,R13-SAFE-STOP,R13-SEAM-ENTITIES,R13-SEAM-PINS,R13-SEAM-READINGS,R13-SENSOR-PLACEMENT,R13-STEP-INPUT,R13-WHAT-IF-DAY-WARMTH
+set-after R12-CLASS-CLOSE-GOV R13-AUDIT-UNIVERSE,R13-CHECKS-SAY-RED,R13-POLICY-standin,R13-RECORDS-ONE-READER
+set-after R13-CLOSEOUT-CLEANUP R12-CLASS-CLOSE-GOV,R12-CLASS-CLOSE-PRODUCT,R12-OWNER-BUG-CAUSE,R12-OWNER-SETUP-TESTS,R13-AUDIT-PLAN-PERMANENT,R13-BETA-CHANNEL,R13-DOCS-CHANGE-FIRST,R13-HELD-OUT,R13-LEAD-exam,R13-ONE-RECORD,R13-OWNER-CI-TIME,R13-POLICY-full-universe,R13-SEVERITY-TEXT,R13-TEXT-VERIFY
+wire-issue R13-GATE-no-admin 5337
+wire-issue R13-GATE-writer-reviewer 5338
+wire-issue R13-ROSTER-derived-done 5439
+wire-issue R13-GATE-no-admin 5462
+wire-issue R13-LOOPS-end 5422
+wire-issue R13-LOOPS-end 5358
+wire-issue R13-ASSISTANT-REMOVAL 5105
+wire-issue R13-HOT-WATER-STEP 5115
+wire-issue R13-CARD-HOUSE 5284
+wire-issue R13-ASSISTANT-REMOVAL 5647
+wire-issue R13-HOT-WATER-STEP 5327
+wire-issue R13-HOT-WATER-STEP 5330
+wire-issue R13-HOT-WATER-STEP 5333
+wire-issue R13-ASSISTANT-REMOVAL 5265
+wire-issue R13-POLICY-standin 5392
+wire-issue R13-POLICY-standin 5495
+wire-issue R13-POLICY-standin 5496
+wire-issue R13-POLICY-standin 5393
+wire-issue R13-POLICY-standin 5417
+wire-issue R13-ROSTER-derived-done 5378
+wire-issue R13-POLICY-standin 5390
+wire-issue R13-POLICY-standin 5796
+wire-issue R13-POLICY-standin 5385
+wire-issue R13-OWNER-CI-TIME 5480
+wire-issue R12-TEXT-product-strings 5478
+wire-issue R12-TEXT-product-strings 5479
+wire-issue R13-ASSISTANT-REMOVAL 5224
+wire-issue R13-CARD-HOUSE 5285
+wire-issue R13-CARD-HOUSE 5286
+wire-issue R13-CARD-HOUSE 5287
+wire-issue R13-ASSISTANT-REMOVAL 5324
+wire-issue R12-TEXT-product-strings 5303
+wire-issue R13-ASSISTANT-REMOVAL 5205
+wire-issue R13-CARD-HOUSE 5290
+wire-issue R13-CARD-HOUSE 5293
+wire-issue R13-CARD-HOUSE 5306
+wire-issue R12-TEXT-comments-tooling 5785
+wire-issue R12-TEXT-comments-production 5778
+wire-issue R12-TEXT-comments-production 5780
+wire-issue R12-TEXT-comments-tests 5783
+wire-issue R12-TEXT-comments-tests 5784
+wire-issue R12-TEXT-comments-tooling 5781
+wire-issue R12-TEXT-comments-tooling 5782
+wire-issue R12-TEXT-comments-tooling 5773
+wire-issue R12-TEXT-comments-tooling 5774
+wire-issue R12-TEXT-comments-tooling 5791
+wire-issue R12-TEXT-comments-production 5788
+wire-issue R12-TEXT-comments-tests 5790
+wire-issue R12-TEXT-comments-tests 5765
+wire-issue R12-TEXT-dev-docs 5766
+wire-issue R12-TEXT-dev-docs 5767
+wire-issue R12-TEXT-dev-docs 5768
+wire-issue R12-TEXT-comments-production 5776
+wire-issue R12-TEXT-comments-production 5777
+wire-issue R12-TEXT-comments-production 5779
+wire-issue R12-TEXT-comments-tooling 5771
+wire-issue R12-TEXT-comments-tooling 5769
+wire-issue R12-TEXT-dev-docs 5757
+wire-issue R12-TEXT-comments-tooling 5772
+wire-issue R12-TEXT-comments-tooling 5789
+wire-issue R12-TEXT-comments-tooling 5787
+wire-issue R12-TEXT-comments-tests 5758
+wire-issue R12-TEXT-comments-tests 5759
+wire-issue R12-TEXT-comments-tests 5760
+wire-issue R12-TEXT-product-strings 5779
+wire-issue R12-TEXT-dev-docs 5775
+wire-issue R12-TEXT-dev-docs 5785
+wire-issue R12-TEXT-product-strings 5780
+wire-issue R12-TEXT-comments-production 5756
+wire-issue R12-TEXT-product-strings 5762
+wire-issue R12-TEXT-comments-production 5511
+wire-issue R12-TEXT-comments-tooling 5770
+wire-issue R12-TEXT-comments-tooling 5515
+wire-issue R13-POLICY-standin 5461
+wire-issue R12-TEXT-product-strings 5251
+wire-issue R13-HOT-WATER-STEP 5437
+wire-issue R12-TEXT-product-strings 4531
+wire-issue R12-TEXT-product-strings 4544
+wire-issue R12-TEXT-product-strings 4545
+wire-issue R12-TEXT-comments-production 4387
+wire-issue R12-TEXT-comments-production 4388
+wire-issue R12-TEXT-comments-production 4389
+wire-issue R12-TEXT-comments-production 4527
+wire-issue R12-TEXT-dev-docs 4538
+wire-issue R12-TEXT-dev-docs 4539
+wire-issue R12-TEXT-dev-docs 4540
+wire-issue R12-TEXT-dev-docs 4541
+wire-issue R12-TEXT-dev-docs 4543
+wire-issue R12-TEXT-dev-docs 4607
+wire-issue R12-TEXT-dev-docs 4730
+wire-issue R12-TEXT-dev-docs 4739
+wire-issue R12-TEXT-dev-docs 4759
+wire-issue R13-POLICY-standin 3656
+wire-issue R13-POLICY-standin 4625
+wire-issue R13-POLICY-standin 4735
+wire-issue R13-POLICY-standin 4978
+wire-issue R13-POLICY-standin 4979
+wire-issue R13-POLICY-standin 4980
+wire-issue R12-CLASS-CLOSE-GOV 3313
+wire-issue R12-CLASS-CLOSE-GOV 3369
+wire-issue R12-CLASS-CLOSE-GOV 3961

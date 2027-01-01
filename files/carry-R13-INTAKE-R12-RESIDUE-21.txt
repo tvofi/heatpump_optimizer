@@ -1,0 +1,1 @@
+From R12-OWNER-EMITTER-CONDUCTANCE carry 2 (0-based) at roster 4600f0adf5ef: The dividing line between the two learners (from the circulation design's review): with the room over its set point, one sample moves one learner, never both.

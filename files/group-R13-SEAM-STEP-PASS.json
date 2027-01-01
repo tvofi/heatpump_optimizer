@@ -1,0 +1,89 @@
+{
+ "group": "R13-SEAM-STEP-PASS",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "L",
+ "wave": 3,
+ "issues": [
+  5083,
+  5092,
+  5103,
+  5104,
+  5186,
+  5210,
+  5211,
+  5236
+ ],
+ "findings": [
+  "D12-s1-01",
+  "D16-s1-01",
+  "D16-s1-02",
+  "D16-s1-79",
+  "D16-s2-04",
+  "D16-s2-72",
+  "D16-s2-74",
+  "D17-s1-02"
+ ],
+ "after": [
+  "R13-FIX-FREQ-SPLIT",
+  "R13-SEAM-HOLD-LEDGER",
+  "R13-SEAM-WRITE-DOOR"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "custom_components/heatpump_optimizer/pump_schedule.py",
+  "custom_components/heatpump_optimizer/pump_signals.py",
+  "custom_components/heatpump_optimizer/legionella.py",
+  "custom_components/heatpump_optimizer/disinfection.py",
+  "custom_components/heatpump_optimizer/coordinator.py"
+ ],
+ "seam": "pump duty",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "custom_components/heatpump_optimizer/coordinator.py"
+ ],
+ "classes": [
+  "N-mode-coupled-write",
+  "N-stale-step-actuation",
+  "N-unreleased-hold",
+  "P2"
+ ],
+ "adr": "ADR-R13-002",
+ "design": "adr",
+ "carry": [
+  "prework-stale-and-restore.md:6: Record marked loaded before read",
+  "prework-stale-and-restore.md:10: ECL110 readback has no age",
+  "late-review-carries.md:71: Circulation part 2: build or refuse",
+  "late-review-carries.md:77: Circulation part 2: build or refuse"
+ ],
+ "architect_note": "One ticker in the cycle's own order, and one frozen record of what this house can do (hot water, a switch, its modes, a driven curve) that every row function reads. The started disinfection finishes (the owner's order of 25 December) inside the same pass. Learners share `_commanded_split`: a control of their own. Supply reads the effective plan, and a closed run clears its on flag too: one half alone still switches on wrongly (D16-s2-72). It takes two things from the groups before it: from the write door the answer that a command is still owed, and from the hold ledger the hand-back when an option is switched off (D12-s1-01), which has no exit today.",
+ "brief": "One ticker in the cycle's own order, and one frozen record of what this house can do (hot water, a switch, its modes, a driven curve) that every row function reads. The started disinfection finishes (the owner's order of 25 December) inside the same pass. Learners share `_commanded_split`: a control of their own. Supply reads the effective plan, and a closed run clears its on flag too: one half alone still switches on wrongly (D16-s2-72). It takes two things from the groups before it: from the write door the answer that a command is still owed, and from the hold ledger the hand-back when an option is switched off (D12-s1-01), which has no exit today."
+}

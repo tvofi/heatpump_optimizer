@@ -1,0 +1,55 @@
+{
+ "group": "R13-LOOK-BACK",
+ "lane": "CARD",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "M",
+ "wave": 4,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-CARD-HOUSE",
+  "R13-DAY-RECORD"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+  "custom_components/heatpump_optimizer/services.py"
+ ],
+ "seam": "card",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "classes": [],
+ "adr": "ADR-R13-012",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "The page that reads the day record.",
+ "brief": "The page that reads the day record."
+}

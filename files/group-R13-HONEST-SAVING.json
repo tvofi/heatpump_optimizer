@@ -1,0 +1,69 @@
+{
+ "group": "R13-HONEST-SAVING",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 2,
+ "issues": [
+  5260,
+  5490,
+  5492
+ ],
+ "findings": [
+  "D14-s1-73",
+  "D14-s3-71",
+  "D2-s3-77"
+ ],
+ "after": [
+  "R13-CARD-HELPERS"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/ledger.py",
+  "custom_components/heatpump_optimizer/scenario_savings.py",
+  "custom_components/heatpump_optimizer/payload.py",
+  "custom_components/heatpump_optimizer/sensor.py",
+  "custom_components/heatpump_optimizer/tariff.py",
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "seam": "money",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "classes": [
+  "N-period-rollover",
+  "N-wrong-law"
+ ],
+ "adr": "ADR-R13-011",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "The saving in parts that sum to today's total to the cent: cheaper hours, cooler rooms, stored heat. One length of a month, published. A peak window closes by the clock, whatever the call order.",
+ "brief": "The saving in parts that sum to today's total to the cent: cheaper hours, cooler rooms, stored heat. One length of a month, published. A peak window closes by the clock, whatever the call order."
+}

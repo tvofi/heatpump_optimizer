@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): D7-k1-9, scorer half (issue #4672 is closed; its half in tests/structure.py is built): public_unused and the liveness of members count a load from dead code. At main 3080188d92: a helper whose one caller is dead reads as used inside its module (public_surface.py:107-140). Owner to cut: R13-ARCHSCORE-COUNTERS.

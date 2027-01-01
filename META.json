@@ -1,0 +1,1436 @@
+{
+ "new": 82,
+ "shared": 30,
+ "live_only": 32,
+ "lines": 775,
+ "ops": {
+  "set-stage": 37,
+  "append-group": 82,
+  "set-after": 15,
+  "edit-brief": 12,
+  "set-files": 10,
+  "set-field": 14,
+  "set-resume": 36,
+  "set-size": 4,
+  "append-carry": 236,
+  "unwire-issue": 8,
+  "mark-carry": 220,
+  "wire-issue": 101
+ },
+ "moves": 193,
+ "dismiss": 27,
+ "unrouted": [],
+ "reopen": [
+  "R12-TEXT-product-strings",
+  "R12-TEXT-comments-production",
+  "R12-TEXT-dev-docs"
+ ],
+ "temporary": [
+  "R12-CLASS-CLOSE-GOV"
+ ],
+ "wire": {
+  "wired": 76,
+  "already in the group": 876,
+  "no issue": 1,
+  "wired, draft issue with no finding": 25
+ },
+ "pointers_dropped": [
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#76: Matrix settings not built by coordinator's function"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#79: No test lives a plan on a colder day"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#93: Defrost-flag check misses a copied flag"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#95: throwaway_git lacks how-to-test sentence"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#117: Per-row before and after of setup matrix not found"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#118: No test runs flow-saved zone groups through coordinator"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#119: Zone-group rows missing from D12 matrix"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#122: Named mutation or swap check still missing"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#123: Cycle-lane house ruling not landed"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#124: Named mutation or swap check still missing"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#125: D3-s3-04 and -05 have no text"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#126: Unjudged test leads to read"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#127: Cycle memory floor passes a doubled leak"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#128: Service double differs from Home Assistant on unavailable entities"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#135: Named mutation or swap check still missing"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#136: Proposal: nightly traceback count includes dumps"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#171: Setup-outcome reader hides lost or uncovered rows"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#172: Setup-outcome reader hides lost or uncovered rows"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#181: Swap case E lacks re-record step"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#182: Service double differs from Home Assistant on unavailable entities"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "R13-INTAKE-R12-RESIDUE#183: Service double differs from Home Assistant on unavailable entities"
+  ],
+  [
+   "R13-CARD-DRAWINGS",
+   "R13-PROCESS-VIEW-LOOSE-PIPE#0: Open round 13 group carry"
+  ],
+  [
+   "R13-CARD-DRAWINGS",
+   "R13-SETUP-BOX-SPACE#0: Open round 13 group carry"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "R13-INTAKE-R12-RESIDUE#59: solve_time_ms omits repair rounds"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "R13-INTAKE-R12-RESIDUE#63: displacement_bias lead still owed"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "R13-INTAKE-R12-RESIDUE#91: Hot-water LP uses single secant"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "R13-INTAKE-R12-RESIDUE#163: Solver objective carry: #4451, #4590, #4658"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "R13-INTAKE-R12-RESIDUE#164: Solver objective carry: #4451, #4590, #4658"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "R13-INTAKE-R12-RESIDUE#165: Solver objective carry: #4451, #4590, #4658"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "R13-INTAKE-R12-RESIDUE#166: Solver objective carry: #4451, #4590, #4658"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "R13-INTAKE-R12-RESIDUE#176: Away hot water draws and reheat caps"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "R13-INTAKE-R12-RESIDUE#177: Away hot water draws and reheat caps"
+  ],
+  [
+   "R13-SEAM-STEP-PASS",
+   "R13-INTAKE-R12-RESIDUE#57: Pause books no start it causes"
+  ],
+  [
+   "R13-SEAM-STEP-PASS",
+   "R13-INTAKE-R12-RESIDUE#167: Power loop matrix rows; worse Flow rows await owner"
+  ],
+  [
+   "R13-SEAM-STEP-PASS",
+   "R13-INTAKE-R12-RESIDUE#168: Power loop case or test still owed"
+  ],
+  [
+   "R13-SEAM-STEP-PASS",
+   "R13-INTAKE-R12-RESIDUE#169: Power loop case or test still owed"
+  ],
+  [
+   "R13-SEAM-STEP-PASS",
+   "R13-INTAKE-R12-RESIDUE#174: Three postponed circulation parts: plan or refuse"
+  ],
+  [
+   "R13-SEAM-STEP-PASS",
+   "R13-INTAKE-R12-RESIDUE#175: Two power-loop leads not carried over"
+  ],
+  [
+   "R13-SEAM-LEARN-EVIDENCE",
+   "R13-INTAKE-R12-RESIDUE#21: Constraint: one sample moves one learner"
+  ],
+  [
+   "R13-SEAM-LEARN-EVIDENCE",
+   "R13-INTAKE-R12-RESIDUE#24: Design point N12 still to read"
+  ],
+  [
+   "R13-SEAM-LEARN-EVIDENCE",
+   "R13-INTAKE-R12-RESIDUE#65: Folded COP and energy use one reading a cycle"
+  ],
+  [
+   "R13-SEAM-LEARN-EVIDENCE",
+   "R13-INTAKE-R12-RESIDUE#78: COP slope default 0 against text's 0.05 to 0.15"
+  ],
+  [
+   "R13-SEAM-LEARN-EVIDENCE",
+   "R13-INTAKE-R12-RESIDUE#82: Two live-bundle figures still unmeasured"
+  ],
+  [
+   "R13-SEAM-LEARN-EVIDENCE",
+   "R13-INTAKE-R12-RESIDUE#92: Learns from unconfirmed self-modulating readings"
+  ],
+  [
+   "R13-SEAM-LEARN-EVIDENCE",
+   "R13-INTAKE-R12-RESIDUE#94: House learner accepts nothing with resting draw"
+  ],
+  [
+   "R13-SEAM-LEARN-EVIDENCE",
+   "R13-INTAKE-R12-RESIDUE#170: Valve shift false reading without pump entity"
+  ],
+  [
+   "R13-SEAM-LEARN-EVIDENCE",
+   "R13-INTAKE-R12-RESIDUE#173: Removed SIMPLIFY-P11 code still on main"
+  ],
+  [
+   "R13-SYSID-ONE-FIT",
+   "R13-ONE-ZONE-EXPERIMENT-SIZE#0: Open round 13 group carry"
+  ],
+  [
+   "R13-SYSID-ONE-FIT",
+   "R13-ONE-ZONE-EXPERIMENT-SIZE#1: Open round 13 group carry"
+  ],
+  [
+   "R13-SYSID-ONE-FIT",
+   "R13-ONE-ZONE-EXPERIMENT-SIZE#2: Open round 13 group carry"
+  ],
+  [
+   "R13-SETTINGS-TABLE",
+   "R12-CLASS-CLOSE-PRODUCT#30: D10-s1-03 unbuilt"
+  ],
+  [
+   "R13-SETTINGS-TABLE",
+   "R13-INTAKE-R12-RESIDUE#54: Class issue closing with sweep as proof still owed"
+  ],
+  [
+   "R13-SETTINGS-TABLE",
+   "R13-INTAKE-R12-RESIDUE#66: Gap advisor sets mean against reading peak"
+  ],
+  [
+   "R13-SETTINGS-TABLE",
+   "R13-INTAKE-R12-RESIDUE#68: Price check omits VAT; flat prices publish a saving"
+  ],
+  [
+   "R13-SETTINGS-TABLE",
+   "R13-INTAKE-R12-RESIDUE#70: Recovery line names Tibber for price entity"
+  ],
+  [
+   "R13-SETTINGS-TABLE",
+   "R13-INTAKE-R12-RESIDUE#106: Six error texts give no figure (issue #4423)"
+  ],
+  [
+   "R13-SETTINGS-TABLE",
+   "R13-ARCHITECT-PLAN#0: Plan must order R13-HA-DEPS first"
+  ],
+  [
+   "R13-SETTINGS-TABLE",
+   "R13-COMBI-QUICK-SETUP#0: Open round 13 group carry"
+  ],
+  [
+   "R13-SETTINGS-TABLE",
+   "R13-COMBI-QUICK-SETUP#1: Open round 13 group carry"
+  ],
+  [
+   "R13-SETTINGS-TABLE",
+   "R13-COMBI-QUICK-SETUP#2: Open round 13 group carry"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R12-CLASS-CLOSE-PRODUCT#15: Finding ids not shown built after batch A"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R12-CLASS-CLOSE-PRODUCT#17: Finding carried as unbuilt; no R13 id of same root seen"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R12-CLASS-CLOSE-PRODUCT#18: Finding carried as unbuilt; no R13 id of same root seen"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R12-CLASS-CLOSE-PRODUCT#20: Finding carried as unbuilt; no R13 id of same root seen"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R12-CLASS-CLOSE-PRODUCT#21: Finding carried as unbuilt; no R13 id of same root seen"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R12-CLASS-CLOSE-PRODUCT#22: Finding carried as unbuilt; no R13 id of same root seen"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R13-INTAKE-R12-RESIDUE#51: Held-hour matrix reading owed"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R13-INTAKE-R12-RESIDUE#55: Age-comparison counts to re-read at build base"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R13-INTAKE-R12-RESIDUE#60: Log prints savings at full float precision"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R13-INTAKE-R12-RESIDUE#69: Unreadable grid fee: shown and planned prices differ"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R13-INTAKE-R12-RESIDUE#75: Next-room prediction made during experiment"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R13-INTAKE-R12-RESIDUE#84: First refresh after set-point change shows old plan"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R13-INTAKE-R12-RESIDUE#134: One silent error handler shape open"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R13-INTAKE-R12-RESIDUE#178: Accepted trade of expired-forecast repair"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R13-INTAKE-R12-RESIDUE#179: Accepted trade of expired-forecast repair"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "R13-INTAKE-R12-RESIDUE#180: Accepted trade of expired-forecast repair"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-INTAKE-R12-RESIDUE#19: Owner order: per-zone emitter learners; part 2 not complete"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-INTAKE-R12-RESIDUE#22: Emitter learner per zone group not built"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-INTAKE-R12-RESIDUE#23: Constraint: zone learner separability gate stays"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-INTAKE-R12-RESIDUE#47: Replay must close circuit; check per group"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-INTAKE-R12-RESIDUE#48: One-kind condition to delete in emitter part 3"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#0: Open round 13 group carry"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#1: Open round 13 group carry"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#2: Open round 13 group carry"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#3: Release condition on zone setup flow"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#4: Open round 13 group carry"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#5: Open round 13 group carry"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#6: Open round 13 group carry"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#7: Open round 13 group carry"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#8: Open round 13 group carry"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#9: Open round 13 group carry"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#10: Open round 13 group carry"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#11: Open round 13 group carry"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#12: Open round 13 group carry"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#13: Open round 13 group carry"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "R13-NZONE-FULL-MODEL#14: Open round 13 group carry"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#0: Register finding still listed; text-docs surface"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#1: Register finding still listed; text-docs surface"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#2: Register finding still listed; text-docs surface"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#3: configuration.md or README sentence still to correct"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#4: configuration.md or README sentence still to correct"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#5: Finding ids placed here without a findings-list row"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#6: configuration.md or README sentence still to correct"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#7: User pages still state old facts"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#8: Register docs finding, not shown repaired"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#9: Register docs finding, not shown repaired"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#10: Register docs finding, not shown repaired"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#11: Register docs finding, not shown repaired"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#12: Register docs finding, not shown repaired"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#13: Finding ids placed here without a findings-list row"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "R13-INTAKE-R12-RESIDUE#14: User pages still state old facts"
+  ],
+  [
+   "R13-TEXT-VERIFY",
+   "R12-TEXT-verify-docs#0: Issue #4379 long-sentence rewrite lost in a merge"
+  ],
+  [
+   "R13-TEXT-VERIFY",
+   "R12-TEXT-verify-docs#1: Standing text rule to verify on docs"
+  ],
+  [
+   "R13-TEXT-VERIFY",
+   "R12-TEXT-verify-dev#0: Development text still to state the tree"
+  ],
+  [
+   "R13-TEXT-VERIFY",
+   "R12-TEXT-verify-dev#1: Development text still to state the tree"
+  ],
+  [
+   "R13-TEXT-VERIFY",
+   "R12-TEXT-verify-dev#2: Development text still to state the tree"
+  ],
+  [
+   "R13-TEXT-VERIFY",
+   "R12-TEXT-verify-dev#3: Development text still to state the tree"
+  ],
+  [
+   "R13-TEXT-VERIFY",
+   "R12-TEXT-verify-dev#4: Development text still to state the tree"
+  ],
+  [
+   "R13-TEXT-VERIFY",
+   "R12-TEXT-verify-dev#5: Development text still to state the tree"
+  ],
+  [
+   "R13-TEXT-VERIFY",
+   "R12-TEXT-verify-dev#6: Development text still to state the tree"
+  ],
+  [
+   "R13-TEXT-VERIFY",
+   "R12-TEXT-verify-dev#7: Development text still to state the tree"
+  ],
+  [
+   "R13-TEXT-VERIFY",
+   "R12-TEXT-verify-dev#8: Development text still to state the tree"
+  ],
+  [
+   "R13-TEXT-VERIFY",
+   "R12-TEXT-verify-dev#9: Development text still to state the tree"
+  ],
+  [
+   "R13-ASSISTANT-REMOVAL",
+   "R13-ASSISTANT-REMOVAL#0: Open round 13 group carry"
+  ],
+  [
+   "R13-ASSISTANT-REMOVAL",
+   "R13-ASSISTANT-REMOVAL#1: Audit faults to reproduce or drop"
+  ],
+  [
+   "R13-ASSISTANT-REMOVAL",
+   "R13-ASSISTANT-REMOVAL#2: Open round 13 group carry"
+  ],
+  [
+   "R13-ASSISTANT-REMOVAL",
+   "R13-ASSISTANT-REMOVAL#3: Open round 13 group carry"
+  ],
+  [
+   "R13-ASSISTANT-REMOVAL",
+   "R13-ASSISTANT-REMOVAL#4: Open round 13 group carry"
+  ],
+  [
+   "R13-ASSISTANT-REMOVAL",
+   "R13-ASSISTANT-REMOVAL#5: Open round 13 group carry"
+  ],
+  [
+   "R13-ASSISTANT-REMOVAL",
+   "R13-ASSISTANT-REMOVAL#6: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-INTAKE-R12-RESIDUE#71: Combi buffer probe never detects unplanned charge; layouts disagree"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#0: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#1: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#2: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#3: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#4: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#5: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#6: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#7: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#8: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#9: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#10: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#11: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#12: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#13: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#14: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#15: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#16: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#17: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#18: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#19: Open round 13 group carry"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#20: Unanswered mixed combi tank planned as layered"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "R13-HOT-WATER-STEP#21: Open round 13 group carry"
+  ],
+  [
+   "R13-CARD-HOUSE",
+   "R13-INTAKE-R12-RESIDUE#44: Card should draw combi store as one tank"
+  ],
+  [
+   "R13-CARD-HOUSE",
+   "R13-INTAKE-R12-RESIDUE#67: Disinfection release shown as safety reason"
+  ],
+  [
+   "R13-CARD-HOUSE",
+   "R13-INTAKE-R12-RESIDUE#160: Card shows Fahrenheit value with fixed Celsius"
+  ],
+  [
+   "R13-CARD-HOUSE",
+   "R13-CARD-HOUSE#0: Open round 13 group carry"
+  ],
+  [
+   "R12-TEXT-product-strings",
+   "R13-INTAKE-R12-RESIDUE#107: Three wrong strings (issue #4531)"
+  ],
+  [
+   "R12-TEXT-product-strings",
+   "R13-INTAKE-R12-RESIDUE#108: One-zone tank loss text wrong (issue #4544)"
+  ],
+  [
+   "R12-TEXT-comments-production",
+   "R13-INTAKE-R12-RESIDUE#109: Reset reasons and attribute texts (issue #4545)"
+  ],
+  [
+   "R12-TEXT-comments-production",
+   "R13-INTAKE-R12-RESIDUE#110: Long comment sentences (issue #4389)"
+  ],
+  [
+   "R12-TEXT-comments-production",
+   "R13-INTAKE-R12-RESIDUE#111: Production comments contradict code"
+  ],
+  [
+   "R12-TEXT-comments-production",
+   "R13-INTAKE-R12-RESIDUE#112: Card heading comments per subject not written"
+  ],
+  [
+   "R12-TEXT-comments-production",
+   "R13-INTAKE-R12-RESIDUE#113: Production comments contradict code"
+  ],
+  [
+   "R12-TEXT-comments-production",
+   "R13-INTAKE-R12-RESIDUE#114: Production comments contradict code"
+  ],
+  [
+   "R12-TEXT-comments-production",
+   "R13-INTAKE-R12-RESIDUE#115: Long comment sentences (issue #4389)"
+  ],
+  [
+   "R12-TEXT-comments-production",
+   "R13-INTAKE-R12-RESIDUE#116: Machine-grade card text (issue #4527)"
+  ],
+  [
+   "R12-TEXT-comments-tooling",
+   "R12-TEXT-comments-tooling#0: Finding ids placed here without a findings-list row"
+  ],
+  [
+   "R12-TEXT-dev-docs",
+   "R13-INTAKE-R12-RESIDUE#153: Comment class roll-up members still open"
+  ],
+  [
+   "R12-TEXT-dev-docs",
+   "R13-INTAKE-R12-RESIDUE#154: Comment class roll-up members still open"
+  ],
+  [
+   "R12-TEXT-dev-docs",
+   "R13-INTAKE-R12-RESIDUE#161: Stale path citations untriaged"
+  ],
+  [
+   "R13-OWNER-CI-TIME",
+   "R13-INTAKE-R12-RESIDUE#62: stress.py ratio over budget when last read"
+  ],
+  [
+   "R13-OWNER-CI-TIME",
+   "R13-INTAKE-R12-RESIDUE#96: Field census trigger never decided"
+  ],
+  [
+   "R13-OWNER-CI-TIME",
+   "R13-INTAKE-R12-RESIDUE#98: Decision card P9 parts unbuilt, undecided"
+  ],
+  [
+   "R13-OWNER-CI-TIME",
+   "R13-INTAKE-R12-RESIDUE#151: No workflow runs live scope check"
+  ],
+  [
+   "R13-OWNER-CI-TIME",
+   "R13-OWNER-CI-TIME#0: Open round 13 group carry"
+  ],
+  [
+   "R13-OWNER-CI-TIME",
+   "R13-OWNER-CI-TIME#1: Rows per diff in minutes; whole set nightly"
+  ],
+  [
+   "R13-GATE-writer-reviewer",
+   "R13-GATE-writer-reviewer#0: Open round 13 group carry"
+  ],
+  [
+   "R13-GATE-writer-reviewer",
+   "R13-GATE-writer-reviewer#1: Open round 13 group carry"
+  ],
+  [
+   "R13-GATE-writer-reviewer",
+   "R13-GATE-writer-reviewer#2: Open round 13 group carry"
+  ],
+  [
+   "R13-GATE-writer-reviewer",
+   "R13-GATE-writer-reviewer#3: Open round 13 group carry"
+  ],
+  [
+   "R13-GATE-no-admin",
+   "R13-GATE-no-admin#0: Open round 13 group carry"
+  ],
+  [
+   "R13-ROSTER-derived-done",
+   "R13-ROSTER-derived-done#0: Open round 13 group carry"
+  ],
+  [
+   "R13-ROSTER-derived-done",
+   "R13-ROSTER-derived-done#1: Open round 13 group carry"
+  ],
+  [
+   "R13-ROSTER-derived-done",
+   "R13-ROSTER-derived-done#2: Open round 13 group carry"
+  ],
+  [
+   "R13-POLICY-standin",
+   "R13-INTAKE-R12-RESIDUE#83: Proposed errexit bug class neither minted nor refused"
+  ],
+  [
+   "R13-POLICY-standin",
+   "R13-INTAKE-R12-RESIDUE#120: Stateless-docs rulings: move superseded pages"
+  ],
+  [
+   "R13-POLICY-standin",
+   "R13-INTAKE-R12-RESIDUE#146: Issue #4625 left for the owner"
+  ],
+  [
+   "R13-POLICY-standin",
+   "R13-INTAKE-R12-RESIDUE#152: Two owner clarifications not in policy text"
+  ],
+  [
+   "R13-POLICY-standin",
+   "R13-POLICY-standin#0: Open round 13 group carry"
+  ],
+  [
+   "R13-POLICY-standin",
+   "R13-POLICY-standin#1: Open round 13 group carry"
+  ],
+  [
+   "R13-POLICY-full-universe",
+   "R13-POLICY-full-universe#0: Open round 13 group carry"
+  ],
+  [
+   "R13-POLICY-full-universe",
+   "R13-POLICY-full-universe#1: Open round 13 group carry"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#17: Claims harness reads three true claims false"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#52: Enumerator blind spots still stand"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#53: Enumerator blind spots still stand"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#58: D14-s1-03 has no text; read or close"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#72: Class enumerator counts not read after issue closed"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#73: Class enumerator counts not read after issue closed"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#74: Class enumerator counts not read after issue closed"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#77: Why-now matrix has no hot-water run"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#80: Class issues need enumerator reading, repair or closing"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#81: Merge train main mirror never built"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#85: Harness imports unpinned jsonschema"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#86: Orchestrator tick or orphan signal fault"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#87: Orchestrator tick or orphan signal fault"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#88: Orchestrator tick or orphan signal fault"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#89: Body check or red-check rule not shared"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#90: Body check or red-check rule not shared"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#97: Seat tool gap; build or refuse"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#99: Seat tool gap; build or refuse"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#100: Seat tool gap; build or refuse"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#101: Seat tool gap; build or refuse"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#102: Seat tool gap; build or refuse"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#103: Seat tool gap; build or refuse"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#129: Architecture scorer misses a form"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#131: Architecture scorer misses a form"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#132: Scorer still misses update spellings (issue #4677)"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#133: Architecture scorer misses a form"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#138: Audit harness broken or budget straddling"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#139: Friction or instrument finding left open"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#140: Friction or instrument finding left open"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#141: Friction or instrument finding left open"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#142: Friction or instrument finding left open"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#143: Friction or instrument finding left open"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#145: Self-test or ledger check arm missing"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#147: Audit harness broken or budget straddling"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#149: Self-test or ledger check arm missing"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#150: Self-test or ledger check arm missing"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#156: Three duplicated rule copies remain (issue #4734)"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#157: Governance class roll-up remainder"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#158: Governance class roll-up remainder"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#159: Detector blind-spot class unregistered"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "R13-INTAKE-R12-RESIDUE#162: Architecture scorer misses a form"
+  ],
+  [
+   "R13-CLOSEOUT-CLEANUP",
+   "R13-CLOSEOUT-CLEANUP#0: Open round 13 group carry"
+  ]
+ ],
+ "new_text_carries": [
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:10: Two-zone plan_view variant fails; CI never runs it"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:28: 27 guard pins gone; ask why"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:38: Setup-outcomes books time wrong"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:46: No check drives escaping-exception path"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:53: Guard-pin check names to compare"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:68: Named checks missing from old branch"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:78: Six curated houses to rewrite"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:81: Seven survivors without tests"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:91: dead_band has no test"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:92: Idle sub order unchecked"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:96: Reach tracer fails open under coverage"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:97: Reach tracer fails open under coverage"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:103: Deleted zone-write check"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:104: Removed hot-water limit check"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:129: Setup matrix timeout near limit"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:158: HW start check passes only on stand-in value"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:160: Guard pins must not vanish unnamed"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:189: Emitter store meter test has no pin"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:192: List unjudged valve-hybrid scenario"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:203: features_model check red on macOS arm64"
+  ],
+  [
+   "R13-CHECKS-SAY-RED",
+   "late-review-carries.md:207: Setup-outcomes patch to land"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "prework-learner-and-scope.md:2: Rooms return only to lowest temperature"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "prework-learner-and-scope.md:7: One day type for whole plan; no harm measured"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "prework-learner-and-scope.md:9: Recovery estimate holds present outdoor temperature"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "late-review-carries.md:59: walk_to_shortfall back on main"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "late-review-carries.md:115: outlet_bounded_kw omits standing loss"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "late-review-carries.md:185: Softplus costs evaluations; remove or widen"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "late-review-carries.md:186: Cheaper plan reachable, shoulder tariff case"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "late-review-carries.md:195: Long solves or misses in wood or small stores"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "late-review-carries.md:196: Long solves or misses in wood or small stores"
+  ],
+  [
+   "R13-SEAM-OBJECTIVE",
+   "late-review-carries.md:211: Step time goal not met everywhere"
+  ],
+  [
+   "R13-SEAM-STEP-PASS",
+   "prework-stale-and-restore.md:6: Record marked loaded before read"
+  ],
+  [
+   "R13-SEAM-STEP-PASS",
+   "prework-stale-and-restore.md:10: ECL110 readback has no age"
+  ],
+  [
+   "R13-SEAM-STEP-PASS",
+   "late-review-carries.md:71: Circulation part 2: build or refuse"
+  ],
+  [
+   "R13-SEAM-STEP-PASS",
+   "late-review-carries.md:77: Circulation part 2: build or refuse"
+  ],
+  [
+   "R13-SEAM-LEARN-EVIDENCE",
+   "prework-learner-and-scope.md:3: Learned heat loss absorbs unknown gains"
+  ],
+  [
+   "R13-SEAM-LEARN-EVIDENCE",
+   "prework-stale-and-restore.md:9: Humidity row of any age used"
+  ],
+  [
+   "R13-SEAM-LEARN-EVIDENCE",
+   "late-review-carries.md:6: Five removals back on main"
+  ],
+  [
+   "R13-SEAM-LEARN-EVIDENCE",
+   "late-review-carries.md:41: Edited tank keeps old standing loss"
+  ],
+  [
+   "R13-SEAM-LEARN-EVIDENCE",
+   "late-review-carries.md:127: Valve shift false reading, as residue #170"
+  ],
+  [
+   "R13-SETTINGS-TABLE",
+   "prework-learner-and-scope.md:8: Savings back-fill uses weekday comfort on weekends"
+  ],
+  [
+   "R13-SETTINGS-TABLE",
+   "prework-stale-and-restore.md:4: Dead weather feed gives no notice"
+  ],
+  [
+   "R13-SETTINGS-TABLE",
+   "prework-stale-and-restore.md:8: Dead tank sensor value held in payload"
+  ],
+  [
+   "R13-SETTINGS-TABLE",
+   "late-review-carries.md:9: Emptied number returns after refused form"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "prework-learner-and-scope.md:4: Interval draw booked at mean price"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "prework-learner-and-scope.md:5: Tomorrow holiday unknown until midnight"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "prework-stale-and-restore.md:3: Never-repeating meter has no age limit"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "prework-stale-and-restore.md:7: Settings rewrite can lose an options save"
+  ],
+  [
+   "R13-SEAM-LIFECYCLE",
+   "prework-stale-and-restore.md:11: Fan flags have no age table row"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "prework-learner-and-scope.md:6: Zone set to zero loses measured loss; also NZONE carry"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "late-review-carries.md:5: Zone group shown by internal id"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "late-review-carries.md:14: Two-emitter floor stays at nameplate"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "late-review-carries.md:76: Zone night offset ignored"
+  ],
+  [
+   "R13-ONE-ENGINE-END",
+   "late-review-carries.md:105: ZoneActuationSlot came back"
+  ],
+  [
+   "R13-TEXT-DOCS",
+   "late-review-carries.md:7: Two zone sentences"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "late-review-carries.md:119: Combi slab store cannot reach 60 C"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "late-review-carries.md:205: hold_steps dead branch"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "late-review-carries.md:227: Combi slab store cannot reach 60 C"
+  ],
+  [
+   "R13-CARD-HOUSE",
+   "late-review-carries.md:31: Refused download leads nowhere for non-admins"
+  ],
+  [
+   "R13-CARD-HOUSE",
+   "late-review-carries.md:32: iPhone download fix unproven on a phone"
+  ],
+  [
+   "R12-TEXT-product-strings",
+   "late-review-carries.md:190: Wood-tank probe and Danish texts wrong"
+  ],
+  [
+   "R12-TEXT-comments-production",
+   "late-review-carries.md:20: Card comments do not read as sentences"
+  ],
+  [
+   "R12-TEXT-comments-tests",
+   "late-review-carries.md:33: requirements-ci comment out of date"
+  ],
+  [
+   "R13-OWNER-CI-TIME",
+   "late-review-carries.md:85: One gate group must name script removal"
+  ],
+  [
+   "R13-OWNER-CI-TIME",
+   "late-review-carries.md:210: Red governance job leaves gate green"
+  ],
+  [
+   "R13-OWNER-CI-TIME",
+   "r12-missed-proposals.md:P884: Accepted to R13-OWNER-CI-TIME"
+  ],
+  [
+   "R13-OWNER-CI-TIME",
+   "r12-missed-proposals.md:P885: Accepted: grade register on merged tree"
+  ],
+  [
+   "R13-OWNER-CI-TIME",
+   "r12-missed-proposals.md:P889: Deferred to gate groups"
+  ],
+  [
+   "R13-OWNER-CI-TIME",
+   "r12-missed-proposals.md:P892: Deferred to CI-time group"
+  ],
+  [
+   "R13-OWNER-CI-TIME",
+   "r12-missed-proposals.md:P894: Deferred pending a recount"
+  ],
+  [
+   "R13-OWNER-CI-TIME",
+   "r12-missed-proposals.md:P901: Deferred: merge bot switched off"
+  ],
+  [
+   "R13-POLICY-standin",
+   "r12-missed-proposals.md:P902: One item deferred to lead exam"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:15: Ratchet counted blank lines as savings"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:26: Slow-device harness names missing attributes"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:69: Mutant file names text gone from main"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:79: Harness live mode and diagnostics items"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:87: Root-cause file to classify"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:100: Twelve self-tests red on Mac"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:130: Wrong recorded reason for finding 54 item"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:209: prepr self-test too slow; relay retries"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:212: Cause owners to record on roster"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:214: Workflow trial record or token ledger gap"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:215: Workflow trial record or token ledger gap"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:216: Workflow trial record or token ledger gap"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:217: Workflow trial record or token ledger gap"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:218: Workflow trial record or token ledger gap"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:219: Workflow trial record or token ledger gap"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "late-review-carries.md:224: Workflow trial record or token ledger gap"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "r12-missed-proposals.md:P883: Accepted to R13-LOOPS-end"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "r12-missed-proposals.md:P886: Accepted: content guard limit"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "r12-missed-proposals.md:P887: Deferred to roster group"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "r12-missed-proposals.md:P888: Deferred to loops group"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "r12-missed-proposals.md:P890: Deferred to loops group"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "r12-missed-proposals.md:P891: Deferred to one-date group"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "r12-missed-proposals.md:P896: Deferred until after P884"
+  ],
+  [
+   "R12-CLASS-CLOSE-GOV",
+   "r12-missed-proposals.md:P898: Deferred"
+  ],
+  [
+   "R13-CLOSEOUT-CLEANUP",
+   "late-review-carries.md:124: Record line on moved disinfection work"
+  ],
+  [
+   "R13-CLOSEOUT-CLEANUP",
+   "late-review-carries.md:180: Issues without a home; prune step"
+  ]
+ ],
+ "files_not_on_main": [
+  [
+   "R13-HOT-WATER-STEP",
+   "custom_components/heatpump_optimizer/help_checks.py"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "custom_components/heatpump_optimizer/help_page.py"
+  ],
+  [
+   "R13-HOT-WATER-STEP",
+   "tests/help_checks.py"
+  ],
+  [
+   "R13-HELP-PAGE",
+   "custom_components/heatpump_optimizer/help_checks.py"
+  ],
+  [
+   "R13-HELP-PAGE",
+   "custom_components/heatpump_optimizer/help_page.py"
+  ],
+  [
+   "R13-HELP-PAGE",
+   "custom_components/heatpump_optimizer/plan_start.py"
+  ]
+ ],
+ "unwired": [
+  [
+   "R12-TEXT-product-strings",
+   4425
+  ],
+  [
+   "R12-TEXT-product-strings",
+   4532
+  ],
+  [
+   "R12-TEXT-product-strings",
+   4547
+  ],
+  [
+   "R12-TEXT-comments-production",
+   4381
+  ],
+  [
+   "R12-TEXT-dev-docs",
+   4477
+  ],
+  [
+   "R12-TEXT-dev-docs",
+   4524
+  ],
+  [
+   "R12-TEXT-dev-docs",
+   4530
+  ],
+  [
+   "R12-TEXT-dev-docs",
+   4542
+  ]
+ ],
+ "no_issue": [
+  "D5-s3-42"
+ ]
+}

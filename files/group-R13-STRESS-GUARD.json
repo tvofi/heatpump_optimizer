@@ -1,0 +1,71 @@
+{
+ "group": "R13-STRESS-GUARD",
+ "lane": "C",
+ "kind": "defect",
+ "class": "instrument",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "M",
+ "wave": 1,
+ "issues": [
+  5249,
+  5365,
+  5366,
+  5367,
+  5368,
+  5369,
+  5370,
+  5371
+ ],
+ "findings": [
+  "D12-s1-72",
+  "D9-s3-01",
+  "D9-s3-02",
+  "D9-s3-71",
+  "D9-s3-72",
+  "D9-s3-73",
+  "D9-s3-74",
+  "D9-s3-76"
+ ],
+ "after": [],
+ "files": [
+  "tests/stress.py",
+  "tests/generality_matrix.py"
+ ],
+ "seam": "test guards",
+ "hot_files": [],
+ "classes": [
+  "I1",
+  "N-vocabulary-drift"
+ ],
+ "adr": "ADR-R13-007",
+ "design": "none",
+ "carry": [],
+ "architect_note": "The speed check that the solver work is judged by: zone groups and one plant per solve shape come from the setup matrix, time is judged per kind of house as well as over the sweep, hot-water kernel metered apart, `combi_tank` rows run as the house they name. Show the added gate seconds (R13-OWNER-CI-TIME). D9-s3-72 and D9-s3-76 are settled by a sentence. One more row per kind of house: the quick solve, from today's plan with one start, beside the full one.",
+ "brief": "The speed check that the solver work is judged by: zone groups and one plant per solve shape come from the setup matrix, time is judged per kind of house as well as over the sweep, hot-water kernel metered apart, `combi_tank` rows run as the house they name. Show the added gate seconds (R13-OWNER-CI-TIME). D9-s3-72 and D9-s3-76 are settled by a sentence. One more row per kind of house: the quick solve, from today's plan with one start, beside the full one."
+}

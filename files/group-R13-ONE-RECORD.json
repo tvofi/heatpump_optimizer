@@ -1,0 +1,54 @@
+{
+ "group": "R13-ONE-RECORD",
+ "lane": "C",
+ "kind": "instrument",
+ "class": "instrument",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "M",
+ "wave": 3,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-GATE-writer-reviewer",
+  "R13-LOOPS-end",
+  "R13-ROSTER-derived-done"
+ ],
+ "files": [
+  "tools/audit/seat/bus.sh",
+  "tools/audit/seat/roster_edit.py"
+ ],
+ "seam": "governance records",
+ "hot_files": [],
+ "classes": [],
+ "adr": "ADR-R13-017",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "One record and one writer for claims, messages, results and verdicts, one queue, an archive of finished records. No database.",
+ "brief": "One record and one writer for claims, messages, results and verdicts, one queue, an archive of finished records. No database."
+}

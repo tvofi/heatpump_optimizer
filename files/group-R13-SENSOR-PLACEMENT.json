@@ -1,0 +1,57 @@
+{
+ "group": "R13-SENSOR-PLACEMENT",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 3,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-MESSAGE-PATH",
+  "R13-SEAM-LEARN-EVIDENCE"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/room_trust.py",
+  "custom_components/heatpump_optimizer/room_history.py",
+  "custom_components/heatpump_optimizer/learning_freeze.py",
+  "custom_components/heatpump_optimizer/emitter_learning.py",
+  "custom_components/heatpump_optimizer/zone_learning.py",
+  "custom_components/heatpump_optimizer/issues.py"
+ ],
+ "seam": "house learning",
+ "hot_files": [],
+ "classes": [],
+ "adr": "ADR-R13-008",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "One judgement, per sensor and time, of whether a room reading is the room. It decides the placement warning and what every learner leaves out, so the two cannot disagree. Silent for a boost, airing, a stove, strong sun and a light house.",
+ "brief": "One judgement, per sensor and time, of whether a room reading is the room. It decides the placement warning and what every learner leaves out, so the two cannot disagree. Silent for a boost, airing, a stove, strong sun and a light house."
+}

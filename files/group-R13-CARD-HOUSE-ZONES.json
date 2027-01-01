@@ -1,0 +1,55 @@
+{
+ "group": "R13-CARD-HOUSE-ZONES",
+ "lane": "CARD",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 3,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-CARD-HOUSE",
+  "R13-NZONE-PUBLISH"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+  "tests/card.mjs"
+ ],
+ "seam": "card",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "classes": [],
+ "adr": "ADR-R13-012",
+ "design": "approved: house.md",
+ "carry": [],
+ "architect_note": "Steps 5, 8, 9 and 10: the house for zone groups, with each group's name, temperature and line.",
+ "brief": "Steps 5, 8, 9 and 10: the house for zone groups, with each group's name, temperature and line."
+}

@@ -1,0 +1,1 @@
+Away, the reheat estimate (#4749) does not see a cap under the run power: silent mode, a quiet window or the fuse guard. Half power all day, the same house: 0.3 C short even with no draws planned (main is 17.5 C colder there). The planner passes those caps to `run_levels`, the estimate passes none.

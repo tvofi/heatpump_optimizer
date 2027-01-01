@@ -1,0 +1,83 @@
+{
+ "group": "R13-SEAM-STEP-KERNEL",
+ "lane": "CORE",
+ "kind": "refactor",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 2,
+ "issues": [
+  4734,
+  5114,
+  5159,
+  5254,
+  5406,
+  5454
+ ],
+ "findings": [
+  "D2-s1-01",
+  "D2-s1-71",
+  "D2-s1-76",
+  "D7-s3-75",
+  "D7-s4-01"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/zone_physics.py",
+  "custom_components/heatpump_optimizer/valve_store.py",
+  "custom_components/heatpump_optimizer/sysid.py",
+  "custom_components/heatpump_optimizer/zone_groups.py",
+  "custom_components/heatpump_optimizer/thermal_model.py"
+ ],
+ "seam": "physics",
+ "hot_files": [],
+ "classes": [
+  "I5",
+  "N-duplicated-rule",
+  "N-structure-blind",
+  "N-wrong-law",
+  "P2"
+ ],
+ "adr": "ADR-R13-006",
+ "design": "adr",
+ "carry": [],
+ "architect_note": "One step drive and one steady house. New helpers (unvalved drive, direct heat list, state after a step) replace the three spellings in the step functions; new ones for slabs in series, a slab at rest and a node's draw replace the loops in `sysid._held_groups` and `_nzone_top_equilibrium`. The dead limits computed on every valved step go. The direct circuits' limits take their certainty by circuit, which closes a gap the code records itself. Hot-file order: rebase on R13-FIX-TWO-FLOOR-VALVE. D2-s1-71 is a change of behaviour and a commit of its own, outside the equality proof: a capped source never gives less than no source. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
+ "brief": "One step drive and one steady house. New helpers (unvalved drive, direct heat list, state after a step) replace the three spellings in the step functions; new ones for slabs in series, a slab at rest and a node's draw replace the loops in `sysid._held_groups` and `_nzone_top_equilibrium`. The dead limits computed on every valved step go. The direct circuits' limits take their certainty by circuit, which closes a gap the code records itself. Hot-file order: rebase on R13-FIX-TWO-FLOOR-VALVE. D2-s1-71 is a change of behaviour and a commit of its own, outside the equality proof: a capped source never gives less than no source. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; held and top states equal to the last bit over the plant matrix; step time not up (R13-STRESS-GUARD); `k_slab / (ua + k_slab)` spelled only in valve_store; duplication_copies and params_over_10 do not rise.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "held and top states equal to the last bit over the plant matrix",
+  "step time not up (R13-STRESS-GUARD)",
+  "`k_slab / (ua + k_slab)` spelled only in valve_store",
+  "duplication_copies and params_over_10 do not rise"
+ ]
+}

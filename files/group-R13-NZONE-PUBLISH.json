@@ -1,0 +1,59 @@
+{
+ "group": "R13-NZONE-PUBLISH",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "M",
+ "wave": 2,
+ "issues": [
+  5761
+ ],
+ "findings": [
+  "D5-s4-01"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/payload.py",
+  "custom_components/heatpump_optimizer/published_plan.py",
+  "custom_components/heatpump_optimizer/topology.py",
+  "custom_components/heatpump_optimizer/rooms.py",
+  "tests/zone_rows.py"
+ ],
+ "seam": "plan form",
+ "hot_files": [],
+ "classes": [
+  "N-vocabulary-drift"
+ ],
+ "adr": "ADR-R13-013",
+ "design": "approved: design/r13-per-room-r5",
+ "carry": [],
+ "architect_note": "`zones` and `zone_forecast` get their writer: limits, age and whether measured, within 16,384 bytes at 32 zones. The card's test fixture is shown to be the real shape. A box the diagram draws can be moved.",
+ "brief": "`zones` and `zone_forecast` get their writer: limits, age and whether measured, within 16,384 bytes at 32 zones. The card's test fixture is shown to be the real shape. A box the diagram draws can be moved."
+}

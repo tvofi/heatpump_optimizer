@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): Classify the 29 sites of n_solve_recompute.py and close #3794 with the count and controls (from the #4923 carry audit). [Read at main 3080188d92: #3794 was closed with 334371f242, but the class still counts 29 in dev/audit/config/class_ratchet.json and no classification of the 29 was found]

@@ -1,0 +1,79 @@
+{
+ "group": "R13-BLUEPRINTS",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "M",
+ "wave": 1,
+ "issues": [
+  5173,
+  5177,
+  5178,
+  5225,
+  5227,
+  5228,
+  5229,
+  5250,
+  5673
+ ],
+ "findings": [
+  "D12-s2-77",
+  "D17-s3-05",
+  "D17-s3-06",
+  "D17-s3-75",
+  "D4-s2-03",
+  "D4-s2-04",
+  "D4-s2-06",
+  "D4-s2-74",
+  "D6-s2-04"
+ ],
+ "after": [],
+ "files": [
+  "blueprints/automation/",
+  "custom_components/heatpump_optimizer/manual_plan.py",
+  "custom_components/heatpump_optimizer/payload.py",
+  "docs/automations.md"
+ ],
+ "seam": "surface",
+ "hot_files": [],
+ "classes": [
+  "I5",
+  "N-duplicated-rule",
+  "N-event-misattribution",
+  "N-swallowed-failure",
+  "N-table-value",
+  "N-vocabulary-drift"
+ ],
+ "adr": "ADR-R13-011",
+ "design": "none",
+ "carry": [],
+ "architect_note": "Each blueprint reads what the integration publishes instead of guessing: the override's own identity, the day's price level, the house's own load, the receipt held. Users must import them again: first in the notes.",
+ "brief": "Each blueprint reads what the integration publishes instead of guessing: the override's own identity, the day's price level, the house's own load, the receipt held. Users must import them again: first in the notes."
+}

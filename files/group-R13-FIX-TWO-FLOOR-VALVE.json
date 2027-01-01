@@ -1,0 +1,65 @@
+{
+ "group": "R13-FIX-TWO-FLOOR-VALVE",
+ "lane": "CORE",
+ "kind": "bugfix",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "high",
+ "size": "S",
+ "wave": 1,
+ "issues": [
+  5138
+ ],
+ "findings": [
+  "D12-s2-04"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/valve_store.py",
+  "custom_components/heatpump_optimizer/emitters.py",
+  "tests/features_model.py"
+ ],
+ "seam": "physics",
+ "hot_files": [],
+ "classes": [
+  "N-index-space-mix"
+ ],
+ "adr": "ADR-R13-006",
+ "design": "none",
+ "carry": [],
+ "architect_note": "Two floors behind a mixing valve, one of them with two kinds of emitter: every solve crashes and the house gets no plan. `_settled_groups` sums its circuits by zone. Ships alone as a hotfix, with a solve test of that house. R13-SEAM-STEP-KERNEL then deletes the two sibling copies. Under way: ships in v12.0.1, before the plan. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
+ "brief": "Two floors behind a mixing valve, one of them with two kinds of emitter: every solve crashes and the house gets no plan. `_settled_groups` sums its circuits by zone. Ships alone as a hotfix, with a solve test of that house. R13-SEAM-STEP-KERNEL then deletes the two sibling copies. Under way: ships in v12.0.1, before the plan. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; duplication_copies and params_over_10 do not rise.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "duplication_copies and params_over_10 do not rise"
+ ]
+}

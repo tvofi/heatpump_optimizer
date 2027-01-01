@@ -1,0 +1,57 @@
+{
+ "group": "R13-WHAT-IF-DAY-WARMTH",
+ "lane": "CARD",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "S",
+ "wave": 4,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-SEAM-OBJECTIVE",
+  "R13-THERMOSTAT",
+  "R13-WHAT-IF-PAGE"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+  "custom_components/heatpump_optimizer/whatif.py",
+  "tests/card.mjs"
+ ],
+ "seam": "card",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "classes": [],
+ "adr": "ADR-R13-012",
+ "design": "none",
+ "carry": [],
+ "architect_note": "The seventh slider, warmth by day, and its place in the three ready positions. It comes when the thermostat and the new objective have made it move the house. Shown first, in the study's six houses: one degree more leaves no house cooler, where four of six became slightly cooler before. If that does not hold, the slider stays away and the figures go to the owner.",
+ "brief": "The seventh slider, warmth by day, and its place in the three ready positions. It comes when the thermostat and the new objective have made it move the house. Shown first, in the study's six houses: one degree more leaves no house cooler, where four of six became slightly cooler before. If that does not hold, the slider stays away and the figures go to the owner."
+}

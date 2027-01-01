@@ -1,0 +1,58 @@
+{
+ "group": "R13-WHAT-IF-PAGE",
+ "lane": "CARD",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 3,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-CARD-HOUSE",
+  "R13-HONEST-SAVING",
+  "R13-QUICK-SOLVE",
+  "R13-SOLVE-INPUTS"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+  "custom_components/heatpump_optimizer/whatif.py",
+  "custom_components/heatpump_optimizer/services.py"
+ ],
+ "seam": "card",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "classes": [],
+ "adr": "ADR-R13-012",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "Six sliders, the quick plan at once and the full plan after it; cost and coldest room always together. The three comfort choices are three ready positions of the page. The two sliders on the Plan tab go. Warmth by day is not among them yet, since it hardly moves today's plan: R13-WHAT-IF-DAY-WARMTH adds it. Aim: under 10 s on a Pi 4 from letting go of a slider to the new figures, in every kind of house. This group pays for all but the solve, 1 s: the way to the worker and back, its turn before background solves, the drawing. Measured from release to figures, per kind. From the first 0.1 s the page shows that it is calculating and that the old figures are old, with the time expected for this house; for a tank house on a Pi 4 that may be 12 to 45 s. The saving shown at the ready positions is the one of R13-HONEST-SAVING.",
+ "brief": "Six sliders, the quick plan at once and the full plan after it; cost and coldest room always together. The three comfort choices are three ready positions of the page. The two sliders on the Plan tab go. Warmth by day is not among them yet, since it hardly moves today's plan: R13-WHAT-IF-DAY-WARMTH adds it. Aim: under 10 s on a Pi 4 from letting go of a slider to the new figures, in every kind of house. This group pays for all but the solve, 1 s: the way to the worker and back, its turn before background solves, the drawing. Measured from release to figures, per kind. From the first 0.1 s the page shows that it is calculating and that the old figures are old, with the time expected for this house; for a tank house on a Pi 4 that may be 12 to 45 s. The saving shown at the ready positions is the one of R13-HONEST-SAVING."
+}

@@ -1,0 +1,488 @@
+append-carry R13-HOT-WATER-STEP @files/carry-new-56.txt
+append-carry R13-HOT-WATER-STEP @files/carry-new-57.txt
+append-carry R13-HOT-WATER-STEP @files/carry-new-58.txt
+append-carry R13-CARD-HOUSE @files/carry-new-59.txt
+append-carry R13-CARD-HOUSE @files/carry-new-60.txt
+append-carry R12-TEXT-product-strings @files/carry-new-61.txt
+append-carry R12-TEXT-comments-production @files/carry-new-62.txt
+append-carry R12-TEXT-comments-tests @files/carry-new-63.txt
+append-carry R13-OWNER-CI-TIME @files/carry-new-64.txt
+append-carry R13-OWNER-CI-TIME @files/carry-new-65.txt
+append-carry R13-OWNER-CI-TIME @files/carry-new-66.txt
+append-carry R13-OWNER-CI-TIME @files/carry-new-67.txt
+append-carry R13-OWNER-CI-TIME @files/carry-new-68.txt
+append-carry R13-OWNER-CI-TIME @files/carry-new-69.txt
+append-carry R13-OWNER-CI-TIME @files/carry-new-70.txt
+append-carry R13-OWNER-CI-TIME @files/carry-new-71.txt
+append-carry R13-POLICY-standin @files/carry-new-72.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-73.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-74.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-75.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-76.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-77.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-78.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-79.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-80.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-81.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-82.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-83.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-84.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-85.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-86.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-87.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-88.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-89.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-90.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-91.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-92.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-93.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-94.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-95.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-new-96.txt
+append-carry R13-CLOSEOUT-CLEANUP @files/carry-new-97.txt
+append-carry R13-CLOSEOUT-CLEANUP @files/carry-new-98.txt
+append-carry R13-TEXT-VERIFY @files/carry-R12-TEXT-verify-docs-0.txt
+append-carry R13-TEXT-VERIFY @files/carry-R12-TEXT-verify-docs-1.txt
+append-carry R13-TEXT-VERIFY @files/carry-R12-TEXT-verify-dev-0.txt
+append-carry R13-TEXT-VERIFY @files/carry-R12-TEXT-verify-dev-1.txt
+append-carry R13-TEXT-VERIFY @files/carry-R12-TEXT-verify-dev-2.txt
+append-carry R13-TEXT-VERIFY @files/carry-R12-TEXT-verify-dev-3.txt
+append-carry R13-TEXT-VERIFY @files/carry-R12-TEXT-verify-dev-4.txt
+append-carry R13-TEXT-VERIFY @files/carry-R12-TEXT-verify-dev-5.txt
+append-carry R13-TEXT-VERIFY @files/carry-R12-TEXT-verify-dev-6.txt
+append-carry R13-TEXT-VERIFY @files/carry-R12-TEXT-verify-dev-7.txt
+append-carry R13-TEXT-VERIFY @files/carry-R12-TEXT-verify-dev-8.txt
+append-carry R13-TEXT-VERIFY @files/carry-R12-TEXT-verify-dev-9.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-0.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-1.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-2.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-3.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-4.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-5.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-6.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-7.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-8.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-9.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-10.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-11.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-12.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-13.txt
+append-carry R13-TEXT-DOCS @files/carry-R13-INTAKE-R12-RESIDUE-14.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-17.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-INTAKE-R12-RESIDUE-19.txt
+append-carry R13-SEAM-LEARN-EVIDENCE @files/carry-R13-INTAKE-R12-RESIDUE-21.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-INTAKE-R12-RESIDUE-22.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-INTAKE-R12-RESIDUE-23.txt
+append-carry R13-SEAM-LEARN-EVIDENCE @files/carry-R13-INTAKE-R12-RESIDUE-24.txt
+append-carry R13-CARD-HOUSE @files/carry-R13-INTAKE-R12-RESIDUE-44.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-INTAKE-R12-RESIDUE-47.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-INTAKE-R12-RESIDUE-48.txt
+append-carry R13-SEAM-LIFECYCLE @files/carry-R13-INTAKE-R12-RESIDUE-51.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-52.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-53.txt
+append-carry R13-SETTINGS-TABLE @files/carry-R13-INTAKE-R12-RESIDUE-54.txt
+append-carry R13-SEAM-LIFECYCLE @files/carry-R13-INTAKE-R12-RESIDUE-55.txt
+append-carry R13-SEAM-NOTICES @files/carry-R13-INTAKE-R12-RESIDUE-56.txt
+append-carry R13-SEAM-STEP-PASS @files/carry-R13-INTAKE-R12-RESIDUE-57.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-58.txt
+append-carry R13-SEAM-OBJECTIVE @files/carry-R13-INTAKE-R12-RESIDUE-59.txt
+append-carry R13-SEAM-LIFECYCLE @files/carry-R13-INTAKE-R12-RESIDUE-60.txt
+append-carry R13-SEAM-NOTICES @files/carry-R13-INTAKE-R12-RESIDUE-61.txt
+append-carry R13-OWNER-CI-TIME @files/carry-R13-INTAKE-R12-RESIDUE-62.txt
+append-carry R13-SEAM-OBJECTIVE @files/carry-R13-INTAKE-R12-RESIDUE-63.txt
+append-carry R13-SEAM-NOTICES @files/carry-R13-INTAKE-R12-RESIDUE-64.txt
+append-carry R13-SEAM-LEARN-EVIDENCE @files/carry-R13-INTAKE-R12-RESIDUE-65.txt
+append-carry R13-SETTINGS-TABLE @files/carry-R13-INTAKE-R12-RESIDUE-66.txt
+append-carry R13-CARD-HOUSE @files/carry-R13-INTAKE-R12-RESIDUE-67.txt
+append-carry R13-SETTINGS-TABLE @files/carry-R13-INTAKE-R12-RESIDUE-68.txt
+append-carry R13-SEAM-LIFECYCLE @files/carry-R13-INTAKE-R12-RESIDUE-69.txt
+append-carry R13-SETTINGS-TABLE @files/carry-R13-INTAKE-R12-RESIDUE-70.txt
+append-carry R13-HOT-WATER-STEP @files/carry-R13-INTAKE-R12-RESIDUE-71.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-72.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-73.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-74.txt
+append-carry R13-SEAM-LIFECYCLE @files/carry-R13-INTAKE-R12-RESIDUE-75.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-76.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-77.txt
+append-carry R13-SEAM-LEARN-EVIDENCE @files/carry-R13-INTAKE-R12-RESIDUE-78.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-79.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-80.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-81.txt
+append-carry R13-SEAM-LEARN-EVIDENCE @files/carry-R13-INTAKE-R12-RESIDUE-82.txt
+append-carry R13-POLICY-standin @files/carry-R13-INTAKE-R12-RESIDUE-83.txt
+append-carry R13-SEAM-LIFECYCLE @files/carry-R13-INTAKE-R12-RESIDUE-84.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-85.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-86.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-87.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-88.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-89.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-90.txt
+append-carry R13-SEAM-OBJECTIVE @files/carry-R13-INTAKE-R12-RESIDUE-91.txt
+append-carry R13-SEAM-LEARN-EVIDENCE @files/carry-R13-INTAKE-R12-RESIDUE-92.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-93.txt
+append-carry R13-SEAM-LEARN-EVIDENCE @files/carry-R13-INTAKE-R12-RESIDUE-94.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-95.txt
+append-carry R13-OWNER-CI-TIME @files/carry-R13-INTAKE-R12-RESIDUE-96.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-97.txt
+append-carry R13-OWNER-CI-TIME @files/carry-R13-INTAKE-R12-RESIDUE-98.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-99.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-100.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-101.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-102.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-103.txt
+append-carry R13-SETTINGS-TABLE @files/carry-R13-INTAKE-R12-RESIDUE-104.txt
+append-carry R12-TEXT-product-strings @files/carry-R13-INTAKE-R12-RESIDUE-105.txt
+append-carry R13-SETTINGS-TABLE @files/carry-R13-INTAKE-R12-RESIDUE-106.txt
+append-carry R12-TEXT-product-strings @files/carry-R13-INTAKE-R12-RESIDUE-107.txt
+append-carry R12-TEXT-product-strings @files/carry-R13-INTAKE-R12-RESIDUE-108.txt
+append-carry R12-TEXT-comments-production @files/carry-R13-INTAKE-R12-RESIDUE-109.txt
+append-carry R12-TEXT-comments-production @files/carry-R13-INTAKE-R12-RESIDUE-110.txt
+append-carry R12-TEXT-comments-production @files/carry-R13-INTAKE-R12-RESIDUE-111.txt
+append-carry R12-TEXT-comments-production @files/carry-R13-INTAKE-R12-RESIDUE-112.txt
+append-carry R12-TEXT-comments-production @files/carry-R13-INTAKE-R12-RESIDUE-113.txt
+append-carry R12-TEXT-comments-production @files/carry-R13-INTAKE-R12-RESIDUE-114.txt
+append-carry R12-TEXT-comments-production @files/carry-R13-INTAKE-R12-RESIDUE-115.txt
+append-carry R12-TEXT-comments-production @files/carry-R13-INTAKE-R12-RESIDUE-116.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-117.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-118.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-119.txt
+append-carry R13-POLICY-standin @files/carry-R13-INTAKE-R12-RESIDUE-120.txt
+append-carry R13-STRESS-GUARD @files/carry-R13-INTAKE-R12-RESIDUE-121.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-122.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-123.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-124.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-125.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-126.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-127.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-128.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-129.txt
+append-carry R13-MEASURES-HONEST @files/carry-R13-INTAKE-R12-RESIDUE-130.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-131.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-132.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-133.txt
+append-carry R13-SEAM-LIFECYCLE @files/carry-R13-INTAKE-R12-RESIDUE-134.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-135.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-136.txt
+append-carry R13-REPLAY-HOME @files/carry-R13-INTAKE-R12-RESIDUE-137.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-138.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-139.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-140.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-141.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-142.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-143.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-144.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-145.txt
+append-carry R13-POLICY-standin @files/carry-R13-INTAKE-R12-RESIDUE-146.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-147.txt
+append-carry R13-REPLAY-HOME @files/carry-R13-INTAKE-R12-RESIDUE-148.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-149.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-150.txt
+append-carry R13-OWNER-CI-TIME @files/carry-R13-INTAKE-R12-RESIDUE-151.txt
+append-carry R13-POLICY-standin @files/carry-R13-INTAKE-R12-RESIDUE-152.txt
+append-carry R12-TEXT-dev-docs @files/carry-R13-INTAKE-R12-RESIDUE-153.txt
+append-carry R12-TEXT-dev-docs @files/carry-R13-INTAKE-R12-RESIDUE-154.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-155.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-156.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-157.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-158.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-159.txt
+append-carry R13-CARD-HOUSE @files/carry-R13-INTAKE-R12-RESIDUE-160.txt
+append-carry R12-TEXT-dev-docs @files/carry-R13-INTAKE-R12-RESIDUE-161.txt
+append-carry R12-CLASS-CLOSE-GOV @files/carry-R13-INTAKE-R12-RESIDUE-162.txt
+append-carry R13-SEAM-OBJECTIVE @files/carry-R13-INTAKE-R12-RESIDUE-163.txt
+append-carry R13-SEAM-OBJECTIVE @files/carry-R13-INTAKE-R12-RESIDUE-164.txt
+append-carry R13-SEAM-OBJECTIVE @files/carry-R13-INTAKE-R12-RESIDUE-165.txt
+append-carry R13-SEAM-OBJECTIVE @files/carry-R13-INTAKE-R12-RESIDUE-166.txt
+append-carry R13-SEAM-STEP-PASS @files/carry-R13-INTAKE-R12-RESIDUE-167.txt
+append-carry R13-SEAM-STEP-PASS @files/carry-R13-INTAKE-R12-RESIDUE-168.txt
+append-carry R13-SEAM-STEP-PASS @files/carry-R13-INTAKE-R12-RESIDUE-169.txt
+append-carry R13-SEAM-LEARN-EVIDENCE @files/carry-R13-INTAKE-R12-RESIDUE-170.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-171.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-172.txt
+append-carry R13-SEAM-LEARN-EVIDENCE @files/carry-R13-INTAKE-R12-RESIDUE-173.txt
+append-carry R13-SEAM-STEP-PASS @files/carry-R13-INTAKE-R12-RESIDUE-174.txt
+append-carry R13-SEAM-STEP-PASS @files/carry-R13-INTAKE-R12-RESIDUE-175.txt
+append-carry R13-SEAM-OBJECTIVE @files/carry-R13-INTAKE-R12-RESIDUE-176.txt
+append-carry R13-SEAM-OBJECTIVE @files/carry-R13-INTAKE-R12-RESIDUE-177.txt
+append-carry R13-SEAM-LIFECYCLE @files/carry-R13-INTAKE-R12-RESIDUE-178.txt
+append-carry R13-SEAM-LIFECYCLE @files/carry-R13-INTAKE-R12-RESIDUE-179.txt
+append-carry R13-SEAM-LIFECYCLE @files/carry-R13-INTAKE-R12-RESIDUE-180.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-181.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-182.txt
+append-carry R13-CHECKS-SAY-RED @files/carry-R13-INTAKE-R12-RESIDUE-183.txt
+append-carry R13-SETTINGS-TABLE @files/carry-R13-ARCHITECT-PLAN-0.txt
+append-carry R13-CARD-DRAWINGS @files/carry-R13-PROCESS-VIEW-LOOSE-PIPE-0.txt
+append-carry R13-CARD-DRAWINGS @files/carry-R13-SETUP-BOX-SPACE-0.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-0.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-1.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-2.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-3.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-4.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-5.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-6.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-7.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-8.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-9.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-10.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-11.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-12.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-13.txt
+append-carry R13-ONE-ENGINE-END @files/carry-R13-NZONE-FULL-MODEL-14.txt
+append-carry R13-SYSID-ONE-FIT @files/carry-R13-ONE-ZONE-EXPERIMENT-SIZE-0.txt
+append-carry R13-SYSID-ONE-FIT @files/carry-R13-ONE-ZONE-EXPERIMENT-SIZE-1.txt
+append-carry R13-SYSID-ONE-FIT @files/carry-R13-ONE-ZONE-EXPERIMENT-SIZE-2.txt
+append-carry R13-SETTINGS-TABLE @files/carry-R13-COMBI-QUICK-SETUP-0.txt
+append-carry R13-SETTINGS-TABLE @files/carry-R13-COMBI-QUICK-SETUP-1.txt
+append-carry R13-SETTINGS-TABLE @files/carry-R13-COMBI-QUICK-SETUP-2.txt
+mark-carry R12-TEXT-verify-docs moved R13-TEXT-VERIFY --match 'Issue #4379. From the audit of leftover branches at the end'
+mark-carry R12-TEXT-verify-docs moved R13-TEXT-VERIFY --match 'Moved from R12-TEXT-verify-strings (built, on main at 55c2b7'
+mark-carry R12-TEXT-verify-dev moved R13-TEXT-VERIFY --match 'baseline is pinned and recorded, the path of the judge recor'
+mark-carry R12-TEXT-verify-dev moved R13-TEXT-VERIFY --match 'From R12-OWNER-STATELESS-DOCS, carry 3: brief_lint.mjs refus'
+mark-carry R12-TEXT-verify-dev moved R13-TEXT-VERIFY --match 'Moved from R12-TEXT-dev-docs (built, on main at 69f6d29224): Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave'
+mark-carry R12-TEXT-verify-dev moved R13-TEXT-VERIFY --match 'against tests/closure.py:2816-2844. D6-s5-03: CLAUDE.md:178'
+mark-carry R12-TEXT-verify-dev moved R13-TEXT-VERIFY --match 'Moved from R12-TEXT-dev-docs (built, on main at 69f6d29224): Issue #4538. What is left, read at main 9fdad610b6 on 31 De'
+mark-carry R12-TEXT-verify-dev moved R13-TEXT-VERIFY --match 'Moved from R12-TEXT-dev-docs (built, on main at 69f6d29224): Issue #4539. What is left, read at main 9fdad610b6 on 31 De'
+mark-carry R12-TEXT-verify-dev moved R13-TEXT-VERIFY --match 'Moved from R12-TEXT-dev-docs (built, on main at 69f6d29224): Issue #4541. What is left, read at main 9fdad610b6 on 31 De'
+mark-carry R12-TEXT-verify-dev moved R13-TEXT-VERIFY --match 'Moved from R12-TEXT-dev-docs (built, on main at 69f6d29224): Issue #4543. What is left, read at main 9fdad610b6 on 31 De'
+mark-carry R12-TEXT-verify-dev moved R13-TEXT-VERIFY --match 'Moved from R12-TEXT-dev-docs (built, on main at 69f6d29224): Issue #4607. What is left, read at main 9fdad610b6 on 31 De'
+mark-carry R12-TEXT-verify-dev moved R13-TEXT-VERIFY --match 's ruling of 26 December: the moves go now, as job fix-r12-st'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match 'From R12-TEXT-docs-setup carry 0 (0-based) at roster 4600f0a'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match 'From R12-TEXT-docs-setup carry 1 (0-based) at roster 4600f0a'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match 'From R12-TEXT-docs-setup carry 2 (0-based) at roster 4600f0a'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match 'From R12-TEXT-docs-setup carry 3 (0-based) at roster 4600f0a'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match 'From R12-TEXT-docs-setup carry 4 (0-based) at roster 4600f0a'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match 'From R12-TEXT-docs-setup carry 5 (0-based) at roster 4600f0a'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match 'From R12-TEXT-docs-setup carry 6 (0-based) at roster 4600f0a'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match '). They are the pump duty control passages that list the ver'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match 'From R12-TEXT-docs-mechanics carry 1 (0-based) at roster 460'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match 'From R12-TEXT-docs-mechanics carry 2 (0-based) at roster 460'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match 'From R12-TEXT-docs-mechanics carry 3 (0-based) at roster 460'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match 'From R12-TEXT-docs-mechanics carry 4 (0-based) at roster 460'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match 'From R12-TEXT-docs-mechanics carry 5 (0-based) at roster 460'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match 'From R12-TEXT-docs-mechanics carry 6 (0-based) at roster 460'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-TEXT-DOCS --match 'From R12-TEXT-docs-mechanics carry 7 (0-based) at roster 460'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'From R12-MOVE-M4-OPTIONS-SCHEMA carry 2 (0-based) at roster'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-ONE-ENGINE-END --match 's one- and two-zone model first, ahead of the zone-group mod'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LEARN-EVIDENCE --match 'From R12-OWNER-EMITTER-CONDUCTANCE carry 2 (0-based) at rost'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-ONE-ENGINE-END --match 'From R12-OWNER-EMITTER-CONDUCTANCE carry 3 (0-based) at rost'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-ONE-ENGINE-END --match 'From R12-OWNER-EMITTER-CONDUCTANCE carry 4 (0-based) at rost'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LEARN-EVIDENCE --match 'From R12-OWNER-EMITTER-CONDUCTANCE carry 5 (0-based) at rost'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CARD-HOUSE --match 's first review (probe/pre-simplify-p17-a0da6e41-local f2829105). Plan row revision 21 asks P17 to draw the combi store a'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-ONE-ENGINE-END --match 'From R12-OWNER-EMITTER-P3 carry 0 (0-based) at roster 4600f0'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-ONE-ENGINE-END --match 's plan bit for bit until part 3, by one condition in floor_k'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LIFECYCLE --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): two carries on the held current hour are repaired on'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From #4878 (class ratchet enumerators), the stated bl'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From the #4878 review, three gaps in the class-ratche'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SETTINGS-TABLE --match 's body cites an executable sweep with a planted null control'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LIFECYCLE --match 'from pump_arbiter.py:1542 without a lower bound, so a clock'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-NOTICES --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From the M1 fix review (merge at f07477bf, probe/pre-'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-STEP-PASS --match 's own controller starts below it by its hysteresis (22 C). A'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): D14-s1-03: unbuilt; carried from R12-SEAM-cycle-lifec'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-OBJECTIVE --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): solve_time_ms is stamped when the shipped sub-solve e'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LIFECYCLE --match 'stands at optimizer.py about 5400 and 5558 and solve_pipelin'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-NOTICES --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): coordinator.py, _plan_age_minutes(): a stamp ahead of'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-OWNER-CI-TIME --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): (position 44 of that group, from R12-SEAM-solver-dhw-'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-OBJECTIVE --match ', numbered by position): (1) optimizer.py:4626 _power_to_dis'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-NOTICES --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): (position 44 of that group, from R12-SEAM-inputs-fres'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LEARN-EVIDENCE --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): Open note of the cycle-mean-draw review (bbcb9d6fb2): _fold_measured_cop and cycle_elec_kwh still use one reading a cycle. [Read at main 3080188d92: flow_meter.py:374 and heat_energy.py:579-585: one power reading a cycle on a counter'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SETTINGS-TABLE --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): Open note of the cycle-mean-draw review (bbcb9d6fb2): the sensor-gap advisor subtracts a mean peak from a reading peak (topology.py, peak_miss_sek). [Read at main 3080188d92: topology.py:1335-1346: a mean is still set beside a readin'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CARD-HOUSE --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From batch D2 (aa6518b50e56b0732), ruled by the orche'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SETTINGS-TABLE --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): Two product findings from special-case audit part A1'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LIFECYCLE --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): Three product findings from special-case audit part A'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SETTINGS-TABLE --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From special-case audit part A5 (at b9253054dc), foun'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-HOT-WATER-STEP --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From special-case audit parts A2, A6 and A7, to repro'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): Close #3796 (from the #4923 carry audit): both named'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): Classify the 29 sites of n_solve_recompute.py and clo'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From the #4923 D1 groups, which closed: this group no'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LIFECYCLE --match 's promises then, and _predicted_next_room_temp is only meani'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): Generality matrix, from the measurements of 26 Decemb'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): Harness gap of the why-now matrix (coordinator, 26 De'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LEARN-EVIDENCE --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): COP slope at full power defaults to 0 for every house'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 's margin against forecast error (confidence_margins_enabled,'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): it held these class issues, open on 2026-12-31: #3744'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 's main mirror (item 3a999745, design archive/design/r11-carr'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LEARN-EVIDENCE --match 'Lost between rounds, from R10-PARAMS-OWNER of round 10: two'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-POLICY-standin --match ') was neither minted nor refused. At main 3080188d92 dev/aud'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LIFECYCLE --match 'Lost between rounds, from R10-LIVESTATE of round 10: after a'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match ', which no tests/requirements-*.txt carries at main 3080188d'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match '. At main 3080188d92 tools/audit/seat/ledger.py:52 lists onl'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match '(line 2658) loses the reason bus.sh gave. Ask: put its first'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match ') and not roster_lib.DISPOSITION, so a group whose finding w'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'are now a stated choice (tools/policy/policy_lint.mjs:7298);'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match '), used before an automatic merge, and tools/audit/seat/ci-w'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-OBJECTIVE --match 'Lost between rounds, from R11-INTAKE-R10-RESIDUE of round 10: the hot-water linear program prices the whole charge with'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LEARN-EVIDENCE --match ', where 1.000 is right. The carry was marked moved to R11-OU'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Lost between rounds, from R10-ARCH-SHAPES of round 10: the c'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LEARN-EVIDENCE --match 'gives 0 samples in 10 days and scale 1.0 where 0.6 is true.'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Lost between rounds, from R10-CI-LAYOUT of round 10: tests/t'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-OWNER-CI-TIME --match 'Lost between rounds, from R10-CI-LAYOUT of round 10: whether'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 's). At main 3080188d92 tools/audit/seat/open_pr.sh:163 takes'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-OWNER-CI-TIME --match 'Lost between rounds, from R11-INTAKE-R10-RESIDUE of round 10: three of the four parts of decision card P9 (owner ruling'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match '; tools/audit/seat/sweep_template.md:70 says only that such'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Lost between rounds, from R10-UPDATE-PR-SIGNALS of round 10:'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'in tools/audit/seat/orchestrator_tick.py (from line 541) loo'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Lost between rounds, from R10-FLOW-WIP of round 10: triage P279 and P281: the tick never flags a train that ended with a'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 's own figures, 6 and 10, are superseded by the ruling; the q'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SETTINGS-TABLE --match 'Moved from R12-TEXT-product-strings (built, on main at 55c2b7f008): D10-s2-01: errors raised to Home Assistant carry a f'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-TEXT-product-strings --match 'is right now, the other names were not traced. D6-s6-83: the'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SETTINGS-TABLE --match 'Moved from R12-TEXT-product-strings (built, on main at 55c2b7f008): Issue #4423. What is left, read at main 9fdad610b6 o'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-TEXT-product-strings --match 'Moved from R12-TEXT-product-strings (built, on main at 55c2b7f008): Issue #4531. What is left, read at main 9fdad610b6 o'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-TEXT-product-strings --match 'Moved from R12-TEXT-product-strings (built, on main at 55c2b7f008): Issue #4544. What is left, read at main 9fdad610b6 o'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-TEXT-comments-production --match 'Moved from R12-TEXT-product-strings (built, on main at 55c2b7f008): Issue #4545. What is left, read at main 9fdad610b6 o'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-TEXT-comments-production --match 'Moved from R12-TEXT-comments-production (built, on main at 55c2b7f008): D14-s1-05: docstrings and comments in the produc'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-TEXT-comments-production --match 'Moved from R12-TEXT-comments-production (built, on main at 55c2b7f008): Comment findings this group held that are not re'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-TEXT-comments-production --match 's part C and R12-NZONE-CARD-DOCS. At main 3080188d92: 28 of'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-TEXT-comments-production --match 'Moved from R12-TEXT-comments-production (built, on main at 55c2b7f008): Issue #4387. What is left, read at main 9fdad610'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-TEXT-comments-production --match 'Moved from R12-TEXT-comments-production (built, on main at 55c2b7f008): Issue #4388. What is left, read at main 9fdad610'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-TEXT-comments-production --match 'Moved from R12-TEXT-comments-production (built, on main at 55c2b7f008): Issue #4389. What is left, read at main 9fdad610'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-TEXT-comments-production --match 'Moved from R12-TEXT-card (built, on main at 55c2b7f008): Iss'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Moved from R12-NZONE-CONFIG-FLOW (built, on main at 0cb9e028e7): Owner order, 25 December: every feature must behave cor'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Moved from R12-NZONE-CONFIG-FLOW (built, on main at 0cb9e028e7): Special-case judge (b752a0e03207, Zone groups): before'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Moved from R12-NZONE-CYCLE-SURFACE (built, on main at e40407'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-POLICY-standin --match 's word. Q1 (Antigravity) stands until answered. - Parts: mov'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-STRESS-GUARD --match 'Moved from R12-LEDGERED-SURVIVORS (built, on main at e404079adf): D9-s3-03: the stress suite adds the time of three mode'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Moved from R12-LEDGERED-SURVIVORS (built, on main at e404079adf): Three named checks are owed; each fault makes tests/co'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Moved from R12-LEDGERED-SURVIVORS (built, on main at e404079adf): D9-s3-07: ruled yes, the cycle-lane scenario measures'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Moved from R12-LEDGERED-SURVIVORS (built, on main at e404079adf): unsettled_caps(): four commit or table readings can be'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Moved from R12-LEDGERED-SURVIVORS (built, on main at e404079adf): D3-s3-04 and D3-s3-05: two findings of the test dimens'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match ', numbered by position): (17) tests/features.py:64689-64691,'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Moved from R12-LEDGERED-SURVIVORS (built, on main at e404079adf): D9-s3-05: the cycle check passes a doubled leak. The f'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'and has not been tried against the whole suite. The class co'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): The scorer of tools/audit/archscore, forms it misses, eac'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-MEASURES-HONEST --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): D7-k1-9, scorer half (issue #4672 is closed; its half in'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): D7-k1-11, scorer half (issue #4672 is closed): Pkg.tops o'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4677. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): D7-k1-27, scorer half (issue #4683 is closed): flatten of'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LIFECYCLE --match 's detector). Carried from R12-SEAM-test-barriers. At main 30'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): debugger._trace_cuts: rows[gone:] swapped for rows[:-gone'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Instrument proposal for the round triage (nothing changes'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-REPLAY-HOME --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): In read_bundle of tools/audit/regret_oracle.py. (M9-3) Th'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Three audit harnesses stop at main and are to be repaired'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Findings on the audit instruments, from R12-GOV-metrics.'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #3313. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #3369. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #3656. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #3961. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Findings on the self-tests, from R12-GOV-selftest-seat. D'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4623. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-POLICY-standin --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4625. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Two items of tests/harness_headers.py, from R12-GOV-scan-'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-REPLAY-HOME --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #3758. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4560. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4633. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-OWNER-CI-TIME --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4639. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-POLICY-standin --match '), not in the policy text yet. D15.md: every known real inst'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-TEXT-dev-docs --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4730. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-TEXT-dev-docs --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4739. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4731. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4734. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'd, and a second spelling of a registered grammar. It does go'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4737. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4738. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CARD-HOUSE --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4753. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-TEXT-dev-docs --match 'Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4759. What is left, read at main 9fdad610b6 on 31'
+mark-carry R13-INTAKE-R12-RESIDUE moved R12-CLASS-CLOSE-GOV --match 's carries: the archscore halves of #4672 (D7-k1-9, D7-k1-11)'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-OBJECTIVE --match 'Moved from R12-SEAM-solver-objective (built, on main at 9021428bab): Finding ids this group holds, unnamed in its row un'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-OBJECTIVE --match '(R11-OWNER-COMFORT-HOLIDAY-BAND): one zone read 19.52 C agai'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-OBJECTIVE --match ') and removes one descent on most priced days. Starting the'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-OBJECTIVE --match 's refill price, before any build) from R12-SEAM-solver-objec'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-STEP-PASS --match 'Moved from R12-SEAM-actuation-feedback-P2 (built, on main at 0a62438dcd): Routed from R12-SEAM-actuation-feedback (merged in #4935): Owner order, 25 December: every feature must behave correctly in any supported combination of install: a combination matrix taken from the code and the forms (zones, e'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-STEP-PASS --match 'Moved from R12-SEAM-actuation-feedback-P2 (built, on main at 0a62438dcd): Routed from R12-SEAM-actuation-feedback (merged in #4935): Extra start: no mode select, 4 kW hot-water draw, tank from 44: 3 hot-water starts against 2, ends 42.0 against 43.2 C, 0.54 kWh more space heat. One cell, synthetic p'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-STEP-PASS --match 'Moved from R12-SEAM-actuation-feedback-P2 (built, on main at 0a62438dcd): Routed from R12-SEAM-actuation-feedback (merged in #4935): Failing test first over the no-probe cell through a re-solve. Read at 3080188d92 (v12.0.0): the other half stands: the opening rule is tested over unsettled, stopped a'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LEARN-EVIDENCE --match 'Moved from R12-ONE-ENGINE (built, on main at 3e0d92eee2): Fr'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 's brief: each house asserts outcomes, writes equal the plan'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'Moved from R12-OWNER-SETUP-TESTS (built, on main at 3aa34f9a3c): From the combi root cause (refs/heads/probe/rca-r12-com'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LEARN-EVIDENCE --match 'Worth: less code, no behaviour. Before re-applying: #5033 ch'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-STEP-PASS --match 'Those measurements are older than the layered store, so a ne'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-STEP-PASS --match '(pump_arbiter.py:909) does not ask. One pass on main, flow t'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-OBJECTIVE --match '(#4749): one draw band holds for the whole plan, so hot-wate'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-OBJECTIVE --match 'Away, the reheat estimate (#4749) does not see a cap under t'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LIFECYCLE --match 'Forecast that has ended, its last whole day repeated (fix 7d91f77b2e), trade 1 of 3, from the review at 84450037e0: A ho'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LIFECYCLE --match 's last hours and stays cold gives a colder room than before;'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-SEAM-LIFECYCLE --match 'Forecast that has ended, its last whole day repeated (fix 7d91f77b2e), trade 3 of 3, from the review at 84450037e0: A st'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 's name. From the fix review of fc0f6f26418091b4876c8c7273fa6'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'No check covers a service call whose targets are all unavail'
+mark-carry R13-INTAKE-R12-RESIDUE moved R13-CHECKS-SAY-RED --match 'The service double returns None where Home Assistant raises'
+mark-carry R13-ARCHITECT-PLAN moved R13-SETTINGS-TABLE --match 'R13-HA-DEPS changes custom_components/heatpump_optimizer/man'
+mark-carry R13-PROCESS-VIEW-LOOSE-PIPE moved R13-CARD-DRAWINGS --match 'Moved from R12-OWNER-COMBI-LAYERED (built, merged in v12.0.0'
+mark-carry R13-SETUP-BOX-SPACE moved R13-CARD-DRAWINGS --match '), so the button can name it: SETUP_CONFIGURE_PAGE (heatpump'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From R12-NZONE-LEARNER (needs no emitter design): rea'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match 's loss ratio with zone groups and a lower-floor sensor is ne'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): Part 3 1e6d966831: fix review merge (probe/pre-class-'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match 's P08 (shared continuation for floors and zone groups) is in'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match '(heatpump-optimizer-card.js:6222 and :6250) and no Python fi'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match 'Moved from R12-SIMPLIFY-P17 (built, on main at ba7b69f92e):'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match 'Moved from R12-ONE-ENGINE (built, on main at 3e0d92eee2): De'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match 'Moved from R12-ONE-ENGINE (built, on main at 3e0d92eee2): From pull request 5031, forward-carry: a hybrid solve still co'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match 'Moved from R12-ONE-ENGINE (built, on main at 3e0d92eee2): From pull request 5033: small stores behind a low outlet solve'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match 's call in custom_components/heatpump_optimizer/optimizer.py;'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match 'Moved from R12-ONE-ENGINE (built, on main at 3e0d92eee2): Th'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match 's baseline one step at a time through the zone engine (0.24'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match 'Moved from R12-ONE-ENGINE-CPU (built, on main at 9021428bab)'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match '(0.5 K unless set). A group with its own minimum gets no suc'
+mark-carry R13-NZONE-FULL-MODEL moved R13-ONE-ENGINE-END --match '2. Nothing says whether the code is to be reused, replaced o'
+mark-carry R13-ONE-ZONE-EXPERIMENT-SIZE moved R13-SYSID-ONE-FIT --match ', numbered by position): (7) sysid.py:121 _sweep_level / CYC'
+mark-carry R13-ONE-ZONE-EXPERIMENT-SIZE moved R13-SYSID-ONE-FIT --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): (position 44 of that group, from R12-SEAM-learners-sysid-F row 2) Unjudged lead: (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40) sysid.py: at a 120 min interval the ceiling probe ran 04:00-06:00, past its 23:00-05:00 window; the sea'
+mark-carry R13-ONE-ZONE-EXPERIMENT-SIZE moved R13-SYSID-ONE-FIT --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From special-case audit parts A2, A6 and A7, to repro'
+mark-carry R13-COMBI-QUICK-SETUP moved R13-SETTINGS-TABLE --match 'Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69'
+mark-carry R13-COMBI-QUICK-SETUP moved R13-SETTINGS-TABLE --match 'Moved from R12-OWNER-ASSISTANT-GUIDE (built, on main at 0cb9'
+mark-carry R13-COMBI-QUICK-SETUP moved R13-SETTINGS-TABLE --match 'Moved from R12-OWNER-COMBI-LAYERED (built, on main at 3e0d92'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Routing rule for a finished group; findings stay with text groups' --match 'From R12-MOVE-M4-OPTIONS-SCHEMA carry 0 (0-based) at roster'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Design notes for a finished group'"'"'s fixer' --match 's notes for the fixer (design-verdict of this group): If the'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Design notes for a finished group'"'"'s fixer' --match 's comparison. The space path holds two draws, optimal_power'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Standing matrix rule for finished group; gap carried at residue #117' --match 'From R12-OWNER-EMITTER-CONDUCTANCE carry 1 (0-based) at rost'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Review block of an earlier head, repair job named' --match 'From R12-OWNER-EMITTER-CONDUCTANCE carry 6 (0-based) at rost'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Standing matrix rule for finished group; gap carried at residue #117' --match 'From R12-OWNER-SLOW-DEVICE-FALLBACK carry 0 (0-based) at ros'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Merge coordination for a head since merged' --match 'From R12-OWNER-SLOW-DEVICE-FALLBACK carry 1 (0-based) at ros'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Merge coordination for a head since merged' --match 'From R12-OWNER-SLOW-DEVICE-FALLBACK carry 2 (0-based) at ros'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Merge coordination for a head since merged' --match '(probe/pre-owner-slow-device-fallback-019f403f-local c73c5a0'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Merge coordination for a head since merged' --match 's final head; do not re-queue it. Reviewed (merge). It lands'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Standing matrix rule for finished group; gap carried at residue #117' --match 'From R12-OWNER-CIRCULATION-PLANNING carry 0 (0-based) at ros'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Clarification for a finished card-module group' --match 'my stretch target should be read as stop where the code trul'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Routing rule for a finished group; findings stay with text groups' --match 'From R12-OWNER-CARD-MODULES carry 1 (0-based) at roster 4600'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: P2 notes of finished card-module group' --match 'From R12-OWNER-CARD-MODULES carry 2 (0-based) at roster 4600'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: P2 notes of finished card-module group' --match 'From R12-OWNER-CARD-MODULES carry 3 (0-based) at roster 4600'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: P2 notes of finished card-module group' --match 'From R12-OWNER-CARD-MODULES carry 4 (0-based) at roster 4600'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: P2 notes of finished card-module group' --match 'From R12-OWNER-CARD-MODULES carry 5 (0-based) at roster 4600'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Handoff status note' --match 'From R12-OWNER-NIGHT-MINIMUM carry 0 (0-based) at roster 460'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Edge ruling for a finished move' --match 'M8 starts on the merge of R12-OWNER-CIRCULATION-PLANNING; th'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Learned-edit defects #4926 to #4928 are closed on GitHub' --match 'From R12-OWNER-LEARNED-EDITS carry 0 (0-based) at roster 460'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Merge conflict note for a finished group' --match 's head conflicts in tests/entities.py, tests/features_cycle.'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Design condition for a built part' --match 'From R12-OWNER-EMITTER-P2 carry 0 (0-based) at roster 4600f0'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Background note for a finished part' --match 'From R12-OWNER-COMBI-LAYERED-P0 carry 0 (0-based) at roster'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Landing-order note; assistant leaves this round' --match 'From R12-OWNER-COMBI-LAYERED-P0 carry 2 (0-based) at roster'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Review block superseded by repair job' --match 'From R12-MOVE-M7-STORE-SCHEMA carry 0 (0-based) at roster 46'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Design-review conditions for a built part' --match 'From R12-ONE-ENGINE-P2 carry 0 (0-based) at roster 4600f0adf'
+mark-carry R13-INTAKE-R12-RESIDUE dismissed 'round 13 plan: Design-review conditions for a built part' --match 'From R12-ONE-ENGINE-P2 carry 1 (0-based) at roster 4600f0adf'
+set-resume R12-SEAM-solver-objective @files/note-R12-SEAM-solver-objective.txt --field note
+set-resume R12-NZONE-CYCLE-SURFACE @files/note-R12-NZONE-CYCLE-SURFACE.txt --field note
+set-resume R12-NZONE-CONFIG-FLOW @files/note-R12-NZONE-CONFIG-FLOW.txt --field note
+set-resume R12-NZONE-CARD-DOCS @files/note-R12-NZONE-CARD-DOCS.txt --field note
+set-resume R12-GOV-merge-classes @files/note-R12-GOV-merge-classes.txt --field note
+set-resume R12-TEXT-verify-strings @files/note-R12-TEXT-verify-strings.txt --field note
+set-resume R12-TEXT-verify-comments @files/note-R12-TEXT-verify-comments.txt --field note
+set-resume R12-TEXT-card @files/note-R12-TEXT-card.txt --field note
+set-resume R12-TEXT-tests-readme @files/note-R12-TEXT-tests-readme.txt --field note
+set-resume R12-TEXT-verify-docs @files/note-R12-TEXT-verify-docs.txt --field note
+set-resume R12-TEXT-verify-card @files/note-R12-TEXT-verify-card.txt --field note
+set-resume R12-TEXT-verify-dev @files/note-R12-TEXT-verify-dev.txt --field note
+set-resume R12-SEAM-solver-tank-credit @files/note-R12-SEAM-solver-tank-credit.txt --field note
+set-resume R12-OWNER-DISINFECTION-CYCLE @files/note-R12-OWNER-DISINFECTION-CYCLE.txt --field note
+set-resume R12-OWNER-COMBI-LAYERED @files/note-R12-OWNER-COMBI-LAYERED.txt --field note
+set-resume R12-OWNER-STATELESS-DOCS @files/note-R12-OWNER-STATELESS-DOCS.txt --field note
+set-resume R12-OWNER-ASSISTANT-GUIDE @files/note-R12-OWNER-ASSISTANT-GUIDE.txt --field note
+set-resume R12-SIMPLIFY-P08 @files/note-R12-SIMPLIFY-P08.txt --field note
+set-resume R12-SIMPLIFY-P11 @files/note-R12-SIMPLIFY-P11.txt --field note
+set-resume R12-SIMPLIFY-P05 @files/note-R12-SIMPLIFY-P05.txt --field note
+set-resume R12-SIMPLIFY-P09 @files/note-R12-SIMPLIFY-P09.txt --field note
+set-resume R12-SIMPLIFY-P17 @files/note-R12-SIMPLIFY-P17.txt --field note
+set-resume R12-ONE-ENGINE-CPU @files/note-R12-ONE-ENGINE-CPU.txt --field note
+set-resume R12-SEAM-actuation-feedback-P2 @files/note-R12-SEAM-actuation-feedback-P2.txt --field note
+set-resume R12-ONE-ENGINE @files/note-R12-ONE-ENGINE.txt --field note
+set-resume R13-INTAKE-R12-RESIDUE @files/note-R13-INTAKE-R12-RESIDUE.txt --field note
+set-resume R13-ARCHITECT-PLAN @files/note-R13-ARCHITECT-PLAN.txt --field note
+set-resume R13-PROCESS-VIEW-LOOSE-PIPE @files/note-R13-PROCESS-VIEW-LOOSE-PIPE.txt --field note
+set-resume R13-SETUP-BOX-SPACE @files/note-R13-SETUP-BOX-SPACE.txt --field note
+set-resume R13-NZONE-FULL-MODEL @files/note-R13-NZONE-FULL-MODEL.txt --field note
+set-resume R13-ONE-ZONE-EXPERIMENT-SIZE @files/note-R13-ONE-ZONE-EXPERIMENT-SIZE.txt --field note
+set-resume R13-COMBI-QUICK-SETUP @files/note-R13-COMBI-QUICK-SETUP.txt --field note

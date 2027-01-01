@@ -1,0 +1,73 @@
+{
+ "group": "R13-SEAM-PINS",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "M",
+ "wave": 2,
+ "issues": [
+  5166,
+  5457
+ ],
+ "findings": [
+  "D17-s3-01",
+  "D7-s4-04"
+ ],
+ "after": [
+  "R13-SEAM-SOLVE-RECORD"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/manual_plan.py",
+  "custom_components/heatpump_optimizer/optimizer.py",
+  "custom_components/heatpump_optimizer/dhw_planner.py"
+ ],
+ "seam": "overrides",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/optimizer.py"
+ ],
+ "classes": [
+  "N-dead-input",
+  "N-structure-blind"
+ ],
+ "adr": "ADR-R13-005",
+ "design": "adr",
+ "carry": [],
+ "architect_note": "A pin answers for itself: is it on, is it off, and what to release for a given breach. A release frees the run-up a breach needs, latest steps first, not the whole block. Not the finder's rename of the private name, which the scorer's own list calls a game. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
+ "brief": "A pin answers for itself: is it on, is it off, and what to release for a given breach. A release frees the run-up a breach needs, latest steps first, not the whole block. Not the finder's rename of the private name, which the scorer's own list calls a game. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; no comparison of a pin with 0.5 outside manual_plan; duplication_copies and params_over_10 do not rise.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "no comparison of a pin with 0.5 outside manual_plan",
+  "duplication_copies and params_over_10 do not rise"
+ ]
+}

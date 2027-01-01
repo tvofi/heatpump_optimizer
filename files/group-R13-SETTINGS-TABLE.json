@@ -1,0 +1,118 @@
+{
+ "group": "R13-SETTINGS-TABLE",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "L",
+ "wave": 2,
+ "issues": [
+  4423,
+  5099,
+  5107,
+  5111,
+  5113,
+  5147,
+  5149,
+  5169,
+  5172,
+  5223,
+  5276,
+  5304,
+  5325,
+  5397,
+  5407,
+  5467
+ ],
+ "findings": [
+  "D10-s2-73",
+  "D12-s2-02",
+  "D12-s3-73",
+  "D15-s2-80",
+  "D17-s2-73",
+  "D17-s3-72",
+  "D17-s3-73",
+  "D17-s3-76",
+  "D4-s2-02",
+  "D4-s2-05",
+  "D4-s2-08",
+  "D4-s2-75",
+  "D4-s2-76",
+  "D7-s3-02",
+  "D7-s4-02"
+ ],
+ "after": [
+  "R13-ASSISTANT-REMOVAL"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/setting_ranges.py",
+  "custom_components/heatpump_optimizer/config_flow.py",
+  "custom_components/heatpump_optimizer/services.py",
+  "custom_components/heatpump_optimizer/services.yaml",
+  "custom_components/heatpump_optimizer/quick_setup.py",
+  "custom_components/heatpump_optimizer/comfort_learning.py",
+  "custom_components/heatpump_optimizer/strings.json",
+  "custom_components/heatpump_optimizer/settings_index.py",
+  "custom_components/heatpump_optimizer/setup_check.py"
+ ],
+ "seam": "setup",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/config_flow.py",
+  "custom_components/heatpump_optimizer/strings.json"
+ ],
+ "classes": [
+  "I4",
+  "I5",
+  "N-copy-style",
+  "N-dead-input",
+  "N-duplicated-rule",
+  "N-swallowed-failure",
+  "N-untranslated-splice",
+  "P1",
+  "P2"
+ ],
+ "adr": "ADR-R13-009",
+ "design": "adr",
+ "carry": [
+  "prework-learner-and-scope.md:8: Savings back-fill uses weekday comfort on weekends",
+  "prework-stale-and-restore.md:4: Dead weather feed gives no notice",
+  "prework-stale-and-restore.md:8: Dead tank sensor value held in payload",
+  "late-review-carries.md:9: Emptied number returns after refused form"
+ ],
+ "architect_note": "One table of settings as data: range, unit, default, page, who switches it off, which companion it needs. Form, services, learners and store read it; one judge checks the configuration a save would leave, on every door, and only the pair the save touches. Combi store in quick setup comes with it. The same judge runs at setup and raises a notice, so a fault stored long ago is found too (D15-s2-80, D12-s2-02).",
+ "brief": "One table of settings as data: range, unit, default, page, who switches it off, which companion it needs. Form, services, learners and store read it; one judge checks the configuration a save would leave, on every door, and only the pair the save touches. Combi store in quick setup comes with it. The same judge runs at setup and raises a notice, so a fault stored long ago is found too (D15-s2-80, D12-s2-02).  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; all 293 option rows equal: key, order, default, widget, group.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "all 293 option rows equal: key, order, default, widget, group"
+ ]
+}

@@ -1,0 +1,1 @@
+From R12-OWNER-EMITTER-CONDUCTANCE carry 3 (0-based) at roster 4600f0adf5ef: From R12-NZONE-LEARNER (not built there): the emitter learner per zone group, on the shared emitter code (owner order, 24 December).

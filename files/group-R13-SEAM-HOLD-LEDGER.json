@@ -1,0 +1,84 @@
+{
+ "group": "R13-SEAM-HOLD-LEDGER",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "L",
+ "wave": 2,
+ "issues": [
+  5238,
+  5239,
+  5240,
+  5241,
+  5242,
+  5243,
+  5244,
+  5245,
+  5246
+ ],
+ "findings": [
+  "D16-s3-01",
+  "D16-s3-02",
+  "D16-s3-03",
+  "D16-s3-04",
+  "D16-s3-06",
+  "D16-s3-71",
+  "D16-s3-74",
+  "D16-s3-75",
+  "D16-s3-76"
+ ],
+ "after": [
+  "R13-SEAM-WRITE-DOOR"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/off_restore.py",
+  "custom_components/heatpump_optimizer/arbiter_record.py",
+  "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "custom_components/heatpump_optimizer/fault_hold.py",
+  "custom_components/heatpump_optimizer/supply_hold.py",
+  "custom_components/heatpump_optimizer/number_restore.py",
+  "custom_components/heatpump_optimizer/store_schema.py",
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/freq_control.py"
+ ],
+ "seam": "other writes",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "custom_components/heatpump_optimizer/coordinator.py"
+ ],
+ "classes": [
+  "N-unreleased-hold"
+ ],
+ "adr": "ADR-R13-001",
+ "design": "adr",
+ "carry": [],
+ "architect_note": "Every hold is one entry: entity, value before, value written. One table says which exit gives which back. The eight registration tables of off_restore.py go (consumers, writers, releases, stale, cooling, stop, before-stop, keeps), with `night_before` and `_RELEASED_HOLDING`. Needs a store migration; an entity deleted for good ends with a repair after a bounded time. The frequency watchdog rests under a fault hold (D16-s3-75, a fault of its own beside D16-s3-04).",
+ "brief": "Every hold is one entry: entity, value before, value written. One table says which exit gives which back. The eight registration tables of off_restore.py go (consumers, writers, releases, stale, cooling, stop, before-stop, keeps), with `night_before` and `_RELEASED_HOLDING`. Needs a store migration; an entity deleted for good ends with a repair after a bounded time. The frequency watchdog rests under a fault hold (D16-s3-75, a fault of its own beside D16-s3-04)."
+}

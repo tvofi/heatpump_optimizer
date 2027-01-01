@@ -1,0 +1,65 @@
+{
+ "group": "R13-NZONE-ACTUATION",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 4,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-NZONE-ROOM-LAW",
+  "R13-SEAM-HOLD-LEDGER",
+  "R13-SEAM-POWER-LOOP",
+  "R13-THERMOSTAT",
+  "R13-TIMED-WISH"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/room_actuation.py",
+  "custom_components/heatpump_optimizer/rooms.py",
+  "custom_components/heatpump_optimizer/heat_curve.py",
+  "custom_components/heatpump_optimizer/wishes.py",
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "custom_components/heatpump_optimizer/flow_anchor.py",
+  "custom_components/heatpump_optimizer/flow_lift.py"
+ ],
+ "seam": "other writes",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/pump_arbiter.py"
+ ],
+ "classes": [],
+ "adr": "ADR-R13-013",
+ "design": "approved: design/r13-per-room-r5",
+ "carry": [],
+ "architect_note": "Parts 2a and 2b: measured water less the shift in one rule; writes to a room's thermostat through the door, holds in the ledger, a person's own change as a wish. Seven shadow days of ten before the first write in a house. A house whose pump follows a flow set point: the room shift and the power loop touch one figure, so the loop is settled first. Decided: a person's change holds to the room's next day or night boundary, two hours at least; seven of ten shadow days.",
+ "brief": "Parts 2a and 2b: measured water less the shift in one rule; writes to a room's thermostat through the door, holds in the ledger, a person's own change as a wish. Seven shadow days of ten before the first write in a house. A house whose pump follows a flow set point: the room shift and the power loop touch one figure, so the loop is settled first. Decided: a person's change holds to the room's next day or night boundary, two hours at least; seven of ten shadow days."
+}

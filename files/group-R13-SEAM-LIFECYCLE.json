@@ -1,0 +1,111 @@
+{
+ "group": "R13-SEAM-LIFECYCLE",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 2,
+ "issues": [
+  3744,
+  3784,
+  4767,
+  5144,
+  5197,
+  5308,
+  5309,
+  5314,
+  5316,
+  5318,
+  5322,
+  5377,
+  5487,
+  5493,
+  5499,
+  5500,
+  5501
+ ],
+ "findings": [
+  "D1-s1-01",
+  "D1-s1-02",
+  "D1-s1-72",
+  "D1-s1-73",
+  "D1-s1-75",
+  "D1-s1-78",
+  "D1-s2-72",
+  "D1-s3-80",
+  "D14-s2-71",
+  "D15-s1-04",
+  "D15-s1-72",
+  "D15-s3-09",
+  "D15-s3-75",
+  "D7-s2-77"
+ ],
+ "after": [
+  "R13-FIX-STORE-SAVE",
+  "R13-REPLAY-HOME"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/store.py",
+  "custom_components/heatpump_optimizer/entry_tasks.py",
+  "custom_components/heatpump_optimizer/solve_pipeline.py",
+  "custom_components/heatpump_optimizer/solve_gate.py",
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/__init__.py",
+  "custom_components/heatpump_optimizer/worker_pipe.py",
+  "custom_components/heatpump_optimizer/room_record.py",
+  "custom_components/heatpump_optimizer/snapshots.py"
+ ],
+ "seam": "install services",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/coordinator.py"
+ ],
+ "classes": [
+  "N-dropped-refresh",
+  "N-order-coupling",
+  "N-period-rollover",
+  "N-reap-lock",
+  "N-registry-leak",
+  "N-restart",
+  "N-restore-race",
+  "N-shared-config",
+  "N-untracked-task"
+ ],
+ "adr": "ADR-R13-010",
+ "design": "adr",
+ "carry": [
+  "prework-learner-and-scope.md:4: Interval draw booked at mean price",
+  "prework-learner-and-scope.md:5: Tomorrow holiday unknown until midnight",
+  "prework-stale-and-restore.md:3: Never-repeating meter has no age limit",
+  "prework-stale-and-restore.md:7: Settings rewrite can lose an options save",
+  "prework-stale-and-restore.md:11: Fan flags have no age table row"
+ ],
+ "architect_note": "A store saves by asking for its document after the read has landed, each module's last save runs once at unload and at stop, loads start after construction, and an await of the cycle returns only if the entry lives and the mode is the one it began in. Energy is saved after the last interval is settled. P05's rest goes here.",
+ "brief": "A store saves by asking for its document after the read has landed, each module's last save runs once at unload and at stop, loads start after construction, and an await of the cycle returns only if the entry lives and the mode is the one it began in. Energy is saved after the last interval is settled. P05's rest goes here."
+}

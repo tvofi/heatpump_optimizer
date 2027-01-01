@@ -1,0 +1,58 @@
+{
+ "group": "R13-PAUSE",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "S",
+ "wave": 3,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-SEAM-HOLD-LEDGER",
+  "R13-TIMED-WISH"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/wishes.py",
+  "custom_components/heatpump_optimizer/off_restore.py",
+  "custom_components/heatpump_optimizer/switch.py",
+  "custom_components/heatpump_optimizer/strings.json",
+  "docs/configuration.md"
+ ],
+ "seam": "overrides",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/strings.json"
+ ],
+ "classes": [],
+ "adr": "ADR-R13-003",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "Pause: Off, and back at a time. Needs the hold ledger, because under Off one device that is away today leaves the others on the optimizer's values. The pump then runs by itself. Only a measured room at the house's own lowest temperature ends a pause, with a message; the frost hold by outdoor temperature never does, so nobody's service visit is interrupted.",
+ "brief": "Pause: Off, and back at a time. Needs the hold ledger, because under Off one device that is away today leaves the others on the optimizer's values. The pump then runs by itself. Only a measured room at the house's own lowest temperature ends a pause, with a message; the frost hold by outdoor temperature never does, so nobody's service visit is interrupted."
+}

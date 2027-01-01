@@ -1,0 +1,61 @@
+{
+ "group": "R13-SOLVE-INPUTS",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 2,
+ "issues": [
+  5221
+ ],
+ "findings": [
+  "D1-s3-82"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/solve_record.py",
+  "custom_components/heatpump_optimizer/whatif.py",
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/fuse_advisor.py",
+  "custom_components/heatpump_optimizer/price_tiles.py"
+ ],
+ "seam": "solve run",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/coordinator.py"
+ ],
+ "classes": [
+  "N-swallowed-failure"
+ ],
+ "adr": "ADR-R13-005",
+ "design": "adr",
+ "carry": [],
+ "architect_note": "One function builds the limits of the plan and of every what-if, from readings taken once. Today the what-if leaves out manual pins, the fuse, the learned capacity, free heat and room sources. Control: an ask that changes nothing answers 0 in every house. Comes before the page that multiplies its callers.",
+ "brief": "One function builds the limits of the plan and of every what-if, from readings taken once. Today the what-if leaves out manual pins, the fuse, the learned capacity, free heat and room sources. Control: an ask that changes nothing answers 0 in every house. Comes before the page that multiplies its callers."
+}

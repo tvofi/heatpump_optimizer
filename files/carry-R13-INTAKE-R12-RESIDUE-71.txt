@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From special-case audit parts A2, A6 and A7, to reproduce or drop, failing test first: (8) a combi store with only a buffer probe never detects an unplanned charge (coordinator.py:857); (9) card, service and model disagree on layouts for a zone-group house (not settled) [read at main 3080188d92, none run]

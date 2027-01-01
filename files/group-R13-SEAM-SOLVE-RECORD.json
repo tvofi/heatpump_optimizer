@@ -1,0 +1,91 @@
+{
+ "group": "R13-SEAM-SOLVE-RECORD",
+ "lane": "CORE",
+ "kind": "refactor",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "L",
+ "wave": 2,
+ "issues": [
+  5119,
+  5198,
+  5222,
+  5259,
+  5348,
+  5408,
+  5486
+ ],
+ "findings": [
+  "D1-s3-85",
+  "D1-s3-88",
+  "D14-s2-72",
+  "D2-s3-74",
+  "D2-s3-76",
+  "D7-s2-72",
+  "D7-s4-03"
+ ],
+ "after": [
+  "R13-STRESS-GUARD"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/optimizer.py",
+  "custom_components/heatpump_optimizer/tariff.py",
+  "custom_components/heatpump_optimizer/duty_legs.py",
+  "custom_components/heatpump_optimizer/topology.py",
+  "custom_components/heatpump_optimizer/dhw_charges.py",
+  "custom_components/heatpump_optimizer/emitter_learning.py"
+ ],
+ "seam": "solver",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/optimizer.py"
+ ],
+ "classes": [
+  "N-duplicated-rule",
+  "N-order-coupling",
+  "N-shared-config",
+  "N-swallowed-failure",
+  "N-wrong-law",
+  "P2"
+ ],
+ "adr": "ADR-R13-005",
+ "design": "adr",
+ "carry": [],
+ "architect_note": "One objective row and one frozen solve record. The scalar objective becomes row 0 of the batch; plan, status, score, walk and end state come back together, so no stage saves and restores attributes. The rest of the removals P08 and P09 go in the same branch, because they delete lines every later solver change would edit. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
+ "brief": "One objective row and one frozen solve record. The scalar objective becomes row 0 of the batch; plan, status, score, walk and end state come back together, so no stage saves and restores attributes. The rest of the removals P08 and P09 go in the same branch, because they delete lines every later solver change would edit. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; no `**` of a mapping into a package function; every golden plan equal, or claimed with its direction; duplication_copies and params_over_10 do not rise.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "no `**` of a mapping into a package function",
+  "every golden plan equal, or claimed with its direction",
+  "duplication_copies and params_over_10 do not rise"
+ ]
+}

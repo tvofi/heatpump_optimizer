@@ -1,0 +1,1 @@
+Moved from R12-ONE-ENGINE (built, on main at 3e0d92eee2): From pull request 5031, forward-carry: a hybrid solve still costs about twice the older form. Read at 3080188d92 (v12.0.0): not measured again.

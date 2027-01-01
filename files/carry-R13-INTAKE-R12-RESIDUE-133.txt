@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): D7-k1-27, scorer half (issue #4683 is closed): flatten of tools/audit/archscore/counters.py inlines only bases defined in coordinator.py, not bases from other modules of the package. At main 3080188d92: counters.py:405-440 reads the classes of coordinator.py alone. Owner to cut: R13-ARCHSCORE-COUNTERS.

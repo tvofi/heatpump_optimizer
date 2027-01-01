@@ -1,0 +1,1 @@
+F6: done is read from main, never typed. The critical path is derived from open edges (D11-s2-08), in gate_priority.py.

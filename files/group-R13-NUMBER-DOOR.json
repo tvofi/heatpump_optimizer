@@ -1,0 +1,82 @@
+{
+ "group": "R13-NUMBER-DOOR",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "M",
+ "wave": 2,
+ "issues": [
+  3757,
+  5117,
+  5151,
+  5268,
+  5269,
+  5270,
+  5271,
+  5402,
+  5403,
+  5405
+ ],
+ "findings": [
+  "D1-s3-76",
+  "D1-s3-77",
+  "D1-s3-86",
+  "D1-s3-87",
+  "D10-s3-01",
+  "D2-s2-73",
+  "D7-s3-77",
+  "D7-s3-78",
+  "D7-s3-80"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/const.py",
+  "custom_components/heatpump_optimizer/inputs.py",
+  "custom_components/heatpump_optimizer/boost.py",
+  "custom_components/heatpump_optimizer/diagnosis.py",
+  "custom_components/heatpump_optimizer/accuracy.py",
+  "custom_components/heatpump_optimizer/dhw_learning.py",
+  "custom_components/heatpump_optimizer/entity.py",
+  "custom_components/heatpump_optimizer/store.py"
+ ],
+ "seam": "settings",
+ "hot_files": [],
+ "classes": [
+  "I5",
+  "N-duplicated-rule",
+  "P1",
+  "P2"
+ ],
+ "adr": "ADR-R13-016",
+ "design": "none",
+ "carry": [],
+ "architect_note": "Every outside number goes through `finite_float` or `typed_number`, and a check refuses a new hand-written one. Wide and shallow: it closes the class by the check, not by the list.",
+ "brief": "Every outside number goes through `finite_float` or `typed_number`, and a check refuses a new hand-written one. Wide and shallow: it closes the class by the check, not by the list."
+}

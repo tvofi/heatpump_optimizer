@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From special-case audit parts A2, A6 and A7, to reproduce or drop, failing test first: (14) with one zone group, system identification mixes the group loss with the floor mass (sysid.py:441-446) [read at main 3080188d92, none run]

@@ -1,0 +1,71 @@
+{
+ "group": "R13-ONE-ENGINE-END",
+ "lane": "CORE",
+ "kind": "refactor",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 2,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-SEAM-STEP-KERNEL"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/zone_physics.py",
+  "custom_components/heatpump_optimizer/zone_solver.py",
+  "custom_components/heatpump_optimizer/optimizer.py",
+  "custom_components/heatpump_optimizer/room_alloc.py",
+  "custom_components/heatpump_optimizer/zone_learning.py"
+ ],
+ "seam": "physics",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/optimizer.py"
+ ],
+ "classes": [],
+ "adr": "ADR-R13-013",
+ "design": "approved: round 12 design",
+ "carry": [
+  "prework-learner-and-scope.md:6: Zone set to zero loses measured loss; also NZONE carry",
+  "late-review-carries.md:5: Zone group shown by internal id",
+  "late-review-carries.md:14: Two-emitter floor stays at nameplate",
+  "late-review-carries.md:76: Zone night offset ignored",
+  "late-review-carries.md:105: ZoneActuationSlot came back"
+ ],
+ "architect_note": "What is left of one engine: lower-floor special cases, `SplitZone.air_c`, `house_slab_c`, a zone's own night limit, a loss set to 0 that keeps the measured one. P11's list is checked once and closed. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
+ "brief": "What is left of one engine: lower-floor special cases, `SplitZone.air_c`, `house_slab_c`, a zone's own night limit, a loss set to 0 that keeps the measured one. P11's list is checked once and closed. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; duplication_copies and params_over_10 do not rise.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "duplication_copies and params_over_10 do not rise"
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "group": "R13-BETA-CHANNEL",
+ "lane": "C",
+ "kind": "instrument",
+ "class": "instrument",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "S",
+ "wave": 2,
+ "issues": [],
+ "findings": [],
+ "after": [],
+ "files": [
+  "tools/release/stamp.py",
+  "hacs.json",
+  "README.md"
+ ],
+ "seam": "release",
+ "hot_files": [],
+ "classes": [],
+ "adr": "ADR-R13-017",
+ "design": "adr",
+ "carry": [],
+ "architect_note": "Trial versions between the three minor releases, at most ten, each from a green main; stamp.py ignores them today. Decided: yes, for this round.",
+ "brief": "Trial versions between the three minor releases, at most ten, each from a green main; stamp.py ignores them today. Decided: yes, for this round."
+}

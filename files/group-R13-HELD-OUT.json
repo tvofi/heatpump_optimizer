@@ -1,0 +1,50 @@
+{
+ "group": "R13-HELD-OUT",
+ "lane": "C",
+ "kind": "instrument",
+ "class": "instrument",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "S",
+ "wave": 1,
+ "issues": [],
+ "findings": [],
+ "after": [],
+ "files": [
+  "tools/audit/seat/plant_recall.py",
+  "tools/audit/seat/finder_overlap.py"
+ ],
+ "seam": "governance records",
+ "hot_files": [],
+ "classes": [],
+ "adr": "ADR-R13-015",
+ "design": "none",
+ "carry": [],
+ "architect_note": "Known faults nobody was told of: the finder half is counted after the judge, the reviewer half needs five of them in this round's fix branches, so it starts before the first fix is reviewed. What they are stays with the orchestrator.",
+ "brief": "Known faults nobody was told of: the finder half is counted after the judge, the reviewer half needs five of them in this round's fix branches, so it starts before the first fix is reviewed. What they are stays with the orchestrator."
+}

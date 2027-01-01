@@ -1,0 +1,1 @@
+late-review-carries.md:20: Card comments do not read as sentences

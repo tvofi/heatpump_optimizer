@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): solve_time_ms is stamped when the shipped sub-solve ended; repair rounds after it are not in the published figure. [Read at main 3080188d92: optimizer.py:3970 stamps the time before the cap-repair loop at about 5040-5075]

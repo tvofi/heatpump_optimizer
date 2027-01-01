@@ -1,0 +1,58 @@
+{
+ "group": "R13-MESSAGE-PATH",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 2,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-SEAM-NOTICES"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/notifier.py",
+  "custom_components/heatpump_optimizer/issues.py",
+  "custom_components/heatpump_optimizer/plan_breach.py",
+  "custom_components/heatpump_optimizer/cold_watch.py",
+  "custom_components/heatpump_optimizer/strings.json",
+  "blueprints/automation/notifications.yaml"
+ ],
+ "seam": "surface",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/strings.json"
+ ],
+ "classes": [],
+ "adr": "ADR-R13-011",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "One table: event or notice, urgency (act now, look, log), group, text, button. Phone messages, trouble first; the cold alarm; fewer notices. Quiet hours queue instead of drop. A healthy year replayed gives no cold alarm. The new choices in the form are R13-MESSAGE-FORM. No cold alarm from a predicted room: a house without a room sensor gets none and is told so.",
+ "brief": "One table: event or notice, urgency (act now, look, log), group, text, button. Phone messages, trouble first; the cold alarm; fewer notices. Quiet hours queue instead of drop. A healthy year replayed gives no cold alarm. The new choices in the form are R13-MESSAGE-FORM. No cold alarm from a predicted room: a house without a room sensor gets none and is told so."
+}

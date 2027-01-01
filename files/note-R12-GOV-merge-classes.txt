@@ -1,0 +1,1 @@
+plan source: plan/r12 plan move 2026-12-23, late finding Fix review 2026-12-25: merge at 98cee42b4de2 (probe/pre-gov-merge-classes-98cee42b-local 8afa7a84), handoff/gov-merge-classes-r2; no batch named yet. Coordinator 2026-12-25: joins the tools batch. | round 13 plan (plan/r13): absorbed into R12-CLASS-CLOSE-GOV

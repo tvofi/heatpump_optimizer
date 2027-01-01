@@ -1,0 +1,53 @@
+{
+ "group": "R13-AUDIT-PLAN-PERMANENT",
+ "lane": "C",
+ "kind": "instrument",
+ "class": "instrument",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "S",
+ "wave": 2,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-CHECKS-SAY-RED"
+ ],
+ "files": [
+  ".claude/workflows/audit-plan.js",
+  ".claude/workflows/audit-verify.js",
+  "tools/audit/seat/p3/"
+ ],
+ "seam": "governance checks",
+ "hot_files": [],
+ "classes": [],
+ "adr": "ADR-R13-017",
+ "design": "none",
+ "carry": [],
+ "architect_note": "The updated workflow lands with its checker, its tests and the roster path of audit-verify.js. The architect's copy and its list of changes are with the orchestrator.",
+ "brief": "The updated workflow lands with its checker, its tests and the roster path of audit-verify.js. The architect's copy and its list of changes are with the orchestrator."
+}

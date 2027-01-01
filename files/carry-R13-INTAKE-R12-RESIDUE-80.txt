@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): it held these class issues, open on 2026-12-31: #3744, #3748, #3757, #3762, #3764, #3784, #4740, #4746, #4749, #4750, #4751, #4755, #4761, #4767, #4772. #4740 has its own carry. Each class needs its enumerator read at the base, then a repair of what it names or a closing with count and controls.

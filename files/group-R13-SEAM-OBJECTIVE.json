@@ -1,0 +1,109 @@
+{
+ "group": "R13-SEAM-OBJECTIVE",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "L",
+ "wave": 2,
+ "issues": [
+  4451,
+  4658,
+  4770,
+  4932,
+  5086,
+  5087,
+  5088,
+  5089,
+  5234,
+  5253,
+  5328,
+  5329,
+  5331,
+  5332
+ ],
+ "findings": [
+  "D0-s1-02",
+  "D0-s1-71",
+  "D0-s1-72",
+  "D0-s1-73",
+  "D0-s1-74",
+  "D0-s2-71",
+  "D0-s2-72",
+  "D0-s3-71",
+  "D0-s3-72",
+  "D12-s2-01"
+ ],
+ "after": [
+  "R13-COMFORT-MONEY",
+  "R13-SEAM-SOLVE-RECORD",
+  "R13-SEAM-SPEED"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/optimizer.py",
+  "custom_components/heatpump_optimizer/heat_price.py",
+  "custom_components/heatpump_optimizer/zone_solver.py",
+  "custom_components/heatpump_optimizer/currency.py",
+  "custom_components/heatpump_optimizer/dhw_planner.py"
+ ],
+ "seam": "solver",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/optimizer.py"
+ ],
+ "classes": [
+  "N-unmetered-reference",
+  "N-wrong-law",
+  "P2",
+  "P4"
+ ],
+ "adr": "ADR-R13-005",
+ "design": "owed",
+ "carry": [
+  "prework-learner-and-scope.md:2: Rooms return only to lowest temperature",
+  "prework-learner-and-scope.md:7: One day type for whole plan; no harm measured",
+  "prework-learner-and-scope.md:9: Recovery estimate holds present outdoor temperature",
+  "late-review-carries.md:59: walk_to_shortfall back on main",
+  "late-review-carries.md:115: outlet_bounded_kw omits standing loss",
+  "late-review-carries.md:185: Softplus costs evaluations; remove or widen",
+  "late-review-carries.md:186: Cheaper plan reachable, shoulder tariff case",
+  "late-review-carries.md:195: Long solves or misses in wood or small stores",
+  "late-review-carries.md:196: Long solves or misses in wood or small stores",
+  "late-review-carries.md:211: Step time goal not met everywhere"
+ ],
+ "architect_note": "Plans move here, once; only houses that do not pay in SEK have moved before, in R13-COMFORT-MONEY. One price for heat left in any store, one descent stage for both solve paths, one reference house under the pump's own limit, and the two open issues on the day temperature and the end of the plan. The price level of the end credit failed two backtests before: it is a part of its own, tried last. The choice among several starts, the hold schedule and the best runs (D0-s1-02, D0-s1-72, D0-s2-71, D0-s2-72) belong to the one descent stage and go here. The second continuation in optimizer.py is removed here and nowhere else. It needs the cheaper walk of R13-SEAM-SPEED to pay for its second descent, not the quick solve. Where both are ready, R13-QUICK-SOLVE goes first in optimizer.py; an order, not an edge. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
+ "brief": "Plans move here, once; only houses that do not pay in SEK have moved before, in R13-COMFORT-MONEY. One price for heat left in any store, one descent stage for both solve paths, one reference house under the pump's own limit, and the two open issues on the day temperature and the end of the plan. The price level of the end credit failed two backtests before: it is a part of its own, tried last. The choice among several starts, the hold schedule and the best runs (D0-s1-02, D0-s1-72, D0-s2-71, D0-s2-72) belong to the one descent stage and go here. The second continuation in optimizer.py is removed here and nowhere else. It needs the cheaper walk of R13-SEAM-SPEED to pay for its second descent, not the quick solve. Where both are ready, R13-QUICK-SOLVE goes first in optimizer.py; an order, not an edge. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; duplication_copies and params_over_10 do not rise.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "duplication_copies and params_over_10 do not rise"
+ ]
+}

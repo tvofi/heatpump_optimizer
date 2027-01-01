@@ -1,0 +1,61 @@
+{
+ "group": "R13-SEAM-POWER-LOOP",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "L",
+ "wave": 3,
+ "issues": [
+  5064
+ ],
+ "findings": [
+  "D16-s2-71"
+ ],
+ "after": [
+  "R13-SEAM-WRITE-DOOR"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "custom_components/heatpump_optimizer/arbiter_record.py",
+  "custom_components/heatpump_optimizer/freq_control.py"
+ ],
+ "seam": "pump duty",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/pump_arbiter.py"
+ ],
+ "classes": [
+  "N-step-grid"
+ ],
+ "adr": "ADR-R13-002",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "A pump over its plan is brought down to it, the designed half of #5064. The loop moves into a module of its own first. Safe default: tell the planner the lowest level this pump holds on its step, so the plan stops asking for less; a write one step under the water only where the stop hysteresis is read and wider. Four notes have failed: the design is timeboxed to two reviews, then the default alone is built.",
+ "brief": "A pump over its plan is brought down to it, the designed half of #5064. The loop moves into a module of its own first. Safe default: tell the planner the lowest level this pump holds on its step, so the plan stops asking for less; a write one step under the water only where the stop hysteresis is read and wider. Four notes have failed: the design is timeboxed to two reviews, then the default alone is built."
+}

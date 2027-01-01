@@ -1,0 +1,1 @@
+From R12-OWNER-EMITTER-CONDUCTANCE carry 5 (0-based) at roster 4600f0adf5ef: From the design review of R12-OWNER-COMBI-LAYERED (design-verdict/r12-owner-combi-layered 24d4e7d1), point N12: read it in verdict.md there and answer it in this group.

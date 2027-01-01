@@ -1,0 +1,1 @@
+Moved from R12-ONE-ENGINE (built, on main at 3e0d92eee2): From pull request 5031, forward-carry: without a pump entity or flow meter the valve shift can still read a false -6.7 K; a floor with two kinds of emitter stays at its nameplate. Read at 3080188d92 (v12.0.0): not measured again. Owner to cut: R13-SEAM-learners (thermal_learning.py, zone_learning.py).

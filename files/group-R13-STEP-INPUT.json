@@ -1,0 +1,76 @@
+{
+ "group": "R13-STEP-INPUT",
+ "lane": "CORE",
+ "kind": "refactor",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 3,
+ "issues": [
+  5391
+ ],
+ "findings": [
+  "D7-s3-08"
+ ],
+ "after": [
+  "R13-SEAM-SPEED",
+  "R13-SYSID-ONE-FIT"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/zone_physics.py",
+  "custom_components/heatpump_optimizer/thermal_model.py",
+  "custom_components/heatpump_optimizer/thermal_learning.py",
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/hybrid_source.py",
+  "custom_components/heatpump_optimizer/flow_lift.py"
+ ],
+ "seam": "physics",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/coordinator.py"
+ ],
+ "classes": [
+  "N-dead-input"
+ ],
+ "adr": "ADR-R13-006",
+ "design": "adr",
+ "carry": [],
+ "architect_note": "The step takes the record it builds inside today and returns its side results as one, in place of `model._step_*` written by two modules and read by two others. The dead `house` parameter goes. About 250 test call sites move with it. Waits for the walk only. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
+ "brief": "The step takes the record it builds inside today and returns its side results as one, in place of `model._step_*` written by two modules and read by two others. The dead `house` parameter goes. About 250 test call sites move with it. Waits for the walk only. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; no parameter a function never reads; no wrapper that keeps the old signature; step time not up; duplication_copies and params_over_10 do not rise.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "no parameter a function never reads",
+  "no wrapper that keeps the old signature",
+  "step time not up",
+  "duplication_copies and params_over_10 do not rise"
+ ]
+}

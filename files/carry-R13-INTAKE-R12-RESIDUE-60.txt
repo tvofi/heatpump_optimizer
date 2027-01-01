@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): The "Optimization completed" and "Optimization complete" log lines print the savings percentage with %s, at full float precision (batch C). [Read at main 3080188d92: `savings=%s%%` stands at optimizer.py about 5400 and 5558 and solve_pipeline.py:187; ledger.py:454 returns the unrounded figure]

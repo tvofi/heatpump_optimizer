@@ -1,0 +1,1 @@
+From R12-OWNER-EMITTER-CONDUCTANCE carry 4 (0-based) at roster 4600f0adf5ef: Special-case judge (b752a0e03207): the zone learner’s separability gate stays.

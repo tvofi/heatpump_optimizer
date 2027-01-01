@@ -1,0 +1,52 @@
+{
+ "group": "R13-SEVERITY-TEXT",
+ "lane": "C",
+ "kind": "policy",
+ "class": "instrument",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "S",
+ "wave": 2,
+ "issues": [],
+ "findings": [],
+ "after": [],
+ "files": [
+  "dev/governance/roles/COMMON.md",
+  "dev/governance/dimensions/D11.md",
+  "dev/governance/dimensions/D13.md",
+  "dev/governance/roles/verifier.md"
+ ],
+ "seam": "policy",
+ "hot_files": [],
+ "classes": [],
+ "adr": "ADR-R13-017",
+ "design": "none",
+ "carry": [],
+ "architect_note": "The approved definition stands once. Before round 14's finders; the definitions are approved, with at most 10 medium faults a round as the limit for converged; the pull request carries them into the policy files.",
+ "brief": "The approved definition stands once. Before round 14's finders; the definitions are approved, with at most 10 medium faults a round as the limit for converged; the pull request carries them into the policy files."
+}

@@ -1,0 +1,1 @@
+From R12-TEXT-docs-setup carry 6 (0-based) at roster 4600f0adf5ef: docs/configuration.md:2051: the forecast-row size (about 1 kB, 8 MB on the seventh day) reads low; a measured row is about 1.1 to 1.8 kB, about 8 to 13 MB.

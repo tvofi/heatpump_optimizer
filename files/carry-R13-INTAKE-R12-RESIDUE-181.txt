@@ -1,0 +1,1 @@
+Swap case E passes with the raise check reading main's tip table: add the step where main re-records the row down after S1 lands (control: the unchanged ratchet refuses S2's growth there), and correct the case's name. From the fix review of fc0f6f26418091b4876c8c7273fa6a7b887d2cc1 (probe/pre-t-review-r13-p3-survivor-tests, notes 1 to 4).

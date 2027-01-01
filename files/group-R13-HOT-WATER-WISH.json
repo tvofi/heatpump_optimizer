@@ -1,0 +1,55 @@
+{
+ "group": "R13-HOT-WATER-WISH",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 3,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-HOT-WATER-STEP",
+  "R13-TIMED-WISH"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/dhw_schedule.py",
+  "custom_components/heatpump_optimizer/dhw_planner.py",
+  "custom_components/heatpump_optimizer/water_heater.py",
+  "custom_components/heatpump_optimizer/__init__.py"
+ ],
+ "seam": "hot water",
+ "hot_files": [],
+ "classes": [],
+ "adr": "ADR-R13-003",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "Hot water by a chosen time is one extra demand window with its own temperature (#4242); the water heater entity is a face on the wish, boost and away, and holds nothing itself.",
+ "brief": "Hot water by a chosen time is one extra demand window with its own temperature (#4242); the water heater entity is a face on the wish, boost and away, and holds nothing itself."
+}

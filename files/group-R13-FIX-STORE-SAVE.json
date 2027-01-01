@@ -1,0 +1,66 @@
+{
+ "group": "R13-FIX-STORE-SAVE",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "high",
+ "size": "S",
+ "wave": 2,
+ "issues": [
+  5143
+ ],
+ "findings": [
+  "D1-s2-71"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/store.py",
+  "custom_components/heatpump_optimizer/dhw_learning.py",
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/boost.py",
+  "custom_components/heatpump_optimizer/notifier.py",
+  "custom_components/heatpump_optimizer/room_record.py",
+  "custom_components/heatpump_optimizer/arbiter_record.py",
+  "custom_components/heatpump_optimizer/legionella.py",
+  "custom_components/heatpump_optimizer/tank_memory.py",
+  "tests/finite_boundary.py"
+ ],
+ "seam": "cycle",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/coordinator.py"
+ ],
+ "classes": [
+  "N-restore-race"
+ ],
+ "adr": "ADR-R13-010",
+ "design": "none",
+ "carry": [],
+ "architect_note": "A save that starts while the startup read is under way replaces what is stored with empty values. `async_save` takes a function and calls it after the read has landed; the ten savers hand over the function in place of the finished document. A save from inside a load still does not wait. This is the form ADR-R13-010 decides, so R13-SEAM-LIFECYCLE builds on it and redoes nothing. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding.",
+ "brief": "A save that starts while the startup read is under way replaces what is stored with empty values. `async_save` takes a function and calls it after the read has landed; the ten savers hand over the function in place of the finished document. A save from inside a load still does not wait. This is the form ADR-R13-010 decides, so R13-SEAM-LIFECYCLE builds on it and redoes nothing. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding."
+}

@@ -1,0 +1,94 @@
+{
+ "group": "R13-INPUT-RANKING",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "L",
+ "wave": 3,
+ "issues": [
+  5101,
+  5183,
+  5207,
+  5466,
+  5488,
+  5506
+ ],
+ "findings": [
+  "D12-s3-75",
+  "D14-s3-72",
+  "D14-s3-75",
+  "D17-s2-71",
+  "D8-s1-73",
+  "D9-s1-01"
+ ],
+ "after": [
+  "R13-CARD-HELPERS",
+  "R13-SETTINGS-TABLE"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/input_rank.py",
+  "custom_components/heatpump_optimizer/topology.py",
+  "custom_components/heatpump_optimizer/thermal_model.py",
+  "custom_components/heatpump_optimizer/sensor.py",
+  "custom_components/heatpump_optimizer/config_flow.py",
+  "custom_components/heatpump_optimizer/setup_slots.py",
+  "custom_components/heatpump_optimizer/device_prefill.py",
+  "custom_components/heatpump_optimizer/strings.json",
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "seam": "setup",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/config_flow.py",
+  "custom_components/heatpump_optimizer/strings.json",
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "classes": [
+  "N-missing-unit-scale",
+  "N-partial-window-extrapolation",
+  "N-silent-zero",
+  "N-wrong-law",
+  "P10",
+  "P2"
+ ],
+ "adr": "ADR-R13-009",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "One function gives every optional input with rank, gain, what is lost without it, and whether that is measured or estimated. First setup, last page, overview, card and entity read it; the three rankings and the typed `recommended` go. The order is measured over the setup matrix (cloud). Mandatory and optional are marked alike on every page. The gap terms the three rankings compute become one record here, not earlier. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
+ "brief": "One function gives every optional input with rank, gain, what is lost without it, and whether that is measured or estimated. First setup, last page, overview, card and entity read it; the three rankings and the typed `recommended` go. The order is measured over the setup matrix (cloud). Mandatory and optional are marked alike on every page. The gap terms the three rankings compute become one record here, not earlier. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; the removed rankings are deleted, not wrapped; duplication_copies and params_over_10 do not rise.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "the removed rankings are deleted, not wrapped",
+  "duplication_copies and params_over_10 do not rise"
+ ]
+}

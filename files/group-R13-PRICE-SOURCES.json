@@ -1,0 +1,58 @@
+{
+ "group": "R13-PRICE-SOURCES",
+ "lane": "CORE",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "M",
+ "wave": 3,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-SEAM-FEEDS",
+  "R13-SETTINGS-TABLE"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/price_model.py",
+  "custom_components/heatpump_optimizer/inputs.py",
+  "custom_components/heatpump_optimizer/config_flow.py",
+  "custom_components/heatpump_optimizer/strings.json"
+ ],
+ "seam": "money",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/config_flow.py",
+  "custom_components/heatpump_optimizer/strings.json"
+ ],
+ "classes": [],
+ "adr": "ADR-R13-010",
+ "design": "none",
+ "carry": [],
+ "architect_note": "Home Assistant's own Nord Pool, whose tomorrow comes only through an action. A price entity without a unit: setup asks once, and never guesses from the size.",
+ "brief": "Home Assistant's own Nord Pool, whose tomorrow comes only through an action. A price entity without a unit: setup asks once, and never guesses from the size."
+}

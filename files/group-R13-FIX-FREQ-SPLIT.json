@@ -1,0 +1,63 @@
+{
+ "group": "R13-FIX-FREQ-SPLIT",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "high",
+ "size": "S",
+ "wave": 2,
+ "issues": [
+  5209,
+  5346
+ ],
+ "findings": [
+  "D15-s3-05",
+  "D16-s2-01"
+ ],
+ "after": [
+  "R13-HOTFIX-LIVE-1"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "tests/features_actuation.py"
+ ],
+ "seam": "actuation",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/coordinator.py"
+ ],
+ "classes": [
+  "N-stale-step-actuation",
+  "P2"
+ ],
+ "adr": "ADR-R13-002",
+ "design": "none",
+ "carry": [],
+ "architect_note": "When a step changes between heating and hot water, the compressor keeps the old frequency, because the mode read a cycle ago still blocks the new duty, although the optimizer wrote that mode itself. `_commanded_split` asks `space_blocked` and `dhw_blocked`, which know that. Its learner readers get the same figure: a control of their own, one day replayed with a mode that follows late and one with a mode that never follows. R13-SEAM-STEP-PASS keeps the rule and moves the ticker. After the set-point hotfix is on main, so that a live comparison can tell the two changes apart. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding. Starts after v12.0.1.",
+ "brief": "When a step changes between heating and hot water, the compressor keeps the old frequency, because the mode read a cycle ago still blocks the new duty, although the optimizer wrote that mode itself. `_commanded_split` asks `space_blocked` and `dhw_blocked`, which know that. Its learner readers get the same figure: a control of their own, one day replayed with a mode that follows late and one with a mode that never follows. R13-SEAM-STEP-PASS keeps the rule and moves the ticker. After the set-point hotfix is on main, so that a live comparison can tell the two changes apart. Ruled: ahead of the plan, in v12.0.2. Prototype and what was run: `refs/heads/handoff-wip/r13-prework-patches`, the folder of the finding. Starts after v12.0.1."
+}

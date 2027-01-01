@@ -1,0 +1,93 @@
+{
+ "group": "R13-SEAM-LEARN-EVIDENCE",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "L",
+ "wave": 2,
+ "issues": [
+  4749,
+  4750,
+  5098,
+  5120,
+  5132,
+  5175,
+  5347,
+  5349,
+  5372,
+  5373,
+  5374,
+  5375,
+  5412
+ ],
+ "findings": [
+  "D12-s3-01",
+  "D12-s3-71",
+  "D12-s3-72",
+  "D15-s1-76",
+  "D15-s2-72",
+  "D2-s4-74",
+  "D7-s2-02",
+  "D7-s2-03",
+  "D7-s2-74",
+  "D7-s2-75",
+  "D7-s2-76"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/heat_energy.py",
+  "custom_components/heatpump_optimizer/learning_freeze.py",
+  "custom_components/heatpump_optimizer/fabric_learning.py",
+  "custom_components/heatpump_optimizer/thermal_learning.py",
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/store_schema.py",
+  "custom_components/heatpump_optimizer/snapshots.py"
+ ],
+ "seam": "house learning",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/coordinator.py"
+ ],
+ "classes": [
+  "N-confounded-learner",
+  "N-event-misattribution",
+  "P2"
+ ],
+ "adr": "ADR-R13-008",
+ "design": "owed",
+ "carry": [
+  "prework-learner-and-scope.md:3: Learned heat loss absorbs unknown gains",
+  "prework-stale-and-restore.md:9: Humidity row of any age used",
+  "late-review-carries.md:6: Five removals back on main",
+  "late-review-carries.md:41: Edited tank keeps old standing loss",
+  "late-review-carries.md:127: Valve shift false reading, as residue #170"
+ ],
+ "architect_note": "One row per learner names its keys, sensors, anchor and count; one answer per interval says seen, asked by the plan, or nobody knows, and the plan's word is never taken as a measurement. Snapshot health before the interval marks, or still fewer snapshots remain usable. Provisional folds under an open window need a design. Where no sensor can see it, the plan's word stays as the weakest evidence, as the documentation promises, and gives way to the first measurement. Control: a house with an indoor sensor and nothing else still learns; hot water off is a known split.",
+ "brief": "One row per learner names its keys, sensors, anchor and count; one answer per interval says seen, asked by the plan, or nobody knows, and the plan's word is never taken as a measurement. Snapshot health before the interval marks, or still fewer snapshots remain usable. Provisional folds under an open window need a design. Where no sensor can see it, the plan's word stays as the weakest evidence, as the documentation promises, and gives way to the first measurement. Control: a house with an indoor sensor and nothing else still learns; hot water off is a known split."
+}

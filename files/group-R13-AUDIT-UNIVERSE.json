@@ -1,0 +1,89 @@
+{
+ "group": "R13-AUDIT-UNIVERSE",
+ "lane": "C",
+ "kind": "instrument",
+ "class": "instrument",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "M",
+ "wave": 3,
+ "issues": [
+  4738,
+  5202,
+  5203,
+  5204,
+  5215,
+  5298,
+  5299,
+  5300,
+  5312,
+  5388,
+  5389,
+  5418,
+  5427
+ ],
+ "findings": [
+  "D1-s1-74",
+  "D12-s1-73",
+  "D12-s2-05",
+  "D12-s3-76",
+  "D14-s2-04",
+  "D14-s2-74",
+  "D14-s2-75",
+  "D14-s3-01",
+  "D16-s1-04",
+  "D16-s1-05",
+  "D16-s1-78",
+  "D16-s2-03"
+ ],
+ "after": [
+  "R13-FINDER-RECORDS"
+ ],
+ "files": [
+  "tools/audit/product_reads.py",
+  "tools/audit/enumerate.py",
+  "tools/audit/fold_ledger.py",
+  "dev/audit/config/bugclasses.json",
+  "dev/audit/config/objective.json"
+ ],
+ "seam": "governance records",
+ "hot_files": [],
+ "classes": [
+  "I2",
+  "I5",
+  "N-instrument-locator",
+  "N-move-stale-path",
+  "N-silent-zero",
+  "N-structure-blind"
+ ],
+ "adr": "ADR-R13-015",
+ "design": "none",
+ "carry": [],
+ "architect_note": "What round 14's finders count with: no unreachable cell in the universe, ledgers that agree with each other. The six ledgers of D12 and D16 are merged and read. `band_model_gap` is set to 0.2, as the owner accepted.",
+ "brief": "What round 14's finders count with: no unreachable cell in the universe, ledgers that agree with each other. The six ledgers of D12 and D16 are merged and read. `band_model_gap` is set to 0.2, as the owner accepted."
+}

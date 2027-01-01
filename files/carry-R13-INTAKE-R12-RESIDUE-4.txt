@@ -1,0 +1,1 @@
+From R12-TEXT-docs-setup carry 4 (0-based) at roster 4600f0adf5ef: From R12-TEXT-act-wrong-first (handoff 40f28ce0, fact 6): README.md's 'writes again every 5 minutes' states the fact that group corrected elsewhere and had no named group; correct it here.

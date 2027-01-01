@@ -1,0 +1,56 @@
+{
+ "group": "R13-FAMILY-VIEW",
+ "lane": "CARD",
+ "kind": "feature",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the design",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "low",
+ "size": "S",
+ "wave": 4,
+ "issues": [],
+ "findings": [],
+ "after": [
+  "R13-ALL-WELL",
+  "R13-HOT-WATER-WISH",
+  "R13-PAUSE",
+  "R13-THERMOSTAT"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "seam": "card",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "classes": [],
+ "adr": "ADR-R13-012",
+ "design": "owed",
+ "carry": [],
+ "architect_note": "A setting of the same card, never a second card: the house, the line, and the buttons this house has.",
+ "brief": "A setting of the same card, never a second card: the house, the line, and the buttons this house has."
+}

@@ -1,0 +1,110 @@
+{
+ "group": "R13-SEAM-FEEDS",
+ "lane": "CORE",
+ "kind": "refactor",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "L",
+ "wave": 2,
+ "issues": [
+  5090,
+  5180,
+  5185,
+  5189,
+  5219,
+  5220,
+  5248,
+  5258,
+  5262,
+  5263,
+  5264,
+  5272,
+  5395,
+  5436
+ ],
+ "findings": [
+  "D1-s2-01",
+  "D1-s3-01",
+  "D1-s3-02",
+  "D1-s3-71",
+  "D1-s3-72",
+  "D1-s3-78",
+  "D1-s3-79",
+  "D10-s1-02",
+  "D10-s1-74",
+  "D14-s1-02",
+  "D2-s3-71",
+  "D2-s3-72",
+  "D2-s3-78",
+  "D9-s1-75"
+ ],
+ "after": [
+  "R13-FIX-TIBBER-HOME"
+ ],
+ "files": [
+  "custom_components/heatpump_optimizer/weather_feed.py",
+  "custom_components/heatpump_optimizer/tibber.py",
+  "custom_components/heatpump_optimizer/event_watch.py",
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/price_model.py",
+  "custom_components/heatpump_optimizer/open_meteo.py",
+  "custom_components/heatpump_optimizer/config_flow.py"
+ ],
+ "seam": "hub",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/config_flow.py"
+ ],
+ "classes": [
+  "N-duplicated-rule",
+  "N-log-flood",
+  "N-missing-unit-scale",
+  "N-partial-payload-parse",
+  "N-solve-recompute",
+  "N-swallowed-failure",
+  "N-vocabulary-drift",
+  "N-wrong-law",
+  "P1",
+  "P2"
+ ],
+ "adr": "ADR-R13-010",
+ "design": "adr",
+ "carry": [],
+ "architect_note": "The feeds leave the coordinator: one object per feed holds the rows, when they went stale and the single answer to what the plan stands on now; no reader invents 5 degrees. One Tibber client for setup and cycle. The detectors of snow, heater and outage hold the eleven attributes the coordinator writes from several places. A dead weather feed raises a notice and has a stand-in.",
+ "brief": "The feeds leave the coordinator: one object per feed holds the rows, when they went stale and the single answer to what the plan stands on now; no reader invents 5 degrees. One Tibber client for setup and cycle. The detectors of snow, heater and outage hold the eleven attributes the coordinator writes from several places. A dead weather feed raises a notice and has a stand-in.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; no assignment to a detector's field from outside its module; shared_inplace_writes stays 0.",
+ "fitness": [
+  "structure budgets",
+  "gate-only tripwires",
+  "behaviour inventory",
+  "mutation kill rate",
+  "change coupling",
+  "no assignment to a detector's field from outside its module",
+  "shared_inplace_writes stays 0"
+ ]
+}

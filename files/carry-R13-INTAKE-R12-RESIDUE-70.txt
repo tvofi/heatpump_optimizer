@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From special-case audit part A5 (at b9253054dc), found by reading, failing test first: (2) issues.py: the recovery line says Tibber for a price entity too. [Read at main 3080188d92: issues.py:179, 196, 198. Item (1) is built in 4e4ed9286ab; (3) went to R13-ASSISTANT-REMOVAL, (4) to R13-CARD-HOUSE]

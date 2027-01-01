@@ -1,0 +1,81 @@
+{
+ "group": "R13-SEAM-ENTITIES",
+ "lane": "CORE",
+ "kind": "defect",
+ "class": "production",
+ "fixes": [],
+ "source": "audit",
+ "merged": {},
+ "fixture": false,
+ "owner_gate": null,
+ "rca": [],
+ "effort": "medium",
+ "model": {
+  "fixer": "opus",
+  "reviewer": "opus",
+  "rca": null,
+  "runner": "haiku",
+  "record": "sonnet"
+ },
+ "fixerModel": "opus",
+ "reviewerModel": "opus",
+ "gates_finders": false,
+ "resume": {
+  "stage": "not-started",
+  "branch": "",
+  "commit": null,
+  "last_step": "",
+  "next_step": "after the owner approves the plan: the fixer",
+  "note": "P3 draft, plan/r13",
+  "pr": null
+ },
+ "severity": "medium",
+ "size": "L",
+ "wave": 2,
+ "issues": [
+  5125,
+  5126,
+  5127,
+  5128,
+  5129,
+  5130,
+  5141,
+  5400,
+  5401
+ ],
+ "findings": [
+  "D7-s3-05",
+  "D7-s3-09",
+  "D8-s1-01",
+  "D8-s1-04",
+  "D8-s1-74",
+  "D8-s1-75",
+  "D8-s3-01",
+  "D8-s3-72",
+  "D8-s3-76"
+ ],
+ "after": [],
+ "files": [
+  "custom_components/heatpump_optimizer/entity.py",
+  "custom_components/heatpump_optimizer/sensor.py",
+  "custom_components/heatpump_optimizer/climate.py",
+  "custom_components/heatpump_optimizer/plan_rows.py",
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "seam": "surface",
+ "hot_files": [
+  "custom_components/heatpump_optimizer/coordinator.py",
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+ ],
+ "classes": [
+  "N-duplicated-rule",
+  "N-no-expiry",
+  "P2"
+ ],
+ "adr": "ADR-R13-011",
+ "design": "adr",
+ "carry": [],
+ "architect_note": "An entity's gate is one declaration, from which availability, default and reason follow; five mixins become one. Every plan sensor and the card read one published `plan is too old`. New entities appear after the update, and plan sensors go unavailable in Off: release note.",
+ "brief": "An entity's gate is one declaration, from which availability, default and reason follow; five mixins become one. Every plan sensor and the card read one published `plan is too old`. New entities appear after the update, and plan sensors go unavailable in Off: release note."
+}

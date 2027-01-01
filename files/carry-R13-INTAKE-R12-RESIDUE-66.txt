@@ -1,0 +1,1 @@
+Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): Open note of the cycle-mean-draw review (bbcb9d6fb2): the sensor-gap advisor subtracts a mean peak from a reading peak (topology.py, peak_miss_sek). [Read at main 3080188d92: topology.py:1335-1346: a mean is still set beside a reading through `_window_peak`]
