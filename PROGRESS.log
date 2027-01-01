@@ -7,3 +7,4 @@
 1798776850 HB load 14.30; slotb ended rc=0 lines=12 last=SLOTB-DONE; slotrest running 2m lines=1 last=mut guard_pins rc=0 fails=0 marks=0 secs=112; v1 ended rc=0 lines=1 last=ALLDONE; warm ended rc=0 lines=0 last=; warm2 ended rc=0 lines=0 last=; warm3 running 2m lines=0 last=
 1798777148 HB alive
 1798777155 HB load 11.61; slotb ended rc=0 lines=12 last=SLOTB-DONE; slotrest running 7m lines=1 last=mut guard_pins rc=0 fails=0 marks=0 secs=112; v1 ended rc=0 lines=1 last=ALLDONE; warm ended rc=0 lines=0 last=; warm2 ended rc=0 lines=0 last=; warm3 ended rc=0 lines=0 last=
+1798777459 HB load 6.02; slotb ended rc=0 lines=14 last=clean setup_outcomes rc=0 fails=2 marks=0 secs=643; slotrest running 12m lines=3 last=mut entities rc=1 fails=78 marks=0 secs=505; v1 ended rc=0 lines=1 last=ALLDONE; warm ended rc=0 lines=0 last=; warm2 ended rc=0 lines=0 last=; warm3 ended rc=0 lines=0 last=
