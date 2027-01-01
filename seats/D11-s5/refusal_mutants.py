@@ -88,6 +88,8 @@ def sh_sites(src):
         if not intest:
             for m in re.finditer(r"(?:(?<=[\s;{&|(])|^)(exit [1-9]\d*|return [1-9]\d*|die(?= )(?!\s*\(\))|refuse(?= )(?!\s*\(\)))", code):
                 w = m.group(1)
+                if "self-test:" in l[m.start(1):] or "self-test:" in l[:m.start(1)]:
+                    continue  # an inlined self-test's own assertion (train.sh), not a refusal
                 a = pos + len(l[:m.start(1)].encode())
                 out.append((i, w.split()[0], a, a + len(w.encode()), "return 0" if w.startswith("return") else ":"))
         if intest and l.startswith("}"):

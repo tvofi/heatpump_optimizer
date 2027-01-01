@@ -2,7 +2,7 @@
 
 ## Method
 
-Each refusal site of each instrument was neutered alone in a private clone, without network or credentials, and its control run: 832 sites, 445 killed, 387 survived. Survivors that matter to a caller were run again under the callers' own controls (cross.tsv). Counts below are after both passes. A site is by syntax, so some survivors are argument checks; the property, not the count, is what a fix is held to.
+Each refusal site of each instrument was neutered alone in a private clone, without network or credentials, and its control run: 801 sites, 445 killed, 356 survived. Survivors that matter to a caller were run again under the callers' own controls (cross.tsv). Counts below are after both passes. A site is by syntax, so some survivors are argument checks; the property, not the count, is what a fix is held to.
 
 ## Findings
 
@@ -60,6 +60,15 @@ unread.tally swallows a failed state write, so five consecutive unread results c
 - Property: a count that decides a fail-closed escalation refuses when it cannot be stored.
 - Fix: Return the escalating count (or raise) when the state write fails.
 
+### D11-s5-07 (medium, bug): train.sh's self-test never reaches the one-train-per-state-dir guard it claims to show
+
+The arm launches with --queue /dev/null, so the script stops at 'queue file not found' before it reads the pidfile; with the guard deleted a second train starts under a live pid and the self-test still prints ok.
+
+- Command: `PYTHONPATH=tests/hastub unshare -n python3 dev/audit/rounds/round13/D11/s5/train_guard.py` gives 0 exit.
+- Perturbation: give the arm a real queue file instead of /dev/null, guard still deleted: self-test exit 0 -> 2, 'a live pidfile did not refuse'.
+- Property: a refusal arm asserts which refusal it met, not only that the exit was non-zero.
+- Fix: Use a real queue file and match the refusal's text in arms 1 to 3 of train.sh's self-test.
+
 ## Mechanisation proposals (M5)
 
 1. A shared exit-status table helper for the self-tests (D11-s5-01, -02).
@@ -93,6 +102,7 @@ Items C1-C13 and C20-C88 lie in other seats' cells; C89-C91 were answered for th
 - `dev/audit/rounds/round13/D11/s5/refusal_mutants.py`
 - `dev/audit/rounds/round13/D11/s5/survivors.py`
 - `dev/audit/rounds/round13/D11/s5/template.py`
+- `dev/audit/rounds/round13/D11/s5/train_guard.py`
 - `dev/audit/rounds/round13/D11/s5/uncontrolled.py`
 
 ## Exposure

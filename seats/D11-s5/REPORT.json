@@ -376,7 +376,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "832 refusal sites neutered one at a time (refusal_mutants.py --list prints 845; not driven: 9); no-site files by ALLIF=1 and template.py. C14-C19 are this seat's; the other items are in another seat's cells: C1-C5, C20-C88 wholly, and C6-C13 (a*-o* files, D11-s4); C89-C91 span seats, and their p*-z* part is examined here (all of roster_edit.py's and pr_args.sh's sites), the rest is not_reached here."
+   "evidence": "801 refusal sites neutered one at a time (refusal_mutants.py --list prints 813; not driven: 9); no-site files by ALLIF=1 and template.py. C14-C19 are this seat's; the other items are in another seat's cells: C1-C5, C20-C88 wholly, and C6-C13 (a*-o* files, D11-s4); C89-C91 span seats, and their p*-z* part is examined here (all of roster_edit.py's and pr_args.sh's sites), the rest is not_reached here."
   },
   {
    "step": "D11.M5",
@@ -412,7 +412,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 4.86,
+    "load1": 4.59,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/review_carry.py:main",
@@ -465,7 +465,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 4.86,
+    "load1": 4.59,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/roster_sync.py:run",
@@ -517,7 +517,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 4.86,
+    "load1": 4.59,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/selftest_wiring.py:check_controls",
@@ -556,7 +556,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 4.86,
+    "load1": 4.59,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/verify_eight.py:main",
@@ -592,7 +592,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 4.86,
+    "load1": 4.59,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/row_position.py:classify",
@@ -628,7 +628,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 4.86,
+    "load1": 4.59,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/unread.py:tally",
@@ -647,6 +647,47 @@
     "tools/audit/seat/review_packet.py"
    ],
    "proposed_fix_scope": "Return the escalating count (or raise) when the state write fails."
+  },
+  {
+   "id": "D11-s5-07",
+   "scope": "D11-s5",
+   "step": "D11.M4",
+   "title": "train.sh's self-test never reaches the one-train-per-state-dir guard it claims to show",
+   "severity": "medium",
+   "claim": "The arm launches with --queue /dev/null, so the script stops at 'queue file not found' before it reads the pidfile; with the guard deleted a second train starts under a live pid and the self-test still prints ok.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub unshare -n python3 dev/audit/rounds/round13/D11/s5/train_guard.py",
+    "harness_path": "dev/audit/rounds/round13/D11/s5/train_guard.py",
+    "value": 0,
+    "unit": "exit",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux container, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; not timing dependent",
+    "tolerance": "0",
+    "load1": 4.59,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/train.sh:live-pidfile refusal (line 511) and self-test arm 2 (line 184)",
+   "perturbation": {
+    "change": "give the arm a real queue file instead of /dev/null, guard still deleted",
+    "expected_direction": "up",
+    "observed_value": "self-test exit 0 -> 2, 'a live pidfile did not refuse'"
+   },
+   "metric_definition": "exit status of train.sh --self-test on a copy whose live-pidfile guard is deleted",
+   "phenomenon_property": "a refusal arm asserts which refusal it met, not only that the exit was non-zero",
+   "seam_rule": "git grep -nE 'if \"\\$0\" .*>/dev/null 2>&1; then' tools/audit/seat",
+   "stop_rule_class": "bug",
+   "class_guess": "I1",
+   "files": [
+    "tools/audit/seat/train.sh"
+   ],
+   "proposed_fix_scope": "Use a real queue file and match the refusal's text in arms 1 to 3 of train.sh's self-test.",
+   "null_control": {
+    "command": "unshare -n python3 dev/audit/rounds/round13/D11/s5/train_guard.py",
+    "value": "0 children",
+    "note": "the unedited script starts no child under a live pid; with the guard deleted it starts 1"
+   }
   }
  ],
  "non_findings": [
@@ -693,6 +734,7 @@
   "dev/audit/rounds/round13/D11/s5/refusal_mutants.py",
   "dev/audit/rounds/round13/D11/s5/survivors.py",
   "dev/audit/rounds/round13/D11/s5/template.py",
+  "dev/audit/rounds/round13/D11/s5/train_guard.py",
   "dev/audit/rounds/round13/D11/s5/uncontrolled.py"
  ],
  "leads": []

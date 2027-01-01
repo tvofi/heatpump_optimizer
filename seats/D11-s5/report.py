@@ -63,6 +63,15 @@ f = [
    ev(P + "uncontrolled.py unread", 0, "escalations of 5"), "tools/audit/seat/unread.py:tally", "make the state directory writable", "up", "3 of 5",
    "escalated() results over five consecutive unread tallies on one key", "a count that decides a fail-closed escalation refuses when it cannot be stored",
    "git grep -n 'unread.tally' tools tests", [S + "unread.py", S + "review_packet.py"], "Return the escalating count (or raise) when the state write fails."),
+ F(7, "medium", "I1", "train.sh's self-test never reaches the one-train-per-state-dir guard it claims to show",
+   "The arm launches with --queue /dev/null, so the script stops at 'queue file not found' before it reads the pidfile; with the guard deleted a second train starts under a live pid and the self-test still prints ok.",
+   ev("PYTHONPATH=tests/hastub unshare -n python3 " + H + "train_guard.py", 0, "exit"), "tools/audit/seat/train.sh:live-pidfile refusal (line 511) and self-test arm 2 (line 184)",
+   "give the arm a real queue file instead of /dev/null, guard still deleted", "up", "self-test exit 0 -> 2, 'a live pidfile did not refuse'",
+   "exit status of train.sh --self-test on a copy whose live-pidfile guard is deleted",
+   "a refusal arm asserts which refusal it met, not only that the exit was non-zero",
+   "git grep -nE 'if \"\\$0\" .*>/dev/null 2>&1; then' tools/audit/seat", [S + "train.sh"],
+   "Use a real queue file and match the refusal's text in arms 1 to 3 of train.sh's self-test.",
+   null_control=dict(command="unshare -n python3 " + H + "train_guard.py", value="0 children", note="the unedited script starts no child under a live pid; with the guard deleted it starts 1")),
 ]
 nf = [
  ("Every self-testing p*-z* instrument is green at the baseline (55 direct; helpers run through their parents)", P + "controls.py $TMPDIR/c.tsv", "no direct --self-test red; the 9 non-zero rows are files with no such flag"),
