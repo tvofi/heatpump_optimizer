@@ -5,7 +5,9 @@ Metric: rows by verdict; `anchor_missing` is the number of claim rows whose quot
 baseline file (must be 0). A `false` row takes its result from ui_claims.py's output; any other claim row re-reads its
 deciding line (rows/dNN.tsv: index, kind, status, site, code, note, located by helpers and judged by the seat).
 
-Run:  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/build_ledger.py UI_CLAIMS_LOG
+Run:  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/build_ledger.py UI_CLAIMS_LOG [--control]
+Expected (exact): anchor_missing=0. --control shuffles the quotes among the claim rows (seed 3) and writes no ledger.
+Baseline: 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Machine: cloud box B3, 4 cores, Linux.
 """
 import collections, json, re, sys
 from pathlib import Path
@@ -29,6 +31,11 @@ for f in sorted((HERE / "rows").glob("d*.tsv")):
         r = l.split("\t")
         if len(r) == 6 and r[0].isdigit(): rows[int(r[0])] = r[1:]
         else: bad_rows.append((f.name, l[:80]))
+if "--control" in sys.argv:
+    import random
+    keys = [i for i, r in sorted(rows.items()) if r[0] == "claim" and r[1] in ("match", "partial")]
+    codes = [rows[i][3] for i in keys]; random.Random(3).shuffle(codes)
+    for i, c in zip(keys, codes): rows[i][3] = c
 JUDGED = json.loads((HERE / "judged.json").read_text())  # index -> [verdict, truth], the seat's own overrides
 src, by_name = {}, collections.defaultdict(list)
 for root in (PKG, "tools", "tests", ".claude", ".agents", "dev"):
@@ -79,8 +86,8 @@ for i, u in enumerate(units):
     if verdict == "true" and not ok: missing.append((i, status, site, code[:90]))
     res = one(code if ok else "no deciding line in the tree") + (f"  [limits: {one(note)}]" if status == "partial" and verdict == "true" else "")
     out.append("\t".join([uid, str(line), "claim", f"read {where}", res or "-", verdict, truth])); count[verdict] += 1
-(HERE / "LEDGER.tsv").write_text("\n".join(out) + "\n", encoding="utf-8")
-for m in missing: print("MISSING", *m, sep=" | ")
+"--control" in sys.argv or (HERE / "LEDGER.tsv").write_text("\n".join(out) + "\n", encoding="utf-8")
+for m in missing[:0 if "--control" in sys.argv else None]: print("MISSING", *m, sep=" | ")
 for b in bad_rows: print("BADROW", b)
 for k in set(false) - used: print("UNMATCHED", k)
 for k, n in sorted(count.items()): print(f"RESULT rows_{k.replace('-', '_')}={n} rows")

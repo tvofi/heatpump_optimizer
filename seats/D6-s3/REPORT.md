@@ -12,7 +12,7 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`, box B3. 39 files: `translat
 
 Every unit has a row in `LEDGER.tsv`. Read-only helper agents located the deciding line for each distinct sentence (`located/HELPER.md`, `rows/`); the seat read each claim beside that line and judged it. Every sentence that looked wrong was then driven in production (`ui_claims.py`). A row is `false` only where the delivered value contradicts the sentence on a state the sentence covers.
 
-`build_ledger.py` re-reads each deciding line; with the quotes shuffled among the rows, 2358 fail to resolve, against 0 as recorded.
+`build_ledger.py` re-reads each deciding line; with the quotes shuffled among the rows, 2344 fail to resolve, against 0 as recorded.
 
 ## Findings
 
@@ -87,8 +87,7 @@ Fix scope: Name platform_antigravity.md as the source in the generated header, a
 
 - text_ledger.py check --plant refuses a skipped unit and finds none: unrowed=0 orphan=0 malformed=0 plant_refused=1 (`python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s3/LEDGER.tsv --plant --seat D6-s3 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`)
 - Six meter-dependent sentence rules hold on every one of 432 installs (power, heat, COP sensor and their flags): 0 violations each; the seventh is the heat_meter_sees_dhw sentence of D6-s3-01 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/capability_grid.py`)
-- 2457 claim rows agree with their deciding line: rows_true=2457 anchor_missing=0; control with the quotes shuffled among rows: 2358 missing (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/build_ledger.py dev/audit/rounds/round13/D6/s3/ui_claims.log`)
-- No default or bound stated in an options-page text contradicts its live form row: 0 contradictions seen (`work probe over config_flow._F (294 rows), read by the seat`)
+- 2457 claim rows agree with their deciding line: rows_true=2457 anchor_missing=0; control with the quotes shuffled among rows: 2344 missing (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/build_ledger.py dev/audit/rounds/round13/D6/s3/ui_claims.log`)
 - Disproved lead: the learned internal-gains ceiling exceeds 3 times the configured value below 0.05 kW: default 0.3 kW is the only value; ceiling is exactly 3 times (`config_flow._F and const have no internal_gains setting`)
 - Disproved lead: solve_failures says "until recently acting on" while the plan is still followed: 3 failures at the default 30 min interval = 90 min = the stale limit (`coordinator constants`)
 - known open D6-s6-05 still reproduces: 1: steps tagged before colder weather at a constant 0 C with rising wind (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/known_open.py`)
