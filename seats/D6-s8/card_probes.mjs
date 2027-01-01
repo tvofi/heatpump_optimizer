@@ -1,0 +1,61 @@
+// D6-s8 (round 13): drive the shipped card in tests/card_rig.mjs's DOM stub; one PROBE line per sentence checked.
+// Run: node dev/audit/rounds/round13/D6/s8/card_probes.mjs [--perturb]   (from the repository root)
+// --perturb edits the card source in memory only: statusPill asks comfort/boost before the first-solve wait.
+import fs from "node:fs"; import vm from "node:vm";
+import { makeCardContext, loadCard, buildCard, collect } from "../../../../../../tests/card_rig.mjs";
+let src = fs.readFileSync("custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js", "utf8");
+if (process.argv.includes("--perturb")) {
+  const had = 'if (startupPhase(plan) === "first_solve") {';
+  if (!src.includes(had)) throw new Error("perturbation target moved");
+  src = src.replace(had, 'if (startupPhase(plan) === "first_solve" && optimizerMode(plan) !== "comfort") {');
+}
+const log = console.log; console.log = () => {}; console.info = () => {};
+const rig = makeCardContext(); const Card = loadCard(rig.ctx, src);
+const g = (e, v) => { rig.ctx.__v = v; return vm.runInContext(e, rig.ctx); };
+const L = (k) => g(`L(${JSON.stringify(k)})`);
+const probe = (name, holds, value) => log(`PROBE ${name}\t${JSON.stringify({ holds: !!holds, value: String(value) })}`);
+const STEP = 9e5, t0 = Date.now() - Date.now() % STEP, iso = (m) => new Date(m).toISOString();
+const S = "sensor.heat_pump_optimizer_plan_space_heating", H = "sensor.heat_pump_optimizer_plan_dhw_heating";
+const fc = (over = {}) => Array.from({ length: 96 }, (_, i) => ({ t: iso(t0 + i * STEP), price: 2 - i / 100, price_known: true, outdoor: 0,
+  space_power: 0, room: 21, dhw_power: 0, dhw_temp: 50, dhw_temp_lo: 49, dhw_temp_hi: 51, ...(typeof over === "function" ? over(i) : over) }));
+const plan = (o = {}) => ({
+  [S]: { state: o.state || "1 slots planned", attributes: { plan_kind: "space", forecast: fc(o.fc), slots: [], active_now: false, currency: "SEK", ...(o.space || {}) } },
+  [H]: { state: o.state || "1 slots planned", attributes: { plan_kind: "dhw", forecast: fc(o.fc), slots: [], active_now: false, currency: "SEK" } },
+  "sensor.heat_pump_optimizer_last_optimization": { state: iso(Date.now() - 6e4), attributes: {} }, ...(o.more || {}) });
+const pillOf = (states) => { const c = buildCard(Card, states, {}, { config: { state: "RUNNING" } }); return g("statusPill(__v, Date.now())", c.plan); };
+
+// Header pill: the table's stated order puts "Comfort ... running without a plan" and "Fallback" above "Planning...".
+{
+  const slots = [{ key: "heat_pump_switch_entity", entity: "switch.hp" }];
+  const pending = { first_solve_pending_since: iso(Date.now() - 6e4), first_solve_pending_bound_s: 1800 };
+  const sw = { "switch.heat_pump_optimizer_optimizer_active": { state: "on", attributes: { mode: "comfort" } } };
+  const both = pillOf(plan({ state: "no plan", space: { setup_topology: { slots }, ...pending }, more: sw }));
+  const ctl = pillOf(plan({ state: "no plan", space: { setup_topology: { slots } }, more: sw }));
+  probe("pill_order", both && both.key === "unplanned" && ctl && ctl.key === "unplanned",
+    `comfort mode, supply switch, first solve pending: ${both && both.text}; not pending: ${ctl && ctl.text}`);
+}
+// Boost row: the pressed pill's own text while the boost starts.
+{
+  const strip = g("Object.create(BoostStrip.prototype)"); strip.pending = { space: { minutes: 120 } }; strip.errors = {}; 
+  const html = g("__v._rowHtml(BOOST_ROWS.find((r) => r.channel === 'space'), { state: 'off', attributes: {} }, null, 'starting', Date.now(), false, '')", strip);
+  const pressed = (/boost-pill busy[^>]*>([^<]*)</.exec(html) || [])[1];
+  probe("boost_starting", pressed === L("boost.starting"), `pressed pill reads "${pressed}"; "${L("boost.starting")}" is a note after the pills: ${html.includes(`<span class="boost-note">${L("boost.starting")}`)}`);
+}
+// Why a step is idle: a planned draw of 0.08 kW against 0 and 0.2 kW.
+{
+  const len = (p) => { const f = fc((i) => i === 2 ? { space_power: p } : {});
+    return g("idleWhyHtml(__v.rows, { space: __v.f, dhw: [], dhwMin: 45, priceUnit: 'SEK' })", { f, rows: [{ field: "space_power", value: p, t: t0 + 2 * STEP, reason: null }] }).length; };
+  const v = [0, 0.04, 0.08, 0.2].map((p) => [p, len(p) > 0]);
+  probe("idle_threshold", v[2][1] && !v[3][1], `idle explanation shown at kW: ${v.map(([p, x]) => `${p}=${x}`).join(", ")}`);
+}
+probe("undo_label", L("whatif.undo_changes") === "Undo", `the draft's button reads "${L("whatif.undo_changes")}"`);
+probe("optin_heading", L("advisor.optin_heading") === "More advice, once turned on", `the section's heading reads "${L("advisor.optin_heading")}"`);
+probe("lane_aria", L("slots.lane_aria").includes("Press Enter to add a slot"), `the lane's spoken label is "${L("slots.lane_aria")}"`);
+// Zero-width band.
+{
+  const svg = (over) => { const c = buildCard(Card, plan({ fc: over }), {}, { config: { state: "RUNNING" } });
+    const h = collect(c.shadowRoot || c).join(""); return (h.match(/data-key="dhw_temp"/g) || []).length; };
+  const wide = svg({}), zero = svg({ dhw_temp_lo: 50, dhw_temp_hi: 50 }), none = svg({ dhw_temp_lo: null, dhw_temp_hi: null });
+  probe("zero_band", zero === none && wide > none, `tank paths drawn: band 1 K ${wide}, zero-width ${zero}, no band ${none}`);
+}
+process.exit(0);
