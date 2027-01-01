@@ -82,7 +82,7 @@
    "reproduced": "5 of 5 cells on; either half of the fix alone 1; both 0; controls on in DHW as they should",
    "independent_value": "switch on 30 of 30 min; house heated 29 to 30 of 30 on an indoor unit, 0 to 1 on a water unit; 0 with the fix",
    "reachable": "yes: needs a hot-water hysteresis and tank reading and a tank at or above its start when the step begins. Reach: needs pump_duty_mode control (default off).",
-   "seam_rule_enumerates": "no: 2 of the detector's lines name step_supply, cycle_supply, _effective or _supply_half",
+   "seam_rule_enumerates": "no: 0 of the detector's lines name step_supply, cycle_supply, _effective or _supply_half",
    "class": "P2"
   },
   {

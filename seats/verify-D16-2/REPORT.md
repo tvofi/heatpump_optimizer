@@ -78,7 +78,7 @@ Same fault twice: D16-s2-02 and D16-s2-73 (raise arm); D16-s2-76's harm is their
 - Attacks: Confirmed wider than one call: the switch is on 30 of 30 min in all 6 unit x before cells; own fix 0. What it does depends on the unit. Indoor: the house is asked for heat 29 to 30 of 30 min (Heating, 21 over a room of 20) in a step booked for the tank alone. Flow and return: 1 min when entered from idle, 0 from heating, because the state listener lands the gate set-point; the finder's `Heating at 35.0 C` is the state before that pass, which its single _apply_action call never ran. There the cost is standby. Null: cold tank serves DHW, 0 house heat; idle plan 0 min on. No leave-one-out on a count of 5; all 5 hold. What stops it: the next re-solve, and a solver that seldom books a run the tank will not start. That is why medium. thread_factor 1.000, load1 0.9-3.1 (counts on a frozen clock; load does not move them).
 - Reach: yes: needs a hot-water hysteresis and tank reading and a tank at or above its start when the step begins. Reach: needs pump_duty_mode control (default off).
 - Class: P2
-- Seam rule enumerates: no: 2 of the detector's lines name step_supply, cycle_supply, _effective or _supply_half
+- Seam rule enumerates: no: 0 of the detector's lines name step_supply, cycle_supply, _effective or _supply_half
 
 ## D16-s2-73: weaken, medium
 
