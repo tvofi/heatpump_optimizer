@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import socket
 import subprocess
 import sys
 import tempfile
@@ -370,14 +371,37 @@ def answers(w):
     except live.Refused as e:
         said = str(e).split(":")[0]
     yield "`publish` writes no record its reader would not take", said, "format"
-    for label, text in (("names the box's temp root", b"/tmp/" + b"claude-501/x"), ("holds a token", b"gh" + b"p_" + b"A1" * 18),
-                        ("holds an address", b"somebody@" + b"mail.se")):
+    were, named = dict(os.environ), socket.gethostname
+    socket.gethostname = lambda: "box-of-the-test"
+    other = dict.fromkeys(("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"), "someone")
+    other.update(dict.fromkeys(("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"), "someone@box-of-the-test"))
+    os.environ.update({"HPO_SELFTEST_SHORT": "abc", "HPO_SELFTEST_LONG": "only-the-box-knows-this",
+                       "HPO_SELFTEST_SAID": w.head})
+
+    def published(text):
         try:
-            live.publish(*relog(good, goodlogs, LOG, text + b"\n" + output(A)), w.key, w.repo)
-            said = "published"
+            return live.publish(*relog(good, goodlogs, LOG, text + b"\n" + output(A)), w.key, w.repo)
         except live.Refused as e:
-            said = str(e).split(":")[0]
-        yield f"`publish` keeps a log that {label} off origin", said, "privacy"
+            return str(e).split(":")[0]
+    try:
+        for label, text in (("names the box's temp root", b"/t" + b"mp/claude" + b"-7/x"), ("holds a token", b"gh" + b"p_" + b"A1" * 18),
+                            ("holds an address", b"somebody@" + b"mail.se"), ("names the machine", b"ran on box-of-the-test"),
+                            ("names a path under /root", b"/root/x/y"), ("names a path under /srv", b"in /srv/x/y"),
+                            ("holds a variable of the environment", b"HPO_SELFTEST_SHORT=abc"),
+                            ("holds an environment value", b"got only-the-box-knows-this"),
+                            ("names the writer's repository", str(w.repo).encode()), ("names the key", str(w.key).encode())):
+            yield f"`publish` keeps a log that {label} off origin", published(text), "privacy"
+        n = published(b"roles/root-cause.md HPO_SELFTEST_SHORT=abcd at " + w.head.encode())
+        yield "`publish` takes words that only look like those", n, 2
+        os.environ.update(other)                    # what this machine calls its user is not what the commit says
+        n = published(b"once more")
+        sha = w.git("ls-remote", "origin", "refs/heads/" + live.place(7, w.head, n)).split("\t")[0]
+        yield "the commit's author and committer are the fixed ones", sha and w.git("log", "-1", "--format=%an|%ae|%cn|%ce", sha), \
+            "|".join(("hpo-test-box", "hpo-test-box[bot]@users.noreply.github.com") * 2)
+    finally:
+        socket.gethostname = named
+        os.environ.clear()
+        os.environ.update(were)
     yield "the names are the eight of the `tests` unit that a pull request owes", len(live.NAMES), 8
     import gate
     yield "and all of them are required", [n for n in live.NAMES if n not in gate.REQUIRED["pr"]], []

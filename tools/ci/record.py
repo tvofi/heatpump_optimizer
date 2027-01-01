@@ -9,8 +9,13 @@ A record says what the test box ran for one head of one pull request. It is a br
     RECORD.json   the fields of FIELDS, in `canonical` form
     RECORD.sig    an Ed25519 signature over DOMAIN and those bytes
     logs/...      the whole output of each script, its last line the END mark
-NOTHING CALLS `read` YET: R13-GATE-one-door's gate does, after the shadow its design asks for. Until the owner
-puts a public key at SIGNER on main, and a GitHub rule over `testbox/**`, every record is refused.
+NOTHING CALLS `read` YET: R13-GATE-one-door's gate does, after the shadow its design asks for. Once step 4 of that
+design is approved, the lead sets up for the owner, under the mandate, the public key at SIGNER on main and the
+GitHub rule over `testbox/**`; where the private key lives is open. Until both stand every record is refused.
+
+`publish` refuses a log that names the machine, a path under /root or /srv, the writer's repository or its key, or a
+variable of its environment: `NAME=value`, or a value of VALUE characters or more standing alone. A shorter value
+standing alone is not seen. The commit's author and committer are AUTHOR, whatever the machine is set to.
 
 `read` answers (record, why). `record` is None, a refusal, or {"n", "red_before", "base", "names": {required name: green}}.
 A name the record does not hold is not in `names`. Every doubt, a failed read included, is a refusal.
@@ -21,10 +26,12 @@ see: someone who may lift the GitHub rule, deletes a record and sets the rule ba
 """
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import tempfile
@@ -41,6 +48,8 @@ SIGNER = "tools/ci/record_signer.pem"              # read from the base branch's
 ED25519 = "MCowBQYDK2VwAyEA"                       # how the base64 of every Ed25519 public key begins (RFC 8410)
 DOMAIN = b"hpo-test-record\n"                      # so that a signature made for anything else is none here
 END = "HPO-END "                                   # + {"checks":n,"failed":m,"script":...}, a script's last line
+AUTHOR = ("hpo-test-box", "hpo-test-box[bot]@users.noreply.github.com")   # no account's address: it credits nobody
+VALUE = 12                                         # a shorter environment value alone is any log's ordinary word
 NAMES = tuple(f"tests / {n}" for n in prelude.UNITS["tests"])
 KEPT = frozenset({"deletion", "update"})           # the GitHub rules without which a number could be taken back
 FIELDS = {"schema": int, "n": int, "pr": int, "head": str, "branch": str, "base": str, "tree": str,
@@ -329,16 +338,28 @@ def read(pr: int, head: str, owed: "Callable[[str, str], Owed]", repo: Path, get
     return got, f"record {got['n']}, {got['red_before']} red before it, tested on {branch} at {got['base'][:12]}"
 
 
-def leak(repo: Path, commit: str, ref: str) -> str:
-    """Why pushing this commit would publish the box's own paths or a credential, or "", by the two owners of that rule."""
+def environment(logs: "dict[str, bytes]", said: "set[str]") -> bool:
+    """Whether a log holds a variable of this process. `said` are the values the record itself states."""
+    texts = [(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b).decode("utf-8", "replace") for b in logs.values()]
+    held = [(k, v) for k, v in os.environ.items() if v and v not in said]
+    return any((len(v) >= VALUE and v in text) or re.search(rf"(?<!\w){re.escape(k)}={re.escape(v)}(?![\w.-])", text)
+               for text in texts for k, v in held)
+
+
+def leak(repo: Path, commit: str, ref: str, key: Path) -> str:
+    """Why pushing this commit would publish the box's name, its paths or a credential, or "", by the two owners of that rule."""
     seat_tools = str(HERE.parents[1] / "tools/audit/seat")      # asked only here: a reader runs without those files
     if seat_tools not in sys.path:
         sys.path.append(seat_tools)
     import content_guard
     import ref_privacy
+    here = ref_privacy.Identity.of_host()       # its grammar, told what else is this box's own
+    homes = {*here.homes, "/root", "/srv", str(repo.resolve()), str(key.resolve())}
+    ident = ref_privacy.Identity.made(homes, {*here.names, socket.gethostname(), socket.gethostname().split(".")[0]},
+                                      here.uid, {socket.gethostname()}, here.owner_only)
     author, committer = git(repo, "log", "-1", "--format=%ae%n%ce", commit).decode().split()
-    return ref_privacy.refusal(ref, [("the commit", ref)], emails=[("the author email", author), ("the committer email", committer)]) \
-        or "; ".join(content_guard.refusal(str(repo), commit, strict=True))
+    return ref_privacy.refusal(ref, [("the commit", ref)], ident, [("the author email", author), ("the committer email", committer)]) \
+        or "; ".join(content_guard.refusal(str(repo), commit, strict=True, ident=ident))
 
 
 def publish(doc: dict, logs: "dict[str, bytes]", key: Path, repo: Path) -> int:
@@ -355,10 +376,13 @@ def publish(doc: dict, logs: "dict[str, bytes]", key: Path, repo: Path) -> int:
         run(["git", "-C", str(repo), "update-index", "-z", "--index-info"], lines, env)
         written = run(["git", "-C", str(repo), "write-tree"], env=env).stdout.decode().strip()
     ref = place(doc["pr"], doc["head"], n)
-    commit = git(repo, "commit-tree", written, "-m", ref).decode().strip()
+    who = {f"GIT_{role}_{what}": value for role in ("AUTHOR", "COMMITTER") for what, value in zip(("NAME", "EMAIL"), AUTHOR)}
+    made = run(["git", "-C", str(repo), "commit-tree", written, "-m", ref], env={**os.environ, **who})
+    commit = made.stdout.decode().strip()
     if entry(repo, commit) != Entry(raw, tree["RECORD.sig"], logs):     # git passes over a name it cannot hold, and ends well
         raise Refused("format: a log's name is none git can hold")
-    if why := leak(repo, commit, ref):
+    why = "a variable of the environment in a log" if environment(logs, {doc["head"], doc["base"], doc["tree"], doc["branch"]}) else ""
+    if why := why or leak(repo, commit, ref, key):
         raise Refused(f"privacy: {why}")
     git(repo, "push", "-q", f"--force-with-lease=refs/heads/{ref}:", "origin", f"{commit}:refs/heads/{ref}")
     return n
