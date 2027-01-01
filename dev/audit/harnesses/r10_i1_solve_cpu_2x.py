@@ -17,7 +17,8 @@ Labels: every sweep scenario, or the first N with --first N.
 
 ``--only NAME`` confines the injection to one kind of house or day
 (stress.solve_kinds, as "a power tariff") or to one scenario's label, and the
-second verdict judges it (stress.judge_solve_cpu, R13 D9-s3-02 and D9-s3-71):
+confined verdicts judge it (stress.judge_kind_time and stress.judge_solve_cpu,
+R13 D9-s3-02 and D9-s3-71):
 RESULT confined_flagged is 1 when that name is among the slow kinds or
 scenarios, slow_names everything that fired. A scenario over the factor is
 solved again three times on both sides, the injection still on.
@@ -102,7 +103,7 @@ def solve_here(names):
 
 
 def again(names):
-    """judge_solve_cpu's second look: three solves a side, their medians."""
+    """The verdicts' second look: three solves a side, their medians, ms here and there."""
     here, there = [], []
     for _ in range(stress.BUDGET_REMEASURE_ROUNDS):
         rows, why = stress.capture_baseline_work(ROOT, a.ref, names)
@@ -111,8 +112,14 @@ def again(names):
         there.append(rows)
         here.append(solve_here(names))
     return {
-        n: float(np.median([h[n]["solve_cpu_ms"] for h in here]) / np.median([t[n]["solve_cpu_ms"] for t in there]))
+        n: tuple(float(np.median([row[n]["solve_cpu_ms"] for row in side])) for side in (here, there))
         for n in names}, f"solved again: {', '.join(names)}"
+
+
+def again_ratios(names):
+    """``again`` as ratios; the injection moves no count, so nothing is vouched."""
+    ms, why = again(names)
+    return ms and {n: mine / theirs for n, (mine, theirs) in ms.items()}, why
 
 
 runs = solve_here(labels)
@@ -138,10 +145,12 @@ print(f"RESULT factor={stress.SWEEP_SOLVE_CPU_FACTOR:.4f}")
 print(f"RESULT judged={judged} of {len(labels)}")
 print(f"RESULT count_or_kernel_fired={len(drift.over) + len(drift.sim_over) + len(drift.cost_over)}")
 if a.only:
-    slow_kinds, slow_solves, _, second = stress.judge_solve_cpu(
-        stress.solve_cpu_ratios(solve_ms, evals, simulate, baseline, drift.covered), kinds, again)
-    names = [line.split(":")[0] for line in slow_kinds + slow_solves]
-    print(second)
+    slow_solves, second = stress.judge_solve_cpu(
+        stress.solve_cpu_ratios(solve_ms, evals, simulate, baseline, drift.covered), again_ratios)
+    times, _, third = stress.judge_kind_time(solve_ms, baseline, kinds, again)
+    names = [kind for kind, (ratio, _) in times.items() if stress.solve_cpu_over_verdict(ratio)]
+    names += [line.split(":")[0] for line in slow_solves]
+    print(second, third, sep="\n")
     print(f"RESULT confined_flagged={int(a.only in names)}")
     print(f"RESULT slow_names={'|'.join(names).replace(' ', '_') or '-'}")
     print(f"RESULT struck={len(struck)} of {len(labels)}")

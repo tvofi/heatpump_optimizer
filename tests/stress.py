@@ -477,10 +477,10 @@ SCENARIO_WORK_FACTOR = float(os.environ.get("STRESS_WORK_FACTOR", "1.80"))
 #: here. Count growth the counts themselves vouch for is divided out
 #: before the comparison (kernel_cost_over_verdict), so #1208's restarts,
 #: which legitimately sit at 1.80x of both counts on an unchanged plan,
-#: do not false-red. Two growths that each stay under their own factor in one
-#: scenario (1.75x the steps, 1.70x the cost of each) pass here and multiply;
-#: the solve's own CPU on vouched work then reads 1.70x, which slow scenarios
-#: are judged on at SWEEP_SOLVE_CPU_FACTOR (D9-s3-76).
+#: do not false-red. Two growths that each stay under their own factor multiply
+#: (D9-s3-76). Over a kind of house the time itself is held to 1.41x
+#: (judge_kind_time); one scenario may still take 1.80 x 1.41 = 2.5x the time
+#: where its kind's sum does not show it.
 SCENARIO_KERNEL_FACTOR = float(os.environ.get("STRESS_KERNEL_FACTOR", "1.80"))
 #: How far this run's objective value may sit from the recorded one and
 #: still count as the same basin, relative.
@@ -2165,9 +2165,10 @@ def kernel_cost_over_verdict(
 #: an unchanged tree (1.0) and the regression the gate must see, so the
 #: margin against a false failure equals the margin against a miss. What it
 #: does not see is a slowdown confined to fewer than half the covered
-#: scenarios. The same ratios are therefore also read per scenario and per kind
-#: of house and day (judge_solve_cpu, D9-s3-02, D9-s3-71), where a reading over the
-#: factor is solved again on both trees before it counts.
+#: scenarios. The same ratios are therefore also read per scenario
+#: (judge_solve_cpu, D9-s3-71), and the time itself per kind of house and day
+#: (judge_kind_time, D9-s3-02). A reading over the factor is solved again on both
+#: trees before it counts.
 SWEEP_SOLVE_CPU_FACTOR = DETECTION_TARGET ** 0.5
 #: A Raspberry Pi 4 core's time over this machine's, the assumption
 #: dev/governance/dimensions/criteria/D9-criteria.md states. Printed, never judged.
@@ -2214,81 +2215,55 @@ def solve_cpu_median(
     return (float(np.median(list(ratios.values()))) if ratios else None), len(ratios)
 
 
-def kind_medians(
-    ratios: dict[str, float], kinds: dict[str, tuple[str, ...]]
-) -> dict[str, tuple[float, int]]:
-    """``{kind: (median ratio, scenarios)}`` over solve_kinds' names."""
-    by_kind: dict[str, list[float]] = {}
-    for label, ratio in ratios.items():
-        for kind in kinds[label]:
-            by_kind.setdefault(kind, []).append(ratio)
-    return {kind: (float(np.median(got)), len(got)) for kind, got in sorted(by_kind.items())}
-
-
-def judge_solve_cpu(
-    ratios: dict[str, float], kinds: dict[str, tuple[str, ...]], remeasure
-) -> tuple[list[str], list[str], dict[str, float], str]:
-    """``(slow kinds, slow scenarios, the ratios they were judged on, note)``.
+def judge_solve_cpu(ratios: dict[str, float], remeasure) -> tuple[list[str], str]:
+    """``(slow scenarios, note)`` of solve_cpu_ratios.
 
     One reading of one solve moves by up to 1.44x on unchanged work (#346), so
     a scenario over SWEEP_SOLVE_CPU_FACTOR is solved again on both trees and its
-    medians decide. A kind cannot be over unless half its scenarios are, so this
-    re-solves every scenario a slow kind could rest on, and an unchanged tree
-    re-solves next to none. ``remeasure(labels)`` returns ``(ratios, note)``,
-    the ratios None when the re-solve failed: the first readings then stand.
+    medians decide. ``remeasure(labels)`` returns ``(ratios, note)``, the ratios
+    None when the re-solve failed: the first readings then stand.
     """
     doubt = sorted(label for label, ratio in ratios.items() if solve_cpu_over_verdict(ratio))
     note = "no scenario's solve CPU over the factor"
     if doubt:
         again, note = remeasure(doubt)
         ratios = {**ratios, **(again or {})}
-    return (
-        [f"{kind}: median {median:.2f}x over {n} scenario(s)"
-         for kind, (median, n) in kind_medians(ratios, kinds).items() if solve_cpu_over_verdict(median)],
-        [f"{label}: {ratio:.2f}x" for label, ratio in sorted(ratios.items()) if solve_cpu_over_verdict(ratio)],
-        ratios, note,
-    )
+    return [f"{label}: {ratio:.2f}x" for label, ratio in sorted(ratios.items()) if solve_cpu_over_verdict(ratio)], note
 
 
-def judge_replanned_kinds(
-    observed_ms: dict[str, float], baseline: dict[str, dict], kinds: dict[str, tuple[str, ...]],
-    judged, remeasure,
-) -> tuple[list[str], list[str], str]:
-    """``(slow kinds, kinds without a baseline, note)`` of the kinds a branch re-planned a scenario of.
+def judge_kind_time(
+    observed_ms: dict[str, float], baseline: dict[str, dict], kinds: dict[str, tuple[str, ...]], remeasure,
+) -> tuple[dict[str, tuple[float, int]], list[str], str]:
+    """``({kind: (time ratio, scenarios)}, kinds without a baseline, note)`` over solve_kinds' names.
 
-    kind_medians reads only the ``judged`` scenarios, those with an unchanged
-    plan: where a change moves the heating day's plan, the summer day beside it
-    would speak for the kind alone. So a kind with any scenario re-planned is
-    also held, over all its scenarios, to its summed solve CPU at the same
-    factor, whatever work the new plans took, as sweep_budget_verdict holds the
-    sweep. ``remeasure(labels)`` returns ``({label: (ms here, ms there)},
-    note)``, or None for the readings when it failed: the first then stand.
+    A kind's time is its scenarios' solve CPU, summed on both trees, whatever
+    work the solves took and whether or not a plan changed, as
+    sweep_budget_verdict reads the sweep. So neither more work at a dearer price
+    nor a cheap day that kept its plan can hide a dearer heating day. A kind over
+    SWEEP_SOLVE_CPU_FACTOR has a scenario over it; those are solved again first.
+    ``remeasure(labels)`` returns ``({label: (ms here, ms there)}, note)``, or
+    None for the readings when it failed: the first then stand.
     """
     read = {label: (ms, float(baseline[label]["solve_cpu_ms"])) for label, ms in observed_ms.items()
             if float((baseline.get(label) or {}).get("solve_cpu_ms") or 0.0) > 0.0}
     members: dict[str, list[str]] = {}
     for label, names in kinds.items():
         for kind in names:
-            members.setdefault(kind, []).append(label)
-    moved = {kind: [lb for lb in labels if lb in read] for kind, labels in sorted(members.items())
-             if any(lb in read and lb not in judged for lb in labels)}
+            members.setdefault(kind, [])
+            if label in read:
+                members[kind].append(label)
 
-    def grown() -> dict[str, float]:
-        return {kind: sum(read[lb][0] for lb in labels) / sum(read[lb][1] for lb in labels)
-                for kind, labels in moved.items()}
+    def grown() -> dict[str, tuple[float, int]]:
+        return {kind: (sum(read[lb][0] for lb in labels) / sum(read[lb][1] for lb in labels), len(labels))
+                for kind, labels in sorted(members.items()) if labels}
 
-    doubt = sorted({lb for kind, ratio in grown().items() if solve_cpu_over_verdict(ratio)
-                    for lb in moved[kind] if solve_cpu_over_verdict(read[lb][0] / read[lb][1])})
-    note = "no kind with a re-planned scenario over the factor"
+    doubt = sorted({lb for kind, (ratio, _) in grown().items() if solve_cpu_over_verdict(ratio)
+                    for lb in members[kind] if solve_cpu_over_verdict(read[lb][0] / read[lb][1])})
+    note = "no kind's solve time over the factor"
     if doubt:
         again, note = remeasure(doubt)
         read.update(again or {})
-    return (
-        [f"{kind}: {ratio:.2f}x the solve CPU over its {len(moved[kind])} scenario(s), a plan of it changed"
-         for kind, ratio in grown().items() if solve_cpu_over_verdict(ratio)],
-        [kind for kind, labels in sorted(members.items()) if not any(lb in read for lb in labels)],
-        note,
-    )
+    return grown(), sorted(kind for kind, labels in members.items() if not labels), note
 
 
 def second_look(
@@ -5783,59 +5758,64 @@ if __name__ == "__main__":
         f"{_fired({**_more, 'dhw_steps': 600, 'dhw_kernel_ms': 40.0}, _more)}",
     )
 
-    # Twice the solve CPU on every scenario with a power tariff, then on one
-    # scenario (D9-s3-02, D9-s3-71): the sweep's median reads 1.0x in both.
+    # The solve's time per kind and per scenario, on the sweep's own kinds and
+    # the recorded costs: some scenarios ``factor`` times as dear, the rest as
+    # recorded. ``again`` is what the second look reads for a slow one.
     _sweep_kinds = {label: solve_kinds(*built) for label, built in built_plants(sweep_combinations()).items()}
-    _taxed = [label for label, kinds in _sweep_kinds.items() if "a power tariff" in kinds]
+    _cost = {label: float(entry["ratio"]) for label, entry in load_budget_table().items() if label in _sweep_kinds}
 
-    def _cpu_judged(slow, again=lambda reading: reading):
-        ratios = {label: 2.0 if label in slow else 1.0 for label in _sweep_kinds}
-        kinds, solves, _, _ = judge_solve_cpu(
-            ratios, _sweep_kinds, lambda labels: (again({lb: ratios[lb] for lb in labels}), "stub"))
-        return float(np.median(list(ratios.values()))), [k.split(":")[0] for k in kinds], [x.split(":")[0] for x in solves]
+    def _of(kind):
+        return sorted((lb for lb in _sweep_kinds if kind in _sweep_kinds[lb]), key=_cost.__getitem__)
 
-    _tariff_2x, _one_2x = _cpu_judged(_taxed), _cpu_judged(["shoulder/pv"])
+    def _slow_kinds_of(slow, factor, again=None, drop=()):
+        base = {label: {"solve_cpu_ms": ms} for label, ms in _cost.items() if label not in drop}
+        here = {label: ms * (factor if label in slow else 1.0) for label, ms in _cost.items()}
+        times, unread, _ = judge_kind_time(
+            here, base, _sweep_kinds, lambda labels: (again and dict.fromkeys(labels, (again, 1.0)), "stub"))
+        return [kind for kind, (ratio, _) in times.items() if solve_cpu_over_verdict(ratio)], unread
+
+    _taxed, _tanked = _of("a power tariff"), _of("two zones, a tank")
+    _sum_2x = sum(_cost[lb] * (2 if lb in _taxed else 1) for lb in _cost) / sum(_cost.values())
     R.check(
         "twice the solve CPU on every scenario with a power tariff fires for that "
-        "kind of day, where the sweep's median reads 1.0x (D9-s3-02)",
-        _tariff_2x[0] == 1.0 and "a power tariff" in _tariff_2x[1] and _tariff_2x[2] == sorted(_taxed),
-        f"{len(_taxed)} of {len(_sweep_kinds)} scenarios: {_tariff_2x}",
+        "kind of day, where the sweep's sum does not (D9-s3-02)",
+        "a power tariff" in _slow_kinds_of(_taxed, 2.0)[0] and not solve_cpu_over_verdict(_sum_2x),
+        f"{_slow_kinds_of(_taxed, 2.0)[0]}, the sweep's sum {_sum_2x:.2f}x",
+    )
+    _every_house = sorted({names[0] for names in _sweep_kinds.values()})
+    R.check(
+        "1.79x the work at 1.40x the cost of each, both under their factors, fires for "
+        "every kind of house it can fall on (D9-s3-76)",
+        all(kind in _slow_kinds_of(_of(kind), 1.79 * 1.40)[0] for kind in _every_house),
+        repr({kind: _slow_kinds_of(_of(kind), 1.79 * 1.40)[0] for kind in _every_house}),
     )
     R.check(
-        "...and on one scenario fires for that scenario (D9-s3-71)",
-        _one_2x == (1.0, [], ["shoulder/pv"]), repr(_one_2x),
+        "a dearer heating day fires for its kind beside a cheap day left as it was; an "
+        "unchanged sweep and a dearer cheap day pass, a second look clears a reading, "
+        "and a kind the baseline never solved is named",
+        _slow_kinds_of(_tanked[1:], 2.9) == (["two zones, a tank"], [])
+        and _slow_kinds_of([], 1.0) == _slow_kinds_of(_tanked[:1], 2.9) == ([], [])
+        and _slow_kinds_of(_tanked, 2.9, again=1.0) == ([], [])
+        and _slow_kinds_of(_tanked, 2.9, drop=_tanked) == ([], ["two zones, a tank"]),
+        f"{_tanked}: {_slow_kinds_of(_tanked[1:], 2.9)}, {_slow_kinds_of(_tanked[:1], 2.9)}",
+    )
+
+    def _slow_ones(slow, again=lambda reading: reading):
+        ratios = {label: 2.0 if label in slow else 1.0 for label in _sweep_kinds}
+        lines, _ = judge_solve_cpu(ratios, lambda labels: (again({lb: ratios[lb] for lb in labels}), "stub"))
+        return [line.split(":")[0] for line in lines]
+
+    R.check(
+        "twice the solve CPU on one scenario fires for that scenario (D9-s3-71)",
+        _slow_ones(["shoulder/pv"]) == ["shoulder/pv"], repr(_slow_ones(["shoulder/pv"])),
     )
     R.check(
         "...a reading the second look does not confirm fires nothing, one that "
         "could not be taken again stands, and an unchanged sweep is not re-solved",
-        _cpu_judged(_taxed, lambda reading: dict.fromkeys(reading, 1.1))[1:] == ([], [])
-        and _cpu_judged(_taxed, lambda reading: None) == _tariff_2x
-        and _cpu_judged([], lambda reading: 1 / 0)[1:] == ([], []),
+        _slow_ones(_taxed, lambda reading: dict.fromkeys(reading, 1.1)) == []
+        and _slow_ones(_taxed, lambda reading: None) == sorted(_taxed)
+        and _slow_ones([], lambda reading: 1 / 0) == [],
         "the second look decides only what it measured",
-    )
-    # A kind with a re-planned scenario is judged on its whole solve CPU, also
-    # where a cheap scenario of it kept its plan, and one the baseline never
-    # solved is named as not judged. Costs are the recorded ones.
-    _cost = {label: float(entry["ratio"]) for label, entry in load_budget_table().items() if label in _sweep_kinds}
-    _tanked = sorted((lb for lb in _sweep_kinds if "two zones, a tank" in _sweep_kinds[lb]), key=_cost.__getitem__)
-
-    def _replanned(slow, factor, again=None, drop=()):
-        base = {label: {"solve_cpu_ms": ms} for label, ms in _cost.items() if label not in drop}
-        here = {label: ms * (factor if label in slow else 1.0) for label, ms in _cost.items()}
-        fired, unread, _ = judge_replanned_kinds(
-            here, base, _sweep_kinds, [lb for lb in _sweep_kinds if lb not in slow], lambda labels: (again, "stub"))
-        return [line.split(":")[0] for line in fired], unread
-
-    _heating = _tanked[1:]
-    R.check(
-        "a kind is judged on its whole solve CPU when a plan of it changed, all of them "
-        "or the heating day's alone; an equal cost and a cheap day's re-plan pass, a second "
-        "look clears it, and a kind the baseline never solved is named",
-        _replanned(_tanked, 2.9) == _replanned(_heating, 2.9) == (["two zones, a tank"], [])
-        and _replanned(_tanked, 1.0) == _replanned(_tanked[:1], 2.9) == ([], [])
-        and _replanned(_heating, 2.9, {lb: (1.0, 1.0) for lb in _heating}) == ([], [])
-        and _replanned(_tanked, 2.9, drop=_tanked) == ([], ["two zones, a tank"]),
-        f"{_tanked}: {_replanned(_tanked, 2.9)}, {_replanned(_heating, 2.9)}, {_replanned(_tanked, 2.9, drop=_tanked)}",
     )
     *_again_rows, _again_note = second_look(repository_root(), WORK_DRIFT_REF, [_probe_label], rounds=1)
     _again_ratios = second_ratios(*_again_rows)
@@ -6395,31 +6375,41 @@ if __name__ == "__main__":
             "second and no production call, so this is the only channel "
             "that sees it under SCENARIO_BUDGET_FACTOR",
         )
-        def _look_again(labels):
-            here, base, note = second_look(repository_root(), WORK_DRIFT_REF, labels)
+        # The time per kind of house and day, and the same ratios per scenario,
+        # after a second look at each reading over the factor (D9-s3-02,
+        # D9-s3-71). A scenario both ask about is solved again once.
+        _looked: dict[str, tuple[dict, dict]] = {}
+
+        def _look(labels):
+            note = "already solved again"
+            if new := [lb for lb in labels if lb not in _looked]:
+                here, base, note = second_look(repository_root(), WORK_DRIFT_REF, new)
+                if here is None:
+                    return None, None, note
+                _looked.update({lb: (here[lb], base[lb]) for lb in new})
+            return {lb: _looked[lb][0] for lb in labels}, {lb: _looked[lb][1] for lb in labels}, note
+
+        def _look_ratios(labels):
+            here, base, note = _look(labels)
             return second_ratios(here, base), note
 
-        def _look_again_ms(labels):
-            here, base, note = second_look(repository_root(), WORK_DRIFT_REF, labels)
+        def _look_ms(labels):
+            here, base, note = _look(labels)
             return here and {lb: (here[lb]["solve_cpu_ms"], base[lb]["solve_cpu_ms"]) for lb in here}, note
 
-        # The same ratios per kind of house and day, and per scenario, after a
-        # second look at each one over the factor (D9-s3-02, D9-s3-71).
-        _slow_kinds, _slow_solves, _cpu_ratios, _cpu_note = judge_solve_cpu(
+        _slow_solves, _cpu_note = judge_solve_cpu(
             solve_cpu_ratios(observed_solve_cpu, observed_evals, observed_simulate, baseline_work, drift.covered),
-            _kinds, _look_again,
+            _look_ratios,
         )
-        print(f"  {_cpu_note}")
-        _slow_replanned, _unread_kinds, _replan_note = judge_replanned_kinds(
-            observed_solve_cpu, baseline_work, _kinds, _cpu_ratios, _look_again_ms)
-        _slow_kinds += _slow_replanned
-        print(f"  {_replan_note}")
+        _kind_times, _unread_kinds, _kind_note = judge_kind_time(observed_solve_cpu, baseline_work, _kinds, _look_ms)
+        print(f"  {_cpu_note}\n  {_kind_note}")
+        for _kind, (_ratio, _n) in _kind_times.items():
+            print(f"    {_kind}: {_ratio:.3f}x the solve time over {_n} scenario(s)")
         if _unread_kinds:
             print(f"    NOT JUDGED, the baseline solved none of them: {'; '.join(_unread_kinds)}")
-        for _kind, (_median, _n) in kind_medians(_cpu_ratios, _kinds).items():
-            print(f"    {_kind}: {_median:.3f}x over {_n} scenario(s)")
+        _slow_kinds = [f"{kind}: {ratio:.2f}x" for kind, (ratio, _) in _kind_times.items() if solve_cpu_over_verdict(ratio)]
         timing_check(
-            "no kind of house and no kind of day the baseline also solved got slower "
+            "no kind of house and no kind of day the baseline also solved takes longer "
             "to solve (D9-s3-02)",
             not _slow_kinds,
             f"{'; '.join(_slow_kinds)}; over the {SWEEP_SOLVE_CPU_FACTOR:.3f}x factor",
