@@ -6,3 +6,11 @@ v("D14-s2-05", "verify", "low", "the read planted in notifier.py is accepted; th
   "notifier.py: P6 K ok; sensor.py: P6 K FAIL, 1 of 70; mypy errors 0 before and 0 after",
   "notifier.py and plan_rows.py read the payload in real Home Assistant, but a wrong key is a future edit, not a present one", "P6",
   "yes for the live tree: it lists every module outside the named set and both unjudged reads")
+v("D14-s2-03", "verify", "low", "3 of 3 off-grid minimums pass the card tests, the ratchet and the browser test",
+  "single-line edits of a slider's minimum in the production card that tests/card.mjs, n_step_grid.py --no-card (the ratcheted form) and tests/card_browser.mjs all accept",
+  "v2_03_sliders.sh: a copy of HEAD per edit, other minimums than the finder's, the hot-water slider added, and the browser test run as a fourth arm",
+  "Single-line production mutations in www/heatpump-optimizer-card.js: wi-temp min 16 to 16.25, wi-quiet-frac min 0.6 to 0.615, wi-dhw-min to DHW_MIN_FLOOR + 0.03. All three pass all three gate forms, and the browser test, which the finder did not run, does not save it. Null: the unedited copy passes everywhere. The check does catch a step edit (the finder's two step arms, card.mjs rc 1), so the gap is the minimum only. The hot-water edit also reads 0 in the full enumerator, so the finder's perturbation (judge with the card arm) would not close the gap for that slider; why it reads 0 was not established. The whole suite was not run on the edits. Today's tree reads 0 seams, so no household meets this; if it came, a slider would show a stored value a fraction of a step off.",
+  "flagged_by_full 4, missed_by_gate 2 of 4, perturbed_missed 0; null 0 and card.mjs rc 0; load1 5.16 at the end",
+  "3 of 3 minimum edits accepted by the gate forms; the full enumerator flags 2 of them",
+  "The sliders are in the shipped card, but the defect needs a future edit", "N-step-grid",
+  "partly: it reads 0 on the live tree and flags two sliders' planted minimums, but not the hot-water slider's")
