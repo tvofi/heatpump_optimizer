@@ -4,3 +4,5 @@
 1798775001 HB load 2.87; hdr_base running 3m lines=5 last=RESULT header_run[draw_map_sweep_night]=crash rc=1 AttributeError: 'types.Simple; hdr_pert ended rc=0 lines=7 last=RESULT swapins=0
 1798775303 HB alive
 1798775304 HB load 1.09; hdr_base ended rc=0 lines=14 last=RESULT swapins=0; hdr_pert ended rc=0 lines=7 last=RESULT swapins=0
+1798775508 HB alive
+1798775508 HB load 1.34; hdr_base ended rc=0 lines=14 last=RESULT swapins=0; hdr_pert ended rc=0 lines=7 last=RESULT swapins=0
