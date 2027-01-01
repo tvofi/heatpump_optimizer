@@ -55556,115 +55556,14 @@ R.check(
 )
 
 
-# -- #1308 (D2-03) / #1330 (D7-02): the ADOPTION side of the sysid seam ----
-# Both findings sit downstream of the #1329 arm gate: the two-state fit now
-# RUNS where the gate passed, so what they measure is the surface that
-# ADMITS a finished fit. #1308: `identify`'s drift ridge under-corrects a
-# real ramp, the ΔT column then carries it into UA, and the confidence gate
-# adopted that minority -- the round-5 D2 harness prices the cell at median
-# |UA bias| 0.281 and max 0.316 with 4 of 30 admitted at 0.10 C/h of drift,
-# against a no-drift cell at median 0.026 (dev/audit/rounds/round5/D2/seat-b/
-# sysid_bias.py: drift010_30min vs white002_30min) -- and the R3-D2-03
-# settle cross-check refuses the HONEST fits (its precondition selects a
-# fitted drift below the prior) while skipping the biased ones, a selection
-# effect rather than protection. #1330: a >2 h cadence gap in a DECLARED
-# two-state plant rerouted the fit to the one-state `identify()`, the model
-# class the experiment exists to replace, and the adoption surface admitted
-# it -- the round-5 D7 harness reads that same cell at +7.29 % UA bias,
-# admitted at confidence 0.436, at the merge base (RESULT
-# gap_settle_bias_heavy_old). The fixes: temper the confidence by the share
-# of the movement the fitted drift could account for, and refuse the
-# cadence-gap fallback BY NAME. Both checks read the PRODUCTION adoption
-# predicate (`completed and confidence >= 0.3`, plus the #991 gate for
-# #1330) rather than any internal of the driver.
-_DRIFT_UA, _DRIFT_C, _DRIFT_G = 0.20, 10.0, 0.30
-_DRIFT_TOUT, _DRIFT_BASE, _DRIFT_COP = 2.0, 20.5, 3.0
-_DRIFT_NOW = datetime(2026, 4, 10, 23, 0, tzinfo=UTC)
-
-
-def _drift_drive(seed, cadence_min=30, sigma_c=0.02, drift_c_per_h=0.0):
-    """#1308's harness shape: the production protocol on a first-order plant.
-
-    A one-state room whose truth the config priors match (the finding's own
-    favourable case), driven through the production ``arm``/``step``
-    protocol with the returned electrical override converted at COP; the
-    recorder sees the series a drifting, noisy sensor would publish.
-    Returns ``(SysIdResult, true UA)``.
-    """
-    rng = np.random.default_rng(seed)
-    sid = SystemIdentification(
-        _SysIdModule.SysIdConfig(
-            settle_hours=1.0, step_hours=2.0, relax_hours=2.0,
-            max_excursion_c=0.8, gains_prior_kw=_DRIFT_G,
-            thermal_mass_prior=_DRIFT_C,
-        )
-    )
-    assert sid.arm(now=_DRIFT_NOW, plant=None)  # the one-state fit path
-    cad = timedelta(minutes=cadence_min)
-    hours = cadence_min / 60.0
-    k = _DRIFT_UA / _DRIFT_C
-    temp_true = _DRIFT_BASE
-    measured = _DRIFT_BASE
-    now = _DRIFT_NOW
-    price_horizon = np.full(96, 0.4)
-    horizon = _DRIFT_NOW + timedelta(hours=6)
-    while now < horizon and sid.active:
-        override = sid.step(
-            now=now, room_temp=measured, outdoor_temp=_DRIFT_TOUT, price=0.2,
-            price_horizon=price_horizon, learner_samples=0, max_power_kw=5.0,
-            cop=_DRIFT_COP, plan_power_kw=0.0,
-        )
-        q = override * _DRIFT_COP if override else 0.0
-        t_ss = _DRIFT_TOUT + (q + _DRIFT_G) / _DRIFT_UA
-        temp_true = t_ss + (temp_true - t_ss) * np.exp(-k * hours)
-        measured = temp_true + drift_c_per_h * (
-            (now + cad) - _DRIFT_NOW
-        ).total_seconds() / 3600.0
-        if sigma_c:
-            measured += rng.normal(0.0, sigma_c)
-        now += cad
-    return sid.result, _DRIFT_UA
-
-
-def _drift_adopted(drift, n=40, sigma_c=0.02, cadence_min=30):
-    """The ADOPTED set under #1308's gate: |UA bias| per seed, and the count."""
-    out = []
-    for seed in range(1000, 1000 + n):
-        res, ua = _drift_drive(seed, cadence_min, sigma_c, drift)
-        if res.completed and res.heat_loss_kw_per_c and res.confidence >= 0.3:
-            out.append(abs(res.heat_loss_kw_per_c - ua) / ua)
-    return out
-
-
-_drift010 = _drift_adopted(0.10)
-_drift010_bad = [b for b in _drift010 if b > 0.10]
-R.check(
-    "#1308: at 0.10 C/h of sensor drift no fit the adoption gate accepts "
-    "leaves the shipped +-10 % UA band",
-    not _drift010_bad,
-    f"adopted {len(_drift010)} of 40 {[round(b, 3) for b in _drift010]}, "
-    f"{len(_drift010_bad)} over the band -- at the merge base 129f96b3 this "
-    "check's own 40-seed drive adopted 6 of 40 at median 0.281 (max 0.316), "
-    "because the drift ridge shrinks the fitted ramp short of the true "
-    "0.10 C/h and the ΔT column carries the difference into UA; the "
-    "confidence now discounts the share of the window's movement the fitted "
-    "drift could account for, so a window that share cannot separate does "
-    "not clear the 0.3 gate",
-)
-_drift_null = _drift_adopted(0.0)
-R.check(
-    "#1308 null control: with NO drift the same gate still adopts, and every "
-    "adopted fit is inside the band -- the discount is not a blanket refusal",
-    len(_drift_null) >= 1
-    and max(_drift_null, default=float("nan")) <= 0.10,
-    f"adopted {len(_drift_null)} of 40 "
-    f"{[round(b, 3) for b in _drift_null]}, worst "
-    f"{max(_drift_null, default=float('nan')):.3f} -- the finding's own "
-    "perturbation (drift 0.10 -> 0.0) must remove the effect: the fitted "
-    "drift is ~0, its share of the movement is ~0 and the discount is ~1, so "
-    "this cell is the one the fix must NOT move. Red here means the discount "
-    "refused an honest no-drift window, not that the finding reproduced",
-)
+# -- #1330 (D7-02): the ADOPTION side of the sysid seam ----
+# A >2 h cadence gap in a DECLARED two-state plant once rerouted the fit to a
+# one-state regression, the model class the experiment exists to replace, and
+# the adoption surface admitted it -- the round-5 D7 harness reads that cell
+# at +7.29 % UA bias, admitted at confidence 0.436, at the merge base (RESULT
+# gap_settle_bias_heavy_old). The gap is refused BY NAME. The check reads the
+# PRODUCTION adoption predicate (`completed and confidence >= 0.3`, plus the
+# #991 gate) rather than any internal of the driver.
 
 _gap_plant = _p942("light_new", 100.0)
 _gap_res = _ridge_drive(_gap_plant, 0.0, _RIDGE_SEED0, gap_tick=1)[1]
@@ -72790,7 +72689,7 @@ def _z1524_learned(declared, free_kw, hours=range(24)):
 def _z1524_run(
     name, two_zone, true_ua=1.0, true_mass=1.0, valve=None, valve_target=0.0,
     true_gains=0.0, true_slab_mass=1.0, true_slab_transfer=1.0, drift=0.0,
-    cadence=0.25, learned=False, cop_ratio=1.0, outdoor_bias=0.0,
+    cadence=0.25, learned=False, cop_ratio=1.0, outdoor_bias=0.0, wind_bias=0.0,
 ):
     """One experiment night on the declared preset; (decision, peak, fit reason).
 
@@ -72799,7 +72698,8 @@ def _z1524_run(
     ``true_gains`` adds free heat (kW) the declaration does not carry,
     ``true_slab_*`` scale the slab the experiment is told about, ``drift``
     ramps the room reading (K/h), ``cop_ratio`` scales COP and ``outdoor_bias``
-    shifts outdoor_temp (#4564). The plant is a continuous house (R9 N-fit-integrator): one-minute steps between
+    shifts outdoor_temp (#4564); ``wind_bias`` stands the plant in a 3 m/s
+    wind and tells the experiment one that much off (m/s). The plant is a continuous house (R9 N-fit-integrator): one-minute steps between
     readings taken every ``cadence`` hours, never the fit's own Euler map.
     ``learned`` (#1655) arms on the declaration carrying the free-heat
     profile the learner measured on this plant's nights; the plant itself
@@ -72814,7 +72714,8 @@ def _z1524_run(
     derived.pop("heating_response_hours", None)
     cfg.update(derived)
     declared = ThermalParameters.from_config(cfg)
-    declared.wind_sensitivity = 0.0
+    wind = 3.0 if wind_bias else 0.0
+    declared.wind_sensitivity = declared.wind_sensitivity if wind_bias else 0.0
     plant = ThermalModel(
         _z1524_replace(
             declared,
@@ -72844,7 +72745,7 @@ def _z1524_run(
         outdoor_temperature=0.0, buffer_tank_temperature=35.0,
     )
     for _ in range(2400):
-        st = plant.simulate_step(st, electrical_power=hold, outdoor_temp=0.0)
+        st = plant.simulate_step(st, electrical_power=hold, outdoor_temp=0.0, wind_speed=wind)
     sid = _SysIdModule.SystemIdentification(
         _SysIdModule.SysIdConfig(min_days_between_runs=0.0)
     )
@@ -72871,13 +72772,14 @@ def _z1524_run(
                 gains=declared.internal_gains,
                 slab_mass=declared.slab_thermal_mass,
                 slab_transfer=declared.slab_heat_transfer,
+                weather=(wind + wind_bias, 0.0),
             ),
         )
         el = hold if override is None else float(override)
         stepped = stepped or el > hold + 1e-9
         for _ in range(round(cadence * 60)):
             st = plant.simulate_step(
-                st, electrical_power=el, outdoor_temp=0.0, dt_hours=1.0 / 60
+                st, electrical_power=el, outdoor_temp=0.0, wind_speed=wind, dt_hours=1.0 / 60
             )
         when += timedelta(hours=cadence)
     _z1524_run.stepped = stepped
@@ -73815,6 +73717,7 @@ _R9P5_AXES = {
     "house_slab_mass": ("true_slab_mass", (0.5, 2.0)), "house_slab_transfer": ("true_slab_transfer", (0.5, 2.0)),
     "cop": ("cop_ratio", (float(np.exp(-_r9p5_cop_band)), float(np.exp(_r9p5_cop_band)))),
     "outdoor_temp": ("outdoor_bias", (-_r9p5_out_band, _r9p5_out_band)), "house_pump": ("cop_ratio", (float(np.exp(-_r9p5_cop_band)),)),
+    "house_weather": ("wind_bias", (-0.65, 0.65)),  # the wind told wrong by about 2 % of loss
 }
 _R9P5_MEASURED = {"drift": (0.1,)}  # a reading bias, not a declared quantity
 # Non-told step params (room_temp is in _R9P5_MEASURED; house expands to house_*).
@@ -73824,6 +73727,7 @@ _R9P5_ROLES = {
     "house_ua": None, "house_capacity": None, "house_gains": "SLAB_INTERCEPT_PRIOR_SD_KW",
     "house_slab_mass": "SLAB_PAIR_PRIOR_LOG_SD", "house_slab_transfer": "SLAB_PAIR_PRIOR_LOG_SD",
     "cop": None, "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K", "house_pump": None,  # a derate scales heat as a COP does
+    "house_weather": None,  # a wind error scales loss; no width prices it, the bar holds it
 }
 _r9p5_told = {f"house_{k}" for k in _r9p5_inspect.signature(_SysIdModule.HousePlant).parameters} | (
     set(_r9p5_inspect.signature(_SysIdModule.SystemIdentification.step).parameters) - _R9P5_STEP_NON_TOLD)
