@@ -19848,8 +19848,6 @@ def _r13_floor_raise_pins() -> dict[str, bool]:
 
 def _r13_step_kernel_pins() -> dict[str, bool]:
     """The one owner of a slab in series, of its rest and of a node's draw, at their edges: figures by hand."""
-    import warnings
-
     from heatpump_optimizer import emitters as em, valve_store as vs, zone_groups as zg
 
     def zones(**slab: float) -> zg.ZoneArrays:
@@ -19868,6 +19866,16 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
         rest = vs.slab_at_rest(plain, np.array([0.0, 1.0]), np.array([0.0, 40.0]), air, unfed)
         loose = vs.slab_at_rest(held, shut, shut, air, unfed)
         drawn = vs.node_draw([(0, False), (1, True), (1, False)], circuits, [15.0, 40.0, 30.0], air, np.array([0.0, 25.0]), np.array([1.0, 2.0]))
+        two = ThermalParameters.from_config({"mixing_valve_mode": "none", "zone_emitters": {"house": [{"kind": "floor"}, {"kind": "radiators"}]}})
+        own = vs.zone_circuits(two)
+        with mock.patch.object(vs, "zone_circuits", return_value=own._replace(share=np.array([0.0, 1.0]), masses=np.array([30.0, 0.2]))):
+            sure = vs.direct_limits(two, 2.0).sure
+        had = vs.ZoneDelivery(np.array([[1.0, 1.0, 1.0], [0.0, 0.0, 0.0]]), np.array([[0.0, 0.0, 0.0], [0.5, 0.5, 0.5]]))
+        more = vs._topped_up(had, np.array([[0.5, 0.5, 0.5], [2.5, 2.5, 0.0]]), np.array([True, False, True])).stores
+    lifts = [vs.series_lift([(2.0, 24.0)], 35.0, 26.0, None, vs.SourceStep(kw, None, 5.0), 15.0) for kw in (0.5, 4.0)]
+    shut_slab = tuple(zg.ZoneGroupSpec(name, name, emitter_kind="slab", slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=kw) for name, kw in (("a", 0.5), ("b", 0.0)))
+    with mock.patch.object(vs, "zone_conductances", return_value=[0.5, 0.5]):
+        curve = vs._curve_circuits(replace(ThermalParameters(), zone_groups=shut_slab))
     bare = zg.house_temperatures(zg.zone_arrays((zg.ZoneGroupSpec("air", "air"),)), np.array([20.0]), np.array([23.0]))
     alone = zg.house_temperatures(zg.zone_arrays((zg.ZoneGroupSpec("s", "s", emitter_kind="slab", slab_mass_kwh_per_k=7.3, slab_transfer_kw_per_k=0.5),)),
                                   np.array([20.0]), np.array([23.7]))
@@ -19879,6 +19887,13 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
         "valve_store.node_draw: summed by what each circuit heats, a bent one under its node drawing at the least excess": (
             np.allclose(drawn[0], [em.bent(0.2, 0.1, 0.3), 0.1]) and np.allclose(drawn[1], [0.0, 0.5])
             and np.allclose(drawn[2], [1.0 + 15.0 * em.bent(0.2, 0.1, 0.3), 2.0 + 3.0]) and np.allclose(drawn[3], [0.0, 20.0])),
+        "emitters.in_series: two equal conductances pass half of one": em.in_series(1.0, 1.0) == 0.5,
+        "valve_store.direct_limits: sure by the lightest thing a circuit heats, one with no share asking nothing": np.isclose(sure, 0.2 / 2.0, rtol=1e-6),
+        "valve_store.series_lift: a source under its need heats the circuits, one over it the store beside them": (
+            np.allclose([float(one[0][0]) for one in lifts], [0.0, -2.0]) and np.allclose([float(one[1][0]) for one in lifts], [0.5, 4.0])),
+        "valve_store._topped_up: to the circuits' sum without a source, where they are behind and it is more": (
+            np.allclose(more, [[1.0, 1.0, 1.0], [1.5, 0.0, 0.0]])),
+        "valve_store._curve_circuits: a slab that passes nothing is no part of the curve's series": [one[2] for one in curve] == [0.25, 0.5],
         "zone_groups.house_temperatures: one zone's slab is its own to the bit, and none without a slab": bare[3] is None and alone[3] == 23.7,
     }
 

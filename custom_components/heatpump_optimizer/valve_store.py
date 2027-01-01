@@ -903,7 +903,7 @@ def _curve_circuits(p: ThermalParameters) -> tuple[tuple[int, float, float], ...
     """Each circuit's ``(zone, bend, air_ua)`` at the valve curve, kW/K to zone air."""
     if p.nzone_active:
         z = zone_arrays(p.zones)
-        return tuple((k, 0.0, in_series(u, ks) if s and ks > 0.0 and u > 0.0 else u)
+        return tuple((k, 0.0, in_series(u, ks) if s and ks > 0.0 else u)
                      for k, (u, s, ks) in enumerate(zip(zone_conductances(p), z.is_slab.tolist(), z.k_slab.tolist())))
     return tuple((c.zone, c.bend, c.ua if c.slab is None else in_series(c.ua, c.slab.transfer))
                  for c in house_emitters(p).circuits)
