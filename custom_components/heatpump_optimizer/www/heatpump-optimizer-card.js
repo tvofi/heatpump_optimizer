@@ -6213,6 +6213,15 @@ function L(key, vars) {
 /** A value nobody published: null or undefined. */
 const isUnset = (v) => v === null || v === undefined;
 
+/** A value whose members can be read: an object or an array, never null. */
+const isObject = (v) => !!v && typeof v === "object";
+
+/** A finite number above `floor`. */
+const finiteAbove = (n, floor) => Number.isFinite(n) && n > floor;
+
+/** Two finite instants in order: a span with a length. */
+const isForwardSpan = (start, end) => Number.isFinite(start) && finiteAbove(end, start);
+
 /** A published value as a finite number, or null. `Number(null)` and
  * `Number("")` are 0, and 0 is finite -- without the first test a value the
  * backend published as None would read as a measured zero. */
@@ -7539,6 +7548,17 @@ function consume(ev) {
 /** The keys that press a button: Enter and Space. */
 const isPressKey = (ev) => ev.key === "Enter" || ev.key === " ";
 
+/** A control's tooltip and the name a screen reader says, one text for both, as attributes. */
+function nameAttrs(key) {
+  const name = esc(L(key));
+  return ` title="${name}" aria-label="${name}"`;
+}
+
+/** The button of an advice or health row: `act` is what `runFactAct` is asked for, `key` its words. */
+function actButton(act, key) {
+  return `<button type="button" class="fact-act" data-act="${act}">${esc(L(key))}</button>`;
+}
+
 /** Every element `sel` finds under `root` answers `type` with `handler`. */
 function listen(root, sel, type, handler) {
   root.querySelectorAll(sel).forEach((el) => el.addEventListener(type, handler));
@@ -7945,7 +7965,7 @@ function forecastStepMs(fc) {
   if (fc && fc.length >= 2) {
     const a = Date.parse(fc[0].t);
     const b = Date.parse(fc[1].t);
-    if (Number.isFinite(a) && Number.isFinite(b) && b > a) return b - a;
+    if (isForwardSpan(a, b)) return b - a;
   }
   return PLAN_STEP_MS;
 }
@@ -8338,7 +8358,7 @@ const SlotModel = {
   typicalPower(forecast, field, threshold = RUNNING_KW) {
     const on = (forecast || [])
       .map((p) => Number(p[field]))
-      .filter((v) => Number.isFinite(v) && v > threshold);
+      .filter((v) => finiteAbove(v, threshold));
     if (!on.length) return 0;
     return on.reduce((a, b) => a + b, 0) / on.length;
   },
@@ -11357,7 +11377,7 @@ class PlanSource {
 
   woodFuel() {
     const raw = this.attrRaw("wood_fuel", null);
-    return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : null;
+    return isObject(raw) && !Array.isArray(raw) ? raw : null;
   }
 
   showWoodLane() {
@@ -12541,14 +12561,9 @@ class ViewWindow {
     const zoomed = this.range !== null;
     return `
       <div class="viewctl${ownRow ? " row" : ""}">
-        <button type="button" class="vc-out" title="${esc(L("plan.zoom_out"))}"
-          aria-label="${esc(L("plan.zoom_out"))}">&minus;</button>
-        <button type="button" class="vc-in" title="${esc(L("plan.zoom_in"))}"
-          aria-label="${esc(L("plan.zoom_in"))}">+</button>
-        <button type="button" class="vc-reset" title="${esc(
-          L("plan.show_whole_plan")
-        )}"
-          aria-label="${esc(L("plan.show_whole_plan"))}"${zoomed ? "" : " disabled"}>&#8634;</button>
+        <button type="button" class="vc-out"${nameAttrs("plan.zoom_out")}>&minus;</button>
+        <button type="button" class="vc-in"${nameAttrs("plan.zoom_in")}>+</button>
+        <button type="button" class="vc-reset"${nameAttrs("plan.show_whole_plan")}${zoomed ? "" : " disabled"}>&#8634;</button>
       </div>`;
   }
 
@@ -13456,7 +13471,7 @@ function sharedSpanBands(
   for (let i = 1; i < dhwPts.length; i++) {
     step = Math.min(step, dhwPts[i].t - dhwPts[i - 1].t);
   }
-  if (!Number.isFinite(step) || step <= 0) return "";
+  if (!finiteAbove(step, 0)) return "";
   const spans = [];
   for (const p of dhwPts) {
     const sv = spaceAt.get(p.t);
@@ -13905,7 +13920,7 @@ class Legend {
     const raw = storedText(this.storageKey(cfg)) || storedText(this.storageKeyLegacy(cfg));
     try {
       const saved = JSON.parse(raw);
-      if (saved && typeof saved === "object") {
+      if (isObject(saved)) {
         for (const s of SERIES_DEFS) {
           if (typeof saved[s.key] === "boolean") hidden[s.key] = saved[s.key];
         }
@@ -14054,6 +14069,10 @@ function indoorState(host) {
   return host.plan.stateOf(id) || null;
 }
 
+/** What the tile row reads off the card: the render signature and the drawing
+ * take the same inputs, so a change the row shows always redraws it. */
+const headlineInputs = (host) => [host.plan, host._config, indoorState(host), Date.now()];
+
 /** The plan's price for the step covering `now`, or null.
  *
  * The space plan's forecast first and the hot-water plan's after it, the
@@ -14153,7 +14172,7 @@ function planAge(plan, now) {
   if (!Number.isFinite(at)) return null;
   const next = plan.statEntity("_next_optimization");
   const est = next ? (Date.parse(next.state) - Date.parse(next.last_changed)) / 60000 : NaN;
-  const interval = Number.isFinite(est) && est > 0 && est <= 24 * 60
+  const interval = finiteAbove(est, 0) && est <= 24 * 60
     ? est : DEFAULT_SOLVE_INTERVAL_MIN;
   return {
     minutes: Math.max(0, (now - at) / 60000),
@@ -14246,7 +14265,7 @@ function boostWindow(st) {
   const a = attrsOf(st);
   const start = Date.parse(a.started_at);
   const end = Date.parse(a.finishes_at);
-  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
+  if (!isForwardSpan(start, end)) return null;
   return { start, end };
 }
 
@@ -15236,8 +15255,8 @@ function feedbackRowHtml(gaps) {
   const list = gaps.map((g) => `${L(`advisor.feedback_${g.class}`)} (${g.key})`).join(", ");
   return `<div class="fact-inbox-row" data-advice="feedback">
       <span class="fact-text">${esc(L("advisor.feedback_title"))}<span class="fact-sub">${esc(L("advisor.feedback_detail", { list }))}</span><span class="fact-sub">${esc(L("advisor.step_metering"))}</span></span>
-      <button type="button" class="fact-act" data-act="open_options">${esc(L("advisor.act_settings"))}</button>
-      <button type="button" class="fact-act" data-act="dismiss_feedback">${esc(L("advisor.act_dismiss"))}</button>
+      ${actButton("open_options", "advisor.act_settings")}
+      ${actButton("dismiss_feedback", "advisor.act_dismiss")}
     </div>`;
 }
 
@@ -15255,7 +15274,7 @@ function advisorInboxHtml(host) {
     ].filter(Boolean).join("; ");
     return `<div class="fact-inbox-row">
       <span class="fact-text">${esc(L(`advisor.optin_${id}`))}<span class="fact-sub">${esc(steps)}</span></span>
-      <button type="button" class="fact-act" data-act="open_options">${esc(L("advisor.act_settings"))}</button>
+      ${actButton("open_options", "advisor.act_settings")}
     </div>`;
   }).join("");
   return `<div class="fact-head"><span class="fact-title">${esc(L("advisor.inbox_heading"))}</span></div>
@@ -15618,7 +15637,7 @@ const sentences = (parts) => parts.filter(Boolean).join(" ");
  * has passed its count and has none to give. `undefined` when the backend
  * published no phase, so the row keeps its sample count. */
 function learnerPhase(p) {
-  if (!p || typeof p !== "object") return undefined;
+  if (!isObject(p)) return undefined;
   const pct = readNumber(p.progress) === null ? null : Math.round(readNumber(p.progress) * 100);
   if (p.phase === "off") return null;
   if (p.phase === "frozen") {
@@ -15803,7 +15822,7 @@ const DEBUG_DAYS = 7; // debugger.py's collection window
  * a status at any other level, or keyed by another entry, is not ours. */
 function debugStatusOf(res, entryId) {
   const s = res && res.response && res.response.debug && res.response.debug[entryId];
-  return s && typeof s === "object" ? s : null;
+  return isObject(s) ? s : null;
 }
 
 /** Whether the logged-in user may call the integration's admin actions
@@ -15856,7 +15875,7 @@ function healthDebugHtml(host) {
       : state === "final" ? L("health.debug_final", { rows }) : L("health.debug_off");
   return `<div class="health-row health-debug" data-debug="${state}"><span class="fact-text">${esc(L("health.debug_title"))}` +
     `<span class="fact-sub">${esc(text)}</span></span>` +
-    (state === "active" ? "" : `<button type="button" class="fact-act" data-act="debug_start">${esc(L("health.act_debug_start"))}</button>`) +
+    (state === "active" ? "" : actButton("debug_start", "health.act_debug_start")) +
     `</div>`;
 }
 
@@ -15878,7 +15897,7 @@ function healthPageHtml(host) {
     ${healthModelHtml(plan)}
     <div class="health-row health-support"><span class="fact-text">${esc(L("health.support_title"))}
       <span class="fact-sub">${esc(L("health.support_detail"))}</span></span>
-      <button type="button" class="fact-act" data-act="diagnostics">${esc(L("health.act_diagnostics"))}</button></div>
+      ${actButton("diagnostics", "health.act_diagnostics")}</div>
     ${healthDebugHtml(host)}
     ${healthChecklistHtml(plan, isAdmin(host.hass))}
     <div class="setup-result" role="status"></div></div>`;
@@ -15938,7 +15957,7 @@ function sourceNoteKey(row, source) {
 function receiptHtml(st, rows, cur) {
   const list = Array.isArray(st.attributes.receipts) ? st.attributes.receipts : [];
   const r = list.length ? list[list.length - 1] : null;
-  if (!r || !r.lines || typeof r.lines !== "object") return "";
+  if (!r || !isObject(r.lines)) return "";
   const basis = Array.isArray(r.basis) ? r.basis.filter((n) => r.lines[n]) : [];
   const money = (n) => (finiteNum(n) ? `${n.toFixed(2)} ${cur}` : "—");
   const kwh = (e) => (finiteNum(e.kwh) ? `${e.kwh.toFixed(0)} kWh` : "");
@@ -15953,7 +15972,7 @@ function receiptHtml(st, rows, cur) {
     tr(L(`receipt.line_${n}`), (what[n] || (() => kwh(r.lines[n])))(), money(r.lines[n].sek)));
   // Wear is booked only once the user prices a start; until then the
   // receipt says so rather than showing a zero it never measured.
-  if (!basis.includes("wear") && finiteNum(r.compressor_starts) && r.compressor_starts > 0) {
+  if (!basis.includes("wear") && finiteAbove(r.compressor_starts, 0)) {
     lines.push(tr(L("receipt.line_wear"), starts, L("receipt.not_priced")));
   }
   const row = rows.find((x) => x && x.month === r.month);
@@ -15971,7 +15990,7 @@ function receiptHtml(st, rows, cur) {
       : fuelNotes;
   const covers = basis.map((n) => L(`receipt.line_${n}`).toLowerCase()).join(", ");
   const reasons = Object.entries(r.reasons || {})
-    .filter(([, e]) => e && finiteNum(e.sek) && e.sek > 0)
+    .filter(([, e]) => e && finiteAbove(e.sek, 0))
     .sort((a, b) => b[1].sek - a[1].sek);
   const top = reasons.length ? reasons[0][1].sek : 0;
   const bars = reasons.map(([code, e]) => {
@@ -16565,8 +16584,7 @@ class ExpandedDialog {
             ${tab("advisor", esc(L("header.tab_advisor")))}
             ${tab("health", esc(L("header.tab_health")))}
           </div>
-          <button type="button" class="close" title="${esc(L("header.close"))}"
-            aria-label="${esc(L("header.close"))}">${CLOSE_ICON}</button>
+          <button type="button" class="close"${nameAttrs("header.close")}>${CLOSE_ICON}</button>
         </div>
         ${legend}
         <div class="dlg-body">
@@ -16687,7 +16705,7 @@ class ExpandedDialog {
     if (!dlg || typeof dlg.getBoundingClientRect !== "function") return;
     const rect = dlg.getBoundingClientRect();
     const width = (rect && Number(rect.width)) || 0;
-    if (!Number.isFinite(width) || width <= 0) return;
+    if (!finiteAbove(width, 0)) return;
 
     // Clamped at both ends: a phone-width dialog has to stay legible, and a
     // very wide monitor must not turn the legend into a headline.
@@ -16795,8 +16813,14 @@ class ManualPlan {
    * start of the horizon.
    */
   editFloor() {
-    const start = this.host.geomAt() ? this.host.geomAt().windowStart : Date.now();
+    const start = this.windowEdge("windowStart", Date.now());
     return Math.max(start, SlotModel.snap(Date.now(), PLAN_STEP_MS));
+  }
+
+  /** One edge of the drawn chart window, or `fallback` while no lanes are drawn. */
+  windowEdge(edge, fallback) {
+    const geom = this.host.geomAt();
+    return geom ? geom[edge] : fallback;
   }
 
   /** The last instant a hand-arranged slot can reach.
@@ -16829,7 +16853,7 @@ class ManualPlan {
    * the card says so — a real user diagnosed it as "slots end at midnight".
    */
   ceilingParts() {
-    const visibleEnd = this.host.geomAt() ? this.host.geomAt().windowEnd : Infinity;
+    const visibleEnd = this.windowEdge("windowEnd", Infinity);
     const windowHours = this.host.plan.attr(
       "manual_plan_window_hours",
       MANUAL_PLAN_WINDOW_FALLBACK_H
@@ -17135,17 +17159,15 @@ function laneLabelMarkup(label, laneX, y, laneH, font) {
   );
 }
 
-/** The strip's top edge: `renderChart` decides where the strip sits -- inside
+/** The strip's rows, their height and `yOf(row)`: `renderChart` decides where the strip sits -- inside
  * the plot, or in its own band below the axis when the pixel floor needs more
  * room than the plot can spare -- and a redraw must land in the same place,
  * so both the lanes and their labels read it off the recorded geometry. */
-function laneStripTop(geom, lanes) {
-  const { plotB, laneH = LANE_H, laneGap = LANE_GAP, laneInset = LANE_BOTTOM_INSET } =
-    geom || {};
-  if (!geom) return 0;
-  return geom.laneTop === undefined
-    ? plotB - laneInset - lanes * (laneH + laneGap)
-    : geom.laneTop;
+function laneRows(geom, lanes) {
+  const { plotB, laneH = LANE_H, laneGap = LANE_GAP, laneInset = LANE_BOTTOM_INSET } = geom;
+  const pitch = laneH + laneGap;
+  const { laneTop = plotB - laneInset - lanes * pitch } = geom;
+  return { laneH, yOf: (row) => laneTop + row * pitch };
 }
 
 class LaneEditor {
@@ -17204,7 +17226,6 @@ class LaneEditor {
     if (!geom) return "";
     const {
       windowStart, windowEnd, plotL, plotW, plotR, plotB, font,
-      laneH = LANE_H, laneGap = LANE_GAP, laneInset = LANE_BOTTOM_INSET,
       // D4-02 (#257): the compact tile draws the schedule but does not offer
       // to edit it -- a tap there opens the dialog, and a 2.7 px slot
       // carrying a tabindex was an operable control nobody could operate.
@@ -17219,14 +17240,10 @@ class LaneEditor {
     const specs = this.host.manual.laneSpecs();
     const out = [];
     const clampX = (t) => clampNum(scaleX(t), plotL, plotR);
-    // Where the strip sits. `renderChart` decides -- inside the plot, or in
-    // its own band below the axis when the pixel floor needs more room than
-    // the plot can spare -- and a redraw during a drag must land in the same
-    // place, so it comes off the recorded geometry.
-    const laneTop = laneStripTop(geom, specs.length);
+    const { laneH, yOf } = laneRows(geom, specs.length);
 
     specs.forEach((spec, row) => {
-      const y = laneTop + row * (laneH + laneGap);
+      const y = yOf(row);
       // The track, so an empty lane is still an obvious drop target. Also a
       // tab stop: Enter on it opens the same add-slot menu a right-click
       // does, which is the whole editor without a pointer.
@@ -17362,7 +17379,7 @@ class LaneEditor {
       });
     });
     if (this.host.plan.showWoodLane()) {
-      const y = laneTop + specs.length * (laneH + laneGap);
+      const y = yOf(specs.length);
       const label = L("slots.lane_wood");
       out.push(
         `<rect class="lane" data-channel="wood" pointer-events="none" x="${plotL}" y="${y}" width="${
@@ -17400,35 +17417,11 @@ class LaneEditor {
    */
   laneLabelGroupInner(geom) {
     if (!geom) return "";
-    const { plotL, font, laneH = LANE_H, laneGap = LANE_GAP, laneLabelFont = font * 0.8 } =
-      geom;
-    const specs = this.host.manual.laneSpecs();
-    const out = [];
-    const laneTop = laneStripTop(geom, specs.length);
-    specs.forEach((spec, row) => {
-      out.push(
-        laneLabelMarkup(
-          spec.label,
-          plotL,
-          laneTop + row * (laneH + laneGap),
-          laneH,
-          laneLabelFont
-        )
-      );
-    });
-    if (this.host.plan.showWoodLane()) {
-      const label = L("slots.lane_wood");
-      out.push(
-        laneLabelMarkup(
-          label,
-          plotL,
-          laneTop + specs.length * (laneH + laneGap),
-          laneH,
-          laneLabelFont
-        )
-      );
-    }
-    return out.join("");
+    const { plotL, font, laneLabelFont = font * 0.8 } = geom;
+    const labels = this.host.manual.laneSpecs().map((spec) => spec.label);
+    const { laneH, yOf } = laneRows(geom, labels.length);
+    if (this.host.plan.showWoodLane()) labels.push(L("slots.lane_wood"));
+    return labels.map((label, row) => laneLabelMarkup(label, plotL, yOf(row), laneH, laneLabelFont)).join("");
   }
 
   woodRuns() {
@@ -17437,7 +17430,7 @@ class LaneEditor {
       for (const s of slots || []) {
         const start = Date.parse(s.start);
         const end = Date.parse(s.end);
-        if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
+        if (isForwardSpan(start, end)) {
           out.push({ start, end, source });
         }
       }
@@ -17665,14 +17658,14 @@ class LaneEditor {
     const svgs = chartSvgs(root);
     if (!svgs.length) return;
 
-    // The lane or slot under the pointer and the time there; `at` is null off the lanes.
-    const laneHit = (svg, ev) => {
+    // A pointer gesture on a lane or slot: `run(svg, ev, data, at)` with what lies under the pointer and
+    // the time there; off the lanes nothing runs.
+    const onLane = (run) => (svg, ev) => {
       const data = pressedData(ev);
-      return { data, at: data.channel ? timeUnder(this.host, svg, ev.clientX) : null };
+      const at = data.channel ? timeUnder(this.host, svg, ev.clientX) : null;
+      if (at !== null) run(svg, ev, data, at);
     };
-    const onDown = (svg, ev) => {
-      const { data, at } = laneHit(svg, ev);
-      if (at === null) return;
+    const onDown = onLane((svg, ev, data, at) => {
       const channel = data.channel;
       const runs = this.host.manual.draft()[channel] || [];
       const members = targetMembers(data);
@@ -17733,7 +17726,7 @@ class LaneEditor {
       // Remembered so `disconnect` can take them off again (#137).
       this.gesture = { move: winMove, up: winUp };
       consume(ev);
-    };
+    });
 
     const svgAt = (index) => {
       // Auto-pan re-renders, replacing the svg the gesture started on; the
@@ -17861,14 +17854,12 @@ class LaneEditor {
       }
     };
 
-    const onContext = (svg, ev) => {
-      const { data, at } = laneHit(svg, ev);
-      if (at === null) return;
+    const onContext = onLane((svg, ev, data, at) => {
       consume(ev);
       this.openMenu(
         data.channel, at, ev.clientX, ev.clientY, svg, false, targetMembers(data)
       );
-    };
+    });
 
     // The keyboard equivalent of the pointer gestures, delegated on the svg
     // like everything else here (the rects are rebuilt on every refresh).
@@ -20224,7 +20215,7 @@ function processMaxTemp(topo) {
   const temps = [];
   for (const key of ["buffer", "wood_tank", "dhw"]) {
     const v = topo && topo[key] && Number(topo[key].max_temp);
-    if (Number.isFinite(v) && v > 10) temps.push(v);
+    if (finiteAbove(v, 10)) temps.push(v);
   }
   return temps.length ? Math.max(...temps) : 60;
 }
@@ -21846,11 +21837,19 @@ class LayoutEditor {
     // Where the last drawing put each box, in viewBox units, so a drop can be
     // tested against real geometry instead of guessing from the event target.
     this.boxes = [];
-    this.onDown = this.onDown.bind(this);
-    this.onMove = this.onMove.bind(this);
-    this.onUp = this.onUp.bind(this);
-    this.onClick = this.onClick.bind(this);
-    this.onKeyDown = this.onKeyDown.bind(this);
+    this.onDown = this.whileEditing(this.onDown);
+    this.onMove = this.whileEditing(this.onMove);
+    this.onUp = this.whileEditing(this.onUp);
+    this.onClick = this.whileEditing(this.onClick);
+    this.onKeyDown = this.whileEditing(this.onKeyDown);
+  }
+
+  /** A gesture's listener: `run(edit, ev)` on the edit in progress, nothing while the editor is closed. */
+  whileEditing(run) {
+    return (ev) => {
+      const ed = this.openEdit();
+      if (ed) run.call(this, ed, ev);
+    };
   }
 
   /** True while the layout editor is open. */
@@ -21928,17 +21927,14 @@ class LayoutEditor {
           active
             ? `<button type="button" class="layout-undo"${
                 this.undoable() ? "" : ` disabled="disabled"`
-              } title="${esc(L("setup.undo_layout_aria"))}"
-              aria-label="${esc(L("setup.undo_layout_aria"))}">${
+              }${nameAttrs("setup.undo_layout_aria")}>${
                 esc(L("setup.undo_layout"))
               }</button>`
             : ""
         }
         ${
           active
-            ? `<button type="button" class="layout-tidy"
-              title="${esc(L("setup.tidy_layout_aria"))}"
-              aria-label="${esc(L("setup.tidy_layout_aria"))}">${
+            ? `<button type="button" class="layout-tidy"${nameAttrs("setup.tidy_layout_aria")}>${
                 esc(L("setup.tidy_layout"))
               }</button>`
             : ""
@@ -22204,9 +22200,7 @@ class LayoutEditor {
     return null;
   }
 
-  onDown(ev) {
-    const ed = this.openEdit();
-    if (!ed) return;
+  onDown(ed, ev) {
     const pt = this.point(ev);
     if (!pt) return;
     // A new gesture cancels any click still owed from the last one. The click
@@ -22241,9 +22235,8 @@ class LayoutEditor {
     consume(ev);
   }
 
-  onMove(ev) {
-    const ed = this.openEdit();
-    if (!ed || !ed.drag) return;
+  onMove(ed, ev) {
+    if (!ed.drag) return;
     const pt = this.point(ev);
     if (!pt) return;
     ed.drag.moved = true;
@@ -22262,9 +22255,8 @@ class LayoutEditor {
     this.refresh();
   }
 
-  onUp(ev) {
-    const ed = this.openEdit();
-    if (!ed || !ed.drag) return;
+  onUp(ed, ev) {
+    if (!ed.drag) return;
     const drag = ed.drag;
     ed.drag = null;
     if (drag.kind === "edge") {
@@ -22284,9 +22276,7 @@ class LayoutEditor {
     this.refresh();
   }
 
-  onClick(ev) {
-    const ed = this.openEdit();
-    if (!ed) return;
+  onClick(ed, ev) {
     if (ed.suppressClick) {
       ed.suppressClick = false;
       stop(ev);
@@ -22310,9 +22300,7 @@ class LayoutEditor {
    * Enter on the armed box a second time, or Escape, disarms it without
    * connecting anything.
    */
-  onKeyDown(ev) {
-    const ed = this.openEdit();
-    if (!ed) return;
+  onKeyDown(ed, ev) {
     const target = ev.target;
     const data = (target && target.dataset) || {};
     if (data.edge) {
@@ -22489,7 +22477,7 @@ const isEntityId = (v) => typeof v === "string" && v.includes(".");
 // What `setConfig` accepts, validated the way Lovelace expects: a descriptive,
 // localized error for anything malformed, and every default filled in.
 function parseConfig(config) {
-  if (config === null || typeof config !== "object") {
+  if (!isObject(config)) {
     throw new Error(L("errors.cfg_not_object"));
   }
   const cfg = { ...DEFAULTS, ...config };
@@ -22529,7 +22517,7 @@ function parseConfig(config) {
     cfg.currency = cfg.currency.trim().toUpperCase();
   }
   if (cfg.series !== undefined) {
-    if (typeof cfg.series !== "object" || cfg.series === null) {
+    if (!isObject(cfg.series)) {
       throw new Error(L("errors.cfg_series"));
     }
     for (const k of Object.keys(cfg.series)) {
@@ -22908,7 +22896,7 @@ class HeatpumpOptimizerCard extends PlanCard {
       // The headline reads its own sensors; leaving them out would freeze
       // the row at whatever the first render saw. The tile row reads the
       // indoor sensor and the clock, and the pill the clock (R9-UI-3).
-      headlineSignature(this.plan, this._config, indoorState(this), Date.now()),
+      headlineSignature(...headlineInputs(this)),
       statusSignature(this.plan, Date.now()),
       // The advisor inbox reads its own sensors (R9-UX-2).
       advisorSignature(this.plan),
@@ -23045,7 +23033,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     // The tile and headline rows: on the card, and again on top of the
     // dialog's plan page, which otherwise showed the chart without them.
     const stats =
-      tilesHtml(this.plan, this._config, indoorState(this), Date.now()) +
+      tilesHtml(...headlineInputs(this)) +
       headlineHtml(this.plan, this._config, { score: this._scoreOpen, ...this._folds });
     // The boost row sits between the tiles and the chart, and on the dialog's
     // plan page after the away strip; "" with no boost switch.
@@ -23743,7 +23731,7 @@ class HeatpumpOptimizerProcessCard extends PlanCard {
   }
 
   setConfig(config) {
-    this._config = parseConfig(config && typeof config === "object"
+    this._config = parseConfig(isObject(config)
       ? Object.fromEntries(PROCESS_CARD_OPTIONS.filter((k) => k in config).map((k) => [k, config[k]])) : config);
     this._maybeRender(true);
   }
