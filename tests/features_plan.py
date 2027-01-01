@@ -14027,7 +14027,8 @@ R.check("#5490 null control: a clock that is right books the same two months", _
 _hs_tar, _hs_tr = _hs_tariff.CapacityTariff(enabled=True, price_per_kw=1.0), _hs_tariff.PeakTracker(month="2026-12", peaks=[7.0], peak_days=["2026-12-03"])
 for _hs_when in (_hs_t(2027, 1, 1, 0), _hs_t(2026, 12, 3, 9), _hs_t(2026, 12, 3, 10)):
     _hs_tr.observe(_hs_when, 6.0, _hs_tar)
-R.check("#5490: a month that comes back has the days of its peaks, so one day is still billed once",
+    _hs_tr = _hs_tariff.PeakTracker.from_dict(json.loads(json.dumps(_hs_tr.as_dict())))
+R.check("#5490: a month that comes back has the days of its peaks, across restarts too, so one day is still billed once",
         (_hs_tr.peaks, _hs_tr.peak_days) == ([7.0], ["2026-12-03"]), f"{_hs_tr.peaks} {_hs_tr.peak_days}")
 
 
