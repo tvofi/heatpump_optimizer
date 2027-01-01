@@ -937,3 +937,9 @@
 
 # R12-L1 Part B (setup catalogue text, topology.py): the six coord_* fixtures claimed once above (all_features, dhw, grid_fee, minimal,
 # pv_forecast_sensor, two_zone) also move 4 text leaves each: the two-zone standing-loss and wood-tank-probe wording. No number moves by it.
+coord_all_features  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_dhw  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_grid_fee  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_minimal  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_pv_forecast_sensor  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_two_zone  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)

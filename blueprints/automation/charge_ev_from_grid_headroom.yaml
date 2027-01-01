@@ -11,7 +11,9 @@ blueprint:
     page. It stays unavailable while nothing bounds the house: set a main
     fuse size in the options, or enable a capacity tariff (with only a
     tariff, it reports in the months the tariff bills). Import this again if
-    you already use it, and set the charger's power.
+    you already use it, and set the charger's power: until you do it counts
+    as 11 kW, so a smaller charger on a small fuse waits for more room than
+    it needs, or never starts.
   domain: automation
   author: tvofi
   source_url: https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml
@@ -33,7 +35,9 @@ blueprint:
       description: >-
         How many kW the charger draws while it charges. A running charger
         takes this out of the headroom, so it is only started once the
-        headroom is above this plus the stop threshold.
+        headroom is above this plus the stop threshold. Set it to your
+        charger's: too low and it switches on and off all day.
+      default: 11
       selector:
         number:
           min: 0
@@ -69,35 +73,43 @@ blueprint:
       selector:
         entity:
           domain: switch
-trigger_variables:
-  headroom_sensor: !input headroom_sensor
+mode: queued
+max_exceeded: silent
+trigger:
+  # Every reading, and every change of what it was read from.
+  - platform: state
+    entity_id: !input headroom_sensor
+variables:
   charger_power_kw: !input charger_power_kw
   start_above_kw: !input start_above_kw
   stop_below_kw: !input stop_below_kw
-trigger:
-  - platform: template
-    id: start
-    value_template: >-
-      {{ state_attr(headroom_sensor, 'baseline_source') == 'house meter'
-      and is_number(states(headroom_sensor))
-      and states(headroom_sensor) | float
-      > [start_above_kw, charger_power_kw + stop_below_kw] | max }}
-  - platform: template
-    id: stop
-    value_template: >-
-      {{ (is_number(states(headroom_sensor))
-      and states(headroom_sensor) | float < stop_below_kw)
-      or state_attr(headroom_sensor, 'baseline_source') != 'house meter' }}
+  charger_switch: !input charger_switch
 action:
+  - variables:
+      start_at: "{{ [start_above_kw, charger_power_kw + stop_below_kw] | max }}"
   - choose:
+      # Stop on what is true now, whenever it became so.
       - conditions:
-          - condition: trigger
-            id: start
+          - >-
+            {{ is_state(charger_switch, 'on')
+            and is_number(trigger.to_state.state)
+            and (trigger.to_state.state | float < stop_below_kw
+            or trigger.to_state.attributes.get('baseline_source') != 'house meter') }}
+        sequence:
+          - service: switch.turn_off
+            target:
+              entity_id: !input charger_switch
+      # Start as the room opens, so a charger you switched off stays off.
+      - conditions:
+          - >-
+            {% set old = trigger.from_state %}{% set new = trigger.to_state %}
+            {{ is_state(charger_switch, 'off')
+            and new.attributes.get('baseline_source') == 'house meter'
+            and is_number(new.state) and new.state | float > start_at
+            and not (old is not none and is_number(old.state)
+            and old.attributes.get('baseline_source') == 'house meter'
+            and old.state | float > start_at) }}
         sequence:
           - service: switch.turn_on
             target:
               entity_id: !input charger_switch
-    default:
-      - service: switch.turn_off
-        target:
-          entity_id: !input charger_switch

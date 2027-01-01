@@ -58,7 +58,8 @@ blueprint:
       description: >-
         Used while the fixed expensive price is 0. Expensive once the price
         is at least as high as this share of today's prices; equal prices
-        count half, so a flat day is never expensive.
+        count half, and the day's cheapest counts as 0, so a flat day is never
+        expensive and every day returns to normal.
       default: 75
       selector:
         number:

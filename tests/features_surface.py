@@ -15877,8 +15877,12 @@ def _r13b_render(text, **ctx):
 
 
 
+class _R13bOwner:
+    """A coordinator as the day cache sees it: something to hold its day on."""
+
+
 def _r13b_rank(current, rows, now, fee_at):
-    return _r13b_price_now(current, rows, now, fee_at)["price_day_rank"]
+    return _r13b_price_now(_R13bOwner(), current, rows, now, fee_at)["price_day_rank"]
 
 
 # -- the price the day is at ------------------------------------------------
@@ -15897,8 +15901,8 @@ _r13b_ranks = (
     _r13b_rank(1.0, [], _r13b_noon, _r13b_no_fee),
 )
 R.check(
-    "the day rank reads the cheap half of a two-level day as 0.25 and the dear half as 0.75",
-    _r13b_ranks[:2] == (0.25, 0.75), repr(_r13b_ranks),
+    "the day rank reads the cheapest price as 0 and the dear half of a two-level day as 0.75",
+    _r13b_ranks[:2] == (0.0, 0.75), repr(_r13b_ranks),
 )
 R.check(
     "the day rank is None without a current price or a published day",
@@ -15909,11 +15913,30 @@ R.check(
     _r13b_rank(3.0, _r13b_rows, _r13b_noon, lambda at: 1.0) == 0.75,
     "fee not applied",
 )
+_r13b_held = _R13bOwner()
+_r13b_moved = tuple(
+    _r13b_price_now(_r13b_held, 2.0, rows, _r13b_noon, _r13b_no_fee)["price_day_rank"]
+    for rows in (_r13b_rows, _r13b_rows, [{"starts_at": r["starts_at"], "total": 2.0} for r in _r13b_rows])
+)
 R.check(
-    "the day rank of a flat day is one half",
+    "the day rank is held for one price list and read again from a new one",
+    _r13b_moved == (0.75, 0.75, 0.0), repr(_r13b_moved),
+)
+_r13b_short = [
+    {"starts_at": (_r13b_midnight + timedelta(hours=h)).isoformat(), "total": 2.0 if 17 <= h < 21 else 1.0}
+    for h in range(24)
+]
+R.check(
+    "a four-hour peak is dear and the twenty cheap hours are cheap, so the day returns",
+    (_r13b_rank(2.0, _r13b_short, _r13b_noon, _r13b_no_fee) >= 0.75
+     and _r13b_rank(1.0, _r13b_short, _r13b_noon, _r13b_no_fee) == 0.0),
+    "a long cheap stretch does not read cheap",
+)
+R.check(
+    "the day rank of a flat day is 0",
     _r13b_rank(1.0, [{"starts_at": r["starts_at"], "total": 1.0} for r in _r13b_rows],
-               _r13b_noon, _r13b_no_fee) == 0.5,
-    "not one half",
+               _r13b_noon, _r13b_no_fee) == 0.0,
+    "not 0",
 )
 
 # -- the override's own identity --------------------------------------------
@@ -16019,40 +16042,68 @@ if _r13b_Env is not None:
 
 
 # -- the EV blueprint ---------------------------------------------------------
-def _r13b_ev_day(charger, house, fuse_kw, source="house meter"):
-    """Switchings over 48 sensor updates of a constant house load."""
-    _, auto = _r13b_load("charge_ev_from_grid_headroom", charger_power_kw=charger,
-                         headroom_sensor="h", charger_switch="s")
-    on, toggles, was = False, 0, {}
-    for _ in range(48):
-        room = max(0.0, fuse_kw - house - (charger if on else 0.0))
-        states = {"h": (str(room), {"baseline_source": source})}
-        for trigger in auto["trigger"]:
-            if "value_template" not in trigger:
-                return False, -1  # not a template trigger: the charger's own draw is not read
-            now = str(_r13b_render(trigger["value_template"], _states=states, **auto["trigger_variables"])) == "True"
-            if now and not was.get(trigger["id"]):
-                toggles += on != (trigger["id"] == "start")
-                on = trigger["id"] == "start"
-            was[trigger["id"]] = now
-    return on, toggles
+def _r13b_ev(readings, charger=11.0, on=False, fuse_less=None):
+    """The switch calls the EV automation makes over ``readings``, and the switch at the end.
+
+    A reading is (headroom, baseline_source); a headroom of None is the sensor
+    unavailable. ``fuse_less`` overrides the headroom with that much free room,
+    less the charger's own draw while it is on.
+    """
+    _, auto = _r13b_load("charge_ev_from_grid_headroom", headroom_sensor="h",
+                         charger_switch="s", charger_power_kw=charger)
+    old, calls = None, []
+    for room, source in readings:
+        if fuse_less is not None:
+            room = max(0.0, fuse_less - (charger if on else 0.0))
+        new = _r13b_State("unavailable", {}, _r13b_now) if room is None else _r13b_State(
+            str(room), {"baseline_source": source}, _r13b_now)
+        trigger = type("T", (), {"from_state": old, "to_state": new})()
+        ctx = {**auto["variables"], "trigger": trigger, "is_state": lambda e, v: v == ("on" if on else "off")}
+        start_at = _r13b_render(auto["action"][0]["variables"]["start_at"], **ctx)
+        for branch in auto["action"][1]["choose"]:
+            if str(_r13b_render(branch["conditions"][0], start_at=start_at, **ctx)) == "True":
+                on = branch["sequence"][0]["service"] == "switch.turn_on"
+                calls.append("on" if on else "off")
+                break
+        old = new
+    return calls, on
 
 
 if _r13b_Env is not None:
+    _r13b_meter, _r13b_pump = "house meter", "heat pump meter only (baseline load invisible)"
     _r13b_cells = {
-        (f, b, c): _r13b_ev_day(c, b, f)
+        (f, b, c): _r13b_ev([(0, _r13b_meter)] * 48, charger=c, fuse_less=f - b)
         for f in (11.0, 13.8, 17.3) for b in (0.5, 1.5, 3.0, 4.5) for c in (3.7, 7.4, 11.0)
     }
     R.check(
         "the EV blueprint never switches a charger more than once on a steady house",
-        all(t <= 1 for _, t in _r13b_cells.values()) and any(on for on, _ in _r13b_cells.values()),
-        repr({k: v for k, v in _r13b_cells.items() if v[1] > 1}),
+        all(len(calls) <= 1 for calls, _ in _r13b_cells.values()) and any(on for _, on in _r13b_cells.values()),
+        repr({k: v for k, v in _r13b_cells.items() if len(v[0]) > 1}),
+    )
+    _r13b_stops = (
+        # A charger on at a start, before the meter has been read once.
+        _r13b_ev([(9.0, _r13b_pump), (1.0, _r13b_meter)], on=True),
+        _r13b_ev([(None, None), (1.0, _r13b_meter)], on=True),
+        # No house meter at all: a charger that is on is switched off.
+        _r13b_ev([(8.0, _r13b_pump), (1.0, _r13b_pump)], on=True),
+        _r13b_ev([(15.0, _r13b_pump)]),
+        # The room opens: started once, and one you switch off stays off.
+        _r13b_ev([(4.0, _r13b_meter), (15.0, _r13b_meter)]),
+        _r13b_ev([(15.0, _r13b_meter), (14.0, _r13b_meter)]),
     )
     R.check(
-        "the EV blueprint starts no charger without a whole-house meter",
-        _r13b_ev_day(3.7, 1.0, 17.3, "heat pump meter only (baseline load invisible)") == (False, 0),
-        "started on a pump-only baseline",
+        "the EV blueprint stops on what is true, starts as the room opens, and charges no house without a meter",
+        _r13b_stops == (
+            (["off"], False), (["off"], False), (["off"], False), ([], False), (["on"], True), (["on"], True),
+        ), repr(_r13b_stops),
     )
+    _r13b_inputs_ev, _ = _r13b_load("charge_ev_from_grid_headroom")
+    R.check(
+        "the EV blueprint's new input has a default, so an automation made from the old file still loads",
+        all("default" in v for k, v in _r13b_inputs_ev.items() if k != "charger_switch"),
+        repr(sorted(_r13b_inputs_ev)),
+    )
+
 
 # -- the receipt held, and the entity ids said truly ------------------------
 _, _r13b_note = _r13b_load("notifications")

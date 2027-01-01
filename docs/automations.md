@@ -29,39 +29,42 @@ which the `baseline_source` attribute says out loud. Do not drive a charger from
 it without a house meter.
 
 This automation starts a 7.4 kW charger once the headroom is above its draw
-plus 2 kW, and stops it below 2 kW. A running charger takes its own draw out
-of the headroom, so a start threshold closer to the stop threshold than that
-would switch it on and off all day:
+plus 2 kW, and stops it below 2 kW or without a house meter. A running charger
+takes its own draw out of the headroom, so a start threshold closer to the stop
+threshold than that would switch it on and off all day:
 
 ```yaml
 automation:
   - alias: Charge the EV while the grid has headroom
+    mode: queued
     trigger:
-      - platform: template
-        id: start
-        value_template: >-
-          {{ state_attr('sensor.heat_pump_optimizer_cost_power_headroom',
-          'baseline_source') == 'house meter' and
-          states('sensor.heat_pump_optimizer_cost_power_headroom') | float(0) > 9.4 }}
-      - platform: template
-        id: stop
-        value_template: >-
-          {{ state_attr('sensor.heat_pump_optimizer_cost_power_headroom',
-          'baseline_source') != 'house meter' or
-          states('sensor.heat_pump_optimizer_cost_power_headroom') | float(99) < 2 }}
+      - platform: state
+        entity_id: sensor.heat_pump_optimizer_cost_power_headroom
     action:
       - choose:
           - conditions:
-              - condition: trigger
-                id: start
+              - >-
+                {{ is_state('switch.ev_charger', 'on')
+                and is_number(trigger.to_state.state)
+                and (trigger.to_state.state | float < 2
+                or trigger.to_state.attributes.get('baseline_source') != 'house meter') }}
+            sequence:
+              - service: switch.turn_off
+                target:
+                  entity_id: switch.ev_charger
+          - conditions:
+              - >-
+                {% set old = trigger.from_state %}{% set new = trigger.to_state %}
+                {{ is_state('switch.ev_charger', 'off')
+                and new.attributes.get('baseline_source') == 'house meter'
+                and is_number(new.state) and new.state | float > 9.4
+                and not (old is not none and is_number(old.state)
+                and old.attributes.get('baseline_source') == 'house meter'
+                and old.state | float > 9.4) }}
             sequence:
               - service: switch.turn_on
                 target:
                   entity_id: switch.ev_charger
-        default:
-          - service: switch.turn_off
-            target:
-              entity_id: switch.ev_charger
 ```
 
 A charger with a dynamic current limit can instead follow the number directly,
@@ -76,8 +79,8 @@ quarter-hourly or hourly) in your currency per kWh. `set_mode` accepts `auto`, `
 `economy`, `boost` and `off`: economy lets the plan ride out expensive hours up
 to 1.5 °C below the comfort floor (never below 15 °C), and `auto` hands full
 optimization back. The sensor's `day_rank` attribute says where the current
-price stands among today's published prices (0 to 1, equal prices counting
-half), which needs no threshold in your currency:
+price stands among today's published prices (0 for the day's cheapest, up to 1,
+equal prices counting half), which needs no threshold in your currency:
 
 ```yaml
 automation:
@@ -198,7 +201,7 @@ automation:
 
 The blueprint below turns all five into messages for one notify target.
 
-An automation imported from an earlier version of these blueprints keeps the old behaviour until you import the blueprint again.
+Import a blueprint again to take up its current version.
 
 ## Blueprints
 
@@ -207,7 +210,7 @@ taking the sensor and thresholds as inputs instead of the
 hard-coded entity ids. Import them from Settings → Automations & Scenes →
 Blueprints → Import Blueprint:
 
-- [Charge an EV from grid headroom](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml) — from the first example above; it asks for the charger's power.
+- [Charge an EV from grid headroom](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml) — from the first example above; set the charger's power.
 - [Economy mode through the evening price peak](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml) — from the second example above, with optional fixed prices instead of the day's level.
 - [Notify when a manual plan takes over](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_on_manual_plan.yaml) — from the third example above.
 - [Notifications](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml) — sends the five events above to a notify target, one switch per event, with quiet hours that the comfort alert passes through and that hold the monthly receipt until they end. Where wood is configured, the monthly receipt's message says the saving subtracts an estimated firewood cost (`saving_wood_cost`). Where the price or estimating sensors are missing, it says the saving includes heat from wood and firewood's cost is not counted (`saving_includes_wood`).

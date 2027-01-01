@@ -15855,9 +15855,10 @@ _sav_bp = yaml.load(
     Loader=_SavBpLoader,
 )
 _sav_bp_msg = next(
-    option["sequence"][0]["data"]["message"]
+    send["data"]["message"]
     for step in _sav_bp["action"] if "choose" in step
     for option in step["choose"] if option.get("alias") == "Monthly receipt"
+    for send in option["sequence"] if "data" in send
 )
 _sav_bp_note = re.search(
     r'"savings\.wood_note": "([^"]+)"',
