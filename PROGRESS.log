@@ -23,3 +23,4 @@
 1798833534 INIT r12-fix-r13-ha-rules
 1798833543 HB alive
 1798833695 CKPT resumed, merged main, pushed snapshot 4d8326293198
+1798833876 CKPT gate started, harnesses run snapshot 723c2c5caf53
