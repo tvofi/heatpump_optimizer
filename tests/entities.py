@@ -53732,6 +53732,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_forecast'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_surplus_series'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', "pending is not None and pending.get('split') is not None", 'pairs_interval(elapsed, ', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_rescue'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._run_system_identification'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('unplanned_charge=unplanned', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._solve_hubs'): ('non_parameter', _R11_CL_WHY["orch"]),
