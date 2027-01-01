@@ -12,10 +12,6 @@ FALSE dev/governance/dimensions/D13.md#6425706e72 L75: d11lib.py does not decode
 FALSE dev/governance/dimensions/D15.md#9e24365a4c L25: debug_replay.py --bundle ends in a traceback on every bundle that carries stores, the synthetic one included: its enable_store_loads returns None where entry_tasks.py:55 adds a callback to the task
 FALSE dev/governance/dimensions/D15.md#c3ce2d93ea L28: debug_replay.py --bundle ends in a traceback on every bundle that carries stores, the synthetic one included: its enable_store_loads returns None where entry_tasks.py:55 adds a callback to the task; with --start/--end too
 FALSE dev/governance/dimensions/D16.md#de6709ae03 L46: not every `services.async_call` is listed: READ_ONLY_DOMAINS (weather) calls are excluded (tools/audit/enumerate.py:73,149), e.g. coordinator.py:4574
-MISMATCH dev/governance/dimensions/D16.md#423d860eeb true NO rc=1 Traceback (most recent call last): File "/root/audit-r13-baseline/tools/audit/enumerate.py
-FALSE dev/governance/dimensions/D16.md#423d860eeb L46: 
-MISMATCH dev/governance/dimensions/D3.md#1fae9f5485 true NO rc=1 Traceback (most recent call last): File "/root/audit-r13-baseline/tools/audit/enumerate.py
-FALSE dev/governance/dimensions/D3.md#1fae9f5485 L12: 
 FALSE dev/governance/dimensions/D3.md#8415baea71 L25: a finder's output has no `prescreened` list: the return schema's fields are findings, non_findings, harnesses, leads etc. (dev/audit/config/finding.schema.json; .claude/workflows/audit-find.js FINDING_REPORT); only the quiet-window prompt uses the word (audit-find.js:767)
 FALSE dev/governance/dimensions/D4.md#aaf1311257 L12: the round driver's BASELINE.md says nothing about the browser lane's lock: Prepare records only paths, python, node and the Chromium path (.claude/workflows/audit-find.js:493) and calls prepare_baseline.sh --strip, which exits before writing its BASELINE.md (tools/audit/prepare_baseline.sh:238-243); only the non-driver full mode writes the lock recipe (:410-413)
 FALSE dev/governance/dimensions/D5.md#5369887ad3 L27: (U+L) reads above the effective UA only when the lower-floor ratio is below 1; above 1 it reads below (sysid.py:221-223, thermal_model.py:631-689; sysid.py:538-543 says ABOVE (<1) or BELOW (>1))
@@ -26,12 +22,6 @@ FALSE dev/governance/dimensions/D7.md#924fedcb54 L20: CoordinatorContext is docu
 FALSE dev/governance/dimensions/D8.md#3d574ed7c3 L45: no 'first hour' list exists in README.md, docs/ or the card (no match for 'first hour')
 FALSE dev/governance/dimensions/D9.md#62f0c9ebb4 L3: only one of the two 2 ms yields sits between L-BFGS starts (optimizer.py:1526, _lbfgsb_restart); the other is between the DHW and space stages (optimizer.py:5502)
 FALSE dev/governance/dimensions/D9.md#066cc31939 L23: enumerate.py d9-solves prints solver call sites (path/solve X <- file:line), no two-zone DHW or single-zone solves (tools/audit/enumerate.py:617)
-MISMATCH dev/governance/dimensions/D9.md#356d8be369 true ok 1 matches ; NO rc=1 Traceback (most recent call last): File "/root/audit-r13-baseline/tools/audit/enumerate.py ; NO rc=1 Traceback (most recent call last): File "/root/audit-r13-baseline/tools/audit/enumerate.py
-FALSE dev/governance/dimensions/D9.md#356d8be369 L28: 
-MISMATCH dev/governance/dimensions/D9.md#0e7833857a true NO rc=1 Traceback (most recent call last): File "/root/audit-r13-baseline/tools/audit/enumerate.py
-FALSE dev/governance/dimensions/D9.md#0e7833857a L32: 
-MISMATCH dev/governance/dimensions/D9.md#ff0e5e82b2 true ok 1 matches ; NO rc=1 Traceback (most recent call last): File "/root/audit-r13-baseline/tools/audit/enumerate.py ; ok 13 matches
-FALSE dev/governance/dimensions/D9.md#ff0e5e82b2 L41: 
 FALSE dev/governance/dimensions/criteria/D9-criteria.md#42c958aab5 L3: D9.md's Metric definitions (dev/governance/dimensions/D9.md:20-43) define no solver-CPU-per-cycle (B1) and no memory-peak (B5) metric
 FALSE dev/governance/dimensions/criteria/D9-criteria.md#fb1f47d508 L16: D9.md Traps (dev/governance/dimensions/D9.md:68-70) says only 'Pin threads before numpy'; no pinning to one core is stated there or in COMMON.md/README.md
 FALSE dev/governance/roles/COMMON.md#cea871c2d4 L15: COMMON binds every dimension, but owner-only (DX0) seats get an unstripped export: .claude/workflows/audit-find.js:380 'no path is stripped', so registers and backlog are there
@@ -216,16 +206,16 @@ RESULT contradicted[dev/governance/dimensions/D12.md]=2 units
 RESULT contradicted[dev/governance/dimensions/D13.md]=5 units
 RESULT contradicted[dev/governance/dimensions/D14.md]=0 units
 RESULT contradicted[dev/governance/dimensions/D15.md]=2 units
-RESULT contradicted[dev/governance/dimensions/D16.md]=2 units
+RESULT contradicted[dev/governance/dimensions/D16.md]=1 units
 RESULT contradicted[dev/governance/dimensions/D17.md]=0 units
 RESULT contradicted[dev/governance/dimensions/D2.md]=0 units
-RESULT contradicted[dev/governance/dimensions/D3.md]=2 units
+RESULT contradicted[dev/governance/dimensions/D3.md]=1 units
 RESULT contradicted[dev/governance/dimensions/D4.md]=1 units
 RESULT contradicted[dev/governance/dimensions/D5.md]=1 units
 RESULT contradicted[dev/governance/dimensions/D6.md]=1 units
 RESULT contradicted[dev/governance/dimensions/D7.md]=3 units
 RESULT contradicted[dev/governance/dimensions/D8.md]=1 units
-RESULT contradicted[dev/governance/dimensions/D9.md]=5 units
+RESULT contradicted[dev/governance/dimensions/D9.md]=2 units
 RESULT contradicted[dev/governance/dimensions/DX0.md]=0 units
 RESULT contradicted[dev/governance/dimensions/criteria/D10-criteria.md]=0 units
 RESULT contradicted[dev/governance/dimensions/criteria/D4-criteria.md]=0 units
@@ -252,12 +242,12 @@ RESULT contradicted[dev/governance/roles/verifier.md]=1 units
 RESULT contradicted[dev/programme/plan-2026-09-open-issues.md]=142 units
 RESULT contradicted[docs/CONTRIBUTING.md]=4 units
 RESULT claims=3053 units
-RESULT true=2113 units
-RESULT false=102 units
+RESULT true=2119 units
+RESULT false=97 units
 RESULT stale=103 units
-RESULT unverifiable=735 units
+RESULT unverifiable=734 units
 RESULT check_errors=0 units
-RESULT mismatches=5 units
-RESULT thread_factor=15.06
-RESULT load1=7.61
+RESULT mismatches=0 units
+RESULT thread_factor=10.38
+RESULT load1=3.98
 RESULT swapins=0

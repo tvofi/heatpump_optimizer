@@ -9,6 +9,7 @@ d8	at the baseline 1 block split, 1 interloper; 0 and 0 with plan_monthly_saving
 coverage-8e99ad1	90.42 % of 13060; without validate, edge, backtest, optimality or plan_view 90.41 or 90.42; config_flow.py 96.16 %, 547 statements, 21 missed; coordinator.py 766 missed of 1251; 22 of 48 modules under 95 %
 coverage-eb4d5b7	coordinator.py 83.32 % before, 85.35 % after; newly covered 75, newly missed 0
 coverage-e072b2d	config_flow.py 96.13 % before, 99.26 % after; newly covered 21
+pins	21 of 21 newly covered statements killed by one mutation each in tests/config_flow_steps.py, 0 with no mutation (pin_mutants.py)
 first-plan-row	the plan's wave table is in 8e99ad1 (#375, 2026-09-03); #391, #392, #393 merged 2026-09-04
 refs	audit/r12-special-cases-judge is a branch of origin; 757e164 is the commit of the tag audit-round2-evidence and holds tools/audit/round2/D9
 blob-page	HEAD github.com/tvofi/heatpump_optimizer/blob/main/README.md: 200, Content-Type: text/html; charset=utf-8
