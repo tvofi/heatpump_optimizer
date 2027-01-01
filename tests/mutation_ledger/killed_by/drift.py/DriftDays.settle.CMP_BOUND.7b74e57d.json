@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/drift.py:DriftDays.settle CMP_BOUND 7b74e57d",
+  "killed_by": "tests/features_model.py",
+  "old": "        if lead_h in self.leads_h and self.clean_since is not None and utc_elapsed_seconds(target, self.clean_since) >= lead_h * 3600.0:",
+  "reason": "CMP_BOUND (`if lead_h in self.leads_h and self.clean_since is not None and utc_elapsed_seconds(target, self.clean_since) > lead_h * 3600.0:`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

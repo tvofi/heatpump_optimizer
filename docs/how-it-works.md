@@ -1420,7 +1420,8 @@ maximum, their median. Where that median is more than 15 % below the configured
 the pump cannot draw what the setting says; it never raises the configured
 maximum. A median that may be the pump's lowest running power instead (near the learned
 minimum, or up to twice the configured one while none is learned) waits for 48
-ordinary running intervals that asked for that much and drew no more. A learned maximum lapses 45 days after its newest sample, and two
+ordinary running intervals at full power that asked for clearly more and drew no
+more. A learned maximum lapses 45 days after its newest sample, and two
 ordinary intervals at the top set-point that draw more than 15 % above it
 clear it, so it is measured again. A probe runs
 at most every 7 days until a maximum is learned and every 30 days after. The
@@ -1578,10 +1579,12 @@ against that:
   **five consecutive days** raises a repair issue, because a model reliably
   wrong in one direction is not noise; one day back inside clears it. A day on
   which too few promises could be checked neither counts nor clears.
-  A promise is left out when a stove, an open window, a boost or a fault
-  changed the heat after it was made. Where the integration does not run the
-  pump, or the pump's draw does not follow what is asked, the promises one
-  hour ahead are used instead.
+  Only promises over dark hours with the room at least 6 °C above outdoors
+  count, as for the heat loss learner, and none that a stove, an open window,
+  a boost or a fault fell within. On a day with too few of them, the promises
+  one hour ahead are used instead, and always so where the integration does not
+  run the pump or the pump's draw does not follow what is asked. In summer no
+  day is judged.
 - **Restore** to the newest snapshot taken with healthy inputs and in-band
   accuracy. Automatic rollback happens only when the inputs were healthy
   throughout the drift window — if the sensors were the problem, the learners

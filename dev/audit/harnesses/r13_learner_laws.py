@@ -4,7 +4,8 @@
 Arms, each against the production symbol:
 
   * ``--rules`` -- D7-s3-04: the finder's 200 (minimum, idle, reading) probes, each asked
-    whether ``draw_range.meter_on_kw`` counts a run and ``running_kw`` books heat.
+    whether ``draw_range.meter_on_kw`` counts a run and ``running_kw`` books heat. Heat is booked
+    without a run only between standby and half the entered minimum, on purpose (``running_kw``).
     ``--perturb`` gives the heat its old floor (``RUNNING_FLOOR_KW`` or the idle margin) back.
   * ``--buffer`` -- D2-s4-02: the finder's 60-day pure decay of a 300 l buffer through
     ``fabric_learning.StandbyDecay``, learned over true rate per sensor step, in a room of 20 C
@@ -13,12 +14,13 @@ Arms, each against the production symbol:
   * ``--drift`` -- D15-s2-05: a closed loop. A plant losing ``k`` times the model's heat,
     re-planned hourly for four days on a forecast whose error grows to 2 K a day on; the
     smallest and largest |daily mean error| of the room promise, one hour and
-    ``drift.DRIFT_LEAD_H`` ahead, for a right model (the null control) and one 50 % low,
+    ``drift.DRIFT_LEADS_H[0]`` ahead, for a right model (the null control) and one 50 % low,
     each in a house of normal and of half the mass. ``snapshots.BIAS_BAND_C`` separates them.
 
 With no arm named, ``--rules`` and ``--buffer``.
 
-EXPECTED RESULT rules_disagreeing=0
+EXPECTED RESULT runs_without_heat=0
+EXPECTED RESULT heat_without_run=24
 EXPECTED RESULT buffer_step_cells_outside_20_percent=0
 
 Run: PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/r13_learner_laws.py
@@ -45,7 +47,7 @@ PERTURB = "--perturb" in sys.argv
 
 
 def rules() -> None:
-    probes = differ = 0
+    probes = differ = reverse = 0
     for low in (0.0, 0.3, 0.5, 1.0, 1.5):
         for idle in (None, 0.05, 0.15, 0.3):
             draw = dr.DrawRange()
@@ -55,9 +57,12 @@ def rules() -> None:
                 booked = (kw > max(dr.RUNNING_FLOOR_KW, dr.IDLE_MARGIN * (idle or 0.0)) if PERTURB
                           else dr.running_kw(draw, kw, params) > 0.0)
                 probes += 1
-                differ += booked != (kw >= dr.meter_on_kw(draw, params))
+                counted = kw >= dr.meter_on_kw(draw, params)
+                differ += booked != counted
+                reverse += counted and not booked
     print(f"probes={probes}")
-    print(f"RESULT rules_disagreeing={differ}")
+    print(f"RESULT runs_without_heat={reverse}")
+    print(f"RESULT heat_without_run={differ - reverse}")
 
 
 def buffer_ratio(step: float, cadence_min: int, mean_c: float, swing_c: float) -> float:
@@ -113,7 +118,7 @@ def closed_loop(cell: tuple[float, float]) -> tuple[tuple[float, float], dict[fl
     house, planner = model(k), HeatPumpOptimizer(model(1.0), OptimizationConfig(horizon_hours=24, time_step_minutes=30))
     state = ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=outdoor[0])
     due: list[tuple[int, float, float]] = []
-    errors: dict[float, dict[int, list[float]]] = {1.0: {}, drift.DRIFT_LEAD_H: {}}
+    errors: dict[float, dict[int, list[float]]] = {1.0: {}, drift.DRIFT_LEADS_H[0]: {}}
     regime, still = 0.0, np.zeros(48)
     for h in range(24 * days):
         regime = regime * np.exp(-1 / 36) + rng.normal(0, np.sqrt(1 - np.exp(-2 / 36)))
@@ -138,7 +143,7 @@ def drift_lead() -> None:
                 print(f"loss={k} mass={mass} lead={lead:g}h daily={[round(v, 2) for v in days]}")
                 extremes.setdefault((k == 1.0, lead), []).extend(abs(v) for v in days)
     print(f"band={snapshots.BIAS_BAND_C}")
-    for lead in (1.0, drift.DRIFT_LEAD_H):
+    for lead in (1.0, drift.DRIFT_LEADS_H[0]):
         print(f"RESULT drift_lead_{lead:g}h_right_model_max={max(extremes[True, lead]):.2f}")
         print(f"RESULT drift_lead_{lead:g}h_wrong_loss_min={min(extremes[False, lead]):.2f}")
 

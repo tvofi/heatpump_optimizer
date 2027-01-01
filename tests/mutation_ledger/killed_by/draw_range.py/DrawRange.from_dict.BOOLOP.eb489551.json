@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:DrawRange.from_dict BOOLOP eb489551",
+  "killed_by": "tests/features_model.py",
+  "old": "        out.top_borne = isinstance(data, dict) and data.get(\"top_borne\") is True",
+  "reason": "BOOLOP (`out.top_borne = isinstance(data, dict) or data.get(\"top_borne\") is True`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/draw_range.py:_tops_out CMP_BOUND f255ebce",
-  "killed_by": "tests/features_model.py",
-  "old": "    asked = sum(1 for _, a, _ in runs if a >= (1.0 - AGREE_TOLERANCE) * kw)",
-  "reason": "CMP_BOUND (`asked = sum(1 for _, a, _ in runs if a > (1.0 - AGREE_TOLERANCE) * kw)`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
-}
