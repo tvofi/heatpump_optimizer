@@ -1,0 +1,115 @@
+{"u": "dev/programme/HANDOVER.md#aa25079653", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/HANDOVER.md#e24d5a6cb8", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/HANDOVER.md#9950d019f7", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/HANDOVER.md#219b65cda9", "k": "claim", "v": "unverifiable", "why": "history of two blocked PRs; only an rca document records it"}
+{"u": "dev/programme/HANDOVER.md#001faaa175", "k": "claim", "cmd": "grep -n -m3 -F 're-posts the owner' tools/audit/seat/merge_train.py; grep -n -m2 -F 'app_approve.sh --carry <verdict> <head>' tools/audit/seat/merge_train.py; sed -n 200,204p tools/audit/seat/merge_train.py", "want": "approval-carry.*owner's APPROVED review", "v": "false", "why": "--approval-carry re-posts the owner's approval of a budget-raise entry after a recarry (tools/audit/seat/merge_train.py:200-210); the verdict carry is app_approve.sh --carry, step 3 (merge_train.py:55)"}
+{"u": "dev/programme/HANDOVER.md#373aad9e51", "k": "claim", "cmd": "grep -n -F 'case \"$st\" in CLEAN' tools/audit/seat/merge_pr.sh", "want": "CLEAN\\|HAS_HOOKS\\|UNSTABLE\\) ;;", "v": "false", "why": "merge_pr.sh admits UNSTABLE when every red is non-required (tools/audit/seat/merge_pr.sh:634-650)"}
+{"u": "dev/programme/HANDOVER.md#c014be1597", "k": "claim", "cmd": "grep -n -A1 -F 'only the orchestrator, the merge-main' dev/governance/roles/fixer.md", "want": "merge-main\\s+bot or `--carry` moves it", "v": "false", "why": "after handoff the orchestrator, the merge-main bot or --carry move the head (dev/governance/roles/fixer.md:108-109; orchestrator.md:151)"}
+{"u": "dev/programme/HANDOVER.md#fd91df965a", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/HANDOVER.md#3624119800", "k": "claim", "cmd": "grep -n -F 'No seat writes a per-PR' dev/governance/rules/delivery-status-tracking.md", "want": "No seat writes a per-PR", "v": "stale", "why": "a pull request no longer writes its own record file (dev/governance/rules/delivery-status-tracking.md:13)", "ptr": 1}
+{"u": "dev/programme/HANDOVER.md#1fe505d1d9", "k": "claim", "cmd": "grep -n -E '^- the (defect|\\*\\*)|^- the defect|third' dev/governance/rules/defect-root-cause.md; grep -n 'counts toward the third' dev/governance/roles/orchestrator.md", "want": "reached a released version.*turned a PR red.*counts toward the third", "v": "false", "why": "defect-root-cause.md has only two triggers (dev/governance/rules/defect-root-cause.md:18-22), no third-instance one; that rule is orchestrator.md:54 / CLAUDE.md, to the root-cause seat", "ptr": 1}
+{"u": "dev/programme/HANDOVER.md#b06e99ffb0", "k": "claim", "cmd": "grep -n -E 'def layout_preds|layout.guard\\(|lambda: layout_preds' tools/pr/ci_predict.py; grep -n -F 'tools/pr/ci_predict.py --base' tools/audit/seat/body_push.sh", "want": "layout\\.guard\\(.*lambda: layout_preds.*ci_predict\\.py --base", "v": "false", "why": "body_push.sh runs ci_predict.py, which runs the layout guard (tools/pr/ci_predict.py:512-531,1719; tools/audit/seat/body_push.sh:305)"}
+{"u": "dev/programme/HANDOVER.md#558c8bc236", "k": "claim", "cmd": "grep -n -F \"if (has('--budgets')) return cmdBudgets(files), process.exit(0)\" tools/policy/policy_lint.mjs", "want": "cmdBudgets\\(files\\), process\\.exit\\(0\\)", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#420a3e4e6c", "k": "claim", "cmd": "grep -n -F \"if (has('--budgets')) return cmdBudgets(files), process.exit(0)\" tools/policy/policy_lint.mjs", "want": "process\\.exit\\(0\\)", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#a429b9a014", "k": "claim", "cmd": "grep -n -A3 '^const VERDICT_RE' .claude/workflows/web-fix-wave.js; grep -n -F \"split('\\n')[0]\" .claude/workflows/web-fix-wave.js; grep -n -F \"class: taught ? rawCls : (aliased ?? 'other')\" .claude/workflows/web-fix-wave.js", "want": "\\^Fix review:.*split.*taught \\? rawCls", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#f4f340751d", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/HANDOVER.md#8b739ab537", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/HANDOVER.md#7213223560", "k": "claim", "v": "unverifiable", "why": "concerns whichever mutator is running; no single deciding code line"}
+{"u": "dev/programme/HANDOVER.md#16c0b10166", "k": "claim", "v": "unverifiable", "why": "Home Assistant frontend label resolution is not in the tree"}
+{"u": "dev/programme/HANDOVER.md#d73998e91f", "k": "claim", "v": "unverifiable", "why": "git worktree behaviour, not decided by the tree"}
+{"u": "dev/programme/HANDOVER.md#f505cef0f4", "k": "claim", "cmd": "sed -n '/# Class B: detached/,/remove_worktree \"$wt\" \"$head\"; then\\|cwd_free/p' tools/audit/worktree_gc.sh", "want": "Class B: detached.*head_on_remote.*recently_modified", "v": "false", "why": "the detached arm never checks for an open PR: a clean old head on any remote ref, an open PR's included, is removed as on-remote (tools/audit/worktree_gc.sh, classify Class B)"}
+{"u": "dev/programme/HANDOVER.md#f19ed85feb", "k": "claim", "v": "unverifiable", "why": "no leftover-sweep code found in the tree for #690/#678"}
+{"u": "dev/programme/HANDOVER.md#103adbd970", "k": "claim", "cmd": "sed -n '/^function checkTableSplit/,/^}/p' tools/policy/policy_lint.mjs | grep -E 'trim|isRow|ends the table'", "want": "isRow\\(lines\\[i - 1\\]\\).*ends the table", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#9d44b03504", "k": "claim", "v": "unverifiable", "why": "zsh and date behaviour is external to the tree"}
+{"u": "dev/programme/HANDOVER.md#dc4d406217", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/HANDOVER.md#4d9a72d3d9", "k": "claim", "cmd": "grep -n -A6 '^on:' .github/workflows/governance.yml; grep -n -F 'types: [opened, synchronize, reopened, edited, labeled]' .github/workflows/ci.yml; grep -n '^name' .github/workflows/ci.yml", "want": "workflow_call.*ci\\.yml|types: \\[opened.*edited.*name: CI", "v": "stale", "why": "Governance is now a workflow_call callee; body edits trigger the CI run (.github/workflows/ci.yml:14,38; governance.yml:18-24)"}
+{"u": "dev/programme/HANDOVER.md#cdc2474ca4", "k": "claim", "v": "unverifiable", "why": "history of records and issue numbers"}
+{"u": "dev/programme/HANDOVER.md#f4a1fe912d", "k": "claim", "v": "unverifiable", "why": "history of records and issue numbers"}
+{"u": "dev/programme/HANDOVER.md#94c43a0f15", "k": "claim", "v": "unverifiable", "why": "history of records and issue numbers"}
+{"u": "dev/programme/HANDOVER.md#f5c7708b4b", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/HANDOVER.md#35a33d9467", "k": "claim", "cmd": "grep -n -F 'else node tools/policy/policy_lint_envmatrix.mjs' .github/workflows/governance.yml", "want": "policy_lint_envmatrix\\.mjs", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#75e486c499", "k": "claim", "cmd": "sed -n '/^INERT_EXCEPT = (/,/^)/p' tests/closure.py | grep -F '.claude/workflows'", "want": "web-fix-wave\\.js.*audit-find\\.js", "v": "false", "why": "several .claude/workflows files are excluded from INERT (tests/closure.py INERT_EXCEPT, ~line 955-972; is_inert 1263-1267)"}
+{"u": "dev/programme/HANDOVER.md#0e182501dc", "k": "claim", "cmd": "grep -n -A2 '^_HISTORY_DRIVERS' tests/entities.py; grep -n -F 'if \"fetch-depth: 0\" not in _workflow_job' tests/entities.py; grep -n -F 'bool(_DEPTH_JOBS) and not _DEPTH_SHALLOW' tests/entities.py", "want": "tests/entities\\.py.*fetch-depth: 0.*_DEPTH_SHALLOW", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#8ec8f704f3", "k": "claim", "cmd": "grep -n -E 'is-shallow-repository|shallow clone:  %s' .claude/hooks/session-start.sh | grep -v ':#'", "want": "is-shallow-repository.*shallow clone:", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#e33a8b8064", "k": "claim", "cmd": "grep -n -F \"check: 'budgets'\" tools/policy/policy_lint.mjs | head -2; grep -n '^  policy-docs:' .github/workflows/governance.yml", "want": "check: 'budgets'.*policy-docs:", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#b8ff8a7632", "k": "claim", "cmd": "grep -n -F 'return [...checkCitations(rel, text)' tools/policy/policy_lint.mjs; sed -n '/^const POLICY_GLOBS = \\[/,/^]/p' tools/policy/policy_lint.mjs | grep -v '//' ; grep -n -m1 'checks citations in wave rosters' tools/policy/policy_lint.mjs", "want": "checkCitations.*CLAUDE.*PULL_REQUEST_TEMPLATE", "v": "false", "why": "policy_lint's citations run only over POLICY_GLOBS, which holds no roster (tools/policy/policy_lint.mjs:241-292,3915); rosters are brief_lint.mjs's"}
+{"u": "dev/programme/HANDOVER.md#924887665e", "k": "claim", "cmd": "grep -n -E 'const DISPOSITION_FILES =|return t \\? checkTableSplit' tools/policy/policy_lint.mjs", "want": "DISPOSITION_FILES = \\[.*plan-2026-09.*HANDOVER.*checkTableSplit", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#7ba972235e", "k": "claim", "cmd": "sed -n '/^def _frontend_flow_text/,/return (node.get(kind)/p' tests/entities.py; grep -n -F '_frontend_flow_text(_cat, flow, step, path' tests/entities.py", "want": "sections.*path\\[0\\].*_frontend_flow_text\\(_cat", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#a23d905241", "k": "claim", "cmd": "grep -n -A3 -F '\"_ABSENT_FALLBACKS is exactly the proven set\"' tests/config_flow_steps.py", "want": "set\\(config_flow\\._ABSENT_FALLBACKS\\) == safe", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#60491d788f", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/HANDOVER.md#fdc892e70c", "k": "claim", "v": "unverifiable", "why": "owner directive; history"}
+{"u": "dev/programme/HANDOVER.md#70074f7a7b", "k": "claim", "v": "unverifiable", "why": "origin branches and SHAs are remote git state"}
+{"u": "dev/programme/HANDOVER.md#d5a7a6c177", "k": "claim", "v": "unverifiable", "why": "origin branches and SHAs are remote git state"}
+{"u": "dev/programme/HANDOVER.md#7cfe4e1063", "k": "claim", "v": "unverifiable", "why": "origin branches and SHAs are remote git state"}
+{"u": "dev/programme/HANDOVER.md#1ccf47dbbb", "k": "claim", "v": "unverifiable", "why": "origin branches and SHAs are remote git state"}
+{"u": "dev/programme/HANDOVER.md#3c799044e9", "k": "claim", "v": "unverifiable", "why": "origin branches and SHAs are remote git state"}
+{"u": "dev/programme/HANDOVER.md#27190f6b5a", "k": "claim", "v": "unverifiable", "why": "origin branches and SHAs are remote git state"}
+{"u": "dev/programme/HANDOVER.md#edcf6a9017", "k": "claim", "v": "unverifiable", "why": "origin branches and SHAs are remote git state"}
+{"u": "dev/programme/HANDOVER.md#09b36ffeee", "k": "claim", "v": "unverifiable", "why": "origin branches and SHAs are remote git state"}
+{"u": "dev/programme/HANDOVER.md#bd35d73083", "k": "claim", "v": "unverifiable", "why": "origin branches and SHAs are remote git state"}
+{"u": "dev/programme/HANDOVER.md#300e9ddf60", "k": "claim", "v": "unverifiable", "why": "origin branches and SHAs are remote git state"}
+{"u": "dev/programme/HANDOVER.md#c74f4eaf04", "k": "claim", "v": "unverifiable", "why": "origin branches and SHAs are remote git state"}
+{"u": "dev/programme/HANDOVER.md#cc4ed685bc", "k": "claim", "v": "unverifiable", "why": "origin branches and SHAs are remote git state"}
+{"u": "dev/programme/HANDOVER.md#142508851f", "k": "claim", "cmd": "ls dev/audit/config/scopes.json tools/audit/check_scopes.py; grep -n -E 'add_argument\\(\"--(repo|round)\"|the start evaluation has not run' tools/audit/check_scopes.py", "want": "scopes\\.json.*start evaluation has not run.*--repo.*--round|start evaluation has not run.*--repo.*--round", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#03e754b325", "k": "claim", "v": "unverifiable", "why": "routing is to be recorded on GitHub issue 3394"}
+{"u": "dev/programme/HANDOVER.md#b0079a8168", "k": "claim", "v": "unverifiable", "why": "remote branches and verdicts are GitHub state"}
+{"u": "dev/programme/HANDOVER.md#49210c98db", "k": "claim", "v": "unverifiable", "why": "remote branches and verdicts are GitHub state"}
+{"u": "dev/programme/HANDOVER.md#28f4d7bc16", "k": "claim", "cmd": "find . -name 'r13_card_design_concepts*' | wc -l", "want": "^\\s*0", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#18dc3ade87", "k": "claim", "cmd": "ls custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js tests/plan_view.py tests/card.mjs tests/setup_qa_render.mjs tests/card_drift.mjs dev/audit/rounds/round6/D11/fix/codeowners_gap.py tests/class_ratchet.py; grep -n '^  typing:' .github/workflows/tests.yml; grep -n '^  tests:' .github/workflows/ci.yml", "want": "card\\.js.*codeowners_gap\\.py.*typing:.*tests:|codeowners_gap\\.py.*typing:.*tests:", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#b814dbe2fe", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/HANDOVER.md#42e34fecee", "k": "claim", "cmd": "grep -c -E 'ABSENT|never queued|queued' dev/governance/roles/fix-review.md; grep -c -i 'complement' dev/governance/roles/fixer.md", "want": "^0\\s+0\\s*$", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/programme/HANDOVER.md#c739ad4e6c", "k": "claim", "v": "unverifiable", "why": "merge and review history on GitHub"}
+{"u": "dev/programme/HANDOVER.md#9b01694d20", "k": "claim", "v": "unverifiable", "why": "merge and review history on GitHub"}
+{"u": "dev/programme/HANDOVER.md#2f0a7d9e3b", "k": "claim", "v": "unverifiable", "why": "needs reading dev/audit/rounds/, which this audit may not"}
+{"u": "dev/programme/HANDOVER.md#9ee9e8eae1", "k": "claim", "cmd": "sed -n '/^function recordRegion(/,/^}/p' tools/policy/policy_lint.mjs; grep -n -E \"const RECORD_SECTION =|recordRegion\\(read\\(DISPOSITION\" tools/policy/policy_lint.mjs; grep -rn 'Open friction' tools/policy tests/entities.py | wc -l", "want": "rowFiles|handoverText.*Delivery status.*\\n0\\s*$|handoverText.*Delivery status.*0\\s*$", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#c1c657c0d5", "k": "claim", "cmd": "grep -n 'which no gate lane has' tests/typing_ruler.py; grep -n -F 'run \"$PYTHON\" tests/typing_ruler.py' tests/run.sh; grep -n -F 'pinned_census(report, os.environ.get(PINNED_ENV))' tests/typing_ruler.py", "want": "no gate lane has.*typing_ruler\\.py.*pinned_census", "v": "true", "why": ""}
+{"u": "dev/programme/HANDOVER.md#fe31f7159a", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/HANDOVER.md#88a3f217e2", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/HANDOVER.md#0f4c12bb0b", "k": "claim", "cmd": "sed -n 241,245p .github/workflows/tests.yml; grep -n 'Python 3.13 or newer' README.md", "want": "python-version: \\[\"3\\.14\"\\].*3\\.13 or newer", "v": "false", "why": "the suite job's matrix is only [\"3.14\"] (.github/workflows/tests.yml:244); 3.13 is declared minimum (README.md:185) but not matrixed"}
+{"u": "dev/programme/HANDOVER.md#d26e5b0ba5", "k": "claim", "v": "unverifiable", "why": "error messages from GitHub and the proxy are external"}
+{"u": "dev/programme/HANDOVER.md#12c083a080", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#0656ea43ed", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#10f5f4273e", "k": "claim", "v": "unverifiable", "why": "attribution of wording and owner confirmation"}
+{"u": "dev/programme/RULINGS.md#658c32d856", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#f501aafd5a", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#83d573e0b4", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#ea1bacefee", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#f1a0800f58", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#51c751bfe7", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#2cb012dca9", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#e56e4ac182", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#d2d6b9904d", "k": "claim", "cmd": "grep -n -A3 -F 'After each compaction' dev/governance/roles/orchestrator.md", "want": "compaction.*RULINGS\\.md", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#ee15da4f7d", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#d18ff2b351", "k": "claim", "v": "unverifiable", "why": "GitHub comment on issue 3394"}
+{"u": "dev/programme/RULINGS.md#ba4459a314", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#a954f1c38c", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#04ec7f624f", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#bea6e43792", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#0b8d96d997", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#e6b1f6a315", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#38e61ce5ce", "k": "claim", "cmd": "grep -n -m4 -i 'mandate' dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md", "want": "mandate", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#539fb5f7e1", "k": "claim", "cmd": "grep -n -A1 '2026-10-23 budget raises under mandate' dev/archive/rulings-spent-2026-12.md", "want": "CLAUDE\\.md` rule 2 and.*0013", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#315f15b6ef", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#048b91170b", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#c961ebc2f4", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#df5a207b18", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#0f1fa09217", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#ff09655631", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#baf96deb59", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#29f2676644", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#5d1768e8bc", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#202896781d", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#be878d06b4", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#fb675fb296", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#dc74f3f1cd", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#b469a368f1", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#50caf2ce4d", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#c3d9b1b040", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#f7d35690e6", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#1e74c4e52c", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#c2b55ad254", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#8ab1ba0c63", "k": "claim", "cmd": "grep -n -A2 -F 'Concurrent fixes sharing a concern push only after' dev/governance/roles/orchestrator.md", "want": "Concurrent fixes.*architect note", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#0b6b34a4b3", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#ca19e85859", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#5b9e88745b", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}
+{"u": "dev/programme/RULINGS.md#a9585cfd64", "k": "claim", "v": "unverifiable", "why": "owner's words and history"}

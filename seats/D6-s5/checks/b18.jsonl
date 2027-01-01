@@ -1,0 +1,115 @@
+{"u": "docs/setup.md#8c35bc50b5", "k": "no-claim", "v": "-"}
+{"u": "docs/setup.md#0265d1fbfa", "k": "claim", "cmd": "grep -n 'Continue setup' custom_components/heatpump_optimizer/strings.json", "want": "Continue setup", "v": "true", "why": ""}
+{"u": "docs/setup.md#7246c7893f", "k": "claim", "cmd": "grep -n 'async_step_temperature' custom_components/heatpump_optimizer/config_flow.py", "want": "async_step_temperature", "v": "true", "why": ""}
+{"u": "docs/setup.md#0a95e4f4f2", "k": "claim", "cmd": "python3 -c \"import json;d=json.load(open('custom_components/heatpump_optimizer/strings.json'));print(len(d['config']['step']['temperature']['data']))\"", "want": "^7\\s*$", "v": "true", "why": ""}
+{"u": "docs/setup.md#138e94c071", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "explanatory caption; 'wider gap = more coasting' is optimizer behaviour, no single deciding line"}
+{"u": "docs/setup.md#23b33f2061", "k": "claim", "cmd": "grep -n -i 'declaration' custom_components/heatpump_optimizer/strings.json", "want": "declaration", "v": "true", "why": ""}
+{"u": "docs/setup.md#3baf66db0f", "k": "claim", "cmd": "grep -n -i 'nameplate\\|sensitivity' custom_components/heatpump_optimizer/strings.json", "want": "nameplate.*sensitivity|sensitivity.*nameplate", "v": "true", "why": ""}
+{"u": "docs/setup.md#455313345a", "k": "claim", "cmd": "grep -n 'min_above_target\\|night_above_day' custom_components/heatpump_optimizer/config_flow.py custom_components/heatpump_optimizer/strings.json", "want": "min_above_target", "v": "true", "why": ""}
+{"u": "docs/setup.md#e4b174a1c0", "k": "no-claim", "v": "-"}
+{"u": "docs/setup.md#f0a46a6114", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "finish_now menu option exists (strings.json:345); creation of entry with shipped defaults not traced"}
+{"u": "docs/setup.md#04fe60bb71", "k": "no-claim", "v": "-"}
+{"u": "docs/setup.md#e5e1759c27", "k": "claim", "cmd": "grep -n 'What the optimizer believes your system is' custom_components/heatpump_optimizer/strings.json", "want": "What the optimizer believes", "v": "true", "why": ""}
+{"u": "docs/setup.md#3e35a09065", "k": "claim", "cmd": "grep -n 'shown as empty on purpose' custom_components/heatpump_optimizer/strings.json", "want": "shown as empty on purpose", "v": "true", "why": ""}
+{"u": "docs/setup.md#d9668ec27a", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "changeability after setup is runtime behaviour of options flow, not decidable by one line"}
+{"u": "docs/setup.md#573d380759", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "page count: strings.json options.step has 43 step keys, 30 with a data block; docs/configuration.md:9 says 31; no page-count constant in code"}
+{"u": "docs/setup.md#4c97fb986b", "k": "claim", "cmd": "python3 -c \"import json;d=json.load(open('custom_components/heatpump_optimizer/strings.json'));print(sorted(d['options']['step']['menu_overview_setup']['menu_options']))\"", "want": "quick_setup.*assistant", "v": "true", "why": ""}
+{"u": "docs/setup.md#273da412ab", "k": "no-claim", "v": "-"}
+{"u": "docs/setup.md#ecedc7991f", "k": "claim", "cmd": "grep -n 'async_step_finish_setup' custom_components/heatpump_optimizer/config_flow.py", "want": "async_step_finish_setup", "v": "true", "why": ""}
+{"u": "docs/setup.md#13a21ea828", "k": "no-claim", "v": "-"}
+{"u": "docs/setup.md#b79095d9c9", "k": "claim", "cmd": "grep -n 'class .*OptionsFlow' custom_components/heatpump_optimizer/config_flow.py", "want": "OptionsFlow", "v": "true", "why": ""}
+{"u": "docs/setup.md#4b33e2174a", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "pre-fill from entry's recorded answers is runtime behaviour; no deciding line traced"}
+{"u": "docs/setup.md#91ecbb3a4a", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "'submit untouched writes nothing' and re-derive on change are runtime behaviour of the options flow"}
+{"u": "docs/setup.md#fb15c1e57f", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "async_step_reconfigure (config_flow.py:2794-2811) delegates to async_step_user; Screen 1/Screen 2 subset and save-without-wizard not traced"}
+{"u": "docs/setup.md#683fe73438", "k": "claim", "cmd": "grep -n -i 'rotate\\|rename' custom_components/heatpump_optimizer/config_flow.py custom_components/heatpump_optimizer/strings.json", "want": "rotate|rename", "v": "true", "why": ""}
+{"u": "docs/setup.md#04e9a97782", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "second-entry behaviour is runtime; entry_identity (config_flow.py:501) digests first-screen answers, duplicate handling not traced"}
+{"u": "tests/README.md#a5f4afaf44", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#8ffb3c5d11", "k": "claim", "cmd": "grep -c -i 'pytest' tests/run.sh", "want": "^0\\s*$", "v": "true", "why": ""}
+{"u": "tests/README.md#9ee7c953a4", "k": "claim", "cmd": "grep -o -E '^(numpy|scipy|voluptuous|aiohttp|pyyaml|threadpoolctl)==[^ ]*' tests/requirements-ci.txt", "want": "numpy==.*scipy==.*voluptuous==.*aiohttp==.*pyyaml==.*threadpoolctl==", "v": "true", "why": ""}
+{"u": "tests/README.md#5001e5651d", "k": "claim", "cmd": "grep -n 'SLOW:-0\\|GATE_JOBS:-' tests/run.sh", "want": "SLOW:-0.*GATE_JOBS:-|GATE_JOBS:-.*SLOW:-0", "v": "true", "why": ""}
+{"u": "tests/README.md#5d75e5a0e6", "k": "claim", "cmd": "sed -n '1,12p' tests/run.sh | grep -n -i 'lane'", "want": "lane", "v": "true", "why": ""}
+{"u": "tests/README.md#9ec1e2b183", "k": "claim", "cmd": "grep -n 'GOLDEN_MODE' .github/workflows/tests.yml", "want": "GOLDEN_MODE.*drift", "v": "true", "why": ""}
+{"u": "tests/README.md#2c72a556a9", "k": "claim", "cmd": "grep -n -E '^  gate:|name: gate$' .github/workflows/ci.yml", "want": "gate", "v": "true", "why": ""}
+{"u": "tests/README.md#9e9cff9dbd", "k": "claim", "cmd": "grep -n 'arch-instrument' tests/run.sh .github/workflows/tests.yml", "want": "arch-instrument", "v": "true", "why": ""}
+{"u": "tests/README.md#e30b9d5cd8", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#9443e747e2", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "runtime duration of full gate, not in tree"}
+{"u": "tests/README.md#3d7493cf4d", "k": "claim", "cmd": "python3 tests/closure.py select --files custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 2>/dev/null | grep -E 'SKIP +tests/(frontend|stress)\\.py'", "want": "SKIP\\s+tests/frontend\\.py.*SKIP\\s+tests/stress\\.py", "v": "true", "why": ""}
+{"u": "tests/README.md#12ec3c3502", "k": "claim", "cmd": "grep -n 'merge_group' tools/ci/prelude.py", "want": "merge_group", "v": "true", "why": ""}
+{"u": "tests/README.md#133d5488c4", "k": "claim", "cmd": "grep -n 'GATE_SCOPE_BASE' tests/run.sh", "want": "GATE_SCOPE_BASE", "v": "true", "why": ""}
+{"u": "tests/README.md#2266dd14a1", "k": "claim", "cmd": "grep -n 'GATE_SCOPE:-full' tests/run.sh", "want": "GATE_SCOPE:-full", "v": "true", "why": ""}
+{"u": "tests/README.md#5c53512301", "k": "claim", "cmd": "grep -n 'GATE_SCOPE:-full' tests/run.sh", "want": "GATE_SCOPE:-full", "v": "true", "why": ""}
+{"u": "tests/README.md#396ab14a94", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#580a4337ad", "k": "claim", "cmd": "grep -n 'needs-lease' tests/gate_lock.py", "want": "needs-lease", "v": "true", "why": ""}
+{"u": "tests/README.md#a12a043d05", "k": "claim", "cmd": "grep -n 'gate_lock' tests/run.sh", "want": "gate_lock", "v": "true", "why": ""}
+{"u": "tests/README.md#9609d43ea4", "k": "claim", "cmd": "grep -n -e '\"flock\"' -e 'hpo-gate.lock\"' tests/gate_lock.py", "want": "hpo-gate\\.lock.*\"flock\"|\"flock\".*hpo-gate\\.lock", "v": "true", "why": ""}
+{"u": "tests/README.md#53edd7de5e", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#101322ab0c", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#4524528426", "k": "claim", "cmd": "sed -n '1,60p' tests/closure.py | grep -n -i 'strace\\|node'", "want": "strace.*node|node.*strace", "v": "true", "why": ""}
+{"u": "tests/README.md#b8a4ae94da", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#a1d1936d9c", "k": "claim", "cmd": "grep -n -e '--single' -e 'merge' tests/derive_closures.sh", "want": "--single", "v": "true", "why": ""}
+{"u": "tests/README.md#0069eac473", "k": "claim", "cmd": "grep -n 'not strace -f children' tests/closure.py", "want": "not strace -f children", "v": "true", "why": ""}
+{"u": "tests/README.md#d18d837660", "k": "claim", "cmd": "grep -n -e '--partial' -e 'node-fs-trace\" and k in closures' tests/closure.py", "want": "node-fs-trace\" and k in closures", "v": "true", "why": ""}
+{"u": "tests/README.md#6140381783", "k": "claim", "cmd": "grep -n 'strace' .github/workflows/tests.yml", "want": "strace", "v": "true", "why": ""}
+{"u": "tests/README.md#283de39670", "k": "claim", "cmd": "grep -n -e 'DRIVEN_BY_OTHERS = ' -e 'def _widen' -e 'tests/card.mjs\": \\[\"tests/plan_view.py\"\\]' tests/closure.py", "want": "dst_checks\\.py\": \"features\\.py\".*tests/plan_view\\.py.*def _widen", "v": "true", "why": ""}
+{"u": "tests/README.md#b01bbbccbb", "k": "claim", "cmd": "grep -n 'not _is_frontend_asset(rel)' tests/closure.py", "want": "not _is_frontend_asset", "v": "true", "why": ""}
+{"u": "tests/README.md#b85657d88a", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#05ef56c901", "k": "claim", "cmd": "ls tests/closures_recorded | head -2", "want": ".+", "v": "true", "why": ""}
+{"u": "tests/README.md#77510e3d17", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#d7b2606885", "k": "claim", "cmd": "python3 tests/closure.py select --files RELEASE_NOTES.md 2>/dev/null | grep -E 'MODE|RUN '", "want": "MODE: SCOPED -- 1 script\\(s\\) run.*RUN\\s+tests/entities\\.py", "v": "true", "why": ""}
+{"u": "tests/README.md#15c684bd8c", "k": "claim", "cmd": "python3 tests/closure.py select --files tests/card.mjs 2>/dev/null | grep -E 'RUN |MODE'", "want": "RUN\\s+tests/card\\.mjs.*RUN\\s+tests/card_drift\\.mjs.*RUN\\s+tests/plan_view\\.py", "v": "true", "why": ""}
+{"u": "tests/README.md#18f743b553", "k": "claim", "cmd": "python3 tests/closure.py select --files custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 2>/dev/null | grep -E 'RUN |SKIP '", "want": "RUN\\s+tests/entities\\.py.*RUN\\s+tests/features\\.py.*SKIP\\s+tests/frontend\\.py.*SKIP\\s+tests/stress\\.py", "v": "true", "why": ""}
+{"u": "tests/README.md#5eea1c8163", "k": "claim", "cmd": "python3 tests/closure.py select --files custom_components/heatpump_optimizer/config_flow.py 2>/dev/null | grep -E 'RUN '", "want": "tests/entities\\.py.*tests/golden\\.py.*tests/env_drift\\.py", "v": "true", "why": ""}
+{"u": "tests/README.md#d01cc6786f", "k": "claim", "cmd": "python3 tests/closure.py select --files custom_components/heatpump_optimizer/optimizer.py 2>/dev/null | grep -E 'SKIP '", "want": "SKIP\\s+tests/frontend\\.py.*SKIP\\s+tests/open_meteo\\.py", "v": "true", "why": ""}
+{"u": "tests/README.md#366ed761bf", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#1db6509237", "k": "claim", "cmd": "python3 tests/closure.py select --files custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 2>/dev/null | grep -E 'RUN |SKIP '", "want": "RUN\\s+tests/features\\.py.*SKIP\\s+tests/frontend\\.py", "v": "true", "why": ""}
+{"u": "tests/README.md#18b65efde0", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#bf20c02242", "k": "claim", "cmd": "grep -n 'MODE: FULL' tests/closure.py", "want": "MODE: FULL", "v": "true", "why": ""}
+{"u": "tests/README.md#2059895950", "k": "claim", "cmd": "grep -n -E '^(INERT|GATE_FILES|SLOW_GATED) = ' tests/closure.py", "want": "INERT.*GATE_FILES.*SLOW_GATED", "v": "true", "why": ""}
+{"u": "tests/README.md#6cae9f7a01", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "sentence truncated in batch at 'unreadable by'; closure.py:294-296 says tests/entities.py reads README.md and RELEASE_NOTES.md (dependencies); full sentence not decidable"}
+{"u": "tests/README.md#e181384020", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#edaf804a5b", "k": "claim", "cmd": "grep -n 'MODE: FULL' tests/closure.py", "want": "MODE: FULL", "v": "true", "why": ""}
+{"u": "tests/README.md#337c932a04", "k": "claim", "cmd": "sed -n '2262,2268p' tests/closure.py", "want": "missing", "v": "true", "why": ""}
+{"u": "tests/README.md#2fcf97a941", "k": "claim", "cmd": "grep -n 'all-scripts' tests/derive_closures.sh", "want": "lane-plan --all-scripts", "v": "true", "why": ""}
+{"u": "tests/README.md#f2aac84a59", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "cheap-argument wiring for golden.py/env_drift.py and card.mjs strace/--import recording: comments only traced (closure.py:92,107,1543); no deciding line"}
+{"u": "tests/README.md#d77601929a", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#ae80d08c0c", "k": "claim", "cmd": "python3 tests/closure.py select --files custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 2>/dev/null | grep -E 'SKIP '", "want": "SKIP\\s+tests/\\S+\\s+\\(closure: \\d+ files", "v": "true", "why": ""}
+{"u": "tests/README.md#18c904d82a", "k": "claim", "cmd": "grep -n 'NOT RUN: scoped out of this gate' tests/run.sh", "want": "NOT RUN: scoped out", "v": "true", "why": ""}
+{"u": "tests/README.md#326fc41b64", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "count of past test-that-asserts-nothing incidents is history, not in tree"}
+{"u": "tests/README.md#4beb9768b9", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#aea9792536", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#48e6f2cbac", "k": "claim", "cmd": "grep -n 'light' tools/ci/prelude.py", "want": "light", "v": "true", "why": ""}
+{"u": "tests/README.md#a9d2dc1488", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#1a00034094", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "closures job exists (tests.yml:2245); failure semantics of full re-derive not traced to one deciding line"}
+{"u": "tests/README.md#40dde30545", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "'lists more is reported not failed' not traced to one deciding line in closure.py"}
+{"u": "tests/README.md#5a0460641e", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "conclusion drawn from rows 82-83 behaviour; not separately decidable"}
+{"u": "tests/README.md#7d637c0be9", "k": "claim", "cmd": "sed -n '2245,2300p' .github/workflows/tests.yml | grep -n 'cancelled()'", "want": "cancelled\\(\\)", "v": "true", "why": ""}
+{"u": "tests/README.md#42e51677d6", "k": "claim", "cmd": "grep -n -E '^  (closures|claims|mutation)-autofix:' .github/workflows/tests.yml", "want": "closures-autofix:.*claims-autofix:.*mutation-autofix:", "v": "true", "why": ""}
+{"u": "tests/README.md#2a48a91032", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#127d535039", "k": "claim", "cmd": "ls .cursor/rules/ci-autofix.mdc", "want": "\\.cursor/rules/ci-autofix\\.mdc", "v": "true", "why": ""}
+{"u": "tests/README.md#7b4ef6bd16", "k": "claim", "cmd": "grep -n 'closures-autofix:' .github/workflows/tests.yml", "want": "closures-autofix:", "v": "true", "why": ""}
+{"u": "tests/README.md#4680661ddb", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "when local regenerate is needed is policy/workflow judgement"}
+{"u": "tests/README.md#883f0fa519", "k": "claim", "cmd": "grep -n 'record-only' tests/derive_closures.sh", "want": "record-only", "v": "true", "why": ""}
+{"u": "tests/README.md#ed2281ff9f", "k": "claim", "cmd": "grep -n 'merge-base' tests/closure.py", "want": "merge-base", "v": "true", "why": ""}
+{"u": "tests/README.md#43d6e54908", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#79c369cc7c", "k": "claim", "cmd": "ls -d tests/hastub", "want": "tests/hastub", "v": "true", "why": ""}
+{"u": "tests/README.md#d9045676e5", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "'deliberately small' is design intent; not decidable by code"}
+{"u": "tests/README.md#c02e2b81ac", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#50fb182c5b", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#9879ff5c9e", "k": "claim", "cmd": "grep -n 'PYTHONPATH=' tests/run.sh", "want": "tests/hastub", "v": "true", "why": ""}
+{"u": "tests/README.md#a0aac97882", "k": "claim", "cmd": "grep -c 'DIVERGENT' tests/ha_contract.py", "want": "^[1-9]", "v": "true", "why": ""}
+{"u": "tests/README.md#03cf2ffa1e", "k": "claim", "cmd": "grep -n '536' tests/ha_contract.py", "want": "536", "v": "true", "why": ""}
+{"u": "tests/README.md#ef321bce05", "k": "claim", "cmd": "grep -n -i 'products\\|cover' tests/ha_contract.py", "want": "products", "v": "true", "why": ""}
+{"u": "tests/README.md#e5f1ee15bb", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "negative claim about what the machinery does not do; not decidable by a single line"}
+{"u": "tests/README.md#a8502e38e6", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#7ecb60c542", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#c28e917877", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#2a9efc58fe", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#d9c39dca9f", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#b851a071d8", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "history of two past findings; not in tree"}
+{"u": "tests/README.md#f27e69a179", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#68a7fe5e49", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#fce4b96dba", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#0221372cec", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#e5d7b247c9", "k": "no-claim", "v": "-"}
+{"u": "tests/README.md#c9259afa1a", "k": "claim", "cmd": "", "want": "", "v": "unverifiable", "why": "mutation-kill counts from past mutation runs; history not in tree"}
+{"u": "tests/README.md#5c378707a1", "k": "no-claim", "v": "-"}
