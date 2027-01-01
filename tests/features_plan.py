@@ -13409,6 +13409,7 @@ def _fr_solve(params, state=None, approach=False, blocked=False, fuel=False):
         def call(*args, **kwargs):
             out = real(*args, **kwargs)
             got[name], gave[name] = (args, kwargs), out
+            got.setdefault(f"every {name}", []).append(out)
             if name == "_shipped_and_received" and args[2] is None:
                 got.setdefault("_shipped_space", []).append((args[1], out[2]))
             return out
@@ -13438,17 +13439,18 @@ _fr_zoned = {"zone_groups": (_fr_zg.ZoneGroupSpec("a", "A", emitter_kind="slab",
                              _fr_zg.ZoneGroupSpec("b", "B")), "zone_loss_ratios": (1.0, 1.0)}
 _fr_walked = {}
 for _fr_name, _fr_hot in (("space", False), ("hot water", True)):
-    _, _fr_got, _fr_gave = _fr_solve({**_fr_zoned, "dhw_enabled": _fr_hot}, approach=True)
+    _fr_plan, _fr_got, _fr_gave = _fr_solve({**_fr_zoned, "dhw_enabled": _fr_hot}, approach=True)
     (_, _fr_h, *_fr_draws), _ = _fr_got["_zone_walk"]
+    # The shipped plan's own pass through ``_shipped_and_received``: what it ships, and of it what the house receives.
+    _fr_passed = [(out[2], *([] if out[1] is None else [out[1]])) for out in _fr_got["every _shipped_and_received"]
+                  if np.array_equal(out[0], _fr_plan.power_schedule)]
     _fr_walked[_fr_name] = (
-        [None if draw is None else np.asarray(draw) for draw in _fr_draws],
-        _fr_gave["_shipped_and_received"], _fr_gave["_zone_walk"][0].shape == (2, _fr_h.n_steps + 1))
+        len(_fr_draws), any(len(_fr_draws) == len(passed) and all(map(np.array_equal, _fr_draws, passed)) for passed in _fr_passed),
+        not np.array_equal(_fr_draws[0], _fr_plan.power_schedule), min(float(np.sum(draw)) for draw in _fr_draws) > 0.0,
+        _fr_gave["_zone_walk"][0].shape == (2, _fr_h.n_steps + 1))
 R.check(
-    "the zone groups' walk runs on the space draw the house receives, and with hot water on the plan's hot water as well",
-    len(_fr_walked["space"][0]) == 1 and len(_fr_walked["hot water"][0]) == 2
-    and all(shape and draws[0].sum() > 0.0 and np.array_equal(draws[0], shipped[2]) for draws, shipped, shape in _fr_walked.values())
-    and _fr_walked["hot water"][0][1].sum() > 0.0 and np.array_equal(_fr_walked["hot water"][0][1], _fr_walked["hot water"][1][1]),
-    repr({name: [draws, [getattr(x, "shape", x) for x in shipped]] for name, (draws, shipped, _) in _fr_walked.items()}))
+    "the zone groups' walk runs on the space draw the house receives, which is not the shipped one, and with hot water on the plan's hot water as well",
+    _fr_walked == {"space": (1, True, True, True, True), "hot water": (2, True, True, True, True)}, repr(_fr_walked))
 
 
 def _fr_paid(name):
