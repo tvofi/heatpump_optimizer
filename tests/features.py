@@ -20919,12 +20919,12 @@ R.check(
 from heatpump_optimizer import circulation as _circ  # noqa: E402
 _c6b = _t2_coord(vvc_pump_entity="switch.vvc")
 _c6b._thermal_params.dhw_enabled = False
-_circ.commanded(_c6b.entry)["switch.vvc"] = False  # last schedule-driven command
+_circ.commanded(_c6b.entry)["switch.vvc"] = _circ.Standing(written=0.0)  # last schedule-driven command
 _c6b.hass.states.set("switch.vvc", FakeState("off"))  # a write to a stateless entity is never sent
 _asyncio.run(_c6b._async_drive_pumps())
 R.check(
     "hot water disabled leaves the loop pump ON, never stuck off",
-    _circ.commanded(_c6b.entry).get("switch.vvc") is True
+    _circ.commanded(_c6b.entry)["switch.vvc"].written == 1.0
     and len(_c6b.hass.services.calls) == 1
     and _c6b.hass.services.calls[0][1] == "turn_on",
     "a configured pump abandoned in its last commanded state is a "
@@ -21080,7 +21080,7 @@ import inspect as _d102_inspect  # noqa: E402
 from heatpump_optimizer import coordinator as _d102_mod  # noqa: E402
 
 _D102_VERBS = {"turn_on", "turn_off", "set_value", "set_temperature"}
-_D102_DIRECT = {"async_publish_current_action", "command", "_write_supply"}  # _write_supply: the supply write `_apply_action` sends
+_D102_DIRECT = {"async_publish_current_action", "command", "command_valve", "command_frequency", "_write_supply"}  # _write_supply: the supply write `_apply_action` sends
 _D102_FUNCS = (_d102_ast.FunctionDef, _d102_ast.AsyncFunctionDef)
 
 
@@ -56937,9 +56937,9 @@ from heatpump_optimizer import circulation as _circ  # noqa: E402
 _t5_pump_fail = _t5_pumps(vvc_pump_entity="switch.vvc", fail=True)
 R.check(
     "a pump command that FAILED is not remembered as done",
-    dict(_circ.commanded(_t5_pump_fail.entry)) == {}
+    {k: bool(s.written) for k, s in _circ.commanded(_t5_pump_fail.entry).items()} == {}
     and _t5_pump_fail._t5_escaped is None,
-    f"commanded {dict(_circ.commanded(_t5_pump_fail.entry))!r}, escaped "
+    f"commanded {list(_circ.commanded(_t5_pump_fail.entry).items())!r}, escaped "
     f"{_t5_pump_fail._t5_escaped!r} -- recording before the call succeeds "
     "leaves a briefly unavailable entity in the wrong state until the next "
     "transition, which may be hours",
@@ -56951,9 +56951,9 @@ _t5_pump_plan = _t5_pumps(
 )
 R.check(
     "the space pump follows a solved plan, indexed from the plan's own clock",
-    dict(_circ.commanded(_t5_pump_plan.entry)) == {"switch.space": True}
+    {k: bool(s.written) for k, s in _circ.commanded(_t5_pump_plan.entry).items()} == {"switch.space": True}
     and _t5_pump_plan._t5_escaped is None,
-    f"{dict(_circ.commanded(_t5_pump_plan.entry))!r} from a plan heating at the "
+    f"{list(_circ.commanded(_t5_pump_plan.entry).items())!r} from a plan heating at the "
     "current step -- the index comes from the plan's first timestamp against "
     "the clock, not from position, so a stale plan cannot read as step 0",
 )
@@ -66808,14 +66808,14 @@ async def _r11ar_again_scn(off):
     between that and cycle 2, whose action asks for the same things."""
     hass, entry, c, _written = await _r11ar_plant(idle=False)
     action = {"heat_pump_on": True, "displace_value": 2.0, "valve_target": 20.0}
-    pre = (c._valve_target.commanded_c, c._freq_watchdog.commanded, dict(_r11ar_circ.commanded(entry)))
+    pre = (c._valve_target.commanded_c, c._freq_watchdog.commanded, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()})
     _r11ar_settle(hass)
     recorded = None
     if off:
         await c.async_set_mode(_R11AR_OFF, refresh=False)
         await _r11ar_cycle(c, 16)
         _r11ar_settle(hass)
-        recorded = (c._valve_target.commanded_c, c._freq_watchdog.commanded, dict(_r11ar_circ.commanded(entry)))
+        recorded = (c._valve_target.commanded_c, c._freq_watchdog.commanded, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()})
         await c.async_set_mode(_R11AR_AUTO, refresh=False)
     c._mode, c._current_action = _R11AR_AUTO, dict(action)
     c._freq_last_write = None  # no write inside the rate limit
@@ -67175,7 +67175,7 @@ async def _r11awc_release_scn(off):
         _r11ar_settle(hass)
         after = {
             "valve": c._valve_target.commanded_c, "freq": c._freq_watchdog.commanded,
-            "circ": dict(_r11ar_circ.commanded(entry)),
+            "circ": {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()},
             "arbiter": sorted(set(_r11awc_pa.state_for(c).written) - {"space_setpoint"}),
         }
         await c.async_set_mode(_R11AR_AUTO, refresh=False)
@@ -67440,10 +67440,10 @@ async def _r11ar_pump_stale_scn(pump, field, entity):
     await _r11ar_circ.command(hass, entry, config, pump, False, "r")
     _r11ar_settle(hass)
     off = hass.states.get(entity).state
-    held = dict(_r11ar_circ.commanded(entry))
+    held = {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()}
     await _r11ar_or.async_cycle(hass, entry, config, False, True)
     calls = _r11ar_settle(hass)
-    return off, held, hass.states.get(entity).state, dict(_r11ar_circ.commanded(entry)), _r11ar_n(calls, entity)
+    return off, held, hass.states.get(entity).state, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()}, _r11ar_n(calls, entity)
 
 
 _r11ar_ps = _r11ar_try(_r11ar_aio.run, _r11ar_pump_stale_scn(
@@ -67476,7 +67476,7 @@ async def _r11ar_failed_cmd_scn(fail):
     hass.services.async_call = call
     config = {"vvc_pump_entity": "switch.vvc_pump"}
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, True, "r")
-    recorded = dict(_r11ar_circ.commanded(entry))
+    recorded = {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()}
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, True, "r")
     return recorded, attempts
 
@@ -67504,7 +67504,7 @@ async def _r11ar_refused_arm_scn(busy):
     if busy:  # the key's restore is in flight: the arm is refused
         held.busy.add(_r11ar_circ.DHW)
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, False, "r")
-    return [s for _d, s, _data in hass.services.calls], dict(_r11ar_circ.commanded(entry))
+    return [s for _d, s, _data in hass.services.calls], {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()}
 
 
 def _r11ar_neutrals():

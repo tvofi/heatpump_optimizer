@@ -88,13 +88,9 @@ def _standing(entry: HeatPumpOptimizerConfigEntry) -> _Standing:
     return _STANDING.setdefault(entry, _Standing())
 
 
-def _told(entry: HeatPumpOptimizerConfigEntry) -> dict[str, Standing]:
+def commanded(entry: HeatPumpOptimizerConfigEntry) -> dict[str, Standing]:
+    """The entry's record: what each pump was last told, empty before any command."""
     return _COMMANDED.setdefault(entry, {})
-
-
-def commanded(entry: HeatPumpOptimizerConfigEntry) -> dict[str, bool]:
-    """What each pump was last told, empty before any command."""
-    return {entity_id: bool(held.written) for entity_id, held in _told(entry).items()}
 
 
 def _service(entity_id: str, on: float) -> tuple[str, str, dict[str, Any]]:
@@ -122,7 +118,7 @@ async def command(
     state, now = hass.states.get(entity_id), dt_util.utcnow().timestamp()
     if not delivers_to(state):
         return Sent.OWED
-    told = _told(entry).get(entity_id) or Standing()
+    told = commanded(entry).get(entity_id) or Standing()
     again = told.written == on and told.resend(state, _reading(hass, entity_id), 0.0, now)
     log_held(entry, f"pump_not_held:{entity_id}", told.written == on and told.misses >= 2,
              "Pump %s does not keep what it is told: told again every %d h", entity_id, NOT_HELD_RETRY_S // 3600)
@@ -137,7 +133,7 @@ async def command(
     if sent:
         _LOGGER.info("Pump %s → %s: %s", entity_id, "turn_on" if on else "turn_off", reason)
         told.note(float(on), now)
-        _told(entry)[entity_id] = told
+        commanded(entry)[entity_id] = told
     else:
         told.unsent()
     return sent
@@ -265,7 +261,7 @@ async def _before_stop(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry,
 
 def _pump_restored(entry: HeatPumpOptimizerConfigEntry, entity_id: str, _value: float) -> None:
     """The restore returned the pump to its prior state: the record of it goes."""
-    _told(entry).pop(entity_id, None)
+    commanded(entry).pop(entity_id, None)
 
 
 def _space_restored(entry: HeatPumpOptimizerConfigEntry, entity_id: str, value: float) -> None:

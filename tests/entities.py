@@ -51339,10 +51339,6 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # sets ``cooling_asked`` in the same call; it logs again only after
         # the mode has left cooling and the flag cleared.
         ("supply_hold.py", "note_cooling"): 1,
-        # R11-OWNER-COOLING-AUTORETURN: one line per return written, which
-        # ``cooling_returned`` spaces RETRY_MINUTES apart within an episode;
-        # the write primitive's failure line is that same write's.
-       ,
         # D9-s2-02: once per cause among the newest 64, in a dict the rule
         # does not read as a latch; one dropped warns again if it returns.
         ("coordinator.py", "_best_effort_cycle_step"): 1,
