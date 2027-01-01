@@ -290,8 +290,9 @@ custom_components/heatpump_optimizer/
 │                         #   the legs of a both step the arbiter serves
 ├── heat_curve.py         # The heat-curve displace's outputs: the MQTT topics
 │                         #   and a number entity, kind offset or persistent
-├── off_restore.py        # The one owner of the off and unload restore: what
-│                         #   a writer restores when the optimizer lets go
+├── off_restore.py        # The hold ledger: each entity the optimizer wrote, the
+│                         #   value before, and which exit gives it back
+├── hold_migration.py     # Reads the ledger as v12.0.0 and earlier stored it
 ├── circulation.py        # The circulation pumps' one owner: the write, its
 │                         #   record and the off restore (ADR-004)
 ├── number_restore.py     # The off restore of the compressor frequency and

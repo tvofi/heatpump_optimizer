@@ -341,7 +341,8 @@ def _holds_of(owner: Any, raw: Mapping[str, Any]) -> tuple[dict[str, Hold], list
     """The stored holds, and those on entities their slot had already left; each unusable one is logged once per ``owner``."""
     armed, left = raw.get("armed"), raw.get("left")
     now = _read(owner, armed.items() if isinstance(armed, Mapping) else ())
-    past = _read(owner, ((v.get("key"), v) for v in (left if isinstance(left, list) else ()) if isinstance(v, Mapping)))
+    past = _read(owner, ((key, v) for key, rows in (left.items() if isinstance(left, Mapping) else ())
+                         for v in (rows if isinstance(rows, list) else ())))
     return dict(now), past
 
 
@@ -359,7 +360,9 @@ def _read(owner: Any, rows: Iterable[tuple[Any, Any]]) -> list[tuple[str, Hold]]
 async def _save(held: _Held) -> None:
     data: dict[str, Any] = {"armed": {key: hold.as_row() for key, hold in held.armed.items()}}
     if held.left:
-        data["left"] = [{"key": key, **hold.as_row()} for key, hold in held.left]
+        data["left"] = {}
+        for key, hold in held.left:
+            data["left"].setdefault(key, []).append(hold.as_row())
     if held.consumers:
         data["state"] = held.consumers
     await save_held(
@@ -576,7 +579,7 @@ def _owe(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, hol
         hold.owed_since = now
     if now - hold.owed_since < OWED_FOR:
         return False
-    shown = MODES[hold.before].label if hold.before in MODES else hold.before
+    shown = MODES[hold.before].options[0] if hold.before in MODES else hold.before
     if hold.entity_id.startswith(("switch.", "input_boolean.")):
         shown = "on" if hold.before else "off"
     issues.set_issue(hass, _owed_issue(entry, hold.entity_id), True, persistent=True, translation_key=ISSUE_OWED,
