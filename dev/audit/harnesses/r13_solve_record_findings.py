@@ -94,7 +94,7 @@ def escaped(om, tm):
                         power_caps=None, power_caps_extra=None, off_steps=None)
 
     def status(objective):
-        out = opt._solve_space(np.zeros(n), None, h, 3.0, np.zeros(n), np.zeros(n), objective, lambda rows, *_a: np.sum(rows, axis=1))
+        out = opt._solve_space(np.zeros(n), None, h, 3.0, np.zeros(n), np.zeros(n), objective, lambda rows, *_a, **_k: np.sum(rows, axis=1))
         return out[1] if isinstance(out, tuple) else out.status
 
     def broken(*_a, **_k):
@@ -103,7 +103,7 @@ def escaped(om, tm):
         out = int(not status(broken).startswith("failed ("))
     except ArithmeticError:
         out = 1
-    return out, status(lambda x, *_a: float(np.sum(x)))
+    return out, status(lambda x, *_a, **_k: float(np.sum(x)))
 
 
 def end_diff(om, tm, runs):
