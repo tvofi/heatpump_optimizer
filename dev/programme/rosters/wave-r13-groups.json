@@ -707,13 +707,14 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": null,
     "commit": "9021428bab5d98cdc69aac084878e8102e92ffd7",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: part 2 on handoff-wip/r12-solver-starts: review, then batch E",
     "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs. Part 2 (coordinator, 02:30Z): handoff-wip/r12-solver-starts 94f917da on batch D 86a1a305, fixer aa6518b50e56b0732; lands in batch E, never holds batch D. The old ref handoff-wip/r12-seam-solver-objective 707b8abf is dead, replaced by #4871. The #4871 work (1d8f7cf7) is contained in batch D 9a52198a. Verdict audit 25 December, batch D body source: 1d8f7cf7 probe/pre-4871-1d8f7cf7-local. D\u2019s own repairs have no verdict at any head (0b8e18b7, c7d6c790, ff48499e, 58c359c2, 0c925c60, 860cf865, 8f0d61bf, 9fd52f9c, a8136212, 4a44a6f3); ordered to a1aa9b687ce30f357: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1. | set-bugs 13 row(s) | round 13 plan (plan/r13): absorbed into R13-SEAM-OBJECTIVE",
-    "pr": 4871
+    "pr": 4871,
+    "absorbed_into": "R13-SEAM-OBJECTIVE"
    },
    "gates_finders": false,
    "bugs": {
@@ -2337,12 +2338,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": "handoff/r12-fix-nzone-cycle-surface-p2",
     "commit": "e404079adf98ea003934175514dabc22ca56fb77",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: part 2 fixer when acc0 names the join of nzone-solver with batch C; parts 1 and 3 wait for their edges",
-    "note": "Cycle surface part 1 has a merge verdict at 5f298b3f and is contained in batch D 9a52198a (not batch E as noted before). part 1 no longer waits for M2 P3: whichever lands second moves the one call (deviation from design 75477dff, by=orch 2026-12-24) Verdict audit 25 December, batch E body source: 5f298b3f pre-nzone-cycle-surface-p1 (already in D): merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1. 2026-12-25 Batch: D2. | round 13 plan (plan/r13): absorbed into R13-NZONE-PUBLISH"
+    "note": "Cycle surface part 1 has a merge verdict at 5f298b3f and is contained in batch D 9a52198a (not batch E as noted before). part 1 no longer waits for M2 P3: whichever lands second moves the one call (deviation from design 75477dff, by=orch 2026-12-24) Verdict audit 25 December, batch E body source: 5f298b3f pre-nzone-cycle-surface-p1 (already in D): merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1. 2026-12-25 Batch: D2. | round 13 plan (plan/r13): absorbed into R13-NZONE-PUBLISH",
+    "absorbed_into": "R13-NZONE-PUBLISH"
    }
   },
   {
@@ -2412,13 +2414,14 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": "handoff/r12-fix-nzone-config-flow-r3",
     "commit": "0cb9e028e76db4a6cfcfb5dac5683c8b6638d6a6",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: fixer queued as q12 job fix-nzone-config-flow on a trial merge of ea9f52cb with 18316ac1; lands after batch D",
     "note": "Fix review blocked at f756df06 (stale-layout, ncf-1 to ncf-3; verdict cbbd6936); second fixer round queued on batch D 8846b940. revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room) Reviewed, merge (985e967933): lands whole and only after D2; mutation sites pinned before opening. | round 13 plan (plan/r13): absorbed into R13-SETTINGS-TABLE",
-    "pr": 5017
+    "pr": 5017,
+    "absorbed_into": "R13-SETTINGS-TABLE"
    }
   },
   {
@@ -2482,12 +2485,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": "handoff/r12-nzone-card-docs",
     "commit": "1ecef44c72adc6a26f05a4d4fb728a3547b39627",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when its after edges have merged (revision 7)",
-    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room) Merge verdict at c530e75d38cab4a3b7cd340d8b4005b6c9069296 (probe/pre-nzone-card-docs-c530e75d-local). Coordinator, 25 December: with M5 parts 2 to 4 it is its own second card batch, stacked on batch D\u2019s final head and opened right behind D, not waiting for E; R12-OWNER-CARD-MODULES follows on it. Only a part that reads something batch E alone brings goes with E. | round 13 plan (plan/r13): absorbed into R13-CARD-HOUSE-ZONES"
+    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room) Merge verdict at c530e75d38cab4a3b7cd340d8b4005b6c9069296 (probe/pre-nzone-card-docs-c530e75d-local). Coordinator, 25 December: with M5 parts 2 to 4 it is its own second card batch, stacked on batch D\u2019s final head and opened right behind D, not waiting for E; R12-OWNER-CARD-MODULES follows on it. Only a part that reads something batch E alone brings goes with E. | round 13 plan (plan/r13): absorbed into R13-CARD-HOUSE-ZONES",
+    "absorbed_into": "R13-CARD-HOUSE-ZONES"
    }
   },
   {
@@ -2540,13 +2544,14 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": null,
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md; merge after #4889",
     "pr": 4924,
-    "note": "plan source: plan/r12 plan move 2026-12-23, late finding Fix review 2026-12-25: merge at 98cee42b4de2 (probe/pre-gov-merge-classes-98cee42b-local 8afa7a84), handoff/gov-merge-classes-r2; no batch named yet. Coordinator 2026-12-25: joins the tools batch. | round 13 plan (plan/r13): absorbed into R12-CLASS-CLOSE-GOV"
+    "note": "plan source: plan/r12 plan move 2026-12-23, late finding Fix review 2026-12-25: merge at 98cee42b4de2 (probe/pre-gov-merge-classes-98cee42b-local 8afa7a84), handoff/gov-merge-classes-r2; no batch named yet. Coordinator 2026-12-25: joins the tools batch. | round 13 plan (plan/r13): absorbed into R12-CLASS-CLOSE-GOV",
+    "absorbed_into": "R12-CLASS-CLOSE-GOV"
    },
    "gates_finders": false,
    "prework": {}
@@ -2611,13 +2616,14 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": null,
     "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when every group in `after` has merged",
     "pr": null,
-    "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-SEAM-actuation-lifecycle, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-NZONE-CONFIG-FLOW, R12-SEAM-learners-admission-F, R12-SEAM-services-repairs-F, R12-TEXT-act-wrong-first): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | round 13 plan (plan/r13): absorbed into R13-TEXT-VERIFY"
+    "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-SEAM-actuation-lifecycle, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-NZONE-CONFIG-FLOW, R12-SEAM-learners-admission-F, R12-SEAM-services-repairs-F, R12-TEXT-act-wrong-first): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | round 13 plan (plan/r13): absorbed into R13-TEXT-VERIFY",
+    "absorbed_into": "R13-TEXT-VERIFY"
    },
    "gates_finders": false,
    "prework": {}
@@ -2697,13 +2703,14 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": null,
     "commit": "555db4e38bb400f5d30012912511ef78b0aa6c05",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when every group in `after` has merged",
     "pr": null,
-    "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-PHYSICS, R12-NZONE-SOLVER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-money-scenario-hybrid-F, R12-SEAM-plant-shape-F, R12-SEAM-actuation-release-F, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness-F, R12-SEAM-services-repairs-F, R12-SEAM-modes-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | round 13 plan (plan/r13): absorbed into R13-TEXT-VERIFY"
+    "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-PHYSICS, R12-NZONE-SOLVER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-money-scenario-hybrid-F, R12-SEAM-plant-shape-F, R12-SEAM-actuation-release-F, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness-F, R12-SEAM-services-repairs-F, R12-SEAM-modes-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | round 13 plan (plan/r13): absorbed into R13-TEXT-VERIFY",
+    "absorbed_into": "R13-TEXT-VERIFY"
    },
    "gates_finders": false,
    "prework": {}
@@ -2973,13 +2980,14 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": null,
     "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md",
     "pr": null,
-    "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CARD-DOCS, R12-SEAM-card-visual-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | move-finding #4527 from R12-TEXT-product-strings (issues) | set-bugs 1 row(s) | round 13 plan (plan/r13): absorbed into R12-TEXT-comments-production"
+    "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CARD-DOCS, R12-SEAM-card-visual-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | move-finding #4527 from R12-TEXT-product-strings (issues) | set-bugs 1 row(s) | round 13 plan (plan/r13): absorbed into R12-TEXT-comments-production",
+    "absorbed_into": "R12-TEXT-comments-production"
    },
    "gates_finders": false,
    "prework": {},
@@ -3045,13 +3053,14 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "absorbed",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md",
     "pr": null,
-    "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings | move-finding #4540 from R12-TEXT-dev-docs (issues) | round 13 plan (plan/r13): absorbed into R12-TEXT-comments-tests"
+    "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings | move-finding #4540 from R12-TEXT-dev-docs (issues) | round 13 plan (plan/r13): absorbed into R12-TEXT-comments-tests",
+    "absorbed_into": "R12-TEXT-comments-tests"
    },
    "gates_finders": false,
    "prework": {}
@@ -3122,13 +3131,14 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "absorbed",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when every group in `after` has merged",
     "pr": null,
-    "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-card-visual-F, R12-SEAM-learners-admission-F, R12-SEAM-actuation-release-F, R12-TEXT-act-wrong-first): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | round 13 plan (plan/r13): absorbed into R13-TEXT-VERIFY"
+    "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-card-visual-F, R12-SEAM-learners-admission-F, R12-SEAM-actuation-release-F, R12-TEXT-act-wrong-first): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | round 13 plan (plan/r13): absorbed into R13-TEXT-VERIFY",
+    "absorbed_into": "R13-TEXT-VERIFY"
    },
    "gates_finders": false,
    "prework": {}
@@ -3181,13 +3191,14 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": null,
     "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when every group in `after` has merged",
     "pr": null,
-    "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CARD-DOCS, R12-SEAM-card-visual-F, R12-TEXT-card): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | round 13 plan (plan/r13): absorbed into R13-TEXT-VERIFY"
+    "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CARD-DOCS, R12-SEAM-card-visual-F, R12-TEXT-card): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | round 13 plan (plan/r13): absorbed into R13-TEXT-VERIFY",
+    "absorbed_into": "R13-TEXT-VERIFY"
    },
    "gates_finders": false,
    "prework": {}
@@ -3262,13 +3273,14 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "absorbed",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when every group in `after` has merged",
     "pr": null,
-    "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-TEXT-docs-setup, R12-TEXT-tests-readme): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | move-finding #4538 from R12-TEXT-dev-docs (issues) | move-finding #4539 from R12-TEXT-dev-docs (issues) | move-finding #4541 from R12-TEXT-dev-docs (issues) | move-finding #4543 from R12-TEXT-dev-docs (issues) | move-finding #4607 from R12-TEXT-dev-docs (issues) | round 13 plan (plan/r13): absorbed into R13-TEXT-VERIFY"
+    "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-TEXT-docs-setup, R12-TEXT-tests-readme): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | move-finding #4538 from R12-TEXT-dev-docs (issues) | move-finding #4539 from R12-TEXT-dev-docs (issues) | move-finding #4541 from R12-TEXT-dev-docs (issues) | move-finding #4543 from R12-TEXT-dev-docs (issues) | move-finding #4607 from R12-TEXT-dev-docs (issues) | round 13 plan (plan/r13): absorbed into R13-TEXT-VERIFY",
+    "absorbed_into": "R13-TEXT-VERIFY"
    },
    "gates_finders": false,
    "prework": {}
@@ -3335,13 +3347,14 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": "handoff/r12-fix-solver-tank-credit-r2",
     "commit": "3e0d92eee2d3e2d8665155770758ea32dad70f1a",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). The acceptance against v11.2.0 is met on the matching house at 6d1eb7ec38 (probe/pre-t-field-house-final e45d06a310). Left: nothing but the hot-water miss of at most 0.06 K.h over four days at 7 C.",
     "pr": null,
-    "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs. Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 39aa1f39, 7bb1af11, 2206bc36, c3c7aabb, dc48c76c, 4766e484 (probe/pre-solver-*): merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1. | round 13 plan (plan/r13): absorbed into R13-SEAM-OBJECTIVE"
+    "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs. Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 39aa1f39, 7bb1af11, 2206bc36, c3c7aabb, dc48c76c, 4766e484 (probe/pre-solver-*): merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1. | round 13 plan (plan/r13): absorbed into R13-SEAM-OBJECTIVE",
+    "absorbed_into": "R13-SEAM-OBJECTIVE"
    },
    "gates_finders": false,
    "prework": {}
@@ -3367,12 +3380,13 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": "handoff/r12-owner-disinfection-cycle",
     "note": "Sixth review: Fix review: blocked 2c4d51f60e0283d16a77a14e8c31b80d39da5e40 product-tradeoff-regression: a pump that tops out between 59.0 and 59.5 C is held again and again with no notice that it stopped, and the rooms get colder than on D2 alone at a higher bill. Repair queued as fix-r12-owner-disinfection-cycle-r7 with the coordinator rulings. | round 13 plan (plan/r13): absorbed into R13-SEAM-STEP-PASS",
     "commit": "369dd17db793c0fd31fdb35d69599273eddd303d",
     "pr": 4970,
-    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50."
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50.",
+    "absorbed_into": "R13-SEAM-STEP-PASS"
    },
    "carry": [
     "NOTE 2: a combi store whose slab hangs directly on it (2026-12-25, 05:25Z) Measured in an independent plant, planned again every half hour for 32 hours: in a combi store where the valve feeds the upper floor and the slab is fed directly from the store, two zones and limit 50, a due disinfection cycle never completes. The store tops out at 50.9 to 52.3 \u00b0C, on main and on batch D alike. With the pump's full 6 kW on hot water for six hours the store stood at 45.6 \u00b0C: the slab takes the heat faster than the pump can add it. Decided by the orchestrator in the owner's place, 2026-12-25: 1. Such a cycle is never credited, and never counted as done because it was planned. 2. The program says so where the reader looks for the cycle: 60 \u00b0C is out of reach in this piping, and why. The text names what helps: the pump's own disinfection programme, or closing the floor circuit by hand while it runs. 3. The program does not claim to hold the slab back: it has no actuator for that circuit in this piping. 4. How often a cycle that the plan's own walk cannot complete is tried again is yours to propose, with the heat each try costs (32 hours: 171 kWh against main's 145 in one house, part of it the tap minimum). Never a try every half hour. 5. Rows: the three houses above, plus one where the same piping does reach 60 \u00b0C, so that the message has a null control. Take it as a second part if it would delay the first. [moved: R13-HOT-WATER-STEP]",
@@ -3414,11 +3428,12 @@
    ],
    "brief": "Owner group (tvofi, 25 December), production, above the cap, design first. Seam: physical model, combi store. Decision: whether a combi store is modelled as two zones, and which combi code is deleted by it. Design at design/r12-owner-combi-layered; design review on opus; the build is a round-12 group after R12-SEAM-solver-tank-credit, which ships first for the mixed node and gets no further combi rules; the small direct-draw group carry and h8 move here. Data and candidate: the designer job design-r12-owner-combi-layered. Solutions simple and general, no rule for one row.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "note": "design job queued on opus 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): owner group 25 December: combi store as two zones, design first | set-files files ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/valve_store.py', 'custom_components/heatpump_optimizer/zone_physics.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/coordinator.py']; hot_files [] -> ['optimizer.py', 'thermal_model.py', 'valve_store.py', 'coordinator.py'] (cite origin/plan/r12-simplify@0a305e1fa3) | round 13 plan (plan/r13): absorbed into R13-HOT-WATER-STEP",
     "branch": "handoff/r12-brc-engine-fixes",
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). The acceptance against v11.2.0 is met on the matching house at 6d1eb7ec38 (probe/pre-t-field-house-final e45d06a310). Left: carries 1 to 5 and 7, and the weaknesses of 5033.",
-    "commit": "3e0d92eee2d3e2d8665155770758ea32dad70f1a"
+    "commit": "3e0d92eee2d3e2d8665155770758ea32dad70f1a",
+    "absorbed_into": "R13-HOT-WATER-STEP"
    },
    "carry": [
     "FROM tvofi, 25 December, verbatim: \"It is key that bankaifans install remains at least as good as today, since it is the one known live installation. Under the generality rule it should also work for any combination of a common combi tank setup and other piping and heat pumps.\" So: 1. Acceptance: that setup (coil store, single_tank_valve, smart_write, one probe high up, on_off pump with a high running floor) is not worse than v11.2.0 on a layered plant that matches its CSV. Reviewer 2 (agent ad0b3d92c76b) builds that plant and harness; you use it instead of one of your own. 2. The matrix covers coil, tank-in-tank and fresh-water station, with and without wood or solar heat, floor heating, radiators, one and several circuits, valve or none, one or two probes, modulating and on/off pumps, and a pump without a diverter that charges the whole tank. 3. Existing installs move over without a new question; what cannot be known from one probe is learned, or asked once with a safe default. 4. History: one mixed node since the option was first built (1743a1392fb, 2026-11-08); it is a known limit, no regression. [moved: R13-COMBI-QUICK-SETUP]",
@@ -3480,10 +3495,11 @@
    "source": "user",
    "brief": "Owner group (tvofi, 25 December), verbatim: \"Any other policy or machinery documents that have gone stale or orphaned and is not stateless?\" and \"Also look for dead documents that should be cleaned up\". First step: audit-r12-stateless-docs, read-only, on opus (Model: opus because it separates a standing rule from a spent one); its table on audit/r12-stateless-docs covers every tracked document, and tvofi sees the list before any cut. Then apply it: cut spent and dead text, move what stands into its one living home, make standing rules stateless (no round number, date, version, issue number or one-time order as a condition), keep files tests or closure read, evidence a bug class or open issue cites, user pages and licence files unless each has its own line of proof. Name the last commit that holds each deleted file. Policy text is read by tvofi before merge. Control: the same brief_lint check as R12-OWNER-ROUND-PLAYBOOK refuses a round, version, date or issue number in the policy text it covers, shown red before and green after. Its time counts in the closing date; it lands before R12-CLOSEOUT-CLEANUP. Correction (tvofi, 25 December, verbatim): \"Archives of past work history should not be classified as dead\". The record of past work is kept and never listed as dead (audit round reports, root-cause records, decision records, delivery rows, finished rosters and state folders, triage, register, dev/archive); for such a file the only questions are whether it poses as current (then marked or moved as archive, text unchanged) and whether a living document still sends readers to it as in force. Dead means only neither history nor in use.\n\nPart 1, may start before the survey: tvofi, verbatim: \"Yes, remove the Cursor copy of the rules\". Job fix-r12-stateless-docs-p1-cursor on sonnet, base the tools batch\u2019s next head; it lands after the tools batch together with R12-LEDGERED-SURVIVORS part 2. Delete .cursor/rules and whatever under .cursor serves only Cursor; rules_sync.mjs writes and checks only .claude/rules; CI steps, closure.py lists, layout, policy budgets (recorded down), policy_lint and every sentence naming .cursor/rules or a rule as .mdc follow; instruments that exist only for Cursor sessions are named for the survey, not deleted.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "note": "added 2026-12-25; overlap admitted (R12-TEXT-tests-readme, R12-TEXT-verify-dev): owner group 25 December: stale and dead documents | set-size L -> S | round 13 plan (plan/r13): absorbed into R12-TEXT-dev-docs",
     "commit": "a3524eab85c2df956307d90e275df9ecd1d0ac08",
-    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: carries 0 (policy homes), 3 (round numbers in policy pages) and the 5031 carry."
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: carries 0 (policy homes), 3 (round numbers in policy pages) and the 5031 carry.",
+    "absorbed_into": "R12-TEXT-dev-docs"
    },
    "carry": [
     "Rulings on the survey audit/r12-stateless-docs 23fe5d9eac (2026-12-25, coordinator):\n- Move, not mark: superseded pages go to dev/archive with text unchanged; every reader and test that names a moved path is edited in the same change.\n- Before any move, each still-owed item in the handover and the carry files gets its owner on the roster.\n- Three rules with no home (no git stash, no killing by name pattern, commit author set in the environment) get one home in policy.\n- The six permanent rulings of R3 are promoted; none is cut before its new home has landed.\n- Nothing is deleted: the R7 list waits for the owner's word. Q1 (Antigravity) stands until answered.\n- Parts: moves and labels (sonnet) after the text groups, in plan order; the handover rewrite last. [moved: R13-INTAKE-R12-RESIDUE]",
@@ -3523,12 +3539,13 @@
    ],
    "brief": "Owner group, tvofi 25 December, design first (opus), all this round. Part 1: a weekly set-up check of the sensors' history inside the house that says what does not fit, and a page of outcomes, both without a model. Part 2: the model turns the user's words into set-up answers, explains findings, and suggests figures from sensor data only where truly helpful. Part 3: trying values for price against comfort, only if the ten-house test and the time on a small computer hold. Shares files with R12-CLASS-CLOSE-PRODUCT's assistant faults, R12-NZONE-CONFIG-FLOW and R12-MOVE-M4; goes before the text groups.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it. | set-files files ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/da.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/fi.json', 'custom_components/heatpump_optimizer/translations/nb.json', 'custom_components/heatpump_optimizer/translations/sv.json']; hot_files [] -> ['assistant.py', 'assistant_flow.py', 'config_flow.py', 'strings.json'] (cite origin/plan/r12-simplify@0a305e1fa3) | round 13 plan (plan/r13): absorbed into R13-HELP-PAGE",
     "branch": "handoff-wip/r12-fix-r12-owner-assistant-guide-1a-comms",
     "pr": 5017,
     "commit": "0cb9e028e76db4a6cfcfb5dac5683c8b6638d6a6",
-    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50."
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50.",
+    "absorbed_into": "R13-HELP-PAGE"
    },
    "carry": [
     "tvofi, 25 December, verbatim, on the button that asks the model for tuning proposals: \"Yes, remove the button once the setup check replaces it\". In R12-OWNER-ASSISTANT-GUIDE: part 1 (set-up check and page of outcomes) and the removal of the button with everything that serves only it (prompt building, parse of the reply, service field, texts in six languages, docs, tests) land in ONE release, never the removal first; the design lists what goes and what the free-text part still uses; archscore before and after. A release line tells users what replaces it. Part 0 is only the 200-character fault, and only if the free text survives. [moved: R13-ASSISTANT-REMOVAL]",
@@ -3593,13 +3610,14 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": "handoff-wip/r12-fix-r12-simplify-p08-comms",
     "commit": "801d6d7a502195ea644e908e4c77a97bcd9d7e4d",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: the walk to the shortfall and the second continuation, see the carry.",
     "pr": null,
-    "note": "plan r12 revision 17; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges. | round 13 plan (plan/r13): absorbed into R13-SEAM-SOLVE-RECORD"
+    "note": "plan r12 revision 17; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges. | round 13 plan (plan/r13): absorbed into R13-SEAM-SOLVE-RECORD",
+    "absorbed_into": "R13-SEAM-SOLVE-RECORD"
    },
    "carry": [
     "Read at e8abc421c1 (pull request 5033): walk_to_shortfall and WALK_STEPS are still in custom_components/heatpump_optimizer/dhw_charges.py (lines 437, 45; caller dhw_planner.py:1983), and _with_group_continuation is still in optimizer.py:1592 (callers 271, 5357). _start_anchor, _thermostat_demand_single and CAP_REPAIR_WORK are gone. The brief names all of them as removed; finish or record why each stays. [moved: R13-HOT-WATER-STEP]"
@@ -3659,13 +3677,14 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": null,
     "commit": "0cb9e028e76db4a6cfcfb5dac5683c8b6638d6a6",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md",
     "pr": 5017,
-    "note": "plan r12 revision 17; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-SIMPLIFY-P08): Plan revision 21 (0a305e1fa3): row added with its edges. | round 13 plan (plan/r13): absorbed into R13-ONE-ENGINE-END"
+    "note": "plan r12 revision 17; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-SIMPLIFY-P08): Plan revision 21 (0a305e1fa3): row added with its edges. | round 13 plan (plan/r13): absorbed into R13-ONE-ENGINE-END",
+    "absorbed_into": "R13-ONE-ENGINE-END"
    },
    "carry": [
     "Fix review: merge 6dab17757ca6c7319dd732a2d0f36baa07d5731e (probe/pre-simplify-p11-1d69846f-local 5d613011; pending-ci: gate; base D2 candidate ca2af75a). Owed before landing: delta review and rerun on D2's named head after its own merge of main (tests/entities.py _fold_flow_lift row keeps main's two tokens); survivor keys _wood_share_vec renamed wood_share; architecture score diff on a box above 16 GB (not measured by seat or reviewer). [implemented: 0cb9e028e7]"
@@ -3712,13 +3731,14 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": null,
     "commit": "ba7b69f92ef524468937d3bd5febb9bc5264544f",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: the stress carry and the damaged-files proof of the brief.",
     "pr": 4951,
-    "note": "started on the owner's order of 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges. | round 13 plan (plan/r13): absorbed into R13-SEAM-LIFECYCLE"
+    "note": "started on the owner's order of 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges. | round 13 plan (plan/r13): absorbed into R13-SEAM-LIFECYCLE",
+    "absorbed_into": "R13-SEAM-LIFECYCLE"
    },
    "carry": [
     "From M7's review (note 5): tests/stress.py is red at base bee65f63 and at head alike, the same check and two rows: winter/tariff+cycle 252.5x base, 248.4x head (budget 207.3x); winter/tariff+pv+cycle 256.4x base, 253.0x head (budget 212.0x). [implemented: d04c3bef18]"
@@ -3769,13 +3789,14 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": null,
     "commit": "369dd17db793c0fd31fdb35d69599273eddd303d",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md",
     "pr": 4970,
-    "note": "plan r12 revision 17; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-SIMPLIFY-P08, R12-SIMPLIFY-P11): Plan revision 21 (0a305e1fa3): row added with its edges. | round 13 plan (plan/r13): absorbed into R13-SEAM-SOLVE-RECORD"
+    "note": "plan r12 revision 17; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-SIMPLIFY-P08, R12-SIMPLIFY-P11): Plan revision 21 (0a305e1fa3): row added with its edges. | round 13 plan (plan/r13): absorbed into R13-SEAM-SOLVE-RECORD",
+    "absorbed_into": "R13-SEAM-SOLVE-RECORD"
    },
    "carry": [
     "Audit (partial, Plan v47 Q1 2026-12-30): evidence: still on main: optimizer.py:1656,1786,1789 (_Descents); lockstep.py:261,280; dhw_charges.py:343,392 (_cop_column); missing: low: these removals of head 5419a3f212a were lost in the batch I-2 merge (1402e9aa2a); PR #4970 on the row carried only P09-SHORTFALL [moved: R13-HOT-WATER-STEP]"
@@ -3825,13 +3846,14 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": "handoff/r12-simplify-p17",
     "commit": "ba7b69f92ef524468937d3bd5febb9bc5264544f",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md",
     "pr": 4951,
-    "note": "The look approved by tvofi on 26 December, as the orchestrator reports; batch H, a335cdecbc99aa2ad; fix review merge at b65df290b4f9b0edc578e0fef64e931bbc745061; merges after P16. | round 13 plan (plan/r13): absorbed into R13-CARD-DRAWINGS"
+    "note": "The look approved by tvofi on 26 December, as the orchestrator reports; batch H, a335cdecbc99aa2ad; fix review merge at b65df290b4f9b0edc578e0fef64e931bbc745061; merges after P16. | round 13 plan (plan/r13): absorbed into R13-CARD-DRAWINGS",
+    "absorbed_into": "R13-CARD-DRAWINGS"
    },
    "carry": [
     "Coordinator 25 December: this row takes the FLOW condition of the special-case judge (audit/r12-special-cases-judge): a plan from groups the setup flow stored. [moved: R13-NZONE-FULL-MODEL]",
@@ -3885,13 +3907,14 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": null,
     "commit": "9021428bab5d",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md",
     "pr": null,
-    "note": "plan r12 revision 18; overlap admitted (R12-SIMPLIFY-P08, R12-SIMPLIFY-P11): Plan revision 21 (0a305e1fa3): row added with its edges. | round 13 plan (plan/r13): absorbed into R13-SEAM-SPEED"
+    "note": "plan r12 revision 18; overlap admitted (R12-SIMPLIFY-P08, R12-SIMPLIFY-P11): Plan revision 21 (0a305e1fa3): row added with its edges. | round 13 plan (plan/r13): absorbed into R13-SEAM-SPEED",
+    "absorbed_into": "R13-SEAM-SPEED"
    },
    "carry": [
     "Design review 5de7b8d89d, item order-with-part-2: starts on part 2's head; limits 30 s for every house a user can set up and median at most 1.1 times main's. [moved: R13-NZONE-FULL-MODEL]",
@@ -3954,13 +3977,14 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": "handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms",
     "commit": "0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: carry 3 (the matrix; its worse Flow rows wait for the owner), 7, 9, 10.",
     "pr": 4972,
-    "note": "plan r12 revision 18; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P03, R12-OWNER-COMBI-LAYERED-P0, R12-SIMPLIFY-P04, R12-SIMPLIFY-P06): Plan revision 21 (0a305e1fa3): row added with its edges. | set-bugs 2 row(s) | round 13 plan (plan/r13): absorbed into R13-SEAM-POWER-LOOP"
+    "note": "plan r12 revision 18; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P03, R12-OWNER-COMBI-LAYERED-P0, R12-SIMPLIFY-P04, R12-SIMPLIFY-P06): Plan revision 21 (0a305e1fa3): row added with its edges. | set-bugs 2 row(s) | round 13 plan (plan/r13): absorbed into R13-SEAM-POWER-LOOP",
+    "absorbed_into": "R13-SEAM-POWER-LOOP"
    },
    "carry": [
     "Routed from R12-SEAM-actuation-feedback (merged in #4935): Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. TEST OWED:  freq_control.py:FrequencyMap.observe GUARD_OFF 5122248d -- the first five folds of a bucket are a plain mean. freq_control.py:FrequencyMap.observe CMP_BOUND 5122248d -- the fold at exactly FREQ_MIN_SAMPLES samples is the first EWMA fold. One check on the bucket value after 5 and after 6 unequal ratios pins both. [implemented: 5b48fd6a6b]",
@@ -4086,13 +4110,14 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "absorbed",
     "branch": "handoff/r12-brc-engine-fixes",
     "commit": "3e0d92eee2d3e2d8665155770758ea32dad70f1a",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: carry 2 (SplitZone.air_c, house_slab_c) and the carries of pull requests 5031 and 5033.",
     "pr": null,
-    "note": "plan r12 revision 18; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P11, R12-OWNER-EMITTER-P2, R12-SIMPLIFY-P04, R12-SIMPLIFY-P17, R12-ONE-ENGINE-CPU, R12-SEAM-actuation-feedback-P2, R12-OWNER-EMITTER-P3): Plan revision 21 (0a305e1fa3): row added with its edges. | set-size XL -> L | round 13 plan (plan/r13): absorbed into R13-ONE-ENGINE-END"
+    "note": "plan r12 revision 18; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P11, R12-OWNER-EMITTER-P2, R12-SIMPLIFY-P04, R12-SIMPLIFY-P17, R12-ONE-ENGINE-CPU, R12-SEAM-actuation-feedback-P2, R12-OWNER-EMITTER-P3): Plan revision 21 (0a305e1fa3): row added with its edges. | set-size XL -> L | round 13 plan (plan/r13): absorbed into R13-ONE-ENGINE-END",
+    "absorbed_into": "R13-ONE-ENGINE-END"
    },
    "carry": [
     "Design review 5de7b8d89d, item part1-coordinator-rows: stored_splits, read_groups and reanchored (D1-133, 415, 425, 426) are built here, not in part 1. [implemented: 2a49ac99d8]",
@@ -4459,13 +4484,14 @@
     "The service double returns None where Home Assistant raises HomeAssistantError: return_response=True with no available target (coordinator.py calls weather.get_forecasts that way). From the fix review of fc0f6f26418091b4876c8c7273fa6a7b887d2cc1 (probe/pre-t-review-r13-p3-survivor-tests, notes 1 to 4). [moved: R13-CHECKS-SAY-RED]"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "absorbed",
     "branch": "",
     "commit": null,
     "last_step": "",
     "next_step": "",
     "note": "seeded at the round 13 switch | move-finding #4451 from R12-SEAM-solver-objective (issues) | move-finding #4658 from R12-SEAM-solver-objective (issues) | move-finding #4770 from R12-SEAM-solver-objective (issues) | move-finding #4423 from R12-TEXT-product-strings (issues) | move-finding #4531 from R12-TEXT-product-strings (issues) | move-finding #4544 from R12-TEXT-product-strings (issues) | move-finding #4545 from R12-TEXT-product-strings (issues) | move-finding #4387 from R12-TEXT-comments-production (issues) | move-finding #4388 from R12-TEXT-comments-production (issues) | move-finding #4389 from R12-TEXT-comments-production (issues) | move-finding #3313 from R12-CLASS-CLOSE-GOV (issues) | move-finding #3369 from R12-CLASS-CLOSE-GOV (issues) | move-finding #3656 from R12-CLASS-CLOSE-GOV (issues) | move-finding #3758 from R12-CLASS-CLOSE-GOV (issues) | move-finding #3961 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4560 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4623 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4625 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4633 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4639 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4677 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4730 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4731 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4733 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4734 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4735 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4737 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4738 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4739 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4753 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4759 from R12-CLASS-CLOSE-GOV (issues) | move-finding #3800 from R12-LEDGERED-SURVIVORS (issues) | move-finding #4527 from R12-TEXT-card (issues) | round 13 plan (plan/r13): absorbed into R13-CLOSEOUT-CLEANUP",
-    "pr": null
+    "pr": null,
+    "absorbed_into": "R13-CLOSEOUT-CLEANUP"
    }
   },
   {
@@ -4505,7 +4531,7 @@
     "R13-HA-DEPS changes custom_components/heatpump_optimizer/manifest.json and has no edge to this group: say in the plan that it runs before it on the owner's order (Home Assistant changes before the baseline), or add the edge. (Review of pull request 5036, note 2.) [moved: R13-SETTINGS-TABLE]"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": "",
     "commit": null,
     "last_step": "",
@@ -5360,13 +5386,14 @@
     "Moved from R12-OWNER-COMBI-LAYERED (built, merged in v12.0.0 at 3e0d92eee2): From the P17 review (verdict merge b65df290b4f9b0edc578e0fef64e931bbc745061, note 4): the process view does not yet draw the combi store as one tank from the stored kind that R12-OWNER-COMBI-LAYERED-P0 brings (plan revision 21 asked it of P17). P0 is text only and already in #4937, so it is built in this group. [moved: R13-CARD-DRAWINGS]"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "absorbed",
     "branch": "",
     "commit": null,
     "last_step": "",
     "next_step": "",
     "note": "seeded at the round 13 switch; prepared at r13/prewarm/PLANNER-INPUT.md | round 13 plan (plan/r13): absorbed into R13-CARD-DRAWINGS",
-    "pr": null
+    "pr": null,
+    "absorbed_into": "R13-CARD-DRAWINGS"
    }
   },
   {
@@ -5408,13 +5435,14 @@
     "Moved from R12-NZONE-CONFIG-FLOW (built, on main at 0cb9e028e7): From r12-nzone-card-docs-r3, body item 39839af6: A group box's Configure button names the group, because no options page owns groups yet. `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` Carry: R12-NZONE-CONFIG-FLOW (items 39839af6) At main 3080188d92: the options page now exists (config_flow.py:1532 \"Zone groups\"), so the button can name it: SETUP_CONFIGURE_PAGE (heatpump-optimizer-card.js:7442) lacks the entry and :8601 shows the group label. [moved: R13-CARD-DRAWINGS]"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "absorbed",
     "branch": "",
     "commit": null,
     "last_step": "",
     "next_step": "",
     "note": "seeded at the round 13 switch; prepared at r13/prewarm/PLANNER-INPUT.md | round 13 plan (plan/r13): absorbed into R13-CARD-DRAWINGS",
-    "pr": null
+    "pr": null,
+    "absorbed_into": "R13-CARD-DRAWINGS"
    }
   },
   {
@@ -5471,13 +5499,14 @@
     "# Note for the planner: what the six n-zone prototypes hold\nGroup: R13-NZONE-FULL-MODEL, which already points at them (\"prepared at handoff/r13-nzone-* (6 refs), design/r13-per-room-r5\"). HANDOVER.md:477-490 names each with its SHA. No new carry of the work itself.\n\n1. If these six become tags, that wildcard finds nothing: correct the note to `refs/tags/archive/handoff/r13-nzone-*`. The owner's word of 30 December is that every round 13 branch stays.\n2. Nothing says whether the code is to be reused, replaced or dropped. The reconciled design (design-nzone-r13/) does not mention the prototypes at all.\n3. `r13-nzone-integrated-v1` bffa124db3 joins the other five. Read it first. Main has none of: `zone_adjoint.py` (1081 lines), the joint pump-and-valve solver in `zone_solver.py` (`solve_joint_nzone`), `zone_actuation.py` (1025 lines, valve commands and their safety floor), the per-kind prior of the emitter learner, the one-room set-up guide with its card section, `tests/room_plant.py`, `tests/r13_nzone_p4.py`, `dev/audit/harnesses/r13_nzone_bench.py`.\n4. It differs from the single parts mostly in `valve_store.py`, `zone_groups.py` and `optimizer.py`; those differences were counted, not read.\n5. All six were cut on 29 December, before #5033 put every plan on one zone engine. Their engine hooks need re-doing. None was run here. [moved: R13-ONE-ENGINE-END]"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "absorbed",
     "branch": "",
     "commit": null,
     "last_step": "",
     "next_step": "",
     "note": "seeded at the round 13 switch; prepared at handoff/r13-nzone-* (6 refs), design/r13-per-room-r5 | round 13 plan (plan/r13): absorbed into R13-NZONE-ROOM-LAW",
-    "pr": null
+    "pr": null,
+    "absorbed_into": "R13-NZONE-ROOM-LAW"
    }
   },
   {
@@ -5521,13 +5550,14 @@
     "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From special-case audit parts A2, A6 and A7, to reproduce or drop, failing test first: (14) with one zone group, system identification mixes the group loss with the floor mass (sysid.py:441-446) [read at main 3080188d92, none run] [moved: R13-SYSID-ONE-FIT]"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "absorbed",
     "branch": "",
     "commit": null,
     "last_step": "",
     "next_step": "",
     "note": "seeded at the round 13 switch; prepared at r13/prewarm/LAUNCH-PLAN.md | round 13 plan (plan/r13): absorbed into R13-SYSID-ONE-FIT",
-    "pr": null
+    "pr": null,
+    "absorbed_into": "R13-SYSID-ONE-FIT"
    }
   },
   {
@@ -5659,13 +5689,14 @@
     "Moved from R12-OWNER-COMBI-LAYERED (built, on main at 3e0d92eee2): 2. The matrix covers coil, tank-in-tank and fresh-water station, with and without wood or solar heat, floor heating, radiators, one and several circuits, valve or none, one or two probes, modulating and on/off pumps, and a pump without a diverter that charges the whole tank. Read at 3080188d92 (v12.0.0): measured for a coil store, a uniform store and a tank in tank, with one and two probes, one floor circuit and an on/off pump (refs/heads/probe/pre-t-field-house-final e45d06a310). The rest of the list is not read as covered there: fresh-water station, wood or solar heat, radiators, several circuits, a modulating pump, a pump without a diverter that charges the whole tank. The bar stays the owner's of 25 December: the live combi set-up is not worse than v11.2.0, on that harness. [moved: R13-SETTINGS-TABLE]"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "absorbed",
     "branch": "",
     "commit": null,
     "last_step": "",
     "next_step": "",
     "note": "seeded at the round 13 switch; prepared at r13/prewarm/LAUNCH-PLAN.md; design/r12-owner-combi-layered | round 13 plan (plan/r13): absorbed into R13-SETTINGS-TABLE",
-    "pr": null
+    "pr": null,
+    "absorbed_into": "R13-SETTINGS-TABLE"
    }
   },
   {
