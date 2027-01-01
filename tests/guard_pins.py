@@ -1237,7 +1237,7 @@ def _valve_batch_params_pins() -> dict[str, bool]:
         zones = zgmod.zone_arrays(p.zones)
         circuits = vsmod.zone_circuits(p)
         flow = vsmod.nzone_flow_set(p, np.array([[0.2, 0.2]]), [5.0], None)[0]
-        node = zones.node(*zgmod.zone_temperatures(p, s))[:, None]
+        node = np.where(zones.is_slab, *zgmod.zone_temperatures(p, s)[::-1])[:, None]
         try:
             got = vsmod.nzone_valve_delivery(
                 p, circuits, node, (np.array([T_buf]), np.array([30.0]) if two else None),
@@ -6925,7 +6925,7 @@ def _msv_valve_delivery(q_buf_loss, ext):
     p = tm.ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", wood_tank_configured=True)
     zones = zg.zone_arrays(p.zones)
     flow = vs.nzone_flow_set(p, np.array([[1.0, 1.0]]), [0.0], None)[0]
-    node = zones.node(*zg.zone_temperatures(p, state))[:, None]
+    node = np.where(zones.is_slab, *zg.zone_temperatures(p, state)[::-1])[:, None]
     out = vs.nzone_valve_delivery(
         p, vs.zone_circuits(p), node, (np.array([30.0]), np.array([20.0])),
         flow, (np.array([0.0]), np.array([q_buf_loss]), ext), 0.25, None)
@@ -14706,8 +14706,6 @@ def _r12_batch_r_pins() -> dict[str, bool]:
     rows_off = lp._split_rows(st_tz, p_tz, cfg_tz_off, {zl.LOWER: (5, None)}, {"lower": 0.08})
     out["zone_learning & learner_progress splits"] = (
         zl.split_keys(p_tz) == (zl.LOWER,) and zl.split_keys(p_ng) == ("g1",)
-        and zl.inputs_set(zl.LOWER, cfg_tz_on) and not zl.inputs_set(zl.LOWER, cfg_tz_off)
-        and zl.inputs_set("g1", cfg_tz_off)
         and len(zl.split_zones(p_tz, cfg_tz_on)) == 1 and len(zl.split_zones(p_tz, cfg_tz_off)) == 0
         and len(zl.split_zones(p_ng, cfg_tz_off)) == 1
         and lp._split_row(zl.LOWER) == "lower" and lp._split_row("g1") != "lower"

@@ -432,7 +432,10 @@ class HousePlant:
         ``capacity`` their mass, as :meth:`SystemIdentification.arm` seeds the
         fit -- the whole-house figures are a single-zone model's, which a
         two-zone install neither runs nor is offered."""
-        mass = sum(g.thermal_mass_kwh_per_k for g in p.zones)
+        if p.several_zones and p.nzone_active:
+            mass = sum(g.thermal_mass_kwh_per_k for g in p.zone_groups)
+        else:
+            mass = p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if p.two_zone_enabled else p.room_thermal_mass
         slab_mass, slab_transfer = declared_slab(p)
         return cls(
             ua=p.house_heat_loss_base * p.house_heat_loss_scale,

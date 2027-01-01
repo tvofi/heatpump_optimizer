@@ -262,7 +262,7 @@ R.check("the settled house behind its valve holds a temperature for each group",
         len(getattr(_br_rest, "zone_temperatures", None) or ()) == 2, repr(_br_rest)[:200])
 _br_floors = _br_replace(_br_two, mixing_valve_mode="manual", buffer_tank_volume=750.0)
 _br_fcirc = _br_vs.zone_circuits(_br_floors)
-_br_fnode = _br_zg.zone_arrays(_br_floors.zones).node(*_br_zg.zone_temperatures(_br_floors, _br_start))[:, None]
+_br_fnode = _br_np.where(_br_zg.zone_arrays(_br_floors.zones).is_slab, *_br_zg.zone_temperatures(_br_floors, _br_start)[::-1])[:, None]
 _br_flows = [_br_say(_br_vs.nzone_valve_delivery, _br_floors, _br_fcirc, _br_fnode,
                      (_br_np.array([_br_start.buffer_tank_temperature]), None), 35.0,
                      (_br_np.array([3.0]), _br_np.array([0.1]), 0.0), 0.25, None)]
@@ -1227,8 +1227,8 @@ R.check("lower-floor-id round-trip: 1.4 / 9 loads into lower split, publishes, a
 _br_table("a zone's place is told from any other part of the plant's", _br_zg.is_zone_place, (("upper_zone",), True), (("lower_zone",), True),
           (("zone_r",), True), (("buffer",), False))
 _br_table("the groups' arrays are read-only and hold a group's slab where it has one",
-          lambda groups: (lambda a: (a.node(_br_np.array([1.0, 2.0]), _br_np.array([3.0, 4.0])).tolist(), a.c_air.flags.writeable, a.c_air.tolist()))(_br_zg.zone_arrays(groups)),
-          ((_bd_house.zone_groups,), ([3.0, 2.0], False, [3.0, 2.0])))
+          lambda groups: (lambda a: (a.is_slab.tolist(), a.c_air.flags.writeable, a.c_air.tolist()))(_br_zg.zone_arrays(groups)),
+          ((_bd_house.zone_groups,), ([True, False], False, [3.0, 2.0])))
 
 
 def _bd_pair(stored, live, void=False, ratios=(1.0,)):
@@ -3156,7 +3156,7 @@ R.check(
 # `ThermalParameters` floors a thermal mass, so the mass gate is driven with a
 # stand-in carrying the fields the fold reads.
 _FAB_MASSLESS = _fab_ns(
-    two_zone_enabled=False, nzone_active=False, heat_loss_coefficient=0.15, room_thermal_mass=1e-6, internal_gains=0.3
+    nzone_active=False, zone_loss_bases=(0.15,), zones=(_fab_ns(thermal_mass_kwh_per_k=1e-6),), internal_gains=0.3
 )
 R.check(
     "fabric: no interval start, no elapsed time or no thermal mass hands the profile back unseeded",
@@ -11545,7 +11545,7 @@ for _nz_kind, _nz_by in _nz_it.product(("direct", "slab"), (False, True)):
     _nz_p = _NzP(mixing_valve_mode="manual", zone_groups=(_nz_zg.ZoneGroupSpec(
         "a", "a", emitter_kind=_nz_kind, bypasses_valve=_nz_by, slab_mass_kwh_per_k=2.0 * (_nz_kind == "slab"),
         slab_transfer_kw_per_k=0.3 * (_nz_kind == "slab")),))
-    _nz_node = _nz_zg.zone_arrays(_nz_p.zone_groups).node(np.array([[20.0]]), np.array([[24.0]]))
+    _nz_node = np.where(_nz_zg.zone_arrays(_nz_p.zone_groups).is_slab, 24.0, np.array([[20.0]]))
     _nz_kw = _zone_delivery(
         _nz_p, _nz_node, (np.array([50.0]), None), 30.0, np.array([99.0]), 0.0, 0.25, None).stores[0, 0]
     _nz_got[_nz_kind, _nz_by] = _nz_kw / _nz_vs.valve_ua(_nz_p)

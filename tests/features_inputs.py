@@ -5362,7 +5362,7 @@ _ZG_REFUSED = {
     "a direct emitter with a slab's transfer": (_zg_with(1, slab_transfer_kw_per_k=1.0), "slab_transfer_kw_per_k is above 0"),
     "a bypass that is 1": (_zg_with(bypasses_valve=1), "bypasses_valve is not a flag"),
     "a sensor that is no entity": (_zg_with(sensor_entity=""), "sensor_entity holds something"),
-    "a night below the minimum": (_zg_with(comfort_night_c=19.9), "comfort temperatures"),
+    "a night further below the minimum than the allowance goes": (_zg_with(comfort_night_c=16.9), "comfort temperatures"),
     "a day above the maximum": (_zg_with(comfort_day_c=24.1), "comfort temperatures"),
     "a minimum above the maximum": (
         _zg_with(comfort_min_c=25.0, drop=("comfort_day_c", "comfort_night_c")), "comfort temperatures"),

@@ -446,10 +446,6 @@ class ZoneArrays:
     c_node: np.ndarray
     heated: np.ndarray
 
-    def node(self, air: np.ndarray, slab: np.ndarray) -> np.ndarray:
-        """The temperature each group's emitter heats, of ``[..., K]`` air and slab."""
-        return np.where(self.is_slab, slab, air)
-
 
 @lru_cache(maxsize=8)
 def zone_arrays(groups: tuple[ZoneGroupSpec, ...]) -> ZoneArrays:
