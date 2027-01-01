@@ -371,3 +371,83 @@ tools/pr/app_comment.sh:71:38	die	killed	30.1	js=$(gh api "repos/$1/pulls/$2") |
 tools/pr/app_comment.sh:74:7	die	killed	31.7	|| die "pull request #$2's JSON has no state or head"	rc=1 app_comment self-test: 92 checks, 1 failed
 tools/pr/app_comment.sh:76:27	die	killed	31.4	[ "$state" = "open" ] || die "pull request #$2 is $state; a verdict posts only on an open one"	rc=1 app_comment self-test: 92 checks, 1 failed
 tools/pr/app_comment.sh:78:35	die	killed	31.1	[[ $head =~ ^[0-9a-f]{40}$ ]] || die "head moved: the merge verdict names $3, and the live head of #$2 reads as '$head'"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:80:7	die	killed	30.8	|| die "head moved: the merge verdict names $3, the live head of #$2 is $head, and fetching main and the head to test a carry failed"	rc=1 app_comment self-test: 92 checks, 3 failed
+tools/pr/app_comment.sh:82:7	die	killed	32.0	|| die "head moved: the merge verdict names $3, the live head of #$2 is $head, and the fetched head is not it"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_approve.sh:833:7	die	survived	105.0	|| die "usage: app_approve.sh --carry <40-hex verdict sha> <40-hex head sha> [<main ref>]"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_comment.sh:85:7	die	killed	33.8	|| die "head moved: the merge verdict names $3, the live head of #$2 is $head, and it does not carry: ${why#CARRY: no }"	rc=1 app_comment self-test: 92 checks, 6 failed
+tools/pr/app_comment.sh:102:54	die	killed	32.5	[[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "repo '$repo' is not owner/repo"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:100:18	die	killed	33.1	[ $# -eq 3 ] || die "usage: app_comment.sh [--dry-run] <owner/repo> <pr> <verdict.md>"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:103:27	die	killed	32.1	[[ $pr =~ ^[0-9]+$ ]] || die "pull request '$pr' is not a number"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:106:23	die	killed	32.1	[ -s "$appid_f" ] || die "App id file missing or empty: $appid_f (fail closed)"	rc=1 app_comment self-test: 92 checks, 2 failed
+tools/pr/app_comment.sh:107:19	die	killed	32.2	[ -s "$key" ] || die "App private key missing or empty: $key (fail closed)"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:109:30	die	killed	24.3	[[ $appid =~ ^[0-9]+$ ]] || die "App id file must hold digits only: $appid_f (fail closed)"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:112:7	die	killed	22.8	|| die "gh_comment.py refused the body file $body (its REFUSED line above says why)"	rc=1 app_comment self-test: 92 checks, 3 failed
+tools/pr/app_comment.sh:125:9	die	killed	23.4	1) die "${why##*$'\n'}" ;;	rc=1 app_comment self-test: 92 checks, 5 failed
+tools/pr/app_comment.sh:126:9	die	killed	25.5	*) die "policy_lint.mjs --verdict-class failed (rc $rc), so the class word '${cls%:}' is unchecked: ${why##*$'\n'}" ;;	rc=1 app_comment self-test: 92 checks, 2 failed
+tools/pr/app_comment.sh:138:60	die	killed	26.2	PRIV=$(mktemp -d "${TMPDIR:-/tmp}/app_comment.XXXXXX") || die "could not create a private directory"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:148:7	die	killed	25.8	|| die "signing the App JWT with $key failed"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:152:7	die	killed	27.8	|| die "the App has no installation on $repo, or its JWT was refused"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:157:7	die	killed	30.0	|| die "minting the installation token failed"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:164:9	die	survived	29.4	|| die "could not write the carried body"	rc=0 app_comment self-test: 92 checks, 0 failed
+tools/pr/app_comment.sh:170:7	die	killed	28.9	|| die "could not write the comment payload"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:173:44	die	killed	28.0	--data-binary @"$PRIV/comment.json") || die "the comment POST was refused; nothing posted"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:181:7	die	killed	28.0	|| die "comment $cid is on the record but did not read back byte-identical; it was not deleted"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_mint.sh:39:23	die	killed	95.3	[ -s "$appid_f" ] || die "App id file missing or empty: $appid_f (fail closed)"	rc=1 app_push self-test: 261 checks, 2 failed
+tools/pr/app_mint.sh:40:24	die	killed	98.1	[ -s "$MINT_KEY" ] || die "App private key missing or empty: $MINT_KEY (fail closed)"	rc=1 app_push self-test: 261 checks, 4 failed
+tools/pr/app_mint.sh:42:35	die	killed	100.0	[[ $MINT_APPID =~ ^[0-9]+$ ]] || die "App id file must hold digits only: $appid_f (fail closed)"	rc=1 app_push self-test: 261 checks, 4 failed
+tools/pr/app_mint.sh:48:71	die	killed	99.3	PRIV=$(mktemp -d "${TMPDIR:-/tmp}/${MINT_NAME:-app_mint}.XXXXXX") || die "could not create a private directory"	rc=1 app_push self-test: 261 checks, 2 failed
+tools/pr/app_mint.sh:62:7	die	killed	104.1	|| die "signing the App JWT with $MINT_KEY failed"	rc=1 app_push self-test: 261 checks, 2 failed
+tools/pr/app_mint.sh:66:7	die	killed	102.6	|| die "the App has no installation on $repo, or its JWT was refused"	rc=1 app_push self-test: 261 checks, 2 failed
+tools/pr/app_mint.sh:72:7	die	killed	97.0	|| die "minting the installation token failed"	rc=1 app_push self-test: 261 checks, 2 failed
+tools/pr/app_push.sh:285:61	die	killed	100.4	log=$(mktemp "${TMPDIR:-/tmp}/app_push-grade.XXXXXXXX") || die "--recarry: no log file for the merged tree's grade; nothing was minted or pushed"	rc=1 app_push self-test: 261 checks, 2 failed
+tools/pr/app_push.sh:293:2	die	killed	101.7	die "--recarry: the merged tree failed ${cmd[*]} (rc=$rc), so NOTHING was minted, pushed or posted"	rc=1 app_push self-test: 261 checks, 9 failed
+tools/pr/app_push.sh:423:4	die	killed	94.6	die "pushed $head but the pull request did not read back at it: pushed and not visible within the budget ($RB_TRIES attempts over ~$(((delay - RB_SLEE	rc=1 app_push self-test: 261 checks, 5 failed
+tools/pr/app_push.sh:410:20	die	killed	98.2	bad\ state=*) die "the pull request did not read back at $head and the read was refused (the read answered ${v#bad }) -- re-read #$num by hand before 	rc=1 app_push self-test: 261 checks, 4 failed
+tools/pr/app_push.sh:409:12	die	killed	166.6	body) die "pull request #$num's body is not byte-identical to $body modulo one trailing newline" ;;	rc=1 app_push self-test: 261 checks, 4 failed
+tools/pr/app_push.sh:425:2	die	killed	104.4	die "the pull request did not read back at $head and the read was refused ($detail) -- re-read #$num by hand before touching anything"	rc=1 app_push self-test: 261 checks, 5 failed
+tools/pr/app_push.sh:452:20	die	killed	106.2	[ $# -eq 3 ] || die "usage: app_push.sh --branch-only <owner/repo> <worktree> batch/<name>|$STANDING_ABSORB"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:454:9	die	killed	100.5	|| die "--branch-only pushes a batch/ branch or $STANDING_ABSORB only, never '${3:-}'"	rc=1 app_push self-test: 261 checks, 6 failed
+tools/pr/app_push.sh:457:32	die	killed	100.7	[ "$recarry$bonly" != 11 ] || die "--recarry and --branch-only do not combine: a batch/ branch has no pull request to recarry"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:458:34	die	killed	101.0	[ "$recarry$rowonly" != 11 ] || die "--recarry and --row-only do not combine: a recarry's head is a merge, a row's is one commit"	rc=1 app_push self-test: 261 checks, 4 failed
+tools/pr/app_push.sh:459:32	die	killed	97.5	[ "$rowonly$bonly" != 11 ] || die "--row-only and --branch-only do not combine: a batch/ branch has no pull request to row"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:460:60	die	killed	95.8	[ "$reuse" = 0 ] || [ "$recarry$rowonly$bonly" = 000 ] || die "--reuse combines with none of --recarry, --row-only and --branch-only: each is its own 	rc=1 app_push self-test: 261 checks, 4 failed
+tools/pr/app_push.sh:461:18	die	killed	94.7	[ $# -ge 4 ] || die "usage: app_push.sh [--dry-run] [--recarry|--row-only|--reuse] <owner/repo> <worktree> <branch> <body.md> [issue-numbers...]"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:464:54	die	killed	91.5	[[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "repo '$repo' is not owner/repo"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:465:50	die	killed	97.9	[[ $br =~ ^[A-Za-z0-9._][A-Za-z0-9._/-]*$ ]] || die "branch name '$br' is not a plain ref name"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:466:25	die	killed	97.7	[ "$br" != "main" ] || die "refusing to push main: a push to main forces the full gate (CLAUDE.md rule 1); a pull request is not opened on it either"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:469:32	die	killed	89.0	[[ $issue =~ ^[0-9]+$ ]] || die "issue number '$issue' is not a number"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:477:7	die	killed	97.5	|| die "no body at $body"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:479:40	die	killed	98.4	[ "$bonly" = 1 ] || [ -f "$body" ] || die "no body file at $body"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:480:39	die	killed	90.4	wt=$(cd "$wt" 2>/dev/null && pwd) || die "cannot enter worktree '$wt'"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:492:35	die	killed	92.1	command -v gh >/dev/null 2>&1 || die "no gh on PATH, so the open-pull-request query cannot be asked and NOTHING was pushed (push.sh's no-answer rule)"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:495:7	die	killed	93.8	|| die "could not ask whether a pull request is open on $br (gh exited $?), so NOTHING was minted or pushed"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:498:7	die	killed	96.5	|| die "the open-pull-request query on $br answered <<$listing>>, which names no pull request and states none is open; NOTHING was minted or pushed"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:518:25	die	killed	87.6	[ -n "$RV_HEAD" ] || die "--recarry: HEAD in $wt does not read back"	rc=1 app_push self-test: 261 checks, 2 failed
+tools/pr/app_push.sh:528:9	die	killed	87.1	|| die "--recarry: head_note.py named no new head under a ## Head heading in $body; nothing was minted or pushed"	rc=1 app_push self-test: 261 checks, 4 failed
+tools/pr/app_push.sh:534:25	die	killed	92.6	[ -n "$RV_HEAD" ] || die "--row-only: HEAD in $wt does not read back"	rc=1 app_push self-test: 261 checks, 2 failed
+tools/pr/app_push.sh:538:58	die	killed	88.0	RV_HEAD=$(git -C "$wt" rev-parse HEAD 2>/dev/null) || die "--reuse: HEAD in $wt does not read back"	rc=1 app_push self-test: 261 checks, 2 failed
+tools/pr/app_push.sh:551:21	die	killed	87.5	[ -f "$prepr" ] || die "no prepr.sh beside this script at $prepr"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:557:9	die	killed	91.6	|| die "the body did not pass tools/pr/prepr.sh, so NOTHING was minted, pushed or posted; repair it and run this again"	rc=1 app_push self-test: 261 checks, 6 failed
+tools/pr/app_push.sh:560:7	die	killed	97.6	|| die "--row-only: the body contract (policy_lint.mjs --pr-body) or the carry check (carry_audit.py) refused $body, so NOTHING was minted, pushed or 	rc=1 app_push self-test: 261 checks, 8 failed
+tools/pr/app_push.sh:566:53	die	killed	96.2	head=$(git -C "$wt" rev-parse HEAD 2>/dev/null) || die "'$wt' is not a git worktree"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:568:7	die	killed	86.5	|| die "no local branch '$br' in $wt"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:569:26	die	killed	78.4	[ "$head" = "$tip" ] || die "worktree HEAD ($head) is not the committed tip of '$br' ($tip); commit or check out first"	rc=1 app_push self-test: 261 checks, 4 failed
+tools/pr/app_push.sh:571:7	die	killed	77.7	|| die "worktree $wt is dirty; only a committed tip is pushed -- commit or clean it first"	rc=1 app_push self-test: 261 checks, 4 failed
+tools/pr/app_push.sh:574:63	die	killed	109.2	local subject; subject=$(git -C "$wt" log -1 --format=%s) || die "could not read the tip commit's subject"	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:576:7	die	killed	110.3	|| die "the branch or a commit the pull request adds would publish this host (#2310) or a tool's attribution; NOTHING was minted or pushed"	rc=1 app_push self-test: 261 checks, 4 failed
+tools/pr/app_push.sh:573:7	die	killed	236.6	|| die "--$flag: HEAD moved to $head after the verdict judged $RV_HEAD; nothing was minted or pushed"	rc=1 app_push self-test: 261 checks, 6 failed
+tools/pr/app_push.sh:615:24	die	killed	119.2	[ "$push_rc" = 0 ] || die "the App's push of $br to $repo was refused; no pull request was opened or re-bodied"	rc=1 app_push self-test: 261 checks, 5 failed
+tools/pr/app_push.sh:625:82	die	killed	119.7	json.dump(d, open(sys.argv[4], "w"))' "$subject" "$br" "$body" "$PRIV/pr.json" || die "could not write the pull-request payload"	rc=1 app_push self-test: 261 checks, 4 failed
+tools/pr/app_push.sh:633:98	die	killed	133.3	json.dump({"body": open(sys.argv[1]).read()}, open(sys.argv[2], "w"))' "$body" "$PRIV/pr.json" || die "could not write the body payload"	rc=1 app_push self-test: 261 checks, 4 failed
+tools/pr/approve_held_runs.sh:82:39	die	killed	2.5	{ [ $# -ge 1 ] && [ $# -le 2 ]; } || die "usage: approve_held_runs.sh [--dry-run] <owner/repo> [branch]"	rc=1 approve_held_runs self-test: 42 checks, 1 failed
+tools/pr/approve_held_runs.sh:84:54	die	killed	2.4	[[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "repo '$repo' is not owner/repo"	rc=1 approve_held_runs self-test: 42 checks, 2 failed
+tools/pr/approve_held_runs.sh:86:56	die	killed	2.3	[[ $branch =~ ^[A-Za-z0-9._][A-Za-z0-9._/-]*$ ]] || die "branch name '$branch' is not a plain ref name"	rc=1 approve_held_runs self-test: 42 checks, 2 failed
+tools/pr/approve_held_runs.sh:88:35	die	killed	2.3	command -v gh >/dev/null 2>&1 || die "no gh on PATH, so no call can be authenticated and NOTHING was approved"	rc=1 approve_held_runs self-test: 42 checks, 1 failed
+tools/pr/approve_held_runs.sh:89:36	die	killed	2.4	gh auth status >/dev/null 2>&1 || die "gh is not authenticated (gh auth status); NOTHING was approved"	rc=1 approve_held_runs self-test: 42 checks, 1 failed
+tools/pr/approve_held_runs.sh:97:9	die	killed	2.4	|| die "no branch given and this directory is no git checkout, so there is no current pull request to read"	rc=1 approve_held_runs self-test: 42 checks, 1 failed
+tools/pr/app_push.sh:629:9	die	killed	193.7	|| die "the pull-request POST was refused; the branch IS pushed as the App -- open or re-body the pull request by hand from $body"	rc=1 app_push self-test: 261 checks, 4 failed
+tools/pr/approve_held_runs.sh:101:9	die	killed	2.7	|| die "could not ask whether a pull request is open for the checked-out branch '$cur' on $repo; NOTHING was approved"	rc=1 approve_held_runs self-test: 42 checks, 1 failed
+tools/pr/approve_held_runs.sh:110:9	die	killed	2.3	|| die "no open pull request on $repo for the checked-out branch '$cur', so no head branch to list held runs for; pass the branch explicitly"	rc=1 approve_held_runs self-test: 42 checks, 1 failed
+tools/pr/approve_held_runs.sh:118:7	die	killed	2.4	|| die "could not list action_required runs on '$branch' (or the answer was not JSON); NOTHING was approved"	rc=1 approve_held_runs self-test: 42 checks, 1 failed
+tools/pr/approve_held_runs.sh:166:7	die	killed	2.5	|| die "the re-list after approving failed; read the runs on $repo:$branch by hand before merging -- the URLs are above"	rc=1 approve_held_runs self-test: 42 checks, 1 failed
+tools/pr/app_push.sh:636:9	die	killed	196.5	|| die "the body PATCH on #$num was refused; the branch IS pushed as the App -- set the body by hand from $body"	rc=1 app_push self-test: 261 checks, 4 failed

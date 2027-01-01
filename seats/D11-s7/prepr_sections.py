@@ -5,7 +5,7 @@ metric: `survived` = sites of mechanisms.py in prepr.sh (outside its self-test) 
         `step "x" $?` -> 0) leaves every section that names the site's function, a caller of it, or the script's own text green;
         `no-row` = no section names it at all.
 hooks:  tools/pr/prepr.sh, by site
-command: python3 dev/audit/rounds/round13/D11/s7/prepr_sections.py --out F.tsv [--jobs N] | --null
+command: python3 dev/audit/rounds/round13/D11/s7/prepr_sections.py --out F.tsv [--jobs N] [--skip SECTION,..] [--sites LINE,..] | --null [--only SECTION,..]
 A section is a line range of the self-test block run with the block's setup lines; every other self-test line is blank, so
 line numbers hold. --null runs each unedited: 0 failed each (the null control).
 expected: REPORT.md, exact; baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: linux, 4 cpu
@@ -15,10 +15,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mechanisms as M
 P = "tools/pr/prepr.sh"; SRC = open(P, encoding="utf-8").read(); L = SRC.splitlines(keepends=True)
 S = M.sh_sites(P, SRC); LO, HI = M.sh_test_range(SRC)
-ALWAYS = [(2350, 2395), (2518, 2518), (4993, 4996)]
-SECT = [(2396, 2502), (2503, 2863), (2864, 3088), (3089, 3218), (3219, 3344), (3345, 3603), (3604, 3929), (3930, 3977),
-        (3978, 4107), (4108, 4240), (4241, 4388), (4389, 4452), (4453, 4606), (4607, 4770), (4771, 4990)]
-EXTRA = {(3345, 3603): [(3321, 3344)], (4389, 4452): [], (4453, 4606): [(3321, 3344), (3345, 3435)]}
+ALWAYS = [(2350, 2395), (2518, 2518), (3023, 3023), (3513, 3513), (4587, 4587), (3356, 3356), (4993, 4996)]
+SECT = [(2396, 2502), (2503, 2863), (2864, 3088), (3089, 3218), (3219, 3344), (3345, 3603), (3604, 3929), (3930, 3973),
+        (3978, 4240), (4241, 4388), (4389, 4452), (4453, 4529), (4530, 4770), (4771, 4990)]
+EXTRA = {(3345, 3603): [(3321, 3344)], (4389, 4452): [], (4453, 4529): [(3321, 3344), (3345, 3435), (3534, 3534)], (3930, 3973): [(3614, 3660)]}
 FN, cur = {}, None
 for i, l in enumerate(L, 1):
     m = re.match(r"^([A-Za-z_]\w*)\s*\(\)", l)
@@ -38,10 +38,13 @@ def callers(f):
     return out
 
 
+COST = [4241, 3089, 4389, 3978, 4530, 2864, 4771, 3219, 4453, 3930, 2396, 3345, 2503, 3604]   # cheapest first, as --null timed them
+
+
 def sections(n):
     f = owner(n)
     names = callers(f) if f else set()
-    return [s for s in SECT if (f and any(re.search(rf"\b{g}\b", txt(*s)) for g in names)) or (not f and re.search(r"PREPR_PATH|PREPR_ABS|prepr\.sh", txt(*s)))]
+    return [s for s in sorted(SECT, key=lambda s: COST.index(s[0])) if (f and any(re.search(rf"\b{g}\b", txt(*s)) for g in names)) or (not f and re.search(r"PREPR_PATH|PREPR_ABS|prepr\.sh", txt(*s)))]
 
 
 def cut(text, s):
@@ -90,11 +93,15 @@ def judge(n_sites):
 
 
 if __name__ == "__main__":
-    A = sys.argv; J = int(A[A.index("--jobs") + 1]) if "--jobs" in A else 3
+    A = sys.argv
+    if "--skip" in A: SECT = [s for s in SECT if str(s[0]) not in A[A.index("--skip") + 1].split(",")]
+    if "--sites" in A: S = [s for s in S if str(s[0]) in A[A.index("--sites") + 1].split(",")]
+    J = int(A[A.index("--jobs") + 1]) if "--jobs" in A else 3
     made = [tree() for _ in range(J)]; [T.put(t) for t in made]
     try:
         with cf.ThreadPoolExecutor(J) as ex:
             if "--null" in A:
+                if "--only" in A: SECT = [s for s in SECT if str(s[0]) in A[A.index("--only") + 1].split(",")]
                 def nul(s):
                     t0 = time.time(); rc, out = run(SRC, s)
                     print(s, "rc", rc, f"{time.time()-t0:.0f}s", out.count("  ok "), "ok", out.count("  FAIL "), "failed |", "" if not rc else out.strip().splitlines()[-1][:120], flush=True); return rc

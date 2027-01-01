@@ -5,7 +5,7 @@ metric: `unnoticed` = copy groups where deleting one line of one copy leaves eve
 hooks:  .github/workflows/*.yml jobs.<job>.steps[].run, the groups of handops.py --copy
 command: python3 dev/audit/rounds/round13/D11/s7/copy_groups.py --out F.tsv [--jobs N]
 perturbation: the deletion: the middle line of the shared run, in the first site alone (the step still parses).
-checks: ent_slice.py --taint over tests/entities.py's workflow checks (KNOWN=known_taint.txt), agreement_py.py, selftest_scope.py
+checks: ent_slice.py --taint over tests/entities.py's workflow checks (KNOWN=known_taint.txt), agreement_py.py --self-test, selftest_scope.py, the agreement lane
 expected: REPORT.md, exact; baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: linux
 """
 import concurrent.futures as cf, os, queue, re, shutil, subprocess, sys, tempfile
@@ -13,7 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mechanisms as M
 H = "dev/audit/rounds/round13/D11/s7"
 CTL = [f"KNOWN={H}/known_taint.txt {sys.executable} {H}/ent_slice.py --taint '\\.github/|_workflow_job\\(' 25500",
-       f"{sys.executable} -I tools/policy/agreement_py.py --self-test", f"{sys.executable} -I tools/ci/selftest_scope.py --self-test"]
+       f"{sys.executable} -I tools/policy/agreement_py.py --self-test", f"{sys.executable} -I tools/ci/selftest_scope.py --self-test",
+       f"{sys.executable} -I tools/policy/agreement_py.py --out $TMPDIR/ag.json && node tools/policy/agreement.mjs --py-json $TMPDIR/ag.json"]
 A = sys.argv; out = A[A.index("--out") + 1]; J = int(A[A.index("--jobs") + 1]) if "--jobs" in A else 2
 done = {l.split("\t")[0] for l in open(out)} if os.path.exists(out) else set()
 W = {}
