@@ -34,3 +34,4 @@
 1798840140 CKPT both live-review findings repaired in scratch; gate finishing snapshot 64295f0ff8d9
 1798840176 HB waits for done-g
 1798840377 INBOX acked through 3
+1798840452 CKPT finding 3 repaired at 51b264a910; the gate's scripts run again snapshot 5d3c08360370
