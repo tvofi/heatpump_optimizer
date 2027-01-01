@@ -1,0 +1,339 @@
+Note: switching to '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Note: switching to '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Note: switching to '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+--- uncovered tools/audit/seat/ledger.py:594 rc=0
+        elif f:
+            raise Refused(f"topics: '{l}' is neither '<topic>' nor '<topic> merged=<utc>'")
+--- uncovered tools/audit/seat/plan_audit.py:353 rc=0
+        if now is None:
+            bad.append(f"tripwire {metric}: missing at the stamp (was {value})")
+--- uncovered tools/audit/seat/sweep_render.py:158 rc=0
+    if name == "launch_ledger" and len(entries) != 1:
+        raise Refused(f"unfilled: `{name}` is one file, got {len(entries)}")
+--- uncovered tools/policy/role_pack.py:353 rc=0
+        if a.pack and len(a.roles) != 1:
+            raise Refusal("--pack checks one file, so name exactly one role")
+--- uncovered tools/release/stamp.py:631 rc=0
+    if n != 1:
+        raise ValueError("could not rewrite CARD_VERSION")
+--- uncovered tools/ci/ruleset_cutover.py:422 rc=0
+    if not same(six(live), six(rollback)):
+        raise Refuse("the ruleset changed between the rollback GET and the precondition read")
+--- uncovered tools/plan/size_durations.py:483 rc=0
+    if not xs:
+        raise ValueError("percentile of no samples")
+--- uncovered tools/policy/agreement_py.py:317 rc=0
+    if not ci:
+        raise SystemExit("entities.py: no _GOV_CI_JOBS list")
+--- uncovered tools/audit/seat/features_block.py:115 rc=0
+        if not missing:
+            print(f"features_block: the block raised other than a NameError:\n{err[-2000:]}")
+            return 1
+--- uncovered tools/audit/seat/state_docs.py:637 rc=0
+        if bad:  # unreachable while write_tree's guard holds; checked
+            raise Refuse(  # again here, before any commit exists to push
+                f"the commit would touch paths outside the write set: "
+                f"{', '.join(bad)}")
+--- uncovered tools/audit/seat/ledger.py:229 rc=0
+            if len(f) != 2 or not is_sha(f[1]):
+                raise Refused(f"'{l}' is not `<ref> <sha40>`")
+--- uncovered tools/audit/seat/sweep_driver.py:90 rc=0
+        if status in (403, 429):
+            raise Backoff(self.poll, f"{status} on /rate_limit")
+--- uncovered tools/audit/seat/ci_critpath.py:219 rc=0
+        if n in path:
+            raise SystemExit(f"ci_critpath: refused: a needs cycle through {n}")
+--- uncovered tools/audit/seat/ledger.py:191 rc=0
+    if bad is not None:
+        raise Unreadable(f"{path.name}: a row of {len(bad)} fields, not {width}")
+--- uncovered tools/audit/seat/state_docs.py:410 rc=0
+    if tip is None:
+        raise Refuse(f"origin has no {a.watch_ref}")
+--- uncovered tools/ci/codescan_wait.py:179 rc=0
+    if not ok:
+        raise Fail(got.removeprefix("FAIL closed: "))
+--- uncovered tools/policy/role_pack.py:216 rc=0
+        if source is None:
+            errs.append(f"{rel}: the pack frames a file the tree does not hold")
+            continue
+--- uncovered tools/audit/seat/batch_build.py:912 rc=0
+        elif not Path(repo, "tests/mutation_table.py").is_file():
+            refused.append("mutation gate unavailable: tests/mutation_table.py missing")
+--- uncovered tools/audit/merge_throughput.py:1780 rc=0
+        if busy:
+            latest = max(runs, key=lambda r: r.created)
+            print(
+                f"REFUSED: main's latest forced-full CI run is {latest.status} "
+                f"({latest.sha[:12] or 'unknown'}); wait until it completes",
+                file=sys.stderr,
+            )
+            return 1
+--- uncovered tools/audit/seat/roster_sync.py:623 rc=0
+                if g is None:
+                    refusals.append((pr.number, dest, "not a roster group"))
+--- uncovered tools/audit/seat/ledger.py:1039 rc=0
+                if not is_sha(tip):
+                    raise Refused(f"'{tip}' is no 40-hex tip")
+--- uncovered tools/ci/ghapi.py:182 rc=0
+            if len(lists) != 1:
+                raise ApiError(path, status, "no single list in the page")
+--- uncovered tools/replay/release_speed.py:113 rc=0
+    if not keys:
+        raise ValueError("fixture has no nonzero continuous parameter to perturb")
+--- uncovered tests/generality_matrix.py:1286 rc=0
+        if e:
+            bad.append((i, e))
+--- uncovered tools/audit/seat/review_packet.py:512 rc=0
+    if not ref:
+        raise Unavailable("roster_lib.round_ref names no round roster branch")
+--- uncovered tools/merge/ledger_merge.py:293 rc=0
+            if not (isinstance(ours["at"], str) and isinstance(theirs["at"], str)):
+                raise Refuse(f"{where}: 'at' is not a timestamp on both sides")
+--- uncovered tools/pr/figure_block.py:75 rc=0
+            if lines[i].startswith("<!-- figure-block"):
+                raise Refused(f"line {i + 1}: a figure-block marker that does not parse: {lines[i][:80]!r}")
+--- uncovered tools/audit/seat/session_yield.py:466 rc=0
+        if not isinstance(by_rc, dict):
+            raise Refusal("cloud yield.json instrument entry must be an object")
+--- uncovered tests/case_select.py:972 rc=0
+    if a is None or b is None:
+        print(f"CASE UNDER-SCOPED: unreadable table {old if a is None else new}")
+        return 1
+--- uncovered tools/audit/seat/owed_unactioned.py:87 rc=0
+    if t.tzinfo is None:
+        raise ValueError(f"{s}: no zone")
+--- uncovered tools/policy/agreement_py.py:294 rc=0
+    if not rows:
+        raise SystemExit("no production class measured")
+--- uncovered tools/audit/seat/agy_capacity_sample.py:338 rc=0
+    if args.cmd != "sample":
+        ap.print_help()
+        return 2
+--- uncovered tools/replay/release_speed.py:178 rc=0
+    if not solves or not evals[0]:
+        raise SystemExit(f"no solve was seen on {fixture.name}: nothing measured")
+--- uncovered tools/audit/seat/roster_lib.py:180 rc=0
+    if why:
+        raise SchemaError(f"{group.get('group')}: {why}")
+--- uncovered tools/ci/ruleset_cutover.py:245 rc=0
+    if side.exists():
+        raise Refuse(f"{side} exists; a rollback digest is never overwritten")
+--- uncovered tools/audit/seat/carry_fold.py:99 rc=0
+    if not branch:
+        print("carry_fold: no roster branch (give --branch)")
+        return 3
+--- uncovered tools/audit/seat/ledger.py:327 rc=0
+    if not (sha == "-" or is_sha(sha)):
+        raise Refused("sha must be 40 lowercase hex or -")
+--- uncovered tools/audit/seat/review_carry.py:238 rc=0
+    if mode not in MODES:
+        raise Undecidable("unknown mode %r (expected one of %s)" % (mode, ", ".join(MODES)))
+--- uncovered tools/pr/figure_block.py:81 rc=0
+            if lines[j].startswith("<!-- figure-block"):
+                raise Refused(f"line {j + 1}: a figure-block opens inside another")
+--- uncovered tools/audit/seat/roster_queue.py:171 rc=0
+    if g is None:
+        raise RuntimeError(f"group {grp} not in the roster at {sha}")
+--- uncovered tools/audit/seat/session_yield.py:438 rc=0
+    if not isinstance(loads, dict):
+        raise Refusal("cloud yield.json loads must be an object")
+--- uncovered tools/audit/seat/session_yield.py:446 rc=0
+    if not isinstance(scope, dict) or set(scope.keys()) != set(STRUCTURAL):
+        raise Refusal("cloud yield.json scope keys mismatch")
+--- uncovered tools/audit/seat/review_packet.py:389 rc=0
+    if rc and "[pr-body]" not in out:
+        raise Unavailable(f"policy_lint --pr-body did not run: {out[:200]}")
+--- uncovered tools/audit/seat/review_carry.py:240 rc=0
+    if receipt_main is not None and not HEX40_RE.match(receipt_main):
+        raise Undecidable("--receipt-main must be a 40-hex commit id, got %r" % (receipt_main,))
+--- uncovered tools/ci/alert_list.py:302 rc=0
+    if not repo:
+        print("FAIL closed: GITHUB_REPOSITORY is unset")
+        sys.exit(1)
+--- uncovered tools/audit/seat/plant_recall.py:236 rc=0
+    if bad:
+        print("\n".join("plant: REFUSED " + b for b in bad))
+        return 1
+--- uncovered tools/audit/seat/batch_build.py:910 rc=0
+        elif out(repo, "rev-parse", "HEAD") != head or out(repo, "status", "--porcelain"):
+            refused.append("mutation gate unread: checkout is not clean on the head")
+--- uncovered tools/audit/seat/replay_draws.py:184 rc=0
+    if not draws:
+        print(f"job {job}: not in {replay.COST_DRAWS.name}")
+        return 2
+--- uncovered tools/ci/alert_list.py:98 rc=0
+            if not isinstance(sarif, dict):
+                raise ReadFailed(f"analysis {ids[leg]} ({leg}): not an object")
+--- uncovered tools/ci/alert_list.py:67 rc=0
+        if not isinstance(body, list):
+            raise ReadFailed(f"{path} page {page}: not a list")
+--- uncovered tools/policy/agreement_py.py:341 rc=0
+    if not files:
+        raise SystemExit("no tracked budget file")
+--- uncovered tools/ci/alert_list.py:115 rc=0
+            if not isinstance(alert, dict):
+                raise ReadFailed(f"alert {n}: not an object")
+--- uncovered tools/audit/seat/review_strength.py:184 rc=0
+    if not isinstance(data, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in data.items()):
+        raise SystemExit("review_strength: policy_lint --verdict-aliases did not return a string map")
+--- uncovered tools/audit/seat/session_yield.py:441 rc=0
+        if not isinstance(r, str) or not RULE_KEY_RE.fullmatch(r) or not _nonneg_int(n):
+            raise Refusal(f"cloud yield.json invalid load entry {r!r}")
+--- uncovered tools/ci/ruleset_cutover.py:466 rc=0
+    if not same(without_checks(after), without_checks(six(rollback))):
+        raise Refuse("READBACK half 2 FAILED\n" + diff(without_checks(six(rollback)), without_checks(after), "rollback", "live"))
+--- uncovered tools/audit/seat/cloud_dispatch.py:2641 rc=0
+        if args.design_requested:
+            raise Refusal("--design-requested applies only with --group: the roster gives the group's size")
+--- uncovered tools/ci/ruleset_cutover.py:281 rc=0
+    if not same(six(live), six(rollback)):
+        raise Refuse("the ruleset changed between the rollback GET and the precondition read")
+--- uncovered tools/audit/seat/gh_calls.py:118 rc=0
+    if since is not None and not STAMP.fullmatch(since):
+        raise ValueError(f"--since wants YYYY-MM-DDTHH:MM:SSZ, got {since!r}")
+--- uncovered tools/audit/seat/seat_gen.py:84 rc=0
+    if not d:
+        raise SystemExit("seat_gen: HPO_STATE_DIR is unset")
+--- uncovered tools/audit/seat/sweep_render.py:118 rc=0
+    if not names:
+        raise Refused("structure: the template has no `## Placeholders` table rows")
+--- covered tools/audit/seat/ci_probe.py:101 rc=1
+    if not REF_RE.match(short) or ".." in short or short.endswith((".lock", ".", "/")):
+        raise Refuse(f"'{short}' is not a ci-probe/<name> ref; only {PROBE_NS}* may be written")
+--- covered tools/audit/seat/plan_audit.py:355 rc=1
+        elif now > value:
+            bad.append(f"tripwire {metric}: {value} -> {now}")
+--- covered tools/audit/seat/prune_refs.py:504 rc=1
+        if action == "archive-delete" and name.startswith(VERDICT_PREFIX) \
+                and not verdicts_drained:
+            raise ValueError(
+                f"refusing to schedule {name}: the bus watcher reads the "
+                f"verdict refs; pass --verdicts-drained once the last verdict "
+                f"posts")
+--- covered tools/audit/seat/ci_probe.py:191 rc=1
+        if rc:
+            raise Refuse(f"{sub} {target}: {out[:200]}")
+--- covered tools/audit/seat/toolchain.py:202 rc=1
+        if not SHA.fullmatch(new) or not ok("merge-base", "--is-ancestor", new, f"origin/{BASE}"):
+            raise Refused(f"{what} is not a commit of origin/{BASE}")
+--- covered tools/audit/seat/ci_probe.py:300 rc=1
+        if reason not in DISMISS_REASONS:
+            raise Refuse(f"--reason must be one of {', '.join(DISMISS_REASONS)}")
+--- covered tools/audit/seat/plan_audit.py:631 rc=1
+        if row.get("id") in bugs and row.get("verdict") == "defer" and not row.get("card"):
+            bad.append(f"DEFERRED bug {row['id']}: a verified `bug` finding deferred with no card "
+                       f"(its lead_time is bought with the round's)")
+--- covered tools/audit/seat/agy_cloud_admin_merge.py:111 rc=1
+    if c is None:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE no 'Fix review:' verdict on #{pr} from the approver App; the verdict ref alone authenticates nobody")
+--- covered tools/audit/seat/sweep_render.py:175 rc=1
+    if unused:
+        raise Refused("unused: " + ", ".join(f"`{n}`" for n in unused) + " declared and never used by the sweep")
+--- covered tools/audit/seat/record_row.py:741 rc=1
+    if (user.get("login"), user.get("type"), user.get("id")) != \
+            (RECORD_AUTHOR, "Bot", RECORD_AUTHOR_ID):
+        why.append(f"author is {user.get('login')!r} (id {user.get('id')}), "
+                   f"not {RECORD_AUTHOR} (id {RECORD_AUTHOR_ID})")
+--- covered tools/audit/seat/sweep_gantt.py:78 rc=1
+        if len(p) >= 3 and p[2].strip().isdigit() and int(p[2]) >= cut:
+            out.append(p[1])
+--- covered tools/audit/seat/ci_priority.py:64 rc=1
+        if (isinstance(v, bool) and KEYS[k] is not bool) or not isinstance(v, KEYS[k]):
+            raise SettingError(f"{k}: wrong type {type(v).__name__}")
+--- covered tools/audit/seat/sweep_render.py:140 rc=1
+    if isinstance(v, bool) or not isinstance(v, (str, int)):
+        raise Refused(f"unfilled: `{name}` is a {type(v).__name__}, not a string or an integer")
+--- covered tools/audit/seat/agy_cloud_dispatch.py:373 rc=1
+    if not cid:
+        raise SystemExit(f"agy_cloud_dispatch: REFUSE CreateConversation returned no conversation.id: {res}")
+--- covered tools/ci/ruleset_cutover.py:544 rc=1
+            if None in (a.rollback_file, a.staged, a.head, a.pr):
+                raise Refuse("--disable needs --rollback-file, --staged, --head and --pr: no toggle outside the staged sequence")
+--- covered tools/audit/seat/plan_audit.py:187 rc=1
+    if not end.get("admissible", not end["rises"]):
+        failures.append("INADMISSIBLE end to end: " + "; ".join(end["rises"]))
+--- covered tools/audit/seat/agy_cloud_admin_merge.py:114 rc=1
+    if _pw_mod.parse_verdict(first) != ("merge", reviewed):
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE the approver App's newest verdict on #{pr} is {first[:120]!r}, not 'Fix review: merge {reviewed}'")
+--- covered tools/audit/fold_ledger.py:413 rc=1
+        if not letters and "process_state" not in pm_set:
+            bad.append(f"RCA-SHAPE: _rca[{r}].process_state names no (a)-(d) state "
+                       "and parts_missing does not list 'process_state'")
+--- covered tools/audit/seat/plan_page.py:1700 rc=1
+    if stale:
+        bad.append(f"freshness: {stale}")
+--- covered tools/ci/codescan_wait.py:79 rc=1
+            if now() + POLL_S > stop:
+                raise Fail(f"this run's codeql jobs were not listed finished after {WAIT_MAX_S} s")
+--- covered tools/audit/text_ledger.py:115 rc=1
+            if h:
+                out.append((n, "heading", f"h{len(h.group(1))} {h.group(2)}"))
+--- covered tools/audit/seat/prune_refs.py:662 rc=1
+    if missing:
+        raise ApplyRefused(f"{len(missing)} ref(s) to delete lack their archive tag at "
+                           f"the same sha on the remote, first {missing[0]}; nothing deleted")
+--- covered tools/audit/seat/plan_audit.py:604 rc=1
+    if got != want:
+        bad.append(f"BASELINE {got!r}: the baseline is the previous round's record, {want}")
+--- covered tests/ci_ratchet.py:202 rc=1
+    if not isinstance(data, dict) or not isinstance(data.get("artifacts"), list):
+        raise _refusal(f"the artifacts fetch returned {len(body)} bytes with "
+                       "no artifacts list; refusing to read that as an empty "
+                       "window")
+RESULT uncovered_sampled=60 count
+RESULT uncovered_self_test_green=60 count
+RESULT uncovered_no_site=0 count
+RESULT covered_sampled=24 count
+RESULT covered_self_test_green=0 count
+RESULT covered_no_site=0 count
+RESULT population_uncovered=260 eligible=124
+RESULT load1=19.73779296875
+RESULT thread_factor=1.0

@@ -12,15 +12,14 @@ import os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 R = Path(".").resolve(); TMP = Path(tempfile.mkdtemp(prefix="v_five_"))
-CUT = {"tests/coverage_ratchet.py": "    if failures:\n", "tests/cycle_lane.py": "    if bad:\n", "tools/ci/prelude.py": "            if why:\n",
+CUT = {"tests/coverage_ratchet.py": "    if failures:\n", "tests/cycle_lane.py": "    if bad:\n", "tools/ci/prelude.py": "        if why:\n            print(f\"FAIL {why}\", file=sys.stderr)\n",
        "tools/ci/codescan_wait.py": "    if not ok:\n        raise Fail(got", "tools/ci/ruleset_cutover.py": '    if not same(after, want):\n        raise Refuse("DISABLE'}
 for n in ("whole", "cut"):
-    subprocess.run(["git", "clone", "-q", "--shared", str(R), str(TMP / n)], check=True)
+    subprocess.run(["git", "-c", "advice.detachedHead=false", "clone", "-q", "--shared", str(R), str(TMP / n)], check=True)
 for f, a in CUT.items():
     p = TMP / "cut" / f; s = p.read_text(); k = s.count(a)
     if k != 1:
-        i = s.rfind(a) if f != "tools/ci/prelude.py" else s.find(a, s.index("def main("))
-        print("anchor", f, "seen", k, "using line", s[:i].count("\n") + 1)
+        sys.exit(f"anchor {f} seen {k} times")
     else:
         i = s.index(a)
     head = a.split("\n")[0]; new = head.split("if ")[0] + "if False and (" + head.strip()[3:-1] + "):"
