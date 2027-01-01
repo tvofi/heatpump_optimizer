@@ -25,7 +25,9 @@ Alternatives: folding the conductances to one per floor before the balance is sh
 
 ## Head
 
-`99502b7ddffa1e2bcbb0abe0f29607369b8720ac`
+`fe00529166531c6a13379fa2a11ebad5cd8905b5`
+
+The figures were measured at `99502b7ddffa1e2bcbb0abe0f29607369b8720ac`. The one commit after it rewords a docstring in `tests/features_model.py`.
 
 ## Mutation proof
 
@@ -79,7 +81,11 @@ none: the six sites the change adds are pinned to `tests/guard_pins.py`. The for
 
 ## Red checks
 
-`none` known from the finished steps. In the local scoped gate `tests/golden.py` ended red once; run alone to its end at the base and at the fix it is green in both, with all 57 scenarios equal to main. The cause of the red in the gate is not known yet. The gate had not ended when this was written.
+`none` expected from this change. The scoped gate at `99502b7ddf` ended with three scripts red on the test machine:
+
+- `tests/doc_claims.py`: caused here, a docstring sentence over 40 words in the new test. Repaired in the last commit, after which the script passes (493 checks). The cheaper detector is that script itself, which runs in minutes; no faster one is needed.
+- `tests/golden.py`: the local gate runs it in strict mode, against floats stored from another machine. Its output is the same at the base. Against main (`GOLDEN_MODE=drift`) all 57 scenarios are unmoved.
+- `tests/typing_ruler.py`: 29 errors in four files this change does not touch, and the same output at the base. It is the test machine's toolchain or main; GitHub's run decides.
 
 ## Forward-carry
 
