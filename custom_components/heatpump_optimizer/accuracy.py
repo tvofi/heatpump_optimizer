@@ -1007,6 +1007,12 @@ class ScaleDither:
         self.contrasts, self.rows = [], 0
         self._void()
 
+    def rest(self) -> None:
+        """Stop for a while, its pairs kept: a scattered draw needs more of
+        them than one window holds."""
+        self.rows = 0
+        self._void()
+
     def _void(self) -> None:
         """End the pair in flight: the scale waits at the base until a row is read."""
         self.pair = self.first = self.since = self.after = self.reading = self.ahead = None
@@ -1173,7 +1179,7 @@ class ScaleProbe:
         is the probe's ``base`` and ``dither`` reads every row. Its verdict
         ends the probe: follows owes ``base`` back, ignored makes the restore
         due. ``WINDOW`` rows with neither park it (``parked_at``), and a
-        parked probe reads nothing.
+        parked probe reads nothing; it goes on from the pairs it has.
         """
         if self.response != ASK_PENDING or self.restore_due:
             return self.response
@@ -1189,10 +1195,11 @@ class ScaleProbe:
         self.dither.take(row, draw_follows_ask)
         self.response = self.dither.verdict()
         if self.response == ASK_PENDING:
-            if self.dither.rows < WINDOW:
-                return ASK_PENDING
-            self.parked_at = row.at
-        elif self.response == ASK_FOLLOWS:
+            if self.dither.rows >= WINDOW:
+                self.parked_at = row.at
+                self.dither.rest()
+            return ASK_PENDING
+        if self.response == ASK_FOLLOWS:
             self.owed, self.base = self.base, None
         else:
             self.restore_due, self.base = True, None

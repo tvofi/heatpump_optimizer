@@ -17015,6 +17015,10 @@ def _cl_pair(follows):
 
 R.check("a pair whose asks were re-priced to the same heat is void, but where the draw follows the electrical ask it reads 0: "
         "drawn over asked did not move with the scale", (_cl_pair(False), _cl_pair(True)) == ([], [0.0]), f"{_cl_pair(False)} {_cl_pair(True)}")
+_cl_rest = _cl_acc.ScaleProbe(base=1.0, dither=_cl_acc.ScaleDither(contrasts=[0.4, 0.9], rows=_cl_dr.WINDOW - 1, pair=(2, 1)))
+_cl_rest.admit(_cl_row(2.0, 2.0), True)
+R.check("a probe that stops undecided keeps the pairs it has and counts its rows anew: a scattered draw needs more than one window of them",
+        (_cl_rest.parked_at, _cl_rest.dither.contrasts, _cl_rest.dither.rows, _cl_rest.dither.pair) == (_CL_T0, [0.4, 0.9], 0, None))
 _cl_own = _cl_acc.MeasuredCop()
 _cl_own.probe.response = _cl_dr.ASK_IGNORED
 R.check("drawn over asked stays a delivery ratio on a pump that follows the electrical ask, and is none where it follows neither",
