@@ -31,7 +31,7 @@ from typing import Any
 
 import numpy as np
 
-from .const import finite_float
+from .const import DEFAULT_COMFORT_WEIGHT, finite_float
 from .drift import utc_elapsed_seconds
 from .drift import stored_instant
 from .payload import ComfortLearning
@@ -116,6 +116,8 @@ class ComfortLearner:
     overrides: int = 0
     last_update: datetime | None = None
     history: list[dict[str, Any]] = field(default_factory=list)
+    #: The weights are on the currency's own scale (``currency.price_level``), not on the krona's.
+    per_currency: bool = True
 
     # -- evidence -----------------------------------------------------------
 
@@ -225,7 +227,23 @@ class ComfortLearner:
         self.overrides = 0
         self.history = []
 
+    def restate(self, level: float) -> None:
+        """Put weights from before the currency's own scale on it, once.
+
+        Each becomes the weight that costs the same as before at ``level``
+        (``currency.price_level``), no further from the one set than the default.
+        """
+        if not self.per_currency and level != 1.0:
+            self.configured_weight, self.learned_weight = (
+                sorted((w, round(w / level, 1), DEFAULT_COMFORT_WEIGHT))[1]
+                for w in (self.configured_weight, self.learned_weight))
+        self.per_currency = True
+
     # -- reporting / persistence -------------------------------------------
+
+    def weight_in_force(self, learning: bool) -> float:
+        """What the plan prices comfort at: the learned weight only while learning is on."""
+        return self.effective_weight if learning else self.configured_weight
 
     @property
     def effective_weight(self) -> float:
@@ -252,14 +270,16 @@ class ComfortLearner:
                 self.last_update.isoformat() if self.last_update else None
             ),
             "history": self.history[-40:],
+            "per_currency": self.per_currency,
         }
 
     @classmethod
     def from_dict(
-        cls, data: dict[str, Any] | None, configured_weight: float
+        cls, data: dict[str, Any] | None, configured_weight: float, old_scale: bool = False
     ) -> "ComfortLearner":
+        """The learner ``data`` holds. ``old_scale`` is the entry's mark on its own weight; a record of that weight outranks it."""
         learner = cls(
-            configured_weight=configured_weight, learned_weight=configured_weight
+            configured_weight=configured_weight, learned_weight=configured_weight, per_currency=not old_scale
         )
         if not isinstance(data, dict):
             return learner
@@ -296,6 +316,7 @@ class ComfortLearner:
         # learned against the old one is about a different question.
         if stored_configured is None or abs(stored_configured - configured_weight) > 1e-6:
             return learner
+        learner.per_currency = data.get("per_currency") is True
         try:
             weight = float(np.clip(  # the update path's own clip
                 float(data.get("learned_weight", configured_weight)), COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX))

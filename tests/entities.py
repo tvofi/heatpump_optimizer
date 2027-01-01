@@ -5671,7 +5671,8 @@ if _EntryConfig is not None:
     def _ec_weight(on):
         _, c = _ec_build({const.CONF_COMFORT_LEARNING_ENABLED: on, const.CONF_COMFORT_WEIGHT: 5.0})
         c._comfort_learner.learned_weight = 9.0
-        return c._comfort_weight()
+        c._apply_comfort_weight()
+        return c._ctx._opt_config.comfort_weight
 
     def _ec_capacity(on):
         """The capacity curve: (a learned bucket caps the plan, a full-power interval folds)."""

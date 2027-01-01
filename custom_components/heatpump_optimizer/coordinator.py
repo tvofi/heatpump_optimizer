@@ -106,7 +106,7 @@ from .const import (
     CONF_DHW_LEGIONELLA_ENABLED,
     CONF_DHW_LEGIONELLA_TEMP,
     CONF_DHW_LEGIONELLA_INTERVAL_DAYS,
-    CONF_TARGET_TEMP,
+    CONF_COMFORT_WEIGHT, CONF_COMFORT_WEIGHT_OLD_SCALE, CONF_TARGET_TEMP,
     CONF_BUFFER_TANK_TEMP_ENTITY,
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
     FACTORY_RESET_SCOPES,
@@ -281,7 +281,7 @@ from .dhw_draws import labels_for
 from .dhw_learning import DhwProfileLearner, apply_dhw_param_edit, async_wait_for_dhw_keys, quantile_window_targets, setpoint_sweep
 from .legionella import LegionellaGuard, cycle_interrupt, planned_cycle, watch_tank
 from .disinfection import DisinfectionSwitch
-from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
+from .currency import adopted_currency, feed_currency, figure_currency, price_level, resolve_currency
 from .emitters import slab_reading_flags, slabs
 from .drift import not_ahead, utc_shift
 from .drift import EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
@@ -1092,6 +1092,26 @@ async def async_arm_sysid(coord: HeatPumpOptimizerCoordinator, sweep: bool = Fal
     if refused is None:
         await coord._async_save_accuracy()
     return refused
+
+
+async def _async_restate_comfort(coord: HeatPumpOptimizerCoordinator) -> None:
+    """Put a comfort weight from before the currency's own scale on it, once (#5184).
+
+    Only while prices are held: the feed is up, so the currency is the one the
+    plan uses. The record is saved before the entry, whose write reloads it.
+    """
+    await coord._accuracy_store.async_wait_for_read()
+    config, learner, level = _ctx_of(coord)._config, coord._comfort_learner, price_level(coord.currency)
+    if not coord._prices:
+        return
+    if not learner.per_currency:
+        learner.restate(level)
+        coord._apply_comfort_weight()
+        await coord._async_save_accuracy()
+    weight = learner.configured_weight
+    if weight != config.comfort_weight or (config.comfort_weight_old_scale and level != 1.0):  # krona: no write, no reload
+        kept = {k: v for k, v in coord.entry.options.items() if k != CONF_COMFORT_WEIGHT_OLD_SCALE}
+        coord.hass.config_entries.async_update_entry(coord.entry, options={**kept, CONF_COMFORT_WEIGHT: weight})
 
 
 async def _async_store_documents(coord: Any) -> dict[str, Any]:
@@ -3155,11 +3175,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
 
         # --- Revealed-preference comfort tuning (item 19) ------------------
-        configured_weight = ctx._config.comfort_weight
-        self._comfort_learner = ComfortLearner(
-            configured_weight=configured_weight,
-            learned_weight=configured_weight,
-        )
+        self._comfort_learner = ComfortLearner.from_dict(None, ctx._config.comfort_weight, ctx._config.comfort_weight_old_scale)
 
     def _init_ecl110(self) -> None:
         """MQTT heat-curve control state."""
@@ -3858,6 +3874,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await _best_effort_cycle_step(
                 self._async_save_accuracy, "Accuracy save skipped: %s"
             )
+            await _best_effort_cycle_step(functools.partial(_async_restate_comfort, self), "Comfort weight restating skipped: %s")
             await _best_effort_cycle_step(
                 self._async_save_energy_totals, "Energy-total save skipped: %s"
             )
@@ -4005,7 +4022,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # The optimizer prices surplus consumption at this; an
             # entity-supplied compensation can change between runs.
             pv_export_price=self._pv_export_price(),
-            comfort_weight=self._comfort_weight(),
+            money_level=price_level(self.currency),
             holiday_dates=away_mode.holiday_dates(
                 self.hass, ctx._config.holiday_calendar_entity, now,
             ),
@@ -5797,7 +5814,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._mode = stored_mode
             boost.note_mode_change(self, None, stored_mode)  # ADR-005: boost is told a restored mode
         ctx = _ctx_of(self)
-        self._comfort_learner = ComfortLearner.from_dict(stored.get("comfort"), ctx._config.comfort_weight)
+        self._comfort_learner = ComfortLearner.from_dict(stored.get("comfort"), ctx._config.comfort_weight, ctx._config.comfort_weight_old_scale)
         self._apply_comfort_weight()
         self._sysid.restore_state(
             stored.get("sysid"), now=dt_util.now(), config=ctx._config, plant=ctx._thermal_params, draw=self._accuracy.draw)
@@ -6637,7 +6654,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         comfort = learners.get("comfort")
         if isinstance(comfort, dict):
             self._comfort_learner = ComfortLearner.from_dict(
-                comfort, self._comfort_learner.configured_weight
+                comfort, self._comfort_learner.configured_weight, not self._comfort_learner.per_currency
             )
             self._apply_comfort_weight()
         defrost = learners.get("defrost")
@@ -7804,15 +7821,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     # Revealed-preference comfort tuning (item 19)
     # ==================================================================
 
-    def _comfort_weight(self) -> float:
-        """The comfort weight a solve plans with: learned, or configured when off."""
-        if not getattr(self, "_ctx", self)._config.comfort_learning_enabled:
-            return self._comfort_learner.configured_weight
-        return self._comfort_learner.effective_weight
-
     def _apply_comfort_weight(self) -> None:
         """Publish the comfort weight in a new configuration when the learner moves."""
-        CoordinatorContext.publish_config(_ctx_of(self), self, comfort_weight=self._comfort_weight())
+        ctx = _ctx_of(self)
+        CoordinatorContext.publish_config(ctx, self, comfort_weight=self._comfort_learner.weight_in_force(ctx._config.comfort_learning_enabled))
     def record_setpoint_override(self, requested: float) -> None:
         """Note that the user overrode the plan's setpoint.
 
