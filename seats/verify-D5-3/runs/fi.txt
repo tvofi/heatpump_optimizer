@@ -1,0 +1,20 @@
+   en ['11', '22', '33']
+   sv ['11', '22', '33']
+   nb ['11', '22', '33']
+   da ['11', '22', '33']
+   de ['11', '22', '33']
+   fi ['11', '33', '22']
+RESULT notes_with_swapped_figures=1 of 6 languages ['fi']
+RESULT thread_factor=1.00
+RESULT load1=1.81
+RESULT swapins=0
+   en ['11', '22', '33']
+   sv ['11', '22', '33']
+   nb ['11', '22', '33']
+   da ['11', '22', '33']
+   de ['11', '22', '33']
+   fi ['11', '22', '33']
+RESULT notes_with_swapped_figures=0 of 6 languages []
+RESULT thread_factor=1.00
+RESULT load1=1.81
+RESULT swapins=0

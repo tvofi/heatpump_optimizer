@@ -1,0 +1,15 @@
+RESULT units=4366 count
+RESULT c2_candidates=9 units
+RESULT c2_absent_notes=3 units
+RESULT c5_over_40=292 units in 36 files
+RESULT thread_factor=1.00
+RESULT load1=1.81
+RESULT swapins=0
+PLANT
+RESULT units=4367 count
+RESULT c2_candidates=10 units
+RESULT c2_absent_notes=4 units
+RESULT c5_over_40=293 units in 36 files
+RESULT thread_factor=1.00
+RESULT load1=1.91
+RESULT swapins=0

@@ -1,0 +1,13 @@
+RESULT c3_candidates=28 units
+RESULT c4_candidates=42 units
+RESULT c4_history_only=1 units
+RESULT thread_factor=1.00
+RESULT load1=1.81
+RESULT swapins=0
+PLANT
+RESULT c3_candidates=29 units
+RESULT c4_candidates=43 units
+RESULT c4_history_only=2 units
+RESULT thread_factor=1.00
+RESULT load1=1.81
+RESULT swapins=0

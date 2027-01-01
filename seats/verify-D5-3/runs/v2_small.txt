@@ -1,0 +1,10 @@
+store 40.0
+en held 40.0 tap 40 tank 45
+sv held 40.0 tap 40 tank 45
+nb held 40.0 tap 40 tank 45
+da held 40.0 tap 40 tank 45
+de held 40.0 tap 40 tank 45
+fi held 40.0 tap 45 tank 40
+RESULT tap_over_tank=1 of 6 ['fi']
+RESULT absent_md=3 [('accuracy.py', 897, 'BLOCKED.md'), ('accuracy.py', 960, 'BLOCKED.md'), ('const.py', 1799, 'BODY.md')]
+RESULT history_only=1 [('config_flow.py', 188, 'Added in v2.8.0')]

@@ -1,0 +1,61 @@
+Accuracy store: ignoring non-list 'samples' field (int); the other learned fields are unaffected
+Unknown DSO catalog product nope; not writing
+Invalid grid fee rules (Unrecognised token 'zzz' in 'zzz = 1'); pricing with no ToU fees
+RESULT m3_1 held=96 failed=4 error=0
+RESULT m3_2 held=125 failed=9 error=0
+RESULT m3_3 held=134 failed=5 error=0
+RESULT m3_4 held=104 failed=4 error=0
+RESULT m3_5 held=129 failed=7 error=0
+RESULT m3_6 held=91 failed=2 error=0
+RESULT m3_7 held=83 failed=0 error=0
+RESULT m3_8 held=160 failed=0 error=0
+Accuracy store: ignoring non-list 'samples' field (int); the other learned fields are unaffected
+Accuracy store: ignoring non-list 'samples' field (int); the other learned fields are unaffected
+RESULT s01 held=112 failed=19 error=0
+RESULT s02 held=107 failed=4 error=0
+RESULT s03 held=133 failed=13 error=0
+Ignoring invalid DHW demand windows: Invalid window 'garbage' (expected HH:MM-HH:MM)
+Invalid peak tariff months 'zz' (Unknown month 'zz'); applying the tariff in every month
+Invalid peak tariff hours 'zz' (Invalid window 'zz' (expected HH:MM-HH:MM)); treating every hour as peak
+RESULT s04 held=104 failed=18 error=0
+RESULT s05 held=132 failed=11 error=0
+RESULT s06 held=144 failed=7 error=0
+RESULT s07 held=115 failed=8 error=0
+RESULT s08 held=112 failed=12 error=0
+RESULT s09 held=107 failed=10 error=0
+Comfort miss (margin -0.10 °C) with curve bias -1.0 K applied; bias reset to 0
+Comfort miss (margin -1.00 °C) with curve bias -2.0 K applied; bias reset to 0
+Defrost derate: 12 stored bucket value(s) were unreadable or outside what the learner writes; those restart unlearned and the rest are kept
+Invalid per-day DHW window 'junk' for dhw_windows_mon (Invalid window 'junk' (expected HH:MM-HH:MM)); that day keeps the default schedule
+RESULT s10 held=95 failed=10 error=0
+RESULT s11 held=105 failed=9 error=0
+RESULT s12 held=101 failed=3 error=0
+RESULT s13 held=107 failed=17 error=0
+RESULT s14 held=120 failed=9 error=0
+RESULT s15 held=94 failed=6 error=0
+RESULT s16 held=119 failed=9 error=0
+RESULT s17 held=97 failed=7 error=0
+RESULT s18 held=75 failed=10 error=0
+RESULT s19 held=65 failed=4 error=0
+RESULT s20 held=133 failed=7 error=0
+Not turning on the disinfection switch switch.d: the heat pump's mode makes no hot water
+The disinfection switch switch.d did not read back on after turn_on
+The disinfection switch switch.d did not read back on after turn_on
+Unknown DSO catalog product nope; not writing
+Invalid grid fee rules (Rule 'bad' has no '= rate' part); pricing with no ToU fees
+Unknown DSO catalog product vattenfall_eldistribution_effekt_2026; not writing
+RESULT s21 held=126 failed=13 error=0
+RESULT s22 held=125 failed=11 error=0
+RESULT s23 held=128 failed=8 error=0
+RESULT s24 held=126 failed=8 error=0
+RESULT s25 held=128 failed=6 error=0
+RESULT s26 held=124 failed=12 error=0
+RESULT s27 held=121 failed=17 error=0
+RESULT s28 held=132 failed=12 error=0
+Learned vent_cusum starts again: its temperature sensor changed
+Learned curve_learner starts again: its temperature sensor changed
+RESULT s29 held=113 failed=16 error=0
+RESULT s30 held=125 failed=11 error=0
+RESULT s31 held=130 failed=6 error=0
+RESULT s32 held=138 failed=6 error=0
+RESULT s33 held=132 failed=5 error=0
