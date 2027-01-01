@@ -1365,6 +1365,8 @@ class Engine:
             return frozenset(out)
         if isinstance(e, ast.Call):
             f = e.func
+            if isinstance(f, ast.Name) and f.id == "vars" and len(e.args) == 1:  # ``e.__dict__`` (D7-k1-17)
+                return frozenset().union(*(self.step_all(r, "__dict__") for r in self.ev(e.args[0], env, mod, cls, bare)))
             if isinstance(f, ast.Name) and f.id == "getattr" and len(e.args) >= 2 \
                     and isinstance(e.args[1], ast.Constant) and isinstance(e.args[1].value, str):
                 name = e.args[1].value

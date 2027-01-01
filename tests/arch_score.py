@@ -655,6 +655,10 @@ def hub_r12_spellings() -> None:
         ("D7-k1-16: event via local alias",
          dict(init="cb = self._on_ev\n        async_track_state_change_event(self.hass, [], cb)",
               event="self._current_state.x = 1"), 1),
+        ("D7-k1-17 seen: a mutator on a hub's __dict__", dict(cycle="self._opt_config.__dict__.update(x=1)"), 1),
+        ("D7-k1-17: a mutator on vars(hub)", dict(cycle="vars(self._opt_config).update(x=1)"), 1),
+        ("D7-k1-17: an item store on vars(hub)", dict(cycle="vars(self._opt_config)['x'] = 1"), 1),
+        ("D7-k1-17 null: a read of vars(hub)", dict(cycle="return vars(self._opt_config).get('x')"), 0),
         ("D7-k1-16 null: unrelated lambda",
          dict(init="async_track_state_change_event(self.hass, [], lambda e: None)",
               event="self._current_state.x = 1"), 0),
@@ -1379,6 +1383,36 @@ def annotated_clones() -> None:
             copies(labelled, labelled) == 2 and copies(labelled) == 0)
     R.check("clone window (C26) control: another value under the same label is another statement",
             copies(labelled, labelled.replace("third", "ninth")) == 0)
+
+
+def honest_counters() -> None:
+    """Round 13 (R13-MEASURES-HONEST): what C5, C15 and C21 each read, and what they leave alone."""
+    from archscore import counters
+    from archscore.metrics import literal_clones
+
+    def public(line: str) -> dict[str, str]:
+        return counters.passthrough_properties(ast.parse(f"class K:\n    {line}\n").body[0])
+
+    faces = ("mode = _view('_mode')", "mode = property(attrgetter('_mode'))", "mode = property(lambda s: s._mode)",
+             "mode: property = _view('_mode')", "@property\n    def mode(self): return self._mode",
+             "@property\n    def mode(self): return getattr(self, '_mode')", "@property\n    def mode(self): return getattr(self, '_mode', None)")
+    plain = ("mode = _view('open')", "mode = _view('_held.mode')", "_mode = _view('_state')", "mode = table('a', 3)", "mode = 1",
+             "@property\n    def mode(self): return self._held.mode", "def mode(self): return self._mode",
+             "@property\n    def mode(self): return self._mode + 1")
+    got = {line: public(line) for line in (*faces, *plain)}
+    R.check("coordinator_private_reach (C5): a public name for a private one is read as the private in every spelling, and no other (D7-s4-71)",
+            all(got[line] == {"mode": "_mode"} for line in faces) and not any(got[line] for line in plain), f"{got}")
+
+    def copies(first: str, second: str) -> int:
+        fn = "def {n}(xs):\n    {body}\n    return make(a=held, b=3, c=4, d=5)\n"
+        return read_in({"m": "import time\nfrom .x import make\n" + fn.format(n="f", body=first) + fn.format(n="g", body=second),
+                        "x": "def make(a, b, c, d): return a\n"}, lambda root: literal_clones.measure(root)["value"])
+
+    got = {line: copies(line, line) for line in (
+        "held = []", "held = [1, 2]", "held = make(1, 2, 3, 4)", "held = []\n    held.append(xs)", "held = {}\n    held[xs] = 1",
+        "held = [0]\n    held[0] += 1", "held = time.monotonic()", "held = [time.monotonic(), 1]")}
+    R.check("literal_clone_copies (C21): a local reads as its value only while it still holds it: not one filled in place, nor a clock's (D7-s4-72)",
+            [n for n in got.values()] == [2, 2, 4, 0, 0, 0, 0, 0], f"{got}")
 
 
 def literal_same_arms() -> None:
@@ -2734,6 +2768,7 @@ def main() -> int:
     footprint_methods()
     annotated_clones()
     literal_same_arms()
+    honest_counters()
     shared_helpers()
     dead_public_names()
 

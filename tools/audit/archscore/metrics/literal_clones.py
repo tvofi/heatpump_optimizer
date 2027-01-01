@@ -16,7 +16,8 @@ members, an occurrence whose enclosing spec is itself a clone being counted once
 Normalisation, so that re-spelling one value is not a fix (counter C20): a number is its float value (``15``
 and ``15.0``), a positional argument of a call to an in-package function (no ``*args``) is the keyword it
 binds, keyword arguments are in name order, and a dict's items in key order. A local bound once, in the same
-function, to a spec-shaped value reads as that value, and so does a module constant bound once to a literal
+function, to a spec-shaped value reads as that value unless the function changes it in place or the value is
+read by a call with no argument (``_local_specs``), and so does a module constant bound once to a literal
 (its own module's, or one imported by name from another package module) where the function does not bind the
 name itself (counter C21), so hoisting a literal into a local or a constant does not hide its copy.
 
@@ -193,9 +194,18 @@ class _Normalise(_SameArms):
 
 
 def _local_specs(fn: ast.AST, is_spec) -> dict[str, ast.AST]:
-    """C21: locals of ``fn`` bound exactly once, to a spec-shaped value."""
+    """C21: locals of ``fn`` bound exactly once, to a spec-shaped value they still hold where they are read.
+
+    Two are not (D7-s4-72): one ``fn`` changes in place (``rows = []``, then ``rows.append(..)`` or ``rows[k] = ..``),
+    whose value is what the loop left in it; and one whose value makes a call with no argument (``time.monotonic()``),
+    which says a different thing each time it runs."""
     bound: dict[str, list[ast.AST]] = defaultdict(list)
+    changed: set[str] = set()
     for n in ast.walk(fn):
+        if isinstance(n, ast.Attribute) and n.attr in C.MUTATORS and isinstance(n.value, ast.Name):
+            changed.add(n.value.id)
+        elif isinstance(n, (ast.Subscript, ast.Attribute)) and not isinstance(n.ctx, ast.Load) and isinstance(n.value, ast.Name):
+            changed.add(n.value.id)
         if isinstance(n, ast.Assign):
             for t in n.targets:
                 if isinstance(t, ast.Name):
@@ -207,7 +217,8 @@ def _local_specs(fn: ast.AST, is_spec) -> dict[str, ast.AST]:
                     elts=[i.optional_vars for i in n.items if i.optional_vars is not None])):
                 if isinstance(t, ast.Name):
                     bound[t.id].append(None)
-    return {k: v[0] for k, v in bound.items() if len(v) == 1 and v[0] is not None and is_spec(v[0], {})}
+    return {k: v[0] for k, v in bound.items() if len(v) == 1 and v[0] is not None and k not in changed and is_spec(v[0], {})
+            and not any(isinstance(c, ast.Call) and not c.args and not c.keywords for c in ast.walk(v[0]))}
 
 
 def specs(root: Path) -> dict[str, list[tuple[str, int]]]:
