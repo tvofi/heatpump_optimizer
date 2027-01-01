@@ -2,7 +2,7 @@
  "dimension": "D14",
  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
  "report_path": "dev/audit/rounds/round13/D14/s3/REPORT.md",
- "exposure": "dev/audit/config/bugclasses.json (mechanisms, instances, detector ideas) and its git log; the known-open list in the task; d14-gh-inputs.json (GitHub pull-request, review and Actions records). Pre-fix commits read: none beyond production trees 203b4dfc72, 86376ab448, 7aaeca63f4 and first-parent merges to the baseline, for D14-s3-06. gh was not run.",
+ "exposure": "dev/audit/config/bugclasses.json (mechanisms, instances, detector ideas) and its git log; the known-open list in the task; d14-gh-inputs.json (GitHub pull-request, review and Actions records). Pre-fix commits read: none beyond production trees 203b4dfc72, 86376ab448, 7aaeca63f4 and first-parent merges to the baseline, for D14-s3-06. gh was not run. Two web searches read public pages on Swedish grid tariffs.",
  "coverage": [
   {
    "step": "D14.M1",
@@ -17,20 +17,8 @@
    "step": "D14.M2",
    "enumerator": "python3 tools/audit/enumerate.py d14-classes",
    "universe": 88,
-   "examined": 77,
-   "not_reached": [
-    "N-comment-style",
-    "N-copy-style",
-    "N-duplicated-rule",
-    "N-entry-data-placement",
-    "N-name-sort",
-    "N-reap-lock",
-    "N-stamp-claim-conflict",
-    "N-partial-window-extrapolation",
-    "N-table-value",
-    "N-inverted-aggregate",
-    "N-event-misattribution"
-   ],
+   "examined": 88,
+   "not_reached": [],
    "redispatched": [
     {
      "item": "C1",
@@ -38,7 +26,7 @@
     },
     {
      "item": "C2",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C3",
@@ -46,7 +34,7 @@
     },
     {
      "item": "C4",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C5",
@@ -62,11 +50,11 @@
     },
     {
      "item": "C8",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C9",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C10",
@@ -74,7 +62,7 @@
     },
     {
      "item": "C11",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C12",
@@ -82,7 +70,7 @@
     },
     {
      "item": "C13",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C14",
@@ -102,7 +90,7 @@
     },
     {
      "item": "C18",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C19",
@@ -110,11 +98,11 @@
     },
     {
      "item": "C20",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C21",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C22",
@@ -126,7 +114,7 @@
     },
     {
      "item": "C24",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C25",
@@ -134,33 +122,21 @@
     },
     {
      "item": "C146",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C149",
-     "state": "not_reached"
+     "state": "examined"
     }
    ],
-   "evidence": "Each examined class has a command that ran: its ledger detector or barrier (run_detectors.py, 59 cells), a replay variant (replay_variants.py), or its row of d14-gh-inputs.json (window 2026-12-30 to 2026-12-31T19:15:35Z). The 11 not reached are open classes held by D14-s1. Known D14-s2-81 and D14-issue-3757/4767 seams met, not re-reported."
+   "evidence": "Each examined class has a command that ran: its ledger detector or barrier (run_detectors.py, 59 cells), a replay variant (replay_variants.py), or its row of d14-gh-inputs.json (window 2026-12-30 to 2026-12-31T19:15:35Z). The 11 open classes the fixtures publish no figure for were driven at their seams (open_classes.py) or by the census the tree carries (comment_ratchet.py, archscore vector.py, entities.py #1760). Known D14-s2-81 and D14-issue-3757/4767 seams met, not re-reported."
   },
   {
    "step": "D14.M3",
    "enumerator": "python3 tools/audit/enumerate.py d14-classes",
    "universe": 88,
-   "examined": 77,
-   "not_reached": [
-    "N-comment-style",
-    "N-copy-style",
-    "N-duplicated-rule",
-    "N-entry-data-placement",
-    "N-name-sort",
-    "N-reap-lock",
-    "N-stamp-claim-conflict",
-    "N-partial-window-extrapolation",
-    "N-table-value",
-    "N-inverted-aggregate",
-    "N-event-misattribution"
-   ],
+   "examined": 88,
+   "not_reached": [],
    "redispatched": [
     {
      "item": "C26",
@@ -248,7 +224,7 @@
     },
     {
      "item": "C47",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C48",
@@ -256,7 +232,7 @@
     },
     {
      "item": "C49",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C50",
@@ -272,11 +248,11 @@
     },
     {
      "item": "C53",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C54",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C55",
@@ -284,7 +260,7 @@
     },
     {
      "item": "C56",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C57",
@@ -292,7 +268,7 @@
     },
     {
      "item": "C58",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C59",
@@ -312,7 +288,7 @@
     },
     {
      "item": "C63",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C64",
@@ -320,11 +296,11 @@
     },
     {
      "item": "C65",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C66",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C67",
@@ -336,7 +312,7 @@
     },
     {
      "item": "C69",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C70",
@@ -409,20 +385,8 @@
    "step": "D14.M4",
    "enumerator": "python3 tools/audit/enumerate.py d14-classes",
    "universe": 88,
-   "examined": 77,
-   "not_reached": [
-    "N-comment-style",
-    "N-copy-style",
-    "N-duplicated-rule",
-    "N-entry-data-placement",
-    "N-name-sort",
-    "N-reap-lock",
-    "N-stamp-claim-conflict",
-    "N-partial-window-extrapolation",
-    "N-table-value",
-    "N-inverted-aggregate",
-    "N-event-misattribution"
-   ],
+   "examined": 88,
+   "not_reached": [],
    "redispatched": [
     {
      "item": "C82",
@@ -514,7 +478,7 @@
     },
     {
      "item": "C104",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C105",
@@ -522,7 +486,7 @@
     },
     {
      "item": "C106",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C107",
@@ -550,7 +514,7 @@
     },
     {
      "item": "C113",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C114",
@@ -558,7 +522,7 @@
     },
     {
      "item": "C115",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C116",
@@ -570,7 +534,7 @@
     },
     {
      "item": "C118",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C119",
@@ -578,7 +542,7 @@
     },
     {
      "item": "C120",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C121",
@@ -598,7 +562,7 @@
     },
     {
      "item": "C125",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C126",
@@ -606,11 +570,11 @@
     },
     {
      "item": "C127",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C128",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C129",
@@ -622,7 +586,7 @@
     },
     {
      "item": "C131",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C132",
@@ -694,10 +658,6 @@
   }
  ],
  "unfinished": [
-  {
-   "step": "D14.M2",
-   "what": "C146, C149 and the 11 open classes in not_reached (N-comment-style, N-copy-style, N-duplicated-rule, N-entry-data-placement, N-name-sort, N-reap-lock, N-stamp-claim-conflict, N-partial-window-extrapolation, N-table-value, N-inverted-aggregate, N-event-misattribution): D14-s1 holds the open status, and neither fixture publishes a figure that shows them (no peak tariff, no settled savings month, no draw log, no stop during a solve)."
-  },
   {
    "step": "D14.M3",
    "what": "C81: I1 ran its inventory (0 unpinned of 13417 sites) and null control in a complete clone; its kill arm was not verified, because baselining every driver did not finish and a run limited to two drivers cannot judge a survivor. C144: config-flow currency seams, burst tests of 14 task spawns and await interleaving at 28 async_load sites need more than the replay drives; D14-s1 and D14-s2 hold those classes. C147, C150: the named classes were executed here, but the pre-fix historical re-finds, the quiet-night fixture and the call-order permutation over every interval were not; the committed fixtures hold no quiet night."
@@ -1063,6 +1023,61 @@
    "value": "projected_peak_cost 82.98 -> 107.87 and 144.0 SEK"
   },
   {
+   "claim": "N-inverted-aggregate: the billed peak equals the brute-force mean of the three highest windows or days",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "0 of 40 months, 40 when planted"
+  },
+  {
+   "claim": "N-partial-window-extrapolation: coverage_factor answers nothing before 24 settled hours and month over settled hours after",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "0 of 149 instants, 47 when planted"
+  },
+  {
+   "claim": "N-event-misattribution: the replayed morning publishes one draw for the one shower recorded, none for the charge at 04:00",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "1 event"
+  },
+  {
+   "claim": "N-reap-lock: shutdown terminates the worker before the solve releases the transport lock",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "0 late, 1 when planted"
+  },
+  {
+   "claim": "N-stamp-claim-conflict: a branch that adds a claim merges over a claim-emptying stamp and keeps its own line and the new stamp",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "driver exit 0"
+  },
+  {
+   "claim": "N-table-value: unit, emitter, era and fuse constants equal their defining values; the Göteborg Energi 49 SEK/kW row matches a public price report",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "0 of 11, 1 when planted"
+  },
+  {
+   "claim": "N-copy-style: no shipped language mixes straight and curly double quotes",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "0 in 6 languages, 6 when planted"
+  },
+  {
+   "claim": "N-entry-data-placement: 41 numeric options are also held in entry.data; scaling the data copy changes no published series",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "0 series"
+  },
+  {
+   "claim": "N-name-sort: every entity family sorts as one run in every shipped language",
+   "command": "entities.py #1760; python3 tools/audit/archscore/vector.py <tree root>",
+   "value": "family_splits 0"
+  },
+  {
+   "claim": "N-duplicated-rule: clone counts of the tree; known open D14-issue-4734, no new site judged",
+   "command": "python3 tools/audit/archscore/vector.py <tree root>",
+   "value": "duplication 3, shape 21, literal 97 copies"
+  },
+  {
+   "claim": "known open D14-s1-04 class N-comment-style still reproduces: units with a sentence over 40 words, unchanged against the base",
+   "command": "PYTHONPATH=tests/hastub python3 tests/comment_ratchet.py",
+   "value": "1844 units, 0 added"
+  },
+  {
    "claim": "P10: every kernel arm of tests/replay.py passes; its only failures are cycle_cost (D14-s3-06)",
    "command": "PYTHONPATH=tests/hastub python3 tests/replay.py",
    "value": "232 of 234 pass"
@@ -1085,7 +1100,7 @@
   {
    "claim": "entities.py in a complete clone at the baseline; its two failures in the audit export are judged against this run",
    "command": "PYTHONPATH=tests/hastub python3 tests/entities.py",
-   "value": "2 of 3527 ENTITY CHECKS FAILED"
+   "value": "export: 2 of 3527 fail; clone: 2 of 3527 fail, two other checks that need a github.com origin; no check fails in both"
   },
   {
    "claim": "I1: the mutation site inventory agrees with the ledger and the comment-only null control survives every driver in play",
@@ -1144,6 +1159,7 @@
   "dev/audit/rounds/round13/D14/s3/show_diff.py",
   "dev/audit/rounds/round13/D14/s3/reintroduce.py",
   "dev/audit/rounds/round13/D14/s3/replay_class_checks.py",
+  "dev/audit/rounds/round13/D14/s3/open_classes.py",
   "dev/audit/rounds/round13/D14/s3/replay_clock.py",
   "dev/audit/rounds/round13/D14/s3/replay_events.py",
   "dev/audit/rounds/round13/D14/s3/no_default_units.py",
@@ -1168,6 +1184,18 @@
    "file": "tools/audit/seat/bus.sh",
    "symbol": "N-orphaned-handoff",
    "what": "One handoff is stranded in the window: topic r13-nzone-proto-p1-p3, 56.7 h old, no pull request."
+  },
+  {
+   "owner_seat": "D14-s1",
+   "file": "custom_components/heatpump_optimizer/grid_fee.py",
+   "symbol": "SWEDEN_CATALOG ellevio_villa_effekt_2026",
+   "what": "The row is labelled to 2026-05-31 and is still offered; Swedish press reports that Ellevio ended the villa capacity fee on 2026-06-01. Göteborg Energi announced time-of-use capacity fees from 2026-09-01 for remaining groups, so its row may be out of date too."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "dev/audit/README.md",
+   "symbol": "Round start, step 2",
+   "what": "The documented command python3 tools/audit/archscore/vector.py custom_components/heatpump_optimizer exits 1 (FileNotFoundError); the tool takes the tree root and exits 0 with a dot."
   },
   {
    "owner_seat": "unknown",
