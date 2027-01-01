@@ -1,4 +1,4 @@
-INCOMPLETE (8 of 12)
+INCOMPLETE (9 of 12)
 
 Rows are in rows.jsonl, as perturb.py printed them. Load is /proc/loadavg (1, 5, 15 min) at start and end of each cell.
 
@@ -12,6 +12,7 @@ Rows are in rows.jsonl, as perturb.py printed them. Load is /proc/loadavg (1, 5,
 | tools/pr/prepr.sh:1242:22 | red | 1 | 3528.7 | start 2027-01-01T11:01:50Z load 2.98 4.90 3.55 | end 2027-01-01T12:00:59Z load 2.93 3.90 4.25 exit 0 |
 | tools/pr/prepr.sh:1451:2 | red | 1 | 664.8 | start 2027-01-01T11:49:24Z load 5.31 4.48 4.46 | end 2027-01-01T12:00:49Z load 2.83 3.91 4.26 exit 0 |
 | tools/pr/prepr.sh:1749:112 | red | 1 | 346.3 | start 2027-01-01T11:49:28Z load 5.21 4.47 4.46 | end 2027-01-01T11:55:36Z load 4.87 4.08 4.27 exit 0 |
+| tools/pr/prepr.sh:1884:2 | red | 1 | 654.4 | start 2027-01-01T11:55:40Z load 5.20 4.16 4.30 | end 2027-01-01T12:06:54Z load 4.24 4.00 4.23 exit 0 |
 
 ## Set-up notes
 - Instruments: seats/D11-s3/ at a469efffa30f60efe9fc37e73c67123ad31da528, placed at dev/audit/rounds/round13/D11/s3/ of a separate checkout of the baseline.
