@@ -2,7 +2,7 @@
 
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Every verdict is in REPORT.json. Counts decide here, not milliseconds: several runs shared four cores, so `load1` lay between 1 and 14 while I measured; `thread_factor` is quoted beside each number and the timing findings were weighed on call counts and ratios.
 
-Totals: verified 687, weakened 230, refuted 43, unreproduced 5, merged 47 of 1012.
+Totals: verified 685, weakened 234, refuted 43, unreproduced 3, merged 47 of 1012.
 
 ## How it was measured
 
@@ -196,7 +196,7 @@ weakened 11, verified 7, merged 3, refuted 2.
 
 Measured by hand:
 
-- **D9-s1-04** weakened(low), votes weaken/low: 189.36 Pi s; optimize_per_cycle_max 2; 13 of 17 cycles over B1 (perturbed 116.09 Pi s, optimize_per_cycle_max 1, 12 of 17 over B1); load1 13.27, thread_factor n/a. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16` 13 of 17 cycles over the budget here, 12 claimed; the main solve is the breach, not the tile, and tiles are off by default.
+- **D9-s1-04** weakened(low), votes weaken/low: 189.36 Pi s; optimize_per_cycle_max 2; 13 of 17 cycles over B1 (perturbed 116.09 Pi s, optimize_per_cycle_max 1, 12 of 17 over B1); load1 13.27, thread_factor 1.00012. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16` 13 of 17 cycles over the budget here, 12 claimed; the main solve is the breach, not the tile, and tiles are off by default.
 - **D9-s1-74** refuted(none), votes refute/low: sleep_1ms_worst_max_gap_ms=132.90 ms; load1 10.63, thread_factor 1.0283. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/gil_hold.py --repeats 2 --only winter_single_dhw,winter_two_zone_dhw,wood_coil,dhw_build_store_program` 135 ms needs the thread. In production the call goes to the worker process first and a thread serves only as the named fallback; the vote measures 5.9 ms as the longest gap there.
 - **D9-s1-75** weakened(low), votes weaken/low: 157.19 ms loop thread CPU; 576000 iterations (perturbed 1x 24h 57600 iters 16.41 ms -> 10x 576000 iters 157.19 ms; 4); load1 11.43, thread_factor 1.0000. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb scale_10x` Vote weighed: 1) The arms over B3 are not reachable: the request is fixed at 15-minute and hourly data for 3 days, so a 10x series cannot arrive. 2) The 48 h arm is not either: horizon_hours is 24.0 and no option writes it
 - **D9-s1-77** weakened(medium), votes weaken/medium: 40013.75 ms; msm 3, lbf 47, sse 100491, valved 771264, cap_repair_solves 2 (perturbed cold null msm 1, lbf 15, sse 39718, valved 182016, cap solve); load1 11.43, thread_factor 1.0001. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_35l` Vote weighed: 1) Is the cost the tracer's? No: untraced 375 Pi s against 462 traced, the same 521,472 flow calls. 2) The cause is not
@@ -219,6 +219,7 @@ Measured by hand:
 - **D4-s3-01** weakened(medium), votes weaken/medium: tooltip_eur_worst_error=42.9 %; load1 10.45, thread_factor 1. `NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs` Vote weighed: ['HIGH test. What does the house do wrong: nothing, the optimizer and the plan use the exact price; only the hover text is rounded. How often: every hover in a euro home, 48 of 72 steps off by over 5 %.
 - **D4-s3-03** weakened(low), votes weaken/low: legend_gap_max=96.1 px; load1 11.86, thread_factor 1. `NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs` Vote weighed: ["The claim says both swatches are 72 to 96 px off in 36 of 36 cells. The finder's metric keeps only the maximum of each cell. Per label, only 'promised' is off (18 of 36); 'measured' sits at 6.0 px.
 - **D4-s3-04** verified(low), votes verify/low: bar_start_spread_max=7.2 px; load1 11.13, thread_factor 1. `NODE_PATH=$HOME/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/pw-browsers HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/findings.mjs` 
+- **D4-s3-10** weakened(low), votes weaken/low: 2 (perturbed 0 with both flags; --unfold alone 1, --live-svg alone 1); load1 n/a, thread_factor n/a. `HPO_PLANDATA=<plan.json> node dev/audit/rounds/round13/D4/s3/drift_reach.mjs` 2 of 10 gate states render nothing they name; the picker state renders once its fold is opened (2 to 1). A mutant that labels the hot-water add button as heating passes tests/card.mjs too (rc 0, own run), so no suite of the two sees that menu. A gap of the tests, nothing a household meets: low.
 - **D4-s3-71** verified(medium), votes verify/medium: 2.39 ratio (2.61 the other way; matched 6.54 and 7.13); load1 n/a, thread_factor n/a. `HPO_PLANDATA=$TMPDIR/plandata.json node dev/audit/rounds/round13/D4/s3-twin/m3_theme_contrast.mjs` Taken in Chromium on the mounted card: 2.61:1 with dark variables and darkMode false, 2.39:1 the other way round, 7.13 and 6.54 when they agree.
 
 ## D10
@@ -277,12 +278,12 @@ Measured by hand:
 
 ## D11
 
-verified 24, weakened 12, unreproduced 2.
+verified 24, weakened 14.
 
 Measured by hand:
 
-- **D11-s2-01** unreproduced(high), votes weaken/high: not run: inputs absent (perturbed not run); load1 8.36, thread_factor n/a. `python3 dev/audit/rounds/round13/D11/s2/receipts.py --prs $HOME/work/prs --suites $HOME/work/suites.json --repo $REPO` The inputs are pull-request and rule-suite listings from GitHub, which this seat does not read; without them the harness gives 0 or stops. The vote re-took it from its own listing. Not re-measured here, so neither confirmed nor ruled out.
-- **D11-s2-02** unreproduced(high), votes verify/high: not run: inputs absent (perturbed not run); load1 8.36, thread_factor n/a. `python3 dev/audit/rounds/round13/D11/s2/unreviewed.py --prs $HOME/work/prs --repo $REPO` The inputs are pull-request and rule-suite listings from GitHub, which this seat does not read; without them the harness gives 0 or stops. The vote re-took it from its own listing. Not re-measured here, so neither confirmed nor ruled out.
+- **D11-s2-01** weakened(high), votes weaken/high: 15 of 81 ungated merges (17 claimed; null 0), from the verifier's listing; load1 8.36, thread_factor n/a. `python3 dev/audit/rounds/round13/D11/s2/receipts.py --prs $HOME/work/prs --suites $HOME/work/suites.json --repo $REPO` Judged from the verifier's own listing (handoff-wip/finder-r13-verify-D11-5), since the input is a GitHub listing this seat does not fetch: 15 merges, not 17, reached main with no green gate and no receipt for the head; 0 when every gate run reads as success. 8 of the finder's 17 came after the ruling that set the condition. Two of them are named as the cause of the reds that #4819 repaired. Nothing on origin checks it after the merge.
+- **D11-s2-02** weakened(medium), votes verify/high: 16 by the metric, 4 to 6 with no verdict at all, from the verifier's listing; load1 8.36, thread_factor n/a. `python3 dev/audit/rounds/round13/D11/s2/unreviewed.py --prs $HOME/work/prs --repo $REPO` Judged from the verifier's own listing (handoff-wip/finder-r13-verify-D11-5). By the metric 16 merges carry no merge line of a reviewer; once verdicts on rebased heads, members and probe refs are allowed for, 4 to 6 reached main with none, two of them after a blocked one. No broken main is traced to them, so medium.
 - **D11-s1-04** weakened(low), votes weaken/low: uncovered_judging=260 count; load1 7.03, thread_factor 1.00. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/classify.py` Vote weighed: Development process only: no household meets it. The count holds: 60 of 60 sampled green, 24 of 24 control sites red; 124 of 260 were eligible for the draw. Three attacks land.
 - **D11-s2-04** verified(low), votes verify/low: 16 of 18 by my pattern (14 claimed); 0 with the sentence; load1 7.75, thread_factor n/a. `python3 dev/audit/rounds/round13/D11/s2/standards.py --api $HOME/work/api --prs $HOME/work/prs` Re-taken without the GitHub inputs: by my own pattern 16 of 18 contracts hold no sentence that text read is data and no instruction (two are retired stubs); the finder counts 14. Nothing mechanical stops a seat from obeying such text, and most seats are sent to the shared terms: low.
 - **D11-s2-05** verified(low), votes verify/low: 0, 0 and 0 files; halt-all 1 (grant only); load1 7.75, thread_factor n/a. `python3 dev/audit/rounds/round13/D11/s2/standards.py --api $HOME/work/api --prs $HOME/work/prs` Re-taken by search over CLAUDE.md and dev/governance: a seat incident record, a model inventory and a vendor-outage fallback are named in 0 files, a halt-all order in one decision that voids a grant only.
@@ -295,6 +296,7 @@ Measured by hand:
 - **D11-s6-05** verified(low), votes verify/low: dead_rot_lines=1 count; load1 14.31, thread_factor 1.0. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/rot_lines.py` 
 - **D11-s6-06** verified(low), votes verify/low: vacuous=1 count; load1 12.85, thread_factor 1.0. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/vacuous_args.py` 
 - **D11-s7-01** weakened(low), votes weaken/low: unproven_lanes=6 lanes; load1 11.84, thread_factor 1.0. `python3 dev/audit/rounds/round13/D11/s7/nightly_fail_open.py` Vote weighed: The mechanism is real: killed by signal 9, decide leaves the job green with 0 lanes run, a record is written, and the next night at the same sha reads UNCHANGED. Three limits lower it.
+- **D11-s7-02** weakened(low), votes weaken/low: 19 of 19 sampled sites as the finder's table; 0 to 11 of 11 with the control emptied (237 claimed); load1 11.78, thread_factor n/a. `python3 dev/audit/rounds/round13/D11/s7/mutate.py --out R.tsv, and for prepr.sh python3 dev/audit/rounds/round13/D11/s7/prepr_sections.py --out P.tsv` The whole run takes over an hour, so a part was taken: the tool the finding perturbs goes from 0 to 11 of 11 free sites when its control is emptied, and a random sample of 19 of its 470 sites outside prepr.sh agrees with the finder's table. The vote counts 159 free there and 77 of 78 in prepr.sh; as shipped both tools refuse.
 - **D11-s7-04** verified(low), votes verify/low: false_red_claims=1 count; load1 11.78, thread_factor 1.0. `python3 dev/audit/rounds/round13/D11/s7/record_summary.py` 
 - **D11-s7-05** weakened(low), votes weaken/low: unnoticed=20 cells; load1 11.78, thread_factor 1.0. `python3 dev/audit/rounds/round13/D11/s7/copy_drift.py` Vote weighed: No check compares the copies: that stands. entities.py whole exits 0 with my four faults in all four copies. But the con
 
@@ -308,7 +310,7 @@ Measured by hand:
 
 ## D6
 
-verified 112, weakened 15, refuted 2, merged 2.
+verified 110, weakened 17, refuted 2, merged 2.
 
 Measured by hand:
 
@@ -316,7 +318,13 @@ Measured by hand:
 - **D6-s5-67** verified(low), votes verify/low: false=2 units; load1 13.77, thread_factor 1.20. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/seat/instruments/scorecard.py.md` 
 - **D6-s1-03** weakened(low), votes unresolved/low: 4 of 4 steps with a finite fee (1 unit confirmed of 6); load1 12.88, thread_factor n/a. `REPO=<full clone> python3 dev/audit/rounds/round13/D6/s1/release_prs.py` Line 326 is false: 4 of 4 steps get a finite fee with the entity absent, unavailable or text. The other units of the claimed 6 rest on a clone this box lacks, so the count is not confirmed.
 - **D6-s1-05** refuted(none), votes refute/low: 0 false units; load1 12.88, thread_factor n/a. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/doc_probes.py` The sentence holds: with one zone no buffer is carried and the plan does not move.
+- **D6-s2-05** verified(low), votes verify/low: 1 message (perturbed 0); load1 n/a, thread_factor n/a. `PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py notification_texts` 
 - **D6-s3-03** refuted(none), votes refute/none: 0 of 1488; load1 11.07, thread_factor n/a. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/ui_claims.py` 0 of 1488 logged calls at or under the cap are misstated; the state above the cap, where the count would be wrong, is not one the solver logs.
+- **D6-s3-05** verified(low), votes verify/low: 5 sentences, 4 of them the finding's (perturbed 3); load1 n/a, thread_factor n/a. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py` 
+- **D6-s10-01** weakened(low), votes verify/low: 4 of 4 facts tried false (25 claimed); load1 n/a, thread_factor n/a. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py fi` findings.py, which the finding cites, is not in the tree. Of its facts I re-took four with the verifier's script, all false; the count of 25 itself is not re-taken, and some facts are one statement twice.
+- **D6-s10-02** weakened(low), votes verify/low: 6 of 6 facts tried false (19 claimed); load1 n/a, thread_factor n/a. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py arch` findings.py is not in the tree. Six of its facts re-taken with the verifier's script, all false, among them that Tibber and Open-Meteo are reached through an entity; the count of 19 is not re-taken.
+- **D6-s10-03** weakened(low), votes weaken/low: 5 of 6 cells without the credit; load1 n/a, thread_factor n/a. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py wood` Re-taken with the verifier's script, since the cited harness is not in the tree: a combi cell gets no fire credit in 5 of 6 cases, and 0 of 6 with the probe passed as the pump side. Opt-in layout: low.
+- **D6-s10-05** weakened(low), votes weaken/low: 2.47 K in the loop at weight 20 (3.42 claimed on one plan); load1 n/a, thread_factor n/a. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py comfort` The cited harness is not in the tree. With the verifier's closed loop, weight 20 dips 2.47 K on the extreme day, 1.38 K on the typical one and 2.45 K on a flat price; a thermostat of the same house dips 2.16 K (vote). The help overstates on single plans, little in the loop.
 
 ## D5
 
@@ -378,6 +386,8 @@ Measured by hand:
 - **D5-s1-52** verified(low), votes verify/low: long_sentence_units=183 units; load1 11.87, thread_factor 1.000. `PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/mech.py` 
 - **D5-s1-53** verified(low), votes verify/low: c3_fail=10 units; load1 12.52, thread_factor n/a. `PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py` 
 - **D5-s1-54** weakened(low), votes weaken/low: c4_fail=4 units; vote counts 2 of 4 meet C4 when read: features_plan.py#9d8b4eca4a and replan.py#791d0ace8d; load1 12.52, thread_factor n/a. `PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py` Vote weighed: The other two state a reason that deletion loses, which C4 excludes: arch_score_head.py#fd246efbc5 says why the table is empty (the write goes to a new context, which is no site)
+- **D5-s10-18** verified(low), votes verify/low: 6 units, 4 of them the finding's (perturbed 0); load1 n/a, thread_factor n/a. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file .claude/workflows/web-fix-wave.js` 
+- **D5-s10-33** verified(low), votes verify/low: 3 units, 1 of them the finding's (perturbed 0); load1 n/a, thread_factor n/a. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file .claude/workflows/web-stamp.js` 
 - **D5-s10-44** refuted(none), votes refute/low: 0 of 1; load1 n/a, thread_factor n/a. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py` The name resolves: coord_footprint_v1 stands in dev/programme/rosters/wave-r9-groups.json.
 - **D5-s2-17** verified(low), votes verify/low: rows=1 claims; load1 13.77, thread_factor 1.00. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/hotfile_conflicts.py` 
 - **D5-s2-28** verified(low), votes verify/low: rows=1 claims; load1 12.63, thread_factor 1.00. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_cop_partload.py` 
@@ -446,7 +456,7 @@ Same as the row 29, different 0, not taken 1. The draw was made when 707 of the 
 - The advisor's house-meter row: 26.25 and 30 EUR come only from payloads the harnesses write; the verifier counted 0 above zero in 12 production cells. Repairing `or 45.0` (D8-s1-73) is a clean-up, the row that can never exceed zero is the larger fault and has no finding.
 - `tools/audit/regret_oracle.py` holds each channel under the pump limit, not their sum: 4 of 4 winning schedules of D0-s3-73 exceed the pump. An instrument fault, class P3, without a finding.
 - D2-s2-76: the verifier reached a cap 1.4820 kW too low by another route. The filed harness is void; a new one would decide it.
-- The mutant that puts the heating text on the hot-water add button was not run here; it stays a lead of D4-s3-10.
+- The mutant that puts the heating text on the hot-water add button survives: `tests/card.mjs` ends with rc 0 on the clean card and rc 0 on the mutant (own run). It belongs to D4-s3-10, whose gate states open no slot menu.
 - The baseline archive carries macOS `._*.py` files. Every harness that globs `*.py` stops on them; whoever re-runs one needs a copy without them.
 - Repaired after the baseline (#5064, #5065, #5066, #5067, #5070, #5079): only their numbers and short names were given to this seat. No finding here is named the same fault, since GitHub was not read.
 
