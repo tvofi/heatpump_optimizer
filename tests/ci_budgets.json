@@ -1,6 +1,6 @@
 {
  "archscore._inlined_bases": 0,
- "archscore.card_clone_copies": 18,
+ "archscore.card_clone_copies": 16,
  "archscore.card_dead_definitions": 0,
  "archscore.card_rule_copies": 3,
  "archscore.computed_attr_access": 32,
