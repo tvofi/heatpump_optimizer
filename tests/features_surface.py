@@ -16161,5 +16161,19 @@ R.check("the sensor page's price, temperature and set-point fields stand under h
         {_st_groups[k] for k in ("price_entity", "price_vat", "price_surcharge")} == {"pricing"}
         and {k for k, g in _st_groups.items() if g == "temperatures"} == {"indoor_temp_entity", "outdoor_temp_entity"}
         and sum(g == "space_setpoint" for g in _st_groups.values()) == 8, str(_st_groups))
+from heatpump_optimizer import services as _ar_services  # noqa: E402
+
+
+def _ar_taken(data: dict) -> bool:
+    try:
+        return _ar_services.SERVICE_SCHEMA_CLEAR_MANUAL_PLAN(data) == data
+    except Exception:  # noqa: BLE001 - voluptuous refuses with its own type
+        return False
+
+
+R.check(
+    "clear_manual_plan takes an entry id or nothing, and refuses a field it does not have",
+    _ar_taken({}) and _ar_taken({"entry_id": "e"}) and not _ar_taken({"dhw_slots": []}),
+)
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
