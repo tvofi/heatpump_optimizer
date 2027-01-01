@@ -1,0 +1,164 @@
+## cop_frost.py
+wt fold COPFROST counters -1 C defrost every  60 min: COP folds  99 scale 0.980; counted COP 2.520, planned with 2.520, ratio 1.000
+wt fold COPFROST counters -1 C defrost every  90 min: COP folds  99 scale 0.989; counted COP 2.615, planned with 2.611, ratio 0.998
+wt fold COPFROST counters -1 C defrost every 180 min: COP folds  99 scale 0.993; counted COP 2.708, planned with 2.688, ratio 0.993
+wt fold COPFROST counters -6 C defrost every  60 min: COP folds  99 scale 0.934; counted COP 2.126, planned with 2.133, ratio 1.003
+wt fold COPFROST counters -6 C defrost every  90 min: COP folds  99 scale 0.957; counted COP 2.206, planned with 2.207, ratio 1.000
+wt fold COPFROST counters -6 C defrost every 180 min: COP folds  99 scale 0.977; counted COP 2.285, planned with 2.278, ratio 0.997
+base  COPFROST counters -1 C defrost every   0 min: COP folds  99 scale 1.000; counted COP 2.800, planned with 2.800, ratio 1.000
+wt  COPFROST counters -1 C defrost every   0 min: COP folds  99 scale 1.000; counted COP 2.800, planned with 2.800, ratio 1.000
+base  COPFROST counters -1 C defrost every  60 min: COP folds  99 scale 0.980; counted COP 2.520, planned with 2.520, ratio 1.000
+wt  COPFROST counters -1 C defrost every  60 min: COP folds   0 scale 1.000; counted COP 2.520, planned with 2.573, ratio 1.021
+base  COPFROST counters -1 C defrost every  90 min: COP folds  99 scale 0.989; counted COP 2.615, planned with 2.611, ratio 0.998
+wt  COPFROST counters -1 C defrost every  90 min: COP folds  33 scale 1.037; counted COP 2.615, planned with 2.737, ratio 1.047
+base  COPFROST counters -1 C defrost every 180 min: COP folds  99 scale 0.993; counted COP 2.708, planned with 2.688, ratio 0.993
+wt  COPFROST counters -1 C defrost every 180 min: COP folds  66 scale 1.026; counted COP 2.708, planned with 2.778, ratio 1.026
+base  COPFROST counters -6 C defrost every   0 min: COP folds  99 scale 1.000; counted COP 2.362, planned with 2.362, ratio 1.000
+wt  COPFROST counters -6 C defrost every   0 min: COP folds  99 scale 1.000; counted COP 2.362, planned with 2.362, ratio 1.000
+base  COPFROST counters -6 C defrost every  60 min: COP folds  99 scale 0.934; counted COP 2.126, planned with 2.133, ratio 1.003
+wt  COPFROST counters -6 C defrost every  60 min: COP folds   0 scale 1.000; counted COP 2.126, planned with 2.284, ratio 1.074
+base  COPFROST counters -6 C defrost every  90 min: COP folds  99 scale 0.957; counted COP 2.206, planned with 2.207, ratio 1.000
+wt  COPFROST counters -6 C defrost every  90 min: COP folds  33 scale 1.014; counted COP 2.206, planned with 2.341, ratio 1.061
+base  COPFROST counters -6 C defrost every 180 min: COP folds  99 scale 0.977; counted COP 2.285, planned with 2.278, ratio 0.997
+wt  COPFROST counters -6 C defrost every 180 min: COP folds  66 scale 1.010; counted COP 2.285, planned with 2.355, ratio 1.031
+base  COPFROST meter    -1 C defrost every   0 min: COP folds 199 scale 1.004; counted COP 2.800, planned with 2.811, ratio 1.004
+wt  COPFROST meter    -1 C defrost every   0 min: COP folds 199 scale 1.004; counted COP 2.800, planned with 2.811, ratio 1.004
+base  COPFROST meter    -1 C defrost every  60 min: COP folds 199 scale 0.998; counted COP 2.520, planned with 2.567, ratio 1.019
+wt  COPFROST meter    -1 C defrost every  60 min: COP folds 100 scale 1.105; counted COP 2.520, planned with 2.844, ratio 1.129
+base  COPFROST meter    -1 C defrost every  90 min: COP folds 199 scale 0.999; counted COP 2.615, planned with 2.637, ratio 1.009
+wt  COPFROST meter    -1 C defrost every  90 min: COP folds 133 scale 1.071; counted COP 2.615, planned with 2.829, ratio 1.082
+base  COPFROST meter    -1 C defrost every 180 min: COP folds 199 scale 1.000; counted COP 2.708, planned with 2.707, ratio 1.000
+wt  COPFROST meter    -1 C defrost every 180 min: COP folds 166 scale 1.037; counted COP 2.708, planned with 2.808, ratio 1.037
+base  COPFROST meter    -6 C defrost every   0 min: COP folds 199 scale 1.025; counted COP 2.362, planned with 2.421, ratio 1.025
+wt  COPFROST meter    -6 C defrost every   0 min: COP folds 199 scale 1.025; counted COP 2.362, planned with 2.421, ratio 1.025
+base  COPFROST meter    -6 C defrost every  60 min: COP folds 199 scale 0.967; counted COP 2.126, planned with 2.209, ratio 1.039
+wt  COPFROST meter    -6 C defrost every  60 min: COP folds 100 scale 1.071; counted COP 2.126, planned with 2.445, ratio 1.150
+base  COPFROST meter    -6 C defrost every  90 min: COP folds 199 scale 0.986; counted COP 2.206, planned with 2.274, ratio 1.031
+wt  COPFROST meter    -6 C defrost every  90 min: COP folds 133 scale 1.056; counted COP 2.206, planned with 2.437, ratio 1.104
+base  COPFROST meter    -6 C defrost every 180 min: COP folds 199 scale 1.004; counted COP 2.285, planned with 2.340, ratio 1.024
+wt  COPFROST meter    -6 C defrost every 180 min: COP folds 166 scale 1.040; counted COP 2.285, planned with 2.425, ratio 1.061
+## longint.py
+base   30 min, defrost every   0: cycles 240 cop folds 239 scale 1.0039 envelope 0 flow [('samples', 238)] {'bias_k': 11.32, 'samples': 238, 'last_supply_c': 35.14, 'heat_output_kw': 3.0}
+base   30 min, defrost every  60: cycles 240 cop folds 239 scale 0.9980 envelope 0 flow [('samples', 238)] {'bias_k': 11.49, 'samples': 238, 'last_supply_c': 35.47, 'heat_output_kw': 3.45}
+base   30 min, defrost every  90: cycles 240 cop folds 239 scale 1.0009 envelope 0 flow [('samples', 238)] {'bias_k': 11.43, 'samples': 238, 'last_supply_c': 35.35, 'heat_output_kw': 3.29}
+wt   30 min, defrost every   0: cycles 240 cop folds 239 scale 1.0039 envelope 0 flow [('samples', 238)] {'bias_k': 11.32, 'samples': 238, 'last_supply_c': 35.14, 'heat_output_kw': 3.0}
+wt   30 min, defrost every  60: cycles 240 cop folds 120 scale 1.1083 envelope 0 flow [('samples', 238)] {'bias_k': 11.49, 'samples': 238, 'last_supply_c': 35.47, 'heat_output_kw': 3.45}
+wt   30 min, defrost every  90: cycles 240 cop folds 160 scale 1.0722 envelope 0 flow [('samples', 238)] {'bias_k': 11.43, 'samples': 238, 'last_supply_c': 35.35, 'heat_output_kw': 3.29}
+base   60 min, defrost every  60: cycles 120 cop folds 119 scale 0.8871 envelope 0 flow [('samples', 118)] {'bias_k': 11.78, 'samples': 118, 'last_supply_c': 35.46, 'heat_output_kw': 2.76}
+base   60 min, defrost every  90: cycles 120 cop folds 119 scale 0.9997 envelope 0 flow [('samples', 118)] {'bias_k': 11.45, 'samples': 118, 'last_supply_c': 35.35, 'heat_output_kw': 3.29}
+base   60 min, defrost every 120: cycles 120 cop folds 119 scale 0.9500 envelope 0 flow [('samples', 118)] {'bias_k': 11.54, 'samples': 118, 'last_supply_c': 35.29, 'heat_output_kw': 3.21}
+wt   60 min, defrost every  60: cycles 120 cop folds   0 scale 1.0000 envelope 0 flow [('samples', 118)] {'bias_k': 11.78, 'samples': 118, 'last_supply_c': 35.46, 'heat_output_kw': 2.76}
+wt   60 min, defrost every  90: cycles 120 cop folds  40 scale 1.0487 envelope 0 flow [('samples', 118)] {'bias_k': 11.45, 'samples': 118, 'last_supply_c': 35.35, 'heat_output_kw': 3.29}
+wt   60 min, defrost every 120: cycles 120 cop folds  60 scale 1.0447 envelope 0 flow [('samples', 118)] {'bias_k': 11.54, 'samples': 118, 'last_supply_c': 35.29, 'heat_output_kw': 3.21}
+base  120 min, defrost every   0: cycles 60 cop folds  59 scale 1.0036 envelope 0 flow [('samples', 58)] {'bias_k': 11.35, 'samples': 58, 'last_supply_c': 35.14, 'heat_output_kw': 3.0}
+base  120 min, defrost every  60: cycles 60 cop folds  59 scale 0.8977 envelope 0 flow [('samples', 58)] {'bias_k': 11.75, 'samples': 58, 'last_supply_c': 35.46, 'heat_output_kw': 2.76}
+base  120 min, defrost every  90: cycles 60 cop folds  59 scale 0.9965 envelope 0 flow [('samples', 58)] {'bias_k': 11.49, 'samples': 58, 'last_supply_c': 35.35, 'heat_output_kw': 3.29}
+base  120 min, defrost every 120: cycles 60 cop folds  59 scale 0.8653 envelope 0 flow [('samples', 58)] {'bias_k': 11.7, 'samples': 58, 'last_supply_c': 35.29, 'heat_output_kw': 2.57}
+base  120 min, defrost every 180: cycles 60 cop folds  59 scale 0.9724 envelope 0 flow [('samples', 58)] {'bias_k': 11.47, 'samples': 58, 'last_supply_c': 35.24, 'heat_output_kw': 3.14}
+wt  120 min, defrost every   0: cycles 60 cop folds  59 scale 1.0036 envelope 0 flow [('samples', 58)] {'bias_k': 11.35, 'samples': 58, 'last_supply_c': 35.14, 'heat_output_kw': 3.0}
+wt  120 min, defrost every  60: cycles 60 cop folds   0 scale 1.0000 envelope 0 flow [('samples', 58)] {'bias_k': 11.75, 'samples': 58, 'last_supply_c': 35.46, 'heat_output_kw': 2.76}
+wt  120 min, defrost every  90: cycles 60 cop folds   0 scale 1.0000 envelope 0 flow [('samples', 58)] {'bias_k': 11.49, 'samples': 58, 'last_supply_c': 35.35, 'heat_output_kw': 3.29}
+wt  120 min, defrost every 120: cycles 60 cop folds   0 scale 1.0000 envelope 0 flow [('samples', 58)] {'bias_k': 11.7, 'samples': 58, 'last_supply_c': 35.29, 'heat_output_kw': 2.57}
+wt  120 min, defrost every 180: cycles 60 cop folds  20 scale 1.0148 envelope 0 flow [('samples', 58)] {'bias_k': 11.47, 'samples': 58, 'last_supply_c': 35.24, 'heat_output_kw': 3.14}
+wt window  30 min, defrost every  90: cycles 240 cop folds 160 scale 1.0722 envelope 0 flow [('samples', 238)] {'bias_k': 11.43, 'samples': 238, 'last_supply_c': 35.35, 'heat_output_kw': 3.29}
+wt window  60 min, defrost every  90: cycles 120 cop folds  80 scale 1.0617 envelope 0 flow [('samples', 118)] {'bias_k': 11.45, 'samples': 118, 'last_supply_c': 35.35, 'heat_output_kw': 3.29}
+wt window 120 min, defrost every  90: cycles 60 cop folds  40 scale 1.0439 envelope 0 flow [('samples', 58)] {'bias_k': 11.49, 'samples': 58, 'last_supply_c': 35.35, 'heat_output_kw': 3.29}
+## frost.py
+wt FROST counter            defrost every  30 min: house folds  99 scale 1.1328 earned True cop folds 0 | asks let through {'store': '2/400', 'space_heat': '698/698', 'metered_space_heat': '1/200', 'ceiling': '0/199'}
+base FROST counter            defrost every   0 min: house folds  99 scale 0.9940 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '32/199'}
+base FROST counter            defrost every  30 min: house folds  99 scale 1.1328 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+wt FROST counter            defrost every   0 min: house folds  99 scale 0.9940 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '32/199'}
+base FROST counter            defrost every  60 min: house folds  99 scale 1.0523 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+wt FROST counter            defrost every  60 min: house folds  99 scale 1.0523 earned True cop folds 0 | asks let through {'store': '202/400', 'space_heat': '698/698', 'metered_space_heat': '101/200', 'ceiling': '98/199'}
+wt FROST counter            defrost every  90 min: house folds  99 scale 1.0310 earned True cop folds 0 | asks let through {'store': '268/400', 'space_heat': '698/698', 'metered_space_heat': '134/200', 'ceiling': '130/199'}
+base FROST counter            defrost every  90 min: house folds  99 scale 1.0310 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+base FROST counter            defrost every 180 min: house folds  99 scale 1.0114 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '49/199'}
+wt FROST counter            defrost every 180 min: house folds  99 scale 1.0114 earned True cop folds 0 | asks let through {'store': '334/400', 'space_heat': '698/698', 'metered_space_heat': '167/200', 'ceiling': '40/199'}
+base FROST heatmeter          defrost every   0 min: house folds 199 scale 0.9978 earned True cop folds 199 | asks let through {'store': '796/796', 'space_heat': '797/797', 'metered_space_heat': '200/200', 'ceiling': '32/199'}
+wt FROST heatmeter          defrost every   0 min: house folds 199 scale 0.9978 earned True cop folds 199 | asks let through {'store': '796/796', 'space_heat': '797/797', 'metered_space_heat': '200/200', 'ceiling': '32/199'}
+wt FROST heatmeter          defrost every  30 min: house folds 199 scale 1.1224 earned True cop folds 0 | asks let through {'store': '2/796', 'space_heat': '797/797', 'metered_space_heat': '1/200', 'ceiling': '0/199'}
+base FROST heatmeter          defrost every  30 min: house folds 199 scale 1.1224 earned True cop folds 199 | asks let through {'store': '796/796', 'space_heat': '797/797', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+base FROST heatmeter          defrost every  60 min: house folds 199 scale 1.0494 earned True cop folds 199 | asks let through {'store': '796/796', 'space_heat': '797/797', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+wt FROST heatmeter          defrost every  60 min: house folds 199 scale 1.0494 earned True cop folds 100 | asks let through {'store': '400/796', 'space_heat': '797/797', 'metered_space_heat': '101/200', 'ceiling': '98/199'}
+base FROST heatmeter          defrost every  90 min: house folds 199 scale 1.0306 earned True cop folds 199 | asks let through {'store': '796/796', 'space_heat': '797/797', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+wt FROST heatmeter          defrost every  90 min: house folds 199 scale 1.0306 earned True cop folds 133 | asks let through {'store': '532/796', 'space_heat': '797/797', 'metered_space_heat': '134/200', 'ceiling': '130/199'}
+base FROST heatmeter          defrost every 180 min: house folds 199 scale 1.0133 earned True cop folds 199 | asks let through {'store': '796/796', 'space_heat': '797/797', 'metered_space_heat': '200/200', 'ceiling': '49/199'}
+wt FROST heatmeter          defrost every 180 min: house folds 199 scale 1.0133 earned True cop folds 166 | asks let through {'store': '664/796', 'space_heat': '797/797', 'metered_space_heat': '167/200', 'ceiling': '40/199'}
+wt FROST plain              defrost every   0 min: house folds 199 scale 0.9981 earned False cop folds 49 | asks let through {'store': '400/400', 'space_heat': '799/799', 'ceiling': '32/199'}
+base FROST plain              defrost every   0 min: house folds 199 scale 0.9981 earned False cop folds 49 | asks let through {'store': '400/400', 'space_heat': '799/799', 'ceiling': '32/199'}
+base FROST plain              defrost every  30 min: house folds 199 scale 1.1597 earned False cop folds 199 | asks let through {'store': '400/400', 'space_heat': '799/799', 'ceiling': '195/199'}
+base FROST plain              defrost every  60 min: house folds 199 scale 1.0664 earned False cop folds 97 | asks let through {'store': '400/400', 'space_heat': '799/799', 'ceiling': '195/199'}
+wt FROST plain              defrost every  30 min: house folds 199 scale 1.1597 earned False cop folds 199 | asks let through {'store': '2/400', 'space_heat': '799/799', 'ceiling': '0/199'}
+base FROST plain              defrost every  90 min: house folds 199 scale 1.0413 earned False cop folds 73 | asks let through {'store': '400/400', 'space_heat': '799/799', 'ceiling': '195/199'}
+wt FROST plain              defrost every  60 min: house folds 199 scale 1.0664 earned False cop folds 97 | asks let through {'store': '202/400', 'space_heat': '799/799', 'ceiling': '98/199'}
+wt FROST plain              defrost every  90 min: house folds 199 scale 1.0413 earned False cop folds 73 | asks let through {'store': '268/400', 'space_heat': '799/799', 'ceiling': '130/199'}
+base FROST plain              defrost every 180 min: house folds 199 scale 1.0185 earned False cop folds 58 | asks let through {'store': '400/400', 'space_heat': '799/799', 'ceiling': '49/199'}
+wt FROST plain              defrost every 180 min: house folds 199 scale 1.0185 earned False cop folds 58 | asks let through {'store': '334/400', 'space_heat': '799/799', 'ceiling': '40/199'}
+base FROST counter_nodefrost  defrost every   0 min: house folds  99 scale 0.9940 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '32/199'}
+wt FROST counter_nodefrost  defrost every   0 min: house folds  99 scale 0.9940 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '32/199'}
+base FROST counter_nodefrost  defrost every  30 min: house folds  99 scale 1.2978 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+wt FROST counter_nodefrost  defrost every  30 min: house folds  99 scale 1.2978 earned True cop folds 0 | asks let through {'store': '2/400', 'space_heat': '698/698', 'metered_space_heat': '1/200', 'ceiling': '0/199'}
+base FROST counter_nodefrost  defrost every  60 min: house folds  99 scale 1.1214 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+wt FROST counter_nodefrost  defrost every  60 min: house folds  99 scale 1.1214 earned True cop folds 0 | asks let through {'store': '202/400', 'space_heat': '698/698', 'metered_space_heat': '101/200', 'ceiling': '98/199'}
+base FROST counter_nodefrost  defrost every  90 min: house folds  99 scale 1.0746 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '195/199'}
+wt FROST counter_nodefrost  defrost every  90 min: house folds  99 scale 1.0746 earned True cop folds 0 | asks let through {'store': '268/400', 'space_heat': '698/698', 'metered_space_heat': '134/200', 'ceiling': '130/199'}
+base FROST counter_nodefrost  defrost every 180 min: house folds  99 scale 1.0322 earned True cop folds 0 | asks let through {'store': '400/400', 'space_heat': '698/698', 'metered_space_heat': '200/200', 'ceiling': '49/199'}
+wt FROST counter_nodefrost  defrost every 180 min: house folds  99 scale 1.0322 earned True cop folds 0 | asks let through {'store': '334/400', 'space_heat': '698/698', 'metered_space_heat': '167/200', 'ceiling': '40/199'}
+## clock.py, base
+CLOCK   0 days ahead at one defrost, right again: two days later let through {'ceiling': '33/96', 'metered_space_heat': '96/96', 'space_heat': '384/384', 'store': '384/384'}, cop folds 103
+CLOCK 400 days ahead at one defrost, right again: two days later let through {'ceiling': '32/95', 'metered_space_heat': '96/96', 'space_heat': '382/382', 'store': '382/382'}, cop folds 103
+INTERVAL 60 min, defrost every 0 min: {'ceiling': '16/99', 'metered_space_heat': '100/100', 'space_heat': '397/397', 'store': '396/396'} house folds 99 cop folds 99
+INTERVAL 60 min, defrost every 90 min: {'ceiling': '97/99', 'metered_space_heat': '100/100', 'space_heat': '397/397', 'store': '396/396'} house folds 99 cop folds 99
+INTERVAL 120 min, defrost every 0 min: {'ceiling': '8/99', 'metered_space_heat': '100/100', 'space_heat': '397/397', 'store': '396/396'} house folds 99 cop folds 99
+INTERVAL 120 min, defrost every 90 min: {'ceiling': '98/99', 'metered_space_heat': '100/100', 'space_heat': '397/397', 'store': '396/396'} house folds 99 cop folds 99
+## clock.py, wt
+CLOCK   0 days ahead at one defrost, right again: two days later let through {'ceiling': '33/96', 'metered_space_heat': '96/96', 'space_heat': '384/384', 'store': '384/384'}, cop folds 102
+CLOCK 400 days ahead at one defrost, right again: two days later let through {'ceiling': '0/95', 'metered_space_heat': '1/96', 'space_heat': '382/382', 'store': '2/382'}, cop folds 7
+INTERVAL 60 min, defrost every 0 min: {'ceiling': '16/99', 'metered_space_heat': '100/100', 'space_heat': '397/397', 'store': '396/396'} house folds 99 cop folds 99
+INTERVAL 60 min, defrost every 90 min: {'ceiling': '32/99', 'metered_space_heat': '34/100', 'space_heat': '397/397', 'store': '132/396'} house folds 99 cop folds 33
+INTERVAL 120 min, defrost every 0 min: {'ceiling': '8/99', 'metered_space_heat': '100/100', 'space_heat': '397/397', 'store': '396/396'} house folds 99 cop folds 99
+INTERVAL 120 min, defrost every 90 min: {'ceiling': '0/99', 'metered_space_heat': '1/100', 'space_heat': '397/397', 'store': '2/396'} house folds 99 cop folds 0
+## flap2.py, base
+FLAP 30 min pattern 0         house folds 119 of 120
+FLAP 30 min pattern 1         house folds 119 of 120
+FLAP 30 min pattern 01        house folds 119 of 120
+FLAP 30 min pattern 011       house folds 119 of 120
+FLAP 30 min pattern 0111      house folds 119 of 120
+FLAP 30 min pattern 011111    house folds 119 of 120
+FLAP 30 min pattern 01111111  house folds 119 of 120
+FLAP 120 min pattern 0         house folds 119 of 120
+FLAP 120 min pattern 1         house folds 119 of 120
+FLAP 120 min pattern 01        house folds 119 of 120
+FLAP 120 min pattern 011       house folds 119 of 120
+FLAP 120 min pattern 0111      house folds 119 of 120
+FLAP 120 min pattern 011111    house folds 119 of 120
+FLAP 120 min pattern 01111111  house folds 119 of 120
+## flap2.py, wt
+FLAP 30 min pattern 0         house folds 119 of 120
+FLAP 30 min pattern 1         house folds 119 of 120
+FLAP 30 min pattern 01        house folds 60 of 120
+FLAP 30 min pattern 011       house folds 41 of 120
+FLAP 30 min pattern 0111      house folds 32 of 120
+FLAP 30 min pattern 011111    house folds 24 of 120
+FLAP 30 min pattern 01111111  house folds 35 of 120
+FLAP 120 min pattern 0         house folds 119 of 120
+FLAP 120 min pattern 1         house folds 119 of 120
+FLAP 120 min pattern 01        house folds 60 of 120
+FLAP 120 min pattern 011       house folds 80 of 120
+FLAP 120 min pattern 0111      house folds 90 of 120
+FLAP 120 min pattern 011111    house folds 100 of 120
+FLAP 120 min pattern 01111111  house folds 105 of 120
+## upd.py, base
+UPDATE one zone                 as learned               house n=69; changed by loading: nothing | emitter count 0 seeded False in use ((), 0.0) 
+UPDATE one zone                 count 0, refit accepted  house n=0; changed by loading: nothing | emitter count 0 seeded False in use ((), 0.0) 
+UPDATE two zones, heat meter    as learned               house n=69; changed by loading: nothing | emitter count 0 seeded False in use ((), 0.0) 
+UPDATE two zones, heat meter    count 0, refit accepted  house n=0; changed by loading: nothing | emitter count 0 seeded False in use ((), 0.0) 
+UPDATE valve, seeded strength   as learned               house n=69; changed by loading: nothing | emitter count 0 seeded True in use ((('house', 1.3089848551492564),), 0.4) 
+UPDATE valve, seeded strength   count 0, refit accepted  house n=0; changed by loading: nothing | emitter count 0 seeded True in use ((('house', 1.3089848551492564),), 0.4) 
+## upd.py, wt
+UPDATE one zone                 as learned               house n=69; changed by loading: {'heat_loss_zone_entities': "({'indoor_temp_entity': 'sensor.indoor', 'lower_floor_temp_entity': '', 'outdoor_temp_entity': 'sensor.outdoor"} | emitter count 0 seeded False in use ((), 0.0) taught(count)=False
+UPDATE one zone                 count 0, refit accepted  house n=0; changed by loading: {'heat_loss_zone_entities': "({'indoor_temp_entity': 'sensor.indoor', 'lower_floor_temp_entity': '', 'outdoor_temp_entity': 'sensor.outdoor", 'house_heat_loss_scale': '(1.4, 1.0)'} | emitter count 0 seeded False in use ((), 0.0) taught(count)=False
+UPDATE two zones, heat meter    as learned               house n=69; changed by loading: {'heat_loss_zone_entities': "({'indoor_temp_entity': 'sensor.indoor', 'lower_floor_temp_entity': 'sensor.lower', 'outdoor_temp_entity': 'se"} | emitter count 0 seeded False in use ((), 0.0) taught(count)=False
+UPDATE two zones, heat meter    count 0, refit accepted  house n=0; changed by loading: {'heat_loss_zone_entities': "({'indoor_temp_entity': 'sensor.indoor', 'lower_floor_temp_entity': 'sensor.lower', 'outdoor_temp_entity': 'se", 'house_heat_loss_scale': '(1.4, 1.0)'} | emitter count 0 seeded False in use ((), 0.0) taught(count)=False
+UPDATE valve, seeded strength   as learned               house n=69; changed by loading: {'heat_loss_zone_entities': "({'indoor_temp_entity': 'sensor.indoor', 'lower_floor_temp_entity': '', 'outdoor_temp_entity': 'sensor.outdoor"} | emitter count 0 seeded True in use ((('house', 1.3089848551492564),), 0.4) taught(count)=False
+UPDATE valve, seeded strength   count 0, refit accepted  house n=0; changed by loading: {'heat_loss_zone_entities': "({'indoor_temp_entity': 'sensor.indoor', 'lower_floor_temp_entity': '', 'outdoor_temp_entity': 'sensor.outdoor", 'house_heat_loss_scale': '(1.4, 1.0)'} | emitter count 0 seeded True in use ((('house', 1.3089848551492564),), 0.4) taught(count)=False
