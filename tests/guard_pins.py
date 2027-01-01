@@ -9049,7 +9049,7 @@ def _solve_lead_pins() -> dict[str, bool]:
 
 def _held_charge_pins() -> dict[str, bool]:
     """Every stage of the hot-water planner under a ceiling on its first step (#5065)."""
-    from heatpump_optimizer import dhw_charges
+    from heatpump_optimizer import dhw_charges, dhw_planner as planner_module
     from heatpump_optimizer.dhw_planner import DhwPlanner
     from heatpump_optimizer.optimizer import OptimizationConfig
     from plants import _dhw_ctx
@@ -9081,11 +9081,34 @@ def _held_charge_pins() -> dict[str, bool]:
     pins["what ships is under the ceiling in the held step, and as planned in every other"] = (
         shipped(held, asked).tolist() == [0.8, *asked[1:]] and shipped(free, asked).tolist() == asked.tolist())
 
-    store = dhw_charges._StoreProgram.__new__(dhw_charges._StoreProgram)
-    levels = []
-    for store.ctx in (free, held):
-        levels.append([store._held(k, kw) for k, kw in ((0, 4.0), (0, 0.5), (1, 4.0))])
-    pins["the store program charges a held step no harder than what runs there"] = levels == [[4.0, 0.5, 4.0], [0.8, 0.5, 4.0]]
+    def long_program(ctx):
+        """kWh of heat-pump power the linear program books for 24 K, which takes more steps than one."""
+        return float(np.sum(planner._plan_dhw_min_cost(ctx, 44.0, np.r_[np.zeros(6), 68.0, 68.0], draws, np.full(n, 90.0)))) * 0.25
+
+    pins["a charge moved out of the held step is spread at the run power, never above it in one step"] = abs(long_program(held) - long_program(free)) < 0.4
+
+    seen, solve = [], planner_module.linprog
+    with mock.patch.object(planner_module, "linprog", lambda *a, **k: seen.append(k["bounds"]) or solve(*a, **k)):
+        program(replace(held, top_kw=np.r_[0.0, np.full(n - 1, inf)]), off)
+    pins["a step held at nothing keeps a bound above zero, one forced off has none"] = 0.0 < seen[0][0][1] < 1e-6 and seen[0][3][1] == 0.0
+
+    runs_params = replace(params, min_electrical_power=1.5)
+    runs_planner = DhwPlanner(ThermalModel(runs_params), OptimizationConfig(), None, None)
+    runs_planner.charge_runs = dhw_charges.ChargeRuns(start_cost=0.1, running=True, clamped=False)
+
+    def stored(ceiling, top=inf):
+        """The store program's plan from 44 °C to a degree under ``ceiling`` by the fourth step, the first two cheap."""
+        ctx = replace(free, prices=np.r_[0.1, 0.1, np.ones(n - 2)], min_run_power=0.3, top_kw=np.r_[top, np.full(n - 1, inf)])
+        asked_c = np.r_[np.zeros(3), np.full(n - 3, ceiling - 1.0)]
+        plan = dhw_charges._StoreProgram(runs_planner, ctx, np.zeros(n), (44.0, draws), (asked_c, np.full(n, ceiling)), None, np.zeros(n)).plan(np.ones(n, dtype=bool))
+        return np.flatnonzero(plan).tolist(), plan
+
+    (one, fill), (two, tail), (kept, capped), (kept_2, refilled) = stored(52.0), stored(55.0), stored(60.0, 2.0), stored(52.0, 2.0)
+    pins["the store program fills a tank in one step or ends the run in a tail, and charges a held step no harder than what runs there"] = (
+        one == [0] and 2.5 < fill[0] < 4.0 and two == [0, 1] and tail[0] == 4.0 and 0.3 <= tail[1] < 1.5
+        and capped[0] <= 2.0 and capped[1] == 4.0 and len(kept) == 3)
+    pins["a fill the held step cannot make is not counted as made: the rest is bought after it"] = (
+        refilled[0] <= 2.0 and abs(float(refilled.sum()) - float(fill.sum())) < 0.6 and len(kept_2) > 1)
     return pins
 
 

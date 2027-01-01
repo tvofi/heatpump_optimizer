@@ -336,9 +336,9 @@ class _StoreProgram:
         before = np.r_[1.0 if charge.running else 0.0, runs.running_share(space, floor)[:-1]]
         self.start_price = charge.start_cost * (1.0 - before)
 
-    def _held(self, k: int, level: float) -> float:
+    def _held(self, k: int, level: Any) -> Any:
         """``level``, no higher than step ``k`` may be planned at."""
-        return level if self.ctx.top_kw is None else min(level, float(self.ctx.top_kw[k]))
+        return level if self.ctx.top_kw is None else np.minimum(level, self.ctx.top_kw[k])
 
     def _rise(self, k: int, temp: Any, level: float) -> Any:
         """K a whole step ``k`` at ``level`` kW adds to a tank at ``temp``."""
@@ -375,7 +375,7 @@ class _StoreProgram:
 
         def fill(temp: np.ndarray, ran_before: bool, tail: bool = False) -> tuple[np.ndarray, Any]:
             level, fills = self._to_ceiling(k, temp)
-            under = level < floor - 1e-9
+            under, fills = level < floor - 1e-9, fills & (level <= self._held(k, level))
             fills = fills & (under & (level >= ctx.min_run_power) & ran_before if tail else ~under)
             return (
                 np.where(fills, self.ceilings[k] - _STORE_MARGIN_K, ctx.coast(self.draws, k, temp)),
