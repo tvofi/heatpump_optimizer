@@ -2,7 +2,7 @@
  "dimension": "D6",
  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
  "report_path": "dev/audit/rounds/round13/D6/s3/REPORT.md",
- "exposure": "Read: the known-open list in the seat brief. The docs/ tree, GitHub and earlier reports were not read.",
+ "exposure": "Read: the known-open list in the seat brief. Public web pages were searched for market and vendor claims; two search results listed GitHub pages, none was opened there except a documentation file of the P1P2MQTT project fetched from raw.githubusercontent.com, which holds no record of this repository. The docs/ tree, this repository on GitHub and earlier reports were not read.",
  "coverage": [
   {
    "step": "D6.M1",
@@ -846,140 +846,72 @@
    "step": "D6.M2",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s3 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4177,
-   "examined": 4023,
+   "examined": 4091,
    "not_reached": [
-    "custom_components/heatpump_optimizer/translations/en.json#6c186549fc",
     "custom_components/heatpump_optimizer/translations/en.json#9c8a2f5e42",
-    "custom_components/heatpump_optimizer/translations/en.json#925af0556f",
-    "custom_components/heatpump_optimizer/translations/en.json#7aedba6b00",
     "custom_components/heatpump_optimizer/translations/en.json#4c36a1a2eb",
     "custom_components/heatpump_optimizer/translations/en.json#5dd36cf9d3",
-    "custom_components/heatpump_optimizer/translations/en.json#7aedba6b00.1",
     "custom_components/heatpump_optimizer/translations/en.json#4c36a1a2eb.1",
     "custom_components/heatpump_optimizer/translations/en.json#36f31092e8",
-    "custom_components/heatpump_optimizer/translations/en.json#b3a2c02938",
-    "custom_components/heatpump_optimizer/translations/en.json#2d5eb8f430",
     "custom_components/heatpump_optimizer/translations/en.json#0e3ee0868e",
-    "custom_components/heatpump_optimizer/translations/en.json#7c99cca6d5",
-    "custom_components/heatpump_optimizer/translations/en.json#625d8a7558",
     "custom_components/heatpump_optimizer/translations/en.json#0e48a8bfde",
-    "custom_components/heatpump_optimizer/translations/en.json#6c186549fc.1",
     "custom_components/heatpump_optimizer/translations/en.json#ff9192028f",
-    "custom_components/heatpump_optimizer/translations/en.json#5ad008d43c",
-    "custom_components/heatpump_optimizer/translations/en.json#0768206b5c",
     "custom_components/heatpump_optimizer/translations/en.json#e4307f3436",
     "custom_components/heatpump_optimizer/translations/en.json#bec1e06873",
     "custom_components/heatpump_optimizer/translations/en.json#705d073eea",
     "custom_components/heatpump_optimizer/translations/en.json#ff9192028f.1",
-    "custom_components/heatpump_optimizer/translations/en.json#5ad008d43c.1",
-    "custom_components/heatpump_optimizer/translations/en.json#0768206b5c.1",
     "custom_components/heatpump_optimizer/translations/en.json#e4307f3436.1",
     "custom_components/heatpump_optimizer/translations/en.json#bec1e06873.1",
     "custom_components/heatpump_optimizer/translations/en.json#705d073eea.1",
     "custom_components/heatpump_optimizer/translations/en.json#2deca6724c",
     "custom_components/heatpump_optimizer/translations/en.json#f163589128",
     "custom_components/heatpump_optimizer/translations/en.json#ff9192028f.2",
-    "custom_components/heatpump_optimizer/translations/en.json#f8aefad483",
-    "custom_components/heatpump_optimizer/translations/en.json#c8475de762",
     "custom_components/heatpump_optimizer/translations/en.json#95370c5fa4",
-    "custom_components/heatpump_optimizer/translations/en.json#5e06ff721e",
     "custom_components/heatpump_optimizer/translations/en.json#75576a060c",
-    "custom_components/heatpump_optimizer/translations/en.json#5e06ff721e.1",
     "custom_components/heatpump_optimizer/translations/en.json#9c8a2f5e42.1",
-    "custom_components/heatpump_optimizer/translations/en.json#d463fc1122",
     "custom_components/heatpump_optimizer/translations/en.json#945a604978",
-    "custom_components/heatpump_optimizer/translations/en.json#7c99cca6d5.1",
     "custom_components/heatpump_optimizer/translations/en.json#0e48a8bfde.1",
-    "custom_components/heatpump_optimizer/translations/en.json#10833d22b5",
-    "custom_components/heatpump_optimizer/translations/en.json#021df084cb",
     "custom_components/heatpump_optimizer/translations/en.json#ee97120add",
     "custom_components/heatpump_optimizer/translations/en.json#dbbb7057b5",
-    "custom_components/heatpump_optimizer/translations/en.json#bf02fd0972",
     "custom_components/heatpump_optimizer/translations/en.json#36f31092e8.1",
-    "custom_components/heatpump_optimizer/translations/en.json#b3a2c02938.1",
     "custom_components/heatpump_optimizer/translations/en.json#a027172130",
     "custom_components/heatpump_optimizer/translations/en.json#e4065bf364",
     "custom_components/heatpump_optimizer/translations/en.json#e4065bf364.1",
-    "custom_components/heatpump_optimizer/translations/en.json#ab2e8a469d",
-    "custom_components/heatpump_optimizer/translations/en.json#6bcf55a7a0",
     "custom_components/heatpump_optimizer/translations/en.json#81f7108bc8",
-    "custom_components/heatpump_optimizer/translations/en.json#89975886d7",
     "custom_components/heatpump_optimizer/translations/en.json#0e3ee0868e.1",
-    "custom_components/heatpump_optimizer/translations/en.json#7aedba6b00.2",
     "custom_components/heatpump_optimizer/translations/en.json#4c36a1a2eb.2",
     "custom_components/heatpump_optimizer/translations/en.json#56db7421b8",
-    "custom_components/heatpump_optimizer/translations/en.json#72188d5d9a",
-    "custom_components/heatpump_optimizer/translations/en.json#f2faaf7d56",
-    "custom_components/heatpump_optimizer/translations/en.json#42abbd4f79",
-    "custom_components/heatpump_optimizer/translations/en.json#657b854c0f",
     "custom_components/heatpump_optimizer/translations/en.json#5c4fea7997",
-    "custom_components/heatpump_optimizer/translations/en.json#40a92e053e",
-    "custom_components/heatpump_optimizer/translations/en.json#36fa9ade61",
     "custom_components/heatpump_optimizer/translations/en.json#50c7af2051",
     "custom_components/heatpump_optimizer/translations/en.json#192d9ba49f",
     "custom_components/heatpump_optimizer/translations/en.json#eb7f926dda",
-    "custom_components/heatpump_optimizer/translations/en.json#cfd2429a0c",
     "custom_components/heatpump_optimizer/translations/en.json#f1281b2c6e",
     "custom_components/heatpump_optimizer/translations/en.json#bd7b5cdf41",
-    "custom_components/heatpump_optimizer/translations/en.json#5ad008d43c.2",
-    "custom_components/heatpump_optimizer/translations/en.json#0768206b5c.2",
     "custom_components/heatpump_optimizer/translations/en.json#e4307f3436.2",
     "custom_components/heatpump_optimizer/translations/en.json#bec1e06873.2",
     "custom_components/heatpump_optimizer/translations/en.json#705d073eea.2",
-    "custom_components/heatpump_optimizer/translations/en.json#625d8a7558.1",
     "custom_components/heatpump_optimizer/translations/en.json#e147d3bcc2",
-    "custom_components/heatpump_optimizer/translations/en.json#237c88dab8",
-    "custom_components/heatpump_optimizer/translations/en.json#2a17cb39ec",
-    "custom_components/heatpump_optimizer/translations/en.json#92e3e18c21",
     "custom_components/heatpump_optimizer/translations/en.json#eeeafb58d9",
     "custom_components/heatpump_optimizer/translations/en.json#06ff52357a",
-    "custom_components/heatpump_optimizer/translations/en.json#2d5eb8f430.1",
     "custom_components/heatpump_optimizer/translations/en.json#2deca6724c.1",
     "custom_components/heatpump_optimizer/translations/en.json#f163589128.1",
-    "custom_components/heatpump_optimizer/translations/en.json#625d8a7558.2",
-    "custom_components/heatpump_optimizer/translations/en.json#021df084cb.1",
-    "custom_components/heatpump_optimizer/translations/en.json#2d5eb8f430.2",
     "custom_components/heatpump_optimizer/translations/en.json#36f31092e8.2",
-    "custom_components/heatpump_optimizer/translations/en.json#b3a2c02938.2",
     "custom_components/heatpump_optimizer/translations/en.json#a027172130.1",
     "custom_components/heatpump_optimizer/translations/en.json#0e3ee0868e.2",
-    "custom_components/heatpump_optimizer/translations/en.json#36fa9ade61.1",
-    "custom_components/heatpump_optimizer/translations/en.json#cfd2429a0c.1",
-    "custom_components/heatpump_optimizer/translations/en.json#2a17cb39ec.1",
-    "custom_components/heatpump_optimizer/translations/en.json#92e3e18c21.1",
     "custom_components/heatpump_optimizer/translations/en.json#eeeafb58d9.1",
     "custom_components/heatpump_optimizer/translations/en.json#06ff52357a.1",
     "custom_components/heatpump_optimizer/translations/en.json#17786a6008",
     "custom_components/heatpump_optimizer/translations/en.json#becd34d60f",
     "custom_components/heatpump_optimizer/translations/en.json#42f30213c0",
-    "custom_components/heatpump_optimizer/translations/en.json#afa1379141",
     "custom_components/heatpump_optimizer/translations/en.json#b147736704",
     "custom_components/heatpump_optimizer/translations/en.json#4e76be7856",
     "custom_components/heatpump_optimizer/translations/en.json#4e76be7856.1",
-    "custom_components/heatpump_optimizer/translations/en.json#f95a74ab52",
-    "custom_components/heatpump_optimizer/translations/en.json#a6fa99e87d",
     "custom_components/heatpump_optimizer/translations/en.json#5a94902229",
-    "custom_components/heatpump_optimizer/translations/en.json#bc56b9d25d",
-    "custom_components/heatpump_optimizer/translations/en.json#31fdd7ef41",
-    "custom_components/heatpump_optimizer/translations/en.json#31fdd7ef41.1",
-    "custom_components/heatpump_optimizer/translations/en.json#31fdd7ef41.2",
-    "custom_components/heatpump_optimizer/translations/en.json#31fdd7ef41.3",
-    "custom_components/heatpump_optimizer/translations/en.json#31fdd7ef41.4",
-    "custom_components/heatpump_optimizer/translations/en.json#31fdd7ef41.5",
-    "custom_components/heatpump_optimizer/translations/en.json#31fdd7ef41.6",
-    "custom_components/heatpump_optimizer/translations/en.json#fd66a34733",
     "custom_components/heatpump_optimizer/translations/en.json#b66cba45f2",
     "custom_components/heatpump_optimizer/translations/en.json#b66cba45f2.1",
-    "custom_components/heatpump_optimizer/translations/en.json#156b7fb5f2",
     "custom_components/heatpump_optimizer/translations/en.json#94b80bd635",
     "custom_components/heatpump_optimizer/translations/en.json#16a134abe2",
     "custom_components/heatpump_optimizer/translations/en.json#a1accaf937",
-    "custom_components/heatpump_optimizer/translations/en.json#49c6ce5953",
-    "custom_components/heatpump_optimizer/translations/en.json#892c6557d0",
-    "custom_components/heatpump_optimizer/translations/en.json#1b0d1dee13",
-    "custom_components/heatpump_optimizer/translations/en.json#18fafd010d",
-    "tools/policy/platform_antigravity.md#f13fccf4ec",
-    "tools/policy/platform_antigravity.md#6dcbf455d0",
     "tools/policy/platform_antigravity.md#987bfe9b3f",
     "tools/policy/platform_antigravity.md#2dd44df055",
     "tools/policy/platform_antigravity.md#72f9efb15b",
@@ -3817,7 +3749,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "ui_claims.py (31 false sentences, 42 rows), capability_grid.py (432 installs), build_ledger.py (deciding line re-read for every other claim). Met in these cells: known open D6-s6-05 and D6-s6-11 (narrative.py). not_reached is the 154 claims nothing in the tree decides, reason in LEDGER.tsv."
+   "evidence": "ui_claims.py (32 false sentences, 43 rows), physics.py (model and solver), capability_grid.py (432 installs), build_ledger.py (deciding line re-read for every other claim). Met in these cells: known open D6-s6-05 and D6-s6-11 (narrative.py). not_reached is the 86 claim rows still undecided, the obstacle in LEDGER.tsv."
   },
   {
    "step": "D6.M3",
@@ -3837,11 +3769,11 @@
  "unfinished": [
   {
    "step": "D6.M2",
-   "what": "154 claims stay unverifiable: physics, market, third-party products, opinions, and platform_antigravity.md's plugin and state-directory files, none of which is in the tree. Each is named in not_reached with its reason in LEDGER.tsv."
+   "what": "86 claim rows stay undecided: behaviour of third-party devices, opinions, sensor placement, sources on GitHub (barred to this dimension) or antigravity.google (does not resolve here), and the orchestrator host's state directory and plugin install. LEDGER.tsv names the obstacle for each."
   },
   {
    "step": "D6.M2",
-   "what": "The 2457 true rows rest on the deciding line of code, located by read-only helper agents and read by the seat beside the sentence; they were not each driven. Where a sentence leaves out a condition but states nothing false, the row says so under [limits: ...]."
+   "what": "Of the 2524 true rows most rest on the deciding line of code, located by read-only helper agents and read by the seat beside the sentence; they were not each driven. Where a sentence leaves out a condition but states nothing false, the row says so under [limits: ...]."
   },
   {
    "step": "D6.M2",
@@ -3853,28 +3785,28 @@
    "id": "D6-s3-01",
    "scope": "D6-s3",
    "step": "D6.M2",
-   "title": "en.json: 27 sentences say something the code, when driven, does not do",
+   "title": "en.json: 28 sentences say something the code, when driven, does not do",
    "severity": "low",
-   "claim": "Twenty-seven distinct sentences of en.json (37 ledger rows with repeats) state a condition, scope, count or place that production contradicts on a reachable state.",
+   "claim": "28 distinct sentences of en.json (38 ledger rows with repeats) state a condition, scope, count or place that production contradicts on a reachable state.",
    "mechanism": "The text was not changed with the rule it describes, or states the common case as the only one.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/ui_claims.py",
     "harness_path": "dev/audit/rounds/round13/D6/s3/ui_claims.py",
-    "value": 27,
+    "value": 28,
     "unit": "sentences",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud box B3, 4 cores, Linux",
     "cpu_or_wall": "count",
     "contention_note": "count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.16,
+    "load1": 0.29,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.room_source:refusal (and the symbol named on each FALSE line)",
    "perturbation": {
     "change": "In memory (--perturb): room_source.refusal accepts any probe, and prices_from_entity_attributes stops reporting a published series as absent",
     "expected_direction": "down",
-    "observed_value": 25
+    "observed_value": 26
    },
    "metric_definition": "distinct sentences of en.json whose stated fact differs from what the named production symbol delivers",
    "phenomenon_property": "A user-visible or reader-facing sentence states a fact that the code deciding it does not deliver",
@@ -3906,7 +3838,8 @@
     "\"Find a setting searches every page.\" -- [settings_index:index] 233 settings listed over 23 of 31 pages; of the zones page: 0",
     "\"Every setting on the settings pages and its current value\" -- [settings_index:index] 233 settings listed over 23 of 31 pages; of the zones page: 0",
     "\"gave no answer within {minutes} minutes and was restarted\" -- [coordinator:_run_in_process] ProcessWorkerTimeout: starts 1 (the job's own), kills 1, worker running afterwards: False",
-    "\"Off, hot-water runs record no measured COP.\" -- [thermal_model:InstallCapability.cop_measured] COP sensor covering hot water, this switch off: hot-water run measured=True (24 of 432 installs, capability_grid.py)"
+    "\"Off, hot-water runs record no measured COP.\" -- [thermal_model:InstallCapability.cop_measured] COP sensor covering hot water, this switch off: hot-water run measured=True (24 of 432 installs, capability_grid.py)",
+    "\"The heat pump reports a fault; the plan is suspended\" -- [fault_hold:gate] while the hold stands the plan's switch-on passes (True), only its switch-off is withheld (None); en.json's fault_hold text: the plan keeps being made"
    ],
    "proposed_fix_scope": "Correct the sentences in strings.json and en.json and their translations; for room_source_needs_input the alternative is to accept or name the sensor the kind needs.",
    "files": [
@@ -3933,7 +3866,7 @@
     "cpu_or_wall": "count",
     "contention_note": "count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.16,
+    "load1": 0.29,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.price_model:prices_from_entity_attributes",
@@ -3973,7 +3906,7 @@
     "cpu_or_wall": "count",
     "contention_note": "count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.16,
+    "load1": 0.29,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.optimizer:_tighten_buffer_caps",
@@ -4013,7 +3946,7 @@
     "cpu_or_wall": "count",
     "contention_note": "count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.16,
+    "load1": 0.29,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools.audit.seat.agy_sync_from_claude:compute_targets",
@@ -4049,9 +3982,9 @@
    "value": "0 violations each; the seventh is the heat_meter_sees_dhw sentence of D6-s3-01"
   },
   {
-   "claim": "2457 claim rows agree with their deciding line",
+   "claim": "2524 claim rows agree with their deciding line, experiment or source",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/build_ledger.py dev/audit/rounds/round13/D6/s3/ui_claims.log",
-   "value": "rows_true=2457 anchor_missing=0; control with the quotes shuffled among rows: 2344 missing"
+   "value": "rows_true=2524 anchor_missing=0; control with the quotes shuffled among rows (--control): 2344 missing"
   },
   {
    "claim": "Disproved lead: the learned internal-gains ceiling exceeds 3 times the configured value below 0.05 kW",
@@ -4062,6 +3995,11 @@
    "claim": "Disproved lead: solve_failures says \"until recently acting on\" while the plan is still followed",
    "command": "coordinator constants",
    "value": "3 failures at the default 30 min interval = 90 min = the stale limit"
+  },
+  {
+   "claim": "Twelve physical or outcome sentences hold when the model or solver is driven (mass, loss, zones, sun, snow, comfort weight, evening coast, ...)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/physics.py",
+   "value": "13 of 13 hold"
   },
   {
    "claim": "known open D6-s6-05 still reproduces",
@@ -4076,6 +4014,7 @@
  ],
  "harnesses": [
   "dev/audit/rounds/round13/D6/s3/ui_claims.py",
+  "dev/audit/rounds/round13/D6/s3/physics.py",
   "dev/audit/rounds/round13/D6/s3/capability_grid.py",
   "dev/audit/rounds/round13/D6/s3/build_ledger.py",
   "dev/audit/rounds/round13/D6/s3/known_open.py"
@@ -4084,8 +4023,8 @@
   {
    "owner_seat": "D6-s2",
    "file": "custom_components/heatpump_optimizer/strings.json",
-   "symbol": "the 27 sentences of D6-s3-01",
-   "what": "strings.json carries all 27 en.json sentences of D6-s3-01 verbatim"
+   "symbol": "the sentences of D6-s3-01",
+   "what": "strings.json carries every en.json sentence of D6-s3-01 verbatim"
   }
  ]
 }

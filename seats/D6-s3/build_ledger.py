@@ -36,7 +36,7 @@ if "--control" in sys.argv:
     keys = [i for i, r in sorted(rows.items()) if r[0] == "claim" and r[1] in ("match", "partial")]
     codes = [rows[i][3] for i in keys]; random.Random(3).shuffle(codes)
     for i, c in zip(keys, codes): rows[i][3] = c
-JUDGED = json.loads((HERE / "judged.json").read_text())  # index -> [verdict, truth], the seat's own overrides
+JUDGED = json.loads((HERE / "judged.json").read_text())  # index -> [verdict, truth(, command, result)], the seat's own
 src, by_name = {}, collections.defaultdict(list)
 for root in (PKG, "tools", "tests", ".claude", ".agents", "dev"):
     for p in Path(root).rglob("*"):
@@ -79,9 +79,11 @@ for i, u in enumerate(units):
     j = JUDGED.get(str(i)) or JUDGED.get(str(o))
     if k != "claim" and not j:
         out.append("\t".join([uid, str(line), "no-claim", "-", one(f"{k}: {note}"), "-", ""])); count["no-claim"] += 1; continue
-    if j: verdict, truth = j
+    if j: verdict, truth = j[:2]
     elif status in ("match", "partial"): verdict, truth = "true", ""
     else: verdict, truth = "unverifiable", one(note) if len(note) > 2 else "nothing in the tree decides it"
+    if j and len(j) == 4:
+        out.append("\t".join([uid, str(line), "claim", one(j[2]), one(j[3]), verdict, truth])); count[verdict] += 1; continue
     ok, where = anchored(site, code)
     if verdict == "true" and not ok: missing.append((i, status, site, code[:90]))
     res = one(code if ok else "no deciding line in the tree") + (f"  [limits: {one(note)}]" if status == "partial" and verdict == "true" else "")

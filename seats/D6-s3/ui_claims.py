@@ -297,6 +297,15 @@ def sees():
     return i.cop_measured(True), f"COP sensor covering hot water, this switch off: hot-water run measured={i.cop_measured(True)} (24 of 432 installs, capability_grid.py)"
 
 
+@check(EN, "The heat pump reports a fault; the plan is suspended", "fault_hold:gate")
+def fault():
+    f = M("fault_hold")
+    with mock.patch.object(f, "consult", lambda *a, **k: True):
+        on, off = f.gate(None, N(), None, True), f.gate(None, N(), None, False)
+    keeps = "the plan keeps being made" in Path(EN).read_text(encoding="utf-8")
+    return on is True and keeps, f"while the hold stands the plan's switch-on passes ({on}), only its switch-off is withheld ({off}); en.json's fault_hold text: the plan keeps being made"
+
+
 PLATFORM = "tools/policy/platform_antigravity.md"
 
 

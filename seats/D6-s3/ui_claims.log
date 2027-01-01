@@ -36,13 +36,14 @@ FALSE en.json [settings_index:index] "Find a setting searches every page." -- 23
 FALSE en.json [settings_index:index] "Every setting on the settings pages and its current value" -- 233 settings listed over 23 of 31 pages; of the zones page: 0
 FALSE en.json [coordinator:_run_in_process] "gave no answer within {minutes} minutes and was restarted" -- ProcessWorkerTimeout: starts 1 (the job's own), kills 1, worker running afterwards: False
 FALSE en.json [thermal_model:InstallCapability.cop_measured] "Off, hot-water runs record no measured COP." -- COP sensor covering hot water, this switch off: hot-water run measured=True (24 of 432 installs, capability_grid.py)
+FALSE en.json [fault_hold:gate] "The heat pump reports a fault; the plan is suspended" -- while the hold stands the plan's switch-on passes (True), only its switch-off is withheld (None); en.json's fault_hold text: the plan keeps being made
 FALSE platform_antigravity.md [agy_sync_from_claude:compute_targets] "AUTO-GENERATED from {ref}:dev/governance/roles/orchestrator.md." -- SKILL.md changes with orchestrator.md: False; with the platform file's section: True
 FALSE platform_antigravity.md [agy_sync_from_claude:compute_targets] "Hand-written, and the only place they are." -- Antigravity text generated with the platform file's sections emptied: {'skills/hpo-policy-rules/SKILL.md': ['Synced from `REF`. Claude Code loads these lazily via `.claude/rules/*.md` path globs; in ']}
-RESULT false_en_json=27 sentences
+RESULT false_en_json=28 sentences
 RESULT false_price_model_py=1 sentences
 RESULT false_optimizer_py=1 sentences
 RESULT false_platform_antigravity_md=2 sentences
 RESULT errors=0 checks
 RESULT thread_factor=1.000 ratio
-RESULT load1=0.16 load
+RESULT load1=0.29 load
 RESULT swapins=0 pages
