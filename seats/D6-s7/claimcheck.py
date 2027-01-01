@@ -93,6 +93,12 @@ def one(c):
         if c.get("subj"):
             hits = [h for h in hits if re.search(c["subj"], h[2], re.I)]
         return bool(hits), (f"{hits[0][0][:9]} {hits[0][1]} {hits[0][2][:60]}" if hits else "no such merge in history")
+    if t == "at":            # a dated record read at its own commit: path at rev exists / matches `re` on its joined text
+        q = subprocess.run(["git", "-C", REPO, "show", f"{c['rev']}:{c['p']}"], capture_output=True, text=True, errors="replace")
+        if q.returncode or "re" not in c:
+            return q.returncode == 0, f"{c['p']} at {c['rev'][:9]}: " + ("absent" if q.returncode else "exists")
+        m = re.search(c["re"], " ".join(q.stdout.split()))
+        return bool(m), f"at {c['rev'][:9]}: " + (m.group(0)[:80] if m else "no match")
     if t == "nomerge":       # the PR has NOT reached the baseline's history (what "in review" states)
         h = index()["pr"].get(int(c["pr"]), [])
         return not h, f"merged as {h[0][0][:9]} {h[0][1]}" if h else "not merged"
