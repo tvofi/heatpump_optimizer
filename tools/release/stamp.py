@@ -3,6 +3,7 @@
 
     python tools/release/stamp.py --bump patch|minor --title "<what shipped>" [--push] [--dry-run]
     python tools/release/stamp.py --round-close N --title "<what shipped>" [--push] [--dry-run]
+    python tools/release/stamp.py --trial --bump patch|minor --title "<what is new>" [--push] [--dry-run]
     python tools/release/stamp.py --self-test
 
 A major version is a closed audit round (decision 0016, tvofi 2026-10-29): the
@@ -122,6 +123,17 @@ so a stamp push lands over the key and nothing else. The
 key and its pinned host file are checked before rule 1, and a key push that is
 refused is never retried as origin.
 
+--trial cuts v<next>-beta.N, a version only a home that switched on pre-releases
+is offered (release.yml publishes it with --prerelease). Its commit is a child of
+origin/main that main never gets: only the tag is pushed, so VERSION on main, both
+claim files, the register and every `git describe` from main read as before, and no
+later stamp sees it (TAG_RE). Rules 1, 2, 3, 4 and 6 hold, with these differences:
+--allow-red and --round-close are refused; N counts up within one X.Y.Z, and
+TRIALS_PER_ROUND is the most one major gets (rule "trial"); rule 4's window starts at
+the previous trial when one is above the last stamp, and may not be empty; the tool
+adds the way back to the notes. Rules 5, "flush", "claims" and "register" guard what a
+trial does not touch. `trial_run` writes nothing in the checkout.
+
 What it writes: VERSION, the manifest version, CARD_VERSION in the bundled
 card (console banner only -- card_drift.mjs is unchanged), both claim files
 (the `claims-for:` stamp moves to the new version, the reason block is
@@ -180,10 +192,19 @@ REGISTER_FILES = (REGISTER_DIR / "claims.json", REGISTER_DIR / "claims.md")
 # stub a stamp's checkout cannot be assumed to import.
 REGISTER_PYTHONPATH = "tests/hastub"
 TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+# A trial version's tag. TAG_RE does not match it, so no real stamp counts one.
+TRIAL_TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)-beta\.([1-9]\d*)$")
+# The owner's bound on one round's trial versions. Between closeouts every version
+# carries the last closed round's major (decision 0016), so a round is one major. Well
+# under the 30 releases HACS reads: past those it would not see the last regular one.
+TRIALS_PER_ROUND = 10
 # release.yml's steps the self-test drives by name, and the publish step's
 # read-back bound: GitHub lists a just-uploaded asset a moment after the upload
 # returns, so one read raced it.
 RELEASE_TREE_STEP = "Refuse a tag whose tree does not carry its version"
+RELEASE_TAG_STEP = "Resolve the tag"
+RELEASE_MAIN_STEP = "Refuse a commit that is not on main"
+RELEASE_CREATE_STEP = "Create the GitHub release"
 RELEASE_PUBLISH_STEP = "Publish the release once its asset is on it"
 RELEASE_READBACK_ATTEMPTS = 5
 # The self-test's bound on one run of a release.yml step. Against the stub
@@ -292,11 +313,11 @@ def title_refusal(title: str) -> str | None:
     return ref_privacy.refusal("main", (("the title", title),))
 
 
-def content_held() -> "list[str]":
+def content_held(commit: str = "HEAD") -> "list[str]":
     """What the stamp commit's files would publish of a host or a credential (content_guard.py)."""
     sys.path.insert(0, str(ROOT / "tools" / "audit" / "seat"))
     import content_guard
-    return content_guard.refusal(str(ROOT), "HEAD")
+    return content_guard.refusal(str(ROOT), commit)
 
 
 def push_via(refspec: str, key: str | None = None, known_hosts: str | None = None,
@@ -398,6 +419,55 @@ def tag_version(tag: str) -> str | None:
     """The VERSION file of `tag`'s tree, or None where it has none (git show
     fails and prints nothing to stdout)."""
     return sh("git", "show", f"{tag}:VERSION", check=False) or None
+
+
+def trial_tuple(tag: str) -> tuple[int, ...] | None:
+    """(major, minor, patch, N) of a trial tag, None for any other name."""
+    found = TRIAL_TAG_RE.match(tag)
+    return tuple(int(x) for x in found.groups()) if found else None
+
+
+def next_trial(nxt: str, tags: list[str]) -> tuple[str | None, str | None]:
+    """The trial version of the coming version `nxt`, or why it refuses:
+    `(version, None)` or `(None, why)`. A trial below an earlier one that has not
+    shipped refuses: a home on the earlier one would never be offered it."""
+    target = version_tuple(nxt)
+    trials = {t for t in map(trial_tuple, tags) if t and t[0] == target[0]}
+    if len(trials) >= TRIALS_PER_ROUND:
+        return None, (f"{len(trials)} trial versions carry major {target[0]} already; "
+                      f"one round gets {TRIALS_PER_ROUND}")
+    top = max(trials, default=(0, 0, 0, 0))
+    if target < top[:3]:
+        return None, (f"{nxt} is below the trial v{'.'.join(map(str, top[:3]))}-beta.{top[3]}, "
+                      "so a home on that one would not be offered it")
+    return f"{nxt}-beta.{top[3] + 1 if target == top[:3] else 1}", None
+
+
+def trial_window_start(last_tag: str | None, tags: list[str]) -> str | None:
+    """Where a trial's notes start: the newest trial above the last stamp, or that
+    stamp. HACS shows the notes of every version between the installed one and the
+    offered one, so each trial names only what is new in it. A trial's parent is on
+    main, so `<trial>..HEAD` is main's own line since it."""
+    floor = version_tuple(last_tag) if last_tag else (0, 0, 0)
+    trials = [t for t in tags if trial_tuple(t) and trial_tuple(t)[:3] > floor]
+    return max(trials, key=trial_tuple, default=last_tag)
+
+
+def trial_notes(text: str, version: str, stable: str) -> str:
+    """`text` with the way back from trial `version` to `stable` at the end of the
+    trial's own section, which opens the file (`notes_section`)."""
+    back = f"""### Going back
+
+This is a trial version. {stable} is the last regular version. To go back to it:
+
+1. Turn off the *Pre-release* switch of this integration. Home Assistant does not go back by itself.
+2. Run the action `update.install` on the integration's update entity with `version: {stable}`.
+3. Restart Home Assistant.
+
+Make a backup before you install a trial version. An older version may not be able to read what a newer one has learned and saved; that part then starts again, unless you restore the backup."""
+    head, mark, rest = text.partition(f"## v{version}\n")
+    body, more, older = rest.partition("\n## v")
+    return f"{head}{mark}{body.rstrip()}\n\n{back}\n{more}{older}"
 
 
 def release_step_script(name: str, workflow: Path | None = None) -> str:
@@ -631,6 +701,14 @@ def rewrite_card_version(text: str, new_version: str) -> tuple[str, str | None]:
     if n != 1:
         raise ValueError("could not rewrite CARD_VERSION")
     return new_text, old
+
+
+def rewrite_manifest_version(text: str, new_version: str) -> str:
+    """The manifest's text with its version moved; a text without one refuses."""
+    text, n = re.subn(r'"version":\s*"[^"]+"', f'"version": "{new_version}"', text, count=1)
+    if n != 1:
+        raise Refuse(6, "could not rewrite the manifest version")
+    return text
 
 
 #: The two-line note a branch writes in place of a may-drift entry it
@@ -990,9 +1068,12 @@ def _stamp_run_rows(check) -> None:
             for tag in git("tag", "--list").split():
                 if tag != "v1.2.3":
                     git("tag", "-d", tag)
+            for line in git("ls-remote", "--tags", "origin").splitlines():
+                if not line.endswith("/v1.2.3"):
+                    git("push", "-q", "origin", ":" + line.split("\t")[1])
             put(notes, good_notes)
             a = dict(bump="patch", round_close=None, title="t", push=False, push_key=None,
-                     known_hosts=None, dry_run=True, allow_red=False, allow_rowless=False, no_flush=False)
+                     trial=False, known_hosts=None, dry_run=True, allow_red=False, allow_rowless=False, no_flush=False)
             a.update(args or {})
             got, out = None, io.StringIO()
             with _rebound({**fixture, **(doubles or {})}):
@@ -1000,7 +1081,7 @@ def _stamp_run_rows(check) -> None:
                     if change:
                         change()
                     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
-                        got = main(argv) if argv else stamp_run(SimpleNamespace(**a))
+                        got = main(argv) if argv else (trial_run if a["trial"] else stamp_run)(SimpleNamespace(**a))
                 except (Exception, SystemExit) as exc:
                     got = exc
             if rule is None:
@@ -1065,6 +1146,107 @@ def _stamp_run_rows(check) -> None:
             doubles={"publish_stamp": partial(publish, content_held=lambda: ["h"])})
         row("publish: a rejected push", 1, "push to main was rejected",
             args=dict(real_run, push=True), doubles={"publish_stamp": partial(publish, push_via=fail_push)})
+
+        # THE TRIAL VERSIONS (R13-BETA-CHANNEL). Each row is trial_run over the same
+        # fixture, whose next minor is 1.3.0; the pushes land in the local origin.
+        def shown(spec: str) -> str:
+            return git("show", spec)
+
+        def trial_notes_for(n: int, text: str = "- work (#7).") -> None:
+            put(notes, f"## v1.3.0-beta.{n}\n\n{text}\n\n# Notes\n")
+
+        def trial(name, rule, words, doubles=None, change=lambda: None, **args):
+            def first():
+                trial_notes_for(1)
+                change()
+            row(f"trial: {name}", rule, words, change=first, doubles=doubles,
+                args=dict(dict(trial=True, bump="minor"), **args))
+
+        def push_here(spec, *a):
+            git("push", "-q", "origin", spec)
+
+        def tagged(*names: str) -> None:
+            for name in names:
+                git("tag", name)
+
+        pushing = dict(dry_run=False, push=True)
+        trial("null: the fixture dry-runs to exit 0", None, "")
+        check("stamp rows: trial: a dry run makes no tag", git("tag", "--list").split() == ["v1.2.3"])
+        trial("a pushed trial", None, "", doubles={"push_via": push_here, "content_held": lambda c: []}, **pushing)
+        at = "v1.3.0-beta.1"
+        changed = git("diff", "--name-only", base, at).split()
+        check("stamp rows: trial: the tag is a child of main carrying VERSION, manifest, card and notes alone",
+              git("rev-parse", f"{at}^").strip() == base
+              and sorted(changed) == sorted(str(p.relative_to(repo)) for p in (version, manifest, card, notes))
+              and shown(f"{at}:VERSION") == "1.3.0-beta.1\n"
+              and json.loads(shown(f"{at}:{manifest.relative_to(repo)}"))["version"] == "1.3.0-beta.1"
+              and 'CARD_VERSION = "1.3.0-beta.1"' in shown(f"{at}:{card.relative_to(repo)}"))
+        check("stamp rows: trial: origin gets the tag and its main does not move",
+              git("ls-remote", "origin", "refs/heads/main", f"refs/tags/{at}").split()
+              == [base, "refs/heads/main", git("rev-parse", at).strip(), f"refs/tags/{at}"])
+        check("stamp rows: trial: the claim files in the trial and in the checkout are as they were",
+              all(shown(f"{at}:{p.relative_to(repo)}") == p.read_text() == "# claims-for: 1.2.3\n" for p in claims))
+        check("stamp rows: trial: HEAD, the index and every file but the hand-written notes are untouched",
+              git("rev-parse", "HEAD").strip() == base and git("status", "--porcelain") == " M RELEASE_NOTES.md\n")
+        body = notes_section(shown(f"{at}:RELEASE_NOTES.md"), at[1:]) or ""
+        check("stamp rows: trial: the published notes say what is new and how to go back to the last regular version",
+              body.startswith("- work (#7).") and "### Going back" in body and "`version: v1.2.3`" in body)
+        check("stamp rows: trial: `git describe` from main still reads the last regular version",
+              git("describe", "--tags", "--abbrev=0", "--match", "v*").strip() == "v1.2.3")
+
+        def real_stamp_tree(change=None) -> tuple:
+            row("trial: a real stamp beside it", None, "", args=real_run, change=change)
+            return git("rev-parse", "HEAD^{tree}").strip(), git("describe", "--tags").strip()
+
+        # The trials stand for a v1.3.0 and a v1.2.4, the version the real stamp takes.
+        alone = real_stamp_tree()
+        check("stamp rows: trial: a real stamp takes the same version and writes the same tree with and without trials",
+              alone == real_stamp_tree(lambda: tagged("v1.3.0-beta.1", "v1.2.4-beta.1")) and alone[1] == "v1.2.4")
+
+        ten = [f"v1.3.0-beta.{n}" for n in range(1, 11)]
+
+        def after(count: int):
+            """`count` trials cut before the merge of #7, whose notes are beta.<count + 1>'s."""
+            def change():
+                for name in ten[:count]:
+                    git("tag", name, "v1.2.3")
+                trial_notes_for(count + 1)
+            return change
+
+        trial("the tenth of a round", None, "", change=after(9))
+        trial("the eleventh of a round", "trial", "one round gets 10", change=after(10))
+        trial("a red gate, whatever --allow-red says", 2, "a green main only", allow_red=True,
+              doubles={"tests_gate": lambda h: (False, "gate is red")})
+        trial("HEAD off origin/main", 1, "is not origin/main",
+              change=lambda: git("commit", "-q", "--allow-empty", "-m", "local"))
+        trial("a major bump", 3, "--round-close", bump="major")
+        trial("notes for another version", 4, "'## v1.3.0-beta.1' section", change=lambda: trial_notes_for(2))
+        trial("notes omitting a merged PR", 4, "not mentioned in the v1.3.0-beta.1 notes: #7",
+              change=lambda: trial_notes_for(1, "- nothing."))
+        trial("nothing merged since the last trial", "trial", "nothing was merged since v1.3.0-beta.1",
+              change=lambda: (tagged("v1.3.0-beta.1"), trial_notes_for(2)))
+        trial("no regular version", "trial", "no regular version to go back to",
+              doubles={"last_stamped_tag": lambda tags, at: None})
+        trial("manifest behind VERSION", 6, "is not VERSION 1.2.3",
+              change=lambda: (commit(manifest, '{"version": "0.0.1"}\n')(), trial_notes_for(1)))
+        trial("held content", "content", "a host or a credential",
+              doubles={"content_held": lambda c: ["h"], "push_via": lambda *a: 1 / 0}, **pushing)
+        trial("a rejected push", "trial", "none was made here: rejected",
+              doubles={"content_held": lambda c: [], "push_via": fail_push}, **pushing)
+        check("stamp rows: trial: a rejected push leaves no tag", git("tag", "--list").split() == ["v1.2.3"])
+        routed = []
+        row("trial: main hands --trial to trial_run, with no hold on main", None, "",
+            argv=["--trial", "--bump", "minor", "--title", "t", "--push"],
+            doubles={"trial_run": lambda a: routed.append(a.trial) or 0, "stamp_hold": lambda *a: 1 / 0})
+        check("stamp rows: trial: that row reached trial_run", routed == [True])
+        for extra in (["--allow-red", "--bump", "minor"], ["--round-close", "13"]):
+            code = None
+            with contextlib.redirect_stderr(io.StringIO()), _rebound({"trial_run": lambda a: 1 / 0}):
+                try:
+                    main(["--trial", "--title", "t", *extra])
+                except SystemExit as exc:
+                    code = exc.code
+            check(f"stamp rows: trial: --trial beside {extra[0]} is a usage error", code == 2)
     check("stamp rows: the real checkout's HEAD, status and tags are unchanged", state() == before)
 
 
@@ -1469,6 +1651,98 @@ def _self_test(lines: set) -> int:
     check(f"release publish: an asset never read back fails after {RELEASE_READBACK_ATTEMPTS} "
           "reads, unpublished",
           _never == (1, RELEASE_READBACK_ATTEMPTS, False))
+
+    # THE TRIAL VERSIONS: the number, the window and the workflow's own steps.
+    _v = [f"v12.1.0-beta.{n}" for n in range(1, 11)]
+    check("trial: the first is beta.1, whatever older rounds and other names hold",
+          next_trial("12.1.0", ["v12.0.0", "v11.1.0-beta.4", "v12.1.0-rc1", "v12.1.0-beta.0"]) == ("12.1.0-beta.1", None))
+    check("trial: N counts by number, so after beta.9 comes beta.10",
+          next_trial("12.1.0", _v[:9]) == ("12.1.0-beta.10", None))
+    check("trial: the bound is a round's, over all its versions, and one tag read twice counts once",
+          next_trial("12.2.0", _v)[0] is None and next_trial("13.1.0", _v) == ("13.1.0-beta.1", None)
+          and next_trial("12.1.0", _v[:9] * 2)[0] == "12.1.0-beta.10")
+    check("trial: one below an earlier unshipped trial refuses, one above it starts at beta.1",
+          next_trial("12.0.1", _v[:1])[0] is None and next_trial("12.2.0", _v[:1]) == ("12.2.0-beta.1", None))
+    check("trial: the window starts at the newest trial above the last stamp, else at the stamp",
+          trial_window_start("v12.0.0", ["v12.0.0", *_v]) == "v12.1.0-beta.10"
+          and trial_window_start("v12.1.0", ["v12.1.0", *_v]) == "v12.1.0"
+          and trial_window_start("v12.0.0", ["v12.0.0"]) == "v12.0.0")
+    check("trial: the way back closes the trial's own section and leaves the older ones alone",
+          (_tn := trial_notes("## v1.1.0-beta.1\n\nNew.\n\n## v1.0.0\n\nold\n", "1.1.0-beta.1", "v1.0.0"))
+          .startswith("## v1.1.0-beta.1\n\nNew.\n\n### Going back\n")
+          and _tn.endswith("restore the backup.\n\n## v1.0.0\n\nold\n"))
+
+    def _tag_step(tag: str) -> bool:
+        with tempfile.TemporaryDirectory() as d:
+            out = pathlib.Path(d) / "env"
+            rc = _run_step(RELEASE_TAG_STEP, d, {**os.environ, "DISPATCH_TAG": tag, "GITHUB_REF_NAME": "",
+                                                 "EVENT_NAME": "workflow_dispatch", "GITHUB_ENV": str(out)})
+            return rc == 0 and out.read_text() == f"TAG={tag}\n"
+    check("release tag: a version and a trial version are released",
+          all(map(_tag_step, ("v12.1.0", "v12.1.0-beta.1", "v12.1.0-beta.10"))))
+    check("release tag: any other name is refused",
+          not any(map(_tag_step, ("v12.1.0-beta", "v12.1.0-beta.0", "v12.1.0-beta.01", "v12.1.0-rc.1", "12.1.0",
+                                  "v12.1.0-beta.1; id", "v12.1.0-beta.1\nX=1", "v12.1.0-Beta.1", ""))))
+
+    def _create_args(tag: str) -> list[str]:
+        """What the create step asks of `gh`, one argument a line."""
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / "gh").write_text(f'#!/bin/bash\nprintf "%s\\n" "$@" > {d}/args\n')
+            (pathlib.Path(d) / "gh").chmod(0o755)
+            _run_step(RELEASE_CREATE_STEP, d, {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "TAG": tag,
+                                               "RUNNER_TEMP": d, "ASSET": "a.zip", "GITHUB_SHA": "c" * 40})
+            return (pathlib.Path(d) / "args").read_text().replace(d, "TMP").splitlines()
+    _plain, _trial = _create_args("v12.1.0"), _create_args("v12.1.0-beta.1")
+    check("release create: a trial version is a pre-release draft",
+          "--prerelease" in _trial and "--draft" in _trial)
+    check("release create: a regular version's command is the same less that one flag",
+          "--prerelease" not in _plain
+          and [a.replace("-beta.1", "") for a in _trial if a != "--prerelease"] == _plain)
+
+    def _main_step() -> dict:
+        """Exit of the on-main step for a commit on main, one off it, and trial
+        commits: as `commit_with` makes them, and changed in each way it refuses."""
+        with tempfile.TemporaryDirectory() as d:
+            repo, origin = pathlib.Path(d) / "repo", pathlib.Path(d) / "origin.git"
+            throwaway_git_init(origin, "-q", "--bare", "-b", "main")
+            env = throwaway_git_init(repo, "-q", "-b", "main")
+            def g(*a: str) -> str:
+                return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=repo, env=env,
+                                      text=True, capture_output=True, check=True).stdout.strip()
+            names = [str(p.relative_to(ROOT)) for p in (VERSION_FILE, MANIFEST, CARD_JS, NOTES)]
+            def write(files: dict) -> None:
+                for name, text in files.items():
+                    (repo / name).parent.mkdir(parents=True, exist_ok=True)
+                    (repo / name).write_text(text)
+                g("add", "-A")
+                g("commit", "-q", "-m", "c")
+            write({n: "keep\nversion 1\n" for n in names} | {"code.py": "x\n"})
+            g("remote", "add", "origin", str(origin))
+            g("push", "-q", "origin", "main")
+            out, base = {}, g("rev-parse", "HEAD")
+            def step(name: str, tag: str) -> None:
+                out[name] = _run_step(RELEASE_MAIN_STEP, repo,
+                                      {**env, "TAG": tag, "GITHUB_SHA": g("rev-parse", "HEAD")})
+                g("reset", "-q", "--hard", base)
+            trial = {n: "keep\nversion 2\n" for n in names}
+            step("regular on main", "v1.1.0")
+            step("trial tag on main itself", "v1.1.0-beta.1")
+            write(trial)
+            step("trial", "v1.1.0-beta.1")
+            write(trial)
+            step("regular off main", "v1.1.0")
+            write(trial | {"code.py": "y\n"})
+            step("trial with other code", "v1.1.0-beta.1")
+            write(trial | {names[2]: "changed\nversion 2\n"})
+            step("trial with a second card line", "v1.1.0-beta.1")
+            write({names[3]: "more\n"})
+            write({n: trial[n] for n in names[:3]})
+            step("trial on an unmerged commit", "v1.1.0-beta.1")
+            return out
+    _on = _main_step()
+    check("release main: a commit on main and a trial commit beside it release",
+          _on.pop("regular on main") == 0 and _on.pop("trial") == 0)
+    check(f"release main: every other commit refuses {_on}", len(_on) == 5 and all(_on.values()))
 
     # Rule 2's evidence, on both paths. gh is not installed everywhere a
     # release is taken from, and rule 2 used to call it before --allow-red
@@ -3249,6 +3523,98 @@ def stamp_message(nxt: str, title: str) -> str:
     return f"v{nxt}: stamp {title}"
 
 
+def clean_main_head() -> str:
+    """Rule 1, after the fetch: HEAD, which is origin/main, in a tree clean but for the notes."""
+    head = sh("git", "rev-parse", "HEAD").strip()
+    main = sh("git", "rev-parse", "origin/main").strip()
+    if head != main:
+        raise Refuse(1, f"HEAD {head[:7]} is not origin/main {main[:7]}; stamps go on main only")
+    dirty = [l for l in sh("git", "status", "--porcelain").splitlines() if l.strip()]
+    if any(not l.endswith("RELEASE_NOTES.md") for l in dirty):
+        raise Refuse(1, f"working tree has changes beyond RELEASE_NOTES.md: {dirty}")
+    return head
+
+
+def tag_names() -> tuple[list[str], list[str]]:
+    """(local, origin's) tag names, every shape."""
+    remote = sh("git", "ls-remote", "--tags", "--refs", "origin").splitlines()
+    return sh("git", "tag", "--list").split(), [l.split("refs/tags/")[1] for l in remote if "refs/tags/" in l]
+
+
+def commit_with(files: dict[Path, str], parent: str, message: str) -> str:
+    """A commit on `parent` whose tree is the parent's with `files` rewritten, made
+    beside the checkout: neither HEAD, the index nor a file moves."""
+    with tempfile.TemporaryDirectory(prefix="stamp-trial-") as tmp:
+        env = {**os.environ, "GIT_INDEX_FILE": str(Path(tmp) / "index")}
+        sh("git", "read-tree", parent, env=env)
+        for path, text in files.items():
+            (Path(tmp) / "blob").write_text(text)
+            blob = sh("git", "hash-object", "-w", "--no-filters", str(Path(tmp) / "blob")).strip()
+            sh("git", "update-index", "--cacheinfo", f"100644,{blob},{path.relative_to(ROOT)}", env=env)
+        tree = sh("git", "write-tree", env=env).strip()
+    return sh("git", "commit-tree", tree, "-p", parent, "-m", message).strip()
+
+
+def trial_run(args) -> int:
+    """--trial: the tag v<next>-beta.N on a commit of its own, a child of origin/main."""
+    current = VERSION_FILE.read_text().strip()
+    sh("git", "fetch", "origin", "--quiet", "--tags")
+    head = clean_main_head()
+    green, why = tests_gate(head)
+    if not green:
+        raise Refuse(2, f"{why}; a trial version is cut from a green main only")
+
+    local, remote = tag_names()
+    nxt, why = next_version(bump_base(current, local + remote), args.bump, None, None)
+    if nxt is None:
+        raise Refuse(3, why + "; nothing was written")
+    trial, why = next_trial(nxt, local + remote)
+    if trial is None:
+        raise Refuse("trial", why + "; nothing was written")
+
+    notes = NOTES.read_text()
+    body = notes_section(notes, trial)
+    if not body:
+        raise Refuse(4, f"RELEASE_NOTES.md must open with a non-empty '## v{trial}' section")
+    stable = last_stamped_tag(local, tag_version)
+    if stable is None:
+        raise Refuse("trial", "no regular version to go back to")
+    start = trial_window_start(stable, local)
+    window = parse_window(sh(*window_log_args(start)))
+    if not window:
+        raise Refuse("trial", f"nothing was merged since {start}")
+    why = rule4_problem(window, body, start, trial)
+    if why:
+        raise Refuse(4, why)
+
+    if json.loads(MANIFEST.read_text()).get("version") != current:
+        raise Refuse(6, f"the manifest version is not VERSION {current}; fix by hand first")
+    files = {VERSION_FILE: trial + "\n",
+             MANIFEST: rewrite_manifest_version(MANIFEST.read_text(), trial),
+             CARD_JS: rewrite_card_version(CARD_JS.read_text(), trial)[0],
+             NOTES: trial_notes(notes, trial, stable)}
+    print(f"trial plan: tag v{trial} on a child of main {head[:7]}; notes since {start}, way back to {stable}; "
+          "main, its VERSION and the claim files stay as they are" + (" (pushed)" if args.push else " (not pushed)"))
+    if args.dry_run:
+        print("dry run: nothing written")
+        return 0
+
+    commit = commit_with(files, head, f"v{trial}: trial {args.title}")
+    if args.push:
+        held = content_held(commit)
+        if held:
+            raise Refuse("content", "the trial commit would publish a host or a credential; "
+                                    "nothing was pushed or tagged: " + "; ".join(held))
+        try:
+            push_via(f"{commit}:refs/tags/v{trial}", args.push_key, args.known_hosts)
+        except subprocess.CalledProcessError as exc:
+            said = (exc.stderr or "").strip().splitlines() or ["git push failed"]
+            raise Refuse("trial", f"the tag v{trial} was not pushed, and none was made here: {said[-1]}") from exc
+    sh("git", "tag", f"v{trial}", commit)
+    print(f"RESULT trial=v{trial} tag_pushed={'true' if args.push else 'false'}")
+    return 0
+
+
 #: The ref a running stamp publishes (`STAMP_HOLD_REF` in merge_train.py): the
 #: train waits on it before a merge attempt, so main does not move under the gate.
 STAMP_HOLD_REF = "refs/heads/stamp-hold"
@@ -3295,6 +3661,8 @@ def main(argv: "list[str] | None" = None, check=gate_check_ref) -> int:
     ap.add_argument("--round-close", type=int, metavar="N",
                     help="close audit round N: stamp N.0.0; N must be above the current major "
                          "and equal the roster's round, and takes no --bump")
+    ap.add_argument("--trial", action="store_true",
+                    help="cut a trial version v<next>-beta.N from a green main; main itself does not move")
     ap.add_argument("--title", help="what shipped, for the commit subject and the claim files")
     ap.add_argument("--push", action="store_true", help="push the commit and the tag to origin")
     ap.add_argument("--push-key", metavar="PATH",
@@ -3321,6 +3689,8 @@ def main(argv: "list[str] | None" = None, check=gate_check_ref) -> int:
         return check(args.gate_check)
     if not (args.bump or args.round_close is not None) or not args.title:
         ap.error("--bump or --round-close, and --title, are required (or --self-test)")
+    if args.trial and (args.round_close is not None or args.allow_red):
+        ap.error("--trial takes --bump patch|minor and a green main: no --round-close, no --allow-red")
     why = title_refusal(args.title)
     if why:
         raise Refuse("title", why + " would publish this host; nothing was written")
@@ -3331,6 +3701,8 @@ def main(argv: "list[str] | None" = None, check=gate_check_ref) -> int:
         if problem:
             raise Refuse("push-key", problem + "; nothing was written, and origin is not a fallback")
 
+    if args.trial:
+        return trial_run(args)
     with stamp_hold(args.push and not args.dry_run, args.push_key, args.known_hosts):
         return stamp_run(args)
 
@@ -3348,13 +3720,7 @@ def stamp_run(args) -> int:
 
     # Rule 1: a fetched, clean checkout of origin/main.
     sh("git", "fetch", "origin", "--quiet", "--tags")
-    head = sh("git", "rev-parse", "HEAD").strip()
-    main = sh("git", "rev-parse", "origin/main").strip()
-    if head != main:
-        raise Refuse(1, f"HEAD {head[:7]} is not origin/main {main[:7]}; stamps go on main only")
-    dirty = [l for l in sh("git", "status", "--porcelain").splitlines() if l.strip()]
-    if any(not l.endswith("RELEASE_NOTES.md") for l in dirty):
-        raise Refuse(1, f"working tree has changes beyond RELEASE_NOTES.md: {dirty}")
+    head = clean_main_head()
 
     # Rule 2: HEAD's unscoped PRODUCT is green, read through gh or through REST.
     # One verdict, one refusal, one override, whichever source answered.
@@ -3368,9 +3734,7 @@ def stamp_run(args) -> int:
     # from the highest of VERSION and the tags just fetched (`bump_base`), so
     # a hand tag above VERSION is stepped past rather than proposed again;
     # the exists and above-every-tag refusals stay as the backstop.
-    tags = [t for t in sh("git", "tag", "--list").split() if TAG_RE.match(t)]
-    remote = [t for t in (l.split("refs/tags/")[1] for l in sh("git", "ls-remote", "--tags", "origin").splitlines()
-                            if "refs/tags/v" in l and not l.endswith("^{}")) if TAG_RE.match(t)]
+    tags, remote = ([t for t in names if TAG_RE.match(t)] for names in tag_names())
     base = bump_base(current, tags + remote)
     nxt, why = next_version(base, args.bump, args.round_close, roster_round)
     if nxt is None:
@@ -3492,11 +3856,7 @@ def stamp_run(args) -> int:
         return 0
 
     VERSION_FILE.write_text(nxt + "\n")
-    text = MANIFEST.read_text()
-    text, n = re.subn(r'"version":\s*"[^"]+"', f'"version": "{nxt}"', text, count=1)
-    if n != 1:
-        raise Refuse(6, "could not rewrite the manifest version")
-    MANIFEST.write_text(text)
+    MANIFEST.write_text(rewrite_manifest_version(MANIFEST.read_text(), nxt))
     card_text, _ = rewrite_card_version(card_before, nxt)
     CARD_JS.write_text(card_text)
     for path, new in claim_edits:
