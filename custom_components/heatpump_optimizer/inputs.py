@@ -267,11 +267,9 @@ def state_stamp(state: Any) -> datetime | None:
     fail-closed intent is preserved. The #775 fix taught the reader this and
     left ``age_of`` on the old chain; one owner is what stops that recurring.
     """
-    stamp = (
-        getattr(state, "last_reported", None)
-        or getattr(state, "last_updated", None)
-        or getattr(state, "last_changed", None)
-    )
+    if state is None:
+        return None
+    stamp = state.last_reported
     return stamp if isinstance(stamp, datetime) else None
 
 
@@ -372,7 +370,7 @@ def source_polls(owner: Any, entity_id: str, state: Any) -> bool:
     change never sends. ``owner`` (``hass``) remembers the evidence; ``None``
     judges ``state`` alone.
     """
-    reported = getattr(state, "last_reported", None)
+    reported = None if state is None else state.last_reported
     updated = getattr(state, "last_updated", None)
     seen = (
         isinstance(reported, datetime)
