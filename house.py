@@ -40,7 +40,7 @@ CURVE = {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind":
 CFG = {"curve_raises": CURVE, "curve_ok": CURVE, "valve_reverts": VALVE, "valve_reverts_still": VALVE,
        "curve_refused": CURVE, "supply_refused": {"ecl110_displace_set_topic": "e/set"}, "circ_refused": {"vvc_pump_entity": "switch.vvc", "ecl110_displace_set_topic": "e/set"},
        "slot_refused": {"pump_duty_mode": "control", "ecl110_displace_set_topic": "e/set"}, "mode_refused": {"pump_duty_mode": "control", "ecl110_displace_set_topic": "e/set"},
-       "valve_person": {**VALVE, "mixing_valve_write_entity": "climate.valve"}, "valve_person_quiet": {**VALVE, "mixing_valve_write_entity": "climate.valve"},
+       "valve_person": {**VALVE, "mixing_valve_write_entity": "climate.valve"}, "valve_person_quiet": {**VALVE, "mixing_valve_write_entity": "climate.valve"}, "valve_person_knob": {**VALVE, "mixing_valve_write_entity": "climate.valve"},
        "cut_ok": {"ecl110_displace_set_topic": "e/set"}, "cut_refused": {"ecl110_displace_set_topic": "e/set"}, "cut_late": {"ecl110_displace_set_topic": "e/set"},
        "vvc_motion": {"vvc_pump_entity": "switch.vvc", "ecl110_displace_set_topic": "e/set"}}[SC]
 
@@ -113,7 +113,7 @@ async def main():
         if SC == "vvc_motion" and m % 120 in (47, 57):   # the household's motion automation: on, and its own off 10 min later
             hass.states.set("switch.vvc", FakeState("on" if m % 120 < 50 else "off", last_updated=dt_util.utcnow()))
         if SC.startswith("valve_person") and m == 50:
-            climate(hass, 30.0, 20.0, "someone")      # a person sets 30 in the dashboard
+            climate(hass, 30.0, 20.0, None if SC == "valve_person_knob" else "someone")      # a person sets 30 in the dashboard, or at the thermostat itself
         if SC == "valve_person" and m == 53:
             climate(hass, 30.0, 20.1, None)           # the thermostat reports its next room reading
         if m % 30 == 0:
