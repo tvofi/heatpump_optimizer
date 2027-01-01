@@ -4002,7 +4002,7 @@ def _lrn_power(tariff, events, peaks=()):
     last = t0
     for off, kw in events:
         last = t0 + timedelta(seconds=off)
-        ev = SimpleNamespace(data={"new_state": SimpleNamespace(state=kw, attributes={"unit_of_measurement": "kW"})})
+        ev = SimpleNamespace(data={"new_state": SimpleNamespace(state=kw, last_reported=None, attributes={"unit_of_measurement": "kW"})})
         with mock.patch.object(coordinator_mod.dt_util, "now", lambda t=last: t):
             c._on_power_event(ev)
     mean = tracker.window_snapshot(last, tariff)[1]

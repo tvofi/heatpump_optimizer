@@ -460,6 +460,7 @@ R.check(
 # fresh, but rejecting it would break every stubbed integration.
 class Timeless:
     state = "20.0"
+    last_reported = None
 
 
 timeless = reader({"sensor.indoor": Timeless()})

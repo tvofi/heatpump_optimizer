@@ -941,7 +941,7 @@ TOKEN = "tibber-secret-0123456789abcdef"
 
 def _state(value, at, attrs=None, reported=None):
     return types.SimpleNamespace(state=value, attributes=dict(attrs or {}), last_updated=at,
-                                 last_reported=reported)
+                                 last_reported=reported or at)
 
 
 def _replay_install(*, recorder=True, price_source=PRICE_SOURCE_ENTITY, tibber=(), plant=None,
@@ -2697,7 +2697,7 @@ R.check(
 def _states(**values):
     hass = FakeHass()
     for entity_id, state in values.items():
-        hass.states.set(entity_id.replace("__", "."), types.SimpleNamespace(state=state))
+        hass.states.set(entity_id.replace("__", "."), types.SimpleNamespace(state=state, last_reported=None))
     return hass
 
 
@@ -2729,7 +2729,7 @@ async def _traced():
                                  "learner_freeze_reason": "defrost", "input_health": "stale"}, T0)
         for minute in range(3):
             if minute == 2:
-                hass.states.set("sensor.indoor", types.SimpleNamespace(state="21.5"))
+                hass.states.set("sensor.indoor", types.SimpleNamespace(state="21.5", last_reported=None))
             action(T0 + timedelta(minutes=minute, seconds=30))
         await debugger.async_unload_debugger(coord)
         stored = json.loads(storage._DISK[f"{DOMAIN}_tr_debug"])
@@ -3063,9 +3063,9 @@ async def _trace_download(value_pass=True):
     collector.columns = debugger.trace_columns({**entry.data, **entry.options})
     for minute, (mode, indoor) in enumerate((
             (NAME, EXACT[0]), ("person.anna", "21.0"), (TOKEN, "21.0"), ("heat", "21.0"))):
-        hass.states.set("select.mode", types.SimpleNamespace(state=mode))
-        hass.states.set("sensor.indoor", types.SimpleNamespace(state=indoor))
-        hass.states.set("switch.backup", types.SimpleNamespace(state="on"))
+        hass.states.set("select.mode", types.SimpleNamespace(state=mode, last_reported=None))
+        hass.states.set("sensor.indoor", types.SimpleNamespace(state=indoor, last_reported=None))
+        hass.states.set("switch.backup", types.SimpleNamespace(state="on", last_reported=None))
         collector.sample(T0 + timedelta(minutes=minute), {})
     dt_util.freeze(T0 + timedelta(days=1))
     saved = _value_pass(value_pass)
@@ -3380,7 +3380,7 @@ def _ifc_fee_check(mode, fixed=0.0):
         data[_ifc_const.CONF_GRID_FEE_ENTITY] = "sensor.grid_fee"
     hass = FakeHass()
     if mode == "entity":
-        hass.states.set("sensor.grid_fee", types.SimpleNamespace(state="0.40"))
+        hass.states.set("sensor.grid_fee", types.SimpleNamespace(state="0.40", last_reported=None))
     c = _IfcCoord(hass, FakeEntry(data=data))
     c._prices = [{"starts_at": (T0 + timedelta(hours=h)).isoformat(), "total": 1.0} for h in range(48)]
     c._weather_forecast = [{"datetime": (T0 + timedelta(hours=h)).isoformat(), "temperature": 0.0,
