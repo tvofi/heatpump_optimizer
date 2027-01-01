@@ -25,7 +25,7 @@ import sites  # noqa: E402
 sys.path.insert(0, str(forkdrive.ROOT / "tests"))
 sys.path.append(str(forkdrive.ROOT))
 import harness  # noqa: E402,F401  (installs the stub paths the suite uses)
-from custom_components.heatpump_optimizer import accuracy, inputs, ledger, store  # noqa: E402
+from custom_components.heatpump_optimizer import accuracy, inputs, ledger, quiet_windows, store  # noqa: E402
 
 START = datetime(2026, 1, 15, 0, 0, tzinfo=timezone.utc)
 
@@ -61,6 +61,19 @@ def step_of(value):
     return inputs.setpoint_step(types.SimpleNamespace(states={"number.valve": state}), "number.valve")
 
 
+def power_of(age_hours):
+    """quiet_windows' measured heat-pump draw from a meter last heard `age_hours` ago."""
+    heard = datetime.now(timezone.utc) - timedelta(hours=age_hours)
+    state = harness.FakeState("2.5", unit="kW", last_updated=heard, last_reported=heard)
+    return quiet_windows._power_entity_kw("sensor.pump", {"sensor.pump": state}.get)
+
+
+def climate_setpoint(mode):
+    state = harness.FakeState(mode, attributes={"temperature": 21.0})
+    return inputs.setpoint_and_unit(types.SimpleNamespace(
+        states={"climate.pump": state}, config=types.SimpleNamespace(units=None)), "climate.pump")
+
+
 PROMISE = {"start": START.isoformat(), "step_minutes": 60.0, "room": [20.0, 20.1], "cost": [0.0, 1.0]}
 ARMS = {
     "open month is not frozen": ("roll_receipts", "k <= current",
@@ -83,6 +96,10 @@ ARMS = {
     "a set-point step of 0 falls to the default": ("setpoint_step", "step >= 0.0", lambda: step_of(0)),
     "a stored tuple is scrubbed": ("_sanitize", "if False", lambda: [repr(v) for v in store._sanitize(
         (float("nan"), 1.0))]),
+    "a power reading ten hours old is no reading": ("read_state_power_kw", "if False", lambda: [
+        power_of(10.0), power_of(0.0)]),
+    "a climate entity of unknown state has no set-point": ("setpoint_and_unit", "18e62c8d", lambda: [
+        climate_setpoint("unknown"), climate_setpoint("heat")]),
 }
 
 
@@ -90,8 +107,8 @@ def main():
     null = "--null" in sys.argv
     rows, seen = sites.load(), 0
     for name, (scope, text, ask) in ARMS.items():
-        hit = [r for r in rows if r["triage"] and r["triage"]["verdict"] == "gap"
-               and ("%s " % scope) in r["key"].replace(".", " ").replace(":", " ") and text in r["new"]]
+        hit = [r for r in rows if not (r["triage"] and r["triage"]["verdict"] == "equivalent")
+               and ("%s " % scope) in r["key"].replace(".", " ").replace(":", " ") and (text in r["new"] or text in r["key"])]
         assert len(hit) == 1, (name, [h["new"] for h in hit])
         before = json.dumps(ask(), default=str)
         read, write = os.pipe()
