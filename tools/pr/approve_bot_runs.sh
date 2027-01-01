@@ -45,8 +45,8 @@ main() { # <approved-file>
   MINT_TRAP=caller MINT_ID=hpo-runs
   trap 'mint_cleanup; rm -rf "$HPO_IDENTITY_DIR"' EXIT
   trap 'exit 130' INT TERM HUP
-  printf '%s\n' "$RUNS_PEM" > "$HPO_IDENTITY_DIR/hpo-runs.pem"
-  printf '%s\n' "$RUNS_APPID" > "$HPO_IDENTITY_DIR/hpo-runs.appid.txt"
+  printf '%s\n' "$RUNS_PEM" > "${HPO_IDENTITY_DIR:?}/hpo-runs.pem"
+  printf '%s\n' "$RUNS_APPID" > "${HPO_IDENTITY_DIR:?}/hpo-runs.appid.txt"
   mint_identity
   mint_token "$REPO"
   while read -r branch sha _; do
