@@ -1,0 +1,130 @@
+setup/02-optional-sensors.png	Every sensor here is optional.
+setup/02-optional-sensors.png	Skip any you do not have — the optimizer still works, just with less accuracy.
+setup/02-optional-sensors.png	The actual room temperature.
+setup/02-optional-sensors.png	Without it the optimizer trusts its own model, which drifts over time.
+setup/02-optional-sensors.png	A local outdoor thermometer is more accurate than the forecast for the current hour.
+setup/02-optional-sensors.png	Sunshine in W/m² measured at your house.
+setup/02-optional-sensors.png	It tells the optimizer how much solar heat the house is getting right now, which it uses for the current state and for learning.
+setup/02-optional-sensors.png	Expected sun later in the day comes from the Solar irradiance source, not from this sensor.
+setup/02-optional-sensors.png	Where to get solar irradiance from.
+setup/02-optional-sensors.png	"Weather entity" uses your weather integration, which often does not publish irradiance at all.
+setup/02-optional-sensors.png	"Open-Meteo" fetches a free forecast for the location below; no account is needed.
+setup/02-optional-sensors.png	Coordinate used for the Open-Meteo irradiance forecast.
+setup/02-optional-sensors.png	Defaults to your Home Assistant home location.
+setup/02-optional-sensors.png	Only used when the source is Open-Meteo.
+setup/02-optional-sensors.png	A switch used to turn the heat pump off during expensive hours.
+setup/02-optional-sensors.png	A sensor in the floor loop itself (on a lower floor heated by radiators, in the radiator loop): the water coming back from that loop, after any buffer tank or mixing valve.
+setup/02-optional-sensors.png	It gauges how much heat that loop is holding.
+setup/02-optional-sensors.png	Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than that loop, and the plan would believe it is already full and plan no heating.
+setup/02-optional-sensors.png	A reading more than 12 K above the room is ignored and raises a repair notice.
+setup/02-optional-sensors.png	Leave empty if there is no sensor in that loop.
+setup/02-optional-sensors.png	Optional, two-zone only.
+setup/02-optional-sensors.png	A real thermometer in the lower zone.
+setup/02-optional-sensors.png	Without one the lower floor is planned and plotted at whatever the main room sensor reads, so a downstairs that runs warmer or cooler than upstairs is invisible.
+setup/02-optional-sensors.png	Optional but recommended.
+setup/02-optional-sensors.png	The real tank temperature.
+setup/02-optional-sensors.png	Also lets a manual hot water boost reset the anti-legionella timer.
+setup/02-optional-sensors.png	When set, the integration learns how fast the buffer tank loses heat instead of relying on the configured estimate.
+setup/02-optional-sensors.png	With a wood furnace and no two-tank model, this probe is also the heat-pump side of the wood mix; without it a fire earns no credit in the plan, unless the buffer is a combi tank whose hot water probe reads.
+setup/02-optional-sensors.png	The pump's own mode selector - cooling, heating, hot water, or a combination of two.
+setup/02-optional-sensors.png	Read only, unless Pump duty control is set to Control.
+setup/02-optional-sensors.png	A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver.
+setup/02-optional-sensors.png	Left empty, the optimizer assumes the pump can do everything.
+setup/02-optional-sensors.png	On while the pump reverses to melt frost off the outdoor coil.
+setup/02-optional-sensors.png	The electricity bought during a defrost goes into the coil rather than into the house.
+setup/02-optional-sensors.png	Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.
+setup/02-optional-sensors.png	Optional, and strongly recommended for a cloud-connected pump.
+setup/02-optional-sensors.png	On while the pump is actually reachable.
+setup/02-optional-sensors.png	A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise.
+setup/02-optional-sensors.png	On a local (LAN) connection the sensors go unavailable by themselves and this adds little.
+setup/02-optional-sensors.png	On while the pump is reporting a fault.
+setup/02-optional-sensors.png	The optimizer pauses its learning while it is on.
+setup/02-optional-sensors.png	Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex.
+setup/02-optional-sensors.png	With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears.
+setup/04-quick-setup.png	Tell the optimizer what your system is and it does the rest.
+setup/04-quick-setup.png	The next screen offers to read a heat pump device's entities: pick the device and submit to see suggestions you can edit, or leave it empty to skip.
+setup/04-quick-setup.png	Anything left out here starts from a sensible default you can refine later in Options.
+setup/04-quick-setup.png	On for a house with two separately heated floors, off for one.
+setup/04-quick-setup.png	A two-zone house lets the optimizer balance the slab-heated lower floor against the upper floor.
+setup/04-quick-setup.png	A tank between the heat pump and the heating circuits, large enough to store heat.
+setup/04-quick-setup.png	On records a store-sized volume (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat).
+setup/04-quick-setup.png	The optimizer only plans around it as a store once a throttling mixing valve is set up too, in Options; without one this only sizes the tank in the model.
+setup/04-quick-setup.png	A tank the heat pump keeps full of domestic hot water.
+setup/04-quick-setup.png	Leave on if your heat pump makes hot water.
+setup/04-quick-setup.png	A wood furnace that heats the same water loop.
+setup/04-quick-setup.png	On records the furnace and its wood settings.
+setup/04-quick-setup.png	The optimizer only plans around the fire's heat once a throttling mixing valve is set up too, in Options, and it only stands the pump down while the fire is lit once Detect a wood furnace or other heat source is switched on there.
+setup/04-quick-setup.png	A second tank the wood furnace heats, separate from the heat pump's buffer.
+setup/04-quick-setup.png	Its temperature probes are picked below.
+setup/04-quick-setup.png	The optimizer only plans with the two-tank model once a probe is assigned and a throttling mixing valve is set up too, in Options; without one this only records the tank.
+setup/04-quick-setup.png	Together with the bottom sensor this gives the heat left in the wood tank: the average of the two readings, counted only above the buffer tank temperature plus 2 °C.
+setup/04-quick-setup.png	With this top sensor alone the average is taken as 5 °C below it.
+setup/04-quick-setup.png	See the top sensor.
+setup/04-quick-setup.png	The top sensor alone is enough for the remaining-energy estimate, read conservatively; the bottom sensor alone gives no estimate.
+setup/04-quick-setup.png	Heavy materials inside the insulation store heat, which is what lets the optimizer buy it cheaply and use it later.
+setup/04-quick-setup.png	Construction era is a good proxy for insulation standard, and a far better starting point than a single default.
+setup/04-quick-setup.png	A crawl space adds heat loss; a heated basement adds both loss area and thermal mass.
+setup/04-quick-setup.png	Everything is scaled by this, so it is the number worth getting closest to right.
+setup/04-quick-setup.png	Radiators respond in minutes, floor heating in hours.
+setup/04-quick-setup.png	Only used for a two-zone house, where it sets the upper floor's heat store and how its heat is delivered.
+setup/04-quick-setup.png	A single-zone house is modelled from the lower floor heating answer alone.
+setup/04-quick-setup.png	A heated slab is a large store that gets actively charged, so it makes pre-heating both more valuable and more necessary.
+setup/06-prefill-result.png	A heat pump device in this install can answer several of these settings from its own entities.
+setup/06-prefill-result.png	Pick it and submit: the next form suggests what its entities say, as ordinary fields you can edit or clear, and nothing is written until you submit that form.
+setup/06-prefill-result.png	Leave the device empty to skip this and continue setup.
+setup/06-prefill-result.png	Entities read: 6.
+setup/06-prefill-result.png	Backup heater type register: – - any value but 7 means the pump has electric heat of its own, which the heater slots on Heat pump telemetry are there to watch.
+setup/06-prefill-result.png	Roles read from an entity's NAME rather than from a published definition - the page cannot verify those, so check each before saving: –.
+setup/06-prefill-result.png	Roles read from published definitions, by source: tuya_heat_pump.
+setup/06-prefill-result.png	Read from the pump's DHW normal setpoint register (0194H), times 0.1.
+setup/06-prefill-result.png	The heat pump's outdoor air temperature sensor, suggested only while this slot is empty.
+setup/06-prefill-result.png	The heat pump's hot water tank temperature sensor, suggested only while this slot is empty.
+setup/06-prefill-result.png	The heat pump's leaving water temperature (T1) sensor, suggested only while this slot is empty.
+setup/06-prefill-result.png	The heat pump's entering water temperature (Tw-in) sensor, suggested only while this slot is empty.
+setup/06-prefill-result.png	The heat pump's night mode (frequency reduction) active sensor, suggested only while this slot is empty.
+setup/07-wizard-temperatures.png	How warm you want the house, and how far the optimizer may drift from that to save money.
+setup/07-wizard-temperatures.png	The gap between the comfort temperatures and the minimum is what makes savings possible: the wider it is, the more the house can coast through expensive hours.
+setup/07-wizard-temperatures.png	The house's reference temperature: the thermostat (climate) entity shows and sets it.
+setup/07-wizard-temperatures.png	The plan itself aims for the daytime and night-time comfort temperatures below and only drifts away from them to avoid expensive hours.
+setup/07-wizard-temperatures.png	It has to sit between the coldest and warmest acceptable temperatures.
+setup/07-wizard-temperatures.png	The coldest the plan will take the house in the daytime; at night the limit is 0.5 K lower.
+setup/07-wizard-temperatures.png	The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C.
+setup/07-wizard-temperatures.png	A strongly priced bound rather than a hard constraint — a hard one would leave a cold morning the pump cannot heat through with no plan at all — but breaching it costs far more than the electricity saved, at prices a couple of orders of magnitude beyond real ones, so the plan holds above it.
+setup/07-wizard-temperatures.png	A wider gap to the comfort temperatures means more room to save.
+setup/07-wizard-temperatures.png	The warmest the plan will pre-heat the house to during cheap hours.
+setup/07-wizard-temperatures.png	Priced the same way as the minimum, and just as firm at any real price.
+setup/07-wizard-temperatures.png	A limit, never a target: the plan aims for the daytime and night-time comfort temperatures and only comes near this when cheap hours make storing heat worth it.
+setup/07-wizard-temperatures.png	It cannot hold back heat the house gets for free, so a sunny summer room may still drift above it.
+setup/07-wizard-temperatures.png	Preferred temperature during waking hours.
+setup/07-wizard-temperatures.png	Preferred temperature overnight.
+setup/07-wizard-temperatures.png	Setting this a degree or two lower saves money and usually improves sleep.
+setup/07-wizard-temperatures.png	Hour of the morning when the daytime temperature takes over.
+setup/07-wizard-temperatures.png	Hour of the evening when the night-time temperature takes over.
+setup/08-setup-overview.png	What the optimizer believes your system is, from the current configuration.
+setup/08-setup-overview.png	An empty slot is shown as empty on purpose — it is a sensor this setup could use and does not have.
+card/options-hot-water-by-day.png	On: the plan aims for hot water only during the times below, and the tank may cool down in between.
+card/options-hot-water-by-day.png	Off: the tank is kept hot around the clock, which costs noticeably more.
+card/options-hot-water-by-day.png	Times hot water must be available, e.g. 06:00-08:30, 17:00-22:00.
+card/options-hot-water-by-day.png	Different days can get different times with a day selector: 'weekdays 06:00-08:30, weekend 08:00-09:30', or specific days: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'.
+card/options-hot-water-by-day.png	Without a selector the times apply every day.
+card/options-hot-water-by-day.png	Same grammar as the ordinary windows.
+card/options-hot-water-by-day.png	Used on days the holiday calendar is on, instead of weekday/weekend.
+card/options-hot-water-by-day.png	Leave empty to keep the ordinary schedule.
+card/options-hot-water-by-day.png	On: each weekday field below overrides both the holiday and the ordinary windows for its day.
+card/options-hot-water-by-day.png	Off: the holiday windows apply on days the holiday calendar is on, the ordinary windows everywhere else.
+card/options-hot-water-by-day.png	Precedence, in one line: weekday field, then holiday windows, then the ordinary windows.
+card/options-hot-water-by-day.png	Times hot water must be available on mondays, e.g. 06:00-08:30.
+card/options-hot-water-by-day.png	Leave empty to inherit: the holiday windows on a day the holiday calendar is on, otherwise the ordinary windows above.
+card/options-hot-water-by-day.png	Times hot water must be available on tuesdays, e.g. 06:00-08:30.
+card/options-hot-water-by-day.png	Leave empty to inherit: the holiday windows on a day the holiday calendar is on, otherwise the ordinary windows above.
+card/options-hot-water-by-day.png	Times hot water must be available on wednesdays, e.g. 06:00-08:30.
+card/options-hot-water-by-day.png	Leave empty to inherit: the holiday windows on a day the holiday calendar is on, otherwise the ordinary windows above.
+card/options-hot-water-by-day.png	Times hot water must be available on thursdays, e.g. 06:00-08:30.
+card/options-hot-water-by-day.png	Leave empty to inherit: the holiday windows on a day the holiday calendar is on, otherwise the ordinary windows above.
+card/options-hot-water-by-day.png	Times hot water must be available on fridays, e.g. 06:00-08:30.
+card/options-hot-water-by-day.png	Leave empty to inherit: the holiday windows on a day the holiday calendar is on, otherwise the ordinary windows above.
+card/options-hot-water-by-day.png	Times hot water must be available on saturdays, e.g. 06:00-08:30.
+card/options-hot-water-by-day.png	Leave empty to inherit: the holiday windows on a day the holiday calendar is on, otherwise the ordinary windows above.
+card/options-hot-water-by-day.png	Times hot water must be available on sundays, e.g. 06:00-08:30.
+card/options-hot-water-by-day.png	Leave empty to inherit: the holiday windows on a day the holiday calendar is on, otherwise the ordinary windows above.
+card/options-hot-water-by-day.png	Saving writes through immediately; this chooses where the dialog goes next.
