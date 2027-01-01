@@ -44,6 +44,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import owed_watch  # noqa: E402 -- the fire ledger's one stamp grammar (owed_watch.fire_stamp)
+import roster_lib  # noqa: E402
 
 GRACE_MIN = 60
 GROUP_H = 6.0
@@ -205,7 +206,7 @@ def run(a):
     if folds:
         json.dump(base, open(a.baseline, "w"), indent=1)
         print(f"GANTT-BASELINE re-baselined (accepted: {'; '.join(folds)})")
-    roster = json.load(open(a.roster))
+    roster = roster_lib.load_roster_file(a.roster)
     roster = roster["groups"] if isinstance(roster, dict) else roster
     prs = json.load(open(a.open_prs))
     if a.handoff_rows:

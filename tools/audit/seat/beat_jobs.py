@@ -986,7 +986,7 @@ def _closed_topics(ctx: Ctx, roster_refs: list[tuple[int, str, str]]) -> tuple[s
     if rc != 0:
         return None, f"show {ref}:{path} rc={rc}: {_last_err(err, rc)}"
     try:
-        roster = json.loads(out)
+        roster = roster_lib.parse_roster(out, str(ctx.repo), path)
     except ValueError:
         return None, f"invalid JSON in {ref}:{path}"
     if not isinstance(roster, dict) or not isinstance(roster.get("groups"), list):
@@ -1194,7 +1194,7 @@ def carry_base_recheck(ctx: Ctx) -> None:
         return write_job(ctx, "carry-base-recheck",
                          [f"carry-base-recheck: UNREADABLE roster {use_ref}:{path} rc={rc}: {_last_err(err, rc)}"])
     try:
-        roster = json.loads(rtext)
+        roster = roster_lib.parse_roster(rtext, str(ctx.repo), path)
     except ValueError:
         return write_job(ctx, "carry-base-recheck", [f"carry-base-recheck: UNREADABLE roster invalid JSON at {use_ref}:{path}"])
     if not isinstance(roster, dict) or not isinstance(roster.get("groups"), list):

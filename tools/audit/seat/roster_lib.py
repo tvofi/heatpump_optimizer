@@ -261,9 +261,9 @@ def newest_roster(names) -> str | None:
     return f"{ROSTERS_DIR}/{max(found)[1]}" if found else None
 
 
-def _git(repo: str, *args: str) -> subprocess.CompletedProcess:
+def _git(repo: str, *args: str, stdin: str | None = None) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", repo, *args], capture_output=True,
-                          text=True)
+                          text=True, input=stdin)
 
 
 def blob_at(repo: str, ref: str, path: str) -> tuple[bool | None, str]:
@@ -324,9 +324,193 @@ def roster_path(repo: str = ".", ref: str | None = None,
     return path
 
 
+# ------------------------------------------------------------- derived "done"
+# A group reads done only if every carry is answered and at least one is marked
+# `[implemented: <sha>]`. An implemented carry counts when its commit is on main
+# and touches one of the group's `files`; a dismissed one by its reason; a moved
+# one by what the last group it was moved to says of it (`_unsettled`). Anything
+# else reads open. Rosters before round DERIVED_DONE_ROUND predate the marks and are read
+# as written.
+DERIVED_DONE_ROUND = 13
+#: The key a read roster carries on each merged group that does not read done:
+#: why. `derive_done` sets it, `discharged` reads it, no file holds it.
+UNPROVEN = "unproven"
+
+
+def no_history(repo: str, ref: str = MAIN_REF) -> str:
+    """Why the clone at `repo` cannot say which commits are on `ref`, or ""."""
+    if _git(repo, "rev-parse", "-q", "--verify", f"{ref}^{{commit}}").returncode:
+        return f"there is no {ref} here"
+    if _git(repo, "rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+        return "this clone is shallow (git fetch --unshallow origin)"
+    return ""
+
+
+def _touched(repo: str, shas, ref: str = MAIN_REF) -> dict:
+    """sha -> the files its commit changed, or why it proves nothing (a text).
+    Git is asked once for all of them. A merge on `ref`'s first-parent line
+    brought its whole side in, so it is read against its first parent; any other
+    merge (main merged into a branch) counts only what differs from every
+    parent."""
+    shas = sorted(shas)
+    if not shas:
+        return {}
+    why = no_history(repo, ref)
+    if why:
+        return dict.fromkeys(shas, why)
+    ask = "".join(f"{s}^{{commit}}\n" for s in shas)
+    full = dict(zip(shas, _git(repo, "cat-file", "--batch-check=%(objectname)",
+                               stdin=ask).stdout.splitlines()))
+    parents = {c: up for c, *up in map(str.split, _git(
+        repo, "rev-list", "--parents", ref).stdout.splitlines())}
+    line, at = set(), next(iter(parents), None)  # rev-list prints the tip first
+    while at in parents:
+        line.add(at)
+        at = next(iter(parents[at]), None)
+    ask = {c: " ".join([c, *parents[c][:1]]) if c in line else c
+           for c in full.values() if c in parents}
+    r = _git(repo, "diff-tree", "--stdin", "--root", "-c", "--name-only", "-r",
+             stdin="".join(f"{a}\n" for a in ask.values()))
+    files: dict = {c: [] for c in ask}
+    for ln in r.stdout.splitlines():
+        if ln in files:
+            at = ln
+        else:
+            files[at].append(ln)
+    return {s: f"{s} is not on {ref}" if c not in ask
+            else f"cannot read what {s} changed" if r.returncode else files[c]
+            for s, c in full.items()}
+
+
+def _proof_why(group: dict, sha: str, got) -> "str | None":
+    """Why an `implemented: sha` mark does not prove `group`, or None when it
+    does; `got` is `_touched`'s answer for the sha."""
+    if isinstance(got, str):
+        return got
+    if not any(n == f or n.startswith(f.rstrip("/") + "/")
+               for n in got for f in group.get("files") or []):
+        return f"{sha} touches none of the group's files"
+    return None
+
+
+def mark_unproven(repo: str, group: dict, sha: str) -> bool:
+    """Whether an `implemented: sha` mark is known not to prove `group`; False
+    where that cannot be said."""
+    if no_history(repo):
+        return False
+    got = _touched(repo, [sha])[sha] if SHA_RE.match(sha) else "not a commit sha"
+    return _proof_why(group, sha, got) is not None
+
+
+def _implemented(groups) -> set:
+    """Every commit sha the carries of `groups` are marked implemented by."""
+    marks = (carry_mark(c) or ("", "") for g in groups for c in g.get("carry") or [])
+    return {sha for kind, sha in marks if kind == "implemented" and SHA_RE.match(sha)}
+
+
+def _unsettled(text: str, gid: str, groups: dict, seen: set) -> "str | None":
+    """Why a carry of `text` moved to `gid` is not settled, or None when it is.
+    A copy at `gid` is a carry whose text equals `text` or ends in ": " and it;
+    words after it, or a citation, make no copy. An implemented copy settles.
+    Otherwise every copy is dismissed with a reason, whatever `gid`'s stage, or
+    pending where `gid` can still receive a carry, or moved on to a group where
+    the same holds. A move in a circle settles nothing."""
+    if gid in seen:
+        return f"its moves come back to {gid}"
+    if gid not in groups:
+        return f"{gid} is not a group of this roster"
+    whys = []
+    for d in groups[gid].get("carry") or []:
+        held = carry_text(str(d))
+        if held != text and not held.endswith(": " + text):
+            continue
+        kind, arg = carry_mark(d) or ("", "")
+        if kind == "implemented":
+            return None
+        if kind == "moved":
+            whys.append(_unsettled(text, arg, groups, seen | {gid}))
+        elif kind and arg.strip() or not kind and carry_receivable(groups[gid]):
+            whys.append(None)
+        else:
+            whys.append(f"it is pending at {gid}, which cannot receive a carry")
+    if not whys:
+        return f"{gid} holds no carry with its text"
+    return next((w for w in whys if w), None)
+
+
+def done_why(group: dict, repo: str, ref: str = MAIN_REF, groups: "dict | None" = None,
+             touched: "dict | None" = None) -> "str | None":
+    """Why `group` does not read done, or None when it does: the one rule.
+    `groups` (id -> entry) is where a moved carry's destination is looked up;
+    `touched` is `_touched` of the marks, when the caller has asked for many."""
+    if touched is None:
+        touched = _touched(repo, _implemented([group]), ref)
+    proven = False
+    for i, c in enumerate(group.get("carry") or []):
+        kind, arg = carry_mark(c) or ("unmarked", "")
+        if kind == "implemented":
+            why = _proof_why(group, arg, touched.get(arg, f"{arg!r} is not a commit sha"))
+            if why:
+                return f"carry {i}: {why}"
+            proven = True
+        elif kind == "moved":
+            why = _unsettled(carry_text(c), arg, groups or {}, {group.get("group")})
+            if why:
+                return f"carry {i} is moved to {arg}, and {why}"
+        elif not arg.strip():
+            return f"carry {i} is {kind}"
+    return None if proven else "no carry names a commit"
+
+
+def _derived_round(roster: dict, path: str) -> int:
+    """The round of the roster read from `path`: the one its name states, else (a
+    copy under another name) the one most of its group ids name; 0 for neither."""
+    m = _ROSTER_NAME.match(str(path).rsplit("/", 1)[-1])
+    if m:
+        return int(m.group(1))
+    named = [n for g in roster["groups"]
+             if isinstance(g, dict) and (n := group_round(str(g.get("group"))))]
+    return max(set(named), key=named.count, default=0)
+
+
+def derive_done(roster: dict, repo: str, path: str) -> list:
+    """Set each unproven `done` of `roster` (read from `path`) to `carries-open`,
+    in place; (group, why) of each one set. Every merged group that does not read
+    done, `carries-open` ones included, carries the reason under UNPROVEN."""
+    if not isinstance(roster, dict) or not isinstance(roster.get("groups"), list) \
+            or _derived_round(roster, path) < DERIVED_DONE_ROUND:
+        return []
+    if _git(repo, "rev-parse", "-q", "--verify", MAIN_REF).returncode:
+        repo = str(Path(__file__).resolve().parent)  # a copy outside the clone: this tool's
+    groups = {g.get("group"): g for g in roster["groups"] if isinstance(g, dict)}
+    merged = [g for g in roster["groups"] if isinstance(g, dict)
+              and (g.get("resume") or {}).get("stage") in DONE_STAGES + ("carries-open",)]
+    shas = _implemented(merged)
+    if shas and (why := no_history(repo)):
+        print(f"roster: done could not be checked, every merged group reads open: {why}",
+              file=sys.stderr)
+    touched, out = _touched(repo, shas), []
+    for g in merged:
+        g.pop(UNPROVEN, None)
+        if why := done_why(g, repo, groups=groups, touched=touched):
+            g[UNPROVEN] = why
+            if g["resume"]["stage"] in DONE_STAGES:
+                g["resume"]["stage"] = "carries-open"
+                out.append((g.get("group"), why))
+    return out
+
+
+def parse_roster(text: str, repo: str, path: str) -> dict:
+    """The roster `text` read from `path` of the clone at `repo`, its done stages
+    derived: what every reader of a roster's text calls."""
+    roster = json.loads(text)
+    derive_done(roster, repo, path)
+    return roster
+
+
 def load_roster_file(path: str) -> dict:
-    with open(path, encoding="utf-8") as fh:
-        return json.load(fh)
+    return parse_roster(Path(path).read_text(encoding="utf-8"),
+                        str(Path(path).resolve().parent), path)
 
 
 def show_roster(repo: str, ref: str, path: str | None = None) -> dict:
@@ -340,7 +524,7 @@ def show_roster(repo: str, ref: str, path: str | None = None) -> dict:
     if r.returncode:
         raise RosterNotFound(f"no roster at {ref}:{path} in {repo}: "
                              f"{(r.stderr or r.stdout).strip()[:200]}")
-    return json.loads(r.stdout)
+    return parse_roster(r.stdout, repo, path)
 
 
 # A brief opens with an attribution header ("tvofi, 2026-10-04 (...): ") before
@@ -752,6 +936,13 @@ def carry_mark(text: str) -> tuple[str, str] | None:
     return (m.group(1), m.group(2)) if m else None
 
 
+def carry_text(text: str) -> str:
+    """`text` without the marks that end it (a replaced mark stays before the new)."""
+    while _CARRY_MARK.search(text):
+        text = _CARRY_MARK.sub("", text)
+    return text
+
+
 def legacy_carries(cutover_roster: dict | None) -> dict:
     """group -> the carry texts it held while closed at the cut-over."""
     return {g["group"]: frozenset(c for c in g.get("carry") or []
@@ -802,11 +993,13 @@ def discharged(group: dict, legacy: dict) -> bool:
     because it owns an open issue nothing else owns (`roster_sync.hold_open`)
     still owes that record step, and `set-stage done` stays its writer. A
     group not yet merged (`not-started`, `in-progress`, ...) is never
-    discharged, whatever its carries say: its own brief is undone."""
+    discharged, whatever its carries say: its own brief is undone. Nor is one
+    `done_why` found unproven when the roster was read (UNPROVEN)."""
     resume = group.get("resume") or {}
     return (resume.get("stage") == "carries-open"
             and isinstance(resume.get("commit"), str)
             and bool(SHA_RE.match(resume["commit"]))
+            and UNPROVEN not in group
             and not pending_carries(group, legacy))
 
 
@@ -1416,6 +1609,211 @@ def tree_gate_unmet(group: dict, exists) -> "str | None":
 
 
 # ------------------------------------------------------------------ self-test
+def _derived_self_test(check) -> None:
+    """Derived done on a real repository: a side branch that merged main into
+    itself, brought in by one batch merge, and a commit that never reaches main
+    (the hash a re-cut leaves behind). Then each reader of a roster on one file."""
+    import contextlib
+    import io
+    import os
+    import tempfile
+    from throwaway_git import throwaway_git_clone, throwaway_git_init  # _self_test put tests/ on the path
+    with tempfile.TemporaryDirectory() as td:
+        def g(*a):
+            return subprocess.run(["git", "-C", td, "-c", "user.name=t", "-c", "user.email=t@t", *a],
+                                  capture_output=True, text=True, check=True, env=env).stdout.strip()
+
+        def commit(name):
+            (Path(td) / name).parent.mkdir(parents=True, exist_ok=True)
+            (Path(td) / name).write_text(name)
+            g("add", name)
+            g("commit", "-qm", name)
+            return g("rev-parse", "HEAD")
+
+        env = throwaway_git_init(td, "-q", "-b", "main")
+        root = commit("base")
+        g("checkout", "-qb", "side")
+        side = commit("a.py")
+        under = commit("pkg/b.py")
+        g("checkout", "-q", "main")
+        other = commit("other.py")
+        g("checkout", "-q", "side")
+        g("merge", "-q", "--no-ff", "-m", "main into side", "main")
+        inner = g("rev-parse", "HEAD")
+        g("checkout", "-q", "main")
+        g("merge", "-q", "--no-ff", "-m", "batch", "side")
+        batch = g("rev-parse", "HEAD")
+        g("checkout", "-qb", "recut", other)
+        lost = commit("a.py")
+        g("checkout", "-q", "main")
+        g("update-ref", "refs/remotes/origin/main", "main")
+
+        def impl(sha):
+            return f"c [implemented: {sha}]"
+
+        dest = {"R13-B": {"group": "R13-B", "carry": ["From R13-G: x [implemented: abc]"]}}
+
+        def why(*carry, files=("a.py",)):
+            return done_why({"group": "G", "files": list(files), "carry": list(carry)}, td, groups=dest)
+
+        check("derived done: every carry on main touching the files, a batch merge included",
+              why(impl(side), impl(batch[:12])) is None, why(impl(side), impl(batch[:12])))
+        check("derived done: the root commit counts by what it added", why(impl(root), files=("base",)) is None)
+        check("derived done: no carry reads open", why() is not None)
+        check("derived done: an unmarked carry reads open beside an implemented one",
+              "unmarked" in (why(impl(side), "x") or ""))
+        check("derived done: a commit not on main reads open, so does an unknown sha",
+              "not on" in (why(impl(lost)) or "") and "not on" in (why(impl("0" * 40)) or ""))
+        check("derived done: a commit touching none of the files reads open",
+              "touches none" in (why(impl(other)) or ""), why(impl(other)))
+        check("derived done: a directory in files covers what is under it, no name it only begins",
+              why(impl(under), files=("pkg",)) is None and why(impl(under), files=("pkg/",)) is None
+              and why(impl(side), files=("a",)) is not None)
+        check("derived done: a merge of main into a branch does not count what main held",
+              "touches none" in (why(impl(inner), files=("other.py",)) or ""), why(impl(inner), files=("other.py",)))
+        check("derived done: a dismissed carry counts beside an implemented one, never alone",
+              why(impl(side), "x [dismissed: not a defect]") is None
+              and why("x [dismissed: not a defect]") is not None)
+        check("derived done: a moved carry counts where its destination holds the text, never alone",
+              why(impl(side), "x [moved: R13-B]") is None and why("x [moved: R13-B]") is not None)
+        check("derived done: a moved carry whose destination lacks the text or is no group reads open",
+              why(impl(side), "y [moved: R13-B]") is not None and why(impl(side), "x [moved: R13-Z]") is not None)
+        def moved_to(*chain):
+            """`done_why` of a group whose carry 1 moved to R13-B, over (stage, carry) from R13-B on."""
+            dests = {f"R13-{n}": {"group": f"R13-{n}", "carry": c if isinstance(c, list) else [c], "resume": {"stage": st}}
+                     for n, (st, c) in zip("BC", chain)}
+            return done_why({"group": "G", "files": ["a.py"], "carry": [impl(side), "x [moved: R13-B]"]},
+                            td, groups=dests)
+
+        done_x = f"x [implemented: {side}]"
+        for name, chain, refused in (
+                ("a live group where it is pending", [("in-progress", "x")], None),
+                ("a finished group that implemented it", [("done", done_x)], None),
+                ("a finished group that dismissed it", [("done", "x [dismissed: not a defect]")], None),
+                ("a finished group where it is pending", [("done", "x")], "pending at R13-B"),
+                ("a carries-open group where it is pending", [("carries-open", "x")], "pending at R13-B"),
+                ("a refused group where it is pending", [("refused", "x")], "pending at R13-B"),
+                ("a group that dismissed it without a reason", [("in-progress", "x [dismissed:  ]")],
+                 "pending at R13-B"),
+                ("a group that does not hold it", [("in-progress", "other")], "R13-B holds no carry"),
+                ("a finished group and on to a live one", [("done", "x [moved: R13-C]"), ("in-progress", "x")], None),
+                ("a live group and on to one finished with it pending",
+                 [("in-progress", "x [moved: R13-C]"), ("done", "x")], "pending at R13-C"),
+                ("a live group and on to one that implemented it",
+                 [("in-progress", "x [moved: R13-C]"), ("done", done_x)], None),
+                ("a live group and on to a group gone from the roster", [("in-progress", "x [moved: R13-C]")],
+                 "R13-C is not a group"),
+                ("a group that holds it wrapped", [("done", f"Routed from G (merged in #1): {done_x}")], None),
+                ("a group holding only a longer id it begins", [("done", f"x2 [implemented: {side}]")],
+                 "R13-B holds no carry"),
+                ("a group holding only a carry that cites it", [("done", f"the harness of x is noisy [implemented: {side}]")],
+                 "R13-B holds no carry"),
+                ("a group holding only a carry ending in it with no colon", [("done", f"see x [implemented: {side}]")],
+                 "R13-B holds no carry"),
+                ("a finished group with a pending copy beside a dismissed one",
+                 [("done", ["From G: x [dismissed: duplicate]", "x"])], "pending at R13-B"),
+                ("a finished group with a pending copy beside an implemented one", [("done", ["x", done_x])], None)):
+            got = moved_to(*chain)
+            check(f"derived done: a carry moved to {name}",
+                  got is None if refused is None else
+                  (got or "").startswith("carry 1 is moved to R13-B") and refused in got, got)
+        check("derived done: a carry moved to a group gone from the roster reads open, naming carry and group",
+              "carry 1 is moved to R12-B, and R12-B is not a group" in (why(impl(side), "x [moved: R12-B]") or ""))
+        check("derived done: a mark after a mark replaces it",
+              why(f"{impl(lost)} [implemented: {side}]") is None
+              and carry_text(f"{impl(lost)} [implemented: {side}]") == "c")
+        g("branch", "at-a", side)  # a name git resolves to a proof
+
+        def unproven(sha, repo=td):
+            return mark_unproven(repo, {"files": ["a.py"]}, sha)
+
+        check("mark_unproven: true for a sha main lacks or one touching none of the files, "
+              "false for a proof and where nobody can say",
+              unproven(lost) and unproven(other) and unproven("at-a") and not unproven(side)
+              and not unproven(lost, str(Path(td).parent)))
+        for name, a_to, b_to, open_ in (("a ring of two holds nothing", "B", "A", ["R13-A", "R13-B", "R13-C"]),
+                                        ("a chain A to B to C reads done", "B", "C", ["R13-C"])):
+            ring = {"groups": [{"group": "R13-A", "files": ["a.py"], "carry": [f"x [moved: R13-{a_to}]", impl(side)]},
+                               {"group": "R13-B", "files": ["a.py"], "carry": [f"x [moved: R13-{b_to}]", impl(side)]},
+                               {"group": "R13-C", "files": ["a.py"], "carry": ["x", impl(side)]}]}
+            entries = groups_of(ring)
+            got = [n for n in ("R13-A", "R13-B", "R13-C") if done_why(entries[n], td, groups=entries)]
+            check(f"derived done: {name}", got == open_, got)
+
+        path = f"{ROSTERS_DIR}/wave-r{DERIVED_DONE_ROUND}-groups.json"
+
+        def grp(name, carry, stage="done", **kw):
+            return {"group": f"R13-{name}", "brief": "b", "files": ["a.py"], "carry": carry, "issues": [], "after": [],
+                    "resume": {"stage": stage, "commit": side, "pr": 1, "branch": "handoff/x"}, **kw}
+
+        groups = [grp("PROVEN", [impl(side)], issues=[1]), grp("NOCARRY", [], issues=[2]),
+                  grp("DISMISSED", ["x [dismissed: no]"]), grp("MOVED", ["x [moved: R13-LIVE]"]),
+                  grp("LOST", [impl(lost)], "rca-done"), grp("UNMARKED", ["x"]),
+                  grp("HELD", [impl(lost)], "carries-open"), grp("LIVE", ["x"], "in-progress")]
+        open_ = sorted(x["group"] for x in groups[1:])
+        text = json.dumps({"groups": groups})
+        read = json.loads(text)
+        reopened = [n for n, _ in derive_done(read, td, path)]
+        check("derive_done: every unproven done or rca-done is rewritten and named, a held group is not",
+              reopened == [x["group"] for x in groups[1:-2]]
+              and all(x["resume"]["stage"] == "carries-open" and x[UNPROVEN] for x in read["groups"][1:-1]), reopened)
+        check("derive_done: a proven group and an in-progress one are left as they are",
+              [read["groups"][0], read["groups"][-1]] == [groups[0], groups[-1]])
+        check("derive_done: a round before the marks is read as written, under its name and as a copy",
+              parse_roster(text, td, f"wave-r{DERIVED_DONE_ROUND - 1}-groups.json") == json.loads(text)
+              and parse_roster(text.replace("R13-", "R12-"), td, "copy.json")
+              == json.loads(text.replace("R13-", "R12-")))
+
+        real, calls = _git, []
+
+        def counted(*a, **kw):
+            calls.append(a[1])
+            return real(*a, **kw)
+
+        many = {"groups": [grp(f"N{i}", [impl(s)] * 3) for i, s in enumerate((side, batch, other, lost) * 9)]}
+        globals()["_git"] = counted
+        try:
+            derive_done(many, td, path)
+        finally:
+            globals()["_git"] = real
+        check("derive_done: git is asked once for all marks, not once per carry", len(calls) < 12, calls)
+
+        (Path(td) / path).parent.mkdir(parents=True)
+        (Path(td) / path).write_text(text)
+        g("add", path)
+        g("commit", "-qm", "roster")
+        g("update-ref", "refs/remotes/origin/main", "main")
+        copy = Path(td) / "copy.json"
+        copy.write_text(text)
+        for name, got in _reader_answers(td, path, copy).items():
+            check(f"one rule for done: {name} reads the unproven groups open", sorted(got) == open_, got)
+
+        with tempfile.TemporaryDirectory() as shallow:
+            throwaway_git_clone(f"file://{td}", shallow, "-q", "--depth", "1")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                got = open_groups(show_roster(shallow, "origin/main"))
+            check("a reader in a shallow clone reads open and says once that done could not be checked",
+                  len(got) == len(groups) and err.getvalue().count("could not be checked") == 1
+                  and len(err.getvalue().splitlines()) == 1, (sorted(got), err.getvalue()))
+
+        held = no_history(td)
+        g("update-ref", "-d", "refs/remotes/origin/main")
+        check("a clone without origin/main is one that cannot say whether done holds",
+              not held and "there is no origin/main" in (no_history(td) or ""), (held, no_history(td)))
+
+
+def _reader_answers(repo: str, path: str, copy: Path) -> dict:
+    """reader -> the groups it takes for open. A process of its own
+    (roster_lib_readers.py): an import here would put every reader into the
+    wave-script job's restore closure (tools/policy/agreement_py.py)."""
+    r = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve().parent / "roster_lib_readers.py"),
+                        repo, path, str(copy)], capture_output=True, text=True)
+    if r.returncode:
+        return {"roster_lib_readers.py": [r.stderr[-2000:]]}
+    return json.loads(r.stdout.splitlines()[-1])
+
+
 def _self_test() -> int:
     """Which roster, offline in a throwaway repository: the newest of two
     wins (as an integer, not as text), at a ref and on disk; an override
@@ -2079,6 +2477,7 @@ def _self_test() -> int:
           round_literal_hits("tools/x/other.py", as_rec))
     live = round_literal_defaults("HEAD")
     check("no tools/ default at this checkout's HEAD names a round", live == [], live)
+    _derived_self_test(check)
     print(f"roster_lib self-test: {n[0]} checks, {len(fails)} failed")
     for f in fails:
         print("FAIL", f)
@@ -2088,6 +2487,9 @@ def _self_test() -> int:
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         sys.exit(_self_test())
+    if sys.argv[1:2] == ["read"] and len(sys.argv) == 3:  # brief_lint.mjs's reader
+        print(json.dumps(load_roster_file(sys.argv[2])))
+        sys.exit(0)
     if sys.argv[1:2] == ["brief-lines"] and len(sys.argv) == 4:
         # brief-lines <roster-ref> <branch>: what `prepr.sh` prints; always rc 0 (informational)
         try:

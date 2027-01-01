@@ -14166,6 +14166,9 @@ function planTwin(plan, domain, suffix) {
 /** What the statistic `suffix` publishes beside its state; nothing without it. */
 const statAttrs = (plan, suffix) => attrsOf(plan.statEntity(suffix));
 
+/** Whether the tank is being heated now. The hot water sensor publishes it; no plan sensor does. */
+const dhwHeatingNow = (plan) => statAttrs(plan, "_dhw_temperature").dhw_heating_active === true;
+
 /** The mode the optimizer's own switch names, or undefined. */
 function optimizerMode(plan) {
   return attrsOf(planTwin(plan, "switch", "_optimizer_active")).mode;
@@ -16411,7 +16414,7 @@ function attachAdvisorInbox(host, root) {
     } else if (act === "try_degree") {
       // Seed the what-if slider with the tile's target and run it.
       const to = Number(btn.dataset.target);
-      if (Number.isFinite(to)) host.whatIf.draft().comfort = clampNum(to, 16, 24);
+      if (Number.isFinite(to)) host.whatIf.draft().comfort = clampNum(to, 16, 26);
       host.dialog.goTo("plan");
       host._render();
       host.whatIf.run();
@@ -18135,7 +18138,7 @@ class WhatIfPanel {
           <div class="wi-row">
             <label class="wi-field">
               <span>${esc(L("whatif.comfort_temp"))}</span>
-              <input type="range" class="wi-temp" min="16" max="24" step="0.1"
+              <input type="range" class="wi-temp" min="16" max="26" step="0.1"
                 value="${draft.comfort}" aria-label="${esc(
                   L("whatif.comfort_temp")
                 )}">
@@ -20760,7 +20763,7 @@ function processPlanHtml(plan, topo, opts = {}) {
   const hass = plan.hass || {};
   return processViewHtml(topo, hass.states, {
     darkMode: isDarkMode(hass), reducedMotion: _reducedMotion(),
-    dhwActive: plan.attr("dhw_heating_active", false), dhwSetpoint: plan.attr("dhw_setpoint", null), ...opts,
+    dhwActive: dhwHeatingNow(plan), dhwSetpoint: plan.attr("dhw_setpoint", null), ...opts,
   });
 }
 
@@ -23773,7 +23776,7 @@ class HeatpumpOptimizerProcessCard extends PlanCard {
     // The sensor's own state shows only while it publishes no plant.
     const missing = topo ? null : [this.plan.resolveEntity("space"), this._sensorState(), startupPhase(this.plan)];
     return JSON.stringify([
-      this._topo.text, readings, this.plan.attr("dhw_heating_active", false), this.plan.attr("dhw_setpoint", null),
+      this._topo.text, readings, dhwHeatingNow(this.plan), this.plan.attr("dhw_setpoint", null),
       missing, ACTIVE_LANG, isDarkMode(this._hass), _reducedMotion(), _coarsePointer(),
     ]);
   }

@@ -18541,6 +18541,16 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       !!PCard && !!PEditor && listed.length === 1 && listed[0].preview === true && !!listed[0].description
       && listed[0].name !== ctx.window.customCards.find((c) => c.type === "heatpump-optimizer-card").name, JSON.stringify(listed));
 
+    // The hot water sensor says whether the tank is being heated; the plan sensor publishes no such flag.
+    const tankHeating = (on) => ({ "sensor.heat_pump_optimizer_dhw_temperature": { state: "48", attributes: { dhw_heating_active: on } } });
+    const tankDrawn = pvCells.filter((_, i) => i % 16 === 0).map((c) => {
+      const drawn = (extra, attrs) => bodyOf(mount({ ...statesOf(c.setup_topology, PV_RUN.power, attrs), ...extra }));
+      const off = drawn(tankHeating(false));
+      return [drawn(tankHeating(true)) !== off, drawn({}, { dhw_heating_active: true }) !== off];
+    });
+    check("process view: a tank being heated is drawn from the hot water sensor's flag, and the plan sensor's says nothing",
+      tankDrawn.some(([heated]) => heated) && !tankDrawn.some(([, planned]) => planned), JSON.stringify(tankDrawn));
+
     // One drawing: the card's page is the Setup tab's, over plants, readings, languages and themes.
     const differ = [];
     let compared = 0;
@@ -18550,7 +18560,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         if (i % (lang === "en" ? 16 : 97)) continue;
         for (const [k, vals] of [PV_RUN.metered, PV_RUN.none].entries()) {
           const hass = { language: lang, themes: { darkMode: (i + k) % 2 === 1 } };
-          const states = statesOf(c.setup_topology, vals, { dhw_heating_active: i % 3 === 0 });
+          const states = { ...statesOf(c.setup_topology, vals), ...tankHeating(i % 3 === 0) };
           compared++;
           zonesSeen.add(c.setup_topology.plant.parts.filter((p) => p.kind === "zone").length);
           const body = bodyOf(mount(states, {}, hass));
