@@ -1,2 +1,3 @@
 sent	head	finding	kind	settled by	how checked
 23:13Z	7570954d8e83	L1 accuracy.py:1511-1519 a row held a week without evidence still folds by the old rule on an unproven draw: a power-led pump in a hot-water-only season walks to 1.6 (gain 0.90, day 75) or 0.53 (gain 1.10, day 90)	blocking		
+23:33Z	7570954d8e83 (same lines at 9c1366ad66)	L2 accuracy.py:1105-1120 intervals at the pump maximum count as votes for "does not follow": a heat-led house (true 0.8, configured 1.0) gets the false verdict at day 8.5 and folds nothing, main learns 0.828 in 14 days	blocking		
