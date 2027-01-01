@@ -10,3 +10,4 @@
 1798788310 CKPT mutants closed; closures table and entities still running snapshot ac89352a1e28
 1798788319 HB waits for done-rec
 1798788480 HB waits for done-gate
+1798788761 CKPT table recorded and committed; full gate running snapshot af5be99d0589
