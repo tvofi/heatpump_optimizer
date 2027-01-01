@@ -8,3 +8,4 @@
 1798765960 HB waits for never-helpers
 1798766087 CKPT fault reproduced through async_load: both stores end at 8x the default snapshot dac5c1da664b
 1798766093 HB waits for never-helpers
+1798766328 CKPT repair and tests committed snapshot 326ef94d0f11
