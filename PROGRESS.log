@@ -17,3 +17,4 @@
 1798841469 HB alive
 1798841559 HB waits for done-pm3
 1798841830 HB waits for done-pm3
+1798842250 CKPT writer reads its commit back; last mutant run started snapshot bdc9cd16b2bc
