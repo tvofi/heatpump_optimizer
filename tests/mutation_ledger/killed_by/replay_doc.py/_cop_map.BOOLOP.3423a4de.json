@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/replay_doc.py:_cop_map BOOLOP 3423a4de",
+  "killed_by": "tests/debug_collect.py",
+  "old": "            for line in text.splitlines() if line.strip() and not line.strip().startswith(\"#\")]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`for line in text.splitlines() if line.strip() or not line.strip().startswith(\"#\")]`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+}

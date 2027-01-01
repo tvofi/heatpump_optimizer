@@ -177,12 +177,33 @@ const api = {
   },
 };
 
+// The part a state exists to show, or the thing its driver presses. A driver that
+// skipped an absent one rendered some other state under this one's name, the same on
+// both sides, and read "identical" (D4-s3-10): absent, it throws, and a state the
+// working tree's card throws in fails the gate.
+const need = (found, what) => {
+  if (!found) throw new Error(`no ${what}: this state would not show what it is named for`);
+  return found;
+};
+const shown = (c, selector) => need(c.shadowRoot.querySelector(selector), selector);
+
 const setupPage = (side, topo, extra) => {
   const c = buildCard(side.Card, setupStates(side.plan, topo, extra));
   c._onCardClick({});
   api.setPage(c, "setup");
   c._render();
   return c;
+};
+
+// The layout editor open and the buffer tank dragged 40 by 30.
+const dragTank = (c) => {
+  fire(shown(c, ".layout-edit-toggle"), "click", { ...noop });
+  const box = need(api.boxes(c).find((b) => b.place === "buffer_tank"), "buffer tank to drag");
+  const from = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+  const to = { x: from.x + 40, y: from.y + 30 };
+  api.layoutDown(c, layoutEv(from, { dataset: {} }));
+  api.layoutMove(c, layoutEv({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }));
+  api.layoutUp(c, layoutEv(to));
 };
 
 // A big install: 400 sensors whose names give nothing away, plus two probes
@@ -248,16 +269,15 @@ const STATES = [
       api.open(c);
       const chip = c.shadowRoot.querySelectorAll(".chip")
         .find((el) => el.getAttribute("data-key") === "price");
-      if (!chip) throw new Error("hidden_series: no price chip to press");
-      fire(chip, "click", { currentTarget: chip, ...noop });
+      fire(need(chip, "price chip"), "click", { currentTarget: chip, ...noop });
       c.dialog.close();
       return c;
     } },
   { name: "score_open",
     drive: (s) => {
       const c = buildCard(s.Card, { ...planStates(s.plan), ...statStates() });
-      const stat = c.shadowRoot.querySelector('[data-stat="score"]');
-      if (stat) fire(stat, "click", { ...noop });
+      const stat = shown(c, '[data-stat="score"]');
+      fire(stat, "click", { ...noop });
       return c;
     } },
   { name: "expanded_plan",
@@ -283,15 +303,16 @@ const STATES = [
       const runs = api.draft(c).dhw;
       const [lo] = api.bounds(c);
       const i = runs.findIndex((r) => r.end > lo && r.start >= lo);
+      need(i >= 0, "hot-water run to drag");
       const svg = svgOf(c);
-      if (i >= 0) {
-        const before = { ...runs[i] };
-        const target = { dataset: { channel: "dhw", index: String(i) } };
-        fire(svg, "pointerdown", evAt(geom, before.start + 60000, target));
-        fire(svg, "pointermove", evAt(geom, before.start + 60000 + HOUR, target));
-        fire(svg, "pointerup", {});
-      }
-      api.openMenu(c, "space", geom.windowStart + 2 * HOUR, 120, 40, svg, false);
+      const before = { ...runs[i] };
+      const target = { dataset: { channel: "dhw", index: String(i) } };
+      fire(svg, "pointerdown", evAt(geom, before.start + 60000, target));
+      fire(svg, "pointermove", evAt(geom, before.start + 60000 + HOUR, target));
+      fire(svg, "pointerup", {});
+      // The drag's own render detached that svg: the menu hangs on the live one.
+      api.openMenu(c, "space", geom.windowStart + 2 * HOUR, 120, 40, svgOf(c), false);
+      shown(c, ".slot-menu");
       return c;
     } },
   // A drag in flight: the lanes redrawn in place, before the pointer is
@@ -305,11 +326,10 @@ const STATES = [
       const runs = api.draft(c).dhw;
       const [lo] = api.bounds(c);
       const i = runs.findIndex((r) => r.end > lo && r.start >= lo);
-      if (i >= 0) {
-        const target = { dataset: { channel: "dhw", index: String(i) } };
-        fire(svgOf(c), "pointerdown", evAt(geom, runs[i].start + 60000, target));
-        fire(svgOf(c), "pointermove", evAt(geom, runs[i].start + 60000 + HOUR, target));
-      }
+      need(i >= 0, "hot-water run to drag");
+      const target = { dataset: { channel: "dhw", index: String(i) } };
+      fire(svgOf(c), "pointerdown", evAt(geom, runs[i].start + 60000, target));
+      fire(svgOf(c), "pointermove", evAt(geom, runs[i].start + 60000 + HOUR, target));
       return c;
     } },
   { name: "whatif_edited",
@@ -504,46 +524,29 @@ const STATES = [
   { name: "layout_editing_dragged",
     drive: (s) => {
       const c = setupPage(s, layoutCatalogTopo());
-      const toggle = c.shadowRoot.querySelector(".layout-edit-toggle");
-      if (toggle) fire(toggle, "click", { ...noop });
-      const box = api.boxes(c).find((b) => b.place === "buffer_tank");
-      if (box) {
-        const from = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
-        const to = { x: from.x + 40, y: from.y + 30 };
-        api.layoutDown(c, layoutEv(from, { dataset: {} }));
-        api.layoutMove(c, layoutEv({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }));
-        api.layoutUp(c, layoutEv(to));
-      }
+      dragTank(c);
       return c;
     } },
   { name: "layout_editing_tidy",
     drive: (s) => {
       const c = setupPage(s, layoutCatalogTopo());
-      const toggle = c.shadowRoot.querySelector(".layout-edit-toggle");
-      if (toggle) fire(toggle, "click", { ...noop });
-      const box = api.boxes(c).find((b) => b.place === "buffer_tank");
-      if (box) {
-        const from = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
-        const to = { x: from.x + 40, y: from.y + 30 };
-        api.layoutDown(c, layoutEv(from, { dataset: {} }));
-        api.layoutMove(c, layoutEv({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }));
-        api.layoutUp(c, layoutEv(to));
-      }
-      const tidy = c.shadowRoot.querySelector(".layout-tidy");
-      if (tidy) fire(tidy, "click", { ...noop });
+      dragTank(c);
+      fire(shown(c, ".layout-tidy"), "click", { ...noop });
       return c;
     } },
   { name: "picker_open_filtered",
     drive: (s) => {
       const c = setupPage(s, qaTopologies().base, bigStates());
-      const hit = c.shadowRoot.querySelectorAll(".setup-hit")
-        .find((h) => h.dataset.key === "wood_tank_top_entity");
-      if (hit) fire(hit, "click", { currentTarget: hit, ...noop });
-      const box = c.shadowRoot.querySelector(".sp-filter");
-      if (box) {
-        box.value = "example";
-        fire(box, "input", { currentTarget: box, target: box });
-      }
+      // The slot sits in a folded block: open its fold, as a person does.
+      const press = (selector, mine) => {
+        const el = need(c.shadowRoot.querySelectorAll(selector).find(mine), selector);
+        fire(el, "click", { currentTarget: el, ...noop });
+      };
+      press(".setup-fold-hit", (f) => (f.dataset.fold || "").split(",").includes("wood_tank_top_entity"));
+      press(".setup-hit", (h) => h.dataset.key === "wood_tank_top_entity");
+      const box = shown(c, ".sp-filter");
+      box.value = "example";
+      fire(box, "input", { currentTarget: box, target: box });
       return c;
     } },
   { name: "wood_alert",
@@ -693,12 +696,15 @@ const NODE_INTERNALS = new Set([
   "tagName", "children", "style", "_html", "_text", "_listeners", "dataset",
   "classList", "parentNode", "shadowRoot",
 ]);
+// A node another node keeps (the picker's opener) is its tag: its tree is dumped where it
+// hangs, and its parent links would make it circular here.
+const asTag = (_key, value) => (value && value.tagName && value.children ? `<${value.tagName}>` : value);
 function serialize(node, depth, out) {
   const pad = "  ".repeat(depth);
   const attrs = Object.keys(node)
     .filter((k) => !NODE_INTERNALS.has(k) && typeof node[k] !== "function")
     .sort()
-    .map((k) => `${k}=${JSON.stringify(node[k])}`);
+    .map((k) => `${k}=${JSON.stringify(node[k], asTag)}`);
   const classes = [...node.classList._s];
   // `class` above is the parsed attribute; the live classList can differ
   // from it once the card toggles classes, so both are recorded.
@@ -903,6 +909,11 @@ function diffText(a, b, name) {
 }
 
 console.log(`card_drift: ${refName} = ${sha.slice(0, 12)}, tree = ${head.slice(0, 12)}, ${STATES.length} states`);
+for (const [name, text] of treeOut) {
+  if (!text.startsWith("THREW: ")) continue;
+  console.log(`  THREW      ${name} -- ${text.slice(7).split("\n")[0]}`);
+  fails += 1;
+}
 const moved = [];
 const claimed = cardClaims.excusing;
 for (const st of STATES) {

@@ -126,6 +126,7 @@
   "name:homeassistant.components.diagnostics:async_redact_data": true,
   "name:homeassistant.components.mqtt:async_subscribe": true,
   "name:homeassistant.components.recorder.history:get_significant_states": true,
+  "name:homeassistant.components.recorder.history:state_changes_during_period": true,
   "name:homeassistant.components.recorder.statistics:get_metadata": true,
   "name:homeassistant.components.recorder.statistics:statistics_during_period": true,
   "name:homeassistant.components.recorder:get_instance": true,

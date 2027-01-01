@@ -27,7 +27,8 @@ Usage: python3 -I tools/audit/regret_oracle.py grid [--plane price-weather|all] 
   installs  universe `enumerate.py d15-installs`. Per install given a bundle (`hpo-debug/1`, `hpo-debug/2`,
             `hpo-debug/3`, or schema-less legacy), `C_real` is the energy store's `total_cost` (NO-READ when
             the store counts from before the bundle's window). It is beside the metered power times
-            the price over the window as the cross-check. `C_model` is the accuracy store's
+            the price over the window as the cross-check, each in its own unit (NO-READ without a
+            recorded meter and price). `C_model` is the accuracy store's
             day-ahead promise cost summed over the window's local dates; the model gap is beside
             both. On `hpo-debug/3`, issued-forecast counts, published-price coverage, weather counts
             and flat-price spread are reported (`NO-READ` on v1/v2/legacy). `C_same` prints NO-READ,
@@ -344,37 +345,30 @@ def same_information_reason(repo):
     return "NO-READ: " + "; ".join(why)
 
 
-def _series(rows):
-    out = []
-    for r in rows:
-        try:
-            out.append((datetime.fromisoformat(r[0]), float(r[1])))
-        except (TypeError, ValueError, IndexError):
-            continue
-    return sorted(out)
+def _download(repo):
+    """`tools/replay/home_download.py`: the one reader of the file Home Assistant writes, its units and prices."""
+    _paths(repo)
+    tools = str(Path(repo).resolve() / "tools" / "replay")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import home_download
+    return home_download
 
 
-def _at(series, t):
-    v = None
-    for ts, x in series:
-        if ts > t:
-            break
-        v = x
-    return v
-
-
-def read_bundle(path):
-    """(C_real, its source note, metered cost, C_model or None, its note) from one hpo-debug/1..3 or legacy bundle."""
+def read_bundle(path, repo):
+    """(C_real, its source note, metered cost or None, C_model or None, its note) from one hpo-debug/1..3 or legacy
+    bundle, bare or in the download Home Assistant wraps it in."""
+    reader = _download(repo)
     try:
-        b = json.loads(Path(path).read_text())
+        b = reader.load_bundle(path)
         if not isinstance(b, dict):
             raise TypeError("bundle is not a JSON object")
         if "schema" in b and b["schema"] not in BUNDLE_SCHEMAS:
             raise Refuse(f"{path}: unsupported bundle schema {b['schema']!r}")
         rp, stores = b["replay"], b["stores"]
+        if why := reader.missing_replay(b):
+            raise Refuse(f"{path}: {why}")
         w0, w1 = (datetime.fromisoformat(rp["window"][k]) for k in ("start", "end"))
-        raw_entry = rp["entry"]
-        entry = {**(raw_entry.get("data") or {}), **(raw_entry.get("options") or {})}
     except Refuse:
         raise
     except (OSError, ValueError, KeyError, TypeError) as e:
@@ -387,14 +381,7 @@ def read_bundle(path):
         c_real, note = None, f"NO-READ: the energy store counts since {energy['since']}, before the window"
     else:
         c_real, note = float(energy["total_cost"]), f"energy store since {energy['since']}"
-    power = _series(rp["states"].get(entry.get("heat_pump_power_entity"), []))
-    price = _series(rp["states"].get(entry.get("price_entity"), []))
-    marks = sorted({t for t, _ in power + price if w0 <= t < w1} | {w0, w1})
-    metered = 0.0
-    for a, z in zip(marks, marks[1:]):
-        p, q = _at(power, a), _at(price, a)
-        if p is not None and q is not None:
-            metered += p * q * (z - a).total_seconds() / 3600.0
+    metered = reader.metered(rp, w0, w1)[1]
     promises = ((acc or {}).get("accuracy") or {}).get("promises") or {}
     days, d = [], w0.date()
     while datetime.combine(d, datetime.min.time(), w0.tzinfo) < w1:
@@ -442,7 +429,7 @@ def read_bundle(path):
 
 def read_issued_forecasts(path, repo):
     """Issued-forecast summary for an ``hpo-debug/3`` bundle, or ``None`` for v1/v2/legacy."""
-    b = json.loads(Path(path).read_text())
+    b = _download(repo).load_bundle(path)
     if b.get("schema") != "hpo-debug/3":
         return None
     _paths(repo)
@@ -479,9 +466,10 @@ def read_installs(repo, bundles=None):
         if label not in bundles:
             out.append(f"{i}\tnot read: no --bundle for {label}")
             continue
-        c_real, note, metered, c_model, mnote = read_bundle(bundles[label])
+        c_real, note, metered, c_model, mnote = read_bundle(bundles[label], repo)
         fc = read_issued_forecasts(bundles[label], repo)
-        row = f"{i}\tC_real={'NO-READ' if c_real is None else f'{c_real:.4f}'} ({note})\tmetered={metered:.4f}"
+        row = f"{i}\tC_real={'NO-READ' if c_real is None else f'{c_real:.4f}'} ({note})"
+        row += f"\tmetered={'NO-READ: no meter and price recorded' if metered is None else f'{metered:.4f}'}"
         row += f"\tC_model={'NO-READ' if c_model is None else f'{c_model:.4f}'} ({mnote})"
         if c_real is not None and c_model is not None:
             gap = abs(c_real - c_model)
@@ -569,8 +557,9 @@ def synth_bundle(edit=None):
     and the day's promise 20.0."""
     t0 = "2026-01-15T00:00:00+01:00"
     b = {"replay": {"window": {"start": t0, "end": "2026-01-16T00:00:00+01:00"},
-                    "entry": {"data": {"heat_pump_power_entity": "sensor.p", "price_entity": "sensor.c"}},
-                    "states": {"sensor.p": [["2026-01-14T22:00:00+00:00", "2.0", None, None]],
+                    "entry": {"data": {"heat_pump_power_entity": "sensor.p", "price_entity": "sensor.c",
+                                       "price_source": "entity"}},
+                    "states": {"sensor.p": [["2026-01-14T22:00:00+00:00", "2.0", {"unit_of_measurement": "kW"}, None]],
                                "sensor.c": [["2026-01-14T22:00:00+00:00", "0.5", None, None]]}},
          "stores": {"x_energy": {"total_cost": 23.5, "since": "2026-01-14"},
                     "x_accuracy": {"accuracy": {"promises": {"2026-01-15": {"cost": [1.0, 20.0]}}}}}}
@@ -597,7 +586,16 @@ SYNTH = (
      (23.5, "energy store since 2026-01-14", 24.0, 20.0, "promises 2026-01-15")),
     ("M9-1: options None overrides data unconditionally",
      lambda b: b["replay"]["entry"].update(options={"heat_pump_power_entity": None}),
-     (23.5, "energy store since 2026-01-14", 0.0, 20.0, "promises 2026-01-15")),
+     (23.5, "energy store since 2026-01-14", None, 20.0, "promises 2026-01-15")),
+    ("a meter in watts", lambda b: b["replay"]["states"].update(
+        {"sensor.p": [["2026-01-14T22:00:00+00:00", "2000", {"unit_of_measurement": "W"}, None]]}),
+     (23.5, "energy store since 2026-01-14", 24.0, 20.0, "promises 2026-01-15")),
+    ("a price that is not recorded is no reading, never zero",
+     lambda b: b["replay"]["entry"]["data"].update(price_source="tibber"),
+     (23.5, "energy store since 2026-01-14", None, 20.0, "promises 2026-01-15")),
+    ("a home that fetches its own prices, metered on the price sensor the replay half names",
+     lambda b: (b["replay"]["entry"]["data"].update(price_source="tibber"), b["replay"].update(price_series_entity="sensor.c")),
+     (23.5, "energy store since 2026-01-14", 24.0, 20.0, "promises 2026-01-15")),
     ("M9-2: 24 h window crossing midnight slices dated promises",
      lambda b: (b["replay"]["window"].update(start="2026-01-15T01:00:00+01:00", end="2026-01-16T01:00:00+01:00"),
                 b["stores"]["x_energy"].update(since="2026-01-15"),
@@ -722,7 +720,6 @@ def self_test():
             dict(price="a", weather="b", two_zone=False, dhw=True, plant="plain", horizon_h=24))
         arm("mean_2se: no cell is a mean of 0", mean_2se([])[0], 0.0)
         arm("cell_levels: a line of no grid shape is refused", _raises(lambda: cell_levels("x")), True)
-        arm("_at: the value held at t, a reading stamped at t included", (_at([(1, 5.0), (2, 7.0)], 2), _at([(1, 5.0)], 0)), (7.0, None))
         g = greedy(np.array([1.0, 2.0, 0.0, 3.0]), np.array([3.0, 1.0, 2.0, 0.5]), 4.0, np)
         arm("greedy: the same energy at the cheapest steps, capped at pmax", g.tolist(), [0.0, 2.0, 0.0, 4.0])
         arm("band: undecided while null", judge_gap(1.0, 10.0, None), "undecided (thresholds.band_model_gap is null)")
@@ -751,6 +748,14 @@ def self_test():
         v2_path = Path(tmp, "v2.json")
         v2_path.write_text(json.dumps({**synth_bundle(), "schema": "hpo-debug/2"}))
         v2_row = read_installs(repo, {label: str(v2_path)})[0]
+        handed = Path(tmp, "download.json")
+        handed.write_text(json.dumps({"home_assistant": {}, "data": {"config": {}, "debug": {**synth_bundle(), "schema": "hpo-debug/2"}}}))
+        arm("installs: the download as Home Assistant writes it reads like the bare bundle",
+            read_installs(repo, {label: str(handed)})[0], v2_row)
+        unmetered = Path(tmp, "unmetered.json")
+        unmetered.write_text(json.dumps(synth_bundle(lambda b: b["replay"]["entry"]["data"].pop("price_source"))))
+        arm("installs: a home without a recorded price prints NO-READ for the metered cost",
+            "\tmetered=NO-READ" in read_installs(repo, {label: str(unmetered)})[0], True)
         sl_path = Path(tmp, "legacy.json")
         sl_path.write_text(json.dumps(synth_bundle()))
         sl_row = read_installs(repo, {label: str(sl_path)})[0]
@@ -807,7 +812,7 @@ def self_test():
         for name, edit, want in SYNTH:
             path = Path(tmp, f"synth-{name}.json")
             path.write_text(json.dumps(synth_bundle(edit)))
-            arm(f"installs synthetic ({name})", read_bundle(path), want)
+            arm(f"installs synthetic ({name})", read_bundle(path, repo), want)
         for bad_step in (0, -15):
             bp = Path(tmp, f"bad-step-{bad_step}.json")
             bp.write_text(json.dumps(synth_bundle(
@@ -815,10 +820,10 @@ def self_test():
                     start="2026-01-15T00:00:00+01:00", step_minutes=s, cost=[0.0, 20.0]
                 )
             )))
-            arm(f"refuse: promise step_minutes={bad_step} raises Refuse", _raises(lambda p=bp: read_bundle(p)), True)
+            arm(f"refuse: promise step_minutes={bad_step} raises Refuse", _raises(lambda p=bp: read_bundle(p, repo)), True)
         arm("refuse: a --bundle naming no install", _exit("installs", "--repo", str(repo), "--bundle", "nope=x"), (2, False))
         arm("refuse: an unknown bundle schema", _raises(lambda: read_bundle(
-            (lambda p: (p.write_text(json.dumps({**synth_bundle(), "schema": "hpo-debug/9"})), p)[1])(Path(tmp, "bad-schema.json")))), True)
+            (lambda p: (p.write_text(json.dumps({**synth_bundle(), "schema": "hpo-debug/9"})), p)[1])(Path(tmp, "bad-schema.json")), repo)), True)
         for pname, prom in (
             ("step_minutes=0", {"start": "2026-01-15T00:00:00+01:00", "step_minutes": 0, "cost": [0.0, 24.0]}),
             ("step_minutes=0.0", {"start": "2026-01-15T00:00:00+01:00", "step_minutes": 0.0, "cost": [0.0, 24.0]}),
@@ -834,7 +839,7 @@ def self_test():
             bad_p.write_text(json.dumps(synth_bundle(
                 lambda b, pr=prom: b["stores"]["x_accuracy"]["accuracy"].update(promises={"2026-01-15": pr})
             )))
-            arm(f"refuse: dated promise {pname}", _raises(lambda bp=bad_p: read_bundle(bp)), True)
+            arm(f"refuse: dated promise {pname}", _raises(lambda bp=bad_p: read_bundle(bp, repo)), True)
         # the refusals: an emptied universe source exits 2 with no RESULT; the head exits 0 with one
         fake = Path(tmp, "fake")
         (fake / "tests").mkdir(parents=True)

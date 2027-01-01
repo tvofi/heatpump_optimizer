@@ -1222,12 +1222,34 @@ R.check(
                       "y": {"z": "person.anna"}, "n": 3})
     == {"x": ["sensor.a"], "y": {"z": None}, "n": 3},
 )
-_seen = T0 + timedelta(minutes=5)
+_seen, _hour = T0 + timedelta(minutes=5), timedelta(hours=1)
+
+
+def _reports(*written, live=None, history=None, start=T0):
+    """The reported cell of each recorded row: ``written`` is ``(at, last reported)``."""
+    rows = history or [_state(str(i), at, reported=at) for i, (at, _last) in enumerate(written)]
+    return [row[3] for row in debugger.Recorded(
+        {"s": rows}, {"s": list(written)}, {"s": live} if live else {}).records("s", start)]
+
+
 R.check(
     "a recorded row carries last_reported only when it is later than last_updated",
-    debugger._record(_state("1", T0, reported=T0))[3] is None
-    and debugger._record(_state("1", T0, reported=_seen))[3] == _seen.isoformat()
-    and debugger._record(_state("1", T0))[3] is None,
+    _reports((T0, T0)) == [None] and _reports((T0, _seen)) == [_seen.isoformat()]
+    and _reports(history=[_state("1", T0)]) == [None]
+    and _reports(history=[_state("1", T0, reported=_seen)]) == [_seen.isoformat()],
+)
+R.check(
+    "the state opening the window, stamped at its start, takes the last report of the "
+    "row written before it; a row written later takes none of it",
+    _reports((T0 - 5 * _hour, T0 + _hour), (T0 + 2 * _hour, T0 + 2 * _hour), history=[
+        _state("0", T0), _state("1", T0 + 2 * _hour)]) == [(T0 + _hour).isoformat(), None],
+)
+R.check(
+    "the row in force at the download takes the live state's last report; an older row, a "
+    "live state that has changed since, or one written since, lends it none",
+    [_reports((T0, T0), (T0 + _hour, T0 + _hour), live=_state(value, at, reported=T0 + 9 * _hour))
+     for value, at in (("1", T0 + _hour), ("2", T0 + _hour), ("1", T0 + 8 * _hour))]
+    == [[None, (T0 + 9 * _hour).isoformat()], [None, None], [None, None]],
 )
 later = debugger.replay_window(T0, T0 + timedelta(days=30))
 fresh = debugger.replay_window(None, T0)
@@ -3117,7 +3139,8 @@ R.check(
 R.check(
     "the manifest names each section's version, and the debug download is version 3",
     _clean_tr["debug"]["manifest"]["sections"] == debugger.SECTION_VERSIONS
-    and debugger.SECTION_VERSIONS["trace"] == 1 and debugger.SECTION_VERSIONS["cycle_rows"] == 2
+    and debugger.SECTION_VERSIONS["trace"] == 1 and debugger.SECTION_VERSIONS["cycle_rows"] == 3
+    and debugger.SECTION_VERSIONS["replay"] == 2
     and debugger.SECTION_VERSIONS.get("issued_forecasts") == 1,
     str(_clean_tr["debug"]["manifest"].get("sections")),
 )
@@ -3808,6 +3831,282 @@ R.check(
     and _wkept[0].get("work_spent") == 14200.0
     and _wkept[0].get("work_dropped") == {"starts": 3},
     f"kept={_wkept!r}",
+)
+
+# -- R13-REPLAY-HOME: what the replay half keeps, and what it names -----------
+import logging  # noqa: E402
+import random  # noqa: E402
+from heatpump_optimizer import cop_law, dhw_schedule, diagnosis, grid_fee, presets  # noqa: E402
+
+_grammar_said = {
+    "dhw_windows": "weekdays 6-08:30, Sa,Su 08:00\u201309:30", "dhw_windows_mon": "06:00-07:00",
+    "quiet_silent_windows": "22:00-06:00", "grid_fee_rules": "Nov-mar mån-fre 06:00-22:00 = 0,6\n= 0.1",
+    "peak_tariff_months": "nov-mar, okt", "heat_pump_cop_map": "# Annas pump\n-7 2\n35 2,5 3.1\n45 2 2.6",
+    "building_era": "1960_1980"}
+_grammar_kept = {
+    "dhw_windows": "Mo,Tu,We,Th,Fr 06:00-08:30, Sa,Su 08:00-09:30", "dhw_windows_mon": "06:00-07:00",
+    "quiet_silent_windows": "22:00-06:00", "grid_fee_rules": "Nov-Mar Mon-Fri 06:00-22:00 = 0.6; = 0.1",
+    "peak_tariff_months": "Nov-Mar, Oct", "heat_pump_cop_map": "-7.0 2.0\n35.0 2.5 3.1\n45.0 2.0 2.6",
+    "building_era": "1960_1980"}
+_unkept = {"quiet_off_windows": "ring Anna 0701234567", "ecl110_command_topic": "Annas hus/valve"}
+
+
+async def _home_download():
+    """A home with every setting written in a grammar, a pump mode its select alone
+    explains, and a thermometer that kept one value from before the window on."""
+    hass, entry, coord, collector = _replay_install(
+        plant_entry={**_grammar_said, **_unkept, "heat_pump_mode_entity": "select.pump"})
+    end = T0 + timedelta(days=1)
+    ha_history.record(hass, "select.pump", [_state("Auto", T0 - _hour, reported=T0 + 3 * _hour),
+                                            _state("Heat", T0 + 4 * _hour, reported=end)])
+    hass.states.set("select.pump", _state("Heat", T0 + 4 * _hour, {"options": ["Auto", "Heat", "Annas 12"]}, end))
+    ha_history.record(hass, "sensor.outdoor", [_state("-3.5", T0 - _hour, reported=end)])
+    dt_util.freeze(end)
+    try:
+        return await diagnostics_mod.async_get_config_entry_diagnostics(hass, entry)
+    finally:
+        debugger._COLLECTORS.pop(coord, None)
+        dt_util.freeze(None)
+
+
+_home = asyncio.run(_home_download())["debug"]["replay"]
+_home_data = _home["entry"]["data"]
+R.check(
+    "the replay half keeps each setting written in a grammar, written again from what it "
+    "says, and passes the export's check mode",
+    {key: _home_data.get(key) for key in _grammar_kept} == _grammar_kept and _check_download(_home) == [],
+    f"{_home_data} {_check_download(_home)}",
+)
+R.check(
+    "what the replay half does not carry whole is named in it, and no word of it survives: "
+    "the token, a calendar, the location, free text and a grammar setting that does not read",
+    {"tibber_token", "solar_location", *_unkept} <= set(_home["withheld"]["settings"])
+    and not set(_grammar_kept) & set(_home["withheld"]["settings"])
+    and _home["withheld"]["options"] == ["select.heat_pump_mode"] and _home["withheld"]["states"] == [] and "Anna" not in json.dumps(_home)
+    and "0701234567" not in json.dumps(_home),
+    str(_home["withheld"]),
+)
+_pump, _outdoor = (_home["states"][f"{domain}.{role}"] for domain, role in (
+    ("select", "heat_pump_mode"), ("sensor", "outdoor_temp")))
+R.check(
+    "a select's rows carry the options it offers now, which the recorder never stores, and "
+    "a sensor that kept its value says when it was last reported",
+    [row[2] and row[2].get("options") for row in _pump] == [["Auto", "Heat"], None]
+    and [row[3] for row in _pump + _outdoor]
+    == [(T0 + 3 * _hour).isoformat(), *[(T0 + timedelta(days=1)).isoformat()] * 2],
+    f"{_pump} {_outdoor}",
+)
+R.check(
+    "a row's own option list and a row with no attributes of its own are left as they are",
+    replay_doc.with_options([["t", "a", {"options": ["x"]}, None], ["t", "b", None, None]], ["y"])
+    == [["t", "a", {"options": ["x"]}, None], ["t", "b", None, None]]
+    and replay_doc.with_options([["t", "a", {}, None]], None) == [["t", "a", {}, None]],
+)
+
+
+_held = {"sensor.a": [["t", "1", None, None], ["t", "Anna, hem", None, None]],
+         "sensor.b": [["t", "unknown", {"options": ["x", "y"]}, None]]}
+_cut = {"sensor.a": [["t", "1", None, None], ["t", None, None, None]],
+        "sensor.b": [["t", "unknown", {"options": ["x"]}, None]]}
+R.check(
+    "a state and an option list the rules cut are named by their entity; an untouched one is not",
+    replay_doc.unread({"states": _held}, {"states": _cut}) == {"states": ["sensor.a"], "options": ["sensor.b"]}
+    and replay_doc.unread({"states": _held}, {"states": _held}) == {"states": [], "options": []},
+)
+_nowhere: list = []
+R.check(
+    "under a coordinate's key a number is cut, a text that is none is dropped, and a flag or a "
+    "mapping is cleaned as anywhere else",
+    replay_doc.clean_value({"latitude": "59.334591", "longitude": "hemma", "lat": True,
+                            "lon": {"x": "a, b"}}, _nowhere)
+    == {"latitude": 59.33, "longitude": None, "lat": True, "lon": {"x": None}} and _nowhere == ["hemma", "a, b"],
+    str(_nowhere),
+)
+_layout = {"zone_groups": [{"label": "Annas rum, 2", "share": 0.5}], "two_zone_mode": "on"}
+R.check(
+    "a setting that lost one part, at any depth, is named; one carried whole is not",
+    [replay_doc.withheld({"data": _layout}, {"entry": {"data": {**_layout, "zone_groups": kept}, "options": {}}}, CONF)
+     for kept in ([{"label": None, "share": 0.5}], [], [{"label": "Annas rum, 2", "share": 0.5}])]
+    == [["zone_groups"], ["zone_groups"], []],
+)
+
+
+async def _last_reports():
+    """The last reports of a sensor written 9 and 11 days before the span, and in it."""
+    hass = FakeHass()
+    ha_recorder.install(hass)
+    days = (-11, -9, 1)
+    ha_history.record(hass, "sensor.x", [
+        _state(str(day), T0 + timedelta(days=day), reported=T0 + timedelta(days=day, hours=1)) for day in days])
+    return await debugger.setup_history.async_reported(hass, T0, T0 + timedelta(days=2), ["sensor.x", "sensor.none"])
+
+
+R.check(
+    "the last reports are read from ten days before the span, and an unrecorded entity has none",
+    asyncio.run(_last_reports()) == {"sensor.none": [], "sensor.x": [
+        (T0 + timedelta(days=day), T0 + timedelta(days=day, hours=1)) for day in (-9, 1)]},
+)
+
+
+def _product_months(text):
+    if not grid_fee.valid_months_spec(text):
+        raise ValueError
+    return [grid_fee.parse_month_range(chunk) for chunk in text.replace(";", ",").split(",") if chunk.strip()]
+
+
+#: Setting -> the product's own parser, and the pieces its random texts are built of.
+_GRAMMARS = {
+    "dhw_windows": (lambda t: (dhw_schedule.parse_windows(t), dhw_schedule.parse_weekly_windows(t)), (
+        "06:00", "08:30", "6", "24:00", "24", "00:00", "7:5", "07:60", "-", "-", "\u2013", ",", ", ", ";", "\n", " ",
+        "06:00-08:30", "22-6", "Mo ", "tu", "We", "Sa,Su ", "weekdays ", "weekend ", "daily ", "Mo-Fr ", "Su-Tu ",
+        "mo ,tu ", "Anna")),
+    "grid_fee_rules": (lambda t: [(r.rate, r.months, r.days, r.hours) for r in grid_fee.parse_rules(t)], (
+        "Nov-Mar ", "okt ", "maj", "jan-feb ", "Mon-Fri ", "l\u00f6r ", "s\u00f6n-m\u00e5n ", "06:00-22:00 ", "6-22 ",
+        "06-08,17-20 ", "= 0,6", "=0.6", "= -1", "= 1e3", "= nan", "=", ";", "\n", ", ", ",", " ", "Storgatan ", "12")),
+    "peak_tariff_months": (_product_months, (
+        "Nov-Mar", "okt", "maj", "jan - feb", "Jul", ", ", ";", ",", " ", "-", "Mon", "12")),
+    "heat_pump_cop_map": (cop_law.parse_map, (
+        "-7;2\n35 2,1 3.4\n45 2 2.6", "\u22127 2\n30\t2 3\n40 1.8 2.9", "\n50 1.5 2", "\n# Anna", "\n", " ", ";",
+        "x", "nan", "55 1,4 1.9\n")),
+}
+
+
+def _read(parser, text):
+    try:
+        return parser(text)
+    except ValueError:
+        return "refused"
+
+
+#: The edges each grammar turns on: its largest minute and hour, a day list, a range's two ends.
+_EDGES = {
+    "dhw_windows": (
+        "07:59-08:00", "07:60-08:00", "23:59-24:00", "24:01-06:00", "25-6", "06:00-06:00", "00:00-00:00",
+        "Mo-We-Fr 06-08", "Mo,Tu-We 06-08", "Mo-Tu,We 06-08", "m o 06-08", "xx 06-08", "xx, 06-08", "Mo-Fr",
+        "Mo 06-08, Tu", "Mo, 06-08", "We,Mo,We 06-08", "Su-Mo 06-08", "all 06-08", "everyday 6-8", "weekends 6-8",
+        "06-08-10", "06:00", "-8", "Mo\u2013Fr 06-08", "Mo,Tu,We,Th,Fr,Sa,Su 06-08"),
+    "grid_fee_rules": (
+        "06-22 = 1", "= 1", "06-22", "jan feb = 1", "mon tue = 1", "06-08 09-10 = 1", "nov- = 1", "-mar = 1",
+        "06-08,17-20 = 0,5, = 1", "mon = 1 = 2", "jan mon 06-08 = 1;;\n= 2", "06:00-06:00 = 1"),
+    "peak_tariff_months": ("nov-mar", "nov-mar-apr", "nov,,mar;", "dec", "xyz", "-"),
+    "heat_pump_cop_map": ("-7 2\n35 2 3\n45 2 3", "# only a comment", ";\n35 2", "-7 2\n35 2 3\n45 2", "1e400 2\n35 2 3\n45 2 3"),
+}
+_rng, _agreed, _differ = random.Random(13), dict.fromkeys(_GRAMMARS, 0), []
+logging.disable(logging.CRITICAL)
+for _key, (_parser, _pieces) in _GRAMMARS.items():
+    for _text in (*_EDGES[_key], *("".join(_rng.choice(_pieces) for _ in range(_rng.randint(1, 5)))
+                                   for _ in range(4000))):
+        _said, _meant = replay_doc.structured(_key, _text), _read(_parser, _text)
+        if _said is None:
+            # A text that says nothing reads as nothing in the product too.
+            _ok = _meant in ("refused", [], ([], None), None)
+        else:
+            # Only a COP map's own rules (its size, its order) are left to the product.
+            _ok = (_meant != "refused" or _key == "heat_pump_cop_map") and _read(_parser, _said) == _meant and replay_doc.structured(_key, _said) == _said
+            _agreed[_key] += _meant != "refused"
+        if not _ok:
+            _differ.append((_key, _text, _said, _meant))
+logging.disable(logging.NOTSET)
+print("RESULT structured_texts=" + ",".join(f"{k}:{n}" for k, n in _agreed.items()) + " unit=count")
+R.check(
+    "each grammar setting, written again, means to the product's own parser what the text "
+    "meant, and what the writer refuses the product refuses or reads as nothing, over "
+    "random texts of each grammar",
+    not _differ and min(_agreed.values()) >= 100, f"{_agreed} {_differ[:3]}",
+)
+R.check(
+    "every setting written in a grammar is one of the integration's, and the building's "
+    "ages are the product's own",
+    set(replay_doc.STRUCTURED) <= CONF
+    and [replay_doc.structured("building_era", era) for era in presets.ERAS] == list(presets.ERAS)
+    and replay_doc.structured("building_era", "Storgatan_12") is None
+    and replay_doc.structured("building_era", "pre_1234") is None,
+    str(set(replay_doc.STRUCTURED) - CONF),
+)
+
+# Every registered kind of house (zones, tanks, valves, hot water, tariffs) on every special
+# day: what its download's replay half says is the house that is running.
+import install_replay  # noqa: E402
+
+_changed, _named, _sealed_houses = [], set(), 0
+for _house in install_replay.load_register()["described"]:
+    for _day in install_replay.DAYS:
+        _running, _ = install_replay.materialize(install_replay.settings(_house["config"], _day))
+        _half = replay_doc.seal(replay_doc.document(
+            time_zone="UTC", window=(T0.isoformat(), T0.isoformat()), recorder_schema=None,
+            entry={"entry_id": "h", "data": _running, "options": {}}, inputs=(), published=(),
+            price_series_entity=None, states={}, conf=CONF), CONF)
+        _replayed, _sealed_houses = _half["entry"]["data"], _sealed_houses + 1
+        _named |= set(replay_doc.withheld({"data": _running}, _half, CONF))
+        if repr(ThermalParameters.from_config(_replayed)) != repr(ThermalParameters.from_config(_running)) or (
+                grid_fee.GridFeeSchedule.from_config(_replayed) != grid_fee.GridFeeSchedule.from_config(_running)):
+            _changed.append((_house["install"], _day))
+print(f"RESULT houses_sealed={_sealed_houses} unit=count")
+R.check(
+    "the replay half of every registered house, on every special day, is the same house to "
+    "the thermal model and the grid fee, with nothing withheld",
+    _sealed_houses >= 84 and not _changed and not _named, f"{_changed[:4]} {_named}",
+)
+
+# -- the collection: a damaged store, a cycle's publishes, a cut-off finish ----
+with tempfile.TemporaryDirectory() as tmp:
+    Path(tmp, "k").write_text('{"version": 1, "data": {"a": NaN, "b": [1e999, 2.0]}}')
+    _scrubbed = debugger._read_stores(Path(tmp), ["k"])
+R.check(
+    "a store holding NaN or an infinity reaches the bundle as null, so the file stays JSON",
+    _scrubbed == {"k": (1, {"a": None, "b": [None, 2.0]})}, str(_scrubbed),
+)
+_read_at = [T0 + timedelta(minutes=30 * n) for n in range(3)]
+_published = [debugger.cycle_row(_coord(), {"input_ages_at": at}, at + timedelta(minutes=extra), None)
+              for at in _read_at for extra in (0, 1, 7)]
+_thrice, _old = debugger.feed_health(_published), debugger.feed_health([
+    {k: v for k, v in row.items() if k != "cycle"} for row in _published])
+R.check(
+    "three cycles that each published three times are three cycles half an hour apart; rows "
+    "of a release that names no cycle count as they did",
+    _thrice["cycles"] == 3 and _thrice["row_gaps_h"]["min"] == _thrice["row_gaps_h"]["max"] == 0.5
+    and _old["cycles"] == 9 and admitted("debug", {"rows": _published}),
+    f"{_thrice} {_old}",
+)
+
+
+async def _reloaded_at_the_end():
+    """A collection finalized just before the unload, then the setup after it."""
+    storage._DISK.clear()
+    entry = FakeEntry(entry_id="cut", options={CONF_DEBUG_COLLECT: True})
+    hass, coord = _disk_hass(tempfile.gettempdir()), FakeCoordinator()
+    coord.integration_version, coord.async_add_listener = "0", lambda _listener: lambda: None
+    left = debugger.DebugCollector(hass, "cut", lambda coro: coro.close())
+    left.started_at, left.rows = T0, [_row()]
+    left.finalize(coord)
+    await left.async_close()
+    begun = []
+    entry.async_create_background_task = lambda _hass, coro, name: begun.append(asyncio.ensure_future(coro))
+    await debugger.async_setup_debugger(hass, entry, coord)
+    await asyncio.gather(*begun)
+    finished = debugger.collector_for(coord)
+    tested, begun[:] = finished.self_tests, []
+    await debugger.async_unload_debugger(coord)
+    await debugger.async_setup_debugger(hass, entry, coord)
+    return tested, len(begun), debugger.collector_for(coord).final
+
+
+_tested, _again, _still_final = asyncio.run(_reloaded_at_the_end())
+R.check(
+    "a collection whose self-tests an unload cut off runs them at the next setup, once",
+    bool(_tested) and "feeds" in _tested and _again == 0 and _still_final, f"{_tested} {_again}",
+)
+_diagnosed = {"state": None, "planned": {}, "dt_hours": 0.5, "realised": None, "actual": 20.0}
+_attribute = diagnosis.attribute
+diagnosis.attribute = lambda *_args: {"residual": 0.0}
+try:
+    _dated = [diagnosis.diagnose_record(record, ThermalParameters()) for record in (
+        {**_diagnosed, "when": "now"}, _diagnosed)]
+finally:
+    diagnosis.attribute = _attribute
+R.check(
+    "an interval record without its time is skipped, and one with it is reported",
+    _dated == [{"residual": 0.0, "interval_end": "now"}, None], str(_dated),
 )
 
 sys.exit(R.close("DEBUG COLLECT CHECKS"))
