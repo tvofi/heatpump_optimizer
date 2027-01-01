@@ -1,3 +1,4 @@
 1798772866 INIT r13-verify-D12-1
 1798773053 HB alive
 1798773053 HB load 2.16
+1798773357 HB load 2.79; f01 ended rc=0 lines=35 last=EXIT=0; f02 ended rc=0 lines=69 last=EXIT=0; f71 ended rc=0 lines=13 last=EXIT=0; f72 ended rc=0 lines=16 last=EXIT=0; f73 ended rc=0 lines=14 last=EXIT=0; f74 ended rc=0 lines=15 last=EXIT=1; v72-A running 0m lines=0 last=; v72-B running 0m lines=0 last=; v72-base running 0m lines=0 last=; v72-fix running 0m lines=0 last=; v72-fixA running 0m lines=0 last=
