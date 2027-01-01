@@ -91,7 +91,7 @@ Fix scope: Name platform_antigravity.md as the source in the generated header, a
 - 2524 claim rows agree with their deciding line, experiment or source: rows_true=2524 anchor_missing=0; control with the quotes shuffled among rows (--control): 2344 missing (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/build_ledger.py dev/audit/rounds/round13/D6/s3/ui_claims.log`)
 - Disproved lead: the learned internal-gains ceiling exceeds 3 times the configured value below 0.05 kW: default 0.3 kW is the only value; ceiling is exactly 3 times (`config_flow._F and const have no internal_gains setting`)
 - Disproved lead: solve_failures says "until recently acting on" while the plan is still followed: 3 failures at the default 30 min interval = 90 min = the stale limit (`coordinator constants`)
-- Twelve physical or outcome sentences hold when the model or solver is driven (mass, loss, zones, sun, snow, comfort weight, evening coast, ...): 13 of 13 hold (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/physics.py`)
+- Physical or outcome sentences hold when the model or solver is driven (mass, loss, zones, sun, snow, comfort weight, evening coast, ...): 13 of 13 hold (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/physics.py`)
 - known open D6-s6-05 still reproduces: 1: steps tagged before colder weather at a constant 0 C with rising wind (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/known_open.py`)
 - known open D6-s6-11 still reproduces: 1 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/known_open.py`)
 
