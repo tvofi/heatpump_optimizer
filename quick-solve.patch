@@ -1,0 +1,148 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 4b8f2bf5cb..3ae6c86527 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -163,6 +163,12 @@ _LOGGER = logging.getLogger(__name__)
+ _REFILL_PRICE_QUANTILE = 0.25
+ 
+ 
++#: Prototype: how a solve from the plan in hand goes. cont: the several-zone continuation; seeds: a few structural
++#: starts beside it; hold: "skip", "pair" (as today) or "plan" (the schedule the plan in hand was solved under);
++#: arms: how many descents a priced stop gets; repair: cap repairs of a full solve start from the plan in hand.
++KNOBS: dict[str, Any] = dict(cont=True, seeds=0, hold="pair", arms=2, repair=0)
++
++
+ def _duty_floor(opt: HeatPumpOptimizer) -> float | None:
+     """``p_min`` on a clamped install, else ``None`` (the duty-cycle reading)."""
+     return (
+@@ -265,11 +271,12 @@ def _descend(
+     """One multi-start on ``descent``."""
+     bounds, objective, objective_batch, _ = scope
+     pair = _descent_pair(opt, objective, objective_batch, descent)
++    cont = KNOBS["cont"] or not getattr(opt, "_only_plan", False)
+     res = _multi_start_minimize(
+         pair[0], starts, bounds, args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
+         free_batch=partial(pair[1], held=False),
+         **({"move_starts": partial(_with_group_continuation, opt, 0, pair, bounds, args=(dhw_plan,))}
+-           if opt.model.params.nzone_active else {}))
++           if opt.model.params.nzone_active and cont else {}))
+     return res
+ 
+ 
+@@ -302,6 +309,8 @@ def _relaxed_plans(
+     def descend(at: _Scope, begin: list[np.ndarray], descent: str) -> Any:
+         return _descend(opt, at, begin, dhw_plan, descent)
+     priced = opt.config.start_price > 0 and _priced_stops(opt) is not None
++    if priced and arm == _BOTH and getattr(opt, "_only_plan", False) and KNOBS["arms"] < 2:
++        arm = _OPERAND
+     res, plans = None, []
+     if arm != _UNPRICED or not priced:
+         res = descend(scope, starts, _RELAXED)
+@@ -1604,7 +1613,7 @@ def _with_group_continuation(
+         best = _multi_start_minimize(pair[0], cands, bounds, args, maxiter, batch, free_batch=partial(batch, held=False))
+     finally:
+         opt._floor_l1_scale = 1.0
+-    return [np.asarray(best.x, dtype=float), cands[first]]
++    return [np.asarray(best.x, dtype=float), cands[min(first, len(cands) - 1)]]
+ 
+ 
+ def _gil_yield() -> None:
+@@ -3006,6 +3015,7 @@ class _Horizon:
+         return self.prices if self.raw_prices is None else self.raw_prices
+     compressor_running: bool = False
+     branch_descents: bool = False
++    only_plan: bool = False  #: ``extra_starts`` are all the starts
+ 
+     @property
+     def timestamps(self) -> list[datetime]:
+@@ -3105,6 +3115,7 @@ class SolveInputs:
+     #: start, in the start term and in the published count alike.
+     compressor_running: bool = False
+     approach: runs.Approach | None = None  # a run's learned first steps, read as received draw
++    from_plan: Any = None  # the plan in hand (an ``OptimizationResult``): the solve descends from it alone
+     instead: Callable[[Any, Any, Any], NoReturn] | None = None  # takes the set-up horizon in the descent's place (``whatif.reference_cost``)
+ 
+ 
+@@ -4497,9 +4508,14 @@ class HeatPumpOptimizer:
+         # The comfort and tank floors are *soft* penalties in the objective, so
+         # clamping a step off does not actually protect the house or tank — only
+         # re-solving with the offending pin freed does.
++        quick, result = inputs.from_plan is not None, None
++
+         def _solve(
+-            extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False,
++            extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False, only: bool = False,
+         ) -> OptimizationResult:
++            if quick and not only:  # a later solve of a quick one goes on from the one before it
++                extra_starts, only = (np.asarray((result if result is not None else inputs.from_plan).power_schedule, dtype=float),), True
++            self._only_plan = only
+             horizon = _Horizon(
+                 initial_state=initial_state,
+                 prices=prices,
+@@ -4541,7 +4557,8 @@ class HeatPumpOptimizer:
+                 floor_raise=floor_raise,
+                 raw_prices=raw_prices,
+                 compressor_running=inputs.compressor_running,
+-                branch_descents=branch,
++                branch_descents=branch and not quick,
++                only_plan=only,
+             )
+             if inputs.instead is not None:
+                 inputs.instead(self, horizon, planner if dhw_enabled else None)
+@@ -4551,6 +4568,8 @@ class HeatPumpOptimizer:
+         # the last shipped plan -- is one extra candidate on the FIRST solve
+         # only; ``_warm_start_starts`` says why later solves get none.
+         self._approach = inputs.approach
++        if quick and KNOBS["hold"] == "plan" and inputs.from_plan.valve_target_schedule and mixing_valve.can_schedule_store(self.model.params):
++            valve_targets = self._derive_hold_schedule(np.asarray(inputs.from_plan.power_schedule), prices, temp_min_bounds)
+         # Later rungs ship per stage call's lowest (``_first_solve_branches``).
+         result = _solve(self._warm_start_starts(n_steps), branch=_first_solve_branches(
+             self, space_pins, dhw_pins, repair_caps is not None))
+@@ -4635,6 +4654,7 @@ class HeatPumpOptimizer:
+             and space_pins is None
+             and dhw_pins is None
+             and np.isfinite(result.objective_value)
++            and not (quick and KNOBS["hold"] != "pair")
+         ):
+             schedule = self._derive_hold_schedule(
+                 np.asarray(result.power_schedule), prices, temp_min_bounds
+@@ -4891,8 +4911,14 @@ class HeatPumpOptimizer:
+             return (off := _lower_bound_start(bounds)), "optimal", float(objective(off, dhw_plan))
+         guess = np.minimum(np.clip(guess, 0.0, p_max), headroom)
+         guess = self._seed_pinned_guess(guess, bounds)
+-        starts = [*(h.extra_starts or ()), *([guess] if warm_start is not None else _dhw_space_starts(
+-            guess, init_base, reference_power, headroom, prices, p_max, dt, self.model.params.several_zones))]
++        structural = lambda: _dhw_space_starts(
++            guess, init_base, reference_power, headroom, prices, p_max, dt, self.model.params.several_zones)
++        if h.only_plan and warm_start is not None:
++            starts = [guess]
++        elif h.only_plan:
++            starts = [np.minimum(x, headroom) for x in h.extra_starts] + structural()[1:1 + KNOBS["seeds"]]
++        else:
++            starts = [*(h.extra_starts or ()), *([guess] if warm_start is not None else structural())]
+         descent = _descent_pair(self, objective, objective_batch)[0]
+         try:
+             res, relaxed = _relaxed_plans(self, rescope, scope, headroom, starts, dhw_plan, arm)
+@@ -5060,8 +5086,9 @@ class HeatPumpOptimizer:
+             if not work.current().affords_repair(first=round_index == 0):
+                 break
+             state = _arm_state(self)
+-            again = solve(_cap_tighten_starts(
+-                np.asarray(result.power_schedule, dtype=float), power_caps, prices, dt, self.model.params.max_electrical_power))
++            tightened = _cap_tighten_starts(
++                np.asarray(result.power_schedule, dtype=float), power_caps, prices, dt, self.model.params.max_electrical_power)
++            again = solve(tightened[:1] if KNOBS["repair"] == 1 else tightened, only=KNOBS["repair"] > 0)
+             next_refused, ref_next = _check(again)
+             if _better_arrived(result, again, ref_cur, ref_next) is result:
+                 _arm_state(self, state)
+@@ -5358,7 +5385,9 @@ class HeatPumpOptimizer:
+         move_starts = (
+             partial(_with_group_continuation, self, len(h.extra_starts or ()), (descent, descent_batch), bounds)
+             if self.model.params.nzone_active else partial(_with_continuation, self, (descent, free_batch), bounds, score_batch=descent_batch))
+-        starts = [*(h.extra_starts or ()), *starts]
++        starts = [*h.extra_starts, *starts[1:1 + KNOBS["seeds"]]] if h.only_plan else [*(h.extra_starts or ()), *starts]
++        if h.only_plan and not KNOBS["cont"]:
++            move_starts = lambda cands, maxiter: cands
+         try:
+             result = _multi_start_minimize(
+                 descent, starts, bounds, maxiter=200, batch_objective=descent_batch, move_starts=move_starts, free_batch=free_batch)

@@ -1,0 +1,278 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index f38cb89bda..8d9337b7fb 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -23,6 +23,7 @@ import pickle
+ import subprocess
+ import sys
+ import threading
++import time
+ from bisect import bisect_right
+ from dataclasses import dataclass, field, replace
+ from operator import attrgetter
+@@ -3953,7 +3954,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             _fail_update_held(err)
+ 
+     def _solve_hubs(
+-        self, n_steps: int, *, band: draw_range.SolveBand | None = None
++        self, n_steps: int, *, band: draw_range.SolveBand | None = None, tried: Mapping[str, Any] | None = None,
+     ) -> tuple[OptimizationConfig, ThermalParameters, ThermalState]:
+         """Private copies of the three hubs with this moment's solve values.
+ 
+@@ -3978,28 +3979,31 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         # would otherwise be infinite.
+         if self._outage_recovery_active(now) and not np.isfinite(threshold):
+             threshold = 0.0
++        tried = tried or {}
++        # A tried setting goes in where the saved one lies, under every rule the plan lays on top of it.
++        own_config, own_params = whatif.scratch_copies(ctx._opt_config, ctx._thermal_params, tried) if tried else (ctx._opt_config, ctx._thermal_params)
+         config_bands, dhw_bands = away_mode.solve_bands(
+-            ctx._opt_config, ctx._thermal_params, self._away_state,
++            own_config, own_params, self._away_state,
+             self._floor_widening(),
+         )
+         config = replace(
+-            copy.deepcopy(ctx._opt_config),
++            copy.deepcopy(own_config),
+             **solve_record.tariff_fields(tariff, threshold, self._peak_tracker.today_peak(tariff, now)),
+             price_risk_lambda=ctx._config.price_risk_lambda,
+             baseline_load_kw=self._baseline_house_load(n_steps),
+-            cycling_cost=self._effective_cycling_cost(),
++            cycling_cost=self._effective_cycling_cost(tried.get("cycling_cost")),
+             **duty_switch.planner_fields(self, ctx._config),
+             # The optimizer prices surplus consumption at this; an
+             # entity-supplied compensation can change between runs.
+             pv_export_price=self._pv_export_price(),
+-            comfort_weight=self._comfort_weight(),
++            comfort_weight=tried.get("comfort_weight", self._comfort_weight()),
+             holiday_dates=away_mode.holiday_dates(
+                 self.hass, ctx._config.holiday_calendar_entity, now,
+             ),
+             **config_bands,
+         )
+         params = replace(
+-            copy.deepcopy(ctx._thermal_params), still_fans=(),  # many fans start only on the warm water a plan buys
++            copy.deepcopy(own_params), still_fans=(),  # many fans start only on the warm water a plan buys
+             **{**self._model_corrections(now),
+                **self._dhw_plan_fields(now),
+                **solve_record.band_fields(band or solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, now.timestamp())),
+@@ -7320,7 +7324,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             ctx._config.compressor_replacement_cost,
+             int(ctx._config.compressor_rated_starts),
+         )
+-    def _effective_cycling_cost(self) -> float:
++    def _effective_cycling_cost(self, tried: float | None = None) -> float:
+         """#55 (gated): the cycling penalty, floored by realised wear.
+ 
+         max(), never replace — a user who priced chatter ABOVE the
+@@ -7329,7 +7333,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         the replacement fields. With the flag off this is exactly the
+         configured value.
+         """
+-        cost = self.effective_config.compressor_cycling_cost
++        cost = self.effective_config.compressor_cycling_cost if tried is None else tried
+         if _ctx_of(self)._config.wear_autotune_enabled:
+             cost = max(cost, self._wear_price())
+         return cost
+@@ -7982,6 +7986,47 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+ 
+         return await self._price_ask(overrides, _as_it_stands, limited, steady)
+ 
++    async def async_try(self, tried: Mapping[str, Any], *, whole: bool = False) -> dict[str, Any]:
++        """Today's plan as it would be with ``tried`` saved, beside the present settings solved the same way at the same moment."""
++        held, gate = whatif.state_for(self), solve_gate.gate_for(self)
++        async with solve_gate.user_slot(gate) as admitted:
++            if not admitted:
++                return {"superseded": True}
++            plan, start = self._optimization_result, plan_step_start(dt_util.now())
++            if plan is None:
++                return {"error": "no_plan"}
++
++            def job(at: whatif.Moment, asked: Mapping[str, Any], seed: Any) -> tuple[HeatPumpOptimizer, SolveInputs]:
++                config, params, _ = self._solve_hubs(len(at.horizon.prices), tried=asked)
++                own = whatif.scratch_copies(_ctx_of(self)._opt_config, _ctx_of(self)._thermal_params, asked)[0]
++                snap = replace(at.readings, away_floor_drop_c=away_mode.floor_drop_c(own, self._away_state))
++                inputs = _solve_inputs(snap, at.horizon, config, params, at.state, at.start, {})
++                return HeatPumpOptimizer(ThermalModel(params), config), replace(inputs, from_plan=seed)
++
++            at, began = held.page, time.monotonic()
++            try:
++                if at is None or at.plan is not plan or at.start != start:
++                    horizon = self._forecast_arrays(dt_util.now())
++                    if not horizon.has_min_prices():
++                        return {"error": "no_prices"}
++                    _config, params, state = self._solve_hubs(len(horizon.prices))
++                    at = whatif.Moment(plan, start, horizon, state, _capture_whatif(self, horizon, params))
++                    at = replace(at, seed=whatif.cut(plan, start))
++                    at = held.page = replace(at, now=await _await_optimize(self.hass, *job(at, {}, at.seed)))
++                result = at.now
++                if tried or whole:
++                    async with solve_gate.trial(gate):
++                        result = await _await_optimize(self.hass, *job(at, tried, None if whole else at.seed))
++            except TimeoutError:
++                return {"superseded": True}
++            except Exception as err:  # noqa: BLE001 - a what-if must never break ops
++                _warn_unless_stopping(self.hass, "Trying settings failed: %s", err)
++                return {"error": str(err)}
++            params, (own, asked) = _ctx_of(self)._thermal_params, job(at, {}, None)
++            return {"more": round(own.settled_apart(at.now, result, asked), 2), "tried": dict(tried), "whole": whole, "seconds": round(time.monotonic() - began, 1),
++                    "now": whatif.figures(at.now, _sim_coldest(at.now, params), _sim_dhw_low(at.now)),
++                    "then": whatif.figures(result, _sim_coldest(result, params), _sim_dhw_low(result))}
++
+     async def _simulate_against(
+         self, overrides: dict[str, Any], *, base: solve_record.SolveRecord, steady: bool = False,
+     ) -> dict[str, Any]:
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 3ae6c86527..254df4422c 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -5734,6 +5734,21 @@ class HeatPumpOptimizer:
+                 hi = mid
+         return lo
+ 
++    def settled_apart(self, now: "OptimizationResult", then: "OptimizationResult", inputs: "SolveInputs") -> float:
++        """What ``then`` costs more than ``now``: its spend, and the heat its end holds less than ``now``'s end, at the refill price."""
++        ends = {"room_temperature": "room_temp_trajectory", "slab_temperature": "slab_temp_trajectory", "upper_slab_temperature": "upper_slab_temp_trajectory",
++                "upper_floor_temperature": "upper_temp_trajectory", "lower_floor_temperature": "lower_temp_trajectory", "dhw_temperature": "dhw_temp_trajectory",
++                "buffer_tank_temperature": "buffer_temp_trajectory", "wood_tank_temperature": "wood_temp_trajectory"}
++
++        def end(plan: "OptimizationResult") -> ThermalState:
++            tracks = {k: getattr(plan, v, None) for k, v in ends.items()}
++            return replace(inputs.state, **{k: float(v[-1]) for k, v in tracks.items() if v is not None and len(v)})
++        f, water = inputs.forecast, bool(self.model.params.dhw_enabled)
++        outdoor = np.asarray(f.outdoor_temps, dtype=float)
++        caps = self._settlement_caps(outdoor, float(self.model.params.dhw_tank_setpoint) if water else None, humidity=f.humidity)
++        return then.predicted_cost - now.predicted_cost + self._deferred_energy_cost(
++            end(now), end(then), np.asarray(f.prices, dtype=float), outdoor, water, caps, f.humidity)
++
+     def _deferred_energy_cost(
+         self,
+         baseline_end: ThermalState,
+diff --git a/custom_components/heatpump_optimizer/solve_gate.py b/custom_components/heatpump_optimizer/solve_gate.py
+index b1beac2bf1..1154ea095c 100644
+--- a/custom_components/heatpump_optimizer/solve_gate.py
++++ b/custom_components/heatpump_optimizer/solve_gate.py
+@@ -192,6 +192,8 @@ class SolveGate:
+     background_taken: bool = False
+     #: The last refresh's answer: None solved, else its reason code; the coordinator names a price failure's as it raises it.
+     reason: str | None = None
++    #: The running page ask's time limit; a newer ask ends it.
++    trial: asyncio.Timeout | None = None
+     #: A user what-if is solving.
+     user_running: bool = False
+     #: The newest waiting user ask's ticket; a waiter holding an older one is superseded.
+@@ -415,7 +417,7 @@ async def what_if_time(gate: SolveGate, interval_min: float) -> AsyncIterator[Ca
+             yield lambda: time.monotonic() - began if gate.background_taken else 0.0
+         _note_ran(gate)
+     except TimeoutError:
+-        if gate.background_taken and not gate.trailing:
++        if gate.background_taken and not gate.trailing and not gate.user_running:
+             _note_cut(gate)
+         _LOGGER.debug("The background what-if gave way to the next cycle")
+     finally:
+@@ -492,6 +494,23 @@ def admit_background(gate: SolveGate, name: str) -> Turn | None:
+     return turn
+ 
+ 
++def _give_way(asking: SolveGate) -> None:
++    """A person is waiting: the older page ask ends, and every entry's background what-if does, since they share one worker."""
++    for limit in (asking.trial, *(g.what_if for g in _GATES.values())):
++        if limit is not None and not limit.expired():
++            limit.reschedule(0.0)
++
++
++@asynccontextmanager
++async def trial(gate: SolveGate) -> AsyncIterator[None]:
++    """A page ask's own solve: ended, its job stopped, when a newer ask arrives."""
++    try:
++        async with asyncio.timeout(None) as gate.trial:
++            yield
++    finally:
++        gate.trial = None
++
++
+ @asynccontextmanager
+ async def user_slot(gate: SolveGate, user: bool = True) -> AsyncIterator[bool]:
+     """Wait for the user what-if in flight; yield whether this ask may solve.
+@@ -505,6 +524,7 @@ async def user_slot(gate: SolveGate, user: bool = True) -> AsyncIterator[bool]:
+         yield True
+         return
+     freed = gate.user_freed
++    _give_way(gate)
+     gate.user_waiting += 1
+     ticket = gate.user_waiting
+     while gate.user_running:
+diff --git a/custom_components/heatpump_optimizer/whatif.py b/custom_components/heatpump_optimizer/whatif.py
+index c6ac3f6f88..c4eea0ffff 100644
+--- a/custom_components/heatpump_optimizer/whatif.py
++++ b/custom_components/heatpump_optimizer/whatif.py
+@@ -89,6 +89,7 @@ OVERRIDE_CONFIG_CASTS: tuple[tuple[str, Any], ...] = (
+     ("comfort_weight", float),
+     ("day_start_hour", int),
+     ("day_end_hour", int),
++    ("cycling_cost", float),
+     ("zone_shift_c", float),  # a degree tile only: moves the targets a zone group stores
+ )
+ OVERRIDE_PARAM_FIELDS: tuple[tuple[str, str], ...] = (
+@@ -170,6 +171,37 @@ def scratch_copies(
+     return scratch_config, scratch_params
+ 
+ 
++@dataclass(frozen=True)
++class Moment:
++    """What every ask of the settings page is solved on, until a new plan lands or a new step begins."""
++
++    plan: Any  #: the plan in hand
++    start: Any
++    horizon: Any
++    state: Any
++    readings: Any
++    seed: Any = None  #: the plan in hand from ``start`` on: where every quick solve of this moment begins
++    now: Any = None  #: the present settings solved as an ask is: what every answer is differenced with
++
++
++def cut(plan: Any, start: Any) -> Any:
++    """``plan`` from the step ``start`` on; the steps it does not reach repeat its last day."""
++    k = sum(1 for t in plan.timestamps if t < start)
++    if not k:
++        return plan
++
++    def on(xs: Any) -> list[float]:
++        xs = [float(x) for x in xs or ()]
++        return [*xs[k:], *xs[-min(len(xs), day_steps(plan)):][:k]] if xs else xs
++    return replace(plan, power_schedule=on(plan.power_schedule), dhw_power_schedule=on(plan.dhw_power_schedule),
++                   valve_target_schedule=on(plan.valve_target_schedule))
++
++
++def day_steps(plan: Any) -> int:
++    """Steps in a day of ``plan``'s grid."""
++    return round(86400 / (plan.timestamps[1] - plan.timestamps[0]).total_seconds())
++
++
+ @dataclass
+ class WhatIfState:
+     """One coordinator's what-if state: the user's slot and the kept live side."""
+@@ -180,6 +212,8 @@ class WhatIfState:
+     answer: dict[str, Any] = field(default_factory=dict)
+     #: The kept live steady solve: what it was solved against, and its result.
+     live_steady: tuple[Any, bytes, Any] | None = None
++    #: The settings page's moment.
++    page: Moment | None = None
+ 
+ 
+ _STATES: WeakKeyDictionary[Any, WhatIfState] = WeakKeyDictionary()
+@@ -327,3 +361,14 @@ async def steady_pair(
+         return None
+     held.live_steady = None if key is None else (anchor, key, live)
+     return live, sim
++
++
++def figures(plan: Any, coldest: Any, dhw_low: Any) -> dict[str, Any]:
++    """One side of the settings page: its four figures and its curves."""
++    step_h = (plan.timestamps[1] - plan.timestamps[0]).total_seconds() / 3600.0
++    water = plan.dhw_power_schedule or [0.0] * len(plan.power_schedule)
++    power = [float(a) + float(b) for a, b in zip(plan.power_schedule, water)]
++    rooms = [x for x in (*plan.zone_temps.values(), plan.upper_temp_trajectory, plan.lower_temp_trajectory) if x] or [plan.room_temp_trajectory]
++    return {"cost": round(plan.predicted_cost, 2), "settled": round(plan.predicted_cost + plan.deferred_energy_cost, 2),
++            "coldest": coldest, "hot_water_low": dhw_low, "pump_hours": round(sum(p > 0.05 for p in power) * step_h, 2),
++            "power_kw": [round(p, 2) for p in power], "coldest_room": [round(min(xs), 2) for xs in zip(*rooms)]}

@@ -43,8 +43,9 @@ async def ready(coord, state):
     if state == "economy":
         await coord.async_set_mode("economy", refresh=False)
     if state == "away":
-        coord._away_state = away_mode.AwayState(active=True, source="override", target_temperature=16.0, setback_temperature=16.0, dhw_min_temperature=35.0)
+        coord._away_state = away_mode.AwayState(active=True, override_active=True, source="override", target_temperature=16.0, setback_temperature=16.0, dhw_min_temperature=35.0)
     await coord.async_run_optimization()
+    assert coord._away_state.active == (state == "away"), "the solve must have planned the state asked for"
 
 
 def sees(a):
