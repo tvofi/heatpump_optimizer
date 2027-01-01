@@ -24,7 +24,14 @@ else:
     out = Path(a.out); done = {json.loads(l)["arm"] for l in out.read_text().splitlines()} if out.exists() else set()
     for arm in ("shipped", "every_value"):
         if arm in done: continue
-        r = subprocess.run([sys.executable, "-B", __file__, "--out", a.out, "--arm", arm, "--tree", a.tree], capture_output=True, text=True)
-        if r.returncode: print(arm, "FAILED", r.returncode, r.stderr[-500:], flush=True); continue
+        import time; t0 = time.time(); peak = 0
+        r = subprocess.Popen([sys.executable, "-B", __file__, "--out", a.out, "--arm", arm, "--tree", a.tree], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        while r.poll() is None:
+            time.sleep(5 if time.time() - t0 < 60 else 60)
+            try: peak = max(peak, int(open(f"/proc/{r.pid}/status").read().split("VmRSS:")[1].split()[0]) // 1024)
+            except (OSError, IndexError): break
+            if time.time() - t0 > 60: print(f"{arm} {time.time() - t0:.0f} s rss {peak} MB", flush=True)
+        r.stdout, r.stderr = r.communicate()
+        if r.returncode: print(arm, "FAILED", r.returncode, f"after {time.time() - t0:.0f} s, peak rss {peak} MB", r.stderr[-500:], flush=True); continue
         with out.open("a") as fp: fp.write(r.stdout.splitlines()[-1] + "\n")
         print("RESULT", arm, r.stdout.splitlines()[-1][:600], flush=True)
