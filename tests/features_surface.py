@@ -15318,6 +15318,7 @@ def _zp_cycle(groups):
     states["sensor.indoor"] = FakeState("21.25", last_updated=now - timedelta(minutes=3))
     data = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
             "target_temperature": 21.0, "min_temperature": 19.0, "dhw_enabled": False,
+            "night_min_offset": 0.0,  # the floors below are each group's own at any hour
             **({"zone_groups": _zp_zg.serialize_zone_groups(groups)} if groups else {})}
     coord = Coord(FakeHass(states), FakeEntry(data=data))
 
