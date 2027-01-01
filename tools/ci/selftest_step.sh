@@ -63,6 +63,7 @@ RUN=()            # what starts the program: nothing, or the tracer
 tallied() { # <command...>: run it and read its stdout's tally
   local log rc=0
   log=$(mktemp)
+  # never-empty: the branch that expands RUN has counted it
   if [ "${#RUN[@]}" = 0 ]; then command "$@"; else "${RUN[@]}" "$@"; fi | tee "$log" || rc=$?
   if grep -Eq "$COUNTED" "$log" || grep -Eq "$CHECK_LINE" "$log"; then
     echo "$*" >> "$TALLIES"
@@ -146,5 +147,5 @@ case "$UNTRACED" in *" ${GITHUB_ACTION:-} "*) untraced=1 ;; *) untraced= ;; esac
 if [ -n "$untraced" ]; then exec bash --noprofile --norc -eo pipefail "$1"; fi
 # The functions go over as text: a traced step then reads no file of its wrapper's.
 step=(bash --noprofile --norc -eo pipefail -c "$(declare -p COUNTED CHECK_LINE); RUN=(); $(declare -f tallied judged tallied_step); tallied_step \"\$1\"" "$1" "$1")
-if [ -z "${SELFTEST_TRACE:-}" ]; then exec "${step[@]}"; fi
-traced "$RUNNER_TEMP/selftest-trace/step-${GITHUB_ACTION:-unnamed}.trace" "${step[@]}"
+if [ -z "${SELFTEST_TRACE:-}" ]; then exec "${step[@]}"; fi  # never-empty: set above
+traced "$RUNNER_TEMP/selftest-trace/step-${GITHUB_ACTION:-unnamed}.trace" "${step[@]}"  # never-empty: set above

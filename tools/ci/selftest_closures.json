@@ -9973,13 +9973,17 @@
   "entry-exits": {
    "run_sha": "f2a0e023bd2e08155a143a3592baa7accfbd01f344033f36af79753764c89f76",
    "files": [
+    ".claude/rules/**",
+    ".claude/workflows/**",
     ".github/workflows/governance.yml",
-    ".gitignore",
-    "tests/features_actuation.py",
-    "tests/setup_outcomes.py",
+    "dev/governance/**",
     "tests/throwaway_git.py",
+    "tools/audit/seat/gh_calls.py",
     "tools/ci/entry_exits.py",
-    "tools/ci/selftest_scope.py"
+    "tools/ci/selftest_scope.py",
+    "tools/plan/**",
+    "tools/policy/**",
+    "tools/release/stamp.py"
    ],
    "probes": [],
    "dirs": [
@@ -17096,13 +17100,15 @@
    "git": []
   },
   "refusal-sites": {
-   "run_sha": "d19108e6e03f68591cf8157ff4a9fdd94de147f1524f301976d325250de16613",
+   "run_sha": "355f46ecebc8f6872a31aab270640b68ea70c0e863f9e854607eaea016a84e23",
    "files": [
+    ".gitattributes",
     ".github/workflows/**",
+    ".gitignore",
+    "tests/features_actuation.py",
+    "tests/setup_outcomes.py",
     "tests/throwaway_git.py",
-    "tools/audit/seat/selftest_wiring.py",
-    "tools/ci/refusal_sites.py",
-    "tools/ci/untested_refusals.json"
+    "tools/**"
    ],
    "probes": [
     ".",
@@ -17124,9 +17130,15 @@
     "tests",
     "tools/audit/seat"
    ],
-   "index": false,
-   "objects": false,
-   "git": []
+   "index": true,
+   "objects": true,
+   "git": [
+    "?",
+    "clone",
+    "diff",
+    "merge-base",
+    "show"
+   ]
   },
   "regret-oracle": {
    "run_sha": "ce1dae7ef7bb16cb3968c50f47d1d326523dd6c25b2d15613a1e695508fe5675",
@@ -19899,7 +19911,7 @@
    "git": []
   },
   "state-doc-writer": {
-   "run_sha": "78e714c49c75381ec173e957096d960d7899d651c3167a99cbf70097d17ee208",
+   "run_sha": "90648bf835bec2cdeaf7feb4992ef8c3f7a5bef165418cf8d49ae9ad9fd940fa",
    "files": [
     ".github/CODEOWNERS",
     "dev/audit/config/scopes.json",

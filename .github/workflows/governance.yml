@@ -2488,7 +2488,7 @@ jobs:
       # seat past its cap shows here, not first when a round starts (#4639). A
       # warning: the merge has landed, and the cut is the next round's to repair.
       - name: Grade the committed audit scopes on main
-        if: ${{ !cancelled() }}
+        if: always()
         run: |
           set -o pipefail
           python3 -I tools/audit/check_scopes.py --repo . | tee "$RUNNER_TEMP/scopes.txt" \

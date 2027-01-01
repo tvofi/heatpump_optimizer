@@ -14,6 +14,10 @@ command exits nonzero AND prints them: a nonzero exit for another reason (an
 unreadable file, a crash) is no refusal of this rule. A row with a green
 command also runs it before the edit, where it must exit 0.
 
+WHAT CI READS. The rows read their programs in a scratch clone, which no trace
+follows, so this step's entry in tools/ci/selftest_closures.json names those
+directories by hand: a row over a program outside them widens it.
+
 WHAT IT DOES NOT COVER. A program that needs GitHub, and every refusal without
 a row: tools/ci/refusal_sites.py counts those.
 """
