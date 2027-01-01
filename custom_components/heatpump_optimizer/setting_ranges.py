@@ -593,17 +593,21 @@ OPTION_ROWS: Final[tuple[Row, ...]] = (
 )
 
 
-_SECOND_SOURCE: Final = {c.CONF_HYBRID_SOURCE_ENABLED: True, c.CONF_HYBRID_SOURCE_OWNS_DHW: None}
+_SECOND_SOURCE: Final = {
+    c.CONF_HYBRID_SOURCE_ENABLED: True, c.CONF_HYBRID_SOURCE_OWNS_DHW: None, c.CONF_HYBRID_SOURCE_COST: None,
+    c.CONF_HYBRID_SOURCE_CAPACITY_KW: None, c.CONF_HYBRID_SOURCE_HOLD_TEMP: None}
+_PANELS: Final = {c.CONF_PV_ENABLED: True, c.CONF_PV_PEAK_KW: None}
 #: Each assigned entity that only a switch or a mode makes the integration read, with the settings that do: ``None`` for
-#: one that stays at any value. The entity is in use while every other one has the value named.
+#: one that stays at any value. The entity is in use while every other one has the value named. A figure that describes the
+#: device and has no shipped value of its own (the panels' size, the second source's cost and limits) is one of them.
 READ_BY: Final[dict[str, dict[str, Any]]] = {
     c.CONF_GRID_FEE_ENTITY: {c.CONF_GRID_FEE_MODE: "entity"},
     c.CONF_HYBRID_SOURCE_COST_ENTITY: _SECOND_SOURCE,
     c.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: _SECOND_SOURCE,
     c.CONF_EXTERNAL_HEAT_ENTITY: {c.CONF_EXTERNAL_HEAT_ENABLED: True},
-    c.CONF_PV_PRODUCTION_ENTITY: {c.CONF_PV_ENABLED: True},
-    c.CONF_PV_FORECAST_ENTITIES: {c.CONF_PV_ENABLED: True},
-    c.CONF_PV_EXPORT_PRICE_ENTITY: {c.CONF_PV_ENABLED: True},
+    c.CONF_PV_PRODUCTION_ENTITY: _PANELS,
+    c.CONF_PV_FORECAST_ENTITIES: _PANELS,
+    c.CONF_PV_EXPORT_PRICE_ENTITY: _PANELS,
     c.CONF_SCENARIO_ENTITY: {c.CONF_SCENARIO_SAVINGS_ENABLED: True, c.CONF_SCENARIO_SOURCE: None, c.CONF_SCENARIO_TEMPLATE: None,
                              c.CONF_SCENARIO_CURRENCY_FACTOR: None},
 }

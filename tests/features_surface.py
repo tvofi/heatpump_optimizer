@@ -16230,6 +16230,16 @@ _st_undone = _st_ec.undone_settings(*_st_ec.placed(_st_after), _st_ec.undo_point
 R.check("a reset keeps every sensor in use: the fee is read, the second heat source configured; a setting of comfort goes",
         {k: v for k, v in _st_after.items() if k in _st_home} == {k: v for k, v in _st_home.items() if k != "comfort_weight"}
         and _st_fee.reads_entity(_st_after) and _st_hy.configured(_st_after), str(_st_after))
+_st_devices = {
+    "pv_production_entity": {"pv_enabled": True, "pv_peak_kw": 8.0}, "pv_export_price_entity": {"pv_enabled": True, "pv_peak_kw": 8.0},
+    "pv_forecast_entities": {"pv_enabled": True, "pv_peak_kw": 8.0},
+    "hybrid_source_availability_entity": {"hybrid_source_enabled": True, "hybrid_source_cost": 0.9, "hybrid_source_capacity_kw": 6.0, "hybrid_source_hold_temp": 55.0},
+}
+_st_left = {entity: _st_reset({entity: "sensor.x", **figures}) for entity, figures in _st_devices.items()}
+R.check("a mode kept for its sensor keeps the figures it does nothing without: the panels' size, the second source's cost and limits",
+        all(_st_left[entity].items() >= figures.items() and not any(_st_rules.standing(_st_left[entity]).values())
+            and _st_rules.refusals(_st_left[entity], _ST_BASE) == {} for entity, figures in _st_devices.items())
+        and _st_hy.cost_per_kwh(_st_left["hybrid_source_availability_entity"]) == 0.9, str(_st_left))
 R.check("without an assigned sensor the same modes go back to their defaults, and so does a fee mode that reads none",
         not {*_st_home} & {*_st_bare} and "grid_fee_mode" not in _st_reset({"grid_fee_mode": "rules", "grid_fee_entity": "sensor.fee"}), str(_st_bare))
 R.check("undoing that reset gives the settings back as they were", {**_st_undone[0], **_st_undone[1]}.items() >= _st_home.items(), str(_st_undone))
