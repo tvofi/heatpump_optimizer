@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_unplanned_heat_c CMP_BOUND 05f146a9",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if level > 0.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if level >= 0.0:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
