@@ -1,4 +1,4 @@
-INCOMPLETE (10 of 11)
+Cells done: 11 of 11
 
 # help-r13-d11s3-7: rows for finder D11-s3, tools/pr/prepr.sh
 
@@ -63,4 +63,10 @@ Rows are as perturb.py printed them (rows.jsonl); only temporary and home paths 
 
 ```
 {"cell": "tools/pr/prepr.sh:1890:33", "path": "tools/pr/prepr.sh", "kind": "pr-tool", "rc": 1, "sec": 120.6, "state": "red", "site": "return", "fn": "push_order", "line": "if [ \"${3:-0}\" -gt 0 ]; then return 5; fi # 5 both moved: a non-fast-forward", "tail": "CUT AT:   FAIL a diverged branch is refused (got 0, wanted 5)\n", "fails": ["FAIL a diverged branch is refused (got #, wanted #)"]}
+```
+
+- load at start 5.87 5.06 4.65 (2027-01-01T11:51:19Z), at end 0.85 1.14 1.68 (2027-01-01T12:43:10Z), exit 0
+
+```
+{"cell": "tools/pr/prepr.sh:2111:2", "path": "tools/pr/prepr.sh", "kind": "pr-tool", "rc": 1, "sec": 3092.4, "state": "red", "site": "return", "fn": "merged_run", "line": "return \"$r\"", "tail": "CUT AT:   FAIL (d) a clean merge whose tests/structure.py fails is refused, though HEAD alone passes (got 0, wanted 1)\n", "fails": ["FAIL (d) a clean merge whose tests/structure.py fails is refused, though HEAD alone passes (got #, wanted #)"]}
 ```
