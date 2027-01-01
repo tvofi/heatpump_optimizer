@@ -211,6 +211,8 @@
 /tests/throwaway_git.py                   @tvofi
 /tests/throwaway_git.sh                   @tvofi
 /tests/typing_ruler.py                    @tvofi
+# Build-time lock executes setup/build backends inside isolated pip builds.
+/tests/requirements-build.txt             @tvofi
 # The target layout of lane RO (R9-RO-1): a new category, or a retired path
 # dropped, changes what every later pull request may put where. Its reader
 # is the Python graders' move-map lookup (R9-RO-2): a grader the base pins loads it.

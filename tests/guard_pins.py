@@ -8854,8 +8854,124 @@ def _nightly_survivor_pins() -> dict[str, bool]:
 # <<< R11-HOTFIX-nightly-2survivors
 
 
+def _step_speed_prepared_plant_pins() -> dict[str, bool]:
+    """A prepared plant is found by the parameters' stamp, not by their ``==``: one model walked through edits
+    of its parameters, each step held against a fresh model's."""
+    import copy
+    from unittest import mock
+
+    from heatpump_optimizer import defrost, zone_physics
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+    model = ThermalModel(ThermalParameters(internal_gains_profile=[0.1] * 24, defrost_derate=defrost.DefrostDerate()))
+    state = ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0)
+
+    def gains_in_place():
+        model.params.internal_gains_profile[:] = [0.9] * 24
+
+    def table_in_place():
+        model.params.defrost_derate.factors[0][0] = 0.5
+
+    def replaced():
+        model.params = dataclasses.replace(model.params, slab_heat_transfer=model.params.slab_heat_transfer * 2.0)
+
+    def replaced_equal():
+        model.params = dataclasses.replace(model.params)
+
+    def same_value():
+        model.params.room_thermal_mass = float(model.params.room_thermal_mass)
+
+    changes = [("nothing", lambda: None, False),
+               ("a cache written", lambda: setattr(model.params, "_dhw_ua_cache", None), False),
+               ("the same value assigned", same_value, False),
+               ("replaced by equal parameters", replaced_equal, False),
+               ("a field assigned", lambda: setattr(model.params, "room_thermal_mass", 9.0), True),
+               ("the parameters replaced", replaced, True),
+               ("the emitter factor", lambda: setattr(model, "_emitter_factor", 0.6), True),
+               ("a list edited in place", gains_in_place, True),
+               ("a table edited in place", table_in_place, True)]
+    stale, wrong, compared = [], [], 0
+    whole = ThermalParameters.__eq__
+
+    def counted(a, b):
+        nonlocal compared
+        compared += 1
+        return whole(a, b)
+
+    model.simulate_step(state, 1.5, 0.0)
+    watched = len(model._prepared_plant.seen)
+    for name, change, remade in changes:
+        kept = model._prepared_plant
+        change()
+        got = model.simulate_step(state, 1.5, 0.0)
+        if (model._prepared_plant is not kept) != remade:
+            wrong.append(name)
+        fresh = ThermalModel(copy.deepcopy(model.params))
+        fresh._emitter_factor = model._emitter_factor
+        if got != fresh.simulate_step(state, 1.5, 0.0):
+            stale.append(name)
+        with mock.patch.object(ThermalParameters, "__eq__", counted):
+            for _ in range(3):
+                model.simulate_step(state, 1.5, 0.0)
+    # Another thread assigns a field while the plant is being made, after its copy of the parameters.
+    editable, raced = zone_physics._editable, ThermalModel(ThermalParameters())
+
+    def assigned_then_asked(value):  # asked of the values the plant has just taken
+        raced.params.buffer_tank_volume = 500.0  # the tank cools by the plant's own copy
+        return editable(value)
+
+    with mock.patch.object(zone_physics, "_editable", assigned_then_asked):
+        raced.simulate_step(state, 1.5, 0.0)
+    in_window = raced._prepared_plant.params.buffer_tank_volume != raced.params.buffer_tank_volume == 500.0
+    after_race = raced.simulate_step(state, 1.5, 0.0) == ThermalModel(copy.deepcopy(raced.params)).simulate_step(state, 1.5, 0.0)
+
+    # A field added later is covered by its value, wherever the editable part of it lies.
+    @dataclasses.dataclass
+    class Later(ThermalParameters):
+        later_table: dict = dataclasses.field(default_factory=lambda: {"a": [1.0]})
+        later_pair: tuple = dataclasses.field(default_factory=lambda: ("a", [1.0]))
+        later_fixed: tuple = (1.0, 2.0)
+
+    grown = ThermalModel(Later())
+    grown.params._dhw_pattern_cache = (("a cache",), [1.0])
+    grown.simulate_step(state, 1.5, 0.0)
+    unseen = []
+    for name, edit in (("later_table", lambda p: p.later_table["a"].append(2.0)), ("later_pair", lambda p: p.later_pair[1].append(2.0))):
+        kept = grown._prepared_plant
+        edit(grown.params)
+        if getattr(kept.params, name) == getattr(grown.params, name):
+            unseen.append(f"{name} shared")
+        grown.simulate_step(state, 1.5, 0.0)
+        if grown._prepared_plant is kept:
+            unseen.append(f"{name} not watched")
+    kept = grown._prepared_plant
+    grown.params._dhw_pattern_cache = None
+    with mock.patch.object(Later, "__eq__", side_effect=AssertionError("a cache written made a step compare whole parameters")) as whole_again:
+        with contextlib.suppress(AssertionError):
+            grown.simulate_step(state, 1.5, 0.0)
+    cache_kept = not whole_again.called and grown._prepared_plant is kept and kept.params == grown.params and kept.params.later_fixed is grown.params.later_fixed
+
+    # A deep copy in another thread walks the parameters' dict: an assignment must not resize it.
+    size = len(vars(model.params))
+    model.params.room_thermal_mass = 8.0
+    sized = len(vars(model.params)) == size
+
+    return {
+        f"no step runs on a stale prepared plant {stale}": stale == [],
+        "a field assigned while the plant is made is seen at the next step": in_window and after_race,
+        f"a new field that can be edited in place is copied and watched {unseen}": unseen == [],
+        "a plant's own parameters equal the model's, share what is fixed, and no cache is watched": cache_kept,
+        "an assignment does not resize the parameters' dict under another thread's copy": sized,
+        f"a prepared plant is kept while the parameters stand and remade after each edit {wrong}": wrong == [],
+        f"a step between edits compares no whole parameters ({compared})": compared == 0,
+        f"only what can be edited in place is watched ({watched} values)": watched <= 6,
+    }
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
+    for name, ok in _step_speed_prepared_plant_pins().items():
+        R.check(f"STEP-SPEED {name}", ok)
     for name, ok in _r12_carries_phys_act_ledger_pins().items():
         R.check(f"R12-CARRIES {name}", ok)
     R.check(

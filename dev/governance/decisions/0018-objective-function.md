@@ -235,6 +235,7 @@ in code already released in the closing window; any row with no owner-ruled
 intake pass in `reporting_pass` stays in `escapes` under the literal rule.
 
 **`coverage` amendment — carrying unchanged cells under a trimmed scope (card `E12-TRIM-COVERAGE`, option (b)).**
+Round 12 only: no later round is trimmed (tvofi, 2026-12-31).
 Under a trimmed round scope, the universe stays `dev/audit/config/scopes.json`'s
 and each step's named enumerator command; narrowing the universe remains
 section 5's cheapest false move on `coverage`. For round 12, the 16 trimmed

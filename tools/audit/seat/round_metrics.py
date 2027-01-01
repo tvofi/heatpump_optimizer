@@ -72,7 +72,7 @@ input is absent, and a partial ledger is a NO-READ, never a partial value):
                   seat a report lists as missing and none reports leaves its dimension unread, and
                   rows that state no universe (rounds 9 and 10) leave the round unread. A share is
                   floored to three decimals, so only a whole dimension prints 1.000.
-                  THE CARRY (0018's amendment for a trimmed round). Where the round holds
+                  THE CARRY (0018's amendment for round 12, the one trimmed round). Where round 12 holds
                   sweep_coverage.json, a `not_reached` cell of a step that ledger holds whole counts
                   as examined if it names a file, and if no file it names and no file its
                   tests/closures.json closure reads changed between the ledger's `from`
@@ -450,7 +450,8 @@ def coverage_lines(rnd: dict | None) -> list[str]:
         return [f"coverage unread (round {n}: {len(seats)} finder reports, {len(dims)} dimensions in {ROTATION} on {ref})"]
     if blind := sum("universe" not in c for _, rep in seats for c in rep.get("coverage") or []):
         return [f"coverage unread (round {n}: {blind} step rows state no universe)"]
-    sweep = show_json(repo, ref, SWEEP.format(n=n)) or {"from": None, "whole_scope": [], "steps": {}}
+    # Decision 0018's trim is round 12's alone: no other round carries a sweep.
+    sweep = (show_json(repo, ref, SWEEP.format(n=n)) if n == 12 else None) or {"from": None, "whole_scope": [], "steps": {}}
     held: dict = {}
     if sweep["from"]:
         for base in sorted({rep["baseline_sha"] for _, rep in seats}):

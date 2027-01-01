@@ -558,6 +558,11 @@ INVENTORY: dict[str, Entry] = {
         "kwargs, which is what the Tibber reauth verdict raises through the "
         "update wrappers (D10-s1-03)"
     ),
+    "homeassistant.exceptions.UnsupportedStorageVersionError": S(
+        "subclasses HomeAssistantError and takes upstream's (key, found "
+        "version, maximum version) arguments; the class is in HA releases "
+        "after the 2025.2.0 floor, so the real-package run cannot compare it"
+    ),
     # -- helpers.aiohttp_client ---------------------------------------------
     "homeassistant.helpers.aiohttp_client.async_get_clientsession": S(
         "raises rather than returning a session: no lane here may reach the "
@@ -779,11 +784,6 @@ INVENTORY: dict[str, Entry] = {
     # -- helpers.storage ----------------------------------------------------
     "homeassistant.helpers.storage.SAVE_COUNTS": H(
         "a test-facing counter with no upstream counterpart"
-    ),
-    "homeassistant.helpers.storage.UnsupportedStorageVersionError": S(
-        "subclasses HomeAssistantError and takes upstream's (key, found "
-        "version, maximum version) arguments; the class is in HA releases "
-        "after the 2025.2.0 floor, so the real-package run cannot compare it"
     ),
     "homeassistant.helpers.storage.Store": S(
         "an honest in-memory round trip -- keyed by storage key across "

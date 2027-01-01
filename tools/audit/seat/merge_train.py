@@ -292,7 +292,6 @@ import ast
 import contextlib
 import datetime
 import fcntl
-import base64
 import fnmatch
 import functools
 import io
@@ -817,54 +816,6 @@ STAGE_WORDS = {"ready": ("GREEN", 0), "pending": ("WAIT", 3), "not-ready": ("RED
 
 
 MUTATION_CONTEXT = "tests / mutation"
-CLAIM_FILES = ("tests/golden/claimed_drift.txt", "tests/golden/card_claimed_drift.txt")
-CIPROXY_REF_RE = re.compile(r"^refs/heads/probe/ci-(\d+)-([0-9a-f]{8})$")
-CIPROXY_SIG_RE = re.compile(r"^bus-signature: (\S+)$", re.M)
-
-
-def _ciproxy_key_path() -> Path:
-    """Dedicated ciproxy signing key slot (RULINGS.md 2026-12-22; owner_only.py IDENTITY_FILES)."""
-    idir = os.environ.get("HPO_IDENTITY_DIR") or os.path.join(os.path.expanduser("~"), ".zcode")
-    return Path(idir) / "identity-ciproxy.pem"
-
-
-def _verify_ciproxy_sig(run, pr: int, commit: str) -> "tuple[bool, str]":
-    """Verify canonical base64 bus-signature over `hpo-bus ciproxy <pr> <tree>` using
-    identity-ciproxy.pem; fails closed when key is absent or signature invalid."""
-    key = _ciproxy_key_path()
-    if not key.is_file() or key.stat().st_size == 0:
-        return False, f"identity-ciproxy.pem missing or empty ({key.name})"
-    rc_m, msg = run(["git", "log", "-1", "--format=%B", commit])
-    if rc_m != 0:
-        return False, "could not read receipt commit message"
-    sigs = CIPROXY_SIG_RE.findall(msg or "")
-    if len(sigs) != 1:
-        return False, "missing bus-signature trailer" if not sigs else "duplicate bus-signature trailers"
-    line = sigs[0]
-    try:
-        sig = base64.b64decode(line, validate=True)
-    except (ValueError, base64.binascii.Error):
-        return False, "invalid base64 bus-signature"
-    if not sig or base64.b64encode(sig).decode("ascii") != line:
-        return False, "non-canonical base64 bus-signature"
-    rc_t, tree = run(["git", "rev-parse", f"{commit}^{{tree}}"])
-    tree = (tree or "").strip()
-    if rc_t != 0 or not is_sha(tree):
-        return False, "could not read receipt commit tree"
-    payload = f"hpo-bus ciproxy {pr} {tree}\n".encode("utf-8")
-    with tempfile.TemporaryDirectory(prefix="ciproxy_sig.") as td:
-        pub = Path(td) / "pub.pem"
-        sig_f = Path(td) / "sig.bin"
-        sig_f.write_bytes(sig)
-        p_pub = subprocess.run(["openssl", "rsa", "-in", str(key), "-pubout", "-out", str(pub)],
-                               capture_output=True)
-        if p_pub.returncode != 0:
-            return False, "could not derive public key from identity-ciproxy.pem"
-        p_ver = subprocess.run(["openssl", "dgst", "-sha256", "-verify", str(pub), "-signature", str(sig_f)],
-                               input=payload, capture_output=True)
-        if p_ver.returncode != 0:
-            return False, "bus-signature verification failed"
-    return True, ""
 
 
 def _claimnotes_only_dirty(run, base_ref: str, sha: str) -> bool:
@@ -908,168 +859,7 @@ def _claimnotes_only_dirty(run, base_ref: str, sha: str) -> bool:
     return all(_is_claimnotes(p) for p in conf)
 
 
-def _eval_ciproxy_commit(run, base_ref: str, pr: int, live: str, tip: str, expected_head: str,
-                         touched: "list[str] | None") -> "tuple[object, int]":
-    """Verify signature, non-PR-branch shape, and parse CI-RECEIPT.md with P843/P844 preconditions."""
-    import head_ready as hr
-    if run(["git", "merge-base", "--is-ancestor", tip, live])[0] == 0:
-        return hr.ReceiptResult(state="invalid", pr=pr, head=expected_head,
-                                reason="receipt commit is an ancestor of the PR branch"), 0
-    ok_sig, sig_why = _verify_ciproxy_sig(run, pr, tip)
-    if not ok_sig:
-        return hr.ReceiptResult(state="invalid", pr=pr, head=expected_head, reason=sig_why), 0
-    rc_r, text = run(["git", "show", f"{tip}:CI-RECEIPT.md"])
-    if rc_r != 0 or not (text or "").strip():
-        return hr.ReceiptResult(state="invalid", pr=pr, head=expected_head, reason="unreadable CI-RECEIPT.md"), 0
-    pre = hr.parse_ci_receipt(text, pr, expected_head)
-    if pre.state in ("invalid", "non-gate-only") and pre.reason != hr.UNCONFIRMED_MAIN_REASON:
-        return pre, 0
-    if pre.state != "fail" and touched is None:
-        return hr.ReceiptResult(state="invalid", pr=pr, head=expected_head,
-                                reason="could not determine PR changed files (P843/P844 fail closed)"), 0
-    main_on_origin: bool | None = None
-    if pre.main_sha and run(["git", "cat-file", "-e", f"{pre.main_sha}^{{commit}}"])[0] == 0:
-        rc_anc, _ = run(["git", "merge-base", "--is-ancestor", pre.main_sha, base_ref])
-        if rc_anc == 0:
-            main_on_origin = True
-        elif rc_anc == 1:
-            main_on_origin = False
-    require_mutation = bool(touched) and any(p.startswith("custom_components/") for p in touched)
-    pr_has_claims = bool(touched) and any(p in CLAIM_FILES for p in touched)
-    rmv: str | None = None
-    lmv: str | None = None
-    if pr_has_claims and pre.state != "fail":
-        gref = pre.golden_ref or pre.main_sha
-        if gref != pre.main_sha:
-            rc_ge, _ = run(["git", "cat-file", "-e", f"{gref}^{{commit}}"])
-            rc_ga = run(["git", "merge-base", "--is-ancestor", gref, base_ref])[0] if rc_ge == 0 else -1
-            if rc_ga != 0:
-                return hr.ReceiptResult(state="invalid", pr=pr, head=expected_head,
-                                        reason="Golden-Ref is missing or not an ancestor of origin/main"), 0
-        rc_rv, o_rv = run(["git", "show", f"{gref}:VERSION"])
-        if rc_rv == 0:
-            rmv = o_rv.strip() or None
-        rc_lv, o_lv = run(["git", "show", f"{base_ref}:VERSION"])
-        if rc_lv == 0:
-            lmv = o_lv.strip() or None
-    parsed = hr.parse_ci_receipt(
-        text, pr, expected_head,
-        require_mutation=require_mutation,
-        pr_has_claims=pr_has_claims,
-        receipt_main_version=rmv,
-        live_main_version=lmv,
-        main_on_origin=main_on_origin,
-    )
-    main_ct = 0
-    if pre.main_sha:
-        rc_ct, o_ct = run(["git", "log", "-1", "--format=%ct", pre.main_sha])
-        if rc_ct == 0 and (o_ct or "").strip().isdigit():
-            main_ct = int(o_ct.strip())
-    return parsed, main_ct
-
-
-def _probe_ciproxy(run, base_ref: str, pr: int, live: str) -> dict:
-    """Resolve `refs/heads/probe/ci-<pr>-<head8>` with decision-0017 `ours` guard,
-    symmetric bus-signature verification, exact-head isolation, and ancestor tie-breaking."""
-    import head_ready as hr
-    empty = {"state": "none", "ref": None, "head": None, "carried_from": None, "reds": {}, "notes": [], "selftest_status": ""}
-    rc_ls, ls_out = run(["git", "ls-remote", "--heads", "origin", f"refs/heads/probe/ci-{pr}-*"])
-    if rc_ls != 0 or not (ls_out or "").strip():
-        return empty
-    refs: dict[str, str] = {}
-    for raw in ls_out.splitlines():
-        parts = raw.split()
-        if len(parts) >= 2 and is_sha(parts[0]):
-            refs[parts[1]] = parts[0]
-    if not refs:
-        return empty
-    # Decision 0017 `ours` guard: refuse probe/ci-* on fork heads or unreadable origin tips.
-    rc_all, all_heads = run(["git", "ls-remote", "--heads", "origin"])
-    if rc_all != 0 or not re.search(rf"^{re.escape(live)}\s+refs/heads/", all_heads or "", re.M):
-        return {**empty, "notes": ["ciproxy ignored: PR head is not an origin branch tip of ours"]}
-    if run(["git", "cat-file", "-e", f"{live}^{{commit}}"])[0] != 0:
-        run(["git", "fetch", "-q", "--no-tags", "origin", live])
-    touched: list[str] | None = None
-    rc_mb, mb = run(["git", "merge-base", base_ref, live])
-    if rc_mb == 0 and is_sha((mb or "").strip()):
-        rc_df, df_out = run(["git", "diff", "--no-renames", "--name-only", mb.strip(), live])
-        if rc_df == 0:
-            touched = [ln.strip() for ln in (df_out or "").splitlines() if ln.strip()]
-
-    def _result_dict(res, ref: str, carried_from: "str | None") -> dict:
-        notes = [f"ciproxy {ref}: {res.reason}"] if res.reason else []
-        reds = {c: hr.INTRODUCED for c in res.failed_checks} if res.state == "fail" else {}
-        return {
-            "state": res.state, "ref": ref, "head": res.head or None,
-            "carried_from": carried_from, "reds": reds, "notes": notes,
-            "selftest_status": (getattr(res, "selftest_status", "") or "").lower(),
-        }
-
-    # 1. Exact ref evaluated alone: NEVER fall back to an ancestor receipt.
-    exact_ref = f"refs/heads/probe/ci-{pr}-{live[:8]}"
-    if exact_ref in refs:
-        tip = refs[exact_ref]
-        if run(["git", "cat-file", "-e", f"{tip}^{{commit}}"])[0] != 0:
-            run(["git", "fetch", "-q", "--no-tags", "origin", exact_ref])
-        res, _ = _eval_ciproxy_commit(run, base_ref, pr, live, tip, live, touched)
-        return _result_dict(res, exact_ref, None)
-
-    # 2. Ancestor candidates: distance asc, FAIL before PASS, newest Main ct desc, lexical anc asc.
-    cands: list[tuple[int, int, int, str, str, object]] = []
-    notes: list[str] = []
-    for ref, tip in refs.items():
-        m = CIPROXY_REF_RE.match(ref)
-        if not m or int(m.group(1)) != pr:
-            continue
-        head8 = m.group(2)
-        if run(["git", "cat-file", "-e", f"{tip}^{{commit}}"])[0] != 0:
-            run(["git", "fetch", "-q", "--no-tags", "origin", ref])
-        rc_r, text = run(["git", "show", f"{tip}:CI-RECEIPT.md"])
-        if rc_r != 0:
-            continue
-        hm = re.search(r"^Head:\s*([0-9a-fA-F]{40})\s*$", text or "", re.M)
-        if not hm:
-            continue
-        anc = hm.group(1).lower()
-        if not anc.startswith(head8):
-            continue
-        if run(["git", "cat-file", "-e", f"{anc}^{{commit}}"])[0] != 0:
-            run(["git", "fetch", "-q", "--no-tags", "origin", anc])
-        if run(["git", "merge-base", "--is-ancestor", anc, live])[0] != 0:
-            continue
-        res, main_ct = _eval_ciproxy_commit(run, base_ref, pr, live, tip, anc, touched)
-        if res.state not in ("pass", "fail"):
-            if res.reason:
-                notes.append(f"ciproxy {ref}: {res.reason}")
-            continue
-        rc_cnt, cnt_s = run(["git", "rev-list", "--count", f"{anc}..{live}"])
-        if rc_cnt != 0 or not (cnt_s or "").strip().isdigit():
-            continue
-        dist = int(cnt_s.strip())
-        cands.append((dist, 0 if res.state == "fail" else 1, -main_ct, anc, ref, res))
-    cands.sort(key=lambda x: x[:4])
-    carry_script = str(ROOT / tool("review_carry"))
-    for _dist, _prio, _neg_ct, anc, ref, res in cands:
-        if res.state == "fail":
-            rc_c, out_c = run([sys.executable, "-I", carry_script, anc, live,
-                               "--mode", "ciproxy-fail", "--main", base_ref])
-            if rc_c == 0:
-                return _result_dict(res, ref, anc)
-            # STOP immediately on any closer verified FAIL that does not carry (never resurrect older PASS).
-            notes.append(f"ciproxy stopped at closer verified FAIL {ref} (rc {rc_c}): {(out_c or '').strip()[-120:]}")
-            return {**empty, "notes": notes}
-        args = [sys.executable, "-I", carry_script, anc, live, "--mode", "ciproxy", "--main", base_ref]
-        if res.main_sha:
-            args += ["--receipt-main", res.main_sha]
-        rc_c, _ = run(args)
-        if rc_c == 0:
-            out = _result_dict(res, ref, anc)
-            out["notes"] = notes + out["notes"]
-            return out
-    return {**empty, "notes": notes}
-
-
-def _build_readiness_facts(t: "Train", sha: str, pr: int, runs, req, row, main, body, ciproxy_lane: bool):
+def _build_readiness_facts(t: "Train", sha: str, pr: int, runs, req, row, main, body):
     import head_ready as hr
     runs = t._check_runs(sha) if runs is None else runs
     if runs is None:
@@ -1094,46 +884,7 @@ def _build_readiness_facts(t: "Train", sha: str, pr: int, runs, req, row, main, 
     merge_state = str(row.get("mergeStateStatus") or "")
     claimnotes_only = (_claimnotes_only_dirty(t.run, f"origin/{t.base}", sha)
                        if merge_state == "DIRTY" else False)
-    cp_ignored = os.environ.get("HPO_IGNORE_CIPROXY") == "1"
-    cp = ({"state": "none", "ref": None, "head": None, "carried_from": None, "reds": {}, "notes": [], "selftest_status": ""}
-          if (cp_ignored or sha != live or merge_state == "DIRTY")
-          else _probe_ciproxy(t.run, f"origin/{t.base}", pr, live))
-    # P-R12-CIPROXY-SELFTEST-CANCELLED (fail-closed across 2a-2e):
-    # - 2e: exact-head signed ciproxy PASS only (never carried_from)
-    # - 2a: selftest_status must not be fail/skipped ("pass" or "" with Gate-Status/Status PASS)
-    # - 2b: allowlist completed non-gate conclusions strictly to success/skipped/neutral/cancelled
-    # - 2c: only ciproxy-covered contexts (tests/*, SELFTESTS, gate) may move to pending;
-    #       governance gates (pr-contract, budget-raise-gate, arch-score, CodeQL, hassfest, validate)
-    #       stay in required_reds/unit_reds blocking merge=ready even on ciproxy_lane=True
-    # - 2d: waived cancelled SELFTESTS sets intro=None so it remains in pending_t/unit_pending_t
-    #       when ciproxy_lane=False (never silently dropped to ready with pending=()).
-    exact_cp_pass = (
-        cp.get("state") == "pass"
-        and cp.get("carried_from") is None
-        and cp.get("head") == live
-    )
-    exact_cp_selftest_pass = exact_cp_pass and cp.get("selftest_status", "") in ("pass", "")
-    waivable_concl = ("success", "skipped", "neutral", "cancelled")
-    non_gate_ok = all(
-        n == GATE or c.get("status") != "completed" or (c.get("conclusion") or "") in waivable_concl
-        for n, c in last.items()
-    )
-    ciproxy_covered = lambda n: n == GATE or n == SELFTESTS or n.startswith("tests / ")
-    extra_notes: list[str] = []
-    try:
-        intro, _how = t.introduced(sha, runs)
-    except Stop as exc:
-        msg = str(exc)
-        if (
-            msg.startswith("selftests:")
-            and "concluded cancelled, which reads no step" in msg
-            and exact_cp_selftest_pass
-            and non_gate_ok
-        ):
-            intro = None
-            extra_notes.append("selftests-waived-by-ciproxy")
-        else:
-            raise
+    intro, _how = t.introduced(sha, runs)
     why = approval_owed(t, pr, sha, runs, req) if (state == "red" or RAISE_GATE in unit_red) else None
     main_at = (main or t.main_reading)() if (reds or intro) else None
     if why:
@@ -1142,20 +893,6 @@ def _build_readiness_facts(t: "Train", sha: str, pr: int, runs, req, row, main, 
     else:
         required_reds = {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in red}
         unit_reds = {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in unit_red}
-    waived_req: list[str] = []
-    waived_unit: list[str] = []
-    all_red_keys = set(required_reds) | set(unit_reds)
-    if exact_cp_pass and non_gate_ok and all(ciproxy_covered(n) for n in all_red_keys):
-        for n in list(required_reds):
-            if n == GATE or concl.get(n) == "cancelled":
-                required_reds.pop(n, None)
-                waived_req.append(n)
-        for n in list(unit_reds):
-            if n == GATE or concl.get(n) == "cancelled":
-                unit_reds.pop(n, None)
-                waived_unit.append(n)
-        if waived_req or waived_unit:
-            extra_notes.append("cancelled-only-waived-by-ciproxy")
     if intro:
         required_reds[SELFTESTS] = hr.INTRODUCED
         unit_reds[SELFTESTS] = hr.INTRODUCED
@@ -1166,19 +903,14 @@ def _build_readiness_facts(t: "Train", sha: str, pr: int, runs, req, row, main, 
     judged_req = set(judged(req))
     other = {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in reds
              if n not in judged_req and n not in all_check_reds}
-    red_sources = {n: "github" for n in (all_check_reds | set(other))}
-    pending_t = tuple(pending) + ((SELFTESTS,) if intro is None else ()) + tuple(waived_req)
-    unit_pending_t = tuple(unit_pend) + ((SELFTESTS,) if intro is None else ()) + tuple(waived_unit)
+    pending_t = tuple(pending) + ((SELFTESTS,) if intro is None else ())
+    unit_pending_t = tuple(unit_pend) + ((SELFTESTS,) if intro is None else ())
     facts = hr.Facts(
         asked=sha, live=live, merge_state=merge_state,
         required_reds=required_reds, other_reds=other, named=frozenset(named),
         pending=pending_t, approval=why,
         claimnotes_only_dirty=claimnotes_only,
         unit_reds=unit_reds, unit_pending=unit_pending_t,
-        ciproxy_state=cp["state"], ciproxy_ref=cp["ref"], ciproxy_head=cp["head"],
-        ciproxy_carried_from=cp["carried_from"], ciproxy_reds=cp["reds"],
-        ciproxy_lane=ciproxy_lane, ciproxy_ignored=cp_ignored,
-        red_sources=red_sources, notes=tuple(cp["notes"]) + tuple(extra_notes),
     )
     return facts, state, pending, red
 
@@ -1191,7 +923,7 @@ def stage_answer(facts, stage: str):
 
 
 def classify_cmd(t: "Train", sha: str, pr, on_main: bool, stage: "str | None" = None,
-                 ciproxy_lane: bool = False, as_json: bool = False) -> "tuple[int, str]":
+                 as_json: bool = False) -> "tuple[int, str]":
     """The `classify` subcommand's one read at <sha>, as (exit code, line or JSON):
     GREEN 0, RED 1, WAIT 3, APPROVAL-OWED 4. A Stop is the caller's REFUSE.
     With <stage> (and <pr>) the word is `Train.readiness`'s answer for that
@@ -1200,7 +932,7 @@ def classify_cmd(t: "Train", sha: str, pr, on_main: bool, stage: "str | None" = 
         if pr is None or on_main:
             raise Stop("classify", "--stage judges a pull request's head: it takes --pr and not --main")
         import head_ready as hr
-        facts, _state, pending, red = t.readiness_facts(sha, pr, ciproxy_lane=ciproxy_lane)
+        facts, _state, pending, red = t.readiness_facts(sha, pr)
         ans = hr.decide(facts, stage)
         word, rc = ("APPROVAL-OWED", 4) if ans.cause == "approval" else STAGE_WORDS[ans.answer]
         if as_json:
@@ -3438,6 +3170,18 @@ class Train:
                 or (Busy(["sweep"]) if sweep_settling(runs, self.wall()) else None))
         return classify(last, required, busy) if busy else state
 
+    def gate_at(self, h: str) -> "tuple[str, str]":
+        """GATE alone at <h>, read by `classify_at`, for the caller about to merge
+        (`land`, and `gate-at` for merge_pr.sh): (state, the line to print). Only
+        'green' merges; absent, pending, deferred and unreadable are 'wait'. It asks
+        for GATE by name, whatever the ruleset requires while the merge is made."""
+        runs = self._check_runs(h)
+        state = self.classify_at(h, runs, [GATE])[0]
+        last = latest_runs(runs or ()).get(GATE)
+        seen = ("unreadable" if runs is None else "absent" if last is None
+                else last.get("status" if run_state(last) == "pending" else "conclusion"))
+        return state, f"gate at {h[:8]}: {state} ({seen})"
+
     def main_reading(self, mruns=None) -> "dict[str, str] | None":
         """main's tip's latest completed run per context, as head_ready.class_red
         reads it ({name: "green" | "red" | "cancelled"}), over <mruns> when a
@@ -3455,19 +3199,16 @@ class Train:
         code, body = self.run(["gh", "pr", "view", str(pr), "--repo", self.repo, "--json", "body", "--jq", ".body"])
         return None if code else body
 
-    def readiness_facts(self, sha: str, pr: int, runs=None, req=None, row=None, main=None, body=None,
-                        ciproxy_lane: bool = False):
+    def readiness_facts(self, sha: str, pr: int, runs=None, req=None, row=None, main=None, body=None):
         """THE gathering of head_ready's facts at <sha>, the head of <pr>
         (R11-INSTR-head-readiness, R12-DESIGN-REVIEW-READINESS): takes NO `stage`
         so callers memoize across stages."""
-        return _build_readiness_facts(self, sha, pr, runs, req, row, main, body, ciproxy_lane)
+        return _build_readiness_facts(self, sha, pr, runs, req, row, main, body)
 
-    def readiness(self, sha: str, pr: int, stage: str, runs=None, req=None, row=None, main=None, body=None,
-                  ciproxy_lane: bool = False):
+    def readiness(self, sha: str, pr: int, stage: str, runs=None, req=None, row=None, main=None, body=None):
         """`readiness_facts` at <sha> answered for <stage>: (head_ready.Answer,
         legacy classify state, pending, red)."""
-        facts, state, pending, red = self.readiness_facts(sha, pr, runs, req, row, main, body,
-                                                          ciproxy_lane=ciproxy_lane)
+        facts, state, pending, red = self.readiness_facts(sha, pr, runs, req, row, main, body)
         return stage_answer(facts, stage), state, pending, red
 
     def wait_ci(self, h: str, only: "list[str] | None" = None,
@@ -4559,8 +4300,10 @@ class Train:
                 self.sleep(30)
             self.stamp_hold_wait()
             guard()
+            gate, seen = self.gate_at(h)  # mut:landgate
+            # Not green is GitHub's own policy refusal, taken before the call: the same wait or park below.
             code, whole = self.run(["gh", "pr", "merge", str(pr), "--repo", self.repo, "--merge",
-                                    "--match-head-commit", h])
+                                    "--match-head-commit", h]) if gate == "green" else (1, f"not asked, {seen}")
             said = " ".join(whole.split())[-240:] or "(no output)"
             st = self.out("gh", "pr", "view", str(pr), "--repo", self.repo, "--json", "state,mergeCommit",
                           "--jq", '"\\(.state) \\(.mergeCommit.oid)"')
@@ -4583,11 +4326,13 @@ class Train:
                 undrafted = True
                 undraft(self, pr, h, item)
                 continue
-            policy = bool(BRANCH_POLICY_SAID.search(said))
+            policy = gate != "green" or bool(BRANCH_POLICY_SAID.search(said))
             if not policy:
                 sweep(k)
             if policy:
                 why, wait, approval = self.policy_refusal(pr, h)
+                if gate != "green":  # an approval answers no gate
+                    why, wait, approval = f"{seen}; {why}", wait or gate == "wait", False
                 self.log(f"#{pr} base-branch policy refusal, whole: {' '.join(whole.split()) or '(no output)'}; "
                          f"read: {why}")
                 if wait:
@@ -5367,24 +5112,17 @@ class Train:
         # R9-ADMIT-REQ: admission waits the ruleset's required contexts only,
         # as settle/proof already does -- a non-required lane (e.g. the 180-min
         # composed-proof) must never hold a batch whose required set is green.
-        # Abort immediately on an initial verified ciproxy FAIL before burning wait_ci polls.
-        if os.environ.get("HPO_IGNORE_CIPROXY") != "1":
-            cp0 = _probe_ciproxy(self.run, f"origin/{self.base}", pr, h)
-            if cp0["state"] == "fail":
-                cp_names = sorted(cp0["reds"]) or ["ciproxy"]
-                raise HeadRed(f"#{pr} red via ciproxy at its head: " + ", ".join(cp_names), h, cp_names)
         red = [n for n in self.wait_ci(h, only=head_req) if n not in self.ignore]
         if red:
             raise HeadRed(f"#{pr} red at its head: " + ", ".join(red), h, red)
         if self.real:
-            ans, _st, _pend, _red = self.readiness(h, pr, "train", req=head_req, ciproxy_lane=False)
+            ans, _st, _pend, _red = self.readiness(h, pr, "train", req=head_req)
             if ans.answer == "not-ready":
                 if ans.cause in ("moved", "conflict"):
                     raise Stop("readiness", f"#{pr} {ans.cause}: {ans.suffix()}")
-                blocking = [n for n, d in sorted(ans.reds_detail.items())
-                            if d.get("source") in ("ciproxy", "both") or n not in self.ignore]
+                blocking = [n for n in sorted(ans.reds) if n not in self.ignore]
                 if blocking:
-                    desc = ", ".join(f"{n}({ans.reds_detail[n]['source']})" for n in blocking)
+                    desc = ", ".join(blocking)
                     raise HeadRed(f"#{pr} not ready ({ans.cause}): {desc}", h, blocking)
             o = self.run(["bash", tool("app_approve"), "--carry", v, h])[1]
             if "CARRY: yes" not in o:
@@ -6219,7 +5957,7 @@ class Train:
             why = self.add_verdict(pr, v, item) if self.real else None
             if why:
                 return f"verdict: {why}"
-            ans, _st, _pend, _red = self.readiness(h, pr, "train", ciproxy_lane=False)
+            ans, _st, _pend, _red = self.readiness(h, pr, "train")
             if ans.answer == "not-ready":
                 return f"readiness: {ans.cause}: {ans.suffix()}"
             self.run(["git", "fetch", "-q", "origin", "main", h, *([v] if v != h else [])])
@@ -6554,6 +6292,12 @@ def sweep(t: Train, train_argv: "list[str]", add=train_add, ledger_log: "str | N
 _DETACHED: list = []  # the self-test's record of each detached start: (argv, log)
 
 
+def _with_gate(runs) -> list:
+    """The self-tests' check runs at a head: <runs>, plus a green GATE when none is among them."""
+    return list(runs) if any(c["name"] == GATE for c in runs) else [
+        *runs, {"name": GATE, "status": "completed", "conclusion": "success", "started_at": "1"}]
+
+
 def _self_test() -> int:
     global detach
     detach = lambda argv, log: _DETACHED.append((list(argv), str(log))) and ""  # noqa: E731
@@ -6693,8 +6437,12 @@ def _self_test() -> int:
                 if world.get("frames"):  # a scene: the Nth read sees frame N (the last one holds)
                     world.update(world["frames"][min(reads, len(world["frames"])) - 1])
                 runs = world.get("runs", [])
+                if not world.get("no_gate"):
+                    runs = _with_gate(runs)
                 if reads <= world.get("pending_reads", 0):
                     runs = [dict(c, status="in_progress") for c in runs]
+                if "runs_out" in world:
+                    return world["runs_out"]
                 return 0, "\n".join(json.dumps(c) for c in runs)
             if argv[:2] == ["gh", "api"] and "event=pull_request" in a:  # bot_tip's runs read, post-jq
                 return world.get("bot_runs", (0, ""))
@@ -7998,6 +7746,35 @@ def _self_test() -> int:
     got, calls, _ = seat(w, land, base="batch/x")
     check("null control: a head of ours on a batch/ base is never put to the outside contract and is merged",
           not isinstance(got, Stop) and w["gate"].asked == [] and merged(calls))
+    # The merge call reads GATE itself (R13-GATE step 1a): the ruleset of this world requires
+    # `fast` alone, as one whose rule on GATE is off would, and every other fact is green.
+    def gate_run(sid: int, status: str = "completed", conclusion: "str | None" = "success", started: str = "1") -> dict:
+        return {"name": GATE, "id": sid, "status": status, "conclusion": conclusion, "started_at": started,
+                "check_suite": {"id": sid}}
+    for name, w in (("absent", {"no_gate": True}),
+                    ("red", {"runs": [*green, gate_run(1, conclusion="failure")]}),
+                    ("cancelled", {"runs": [*green, gate_run(1, conclusion="cancelled")]}),
+                    ("skipped", {"runs": [*green, gate_run(1, conclusion="skipped")]}),
+                    ("pending", {"runs": [*green, gate_run(1, "in_progress", None)]}),
+                    ("green in an older run and pending in the newest",
+                     {"runs": [*green, gate_run(1), gate_run(2, "in_progress", None, "2")]}),
+                    ("unreadable", {"runs_out": (1, "gh: HTTP 502")})):
+        got, calls, _ = seat({"pull": OURS, "runs": green, "merge": ["OPEN None"] * 40, **w}, land)
+        check(f"land: `gate` {name} at the head is no merge call, though every other fact is green",
+              isinstance(got, Stop) and got.step == "merge" and "gate at " in got.why and not merged(calls))
+    got, calls, _ = seat({"pull": OURS, "runs": [*green, gate_run(1)]}, land)
+    check("land null control: `gate` green at the head merges, pinned to it",
+          not isinstance(got, Stop) and merged(calls)
+          and [c[-1] for c in calls if c[:3] == ["gh", "pr", "merge"]] == [H0])
+    # GitHub names only a review missing: `gate` alone still decides wait, and no approval is posted for it.
+    w = {"pull": OURS, "runs": [*green, gate_run(1)], "pending_reads": 3, "merge": ["OPEN None"] * 2,
+         "policy_state": (0, json.dumps({"mergeStateStatus": "BLOCKED", "reviewDecision": "REVIEW_REQUIRED",
+                                         "statusCheckRollup": [{"name": "fast", "conclusion": "SUCCESS"}]}))}
+    got, calls, lines = seat(w, land)
+    check("land: a pending `gate` is waited for, spending no attempt, and the merge is called once it is green",
+          not isinstance(got, Stop) and sum(c[:3] == ["gh", "pr", "merge"] for c in calls) == 1
+          and sum("merge attempt 1/" in ln and "gate at aaaaaaaa: wait (in_progress)" in ln for ln in lines) == 2
+          and not any("merge attempt 2/" in ln for ln in lines))
     # THE REAL tools/pr/outside.py (decision 0017, part 1): its own `pull_facts` and `check`, over this
     # tree's policy_lint.mjs, tests/closure.py and mandate gate; only its edges are answered here (the API,
     # git, and `git show` at the ref). A renamed entry point or a changed answer fails HERE, not on the train.
@@ -10283,6 +10060,7 @@ def _rollup_draft_self_test(check) -> None:
             return ""
         t = Train("o/r", Path("."), None, "", (), 1, run=run, sleep=lambda s: None, log=lambda m: None, base="batch/x")
         t.out, t.head, t.review_settle, t.unstale = out, (lambda pr: H), (lambda pr, h: None), (lambda h: None)
+        t.gate_at = lambda h: ("green", "")
         return t, calls
     def land(item, **kw):
         t, calls = world(item, **kw)
@@ -10444,6 +10222,7 @@ def _pending_wait_self_test(check) -> None:
         t = Train("o/r", Path("."), None, "", (), 1, run=run, sleep=sleep, log=lines.append,
                   polls=polls, merge_tries=2, base="batch/x")
         t.out, t.head, t.unstale = out, (lambda pr: H), (lambda h: None)
+        t.gate_at = lambda h: ("green", "")
         t.review_settle = lambda pr, h: steps.append("settle")
         t.policy_refusal = lambda pr, h: (("required context(s) not yet green at bbbbbbbb: gate (x)", True, False)
                                           if wait else ("required context(s) red at bbbbbbbb: gate (x)", False, False))
@@ -11774,9 +11553,9 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
           "(GREEN rc 0), refused at train (RED rc 1); unnamed stays RED rc 1; refusing table refuses (null)",
           named == [0, 1] and named_train == 1 and refused_named == 1)
     # R12-DESIGN-REVIEW-READINESS: JSON output, claimnotes_only_dirty reads origin/main:.gitattributes (dr-12),
-    # RAISE_GATE preserves SELFTESTS (revise point 4), ciproxy signature & ancestor stop-on-FAIL (revise point 2).
+    # RAISE_GATE preserves SELFTESTS (revise point 4).
     rc_j, out_j, _ = stage_cli([cr("fast"), cr("pr-contract")], [], "review")
-    def stage_cli_json(head_runs, main_runs, stage, ms="CLEAN", live="a" * 40, steps=None, body="", lane=False):
+    def stage_cli_json(head_runs, main_runs, stage, ms="CLEAN", live="a" * 40, steps=None, body=""):
         saved, buf = Train._run, io.StringIO()
         def fr(argv, cwd=ROOT, stdin=None):
             a = " ".join(argv)
@@ -11795,14 +11574,14 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
         Train._run = staticmethod(fr)
         try:
             with contextlib.redirect_stdout(buf):
-                args = ["classify", "a" * 40, "--pr", "7", "--stage", stage, "--json"] + (["--ciproxy-lane"] if lane else [])
+                args = ["classify", "a" * 40, "--pr", "7", "--stage", stage, "--json"]
                 rc = main(args)
         finally:
             Train._run = saved
         return rc, json.loads(buf.getvalue())
     rc_js, js = stage_cli_json([cr("fast"), cr("pr-contract")], [], "review")
-    check("R12 classify --json emits schema-1 verdict with ci_source=github",
-          rc_js == 0 and js["schema"] == 1 and js["ci_source"] == "github" and js["exit_code"] == 0 and js["gating_set"] == "units")
+    check("R12 classify --json emits schema-1 verdict",
+          rc_js == 0 and js["schema"] == 1 and js["exit_code"] == 0 and js["gating_set"] == "units")
     # tests / mutation held at train/merge, waived at review/verdict (#3869)
     mut_red = [cr("fast"), cr("pr-contract"), cr(MUTATION_CONTEXT, conclusion="failure")]
     def mut_cli(stage):
@@ -11831,15 +11610,10 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
     check("R12 #3869: tests / mutation red is ready at review (units) and refused at train (ruleset)",
           r_rev == 0 and j_rev["gating_set"] == "units" and r_trn == 1 and j_trn["gating_set"] == "ruleset"
           and MUTATION_CONTEXT in j_trn["reds"])
-    # Real git fixture for dr-12 origin/main:.gitattributes, ciproxy signature, and ancestor stop-on-FAIL
+    # Real git fixture for dr-12 origin/main:.gitattributes
     with tempfile.TemporaryDirectory(prefix="mt_r12.") as rtd:
         rp = Path(rtd)
-        orig, work, idir = rp / "origin.git", rp / "work", rp / "id"
-        idir.mkdir()
-        key = idir / "identity-ciproxy.pem"
-        subprocess.run(["openssl", "genrsa", "-out", str(key), "2048"], check=True, capture_output=True)
-        other_key = rp / "other.pem"
-        subprocess.run(["openssl", "genrsa", "-out", str(other_key), "2048"], check=True, capture_output=True)
+        orig, work = rp / "origin.git", rp / "work"
         sys.path.insert(0, str(ROOT / "tests"))
         from throwaway_git import throwaway_git_init
         throwaway_git_init(str(orig), "-q", "--bare")
@@ -11855,7 +11629,6 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
         (work / ".gitattributes").write_text("claims.txt merge=claimnotes\n")
         (work / "claims.txt").write_text("base\n")
         (work / "code.txt").write_text("base\n")
-        (work / "VERSION").write_text("1.0.0\n")
         gw("add", ".")
         gw("commit", "-qm", "base")
         gw("push", "-q", "origin", "HEAD:refs/heads/main")
@@ -11875,7 +11648,6 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
         (work / "code.txt").write_text("main\n")
         gw("add", "claims.txt", "code.txt"); gw("commit", "-qm", "main conflict")
         gw("push", "-q", "origin", "HEAD:refs/heads/main")
-        main_sha = gw("rev-parse", "HEAD")
         gw("fetch", "-q", "origin")
         # Poison working-tree .gitattributes to test dr-12 ignores it
         (work / ".gitattributes").write_text("claims.txt merge=claimnotes\ncode.txt merge=claimnotes\n")
@@ -11888,256 +11660,8 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
         gw("add", ".gitattributes"); gw("commit", "-qm", "override -merge")
         gw("push", "-qf", "origin", "HEAD:refs/heads/main")
         gw("fetch", "-q", "origin")
-        override_ok = _claimnotes_only_dirty(w_run, "origin/main", pr_cn) is False
-        (work / ".gitattributes").write_text("claims.txt merge=claimnotes\n")
-        gw("add", ".gitattributes"); gw("commit", "-qm", "restore claimnotes")
-        gw("push", "-qf", "origin", "HEAD:refs/heads/main")
-        gw("fetch", "-q", "origin")
-        main_sha = gw("rev-parse", "HEAD")
-        check("R2 claimnotes_only_dirty honors trailing -merge override", override_ok)
-        # ciproxy signature helper & ancestor lookup A(PASS, d=2) -> B(FAIL, d=1) -> C(ci: drop inherited claims, live)
-        def mk_rcpt(pr_n, head_sha, gate_status, sign_key=None, failed=""):
-            gw("checkout", "-q", "--orphan", f"tmp-rcpt-{head_sha[:8]}-{gate_status}")
-            gw("rm", "-rfq", ".")
-            txt = f"PR: #{pr_n}\nHead: {head_sha}\nMain: {main_sha}\nGate-Status: {gate_status}\nGate-Checks: tests / fast\n"
-            if failed:
-                txt += f"Failed-Checks: {failed}\n"
-            (work / "CI-RECEIPT.md").write_text(txt)
-            gw("add", "CI-RECEIPT.md")
-            tree = gw("write-tree")
-            msg = f"ciproxy receipt {pr_n} {head_sha[:8]}\n"
-            if sign_key is not None:
-                p_sig = subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(sign_key)],
-                                       input=f"hpo-bus ciproxy {pr_n} {tree}\n".encode(), check=True, capture_output=True)
-                msg += f"\nbus-signature: {base64.b64encode(p_sig.stdout).decode('ascii')}\n"
-            csha = gw("commit-tree", tree, "-m", msg)
-            gw("push", "-qf", "origin", f"{csha}:refs/heads/probe/ci-{pr_n}-{head_sha[:8]}")
-            gw("checkout", "-q", "main")
-            return csha
-        # Build A -> B -> C on PR #50
-        gw("checkout", "-q", "-b", "pr/50", main_sha)
-        (work / "tests" / "golden").mkdir(parents=True, exist_ok=True)
-        (work / "tests" / "golden" / "claimed_drift.txt").write_text("x\ny\n")
-        gw("add", "."); gw("commit", "-qm", "fix: A")
-        sha_a = gw("rev-parse", "HEAD")
-        (work / "tests" / "golden" / "claimed_drift.txt").write_text("x\n")
-        gw("add", ".")
-        bot_env = {**genv, "GIT_AUTHOR_NAME": "github-actions[bot]", "GIT_AUTHOR_EMAIL": "41898282+github-actions[bot]@users.noreply.github.com",
-                   "GIT_COMMITTER_NAME": "github-actions[bot]", "GIT_COMMITTER_EMAIL": "41898282+github-actions[bot]@users.noreply.github.com"}
-        subprocess.run(["git", "-C", str(work), "commit", "-qm", "ci: drop inherited claims"], env=bot_env, check=True)
-        sha_b = gw("rev-parse", "HEAD")
-        (work / "tests" / "golden" / "claimed_drift.txt").write_text("")
-        gw("add", ".")
-        subprocess.run(["git", "-C", str(work), "commit", "-qm", "ci: drop inherited claims"], env=bot_env, check=True)
-        sha_c = gw("rev-parse", "HEAD")
-        gw("push", "-qf", "origin", f"{sha_c}:refs/heads/pr50")
-        gw("checkout", "-q", "main")
-        saved_id = os.environ.get("HPO_IDENTITY_DIR")
-        os.environ["HPO_IDENTITY_DIR"] = str(idir)
-        try:
-            mk_rcpt(50, sha_a, "PASS", sign_key=key)
-            mk_rcpt(50, sha_b, "FAIL", sign_key=key, failed="tests / fast")
-            stop_res = _probe_ciproxy(w_run, "origin/main", 50, sha_c)
-            # Test exact FAIL never falls back to A's PASS, and unsigned/wrong-key/missing-key fail closed
-            mk_rcpt(50, sha_c, "PASS", sign_key=other_key)
-            bad_sig = _probe_ciproxy(w_run, "origin/main", 50, sha_c)
-            os.environ["HPO_IDENTITY_DIR"] = str(rp / "empty-id")
-            (rp / "empty-id").mkdir()
-            no_key = _probe_ciproxy(w_run, "origin/main", 50, sha_c)
-            os.environ["HPO_IDENTITY_DIR"] = str(idir)
-            mk_rcpt(50, sha_c, "PASS", sign_key=key)
-            good_exact = _probe_ciproxy(w_run, "origin/main", 50, sha_c)
-            # R2: touched is None, missing Main SHA, non-origin Golden-Ref with claims, duplicate bus-signature
-            c_tip = gw("ls-remote", "origin", f"refs/heads/probe/ci-50-{sha_c[:8]}").split()[0]
-            touched_none_res, _ = _eval_ciproxy_commit(w_run, "origin/main", 50, sha_c, c_tip, sha_c, None)
-            gw("checkout", "-q", "--orphan", "tmp-gref-off"); gw("rm", "-rfq", ".")
-            (work / "VERSION").write_text("9.9.9\n"); gw("add", "VERSION"); gw("commit", "-qm", "off")
-            off_gref = gw("rev-parse", "HEAD"); gw("checkout", "-q", "main")
-            gw("checkout", "-q", "--orphan", "tmp-rcpt-gref"); gw("rm", "-rfq", ".")
-            (work / "CI-RECEIPT.md").write_text(
-                f"PR: #50\nHead: {sha_c}\nMain: {main_sha}\nGolden-Ref: {off_gref}\n"
-                "Gate-Status: PASS\nGate-Checks: tests / fast\n"
-            )
-            gw("add", "CI-RECEIPT.md"); gtree = gw("write-tree")
-            ps_g = subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(key)],
-                                  input=f"hpo-bus ciproxy 50 {gtree}\n".encode(), check=True, capture_output=True)
-            b64_g = base64.b64encode(ps_g.stdout).decode("ascii")
-            c_gref = gw("commit-tree", gtree, "-m", f"g\n\nbus-signature: {b64_g}\n")
-            c_dup = gw("commit-tree", gtree, "-m", f"d\n\nbus-signature: {b64_g}\nbus-signature: bogus\n")
-            gw("checkout", "-q", "main")
-            gref_res, _ = _eval_ciproxy_commit(w_run, "origin/main", 50, sha_c, c_gref, sha_c, ["tests/golden/claimed_drift.txt"])
-            dup_res, _ = _eval_ciproxy_commit(w_run, "origin/main", 50, sha_c, c_dup, sha_c, [])
-            gw("checkout", "-q", "--orphan", "tmp-rcpt-missmain"); gw("rm", "-rfq", ".")
-            (work / "CI-RECEIPT.md").write_text(
-                f"PR: #50\nHead: {sha_c}\nMain: {'0' * 40}\nGate-Status: PASS\nGate-Checks: tests / fast\n"
-            )
-            gw("add", "CI-RECEIPT.md"); mtree = gw("write-tree")
-            ps_m = subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(key)],
-                                  input=f"hpo-bus ciproxy 50 {mtree}\n".encode(), check=True, capture_output=True)
-            c_missm = gw("commit-tree", mtree, "-m", f"m\n\nbus-signature: {base64.b64encode(ps_m.stdout).decode('ascii')}\n")
-            gw("checkout", "-q", "main")
-            missm_res, _ = _eval_ciproxy_commit(w_run, "origin/main", 50, sha_c, c_missm, sha_c, [])
-            check("R2 ciproxy fail-closed: touched=None, non-origin Golden-Ref with claims, missing Main SHA, duplicate bus-signature",
-                  touched_none_res.state == "invalid"
-                  and gref_res.state == "invalid"
-                  and dup_res.state == "invalid"
-                  and missm_res.state == "invalid")
-            fork_res = _probe_ciproxy(w_run, "origin/main", 50, sha_b)  # sha_b not an origin branch tip
-            # Equal-distance tie-break: FAIL must beat PASS even when PASS sha < FAIL sha lexically
-            gw("checkout", "-q", "-b", "tie-a", main_sha)
-            (work / "ta").write_text("1\n"); gw("add", "ta"); gw("commit", "-qm", "ta")
-            tp1 = gw("rev-parse", "HEAD")
-            gw("checkout", "-q", "-b", "tie-b", main_sha)
-            (work / "tb").write_text("1\n"); gw("add", "tb"); gw("commit", "-qm", "tb")
-            tp2 = gw("rev-parse", "HEAD")
-            pass_sha, fail_sha = (tp1, tp2) if tp1 < tp2 else (tp2, tp1)
-            gw("checkout", "-q", "-b", "tie-m", pass_sha)
-            gw("merge", "-q", "--no-ff", "-m", "merge tie", fail_sha)
-            tie_live = gw("rev-parse", "HEAD")
-            gw("push", "-qf", "origin", f"{tie_live}:refs/heads/pr51")
-            gw("checkout", "-q", "main")
-            mk_rcpt(51, pass_sha, "PASS", sign_key=key)
-            mk_rcpt(51, fail_sha, "FAIL", sign_key=key, failed="tests / fast")
-            # At tie_live, both parents are distance 2 -> tie-break picks FAIL first, stops with "none" (never resurrects PASS)
-            tie_res = _probe_ciproxy(w_run, "origin/main", 51, tie_live)
-            # HPO_IGNORE_CIPROXY=1 ignores both PASS and FAIL in _build_readiness_facts
-            os.environ["HPO_IGNORE_CIPROXY"] = "1"
-            try:
-                t_ign = Train("o/r", Path("."), None, "", (), 1, run=w_run)
-                f_ign, *_ = t_ign.readiness_facts(sha_c, 50, runs=[cr("fast")], req=["fast"],
-                                                  row={"headRefOid": sha_c, "mergeStateStatus": "CLEAN"},
-                                                  main=lambda: {"fast": "green"}, body=lambda n: "")
-            finally:
-                os.environ.pop("HPO_IGNORE_CIPROXY", None)
-            # admit aborts early on verified ciproxy FAIL without burning wait_ci polls
-            mk_rcpt(50, sha_c, "FAIL", sign_key=key, failed="tests / fast")
-            t_adm = Train("o/r", Path("."), None, "", (), 1, run=w_run)
-            wait_called = [False]
-            t_adm.head = lambda pr: sha_c
-            t_adm.out = lambda *a, **k: "main"
-            t_adm.bot_tip = lambda h: False
-            t_adm.fetch_head = lambda pr, h: None
-            t_adm.git = lambda *a: "a.py" if "diff" in a else main_sha
-            t_adm.structure_measured = lambda *a: frozenset()
-            t_adm.wait_ci = lambda *a, **k: wait_called.__setitem__(0, True) or []
-            adm_aborted = False
-            try:
-                t_adm.admit({"pr": 50, "verdict": sha_c}, main_sha, [], type("MF", (), {"file_class": staticmethod(lambda *a: None)})(), ["fast"])
-            except HeadRed:
-                adm_aborted = not wait_called[0]
-            check("R12 ciproxy: closer non-carried ancestor FAIL stops lookup (never resurrects older PASS); "
-                  "equal-distance FAIL beats PASS; wrong key & missing identity-ciproxy.pem fail closed; "
-                  "fork head refused; signed exact PASS accepted; HPO_IGNORE_CIPROXY=1 skips; admit aborts early",
-                  stop_res["state"] == "none"
-                  and tie_res["state"] == "none"
-                  and bad_sig["state"] == "invalid"
-                  and no_key["state"] == "invalid"
-                  and good_exact["state"] == "pass"
-                  and fork_res["state"] == "none"
-                  and f_ign.ciproxy_ignored is True and f_ign.ciproxy_state == "none"
-                  and adm_aborted)
-            # P-R12-CIPROXY-SELFTEST-CANCELLED: positive exact-head PASS + all 6 adversarial fail-closed probes (2a-2e).
-            mk_rcpt(50, sha_c, "PASS", sign_key=key)
-            t_cp = Train("o/r", Path("."), None, "", (), 1, run=w_run)
-            t_cp.base = "main"
-            t_cp.required = lambda pr_head=True: [GATE, "tests / fast"]
-            t_cp.main_reading = lambda: {"tests / fast": "green", GATE: "green"}
-            t_cp.pr_body = lambda pr_n: ""
-            row_c = {"headRefOid": sha_c, "mergeStateStatus": "CLEAN"}
-            main_g = lambda: {"tests / fast": "green", GATE: "green", "pr-contract / pr-contract": "green",
-                              RAISE_GATE: "green"}
-            runs_cancelled = [
-                cr(GATE, conclusion="failure", cid=11),
-                cr("tests / fast", conclusion="cancelled", cid=12),
-                cr(SELFTESTS, conclusion="cancelled", cid=13),
-            ]
-            # Positive: exact-head ciproxy PASS + cancelled tests/* & SELFTESTS -> ready on ciproxy_lane=True
-            f_pos, _, _, _ = _build_readiness_facts(t_cp, sha_c, 50, runs_cancelled, [GATE, "tests / fast"], row_c,
-                                                    main_g, lambda _: "", True)
-            ans_rev = stage_answer(f_pos, "review")
-            ans_mrg = stage_answer(f_pos, "merge")
-            check("P-R12-CIPROXY-SELFTEST-CANCELLED positive: exact signed ciproxy PASS waives cancelled selftests & tests/* reds",
-                  "selftests-waived-by-ciproxy" in f_pos.notes
-                  and "cancelled-only-waived-by-ciproxy" in f_pos.notes
-                  and SELFTESTS in f_pos.pending and not f_pos.required_reds and not f_pos.unit_reds
-                  and ans_rev.answer == "ready" and ans_mrg.answer == "ready")
-            # 2d (A4/A9): ciproxy_lane=False keeps cancelled SELFTESTS in pending even when gate+fast are green
-            runs_a4 = [cr(GATE, conclusion="success", cid=14), cr("tests / fast", conclusion="success", cid=15),
-                       cr(SELFTESTS, conclusion="cancelled", cid=16)]
-            f_a4, _, _, _ = _build_readiness_facts(t_cp, sha_c, 50, runs_a4, [GATE, "tests / fast"], row_c,
-                                                   main_g, lambda _: "", False)
-            ans_a4_mrg = stage_answer(f_a4, "merge")
-            check("P-R12-CIPROXY-SELFTEST-CANCELLED 2d (A4): ciproxy_lane=False keeps cancelled SELFTESTS pending (never merge=ready)",
-                  SELFTESTS in f_a4.pending and ans_a4_mrg.answer == "pending" and SELFTESTS in ans_a4_mrg.waits)
-            # 2c (A2 & A3): cancelled pr-contract / budget-raise-gate MUST NOT be waived to merge=ready even on ciproxy_lane=True
-            runs_a2 = [cr(GATE, conclusion="failure", cid=17), cr("tests / fast", conclusion="cancelled", cid=18),
-                       cr("pr-contract / pr-contract", conclusion="cancelled", cid=19),
-                       cr(SELFTESTS, conclusion="cancelled", cid=20)]
-            f_a2, _, _, _ = _build_readiness_facts(t_cp, sha_c, 50, runs_a2,
-                                                   [GATE, "tests / fast", "pr-contract / pr-contract"], row_c,
-                                                   main_g, lambda _: "", True)
-            runs_a3 = [cr(GATE, conclusion="failure", cid=31), cr("tests / fast", conclusion="cancelled", cid=32),
-                       cr(RAISE_GATE, conclusion="cancelled", cid=33),
-                       cr(SELFTESTS, conclusion="cancelled", cid=34)]
-            f_a3, _, _, _ = _build_readiness_facts(t_cp, sha_c, 50, runs_a3,
-                                                   [GATE, "tests / fast", RAISE_GATE], row_c,
-                                                   main_g, lambda _: "", True)
-            check("P-R12-CIPROXY-SELFTEST-CANCELLED 2c (A2/A3): cancelled pr-contract & budget-raise-gate block merge even on ciproxy_lane=True",
-                  "pr-contract / pr-contract" in f_a2.required_reds and stage_answer(f_a2, "merge").answer == "not-ready"
-                  and RAISE_GATE in f_a3.required_reds and stage_answer(f_a3, "merge").answer == "not-ready")
-            # 2b (A1 startup_failure, A6 action_required, plus real failure & timed_out) MUST refuse waiver
-            def _stopped_selftests(pr_num, rlist):
-                try:
-                    _build_readiness_facts(t_cp, sha_c, pr_num, rlist, [GATE, "tests / fast"], row_c,
-                                           main_g, lambda _: "", True)
-                    return False
-                except Stop as exc:
-                    return str(exc).startswith("selftests:")
-
-            runs_a1 = [cr(GATE, conclusion="failure", cid=21), cr("tests / fast", conclusion="startup_failure", cid=22),
-                       cr(SELFTESTS, conclusion="cancelled", cid=23)]
-            runs_a6 = [cr(GATE, conclusion="failure", cid=24), cr("tests / fast", conclusion="success", cid=25),
-                       cr("other-check", conclusion="action_required", cid=26),
-                       cr(SELFTESTS, conclusion="cancelled", cid=27)]
-            runs_real_fail = [cr(GATE, conclusion="failure", cid=28), cr("tests / fast", conclusion="failure", cid=29),
-                              cr(SELFTESTS, conclusion="cancelled", cid=30)]
-            runs_to = [cr(GATE, conclusion="failure", cid=35), cr("tests / fast", conclusion="timed_out", cid=36),
-                       cr(SELFTESTS, conclusion="cancelled", cid=37)]
-            check("P-R12-CIPROXY-SELFTEST-CANCELLED 2b (A1/A6/failure/timed_out) + no-receipt fail closed",
-                  _stopped_selftests(50, runs_a1) and _stopped_selftests(50, runs_a6)
-                  and _stopped_selftests(50, runs_real_fail) and _stopped_selftests(50, runs_to)
-                  and _stopped_selftests(52, runs_cancelled))
-            # 2a: Selftest-Status: FAIL with Gate-Status: PASS & Status: FAIL MUST NOT waive cancelled SELFTESTS
-            gw("checkout", "-q", "--orphan", "tmp-rcpt-sf"); gw("rm", "-rfq", ".")
-            (work / "CI-RECEIPT.md").write_text(
-                f"PR: #50\nHead: {sha_c}\nMain: {main_sha}\nStatus: FAIL\nGate-Status: PASS\n"
-                "Selftest-Status: FAIL\nGate-Checks: tests / fast\n"
-            )
-            gw("add", "CI-RECEIPT.md"); sftree = gw("write-tree")
-            ps_sf = subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(key)],
-                                   input=f"hpo-bus ciproxy 50 {sftree}\n".encode(), check=True, capture_output=True)
-            c_sf = gw("commit-tree", sftree, "-m", f"sf\n\nbus-signature: {base64.b64encode(ps_sf.stdout).decode('ascii')}\n")
-            gw("push", "-qf", "origin", f"{c_sf}:refs/heads/probe/ci-50-{sha_c[:8]}")
-            gw("checkout", "-q", "main")
-            check("P-R12-CIPROXY-SELFTEST-CANCELLED 2a: Selftest-Status: FAIL receipt refuses waiving cancelled SELFTESTS",
-                  _stopped_selftests(50, runs_cancelled))
-            # 2e (A5): carried ancestor receipt (carried_from != None) MUST NOT waive cancelled SELFTESTS
-            real_probe = globals()["_probe_ciproxy"]
-            globals()["_probe_ciproxy"] = lambda *a, **k: {
-                "state": "pass", "ref": f"refs/heads/probe/ci-50-{sha_a[:8]}",
-                "head": sha_a, "carried_from": sha_a, "reds": {}, "notes": [], "selftest_status": "pass",
-            }
-            try:
-                stopped_carried = _stopped_selftests(50, runs_cancelled)
-            finally:
-                globals()["_probe_ciproxy"] = real_probe
-            check("P-R12-CIPROXY-SELFTEST-CANCELLED 2e (A5): carried ancestor PASS receipt refuses waiving cancelled SELFTESTS",
-                  stopped_carried)
-        finally:
-            if saved_id is None:
-                os.environ.pop("HPO_IDENTITY_DIR", None)
-            else:
-                os.environ["HPO_IDENTITY_DIR"] = saved_id
+        check("R2 claimnotes_only_dirty honors trailing -merge override",
+              _claimnotes_only_dirty(w_run, "origin/main", pr_cn) is False)
     check("A classify without --stage prints exactly today's line (no stage suffix)",
           "stage:" not in cli(red_pc)[1] and cli(red_pc)[1].startswith("RED "))
     # The Train.readiness paths fix review 4027 named, each by a mutant the checks above miss.
@@ -12155,6 +11679,9 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
           "though every required context is green (null: the job green is GREEN rc 0, above)",
           rc_sp == 3 and out_sp.startswith("WAIT ") and SELFTESTS in out_sp.split(" red:")[0]
           and "stage: review pending" in out_sp)
+    rc_sc, out_sc, _ = stage_cli([*green2, cr(SELFTESTS, conclusion="cancelled", cid=5)], [], "merge")
+    check(f"A classify --stage: a cancelled {SELFTESTS} job reads no step, so the head is a REFUSE rc 2, never ready",
+          rc_sc == 2 and out_sc.startswith("REFUSE selftests:"))
     main_late = [cr("fast", conclusion="failure", started="1", cid=1), cr("fast", "in_progress", started="2", cid=2)]
     rc_ml, out_ml, _ = stage_cli(red_fast, main_late, "verdict")
     check("A classify --stage: main's tip is read from its completed runs alone, so a re-run still in flight "
@@ -12731,7 +12258,7 @@ def _batch_self_test(check) -> None:
                 sha = a.split("/commits/")[1].split("/")[0]
                 w["cr_reads"] = w.get("cr_reads", {})
                 w["cr_reads"][sha] = w["cr_reads"].get(sha, 0) + 1
-                return 0, "\n".join(json.dumps(c) for c in ci(w, sha))
+                return 0, "\n".join(json.dumps(c) for c in _with_gate(ci(w, sha)))
             if argv[:2] == ["gh", "api"] and "/commits/" in a:  # bot_tip's read, post-jq
                 sha = a.split("/commits/")[1].split()[0].split("?")[0].split("/")[0]
                 subj = w.get("bot_heads", {}).get(sha)
@@ -13974,7 +13501,7 @@ def _add_self_test(check) -> None:
             {"pr": w.get("pr", 7), "verdict": w.get("verdict", H), "verdict_comment": comment})
 
     check("admit_add: a green, rowed, carried head is admitted (null control)", admit() is None)
-    check("admit_add: refuses not-ready (red-introduced) and admits pending checks (ciproxy-only PASS shape)",
+    check("admit_add: refuses not-ready (red-introduced) and admits pending checks",
           (admit(check_runs=(0, json.dumps({"name": "fast", "status": "completed", "conclusion": "failure"}) + "\n"
                                 + json.dumps({"name": "pr-contract", "status": "completed", "conclusion": "success"})),
                  main_runs=(0, json.dumps({"name": "fast", "status": "completed", "conclusion": "success"}))) or "")
@@ -14859,10 +14386,12 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("--stage", choices=("review", "verdict", "train", "merge"),
                    help="with --pr: answer head_ready's table for that stage (the reds classed introduced, "
                         "inherited or unread against main's tip); appends stage, answer, cause and reds")
-    c.add_argument("--ciproxy-lane", action="store_true",
-                   help="with --stage: allow a verified ciproxy PASS receipt to clear pending GH checks at train/merge")
     c.add_argument("--json", action="store_true",
                    help="with --stage: emit schema-1 JSON verdict")
+    g = sub.add_parser("gate-at", parents=[common],
+                       help=f"the read right before a merge call: rc 0 when `{GATE}` concluded success at <sha>, "
+                            "else 1 (red, absent, pending or unreadable)")
+    g.add_argument("sha")
     i = sub.add_parser("introduced", parents=[common],
                        help=f"the {SELFTESTS} steps red at <sha> that the diff from its merge base (or --base) reaches: "
                             "INTRODUCED lines, rc 1 when any, 0 none, 3 its job still runs, 2 unreadable (fail closed)")
@@ -14975,6 +14504,11 @@ def main(argv: list[str]) -> int:
             return 2
         print(out)
         return rc
+    if a.cmd == "gate-at":
+        state, line = Train(a.repo, Path("."), None, "", (), a.min_runs,
+                            log=lambda m: print(m, file=sys.stderr)).gate_at(a.sha)
+        print(line)
+        return 0 if state == "green" else 1
     if a.cmd in ("unstale", "classify"):
         # classify's stdout is its one verdict line; its deferral log goes to stderr
         t = Train(a.repo, Path("."), None, "", (), a.min_runs,
@@ -14983,8 +14517,7 @@ def main(argv: list[str]) -> int:
             if a.cmd == "unstale":
                 t.unstale(a.sha)
                 return 0
-            rc, line = classify_cmd(t, a.sha, a.pr, a.main, a.stage,
-                                    ciproxy_lane=a.ciproxy_lane, as_json=a.json)
+            rc, line = classify_cmd(t, a.sha, a.pr, a.main, a.stage, as_json=a.json)
         except Stop as s:
             print(f"REFUSE {s.step}: {s.why}")
             return 1 if a.cmd == "unstale" else 2

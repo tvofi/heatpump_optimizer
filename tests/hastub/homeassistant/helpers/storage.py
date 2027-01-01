@@ -29,7 +29,7 @@ from __future__ import annotations
 import json
 from typing import Any, Generic, TypeVar
 
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, UnsupportedStorageVersionError
 
 _T = TypeVar("_T")
 
@@ -56,16 +56,6 @@ def _integer(text: str) -> int | float:
 def _loads(text: str) -> Any:
     """Decode as ``homeassistant.util.json.json_loads`` (``orjson.loads``) does."""
     return json.loads(text, parse_constant=_refuse, parse_float=_finite, parse_int=_integer)
-
-class UnsupportedStorageVersionError(HomeAssistantError):
-    """The stored major version is newer than the code can read."""
-
-    def __init__(self, storage_key: str, found_version: int, max_supported_version: int) -> None:
-        super().__init__(
-            f"Storage {storage_key} version {found_version} is newer than the "
-            f"maximum supported version {max_supported_version}"
-        )
-
 
 # Class-level so a fresh Store instance with the same key — the way a restart is
 # simulated in tests — sees what a previous instance persisted.

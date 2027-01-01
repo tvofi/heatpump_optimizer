@@ -11,11 +11,14 @@
 #                            mints hpo-approver too); sets MINT_APPID and
 #                            MINT_KEY. Fails closed, before any call, when the id
 #                            file is not digits only or the key is missing.
-#   mint_token <owner/repo>  makes the mode-700 private directory PRIV, writes the
+#   mint_token <owner/repo> [<permissions-json>]
+#                            makes the mode-700 private directory PRIV, writes the
 #                            JWT and the installation token as mode-600 curl
 #                            header files there (jwt.h, token.h), and installs the
 #                            EXIT trap `mint_cleanup` -- unless MINT_TRAP=caller,
 #                            whose own EXIT trap runs it. Never on a command line.
+#                            The JSON narrows the token to those permissions;
+#                            without it the token holds the App's whole grant.
 #   mint_cleanup             revokes the installation token and removes PRIV.
 #
 # The secrets rules are app_push.sh's header: the JWT and token live only in
@@ -39,7 +42,7 @@ mint_identity() {
   [[ $MINT_APPID =~ ^[0-9]+$ ]] || die "App id file must hold digits only: $appid_f (fail closed)"
 }
 
-mint_token() { # owner/repo -> PRIV with jwt.h and token.h
+mint_token() { # owner/repo [permissions-json] -> PRIV with jwt.h and token.h
   local repo=$1 now h p s inst
   umask 077
   PRIV=$(mktemp -d "${TMPDIR:-/tmp}/${MINT_NAME:-app_mint}.XXXXXX") || die "could not create a private directory"
@@ -61,7 +64,8 @@ mint_token() { # owner/repo -> PRIV with jwt.h and token.h
   inst=$(curl -fsS -H @"$PRIV/jwt.h" -H "$ACCEPT" "$API/repos/$repo/installation" \
     | python3 -c 'import sys,json; print(int(json.load(sys.stdin)["id"]))') \
     || die "the App has no installation on $repo, or its JWT was refused"
-  curl -fsS -X POST -H @"$PRIV/jwt.h" -H "$ACCEPT" "$API/app/installations/$inst/access_tokens" \
+  curl -fsS -X POST -H @"$PRIV/jwt.h" -H "$ACCEPT" ${2:+-d "{\"permissions\":$2}"} \
+    "$API/app/installations/$inst/access_tokens" \
     | python3 -c 'import sys,json
 t = json.load(sys.stdin)["token"]
 open(sys.argv[1], "w").write("Authorization: Bearer %s\n" % t)' "$PRIV/token.h" && [ -s "$PRIV/token.h" ] \

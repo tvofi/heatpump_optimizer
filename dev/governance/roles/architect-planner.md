@@ -19,7 +19,7 @@ start (`check_scopes.py --round <N> --open-cards`).
 
 1. **Draw the component view** at the fork SHA from the code, not last round's
    view: the owning seams (one owner per concern) and the calls between them.
-   A seam with two owners is itself a finding.
+   A seam or a fact with two owners is a finding.
 2. **Write the quality scenarios**, two or three per quality the owner's briefs
    name, marking the sensitivity and tradeoff points touched.
 3. **Triage every verified finding** as keep, merge (same root at one seam),

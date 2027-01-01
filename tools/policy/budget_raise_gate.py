@@ -627,8 +627,7 @@ def git_reader(cwd=None):
 def approval_carries(approved, head: str, main: str, git) -> tuple[bool, str]:
     """(carries, why): THE rule for an approval given on another commit of the
     pull request, asked by every gate that judges an owner approval against a
-    head (#4546) but one: `agy_cloud_admin_merge.py` `owner_approval` passes no
-    carry and takes an approval on the exact head only. It carries only when the pull request's own diff is unchanged:
+    head (#4546). It carries only when the pull request's own diff is unchanged:
     <head> descends from <approved>, its tree is git's automatic merge of
     <approved> onto the <main> it now sits on, and the two patches are equal.
     The tree check sees a change moved to other code with the same context,

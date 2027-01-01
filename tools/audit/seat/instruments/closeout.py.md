@@ -5,7 +5,8 @@
   other roster group is done, just before the closure stamp (the orchestrator's
   step; the dry plan runs at any time). A dry plan by default: it writes
   nothing. `--apply` refuses first, naming each group other than
-  R<N>-CLOSEOUT-CLEANUP (derived from `--roster-file`) that is not done, then runs five gated steps: (1) roster
+  R<N>-CLOSEOUT-CLEANUP (derived from `--roster-file`) that is not done, or, from round 13, while rotation.json at main lacks a closed row for a step it lists of a
+  dimension not owner-only, then runs five gated steps: (1) roster
   and the four state docs in main, no policy path citing a doomed ref bare,
   brief_lint green; (2) archive tags then deletes by batched `git push`;
   (3) seat worktrees removed (one with an unpushed commit or uncommitted work is

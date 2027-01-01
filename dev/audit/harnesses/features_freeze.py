@@ -96,6 +96,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import functools
 import json
 import sys
 from pathlib import Path
@@ -175,11 +176,16 @@ def home(span, aliases: dict[str, str]) -> str:
     return next(p for p in ORDER if count.get(p) == best)
 
 
-def homes(source: str) -> list[tuple[str, str]]:
+def homes(source: str, tree: ast.Module | None = None) -> list[tuple[str, str]]:
     """(span id, home seam) for every span of one script's text."""
-    tree = ast.parse(source)
+    tree = tree or ast.parse(source)
     aliases = cs._aliases(tree)
     return [(s.id, home(s, aliases)) for s in cs.split(source, tree)[2]]
+
+
+# tests/features.py's text parsed, the last one kept: a text costs seconds, and no
+# reader here changes a tree it did not copy.
+frozen_parse = functools.lru_cache(maxsize=1)(ast.parse)
 
 
 def measure(source: str, tree: ast.Module | None = None) -> dict:
@@ -189,8 +195,7 @@ def measure(source: str, tree: ast.Module | None = None) -> dict:
     return {"lines": source.count("\n"), "spans": [s.id for s in cs.split(source, tree)[2]]}
 
 
-def _names_frozen(source: str) -> bool:
-    tree = ast.parse(source)
+def _names_frozen(tree: ast.Module) -> bool:
     for n in ast.walk(tree):
         if isinstance(n, ast.Import) and any(a.name.split(".")[-1] == "features" for a in n.names):
             return True
@@ -572,6 +577,22 @@ def canonical(node: ast.stmt, imports: dict[str, str]) -> str:
     return ast.dump(_Origins(imports, names).visit(node))
 
 
+@functools.lru_cache(maxsize=2)
+def _reference(tree: ast.Module, plants_names: frozenset[str]) -> tuple[dict, dict, dict]:
+    """One reference tree's `import_names`, its import lines' origins and its
+    other statements' canonical texts, each by bound name; kept per tree object."""
+    imports = import_names(tree, plants_names)
+    texts: dict[str, set[str]] = {}
+    origins: dict[str, set[tuple]] = {}
+    for node in tree.body:
+        for name in _binds(node):
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                origins.setdefault(name, set()).add(_import_origin(node, name))
+            else:
+                texts.setdefault(name, set()).add(canonical(node, imports))
+    return imports, origins, texts
+
+
 def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: frozenset[str] = frozenset()
            ) -> list[ast.stmt]:
     """The top-level statements of a seam script that condition 4 refuses,
@@ -581,15 +602,12 @@ def copies(seam_tree: ast.Module, reference: list[ast.Module], plants_names: fro
     origins: dict[str, set[tuple]] = {}
     spelled: dict[str, set[str]] = {}
     for tree in reference:
-        imports = import_names(tree, plants_names)
+        imports, tree_origins, tree_texts = _reference(tree, plants_names)
         for name, origin in imports.items():
             spelled.setdefault(name, set()).add(origin)
-        for node in tree.body:
-            for name in _binds(node):
-                if is_import(node):
-                    origins.setdefault(name, set()).add(_import_origin(node, name))
-                else:
-                    texts.setdefault(name, set()).add(canonical(node, imports))
+        for merged, one in ((origins, tree_origins), (texts, tree_texts)):
+            for name, values in one.items():
+                merged.setdefault(name, set()).update(values)
     plants_module = Path(PLANTS).stem
     seam_imports = import_names(seam_tree, plants_names)
     top: dict[str, list[ast.stmt]] = {}
@@ -630,7 +648,7 @@ def refusals(frozen_source: str, manifest: dict, seam_sources: dict[str, str], *
     tests/features_*.py path to its text; `plants_source` is tests/plants.py's
     text, empty where the tree has none."""
     out = []
-    frozen_tree = ast.parse(frozen_source)
+    frozen_tree = frozen_parse(frozen_source)
     got = measure(frozen_source, frozen_tree)
     known = set(manifest["spans"])
     for sid in got["spans"]:
@@ -643,17 +661,17 @@ def refusals(frozen_source: str, manifest: dict, seam_sources: dict[str, str], *
                    f"{MANIFEST} records; net the growth out, move the test to a seam script, or raise "
                    f"`lines` through budget-raise-gate")
     pins = manifest.get("seam_pins", {})
+    seam_trees = {path: ast.parse(text) for path, text in seam_sources.items()}
     for path in sorted(seam_sources):
         seam = Path(path).stem[len("features_"):]
         if seam not in ALL_SEAMS:
             out.append(f"seam: {path} is named for no seam; the seams are {', '.join(ALL_SEAMS)}")
             continue
-        text = seam_sources[path]
-        if _names_frozen(text):
+        if _names_frozen(seam_trees[path]):
             out.append(f"header: {path} imports or names tests/features.py; a seam script shares "
                        f"no process and no kill path with the frozen file")
         pinned = set(pins.get(path, []))
-        for sid, h in homes(text):
+        for sid, h in homes(seam_sources[path], seam_trees[path]):
             if h != seam and sid not in pinned:
                 out.append(f"seam: {path} holds span {sid!r}, whose home is tests/features_{h}.py")
     if seam_sources:
@@ -661,7 +679,7 @@ def refusals(frozen_source: str, manifest: dict, seam_sources: dict[str, str], *
         reference = [frozen_tree, plants_tree]
         plants_names = frozenset(b for n in plants_tree.body for b in _binds(n))
         for path in sorted(seam_sources):
-            for node in copies(ast.parse(seam_sources[path]), reference, plants_names):
+            for node in copies(seam_trees[path], reference, plants_names):
                 out.append(f"copy: {path}:{node.lineno} binds {', '.join(sorted(_binds(node)))}, a copy of a "
                            f"top-level binding of {FROZEN_SCRIPT} or {PLANTS}; import it from {PLANTS}, "
                            f"moving it there if {FROZEN_SCRIPT} still holds it")

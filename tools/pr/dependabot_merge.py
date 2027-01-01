@@ -106,9 +106,14 @@ def self_test() -> int:
     real = Path(__file__).resolve().parents[2] / ".github" / "CODEOWNERS"
     if real.is_file():
         check("the tree's CODEOWNERS parses", bool(rules(real.read_text())), True)
-        check("the tree's CODEOWNERS owns workflows, not the pip locks",
-              owned(real.read_text(), [".github/workflows/any.yml", "tests/requirements-any.txt"]),
-              [".github/workflows/any.yml"])
+        check("the tree's CODEOWNERS owns workflows and requirements-build.txt, not other pip locks",
+              owned(real.read_text(), [
+                  ".github/workflows/any.yml",
+                  "tests/requirements-build.txt",
+                  "tests/requirements-typing.txt",
+                  "tests/requirements-ci.txt",
+              ]),
+              [".github/workflows/any.yml", "tests/requirements-build.txt"])
     print(f"dependabot_merge self-test: {len(bad)} failure(s)")
     return 1 if bad else 0
 
