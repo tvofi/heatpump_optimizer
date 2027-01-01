@@ -5,6 +5,8 @@ METRIC  killed = mutants with which the script's run ends red (exit status not 0
         ends green; lives = it still ends green; unreached = no statement of the script runs the line.
 KEY     one verdict per (mutant, script): no stop at a kill by another script.
 RUN     PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1/suffix_drive.py SCRIPT INV.json OUT.jsonl [--jobs N] [--only IDS]
+        --section ID (a part of its title) drives one R.section alone: the sections it needs run first, and a
+        fork ends where the section ends. Its rows read SCRIPT::ID and belong in fork_drive.py's file.
         a second start skips the mutants OUT.jsonl already holds.
 BASE    9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, Linux, 4 cores
 HOOKS   the functions of custom_components/heatpump_optimizer/*.py (fork_drive.py:Mutator), in this process and,
@@ -20,7 +22,7 @@ import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")
 import argparse, ast, builtins, collections, gc, json, signal, sys, time, types
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.abspath("tests")]
 from fork_drive import FUT, PKG, ROOT, SHIM, Mutator, worker_reset
 P = "custom_components/heatpump_optimizer/"
 
@@ -33,18 +35,28 @@ class _Exit(ast.NodeTransformer):
     visit_AsyncFunctionDef = visit_Lambda = visit_ClassDef = visit_FunctionDef
 
 
-def steps(script):
+def steps(script, section=None):
+    """(namespace, [code], index of the first driven one, section id)."""
     path = os.path.abspath(script); src = open(path).read(); tree = ast.parse(src)
     flags = FUT if any(isinstance(n, ast.ImportFrom) and n.module == "__future__" for n in tree.body) else 0
-    body = list(tree.body); last = body[-1]
+    body = list(tree.body); last = body[-1]; lo, sid = 0, None
+    if section:
+        import case_select
+        head, _, spans, _t = case_select.split(src, tree); me = [x for x in spans if section in x.id]; assert len(me) == 1, [x.id for x in me]
+        tab = json.load(open("tests/case_closures.json"))["scripts"][script]["spans"]; sid = me[0].id; keep, todo = set(), [sid]
+        while todo:
+            u = todo.pop()
+            if u not in keep: keep.add(u); todo += tab[u].get("needs", [])
+        k = [x.id for x in spans].index(sid); body = list(head) + [n for x in spans[:k] if x.id in keep for n in x.stmts]
+        lo = len(body); body += me[0].stmts
     m = next((n for n in body if isinstance(n, ast.FunctionDef) and n.name == "main"), None)
     plain = m and not (m.args.args or m.args.posonlyargs or m.args.vararg or m.args.kwonlyargs) and not m.decorator_list
     calls = [c for c in ast.walk(last) if isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id == "main"]
-    if plain and isinstance(last, ast.If) and len(last.body) == 1 and calls and not calls[0].args:
+    if not section and plain and isinstance(last, ast.If) and len(last.body) == 1 and calls and not calls[0].args:
         body = body[:-1] + [_Exit().visit(n) for n in m.body if not isinstance(n, (ast.Global,))]
     mod = types.ModuleType("__main__"); mod.__file__, mod.__builtins__ = path, builtins
     sys.argv[:] = [path]; sys.path[0] = os.path.dirname(path); sys.modules["__main__"] = mod
-    return mod.__dict__, [compile(ast.fix_missing_locations(ast.Module([n], [])), path, "exec", flags=flags, dont_inherit=True) for n in body]
+    return mod.__dict__, [compile(ast.fix_missing_locations(ast.Module([n], [])), path, "exec", flags=flags, dont_inherit=True) for n in body], lo, sid
 
 
 def code_of(e):
@@ -55,10 +67,10 @@ def quiet(log=os.devnull):
     fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_TRUNC); os.dup2(fd, 1); os.dup2(fd, 2)
 
 
-def trace(script, out):
+def trace(script, out, section):
     """In a child: per statement its seconds and package lines; the run's own exit status last."""
     wf = out + ".worker"; open(wf, "w").close(); worker_reset(trace=wf)
-    ns, st = steps(script); mon, hit, rep, rc = sys.monitoring, set(), [], 0
+    ns, st, _lo, _sid = steps(script, section); mon, hit, rep, rc = sys.monitoring, set(), [], 0
     mon.use_tool_id(3, "d3s1")
     def on(code, line):
         f = os.path.realpath(code.co_filename)
@@ -80,38 +92,39 @@ def trace(script, out):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("script"); ap.add_argument("inv"); ap.add_argument("out")
-    ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--only"); ap.add_argument("--at-import", action="store_true"); a = ap.parse_args()
-    inv = json.load(open(a.inv)); mu = Mutator(); name = os.path.basename(a.script)[:-3]; rf = a.out + ".reach.json"
+    ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--only"); ap.add_argument("--at-import", action="store_true"); ap.add_argument("--section"); a = ap.parse_args()
+    inv = json.load(open(a.inv)); mu = Mutator(); name = os.path.basename(a.script)[:-3]; rf = a.out + (".sec-" + "".join(c for c in a.section if c.isalnum())[:40] if a.section else "") + ".reach.json"
     if not os.path.exists(rf):
         sys.stdout.flush(); pid = os.fork()
         if not pid:
-            os.setsid(); quiet(a.out + ".trace.log"); trace(a.script, rf)
+            os.setsid(); quiet(a.out + ".trace.log"); trace(a.script, rf, a.section)
         os.waitpid(pid, 0)
     rep = json.load(open(rf)); print(f"RESULT baseline_rc_{name}={rep['rc']}", flush=True)
     if rep["rc"] != 0: sys.exit("the script is red unmutated: not driven")
+    ns, st, lo, sid = steps(a.script, a.section); uu = a.script + (f"::{sid}" if sid else "")
     first = {}
     for k, (_s, ls) in enumerate(rep["steps"]):
-        for l in ls: first.setdefault(l, k)
+        for l in ls if k >= lo else (): first.setdefault(l, k)
     out = open(a.out, "a", buffering=1); ofd = out.fileno()
-    did = {q["i"] for q in map(json.loads, open(a.out)) if q["i"] is not None and not (q["v"] == "crash" or a.at_import and q["v"] == "disk")}
+    did = {q["i"] for q in map(json.loads, open(a.out)) if q["i"] is not None and q["u"] == uu and not (q["v"] == "crash" or a.at_import and q["v"] == "disk")}
     want = None if not a.only else {int(x) for x in open(a.only).read().replace(",", " ").split()}
     plan = collections.defaultdict(list); rest = [0.0]
     for s, _l in reversed(rep["steps"]): rest.append(rest[-1] + s)
     rest.reverse()
-    def rec(**k): os.write(ofd, (json.dumps(dict(u=a.script, **k)) + "\n").encode())
+    def rec(**k): os.write(ofd, (json.dumps(dict(u=uu, **k)) + "\n").encode())
     early = set()
     for i, s in enumerate(inv):
         if i in did or (want is not None and i not in want): continue
         b = s["file"][len(P):]
-        if a.at_import or mu.codes(s["file"], s["line"], s["new"])[0] is None:  # module-level: force it as the module loads
+        if not sid and a.at_import or not sid and mu.codes(s["file"], s["line"], s["new"])[0] is None:  # module-level: force it as the module loads
             ks = [k for l, k in first.items() if l.startswith(b + ":")]
             if ks: plan[min(ks)].append(i); early.add(i)
-            else: rec(i=i, v="unreached")
+            elif not sid: rec(i=i, v="unreached")
             continue
         ks = [first[l] for l in {f"{b}:{x}" for x in mu.stmt_lines(s["file"], s["line"])} | mu.users(s["file"], s["line"]) if l in first]
         if ks: plan[min(ks)].append(i)
-        else: rec(i=i, v="unreached")
-    ns, st = steps(a.script); run, bad, n = {}, set(), 0; live = {}
+        elif not sid: rec(i=i, v="unreached")
+    run, bad, n = {}, set(), 0; live = {}
     def child(k, i):
         os.setsid(); signal.signal(signal.SIGTERM, signal.SIG_DFL); quiet(); gc.freeze()
         s = inv[i] if i >= 0 else inv[-i - 1]
