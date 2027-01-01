@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:landed CMP_BOUND 02175c04",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            series[k] = max(series[k], min(level, room)) if round(level - full[leg], 6) <= 0.0 else series[k]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`series[k] = max(series[k], min(level, room)) if round(level - full[leg], 6) < 0.0 else series[k]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

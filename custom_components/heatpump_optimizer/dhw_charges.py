@@ -267,6 +267,39 @@ def run_levels(
     return run, min(run, lowest), off
 
 
+def forced_off_steps(pins: Any, blocked: bool, off_steps: Any, n_steps: int) -> np.ndarray | None:
+    """The steps hot water may not run in, by a person's pin, the pump's mode or a limit; ``None`` with none.
+
+    The planners must know these up front: overlaid on a finished schedule they deleted the energy in those steps
+    without moving it anywhere, and the tank missed its requirement. A force-on pin is an overlay on the schedule, as
+    it adds energy. ``blocked``, the pump's mode making no hot water, enters through the same door as a pin, so the
+    requirement stays visibly unmet; unlike a pin it is never released (``optimize``'s docstring). So does a quiet Off
+    window or a cap with no room, ``off_steps`` (#1910): its energy is bought in the steps that remain.
+    """
+    forced_off: np.ndarray | None = None
+    if pins is not None:
+        off = padded(pins, n_steps) < 0.5
+        forced_off = off if off.any() else None
+    if blocked:
+        forced_off = np.ones(n_steps, dtype=bool)
+    return forced_off if off_steps is None else forced_off_with(forced_off, off_steps, n_steps)
+
+
+def room_kw(pins: Any, blocked: bool, off_steps: Any, caps: Any, n_steps: int, params: Any, clamped: bool) -> list[float]:
+    """The most hot water may draw in each step under the bounds of a solve, kW; 0 where one of them forbids it.
+
+    By the rules the plan itself is made by, :func:`run_levels` and :func:`forced_off_steps`. A charge the pump control
+    carries into a step the plan left idle is held to it (``duty_switch.carried``). ``pins`` are the person's own: an off
+    order the solve was freed from, to keep the tank safe, still stands in a step the plan then books nothing in.
+    """
+    top = params.max_electrical_power
+    _run, _lowest, off_steps = run_levels(top, params.min_electrical_power, clamped, caps, off_steps)
+    room = np.full(n_steps, top) if caps is None else np.fmin(padded(caps, n_steps), top)
+    off = forced_off_steps(pins, blocked or not params.dhw_enabled, off_steps, n_steps)
+    shut: list[float] = (room if off is None else np.where(off, 0.0, room)).tolist()
+    return shut
+
+
 class ChargeRuns(NamedTuple):
     """What a solve that plans runs hands the planner (``optimizer._engaged``):
     a start's price, whether the compressor runs at solve time, and whether
@@ -336,6 +369,10 @@ class _StoreProgram:
         before = np.r_[1.0 if charge.running else 0.0, runs.running_share(space, floor)[:-1]]
         self.start_price = charge.start_cost * (1.0 - before)
 
+    def _held(self, k: int, level: Any) -> Any:
+        """``level``, no higher than step ``k`` may be planned at."""
+        return level if self.ctx.top_kw is None else np.minimum(level, self.ctx.top_kw[k])
+
     def _rise(self, k: int, temp: Any, level: float) -> Any:
         """K a whole step ``k`` at ``level`` kW adds to a tank at ``temp``."""
         beside = 0.0 if self.ctx.beside_kw is None else self.ctx.beside_kw[k]
@@ -363,6 +400,7 @@ class _StoreProgram:
         ran, paused = runs.tie_break(bool(self.asked[k] > 0.0))
 
         def at(level: float) -> runs.Action:
+            level = self._held(k, level)
             return lambda temp, _ran: (ctx.coast(self.draws, k, temp) + self._rise(k, temp, level), price * level + ran)
 
         def idle(temp: np.ndarray, _ran: bool) -> tuple[np.ndarray, Any]:
@@ -370,6 +408,7 @@ class _StoreProgram:
 
         def fill(temp: np.ndarray, ran_before: bool, tail: bool = False) -> tuple[np.ndarray, Any]:
             level, fills = self._to_ceiling(k, temp)
+            fills = fills & (level <= self._held(k, level))
             under = level < floor - 1e-9
             fills = fills & (under & (level >= ctx.min_run_power) & ran_before if tail else ~under)
             return (
@@ -412,8 +451,8 @@ class _StoreProgram:
         out, at = np.zeros(n), np.array([self.initial])
         for k in range(n):
             if mask[k] or action[k]:
-                out[k] = self.levels[action[k]] if mask[k] and action[k] < len(self.levels) else float(
-                    self._to_ceiling(k, at)[0][0])
+                out[k] = self._held(k, self.levels[action[k]] if mask[k] and action[k] < len(self.levels) else float(
+                    self._to_ceiling(k, at)[0][0]))
             at = self._actions(k)[0 if mask[k] else 1][action[k]](at, True)[0]
         return out
 
@@ -560,6 +599,7 @@ def ship_charges(
     before a missed step."""
     plan = commit_charges(planner, plan, store, limits, forced_off, start_below, space_demand, charge_running)
     ctx, ceiling = store[0], np.asarray(limits[1], dtype=float)
+    plan, forced_off = plan if ctx.top_kw is None else np.minimum(plan, ctx.top_kw), ctx.off_or_held(forced_off)
     # The least block the stages before place. Where runs are planned a charge holds the pump's floor, as :func:`commit_charges` leaves it.
     block_kw = max(ctx.min_run_power, 0.0 if planner.charge_runs is None else min(
         ctx.p_dhw_max, runs.floor_kw(planner.model.params.min_electrical_power)))

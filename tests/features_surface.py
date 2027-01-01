@@ -477,13 +477,13 @@ _br_table("a probe or a sweep is refused with a cycle too few of cheap night lef
 
 
 # The pump's legs.
-def _br_keep(current, wanted, minutes, previous=None, late=0.0):
+def _br_keep(current, wanted, minutes, previous=None):
     rec = SimpleNamespace(observed_keep="untouched")
     rule = SimpleNamespace(dhw_min=20.0, heat_min=10.0)
     real = _br_duty._current_leg
     _br_duty._current_leg = lambda *_args: (current, _br_min(-minutes), previous, False)
     try:
-        return _br_duty._kept_leg(rec, wanted, _R9F13_NOW, rule, (((wanted, 60.0),),), _R9F13_NOW, None, late)
+        return _br_duty._kept_leg(rec, wanted, _R9F13_NOW, rule, (((wanted, 60.0),),), _R9F13_NOW, None)
     finally:
         _br_duty._current_leg = real
 
@@ -493,11 +493,11 @@ _br_table("a hot-water leg runs its minimum before the pump changes over and yie
           (("dhw", "space", -1.0), "space"), (("space", "dhw", 0.0), "dhw"), (("space", "dhw", 5.0, _br_duty.pump_mode.MODE_DHW), "space"),
           (("space", "dhw", 10.0, _br_duty.pump_mode.MODE_DHW), "dhw"))
 _br_legs_of = ((("space", 10.0), ("dhw", 20.0)), (("idle", 5.0), ("space", 25.0)))
-_br_table("the minutes the plan keeps a duty are counted to the next leg that ends it, idle time with it, over the steps",
-          lambda minutes, duty, late: _br_round(_br_duty._kept_minutes(_br_legs_of, _R9F13_NOW, _br_min(minutes), duty, late)),
-          ((0, "space", 0.0), 10.0), ((4, "space", 0.0), 6.0), ((10, "space", 0.0), 0.0), ((12, "space", 0.0), 0.0),
-          ((10, "dhw", 0.0), 25.0), ((15, "dhw", 0.0), 20.0), ((15, "dhw", 3.0), 23.0), ((15, "dhw", 9.0), 25.0),
-          ((30, "dhw", 0.0), 5.0), ((9, "dhw", 5.0), 0.0), ((10, "space", 3.0), 0.0), ((-5, "space", 3.0), 15.0), ((35, "space", 0.0), _br_math.inf))
+_br_table("the minutes the plan gives the run of a duty that covers now: its whole length, idle time with it, over the steps",
+          lambda minutes, duty: _br_round(_br_duty._planned_minutes(_br_legs_of, _R9F13_NOW, _br_min(minutes), duty)),
+          ((0, "space"), 10.0), ((4, "space"), 10.0), ((10, "space"), 0.0), ((12, "space"), 0.0),
+          ((10, "dhw"), 25.0), ((15, "dhw"), 25.0), ((30, "dhw"), 25.0), ((9, "dhw"), 0.0),
+          ((-5, "space"), 10.0), ((-5, "dhw"), 0.0), ((35, "space"), _br_math.inf))
 
 
 def _br_may(minutes):

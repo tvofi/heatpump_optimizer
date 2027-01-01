@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_flow_target BOOLOP 88d13f8e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            flow_setpoint_for_level(flow_anchor.asked_kw(m.level_kw, m.low_kw, rec is not None and rec.kept_at == now), m.low_kw, m.high_kw, m.heat_c, m.floor_c),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`flow_setpoint_for_level(flow_anchor.asked_kw(m.level_kw, m.low_kw, rec is not None or rec.kept_at == now), m.low_kw, m.high_kw, m.heat_c, m.floor_c),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
