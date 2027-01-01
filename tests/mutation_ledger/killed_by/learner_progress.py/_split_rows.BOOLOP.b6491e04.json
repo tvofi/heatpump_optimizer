@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/learner_progress.py:_split_rows BOOLOP b6491e04",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            key in air and inputs_set(key, config), count, None, house_loss_confidence,  # the same HOUSE_LOSS_ALPHA step",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`key in air or inputs_set(key, config), count, None, house_loss_confidence,  # the same HOUSE_LOSS_ALPHA step`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
