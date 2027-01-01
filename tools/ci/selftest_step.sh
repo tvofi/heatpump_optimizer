@@ -58,7 +58,7 @@ traced() { # <trace file> <command...>: run the command under strace into the fi
 }
 COUNTED='(^|[^0-9.])[1-9][0-9]*(/[0-9]+)? (checks?|pins|passed|arms|check\(s\)|assertion\(s\)|probe\(s\)|gated step\(s\))([^a-z]|$)|(^| )passed=[1-9]'
 CHECK_LINE='^[[:space:]]*(ok|PASS|killed)([[:space:]]|$)'
-TALLIES=$(mktemp) # a line per program that showed one: a file, because a step pipes its programs into tee
+TALLIES=          # a file, a line per program that showed one: a step pipes its programs into tee
 RUN=()            # what starts the program: nothing, or the tracer
 tallied() { # <command...>: run it and read its stdout's tally
   local log rc=0
@@ -71,32 +71,35 @@ tallied() { # <command...>: run it and read its stdout's tally
       echo "selftest_step: NO TALLY: '$*' exited 0 and named no check it ran" >&2; rc=1 ;;
     esac
   fi
-  rm -f "$log"
+  rm -f "$log" || :
   return "$rc"
 }
 judged() { # <what> <status>: that status, or 1 for a green with no tally at all
   if [ "$2" = 0 ] && [ ! -s "$TALLIES" ]; then echo "selftest_step: NO TALLY: no program of $1 named a check it ran" >&2; set -- "$1" 1; fi
-  rm -f "$TALLIES"
+  rm -f "$TALLIES" || :
   exit "$2"
 }
 if [ "${1:-}" = --as ]; then
   set -o pipefail
+  TALLIES=$(mktemp)
   name=$2
   shift 2
   if [ -n "${SELFTEST_TRACE:-}" ]; then RUN=(traced "$RUNNER_TEMP/selftest-trace/bg-$name.trace"); fi
   rc=0; tallied "$@" || rc=$?
   judged "$name" "$rc"
 fi
-if [ "${1:-}" = --tallied-step ]; then # <script>: the step itself, in the shell the lines below start
+tallied_step() { # <script>: the step itself, in a shell that holds these functions
+  TALLIES=$(mktemp)
   python3() { tallied python3 "$@"; }
   node() { tallied node "$@"; }
   bash() { tallied bash "$@"; }
+  # a waiter reads the status of a program --as has run, and judged, already
+  if grep -Eq '^[[:space:]]*bg_wait ' "$1"; then echo waiter >> "$TALLIES"; fi
   set +e # a subshell of its own, so that a step's `exit 0` still meets the line after it
-  (set -e; . "$2")
+  (set -e; . "$1")
   judged "this step" "$?"
-fi
+}
 if [ "${1:-}" = --self-test ]; then
-  rm -f "$TALLIES"
   self=$(cd "$(dirname "$0")" && pwd)/$(basename "$0"); w=$(mktemp -d); cd "$w" || exit 2
   n=0; bad=0
   ck() { # <label> <want: 0, or words of the refusal, or `red`> <step text>
@@ -126,6 +129,8 @@ if [ "${1:-}" = --self-test ]; then
   ck "a red self-test stays red" red 'python3 red.py --self-test'
   ck "a red self-test is red behind a pipe: pipefail holds" red 'python3 red.py --self-test | tee log'
   ck "a step stops at its first failed command: -e holds" red $'false\npython3 good.py --self-test'
+  ck "a step that waits for a detached self-test takes its status (null control)" 0 $'bg_wait() { return 0; }\nbg_wait x'
+  ck "a step that waits for a red one is red" red $'bg_wait() { return 1; }\nbg_wait x'
   ck "what a self-test starts sees no wrapper" 0 $'python3 good.py --self-test\nbash -c "type python3; echo 1 checks" self-test > log\n! grep -q function log'
   for f in good silent; do
     rc=0; env -u SELFTEST_TRACE RUNNER_TEMP="$w" bash "$self" --as bg python3 $f.py --self-test > /dev/null 2>&1 || rc=$?
@@ -138,6 +143,7 @@ if [ "${1:-}" = --self-test ]; then
 fi
 case "$UNTRACED" in *" ${GITHUB_ACTION:-} "*) untraced=1 ;; *) untraced= ;; esac
 if [ -n "$untraced" ]; then exec bash --noprofile --norc -eo pipefail "$1"; fi
-step=(bash --noprofile --norc -eo pipefail "${BASH_SOURCE[0]}" --tallied-step "$1")
+# The functions go over as text: a traced step then reads no file of its wrapper's.
+step=(bash --noprofile --norc -eo pipefail -c "$(declare -p COUNTED CHECK_LINE); RUN=(); $(declare -f tallied judged tallied_step); tallied_step \"\$1\"" "$1" "$1")
 if [ -z "${SELFTEST_TRACE:-}" ]; then exec "${step[@]}"; fi
 traced "$RUNNER_TEMP/selftest-trace/step-${GITHUB_ACTION:-unnamed}.trace" "${step[@]}"

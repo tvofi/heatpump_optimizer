@@ -108,6 +108,7 @@ jobs:
           FORCED: ${{ github.event_name != 'schedule' || vars.NIGHTLY_GATE == 'off' }}
           HA_VERSION: ${{ steps.ha.outputs.version }}
         run: |
+          set -o pipefail  # a decide that crashed ended green behind `tee`, ran no lane and was recorded as proof (#5339)
           python3 tools/ci/nightly_gate.py decide \
             --record "$RUNNER_TEMP/nightly-gate/record.json" \
             --sha "$GITHUB_SHA" --ha "$HA_VERSION" \
@@ -877,7 +878,9 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
           HA_VERSION: ${{ needs.nightly-gate.outputs.ha_version }}
           HA_IMAGES: ${{ needs.nightly-gate.outputs.ha_images }}
+          DECIDED: ${{ needs.nightly-gate.outputs.slow }}
         run: |
+          set -o pipefail
           ran=$(python3 - <<'PY'
           import json, os
           needs = json.loads(os.environ["NEEDS"])
@@ -902,7 +905,8 @@ jobs:
           python3 tools/ci/nightly_gate.py record \
             --record "$RUNNER_TEMP/nightly-gate/record.json" \
             --out "$RUNNER_TEMP/nightly-gate-new/record.json" \
-            --sha "$GITHUB_SHA" --ha "$HA_VERSION" --run "$GITHUB_RUN_ID" --ran "$@" \
+            --sha "$GITHUB_SHA" --ha "$HA_VERSION" --run "$GITHUB_RUN_ID" \
+            --decided "$DECIDED" --ran "$@" \
             | tee -a "$GITHUB_STEP_SUMMARY"
           echo "save=true" >> "$GITHUB_OUTPUT"
 

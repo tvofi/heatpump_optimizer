@@ -25583,6 +25583,97 @@ R.check(
     f"{_CIG_PLANT_MISSED}; the gate and the ruleset would demand different checks",
 )
 
+# What each REQUIRED job must run (#5340): `gate` reads a conclusion, and a job
+# whose every command became `true` concludes success. One row per name, its
+# decision as the command that makes it; a job the gate starts to require has
+# none yet and is refused. Read from the lines a shell runs: a comment, an echo
+# and an assignment are no command.
+_REQ_RUNS = {
+    "arch-score / arch-score": r'python3 -I "\$GATE" --base "\$PR_BASE" --head "\$PR_HEAD"',
+    "budget-raise-gate / budget-raise-gate": r"python3 -I tools/policy/budget_raise_gate\.py ",
+    **{f"codeql / Analyze ({_leg})": r"uses github/codeql-action/analyze@" for _leg in ("actions", "javascript-typescript", "python")},
+    "governance / env-matrix": r"node tools/policy/policy_lint_envmatrix\.mjs ",
+    "governance / policy-docs": r"node tools/policy/policy_lint\.mjs(;|$)",
+    "governance / wave-script": r"node tools/policy/check-wave-script\.mjs",
+    "hassfest / hassfest": r"uses home-assistant/actions/hassfest@",
+    "pr-contract / pr-contract": r"node tools/policy/policy_lint\.mjs .*--pr-body ",
+    "tests / arch-instrument": r"\./tests/run\.sh$",
+    "tests / briefs": r"node tools/policy/brief_lint\.mjs(;|$)",
+    "tests / browser": r"node tests/card_browser\.mjs",
+    "tests / closure-scope": r"python tests/closure\.py affected ",
+    "tests / closures": r"python -u tests/closure\.py check --in-dir ",
+    "tests / coverage": r"tools/coverage/coverage_tree\.sh fast",
+    "tests / coverage-ratchet": r"python3? (-I -S )?tests/coverage_ratchet\.py ",
+    "tests / fast (3.14)": r"\./tests/run\.sh$",
+    "tests / mutation": r"python3 tests/mutation_table\.py ",
+    "tests / typing": r"tests/typing_ruler\.py --mypy",
+    "validate / validate-hacs": r"uses hacs/action@",
+}
+_PIPED = re.compile(r"(?:^|[;&(]\s*|\$\()\s*(?:\w+=\S*\s+)*(?:python3?|node|bash|git|timeout)\s[^|]*(?<!\|)\|(?!\|)")
+
+
+def _job_lines(job: dict) -> "list[list[str]]":
+    """Each step's lines as the shell reads them: continuations joined, comments and heredoc bodies dropped."""
+    out = []
+    for st in job.get("steps") or []:
+        text = re.sub(r"<<-?'?(\w+)'?[^\n]*\n.*?\n[ \t]*\1\b", "", str(st.get("run") or f"uses {st.get('uses', '')}"), flags=re.S)
+        out.append([ln.strip() for ln in re.sub(r"\\\n\s*", "", text).splitlines() if not ln.lstrip().startswith("#")])
+    return out
+
+
+def _req_defects(docs: "dict[str, dict]", names: "list[str]") -> "list[str]":
+    out = [f"{n}: no row says what it runs" for n in names if n not in _REQ_RUNS]
+    out += [f"{n}: a row for a job the gate does not require" for n in _REQ_RUNS if n not in names]
+    for n in sorted(set(names) & set(_REQ_RUNS)):
+        unit, ctx = n.split(" / ", 1)
+        jobs = (docs.get(f"{unit}.yml") or {}).get("jobs") or {}
+        stem = ctx.split(" (")[0]
+        job = jobs.get(stem) or next((j for j in jobs.values() if str(j.get("name", "")).startswith(stem)), {})
+        lines = [ln for step in _job_lines(job) for ln in step if not re.match(r"(echo|printf|:|\w+=\S*$)", ln)]
+        if not any(re.search(_REQ_RUNS[n], ln) for ln in lines):
+            out.append(f"{n}: nothing it runs matches {_REQ_RUNS[n]!r}")
+    return out
+
+
+def _lost_status(docs: "dict[str, dict]") -> "list[str]":
+    """Steps that pipe a program into another without pipefail: GitHub's default shell is `bash -e` alone (#5339)."""
+    return [f"{f} {jid}: {st.get('name') or st.get('id')}"
+            for f, doc in docs.items() for jid, job in ((doc or {}).get("jobs") or {}).items()
+            if "selftest_step.sh" not in str(job.get("defaults"))
+            for st, lines in zip(job.get("steps") or [], _job_lines(job))
+            if "pipefail" not in str(st.get("run")) and st.get("shell") != "bash" and any(_PIPED.search(ln) for ln in lines)]
+
+
+_REQ_DOCS = {p.name: _yaml.safe_load(p.read_text()) for p in sorted(Path(".github/workflows").glob("*.yml"))}
+_REQ_NAMES = sorted({n for names in _cig_required.values() for n in names})
+_REQ_DEFECTS = _req_defects(_REQ_DOCS, _REQ_NAMES)
+
+
+def _req_emptied(name: str) -> "dict[str, dict]":
+    """The workflows with every command and action of one required job turned into `true`."""
+    unit, stem = name.split(" / ")[0] + ".yml", name.split(" / ")[1].split(" (")[0]
+    jobs = {k: {**j, "steps": [{"run": "true"} for _ in j.get("steps") or []]} if k == stem or str(j.get("name", "")).startswith(stem) else j
+            for k, j in _REQ_DOCS[unit]["jobs"].items()}
+    return {**_REQ_DOCS, unit: {"jobs": jobs}}
+
+
+_REQ_MISSED = [n for n in _REQ_NAMES if not _req_defects(_req_emptied(n), _REQ_NAMES)]
+R.check(
+    "each job the gate requires runs the command its row names, and a required job with no row is refused (#5340)",
+    not _REQ_DEFECTS and not _REQ_MISSED and bool(_req_defects(_REQ_DOCS, [*_REQ_NAMES, "tests / planted"]))
+    and len(_REQ_NAMES) == len(_REQ_RUNS),
+    f"defects={_REQ_DEFECTS}; emptied and not refused (null control)={_REQ_MISSED}",
+)
+_LOST = _lost_status(_REQ_DOCS)
+_LOST_NULL = [bool(_lost_status({"x.yml": {"jobs": {"j": {"steps": [{"run": r}]}}}})) for r in (
+    "python3 a.py | tee b", "X=1 python3 a.py \\\n  --b | tee c", "D=$(git diff | git hash-object --stdin)",
+    "set -o pipefail\npython3 a.py | tee b", "python3 a.py || exit 1", "# python3 a.py | tee b", "echo a | tee b")]
+R.check(
+    "no workflow step pipes a program's status away: each such step sets pipefail (#5339)",
+    not _LOST and _LOST_NULL == [True] * 3 + [False] * 4,
+    f"lost={_LOST}; plants (three lose it, four do not)={_LOST_NULL}",
+)
+
 # Forgery (DESIGN-P2 2.1, rev1 item 12(b)): exactly one job in ci.yml, and
 # none in any other workflow, has an id or `name:` that can render `gate` (a
 # `${{ }}` in a name matches any text); and no workflow grants `checks:
@@ -27670,13 +27761,14 @@ for _job in ("closures-autofix", "claims-autofix", "mutation-autofix"):
 # one moved into the `always()` report step (which also runs when nothing was
 # pushed), must not count. CI-1 (owner 2026-11-21): the one dispatching step is
 # _AF_DISPATCH, after the approve step. It runs only for a token push whose
-# approve step approved no `CI` run at the pushed SHA (approved_head). The
-# approve step sets approved_head only on such an approval.
+# approve step approved no `CI` run at the pushed SHA (approved_head). Which
+# approval counts is tools/pr/approve_bot_runs.sh's own, held by its self-test;
+# here: each job runs the base's copy of it, and nothing approves beside it.
 _AF_DISPATCHED = {"ci.yml"}
 _AF_DISPATCH = "Dispatch the umbrella when no held run was approved"
-_AF_APPROVED = ('              approved=$((approved + 1))\n'
-                '              if [ "$name" = CI ] && grep -qxF "$id" <<< "$hits"; then\n'
-                '                echo "approved_head=true" >> "$GITHUB_OUTPUT"\n')
+_AF_APPROVED = ('| bash "$tool" "$RUNNER_TEMP/approved.txt"\n'
+                '          if test -s "$RUNNER_TEMP/approved.txt"; then echo "approved_head=true" >> "$GITHUB_OUTPUT"; fi\n')
+_AF_TOOL = 'tool="$RUNNER_TEMP/pinned/approve_bot_runs.sh"\n'
 
 
 def _af_dispatches(step: str) -> set[str]:
@@ -27695,6 +27787,8 @@ def _af_defects(job_text: str) -> "list[str]":
         return [f"dispatching steps {[steps[i].splitlines()[0] for i in disp]}, not one `{_AF_DISPATCH}` of ci.yml"]
     if len(appr) != 1 or appr[0] > disp[0]:
         out.append("the dispatch does not follow the one approve step")
+    elif "/approve\"" in job_text or _AF_TOOL not in steps[appr[0]]:
+        out.append("the approve step does not run the base's approve_bot_runs.sh, or a second approver stands beside it")
     elif "id: approve\n" not in steps[appr[0]] or _AF_APPROVED not in steps[appr[0]]:
         out.append("the approve step sets no approved_head on a CI run's approval at the pushed SHA")
     cond = re.search(r"^        if: (.*)$", steps[disp[0]], re.M)
@@ -27715,8 +27809,8 @@ for _job in ("closures-autofix", "claims-autofix", "mutation-autofix"):
                                                    "          echo \"token_push=true\" >> \"$GITHUB_OUTPUT\"\n"
                                                    "          gh workflow run ci.yml --ref \"$HEAD_REF\"\n", 1),
         "dispatch beside an approval": _jt.replace(" && steps.approve.outputs.approved_head != 'true'", "", 1),
-        "approved_head on any approval": _jt.replace('if [ "$name" = CI ] && grep -qxF "$id" <<< "$hits"; then',
-                                                     "if true; then", 1),
+        "approved_head on any approval": _jt.replace('if test -s "$RUNNER_TEMP/approved.txt"; then', "if true; then", 1),
+        "the pull request's own approver": _jt.replace(_AF_TOOL, 'tool=tools/pr/approve_bot_runs.sh\n', 1),
     }
     _af_missed = sorted(k for k, t in _af_null.items() if t == _jt or not _af_defects(t))
     R.check(
@@ -39477,7 +39571,7 @@ def _mm_defects(text: str) -> "list[str]":
     if not re.search(r'gh workflow run ci\.yml --ref "\$branch" -f pr="\$pr" -f base="\$base"', runs):
         out.append("the ci.yml dispatch does not pass -f pr and -f base")
     reads = [r for r in re.findall(r"while read -r ([^;]+); do", runs) if r.split()[0] == "branch"]
-    if len(reads) != 2 or any(len(r.split()) != 4 for r in reads):
+    if len(reads) != 1 or any(len(r.split()) != 4 for r in reads):
         out.append(f"pushed.txt readers {reads} do not read four fields")
     # CI-1 + owner 2026-12-22: approve first, then check existing green/active CI runs, then
     # dispatch (each even past a failed earlier step). Heads already approved, or with a
@@ -39500,9 +39594,8 @@ def _mm_defects(text: str) -> "list[str]":
         out.append(f"the dispatch step's if: {steps[dp].get('if')!r}, not !cancelled()")
     elif 'ci-present.txt' not in str(steps[dp].get("run", "")):
         out.append("the dispatch step does not skip heads recorded in ci-present.txt")
-    elif not re.search(r'approved=\$\(\(approved \+ 1\)\)\n\s*\[ "\$name" != CI \] \|\| '
-                       r'echo "\$branch \$sha" >> "\$RUNNER_TEMP/approved\.txt"\n', str(steps[ap].get("run", ""))):
-        out.append("the approve step does not record `branch sha` in approved.txt on a CI run's approval")
+    elif 'bash tools/pr/approve_bot_runs.sh "$RUNNER_TEMP/approved.txt" < "$RUNNER_TEMP/pushed.txt"' not in str(steps[ap].get("run", "")):
+        out.append("the approve step does not hand pushed.txt to approve_bot_runs.sh and take approved.txt from it")
     return out
 
 
@@ -42493,7 +42586,11 @@ try:
         _ng_rec_out = Path(_ng_td, "o", "p", "r.json")
         _ng_main_rc = _ng.main(["record", "--record", str(Path(_ng_td, "none")),
                                 "--out", str(_ng_rec_out), "--sha", "s", "--ha", "v",
-                                "--run", "5", "--ran", "slow", "nightly-ha (stable)"])
+                                "--run", "5", "--decided", "true", "--ran", "slow", "nightly-ha (stable)"])
+        # A gate that published no decision skipped nothing: no record (#5339).
+        _ng_undecided = (_ng.main(["record", "--record", str(Path(_ng_td, "none")), "--out",
+                                   str(Path(_ng_td, "u.json")), "--sha", "s", "--run", "5", "--decided", ""]),
+                         Path(_ng_td, "u.json").exists())
         _ng_gho = Path(_ng_td, "gho")
         # As the workflow runs it: a script, so its entry point is read too.
         _ng_dec_rc = subprocess.run(
@@ -42536,15 +42633,16 @@ try:
         _ng.new_record(_NG_REC, "b", "2027.1.0", "9", [])["ha"] == ""
         and _ng.new_record(_NG_REC, "b", "2026.12.0", "9", [])["ha"] == "2026.12.0",
         _ng_forced_rc == 0,
+        _ng_undecided == (1, False),
     ]
 except Exception as _ng_io_exc:  # noqa: BLE001 -- one red check, never a partial run
     _NG_IO = [f"{type(_ng_io_exc).__name__}: {_ng_io_exc}"]
 R.check(
     "the nightly gate's closures, git reads, outputs and subcommands",
-    _NG_IO == [True] * 8,
+    _NG_IO == [True] * 9,
     "(lane_paths, git_changed ancestor/reverse/unknown, read_json + record rc, record file, "
     "forced decide outputs, a skip's outputs and notice, ha kept only when proven, "
-    f"forced decide reads no lane table) -> {_NG_IO}",
+    f"forced decide reads no lane table, no record without a decision) -> {_NG_IO}",
 )
 R.check(
     "nightly-status reads a gate-skipped lane as satisfied only by its recorded green run",

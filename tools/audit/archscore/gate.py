@@ -98,17 +98,17 @@ def self_test() -> list[tuple[str, bool]]:
 
 
 def drive_main(base: dict, head: dict) -> tuple[int, str]:
-    """main() over two stubbed vectors, with an empty body."""
-    real, vectors, buf = vector_at, iter((base, head)), io.StringIO()
+    """main() over two stubbed vectors, with an empty body. It reads no git: an audit export has none (#5481)."""
+    real, vectors, buf = {k: globals()[k] for k in ("vector_at", "merge_base")}, iter((base, head)), io.StringIO()
     with tempfile.TemporaryDirectory() as tmp:
         body = Path(tmp) / "body.md"
         body.write_text("")
-        globals()["vector_at"] = lambda ref: next(vectors)
+        globals().update(vector_at=lambda ref: next(vectors), merge_base=lambda a, b: a)
         try:
             with contextlib.redirect_stdout(buf):
                 rc = main(["gate.py", "--base", "HEAD", "--head", "HEAD", "--body", str(body)])
         finally:
-            globals()["vector_at"] = real
+            globals().update(real)
     return rc, buf.getvalue()
 
 
@@ -118,17 +118,22 @@ def vector_at(ref: str) -> dict:
         return vector.measure(score.tree_of(ref, Path(tmp)))
 
 
+def merge_base(a: str, b: str) -> str:
+    return subprocess.run(["git", "-C", str(score.REPO), "merge-base", a, b],
+                          capture_output=True, text=True, check=True).stdout.strip()
+
+
 def main(argv: list[str]) -> int:
     if "--self-test" in argv:
-        bad = [name for name, ok in self_test() if not ok]
-        print("\n".join(f"FAIL {n}" for n in bad) or "gate self-test: all cases pass")
+        cases = self_test()
+        bad = [name for name, ok in cases if not ok]
+        print("\n".join([*(f"FAIL {n}" for n in bad), f"archscore gate self-test: {len(cases)} checks, {len(bad)} failed"]))
         return 1 if bad else 0
     arg = {k: argv[argv.index(k) + 1] for k in ("--base", "--head", "--body") if k in argv}
     if set(arg) != {"--base", "--head", "--body"}:
         print(__doc__)
         return 2
-    base = subprocess.run(["git", "-C", str(score.REPO), "merge-base", arg["--base"], arg["--head"]],
-                          capture_output=True, text=True, check=True).stdout.strip()
+    base = merge_base(arg["--base"], arg["--head"])
     try:
         b, h = vector_at(base), vector_at(arg["--head"])
     except score.UnsupportedEntry as e:

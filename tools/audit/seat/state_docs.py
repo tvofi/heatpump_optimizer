@@ -782,11 +782,13 @@ def self_test() -> int:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
     from throwaway_git import throwaway_git_clone, throwaway_git_init
     fails: list[str] = []
+    seen: list[str] = []
     # The fixtures are round 9's: the roster files below are named
     # wave-r9-groups.json, so the derived state is round 9's.
     STATE_REF, _, WRITE_SET = state_of(9)
 
     def ok(name: str, cond, got="") -> None:
+        seen.append(name)
         if not cond:
             fails.append(f"{name} (got: {got})")
 
@@ -1477,7 +1479,7 @@ def self_test() -> int:
     if fails:
         print(f"{len(fails)} self-test check(s) failed: " + ", ".join(fails))
         return 1
-    print("state_docs self-test: all checks passed")
+    print(f"state_docs self-test: {len(seen)} checks, 0 failed")
     return 0
 
 
