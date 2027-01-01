@@ -1157,11 +1157,9 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
 def _economy_floor(coord: Any, now: datetime) -> float:
     """The comfort floor in force less economy's widening, never under 15 degC.
 
-    The floor is the rails' first: the group the indoor thermometer stands in.
+    With zone groups the first one's: the indoor thermometer stands in it (``coordinator.house_level``).
     """
-    rails = coord.floor_rails(now)
-    widened = widened_floor(rails[0][1], (ECONOMY_MIN_TEMP_WIDENING,)) if rails else ECONOMY_ABSOLUTE_FLOOR
-    return max(ECONOMY_ABSOLUTE_FLOOR, widened)
+    return max(ECONOMY_ABSOLUTE_FLOOR, widened_floor(coord.comfort_floors_c(now)[0], (ECONOMY_MIN_TEMP_WIDENING,)))
 
 
 def _space_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> str | None:
