@@ -49,6 +49,8 @@ class SolveReadings:
     room_heat_kw: np.ndarray | None
     fuel_sek_per_kwh: dict[str, float | None]
     source: dict[str, Any] | None
+    #: The availability reading ``source`` rests on, which the live solve publishes.
+    source_reading: Any
     solved_charge: bool
     solved_running: bool
     draw: Any

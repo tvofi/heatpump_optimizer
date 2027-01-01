@@ -9595,7 +9595,7 @@ _R12SC_UNREAD = {
     "snapshot.dt_hours", "snapshot.horizon_hours", "horizon.snowfall", "state.dhw_charge_under_way",
     "horizon.raw_precipitation", "horizon.raw_solar_radiation", "horizon.grid_fee",
     "snapshot.taken_at",  # ages a measured silent cap alone, and this house meters no power
-    "snapshot.moved_from_c",
+    "snapshot.moved_from_c", "snapshot.source_reading",
 }
 
 

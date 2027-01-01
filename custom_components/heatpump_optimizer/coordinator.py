@@ -4043,10 +4043,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self._mode == MODE_ECONOMY, open_window=self._learned.vent_cusum.tripped, away=self._away_state.active, manual_pin=pins[0] is not None, two_zone=params.two_floors),
             config, state.room_temperature, solve_now, zone_temps=state.zone_temperatures))
         state = duty_switch.solve_fields(duty_switch.record_for(self), state, signals, self._current_action, pump_signals.observed_duty(signals.duty, signals.duty_since, params.dhw_enabled))["state"]
-        source, reading = hybrid_source.forecast(
-            ctx._config, hybrid_source.flags_of(self), _live_reader(self), n, cooling=bool(signals.mode.cooling))
-        hybrid_source.observe(self, reading=reading)
-        readings = _solve_readings(self, horizon, params, pins, source, config.target_temp)
+        readings = _solve_readings(self, horizon, params, pins, config.target_temp)
+        hybrid_source.observe(self, reading=readings.source_reading)
         return solve_record.SolveRecord(
             config, params, _solve_inputs(readings, horizon, config, params, state, solve_now, {}), band, readings, horizon)
 
@@ -8107,14 +8105,15 @@ def _solve_inputs(
 
 def _solve_readings(
     coord: HeatPumpOptimizerCoordinator, horizon: Any, params: ThermalParameters,
-    pins: tuple[np.ndarray | None, np.ndarray | None], source: dict[str, Any] | None, moved_from_c: float,
+    pins: tuple[np.ndarray | None, np.ndarray | None], moved_from_c: float,
 ) -> solve_record.SolveReadings:
     """The one reading of everything that bounds a solve, for the live plan and the card's what-if alike."""
     ctx = _ctx_of(coord)
     cfg, raw, opt_config = ctx._config, dict(ctx._config), ctx._opt_config
     rec = duty_switch.record_for(coord)
     signals = coord._pump_signals
-    n = len(horizon.prices)
+    n, cooling = len(horizon.prices), bool(signals.mode.cooling)
+    source, source_reading = hybrid_source.forecast(cfg, hybrid_source.flags_of(coord), _live_reader(coord), n, cooling=cooling)
     caps, cap_reasons = quiet_windows.tighten_caps(  # the fuse guard (#3), then the learned capacity (#17)
         solve_record.fuse_caps(cfg, coord._baseline_house_load(n)), None,
         coord._capacity_caps(
@@ -8126,8 +8125,8 @@ def _solve_readings(
         optimizer_active=coord._mode != MODE_OFF, quiet_states=quiet_windows.state_snapshot(raw, ctx.hass.states.get),
         space_pins=pins[0], dhw_pins=pins[1], caps=caps, cap_reasons=cap_reasons,
         external_heat_kw=coord._external_heat_forecast(n),
-        room_heat_kw=room_source.forecast(room_source.states_for(coord), cfg, params, n, opt_config.dt_hours, cooling=bool(signals.mode.cooling)),
-        fuel_sek_per_kwh={WOOD_SOURCE: wood_fuel_sek_per_kwh(cfg)}, source=source,
+        room_heat_kw=room_source.forecast(room_source.states_for(coord), cfg, params, n, opt_config.dt_hours, cooling=cooling),
+        fuel_sek_per_kwh={WOOD_SOURCE: wood_fuel_sek_per_kwh(cfg)}, source=source, source_reading=source_reading,
         solved_charge=rec.solved_charge, solved_running=rec.solved_running,
         draw=copy.deepcopy(coord._accuracy.draw), lift=rooms.lift_of(coord), margins=coord._confidence_margins(n),
         mold_floors=coord._mold_floor_series(horizon.outdoor_temps, np.inf),
@@ -8139,13 +8138,9 @@ def _solve_readings(
 
 def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, params: ThermalParameters) -> solve_record.SolveReadings:
     """The card's readings, at the instant it asks; nothing is written, an expired manual plan included."""
-    ctx = _ctx_of(coord)
-    override = coord._manual_override
-    n, at = len(horizon.prices), plan_step_start(dt_util.now())
-    source = hybrid_source.forecast(
-        ctx._config, hybrid_source.flags_of(coord), _live_reader(coord), n, cooling=bool(coord._pump_signals.mode.cooling))[0]
-    pins = (None, None) if override is None or override.is_expired(at) else coord._manual_pins(at, n)
-    return _solve_readings(coord, horizon, params, pins, source, ctx._config.target_temperature)
+    override, at = coord._manual_override, plan_step_start(dt_util.now())
+    pins = (None, None) if override is None or override.is_expired(at) else coord._manual_pins(at, len(horizon.prices))
+    return _solve_readings(coord, horizon, params, pins, _ctx_of(coord)._config.target_temperature)
 
 # The typed config entry (runtime-data, Bronze): ``entry.runtime_data`` is the
 # entry's coordinator from ``async_setup_entry`` until Home Assistant unloads
