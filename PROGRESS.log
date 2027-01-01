@@ -31,3 +31,4 @@
 1798770667 HB load 1.63; archcal ended rc=0 lines=280 last=calibration pinned
 1798770734 HB REPLY D6-s5: report complete and saved: 4225 of 4225 units rowed, ledger check --plant rc 0, 77 findings, 14 non-findings. finish refuses on D6.M2 3937 of 4225: the other 288 are undecidable here, each tried, reason per unit in LEDGER.tsv (145 owner quotes with no second copy in any tracked file or commit message; 143 need GitHub state, a person's act, a third-party product or an absent host). D6.md step 2 bars counting them as examined. Please accept with these obstacles, or name the rows to go on with.
 1798770756 DONE returned
+1798770761 DONE finished
