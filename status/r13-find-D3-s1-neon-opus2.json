@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D3-s1-neon-opus2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T23:33:03Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D3-s1-neon"
+  ],
+  "updated_at": "2027-01-01T13:08:07Z",
+  "note": "commit 5969bb99aa7194ab663fc0434bee72b1723cc91a atop 43bc75f757; D3.M1=3270/3270, M2=1525/3270 (killed=1507 null_ok=1507/1507, survived=5, bi=13, +474 new kills, debt=1745), M3=0/3270 (9 ranked), M4=46/3270, M5=5/3270; preserved D3-s1-71..75 + 3 survivor leads s1_1020/s1_1933/s1_2144; guard_pins_fast rc=-1 ''; build_fast_patch_cache #1 rc=1 'AssertionError: bytecode mismatch on s1_327', #2 rc=0 'wall=31.5s'; gp_uk1/gp_uk2/feat_uk1..6/fmod_uk/fmod_uk2/solar_alignment_uk/debug_collect_uk/d3_m1_census/d3_m5_resources all rc=0 'RESULT swapins=0 count'; plan_view stdout-diff rc=0 'sha256: c024da0134f71851'; build_deliverable rc=0 'decided=1525/3270 (46.6%)'; git push rc=0 'HEAD -> probe/r13-find-D3-s1-neon'; NOT RUN: remaining 1745 undecided sites, quiet-window GATE_SCOPE=full GOLDEN_MODE=drift, env_drift.py --all per mutant, 80 needs_subprocess, stress.py/edge.py/backtest.py, -hb push"
 }
