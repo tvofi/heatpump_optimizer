@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.core import HomeAssistant
 
 from . import pump_mode, quiet_windows, write_door
-from .arbiter_record import NIGHT_KEYS
+from .arbiter_record import NIGHT_KEYS, SLOTS
 from .entry_config import EntryConfig
 from .inputs import parse_bool, read_setpoint, write_setpoint, write_setpoint_c
 from .log_latch import log_held
@@ -20,6 +20,9 @@ from .modbus_prefill import night_mode_write_ids, package_prefix
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
+
+#: Slot -> its hold's key in :data:`off_restore.HOLDS`: one hold per slot.
+HOLD_KEYS = {**{slot: f"pump_arbiter_{slot}" for slot in (*SLOTS, *NIGHT_KEYS)}, "space_setpoint": "pump_arbiter_space"}
 
 #: A set-point reading this far from the value, K, still reads as the value.
 SETPOINT_TOLERANCE = 0.3
@@ -50,7 +53,11 @@ def slot_entity(config: Any, slot: str) -> Any:
 
 def observed(hass: HomeAssistant, config: Any, slot: str) -> Any:
     """``slot``'s reading, or ``None`` when there is none: an unavailable select is not a mode."""
-    entity = slot_entity(config, slot)
+    return reading(hass, slot, slot_entity(config, slot))
+
+
+def reading(hass: HomeAssistant, slot: str, entity: Any) -> Any:
+    """:func:`observed` of ``entity``, whatever the config names now."""
     raw: Any = getattr(hass.states.get(entity) if entity else None, "state", None)
     if slot in NIGHT_KEYS:
         try:
@@ -88,15 +95,18 @@ def service(slot: str, state: Any, value: Any) -> tuple[str, dict[str, Any]] | N
     return None
 
 
-async def send(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, slot: str, entity: str, state: Any, value: Any) -> bool:
-    """The slot's one service call; True once it landed. A failure is logged once and retried on the next tick."""
-    made = service(slot, state, value)
+async def put(hass: HomeAssistant, slot: str, entity: str, value: Any) -> Any:
+    """The slot's one service call, a night register in its own unit and a set-point in degC; it may raise."""
+    made = service(slot, hass.states.get(entity), value)
+    if made is None:
+        return await (write_setpoint if slot in NIGHT_KEYS else write_setpoint_c)(hass, entity, value)
+    return await write_door.call(hass, entity.split(".", 1)[0], made[0], {"entity_id": entity, **made[1]})
+
+
+async def send(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, slot: str, entity: str, value: Any) -> bool:
+    """:func:`put`; True once it landed. A failure is logged once and retried on the next tick."""
     try:
-        if made is None:  # a night register in its own unit, a set-point in degC
-            sent = await (write_setpoint if slot in NIGHT_KEYS else write_setpoint_c)(hass, entity, value)
-        else:
-            sent = await write_door.call(hass, entity.split(".", 1)[0], made[0], {"entity_id": entity, **made[1]})
-        if not sent:
+        if not await put(hass, slot, entity, value):
             raise RuntimeError("it is away, or takes no value on its step in its range")
     except Exception as err:  # noqa: BLE001 - retried on the next tick
         log_held(entry, f"arbiter_write:{slot}", True, "Pump duty: writing %s to %s failed: %s", value, entity, err)

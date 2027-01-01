@@ -2532,7 +2532,8 @@ async def _async_hand_back(coord: Any) -> bool:
     """Off restore retry and stale hand-back (fault-held); every cycle runs it (#4398)."""
     stale = _plan_let_go(coord)
     await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord._mode == MODE_OFF, stale and not fault_hold.held(coord.entry))
-    await number_restore.async_release_on_off(coord.hass, coord.entry, _ctx_of(coord)._config)
+    if coord._freq_fallback and not fault_hold.held(coord.entry):  # control stood down: the register is the pump's again (D16-s3-04)
+        await off_restore.async_restore(coord.hass, coord.entry, _ctx_of(coord)._config, "stood_down", only={number_restore.FREQUENCY_RESTORE})
     return stale
 
 
@@ -7635,8 +7636,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         The learning fold skips every interval :func:`_freq_fold_blocked`
         refuses -- immersion (#11 owns resistive draw) and a defrost among
-        them. The watchdog rests only through a defrost: divergence
-        evidence is about the write path, not about what the meter reads.
+        them. The watchdog rests through a defrost and a latched fault, which
+        writes nothing (D16-s3-75): divergence evidence is about the write
+        path, not about what the meter reads.
         """
         ctx = getattr(self, "_ctx", self)
         if (
@@ -7665,7 +7667,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # idle must not stand control down.
             watch_active = (
                 planned_draw_runs(pump_arbiter.served_kw(self, self._commanded_split())) and reported >= hz_min
-                and not defrost_interval(self._pump_signals.defrosting)
+                and not defrost_interval(self._pump_signals.defrosting) and not fault_hold.held(self.entry)
             )
             if self._freq_watchdog.note_report(reported, active=watch_active):
                 # Three consecutive divergent ticks: the hardware is not
