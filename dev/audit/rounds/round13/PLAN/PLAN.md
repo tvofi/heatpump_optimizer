@@ -31,7 +31,7 @@ Status: waits for plan review, then for the owner. No product fixer starts befor
 
 ## 3. Architecture
 
-**How it was sought.** All 18 parts of the program were drawn from the code, and for each the best move left was looked for, with the reason where it is not made (VIEWS.md). Eleven moves were tried as prototypes and measured with the score's own tool.
+**How it was sought.** All 18 parts of the program were drawn from the code, and for each the best move left was looked for, with the reason where it is not made (VIEWS.md). Thirteen moves were tried as prototypes and measured with the score's own tool; no test suite was run on them, so each figure is a prediction.
 
 **The idea of the round: one owner for each thing that today has several.** One step of the physics. One door for writes to the pump and one list of what must be given back. One record of what a person asked for and until when. One list of limits for the plan and the what-if. One rule for what a learner may learn from. One answer to which sensor to buy next. One place where a notice ends. Most features of this round would otherwise add one more copy each.
 
@@ -52,7 +52,7 @@ Status: waits for plan review, then for the owner. No product fixer starts befor
 
 **This is the gain before features.** One new copy of a physics block costs 8.9 and would lose the target by itself; one new function with more than ten parameters costs 1.0. So no pull request may raise either measure once its move has landed, explained or not, and the score is read from the baseline at every release cut, not only at the end.
 
-**The rule on spread is not met.** No measure may give more than 40 % of the gain. Removing all three duplicated blocks gives 17.9; the other measures would then have to give 26.8, and 8.3 is planned, 9.7 at most with card work worth little. Keeping one copy would still ask for 13.4. An attacker searched all eighteen parts for a missed move worth 1 or more and found none. Finding D7-s4-76 says the same in its own way: 30 % off all nine measures gives 6.6, of which the duplicated blocks are 3.3.
+**The rule on spread is not met.** No measure may give more than 40 % of the gain. Removing all three duplicated blocks gives 17.9; the other measures would then have to give 26.8, and 8.3 is planned, 9.7 at most with card work worth little. Keeping one copy would still ask for 13.4. The judge called meeting both possible and dear. An attacker looked for a missed honest move worth 1 or more and found none. Finding D7-s4-76 says the same in its own way: 30 % off all nine measures gives 6.6, of which the duplicated blocks are 3.3.
 
 **A second rule is open today.** `reflective_writes`, a trip wire outside the score, stands at 15 on main against 13 at the baseline, since the step-speed work merged after it. R13-SEAM-SPEED takes it back to 13. If that cannot be done without losing the speed, it is a second exception to ask for.
 
