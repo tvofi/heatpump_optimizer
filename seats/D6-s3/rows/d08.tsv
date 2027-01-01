@@ -1,0 +1,118 @@
+2308	no-claim	-	-	-	page description
+2309	label	-	custom_components/heatpump_optimizer/config_flow.py:1923	_F("grid_fees", CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT, _select(grid_fee.catalog_choices(), 'dso_product'))	-
+2310	label	-	custom_components/heatpump_optimizer/config_flow.py:1924	_F("grid_fees", CONF_GRID_FEE_MODE, DEFAULT_GRID_FEE_MODE, ...)	-
+2311	label	-	custom_components/heatpump_optimizer/config_flow.py:1925	_F("grid_fees", CONF_GRID_FEE_FIXED, DEFAULT_GRID_FEE_FIXED, _money(5, 0.01, "/kWh"))	-
+2312	label	-	custom_components/heatpump_optimizer/config_flow.py:1926	_F("grid_fees", CONF_GRID_FEE_RULES, ...)	-
+2313	label	-	custom_components/heatpump_optimizer/config_flow.py:1927	_F("grid_fees", CONF_GRID_FEE_ENTITY, _STORED, _entity_of('sensor'))	-
+2314	label	-	custom_components/heatpump_optimizer/config_flow.py:1928	_F("grid_fees", CONF_CONTRACT_FIXED_PRICE, DEFAULT_CONTRACT_FIXED_PRICE, ...)	-
+2316	claim	match	custom_components/heatpump_optimizer/grid_fee.py:506	"dated": "2026 (until 2026-05-31)",	SWEDEN_CATALOG rows dated
+2317	claim	match	custom_components/heatpump_optimizer/grid_fee.py:556	CONF_GRID_FEE_MODE: MODE_RULES, CONF_PEAK_TARIFF_ENABLED: True,	writes rules + peak fields
+2318	claim	match	custom_components/heatpump_optimizer/grid_fee.py:542	row = SWEDEN_CATALOG.get(str(product_id))	no end-date check; verify part is advice
+2319	claim	match	custom_components/heatpump_optimizer/config_flow.py:2085	if cleaned.get(CONF_DSO_PRODUCT) == stored.get(CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT): return cleaned	-
+2320	claim	match	custom_components/heatpump_optimizer/config_flow.py:2085	if cleaned.get(CONF_DSO_PRODUCT) == stored.get(CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT): return cleaned	-
+2321	claim	match	custom_components/heatpump_optimizer/grid_fee.py:542	if row is None: _LOGGER.warning(...); return None	-
+2322	no-claim	-	-	-	definition of a grid fee
+2323	claim	external	custom_components/heatpump_optimizer/coordinator.py:2039	return None if spot is None or (fee := coord._current_grid_fee(dt_util.now())) is None else spot + fee	Tibber/price-sensor contents external; fee is added to spot
+2324	claim	match	custom_components/heatpump_optimizer/grid_fee.py:355	return self._rules_fee(when) if self.mode == MODE_RULES else 0.0	entity branch at grid_fee.py:354
+2325	claim	match	custom_components/heatpump_optimizer/grid_fee.py:348	return self.fixed + sum(rule.rate for rule in self.rules if rule.applies(when))	entity: self.fixed + value
+2326	claim	match	custom_components/heatpump_optimizer/grid_fee.py:325	if mode != MODE_NONE: fixed = EntryConfig.from_mapping(config).grid_fee_fixed	-
+2327	no-claim	-	-	-	-
+2328	claim	match	custom_components/heatpump_optimizer/grid_fee.py:272	for line in re.split(r"(?<!\d),|,(?!\d)", chunk):	newline/; also separate; example parses
+2329	claim	match	custom_components/heatpump_optimizer/grid_fee.py:348	return self.fixed + sum(rule.rate for rule in self.rules if rule.applies(when))	None months/days/hours means any
+2330	claim	match	custom_components/heatpump_optimizer/grid_fee.py:272	for line in re.split(r"(?<!\d),|,(?!\d)", chunk):	rate uses replace(",", ".")
+2331	claim	match	custom_components/heatpump_optimizer/coordinator.py:2044	return reading_price(entry_reader(...).read(CONF_GRID_FEE_ENTITY))	-
+2332	claim	partial	custom_components/heatpump_optimizer/grid_fee.py:354	return None if value is None else self.fixed + value	added only when Grid transfer fee = Live sensor; ignored in None/rules mode (unreadable: fixed only)
+2333	no-claim	-	-	-	what to enter
+2334	claim	match	custom_components/heatpump_optimizer/coordinator.py:7356	if kwh > 0 and fixed_price > 0: fixed_cost = kwh * fixed_price	en.json sensor name is "Cost Contract Comparison"
+2335	claim	match	custom_components/heatpump_optimizer/coordinator.py:7356	if kwh > 0 and fixed_price > 0:	-
+2358	no-claim	-	-	-	page summary
+2361	label	-	custom_components/heatpump_optimizer/config_flow.py:1959	learning_features section "weather"	-
+2362	label	-	custom_components/heatpump_optimizer/const.py:1243	CONF_OPEN_WINDOW_RELAX_ENABLED	-
+2363	label	-	custom_components/heatpump_optimizer/const.py:641	CONF_OUTAGE_RECOVERY_ENABLED	-
+2364	label	-	custom_components/heatpump_optimizer/const.py:1280	CONF_PRECIP_TYPE_ENABLED	-
+2365	label	-	custom_components/heatpump_optimizer/const.py:1284	CONF_SNOW_ROOF_FACTOR_ENABLED	-
+2366	claim	match	custom_components/heatpump_optimizer/learning_freeze.py:263	if sample in _ROOM_AIR_KINDS and facts.ventilation: return REASON_VENTILATION	no option gates it
+2367	claim	match	custom_components/heatpump_optimizer/coordinator.py:4035	relax = self._learned.vent_cusum.tripped and ...open_window_relax_enabled	OPEN_WINDOW_RELAX_C 1.0; floor ECONOMY_ABSOLUTE_FLOOR 15.0
+2368	claim	match	custom_components/heatpump_optimizer/const.py:1244	DEFAULT_OPEN_WINDOW_RELAX_ENABLED: Final = False	-
+2369	claim	external	-	-	behaviour of grid after outages
+2370	claim	match	custom_components/heatpump_optimizer/coordinator.py:3990	if self._outage_recovery_active(now) and not np.isfinite(threshold): threshold = 0.0	gap >90 min at restart; 2.0 h; DHW 45 min unless tank short
+2371	claim	external	-	-	building physics
+2372	claim	match	custom_components/heatpump_optimizer/coordinator.py:4980	precip_array = precip_array * _liquid_fraction(	without flag raw precipitation used
+2373	claim	match	custom_components/heatpump_optimizer/coordinator.py:4971	overlay_humidity_snow(self._open_meteo, humidity, snowfall, ...)	snowfall has no entity fallback
+2374	claim	match	custom_components/heatpump_optimizer/coordinator.py:4988	solar_list = [s * SNOW_ROOF_DAMPING for s in solar_list]	0.5; SNOW_ROOF_DAYS 2.0
+2375	claim	match	custom_components/heatpump_optimizer/const.py:1292	SNOW_ROOF_DAMPING: Final = 0.5	factor + holding period
+2376	label	-	custom_components/heatpump_optimizer/config_flow.py:1964	learning_features section "model"	-
+2377	label	-	custom_components/heatpump_optimizer/const.py:1301	CONF_CAPACITY_CURVE_ENABLED	-
+2378	label	-	custom_components/heatpump_optimizer/const.py:1350	CONF_CURVE_LEARNING_ENABLED	-
+2379	label	-	custom_components/heatpump_optimizer/const.py:1334	CONF_INTERNAL_GAINS_LEARNING_ENABLED	-
+2380	label	-	custom_components/heatpump_optimizer/const.py:1313	CONF_SOLAR_APERTURE_LEARNING_ENABLED	-
+2381	claim	external	-	-	manufacturer spec
+2382	claim	match	custom_components/heatpump_optimizer/thermal_learning.py:1269	entry[0] = max(thermal_kw, float(entry[0]) * (CAPACITY_FORGET if nameplate else 1.0))	caps applied in coordinator._capacity_caps
+2383	claim	match	custom_components/heatpump_optimizer/coordinator.py:6552	floor = max(CAPACITY_FLOOR_FRACTION * p_max, run_floor_kw or 0.0)	CAPACITY_FLOOR_FRACTION 0.6
+2384	no-claim	-	-	-	background
+2385	claim	match	custom_components/heatpump_optimizer/curve_learning.py:163	self.bias = float(np.clip(self.bias - step, BIAS_MIN, BIAS_MAX))	STEP_K 0.2 x max 3 steps in 7 days = 0.6; miss sets bias=0.0 (curve_learning.py:147)
+2386	claim	match	custom_components/heatpump_optimizer/curve_learning.py:44	BIAS_MAX = 0.0	-
+2387	claim	external	-	-	household behaviour
+2388	claim	partial	custom_components/heatpump_optimizer/fabric_learning.py:277	return INTERNAL_GAINS_MAX_FACTOR * max(float(params.internal_gains), 0.05)	ceiling is 3x max(configured, 0.05), so above 3x configured when configured <0.05; rest matches
+2389	no-claim	-	-	-	background
+2390	claim	match	custom_components/heatpump_optimizer/thermal_learning.py:1313	np.clip(m["scale"] + m["cov"] / m["var"], SOLAR_APERTURE_MIN, SOLAR_APERTURE_MAX)	0.3 / 2.0
+2391	label	-	custom_components/heatpump_optimizer/config_flow.py:1961	learning_features section "plant"	-
+2392	label	-	custom_components/heatpump_optimizer/const.py:1246	CONF_IMMERSION_FEEDBACK_ENABLED	-
+2393	no-claim	-	-	-	interpretation
+2394	claim	match	custom_components/heatpump_optimizer/coordinator.py:6530	return 2.0 if recent >= 3 else 0.0	3 events/14 days; ledger line at pump_signals.py:278 (booster/backup flags use their own lines)
+2396	no-claim	-	-	-	page description with placeholders
+2399	label	-	custom_components/heatpump_optimizer/config_flow.py:1853	group="mode"	-
+2401	claim	match	custom_components/heatpump_optimizer/entry_config.py:747	if two_zone_mode == const.TWO_ZONE_MODE_ON: return True / OFF: return False	-
+2402	claim	match	custom_components/heatpump_optimizer/entry_config.py:751	return any(key in config for key in TWO_ZONE_FIELDS)	-
+2403	label	-	custom_components/heatpump_optimizer/config_flow.py:1854	thermal_model_zones section "zones"	-
+2413	claim	match	custom_components/heatpump_optimizer/fabric_learning.py:585	phi = [house_loss_confidence(scale_samples), *(house_loss_confidence(n) for n in samples)]	inexpressible values reset
+2422	label	-	custom_components/heatpump_optimizer/config_flow.py:1859	thermal_model_zones section "split"	-
+2435	claim	match	custom_components/heatpump_optimizer/device_prefill.py:292	def resolve_with_fallback(records)	prefix route: modbus_prefill.candidates
+2436	claim	match	custom_components/heatpump_optimizer/config_flow.py:3954	if device_id: ... else: prefix = str(user_input.get(CONF_MODBUS_PREFILL_PREFIX) or DEFAULT...)	list matches modbus_prefill.infer
+2437	claim	match	custom_components/heatpump_optimizer/config_flow.py:3982	if value not in (None, "")	-
+2438	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:262	found = {**_hot_water(snap), **_plant(snap, current)}	no house/emitter keys suggested
+2443	label	-	custom_components/heatpump_optimizer/config_flow.py:2286	vol.Optional(_PREFILL_DEVICE): selector.DeviceSelector(	-
+2444	label	-	custom_components/heatpump_optimizer/config_flow.py:1970	_F("modbus_prefill", CONF_MODBUS_PREFILL_PREFIX, ...)	-
+2464	label	-	custom_components/heatpump_optimizer/config_flow.py:1976	_F("modbus_prefill", CONF_PREFILL_OFFER, DEFAULT_PREFILL_OFFER, selector.BooleanSelector())	-
+2465	claim	match	custom_components/heatpump_optimizer/config_flow.py:3961	resolution, sourced = _device_source(self.hass, str(device_id))	-
+2466	claim	match	custom_components/heatpump_optimizer/config_flow.py:3965	user_input.get(CONF_MODBUS_PREFILL_PREFIX)	-
+2467	claim	partial	custom_components/heatpump_optimizer/config_flow.py:3969	snap = modbus_prefill.snapshot(self.hass.states.get, resolved)	definitions/names only map roles; suggested values ARE read from the unit's entity states, contrary to "not from a reading of your unit"
+2468	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:95	CONF_OUTDOOR_TEMP_ENTITY: "sensor.{p}_outdoor_air_temperature",	-
+2469	claim	match	custom_components/heatpump_optimizer/config_flow.py:3976	self._prefill = (prefix if snap else None, tuple(suggested), notes)	-
+2470	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:81	_TENTHS = (404, 405, 406)	404=0x194 -> CONF_DHW_SETPOINT
+2471	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:228	CONF_DHW_MIN_TEMP: _scaled(snap, 406),	406=0x196
+2472	claim	partial	custom_components/heatpump_optimizer/modbus_prefill.py:229	CONF_DHW_WINDOWS: _window(snap, 712, 713) if schedule else None,	gate is register 711 non-zero; value 1 (bit 0, no day) also passes. Registers/encoding match
+2473	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1266	return {const.CONF_DHW_ENABLED: True}	explicit=True on pre-fill save; "Hot water page" exists
+2474	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:227	CONF_DHW_LEGIONELLA_TEMP: _scaled(snap, 405),	405=0x195
+2475	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:220	return float(7 // days) if days else None	register 714=0x2CA
+2476	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:241	CONF_SILENT_MODE_WINDOWS: _window(snap, 518, 519),	0x206/0x207; hour*256+minute
+2480	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:243	round(capacity / cop, 1) if capacity and capacity > 0 else None	cop = configured nominal; register unit external
+2481	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:245	CONF_SPACE_SETPOINT_UNIT: WRITE_TARGET_FLOW if water else None,	4109=0x100D, value 0
+2482	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:252	if water and ThermalParameters.from_config(dict(current)).two_zone_enabled	-
+2483	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:95	"sensor.{p}_outdoor_air_temperature"	modbus_prefill.py:268 suggests only if not current.get(slot)
+2484	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:96	"sensor.{p}_dhw_tank_temperature"	modbus_prefill.py:268 suggests only if not current.get(slot)
+2485	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:97	"sensor.{p}_leaving_water_temperature_t1"	modbus_prefill.py:268 suggests only if not current.get(slot)
+2486	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:98	"sensor.{p}_entering_water_temperature_tw_in"	modbus_prefill.py:268 suggests only if not current.get(slot)
+2487	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:99	"sensor.{p}_actual_compressor_frequency"	modbus_prefill.py:268 suggests only if not current.get(slot)
+2488	claim	match	custom_components/heatpump_optimizer/modbus_prefill.py:101	"binary_sensor.{p}_night_mode_frequency_reduction_active"	modbus_prefill.py:268 suggests only if not current.get(slot)
+2496	claim	partial	custom_components/heatpump_optimizer/config_flow.py:2891	if _prefill_offer_stored(self.hass) and prefill_offer.offered(_records_by_device(self.hass)):	offered when a device merely qualifies (resolves >=1 role), not when it can fill a setting; quick setup path shows device page even with switch off (config_flow.py:3085)
+2497	claim	partial	custom_components/heatpump_optimizer/config_flow.py:3085	return await self.async_step_device_prefill()	default False and stored; but quick-setup wizard shows device pre-fill page regardless of switch
+2499	claim	match	custom_components/heatpump_optimizer/config_flow.py:2754	vol.Required("scope", default=FACTORY_RESET_SCOPES[2])	-
+2500	claim	match	custom_components/heatpump_optimizer/coordinator.py:1071	_FACTORY_VOID: Final[...] = (	ledger, peaks, mode not voided
+2501	claim	match	custom_components/heatpump_optimizer/entry_config.py:698	def factory_settings(...): FACTORY_KEPT alone	exceptions listed in next sentence
+2502	claim	match	custom_components/heatpump_optimizer/entry_config.py:613	FACTORY_KEPT: Mapping[str, str] = MappingProxyType({	learned list is not exhaustive (also price model, capacity, solar aperture, gains voided)
+2503	claim	match	custom_components/heatpump_optimizer/coordinator.py:1136	coord._snapshot_ring.take(dt_util.now(), coord._learner_snapshot_payloads(), ...	-
+2504	claim	match	custom_components/heatpump_optimizer/snapshots.py:242	if self.snapshots and "before_reset" in self.snapshots[-1]:	SNAPSHOT_INTERVAL_DAYS 7.0
+2505	claim	match	custom_components/heatpump_optimizer/coordinator.py:1122	await hass.config_entries.async_setup(entry.entry_id)	-
+2506	label	-	custom_components/heatpump_optimizer/config_flow.py:2754	vol.Required("scope", ...)	-
+2507	label	-	custom_components/heatpump_optimizer/config_flow.py:2753	_FACTORY_RESET_SCHEMA "confirm"	-
+2508	claim	match	custom_components/heatpump_optimizer/config_flow.py:2754	_select(list(FACTORY_RESET_SCOPES), "factory_reset_scope")	-
+2509	claim	match	custom_components/heatpump_optimizer/config_flow.py:3629	if not user_input.get("confirm"): return await self._parent_menu("factory_reset")	-
+2511	claim	match	custom_components/heatpump_optimizer/assistant_flow.py:504	return await self._render_assistant_review()	nothing saved before review submit
+2512	claim	match	custom_components/heatpump_optimizer/assistant_flow.py:247	sections = diagnostics.redacted_published_sections(hass, entry, now or dt_util.utcnow())	copy/paste is user-driven
+2567	label	-	custom_components/heatpump_optimizer/assistant_flow.py:417	fields[vol.Optional(CONF_ZONE_GROUPS, default=approved)] = selector.BooleanSelector()	-
+2568	claim	match	custom_components/heatpump_optimizer/assistant.py:525	if len(items) > _MAX_SUGGESTIONS:	_MAX_SUGGESTIONS 12; format hpo-suggest/1
+2569	claim	match	custom_components/heatpump_optimizer/assistant_flow.py:533	answer = await async_answer_from_ai_task(self.hass, entity, prompt, tuple(catalog.items))	-
+2570	claim	match	custom_components/heatpump_optimizer/assistant_flow.py:147	"instructions": instructions,	prompt rebuilt at submit; also task_name and structure sent; retention external
+2571	claim	match	custom_components/heatpump_optimizer/assistant_flow.py:100	if answer and entity: return answer, entity, "assistant_one_source"	sole preselected entity ignored beside reply
+2693	claim	match	custom_components/heatpump_optimizer/assistant_flow.py:397	zones_approved = flat.pop(CONF_ZONE_GROUPS, None) is True	-

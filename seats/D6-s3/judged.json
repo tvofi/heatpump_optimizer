@@ -1,0 +1,78 @@
+{
+"437": [
+"unverifiable",
+"outcome of a solve or an opinion: no single deciding value in the tree"
+],
+"507": [
+"unverifiable",
+"outcome of a solve or an opinion: no single deciding value in the tree"
+],
+"509": [
+"unverifiable",
+"outcome of a solve or an opinion: no single deciding value in the tree"
+],
+"1642": [
+"unverifiable",
+"'insight feature' names no set in the code"
+],
+"4164": [
+"unverifiable",
+"the only model map in the tree is the cloud dispatcher's (opus -> pro); local subagent routing is not in the tree"
+],
+"4148": [
+"unverifiable",
+"names {plugin_root}/scripts or state-directory files; neither the plugin install nor the state directory is in the tree"
+],
+"4149": [
+"unverifiable",
+"names {plugin_root}/scripts or state-directory files; neither the plugin install nor the state directory is in the tree"
+],
+"4150": [
+"unverifiable",
+"names {plugin_root}/scripts or state-directory files; neither the plugin install nor the state directory is in the tree"
+],
+"4151": [
+"unverifiable",
+"names {plugin_root}/scripts or state-directory files; neither the plugin install nor the state directory is in the tree"
+],
+"4154": [
+"unverifiable",
+"names {plugin_root}/scripts or state-directory files; neither the plugin install nor the state directory is in the tree"
+],
+"4158": [
+"unverifiable",
+"names {plugin_root}/scripts or state-directory files; neither the plugin install nor the state directory is in the tree"
+],
+"4159": [
+"unverifiable",
+"names {plugin_root}/scripts or state-directory files; neither the plugin install nor the state directory is in the tree"
+],
+"4166": [
+"unverifiable",
+"names {plugin_root}/scripts or state-directory files; neither the plugin install nor the state directory is in the tree"
+],
+"4167": [
+"unverifiable",
+"names {plugin_root}/scripts or state-directory files; neither the plugin install nor the state directory is in the tree"
+],
+"4168": [
+"unverifiable",
+"names {plugin_root}/scripts or state-directory files; neither the plugin install nor the state directory is in the tree"
+],
+"4169": [
+"unverifiable",
+"names {plugin_root}/scripts or state-directory files; neither the plugin install nor the state directory is in the tree"
+],
+"4172": [
+"unverifiable",
+"names {plugin_root}/scripts or state-directory files; neither the plugin install nor the state directory is in the tree"
+],
+"4132": [
+"unverifiable",
+"names $HPO_PLUGIN_ROOT and a Python version the script does not set; the plugin install is not in the tree"
+],
+"4135": [
+"unverifiable",
+"the plugin's hooks.json is not in the tree; no file in tools/ names hpo-main-checkout-guard.sh"
+]
+}
