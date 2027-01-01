@@ -3906,7 +3906,7 @@ class HeatPumpOptimizer:
         and with zone groups, whose pump still takes one.
         Both zones map the one power schedule onto the band in force.
         """
-        if self.model.params.nzone_active or not self.model.params.two_zone_enabled:
+        if not self.model.params.two_floors:
             return [], []
         upper = self._power_to_setpoints(power, times)
         return upper, list(upper)

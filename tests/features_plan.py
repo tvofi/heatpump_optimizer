@@ -13416,7 +13416,7 @@ def _fr_solve(params, state=None, approach=False, blocked=False, fuel=False):
 
     with spied(_DspOpt, "_compute_baseline_power"), spied(_DspOpt, "_settle_horizon"), \
             spied(_DspOpt, "_solve_objectives"), spied(_DspOpt, "_build_result"), spied(_dsp_om, "_planned_fuel_sek"), \
-            spied(_dsp_om, "_shipped_and_received"), spied(_dsp_om.DhwPlanner, "_baseline_dhw_economics"):
+            spied(_DspOpt, "_zone_walk"), spied(_dsp_om, "_shipped_and_received"), spied(_dsp_om.DhwPlanner, "_baseline_dhw_economics"):
         return opt.optimize(inputs=inputs), got, gave
 
 
@@ -13431,6 +13431,24 @@ _fr_runs = {
     "hot water blocked on a cold tank": _fr_solve({"dhw_enabled": True}, state={"dhw_temperature": 15.0}, blocked=True),
     "combi store": _fr_solve(_FR_COMBI),
 }
+# What the frame hands the zone groups' walk: the draw the house receives, and on the hot-water path the hot water too.
+from heatpump_optimizer import zone_groups as _fr_zg  # noqa: E402
+
+_fr_zoned = {"zone_groups": (_fr_zg.ZoneGroupSpec("a", "A", emitter_kind="slab", slab_mass_kwh_per_k=6.0, slab_transfer_kw_per_k=1.0),
+                             _fr_zg.ZoneGroupSpec("b", "B")), "zone_loss_ratios": (1.0, 1.0)}
+_fr_walked = {}
+for _fr_name, _fr_hot in (("space", False), ("hot water", True)):
+    _, _fr_got, _fr_gave = _fr_solve({**_fr_zoned, "dhw_enabled": _fr_hot}, approach=True)
+    (_, _fr_h, *_fr_draws), _ = _fr_got["_zone_walk"]
+    _fr_walked[_fr_name] = (
+        [None if draw is None else np.asarray(draw) for draw in _fr_draws],
+        _fr_gave["_shipped_and_received"], _fr_gave["_zone_walk"][0].shape == (2, _fr_h.n_steps + 1))
+R.check(
+    "the zone groups' walk runs on the space draw the house receives, and with hot water on the plan's hot water as well",
+    len(_fr_walked["space"][0]) == 1 and len(_fr_walked["hot water"][0]) == 2
+    and all(shape and draws[0].sum() > 0.0 and np.array_equal(draws[0], shipped[2]) for draws, shipped, shape in _fr_walked.values())
+    and _fr_walked["hot water"][0][1].sum() > 0.0 and np.array_equal(_fr_walked["hot water"][0][1], _fr_walked["hot water"][1][1]),
+    repr({name: [draws, [getattr(x, "shape", x) for x in shipped]] for name, (draws, shipped, _) in _fr_walked.items()}))
 
 
 def _fr_paid(name):
@@ -13539,6 +13557,53 @@ R.check(
     "a holiday setback below the night floor still wins at a 3 K offset",
     _no_hol_night == 14.0 and _no_hol.get_temp_bounds(3.0)[0] == 16.0,
     repr(_no_hol_night),
+)
+
+
+# A zone group's own minimum is its day's, so its own night target may go the allowance under it, as the house's may.
+from heatpump_optimizer import zone_groups as _no_zg, zone_solver as _no_zs  # noqa: E402
+
+_NO_OWN = {"comfort_day_c": 21.0, "comfort_night_c": 20.0, "comfort_min_c": 20.0, "comfort_max_c": 23.0}
+
+
+def _no_zone_at(hour, offset=0.5, group=_NO_OWN, date=10, **house):
+    """The target a zone group aims at, and its floor, at ``hour`` of Saturday 10 (or another day of) January 2026."""
+    zone = _no_zg.ZoneGroupSpec("g", "G", **group)
+    cfg = _DspCfg(horizon_hours=1, min_temp=19.0, night_min_offset=offset, comfort_temp_night=20.0, **{"comfort_temp_night_weekend": 19.5, **house},
+                  zones=_no_zs.zone_comforts((zone,)))
+    when, own = datetime(2026, 1, date, hour, tzinfo=UTC), _no_zs.zone_configs(cfg)[0]
+    return round(own.get_comfort_temp(float(hour), when), 9), round(own.get_temp_bounds(float(hour), when)[0], 9)
+
+
+_no_zoned = {
+    "weekend night": _no_zone_at(3), "no allowance": _no_zone_at(3, offset=0.0), "a colder weekend than the allowance": _no_zone_at(3, comfort_temp_night_weekend=18.0),
+    "its own night under its minimum": _no_zone_at(3, 1.0, {**_NO_OWN, "comfort_night_c": 19.2}, 12),
+    "weekend day": _no_zone_at(12, comfort_temp_day_weekend=18.0),
+    "no minimum of its own": _no_zone_at(3, group={"comfort_day_c": 21.0, "comfort_night_c": 19.0}, comfort_temp_night_weekend=18.0),
+    "the editor's zone": _no_zone_at(3, group={"comfort_day_c": 21.0, "comfort_night_c": 20.0, "from_house": True}, comfort_temp_night_weekend=17.0)}
+R.check(
+    "a zone group's own night target goes as far under its own minimum as its night floor does; null controls: no allowance, a day target, "
+    "a zone without a minimum of its own and one the editor saved are held where they were",
+    _no_zoned == {
+        "weekend night": (19.5, 19.5), "no allowance": (20.0, 20.0), "a colder weekend than the allowance": (19.5, 19.5),
+        "its own night under its minimum": (19.2, 19.0), "weekend day": (20.0, 20.0), "no minimum of its own": (19.0, 18.5),
+        "the editor's zone": (19.0, 18.5)},
+    repr(_no_zoned),
+)
+
+
+def _no_stored(night):
+    try:
+        _no_zg.deserialize_zone_groups([{"group_id": "g", "label": "G", **_NO_OWN, "comfort_night_c": night}])
+    except ValueError as refused:
+        return str(refused)
+    return ""
+
+
+R.check(
+    "a stored zone group's night may lie under its minimum by the widest allowance the form offers, and no further",
+    [_no_stored(20.0 - k) for k in (0.0, 0.5, _no_const.NIGHT_MIN_OFFSET_MAX)] == [""] * 3 and "comfort temperatures" in _no_stored(16.9),
+    repr(_no_stored(16.9)),
 )
 
 

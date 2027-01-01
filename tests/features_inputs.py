@@ -5377,6 +5377,7 @@ _ZG_REFUSED = {
     "a peer that is no id": (_zg_with(adjacency=[["The attic", 0.1]]), "adjacency holds something"),
     "a key this version does not know": (_zg_with(1, floor=2), "zone group attic: unknown floor"),
     "an unknown key that holds a mapping": (_zg_with(1, floor={"n": 2}), "zone group attic: unknown floor"),
+    "an unknown key that holds nothing": (_zg_with(1, floor=None), "zone group attic: unknown floor"),
 }
 _zg_wrong = {name: got for name, (payload, words) in _ZG_REFUSED.items() if words not in (got := _zg_error(payload))}
 R.check("the reader refuses each payload one step outside a rule, naming the rule", not _zg_wrong, str(_zg_wrong))

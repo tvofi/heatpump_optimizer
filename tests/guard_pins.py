@@ -10730,7 +10730,7 @@ def _r12_batch_e_el_core_pins() -> dict[str, bool]:
 
     # zone_specs, _nzone_specs, seed_scales_from_evidence
     g1 = ZoneGroupSpec("g1", "G1", emitter_share=0.6, ua_share=0.6, area_share=0.6, emitter_kind="slab",
-                       slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=0.5, adjacency=(("g1", 0.9), ("missing", 0.5), ("g2", 0.3)))
+                       slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=0.5, adjacency=(("g2", 0.3),))
     g2 = ZoneGroupSpec("g2", "G2", emitter_share=0.4, ua_share=0.4, area_share=0.4, emitter_kind="direct", adjacency=(("g1", 0.3),))
     p_nz = ThermalParameters(zone_groups=(g1, g2))
     p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write", upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR)
