@@ -56,6 +56,12 @@ def func(name):
     return next(n for n in ast.walk(TREE) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name)
 
 
+def returned(text):
+    """The value the function whose docstring holds ``text`` returns last."""
+    f = next(n for n in ast.walk(TREE) if isinstance(n, ast.FunctionDef) and text in " ".join((ast.get_docstring(n) or "").split()))
+    return [n.value for n in f.body if isinstance(n, ast.Return)][-1]
+
+
 def assigned(name):
     return next(n.value for n in ast.walk(TREE) if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in n.targets))
 
@@ -161,13 +167,7 @@ ROWS = [
           ("D5", "`_substeps_and_loss` == 1 at every volume", "_substeps_and_loss"),
           ("D5", "both paths share `_substeps_and_loss`", "_substeps_and_loss"),
           ("D5", "`_single_zone_rates` puts `thermal_power`", "_single_zone_rates"),
-          ("D5", "(store._unflag_numbers)", "_unflag_numbers"),
-          ("D5", "(REV_HEATS_HALF_FLOOR)", "REV_HEATS_HALF_FLOOR"),
-          ("D5", "(REV_STAGE_BOX_TANK_ROOM)", "REV_STAGE_BOX_TANK_ROOM"),
-          ("D5", "(REV_NO_POLISH)", "REV_NO_POLISH"),
-          ("D5", "(REV_ONE_RESOLVED)", "REV_ONE_RESOLVED"),
-          ("D5", "(REV3_TIE_NOT_ASKED_SIDE_OFF)", "REV3_TIE_NOT_ASKED_SIDE_OFF"),
-          ("D5", "(REV3_TIE_ASKED_SIDE_OFF)", "REV3_TIE_ASKED_SIDE_OFF")),
+          ("D5", "(store._unflag_numbers)", "_unflag_numbers")),
     ("D5", "the 6 kW shipped ceiling", eq(6.0, lambda: mod("const").DEFAULT_HEAT_PUMP_MAX_POWER)),
     ("D5", "around `datetime.fromisoformat` in `_async_learn_price_shape`", eq(2, lambda: method_src("coordinator", "_async_learn_price_shape").count("except ValueError"))),
     ("D5", "the replay both learners share is a module-level helper", lambda: (not has("thermal_learning", "_replay_interval") and has("thermal_learning", "ThermalLearning._replay_interval"), "a method of ThermalLearning")),
@@ -206,6 +206,13 @@ ROWS = [
     ("D5", "40 minutes into the second on phase", eq(2, lambda: 1 if "perturb=(90 + 40, 5)" in src and 90 <= 90 + 40 < 90 + 120 else 2)),
     ("D5", "(room_temp is in _R9P5_MEASURED", lambda: ("room_temp" not in lit("_R9P5_MEASURED"), f"_R9P5_MEASURED holds {sorted(lit('_R9P5_MEASURED'))}")),
     ("D5", "and the unit families keep them out", lambda: (mod("name_match").family("W") == "power" and bool(re.search(r'"unit_capacity": Role\(\("sensor",\), \(\), "power"\)', (PKG / "name_match.py").read_text())), "a W sensor is of the capacity role's own family; the name keeps it out")),
+    ("D5", "consecutive fallbacks on the same hass", lambda: ("SAME config entry" in (PKG / "coordinator.py").read_text(), "the cap counts fallbacks for the same config entry")),
+    ("D5", "returns ([buffer level per cycle], [dhw level], [observation])", eq(3, lambda: len(returned("([buffer level per cycle]").elts))),
+    ("D5", "Tank temperatures after two clamped 5 kW steps", lambda: ("plan[0]" in ast.unparse(returned("two clamped 5 kW steps").elts[0]), "the first value returned is the plan's draw, kW")),
+    ("D5", "Tank temperature where the minimum-cost LP must reach 58 C", lambda: ("plan[-1]" in ast.unparse(returned("LP must reach 58 C").elts[0]), "the first value returned is the plan's draw, kW")),
+    ("D5", "its first block, and the derated tank's temperature at the floor step", lambda: ("for x in plan" in ast.unparse(returned("its first block, and the derated").elts[0]), "returns the whole plan and every temperature")),
+    ("D5", "(issue target, the value the confirmed Fix writes)", lambda: (not isinstance(returned("(issue target, the value the confirmed Fix writes)"), ast.Tuple), "returns the list of values written, no issue target")),
+    ("D5", "The finite sibling control is 0.", lambda: ('("JSON-string finite n", _fin773, 12.0)' in src, "the finite row's wanted value is 12.0")),
     ("D5", "never raised to today's own maximum", lambda: ("it is raised to that day's billed peak" in " ".join(mod("tariff").PeakTracker.threshold_kw.__doc__.split()), "the docstring it cites says it is raised when `when` is passed")),
     # check labels and messages (D6 units of the same file, step M3)
     ("D6", "averages into two half-windows of 4", lambda: (peak(2) == 8.0 and peak(0) == 4.0, f"shifted fold {peak(2)}, unshifted {peak(0)}")),

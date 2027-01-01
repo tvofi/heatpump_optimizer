@@ -63,6 +63,8 @@ try:
     runpy.run_path(target, run_name="__main__")
 except SystemExit as e:
     code = e.code or 0
+except Exception as e:  # the suite stopped early: report what ran
+    code = f"stopped_by_{type(e).__name__}"
 finally:
     (out / "lines.json").write_text(json.dumps(sorted(lines)))
 swap = next((l.split()[1] for l in open("/proc/vmstat") if l.startswith("pswpin ")), "n/a")

@@ -56,6 +56,8 @@ for d, ds, fs in os.walk(ROOT):
             names_in_code.update(IDENT.findall(re.sub(r"(?m)^\s*(?://|#).*$", "", p.read_text(errors="ignore"))))
 # tests/harness.py's table of moved methods (`old=new`): the old name still resolves through it.
 names_in_code.update(re.findall(r"(?<![\w.])(_?[a-z]\w+)=_?[a-z]\w+(?=[\s\"])", (ROOT / "tests/harness.py").read_text()))
+# Mutant names are defined by the mutants file the block cites.
+names_in_code.update(IDENT.findall((ROOT / "dev/audit/harnesses/r11_honest_starts_runs_mutants.json").read_text()))
 names_in_code.update(q.rsplit("/", 1)[-1].split(".")[0] for q in paths)
 bases = {p.rsplit("/", 1)[-1] for p in paths}
 PATH = re.compile(r"(?<![\w./*<-])((?:[\w.-]+/)*[\w-]+\.(?:py|mjs|js|sh|md|json|yml|yaml|txt|toml|mdc))(?![\w/])")
