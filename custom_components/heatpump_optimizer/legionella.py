@@ -83,7 +83,7 @@ def watch_tank(
     under the step tail's lock, and one refresh is asked for.
     """
     params = guard._params()
-    if not (guard._has_probe() and params.dhw_enabled and params.legionella_cycle_active):
+    if not (guard._has_probe() and params.legionella_cycle_active):
         return
     held = [False]
 
@@ -274,7 +274,11 @@ def predates(plan_start: datetime | None, credit: datetime | None) -> bool:
 
 
 async def _close_disabled(guard: LegionellaGuard) -> None:
-    """Clear a running cycle when disinfection is disabled, persisting a cleared stored start."""
+    """Clear a running cycle when disinfection is disabled, persisting a cleared stored start.
+
+    What it said of a cycle goes with it: no later cycle will clear it (D10-s2-02).
+    """
+    guard.clear_attempt_notices()
     had_shown = guard.cycle is not None and guard.cycle.shown
     guard.cycle = None
     if not await guard._drive_switch(False) and had_shown:
@@ -496,8 +500,7 @@ class LegionellaGuard:
         # "cannot reach temperature" notice down with it.
         self.attempt = None
         self.attempt_peak = None
-        self.clear_unreachable_issue()
-        self.clear_unverified_issue()
+        self.clear_attempt_notices()
         self.check_overdue()
         _LOGGER.info("DHW anti-legionella cycle observed at %.1f°C, timer reset", dhw_temp)
         await self.async_save()
@@ -730,7 +733,6 @@ class LegionellaGuard:
             and not self._credited(started)
             and utc_elapsed_seconds(dt_util.now(), started) < DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
             and params.legionella_cycle_active
-            and params.dhw_enabled
             and self._interrupted(started) is None
             and not cast(RunningCycle, self.cycle).given_up(dt_util.now())
         )
@@ -798,13 +800,10 @@ class LegionellaGuard:
             peak, target, cause, self.disinfect.entity_id, started,
             max_outlet_c=outlet_c, store_max_c=store_c)
 
-    def clear_unreachable_issue(self) -> None:
-        """Take the notice down once a cycle actually reaches temperature."""
-        clear_issue(self.hass, "dhw_legionella_unreachable", self.entry_id)
-
-    def clear_unverified_issue(self) -> None:
-        """Take it down once a cycle is actually observed at temperature."""
-        clear_issue(self.hass, "dhw_legionella_unverified", self.entry_id)
+    def clear_attempt_notices(self) -> None:
+        """Take down what a cycle that fell short said: one is observed at temperature, or none runs any more."""
+        for issue_id in ("dhw_legionella_unreachable", "dhw_legionella_unverified"):
+            clear_issue(self.hass, issue_id, self.entry_id)
 
     def hours_since(self) -> float | None:
         """The countdown's age in hours, which the planner places the cycle by.
@@ -829,9 +828,8 @@ class LegionellaGuard:
             interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)
             age = interval_h - self._retry_hours() + utc_elapsed_seconds(now, attempt) / 3600.0
             since = age if since is None else min(since, age)
-        if since is None:
-            return None
-        return max(0.0, since)
+        # A stamp ahead of the clock has an unknowable age, never 0.
+        return None if since is None or since < 0.0 else since
 
     def _pending_attempt(self) -> datetime | None:
         """The attempt newer than the last completion, which the retry serves."""
@@ -880,8 +878,7 @@ class LegionellaGuard:
             self.anchor,
             dt_util.now(),
             interval,
-            watched=bool(params.dhw_enabled and params.legionella_cycle_active)
-            and self._has_probe(),
+            watched=params.legionella_cycle_active and self._has_probe(),
         )
         periods = 0 if days is None else int(days // max(interval, 1.0))
         if periods > self.overdue_periods:
@@ -935,8 +932,7 @@ class LegionellaGuard:
         overdue_days: int | None = None
         if (
             dhw_blocked
-            and bool(params.dhw_enabled)
-            and bool(params.legionella_cycle_active)
+            and params.legionella_cycle_active
             and due is not None
             and due < 0.0
         ):

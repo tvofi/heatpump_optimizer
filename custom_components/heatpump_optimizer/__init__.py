@@ -313,6 +313,8 @@ async def async_setup_entry(
     except Exception:  # noqa: BLE001 - version is cosmetic, never block setup
         _LOGGER.debug("Could not resolve integration version", exc_info=True)
 
+    (await _async_lazy(hass, "issues")).adopt(
+        hass, [other.entry_id for other in hass.config_entries.async_entries(DOMAIN) if other.disabled_by is None])
     await coordinator.async_config_entry_first_refresh()
 
     # The coordinator is the entry's runtime data (runtime-data, Bronze):
@@ -447,13 +449,14 @@ async def async_unload_entry(
         )
         await coordinator.slab_keep.async_flush()
         await (await _async_lazy(hass, "fault_log")).async_close(entry)
-        (await _async_lazy(hass, "issues")).note_plan_breaches(hass, entry, None)
+        if final:  # switched off: no later cycle will judge what it said
+            (await _async_lazy(hass, "issues")).clear_unraised(hass, entry.entry_id)
 
     return unload_ok
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
-    """Drop a leftover reload handover, the off-restore record and the set-up check's repairs, when the entry is deleted.
+    """Drop a leftover reload handover, the off-restore record and the entry's repairs, when the entry is deleted.
 
     The unload's deferred hand-back is written first, and a power switch still
     held off (its restore failed, or the entry was not loaded): a removal is final.
@@ -465,4 +468,4 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     await restore_mod.async_expire(hass, entry)
     await restore_mod.async_let_go(hass, entry, {**entry.data, **entry.options}, "remove")
     await restore_mod.async_forget(hass, entry.entry_id)
-    (await _async_lazy(hass, "setup_history")).forget(hass, entry.entry_id)
+    (await _async_lazy(hass, "issues")).withdraw(hass, entry.entry_id)

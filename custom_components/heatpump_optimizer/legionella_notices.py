@@ -66,7 +66,7 @@ class OffStepNotice:
     def check(self, params: ThermalParameters, config: dict[str, Any]) -> None:
         """Raise, rewrite or clear the notice for the parameters in force."""
         target = float(params.dhw_legionella_temp)
-        cycle = bool(params.dhw_enabled and params.legionella_cycle_active)
+        cycle = params.legionella_cycle_active
         write = cycle_write(self.hass, config, params) if cycle else None
         margin = credit_margin_k(config)
         signature = None
@@ -125,7 +125,7 @@ def ceiling(
         and setpoint == float(DEFAULT_DHW_SETPOINT)
     )
     active = (
-        bool(params.dhw_enabled and params.legionella_cycle_active)
+        params.legionella_cycle_active
         and legionella > setpoint
         and not stock
     )

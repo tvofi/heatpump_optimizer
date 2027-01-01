@@ -312,17 +312,11 @@ def _raised(hass: HomeAssistant, entry_id: str) -> set[str]:
         if domain == const.DOMAIN and issue_id.startswith(_ISSUE) and issue_id.endswith(suffix)}
 
 
-def forget(hass: HomeAssistant, entry_id: str) -> None:
-    """Clear the entry's repairs: it is being deleted."""
-    for key in _raised(hass, entry_id):
-        issues.clear_issue(hass, f"{_ISSUE}{key}_{entry_id}")
-
-
 async def async_repairs(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
     """Raise one repair per sensor asked about, and clear every raised one ``speak`` no longer keeps.
 
     Not persistent: every start asks again, and Home Assistant keeps an ignored id ignored. No holder is named
-    either, since a reload's release would drop the id and the user's answer with it; :func:`forget` clears at removal.
+    either: the check may end after the first cycle settles, which would drop the id and the user's answer with it.
     """
     evidence = await async_evidence(hass, entry)
     prefix, suffix = _ISSUE, f"_{entry.entry_id}"

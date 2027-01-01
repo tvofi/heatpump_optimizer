@@ -6,27 +6,19 @@ surface's deterministic non-convexities (4.2080 SEK/day) exceed the median
 gain (2.72). The space set-point is only checked for readability here: under
 Control the pump-duty arbiter writes the plan's own value to it each step
 (``pump_arbiter``), so there is no configured space value to compare.
+
+A check takes readings and settings and answers with a :class:`Finding`;
+``issues.sync_findings`` raises or clears the notice.
 """
 from __future__ import annotations
 
-import logging
-from typing import Any, Callable
+from typing import Any, Callable, NamedTuple
 
 from .const import MIXING_VALVE_WRITE_EPSILON
 from .entry_config import EntryConfig
-from .issues import clear_issue, set_issue
-from .inputs import (
-    SetpointGrid,
-    read_temperature_delta_k,
-    read_setpoint,
-    setpoint_and_unit,
-    setpoint_grid,
-    temperature_from_c,
-)
+from .inputs import SetpointReadings, temperature_from_c
 from .quiet_windows import silent_unenforceable
 from .thermal_model import dhw_start_below_c, dhw_step_target_c
-
-_LOGGER = logging.getLogger(__name__)
 
 ISSUE_DHW = "dhw_setpoint_below_disinfection"
 #: The set-point entity's own maximum is under the disinfection or minimum
@@ -40,81 +32,32 @@ ISSUE_QUIET = "quiet_silent_not_enforced"
 ISSUE_DHW_START = "dhw_minimum_above_start"
 
 
-class ConfigNotices:
-    """The standing warnings about stored configuration, one rule for all of them.
+class Finding(NamedTuple):
+    """One check's answer: the notice it owns, and whether it stands."""
 
-    Each is a persistent WARNING whose translation key is its issue id: the
-    configuration survives a restart unchanged, so the notice must too.
-
-    * Raised once per offending value. Re-raising every cycle refreshes the
-      issue's timestamp and buries when the bad value first appeared, so
-      ``report`` creates only when the value it is told about changes.
-    * Cleared UNCONDITIONALLY. Correcting the configuration writes options,
-      which reloads the entry and builds a new instance whose memory starts
-      empty -- a delete gated on that memory can never run, and a persistent
-      notice saying "this clears when you fix it" would stay up forever (the
-      fee audit had exactly that defect until v5.1.7). The memory only ever
-      suppresses a repeated create; deleting an absent issue is a no-op.
-    """
-
-    def __init__(self, entry_id: str | None = None) -> None:
-        self._entry_id = entry_id
-        self._raised: dict[str, object] = {}
-
-    def report(
-        self,
-        hass: Any,
-        issue_id: str,
-        offending: object | None,
-        placeholders: dict[str, str] | None = None,
-        translation_key: str | None = None,
-    ) -> None:
-        """``offending`` is what is wrong now, or ``None`` when nothing is.
-
-        ``translation_key`` names a variant of the issue's text (default: the
-        issue id); the issue, and so its clearing, stays keyed by the id.
-        """
-        if offending is None:
-            clear_issue(hass, issue_id, self._entry_id)
-            self._raised.pop(issue_id, None)
-            return
-        if self._raised.get(issue_id) == offending:
-            return
-        set_issue(
-            hass, issue_id, True, persistent=True, placeholders=placeholders,
-            translation_key=translation_key, entry_id=self._entry_id,
-        )
-        self._raised[issue_id] = offending
+    issue_id: str
+    stands: bool
+    placeholders: dict[str, str]
+    fixable: bool = False
+    data: dict[str, Any] | None = None
 
 
-def evaluate(coord: Any, gated: Callable[[float], bool] | None = None) -> None:
-    """Read optional set-point entities and raise or clear the two issues.
+def evaluate(
+    read: SetpointReadings, config: dict[str, Any], params: Any, gated: Callable[[float], bool] | None = None,
+) -> list[Finding]:
+    """What the optional set-point entities say of the configuration.
 
-    Stateless and idempotent: no coordinator attribute. A second call with
-    the same inputs leaves ``hass.issues`` at one entry per issue id.
-    Never raises into the caller — a balky entity must not break a solve.
     ``gated`` is whether a reading is the pump-duty arbiter's own hot-water
     write (wired by the coordinator, which owns both sides of the seam,
     #1739): that is a step decision, not a mis-set point.
     """
-    try:
-        _evaluate(coord, gated)
-    except Exception as err:  # noqa: BLE001 - never break a solve
-        _LOGGER.debug("Set-point consistency check skipped: %s", err)
+    return [
+        _dhw(read, config, params, gated), _dhw_maximum(read, config, params), _dhw_start(read, params),
+        _space(read, config), _quiet(read, config),
+    ]
 
 
-def _evaluate(coord: Any, gated: Callable[[float], bool] | None) -> None:
-    hass = coord.hass
-    config = coord.effective_config
-    params = coord.thermal_params
-    entry_id = coord.entry.entry_id
-    _dhw(hass, config, params, gated, entry_id)
-    _dhw_start(hass, config, params, entry_id)
-    _space(hass, config, entry_id)
-    _quiet(hass, config, entry_id)
-
-
-def _dhw_start(hass: Any, config: dict[str, Any], params: Any, entry_id: str | None = None) -> None:
+def _dhw_start(read: SetpointReadings, params: Any) -> Finding:
     """One warning when this pump cannot hold the hot-water minimum.
 
     A pump with a start hysteresis (``dhw_hysteresis_entity``) starts a charge
@@ -126,13 +69,11 @@ def _dhw_start(hass: Any, config: dict[str, Any], params: Any, entry_id: str | N
     and this says why. Cleared with no hysteresis read, and with hot water
     disabled (``dhw_enabled``): no charge is planned then and no minimum held.
     """
-    cfg = EntryConfig.from_mapping(config)
-    hysteresis = read_temperature_delta_k(hass, cfg.dhw_hysteresis_entity)
-    target = dhw_step_target_c(params, False, setpoint_grid(hass, cfg.dhw_setpoint_entity))
+    hysteresis = read.dhw_hysteresis_k
+    target = dhw_step_target_c(params, False, read.dhw_grid)
     start = dhw_start_below_c(target, hysteresis)
     floor = float(params.dhw_min_temp)
-    set_issue(
-        hass,
+    return Finding(
         ISSUE_DHW_START,
         bool(params.dhw_enabled) and start is not None and floor > start,
         placeholders={
@@ -141,11 +82,10 @@ def _dhw_start(hass: Any, config: dict[str, Any], params: Any, entry_id: str | N
             "target": f"{target:.1f}",
             "hysteresis": "" if hysteresis is None else f"{hysteresis:.1f}",
         },
-        entry_id=entry_id,
     )
 
 
-def _quiet(hass: Any, config: dict[str, Any], entry_id: str | None = None) -> None:
+def _quiet(read: SetpointReadings, config: dict[str, Any]) -> Finding:
     """#1910: one warning when silent rows cannot be enforced.
 
     tvofi's chosen fallback (2026-09-30): normal operation with a warning.
@@ -157,13 +97,7 @@ def _quiet(hass: Any, config: dict[str, Any], entry_id: str | None = None) -> No
     holdable (two windows, or days that differ) raises it too (#1913).
     """
     entity_id = EntryConfig.from_mapping(config).heat_pump_capacity_limited_entity
-    set_issue(
-        hass,
-        ISSUE_QUIET,
-        silent_unenforceable(config, hass.states.get),
-        placeholders={"entity": entity_id or ""},
-        entry_id=entry_id,
-    )
+    return Finding(ISSUE_QUIET, silent_unenforceable(config, read.state_of), {"entity": entity_id or ""})
 
 
 def _dhw_floor(params: Any) -> float:
@@ -172,10 +106,10 @@ def _dhw_floor(params: Any) -> float:
     return floor if disinfection is None else max(floor, float(disinfection))
 
 
-def _dhw(hass: Any, config: dict[str, Any], params: Any, gated: Any = None, entry_id: str | None = None) -> None:
+def _dhw(read: SetpointReadings, config: dict[str, Any], params: Any, gated: Any = None) -> Finding:
     # "" for an unconfigured entity, which every reader below treats as unset.
     entity_id = EntryConfig.from_mapping(config).dhw_setpoint_entity or ""
-    pump, unit = setpoint_and_unit(hass, entity_id) or (None, None)
+    pump, unit = read.dhw or (None, None)
     floor = _dhw_floor(params)
     # The floor on the entity's step, in its own unit (#1513): rounded UP
     # (#2805), as a floor written below itself is snapped down by the entity
@@ -185,7 +119,7 @@ def _dhw(hass: Any, config: dict[str, Any], params: Any, gated: Any = None, entr
     # at the arbiter's next step and the notice stand for good.
     # The entity's own grid bounds it too, the one the arbiter writes by, so a
     # tank capped under the floor is asked for its maximum (D12-s3-02).
-    grid = setpoint_grid(hass, entity_id)
+    grid = read.dhw_grid
     on_step_c = floor if grid is None else grid.bounded(floor, rounding="up", hi=params.dhw_hard_max_temp)
     # A reading that is the pump-duty arbiter's own write is a step decision,
     # not a set-point below the disinfection floor: the arbiter writes the
@@ -209,45 +143,28 @@ def _dhw(hass: Any, config: dict[str, Any], params: Any, gated: Any = None, entr
         "target": f"{on_step_c:.4g}",
         "entity": entity_id,
     }
-    set_issue(
-        hass, ISSUE_DHW, active, fixable=True, placeholders=placeholders, data=data, entry_id=entry_id
-    )
-    _dhw_maximum(hass, params, entity_id, grid, entry_id)
+    return Finding(ISSUE_DHW, active, placeholders, fixable=True, data=data)
 
 
-def _dhw_maximum(
-    hass: Any, params: Any, entity_id: str, grid: SetpointGrid | None, entry_id: str | None = None,
-) -> None:
+def _dhw_maximum(read: SetpointReadings, config: dict[str, Any], params: Any) -> Finding:
     """One warning while the set-point entity cannot reach the configured temperature.
 
     Not fixable: a write at the maximum clears :data:`ISSUE_DHW` and still
     leaves the tank short. A gap between two steps is ``dhw_legionella_off_step``'s.
     """
-    floor = _dhw_floor(params)
+    floor, grid = _dhw_floor(params), read.dhw_grid
     top_c = None if grid is None or grid.high_c is None else grid.on_step(grid.high_c, rounding="down")
-    set_issue(
-        hass,
+    return Finding(
         ISSUE_DHW_MAX,
         bool(params.dhw_enabled) and top_c is not None and top_c < floor - MIXING_VALVE_WRITE_EPSILON,
         placeholders={
-            "entity": entity_id,
+            "entity": EntryConfig.from_mapping(config).dhw_setpoint_entity or "",
             "maximum": "" if top_c is None else f"{top_c:.4g}",
             "target": f"{floor:.4g}",
         },
-        entry_id=entry_id,
     )
 
 
-def _space(hass: Any, config: dict[str, Any], entry_id: str | None = None) -> None:
+def _space(read: SetpointReadings, config: dict[str, Any]) -> Finding:
     entity_id = EntryConfig.from_mapping(config).space_setpoint_entity
-    if not entity_id:
-        set_issue(hass, ISSUE_SPACE, False, entry_id=entry_id)
-        return
-    readable = read_setpoint(hass, entity_id) is not None
-    set_issue(
-        hass,
-        ISSUE_SPACE,
-        not readable,
-        placeholders={"entity": entity_id},
-        entry_id=entry_id,
-    )
+    return Finding(ISSUE_SPACE, bool(entity_id) and read.space_c is None, {"entity": entity_id or ""})

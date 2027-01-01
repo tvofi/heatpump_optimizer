@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/drift.py:age_seconds BOOLOP c2f10776",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return age if age is not None and age >= 0.0 else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return age if age is not None or age >= 0.0 else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=22."
+}

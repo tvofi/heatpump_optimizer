@@ -11,6 +11,8 @@ how ``event.py`` records state listeners.
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 
 class IssueSeverity:
     WARNING = "warning"
@@ -22,7 +24,14 @@ class IssueRegistry:
     """The raised issues under upstream's key, ``(domain, issue_id)``."""
 
     def __init__(self, hass) -> None:
-        self.issues = {(domain, issue_id): kwargs for domain, issue_id, kwargs in getattr(hass, "issues", None) or ()}
+        self.issues = {(domain, issue_id): _entry(domain, issue_id, kwargs)
+                       for domain, issue_id, kwargs in getattr(hass, "issues", None) or ()}
+
+
+def _entry(domain, issue_id, kwargs) -> SimpleNamespace:
+    """Upstream's ``IssueEntry`` of one create: ``is_persistent`` False and ``data`` None where not given."""
+    return SimpleNamespace(**{"domain": domain, "issue_id": issue_id, "is_persistent": False, "data": None,
+                              "translation_placeholders": None, **kwargs})
 
 
 def async_get(hass) -> IssueRegistry:
