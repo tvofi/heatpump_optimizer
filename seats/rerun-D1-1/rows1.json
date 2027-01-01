@@ -1,0 +1,179 @@
+[
+ {
+  "id": "D1-s1-01",
+  "harness": "dev/audit/rounds/round13/D1/s1/h1_mode_in_step.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "stale_step",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 28.4,
+  "reproduced": "by-hand",
+  "other": {
+   "stale_main": "0",
+   "wrong_supply": "2",
+   "step_window_ms": "2",
+   "healed_only_by_next_interval": "2",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.71",
+  "thread_factor": "1.074",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s1-03",
+  "harness": "dev/audit/rounds/round13/D1/s1/h5_self_tests.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "reload_lost",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 13.9,
+  "reproduced": "by-hand",
+  "other": {
+   "quiet_lost": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.79",
+  "thread_factor": "1.081",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s1-72",
+  "harness": "dev/audit/rounds/round13/D1/s1-twin/m4_room_history_race.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "race_failures",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.4,
+  "reproduced": "by-hand",
+  "other": {
+   "drop_ahead_race_failure": "1",
+   "drop_ahead_detail": "ValueError:_operands_could_not_be_broadcast_together_with_shapes_(672,)_(672,)_(11,)_(672,)_",
+   "note_stale_key_failure": "1",
+   "note_detail": "stale_key=(200,_29480610)_pairs=200",
+   "null_control_pairs": "199",
+   "deliberate_thread_cpu": "0.0027",
+   "swapins": "5"
+  },
+  "held": null,
+  "load1": "1.84",
+  "thread_factor": "1.408",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s1-74",
+  "harness": "dev/audit/rounds/round13/D1/s1-twin/m4_enumerate_solve_state_gap.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "missed_executor_sites",
+  "expected": null,
+  "got": "8",
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "other": {
+   "enum_lines": "4",
+   "enum_functions": "2",
+   "actual_call_sites": "12",
+   "actual_call_functions": "10",
+   "missed_names": "_async_update_data,_held_solve,_learning_ports,_pipeline,_with_sensor_advisor,async_diagnose_interval,async_simulate,estimate",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.84",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s1-76",
+  "harness": "dev/audit/rounds/round13/D1/s1-twin/m1_leaks_and_races.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "early_cutoff_released_wiring_leaked",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.9,
+  "reproduced": "by-hand",
+  "other": {
+   "failed_setup_coord_alive": "1",
+   "left_done_tasks_retained": "2",
+   "early_cutoff_released_on_unload": "1",
+   "fault_log_due_after_release_spawns": "1",
+   "legionella_post_unload_action": "1",
+   "m1_defects": "4",
+   "deliberate_thread_cpu": "0.0212",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.84",
+  "thread_factor": "1.042",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s1-78",
+  "harness": "dev/audit/rounds/round13/D1/s1-twin/m1_leaks_and_races.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "legionella_post_unload_action",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.9,
+  "reproduced": "by-hand",
+  "other": {
+   "failed_setup_coord_alive": "1",
+   "left_done_tasks_retained": "2",
+   "early_cutoff_released_wiring_leaked": "1",
+   "early_cutoff_released_on_unload": "1",
+   "fault_log_due_after_release_spawns": "1",
+   "m1_defects": "4",
+   "deliberate_thread_cpu": "0.0181",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.84",
+  "thread_factor": "1.049",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
