@@ -1413,10 +1413,11 @@ def hold(coord: Any, now: datetime) -> None:
     """
     held = state_for(coord)
     inp = coord.arbiter_inputs()
-    settled = _settled(inp, now)
+    settled, judged = _settled(inp, now), bool(held.written)
     for slot, (value, at) in list(held.written.items()):
         observed = _observed(inp, slot)
         if not settled or observed is None or utc_elapsed_seconds(now, at) < ECHO_GRACE_S:
+            judged = False
             continue
         if not _differs(slot, observed, value) or _clamp_cut(held, slot, value, observed, at):
             held.misses.pop(slot, None)
@@ -1424,9 +1425,14 @@ def hold(coord: Any, now: datetime) -> None:
             if held.retry.pop(slot, None) is not None and not held.retry:
                 issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
             continue
+        judged = False
         if held.miss(slot) > 1:
             entity = _slot_entity(inp.config, slot)
             _not_held(inp, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
+    held.unjudged |= issues.keep(coord.hass, ISSUE_IGNORED, inp.entry_id)
+    if held.unjudged and judged and not held.retry:
+        held.unjudged = False
+        issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
 
 
 def _note_taken(held: ArbiterState, slot: str, value: Any) -> None:

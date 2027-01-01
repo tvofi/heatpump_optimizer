@@ -23,7 +23,7 @@ floor-return sensor that has given no usable value for
 ``FLOOR_RETURN_SILENT_MINUTES``. Without it the slab is advanced open-loop
 from the plan's own trajectory, which a live install ran on unannounced.
 :func:`floor_return_silence` is the pure finding; :class:`FloorReturnWatch`
-holds its clock and writes it through ``issues.set_issue``.
+holds its clock and writes it, called by the coordinator's cycle.
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN
 from .drift import utc_elapsed_seconds
 from . import plan_rows
 from .payload import InputProblem, Payload
-from .issues import set_issue
+from .issues import keep, set_issue
 from .wood_fuel import saving_includes_wood
 from .store import QuarantiningStore, load_mapping, save_held
 
@@ -239,7 +239,7 @@ def floor_return_silence(
 class FloorReturnWatch:
     """Keeps :func:`floor_return_silence`'s clock and writes its repair."""
 
-    def __init__(self, hass: HomeAssistant, entry_id: str | None = None) -> None:
+    def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
         self._hass = hass
         self._entry_id = entry_id
         self._since: datetime | None = None
@@ -252,6 +252,9 @@ class FloorReturnWatch:
         self._since, found = floor_return_silence(
             problems, self._since, now or dt_util.utcnow()
         )
+        if found is None and self._since is not None:
+            keep(self._hass, ISSUE_FLOOR_RETURN_SILENT, self._entry_id)  # silent, for how long this load cannot say
+            return
         set_issue(
             self._hass, ISSUE_FLOOR_RETURN_SILENT, found is not None,
             placeholders=found, entry_id=self._entry_id,
@@ -336,11 +339,9 @@ async def async_setup_notifier(
         ),
     )
     await notifier.async_load()
-    floor_return = FloorReturnWatch(hass, entry.entry_id)
 
     def _on_update() -> None:
         if coordinator.data is not None:
             notifier.handle(coordinator.data)
-            floor_return.handle(coordinator.data)
 
     entry.async_on_unload(coordinator.async_add_listener(_on_update))
