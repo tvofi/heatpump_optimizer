@@ -1,0 +1,22 @@
+{
+ "tools/audit/seat/roster_sync.py": [
+  "python3 $SEAT_TREE/dev/audit/rounds/round13/D11/s5/pins.py read"
+ ],
+ "ONLY": [
+  [
+   "tools/audit/seat/roster_sync.py",
+   152
+  ],
+  [
+   "tools/audit/seat/roster_sync.py",
+   174
+  ],
+  [
+   "tools/audit/seat/review_packet.py",
+   2342
+  ]
+ ],
+ "tools/audit/seat/review_packet.py": [
+  "python3 $SEAT_TREE/dev/audit/rounds/round13/D11/s5/pins.py packet"
+ ]
+}
