@@ -1,17 +1,20 @@
-Fix done: 5841b72fa83b9918f6a8022e119c73ecd5118146
+Fix done: a964df2d153638fca9dc2f7cb45d54bae4320966
 
-R13-SEVERITY-TEXT, code on refs/heads/handoff-wip/r13-severity-text at that head, base 4989674191b5. BODY.md and TITLE.txt beside this file.
+R13-SEVERITY-TEXT, code on refs/heads/handoff-wip/r13-severity-text at that head, one commit on 5841b72fa8, base 4989674191b5. BODY.md and TITLE.txt beside this file. Answers the round-1 review on probe/pre-t-review-r13-severity-text (046c053b41).
 
-Source of the wording: DEFINITION.md on probe/pre-t-study-r13-severity (1f0284159f). The roster entry and ADR-R13-017 name the approval but do not carry the text. The definition's words are unchanged (checked by whitespace-normalised containment).
+Blocking items:
+1. judge.md preamble. Added: "Scripted re-runs are your measurement; the verdicts are yours." Paid there: "below it the fix reviewer is the check", "Then,", "real" before load1, "the" before finders, "marker" after `Carry:`.
+2. COMMON.md non-findings. "A harness-gap lead goes here." is now "A disproved lead that was a harness gap goes here, gap named." Paid there: "Your box is shared:".
+3. D4.md step 1. "a sentence's limit where raised" is now "a limit a sentence names, in a house that raises it" (the level RCA-R13-2 lists: "a limit in a sentence, in a house where something raises it"; it is an input level of the finder's universe, so the text does not call it a severity level). "report" is "report directory" again. Paid there: "Say so in the report." under "Limits to state", whose heading carries the duty.
 
-Done: COMMON.md step 7; D11, D13 pointers; verifier.md steps 3 and 5; judge.md step 6; D14 stop rule (at most 10 medium); RCA-R13-2's levels in D1, D2, D4, D12, D16.
+The severity definition (COMMON.md step 7) is not touched. No cap raised.
 
-Not done, named: effect, reach and effect_size in dev/audit/config/finding.schema.json, audit-find.js (FINDING_REPORT), audit-verify.js (votes, verdicts), and the computing check. Listed in DEFINITION.md's edits, not in the group's files. They need a stage before round 14's finders.
+Notes:
+- "obligations stay": true after items 1 and 2; the body names them.
+- Forward-carry: the body now names R13-AUDIT-UNIVERSE, whose entry on handoff/audit-r13-roster holds the carry and its control.
+- Decision 0012's pointer: not touched; Carry: R13-POLICY-standin, in the body.
+- Uncrossed levels outside every enumerator: not touched; Carry: R13-AUDIT-UNIVERSE, in the body.
 
-Carry: RCA text shortened to fit caps: D4 reads "a sentence's limit where raised"; D16 "a plan published past its first quarter, or under the shortest run left".
+Checks at this head: policy_lint 0 errors in 58 policy files; --budgets COMMON 1715/1715, judge 468/469, D4 678/678; rules_sync --check ok; brief_lint rc=0; PR body contract 0 errors (red history not read, no token); probe_once.py definitions=1 stale=0 missing=0. No test suite, prepr, structure.py or archscore run on this head.
 
-Caps: no raise. COMMON.md, judge.md, D1, D4, D12, D16 prose shortened to pay; the reviewer should read the COMMON.md diff whole.
-
-Checks, scoped (PREPR_SKIP_CODE=1, PREPR_SKIP_CLOSURES=1): prepr.sh rc=0; structure.py, closure.py no-copies, doc_claims.py, GATE_SCOPE=auto gate rc=0; mutation_table --scope changed: no production line, nothing to pin; policy_lint 0 errors; archscore dS +0.0000 NULL. check scopes passed, so scopes.json is untouched. Red history not read in this box. No finders' harness and no fitness key for this group. probe_once.py: red at base, green at head, red again with D14's clause removed.
-
-Helpers: none. No pull request, no comment, no push to plan/r13 or the roster.
+No pull request, no comment, no push to plan/r13 or the roster.
