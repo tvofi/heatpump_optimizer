@@ -3456,7 +3456,7 @@ from heatpump_optimizer.const import CONF_DHW_TEMP_ENTITY as _HY_DHW_KEY  # noqa
 _HY_K = _hy_lf.Sample
 _HY_ALL = tuple(_HY_K)
 
-_HY_SPACE = {_HY_K.ROOM_AIR, _HY_K.OCCUPANCY, _HY_K.COMFORT, _HY_K.SPACE_HEAT, _HY_K.METERED_SPACE_HEAT}
+_HY_SPACE = {_HY_K.ROOM_AIR, _HY_K.OCCUPANCY, _HY_K.COMFORT, _HY_K.SPACE_HEAT, _HY_K.PUMP_READING, _HY_K.METERED_SPACE_HEAT}
 _HY_ADD = [
     (_hy_lf.Facts(hybrid_source=True), "hybrid_source", _HY_SPACE | {_HY_K.STORE}),
     (_hy_lf.Facts(hybrid_store_charge=True), "hybrid_store_charge", {_HY_K.PLANT, _HY_K.STORE}),
@@ -17071,14 +17071,13 @@ _le_marks = {name: _le_stood(*case) for name, case in {
     "flaps, and stood at the opening read": ("pump_offline", 10, 240, range(25, 400, 30), (240,)),
     "a pause in the flapping": ("pump_offline", 9, 210, (25, 55, 85, 145, 175, 205, 235)),
     "a defrost in every interval": ("defrosting", 12, 300, range(25, 400, 30)),
-    "a defrost 30 minutes ago": ("defrosting", 3, 0, (30,), (), 60), "a defrost 31 minutes ago": ("defrosting", 3, 0, (89,), (), 60),
-    "a fault 31 minutes ago": ("pump_fault", 3, 0, (89,), (), 60)}.items()}
-_le_marks["a defrost 30 minutes ago"] = _le_stood("defrosting", 3, 0, (90,), (), 60)
+    "a defrost 29 minutes ago": ("defrosting", 2, 0, (91,), (), 120), "a defrost 30 minutes ago": ("defrosting", 2, 0, (90,), (), 120),
+    "a defrost 31 minutes ago": ("defrosting", 2, 0, (89,), (), 120), "a fault 31 minutes ago": ("pump_fault", 2, 0, (89,), (), 120)}.items()}
 R.check("D7-s2-03: a state that stood since the sample opened refuses it, however it was seen; one before it does not; a signal that flaps through every "
         "interval for three hours counts by its reads alone, a defrost does not flap, and is looked for 30 minutes back",
         _le_marks == {"ended inside": True, "ended before it opened": False, "stood at its opening": True, "stood at the read before": False, "stands now": True,
                       "flaps three hours": True, "flaps for longer": False, "flaps, and stood at the opening read": True, "a pause in the flapping": True,
-                      "a defrost in every interval": True, "a defrost 30 minutes ago": True, "a defrost 31 minutes ago": False, "a fault 31 minutes ago": True}, f"{_le_marks}")
+                      "a defrost in every interval": True, "a defrost 29 minutes ago": True, "a defrost 30 minutes ago": True, "a defrost 31 minutes ago": False, "a fault 31 minutes ago": True}, f"{_le_marks}")
 
 
 def _le_set_back(why):
