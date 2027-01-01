@@ -1,0 +1,115 @@
+NULL boost_duration rc=0
+NULL wood_advisor rc=0
+S035 boost_duration rc=1 2s
+NULL physics_metamorphic rc=0
+S019 block_duty rc=1 25s
+S166 block_duty rc=0 26s
+NULL manual_plan rc=0
+S171 guard_pins rc=1 35s
+S166 guard_pins rc=0 37s
+S166 features_cycle rc=0 8s
+S196 features_surface rc=1 119s
+S166 features_surface rc=0 117s
+S264 guard_pins rc=1 27s
+S388 setup_check rc=0 35s
+S546 wood_advisor rc=1 1s
+S548 wood_advisor rc=0 1s
+S527 setup_check rc=1 38s
+S444 guard_pins rc=1 27s
+S450 guard_pins rc=0 31s
+S558 features_surface rc=1 117s
+S468 guard_pins rc=0 38s
+S448 guard_pins rc=1 59s
+S461 guard_pins rc=0 62s
+S313 block_duty rc=0 23s
+S312 block_duty rc=0 23s
+S313 guard_pins rc=0 52s
+S312 guard_pins rc=0 53s
+S313 features_inputs rc=0 78s
+S312 features_inputs rc=0 77s
+S313 features_surface rc=0 180s
+S312 features_surface rc=0 179s
+S324 block_duty rc=0 21s
+S314 block_duty rc=0 20s
+S314 guard_pins rc=0 37s
+S324 guard_pins rc=0 38s
+S324 features_cycle rc=0 9s
+S254 guard_pins rc=1 49s
+S450 features_plan rc=1 1171s
+S255 guard_pins rc=0 51s
+S255 physics_metamorphic rc=0 11s
+S253 guard_pins rc=0 43s
+S293 guard_pins rc=0 44s
+S294 guard_pins rc=0 40s
+S405 guard_pins rc=0 46s
+S050 features_cycle rc=1 9s
+S048 features_cycle rc=1 12s
+S506 guard_pins rc=1 53s
+S536 guard_pins rc=0 53s
+S291 guard_pins rc=1 57s
+S357 features_inputs rc=1 70s
+S485 guard_pins rc=0 45s
+S485 block_duty rc=0 27s
+S342 guard_pins rc=0 44s
+S156 features_plan rc=0 1248s
+S536 features_surface rc=0 155s
+S342 features_inputs rc=0 34s
+S342 manual_plan rc=1 14s
+S129 guard_pins rc=0 26s
+S468 features_plan rc=124 1500s
+S512 guard_pins rc=1 28s
+S348 features_inputs rc=0 34s
+S222 features_surface rc=0 92s
+S348 features_surface rc=0 93s
+S233 features_cycle rc=0 7s
+S048 features_cycle rc=1 7s
+S050 features_cycle rc=1 6s
+S357 features_inputs rc=1 44s
+S291 guard_pins rc=1 29s
+S319 features_actuation rc=1 209s
+S314 features_actuation rc=0 268s
+S313 features_actuation rc=0 271s
+S312 features_actuation rc=0 274s
+S324 features_actuation rc=0 278s
+S129 features_dhw rc=0 92s
+S233 features_actuation rc=0 195s
+S222 features_actuation rc=0 200s
+S507 guard_pins rc=0 52s
+S513 guard_pins rc=0 54s
+S523 guard_pins rc=0 55s
+S190 guard_pins rc=0 52s
+S346 guard_pins rc=0 53s
+S350 guard_pins rc=0 53s
+S405 features_model rc=1 462s
+S559 guard_pins rc=0 44s
+S253 features_model rc=0 505s
+S255 features_model rc=0 522s
+S294 features_model rc=0 544s
+S485 features_model rc=0 445s
+S536 features_model rc=0 382s
+S293 features_model rc=0 332s
+golden: S468 golden rc=0 127s drifted=0 
+golden: NULL golden rc=0 135s drifted=0 
+golden: S461 golden rc=0 138s drifted=0 
+golden: S255 golden rc=0 117s drifted=0 
+golden: S253 golden rc=0 130s drifted=0 
+golden: S293 golden rc=0 135s drifted=0 
+golden: S294 golden rc=0 126s drifted=0 
+golden: S405 golden rc=0 116s drifted=0 
+golden: S129 golden rc=0 114s drifted=0 
+golden: S485 golden rc=0 109s drifted=0 
+golden: S342 golden rc=0 116s drifted=0 
+golden: S536 golden rc=0 109s drifted=0 
+golden: S548 golden rc=0 115s drifted=0 
+golden: S402 golden rc=0 118s drifted=0 
+golden: S155 golden rc=0 120s drifted=0 
+golden: S242 golden rc=0 116s drifted=0 
+golden: S244 golden rc=0 116s drifted=1 cycling_cost 
+golden: S243 golden rc=0 124s drifted=0 
+golden: S245 golden rc=0 135s drifted=0 
+golden: S246 golden rc=0 136s drifted=0 
+golden: S247 golden rc=0 134s drifted=0 
+golden: S249 golden rc=0 107s drifted=0 
+golden: S251 golden rc=0 119s drifted=0 
+golden: S252 golden rc=0 124s drifted=0 
+golden: S363 golden rc=0 128s drifted=0 

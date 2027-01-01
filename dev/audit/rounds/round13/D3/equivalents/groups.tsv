@@ -1,0 +1,43 @@
+D3-s1-81	S196	if source == "bitmap" and number is not None and 0 <= number <= REGISTER_MAX:
+D3-s1-81	S291	if True:
+D3-s1-81	S388	before, during = x[i - 2:i], x[i:i + 4][hot_water[i:i + 4] == 1]
+D3-s1-81	S448	k = max(1, int(k))
+D3-s1-81	S461	k = max(1, int(bill.peaks_averaged))
+D3-s1-81	S468	k = max(1, int(bill.peaks_averaged))
+D3-s1-81	S506	sure = min(ua, float((zones.c_node / (zones.emitter_share * dt_hours)).min()))
+D3-s1-81	S527	hp_deficiency = flow_set - hp_temp
+D3-s1-81	S546	if True:
+D3-s1-81	S548	if True:
+D3-s1-81	S558	if True:
+D3-s1-82	S019	
+D3-s1-82	S166	
+D3-s1-83	S035	
+D3-s1-83	S222	
+D3-s1-83	S233	
+D3-s1-83	S264	
+D3-s1-83	S314	
+D3-s1-83	S324	
+D3-s1-83	S450	
+D3-s1-84	S129	
+D3-s1-84	S253	
+D3-s1-84	S312	
+D3-s1-84	S342	
+D3-s1-84	S405	
+D3-s1-84	S536	
+D3-s1-85	S254	
+D3-s1-85	S255	
+D3-s1-85	S293	
+D3-s1-85	S294	
+D3-s1-85	S485	
+D3-s1-86	S056	
+D3-s1-86	S059	
+D3-s1-86	S205	
+D3-s1-86	S321	
+D3-s1-86	S322	
+D3-s1-87	S190	
+D3-s1-87	S346	
+D3-s1-87	S350	
+D3-s1-87	S507	
+D3-s1-87	S513	
+D3-s1-87	S523	
+D3-s1-87	S559	

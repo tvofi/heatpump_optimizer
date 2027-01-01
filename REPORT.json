@@ -1,0 +1,529 @@
+{
+ "dimension": "D3",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "exposure": "the mutation ledger and its reasons; open issue titles for the gap rows",
+ "coverage": [
+  {
+   "step": "D3.M1",
+   "enumerator": "tail -n +2 dev/audit/rounds/round13/D3/equivalents/SITES_IN.tsv",
+   "universe": 589,
+   "examined": 589,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "SITES.tsv: one line a site"
+  }
+ ],
+ "unfinished": [],
+ "findings": [
+  {
+   "id": "D3-s1-81",
+   "scope": "D3-s1",
+   "step": "D3.M1",
+   "title": "Eleven ledger rows marked equivalent argue about a different mutant than the one they record",
+   "severity": "medium",
+   "claim": "For 11 sites the recorded mutant changes what production returns, publishes or logs, while the mutant the reason argues about changes nothing.",
+   "mechanism": "The triage reasoned about a sibling operand or about `if True`, and the verdict was filed on the row of another mutant (e.g. tariff.py:1379 records `k = (1)`, the reason drops only the inner min).",
+   "evidence": {
+    "command": "HPO_TREE=<baseline checkout> python3 dev/audit/rounds/round13/D3/equivalents/run_group.py D3-s1-81",
+    "harness_path": "dev/audit/rounds/round13/D3/equivalents/run_group.py",
+    "value": 11,
+    "unit": "sites whose mutant changes the result",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux cloud box, 4 cores, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "shared with test runs; a count",
+    "tolerance": "exact",
+    "load1": 5.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "fault_log:flag_text; optimizer:HeatPumpOptimizer._tighten_buffer_caps; setup_check:_moves; tariff:_smooth_topk_sum_batch; tariff:_peak_charge; tariff:peak_cost_batch; valve_store:direct_limits; valve_store:wood_share; wood_fuel:build_wood_fuel_view; wood_fuel:wood_fuel_from_parts; zone_learning:replay_model",
+   "perturbation": {
+    "change": "the same harness with the mutant the reason argues about",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "null_control": {
+    "command": "the control column of the same run",
+    "value": 0,
+    "note": "RESULT sites=11 differ=11 control_differ=0"
+   },
+   "metric_definition": "sites of the group whose harness prints a different result with the recorded mutant than without it",
+   "phenomenon_property": "The reason of an equivalent row names the recorded mutant, and the recorded mutant is equal on every reachable input.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D3/equivalents/ab.py <id> dev/audit/rounds/round13/D3/equivalents/h_<id>.py for every id of SITES.tsv marked equivalent in the ledger that has a harness; RESULT differs=1 is a seam",
+   "stop_rule_class": "hygiene",
+   "class_guess": "I1",
+   "files": [
+    "custom_components/heatpump_optimizer/fault_log.py",
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/setup_check.py",
+    "custom_components/heatpump_optimizer/tariff.py",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/wood_fuel.py",
+    "custom_components/heatpump_optimizer/zone_learning.py",
+    "tests/mutation_ledger/"
+   ],
+   "reproduction_steps": [
+    "S196 custom_components/heatpump_optimizer/fault_log.py:168 flag_text: The reason covers only the lower bound; this mutant is the upper one, and a register reading 4294967295 (all bits set) loses its code. A present test fails on it: features_surface.",
+    "S291 custom_components/heatpump_optimizer/optimizer.py:5024 HeatPumpOptimizer._tighten_buffer_caps: The function's result is the same, but the debug line `Buffer cap tightened N step(s); re-solving` is never written. The reason concedes that difference and argues only that no check reads it, and it describes `if True`, not this row's `if False`. A present test fails on it: guard_pins.",
+    "S388 custom_components/heatpump_optimizer/setup_check.py:172 _moves: The reason checks x[i-2:i], not the listed mutant x[0:i]. With x[0:i] the finite check covers the whole earlier history, so one unread sample discards every later hot-water run and the wiring verdict becomes too_few_runs. No run test fails on it (setup_check).",
+    "S448 custom_components/heatpump_optimizer/tariff.py:892 _smooth_topk_sum_batch: The recorded mutant is k = 1, not the dropped inner min the reason discusses. With the top-k counted in windows (distinct days off, 3 peaks) the smooth sum then bills one window instead of three: real solve goes from max 4.20 to 6.00 kW. A present test fails on it: guard_pins, features_plan(block).",
+    "S461 custom_components/heatpump_optimizer/tariff.py:1153 _peak_charge: The recorded mutant is k = 1, not the dropped inner min the reason discusses. With distinct days off and 3 peaks (or two priced days) the published projected peak cost counts only the highest peak: 147.294 becomes 72.034 in a real solve. A present test fails on it: features(block).",
+    "S468 custom_components/heatpump_optimizer/tariff.py:1379 peak_cost_batch: The recorded mutant is k = 1, not the dropped inner min the reason discusses. With the defaults (3 peaks, distinct days) and a plan over two dates the solver prices one day only: max draw 4.63 becomes 6.00 kW and peak cost 72.381 becomes 119.093. A present test fails on it: features(block).",
+    "S506 custom_components/heatpump_optimizer/valve_store.py:242 direct_limits: The reason only covers the inner 1e-6 floor; this mutant drops the whole min, so a light zone whose mass per step is under the conductance skips the ceiling law and takes heat the base refuses. A present test fails on it: guard_pins.",
+    "S527 custom_components/heatpump_optimizer/valve_store.py:757 wood_share: The reason judges dropping the 0 floor, but the mutant keeps only the 0: the pump tank's share of the shortfall is always 0 and the wood share below the curve loses its blend. tests/setup_check.py w3 (0.25) would catch it. A present test fails on it: setup_check.",
+    "S546 custom_components/heatpump_optimizer/wood_fuel.py:546 build_wood_fuel_view: With `if False` the cheaper hours are still counted but the cheaper windows and lighting time are never published. The reason measured `if True`, not this mutant. Proof h_S546.py. A present test fails on it: wood_advisor.",
+    "S548 custom_components/heatpump_optimizer/wood_fuel.py:660 wood_fuel_from_parts: With `if False` a fire the detector sees publishes no detected wood slot. The reason measured `if True`, not this mutant. Proof h_S548.py. No run test fails on it (features(block), golden, wood_advisor).",
+    "S558 custom_components/heatpump_optimizer/zone_learning.py:241 replay_model: The reason argues another mutant ('if True'). With the listed 'if False' a house with zone groups is replayed with the configured heat split instead of the one by which groups called for heat. A present test fails on it: features_surface."
+   ],
+   "proposed_fix_scope": "Correct the 11 rows; add a check of S388 (one unread sample before later hot-water runs) and S548 (an active detector gives a detected slot). No run test fails on: S388, S548."
+  },
+  {
+   "id": "D3-s1-82",
+   "scope": "D3-s1",
+   "step": "D3.M1",
+   "title": "Two store-version constants are called equivalent, but a changed version drops the learned record",
+   "severity": "medium",
+   "claim": "With the version at 2, a record saved at version 1 is refused on load, and the pump arbiter and the duty-switch learner start empty.",
+   "mechanism": "The reasons say the version is only compared on load and no migration exists; that missing migration is what makes the load fail.",
+   "evidence": {
+    "command": "HPO_TREE=<baseline checkout> python3 dev/audit/rounds/round13/D3/equivalents/run_group.py D3-s1-82",
+    "harness_path": "dev/audit/rounds/round13/D3/equivalents/run_group.py",
+    "value": 2,
+    "unit": "sites whose mutant changes the result",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux cloud box, 4 cores, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "shared with test runs; a count",
+    "tolerance": "exact",
+    "load1": 5.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "arbiter_record:<module>; duty_switch:<module>",
+   "perturbation": {
+    "change": "the same harness with a null mutant (the original line with one more space)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "null_control": {
+    "command": "the control column of the same run",
+    "value": 0,
+    "note": "RESULT sites=2 differ=2 control_differ=0"
+   },
+   "metric_definition": "sites of the group whose harness prints a different result with the recorded mutant than without it",
+   "phenomenon_property": "A store version is raised only with a migration, and a test fails when the constant moves without one.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D3/equivalents/ab.py <id> dev/audit/rounds/round13/D3/equivalents/h_<id>.py for every id of SITES.tsv marked equivalent in the ledger that has a harness; RESULT differs=1 is a seam",
+   "stop_rule_class": "hygiene",
+   "class_guess": "I1",
+   "files": [
+    "custom_components/heatpump_optimizer/arbiter_record.py",
+    "custom_components/heatpump_optimizer/duty_switch.py",
+    "tests/mutation_ledger/"
+   ],
+   "reproduction_steps": [
+    "S019 custom_components/heatpump_optimizer/arbiter_record.py:42 <module>: The version is what Home Assistant compares on load. A record saved at version 1, as on every install, meets a version 2 store with no migration: the load raises, load_mapping swallows it at debug and the arbiter starts empty (written and night_before lost). The ledger row itself also names tests/block_duty.py as killing it. A present test fails on it: block_duty.",
+    "S166 custom_components/heatpump_optimizer/duty_switch.py:104 <module>: The version does matter for a stored record: every existing install holds a version 1 file, and version 2 has no migration, so the learned switch stops are reset with a warning and a repair. No run test fails on it (block_duty, features_cycle, features_surface, guard_pins)."
+   ],
+   "proposed_fix_scope": "Correct both rows; give duty_switch.STORE_VERSION a check that a version 1 record still loads (S166). No run test fails on: S166."
+  },
+  {
+   "id": "D3-s1-83",
+   "scope": "D3-s1",
+   "step": "D3.M1",
+   "title": "Seven rows rest on \"no caller can pass this\", and a present caller does",
+   "severity": "medium",
+   "claim": "For 7 sites a production caller or state reaches the input the reason calls unreachable, and the mutant then loses a settling tail, raises, hangs, logs again or ships the first guess.",
+   "mechanism": "The reasons describe callers as they were when the row was written, or missed one; nothing re-reads a reason when a caller changes.",
+   "evidence": {
+    "command": "HPO_TREE=<baseline checkout> python3 dev/audit/rounds/round13/D3/equivalents/run_group.py D3-s1-83",
+    "harness_path": "dev/audit/rounds/round13/D3/equivalents/run_group.py",
+    "value": 7,
+    "unit": "sites whose mutant changes the result",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux cloud box, 4 cores, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "shared with test runs; a count",
+    "tolerance": "exact",
+    "load1": 5.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "boost:BoostState._expire_one; log_latch:_configured; off_restore:async_cycle; optimizer:_memoized_value_and_gradient; pump_arbiter:_clamp_cut; pump_slots:differs; tariff:_smooth_topk_sum_batch",
+   "perturbation": {
+    "change": "the same harness with a null mutant (the original line with one more space)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "null_control": {
+    "command": "the control column of the same run",
+    "value": 0,
+    "note": "RESULT sites=7 differ=7 control_differ=0"
+   },
+   "metric_definition": "sites of the group whose harness prints a different result with the recorded mutant than without it",
+   "phenomenon_property": "A reason that rests on the callers of a symbol holds for every caller in the present tree.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D3/equivalents/ab.py <id> dev/audit/rounds/round13/D3/equivalents/h_<id>.py for every id of SITES.tsv marked equivalent in the ledger that has a harness; RESULT differs=1 is a seam",
+   "stop_rule_class": "hygiene",
+   "class_guess": "I1",
+   "files": [
+    "custom_components/heatpump_optimizer/boost.py",
+    "custom_components/heatpump_optimizer/log_latch.py",
+    "custom_components/heatpump_optimizer/off_restore.py",
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/pump_slots.py",
+    "custom_components/heatpump_optimizer/tariff.py",
+    "tests/mutation_ledger/"
+   ],
+   "reproduction_steps": [
+    "S035 custom_components/heatpump_optimizer/boost.py:324 BoostState._expire_one: The reason misses a caller: expire's first loop, over running boosts, calls _expire_one with settle=True. Without the body a space boost that runs out starts no settling tail and the learners unfreeze at once. A present test fails on it: boost_duration.",
+    "S222 custom_components/heatpump_optimizer/log_latch.py:108 _configured: The mutant also collects the empty string. Store latches have no colon, so their subject is '', and a house whose config holds '' drops another loaded house's latch when it unloads; that warning is logged again. No run test fails on it (features_actuation, features_surface).",
+    "S233 custom_components/heatpump_optimizer/off_restore.py:848 async_cycle: The reason is false when nothing is armed but a write is in flight: async_restore also covers keys being written, marks them busy and waits. A stale-plan cycle then hangs until a silent switch answers and an OFF command sent meanwhile is dropped. No run test fails on it (features_actuation, features_cycle).",
+    "S264 custom_components/heatpump_optimizer/optimizer.py:1463 _memoized_value_and_gradient: The reason is stale: _lbfgsb_run now calls the wrapper itself and passes its result straight to scipy, with no `memo_fun is not None` test left. With None every memo-carrying solve ends `failed ('NoneType' object is not callable)` and ships the first guess (plan cost 17.99 -> 46.56). A present test fails on it: guard_pins.",
+    "S314 custom_components/heatpump_optimizer/pump_arbiter.py:1034 _clamp_cut: The claim that sent_c never equals prev_c is false: a failed service call leaves prev_c, the next target can return to it, and a cut of exactly 0.3 K passes both tolerance tests by float rounding; the cut is then taken as the other bound. No run test fails on it (block_duty, features(block), features_actuation, guard_pins).",
+    "S324 custom_components/heatpump_optimizer/pump_slots.py:73 differs: The reason misses pump_arbiter._arm_space, which passes read_setpoint() straight in: with the set-point entity 'unknown' just after the supply switch turns on, the reading is None and the subtraction raises, ending the pump-duty pass. No run test fails on it (block_duty, features(block), features_actuation, features_cycle, guard_pins).",
+    "S450 custom_components/heatpump_optimizer/tariff.py:894 _smooth_topk_sum_batch: The reason is false: with distinct days on (default) each day's slice is passed separately and a day with no window over the threshold is an all-zero, tied matrix. Without the guard x[0] raises IndexError and the solve falls back to another plan. A present test fails on it: features_plan."
+   ],
+   "proposed_fix_scope": "Correct the 7 rows; add checks for S314 (failed write, then a cut of 0.3 K), S324 (set-point entity unknown in the settle time), S233 (hand-back with a write in flight) and S222 (empty text option). No run test fails on: S222, S233, S314, S324."
+  },
+  {
+   "id": "D3-s1-84",
+   "scope": "D3-s1",
+   "step": "D3.M1",
+   "title": "Six rows compare one output and miss another that changes",
+   "severity": "low",
+   "claim": "For 6 sites the output the reason compares is equal, while a second output (saving, pass record, breach figure, work budget, probe length, kept curve shift) differs.",
+   "mechanism": "The reason names the readers of the line, but leaves one out.",
+   "evidence": {
+    "command": "HPO_TREE=<baseline checkout> python3 dev/audit/rounds/round13/D3/equivalents/run_group.py D3-s1-84",
+    "harness_path": "dev/audit/rounds/round13/D3/equivalents/run_group.py",
+    "value": 6,
+    "unit": "sites whose mutant changes the result",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux cloud box, 4 cores, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "shared with test runs; a count",
+    "tolerance": "exact",
+    "load1": 5.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "dhw_planner:DhwPlanner._build_dhw_requirements; optimizer:<module>; pump_arbiter:_boost_ceiling_c; quiet_windows:compose; sysid:_valve_drive; valve_store:ValveCurveShift.observe",
+   "perturbation": {
+    "change": "the same harness with a null mutant (the original line with one more space)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "null_control": {
+    "command": "the control column of the same run",
+    "value": 0,
+    "note": "RESULT sites=6 differ=6 control_differ=0"
+   },
+   "metric_definition": "sites of the group whose harness prints a different result with the recorded mutant than without it",
+   "phenomenon_property": "An equivalent verdict covers every returned, stored and published value the line feeds.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D3/equivalents/ab.py <id> dev/audit/rounds/round13/D3/equivalents/h_<id>.py for every id of SITES.tsv marked equivalent in the ledger that has a harness; RESULT differs=1 is a seam",
+   "stop_rule_class": "hygiene",
+   "class_guess": "I1",
+   "files": [
+    "custom_components/heatpump_optimizer/dhw_planner.py",
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/quiet_windows.py",
+    "custom_components/heatpump_optimizer/sysid.py",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "tests/mutation_ledger/"
+   ],
+   "reproduction_steps": [
+    "S129 custom_components/heatpump_optimizer/dhw_planner.py:1023 DhwPlanner._build_dhw_requirements: The plan's hot water is the same, but the hot-water stages charge the solve's work meter: unblocked they spend more (20492.75 against 19716 units), and under a shortened solve's budget that leaves fewer descents for room heating, so the space plan and its cost change. No run test fails on it (features_dhw, golden, guard_pins).",
+    "S253 custom_components/heatpump_optimizer/optimizer.py:1000 <module>: With joined tanks (tank_coupling=joined, pump_inlet=joining_pipe) the reference's own pump flow charges its wood tank at a rate set by this temperature, so the thermostat baseline and the saving move (24 h at -5 C: saving 26.2754 -> 25.9411). The ledger's two readers omit the coupling flux. With separate tanks I found no difference. No run test fails on it (features_model, golden, guard_pins).",
+    "S312 custom_components/heatpump_optimizer/pump_arbiter.py:763 _boost_ceiling_c: The written target is the same, as claimed, but the pass record is not: with the entity maximum exactly on the gate a boost is recorded with origin boost, band-top level and ceiling 25 instead of plan, its level and 55. No run test fails on it (block_duty, features_actuation, features_inputs, features_surface, guard_pins).",
+    "S342 custom_components/heatpump_optimizer/quiet_windows.py:561 compose: At a measured silent draw equal to the nameplate the mutant hands the solve a ceiling array instead of None, so power_cap_breach_c is published and a cold room raises a false comfort-floor repair; the power plan itself is unchanged. A present test fails on it: manual_plan.",
+    "S405 custom_components/heatpump_optimizer/sysid.py:340 _valve_drive: Not equivalent since the direct-plant flow limit: the base passes the heat as external_heat_kw, which _direct_q_list never caps, the mutant as pump draw, which it caps at the emitters' conductance times (flow ceiling - store). Unvalved houses get another probe length and fit step. A present test fails on it: features_model.",
+    "S536 custom_components/heatpump_optimizer/valve_store.py:1204 ValveCurveShift.observe: The reason overlooks a later clock step back: an expired shift with the outlet exactly on the curve is overwritten with 0 by the mutant, and the base's kept value becomes live again when the clock is set back. No run test fails on it (features_model, features_surface, golden, guard_pins)."
+   ],
+   "proposed_fix_scope": "Correct the 6 rows; add checks where a home can notice. No run test fails on: S129, S253, S312, S536."
+  },
+  {
+   "id": "D3-s1-85",
+   "scope": "D3-s1",
+   "step": "D3.M1",
+   "title": "Five rows rest on a numerical premise that does not hold (a tie of measure zero, a monotone curve, an exact identity)",
+   "severity": "medium",
+   "claim": "For 5 sites the premise fails on reachable input: demand is exactly 0 over a range, net heat is not monotone under a performance map, and inlet + (tap - inlet) / 1.0 is not always tap.",
+   "mechanism": "The premise was argued, not driven over a range that holds its edge.",
+   "evidence": {
+    "command": "HPO_TREE=<baseline checkout> python3 dev/audit/rounds/round13/D3/equivalents/run_group.py D3-s1-85",
+    "harness_path": "dev/audit/rounds/round13/D3/equivalents/run_group.py",
+    "value": 5,
+    "unit": "sites whose mutant changes the result",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux cloud box, 4 cores, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "shared with test runs; a count",
+    "tolerance": "exact",
+    "load1": 5.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "optimizer:_thermostat_held_state; optimizer:_thermostat_held_state; optimizer:HeatPumpOptimizer._buffer_charge_ceiling; optimizer:HeatPumpOptimizer._buffer_charge_ceiling; thermal_model:DhwStore.store_temp_for_tap",
+   "perturbation": {
+    "change": "the same harness with a null mutant (the original line with one more space)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "null_control": {
+    "command": "the control column of the same run",
+    "value": 0,
+    "note": "RESULT sites=5 differ=5 control_differ=0"
+   },
+   "metric_definition": "sites of the group whose harness prints a different result with the recorded mutant than without it",
+   "phenomenon_property": "A tie, monotonicity or identity premise in a reason is shown over the reachable range.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D3/equivalents/ab.py <id> dev/audit/rounds/round13/D3/equivalents/h_<id>.py for every id of SITES.tsv marked equivalent in the ledger that has a harness; RESULT differs=1 is a seam",
+   "stop_rule_class": "hygiene",
+   "class_guess": "I1",
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "tests/mutation_ledger/"
+   ],
+   "reproduction_steps": [
+    "S254 custom_components/heatpump_optimizer/optimizer.py:1095 _thermostat_held_state: Demand is exactly 0.0 whenever no zone needs heat (a sum of max(0, need)), so the mutant always runs settled_floors there and returns the free-running equilibrium (48-49 C zones in a sunny hour) instead of the held 21 C. Published saving 0.7763 -> 0.6944 (valve) and 0.8180 (no valve). A present test fails on it: guard_pins.",
+    "S255 custom_components/heatpump_optimizer/optimizer.py:1099 _thermostat_held_state: Equality is not one root: at every tank level that draws nothing, demand and made are both exactly 0.0, so the mutant walks the tank down to outdoor temperature. Two zone groups at 22 and 18 C on a 21 C day: held tank 23.0 -> 21.0 C, baseline cost 5.7372 -> 6.2752, saving -0.1069 -> -0.0171. No run test fails on it (features_model, golden, guard_pins, physics_metamorphic).",
+    "S293 custom_components/heatpump_optimizer/optimizer.py:5696 HeatPumpOptimizer._buffer_charge_ceiling: The reason needs net to fall with tank temperature, which a user's performance map need not do. Map peaking at 45 C, UA 0.35, 35 C buffer-room probe, -15 C forecast: net(lo) is exactly 0 and the charge ceiling goes 35.0 -> 49.888, the saving 83.8419 -> 83.7431. Needs an exact coincidence, so low. No run test fails on it (features_model, golden, guard_pins).",
+    "S294 custom_components/heatpump_optimizer/optimizer.py:5696 HeatPumpOptimizer._buffer_charge_ceiling: net is not monotone under a user's performance map that peaks at a middle supply row, and the options flow accepts one. With the guard off the bisection finds the upper crossing: charge ceiling 35.0 -> 52.586 C at -12 C, plan cost 133.1893 -> 134.3465. No run test fails on it (features_model, golden, guard_pins).",
+    "S485 custom_components/heatpump_optimizer/thermal_model.py:2172 DhwStore.store_temp_for_tap: inlet + (tap - inlet) / 1.0 is not always tap: 46.1 with a 9.2 C inlet gives 46.10000000000001, so a tank reading exactly its 46.1 C minimum is called too cold, the peak guard refuses to engage and the outage queue lets hot water go. Whole-degree minimums (the form's step) never flip; the services accept tenths. No run test fails on it (block_duty, features_model, golden, guard_pins)."
+   ],
+   "proposed_fix_scope": "Correct the 5 rows; add checks for the surviving sites (S255, S293, S294, S485 where no test fails). No run test fails on: S255, S293, S294, S485."
+  },
+  {
+   "id": "D3-s1-86",
+   "scope": "D3-s1",
+   "step": "D3.M1",
+   "title": "Five rows marked equivalent remove a log line or change its text",
+   "severity": "low",
+   "claim": "For 5 sites the returned values are equal, but a debug or information line disappears or reads differently.",
+   "mechanism": "The ledger files log-only mutants as equivalent; the reasons say so themselves.",
+   "evidence": {
+    "command": "HPO_TREE=<baseline checkout> python3 dev/audit/rounds/round13/D3/equivalents/run_group.py D3-s1-86",
+    "harness_path": "dev/audit/rounds/round13/D3/equivalents/run_group.py",
+    "value": 5,
+    "unit": "sites whose mutant changes the result",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux cloud box, 4 cores, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "shared with test runs; a count",
+    "tolerance": "exact",
+    "load1": 5.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "coordinator:_unit_scale_of; coordinator:HeatPumpOptimizerCoordinator._note_blocked_channels; grid_fee:<module>; pump_signals:read_electric_heat; pump_signals:read",
+   "perturbation": {
+    "change": "the same harness with a null mutant (the original line with one more space)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "null_control": {
+    "command": "the control column of the same run",
+    "value": 0,
+    "note": "RESULT sites=5 differ=5 control_differ=0"
+   },
+   "metric_definition": "sites of the group whose harness prints a different result with the recorded mutant than without it",
+   "phenomenon_property": "A mutant that only changes a log line carries a verdict of its own, not equivalent.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D3/equivalents/ab.py <id> dev/audit/rounds/round13/D3/equivalents/h_<id>.py for every id of SITES.tsv marked equivalent in the ledger that has a harness; RESULT differs=1 is a seam",
+   "stop_rule_class": "hygiene",
+   "class_guess": "I1",
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/grid_fee.py",
+    "custom_components/heatpump_optimizer/pump_signals.py",
+    "tests/mutation_ledger/"
+   ],
+   "reproduction_steps": [
+    "S056 custom_components/heatpump_optimizer/coordinator.py:2136 _unit_scale_of: For a wind or precipitation unit outside the tables the DEBUG line 'Unknown ... assuming the metric default' disappears; the returned factor stays 1.0. Log only. No test was run on it.",
+    "S059 custom_components/heatpump_optimizer/coordinator.py:4146 HeatPumpOptimizerCoordinator._note_blocked_channels: With a channel blocked by the pump's mode the INFO line 'Heat pump reports mode ...: planning without ...' is never written; the plan itself is unchanged. Log only. No test was run on it.",
+    "S205 custom_components/heatpump_optimizer/grid_fee.py:501 <module>: No setting changes, but the debug log line of a picked network tariff names catalogue v2 instead of v1; log text only, as the reason itself admits. No test was run on it.",
+    "S321 custom_components/heatpump_optimizer/pump_signals.py:487 read_electric_heat: Log only: the debug line 'DHW tank booster started ...; booking one immersion event' disappears; the returned signals are the same. The ledger says log-only itself, but this brief counts a log as behaviour. No test was run on it.",
+    "S322 custom_components/heatpump_optimizer/pump_signals.py:637 read: Log only: the debug line 'Heat pump signals freeze learning: ...' disappears; the returned signals are the same. The ledger says log-only itself, but this brief counts a log as behaviour. No test was run on it."
+   ],
+   "proposed_fix_scope": "Rule whether log-only counts as equivalent; if not, give it its own verdict. No run test fails on: S056, S059, S205, S321, S322."
+  },
+  {
+   "id": "D3-s1-87",
+   "scope": "D3-s1",
+   "step": "D3.M1",
+   "title": "Seven rows marked equivalent add a numpy warning",
+   "severity": "low",
+   "claim": "For 7 sites the returned values are equal, but the mutant divides by zero and numpy warns, which the line exists to avoid.",
+   "mechanism": "The comparison read values only.",
+   "evidence": {
+    "command": "HPO_TREE=<baseline checkout> python3 dev/audit/rounds/round13/D3/equivalents/run_group.py D3-s1-87",
+    "harness_path": "dev/audit/rounds/round13/D3/equivalents/run_group.py",
+    "value": 7,
+    "unit": "sites whose mutant changes the result",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux cloud box, 4 cores, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "shared with test runs; a count",
+    "tolerance": "exact",
+    "load1": 5.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "fabric_learning:learned_zone_temperature; room_history:correlations; room_history:_house_line; valve_store:direct_limits; valve_store:_cap_store; valve_store:series_lift; zone_learning:_mean_of",
+   "perturbation": {
+    "change": "the same harness with a null mutant (the original line with one more space)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "null_control": {
+    "command": "the control column of the same run",
+    "value": 0,
+    "note": "RESULT sites=7 differ=7 control_differ=0"
+   },
+   "metric_definition": "sites of the group whose harness prints a different result with the recorded mutant than without it",
+   "phenomenon_property": "A mutant that adds a warning on reachable input is not recorded as equal without saying so.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D3/equivalents/ab.py <id> dev/audit/rounds/round13/D3/equivalents/h_<id>.py for every id of SITES.tsv marked equivalent in the ledger that has a harness; RESULT differs=1 is a seam",
+   "stop_rule_class": "hygiene",
+   "class_guess": "I1",
+   "files": [
+    "custom_components/heatpump_optimizer/fabric_learning.py",
+    "custom_components/heatpump_optimizer/room_history.py",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/zone_learning.py",
+    "tests/mutation_ledger/"
+   ],
+   "reproduction_steps": [
+    "S190 custom_components/heatpump_optimizer/fabric_learning.py:185 learned_zone_temperature: When no zone group's thermometer was read, the mutant divides 0.0 by 0.0: same NaN, but numpy emits 'RuntimeWarning: invalid value encountered in scalar divide', which the base avoids. Log only. No run test fails on it (guard_pins).",
+    "S346 custom_components/heatpump_optimizer/room_history.py:320 correlations: Values are equal, but rooms with no common rows now divide 0 by 0 and numpy's RuntimeWarning is logged, where the original logs nothing. Proof h_S346.py. Log only. No run test fails on it (guard_pins).",
+    "S350 custom_components/heatpump_optimizer/room_history.py:380 _house_line: Values are equal, but a row where no room reports calling now divides 0 by 0 and logs a RuntimeWarning the original does not. Proof h_S350.py. Log only. No run test fails on it (guard_pins).",
+    "S507 custom_components/heatpump_optimizer/valve_store.py:242 direct_limits: Value is the same, but a zone with heat share 0 now divides by zero and numpy emits a RuntimeWarning, which Home Assistant writes to its log; log only. No run test fails on it (guard_pins).",
+    "S513 custom_components/heatpump_optimizer/valve_store.py:551 _cap_store: Value is the same, but with no circuit drawing the guard is gone and 0/0 makes numpy emit a RuntimeWarning, which Home Assistant writes to its log; log only. No run test fails on it (guard_pins).",
+    "S523 custom_components/heatpump_optimizer/valve_store.py:632 series_lift: Value is the same, but with no circuit drawing the capacity is divided by 0 and numpy emits a RuntimeWarning, which Home Assistant writes to its log; log only. No run test fails on it (guard_pins).",
+    "S559 custom_components/heatpump_optimizer/zone_learning.py:304 _mean_of: Where no room of a group has a value the mutant divides 0 by 0: same NaN, but numpy emits 'RuntimeWarning: invalid value encountered in divide', which the where= mask avoids. Log only. No run test fails on it (guard_pins)."
+   ],
+   "proposed_fix_scope": "Rule as for log-only rows; one shared check that the solver and the room report run without numpy warnings would hold all seven. No run test fails on: S190, S346, S350, S507, S513, S523, S559."
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "453 ledger rows marked equivalent hold for the recorded mutant",
+   "command": "SITES.tsv, one reason a line; harnesses where reading was not enough",
+   "value": "no reachable input found that separates them"
+  },
+  {
+   "claim": "18 further rows hold as written though the recorded operand behaves differently: the row covers several operands and its reason calls this one killed",
+   "command": "the named test on the mutant",
+   "value": "the test fails on the mutant: S048, S050, S093, S094, S099, S118, S130, S131, S171, S260, S261, S272, S313, S319, S348, S357, S444, S512"
+  },
+  {
+   "claim": "15 rows marked gap are equivalent on every reachable input",
+   "command": "SITES.tsv; h_gap_sysid_draw.py for the sizing and draw-range ones",
+   "value": "S144, S158, S159, S360, S361, S362, S364, S365, S367, S406, S415, S416, S417, S423, S480"
+  },
+  {
+   "claim": "24 rows marked gap are guarded now",
+   "command": "the test named in SITES.tsv on the mutant, or read where the line says so",
+   "value": "S007, S010, S038, S039, S052, S053, S152, S156, S161, S211, S219, S220, S241, S244, S248, S250, S407, S408, S409, S413, S418, S425, S470, S471"
+  },
+  {
+   "claim": "Of 24 solver and plan mutants the golden comparison notices one",
+   "command": "dev/audit/rounds/round13/D3/equivalents/gold.py on the mutant and on the baseline, 56 scenarios",
+   "value": "null 0 drifted; 23 of 24 mutants 0 drifted; S244 drifts cycling_cost"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D3/equivalents/ab.py",
+  "dev/audit/rounds/round13/D3/equivalents/gold.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S019.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S035.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S054.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S054_scan.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S056.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S059.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S059_cycle.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S061.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S080.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S101.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S129.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S129_scan.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S152.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S166.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S171.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S176.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S190.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S190_learner.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S195.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S196.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S205.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S211.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S222.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S233.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S253.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S254.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S255.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S264.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S291.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S293.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S294.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S312.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S313.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S314.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S319.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S321.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S322.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S324.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S342.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S346.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S347.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S348.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S350.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S363.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S388.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S400.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S405.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S436.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S444.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S448.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S450.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S461.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S468.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S470.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S471.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S485.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S486.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S491.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S491_cases.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S491_fuzz.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S491_v6fuzz.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S506.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S506_options.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S507.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S511.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S512.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S513.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S517.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S523.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S527.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S528.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S532.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S536.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S546.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S548.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S549.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S550.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S558.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S559.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S571.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S583.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S584.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_S584b.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_dhwsched.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_diff.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_empty_solve.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_gap.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_gap_sysid_draw.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_misc.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_num.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_tariff_empty.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_tariff_scan.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_tariff_solve.py",
+  "dev/audit/rounds/round13/D3/equivalents/h_zonefuzz.py",
+  "dev/audit/rounds/round13/D3/equivalents/hx.py",
+  "dev/audit/rounds/round13/D3/equivalents/run_group.py"
+ ],
+ "leads": []
+}
