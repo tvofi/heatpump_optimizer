@@ -3,9 +3,9 @@
 
 Metric: count of stated mechanisms whose own harness (next to this file) measures the opposite of the sentence.
   how: stalled disinfection retry, system-identification fit, snapshot bias alarm, fuse advisor cadence, recovery lead cap.
-  de:  setup-check title, buffer cooling-rate learning, what-if tile per solve, valve target written.
+  de:  setup-check title, buffer cooling-rate learning, what-if tile per solve, valve target written, automatic compressor mode.
 Run:  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s6/h_false_rows.py how|de [--perturb]
-Expected (exact): how false_mechanisms=5 of 5; de false_mechanisms=4 of 4.
+Expected (exact): how false_mechanisms=5 of 5; de false_mechanisms=5 of 5.
 Perturbation: --perturb passes each harness its own production perturbation, under which the sentence holds; 0.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: cloud container, 4 cores, Linux, CPython 3.14.
 """
@@ -24,7 +24,8 @@ FALSE = {
     "de": [("h_building_title_direction", "setup-check title", lambda r: r["german_title_contradicts"] > 0),
            ("h_de_conditions", "buffer rate", lambda r: r["buffer_modes_that_never_learn"] > 0),
            ("h_de_conditions", "tile per solve", lambda r: r["tiles_taken"] < r["tile_turns"]),
-           ("h_valve_recommendation", "valve target", lambda r: r["written_minus_recommended"] != 0)],
+           ("h_valve_recommendation", "valve target", lambda r: r["written_minus_recommended"] != 0),
+           ("h_modulation_auto", "compressor mode", lambda r: r["auto_disagreements"] > 0)],
 }
 which = "de" if "de" in sys.argv[1:] else "how"
 extra = [a for a in sys.argv[1:] if a == "--perturb"]
