@@ -503,8 +503,8 @@ const STRINGS = {
     "receipt.line_wear": "Compressor wear",
     "receipt.total": "Total",
     "receipt.not_priced": "not priced",
-    "receipt.peak": "peak {kw} kW",
-    "receipt.starts": "{n} starts",
+    "receipt.peak": "peak {kw}\u00a0kW",
+    "receipt.starts": "{n}\u00a0starts",
     "receipt.covers": "Covers {lines}. The savings figure compares only the spot price and the per-kWh grid fee. kWh your solar surplus covered count at the export compensation.",
     "receipt.by_reason": "Where the money went",
     "replay.title": "Yesterday: the plan against reality",
@@ -1683,8 +1683,8 @@ const STRINGS = {
     "receipt.line_wear": "Kompressorslitage",
     "receipt.total": "Totalt",
     "receipt.not_priced": "ej prissatt",
-    "receipt.peak": "topp {kw} kW",
-    "receipt.starts": "{n} starter",
+    "receipt.peak": "topp {kw}\u00a0kW",
+    "receipt.starts": "{n}\u00a0starter",
     "receipt.covers": "Omfattar {lines}. Sparandet jämför bara spotpriset och nätavgiften per kWh. kWh som solöverskottet täckt räknas till exportersättningen.",
     "receipt.by_reason": "Vart pengarna gick",
     "replay.title": "I går: planen mot verkligheten",
@@ -2589,7 +2589,7 @@ const STRINGS = {
     "health.model_cop_low": "Unter dem eigenen Verlauf",
     "health.model_cop_fine": "Keine Anzeichen von Verschlechterung.",
     "health.model_cop_alarm": "Sie liefert weniger Wärme pro kWh als früher; prüfe Filter, Abtauung und Durchfluss.",
-    "health.model_gains_peak": "Personen, Kochen und Geräte tragen gegen {time} Uhr zusammen {kw} kW bei.",
+    "health.model_gains_peak": "Personen, Kochen und Geräte tragen gegen {time} zusammen {kw} kW bei.",
     "health.support_title": "Stimmt etwas nicht?",
     "health.support_detail": "„Diagnose herunterladen“ speichert eine Datei für einen Fehlerbericht: Sie enthält die letzte Diagnose, Eingangszustände, den aktuellen Plan und das, was das Modell gelernt hat, ohne Token, Namen, Personen, Kalender und Standorte.",
     "health.act_diagnostics": "Diagnose herunterladen",
@@ -2804,8 +2804,8 @@ const STRINGS = {
     "receipt.line_wear": "Verdichterverschleiß",
     "receipt.total": "Gesamt",
     "receipt.not_priced": "nicht bewertet",
-    "receipt.peak": "Spitze {kw} kW",
-    "receipt.starts": "{n} Starts",
+    "receipt.peak": "Spitze {kw}\u00a0kW",
+    "receipt.starts": "{n}\u00a0Starts",
     "receipt.covers": "Umfasst {lines}. Der Einsparungswert vergleicht nur den Spotpreis und das Netzentgelt pro kWh. Vom Solarüberschuss gedeckte kWh zählen zur Einspeisevergütung.",
     "receipt.by_reason": "Wohin das Geld ging",
     "replay.title": "Gestern: der Plan gegenüber der Realität",
@@ -3756,8 +3756,8 @@ const STRINGS = {
     "receipt.line_wear": "Kompressorin kuluminen",
     "receipt.total": "Yhteensä",
     "receipt.not_priced": "ei hinnoiteltu",
-    "receipt.peak": "huippu {kw} kW",
-    "receipt.starts": "{n} käynnistystä",
+    "receipt.peak": "huippu {kw}\u00a0kW",
+    "receipt.starts": "{n}\u00a0käynnistystä",
     "receipt.covers": "Kattaa: {lines}. Säästölukema vertaa vain pörssihintaa ja kWh-kohtaista verkkomaksua. Aurinkoylijäämän kattamat kWh lasketaan vientikorvauksen hinnalla.",
     "receipt.by_reason": "Mihin rahat menivät",
     "replay.title": "Eilen: suunnitelma todellisuutta vasten",
@@ -4708,8 +4708,8 @@ const STRINGS = {
     "receipt.line_wear": "Kompressorslitasje",
     "receipt.total": "Totalt",
     "receipt.not_priced": "ikke priset",
-    "receipt.peak": "topp {kw} kW",
-    "receipt.starts": "{n} starter",
+    "receipt.peak": "topp {kw}\u00a0kW",
+    "receipt.starts": "{n}\u00a0starter",
     "receipt.covers": "Omfatter {lines}. Besparelsen sammenligner bare spotprisen og nettleien per kWh. kWh dekket av soloverskuddet regnes til eksportgodtgjørelsen.",
     "receipt.by_reason": "Hvor pengene gikk",
     "replay.title": "I går: planen mot virkeligheten",
@@ -5660,8 +5660,8 @@ const STRINGS = {
     "receipt.line_wear": "Kompressorslid",
     "receipt.total": "I alt",
     "receipt.not_priced": "ikke prissat",
-    "receipt.peak": "spids {kw} kW",
-    "receipt.starts": "{n} starter",
+    "receipt.peak": "spids {kw}\u00a0kW",
+    "receipt.starts": "{n}\u00a0starter",
     "receipt.covers": "Dækker {lines}. Besparelsestallet sammenligner kun spotprisen og netgebyret pr. kWh. kWh dækket af soloverskuddet regnes til eksportafregningen.",
     "receipt.by_reason": "Hvor pengene gik hen",
     "replay.title": "I går: planen mod virkeligheden",
@@ -6241,24 +6241,41 @@ function fmtPrice(v) {
   return fmtNum(v, Math.abs(v) < PRICE_FINE_BELOW ? 3 : 2);
 }
 
-/** An amount of money with its currency. */
-function fmtMoney(v, currency) {
-  return `${fmtNum(v, 2)} ${currency}`;
+/** A figure with its unit, which no line break parts from it. */
+function fmtUnit(v, digits, unit) {
+  return `${fmtNum(v, digits)}\u00a0${unit}`;
 }
 
-/** A time of day as hours and minutes, in the reader's own clock. */
-function fmtClock(ms) {
+/** An amount of money with its currency. */
+function fmtMoney(v, currency) {
+  return fmtUnit(v, 2, currency);
+}
+
+/** The reader's own clock: hours and minutes, or the bare hour for `narrow`. */
+function clockFormat(narrow) {
   const { time, own, formats } = READER;
-  if (!formats.has("clock")) {
-    formats.set("clock", new Intl.DateTimeFormat(time === "system" ? undefined : own, {
-      hour: "2-digit", minute: "2-digit", hourCycle: TIME_FORMAT_CYCLES[time] }));
+  const key = narrow ? "hour" : "clock";
+  if (!formats.has(key)) {
+    formats.set(key, new Intl.DateTimeFormat(time === "system" ? undefined : own, {
+      ...(narrow ? { hour: "numeric" } : { hour: "2-digit", minute: "2-digit" }), hourCycle: TIME_FORMAT_CYCLES[time] }));
   }
-  return formats.get("clock").format(new Date(ms));
+  return formats.get(key);
+}
+
+/** A time of day as hours and minutes. */
+function fmtClock(ms) {
+  return clockFormat(false).format(new Date(ms));
 }
 
 /** An hour of the day that belongs to no date, 7.5 for half past seven, in the reader's own clock. */
 function fmtHour(hour) {
   return fmtClock(new Date(2024, 0, 1, 0, Math.round(hour * 60)));
+}
+
+/** A whole hour under an axis: "6 AM" on a 12-hour clock, where five of "06:00 AM" do not fit a phone. */
+function fmtHourTick(hour) {
+  const bare = clockFormat(true);
+  return bare.resolvedOptions().hour12 ? bare.format(new Date(2024, 0, 1, hour)) : fmtHour(hour);
 }
 
 /** The translation for `key`, with `{name}` placeholders interpolated.
@@ -15221,7 +15238,7 @@ function degreeRow(tiles, currency) {
   const at = tiles.down.status
     ? new Date(Math.min(Date.parse(tiles.down.computed_at), Date.parse(tiles.up.computed_at))) : null;
   return { ...row, value: save, title: L("advisor.degree_title"),
-    detail: [L("advisor.degree_detail", { up: cost, currency, days }),
+    detail: [L("advisor.degree_detail", { up: fmtNum(cost, 0), currency, days }),
       at && Number.isFinite(at.getTime()) ? L("advisor.degree_at", { when: fmtExpiry(at) }) : ""].filter(Boolean).join(" ") };
 }
 
@@ -16038,7 +16055,6 @@ const RECEIPT_CSS = `
 .receipt-sub, .replay-sub { color: var(--hpo-text-2, #727272); font-size: var(--hpo-text-sm, 13px); }
 .receipt-total { font-size: var(--hpo-text-xl, 28px); font-weight: 600; font-variant-numeric: tabular-nums; }
 .receipt-h { margin: 0 0 6px; font-size: 1em; font-weight: 600; }
-.receipt-table .num { white-space: nowrap; }
 .receipt-bar {
   display: grid; grid-template-columns: minmax(0, 1fr) 7em auto;
   gap: 8px; align-items: center; font-size: var(--hpo-text-sm, 13px); padding: 3px 0;
@@ -16076,7 +16092,7 @@ function receiptHtml(st, rows, cur) {
   if (!r || !isObject(r.lines)) return "";
   const basis = Array.isArray(r.basis) ? r.basis.filter((n) => r.lines[n]) : [];
   const money = (n) => (finiteNum(n) ? fmtMoney(n, cur) : "—");
-  const kwh = (e) => (finiteNum(e.kwh) ? `${fmtNum(e.kwh, 0)} kWh` : "");
+  const kwh = (e) => (finiteNum(e.kwh) ? fmtUnit(e.kwh, 0, "kWh") : "");
   const starts = L("receipt.starts", { n: finiteNum(r.compressor_starts) ? r.compressor_starts : 0 });
   const what = {
     capacity: () => (finiteNum(r.capacity_peak_kw) ? L("receipt.peak", { kw: fmtNum(r.capacity_peak_kw, 1) }) : ""),
@@ -16183,7 +16199,7 @@ function replayHtml(st, cur, widthPx) {
   }
   const W = replayWidth(widthPx);
   const ticks = [0, 6, 12, 18, 24].map((h) =>
-    `<text x="${(40 + ((W - 48) * h) / 24).toFixed(1)}" y="324" font-size="12" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" fill="var(--hpo-text-2, #727272)">${fmtHour(h % 24)}</text>`).join("");
+    `<text x="${(40 + ((W - 48) * h) / 24).toFixed(1)}" y="324" font-size="12" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" fill="var(--hpo-text-2, #727272)">${fmtHourTick(h % 24)}</text>`).join("");
   const house = "var(--hpo-series-house_temp, #008300)";
   const price = "var(--hpo-series-price, #4a3aa7)";
   const svg = `<svg viewBox="0 0 ${W} 330" role="img" aria-label="${esc(L("replay.title"))}">${

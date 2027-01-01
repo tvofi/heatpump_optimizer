@@ -3802,12 +3802,12 @@ check("the hand-scheduled reason has a label",
   rcp._render();
   const rcpPage = collect(rcp.shadowRoot).join("\n");
   check("UX-6: the receipt shows the backend's total and the lines it adds",
-    /612\.00 SEK/.test(rcpPage) && /Spot energy/.test(rcpPage) &&
+    /612\.00\sSEK/.test(rcpPage) && /Spot energy/.test(rcpPage) &&
     /Grid energy fee/.test(rcpPage) && /Capacity charge/.test(rcpPage) &&
-    /peak 5\.8 kW/.test(rcpPage) && !/360\.00/.test(rcpPage) && !/646\.00/.test(rcpPage),
+    /peak 5\.8\skW/.test(rcpPage) && !/360\.00/.test(rcpPage) && !/646\.00/.test(rcpPage),
     "space and savings_baseline restate spot; the receipt must not list them");
   check("UX-6: unpriced wear says so instead of a zero",
-    /Compressor wear/.test(rcpPage) && /212 starts/.test(rcpPage) && /not priced/.test(rcpPage));
+    /Compressor wear/.test(rcpPage) && /212\sstarts/.test(rcpPage) && /not priced/.test(rcpPage));
   check("UX-6: the note names what the total covers",
     /Covers Spot energy, Grid energy fee, Capacity charge\. The savings figure compares only the spot price and the per-kWh grid fee\./.test(rcpPage));
   check("UX-6: the saving against a thermostat is the month's own row",
@@ -3991,7 +3991,7 @@ check("the hand-scheduled reason has a label",
       c._render();
       const page = collect(c.shadowRoot).join("\n");
       const at = page.indexOf('class="replay"');
-      return page.slice(at, page.search(/06:00\sAM<\/text>/) + 2000).split("</svg></div>")[0];
+      return page.slice(at, page.search(/>6\sAM<\/text>/) + 2000).split("</svg></div>")[0];
     };
     // The measured (solid) lines of one panel colour: their path data.
     const solid = (r, series) => (new RegExp(`<path d="([^"]*)" fill="none" stroke="var\\(--hpo-series-${series}[^>]*stroke-linejoin="round"/>`).exec(r) || ["", ""])[1];
@@ -7157,19 +7157,19 @@ function ctxL(card, key) {
   const hlDump = unfolded(hl);
   check("headline shows the projected savings in the sensor's unit",
     /class="headline"/.test(hlDump) && /Projected savings/.test(hlDump) &&
-    /12\.34 SEK \(8%\)/.test(hlDump),
+    /12\.34\sSEK \(8%\)/.test(hlDump),
     hlDump.match(/class="headline"[\s\S]{0,300}/)?.[0]);
 
   // The savings sensor declares the unit its value is denominated in; a
   // card-level `currency:` must not relabel it (nothing converts here).
   const relabeled = build(full, { currency: "EUR" });
   check("a config currency does not relabel the sensor's own unit",
-    /12\.34 SEK/.test(collect(relabeled.shadowRoot).join("\n")));
+    /12\.34\sSEK/.test(collect(relabeled.shadowRoot).join("\n")));
   const noUnit = { ...full,
     "sensor.heat_pump_optimizer_predicted_savings": {
       state: "12.34", attributes: {} } };
   check("a savings sensor without a unit falls back to the resolved currency",
-    /12\.34 EUR/.test(
+    /12\.34\sEUR/.test(
       collect(build(noUnit, { currency: "EUR" }).shadowRoot).join("\n")));
 
   // Percent spacing is orthographic, so it rides the language: sv keeps the
@@ -7189,7 +7189,7 @@ function ctxL(card, key) {
       state: "99.99", attributes: { unit_of_measurement: "EUR" } } };
   const scopedDump = collect(build(foreign).shadowRoot).join("\n");
   check("headline binds to the plan sensors' device, not a foreign twin",
-    /12\.34 SEK/.test(scopedDump) && !/99\.99/.test(scopedDump));
+    /12\.34\sSEK/.test(scopedDump) && !/99\.99/.test(scopedDump));
 
   // A backend that starts publishing the stat sensors later must still be
   // found: the miss is cached, but keyed to the number of sensor ids.
@@ -7298,7 +7298,7 @@ function ctxL(card, key) {
       state: "20.00", attributes: { unit_of_measurement: "SEK" } } };
   hl.hass = { states: next };
   check("a savings update re-renders the headline",
-    /20\.00 SEK/.test(collect(hl.shadowRoot).join("\n")));
+    /20\.00\sSEK/.test(collect(hl.shadowRoot).join("\n")));
 
   // No stat sensors: no row, no empty chrome.
   const bare = build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true));
@@ -15931,7 +15931,7 @@ check("without an indoor reading the corner now label is absent",
   check("collapse: a folded section renders no body",
     !/class="hl-narrative"/.test(shut) && !/data-block="why-now"/.test(shut));
   check("collapse: the narrative summary is the rows' kWh and cost total, visible while folded",
-    /data-fold="narrative"[^>]*>[\s\S]*?hl-fold-sum">5\.3 kWh · 1\.66 SEK in total</.test(shut), shut.slice(0, 0));
+    /data-fold="narrative"[^>]*>[\s\S]*?hl-fold-sum">5\.3 kWh · 1\.66\sSEK in total</.test(shut), shut.slice(0, 0));
   check("collapse: the why-now summary is the running circuit's reason, visible while folded",
     shut.includes(`hl-fold-sum">${fn("STRINGS.en")["reasons.cheap_price"]}<`));
   let stopped = 0, cardOpened = false;
@@ -21293,7 +21293,17 @@ print(json.dumps({
 
   const nouns = words(shown(receipt, { language: "de" }, "savings")).find((w) => w.startsWith("Umfasst")) || "";
   check("D4-s1-04: the German receipt keeps the capitals of its nouns", nouns.startsWith("Umfasst Spot-Energie, Netzentgelt Energie, Leistungspreis."), nouns);
-  check("D4-s3-06: an amount in the receipt stays on one line with its unit", /\.receipt-table \.num \{ white-space: nowrap; \}/.test(fn("RECEIPT_CSS")));
+  fn("setLanguage")("en");
+  check("D4-s3-06: no line break parts an amount from its currency, and the receipt writes its amounts so", fn("fmtMoney")(498.25, "SEK") === "498.25\u00a0SEK"
+    && ["498.25", "612.25", "21.00"].every((n) => collect(shown(receipt, { language: "en" }, "savings").shadowRoot).join("\n").includes(`${n}\u00a0SEK`))
+    && collect(shown(receipt, { language: "en" }, "savings").shadowRoot).join("\n").includes("1,238\u00a0kWh"));
+  const ticks = (locale) => { fn("setLanguage")(locale.language, locale); const out = [0, 6, 18].map(fn("fmtHourTick")).join().replace(/\s/g, " "); fn("setLanguage")("en"); return out; };
+  const under = [ticks({ language: "en" }), ticks({ language: "en", time_format: "24" }), ticks({ language: "sv" })].join(" | ");
+  check("an hour under the replay's axis is short on a 12-hour clock, whose full form does not fit a phone", under === "12 AM,6 AM,6 PM | 00:00,06:00,18:00 | 00:00,06:00,18:00", under);
+  const clocked = Object.entries(vm.runInContext("STRINGS.de", ctx)).filter(([, v]) => /\{(?:time|from|to|when)\} Uhr/.test(v)).map(([k]) => k);
+  check("no German sentence puts Uhr behind a time the profile may write as 06:00 PM", !clocked.length, clocked.join());
+  const degree = fn("degreeRow")({ down: { monthly_cost_delta: -3150, horizon_days: 30 }, up: { monthly_cost_delta: 3325, horizon_days: 30 } }, "HUF");
+  check("the price of a degree is grouped like the amount beside it", degree.detail.includes("3,325 HUF"), degree.detail);
 
   // Text and its ground from one switch: no status word of the panel without its own ground, no theme colour in the chart.
   const css = collect(shown(slotStates, { language: "en" }).shadowRoot).join("\n").replace(/\\n/g, " ").replace(/\/\*.*?\*\//g, " ");
