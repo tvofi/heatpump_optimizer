@@ -26,7 +26,7 @@ ST = {"switch.hp": FakeState("off", last_updated=t0 - timedelta(hours=2)), "swit
       "select.mode": FakeState("Heating", last_updated=t0 - timedelta(hours=2), attributes={"options": ["Heating", "DHW (Hot Water)", "Heating + DHW"]}),
       "number.dhw": num("50", 25, 65, 1, "°C"), "number.space": num("35", 20, 63, .5, "°C"), "number.valve": num("21", 15, 45, .1, "°C"),
       "number.freq": num("40", 20, 100, 1, "Hz"), "number.curve": num("0", -9, 9, 1, "K"),
-      "sensor.tank": FakeState("42", unit="°C"), "sensor.indoor": FakeState("20.5", unit="°C"), "sensor.outdoor": FakeState("2.0", unit="°C"),
+      "sensor.tank": FakeState("52" if SC.startswith("cut_") else "42", unit="°C"), "sensor.indoor": FakeState("20.5", unit="°C"), "sensor.outdoor": FakeState("2.0", unit="°C"),
       "sensor.power": FakeState("0.05", unit="kW"),
       "climate.valve": FakeState("heat", last_updated=t0, attributes={"min_temp": 15, "max_temp": 45, "target_temp_step": 0.5, "temperature": 21, "current_temperature": 20.0})}
 VALVE = {"mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve", "mixing_valve_target": 22.0, "ecl110_displace_set_topic": "e/set"}
@@ -35,6 +35,7 @@ CFG = {"curve_raises": CURVE, "curve_ok": CURVE, "valve_reverts": VALVE, "valve_
        "curve_refused": CURVE, "supply_refused": {"ecl110_displace_set_topic": "e/set"}, "circ_refused": {"vvc_pump_entity": "switch.vvc", "ecl110_displace_set_topic": "e/set"},
        "slot_refused": {"pump_duty_mode": "control", "ecl110_displace_set_topic": "e/set"}, "mode_refused": {"pump_duty_mode": "control", "ecl110_displace_set_topic": "e/set"},
        "valve_person": {**VALVE, "mixing_valve_write_entity": "climate.valve"}, "valve_person_quiet": {**VALVE, "mixing_valve_write_entity": "climate.valve"},
+       "cut_ok": {"ecl110_displace_set_topic": "e/set"}, "cut_refused": {"ecl110_displace_set_topic": "e/set"}, "cut_late": {"ecl110_displace_set_topic": "e/set"},
        "vvc_motion": {"vvc_pump_entity": "switch.vvc", "ecl110_displace_set_topic": "e/set"}}[SC]
 
 
@@ -60,6 +61,8 @@ async def main():
         s = hass.states.get(e) if e else None
         if e and {"curve_refused": "number.curve", "supply_refused": "switch.hp", "circ_refused": "switch.vvc", "slot_refused": "number.dhw", "mode_refused": "select.mode"}.get(SC) == e:
             raise TimeoutError("refused")
+        if SC == "cut_refused" and e == "switch.hp" and service == "turn_off":
+            raise TimeoutError("refused")
         if e == "climate.valve":
             climate(hass, v, 20.0, None)
             return
@@ -67,11 +70,15 @@ async def main():
             if SC.startswith("valve_reverts") and e == "number.valve":
                 back[e] = (now[0] + 1, "21")
             f = FakeState({"turn_on": "on", "turn_off": "off"}.get(service, str(v)), last_updated=dt_util.utcnow(), attributes=s.attributes)
-            f.last_changed = dt_util.utcnow()
+            f.last_changed = dt_util.utcnow() if f.state != s.state else s.last_changed
             hass.states.set(e, f)
+        if SC == "cut_late" and e == "switch.hp" and service == "turn_off":
+            raise TimeoutError("the cloud answered late")
         if SC == "curve_raises" and e == "number.curve":
             raise TimeoutError("the cloud answered late")
     hass.services.async_call = call
+    if SC.startswith("cut_"):   # the stub closes background work; the cut is background work
+        hass.async_create_task = lambda coro, name=None, eager_start=True: asyncio.ensure_future(coro)
     entry = FakeEntry(data={
         "price_source": "entity", "price_entity": "sensor.prices", "weather_entity": "weather.home", "frost_hold": False,
         "heat_pump_switch_entity": "switch.hp", "heat_pump_mode_entity": "select.mode", "dhw_setpoint_entity": "number.dhw", "space_setpoint_entity": "number.space",
@@ -113,8 +120,23 @@ async def main():
         await arb.apply(c, dt_util.now())
         if held.wiring is not None:
             await arb.supply_tick(held, held.wiring, dt_util.now())
+        if SC.startswith("cut_") and 46 <= m < 50:   # four warm readings of the room, a minute apart
+            from types import SimpleNamespace
+            from heatpump_optimizer import early_cutoff as ec
+            f = FakeState(str(24 + m / 100), unit="°C", last_updated=dt_util.utcnow())
+            for ids, heard in list(getattr(hass, "state_listeners", None) or []):
+                if "sensor.indoor" in ids:
+                    heard(SimpleNamespace(data={"entity_id": "sensor.indoor", "old_state": None, "new_state": f}))
+            for _ in range(50):
+                await asyncio.sleep(0.001)
+            k = ec.state_for(c)
+            if m == 46:
+                i = c.arbiter_inputs()
+                print("  why", ec._exempt(i, k.wiring.boosts, dt_util.now()), "duty", arb.step_duty(i.plan, dt_util.now()), "limit", ec.threshold(i, dt_util.now()),
+                      "room", k.room, "listeners", [x for x, _ in getattr(hass, "state_listeners", [])], "action", i.action)
+            print("  cut", m, hass.states.get("switch.hp").state, "booked", k.cut_this_cycle, "count", k.count, "held", k.last_held, "departed", k.departed(), "frozen", c._learning_frozen())
     k = collections.Counter(e for _, e, _v in sent)
     print(SC, f"hours={HOURS}", dict(k))
-    tgt = {"slot_": "number.dhw", "mode_": "select.mode", "suppl": "switch.hp", "circ_": "switch.vvc", "curve": "number.curve", "valve": "climate.valve" if "person" in SC else "number.valve", "vvc_m": "switch.vvc"}[SC[:5]]
+    tgt = {"slot_": "number.dhw", "mode_": "select.mode", "suppl": "switch.hp", "circ_": "switch.vvc", "curve": "number.curve", "valve": "climate.valve" if "person" in SC else "number.valve", "vvc_m": "switch.vvc", "cut_o": "switch.hp", "cut_r": "switch.hp", "cut_l": "switch.hp"}[SC[:5]]
     print("  first:", [(m, v) for m, e, v in sent if e == tgt][:14])
 asyncio.run(main())
