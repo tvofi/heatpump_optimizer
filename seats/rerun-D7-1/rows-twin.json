@@ -1,0 +1,147 @@
+[
+ {
+  "id": "D7-s1-71",
+  "harness": "dev/audit/rounds/round13/D7/s1-twin/h_onespelling_indirection.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_module_reach",
+  "expected": null,
+  "got": "9",
+  "rc": 0,
+  "seconds": 13.8,
+  "reproduced": "by-hand",
+  "other": {
+   "perturbed_module_reach": "16",
+   "module_reach_delta": "7",
+   "loop_setattr_writers": "2",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.08",
+  "thread_factor": "1.000",
+  "direction": "up",
+  "perturbed": "16",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D7-s1-72",
+  "harness": "dev/audit/rounds/round13/D7/s1-twin/h_static_callee_skip.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_read_misbound",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 12.0,
+  "reproduced": "by-hand",
+  "other": {
+   "patched_read_misbound": "0",
+   "synth_baseline_secret_reach": "0",
+   "synth_patched_secret_reach": "3",
+   "synth_baseline_benign_misattributed": "3",
+   "synth_patched_benign_misattributed": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.11",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D7-s1-73",
+  "harness": "dev/audit/rounds/round13/D7/s1-twin/h_dotted_view_seam.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_seam_cut_total",
+  "expected": null,
+  "got": "306",
+  "rc": 0,
+  "seconds": 43.0,
+  "reproduced": "by-hand",
+  "other": {
+   "dotted_descriptor_count": "8",
+   "dotted_plain_only_seam_cut_total": "306",
+   "dotted_pipeline_only_seam_cut_total": "411",
+   "dotted_all_seam_cut_total": "411",
+   "seam_cut_delta": "105",
+   "baseline_cross_edges": "196",
+   "dotted_all_cross_edges": "219",
+   "new_pipeline_buckets": "4",
+   "lost_transparent": "11",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.04",
+  "thread_factor": "1.000",
+  "direction": "up",
+  "perturbed": "411",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D7-s1-74",
+  "harness": "dev/audit/rounds/round13/D7/s1-twin/h_const_dynamic_reads.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_const_modules_over_50",
+  "expected": null,
+  "got": "4",
+  "rc": 0,
+  "seconds": 2.3,
+  "reproduced": "by-hand",
+  "other": {
+   "conf_symbols_in_const": "315",
+   "baseline_debugger_const_names": "7",
+   "expanded_debugger_const_names": "321",
+   "expanded_const_modules_over_50": "5",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.02",
+  "thread_factor": "1.000",
+  "direction": "up",
+  "perturbed": "5",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D7-s1-75",
+  "harness": "dev/audit/rounds/round13/D7/s1-twin/h_multiassigned_mutators.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_multiassigned",
+  "expected": null,
+  "got": "70",
+  "rc": 0,
+  "seconds": 7.8,
+  "reproduced": "by-hand",
+  "other": {
+   "baseline_coordinator_attrs": "101",
+   "with_attr_sub_mutations_multiassigned": "74",
+   "with_all_reach_mutations_multiassigned": "75",
+   "attr_sub_delta": "4",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.01",
+  "thread_factor": "1.000",
+  "direction": "up",
+  "perturbed": "74",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
