@@ -8,3 +8,5 @@
 1798827844 HB waits for done-bd
 1798827852 HB waits for done-fa
 1798828171 HB waits for done-bd
+1798828193 HB waits for done-f
+1798828193 CKPT fix in; features_actuation and block_duty green snapshot 98b9ae943e27
