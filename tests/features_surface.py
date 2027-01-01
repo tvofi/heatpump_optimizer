@@ -15027,10 +15027,10 @@ _why_bad, _why_seen, _why_whole = {}, set(), set()
 for _why_name, _why_p, _why_l, _why_c in _why_cells:
     _why_calls = []
 
-    def _why_spy(score, kept, space, dhw, times, dt_hours, _real=_why.judge_runs, _into=_why_calls):
+    def _why_spy(score, kept, space, dhw, times, dt_hours, raises, _real=_why.judge_runs, _into=_why_calls):
         with _why_mock.patch.object(_WhyTM, "simulate_trajectory_with_dhw", autospec=True,
                                     side_effect=_WhyTM.simulate_trajectory_with_dhw) as whole:
-            out = _real(score, kept, space, dhw, times, dt_hours)
+            out = _real(score, kept, space, dhw, times, dt_hours, raises)
         _why_whole.update([_why_name] if whole.called else [])
         _into.append((score, kept, space, dhw, out))
         return out

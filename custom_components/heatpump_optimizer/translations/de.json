@@ -3018,27 +3018,27 @@
     },
     "plan_below_comfort_floor": {
       "title": "Der Plan lässt das Haus unter die Komfortuntergrenze fallen",
-      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Mehr als eine Begrenzung hält die Wärmepumpe zurück, oder der Plan kann nicht erkennen, welche. Die ihm bekannten Begrenzungen stehen im Attribut floor_breach_causes des Plansensors. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Diese Untergrenze ist Ihre Mindesttemperatur oder höher, wo der Schimmelschutz, ein Raum unter seiner Zieltemperatur oder die Marge für Prognosefehler sie angehoben hat. Mehr als eine Begrenzung hält die Wärmepumpe zurück, oder der Plan kann nicht erkennen, welche. Die ihm bekannten Begrenzungen stehen im Attribut floor_breach_causes des Plansensors. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
     },
     "plan_below_comfort_floor_idle_fuse": {
       "title": "Der Plan lässt das Haus unter die Komfortuntergrenze fallen",
-      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Der Sicherungswächter hält die Wärmepumpe zurück: Das restliche Haus lässt zu wenig von der Hauptsicherung übrig. Verschiebe andere Lasten in andere Stunden oder prüfe die Größe der Hauptsicherung in den Optionen. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Diese Untergrenze ist Ihre Mindesttemperatur oder höher, wo der Schimmelschutz, ein Raum unter seiner Zieltemperatur oder die Marge für Prognosefehler sie angehoben hat. Der Sicherungswächter hält die Wärmepumpe zurück: Das restliche Haus lässt zu wenig von der Hauptsicherung übrig. Verschiebe andere Lasten in andere Stunden oder prüfe die Größe der Hauptsicherung in den Optionen. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
     },
     "plan_below_comfort_floor_idle_silent_mode": {
       "title": "Der Plan lässt das Haus unter die Komfortuntergrenze fallen",
-      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Eine Ruhezeit oder der eigene Nachtmodus-Zeitplan der Pumpe hält die Wärmepumpe zurück. Verkürze die Zeit oder erhöhe die im Flüstermodus verbleibende Leistung. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Diese Untergrenze ist Ihre Mindesttemperatur oder höher, wo der Schimmelschutz, ein Raum unter seiner Zieltemperatur oder die Marge für Prognosefehler sie angehoben hat. Eine Ruhezeit oder der eigene Nachtmodus-Zeitplan der Pumpe hält die Wärmepumpe zurück. Verkürze die Zeit oder erhöhe die im Flüstermodus verbleibende Leistung. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
     },
     "plan_below_comfort_floor_idle_capacity": {
       "title": "Der Plan lässt das Haus unter die Komfortuntergrenze fallen",
-      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Die gemessene Wärmepumpenleistung hält den Plan zurück: Mehr hat die Wärmepumpe bei diesem Wetter bisher nicht geliefert. In den kältesten Stunden kann eine andere Wärmequelle nötig sein. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Diese Untergrenze ist Ihre Mindesttemperatur oder höher, wo der Schimmelschutz, ein Raum unter seiner Zieltemperatur oder die Marge für Prognosefehler sie angehoben hat. Die gemessene Wärmepumpenleistung hält den Plan zurück: Mehr hat die Wärmepumpe bei diesem Wetter bisher nicht geliefert. In den kältesten Stunden kann eine andere Wärmequelle nötig sein. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
     },
     "plan_below_comfort_floor_quiet_off": {
       "title": "Der Plan lässt das Haus unter die Komfortuntergrenze fallen",
-      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Eine Auszeit hält die Wärmepumpe zurück. Verkürze oder verschiebe sie. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Diese Untergrenze ist Ihre Mindesttemperatur oder höher, wo der Schimmelschutz, ein Raum unter seiner Zieltemperatur oder die Marge für Prognosefehler sie angehoben hat. Eine Auszeit hält die Wärmepumpe zurück. Verkürze oder verschiebe sie. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
     },
     "plan_below_comfort_floor_pump_mode": {
       "title": "Der Plan lässt das Haus unter die Komfortuntergrenze fallen",
-      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Die Betriebsart der Wärmepumpe blockiert dieses Heizen. Ändere die Betriebsart an der Wärmepumpe. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Diese Untergrenze ist Ihre Mindesttemperatur oder höher, wo der Schimmelschutz, ein Raum unter seiner Zieltemperatur oder die Marge für Prognosefehler sie angehoben hat. Die Betriebsart der Wärmepumpe blockiert dieses Heizen. Ändere die Betriebsart an der Wärmepumpe. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
     },
     "plan_below_hot_water_floor": {
       "title": "Der Plan lässt das Warmwasser unter sein Minimum fallen",

@@ -9191,6 +9191,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_brc_engine_fix_pins().items():
         R.check(name, ok)
+    for name, ok in _r13_floor_raise_pins().items():
+        R.check(f"R13-HOTFIX-LIVE-1 {name}", ok)
     for name, ok in _r12_p3_survivor_pins().items():
         R.check(f"R12-P3 {name}", ok)
     for name, ok in _r12_batch_e_kill36_pins().items():
@@ -13223,6 +13225,7 @@ def _r12_4952_zone_solver_pins() -> dict[str, bool]:
     """Pin zone_solver.py bands, away/mold, tables, demand, shortfall, held_zones, binding views."""
     from dataclasses import dataclass
     from heatpump_optimizer import zone_solver as zs
+    from heatpump_optimizer.comfort_floor import FloorRaise
     from heatpump_optimizer.thermal_model import ThermalState
     from heatpump_optimizer.zone_groups import ZoneGroupSpec
 
@@ -13274,12 +13277,14 @@ def _r12_4952_zone_solver_pins() -> dict[str, bool]:
         temp_max_bounds: np.ndarray
         comfort_targets: np.ndarray
         comfort_band: np.ndarray
-        room_lifts: np.ndarray | None
+        floor_raise: FloorRaise | None
         away_floor_drops: np.ndarray | None
 
     bv = zs.binding_view(
         _HView(np.full((2, 2), 19.0), np.full((2, 2), 23.0), np.array([[21.0, 21.0], [20.0, 20.0]]),
-               np.full((2, 2), 2.0), np.array([[0.1, 0.2], [0.3, 0.4]]), None),
+               np.full((2, 2), 2.0), FloorRaise(
+                   np.array([[20.5, 20.5], [19.5, 19.5]]), np.array([["none", "mold_guard"], ["room_lift", "none"]]),
+                   np.array([[0.1, 0.2], [0.3, 0.4]])), None),
         np.array([[21.0, 21.0, 18.0], [20.0, 18.0, 21.0]]),
     )
     return {
@@ -13321,7 +13326,8 @@ def _r12_4952_zone_solver_pins() -> dict[str, bool]:
             and zs.held_zones(m_1z, st_nz, (0.0, 0.0, 0.0, 0.0), 21.0).room_temperature == 21.0
             and zs.steady_loss_kw(p_nz, (21.0, 20.0), 0.0) > 0.0 and zs.steady_loss_kw(p_1z, 21.0, 0.0) > 0.0
             and abs(zs.ua_mean(p_nz, (21.0, 20.0)) - 20.6) < 1e-9 and zs.ua_mean(p_1z, 21.0) == 21.0
-            and np.allclose(br_t, [20.0, 18.0, 18.0]) and np.allclose(bv.room_lifts, [0.3, 0.2])
+            and np.allclose(br_t, [20.0, 18.0, 18.0]) and np.allclose(bv.floor_raise.room_lifts, [0.3, 0.2])
+            and bv.floor_raise.configured.tolist() == [19.5, 20.5] and bv.floor_raise.raised_by.tolist() == ["room_lift", "mold_guard"]
         ),
     }
 
@@ -19481,6 +19487,50 @@ def _r12_p3_survivor_pins() -> dict[str, bool]:
             seen_p11 == [["switch.up"], "switch.up"]
             and len(h_p11.services.calls) == 2
             and len(h_p11.services.skipped_calls) == 1),
+    }
+
+
+def _r13_floor_raise_pins() -> dict[str, bool]:
+    """#5066: the record of what raised the comfort floor, on hand-made arrays; the solves are in features_plan.py."""
+    from datetime import datetime, timezone
+
+    from heatpump_optimizer import comfort_floor as cf, slot_drivers as sd
+
+    low, margin = np.full(4, 19.5), np.array([0.4, 0.0, 2.0, 0.4])
+    held, comfort, mold = cf.raised_floor(low, np.array([23.0, 23.0, 20.5, 19.8]), margin, np.array([19.9, 19.6]), 4)
+    by = cf.raised_by(low, held, comfort, mold, margin).tolist()
+    tied = cf.raised_by(np.zeros(2), np.ones(2), np.ones(2), None, np.array([0.5, 0.25])).tolist()
+    share_floor, share = cf.solve_floor(
+        np.full(3, 19.5), np.array([23.0, 23.0, 20.2]), np.full(3, 0.9), np.full(3, 0.4), np.array([-np.inf, 20.2, -np.inf]), 3)
+    unlifted = cf.solve_floor(np.full(1, 19.5), np.full(1, 23.0), np.full(1, 0.4), None, None, 1)[1]
+    one = cf.FloorRaise(np.full(2, 19.46), np.array(["mold_guard"] * 2), np.array([0.1, 0.2]))
+
+    def plan(room_c: float) -> sd.PlanScore:
+        return sd.PlanScore(1.0, {}, {z: (np.full(2, room_c), np.full(2, 21.0)) for z in ("house", "hot_water")})
+
+    now = [datetime(2026, 1, 15, 14, tzinfo=timezone.utc)] * 2
+    house, tank = (sd._missed_floor(z, plan(22.0), plan(20.0), now, 0.25, one) for z in ("house", "hot_water"))
+    # The step the sentence names is the one whose setting and source are read: here the second of two that differ.
+    late = cf.FloorRaise(np.array([18.0, 19.5]), np.array(["none", "mold_guard"]), None)
+    missed = plan(20.0)._replace(held={"house": (np.array([21.0, 20.0]), np.full(2, 21.0))})
+    second = sd._missed_floor("house", plan(22.0), missed, now, 0.25, late)
+    stacked, bare = (cf.stacked_raises([r]) for r in (one, one._replace(room_lifts=None)))
+    return {
+        "comfort_floor.raised_by: a guard at the margined floor leaves the margin named, a guard over it is named, a clipped "
+        "raise keeps its source, a floor under the setting is raised by nothing": (
+            by == ["forecast_margin", "mold_guard", "forecast_margin", "none"]),
+        "comfort_floor.raised_by: an equal margin and lift name the margin, a larger lift the lift": tied == ["forecast_margin", "room_lift"],
+        "comfort_floor.solve_floor: the lift's share is the floor less the one without it, None without a lift": (
+            np.allclose(share_floor, [20.4, 20.4, 19.7]) and share.room_lifts is not None
+            and np.allclose(share.room_lifts, [0.5, 0.2, 0.0]) and unlifted.room_lifts is None),
+        "slot_drivers._missed_floor: a room's setting to a tenth and its source, hot water neither": (
+            (house["limit_c"], house["configured_c"], house["raised_by"]) == (21.0, 19.5, "mold_guard")
+            and "raised_by" not in tank and "configured_c" not in tank),
+        "slot_drivers._missed_floor: the setting and the source are those of the step it names": (
+            (second["configured_c"], second["raised_by"]) == (19.5, "mold_guard")),
+        "comfort_floor.stacked_raises: a single group is one row, with or without a lift": (
+            stacked.at(0, 1) == (19.46, "mold_guard") and stacked.room_lifts is not None
+            and stacked.room_lifts.tolist() == [[0.1, 0.2]] and bare.room_lifts is None),
     }
 
 

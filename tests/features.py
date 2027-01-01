@@ -104905,10 +104905,14 @@ _R3_LIFT = np.array([0.0, 0.5, 0.5, 0.5])
 _R3_ROOM = np.array([19.5, 19.6, 19.95, 20.0, 21.0])
 
 
+def _r3_raise(lifts):
+    return _r3_cf.FloorRaise(np.full(4, 19.5), np.full(4, "room_lift"), lifts)
+
+
 def _r3_classify(lifts):
     return _r3_cf.mark_room_floor(_r3_opt.classify_space_steps(
         np.full(4, 2.0), np.ones(4), _R3_ROOM, 19.5 + _R3_LIFT, np.ones(4), None, 4,
-    ), _R3_ROOM, 19.5 + _R3_LIFT, lifts)
+    ), _R3_ROOM, 19.5 + _R3_LIFT, _r3_raise(lifts))
 
 
 _r3_split, _r3_today = _r3_classify(_R3_LIFT), _r3_classify(None)
@@ -104927,7 +104931,7 @@ R.check(
 # temperature (20.1: room_floor), not the one before it (19.6), and step 0,
 # exactly at the floor plus 0.15 K (19.65), stays comfort_floor.
 _R3_ROOM2 = np.array([19.5, (20.0 - 0.5) + 0.15, 19.95, 19.6, 20.1])
-_r3_edge = _r3_cf.mark_room_floor(["comfort_floor"] * 4, _R3_ROOM2, 19.5 + _R3_LIFT, _R3_LIFT)
+_r3_edge = _r3_cf.mark_room_floor(["comfort_floor"] * 4, _R3_ROOM2, 19.5 + _R3_LIFT, _r3_raise(_R3_LIFT))
 R.check(
     "R11-OUTSIDE-ROOMS-3B: the last step is judged on the trajectory's last temperature and a step exactly at "
     "the floor less the lift plus 0.15 K is not the lift's; null control, step 1 (19.95) is room_floor",
@@ -104937,7 +104941,7 @@ R.check(
 # A trajectory no longer than the steps (classify_space_steps' own fallback):
 # the last step reads the last temperature it has (20.1), as step 2 does.
 _r3_short = _r3_cf.mark_room_floor(["comfort_floor"] * 4, np.array([19.6, 19.95, 19.6, 20.1]),
-                                     19.5 + _R3_LIFT, _R3_LIFT)
+                                     19.5 + _R3_LIFT, _r3_raise(_R3_LIFT))
 R.check(
     "R11-OUTSIDE-ROOMS-3B: with a trajectory as long as the steps the last step reads its last temperature "
     "(20.1: room_floor); null control, step 1 reads 19.6 and stays comfort_floor",
@@ -105014,6 +105018,8 @@ _r3_tight = _MbOpt(ThermalModel(ThermalParameters.from_config(_mb_profiles.house
                    _MbCfg(horizon_hours=1, min_temp=22.8, max_temp=23.0))
 _r3_tight_none = _r3_tight._build_comfort_bounds(_cb_hours, 2, None, None)[1]
 _r3_tight_zero = _r3_tight._build_comfort_bounds(_cb_hours, 2, np.zeros(2), None)[1]
+_r3_cb_fl, _r3_cb_mold, _r3_cb_clip, _r3_cb_none = (
+    _r.room_lifts for _r in (_r3_cb_fl, _r3_cb_mold, _r3_cb_clip, _r3_cb_none))
 R.check(
     "R11-OUTSIDE-ROOMS-3B: the solve's room lifts are the held floor less the floor without the lift (0.5 "
     "on the open band), 0 where the mold floor (22.0) or the ceiling clip (19 + 4.1 and 19 + 3.6 both past 22.5) covers the lift, and "
@@ -105030,11 +105036,11 @@ R.check(
 )
 # The margins less the lift are clipped at zero, so a lift the margins do not
 # carry is not attributed to the room (the residual review/3838 fc7ae551 found).
-_r3_cb_short = _cb_opt._build_comfort_bounds(_cb_hours, 2, np.array([0.2, 0.0]), None, room_lifts=_r3_cb_lift)[3]
-_r3_cb_bare = _cb_opt._build_comfort_bounds(_cb_hours, 2, None, None, room_lifts=_r3_cb_lift)[3]
+_r3_cb_short = _cb_opt._build_comfort_bounds(_cb_hours, 2, np.array([0.2, 0.0]), None, room_lifts=_r3_cb_lift)[3].room_lifts
+_r3_cb_bare = _cb_opt._build_comfort_bounds(_cb_hours, 2, None, None, room_lifts=_r3_cb_lift)[3].room_lifts
 # A lift array longer than the horizon is cut to it, as the margins are.
 _r3_cb_long = _cb_opt._build_comfort_bounds(
-    _cb_hours, 2, _r3_cb_lift, None, room_lifts=np.array([0.5, 0.5, 0.5]))[3]
+    _cb_hours, 2, _r3_cb_lift, None, room_lifts=np.array([0.5, 0.5, 0.5]))[3].room_lifts
 R.check(
     "R11-OUTSIDE-ROOMS-3B: the room lifts never exceed the margins that carry them (0.2 and 0 of a 0.5 K lift "
     "over margins 0.2 and 0; 0 with no margins), and a lift longer than the horizon is cut to it; null "
