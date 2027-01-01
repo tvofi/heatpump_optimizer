@@ -50,9 +50,11 @@ import json
 import math
 import statistics
 import time
+from bisect import bisect_right
 from collections.abc import Callable, Coroutine, Iterator, Mapping
 from datetime import date, datetime, timedelta
 from functools import partial
+from operator import itemgetter
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
@@ -672,9 +674,10 @@ class Recorded:
     def _reported(self, entity_id: str, state: Any, newest: bool) -> datetime | None:
         """When ``state`` was last reported, where that is after it was written. The recorder
         stamps the state opening a span at the span's start, so its row is the last one written by then."""
-        by_then = [at for written, at in self.reported.get(entity_id, ()) if written <= state.last_updated]
+        reported = self.reported.get(entity_id, [])
+        by_then = bisect_right(reported, state.last_updated, key=itemgetter(0))  # oldest first, as the recorder gives them
         live = self.live.get(entity_id)
-        seen = [getattr(state, "last_reported", None), *by_then]  # an older row's report precedes the next row
+        seen = [getattr(state, "last_reported", None), *(at for _, at in reported[by_then - 1:by_then])]
         if newest and live is not None and live.state == state.state and live.last_updated <= state.last_updated:
             seen.append(live.last_reported)
         latest = max(filter(None, seen), default=state.last_updated, key=utc_instant)

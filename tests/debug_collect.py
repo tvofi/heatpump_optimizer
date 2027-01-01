@@ -1238,6 +1238,45 @@ R.check(
     and _reports(history=[_state("1", T0)]) == [None]
     and _reports(history=[_state("1", T0, reported=_seen)]) == [_seen.isoformat()],
 )
+
+
+class _CountedRows(list):
+    """Recorded reports that count how often one of them is looked at."""
+
+    looks = 0
+
+    def __iter__(self):
+        for row in super().__iter__():
+            self.looks += 1
+            yield row
+
+    def __getitem__(self, index):
+        self.looks += 1
+        return super().__getitem__(index)
+
+
+def _report_cost(days: int) -> tuple[int, float, bool]:
+    """A sensor written each five minutes, its recorder older than the window, each fourth
+    row reported again two minutes on: (rows, looks a row, every cell right)."""
+    every, again = timedelta(minutes=5), timedelta(minutes=2)
+    begin = T0 - timedelta(days=days)
+    written = [begin + every * n for n in range(2 * days * 288)]
+    reported = _CountedRows((at, at + again * (n % 4 == 0)) for n, at in enumerate(written))
+    states = [types.SimpleNamespace(state="1", attributes={}, last_updated=at) for at in written if at >= T0]
+    rows = debugger.Recorded({"s": states}, {"s": reported}).records("s", T0)
+    looks = reported.looks
+    want = {at.isoformat(): later.isoformat() if later > at else None for at, later in reported}
+    return len(rows), looks / len(rows), all(row[3] == want[row[0]] for row in rows)
+
+
+_report_costs = {days: _report_cost(days) for days in (1, 8)}
+R.check(
+    "each row's last report is found in a handful of looks however long the recorder's list is, "
+    "so a sensor written each few seconds does not hold up the download",
+    all(right and looks < 20 for _rows, looks, right in _report_costs.values())
+    and [rows for rows, _looks, _right in _report_costs.values()] == [288, 2304],
+    f"days: (rows, looks a row, right) {_report_costs}",
+)
 R.check(
     "the state opening the window, stamped at its start, takes the last report of the "
     "row written before it; a row written later takes none of it",
