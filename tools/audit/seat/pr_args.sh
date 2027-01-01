@@ -59,10 +59,12 @@ pr_code_in_handoff() { # <sha> <topic>: after the fetch of handoff/<topic>; PR_H
   [ "$1" != "$PR_BT" ] || pr_refuse "code sha $1 is not an ancestor of origin/handoff/$2 ($PR_HT); it is the tip of handoff-body/$2: that is the BODY sha; pass the CODE sha"  # mut:body
   pr_refuse "code sha $1 is not an ancestor of origin/handoff/$2 ($PR_HT), and it is not the tip of handoff-body/$2 (${PR_BT:-absent})"  # mut:ancestor
 }
-merge_main_with_drivers() { # <worktree> <ref> [git merge args]: install the claim-file and ledger merge drivers there, then merge <ref> as tvofi (git's status)
-  local w=$1 r=$2; shift 2
+pr_seat_name() { python3 -I "${HPO_SEATS_PY:-$PR_ARGS_DIR/../../ci/seats.py}" name tvofi; }  # the name a commit of these tools carries: tvofi and this session's hash (HPO_SEATS_PY: a self-test's copy of these files)
+merge_main_with_drivers() { # <worktree> <ref> [git merge args]: install the claim-file and ledger merge drivers there, then merge <ref> as pr_seat_name (git's status)
+  local w=$1 r=$2 who; shift 2
+  who=$(pr_seat_name) || return 1
   ( cd "$w" && python3 tests/env_drift.py --install-merge-driver >/dev/null && python3 tools/merge/ledger_merge.py --install >/dev/null ) || return 1  # mut:mdinstall
-  git -c user.name=tvofi -c user.email=70032254+tvofi@users.noreply.github.com -C "$w" merge --no-edit "$@" "$r"
+  git -c user.name="$who" -c user.email=70032254+tvofi@users.noreply.github.com -C "$w" merge --no-edit "$@" "$r"
 }
 PR_CONFLICT_RC=76  # a merge stopped on a conflict: neither BUSY (75) nor a refusal (1); cloud_relay.sh holds that update until its handoff, body or main moves
 merge_or_conflict() { # <worktree> <ref> <what> [git merge args]: merge_main_with_drivers; a merge stopped on conflicting paths prints
@@ -544,8 +546,9 @@ pr_pushers() { # [<root>] [<rev>]: the census; one line per seam, exit 1 on any 
 # The `copyin` helper carries ref_privacy.py for the same reason. handoff_push.sh's guard
 # fails closed without it, so its reap arms never reached a push (#2668's CI).
 pr_args_self_test() (
-  local src seat t f=0 n=0 o m base code side body i reapsha UNREL
-  src=$PR_ARGS_DIR
+  local src seat t f=0 n=0 o m base code side body i reapsha who UNREL
+  src=$PR_ARGS_DIR; export HPO_SEATS_PY=$src/../../ci/seats.py  # the arms run copies
+  unset CLAUDE_CODE_REMOTE_SESSION_ID HPO_SEAT_ID; export CLAUDE_CODE_SESSION_ID=cse_0123; who="tvofi $(python3 -I -c 'import hashlib; print(hashlib.sha256(b"0123").hexdigest()[:12])')"  # a known session
   t=$(mktemp -d) || { echo "pr_args self-test: no temporary directory"; return 1; }
   # The programs under test are copied from a snapshot of them taken here, never from the live
   # checkout: a job step that moves the checkout mid-run (tick_loop.sh's restart onto origin/main)
@@ -2180,6 +2183,17 @@ STUB
   cp "$t/body.md" "$t/b.md"; run - update_pr.sh fix/x "$code" "$t/b.md"
   git -C "$t/s$i/pr/upd-fix-x" merge-base --is-ancestor "$code" HEAD && [ -z "$(git -C "$t/s$i/pr/upd-fix-x" status --porcelain)" ]
   ck "null control: a run whose merge is clean keeps the merged code head under its HEAD, nothing aborted or reset" $?
+  # update_pr.sh's own check of the name its merge carries, run as it stands over one commit of each name.
+  throwaway_git_init "$t/nm" -q -b main; grep '# mut:updauthor$' "$seat/update_pr.sh" > "$t/nm.sh"
+  nm() { ( . "$seat/pr_args.sh"; cd "$t/nm" && git commit -q --allow-empty -m x --author="$1 <x@x>" && . "$t/nm.sh" ) >/dev/null 2>&1; }
+  [ "$(wc -l < "$t/nm.sh" | tr -d ' ')" = 1 ] && nm "$who" && ( unset CLAUDE_CODE_SESSION_ID; nm tvofi )
+  ck "update_pr: a head under this seat's name passes, with a session id and without one" $?
+  ! nm tvofi && ! nm "tvofi 000000000000" && ! nm Other && ! nm "hpo-fixer ${who#tvofi }"
+  ck "update_pr: a head under the bare name, another session's or another person's is refused" $?
+  git -C "$t/s$i/pr/upd-fix-x" log --merges --format=%an | grep -qxF "$who"
+  ck "update_pr: its merge of the code head names this session's hash as author" $?
+  ( HPO_SEATS_PY=$t/none; export HPO_SEATS_PY; . "$seat/pr_args.sh"; merge_main_with_drivers "$t/nm" main -q ) >/dev/null 2>&1; [ $? = 1 ]
+  ck "merge_main_with_drivers: a seats.py that cannot run stops the merge" $?
   : > "$DRV_LOG"; cp "$t/body.md" "$t/b.md"; run - update_pr.sh fix/x "$code" "$t/b.md"
   [ "$(grep -c -E '^env_drift.py --install-merge-driver$|^ledger_merge.py --install$' "$DRV_LOG")" = 2 ]
   ck "update_pr: its merge of the code head installs the claim-file and ledger merge drivers first" $?
@@ -2224,6 +2238,8 @@ STUB
   rmrun - rc; ! grep -qF "MERGE CONFLICT" "$t/out" && [ "$(git -C "$t/rmw" rev-parse HEAD^2)" = "$(git -C "$t/rmm" rev-parse origin/main)" ] \
     && [ "$(git -C "$t/rmw" rev-parse HEAD^1)" = "$(git -C "$t/rmm" rev-parse origin/rc)" ]
   ck "null control: remerge_main on a clean merge keeps that merge (HEAD's parents origin/rc and origin/main), nothing aborted" $?
+  [ "$(git -C "$t/rmw" log -1 --format='%an|%cn')" = "$who|$who" ]
+  ck "remerge_main: its merge names this session's hash as author and committer" $?
   : > "$DRV_LOG"; rmrun - rc
   [ "$(grep -c -E '^env_drift.py --install-merge-driver$|^ledger_merge.py --install$' "$DRV_LOG")" = 2 ]
   ck "remerge_main: its merge of origin/main installs the claim-file and ledger merge drivers first" $?

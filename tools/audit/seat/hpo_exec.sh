@@ -17,7 +17,7 @@ cleanup_self_test() {
 }
 
 run_self_test() {
-  local self="$0" td sdir rdir out="" rc=0 passed=0 failed=0
+  local self="$0" td sdir rdir want out="" rc=0 passed=0 failed=0
   td=$(mktemp -d)
   _AGY_SELFTEST_TD="$td"
   trap cleanup_self_test EXIT
@@ -45,6 +45,7 @@ run_self_test() {
     failed=$((failed + 1))
   fi
 
+  unset CLAUDE_CODE_SESSION_ID CLAUDE_CODE_REMOTE_SESSION_ID HPO_SEAT_ID  # each arm names its own
   if out=$(env -u HPO_REPO_DIR HPO_STATE_DIR="$sdir" HPO_REPO="$rdir" /bin/bash "$self" --env-only 2>&1) \
     && grep -q "GIT_AUTHOR=tvofi <70032254+tvofi@users.noreply.github.com>" <<<"$out" \
     && grep -q "HPO_STATE_DIR=$sdir" <<<"$out"; then
@@ -52,6 +53,26 @@ run_self_test() {
     passed=$((passed + 1))
   else
     echo "  FAIL --env-only output mismatch ($out)"
+    failed=$((failed + 1))
+  fi
+
+  want="tvofi $(python3 -I -c 'import hashlib; print(hashlib.sha256(b"9759c17b").hexdigest()[:12])')"
+  out=$(env HPO_SEAT_ID=9759c17b-1111 HPO_STATE_DIR="$sdir" HPO_REPO="$rdir" /bin/bash "$self" 'echo "$GIT_AUTHOR_NAME|$GIT_COMMITTER_NAME"' 2>&1)
+  if [ "$out" = "$want|$want" ]; then
+    echo "  ok   HPO_SEAT_ID puts the conversation's hash behind both names"
+    passed=$((passed + 1))
+  else
+    echo "  FAIL HPO_SEAT_ID puts the conversation's hash behind both names ($out)"
+    failed=$((failed + 1))
+  fi
+
+  out=$(env HPO_SEAT_ID=fixer-tariff-1 HPO_STATE_DIR="$sdir" HPO_REPO="$rdir" /bin/bash "$self" -- echo ran 2>&1)
+  cmd_rc=$?
+  if [ "$cmd_rc" -eq 2 ] && grep -qF "hpo_exec.sh: REFUSE no git name for this seat" <<<"$out" && ! grep -qx ran <<<"$out"; then
+    echo "  ok   refuses an HPO_SEAT_ID that is no id, running nothing"
+    passed=$((passed + 1))
+  else
+    echo "  FAIL refuses an HPO_SEAT_ID that is no id (rc=$cmd_rc out=$out)"
     failed=$((failed + 1))
   fi
 
@@ -101,10 +122,12 @@ elif [ -x "$HPO_BIN/python3" ]; then
   export PYTHON="$HPO_BIN/python3"
 fi
 
-# Identity pin (hpo-git-identity): tvofi numbered noreply, never overridden by stale shell env
-export GIT_AUTHOR_NAME="tvofi"
+# Identity pin (hpo-git-identity): tvofi numbered noreply, never overridden by stale shell env, with
+# this session's hash behind it (tools/ci/seats.py; an Antigravity seat gives HPO_SEAT_ID)
+WHO=$(python3 -I "$(dirname -- "$0")/../../ci/seats.py" name tvofi) || { echo "hpo_exec.sh: REFUSE no git name for this seat" >&2; exit 2; }
+export GIT_AUTHOR_NAME="$WHO"
 export GIT_AUTHOR_EMAIL="70032254+tvofi@users.noreply.github.com"
-export GIT_COMMITTER_NAME="tvofi"
+export GIT_COMMITTER_NAME="$WHO"
 export GIT_COMMITTER_EMAIL="70032254+tvofi@users.noreply.github.com"
 
 if [ "${1:-}" = "--env-only" ]; then
