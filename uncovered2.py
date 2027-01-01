@@ -10,8 +10,6 @@ here={l:dict(row,objective=10.0*(1.0001 if l in hit else 1),solve_cpu_ms=1000.0*
 g=lambda k:{l:r[k] for l,r in here.items()}
 d=stress.work_drift_compare(g("evals"),g("simulate"),g("objective"),g("kernel_ms"),base)
 r=stress.solve_cpu_ratios(g("solve_cpu_ms"),g("evals"),g("simulate"),base,d.covered)
-k,s,rat,_=stress.judge_solve_cpu(r,kinds,lambda ls:(None,""))
-k2,un,_=stress.judge_replanned_kinds(g("solve_cpu_ms"),base,kinds,rat,lambda ls:(None,""))
-print("whole-CPU judge fires",[x.split(":")[0] for x in k2],"not judged",un)
-print("struck",len(hit),"covered",len(d.covered),"of",len(kinds),"floors",stress.coverage_floors(stress.load_budget_table(),21,len(kinds)))
-print("slow kinds",k,"slow scenarios",s,"| kind printed:",sys.argv[1] in stress.kind_medians(rat,kinds))
+times,un,_=stress.judge_kind_time(g("solve_cpu_ms"),base,kinds,lambda ls:(None,""))
+KI=[k for k,(q,_) in times.items() if stress.solve_cpu_over_verdict(q)]
+print(sys.argv[1],"fires" if sys.argv[1] in KI else "SILENT",KI,"not judged",un,"covered",len(d.covered),"of",len(kinds))

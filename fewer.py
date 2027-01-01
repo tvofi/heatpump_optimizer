@@ -22,5 +22,7 @@ rat=stress.solve_cpu_ratios(g("solve_cpu_ms"),g("evals"),g("simulate"),base,d.co
 for l in labs:
     b,h=base[l],here[l]
     print(f"{l}: covered {l in d.covered}; CPU {b['solve_cpu_ms']:.0f} -> {h['solve_cpu_ms']:.0f} ms ({h['solve_cpu_ms']/b['solve_cpu_ms']:.2f}x), evals {b['evals']} -> {h['evals']}, simulate {b['simulate']} -> {h['simulate']}, judged ratio {rat.get(l,float('nan')):.2f}",flush=True)
-k,s,_,_=stress.judge_solve_cpu(rat,kinds,lambda ls:(None,"medians of three already"))
-print("SLOW KINDS",k);print("SLOW SCENARIOS",s);print("KERNEL",d.cost_over)
+s,_=stress.judge_solve_cpu(rat,lambda ls:(None,"medians of three already"))
+times,un,_=stress.judge_kind_time(g("solve_cpu_ms"),base,kinds,lambda ls:(None,""))
+KI=[k for k,(q,_) in times.items() if stress.solve_cpu_over_verdict(q)]
+print("SLOW KINDS",KI);print("SLOW SCENARIOS",s);print("KERNEL",d.cost_over)

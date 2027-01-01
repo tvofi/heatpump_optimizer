@@ -15,6 +15,7 @@ for kind in sorted({k[0] for k in kinds.values()}):
     g=lambda k:{l:r[k] for l,r in here.items()}
     d=stress.work_drift_compare(g("evals"),g("simulate"),g("objective"),g("kernel_ms"),base)
     r=stress.solve_cpu_ratios(g("solve_cpu_ms"),g("evals"),g("simulate"),base,d.covered)
-    k,s,rat,_=stress.judge_solve_cpu(r,kinds,lambda ls:(None,""))
-    k2,un,_=stress.judge_replanned_kinds(g("solve_cpu_ms"),base,kinds,rat,lambda ls:(None,""))
-    print(f"{kind}: kept {mine[0]}, {len(hit)} re-planned at 2.9x; whole kind {sum(here[l]['solve_cpu_ms'] for l in mine)/sum(cost(l) for l in mine):.2f}x CPU; fired: {[x.split(':')[0] for x in k+s+k2]}; not judged: {un}")
+    s,_=stress.judge_solve_cpu(r,lambda ls:(None,""))
+    times,un,_=stress.judge_kind_time(g("solve_cpu_ms"),base,kinds,lambda ls:(None,""))
+    KI=[k for k,(q,_) in times.items() if stress.solve_cpu_over_verdict(q)]
+    print(f"{kind}: kept {mine[0]}, {len(hit)} re-planned at 2.9x; whole kind {sum(here[l]['solve_cpu_ms'] for l in mine)/sum(cost(l) for l in mine):.2f}x CPU; fired: {KI+[x.split(':')[0] for x in s]}; not judged: {un}")
