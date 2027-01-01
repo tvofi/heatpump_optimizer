@@ -78,3 +78,10 @@
 - **Leads:**
   - `D0-s3`: test `D0-s2-71..74` mechanisms on `summer_typical`, `summer_negative`, `shoulder`, and `flat` (including `C1..C9`).
   - `unknown`: investigate why three `winter_narrow/shoulder/two-zone/no-dhw/{valve-storage,manual-valve-buffer,wood}/24h` solves exited L-BFGS-B at `nit=1, nfev=5` (losing `0.047–0.065` SEK-eq at the end of the horizon vs `bb_cap_0.35`, mind `#1293`).
+
+
+## Resume 2 addendum (independent full 48h rerun + flat 24h null)
+Model: gemini. `m4_m5_grid.py --mode grid --horizons 48 --quick-48h` (4 shards) and `--mode flat --horizons 24`, run on the pinned source tree. Rows: `resume2/g48_results.jsonl`, `resume2/f24_results.jsonl`. `--quick-48h` prunes challenger seeds.
+- 48h winter grid: 400/400 examined, 0 errors, gaps>0.05: 17, all_off_beats_prod=0, max 1.574154 (0.6183%) at `winter_extreme/winter_cold/two-zone/dhw/wood/48h` (`bb_cap_0.35`). Top 5: `winter_extreme/winter_cold/two-zone/dhw/wood/48h` 1.574154 (0.6183%); `winter_narrow/winter_cold/two-zone/dhw/manual-valve-buffer/48h` 0.724958 (0.2524%); `winter_extreme/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/48h` 0.560043 (0.2784%); `winter_narrow/winter_cold/two-zone/dhw/valve-storage/48h` 0.538646 (0.1884%); `winter_typical/winter_cold/two-zone/dhw/wood/48h` 0.537812 (0.3045%).
+- Flat 24h null: 100/100 examined, 0 errors, gaps>0.05: 11, max 0.179253 (0.26%). Flat magnitudes match winter 24h, so the 48h gaps (max 0.62%) are not clearly above the null; no new finding. 48h flat null not run.
+- Closes the 52 previously unexamined 48h winter cells (M4/M5 48h now complete). D0.M6 MPC/c10-matrix unchanged; m4_global_de.py not run.
