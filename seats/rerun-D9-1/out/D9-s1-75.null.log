@@ -1,0 +1,8 @@
+RESULT perturb=null_empty label
+RESULT mean_over_calls=192 count
+RESULT mean_over_iters=0 count
+RESULT loop_thread_ms=0.052 ms
+RESULT pi_s=0.0003 s
+RESULT thread_factor=1.0083 ratio
+RESULT load1=1.034 load
+RESULT swapins=0 count

@@ -1,0 +1,25 @@
+
+=== Stress and economics ===
+RESULT ref_proc_ms=28.128 ms
+RESULT load1_start=1.031 load
+
+=== OPTIMIZE CALL-SITE TABLE ===
+cap_repair_35l                 msm= 3 lbf= 47 sse=100491 valved= 771264 safe=0 cap=1/2 rel=0/0 cpu=40013.75ms pi=200.07s ref_x=1422.6 hits={'opt_4554': 2, 'opt_4654': 1, 'opt_5061': 4}
+
+=== WORKER FALLBACK TABLE (real asyncio + ThreadPoolExecutor) ===
+RESULT line_hit_opt_4554=2 count
+RESULT line_hit_opt_4584=0 count
+RESULT line_hit_opt_4615=0 count
+RESULT line_hit_opt_4643=0 count
+RESULT line_hit_opt_4654=1 count
+RESULT line_hit_opt_5061=4 count
+RESULT line_hit_coord_1642=0 count
+RESULT line_hit_coord_1665=0 count
+RESULT max_opt_msm=3 count
+RESULT max_opt_sse=100491 sse
+RESULT max_opt_valved_calls=771264 count
+RESULT max_opt_pi_s=200.069 s
+RESULT max_cap_repair_solves=2 count
+RESULT thread_factor=1.0001 ratio
+RESULT load1=1.095 load
+RESULT swapins=0 count

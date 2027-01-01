@@ -1,0 +1,8 @@
+RESULT perturb=scale_10x label
+RESULT mean_over_calls=296 count
+RESULT mean_over_iters=576000 count
+RESULT loop_thread_ms=157.191 ms
+RESULT pi_s=0.7860 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=1.037 load
+RESULT swapins=0 count

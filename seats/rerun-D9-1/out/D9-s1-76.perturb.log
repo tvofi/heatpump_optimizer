@@ -1,0 +1,30 @@
+
+=== Stress and economics ===
+RESULT ref_wall_ms=29.535 ms
+RESULT ref_proc_ms=29.537 ms
+RESULT scenarios_examined=1 count
+RESULT golden_scenarios_examined=1 count
+RESULT extra_scenarios_examined=0 count
+RESULT total_scalar_fd_lbfgsb_calls=0 count
+
+=== PER-SCENARIO SUMMARY ===
+winter_single_dhw                  n= 96 msm= 1 lbf=12 sfd=0 grads=  33 avg=  97.0 max_lbl=  97 tot_sse=  3312 dhw_b=2 cpu_ms=  174.3 ref_x= 5.90 st=optimal
+
+=== OUTLIERS (max_sse > n_steps + 1) ===
+RESULT sse_outlier_label_count=0 count
+
+=== DHW PLANNING LOOPS BREAKDOWN (C13) ===
+DHW winter_single_dhw                  builds=2 tot_ms=  70.4 | plan_dhw_min_cost(c=2,eq=1152,lp=4,cop=6,cmiss=0,ms=32.6); plan_dhw_cheapest_first(c=4,eq=1176,lp=0,cop=0,cmiss=0,ms=4.4); apply_dhw_min_run(c=2,eq=9784,lp=0,cop=0,cmiss=0,ms=18.4); clamp_dhw_to_capacity(c=10,eq=960,lp=0,cop=0,cmiss=0,ms=7.1); repair_dhw_floor(c=2,eq=2304,lp=0,cop=0,cmiss=0,ms=7.9); dhw_legionella_due(c=2,eq=576,lp=0,cop=0,cmiss=0,ms=0.9); dhw_coil_wood_forecast(c=3,eq=0,lp=0,cop=0,cmiss=0,ms=0.0); hold_to_the_hour(c=2,eq=904,lp=0,cop=0,cmiss=0,ms=3.4)
+RESULT dhw_scenarios_examined=1 count
+RESULT max_dhw_build_total_cpu_ms=70.42 ms
+RESULT max_dhw_build_share_of_solve_pct=40.40 pct
+RESULT max_solve_cpu_ms=174.30 ms
+RESULT max_solve_pi_s=0.871 s
+
+=== ALL EXTRA & TWO-ZONE LABEL DETAILS ===
+
+RESULT total_proc_ms=174.30 ms
+RESULT total_thread_ms=168.89 ms
+RESULT thread_factor=1.0320 ratio
+RESULT load1=1.031 load
+RESULT swapins=0 count

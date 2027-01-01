@@ -1,0 +1,20 @@
+null_empty_24h     steps= 96 scale= 1x calls=192 iters=      0 thr=  0.042ms pi=0.0002s
+base_1x_24h        steps= 96 scale= 1x calls=296 iters=  57600 thr= 16.412ms pi=0.0821s
+base_1x_48h        steps=192 scale= 1x calls=680 iters= 140544 thr= 40.893ms pi=0.2045s
+base_2x_24h        steps= 96 scale= 2x calls=296 iters= 115200 thr= 36.923ms pi=0.1846s
+base_5x_24h        steps= 96 scale= 5x calls=296 iters= 288000 thr= 80.291ms pi=0.4015s
+base_10x_24h       steps= 96 scale=10x calls=296 iters= 576000 thr=158.348ms pi=0.7917s
+RESULT null_mean_over_iters=0 count
+RESULT base_1x_24h_iters=57600 count
+RESULT base_1x_24h_ms=16.412 ms
+RESULT base_1x_24h_pi_s=0.0821 s
+RESULT base_1x_48h_iters=140544 count
+RESULT base_1x_48h_ms=40.893 ms
+RESULT base_1x_48h_pi_s=0.2045 s
+RESULT base_10x_24h_iters=576000 count
+RESULT base_10x_24h_ms=158.348 ms
+RESULT base_10x_24h_pi_s=0.7917 s
+RESULT ratio_10x_to_1x=9.65 ratio
+RESULT thread_factor=1.0000 ratio
+RESULT load1=1.034 load
+RESULT swapins=0 count

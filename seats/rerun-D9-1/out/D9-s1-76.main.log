@@ -1,0 +1,34 @@
+
+=== Stress and economics ===
+RESULT ref_wall_ms=29.658 ms
+RESULT ref_proc_ms=29.659 ms
+RESULT scenarios_examined=2 count
+RESULT golden_scenarios_examined=2 count
+RESULT extra_scenarios_examined=0 count
+RESULT total_scalar_fd_lbfgsb_calls=0 count
+
+=== PER-SCENARIO SUMMARY ===
+winter_single_dhw                  n= 96 msm= 1 lbf=12 sfd=0 grads=  33 avg=  97.0 max_lbl=  97 tot_sse=  3312 dhw_b=2 cpu_ms=  169.8 ref_x= 5.73 st=optimal
+horizon_48h                        n=192 msm= 2 lbf=14 sfd=0 grads= 459 avg= 193.0 max_lbl= 193 tot_sse= 88817 dhw_b=2 cpu_ms= 2000.7 ref_x=67.46 st=optimal
+
+=== OUTLIERS (max_sse > n_steps + 1) ===
+RESULT sse_outlier_label_count=0 count
+
+=== DHW PLANNING LOOPS BREAKDOWN (C13) ===
+DHW winter_single_dhw                  builds=2 tot_ms=  70.0 | plan_dhw_min_cost(c=2,eq=1152,lp=4,cop=6,cmiss=0,ms=31.8); plan_dhw_cheapest_first(c=4,eq=1176,lp=0,cop=0,cmiss=0,ms=4.6); apply_dhw_min_run(c=2,eq=9784,lp=0,cop=0,cmiss=0,ms=18.6); clamp_dhw_to_capacity(c=10,eq=960,lp=0,cop=0,cmiss=0,ms=7.1); repair_dhw_floor(c=2,eq=2304,lp=0,cop=0,cmiss=0,ms=8.0); dhw_legionella_due(c=2,eq=576,lp=0,cop=0,cmiss=0,ms=0.8); dhw_coil_wood_forecast(c=3,eq=0,lp=0,cop=0,cmiss=0,ms=0.0); hold_to_the_hour(c=2,eq=904,lp=0,cop=0,cmiss=0,ms=3.3)
+DHW horizon_48h                        builds=2 tot_ms= 221.9 | plan_dhw_min_cost(c=2,eq=2304,lp=4,cop=6,cmiss=0,ms=94.4); plan_dhw_cheapest_first(c=4,eq=2430,lp=0,cop=0,cmiss=0,ms=11.2); apply_dhw_min_run(c=2,eq=30444,lp=0,cop=0,cmiss=0,ms=57.7); clamp_dhw_to_capacity(c=25,eq=4800,lp=0,cop=0,cmiss=0,ms=34.5); repair_dhw_floor(c=2,eq=11520,lp=0,cop=0,cmiss=0,ms=40.8); dhw_legionella_due(c=2,eq=1152,lp=0,cop=0,cmiss=0,ms=1.5); dhw_coil_wood_forecast(c=3,eq=0,lp=0,cop=0,cmiss=0,ms=0.0); hold_to_the_hour(c=2,eq=2560,lp=0,cop=0,cmiss=0,ms=12.1)
+RESULT dhw_scenarios_examined=2 count
+RESULT max_dhw_build_total_cpu_ms=221.90 ms
+RESULT max_dhw_build_share_of_solve_pct=41.23 pct
+RESULT max_solve_cpu_ms=2000.73 ms
+RESULT max_solve_pi_s=10.004 s
+
+=== ALL EXTRA & TWO-ZONE LABEL DETAILS ===
+  [horizon_48h] n=192 cpu_ms=2000.7 total_sse=88817 traj=22 traj_dhw=4
+    _solve_space                 ev= 459 min= 193 avg= 193.0 max= 193 lbf=14 nfev= 477 bcalls= 459 free=192..192
+
+RESULT total_proc_ms=2170.55 ms
+RESULT total_thread_ms=2165.15 ms
+RESULT thread_factor=1.0025 ratio
+RESULT load1=1.034 load
+RESULT swapins=0 count

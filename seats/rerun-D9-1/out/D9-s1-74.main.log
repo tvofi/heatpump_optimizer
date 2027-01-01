@@ -1,0 +1,64 @@
+
+=== Stress and economics ===
+RESULT ref_proc_ms=28.552 ms
+RESULT load1_start=0.949 load
+baseline       winter_single_dhw        wall=  205.8ms max_gap= 20.40ms (worst= 20.40) p99=14.70ms starv=0.282 >5=  5 >100=0 yc=  52 sl=  0 exec= 176.9ms tf=1.551
+baseline       winter_two_zone_dhw      wall= 1692.2ms max_gap= 23.03ms (worst= 23.03) p99= 3.60ms starv=0.048 >5=  8 >100=0 yc= 713 sl=  0 exec=1572.3ms tf=1.070
+baseline       wood_coil                wall= 7721.3ms max_gap=157.78ms (worst=157.78) p99=15.86ms starv=0.800 >5=574 >100=1 yc= 561 sl=  0 exec=7588.0ms tf=1.023
+baseline       dhw_build_store_program  wall=   86.8ms max_gap= 13.92ms (worst= 13.92) p99=10.84ms starv=0.304 >5=  3 >100=0 yc=   0 sl=  0 exec=  77.8ms tf=2.871
+baseline       whatif_reference_days    wall=   69.6ms max_gap= 63.70ms (worst= 63.70) p99=63.08ms starv=0.915 >5=  1 >100=0 yc=   0 sl=  0 exec=  63.3ms tf=1.050
+baseline       two_zone_dhw_48h         wall= 4623.2ms max_gap= 32.01ms (worst= 32.01) p99= 3.49ms starv=0.044 >5= 16 >100=0 yc= 890 sl=  0 exec=4334.7ms tf=1.014
+no_yield       winter_single_dhw        wall=  190.7ms max_gap= 16.94ms (worst= 16.94) p99=12.06ms starv=0.307 >5=  7 >100=0 yc=  52 sl=  0 exec= 166.2ms tf=1.596
+no_yield       winter_two_zone_dhw      wall= 1531.6ms max_gap= 24.66ms (worst= 24.66) p99= 3.76ms starv=0.046 >5=  6 >100=0 yc= 713 sl=  0 exec=1446.8ms tf=1.042
+no_yield       wood_coil                wall= 8446.2ms max_gap=157.17ms (worst=157.17) p99=20.00ms starv=0.811 >5=613 >100=1 yc= 561 sl=  0 exec=8319.3ms tf=1.012
+no_yield       dhw_build_store_program  wall=   91.0ms max_gap= 13.43ms (worst= 13.43) p99=10.27ms starv=0.276 >5=  3 >100=0 yc=   0 sl=  0 exec=  81.5ms tf=1.969
+no_yield       whatif_reference_days    wall=   71.9ms max_gap= 65.71ms (worst= 65.71) p99=65.06ms starv=0.913 >5=  1 >100=0 yc=   0 sl=  0 exec=  65.4ms tf=1.053
+no_yield       two_zone_dhw_48h         wall= 4530.4ms max_gap= 62.27ms (worst= 62.27) p99= 3.90ms starv=0.058 >5= 24 >100=0 yc= 890 sl=  0 exec=4287.8ms tf=1.018
+sleep_1ms      winter_single_dhw        wall=  263.6ms max_gap= 22.52ms (worst= 22.52) p99=10.24ms starv=0.237 >5=  6 >100=0 yc=  52 sl= 52 exec= 179.9ms tf=1.521
+sleep_1ms      winter_two_zone_dhw      wall= 2978.0ms max_gap= 24.52ms (worst= 24.52) p99= 3.41ms starv=0.025 >5=  6 >100=0 yc= 713 sl=713 exec=2036.8ms tf=1.029
+sleep_1ms      wood_coil                wall= 9577.5ms max_gap=164.33ms (worst=164.33) p99=16.17ms starv=0.711 >5=639 >100=1 yc= 561 sl=561 exec=8788.1ms tf=1.010
+sleep_1ms      dhw_build_store_program  wall=   89.9ms max_gap= 13.05ms (worst= 13.05) p99=10.20ms starv=0.284 >5=  3 >100=0 yc=   0 sl=  0 exec=  80.9ms tf=2.012
+sleep_1ms      whatif_reference_days    wall=   71.4ms max_gap= 50.67ms (worst= 50.67) p99=49.96ms starv=0.922 >5=  2 >100=0 yc=   0 sl=  0 exec=  65.3ms tf=1.047
+sleep_1ms      two_zone_dhw_48h         wall= 6156.2ms max_gap= 38.49ms (worst= 38.49) p99= 3.38ms starv=0.033 >5= 15 >100=0 yc= 890 sl=890 exec=4872.6ms tf=1.018
+sleep_2ms      winter_single_dhw        wall=  311.2ms max_gap= 13.03ms (worst= 13.03) p99=11.06ms starv=0.200 >5=  7 >100=0 yc=  52 sl= 52 exec= 175.7ms tf=1.354
+sleep_2ms      winter_two_zone_dhw      wall= 3523.5ms max_gap= 21.47ms (worst= 21.47) p99= 3.17ms starv=0.021 >5=  7 >100=0 yc= 713 sl=713 exec=1906.3ms tf=1.035
+sleep_2ms      wood_coil                wall=10507.8ms max_gap=104.44ms (worst=104.44) p99=15.67ms starv=0.685 >5=665 >100=1 yc= 561 sl=561 exec=9151.0ms tf=1.010
+sleep_2ms      dhw_build_store_program  wall=  103.0ms max_gap= 10.20ms (worst= 10.20) p99= 8.37ms starv=0.224 >5=  3 >100=0 yc=   0 sl=  0 exec=  93.3ms tf=1.997
+sleep_2ms      whatif_reference_days    wall=   73.7ms max_gap= 67.77ms (worst= 67.77) p99=67.11ms starv=0.920 >5=  1 >100=0 yc=   0 sl=  0 exec=  67.4ms tf=1.057
+sleep_2ms      two_zone_dhw_48h         wall= 6855.3ms max_gap= 39.94ms (worst= 39.94) p99= 3.11ms starv=0.026 >5= 15 >100=0 yc= 890 sl=890 exec=4697.5ms tf=1.012
+contyield_5ms  winter_single_dhw        wall=  232.5ms max_gap= 12.03ms (worst= 12.03) p99= 8.54ms starv=0.244 >5=  8 >100=0 yc= 115 sl= 30 exec= 173.1ms tf=1.391
+contyield_5ms  winter_two_zone_dhw      wall= 2299.8ms max_gap= 23.42ms (worst= 23.42) p99= 3.64ms starv=0.035 >5= 10 >100=0 yc=1450 sl=362 exec=1795.1ms tf=1.030
+contyield_5ms  wood_coil                wall= 9975.9ms max_gap=106.81ms (worst=106.81) p99=16.67ms starv=0.755 >5=681 >100=1 yc=1182 sl=587 exec=9175.8ms tf=1.014
+contyield_5ms  dhw_build_store_program  wall=   98.7ms max_gap=  9.55ms (worst=  9.55) p99= 8.00ms starv=0.214 >5=  3 >100=0 yc=  12 sl=  6 exec=  82.6ms tf=1.847
+contyield_5ms  whatif_reference_days    wall=   70.8ms max_gap= 64.89ms (worst= 64.89) p99=64.25ms starv=0.917 >5=  1 >100=0 yc=   0 sl=  0 exec=  64.6ms tf=1.061
+contyield_5ms  two_zone_dhw_48h         wall= 6064.3ms max_gap= 35.11ms (worst= 35.11) p99= 3.78ms starv=0.035 >5= 27 >100=0 yc=1818 sl=879 exec=4796.1ms tf=1.011
+RESULT baseline_worst_max_gap_ms=157.78 ms
+RESULT baseline_worst_starvation_share=0.9155 ratio
+RESULT baseline_over_b2_100ms_count=1 count
+RESULT base_winter_single_dhw_max_gap_ms=20.40 ms
+RESULT base_winter_single_dhw_starvation=0.2825 ratio
+RESULT base_winter_two_zone_dhw_max_gap_ms=23.03 ms
+RESULT base_winter_two_zone_dhw_starvation=0.0481 ratio
+RESULT base_wood_coil_max_gap_ms=157.78 ms
+RESULT base_wood_coil_starvation=0.8003 ratio
+RESULT base_dhw_build_store_program_max_gap_ms=13.92 ms
+RESULT base_dhw_build_store_program_starvation=0.3038 ratio
+RESULT base_whatif_reference_days_max_gap_ms=63.70 ms
+RESULT base_whatif_reference_days_starvation=0.9155 ratio
+RESULT base_two_zone_dhw_48h_max_gap_ms=32.01 ms
+RESULT base_two_zone_dhw_48h_starvation=0.0438 ratio
+RESULT baseline_worst_max_gap_ms=157.78 ms
+RESULT baseline_mean_starvation=0.3990 ratio
+RESULT no_yield_worst_max_gap_ms=157.17 ms
+RESULT no_yield_mean_starvation=0.4018 ratio
+RESULT sleep_1ms_worst_max_gap_ms=164.33 ms
+RESULT sleep_1ms_mean_starvation=0.3685 ratio
+RESULT sleep_2ms_worst_max_gap_ms=104.44 ms
+RESULT sleep_2ms_mean_starvation=0.3460 ratio
+RESULT contyield_5ms_worst_max_gap_ms=106.81 ms
+RESULT contyield_5ms_mean_starvation=0.3667 ratio
+RESULT subtracted_exec_cpu_ms=153045.00 ms
+RESULT loop_cpu_ms=11533.08 ms
+RESULT thread_factor=1.0281 ratio
+RESULT load1=1.037 load
+RESULT swapins=2 count

@@ -1,0 +1,38 @@
+
+=== Stress and economics ===
+RESULT ref_proc_ms=29.098 ms
+RESULT load1_start=1.095 load
+
+=== OPTIMIZE CALL-SITE TABLE ===
+pin_release_null               msm= 1 lbf= 12 sse=  3312 valved=      0 safe=0 cap=0/0 rel=0/0 cpu=  258.37ms pi=  1.29s ref_x=  8.9 hits={'opt_4554': 2}
+pin_release_natural            msm= 2 lbf= 24 sse=  3423 valved=      0 safe=2 cap=0/0 rel=96/0 cpu=  303.34ms pi=  1.52s ref_x= 10.4 hits={'opt_4554': 2, 'opt_4584': 1}
+pin_abandon_natural_attempt    msm= 2 lbf= 24 sse= 33276 valved=      0 safe=2 cap=0/0 rel=24/0 cpu= 1439.93ms pi=  7.20s ref_x= 49.5 hits={'opt_4554': 2, 'opt_4584': 1}
+pin_abandon_forced_1z          msm= 5 lbf= 60 sse=  3781 valved=      0 safe=0 cap=0/0 rel=96/0 cpu=  702.18ms pi=  3.51s ref_x= 24.1 hits={'opt_4554': 2, 'opt_4584': 3, 'opt_4615': 1}
+pin_abandon_forced_2z          msm= 5 lbf= 70 sse= 67730 valved=      0 safe=0 cap=0/0 rel=96/0 cpu= 2579.88ms pi= 12.90s ref_x= 88.7 hits={'opt_4554': 2, 'opt_4584': 3, 'opt_4615': 1}
+cap_repair_cold_null           msm= 1 lbf= 15 sse= 39718 valved= 182016 safe=0 cap=1/0 rel=0/0 cpu= 9643.00ms pi= 48.22s ref_x=331.4 hits={'opt_4554': 2, 'opt_4654': 1}
+cap_repair_v3                  msm= 3 lbf= 47 sse=104731 valved= 521472 safe=0 cap=1/2 rel=0/0 cpu=28677.01ms pi=143.38s ref_x=985.5 hits={'opt_4554': 2, 'opt_4654': 1, 'opt_5061': 4}
+valve_hold_check               msm= 2 lbf= 20 sse=111875 valved= 112800 safe=0 cap=1/0 rel=0/0 cpu= 9008.41ms pi= 45.04s ref_x=309.6 hits={'opt_4554': 2, 'opt_4654': 1, 'opt_4643': 1}
+
+=== WORKER FALLBACK TABLE (real asyncio + ThreadPoolExecutor) ===
+worker_fallback_capped_null    inproc=0 raised=UpdateFailed fb=4 wall=    6.2ms exec=    0.0ms max_gap=  1.76ms starv=0.0000 tf=1.000 hits={'coord_1642': 1}
+worker_fallback_single         inproc=1 raised=None         fb=1 wall=  219.7ms exec=  188.5ms max_gap= 17.67ms starv=0.3205 tf=1.431 hits={'coord_1642': 1, 'coord_1665': 1}
+worker_fallback_two_zone       inproc=1 raised=None         fb=1 wall= 1902.9ms exec= 1728.5ms max_gap= 35.45ms starv=0.0535 tf=1.032 hits={'coord_1642': 1, 'coord_1665': 1}
+worker_fallback_wood_coil      inproc=1 raised=None         fb=1 wall= 9900.4ms exec= 9721.2ms max_gap=193.84ms starv=0.8338 tf=1.020 hits={'coord_1642': 1, 'coord_1665': 1}
+RESULT line_hit_opt_4554=16 count
+RESULT line_hit_opt_4584=8 count
+RESULT line_hit_opt_4615=2 count
+RESULT line_hit_opt_4643=1 count
+RESULT line_hit_opt_4654=3 count
+RESULT line_hit_opt_5061=4 count
+RESULT line_hit_coord_1642=4 count
+RESULT line_hit_coord_1665=3 count
+RESULT max_opt_msm=5 count
+RESULT max_opt_sse=111875 sse
+RESULT max_opt_valved_calls=521472 count
+RESULT max_opt_pi_s=143.385 s
+RESULT max_cap_repair_solves=2 count
+RESULT max_fb_gap_ms=193.84 ms
+RESULT subtracted_exec_cpu_ms=11638.19 ms
+RESULT thread_factor=1.0006 ratio
+RESULT load1=1.030 load
+RESULT swapins=0 count
