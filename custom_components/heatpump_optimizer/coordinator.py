@@ -202,6 +202,7 @@ from .fabric_learning import (
     HOUSE_LOSS_MAX_RESIDUAL,
     HOUSE_LOSS_MIN_DELTA,
     learner_entities,
+    sensor_changed,
     without_swapped,
     house_loss_converged,
     house_loss_terms as _house_loss_terms,
@@ -856,6 +857,7 @@ def _observe_heat_energy(coord: Any, reader: Any, at: datetime) -> None:
         at, coord._pump_signals, heat, coord._measured_energy, ctx._config.optimization_interval,
         (thermal_learning.HOUSE_LOSS_MIN_SAMPLE_HOURS, _longest_h(coord)), ctx._thermal_params, tank.value if tank.ok else None,
         probe_install(ctx._config).heat_sees_dhw and not (coord._immersion_active or coord._pump_signals.electric_heat.resistive_heat),
+        ran=None if (drew := cycle_draw.mean_kw(coord, coord._measured_power)) is None else drew > draw_range.RUNNING_FLOOR_KW,
     )
 
 
@@ -1046,7 +1048,8 @@ async def async_adopt_heat_loss_refit(coord: Any) -> bool:
         return False
     previous = coord._learned.house_heat_loss_scale
     coord._apply_learner_payloads(
-        {"thermal_learning": {**coord._learned.payload(), "house_heat_loss_scale": scale}}
+        {"thermal_learning": {**(held := coord._learned.payload()), "house_heat_loss_scale": scale,
+                              "house_heat_loss_samples": max(1, held["house_heat_loss_samples"])}}
     )
     _LOGGER.info(
         "House heat-loss scale restarted from the drift refit on request: "
@@ -2583,7 +2586,7 @@ def _freeze_facts(coord: Any, since: datetime | None = None) -> learning_freeze.
     return learning_freeze.Facts(
         external_heat=bool(coord._external_heat_active),
         signals=signals.freeze_reason,
-        defrosting=bool(signals.defrosting),
+        defrosting=bool(signals.defrosting or since is not None and departed((("defrosting", coord._defrost_window.last_on),), since)),
         unusable={} if health is None else {
             key: reading.problem for key, reading in health.readings.items()
             if reading is not None and reading.entity_id and not reading.ok
@@ -3554,7 +3557,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         unplanned charge (#3760), leaves the reading and the ask no space figure.
         """
         commanded_space, dhw_share = self._commanded_split()
-        if heat_energy.ran_hot_water((m := heat_energy.meter_of(self)).attribution(split := (commanded_space, dhw_share))) or m.unplanned_charge(split, getattr(self, "_ctx", self)._thermal_params.dhw_store.capacity_kwh_per_c):
+        if heat_energy.ran_hot_water((m := heat_energy.meter_of(self)).attribution(split := (commanded_space, dhw_share))) or m.unplanned_charge(split):
             return None
         if not getattr(self, "_ctx", self)._config.heat_pump_power_entity:
             return commanded_space
@@ -5787,8 +5790,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         stored = await load_mapping(self._accuracy_store, "accuracy history")
         if stored is None:
             return
-        stored = without_swapped(stored, stored.get("learner_entities"), learner_entities(_ctx_of(self)._config))
+        was, live = stored.get("learner_entities"), learner_entities(_ctx_of(self)._config)
+        moved = [k for k, v in live.items() if isinstance(was, Mapping) and sensor_changed(was.get(k), v)]
+        stored = without_swapped(stored, was, live)
         self._accuracy = AccuracyTracker.from_dict(stored.get("accuracy"), int(dt_util.now().timestamp()) // 60)
+        if CONF_INDOOR_TEMP_ENTITY in moved:
+            self._accuracy.restart_evidence(dt_util.now())
         # Additive keys: an older store has none; an older build ignores extras.
         self._dhw_accuracy = AccuracyTracker.from_dict(stored.get("dhw_accuracy"))
         self._defrost = DefrostDerate.from_dict(stored.get("defrost"))
@@ -6664,9 +6671,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _inputs_unhealthy(self) -> str | None:
         """Why the snapshot inputs are unhealthy this tick, or ``None``; a room list standing in for the indoor sensor is that sensor."""
         room = learner_room_unread((ctx := _ctx_of(self))._config, rooms.whole_since(self, ctx._thermal_params.two_floors))
-        return self._learning_frozen(
-            CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_POWER_ENTITY,
-            evidence=learning_freeze.EXCLUDED_ROOM_EVIDENCE,
+        return learning_freeze.sensors_unsound(
+            _freeze_facts(self), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_POWER_ENTITY)
         ) or (room if room == ROOMS_PARTIAL_FREEZE else None)
 
     async def _async_watch_learning_drift(self) -> None:
@@ -6892,6 +6898,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         # The await lets async_set_away write the live state; never revert its write.
         if self._away_state is written:
+            if bool(written.active) != bool(resolved.active):
+                self._dhw_accuracy.void_pending()  # promises filed for the other kind of day (#5349)
             self._away_state = away_mode.with_tank_recovery(replace(resolved, migrated_helpers=written.migrated_helpers), self._thermal_model, ctx._current_state, written)
 
     def _adopt_away_override(self, payload: dict[str, Any]) -> away_mode.AwayState:
@@ -7090,7 +7098,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # can support, while the learners are not frozen for some
             # other reason — "defrosting" alone is exempted, because
             # that interval is the derate's own evidence (#944).
-            if power_frozen in (None, "defrosting"):
+            if power_frozen in (None, "defrosting") and CONF_OUTDOOR_TEMP_ENTITY not in _freeze_facts(self).unusable:
                 self._settle_defrost(sample, defrost_window, unplanned)
 
         self._pending_prediction = {

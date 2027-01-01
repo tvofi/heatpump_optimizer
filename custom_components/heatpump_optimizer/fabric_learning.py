@@ -13,7 +13,7 @@ import logging
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
-from typing import Any
+from typing import Any, NamedTuple
 from weakref import WeakKeyDictionary, WeakSet
 
 import numpy as np
@@ -22,6 +22,14 @@ from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_COP_SCALE,
     CONF_DHW_TEMP_ENTITY,
+    CONF_FLOW_METER_ENTITY,
+    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
+    CONF_HOUSE_FLOW_METER_ENTITY,
+    CONF_HOUSE_SUPPLY_TEMP_ENTITY,
+    CONF_POWER_ENTITY,
+    CONF_SOLAR_RADIATION_ENTITY,
+    CONF_THERMAL_POWER_ENTITY,
+    CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
@@ -38,6 +46,7 @@ from .const import (
     INTERNAL_GAINS_MIN_UA_CONFIDENCE,
     LOWER_FLOOR_LOSS_RATIO_MAX,
     LOWER_FLOOR_LOSS_RATIO_MIN,
+    finite_float,
 )
 from .drift import utc_elapsed_seconds
 from .thermal_model import (
@@ -92,6 +101,8 @@ HOUSE_LOSS_MAX_STEP = 0.05
 # in UA is the same whether the learned value sits in the settings or in
 # the multiplier.
 LEARNER_TRUST_REGION = 0.5
+#: The same for a settled correction, per hour the sample spans.
+LOSS_TRUST_PER_H = 0.2
 # Below this indoor/outdoor difference the residual says almost nothing about
 # UA and dividing by it amplifies sensor noise without limit.
 HOUSE_LOSS_MIN_DELTA = 6.0
@@ -350,7 +361,7 @@ def fold_internal_gains(
 
 
 def fold_house_heat_loss(
-    scale: float, params: ThermalParameters, residual: float, delta_t: float, dt_h: float
+    scale: float, params: ThermalParameters, residual: float, delta_t: float, dt_h: float, trust: float = LEARNER_TRUST_REGION,
 ) -> tuple[float, float] | None:
     """``(target scale, new scale)`` of one accepted residual, or ``None``.
 
@@ -361,9 +372,17 @@ def fold_house_heat_loss(
     return learner_newton_step(
         scale,
         base_u, capacity, residual, delta_t, dt_h,
-        trust_region=LEARNER_TRUST_REGION,
+        trust_region=trust,
         alpha=HOUSE_LOSS_ALPHA,
     )
+
+
+def loss_trust(samples: int, dt_h: float) -> float:
+    """How far from its value one sample may pull a loss correction: wide while it is young, then by the
+    sample's own hours, so that an evening's open window moves it a few percent and not a fifth (#5373)."""
+    if not internal_gains_gate_open(samples):
+        return LEARNER_TRUST_REGION
+    return min(LEARNER_TRUST_REGION, LOSS_TRUST_PER_H * dt_h)
 
 
 #: Exponential forget factor for the joint ``(dT, z)`` OLS moments (#4667, #4668).
@@ -491,7 +510,7 @@ def restored_gains_profile(stored: Any, held: list[float] | None) -> list[float]
 
 
 def fold_house_heat_loss_step(
-    moments: JointGainsMoments,
+    moments: JointGainsMoments | None,
     scale: float,
     profile: list[float] | None,
     params: ThermalParameters,
@@ -500,17 +519,17 @@ def fold_house_heat_loss_step(
     delta_t: float,
     dt_h: float,
     *,
-    joint_enabled: bool,
     fallback: tuple[Any, Any],
+    trust: float = LEARNER_TRUST_REGION,
 ) -> tuple[float, float, list[float] | None] | None:
     """Fold one dark interval via joint ``(dT, z)`` OLS when enabled and ready, else legacy folds (#4667, #4668)."""
-    if joint_enabled and (joint := fold_joint_heat_loss_and_gains(
+    if moments is not None and (joint := fold_joint_heat_loss_and_gains(
         moments, scale, profile, params, previous_time, residual, delta_t, dt_h,
     )) is not None:
         return joint[0], joint[0], joint[1]
     fallback[0]()
     updated_profile = fallback[1]()
-    step = fold_house_heat_loss(scale, params, residual, delta_t, dt_h)
+    step = fold_house_heat_loss(scale, params, residual, delta_t, dt_h, trust)
     return None if step is None else (step[0], step[1], updated_profile)
 
 
@@ -538,18 +557,48 @@ def house_heat_loss_anchor(params: ThermalParameters, ratio: float) -> float:
 #: (R10-HOTFIX-LEARNER-INPUTS, D2-s3-04). Evidence fitted against one sensor
 #: says nothing about a sensor in another place. The hot-water stores carry
 #: their tank sensor themselves (``DhwProfileLearner``).
-_COP_EVIDENCE = (CONF_COP_SCALE, "cop_baseline_measured", "cop_health_cusum_measured", "capacity_envelope")
-_RESIDUAL_EVIDENCE = ("vent_cusum", "solar_aperture", "internal_gains_profile")
-SENSOR_LEARNERS: dict[str, tuple[str, ...]] = {
-    CONF_INDOOR_TEMP_ENTITY: (HEAT_LOSS_LEARNERS[0], *_RESIDUAL_EVIDENCE, "curve_learner"),
-    CONF_LOWER_FLOOR_TEMP_ENTITY: (HEAT_LOSS_LEARNERS[1],),
-    CONF_OUTDOOR_TEMP_ENTITY: (*HEAT_LOSS_LEARNERS, *_RESIDUAL_EVIDENCE, *_COP_EVIDENCE, "flow_bias", "defrost"),
-    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: (*_COP_EVIDENCE, "flow_bias"),
-    CONF_BUFFER_TANK_TEMP_ENTITY: ("buffer_cooling_rate", "flow_bias/charge_space", "flow_bias/coupling"),
-    CONF_DHW_TEMP_ENTITY: ("flow_bias/charge_dhw",),
-    CONF_WOOD_TANK_TOP_ENTITY: ("flow_bias/coupling",),
-    CONF_WOOD_TANK_BOTTOM_ENTITY: ("flow_bias/coupling",),
+class Learner(NamedTuple):
+    """One learner's declaration: the one place its stored keys and its sensors are named."""
+
+    #: its store paths (``a/b`` is one leaf)
+    keys: tuple[str, ...]
+    #: the sensors its value is fitted on: one replaced voids it
+    fitted: tuple[str, ...]
+
+
+_HEAT_SENSORS = (CONF_POWER_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_FLOW_METER_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
+LEARNERS: dict[str, Learner] = {
+    "house": Learner((HEAT_LOSS_LEARNERS[0], "vent_cusum", "internal_gains_profile"), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY)),
+    "lower": Learner((HEAT_LOSS_LEARNERS[1],), (CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY)),
+    "solar": Learner(("solar_aperture",), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_SOLAR_RADIATION_ENTITY)),
+    "curve": Learner(("curve_learner",), (CONF_INDOOR_TEMP_ENTITY,)),
+    "cop": Learner((CONF_COP_SCALE, "cop_baseline_measured", "cop_health_cusum_measured", "capacity_envelope"),
+                   (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, *_HEAT_SENSORS)),
+    "flow": Learner(("flow_bias",), (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)),
+    "charge_space": Learner(("flow_bias/charge_space",), (CONF_BUFFER_TANK_TEMP_ENTITY,)),
+    "coupling": Learner(("flow_bias/coupling",), (CONF_BUFFER_TANK_TEMP_ENTITY, CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY)),
+    "charge_dhw": Learner(("flow_bias/charge_dhw",), (CONF_DHW_TEMP_ENTITY,)),
+    "buffer": Learner(("buffer_cooling_rate",), (CONF_BUFFER_TANK_TEMP_ENTITY,)),
+    "defrost": Learner(("defrost",), (CONF_OUTDOOR_TEMP_ENTITY,)),
+    "emitter": Learner(("emitter_output", "emitter_evidence"), (
+        CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_BUFFER_TANK_TEMP_ENTITY,
+        CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY,
+        CONF_VALVE_OUTLET_TEMP_ENTITY, *_HEAT_SENSORS)),
+    "room_band": Learner(("accuracy/lead_sigma", "accuracy/lead_counts", "accuracy/lead_pending"), (CONF_INDOOR_TEMP_ENTITY,)),
+    "draw": Learner(("accuracy/draw",), (CONF_POWER_ENTITY,)),
+    "dhw_accuracy": Learner(("dhw_accuracy",), (CONF_DHW_TEMP_ENTITY,)),
 }
+#: The same by sensor, for the swap check and the stored ids.
+SENSOR_LEARNERS: dict[str, tuple[str, ...]] = {
+    sensor: tuple(dict.fromkeys(k for row in LEARNERS.values() if sensor in row.fitted for k in row.keys))
+    for sensor in dict.fromkeys(s for row in LEARNERS.values() for s in row.fitted)
+}
+
+
+def taught(count: Any) -> bool:
+    """THE COUNT RULE: a stored value whose sample count is 0 is no evidence. A value with no count beside it is kept (#5070), as one sample;
+    an unreadable count is the reader's own to refuse."""
+    return finite_float(count) != 0
 
 
 def learner_entities(config: Any) -> dict[str, str]:
@@ -590,7 +639,7 @@ def without_swapped(stored: Mapping[str, Any], was: Any, now: Mapping[str, Any])
             kept[head] = {k: v for k, v in kept[head].items() if k != leaf}
         else:
             del kept[head]
-        _LOGGER.warning("Learned %s starts again: its temperature sensor changed", path)
+        _LOGGER.warning("Learned %s starts again: its sensor changed", path)
     return kept
 
 
