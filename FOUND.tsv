@@ -1,2 +1,3 @@
 sent_utc	head	finding	kind	settled_by	how_checked
 21:49Z	31f409aaca	F1 a capped source halves what the colder circuit gets, below no source and (small tank) below main	blocking	ac0f661fe1	circuit_split.py, 20 houses x 30 states x 6 capacities: no circuit under its no-source heat; 8 h walks: no floor colder than without the source, worst against main 1.07 K -> 0.05 K
+23:05Z	43f5790635	F2 a capped source makes the batch kernel 25 to 31 % slower (1 kW), the single step 6 to 12 %; the body counts only the step	blocking		
