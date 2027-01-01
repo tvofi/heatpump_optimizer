@@ -152,7 +152,6 @@
   "_pv_measured_production": "core",
   "_pv_surplus_series": "core",
   "_raise_cop_issue": "learning",
-  "_reading_ok": "core",
   "_record_accuracy": "core",
   "_record_issued_forecast": "core",
   "_record_quiet_comfort_period": "learning",

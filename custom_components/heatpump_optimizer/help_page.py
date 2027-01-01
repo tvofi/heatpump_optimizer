@@ -56,7 +56,7 @@ def paths(cfg: Mapping[str, Any]) -> tuple[dict[str, str], dict[str, str]]:
         or cfg.get(const.CONF_ECL110_DISPLACE_SET_TOPIC)
         or cfg.get(const.CONF_ECL110_COMMAND_TOPIC),
     )
-    duty = _HOW.get(cfg.get(const.CONF_PUMP_DUTY_MODE, const.DUTY_OFF))
+    duty = _HOW.get(cfg.get(const.CONF_PUMP_DUTY_MODE, pump_arbiter.DUTY_OFF))
     slots = [entity for entity in pump_slots.entities(cfg).values() if entity]
     add("pump_control", slots[0] if slots else None, duty)
     add(
@@ -71,7 +71,7 @@ def paths(cfg: Mapping[str, Any]) -> tuple[dict[str, str], dict[str, str]]:
     )
     add(
         "circulation",
-        cfg.get(const.CONF_SPACE_CIRCULATION_PUMP_ENTITY) or cfg.get(const.CONF_VVC_PUMP_ENTITY),
+        cfg.get(const.CONF_SPACE_PUMP_ENTITY) or cfg.get(const.CONF_VVC_PUMP_ENTITY),
     )
     add(
         "disinfection",
@@ -112,7 +112,7 @@ def _facts(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
     params, config, now = coord.thermal_params, inputs.config, dt_util.now()
     result, health = coord.plan_result, coord.input_health
     ways, targets = paths(cfg)
-    start = coord.plan_start
+    start = coord.plan_read
     reads = plan_start.of(health, config, params, rooms.readings_of(coord))
     trajectory = getattr(result, "dhw_temp_trajectory", None)
     signals = (coord.data or {}).get("heat_pump_signals") or {}
