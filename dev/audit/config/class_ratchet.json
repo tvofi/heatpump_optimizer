@@ -405,7 +405,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 5
+   "count": 2
   },
   "N-orphan-doc": {
    "issue": 3792,
@@ -468,7 +468,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 3
+   "count": 1
   },
   "N-registry-leak": {
    "issue": 2231,
@@ -797,7 +797,7 @@
     "base": "null"
    },
    "gate_self_test": true,
-   "count": 29
+   "count": 28
   },
   "N-stale-step-actuation": {
    "issue": 3764,
@@ -852,7 +852,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 26
+   "count": 25
   },
   "N-staleness": {
    "issue": 3774,
@@ -1720,7 +1720,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 70
+   "count": 66
   },
   "P11": {
    "issue": 3800,
@@ -1858,7 +1858,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 19
+   "count": 18
   },
   "P2": {
    "issue": 3744,
@@ -1893,7 +1893,7 @@
     }
    ],
    "gate_self_test": false,
-   "count": 33
+   "count": 32
   },
   "P7": {
    "issue": 3786,

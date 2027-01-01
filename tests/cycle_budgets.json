@@ -1,7 +1,7 @@
 {
  "heavy_old/shoulder": {
   "loop_calls": 8709,
-  "payload_b": 91236,
+  "payload_b": 40644,
   "retained_b_per_cycle": 32,
   "solves": 1,
   "yields": 442
@@ -9,28 +9,28 @@
  "recorded_at": "a91ddd3f5e",
  "winter/1z/dhw": {
   "loop_calls": 8716,
-  "payload_b": 90590,
+  "payload_b": 40960,
   "retained_b_per_cycle": 56,
   "solves": 2,
   "yields": 472
  },
  "winter/1z/space": {
   "loop_calls": 8621,
-  "payload_b": 87349,
+  "payload_b": 36220,
   "retained_b_per_cycle": 87,
   "solves": 1,
   "yields": 454
  },
  "winter/2z/dhw": {
   "loop_calls": 9071,
-  "payload_b": 94345,
+  "payload_b": 44868,
   "retained_b_per_cycle": 38,
   "solves": 1,
   "yields": 764
  },
  "winter/cycle": {
   "loop_calls": 9071,
-  "payload_b": 94345,
+  "payload_b": 44867,
   "retained_b_per_cycle": 62,
   "solves": 1,
   "yields": 764
