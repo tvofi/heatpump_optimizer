@@ -5,21 +5,20 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "1",
   "rc": 0,
   "seconds": 0.4,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "1",
    "false_strings_total": "0",
    "true_rows": "41",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "4.58",
+  "load1": "1.87",
   "thread_factor": "1.02",
   "direction": "to_zero",
   "perturbed": "0",
@@ -33,22 +32,21 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "1",
   "rc": 0,
   "seconds": 0.2,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "1",
    "false_strings_total": "0",
    "true_rows": "9",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "4.58",
-  "thread_factor": "1.02",
+  "load1": "1.87",
+  "thread_factor": "1.03",
   "direction": "to_zero",
   "perturbed": "0",
   "perturbation": "moved",
@@ -61,22 +59,21 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "1",
   "rc": 0,
   "seconds": 0.2,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "1",
    "false_strings_total": "0",
    "true_rows": "7",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "4.58",
-  "thread_factor": "1.03",
+  "load1": "1.87",
+  "thread_factor": "1.02",
   "direction": "to_zero",
   "perturbed": "0",
   "perturbation": "moved",
@@ -89,22 +86,21 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "1",
   "rc": 0,
   "seconds": 0.2,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "1",
    "false_strings_total": "0",
    "true_rows": "18",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "4.45",
-  "thread_factor": "1.02",
+  "load1": "1.87",
+  "thread_factor": "1.03",
   "direction": "to_zero",
   "perturbed": "0",
   "perturbation": "moved",
@@ -117,21 +113,20 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "1",
   "rc": 0,
   "seconds": 0.3,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "1",
    "false_strings_total": "0",
    "true_rows": "40",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "4.45",
+  "load1": "1.87",
   "thread_factor": "1.03",
   "direction": "to_zero",
   "perturbed": "0",
@@ -145,21 +140,20 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "1",
   "rc": 0,
   "seconds": 0.3,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "1",
    "false_strings_total": "0",
    "true_rows": "24",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "4.45",
+  "load1": "1.87",
   "thread_factor": "1.03",
   "direction": "to_zero",
   "perturbed": "0",
@@ -171,25 +165,23 @@
   "id": "D5-s4-40",
   "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
   "flags": [
-   "tree unchecked",
-   "re-take: thread_factor > 1.05"
+   "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "6",
   "rc": 0,
-  "seconds": 7.1,
+  "seconds": 6.3,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "6",
    "false_strings_total": "0",
    "true_rows": "87",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "4.34",
-  "thread_factor": "1.10",
+  "load1": "1.89",
+  "thread_factor": "1.03",
   "direction": "to_zero",
   "perturbed": "0",
   "perturbation": "moved",
@@ -202,22 +194,21 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "1",
   "rc": 0,
   "seconds": 0.1,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "1",
    "false_strings_total": "0",
    "true_rows": "2",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "4.13",
-  "thread_factor": "1.02",
+  "load1": "1.90",
+  "thread_factor": "1.03",
   "direction": "to_zero",
   "perturbed": "0",
   "perturbation": "moved",
@@ -230,22 +221,21 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "c1_false_comments_total",
   "expected": null,
   "got": "2",
   "rc": 0,
   "seconds": 0.2,
   "reproduced": "by-hand",
   "other": {
-   "c1_false_comments_total": "2",
    "false_strings_total": "0",
    "true_rows": "2",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "4.13",
-  "thread_factor": "1.04",
+  "load1": "1.90",
+  "thread_factor": "1.03",
   "direction": "to_zero",
   "perturbed": "0",
   "perturbation": "moved",
@@ -258,21 +248,20 @@
   "flags": [
    "tree unchecked"
   ],
-  "metric": "c1_file_count",
+  "metric": "false_strings_total",
   "expected": null,
   "got": "13",
   "rc": 0,
-  "seconds": 2.8,
+  "seconds": 2.9,
   "reproduced": "by-hand",
   "other": {
    "c1_false_comments_total": "52",
-   "false_strings_total": "13",
    "true_rows": "3235",
    "true_rows_unanchored": "0",
    "swapins": "0"
   },
   "held": null,
-  "load1": "4.13",
+  "load1": "1.90",
   "thread_factor": "1.03",
   "direction": "to_zero",
   "perturbed": "0",

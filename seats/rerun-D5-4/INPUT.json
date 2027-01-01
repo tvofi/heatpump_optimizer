@@ -185,9 +185,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file manual_plan.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file manual_plan.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file manual_plan.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file manual_plan.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -229,9 +229,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file mixing_valve.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file mixing_valve.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file mixing_valve.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file mixing_valve.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -273,9 +273,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file narrative.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file narrative.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file narrative.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file narrative.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -317,9 +317,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file notifier.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file notifier.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file notifier.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file notifier.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -361,9 +361,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file payload.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file payload.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file payload.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file payload.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -405,9 +405,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file plan_rows.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file plan_rows.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file plan_rows.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file plan_rows.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -449,9 +449,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file plan_slots.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file plan_slots.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file plan_slots.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file plan_slots.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -493,9 +493,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file plan_step.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file plan_step.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file plan_step.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file plan_step.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -537,9 +537,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file prefill_offer.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file prefill_offer.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file prefill_offer.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file prefill_offer.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -581,9 +581,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file presets.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file presets.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file presets.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file presets.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -625,9 +625,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file price_model.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file price_model.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file price_model.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file price_model.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -669,9 +669,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file process_plant.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file process_plant.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file process_plant.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file process_plant.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -713,9 +713,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file process_worker.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file process_worker.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file process_worker.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file process_worker.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -757,9 +757,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file published_plan.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file published_plan.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file published_plan.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file published_plan.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -801,9 +801,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_arbiter.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_arbiter.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_arbiter.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_arbiter.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -845,9 +845,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_mode.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_mode.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_mode.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_mode.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -889,9 +889,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_schedule.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_schedule.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_schedule.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_schedule.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -933,9 +933,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_signals.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_signals.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_signals.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file pump_signals.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -977,9 +977,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file quick_setup.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file quick_setup.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file quick_setup.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file quick_setup.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1021,9 +1021,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file quiet_windows.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file quiet_windows.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file quiet_windows.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file quiet_windows.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1065,9 +1065,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file sensor.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file sensor.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file sensor.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file sensor.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1109,9 +1109,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file services.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file services.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file services.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file services.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1153,9 +1153,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setpoint_check.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setpoint_check.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setpoint_check.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setpoint_check.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1197,9 +1197,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file settings_index.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file settings_index.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file settings_index.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file settings_index.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1241,9 +1241,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_check.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_check.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_check.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_check.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1285,9 +1285,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_history.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_history.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_history.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_history.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1329,9 +1329,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_page.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_page.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_page.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_page.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1373,9 +1373,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_slots.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_slots.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_slots.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file setup_slots.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1417,9 +1417,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file slab_keep.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file slab_keep.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file slab_keep.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file slab_keep.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1461,9 +1461,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file snapshots.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file snapshots.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file snapshots.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file snapshots.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1505,9 +1505,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file solve_pipeline.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file solve_pipeline.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file solve_pipeline.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file solve_pipeline.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1549,9 +1549,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file store_schema.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file store_schema.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file store_schema.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file store_schema.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1593,9 +1593,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file supply_hold.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file supply_hold.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file supply_hold.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file supply_hold.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1637,9 +1637,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file switch.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file switch.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file switch.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file switch.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1681,9 +1681,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file sysid.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file sysid.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file sysid.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file sysid.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1725,9 +1725,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file tank_memory.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file tank_memory.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file tank_memory.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file tank_memory.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1769,9 +1769,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file tariff.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file tariff.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file tariff.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file tariff.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1813,9 +1813,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file thermal_learning.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file thermal_learning.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file thermal_learning.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file thermal_learning.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1857,9 +1857,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file thermal_model.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file thermal_model.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file thermal_model.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file thermal_model.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1901,9 +1901,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file topology.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file topology.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file topology.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file topology.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1945,9 +1945,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file valve_store.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file valve_store.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file valve_store.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file valve_store.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -1989,9 +1989,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file heatpump-optimizer-card.js --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file heatpump-optimizer-card.js --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file heatpump-optimizer-card.js --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file heatpump-optimizer-card.js --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -2033,9 +2033,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file d15_bundle_reads.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file d15_bundle_reads.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file d15_bundle_reads.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file d15_bundle_reads.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -2077,9 +2077,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file dhw_duty_entity.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file dhw_duty_entity.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file dhw_duty_entity.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file dhw_duty_entity.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -2121,9 +2121,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file dhw_echoed_mode.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file dhw_echoed_mode.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file dhw_echoed_mode.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file dhw_echoed_mode.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -2165,9 +2165,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file drain_admission_probe.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file drain_admission_probe.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file drain_admission_probe.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file drain_admission_probe.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -2209,9 +2209,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file draw_map_linearity.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file draw_map_linearity.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file draw_map_linearity.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file draw_map_linearity.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -2253,9 +2253,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file dual_path.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file dual_path.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file dual_path.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file dual_path.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -2297,9 +2297,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file duty_switch_seeded_descent.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file duty_switch_seeded_descent.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file duty_switch_seeded_descent.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file duty_switch_seeded_descent.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -2341,9 +2341,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file eg_b7_seam_hubs.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file eg_b7_seam_hubs.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file eg_b7_seam_hubs.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file eg_b7_seam_hubs.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -2385,9 +2385,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file emitter_evidence_p1.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file emitter_evidence_p1.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file emitter_evidence_p1.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file emitter_evidence_p1.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -2429,9 +2429,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file features_dhw.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file features_dhw.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file features_dhw.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file features_dhw.py --list --perturb comment",
+   "metric": "c1_false_comments_total",
    "tolerance": "exact"
   }
  },
@@ -2473,9 +2473,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file store_schema.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file store_schema.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file store_schema.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file store_schema.py --list --perturb comment",
+   "metric": "false_strings_total",
    "tolerance": "exact"
   }
  },
@@ -2517,9 +2517,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file topology.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file topology.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file topology.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file topology.py --list --perturb comment",
+   "metric": "false_strings_total",
    "tolerance": "exact"
   }
  },
@@ -2561,9 +2561,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file heatpump-optimizer-card.js --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file heatpump-optimizer-card.js --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file heatpump-optimizer-card.js --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file heatpump-optimizer-card.js --list --perturb comment",
+   "metric": "false_strings_total",
    "tolerance": "exact"
   }
  },
@@ -2605,9 +2605,9 @@
   "scope": "D5-s4",
   "report_dir": "dev/audit/rounds/round13/D5/s4",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file features_dhw.py --list'",
-   "perturb": "bash $HOME/rerun-D5-4/c1w.sh 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file features_dhw.py --list --perturb comment'",
-   "metric": "c1_file_count",
+   "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file features_dhw.py --list",
+   "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s4/c1.py --file features_dhw.py --list --perturb comment",
+   "metric": "false_strings_total",
    "tolerance": "exact"
   }
  }
