@@ -61,7 +61,12 @@ def record():
         s = (B/"s").read_text(); print(f"04 refusal={oc}: coe={ref.get('continue-on-error')} says_fails={'REFUSED fails this job' in s} headline={s.splitlines()[0]!r}")
     print(f"RESULT false_red_claims={int(ref.get('continue-on-error') is True and 'REFUSED fails this job' in s)} count")
 JOBS6 = [("arch-score.yml", "arch-score"), ("hassfest.yml", "hassfest"), ("tests.yml", "browser"), ("tests.yml", "briefs"), ("tests.yml", "typing"), ("validate.yml", "validate-hacs")]
+CHK = {"arch-score": "Score the change, and refuse an unexplained rise", "hassfest": "Run Hassfest", "browser": "Run the layout lane", "briefs": "Lint every wave roster's citations",
+ "typing": "Run the ruler and ratchet its three numbers", "validate-hacs": "HACS validation"}
 def empty_job(t, wf, job):
+    if sys.argv[2:] == ["tests"]:   # the check step alone, checkout and light-decision steps kept
+        f = t/WF/wf; ls = f.read_text().split("\n"); a = next(i for i, l in enumerate(ls) if l.strip() == f"- name: {CHK[job]}")
+        b = next((i for i in range(a+1, len(ls)) if re.match(r"      - |  [\w-]+:|      #", ls[i])), len(ls)); f.write_text("\n".join(ls[:a+1] + ["        run: 'true'", ""] + ls[b:])); yaml.safe_load(f.read_text()); return
     f = t/WF/wf; ls = f.read_text().split("\n"); a = ls.index(f"  {job}:"); b = next((i for i in range(a+1, len(ls)) if re.match(r"  [\w-]+:", ls[i])), len(ls))
     s = next(i for i in range(a, b) if ls[i] == "    steps:"); f.write_text("\n".join(ls[:s+1] + ["      - run: 'true'", ""] + ls[b:])); yaml.safe_load(f.read_text())
 FA = [('if r["head_sha"] == sys.argv[1]', 'if r["head_sha"] != sys.argv[1]'), ('curl -fsS -X POST -H @"$tok_h"', 'curl -fsS -X PUT -H @"$tok_h"'), ('"alg":"RS256"', '"alg":"HS256"'), ('$((now - 60))', '$((now + 60))')]
@@ -76,6 +81,8 @@ def union():
     skip = {"features.py", "stress.py", "rolling.py", "backtest.py", "optimality.py", "golden.py", "env_drift.py", "mutation.py", "run.py", "closure.py"}
     dets += [["python3", str(f.relative_to(SRC))] for f in sorted((SRC/"tests").glob("*.py")) if f.name not in skip and "workflows" in f.read_text() and "__main__" not in f.read_text()]
     dets += [["python3", "-I", str(f.relative_to(SRC)), "--self-test"] for d in ("tools/ci", "tools/pr", "tools/audit/seat") for f in sorted((SRC/d).glob("*.py")) if "workflows" in f.read_text() and "--self-test" in f.read_text()]
+    if sys.argv[2:] == ["tests"]:   # the test scripts the __main__ filter above leaves out, entities.py whole among them
+        dets = [["python3", "tests/" + n] for n in ("entities.py", "arch_score.py", "ci_ratchet.py", "doc_claims.py", "lane_skip.py")]
     print("detectors:", " ; ".join(" ".join(d) for d in dets), flush=True); res = {}
     def one(x):
         tree, i = x; d = dets[i]; t = clone(f"{tree}{i}")

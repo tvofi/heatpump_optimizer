@@ -35,7 +35,7 @@ SELF = {"agreement.mjs": [N("agreement.mjs", "--self-test")], "agreement_py.py":
  "brief_lint.mjs": [N("brief_lint.mjs")], "policy_lint.mjs": [N("policy_lint.mjs")], "replan.py": [["python3", "-I", "tools/plan/replan.py", "--self-test"]]}
 # id, file, line, (old, new) on that line, violate, command, clean command
 R = [
- ("exit agreement", "agreement.mjs", 1438, EX, sub(P+"agreement.mjs", "'pair:merge-subject-pr'", "'pair:zz-gone'"), N("agreement.mjs"), N("agreement.mjs")),
+ ("exit agreement", "agreement.mjs", 1438, EX, sub(P+"agreement.mjs", "'pair:merge-subject-pr'", "'pair:zz-gone'"), N("agreement.mjs", "--only", "discovery"), N("agreement.mjs", "--only", "discovery")),
  ("exit agreement_py", "agreement_py.py", 584, ("sys.exit(main(sys.argv[1:]))", "main(sys.argv[1:])"), w("x", ""), ["python3", "-I", P+"agreement_py.py", "--out"], ["python3", "-I", P+"agreement_py.py", "--restore"]),
  ("exit rules_sync", "rules_sync.mjs", 460, ("drift ? 1 : 0", "0"), truncated, N("rules_sync.mjs", "--check"), N("rules_sync.mjs", "--check")),
  ("exit fragments_drift", "fragments_sync.mjs", 224, E1, sub(W+"web-fix-wave.js", "first, then call it (owner tvofi", "first, then  call it (owner tvofi"), N("fragments_sync.mjs"), N("fragments_sync.mjs")),
