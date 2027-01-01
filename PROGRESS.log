@@ -1,3 +1,4 @@
 1798801561 INIT r13-rerun-D16-3
 1798801564 HB alive
 1798801634 CKPT D16-3 inputs written, shard1 started snapshot 64a0f0753879
+1798801638 HB waits for done-none
