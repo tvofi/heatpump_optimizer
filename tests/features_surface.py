@@ -15979,6 +15979,80 @@ for _st_answer in ("unasked", "unasked", "unasked", "layered"):
 R.check("a mixed tank whose question is unanswered has one standing notice however many updates pass, and none once answered",
         _st_notices[0] == _st_notices[1] == _st_notices[2] and len(_st_notices[0]) == 1 and not _st_notices[3], str(_st_notices))
 
+
+# -- the small readings of the table, each at its edge ----------------------------
+_st_rows = {row.key: row for row in _st_rng.OPTION_ROWS if row.key}
+R.check("what an absent setting reads as, per kind of default: nothing, unknown, unknown, the shipped figure, the fallback",
+        [_st_rng.absent_value(_st_rows[k]) for k in ("indoor_temp_entity", "wood_price_sek_m3", "comfort_temp_day_weekend", "price_vat")]
+        == [None, _st_rng.STORED, _st_rng.STORED, 1.0]
+        and [_st_rng.absent_value(r) for r in _st_rng.OPTION_ROWS if r.default is _st_rng.DYNAMIC]
+        == [_st_rng.STORED] * sum(r.default is _st_rng.DYNAMIC for r in _st_rng.OPTION_ROWS), "")
+_st_models = [r for r in _st_rng.OPTION_ROWS if isinstance(r.default, _st_rng.Suggested) and r.default.setup is not None]
+R.check("the wizard proposes the model's own figure for a measured setting, and the form's default for the rest",
+        bool(_st_models) and all(_st_rng.setup_default(r.key) == r.default.setup and r.default.fallback is None for r in _st_models)
+        and _st_rng.setup_default("price_vat") == 1.0 and _st_rng.setup_default("wood_price_sek_m3") is None, str(len(_st_models)))
+R.check("a multiplier of exactly the lowest is taken, stored or typed",
+        not _st_rules.standing({**_ST_BASE, "price_source": "entity", "price_vat": _st_rules.PRICE_VAT_LOWEST})["price_vat_is_a_rate"], "")
+R.check("only a switch answered off leaves its settings unread, never the switch itself",
+        [_st_rules.unread(key, conf) for key, conf in (
+            ("dhw_windows", {"dhw_enabled": False}), ("dhw_enabled", {"dhw_enabled": False}), ("dhw_windows", {}),
+            ("target_temperature", {"dhw_enabled": False}))] == [True, False, False, False], "")
+_st_bounds = [_cr_svc.comfort_band.accepted({"target_temperature": 21.0, "min_temperature": low, "max_temperature": 24.0,
+                                             "night_min_offset": 0.0, "comfort_temp_day": day})["comfort_temp_night"]
+              for low, day in ((20.0, 22.0), (20.0, 30.0), (22.0, 22.0), (23.0, 22.0))]
+R.check("the night comfort takes from the night limit to the cooler of the day's and the ceiling, and no floor above that",
+        _st_bounds == [(20.0, 22.0), (20.0, 24.0), (22.0, 22.0), (None, 22.0)], str(_st_bounds))
+
+
+def _st_deadband(asked, held):
+    try:
+        _cr_svc._refuse_no_deadband(asked, held, "set_thermal_params_dhw_min_no_deadband")
+    except _cr_svc.ServiceValidationError as err:
+        return err.translation_placeholders
+    return None
+
+
+_st_room = {"dhw_setpoint": 50.0, "dhw_min_temperature": 45.0}
+_st_edge = _cr_svc.comfort_band.dhw_deadband(_st_room, {})[2]
+R.check("half of the hot-water pair is refused above its limit, taken at it, and a stored fault never blocks another setting",
+        [_st_deadband(asked, held) is not None for asked, held in (
+            ({"dhw_min_temperature": _st_edge + 0.5}, _st_room), ({"dhw_min_temperature": _st_edge}, _st_room),
+            ({"dhw_cooling_rate": 1.0}, {**_st_room, "dhw_min_temperature": 60.0}))] == [True, False, False], str(_st_edge))
+R.check("a combi store's valve is stored with the store alone",
+        "mixing_valve_mode" not in _st_qs._combi_store({"combi_store": "separate", "mixing_valve_mode": "manual"})
+        and "mixing_valve_mode" not in _st_qs._combi_store({"combi_store": "layered"})
+        and _st_qs._combi_store({"combi_store": "layered", "mixing_valve_mode": "manual"})["mixing_valve_mode"] == "manual", "")
+_st_fills = [_ze_cf._prefill_errors(saved, {**_ST_BASE, **held}) for saved, held in (
+    ({"silent_mode_windows": "25:00-26:00", "silent_mode_power_fraction": 1.0}, {}),
+    ({"silent_mode_windows": "22:00-06:00", "silent_mode_power_fraction": 1.0}, {}),
+    ({"heat_pump_min_power": 1.0, "heat_pump_max_power": 20.0}, {"heat_pump_cop_partload_derate": 0.9}),
+    ({"heat_pump_min_power": 1.0, "heat_pump_max_power": 20.0}, {}))]
+R.check("the pre-fill names a wrong schedule alone, then what it is kept at, and a derate the new power band cannot hold on the page",
+        [sorted(f) for f in _st_fills] == [["silent_mode_windows"], ["silent_mode_power_fraction"], ["base"], []]
+        and list(_ze_cf._prefill_shown(["silent_mode_windows", "dhw_windows"])) == ["silent_mode_windows", "silent_mode_power_fraction", "dhw_windows"],
+        str(_st_fills))
+
+
+async def _st_tank_page():
+    """The set-up's hot water page with a schedule nobody can read, answered on and off."""
+    got, warned = [], []
+    real, _ze_cf._warn_legionella_ceiling = _ze_cf._warn_legionella_ceiling, lambda *given: warned.append(given) or {}
+    try:
+        for answer, windows in ((True, "nonsense"), (False, "nonsense"), (False, "06:00-08:00"), (True, "06:00-08:00")):
+            wizard = _ze_cf.HeatPumpOptimizerConfigFlow()
+            wizard.hass, wizard._data = FakeHass(), dict(_ST_BASE)
+            form = await wizard.async_step_dhw({"dhw_enabled": answer, "dhw_windows": windows})
+            got.append((form["step_id"], wizard._data.get("dhw_windows"), len(warned)))
+    finally:
+        _ze_cf._warn_legionella_ceiling = real
+    R.check("hot water answered off goes on without the schedule it could not read, warns of nothing, and keeps a good one; "
+            "answered on it is refused (#5107)",
+            got == [("dhw", None, 0), ("weather_sensitivity", None, 0), ("weather_sensitivity", "06:00-08:00", 0), ("weather_sensitivity", "06:00-08:00", 1)],
+            str(got))
+
+
+_ad_asyncio.run(_st_tank_page())
+
 _st_sent = [
     f"{rule.code}.{lang}" for lang in _ST_WORDS for rule in _st_rules.RULES
     if rule.code not in _ST_WORDS[lang]["options"]["error"]

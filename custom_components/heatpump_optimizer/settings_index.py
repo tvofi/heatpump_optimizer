@@ -189,8 +189,6 @@ def refused_fields(flow: Any, step_id: str | None, schema: vol.Schema, errors: M
     """
     flow_type = "options" if isinstance(flow, OptionsFlow) else "config"
     pages = {_PAGE_ERRORS[code] for code in errors.values() if code in _PAGE_ERRORS}
-    if not pages and not _NAMING_ERRORS.intersection(errors.values()):
-        return {}
     words = async_get_cached_translations(flow.hass, flow.hass.config.language, flow_type, DOMAIN)
     named = [
         _named_field(
