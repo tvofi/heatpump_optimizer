@@ -1,7 +1,7 @@
 """v03_selftest_skip.py (D11-s3-03). METRIC: gated self-test steps that exit 0 when every program they start keeps its whole production
 behaviour and only its self-test entry (argv holding self-test/selftest, or a *_mutants/sweep/selftest file) returns at once, silently.
 RUN: $HOME/venv-ci/bin/python3 v03_selftest_skip.py CLONES_DIR (w1..wN). Second arm `zero`: the entry prints "0 checks, 0 failed".
-NULL: the same steps whose text holds a grep. Also: selftest_wiring.py --check-wiring on a tree with all blind programs so edited."""
+NULL: the same steps whose text holds a grep. Also: selftest_wiring.py --check on a tree with all blind programs so edited."""
 import json, queue, threading
 from common import *
 import inventory as inv
@@ -35,6 +35,6 @@ if __name__=='__main__':
         print(f'RESULT blind_{arm}={len(b)} count of {len(o)}')
         if arm=='silent': keep=b; json.dump({i:o[i][1] for i in sorted(b)},open(os.path.expanduser('~/work/blind.json'),'w'))
     c=cl[0]; reset(c)
-    base=sbx(c,100,'python3','-I','tools/audit/seat/selftest_wiring.py','--check-wiring')
+    base=sbx(c,100,'python3','-I','tools/audit/seat/selftest_wiring.py','--check')
     for p in {p for i in keep for p in o[i][1]}: s=open(f'{c}/{p}').read(); open(f'{c}/{p}','w').write(skip(s,p,''))
-    q=sbx(c,100,'python3','-I','tools/audit/seat/selftest_wiring.py','--check-wiring'); print('check-wiring: unedited rc',base.returncode,'edited rc',q.returncode,(q.stdout+q.stderr)[-300:]); tail()
+    q=sbx(c,100,'python3','-I','tools/audit/seat/selftest_wiring.py','--check'); print('check-wiring: unedited rc',base.returncode,'edited rc',q.returncode,(q.stdout+q.stderr)[-300:]); tail()

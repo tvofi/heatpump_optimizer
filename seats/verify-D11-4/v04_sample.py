@@ -10,6 +10,7 @@ def rep(p,r):
     if p.endswith('.py'):
         w=f'open({HIT!r},"a").write("x")'
         return w if r=='pass' else r[:-1]+f'({w} and 0)' if r=='return 0' else f'sys.exit({w} and 0)' if r=='sys.exit(0)' else r
+    if p.endswith('.sh') and r.strip()==':': return ': "$(echo x >> '+HIT+')"'+r[len(r.rstrip()):]  # the site is the word `die`; its arguments stay
     if p.endswith('.sh'): return '{ echo x >> '+HIT+'; '+r+'; }'
     w=f'process.getBuiltinModule("fs").appendFileSync({HIT!r},"x")'
     return f'return ({w}, 0)' if r=='return 0' else f'({w}, process.exit(0))' if r=='process.exit(0)' else r
@@ -17,6 +18,7 @@ H=os.path.expanduser('~/work/')
 if '--controlled' in sys.argv:
     n={r['path']:r['sec'] for r in map(json.loads,open(F+'/results_null.jsonl'))}
     u=sorted(r['cell'] for r in map(json.loads,open(F+'/results_sites.jsonl')) if r['state']=='red' and n.get(r['path'],999)<40); cells=random.Random(13).sample(u,12)
+elif '--cells' in sys.argv: cells=sys.argv[sys.argv.index('--cells')+1].split(',')
 else: cells=[l.split(' ')[0] for l in open(H+'sample40.txt') if l.strip()]
 T=ctl.table(); Q=queue.Queue(); out=[]; base={}; lock=threading.Lock(); [Q.put(c) for c in cells]
 def unedited(c,p):
