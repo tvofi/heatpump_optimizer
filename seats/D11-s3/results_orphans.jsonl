@@ -119,3 +119,27 @@
 {"cell": "tools/policy/brief_lint.mjs @ step:round-metrics", "rc": 0, "sec": 108.0, "fails": [], "tail": ""}
 {"cell": "tools/policy/brief_lint.mjs @ step:selftest-absorb", "rc": 0, "sec": 2.9, "fails": [], "tail": ""}
 {"cell": "tools/policy/check-wave-script.mjs @ step:policy-lint-mutants", "rc": 0, "sec": 294.1, "fails": [], "tail": ""}
+{"cell": "tools/policy/brief_lint.mjs @ step:self-tests-outside-seat", "rc": 0, "sec": 652.9, "fails": ["FAIL D1 mode=cells seats=3 universe=160 [s1:160f/107477loc, s2:160f/107477loc, s3:160f/107477loc]", "FAIL D2 mode=cells seats=4 universe=160 [s1:160f/107477loc, s2:160f/107477loc, s3:160f/107477loc, s4:160f/107477loc]"], "tail": ""}
+{"cell": "tools/policy/policy_lint_envmatrix.mjs @ step:policy-lint-mutants", "rc": 0, "sec": 412.5, "fails": [], "tail": ""}
+{"cell": "tools/policy/check-wave-script.mjs @ step:self-tests-outside-seat", "rc": 0, "sec": 889.0, "fails": ["FAIL D1 mode=cells seats=3 universe=160 [s1:160f/107477loc, s2:160f/107477loc, s3:160f/107477loc]", "FAIL D2 mode=cells seats=4 universe=160 [s1:160f/107477loc, s2:160f/107477loc, s3:160f/107477loc, s4:160f/107477loc]"], "tail": ""}
+{"cell": "tools/policy/render_md.mjs @ step:app-verdict-poster", "rc": 0, "sec": 33.0, "fails": [], "tail": ""}
+{"cell": "tools/policy/render_md.mjs @ step:cloud-relay", "rc": 0, "sec": 381.1, "fails": [], "tail": ""}
+{"cell": "tools/policy/render_md.mjs @ step:critical-path-and-flow", "rc": 0, "sec": 4.1, "fails": [], "tail": ""}
+{"cell": "tools/policy/render_md.mjs @ step:early-red-replay", "rc": 0, "sec": 1.0, "fails": [], "tail": ""}
+{"cell": "tools/policy/render_md.mjs @ step:merge-main-bot", "rc": 0, "sec": 1.6, "fails": [], "tail": ""}
+{"cell": "tools/policy/render_md.mjs @ step:policy-lint-mutants", "rc": 1, "sec": 10.8, "fails": ["MUTANTS: null control FAILED -- the unmutated acceptance returned 1, so no mutant below proves anything. First refusal: FIXTURE VACUOUS: check 'render' produced 0 error(s) on the rot fixtures, 4 required"], "tail": "MUTANTS: null control FAILED -- the unmutated acceptance returned 1, so no mutant below proves anything. First refusal: FIXTURE VACUOUS: check 'render' produced 0 error(s) on the rot fixtures, 4 required\n"}
+{"cell": "tools/policy/render_md.mjs @ step:push-script-decisions", "rc": 0, "sec": 3.7, "fails": ["ok   A QUERY THAT FAILED IS unknown, NOT none -- the shape the fix review blocked on"], "tail": ""}
+{"cell": "tools/policy/render_md.mjs @ step:record-row-generator", "rc": 0, "sec": 2.2, "fails": [], "tail": ""}
+{"cell": "tools/policy/render_md.mjs @ step:review-packet", "rc": 0, "sec": 9.3, "fails": [], "tail": ""}
+{"cell": "tools/policy/render_md.mjs @ step:review-strength-enumerator", "rc": 0, "sec": 15.6, "fails": [], "tail": ""}
+{"cell": "tools/policy/render_md.mjs @ step:round-metrics", "rc": 0, "sec": 211.0, "fails": [], "tail": ""}
+{"cell": "tools/policy/policy_lint_envmatrix.mjs @ step:self-tests-outside-seat", "rc": 0, "sec": 1042.4, "fails": ["FAIL D1 mode=cells seats=3 universe=160 [s1:160f/107477loc, s2:160f/107477loc, s3:160f/107477loc]", "FAIL D2 mode=cells seats=4 universe=160 [s1:160f/107477loc, s2:160f/107477loc, s3:160f/107477loc, s4:160f/107477loc]"], "tail": ""}
+{"cell": "tools/policy/render_md.mjs @ step:selftest-absorb", "rc": 1, "sec": 3.6, "fails": ["FAIL a TERM to the pass TERMs the tool `sh` runs, and none of it survives"], "tail": ": mixed no-artifact and HTTP 403 runs report download failed naming both runs\n  FAIL a TERM to the pass TERMs the tool `sh` runs, and none of it survives\n  ok     null control: without stop_on_signal the TERM ends the pass and its tool survives\n  ok     mutant stop_orphans_tool (sh reaps on the timeout only): the stopped pass leaves its tool running\nselftest_absorb self-test: 124 checks, 1 failed\n"}
+{"cell": "tools/pr/app_mint.sh @ step:app-push", "rc": 1, "sec": 84.2, "fails": ["FAIL REFUSE (badid): App id file must hold digits only (got '0:0:3', want '1:1:0')", "FAIL REFUSE (nokey): App private key missing or empty (got '0:0:3', want '1:1:0')", "FAIL before any prepr, gh, git, openssl or curl call (got '25', want '0')"], "tail": " REFUSE (ucombo): --reuse combines with none of\nok   before any prepr, gh, git, openssl or curl call\nok   the App's push routes through prepr_receipt.py push, and no second coverage reader is left here\nok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's\nok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem})\napp_push self-test: 261 checks, 4 failed\n"}
+{"cell": "tools/pr/app_mint.sh @ step:bare-array-expansion", "rc": 0, "sec": 1.7, "fails": [], "tail": ""}
+{"cell": "tools/pr/app_mint.sh @ step:body-patch", "rc": 0, "sec": 67.2, "fails": ["FAIL REFUSE: no App identity files (fail closed) (got '0', want '1')", "FAIL none of those made a call (got '62', want '00')"], "tail": ""}
+{"cell": "tools/pr/preflight.sh @ step:bare-array-expansion", "rc": 0, "sec": 3.3, "fails": [], "tail": ""}
+{"cell": "tools/audit/seat/a1_dispatch_arms.sh @ step:bare-array-expansion", "rc": 0, "sec": 3.2, "fails": [], "tail": ""}
+{"cell": "tools/audit/seat/ancestry_calls.sh @ step:bare-array-expansion", "rc": 0, "sec": 3.3, "fails": [], "tail": ""}
+{"cell": "tools/audit/seat/autofix_statuses.sh @ step:bare-array-expansion", "rc": 0, "sec": 3.2, "fails": [], "tail": ""}
+{"cell": "tools/audit/seat/gh_read.py @ step:agy-local-ports", "rc": 0, "sec": 5.2, "fails": [], "tail": ""}
