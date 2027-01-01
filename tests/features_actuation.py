@@ -11340,9 +11340,9 @@ async def _wd_switch(state, on, fail=False):
 
 
 _wd_w = [_wd_run(_wd_switch(*case)) for case in (("unavailable", False), ("unavailable", True), ("on", False), ("off", True), ("on", False, True))]
-R.check("a power switch that is away is owed its command and hears no call, arms no restore and books no write (D16-s2-76); one that raises is owed and "
-        "logged once; null: a switch that hears is written, armed on off and booked",
-        _wd_w == [("OWED", 0, False, 0, 0), ("OWED", 0, False, 0, 0), ("LANDED", 3, True, 3, 0), ("LANDED", 3, False, 3, 0), ("OWED", 3, True, 0, 1)], f"{_wd_w!r}")
+R.check("a power switch that is away is owed its command and hears no call, arms no restore, books no write and is logged once (D16-s2-76); one that "
+        "raises is owed and logged once; null: a switch that hears is written, armed on off and booked",
+        _wd_w == [("OWED", 0, False, 0, 1), ("OWED", 0, False, 0, 1), ("LANDED", 3, True, 3, 0), ("LANDED", 3, False, 3, 0), ("OWED", 3, True, 0, 1)], f"{_wd_w!r}")
 
 
 async def _wd_supply_tick(answers):
