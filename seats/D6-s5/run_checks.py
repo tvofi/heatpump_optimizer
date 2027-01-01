@@ -2,7 +2,7 @@
 """Execute the per-claim checks of seat D6-s5 and build LEDGER.tsv.
 
 metric: number of D6-s5 units whose statement the baseline tree contradicts, per file
-command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py [--file DOC.md] [--perturb] [--mismatch] [--tree DIR]
+command: HPO_GIT=<clone with history> PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py [--file DOC.md] [--perturb] [--mismatch] [--tree DIR]
 expected: RESULT lines as committed in RESULTS.txt, exact
 baseline: 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
 machine: cloud container, 4 cores, linux x86_64
@@ -24,7 +24,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OK = {"grep", "sed", "ls", "test", "wc", "jq", "find", "cat", "head", "tail", "awk", "python3", "sort", "uniq",
-      "cut", "tr", "echo", "[", "true", "node", "basename", "xargs", "diff", "env"}
+      "cut", "tr", "git", "echo", "[", "true", "node", "basename", "xargs", "diff", "env"}
+GIT_READ = {"show", "log", "cat-file", "ls-tree", "merge-base", "rev-list", "rev-parse", "diff", "grep", "blame"}
 BAD = re.compile(r"(?<![0-9&=<-])>(?!&|=)(?!\s*/dev/null)|`|\bsed\s+(-\w+\s+)*-i|-delete|-exec|\bgh\b\s+(api|pr|issue)|\bcurl\b|\brm\b|write_text|unlink|\brmtree\b")
 
 
@@ -32,6 +33,9 @@ def refused(cmd):
     bare = re.sub(r"'[^']*'|\"(?:\\.|[^\"\\])*\"", "Q", cmd)
     if BAD.search(bare) or re.search(r"write_text|unlink|rmtree|os\.remove|os\.system|subprocess|open\([^)]*['\"][wa]", cmd):
         return "unsafe"
+    for g in re.findall(r"\bgit\b(?:\s+-C\s+\S+)?\s+(\S+)", bare):
+        if g not in GIT_READ:
+            return "git " + g
     for part in re.split(r"\|\||&&|\||;", bare):
         w = part.strip().lstrip("!( ").split()
         while w and re.fullmatch(r"\w+=\S*", w[0]):
@@ -47,7 +51,9 @@ def run(row, tree):
     why = refused(row.get("cmd", ""))
     if why or not row.get("cmd"):
         return row, "REFUSED " + str(why), False
-    env = dict(os.environ, PYTHONPATH="tests/hastub", PYTHONDONTWRITEBYTECODE="1")
+    env = dict(os.environ, PYTHONPATH="tests/hastub", PYTHONDONTWRITEBYTECODE="1")  # $HPO_GIT: a clone holding main's history, for claims on past commits
+    if "$HPO_GIT" in row["cmd"] and not env.get("HPO_GIT"):
+        return row, "needs HPO_GIT=<clone with history>", False
     try:
         p = subprocess.run(["bash", "-c", row["cmd"]], cwd=tree, env=env, capture_output=True, text=True, timeout=150)
         out = (p.stdout + p.stderr).strip() + f" [exit {p.returncode}]"
