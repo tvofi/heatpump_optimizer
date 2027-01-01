@@ -525,6 +525,9 @@ def main(argv: list[str] | None = None) -> int:
     if not replay_doc.get("time_zone"):
         print("NO ZONE: the document names none, so its local times are read as UTC")
     print(f"RESULT price_steps_issued={len(replay_doc.get('issued_prices') or ())} unit=count")
+    if replay_doc.get("price_series_entity") and not replay_doc.get("issued_prices"):
+        print("PRICES END with the recording: no issued price fills the horizon past it, which the "
+              "replay plans on its own price model")
     print(f"RESULT learners_restarted={','.join(restarted) or 'none'} unit=identifier")
     for line in cold_restart_lines(verdict):
         print(line)
