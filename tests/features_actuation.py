@@ -8817,17 +8817,17 @@ R.check("a pass with duty Off or Observe forgets a run latched under Control",
         _al_applied("off") == _al_applied("observe") == (None, None), f"{_al_applied('off')} {_al_applied('observe')}")
 
 
-def _al_freq(tank):
+def _al_freq(tank, signals=None, action=None):
     """The kW the frequency write, its published view and its watchdog read at a both step on a tank at ``tank``."""
     coord, _rec = _al_dhw(tank=tank, compressor_freq_entity="number.al_hz")
     coord.hass.states.set("number.al_hz", FakeState("50", attributes={"min": 20, "max": 120}))
     asked, struck = [], []
-    coord._commanded_split = lambda: (1.5, 2.0)
-    coord._commanded_power = lambda: 3.5
+    coord._current_action = action or {"power": 1.5, "dhw_power": 2.0}
+    coord._commanded_split = lambda: Coord._commanded_split(coord)
     coord._freq_mode = lambda: "control"
     coord._plan_is_stale = lambda: False
     coord._freq_entity_reading = lambda: (20.0, 20.0, 120.0, None)
-    coord._freq_fallback, coord._measured_power, coord._pump_signals = False, None, SimpleNamespace(defrosting=None)
+    coord._freq_fallback, coord._measured_power, coord._pump_signals = False, None, signals or _as_sig.PumpSignals()
     learners_of(coord).freq_map = SimpleNamespace(recommend=lambda kw, lo, hi: asked.append(kw), summary=lambda lo, hi: {},
                                       evidence_exhausted=lambda kw, lo, hi: asked.append(kw))
     coord._freq_watchdog = SimpleNamespace(commanded=50.0, strikes=0, note_report=lambda hz, active: struck.append(active))
@@ -8837,7 +8837,7 @@ def _al_freq(tank):
         Coord._freq_view(coord)
         Coord._observe_frequency(coord)
         if tank == 45.0:
-            coord._commanded_split = lambda: (0.0, 2.0)
+            coord._current_action = {"power": 0.0, "dhw_power": 2.0}
             Coord._observe_frequency(coord)
     finally:
         _ca_dt.freeze(None)
@@ -8850,6 +8850,37 @@ R.check(
     "nothing of the compressor and is no strike; null control: a served run counts whole",
     _al_freqs == {45.0: ([1.5, 1.5, 1.5], [True, False]), 40.0: ([3.5, 3.5, 3.5], [True])},
     f"{_al_freqs}",
+)
+
+
+def _al_turn(key, owned, space, dhw):
+    """The kW the frequency write, its view and its watchdog read, and the learners' split, where the mode read is ``key``."""
+    signals = _as_sig.PumpSignals(mode=_ca_pm.MODES[key], mode_observed=True, mode_owned=owned)
+    action = {"power": space, "dhw_power": dhw}
+    asked, struck = _al_freq(40.0, signals, action)
+    return asked, struck, Coord._commanded_split(SimpleNamespace(_current_action=action, _pump_signals=signals))
+
+
+_al_turns = {
+    "charge, still in the heating it wrote": _al_turn("heat", True, 0.0, 2.0),
+    "heat, still in the hot water it wrote": _al_turn("DHW", True, 1.5, 0.0),
+    "both, still in the heating it wrote": _al_turn("heat", True, 1.5, 2.0),
+    "charge, in a heating nobody here wrote": _al_turn("heat", False, 0.0, 2.0),
+    "heat, in a hot water nobody here wrote": _al_turn("DHW", False, 1.5, 0.0),
+    "both, in a heating nobody here wrote": _al_turn("heat", False, 1.5, 2.0),
+}
+R.check(
+    "#5209: a step that changes duty asks the compressor for the power the plan books, whatever mode of its own the optimizer "
+    "last read; a mode it did not write still asks for nothing it cannot serve, and the learners keep the mode read",
+    _al_turns == {
+        "charge, still in the heating it wrote": ([2.0] * 3, [True], (0.0, 0.0)),
+        "heat, still in the hot water it wrote": ([1.5] * 3, [True], (0.0, 0.0)),
+        "both, still in the heating it wrote": ([3.5] * 3, [True], (1.5, 0.0)),
+        "charge, in a heating nobody here wrote": ([0.0] * 3, [False], (0.0, 0.0)),
+        "heat, in a hot water nobody here wrote": ([0.0] * 3, [False], (0.0, 0.0)),
+        "both, in a heating nobody here wrote": ([1.5] * 3, [True], (1.5, 0.0)),
+    },
+    f"{_al_turns}",
 )
 
 
