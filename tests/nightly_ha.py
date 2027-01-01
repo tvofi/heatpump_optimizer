@@ -455,7 +455,7 @@ DEPRECATED_USE = re.compile(r"The deprecated \w+ \S+ was \w+ from (\w+)\.")
 # "the integration raised nothing", because a defaults-only entry with no
 # lower-floor sensor and no legionella schedule legitimately raises others, and
 # a check that failed on those would become pressure to weaken it later.
-# solve_worker_fallback is #515's: with an in-process fallback in place a
+# solve_worker_fallback is #515's, a line held in the log (``messages``): with an in-process fallback in place a
 # worker that can unpickle nothing still produces a plan, so without this the
 # plan checks alone would call a degraded install healthy.
 SOLVE_REPAIRS = frozenset({"solve_failures", "solve_worker_fallback"})
@@ -3239,6 +3239,8 @@ def _check_plan(checks: Checks, hass, entry) -> None:
         repair for (domain, key) in ir.async_get(hass).issues for repair in SOLVE_REPAIRS
         if domain == PACKAGE_NAME and key.startswith(f"{repair}_")
     }
+    latch = importlib.import_module(f"custom_components.{PACKAGE_NAME}.log_latch")
+    raised |= {repair for key in latch._HELD_CONDITIONS.get(hass, {}) for repair in SOLVE_REPAIRS if key.startswith(f"{repair}:")}
     checks.check(
         "plan:no_solve_repair",
         not (raised & SOLVE_REPAIRS),

@@ -1,6 +1,7 @@
 """The repair-notice writer: the one place a notice is raised or cleared.
 
-It imports only ``const``, ``plan_breach`` and ``solve_gate``, all pure. So a module that raises a notice -- the
+It imports only ``const``, ``log_latch``, ``messages``, ``plan_breach`` and ``solve_gate``, none of which imports Home
+Assistant. So a module that raises a notice -- the
 store boundary, the legionella guard, the notifier, the pump-duty arbiter --
 does not inherit the set-point consistency check's own imports (the quiet
 windows and, through them, the solver).
@@ -14,7 +15,7 @@ from weakref import WeakKeyDictionary
 
 from homeassistant.helpers import issue_registry as ir
 
-from . import plan_breach
+from . import messages, plan_breach
 from .const import (
     COMBI_STORE_UNASKED,
     DOMAIN,
@@ -22,6 +23,7 @@ from .const import (
     MODE_AUTO,
     MODE_ECONOMY,
 )
+from .log_latch import log_held
 from .solve_gate import SolveGate
 
 if TYPE_CHECKING:
@@ -79,16 +81,22 @@ def set_issue(
 
     Its ``translation_key`` is its ``issue_id`` unless one is named (a
     variant of the issue's text, such as one text per value a placeholder
-    would splice untranslated). Its severity is a warning; it is called
-    each cycle, since creating an existing issue updates it and deleting
-    an absent one does nothing.
+    would splice untranslated). Its row in ``messages`` gives the severity: an
+    error where the owner must act now, else a warning. A log row raises no
+    repair, but one line in the log when its cause begins and one when it ends.
+    It is called each cycle, since creating an existing issue updates it and
+    deleting an absent one does nothing.
     """
+    row = messages.row_of(issue_id)
+    if row.urgency == "log" and raise_it:
+        log_held(hass, _log_key(issue_id, entry_id), True, row.line.format(**(placeholders or {})))
+        return
     if not raise_it:
         clear_issue(hass, issue_id, entry_id)
         return
     kwargs: dict[str, Any] = {
         "is_fixable": fixable,
-        "severity": ir.IssueSeverity.WARNING,
+        "severity": ir.IssueSeverity.ERROR if row.urgency == "act_now" else ir.IssueSeverity.WARNING,
         "translation_key": translation_key or issue_id,
         "translation_placeholders": placeholders or {},
     }
@@ -101,8 +109,15 @@ def set_issue(
     create_issue(hass, DOMAIN, issue_id, entry_id, **kwargs)
 
 
+def _log_key(issue_id: str, entry_id: str | None) -> str:
+    """A log row's key in ``log_latch``; the entry's id in it lets ``forget_entry`` end it with the entry."""
+    return f"{issue_id}:{entry_id}"
+
+
 def clear_issue(hass: Any, issue_id: str, entry_id: str | None = None) -> bool:
     """Clear one repair, best-effort: a failed clear is logged, never raised, and answers False."""
+    if messages.row_of(issue_id).urgency == "log":
+        log_held(hass, _log_key(issue_id, entry_id), False)
     try:
         ir.async_delete_issue(hass, DOMAIN, notice_id(issue_id, entry_id))
     except Exception as err:  # noqa: BLE001 - clearing is best-effort
@@ -194,6 +209,25 @@ async def async_warn_unplanned(hass: Any, gate: SolveGate, title: str, minutes: 
     gate.unplanned = lambda: clear_issue(hass, ISSUE_UNPLANNED, gate.entry_id)
 
 
+def up_now(hass: Any, entry_id: str) -> dict[str, tuple[str, dict[str, str]]]:
+    """``entry_id``'s notices that are up and not ignored: issue id -> its text's key and placeholders, as the registry has them."""
+    suffix = notice_id("", entry_id)
+    return {
+        issue_id.removesuffix(suffix): (found.translation_key or issue_id, found.translation_placeholders or {})
+        for (domain, issue_id), found in ir.async_get(hass).issues.items()
+        if domain == DOMAIN and issue_id.endswith(suffix) and found.active and found.dismissed_version is None
+    }
+
+
+def known(hass: Any, entry_id: str) -> set[str]:
+    """Every notice id the registry holds that may be ``entry_id``'s, up or remembered from before a restart.
+
+    Home Assistant keeps the id of a notice that was up when it stopped; up to v12.0.1 some carried no entry id.
+    """
+    suffix = notice_id("", entry_id)
+    return {issue_id.removesuffix(suffix) for domain, issue_id in ir.async_get(hass).issues if domain == DOMAIN}
+
+
 def release(hass: Any, entry_id: str) -> None:
     """At an entry's release, its notices stay up, for :func:`clear_unraised` of the next load to judge.
 
@@ -237,14 +271,15 @@ def adopt(hass: Any, entry_ids: Iterable[str]) -> None:
     """Give a notice an earlier version left without an entry to each of ``entry_ids``.
 
     Nothing raises some of them again (a tank that never got hot), and which
-    of two entries raised it was not kept, so neither loses it.
+    of two entries raised it was not kept, so neither loses it. One that is a
+    line in the log now only leaves Repairs.
     """
     ids = tuple(entry_ids)
     for (domain, issue_id), old in tuple(ir.async_get(hass).issues.items()):
         lost = issue_id.startswith(_UNSCOPED_PREFIX) and not issue_id.endswith(tuple(notice_id("", i) for i in ids))
         if domain != DOMAIN or not (lost or issue_id in _UNSCOPED):
             continue
-        for entry_id in ids:
+        for entry_id in () if messages.row_of(issue_id).urgency == "log" else ids:
             create_issue(
                 hass, DOMAIN, issue_id, entry_id, is_fixable=False, is_persistent=True, severity=old.severity,
                 translation_key=old.translation_key, translation_placeholders=old.translation_placeholders)

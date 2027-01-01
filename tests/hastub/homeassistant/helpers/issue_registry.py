@@ -14,6 +14,9 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 
+EVENT_REPAIRS_ISSUE_REGISTRY_UPDATED = "repairs_issue_registry_updated"
+
+
 class IssueSeverity:
     WARNING = "warning"
     ERROR = "error"
@@ -29,9 +32,11 @@ class IssueRegistry:
 
 
 def _entry(domain, issue_id, kwargs) -> SimpleNamespace:
-    """Upstream's ``IssueEntry`` of one create: ``is_persistent`` False and ``data`` None where not given."""
+    """Upstream's ``IssueEntry`` of one create: ``is_persistent`` False and ``data`` None where not given;
+    up (``active``), and ignored by nobody."""
     return SimpleNamespace(**{"domain": domain, "issue_id": issue_id, "is_persistent": False, "data": None,
-                              "translation_placeholders": None, **kwargs})
+                              "translation_placeholders": None, "translation_key": None, "active": True,
+                              "dismissed_version": None, **kwargs})
 
 
 def async_get(hass) -> IssueRegistry:

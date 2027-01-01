@@ -32,7 +32,7 @@ sys.path.insert(0, "custom_components")
 
 import heatpump_optimizer.legionella as legionella_mod
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
-from harness import ENTRY_IDS, notice_key, with_learners, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
+from harness import ENTRY_IDS, log_rows, notice_key, with_learners, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
 from heatpump_optimizer.dhw_learning import DhwProfileLearner
 from heatpump_optimizer.optimizer import _Horizon
 from heatpump_optimizer.thermal_model import ThermalState
@@ -2275,8 +2275,8 @@ def _crp_fallbacks(broken, cycles=10, user=False):
             mock.patch.object(co, "optimize_in_process",
                               lambda *a: solves.append(1) or "inproc-plan"):
         carried, ended = asyncio.run(run())
-    # The notice's cause latches under the solving entry, and only when it fell back.
-    latched = "crp" in co._WORKER_FALLBACK_CAUSES
+    # The line in the log is held under the solving entry, and only when it fell back.
+    latched = log_rows(hass, "solve_worker_fallback") == ["solve_worker_fallback:crp"]
     co._clear_worker_fallback(hass, "crp")
     return len(solves), carried, ended if latched is broken and bool(gate.worker_fallbacks) is broken else (
         f"latched={latched} streak={gate.worker_fallbacks}")

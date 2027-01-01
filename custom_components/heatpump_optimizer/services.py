@@ -35,6 +35,7 @@ from . import boost
 from . import comfort_band
 from . import debugger
 from . import mixing_valve
+from . import notifier
 from . import quiet_windows, room_source
 from . import settings_index
 from . import setup_slots
@@ -82,6 +83,7 @@ from .const import (
     SERVICE_SET_AWAY,
     SERVICE_SET_BOOST,
     SERVICE_SET_MODE,
+    SERVICE_GET_MESSAGES,
     SERVICE_SET_THERMAL_PARAMS,
     SERVICE_SIMULATE_PLAN,
     SERVICE_SUGGEST_SETTINGS,
@@ -366,6 +368,14 @@ SERVICE_SCHEMA_SUGGEST_SETTINGS = vol.Schema(
         vol.Optional("answer"): cv.string,
         vol.Optional("ai_task_entity"): cv.entity_id,
         vol.Optional("stage", default=False): cv.boolean,
+    }
+)
+
+SERVICE_SCHEMA_GET_MESSAGES = vol.Schema(
+    {
+        vol.Required("since"): cv.datetime,
+        vol.Optional("groups"): [cv.string],
+        vol.Optional("entry_id"): cv.string,
     }
 )
 
@@ -1520,6 +1530,14 @@ async def handle_export_tuning_brief(hass: HomeAssistant, call: ServiceCall) -> 
     return {"entry_id": entry.entry_id, "brief": brief, "prompt": prompt}
 
 
+async def handle_get_messages(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
+    """What quiet hours held back and still stands: ``notifier.Notifier.waiting`` of each entry, the chosen groups."""
+    since, groups = dt_util.as_utc(call.data["since"]), call.data.get("groups")
+    return {"messages": [
+        message for _entry_id, coordinator in _loaded_coordinators(hass, call.data.get("entry_id"))
+        for message in notifier.waiting(coordinator, since) if groups is None or message["group"] in groups]}
+
+
 async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Validate and optionally stage an assistant reply without writing options."""
     data = dict(call.data)
@@ -1730,4 +1748,8 @@ def async_register_services(hass: HomeAssistant) -> None:
     async_register_admin_service(
         hass, DOMAIN, SERVICE_SUGGEST_SETTINGS, partial(handle_suggest_settings, hass),
         schema=SERVICE_SCHEMA_SUGGEST_SETTINGS, supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_GET_MESSAGES, partial(handle_get_messages, hass),
+        schema=SERVICE_SCHEMA_GET_MESSAGES, supports_response=SupportsResponse.ONLY,
     )
