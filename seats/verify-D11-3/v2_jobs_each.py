@@ -8,7 +8,7 @@ SRC = pathlib.Path.cwd(); B = pathlib.Path(tempfile.mkdtemp(prefix="v2je-")); W 
 ENV = dict(os.environ, PYTHONPATH="tests/hastub", GITHUB_TOKEN="", GH_TOKEN="", OMP_NUM_THREADS="1")
 CHK = {"arch-score": ("arch-score.yml", ["Score the change, and refuse an unexplained rise"]), "hassfest": ("hassfest.yml", ["Run Hassfest"]), "browser": ("tests.yml", ["Run the layout lane"]),
  "briefs": ("tests.yml", ["Lint every wave roster's citations"]), "typing": ("tests.yml", ["Run the ruler and ratchet its three numbers"]), "validate-hacs": ("validate.yml", ["HACS validation"]), "null": (None, [])}
-DET = [["python3", "-I", "tools/ci/prelude.py", "--self-test"], ["python3", "-I", "tools/ci/sweep.py", "--self-test"], ["python3", "tests/arch_score.py"], ["node", "tools/policy/policy_lint.mjs"]]
+DET = [["python3", "-I", "tools/ci/prelude.py", "--self-test"], ["python3", "-I", "tools/ci/sweep.py", "--self-test"], ["node", "tools/policy/policy_lint.mjs"]]
 DET += [d.split() for d in sys.argv[1:]]
 def cut(t, job):
     wf, names = CHK[job]
