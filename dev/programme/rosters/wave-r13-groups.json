@@ -1307,9 +1307,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": null,
-    "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
+    "commit": "a833923514053c3890435fe64e87ba8b8599e1ce",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/__init__.py', 'custom_components/heatpump_optimizer/defrost.py', 'custom_components/heatpump_optimizer/dhw_learning.py', 'custom_components/heatpump_optimizer/device_prefill.py'] -> ['custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/__init__.py', 'custom_components/heatpump_optimizer/defrost.py', 'custom_components/heatpump_optimizer/dhw_learning.py', 'custom_components/heatpump_optimizer/device_prefill.py', 'custom_components/heatpump_optimizer/mixing_valve.py', 'custom_components/heatpump_optimizer/off_restore.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/pump_signals.py', 'custom_components/heatpump_optimizer/room_record.py', 'custom_components/heatpump_optimizer/scenario_offer.py', 'custom_components/heatpump_optimizer/services.py', 'custom_components/heatpump_optimizer/setup_slots.py', 'custom_components/heatpump_optimizer/store.py', 'custom_components/heatpump_optimizer/sysid.py', 'custom_components/heatpump_optimizer/topology.py', 'custom_components/heatpump_optimizer/valve_store.py', 'custom_components/heatpump_optimizer/narrative.py', 'custom_components/heatpump_optimizer/room_history.py']; hot_files ['www/heatpump-optimizer-card.js', 'optimizer.py', 'thermal_model.py', 'coordinator.py', 'config_flow.py', 'const.py', '__init__.py', 'defrost.py', 'dhw_learning.py'] -> ['optimizer.py', 'thermal_model.py', 'coordinator.py', 'config_flow.py', 'const.py', '__init__.py', 'defrost.py', 'dhw_learning.py'] | set-size M -> L | set-files files ['custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/__init__.py', 'custom_components/heatpump_optimizer/defrost.py', 'custom_components/heatpump_optimizer/dhw_learning.py', 'custom_components/heatpump_optimizer/device_prefill.py', 'custom_components/heatpump_optimizer/mixing_valve.py', 'custom_components/heatpump_optimizer/off_restore.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/pump_signals.py', 'custom_components/heatpump_optimizer/room_record.py', 'custom_components/heatpump_optimizer/scenario_offer.py', 'custom_components/heatpump_optimizer/services.py', 'custom_components/heatpump_optimizer/setup_slots.py', 'custom_components/heatpump_optimizer/store.py', 'custom_components/heatpump_optimizer/sysid.py', 'custom_components/heatpump_optimizer/topology.py', 'custom_components/heatpump_optimizer/valve_store.py', 'custom_components/heatpump_optimizer/narrative.py', 'custom_components/heatpump_optimizer/room_history.py'] -> ['custom_components/heatpump_optimizer/']; hot_files ['optimizer.py', 'thermal_model.py', 'coordinator.py', 'config_flow.py', 'const.py', '__init__.py', 'defrost.py', 'dhw_learning.py'] -> [] | set-field class text -> production"
@@ -1702,7 +1702,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": null,
     "commit": "69f6d29224d9de05061521f98c405ae51a80af13",
     "last_step": null,
@@ -5861,9 +5861,9 @@
    "brief": "Three faults reported from a live installation on v12.0.0, each with its own pull request and released at once as a hotfix: the flow set-point that climbs with the supply temperature in low-power runs, hot water booked in a quarter that is over when the plan is published, and the card naming a raised lower limit without its source. D15-s2-78 and D15-s2-79 are cured by #5081 and #5075: run their harness and close.",
    "carry": [],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff-wip/r13-hotfix-setpoint-climb",
-    "commit": null,
+    "commit": "4989674191b5ee3234660bd0163b33c0d2ca9c96",
     "last_step": "three fixers dispatched, 1 January 2027",
     "next_step": "fix reviews, then a hotfix stamp",
     "note": "",
