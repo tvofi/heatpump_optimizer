@@ -39,3 +39,4 @@
 1798770818 HB load 1.20
 1798771122 HB load 2.10
 1798771197 HB REPLY D6-s10: 5 findings. IMPORTANT (finding 04): the box export differs from 9b111749ab in 5 production files (comfort_band, defrost, dhw_draws, silent_mode, tank_memory), each with a ._ file beside it. 129 of 4217 M2 units stay undecided, obstacle named per unit: 105 no code decides, 15 wording, 9 half drivable. finish refuses on that count.
+1798771218 DONE returned
