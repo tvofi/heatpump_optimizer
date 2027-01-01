@@ -1779,8 +1779,8 @@ def hysteresis_checks() -> None:
           and ledger([(0, 45.3, True, 1.4), (12, 45.3, True, 1.4), (35, 45.3, False, 0.0)])[-1]["verdict"]
           == "incomplete")
 
-    # The plan's own tank decides whether a flat one says anything: 45 degC held level by a charge as large as the draw,
-    # or a charge whose heat reaches the sensor a step late, is no pump that made no hot water.
+    # The plan's own tank decides whether a flat one says anything. A charge as large as the draw holds it level, and the
+    # heat of another may reach the sensor a step late: in both the pump did make hot water.
     def planned_ledger(tanks, curve, until=45, held=None):
         """Three steps from 21:30, hot water planned in the first two, a pass a minute reading ``tanks(minute)``."""
         held = held or arb.ArbiterState()

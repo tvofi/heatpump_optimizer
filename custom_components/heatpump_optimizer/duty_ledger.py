@@ -7,8 +7,8 @@ water. Each step closes on one of :data:`VERDICTS`:
 * ``delivered``, ``space-instead``, ``dhw-instead`` or ``idle-instead``;
 * ``no-rise``: a measured run on a hot-water step, read as hot water or of
   unread kind, whose tank was read at both ends and rose less than
-  :data:`TANK_RISE_C`, where the plan's own tank rises that much in the step
-  and the real one is still flat one step later (:func:`_judged`);
+  :data:`TANK_RISE_C`. The plan's own tank has to rise that much in the step,
+  and the real one to be flat still one step later (:func:`_judged`);
 * ``not-startable``: a hot-water step left idle on a tank at or above the
   pump's own start temperature, the step's target less ``dhw_hysteresis_entity``;
 * ``incomplete``: the passes did not cover the step (:data:`CLOSE_GRACE`);

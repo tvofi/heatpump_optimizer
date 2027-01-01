@@ -2284,10 +2284,9 @@ def dhw_charge_kw(
     model: ThermalModel, temp: Any, dhw_power_kw: float, outdoor_temp: float,
     humidity: float | None = None, level_kw: Any = None, dt_hours: float = 0.25,
 ) -> Any:
-    """The heat a DHW draw of ``dhw_power_kw`` puts into a store at ``temp`` in one step,
-    at the DHW COP at the pump's outlet, bounded by the taper (:func:`dhw_heat_kw`) and
-    the outlet limit (:func:`outlet_bounded_kw`): the one charge term, which every walk
-    of the tank and the objective read. ``level_kw`` is :func:`delivered_heat_kw`'s."""
+    """The heat a DHW draw of ``dhw_power_kw`` puts into a store at ``temp`` in one step, at the DHW COP at the pump's
+    outlet. The taper (:func:`dhw_heat_kw`) and the outlet limit (:func:`outlet_bounded_kw`) bound it. This is the one
+    charge term: every walk of the tank and the objective read it. ``level_kw`` is :func:`delivered_heat_kw`'s."""
     p = model.params
     heat = dhw_heat_kw(p, model.marginal_cop(outdoor_temp, "dhw", temp, humidity), temp, dhw_power_kw, level_kw)
     return outlet_bounded_kw(p, p.dhw_store, heat if isinstance(temp, np.ndarray) else float(heat), temp, dt_hours)
