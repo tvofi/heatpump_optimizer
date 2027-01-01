@@ -1,4 +1,4 @@
-INCOMPLETE: 11 of 12 cells in
+Cells done: 12 of 12
 
 Rows as perturb.py printed them are in rows.jsonl. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, harness at a469efffa30f60efe9fc37e73c67123ad31da528, 4 cores; four plain clones, one cell per clone.
 
@@ -9,6 +9,7 @@ Rows as perturb.py printed them are in rows.jsonl. Baseline 9b111749abb52c7e075c
 | tools/pr/prepr.sh:1462:104 | red | 641.1 | 3.11 5.11 3.46 | 3.72 4.60 4.08 |
 | tools/pr/prepr.sh:1750:110 | red | 338.1 | 4.42 4.41 4.43 | 2.67 3.39 4.02 |
 | tools/pr/prepr.sh:1888:25 | red | 125.8 | 1.74 1.94 2.21 | 2.17 2.03 2.20 |
+| tools/pr/prepr.sh:2100:67 | red | 3232.7 | 2.37 2.35 2.73 | 0.95 1.03 1.15 |
 | tools/pr/prepr.sh:2320:4 | red | 3338.8 | 3.72 4.60 4.08 | 3.30 3.32 3.59 |
 | tools/pr/prepr.sh:294:117 | green | 3162.5 | 2.01 1.57 0.79 | 0.88 0.99 0.99 |
 | tools/pr/prepr.sh:371:4 | green | 3413.8 | 0.81 0.97 0.99 | 4.00 4.30 4.39 |
