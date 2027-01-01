@@ -1,3 +1,4 @@
 1798782149 INIT r12-review-r13-hotfix-floor-reason-f90a357d
 1798782152 HB alive
 1798782404 CKPT F1 proved both ways, merge read, gate running snapshot 7fc3b7b0ecb6
+1798782417 HB waits for done-short
