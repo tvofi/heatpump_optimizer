@@ -26,13 +26,20 @@ CONTRADICTED wood.light_reason_is_a_cheap_night [wood_fuel.py night_advice light
 CONTRADICTED wood.skip_reason_is_an_expensive_day [wood_fuel.py night_advice skip] reason='expensive next day and a full tank' action=skip today=3.0 tomorrow=0.2; control today=0.2 tomorrow=3.0: action=none reason=''
 CONTRADICTED known.unreadable_day_counts_warn [store_schema.py an unreadable bin restarts the pair with a warning (D6-s11-12)] stored=['bad', 2] loaded=[0, 0] warnings=0
 holds        check.curve_creeps_over_six_tenths [options.step.learning_features.sections.model.data_description.curve_learning_enabled s2] largest fall in 7 days=0.600 K
-RESULT nb_contradicted=23 sentences
+No electricity price data available; skipping optimization until prices can be fetched
+no forecast. Plans continue on the last forecast, marked stale.
+Optimization failed: solver
+CONTRADICTED nb.lost_connection_reaches_the_failure_notice [issues.solve_failures.description s3] (failures counted, notice raised, outcome) after 4 runs={'prices lost': (0, False, 'no_prices'), 'weather lost': (0, False, None), 'solver raises': (4, True, 'solve_failed')}
+CONTRADICTED nb.surplus_heating_beats_export [options.step.solar_pv.description s1] kWh of surplus heated with: compensation 0=21.78, equal to import=7.29, 3=0.00
+CONTRADICTED nb.element_use_means_late_heating [options.step.learning_features.sections.plant.data_description.immersion_feedback_enabled s1 (and its assistant copy)] (element runs booked, margin K) by days between cycles={7: (3, 0.0), 3: (5, 2.0)}
+holds        check.ceiling_above_return_plus_lift [options.step.entities.sections.indoor.data_description.flow_heat_c s3] ceiling 40: [38.0, 39.0, 40.0]; ceiling 37: [37.0, 37.0, 37.0] (no room to follow the power)
+RESULT nb_contradicted=26 sentences
 RESULT store_contradicted=1 sentences
 RESULT solve_contradicted=1 sentences
 RESULT sensor_contradicted=1 sentences
 RESULT wood_contradicted=2 sentences
 RESULT known_contradicted=1 sentences
 RESULT check_contradicted=0 sentences
-RESULT thread_factor=0.973
-RESULT load1=0.4716796875
+RESULT thread_factor=0.981
+RESULT load1=0.16259765625
 RESULT swapins=0

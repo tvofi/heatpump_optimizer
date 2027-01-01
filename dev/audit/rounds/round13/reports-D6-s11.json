@@ -5,7 +5,7 @@
     "D6-s11": {
       "dimension": "D6",
       "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
-      "exposure": "Read no docs, no GitHub and no earlier round. The task text listed the known-open findings. Helper agents proposed the deciding line of each claim; every refutation was driven here. General facts were looked up by web search; tags v5.1.6 and v5.1.7 were read for one sentence about them.",
+      "exposure": "Two sessions; the second took the 43 units the first left open. Read no docs, opened no GitHub page and read no earlier round. The task text listed the known-open findings. Helper agents proposed the deciding line of each claim; every refutation was driven here. General facts were looked up by web search, whose results also listed pull requests of this repository (titles and a search engine's extract, not opened or used); tags v5.1.6 and v5.1.7 were read for one sentence about them.",
       "coverage": [
         {
           "step": "D6.M1",
@@ -843,57 +843,28 @@
               "state": "not_reached"
             }
           ],
-          "evidence": "LEDGER.tsv rows every unit: 3768 true, 42 false, 43 unverifiable, 329 no-claim. Handed-over items in other seats' files are left to those seats."
+          "evidence": "LEDGER.tsv rows every unit: 3793 true, 46 false, 14 unverifiable, 329 no-claim. Handed-over items in other seats' files are left to those seats."
         },
         {
           "step": "D6.M2",
           "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s11 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
           "universe": 4182,
-          "examined": 4139,
+          "examined": 4168,
           "not_reached": [
             "custom_components/heatpump_optimizer/translations/nb.json#a6be9167a0",
-            "custom_components/heatpump_optimizer/translations/nb.json#521bff42d1",
-            "custom_components/heatpump_optimizer/translations/nb.json#2d08c3ffe4",
-            "custom_components/heatpump_optimizer/translations/nb.json#7e8dffb984",
-            "custom_components/heatpump_optimizer/translations/nb.json#0c1c4f99c4",
-            "custom_components/heatpump_optimizer/translations/nb.json#2d08c3ffe4.1",
-            "custom_components/heatpump_optimizer/translations/nb.json#7e8dffb984.1",
-            "custom_components/heatpump_optimizer/translations/nb.json#0c1c4f99c4.1",
             "custom_components/heatpump_optimizer/translations/nb.json#8c0f2da680",
-            "custom_components/heatpump_optimizer/translations/nb.json#2d08c3ffe4.2",
-            "custom_components/heatpump_optimizer/translations/nb.json#2b88235e0f",
             "custom_components/heatpump_optimizer/translations/nb.json#180637950c",
             "custom_components/heatpump_optimizer/translations/nb.json#4fedb440d1",
-            "custom_components/heatpump_optimizer/translations/nb.json#179deac3ac",
             "custom_components/heatpump_optimizer/translations/nb.json#bcb0b628ad",
-            "custom_components/heatpump_optimizer/translations/nb.json#73cca4caa9",
-            "custom_components/heatpump_optimizer/translations/nb.json#521bff42d1.1",
             "custom_components/heatpump_optimizer/translations/nb.json#7a088fda1e",
             "custom_components/heatpump_optimizer/translations/nb.json#777adc5251",
-            "custom_components/heatpump_optimizer/translations/nb.json#573b22b304",
-            "custom_components/heatpump_optimizer/translations/nb.json#ec9c3eefd6",
             "custom_components/heatpump_optimizer/translations/nb.json#f196d554fb",
             "custom_components/heatpump_optimizer/translations/nb.json#0c1c339918",
-            "custom_components/heatpump_optimizer/translations/nb.json#a111f3591d",
             "custom_components/heatpump_optimizer/translations/nb.json#92f411bc73",
-            "custom_components/heatpump_optimizer/translations/nb.json#7e8dffb984.2",
-            "custom_components/heatpump_optimizer/translations/nb.json#84e827b9e0",
-            "custom_components/heatpump_optimizer/translations/nb.json#0c1c4f99c4.2",
-            "custom_components/heatpump_optimizer/translations/nb.json#68a47f18a6",
-            "custom_components/heatpump_optimizer/translations/nb.json#601050f97d",
             "custom_components/heatpump_optimizer/translations/nb.json#b2f4048ba1",
-            "custom_components/heatpump_optimizer/translations/nb.json#32adb30782",
             "custom_components/heatpump_optimizer/translations/nb.json#8c0f2da680.1",
-            "custom_components/heatpump_optimizer/translations/nb.json#73cca4caa9.1",
-            "custom_components/heatpump_optimizer/translations/nb.json#521bff42d1.2",
-            "custom_components/heatpump_optimizer/translations/nb.json#32adb30782.1",
-            "custom_components/heatpump_optimizer/translations/nb.json#601050f97d.1",
             "custom_components/heatpump_optimizer/translations/nb.json#b2f4048ba1.1",
-            "custom_components/heatpump_optimizer/translations/nb.json#7c92c009df",
-            "custom_components/heatpump_optimizer/translations/nb.json#41f01d84d9",
-            "custom_components/heatpump_optimizer/translations/nb.json#24950421a3",
-            "custom_components/heatpump_optimizer/translations/nb.json#59835a215a",
-            "custom_components/heatpump_optimizer/translations/nb.json#7c92c009df.1"
+            "custom_components/heatpump_optimizer/translations/nb.json#41f01d84d9"
           ],
           "redispatched": [
             {
@@ -2214,7 +2185,7 @@
             },
             {
               "item": "C530",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C531",
@@ -2254,7 +2225,7 @@
             },
             {
               "item": "C540",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C541",
@@ -2266,7 +2237,7 @@
             },
             {
               "item": "C543",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C544",
@@ -2290,7 +2261,7 @@
             },
             {
               "item": "C549",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C550",
@@ -2330,7 +2301,7 @@
             },
             {
               "item": "C559",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C560",
@@ -2358,11 +2329,11 @@
             },
             {
               "item": "C566",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C567",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C568",
@@ -2398,7 +2369,7 @@
             },
             {
               "item": "C576",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C577",
@@ -2418,7 +2389,7 @@
             },
             {
               "item": "C581",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C582",
@@ -2426,7 +2397,7 @@
             },
             {
               "item": "C583",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C584",
@@ -2438,7 +2409,7 @@
             },
             {
               "item": "C586",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C587",
@@ -2454,7 +2425,7 @@
             },
             {
               "item": "C590",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C591",
@@ -2470,7 +2441,7 @@
             },
             {
               "item": "C594",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C595",
@@ -2490,11 +2461,11 @@
             },
             {
               "item": "C599",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C600",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C601",
@@ -2522,7 +2493,7 @@
             },
             {
               "item": "C607",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C608",
@@ -3733,47 +3704,23 @@
         },
         {
           "step": "D6.M2",
-          "what": "3 unit(s) (521bff42d1, 521bff42d1.1, 521bff42d1.2): searched; tables give 0.37 to 0.6 for triple glazing by coating and standard."
+          "what": "2 unit(s) (8c0f2da680, 8c0f2da680.1): the meaning of 7 in register 601: searched three times, no register map that lists it was found, and no unit is here."
         },
         {
           "step": "D6.M2",
-          "what": "3 unit(s) (2d08c3ffe4, 2d08c3ffe4.1, 2d08c3ffe4.2): a real thermometer against a real forecast: neither is here."
+          "what": "3 unit(s) (180637950c, 4fedb440d1, bcb0b628ad): the behaviour of a Luxtronik or similar controller: community sources support the 600 s drop and the hysteresis rule, none the rest of the sentence; no maker document found and no unit is here."
         },
         {
           "step": "D6.M2",
-          "what": "3 unit(s) (7e8dffb984, 7e8dffb984.1, 7e8dffb984.2): what weather integrations publish: searched, the attribute lists were not in the results."
+          "what": "1 unit(s) (7a088fda1e): a count of Swedish grid companies: searched three times; about 30 billed households for peaks in spring 2026 and 6 to 13 of 28 to 30 checked still do, whether that is 'many' is not decided, and the price lists cannot be fetched (network policy)."
         },
         {
           "step": "D6.M2",
-          "what": "6 unit(s) (0c1c4f99c4, 0c1c4f99c4.1, 8c0f2da680, 0c1c4f99c4.2, 8c0f2da680.1, 41f01d84d9): the behaviour of a real pump, its cloud or its registers: no unit is here."
+          "what": "3 unit(s) (777adc5251, f196d554fb, 0c1c339918): how most Swedish tariffs average, and on which days: searched three times; the sources say three to five hours and disagree by company, none counts them, and the price lists cannot be fetched (network policy)."
         },
         {
           "step": "D6.M2",
-          "what": "6 unit(s) (2b88235e0f, 180637950c, 4fedb440d1, 179deac3ac, bcb0b628ad, 84e827b9e0): the behaviour of a Luxtronik or similar controller: searched, its interface document was not found, and no unit is here."
-        },
-        {
-          "step": "D6.M2",
-          "what": "2 unit(s) (73cca4caa9, 73cca4caa9.1): makers' limits: searched; they name 60, 65 or 70 C by water hardness, so the one figure is neither confirmed nor refuted."
-        },
-        {
-          "step": "D6.M2",
-          "what": "6 unit(s) (7a088fda1e, 777adc5251, 573b22b304, ec9c3eefd6, f196d554fb, 0c1c339918): a count of Swedish grid tariffs: searched; the companies differ, the duty to have one was withdrawn in 2026, and no source counts them."
-        },
-        {
-          "step": "D6.M2",
-          "what": "1 unit(s) (a111f3591d): true only while the user's own export price is under the price of bought power."
-        },
-        {
-          "step": "D6.M2",
-          "what": "1 unit(s) (92f411bc73): a ranking of every saving a heating system can make: no data for it in the tree."
-        },
-        {
-          "step": "D6.M2",
-          "what": "1 unit(s) (68a47f18a6): a share of Swedish houses: searched, no statistic found."
-        },
-        {
-          "step": "D6.M2",
-          "what": "5 unit(s) (601050f97d, 32adb30782, 32adb30782.1, 601050f97d.1, 24950421a3): a statement about pumps, tanks or stoves in general: the code acts on it and holds nothing that tests it."
+          "what": "1 unit(s) (92f411bc73): a ranking of every saving a heating system can make: it turns on whether a week is compared with a week or with a season, which the sentence does not say."
         },
         {
           "step": "D6.M2",
@@ -3781,11 +3728,7 @@
         },
         {
           "step": "D6.M2",
-          "what": "2 unit(s) (7c92c009df, 7c92c009df.1): fee levels in countries outside the tree's table, which holds two Swedish products."
-        },
-        {
-          "step": "D6.M2",
-          "what": "1 unit(s) (59835a215a): how many pumps do this: searched, the makers' manuals found do not say it outright."
+          "what": "1 unit(s) (41f01d84d9): how often a wrong entity is the cause on real pumps: no field record is in the tree and none was found."
         },
         {
           "step": "D6.M2",
@@ -3814,8 +3757,8 @@
             "cpu_or_wall": "count",
             "contention_note": "a count; no timing",
             "tolerance": "0",
-            "load1": 0.4716796875,
-            "thread_factor": 0.973
+            "load1": 0.16259765625,
+            "thread_factor": 0.981
           },
           "instrumented_symbol": "wood_fuel:night_advice",
           "perturbation": {
@@ -3854,8 +3797,8 @@
             "cpu_or_wall": "count",
             "contention_note": "a count; no timing",
             "tolerance": "0",
-            "load1": 0.4716796875,
-            "thread_factor": 0.973
+            "load1": 0.16259765625,
+            "thread_factor": 0.981
           },
           "instrumented_symbol": "sensor:_AccumulatingSensor.extra_state_attributes",
           "perturbation": {
@@ -3891,8 +3834,8 @@
             "cpu_or_wall": "count",
             "contention_note": "a count; no timing",
             "tolerance": "0",
-            "load1": 0.4716796875,
-            "thread_factor": 0.973
+            "load1": 0.16259765625,
+            "thread_factor": 0.981
           },
           "instrumented_symbol": "store:QuarantiningStore.async_load",
           "perturbation": {
@@ -3915,21 +3858,21 @@
           "id": "D6-s11-04",
           "scope": "D6-s11",
           "step": "D6.M2",
-          "title": "nb.json: 23 statements in 32 units that production contradicts when driven",
+          "title": "nb.json: 26 statements in 36 units that production contradicts when driven",
           "severity": "low",
-          "claim": "23 statements of nb.json (32 ledger units with repeats and variants) do not hold: retries, combi store limits, the radiator share's 0 and 1, the wood credit, on/off detection, off and holiday windows, a 'permanent' band violation and others.",
+          "claim": "26 statements of nb.json (36 ledger units with repeats and variants) do not hold: retries, combi store limits, the radiator share's 0 and 1, the wood credit, on/off detection, off and holiday windows, a 'permanent' band violation, the causes named for repeated solve failures, surplus heating against export, what repeated element use means and others.",
           "evidence": {
             "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py",
             "harness_path": "dev/audit/rounds/round13/D6/s11/probes.py",
-            "value": 23,
+            "value": 26,
             "unit": "distinct statements of nb.json contradicted by driven production code",
             "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
             "machine": "cloud container, linux x86_64, 4 cpu",
             "cpu_or_wall": "count",
             "contention_note": "a count; no timing",
             "tolerance": "0",
-            "load1": 0.4716796875,
-            "thread_factor": 0.973
+            "load1": 0.16259765625,
+            "thread_factor": 0.981
           },
           "instrumented_symbol": "disinfection:DisinfectionSwitch.turn_on, emitters:upper_heat_share, pump_arbiter:desired, dhw_charges:place_legionella_step and the others probes.py names",
           "perturbation": {
@@ -3946,7 +3889,11 @@
             "custom_components/heatpump_optimizer/translations/nb.json"
           ],
           "proposed_fix_scope": "Correct the Norwegian sentences, and the same sentences in en.json, strings.json and the other languages, from which all but one (the name of the Duty under way sensor) are translated. Resembles D6-s11-14 (fifty-four further statements of this file), whose list this seat did not see.",
-          "reproduction_steps": []
+          "reproduction_steps": [
+            "solve_failures notice: four runs without prices count 0 failures, four with a lost weather feed 0, four with a raising solver 4 and the notice",
+            "solar_pv: flat import price 1.0; surplus heated with is 21.78 kWh at compensation 0, 7.29 at 1.0 and 0.00 at 3.0",
+            "immersion feedback: element runs only in disinfection cycles every 3 days book 5 runs and a 2 K margin; every 7 days 3 runs and no margin"
+          ]
         }
       ],
       "non_findings": [
@@ -3988,7 +3935,7 @@
         {
           "claim": "The production line each confirmed claim rests on is in the named file",
           "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/ledger.py dev/audit/rounds/round13/D6/s11/evidence/units.txt",
-          "value": "anchor_gone=0, true=3768"
+          "value": "anchor_gone=0, true=3793"
         }
       ],
       "harnesses": [
