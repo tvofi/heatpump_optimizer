@@ -36,7 +36,7 @@ from __future__ import annotations
 import copy
 import logging
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import astuple, dataclass, field, replace
 from functools import partial
 from typing import Any, NamedTuple, cast
@@ -2264,7 +2264,7 @@ def dhw_mixed_litres(p: ThermalParameters, tank_c: float, mixed_c: float) -> flo
     refuses ``mixed_c`` within a kelvin of the inlet.
     """
     store = p.dhw_store
-    return p.dhw_tank_volume * max(0.0, store.tap_temp_for_store(tank_c) - store.inlet_c) / (mixed_c - store.inlet_c)
+    return p.dhw_tank_volume * max(0.0, float(store.tap_temp_for_store(tank_c)) - store.inlet_c) / (mixed_c - store.inlet_c)
 
 
 def outlet_bounded_kw(
@@ -2304,11 +2304,11 @@ def dhw_charges_kw(
     (start_c, draws), dhw = tank, np.asarray(dhw_kw, dtype=float)
     both = model.params.cop_partload_derate and not weather.dhw_alone and space_kw is not None
     beside = np.asarray(space_kw, dtype=float).T if both else None
-    heat, on = np.zeros((dhw.size, *np.shape(beside)[1:])), np.flatnonzero(dhw > 0.0)
+    heat, on = np.zeros((dhw.size, *(() if beside is None else beside.shape[1:]))), np.flatnonzero(dhw > 0.0)
     # Nothing past the last charge's start is read.
     temps = model.simulate_dhw_only(
         start_c, dhw[:on[-1]] if on.size else dhw[:0], weather.outdoor_temps, draws, dt_hours, weather.humidity, beside)
-    for i in on:
+    for i in on.tolist():
         heat[i] = dhw_charge_kw(
             model, temps[i], dhw[i], float(weather.outdoor_temps[i]), step_humidity(weather.humidity, i),
             None if beside is None else dhw[i] + beside[i], dt_hours)
@@ -2884,8 +2884,8 @@ class ThermalModel:
                 if self.params.flow_curve_cop
                 else None
             )
-            return self._cop_law(outdoor_temp, humidity, flow_temp)
-        return self._cop_law(outdoor_temp, humidity, flow_temp, tank=True)
+            return cast(float, self._cop_law(outdoor_temp, humidity, flow_temp))
+        return cast(float, self._cop_law(outdoor_temp, humidity, flow_temp, tank=True))
 
     def curve_flow_temp(self, outdoor_temp: float) -> float | None:
         """#1067: the supply a direct plant runs at, as the plan prices it.
@@ -2964,7 +2964,7 @@ class ThermalModel:
         nameplate law, the map's own ratio under a map. The health watch
         divides by it (#1067)."""
         if self.params.cop_map is None:
-            return self.flow_lift_factor(outdoor_temp, supply)
+            return cast(float, self.flow_lift_factor(outdoor_temp, supply))
         return cop_law.map_lift(self.params, outdoor_temp, supply)
 
     def flow_lift_factor(self, outdoor_temp: float, flow_temp: Any) -> Any:
@@ -3259,7 +3259,7 @@ class ThermalModel:
             dhw_power_thermal,
             q_draw, store.ambient_c, dt_hours,
         )
-        return new_temp
+        return cast(float, new_temp)
 
     def simulate_dhw_only(
         self,
@@ -3278,7 +3278,7 @@ class ThermalModel:
         ``humidity`` is the forecast series the published trajectory uses (#1520).
         """
         schedule = np.asarray(dhw_power_schedule, dtype=float)
-        temps = np.empty((schedule.size + 1, *np.shape(beside_kw)[1:]))
+        temps = np.empty((schedule.size + 1, *(() if beside_kw is None else beside_kw.shape[1:])))
         temps[0] = initial_temp
         return self.extend_dhw_temps(
             temps,

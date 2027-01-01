@@ -170,7 +170,8 @@ def _settled(held: Any, now: datetime, tank: Any) -> dict[str, Any] | None:
     """The oldest closed row, moved to the log once its verdict stands on a pass that reads ``tank``; ``None`` until then."""
     if not held.closing:
         return None
-    closed, until = held.closing[0]
+    closing: Closing = held.closing[0]
+    closed, until = closing
     if until is not None:
         late = utc_elapsed_seconds(now, until)
         read = tank is not None and late <= CLOSE_GRACE.total_seconds()
