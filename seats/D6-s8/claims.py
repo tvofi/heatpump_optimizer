@@ -40,7 +40,7 @@ def code(path):
 
 
 def rows(which):
-    return [r for r in csv.DictReader(open(HERE / "evidence.tsv", encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE) if r["file"] == which]
+    return [r for r in csv.DictReader(open(HERE / "evidence.tsv", encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE) if r["file"] == which and r["verdict"] != "-"]
 
 
 def texts(which):

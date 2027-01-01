@@ -76,3 +76,101 @@ def fault_text():
     got = {t: code_text([t]) for t in ("E5", "OK", "normal", "idle", "no fault", "none", "heating", "running", "active", "defrosting")}
     others = ("E5", "no fault", "none", "heating", "running", "active", "defrosting")
     return all(got[t] is not None for t in others), "; ".join(f"{t} -> {c}" for t, c in got.items())
+
+
+def two_tank_bottom():
+    """The two-tank model with only the wood tank's bottom probe set, and with its top probe."""
+    from heatpump_optimizer.thermal_model import ThermalParameters
+    base = {"wood_furnace_enabled": True, "mixing_valve_mode": "manual", "two_zone_mode": "on", "buffer_tank_volume": 500.0, "wood_tank_volume": 500.0}
+    got = {n: ThermalParameters.from_config({**base, **p}).two_tank_modelled for n, p in
+           {"top": {"wood_tank_top_entity": "sensor.t"}, "bottom only": {"wood_tank_bottom_entity": "sensor.b"}, "neither": {}}.items()}
+    return got == {"top": True, "bottom only": False, "neither": False}, f"two-tank model on: {got}"
+
+
+def legionella_reset():
+    """A hot-water run ending at the 55 degC default set-point, and one at the 60 degC disinfection temperature."""
+    import asyncio
+    from types import SimpleNamespace
+    from heatpump_optimizer.legionella import LegionellaGuard
+    got = {}
+    for peak in (55.0, 60.0):
+        async def nothing(*a, **k): return None
+        g = object.__new__(LegionellaGuard)
+        g.store = SimpleNamespace(async_wait_for_read=nothing); g._config = {}; g.last_cycle = None
+        g._params = lambda: SimpleNamespace(dhw_legionella_temp=60.0)
+        g.hold_minutes, g.hold_last, g._seen, g.attempt, g.attempt_peak = 0.0, None, None, None, None
+        g.clear_unreachable_issue = g.clear_unverified_issue = g.check_overdue = lambda: None
+        g.async_save = nothing
+        asyncio.run(g.async_track(peak))
+        got[peak] = g.last_cycle is not None
+    return all(got.values()), f"timer reset by a run to: {got}"
+
+
+def room_fallback():
+    """The room temperature in use with no indoor sensor but room thermometers listed."""
+    from heatpump_optimizer import rooms
+    from heatpump_optimizer.coordinator import house_level
+    from heatpump_optimizer.inputs import InputReading
+    missing = InputReading("indoor_temp_entity", None, problem="missing")
+    used = house_level(missing, [rooms.RoomReading("sensor.a", 18.0), rooms.RoomReading("sensor.b", 19.0)], None, False, T0, 21.0)
+    return used == 21.0, f"model value held 21.0; rooms read 18.0 and 19.0; temperature used {used}"
+
+
+def prefill_all_set():
+    """What the setup page finds to suggest from a readable device whose only mapped value the entry already holds."""
+    from heatpump_optimizer import config_flow as cf
+    key = "outdoor_temp_entity"
+    snap = {key: ("sensor.hp_t4", "3.5", 1.0)}
+    return bool(cf._suggestions(snap, {key: "sensor.mine"})), f"suggestions with the slot empty: {cf._suggestions(snap, {})}; already set: {cf._suggestions(snap, {key: 'sensor.mine'})}"
+
+
+def combi_mix():
+    """The heat-pump side of the wood mix on a combi tank with a hot-water probe and no buffer probe."""
+    from heatpump_optimizer.external_heat import ExternalHeatObservation
+    from heatpump_optimizer.inputs import InputReading
+    from heatpump_optimizer.tank_memory import tank_levels
+    dhw, none = InputReading("dhw_temp_entity", "sensor.dhw", 50.0), InputReading("buffer_tank_temp_entity", None, problem="not_configured")
+    got = {n: tank_levels(True, dhw, none, None, T0, read_lower=low)[1] for n, low in {"layered": True, "uniform or tank-in-tank": False}.items()}
+    assert "hp_tank_temp" in ExternalHeatObservation.__dataclass_fields__
+    return all(v is not None for v in got.values()), f"pump-side temperature with the hot-water probe at 50.0: {got}"
+
+
+def trace_text():
+    """Text a minute row stores beyond on/off and selector modes: the arbiter's own pass record."""
+    import dataclasses
+    from heatpump_optimizer import debugger, draw_range
+    vals = {f.name: 1.0 for f in dataclasses.fields(draw_range.PassRecord)}
+    rec = draw_range.PassRecord(**{**vals, **{k: v for k, v in {"duty": "space", "origin": "plan"}.items() if k in vals}})
+    text = {k: v for k, v in debugger.arbiter_cells(rec).items() if not v.replace(".", "").replace("-", "").isdigit()}
+    return not text, f"text cells in a minute row from the pump arbiter: {text}"
+
+
+def wood_in_schedule_figure():
+    """A comfort change's monthly figure with and without a wood slot's spend sent with it."""
+    from heatpump_optimizer.price_tiles import schedule_figure
+    got = {wood: schedule_figure(40.0, 36.0, 1.5, wood, 24.0, 1.2)["monthly_steady_cost_delta"] for wood in (0.0, 10.0)}
+    return got[0.0] == got[10.0], f"monthly figure by wood spend sent along: {got}"
+
+
+
+def savings_between_runs():
+    """The predicted-savings payload right after a solve and 20 min on, with no run in between."""
+    import asyncio, golden
+    from harness import FakeEntry, FakeHass
+    from homeassistant.util import dt as dt_util
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
+    zone, dt_util.DEFAULT_TIME_ZONE = dt_util.DEFAULT_TIME_ZONE, golden.SCENARIO_ZONE
+    start = golden.START
+    try:
+        dt_util.freeze(start)
+        c = HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data=dict(golden.coordinator_scenarios()["coord_minimal"])))
+        c._prices = [{"total": 0.6 + 0.05 * (h % 12), "starts_at": (start + timedelta(hours=h)).isoformat(), "level": "NORMAL"} for h in range(48)]
+        c._weather_forecast = [{"datetime": (start + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0, "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
+        c._solar_radiation_forecast = [0.0] * 48
+        why = asyncio.run(c.async_run_optimization())
+        got = [c._build_data_dict().get("predicted_savings")]
+        dt_util.freeze(start + timedelta(minutes=20))
+        got.append(c._build_data_dict().get("predicted_savings"))
+    finally:
+        dt_util.freeze(None); dt_util.DEFAULT_TIME_ZONE = zone
+    return got[0] is not None and got[1] is None, f"solve refused: {why}; predicted savings after the run {got[0]}, 20 min later {got[1]}"

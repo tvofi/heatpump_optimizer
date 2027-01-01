@@ -58,4 +58,41 @@ probe("lane_aria", L("slots.lane_aria").includes("Press Enter to add a slot"), `
   const wide = svg({}), zero = svg({ dhw_temp_lo: 50, dhw_temp_hi: 50 }), none = svg({ dhw_temp_lo: null, dhw_temp_hi: null });
   probe("zero_band", zero === none && wide > none, `tank paths drawn: band 1 K ${wide}, zero-width ${zero}, no band ${none}`);
 }
+// Legend: every series without data, drawn with no data at all.
+{
+  const lg = g("Object.create(Legend.prototype)"); lg.hidden = {}; lg.host = { plan: { lowerFloorModelled: () => false, seriesUnit: () => "" } };
+  const html = g("__v.html([], '')", lg), all = g("SERIES_DEFS.map((d) => d.key)");
+  const shown = all.filter((k) => html.includes(`data-key="${k}"`));
+  probe("nodata_chips", shown.length === all.length, `series without data: ${all.length}; greyed chips drawn: ${shown.length}; no chip: ${all.filter((k) => !shown.includes(k)).join(",")}`);
+}
+// Which services the slot section's buttons reach, other than Simulate, Save and Apply.
+{
+  const calls = [], hass = { states: {}, config: { state: "RUNNING" }, callService: (d, s) => { calls.push(s); return Promise.resolve({}); }, callWS: (m) => { calls.push(m.service || m.type); return Promise.resolve({}); } };
+  const states = plan({ space: { manual_override: { active: true, expires_at: iso(Date.now() + 36e5) } } });
+  const c = buildCard(Card, states, {}, hass);
+  const ed = Object.values(c).find((x) => x && typeof x.clear === "function" && typeof x.deltaHtml === "function");
+  calls.length = 0; ed.clear();
+  probe("auto_button", !calls.includes("clear_manual_plan"), `"${L("whatif.back_to_auto")}" calls: ${calls.join(",") || "nothing"}`);
+}
+// The process card with a live plan sensor that publishes no description of the system yet.
+{
+  const P = rig.ctx.customElements.get("heatpump-optimizer-process-card"); const c = new P(); c.setConfig({ type: "custom:heatpump-optimizer-process-card" });
+  const st = plan(); c.hass = { states: st, config: { state: "RUNNING" } }; if (c.connectedCallback) c.connectedCallback();
+  const live = c._bodyHtml(); c.hass = { states: {}, config: { state: "RUNNING" } }; const gone = c._bodyHtml();
+  probe("process_waiting", live.includes("sensor.") && gone.includes("sensor."), `sensor named when the sensor is missing: ${gone.includes("sensor.")}; when it reads but has no description: ${live.includes("sensor.")} (${live.replace(/<[^>]*>/g, " ").trim()})`);
+}
+// What a Home Assistant user who is not an administrator gets from the setup rows and the Health page's buttons.
+{
+  const run = (is_admin) => {
+    const slots = [{ key: "indoor_temp_entity", entity: null, box: "house" }];
+    const c = buildCard(Card, plan({ space: { setup_topology: { slots } } }), {}, { config: { state: "RUNNING" }, user: { is_admin } });
+    const ed = Object.values(c).find((x) => x && typeof x.openPicker === "function");
+    rig.ctx.__admin = g("isAdmin(__v)", c.hass || c._hass); const health = g("healthChecklistHtml(__v, __admin)", c.plan);
+    return { picker: ed.openPicker("indoor_temp_entity") !== false, debug: g("healthDebugHtml(__v)", { hass: c.hass || c._hass, _debugAt: Date.now() }).length > 0, assign: health.includes('data-act="assign"') };
+  };
+  const a = run(true), u = run(false), say = (k) => `administrator ${a[k]}, other user ${u[k]}`;
+  probe("row_picker", a.picker && u.picker, `a setup row opens the entity picker: ${say("picker")}`);
+  probe("debug_row", a.debug && u.debug, `the Debug collection row is drawn: ${say("debug")}`);
+  probe("assign_button", a.assign && u.assign, `the checklist's Assign button is drawn: ${say("assign")}`);
+}
 process.exit(0);
