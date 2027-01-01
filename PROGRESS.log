@@ -1,3 +1,4 @@
 1798797096 INIT r12-help-r13-d11s3-8
 1798797105 HB alive
 1798797312 CKPT first cell 313:2 started snapshot 4fb4153107b4
+1798797317 HB waits for 313_2.done
