@@ -11,3 +11,4 @@
 1798846901 CKPT layout red repaired, checks rerun at the new head snapshot 7c6245f5697b
 1798847176 HB alive
 1798847251 CKPT final text pushed, gate reruns snapshot 57abd4bc7624
+1798847255 HB waits for done-light
