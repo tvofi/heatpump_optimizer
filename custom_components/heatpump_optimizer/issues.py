@@ -15,7 +15,7 @@ from weakref import WeakKeyDictionary
 
 from homeassistant.helpers import issue_registry as ir
 
-from . import plan_breach
+from . import messages, plan_breach
 from .const import (
     COMBI_STORE_UNASKED,
     DOMAIN,
@@ -100,9 +100,14 @@ def set_issue(
     if not raise_it:
         clear_issue(hass, issue_id, entry_id)
         return
+    row = messages.row_of(translation_key or issue_id)
+    if row.urgency == "log":
+        clear_issue(hass, issue_id, entry_id)
+        _LOGGER.info("%s %s", issue_id, placeholders or "")
+        return
     kwargs: dict[str, Any] = {
         "is_fixable": fixable,
-        "severity": ir.IssueSeverity.WARNING,
+        "severity": ir.IssueSeverity.ERROR if row.urgency == "act_now" else ir.IssueSeverity.WARNING,
         "translation_key": translation_key or issue_id,
         "translation_placeholders": placeholders or {},
     }
@@ -212,6 +217,24 @@ async def async_warn_unplanned(hass: Any, gate: SolveGate, title: str, minutes: 
                     "is still running" if gate.solving else "has not finished")
     set_issue(hass, ISSUE_UNPLANNED, True, entry_id=gate.entry_id, placeholders={"name": title, "minutes": f"{minutes:g}"})
     gate.unplanned = lambda: clear_issue(hass, ISSUE_UNPLANNED, gate.entry_id)
+
+
+def standing(hass: Any, entry_id: str) -> dict[str, tuple[str, dict[str, str]]]:
+    """``entry_id``'s notices up now and not ignored: issue id -> its text's key and placeholders. Read from the registry."""
+    suffix = notice_id("", entry_id)
+    return {
+        issue_id.removesuffix(suffix): (found.translation_key or issue_id, found.translation_placeholders or {})
+        for (domain, issue_id), found in ir.async_get(hass).issues.items()
+        if domain == DOMAIN and issue_id.endswith(suffix) and found.active and found.dismissed_version is None
+    }
+
+
+def known(hass: Any, entry_id: str) -> set[str]:
+    """Every notice id the registry holds that may be ``entry_id``'s, up or remembered from before a restart.
+
+    Home Assistant keeps the id of a notice that was up when it stopped; up to v12.0.1 some carried no entry id.
+    """
+    return {issue_id.removesuffix(notice_id("", entry_id)) for domain, issue_id in ir.async_get(hass).issues if domain == DOMAIN}
 
 
 def release(hass: Any, entry_id: str) -> None:

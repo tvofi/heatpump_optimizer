@@ -27,16 +27,16 @@ holds its clock and writes it through ``issues.set_issue``.
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Coroutine, Mapping
+from collections.abc import Callable, Container, Coroutine, Iterable, Mapping
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN
+from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN, MODE_OFF
 from .drift import utc_elapsed_seconds
-from . import plan_rows
+from . import cold_watch, issues, messages, plan_rows
 from .payload import InputProblem, Payload
 from .issues import set_issue
 from .wood_fuel import saving_includes_wood
@@ -236,6 +236,16 @@ def floor_return_silence(
     }
 
 
+ISSUE_HOUSE_COLD = "house_cold"
+
+
+def measured_room_c(data: Payload) -> float | None:
+    """The house's temperature a thermometer read this cycle: the indoor sensor, else the listed rooms' mean. Never a plan's."""
+    if (data.get("reading_ok") or {}).get("upper_floor_temperature"):
+        return data.get("indoor_temperature")
+    return None if "lower_floor_temperature" in data and data.get("two_zone_enabled") else (data.get("rooms") or {}).get("average")
+
+
 class FloorReturnWatch:
     """Keeps :func:`floor_return_silence`'s clock and writes its repair."""
 
@@ -256,6 +266,51 @@ class FloorReturnWatch:
             self._hass, ISSUE_FLOOR_RETURN_SILENT, found is not None,
             placeholders=found, entry_id=self._entry_id,
         )
+
+
+EVENT_MESSAGE = f"{DOMAIN}_message"
+
+
+#: How long a run may take to find again what stood before it, s: past the longest cycle (120 min) and a check's own clock
+#: (a fault latches after 10 min, a silent floor return after 60). Until then "not up" is no proof that it ended.
+SETTLE_S = 3 * 3600.0
+
+
+class Outbox:
+    """What the owner is told: the table's choice of what stands, each occurrence once, kept for the end of quiet hours."""
+
+    def __init__(self, told: dict[str, dict[str, Any]] | None = None) -> None:
+        self.told = told or {}
+        self._up: set[str] = set()
+
+    def sync(self, standing: Mapping[str, str], now: datetime, age_s: float, answered: Container[str]) -> tuple[list[list[str]], bool]:
+        """What to tell now, a list of ids a message, and whether the kept state changed.
+
+        An occurrence has ended once it was up in this run and is not now, or where it was not found again ``SETTLE_S``
+        into the run; an event's only once its detector, one of ``answered``, has spoken.
+        """
+        self._up |= set(standing)
+        ended = [k for k in self.told if k not in standing and (k in self._up or age_s >= SETTLE_S)
+                 and (messages.row_of(k).kind == "notice" or k.partition(":")[0] in answered)]
+        for oid in ended:
+            del self.told[oid]
+        new = messages.due(standing, {k: m["key"] for k, m in self.told.items()})
+        for oid in (o for message in new for o in message):
+            self.told[oid] = {"key": standing[oid], "at": now.isoformat()}
+        return new, bool(new or ended)
+
+    def waiting(self, since: datetime, standing: Container[str]) -> list[str]:
+        """The ids told after ``since`` that still stand and were not urgent: what quiet hours held back."""
+        return [oid for oid, m in self.told.items() if m["at"] and datetime.fromisoformat(m["at"]) >= since
+                and oid in standing and messages.row_of(oid).urgency != "act_now"]
+
+
+def told_before(sent: Mapping[str, str], known: Iterable[str]) -> dict[str, dict[str, Any]]:
+    """What a home that updates counts as told: the events the old version fired, and the notices it had up when it stopped.
+
+    ``cold_unwatched`` with them: a new notice about a house that did not change.
+    """
+    return {oid: {"key": key, "at": None} for oid, key in (dict.fromkeys((*known, "cold_unwatched"), "up") | dict(sent)).items()}
 
 
 class Notifier:
@@ -279,11 +334,19 @@ class Notifier:
         )
         self._sent: dict[str, str] = {}
         self._baseline = True
+        self._outbox, self._born = Outbox(), hass.loop.time()
+        self._cold = cold_watch.Cold()
+        self._seen: dict[str, dict[str, Occurrence]] = {}
 
     async def async_load(self) -> None:
         # A bad store only costs a repeat; one that is not a mapping is a bad store.
         raw = await load_mapping(self._store, "notifier state")
         sent = raw.get("sent") if raw else None
+        if raw:
+            told = raw.get("told")
+            self._outbox = Outbox(told if isinstance(told, dict) else told_before(
+                sent if isinstance(sent, dict) else {}, issues.known(self._hass, self._entry_id)))
+            self._cold = cold_watch.load(raw.get("cold"), dt_util.utcnow())
         if isinstance(sent, dict):
             self._sent = {
                 k: v for k, v in sent.items()
@@ -293,7 +356,8 @@ class Notifier:
 
     async def _async_save(self) -> None:
         await save_held(
-            self._store, "notifier state", lambda: self._store.async_save({"sent": dict(self._sent)}),
+            self._store, "notifier state", lambda: self._store.async_save({"sent": dict(self._sent), "told": self._outbox.told,
+                                                                       "cold": cold_watch.dump(self._cold)}),
         )
 
     def handle(self, data: Payload) -> None:
@@ -306,12 +370,15 @@ class Notifier:
             seen = detect(data)
             if seen is None:
                 continue
+            self._seen[prefix] = seen
             for oid, occurrence in seen.items():
                 if self._sent.get(oid) == occurrence.key:
                     continue
                 self._sent[oid] = occurrence.key
                 changed = True
-                if not (adopt and prefix == "receipt"):
+                if adopt and prefix == "receipt":  # a month that closed before the install is no news
+                    self._outbox.told[oid] = {"key": occurrence.key, "at": None}
+                else:
                     fields = {"entry_id": self._entry_id, **occurrence.data}
                     self._hass.bus.async_fire(
                         occurrence.event,
@@ -322,6 +389,41 @@ class Notifier:
                 changed = True
         if changed:
             self._spawn(self._async_save())
+
+    def watch_cold(self, data: Payload, heat_allowed: bool) -> None:
+        """One cycle of the cold alarm, on what a thermometer read now and the floor a mode holds."""
+        floor = None if data.get("mode") == MODE_OFF else data.get("min_temperature")
+        room = measured_room_c(data)
+        was, self._cold = self._cold, cold_watch.step(self._cold, dt_util.utcnow(), room, floor, heat_allowed)
+        if cold_watch.worth_keeping(was, self._cold):
+            self._spawn(self._async_save())
+        if room is None and self._cold.standing:
+            return
+        set_issue(self._hass, ISSUE_HOUSE_COLD, self._cold.standing, entry_id=self._entry_id, placeholders={
+            "room": f"{room or 0.0:.1f}", "floor": f"{floor or 0.0:.1f}"})
+
+    def tell(self) -> None:
+        """Fire what the table says is due now."""
+        new, changed = self._outbox.sync(self._standing(), dt_util.utcnow(), self._hass.loop.time() - self._born, self._seen)
+        for message in new:
+            self._hass.bus.async_fire(EVENT_MESSAGE, self._message(message))
+        if changed:
+            self._spawn(self._async_save())
+
+    def waiting(self, since: datetime) -> list[dict[str, Any]]:
+        """What quiet hours held back, in today's words."""
+        return [self._message([oid]) for oid in self._outbox.waiting(since, self._standing())]
+
+    def _standing(self) -> dict[str, str]:
+        notices = dict.fromkeys(issues.standing(self._hass, self._entry_id), "up")
+        return notices | {oid: o.key for seen in self._seen.values() for oid, o in seen.items()}
+
+    def _message(self, ids: list[str]) -> dict[str, Any]:
+        row = messages.row_of(ids[0])
+        up = issues.standing(self._hass, self._entry_id)
+        texts = [up[oid][0] if oid in up else oid for oid in ids]  # the sketch: a text's key stands for the text
+        return {"entry_id": self._entry_id, "id": ids[0], "urgency": row.urgency, "group": row.group, "button": row.button,
+                "message": "\n".join(texts)}
 
 
 async def async_setup_notifier(
@@ -336,11 +438,15 @@ async def async_setup_notifier(
         ),
     )
     await notifier.async_load()
+    from . import services
     floor_return = FloorReturnWatch(hass, entry.entry_id)
 
     def _on_update() -> None:
         if coordinator.data is not None:
             notifier.handle(coordinator.data)
             floor_return.handle(coordinator.data)
+            notifier.watch_cold(coordinator.data, True)
+        notifier.tell()
 
     entry.async_on_unload(coordinator.async_add_listener(_on_update))
+    services.offer_messages(hass, entry, notifier.waiting)
