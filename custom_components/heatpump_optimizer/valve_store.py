@@ -25,7 +25,6 @@ from .const import (
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
 from .emitters import (
-    emitter_circuits,
     FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, in_series, loop_stopped, steepening, valve_ua, zone_conductances, zone_heat,
 )
 from .zone_groups import (

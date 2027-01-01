@@ -591,7 +591,7 @@ def reanchor_zone_losses(
     what it held and the house keeps its measured total.
     """
     (first_then, zones_then), (first_now, zones_now) = then, now
-    a, phi = confidence[0], [b if loss > 0 else 0.0 for b, loss in zip(confidence[1], zones_now)]
+    a, phi = confidence[0], [b * (loss > 0) for b, loss in zip(confidence[1], zones_now)]
     held = [scale * loss * r for loss, r in zip(zones_then, ratios)]
     total = scale * (first_then + sum(loss * r for loss, r in zip(zones_then, ratios)))
     scale_reset = False

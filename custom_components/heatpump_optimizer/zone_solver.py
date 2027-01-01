@@ -119,13 +119,35 @@ def _band_edges(config: OptimizationConfig, zone: ZoneComfort) -> tuple[float, f
     return low, high
 
 
+def _own_targets(config: OptimizationConfig, zone: ZoneComfort) -> dict[str, float]:
+    """The targets ``zone``'s own day and night decide, inside its bounds: a night one down to its night floor.
+
+    The minimum a group states is the day's. Its night floor lies the house's allowance under it
+    (``get_temp_bounds``), and so may its night target; a minimum ``with_house_band`` worked out allows nothing more.
+    """
+    bottom, top = _band_edges(config, zone)
+    night_bottom = bottom if zone.min_c is None or zone.from_house else bottom - config.night_min_offset
+    out: dict[str, float] = {}
+    house = schedule_targets(config)
+    for own, low, (everyday, weekend, holiday, *day_only) in (
+            (zone.day_c, bottom, _DAY_TARGETS), (zone.night_c, night_bottom, _NIGHT_TARGETS)):
+        if own is None:
+            continue
+        moved = own - house[everyday]
+        out |= {name: min(max(house[name] + moved, low), top) for name in (weekend, *day_only) if name in house}
+        out[everyday] = min(max(own, low), top)
+        if holiday in house:
+            out[holiday] = min(house[holiday], out[everyday])
+    return out
+
+
 def own_figures(
     config: OptimizationConfig, zone: ZoneComfort, away_target: float | None, widen_by: tuple[float, ...],
 ) -> dict[str, float]:
     """The fields of ``config`` that the figures ``zone`` stores decide, and only those.
 
     ``config`` holds the house's figures before any mode. The group's figure
-    is kept inside its bounds, a night one down to its night floor. Its weekend figure and ``target_temp`` stand as
+    is kept inside its bounds. Its weekend figure and ``target_temp`` stand as
     far from the house's as its everyday figure does. A holiday figure never
     raises it. ``away_target`` then caps them all, and last ``widen_by`` lowers
     a stored minimum.
@@ -135,27 +157,7 @@ def own_figures(
     stored maximum: the guard's series arrives cut at the house's target.
     """
     low, high = zone.min_c, zone.max_c
-    bottom, top = _band_edges(config, zone)
-
-    def inside(value: float, under: float = 0.0) -> float:
-        return min(max(value, bottom - under), top)
-
-    out: dict[str, float] = {} if low is None else {"min_temp": low}
-    house = schedule_targets(config)
-    # The minimum a group states is the day's: its night floor lies the allowance under it (``get_temp_bounds``), and so may its night target.
-    night_under = 0.0 if low is None or zone.from_house else config.night_min_offset
-    for own, under, (everyday, weekend, holiday, *day_only) in (
-            (zone.day_c, 0.0, _DAY_TARGETS), (zone.night_c, night_under, _NIGHT_TARGETS)):
-        if own is None:
-            continue
-        moved = own - house[everyday]
-        out[everyday] = inside(own, under)
-        if weekend in house:
-            out[weekend] = inside(house[weekend] + moved, under)
-        if holiday in house:
-            out[holiday] = min(house[holiday], out[everyday])
-        for name in day_only:
-            out[name] = inside(house[name] + moved)
+    out = {**({} if low is None else {"min_temp": low}), **_own_targets(config, zone)}
     mold_cap = out.get("target_temp", high)
     if away_target is not None:
         out = {name: min(value, away_target) for name, value in out.items()}
