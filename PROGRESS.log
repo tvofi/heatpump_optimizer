@@ -3,3 +3,4 @@
 1798779971 HB alive
 1798780274 HB load 4.12; fast ended rc=0 lines=0 last=; slow running 4m lines=0 last=
 1798780577 HB alive
+1798780578 HB load 7.19; fast ended rc=0 lines=0 last=; mutants running 4m lines=9 last=RC base block_duty rc=0 s=35; own2 running 4m lines=0 last=; slow ended rc=0 lines=0 last=
