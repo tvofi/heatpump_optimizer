@@ -74,6 +74,7 @@ from .const import (
     CONF_HYBRID_SOURCE_ENABLED,
     CONF_INDOOR_HUMIDITY_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
+    CONF_MIXING_VALVE_MODE,
     CONF_POWER_ENTITY,
     CONF_PRICE_ENTITY,
     CONF_PV_EXPORT_PRICE_ENTITY,
@@ -454,7 +455,7 @@ SLOT_IN_USE: Final[Mapping[str, Callable[[EntryConfig], bool]]] = {
     CONF_WOOD_TANK_TOP_ENTITY: lambda c: wood_furnace_on(c) or c.external_heat_detection_enabled,
     CONF_WOOD_TANK_BOTTOM_ENTITY: lambda c: wood_furnace_on(c) or c.external_heat_detection_enabled,
     CONF_BUFFER_ROOM_TEMP_ENTITY: lambda c: bool(c.buffer_tank_temp_entity) or mixing_valve.buffer_modelled(
-        two_zone_from_config(c), c.mixing_valve_mode),
+        two_zone_from_config(c), c.get(CONF_MIXING_VALVE_MODE)),
     CONF_LOWER_FLOOR_TEMP_ENTITY: two_zone_from_config,
     # The number is the one a modulating pump is driven on; what the pump reports has a slot of its own.
     CONF_COMPRESSOR_FREQ_ENTITY: lambda c: declared_modulation(c) is not False,

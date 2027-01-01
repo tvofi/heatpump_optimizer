@@ -2062,7 +2062,7 @@ def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any], entry_id:
     """
     cfg = EntryConfig.from_mapping(config)
     for slot, key in (("price", CONF_PRICE_ENTITY), ("export", CONF_PV_EXPORT_PRICE_ENTITY), ("grid_fee", CONF_GRID_FEE_ENTITY)):
-        entity_id = cfg[key] if slot_in_use(cfg, key) else None
+        entity_id = cfg.get(key) if slot_in_use(cfg, key) else None
         state = hass.states.get(entity_id) if entity_id else None
         unit = state_unit(state)
         if state is None or normalize_price_per_kwh(1.0, unit) is not None:

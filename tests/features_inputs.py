@@ -2268,11 +2268,10 @@ R.check(
 
 def _ep_lead(duty_state, dhw_enabled):
     """The mode ``_lead_mode`` writes on a switch-on into a heating step, the role reading ``duty_state``."""
-    real = _ep_dt.utcnow()  # the role's age is read on the wall clock, not the frozen one
     coord = _PaCoord(_PA_TUYA, duties="ssss")
     coord.hass.states.set("switch.hp", FakeState("off", last_updated=_PA_T0 - timedelta(hours=1)))
-    coord.hass.states.set("sensor.op", FakeState(duty_state, last_updated=real - timedelta(minutes=2),
-                                                 last_reported=real))
+    coord.hass.states.set("sensor.op", FakeState(duty_state, last_updated=_PA_T0 - timedelta(minutes=2),
+                                                 last_reported=_PA_T0))
     coord._config = EntryConfig.from_mapping({
         "pump_duty_mode": "control", "heat_pump_mode_entity": "select.pump_mode",
         "dhw_setpoint_entity": "number.dhw_set", "space_setpoint_entity": "number.water_set",
@@ -4193,7 +4192,7 @@ _fr_hass = FakeHass({
 })
 _fr_r = _InReader(_fr_hass, {
     _in_const.CONF_POWER_ENTITY: "sensor.p",
-    _in_const.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.f",
+    _in_const.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.f", "external_heat_detection_enabled": True,
 }, now=lambda: _FR_NOW)
 _fr_inf_res = _fr_r.read(_in_const.CONF_POWER_ENTITY)
 _fr_unb_res = _fr_r.read_bool(_in_const.CONF_EXTERNAL_HEAT_ENTITY, max_age_minutes=_fr_in.UNBOUNDED)
@@ -4234,7 +4233,7 @@ if _fr_shim_cls is not None:
     _fr_sr = _InReader(_fr_shim, {_in_const.CONF_POWER_ENTITY: "sensor.p"}, now=lambda: _FR_NOW).read(
         _in_const.CONF_POWER_ENTITY
     )
-    _fr_in_tables = _fr_shim in _fr_in._POLLING_SOURCES and _fr_shim in _fr_held
+    _fr_in_tables = _fr_shim in _fr_in._SOURCES and _fr_shim in _fr_held
     del _fr_shim
     _sl_gc.collect()
     _fr_shim_ok = _fr_sr.problem == "stale" and _fr_in_tables and _fr_ref() is None
@@ -4309,7 +4308,7 @@ try:
             _SlEntry(data={
                 "tibber_token": "x", "weather_entity": "weather.home",
                 _in_const.CONF_PV_EXPORT_PRICE_ENTITY: "sensor.exp",
-                "pv_export_price": 0.10,
+                "pv_export_price": 0.10, "pv_enabled": True,
             }),
         )
         return c._pv_export_price()
@@ -4603,7 +4602,7 @@ def _sm_cell(setup, mode):
            for e, v, u in _SM_KEYS.values()},
     }
     c = _SlCoord(FakeHass(states), _SlEntry(data={
-        "tibber_token": "x", "weather_entity": "weather.home", "pv_export_price": 0.10, **fee, **keys, **setup}))
+        "tibber_token": "x", "weather_entity": "weather.home", "pv_export_price": 0.10, "pv_enabled": True, **fee, **keys, **setup}))
     c._prices = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}]
     _sl_asyncio.run(c._update_current_state())
     data = c._build_data_dict()
@@ -5706,7 +5705,7 @@ _FF_SECOND = {
     _in_const.CONF_PV_PRODUCTION_ENTITY: "kW", _in_const.CONF_PV_EXPORT_PRICE_ENTITY: "SEK/kWh",
     _in_const.CONF_HYBRID_SOURCE_COST_ENTITY: "SEK/kWh",
 }
-_FF_ON = {"pv_enabled": True, "pv_peak_kw": 5.0, "hybrid_source_enabled": True}
+_FF_ON = {"pv_enabled": True, "pv_peak_kw": 5.0, "hybrid_source_enabled": True, "dhw_enabled": True, "mixing_valve_mode": "manual"}
 _FF_CFG = {key: f"sensor.{key}" for key in _FF_SECOND}
 _FF_MORE = {**_FF_CFG, _in_const.CONF_PV_FORECAST_ENTITIES: ["sensor.fc_a", "sensor.fc_b", "sensor.fc_c"],
             _in_const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: "binary_sensor.boiler"}
@@ -5756,14 +5755,13 @@ R.check(
     (_ff_held, _ff_held_keys) == ({}, []) and all(rows == ids for rows, ids in _FF_IDS), f"{_ff_held} {_ff_held_keys} {_FF_IDS}",
 )
 R.check(
-    "a switched-off feature's dead sensors are no problem: only the four read whatever is on",
+    "a switched-off feature's dead sensors are no problem: only the two read whatever is on",
     set(_ff_off) == {_FF_CFG[k] for k in (
-        _in_const.CONF_DHW_INLET_ENTITY, _in_const.CONF_BUFFER_ROOM_TEMP_ENTITY,
         _in_const.CONF_INDOOR_HUMIDITY_ENTITY, _in_const.CONF_COMPRESSOR_FREQ_SENSOR)}, repr(_ff_off),
 )
 _ff_pair = {_in_const.CONF_COMPRESSOR_FREQ_ENTITY: "number.hz", _in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}
 _ff_pair_r = _InReader(FakeHass({"number.hz": _ff_at("40"), "sensor.hz": FakeState("unavailable")}), _ff_pair, now=lambda: _FR_NOW)
-_fr_in.record_secondary(_ff_pair_r, _gf_EC.from_mapping(_ff_pair), live_fee=False, hybrid=False)
+_fr_in.record_secondary(_ff_pair_r, _gf_EC.from_mapping(_ff_pair))
 R.check(
     "the frequency slot is judged on the feedback sensor, as resolve_reading reads it, never on the number's echo",
     _ff_echo["problem_inputs"] == _ff_pair_r.health.problem_entity_ids == ["sensor.hz"],
@@ -6098,8 +6096,10 @@ try:
 finally:
     _ep_dt.freeze(None)
 R.check(
-    "on each supported setup lost inputs are named and hold no value, live ones are read, and with none configured nothing is said",
-    all(row == [(sorted(_FF_BASE_KEYS.values()), None), ([], 27.0), ([], None)] for row in _ff_rows.values()), repr(_ff_rows),
+    "on each supported setup lost inputs are named and hold no value, live ones are read, and with none configured nothing is said; "
+    "a cold-water sensor in a house without hot water is not named",
+    all(row == [(sorted(e for e in _FF_BASE_KEYS.values() if e != "sensor.inlet" or _FF_SETUPS[name].get("dhw_enabled")), None),
+                ([], 27.0), ([], None)] for name, row in _ff_rows.items()), repr(_ff_rows),
 )
 
 
@@ -6402,8 +6402,9 @@ _cd_gapped = _cd_run(_cd_gap, asked=2.0)
 R.check("a meter silent for 20 of 30 minutes: the mean is of the metered ten, the gap neither zero nor the last value",
         _cd_near(_cd_gapped.drawn, [2.0, 2.0]), f"{_cd_gapped.drawn}")
 _cd_dead = _cd_run(lambda m: None if m >= 30 else 2.0, asked=2.0)
-R.check("an unread meter behaves as before: a cycle whose closing read fails has no measured draw and no cost",
-        _cd_dead.drawn == [None, None] and _cd_dead.costs == [None, None] and _cd_dead.powers == [None, None],
+R.check("a cycle whose closing read alone fails keeps the mean of what was metered (D1-s2-02); one with no reading has none",
+        _cd_dead.drawn == [2.0, None] and _cd_dead.costs[0] is not None and _cd_dead.costs[1] is None
+        and _cd_dead.powers[1] is None,
         f"{_cd_dead.drawn} {_cd_dead.costs} {_cd_dead.powers}")
 _cd_back = _cd_run(lambda m: None if m < 60 else 1.4, asked=1.4)
 R.check("the first reading after a cycle with none stands for its cycle, as before",
@@ -7347,5 +7348,298 @@ R.check(
     [_pw_read(_in_const.CONF_THERMAL_POWER_ENTITY, "100", "kW")[:2],
      _pw_read(_in_const.CONF_POWER_ENTITY, "60", "kW")[:2]] == [(100.0, None), (60.0, None)],
 )
+
+# --- R13-SEAM-READINGS: when a slot is in use, and one reader for its value, its age and whether it can be true
+import inspect as _sr_inspect  # noqa: E402
+import math as _sr_math  # noqa: E402
+from types import SimpleNamespace as _sr_NS  # noqa: E402
+from heatpump_optimizer import coordinator as _sr_cm, cycle_draw as _sr_cd, fault_hold as _sr_fh, flow_lift as _sr_fl  # noqa: E402
+from heatpump_optimizer import flow_meter as _sr_fm, inputs as _sr_in, pump_arbiter as _sr_pa, pv_forecast as _sr_pvf  # noqa: E402
+from heatpump_optimizer import room_source as _sr_rs, setup_slots as _sr_slots  # noqa: E402
+from heatpump_optimizer.battery import VirtualBattery as _SrBattery  # noqa: E402
+from heatpump_optimizer.defrost import derate_from_duty as _sr_derate  # noqa: E402
+from heatpump_optimizer.dhw_schedule import overlap_fraction as _sr_overlap  # noqa: E402
+from heatpump_optimizer.rooms import RoomReading as _SrRoom  # noqa: E402
+from heatpump_optimizer.zone_groups import ZoneGroupSpec as _SrGroup  # noqa: E402
+
+R.section("an optional slot's failure is a problem while something stands on it, and its reading is delivered either way")
+_SR_FIRE, _SR_HYBRID = {"external_heat_detection_enabled": True}, {"hybrid_source_enabled": True}
+#: (slot, settings under which something stands on it, each alone, settings under which nothing does)
+_SR_ROWS = (
+    (_in_const.CONF_PRICE_ENTITY, ({"price_source": "entity"},), {"price_source": "tibber"}),
+    (_in_const.CONF_PV_EXPORT_PRICE_ENTITY, ({"pv_enabled": True},), {"pv_enabled": False}),
+    (_in_const.CONF_PV_PRODUCTION_ENTITY, ({"pv_enabled": True},), {"pv_enabled": False}),
+    (_in_const.CONF_PV_FORECAST_ENTITIES, ({"pv_enabled": True},), {"pv_enabled": False}),
+    (_in_const.CONF_GRID_FEE_ENTITY, ({"grid_fee_mode": "entity"},), {"grid_fee_mode": "none"}),
+    (_in_const.CONF_HYBRID_SOURCE_COST_ENTITY, (_SR_HYBRID,), {"hybrid_source_enabled": False}),
+    (_in_const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, (_SR_HYBRID,), {"hybrid_source_enabled": False}),
+    (_in_const.CONF_DHW_INLET_ENTITY, ({"dhw_enabled": True}, {"dhw_tank_volume": 200}), {"dhw_enabled": False}),
+    (_in_const.CONF_DHW_TEMP_ENTITY, ({"dhw_enabled": True}, {}, {"dhw_enabled": False, **_SR_FIRE}), {"dhw_enabled": False}),
+    (_in_const.CONF_EXTERNAL_HEAT_ENTITY, (_SR_FIRE,), {}),
+    (_in_const.CONF_WOOD_TANK_TOP_ENTITY, ({"wood_furnace_enabled": True}, {"wood_furnace_enabled": False, **_SR_FIRE}), {"wood_furnace_enabled": False}),
+    (_in_const.CONF_WOOD_TANK_BOTTOM_ENTITY, ({"wood_furnace_enabled": True}, {"wood_furnace_enabled": False, **_SR_FIRE}), {"wood_furnace_enabled": False}),
+    (_in_const.CONF_BUFFER_ROOM_TEMP_ENTITY, (
+        {"buffer_tank_temp_entity": "sensor.b"}, {"mixing_valve_mode": "manual"}, {"two_zone_mode": "on"}), {}),
+    (_in_const.CONF_LOWER_FLOOR_TEMP_ENTITY, ({"two_zone_mode": "on"}, {"upper_floor_area_ratio": 0.5}), {"two_zone_mode": "off"}),
+    (_in_const.CONF_COMPRESSOR_FREQ_ENTITY, ({}, {"compressor_modulation": "modulating"}), {"compressor_modulation": "on_off"}),
+)
+
+
+def _sr_row(key, settings, state, now=_FR_NOW):
+    """``(problem entities, stale and missing keys, value read)`` of one slot under ``settings``."""
+    reader = _InReader(FakeHass({} if state is None else {"sensor.x": state}), _gf_EC.from_mapping({**settings, key: "sensor.x"}), now=lambda: now)
+    got = reader.read(key, entity_id="sensor.x")
+    health = reader.health
+    return [d["problem"] for d in health.details()], health.stale_keys + health.missing_keys, got.value
+
+
+_SR_OLD = _ff_at("20", 9000, True)
+_sr_wrong = []
+for _sr_key, _sr_ons, _sr_off in _SR_ROWS:
+    for _sr_cfg in _sr_ons:
+        if [_sr_row(_sr_key, _sr_cfg, st)[:2] for st in (None, FakeState("unavailable"), FakeState("word"))] != [
+                ([p], [_sr_key]) for p in ("missing_entity", "unavailable", "not_numeric")]:
+            _sr_wrong.append(("on", _sr_key, _sr_cfg))
+    if any(_sr_row(_sr_key, _sr_off, st)[:2] != ([], []) for st in (None, FakeState("unavailable"), FakeState("word"), _SR_OLD)):
+        _sr_wrong.append(("off", _sr_key, _sr_off))
+    if {_sr_row(_sr_key, _sr_cfg, _ff_at("20", 1))[2] for _sr_cfg in (*_sr_ons, _sr_off)} != {20.0}:
+        _sr_wrong.append(("value", _sr_key))
+R.check("every row both ways: in use, a missing, dead or unreadable sensor is a problem; not in use it is none (D12-s2-72)", not _sr_wrong, str(_sr_wrong))
+R.check("the rows driven are the table's own, each one once", sorted(r[0] for r in _SR_ROWS) == sorted(_sr_in.SLOT_IN_USE))
+#: The published slots that always count: what the house has whatever is switched on, and what is written, not read.
+_SR_ALWAYS = {
+    "outdoor_temp_entity", "solar_radiation_entity", "indoor_temp_entity", "floor_return_temp_entity", "heat_pump_switch_entity",
+    "heat_pump_power_entity", "heat_pump_energy_entity", "house_power_entity", "heat_pump_mode_entity", "heat_pump_defrost_entity",
+    "heat_pump_online_entity", "heat_pump_fault_entity", "flow_meter_entity", "heat_pump_supply_temp_entity",
+    "heat_pump_return_temp_entity", _in_const.CONF_THERMAL_POWER_ENTITY, "heat_pump_duty_entity", "house_flow_meter_entity",
+    "house_supply_temp_entity", "house_return_temp_entity", _in_const.CONF_SPACE_PUMP_ENTITY, "buffer_tank_temp_entity",
+    "mixing_valve_target_entity", "mixing_valve_write_entity", "vvc_pump_entity", "valve_outlet_temp_entity", _in_const.CONF_COP_ENTITY,
+    _in_const.CONF_HEAT_ENERGY_ENTITY, "compressor_freq_sensor", "heat_pump_backup_heater_entity", "heat_pump_capacity_limited_entity",
+    "heat_pump_dhw_booster_entity", "dhw_disinfection_switch_entity", "indoor_humidity_entity",
+    *(key for key, _slot, _role in _sr_rs.ENTITY_ROLES),
+}
+_sr_published = {row[0] for row in _sr_slots.SLOTS}
+R.check("every published sensor slot either has a row or is named as one that always counts, never both (#4755)",
+        _sr_published - set(_sr_in.SLOT_IN_USE) == _SR_ALWAYS and not _SR_ALWAYS & set(_sr_in.SLOT_IN_USE),
+        str(sorted((_sr_published - set(_sr_in.SLOT_IN_USE)) ^ _SR_ALWAYS)))
+
+
+def _sr_audit(**settings):
+    """The price-unit notices raised, and the export price the plan takes, with a unit nobody can parse on all three slots."""
+    raised = []
+    hass = FakeHass({f"sensor.{n}": FakeState("9.9", unit="banana") for n in ("price", "export", "fee")})
+    config = {"price_entity": "sensor.price", "pv_export_price_entity": "sensor.export", "grid_fee_entity": "sensor.fee", "pv_export_price": 0.1, **settings}
+    old = _sr_cm._create_issue
+    _sr_cm._create_issue = lambda _h, _d, issue, *a, **k: raised.append(issue)
+    try:
+        _sr_cm._audit_price_units(hass, config)
+    finally:
+        _sr_cm._create_issue = old
+    c = _t2_coord(**config)
+    c.hass = hass
+    return [i for i in raised if i.startswith("price_unit_")], c._pv_export_price()
+
+
+_SR_FEEDS = {"price": {"price_source": "entity"}, "export": {"pv_enabled": True}, "grid_fee": {"grid_fee_mode": "entity"}}
+_SR_NO_FEED = {"price_source": "tibber", "pv_enabled": False, "grid_fee_mode": "none"}
+_sr_audits = {name: _sr_audit(**{**_SR_NO_FEED, **on}) for name, on in _SR_FEEDS.items()}
+R.check("a price unit is named for the slot something reads and no other, and the export entity prices only a house with panels (D12-s2-71)",
+        {n: a[0] for n, a in _sr_audits.items()} == {n: [f"price_unit_{n}"] for n in _SR_FEEDS} and _sr_audit(**_SR_NO_FEED) == ([], 0.1)
+        and {n: a[1] for n, a in _sr_audits.items()} == {"price": 0.1, "export": 9.9, "grid_fee": 0.1}, str(_sr_audits))
+
+
+def _sr_freq(number, sensor, **more):
+    config = {_in_const.CONF_COMPRESSOR_FREQ_ENTITY: "number.hz", _in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz", **more}
+    reader = _InReader(FakeHass({k: v for k, v in (("number.hz", number), ("sensor.hz", sensor)) if v}), config, now=lambda: _FR_NOW)
+    _sr_in.record_secondary(reader, _gf_EC.from_mapping(config))
+    return {d["input"]: d["entity_id"] for d in reader.health.details()}
+
+
+_SR_HZ = _ff_at("40")
+R.check("each frequency slot answers for its own entity: a lost number is not hidden by the sensor, a lost sensor not blamed on the number (D12-s2-73)",
+        [_sr_freq(None, _SR_HZ), _sr_freq(_SR_HZ, None), _sr_freq(_SR_HZ, _SR_HZ), _sr_freq(None, _SR_HZ, compressor_modulation="on_off")]
+        == [{"compressor_freq_entity": "number.hz"}, {"compressor_freq_sensor": "sensor.hz"}, {}, {}])
+
+R.section("a meter that never repeats a value is held to its own longest silence")
+
+
+def _sr_meter(key, value, *, days=2.0, gap_min=10.0, silent_h=24.0, unit="W", scale=1.0, until=None):
+    """The reading of a source that changed every ``gap_min`` for ``days`` and then stood at ``value`` for ``silent_h``."""
+    hass, t0 = FakeHass({}), _FR_NOW
+    clock = [t0]
+    reader = _InReader(hass, {key: "sensor.x"}, scale=scale, now=lambda: clock[0])
+    steps = int(days * 1440 / gap_min)
+    for i in range(steps + 1):
+        at = t0 + timedelta(minutes=gap_min * i)
+        hass.states.set("sensor.x", FakeState(value if i == steps else str(1000 + i), unit=unit, last_updated=at, last_reported=at))
+        for after in (0.0, gap_min - 0.5):  # read as it reports, and just before the next
+            clock[0] = at + timedelta(minutes=after)
+            reader.read(key)
+    clock[0] = at + timedelta(hours=silent_h)
+    got = reader.read(key)
+    return got.problem, got.max_age_minutes, reader.health.stale_keys
+
+
+_SR_W, _SR_C = _in_const.CONF_HOUSE_POWER_ENTITY, _in_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY
+R.check("a house meter dead at 6.4 kW is refused and named; six polling limits is the least it gets",
+        _sr_meter(_SR_W, "6399") == ("stale", 180.0, [_SR_W]), str(_sr_meter(_SR_W, "6399")))
+_sr_moving = {k: _sr_meter(k, "34.5", unit="°C" if "temp" in k else "Hz" if "freq" in k else None)[0] for k in sorted(_sr_in.MOVING_KEYS)}
+R.check("so is every quantity that moves while it is measured", set(_sr_moving.values()) == {"stale"} and len(_sr_moving) == 14, str(_sr_moving))
+R.check("a water probe's silence is stale and no Input Problem: a stopped circuit's water rests", _sr_meter(_SR_C, "34.5", unit="°C")[::2] == ("stale", []))
+R.check("null: what a machine rests at may stand for weeks: nothing, or a standby draw at the running threshold, not over it",
+        [_sr_meter(_SR_W, w, silent_h=500)[0] for w in ("0", "40", "100", "-40", "101")] == [None, None, None, None, "stale"])
+R.check("null: no limit before a day has been heard, and one from a whole day on",
+        [_sr_meter(_SR_W, "6399", days=d)[1] for d in (0.5, 0.99, 1.0)] == [None, None, 180.0])
+_sr_slow = [_sr_meter(_SR_W, "6399", days=4, gap_min=300, silent_h=h)[0] for h in (29.9, 30.1)]
+R.check("a meter that has rested five hours may rest six times that: refused past 30 h (less the last half minute), not before",
+        _sr_slow == [None, "stale"], str(_sr_slow))
+R.check("the household's staleness scale stretches the limit", _sr_meter(_SR_W, "6399", scale=2.0)[1] == 360.0)
+R.check("null: a counter, a mode and a price may stand for ever, as before",
+        {_sr_meter(k, "34.5", unit=None)[1] for k in (_in_const.CONF_ENERGY_ENTITY, _in_const.CONF_HEAT_PUMP_MODE_ENTITY, _in_const.CONF_GRID_FEE_ENTITY)} == {None})
+
+R.section("one reader, one clock")
+R.check("the entity reader has no clock of its own: a caller that hands none is refused (D14-s3-02)",
+        _sr_inspect.signature(_sr_in.entry_reader).parameters["now"].default is _sr_inspect.Parameter.empty)
+_sr_past = _FR_NOW - timedelta(days=400)
+_sr_live = FakeState("2000", unit="W", last_updated=_sr_past, last_reported=_sr_past)
+_ep_dt.freeze(_sr_past + timedelta(minutes=1))
+try:
+    _sr_kw = _sr_pa.live_power_kw(FakeHass({"sensor.p": _sr_live}), {"heat_pump_power_entity": "sensor.p"})
+    _sr_entry, _sr_alarm = FakeEntry(data={}), FakeState("on", last_updated=_sr_past - timedelta(hours=1), last_reported=_sr_past - timedelta(hours=1))
+    _sr_held = _sr_fh.holding(_sr_entry, FakeHass({"binary_sensor.f": _sr_alarm}), {"heat_pump_fault_entity": "binary_sensor.f"}, off=False)
+finally:
+    _ep_dt.freeze(None)
+R.check("the arbiter's meter and the fault hold judge by Home Assistant's clock: a minute-old reading is fresh in a replay of last year",
+        (_sr_kw, _sr_held) == (2.0, True), str((_sr_kw, _sr_held)))
+
+R.section("what a reading may be, and what a lost one leaves")
+_SR_TP = {_in_const.CONF_THERMAL_POWER_ENTITY: "sensor.h"}
+_sr_heat = {run: _sr_fm.read_heat_output_kw(_InReader(FakeHass({"sensor.h": FakeState("9", unit="kW")}), _SR_TP), _SR_TP, None, run)
+            for run in (_sr_fm.RUN_UNSEEN, _sr_fm.RUN_METERED, _sr_fm.RUN_STOPPED, None)}
+R.check("a thermal power meter that does not see hot water gives no heat in a hot-water run, and its reading in every other (D17-s1-73)",
+        _sr_heat == {"unseen": None, "metered": 9.0, "stopped": 9.0, None: 9.0}, str(_sr_heat))
+
+
+def _sr_bias(supply):
+    bias = _sr_fl.FlowCurveBias()
+    bias.observe(supply, 25.0)
+    return bias.samples
+
+
+R.check("the heat curve learns from water between 0 and 75 °C, both ends in, and from nothing colder or hotter (D2-s2-78)",
+        [_sr_bias(c) for c in (-10.0, -0.1, 0.0, 30.0, 75.0, 75.1)] == [0, 0, 1, 1, 1, 0])
+_SR_DAY = _FR_NOW.replace(hour=0)
+_sr_hours = [_SR_DAY + timedelta(hours=h) for h in range(3)]
+
+
+def _sr_solar(kind, *watts):
+    rows = tuple((t, None, w) for t, w in zip(_sr_hours, watts))
+    values, covered, why = _sr_pvf.map_to_grid(rows, "W", kind, [_SR_DAY + timedelta(minutes=15 * i) for i in range(8)], 15)
+    return float(values.max()), int(covered.sum()), why
+
+
+R.check("a solar forecast past what any roof gives is no row: its steps are left to the modelled sun; 1000 kW still counts (D1-s3-75)",
+        [_sr_solar("period", *w) for w in ((2000, 1e308, 2000), (2000, 1e6, 2000), (1e308,) * 3)]
+        == [(2.0, 4, "partial_coverage"), (1000.0, 8, None), (0.0, 0, "invalid_series")]
+        and _sr_solar("sample", 2000, 1e308, 2000) == (2.0, 8, None) and _sr_solar("sample", *(1e308,) * 3) == (0.0, 0, "invalid_series"),
+        str([_sr_solar(k, 2000, 1e308, 2000) for k in ("period", "sample")]))
+R.check("the solar meter has the same ceiling", [_pw_read(_in_const.CONF_PV_PRODUCTION_ENTITY, v, "kW")[:2] for v in ("1000", "1001")]
+        == [(1000.0, None), (None, "implausible")])
+
+
+def _sr_mean(read_min, cycle_min=30):
+    """The mean of a cycle metered at 3 kW for its first ``read_min`` minutes, whose closing read then fails."""
+    cycle = _sr_cd.CycleDraw()
+    cycle.close(_FR_NOW, 3.0)
+    cycle.note(_FR_NOW + timedelta(minutes=read_min), None)
+    cycle.close(_FR_NOW + timedelta(minutes=cycle_min), None)
+    return cycle.closed
+
+
+R.check("a closing read that fails leaves the mean of a cycle metered for half its time or more, and none of one metered for less (D1-s2-02)",
+        [_sr_mean(m) for m in (29, 15, 14.9, 0)] == [3.0, 3.0, None, None], str([_sr_mean(m) for m in (29, 15, 14.9, 0)]))
+_sr_open = _sr_cd.CycleDraw()
+_sr_open.note(_FR_NOW, 3.0)
+_sr_open.close(_FR_NOW + timedelta(minutes=30), None)
+R.check("the first cycle, whose start nobody saw, has no mean to keep", _sr_open.closed is None)
+
+_SR_VALVE = {"mixing_valve_target_entity": "sensor.v", "mixing_valve_target": 22.5}
+_ep_dt.freeze(_FR_NOW)
+try:
+    _sr_v = _ff_coord(_SR_VALVE, {"sensor.v": _ff_at("27", unit="°C")})
+    _sr_targets = [_sr_v._ctx._thermal_params.mixing_valve_target]
+    for _sr_state in (FakeState("unavailable"), _ff_at("28", unit="°C")):
+        _sr_v.hass.states.set("sensor.v", _sr_state)
+        _sl_asyncio.run(_sr_v._update_current_state())
+        _sr_targets.append(_sr_v._ctx._thermal_params.mixing_valve_target)
+    _sr_none = _ff_coord({"mixing_valve_target": 22.5}, {})._ctx._thermal_params.mixing_valve_target
+    _sr_d = _ff_coord({"dhw_enabled": True, "dhw_temp_entity": "sensor.t"}, {"sensor.t": _ff_at("54", unit="°C")})
+    _sr_tank = [_sr_d._dhw_temperature]
+    _sr_d.hass.states.set("sensor.t", FakeState("unavailable"))
+    _sl_asyncio.run(_sr_d._update_current_state())
+    _sr_tank.append(_sr_d._dhw_temperature)
+    _sr_d._weather_forecast = [{"datetime": (_FR_NOW + timedelta(hours=h)).isoformat(), **({"humidity": r} if r else {})}
+                               for h, r in ((0, None), (1, 60), (2, 70))]
+    _sr_damp = []
+    for _sr_h in (0, 1.5, 2.5, 3.5):
+        _ep_dt.freeze(_FR_NOW + timedelta(hours=_sr_h))
+        _sr_damp.append(_sr_d._current_humidity())
+finally:
+    _ep_dt.freeze(None)
+R.check("a lost valve target hands the plan back the configured one, and a returned one is read again (D1-s2-03)",
+        _sr_targets == [27.0, 22.5, 28.0] and _sr_none == 22.5, f"{_sr_targets} {_sr_none}")
+R.check("a lost hot water sensor leaves no reading behind", _sr_tank == [54.0, None], str(_sr_tank))
+R.check("the humidity is the covering row's, the first one's before it, and none past the forecast's end", _sr_damp == [60.0, 60.0, 70.0, None], str(_sr_damp))
+
+R.section("rooms, room sources and one clamp")
+_SR_ZONES = (_SrGroup("a", "A", rooms=("climate.a",)), _SrGroup("b", "B", rooms=("climate.b", "climate.c")), _SrGroup("c", "C"),
+             _SrGroup("d", "D", rooms=("climate.b",), sensor_entity="sensor.d"))
+_SR_LIST = (_SrRoom("climate.a", 19.0), _SrRoom("climate.b", 20.0), _SrRoom("climate.c", 22.0))
+
+
+def _sr_zones(indoor, rooms):
+    return _sr_in.read_groups(_InReader(FakeHass({"sensor.d": _ff_at("18", unit="°C")}), {}, now=lambda: _FR_NOW), _SR_ZONES, indoor, rooms)
+
+
+R.check("a zone is read by its own sensor, the first by the house's, and any other by the mean of its rooms (D17-s1-03)",
+        _sr_zones(21.0, _SR_LIST) == [21.0, 21.0, None, 18.0] and _sr_zones(None, _SR_LIST) == [19.0, 21.0, None, 18.0]
+        and _sr_zones(21.0, ()) == [21.0, None, None, 18.0], str(_sr_zones(None, _SR_LIST)))
+R.check("with one of a zone's two rooms dead the other stands for it, with both dead nothing does",
+        [_sr_zones(21.0, (replace(_SR_LIST[1], problem=b), replace(_SR_LIST[2], problem="stale")))[1] for b in (None, "stale")] == [20.0, None])
+
+_SR_HW = {"sensor.as": "70", "sensor.bs": "50", "sensor.ap": "1", "sensor.bp": "2", "binary_sensor.af": "on", "binary_sensor.bf": "off"}
+
+
+def _sr_slots_read(kind):
+    """What each room-source slot of ``kind`` reads, its entities crossed with the other's nowhere."""
+    config = {f"room_source_{s}_{k}": v for s in "ab" for k, v in (
+        ("kind", kind), ("surface_entity", f"sensor.{s}s"), ("power_entity", f"sensor.{s}p"), ("flag_entity", f"binary_sensor.{s}f"))}
+    reader = _InReader(FakeHass({k: FakeState(v, unit="kW" if k.endswith("p") else "°C") for k, v in _SR_HW.items()}), config)
+    out = [[None if r is None else (r.key, r.value, r.flag) for r in _sr_rs._read_slot(reader, spec)] for spec in _sr_rs.specs(config)]
+    states = _sr_rs.observe_cycle({}, reader, _FR_NOW, 20.0, config, dt_h=0.25)
+    return out, {s: (st.release_kw > 0.0, st.firing_since is not None) for s, st in states.items()}
+
+
+R.check("room source A reads A's surface, power and flag and B reads B's, by kind (D7-s3-10)",
+        _sr_slots_read("stove") == ([[(f"room_source_{s}_surface_entity", c, None), None, (f"room_source_{s}_flag_entity", None, f)]
+                                     for s, c, f in (("a", 70.0, True), ("b", 50.0, False))], {"a": (True, True), "b": (True, False)})
+        and _sr_slots_read("electric-panel") == ([[None, (f"room_source_{s}_power_entity", kw, None), (f"room_source_{s}_flag_entity", None, f)]
+                                                  for s, kw, f in (("a", 1.0, True), ("b", 2.0, False))], {"a": (True, True), "b": (True, False)}),
+        str([_sr_slots_read(k) for k in ("stove", "electric-panel")]))
+
+
+def _sr_peak(kind, rated, **state):
+    spec = replace(_sr_rs.specs({"room_source_b_kind": kind, "room_source_b_flag_entity": "x"})[0], decay_hours=1.0, rated_kw=rated)
+    return round(float(_sr_rs.slot_forecast(spec, _sr_rs.SlotState(**state), 8, 0.25).max()), 3)
+
+
+_SR_STOVE = {"release_kw": 10.0, "stored_kwh": 10.0}
+R.check("the rating given for a stored source bounds the heat planned from it, and without one its own release does (D17-s1-72)",
+        [_sr_peak("stove", r, **_SR_STOVE) for r in (2.0, 50.0, 0.0)] == [2.0, 8.848, 8.848], str([_sr_peak("stove", r, **_SR_STOVE) for r in (2.0, 50.0, 0.0)]))
+R.check("null: an instant source follows its rating as before", [_sr_peak("other-instant", r, release_kw=r) for r in (1.0, 4.0)] == [1.0, 4.0])
+_sr_nan = _sr_math.nan
+R.check("one clamp: inside, past either end, and not a number, which is the low end wherever it is asked (D7-s3-79)",
+        [_in_const.clamp(v, 1.0, 2.0) for v in (1.5, 0.0, 9.0, _sr_nan, 1.0, 2.0, -_sr_math.inf, _sr_math.inf)] == [1.5, 1.0, 2.0, 1.0, 1.0, 2.0, 1.0, 2.0]
+        and _in_const.clamp(3, 0, 6) == 3 and _sr_derate(0.0) == 1.0 and _sr_overlap(0.0, _sr_nan, [(0.0, 5.0)]) == 0.0)
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
