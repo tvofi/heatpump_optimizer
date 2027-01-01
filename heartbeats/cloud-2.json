@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2027-01-01T04:09:50Z",
+  "updated_at": "2027-01-01T04:12:48Z",
   "state": "working",
   "max_slots": 3,
   "free_slots": 1,
@@ -8,7 +8,7 @@
     "r13-find-D3-s1-neon-opus",
     "r13-find-D3-s1-neon-resume3"
   ],
-  "load_avg": 5.17,
-  "mem_free_mb": 13100,
+  "load_avg": 5.63,
+  "mem_free_mb": 13818,
   "note": "D3-s1 resume3 queued behind D3-s1-opus"
 }
