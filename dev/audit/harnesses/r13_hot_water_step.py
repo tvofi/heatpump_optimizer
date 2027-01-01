@@ -9,7 +9,8 @@ Commands:
 
 Sets: own (68 houses with a tank of their own), stores (54 layered, tank-in-tank and uniform stores, outlet limit none, 45, 55 C),
 derate (24 houses on a pump that loses efficiency near full power), coil (12 two-zone houses whose refill water runs through the
-wood tank), due (32 houses, a disinfection cycle due), starts (48 houses where a start costs 1), dry (12 houses without hot water: the null).
+wood tank), due (32 houses, a disinfection cycle due), starts (48 houses where a start costs 1), hysteresis (96 houses whose pump starts a charge only on a tank
+2, 4 or 8 K under its target), dry (12 houses without hot water: the null).
 
 RESULT misses_more=   plans whose tank ends further under what the plan owes, by over 0.02 K h, walked by the tree that compares. 0 wanted.
 RESULT worst_step_k=  the most any one step ends further under its need, K.
@@ -70,6 +71,9 @@ def houses(name):
     if name == "starts":
         return [house(store, two, out_c=out_c, start_cost=1.0, limited=limited) for store, two, out_c, limited in product(
             STORES, zones, (-12.0, 0.0, 12.0), zones)]
+    if name == "hysteresis":
+        return [house(store, two, litres, pump=pump, out_c=out_c, hyst=hyst) for store, two, litres, pump, out_c, hyst in product(
+            STORES, zones, (150.0, 250.0), (3.0,), (-2.0, 4.0), (2.0, 4.0, 8.0))]
     if name == "dry":
         return [house("own", two, out_c=out_c, loss=loss, dry=True) for two, out_c, loss in product(zones, (-12.0, 0.0, 12.0), (0.12, 0.22))]
     raise SystemExit(f"no set {name!r}")
@@ -97,7 +101,7 @@ def built(h, seed):
     outdoor = h["out_c"] + 2.5 * np.sin((hours - 9.0) * np.pi / 12.0)
     state = replace(made["state"], room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, dhw_temperature=50.0,
                     buffer_tank_temperature=38.0, outdoor_temperature=float(outdoor[0]), solar_radiation=0.0,
-                    wood_tank_temperature=h.get("wood_c", made["state"].wood_tank_temperature), dhw_hours_since_legionella=h.get("since_h", 24.0))
+                    wood_tank_temperature=h.get("wood_c", made["state"].wood_tank_temperature), dhw_hours_since_legionella=h.get("since_h", 24.0), dhw_start_hysteresis_k=h.get("hyst"))
     return HeatPumpOptimizer(ThermalModel(params), config), state, price, outdoor
 
 

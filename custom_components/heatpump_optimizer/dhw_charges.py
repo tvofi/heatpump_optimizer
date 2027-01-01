@@ -662,14 +662,19 @@ class _Yardstick:
         charge = self.planner.charge_runs
         return charge is None or charges_run(plan, self.lowest_kw, not charge.clamped)
 
+    def idle_steps(self, judged: _Judged) -> np.ndarray:
+        """The charging steps of a plan that the pump would stand idle in: on its tank it starts no charge there."""
+        on: np.ndarray = judged.plan > 0.0
+        return on & ~startable_steps(judged.plan, judged.temps, self.start_below, self.running)
+
     def may_replace(self, trial: _Judged, kept: _Judged, top: np.ndarray) -> bool:
         """Whether ``trial`` is no worse for the tap or the pump than ``kept``: no more missed, no step over ``top``, no
-        charge left a fragment, and every step it adds or raises one the pump would charge in."""
-        added = (trial.plan > 0.0) & (trial.plan != kept.plan)
+        charge left a fragment, and no step the pump stands idle in that it did not already leave idle. Every charge is
+        asked, not the changed steps alone: a charge split, or a tank warmer by a little, takes a later one its start."""
         return bool(
             trial.missed <= kept.missed + 1e-6 and np.all(trial.temps[1:] <= top)
             and (self.runs_whole(trial.plan) or not self.runs_whole(kept.plan))
-            and np.all(startable_steps(trial.plan, trial.temps, self.start_below, self.running)[added]))
+            and not np.any(self.idle_steps(trial) & ~(self.idle_steps(kept) & (trial.plan == kept.plan))))
 
 
 def _changes(rule: _Yardstick, kept: _Judged, free: np.ndarray, served: np.ndarray) -> Iterator[np.ndarray]:

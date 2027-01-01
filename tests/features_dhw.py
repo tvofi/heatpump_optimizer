@@ -696,6 +696,26 @@ R.check("no charge moves to a step the pump would not start in; null: one that s
         min(_st_start[44.5][0]) >= 6 and min(_st_start[50.0][0]) < 2 and all(map(_st_holds, _st_start.values())),
         repr([out for out, _gap in _st_start.values()]))
 
+# One run of five steps opens on a cold tank; its dear middle step is not needed. Without it the rest of the run would open on a
+# tank the pump calls warm, and never start.
+_st_dear_mid = np.where(np.arange(_ST_N) == 11, 5.0, np.where(np.arange(_ST_N) < 9, 1.5, 1.0))
+_st_run = {below: _st_ship({k: 1.5 for k in range(9, 14)}, {14: 55.0}, prices=_st_dear_mid,
+                           start_below=None if below is None else np.full(_ST_N, below)) for below in (45.5, None)}
+
+
+def _st_starts(out, below):
+    """The charging steps of ``out`` the pump stands idle in, on its own tank."""
+    plan = np.array([out.get(k, 0.0) for k in range(_ST_N)])
+    planner = _sc_dp.DhwPlanner(ThermalModel(ThermalParameters(
+        dhw_enabled=True, dhw_tank_volume=200.0, min_electrical_power=1.0, max_electrical_power=4.0)), SimpleNamespace(pv_export_price=0.0))
+    temps = planner._dhw_plan_temps(plan, 46.0, np.full(_ST_N, 2.0), np.full(_ST_N, 0.1), 0.25)
+    return np.flatnonzero((plan > 0.0) & ~_st_dc.startable_steps(plan, temps, np.full(_ST_N, below), False)).tolist()
+
+
+R.check("a dear step inside a run is not dropped where the rest of the run would then never start; null: with no start condition it is",
+        _st_starts(_st_run[45.5][0], 45.5) == [] and 11 not in _st_run[None][0] and _st_starts(_st_run[None][0], 45.5) != [],
+        repr([out for out, _gap in _st_run.values()]))
+
 _st_add = _st_ship({}, {20: 50.0})
 R.check("a need the plan misses and some plan meets is heated for, before it is due",
         _st_add[0] != {} and max(_st_add[0]) <= 20 and _st_holds(_st_add), repr(_st_add[0]))
