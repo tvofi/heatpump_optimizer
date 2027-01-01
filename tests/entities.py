@@ -4198,12 +4198,16 @@ def _p2_registry(sources):
                      "on the historical grid via np.searchsorted; no live state age is decided",
                  # #2271: the replay half copies the recorder's rows, as the
                  # export copies them out of SQLite; no age is decided there.
-                 "debugger.py::_since":
+                 "debugger.py::records":
                      "cuts a recorded history at the window's start by each "
-                     "row's own last_updated, the export's SQL window rule",
-                 "debugger.py::_record":
-                     "writes a recorded row's last_updated and last_reported "
-                     "verbatim, the export's row shape; nothing reads them as an age",
+                     "row's own last_updated, the export's SQL window rule, and "
+                     "writes it verbatim; nothing reads it as an age",
+                 "debugger.py::_reported":
+                     "picks the latest recorded last_reported of one state for "
+                     "the export's reported cell; nothing reads it as an age",
+                 "setup_history.py::read":
+                     "copies each recorded row's last_updated and last_reported "
+                     "out of the recorder for that cell; no age is decided",
                  # #2234: which age TABLE applies, never the age itself.
                  "inputs.py::source_polls":
                      "compares last_reported with last_updated, the re-report "

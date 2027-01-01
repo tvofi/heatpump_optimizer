@@ -1603,6 +1603,49 @@ def controls() -> list[tuple[str, bool, str]]:
          inv_no_default(published, defaults, [reading_c(v, "°F") for v in fahrenheit]))
     kept = [reading_c(41.0, unit) for unit in ("%", None)]
     res.append(("control:no_default:another_unit_is_kept", kept == [41.0, 41.0], str(kept)))
+    day = datetime(2026, 1, 15, tzinfo=timezone.utc)
+    held = Recording({"sensor.price": [[(day + timedelta(hours=h)).isoformat(), str(h), None, None] for h in range(15)]})
+    told = {day + timedelta(hours=14, minutes=45): 99.0, day + timedelta(hours=15): 7.0}
+    until, asked = day + timedelta(hours=15), day + timedelta(hours=14)
+    fetched = fetched_prices(held, "sensor.price", told, until, asked)
+    morning = fetched_prices(held, "sensor.price", {}, day + timedelta(days=3), day + timedelta(hours=12))
+    res.append(("control:prices:past_the_recording_only_what_was_issued",
+                len(fetched) == 61 and [r["total"] for r in fetched[-2:]] == [14.0, 7.0]
+                and len(morning) == 96 and fetched_prices(held, None, {}, until, asked) == [],
+                f"{len(fetched)} {fetched[-2:]} {len(morning)}"))
+    # The loop double: what a coroutine spawns runs, a callback hears its end, and one
+    # that fails or never ends is named.
+    class Bare(Loop, type("Base", (), {})):
+        """The double without the rest of the hass."""
+
+    loop, heard = Bare(), []
+
+    async def second() -> None:
+        heard.append("second")
+
+    async def first() -> None:
+        loop.async_create_task(second()).add_done_callback(lambda task: heard.append(task.done()))
+
+    async def broken() -> None:
+        raise ValueError("planted")
+
+    async def stuck() -> None:
+        await asyncio.Event().wait()
+
+    loop.async_create_task(first())
+    before = list(heard)
+    loop.settle()
+    clean = list(loop.failed)
+    loop.async_create_task(broken())
+    loop.settle()
+    globals()["SETTLE_S"], held_s = 0.01, SETTLE_S
+    loop.async_create_task(stuck())
+    loop.settle()
+    globals()["SETTLE_S"] = held_s
+    loop.runner.close()
+    res.append(("control:spawned", before == clean == [] and heard == ["second", True] and len(loop.names) == 4
+                and [line.split(": ", 1)[1] for line in loop.failed] == [
+                    "ValueError: planted", "still running after 0.01 s"], f"{before} {heard} {clean} {loop.failed}"))
     counters = {BOOKED["energy"]: [1.0, None, 3.0], BOOKED["cost"]: [0.0, 1.0, 1.15]}
     pair("booked", booked_offenders(counters, {"energy": 2.0, "cost": 1.2}),
          booked_offenders(counters, {"energy": 2.0, "cost": 1.15})
@@ -3543,6 +3586,31 @@ class Recording:
         return rows[first:]
 
 
+def fetched_prices(rec: Recording, series: str | None, issued: dict[datetime, float],
+                   known_until: datetime, now: datetime) -> list[dict]:
+    """The quarters Tibber has published at ``now``, as the integration stores them: today,
+    and tomorrow from 13:00, each at the price its sensor recorded.
+
+    Past ``known_until``, the recording's last row, that sensor says nothing, and its last
+    price would stand for the rest of the horizon (D15-s3-74). A quarter there takes the
+    price the home's own solves were ``issued``, else has no row, as one not published."""
+    from homeassistant.util import dt as dt_util
+
+    day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    span = 2 if now.hour >= 13 else 1
+    rows = []
+    # The day's quarters walked in UTC: a wall-clock walk invents the
+    # spring gap's four quarters and folds the autumn hour onto one.
+    t = dt_util.as_utc(day0)
+    while t < day0 + timedelta(days=span):
+        row = rec.at(series, t) if series and t < known_until else None
+        value = _num(row[1]) if row else issued.get(t)
+        if value is not None:
+            rows.append({"total": value, "starts_at": dt_util.as_local(t).isoformat(), "level": "NORMAL"})
+        t += timedelta(minutes=15)
+    return rows
+
+
 def _num(value: object) -> float | None:
     try:
         v = float(value)  # type: ignore[arg-type]
@@ -3733,7 +3801,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
 
     fixture = json.loads(path.read_text())
     # The home's own zone, whoever calls: a tool run from a shell carries none (D15-s3-04).
-    dt_util.DEFAULT_TIME_ZONE = ZoneInfo(fixture.get("time_zone") or "UTC")
+    callers_zone = dt_util.DEFAULT_TIME_ZONE
+    dt_util.DEFAULT_TIME_ZONE = zone = ZoneInfo(fixture.get("time_zone") or "UTC")
     rec = Recording(fixture["states"])
     recorded = fixture["entry"]
     entry = FakeEntry(data=recorded["data"], options=recorded["options"])
@@ -3817,27 +3886,11 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
         from heatpump_optimizer.price_model import entity_priced
 
         if not entity_priced(config):
-            # Past the recording's last row nothing is known of the price: a step there takes
-            # what the home was told (``issued_prices``) or stays unknown, as it was to the
-            # home, and the integration fills it with its own model (D15-s3-74).
             known_until = max(filter(None, (rec.newest(), end)))
             issued = {_ts(at): price for at, price in fixture.get("issued_prices") or ()}
 
             async def recorded_prices() -> None:
-                now = dt_util.now()
-                day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
-                span = 2 if now.hour >= 13 else 1
-                rows = []
-                # The day's quarters walked in UTC: a wall-clock walk invents the
-                # spring gap's four quarters and folds the autumn hour onto one.
-                t = dt_util.as_utc(day0)
-                while t < day0 + timedelta(days=span):
-                    row = rec.at(price_series, t) if price_series and t < known_until else None
-                    value = _num(row[1]) if row else issued.get(t)
-                    if value is not None:
-                        rows.append({"total": value, "starts_at": dt_util.as_local(t).isoformat(),
-                                     "level": "NORMAL"})
-                    t += timedelta(minutes=15)
+                rows = fetched_prices(rec, price_series, issued, known_until, dt_util.now())
                 if not rows:
                     raise UpdateFailed("the fixture records no price series")
                 coord._prices = rows
@@ -4028,6 +4081,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
         t += step
     hass.runner.close()
     dt_util.freeze(None)
+    dt_util.DEFAULT_TIME_ZONE = callers_zone
     ref_cpu += [reference_solve()[1] for _ in range(3)]
     loop_ref_cpu += [reference_loop() for _ in range(3)]
     results["spawned"] = hass.failed
@@ -4060,7 +4114,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             "results": {k: v[:12] + ([f"... {len(v) - 12} more"] if len(v) > 12 else [])
                         for k, v in results.items()},
             "counts": {k: len(v) for k, v in results.items()},
-            "spawned": len(hass.names),
+            "spawned": len(hass.names), "time_zone": str(zone),
             "away": away_seen,
             "cold_restarts": cold_seen,
             # In the window, after its last cycle: no cycle was left to replay them at.

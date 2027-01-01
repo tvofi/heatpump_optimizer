@@ -41,6 +41,7 @@ for _p in (ROOT / "tests" / "hastub", ROOT / "tests", ROOT / "custom_components"
     if s not in sys.path:
         sys.path.insert(0, s)
 
+import home_download  # noqa: E402
 from home_download import load_bundle, missing_replay, read_download, unwrap_download  # noqa: E402,F401
 
 SCHEMAS = ("hpo-debug/1", "hpo-debug/2", "hpo-debug/3")
@@ -628,6 +629,7 @@ def gate_checks() -> list[tuple[str, bool, str]]:
          lead == [None, None, "7"], str(lead)),
         ("debug ingest: the CLI ingests a clean bundle and exits 0", rc == 0, str(rc)),
         *_sweep_gate_checks(clean),
+        *home_download.gate_checks(),
     ]
 
 

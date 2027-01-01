@@ -263,15 +263,16 @@ def _main_cold_restart_check(replay_doc: dict) -> tuple[str, bool, str]:
             [sys.executable, str(Path(__file__).resolve()), "--fixture", str(path),
              "--start", start.isoformat(), "--end", at[60], "--step-minutes", "30"],
             capture_output=True, text=True, cwd=ROOT,
-            env=replay_mod.child_env(replay_doc.get("time_zone") or "UTC"))
+            env=replay_mod.child_env("UTC"))  # the document's zone holds, not the caller's
     lines = [ln for ln in proc.stdout.splitlines() if ln.startswith("RESULT cold_restart")]
     replayed = [json.loads(ln.split("=", 1)[1]) for ln in lines
                 if ln.startswith("RESULT cold_restart=")]
     return (
         "debug replay: the command line prints one cold_restart line for the restart its window "
         "replays, names the one after the last cycle as not replayed, and neither for one "
-        "before the window or at its end",
-        proc.returncode == 0 and "RESULT cycles=2 unit=count" in proc.stdout.splitlines()
+        "before the window or at its end; run from a shell in UTC it replays in the home's zone",
+        proc.returncode == 0 and f"RESULT time_zone={replay_doc['time_zone']} unit=identifier" in proc.stdout.splitlines()
+        and "RESULT cycles=2 unit=count" in proc.stdout.splitlines()
         and [(row["t"], row["optimization_status"]) for row in replayed] == [(at[30], "not_run")]
         and [ln for ln in lines if not ln.startswith("RESULT cold_restart=")]
         == [f"RESULT cold_restart_not_replayed={at[45]}"],
@@ -300,14 +301,14 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
     final = {f"{DOMAIN}_x_energy": {"total_energy_kwh": 9.0}, f"{DOMAIN}_x_thermal_learning": {"n": 99}}
     rows = [{"t": hours(count)} for count in (0.5, 20, 10)]
 
-    def run(snapshots: list, *argv: str, cycle_rows=rows, stores=final, counts=None):
+    def run(snapshots: list, *argv: str, cycle_rows=rows, stores=final, counts=None, cycles=1):
         held = {**stores, **({f"{DOMAIN}_x_snapshots": {"snapshots": snapshots}} if snapshots else {})}
         bundle = {"replay": replay_doc, "cycle_rows": cycle_rows, "stores": held}
         seen, out = [], io.StringIO()
 
         def seeded(doc, given, _step):
             seen.append((doc["window"], given))
-            return {"cycles": 1, "counts": {**dict.fromkeys(JUDGED, 0), **(counts or {})}, "cold_restarts": [], "cold_restarts_not_replayed": []}
+            return {"cycles": cycles, "time_zone": "UTC", "counts": {**dict.fromkeys(JUDGED, 0), **(counts or {})}, "cold_restarts": [], "cold_restarts_not_replayed": []}
 
         with mock.patch.object(debug_ingest, "load_bundle", lambda _path: bundle), \
                 mock.patch.dict(globals(), run_seeded=seeded), contextlib.redirect_stdout(out):
@@ -329,6 +330,8 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
     bare, bare_lines, bare_word, _ = run([], *window, stores={})
     _, norow_lines, _, _ = run([], *window, cycle_rows=[])
     _, _, failed, _ = run([snap(1, 1)], *window, counts={"finite": 1})
+    _, _, idle, _ = run([snap(1, 1)], *window, cycles=0)
+    _, _, unbooked, _ = run([snap(1, 1)], *window, counts={"booked": 1})
     _, _, voided, _ = run([], *window, counts={"finite": 1})
     # One edge cut alone: the other half of ``cut`` reads the bundle's own edge.
     head_late, _, head_word, head_held = run([snap(7, 3)], "--start", hours(6))
@@ -352,6 +355,8 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
          and late_lines == ["RESULT seed=export unit=identifier", "RESULT seed_minus_start_s=50400 unit=s",
                             "SEED LATER than the window's start by 50400 s: the learners hold its future"]
          and failed == verdict("fail") and len(odd) == 3, f"{late_lines} {late_word} {reset_word} {failed}"),
+        ("debug replay: a window that replayed no cycle, or whose booked cost is not the meter's, "
+         "does not pass", idle == unbooked == verdict("fail"), f"{idle} {unbooked}"),
         ("debug replay: a window cut by --start alone is void with no snapshot before it, and is "
          "seeded from one that is",
          head_late == head_held and head_word == verdict("void")
@@ -516,7 +521,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"RESULT cycles={cycles} unit=count")
     for name in JUDGED:
         print(f"RESULT {name}={counts[name]} unit=count")
-    print(f"RESULT time_zone={replay_doc.get('time_zone') or 'not recorded, replayed in UTC'} unit=identifier")
+    print(f"RESULT time_zone={verdict['time_zone']} unit=identifier")
+    if not replay_doc.get("time_zone"):
+        print("NO ZONE: the document names none, so its local times are read as UTC")
     print(f"RESULT price_steps_issued={len(replay_doc.get('issued_prices') or ())} unit=count")
     print(f"RESULT learners_restarted={','.join(restarted) or 'none'} unit=identifier")
     for line in cold_restart_lines(verdict):
