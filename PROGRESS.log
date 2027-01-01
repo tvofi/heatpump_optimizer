@@ -14,3 +14,5 @@
 1798767088 HB alive
 1798767092 HB load 1.61; woodplant running 7m lines=1 last=wood-plant; woodquick running 0m lines=1 last=wood-plant
 1798767395 HB load 3.24; woodplant running 12m lines=1 last=wood-plant; woodquick running 5m lines=1 last=wood-plant; wp running 1m lines=1 last=grid [(12.0, 6), (12.0, 17), (12.0, 22), (8.0, 6), (8.0, 17), (8.0, 22), (4.0, 6
+1798768384 HB alive
+1798768384 HB load 2.59; woodplant running 28m lines=11 last=  fire  4.0 kW from 17:00 (32.0 kWh_th): plan 126.90 drawn 126.25; m 1.2: calibr; woodquick running 22m lines=17 last=  fire  8.0 kW from 06:00 (32.0 kWh_th): plan 52.24 drawn 51.58; m 1.2: calibrat; wp ended rc=0 lines=11 last=(0.0, 0) plan 63.05 drawn 63.05 less 0.00 %
