@@ -17,3 +17,4 @@
 1798764735 HB alive
 1798764741 HB load 1.66; bd_two running 6m lines=0 last=; cl2 ended rc=0 lines=1 last=rc 0; closure_st ended rc=0 lines=1 last=rc=1; gen ended rc=0 lines=1 last=30 findings 8 nonfindings {'D5.M1': (0, 0, 0, Counter({'not_reached': 8})), 'D5.; selftests ended rc=0 lines=18 last=gov rc=0 lines=22; suites ended rc=0 lines=30 last=/root/audit-r13-baseline/dev/audit/rounds/round13/D5/s8/run_suites.sh: line 14: ; suites2 ended rc=0 lines=13 last=done tests/rolling.py rc=0 lines=47; suites3 ended rc=0 lines=8 last=done tests/card.mjs rc=0 lines=2494; suites_js ended rc=0 lines=7 last=done tests/md_tables.mjs rc=0 lines=7; wt ended rc=0 lines=4 last=drift 1
 1798764978 DONE returned
+1798764984 DONE finished
