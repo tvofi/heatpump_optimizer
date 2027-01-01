@@ -1,6 +1,6 @@
 INCOMPLETE
 
-Rows so far: 6 of 12. rows.jsonl: perturb.py rows, with load_start/load_end (1, 5, 15 minute load average) added per row.
+Rows so far: 7 of 12. rows.jsonl: perturb.py rows, with load_start/load_end (1, 5, 15 minute load average) added per row.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, harness a469efffa30f60efe9fc37e73c67123ad31da528 seats/D11-s3/.
 Only change to a row besides the load fields: a box path inside a string is replaced by <path>. Cells run up to four at a time, one clone each.
 
@@ -12,3 +12,4 @@ Only change to a row besides the load fields: a box path inside a string is repl
 | tools/pr/prepr.sh:650:74 | red | 1 | 3260.8 | 0.94 0.97 0.68 | 4.40 4.29 4.45 |
 | tools/pr/prepr.sh:883:55 | green | 0 | 3285.5 | 0.94 0.97 0.68 | 4.33 4.27 4.44 |
 | tools/pr/prepr.sh:1303:2 | red | 1 | 643.5 | 4.40 4.29 4.45 | 1.86 5.08 4.95 |
+| tools/pr/prepr.sh:1428:99 | red | 1 | 644.9 | 4.10 4.22 4.43 | 2.44 4.94 4.91 |
