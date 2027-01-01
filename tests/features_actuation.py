@@ -9981,7 +9981,7 @@ R.section("R12-SEAM-actuation-feedback part 2: proportional power-feedback law a
 _AF_T0 = _FB_T0
 _AF_SET, _AF_RET, _AF_SUP, _AF_POW = "number.af_set", "sensor.af_ret", "sensor.af_sup", "sensor.af_pow"
 _AF_MODE, _AF_TANK, _AF_DHW = "select.af_mode", "sensor.af_tank", "number.af_dhw"
-_af_ids = iter(range(1, 1000))
+_af_ids = _cs_itertools.count(1)
 
 
 def _af_try(fn):
@@ -10673,5 +10673,222 @@ R.check(
     isinstance(_af_nm, tuple) and all(s == 1 and t >= 50.0 for s, t in _af_nm),
     f"{_af_nm!r}",
 )
+
+
+R.section("R13-HOTFIX-LIVE-1: the power-feedback law asks a pump over its plan for less on any step (#5064)")
+from plants import _sc_loop  # noqa: E402
+
+
+_SpStep = type(_ca_pa.ArbiterState().coarse)
+_SP_ABLE = {"endured_k": 9.0}  # a pump known to run on through any coarse step
+
+
+def _sp_written(step, reading, draw, *, offset=0.0, last=None, coarse=None, **limits):
+    """What the law writes for a running pump on a ``step`` grid: plan 1 kW, high limit 44; ``last`` is the value in force."""
+    c = _af_coord(water=reading, flow_heat_c=45.0, step=step, power_kw=draw, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0, **limits)
+    held = _ca_pa.ArbiterState(offset_k=offset)
+    for name, value in (coarse or {}).items():
+        setattr(held.coarse, name, value)
+    if last is not None:
+        held.written["space_setpoint"] = (last, _AF_T0)
+    return _ca_pa._feedback(held, c.arbiter_inputs(draw), _AF_T0, 40.0, True), held
+
+
+def _sp_grid():
+    """(writes at or over the water though the draw is over the plan, writes under it though the draw is under)."""
+    wrong = ([], [])
+    for step in (0.1, 0.5, 1.0, 2.0):
+        for tenth in range(300, 420):
+            for over, draw in enumerate((0.7, 2.5)):
+                out = _sp_written(step, tenth / 10, draw, coarse=_SP_ABLE)[0]
+                if (out >= tenth / 10) if over else (out <= tenth / 10):
+                    wrong[1 - over].append((step, tenth / 10, out))
+    return wrong
+
+
+_sp_over, _sp_under = _af_try(_sp_grid)
+R.check("#5064: on a step of 0.1, 0.5, 1 or 2 K a draw well over the plan is written under the water, and one under the plan over it",
+        not _sp_over and not _sp_under, f"over {_sp_over[:3]} ({len(_sp_over)}), under {_sp_under[:3]} ({len(_sp_under)})")
+
+_sp_fine = [_sp_written(0.1, 35.0, d)[0] for d in (1.0, 1.1, 2.5)]
+R.check("#5064: a 0.1 K step keeps the law's own depth: on the plan the water, 0.1 kW over it 0.1 K under, far over it 0.3 K under",
+        _sp_fine == [35.0, 34.9, 34.7], f"{_sp_fine}")
+
+_sp_hold = [_sp_written(1.0, 36.0, d, last=35.0)[0] for d in (2.5, 1.3, 1.1, 0.7)], [_sp_written(1.0, r, 2.5, last=36.0)[0] for r in (35.4, 35.5, 37.0)]
+R.check("#5064: while a deeper step must wait, a pump over its plan keeps the value in force and the water does not pull it up; a shallow step "
+        "goes at once; a pump under its plan is raised", _sp_hold == ([35.0, 35.0, 35.0, 37.0], [35.0, 36.0, 36.0]), f"{_sp_hold!r}")
+
+
+def _sp_limits():
+    """A controller cut, a low limit and the gate hold though a coarse step would pass them; the high limit holds upward."""
+    c = _af_coord(water=35.0, flow_heat_c=45.0, step=1.0, power_kw=2.5, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
+    able = lambda **k: _ca_pa.ArbiterState(coarse=_SpStep(**_SP_ABLE), **k)  # noqa: E731
+    cut = _ca_pa._feedback(able(feedback=_ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True, cut_lo_c=35.0)), c.arbiter_inputs(2.5), _AF_T0, 40.0, True)
+    c.hass.states.set("sensor.sp_lo", FakeState("34.5", unit="°C"))
+    c.config = type(c.config).from_mapping({**dict(c.config), "space_setpoint_low_limit_entity": "sensor.sp_lo"})
+    low = _ca_pa._feedback(able(), c.arbiter_inputs(2.5), _AF_T0, 40.0, True)
+    held = _ca_pa.ArbiterState(written={"space_setpoint": (33.0, _AF_T0)})
+    kept = _ca_pa._feedback(held, c.arbiter_inputs(2.5), _AF_T0, 40.0, True)
+    gate = _ca_pa._gate_c(c.arbiter_inputs())
+    return cut, low, kept, _sp_written(1.0, gate + 1.0, 2.5, coarse=_SP_ABLE)[0] - gate, _sp_written(1.0, 47.0, 2.5)[0], _sp_written(2.0, 44.5, 0.7)[0]
+
+
+_sp_lim = _af_try(_sp_limits)
+R.check("#5064: neither a step under the water nor a held value passes a controller cut, its low limit, the gate or the high limit",
+        _sp_lim == (35.0, 35.0, 35.0, 1.0, 44.0, 44.0), f"{_sp_lim!r}")
+
+
+def _sp_rule(*events, gap=1.0, **known):
+    """A ``CoarseStep`` driven through ``(seconds, running, full)`` passes that ask for ``gap``; the answers and the step."""
+    step, out = _SpStep(**known), []
+    for at, running, full in events:
+        now = _AF_T0 + timedelta(seconds=at)
+        step.judge(running, now)
+        out.append(running and step.allows(gap, full, 0.3, now))
+    return out, step
+
+
+def _sp_grow(first, then):
+    """A step in force for 30 s at each of two gaps."""
+    step = _SpStep()
+    for at, gap in ((0, first), (30, then)):
+        step.judge(True, _AF_T0 + timedelta(seconds=at))
+        step.allows(gap, True, 0.3, _AF_T0 + timedelta(seconds=at))
+    step.judge(True, _AF_T0 + timedelta(seconds=60))
+    return step
+
+
+_sp_m = 60
+_sp_wait = _sp_rule((0, 1, 1), (9 * _sp_m + 59, 1, 1), (10 * _sp_m, 1, 1))[0]
+_sp_again = _sp_rule((0, 1, 1), (5 * _sp_m, 1, 0), (6 * _sp_m, 1, 1), (11 * _sp_m, 1, 1), (16 * _sp_m, 1, 1))[0]
+_sp_known = [_sp_rule((0, 1, 1), gap=g, endured_k=e)[0] for g, e in ((0.45, 0.0), (0.46, 0.0), (1.0, 1.0), (1.01, 1.0), (0.0, 1.0))]
+R.check("#5064 rule: a step over 0.45 K waits for ten minutes of full ask, an ask for less starts the wait over, and a depth the pump has run on "
+        "through does not wait", _sp_wait == [False, False, True] and _sp_again == [False, False, False, False, True] and _sp_known == [[True], [False], [True], [False], [False]], f"{_sp_wait} {_sp_again} {_sp_known}")
+
+_sp_runs = {name: (round(st.endured_k, 2), st.stopped_gap[0] if st.stopped_gap else st.suspect) for name, st in {
+    "ran 45 s": _sp_rule((0, 1, 1), (45, 1, 1), gap=0.4)[1], "ran 44 s": _sp_rule((0, 1, 1), (44, 1, 1), gap=0.4)[1],
+    "ran, passes 30 s apart": _sp_rule((0, 1, 1), (30, 1, 1), (60, 1, 1), gap=0.4)[1],
+    "replaced before": _sp_rule((0, 1, 1), (30, 1, 0), (90, 1, 0), gap=0.4)[1],
+    "deeper known": _sp_rule((0, 1, 1), (60, 1, 1), gap=0.4, endured_k=0.9)[1],
+    "grew deeper": _sp_grow(0.35, 0.45), "grew shallower": _sp_grow(0.45, 0.35),
+    "stopped once": _sp_rule((0, 1, 1), (60, 0, 0), gap=0.4)[1], "stopped, not in force": _sp_rule((0, 1, 1), (30, 1, 0), (60, 0, 0), gap=0.4)[1],
+    "stopped, within the law's depth": _sp_rule((0, 1, 1), (60, 0, 0), gap=0.3)[1],
+    "stopped twice": _sp_rule((0, 1, 1), (60, 0, 0), (120, 1, 1), (140, 0, 0), gap=0.4)[1],
+    "stopped, ran on, stopped": _sp_rule((0, 1, 1), (60, 0, 0), (120, 1, 1), (180, 1, 1), (240, 0, 0), gap=0.4)[1],
+    "ran on, stopped": _sp_rule((0, 1, 1), (60, 1, 1), (120, 0, 0), gap=0.4)[1],
+    "ran on, stopped three times": _sp_rule((0, 1, 1), (60, 1, 1), (120, 0, 0), (180, 1, 1), (200, 0, 0), (260, 1, 1), (280, 0, 0), gap=0.4)[1]}.items()}
+R.check("#5064 rule: only a step in force for 45 s is run on through; only the second stop under a step not yet run on through is laid to it, and a "
+        "stop under one that was voids that evidence",
+        _sp_runs == {"ran 45 s": (0.4, False), "ran 44 s": (0.0, False), "ran, passes 30 s apart": (0.4, False), "replaced before": (0.0, False),
+                     "deeper known": (0.9, False), "grew deeper": (0.0, False), "grew shallower": (0.35, False), "stopped once": (0.0, True),
+                     "stopped, not in force": (0.0, False), "stopped, within the law's depth": (0.0, False), "stopped twice": (0.0, 0.4),
+                     "stopped, ran on, stopped": (0.0, False), "ran on, stopped": (0.0, False), "ran on, stopped three times": (0.0, 0.4)}, f"{_sp_runs!r}")
+_sp_over_again = _sp_rule((0, 1, 1), (600, 1, 1), (620, 0, 0), (700, 1, 1), (1299, 1, 1), (1300, 1, 1))[0]
+R.check("#5064 rule: after a stop the wait for a deeper step starts over", _sp_over_again == [False, True, False, False, False, True], f"{_sp_over_again}")
+
+_sp_bar = [_sp_rule((0, 1, 1), gap=0.45, stopped_gap=(k, _AF_T0 - timedelta(**ago)))[0][0] for k, ago in (
+    (0.75, {"hours": 1}), (0.74, {"hours": 1}), (0.74, {"hours": 23, "minutes": 59}), (0.74, {"days": 1}))]
+R.check("#5064 rule: for a day after a stop no step within 0.3 K of it is written", _sp_bar == [True, False, False, True], f"{_sp_bar}")
+
+_sp_begin = []
+for _sp_s in ((0, 179), (0, 180), (1, 0)):
+    _sp_step = _SpStep()
+    _sp_step.judge(bool(_sp_s[0]), _AF_T0)
+    _sp_step.judge(True, _AF_T0)
+    _sp_step.judge(True, _AF_T0 + timedelta(seconds=90))
+    _sp_begin.append(_sp_step.starting(_AF_T0 + timedelta(seconds=_sp_s[1])))
+R.check("#5064 rule: a pump seen to start is in its start programme for three minutes, and one that ran when first seen is not",
+        _sp_begin == [True, False, False], f"{_sp_begin}")
+
+_sp_small = [_sp_written(1.0, 35.4, d, last=40.0, coarse=_SP_ABLE)[0] for d in (1.1, 2.5)]
+R.check("#5064: a draw 0.1 kW over the plan gets no coarse step, one well over it does", _sp_small == [36.0, 35.0], f"{_sp_small}")
+
+_sp_edge = 1.0 + (35.0 - (35.0 - _ca_pa.FEEDBACK_DOWN_K + _ca_pa.FEEDBACK_GATE_CLEAR_K))  # the draw at which the ask is just full
+_sp_paths = {
+    "just full": _sp_written(1.0, 35.0, _sp_edge, last=40.0, coarse=_SP_ABLE)[0], "just short of it": _sp_written(1.0, 35.0, _sp_edge - 0.001, last=40.0, coarse=_SP_ABLE)[0],
+    "on the plan": _sp_written(1.0, 35.4, 1.0, last=30.0)[0], "starting": _sp_written(1.0, 36.0, 2.5, last=35.0, coarse={"started_at": _AF_T0 - timedelta(minutes=1)})[0],
+    "held on the water": _sp_written(1.0, 35.0, 2.5, last=35.0)[1].feedback.ask_k}
+_sp_used = {"tried_gap": (1.0, _AF_T0), "pressed_at": _AF_T0, "endured_k": 9.0}
+_sp_clear = [(held.coarse.tried_gap, held.coarse.pressed_at) for held in (_sp_written(1.0, 35.0, 0.7, coarse=_sp_used)[1], _sp_written(0.1, 35.0, 2.5, coarse=_sp_used)[1])]
+R.check("#5064: the full ask is closed at its edge; on the plan the value in force does not hold; a starting pump follows its water; a value held on the "
+        "water asks nothing of the offset; and a pass with no coarse step ends the one in force",
+        _sp_paths == {"just full": 34.0, "just short of it": 35.0, "on the plan": 36.0, "starting": 36.0, "held on the water": 0.0}
+        and _sp_clear == [(None, None), (None, _AF_T0)], f"{_sp_paths} {_sp_clear}")
+
+_sp_off_side = [_sp_written(1.0, 35.0, 2.5, offset=o, coarse=_SP_ABLE)[0] for o in (0.6, 0.0, -0.6)]
+R.check("#5064: the side is the pump's own reading's, the sensor's moved by the learned offset", _sp_off_side == [35.0, 34.0, 34.0], f"{_sp_off_side}")
+
+
+def _sp_start():
+    """A stopped pump's target on a whole-degree step, the lift over the water that starts it, and one under a low limit."""
+    c = _af_coord(water=35.2, flow_heat_c=45.0, step=1.0, power_kw=0.0, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
+    inp = c.arbiter_inputs(0.0)
+    first = _ca_pa._feedback(_ca_pa.ArbiterState(), inp, _AF_T0, 44.0, True), _ca_pa._map_inputs(inp, _AF_T0, False).floor_c
+    c.hass.states.set("sensor.sp_lo", FakeState("42.0", unit="°C"))
+    c.config = type(c.config).from_mapping({**dict(c.config), "space_setpoint_low_limit_entity": "sensor.sp_lo"})
+    return *first, _ca_pa._feedback(_ca_pa.ArbiterState(), c.arbiter_inputs(0.0), _AF_T0, 44.0, True)
+
+
+_sp_st = _af_try(_sp_start)
+R.check("#5064: a stopped pump is asked for at least the lift that starts it on a coarse step, and no less than the low limit",
+        _sp_st[1] < _sp_st[0] < _sp_st[1] + 1.0 and _sp_st[2] == 42.0, f"{_sp_st!r}")
+
+# The pump, its water and the arbiter in one loop (tests/plants.py): the sensor reads 0.5 K over the pump's own.
+_sp_live = dict(plan=0.5, load=8.0, bias=0.5, kw=0.53, hours=2.0, step=1.0)
+_sp_cold = dict(plan=0.5, load=4.0, bias=0.5, kw=1.5, supply=33.0, hours=2.0, step=1.0)
+_sp_loop = {n: _sc_loop(**{**base, **a}) for n, (base, a) in {
+    "whole": (_sp_live, {}), "const": (_sp_live, {"const": True}), "fine": (_sp_live, {"step": 0.1, "sensor": 0.1}), "cold": (_sp_cold, {}),
+    **{f"meter 0 at {m}": (_sp_live, {"dark": (m,)}) for m in (1, 10, 25, 40)}, "cold, meter 0 at 10": (_sp_cold, {"dark": (10,)}),
+    "at its minimum": (_sp_live, {"pmin": 1.0, "low": 0.0, "load": 2.0, "bias": 0.0, "hours": 3.0}),
+    "tight": (_sp_live, {"stop_k": 0.5, "start_k": 0.5, "bias": 0.0})}.items()}
+_sp_seen = {n: (round(r["kw"], 2), max(x[3] for x in r["rows"]), round(r["starts"], 1)) for n, r in _sp_loop.items()}
+R.check("#5064 closed loop, plan 0.5 kW, whole-degree step and sensor: two hours' mean draw stays under 0.95 kW and the set-point does not climb "
+        "(was 3.3 kW and 55), nor from a cold start at 33 (was 3.5 and 55); null controls, a held reading and a 0.1 K step",
+        all(_sp_seen[n][0] < 0.95 for n in ("whole", "cold", "fine")) and _sp_seen["whole"][1] <= 46.0 and _sp_seen["cold"][1] <= 34.0
+        and _sp_seen["const"][1] <= 46.0, f"{_sp_seen!r}")
+R.check("#5064 closed loop: a minute of 0 kW on the meter, which is no stop of the set-point's, brings no climb back",
+        all(v[0] < 1.05 and v[1] <= 49.0 for n, v in _sp_seen.items() if n.startswith("meter")) and _sp_seen["cold, meter 0 at 10"][0] < 1.7
+        and _sp_seen["cold, meter 0 at 10"][1] <= 38.0, f"{_sp_seen!r}")
+R.check("#5064 closed loop: a pump that stops 0.5 K over a whole-degree set-point does not climb either, and starts at most once an hour (7.5 when its start programme was held down)",
+        _sp_seen["tight"][0] < 2.0 and _sp_seen["tight"][1] <= 47.0 and _sp_seen["tight"][2] <= 1.0, f"{_sp_seen!r}")
+
+R.check("#5064 closed loop: a pump that cannot go under 1 kW on a plan of 0.5 kW runs on at its minimum (6 starts an hour when a coarse step it "
+        "could not follow moved the sensor offset)", _sp_seen["at its minimum"][2] == 0.0 and _sp_seen["at its minimum"][0] < 1.1, f"{_sp_seen!r}")
+_sp_ask = [_sp_written(st, 35.0, 2.5, coarse=_SP_ABLE)[1].feedback.ask_k for st in (0.1, 1.0)]
+R.check("#5064: a step deeper than the law's own ask says nothing on the sensor offset", round(_sp_ask[0], 6) == -0.3 and _sp_ask[1] == 0.0, f"{_sp_ask}")
+
+
+def _sp_unplanned():
+    """The set-point of a heating pass: by planned heating, kW, the value in force, and the duty."""
+    def one(kw, last=None, duty="space", dropped=None, mode=None, **more):
+        c = _af_coord(water=32.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.5, power_kw=0.0, space=[kw, kw], dhw=[2.0, 2.0], floor_kw=0.5, p_max=6.0, **more)
+        held = _ca_pa.state_for(c)
+        if last is not None:
+            held.written["space_setpoint"] = (last, _AF_T0)
+        if dropped is not None:
+            held.dropped["space_setpoint"] = dropped
+        c.config = type(c.config).from_mapping({**dict(c.config), "space_setpoint_power_feedback": False})
+        inp = c.arbiter_inputs() if mode is None else __import__("dataclasses").replace(c.arbiter_inputs(), mode=mode)
+        return _ca_pa.desired(c, inp, duty, _AF_T0).space_setpoint
+    least = one(0.5)
+    return [one(0.0, 36.0), one(0.0, 36.0, "both"), one(0.0, dropped=37.0), one(0.0, 25.0) == least, one(0.0) == least, one(0.0, 50.0),
+            one(3.0, 36.0) > 37.0, one(0.0, 36.0, "dhw"), one(0.0, 36.0, mode="boost")], least
+
+
+_sp_un = _af_try(_sp_unplanned)
+R.check("#5079: heating that runs on a step with 0 kW of planned heating keeps the heating value in force, or the lowest level's with none, and never "
+        "goes to the ceiling for that; a planned level, a hot-water step and a boost are as before",
+        _sp_un[0] == [36.0, 36.0, 37.0, True, True, 45.0, True, 25.0, 45.0] and _sp_un[1] < 40.0, f"{_sp_un!r}")
+
+
+def _sp_outage():
+    """The offset and the first write across twenty minutes of an unavailable set-point entity."""
+    r = _sc_loop(plan=1.0, step=0.1, sensor=0.1, load=8.0, kw=2.0, outage=(40, 60), hours=1.1)
+    return r["rows"][59][4] - r["rows"][40][4], r["rows"][60][3] - r["rows"][59][3]
+
+
+_sp_out = _af_try(_sp_outage)
+R.check("#5064: an unavailable set-point entity teaches the offset nothing (was -1.0 K in 20 minutes), and the first write after it moves as any other",
+        abs(_sp_out[0]) < 0.05 and abs(_sp_out[1]) < 0.5, f"{_sp_out!r}")
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

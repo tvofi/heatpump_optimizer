@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from harness import SEPARATE_TANK, learners_of, FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows, _LC_DATA
 import numpy as np
+import math
 from heatpump_optimizer.entry_config import EntryConfig
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import flow_lift, published_plan, pump_mode, pump_signals
@@ -647,6 +648,56 @@ def _fb_sim(*, minutes=180, hyst=0.5, stop_hyst=None, clamp=(10.0, 50.0), revert
                       None if run is None else run.start))
     return {"coord": coord, "held": held, "starts": starts, "writes": writes,
             "trace": trace, "issues": issues_seen}
+
+
+def _sc_loop(*, step=1.0, sensor=1.0, plan=0.5, low=0.53, top=4.0, pmin=None, stop_k=2.0, start_k=2.0, supply=45.0, kw=1.5,
+             const=False, hours=3.0, load=None, outage=None, dark=(), k=2.5, cap=1.0, bias=0.0, flat=False):
+    """A flow set-point pump, its water and the arbiter in a closed loop (#5064); one row a minute and the totals.
+
+    Supply = water + ``k`` K per electrical kW (COP 4), lagged two minutes. The pump moves its power 0.4 kW per minute and
+    K of set-point less its own reading, ``bias`` under the sensor's. It stops ``stop_k`` over the set-point and starts
+    ``start_k`` under it after three minutes off, each start running three minutes at 1.5 kW. ``const`` freezes the sensor,
+    ``flat`` turns the option off, ``outage`` is the minutes the set-point entity is unavailable, ``dark`` those in which the meter reads 0 kW."""
+    pmin, rng = low if pmin is None else pmin, _fb_random.Random(7)
+    c = _FbCoord(unit="flow", feedback=not flat, ceiling=55.0, plan_kw=plan, step=step, lift=start_k + 0.5)
+    c._optimization_result.power_schedule = [plan] * 24
+    c._thermal_model.params.min_electrical_power = c._thermal_params.min_electrical_power = low
+    c._thermal_params.max_electrical_power = top
+    st, held = c.hass.states.get(_FB_SET), _fb_pa.state_for(c)
+    st.attributes.update(min=20, max=60)
+    held.loaded = True
+    water, sup, reg, on, off_min, prog = supply - k * kw, supply, supply, True, 9.0, 0.0
+    load, starts, sent, seen, rows = 4.0 * max(plan, pmin) * 0.9 if load is None else load, 0, [], 0, []
+    for m in range(int(hours * 60)):
+        passes, used = [0] + ([rng.randint(5, 55)] if rng.random() < 0.34 else []), 0.0
+        for s in range(0, 60, 10):
+            for at in (p for p in passes if s <= p < s + 10):
+                c.power = round(kw if on and m not in dark else 0.0, 3)
+                c.hass.states.get(_FB_RETURN).state = f"{math.floor((supply if const else sup) / sensor + 0.5) * sensor:.2f}"
+                st.state = "unavailable" if outage and outage[0] <= m < outage[1] else f"{reg:.1f}"
+                _fb_aio.run(_fb_pa._arbitrate(c, held, c.arbiter_inputs(), "control", _FB_T0 + timedelta(minutes=m, seconds=at)))
+                for _d, _s, data in c.hass.services.calls[seen:]:
+                    if (data or {}).get("entity_id") == _FB_SET:
+                        reg = min(max(float(data["value"]), 20.0), 60.0)
+                        sent.append((m, reg, round(sup, 2)))
+                seen = len(c.hass.services.calls)
+            dt = 1 / 6
+            if not on:
+                off_min += dt
+                if off_min >= 3 and sup - bias <= reg - start_k:
+                    on, prog, kw, starts = True, 3.0, max(1.5, pmin), starts + 1
+            elif prog > 0:
+                prog -= dt
+            elif sup - bias >= reg + stop_k:
+                on, off_min, kw = False, 0.0, 0.0
+            else:
+                kw = min(max(kw + 0.4 * (reg - sup + bias) * dt, pmin), top)
+            used += kw * dt
+            water += (4.0 * kw - load) * dt / 60 / cap
+            sup += (water + k * kw - sup) * min(1.0, dt / 2)
+        rows.append((m, used, sup, reg, getattr(held, "offset_k", 0.0)))
+    return {"rows": rows, "sent": sent, "starts": starts / hours, "kw": sum(r[1] for r in rows) / len(rows),
+            "first": sum(r[1] for r in rows[:60]) / 60, "top": max(r[1] for r in rows), "writes": len(sent) / hours}
 
 
 _MR_T0 = datetime(2026, 1, 12, 8, 0, tzinfo=timezone.utc)
