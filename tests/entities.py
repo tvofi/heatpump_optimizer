@@ -46,9 +46,10 @@ from throwaway_git import throwaway_git_clone, throwaway_git_env, throwaway_git_
 # follows the same file the `node <locate>` invocations already run.
 _PL_IMPORT = "import('./" + _layout_locate(".claude/workflows/policy_lint.mjs") + "')"
 _COUNTS_IMPORT = "import('./" + _layout_locate(".claude/workflows/counts.mjs") + "')"
-from harness import (notice_key, 
+from harness import (
     SHIPPED_LANGS,
     TRANSLATED_LANGS,
+    notice_key,
     EagerHass,
     EndedTask,
     FakeCoordinator,
@@ -4767,12 +4768,38 @@ def _p2_registry(sources):
                  "ledger.py::build_savings_row":
                      "reads the row's own baseline_name and actual_name",
              }),
+        # D12-s1-71: whether a disinfection cycle runs. Six readers added hot
+        # water to the answer themselves and six others did not.
+        dict(fact="disinfection_runs", finding="D12-s1-71",
+             match=_p2_match_node(
+                 (ast.Attribute,), r"\.dhw_legionella_enabled$", lambda n: n.attr == "dhw_legionella_enabled"),
+             also=_p2_match_node(
+                 (ast.BoolOp,), r"(?s)dhw_enabled.*legionella_cycle_active|legionella_cycle_active.*dhw_enabled",
+                 lambda n: isinstance(n.op, ast.And)),
+             owners=["thermal_model.py::ThermalParameters.legionella_cycle_active"],
+             dispositions={
+                 "coordinator.py::HeatPumpOptimizerCoordinator._dhw_view":
+                     "publishes the stored answer beside the cycle's own state",
+             }),
+        # D10-s2-71: a notice's registry id carries its entry, so only the
+        # module that spells the id writes the registry.
+        dict(fact="notice_registry_write", finding="D10-s2-71",
+             match=_p2_match_node(
+                 (ast.Call,), r"^(ir|issue_registry)\.async_(create|delete)_issue\(",
+                 lambda n: getattr(n.func, "attr", None) in ("async_create_issue", "async_delete_issue")),
+             owners=["issues.py::create_issue", "issues.py::clear_issue"], dispositions={}),
     ]
 
 
 #: Facts no AST shape holds, each held by a census in another script that
 #: asserts its own reach. A registry entry here is the census's check text.
 _P2_CENSUSES = {
+    # D12-s2-78: every hot-water finding of the set-point check asks whether there is hot water.
+    "hot_water_findings_off": (
+        "tests/features_surface.py", "hot-water finding census: each hot-water check stands on a house with hot water"),
+    # D17-s3-74: a payload that omits a signal leaves that signal's state alone.
+    "omitted_signal_keeps_state": (
+        "tests/features_surface.py", "omitted-signal census: every notification detector answers nothing"),
     # R12-OWNER-LEARNED-EDITS (#4926, #4927, #4928, nominal COP): every numeric
     # options-page setting matches its repair rule on reload and action.
     "options_edit_learned_settings": (
@@ -5006,7 +5033,7 @@ R.check(
     f"CENSUS-MISSING {_p2_census_gone}",
 )
 
-# NULL CONTROLS: covered registry facts (`_P2_PLANTS`, 17 of 32) handed a new sibling outside their owner must fail,
+# NULL CONTROLS: covered registry facts (`_P2_PLANTS`) handed a new sibling outside their owner must fail,
 # and each refusal must fire on its own planted skip. Plants go into a copy
 # of one module's source; the rest of the tree is the scan above, cached.
 _p2_px = _p2_proxies(_P2_SOURCES)
@@ -5015,6 +5042,10 @@ _P2_PLANTS = {
           "        return 1\n    return 0\n"
     for fact in ("two_zone_enabled", "wood_furnace_on", "dhw_enabled")
 }
+_P2_PLANTS["disinfection_runs"] = (
+    "\n\ndef _p2_plant(params):\n    return params.dhw_enabled and params.legionella_cycle_active\n"
+)
+_P2_PLANTS["notice_registry_write"] = "\n\ndef _p2_plant(hass):\n    ir.async_delete_issue(hass, DOMAIN, 'x')\n"
 _P2_PLANTS["state_age"] = "\n\ndef _p2_plant(state, now):\n    return now - state.last_updated\n"
 _P2_PLANTS["on_threshold_kw"] = (
     "\n\ndef _p2_plant(p):\n    return max(0.1, p.min_electrical_power * 0.5)\n"

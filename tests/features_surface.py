@@ -12992,7 +12992,8 @@ from heatpump_optimizer import config_flow as _sf_flow, issues as _sf_issues  # 
 from heatpump_optimizer import repairs as _sf_repairs, services as _sf_svc  # noqa: E402
 from heatpump_optimizer import setpoint_check as _sf_sp, solve_gate as _sf_gate, topology as _sf_topo  # noqa: E402
 from heatpump_optimizer import coordinator as _sf_coordinator, heat_curve as _sf_curve  # noqa: E402
-from heatpump_optimizer import notifier as _sf_notifier, pump_arbiter as _sf_arb, wood_fuel as _sf_wood  # noqa: E402
+from heatpump_optimizer import inputs as _sf_inputs, notifier as _sf_notifier, pump_arbiter as _sf_arb, wood_fuel as _sf_wood  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _SfParams  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _SfCoord  # noqa: E402
 
 _SF_EN = _sf_json.loads((_sf_Path(_sf_svc.__file__).parent / "strings.json").read_text("utf-8"))
@@ -13260,6 +13261,11 @@ R.check(
     "D17-s3-74: a payload without the manual plan re-arms nothing; a new plan, and a release taken back and made again, "
     "are told", _sf_manuals == [1, 2, 2, 1], f"{_sf_manuals}",
 )
+_sf_omitted = {name: detect({}) for name, detect in _sf_notifier._DETECTORS}
+R.check(
+    "omitted-signal census: every notification detector answers nothing, not an empty finding, to a payload without "
+    "its signal", len(_sf_omitted) == 5 and set(_sf_omitted.values()) == {None}, f"{_sf_omitted}",
+)
 
 
 def _sf_rescued():
@@ -13414,6 +13420,24 @@ _sf_off = {dhw: _fl_aio.run(_sf_setpoint(70, pump="50", dhw=dhw)) for dhw in (Tr
 R.check(
     "D12-s2-78: a house without hot water is offered no write to the set-point entity it left behind",
     _sf_off == {True: ("60", [60.0], []), False: (None, [], [])}, f"{_sf_off}",
+)
+
+
+def _sf_water_findings(dhw):
+    """The notices a pump with a low set-point, a low maximum and a wide hysteresis gets from the whole check."""
+    config = {"dhw_setpoint_entity": "number.dhw"}
+    params = _SfParams(dhw_enabled=dhw, dhw_min_temp=45.0, dhw_setpoint=50.0, dhw_legionella_temp=60.0)
+    read = _sf_inputs.SetpointReadings(
+        dhw=(40.0, None), dhw_grid=_sf_inputs.SetpointGrid("°C", 1.0, 30.0, 52.0), dhw_hysteresis_k=12.0, space_c=None,
+        state_of=lambda entity_id: None)
+    return sorted(f.issue_id for f in _sf_sp.evaluate(read, config, params) if f.stands)
+
+
+_sf_water = {dhw: _sf_water_findings(dhw) for dhw in (True, False)}
+_sf_water_all = sorted(v for k, v in vars(_sf_sp).items() if k.startswith("ISSUE_DHW"))
+R.check(
+    "hot-water finding census: each hot-water check stands on a house with hot water, and none on one without",
+    len(_sf_water_all) == 3 and _sf_water == {True: _sf_water_all, False: []}, f"{_sf_water} of {_sf_water_all}",
 )
 
 # -- D6-s11-04: a layout refusal speaks the setup page's words ------------------
