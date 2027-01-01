@@ -5632,7 +5632,7 @@ _as_sched = _as(_as_schedule, _as_t22, _as_t06), _as(_as_schedule, _as_t22, _as_
 R.check(
     "the night registers take the window's start hour and minute, then its end's; a window with equal ends writes none",
     _as_sched == ({"night_start_hour": 22, "night_start_minute": 10, "night_end_hour": 6, "night_end_minute": 5}, {})
-    and __import__("heatpump_optimizer.pump_slots", fromlist=["service"]).service("night_start_hour", None, 22) == ("set_value", {"value": 22}),
+    and __import__("heatpump_optimizer.pump_slots", fromlist=["service"]).service("night_start_hour", None, 22) is None,
     f"{_as_sched!r}",
 )
 
@@ -11500,6 +11500,19 @@ def _wd_valve_near():
 
 
 R.check("a valve target the write threshold away is written, one nearer is not", _wd_valve_near() == (["LANDED", "HELD", "LANDED"], [20.0, 20.5]), f"{_wd_valve_near()!r}")
+
+
+async def _wd_night(low, high):
+    """A night register's hour written to a range: (landed, the values sent)."""
+    hass, calls = _wd_hass({"number.n": FakeState("2", attributes={"min": low, "max": high, "step": 1})})
+    with _WdLog():
+        landed = await pump_slots.send(hass, FakeEntry(), "night_start_hour", "number.n", hass.states.get("number.n"), 1)
+    return landed, [c[2]["value"] for c in calls]
+
+
+_wd_nt = [_wd_run(_wd_night(*case)) for case in ((0, 23), (1.2, 1.8))]
+R.check("a night register whose range holds no step is sent nothing and is not recorded; null: one that holds the hour takes it",
+        _wd_nt == [(True, [1]), (False, [])], f"{_wd_nt!r}")
 
 
 async def _wd_slot(state, fail):
