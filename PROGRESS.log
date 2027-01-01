@@ -18,3 +18,4 @@
 1798800605 HB waits for done-first
 1798800719 HB alive
 1798800756 CKPT cell 1 of 12 published; 11 running four at a time snapshot 7b6caef76792
+1798800762 HB waits for done-all
