@@ -41,3 +41,4 @@
 1798840129 HB waits for done-gate
 1798840296 HB waits for done-gate
 1798840308 CKPT three tree: test block moved, stale row removed snapshot 9754284a5145
+1798840422 HB waits for done-pin3
