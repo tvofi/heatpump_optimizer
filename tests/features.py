@@ -99680,19 +99680,19 @@ R.check(
 )
 import inspect as _hsr_inspect  # noqa: E402
 
-_hsr_kept = []
-for _hsr_then, _hsr_now in (({"power": 3.0}, {}), ({}, {"power": 3.0})):
-    _hsr_record_reading(_hsr_then)
-    _hsr_live._current_action = _hsr_now
-    _hsr_h = _hsr_live._forecast_arrays(_hsr_pss(datetime(2026, 1, 10, 12, 0, tzinfo=UTC)))
-    _hsr_ds.record_for(_hsr_live).solved_charge = bool(_hsr_then)
-    _hsr_got = sys.modules[Coord.__module__]._capture_whatif(_hsr_live, _hsr_h, _hsr_live._thermal_params)
-    _hsr_kept.append((_hsr_got.solved_running, _hsr_got.solved_charge))
+_hsrk_kept = []
+for _hsrk_then, _hsrk_now in (({"power": 3.0}, {}), ({}, {"power": 3.0})):
+    _hsr_record_reading(_hsrk_then)
+    _hsr_live._current_action = _hsrk_now
+    _hsrk_horizon = _hsr_live._forecast_arrays(_hsr_pss(datetime(2026, 1, 10, 12, 0, tzinfo=UTC)))
+    _hsr_ds.record_for(_hsr_live).solved_charge = bool(_hsrk_then)
+    _hsrk_got = sys.modules[Coord.__module__]._capture_whatif(_hsr_live, _hsrk_horizon, _hsr_live._thermal_params)
+    _hsrk_kept.append((_hsrk_got.solved_running, _hsrk_got.solved_charge))
 R.check(
     "the what-if solve takes the reading and the charge flag the live plan was "
     "solved with, not fresh ones: the two start counts the card compares share r[-1]",
-    _hsr_kept == [(True, True), (False, False)],
-    f"{_hsr_kept}",
+    _hsrk_kept == [(True, True), (False, False)],
+    f"{_hsrk_kept}",
 )
 # The same reading tells the planner whether a hot-water charge runs now
 # (pump_signals.with_dhw_under_way): the scheduled solve's state carries it.
