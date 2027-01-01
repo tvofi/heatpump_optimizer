@@ -15487,7 +15487,7 @@ R.check(
     and abs(learners_of(_oe_cop_rb_same).cop_scale - 1.15) < 1e-9
     and abs(learners_of(_oe_cop_map_c).cop_scale - 1.15) < 1e-9
     and abs(learners_of(_oe_cop_map_act).cop_scale - 1.15) < 1e-9
-    and not _m8_tl._anchor_moved({"k": "bad"}, "k", 6.0, 300),
+    and not _m8_tl._anchor_moved({"k": "bad"}, "k", 6.0),
     f"cop={learners_of(_oe_cop_c).cop_scale}/{learners_of(_oe_cop_c).cop_samples} "
     f"act={learners_of(_oe_cop_act).cop_scale} act_same={learners_of(_oe_cop_act_same).cop_scale} "
     f"old_kept={learners_of(_oe_cop_old_kept).cop_scale} old_edit={learners_of(_oe_cop_old_edited).cop_scale} "
