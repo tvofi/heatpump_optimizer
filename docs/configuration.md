@@ -826,7 +826,7 @@ the compressor's frequency.
 | Pump duty control | Off | Off / Observe / Control | Whether the optimizer tells the pump which duty to serve on each plan step. See [Pump duty control](#pump-duty-control) below. |
 | Shortest heating leg between hot-water legs (`mode_leg_heat_min_minutes`) | 10 min | 0–15 | With **Pump duty control** at Control, the pump stays in heating at least this long between two hot-water legs; a shorter heating stretch is served as hot water. 0 turns it off. See [Pump duty control](#pump-duty-control) below. |
 | Shortest hot-water leg (`mode_leg_dhw_min_minutes`) | 10 min | 0–15 | With **Pump duty control** at Control, a hot-water leg is at least this long; one of 5 minutes or more is lengthened, and a shorter share is served as heating. 0 turns it off. |
-| Heating start hysteresis | none | `sensor` / `number` / `input_number`, K | Optional. The pump's own heating start hysteresis, a temperature difference; the heating floor's lift is never below it. |
+| Heating start hysteresis | none | `sensor` / `number` / `input_number`, K | Optional. The pump's own heating start hysteresis, a temperature difference; the heating floor's lift is never below it. With it, a flow or return set-point in steps over 0.3 K does not follow the water up when the pump draws more than planned. Without such a sensor, a number helper (`input_number`) holding the value serves. Enter the pump's real value. If you do not know it, leave the field empty: nothing then changes. One that is too low can keep a stopped pump off for hours, unless the lift setting covers it; one that is too high makes some pumps start more often and use more energy. |
 | Hot water start hysteresis | none | `sensor` / `number` / `input_number`, K | Optional. The pump's own hot water start hysteresis, a temperature difference; the plan places no charge on a tank at or above the hot water target less this. |
 | Defrosting | from setup | a binary sensor | On while the pump reverses to melt frost off the outdoor coil. |
 | Pump online | from setup | a binary sensor | On while the pump is actually reachable. |
@@ -974,19 +974,19 @@ writes, at every 15-minute plan step:
   It goes no lower than 0.3 K below the controlled temperature (plus offset), no
   higher than the ceiling or controller limit, and never to the gate. On a step
   coarser than 0.3 K that rounding asks a pump over its level for no less and
-  follows the water up, so while the draw is over the level the loop keeps its
-  last value as the water rises up to 1 K past it, or up to the heating start
-  hysteresis less 0.5 K where `space_hysteresis_entity` is read (not at all
-  where that hysteresis is no larger than the step or 1 K). In the first
-  3 minutes of a run the value is rounded up. A draw at the level or under it
-  gets a higher value there after 8 minutes, or at once when it is over 0.3 kW
-  under, so that a pump is not written to each minute. So a pump may draw more
-  than its level on such a step, but its set-point does not climb with the water.
-  After a stop on a value kept this way the loop keeps none for 24 hours and
-  rounds up. A pump that stops less than 1 K over its set-point can so start
-  once more a day, and more often where its power meter lags by minutes; with
-  the *Heating start hysteresis (optional)* read it does neither where it
-  stops at that same hysteresis.
+  follows the water up. Name the pump's own *Heating start hysteresis
+  (optional)* to stop that: while the draw is over the level the loop then keeps
+  its last value as the water rises, up to that hysteresis less 0.5 K past it.
+  With none named, or one no larger than the step or 1 K, the value is rounded
+  up as described. Keeping a value needs a power meter that reports at least
+  every 2 minutes and does not lag: without reports the value is rounded up, and
+  with a lag the pump may start more often. In the first 3 minutes of a run it
+  is rounded up too. A draw at the level or under it gets a higher value after
+  8 minutes, or at once when it is over 0.3 kW under, so that a pump is not
+  written to each minute. A pump may still draw more than its level on such a
+  step, but its set-point does not climb with the water. After a stop on a value
+  kept this way the loop keeps none for 24 hours, since the pump stops nearer
+  its set-point than it starts.
   A stopped pump asks for the inlet-plus-lift start value for the first 5
   minutes of a run (the controller's start programme), then falls back to the
   open-loop value. A gap longer than 3 minutes starts the run over while
@@ -1222,7 +1222,8 @@ writes, at every 15-minute plan step:
   cannot be held by such a pump: the plan shows the tank under it and a repair
   notice says so. *Heating start hysteresis* (K): on a flow or return set-point
   the lift over the measured water at the lowest planned level is never below
-  it. Both are temperature differences (K or °C as they stand, °F scaled, 0 to
+  it, and a set-point in steps over 0.3 K does not follow the water up when the
+  pump draws more than planned. Both are temperature differences (K or °C as they stand, °F scaled, 0 to
   20 K); left empty, nothing changes.
 - **Its own mode is not a pump limit.** A mode the optimizer wrote does not
   stop the next plan from heating the house or making hot water, even when the

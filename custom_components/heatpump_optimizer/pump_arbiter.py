@@ -214,7 +214,7 @@ from .pump_slots import (
 )
 from .inputs import (
     InputReader, SetpointGrid, delivers_to, on_entity_grid, read_dhw_running, read_setpoint, reads_back, setpoint_grid, switch_reads,
-    setpoint_range_c, write_setpoint_c,
+    setpoint_range_c, state_age, write_setpoint_c,
 )
 from .log_latch import log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
@@ -890,12 +890,12 @@ def _feedback_running(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, 
 
 
 def _on_step(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now: datetime, level: float, hi: float, short_kw: float) -> float | None:
-    """The run's target on the entity's step, rounded up, or the last value where a coarse step keeps it (:meth:`.FeedbackRun.placed`)."""
+    """The run's target on the entity's step, rounded up, or the last value where a coarse step keeps it (:meth:`.FeedbackRun.placed`): never on a draw over 2 minutes old, which may hide a stop."""
     out, rec.low = _bounded(inp, "space_setpoint", rec.w_c, lo=rec.w_c, hi=hi), False
     if out is None or rec.loop_c is None or now - rec.start < FEEDBACK_START_RUN:
         return out
-    hyst, step = finite_float(getattr(inp.state, "space_start_hysteresis_k", None)), cast(SetpointGrid, _grid(inp, "space_setpoint")).step
-    gap = held.coarse_gap_k(hyst, step, now) if step > FEEDBACK_DOWN_K else 0.0
+    step, age = cast(SetpointGrid, _grid(inp, "space_setpoint")).step, state_age(inp.hass.states.get(str(inp.config.get(CONF_POWER_ENTITY))), now)
+    gap = held.coarse_gap_k(finite_float(getattr(inp.state, "space_start_hysteresis_k", None)), step, now) if step > FEEDBACK_DOWN_K and abs(age or _TICK) <= 2 * _TICK else 0.0
     least = _feedback_bounds(rec, inp, -math.inf)[0]
     return rec.placed(out, cast(float, _bounded(inp, "space_setpoint", least, lo=least, hi=hi)), level, gap, short_kw, now) if gap else out
 

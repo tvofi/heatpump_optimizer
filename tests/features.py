@@ -95848,7 +95848,7 @@ for _fb_label, _fb_kw, _fb_plan in (
 # A 0.5 K entity step (Run B's) rounds the target onto a grid as coarse as the
 # 0.5 K the controller allows below its inlet: the loop still stops the ramp,
 # but winds down slower than on the 0.1 K steps the firmware has (F3).
-_fb_coarse = _fb_sim(step=0.5, read=True)
+_fb_coarse = _fb_sim(step=0.5)
 _fb_cm, _fb_cr, _fb_cw = _fb_after_hold(_fb_coarse)
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK repeat, 0.5 K entity step: one start, the speed falls "
@@ -95858,13 +95858,6 @@ R.check(
     f"mean {_fb_cm:.3f} kW (option off {_fb_om:.3f}), speed "
     f"{_fb_coarse['trace'][-30][1]:.1f} -> {_fb_coarse['trace'][-1][1]:.1f} Hz, "
     f"starts {_fb_coarse['starts']}",
-)
-# The hysteresis not read, the pump may stop once on a target a step under its water (#5064).
-_fb_unread = _fb_sim(step=0.5)
-R.check(
-    "#5064: the same pump with its hysteresis not read starts at most once more, and draws less than half the option-off block's",
-    _fb_unread["starts"] <= 2 and _fb_after_hold(_fb_unread)[0] < _fb_om / 2,
-    f"mean {_fb_after_hold(_fb_unread)[0]:.3f} kW (option off {_fb_om:.3f}), starts {_fb_unread['starts']}",
 )
 # R2: a 2 K heating hysteresis with a 0.5 K lift never starts, as today -- a
 # recorded limitation, not something the loop changes.

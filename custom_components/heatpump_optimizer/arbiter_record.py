@@ -219,12 +219,10 @@ class ArbiterState:
         """How far the water may rise over a value the loop keeps on a coarse step, K (#5064); 0 keeps none.
 
         Half a sensor step short of the start hysteresis read, which the pump is taken to stop at too, and 0 where step and
-        sensor cannot resolve it. Not read, it is 1 K: the configured lift is no reading of it. 0 too for a day after the pump
-        stopped on a kept value (:attr:`low_stop`): the pump stops nearer its set-point than that, and would again."""
-        if self.low_stop is not None and timedelta(0) <= now - self.low_stop < LOW_STOP_FOR:
+        sensor cannot resolve it. 0 where it is not read, since the pump may then stop on each value kept, and for a day after
+        it stopped on one all the same (:attr:`low_stop`): it stops nearer its set-point than it starts, and would again."""
+        if hyst_k is None or self.low_stop is not None and timedelta(0) <= now - self.low_stop < LOW_STOP_FOR:
             return 0.0
-        if hyst_k is None:
-            return SENSOR_STEP_K
         return hyst_k - SENSOR_STEP_K / 2 if hyst_k > max(step_k, SENSOR_STEP_K) else 0.0
 
     def end_hold(self, now: datetime | None = None) -> None:
