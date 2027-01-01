@@ -1,0 +1,13 @@
+INACTIVE_ISSUES=['price_unit_export', 'price_unit_grid_fee', 'price_unit_price']
+GATED_ISSUES=[]
+CONTROL_ACTIVE_ISSUES=['price_unit_export', 'price_unit_grid_fee', 'price_unit_price']
+RESULT audit_calls=1 count
+RESULT inactive_issues=3 count
+RESULT pv_export_when_off=9.9 currency/kWh
+RESULT gated_inactive_issues=0 count
+RESULT gated_pv_export_when_off=0.1 currency/kWh
+RESULT active_control_issues=3 count
+RESULT thread_factor=1.000
+RESULT load1=4.40
+RESULT swapins=0
+rc=0 sec=2

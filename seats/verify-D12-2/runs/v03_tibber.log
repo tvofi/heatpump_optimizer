@@ -1,0 +1,32 @@
+L 24
+LL 24
+LN 24
+NL 0
+LLL 24
+LLN 24
+LNL 24
+LNN 24
+NLL 0
+NLN 0
+NNL 0
+RESULT live_account_orderings=11 count
+RESULT live_account_no_rows=4 count
+RESULT no_rows_with_first_home_dead=4 count
+data_null RAISED AttributeError("'NoneType' object has no attribute 'get'")
+viewer_null RAISED AttributeError("'NoneType' object has no attribute 'get'")
+homes_null 'No homes found in Tibber data'
+home_null RAISED AttributeError("'NoneType' object has no attribute 'get'")
+data_null_with_errors "Tibber API errors: [{'message': 'x'}]"
+http_no_dict 'Tibber API returned no data'
+RESULT null_containers_raise=3 count of 5
+/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:2814: RuntimeWarning: coroutine 'async_close' was never awaited
+  self.tasks.end_soon(off_restore.async_close(self.hass, self.entry), self._refresh_task)
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+['none', 'live'] success False err None ConfigEntryNotReady() [] []
+RESULT planned_none_first=0 bool
+['live', 'none'] success True err None None [] []
+RESULT planned_live_first=1 bool
+RESULT thread_factor=1.0 pinned
+RESULT load1=7.51
+RESULT swapins=0
+rc=0

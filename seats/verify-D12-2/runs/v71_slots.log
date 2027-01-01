@@ -1,0 +1,30 @@
+71 bad unit: ['price_unit_price', 'price_unit_export', 'price_unit_grid_fee'] good unit: []
+RESULT f71_issues_bad_unit=3 count
+RESULT f71_issues_good_unit=0 count
+RESULT f71_plan_change=0.0000 kW
+71 payload keys moved by export value: []
+72 CONF_DHW_INLET_ENTITY told True plan_moves False payload_moves ['dhw_inlet_temperature'] 
+72 CONF_BUFFER_ROOM_TEMP_ENTITY told True plan_moves False payload_moves [] 
+72 CONF_DHW_TEMP_ENTITY told True plan_moves False payload_moves ['dhw_temperature', 'dhw_legionella_due_in_hours', 'dhw_legionella_last_confirmed'] 
+72 CONF_BUFFER_TANK_TEMP_ENTITY told True plan_moves False payload_moves ['buffer_tank_temperature'] 
+72 CONF_WOOD_TANK_TOP_ENTITY told True plan_moves False payload_moves [] 
+72 CONF_WOOD_TANK_BOTTOM_ENTITY told True plan_moves False payload_moves [] 
+72 CONF_LOWER_FLOOR_TEMP_ENTITY told True plan_moves False payload_moves ['lower_floor_temperature'] 
+72 CONF_COMPRESSOR_FREQ_ENTITY told True plan_moves False payload_moves ['freq_control'] 
+RESULT f72_told=8 count of 8
+RESULT f72_live_value_used=5 count
+RESULT f72_told_and_unused=3 count
+73 sensor_ok_writable_missing [] [] 
+73 no_sensor_writable_missing [{'input': 'compressor_freq_entity', 'entity_id': 'number.w', 'problem': 'missing_entity', 'age_minutes': None, 'max_age_minutes': 30.0}] [] 
+73 sensor_missing_writable_ok [{'input': 'compressor_freq_entity', 'entity_id': 'sensor.s', 'problem': 'missing_entity', 'age_minutes': None, 'max_age_minutes': 30.0}] [] 
+73 both_missing [{'input': 'compressor_freq_entity', 'entity_id': 'sensor.s', 'problem': 'missing_entity', 'age_minutes': None, 'max_age_minutes': 30.0}] [] 
+RESULT f73_told_writable_missing_behind_sensor=0 bool
+RESULT f73_told_writable_missing_alone=1 bool
+78 off: ('dhw_setpoint_below_disinfection', "[('number', 'set_value', {'entity_id': 'number.tank', 'value': 60})]")
+78 on: ('dhw_setpoint_below_disinfection', "[('number', 'set_value', {'entity_id': 'number.tank', 'value': 60})]")
+RESULT f78_issue_dhw_off=1 bool
+RESULT f78_issue_dhw_on=1 bool
+RESULT thread_factor=1.0 pinned
+RESULT load1=8.71
+RESULT swapins=0
+rc=0

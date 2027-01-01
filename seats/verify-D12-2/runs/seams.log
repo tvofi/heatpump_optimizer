@@ -1,0 +1,64 @@
+RESULT seams_D12-s2-71=6 lines
+   coordinator.py:2063:        ("price", cfg.price_entity),
+   coordinator.py:2064:        ("export", cfg.pv_export_price_entity),
+   coordinator.py:2065:        ("grid_fee", cfg.grid_fee_entity),
+   scenario_offer.py:457:    raw_price_id = cfg.price_entity
+   scenario_offer.py:474:            cfg.grid_fee_entity,
+   scenario_offer.py:586:    fee_map = _extract_series(stats, meta, cfg.grid_fee_entity, "mean", bounds=p_lim)
+RESULT seams_D12-s2-72=25 lines
+   inputs.py:51:    CONF_BUFFER_ROOM_TEMP_ENTITY,
+   inputs.py:52:    CONF_COMPRESSOR_FREQ_ENTITY,
+   inputs.py:53:    CONF_DHW_INLET_ENTITY,
+   inputs.py:342:    CONF_PV_PRODUCTION_ENTITY, CONF_BUFFER_ROOM_TEMP_ENTITY, CONF_INDOOR_HUMIDITY_ENTITY,
+   inputs.py:1552:        (CONF_DHW_INLET_ENTITY, True), (CONF_BUFFER_ROOM_TEMP_ENTITY, True), (CONF_INDOOR_HUMIDITY_ENTITY, True),
+   inputs.py:1557:    reader.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=config.compressor_freq_sensor or config.compressor_freq_entity)
+   coordinator.py:98:    CONF_LOWER_FLOOR_TEMP_ENTITY,
+   coordinator.py:100:    CONF_BUFFER_ROOM_TEMP_ENTITY,
+   coordinator.py:101:    CONF_DHW_TEMP_ENTITY,
+   coordinator.py:134:    CONF_WOOD_TANK_TOP_ENTITY,
+   coordinator.py:135:    CONF_WOOD_TANK_BOTTOM_ENTITY,
+   coordinator.py:160:    CONF_DHW_INLET_ENTITY,
+   coordinator.py:855:    heat, tank = reader.read(CONF_HEAT_ENERGY_ENTITY), reader.read(CONF_DHW_TEMP_ENTITY)
+   coordinator.py:1185:    "lower_floor_temperature": CONF_LOWER_FLOOR_TEMP_ENTITY,
+   coordinator.py:1194:    "dhw_temperature": CONF_DHW_TEMP_ENTITY,
+   coordinator.py:2109:    return reader.read(CONF_DHW_INLET_ENTITY, entity_id=entity_id).ok_value
+   coordinator.py:2120:    room = reader.read(CONF_BUFFER_ROOM_TEMP_ENTITY)
+   coordinator.py:2964:            interrupted=lambda since: cycle_interrupt(since, self._mode, entry, boost.held_for(self), self._current_action, self._pump_signals, s
+RESULT seams_D12-s2-73=2 lines
+   52:    CONF_COMPRESSOR_FREQ_ENTITY,
+   1557:    reader.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=config.compressor_freq_sensor or config.compressor_freq_entity)
+RESULT seams_D12-s2-74=2 lines
+   845:def prices_from_tibber_payload(
+   860:    subscription = homes[0].get("currentSubscription")
+RESULT seams_D12-s2-75=3 lines
+   coordinator.py:4663:    def _solar_location(self) -> tuple[float, float] | None:
+   open_meteo.py:277:    def matches(self, latitude: float, longitude: float) -> bool:
+   open_meteo.py:422:    def _point(self) -> dict[str, str]:
+RESULT seams_D12-s2-76=15 lines
+   config_flow.py:46:    CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, FAULT_TEXT_ENTITIES_MAX, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, CONF_HEATER_ON_POWER_METER, HEATER_ON_METER_N
+   config_flow.py:50:    CONF_FLOOR_RETURN_TEMP_ENTITY, CONF_BUFFER_MAX_TEMP, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_ROOM_TEMPERATURE_ENTITIES,
+   config_flow.py:307:    CONF_COMPRESSOR_FREQ_SENSOR,
+   config_flow.py:329:    CONF_PV_EXPORT_PRICE_ENTITY, CONF_PV_PRODUCTION_ENTITY, CONF_PV_FORECAST_ENTITIES,
+   config_flow.py:1692:    _F("entities_metering", CONF_COMPRESSOR_FREQ_SENSOR, _STORED, _entity_of('sensor', 'frequency'), group="compressor"),
+   config_flow.py:1718:    _F("entities_pump", CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, _STORED, _entity_of(['sensor', 'text', 'input_text'], multiple=True)),
+   config_flow.py:1732:    _F("rooms", CONF_ROOM_TEMPERATURE_ENTITIES, _STORED, _entity_of(["sensor", "climate"], "temperature", multiple=True)),  # #3616
+   config_flow.py:1945:    _F("solar_pv", CONF_PV_FORECAST_ENTITIES, _STORED, _entity_of('sensor', multiple=True)),
+   config_flow.py:2668:    too_many = len(submit.get(CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES) or ()) > FAULT_TEXT_ENTITIES_MAX
+   config_flow.py:2669:    return {CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: "too_many_fault_text_entities"} if too_many else {}
+   config_flow.py:2674:    too_many = len(submit.get(CONF_ROOM_TEMPERATURE_ENTITIES) or ()) > rooms.ROOMS_MAX
+   config_flow.py:2675:    return {CONF_ROOM_TEMPERATURE_ENTITIES: "too_many_rooms"} if too_many else {}
+   config_flow.py:2780:    _zone_rooms_widget = _prefill_row(CONF_ROOM_TEMPERATURE_ENTITIES).widget
+   config_flow.py:4013:    ) or await pv_forecast.save_errors(flow.hass, submit[CONF_PV_FORECAST_ENTITIES] if CONF_PV_FORECAST_ENTITIES in submit else stored.get(CONF_P
+   dev/audit/config/objective.json:225:   "pattern": "CONF_PV_FORECAST_ENTITIES",
+RESULT seams_D12-s2-77=2 lines
+   39:          max: 10
+   50:          max: 10
+RESULT seams_D12-s2-78=7 lines
+   117:def _dhw_start(hass: Any, config: dict[str, Any], params: Any, entry_id: str | None = None) -> None:
+   127:    disabled (``dhw_enabled``): no charge is planned then and no minimum held.
+   137:        bool(params.dhw_enabled) and start is not None and floor > start,
+   169:def _dhw_floor(params: Any) -> float:
+   175:def _dhw(hass: Any, config: dict[str, Any], params: Any, gated: Any = None, entry_id: str | None = None) -> None:
+   216:def _dhw_maximum(
+   229:        bool(params.dhw_enabled) and top_c is not None and top_c < floor - MIXING_VALVE_WRITE_EPSILON,
+rc=0

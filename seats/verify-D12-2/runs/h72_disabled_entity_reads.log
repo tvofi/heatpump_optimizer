@@ -1,0 +1,10 @@
+DISABLED_PROBLEMS=[('buffer_room_temp_entity', 'missing_entity'), ('compressor_freq_entity', 'missing_entity'), ('dhw_inlet_entity', 'missing_entity'), ('dhw_temp_entity', 'missing_entity'), ('lower_floor_temp_entity', 'missing_entity'), ('wood_tank_bottom_entity', 'missing_entity'), ('wood_tank_top_entity', 'missing_entity')]
+PERTURBED_PROBLEMS=[]
+RESULT record_secondary_calls=1 count
+RESULT disabled_slot_problems=7 count
+RESULT omitted_slot_problems=0 count
+RESULT silent_control_slots=4 count
+RESULT thread_factor=1.000
+RESULT load1=4.40
+RESULT swapins=0
+rc=0 sec=3

@@ -1,0 +1,11 @@
+BLUEPRINT_PRICE_HIGH_MAX=10.0
+BLOCKED_CODES=['ARS', 'CLP', 'COP', 'HUF', 'IDR', 'ISK', 'JPY', 'KRW', 'KZT', 'NGN', 'PKR', 'RSD', 'VND']
+RESULT money_scale_calls=45 count
+RESULT currencies_checked=20 count
+RESULT blocked_currencies=13 count
+RESULT perturbed_blocked=0 count
+RESULT control_sek_eur_blocked=0 count
+RESULT thread_factor=0.998
+RESULT load1=4.80
+RESULT swapins=0
+rc=0 sec=0

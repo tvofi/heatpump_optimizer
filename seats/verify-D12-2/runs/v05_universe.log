@@ -1,0 +1,14 @@
+{'operation_mode': 5, 'power_unit': 4, 'flow_unit': 8, 'temperature_unit': 7, 'energy_unit': 3, 'language': 6, 'ha_version_floor': 1, 'ha_version_typed': 1, 'tank_volume': 3, 'house_size': 3}
+RESULT levels=240 count
+RESULT axes_without_switch=10 count
+RESULT levels_without_switch=41 count
+RESULT without_unit_axes=19 count
+RESULT levels_without_switch_one_key_added=36 count
+helpers {'_entity_of', 'EntitySelector', '_flag_entity'}
+entity fields 67 missing ['CONF_COMPRESSOR_FREQ_SENSOR', 'CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES', 'CONF_ROOM_TEMPERATURE_ENTITIES', 'CONF_WEATHER_ENTITY']
+RESULT entity_fields=67 count
+RESULT entity_fields_not_an_axis=4 count
+RESULT thread_factor=1.0
+RESULT load1=3.11
+RESULT swapins=0
+rc=0

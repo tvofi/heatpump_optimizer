@@ -1,0 +1,9 @@
+MISSING_AXES=['CONF_COMPRESSOR_FREQ_SENSOR', 'CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES', 'CONF_ROOM_TEMPERATURE_ENTITIES']
+RESULT population_axes_calls=1 count
+RESULT missing_entity_axes=3 count
+RESULT baseline_levels=240 count
+RESULT perturbed_levels=246 count
+RESULT thread_factor=1.000
+RESULT load1=4.80
+RESULT swapins=0
+rc=0 sec=4

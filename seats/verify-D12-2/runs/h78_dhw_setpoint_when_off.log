@@ -1,0 +1,14 @@
+DHW_OFF_ISSUES=['dhw_setpoint_below_disinfection'] fixable=True
+GATED_DHW_OFF_ISSUES=[]
+DHW_ON_CONTROL_ISSUES=['dhw_minimum_above_start', 'dhw_setpoint_below_disinfection', 'dhw_setpoint_maximum_too_low']
+RESULT dhw_calls=1 count
+RESULT dhw_off_issues=1 count
+RESULT dhw_off_fixable=1 bool
+RESULT gated_dhw_off_issues=0 count
+RESULT sibling_off_issues=0 count
+RESULT dhw_on_control_issues=1 count
+RESULT sibling_on_control_issues=2 count
+RESULT thread_factor=1.001
+RESULT load1=4.97
+RESULT swapins=0
+rc=0 sec=2

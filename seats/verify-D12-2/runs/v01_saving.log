@@ -1,0 +1,46 @@
+(0.1, 'winter_cold', 5.0) first {'pub': 59.73, 'true': 56.61, 'gap': 7.88, 'pk': np.float64(39.32), 'refk': 43.98, 'room0': 21.0, 'slab0': 22.0, 'hroom': 19.5, 'hslab': 23.76, 'end': 19.71}
+(0.1, 'winter_cold', 5.0) warmed {'pub': 58.15, 'true': 51.76, 'gap': 9.61, 'pk': np.float64(43.78), 'refk': 43.98, 'room0': 20.02, 'slab0': 22.57, 'hroom': 19.5, 'hslab': 23.76, 'end': 19.89}
+(0.1, 'winter_mild', 5.0) first {'pub': 64.93, 'true': 63.69, 'gap': 3.72, 'pk': np.float64(15.57), 'refk': 19.45, 'room0': 21.0, 'slab0': 22.0, 'hroom': 19.5, 'hslab': 22.49, 'end': 19.87}
+(0.1, 'winter_mild', 5.0) warmed {'pub': 64.34, 'true': 63.35, 'gap': 3.01, 'pk': np.float64(18.31), 'refk': 19.45, 'room0': 20.28, 'slab0': 21.5, 'hroom': 19.5, 'hslab': 22.49, 'end': 19.8}
+(0.15, 'winter_cold', 5.0) first {'pub': 44.45, 'true': 43.44, 'gap': 0.96, 'pk': np.float64(65.67), 'refk': 66.71, 'room0': 21.0, 'slab0': 22.0, 'hroom': 19.5, 'hslab': 26.07, 'end': 19.45}
+(0.15, 'winter_cold', 5.0) warmed {'pub': 45.53, 'true': 44.91, 'gap': 1.15, 'pk': np.float64(62.96), 'refk': 66.71, 'room0': 19.84, 'slab0': 25.21, 'hroom': 19.5, 'hslab': 26.07, 'end': 19.47}
+(0.15, 'winter_mild', 5.0) first {'pub': 57.78, 'true': 57.21, 'gap': 3.91, 'pk': np.float64(27.33), 'refk': 28.67, 'room0': 21.0, 'slab0': 22.0, 'hroom': 19.5, 'hslab': 24.18, 'end': 19.76}
+(0.15, 'winter_mild', 5.0) warmed {'pub': 57.19, 'true': 55.46, 'gap': 3.15, 'pk': np.float64(28.47), 'refk': 28.67, 'room0': 19.97, 'slab0': 23.08, 'hroom': 19.5, 'hslab': 24.18, 'end': 19.69}
+(0.2, 'winter_cold', 5.0) first {'pub': 22.29, 'true': 30.69, 'gap': -9.51, 'pk': np.float64(88.62), 'refk': 87.74, 'room0': 21.0, 'slab0': 22.0, 'hroom': 19.5, 'hslab': 28.39, 'end': 19.14}
+(0.2, 'winter_cold', 5.0) warmed {'pub': 35.48, 'true': 38.44, 'gap': -7.3, 'pk': np.float64(78.94), 'refk': 87.74, 'room0': 19.75, 'slab0': 27.64, 'hroom': 19.5, 'hslab': 28.39, 'end': 19.26}
+(0.2, 'winter_mild', 5.0) first {'pub': 51.3, 'true': 51.77, 'gap': 0.45, 'pk': np.float64(38.68), 'refk': 39.02, 'room0': 21.0, 'slab0': 22.0, 'hroom': 19.5, 'hslab': 25.86, 'end': 19.64}
+(0.2, 'winter_mild', 5.0) warmed {'pub': 52.23, 'true': 52.61, 'gap': 0.96, 'pk': np.float64(37.42), 'refk': 39.02, 'room0': 19.85, 'slab0': 24.99, 'hroom': 19.5, 'hslab': 25.86, 'end': 19.7}
+(0.26, 'winter_cold', 5.0) first {'pub': -6.27, 'true': 4.98, 'gap': -12.21, 'pk': np.float64(110.81), 'refk': 120.0, 'room0': 21.0, 'slab0': 22.0, 'hroom': 13.46, 'hslab': 23.05, 'end': 18.89}
+(0.26, 'winter_cold', 5.0) warmed {'pub': 3.89, 'true': 18.77, 'gap': -17.99, 'pk': np.float64(98.89), 'refk': 120.0, 'room0': 19.33, 'slab0': 29.54, 'hroom': 13.46, 'hslab': 23.05, 'end': 18.58}
+(0.26, 'winter_mild', 5.0) first {'pub': 44.21, 'true': 45.3, 'gap': -3.42, 'pk': np.float64(52.03), 'refk': 51.33, 'room0': 21.0, 'slab0': 22.0, 'hroom': 19.5, 'hslab': 27.88, 'end': 19.52}
+(0.26, 'winter_mild', 5.0) warmed {'pub': 47.21, 'true': 49.28, 'gap': -3.12, 'pk': np.float64(47.62), 'refk': 51.33, 'room0': 19.78, 'slab0': 27.14, 'hroom': 19.5, 'hslab': 27.88, 'end': 19.55}
+(0.3, 'winter_cold', 5.0) first {'pub': -14.65, 'true': 0.0, 'gap': 0.0, 'pk': np.float64(120.0), 'refk': 120.0, 'room0': 21.0, 'slab0': 22.0, 'hroom': 9.6, 'hslab': 19.19, 'end': 17.7}
+(0.3, 'winter_cold', 5.0) warmed {'pub': -15.09, 'true': 0.68, 'gap': -1.99, 'pk': np.float64(118.75), 'refk': 120.0, 'room0': 18.35, 'slab0': 29.84, 'hroom': 9.6, 'hslab': 19.19, 'end': 18.37}
+(0.3, 'winter_mild', 5.0) first {'pub': 35.72, 'true': 37.02, 'gap': -5.32, 'pk': np.float64(61.55), 'refk': 59.47, 'room0': 21.0, 'slab0': 22.0, 'hroom': 19.5, 'hslab': 29.23, 'end': 19.51}
+(0.3, 'winter_mild', 5.0) warmed {'pub': 45.44, 'true': 47.57, 'gap': -6.35, 'pk': np.float64(54.19), 'refk': 59.47, 'room0': 19.75, 'slab0': 28.53, 'hroom': 19.5, 'hslab': 29.23, 'end': 19.41}
+(0.35, 'winter_cold', 5.0) first {'pub': -22.92, 'true': 0.0, 'gap': 0.0, 'pk': np.float64(120.0), 'refk': 120.0, 'room0': 21.0, 'slab0': 22.0, 'hroom': 6.02, 'hslab': 15.61, 'end': 15.75}
+(0.35, 'winter_cold', 5.0) warmed {'pub': -16.06, 'true': 0.0, 'gap': 0.0, 'pk': np.float64(120.0), 'refk': 120.0, 'room0': 14.24, 'slab0': 25.78, 'hroom': 6.02, 'hslab': 15.61, 'end': 14.2}
+(0.35, 'winter_mild', 5.0) first {'pub': 26.16, 'true': 28.24, 'gap': -10.39, 'pk': np.float64(72.64), 'refk': 69.56, 'room0': 21.0, 'slab0': 22.0, 'hroom': 19.5, 'hslab': 30.91, 'end': 19.23}
+(0.35, 'winter_mild', 5.0) warmed {'pub': 42.84, 'true': 45.13, 'gap': -10.5, 'pk': np.float64(62.32), 'refk': 69.56, 'room0': 19.71, 'slab0': 30.26, 'hroom': 19.5, 'hslab': 30.91, 'end': 19.22}
+(0.4, 'winter_cold', 5.0) first {'pub': -30.5, 'true': 0.0, 'gap': 0.0, 'pk': np.float64(120.0), 'refk': 120.0, 'room0': 21.0, 'slab0': 22.0, 'hroom': 3.34, 'hslab': 12.93, 'end': 13.96}
+(0.4, 'winter_cold', 5.0) warmed {'pub': -16.66, 'true': 0.0, 'gap': 0.0, 'pk': np.float64(120.0), 'refk': 120.0, 'room0': 11.07, 'slab0': 22.63, 'hroom': 3.34, 'hslab': 12.93, 'end': 11.01}
+(0.4, 'winter_mild', 5.0) first {'pub': 21.61, 'true': 27.25, 'gap': -14.67, 'pk': np.float64(82.45), 'refk': 79.5, 'room0': 21.0, 'slab0': 22.0, 'hroom': 19.5, 'hslab': 32.59, 'end': 19.02}
+(0.4, 'winter_mild', 5.0) warmed {'pub': 39.06, 'true': 41.6, 'gap': -15.06, 'pk': np.float64(69.84), 'refk': 79.5, 'room0': 19.69, 'slab0': 31.98, 'hroom': 19.5, 'hslab': 32.59, 'end': 18.98}
+(0.5, 'winter_cold', 5.0) first {'pub': -43.86, 'true': 0.0, 'gap': 0.0, 'pk': np.float64(120.0), 'refk': 120.0, 'room0': 21.0, 'slab0': 22.0, 'hroom': -0.42, 'hslab': 9.17, 'end': 10.82}
+(0.5, 'winter_cold', 5.0) warmed {'pub': -17.5, 'true': 0.0, 'gap': 0.0, 'pk': np.float64(120.0), 'refk': 120.0, 'room0': 6.54, 'slab0': 18.16, 'hroom': -0.42, 'hslab': 9.17, 'end': 6.5}
+(0.5, 'winter_mild', 5.0) first {'pub': 3.29, 'true': 10.82, 'gap': -20.97, 'pk': np.float64(101.22), 'refk': 98.21, 'room0': 21.0, 'slab0': 22.0, 'hroom': 19.5, 'hslab': 35.96, 'end': 18.92}
+(0.5, 'winter_mild', 5.0) warmed {'pub': 28.11, 'true': 31.14, 'gap': -22.07, 'pk': np.float64(86.86), 'refk': 98.21, 'room0': 19.6, 'slab0': 35.23, 'hroom': 19.5, 'hslab': 35.96, 'end': 18.81}
+RESULT first_equal_energy_cells=5 count of 16
+RESULT first_pub_mean=-12.13 %
+RESULT first_pub_min=-43.86 %
+RESULT first_pub_max=51.30 %
+RESULT first_true_absmax=51.77 %
+RESULT warmed_equal_energy_cells=5 count of 16
+RESULT warmed_pub_mean=13.02 %
+RESULT warmed_pub_min=-17.50 %
+RESULT warmed_pub_max=58.15 %
+RESULT warmed_true_absmax=55.46 %
+RESULT thread_factor=1.0 pinned
+RESULT load1=7.59
+RESULT swapins=0
+rc=0

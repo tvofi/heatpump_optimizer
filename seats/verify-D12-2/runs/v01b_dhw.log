@@ -1,0 +1,9 @@
+RESULT over_pump_kwh_loss0.35_cap5=7.41 kWh (plan over 0.00; saving -17.3 %)
+RESULT over_pump_kwh_loss0.26_cap5=7.41 kWh (plan over 0.00; saving -2.5 %)
+RESULT over_pump_kwh_loss0.1_cap5=1.54 kWh (plan over 0.00; saving 55.1 %)
+RESULT over_pump_kwh_loss0.35_cap14=0.93 kWh (plan over 0.00; saving 17.5 %)
+RESULT default_max_power=5.0 kW default_loss=0.15
+RESULT thread_factor=1.0 pinned
+RESULT load1=7.33
+RESULT swapins=0
+rc=0

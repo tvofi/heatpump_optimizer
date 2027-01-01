@@ -1,0 +1,17 @@
+{'operation_mode': 5, 'power_unit': 4, 'flow_unit': 8, 'temperature_unit': 7, 'energy_unit': 3, 'language': 6, 'ha_version_floor': 1, 'ha_version_typed': 1, 'tank_volume': 3, 'house_size': 3}
+RESULT levels=240 count
+RESULT unobservable=41 count
+['CONF_PV_FORECAST_ENTITIES']
+RESULT inert_list_levels=1 count
+RESULT inert_list_levels_written_as_list=0 count
+RESULT unobservable_with_mode_key=36 count
+cell mode auto planned True calls 2
+cell mode boost planned False calls 1
+cell mode comfort planned False calls 1
+cell mode economy planned True calls 2
+cell mode off planned False calls 0
+RESULT distinct_outputs_over_modes=4 count of 5
+RESULT thread_factor=1.0 (no timing claimed)
+RESULT load1=4.17
+RESULT swapins=0
+rc=0 sec=9

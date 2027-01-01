@@ -1,0 +1,33 @@
+   none {'price': 2.35, 'fee': 0.0, 'health': 'ok', 'problems': [], 'issues': [], 'logs': [], 'plan_mean': 1.46, 'booked_cost': 4.62, 'booked_kwh': 2.8, 'months': []}
+   entity_mapped {'price': 2.65, 'fee': 0.3, 'health': 'ok', 'problems': [], 'issues': [], 'logs': [], 'plan_mean': 1.76, 'booked_cost': 5.46, 'booked_kwh': 2.8, 'months': []}
+   entity_empty {'price': None, 'fee': None, 'health': 'ok', 'problems': [], 'issues': [], 'logs': [], 'plan_mean': 1.46, 'booked_cost': 0.0, 'booked_kwh': 2.8, 'months': []}
+   entity_dead {'price': None, 'fee': None, 'health': '1 missing', 'problems': ['sensor.grid_fee'], 'issues': [], 'logs': [], 'plan_mean': 1.46, 'booked_cost': 0.0, 'booked_kwh': 2.8, 'months': []}
+   form {} entity menu menu_grid
+RESULT entity_empty_told=0 count
+RESULT entity_dead_told=2 count
+RESULT form_errors=0 count
+RESULT form_saved_mode_entity=1 bool
+RESULT none_price_published=1 bool
+RESULT none_disclosures=0 count
+RESULT none_plan_mean_price=1.46 SEK/kWh
+RESULT none_booked_cost=4.62 SEK
+RESULT none_booked_kwh=2.8 kWh
+RESULT entity_mapped_price_published=1 bool
+RESULT entity_mapped_disclosures=0 count
+RESULT entity_mapped_plan_mean_price=1.76 SEK/kWh
+RESULT entity_mapped_booked_cost=5.46 SEK
+RESULT entity_mapped_booked_kwh=2.8 kWh
+RESULT entity_empty_price_published=0 bool
+RESULT entity_empty_disclosures=0 count
+RESULT entity_empty_plan_mean_price=1.46 SEK/kWh
+RESULT entity_empty_booked_cost=0.0 SEK
+RESULT entity_empty_booked_kwh=2.8 kWh
+RESULT entity_dead_price_published=0 bool
+RESULT entity_dead_disclosures=2 count
+RESULT entity_dead_plan_mean_price=1.46 SEK/kWh
+RESULT entity_dead_booked_cost=0.0 SEK
+RESULT entity_dead_booked_kwh=2.8 kWh
+RESULT thread_factor=1.0 (pinned; no timing claimed)
+RESULT load1=5.06
+RESULT swapins=0
+rc=0 sec=56

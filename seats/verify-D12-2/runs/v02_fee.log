@@ -1,0 +1,19 @@
+empty told [] issues [] logs [] lost ['sensor.CurrentPriceSensor.cost_current_electricity_price.native_value']
+RESULT empty_told=0 count
+RESULT empty_sensors_lost=1 count
+RESULT empty_planned=1 bool
+   sensor.CurrentPriceSensor.cost_current_electricity_price.native_value 2.35 -> None
+   sensor.SpaceCostSensor.space_heating_cost.native_value 4.75 -> 0.0
+   sensor.TotalCostSensor.cost_total_heating.native_value 4.75 -> 0.0
+dead told ['binary_sensor.InputHealthBinarySensor.input_problem.extra_state_attributes'] issues [] logs [] lost ['sensor.CurrentPriceSensor.cost_current_electricity_price.native_value']
+RESULT dead_told=1 count
+RESULT dead_sensors_lost=1 count
+RESULT dead_planned=1 bool
+mapped told [] issues [] logs [] lost []
+RESULT mapped_told=0 count
+RESULT mapped_sensors_lost=0 count
+RESULT mapped_planned=1 bool
+RESULT thread_factor=1.0 pinned
+RESULT load1=8.63
+RESULT swapins=0
+rc=0

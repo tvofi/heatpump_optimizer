@@ -1,0 +1,13 @@
+  grid_fee_entity: feature_acts=1 same_plan_as_off=1 told=[] health_differs=0 payload_diff_on_vs_off=['current_grid_fee', 'current_price'] exc=None
+     values: [('current_grid_fee', 'None', '0.0'), ('current_price', 'None', '0.95')]
+RESULT silent_grid_fee_entity=1 bool
+  valve_smart_write: feature_acts=1 same_plan_as_off=0 told=[] health_differs=0 payload_diff_on_vs_off=['baseline_cost', 'buffer_tank_temperature', 'current_action.baseline_kw', 'current_action.comfort_kw', 'current_action.stored_kw_th', 'current_action.why_now.channels', 'deferred_energy_cost', 'dhw_heating_cost', 'horizon.displace'] exc=None
+     values: [('baseline_cost', '111.78788053325025', '112.34012332663215'), ('buffer_tank_temperature', 'None', '40.0'), ('current_action.baseline_kw', '3.740707732037142', '3.7362738475219075'), ('current_action.comfort_kw', '-0.14941921091039198', '-0.149441390310046'), ('current_action.stored_kw_th', '-3.955732914869259', '-3.9541569952154987')]
+RESULT silent_valve_smart_write=1 bool
+  mold_guard: feature_acts=1 same_plan_as_off=1 told=[] health_differs=0 payload_diff_on_vs_off=[] exc=None
+     values: []
+RESULT silent_mold_guard=1 bool
+RESULT silent_switches=3 count
+RESULT thread_factor=1.0 (pinned; no timing claimed)
+RESULT load1=3.38
+RESULT swapins=0

@@ -1,0 +1,9 @@
+SHADOW=[] PERTURBED=[('compressor_freq_entity', 'missing_entity')] MISLABELED=[('compressor_freq_entity', 'missing_entity')]
+RESULT record_secondary_calls=1 count
+RESULT missed_ctrl_problem=1 count
+RESULT pert_ctrl_problem=1 count
+RESULT mislabeled_sensor_problem=1 count
+RESULT thread_factor=1.001
+RESULT load1=4.60
+RESULT swapins=0
+rc=0 sec=3

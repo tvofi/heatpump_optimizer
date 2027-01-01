@@ -1,0 +1,39 @@
+tibber
+  fault=None: planned=1 status=optimal price=0.95 prices=192 posts=2 gets=0 solar=0.0 reauth=0 issues=[]  []
+  fault=hourly_only: planned=1 status=optimal price=0.95 prices=48 posts=4 gets=0 solar=0.0 reauth=0 issues=[]  []
+/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:2814: RuntimeWarning: coroutine 'async_close' was never awaited
+  self.tasks.end_soon(off_restore.async_close(self.hass, self.entry), self._refresh_task)
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+  fault=http500: planned=0 status=None price=None prices=None posts=1 gets=0 solar=0.0 reauth=0 issues=[] homeassistant.exceptions.ConfigEntryNotReady: Tibber API error: 500 []
+  fault=http401: planned=0 status=None price=None prices=None posts=1 gets=0 solar=0.0 reauth=1 issues=[] homeassistant.exceptions.ConfigEntryAuthFailed: Tibber refused the token (HTTP 401); reauthentication started []
+  fault=raise: planned=0 status=None price=None prices=None posts=1 gets=0 solar=0.0 reauth=0 issues=[] homeassistant.exceptions.ConfigEntryNotReady: Unexpected error fetching prices: connect failed []
+  fault=errors: planned=0 status=None price=None prices=None posts=2 gets=0 solar=0.0 reauth=0 issues=[] homeassistant.exceptions.ConfigEntryNotReady: Tibber API errors: [{'message': 'x'}] []
+  fault=empty: planned=0 status=None price=None prices=None posts=2 gets=0 solar=0.0 reauth=0 issues=[] homeassistant.exceptions.ConfigEntryNotReady: No homes found in Tibber data []
+  no token: planned=0 status=None price=None prices=None posts=0 gets=0 solar=0.0 reauth=0 issues=[] homeassistant.exceptions.ConfigEntryNotReady: No Tibber token configured []
+  homes=[live]: planned=1 status=optimal price=0.95 prices=192 posts=2 gets=0 solar=0.0 reauth=0 issues=[]  []
+  homes=[live,none]: planned=1 status=optimal price=0.95 prices=192 posts=2 gets=0 solar=0.0 reauth=0 issues=[]  []
+  homes=[none,live]: planned=0 status=None price=None prices=None posts=1 gets=0 solar=0.0 reauth=0 issues=[] homeassistant.exceptions.ConfigEntryNotReady: Price feed covers no step at now []
+open_meteo
+  fault=None: planned=1 status=optimal price=0.95 prices=192 posts=2 gets=2 solar=12213.2 reauth=0 issues=[]  []
+  fault=http500: planned=1 status=optimal price=0.95 prices=192 posts=2 gets=2 solar=0.0 reauth=0 issues=[]  ['Could not fetch solar irradiance from Open-Meteo; continuing with cached data']
+  fault=raise: planned=1 status=optimal price=0.95 prices=192 posts=2 gets=2 solar=0.0 reauth=0 issues=[]  ['Could not fetch solar irradiance from Open-Meteo; continuing with cached data']
+  fault=errors: planned=1 status=optimal price=0.95 prices=192 posts=2 gets=2 solar=0.0 reauth=0 issues=[]  ['Could not fetch solar irradiance from Open-Meteo; continuing with cached data']
+RESULT tibber_ok_planned=1 bool
+RESULT tibber_hourly_only_planned=1 bool
+RESULT tibber_http500_planned=0 bool
+RESULT tibber_http401_planned=0 bool
+RESULT tibber_raise_planned=0 bool
+RESULT tibber_errors_planned=0 bool
+RESULT tibber_empty_planned=0 bool
+RESULT tibber_no_token_planned=0 bool
+RESULT homes_single_planned=1 bool
+RESULT homes_subscribed_first_planned=1 bool
+RESULT homes_subscribed_second_planned=0 bool
+RESULT open_meteo_ok_planned=1 bool
+RESULT open_meteo_http500_planned=1 bool
+RESULT open_meteo_raise_planned=1 bool
+RESULT open_meteo_errors_planned=1 bool
+RESULT thread_factor=1.0 (pinned; no timing claimed)
+RESULT load1=3.36
+RESULT swapins=0
+rc=0 sec=20

@@ -1,0 +1,9 @@
+RESULT tibber_parser_calls=6 count
+RESULT multihome_rows_home0_empty=0 count
+RESULT multihome_rows_reordered=192 count
+RESULT single_home_control_rows=192 count
+RESULT null_container_attr_errors=3 count
+RESULT thread_factor=1.005
+RESULT load1=4.60
+RESULT swapins=0
+rc=0 sec=1

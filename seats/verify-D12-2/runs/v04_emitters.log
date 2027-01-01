@@ -1,0 +1,16 @@
+two_kinds_valve {'form_errors': {}, 'success': True, 'result': False, 'err': 'None', 'unavailable': '31/84', 'writes': 0, 'issues': ['lower_floor_modelled', 'solve_failures'], 'logs': ['Optimization failed: operands could not be broadcast together with shapes (3,) (2,) '], 'tb': '', 'cfg': {'upper': [{'kind': 'radiators'}], 'lower': [{'kind': 'radiators'}, {'kind': 'floor'}]}, 'exc': None}
+RESULT two_kinds_valve_planned=0 bool
+two_kinds_valve_write {'form_errors': {}, 'success': True, 'result': False, 'err': 'None', 'unavailable': '31/84', 'writes': 0, 'issues': ['lower_floor_modelled', 'solve_failures'], 'logs': ['Optimization failed: operands could not be broadcast together with shapes (3,) (2,) '], 'tb': '', 'cfg': {'upper': [{'kind': 'radiators'}], 'lower': [{'kind': 'radiators'}, {'kind': 'floor'}]}, 'exc': None}
+RESULT two_kinds_valve_write_planned=0 bool
+two_kinds_manual {'form_errors': {}, 'success': True, 'result': False, 'err': 'None', 'unavailable': '31/85', 'writes': 0, 'issues': ['lower_floor_modelled', 'solve_failures'], 'logs': ['Optimization failed: operands could not be broadcast together with shapes (4,) (2,) '], 'tb': '', 'cfg': {'upper': [{'kind': 'radiators'}, {'kind': 'floor'}], 'lower': [{'kind': 'radiators'}, {'kind': 'floor'}]}, 'exc': None}
+RESULT two_kinds_manual_planned=0 bool
+two_kinds_merged {'form_errors': {}, 'success': True, 'result': True, 'err': 'None', 'unavailable': '28/84', 'writes': 2, 'issues': ['lower_floor_modelled'], 'logs': [], 'tb': '', 'cfg': {'upper': [{'kind': 'radiators'}], 'lower': [{'kind': 'radiators'}, {'kind': 'floor'}]}, 'exc': None}
+RESULT two_kinds_merged_planned=1 bool
+two_kinds_no_valve {'form_errors': {}, 'success': True, 'result': True, 'err': 'None', 'unavailable': '31/84', 'writes': 0, 'issues': ['lower_floor_modelled'], 'logs': [], 'tb': '', 'cfg': {'upper': [{'kind': 'radiators'}], 'lower': [{'kind': 'radiators'}, {'kind': 'floor'}]}, 'exc': None}
+RESULT two_kinds_no_valve_planned=1 bool
+one_kind_valve {'form_errors': {}, 'success': True, 'result': True, 'err': 'None', 'unavailable': '28/84', 'writes': 2, 'issues': ['lower_floor_modelled'], 'logs': [], 'tb': '', 'cfg': {'upper': [{'kind': 'radiators'}], 'lower': [{'kind': 'floor'}]}, 'exc': None}
+RESULT one_kind_valve_planned=1 bool
+RESULT thread_factor=1.0 pinned
+RESULT load1=1.55
+RESULT swapins=0
+rc=0

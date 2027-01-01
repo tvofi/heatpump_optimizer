@@ -1,0 +1,11 @@
+{'CONF_COMPRESSOR_FREQ_ENTITY': 'compressor_freq_entity', 'CONF_COMPRESSOR_FREQ_MAX_HZ': 'compressor_freq_max_hz', 'CONF_COMPRESSOR_FREQ_MIN_HZ': 'compressor_freq_min_hz', 'CONF_COMPRESSOR_FREQ_SENSOR': 'compressor_freq_sensor', 'CONF_FREQ_CONTROL_MODE': 'freq_control_mode', 'DEFAULT_COMPRESSOR_FREQ_MAX_HZ': 120.0, 'DEFAULT_COMPRESSOR_FREQ_MIN_HZ': 20.0, 'DEFAULT_FREQ_CONTROL_MODE': 'observe', 'FREQ_MODE_CONTROL': 'control', 'FREQ_MODE_OBSERVE': 'observe'}
+present mode key freq_control_mode control issues [] logs [] probs [] freq {'mode': 'control', 'fallback_active': False, 'reported_hz': 45.0, 'recommended_hz': None, 'evidence_exhausted': False, 'commanded_hz': None, 'range_hz': [20.0, 90.0], 'map': {}, 'source': 'number'} None
+missing mode key freq_control_mode control issues [] logs [] probs [] freq {'mode': 'control', 'fallback_active': False, 'reported_hz': None, 'recommended_hz': None, 'evidence_exhausted': False, 'commanded_hz': None, 'range_hz': [0.0, 0.0], 'map': {}, 'source': 'number'} None
+   ('sensor.OptimizationStatusSensor.optimization_status.extra_state_attributes', "{'solve_time_ms': 955.756416999975, 'plan_shortened': False, 'plan_shortened_refused': None, 'prices_available': 192, 'weather_forecast_available': 48, 'two_zone_enabled': False, 'control_connected': ", "{'solve_time_ms': 948.396639000066, 'plan_shortened': False, 'plan_shortened_refused': None, 'prices_available': 192, 'weather_forecast_available': 48, 'two_zone_enabled': False, 'control_connected': ")
+   ('sensor.FrequencyAdvisorSensor.compressor_frequency_advisor.extra_state_attributes', "{'mode': 'control', 'fallback_active': False, 'reported_hz': 45.0, 'recommended_hz': None, 'evidence_exhausted': False, 'commanded_hz': None, 'range_hz': [20.0, 90.0], 'map': {}, 'source': 'number', '", "{'mode': 'control', 'fallback_active': False, 'reported_hz': None, 'recommended_hz': None, 'evidence_exhausted': False, 'commanded_hz': None, 'range_hz': [0.0, 0.0], 'map': {}, 'source': 'number', 'wa")
+RESULT f73_control_on_missing_issues_or_logs=0 count
+RESULT f73_entity_values_differ=2 count
+RESULT thread_factor=1.0 pinned
+RESULT load1=1.57
+RESULT swapins=0
+rc=0

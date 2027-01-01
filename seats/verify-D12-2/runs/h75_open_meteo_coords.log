@@ -1,0 +1,15 @@
+Could not fetch solar irradiance from Open-Meteo; continuing with cached data
+Could not fetch solar irradiance from Open-Meteo; continuing with cached data
+Could not fetch solar irradiance from Open-Meteo; continuing with cached data
+Could not fetch solar irradiance from Open-Meteo; continuing with cached data
+Could not fetch solar irradiance from Open-Meteo; continuing with cached data
+NAN_FIRST_SENT_LAT=nan
+RESULT solar_location_calls=3 count
+RESULT nan_gets_in_3_cycles=6 count
+RESULT valid_gets_in_3_cycles=2 count
+RESULT out_of_range_sent_lat=999.00 deg
+RESULT malformed_hass_lat_value_error=1 count
+RESULT thread_factor=1.000
+RESULT load1=4.60
+RESULT swapins=0
+rc=0 sec=3

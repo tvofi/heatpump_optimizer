@@ -1,0 +1,17 @@
+75 latitude nan refused
+75 latitude 'nan' refused
+75 latitude 999.0 refused
+75 latitude 'not-a-number' refused
+75 latitude None refused
+75 latitude 59.3 accepted
+RESULT f75_bad_coordinates_accepted_by_ha=0 count of 5
+RESULT f75_gets_3_cycles_nan=6 count, planned=1
+RESULT f75_gets_3_cycles_out_of_range=2 count, planned=1
+RESULT f75_gets_3_cycles_valid=2 count, planned=1
+RESULT f77_blocked_at_0.4_SEK=10 count of 20 ['ARS', 'CLP', 'COP', 'HUF', 'IDR', 'KRW', 'KZT', 'NGN', 'PKR', 'VND']
+RESULT f77_blocked_at_1_SEK=13 count of 20 ['ARS', 'CLP', 'COP', 'HUF', 'IDR', 'ISK', 'JPY', 'KRW', 'KZT', 'NGN', 'PKR', 'RSD', 'VND']
+RESULT f77_blocked_at_2_SEK=16 count of 20 ['ARS', 'CLP', 'COP', 'HUF', 'IDR', 'INR', 'ISK', 'JPY', 'KRW', 'KZT', 'NGN', 'PHP', 'PKR', 'RSD', 'RUB', 'VND']
+RESULT f77_blocked_at_4_SEK=20 count of 20 ['ARS', 'CLP', 'COP', 'CZK', 'HUF', 'IDR', 'INR', 'ISK', 'JPY', 'KRW', 'KZT', 'NGN', 'PHP', 'PKR', 'RSD', 'RUB', 'THB', 'TWD', 'UAH', 'VND']
+RESULT thread_factor=1.0 pinned
+RESULT load1=8.57
+RESULT swapins=0
