@@ -1658,7 +1658,7 @@ def typed_number(value: Any) -> int | float | None:
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
-def clamp(value: float, low: float, high: float) -> float:
+def clamp[N: float](value: N, low: N, high: N) -> N:
     """``value`` held inside ``low`` to ``high``; ``low`` where it is not a number.
 
     The nesting of ``min`` and ``max`` decides what NaN becomes, and the two spellings answer it
@@ -2078,6 +2078,20 @@ INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
     # Room humidity and room-source surfaces: the quiet-store bound.
     **dict.fromkeys((CONF_INDOOR_HUMIDITY_ENTITY, CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_B_SURFACE_ENTITY), QUIET_STORE_MAX_AGE_MINUTES),
 }
+
+#: The water of the pump's loop and of the house's circuit.
+INPUT_CIRCUIT_WATER_KEYS: Final = (
+    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
+    CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY,
+)
+#: The quantities that move while they are measured. A source of one that never repeats a value cannot
+#: be told from one reporting on change, and had no age limit: a house meter dead at 6.4 kW was planned
+#: as 6.4 kW for ever. Its own longest silence is the measure instead (``inputs.age_limit_for``).
+INPUT_MOVING_KEYS: Final = frozenset({
+    CONF_POWER_ENTITY, CONF_HOUSE_POWER_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY,
+    CONF_ROOM_SOURCE_B_POWER_ENTITY, CONF_COP_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_FREQ_SENSOR,
+    CONF_FLOW_METER_ENTITY, CONF_HOUSE_FLOW_METER_ENTITY, *INPUT_CIRCUIT_WATER_KEYS,
+})
 
 # Physical windows, degC, for every temperature key ``InputReader.read``
 # serves (D1-s5-52). A DS18B20 reports -127 for a lost bus and 85 for a

@@ -123,7 +123,7 @@ from .const import (
 )
 from .flow_lift import FLOW_SUPPLY_MAX_C, charge_offset_priors, curve_supply_temp
 from .entry_config import SINGLE_ZONE_HOUSE_FIELDS as SINGLE_ZONE_HOUSE_FIELDS, TWO_ZONE_FIELDS as TWO_ZONE_FIELDS, EntryConfig, two_zone_from_config as two_zone_from_config
-from .entry_config import declared_modulation as declared_modulation, dhw_enabled_from_config as dhw_enabled_from_config
+from .entry_config import declared_modulation, dhw_enabled_from_config
 from .const import finite_float, typed_number
 from .room_source import configured as room_source_configured
 from .wood_fuel import wood_furnace_on

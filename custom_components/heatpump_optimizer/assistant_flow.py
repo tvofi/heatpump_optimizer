@@ -22,7 +22,8 @@ from . import assistant, diagnostics, settings_index
 from .const import AFTER_SAVE_CLOSE, CONF_AFTER_SAVE, CONF_ZONE_GROUPS
 from .drift import utc_elapsed_seconds
 from .schema_lib import vol
-from .thermal_model import ThermalParameters, dhw_enabled_from_config, two_zone_from_config
+from .thermal_model import ThermalParameters, two_zone_from_config
+from .entry_config import dhw_enabled_from_config
 from .wood_fuel import wood_furnace_on
 
 if TYPE_CHECKING:

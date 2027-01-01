@@ -29,7 +29,7 @@ from typing import Any, Final
 import numpy as np
 
 from . import hybrid_source, mixing_valve, room_source
-from .entry_config import EntryConfig
+from .entry_config import EntryConfig, dhw_enabled_from_config
 from .process_plant import describe_plant
 from .emitters import read_zone_emitters, zone_entries
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
@@ -63,7 +63,7 @@ from .const import (
     buffer_cooling_rate_bounds,
 )
 from .setup_slots import SLOTS as _SLOTS, slot_driven
-from .thermal_model import ThermalModel, ThermalParameters, ThermalState, dhw_enabled_from_config
+from .thermal_model import ThermalModel, ThermalParameters, ThermalState
 from .zone_groups import ZoneGroupSpec, zone_place
 
 

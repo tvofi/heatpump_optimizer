@@ -187,7 +187,6 @@ from .inputs import (
     temperature_c,
     write_setpoint_c,
     record_secondary,
-    slot_in_use,
 )
 from .external_heat import (
     ExternalHeatConfig,
@@ -247,6 +246,7 @@ from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, p
 from . import issues, setpoint_check
 from . import quiet_windows
 from . import room_record, rooms, slab_keep, slab_seed, tank_memory
+from .slot_use import slot_in_use
 from .tank_memory import open_loop_plan_value as _open_loop_plan_value, tank_levels
 from . import price_tiles
 from . import solve_gate, whatif, work

@@ -391,11 +391,11 @@ from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_re
 from .thermal_model import (
     TWO_ZONE_FIELDS,
     ThermalParameters,
-    dhw_enabled_from_config,
     dhw_windows_save_updates,
     partload_derate_limit,
     two_zone_from_config,
 )
+from .entry_config import dhw_enabled_from_config
 from .currency import ADOPTED_KEY, adopted_currency, figure_currency, money_scale
 from .price_model import price_feed, series_error
 from .dhw_schedule import (

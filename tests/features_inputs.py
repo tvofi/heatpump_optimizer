@@ -2140,9 +2140,9 @@ _OV_FRESH = {k: _ov_read(k, 1.0) for k in _OV_KEYS}
 #: Aged an hour past the limit the read itself applies (``age_limit_for``).
 _OV_STALE = {k: _ov_read(k, (r.max_age_minutes or 0.0) + 60.0) for k, r in _OV_FRESH.items()}
 R.check(
-    "census precondition: every coordinator ok_value line is a dhw/buffer/solar reading or an inline read of a "
+    "census precondition: every coordinator ok_value line is one of the state update's own readings or an inline read of a "
     "census key by the census's read, and every census key's read applies an age limit",
-    all(_OV_INLINE.search(ln) or _ov_re.search(r"\b(dhw|buffer|solar|floor_return)\.ok_value", ln) for ln in _OV_LINES)
+    all(_OV_INLINE.search(ln) or _ov_re.search(r"\b(dhw|buffer|solar|floor_return|indoor|valve_target)\.ok_value", ln) for ln in _OV_LINES)
     and all(k in _OV_KEYS and _OV_KEYS[k][0] == how for how, k in _OV_SITES)
     and all(isinstance(r.max_age_minutes, float) for r in _OV_FRESH.values()),
     f"lines {_OV_LINES} sites {_OV_SITES}",
@@ -7355,7 +7355,7 @@ import math as _sr_math  # noqa: E402
 from types import SimpleNamespace as _sr_NS  # noqa: E402
 from heatpump_optimizer import coordinator as _sr_cm, cycle_draw as _sr_cd, fault_hold as _sr_fh, flow_lift as _sr_fl  # noqa: E402
 from heatpump_optimizer import flow_meter as _sr_fm, inputs as _sr_in, pump_arbiter as _sr_pa, pv_forecast as _sr_pvf  # noqa: E402
-from heatpump_optimizer import room_source as _sr_rs, setup_slots as _sr_slots  # noqa: E402
+from heatpump_optimizer import room_source as _sr_rs, setup_slots as _sr_slots, slot_use as _sr_use  # noqa: E402
 from heatpump_optimizer.battery import VirtualBattery as _SrBattery  # noqa: E402
 from heatpump_optimizer.defrost import derate_from_duty as _sr_derate  # noqa: E402
 from heatpump_optimizer.dhw_schedule import overlap_fraction as _sr_overlap  # noqa: E402
@@ -7405,7 +7405,7 @@ for _sr_key, _sr_ons, _sr_off in _SR_ROWS:
     if {_sr_row(_sr_key, _sr_cfg, _ff_at("20", 1))[2] for _sr_cfg in (*_sr_ons, _sr_off)} != {20.0}:
         _sr_wrong.append(("value", _sr_key))
 R.check("every row both ways: in use, a missing, dead or unreadable sensor is a problem; not in use it is none (D12-s2-72)", not _sr_wrong, str(_sr_wrong))
-R.check("the rows driven are the table's own, each one once", sorted(r[0] for r in _SR_ROWS) == sorted(_sr_in.SLOT_IN_USE))
+R.check("the rows driven are the table's own, each one once", sorted(r[0] for r in _SR_ROWS) == sorted(_sr_use.SLOT_IN_USE))
 #: The published slots that always count: what the house has whatever is switched on, and what is written, not read.
 _SR_ALWAYS = {
     "outdoor_temp_entity", "solar_radiation_entity", "indoor_temp_entity", "floor_return_temp_entity", "heat_pump_switch_entity",
@@ -7420,8 +7420,8 @@ _SR_ALWAYS = {
 }
 _sr_published = {row[0] for row in _sr_slots.SLOTS}
 R.check("every published sensor slot either has a row or is named as one that always counts, never both (#4755)",
-        _sr_published - set(_sr_in.SLOT_IN_USE) == _SR_ALWAYS and not _SR_ALWAYS & set(_sr_in.SLOT_IN_USE),
-        str(sorted((_sr_published - set(_sr_in.SLOT_IN_USE)) ^ _SR_ALWAYS)))
+        _sr_published - set(_sr_use.SLOT_IN_USE) == _SR_ALWAYS and not _SR_ALWAYS & set(_sr_use.SLOT_IN_USE),
+        str(sorted((_sr_published - set(_sr_use.SLOT_IN_USE)) ^ _SR_ALWAYS)))
 
 
 def _sr_audit(**settings):
@@ -7483,7 +7483,7 @@ def _sr_meter(key, value, *, days=2.0, gap_min=10.0, silent_h=24.0, unit="W", sc
 _SR_W, _SR_C = _in_const.CONF_HOUSE_POWER_ENTITY, _in_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY
 R.check("a house meter dead at 6.4 kW is refused and named; six polling limits is the least it gets",
         _sr_meter(_SR_W, "6399") == ("stale", 180.0, [_SR_W]), str(_sr_meter(_SR_W, "6399")))
-_sr_moving = {k: _sr_meter(k, "34.5", unit="°C" if "temp" in k else "Hz" if "freq" in k else None)[0] for k in sorted(_sr_in.MOVING_KEYS)}
+_sr_moving = {k: _sr_meter(k, "34.5", unit="°C" if "temp" in k else "Hz" if "freq" in k else None)[0] for k in sorted(_in_const.INPUT_MOVING_KEYS)}
 R.check("so is every quantity that moves while it is measured", set(_sr_moving.values()) == {"stale"} and len(_sr_moving) == 14, str(_sr_moving))
 R.check("a water probe's silence is stale and no Input Problem: a stopped circuit's water rests", _sr_meter(_SR_C, "34.5", unit="°C")[::2] == ("stale", []))
 R.check("null: what a machine rests at may stand for weeks: nothing, or a standby draw at the running threshold, not over it",

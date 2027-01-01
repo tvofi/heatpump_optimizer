@@ -42,10 +42,10 @@ from .const import (
     FREQ_MODE_OBSERVE as FREQ_MODE_OBSERVE,
     finite_float,
 )
-from .entry_config import EntryConfig
+from .entry_config import EntryConfig, declared_modulation
 from .inputs import InputReader
 from .payload import FreqMapBucket
-from .thermal_model import declared_modulation, planned_draw_runs
+from .thermal_model import planned_draw_runs
 
 #: Where the reading comes from. Only a number can be written, so control
 #: needs ``number``; a sensor alone (#1067: a Modbus package with no

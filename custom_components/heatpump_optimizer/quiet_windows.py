@@ -82,12 +82,11 @@ from .dhw_schedule import (
     parse_windows,
     windows_for_day,
 )
-from .entry_config import EntryConfig
+from .entry_config import EntryConfig, dhw_enabled_from_config
 from .inputs import InputReader, StateLookupHass, entry_reader
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .drift import utc_step_starts
 from .plan_step import PLAN_STEP_HOURS, PLAN_STEP_MINUTES, plan_step_start
-from .thermal_model import dhw_enabled_from_config
 
 #: The per-step action codes, as one int8 array element per step.
 ACTION_NONE: Final = 0

@@ -51,11 +51,7 @@ from .const import (
     CONF_BUFFER_ROOM_TEMP_ENTITY,
     CONF_COMPRESSOR_FREQ_ENTITY,
     CONF_COMPRESSOR_FREQ_SENSOR,
-    CONF_COP_ENTITY,
     CONF_DHW_INLET_ENTITY,
-    CONF_DHW_TEMP_ENTITY,
-    CONF_EXTERNAL_HEAT_ENTITY,
-    CONF_FLOW_METER_ENTITY,
     CONF_GRID_FEE_ENTITY,
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
@@ -63,30 +59,20 @@ from .const import (
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
     CONF_HEAT_PUMP_FAULT_ENTITY,
     CONF_HEAT_PUMP_ONLINE_ENTITY,
-    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
-    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
-    CONF_HOUSE_FLOW_METER_ENTITY,
-    CONF_HOUSE_POWER_ENTITY,
-    CONF_HOUSE_RETURN_TEMP_ENTITY,
-    CONF_HOUSE_SUPPLY_TEMP_ENTITY,
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
     CONF_HYBRID_SOURCE_COST_ENTITY,
-    CONF_HYBRID_SOURCE_ENABLED,
     CONF_INDOOR_HUMIDITY_ENTITY,
-    CONF_LOWER_FLOOR_TEMP_ENTITY,
-    CONF_MIXING_VALVE_MODE,
     CONF_POWER_ENTITY,
-    CONF_PRICE_ENTITY,
     CONF_PV_EXPORT_PRICE_ENTITY,
     CONF_PV_FORECAST_ENTITIES,
     CONF_PV_PRODUCTION_ENTITY,
     CONF_ROOM_SOURCE_A_POWER_ENTITY,
     CONF_ROOM_SOURCE_B_POWER_ENTITY,
     CONF_THERMAL_POWER_ENTITY,
-    CONF_WOOD_TANK_BOTTOM_ENTITY,
-    CONF_WOOD_TANK_TOP_ENTITY,
     FLOW_UNIT_TO_KG_S,
+    INPUT_CIRCUIT_WATER_KEYS,
     INPUT_MAX_AGE_MINUTES,
+    INPUT_MOVING_KEYS,
     INPUT_ON_CHANGE_MAX_AGE_MINUTES,
     INPUT_PLAUSIBLE_RANGE_C,
     INPUT_RANGE_TEMPERATURE_ONLY,
@@ -95,21 +81,19 @@ from .const import (
     PRICE_ENERGY_TO_KWH,
     PRICE_MAJOR_SYMBOLS,
     PRICE_MINOR_UNITS,
-    PRICE_SOURCE_ENTITY,
     QUIET_STORE_MAX_AGE_MINUTES,
     ROOM_AIR_RANGE_C,
     STALENESS_SCALE_MAX,
     STALENESS_SCALE_MIN,
     TEMPERATURE_UNIT_TO_C,
 )
-from . import grid_fee, mixing_valve
 from .const import clamp, finite_float
 from .drift import utc_instant
-from .entry_config import EntryConfig, declared_modulation, dhw_enabled_from_config, two_zone_from_config
+from .entry_config import EntryConfig
 from .log_latch import log_held
 from .payload import InputProblem
 from .rooms import RoomReading, measured_c, usable_c
-from .wood_fuel import wood_furnace_on
+from .slot_use import slot_in_use
 from .zone_groups import ZoneGroupSpec
 
 _LOGGER = logging.getLogger(__name__)
@@ -164,7 +148,7 @@ class InputReading:
     #: ``None`` when the read succeeded, otherwise why it did not.
     problem: str | None = None
     #: No Input Problem when it fails: a value pushed on change, past its limit
-    #: (:data:`QUIET_WHEN_PUSHED_KEYS`), or a slot nothing stands on (:data:`SLOT_IN_USE`).
+    #: (:data:`QUIET_WHEN_PUSHED_KEYS`), or a slot nothing stands on (:data:`~.slot_use.SLOT_IN_USE`).
     quiet: bool = False
     #: The state's ``unit_of_measurement`` as ``read`` found it, ``None``
     #: without one: ``value`` is already in model units, so this names the
@@ -390,7 +374,7 @@ class _Source:
             self.silence = max(self.silence, self.standing)
         self.first, self.last, self.standing = self.first or stamp, stamp, age
 
-    def limit(self, floor: float) -> float | None:
+    def patience(self, floor: float) -> float | None:
         """The age past which its silence is no habit of its own, minutes; ``None`` before :data:`SILENCE_EVIDENCE`."""
         if self.first is None or self.last is None or utc_instant(self.last) - utc_instant(self.first) < SILENCE_EVIDENCE:
             return None
@@ -401,15 +385,6 @@ class _Source:
 #: whose value changed on its last write keeps the limit it earned on earlier ones.
 _SOURCES: WeakKeyDictionary[Any, dict[str, _Source]] = WeakKeyDictionary()
 
-#: The quantities that move while they are measured. A source of one that never repeats a value cannot
-#: be told from one reporting on change, and had no age limit: a house meter dead at 6.4 kW was planned
-#: as 6.4 kW for ever. Its own longest silence is the measure instead (:meth:`_Source.limit`).
-MOVING_KEYS: frozenset[str] = frozenset({
-    CONF_POWER_ENTITY, CONF_HOUSE_POWER_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY,
-    CONF_ROOM_SOURCE_B_POWER_ENTITY, CONF_COP_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_FREQ_SENSOR,
-    CONF_FLOW_METER_ENTITY, CONF_HOUSE_FLOW_METER_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
-    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY,
-})
 #: How long a source is heard before its silence is judged: a day, so a night is among what it showed.
 SILENCE_EVIDENCE: Final = timedelta(days=1)
 #: How many times its longest silence, or the slot's polling limit where that is longer, a source may rest.
@@ -432,40 +407,8 @@ QUIET_WHEN_PUSHED_KEYS: frozenset[str] = frozenset({
     CONF_HEAT_PUMP_ONLINE_ENTITY, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_PV_PRODUCTION_ENTITY, CONF_BUFFER_ROOM_TEMP_ENTITY, CONF_INDOOR_HUMIDITY_ENTITY,
-    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
-    CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY,  # a stopped circuit's water rests at the room's
+    *INPUT_CIRCUIT_WATER_KEYS,  # a stopped circuit's water rests at the room's
 })
-
-
-#: When a failing reading of an optional slot is a fault of the house: while something stands on it. A slot
-#: absent here always counts. The reading itself is delivered whatever this says, so a wrong row can hide a
-#: notice and never a sensor: a probe of a switched-off function goes on feeding the value it shows.
-SLOT_IN_USE: Final[Mapping[str, Callable[[EntryConfig], bool]]] = {
-    CONF_PRICE_ENTITY: lambda c: c.price_source == PRICE_SOURCE_ENTITY,
-    CONF_PV_EXPORT_PRICE_ENTITY: lambda c: c.pv_enabled,
-    CONF_PV_PRODUCTION_ENTITY: lambda c: c.pv_enabled,
-    CONF_PV_FORECAST_ENTITIES: lambda c: c.pv_enabled,
-    CONF_GRID_FEE_ENTITY: grid_fee.reads_entity,
-    CONF_HYBRID_SOURCE_COST_ENTITY: lambda c: bool(c.get(CONF_HYBRID_SOURCE_ENABLED)),
-    CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: lambda c: bool(c.get(CONF_HYBRID_SOURCE_ENABLED)),
-    CONF_DHW_INLET_ENTITY: dhw_enabled_from_config,
-    # The tank's own rise is evidence of a fire, hot water planned or not.
-    CONF_DHW_TEMP_ENTITY: lambda c: dhw_enabled_from_config(c) or c.external_heat_detection_enabled,
-    CONF_EXTERNAL_HEAT_ENTITY: lambda c: c.external_heat_detection_enabled,
-    CONF_WOOD_TANK_TOP_ENTITY: lambda c: wood_furnace_on(c) or c.external_heat_detection_enabled,
-    CONF_WOOD_TANK_BOTTOM_ENTITY: lambda c: wood_furnace_on(c) or c.external_heat_detection_enabled,
-    CONF_BUFFER_ROOM_TEMP_ENTITY: lambda c: bool(c.buffer_tank_temp_entity) or mixing_valve.buffer_modelled(
-        two_zone_from_config(c), c.get(CONF_MIXING_VALVE_MODE)),
-    CONF_LOWER_FLOOR_TEMP_ENTITY: two_zone_from_config,
-    # The number is the one a modulating pump is driven on; what the pump reports has a slot of its own.
-    CONF_COMPRESSOR_FREQ_ENTITY: lambda c: declared_modulation(c) is not False,
-}
-
-
-def slot_in_use(config: Mapping[str, Any], key: str) -> bool:
-    """Whether anything in the configured house stands on the optional slot ``key`` (:data:`SLOT_IN_USE`)."""
-    row = SLOT_IN_USE.get(key)
-    return row is None or row(EntryConfig.from_mapping(config))
 
 
 def source_polls(owner: Any, entity_id: str, state: Any) -> bool:
@@ -499,17 +442,17 @@ def age_limit_for(
     to :data:`~.const.INPUT_MAX_AGE_MINUTES`, and one seen only on change to
     :data:`~.const.INPUT_ON_CHANGE_MAX_AGE_MINUTES`, because its age measures
     how still the value is rather than whether the source is alive. Of the
-    :data:`MOVING_KEYS` such a source is held to its own record instead,
+    :data:`~.const.INPUT_MOVING_KEYS` such a source is held to its own record instead,
     unless the value is one a machine rests at. ``age_minutes`` is this read's.
     """
     if source_polls(owner, entity_id, state):
         return max_age_for(key, scale)
     limit = max_age_for(key, scale, on_change=True)
-    if owner is None or limit is not None or key not in MOVING_KEYS:
+    if owner is None or limit is not None or key not in INPUT_MOVING_KEYS:
         return limit
-    source = _SOURCES[owner][entity_id]
+    source: _Source = _SOURCES[owner][entity_id]
     source.see(state_stamp(state), age_minutes)
-    own = None if _at_rest(state) else source.limit(INPUT_MAX_AGE_MINUTES[key])
+    own = None if _at_rest(state) else source.patience(INPUT_MAX_AGE_MINUTES[key])
     return None if own is None else _scaled(own, scale)
 
 
@@ -1693,7 +1636,7 @@ def record_secondary(reader: InputReader, config: EntryConfig) -> None:
     The solve, the settlement and the frequency map read these at their own
     instants, so a dead one was in no health record and the Input Problem
     sensor read fine (D1-s2-11). A slot nothing stands on is left out
-    (:data:`SLOT_IN_USE`). The forecast list shares one key, so its first failing entity
+    (:data:`~.slot_use.SLOT_IN_USE`). The forecast list shares one key, so its first failing entity
     stands for it.
     """
     for key in _SECONDARY_KEYS:
