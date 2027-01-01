@@ -4,3 +4,4 @@
 1798802924 HB load 1.99
 1798802938 CKPT setup done, INCOMPLETE published snapshot a81d417f89de
 1798803228 HB load 2.24; drive ended rc=0 lines=180 last=DRIVE-DONE; report ended rc=0 lines=4 last=LOO not expected-1: []
+1798803247 DONE returned
