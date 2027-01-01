@@ -23,3 +23,5 @@
 1798787027 HB alive
 1798787030 HB load 3.72; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool ended rc=0 lines=48 last=v1_01_shard rc=143 1214s; pool2 running 40m lines=4 last=day74_winter_moderate-winter_cold-two-zone-dhw-wood rc=0 599s
 1798787335 HB load 3.92; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool ended rc=0 lines=48 last=v1_01_shard rc=143 1214s; pool2 running 45m lines=9 last=day74_winter_narrow-winter_cold-two-zone-dhw-plain rc=0 135s
+1798787513 HB alive
+1798787513 HB load 0.00; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool ended rc=0 lines=48 last=v1_01_shard rc=143 1214s; pool2 LOST lines=9 last=day74_winter_narrow-winter_cold-two-zone-dhw-plain rc=0 135s
