@@ -1,0 +1,91 @@
+null 2  null (no mutant)
+      (bus self-test: 31 checks, 0 failed)
+      (review_packet self-test: 174 checks, 0 failed)
+red 21  the gate call
+      docs line: a merge verdict on a changed default without the line is refused, naming the file and the shape, and review/7 does not move
+      docs line: a blocked verdict without it is refused too
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4'
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4 | LIMIT'
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4 | | none'
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4 | none | none'
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4 | LIMIT |'
+      docs line: refused as malformed: 'Docs: | LIMIT | none'
+      docs line: refused as malformed: 'Docs: none | none | none'
+      docs line: refused as malformed: 'Docs: none: | none | none'
+      docs line: refused as malformed: 'Docs: <facts> | <words searched> | <sentences, or none>'
+      docs line: two of them are refused
+      docs line: a move that also changes the function owes it
+      docs line: an import pointed at another module owes it
+      docs line: top-level statements put in another order owes it
+      docs line: a link in a string table, which no code reader compares owes it
+      docs line: Python that does not parse owes it
+      docs line: a shell tool's printed word owes it
+      docs line: a new tool owes it
+      docs line: a delta review whose delta changes the code owes it
+      docs line: a delta that takes the reviewed change back owes it, though the pull request no longer holds the file
+red 1  the in-flight exemption
+      docs line: a verdict whose nonce was minted before the rule still posts without it
+red 21  the mint note in dispatch
+      docs line: a merge verdict on a changed default without the line is refused, naming the file and the shape, and review/7 does not move
+      docs line: a blocked verdict without it is refused too
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4'
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4 | LIMIT'
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4 | | none'
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4 | none | none'
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4 | LIMIT |'
+      docs line: refused as malformed: 'Docs: | LIMIT | none'
+      docs line: refused as malformed: 'Docs: none | none | none'
+      docs line: refused as malformed: 'Docs: none: | none | none'
+      docs line: refused as malformed: 'Docs: <facts> | <words searched> | <sentences, or none>'
+      docs line: two of them are refused
+      docs line: a move that also changes the function owes it
+      docs line: an import pointed at another module owes it
+      docs line: top-level statements put in another order owes it
+      docs line: a link in a string table, which no code reader compares owes it
+      docs line: Python that does not parse owes it
+      docs line: a shell tool's printed word owes it
+      docs line: a new tool owes it
+      docs line: a delta review whose delta changes the code owes it
+      docs line: a delta that takes the reviewed change back owes it, though the pull request no longer holds the file
+red 2  the delta scope
+      docs line null control: a delta review whose delta is a comment owes none
+      docs line: a delta that takes the reviewed change back owes it, though the pull request no longer holds the file
+red 1  the files of the reviewed head
+      docs line: a delta that takes the reviewed change back owes it, though the pull request no longer holds the file
+red 3  the pure-move test
+      docs line null control: a pure move of a function to another file owes none
+      docs line null control: a file renamed whole owes none
+      a constant moved beside its function, its importer following it, is a pure move
+red 7  the import origins
+      docs line: an import pointed at another module owes it
+      docs line: top-level statements put in another order owes it
+      docs line: a link in a string table, which no code reader compares owes it
+      docs line: Python that does not parse owes it
+      docs line: a shell tool's printed word owes it
+      docs line: a new tool owes it
+      a name taken from another changed file's different import of it is no move
+red 1  the order of statements
+      constants that stayed and changed places are no move
+SURVIVED 0  comments and layout
+red 8  the empty-field test
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4'
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4 | LIMIT'
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4 | LIMIT |'
+      docs line: refused as malformed: 'Docs: | LIMIT | none'
+      docs line: refused as malformed: 'Docs: none | none | none'
+      docs line: refused as malformed: 'Docs: none: | none | none'
+      docs line: refused as malformed: 'Docs: <facts> | <words searched> | <sentences, or none>'
+      docs line: two of them are refused
+red 7  the words-searched test
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4 | none | none'
+      docs line: refused as malformed: 'Docs: default of LIMIT 3 to 4 | LIMIT |'
+      docs line: refused as malformed: 'Docs: | LIMIT | none'
+      docs line: refused as malformed: 'Docs: none | none | none'
+      docs line: refused as malformed: 'Docs: none: | none | none'
+      docs line: refused as malformed: 'Docs: <facts> | <words searched> | <sentences, or none>'
+      docs line: two of them are refused
+red 2  the placeholder test
+      docs line: refused as malformed: 'Docs: <facts> | <words searched> | <sentences, or none>'
+      docs line: two of them are refused
+red 1  the one-line test
+      docs line: two of them are refused

@@ -1,0 +1,201 @@
+371bff4f1b 6 6 custom_components/heatpump_optimizer/emitter_learning.py,custom_components/heatpump_optimizer/emitters.py,custom_components/heatpump_optimizer/heat_energy.py,custom_components/heatpump_optimizer/store_schema.py
+8eef4ff1b8 13 13 custom_components/heatpump_optimizer/comfort_floor.py,custom_components/heatpump_optimizer/optimizer.py,custom_components/heatpump_optimizer/payload.py,custom_components/heatpump_optimizer/slot_drivers.py
+e91184b5e6 1 1 tools/ci/selftest_closures.json
+9e1e24775d 2 2 custom_components/heatpump_optimizer/store_schema.py,custom_components/heatpump_optimizer/thermal_learning.py
+972be2112d 0 0 
+3fc2829816 7 7 custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/dhw_planner.py,custom_components/heatpump_optimizer/runs.py,custom_components/heatpump_optimizer/setup_history.py
+6a1af21629 2 2 custom_components/heatpump_optimizer/away.py,custom_components/heatpump_optimizer/coordinator.py
+c2da67a40c 0 0 
+d555c0ea75 12 12 custom_components/heatpump_optimizer/comfort_band.py,custom_components/heatpump_optimizer/config_flow.py,custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/dhw_schedule.py
+e834e0ea32 6 6 tools/audit/seat/hooks/liveness.py,tools/audit/seat/hooks_setup.py,tools/audit/seat/merge_train.py,tools/audit/seat/pr_args.sh
+262e6e795b 2 2 custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/plan_step.py
+32703c06c1 16 16 tools/audit/seat/beat_jobs.py,tools/audit/seat/closeout.py,tools/audit/seat/loop_ledger.py,tools/audit/seat/orchestrator_tick.py
+fb1038e395 0 0 
+579d215312 1 1 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+2c64fe34c4 0 0 
+a06fe9b496 0 0 
+c753f77327 0 0 
+5009cc8a38 1 1 custom_components/heatpump_optimizer/coordinator.py
+2362d358c0 1 1 tools/ci/selftest_closures.json
+0d0f03a973 1 1 custom_components/heatpump_optimizer/zone_physics.py
+dced06452b 1 1 tools/ci/selftest_closures.json
+7b883d274f 1 1 tools/ci/prelude.py
+d031a145ef 0 0 
+1af297f6c8 0 0 
+f287883706 1 1 tools/pr/prepr.sh
+0875fa9d26 14 13 tools/audit/seat/agy_cloud_admin_merge.py,tools/audit/seat/agy_cloud_dispatch.py,tools/audit/seat/bus.sh,tools/audit/seat/head_ready.py
+0270211c10 0 0 
+1f98acbf6c 2 2 custom_components/heatpump_optimizer/thermal_model.py,custom_components/heatpump_optimizer/zone_physics.py
+9b111749ab 20 19 custom_components/heatpump_optimizer/assistant_flow.py,custom_components/heatpump_optimizer/binary_sensor.py,custom_components/heatpump_optimizer/button.py,custom_components/heatpump_optimizer/config_flow.py
+1a7fac2950 0 0 
+3080188d92 0 0 
+112bd310b5 5 5 tools/audit/enumerate.py,tools/audit/seat/closeout.py,tools/audit/seat/round_metrics.py,tools/audit/seat/round_metrics_selftest.py
+f0bc7a277d 1 1 tools/pr/dependabot_merge.py
+9fdad610b6 1 1 tools/policy/check-wave-script.mjs
+718a1296a7 0 0 
+0b2e025be7 0 0 
+b0e2612e2a 0 0 
+34e557d261 3 3 custom_components/heatpump_optimizer/dhw_charges.py,custom_components/heatpump_optimizer/setup_history.py,tools/audit/classes/p2_fact_twice.py
+3e0d92eee2 73 72 custom_components/heatpump_optimizer/__init__.py,custom_components/heatpump_optimizer/arbiter_record.py,custom_components/heatpump_optimizer/assistant.py,custom_components/heatpump_optimizer/assistant_flow.py
+dfbf802919 2 2 custom_components/heatpump_optimizer/optimizer.py,tools/replay/install_replay.py
+5f85c2f174 1 1 tools/ci/selftest_closures.json
+1e387fe8b4 1 1 custom_components/heatpump_optimizer/topology.py
+78d4d388f6 31 29 custom_components/heatpump_optimizer/__init__.py,custom_components/heatpump_optimizer/assistant.py,custom_components/heatpump_optimizer/away.py,custom_components/heatpump_optimizer/button.py
+2ac50c3b08 34 33 custom_components/heatpump_optimizer/__init__.py,custom_components/heatpump_optimizer/accuracy.py,custom_components/heatpump_optimizer/assistant.py,custom_components/heatpump_optimizer/assistant_flow.py
+8d240c4ff5 5 5 custom_components/heatpump_optimizer/batchmath.py,custom_components/heatpump_optimizer/solve_gate.py,custom_components/heatpump_optimizer/solve_pipeline.py,custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+f6ad93c6fb 2 2 custom_components/heatpump_optimizer/valve_store.py,custom_components/heatpump_optimizer/work.py
+83c029e3a1 8 8 custom_components/heatpump_optimizer/strings.json,custom_components/heatpump_optimizer/translations/da.json,custom_components/heatpump_optimizer/translations/de.json,custom_components/heatpump_optimizer/translations/en.json
+36b9541907 25 25 custom_components/heatpump_optimizer/boost.py,custom_components/heatpump_optimizer/const.py,custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/dhw_charges.py
+812c03f1a3 42 42 custom_components/heatpump_optimizer/__init__.py,custom_components/heatpump_optimizer/away.py,custom_components/heatpump_optimizer/battery.py,custom_components/heatpump_optimizer/comfort_floor.py
+55c2b7f008 3 3 custom_components/heatpump_optimizer/topology.py,custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js,tools/replay/install_replay.py
+83ec0fc0a5 2 2 custom_components/heatpump_optimizer/coordinator.py,tools/coverage/coverage_tree.sh
+0cb9e028e7 10 10 custom_components/heatpump_optimizer/config_flow.py,custom_components/heatpump_optimizer/settings_index.py,custom_components/heatpump_optimizer/strings.json,custom_components/heatpump_optimizer/translations/da.json
+8ce61c0af3 0 0 
+8405ade226 49 49 custom_components/heatpump_optimizer/__init__.py,custom_components/heatpump_optimizer/away.py,custom_components/heatpump_optimizer/circulation.py,custom_components/heatpump_optimizer/config_flow.py
+3aa34f9a3c 3 3 custom_components/heatpump_optimizer/valve_store.py,tools/ci/nightly_gate.py,tools/ci/nightly_lanes.json
+9021428bab 39 39 custom_components/heatpump_optimizer/away.py,custom_components/heatpump_optimizer/batchmath.py,custom_components/heatpump_optimizer/battery.py,custom_components/heatpump_optimizer/comfort_floor.py
+769842ff79 1 1 tools/ci/selftest_closures.json
+b9ff3afe38 0 0 
+8317b46de2 0 0 
+ec6824cd4c 1 1 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+2bed3f05c3 0 0 
+d364197732 3 3 custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/dhw_learning.py,custom_components/heatpump_optimizer/thermal_learning.py
+15f1fb6415 1 1 custom_components/heatpump_optimizer/settings_index.py
+e28cacf1a6 23 16 custom_components/heatpump_optimizer/config_flow.py,custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/dhw_learning.py,custom_components/heatpump_optimizer/duty_switch.py
+c7a197c4b1 0 0 
+0d4193e95b 0 0 
+84ae521aad 1 1 custom_components/heatpump_optimizer/fd_gradient.py
+a3e096eafd 4 4 custom_components/heatpump_optimizer/fd_gradient.py,custom_components/heatpump_optimizer/manifest.json,custom_components/heatpump_optimizer/optimizer.py,custom_components/heatpump_optimizer/quality_scale.yaml
+1206c588d5 0 0 
+44e67d92bf 0 0 
+369dd17db7 22 22 custom_components/heatpump_optimizer/boost.py,custom_components/heatpump_optimizer/const.py,custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/dhw_charges.py
+e7bc0a3cdc 0 0 
+faa612efff 13 13 custom_components/heatpump_optimizer/comfort_band.py,custom_components/heatpump_optimizer/config_flow.py,custom_components/heatpump_optimizer/const.py,custom_components/heatpump_optimizer/entry_config.py
+0028090ae3 12 3 custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/thermal_learning.py,tools/audit/classes/p2_fact_twice.py
+0acbac62c2 0 0 
+ae18a63e4d 0 0 
+2386678fec 2 2 tools/plan/group_costs.py,tools/plan/replan.py
+020edc4029 8 8 tools/audit/seat/batch_build.py,tools/audit/seat/batch_build_selftest.py,tools/audit/seat/merge_train.py,tools/audit/seat/plan_page.py
+5420958c86 2 2 tools/audit/regret_oracle.py,tools/policy/brief_lint.mjs
+8eb4a0f4f7 7 7 tools/audit/seat/bus.sh,tools/audit/seat/finder_overlap.py,tools/audit/seat/merge_pr.sh,tools/audit/seat/selftest_absorb.py
+5316ce3584 1 1 tools/ci/selftest_closures.json
+b94d5b453d 6 6 tools/audit/classes/p11_write_record.py,tools/audit/regret_oracle.py,tools/audit/seat/closeout.py,tools/audit/seat/content_guard.py
+0e416f880c 1 1 tools/replay/install_replay.py
+0a62438dcd 10 10 custom_components/heatpump_optimizer/arbiter_record.py,custom_components/heatpump_optimizer/duty_switch.py,custom_components/heatpump_optimizer/pump_arbiter.py,custom_components/heatpump_optimizer/strings.json
+c39e539356 1 1 tools/ci/selftest_closures.json
+b1664ef07e 0 0 
+4b559714ef 3 3 custom_components/heatpump_optimizer/dhw_planner.py,custom_components/heatpump_optimizer/optimizer.py,tools/ci/selftest_closures.json
+267af13547 10 10 custom_components/heatpump_optimizer/dhw_learning.py,custom_components/heatpump_optimizer/store_schema.py,custom_components/heatpump_optimizer/strings.json,custom_components/heatpump_optimizer/translations/da.json
+1f2437be8c 7 7 custom_components/heatpump_optimizer/strings.json,custom_components/heatpump_optimizer/translations/da.json,custom_components/heatpump_optimizer/translations/de.json,custom_components/heatpump_optimizer/translations/en.json
+7d59f1de90 0 0 
+555db4e38b 16 1 custom_components/heatpump_optimizer/services.yaml
+159f55750b 1 1 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+69f6d29224 1 1 custom_components/heatpump_optimizer/quality_scale.yaml
+b4890a49ea 0 0 
+0e3e1740ef 0 0 
+9b4f4fb45d 30 30 custom_components/heatpump_optimizer/const.py,custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/dhw_learning.py,custom_components/heatpump_optimizer/drift.py
+20fc724ee4 139 17 tools/audit/fold_ledger.py,tools/audit/seat/agy_cloud_dispatch.py,tools/audit/seat/agy_compact_done.sh,tools/audit/seat/agy_dispatch_brief.py
+a833923514 8 0 
+4d5b96bb01 1 1 tools/ci/selftest_closures.json
+5058e9d108 25 22 custom_components/heatpump_optimizer/accuracy.py,custom_components/heatpump_optimizer/boost.py,custom_components/heatpump_optimizer/const.py,custom_components/heatpump_optimizer/coordinator.py
+aa618b5ad1 1 1 tools/ci/selftest_closures.json
+60032bc8eb 14 14 tools/audit/archscore/calibration/expected.json,tools/audit/archscore/counters.py,tools/audit/archscore/metrics/common.py,tools/audit/archscore/metrics/family_splits.py
+cc12b094e7 1 1 tools/ci/selftest_closures.json
+5c02221e06 22 22 custom_components/heatpump_optimizer/accuracy.py,custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/currency.py,custom_components/heatpump_optimizer/debugger.py
+0bba755927 27 26 custom_components/heatpump_optimizer/arbiter_record.py,custom_components/heatpump_optimizer/away.py,custom_components/heatpump_optimizer/comfort_floor.py,custom_components/heatpump_optimizer/coordinator.py
+20aa08d75f 0 0 
+2f48cf1360 0 0 
+334371f242 48 47 custom_components/heatpump_optimizer/__init__.py,custom_components/heatpump_optimizer/assistant.py,custom_components/heatpump_optimizer/assistant_flow.py,custom_components/heatpump_optimizer/away.py
+959b258ff4 1 1 tools/ci/selftest_closures.json
+4fe49cec1b 75 67 tools/audit/archscore/gate.py,tools/audit/classes/i2_scope_divergence.py,tools/audit/classes/n_finally_return.py,tools/audit/classes/n_instrument_locator.py
+fa4cebecc8 18 18 tools/audit/archscore/calibration/corpus_vectors.json,tools/audit/archscore/calibration/expected.json,tools/audit/archscore/counters.py,tools/audit/archscore/metrics/common.py
+659aa761a9 0 0 
+e404079adf 58 56 custom_components/heatpump_optimizer/arbiter_record.py,custom_components/heatpump_optimizer/binary_sensor.py,custom_components/heatpump_optimizer/circulation.py,custom_components/heatpump_optimizer/climate.py
+ca2ac50516 3 3 custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/optimizer.py,custom_components/heatpump_optimizer/solve_gate.py
+1ecef44c72 5 5 custom_components/heatpump_optimizer/accuracy.py,custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/sensor.py,custom_components/heatpump_optimizer/store.py
+88b4b39842 8 8 tools/audit/archscore/calibration/expected.json,tools/audit/archscore/counters.py,tools/audit/archscore/metrics/card.py,tools/audit/archscore/metrics/common.py
+2140b12f6a 71 68 custom_components/heatpump_optimizer/__init__.py,custom_components/heatpump_optimizer/accuracy.py,custom_components/heatpump_optimizer/away.py,custom_components/heatpump_optimizer/boost.py
+4c8394524d 46 46 custom_components/heatpump_optimizer/__init__.py,custom_components/heatpump_optimizer/assistant.py,custom_components/heatpump_optimizer/assistant_flow.py,custom_components/heatpump_optimizer/button.py
+3ed506859c 0 0 
+6f2a57ea02 0 0 
+5f6fa713d3 7 7 tools/audit/seat/agy_cloud_admin_merge.py,tools/audit/seat/proof_watch.py,tools/policy/budget_raise_gate.py,tools/policy/counts.mjs
+40527efbe6 3 3 tools/audit/seat/content_guard.py,tools/audit/seat/origin_scan.py,tools/pr/app_push.sh
+451b4804ef 51 50 custom_components/heatpump_optimizer/__init__.py,custom_components/heatpump_optimizer/arbiter_record.py,custom_components/heatpump_optimizer/boost.py,custom_components/heatpump_optimizer/climate.py
+4230235afb 21 21 tools/audit/seat/beat_jobs.py,tools/audit/seat/beat_jobs_selftest.py,tools/audit/seat/beatd.jobs.json,tools/audit/seat/body_push.sh
+2b1b3b2912 5 4 custom_components/heatpump_optimizer/battery.py,custom_components/heatpump_optimizer/optimizer.py,custom_components/heatpump_optimizer/thermal_model.py,custom_components/heatpump_optimizer/valve_store.py
+5d92b1e54c 4 4 custom_components/heatpump_optimizer/driving_grade.py,custom_components/heatpump_optimizer/hybrid_source.py,custom_components/heatpump_optimizer/scenario_offer.py,custom_components/heatpump_optimizer/store.py
+b3809bfe1a 33 33 custom_components/heatpump_optimizer/arbiter_record.py,custom_components/heatpump_optimizer/climate.py,custom_components/heatpump_optimizer/config_flow.py,custom_components/heatpump_optimizer/const.py
+d38f3c7861 3 3 tools/audit/fold_ledger.py,tools/audit/seat/orchestrator_tick.py,tools/audit/seat/selftest_absorb.py
+29be5a7849 8 8 custom_components/heatpump_optimizer/boost.py,custom_components/heatpump_optimizer/button.py,custom_components/heatpump_optimizer/climate.py,custom_components/heatpump_optimizer/comfort_learning.py
+0ad00ad3c4 0 0 
+78ae7f5d9a 7 7 tools/audit/seat/beat_jobs.py,tools/audit/seat/beat_jobs_selftest.py,tools/audit/seat/cloud_dispatch.py,tools/audit/seat/prune_refs.py
+b669484abf 6 6 tools/audit/classes/n_registry_leak.py,tools/audit/classes/n_unreleased_hold.py,tools/audit/classes/p1_nonfinite_input.py,tools/audit/classes/p7_dst_compare.py
+39655b098a 23 23 custom_components/heatpump_optimizer/battery.py,custom_components/heatpump_optimizer/binary_sensor.py,custom_components/heatpump_optimizer/button.py,custom_components/heatpump_optimizer/coordinator.py
+9737753e8f 17 14 tools/audit/seat/ancestry_calls.sh,tools/audit/seat/body_push.sh,tools/audit/seat/bus.sh,tools/audit/seat/ci_probe.py
+fcaf976167 1 1 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+9f4fa043ef 0 0 
+c9c5b96f4f 1 1 tools/audit/classes/n_untracked_task.py
+7e94959af0 0 0 
+9b062fa4b4 3 3 custom_components/heatpump_optimizer/process_plant.py,custom_components/heatpump_optimizer/pump_mode.py,custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+7fb57fa32c 4 4 custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/duty_switch.py,custom_components/heatpump_optimizer/quiet_windows.py,custom_components/heatpump_optimizer/whatif.py
+d46b45d398 0 0 
+c5f7feb5d6 9 9 tools/audit/classes/i2_scope_divergence.py,tools/audit/classes/n_finally_return.py,tools/audit/classes/n_instrument_locator.py,tools/audit/classes/n_objective_as_money.py
+f9d635d981 14 14 custom_components/heatpump_optimizer/boost.py,custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/defrost.py,custom_components/heatpump_optimizer/room_history.py
+0bd38e01a5 0 0 
+47d1ccda4e 0 0 
+957fc661c1 2 2 tools/site/package-lock.json,tools/site/package.json
+5edddfc24f 1 1 tools/policy/field_coverage.mjs
+ebace039ed 0 0 
+f7f259e2b4 0 0 
+cf80dbcefc 0 0 
+e66aa3c189 1 1 tools/replay/debug_replay.py
+114a0cb4cb 40 40 custom_components/heatpump_optimizer/__init__.py,custom_components/heatpump_optimizer/away.py,custom_components/heatpump_optimizer/button.py,custom_components/heatpump_optimizer/comfort_band.py
+2baf677b60 0 0 
+308c00ad32 2 1 tools/policy/policy_lint.mjs
+d8af6f3341 0 0 
+3e07b64e49 1 1 tools/policy/policy_lint_envmatrix.mjs
+6d0241c58f 1 1 tools/audit/classes/n_stale_step_actuation.py
+11afdc9ae8 4 4 tools/audit/classes/ratchet.py,tools/audit/seat/review_packet.py,tools/ci/selftest_closures.json,tools/pr/ci_predict.py
+b91f022aa3 4 4 custom_components/heatpump_optimizer/config_flow.py,custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/thermal_model.py,custom_components/heatpump_optimizer/topology.py
+621ed5b788 0 0 
+6f51901711 1 1 tools/audit/fold_ledger.py
+a1bc021e1d 1 0 
+a25b8599e5 1 1 tools/release/stamp.py
+1f27f2b044 0 0 
+0c19724749 3 3 tools/audit/seat/mutant_router.py,tools/audit/seat/survivor_list.py,tools/ci/selftest_closures.json
+01d958b473 3 3 tools/ci/prelude.py,tools/pr/merge_main_bot.py,tools/pr/prepr.sh
+d92805c868 0 0 
+7755b3d4c4 2 2 tools/audit/operation_runner.py,tools/audit/product_reads.py
+219b6b722f 0 0 
+c9e0387c07 1 1 tools/audit/enumerate.py
+9f0a815d3c 2 2 tools/policy/agreement.mjs,tools/policy/policy_lint.mjs
+ed93672c04 0 0 
+d5d04e266d 1 1 tools/ci/selftest_closures.json
+96384820e3 26 26 custom_components/heatpump_optimizer/accuracy.py,custom_components/heatpump_optimizer/assistant_flow.py,custom_components/heatpump_optimizer/coordinator.py,custom_components/heatpump_optimizer/curve_learning.py
+0c3dbf01df 1 1 tools/audit/classes/n_swallowed_failure.py
+e24da1b7f0 2 2 tools/audit/seat/round_metrics.py,tools/audit/seat/round_metrics_selftest.py
+7669b3f807 0 0 
+3938f8d7d1 0 0 
+df870a820c 0 0 
+6df3e8c1f8 0 0 
+d4a8d0ed03 1 1 tools/ci/selftest_closures.json
+69d36e5eae 0 0 
+6502411cdb 4 4 tools/audit/seat/ref_privacy.py,tools/policy/agreement.mjs,tools/policy/agreement_py.py,tools/policy/policy_lint.mjs
+c696b9e580 2 1 tools/audit/prepare_baseline.sh
+11aa1bc382 13 13 tools/audit/classes/n_leaf_imports_solver.py,tools/audit/classes/n_order_coupling.py,tools/audit/classes/n_record_before_send.py,tools/audit/classes/n_restore_race.py
+0f2e930cbd 24 24 custom_components/heatpump_optimizer/assistant_flow.py,custom_components/heatpump_optimizer/away.py,custom_components/heatpump_optimizer/button.py,custom_components/heatpump_optimizer/config_flow.py
+d61fb33c08 0 0 
+352b31b694 0 0 
+a1e6856484 2 2 custom_components/heatpump_optimizer/inputs.py,custom_components/heatpump_optimizer/wood_fuel.py
+c2f41ca8ac 1 1 tools/audit/seat/bus.sh
+7aaeca63f4 6 6 tools/audit/seat/cloud_relay.sh,tools/audit/seat/open_pr.sh,tools/audit/seat/update_pr.sh,tools/pr/hunks.py
+8f4e76a24c 1 1 tools/audit/seat/loop_ledger.py
+0440c0cd14 0 0 
+c6dc0116ea 0 0 
+962631f3ec 0 0 
+775bc0ecf6 1 1 tools/ci/selftest_closures.json
+1370c1d8bc 5 5 tools/audit/seat/beat_jobs.py,tools/audit/seat/beat_jobs_selftest.py,tools/audit/seat/beatd.jobs.json,tools/audit/seat/postmerge.py
+8f5c0ca133 1 1 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+d7de0b05fb 0 0 
+2f7dc0a1eb 2 2 custom_components/heatpump_optimizer/process_plant.py,custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+RESULT merges=200 touch_code_roots=139 owe=137 owe_product=72 touched_but_free=2
