@@ -24,10 +24,13 @@ Code-owned, not policy text: `.claude/hooks/session-start.sh`, `.github/workflow
 
 ## Head
 
-`3adb90bdb66310198b008d82052c21204c821e82`, with main at `8eef4ff1b8be7808075df70a4a96b467a687d698` merged in.
+`f6b9e7ec9b6e6ec9cd2055e1e032cf17511a8daf`, with main at `8eef4ff1b8be7808075df70a4a96b467a687d698` merged in.
 
 Run at this head:
-- draft
+- `seats.py --self-test` (183 checks), `session-start.sh --self-test` (42), `handoff_push.sh` (13), `delivery_row.sh` (8), `hpo_exec.sh` (6), `pr_args.sh` (324), `agy_dispatch_brief.py` (10), `cloud_dispatch.py` (273): 0 failed.
+- `python3 tests/structure.py`, `node tools/policy/policy_lint.mjs --budgets`, `node tools/policy/brief_lint.mjs`, `node tools/policy/policy_lint.mjs`: pass. No budget is raised.
+
+`GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=$(git merge-base origin/main HEAD) ./tests/run.sh` ran at `3adb90bdb66310198b008d82052c21204c821e82`, one commit earlier, as `MODE: FULL` (a file under `tools/ci/` changes the gate itself). Every script passed but `tests/typing_ruler.py`, which reads 29 mypy errors in `custom_components/` against a recorded 0. On untouched main in the same box it also reads 29, with the same number in each of the same four modules (`config_flow.py` 13, `services.py` 10, `assistant_flow.py` 4, `repairs.py` 2), and this branch changes nothing under `custom_components/` or `tests/`, so the red is not this branch's. The commit after it changes two lines of two self-tests (a pipe that can close early, which the shell-hazard check refuses); both self-tests were run again.
 
 ## Mutation proof
 
@@ -37,7 +40,7 @@ Each change undone alone in a clone of this branch, and the self-test that goes 
 - `delivery_row.sh`, `who=tvofi`: fails `a head without its row gains exactly one commit, adding only that row, as tvofi and this session's hash` and `no name, no commit`.
 - `hpo_exec.sh`, the author name fixed again: fails `HPO_SEAT_ID puts the conversation's hash behind both names`.
 - `session-start.sh`, `--env-lines` without the name: fails `--env-lines, which a seat evaluates in each call, ends with the hash`.
-- `seats.py`: its self-test takes out each of its named rules in turn and requires a check to go wrong. `mutant_run.py` over every mutant it draws in `seats.py` leaves draft
+- `seats.py`: its self-test takes out each of its named rules in turn and requires a check to go wrong. `mutant_run.py` over every mutant it draws in `seats.py` leaves 7 alive, none of which a check could tell from the original by its answer: the import path's position, 100 or 101 rows a page, a split limit above the one separator, two `flush` arguments, the help text's line, and the line no run reaches after the retry loop. The self-test is run with its summary line required, as the workflow step does.
 
 ## Null control
 
