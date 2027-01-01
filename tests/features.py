@@ -5325,6 +5325,10 @@ class _BlockMemStore:
         pass
 
     async def async_save(self, data):
+        if callable(data):  # a store builds the document at its write
+            data = data()
+        if callable(data):  # a store builds the document at its write
+            data = data()
         _BlockMemStore.saved.append(data)
 
     async def async_load(self):
@@ -16263,6 +16267,7 @@ _dhw_store_save = _dhw_store.async_save
 
 
 async def _dhw_capture_save(data, _save=_dhw_store_save):
+    data = data() if callable(data) else data
     _dhw_saved.append(dict(data))
     return await _save(data)
 
@@ -57673,6 +57678,8 @@ class _T6RaisingStore:
         raise RuntimeError("store unreadable")
 
     async def async_save(self, data):
+        if callable(data):  # a store builds the document at its write
+            data = data()
         raise RuntimeError("no space left on device")
 
 
@@ -59564,6 +59571,8 @@ class _G8BoostStore:
         pass
 
     async def async_save(self, data):
+        if callable(data):  # a store builds the document at its write
+            data = data()
         _G8BoostStore.saved.append(data)
         if _G8BoostStore.raise_save:
             raise RuntimeError("read-only")
@@ -60330,6 +60339,8 @@ class _G8TwoStore:
         return _G8TwoStore.payloads.get(self.key)
 
     async def async_save(self, data):
+        if callable(data):  # a store builds the document at its write
+            data = data()
         _G8TwoStore.saves.append((self.key, data))
         if ("save", self.key) in _G8TwoStore.raise_on:
             raise RuntimeError(f"{self.key} store read-only")
@@ -68767,6 +68778,8 @@ R.check(
 
 class _PaBadStore:
     async def async_save(self, payload):
+        if callable(payload):  # a store builds the document at its write
+            payload = payload()
         raise RuntimeError("disk full")
 
     async def async_load(self):
@@ -77334,6 +77347,8 @@ class _X62Store:
         return self.raw
 
     async def async_save(self, data):
+        if callable(data):  # a store builds the document at its write
+            data = data()
         self.saved.append(data)
 
 
@@ -86858,6 +86873,8 @@ class _LsPlanStore:
             await _ls_aio.shield(self.reading)
 
     async def async_save(self, data):
+        if callable(data):  # a store builds the document at its write
+            data = data()
         return None
 
 
@@ -89112,6 +89129,8 @@ class _BtSaveStore:
         self.real = real
 
     async def async_save(self, data):
+        if callable(data):  # a store builds the document at its write
+            data = data()
         _bt_saves.append((self.real._key, self.real._version, data))
 
 
