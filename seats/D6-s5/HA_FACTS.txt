@@ -1,5 +1,6 @@
 RESULT entity_id_suffix_2=1 bool
 RESULT new_state_stamps_now=1 bool
+RESULT met_hourly=1 bool
     renderShowFormStepFieldLabel(e,t,r,a){if("expandable"===r.type)return e(`component.${t.handler}.config.step.${t.step_id}.sections.${r.name}.name`,t.description_placeholders)||r.name;const o=a?.path?.[0]?`sections.${a.path[0]}.`:"";return e(`component.${t.handler}.config.step.${t.step_id}.${o}data.${r.name}`,t.description_placeholders)||r.name},renderShowFormStepFieldHelper(e,t,r,o){if("expandable"===r.type)return e(`component.${t.translation_domain||t.handler}.config.step.${t.step_id}.sections.${r.name}.description
 RESULT config_flow_label_paths=14 builds
 RESULT label_without_step_fallback=1 bool

@@ -13,6 +13,8 @@ def near(t, pat, n=6):
 one = lambda s: " ".join(s.split())
 print(f"RESULT entity_id_suffix_2={int('tries = 1' in er and 'tries += 1' in er and '_{tries}' in er)} bool")
 print(f"RESULT new_state_stamps_now={int('self.last_reported = last_reported or dt_util.utcnow()' in core and 'self.last_updated = last_updated or self.last_reported' in core)} bool")
+met = rd("homeassistant/components/met/coordinator.py") + rd("homeassistant/components/met/weather.py")
+print(f"RESULT met_hourly={int('self.hourly_forecast = self._weather_data.get_forecast(' in met and 'WeatherEntityFeature.FORECAST_HOURLY' in met)} bool")
 f = zipfile.ZipFile(a.fe); cfg = set()
 for n in f.namelist():
     if n.endswith(".js") and "frontend_latest" in n:
