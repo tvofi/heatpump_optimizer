@@ -7643,8 +7643,8 @@ def _sr_zones(indoor, rooms):
 R.check("a zone is read by its own sensor, the first by the house's, and any other by the mean of its rooms (D17-s1-03)",
         _sr_zones(21.0, _SR_LIST) == [21.0, 21.0, None, 18.0] and _sr_zones(None, _SR_LIST) == [19.0, 21.0, None, 18.0]
         and _sr_zones(21.0, ()) == [21.0, None, None, 18.0], str(_sr_zones(None, _SR_LIST)))
-R.check("with one of a zone's two rooms dead the other stands for it, with both dead nothing does",
-        [_sr_zones(21.0, (replace(_SR_LIST[1], problem=b), replace(_SR_LIST[2], problem="stale")))[1] for b in (None, "stale")] == [20.0, None])
+R.check("with one of a zone's two rooms dead nothing stands for it: the other's alone would move the mean with no heat behind it",
+        [_sr_zones(21.0, (_SR_LIST[1], replace(_SR_LIST[2], problem=b)))[1] for b in (None, "stale")] == [21.0, None])
 
 _SR_HW = {"sensor.as": "70", "sensor.bs": "50", "sensor.ap": "1", "sensor.bp": "2", "binary_sensor.af": "on", "binary_sensor.bf": "off"}
 

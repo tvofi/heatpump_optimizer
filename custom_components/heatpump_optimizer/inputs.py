@@ -92,7 +92,7 @@ from .drift import utc_instant
 from .entry_config import EntryConfig
 from .log_latch import log_held
 from .payload import InputProblem
-from .rooms import RoomReading, measured_c, usable_c
+from .rooms import RoomReading, usable_c, whole_c
 from .slot_use import slot_in_use
 from .zone_groups import ZoneGroupSpec
 
@@ -1597,14 +1597,15 @@ def read_groups(
 
     Its own thermometer. Without one the indoor thermometer, ``indoor_c``, stands for the
     first group, and the mean of its own rooms among ``rooms`` for any group
-    (:func:`.rooms.measured_c`, with its quorum): the thermostats the page was given.
+    (:func:`.rooms.whole_c`): the thermostats the page was given, while all of them read,
+    since the house learner takes this temperature too.
     """
     def of(i: int, group: ZoneGroupSpec) -> float | None:
         if group.sensor_entity:
             return usable_c(read_room(reader, group.sensor_entity))
         if not i and indoor_c is not None:
             return indoor_c
-        return measured_c([room for room in rooms if room.entity_id in group.rooms], False)
+        return whole_c([room for room in rooms if room.entity_id in group.rooms], False)
 
     return [of(i, group) for i, group in enumerate(groups)]
 
