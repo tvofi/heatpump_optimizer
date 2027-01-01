@@ -1,0 +1,5 @@
+[25/960] grid flat/shoulder/two-zone/dhw/flow-setpoint-behind-valve/24h gap=0.0000 (0.00%) best=polish_prod t=29.7s
+[37/960] grid flat/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/24h gap=0.0598 (0.27%) best=polish_bb_0.05x t=30.5828s
+[40/960] grid flat/shoulder/two-zone/no-dhw/manual-valve-buffer/24h gap=0.0598 (0.27%) best=polish_bb_0.05x t=27.5939s
+[43/960] grid flat/shoulder/two-zone/no-dhw/valve-storage/24h gap=0.0598 (0.27%) best=polish_bb_0.05x t=26.4054s
+[50/960] grid flat/summer_cool/single-zone/dhw/flow-setpoint-behind-valve/48h gap=0.0000 (0.00%) best=polish_bb_0.05x t=14.1463s

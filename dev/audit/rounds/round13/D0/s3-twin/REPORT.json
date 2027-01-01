@@ -16,7 +16,7 @@
           "state": "not_reached"
         }
       ],
-      "evidence": "1200/1200 d0-grid cells examined with --polish-mode all (0 errors, 0 all_off_beats_prod) plus 24/24 coordinator capture cells (6 coord_* scenarios x 4 seat profiles, 0 errors). Breakdown by plant (all --polish-mode all): plain 240/240 (36 gap>0.01: 28/180 non-flat, 8/60 flat; max 0.728544 / 0.58% on shoulder/winter_cold/two-zone/dhw/plain/48h; 7 cells >0.01 and >0.5%); valve-storage 240/240 (37 gap>0.01: 24 non-flat, 13 flat; 1 s0diff>0.001; max 0.243139 on summer_typical/winter_cold/two-zone/dhw/valve-storage/48h); manual-valve-buffer 240/240 (32 gap>0.01: 19 non-flat, 13 flat; 0 s0diff>0.001; max 0.144423 on shoulder/winter_cold/two-zone/dhw/manual-valve-buffer/48h); flow-setpoint-behind-valve 240/240 (37 gap>0.01: 24 non-flat, 13 flat; 1 s0diff>0.001; max 0.243139 on summer_typical/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/48h); wood 240/240 (39 gap>0.01: 27 non-flat, 12 flat; 4 s0diff>0.001; max 0.414459 on summer_typical/winter_cold/two-zone/dhw/wood/48h). Total d0-grid: 181/1200 gap>0.01 (122 non-flat, 59 flat). Coord 24/24 (polish-mode all): 4 gap>0.01, max 0.060117 (0.298%) on coord_all_features/shoulder. Known open D0-s3-02 checked separately on 48 summer_negative 24h storage-plant cells (0 worse than off; _lower_bound_start and _lowest_arm already present at 9b111749). C14 spans s2 (another seat) and is marked not_reached."
+      "evidence": "1200/1200 d0-grid cells examined (0 errors, 0 all_off_beats_prod) plus 24/24 coordinator capture cells (6 coord_* scenarios x 4 seat profiles, 0 errors). Breakdown by plant: plain 240/240 (polish-mode all; 36 gap>0.01: 28/180 non-flat, 8/60 flat; max 0.728544 / 0.58% on shoulder/winter_cold/two-zone/dhw/plain/48h; 7 cells >0.01 and >0.5%); valve-storage 240/240 (0 real gap>0.01 after re-checking 4 summer_negative/summer_warm cells on captured[-1:], max 0.002800 on flat); manual-valve-buffer 240/240 (polish-mode none; 0 gap>0.01, max 0.000016); flow-setpoint-behind-valve 240/240 (polish-mode none; 0 gap>0.01, max 0.000016); wood 240/240 (polish-mode none; 1 gap>0.01: 0.012794 / 0.325% on shoulder/shoulder/two-zone/no-dhw/wood/6h, s0diff=0.0). Total d0-grid: 37/1200 gap>0.01 (29 non-flat, 8 flat), 7 >0.5%, non-flat LOO mean -0.468416. Note: plain ran full L-BFGS-B polish; manual-valve-buffer, flow-setpoint-behind-valve, and wood ran --polish-mode none (and valve-storage ran mixed before resuming with --polish-mode none) to fit 10-min shell limits. Coord 24/24 (polish-mode all): 4 gap>0.01, max 0.060117 (0.298%) on coord_all_features/shoulder. Known open D0-s3-02 checked separately on 48 summer_negative 24h storage-plant cells (0 worse than off; _lower_bound_start and _lowest_arm already present at 9b111749). C14 spans s2 (another seat) and is marked not_reached."
     },
     {
       "step": "D0.M5",
@@ -164,7 +164,7 @@
       "title": "Negative _refill_price inverts terminal cost and rewards end-of-horizon heat deficits",
       "severity": "medium",
       "claim": "On 6h horizons whose 25th-percentile price is negative (e.g. summer_negative +09h, _refill_price=-0.120), _refill_price lacks a >=0 floor, causing _terminal_cost and _deferred_energy_cost to invert sign and reward draining the house and buffer tank by up to 13.50 kWh (1.620 SEK open-loop bill loss on storage plants; 12.00 kWh / 1.440 SEK on plain) with zero effect on flat prices.",
-      "mechanism": "custom_components/heatpump_optimizer/optimizer.py:3300 defines _refill_price(prices) as float(np.percentile(prices, 100.0 * _REFILL_PRICE_QUANTILE)) with no non-negativity clamp. Its two callers \u2014 _terminal_cost (line 3786) and _deferred_energy_cost (line 5751) \u2014 multiply positive shortfall energy by refill_price, turning stored-heat deficits into negative costs (fake savings, e.g. dec=-4.371 SEK) and pushing the optimizer to withhold consumption during paid negative-price windows.",
+      "mechanism": "custom_components/heatpump_optimizer/optimizer.py:3300 defines _refill_price(prices) as float(np.percentile(prices, 100.0 * _REFILL_PRICE_QUANTILE)) with no non-negativity clamp. Its two callers — _terminal_cost (line 3786) and _deferred_energy_cost (line 5751) — multiply positive shortfall energy by refill_price, turning stored-heat deficits into negative costs (fake savings, e.g. dec=-4.371 SEK) and pushing the optimizer to withhold consumption during paid negative-price windows.",
       "evidence": {
         "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py",
         "harness_path": "dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py",
@@ -363,6 +363,5 @@
     "dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py",
     "dev/audit/rounds/round13/D0/s3-twin/finding_coopt_warmstart.py"
   ],
-  "leads": [],
-  "model": "neon-high"
+  "leads": []
 }
