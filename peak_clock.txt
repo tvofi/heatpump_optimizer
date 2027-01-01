@@ -1,0 +1,30 @@
+== base
+null: right clock                  November 5.50 -> 5.50   December 7.00 -> 7.00
+one cycle in November              November 5.50 -> 2.00   December 7.00 -> 1.00
+twenty cycles in November          November 5.50 -> 2.00   December 7.00 -> 1.00
+three days in November             November 5.50 -> 2.00   December 7.00 -> 1.00
+November, restart each cycle       November 5.50 -> 2.00   December 7.00 -> 1.00
+October (two months back)          November 5.50 -> 5.50   December 7.00 -> 1.00
+1970                               November 5.50 -> 5.50   December 7.00 -> 1.00
+400 days ahead                     November 5.50 -> 5.50   December 7.00 -> 1.00
+six hours back, same month         November 5.50 -> 5.50   December 7.00 -> 7.00
+month end,  15 min window: receipt by call order {'SCM': 2.0, 'SMC': 2.0, 'CSM': 10.0, 'CMS': 10.0, 'MSC': 10.0, 'MCS': 10.0}
+month end,  60 min window: receipt by call order {'SCM': 2.0, 'SMC': 2.0, 'CSM': 10.0, 'CMS': 10.0, 'MSC': 10.0, 'MCS': 10.0}
+month end, 120 min window: receipt by call order {'SCM': 2.0, 'SMC': 2.0, 'CSM': 10.0, 'CMS': 10.0, 'MSC': 10.0, 'MCS': 10.0}
+the repeated hour in October: two windows [8.0] billed 8.0
+null: an open window stays open []
+== prototype
+null: right clock                  November 5.50 -> 5.50   December 7.00 -> 7.00
+one cycle in November              November 5.50 -> 5.50   December 7.00 -> 7.00
+twenty cycles in November          November 5.50 -> 5.50   December 7.00 -> 7.00
+three days in November             November 5.50 -> 5.50   December 7.00 -> 7.00
+November, restart each cycle       November 5.50 -> 5.50   December 7.00 -> 7.00
+October (two months back)          November 5.50 -> 5.50   December 7.00 -> 7.00
+1970                               November 5.50 -> 5.50   December 7.00 -> 7.00
+400 days ahead                     November 5.50 -> 5.50   December 7.00 -> 7.00
+six hours back, same month         November 5.50 -> 5.50   December 7.00 -> 7.00
+month end,  15 min window: receipt by call order {'SCM': 10.0, 'SMC': 10.0, 'CSM': 10.0, 'CMS': 10.0, 'MSC': 10.0, 'MCS': 10.0}
+month end,  60 min window: receipt by call order {'SCM': 10.0, 'SMC': 10.0, 'CSM': 10.0, 'CMS': 10.0, 'MSC': 10.0, 'MCS': 10.0}
+month end, 120 min window: receipt by call order {'SCM': 10.0, 'SMC': 10.0, 'CSM': 10.0, 'CMS': 10.0, 'MSC': 10.0, 'MCS': 10.0}
+the repeated hour in October: two windows [8.0] billed 8.0
+null: an open window stays open []
