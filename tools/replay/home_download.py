@@ -270,7 +270,7 @@ def _check_home() -> dict:
               "price_entity": "sensor.price", "room_temperature_entities": ["sensor.r_n1", "sensor.r_n2"]}
     prices = [{"start": day.format(h), "end": day.format(h + 1), "value": v} for h, v in enumerate((80, 160, 40, 80))]
     learned = {"heat_loss_zone_entities": {"indoor_temp_entity": "sensor.hall", "outdoor_temp_entity": ""},
-               "rooms": {"sensor.cellar": 1.0}}
+               "rooms": {"sensor.cellar": 1.0}, "past": [{"indoor_temp_entity": "sensor.hall"}]}
     bundle = {"schema": "hpo-debug/3", "stores": {"heatpump_optimizer_x_thermal_learning": learned}, "replay": {
         "time_zone": "Europe/Stockholm", "entry": {"data": masked, "options": {}}, "states": {
             "sensor.power": [[day.format(0), "2000", {"unit_of_measurement": "W"}, None],
@@ -282,6 +282,7 @@ def _check_home() -> dict:
 def gate_checks() -> list[tuple[str, bool, str]]:
     """The reader's own checks, run with ``debug_ingest.gate_checks``."""
     import copy
+    import tempfile
 
     from heatpump_optimizer import const, fabric_learning, issued_forecasts
 
@@ -295,11 +296,14 @@ def gate_checks() -> list[tuple[str, bool, str]]:
     swapped = [bool(set(fabric_learning.swapped_learners(one["heat_loss_zone_entities"], now)))
                for one in (held, bare["stores"]["heatpump_optimizer_x_thermal_learning"])]
 
-    def figures(**change) -> tuple[float | None, float | None]:
+    def figures(hours: int = 4, prices: int = 4, fee: str = "", **change) -> tuple[float | None, float | None]:
         other = copy.deepcopy(doc)
         other["entry"]["data"].update(change)
         other["price_series_entity"] = "sensor.price"
-        kwh, money = metered(other, start, start + timedelta(hours=4))
+        other["states"]["sensor.fee"] = [[start.isoformat(), fee, None, None]]
+        spot = other["states"]["sensor.price"][0][2]
+        spot["raw_today"] = spot["raw_today"][:prices]
+        kwh, money = metered(other, start, start + timedelta(hours=hours))
         return kwh, None if money is None else round(money, 6)
 
     def issued(hour: int, minute: int, *prices: float | None, fee: float = 0.0) -> dict:
@@ -312,25 +316,44 @@ def gate_checks() -> list[tuple[str, bool, str]]:
             price_sources=const.PRICE_SOURCES)
 
     told = issued_prices({"issued_forecasts": [issued(1, 7, 1.5, 2.5, None, fee=0.5), issued(0, 50, 9.0, 9.0, 3.0)]})
+    with tempfile.TemporaryDirectory() as folder:
+        packed = Path(folder, "download")
+        packed.write_bytes(gzip.compress(json.dumps(wrapped).encode()))
+        unpacked = load_bundle(packed)
+    try:
+        refusal = str(replay_half({"replay": {}}))
+    except SystemExit as err:
+        refusal = str(err)
     lacking = [missing_replay(one) for one in (
         bundle, {"manifest": {"replay": "no recorder is set up"}}, {"replay": {"entry": {"data": {}}, "states": {"a.b": []}}})]
     # 2 kWh at 0.80 x 1.25, an hour unread, then 1 kWh each at 0.40 and 0.80 x 1.25 under the night fee.
     return [
         ("home download: the wrapper's configuration is kept beside the bundle, and a bare bundle is itself",
-         bundle[CONFIG_KEY] == wrapped["data"]["config"] and unwrap_download(bare) is bare, str(sorted(bundle))),
+         bundle[CONFIG_KEY] == wrapped["data"]["config"] and unwrap_download(bare) is bare
+         and unpacked == bundle, str(sorted(bundle))),
+        ("home download: a replay half that cannot be replayed is refused by name",
+         refusal == "REFUSED: the replay half holds no configuration", refusal),
         ("home download: one id map, lists paired without what the wrapper redacted, renames the stores, "
          "and the product then keeps every learner it would have restarted",
          id_map(bundle) == {"sensor.hall": "sensor.indoor_temp", "sensor.meter": "sensor.power",
                             "sensor.spot": "sensor.price", "sensor.attic": "sensor.r_n1", "sensor.cellar": "sensor.r_n2"}
-         and held["rooms"] == {"sensor.r_n2": 1.0} and restarted == [] and swapped == [False, True],
+         and held["rooms"] == {"sensor.r_n2": 1.0} and held["past"] == [{"indoor_temp_entity": "sensor.indoor_temp"}]
+         and seed_documents({"replay": doc}) == ({}, []) and restarted == [] and swapped == [False, True],
          f"{id_map(bundle)} {held} {restarted} {swapped}"),
         ("home download: a bare bundle has no map, and names the keys whose learner starts again",
-         unnamed == ["indoor_temp_entity"], str(unnamed)),
+         unnamed == ["indoor_temp_entity"]
+         and list(_learner_ids([{"a": "sensor.x"}], frozenset("a"))) == [("a", "sensor.x")], str(unnamed)),
         ("home download: lists of two lengths name no pair",
          dict(_pairs(["sensor.a"], ["sensor.b", "sensor.c"])) == {}, ""),
         ("home download: the meter is read in its unit and the price in its, with VAT and the night fee; "
          "the hour the meter read nothing counts as none",
          figures() == (4.0, 4.5), str(figures())),
+        ("home download: the price entity's last price ends with its own hour, a single price holds, and a "
+         "fee entity's reading is added",
+         (figures(hours=5), figures(prices=2), figures(prices=1), figures(fee="0.1", grid_fee_mode="entity",
+                                                                          grid_fee_entity="sensor.fee"))
+         == ((5.0, 4.5), (4.0, 3.0), (4.0, 5.0), (4.0, 3.9)),
+         f"{figures(hours=5)} {figures(prices=2)} {figures(prices=1)}"),
         ("home download: a home that fetches its own prices is priced on the sensor the replay half names, "
          "one with no price recorded has no cost, and one with no meter has neither",
          figures(price_source="tibber", grid_fee_mode="none") == (4.0, 3.2)

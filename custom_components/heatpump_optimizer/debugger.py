@@ -173,7 +173,7 @@ def cycle_row(
     row = {
         "t": now.isoformat(),
         # When this cycle read its inputs: it publishes again for each pump pass (D15-s3-08).
-        "cycle": cycle.isoformat() if isinstance(cycle := data.get("input_ages_at"), datetime) else None,
+        "cycle": _aware(data.get("input_ages_at")),
         "mode": data.get("mode"),
         "action_mode": action.get("mode"),
         "action_kw": action.get("power"),
@@ -999,8 +999,8 @@ class DebugCollector:
         # (#1739): this module names no private member, as ``diagnostics.py``
         # does not. A coordinator publishing no view -- a duck-typed harness --
         # has no streak to report.
-        streak = (view().tibber_outage_cycles
-                  if (view := getattr(coordinator, "diagnostics_state", None)) is not None else None)
+        state = getattr(coordinator, "diagnostics_state", None)
+        streak = state().tibber_outage_cycles if state is not None else None
 
         async def read_stores() -> dict[str, Any]:
             stores.update(await self._read())

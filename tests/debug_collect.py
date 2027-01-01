@@ -3933,11 +3933,24 @@ def _read(parser, text):
         return "refused"
 
 
+#: The edges each grammar turns on: its largest minute and hour, a day list, a range's two ends.
+_EDGES = {
+    "dhw_windows": (
+        "07:59-08:00", "07:60-08:00", "23:59-24:00", "24:01-06:00", "25-6", "06:00-06:00", "00:00-00:00",
+        "Mo-We-Fr 06-08", "Mo,Tu-We 06-08", "Mo-Tu,We 06-08", "m o 06-08", "xx 06-08", "xx, 06-08", "Mo-Fr",
+        "Mo 06-08, Tu", "Mo, 06-08", "We,Mo,We 06-08", "Su-Mo 06-08", "all 06-08", "everyday 6-8", "weekends 6-8",
+        "06-08-10", "06:00", "-8", "Mo\u2013Fr 06-08", "Mo,Tu,We,Th,Fr,Sa,Su 06-08"),
+    "grid_fee_rules": (
+        "06-22 = 1", "= 1", "06-22", "jan feb = 1", "mon tue = 1", "06-08 09-10 = 1", "nov- = 1", "-mar = 1",
+        "06-08,17-20 = 0,5, = 1", "mon = 1 = 2", "jan mon 06-08 = 1;;\n= 2", "06:00-06:00 = 1"),
+    "peak_tariff_months": ("nov-mar", "nov-mar-apr", "nov,,mar;", "dec", "xyz", "-"),
+    "heat_pump_cop_map": ("-7 2\n35 2 3\n45 2 3", "# only a comment", ";\n35 2", "-7 2\n35 2 3\n45 2", "1e400 2\n35 2 3\n45 2 3"),
+}
 _rng, _agreed, _differ = random.Random(13), dict.fromkeys(_GRAMMARS, 0), []
 logging.disable(logging.CRITICAL)
 for _key, (_parser, _pieces) in _GRAMMARS.items():
-    for _ in range(4000):
-        _text = "".join(_rng.choice(_pieces) for _ in range(_rng.randint(1, 5)))
+    for _text in (*_EDGES[_key], *("".join(_rng.choice(_pieces) for _ in range(_rng.randint(1, 5)))
+                                   for _ in range(4000))):
         _said, _meant = replay_doc.structured(_key, _text), _read(_parser, _text)
         if _said is None:
             # A text that says nothing reads as nothing in the product too.
