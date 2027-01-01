@@ -1,0 +1,923 @@
+diff --git a/custom_components/heatpump_optimizer/cop_law.py b/custom_components/heatpump_optimizer/cop_law.py
+index 0192851330..a71c946c21 100644
+--- a/custom_components/heatpump_optimizer/cop_law.py
++++ b/custom_components/heatpump_optimizer/cop_law.py
+@@ -24,7 +24,7 @@ import logging
+ import math
+ import re
+ from dataclasses import dataclass
+-from functools import cached_property
++from functools import cached_property, lru_cache
+ from collections.abc import Callable
+ from typing import Any, TypedDict
+ 
+@@ -186,8 +186,9 @@ def map_from_config(text: Any, includes_defrost: Any) -> CopMap | None:
+         return None
+ 
+ 
+-def carnot_ratio(rating_c: float, t_out_c: float, flow_c: Any, ref_c: float, maximum: Callable[..., Any] = np.maximum) -> Any:
+-    """The Carnot COP at ``flow_c`` over the one at ``ref_c``, floored at
++@lru_cache(maxsize=512)
++def carnot_law(rating_c: float, t_out_c: float, ref_c: float, maximum: Callable[..., Any] = np.maximum) -> Callable[[Any], Any]:
++    """As a function of ``flow_c``, with what the outdoor fixes worked out once: the Carnot COP at ``flow_c`` over the one at ``ref_c``, floored at
+     :data:`CARNOT_RATIO_FLOOR`: the one lift ratio of the scalar law
+     (``maximum=max``), the batch twin and the map's above-range rule, which
+     are elementwise in ``flow_c``. The callers apply their own rule for a
+@@ -205,11 +206,18 @@ def carnot_ratio(rating_c: float, t_out_c: float, flow_c: Any, ref_c: float, max
+     """
+     low = rating_c - (1.0 - 0.3) / 0.025
+     t_out = (low if t_out_c < low else rating_c if t_out_c > rating_c else t_out_c) + 273.15
+-    # A minimum lift of 1 K keeps this finite as outdoor approaches the flow.
+-    flow_k = flow_c + 273.15
+-    carnot_flow = flow_k / maximum(flow_k - t_out, 1.0)
+     carnot_ref = (ref_c + 273.15) / max(ref_c + 273.15 - t_out, 1.0)
+-    return maximum(CARNOT_RATIO_FLOOR, carnot_flow / carnot_ref)
++
++    zero_k, least_k, out_k, at_ref, floor = (
++        map(np.array, (273.15, 1.0, t_out, carnot_ref, CARNOT_RATIO_FLOOR)) if maximum is np.maximum  # a batch reads an array faster than a number
++        else (273.15, 1.0, t_out, carnot_ref, CARNOT_RATIO_FLOOR))
++
++    def ratio(flow_c: Any) -> Any:
++        # A minimum lift of 1 K keeps this finite as outdoor approaches the flow.
++        flow_k = flow_c + zero_k
++        return maximum(flow_k / maximum(flow_k - out_k, least_k) / at_ref, floor)
++
++    return ratio
+ 
+ 
+ def map_cop(cop_map: CopMap, outdoor_c: float, supply_c: Any, lift_outdoor_c: float) -> Any:
+@@ -217,24 +225,32 @@ def map_cop(cop_map: CopMap, outdoor_c: float, supply_c: Any, lift_outdoor_c: fl
+ 
+     Bilinear inside the grid; outdoor held at the edge columns; supply held at
+     the bottom row below it. Above the top row, the top row's COP times
+-    :func:`carnot_ratio` of the supply to the top row's supply, taken at the
++    :func:`carnot_law` of the supply to the top row's supply, taken at the
+     rating outdoor ``lift_outdoor_c``, the ratio's own cap.
+     """
++    return map_law(cop_map, outdoor_c, lift_outdoor_c)(supply_c)
++
++
++def map_law(cop_map: CopMap, outdoor_c: float, lift_outdoor_c: float) -> Callable[[Any], Any]:
++    """:func:`map_cop` as a function of the supply: the outdoor's column is read once."""
+     xo, ys, z = cop_map.grid
+     o = np.clip(outdoor_c, xo[0], xo[-1])
+-    s = np.asarray(supply_c, dtype=float)
+-    sc = np.clip(s, ys[0], ys[-1])
+     i = np.clip(np.searchsorted(xo, o, side="right") - 1, 0, len(xo) - 2)
+-    j = np.clip(np.searchsorted(ys, sc, side="right") - 1, 0, len(ys) - 2)
+     wo = (o - xo[i]) / (xo[i + 1] - xo[i])
+-    ws = (sc - ys[j]) / (ys[j + 1] - ys[j])
+-    low = z[j, i] * (1.0 - wo) + z[j, i + 1] * wo
+-    high = z[j + 1, i] * (1.0 - wo) + z[j + 1, i + 1] * wo
+-    value = low * (1.0 - ws) + high * ws
+-    above = s > ys[-1]
+-    if np.any(above):
+-        value = np.where(above, value * carnot_ratio(lift_outdoor_c, lift_outdoor_c, s, float(ys[-1])), value)
+-    return value[()]  # a 0-d input reads back as a numpy scalar, as the nameplate law's
++    column, over = z[:, i] * (1.0 - wo) + z[:, i + 1] * wo, carnot_law(lift_outdoor_c, lift_outdoor_c, float(ys[-1]))
++
++    def value_at(supply_c: Any) -> Any:
++        s = np.asarray(supply_c, dtype=float)
++        sc = np.clip(s, ys[0], ys[-1])
++        j = np.clip(np.searchsorted(ys, sc, side="right") - 1, 0, len(ys) - 2)
++        ws = (sc - ys[j]) / (ys[j + 1] - ys[j])
++        value = column[j] * (1.0 - ws) + column[j + 1] * ws
++        above = s > ys[-1]
++        if np.any(above):
++            value = np.where(above, value * over(s), value)
++        return value[()]  # a 0-d input reads back as a numpy scalar, as the nameplate law's
++
++    return value_at
+ 
+ 
+ def law_anchor(cop_map: CopMap | None) -> str | None:
+@@ -270,7 +286,7 @@ def law_moved(stored: Any, cop_map: CopMap | None) -> bool:
+     return bool(stored.get(ANCHOR_KEY) != law_anchor(cop_map))
+ 
+ 
+-def priced(params: Any, outdoor_c: float, supply_c: Any, tank: bool, derate: Callable[[], float]) -> Any:
++def priced_law(params: Any, outdoor_c: float, tank: bool, derate: Callable[[], float]) -> Callable[[Any], Any]:
+     """The COP law under ``params.cop_map``, scalar (0-d) or per tank.
+ 
+     The map replaces the nameplate factor and the flow lift. The learned
+@@ -279,16 +295,15 @@ def priced(params: Any, outdoor_c: float, supply_c: Any, tank: bool, derate: Cal
+     ``supply_c`` ``None`` prices the reference flow; a store's water (``tank``)
+     is floored at it first, so a cold tank earns no boost (D2-s2-01), while a
+     curve flow below it is the machine's own supply and reads the lower rows.
+-    """
+-    ref = params.cop_flow_reference_temp
+-    if supply_c is None:
+-        supply_c = ref
+-    elif tank:
+-        supply_c = np.fmax(supply_c, ref)
+-    cop = map_cop(params.cop_map, outdoor_c, supply_c, params.cop_reference_temp) * params.cop_scale
+-    if params.defrost_derate is not None and not params.cop_map.includes_defrost:
+-        cop = cop * derate()
+-    return np.maximum(cop, 1.0)
++    A function of the supply."""
++    ref, law = params.cop_flow_reference_temp, map_law(params.cop_map, outdoor_c, params.cop_reference_temp)
++    worn = derate() if params.defrost_derate is not None and not params.cop_map.includes_defrost else None
++
++    def cop_at(supply_c: Any) -> Any:
++        cop = law(ref if supply_c is None else np.fmax(supply_c, ref) if tank else supply_c) * params.cop_scale
++        return np.maximum(cop if worn is None else cop * worn, 1.0)
++
++    return cop_at
+ 
+ 
+ def map_lift(params: Any, outdoor_c: float, supply_c: float) -> float:
+diff --git a/custom_components/heatpump_optimizer/lockstep.py b/custom_components/heatpump_optimizer/lockstep.py
+index e78bbaf75e..5247842c25 100644
+--- a/custom_components/heatpump_optimizer/lockstep.py
++++ b/custom_components/heatpump_optimizer/lockstep.py
+@@ -22,6 +22,8 @@ from typing import Any
+ 
+ import numpy as np
+ 
++from . import work
++
+ _LOGGER = logging.getLogger(__name__)
+ 
+ #: Slept each time a run ends beside others, seconds. A run is Python-heavy and
+@@ -96,10 +98,10 @@ class _Shared:
+         return self.lanes[self.index].ask(self.asks, rows, args)
+ 
+ 
+-#: Maximum rows evaluated in one concatenated batch call (one 24h/15m
+-#: gradient batch plus its base row), keeping concurrent lanes from multiplying
++#: Maximum rows evaluated in one concatenated batch call (four 24h/15m
++#: gradient batches, each with its base row), keeping concurrent lanes from multiplying
+ #: ``simulate_trajectory_batch`` peak memory.
+-MAX_BATCH_ROWS = 97
++MAX_BATCH_ROWS = 388
+ 
+ 
+ def _evaluate_chunk(lanes: Sequence[_Lane]) -> None:
+@@ -258,21 +260,31 @@ def ranked_starts(
+     return [guess for _, guess in sorted(scored, key=lambda item: item[0])]
+ 
+ 
+-def run_in_order(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
+-    """What ``count`` works give one after the other, most of them run side by side.
++def side_by_side(works: Sequence[Callable[[Any], Any]]) -> list[Any]:
++    """Each work's result, one batch for what all ask. Under a budget they run one after the other, since each takes its share of
++    what the ones before it left. The first that raised raises here."""
++    if work.current().budget is None:
++        ran = run_together(works)
++    else:
++        ran = [run_together([one])[0] for one in works]
++    for outcome in ran:
++        if isinstance(outcome, Exception):
++            raise outcome
++    return ran
++
+ 
+-    ``work(index, turned, shared)`` returns its result and whether it is
+-    turned; once one is, every later work runs turned. The first runs alone,
+-    as it mostly tells which way the others go; one that finished unturned
+-    behind a later turn runs again.
++def run_in_order(descend: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
++    """What ``count`` works give one after the other, run side by side.
++
++    ``descend(index, turned, shared)`` returns its result and whether it is
++    turned; once one is, every later work runs turned: one that finished unturned
++    behind a turn runs again. Under a budget each waits for the one before it.
+     """
+     ran: list[Any] = []
+-    for part in (range(1), range(1, count)):
+-        if part.start and part:
+-            time.sleep(PAUSE_S)
+-        ran += run_together([partial(work, i, _turned(ran)) for i in part])
++    for part in [range(count)] if work.current().budget is None else [range(i, i + 1) for i in range(count)]:
++        ran += run_together([partial(descend, i, _turned(ran)) for i in part])
+     overtaken = [i for i in range(count) if _turned(ran[:i]) and not _turned(ran[i:i + 1])]
+-    for i, again in zip(overtaken, run_together([partial(work, i, True) for i in overtaken])):
++    for i, again in zip(overtaken, run_together([partial(descend, i, True) for i in overtaken])):
+         ran[i] = again
+     return ran
+ 
+@@ -289,11 +301,3 @@ def evaluations_in_order(starts: Sequence[Any]) -> int:
+ def _turned(ran: list[Any]) -> bool:
+     """Whether any of these runs turned; one that raised did not."""
+     return any(not isinstance(outcome, Exception) and outcome[1] for outcome in ran)
+-
+-
+-def run_sequentially(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
+-    """Run ``count`` works one after the other without spawning threads or retaining concurrent memos."""
+-    outcomes: list[Any] = []
+-    for index in range(count):
+-        outcomes += run_together([partial(work, index, _turned(outcomes))])
+-    return outcomes
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 4b8f2bf5cb..ff48139d9d 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -153,7 +153,7 @@ from .tariff import (
+ )
+ from .dhw_schedule import weekdays_before_steps
+ from . import duty_legs, plan_breach, runs, work
+-from .lockstep import batch_scores, evaluations_in_order, ranked_starts, run_in_order, run_sequentially, scored_outcomes
++from .lockstep import batch_scores, evaluations_in_order, ranked_starts, run_in_order, scored_outcomes, side_by_side
+ 
+ _LOGGER = logging.getLogger(__name__)
+ 
+@@ -1573,6 +1573,10 @@ class _Descents:
+             self.batch, self.memo = self.law, self._law_memo
+ 
+ 
++def _moved_start(pair: tuple[Any, Any], start: np.ndarray, bounds: list[tuple[float, float]], maxiter: int, shared: Any) -> np.ndarray:
++    return np.asarray(_lbfgsb_run(pair[0], shared(pair[1]), start, bounds, (), maxiter).x, dtype=float)
++
++
+ def _with_continuation(
+     opt: HeatPumpOptimizer, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
+     cands: list[np.ndarray], maxiter: int, score_batch: Callable[..., Any] | None = None,
+@@ -1582,7 +1586,7 @@ def _with_continuation(
+         return cands
+     opt._breach_width_k = _CONTINUATION_WIDTH_K
+     try:
+-        moved = [np.asarray(_lbfgsb_run(*pair, start, bounds, (), maxiter).x, dtype=float) for start in cands]
++        moved = side_by_side([partial(_moved_start, pair, start, bounds, maxiter) for start in cands])
+     finally:
+         opt._breach_width_k = 0.0
+     if score_batch is not None:
+@@ -1673,7 +1677,7 @@ def _multi_start_minimize(
+ 
+     try:
+         with _one_blas_thread():  # runs that overlap would give back each other's count
+-            outcomes = (run_sequentially if shared_memos is not None else run_in_order)(descend, len(starts))
++            outcomes = run_in_order(descend, len(starts))
+         # Every solved candidate is polished (``_Descents.run``), not only the raw best (#1208, #1463).
+         ended, last_error = scored_outcomes(
+             outcomes, lambda x: float(memoized(x, *args)), score_batch, shared_memos[1] if shared_memos is not None else None,
+diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
+index b8db11def5..befe188a5d 100644
+--- a/custom_components/heatpump_optimizer/thermal_model.py
++++ b/custom_components/heatpump_optimizer/thermal_model.py
+@@ -36,7 +36,7 @@ from __future__ import annotations
+ import copy
+ import logging
+ import math
+-from collections.abc import Mapping, Sequence
++from collections.abc import Callable, Mapping, Sequence
+ from dataclasses import astuple, dataclass, field, replace
+ from functools import partial
+ from typing import Any, NamedTuple, cast
+@@ -52,6 +52,7 @@ from .emitters import (
+     House, THERMAL_MASS_FLOOR, ZoneEmitters, emitter_setup, read_fields,
+ )
+ from .valve_store import (
++    CHARGE_OFFSET_MIN_K,
+     MeteredStep, SecondSource, SourceStep, StepLimits, buffer_charged,
+     dhw_coil_debit, direct_limits, metered_step, source_steps, source_track,
+     charging_outlet_c, dhw_heat_cap_kw, PLUMBING_ANSWERS,
+@@ -130,7 +131,7 @@ from .zone_groups import ZoneGroupSpec, in_house, in_plant, legacy_zone_groups,
+ from .zone_physics import (
+     WalkTrail,
+     PumpHeat, dhw_clock_hours, first_row, house_tracks, parted, simulate_nzone,
+-    DhwWalk, StepInput, step_implicit_nzone, uncoupled_dhw_tracks, assign_dropping_stamp,
++    DhwWalk, StepInput, step_implicit_nzone, uncoupled_dhw_tracks,
+ )
+ from .dhw_schedule import (
+     DHWWindowError,
+@@ -189,7 +190,6 @@ def _flow_curve_values(config: Mapping[str, Any], cop_flow_carnot: bool) -> dict
+ class ThermalParameters:
+     """Parameters for the two-zone thermal model with DHW."""
+ 
+-    __setattr__ = assign_dropping_stamp  # by which a prepared plant is found (``zone_physics``)
+     room_thermal_mass: float = DEFAULT_HOUSE_THERMAL_MASS
+     slab_thermal_mass: float = DEFAULT_SLAB_THERMAL_MASS
+     heat_loss_coefficient: float = DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT
+@@ -2141,9 +2141,19 @@ def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather
+     runs = by_step.any(axis=1).tolist()
+ 
+     def heat(i: int, tank: np.ndarray, rows: Any) -> np.ndarray:
+-        return cast(np.ndarray, by_step[i][rows] if not runs[i] else delivered_heat_kw(  # idle: no heat, whatever the COP
+-            p, model._batch_cop(outdoor[i], humidity[i], tank, throttled), by_step[i][rows], factor=None if factors is None else factors[i][rows]))
+-
++        kw, out = by_step[i][rows], np.empty(np.shape(tank))
++        at(i, rows)(tank, out, np.empty(np.shape(tank)))
++        return out if np.ndim(kw) else out
++
++    def at(i: int, rows: Any) -> Any:
++        """The step's heat as a function of the tank: what the weather and the plan fix is worked out once."""
++        kw = by_step[i][rows]
++        if not runs[i]:
++            return lambda tank: kw
++        cop, part = model._batch_cop_law(outdoor[i], humidity[i], throttled), None if factors is None else factors[i][rows]
++        return lambda tank: delivered_heat_kw(p, cop(tank), kw, factor=part)
++
++    setattr(heat, "at", at)
+     return heat
+ 
+ 
+@@ -2881,11 +2891,11 @@ class ThermalModel:
+ 
+         ``tank`` marks a flow that is a store's water (a throttled buffer, the
+         hot-water tank) rather than the supply the machine runs at; only a
+-        map reads it (``cop_law.priced``).
++        map reads it (``cop_law.priced_law``).
+         """
+         if self.params.cop_map is not None:
+-            return float(cop_law.priced(self.params, outdoor_temp, flow_temp, tank,
+-                                        lambda: self._derate_factor(outdoor_temp, humidity)))
++            return float(cop_law.priced_law(self.params, outdoor_temp, tank,
++                                        lambda: self._derate_factor(outdoor_temp, humidity))(flow_temp))
+         delta = outdoor_temp - self.params.cop_reference_temp
+         factor = max(0.3, 1.0 + 0.025 * delta)
+         cop = self.params.cop_nominal * min(factor, 1.5) * self.params.cop_scale
+@@ -2943,7 +2953,7 @@ class ThermalModel:
+         ref = self.params.cop_flow_reference_temp
+         if not flow_temp > ref:
+             return 1.0
+-        return cast(float, cop_law.carnot_ratio(self.params.cop_reference_temp, outdoor_temp, flow_temp, ref, max))
++        return cast(float, cop_law.carnot_law(self.params.cop_reference_temp, outdoor_temp, ref, max)(flow_temp))
+ 
+     def marginal_cop(
+         self,
+@@ -3416,48 +3426,41 @@ class ThermalModel:
+         T_buf: np.ndarray,
+         flow_carnot_eligible: bool,
+     ) -> np.ndarray:
++        """:meth:`_batch_cop_law` of one step at its tanks."""
++        return self._batch_cop_law(out_i, hum_i, flow_carnot_eligible)(T_buf)
++
++    def _batch_cop_law(self, out_i: float, hum_i: float | None, flow_carnot_eligible: bool) -> Callable[[np.ndarray], np.ndarray]:
+         """The batch twins' COP, elementwise over the batch's tanks.
+ 
+         The scalar :meth:`compute_cop` law verbatim -- nameplate factor,
+         learned scale, defrost derate, the Carnot flow ratio (the scalar's
+-        own ``cop_law.carnot_ratio``) and the resistive floor -- because the
++        own ``cop_law.carnot_law``) and the resistive floor -- because the
+         batch/scalar bitwise-parity contract pins this path to the scalar one.
+         ``flow_carnot_eligible`` is whether a valve throttles, the one case
+         either scalar step passes the tank as its flow temperature.
+         """
+         p = self.params
+-        if flow_carnot_eligible and (p.charge_offset_space_k or p.pump_max_outlet_c is not None):
+-            T_buf = charging_outlet_c(T_buf, p.charge_offset_space_k, p.pump_max_outlet_c)
++        offset = p.charge_offset_space_k if flow_carnot_eligible else 0.0
+         if p.cop_map is not None:
+             tank = flow_carnot_eligible and p.cop_flow_carnot
+             curve = self.curve_flow_temp(out_i) if p.flow_curve_cop and not p.cop_flow_carnot else None
+-            return cast(np.ndarray, cop_law.priced(p, out_i, T_buf if tank else curve, tank,
+-                                                   lambda: self._derate_factor(out_i, hum_i)))
+-        delta = out_i - p.cop_reference_temp
+-        factor = max(0.3, 1.0 + 0.025 * delta)
+-        # float until the optional batch-mode factors (defrate, Carnot) make
+-        # it an elementwise ndarray over the batch's tanks.
+-        cop: float | np.ndarray = p.cop_nominal * min(factor, 1.5) * p.cop_scale
++            mapped = cop_law.priced_law(p, out_i, tank, lambda: self._derate_factor(out_i, hum_i))
++            return lambda T_buf: cast(np.ndarray, mapped(charging_outlet_c(T_buf, offset, p.pump_max_outlet_c) if tank else curve))
++        cop = p.cop_nominal * min(max(0.3, 1.0 + 0.025 * (out_i - p.cop_reference_temp)), 1.5) * p.cop_scale
+         if p.defrost_derate is not None:
+             cop = cop * self._derate_factor(out_i, hum_i)
+         if flow_carnot_eligible and p.cop_flow_carnot:
+-            ref = p.cop_flow_reference_temp
+-            # The scalar applies the lift cost only ABOVE the reference flow
+-            # temperature; below it the term is skipped, not clipped -- a
+-            # below-ref tank must not earn a COP boost it never gets.
+-            cop = cop * np.where(T_buf > ref, cop_law.carnot_ratio(p.cop_reference_temp, out_i, T_buf, ref), 1.0)
+-        elif p.flow_curve_cop and not p.cop_flow_carnot:
+-            # #1067: a direct plant's curve flow is one value per step, the
+-            # same for every row, so the scalar factor is exact here -- the
+-            # same float the scalar path multiplies by, not a re-derivation.
++            ref = np.array(p.cop_flow_reference_temp)
++            ratio = cop_law.carnot_law(p.cop_reference_temp, out_i, p.cop_flow_reference_temp)
++            # The lift costs only ABOVE the reference flow temperature, where the ratio is 1: a cooler tank, or one not read, earns no boost.
++            level, least = np.array(cop), np.array(1.0)
++            return lambda T_buf: np.maximum(level * ratio(np.fmax(charging_outlet_c(T_buf, offset, p.pump_max_outlet_c), ref)), least)
++        if p.flow_curve_cop and not p.cop_flow_carnot:
+             curve = self.curve_flow_temp(out_i)
+             if curve is not None:
+                 cop = cop * self.flow_lift_factor(out_i, curve)
+-        # The resistive floor the scalar returns (#928): the corrections
+-        # multiply in after the curve's own factor floor and their product
+-        # can cross 1.0 in deep cold. Bitwise parity with the scalar path
+-        # requires the identical clamp here, not merely a compatible one.
+-        return np.maximum(cop, 1.0)
++        # The resistive floor the scalar returns (#928), bitwise as there.
++        return lambda T_buf: np.maximum(cop, 1.0)
+ 
+     def simulate_trajectory_batch(
+         self,
+diff --git a/custom_components/heatpump_optimizer/valve_store.py b/custom_components/heatpump_optimizer/valve_store.py
+index 93c97cb519..7718c152bb 100644
+--- a/custom_components/heatpump_optimizer/valve_store.py
++++ b/custom_components/heatpump_optimizer/valve_store.py
+@@ -40,6 +40,10 @@ if TYPE_CHECKING:
+ HELD_BISECTIONS = 40
+ 
+ 
++#: Zero as an array: a Python number costs every operation on a batch a conversion.
++_NONE = np.zeros(())
++
++
+ def buffer_loss_kw(p: ThermalParameters, tank_temp: Any) -> Any:
+     """The buffer tank's standing loss, kW, to the room it stands in, at
+     ``tank_temp`` (a float for a step, an array for a batch): the one law
+@@ -756,66 +760,58 @@ def wood_share(
+     ``hp_temp > flow_set > wood_temp`` (derated above ``floor_temp``). Switches
+     smoothly to the hotter tank over ``margin`` below the curve (#927).
+     """
+-    r1 = wood_temp >= flow_set
+-    r2 = (~r1) & (hp_temp > flow_set)
+-    denom2 = np.where(r2, hp_temp - wood_temp, 1.0)
+-    f_w = np.where(r2, (hp_temp - flow_set) / denom2, 0.0)
+-    useful = np.maximum(0.0, wood_temp - floor_temp)
+-    span = np.maximum(flow_set - floor_temp, 1e-6)
+-    v2 = np.minimum(1.0, np.maximum(0.0, f_w * useful / span))
+-    # Region 3: two margin-wide ramps, and the usability one fades with the
+-    # HP tank's share of the curve deficiency. Without that fade the ramp
+-    # stayed up at hp_temp == flow_set and the law jumped by up to ~1 of
+-    # the draw -- one ulp of step-0 power moved 1.110 kWh (issue #927).
++    beside, over = np.subtract(wood_temp, flow_set), np.subtract(hp_temp, flow_set)
++    if np.minimum.reduce(beside, axis=None) >= 0.0:
++        return np.ones(np.shape(beside))  # every row draws from wood
+     m = max(margin, 1e-6)
+     hotter = np.minimum(1.0, np.maximum(0.0, (wood_temp - hp_temp) / m))
+-    usable = np.minimum(
+-        1.0, np.maximum(0.0, (wood_temp - flow_set + margin) / m)
+-    )
++    warmest, blends = np.maximum.reduce(beside, axis=None), np.maximum.reduce(over, axis=None) > 0.0
++    if warmest <= -margin and not blends:
++        return cast(np.ndarray, hotter)  # the wood tank is past use on the curve, and no tank water is above it
++    r1 = beside >= 0.0
++    usable = np.minimum(1.0, np.maximum(0.0, (beside + margin) / m))
+     hp_deficiency = np.maximum(0.0, flow_set - hp_temp)
+-    wood_deficiency = flow_set - wood_temp
+-    hp_share_of_deficiency = hp_deficiency / np.maximum(
+-        hp_deficiency + wood_deficiency, 1e-6
+-    )
+-    v3 = np.maximum(hotter, usable * hp_share_of_deficiency)
+-    draw: np.ndarray = np.where(r1, 1.0, np.where(r2, v2, v3))
+-    return draw
++    share = hp_deficiency / np.maximum(hp_deficiency + (flow_set - wood_temp), 1e-6)
++    draw = np.maximum(hotter, usable * share)
++    if blends:
++        r2 = (~r1) & (over > 0.0)
++        denom2 = np.where(r2, hp_temp - wood_temp, 1.0)
++        f_w = np.where(r2, over / denom2, 0.0)
++        useful = np.maximum(0.0, wood_temp - floor_temp)
++        span = np.maximum(flow_set - floor_temp, 1e-6)
++        draw = np.where(r2, np.minimum(1.0, np.maximum(0.0, f_w * useful / span)), draw)
++    return np.where(r1, 1.0, draw)
+ 
+ 
+ def _stores_backing(
+     p: ThermalParameters, temps: tuple[Any, Any, Any], flow_set: float,
+     drawn: Any, thermal_power: Any, q_buf_loss: Any, ext: Any, dt: float,
+     capacities_kwh_k: tuple[float, float],
+-) -> tuple[np.ndarray, Any, Any]:
++) -> tuple[np.ndarray | None, Any, Any]:
+     """What the stores can back of the circuits' draw, for a batch: the part of
+-    it every circuit gets, then the wood tank's draw and loss, kW.
++    it every circuit gets, ``None`` for the whole of it in every row, then the wood tank's draw and loss, kW.
+ 
+     ``temps`` is the tank, the wood tank (``None`` where it is not its own
+     store) and the coldest zone the circuits feed."""
+     T_buf, T_wood, floor_temp = temps
+     C_buf, C_w = capacities_kwh_k
+-    wood_draw = q_wood_loss = None
++    wood_draw: Any = 0.0
++    q_wood_loss: Any = 0.0
++    rest = drawn
+     if T_wood is not None:
+-        avail_buf = np.maximum(thermal_power - q_buf_loss + C_buf * np.maximum(0.0, T_buf - floor_temp) / max(dt, 1e-6), 0.0)
+-        q_wood_loss = p.wood_tank_heat_loss_coefficient * (
+-            T_wood - p.tank_room_temp
+-        )
+-        w = wood_share(
+-            T_wood, T_buf, flow_set, floor_temp
+-        )
+-        avail_wood = ext - q_wood_loss + C_w * np.maximum(
+-            0.0, T_wood - floor_temp
+-        ) / max(dt, 1e-6)
+-        wood_draw = np.minimum(
+-            w * drawn, np.maximum(avail_wood, 0.0)
+-        )
+-        delivered = wood_draw + np.minimum(drawn - wood_draw, avail_buf)
+-    else:
+-        delivered = tank_bounded_draw(drawn, thermal_power, q_buf_loss, C_buf, T_buf, floor_temp, dt)
++        q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_wood - p.tank_room_temp)
++        held = np.maximum(ext - q_wood_loss + C_w * np.maximum(T_wood - floor_temp, _NONE) / max(dt, 1e-6), _NONE)
++        wood_draw = np.minimum(wood_share(T_wood, T_buf, flow_set, floor_temp) * drawn, held)
++        rest = drawn - wood_draw
++    rest = tank_bounded_draw(rest, thermal_power, q_buf_loss, C_buf, T_buf, floor_temp, dt)
++    # Two parts can add up to less than the draw in its last bit with no bound in the way; such a row falls short too.
++    delivered = rest if T_wood is None else wood_draw + rest
++    short = delivered < drawn
++    if not short.any():
++        return None, wood_draw, q_wood_loss
+     # The scalar branch to the bit: what is delivered of the draw, 0 included, and the whole of it where nothing falls short.
+     # Only a row that falls short divides, so a draw of 0 never does.
+-    backed = np.divide(delivered, drawn, out=np.ones(np.shape(drawn)), where=delivered < drawn)
+-    return backed, wood_draw, q_wood_loss
++    return np.divide(delivered, drawn, out=np.ones(np.shape(drawn)), where=short), wood_draw, q_wood_loss
+ 
+ 
+ def two_tank_rates(
+@@ -1108,6 +1104,8 @@ class ZoneDelivery(NamedTuple):
+     source: np.ndarray | None = None
+     wood_draw: Any = 0.0
+     wood_loss: Any = 0.0
++    drawn: Any = None
++    short: bool = False
+ 
+ 
+ class ZoneCircuits(NamedTuple):
+@@ -1149,7 +1147,7 @@ def zone_circuits(p: ThermalParameters, emitter_factor: float = 1.0) -> ZoneCirc
+ 
+ def nzone_valve_delivery(
+     p: ThermalParameters, circuits: ZoneCircuits, node: np.ndarray, tanks: tuple[np.ndarray, np.ndarray | None], flow_set: float,
+-    supply_kw: tuple[np.ndarray, np.ndarray, float], dt_hours: float, source: SourceStep | None,
++    supply_kw: tuple[np.ndarray, np.ndarray, float], dt_hours: float, source: SourceStep | None, asked: bool = True,
+ ) -> ZoneDelivery:
+     """What any number of circuits get from the stores behind a valve, over a batch.
+ 
+@@ -1160,7 +1158,7 @@ def nzone_valve_delivery(
+     proportion. ``source`` is a step's second source where the plant lifts one."""
+     T_buf, T_wood = tanks
+     charge, loss, ext = supply_kw
+-    floor_temp = np.minimum.reduce(node)
++    floor_temp = np.minimum.reduce(node) if asked or T_wood is not None else None
+     if source is not None:
+         bends = circuits.bend if circuits.has_bend else (0.0,) * len(circuits.ua)
+         stores, sources = _step_series_lift(
+@@ -1175,17 +1173,21 @@ def nzone_valve_delivery(
+     supply = T_buf if T_wood is None else np.maximum(T_wood, T_buf)
+     mixed = np.minimum(supply, flow_set)
+     inlet = np.where(circuits.bypasses_valve, T_buf, mixed) if circuits.any_bypass else mixed
+-    excess = np.maximum(0.0, inlet - node)
+-    if T_wood is None and not excess.any():  # a valve that passes nothing asks nothing of the tank
++    excess = np.maximum(inlet - node, _NONE)
++    if asked and T_wood is None and not excess.any():  # a valve that passes nothing asks nothing of the tank
+         return ZoneDelivery(excess)
+     q = circuits.ua * excess
+     if circuits.has_bend:
+         q = np.stack([bent(qi, ei, b) for qi, ei, b in zip(q, excess, circuits.bend)])
++    drawn = sum_circuits(q)
++    if not asked and T_wood is None:
++        return ZoneDelivery(q, drawn=drawn)
+     backed, wood_draw, wood_loss = _stores_backing(
+-        p, (T_buf, T_wood, floor_temp), flow_set, sum_circuits(q), charge, loss, ext, dt_hours,
++        p, (T_buf, T_wood, floor_temp), flow_set, drawn, charge, loss, ext, dt_hours,
+         (circuits.c_buf, circuits.c_wood))
+-    q = q * backed
+-    return ZoneDelivery(q) if T_wood is None else ZoneDelivery(q, None, wood_draw, wood_loss)
++    if backed is None:
++        return ZoneDelivery(q, None, wood_draw, wood_loss, drawn)
++    return ZoneDelivery(q * backed, None, wood_draw, wood_loss, None, True)
+ 
+ 
+ #: Part 4: bounds (K), regulating margin below the tank (K), maximum age (h),
+diff --git a/custom_components/heatpump_optimizer/zone_groups.py b/custom_components/heatpump_optimizer/zone_groups.py
+index 8e1da33d63..6139b87d11 100644
+--- a/custom_components/heatpump_optimizer/zone_groups.py
++++ b/custom_components/heatpump_optimizer/zone_groups.py
+@@ -484,7 +484,7 @@ def sum_circuits(values: np.ndarray) -> Any:
+     ``np.sum`` pairs its terms by the array's memory layout, so one row would
+     sum to another float alone than inside a batch.
+     """
+-    return reduce(add, values)
++    return values[0] + values[1] if len(values) == 2 else reduce(add, values)
+ 
+ 
+ def sum_groups(values: np.ndarray) -> Any:
+diff --git a/custom_components/heatpump_optimizer/zone_physics.py b/custom_components/heatpump_optimizer/zone_physics.py
+index 4296107979..73e7adca85 100644
+--- a/custom_components/heatpump_optimizer/zone_physics.py
++++ b/custom_components/heatpump_optimizer/zone_physics.py
+@@ -21,7 +21,7 @@ import math
+ from collections import defaultdict
+ from collections.abc import Callable, Mapping, Sequence
+ from contextlib import suppress
+-from dataclasses import dataclass, replace
++from dataclasses import dataclass, fields, replace
+ from functools import lru_cache
+ from operator import attrgetter
+ from typing import TYPE_CHECKING, Any, NamedTuple, cast
+@@ -34,7 +34,7 @@ from .emitters import floor_slabs, buffer_capacity, house_emitters, valve_ua, zo
+ from .valve_store import (
+     SourceStep, StepLimits, ZoneCircuits, buffer_charged, buffer_loss_kw, coupling_phi, coupling_spread_k,
+     direct_excess_kw, direct_limits, nzone_flow_set, shifted_flow_set, nzone_valve_delivery, source_lifts,
+-    tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, zone_circuits,
++    tank_bounded_draw, tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, zone_circuits,
+ )
+ from .zone_groups import (
+     ZoneArrays, house_temperatures, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
+@@ -132,7 +132,7 @@ def held_rise(ops: StepOperators, free_kw: np.ndarray, outdoor: Sequence[float])
+     return np.asarray(np.einsum("nkj,nj->nk", ops.gain[:, :, :held.shape[1]], held)[:, :, None])
+ 
+ 
+-def step_nodes(law: np.ndarray, driven: np.ndarray, rise: np.ndarray) -> np.ndarray:
++def step_nodes(law: np.ndarray, driven: np.ndarray, rise: np.ndarray, out: np.ndarray | None = None) -> np.ndarray:
+     """The house's nodes, ``[N, B]``, after a step of ``StepOperators.laws``.
+ 
+     ``driven`` is the nodes before it over the emitters' kW, ``[N + K, B]``, and
+@@ -140,7 +140,9 @@ def step_nodes(law: np.ndarray, driven: np.ndarray, rise: np.ndarray) -> np.ndar
+     column adds the terms in order for every schedule alike. A matrix product does not: a schedule
+     alone would end on another float than as one of a batch.
+     """
+-    return cast(np.ndarray, np.einsum("kj,jb->kb", law, driven) + rise)
++    after = np.einsum("kj,jb->kb", law, driven, out=out)
++    after += rise
++    return cast(np.ndarray, after)
+ 
+ 
+ def _worst_substep_rate(p: ThermalParameters, zones: ZoneArrays, two_tank: bool) -> float:
+@@ -255,6 +257,7 @@ class _Step(NamedTuple):
+     ext: float
+     flow_set: float
+     source: SourceStep | None
++    asked: bool = True
+ 
+ 
+ class _Flows(NamedTuple):
+@@ -270,6 +273,19 @@ class _Flows(NamedTuple):
+     emitted: Any = 0.0
+     wood_draw: Any = 0.0
+     wood_loss: Any = 0.0
++    short: bool = False
++    asks: Any = None
++
++
++class _Asks(NamedTuple):
++    """What the tanks' bounds are asked with, ``[B]`` kW and K/h: what charges the tank, the pump's part, its loss, the draw and its rate."""
++
++    charge: Any
++    pump: Any
++    loss: Any
++    drawn: Any
++    rate: Any
++    joined: Any
+ 
+ 
+ def _stood(p: ThermalParameters, tank: Any, dt: float) -> Any:
+@@ -306,14 +322,15 @@ def _valved_flows(
+ ) -> _Flows:
+     """The plant behind a valve: the pump charges the tank, the circuits draw from
+     it at the curve, and heat a full tank cannot take is refused. A wood tank that
+-    is its own store takes the free heat, and the coupling flux where the two are joined."""
++    is its own store takes the free heat, and the coupling flux where the two are joined.
++    With ``step.asked`` false the tanks' bounds are left out, and :func:`_bound_at` asks them of many sub-steps at once."""
+     c_buf, c_w = circuits.c_buf, circuits.c_wood
+     modelled = wood if two_tank else None
+-    charge, loss = pump_kw + (0.0 if two_tank else step.ext), buffer_loss_kw(p, buffer)
++    charge, loss = pump_kw if two_tank or not step.ext else pump_kw + step.ext, buffer_loss_kw(p, buffer)
+     flow_set = shifted_flow_set(step.flow_set, p, list(node if rooms is None else rooms)) if p.valve_curve_shift_k != 0.0 else step.flow_set
+     got = nzone_valve_delivery(
+-        p, circuits, node, (buffer, modelled), flow_set, (charge, loss, step.ext), dt, step.source)
+-    drawn = sum_circuits(got.stores)
++        p, circuits, node, (buffer, modelled), flow_set, (charge, loss, step.ext), dt, step.source, step.asked)
++    drawn = sum_circuits(got.stores) if got.drawn is None else got.drawn
+     wood_refused: Any = 0.0
+     joined = None
+     if modelled is None:
+@@ -322,11 +339,15 @@ def _valved_flows(
+         joined = two_tank_coupling_kw(p, pump_kw, buffer, modelled, (c_buf, c_w), dt)
+         rate, wood_rate = two_tank_rates(
+             charge, (drawn, 0.0), loss, got.wood_draw, step.ext, got.wood_loss, c_buf, c_w, joined)
+-        held = np.minimum(wood_rate, np.maximum(0.0, WOOD_TANK_MAX_TEMP - modelled) / max(dt, 1e-6))
+-        wood, wood_refused = modelled + held * dt, (wood_rate - held) * c_w
++        held = np.minimum(wood_rate, np.maximum(0.0, WOOD_TANK_MAX_TEMP - modelled) / max(dt, 1e-6)) if step.asked else wood_rate
++        wood = modelled + held * dt
++        if step.asked:
++            wood_refused = (wood_rate - held) * c_w
++    if not step.asked:
++        return _Flows(got.stores, buffer + rate * dt, wood, 0.0, 0.0, 0.0, drawn, got.wood_draw, got.wood_loss, False, _Asks(charge, pump_kw, loss, drawn, rate, joined))
+     rate, refused = tank_charge_rate(p, rate, pump_kw, buffer, c_buf, dt, joined)
+     if got.source is None:
+-        return _Flows(got.stores, buffer + rate * dt, wood, refused, wood_refused, 0.0, drawn, got.wood_draw, got.wood_loss)
++        return _Flows(got.stores, buffer + rate * dt, wood, refused, wood_refused, 0.0, drawn, got.wood_draw, got.wood_loss, got.short and not two_tank)
+     source = sum_circuits(got.source)
+     return _Flows(got.stores + got.source, buffer + rate * dt, wood, refused, wood_refused, source, drawn + source,
+                   got.wood_draw, got.wood_loss)
+@@ -423,6 +444,8 @@ class _SpanPlan(NamedTuple):
+     n_nodes: int
+     places: np.ndarray
+     track_flows: Sequence[int]
++    at: Any
++    reach: Any
+ 
+ 
+ def _direct_span(
+@@ -455,6 +478,41 @@ def _direct_span(
+     return walk[1:, :n_nodes]
+ 
+ 
++#: Sub-steps a free walk keeps before it asks: what it holds grows with them, and 72 is a 35 l tank's span.
++_KEPT_SUB_STEPS = 72
++
++
++class _Reach:
++    """How far the walk goes before it asks: a bound that binds makes the steps after it ask at once, twice as many each time
++    a free walk met one again, and a free walk that met none goes on to the span's end."""
++
++    def __init__(self) -> None:
++        self.asked, self.wait, self.free = 0, 1, _SPAN_STEPS
++
++    def met(self) -> None:
++        self.asked, self.wait, self.free = self.wait, min(2 * self.wait, 64), 2
++
++    def clear(self) -> None:
++        self.wait, self.free = 1, 2 * self.free
++
++
++def _bound_at(plan: _SpanPlan, begun: list[tuple[Any, Any, Any]], flows: list[_Flows]) -> int | None:
++    """The first sub-step walked free in which a bound of a tank binds: the laws of :func:`_valved_flows`, asked of all at once.
++    ``begun`` is the nodes and tanks at each sub-step's start, and after the last."""
++    p, c, dt = plan.p, plan.circuits, plan.dt
++    charge, pump, loss, drawn, rate = np.array([f.asks[:5] for f in flows]).transpose(1, 0, 2)
++    tanks = np.array([s[1] for s in begun[:-1]])
++    joined = None if flows[0].asks.joined is None else np.array([f.asks.joined for f in flows])
++    bound = tank_charge_rate(p, rate, pump, tanks, c.c_buf, dt, joined)[1] > 0.0
++    if plan.two_tank:  # what the tanks can give was asked on the way, with the wood tank's share
++        bound |= np.array([s[2] for s in begun[1:]]) >= WOOD_TANK_MAX_TEMP
++    else:
++        coldest = np.minimum.reduce(np.array([s[0] for s in begun[:-1]])[:, plan.at], axis=1)
++        bound |= tank_bounded_draw(drawn, charge, loss, c.c_buf, tanks, coldest, dt) < drawn
++    hit = bound.any(axis=1)
++    return int(hit.argmax()) if hit.any() else None
++
++
+ def _run_span(
+     span: _Span, state: tuple[np.ndarray, np.ndarray, np.ndarray | None], plan: _SpanPlan,
+ ) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray | None], _SpanRecord]:
+@@ -470,33 +528,78 @@ def _run_span(
+     else:
+         after = np.empty((len(steps), *now.shape))
+     stood = np.empty((len(steps), len(buffer)))
+-    driven, burnt = np.empty((plan.n_nodes + len(plan.places), len(buffer))), None if wood is None else np.empty_like(stood)
+-    for at, i in enumerate(steps):
+-        if plan.throttled:
+-            step = _Step(plan.sky.ext[i], plan.curve[i], None if plan.lift is None else plan.lift.at(i))
+-            for _ in range(plan.n_sub):
+-                driven[:plan.n_nodes] = now
+-                flows = _valved_flows(
+-                    plan.p, plan.circuits, driven[:plan.n_air], driven.take(plan.places, axis=0), buffer, wood,
+-                    plan.two_tank, plan.pump_heat(i, buffer, span.rows), step, plan.dt)
+-                driven[plan.n_nodes:] = flows.emitter_kw
+-                after[at] = now = step_nodes(plan.laws[i], driven, plan.rise[i])
+-                buffer, wood = flows.buffer, flows.wood
+-                for flow in plan.track_flows:
+-                    kw = flows[3 + flow]
+-                    if not isinstance(kw, float):
+-                        books[flow][at] += kw
++    burnt = None if wood is None else np.empty_like(stood)
++
++    def stored(at: int, tank: np.ndarray) -> np.ndarray:
++        if plan.store_below_kw is None:
++            return tank
++        below = plan.store_below_kw[span.rows, at + span.first] if plan.store_below_kw.ndim == 2 else float(plan.store_below_kw[at + span.first])
++        tank, books[6][at] = buffer_charged(plan.p, tank, below, plan.dt * plan.n_sub)
++        return tank
++
++    if not plan.throttled:
++        for at in range(len(steps)):
++            stood[at] = buffer = stored(at, _stood(plan.p, buffer, plan.dt))
++            if burnt is not None:
++                burnt[at] = wood
++        return (now, buffer, wood), (slice(span.first + 1, span.last + 1), after, stood, burnt, books, span.of)
++    reach, n_sub, at = plan.reach, plan.n_sub, 0
++    heat_at = getattr(plan.pump_heat, "at", None) or (lambda i, rows: lambda tank: plan.pump_heat(i, tank, rows))
++    width = (plan.n_nodes + len(plan.places), len(buffer))
++    while at < len(steps):
++        asked = plan.lift is not None or reach.asked > 0
++        end = at + 1 if asked else min(len(steps), at + max(1, min(reach.free, _KEPT_SUB_STEPS // n_sub)))
++        begun, flows, met = [(now, buffer, wood)], [], None
++        driven = np.empty(((end - at) * n_sub + 1, *width))
++        driven[0, :plan.n_nodes] = now
++        views = list(zip(driven, driven[:, :plan.n_air], driven[:, plan.n_nodes:], driven[1:, :plan.n_nodes]))
++        for k in range(at, end):
++            i = span.first + k
++            step, heat, law, rise = _Step(plan.sky.ext[i], plan.curve[i], None if plan.lift is None else plan.lift.at(i), asked), heat_at(i, span.rows), plan.laws[i], plan.rise[i]
++            for driven_now, airs, emitted, now in views[(k - at) * n_sub:(k - at + 1) * n_sub]:
++                got = _valved_flows(
++                    plan.p, plan.circuits, airs, driven_now[plan.at], buffer, wood, plan.two_tank, heat(buffer), step, plan.dt)
++                emitted[...] = got.emitter_kw
++                step_nodes(law, driven_now, rise, out=now)
++                buffer, wood = got.buffer, got.wood
++                flows.append(got)
++                begun.append((now, buffer, wood))
++            buffer = stored(k, buffer)
++            begun[-1] = (now, buffer, wood)
++        if plan.lift is not None:
++            pass  # a second source is asked in every sub-step: nothing to learn from one
++        elif asked:
++            reach.asked -= 1
++            if any(f.short or (f.refused + f.wood_refused).max() > 0.0 for f in flows):
++                reach.asked = max(reach.asked, 1)
+         else:
+-            buffer = _stood(plan.p, buffer, plan.dt)
+-        if plan.store_below_kw is not None:
+-            below = plan.store_below_kw[span.rows, i] if plan.store_below_kw.ndim == 2 else float(plan.store_below_kw[i])
+-            buffer, books[6][at] = buffer_charged(plan.p, buffer, below, plan.dt * plan.n_sub)
+-        stood[at] = buffer
+-        if burnt is not None:
+-            burnt[at] = wood
++            met = _bound_at(plan, begun, flows)
++            if met is None:
++                reach.clear()
++            else:
++                reach.met()
++                end = at + met // n_sub
++                now, buffer, wood = begun[(end - at) * n_sub]
++        for k in range(at, end):
++            last = (k - at + 1) * n_sub
++            after[k], stood[k] = begun[last][0], begun[last][1]
++            if burnt is not None:
++                burnt[k] = begun[last][2]
++            for flow in plan.track_flows:
++                for f in flows[last - n_sub:last]:
++                    kw = f[3 + flow]
++                    if not isinstance(kw, float):
++                        books[flow][k] += kw
++        at = end
+     return (now, buffer, wood), (slice(span.first + 1, span.last + 1), after, stood, burnt, books, span.of)
+ 
+ 
++def _run_of(places: np.ndarray) -> Any:
++    """``places`` as a slice where they stand in a row: a view in place of a copy."""
++    lo, hi = int(places[0]), int(places[-1]) + 1
++    return slice(lo, hi) if np.array_equal(places, np.arange(lo, hi)) else places
++
++
+ def _scatter_values(src: np.ndarray, of: np.ndarray, dest: np.ndarray, rows: int) -> None:
+     transposed = src.T
+     if src.shape[1] == rows:
+@@ -628,7 +731,7 @@ def simulate_nzone(
+         None if start.wood_tank_temperature is None else np.array([float(start.wood_tank_temperature)]))
+     span_plan = _SpanPlan(
+         p, circuits, throttled, sky, ext_arr, laws, rise, curve, lift, limits,
+-        weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(air), len(opened), places, track_flows)
++        weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(air), len(opened), places, track_flows, _run_of(places), _Reach())
+     recorded: list[_SpanRecord] = []
+     for span in _horizon_spans(apart, rows, n):
+         state, entry = _run_span(span, state, span_plan)
+@@ -716,19 +819,6 @@ class StepInput(NamedTuple):
+     hour_of_day: float | None
+ 
+ 
+-def assign_dropping_stamp(params: object, name: str, value: Any) -> None:
+-    """``ThermalParameters.__setattr__``: an assigned field gets a new stamp, the caches written during use do not.
+-    Never removed: another thread's copy of the parameters walks the same ``__dict__``."""
+-    object.__setattr__(params, name, value)
+-    if not name.startswith("_") and "_stamp" in params.__dict__:
+-        params.__dict__["_stamp"] = object()
+-
+-
+-def _stamp(p: ThermalParameters) -> object:
+-    """A token that stays until a field of ``p`` is assigned."""
+-    return p.__dict__.get("_stamp") or p.__dict__.setdefault("_stamp", object())
+-
+-
+ _SCALARS = frozenset((float, int, bool, str, type(None)))  # most fields: known to be fixed without asking for a hash
+ 
+ 
+@@ -743,13 +833,12 @@ def _editable(value: Any) -> bool:
+ def _own_copy(p: ThermalParameters) -> tuple[ThermalParameters, attrgetter[Any]]:
+     """A copy of ``p`` that no edit of ``p`` reaches, and what reads the fields to compare at each step.
+ 
+-    Judged by value, so that a field added later is covered: what can be edited in place is copied, the rest is shared.
+-    An assignment changes the stamp and an edit in place does not, so those fields alone are read (a cache, ``_...``, never)."""
++    Judged by value, so that a field added later is covered: what can be edited in place is copied, the rest is shared. A cache, ``_...``, is never read."""
+     held = p.__dict__.copy()  # in one go: another thread's write cannot resize it under the scan
+     inside = {n: copy.deepcopy(v) for n, v in held.items() if type(v) not in _SCALARS and _editable(v)}
+     own = object.__new__(type(p))
+     own.__dict__.update(held, **inside)
+-    return own, attrgetter("two_zone_enabled", *(n for n in inside if not n.startswith("_")))
++    return own, attrgetter(*(f.name for f in fields(own) if f.compare))
+ 
+ 
+ class _PreparedPlant:
+@@ -760,12 +849,11 @@ class _PreparedPlant:
+         "throttled", "k", "n_nodes", "u0", "u0_t", "u0_bytes", "eigh0",
+         "ratio_ratio", "root_prod", "area_share_t", "solar_share_t", "share_t", "share_sum",
+         "masses_t", "two_floors_slabs", "worst_1t", "worst_2t", "ops_cache",
+-        "limits_cache", "horizon_cache", "nzone_active", "two_floors", "stamp", "watch", "seen",
++        "limits_cache", "horizon_cache", "nzone_active", "two_floors", "watch", "seen",
+     )
+ 
+     def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
+         p = model.params
+-        self.stamp = _stamp(p)  # before the copy: a field assigned in between is then seen at the next step
+         (self.params, self.watch), self.emitter_factor = _own_copy(p), emitter_factor
+         self.seen = self.watch(self.params)
+         zones = zone_arrays(p.zones)
+@@ -860,13 +948,8 @@ class _PreparedPlant:
+ def _prepared_plant(model: ThermalModel, emitter_factor: float) -> _PreparedPlant:
+     p = model.params
+     cached: _PreparedPlant | None = model._prepared_plant
+-    if cached is not None and cached.emitter_factor == emitter_factor:
+-        stamp = _stamp(p)
+-        if cached.stamp is stamp and cached.watch(p) == cached.seen:
+-            return cached
+-        if cached.params == p:  # a field written or the parameters replaced, to the same values
+-            cached.stamp = stamp
+-            return cached
++    if cached is not None and cached.emitter_factor == emitter_factor and cached.watch(p) == cached.seen:
++        return cached
+     plant = _PreparedPlant(model, emitter_factor)
+     model._prepared_plant = plant
+     return plant

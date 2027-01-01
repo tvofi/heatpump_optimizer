@@ -1,0 +1,30 @@
+three groups                         one start     81     58  x1.39 | four    102     79  x1.28
+three groups, one round the valve    one start     89     62  x1.43 | four    109     87  x1.26
+three groups, two tanks              one start    147    108  x1.36 | four    202    136  x1.49
+bent emitters                        one start    116     85  x1.36 | four    156    110  x1.42
+bent emitters, two tanks             one start    215    159  x1.36 | four    263    201  x1.31
+COP map                              one start    322    186  x1.73 | four    371    236  x1.57
+COP map, two tanks                   one start    228    157  x1.45 | four    264    186  x1.42
+learned derate                       one start    172    115  x1.50 | four    204    151  x1.35
+learned derate, two tanks            one start    147    102  x1.44 | four    171    123  x1.38
+second source                        one start    522    528  x0.99 | four    656    621  x1.06
+second source that holds             one start    500    494  x1.01 | four    568    566  x1.00
+outlet ceiling, no offset            one start    128     73  x1.75 | four    150     95  x1.58
+outlet ceiling 40, offset 5          one start    185    117  x1.59 | four    230    157  x1.46
+ceiling 40, two tanks                one start    158    107  x1.48 | four    187    133  x1.40
+joined, 35 l                         one start   1493   1003  x1.49 | four   1766   1197  x1.48
+tank at room warmth, 35 l            one start    189    108  x1.75 | four    221    141  x1.58
+pump off all day, 35 l               one start    169    109  x1.55 | four    204    147  x1.39
+two tanks, pump off, 35 l            one start    336    229  x1.47 | four    389    313  x1.24
+two tanks, cool wood, 60 l           one start    213    147  x1.45 | four    251    186  x1.35
+two tanks, wood on the curve, 60 l   one start    214    149  x1.44 | four    250    186  x1.35
+two tanks, wood at its ceiling       one start    215    207  x1.03 | four    252    229  x1.10
+large ceiling refusal, 35 l          one start    174    152  x1.15 | four    206    178  x1.15
+750 l                                one start     24     20  x1.18 | four     30     25  x1.18
+one tank 35 l                        one start    165    118  x1.40 | four    227    168  x1.35
+one tank 100 l                       one start     80     54  x1.48 | four    100     71  x1.41
+two tanks 35 l                       one start    317    222  x1.43 | four    369    268  x1.38
+two tanks 100 l                      one start    145    105  x1.38 | four    186    129  x1.44
+two tanks 750 l                      one start     44     35  x1.28 | four     53     42  x1.25
+wood coil                            one start    147    102  x1.44 | four    191    129  x1.48
+upper valved, slab direct, 60 l      one start    115     80  x1.44 | four    140    109  x1.29

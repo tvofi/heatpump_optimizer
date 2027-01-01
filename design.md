@@ -1,106 +1,121 @@
-# design/r13-speed: the valved walk (R13-SEAM-SPEED)
+# design/r13-speed: starts side by side, and one valved walk (R13-SEAM-SPEED)
 
-Findings D9-s1-02 (#5434), D14-s3-06 (#5432), D9-s3-04 (#5508); ADR-R13-007. Base `handoff-wip/r13-hotfix-joined` d162a52a6. Predecessor measured at `handoff-wip/r13-step-kernel-wip` 4e0551214; its newest head fb00892a5 leaves `zone_physics.py` and `thermal_model.py` as they were and changes only `series_lift` in `valve_store.py`, which the free walk never uses. All times are process CPU on one box core times 5 (F of `dev/governance/dimensions/criteria/D9-criteria.md`, an assumption), called Pi s, and vary by about 10 % between runs.
+Second round. Findings D9-s1-02 (#5434), D14-s3-06 (#5432), D9-s3-04 (#5508); ADR-R13-007. Base: `handoff-wip/r13-step-kernel-wip` at 7cff53f5ae, called "before". Prototype: `prototype/round2.patch` on that head, called "after". Times are CPU over `reference_solve` sampled through the solve, times 0.115 s: seconds on a Pi 4 as round 1 counts them, good to about 10 %.
 
 ## In short
 
-- **The walk gets faster without moving a plan.** One tank: 2.3 to 2.5 times per solve up to 60 l, 1.7 to 1.8 above. Two tanks: 1.1 to 1.7 times. Every field of every plan compared is equal to the bit, the clock aside.
-- **It is not the five times the brief names, and two kinds of house stay over 60 Pi s**: 372 (two tanks, 35 l) and 228 (two tanks, 100 l). The 35 l one-tank house lands on the limit, at 63 to 66.
-- What is left is the number of sub-steps. Fewer sub-steps move those houses' plans, which ADR-R13-007 refuses; see the questions.
-
-| golden house (buffer) | sub-steps | predecessor | prototype | |
-|---|---|---|---|---|
-| one tank, 35 l | 9 | 166 | 66 | 2.5 |
-| one tank, 60 l | 6 | 112 | 48 | 2.3 |
-| one tank, 100 l | 4 | 61 | 34 | 1.8 |
-| one tank, 750 l | 1 | 19 | 11 | 1.7 |
-| upper floor valved, slab direct, 60 l | 6 | 121 | 49 | 2.5 |
-| two tanks, 750 l | 1 | 40 | 32 | 1.3 |
-| two tanks, 100 l | 4 | 250 | 228 | 1.1 |
-| two tanks, 35 l | 9 | 626 | 372 | 1.7 |
-
-Re-measured first, as the brief asks, on one box: 162 Pi s for the 35 l house at the audit baseline 9b111749ab, 162 at the base, 155 to 171 at the predecessor, with 925 gradients each time. The cheaper step of #5045 and #5058 did not reach the valved walk.
-
-## Why it is slow
-
-A gradient walks 96 steps times the sub-steps. Each sub-step is about 50 small array operations on at most 97 rows, and nearly all the time is the cost of starting an operation, not of its numbers. Half of them ask whether a tank's bound binds (its ceiling, the pump's outlet, what it holds above the coldest zone). It seldom does: an earlier form of the prototype walked 550 of 90,896 steps again over the 35 l solve.
-
-## Owners
-
-| fact | owner |
-|---|---|
-| what a circuit draws, what a tank can back, what a ceiling refuses, standing loss | `valve_store.py`, unchanged law |
-| the whole law of a valved sub-step | `_valved_flows` in `zone_physics.py`, unchanged; the single step keeps using it |
-| the order in which a span's sub-steps are walked and when the bounds are asked | new: one walk class, in a module of its own beside `zone_physics.py` |
-| the pump's heat as a function of the tank | `_nzone_pump_heat` in `thermal_model.py`, as an object, not a function with attributes set on it |
-| whether a prepared plant still fits its parameters | `_prepared_plant`, by comparing the fields |
-| one limit for a solve | `tests/stress.py`, derived from B1 |
+- **Solves get 1.8 to 4.2 times faster, and no schedule or cost moves.** 48 houses were solved on both trees. Only the count of work done (`work_spent`) differs, in 3 one-zone houses: up by a fifth at most, from starts that run again.
+- **Two steps.** All starts of a solve descend in one batch. Behind a valve the tank's bounds are asked of many sub-steps at once.
+- **One owner per law.** The free step is `_valved_flows` itself with its bounds left to the caller, not a second spelling.
+- **22 of 48 houses stay over 60 s.** They are listed below; the owner decides about them.
 
 ## Shape
 
-1. **Walk free, ask once.** A span's sub-steps are walked without the tanks' bounds, each written into an array `[sub-step, row]`. Then the same functions as today (`tank_bounded_draw`, `tank_charge_rate`) are asked once over the whole array.
-2. **Where one binds**, the steps before it stand, that step is walked again by `_valved_flows`, and so are the next ones until a step in which nothing bound. Then the walk is free again, four steps first and doubling.
-3. **Why it is exact.** A minimum or maximum that does not bind returns its argument, so leaving it out changes no float. The decision depends on the whole batch, the floats of a row do not: a row alone equals the row in a batch.
-4. **Two tanks.** The share from the wood tank is fixed for a step only where it opens at exactly 0 or 1 for every row; the check recomputes it over the array. Otherwise it is computed per sub-step together with what each tank can give, because with an idle pump a small tank beside a warmer wood tank sits at its floor for hours, and the bound then binds in every sub-step.
-5. **`wood_share` skips branches no row is in.** Same values.
-6. **Always by the whole law:** a step with a second source on the flow.
-7. **The pump's law is prepared per step.** Weather, derate and plan are folded once. `where(tank > ref, ratio, 1)` becomes the ratio at `max(tank, ref)`, which is exactly 1 at the reference. The two floors are left out only where the ratio at the hottest tank clears them. A COP map or a replaced COP method takes today's path. The ratio itself must stay spelled in `cop_law.py`; the prototype spells it in `thermal_model.py`, which the fixer must not copy.
-8. **The stamp goes** (`assign_dropping_stamp`, `_stamp`): reading all 116 fields and comparing them takes 1.3 µs on a step of 19 to 89 µs. This removes both reflective writes of `zone_physics.py`. It also removes 91,584 calls, the largest growth of the replayed day. The pump-heat object removes one more in `thermal_model.py`.
-9. **The standing tank** of a house without a valve is one function beside `buffer_loss_kw`, with the plant's constants read once for the horizon.
+1. **Starts side by side.** `_with_continuation` and `_multi_start_minimize` in `optimizer.py` hand their descents to the existing `run_together` in `lockstep.py`. `MAX_BATCH_ROWS` goes from 97 to 388, four gradients. `run_sequentially` goes, and `run_in_order` no longer runs the first start alone. A start that overtook one which met the supply ceiling runs again, as `run_in_order` already does.
+2. **Under a budget, in order.** `Work.cap` gives a run a quarter of what is left when it starts. So where `work.current().budget` is set, both places run one start after the other. Plans were equal in 5 of 5 houses at 30,000 units and in the one tried at 18,750.
+3. **One valved step, asked now or later.** `_valved_flows` and `nzone_valve_delivery` read `asked`, a field of `_Step` in the first. With it false they leave out the tank's ceilings, the wood tank's ceiling and, with one tank, what the tank can back. They return what those bounds need (`_Asks`). `_bound_at` then calls the same `tank_charge_rate` and `tank_bounded_draw` over all sub-steps kept. Where one binds, the steps before it stand.
+4. **Two tanks ask what each can give on the way.** The wood tank's share needs it in every sub-step. Left out, the parts can also miss the draw in its last bit, and plans moved in the prototype.
+5. **No house pays for a bound that keeps binding.** `_Reach` walks by the whole law after a bound, for twice as many steps each time a free run met one again, and as long as one binds. It lives for one trajectory call, across spans.
+6. **At most 72 sub-steps are kept** before the bounds are asked. Without it a 10 l tank took up to 37 MB.
+7. **The pump's law is folded once a step.** `carnot_law`, `map_law` and `priced_law` in `cop_law.py` return the law as a function of the water. They take the place of `carnot_ratio` and `priced`; `map_cop` calls `map_law`. Each law has one spelling. `_batch_cop` becomes `_batch_cop_law(...)(tank)`. The pump heat becomes an object with `at(step, rows)`, which removes reflective writes.
+8. **`wood_share` skips branches no row is in.** Same values.
+9. **The stamp goes** (`assign_dropping_stamp`, `_stamp`): `_prepared_plant` compares the fields. Both reflective writes of `zone_physics.py` go with it. Comparing costs 1.9 µs a step (the review's figure).
 
-Kept: `ThermalModel.simulate_trajectory_batch`'s contract, payloads, entities, `Work`'s units (they are paced by measured speed per entry, so a dearer unit corrects itself). `work.py` and `solve_gate.py` need no change, so the roster's `files` can shrink by those two.
+`simulate_trajectory_batch`, payloads, entities, settings and stored data stay as they are. `solve_gate.py` needs no change, nor does `work.py`.
 
-**Removed:** the throttled branch of `_run_span`, the closure's per-sub-step row index, `assign_dropping_stamp`, `_stamp`, the `stamp` slot, `_stood`'s horizon loop.
+| fact | owner |
+|---|---|
+| draw, wood side, balance, ceilings | `valve_store.py`, called by `_valved_flows` alone |
+| when the bounds are asked | `_run_span`, `_Reach`, `_bound_at` in `zone_physics.py` |
+| COP as a function of the water | `cop_law.py` |
+| which starts share a batch | `lockstep.py` |
+
+## Every kind, with its figure
+
+Each row is a whole solve of 96 steps; kinds come from the setup's options (`prototype/houses.py`). The form takes buffers from 10 l, and its default is 35 l.
+
+| seconds, before and after | 10 l | 20 l | 35 l | 60 l | 100 l | 200 l | 300 l | 750 l |
+|---|---|---|---|---|---|---|---|---|
+| one tank | **612, 169** | **303, 97** | 165, 49 | 113, 37 | 66, 22 | 36, 14 |  | 15, 7 |
+| one tank, one zone | **145, 62** |  | 52, 20 |  | 13, 5 |  |  |  |
+| one tank, hot water | **447, 110** |  | 137, 41 |  |  |  |  |  |
+| two tanks | **1416, 440** |  | **554, 172** | **537, 174** | **248, 95** | 118, 44 |  | 41, 18 |
+| two tanks, one zone |  |  | 51, 22 |  | 12, 5 |  |  |  |
+| two tanks, hot water |  |  | **385, 106** |  | 92, 34 |  |  |  |
+| joined tanks |  |  | **1462, 454** |  | **449, 135** | **281, 88** |  | 76, 30 |
+| slab shunt |  |  | 153, 50 |  |  |  |  |  |
+| upper valved, slab direct | **332, 105** |  | 142, 47 |  |  |  |  |  |
+| valve set by the plan |  |  | 175, 47 |  |  |  |  |  |
+| COP map | **823, 235** |  | **340, 81** |  |  |  |  |  |
+| two tanks, COP map |  |  |  |  | **497, 197** | 185, 60 |  |  |
+| bent emitters |  |  | 115, 32 |  |  |  |  |  |
+| three zones |  |  | **208, 79** |  |  |  |  |  |
+| two tanks, three zones |  |  |  |  | **268, 91** |  |  |  |
+| second source |  |  | **579, 264** | **312, 175** |  |  |  | 46, 20 |
+| wood coil |  |  | **361, 126** |  | 186, 59 |  |  |  |
+| combi store, layered |  |  |  |  |  |  | 37, 12 |  |
+| combi store, uniform |  |  |  |  |  |  | 37, 12 |  |
+| combi store, tank in tank |  |  |  |  |  |  | 38, 13 |  |
+| combi store, layered, one zone |  |  |  |  |  |  | 8, 3 |  |
+| pump on or off only |  |  | 171, 56 |  |  |  |  |  |
+| four-way valve, two tanks |  |  |  |  | **246, 96** |  |  |  |
+
+**Bold: over 60 s after.** Three stand on the limit: 62 (one zone, 10 l), 60 (two tanks, COP map, 200 l) and 59 (wood coil, 100 l). Memory grows by 7 to 18 MB a solve (`ru_maxrss`; B5 allows 32). Not run: pairs of the rare kinds, such as a second source with a COP map.
+
+**Per gradient batch, 30 kinds** (`prototype/pair.txt`): the walk makes 28 faster, by 1.03 to 1.75 times with one start. The second source is level within the noise (about 5 %): each of its sub-steps is asked, as before. All 30 are equal to the bit, each row alone and in a batch.
+
+| kind | one start, before and after, ms | four starts |
+|---|---|---|
+| tank at its ceiling, 35 l | 174, 152 | 206, 178 |
+| wood tank at its ceiling | 215, 207 | 252, 229 |
+| second source, 60 l | 522, 528 | 656, 621 |
+| the same, held at 45 °C | 500, 494 | 568, 566 |
+
+**Why the rest stays slow.** The time is sub-steps times gradients. Fewer sub-steps move plans, which ADR-R13-007 refuses. A second source adds its own steps inside each sub-step; folding those was not tried.
 
 ## One limit
 
-60 s on a Pi 4. `reference_solve` takes about 0.023 s on this box, so 0.115 s on the assumed Pi, and the limit is about 520 reference solves on any machine. The fixer measures the unit once on the runner that records `tests/stress_budgets.json`. The check is per kind of house, in R13-STRESS-GUARD's rows: a kind under the limit may not rise above it, and a kind above stands in a list with its figure, which may only fall. The older "30-second" update survives only as a comment in `optimizer.py` (the cycling-cost paragraph); I found no check that enforces it. The comment goes.
+60 s on a Pi 4 is about 520 reference solves on any machine. The check is per kind, in the rows of R13-STRESS-GUARD: a kind under the limit may not rise above it. A kind above it stands in a list with its figure, which may only fall. The "30-second" comment in `optimizer.py` goes.
 
-- **#5508.** The row `summer/1z/space/valve` is recorded at 1.54 and costs 4.40 at the predecessor, 4.02 with the prototype, against a budget of 4.62. Its valve passes nothing all day, so there is little to win: re-record it with that reason, and print every row that has drifted from its record by more than the per-merge factor. Which merge made it dearer is not traced.
-- **#5432.** Calls on the replayed day: 4,049,228 (23 December), 4,707,413 (audit baseline), 4,875,765 (predecessor), 4,602,588 (prototype). Gate the exact count as a ratchet in `tests/replay.py`. The prototype does not get back to December's count; the remaining 553,000 calls are spread over many modules. Whether the day's `cpu_ratio` is under 2.7082 again was not measured.
+- **#5508.** `summer/1z/space/valve` is recorded at 1.54 and cost 4.40 in round 1's measurement. Re-record it with the reason, and print every row that has drifted by more than the per-merge factor.
+- **#5432.** Calls on the replayed day: 4,876,150 before, 4,807,785 after; 4,049,228 on 23 December. This design does not bring December's count back. Gate the exact count in `tests/replay.py` so that it may only fall. What is left is spread over other modules.
 
 ## Alternatives refused
 
-- **One matrix per sub-step** (nodes, tanks and draws in one product), the literal "one array operation": prototyped (`mat.py`). 2.9 times per gradient for 35 l, little more than the exact walk. It adds in another order, so the descent ends elsewhere: `valve_storage` 40.35 to 40.36 in cost, with other schedules.
-- **A step without subdivision, or coarser ones:** moves the plans of every small tank; refused by the ADR. Not prototyped.
-- **The starts' gradients in one batch** (a higher `MAX_BATCH_ROWS`): no time won in three houses.
-- **Longer spans** (`_SPAN_STEPS`): 16 to 96 win up to 28 % at 750 l, nothing at 35 l, and cost two-tank houses up to 2.3 times. Stays 8.
-- **Moving the stamp into the class's own `__setattr__`:** the counter would fall and the mechanism would stay.
+- **A free walk of its own with buffers reused** (round 1). Faster per batch for one tank (91 against 141 ms, four starts) and up to 1.4 times slower than before at a ceiling. It spells the draw, the wood side and the balance again.
+- **The bounds left out for two tanks too.** No faster, and it needs the last-bit repair of point 4.
+- **A hand-written COP in the walk.** 5 to 12 % faster, and a second spelling.
+- **The first start alone, the rest after it**, as `run_in_order` does today. Up to 18 % slower in four of five houses, with the same extra work. So all start together, short horizons too.
+- **582 rows a batch.** No clear gain over 388 in five of six houses, and up to 4 MB more.
+- **One matrix per sub-step, fewer sub-steps, longer spans.** As in round 1: they move plans or win nothing.
 
-## Sites and null control
+## Evidence, by file
 
-`git grep -nE 'simulate_nzone|_valved_flows|_run_span|nzone_valve_delivery|_nzone_pump_heat' -- custom_components` names the callers: the batch (through the free walk), the single step (unchanged, whole law), and the thermostat reference and learners (through the single step).
+Failing first: the listed figures in `tests/stress.py`; the call count in `tests/replay.py`; reflective writes at most 13 in `tools/audit/archscore/counters.py`. Guards, green from the start:
 
-`prototype/eq2.py` compares 23 houses, each with 5 plans of 97 rows, full and end-only tracks, each plan alone, and 24 single steps: **23 of 23 equal to the bit.** They cover one and two zones; 35 to 750 l; a slab around the valve; two tanks, separate and joined, hot, cool and fired; outlet ceiling with charging offset; part-load derate; curve shift; low tank ceiling; no lift on the tank; COP at its floor; hot-water heat into the buffer; a tank opened below the rooms and above its ceiling. Not in it: three or more zone groups, a bent emitter, a COP map, a learned defrost derate, a second source. The fixer adds those rows from R13-STRESS-GUARD's matrix.
+1. `tests/features_surface.py`: the walk equals `_valved_flows` asked in every sub-step, to the bit, over the 30 kinds of `prototype/kinds.py`. Its null arm shows that each bound did bind in some row.
+2. `tests/features_plan.py`: with a budget, a solve equals the same solve run one start at a time.
+3. `tests/features_model.py` has the unread tank: the COP of a tank that reads no number is the reference's. The prototype broke it once, and `fmax` holds it.
 
-`tests/golden.py`, strict: the prototype's output equals the predecessor's in all 57 scenarios (in both trees 56 differ from the recorded fixtures on this box, which is not the recording environment). So **no golden is claimed**. Houses without a valve: equal there; the batch code they use changes only in point 9.
+Pins that change by name: in `tests/guard_pins.py` the four "lockstep:" pins on `MAX_BATCH_ROWS`, on 97 and 98 rows, on `run_in_order` and on `run_sequentially`; "STEP-SPEED only what can be edited in place is watched"; the pins that read `_stores_backing`'s share as an array, which is `None` for the whole draw. In `tests/features_model.py` the calls of `carnot_ratio`. In `tests/features_plan.py` "the continuation moves every two-floor start", which compares the batch it is handed.
 
-`tests/features_surface.py` passes, `tests/physics_metamorphic.py` passes. `tests/features_model.py` fails 9: 7 on the hybrid source that fail at 4e0551214 too, and 2 that are ours, the census of who reads the tank's loss and room. The walk must take both constants from `zone_circuits`, so that the census stands unedited. `tests/features.py` passes its 6,453 checks. All of these ran on the final prototype.
+Mutation targets: each bound dropped from `_bound_at`; the kept steps one too many; `_Reach` never asking again; the budget's order; the re-run of an overtaken start; the last-bit branch in `_stores_backing`.
 
-## Failing tests first
-
-1. Replayed day: call count at most the new figure (`tests/replay.py`). Red today.
-2. Solve of the 35 l house under the limit, and the listed figures of the two-tank kinds (`tests/stress.py`). Red today.
-3. Reflective writes at most 13 (`tools/audit/archscore/counters.py`). Red at 15; the prototype reads 14 and the pump-heat object makes it 12.
-4. Free walk equals the whole law to the bit over the 23 houses and the missing five (`tests/features_surface.py`, beside the span-scatter check). Green from the start: it is the guard. Its null arm must show that each bound did bind in some row, or it proves nothing.
-5. A parameter edited in place, and one assigned, is seen by the next step. Green today, must stay so without the stamp.
-
-Mutation targets: each term of the bounds' check dropped in turn; the re-walk starting one step late; the walk not returning to the whole law after a bound; the share's check; the floors left out without asking; one field left out of the comparison. Harnesses at both ends: `solve_cpu.py`, `valve_drift.py`, `cycle_calls.py` (on the finder refs, under `seats/`).
+**Run on the prototype.** `tests/env_drift.py --all` against "before": no drift in 57 scenarios, so no golden is claimed. `tests/features_model.py` (its five calls of `carnot_ratio` rewritten), `tests/features_surface.py` and `tests/physics_metamorphic.py` pass. `tests/features_plan.py` and `tests/guard_pins.py` fail only on the pins named above, two of which I stood in for to read the rest. Not run: `tests/features.py`, `tests/stress.py`, the replayed day's CPU ratio, a real Pi.
 
 ## Budgets
 
-Architecture score, predecessor to prototype: dS 0, no rise. `tests/structure.py` refuses the prototype: functions over complexity 15 up 4, over 25 up 1, excess module lines up 46. The new module pays the lines; the free step is split into draw, wood side and balance, which costs about 0.1 µs a call. No raise is asked for. The new file is classified in `tests/closures.json`. Peak memory of a solve rises by 0 to 4 MB, to at most 8 (B5 allows 32).
+`tests/structure.py` refuses the prototype: functions over complexity 15 up 2, over 25 up 1, module excess up 7, one member name and one import. The fixer splits `_run_span` in three (the standing tank, the valved walk, the books), which should pay the first two. No raise is asked for. Architecture score, before to after: dS 0, no metric rises, so no copy is added and no function gets an eleventh parameter. Reflective writes read 14 against 15; the pump heat as an object takes away the two that hang on functions.
 
-## Order
+## Order and neighbours
 
-1. Compare fields, drop the stamp, one standing tank, call ratchet (#5432).
-2. The pump's heat as an object.
+1. Starts side by side, the budget's order, the pins. Alone this gives most of the gain for two tanks (review: 252 to 107 at 100 l).
+2. The laws folded per step, the pump heat as an object, the stamp gone (#5432).
 3. The walk and its equality test (#5434).
-4. `wood_share`'s skips and the two-tank part.
-5. The limit, its list, the re-recorded row and the drift print (#5508), on top of R13-STRESS-GUARD.
+4. The limit, its list, the re-recorded row (#5508), on R13-STRESS-GUARD.
 
-**Needed from the predecessor:** `step_nodes`, `_valved_flows`, `_Flows`, `_Step` and `StepOperators.laws` as they are at fb00892a5. If `_valved_flows` changes its arithmetic, test 4 says so. **Position:** in `optimizer.py` and `zone_physics.py` after R13-ONE-ENGINE-END, as `HOT-FILES.md` has it. In `optimizer.py` only the comment changes. **Five small repairs:** tibber-home and freq-split are not in these files. loop-reading changes the slab reading in `thermal_model.py`, away from these lines. block-floor and store-save were not on origin yet; the fixer reads them first.
+**Files:** `lockstep.py`, `optimizer.py`, `zone_physics.py`, `thermal_model.py`, `valve_store.py`, `cop_law.py`, `zone_groups.py`. The lead has allowed `thermal_model.py` and `valve_store.py`, after R13-SEAM-STEP-KERNEL. `cop_law.py` and `zone_groups.py` are new to the roster's list: the second changes one line (`sum_circuits` adds two circuits directly). **Needed from the kernel:** `_valved_flows`, `step_nodes`, `_Step`, `_Flows` and `StepOperators.laws` as at 7cff53f5ae.
 
-**To R13-QUICK-SOLVE:** scaled by the factors above, the plan's estimates become about 6 s (one zone and a tank), 16 s (two zones and a tank) and 20 to 41 s (wood tank). These are not measured quick solves.
+**To R13-QUICK-SOLVE:** a quick solve has one start, so only the walk helps it: about 1.4 to 1.5 times per batch in most kinds. From the plan's estimates that is about 8 s with one zone and a tank, 28 s with two, 23 to 31 s with a wood tank. Not measured.
 
 **A home sees** the same plan, sooner. No setting, entity or stored value changes.
