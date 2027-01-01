@@ -10,3 +10,4 @@
 1798763221 HB load 1.14; suite running 17m lines=7588 last=  ok   with no vector a space solve gets the two objectives it handed in, the sa; suite_pert ended rc=0 lines=1985 last=RESULT swapins=0
 1798763550 HB alive
 1798763550 HB load 0.75; suite ended rc=0 lines=8009 last=RESULT swapins=0; suite_pert ended rc=0 lines=1985 last=RESULT swapins=0
+1798763579 DONE returned
