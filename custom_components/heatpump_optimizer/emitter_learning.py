@@ -37,6 +37,7 @@ from .emitters import (
     zone_conductances, zone_entries, zone_ids,
 )
 from .external_heat import wood_surplus_k
+from .heat_energy import Attribution, store_heat_kw
 from .valve_store import buffer_loss_kw
 
 if TYPE_CHECKING:
@@ -136,7 +137,7 @@ class CycleMeter(NamedTuple):
     heat_kw: float | None
     has_meter: bool
     pump_on: bool
-    served: Any
+    served: Attribution
 
 
 class CycleFlags(NamedTuple):
@@ -432,7 +433,6 @@ def build_cycle_sample(
     """Assemble one coordinator cycle's :class:`Sample` outside ``ThermalLearning``."""
     tank_c = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value
     outlet, has_outlet = _read_outlet(reader)
-    heat_kw = 0.0 if (meter.heat_kw is not None and meter.served.space <= 0.0 < meter.served.dhw) else meter.heat_kw
     wood = (wood_surplus_k(reader.read(CONF_WOOD_TANK_TOP_ENTITY).ok_value, reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY).ok_value, tank_c) or 0.0) > 0.0
     stop_reason, refused = _cycle_stop_and_refused(
         params, has_outlet, meter.served, flags.immersion, flags.defrost, wood, flags.fire, flags.cooling, flags.store_frozen,
@@ -440,7 +440,7 @@ def build_cycle_sample(
     rooms_c, calls, water_moves = _read_zone_vectors(params, state, reader, cfg, watch)
     return make_sample(
         params, meter.hour, tank_c=tank_c, outlet_c=outlet.ok_value, rooms_c=rooms_c, outdoor_c=state.outdoor_temperature,
-        pump_heat_kw=heat_kw, pump_on=meter.pump_on, has_heat_meter=meter.has_meter, has_outlet=has_outlet,
+        pump_heat_kw=store_heat_kw(meter.heat_kw, meter.served), pump_on=meter.pump_on, has_heat_meter=meter.has_meter, has_outlet=has_outlet,
         water_moves=water_moves, thermostat_open=calls, separable=separable,
         refused=refused, room_frozen=flags.room_frozen,
         reading_valid=tank_c is not None and outlet.ok_value is not None,
@@ -527,8 +527,8 @@ def _step_units(specs: tuple[ZoneSpec, ...], s: Sample, nodes: list[float], open
 
 
 def _skip_unmetered_store(lr: EmitterLearner, s: Sample) -> bool:
-    """Drop the open store window when pump heat is unmetered or pump-off is unconfirmed."""
-    if s.has_heat_meter or (not s.pump_on and s.pump_heat_kw is not None):
+    """Drop the open store window when pump heat is unmetered, its duty unknown, or pump-off unconfirmed."""
+    if s.pump_heat_kw is not None and (s.has_heat_meter or not s.pump_on):
         return False
     lr._store_win = None
     if not s.pump_on:
@@ -645,20 +645,32 @@ def _parse_header(raw: dict[str, Any]) -> tuple[int, bool, bool]:
     return count, disagree, seeded
 
 
-def _load_learner(lr: EmitterLearner, raw: Any, p: ThermalParameters, raw_evidence: Any = None, *, metered: bool = False) -> None:
+def _trusted_record(raw: dict[str, Any], ids: tuple[str, ...], metered: bool, duty_unseen: bool) -> bool:
+    """Whether the record is this house's zones, and none of its windows was closed on a reading nobody could tell.
+
+    Two kinds were: a pump-off window of an unmetered pump before ``pump_off_confirmed``, and, where a heat meter
+    runs with no entity naming the pump's duty, planned hot water read as no heat before ``seed_position`` (#5067)."""
+    zones, confirmed = raw.get("zones"), raw.get("pump_off_confirmed", False)
+    if not (isinstance(zones, dict) and set(zones) == set(ids) and isinstance(confirmed, bool)):
+        return False
+    return (confirmed or metered) and ("seed_position" in raw or not duty_unseen)
+
+
+def _load_learner(
+    lr: EmitterLearner, raw: Any, p: ThermalParameters, raw_evidence: Any = None, *, metered: bool = False, duty_unseen: bool = False,
+) -> None:
     specs = zone_specs(p)
     if not isinstance(raw, dict) or not raw.get("zones"):
         lr._sync_specs(specs)
         lr.seed_from_evidence(raw_evidence, p)
         return
-    ids, zones = tuple(s.zone_id for s in specs), raw.get("zones")
-    confirmed = raw.get("pump_off_confirmed", False)
-    if not (isinstance(zones, dict) and set(zones) == set(ids) and isinstance(confirmed, bool) and (confirmed or metered)):
+    ids = tuple(s.zone_id for s in specs)
+    if not _trusted_record(raw, ids, metered, duty_unseen):
         lr._sync_specs(specs)
         return
     try:
         a_mat, b_vec, prior = _parse_matrices(raw, len(ids))
-        fps, z_counts = _parse_zone_payload(zones, ids)
+        fps, z_counts = _parse_zone_payload(raw["zones"], ids)
         cnt, sd_flag, seed_flag = _parse_header(raw)
         esum, ewt, emax = _finite_real(raw.get("excess_sum", 0.0)), _finite_real(raw.get("excess_weight", 0.0)), _finite_real(raw.get("excess_max", 0.0))
         on_r = [_finite_real(x) for x in raw.get("on_residuals", ())][-50:]
@@ -1035,8 +1047,8 @@ class EmitterLearner:
     def as_dict(self) -> dict[str, Any]:
         return _learner_as_dict(self)
 
-    def load(self, raw: Any, p: ThermalParameters, raw_evidence: Any = None, *, metered: bool = False) -> None:
-        _load_learner(self, raw, p, raw_evidence, metered=metered)
+    def load(self, raw: Any, p: ThermalParameters, raw_evidence: Any = None, *, metered: bool = False, duty_unseen: bool = False) -> None:
+        _load_learner(self, raw, p, raw_evidence, metered=metered, duty_unseen=duty_unseen)
 
     def diagnostics_view(self, p: ThermalParameters) -> dict[str, Any]:
         return _diagnostics_view(self, p)

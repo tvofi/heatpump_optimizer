@@ -37,6 +37,7 @@ from heatpump_optimizer.dhw_learning import DhwProfileLearner
 from heatpump_optimizer.optimizer import _Horizon
 from heatpump_optimizer.thermal_model import ThermalState
 from heatpump_optimizer.disinfection import DisinfectionSwitch
+from heatpump_optimizer.heat_energy import Attribution
 from heatpump_optimizer.legionella import LegionellaGuard
 from heatpump_optimizer.dhw_planner import DhwPlanner
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
@@ -9860,7 +9861,7 @@ def _r12_4952_small_a_pins() -> dict[str, bool]:
         ),
         flow_bias=SimpleNamespace(heat_output_kw=None, last_supply_c=35.0,
                                   fold_charge=lambda *a, **k: None, fold_coupling=lambda *a, **k: None),
-        _meter=SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0)),
+        _meter=SimpleNamespace(attribution=lambda _s: Attribution(1.0, 0.0, False)),
         _store_admitted=lambda *a, **k: False,
         space_evidence=lambda *a, **k: None,
     )
@@ -10475,13 +10476,13 @@ def _r12_batch_e_el_core_pins() -> dict[str, bool]:
     _, ref_00 = el._cycle_stop_and_refused(p_2z, True, SimpleNamespace(space=0.0, dhw=0.0), False, False, False)
     _, ref_sp_dhw = el._cycle_stop_and_refused(p_2z, True, SimpleNamespace(space=0.1, dhw=0.1), False, False, False)
     _, ref_combi_dhw = el._cycle_stop_and_refused(replace(p_2z, one_store=True), True, SimpleNamespace(space=0.0, dhw=0.1), False, False, False)
-    # build_cycle_sample: space<=0<dhw zeroes heat_kw; space>0 keeps it; wood surplus boundary; reading_valid AND
-    s_zero = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_ok, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=0.0, dhw=1.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
-    s_keep = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_ok, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=0.1, dhw=1.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
-    s_notank = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_none, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=1.0, dhw=0.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    # build_cycle_sample: hot water seen alone zeroes heat_kw; a mixed split cannot be told; wood surplus boundary; reading_valid AND
+    s_zero = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_ok, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=Attribution(0.0, 1.0, True)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    s_keep = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_ok, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=Attribution(0.1, 1.0, False)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    s_notank = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_none, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=Attribution(1.0, 0.0, False)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
     r_wood = _mk_reader({CONF_BUFFER_TANK_TEMP_ENTITY: 40.0, CONF_VALVE_OUTLET_TEMP_ENTITY: 35.0, CONF_INDOOR_TEMP_ENTITY: 21.0,
                          CONF_WOOD_TANK_TOP_ENTITY: 40.0, CONF_WOOD_TANK_BOTTOM_ENTITY: 40.0})
-    s_wood0 = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_wood, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=1.0, dhw=0.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    s_wood0 = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_wood, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=Attribution(1.0, 0.0, False)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
 
     # _fade, _sync_specs, _open_parts, _carry_slabs, _step_units, _void_learner
     lr = el.EmitterLearner()
@@ -10543,7 +10544,7 @@ def _r12_batch_e_el_core_pins() -> dict[str, bool]:
             and out_fb.ok_value == 35.0 and has_fb and not has_no
             and len(rv_nz[0]) == 2 and rv_2z[0] == (21.0, 19.0)
             and not ref_00 and ref_sp_dhw and ref_combi_dhw
-            and s_zero.pump_heat_kw == 0.0 and s_keep.pump_heat_kw == 5.0
+            and s_zero.pump_heat_kw == 0.0 and s_keep.pump_heat_kw is None
             and not s_notank.reading_valid and not s_wood0.unmetered_heat
         ),
         "el core: _fade, _sync_specs, _open_parts, _carry_slabs, _step_units, _void_learner": (
@@ -11376,7 +11377,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
         CONF_BUFFER_TANK_TEMP_ENTITY: 40.0, CONF_HOUSE_SUPPLY_TEMP_ENTITY: 35.0,
         CONF_INDOOR_TEMP_ENTITY: 21.0, CONF_WOOD_TANK_TOP_ENTITY: 40.0, CONF_WOOD_TANK_BOTTOM_ENTITY: 40.0,
     })
-    s_00 = el.build_cycle_sample(p_2z, st_2t, EntryConfig.from_mapping({}), rd_w0, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=0.0, dhw=0.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    s_00 = el.build_cycle_sample(p_2z, st_2t, EntryConfig.from_mapping({}), rd_w0, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=Attribution(0.0, 0.0, False)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
 
     lr_f = el.EmitterLearner()
     lr_f.ensure_specs(p_2z)
@@ -11544,7 +11545,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
         "el core: L318/357/370/372/391/405/457/458/459": (
             nv_short_t[0] == (20.5, None) and nv_short_r[0] == (20.5, None)
             and not r_c00 and not r_01 and not r_10
-            and s_00.pump_heat_kw == 5.0 and not s_00.refused
+            and s_00.pump_heat_kw is None and not s_00.refused
             and lr_sy._prior_scales[0] == el.SCALE_MAX and lr_sy._prior_scales[1] == el.SCALE_MIN
             and math.isfinite(n_cs0[1]) and abs(n_cs_tot[1] - exp_q0) < 1e-9 and abs(n_cs_warm[1] - exp_q0) < 1e-9
         ),
@@ -12318,7 +12319,7 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     rd_wood_off = _Rd(vals={_c.CONF_BUFFER_TANK_TEMP_ENTITY: 35.0, _c.CONF_WOOD_TANK_TOP_ENTITY: 30.0, _c.CONF_WOOD_TANK_BOTTOM_ENTITY: 28.0})
     st_el = ThermalState(room_temperature=20.0, outdoor_temperature=0.0, buffer_tank_temperature=35.0)
     cfg_el = _ec.EntryConfig.from_mapping({})
-    srv0 = SimpleNamespace(space=1.0, dhw=0.0)
+    srv0 = Attribution(1.0, 0.0, False)
     s_won = _el.build_cycle_sample(p_el, st_el, cfg_el, rd_wood_on, _el.CycleMeter(hour=1.0, heat_kw=2.0, has_meter=True, pump_on=True, served=srv0), watch=None, separable=(True,), flags=_el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
     s_woff = _el.build_cycle_sample(p_el, st_el, cfg_el, rd_wood_off, _el.CycleMeter(hour=1.0, heat_kw=2.0, has_meter=True, pump_on=True, served=srv0), watch=None, separable=(True,), flags=_el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
     checks["emitter_learning.build_cycle_sample wood_surplus_k threshold"] = (
@@ -18656,7 +18657,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
         tlo.store = SimpleNamespace(async_wait_for_read=_noop_wait)
         tlo._ports = ports
         tlo._pump_running = None
-        tlo._meter = SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0))
+        tlo._meter = SimpleNamespace(attribution=lambda _s: Attribution(1.0, 0.0, False))
         tlo.flow_bias = SimpleNamespace(heat_output_kw=None)
         tlo.space_evidence = lambda *_a, **_kw: None
         tlo.emitter_learner = SimpleNamespace(

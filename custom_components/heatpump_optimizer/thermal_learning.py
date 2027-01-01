@@ -33,7 +33,7 @@ from .accuracy import (
 from .const import (
     CONF_BUFFER_COOLING_RATE, CONF_BUFFER_TANK_VOLUME,
     CAPACITY_FORGET, CONF_BUFFER_TANK_TEMP_ENTITY, CONF_COP_ENTITY, CONF_COP_SCALE, CONF_DHW_TEMP_ENTITY,
-    CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_POWER_ENTITY, CONF_SOLAR_RADIATION_ENTITY,
+    CONF_HEAT_PUMP_DUTY_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY, CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_POWER_ENTITY, CONF_SOLAR_RADIATION_ENTITY,
     CONF_THERMAL_POWER_ENTITY, COP_BASELINE_ALPHA, COP_BASELINE_MIN_SAMPLES, COP_HEALTH_DRIFT,
     COP_HEALTH_THRESHOLD, COP_SCALE_MAX, COP_SCALE_MIN, DEFAULT_HOUSE_HEAT_LOSS_SCALE, DOMAIN,
     HEAT_LOSS_LEARNERS, HOUSE_HEAT_LOSS_SCALE_MAX, HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_LOSS_MAX_SAMPLE_HOURS,
@@ -386,6 +386,13 @@ def _emitter_pump_state(
     if pump_running is False:
         return False, 0.0
     return bool(pump_running), None
+
+
+def _emitter_record_trust(config: Any) -> dict[str, bool]:
+    """What an emitter record kept in this house may rest on: a metered pump, and a heat meter with no entity naming its duty."""
+    install = probe_install(config)
+    return {"metered": install.measured_power or install.measured_heat,
+            "duty_unseen": install.measured_heat and not (config.get(CONF_HEAT_PUMP_MODE_ENTITY) or config.get(CONF_HEAT_PUMP_DUTY_ENTITY))}
 
 
 class ThermalLearning:
@@ -798,7 +805,7 @@ class ThermalLearning:
         if isinstance(raw_flow, dict):
             self.flow_bias = FlowCurveBias.from_dict(raw_flow)
         params = self._ports.params()
-        self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), metered=(install := probe_install(self._ports.config())).measured_power or install.measured_heat)
+        self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), **_emitter_record_trust(self._ports.config()))
         strengths, evidence = self.emitter_learner.in_use(params)
         self._ports.publish(emitter_output=strengths, emitter_evidence=evidence)
 
