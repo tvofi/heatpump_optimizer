@@ -1,1 +1,114 @@
 RESULT policy_lint_rc=0 count
+RESULT mutants_rc=0 count
+  PIN      corpus checkIndex           FIXTURE VACUOUS: check 'index' produced 0 error(s) on the rot fixtures, 2 required
+  PIN      corpus checkDuplicates      FIXTURE VACUOUS: check 'duplicates' produced 0 error(s) on the rot fixtures, 1 required
+  PIN      corpus checkBudgets         FIXTURE VACUOUS: the 'file' budget comparison produced nothing against a zero budget, so deleting it would change no output. Every cap is false on a healthy cor
+  PIN      corpus coverageOverTree     FIXTURE VACUOUS: checkCoverage did not report .cursor/rules/Probe_9.mdc; a rule file with a digit in its name would leave the corpus unread, in silence
+  PIN      corpus namedDocsOverTree    FIXTURE VACUOUS: checkNamedDocs reported nothing against an empty budget, where every document the corpus names is uncapped by definition. Prose moved into a na
+  PIN      corpus citationPresenceOverTree FIXTURE VACUOUS: checkCitationPresence reported 0 of 2 earned exclusions with every citation of them elided from the corpus. That is arm B of #1058's citation t
+  PIN      corpus orphanCapsOverTree   FIXTURE VACUOUS: checkOrphanCaps did not report docs/a-file-no-glob-matches.md exactly once (got []); a cap that measures nothing would read exactly like one th
+  PIN      corpus requiredContextsOverTree FIXTURE VACUOUS: the required-contexts literal scan produced 0 finding(s) on the rot fixture, 3 required (one per literal shape). A deleted regex in REQUIRED_CO
+  PIN      corpus checkProvenance      FIXTURE VACUOUS: checkProvenance did not refuse 97ebd65, a parentless commit that cannot be an ancestor of anything. A ledger stamped from HEAD names a SHA the 
+  PIN      corpus rowFreezeOverPlan    FIXTURE VACUOUS: recordRegion ["the wired freeze check does not read its source, or reads it against no freeze"]. The record's region is what makes a mention a 
+  PIN      corpus ruleBindingOverTree  FIXTURE VACUOUS: the rule-binding 'unscoped' arm produced [] against a model built to trip it. A refusal with no witness is deletable in silence.
+  PIN      corpus ledgerGrowthOverTree FIXTURE VACUOUS: ledger-growth on the growth case gave 0 finding(s), want 1
+  PIN      record checkRecord          FIXTURE VACUOUS: recordRegion ["a mention OUTSIDE the section counted as a disposition","the region did not CLOSE at the next section heading","a mention inside
+  PIN      record checkTableSplit      FIXTURE VACUOUS: check 'table' produced 0 error(s) on the rot fixtures, 1 required
+  PIN      record checkRender          FIXTURE VACUOUS: check 'render' produced 0 error(s) on the rot fixtures, 4 required
+  PIN      record enumSkipLine         FIXTURE VACUOUS: the merge-enumeration fetch-failure marker lost its skip/UNCHECKED shape; a dead fetch would then keep rc=0 with `0 merged pull request(s)` rea
+  PIN      record badRefLine           FIXTURE VACUOUS: the since-ref marker lost its refuse/DERIVED shape; an unresolvable --since would then print `0 merged pull request(s)` at rc=0, which is what 
+  PIN      record checkCounts          FIXTURE VACUOUS: check 'counts' produced 0 error(s) on the rot fixtures, 13 required
+  PIN      record CAP_RES              FIXTURE VACUOUS: check 'counts' produced 2 error(s) on the rot fixtures, 13 required
+  PIN      record checkPrBody          FIXTURE VACUOUS: the author check did not fire on a tvofi-authored body
+  PIN      record figureBlockProblems  FIXTURE VACUOUS: the figure-block arm on a rendered block drew 0 error(s) (); it must draw exactly one, naming `(`scope-line`)`
+  PIN      record frictionEntries      FIXTURE VACUOUS: check 'pr-body' produced no error saying "does not parse"; that sub-claim refuses nothing the fixtures can produce
+  PIN      record frictionKey          FIXTURE VACUOUS: the pr-body null control tools/policy/fixtures/policy-rot/prepr/good.md produced 2 error(s); it must produce none
+  PIN      record recordClassPaths     FIXTURE VACUOUS: recordClassPaths ["a code file beside a delivery row did not break the record class","an empty diff classified as record-class; one that cannot
+  PIN      record sunsetMarkerLine     FIXTURE VACUOUS: the sunset marker census does not name the corpus's marker population, so `proposed (0) held (0)` prints with nothing to say whether a rule has
+  PIN      record checkCitations       FIXTURE VACUOUS: check 'citations' produced 0 error(s) on the rot fixtures, 5 required
+  PIN      record checkNoGh            FIXTURE VACUOUS: checkNoGh on the mapping file gave 0 finding(s), want the lossy refusal alone
+  PIN      record checkSunset          FIXTURE VACUOUS: check 'sunset' produced 0 error(s) on the rot fixtures, 5 required
+  PIN      record statsFindings        FIXTURE VACUOUS: check 'stats' produced 0 error(s) on the rot fixtures, 19 required
+  PIN      record lintFile             FIXTURE VACUOUS: check 'citations' produced 0 error(s) on the rot fixtures, 5 required
+  PIN      record applyKnownBad        FIXTURE VACUOUS: applyKnownBad on the unrecorded case returned [], want [counts]
+RESULT ci_predict_rc=0 count
+RESULT check_wave_rc=0 count
+  FAIL (probe, expected) threw: deliberate
+RESULT entities_rc=1 count
+  FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_prob
+  FAIL a3:orjson  [1 failed HA json_bytes; first: ['sensor.x:ValueError:orjson rejects non-finite floats']]
+  FAIL a3:finite  [1 non-finite; ['sensor.x.attributes.k=nan']]
+  FAIL a3:device_class_state_class  [1 forbidden pair(s): ['sensor.x:energy+measurement']]
+  FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer:temperature=21.0']]
+  FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['climate.heat_pump_optimizer.current_temperature=21.0']]
+  FAIL a3:no_constructor_defaults  [3 constructor default(s) published as available: ['sensor.heat_pump_optimizer_dhw_temperature:temperature=55.0', "sensor.heat_pump_optimizer_dhw_mixed_water:available volume_storage='270.0'", 'c
+  FAIL a3:no_constructor_defaults  [empty sweep: no published states were judged]
+  FAIL a4:bridged  [last_update_success=False price_feed_stale_raised=True unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=False unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=['button.b', 'sensor.a']]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=none-published-before]
+  FAIL a4:failed  [last_update_success=True]
+  FAIL a4:unavailable  [0 still published: []]
+  FAIL a4:unavailable  [1 still published: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:buttons  [clickable after fail: ['button.heat_pump_optimizer_run_optimization']]
+  FAIL a4:buttons  [no button entity in the enabled roster]
+  FAIL a4:no_stale  [stale: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:no_stale  [no available value before the break]
+  FAIL a4:recovered  [last_update_success=True stuck=['button.heat_pump_optimizer_run_optimization', 'sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:recovered  [last_update_success=False stuck=none-published-before]
+  FAIL a10:no_credential  [token(s) in payload: secret-token]
+  FAIL a10:no_precise_location  [1 coordinate(s) beyond 2 dp; ['config.solar.latitude=59.331234 (6 dp)']]
+  FAIL a5:pages_ok  [raised=['learning:KeyError'] missing=['init', 'menu_overview_setup', 'menu_comfort_hot_water', 'menu_savings_energy', 'menu_heating_building', 'menu_sensors'] extra=[] not-save-or-menu=['learning:raise']]
+  FAIL a5:pages_ok  [raised=[] missing=[] extra=[] not-save-or-menu=['learning:refused']]
+  FAIL a5:byte_unchanged  [stored bytes moved: before=65B after=7B; added=[] changed=[] dropped=['external_heat_entity']]
+  FAIL a5:byte_unchanged  [stored bytes moved: before=39B after=36B; added=['fresh'] changed=["moved: 'before'->'after'"] dropped=['gone']]
+  FAIL a5:service_examples  [1 example(s) rejected: ["set_mode: MultipleInvalid: value must be one of ['auto', 'boost', 'comfort', 'economy', 'off'] for dictionary value @ data['mode']"]]
+  FAIL a5:service_bounds  [1 bound(s) rejected: ["set_thermal_parameters: MultipleInvalid: value must be at least 0.5 for dictionary value @ data['house_thermal_mass']"]]
+  FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['diagnose_interval__dup', 'export_tuning_brief__dup', 'set_thermal_parameters__dup']; missing=[]]
+  FAIL a8:deregister  [0 registered after unload; catalog 18; extra=[]; missing=['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_manual_plan', 'debug_collect', 'diagnose_interval', 'export_tuning_b
+  FAIL a8:deregister  [19 registered after unload; catalog 18; extra=['leftover']; missing=[]]
+  FAIL a8:already_configured  [duplicate setup aborted as None]
+  FAIL a9:reload_loaded  [1 of 2 reload(s) loaded (need 5)]
+  FAIL a9:roster_unchanged  [before=1 after=2 only_before=[] only_after=['sensor.b']]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=4 stop=1; max t/l/s=3/4/3]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+  FAIL hb:changed_save  [max gap 1000.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want True)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want False)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 0 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True); raised KeyError: x]
+  FAIL hb:positive_control  [a 600 ms spin read as 599.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: False; sampler rc=0 names it: False; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 500.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 2 of 2 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 742.1 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 601.3 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  FAIL pub:before_next_solve  [plans held: [{'plan': 1, 'wait': None, 'started': ['solve', 'solve']}, {'plan': 2, 'wait': None, 'started': ['solve']}]]
+  FAIL pub:in_time  [bound 3 s, solver slowed by 6 s; over it: [{'plan': 1, 'wait': None, 'started': ['solve', 'solve']}, {'plan': 2, 'wait': None, 'started': ['solve']}]; all: [None, None, 0.1]]
+  FAIL pub:before_extra_solve  [plans held: [{'plan': 3, 'wait': 6.1, 'started': ['extra']}]]
+  FAIL pub:in_time  [bound 3 s, solver slowed by 6 s; over it: [{'plan': 3, 'wait': 6.1, 'started': ['extra']}]; all: [0.1, 0.1, 6.1]]
+  FAIL pub:quiet  [no request, no extra solve: [{'plan': 1, 'wait': 3.1, 'started': []}]]
+  FAIL pub:in_time  [bound 3 s, solver slowed by 6 s; over it: [{'plan': 1, 'wait': 3.1, 'started': []}, {'plan': 2, 'wait': 3.1, 'started': []}, {'plan': 3, 'wait': 3.1, 'started': []}]; all: [3.1, 3.1, 3.1]]
+  FAIL pub:exercised  [3 main solves finished, 0 requests during one, 1 extra solves; both arms took 25 s]
+  FAIL pub:exercised  [3 main solves finished, 2 requests during one, 0 extra solves; both arms took 25 s]
+  FAIL pub:quiet  [no request, no extra solve: []]
+  FAIL pub:exercised  [0 main solves finished, 0 requests during one, 0 extra solves; both arms took 0 s]
+  FAIL pub:before_next_solve  [plans held: []]
+  FAIL pub:before_extra_solve  [plans held: []]
+  FAIL pub:in_time  [bound 3 s, solver slowed by 6 s; over it: []; all: []]
+  FAIL a6:list  [raised=True applied=False]
+  FAIL a6:list  [raised=False applied=True]
+  FAIL a6:loaded  [entry down after corrupt stores]
+  FAIL a11:invalid  [service no-op]
+  FAIL a12:migrates  [after=1 expected=7]
+  FAIL a13:currency  [coordinator='SEK' instance='EUR']
+  FAIL the window reader asks the reviews endpoint and joins what it answers into its map (#1471)  [ledger has a reviews request=False; fetchWindow returned {'error': 'no github remote on origin', 'reviews': [], 'comments': 0} -- 
+  FAIL and it asks whether or not the window posted a review, with the body and comment reads as the ledger's null control (#1471)  [empty window: {'error': 'no github remote on origin', 'reviews': [], 'comments': 0}; ledger body=
+RESULT prepr_rc=0 count
+RESULT thread_factor=1.0
+RESULT load1=7.74
+RESULT swapins=0

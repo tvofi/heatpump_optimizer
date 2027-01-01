@@ -61,6 +61,18 @@ held   policy-paths-file tools/policy/policy_lint.mjs:8282 clean=0 refused_rc=1 
 held   policy-existing-file tools/policy/policy_lint.mjs:8297 clean=0 refused_rc=1 neutered_rc=1 control=['-']
      base:   ERROR   [pr-body] --existing-file nosuch: unreadable. A list that cannot be read is not a diff that added everything.
      mut:    ERROR   [pr-body] --existing-file nosuch: unreadable. A list that cannot be read is not a diff that added everything.
+held   replan-after-typo tools/plan/replan.py:411 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base: replan.PlanError: A: after-edge names no group: TYPO
+     mut:  replan.PlanError: A: after-edge names no group: TYPO
+held   replan-capacity-kind tools/plan/replan.py:2197 clean=- refused_rc=1 neutered_rc=1 control=['-']
+     base: replan.PlanError: capacity window 0: kind 'puase' is not run or pause
+     mut:  replan.PlanError: capacity window 0: kind 'puase' is not run or pause
+held   replan-capacity-order tools/plan/replan.py:2205 clean=- refused_rc=1 neutered_rc=1 control=['-']
+     base: replan.PlanError: capacity window 0: a pause needs from < to
+     mut:  replan.PlanError: capacity window 0: a pause needs from < to
+held   replan-capacity-overlap tools/plan/replan.py:2210 clean=- refused_rc=1 neutered_rc=1 control=['-']
+     base: replan.PlanError: capacity: two pause windows overlap
+     mut:  replan.PlanError: capacity: two pause windows overlap
 held   fragments-issue_read tools/policy/fragments_sync.mjs:215 clean=- refused_rc=1 neutered_rc=1 control=['-']
      base: FRAGMENTS: write-grant split failed. issue_read and merge_pull_request must not share a grant.
      mut:  FRAGMENTS: write-grant split failed. issue_read and merge_pull_request must not share a grant.
@@ -76,10 +88,10 @@ held   field_coverage-noreason tools/policy/field_coverage.mjs:421 clean=- refus
 held   field_coverage-stamp tools/policy/field_coverage.mjs:406 clean=- refused_rc=1 neutered_rc=1 control=['-']
      base: FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
      mut:  FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
-RESULT driven=26 count
-RESULT baseline_refusals=26 count
+RESULT driven=30 count
+RESULT baseline_refusals=30 count
 RESULT silent_entry_exits=0 count
 RESULT silent_rule_refusals=0 count
 RESULT thread_factor=1.0
-RESULT load1=10.33
+RESULT load1=5.89
 RESULT swapins=0

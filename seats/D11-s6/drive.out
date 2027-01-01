@@ -61,6 +61,18 @@ SILENT policy-paths-file tools/policy/policy_lint.mjs:8282 clean=0 refused_rc=1 
 SILENT policy-existing-file tools/policy/policy_lint.mjs:8297 clean=0 refused_rc=1 neutered_rc=0 control=[0]
      base:   ERROR   [pr-body] --existing-file nosuch: unreadable. A list that cannot be read is not a diff that added everything.
      mut:    ERROR   [pr-body] --existing-file nosuch: unreadable. A list that cannot be read is not a diff that added everything.
+SILENT replan-after-typo tools/plan/replan.py:411 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base: replan.PlanError: A: after-edge names no group: TYPO
+     mut:  
+SILENT replan-capacity-kind tools/plan/replan.py:2197 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: replan.PlanError: capacity window 0: kind 'puase' is not run or pause
+     mut:  
+SILENT replan-capacity-order tools/plan/replan.py:2205 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: replan.PlanError: capacity window 0: a pause needs from < to
+     mut:  
+SILENT replan-capacity-overlap tools/plan/replan.py:2210 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: replan.PlanError: capacity: two pause windows overlap
+     mut:  
 SILENT fragments-issue_read tools/policy/fragments_sync.mjs:215 clean=- refused_rc=1 neutered_rc=0 control=[0]
      base: FRAGMENTS: write-grant split failed. issue_read and merge_pull_request must not share a grant.
      mut:  FRAGMENTS ok: 13 canonical fragment(s) [GH_READ, GH_WRITE, GH_MERGE, GATE, DOC, WT, WT_REVIEW, RANK, tierOk, MERGE, mergePrompt, waitMainPrompt, stamp
@@ -76,10 +88,10 @@ SILENT field_coverage-noreason tools/policy/field_coverage.mjs:421 clean=- refus
 held   field_coverage-stamp tools/policy/field_coverage.mjs:406 clean=- refused_rc=1 neutered_rc=1 control=[0]
      base: FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
      mut:  FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
-RESULT driven=26 count
-RESULT baseline_refusals=26 count
+RESULT driven=30 count
+RESULT baseline_refusals=30 count
 RESULT silent_entry_exits=11 count
-RESULT silent_rule_refusals=12 count
+RESULT silent_rule_refusals=16 count
 RESULT thread_factor=1.0
-RESULT load1=9.40
+RESULT load1=5.41
 RESULT swapins=0

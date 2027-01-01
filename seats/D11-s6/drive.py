@@ -31,6 +31,9 @@ def hook_event(t):
     (t/settings).write_text(json.dumps(d, indent=2)); return [settings]
 PROBE = P + "fixtures/roster-probe/wave-probe-groups.json"
 JUDGE, GOOD = "dev/governance/roles/judge.md", P + "fixtures/policy-rot/prepr/good.md"
+RP = lambda call: S.Y("-c", "import sys; sys.path[:0] = ['tools/plan', 'tools/audit/seat', 'tools/policy']; import replan as m; " + call)
+T = lambda h: f"2026-01-01T0{h}:00:00Z"
+CAP = lambda w: new("cap.json", json.dumps({"windows": w}))
 # name, class, tool, site line, violate(tree)->files, command, clean command or None
 C = [
  ("agreement-exit","entry",P+"agreement.mjs",1438, app("tools/policy/counts.mjs","\nconst zz_dup = /^Fix review: (merge|blocked) ([0-9a-f]{40})/\n"), S.N(P+"agreement.mjs","--only","pairs"), None),
@@ -54,6 +57,10 @@ C = [
  ("policy-commits-file","rule",P+"policy_lint.mjs",8340, new("b.md","x"), S.N(P+"policy_lint.mjs","--pr-body",GOOD,"--head","0"*40,"--commits-file","nosuch"), S.N(P+"policy_lint.mjs","--pr-body",GOOD,"--head","0"*40)),
  ("policy-paths-file","rule",P+"policy_lint.mjs",8282, new("b.md","x"), S.N(P+"policy_lint.mjs","--pr-body",GOOD,"--head","0"*40,"--paths-file","nosuch"), S.N(P+"policy_lint.mjs","--pr-body",GOOD,"--head","0"*40)),
  ("policy-existing-file","rule",P+"policy_lint.mjs",8297, new("b.md","x"), S.N(P+"policy_lint.mjs","--pr-body",GOOD,"--head","0"*40,"--existing-file","nosuch"), S.N(P+"policy_lint.mjs","--pr-body",GOOD,"--head","0"*40)),
+ ("replan-after-typo","rule","tools/plan/replan.py",411, new("b.md","x"), RP("m.dependency_graph({'A': {'group': 'A', 'after': ['TYPO'], 'resume': {'stage': 'not-started'}}})"), RP("m.dependency_graph({'A': {'group': 'A', 'after': [], 'resume': {'stage': 'not-started'}}})")),
+ ("replan-capacity-kind","rule","tools/plan/replan.py",2197, CAP([{"kind":"puase","from":T(1),"to":T(2)}]), RP("m.load_capacity('cap.json')"), None),
+ ("replan-capacity-order","rule","tools/plan/replan.py",2205, CAP([{"kind":"pause","from":T(2),"to":T(1)}]), RP("m.load_capacity('cap.json')"), None),
+ ("replan-capacity-overlap","rule","tools/plan/replan.py",2210, CAP([{"kind":"pause","from":T(1),"to":T(3)},{"kind":"pause","from":T(2),"to":T(4)}]), RP("m.load_capacity('cap.json')"), None),
  ("fragments-issue_read","rule",P+"fragments_sync.mjs",215, "GRANT", S.N(P+"fragments_sync.mjs"), None),
  ("fragments-missing-merge","rule",P+"fragments_sync.mjs",212, "NOMERGE", S.N(P+"fragments_sync.mjs"), None),
  ("agreement-pair","rule",P+"agreement.mjs",812, sub(P+"agreement.mjs","'pair:merge-subject-pr'","'pair:no-such-pair'"), S.N(P+"agreement.mjs","--only","discovery"), S.N(P+"agreement.mjs","--only","discovery")),
