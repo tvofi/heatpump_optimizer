@@ -113,7 +113,7 @@ async def main():
                 dropped.append(1)
                 return
             if CASE.startswith("drift"):
-                back[e] = (now[0] + 1, BEFORE)
+                back[e] = (now[0] + int(os.environ.get("BACK", "1")), BEFORE)
             put(KEPT if CASE == "clamp" and KEPT is not None else v)
         else:
             put(v, e)
@@ -163,7 +163,7 @@ async def main():
                 back.pop(e)
         if shows() is None:
             seen["away"] = True
-        elif "sent" in seen and now[0] - seen["at"] >= 2 and str(shows()) in (str(seen["sent"]), str(float(seen["sent"])) if not isinstance(seen["sent"], str) else ""):
+        elif "sent" in seen and now[0] - seen["at"] >= int(os.environ.get("HOLD", "2")) and str(shows()) in (str(seen["sent"]), str(float(seen["sent"])) if not isinstance(seen["sent"], str) else ""):
             seen["held"] = True
         if m == 1 and CASE.startswith("hand_soon"):
             put(HAND if CASE == "hand_soon" else BEFORE)

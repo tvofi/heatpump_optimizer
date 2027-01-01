@@ -258,3 +258,23 @@ circ hand_before calls 2 after the event 1 [(60, 'on')] ends at on
 circ hand_soon calls 2 after the event 1 [(15, 'on')] ends at on
 circ hand_soon_before calls 2 after the event 1 [(15, 'on')] ends at on
 valve drift_moves calls 3 after the event 2 [(15, 22), (375, 22)] ends at 21.0
+
+GRACE: how long our value must show before a later change is somebody's (HOLD), against a device that falls back after one or two minutes (BACK)
+== rule C, held after 1 min
+thermostat hand_soon calls 1 after the event 0 [] ends at 26.0
+thermostat hand_soon_before calls 1 after the event 0 [] ends at 21.0
+slow device, falls back after 1 min: thermostat drift calls 2 after the event 1 [(15, 22)] ends at 21.0
+slow device, falls back after 2 min: thermostat drift calls 1 after the event 0 [] ends at 21.0
+circ hand_soon calls 1 after the event 0 [] ends at off
+circ hand_soon_before calls 1 after the event 0 [] ends at off
+slow device, falls back after 1 min: circ drift calls 2 after the event 1 [(15, 'on')] ends at off
+slow device, falls back after 2 min: circ drift calls 1 after the event 0 [] ends at off
+== rule C, held after 2 min
+thermostat hand_soon calls 1 after the event 0 [] ends at 26.0
+thermostat hand_soon_before calls 2 after the event 1 [(15, 22)] ends at 22
+slow device, falls back after 1 min: thermostat drift calls 2 after the event 1 [(15, 22)] ends at 21.0
+slow device, falls back after 2 min: thermostat drift calls 2 after the event 1 [(15, 22)] ends at 21.0
+circ hand_soon calls 2 after the event 1 [(15, 'on')] ends at on
+circ hand_soon_before calls 2 after the event 1 [(15, 'on')] ends at on
+slow device, falls back after 1 min: circ drift calls 2 after the event 1 [(15, 'on')] ends at off
+slow device, falls back after 2 min: circ drift calls 2 after the event 1 [(15, 'on')] ends at off
