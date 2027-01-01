@@ -1,0 +1,6 @@
+PROD {'paid': np.float64(97.65094307900188), 'kwh': np.float64(73.90306897411175), 'room': 18.407304487866266, 'under': 0.0, 'over': 0.0, 'starts': 0.0, 'tank_min': 32.627775389281695, 'peak3': 3.550286958645645, 'ends': [[23.42, 36.17, 42.48], [23.43, 30.56, 32.63]], 'price': 1.4595833333333335}
+ARM  {'paid': np.float64(96.28409531958205), 'kwh': np.float64(74.30793276928591), 'room': 18.3428542912479, 'under': 0.0, 'over': 0.0, 'starts': 0.0, 'tank_min': 32.627775389281695, 'peak3': 3.6231178037467484, 'ends': [[23.31, 36.17, 42.48], [23.42, 30.56, 32.63]], 'price': 1.4595833333333335}
+RESULT realised_gain[74,winter_typical,winter_cold,plain]=+1.3668 SEK/day of 97.651 (stores credited +1.3668)
+RESULT d_room[74,winter_typical,winter_cold,plain]=-0.0645 K, under 0.000->0.000 over 0.000->0.000 K*h/day, starts 0.0->0.0, peak3 3.550->3.623 kW
+RESULT thread_factor=1.000
+RESULT load1=3.78
