@@ -30,3 +30,4 @@
 1798788121 HB load 3.65; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool ended rc=0 lines=48 last=v1_01_shard rc=143 1214s; pool2 LOST lines=9 last=day74_winter_narrow-winter_cold-two-zone-dhw-plain rc=0 135s; pool3 running 10m lines=6 last=day71_6h rc=0 35s
 1798788426 HB load 2.41; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool ended rc=0 lines=48 last=v1_01_shard rc=143 1214s; pool2 LOST lines=9 last=day74_winter_narrow-winter_cold-two-zone-dhw-plain rc=0 135s; pool3 running 15m lines=11 last=day73_flat rc=0 171s
 1798788695 DONE returned
+1798788701 DONE finished
