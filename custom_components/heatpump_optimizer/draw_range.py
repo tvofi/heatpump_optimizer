@@ -890,9 +890,14 @@ def ask_evidence(draw: DrawRange | None) -> str:
     """
     if draw is None:
         return ASK_UNOBTAINABLE
-    pairs = np.array(draw._run_asked(), dtype=float).reshape(-1, 2)
+    return asks_state(draw._run_asked(), full=len(draw.samples) >= WINDOW)
+
+
+def asks_state(run_asked: list[tuple[float, float]], *, full: bool) -> str:
+    """:func:`ask_evidence` of these ``(drawn, asked)`` pairs; ``full``: the window they came from is."""
+    pairs = np.array(run_asked, dtype=float).reshape(-1, 2)
     if len(pairs) < MIN_SAMPLES:
-        return ASK_UNOBTAINABLE if len(draw.samples) >= WINDOW else ASK_PENDING
+        return ASK_UNOBTAINABLE if full else ASK_PENDING
     low, high = np.percentile(pairs[:, 1], (LOW_PERCENTILE, HIGH_PERCENTILE))
     if high < FOLLOW_ASK_SPAN * low:
         return ASK_UNOBTAINABLE

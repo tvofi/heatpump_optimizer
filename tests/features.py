@@ -79163,7 +79163,7 @@ R.check(
     "and takes base's rule with nothing held where there is no window; where "
     "the window's evidence is unobtainable the heat-ask probe takes it, and "
     "while that is pending the interval is held, as any other awaiting evidence",
-    _df_judge(_df_pend1) == (_cf_NOEV, 1)
+    _df_judge(_df_pend1, led=lambda cop: cop) == (_cf_NOEV, 1)
     and _df_judge(_cf_window(_cf_lit48)) == (None, 0)
     and _df_judge(_cf_window([(a, 2.2) for a, _ in _cf_lit48])) == ("draw_off_ask", 0)
     and _df_judge(None) == (None, 0) and _df_judge(_cf_window([(2.0, 2.6)] * 48), led=lambda cop: cop) == (_cf_NOEV, 1)
@@ -79202,7 +79202,7 @@ R.check(
 R.check(
     "an interval inside the ask tolerance waits for the evidence too; one the "
     "tracking gate refuses is never held",
-    _df_judge(_df_pend1, drawn=5.5) == (_cf_NOEV, 1) and _df_judge(_df_pend1, ewma=0.5) == (_cf_TRACK, 0),
+    _df_judge(_df_pend1, drawn=5.5, led=lambda cop: cop) == (_cf_NOEV, 1) and _df_judge(_df_pend1, ewma=0.5) == (_cf_TRACK, 0),
     f"{_df_judge(_df_pend1, drawn=5.5)} / {_df_judge(_df_pend1, ewma=0.5)}",
 )
 R.check(
@@ -79229,11 +79229,11 @@ def _df_held(*pairs_at):
     return cop
 
 
-def _df_release(window, now, *pairs_at):
+def _df_release(window, now, *pairs_at, heat=False):
     cop = _df_held(*pairs_at)
     if _cf_drm.follows_ask(window):
         _df_heat_led(cop)
-    out = cop.release(window, _cf_both, now)
+    out = cop.release(window, _cf_both, now, heat)
     return [(r.asked_kw, r.drawn_kw) for r in out], len(cop.held)
 
 
@@ -79258,29 +79258,30 @@ R.check(
 )
 _df_week = _CF_T0 + _cf_td(days=7)
 R.check(
-    "release: while the evidence is pending a row waits a week and no longer "
+    "release: with the heat measured a row waits a week for the evidence and no longer "
     "-- at 7 days exactly both wait, a second later both leave by base's rule",
-    _df_release(_cf_drm.DrawRange(), _df_week, *_df_two) == ([], 2)
-    and _df_release(_cf_drm.DrawRange(), _df_week + _cf_td(seconds=1), *_df_two) == ([_DF_BIG], 0),
-    f"{_df_release(_cf_drm.DrawRange(), _df_week, *_df_two)} / "
-    f"{_df_release(_cf_drm.DrawRange(), _df_week + _cf_td(seconds=1), *_df_two)}",
+    _df_release(_cf_drm.DrawRange(), _df_week, *_df_two, heat=True) == ([], 2)
+    and _df_release(_cf_drm.DrawRange(), _df_week + _cf_td(seconds=1), *_df_two, heat=True) == ([_DF_BIG], 0),
+    f"{_df_release(_cf_drm.DrawRange(), _df_week, *_df_two, heat=True)} / "
+    f"{_df_release(_cf_drm.DrawRange(), _df_week + _cf_td(seconds=1), *_df_two, heat=True)}",
 )
 _df_unob48 = _cf_window([(2.0, 2.6)] * 48)
 R.check(
     "release: no fold lands on a pending heat-ask probe however long it "
-    "lasts -- under unobtainable evidence both rows wait at 7 days exactly, "
-    "and a second later both are dropped, the one base's rule folds included",
+    "lasts -- under unobtainable evidence and under pending evidence alike both "
+    "rows wait on past 7 days, and on a stamp ahead of the clock",
     _df_release(_df_unob48, _df_week, *_df_two) == ([], 2)
-    and _df_release(_df_unob48, _df_week + _cf_td(seconds=1), *_df_two) == ([], 0)
-    and _df_release(_df_unob48, _CF_T0 - _cf_td(seconds=1), *_df_two) == ([], 0),
+    and _df_release(_df_unob48, _df_week + _cf_td(seconds=1), *_df_two) == ([], 2)
+    and _df_release(_cf_drm.DrawRange(), _df_week + _cf_td(days=90), *_df_two) == ([], 2)
+    and _df_release(_df_unob48, _CF_T0 - _cf_td(seconds=1), *_df_two) == ([], 2),
     f"{_df_release(_df_unob48, _df_week, *_df_two)} / {_df_release(_df_unob48, _df_week + _cf_td(seconds=1), *_df_two)}",
 )
 R.check(
     "release: a row stamped ahead of the clock has no knowable age and does "
     "not wait on it -- it leaves by base's rule; one a second old waits",
-    _df_release(_cf_drm.DrawRange(), _CF_T0 - _cf_td(seconds=1), (_DF_BIG, _CF_T0), (_DF_SMALL, _CF_T0))
+    _df_release(_cf_drm.DrawRange(), _CF_T0 - _cf_td(seconds=1), (_DF_BIG, _CF_T0), (_DF_SMALL, _CF_T0), heat=True)
     == ([_DF_BIG], 0)
-    and _df_release(_cf_drm.DrawRange(), _CF_T0 + _cf_td(seconds=1), (_DF_BIG, _CF_T0)) == ([], 1),
+    and _df_release(_cf_drm.DrawRange(), _CF_T0 + _cf_td(seconds=1), (_DF_BIG, _CF_T0), heat=True) == ([], 1),
 )
 # The wait is inclusive at age zero: a row released on the instant it was
 # stamped (a replayed cycle, a clock that did not advance) has a known age,
@@ -79288,10 +79289,10 @@ R.check(
 R.check(
     "release: a row stamped at the clock itself is zero seconds old and "
     "waits; a microsecond ahead of the clock it leaves by base's rule",
-    _df_release(_cf_drm.DrawRange(), _CF_T0, (_DF_BIG, _CF_T0)) == ([], 1)
-    and _df_release(_cf_drm.DrawRange(), _CF_T0 - _cf_td(microseconds=1), (_DF_BIG, _CF_T0)) == ([_DF_BIG], 0),
-    f"{_df_release(_cf_drm.DrawRange(), _CF_T0, (_DF_BIG, _CF_T0))} / "
-    f"{_df_release(_cf_drm.DrawRange(), _CF_T0 - _cf_td(microseconds=1), (_DF_BIG, _CF_T0))}",
+    _df_release(_cf_drm.DrawRange(), _CF_T0, (_DF_BIG, _CF_T0), heat=True) == ([], 1)
+    and _df_release(_cf_drm.DrawRange(), _CF_T0 - _cf_td(microseconds=1), (_DF_BIG, _CF_T0), heat=True) == ([_DF_BIG], 0),
+    f"{_df_release(_cf_drm.DrawRange(), _CF_T0, (_DF_BIG, _CF_T0), heat=True)} / "
+    f"{_df_release(_cf_drm.DrawRange(), _CF_T0 - _cf_td(microseconds=1), (_DF_BIG, _CF_T0), heat=True)}",
 )
 # A hot-water season adds no running sample, so the window never grows: only
 # the mixed ages decide, row by row, and the younger keeps waiting.
@@ -79299,8 +79300,8 @@ _df_ages = ((_DF_BIG, _CF_T0), (_DF_BIG, _CF_T0 + _cf_td(days=3)))
 R.check(
     "release: with a window that does not grow, each row leaves on its own "
     "week -- at day 8 the older folds and the 3-day-younger waits",
-    _df_release(_cf_drm.DrawRange(), _CF_T0 + _cf_td(days=8), *_df_ages) == ([_DF_BIG], 1),
-    f"{_df_release(_cf_drm.DrawRange(), _CF_T0 + _cf_td(days=8), *_df_ages)}",
+    _df_release(_cf_drm.DrawRange(), _CF_T0 + _cf_td(days=8), *_df_ages, heat=True) == ([_DF_BIG], 1),
+    f"{_df_release(_cf_drm.DrawRange(), _CF_T0 + _cf_td(days=8), *_df_ages, heat=True)}",
 )
 # Base's rule is inclusive at the nameplate third: an ask exactly on it,
 # drawing twice that, folds; a nanowatt under it is refused. (The ratio is the
@@ -79314,14 +79315,14 @@ R.check(
     f"third {_df_third!r}",
 )
 # 337 pending rows: the hold keeps 336 (draw_range.WINDOW), and the oldest
-# leaves by base's rule -- folded if base folded it, dropped if not.
-_df_over_big = _df_release(_cf_drm.DrawRange(), _df_hour, (_DF_BIG, _CF_T0), *[(_DF_SMALL, _CF_T0)] * 336)
-_df_over_small = _df_release(_cf_drm.DrawRange(), _df_hour, (_DF_SMALL, _CF_T0), *[(_DF_BIG, _CF_T0)] * 336)
+# leaves by base's rule where the heat is measured, and is dropped elsewhere.
+_df_over_big = _df_release(_cf_drm.DrawRange(), _df_hour, (_DF_BIG, _CF_T0), *[(_DF_SMALL, _CF_T0)] * 336, heat=True)
+_df_over_small = _df_release(_cf_drm.DrawRange(), _df_hour, (_DF_SMALL, _CF_T0), *[(_DF_BIG, _CF_T0)] * 336, heat=True)
 R.check(
     "release: the hold is bounded at 336 rows; the row pushed out is judged "
     "by base's rule, not lost and not folded unjudged (336 rows push none out)",
     _df_over_big == ([_DF_BIG], 336) and _df_over_small == ([], 336)
-    and _df_release(_cf_drm.DrawRange(), _df_hour, *[(_DF_BIG, _CF_T0)] * 336) == ([], 336),
+    and [_df_release(_cf_drm.DrawRange(), _df_hour, *[(_DF_BIG, _CF_T0)] * n) for n in (336, 337)] == [([], 336)] * 2,
     f"{_df_over_big[0]}, {_df_over_big[1]} / {_df_over_small}",
 )
 
@@ -79809,13 +79810,13 @@ R.check(
 _ss_follows = _cf_MC.from_dict(learners_of(_ss_led).measured_cop.as_dict())
 _ss_feed(_ss_p, _ss_flat(200, 2.2, seed=8))
 _ss_p_kept = _ss_end(_ss_p)
-# A reset (a window that fills anew) on a cycle whose restore is
+# A reset (a window whose draw ignores its asks) on a cycle whose restore is
 # due still restores (verdict item 8d483cf3): the reset clears the verdict, not the debt.
 _ss_r = _ss_feed(_ss_coord(), _ss_flat(672, 2.2), until=_df_acc.ASK_IGNORED)
-_ss_step(_ss_r, 0.3, 0.3, window=_cf_drm.DrawRange())
+_ss_step(_ss_r, 0.3, 0.3, window=_cf_window([(a, 2.2) for a, _ in _cf_lit48]))
 R.check(
     "(p) the verdict holds over 200 more flat cycles; a heat-led follows "
-    "reloads as follows with no restore; a reset by a window that fills anew "
+    "reloads as follows with no restore; a reset by a window whose draw ignores its asks "
     "clears the verdict and the probe, and a restore already due is still paid",
     _ss_p_kept == (1.0, _df_acc.ASK_IGNORED, "draw_off_ask")
     and (_ss_follows.scale_response, _ss_follows.probe.restore_due) == (_df_acc.ASK_FOLLOWS, False)
@@ -79858,7 +79859,7 @@ for _ss_s_round in range(2):
         _ss_s_rec.judge_ratio(1.0, _cf_row(1.5, 1.5, scale=0.5), _cf_both, _ss_s_unob)
         _ss_s_owed = _ss_s_rec.owed_scale(lambda: 0.9, _df_hour)
         _ss_s_seen.append((_ss_s_rec.probe.dither.rows, _ss_s_rec.probe.base, None if _ss_s_owed is None else round(_ss_s_owed, 4)))
-    _ss_s_rec.release(_cf_drm.DrawRange(), _cf_both, _df_hour)  # a reset
+    _ss_s_rec.release(_cf_window([(a, 2.2) for a, _ in _cf_lit48]), _cf_both, _df_hour)  # a reset
 R.check(
     "(s) a probe whose first row is read at the clamp owes the configured "
     "scale (0.9) and takes it as its base, once: the next row is read and the "
@@ -80873,20 +80874,24 @@ R.check(
     f"level {_ss_frz_level}; frozen {_ss_frz_during}; after {_ss_seen(_ss_frz)}",
 )
 # Asks that come to span mid-probe leave it running: a draw that follows the
-# electrical ask says nothing of the heat ask. A window that fills anew resets
-# it: the scale is back at the base in that same cycle, whose interval is held.
+# electrical ask says nothing of the heat ask. So does a window that fills
+# anew. One whose draw ignores its asks resets it: the scale is back at the
+# base in that same cycle, and the hold is dropped.
 _ss_rst = _ss_mid()
 _ss_rst_level = round(learners_of(_ss_rst).cop_scale, 4)
 _ss_step(_ss_rst, 1.5, 1.5 * learners_of(_ss_rst).cop_scale / 0.8, window=_cf_window(_cf_lit48))
 _ss_rst_span = _ss_seen(_ss_rst)
 _ss_step(_ss_rst, 1.5, 1.5 * learners_of(_ss_rst).cop_scale / 0.8, window=_cf_drm.DrawRange())
+_ss_rst_fill = _ss_seen(_ss_rst)
+_ss_step(_ss_rst, 1.5, 1.5 * learners_of(_ss_rst).cop_scale / 0.8, window=_cf_window([(a, 2.2) for a, _ in _cf_lit48]))
 R.check(
-    "mid-probe, a window whose asks come to span keeps the probe, its base and "
-    "its dither; a reset returns the scale to the base in the same cycle and "
-    "folds nothing, the 72 held kept for the evidence",
-    _ss_rst_level in (0.9325, 1.0724) and _ss_rst_span[0] in (0.9325, 1.0724) and _ss_rst_span[1:] == (0, "pending", 1.0, _cf_NOEV)
-    and _ss_seen(_ss_rst) == (1.0, 0, "pending", None, _cf_NOEV) and len(learners_of(_ss_rst).measured_cop.held) == 72,
-    f"level {_ss_rst_level}; spanning {_ss_rst_span}; reset {_ss_seen(_ss_rst)}, {len(learners_of(_ss_rst).measured_cop.held)} held",
+    "mid-probe, a window whose asks come to span, and one that fills anew, keep "
+    "the probe, its base and its dither; a reset returns the scale to the base "
+    "in the same cycle, folds nothing and drops the hold",
+    _ss_rst_level in (0.9325, 1.0724) and {_ss_rst_span[0], _ss_rst_fill[0]} <= {0.9325, 1.0724}
+    and _ss_rst_span[1:] == _ss_rst_fill[1:] == (0, "pending", 1.0, _cf_NOEV)
+    and _ss_seen(_ss_rst) == (1.0, 0, "pending", None, "draw_off_ask") and len(learners_of(_ss_rst).measured_cop.held) == 0,
+    f"level {_ss_rst_level}; spanning {_ss_rst_span}; filling {_ss_rst_fill}; reset {_ss_seen(_ss_rst)}",
 )
 # At a clamp: a configured scale of 0.5 is probed between 0.5 and 0.575 and
 # never under it; a heat-led pump of true 0.6 there still reaches 0.6.

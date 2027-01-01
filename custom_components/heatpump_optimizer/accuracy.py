@@ -57,6 +57,7 @@ from .draw_range import (
     WINDOW,
     DrawRange,
     ask_evidence,
+    asks_state,
     follows_ask,
     power_floor_kw,
 )
@@ -875,10 +876,10 @@ COP_REFUSED_LEARNING_OFF = "cop_learning_off"
 #: ask, before the interval is judged on ``draw_range.follows_ask``'s evidence
 #: (``MeasuredCop.judge_ratio``).
 COP_ASK_TOLERANCE = 0.15
-#: How long an interval waits in ``MeasuredCop.held`` for that evidence
-#: before it is judged without it: the span of ``draw_range.WINDOW``, a week of
-#: the default cycle. A window that has not filled in that time is not filling
-#: (a hot-water-only season adds no running sample), so the wait ends.
+#: How long an interval waits in ``MeasuredCop.held`` for that evidence, where
+#: the heat is measured, before it is judged without it: the span of
+#: ``draw_range.WINDOW``, a week of the default cycle. Elsewhere the longest a
+#: dither pair or a parked probe waits.
 COP_HOLD_HORIZON_S = 7 * 86400.0
 #: How many standard errors of the mean pair contrast ``ScaleDither.verdict``
 #: keeps between that mean and ``draw_range.FOLLOW_SLOPE_MIN`` before it
@@ -1329,8 +1330,10 @@ class MeasuredCop:
     #: The walking metered/asked ratio (:meth:`walk_ratio`); ``None`` before
     #: the first interval, which is judged against 1.0.
     ratio_ewma: float | None = None
-    #: Intervals awaiting ``draw_range.ask_evidence`` or ``probe``'s verdict, oldest first.
+    #: Intervals awaiting :meth:`_evidence` or ``probe``'s verdict, oldest first.
     held: Deque[CopInterval] = field(default_factory=deque)
+    #: The judged intervals' ``(drawn, asked)``, hot water's too; not persisted.
+    judged: Deque[tuple[float, float]] = field(default_factory=lambda: deque(maxlen=WINDOW))
     #: The heat-ask probe: its verdict, and the scale it owes meanwhile.
     probe: ScaleProbe = field(default_factory=ScaleProbe)
 
@@ -1380,6 +1383,19 @@ class MeasuredCop:
         self.ratio_ewma = 0.9 * before + 0.1 * ratio
         return before
 
+    def _evidence(self, draw: DrawRange | None, params: Any) -> str:
+        """Whether the draw follows the electrical ask: ``draw_range.ask_evidence``
+        of the window or, while that is pending, the same rule on ``judged``. A
+        season of hot water alone gives the window no sample. Where neither says
+        yet, a probe begun or decided goes on."""
+        state = ask_evidence(draw)
+        if state == ASK_PENDING:
+            run = [pair for pair in self.judged if pair[1] >= params.min_electrical_power]
+            state = asks_state(run, full=len(self.judged) >= WINDOW)
+            if state == ASK_PENDING and (self.probe.base is not None or self.scale_response != ASK_PENDING):
+                return ASK_UNOBTAINABLE
+        return state
+
     @staticmethod
     def _base_folds(row: CopInterval, params: Any) -> bool:
         """The pre-evidence rule: the draw is within ``COP_ASK_TOLERANCE`` of
@@ -1399,7 +1415,7 @@ class MeasuredCop:
         """Whether the draw answers neither ask, so drawn over asked is no
         delivery ratio. One that ignores the heat ask alone still answers the
         electrical one, and its shortfall is a shortfall."""
-        return self.scale_response == ASK_IGNORED and ask_evidence(draw) != ASK_FOLLOWS
+        return self.scale_response == ASK_IGNORED and ask_evidence(draw) == ASK_UNOBTAINABLE
 
     def owed_scale(self, configured: Callable[[], float], now: datetime, read: bool = True) -> float | None:
         """The COP scale ``probe`` owes this cycle, or None (``ScaleProbe.owed_scale``).
@@ -1451,7 +1467,8 @@ class MeasuredCop:
         ratio = row.ratio
         if abs(ratio - ewma) / max(ewma, 1e-6) > COP_TRACKING_ERROR_GATE:
             return COP_REFUSED_TRACKING
-        state = ask_evidence(draw)
+        self.judged.append((row.drawn_kw, row.asked_kw))
+        state = self._evidence(draw, params)
         if state == ASK_IGNORED:
             # #2262: a draw the evidence shows does not follow its ask is no
             # efficiency reading at ANY ratio; one within the tolerance only
@@ -1479,29 +1496,26 @@ class MeasuredCop:
         the hold empties: every row folds where the draw follows the ask, none
         where it does not. Where the evidence is unobtainable it empties by
         base's rule (:meth:`_base_folds`). While the evidence is pending a row
-        waits, and leaves by base's rule in two cases only: it has waited past
-        ``COP_HOLD_HORIZON_S`` (or its age is unknowable, stamped ahead of
-        ``now``), or the hold is over ``draw_range.WINDOW`` rows and it is the
-        oldest. So every held row leaves, and none that base folded is lost
-        for want of evidence that never came.
+        waits for it, however long: it does come, on ``judged`` if not on the
+        window. Only the oldest over ``draw_range.WINDOW`` rows is dropped. An
+        install that measures its heat folds by base's rule instead, once a row
+        has waited past ``COP_HOLD_HORIZON_S`` or its age is unknowable.
 
         The state is read first. Where :meth:`_admits` holds, the probe's
         verdict stands in for the evidence: every row folds once it reads
         ``ASK_FOLLOWS``, none under ``ASK_IGNORED``, and while it is pending
-        each waits as above -- but a row that leaves the wait is dropped, not
-        folded by base's rule: nothing folds on a pending verdict. Where it
-        does not hold, the probe resets (``ScaleProbe.reset``) and the arms
-        above run as before. Either way no row leaves while the probe still
-        owes a scale (``ScaleProbe.owed``): the folds would start from the
-        scale it is about to replace.
+        each waits as above. Where it does not hold, the probe resets
+        (``ScaleProbe.reset``) and the arms above run as before. Either way no
+        row leaves while the probe still owes a scale (``ScaleProbe.owed``):
+        the folds would start from the scale it is about to replace.
         """
-        state, rows = ask_evidence(draw), list(self.held)
+        state, rows = self._evidence(draw, params), list(self.held)
         self.held.clear()
         if probed := self._admits(state, draw, measured_heat):
             state = self.scale_response
         else:
             self.probe.reset(measured_heat)
-        if waits := self.probe.owed is not None or (probed and state == ASK_PENDING):
+        if waits := self.probe.owed is not None or (state == ASK_PENDING and not measured_heat):
             state = ASK_PENDING
         if state == ASK_FOLLOWS:
             return rows
@@ -1510,7 +1524,7 @@ class MeasuredCop:
         if state == ASK_PENDING:
             over, due = len(rows) - WINDOW, []
             for i, row in enumerate(rows):
-                if i >= over and 0.0 <= utc_elapsed_seconds(now, row.at) <= COP_HOLD_HORIZON_S:
+                if i >= over and (waits or 0.0 <= utc_elapsed_seconds(now, row.at) <= COP_HOLD_HORIZON_S):
                     self.held.append(row)
                 else:
                     due.append(row)

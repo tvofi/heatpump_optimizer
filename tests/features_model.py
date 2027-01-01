@@ -16997,11 +16997,12 @@ def _cl_row(asked, drawn, scale=1.0, hours=0.0):
 _cl_p, _cl_near = _cl_fill._thermal_params, _cl_row(0.5, 0.55)
 _cl_rec = _cl_acc.MeasuredCop()
 _cl_rec.held.extend((_cl_near, _cl_row(0.5, 0.65)))
-R.check("an install that measures its heat does not hold an interval near its ask; held past the horizon, one near its ask "
-        "folds at any size and a small departure does not",
+R.check("an install that measures its heat does not hold an interval near its ask; held there past the horizon, one near its ask "
+        "folds at any size and a small departure does not; with no heat measured both wait on, however long",
         _cl_acc.MeasuredCop().judge_ratio(1.0, _cl_near, _cl_p, _cl_dr.DrawRange(), True) is None
         and _cl_acc.MeasuredCop().judge_ratio(1.0, _cl_near, _cl_p, _cl_dr.DrawRange()) == _cl_acc.COP_REFUSED_NO_EVIDENCE
-        and _cl_rec.release(_cl_dr.DrawRange(), _cl_p, _CL_T0 + timedelta(days=8)) == [_cl_near])
+        and (_cl_rec.release(_cl_dr.DrawRange(), _cl_p, _CL_T0 + timedelta(days=99)), len(_cl_rec.held)) == ([], 2)
+        and _cl_rec.release(_cl_dr.DrawRange(), _cl_p, _CL_T0 + timedelta(days=8), True) == [_cl_near])
 
 
 def _cl_pair(follows):
@@ -17037,8 +17038,42 @@ R.check("a small departure folds once the draw follows the heat ask, on asks tha
 _cl_own = _cl_acc.MeasuredCop()
 _cl_own.probe.response = _cl_dr.ASK_IGNORED
 R.check("drawn over asked stays a delivery ratio on a pump that follows the electrical ask, and is none where it follows neither",
-        (_cl_own.sets_own_power(_cl_power[0.98]._accuracy.draw), _cl_own.sets_own_power(_cl_dr.DrawRange()),
-         _cl_acc.MeasuredCop().sets_own_power(_cl_dr.DrawRange())) == (False, True, False))
+        [_cl_own.sets_own_power(w) for w in (_cl_power[0.98]._accuracy.draw, _cl_dr.DrawRange(), _cl_flat)] == [False, False, True]
+        and not _cl_acc.MeasuredCop().sets_own_power(_cl_flat))
+
+
+def _cl_season(heat_led, gain, days=40, start=None):
+    """A summer of hot water alone, six charge intervals a day: the running-draw window gets no sample."""
+    coord, rng = _t2_coord(dhw_enabled=True, heat_pump_power_entity="sensor.kw"), np.random.default_rng(5)
+    learner = learners_of(coord)
+    if start is not None:
+        learner.measured_cop = start
+    for i in range(6 * days):
+        ask = rng.uniform(6.0, 9.0) / coord._thermal_model.compute_cop(16.0)
+        coord._current_state = ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=16.0, dhw_temperature=48.0)
+        coord._current_action, coord._measured_power = {"power": 0.0, "dhw_power": ask}, gain * (ask * learner.cop_scale if heat_led else ask)
+        with mock.patch.object(_tr_dt, "now", lambda i=i: _CL_T0 + timedelta(days=i // 6, minutes=30 * (i % 6))):
+            _cl_dr.fold(coord._accuracy.draw, coord._measured_power, (0.0, ask), coord._thermal_params, frozen=False, distorted=False, defrost=False)
+            learner._learn_cop(coord._accuracy.draw)
+    return coord
+
+
+_cl_summer = {(led, gain): _cl_end(_cl_season(led, gain)) for led in (False, True) for gain in (0.9, 1.1)}
+R.check("a season of hot water alone settles it on its own intervals: the pump drawing what it is asked keeps the configured scale, "
+        "and the one delivering the heat learns its true one and loses no interval",
+        _cl_summer == {(False, 0.9): (1.0, _cl_dr.ASK_IGNORED, 0), (False, 1.1): (1.0, _cl_dr.ASK_IGNORED, 0),
+                       (True, 0.9): (1.111, _cl_dr.ASK_FOLLOWS, 240), (True, 1.1): (0.909, _cl_dr.ASK_FOLLOWS, 240)}, f"{_cl_summer}")
+_cl_kept = {v: _cl_end(_cl_season(False, 0.9, 2, _cl_acc.MeasuredCop.from_dict({"cop": None, "scale_response": v})))[1:]
+            for v in (_cl_dr.ASK_IGNORED, _cl_dr.ASK_FOLLOWS, _cl_dr.ASK_PENDING)}
+_cl_going = learners_of(_cl_season(True, 0.9, 2, _cl_acc.MeasuredCop.from_dict({"cop": None, "scale_base": 1.2}))).measured_cop.probe
+R.check("a restart in that season keeps a verdict it had, and a probe it was running goes on",
+        _cl_kept == {_cl_dr.ASK_IGNORED: (_cl_dr.ASK_IGNORED, 0), _cl_dr.ASK_FOLLOWS: (_cl_dr.ASK_FOLLOWS, 12), _cl_dr.ASK_PENDING: (_cl_dr.ASK_PENDING, 0)}
+        and (_cl_going.base, _cl_going.dither.rows) == (1.2, 12), f"{_cl_kept} {_cl_going.base} {_cl_going.dither.rows}")
+_cl_asks = [(1.0, 1.0), (1.3, 1.3)] * 24
+R.check("the intervals' own evidence follows the window's rule: 48 of them asked at the minimum or more, or 336 of any",
+        [(_cl_acc.MeasuredCop(judged=_cl_acc.deque(pairs, maxlen=336)))._evidence(_cl_dr.DrawRange(), SimpleNamespace(min_electrical_power=low))
+         for pairs, low in ((_cl_asks, 1.0), (_cl_asks[1:], 1.0), (_cl_asks, 1.1), (_cl_asks * 7, 9.0), ((_cl_asks * 7)[1:], 9.0))]
+        == [_cl_dr.ASK_FOLLOWS, _cl_dr.ASK_PENDING, _cl_dr.ASK_PENDING, _cl_dr.ASK_UNOBTAINABLE, _cl_dr.ASK_PENDING])
 
 _cl_carnot = _cm_model("-20 20\n20 7.32 9.99\n80 3.53 5.88\n", cop_flow_carnot=True)
 _cl_at = {(o, s): _cl_carnot.compute_cop(o, flow_temp=s) / _cm_law.carnot_cop(s, o) for o in (-25.0, -20.0, 0.0) for s in (40.0, 45.5, 79.0)}
