@@ -1,5 +1,5 @@
 """This reviewer's mutants of the changed lines: mut3.py <tree> <worker k> <of n>; each against four drivers, first kill ends it."""
-import pathlib, re, subprocess, sys
+import os, pathlib, re, subprocess, sys
 tree, k, n = pathlib.Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
 P = tree / "custom_components/heatpump_optimizer"
 B, C, A = "boost.py", "coordinator.py", "away.py"
@@ -25,16 +25,16 @@ M = [
  ("floors: outdoor dropped", C, "ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature, self._mold_floor_series)", "ctx._config.holiday_calendar_entity, now), None, self._mold_floor_series)"),
  ("floors: mold dropped", C, "ctx._current_state.outdoor_temperature, self._mold_floor_series)", "ctx._current_state.outdoor_temperature, lambda _o: None)"),
 ]
-DRIVERS = ("block_duty.py", "guard_pins.py", "features_actuation.py", "manual_plan.py", "features.py")
+DRIVERS = ("_cut_fa.py", "block_duty.py", "guard_pins.py", "manual_plan.py")  # the first is cut.py's
 def run(d):
-    r = subprocess.run([sys.executable, f"tests/{d}"], cwd=tree, capture_output=True, text=True, env={"PYTHONPATH": "tests/hastub", "PATH": "/usr/bin:/bin", "HOME": "/tmp", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"})
+    r = subprocess.run([sys.executable, f"tests/{d}"], cwd=tree, capture_output=True, text=True, env={"PYTHONPATH": "tests/hastub", "PATH": os.environ["PATH"], "HOME": "/tmp", "PYTHONDONTWRITEBYTECODE": "1", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"})
     bad = [l.strip()[:160] for l in (r.stdout + r.stderr).splitlines() if re.search(r"^\s*(FAIL|\[FAIL|✗)|Error:", l)]
     return r.returncode, bad
 for i, (name, f, old, new) in enumerate(M):
     if i % n != k: continue
     p = P / f; src = p.read_text()
     if old: assert src.count(old) == 1, (name, src.count(old))
-    drivers = DRIVERS[:4] if "features" not in sys.argv else DRIVERS
+    drivers = DRIVERS
     try:
         if old: p.write_text(src.replace(old, new))
         killed = None
