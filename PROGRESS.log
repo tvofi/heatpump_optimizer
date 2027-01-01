@@ -9,3 +9,4 @@
 1798804142 HB alive
 1798804309 HB waits for d14_rows_a.json
 1798804352 HB alive
+1798804357 HB load 2.63; d14a ended rc=2 lines=1 last=python3: can't open file '/root/audit-r13-D14-s2/tools/audit/judge_batch.py': [E; d14a2 running 5m lines=0 last=; shard_a ended rc=0 lines=9 last=| D12-s3-75 | baseline_misattributed_roles |  | 2 | by-hand | to_zero | 0 | move; shard_b ended rc=0 lines=3 last=| D12-s3-76 | baseline_reached_only |  | 1 | by-hand | to_zero | 0 | moved | Fal
