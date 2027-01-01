@@ -65,7 +65,8 @@ instance by you counts toward the third. It runs in **its own seat**
 ## 4. The merge message is a second closing surface
 
 A pull request's closing references describe its **body**. You write the merge message at merge
-time, and GitHub parses it too; since `main` took to merge commits (decision 0010) its default body is the pull request's **title**, so a keyword in a title reaches `main` too. **GitHub discards the negation**; only the keyword
+time, and GitHub parses it too; since `main` took to merge commits (`docs/decisions/0010-merge-commits-on-main.md`) its default body is the pull request's **title**, so a keyword in a title reaches `main` too. A pull request can show `[]` forever while its
+merge commit shuts an issue. **GitHub discards the negation**; only the keyword
 and the number matter.
 
 Check both surfaces, and write so the construction cannot arise: "**leaves #N
@@ -258,10 +259,9 @@ before merging — so open the pull request and surface it.
 
 ## 14. What you may not do
 
-- **Do not build an automated gate that clears your own work.** A check you
-  wrote, run by you, on text you wrote is three roles this programme separates,
-  and `judge.md`'s void rule applies to it. Run tools, but the reviewer stays the
-  authority. The start evaluation is `evaluator.md`'s, decision 0018 the
+- **Do not build an automated gate that clears your own work.** `judge.md`'s
+  void rule applies to your own check, run by you on your text. Run tools, but
+  the reviewer stays the authority. The start evaluation is `evaluator.md`'s, decision 0018 the
   owner's.
 - **Do not** take a seat's denied action yourself under the mandate, close a
   re-routed pull request, or propose more CI capacity.
