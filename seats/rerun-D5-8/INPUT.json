@@ -236,7 +236,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/card.mjs",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/card.mjs --perturb",
-   "metric": "false_units[tests/card.mjs]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -330,7 +330,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/config_flow_steps.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/config_flow_steps.py --perturb",
-   "metric": "false_units[tests/config_flow_steps.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -402,7 +402,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/closure.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/closure.py --perturb",
-   "metric": "false_units[tests/closure.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -469,7 +469,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/mutation_table.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/mutation_table.py --perturb",
-   "metric": "false_units[tests/mutation_table.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -529,7 +529,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/doc_claims.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/doc_claims.py --perturb",
-   "metric": "false_units[tests/doc_claims.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -588,7 +588,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/replay.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/replay.py --perturb",
-   "metric": "false_units[tests/replay.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -646,7 +646,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/run.sh",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/run.sh --perturb",
-   "metric": "false_units[tests/run.sh]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -701,7 +701,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/dst_checks.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/dst_checks.py --perturb",
-   "metric": "false_units[tests/dst_checks.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -755,7 +755,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/card_browser.mjs",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/card_browser.mjs --perturb",
-   "metric": "false_units[tests/card_browser.mjs]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -807,7 +807,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/card_rig.mjs",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/card_rig.mjs --perturb",
-   "metric": "false_units[tests/card_rig.mjs]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -859,7 +859,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/manual_plan.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/manual_plan.py --perturb",
-   "metric": "false_units[tests/manual_plan.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -910,7 +910,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/boost_drift_replay.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/boost_drift_replay.py --perturb",
-   "metric": "false_units[tests/boost_drift_replay.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -961,7 +961,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/card_drift.mjs",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/card_drift.mjs --perturb",
-   "metric": "false_units[tests/card_drift.mjs]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -1012,7 +1012,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/coverage_ratchet.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/coverage_ratchet.py --perturb",
-   "metric": "false_units[tests/coverage_ratchet.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -1062,7 +1062,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/ci_ratchet.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/ci_ratchet.py --perturb",
-   "metric": "false_units[tests/ci_ratchet.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -1112,7 +1112,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/delivery_status.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/delivery_status.py --perturb",
-   "metric": "false_units[tests/delivery_status.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -1162,7 +1162,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/debug_collect.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/debug_collect.py --perturb",
-   "metric": "false_units[tests/debug_collect.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -1211,7 +1211,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/cycle_lane.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/cycle_lane.py --perturb",
-   "metric": "false_units[tests/cycle_lane.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -1260,7 +1260,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/rolling.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/rolling.py --perturb",
-   "metric": "false_units[tests/rolling.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -1308,7 +1308,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/dom_stub.mjs",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/dom_stub.mjs --perturb",
-   "metric": "false_units[tests/dom_stub.mjs]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -1356,7 +1356,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/case_select.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/case_select.py --perturb",
-   "metric": "false_units[tests/case_select.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -1404,7 +1404,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/deployment_shape.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/deployment_shape.py --perturb",
-   "metric": "false_units[tests/deployment_shape.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -1452,7 +1452,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/features_cycle.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/features_cycle.py --perturb",
-   "metric": "false_units[tests/features_cycle.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -1499,7 +1499,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/backtest.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/backtest.py --perturb",
-   "metric": "false_units[tests/backtest.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -1546,7 +1546,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/block_duty.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/block_duty.py --perturb",
-   "metric": "false_units[tests/block_duty.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -1593,7 +1593,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/md_tables.mjs",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/md_tables.mjs --perturb",
-   "metric": "false_units[tests/md_tables.mjs]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
@@ -1640,7 +1640,7 @@
   "judge_batch": {
    "run": "sh $HOME/rerun-D5-8/led.sh tests/comment_ratchet.py",
    "perturb": "sh $HOME/rerun-D5-8/led.sh tests/comment_ratchet.py --perturb",
-   "metric": "false_units[tests/comment_ratchet.py]",
+   "metric": "false_units",
    "tolerance": "exact"
   }
  },
