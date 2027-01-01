@@ -1,0 +1,16 @@
+// Judge pass 1: D4-s3-71, D4-s3-72 in a real browser. metric: contrast of computed colours inside the mounted card's own shadow root
+// run (repository root): NODE_PATH=<playwright> node theme_browser.cjs ; expected: mismatch arms under 4.5, matched arms over; baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
+const card=path.resolve('custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js');
+const V={dark:{'--card-background-color':'#1c1c1c','--primary-background-color':'#111111','--primary-text-color':'#e1e1e1','--secondary-text-color':'#9b9b9b','--ha-card-background':'#1c1c1c'},light:{'--card-background-color':'#ffffff','--primary-background-color':'#fafafa','--primary-text-color':'#212121','--secondary-text-color':'#727272','--ha-card-background':'#ffffff'}};
+(async()=>{const b=await chromium.launch();for(const [vars,dm] of [['dark',true],['dark',false],['light',false],['light',true]]){
+ const p=await b.newPage();await p.route('http://x.test/*',r=>r.request().url().endsWith('card.js')?r.fulfill({contentType:'text/javascript',body:fs.readFileSync(card)}):r.fulfill({contentType:'text/html',body:`<style>:root{${Object.entries(V[vars]).map(x=>x.join(':')).join(';')}}</style><body></body>`}));
+ await p.goto('http://x.test/i.html');await p.addScriptTag({url:'http://x.test/card.js',type:'module'});
+ const r=await p.evaluate(async dm=>{const tag='heatpump-optimizer-card';await customElements.whenDefined(tag);const e=document.createElement(tag);e.setConfig({type:'custom:'+tag});
+  e.hass={states:{},themes:{darkMode:dm},language:'en',locale:{language:'en'},config:{},localize:()=>'',callService:async()=>{},callWS:async()=>({}),connection:{subscribeEvents:async()=>()=>{}}};document.body.append(e);await new Promise(r=>setTimeout(r,300));
+  const root=e.shadowRoot,h=root.querySelector('ha-card')||root.lastElementChild;const d=document.createElement('div');d.innerHTML='<dialog class="expanded" open><div class="whatif"><div class="wi-pin-result"><span class="dearer t">x</span></div><div class="wi-delta"><span class="delta dearer t">x</span></div></div><div class="chart"><svg><text class="axis s">1</text><text class="lane-more s">1</text><line class="now s" x2="9"/></svg></div></dialog>';h.append(d);
+  const lum=c=>{const a=c.match(/[\d.]+/g).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]};const cr=(a,b)=>{a=lum(a);b=lum(b);return ((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2)};
+  const bg=n=>{for(let x=n;x;x=x.parentElement){const c=getComputedStyle(x).backgroundColor;if(c!=='rgba(0, 0, 0, 0)'&&c!=='transparent')return c}return getComputedStyle(document.body).backgroundColor};
+  const o=[...d.querySelectorAll('.t')].map(n=>['text '+n.className,getComputedStyle(n).color,bg(n)]);d.querySelectorAll('.s').forEach(n=>{const c=getComputedStyle(n);o.push([n.getAttribute('class'),n.tagName==='line'?c.stroke:c.fill,bg(n)])});
+  return o.map(x=>[...x,/\d/.test(x[1])?cr(x[1],x[2]):'none'])},dm);
+ for(const x of r)console.log(`RESULT vars_${vars}_darkMode_${dm}.${x[0].replace(/ /g,'_')}=${x[3]} ratio (${x[1]} on ${x[2]})`);await p.close()}await b.close()})().catch(e=>{console.error(e);process.exit(1)});
