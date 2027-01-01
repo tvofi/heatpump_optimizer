@@ -25,3 +25,4 @@
 1798846206 INBOX acked through 2
 1798846256 CKPT review findings 1 and 2 confirmed by their probes; the age rule is cut to the house meter snapshot c2dffa4b6566
 1798846366 HB alive
+1798846456 CKPT live review 1 and 2 settled at b9530fe095: only the house meter is judged by its silence; both probes read as main for live sensors snapshot a2f6f2ce856c
