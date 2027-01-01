@@ -5388,8 +5388,8 @@ def _pin_lockstep_leaves_no_thread():
 
 
 def _pin_lockstep_blas():
-    """_multi_start_minimize: BLAS stands at one thread in every batch and value of runs that overlap, and is given back
-    as it was, after an error too."""
+    """_multi_start_minimize and _with_continuation: BLAS stands at one thread in every batch and value of runs that overlap,
+    and is given back as it was, after an error too."""
     import contextlib as ctx
     import heatpump_optimizer.optimizer as om
     threads, read = [4], []
@@ -5415,7 +5415,12 @@ def _pin_lockstep_blas():
         read.append(threads[0])
         raise SystemExit
     starts, bounds = [np.array(v) for v in ([1.0, 2.0], [0.0, 0.0], [3.9, 0.1], [2.0, 3.0])], [(0.0, 4.0)] * 2
+    house = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(several_zones=True)), _breach_width_k=0.0)
     with mock.patch.object(om, "_blas_threads", Controller()):
+        moved = om._with_continuation(house, (cost, batch), bounds, starts, 300)
+        if threads != [4] or set(read) != {1} or len(read) < 9 or max(map(float, map(cost, moved))) > 1e-6:
+            return False
+        read.clear()
         om._multi_start_minimize(cost, starts, bounds, batch_objective=batch)
         if threads != [4] or set(read) != {1} or len(read) < 9:
             return False
@@ -5565,7 +5570,7 @@ def _solver_pins_F() -> dict[str, bool]:
         "runs side by side share a batch and nothing else": _pin_lockstep,
         "runs side by side leave no thread behind": _pin_lockstep_leaves_no_thread,
         "a descent repeated beside others is not run again": _pin_lockstep_repeat,
-        "runs side by side hold one BLAS limit": _pin_lockstep_blas,
+        "runs side by side hold one BLAS limit, the continuation's too": _pin_lockstep_blas,
         "the cheapest end with its starts priced ships": _pin_ends_committed,
         "both solve paths commit every end": _pin_ends_reach_commit,
         "1e3d6835 GIL yield between starts": _pin_1e3d6835,
@@ -9986,8 +9991,9 @@ def _r12_4952_tariff_pins() -> dict[str, bool]:
 
 def _r12_4952_lockstep_pins() -> dict[str, bool]:
     """Pin lockstep.py constants, lane stop, batch chunking, scoring, and ordering."""
-    from heatpump_optimizer import lockstep as ls
+    from heatpump_optimizer import lockstep as ls, work
 
+    import contextvars
     import threading
     _unstarted = ls._Lane(lambda: 42)
     _stop_t = threading.Thread(target=_unstarted.stop, daemon=True)
@@ -10003,10 +10009,10 @@ def _r12_4952_lockstep_pins() -> dict[str, bool]:
     def _ask_n(n: int):
         return lambda shared: float(shared(_batch)(np.ones((n, 2)))[0])
 
-    res_exact = ls.run_together([_ask_n(50), _ask_n(47)])
+    res_exact = ls.run_together([_ask_n(200), _ask_n(188)])
     exact_chunks = list(seen_chunks)
     seen_chunks.clear()
-    res_over = ls.run_together([_ask_n(50), _ask_n(48)])
+    res_over = ls.run_together([_ask_n(200), _ask_n(189)])
     over_chunks = list(seen_chunks)
 
     res_err = ls.run_together([lambda _s: (_ for _ in ()).throw(ValueError("v")), lambda _s: 7])
@@ -10043,18 +10049,53 @@ def _r12_4952_lockstep_pins() -> dict[str, bool]:
     with mock.patch.object(ls.time, "sleep", side_effect=sleeps.append):
         ord_res = ls.run_in_order(lambda i, l, _s: (calls_order.append((i, l)), (f"r{i}:{l}", i == 1))[1], 3)
 
+    def _order(budget: float | None) -> tuple[list[Any], list[Any]]:
+        """What three starts give, the second of them turned, and the order in which they ran and ended."""
+        log: list[Any] = []
+
+        def start(i: int, law: bool, shared: Any) -> tuple[str, bool]:
+            log.append(("begins", i, law))
+            shared(_batch)(np.ones((1, 2)))
+            log.append(("ends", i, law))
+            return f"r{i}:{law}", law or i == 1
+        work.begin(budget)
+        return ls.run_in_order(start, 3), log
+
+    def _beside(budget: float | None, fail: int | None = None) -> tuple[Any, list[Any]]:
+        log: list[Any] = []
+
+        def one(i: int, shared: Any) -> int:
+            log.append(i)
+            shared(_batch)(np.ones((1, 2)))
+            log.append(-i)
+            if i == fail:
+                raise ValueError(str(i))
+            return i
+        work.begin(budget)
+        try:
+            return ls.side_by_side([partial(one, i) for i in (1, 2, 3)]), log
+        except ValueError as err:
+            return str(err), log
+
+    _fresh = contextvars.copy_context
+    (free_res, free_log), (held_res, held_log) = (_fresh().run(_order, b) for b in (None, 1e9))
+    budget_order_ok = (
+        free_res == held_res == [("r0:False", False), ("r1:False", True), ("r2:True", True)] and [e[0] for e in free_log[:3]] == ["begins"] * 3
+        and held_log == [(end, i, i == 2) for i in range(3) for end in ("begins", "ends")]
+        and _fresh().run(_beside, None) == ([1, 2, 3], [1, 2, 3, -1, -2, -3]) and _fresh().run(_beside, 1e9) == ([1, 2, 3], [1, -1, 2, -2, 3, -3])
+        and _fresh().run(_beside, None, 2)[0] == _fresh().run(_beside, 1e9, 2)[0] == "2")
+
     law_fn = object()
     ev = ls.evaluations_in_order([
         SimpleNamespace(lawful=2, lifted=3, batch=object(), law=law_fn),
         SimpleNamespace(lawful=4, lifted=5, batch=law_fn, law=law_fn),
         SimpleNamespace(lawful=1, lifted=7, batch=object(), law=law_fn),
     ])
-    seq_res = ls.run_sequentially(lambda i, law, _s: ((i, law), i == 0), 3)
     return {
-        "lockstep: PAUSE_S, MAX_BATCH_ROWS, and unstarted lane stop exact": ls.PAUSE_S == 0.002 and ls.MAX_BATCH_ROWS == 97 and _unstarted_stopped,
-        "lockstep: chunking keeps 97 together and splits 98": (
-            res_exact == [2.0, 2.0] and exact_chunks == [97]
-            and res_over == [2.0, 2.0] and over_chunks == [50, 48]
+        "lockstep: PAUSE_S, MAX_BATCH_ROWS, and unstarted lane stop exact": ls.PAUSE_S == 0.002 and ls.MAX_BATCH_ROWS == 388 and _unstarted_stopped,
+        "lockstep: chunking keeps 388 together and splits 389": (
+            res_exact == [2.0, 2.0] and exact_chunks == [388]
+            and res_over == [2.0, 2.0] and over_chunks == [200, 189]
         ),
         "lockstep: run_together returns Exception and re-raises BaseException": (
             isinstance(res_err[0], ValueError) and res_err[1] == 7 and base_reraised
@@ -10068,16 +10109,16 @@ def _r12_4952_lockstep_pins() -> dict[str, bool]:
             and [float(x[0]) for x in rs_two] == [1.0, 3.0]
             and [float(x[0]) for x in rs_fb] == [1.0, 3.0] and rs_raised
         ),
-        "lockstep: run_in_order sleeps only multi-part and reruns overtaken lane": (
+        "lockstep: run_in_order sleeps only beside others and reruns overtaken lane": (
             sleeps1 == [] and bool(sleeps) and all(s == 0.002 for s in sleeps)
             and ord_res == [("r0:False", False), ("r1:False", True), ("r2:True", False)]
             and (2, False) in calls_order and (2, True) in calls_order
         ),
-        "lockstep: evaluations_in_order, _turned, run_sequentially exact": (
+        "lockstep: evaluations_in_order, _turned exact": (
             ev == 15 and ls._turned([RuntimeError("x"), ("a", False)]) is False
             and ls._turned([RuntimeError("x"), ("a", True)]) is True
-            and seq_res == [((0, False), True), ((1, True), False), ((2, True), False)]
         ),
+        "lockstep: starts run side by side without a budget and one after the other under one, to the same results": budget_order_ok,
     }
 
 
@@ -15501,19 +15542,35 @@ def _r12_slow_device_pins() -> dict[str, bool]:
         and work.budget(p_fits, 30.0, "") is None
         and work.budget(p_nofit, 30.0, "") == work.LEAST_UNITS
         and work.budget(work.Pace(need=0.0, speed=0.0, kills=1, row=1, waited=0), 30.0, "") == work.FIRST_UNITS
-        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=1, waited=0), 30.0, "") == 50000.0
+        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=1, waited=0, short_speed=60.0), 30.0, "") == 50000.0
         and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=2, waited=0), 30.0, "") == work.LEAST_UNITS
         and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=0, waited=0), 30.0, "quiet_hours") is None
         and work.budget(work.Pace(need=120000.0, speed=60.0, kills=1, row=0, waited=4), 30.0, "") is None
-        and work.budget(work.Pace(need=120000.0, speed=60.0, kills=1, row=0, waited=3), 30.0, "") == 65536.0
-        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=5, row=0, waited=0), 30.0, "") == 65536.0
+        and work.budget(work.Pace(need=120000.0, speed=60.0, kills=1, row=0, waited=3, short_speed=60.0), 30.0, "") == 65536.0
+        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=5, row=0, waited=0, short_speed=60.0), 30.0, "") == 65536.0
         and work.budget(work.Pace(need=1000.0, speed=1.0, kills=4, row=0, waited=0), 30.0, "") is None
     )
     as_ok = (
         work.after_solve(work.Pace(1.0, 1.0, 3, 1, 9), None, 600.0, 0.0) == work.Pace(600.0, 600000.0)
-        and work.after_solve(work.Pace(1.0, 1.0, 3, 1, 9), 18750.0, 600.0, 10.0) == work.Pace(1.0, 60.0, 3, 0, 10)
+        and work.after_solve(work.Pace(1.0, 1.0, 3, 1, 9), 18750.0, 600.0, 10.0) == work.Pace(1.0, 1.0, 3, 0, 10, 60.0)
         and work.after_timeout(work.Pace(kills=1, row=1, waited=3), None) == work.Pace(kills=2, row=2)
         and work.after_timeout(work.Pace(kills=1, row=1, waited=3), 65536.0) == work.Pace(kills=1, row=3, waited=3)
+    )
+
+    # A unit of a shortened solve takes up to twice as long as one of a full solve. A full solve of 900 s, one kill, a shortened solve:
+    # the next one is full again, where one speed for both kinds says 1854 s and waits two hours.
+    full_900 = work.after_solve(work.Pace(), None, 400000.0, 900.0)
+    short_due = work.budget(work.after_timeout(full_900, None), 15.0, "") or 0.0
+    after_short = work.after_solve(work.after_timeout(full_900, None), short_due, short_due, short_due / (400000.0 / 900.0 / 2.06))
+    one_speed = after_short._replace(speed=after_short.short_speed)
+    slowed = after_short._replace(short_speed=after_short.short_speed / 2.5)  # a machine that lost most of its speed since its last full solve
+    two_speeds_ok = (
+        short_due == 200000.0 and work.budget(after_short, 15.0, "") is None and work.budget(one_speed, 15.0, "") == 131072.0
+        and work.budget(slowed, 15.0, "") == 65536.0
+        and work.budget(work.Pace(need=400000.0, speed=235.0, kills=1, row=1), 15.0, "") == 131072.0  # no shortened solve yet: the least it may do
+        and work._fits(work.Pace(need=3780.0, speed=10.0, short_speed=1.0)) and not work._fits(work.Pace(need=3781.0, speed=10.0, short_speed=1.0))
+        and work.stored_pace({"need": 9.0, "speed": 7.0, "kills": 1}) == work.Pace(9.0, 7.0, 1, short_speed=7.0)
+        and work.stored_pace(after_short._asdict()) == after_short
     )
 
     # --- work.py refusal / reserve_k / shortened ---
@@ -15695,6 +15752,7 @@ def _r12_slow_device_pins() -> dict[str, bool]:
             and opt_ok and aff_ok and aff_skip_ok and cur_ok and consts_ok
         ),
         "r12-sd work.py Pace/stored_pace/budget/after_solve/after_timeout": sp_ok and bud_exact_ok and as_ok,
+        "#5434 a full solve is judged by a full one's speed, a shortened one by its own": two_speeds_ok,
         "r12-sd work.py refusal/reserve_k/shortened": ref_ok and rk_ok and sh_ok,
         "r12-sd issues.py note_shortened": iss_ok,
         "r12-sd boost.py keep_pace/restore_pace": boost_ok,
@@ -15893,11 +15951,11 @@ def _r12_slow_device_final_pins() -> dict[str, bool]:
     c_base = OptimizationConfig(target_temp=21.0, min_temp=18.0, max_temp=24.0)
 
     # work.py:202 max(LEAST_UNITS, min(need/2, _paced)) exact branches
-    p_half = work.Pace(need=50000.0, speed=60.0, kills=1, row=1, waited=0)
+    p_half = work.Pace(need=50000.0, speed=60.0, kills=1, row=1, waited=0, short_speed=60.0)
     # _paced = 2**floor(log2(60*1800/2)) = 2**15 = 32768; need/2 = 25000 -> min=25000
     w202_ok = (
         work.budget(p_half, 30.0, "") == 25000.0
-        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=1, waited=0), 30.0, "") == 50000.0
+        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=1, waited=0, short_speed=60.0), 30.0, "") == 50000.0
         and work.budget(work.Pace(need=100.0, speed=60.0, kills=1, row=1, waited=0), 30.0, "") == work.LEAST_UNITS
     )
     # work.py:255 exact ptp == 0.5 * mean -> NOT flat
@@ -16056,7 +16114,7 @@ def _r12_slow_device_zero_pins() -> dict[str, bool]:
         )
 
     # work.py:202 min(need/2, _paced) when need/2 > _paced (100000 > 65536)
-    w202_ok = work.budget(work.Pace(need=200000.0, speed=60.0, kills=1, row=1, waited=0), 30.0, "") == 65536.0
+    w202_ok = work.budget(work.Pace(need=200000.0, speed=60.0, kills=1, row=1, waited=0, short_speed=60.0), 30.0, "") == 65536.0
 
     # work.py:269 slab_mass > 0 and slab_transfer > 0 with a second real slab zone
     g_zero_m = ZoneGroupSpec("a", "a", ("r1",), 5.0, 0.5, 0.5, slab_mass_kwh_per_k=0.0, slab_transfer_kw_per_k=1.0)
