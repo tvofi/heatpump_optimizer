@@ -14596,6 +14596,9 @@ R.check("a candidate below the tank minimum still meets an empty window, and a C
         f"{_sp_cold} {_sp_floor}")
 _sp_warm = [c["cost_per_day"] for c in _sp((0.0, 0.0), dmin=-30.0)[0]["candidates"]]
 R.check("a store colder on average than its room loses no standby heat, and gains none", len(set(_sp_warm)) == 1, str(_sp_warm))
+_sp_month = [(c["cost_per_day"], c.get("cost_per_month", 0.0)) for c in _sp((None, 0.0))[0]["candidates"]]
+R.check("a candidate's cost per month is its cost per day over the one mean month of 30.4 days",
+        len(_sp_month) == 7 and all(abs(month - 30.4 * day) <= 30.4 * 0.005 + 0.005 and month > 0 for day, month in _sp_month), str(_sp_month))
 
 R.section("R12-CLASS-CLOSE-PRODUCT: the price rows, the learner freeze and the stored instant read as before")
 from heatpump_optimizer.drift import stored_instant as _rd_instant  # noqa: E402

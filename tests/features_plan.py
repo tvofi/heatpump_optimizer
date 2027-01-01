@@ -13981,4 +13981,90 @@ for _fr_warm, _fr_cool in (("upper", "lower"), ("lower", "upper")):
 R.check("#5066: with zone groups the limit is the named group's own, raised from that group's own setting",
         _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
 
+R.section("R13-HONEST-SAVING: a metering window ends by the clock, and a month keeps its peaks through a wrong one")
+# #5490: a clock that steps back over a month change and returns used to leave the month's peaks and the closed month's
+# behind it. #5492: the receipt froze before the month's last window had closed, unless a later reading came first.
+import itertools as _hs_it
+from datetime import timezone as _hs_tz
+from heatpump_optimizer import ledger as _hs_ledger, tariff as _hs_tariff
+
+
+def _hs_t(*at):
+    return datetime(*at, tzinfo=_hs_tz.utc)
+
+
+def _hs_book(led, tracker, tar, when):
+    """What ``_roll_month`` does with the tracker at a settlement from ``when``."""
+    getattr(tracker, "close_ended", lambda *_: None)(tar, when)
+    for month, kw in tracker.billing_statements(tar):
+        led.book_capacity(month, kw, 1.0)
+
+
+def _hs_clock(wrong, restart):
+    """November's and December's booked peak: a clock reads ``wrong`` in mid December, then right again into January."""
+    tar, tracker, led = _hs_tariff.CapacityTariff(enabled=True, price_per_kw=1.0), _hs_tariff.PeakTracker(), _hs_ledger.MonthlyLedger()
+    for month, kws in ((11, (5.0, 5.5, 6.0)), (12, (8.0, 7.0, 6.0))):
+        for day, kw in zip((13, 14, 15), kws):
+            tracker.observe(_hs_t(2026, month, day, 10), kw, tar)
+            tracker.observe(_hs_t(2026, month, day, 11), 0.0, tar)
+    for when in wrong:
+        _hs_book(led, tracker, tar, when)
+        tracker.observe(when, 2.0, tar)
+        if restart:
+            tracker = _hs_tariff.PeakTracker.from_dict(json.loads(json.dumps(tracker.as_dict())))
+    for when in [_hs_t(2026, 12, 16, h) for h in (10, 11, 12)] + [_hs_t(2027, 1, 1, h) for h in (0, 1, 2)]:
+        _hs_book(led, tracker, tar, when)
+        tracker.observe(when, 1.0, tar)
+    return [led.line(month, "capacity")["sek"] for month in ("2026-11", "2026-12")]
+
+
+_hs_wrong = {"one reading in November": [_hs_t(2026, 11, 30, 23, 55)], "three hours in November": [_hs_t(2026, 11, 20, h) for h in (1, 2, 3)],
+             "400 days ahead": [_hs_t(2028, 1, 20, 1), _hs_t(2028, 1, 20, 2)], "1970": [_hs_t(1970, 1, 1, 0), _hs_t(1970, 1, 1, 1)]}
+_hs_got = {(name, again): _hs_clock(wrong, again) for name, wrong in _hs_wrong.items() for again in (False, True)}
+R.check("#5490: a clock that reads another month and returns leaves December its 7.0 kW and November its 5.5, across a restart too",
+        all(got == [5.5, 7.0] for got in _hs_got.values()), str(_hs_got))
+R.check("#5490 null control: a clock that is right books the same two months", _hs_clock([], False) == [5.5, 7.0], str(_hs_clock([], False)))
+_hs_tar, _hs_tr = _hs_tariff.CapacityTariff(enabled=True, price_per_kw=1.0), _hs_tariff.PeakTracker(month="2026-12", peaks=[7.0], peak_days=["2026-12-03"])
+for _hs_when in (_hs_t(2027, 1, 1, 0), _hs_t(2026, 12, 3, 9), _hs_t(2026, 12, 3, 10)):
+    _hs_tr.observe(_hs_when, 6.0, _hs_tar)
+R.check("#5490: a month that comes back has the days of its peaks, so one day is still billed once",
+        (_hs_tr.peaks, _hs_tr.peak_days) == ([7.0], ["2026-12-03"]), f"{_hs_tr.peaks} {_hs_tr.peak_days}")
+
+
+def _hs_receipt(window, order):
+    """December as booked when its receipt freezes; S settles, C is the cycle's reading, M the meter's, both in January."""
+    tar = _hs_tariff.CapacityTariff(enabled=True, price_per_kw=1.0, peaks_averaged=1, window_minutes=window)
+    tracker, led, got = _hs_tariff.PeakTracker(), _hs_ledger.MonthlyLedger(), None
+    tracker.observe(_hs_t(2026, 12, 31, 20), 2.0, tar)
+    for minute in (46, 50, 55):
+        tracker.observe(_hs_t(2026, 12, 31, 23, minute), 10.0, tar)
+    for act in order:
+        if act == "S":
+            _hs_book(led, tracker, tar, _hs_t(2027, 1, 1))
+            got = led.line("2026-12", "capacity")["sek"]
+        else:
+            tracker.observe(_hs_t(2027, 1, 1, 0, 15), 1.0, tar)
+    return got
+
+
+_hs_got = {(window, "".join(order)): _hs_receipt(window, order) for window in (15, 60, 120) for order in _hs_it.permutations("SCM")}
+R.check("#5492: a month's receipt holds its last window whichever of the settlement, the cycle and the meter comes first",
+        set(_hs_got.values()) == {10.0}, str(_hs_got))
+
+
+def _hs_open(when):
+    """The peaks and the window left once a settlement from ``when`` has looked at a window opened at 10:00."""
+    tracker = _hs_tariff.PeakTracker()
+    tracker.observe(_hs_t(2026, 12, 31, 10, 5), 8.0, _hs_tar)
+    getattr(tracker, "close_ended", lambda *_: None)(_hs_tar, when)
+    return tracker.peaks, tracker.as_dict()["window_samples"]
+
+
+_hs_got = [_hs_open(_hs_t(2026, 12, 31, *at)) for at in ((9, 55), (10, 0), (10, 59), (11, 0))]
+R.check("#5492 null control: a window still open at the settlement, or opened after it, stays open; one that ended is closed once",
+        _hs_got == [([], 1), ([], 1), ([], 1), ([8.0], 0)], str(_hs_got))
+_hs_none = _hs_tariff.PeakTracker()
+getattr(_hs_none, "close_ended", lambda *_: None)(_hs_tar, _hs_t(2026, 12, 31))
+R.check("a tracker that has read nothing has nothing to close", _hs_none == _hs_tariff.PeakTracker(), repr(_hs_none))
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
