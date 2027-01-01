@@ -2,3 +2,4 @@
 1798775048 HB load 1.69
 1798775048 HB alive
 1798775352 HB load 4.80; p_0 running 3m lines=154 last=calm timber_slab/pre_1960/crawlspace/2z/floor+radiators fit -1.5147882947985636e; p_1 ended rc=0 lines=243 last=RESULT swapins=0; p_2 running 3m lines=156 last=calm timber_slab/pre_1960/heated_basement/2z/radiators+radiators fit 9.408029910; s_loop ended rc=0 lines=11 last=RESULT swapins=0; s_matp ended rc=0 lines=202 last=RESULT swapins=0; s_matrix ended rc=0 lines=202 last=RESULT swapins=0; s_win ended rc=0 lines=41 last=RESULT swapins=0; s_win0 ended rc=0 lines=41 last=RESULT swapins=0; s_wind ended rc=0 lines=9 last=RESULT swapins=0; t_m2 ended rc=0 lines=56 last=RESULT swapins=0 count; t_m3 ended rc=0 lines=20 last=RESULT swapins=1 count; t_m4 ended rc=0 lines=27 last=RESULT swapins=0 count; v_rec running 0m lines=1 last=RESULT wind0_w0.22_written=3.30 % half_gone_after=17.5 h under_1pct_after=30.5 h
+1798775653 HB alive
