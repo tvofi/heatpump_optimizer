@@ -5,3 +5,4 @@
 1798800930 CKPT input written, batch started snapshot daef2ebe8c18
 1798800938 HB waits for done-never
 1798801146 HB load 1.27; batch running 3m lines=0 last=
+1798801213 HB waits for done-never
