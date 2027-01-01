@@ -102,6 +102,8 @@ NF += [
  {"claim": "relative links and #anchors of the seat's documents resolve", "command": "python3 " + RD + "links.py", "value": f"{res('PROBES.txt', 'dead_relative')} dead of {res('PROBES.txt', 'relative_links')}"},
  {"claim": "install-dependent setup.md claims hold on the deciding levels of --population that the code branches on (two_zone_mode, mixing_valve_mode, tank sizes)", "command": "python3 tools/audit/check_scopes.py --repo $REPO --ref " + SHA + " --population", "value": "read from the deciding branches, not run on every level"},
 ]
+NF += [{"claim": "archscore's recorded calibration verdicts, which ABOUT.md reports, all reproduce at the baseline", "command": "python3 tools/audit/archscore/calibrate.py --jobs 3 (in a clone with history)", "value": "rc 0, 'calibration pinned'; 108/137 labelled cases, red team 114/114 (pins/calibrate.log)"},
+ {"claim": "owner quotes of RULINGS.md stand in a second record of the tree or main's commit messages", "command": "HPO_GIT=<clone> python3 " + RD + "quotes.py", "value": f"{res('QUOTES.txt', 'second_record')} of {res('QUOTES.txt', 'units')} units; no contradicting copy was met"}]
 ALL = [l.split("#")[0] for l in text]; U = len(text)
 own = set(ALL)
 red = json.load(open(sys.argv[1])); by = collections.defaultdict(list); never = collections.Counter()
@@ -111,13 +113,13 @@ for c in red:
     st = "examined" if (it.startswith(tuple(own)) and f in own) or c["id"] in EXTRA else "not_reached"
     by[c["step"]].append({"item": c["id"], "state": st})
 nu = sum(map(len, unv.values()))
-nr = [f"{f}: {len(r)} units with no deciding source in the tree: " + ", ".join(x[0].split('#')[1] for x in r) for f, r in unv.items()]
+nr = [f"{f}: {len(r)} units undecided, reason per unit in LEDGER.tsv: " + ", ".join(x[0].split('#')[1] for x in r) for f, r in unv.items()]
 EN = f"python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s5 --repo $REPO --ref {SHA}"
 cov = [
  {"step": "D6.M1", "enumerator": EN, "universe": U, "examined": U, "not_reached": [], "redispatched": by["D6.M1"], "evidence": f"LEDGER.tsv rows every unit ({tot['no-claim']} no-claim, {U - tot['no-claim']} claims). Redispatched items on files outside this seat's cells are not_reached."},
  {"step": "D6.M2", "enumerator": EN, "universe": U, "examined": U - nu, "not_reached": nr, "redispatched": by["D6.M2"], "evidence": f"run_checks.py: {tot['true']} true, {tot['false']} false, {tot['stale']} stale, {nu} unverifiable (owner quotes, GitHub state, past events, hosts). Known open met: " + ", ".join(sorted({i for f in bad if f in KNOWN for i in KNOWN[f][0].split(", ")})) + "."},
  {"step": "D6.M3", "enumerator": EN, "universe": U, "examined": U, "not_reached": [], "redispatched": by["D6.M3"], "evidence": "text_ledger.py check --plant exits 0 (LEDGERCHECK.txt)."}]
-unf = [{"step": "D6.M2", "what": f"{nu} claims have no deciding source in the tree: dated owner quotes, GitHub and host state, past events, third-party behaviour. Each is named in not_reached and its reason is in LEDGER.tsv."},
+unf = [{"step": "D6.M2", "what": f"{nu} claims stay undecided after a concrete attempt. Owner quotes: quotes.py searched every tracked file and every commit message of main for a second copy and found none; the source is an issue comment or a session, which this dimension may not read. The others were tried against main's full git history and need GitHub's state, a person's act, a third-party product or a host that is not here. Each is named in not_reached with its reason in LEDGER.tsv."},
  {"step": "D6.M2", "what": "host blocked (developer.tibber.com): the HEAD check of each external link to these hosts; the orchestrator's note says the lead's request answered 200"},
  {"step": "D6.M2", "what": "host blocked (github.com): SECURITY.md's advisory form answers 403 without a login, so that one link is unread"},
  {"step": "D6.M2", "what": "How far a true row reaches: most rest on a grep of the deciding line, not on running it. Helpers proposed the commands. The seat read every contradiction with its deciding line. Of the true rows it read all in the product modules, steward, web-fragments, most rule files and the first part of setup.md, and about a third in the handover, the rulings, dev/README.md and about forty instrument pages; the true rows of the other instrument pages, tests/README.md, INSTRUMENTS.md, sweep_template.md and archscore's ABOUT.md rest on their executed command and a helper's reading."},
@@ -125,7 +127,7 @@ unf = [{"step": "D6.M2", "what": f"{nu} claims have no deciding source in the tr
  {"step": "D6.M1", "what": "Redispatched items on en.json, the other translations, the card, the plan record and other modules lie outside this seat's cells and were not measured."}]
 rep = {"dimension": "D6", "baseline_sha": SHA, "report_path": RD + "REPORT.md",
  "exposure": "The task's list of known open D6 findings; dev/programme/HANDOVER.md, RULINGS.md and the other documents in the cells, which cite issues and earlier findings. No earlier round's report was opened, and GitHub was not read beyond one HEAD request.",
- "coverage": cov, "unfinished": unf, "findings": F, "non_findings": NF, "harnesses": [RD + n for n in ("run_checks.py", "message_probes.py", "fuse_default.py", "needs_lease_arg.py", "links.py", "build_report.py")], "leads": json.load(open(HERE / "leads.json"))}
+ "coverage": cov, "unfinished": unf, "findings": F, "non_findings": NF, "harnesses": [RD + n for n in ("run_checks.py", "message_probes.py", "fuse_default.py", "needs_lease_arg.py", "links.py", "quotes.py", "build_report.py")], "leads": json.load(open(HERE / "leads.json"))}
 schema = {k for k in json.load(open(HERE.parents[5] / "dev/audit/config/finding.schema.json"))["properties"]}
 rep = {k: v for k, v in rep.items() if k in schema or k == "report_path" and "report_path" in schema}
 (HERE / "REPORT.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1) + "\n")

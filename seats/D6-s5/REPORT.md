@@ -4,7 +4,7 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. Counts only; no timing is c
 
 ## Result
 
-4225 units in 198 files: 2733 true, 254 false, 17 stale, 415 unverifiable, 806 without a claim. 77 findings, 12 non-findings.
+4225 units in 198 files: 2845 true, 267 false, 19 stale, 288 unverifiable, 806 without a claim. 77 findings, 14 non-findings.
 
 ## Method
 
@@ -72,18 +72,19 @@ The argument is run.sh's SCOPE_RUN file, a list of script names; given a script,
 
 - line 64 (`1df355cdb5`, false): gate grades only REQUIRED[event class] (gate.py:213): the kernel-points unit is never required and arch-score is not required on a PR outside custom_components (gate.py:101-105), so gate is not red whenever a unit is
 
-### D6-s5-06 — .claude/workflows/web-fragments.md: 2 statements the tree contradicts
+### D6-s5-06 — .claude/workflows/web-fragments.md: 3 statements the tree contradicts
 
-.claude/workflows/web-fragments.md states 2 facts that the deciding code, configuration or file contradicts.
+.claude/workflows/web-fragments.md states 3 facts that the deciding code, configuration or file contradicts.
 
 - severity low, hygiene, class guess I5
-- value: 2 contradicted units
+- value: 3 contradicted units
 - command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file .claude/workflows/web-fragments.md`
 - perturbation: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file .claude/workflows/web-fragments.md --perturb: the contradicted sentences are dropped from the document in memory; changing the deciding line instead moves it too → 0
 - fix: Correct or cut the listed sentences; no code change.
 
 - line 3 (`cb80f63d60`, false): .claude/workflows/ holds 3 web-*.js (web-fix-wave.js, web-stamp.js, web-triage.js), not 4
 - line 10 (`28fa0376e8`, false): The block says MODE: FULL prints ZERO selected scripts; the FULL arm prints no count at all, only the SCOPED arm does (tests/closure.py:3435-3440)
+- line 149 (`aa1b680fc8`, false): The worktree root is not a parameter of the scripts: web-fix-wave.js:80-112 hard-code /home/user/wt/ and its args (line 141) carry no root
 
 ### D6-s5-07 — .github/PULL_REQUEST_TEMPLATE.md: 1 statement the tree contradicts
 
@@ -303,12 +304,12 @@ docs/setup.md states 21 facts that the deciding code, configuration or file cont
 - line 326 (`23b33f2061`, false): the option is 'Describe my building', not a 'Quick setup questionnaire'; Quick setup is a separate finish-menu path (config_flow.py:3158, 3043)
 - line 356 (`b79095d9c9`, false): Configure has no page for the entry name, price source, weather entity or Tibber token the wizard asks (config_flow.py:1634-1636, step 'user' only; reached by Reconfigure)
 
-### D6-s5-20 — tools/audit/archscore/ABOUT.md: 17 statements the tree contradicts
+### D6-s5-20 — tools/audit/archscore/ABOUT.md: 25 statements the tree contradicts
 
-tools/audit/archscore/ABOUT.md states 17 facts that the deciding code, configuration or file contradicts.
+tools/audit/archscore/ABOUT.md states 25 facts that the deciding code, configuration or file contradicts.
 
 - severity low, hygiene, class guess I5
-- value: 17 contradicted units
+- value: 25 contradicted units
 - command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/archscore/ABOUT.md`
 - perturbation: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/archscore/ABOUT.md --perturb: the contradicted sentences are dropped from the document in memory; changing the deciding line instead moves it too → 0
 - fix: Correct or cut the listed sentences; no code change.
@@ -327,11 +328,19 @@ tools/audit/archscore/ABOUT.md states 17 facts that the deciding code, configura
 - line 369 (`b5d6431c6e`, false): Both routes are still unfolded (literal_clones.py:104-117, no expression evaluation), but literal_clone_copies reads 97 on this tree, not 186 (-> 182)
 - line 369 (`ecfc771e55`, false): Not a lower bound: equal-valued constants fold to one spec, so two different declarations (store_schema.py:146 and :310) are counted as copies; the census can over-count
 - line 392 (`910b0929df`, false): 9 rise, 35 are flat and one falls (ca711b56 69 -> 68, calibration/corpus_vectors.json), so it is not flat on all the rest
+- line 398 (`1d5fb926c9`, false): on the pin not every private crossing is two to four statements at the window: price_model._raw_value has 7 top-level statements (13 in all), and away._parse_return_time's largest two-statement window is 26 nodes, under DUP_MIN_NODES 30 (tests/structure.py:295). (Attempt 45 itself is refused by duplication_copies, also with C23 off.)
+- line 398 (`88da370821`, false): planted on the pin: away._parse_return_time copied into datetime.py under new names lowers the scored private_cross_module 8 -> 7 with duplication_copies unchanged (83); only the gate-only shape_copies rises (87 -> 89). So a scored metric can be paid with a copy below the window (metrics/layering.py counts the crossing; tests/structure.py:295 DUP_MIN_NODES=30)
 - line 420 (`ab2215d89b`, false): the scorer's footprint reads 2068 on this tree, not 2566 (tools/audit/archscore/metrics/footprint.py:192)
+- line 435 (`b71370c7c6`, false): the known-open row it points to names six unfollowed spellings (__call__, cast, lambda, tuple unpack, partial, table); each, applied to 29be5a78 with the current counters, reads 2533: six, not four (metrics/common.py Pkg.bound_function follows none)
+- line 435 (`90e05b236f`, false): on the study's tree (29be5a78) Engine(indirect=True) charges seven functions the default does not, none handed the coordinator (drift x2, room_source x2, services handlers x3; services.py:1441-1480 take hass, call), under the a9e40007d1, 58caf326bc and current scorers: seven, not six
+- line 442 (`08925452fb`, stale): 24.32 and 10.62 reproduce with the 58caf326bc counters (v10.0.0 to v11.0.0 to 29be5a78); the current scorer reads 22.21 and 12.62 (dead_members and private reach changed later); the first-built a9e40007d1 counters read 25.32 for round 11
 - line 499 (`03296484fb`, false): the stored vectors read duplication_copies 60 on both sides of ca937daa, not 43 (tools/audit/archscore/calibration/corpus_vectors.json)
 - line 524 (`899bce728a`, false): tests/structure_budgets.json:12 records duplication_copies 0, not 1 shared copy (the gap census now reads 3); the superset/adjacent-pairs part holds (tests/arch_score_head.py:162)
+- line 532 (`65eee19a48`, false): 12 shared ordered pairs hold, but the adjacent census did not lose 'its only window': the two learners shared two adjacent windows on the pin (the try body's unpack+simulate_step, and the delta_t if + try), both gone after G2
+- line 532 (`2452f1f8b8`, false): --measure-corpus re-measures every sha of corpus.tsv, 87 at 67657b2c90 (calibrate.py measure_corpus); 81 is the number of vectors whose duplication_copies changed. No corpus verdict or sensitivity moved
+- line 540 (`a5ca2c54c1`, stale): +12.63 was the reading when written (9e3bcffe12); the current scorer reads +13.70 on the pin (still IMPROVES, admissible, KNOWN-OPEN)
 
-The open entries D6-s5-08, D6-s5-15 count 10 sentences in this file without naming them, so at least 7 of the 17 are new.
+The open entries D6-s5-08, D6-s5-15 count 10 sentences in this file without naming them, so at least 15 of the 25 are new.
 
 ### D6-s5-21 — tools/audit/seat/INSTRUMENTS.md: 8 statements the tree contradicts
 
@@ -1108,21 +1117,23 @@ The open entries D6-s5-39 count 6 sentences in this file without naming them, so
 ## Non-findings
 
 - known open D6-s5-09 still reproduces: dev/governance/rules/defect-root-cause.md holds contradicted sentences (the entries name 2 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file dev/governance/rules/defect-root-cause.md` → 1 contradicted units: 4477bd83e1
-- known open D6-s5-07 and D6-s5-12 still reproduces: dev/programme/HANDOVER.md holds contradicted sentences (the entries name 55 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file dev/programme/HANDOVER.md` → 22 contradicted units: 668fd0996d, 15779f765f, 8a021d8587, 825a9f9b1c, a3e09cdce8, dd526ac08e, 2500756b44, dca7972b84, 5d22a31c7a, e9007f5ee6, e9560c91d1, 986a30adae, 001faaa175, 373aad9e51, c014be1597, 3624119800, b06e99ffb0, f505cef0f4, 4d9a72d3d9, 75e486c499, b8ff8a7632, 0f4c12bb0b
+- known open D6-s5-07 and D6-s5-12 still reproduces: dev/programme/HANDOVER.md holds contradicted sentences (the entries name 55 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file dev/programme/HANDOVER.md` → 28 contradicted units: 7dfc51d58e, 668fd0996d, 15779f765f, 8a021d8587, 825a9f9b1c, a3e09cdce8, dd526ac08e, 2500756b44, dca7972b84, 5d22a31c7a, e9007f5ee6, 5261af3082, e9560c91d1, 986a30adae, 219b65cda9, 001faaa175, 373aad9e51, c014be1597, 3624119800, b06e99ffb0, 7213223560, f505cef0f4, 4d9a72d3d9, 75e486c499, b8ff8a7632, b0079a8168, 49210c98db, 0f4c12bb0b
 - known open D6-s5-05 and D6-s5-14 and D6-s5-81 still reproduces: tests/README.md holds contradicted sentences (the entries name 25 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tests/README.md` → 12 contradicted units: 9ec1e2b183, 12ec3c3502, 283de39670, edaf804a5b, 337c932a04, 7d637c0be9, 7b4ef6bd16, 4680661ddb, 9879ff5c9e, 900dab09ac, faa5fd258c, d940e0c98c
 - known open D6-s5-18 still reproduces: tools/audit/seat/instruments/beat_jobs.py.md holds contradicted sentences (the entries name 2 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/seat/instruments/beat_jobs.py.md` → 2 contradicted units: e9c458d461, 4d6c224801
 - known open D6-s5-19 still reproduces: tools/audit/seat/instruments/body_push.sh.md holds contradicted sentences (the entries name 2 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/seat/instruments/body_push.sh.md` → 2 contradicted units: 81307a1478, 47d7b83000
 - known open D6-s5-20 still reproduces: tools/audit/seat/instruments/bus.sh.md holds contradicted sentences (the entries name 4 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/seat/instruments/bus.sh.md` → 4 contradicted units: 3b70c17d7a, dccdc0ae97, 1099218be7, 89eb4c379b
 - known open D6-s5-21 still reproduces: tools/audit/seat/instruments/ci_probe.py.md holds contradicted sentences (the entries name 1 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/seat/instruments/ci_probe.py.md` → 1 contradicted units: fa6d13dccd
 - known open D6-s5-28 still reproduces: tools/audit/seat/instruments/mutant_run.py.md holds contradicted sentences (the entries name 1 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/seat/instruments/mutant_run.py.md` → 1 contradicted units: 9ac914a27a
-- every unit of the seat's cells is rowed, and a planted sentence is refused: `python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s5/LEDGER.tsv --plant --seat D6-s5 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894` → RESULT units=4225; RESULT rows=4225; RESULT claims=3419; RESULT false=254; RESULT stale=17; RESULT true=2733; RESULT unverifiable=415; RESULT unrowed=0; RESULT orphan=0; RESULT malformed=0; RESULT plant_refused=1 planted_units=1 in .claude/skills/steward/SKILL.md
-- claims that held: each row's command prints the deciding line: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py` → 2733 true units, 0 undecided checks
+- every unit of the seat's cells is rowed, and a planted sentence is refused: `python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s5/LEDGER.tsv --plant --seat D6-s5 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894` → RESULT units=4225; RESULT rows=4225; RESULT claims=3419; RESULT false=267; RESULT stale=19; RESULT true=2845; RESULT unverifiable=288; RESULT unrowed=0; RESULT orphan=0; RESULT malformed=0; RESULT plant_refused=1 planted_units=1 in .claude/skills/steward/SKILL.md
+- claims that held: each row's command prints the deciding line: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py` → 2845 true units, 0 undecided checks
 - relative links and #anchors of the seat's documents resolve: `python3 dev/audit/rounds/round13/D6/s5/links.py` → 0 dead of 176
 - install-dependent setup.md claims hold on the deciding levels of --population that the code branches on (two_zone_mode, mixing_valve_mode, tank sizes): `python3 tools/audit/check_scopes.py --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --population` → read from the deciding branches, not run on every level
+- archscore's recorded calibration verdicts, which ABOUT.md reports, all reproduce at the baseline: `python3 tools/audit/archscore/calibrate.py --jobs 3 (in a clone with history)` → rc 0, 'calibration pinned'; 108/137 labelled cases, red team 114/114 (pins/calibrate.log)
+- owner quotes of RULINGS.md stand in a second record of the tree or main's commit messages: `HPO_GIT=<clone> python3 dev/audit/rounds/round13/D6/s5/quotes.py` → 72 of 305 units; no contradicting copy was met
 
 ## Not finished
 
-- D6.M2: 415 claims have no deciding source in the tree: dated owner quotes, GitHub and host state, past events, third-party behaviour. Each is named in not_reached and its reason is in LEDGER.tsv.
+- D6.M2: 288 claims stay undecided after a concrete attempt. Owner quotes: quotes.py searched every tracked file and every commit message of main for a second copy and found none; the source is an issue comment or a session, which this dimension may not read. The others were tried against main's full git history and need GitHub's state, a person's act, a third-party product or a host that is not here. Each is named in not_reached with its reason in LEDGER.tsv.
 - D6.M2: host blocked (developer.tibber.com): the HEAD check of each external link to these hosts; the orchestrator's note says the lead's request answered 200
 - D6.M2: host blocked (github.com): SECURITY.md's advisory form answers 403 without a login, so that one link is unread
 - D6.M2: How far a true row reaches: most rest on a grep of the deciding line, not on running it. Helpers proposed the commands. The seat read every contradiction with its deciding line. Of the true rows it read all in the product modules, steward, web-fragments, most rule files and the first part of setup.md, and about a third in the handover, the rulings, dev/README.md and about forty instrument pages; the true rows of the other instrument pages, tests/README.md, INSTRUMENTS.md, sweep_template.md and archscore's ABOUT.md rest on their executed command and a helper's reading.
@@ -1140,4 +1151,5 @@ The task's list of known open D6 findings; dev/programme/HANDOVER.md, RULINGS.md
 - `dev/audit/rounds/round13/D6/s5/fuse_default.py`
 - `dev/audit/rounds/round13/D6/s5/needs_lease_arg.py`
 - `dev/audit/rounds/round13/D6/s5/links.py`
+- `dev/audit/rounds/round13/D6/s5/quotes.py`
 - `dev/audit/rounds/round13/D6/s5/build_report.py`
