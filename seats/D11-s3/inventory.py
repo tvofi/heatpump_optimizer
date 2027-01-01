@@ -136,6 +136,12 @@ def sh_sites(src):
             out.append((i, m.start(1), i, m.end(2), m.group(1), m.group(1) + ' 0', name[i]))
         for m in re.finditer(r'(?:^\s*|[;&|{]\s+|\bthen\s+|\belse\s+|\bdo\s+)(die|refuse|fail|abort|_die|bail)(?=\s+["\'$\d\w])', code):
             out.append((i, m.start(1), i, m.end(1), 'die', ':', name[i]))
+    for i, l in enumerate(src.split('\n'), 1):  # the refusals of a python program the shell file carries in a string
+        if i in bad or l.lstrip().startswith('#'): continue
+        for m in re.finditer(r'\bsys\.exit\((?!0?\))', l):
+            d = 1; e = m.end()
+            while e < len(l) and d: d += {'(': 1, ')': -1}.get(l[e], 0); e += 1
+            if not d and not re.search(r'sys\.exit\((main|self)', l): out.append((i, m.start(), i, e, 'pyexit', 'sys.exit(0)', name[i]))
     return [(a, len(src.split('\n')[a - 1][:b].encode()), c, len(src.split('\n')[a - 1][:d].encode()), *r) for a, b, c, d, *r in out]
 
 

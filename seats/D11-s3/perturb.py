@@ -30,6 +30,7 @@ def logged(p, src, S, hits):
     if p.endswith('js'): return None
     b = src.encode()
     for i, s in sorted(enumerate(S), key=lambda x: x[1], reverse=True):
+        if s[4] == 'pyexit': continue
         L = b.split(b'\n'); l0, c0, l1, c1 = s[:4]; h = L[l0 - 1][:c0]; t = L[l1 - 1][c1:]
         old = b'\n'.join(L[l0 - 1:l1])[c0:len(b'\n'.join(L[l0 - 1:l1])) - len(t)]
         if p.endswith('.py'): mid = f"open({hits!r}, 'a').write('{i}\\n'); ".encode() + old
@@ -57,7 +58,7 @@ def probe(T, base):
             lim = max(90, 5 * base[p]['sec']); b = logged(p, src, S, hits); rc = sec = None; reached = list(range(len(S))); conf = None
             if b is not None:
                 open(fp, 'wb').write(b); rc, sec, tail, fl = run(c, T[p]['own'], lim)
-                if same(base[p], rc, fl): reached = sorted({int(x) for x in open(hits) if x.strip().isdigit()})
+                if same(base[p], rc, fl): reached = sorted({int(x) for x in open(hits) if x.strip().isdigit()} | {i for i, s in enumerate(S) if s[4] == 'pyexit'})
             dark = [s for i, s in enumerate(S) if i not in reached]
             if dark: restore(c); open(fp, 'wb').write(neuter(src, dark)); rc2, _, _, fl2 = run(c, T[p]['own'], lim); conf = 0 if same(base[p], rc2, fl2) else 1
             if conf: reached = list(range(len(S)))

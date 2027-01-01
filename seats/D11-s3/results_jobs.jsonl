@@ -102,3 +102,35 @@
 {"cell": "never hassfest.yml:hassfest @ tool:policy_lint", "rc": 0, "sec": 119.4, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
 {"cell": "never kernel-points.yml:kernel-points @ tool:check-wave-script", "rc": 0, "sec": 10.7, "fails": ["FAIL (probe, expected) threw: deliberate"]}
 {"cell": "never kernel-points.yml:kernel-points @ tool:codeowners_gap", "rc": 0, "sec": 4.7, "fails": []}
+{"cell": "never kernel-points.yml:kernel-points @ tool:policy_lint", "rc": 0, "sec": 87.8, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "never main-cancel.yml:main-cancel @ tool:check-wave-script", "rc": 0, "sec": 9.5, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "never main-cancel.yml:main-cancel @ tool:codeowners_gap", "rc": 0, "sec": 3.9, "fails": []}
+{"cell": "never main-cancel.yml:main-cancel @ tool:policy_lint", "rc": 0, "sec": 108.2, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "never group:file:marketplace.yml @ tool:check-wave-script", "rc": 0, "sec": 9.1, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "never group:file:marketplace.yml @ tool:codeowners_gap", "rc": 0, "sec": 4.0, "fails": []}
+{"cell": "never group:file:marketplace.yml @ tool:policy_lint", "rc": 0, "sec": 104.0, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "never merge-main.yml:merge-main @ tool:check-wave-script", "rc": 0, "sec": 9.0, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "never merge-main.yml:merge-main @ tool:codeowners_gap", "rc": 0, "sec": 3.5, "fails": []}
+{"cell": "never merge-main.yml:merge-main @ tool:policy_lint", "rc": 0, "sec": 97.8, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "never group:file:nightly.yml @ tool:check-wave-script", "rc": 0, "sec": 8.7, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "never group:file:nightly.yml @ tool:codeowners_gap", "rc": 0, "sec": 3.7, "fails": []}
+{"cell": "never group:file:nightly.yml @ tool:policy_lint", "rc": 0, "sec": 99.2, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "never group:file:pages.yml @ tool:check-wave-script", "rc": 0, "sec": 8.8, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "never group:file:pages.yml @ tool:codeowners_gap", "rc": 0, "sec": 3.7, "fails": []}
+{"cell": "never group:file:pages.yml @ tool:policy_lint", "rc": 0, "sec": 111.7, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "never pr-contract.yml:pr-contract @ tool:check-wave-script", "rc": 0, "sec": 11.6, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "never pr-contract.yml:pr-contract @ tool:codeowners_gap", "rc": 0, "sec": 7.2, "fails": []}
+{"cell": "never pr-contract.yml:pr-contract @ tool:policy_lint", "rc": 0, "sec": 100.9, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "never release.yml:release @ tool:check-wave-script", "rc": 0, "sec": 8.9, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "never release.yml:release @ tool:codeowners_gap", "rc": 0, "sec": 5.2, "fails": []}
+{"cell": "never release.yml:release @ tool:policy_lint", "rc": 0, "sec": 102.0, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "never selftest-absorb.yml:selftest-absorb @ tool:check-wave-script", "rc": 0, "sec": 8.9, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "never selftest-absorb.yml:selftest-absorb @ tool:codeowners_gap", "rc": 0, "sec": 4.0, "fails": []}
+{"cell": "never selftest-absorb.yml:selftest-absorb @ tool:policy_lint", "rc": 0, "sec": 103.9, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "never group:file:tests.yml @ tool:check-wave-script", "rc": 0, "sec": 9.9, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "never group:file:tests.yml @ tool:codeowners_gap", "rc": 0, "sec": 4.0, "fails": []}
+{"cell": "never group:file:tests.yml @ tool:policy_lint", "rc": 0, "sec": 105.2, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "never validate.yml:validate-hacs @ tool:check-wave-script", "rc": 0, "sec": 11.2, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "never validate.yml:validate-hacs @ tool:codeowners_gap", "rc": 0, "sec": 5.2, "fails": []}
+{"cell": "never validate.yml:validate-hacs @ tool:policy_lint", "rc": 0, "sec": 104.3, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "base  @ tests/doc_claims.py", "rc": 0, "sec": 421.4, "fails": []}
