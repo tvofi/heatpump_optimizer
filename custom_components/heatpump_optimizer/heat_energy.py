@@ -663,8 +663,6 @@ class HeatEnergyMeter:
     def attribution(self, plan_split: tuple[float, float], capacity_kwh_per_c: float | None = None) -> Attribution:
         """This cycle's interval, split by the dwell where observed, else by ``plan_split``."""
         a = attribution(self.dwell.shares(*self.cycle), plan_split)
-        if a.observed:
-            return a
         prev, now = self.tank_c
         if unplanned_charge(a, None if prev is None or now is None else now - prev, self._store_cap if capacity_kwh_per_c is None else capacity_kwh_per_c, self.ran):
             return Attribution(0.0, 1.0, False, TANK)

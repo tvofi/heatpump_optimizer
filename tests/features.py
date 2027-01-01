@@ -104220,12 +104220,12 @@ from heatpump_optimizer.const import CONF_DHW_TEMP_ENTITY as _LF_DHW  # noqa: E4
 _LF_K = _lf.Sample
 _LF_ALL = tuple(_LF_K)
 # The nine shared reasons in today's order, each alone, and the kinds each refuses:
-# every kind but the delivered ratio, ventilation only the room-air ones.
+# every kind but the delivered ratio, ventilation only the room-air ones, a defrost what reads the pump at the instant.
 _LF_ROOM = {_LF_K.ROOM_AIR, _LF_K.OCCUPANCY, _LF_K.COMFORT, _LF_K.SPACE_HEAT, _LF_K.CEILING}
 _LF_SHARED = [
     (_lf.Facts(external_heat=True), "external_heat_source", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
     (_lf.Facts(signals="heat_pump_fault"), "heat_pump_fault", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
-    (_lf.Facts(defrosting=True), "defrosting", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
+    (_lf.Facts(defrosting=True), "defrosting", {_LF_K.METERED_SPACE_HEAT, _LF_K.STORE, _LF_K.CEILING, _LF_K.COMFORT}),
     (_lf.Facts(unusable={"k": "stale"}), "stale:k", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
     (_lf.Facts(ventilation=True), "ventilation", _LF_ROOM),
     (_lf.Facts(boost="boost_space"), "boost_space", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),

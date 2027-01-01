@@ -241,13 +241,13 @@ class Stood:
     Told by the cycle's own read (:meth:`observe`) and by the state changes
     between two reads (:meth:`saw`), the only sight of a state that came and
     went there (#5347). A signal that flaps through every interval for
-    ``FLAP_BLIND_H`` says nothing of the pump: its reads alone count, or a
-    house with a poor connection would never learn. A defrost is no such
-    signal: frost weather does bring one to every interval.
+    ``FLAP_BLIND_H``, and no read finds standing, says nothing of the pump:
+    until one does it counts for nothing, or a house with a poor connection
+    would never learn. A defrost is no such signal: frost weather does bring
+    one to every interval.
     """
 
     def __init__(self) -> None:
-        self._read: dict[str, datetime] = {}
         self._seen: dict[str, datetime] = {}
         #: Per state, the first of the unbroken run of intervals it was seen inside, never at a read.
         self._flaps: dict[str, datetime] = {}
@@ -263,7 +263,6 @@ class Stood:
         A mark ahead of ``now`` (the clock was set back) is taken as now, and ages from here."""
         opened, self._at = self._at, now
         stands = dict.fromkeys(standing, now)
-        self._read = {why: not_ahead(at, now) or now for why, at in self._read.items()} | stands
         self._seen = {why: not_ahead(at, now) or now for why, at in self._seen.items()} | stands
         self._flaps = {why: not_ahead(self._flaps.get(why), now) or now for why, at in self._seen.items()
                        if why not in stands and why != REASON_DEFROSTING and opened is not None and departed(((why, at),), opened)}
@@ -274,8 +273,8 @@ class Stood:
         So a long interval looks no further back for one than a short interval does."""
         recovering = utc_shift(now, -DEFROST_RECOVERY)
         recent = max(opened, recovering, key=utc_instant)
-        return frozenset(why for why, at in self._seen.items() if departed(
-            ((why, None if self._blind(why) else at), (why, self._read.get(why))), recent if why == REASON_DEFROSTING else opened))
+        return frozenset(why for why, at in self._seen.items() if not self._blind(why)
+                         and departed(((why, at),), recent if why == REASON_DEFROSTING else opened))
 
     def _blind(self, why: str) -> bool:
         began = self._flaps.get(why)
