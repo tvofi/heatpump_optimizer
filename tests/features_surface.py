@@ -15295,7 +15295,10 @@ import asyncio as _zp_aio  # noqa: E402
 import json as _zp_json  # noqa: E402
 
 from heatpump_optimizer import rooms as _zp_rooms, sensor as _zp_sensor, services as _zp_services  # noqa: E402
-from heatpump_optimizer import zone_answers as _zp_za, zone_groups as _zp_zg  # noqa: E402
+from heatpump_optimizer import away as _zp_away, zone_answers as _zp_za, zone_groups as _zp_zg  # noqa: E402
+from heatpump_optimizer import zone_solver as _zp_solver  # noqa: E402
+from homeassistant.util import dt as _zp_dt  # noqa: E402
+from dataclasses import replace as _zp_replace  # noqa: E402
 from heatpump_optimizer.optimizer import OptimizationConfig as _ZpConfig  # noqa: E402
 from heatpump_optimizer.zone_solver import zone_comforts as _zp_zones  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _ZpParams, ThermalState as _ZpState  # noqa: E402
@@ -15311,7 +15314,7 @@ def _zp_groups(k, label=None):
         for i in range(k))
 
 
-def _zp_cycle(groups):
+def _zp_cycle(groups, extra=None, more_states=None):
     """One real cycle and solve of a house with ``groups``: zone 1's thermometer silent, the rest read."""
     now = datetime.now(timezone.utc)
     states = {f"sensor.z{i}": FakeState("20.5", last_updated=now - timedelta(minutes=7)) for i in range(2, len(groups))}
@@ -15319,7 +15322,8 @@ def _zp_cycle(groups):
     data = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
             "target_temperature": 21.0, "min_temperature": 19.0, "dhw_enabled": False,
             "night_min_offset": 0.0,  # the floors below are each group's own at any hour
-            **({"zone_groups": _zp_zg.serialize_zone_groups(groups)} if groups else {})}
+            **({"zone_groups": _zp_zg.serialize_zone_groups(groups)} if groups else {}), **(extra or {})}
+    states.update(more_states or {})
     coord = Coord(FakeHass(states), FakeEntry(data=data))
 
     async def _fetched():
@@ -15336,6 +15340,40 @@ def _zp_cycle(groups):
 
 
 _zp_coord, _zp_plan, _zp_attrs = _zp_cycle(_zp_groups(3))
+
+
+def _zp_limits(coord):
+    """Each row's target and floor, and the figures the solve holds for that zone now."""
+    now = _zp_dt.now()
+    held = _zp_solver.zone_configs(coord._solve_hubs(96, banded=True)[0].in_force_at(now))
+    rows = coord._build_data_dict()["zones"]
+    hour = now.hour + now.minute / 60.0
+    return ([(r["target_c"], r["min_c"]) for r in rows],
+            [(round(c.get_comfort_temp(hour, when=now), 2), round(c.get_temp_bounds(hour, when=now)[0], 2)) for c in held])
+
+
+def _zp_moved(extra=None, states=None, mode=None, away=False, groups=None):
+    coord = _zp_cycle(groups or _zp_groups(3), extra, states)[0]
+    if mode:
+        coord._mode = mode
+    if away:
+        coord._away_state = _zp_away.AwayState(active=True, source="switch", setback_temperature=16.0, target_temperature=16.0)
+    return _zp_limits(coord)
+
+
+_zp_today = _zp_dt.now().date()
+_zp_calendar = {"calendar.holidays": FakeState("on", attributes={
+    "start_time": f"{_zp_today} 00:00:00", "end_time": f"{_zp_today + timedelta(days=1)} 00:00:00"})}
+_zp_home = _zp_limits(_zp_coord)
+_zp_modes = {
+    "away": _zp_moved(away=True), "economy": _zp_moved(mode="economy"),
+    "holiday": _zp_moved({"holiday_calendar_entity": "calendar.holidays", "holiday_comfort_day": 17.0,
+                          "holiday_comfort_night": 16.5}, _zp_calendar,
+                          groups=tuple(_zp_replace(g, comfort_day_c=None, comfort_night_c=None, comfort_min_c=None) for g in _zp_groups(3))),
+}
+R.check("zones: at home, away, in economy and on a holiday each row's target and floor are the solve's, and each mode moves them",
+        _zp_home[0] == _zp_home[1] and all(rows == held != _zp_home[0] for rows, held in _zp_modes.values()),
+        f"{_zp_home} {_zp_modes}")
 _zp_rows = _zp_attrs.get("zones") or []
 _zp_series = _zp_attrs.get("zone_forecast") or {}
 R.check("zones: a solved three-zone house shows the card's declared shape, one series value per forecast row",

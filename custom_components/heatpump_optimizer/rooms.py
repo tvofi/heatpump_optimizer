@@ -142,9 +142,9 @@ def zones_published(
     """The payload's ``zones`` rows, one per stored group; no key on a house without groups.
 
     A zone nothing reads shows the model's temperature, ``measured`` False. The
-    target and floor are the group's own comfort now, away and holiday included
-    as ``config`` holds them. ``report`` is the room history's; a verdict it has
-    not reached is None.
+    ``config`` is ``away.held_at``'s, so the target and floor are the group's own
+    comfort the solve holds now. ``report`` is the room history's; a verdict it
+    has not reached is None.
     """
     groups: Sequence[ZoneGroupSpec] = params.zone_groups
     if not groups:

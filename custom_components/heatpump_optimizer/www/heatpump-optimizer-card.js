@@ -8649,6 +8649,9 @@ function setupSvgHtml(topo, ctx) {
   // editor's own working positions win over the stored ones while it is
   // open, which is what makes a drag visible.
   const stored = storedPositions(topo);
+  // How far down a box may stand: the constant, or the laid-out drawing's own
+  // height where a house of many zones draws further than that.
+  const maxY = Math.max(SETUP_MAX_Y, H);
   const placed = editing
     ? { ...stored, ...(ctx.edit.positions || {}) }
     : stored;
@@ -8661,7 +8664,7 @@ function setupSvgHtml(topo, ctx) {
     // Clamped to the drawing: a box parked outside the viewBox is a box
     // nobody can drag back.
     b.x = clampNum(x, 0, W - colW);
-    b.y = clampNum(y, 0, SETUP_MAX_Y);
+    b.y = clampNum(y, 0, maxY);
     H = Math.max(H, b.y + b.h + 4);
   }
   // Where the boxes ended up, for the editor's drop tests.
@@ -22117,14 +22120,14 @@ class LayoutEditor {
     if (extra.length) {
       parts.push(
         L("setup.verdict_extra_edges", {
-          edges: extra.map(edgeLabel).join("; "),
+          edges: extra.map((k) => edgeLabel(k, topo)).join("; "),
         })
       );
     }
     if (missing.length) {
       parts.push(
         L("setup.verdict_missing_edges", {
-          edges: missing.map(edgeLabel).join("; "),
+          edges: missing.map((k) => edgeLabel(k, topo)).join("; "),
         })
       );
     }

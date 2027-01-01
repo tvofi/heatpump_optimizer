@@ -515,6 +515,15 @@ def delivered_band(
         for when in utc_step_starts(now, 96, timedelta(minutes=15)))
 
 
+def held_at(
+    opt_config: OptimizationConfig, thermal_params: _SetbackThermal, state: AwayState | None,
+    widen_by: tuple[float, ...], holidays: frozenset[date], now: datetime,
+) -> OptimizationConfig:
+    """The comfort the solve holds at ``now``: ``solve_bands`` over ``opt_config``, on the holiday dates."""
+    fields = solve_bands(opt_config, thermal_params, state, widen_by)[0]
+    return replace(opt_config, holiday_dates=holidays, **fields).in_force_at(now)
+
+
 def solve_bands(
     opt_config: OptimizationConfig,
     thermal_params: _SetbackThermal,
