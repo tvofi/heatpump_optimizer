@@ -291,7 +291,7 @@ def _windows(text: str) -> str:
 
 def _named_range(text: str, names: Mapping[str, int]) -> str:
     """``Nov-Mar`` or ``Jul`` in the names' first spellings."""
-    spelled = {index: name for name, index in reversed(names.items())}
+    spelled = {index: name for name, index in reversed(list(names.items()))}
     ends = [names.get(end.strip()) for end in text.strip().lower().split("-", 1)]
     if None in ends:
         raise ValueError
