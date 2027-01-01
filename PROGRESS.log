@@ -18,3 +18,4 @@
 1798769104 HB load 2.73; m_alone ended rc=0 lines=14 last=RESULT alone null: dhw_windows 06-08:30,17-22 resent: both signs False, range +0; m_asks ended rc=0 lines=56 last=RESULT asks null: dhw_setpoint 55 to 55.5: rows 18 against the ask 0, range -11.; m_fields ended rc=0 lines=12 last=RESULT fields two-zone valve two-tank: rows 72 missed 0 (reading the pair 0, aga; seam_pair ended rc=0 lines=12 last=RESULT pair dhw_min_temperature 45 to 50: both signs False, widest spread by sta; seam_pv ended rc=0 lines=8 last=RESULT pv day+1 09:00 surplus to 2.5 kW, 08..16: mean-price figure +68.2 own-pri
 1798769320 DONE returned
 1798769419 DONE returned
+1798769454 DONE returned
