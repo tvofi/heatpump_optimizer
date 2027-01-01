@@ -1645,7 +1645,7 @@ class Tick:
                 self.unreadable(S, f"roster at {ref}:{path}", o.strip()[-120:])
                 return None, None
             try:
-                roster = json.loads(o)
+                roster = rl.parse_roster(o, str(self.checkout), path)
             except ValueError as e:
                 self.unreadable(S, f"roster at {ref}:{path}", str(e)[:120])
                 return None, None

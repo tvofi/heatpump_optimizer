@@ -4885,6 +4885,77 @@ R.check(
     cal.return_time is not None and cal.recovery_active,
 )
 
+# The tank's reheat is its own: a warm house needs none for the rooms, and hot
+# water planned to the away minimum until the rooms' hour of margin came back
+# short on a small pump (#4749).
+from heatpump_optimizer.optimizer import OptimizationConfig as _TkConfig
+
+_tk_params = ThermalParameters(dhw_enabled=True, dhw_tank_volume=300.0, dhw_min_temp=45.0, max_electrical_power=1.5)
+_tk_model = ThermalModel(_tk_params)
+
+
+def _tk_floor(hours, tank_c, return_h=True):
+    """The hot-water floor a solve plans with, ``hours`` before the return to a warm house."""
+    house = ThermalState(room_temperature=24.0, slab_temperature=24.0, outdoor_temperature=22.0, dhw_temperature=tank_c)
+    state = away_mode.with_tank_recovery(_away_resolve(
+        AWAY_CFG, now=now, presence_raw="on", presence_attributes=None,
+        return_raw=(now + timedelta(hours=hours)).isoformat() if return_h else None, comfort_temp=21.0,
+        estimate_recovery=_away_estimate(house, _tk_model, 22.0)), _tk_model, house, away_mode.AwayState())
+    return away_mode.solve_bands(_TkConfig(), _tk_params, state)[1]["dhw_min_temp"], state
+
+
+_tk_house = ThermalState(room_temperature=24.0, outdoor_temperature=22.0, dhw_temperature=22.0)
+_tk_hours = away_mode.tank_recovery_hours(_tk_model, _tk_house)
+_tk_heat = _tk_params.dhw_store.capacity_kwh_per_c * 23.0
+_tk_given = _tk_hours * 1.2 * _tk_model.compute_cop_dhw(22.0, 45.0)
+R.check(
+    "the tank's reheat is the heat it lacks at the plan's 1.2 kW",
+    1.0 < _tk_hours < 4.0 and abs(_tk_given - _tk_heat) < 0.2 * _tk_heat,
+    f"{_tk_hours:.2f} h, {_tk_given:.2f} kWh against {_tk_heat:.2f}",
+)
+R.check(
+    "a cold tank in a warm house gets its configured minimum back a reheat and a margin before the return",
+    _tk_floor(_tk_hours + 0.9, 22.0)[0] == 45.0 and not _tk_floor(_tk_hours + 0.9, 22.0)[1].recovery_active,
+    str(_tk_floor(_tk_hours + 0.9, 22.0)),
+)
+R.check(
+    "null control: not earlier than that, not for a tank already at its minimum, not without a return",
+    [_tk_floor(_tk_hours + 1.1, 22.0)[0], _tk_floor(1.5, 46.0)[0], _tk_floor(1.5, 22.0, False)[0]] == [20.0] * 3,
+    str([_tk_floor(_tk_hours + 1.1, 22.0)[0], _tk_floor(1.5, 46.0)[0], _tk_floor(1.5, 22.0, False)[0]]),
+)
+R.check(
+    "a house without hot water, and a tank at its minimum, have nothing to reheat",
+    away_mode.tank_recovery_hours(ThermalModel(ThermalParameters(dhw_enabled=False)), _tk_house) == 0.0
+    and away_mode.tank_recovery_hours(_tk_model, ThermalState(room_temperature=24.0, dhw_temperature=55.0)) == 0.0,
+)
+
+# The coordinator hands its own tank to the resolve.
+import asyncio as _tk_aio
+
+from homeassistant.util import dt as _tk_dt
+from harness import FakeEntry as _TkEntry, FakeHass as _TkHass, FakeState as _TkState
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _TkCoordinator
+
+
+def _tk_live(tank_c):
+    """Whether a live coordinator, a warm house two hours before the return, starts its hot water."""
+    hass = _TkHass({"calendar.trip": _TkState("on", attributes={
+        "end_time": (_tk_dt.now() + timedelta(hours=2)).isoformat()})})
+    coord = _TkCoordinator(hass, _TkEntry(data={
+        "away_presence_entity": "calendar.trip", "dhw_enabled": True, "dhw_tank_volume": 300.0,
+        "heat_pump_max_power": 1.5}))
+    coord._current_state = ThermalState(
+        room_temperature=24.0, slab_temperature=24.0, outdoor_temperature=22.0, dhw_temperature=tank_c)
+    _tk_aio.run(coord._resolve_away())
+    return coord._away_state.active, coord._away_state.recovery_active, coord._away_state.dhw_recovery_active
+
+
+R.check(
+    "the live resolve starts a cold tank before the rooms' hour, and null control: not a hot one",
+    (_tk_live(22.0), _tk_live(50.0)) == ((True, False, True), (True, False, False)),
+    str((_tk_live(22.0), _tk_live(50.0))),
+)
+
 R.section("Two-hour boost overlays")
 _boost_now = datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
 _boost_dhw = boost_mod.BoostState()
@@ -5882,6 +5953,61 @@ R.check(
     _pw("weekdays 06:00-07:00, 18:00-19:00")[5] == [(18.0, 19.0)],
     "same reading the flat grammar gives a bare range",
 )
+# The same promise whatever the order: a range with no selector holds on all
+# seven days, typed before a selector, after it, or between two. Before the
+# first selector it used to be dropped from every day, the named ones too.
+_WK_DAILY, _WK_END = (6.0, 8.0), (9.0, 10.0)
+for _where, _spec in (
+    ("before a selector", "06:00-08:00, weekend 09:00-10:00"),
+    ("after a selector", "weekend 09:00-10:00, 06:00-08:00"),
+    ("spelled daily, before a selector", "daily 06:00-08:00, weekend 09:00-10:00"),
+):
+    R.check(
+        f"a dayless segment {_where}, holds on all seven days",
+        _pw(_spec) == [[_WK_DAILY]] * 5 + [[_WK_DAILY, _WK_END]] * 2,
+        f"{_spec!r} -> {_pw(_spec)}",
+    )
+_wk_mid = _pw("Mo 05:00-05:30, 06:00-08:00, weekend 09:00-10:00")
+R.check(
+    "a dayless segment between two selectors holds on all seven days",
+    _wk_mid == [[(5.0, 5.5), _WK_DAILY]] + [[_WK_DAILY]] * 4 + [[_WK_DAILY, _WK_END]] * 2,
+    f"{_wk_mid}",
+)
+_wk_night = _pw("22:00-02:00, weekend 09:00-10:00")
+R.check(
+    "a dayless window across midnight before a selector splits and holds daily",
+    _wk_night is not None
+    and _wk_night[0] == [(0.0, 2.0), (22.0, 24.0)]
+    and _wk_night[5] == [(0.0, 2.0), (9.0, 10.0), (22.0, 24.0)],
+    f"{_wk_night}",
+)
+_wk_over = _pw("06:00-09:30, weekend 09:00-10:00")
+R.check(
+    "a dayless window overlapping a selected one merges on that day only",
+    _wk_over is not None and _wk_over[0] == [(6.0, 9.5)] and _wk_over[5] == [(6.0, 10.0)],
+    f"{_wk_over}",
+)
+R.check(
+    "dayless or daily segments alone still carry no weekly structure",
+    _pw("06:00-08:00, daily 17:00-18:00") is None,
+    f"{_pw('06:00-08:00, daily 17:00-18:00')}",
+)
+# What the card's schedule editor serialises for two daily rows and a weekend
+# row added under them (formatWindows: row order, no selector for "daily").
+_wk_card = "06:00-08:30, 17:00-22:00, weekend 08:00-09:30"
+R.check(
+    "the card's rows with a weekend row added last keep the daily rows, "
+    "and the rendered form of that reads back the same",
+    _pw(_wk_card) == [[(6.0, 8.5), (17.0, 22.0)]] * 5 + [[(6.0, 9.5), (17.0, 22.0)]] * 2
+    and _pw(_fw(_pw(_wk_card))) == _pw(_wk_card),
+    f"{_pw(_wk_card)}",
+)
+for _bad in ("06:00-08:00, Mo 25:00-26:00", "banana, weekend 09:00-10:00", "06:00-08:00, weekend"):
+    R.check(
+        f"a malformed segment beside a dayless one is still refused ({_bad!r})",
+        isinstance(_try_exc(lambda: _pw(_bad)), Exception),
+        "",
+    )
 R.check(
     "a wrapping weekly window splits at midnight like the flat one",
     _pw("weekend 22:00-06:00")[5] == [(0.0, 6.0), (22.0, 24.0)],
@@ -6416,6 +6542,13 @@ R.check(
     "a Saturday plan requires it in the weekend window instead",
     _sat_req and min(_sat_req) >= 10.0 and max(_sat_req) < 12.0,
     f"requirement hours {_sat_req}",
+)
+_mixed_mon = _weekly_requirement_hours(
+    "06:00-08:00, weekend 10:00-12:00", _WDT(2026, 1, 5))
+R.check(
+    "a Monday plan requires hot water in a dayless window typed before the weekend one",
+    _mixed_mon == [6.0 + i * 0.25 for i in range(8)],
+    f"requirement hours {_mixed_mon}",
 )
 R.check(
     "the two requirement sets do not overlap at all",
@@ -42337,6 +42470,7 @@ _ET_KEYS = {
     "manual_plan_slots_overlap": {"start", "end", "next_start"}, "manual_plan_expiry_not_future": {"expires_at"},
     "manual_plan_slot_beyond_window": {"start", "hours"},
     "away_invalid_return_time": {"return_time"}, "boost_no_hot_water": {"entry_ids"},
+    "target_temperature_not_finite": set(),
     "set_thermal_params_no_hot_water": {"entry_ids", "keys"},
     "boost_invalid_duration": {"field", "value", "min", "max"},
     "run_optimization_no_prices": {"entry_ids"},
@@ -42803,6 +42937,8 @@ _ET_NOT_DRIVEN_HERE = set((
     "manual_plan_slot_beyond_window set_thermal_params_no_hot_water simulate_plan_failed windows_empty_range restore_learned_snapshot_undo_refused "
     "simulate_plan_invalid_wood_slots simulate_plan_wood_fuel_not_ready windows_invalid_minute windows_invalid_range run_optimization_refresh_failed run_optimization_sign_in_refused "
     "windows_invalid_time windows_selector_without_range assign_entity_shared assign_entity_duplicate manual_plan_no_hot_water "
+    # features_actuation.py
+    "target_temperature_not_finite "
     # this file
     "diagnose_interval_failed factory_reset_not_applied process_worker_unusable restore_learned_snapshot_no_refit "
     "restore_learned_snapshot_no_snapshot run_optimization_no_prices run_optimization_solve_failed "

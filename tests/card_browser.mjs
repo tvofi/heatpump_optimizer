@@ -49,7 +49,7 @@ import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 import {
-  DEFAULT_SPACE, DEFAULT_DHW, HOUR, planStates, setupSensorStates, qaTopologies, withActuals, layoutCatalogTopo,
+  DEFAULT_SPACE, DHW_SENSOR, dhwHeating, DEFAULT_DHW, HOUR, planStates, setupSensorStates, qaTopologies, withActuals, layoutCatalogTopo,
   namesSlotTarget,
 } from "./card_rig.mjs";
 
@@ -347,7 +347,7 @@ function gridStates(plan) {
         "sensor.pv_sup": { state: "56", attributes: { unit_of_measurement: "°C" } },
         "sensor.pv_dhw": { state: "44", attributes: { unit_of_measurement: "°C" } } }, true]].map(([name, cfg, extra, dhwActive]) => {
       const states = setupStates(processTopology(cfg), extra);
-      if (dhwActive) states[DEFAULT_SPACE].attributes.dhw_heating_active = true;
+      if (dhwActive) states[DHW_SENSOR] = dhwHeating(true);
       return S(name, { states, steps: [["cardClick"], ["page", "setup"], ["clickSel", '[data-setup-view="process"]']] });
     }),
     S("advisor_page", { states: advisor(), steps: [["cardClick"], ["page", "advisor"]] }),
@@ -1241,9 +1241,9 @@ async function processMatrix({ browser, check, plan, out }) {
     st[DEFAULT_SPACE].attributes = {
       ...st[DEFAULT_SPACE].attributes,
       setup_topology: { ...topo, slots },
-      dhw_heating_active: stateName === "S2",
       dhw_setpoint: 55,
     };
+    st[DHW_SENSOR] = dhwHeating(stateName === "S2");
     return st;
   };
   if (out) mkdirSync(out, { recursive: true });
@@ -1530,7 +1530,8 @@ function processCardStates(plan, { hot = false, still = false } = {}) {
     buffer_tank_temp_entity: ["48", "°C"], wood_tank_top_entity: ["58", "°C"], wood_tank_bottom_entity: ["35", "°C"], dhw_temp_entity: ["48", "°C"] };
   const st = planStates(plan);
   for (const [key, [state, unit]] of Object.entries(values)) st[`sensor.example_${key}`] = { state, attributes: unit ? { unit_of_measurement: unit } : {} };
-  Object.assign(st[DEFAULT_SPACE].attributes, { dhw_heating_active: hot, dhw_setpoint: 55,
+  st[DHW_SENSOR] = dhwHeating(hot);
+  Object.assign(st[DEFAULT_SPACE].attributes, { dhw_setpoint: 55,
     setup_topology: { ...topo, slots: topo.slots.map((x) => ({ ...x, entity: x.key in values ? `sensor.example_${x.key}` : null })) } });
   return st;
 }
