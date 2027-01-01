@@ -845,6 +845,25 @@ def covers_now(
     return bool(known_prices_for(entries, [plan_step_start(now)], local_fn))
 
 
+def _tibber_subscription(homes: list[Any]) -> Any:
+    """The first home's subscription, else the only one any home holds (#5188).
+
+    Prices differ by area, so several others are named by position, never guessed.
+    """
+    held = {
+        n: s for n, home in enumerate(homes, 1)
+        if isinstance(home, dict) and (s := home.get("currentSubscription"))
+    }
+    if 1 not in held and len(held) > 1:
+        seen = ", ".join(map(str, held))
+        return PriceFailure(
+            f"Tibber homes {seen} of the account have a subscription and "
+            "the first has none; no home was chosen",
+            SEVERAL_HOMES, homes=seen,
+        )
+    return next(iter(held.values()), None)
+
+
 def prices_from_tibber_payload(
     data: dict[str, Any] | None,
     currency: Any = None,
@@ -860,20 +879,9 @@ def prices_from_tibber_payload(
     homes = ((data.get("data") or {}).get("viewer") or {}).get("homes")
     if not homes:
         return PriceFailure("No homes found in Tibber data", NO_HOMES)
-    # #5188: the first home, else the only home with a subscription; prices
-    # differ by area, so several others are named by position, never guessed.
-    held = {
-        n: s for n, home in enumerate(homes, 1)
-        if isinstance(home, dict) and (s := home.get("currentSubscription"))
-    }
-    if 1 not in held and len(held) > 1:
-        seen = ", ".join(map(str, held))
-        return PriceFailure(
-            f"Tibber homes {seen} of the account have a subscription and "
-            "the first has none; no home was chosen",
-            SEVERAL_HOMES, homes=seen,
-        )
-    subscription = next(iter(held.values()), None)
+    subscription = _tibber_subscription(homes)
+    if isinstance(subscription, PriceFailure):
+        return subscription
     if not subscription:
         # The API answered and the account holds no contract: a successful
         # fetch of nothing, not an API error (pinned in tests/features.py).
