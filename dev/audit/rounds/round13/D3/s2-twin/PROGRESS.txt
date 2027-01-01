@@ -1,12 +1,10 @@
-ts=2027-01-01T14:36:40Z
-killed_by_unique_rows=1302/1335 killed=1267
-  m2_results_jsonl=raw:556 uniq:556 killed:555
-  m2_features_block_jsonl=raw:486 uniq:486 killed:454
+ts=2027-01-01T14:56:00Z
+killed_by_unique_rows=1311/1335 killed=1271
+  m2_results_jsonl=raw:558 uniq:558 killed:557
+  m2_features_block_jsonl=raw:493 uniq:493 killed:456
   m2_entities_block_jsonl=raw:229 uniq:229 killed:228
   m2_model_block_jsonl=raw:27 uniq:24 killed:23 (+1 equiv twin: accuracy.py:350#2)
   m2_plan_block_jsonl=raw:7 uniq:7 killed:7
-m2_debt_results_jsonl=raw:116 killed:1 (accuracy.py:235 killed by typing_ruler 29->30)
-m2_listed_results_jsonl=raw:111 killed:3 (const.py:1651, entry_config.py:78, store.py:113)
-active_jobs=fblock_p2(486/515, R8-P3 prelude 12.8KB), act_env(env_drift 10/14), debt_p2(116/177), listed_p1(110/646)
-stale_pins_found=inputs.py:1253(block_duty), entity.py:277(structure), inputs.py:552(structure), sensor.py:1492(entities->features_surface:1762)
-equiv_twin_found=accuracy.py:350#2 (lead_sigma dict unique keys; #1 killed by features_model)
+m2_debt_results_jsonl=raw:127 killed:1
+m2_listed_results_jsonl=raw:204 killed:4
+active_jobs=fblock_p3(493/515, skipping R8-P3), act_env(env_drift 12/14), debt_p2(127/177), listed_p1(204/646)
