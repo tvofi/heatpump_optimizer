@@ -1,5 +1,5 @@
 """V2+V3 for D14-s2-72. Real solves over every golden SCENARIO: does a rejected re-plan leave a requirement/availability that differs in VALUE, and does restoring it change the plan?
-Run from the worktree root: PYTHONPATH=tests/hastub python3 $HOME/verify-D14-3/v2_72_real_solves.py <shard> <nshards>
+Run from the worktree root: PYTHONPATH=tests/hastub python3 $HOME/verify-D14-3/v2_72_real_solves.py <shard> <nshards> [--stress]
 Metric: _co_optimize calls handing back the incumbent with a state not value-equal to the entry state; scenarios whose captured payload differs with the restore in place."""
 import logging, sys, time
 from pathlib import Path
@@ -29,6 +29,10 @@ def wrap(self, *a, **k):
     return out
 O.HeatPumpOptimizer._co_optimize = wrap
 TOT = {}
+if "--stress" in sys.argv:  # a legionella cycle due (its step is the one requirement term that reads the space plan) and PV surplus, over prices x weather
+    golden.SCENARIOS = {f"st_{p}_{w}_{hs}_{r}": dict(price_profile=p, weather_profile=w, state_overrides=dict(dhw_hours_since_legionella=float(hs), room_temperature=r))
+        for p in ("winter_typical", "winter_extreme", "shoulder", "summer_typical") for w in ("winter_cold", "shoulder") for hs in (120, 200) for r in (19.5, 21.0)}
+    golden.PV_SCENARIOS = set(golden.SCENARIOS)
 for i, (name, spec) in enumerate(golden.SCENARIOS.items()):
     if i % n != sh: continue
     S.clear(); H.c = 0; FIX = False; t = time.time(); p = golden.capture(name, spec); s = dict(S); ex = H.c
