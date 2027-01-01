@@ -2,6 +2,8 @@ A version can now be tried before it is released to everyone. `tools/release/sta
 
 The trial also refuses a notes heading with a trailing blank (the exact heading is now what a regular stamp requires too, as `release.yml` does), reads origin again right before its push and refuses when a regular version at or above its own has landed, and, run without `--push`, prints how to remove the local tag it leaves. Nothing here merges before v12.0.1.
 
+Not covered here: the README "To go back" text and the way-back block `trial_notes` writes do not name two cases. A learning file saved by a newer store version is kept and never overwritten, so learning is lost at every restart; a trial that raises `CONFIG_ENTRY_VERSION` does not load after going back. The backup step covers both.
+
 ## Head
 
 `636bd5f6d89733390a67c7fd48571eb993b5b008`
@@ -33,7 +35,7 @@ none
 
 ## Forward-carry
 
-README "To go back" and `trial_notes` do not name two cases: a learning file saved by a newer store version is kept and never overwritten, so learning is lost at every restart; a trial that raises `CONFIG_ENTRY_VERSION` does not load after going back. The backup step covers both. Carry: R13-BETA-CHANNEL
+none
 
 ## Friction
 
