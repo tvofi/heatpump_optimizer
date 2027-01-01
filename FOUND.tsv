@@ -2,3 +2,5 @@ sent_utc	head	finding	blocking	settled_by	how_checked
 23:21Z	5258ae0883	F1 debugger.py:672-681 Recorded._reported walks every recorded report of the entity for every kept row, in each of the four windows: quadratic	blocking	open	probes/p1_reported.py at base and head
 23:33Z	5258ae0883	F2 tests/replay.py:3626 fetched_prices: each quarter takes the price of the quarter before, since a price sensor writes its row after the quarter begins (29 of 30 quarters of install-away.json)	blocking	open	probes/p4_tibber_quarter.py
 23:33Z	5258ae0883	F3 debugger.py:468-477 sensor_sanity and :551 week_solve_ms still count published rows, not planning cycles (sibling of 5413)	blocking	open	probes/p7_rows_as_cycles.py
+23:34Z	5258ae0883	F4 tests/replay.py:3626-3627 fetched_prices: an unavailable row in the middle of the price sensor's record gives no price although the home's issued prices hold it	blocking	open	probes/p8_price_hole.py
+23:34Z	5258ae0883	F5 debugger.py:1130-1131: the self-tests repaired at setup run before the first solve, so the solver test is stored as no_plan for good	blocking	open	probes/p6_self_tests_at_setup.py
