@@ -1,14 +1,13 @@
-updated_utc=2027-01-01T13:08:08Z
+updated_utc=2027-01-01T13:19:01Z
 baseline_sha=9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
-load1=11.37
+load1=4.53
 m1_census=1383/1383
 equiv_verify=35/35 hold (0 counterexamples)
-m2_killed_by_rows=1246/1335 (93.3%)
+m2_killed_by_rows=1256/1335 (94.1%)
   m2_results_jsonl=546 (killed=545, unkilled=1)
-  m2_features_block_jsonl=444/515 (killed=373, unkilled=71)
-  m2_entities_block_jsonl=225/229 (killed=208, unkilled=17)
+  m2_features_block_jsonl=450/515 (killed=377, unkilled=73)
+  m2_entities_block_jsonl=229/229 (killed=209, unkilled=20)
   m2_model_block_jsonl=24/24 (killed=18, unkilled=6)
   m2_plan_block_jsonl=7/7 (killed=7, unkilled=0)
-maps_done=features.py(514/515), entities.py(226/229), features_model.py(24/24), features_plan.py(7/7)
-active_jobs=fblock(features.py), eblock_p3(entities.py 30/34), act_env(env_drift_cold_base -> 14 sites)
+active_jobs=fblock(features.py 450/515), act_env(env_drift_cold_base -> 14 sites)
 confirmed_stale_pins_so_far=inputs.py:1253 (block_duty), entity.py:277 (structure), inputs.py:552 (structure)
