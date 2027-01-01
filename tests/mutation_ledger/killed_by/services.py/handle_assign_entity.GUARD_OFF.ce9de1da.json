@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/services.py:handle_assign_entity GUARD_OFF ce9de1da",
+  "killed_by": "tests/entities.py",
+  "old": "        if setpoint is not None:",
+  "reason": "Recorded by hand at c1e41db2f5: the mutant took tests/entities.py from rc=0 failed=0 to rc=1 failed=2; the check 'a dumb mixing valve persists the manual setpoint without an entity' goes red."
+}

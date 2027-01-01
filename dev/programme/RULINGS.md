@@ -387,7 +387,8 @@ orchestrator's.
   section 11's.)
 - 2026-11-09: "You should have at least one new feature in custom_components or
   3-5 bug fix PRs touching that path between the stamps, if I don't tell you
-  otherwise".
+  otherwise". (Orchestrator's reading: the releases ruling of 2026-12-31, under
+  Round 13 rulings, narrows this on what lies between stamps.)
 - 2026-11-13: "Every release requiring extra steps should either be shipped with
   an automated migration script or very clearly describe the human action needed
   at the beginning of the release notes."; "the incorrect config flow text and
@@ -631,30 +632,132 @@ second copy was found.
   might still run until the new gate is built, but you verify all relevand
   checks were completed before merge. I still want round 13 to start as
   early as feasible, defferals allowed"
-- 2026-12-30, (Batch R + Combi is part of v12.0.0; the deferrals allowed the
-  same day do not cover it) "The big batch stays in round 12 so v12 earns
-  its version bump. It should land efficiently and optimally"
-- 2026-12-30, (three decisions for the close of round 12, as put to the owner
-  and recorded in #3394, comment 8241494719: 1. "An exception for `stress.py`
-  in the first merge and the big batch. It goes red because many plans change,
-  not because anything is slow. In return, speed has to be proven against two
-  older versions, every case that can't be compared is listed, and the final
-  run has to compare all 54 cases." 2. ""Fully green" means that GitHub's
-  combined check, `gate`, is green in a full run. A separate report,
-  `ci-ratchet`, never blocks anything today. If it's red, I give the cause in
-  writing, but it doesn't stop the release." 3. "Release before the branch
-  clean-up. [...] The records are still finished before the release.") "yes to
-  all three". The quoted passages are the question's words (#3394, comment
-  8241494719). The two older versions are main and 2ac50c3b08; the first merge
-  was #5029 when this was asked, which closed unmerged; the big batch is #5033,
-  and the sweep has 55 cases since #5031.
 - 2026-12-30, (both finders of dimension D15 work with the diagnostics of real
   installations) "Keep D15 local / Both D15 finders run as Claude seats
   [...]; nothing goes to Google"
 - 2026-12-30, (the round's plan page) "That is not the mechanical html, use
   tracked tools and local overlays, do not handwrite."
-- 2026-12-30, (who builds Batch R + Combi after its second review) "Dont take
-  the batch over if it truly would cost a day."
+
+## Round 13 rulings, 2026-12-30 and 2026-12-31
+
+Text in parentheses says what an entry binds. The section's entries come from
+the lead's session; no second copy.
+
+- 2026-12-30 (every session): "run long scripts in the background so you stay
+  responsive"
+- 2026-12-30 (every session): "Make sure everything you and antigravity does
+  makes optimal use of prompt cache and has optimal token use"
+- 2026-12-30 (which seats may run before the finders): "Do not dispatch finders
+  for round 13 yet, only fixers and designers and their reviewers." Replaced by
+  the next entry once its conditions hold.
+- 2026-12-31 (start of round 13's finders), asked "May I start the finders as
+  soon as that's the case, without asking you again?", answered "Yes". The case,
+  in the orchestrator's wording: the evaluation reviewed, ruled and merged; the
+  full-coverage rule on `main`;
+  the three Home Assistant dependency changes on `main`; the baseline pinned
+  with architecture score and scopes check.
+- 2026-12-30 (`R13-ARCHITECT-PLAN`, `R13-CARD-HOUSE`,
+  `R13-PROCESS-VIEW-LOOSE-PIPE`, `R13-NZONE-FULL-MODEL`): "Yes, the card may go
+  to design review. Only one small thing, the process view has a pipe that leads
+  to nowhere. Up to the fixer to solve. The fix for this, including the other
+  R13 planned items (including the full N-zone model implementation) will go to
+  the R13 architect planner, to plan optimally together with the finders issues
+  and his architecture score and objective function convergence goals."
+- 2026-12-31 (`R13-CARD-HOUSE`, the card design "the house", approved): "Card
+  looks great and I want it built that way. Minor detail, nothing happens when
+  why now is expanded"
+- 2026-12-31 (`R13-OWNER-CI-TIME`): "One group I want in round 13, a CI
+  optimization group. It should aim for safely reducing the median CI time by
+  30-50%, by for example scopeing both which scripts run and which parts of
+  scripts run, sharding, ideally dynamic sharding, eliminating waiting time,
+  among other improvements. Both github, cloud and standin ci in scope"
+- 2026-12-31 (`R13-OWNER-CI-TIME`, dynamic sharding): "What I meant with
+  dynamic sharding was that ci rebalances itself by moving shards blocks as test
+  script length increases" (orchestrator's reading: a shared list that machines
+  take blocks from is dropped; shards are rebalanced from recorded block times).
+- 2026-12-31 (`R13-HA-DEPS`; settling a group's carries,
+  `dev/governance/rules/finding-propagation.md`; v12.0.0), three questions,
+  given here in the orchestrator's wording: 1. whether automatic Home Assistant
+  updates wait 24 hours, not 6, and automatic merging may be switched on after a
+  trial run the lead has checked; 2. whether dismissed or moved carries settle a
+  group only beside at least one implemented one; 3. the exemption of
+  `valve_storage_low_target` (+0.124 %) in v12.0.0. The whole answer: "1. Yes.
+  2. Yes, but any remaining carries must also be routed to live groups. 3.
+  Accept." Of the second half of answer 2 the owner said later "this is not an
+  addition, it is existing policy": it is the rule in `finding-propagation.md`.
+  Answer 3 was spent with v12.0.0.
+- 2026-12-31 (serious bugs that are open before round 13's plan, asked whether
+  small, contained fixes may merge before it): "You decide case by case based
+  on whether it is likely to cause much rework or not after the architect has
+  planned his architecture and objective function work"
+- 2026-12-31 (the second finder of each pair in round 13; orchestrator's
+  reading: it does not end the ruling of 2026-12-30 that both D15 finders run as
+  Claude seats and nothing goes to Google): "You use as many of
+  antigravity's finders as the allowance allow (I think it should almost cover
+  it), then you backfill with a mix of fable 5.2 and opus 5.5 depending on area,
+  to make the last pairs with your normal opus 5.6 finders"
+- 2026-12-31 (improvement ideas, round 13 only): "For this round I want three
+  opus seats look at the full integration holistically from a usefulness/user
+  experience perspective, then propose at least 15 improvements each, then a
+  judge deduplicates, consolidates and rank the ideas, which comes to me as
+  decision cards, any that I accept goes to the architect planner to plan the
+  implementation."
+- 2026-12-31 (development framework), answers to four cards. To the first, as
+  recorded: stay on our own setup and do not move to an outside agent platform.
+  To the second: "Yes, in the planned gate" (orchestrator's reading: a claim
+  without a recorded test run counts as unverified). To the third: "Run the test
+  only" (orchestrator's reading: on noting agent starts in advance; the test
+  read 0 % removed, so nothing is built). To the fourth: "Try it now"
+  (orchestrator's reading: a fixed script in Claude Code leads about five small
+  changes, beside today's way).
+- 2026-12-31 (state), answers to four cards. "Yes, with a status field"
+  (orchestrator's reading: round, critical path and merged are worked out when
+  read). "Yes" (orchestrator's reading: a source that is too old reads unknown,
+  and a dead one is repaired or removed). "Yes, in round 13" (orchestrator's
+  reading: one record and one writer for each job, message, result and verdict,
+  after the merge gate). "Count first" (orchestrator's reading: a database only
+  if more than 20 % of new cases would have been prevented by one).
+- 2026-12-31 (releases; narrows the entry of 2026-11-09 under Releases on what
+  lies between stamps, orchestrator's reading): "Plan for a version bump at each
+  round and as today, but try to do only 3 minor bumps within a round. Hotfixes
+  always go out immediately. Consider a beta channel with up to 10 releases
+  within a round"
+- 2026-12-31 (improvement ideas for round 13, answers to the cards, as
+  recorded; the cards, by these short names, are `CARDS.json` on
+  `probe/pre-t-judge-r13-ideas`): accepted `thermostat`, `safe-if-stopped`,
+  `honest-saving`, `phone-messages`, `cold-alarm`, `all-well`, `pause`,
+  `still-learning`, `price-sources`, `fewer-entries` (withdrawn
+  the same day, see `clear-first-setup` below), `first-hour`,
+  `hot-water-by`, `feel-buttons`, `comfort-choice`, `backup-heater`,
+  `look-back`, `fewer-notices`, `family-view`, `power-limit`, `plan-calendar`,
+  `pump-recipes`, `hot-water-device`; refused `typed-prices`; `calm-releases`
+  is answered by the releases entry above; the rest later.
+- 2026-12-31 (round 13 finders that returned with cells unreached): "Remember
+  coverage should be complete, so you have to cover with more finders or give
+  generous time limits"
+- 2026-12-31 (seats that run long): "Start long running finders with the two-way
+  communication and heartbeat and tell them to run long scripts in the
+  background (if possible without timing out) so you can verify the liveness of
+  them"; "There is a tracked tool for two way" (orchestrator's reading:
+  `seat_comms.sh`, an out-of-tree prototype).
+- 2026-12-31 (`clear-first-setup`, in place of the withdrawn `fewer-entries`):
+  "I want to revert the decision on the 80 to 15 entities change, but change the
+  group to instead be very very clear on first onboarding which settings are
+  mandatory and which are not, and be clear about which additional ones helps
+  the most. (if it is not clear already, then the group drops altogether)"; and:
+  "There is already some functionality like this in the card that might need to
+  be aligned with this, so we dont create two sources of truth"
+- 2026-12-31 (one source of truth, on four proposals, given here in the
+  orchestrator's wording: a rule in `dev/governance/roles/fixer.md` step 17; a
+  wider step 8 in `dev/governance/dimensions/D7.md` and step 1 in
+  `dev/governance/roles/architect-planner.md`; a test that compares the card
+  with the Python code; no new score metric; all three changes still to be merged):
+  "Agree all 4"
+- 2026-12-31 (the board; adds to the entries on owed work under Priority): "The
+  rule is, you should always act on all new board lines, record their
+  disposition, in the same turn"; and, on the reading after each compaction:
+  "The point with your policy and rulings re-read is to always follow those
+  rules"
 
 ## Superseded, spent or expired
 
@@ -675,3 +778,13 @@ Entries retired up to 2026-12-26 are in
   big batch if it fails multiple review rounds. Your cloud capacity is 28
   seats by the way. I can have antigravity fire up its own cloud as well if
   helpful" Superseded the same day by "Take over the lead".
+- 2026-12-30, the three decisions for the close of round 12 (the `stress.py`
+  exception, what "Fully green" means, release before branch clean-up; #3394,
+  comment 8241494719), "yes to all three": spent with v12.0.0.
+- 2026-12-30, (Batch R + Combi is part of v12.0.0; the deferrals allowed the
+  same day do not cover it) "The big batch stays in round 12 so v12 earns
+  its version bump. It should land efficiently and optimally" Spent with v12.0.0.
+- 2026-12-30, (who builds Batch R + Combi after its second review) "Dont take
+  the batch over if it truly would cost a day." Spent with v12.0.0.
+- 2026-12-31, the card `fewer-entries`, accepted: withdrawn the same day by "I
+  want to revert the decision on the 80 to 15 entities change".

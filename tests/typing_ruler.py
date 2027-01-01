@@ -47,17 +47,20 @@ names the lever it exists to stop:
    there are error lines located inside it (55, measured), so the two numbers
    part company and this refuses. ``run.sh`` exports
    ``PYTHONPATH=$PWD/tests/hastub``, so that is not a hypothetical.
-2. **The pin guard.** The installed mypy and homeassistant-stubs versions must
-   equal the recorded pins, and the interpreter must meet ``python_min``. A
-   number from an unpinned tool is not the census. The pin is that PAIR and
-   nothing more: the integration's own requirements are installed unpinned
-   because homeassistant-stubs constrains the same packages, so pinning them
-   beside it does not tighten anything -- it makes the install unsatisfiable.
-   Their resolution is recorded in the census rather than asserted.
+2. **The pin guard.** The installed mypy must equal the recorded pin, the
+   installed homeassistant (whose own ``py.typed`` annotations mypy reads) the
+   hashed lock's pin, and the interpreter must meet ``python_min``. A number
+   from an unpinned tool is not the census. The pin is that PAIR and nothing
+   more: the integration's own requirements carry no version in the budget
+   because homeassistant constrains the same packages, so pinning them beside
+   it does not tighten anything -- it can make the install unsatisfiable.
+   Their resolution is recorded in the census rather than asserted. The
+   homeassistant version lives in the lock alone, so a routine bump of it
+   never touches the budget file.
 3. **The exit-status guard.** mypy must exit 0 or 1. A toolchain that dies
    emits a line or two and a naive counter reads that as a near-perfect score;
    guard 1 catches it too, from the other side, since the dying line's path is
-   inside the stubs package rather than the integration.
+   inside an installed package rather than the integration.
 4. **The suppression-surface guard.** Nothing in the tree may suppress a
    diagnostic. Stated as that property because an enumeration WAS the defect:
    this guard shipped inspecting four repo-root config file *names*, and mypy's
@@ -93,8 +96,8 @@ not read as coverage:
   ``by_module`` table both show it, and it is not a suppression.
 
 WHAT THIS DOES NOT DO. It does not annotate anything, and it does not close
-#303. It also cannot run on a box below Python 3.14.2: the pinned stubs will
-not install there, so ``--mypy`` refuses instead of quietly measuring
+#303. It also cannot run on a box below Python 3.14.2: the pinned
+homeassistant will not install there (its Requires-Python), so ``--mypy`` refuses instead of quietly measuring
 something else. See #504 -- the ruler is authoritative in CI, and a local
 ``--mypy`` is available only where the pins install.
 """
@@ -403,18 +406,16 @@ def installed_version(dist: str) -> str | None:
 def requirement_lines(budget: dict) -> list[str]:
     """The pins, as pip lines. The third-party names carry NO version.
 
-    They are the integration's own requirements, present so ``import-not-found``
-    is zero, and homeassistant-stubs pins its own dependency ranges over the
-    same packages. Pinning them beside it is therefore not a tightening but an
-    unsatisfiable resolution -- CI refused exactly that with ``Cannot install
-    aiohttp==3.14.3 and homeassistant-stubs because these package versions have
-    conflicting dependencies``. The stubs decide; ``environment`` below records
-    what they decided.
+    They are present so ``import-not-found`` is zero, and homeassistant pins
+    its own dependency ranges over the same packages, so pinning them beside it
+    is not a tightening but a possibly unsatisfiable resolution. The lock
+    decides; ``environment`` below records what it decided. ``homeassistant``
+    is one of those names: its version is the lock's alone, and guard 2 holds
+    the installed one to it.
     """
     ruler = budget["ruler"]
     return [
         f"mypy=={ruler['mypy']}",
-        f"homeassistant-stubs=={ruler['homeassistant_stubs']}",
         *sorted(ruler["third_party"]),
     ]
 
@@ -551,41 +552,50 @@ def stable_pin_status(
     return "ok", f"the typing lock pins homeassistant {pin}; the stable image runs {stable}"
 
 
-def third_party_versions(budget: dict) -> dict[str, str]:
+def third_party_versions(budget: dict, version_of=None) -> dict[str, str]:
+    version_of = version_of or installed_version
     return {
-        name: installed_version(name) or "MISSING"
+        name: version_of(name) or "MISSING"
         for name in sorted(budget["ruler"]["third_party"])
     }
 
 
-def check_pins(report: Report, budget: dict) -> bool:
+def check_pins(report: Report, budget: dict, *, lock_text: str | None = None,
+               version_of=None) -> bool:
     """Guard 2. The interpreter and the two load-bearing pins.
 
-    The pin is a PAIR -- mypy and the stubs -- and only that pair is asserted.
-    The third-party resolution is reported rather than asserted, because the
-    stubs own it.
+    The pin is a PAIR -- mypy and homeassistant -- and only that pair is
+    asserted: mypy against the budget, homeassistant against the lock. The
+    third-party resolution is reported rather than asserted, because the lock
+    owns it. ``lock_text`` and ``version_of`` default to the committed lock and
+    the running environment.
     """
     ruler = budget["ruler"]
+    lock_text = LOCK.read_text() if lock_text is None else lock_text
+    version_of = version_of or installed_version
     minimum = tuple(int(p) for p in ruler["python_min"].split("."))
     running = sys.version_info[: len(minimum)]
+    ha_pin = lock_pins(lock_text).get("homeassistant")
     ok = report.check(
         f"interpreter is at least Python {ruler['python_min']}",
         running >= minimum,
         f"running {'.'.join(str(p) for p in running)}; "
-        f"homeassistant-stubs=={ruler['homeassistant_stubs']} will not install below "
-        f"{ruler['python_min']} (#504)",
+        f"homeassistant {ha_pin or '(unpinned)'} will not install below "
+        f"{ruler['python_min']} (its Requires-Python; #504)",
     )
-    for dist, pin in (
-        ("mypy", ruler["mypy"]),
-        ("homeassistant-stubs", ruler["homeassistant_stubs"]),
-    ):
-        got = installed_version(dist)
+    ok &= report.check(
+        f"{LOCK.name} pins homeassistant", ha_pin is not None,
+        "no `homeassistant==` line, so there is nothing to hold the installed one to",
+    )
+    for dist, pin in (("mypy", ruler["mypy"]), ("homeassistant", ha_pin)):
+        got = version_of(dist)
         ok &= report.check(
-            f"{dist} is pinned at {pin}", got == pin, f"found {got or 'nothing'}"
+            f"{dist} is pinned at {pin}", pin is not None and got == pin,
+            f"found {got or 'nothing'}",
         )
-    resolved = third_party_versions(budget)
+    resolved = third_party_versions(budget, version_of)
     report.note(
-        "third-party resolution (chosen by the stubs, recorded not asserted)",
+        "third-party resolution (chosen by the lock, recorded not asserted)",
         ", ".join(f"{n}=={v}" for n, v in resolved.items()),
     )
     # A missing requirement is not a style question: it turns into
@@ -698,13 +708,12 @@ def measure(report: Report, budget: dict) -> dict | None:
         # measurement and the job log, where it is always current.
         "by_module": dict(sorted(by_module.items(), key=lambda kv: (-kv[1], kv[0]))),
         "type_ignores": ignores,
-        # Provenance, not a constraint. The stubs choose these versions, so
+        # Provenance, not a constraint. The lock chooses these versions, so
         # recording them is how a resolution change becomes visible beside the
         # number it moved instead of being invisible behind it.
         "environment": {
             "python": ".".join(str(p) for p in sys.version_info[:3]),
             "mypy": installed_version("mypy"),
-            "homeassistant-stubs": installed_version("homeassistant-stubs"),
             **third_party_versions(budget),
         },
     }
@@ -937,6 +946,49 @@ def selftest(report: Report, budget: dict) -> None:
         "a mypy pin of 0.0.0+never-installed matched the committed lock",
     )
 
+    # Guard 2's second pin is the installed homeassistant, held to the lock's
+    # own line. Injected lock text and lookup, so no toolchain is needed.
+    pinned = json.loads(json.dumps(budget))
+    pinned["ruler"]["python_min"] = "3.0.0"
+    pin_lock = "homeassistant==2030.1.2 \\\n"
+
+    def guard2(installed: str | None, lock_text: str = pin_lock) -> bool | str:
+        def version_of(dist):
+            return {"mypy": pinned["ruler"]["mypy"],
+                    "homeassistant": installed}.get(dist, "1.0.0")
+        with contextlib.redirect_stdout(io.StringIO()):
+            try:
+                return check_pins(Report("guard 2 arm"), pinned,
+                                  lock_text=lock_text, version_of=version_of)
+            except KeyError as exc:
+                return f"KeyError {exc}"
+
+    got = (guard2("2030.1.2"), guard2("2030.1.3"), guard2(None),
+           guard2("2030.1.2", "mypy==1 \\\n"))
+    report.check(
+        "guard 2 accepts the lock's homeassistant and refuses another, none, "
+        "or a lock without the pin",
+        got == (True, False, False, False),
+        f"equal, differing, missing, unpinned lock gave {got}",
+    )
+    lines = requirement_lines(budget)
+    report.check(
+        "the requirement lines name homeassistant unversioned and no stubs package",
+        "homeassistant" in lines
+        and not any(_dist_key(x).startswith("homeassistant-stubs") for x in lines),
+        f"{lines}",
+    )
+    ruler = budget["ruler"]
+    held = [k for k in ruler if _dist_key(k).startswith("homeassistant")]
+    held += [n for n in ruler["third_party"]
+             if n.startswith("homeassistant") and n != "homeassistant"]
+    report.check(
+        "the ruler block holds no versioned homeassistant, so an HA bump "
+        "leaves the budget file alone",
+        not held and "homeassistant" in ruler["third_party"],
+        f"versioned: {held}; third_party: {ruler['third_party']}",
+    )
+
     checks, failures, text = _arm(None)
     report.check(
         f"guard 5: unset prints how to enable it and fails nothing",
@@ -1119,9 +1171,9 @@ def main() -> int:
 
     if args.mypy:
         ruler = budget["ruler"]
+        ha_pin = lock_pins(LOCK.read_text()).get("homeassistant", "unpinned")
         report = Report(
-            f"typing ruler (mypy {ruler['mypy']}, "
-            f"homeassistant-stubs {ruler['homeassistant_stubs']}, stub-free)"
+            f"typing ruler (mypy {ruler['mypy']}, homeassistant {ha_pin}, stub-free)"
         )
         mypy_checks(report, budget, args.emit)
         return report.close("typing-ruler checks")

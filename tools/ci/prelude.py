@@ -105,6 +105,7 @@ DELIVERY_DIR = "dev/programme/delivery/"
 # lane_reads_delivery.py's recording, above. `lane_gates` pins it.
 LANE_GATE = {("tests.yml", "arch-instrument"): "machinery_rowblind",
              ("tests.yml", "closures"): "machinery",
+             ("tests.yml", "closures-shard"): "machinery",
              ("governance.yml", "env-matrix"): "machinery",
              ("governance.yml", "instrument-self-tests"): "machinery"}
 CLOSURES_JSON = HERE.parents[1] / "tests" / "closures.json"
@@ -417,7 +418,7 @@ def machinery(changed: "list[str] | None", closures_json: Path = CLOSURES_JSON, 
 
 #: (workflow, job) -> the `stand_down` lane name its steps gate on; `light_gates` pins it.
 LIGHT_GATE = {("tests.yml", "browser"): "browser", ("tests.yml", "typing"): "typing",
-              ("tests.yml", "closures"): "closures", ("governance.yml", "env-matrix"): "env-matrix",
+              ("tests.yml", "closures"): "closures", ("tests.yml", "closures-shard"): "closures", ("governance.yml", "env-matrix"): "env-matrix",
               ("hassfest.yml", "hassfest"): "hassfest", ("validate.yml", "validate-hacs"): "validate",
               ("tests.yml", "coverage"): "coverage", ("tests.yml", "coverage-ratchet"): "coverage"}
 
@@ -428,7 +429,7 @@ def _job_text(workflows: Path, wf: str, job: str) -> str:
 
 
 def light_gates(workflows: Path = HERE.parents[1] / ".github" / "workflows") -> dict:
-    """(workflow, job) -> the lane names its job-level `env:` reads from `inputs.stand_down`,
+    """(workflow, job) -> the lane names its job-level `env:` or `if:` reads from `inputs.stand_down`,
     and for a LIGHT_LANES job whether every step past its first reads that variable."""
     pat = r"\n      (\w+): \$\{\{[^\n]*contains\(format\(' \{0\} ', inputs\.stand_down\), ' ([\w-]+) '\)"
     got = {}
@@ -437,6 +438,10 @@ def light_gates(workflows: Path = HERE.parents[1] / ".github" / "workflows") -> 
         env = re.search(r"\n    env:\n((?:      [^\n]*\n)+)", "\n" + text)
         reads = re.findall(pat, "\n" + env.group(1)) if env else []
         names = {n for _, n in reads}
+        # A job that stands down whole (closures-shard) negates the same call in its own `if:`.
+        cond = re.search(r"\n    if: ([^\n]*\n(?:      [^\n]*\n)*)", "\n" + text)
+        names |= set(re.findall(r"&& !contains\(format\(' \{0\} ', inputs\.stand_down\), ' ([\w-]+) '\)",
+                                cond.group(1))) if cond else set()
         if lane in STEP_GATED:
             steps = re.split(r"\n      - ", text.split("\n    steps:\n", 1)[-1])[2:]
             var = reads[0][0] if reads else "-"
@@ -1244,6 +1249,15 @@ def self_test() -> int:
     # recording earned, so a row-reading lane cannot drift to the row-blind one.
     check("C7a-row: each machinery lane's job names exactly its own machinery input",
           lane_gates(), {k: {v} for k, v in LANE_GATE.items()})
+    with tempfile.TemporaryDirectory() as td:
+        wd = Path(td)
+        src = HERE.parents[1] / ".github" / "workflows"
+        for wf in {w for w, _ in LIGHT_GATE}:
+            (wd / wf).write_text((src / wf).read_text()
+                                 .replace("&& !contains(format(' {0} ', inputs.stand_down), ' closures ')", ""))
+        check("#3885: closures-shard's own `if:` reads the light stand-down, and losing it is seen (null control)",
+              (light_gates()[("tests.yml", "closures-shard")], light_gates(wd)[("tests.yml", "closures-shard")]),
+              ({"closures"}, set()))
     with tempfile.TemporaryDirectory() as td:
         wd = Path(td)
         for wf in {w for w, _ in LANE_GATE}:

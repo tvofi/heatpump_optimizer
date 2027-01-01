@@ -66,7 +66,7 @@ _StorePayload = TypeVar("_StorePayload", bound=Mapping[str, Any] | Sequence[Any]
 #: integration, on the floor (#1869). Empty, ``except`` catches nothing.
 _DOWNGRADE: tuple[type[Exception], ...] = ()
 try:
-    from homeassistant.helpers.storage import UnsupportedStorageVersionError
+    from homeassistant.exceptions import UnsupportedStorageVersionError
 except ImportError:  # the declared floor
     pass
 else:

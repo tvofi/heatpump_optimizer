@@ -644,6 +644,16 @@ jobs:
           python3 -I dev/audit/harnesses/r12_early_red_replay.py --self-test | tee "$RUNNER_TEMP/early-red-replay-self-test.txt"
           grep -Eq '^r12_early_red_replay self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/early-red-replay-self-test.txt"
 
+      # The stale-hash census tools/ci/ha_typing_bump.py imports, over fabricated
+      # lock text in both directions. No network.
+      - name: Show the stale-hash census reading a kept hash set as stale and a fresh one as not
+        id: dependabot-stale-hash
+        if: ${{ !cancelled() && steps.scope.outputs.dependabot-stale-hash == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I dev/audit/harnesses/dependabot_stale_hash.py --self-test | tee "$RUNNER_TEMP/dependabot-stale-hash-self-test.txt"
+          grep -Eq '^dependabot_stale_hash self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/dependabot-stale-hash-self-test.txt"
+
       # The convergence record's loop ledger (R11-PRE-ROUND-METRICS part 2; cards
       # P7 and L1): escapes by found_by and owning dimension, injected, refix and
       # the countermeasure loop per round and week; a partial ledger reads unread.
@@ -1537,8 +1547,6 @@ jobs:
           grep -Eq '^agy_cloud_dispatch self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/agy-cloud-dispatch-self-test.txt"
           python3 -I tools/audit/seat/agy_cloud_health.py --self-test | tee "$RUNNER_TEMP/agy-cloud-health-self-test.txt"
           grep -Eq '^agy_cloud_health self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/agy-cloud-health-self-test.txt"
-          python3 -I tools/audit/seat/agy_cloud_admin_merge.py --self-test | tee "$RUNNER_TEMP/agy-cloud-admin-merge-self-test.txt"
-          grep -Eq '^agy_cloud_admin_merge self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/agy-cloud-admin-merge-self-test.txt"
           python3 -I tools/audit/seat/agy_dispatch_brief.py --self-test | tee "$RUNNER_TEMP/agy-dispatch-brief-self-test.txt"
           grep -Eq '^agy_dispatch_brief self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/agy-dispatch-brief-self-test.txt"
           python3 -I tools/audit/seat/agy_sync_from_claude.py --self-test | tee "$RUNNER_TEMP/agy-sync-from-claude-self-test.txt"

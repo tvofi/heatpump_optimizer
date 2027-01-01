@@ -669,7 +669,7 @@ lane_units() {
   run "$PYTHON" tests/structure.py
   # The typing ratchet (#303). The `# type: ignore` count is a source scan and
   # runs here on every pull request. The error count and its per-code split
-  # need the pinned mypy/homeassistant-stubs pair, which the `typing` CI job
+  # need the pinned mypy/homeassistant pair, which the `typing` CI job
   # installs -- and which HPO_TYPING_PYTHON runs HERE when a seat has installed
   # it too (#1095). Unset, the script prints the uv command and what is going
   # unchecked; set to an unpinned interpreter it FAILS, because guard 2 runs

@@ -230,7 +230,9 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
     - missing or invalid input returns `None` or refuses, never a guess;
     - the existing mechanism, never a parallel one: entity descriptions,
       repairs, diagnostics, translations, the store's versioned migration;
-    - the smallest public surface, testable without HA; no concept duplicated;
+    - the smallest public surface, testable without HA;
+    - one place decides each fact, rule, default, ranking or text; the rest read
+      it, or a named check compares them on every run;
     - `tests/structure.py` and `tools/audit/archscore/score.py --diff` not
       regressed, or the raise path below where only it lands the better
       architecture; a production diff also takes sound score gains in code it

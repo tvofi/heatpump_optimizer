@@ -30,11 +30,10 @@ updates:
     cooldown:
       default-days: 3
     open-pull-requests-limit: 2
-    # homeassistant-stubs and mypy are pinned in tests/typing_budgets.json
-    # (#504, #3483); homeassistant is owned by ha-typing-bump.yml (decision 0011).
+    # mypy is pinned in tests/typing_budgets.json (#504, #3483); homeassistant
+    # is owned by ha-typing-bump.yml (decision 0011).
     ignore:
       - dependency-name: "homeassistant"
-      - dependency-name: "homeassistant-stubs"
       - dependency-name: "mypy"
     groups:
       pip:

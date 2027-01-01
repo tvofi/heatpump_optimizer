@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:assign_dropping_stamp BOOLOP 26676607",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not name.startswith(\"_\") and \"_stamp\" in params.__dict__:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not name.startswith(\"_\") or \"_stamp\" in params.__dict__:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

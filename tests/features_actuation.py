@@ -7888,6 +7888,29 @@ _ps_check("pump duty control off still holds, and the stop restores the switch",
 _ps_check("mode Off restores it at the change, and the stop adds no write", _ps_off("mode"), (["turn_on"], _PS_ON))
 
 
+async def _ps_mode_overlap(answer_s):
+    """Off, then Auto while the switch still answers Off's restore: the mode in force, the switch calls, the stored mode."""
+    hass, entry, calls = await _ps_up()
+    coord = entry.runtime_data
+    await coord._write_supply(False)
+    calls.clear()
+    device = hass.services.async_call
+
+    async def slow(domain, service, *args, **kwargs):
+        if service == "turn_on":
+            await asyncio.sleep(answer_s)
+        return await device(domain, service, *args, **kwargs)
+    hass.services.async_call = slow
+    off = asyncio.ensure_future(coord.async_set_mode(_RB_OFF, refresh=False))
+    await asyncio.sleep(0.02)  # Off's restore is in flight, or, answered at once, over
+    await asyncio.gather(off, coord.async_set_mode("auto", refresh=False))
+    return coord._mode, list(calls)
+
+
+for _ps_how, _ps_s in (("while the switch still answers", 0.1), ("after the switch answered (null)", 0.0)):
+    _ps_check(f"Auto chosen {_ps_how} an Off's restore stays the mode (#4751)", _ps_mode_overlap(_ps_s), ("auto", ["turn_on"]))
+
+
 async def _ps_experiment(on):
     hass, entry, calls = await _ps_up()
     c = entry.runtime_data
