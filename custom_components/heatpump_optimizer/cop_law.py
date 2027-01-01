@@ -135,7 +135,8 @@ def parse_map(text: str, includes_defrost: bool = True) -> CopMap | None:
 def carnot_cop(supply_c: Any, outdoor_c: float) -> Any:
     """Ideal Carnot heating COP for ``supply_c`` over ``outdoor_c``, elementwise
     in supply; ``inf``, no bound, where the lift is not positive or not finite."""
-    lift = np.subtract(supply_c, outdoor_c)
+    with np.errstate(invalid="ignore"):  # an infinite pair has no lift, and so no bound
+        lift = np.subtract(supply_c, outdoor_c)
     return np.divide(np.add(supply_c, 273.15), lift, out=np.full(lift.shape, math.inf),
                      where=(lift > 0.0) & np.isfinite(lift))[()]
 

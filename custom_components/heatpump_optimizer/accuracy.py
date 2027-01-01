@@ -875,7 +875,7 @@ COP_REFUSED_LEARNING_OFF = "cop_learning_off"
 #: ask, before the interval is judged on ``draw_range.follows_ask``'s evidence
 #: (``MeasuredCop.judge_ratio``).
 COP_ASK_TOLERANCE = 0.15
-#: How long such a departure waits in ``MeasuredCop.held`` for that evidence
+#: How long an interval waits in ``MeasuredCop.held`` for that evidence
 #: before it is judged without it: the span of ``draw_range.WINDOW``, a week of
 #: the default cycle. A window that has not filled in that time is not filling
 #: (a hot-water-only season adds no running sample), so the wait ends.
@@ -1430,10 +1430,9 @@ class MeasuredCop:
         where no heat is measured -- ``row`` joins ``held``, the interval reads
         ``COP_REFUSED_NO_EVIDENCE``, and :meth:`release` folds or drops it once
         the evidence says which -- so no pump's draw moves the scale it is
-        judged against while the window fills. Where the
-        evidence is unobtainable nothing would ever release it, so it folds
-        only where base would have -- :meth:`_base_folds` -- and is otherwise
-        ``COP_REFUSED_NO_EVIDENCE``: an install whose asks never span
+        judged against while the window fills. Where the evidence is
+        unobtainable nothing would ever release it, so it folds only where base
+        would have -- :meth:`_base_folds`: an install whose asks never span
         ``FOLLOW_ASK_SPAN`` keeps base's reach for them. Where :meth:`_admits`
         holds, the interval joins the probe instead: under ``ASK_IGNORED`` it
         reads ``COP_REFUSED_OFF_ASK``, under ``ASK_FOLLOWS`` it folds, and

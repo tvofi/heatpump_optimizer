@@ -3606,15 +3606,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Fastest the heat pump alone could warm a tank, °C/h.
         Used to recognise an external source even while the compressor runs:
         no heat pump can outrun its own thermal output into a known volume,
-        at the COP of the water it heats.
+        at the COP of the water the rise began from.
         """
         ctx = getattr(self, "_ctx", self)
         params, state, dhw = ctx._thermal_params, ctx._current_state, tank == "dhw"
         capacity = params.dhw_store.capacity_kwh_per_c if dhw else params.buffer_tank_thermal_mass
         if capacity <= 1e-6:
             return None
-        cop = self._thermal_model.marginal_cop(
-            state.outdoor_temperature, tank, state.dhw_temperature if dhw else state.buffer_tank_temperature)
+        start = self._external_heat.rise_start_c(tank)
+        water = start if start is not None else state.dhw_temperature if dhw else state.buffer_tank_temperature
+        cop = self._thermal_model.marginal_cop(state.outdoor_temperature, tank, water)
         return float(delivered_heat_kw(params, cop, params.max_electrical_power)) / capacity
 
     def _external_heat_override(self, reader: InputReader) -> bool | None:
