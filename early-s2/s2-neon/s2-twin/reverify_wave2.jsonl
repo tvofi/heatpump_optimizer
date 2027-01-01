@@ -1,0 +1,5 @@
+{"label": "inputs.py:1253:RETURN_DEL:97563bda", "driver": "tests/block_duty.py", "rc": 0, "failed": 0, "base_failed": 0, "killed": false, "wall_s": 28.5, "fails": [], "tb": false}
+{"label": "entity.py:37:GUARD_OFF:401f7540", "driver": "tests/structure.py", "rc": 1, "failed": 1, "base_failed": 0, "killed": true, "wall_s": 102.6, "fails": ["FAIL import_cycle_modules 9 > 0 (+9)"], "tb": false}
+{"label": "entity.py:141:RETURN_DEL:b082748b", "driver": "tests/structure.py", "rc": 1, "failed": 1, "base_failed": 0, "killed": true, "wall_s": 84.8, "fails": ["FAIL unloaded_package_imports 1 > 0 (+1)"], "tb": false}
+{"label": "entity.py:277:GUARD_OFF:d3caf364", "driver": "tests/structure.py", "rc": 0, "failed": 0, "base_failed": 0, "killed": false, "wall_s": 84.1, "fails": [], "tb": false}
+{"label": "entity.py:283:RETURN_DEL:76455684", "driver": "tests/structure.py", "rc": 1, "failed": 1, "base_failed": 0, "killed": true, "wall_s": 88.4, "fails": ["FAIL dead_top_level_symbols 1 > 0 (+1)"], "tb": false}

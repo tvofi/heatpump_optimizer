@@ -1,0 +1,410 @@
+{
+  "dimension": "D3",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D3/s3-twin/REPORT.md",
+  "exposure": "None beyond the task-supplied known-open D3 list (D3-s1-01, D3-s3-02..05) and the live mutation/closure ledgers read by enumerate.py d3-sites and tests/closure.py. Paired finder directory dev/audit/rounds/round13/D3/s3/ was not read. gh was not run.",
+  "coverage": [
+    {
+      "step": "D3.M1",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s3 M1+M5 files via check_scopes.py --seat D3-s3)",
+      "universe": 8764,
+      "examined": 8764,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C24",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Executed dev/audit/rounds/round13/D3/s3-twin/d3_s3_m1_m5_audit.py (rc=0, thread_factor=1.0000): 8764 d3-sites across 130 Python files in M1+M5 (223 total files in scope; 8440 killed, 298 triaged, 26 debt:D3-s3, 0 unrecorded). Audited all 18 STORE_VERSION constants across package (16 killed, 2 triaged equivalent: arbiter_record.py:42 and duty_switch.py:104), LISTED-only operators in M2+M3+M4 (122 EXCEPT_OFF, 18 WHILE_OFF), 13 AnnAssign uppercase numeric module constants missed by CONST, 210 CONST literals for scientific-notation corruption (2 distorted: approach.py:47 and duty_switch.py:101), and AST-scanned tests/*.py for vacuous checks (1 unconditional R.check(..., True) at tests/entities.py:17495; 0 uncalled test_*, 0 <=/>= tautologies, 0 assertion-swallowing except:pass). Known open D3-s3-02, D3-s3-04, D3-s3-05 noted (D3-s3-03 is in D3-s2's ledger.py). C24 not_reached: round 12 first-cut report is not present in the stripped baseline export."
+    },
+    {
+      "step": "D3.M2",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s3 M2+M3+M4 files via check_scopes.py --seat D3-s3)",
+      "universe": 5813,
+      "examined": 24,
+      "not_reached": [
+        "5619 killed sites across M2+M3+M4 (ledger-pinned; not re-driven individually)",
+        "170 remaining triaged-equivalent sites in M2+M3+M4 (statically reviewed only; not re-driven)",
+        "heavy closure scripts (features.py, features_plan.py, features_model.py, features_actuation.py, features_dhw.py, entities.py, finite_boundary.py, arch_score.py, arch_score_head.py, doc_claims.py, class_ratchet.py, harness_headers.py, card.mjs, card_drift.mjs, etc.) and tests/env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (exceeded 10-minute shell cap under load 2.0-6.3)"
+      ],
+      "redispatched": [
+        {"item": "C1", "state": "not_reached"},
+        {"item": "C2", "state": "not_reached"},
+        {"item": "C3", "state": "not_reached"},
+        {"item": "C4", "state": "not_reached"},
+        {"item": "C5", "state": "not_reached"},
+        {"item": "C6", "state": "not_reached"},
+        {"item": "C7", "state": "not_reached"},
+        {"item": "C8", "state": "not_reached"},
+        {"item": "C9", "state": "not_reached"},
+        {"item": "C10", "state": "not_reached"},
+        {"item": "C11", "state": "not_reached"},
+        {"item": "C12", "state": "not_reached"},
+        {"item": "C13", "state": "not_reached"},
+        {"item": "C14", "state": "not_reached"},
+        {"item": "C15", "state": "not_reached"},
+        {"item": "C16", "state": "not_reached"},
+        {"item": "C17", "state": "not_reached"},
+        {"item": "C25", "state": "not_reached"}
+      ],
+      "evidence": "Pre-screened all 18 debt:D3-s3 sites in M2+M3+M4 plus 6 suspect equivalent/CONST sites (arbiter_record.py:42, duty_switch.py:104, approach.py:47, duty_switch.py:101, zone_groups.py:556, log_latch.py:108) via d3_s3_prescreen.py across tests/boost_duration.py, tests/features_cycle.py, tests/plan_view.py, tests/block_duty.py, plus targeted tests/features_surface.py (duty_legs.py:43) and tests/features_inputs.py (duty_switch.py:104,101). Result: 4 killed (boost.py:560 RETURN_DEL by block_duty.py, arbiter_record.py:42 CONST by block_duty.py, duty_legs.py:43 CONST by features_surface.py, duty_switch.py:104 CONST by features_inputs.py) and 20 survived these fast scripts (pending remaining closure scripts and env_drift.py --all). C1-C14 belong to D3-s2; C15/C16 reference absent round-10 D3-s1 harness; C17 belongs to D3-s2 and absent round-11 harness; C25 references unarchived round-12 report. env_drift.py --all timed out at 600s under shared load (rc=-1); orphaned worktree removed. Known open D3-s3-02, D3-s3-04, D3-s3-05 noted."
+    },
+    {
+      "step": "D3.M3",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s3 M2+M3+M4 files via check_scopes.py --seat D3-s3)",
+      "universe": 5813,
+      "examined": 24,
+      "not_reached": [
+        "5789 remaining M2+M3+M4 sites not pre-screened",
+        "quiet-window GATE_SCOPE=full GOLDEN_MODE=drift confirmation for the 20 fast-script survivors"
+      ],
+      "redispatched": [
+        {"item": "C18", "state": "not_reached"},
+        {"item": "C19", "state": "not_reached"},
+        {"item": "C20", "state": "not_reached"},
+        {"item": "C26", "state": "not_reached"}
+      ],
+      "evidence": "Classified the 24 pre-screened candidates in REPORT.md with mutant patch, closure size, scripts run, kill line or fast-script survival. Top surviving candidates for quiet-window full-gate confirmation: dhw_schedule.py:668 CMP_BOUND (infinite bisection loop on > to >=), boost.py:560 CMP_BOUND, boost.py:590 CMP_BOUND, approach.py:207 CLAMP_DROP, draw_range.py:622 CLAMP_DROP, draw_range.py:870 BOOLOP (plus thermal_learning.py:1111 CMP_BOUND/GUARD_OFF). C18-C20 and C26 remain not_reached (quiet-window gate, absent round-10/12 reports, D3-s2 files in C20)."
+    },
+    {
+      "step": "D3.M4",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s3 M2+M3+M4 files via check_scopes.py --seat D3-s3)",
+      "universe": 5813,
+      "examined": 24,
+      "not_reached": [
+        "5789 remaining M2+M3+M4 sites not pre-screened"
+      ],
+      "redispatched": [
+        {"item": "C27", "state": "not_reached"}
+      ],
+      "evidence": "Answered file, single production line, operator, and expected-killing check for all 24 pre-screened sites in REPORT.md (4 confirmed killed with exact failing check lines; 20 fast-script survivors with the exact target check each requires). C27 not_reached: round 12 first-cut report not in stripped baseline export."
+    },
+    {
+      "step": "D3.M5",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s3 M1+M5 files via check_scopes.py --seat D3-s3; plus 45 tests/closures.json and 46 tests/closures_recorded/tests/*.json entries)",
+      "universe": 8764,
+      "examined": 8440,
+      "not_reached": [
+        "298 triaged sites in M1+M5 (no killer script recorded)",
+        "26 debt:D3-s3 sites in M1+M5 (unpinned)",
+        "full kill-overlap matrix (every closure script on every mutant with no early stop) not executed during fan-out",
+        "tests/stress.py (quiet-window only)",
+        "26 of 45 closure scripts not timed un-traced (shared-box load1 2.0-6.3 and 10-minute shell cap)"
+      ],
+      "redispatched": [
+        {"item": "C21", "state": "not_reached"},
+        {"item": "C22", "state": "not_reached"},
+        {"item": "C23", "state": "not_reached"},
+        {"item": "C28", "state": "not_reached"}
+      ],
+      "evidence": "Executed d3_s3_m1_m5_audit.py and d3_s3_m5_closures.py (both rc=0). Analyzed ledger-recorded first killers across all 8440 killed sites in M1+M5, all 45 closures.json entries (18113.5 s total recorded under strace), all 46 closures_recorded/tests/*.json entries (2 with rc=1: harness_headers.py 399.2 s, stress.py 2826.0 s; 1 intentional DRIVEN_BY_OTHERS recording: dst_checks.py 62.0 s), M2+M3+M4 module fan-out (72/85 trigger >=34/45 scripts, min=18, max=41), static assertions-per-solve across tests/*.py, and measured un-traced wall times (provisional: true) for 19 scripts (16 completed in task-155, 3 in task-180 with features_dhw.py timing out at 240 s). C21 (stress.py), C22/C23 (full kill-overlap matrix), and C28 (round-12 report) remain not_reached."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D3.M2",
+      "what": "env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 hit the 10-minute shell cap (rc=-1) under shared load 4.7-6.3; 20 fast-script survivors remain unscreened against heavy closure scripts (features.py, features_plan.py, features_model.py, features_actuation.py, features_dhw.py, entities.py, finite_boundary.py, etc.) and env_drift.py --all; 5619 killed and 170 triaged sites were not individually re-driven; C1-C14/C17 belong to D3-s2 and C15/C16 reference absent round-10 harnesses."
+    },
+    {
+      "step": "D3.M3",
+      "what": "Quiet-window GATE_SCOPE=full GOLDEN_MODE=drift confirmation owed for the 20 fast-script survivors (C18-C20, C26)."
+    },
+    {
+      "step": "D3.M4",
+      "what": "5789 sites outside the 24 pre-screened candidates were not individually analysed for missing assertions; C27 references unarchived round-12 report."
+    },
+    {
+      "step": "D3.M5",
+      "what": "Full kill-overlap matrix (no early stop, all scripts x all mutants), tests/stress.py (quiet window only), and un-traced wall timings for the remaining 26 of 45 closure scripts (C21-C23, C28)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D3-s3-71",
+      "scope": "D3-s3",
+      "step": "D3.M1",
+      "title": "mutation_table.py CONST corrupts scientific-notation constants by 0x or 2,000,000x instead of 2x",
+      "severity": "medium",
+      "claim": "tests/mutation_table.py's CONST operator emits 0.0e-9 (ratio 0.0) for approach.py:47 (1e-9) and 2000000.0e6 (ratio 2000000.0) for duty_switch.py:101 (1e6) because _NUM stops before the exponent and round(v*2, 6) collapses values below 2.5e-7 to zero.",
+      "mechanism": "In tests/mutation_table.py lines 387-399, _NUM matches only the leading mantissa digits without the exponent, so splicing repr(round(v*2, 6)) produces syntactically valid Python literals such as 2000000.0e6 and 0.0e-9 that bypass the SyntaxError fallback.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_const_bug.py",
+        "harness_path": "dev/audit/rounds/round13/D3/s3-twin/d3_s3_const_bug.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container with sibling audit seats (provisional timing, count is deterministic)",
+        "tolerance": "exact",
+        "load1": 5.18,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tests/mutation_table.py:inventory",
+      "perturbation": {
+        "change": "Pass --perturb to patch mutation_table._NUM to match full scientific notation and bypass round(..., 6)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of D3-s3 M2+M3+M4 CONST mutants whose mutated literal evaluates to 0 or deviates from 2x original by >0.1%.",
+      "phenomenon_property": "Every CONST mutant on a non-zero numeric literal must parse and evaluate to exactly 2x the original value (1.0 when original is 0), never silently changing magnitude by the exponent or rounding to 0.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_const_bug.py",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_const_bug.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_const_bug.py --perturb"
+      ],
+      "proposed_fix_scope": "tests/mutation_table.py CONST generator: match full numeric literal including optional exponent and remove round(v * 2, 6) for sub-micro floats; re-screen approach.py:47 and duty_switch.py:101 (and out-of-scope scientific constants).",
+      "files": [
+        "tests/mutation_table.py",
+        "custom_components/heatpump_optimizer/approach.py",
+        "custom_components/heatpump_optimizer/duty_switch.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "new"
+    },
+    {
+      "id": "D3-s3-72",
+      "scope": "D3-s3",
+      "step": "D3.M2",
+      "title": "Two STORE_VERSION constants falsely triaged equivalent despite NotImplementedError on v1->v2 reload and active kills",
+      "severity": "medium",
+      "claim": "arbiter_record.py:42 (_STORE_VERSION=1) and duty_switch.py:104 (STORE_VERSION=1) are triaged equivalent claiming version bumps change nothing, yet bumping 1->2 raises NotImplementedError on v1 reload (resetting both stores) and is actively killed by tests/block_duty.py and tests/features_inputs.py.",
+      "mechanism": "Both triage records ignore Store.async_load's major-version check (tests/hastub/homeassistant/helpers/storage.py:94-99 and store.py:407-409), which raises NotImplementedError without _async_migrate_func. The other 16 of 18 STORE_VERSION constants are pinned in killed_by. On execution, arbiter_record.py:42 fails tests/block_duty.py (R11-OUTSIDE-DUTY-LEDGER-KEPT, rc=1, 30.95 s) and duty_switch.py:104 fails tests/features_inputs.py (weekly snapshot unread-record check, rc=1, 80.12 s).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_store_version_triage.py --perturb",
+        "harness_path": "dev/audit/rounds/round13/D3/s3-twin/d3_s3_store_version_triage.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container with sibling audit seats (count is deterministic)",
+        "tolerance": "exact",
+        "load1": 6.3,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.arbiter_record:store_of,custom_components.heatpump_optimizer.duty_switch:record_for",
+      "perturbation": {
+        "change": "Omit --perturb (keep baseline _STORE_VERSION=1 and STORE_VERSION=1 instead of patching to 2)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of equivalent-triaged STORE_VERSION constants in D3-s3 whose reload of a saved v1 payload raises NotImplementedError when the version constant is bumped to 2.",
+      "phenomenon_property": "No Store major-version constant without a migration may be triaged equivalent; all 18 STORE_VERSION constants must carry killed_by pins.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_store_version_triage.py --perturb",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_store_version_triage.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_store_version_triage.py --perturb",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_prescreen.py --spec custom_components/heatpump_optimizer/arbiter_record.py:42:CONST --scripts tests/block_duty.py --skip-drift",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_prescreen.py --spec custom_components/heatpump_optimizer/duty_switch.py:104:CONST --scripts tests/features_inputs.py --skip-drift"
+      ],
+      "proposed_fix_scope": "Replace the two false equivalent triage entries in tests/mutation_ledger/survivor_triage/ with killed_by entries pointing to tests/block_duty.py (arbiter_record.py:42) and tests/features_inputs.py (duty_switch.py:104).",
+      "files": [
+        "custom_components/heatpump_optimizer/arbiter_record.py",
+        "custom_components/heatpump_optimizer/duty_switch.py",
+        "tests/mutation_ledger/survivor_triage/"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "new"
+    },
+    {
+      "id": "D3-s3-73",
+      "scope": "D3-s3",
+      "step": "D3.M2",
+      "title": "Stale duty_legs.py:43 triage entry claims unparsable 2e-06e-6 and wrong test file",
+      "severity": "low",
+      "claim": "tests/mutation_ledger/survivor_triage/duty_legs.py/@module.CONST.cb770f96.json still marks duty_legs.py:43 unmeasurable ('2e-06e-6') and cites tests/features_cycle.py, whereas mutation_table.inventory() emits valid 'LEG_TOLERANCE_MINUTES = 2e-06' and tests/features_surface.py:907 kills it.",
+      "mechanism": "The triage row predates the SyntaxError fallback in mutation_table.py lines 394-399 and the relocation of the 1.5e-6/0.5e-6 leg-tolerance check into tests/features_surface.py:907. Executing tests/features_surface.py with duty_legs.py:43 mutated kills it (rc=1, 233.47 s: FAIL a leg is short of its minimum by more than a millionth of a minute).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_duty_legs_stale_triage.py",
+        "harness_path": "dev/audit/rounds/round13/D3/s3-twin/d3_s3_duty_legs_stale_triage.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container with sibling audit seats (count is deterministic)",
+        "tolerance": "exact",
+        "load1": 2.84,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tests/mutation_table.py:inventory",
+      "perturbation": {
+        "change": "Pass --perturb to substitute updated triage text pointing to valid 2e-06 and tests/features_surface.py:907",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of stale factual claims (unparsable 2e-06e-6 literal; wrong test file tests/features_cycle.py) in duty_legs.py/@module.CONST.cb770f96.json.",
+      "phenomenon_property": "A triage record citing an instrument defect or test location must match what inventory() emits and the file holding the cited check.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_duty_legs_stale_triage.py",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_duty_legs_stale_triage.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_duty_legs_stale_triage.py --perturb"
+      ],
+      "proposed_fix_scope": "Replace tests/mutation_ledger/survivor_triage/duty_legs.py/@module.CONST.cb770f96.json with a killed_by pin pointing to tests/features_surface.py.",
+      "files": [
+        "tests/mutation_ledger/survivor_triage/duty_legs.py/@module.CONST.cb770f96.json",
+        "custom_components/heatpump_optimizer/duty_legs.py",
+        "tests/features_surface.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-instrument-locator"
+    },
+    {
+      "id": "D3-s3-74",
+      "scope": "D3-s3",
+      "step": "D3.M1",
+      "title": "Unconditional always-pass R.check(..., True) placeholder at tests/entities.py:17495",
+      "severity": "low",
+      "claim": "tests/entities.py:17495 calls R.check('the coordinator publishes the currency for the card', True) unconditionally, inflating the reported pass count without executing any assertion.",
+      "mechanism": "The check passes literal True with a comment deferring enforcement to golden fixtures rather than asserting on a coordinator payload or removing the row.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_naked_true.py",
+        "harness_path": "dev/audit/rounds/round13/D3/s3-twin/d3_s3_naked_true.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container with sibling audit seats (count is deterministic)",
+        "tolerance": "exact",
+        "load1": 2.93,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tests/entities.py:R.check",
+      "perturbation": {
+        "change": "Pass --perturb to replace literal True at tests/entities.py:17495 with a non-constant expression in memory before AST parsing",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of top-level unconditional R.check(msg, True) calls in tests/entities.py.",
+      "phenomenon_property": "No top-level R.check call in tests/entities.py should pass literal True without executing a conditional guard.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_naked_true.py",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_naked_true.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_naked_true.py --perturb"
+      ],
+      "proposed_fix_scope": "Replace tests/entities.py:17495 with a real assertion on the coordinator currency payload or remove the placeholder check.",
+      "files": [
+        "tests/entities.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "new"
+    },
+    {
+      "id": "D3-s3-75",
+      "scope": "D3-s3",
+      "step": "D3.M5",
+      "title": "Two closures_recorded entries carry rc=1 alongside wide dev/audit closure fan-out (72/85 modules >=34/45 scripts)",
+      "severity": "medium",
+      "claim": "tests/closures_recorded/tests/ records harness_headers.py (399.2 s) and stress.py (2826.0 s) with rc=1, while 72 of 85 M2+M3+M4 Python modules trigger >=34 of 45 scripts (min 18/45) and class_ratchet.py/harness_headers.py/entities.py carry 646/646/432 dev/audit/ files.",
+      "mechanism": "Closure recording persists timing and rc even when the recorded script exits 1, and central coordinator/registry imports plus repository-wide dev/audit/ scans widen per-module closures so leaf edits drag in unrelated gate scripts.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_m5_closures.py",
+        "harness_path": "dev/audit/rounds/round13/D3/s3-twin/d3_s3_m5_closures.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container with sibling audit seats (count is deterministic)",
+        "tolerance": "exact",
+        "load1": 2.03,
+        "thread_factor": 0.9999
+      },
+      "instrumented_symbol": "tests/closures_recorded/tests/*.json",
+      "perturbation": {
+        "change": "Pass --perturb to set rc=0 across all loaded recordings in memory",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of tests/closures_recorded/tests/*.json files recorded with rc != 0 (plus accompanying closure fan-out counts).",
+      "phenomenon_property": "Committed closure-timing records should come from green (rc=0) runs or explicitly flag non-green recordings when deriving cost/yield baselines.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_m5_closures.py",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_m5_closures.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_m5_closures.py --perturb"
+      ],
+      "proposed_fix_scope": "Investigate and re-record rc=1 timing entries for harness_headers.py and stress.py on a quiet green runner; evaluate narrowing dev/audit/ scans in class_ratchet.py, harness_headers.py, and entities.py.",
+      "files": [
+        "tests/closures_recorded/tests/harness_headers.py.json",
+        "tests/closures_recorded/tests/stress.py.json",
+        "tests/closures.json"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "new"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "known open D3-s3-02 still reproduces (DrawStats.from_dict zeroes nan and negative open_kwh)",
+      "command": "PYTHONPATH=tests/hastub python3 -c \"import sys; sys.path.insert(0,'.'); from custom_components.heatpump_optimizer.dhw_draws import DrawStats; print(DrawStats.from_dict({'open_label':'m','open_date':'2026-01-01','open_kwh':float('nan')})._open_kwh, DrawStats.from_dict({'open_label':'m','open_date':'2026-01-01','open_kwh':-2.0})._open_kwh)\"",
+      "value": "0.0 0.0"
+    },
+    {
+      "claim": "known open D3-s3-04 noted without re-reporting (dhw_learning.py async_fold_draw_stats)",
+      "command": "rg -c async_fold_draw_stats tests/features_dhw.py tests/features.py",
+      "value": "10 total occurrences in features+features_dhw"
+    },
+    {
+      "claim": "known open D3-s3-05 noted without re-reporting (legionella_notices.py write_failed memo)",
+      "command": "rg -c dhw_disinfection_write_failed tests/features_dhw.py tests/features.py",
+      "value": "1 total occurrence in features+features_dhw"
+    },
+    {
+      "claim": "debt:D3-s3 item boost.py:560 RETURN_DEL is now killed by tests/block_duty.py",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3-twin/d3_s3_prescreen.py --spec custom_components/heatpump_optimizer/boost.py:560:RETURN_DEL --scripts tests/block_duty.py --skip-drift",
+      "value": "rc=1 wall=31.21s FAIL a space block freezes the learners and its cancel leaves a settling tail"
+    },
+    {
+      "claim": "zone_groups.py:556 CMP_BOUND (lin <= 0 -> lin < 0) raises ZeroDivisionError only on degenerate total=0.0, a=1.0 where reanchor_zone_losses resets scale",
+      "command": "PYTHONPATH=tests/hastub python3 -c \"import sys; sys.path.insert(0,'.'); from custom_components.heatpump_optimizer import zone_groups as zg; print(zg.reanchor_zone_losses((0.0,(0.0,)), (1.0,(0.0,)), 1.0, (1.0,), (1.0,(1.0,)), scale_bounds=(0.5,2.0), ratio_bounds=(0.5,2.0)))\"",
+      "value": "(1.0, (1.0,), True, frozenset())"
+    },
+    {
+      "claim": "tests/typing_ruler.py 61.82 s / rc=1 vs closures_recorded 1.0 s / rc=0 was caused by HPO_TYPING_PYTHON being set in the container environment, not a regression in the script",
+      "command": "PYTHONPATH=tests/hastub python3 tests/typing_ruler.py",
+      "value": "rc=1 (1 of 15 source checks FAILED: pinned census passed under HPO_TYPING_PYTHON; 4 of 13 typing-ruler checks FAILED)"
+    },
+    {
+      "claim": "Other literal-True .check() calls found by AST scan are legitimate control/no-raise/else-branch checks (entities.py:22142, features.py:68546, ha_contract.py:4125, backtest.py:253, manual_plan.py:252,448, typing_ruler.py:744,1019,1117)",
+      "command": "AST scan of tests/*.py",
+      "value": "0 uncalled test_*, 0 <=/>= tautologies, 0 assertion-swallowing except:pass"
+    },
+    {
+      "claim": "tests/closures_recorded/tests/dst_checks.py.json absence from tests/closures.json is intentional via DRIVEN_BY_OTHERS",
+      "command": "rg -n DRIVEN_BY_OTHERS tests/closure.py",
+      "value": "DRIVEN_BY_OTHERS = {'dst_checks.py': 'features.py'}"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D3/s3-twin/d3_s3_m1_m5_audit.py",
+    "dev/audit/rounds/round13/D3/s3-twin/d3_s3_const_bug.py",
+    "dev/audit/rounds/round13/D3/s3-twin/d3_s3_store_version_triage.py",
+    "dev/audit/rounds/round13/D3/s3-twin/d3_s3_duty_legs_stale_triage.py",
+    "dev/audit/rounds/round13/D3/s3-twin/d3_s3_naked_true.py",
+    "dev/audit/rounds/round13/D3/s3-twin/d3_s3_m5_closures.py",
+    "dev/audit/rounds/round13/D3/s3-twin/d3_s3_prescreen.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D3-s4",
+      "file": "custom_components/heatpump_optimizer/runs.py",
+      "symbol": "runs.py:186,188,282,304,370",
+      "what": "7 debt:D3-s3 mutation sites at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 sit in D3-s4 M2+M3+M4 cells (runs.py); listed in D3-s3 M1 universe only and not mutated here."
+    },
+    {
+      "owner_seat": "D3-s4",
+      "file": "custom_components/heatpump_optimizer/valve_store.py",
+      "symbol": "valve_store.py:789",
+      "what": "1 debt:D3-s3 CLAMP_DROP site at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 sits in D3-s4 M2+M3+M4 cells (valve_store.py); listed in D3-s3 M1 universe only and not mutated here."
+    },
+    {
+      "owner_seat": "D3-s2",
+      "file": "custom_components/heatpump_optimizer/ledger.py",
+      "symbol": "MonthlyLedger.add",
+      "what": "Known open D3-s3-03 references ledger.py, which now sits in D3-s2 cells at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; not measured here."
+    }
+  ]
+}

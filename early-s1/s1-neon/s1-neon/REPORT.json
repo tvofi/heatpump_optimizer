@@ -1,0 +1,22 @@
+{
+  "seat": "r13-find-D3-s1-neon",
+  "model": "gemini-3-flash",
+  "state": "running",
+  "examined": 2244,
+  "universe": 5658,
+  "findings": [],
+  "coverage": [
+    {
+      "step": "D3.M2",
+      "universe": 5658,
+      "examined": 2244,
+      "not_reached": [
+        "tests/features.py: running (269/1360 rows)",
+        "tests/features_surface.py (probe): running (49/398 rows)",
+        "tests/features_actuation.py (probe): running (57/398 rows)",
+        "remaining smaller tests/*.py shards queued in launch.py"
+      ],
+      "evidence": "Resumed live launch.py with 7 shards in DONE.txt (probe_guard_pins, guard_pins, probe_features_cycle, x_guard_pins, x_probe_guard_pins, probe_features_model, probe_features_plan); 2244 total rows in s1-twin/m2_results/*.jsonl."
+    }
+  ]
+}

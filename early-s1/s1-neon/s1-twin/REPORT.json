@@ -1,0 +1,554 @@
+{
+  "dimension": "D3",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D3/s1-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D3.M1",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s1 12 files)",
+      "universe": 3270,
+      "examined": 3270,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C24",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "d3_m1_census.py enumerated 3270 D3-s1 sites out of 13417 total: killed=3053, triaged=184, debt:D3-s1=33, unrecorded=0. Identified 130 non-behavioral killed_by pins (tests/typing_ruler.py=102, tests/structure.py=22, tests/harness_headers.py=6) and 33 debt:D3-s1 sites. Perturbation dropping sysid.py moved total_s1 3270->2830 and non_behavioral_killed_by 130->103. Known open D3-s1-01 maps to coordinator.py:4615 (BOOLOP, recorded killed_by tests/features.py). Also flagged 17 multi-site triaged anchors (37 sites) where one anchor key covers multiple mutations. C24 (round 12 first-cut report archive) is absent from baseline export."
+    },
+    {
+      "step": "D3.M2",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s1 12 files)",
+      "universe": 3270,
+      "examined": 52,
+      "not_reached": [
+        "custom_components/heatpump_optimizer/batchmath.py: 14 of 15 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/coordinator.py: 774 of 784 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/defrost.py: 104 of 105 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/dhw_planner.py: 210 of 210 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/flow_lift.py: 89 of 89 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/grid_fee.py: 68 of 69 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/optimizer.py: 765 of 783 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/price_model.py: 147 of 148 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/process_worker.py: 3 of 3 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/sysid.py: 421 of 440 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/tariff.py: 197 of 197 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/thermal_model.py: 426 of 427 site(s) not pre-screened"
+      ],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "not_reached"
+        },
+        {
+          "item": "C2",
+          "state": "not_reached"
+        },
+        {
+          "item": "C3",
+          "state": "not_reached"
+        },
+        {
+          "item": "C4",
+          "state": "not_reached"
+        },
+        {
+          "item": "C5",
+          "state": "not_reached"
+        },
+        {
+          "item": "C6",
+          "state": "not_reached"
+        },
+        {
+          "item": "C7",
+          "state": "not_reached"
+        },
+        {
+          "item": "C8",
+          "state": "not_reached"
+        },
+        {
+          "item": "C9",
+          "state": "not_reached"
+        },
+        {
+          "item": "C10",
+          "state": "not_reached"
+        },
+        {
+          "item": "C11",
+          "state": "not_reached"
+        },
+        {
+          "item": "C12",
+          "state": "not_reached"
+        },
+        {
+          "item": "C13",
+          "state": "not_reached"
+        },
+        {
+          "item": "C14",
+          "state": "not_reached"
+        },
+        {
+          "item": "C15",
+          "state": "not_reached"
+        },
+        {
+          "item": "C16",
+          "state": "not_reached"
+        },
+        {
+          "item": "C17",
+          "state": "not_reached"
+        },
+        {
+          "item": "C25",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Executed tests/guard_pins.py against all 33 debt:D3-s1 sites plus 19 high-consequence non-behavioral killed_by sites (all 6 harness_headers.py, 6 structure.py, 7 zero-mention/guard typing_ruler.py). Results: 11 killed by tests/guard_pins.py (6 stale debt:D3-s1: DEBT-20, DEBT-21, DEBT-22, DEBT-25, DEBT-29, DEBT-32; 5 mis-attributed non-behavioral pins: NB-090, NB-102, NB-103, NB-104, NB-106); 41 survived tests/guard_pins.py. Top 4 non-equivalent survivors (NB-073 optimizer.py:1459, DEBT-23 sysid.py:1061, DEBT-27 sysid.py:1125, DEBT-28 sysid.py:1137) also cleanly survived 10 fast closure scripts (debug_collect, deployment_shape [re-run from git worktree for DEBT-23/28], plan_view, solar_alignment, boost_duration, wood_advisor, features_cycle, block_duty, manual_plan, assistant) AND tests/env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (57/57 fixtures clean; rc=0, 324.4-467.99s). NB-073 tested against tests/structure.py failed solely on dead_top_level_symbols 1 > 0 (+1). Null control (coordinator.py:439 comment-only edit) survived (killed=0). Known open D3-s1-01 (coordinator.py:4615) checked directly against _wx_kept semantics and tests/features.py:42198-42212. C1-C14, C17 are D3-s2 cells; C15-C16 reference round 10 harness absent from baseline export; C25 is unarchived round 12 report."
+    },
+    {
+      "step": "D3.M3",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s1 12 files)",
+      "universe": 3270,
+      "examined": 52,
+      "not_reached": [
+        "custom_components/heatpump_optimizer/batchmath.py: 14 of 15 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/coordinator.py: 774 of 784 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/defrost.py: 104 of 105 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/dhw_planner.py: 210 of 210 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/flow_lift.py: 89 of 89 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/grid_fee.py: 68 of 69 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/optimizer.py: 765 of 783 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/price_model.py: 147 of 148 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/process_worker.py: 3 of 3 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/sysid.py: 421 of 440 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/tariff.py: 197 of 197 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/thermal_model.py: 426 of 427 site(s) not pre-screened",
+        "quiet-window GATE_SCOPE=full GOLDEN_MODE=drift gate (incl. tests/stress.py, edge.py, backtest.py, features.py, entities.py, features_{actuation,dhw,inputs,model,plan,surface}.py, finite_boundary.py) not executed during fan-out"
+      ],
+      "redispatched": [
+        {
+          "item": "C18",
+          "state": "not_reached"
+        },
+        {
+          "item": "C19",
+          "state": "not_reached"
+        },
+        {
+          "item": "C20",
+          "state": "not_reached"
+        },
+        {
+          "item": "C26",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Ranked top 6 candidate survivors from the 52 executed D3.M2 mutants: 1) NB-073 optimizer.py:1459 GUARD_OFF (D3-s1-71, unbounded LRU memo), 2) DEBT-27 sysid.py:1125 GUARD_OFF (D3-s1-72, degenerate beta2 <= 1e-12), 3) DEBT-28 sysid.py:1137 GUARD_OFF (D3-s1-73, non-finite/negative var_ua), 4) DEBT-23 sysid.py:1061 GUARD_OFF (D3-s1-74, _ridged non-finite guard), 5) DEBT-24 sysid.py:1097 CMP_BOUND (_slab_ua_profile_halfwidth boundary), 6) DEBT-26 sysid.py:1125 CMP_BOUND (beta2 <= 1e-12 vs < 1e-12). Full GATE_SCOPE=full GOLDEN_MODE=drift confirmation is owed to the quiet window. C18 is round 10 quiet-window gate; C19 is orchestrator round 10 REPORT.md; C20 is D3-s2 cells; C26 is unarchived round 12 report."
+    },
+    {
+      "step": "D3.M4",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s1 12 files)",
+      "universe": 3270,
+      "examined": 41,
+      "not_reached": [
+        "custom_components/heatpump_optimizer/batchmath.py: 14 of 15 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/coordinator.py: 774 of 784 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/defrost.py: 104 of 105 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/dhw_planner.py: 210 of 210 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/flow_lift.py: 89 of 89 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/grid_fee.py: 68 of 69 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/optimizer.py: 765 of 783 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/price_model.py: 147 of 148 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/process_worker.py: 3 of 3 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/sysid.py: 421 of 440 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/tariff.py: 197 of 197 site(s) not pre-screened",
+        "custom_components/heatpump_optimizer/thermal_model.py: 426 of 427 site(s) not pre-screened",
+        "11 guard_pins-killed items needed no survivor answer; 3218 un-driven sites not answered"
+      ],
+      "redispatched": [
+        {
+          "item": "C27",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Answered file, line, operator, consequence, and recommended pinning check in REPORT.md for all 41 guard_pins.py survivors (27 debt:D3-s1 + 14 non-behavioral killed_by pins). C27 is unarchived round 12 report."
+    },
+    {
+      "step": "D3.M5",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s1 12 files)",
+      "universe": 3270,
+      "examined": 5,
+      "not_reached": [
+        "3265 D3-s1 sites not driven in a full no-early-stop kill-overlap matrix across all closure scripts (~240 h serial infeasible during fan-out)",
+        "tests/stress.py, tests/edge.py, tests/backtest.py excluded during fan-out per D3.md",
+        "19 slower Python closure scripts not timed un-straced (features.py, entities.py, features_{plan,model,actuation,dhw}.py, doc_claims.py, harness_headers.py, boost_drift_replay.py, optimality.py, arch_score.py, arch_score_head.py, cycle_lane.py, class_ratchet.py, config_flow_steps.py, setup_check.py, validate.py, structure.py, finite_boundary.py) plus 2 Node scripts (card.mjs, card_drift.mjs)"
+      ],
+      "redispatched": [
+        {
+          "item": "C21",
+          "state": "not_reached"
+        },
+        {
+          "item": "C22",
+          "state": "not_reached"
+        },
+        {
+          "item": "C23",
+          "state": "not_reached"
+        },
+        {
+          "item": "C28",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Static/recorded resource analysis (d3_m5_resources.py) covered all 40 closure scripts touching the 12 D3-s1 files (total_recorded_s=18067.1s, arch_score.py=749.7s, env_drift.py recorded=1.2s vs measured 324.4-467.99s provisional; 4 low checks-per-solve scripts: ['tests/backtest.py', 'tests/edge.py', 'tests/golden.py', 'tests/optimality.py']; batchmath.py closure=40 scripts vs 3 direct name-mentions). Measured un-straced baseline times for 15 scripts (provisional: shared VM load 1.86-9.43): solar_alignment 1.61s, boost_duration 1.63s, wood_advisor 1.68s, plan_view 5.72s, debug_collect 5.73s, deployment_shape 6.78s, features_cycle 13.18s, assistant 24.16s, block_duty 30.41s, manual_plan 32.69s, typing_ruler 53.04s (rc=1 under HPO_TYPING_PYTHON), guard_pins 74.96s, features_inputs 90.76s, features_surface 240.08s (rc=124 at print tail), golden.py 420.05s (rc=124 default origin/main drift). Ran a 5-mutant x 10-fast-script no-early-stop kill-overlap matrix (DEBT-27, NB-014, NB-073, DEBT-23, DEBT-28): 0 kills across all 50 cells (deployment_shape.py re-run cleanly from git worktree for DEBT-23/DEBT-28 after baseline export lacked .git). C21 (tests/stress.py) is D3-s3 cell and fan-out excluded; C22-C23 full matrix infeasible (~240 h); C28 is unarchived round 12 report."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D3.M2",
+      "what": "3218 of 3270 D3-s1 sites were not mutated and re-driven; 111 of 130 non-behavioral killed_by pins and 184 triaged sites remain un-driven. Full closure scripts (features.py, entities.py, features_{actuation,dhw,inputs,model,plan,surface}.py, finite_boundary.py, optimality.py) were not run per mutant."
+    },
+    {
+      "step": "D3.M3",
+      "what": "Quiet-window GATE_SCOPE=full GOLDEN_MODE=drift confirmation for the top six survivors (incl. tests/stress.py) is owed to the quiet window."
+    },
+    {
+      "step": "D3.M4",
+      "what": "Remaining 3218 un-driven D3-s1 sites not answered individually."
+    },
+    {
+      "step": "D3.M5",
+      "what": "Full 3270-site x 39-script kill-overlap matrix not taken; tests/stress.py, edge.py, backtest.py excluded during fan-out; all wall/CPU times are provisional (load1 1.86-9.43 on shared 4-vCPU VM)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D3-s1-71",
+      "scope": "D3-s1",
+      "step": "D3.M2",
+      "title": "Unbounded optimizer evaluation memo eviction guard unpinned by any behavioral check",
+      "severity": "high",
+      "claim": "Deleting the LRU eviction guard `if len(memo) > _EVAL_MEMO_MAX_ENTRIES:` at optimizer.py:1459 disables memo bounding (retaining 600 of 600 points instead of 512) while surviving guard_pins.py, 10 fast closure scripts, and env_drift.py --all (57/57 fixtures); structure.py fails solely on dead_top_level_symbols.",
+      "mechanism": "mutation_budgets.json records optimizer.py:1459 GUARD_OFF as killed_by tests/structure.py, but tests/structure.py only catches the resulting unused symbol `_EVAL_MEMO_MAX_ENTRIES` (`dead_top_level_symbols 1 > 0 (+1)`), not memo growth. Any edit keeping `_EVAL_MEMO_MAX_ENTRIES` referenced while disabling eviction escapes every executed check.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py --case memo_eviction",
+        "harness_path": "dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py",
+        "value": 0,
+        "unit": "excess_over_cap",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container (Python 3.14.7)",
+        "cpu_or_wall": "count",
+        "contention_note": "count metric; shared 4-vCPU container with sibling audit seat (load1 9.12 at witness run; env_drift 440.42s provisional)",
+        "tolerance": "exact",
+        "load1": 9.12,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.optimizer:_memoized_value_and_gradient",
+      "perturbation": {
+        "change": "optimizer.py:1459 `if len(memo) > _EVAL_MEMO_MAX_ENTRIES:` -> `if False:` (--perturb)",
+        "expected_direction": "up",
+        "observed_value": 88
+      },
+      "metric_definition": "Count of retained memo entries above `_EVAL_MEMO_MAX_ENTRIES` (512) after 600 distinct vector evaluations via `_memoized_value_and_gradient`.",
+      "phenomenon_property": "The optimizer evaluation memo retains at most `_EVAL_MEMO_MAX_ENTRIES` entries after any sequence of distinct evaluations, and a behavioral test fails if eviction is disabled while keeping `_EVAL_MEMO_MAX_ENTRIES` referenced.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec <optimizer_1459_spec> --scripts tests/guard_pins.py,tests/structure.py --drift-base 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "stop_rule_class": "bug",
+      "class_guess": "N-unbounded-retention",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "proposed_fix_scope": "Add a fast direct check in tests/guard_pins.py (or tests/features_model.py) calling `_memoized_value_and_gradient` on >512 distinct vectors and asserting `len(memo) == _EVAL_MEMO_MAX_ENTRIES`, and re-pin optimizer.py:1459 killed_by to that behavioral driver.",
+      "reproduction_steps": [
+        "Run `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py --case memo_eviction` (excess_over_cap=0, memo_len_after_600=512).",
+        "Run the same command with `--perturb` (excess_over_cap=88, memo_len_after_600=600).",
+        "Run `d3_prescreen.py` on optimizer.py:1459 GUARD_OFF with guard_pins.py, 10 fast scripts, env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (all SURVIVED), and structure.py (fails only dead_top_level_symbols 1 > 0 (+1))."
+      ]
+    },
+    {
+      "id": "D3-s1-72",
+      "scope": "D3-s1",
+      "step": "D3.M2",
+      "title": "Degenerate-capacity guard in _one_state_ua_halfwidth (sysid.py:1125) unpinned",
+      "severity": "medium",
+      "claim": "Deleting `if beta2 <= 1e-12:` at sysid.py:1125 causes ZeroDivisionError at beta2=0.0 and returns a finite bogus half-width at beta2=1e-13, yet survives guard_pins.py, 10 fast closure scripts, and env_drift.py --all (57/57 fixtures).",
+      "mechanism": "DEBT-27 (and its companion CMP_BOUND DEBT-26 `<= -> <` on the same line) is only exercised by tests/guard_pins.py on non-degenerate fitted capacities, leaving the degenerate-capacity refusal arm unpinned.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py --case one_state_deg_cap",
+        "harness_path": "dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py",
+        "value": 0,
+        "unit": "zero_div_at_beta2_0",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container (Python 3.14.7)",
+        "cpu_or_wall": "count",
+        "contention_note": "count metric; shared 4-vCPU container with sibling audit seat (load1 9.03 at witness run; env_drift 373.17s provisional)",
+        "tolerance": "exact",
+        "load1": 9.03,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.sysid:_one_state_ua_halfwidth",
+      "perturbation": {
+        "change": "sysid.py:1125 `if beta2 <= 1e-12:` -> `if False:` (--perturb)",
+        "expected_direction": "up",
+        "observed_value": 1
+      },
+      "metric_definition": "1 if `_one_state_ua_halfwidth` raises ZeroDivisionError when `beta2 == 0.0`, else 0 (also checks `finite_garbage_at_beta2_1e_13`: 0 -> 1).",
+      "phenomenon_property": "`_one_state_ua_halfwidth` returns `inf` for any `beta2 <= 1e-12`, and a behavioral test fails if that guard or its `<=` boundary is weakened.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec <debt27_spec> --scripts tests/guard_pins.py --drift-base 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "stop_rule_class": "bug",
+      "class_guess": "new",
+      "files": [
+        "custom_components/heatpump_optimizer/sysid.py"
+      ],
+      "proposed_fix_scope": "Add direct assertions in tests/guard_pins.py for `_one_state_ua_halfwidth` at `beta2 = 0.0`, `beta2 = 1e-12`, and `beta2 = 1e-13` returning `inf` (killing both DEBT-26 and DEBT-27).",
+      "reproduction_steps": [
+        "Run `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py --case one_state_deg_cap` (zero_div_at_beta2_0=0, returned_inf_at_beta2_0=1, finite_garbage_at_beta2_1e_13=0).",
+        "Run the same command with `--perturb` (zero_div_at_beta2_0=1, returned_inf_at_beta2_0=0, finite_garbage_at_beta2_1e_13=1).",
+        "Confirmed survived tests/guard_pins.py, 10 fast scripts, and env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (rc=0, 373.17s, 57/57 fixtures clean)."
+      ]
+    },
+    {
+      "id": "D3-s1-73",
+      "scope": "D3-s1",
+      "step": "D3.M2",
+      "title": "Non-finite/negative variance guard in _one_state_ua_halfwidth (sysid.py:1137) unpinned",
+      "severity": "medium",
+      "claim": "Deleting `if not np.isfinite(var_ua) or var_ua < 0.0:` at sysid.py:1137 causes `_one_state_ua_halfwidth` to return NaN instead of inf for negative delta-method variance, yet survives guard_pins.py, 10 fast closure scripts, and env_drift.py --all (57/57 fixtures).",
+      "mechanism": "tests/guard_pins.py checks `var_ua == 0` (killing DEBT-29 at sysid.py:1139) but never drives a negative or non-finite `var_ua`, leaving DEBT-28 completely unpinned.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py --case one_state_neg_var",
+        "harness_path": "dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py",
+        "value": 0,
+        "unit": "returned_nan",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container (Python 3.14.7)",
+        "cpu_or_wall": "count",
+        "contention_note": "count metric; shared 4-vCPU container with sibling audit seat (load1 8.95 at witness run; env_drift 467.99s provisional)",
+        "tolerance": "exact",
+        "load1": 8.95,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.sysid:_one_state_ua_halfwidth",
+      "perturbation": {
+        "change": "sysid.py:1137 `if not np.isfinite(var_ua) or var_ua < 0.0:` -> `if False:` (--perturb)",
+        "expected_direction": "up",
+        "observed_value": 1
+      },
+      "metric_definition": "1 if `_one_state_ua_halfwidth` returns NaN when given a non-PSD Gram matrix yielding `var_ua < 0.0`, else 0.",
+      "phenomenon_property": "`_one_state_ua_halfwidth` returns `inf` rather than NaN when delta-method variance is negative or non-finite, and a behavioral test fails if that guard is deleted.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec <debt28_spec> --scripts tests/guard_pins.py --drift-base 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "stop_rule_class": "bug",
+      "class_guess": "new",
+      "files": [
+        "custom_components/heatpump_optimizer/sysid.py"
+      ],
+      "proposed_fix_scope": "Add a direct test in tests/guard_pins.py driving `_one_state_ua_halfwidth` with a negative-variance Gram matrix and a NaN-variance input, asserting `math.isinf(hw)`.",
+      "reproduction_steps": [
+        "Run `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py --case one_state_neg_var` (returned_nan=0, returned_inf=1).",
+        "Run the same command with `--perturb` (returned_nan=1, returned_inf=0, RuntimeWarning in sqrt).",
+        "Confirmed survived tests/guard_pins.py, 10 fast scripts (deployment_shape.py re-run cleanly from git worktree), and env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (rc=0, 467.99s, 57/57 fixtures clean)."
+      ]
+    },
+    {
+      "id": "D3-s1-74",
+      "scope": "D3-s1",
+      "step": "D3.M2",
+      "title": "Non-finite residual guard in _ridged (sysid.py:1061) unpinned",
+      "severity": "medium",
+      "claim": "Deleting `if not bool(np.all(np.isfinite(e))):` at sysid.py:1061 propagates NaN rollout errors into the ridged residual instead of returning the 1e12 sentinel vector, yet survives guard_pins.py, 10 fast closure scripts, and env_drift.py --all (57/57 fixtures).",
+      "mechanism": "DEBT-23 is never triggered by any driven fit in the fast closure or golden scenarios because every rollout produces finite errors.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py --case ridged_nonfinite",
+        "harness_path": "dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py",
+        "value": 0,
+        "unit": "nonfinite_elements",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container (Python 3.14.7)",
+        "cpu_or_wall": "count",
+        "contention_note": "count metric; shared 4-vCPU container with sibling audit seat (load1 8.95 at witness run; env_drift 324.4s provisional)",
+        "tolerance": "exact",
+        "load1": 8.95,
+        "thread_factor": 0.9999
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.sysid:_ridged",
+      "perturbation": {
+        "change": "sysid.py:1061 `if not bool(np.all(np.isfinite(e))):` -> `if False:` (--perturb)",
+        "expected_direction": "up",
+        "observed_value": 1
+      },
+      "metric_definition": "Count of non-finite entries returned by `_ridged(error, prior_g, width_kw)(x)` when `error(x)` contains one NaN.",
+      "phenomenon_property": "`_ridged` returns an all-1e12 finite sentinel vector of length `e.size + 1` whenever the inner error contains any non-finite value, and a behavioral test fails if that guard is deleted.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec <debt23_spec> --scripts tests/guard_pins.py --drift-base 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "stop_rule_class": "bug",
+      "class_guess": "new",
+      "files": [
+        "custom_components/heatpump_optimizer/sysid.py"
+      ],
+      "proposed_fix_scope": "Add a direct test in tests/guard_pins.py passing a NaN-returning error callable to `_ridged` and asserting the returned vector equals `np.full(e.size + 1, 1e12)`.",
+      "reproduction_steps": [
+        "Run `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py --case ridged_nonfinite` (nonfinite_elements=0, sentinel_elements=4).",
+        "Run the same command with `--perturb` (nonfinite_elements=1, sentinel_elements=0).",
+        "Confirmed survived tests/guard_pins.py, 10 fast scripts (deployment_shape.py re-run cleanly from git worktree), and env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (rc=0, 324.4s, 57/57 fixtures clean)."
+      ]
+    },
+    {
+      "id": "D3-s1-75",
+      "scope": "D3-s1",
+      "step": "D3.M1",
+      "title": "130 D3-s1 killed_by ledger pins cite non-behavioral static/typing/header drivers",
+      "severity": "high",
+      "claim": "In D3-s1, 130 of 3,053 killed_by pins in tests/mutation_budgets.json cite non-behavioral drivers (typing_ruler.py=102, structure.py=22, harness_headers.py=6); 14 of 19 sampled survived tests/guard_pins.py, including optimizer.py:1459 whose structure.py kill was dead_top_level_symbols.",
+      "mechanism": "mutation_table.py records the first failing driver as `killed_by`, including static mypy checks (typing_ruler.py), structural ratchets (structure.py), and audit-harness header checks (harness_headers.py), allowing unpinned production guards (e.g., D3-s1-71) to read as `killed` in `d3-sites` while behavioral pins (e.g., NB-090, NB-102..104, NB-106) are mis-attributed.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_m1_census.py",
+        "harness_path": "dev/audit/rounds/round13/D3/s1-twin/d3_m1_census.py",
+        "value": 130,
+        "unit": "sites",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container (Python 3.14.7)",
+        "cpu_or_wall": "count",
+        "contention_note": "count metric; deterministic AST/JSON census (load1 1.86)",
+        "tolerance": "exact",
+        "load1": 1.86,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tests/mutation_table:inventory",
+      "perturbation": {
+        "change": "--perturb-drop-file custom_components/heatpump_optimizer/sysid.py",
+        "expected_direction": "down",
+        "observed_value": 103
+      },
+      "metric_definition": "Count of D3-s1 mutation inventory sites whose `killed_by` driver in tests/mutation_budgets.json is one of `tests/typing_ruler.py`, `tests/structure.py`, or `tests/harness_headers.py`.",
+      "phenomenon_property": "A site counts as behaviorally `killed` in the mutation ledger only when killed by a runtime production test driver, not solely by typing_ruler.py, structure.py, or harness_headers.py.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_m1_census.py",
+      "stop_rule_class": "bug",
+      "class_guess": "N-structure-blind",
+      "files": [
+        "custom_components/heatpump_optimizer/batchmath.py",
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/defrost.py",
+        "custom_components/heatpump_optimizer/dhw_planner.py",
+        "custom_components/heatpump_optimizer/flow_lift.py",
+        "custom_components/heatpump_optimizer/grid_fee.py",
+        "custom_components/heatpump_optimizer/optimizer.py",
+        "custom_components/heatpump_optimizer/price_model.py",
+        "custom_components/heatpump_optimizer/sysid.py",
+        "custom_components/heatpump_optimizer/tariff.py",
+        "custom_components/heatpump_optimizer/thermal_model.py"
+      ],
+      "proposed_fix_scope": "Re-classify non-behavioral drivers (typing_ruler.py, structure.py, harness_headers.py) out of `mutation_table.py --pin-killed` / `--drain` behavioral kill credit, and re-drive the 130 D3-s1 sites against behavioral drivers (routed via D3-s3 owner for tests/mutation_table.py).",
+      "reproduction_steps": [
+        "Run `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_m1_census.py` -> non_behavioral_killed_by=130 (kb_typing_ruler=102, kb_structure=22, kb_harness_headers=6).",
+        "Run with `--perturb-drop-file custom_components/heatpump_optimizer/sysid.py` -> non_behavioral_killed_by=103."
+      ]
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "Known open D3-s1-01 (coordinator.py:4615 BOOLOP `and` -> `or` in `_fetch_weather_forecast`) moves behaviour (True, True, 2.0) -> (False, True, -8.0), AND tests/features.py:42198-42212 (`_wx_kept`) already asserts keeping the previous 24-entry 2.0 forecast with `_weather_stale_since is not None`; mutation_budgets.json records killed_by tests/features.py.",
+      "command": "Direct probe of HeatPumpOptimizerCoordinator._fetch_weather_forecast (coordinator.py:4615 `and` -> `or`) + inspection of tests/features.py:42198-42212",
+      "value": "BASE=(True, True, 2.0) MUTANT=(False, True, -8.0); tests/features.py:42206 pins kept forecast"
+    },
+    {
+      "claim": "DEBT-20 (sysid.py:649 CONST `_PROFILE_CHI2_95`) is a stale debt:D3-s1 mark \u2014 already killed behaviorally by tests/guard_pins.py.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec spec_debt_sysid_mid.json --scripts tests/guard_pins.py",
+      "value": "rc=1 failing_count=2 (R11-SEAM-learners D2-s3-10)"
+    },
+    {
+      "claim": "DEBT-21 (sysid.py:654 CONST `_Z_975`) is a stale debt:D3-s1 mark \u2014 already killed behaviorally by tests/guard_pins.py.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec spec_debt_sysid_mid.json --scripts tests/guard_pins.py",
+      "value": "rc=1 failing_count=6 (R11-D3-PINS-sysid b4f7503c / f6016f6a / R11-SEAM-learners D2-s3-10)"
+    },
+    {
+      "claim": "DEBT-22 (sysid.py:897 GUARD_OFF `if clip is not None:`) is a stale debt:D3-s1 mark \u2014 already killed behaviorally by tests/guard_pins.py.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec spec_debt_rest.json --scripts tests/guard_pins.py",
+      "value": "KILLED(guard_pins.py)"
+    },
+    {
+      "claim": "DEBT-25 (sysid.py:1097 GUARD_OFF `_profiled_cost <= threshold`) is a stale debt:D3-s1 mark \u2014 already killed behaviorally by tests/guard_pins.py.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec spec_debt_sysid_hi.json --scripts tests/guard_pins.py",
+      "value": "rc=1 failing_count=2 (R11-D3-PINS-sysid 80cb9a81 / 9460d380)"
+    },
+    {
+      "claim": "DEBT-29 (sysid.py:1139 RETURN_DEL in `_one_state_ua_halfwidth`) is a stale debt:D3-s1 mark \u2014 already killed behaviorally by tests/guard_pins.py.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec spec_debt_sysid_hi.json --scripts tests/guard_pins.py",
+      "value": "rc=1 failing_count=3 (R11-D3-PINS-sysid b4f7503c / f6016f6a / R11-MUTPIN-sysid 7e1c5191)"
+    },
+    {
+      "claim": "DEBT-32 (sysid.py:2040 GUARD_OFF `if best is not None:` in `_size_step_power`) is a stale debt:D3-s1 mark \u2014 already killed behaviorally by tests/guard_pins.py.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec spec_debt_rest.json --scripts tests/guard_pins.py",
+      "value": "KILLED(guard_pins.py)"
+    },
+    {
+      "claim": "Mis-attributed non-behavioral pins NB-090 (price_model.py:1005), NB-102 (sysid.py:1569), NB-103 (sysid.py:1589), NB-104 (sysid.py:1591), and NB-106 (sysid.py:1729) are actually killed behaviorally by tests/guard_pins.py.",
+      "command": "d3_prescreen.py --scripts tests/guard_pins.py on NB-090/102/103/104/106",
+      "value": "5/5 KILLED(guard_pins.py); NB-106 failing_count=5"
+    },
+    {
+      "claim": "DEBT-33 (thermal_model.py:1821 CMP_BOUND `inlet > gate` -> `inlet >= gate`) and NB-082 (optimizer.py:5103 RETURN_DEL trailing `return None` -> `pass`) are mathematically equivalent.",
+      "command": "Source inspection + guard_pins.py run on DEBT-33 and NB-082",
+      "value": "DEBT-33 rc=0 fc=0; NB-082 trailing return None"
+    },
+    {
+      "claim": "d3_prescreen.py comment-only null control survives without false kills.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py --spec spec_debt1.json --scripts tests/debug_collect.py,tests/deployment_shape.py --null-control",
+      "value": "mutants_killed=0 mutants_survived=1 thread_factor=1.0000 rc=0"
+    },
+    {
+      "claim": "tests/env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 baseline is clean with zero unclaimed drift and zero stale fixtures.",
+      "command": "DRIFT_WARM_CACHE=1 PYTHONPATH=tests/hastub python3 tests/env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "value": "NO UNCLAIMED DRIFT: 57 scenario(s); NO STALE FIXTURE: 57 committed fixture(s)"
+    },
+    {
+      "claim": "Zero unrecorded sites exist in D3-s1 at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_m1_census.py",
+      "value": "total_s1=3270 unrecorded=0"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D3/s1-twin/d3_m1_census.py",
+    "dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py",
+    "dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py",
+    "dev/audit/rounds/round13/D3/s1-twin/d3_m5_resources.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D3-s3",
+      "file": "tests/closures_recorded/tests/env_drift.py.json",
+      "symbol": "env_drift.py / golden.py recorded seconds",
+      "what": "tests/closures_recorded/tests/env_drift.py.json records 1.2s and golden.py.json records 0.8s, vs measured env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 wall time 324.40-467.99s (provisional, 270x-390x underestimate); golden.py timed out at 420.05s (rc=124) because its default GOLDEN_REF=origin/main triggers uncached env_drift.py --all origin/main."
+    },
+    {
+      "owner_seat": "D3-s3",
+      "file": "tests/mutation_table.py",
+      "symbol": "killed",
+      "what": "mutation_table.py accepts non-behavioral drivers (tests/typing_ruler.py, tests/structure.py, tests/harness_headers.py) as killed_by entries and uses one row per (file, kind, old) anchor (17 multi-site triaged anchors / 37 sites in D3-s1 alone, e.g., thermal_model.py:2327). Route fix alongside D3-s1-75."
+    },
+    {
+      "owner_seat": "D3-s2",
+      "file": "custom_components/heatpump_optimizer/services.py",
+      "symbol": "mypy --strict",
+      "what": "tests/typing_ruler.py under HPO_TYPING_PYTHON (mypy 2.4.1, homeassistant 2026.12.4) exited rc=1 with 10 errors in services.py against recorded budget 0 (total 29 errors)."
+    },
+    {
+      "owner_seat": "D3-s3",
+      "file": "custom_components/heatpump_optimizer/config_flow.py",
+      "symbol": "mypy --strict",
+      "what": "tests/typing_ruler.py under HPO_TYPING_PYTHON (mypy 2.4.1, homeassistant 2026.12.4) exited rc=1 with 13 errors in config_flow.py and 4 in assistant_flow.py against recorded budget 0 (total 29 errors)."
+    },
+    {
+      "owner_seat": "D3-s4",
+      "file": "custom_components/heatpump_optimizer/repairs.py",
+      "symbol": "mypy --strict",
+      "what": "tests/typing_ruler.py under HPO_TYPING_PYTHON (mypy 2.4.1, homeassistant 2026.12.4) exited rc=1 with 2 errors in repairs.py against recorded budget 0 (total 29 errors)."
+    }
+  ]
+}
