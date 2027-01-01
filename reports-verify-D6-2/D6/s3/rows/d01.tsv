@@ -1,0 +1,276 @@
+305	no-claim	-	-	-	module path
+306	no-claim	-	-	-	module path
+307	no-claim	-	-	-	module path
+308	no-claim	-	-	-	module path
+309	claim	match	custom_components/heatpump_optimizer/flow_limit.py:54	elif value is not None:	value below lowest write is dropped
+310	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:546	misdeclared = room is not None and low is not None and low > room + SETPOINT_TOLERANCE	-
+311	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:1458	held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))	-
+312	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:1584	if await off_restore.async_rebaseline(inp.hass, entry, CONSUMER, entity, baseline):	-
+313	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:1625	baseline = _space_target(inp, inp.plan, now, None, boosted=False)	-
+314	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:1917	log_held(entry, key, True, "Error toggling heat pump switch %s: %s", entity_id, err, exc_info=err)	-
+315	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:1501	log_held(coord.entry, key, True, "Pump duty: writing %s to %s failed: %s", value, entity, err)	-
+316	label	-	custom_components/heatpump_optimizer/pump_mode.py:202	("space heating", MODE_HEAT),	-
+317	label	-	custom_components/heatpump_optimizer/pump_mode.py:201	("heat only", MODE_HEAT),	-
+318	label	-	custom_components/heatpump_optimizer/pump_mode.py:199	("cool only", MODE_COOL),	-
+320	label	-	custom_components/heatpump_optimizer/pump_mode.py:206	("water heating", MODE_DHW),	-
+321	label	-	custom_components/heatpump_optimizer/pump_mode.py:205	("dhw only", MODE_DHW),	-
+322	label	-	custom_components/heatpump_optimizer/pump_mode.py:154	label="Hot water only",	-
+323	label	-	custom_components/heatpump_optimizer/pump_mode.py:161	label="Cooling and hot water",	-
+324	label	-	custom_components/heatpump_optimizer/pump_mode.py:170	label="Heating and hot water",	-
+325	label	-	custom_components/heatpump_optimizer/pump_mode.py:274	("dhw", ("hot_water", "dhw", "domestic hot water", "water heating")),	-
+328	label	-	custom_components/heatpump_optimizer/pump_mode.py:157	options=("DHW (Hot Water)",),	-
+335	label	-	custom_components/heatpump_optimizer/pump_mode.py:207	("cool dhw", MODE_COOL_DHW),	-
+336	label	-	custom_components/heatpump_optimizer/pump_mode.py:209	("cooling and dhw", MODE_COOL_DHW),	-
+337	label	-	custom_components/heatpump_optimizer/pump_mode.py:210	("cooling + hot water", MODE_COOL_DHW),	-
+338	label	-	custom_components/heatpump_optimizer/pump_mode.py:211	("heat dhw", MODE_HEAT_DHW),	-
+339	label	-	custom_components/heatpump_optimizer/pump_mode.py:213	("heating and dhw", MODE_HEAT_DHW),	-
+340	label	-	custom_components/heatpump_optimizer/pump_mode.py:214	("heating + hot water", MODE_HEAT_DHW),	-
+341	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:97	return True, f"window opens within {int(lead_minutes)} min; pre-heating the loop"	-
+342	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:150	if temp < floor + margin:	also fires below floor
+343	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:98	return False, "outside every demand window"	-
+344	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:154	return False, "provably idle and warm; trimming pump losses"	-
+345	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:86	if windows is None:	-
+346	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:88	if hour_in_windows(now.hour + now.minute / 60.0, windows):	-
+347	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:138	if plan_heat_now:	-
+348	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:140	if plan_heat_next:	-
+349	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:142	if curve_driven:	-
+350	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:144	if outdoor_temp is None:	-
+351	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:146	if float(outdoor_temp) < 0.0:	-
+352	claim	match	custom_components/heatpump_optimizer/coordinator.py:6440	if pump_signals.claim_cycle_booster_edge(self.entry, self._pump_signals.electric_heat.dhw_booster, self._pump_signals.electric_heat.dhw_booster_started):	-
+353	claim	match	custom_components/heatpump_optimizer/pump_signals.py:637	if freeze is not None:	-
+354	claim	match	custom_components/heatpump_optimizer/pump_signals.py:555	capability = FULL_CAPABILITY	-
+355	claim	match	custom_components/heatpump_optimizer/pump_signals.py:570	or 0.0 <= last_good_age_minutes <= MODE_LAST_GOOD_MAX_AGE_MINUTES	-
+356	no-claim	-	-	-	module path
+357	no-claim	-	-	-	module path
+358	claim	match	custom_components/heatpump_optimizer/pv_forecast.py:246	merged = np.where(take, ent_vals, merged)	uncovered steps keep modelled values
+359	label	-	custom_components/heatpump_optimizer/translations/en.json:5	"title": "Heat Pump Optimizer setup",	-
+360	no-claim	-	-	-	instruction
+361	claim	match	custom_components/heatpump_optimizer/config_flow.py:2860	return cast("ConfigFlowResult", await scenario_offer.after_user_step(self, {**self._first_screen, **user_input}))	scenario savings page may sit between price page and sensors
+362	no-claim	-	-	-	disclaimer
+363	label	-	custom_components/heatpump_optimizer/config_flow.py:1259	vol.Required(CONF_NAME, default=DEFAULT_DEVICE_NAME): str,	-
+364	label	-	custom_components/heatpump_optimizer/const.py:35	CONF_PRICE_SOURCE: Final = "price_source"	-
+365	label	-	custom_components/heatpump_optimizer/const.py:45	CONF_WEATHER_ENTITY: Final = "weather_entity"	-
+366	label	-	custom_components/heatpump_optimizer/const.py:571	CONF_SCENARIO_SAVINGS_ENABLED: Final = "scenario_savings_enabled"	-
+367	claim	match	custom_components/heatpump_optimizer/config_flow.py:3067	title=self._data.get(CONF_NAME, DEFAULT_DEVICE_NAME),	-
+368	claim	partial	custom_components/heatpump_optimizer/entity.py:48	if title and title != DEFAULT_DEVICE_NAME:	title naming found; "_2" suffix is Home Assistant behaviour, not in tree
+369	claim	match	custom_components/heatpump_optimizer/price_model.py:1026	return EntryConfig.from_mapping(config).price_source == PRICE_SOURCE_ENTITY	Tibber path uses token
+370	claim	match	custom_components/heatpump_optimizer/price_model.py:937	for key in ("raw_today", "raw_tomorrow", "today", "tomorrow"):	-
+371	claim	match	custom_components/heatpump_optimizer/coordinator.py:4576	"get_forecasts",	-
+372	claim	match	custom_components/heatpump_optimizer/config_flow.py:1636	_F("user", CONF_WEATHER_ENTITY, '', _entity_of('weather'), required=True),	horizon_hours 24.0 at optimizer.py:2671; field required
+373	claim	match	custom_components/heatpump_optimizer/config_flow.py:2824	fields[vol.Optional(CONF_SCENARIO_SAVINGS_ENABLED, default=False)] = bool	-
+374	label	-	custom_components/heatpump_optimizer/translations/en.json:21	"title": "Tibber prices",	-
+375	claim	match	custom_components/heatpump_optimizer/config_flow.py:2840	return await self._price_page("price_tibber", CONF_TIBBER_TOKEN, CONF_PRICE_ENTITY, user_input, error)	-
+376	label	-	custom_components/heatpump_optimizer/const.py:34	CONF_TIBBER_TOKEN: Final = "tibber_token"	-
+377	label	-	custom_components/heatpump_optimizer/const.py:40	CONF_PRICE_ENTITY: Final = "price_entity"	-
+378	claim	match	custom_components/heatpump_optimizer/price_model.py:715	priceInfo(resolution: QUARTER_HOURLY) {	hourly retry when quarter parse fails
+379	claim	external	-	-	third-party site
+380	no-claim	-	-	-	instruction
+381	claim	match	custom_components/heatpump_optimizer/price_model.py:1032	return (cfg.price_entity or None) if entity_priced(cfg) else None	-
+382	claim	match	custom_components/heatpump_optimizer/config_flow.py:2863	fields[vol.Optional(other)] = _prefill_row(other).widget	cleared key popped by _async_save_reconfigure
+383	label	-	custom_components/heatpump_optimizer/translations/en.json:33	"title": "Price sensor",	-
+384	claim	match	custom_components/heatpump_optimizer/price_model.py:1026	return EntryConfig.from_mapping(config).price_source == PRICE_SOURCE_ENTITY	-
+387	claim	match	custom_components/heatpump_optimizer/price_model.py:937	for key in ("raw_today", "raw_tomorrow", "today", "tomorrow"):	-
+388	claim	match	custom_components/heatpump_optimizer/price_model.py:937	for key in ("raw_today", "raw_tomorrow", "today", "tomorrow"):	-
+389	claim	match	custom_components/heatpump_optimizer/price_model.py:1026	return EntryConfig.from_mapping(config).price_source == PRICE_SOURCE_ENTITY	token only read on the Tibber branch
+391	label	-	custom_components/heatpump_optimizer/translations/en.json:45	"title": "Scenario savings",	-
+392	claim	match	custom_components/heatpump_optimizer/scenario_offer.py:759	description_placeholders={"currency": cur},	-
+393	label	-	custom_components/heatpump_optimizer/const.py:571	CONF_SCENARIO_SAVINGS_ENABLED: Final = "scenario_savings_enabled"	-
+394	label	-	custom_components/heatpump_optimizer/const.py:573	CONF_SCENARIO_SOURCE: Final = "scenario_source"	-
+395	label	-	custom_components/heatpump_optimizer/const.py:578	CONF_SCENARIO_TEMPLATE: Final = "scenario_template"	-
+396	label	-	custom_components/heatpump_optimizer/const.py:584	CONF_SCENARIO_FLAT_PRICE: Final = "scenario_flat_price"	-
+397	label	-	custom_components/heatpump_optimizer/const.py:586	CONF_SCENARIO_SCALE: Final = "scenario_scale"	-
+398	label	-	custom_components/heatpump_optimizer/const.py:588	CONF_SCENARIO_OFFSET: Final = "scenario_offset"	-
+399	label	-	custom_components/heatpump_optimizer/const.py:590	CONF_SCENARIO_ENTITY: Final = "scenario_entity"	-
+400	label	-	custom_components/heatpump_optimizer/const.py:591	CONF_SCENARIO_CURRENCY_FACTOR: Final = "scenario_currency_factor"	-
+401	claim	match	custom_components/heatpump_optimizer/scenario_savings.py:342	book_priced(ledger, when, SCENARIO_BASELINE_LINE, baseline_kw * dt, base, export)	-
+402	claim	match	custom_components/heatpump_optimizer/const.py:576	SCENARIO_SOURCES: Final = (SCENARIO_SOURCE_TEMPLATE, SCENARIO_SOURCE_EXTERNAL)	-
+403	claim	match	custom_components/heatpump_optimizer/scenario_savings.py:190	def _resolve_template_price(cfg: EntryConfig, spot_price: float | None) -> tuple[float | None, str]:	grid fee added separately
+404	claim	match	custom_components/heatpump_optimizer/scenario_savings.py:192	val = float(cfg.scenario_flat_price)	-
+405	claim	match	custom_components/heatpump_optimizer/scenario_savings.py:197	val = float(spot_price) * float(cfg.scenario_scale) + float(cfg.scenario_offset)	-
+406	claim	match	custom_components/heatpump_optimizer/scenario_savings.py:197	val = float(spot_price) * float(cfg.scenario_scale) + float(cfg.scenario_offset)	-
+407	claim	match	custom_components/heatpump_optimizer/scenario_savings.py:267	return _resolve_entity_price(cfg, feed_currency, entity_state, vat, surcharge, now, owner=owner)	-
+408	claim	match	custom_components/heatpump_optimizer/scenario_savings.py:223	scaled = [{**r, "total": float(r["total"]) * factor} for r in rows]	default 1.0
+409	label	-	custom_components/heatpump_optimizer/translations/en.json:69	"title": "Temperature settings",	-
+410	no-claim	-	-	-	page intro
+411	claim	match	custom_components/heatpump_optimizer/zone_solver.py:402	np.subtract(ak, target_k, out=b)	weak pull lets air drift toward floor
+412	label	-	custom_components/heatpump_optimizer/const.py:809	CONF_TARGET_TEMP: Final = "target_temperature"	-
+413	label	-	custom_components/heatpump_optimizer/const.py:810	CONF_MIN_TEMP: Final = "min_temperature"	-
+414	label	-	custom_components/heatpump_optimizer/const.py:811	CONF_NIGHT_MIN_OFFSET: Final = "night_min_offset"  # K under min_temperature at night	-
+415	label	-	custom_components/heatpump_optimizer/const.py:812	CONF_MAX_TEMP: Final = "max_temperature"	-
+416	label	-	custom_components/heatpump_optimizer/const.py:813	CONF_COMFORT_TEMP_DAY: Final = "comfort_temp_day"	-
+417	label	-	custom_components/heatpump_optimizer/const.py:814	CONF_COMFORT_TEMP_NIGHT: Final = "comfort_temp_night"	-
+418	label	-	custom_components/heatpump_optimizer/const.py:815	CONF_DAY_START_HOUR: Final = "day_start_hour"	-
+419	label	-	custom_components/heatpump_optimizer/const.py:816	CONF_DAY_END_HOUR: Final = "day_end_hour"	-
+420	claim	match	custom_components/heatpump_optimizer/climate.py:172	target: float | None = self.coordinator.target_temperature	-
+421	claim	match	custom_components/heatpump_optimizer/optimizer.py:2833	return night	-
+422	claim	match	custom_components/heatpump_optimizer/comfort_band.py:336	if minimum > target:	also max_below_target
+423	claim	match	custom_components/heatpump_optimizer/optimizer.py:2841	under = 0.0 if day else self.night_min_offset	default 0.5 (const.py:1494)
+424	claim	match	custom_components/heatpump_optimizer/zone_solver.py:108	return min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))	ECONOMY 1.5, window 1.0; night also clamped optimizer.py:2844; a floor already under 15 is not lowered
+425	claim	match	custom_components/heatpump_optimizer/zone_solver.py:396	quadratic[start:stop] += w_q * row_sums(t) * 10.0	soft penalty; magnitude vs real prices not measured
+426	claim	match	custom_components/heatpump_optimizer/zone_solver.py:391	np.subtract(low_k, ak, out=b)	-
+427	claim	match	custom_components/heatpump_optimizer/optimizer.py:2842	floor = self.min_temp - under	-
+428	claim	match	custom_components/heatpump_optimizer/optimizer.py:2842	floor = self.min_temp - under	-
+429	claim	match	custom_components/heatpump_optimizer/optimizer.py:2841	under = 0.0 if day else self.night_min_offset	-
+430	claim	match	custom_components/heatpump_optimizer/optimizer.py:2845	return (floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback), self.max_temp)	-
+431	claim	match	custom_components/heatpump_optimizer/zone_solver.py:401	quadratic[start:stop] += w_q * row_sums(t) * 5.0	half the quadratic of floor, no linear term
+432	claim	match	custom_components/heatpump_optimizer/zone_solver.py:397	np.subtract(ak, high_k, out=b)	-
+433	claim	match	custom_components/heatpump_optimizer/zone_solver.py:397	np.subtract(ak, high_k, out=b)	soft penalty only
+434	claim	match	custom_components/heatpump_optimizer/optimizer.py:2832	return day	-
+435	claim	match	custom_components/heatpump_optimizer/optimizer.py:2833	return night	-
+436	claim	external	-	-	savings and sleep effect
+437	claim	partial	custom_components/heatpump_optimizer/optimizer.py:2831	if start <= hour < end:	emergent from MPC lookahead; only the per-step night target found
+438	claim	match	custom_components/heatpump_optimizer/optimizer.py:2831	if start <= hour < end:	-
+439	claim	match	custom_components/heatpump_optimizer/optimizer.py:2831	if start <= hour < end:	-
+440	label	-	custom_components/heatpump_optimizer/translations/en.json:93	"title": "Your building",	-
+441	claim	match	custom_components/heatpump_optimizer/presets.py:188	def derive(preset: BuildingPreset) -> dict[str, Any]:	-
+442	claim	match	custom_components/heatpump_optimizer/config_flow.py:1839	_F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, _number(*RANGE_HOUSE_THERMAL_MASS, 0.5, 'kWh/°C'), when=_single_zone, suggest=True),	-
+443	no-claim	-	-	-	advice
+444	label	-	custom_components/heatpump_optimizer/config_flow.py:3158	"building_describe": "Describe my building (recommended)",	-
+445	label	-	custom_components/heatpump_optimizer/config_flow.py:3159	"thermal": "Enter thermal values directly",	-
+446	label	-	custom_components/heatpump_optimizer/translations/en.json:101	"title": "Describe your building",	-
+447	claim	match	custom_components/heatpump_optimizer/config_flow.py:1168	CONF_BUILDING_STRUCTURE: _select(list(presets.STRUCTURES), "building_structure"),	-
+448	claim	match	custom_components/heatpump_optimizer/thermal_model.py:3028	base_u = base_u * p.house_heat_loss_scale	preset values corrected by learner
+449	label	-	custom_components/heatpump_optimizer/const.py:723	CONF_BUILDING_STRUCTURE: Final = "building_structure"	-
+450	label	-	custom_components/heatpump_optimizer/const.py:724	CONF_BUILDING_ERA: Final = "building_era"	-
+451	label	-	custom_components/heatpump_optimizer/const.py:725	CONF_BUILDING_FOUNDATION: Final = "building_foundation"	-
+452	label	-	custom_components/heatpump_optimizer/const.py:726	CONF_HEATED_AREA: Final = "heated_area_m2"	-
+453	label	-	custom_components/heatpump_optimizer/const.py:727	CONF_UPPER_EMITTER: Final = "upper_floor_emitter"	-
+454	label	-	custom_components/heatpump_optimizer/const.py:728	CONF_LOWER_EMITTER: Final = "lower_floor_emitter"	-
+455	claim	match	custom_components/heatpump_optimizer/presets.py:199	fast_mass = mass["fast"] * area * adjust["mass"]	store physics
+456	claim	match	custom_components/heatpump_optimizer/presets.py:247	loss = _ERA_LOSS_W_PER_M2K[preset.era] * area * adjust["loss"] / 1000.0	-
+457	claim	match	custom_components/heatpump_optimizer/presets.py:95	FOUNDATION_BASEMENT: {"mass": 1.25, "loss": 1.18},	crawlspace loss 1.12 at :93
+458	claim	match	custom_components/heatpump_optimizer/presets.py:195	area = preset.heated_area_m2	-
+459	claim	match	custom_components/heatpump_optimizer/presets.py:134	_EMITTER_RESPONSE_HOURS = {EMITTER_FLOOR: 4.0, EMITTER_RADIATORS: 0.3}	floor 4 h, radiators 0.3 h
+460	claim	match	custom_components/heatpump_optimizer/presets.py:270	if preset.upper_emitter == EMITTER_FLOOR:	-
+461	claim	match	custom_components/heatpump_optimizer/presets.py:233	if preset.lower_emitter == EMITTER_FLOOR:	-
+462	claim	match	custom_components/heatpump_optimizer/presets.py:236	slab_mass = slow_mass + _EMITTER_SLAB_MASS_PER_M2 * emitter_area	-
+463	label	-	custom_components/heatpump_optimizer/translations/en.json:121	"title": "Your heat pump",	-
+464	claim	match	custom_components/heatpump_optimizer/config_flow.py:2182	_NAMEPLATE_DEFAULTS: Final = {	three keys
+465	claim	match	custom_components/heatpump_optimizer/config_flow.py:1843	_F("thermal_model", CONF_HEAT_PUMP_COP_NOMINAL, _SUGGESTED, _number(1.5, 6.0, 0.1)),	-
+466	label	-	custom_components/heatpump_optimizer/const.py:842	CONF_HEAT_PUMP_COP_NOMINAL: Final = "heat_pump_cop_nominal"	-
+467	label	-	custom_components/heatpump_optimizer/const.py:843	CONF_HEAT_PUMP_MAX_POWER: Final = "heat_pump_max_power"  # kW electrical	-
+468	label	-	custom_components/heatpump_optimizer/const.py:844	CONF_HEAT_PUMP_MIN_POWER: Final = "heat_pump_min_power"  # kW electrical	-
+469	claim	external	-	-	COP definition
+470	claim	external	-	-	typical COP ranges
+471	claim	match	custom_components/heatpump_optimizer/const.py:843	CONF_HEAT_PUMP_MAX_POWER: Final = "heat_pump_max_power"  # kW electrical	unit per const; consumed as max_electrical_power (thermal_model.py:1081)
+472	claim	match	custom_components/heatpump_optimizer/optimizer.py:4793	p_max = self.model.params.max_electrical_power	-
+473	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1082	"min_electrical_power": "HEAT_PUMP_MIN_POWER",	cycling wording is hardware
+474	label	-	custom_components/heatpump_optimizer/translations/en.json:135	"title": "Thermal model & optimization",	-
+475	no-claim	-	-	-	instruction
+476	claim	external	-	-	suitability of defaults (mass 10, loss 0.15) for a typical house
+477	no-claim	-	-	-	advice
+478	label	-	custom_components/heatpump_optimizer/const.py:838	CONF_HOUSE_THERMAL_MASS: Final = "house_thermal_mass"  # kWh/°C	-
+479	label	-	custom_components/heatpump_optimizer/const.py:839	CONF_HOUSE_HEAT_LOSS_COEFFICIENT: Final = "house_heat_loss_coefficient"  # kW/°C	-
+480	label	-	custom_components/heatpump_optimizer/const.py:840	CONF_SLAB_THERMAL_MASS: Final = "slab_thermal_mass"  # kWh/°C	-
+481	label	-	custom_components/heatpump_optimizer/const.py:841	CONF_SLAB_HEAT_TRANSFER: Final = "slab_heat_transfer"  # kW/°C	-
+485	label	-	custom_components/heatpump_optimizer/const.py:1486	CONF_OPTIMIZATION_INTERVAL: Final = "optimization_interval"  # minutes	-
+486	label	-	custom_components/heatpump_optimizer/const.py:1487	CONF_PRICE_WEIGHT: Final = "price_weight"	-
+487	label	-	custom_components/heatpump_optimizer/const.py:1488	CONF_COMFORT_WEIGHT: Final = "comfort_weight"	-
+488	label	-	custom_components/heatpump_optimizer/const.py:883	CONF_BUFFER_TANK_VOLUME: Final = "buffer_tank_volume"  # liters	-
+489	claim	match	custom_components/heatpump_optimizer/presets.py:76	STRUCTURE_TIMBER_SLAB: {"fast": 0.020, "slow": 0.055},	timber 0.020, masonry 0.055
+490	claim	match	custom_components/heatpump_optimizer/presets.py:249	house_mass = fast_mass	-
+491	claim	match	custom_components/heatpump_optimizer/presets.py:254	house_mass += slow_mass	-
+492	claim	match	custom_components/heatpump_optimizer/thermal_model.py:3048	heat_loss = self.effective_heat_loss_coefficient(p.house_heat_loss_base)	-
+493	claim	match	custom_components/heatpump_optimizer/thermal_model.py:3048	heat_loss = self.effective_heat_loss_coefficient(p.house_heat_loss_base)	0.25*20=5 kW
+494	claim	partial	custom_components/heatpump_optimizer/emitters.py:283	out = tuple([slab if any(one.kind == EMITTER_FLOOR for one in zone) else None for zone, slab in zip(zones, every[-len(zones):])])	with a radiators answer no slab store exists (floor_slabs None), so this value is not read; only a house with no emitter answer models it as the radiator circuit
+495	claim	match	custom_components/heatpump_optimizer/emitters.py:56	SLAB_MASS_PER_M2 = 0.045	radiator 0.002*100=0.2; slab 0.045*100 + timber slab 0.055*100 = 10
+496	claim	match	custom_components/heatpump_optimizer/emitters.py:282	Slab(len(zones) - 1, p.slab_thermal_mass, p.slab_heat_transfer_floored, "slab_temperature", "slab"))	slab only for floor (or unanswered) emitter
+497	claim	match	custom_components/heatpump_optimizer/emitters.py:282	Slab(len(zones) - 1, p.slab_thermal_mass, p.slab_heat_transfer_floored, "slab_temperature", "slab"))	kW/K rate
+498	claim	match	custom_components/heatpump_optimizer/presets.py:143	_EMITTER_RADIATOR_TRANSFER_PER_M2 = 0.002  # kW/°C per m² served	0.002 vs 0.010 per m2 = 0.2 vs 1
+504	claim	match	custom_components/heatpump_optimizer/coordinator.py:2748	update_interval=timedelta(	-
+505	claim	match	custom_components/heatpump_optimizer/coordinator.py:2748	update_interval=timedelta(	-
+506	claim	match	custom_components/heatpump_optimizer/optimizer.py:3684	energy = energy_cost_of(grid_power) * weight	-
+507	claim	partial	custom_components/heatpump_optimizer/zone_solver.py:408	return weight * quadratic + weight * linear * breach_price, pull * weight * near	counterweight found; "most effective knob" is opinion
+508	claim	match	custom_components/heatpump_optimizer/zone_solver.py:403	np.divide(b, band_k, out=b)	pull normalised by band
+509	claim	partial	custom_components/heatpump_optimizer/config_flow.py:1864	_F("tuning", CONF_COMFORT_WEIGHT, DEFAULT_COMFORT_WEIGHT, _number(0.1, 20, 0.1), required=True, group="weights", suggest=True),	max 20 verified; behaviour at 5/10/20 not decidable from code
+510	label	-	custom_components/heatpump_optimizer/config_flow.py:1802	_F("building", CONF_BUFFER_TANK_VOLUME, DEFAULT_BUFFER_TANK_VOLUME, _number(10, 1500, 5, 'L'), group="buffer"),	-
+511	claim	match	custom_components/heatpump_optimizer/const.py:883	CONF_BUFFER_TANK_VOLUME: Final = "buffer_tank_volume"  # liters	physical role
+512	claim	match	custom_components/heatpump_optimizer/thermal_model.py:327	and self.buffer_tank_volume + (self.dhw_tank_volume if self.one_store else 0.0) >= BUFFER_STORE_MIN_VOLUME	needs throttling valve and >=100 L; combi store counts DHW volume too
+513	label	-	custom_components/heatpump_optimizer/translations/en.json:165	"title": "Two-zone & solar configuration",	-
+514	claim	match	custom_components/heatpump_optimizer/const.py:1530	DEFAULT_RADIATOR_POWER_FRACTION: Final = 0.4  # 40% to radiators, 60% to floor	-
+515	no-claim	-	-	-	instruction
+516	label	-	custom_components/heatpump_optimizer/const.py:876	CONF_UPPER_FLOOR_THERMAL_MASS: Final = "upper_floor_thermal_mass"  # kWh/°C	-
+517	label	-	custom_components/heatpump_optimizer/zone_flow.py:53	FIELD_EDITOR: Final = "zone_editor"	-
+518	label	-	custom_components/heatpump_optimizer/const.py:877	CONF_LOWER_FLOOR_THERMAL_MASS: Final = "lower_floor_thermal_mass"  # kWh/°C	-
+519	label	-	custom_components/heatpump_optimizer/const.py:878	CONF_UPPER_FLOOR_HEAT_LOSS: Final = "upper_floor_heat_loss"  # kW/°C	-
+520	label	-	custom_components/heatpump_optimizer/const.py:879	CONF_LOWER_FLOOR_HEAT_LOSS: Final = "lower_floor_heat_loss"  # kW/°C	-
+521	label	-	custom_components/heatpump_optimizer/const.py:880	CONF_INTER_ZONE_TRANSFER: Final = "inter_zone_heat_transfer"  # kW/°C	-
+522	label	-	custom_components/heatpump_optimizer/const.py:881	CONF_RADIATOR_POWER_FRACTION: Final = "radiator_power_fraction"  # 0-1	-
+523	label	-	custom_components/heatpump_optimizer/const.py:882	CONF_UPPER_FLOOR_AREA_RATIO: Final = "upper_floor_area_ratio"  # 0-1	-
+524	label	-	custom_components/heatpump_optimizer/const.py:887	CONF_WINDOW_AREA: Final = "window_area"  # m²	-
+525	label	-	custom_components/heatpump_optimizer/const.py:888	CONF_SOLAR_ORIENTATION_FACTOR: Final = "solar_orientation_factor"  # 0-1	-
+526	label	-	custom_components/heatpump_optimizer/const.py:889	CONF_SOLAR_HEAT_GAIN_COEFF: Final = "solar_heat_gain_coefficient"  # SHGC 0-1	-
+527	label	-	custom_components/heatpump_optimizer/quick_setup.py:84	FIELD_TWO_ZONE: Final = "two_zone"	-
+528	claim	match	custom_components/heatpump_optimizer/zone_solver.py:318	names, losses = (("upper", "lower"), (p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned)) if p.two_zone_enabled else (("room",), (p.heat_loss_coefficient	-
+529	claim	match	custom_components/heatpump_optimizer/const.py:1525	DEFAULT_UPPER_FLOOR_THERMAL_MASS: Final = 3.0  # kWh/°C - lighter (radiators + air)	default radiators upstairs
+530	claim	match	custom_components/heatpump_optimizer/const.py:1525	DEFAULT_UPPER_FLOOR_THERMAL_MASS: Final = 3.0  # kWh/°C - lighter (radiators + air)	3.0 vs lower 8.0
+532	claim	match	custom_components/heatpump_optimizer/const.py:1526	DEFAULT_LOWER_FLOOR_THERMAL_MASS: Final = 8.0  # kWh/°C - heavy concrete slab	-
+534	claim	match	custom_components/heatpump_optimizer/const.py:878	CONF_UPPER_FLOOR_HEAT_LOSS: Final = "upper_floor_heat_loss"  # kW/°C	-
+536	claim	match	custom_components/heatpump_optimizer/const.py:879	CONF_LOWER_FLOOR_HEAT_LOSS: Final = "lower_floor_heat_loss"  # kW/°C	-
+537	claim	match	custom_components/heatpump_optimizer/const.py:880	CONF_INTER_ZONE_TRANSFER: Final = "inter_zone_heat_transfer"  # kW/°C	-
+538	claim	match	custom_components/heatpump_optimizer/const.py:1529	DEFAULT_INTER_ZONE_TRANSFER: Final = 0.5  # kW/°C - open layout heat transfer	open layout
+540	claim	match	custom_components/heatpump_optimizer/zone_solver.py:304	p.radiator_power_fraction, p.solar_upper_fraction, p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_fed_direct, p.upper_slab_fit, p.upper_floor_emitter, 	consumed via legacy zone groups; emitters.py:358
+541	claim	match	custom_components/heatpump_optimizer/const.py:1530	DEFAULT_RADIATOR_POWER_FRACTION: Final = 0.4  # 40% to radiators, 60% to floor	-
+542	claim	match	custom_components/heatpump_optimizer/const.py:882	CONF_UPPER_FLOOR_AREA_RATIO: Final = "upper_floor_area_ratio"  # 0-1	-
+543	claim	match	custom_components/heatpump_optimizer/const.py:1531	DEFAULT_UPPER_FLOOR_AREA_RATIO: Final = 0.5  # equal floors	-
+544	claim	match	custom_components/heatpump_optimizer/thermal_model.py:3069	* p.window_area	-
+545	claim	match	custom_components/heatpump_optimizer/thermal_model.py:3069	* p.window_area	-
+546	claim	match	custom_components/heatpump_optimizer/thermal_model.py:3070	* p.solar_orientation_factor	-
+547	claim	external	custom_components/heatpump_optimizer/config_flow.py:1861	_F("thermal_model_zones", CONF_SOLAR_ORIENTATION_FACTOR, _SUGGESTED, _number(0.0, 1.0, 0.05, slider=True), group="split", suggest=True),	orientation guidance
+548	claim	external	-	-	glazing SHGC figure; default 0.7
+549	claim	match	custom_components/heatpump_optimizer/thermal_model.py:3071	* p.solar_heat_gain_coefficient	-
+550	claim	match	custom_components/heatpump_optimizer/entry_config.py:747	if two_zone_mode == const.TWO_ZONE_MODE_ON:	-
+551	claim	match	custom_components/heatpump_optimizer/entry_config.py:749	if two_zone_mode == const.TWO_ZONE_MODE_OFF:	stored zone groups would supersede (zone_flow.superseded)
+552	claim	match	custom_components/heatpump_optimizer/zone_flow.py:334	result: ConfigFlowResult = await (flow.async_step_zone_groups() if editor else flow.async_step_dhw())	-
+553	label	-	custom_components/heatpump_optimizer/translations/en.json:197	"title": "Domestic hot water (DHW) configuration",	-
+554	no-claim	-	-	-	instruction
+555	claim	match	custom_components/heatpump_optimizer/dhw_planner.py:892	ready_temps[ready_idx] = max(ready_temps[ready_idx], required_ready)	-
+556	claim	match	custom_components/heatpump_optimizer/dhw_planner.py:844	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)	idle floor and legionella cycle still apply
+557	label	-	custom_components/heatpump_optimizer/const.py:895	CONF_DHW_TANK_VOLUME: Final = "dhw_tank_volume"  # liters	-
+558	label	-	custom_components/heatpump_optimizer/const.py:896	CONF_DHW_SETPOINT: Final = "dhw_setpoint"  # °C	-
+559	label	-	custom_components/heatpump_optimizer/const.py:897	CONF_DHW_MIN_TEMP: Final = "dhw_min_temperature"  # °C	-
+560	label	-	custom_components/heatpump_optimizer/const.py:976	CONF_DHW_DAILY_CONSUMPTION: Final = "dhw_daily_consumption"  # liters/day	-
+561	label	-	custom_components/heatpump_optimizer/const.py:980	CONF_DHW_COOLING_RATE: Final = "dhw_cooling_rate"  # °C/h at reference conditions	-
+562	label	-	custom_components/heatpump_optimizer/const.py:1024	CONF_DHW_SCHEDULE_ENABLED: Final = "dhw_schedule_enabled"	-
+563	label	-	custom_components/heatpump_optimizer/const.py:1025	CONF_DHW_WINDOWS: Final = "dhw_windows"  # "06:00-08:30, 17:00-22:00"	-
+564	label	-	custom_components/heatpump_optimizer/const.py:1051	CONF_DHW_LEGIONELLA_ENABLED: Final = "dhw_legionella_enabled"	-
+565	label	-	custom_components/heatpump_optimizer/const.py:1053	CONF_DHW_LEGIONELLA_INTERVAL_DAYS: Final = "dhw_legionella_interval_days"	-
+566	label	-	custom_components/heatpump_optimizer/const.py:1048	CONF_DHW_IDLE_MIN_TEMP: Final = "dhw_idle_min_temperature"  # °C outside windows	-
+567	label	-	custom_components/heatpump_optimizer/const.py:1052	CONF_DHW_LEGIONELLA_TEMP: Final = "dhw_legionella_temperature"  # °C	-
+568	label	-	custom_components/heatpump_optimizer/const.py:894	CONF_DHW_ENABLED: Final = "dhw_enabled"	-
+569	claim	match	custom_components/heatpump_optimizer/dhw_planner.py:844	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)	-
+570	claim	match	custom_components/heatpump_optimizer/thermal_model.py:929	return bool(self.dhw_schedule_enabled and self.dhw_windows)	off: whole day required; cost size external
+571	no-claim	-	-	-	field prompt
+572	claim	match	custom_components/heatpump_optimizer/dhw_schedule.py:125	if t == "weekdays":	weekend at :127, Mo/Tu-Fr/Sa,Su via _DAY_SELECTOR_RE
+573	claim	match	custom_components/heatpump_optimizer/dhw_schedule.py:329	def parse_weekly_windows(	undecorated range applies all days
+574	claim	match	custom_components/heatpump_optimizer/dhw_planner.py:844	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)	-
+575	claim	external	-	-	shower temperature; default 45
+576	claim	match	custom_components/heatpump_optimizer/dhw_planner.py:820	idle_min_temp = min(store.store_temp_for_tap(params.dhw_idle_min_temp), dhw_min_temp)	-
+577	claim	match	custom_components/heatpump_optimizer/dhw_planner.py:820	idle_min_temp = min(store.store_temp_for_tap(params.dhw_idle_min_temp), dhw_min_temp)	-
+578	claim	match	custom_components/heatpump_optimizer/const.py:1767	DEFAULT_DHW_IDLE_MIN_TEMP: Final = 20.0  # °C	20 C
+579	claim	match	custom_components/heatpump_optimizer/thermal_model.py:952	return min(70.0, self.dhw_tank_setpoint)	-
+580	claim	match	custom_components/heatpump_optimizer/dhw_planner.py:885	dhw_min_temp + needed_delta + params.dhw_ready_margin_c,	-
+581	claim	match	custom_components/heatpump_optimizer/thermal_model.py:987	return None if target is None else self._one_store_limit(max(self.dhw_tank_setpoint, target + self.dhw_cycle_headroom_c))	-
+582	claim	match	custom_components/heatpump_optimizer/thermal_model.py:969	return self._one_store_limit(max(self.dhw_setpoint, inlet + (self.dhw_min_temp + const.COMBI_TAP_MARGIN_K - inlet) / _clamp_effectiveness(self.dhw_effectiveness	-
+584	claim	match	custom_components/heatpump_optimizer/dhw_planner.py:608	c_dhw = store.capacity_kwh_per_c	larger capacity stores more
+585	claim	match	custom_components/heatpump_optimizer/const.py:1564	DEFAULT_DHW_DAILY_CONSUMPTION: Final = 150.0  # liters/day average household	-
+586	claim	match	custom_components/heatpump_optimizer/thermal_model.py:919	delta_t = self.dhw_setpoint - self.dhw_inlet_reference  # °C rise	daily litres feed draw used for ready temps
+587	claim	match	custom_components/heatpump_optimizer/const.py:1573	DHW_COOLING_REFERENCE_DELTA: Final = DHW_COOLING_REFERENCE_TANK_TEMP - DHW_COOLING_REFERENCE_AMBIENT_TEMP	-
+588	claim	match	custom_components/heatpump_optimizer/dhw_learning.py:270	self.configured: float = float(params().dhw_cooling_rate)	learner refines rate
+589	claim	external	-	-	physics of standby loss vs charging lead
+590	claim	match	custom_components/heatpump_optimizer/dhw_learning.py:946	learner.standby.reset(float(params[CONF_DHW_COOLING_RATE]))	options edit superseded via cooling_configured too
+591	claim	match	custom_components/heatpump_optimizer/thermal_model.py:350	return self.dhw_legionella_enabled and (	combi store at/under potable limit runs none unless forced; wizard context
+592	claim	external	-	-	local guidance
+593	claim	partial	custom_components/heatpump_optimizer/thermal_model.py:987	return None if target is None else self._one_store_limit(max(self.dhw_tank_setpoint, target + self.dhw_cycle_headroom_c))	cycle holds max(tank setpoint, temperature+headroom) capped by store limits, so not exactly this temperature
+594	no-claim	-	-	-	advice
+595	claim	match	custom_components/heatpump_optimizer/dhw_planner.py:464	interval_hours = float(params.dhw_legionella_interval_days) * 24.0	-
+596	claim	partial	custom_components/heatpump_optimizer/dhw_planner.py:530	dhw_prices, first, limit, off	cheapest step before deadline only when reachable and deadline in horizon; overdue/unreachable cases start at the first possible step, possibly after deadline
+597	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1254	return bool(config[const.CONF_DHW_ENABLED])	-
+598	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1254	return bool(config[const.CONF_DHW_ENABLED])	-
+599	label	-	custom_components/heatpump_optimizer/translations/en.json:229	"title": "Weather sensitivity parameters",	-
+600	claim	match	custom_components/heatpump_optimizer/thermal_model.py:3029	wind_factor = 1.0 + p.wind_sensitivity * wind_speed	-
+601	claim	match	custom_components/heatpump_optimizer/optimizer.py:4333	wind_anticipation = 1.0 + self.model.params.wind_sensitivity * avg_future_wind	-
+602	label	-	custom_components/heatpump_optimizer/const.py:1482	CONF_WIND_SENSITIVITY: Final = "wind_sensitivity_factor"  # fraction per m/s	-
+603	label	-	custom_components/heatpump_optimizer/const.py:1483	CONF_RAIN_HEAT_LOSS_MULTIPLIER: Final = "rain_heat_loss_multiplier"  # multiplier	-
+604	claim	match	custom_components/heatpump_optimizer/thermal_model.py:3029	wind_factor = 1.0 + p.wind_sensitivity * wind_speed	-
+605	claim	match	custom_components/heatpump_optimizer/optimizer.py:4333	wind_anticipation = 1.0 + self.model.params.wind_sensitivity * avg_future_wind	-

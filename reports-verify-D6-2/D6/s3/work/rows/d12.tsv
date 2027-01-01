@@ -1,0 +1,247 @@
+3626	claim	match	optimizer.py:2157	codes[lv[np.minimum(idx + 1, len(lv) - 1)] > _padded(floor, n) + 0.15] = REASON_IDLE_COASTING	-
+3627	claim	match	coordinator.py:4062	REASON_IDLE_CAPACITY,	-
+3628	claim	match	optimizer.py:2163	codes[_padded(prices, n) > np.max(used)] = REASON_IDLE_DEARER	-
+3629	claim	match	optimizer.py:2173	codes[_padded(caps, n) <= threshold] = REASON_IDLE_FUSE	also any unattributed cap incl. duty floor; other cap sources relabelled by mark_cap_reasons
+3630	claim	match	optimizer.py:2174	codes[_padded(other, n) > threshold] = REASON_IDLE_OTHER	-
+3631	claim	match	quiet_windows.py:564	caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)	also silent_mode schedule caps
+3632	claim	match	optimizer.py:2172	codes[~(sp > 1e-6) & (nxt_sun < nxt_run)] = REASON_IDLE_SOLAR	-
+3633	claim	match	optimizer.py:2314	reasons.append(REASON_LEGIONELLA)	-
+3634	claim	match	optimizer.py:2446	out[i] = REASON_MANUAL	-
+3635	claim	match	optimizer.py:2250	reasons.append(REASON_PREHEAT_WEATHER)	-
+3636	claim	match	optimizer.py:2390	REASON_PUMP_MODE if reason in IDLE_REASONS else reason	-
+3637	claim	match	comfort_floor.py:66	REASON_ROOM_FLOOR if reason == REASON_COMFORT_FLOOR	-
+3638	claim	match	slot_drivers.py:260	REASON_LATER_FLOOR if reason == REASON_SCHEDULED and i in why.steps else reason	-
+3639	claim	match	optimizer.py:2258	reasons.append(REASON_SCHEDULED)	fall-through reason
+3640	claim	partial	slot_drivers.py:59	out[: len(sun)] = (sun > 1e-6) & (sun >= 0.5 * np.asarray(draw, dtype=float)[: len(sun)])	step tagged solar_surplus when surplus covers at least half its draw, not all of it
+3641	claim	match	optimizer.py:2245	if i >= n_steps - max(1, int(0.08 * n_steps)):	last 8% of horizon steps
+3642	claim	match	payload.py:133	REASON_UNTAGGED = "untagged"	-
+3643	label	-	sensor.py:2729	_key, _attr_translation_key = "optimization_score", "plan_optimization_score"	-
+3644	label	-	sensor.py:505	super().__init__(coordinator, entry, "predicted_savings", "plan_predicted_savings")	-
+3645	label	-	sensor.py:582	_key, _attr_translation_key = "savings_percentage", "plan_savings_percentage"	-
+3646	label	-	sensor.py:1981	_key, _attr_translation_key = "prediction_accuracy", "prediction_accuracy"	-
+3647	label	-	sensor.py:1385	_key, _attr_translation_key = "predictive_insight", "predictive_optimization_insight"	-
+3648	label	-	sensor.py:1392	return "no_forecast"	-
+3649	label	-	sensor.py:1402	return "normal"	-
+3650	label	-	sensor.py:1400	return "pre_heating"	-
+3651	label	-	sensor.py:1398	return "solar_anticipation"	-
+3652	label	-	sensor.py:666	_key, _attr_translation_key = "current_power", "recommended_power"	-
+3653	label	-	sensor.py:2956	coordinator, entry, "sensor_gap_advisor", "sensor_gap_advisor"	-
+3654	label	-	sensor.py:894	_key, _attr_translation_key = "slab_temp", "slab_temperature_estimated"	-
+3655	label	-	sensor.py:909	_key, _attr_translation_key = "upper_slab_temp", "slab_temperature_upper_estimated"	-
+3656	label	-	sensor.py:1202	_key, _attr_translation_key = "solar_heat_gain", "solar_heat_gain"	-
+3657	label	-	sensor.py:850	_key, _attr_translation_key = "solar_irradiance", "solar_irradiance"	-
+3658	label	-	sensor.py:2250	_key, _attr_translation_key = "pv_surplus", "solar_surplus_forecast"	-
+3659	label	-	sensor.py:1940	_key, _attr_translation_key = "space_cost", "space_heating_cost"	-
+3660	label	-	sensor.py:1902	_key, _attr_translation_key = "space_energy", "space_heating_energy"	-
+3661	label	-	sensor.py:1719	_key, _attr_translation_key = "space_heating_plan", "plan_space_heating"	-
+3662	label	-	sensor.py:2291	_key, _attr_translation_key = "thermal_battery", "thermal_battery_charge"	-
+3663	label	-	sensor.py:2316	_key, _attr_translation_key = "thermal_battery_energy", "thermal_battery_energy"	-
+3664	label	-	sensor.py:1917	_key, _attr_translation_key = "total_energy", "total_energy"	-
+3665	label	-	sensor.py:1133	_key, _attr_translation_key = "upper_floor_temp", "upper_floor_temperature"	-
+3666	label	-	sensor.py:2404	_key, _attr_translation_key = "valve_target_recommendation", "valve_target_recommendation"	-
+3667	label	-	sensor.py:3013	_key, _attr_translation_key = "wood_burn_advisor", "wood_burn_advisor"	-
+3668	label	-	sensor.py:3053	_key, _attr_translation_key = "model_restart_advisor", "model_restart_advisor"	-
+3669	label	-	sensor.py:2073	_key, _attr_translation_key = "model_status", "learning_model_status"	-
+3670	label	-	sensor.py:2082	return "learned" if data.get("house_heat_loss_learned") else "learning"	-
+3671	label	-	sensor.py:2082	return "learned" if data.get("house_heat_loss_learned") else "learning"	-
+3672	label	-	sensor.py:2081	return "attention"	-
+3673	label	-	sensor.py:2160	f"pump_{end}_power_source": b.get(source),	-
+3674	label	-	draw_range.py:1418	return band(cfg_max, "configured", "plan_writes_power")	-
+3675	label	-	draw_range.py:1426	return band(learned, "ceiling_probe", "measured_below_configured", learned)	-
+3676	label	-	sensor.py:2161	f"pump_{end}_power_reason": b.get(reason),	-
+3677	claim	match	draw_range.py:1418	return band(cfg_max, "configured", "plan_writes_power")	-
+3678	claim	match	draw_range.py:1422	return band(cfg_max, "configured", "awaiting_probe")	-
+3679	claim	match	draw_range.py:1423	return band(cfg_max, "configured", "contradicted" if ceiling_contradicted(draw) else "lapsed")	also samples stamped ahead of the clock
+3680	claim	match	draw_range.py:1423	return band(cfg_max, "configured", "contradicted" if ceiling_contradicted(draw) else "lapsed")	-
+3681	claim	partial	draw_range.py:1424	if learned >= (1.0 - AGREE_TOLERANCE) * cfg_max:	also returned when measured maximum is far ABOVE configured (any learned >= 0.85*cfg_max), which is not agreement
+3682	claim	match	draw_range.py:1426	return band(learned, "ceiling_probe", "measured_below_configured", learned)	-
+3683	label	-	sensor.py:2160	f"pump_{end}_power_source": b.get(source),	-
+3684	label	-	draw_range.py:1444	return {	-
+3685	label	-	draw_range.py:1444	return {	-
+3686	label	-	sensor.py:2161	f"pump_{end}_power_reason": b.get(reason),	-
+3688	claim	match	draw_range.py:1441	reason = "awaiting" if low is None else "unexceeded"	also when window is keyed to another configured range
+3689	claim	match	draw_range.py:1441	reason = "awaiting" if low is None else "unexceeded"	-
+3690	claim	match	draw_range.py:1443	reason = "measured" if applies_floor else "cycled"	-
+3691	claim	match	draw_range.py:1025	moved = low if low > (1.0 + AGREE_TOLERANCE) * cfg_min else None	clearly = over 15% above configured min
+3692	label	-	sensor.py:2023	_key, _attr_translation_key = "indoor_temp_predicted", "indoor_temperature_predicted"	-
+3693	label	-	sensor.py:1007	_attr_options, _key, _attr_translation_key = list(hybrid_source.STATES), "hybrid_source", "hybrid_source"	-
+3694	label	-	hybrid_source.py:73	STATE_ACTIVE = "active"	-
+3695	label	-	hybrid_source.py:74	STATE_STANDBY = "standby"	-
+3696	label	-	hybrid_source.py:75	STATE_NO_COST = "no_cost"	-
+3697	label	-	hybrid_source.py:63	REASON_DISABLED = "disabled"	-
+3698	label	-	hybrid_source.py:64	REASON_MANUAL = "manual"	-
+3699	label	-	hybrid_source.py:65	REASON_COOLING = "cooling"	-
+3700	label	-	hybrid_source.py:66	REASON_OFF = "off"	-
+3701	label	-	hybrid_source.py:77	STATE_AVAILABILITY_UNKNOWN = "availability_unknown"	-
+3702	label	-	hybrid_source.py:68	REASON_STALE = "stale"	-
+3703	label	-	hybrid_source.py:76	STATE_REFUSED = "refused"	-
+3704	label	-	hybrid_source.py:496	"refusal": refuse,	-
+3705	claim	match	hybrid_source.py:53	TOPOLOGY_NO_VALVE: "hybrid_needs_valve",	-
+3706	claim	match	hybrid_source.py:54	TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: "hybrid_direct_slab",	-
+3707	claim	match	hybrid_source.py:55	TOPOLOGY_TWO_TANK_4WAY: "hybrid_two_tank",	-
+3708	claim	match	hybrid_source.py:56	TOPOLOGY_SLAB_SHUNT: "hybrid_slab_shunt",	-
+3709	claim	match	hybrid_source.py:58	REFUSED_WITH_WOOD = "hybrid_with_wood"	-
+3710	label	-	hybrid_source.py:497	"freeze_reason": _freeze_reason(space_frozen, refuse, avail_reason, observed_state.interval),	-
+3711	claim	match	hybrid_source.py:408	return FREEZE_REASONS[4] if interval is None else FREEZE_REASONS[0]	-
+3712	claim	match	hybrid_source.py:406	if avail_reason in _UNMODELLED:	-
+3713	claim	match	hybrid_source.py:406	if avail_reason in _UNMODELLED:	-
+3714	claim	match	hybrid_source.py:406	if avail_reason in _UNMODELLED:	-
+3715	claim	match	hybrid_source.py:408	return FREEZE_REASONS[4] if interval is None else FREEZE_REASONS[0]	-
+3716	claim	partial	hybrid_source.py:405	return FREEZE_REASONS[5]	refusal takes priority: also shown when availability is manual/unknown/stale, not only switch on and source available
+3717	label	-	binary_sensor.py:278	super().__init__(coordinator, entry, "away_mode", "away_mode")	-
+3718	label	-	binary_sensor.py:245	super().__init__(coordinator, entry, "external_heat", "external_heat_source")	-
+3719	label	-	binary_sensor.py:85	super().__init__(coordinator, entry, "input_health", "input_problem")	-
+3720	label	-	binary_sensor.py:125	coordinator, entry, "ventilation", "open_window_detected"	-
+3721	label	-	binary_sensor.py:159	super().__init__(coordinator, entry, "mold_floor_breach", "mold_floor_breach")	-
+3722	label	-	binary_sensor.py:307	super().__init__(coordinator, entry, "wood_cheaper", "wood_cheaper")	-
+3723	label	-	button.py:240	coordinator, entry, "diagnose_interval", "diagnose_last_interval"	-
+3724	label	-	button.py:273	super().__init__(coordinator, entry, "debug_finalize", "learning_finalize_debug")	-
+3725	label	-	button.py:178	self, coordinator, entry, "power_response_sweep", "learning_measure_power_response"	-
+3726	label	-	button.py:195	coordinator, entry, "reset_comfort_weight", "learning_reset_comfort_weight"	-
+3727	label	-	button.py:215	super().__init__(coordinator, entry, "reset_heat_loss", "learning_reset_heat_loss")	-
+3728	label	-	button.py:129	coordinator, entry, "system_identification", "learning_run_system_identification"	-
+3729	label	-	button.py:89	super().__init__(coordinator, entry, "force_optimization", "optimize_now")	-
+3730	label	-	switch.py:139	_attr_translation_key = "away"	-
+3731	label	-	switch.py:234	_attr_translation_key = "dhw_boost"	-
+3732	label	-	switch.py:242	_attr_translation_key = "boost_space"	-
+3733	label	-	switch.py:250	_attr_translation_key = "block_dhw"	-
+3734	label	-	switch.py:259	_attr_translation_key = "block_space"	-
+3735	label	-	switch.py:268	_attr_translation_key = "external_heat_ignore_block"	-
+3736	label	-	switch.py:313	_attr_translation_key = "hybrid_manual"	-
+3737	label	-	switch.py:293	_attr_translation_key = "hybrid_source"	-
+3738	label	-	switch.py:76	_attr_translation_key = "optimizer_active"	-
+3739	label	-	datetime.py:29	_attr_translation_key = "away_return"	-
+3740	label	-	services.yaml:13	run_optimization:	-
+3741	claim	match	services.py:625	reason = await async_optimize_now(coord)	-
+3742	claim	match	solve_gate.py:525	await coord.async_refresh()	horizon default 24 h
+3743	claim	match	coordinator.py:1259	return int(np.sum(self.price_known)) >= 4	-
+3744	label	-	services.yaml:18	set_away:	-
+3745	claim	match	services.py:635	kwargs["active"] = call.data["active"]	-
+3746	claim	match	services.py:191	def _set_away_requires_a_field(data: dict[str, Any]) -> dict[str, Any]:	-
+3747	claim	match	coordinator.py:6924	iso = None if active is False else self._away_state.override_return_iso	-
+3749	claim	match	coordinator.py:6923	on = active if active is not None else self._away_state.override_active	-
+3750	claim	match	coordinator.py:6923	on = active if active is not None else self._away_state.override_active	-
+3751	label	-	services.yaml:24	return_time:	-
+3752	claim	match	away.py:770	return not raw or str(raw).strip().lower() in ("unknown", "unavailable", "")	-
+3753	claim	match	coordinator.py:6924	iso = None if active is False else self._away_state.override_return_iso	active false or an expired override still clears it
+3754	claim	match	coordinator.py:6928	on, ret = away_mode.expire_override(on, away_mode.parse_return_time(iso), dt_util.now())	-
+3755	label	-	services.yaml:27	set_boost:	-
+3756	claim	partial	services.py:723	targets = _loaded_entries(hass, call.data.get("entry_id"))	without entry_id it acts on every loaded entry, not one heat pump
+3757	claim	match	services.py:733	duration=duration or timedelta(hours=boost.BOOST_HOURS), extend=extend)	-
+3758	claim	match	boost.py:451	cap = utc_shift(start, BOOST_MAX)	BOOST_MAX_HOURS=8.0
+3759	label	-	services.yaml:29	channel:	-
+3760	claim	match	services.py:216	vol.Required("channel"): vol.In((*boost.CHANNELS, boost.CHANNEL_ALL)),	schema also accepts all (next sentence)
+3761	claim	match	boost.py:1056	return entry	-
+3762	label	-	services.yaml:38	entry_id:	-
+3763	claim	match	services.py:723	targets = _loaded_entries(hass, call.data.get("entry_id"))	-
+3764	claim	match	services.py:590	for entry in hass.config_entries.async_entries(DOMAIN)	-
+3766	claim	match	services.py:218	vol.Optional("active", default=True): cv.boolean,	-
+3767	claim	match	boost.py:413	self.until.pop(channel, None)	-
+3768	label	-	services.yaml:51	duration:	-
+3769	claim	match	boost.py:1026	return not BOOST_MIN <= length <= BOOST_MAX	BOOST_MIN 15 min, BOOST_MAX 8 h
+3770	claim	match	boost.py:409	self.until[channel] = utc_shift(now, duration)	-
+3771	claim	match	services.py:220	vol.Exclusive("duration", "length"): vol.Coerce(float),	-
+3772	label	-	services.yaml:46	block:	-
+3773	claim	partial	boost.py:1217	held.held_off[channel] = (why, now)	a safety floor holds the block off (channel not at zero) while it acts
+3774	claim	match	services.py:673	def _refuse_block_shape(call: ServiceCall, channel: str, block: bool) -> None:	-
+3775	claim	match	services.py:730	setter = boost.set_block if block else boost.set_channel	with block true
+3776	label	-	services.yaml:58	extend:	-
+3777	claim	match	boost.py:451	cap = utc_shift(start, BOOST_MAX)	-
+3778	claim	match	services.py:221	vol.Exclusive("extend", "length"): vol.Coerce(float),	-
+3779	label	-	services.yaml:65	set_mode:	-
+3780	claim	match	services.py:745	await coord.async_set_mode(mode)	-
+3781	label	-	services.yaml:67	mode:	-
+3782	claim	match	services.py:185	vol.Required("mode"): vol.In(	-
+3783	claim	partial	coordinator.py:3192	MODE_COMFORT: {"mode": "comfort", "power_normalized": 0.7, "heat_pump_on": True,	comfort/economy/boost/auto match; off does not set a default state: it restores the values found before control (off_restore.py:862)
+3784	label	-	services.yaml:78	set_thermal_parameters:	-
+3785	claim	match	coordinator.py:4208	self.entry, options={**self.entry.options, **params})	-
+3786	no-claim	-	-	-	advice
+3787	claim	match	services.py:533	"house_thermal_mass", "house_heat_loss_coefficient", "slab_thermal_mass", "slab_heat_transfer",	-
+3788	claim	match	services.py:1635	async_register_admin_service(	-
+3789	label	-	services.yaml:80	house_thermal_mass:	-
+3790	claim	match	coordinator.py:1927	"house_thermal_mass": "room_thermal_mass",	-
+3791	claim	external	thermal_model.py:192	room_thermal_mass: float = DEFAULT_HOUSE_THERMAL_MASS	physics
+3792	claim	partial	presets.py:254	house_mass += slow_mass	single-zone radiator house: heavy floor mass is added to house_thermal_mass, not slab_thermal_mass (0.02/m2 matches timber fast)
+3793	claim	match	services.py:792	if two_zone_from_config(coord.effective_config):	-
+3794	label	-	services.yaml:89	house_heat_loss_coefficient:	-
+3795	claim	match	coordinator.py:1926	"house_heat_loss_coefficient": "heat_loss_coefficient",	-
+3796	claim	external	coordinator.py:1926	"house_heat_loss_coefficient": "heat_loss_coefficient",	physics
+3797	claim	match	services.py:788	field = next((k for k in SINGLE_ZONE_HOUSE_FIELDS if params.get(k) is not None), None)	-
+3798	label	-	services.yaml:98	slab_thermal_mass:	-
+3799	claim	match	presets.py:241	slab_mass = radiator_loop_mass(preset)	-
+3800	label	-	services.yaml:108	slab_heat_transfer:	-
+3801	claim	match	coordinator.py:1929	"slab_heat_transfer": "slab_heat_transfer",	-
+3802	claim	match	presets.py:143	_EMITTER_RADIATOR_TRANSFER_PER_M2 = 0.002 # kW/°C per m² served	0.002 vs emitters.SLAB_TRANSFER_PER_M2 0.010
+3803	label	-	services.yaml:118	heat_pump_cop_nominal:	-
+3804	claim	match	thermal_model.py:592	cop_reference_temp: float = 7.0 # °C	-
+3805	label	-	services.yaml:126	upper_floor_thermal_mass:	-
+3806	claim	partial	thermal_model.py:203	upper_floor_thermal_mass: float = DEFAULT_UPPER_FLOOR_THERMAL_MASS # kWh/°C	upper floor emitter is configurable (floor or radiators), not necessarily radiator zone
+3807	label	-	services.yaml:136	lower_floor_thermal_mass:	-
+3808	claim	partial	thermal_model.py:204	lower_floor_thermal_mass: float = DEFAULT_LOWER_FLOOR_THERMAL_MASS # kWh/°C	lower floor may be radiators, not necessarily slab zone
+3809	label	-	services.yaml:146	inter_zone_heat_transfer:	-
+3810	claim	match	coordinator.py:1933	"inter_zone_heat_transfer": "inter_zone_transfer",	-
+3811	claim	external	coordinator.py:1933	"inter_zone_heat_transfer": "inter_zone_transfer",	physics
+3812	label	-	services.yaml:156	radiator_power_fraction:	-
+3813	claim	partial	thermal_model.py:490	radiator_power_fraction: float = DEFAULT_RADIATOR_POWER_FRACTION # 0-1, the upper floor's part of the heat	it is the upper floor share of heat; upper floor need not have radiators
+3814	claim	partial	thermal_model.py:490	radiator_power_fraction: float = DEFAULT_RADIATOR_POWER_FRACTION # 0-1, the upper floor's part of the heat	0/1 = none/all heat to upper floor; floor vs radiator type not implied
+3815	label	-	services.yaml:164	window_area:	-
+3816	claim	match	thermal_model.py:3069	* p.window_area	-
+3817	label	-	services.yaml:174	solar_heat_gain_coefficient:	-
+3818	claim	match	thermal_model.py:3071	* p.solar_heat_gain_coefficient	-
+3819	claim	external	services.yaml:174	solar_heat_gain_coefficient:	typical glazing values
+3820	label	-	services.yaml:182	dhw_tank_volume:	-
+3821	claim	match	thermal_model.py:834	return self.dhw_tank_volume * WATER_SPECIFIC_HEAT	-
+3822	label	-	services.yaml:191	dhw_setpoint:	-
+3823	claim	match	thermal_model.py:952	return min(70.0, self.dhw_tank_setpoint)	-
+3824	label	-	services.yaml:200	dhw_min_temperature:	-
+3825	claim	match	thermal_model.py:517	dhw_min_temp: float = DEFAULT_DHW_MIN_TEMP # °C usable min inside windows	-
+3826	label	-	services.yaml:209	dhw_daily_consumption:	-
+3827	claim	match	thermal_model.py:917	liters_per_hour = self.dhw_daily_consumption / 24.0	-
+3828	label	-	services.yaml:218	dhw_cooling_rate:	-
+3829	claim	match	const.py:1571	DHW_COOLING_REFERENCE_TANK_TEMP: Final = 45.0 # °C	ambient 20 C at const.py DHW_COOLING_REFERENCE_AMBIENT_TEMP
+3830	claim	match	dhw_learning.py:946	learner.standby.reset(float(params[CONF_DHW_COOLING_RATE]))	-
+3831	label	-	services.yaml:227	buffer_cooling_rate:	-
+3832	claim	match	const.py:1713	return BUFFER_INSULATION_U_TYPICAL * area * DHW_COOLING_REFERENCE_DELTA / capacity / 1000.0	reference delta 25 K
+3833	claim	match	thermal_learning.py:460	self._apply_buffer_rate(rate)	-
+3834	label	-	services.yaml:236	dhw_schedule_enabled:	-
+3835	claim	match	thermal_model.py:929	return bool(self.dhw_schedule_enabled and self.dhw_windows)	with no frames entered, learned frames are used
+3836	claim	match	dhw_planner.py:417	return [FULL_DAY], False	-
+3837	label	-	services.yaml:241	dhw_windows:	-
+3838	claim	match	dhw_schedule.py:204	return _normalize(_raw_windows(spec))	-
+3839	claim	match	dhw_schedule.py:499	def _normalize(windows: list[Window]) -> list[Window]:	-
+3840	claim	match	dhw_planner.py:419	pattern = params.effective_dhw_draw_pattern()	-
+3841	claim	match	services.py:841	except DHWWindowError as err:	-
+3842	label	-	services.yaml:264	dhw_idle_min_temperature:	-
+3843	claim	match	dhw_planner.py:820	idle_min_temp = min(store.store_temp_for_tap(params.dhw_idle_min_temp), dhw_min_temp)	-
+3844	label	-	services.yaml:273	dhw_legionella_enabled:	-
+3845	claim	partial	thermal_model.py:350	return self.dhw_legionella_enabled and (	combi store at or under potable limit runs no cycle unless forced
+3846	label	-	services.yaml:278	dhw_legionella_temperature:	-
+3847	claim	match	thermal_model.py:975	return min(70.0, self.dhw_tank_setpoint if top is None else top)	range 55-70 at config_flow.py:1774
+3848	label	-	services.yaml:287	dhw_legionella_interval_days:	-
+3849	claim	match	legionella.py:829	interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)	-
+3850	label	-	services.yaml:296	wind_sensitivity_factor:	-
+3851	claim	match	thermal_model.py:3029	wind_factor = 1.0 + p.wind_sensitivity * wind_speed	-
+3852	claim	match	thermal_model.py:3029	wind_factor = 1.0 + p.wind_sensitivity * wind_speed	-
+3853	claim	match	thermal_model.py:3030	u_wind = base_u * wind_factor	-
+3854	label	-	services.yaml:304	rain_heat_loss_multiplier:	-
+3855	claim	match	thermal_model.py:3036	rain_factor = 1.0 + (p.rain_heat_loss_multiplier - 1.0) * rain_intensity	-
+3856	claim	match	thermal_model.py:3035	rain_intensity = min(precipitation / 2.0, 1.0)	gate precipitation > 0.1 at :3033
+3857	label	-	services.yaml:312	ecl110_pid_time_constant_hours:	-
+3858	claim	match	thermal_model.py:3104	tau = p.ecl110_pid_tau_hours	-
+3859	claim	match	thermal_model.py:794	return max(0.1, self.ecl110_pid_time_constant_hours)	-
+3860	label	-	services.yaml:321	ecl110_displace_min:	-
+3861	claim	match	optimizer.py:6032	d_min = p.ecl110_displace_min	-
+3862	label	-	services.yaml:330	ecl110_displace_max:	-
+3863	claim	match	optimizer.py:6033	d_max = p.ecl110_displace_max	-
+3864	label	-	services.yaml:246	quiet_silent_windows:	-
+3865	claim	match	services.py:385	weekly = parse_weekly_windows(raw)	-
+3866	claim	match	quiet_windows.py:560	cap = silent_cap_kw(config, get_state, p_max, reader=reader)	repair issue setpoint_check.py:163
+3867	claim	match	services.py:398	out[key] = _canonical_quiet_spec(raw)	-
+3868	label	-	services.yaml:251	quiet_off_windows:	-
+3869	claim	match	quiet_windows.py:556	off_steps = actions == ACTION_OFF	only while optimizer active
+3870	no-claim	-	-	-	example
+3871	claim	match	optimizer.py:4404	off_steps = runs.off_under_floor(limits.off_steps, power_caps_extra, _duty_floor(self))	solver outcome; not a dedicated rule
+3872	claim	match	services.py:516	overlap = quiet_windows.save_overlap(	-
+3873	claim	match	services.py:398	out[key] = _canonical_quiet_spec(raw)	-
+3874	label	-	services.yaml:256	silent_mode_power_fraction:	-
+3875	claim	match	quiet_windows.py:486	return max(fraction, CAPACITY_FLOOR_FRACTION) * float(p_max)	0.6 floor: config_flow.py:1921; measured takes precedence

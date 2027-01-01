@@ -1,0 +1,124 @@
+402cbd956d	agree	coordinator.py:4689	if self._solar_forecast_source() != SOLAR_SOURCE_OPEN_METEO:	Any source but Open-Meteo leaves the weather entity path.
+12d6303f4c	agree	coordinator.py:4689	if self._solar_forecast_source() != SOLAR_SOURCE_OPEN_METEO:	The Open-Meteo branch runs only for this value.
+22e1fdaff0	agree	presets.py:74	STRUCTURE_TIMBER_CRAWLSPACE: {"fast": 0.020, "slow": 0.010},	Light mass row for the timber crawl-space structure.
+1fe265abf1	agree	presets.py:76	STRUCTURE_TIMBER_SLAB: {"fast": 0.020, "slow": 0.055},	Light walls with slab mass row.
+846913c87a	agree	presets.py:77	STRUCTURE_CONCRETE_SLAB: {"fast": 0.035, "slow": 0.065},	Concrete slab mass row.
+0f53ac2a3c	agree	presets.py:79	STRUCTURE_MASONRY: {"fast": 0.055, "slow": 0.070},	Heaviest mass row.
+5c9c989963	agree	presets.py:117	ERA_PRE_1960: 1.55,	Pre-1960 loss figure.
+8087d083e6	agree	presets.py:120	ERA_POST_2005: 0.55,	Post-2005 loss figure.
+cb71db619c	agree	presets.py:121	ERA_LOW_ENERGY: 0.35,	Low-energy loss figure.
+bee6f2a74f	agree	presets.py:92	FOUNDATION_NONE: {"mass": 1.0, "loss": 1.0},	Slab on ground is the unadjusted case.
+52356ca75d	agree	presets.py:93	FOUNDATION_CRAWLSPACE: {"mass": 0.9, "loss": 1.12},	Crawl-space adjustment.
+4b8813bb9d	agree	presets.py:95	FOUNDATION_BASEMENT: {"mass": 1.25, "loss": 1.18},	Heated basement adjustment.
+c8fe1dcc26	agree	emitters.py:73	EMITTER_FLOOR: Law(FLOOR_DESIGN_DELTA_T_K, 0.0, SLAB_TRANSFER_PER_M2, "m²"),	Floor heating law.
+059f12ab81	agree	emitters.py:72	EMITTER_RADIATORS: Law(RADIATOR_DESIGN_DELTA_T_K, RADIATOR_BEND, RADIATOR_AT_30_K / REFERENCE_EXCESS_K, "kW"),	Radiator law.
+0de9043bb3	agree	emitters.py:74	EMITTER_FAN_CONVECTORS: Law(FAN_DESIGN_DELTA_T_K, 0.0, FAN_AT_30_K / REFERENCE_EXCESS_K, "kW"),	Fan convector law.
+899761ff54	agree	grid_fee.py:113	PEAK_WINDOW_OPTIONS = ("15", "60")	15 is stored as minutes.
+f030c3d667	agree	grid_fee.py:113	PEAK_WINDOW_OPTIONS = ("15", "60")	60 minutes is one hour.
+71f6dacc20	agree	mixing_valve.py:83	return (mode or MODE_NONE) in THROTTLING_MODES	None is outside the throttling modes.
+828332e605	agree	coordinator.py:5226	if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _space_let_go(self):	Manual mode is never written.
+4e5735c3c6	agree	coordinator.py:4293	valve_target = reader.read(CONF_MIXING_VALVE_TARGET_ENTITY)	The valve target is read from the entity.
+1d3306e249	agree	coordinator.py:5226	if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _space_let_go(self):	Only smart_write writes the target.
+c507634081	agree	mixing_valve.py:72	WRITE_TARGET_INDOOR = "indoor"	Indoor kind is a room target.
+ea784fd9bd	agree	coordinator.py:5239	if kind == mixing_valve.WRITE_TARGET_FLOW:	Flow kind converts to a water temperature.
+2769dcd0ee	agree	thermal_model.py:1571	else True if legacy is False	Auto leaves the probe (mapped entities) to decide, after the legacy key.
+c623027990	agree	thermal_model.py:1568	False if mode == const.COMPRESSOR_MODULATION_ON_OFF	on_off declares not modulating.
+c6cb792be0	agree	thermal_model.py:1569	else True if mode == const.COMPRESSOR_MODULATION_MODULATING	Declares modulating.
+0df53f5885	agree	entry_config.py:751	return any(key in config for key in TWO_ZONE_FIELDS)	Auto is on when zone keys exist.
+e0049a6651	agree	entry_config.py:747	if two_zone_mode == const.TWO_ZONE_MODE_ON:	On returns True.
+e3de5ab0ca	agree	entry_config.py:749	if two_zone_mode == const.TWO_ZONE_MODE_OFF:	Off returns False (other uses are the same plain state).
+6eef664840	agree	grid_fee.py:406	if schedule.mode == MODE_NONE:	None mode adds no fee.
+abe6bbbce6	agree	grid_fee.py:355	return self._rules_fee(when) if self.mode == MODE_RULES else 0.0	Rules mode prices by time-of-use rules.
+45021ffcda	agree	grid_fee.py:110	return _mode_of(config) == MODE_ENTITY	Entity mode reads the fee sensor.
+c2b251d44c	agree	const.py:39	DEFAULT_PRICE_SOURCE: Final = PRICE_SOURCE_TIBBER	Tibber source.
+3ddc31edbd	agree	price_model.py:1026	return EntryConfig.from_mapping(config).price_source == PRICE_SOURCE_ENTITY	Entity source prices from a HA entity.
+7bfe51f891	agree	grid_fee.py:539	if not product_id or product_id == DSO_PRODUCT_NONE:	None writes nothing, so typed rules stay.
+39fef837a3	partial	grid_fee.py:506	"dated": "2026 (until 2026-05-31)",	Row values shown, but no code expires or warns after 2026-05-31; selecting it still applies the rules.
+225a28529c	partial	grid_fee.py:518	"label": "Göteborg Energi — villa elnätsavgift (2026)",	2026 row applies with no year limit; the price itself is a market fact.
+0fcf549c47	contradict	legionella.py:698	self.cycle.note_programme(self.disinfect.observed)	Observe also feeds the boost verdict (programme_off issue), and release() at legionella.py:645 turns owned switches off in any mode, so not read-and-show only.
+3453987c6f	agree	disinfection.py:196	if not await self._write(entity_id, "turn_on"):	Control turns it on; release turns it off.
+2196902440	agree	thermal_model.py:1582	return const.ESTIMATE_ID_MARK in str(entity_id or "").lower()	Auto decides from the id.
+2c49f8bf90	agree	thermal_model.py:1580	if source == const.METER_SOURCE_METER:	Meter is not an estimate.
+b6f1715ebe	agree	thermal_model.py:1578	if source == const.METER_SOURCE_ESTIMATE:	Estimate is an estimate.
+98d7f96443	agree	coordinator.py:7735	if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or self._mode == MODE_OFF or _plan_let_go(self) \	Observe never writes the frequency.
+258521d5fb	agree	coordinator.py:7756	"number", "set_value", {"entity_id": entity_id, "value": hz}, blocking=True),	Control writes the number entity.
+a1235d13ab	agree	config_flow.py:3523	choice = user_input.pop(CONF_AFTER_SAVE, AFTER_SAVE_MENU)	Menu is the default route.
+8788e7c74d	agree	config_flow.py:3524	if choice == AFTER_SAVE_CLOSE:	Close ends the dialog.
+7eef638200	agree	wood_fuel.py:34	"birch": {"packed": 1900.0, "loose": 1140.0},	Row in the wood energy table.
+456e097f4c	agree	wood_fuel.py:35	"pine": {"packed": 1500.0, "loose": 900.0},	Row in the wood energy table.
+c0dcb865ad	agree	wood_fuel.py:36	"mixed": {"packed": 1700.0, "loose": 1020.0},	Row in the wood energy table.
+9e1b081b6d	agree	wood_fuel.py:34	"birch": {"packed": 1900.0, "loose": 1140.0},	Row in the wood energy table.
+1b8993ea46	agree	wood_fuel.py:34	"birch": {"packed": 1900.0, "loose": 1140.0},	Row in the wood energy table.
+f16fc6c022	agree	const.py:2015	ROOM_SOURCE_KIND_NONE: Final = "none"	None kind is the inactive slot.
+c1990f5107	agree	room_source.py:137	"masonry": _Preset(True, tau_h=10.0, firing_kwh=30.0, burn_hours=2.0, surface_coeff=0.08, rated_kw=0.0),	Longest time constant.
+2dbdb4a635	agree	room_source.py:138	"stove": _Preset(True, tau_h=1.5, firing_kwh=8.0, burn_hours=1.5, surface_coeff=0.08, rated_kw=0.0),	Middle time constant.
+820f592f0a	agree	room_source.py:139	"fireplace": _Preset(True, tau_h=0.5, firing_kwh=5.0, burn_hours=1.5, surface_coeff=0.08, rated_kw=0.0),	Shortest time constant.
+fbde3aebb2	agree	room_source.py:140	"other-stored": _Preset(True, tau_h=4.0, firing_kwh=15.0, burn_hours=1.5, surface_coeff=0.08, rated_kw=0.0),	Stored preset.
+0d78ad2ad9	agree	room_source.py:141	"air-to-air": _instant(factor=3.0, rated_kw=2.0),	Heat-pump factor.
+4e3a1c3d10	agree	room_source.py:142	"electric-panel": _instant(),	Direct electric.
+1f408b343a	agree	room_source.py:143	"other-instant": _instant(),	Instant preset.
+5826ce7efc	agree	room_source.py:367	host = None if zone == ROOM_SOURCE_ZONE_BOTH else places.get(zone)	Both spreads over zones.
+496ec77eba	agree	const.py:2020	ROOM_SOURCE_ZONES: Final = ("upper", "lower", ROOM_SOURCE_ZONE_BOTH)	Upper zone value.
+db6bcb48e3	agree	const.py:2020	ROOM_SOURCE_ZONES: Final = ("upper", "lower", ROOM_SOURCE_ZONE_BOTH)	Lower zone value.
+16e7115281	agree	pump_arbiter.py:401	return EntryConfig.from_mapping(config).space_setpoint_unit == "return"	Return-water target.
+be0e3bfb07	agree	pump_arbiter.py:1756	if not commands:	Observe closes the step record and returns before any write.
+3cff21aca2	agree	pump_arbiter.py:1764	await _command(coord, inp, desired(coord, inp, served, now, frost=held.frost_holding), now)	Control writes mode and set-points.
+c7f73bb54d	agree	coordinator.py:1139	if scope == FACTORY_RESET_SCOPES[0]:	Settings scope leaves learners.
+65486b32be	agree	coordinator.py:1145	settings = None if scope == FACTORY_RESET_SCOPES[1] else factory_settings(	Learners scope leaves settings.
+fb1b4c8a75	agree	config_flow.py:2754	vol.Required("scope", default=FACTORY_RESET_SCOPES[2]): _select(list(FACTORY_RESET_SCOPES), "factory_reset_scope"),	Both scope runs both paths.
+63934d5008	agree	const.py:1134	"internal_coil": CombiTankPreset(0.85, 30.0),	Preset exists.
+ed462e72ee	agree	const.py:1135	"tank_in_tank": CombiTankPreset(0.95, 150.0),	Preset exists.
+d101bc2dbe	agree	const.py:1136	"external_station": CombiTankPreset(0.75, 0.0),	Plate station with no potable volume.
+081ae3fdc4	agree	const.py:1138	COMBI_TANK_CUSTOM: Final = "custom"	Own numbers.
+95efeb0062	agree	heat_curve.py:152	return off_restore.Restorer(entity_id, write_setpoint, neutral=0.0, restored=_restore_recorded)	Offset restores to neutral 0.
+473c02ad60	agree	heat_curve.py:149	return off_restore.Restorer(entity_id, write_setpoint, baseline_of=_baseline_reading,	Baseline is captured and written back.
+3ec1ae061c	agree	scenario_savings.py:369	if cfg.scenario_source != c.SCENARIO_SOURCE_TEMPLATE:	Template source computes the counterfactual.
+af2c09b522	agree	scenario_savings.py:103	return cfg.scenario_entity or "ha-nuclear-whatif"	External source is ha-nuclear-whatif.
+5eac43681e.2	agree	scenario_savings.py:192	val = float(cfg.scenario_flat_price)	Flat price.
+17b9c4ff29	agree	scenario_savings.py:197	val = float(spot_price) * float(cfg.scenario_scale) + float(cfg.scenario_offset)	Scaled spot plus offset.
+d6b012880d.1	agree	scenario_offer.py:184	return cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL or cfg.scenario_template == c.SCENARIO_TEMPLATE_ENTITY	Price entity template reads a sensor.
+31188229cb	agree	repairs.py:105	await scenario_offer.async_mark_accepted(self.hass, connect=True)	Connect saves and accepts.
+85cfcb8322	agree	scenario_offer.py:302	if offer["install_declined"] or offer["connect_declined"] or offer["connect_offered"]:	Declined offers are not raised again.
+7f7393582f	agree	zone_flow.py:158	self.at = None if pick == PICK_ADD else int(pick.removeprefix("zone_")) - 1	Add opens a new zone.
+b7d1fcab92	agree	zone_flow.py:162	if pick == PICK_DONE and draft:	Done writes the zones.
+0180f3f408	agree	zone_flow.py:161	write: dict[str, Any] = {CONF_ZONE_GROUPS: None} if config.get(CONF_ZONE_GROUPS) else {}	Clear removes the stored list.
+35374b3e13	agree	zone_groups.py:204	slab = group.emitter_kind == "slab"	Non-slab direct zones are radiators/fan coils.
+e93ef4816a	agree	zone_groups.py:204	slab = group.emitter_kind == "slab"	Slab is underfloor heating.
+5df4395c32	agree	zone_flow.py:163	if all(zone.emitter == EMITTER_NONE for zone in draft):	None means no emitter.
+5397e0583f	agree	setup_history.py:212	heater_metered={const.HEATER_ON_METER_YES: True, const.HEATER_ON_METER_NO: False}.get(str(config.get(const.CONF_HEATER_O	Yes maps True.
+816c52fd2b	agree	setup_history.py:212	heater_metered={const.HEATER_ON_METER_YES: True, const.HEATER_ON_METER_NO: False}.get(str(config.get(const.CONF_HEATER_O	No maps False.
+149a686d92	agree	setup_check.py:530	else "cop_unmeasured" if not _cop_ok(live)	Refused without a measured COP basis.
+1de020a8e1	agree	setup_check.py:524	cand = snap(key, live.house_heat_loss_effective)	Learned whole-house loss.
+e22ae4c24e	partial	draw_range.py:530	return float(np.median([d for d, *_ in self.ceiling]))	Median of probe draws; no outdoor-temperature gate makes it mild-weather.
+8f63062a10	agree	setup_check.py:499	cand = snap(key, live.learned_min_kw)	Learned floor.
+ef374c577e	agree	setup_page.py:99	else notes.get("not_set", "not set") if item.entered is None else setup_check.format_figure(item.entered, item.step, ite	Shown when nothing entered.
+e5127edd62	agree	setup_check.py:511	if cand > outlet_v.value + SENSORS_DIFFER_K:	Clamped candidate outside widget range.
+41a78bf46a	agree	setup_check.py:256	reached = max(top)	Highest supply over hot-water runs.
+ad978c95a0	agree	setup_check.py:300	top = float(np.percentile(drawn, 99))	p99 of measured draw.
+7891bb99e3	agree	config_flow.py:986	saved[CONF_BUILDING_PRESET_ENABLED] = False	Editing a derived value disarms the preset.
+83a3889814	agree	setup_check.py:529	"scale_at_limit" if not low < live.house_heat_loss_scale < high	Scale at the clamp.
+21a86b04f2	agree	setup_check.py:531	else "still_learning" if live.house_heat_loss_samples < MIN_LOSS_SAMPLES	Too few samples.
+bd6a900a17	agree	setup_page.py:122	f"take_over_{item.key}": template.format(value=setup_check.format_figure(item.measured, item.step, item.unit), setting=l	Menu entry text for a suggestion.
+0a8d8aec32	agree	setup_check.py:490	yield Suggestion(key, low_cand, entered, "kW", 0.5, "learned_max_kw", "down", why_refused="transient_ceiling_cap")	Never written to the setting; the band uses it in draw_range.py.
+69e2361903	agree	setup_check.py:39	const.CONF_LOWER_FLOOR_TEMP_ENTITY: "any_room",	Room sensors are not judged.
+c0d538d564	agree	setup_check.py:294	yield Verdict(*name, UNCHECKED, "ask_heater" if e.heater_metered is None else "heater_on_meter")	Asked when unanswered.
+23996708fa	agree	setup_check.py:42	const.CONF_VALVE_OUTLET_TEMP_ENTITY: "blended_water",	Valve outlet is not judged.
+cee809e8bc	agree	setup_check.py:153	yield Verdict("order", roles, UNCHECKED, "cooling_not_known")	Cooling unknown.
+025b0b51c3	agree	setup_check.py:184	return "duty_not_known"	Hot-water runs unknown.
+6b39256803	agree	setup_check.py:43	const.CONF_WOOD_TANK_TOP_ENTITY: "fire_heated",	Wood tank.
+e869d5443c	agree	setup_check.py:50	const.CONF_EXTERNAL_HEAT_ENTITY: "fire_not_recorded",	Fire slots are not judged.
+18b73630ef	partial	setup_history.py:187	return typed is not None and float(typed) == presets.derive(preset)["house_heat_loss_coefficient"], repr(preset)	An absent (never typed) coefficient also yields heat_loss_typed, so "typed in" is not always shown by code.
+b1deae7893	agree	setup_check.py:294	yield Verdict(*name, UNCHECKED, "ask_heater" if e.heater_metered is None else "heater_on_meter")	Answered heater on meter.
+62b744c525	agree	setup_check.py:45	const.CONF_DHW_INLET_ENTITY: "mains_water",	Inlet not judged.
+0316dde43e	agree	setup_check.py:186	return "may_be_one_water"	Waters not known apart.
+2959210d43	agree	setup_check.py:322	yield Verdict(*name, UNCHECKED, "near_the_end", value=e.loss_scale)	No question near the ends.
+8663a40be2	agree	setup_check.py:267	yield Verdict("loop_level", roles, UNCHECKED, "no_floor_loop")	Loop not floor.
+89dc508b7b	agree	setup_check.py:292	yield Verdict(*name, UNCHECKED, "no_power_sensor")	No meter.
+72c1372a18	agree	setup_check.py:249	yield Verdict(*name, UNCHECKED, "duty_not_known" if e.hot_water is None else "no_set_point")	Set-point unread.
+e48c1f74af	agree	setup_check.py:187	return "no_tank_sensor" if role.startswith("pump") and "hot_water" not in e.c else ""	No tank sensor.
+829dd94a17	agree	setup_check.py:281	yield Verdict("tank_level", ("hot_water",), UNCHECKED, "not_known_when_asked")	Asked hours unknown.
+b8d6dcccb7	agree	setup_check.py:46	const.CONF_BUFFER_ROOM_TEMP_ENTITY: "plant_room_air",	Plant room air not judged.
+f8ecd60779	agree	setup_check.py:47	const.CONF_MIXING_VALVE_TARGET_ENTITY: "set_point",	Set-point slots not judged.
+aa0eae138e	agree	setup_history.py:219	loss_scale=live.get("house_heat_loss_scale") if live.get("house_heat_loss_learned") else None,	Unlearned loss gives still_learning.
+cc863fdd75	agree	setup_check.py:122	return Verdict(rule, roles, UNCHECKED, "too_few_hours")	Below MIN_HOURS.
+aad779cc32	agree	setup_check.py:285	yield replace(verdict, why="too_few_hours_since_change") if e.tank_new and verdict.state == UNCHECKED else verdict	Entry changed within history.

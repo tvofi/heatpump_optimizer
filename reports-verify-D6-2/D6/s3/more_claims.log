@@ -1,0 +1,28 @@
+ok    en.json [thermal_learning:ThermalLearning._async_learn_house] "Left alone, the model learns from that flatline and the damage survives a restart." -- learned loss scale at each day's end (sensor dies after day 3), samples, scale after a restart: {'healthy': [[1.03, 1.054, 1.064, 1.068, 1.068, 1.07], 287, 1.07], 'dead, limit off': [[1.03, 1.054, 1.064, 1.346, 1.288, 1.232], 222, 1.232], 'dead, limit on': [[1.03, 1.054, 1.064, 1.089, 1.089, 1.089], 155, 1.089]}
+FALSE en.json [presets:derive] "Default values work for a typical well-insulated Scandinavian house with slab floor heatin" -- default 0.150 kW/K on the default 140 m2; the building table gives {'pre_1960': 0.217, '1960_1980': 0.161, '1980_2005': 0.112, 'post_2005': 0.077, 'low_energy': 0.049}; leakier than ['1980_2005', 'post_2005']
+FALSE en.json [thermal_model:ThermalModel._cop_law] "Check the data sheet; 3 to 4 is typical for air-to-water, 4 to 5 for ground source." -- the setting is the COP at 7 C air / 35 C water (model returns it there: True); 9 of 9 makers' A7/W35 figures lie outside 3 to 4: 4.48 to 5.72
+FALSE en.json [thermal_model:ThermalModel.compute_solar_gain] "Typical values: 0.3 (triple low-e) to 0.8 (single clear)." -- the settings page calls 0.6 typical of the same glazing; gain at 500 W/m2 2.10 kW against 1.05 kW
+    comfort_weight: cost spread per cell [4.0, 16.6, 5.2, 0.0, 9.7, 26.2, 0.4, 9.0, 13.8, 16.0], mean room spread [1.34, 0.76, 1.39, 0.0, 1.68, 0.8, 0.48, 0.93, 1.84, 1.39]
+    price_weight: cost spread per cell [3.3, 25.5, 4.4, 28.3, 13.2, 34.4, 2.2, 15.1, 13.3, 23.7], mean room spread [1.4, 0.99, 1.22, 0.61, 1.7, 1.24, 0.57, 1.29, 1.98, 1.89]
+    comfort_temp_day+night: cost spread per cell [11.5, 5.9, 25.1, 6.1, 11.5, 1.9, 4.9, 4.8, 13.3, 5.9], mean room spread [3.47, 1.11, 3.48, 0.99, 2.61, 1.2, 2.68, 1.46, 1.7, 0.8]
+FALSE en.json [optimizer:HeatPumpOptimizer.optimize] "The counterweight to the setting above, and the most effective knob you have." -- swept over its offered range, this setting moves the day's cost most in 1 of 10 price and weather cells and the mean room most in 0; median spread (cost, K): {'comfort_weight': (9.4, 1.13), 'price_weight': (14.2, 1.26), 'comfort_temp_day+night': (6.0, 1.58)}
+ok    en.json [optimizer:HeatPumpOptimizer.optimize] "Setting this a degree or two lower saves money and usually improves sleep." -- cost saved by 19 C instead of 21 C at night, percent by cell (last two: flat price; 0.0 where the pump runs at full power all day): [12.4, 0.0, 9.9, 0.0, 6.8, 0.0, 6.2, 8.2, 11.1, 0.7]
+ok    en.json [inputs:InputReader.read] "A dead battery leaves a perfectly normal-looking value in place forever." -- reading 30 days old: limit off ok=True value=21.0; limit on problem=stale
+ok    en.json [thermal_model:ThermalModel.simulate_step] "Larger heat flows need larger temperature differences across the heat exchangers." -- steady slab-to-room difference at 1 / 2 / 3 kW: [3.61, 7.22, 7.55] K
+ok    en.json [presets:response_hours] "60 minutes is about three response times of a radiator system" -- the program's own radiator response is 0.3 h, so 60 minutes is 3.3 of them (floor: 4.0 h)
+ok    en.json [coordinator:_effective_cycling_cost] "This is the only insight feature that changes plans." -- planned start cost by const.py's insight block (T6), one switch at a time: {'none': 0.0, 'wear price only': 0.0, 'tiles': 0.0, 'autotune': 0.5}
+ok    en.json [slab_seed:seed] "Then the plan reads the loop as warmer than it is." -- slab the plan starts from with the loop reading 27 C: 27.1 C, with water 5 K warmer: 30.6 C
+ok    en.json [tests/stress:reference_solve] "Other heavy work on the same computer, or a slow memory card, can be the cause" -- reference solve 28 ms alone, 89 ms beside twelve busy processes on four cores (provisional)
+RESULT false_en_json=4 sentences  (sum of the three part runs: flatline; the other checks; cpu)
+RESULT errors=0 checks
+RESULT thread_factor=1.270 ratio
+RESULT load1=2.24 load
+RESULT swapins=0 pages
+RESULT errors=0 checks
+RESULT thread_factor=1.058 ratio
+RESULT load1=3.54 load
+RESULT swapins=0 pages
+RESULT errors=0 checks
+RESULT thread_factor=1.000 ratio
+RESULT load1=2.24 load
+RESULT swapins=0 pages

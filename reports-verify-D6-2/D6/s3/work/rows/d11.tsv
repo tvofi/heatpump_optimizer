@@ -1,0 +1,207 @@
+3287	claim	match	custom_components/heatpump_optimizer/coordinator.py:5144	self._config_notices.report(self.hass, "comfort_band_contradiction", problem, comfort_band.numbers(found),	reports only, writes nothing
+3288	claim	match	custom_components/heatpump_optimizer/coordinator.py:4288	self._audit_comfort_band()	audit runs each cycle
+3307	claim	match	custom_components/heatpump_optimizer/coordinator.py:5144	self._config_notices.report(self.hass, "comfort_band_contradiction", problem, comfort_band.numbers(found),	bounds soft; notice only
+3313	claim	match	custom_components/heatpump_optimizer/coordinator.py:5144	self._config_notices.report(self.hass, "comfort_band_contradiction", problem, comfort_band.numbers(found),	-
+3336	claim	match	custom_components/heatpump_optimizer/setpoint_check.py:196	and pump < on_step_c - MIXING_VALVE_WRITE_EPSILON	-
+3337	label	-	custom_components/heatpump_optimizer/setpoint_check.py:31	ISSUE_DHW = "dhw_setpoint_below_disinfection"	-
+3338	claim	match	custom_components/heatpump_optimizer/repairs.py:73	await write_setpoint(self.hass, str(entity_id), float(value))	fix writes value
+3339	claim	match	custom_components/heatpump_optimizer/setpoint_check.py:196	and pump < on_step_c - MIXING_VALVE_WRITE_EPSILON	-
+3340	claim	match	custom_components/heatpump_optimizer/setpoint_check.py:189	on_step_c = floor if grid is None else grid.bounded(floor, rounding="up", hi=params.dhw_hard_max_temp)	also capped at dhw_hard_max_temp (min 70 C); configured floor = max(min, disinfection)
+3341	claim	match	custom_components/heatpump_optimizer/setpoint_check.py:229	bool(params.dhw_enabled) and top_c is not None and top_c < floor - MIXING_VALVE_WRITE_EPSILON,	-
+3342	claim	match	custom_components/heatpump_optimizer/setpoint_check.py:229	bool(params.dhw_enabled) and top_c is not None and top_c < floor - MIXING_VALVE_WRITE_EPSILON,	-
+3343	claim	match	custom_components/heatpump_optimizer/setpoint_check.py:189	on_step_c = floor if grid is None else grid.bounded(floor, rounding="up", hi=params.dhw_hard_max_temp)	-
+3344	no-claim	-	-	-	-
+3345	claim	match	custom_components/heatpump_optimizer/setpoint_check.py:229	bool(params.dhw_enabled) and top_c is not None and top_c < floor - MIXING_VALVE_WRITE_EPSILON,	-
+3346	claim	match	custom_components/heatpump_optimizer/setpoint_check.py:248	not readable,	-
+3347	claim	match	custom_components/heatpump_optimizer/setpoint_check.py:244	readable = read_setpoint(hass, entity_id) is not None	-
+3348	claim	match	custom_components/heatpump_optimizer/setpoint_check.py:248	not readable,	no recommendation is made; arbiter does write the plan value to this entity under control
+3349	no-claim	-	-	-	-
+3350	claim	match	custom_components/heatpump_optimizer/setpoint_check.py:244	readable = read_setpoint(hass, entity_id) is not None	-
+3351	claim	mismatch	custom_components/heatpump_optimizer/fault_hold.py:141	if value is not False or not consult(entry, inp):	solver keeps planning; only actuation stops, and ON writes still pass: the plan is not suspended
+3352	claim	match	custom_components/heatpump_optimizer/fault_hold.py:107	issues.set_issue(hass, ISSUE, True, placeholders={"entity": str(latch.entity), "since": since})	raised after 10 min of alarm
+3353	claim	match	custom_components/heatpump_optimizer/fault_hold.py:141	if value is not False or not consult(entry, inp):	-
+3354	no-claim	-	-	-	-
+3355	claim	match	custom_components/heatpump_optimizer/supply_hold.py:118	wait = (age < MIN_PAUSE or _ends_soon(inp, boosts, now)) if value else age < MIN_RUN	-
+3356	claim	match	custom_components/heatpump_optimizer/supply_hold.py:241	elif mode is not None and asks_heat and not held.cooling_asked:	-
+3357	claim	match	custom_components/heatpump_optimizer/supply_hold.py:241	elif mode is not None and asks_heat and not held.cooling_asked:	-
+3358	claim	match	custom_components/heatpump_optimizer/supply_hold.py:223	if note_cooling(held, inp, signals, on) is None and (on or not (signals.space_blocked and signals.dhw_blocked)):	arbiter row also all None in cooling
+3359	claim	external	-	-	pump behaviour after power cut/reset
+3360	claim	match	custom_components/heatpump_optimizer/supply_hold.py:240	issues.clear_issue(inp.hass, ISSUE_COOLING, inp.entry_id)	-
+3362	claim	match	custom_components/heatpump_optimizer/supply_hold.py:241	elif mode is not None and asks_heat and not held.cooling_asked:	-
+3366	claim	match	custom_components/heatpump_optimizer/supply_hold.py:283	issues.set_issue(inp.hass, ISSUE_RETURN, True, translation_key=f"{ISSUE_RETURN}_{live.text_key}",	-
+3367	claim	match	custom_components/heatpump_optimizer/supply_hold.py:283	issues.set_issue(inp.hass, ISSUE_RETURN, True, translation_key=f"{ISSUE_RETURN}_{live.text_key}",	-
+3368	claim	partial	custom_components/heatpump_optimizer/pump_arbiter.py:2073	retry = held.supply_held or held.cooling_asked	per-minute retry is keyed on held.cooling_asked (latched until mode leaves cooling), not on the plan keeping the switch on: 5-min rewrite continues after plan turns the switch off
+3369	no-claim	-	-	-	-
+3372	claim	match	custom_components/heatpump_optimizer/supply_hold.py:283	issues.set_issue(inp.hass, ISSUE_RETURN, True, translation_key=f"{ISSUE_RETURN}_{live.text_key}",	-
+3376	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:1426	if held.miss(slot) > 1:	-
+3377	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:1426	if held.miss(slot) > 1:	-
+3378	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:271	RETRY_MINUTES = 5.0	clears once every retried slot holds
+3379	claim	match	custom_components/heatpump_optimizer/pump_arbiter.py:1743	issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)	-
+3380	no-claim	-	-	-	-
+3381	claim	partial	custom_components/heatpump_optimizer/store.py:482	translation_key=key,	raised for any versioned store, not only learned data
+3382	claim	match	custom_components/heatpump_optimizer/store.py:463	if old_major_version != self._major:	-
+3383	claim	match	custom_components/heatpump_optimizer/store.py:467	raise NotImplementedError	-
+3384	claim	match	custom_components/heatpump_optimizer/store.py:463	if old_major_version != self._major:	-
+3385	claim	match	custom_components/heatpump_optimizer/store.py:467	raise NotImplementedError	-
+3386	claim	match	custom_components/heatpump_optimizer/store.py:516	return self._store_key in _NEWER_ON_DISK or self._store_key in _UNREAD	-
+3388	claim	match	custom_components/heatpump_optimizer/store.py:403	except _DOWNGRADE:	-
+3393	claim	match	custom_components/heatpump_optimizer/setpoint_check.py:163	silent_unenforceable(config, hass.states.get),	-
+3394	claim	match	custom_components/heatpump_optimizer/quiet_windows.py:305	return not (gchv_schedule_ready(config, get_state) and gchv_fits_pump(spec))	-
+3395	claim	match	custom_components/heatpump_optimizer/quiet_windows.py:365	return None, True	partly holdable GCHV caps only the next window
+3396	claim	match	custom_components/heatpump_optimizer/quiet_windows.py:305	return not (gchv_schedule_ready(config, get_state) and gchv_fits_pump(spec))	-
+3397	claim	match	custom_components/heatpump_optimizer/setpoint_check.py:137	bool(params.dhw_enabled) and start is not None and floor > start,	-
+3398	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1945	return target - hysteresis	-
+3399	claim	match	custom_components/heatpump_optimizer/dhw_start.py:101	def drop_unstartable(	-
+3400	no-claim	-	-	-	-
+3401	claim	match	custom_components/heatpump_optimizer/plan_breach.py:138	if breach is None or breach["floor_breach_c"] <= NOTICE_ABOVE_K:	-
+3402	claim	match	custom_components/heatpump_optimizer/plan_breach.py:138	if breach is None or breach["floor_breach_c"] <= NOTICE_ABOVE_K:	only above 0.5 K
+3403	claim	match	custom_components/heatpump_optimizer/plan_breach.py:141	return f"{ISSUES[kind]}_{causes[0]}" if len(causes) == 1 else ISSUES[kind]	-
+3404	claim	match	custom_components/heatpump_optimizer/sensor.py:1639	**(plan_breach.breach_of(data, self._plan_kind) or {}),	-
+3405	claim	match	custom_components/heatpump_optimizer/plan_breach.py:138	if breach is None or breach["floor_breach_c"] <= NOTICE_ABOVE_K:	-
+3408	claim	match	custom_components/heatpump_optimizer/plan_breach.py:74	return REASON_IDLE_FUSE if limits.cap_reasons is None else str(limits.cap_reasons[step])	-
+3409	no-claim	-	-	-	-
+3413	claim	match	custom_components/heatpump_optimizer/quiet_windows.py:564	caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)	-
+3414	no-claim	-	-	-	-
+3418	claim	match	custom_components/heatpump_optimizer/coordinator.py:4062	REASON_IDLE_CAPACITY,	-
+3419	no-claim	-	-	-	-
+3423	claim	match	custom_components/heatpump_optimizer/plan_breach.py:67	return CAUSE_QUIET_OFF	-
+3424	no-claim	-	-	-	-
+3428	claim	match	custom_components/heatpump_optimizer/plan_breach.py:86	return [REASON_PUMP_MODE]	-
+3429	no-claim	-	-	-	-
+3431	claim	match	custom_components/heatpump_optimizer/plan_breach.py:138	if breach is None or breach["floor_breach_c"] <= NOTICE_ABOVE_K:	-
+3432	claim	match	custom_components/heatpump_optimizer/plan_breach.py:138	if breach is None or breach["floor_breach_c"] <= NOTICE_ABOVE_K:	-
+3461	claim	match	custom_components/heatpump_optimizer/scenario_offer.py:291	if not await _external_installed(hass):	integration installed (domain nuclear_whatif)
+3462	label	-	custom_components/heatpump_optimizer/scenario_offer.py:306	ISSUE_EXTERNAL_OFFER,	-
+3463	label	-	custom_components/heatpump_optimizer/scenario_offer.py:306	ISSUE_EXTERNAL_OFFER,	-
+3464	claim	match	custom_components/heatpump_optimizer/scenario_offer.py:291	if not await _external_installed(hass):	-
+3465	claim	match	custom_components/heatpump_optimizer/repairs.py:101	CONF_SCENARIO_SOURCE: SCENARIO_SOURCE_EXTERNAL,	-
+3466	label	-	custom_components/heatpump_optimizer/repairs.py:144	if str(user_input.get("offer_action") or "connect") == "decline":	-
+3469	claim	match	custom_components/heatpump_optimizer/repairs.py:145	await scenario_offer.async_mark_declined(self.hass, connect=True)	-
+3470	claim	match	custom_components/heatpump_optimizer/scenario_offer.py:225	filter=[{"domain": ["sensor"], "integration": EXTERNAL_INTEGRATION_DOMAIN}],	-
+3471	claim	match	custom_components/heatpump_optimizer/scenario_savings.py:514	p_h = raw_p * float(cfg.scenario_currency_factor) * float(ctx.vat) + float(ctx.surcharge)	-
+3472	no-claim	-	-	-	-
+3473	no-claim	-	-	-	-
+3475	claim	match	custom_components/heatpump_optimizer/scenario_savings.py:160	return declared is not None and declared != feed and f is not None and abs(f - 1.0) < 1e-12	-
+3476	claim	match	custom_components/heatpump_optimizer/repairs.py:91	if factor is None or not (0.001 <= factor <= 1000.0):	-
+3481	claim	match	custom_components/heatpump_optimizer/setup_check.py:317	if not low < e.loss_scale < high:	-
+3482	no-claim	-	-	-	-
+3483	no-claim	-	-	-	-
+3484	claim	external	-	-	physics: other heat gains lower learned loss
+3485	claim	match	custom_components/heatpump_optimizer/setup_check.py:357	kept = {key for key in raised if key in states and states[key].state == UNCHECKED}	check only raises/clears issues
+3486	claim	partial	custom_components/heatpump_optimizer/setup_check.py:341	read = [e.entity.get(role) for role in (*v.roles, *roles)], entered(e)	clears only when an entry the rule reads (key hash) changes, at next run (startup/weekly); unrelated entry changes do not clear it
+3487	claim	match	custom_components/heatpump_optimizer/setup_check.py:317	if not low < e.loss_scale < high:	-
+3488	claim	match	custom_components/heatpump_optimizer/setup_check.py:204	wrong = mid < SENSORS_DIFFER_K if _FOLLOWS[role] else mid > ANSWER_K	-
+3489	claim	match	custom_components/heatpump_optimizer/setup_check.py:162	_FOLLOWS: Mapping[str, bool] = {	-
+3490	no-claim	-	-	-	-
+3493	claim	match	custom_components/heatpump_optimizer/setup_check.py:204	wrong = mid < SENSORS_DIFFER_K if _FOLLOWS[role] else mid > ANSWER_K	-
+3494	claim	match	custom_components/heatpump_optimizer/setup_check.py:274	yield _median(e, "loop_level", roles, over, calm, lambda m: m > SLAB_SEED_MAX_ABOVE_ROOM_K)	-
+3495	no-claim	-	-	-	-
+3496	claim	partial	custom_components/heatpump_optimizer/setup_history.py:79	if params.zone_groups:	with zone groups configured the loop-is-floor answer comes from group emitter kinds; the lower floor heating answer is not read
+3497	claim	external	-	-	sensor placement
+3500	claim	match	custom_components/heatpump_optimizer/setup_check.py:274	yield _median(e, "loop_level", roles, over, calm, lambda m: m > SLAB_SEED_MAX_ABOVE_ROOM_K)	-
+3501	claim	match	custom_components/heatpump_optimizer/setup_check.py:158	yield _median(e, "order", roles, e.c[warm] - e.c[cool], mask, lambda m: m < -SENSORS_DIFFER_K)	-
+3502	no-claim	-	-	-	-
+3505	claim	match	custom_components/heatpump_optimizer/setup_check.py:158	yield _median(e, "order", roles, e.c[warm] - e.c[cool], mask, lambda m: m < -SENSORS_DIFFER_K)	-
+3506	claim	partial	custom_components/heatpump_optimizer/setup_check.py:257	stops = np.median(short) > SENSORS_DIFFER_K and sum(t >= reached - SENSORS_DIFFER_K for t in top) >= MIN_RUNS	"each time" overstated: needs median shortfall >1 K and only >=4 of last 12 runs within 1 K of the highest; value is the max
+3507	no-claim	-	-	-	-
+3508	claim	match	custom_components/heatpump_optimizer/thermal_model.py:954	def _one_store_limit(self, want: float) -> float:	-
+3509	claim	external	-	-	pump time limit
+3512	claim	match	custom_components/heatpump_optimizer/setup_check.py:257	stops = np.median(short) > SENSORS_DIFFER_K and sum(t >= reached - SENSORS_DIFFER_K for t in top) >= MIN_RUNS	-
+3513	claim	match	custom_components/heatpump_optimizer/setup_check.py:301	yield Verdict(*name, QUESTION if top > (1 + AGREE_TOLERANCE) * e.max_kw else FITS, value=top)	value is 99th percentile, threshold 1.15x entered max
+3514	no-claim	-	-	-	-
+3517	claim	match	custom_components/heatpump_optimizer/setup_check.py:301	yield Verdict(*name, QUESTION if top > (1 + AGREE_TOLERANCE) * e.max_kw else FITS, value=top)	-
+3518	claim	match	custom_components/heatpump_optimizer/setup_check.py:137	yield Verdict("same_sensor", (a, b), QUESTION if apart else UNCHECKED, "" if apart else "may_be_one_water")	-
+3519	no-claim	-	-	-	-
+3522	claim	partial	custom_components/heatpump_optimizer/setup_check.py:131	("buffer", "hot_water", not e.one_tank), ("indoor", "outdoor", True))	title says two waters; rule also raises for indoor/outdoor (air)
+3523	claim	partial	custom_components/heatpump_optimizer/setup_check.py:225	most = float(np.percentile(apart, 90))	value is the 90th percentile of the difference: up to 10% of heating hours may differ more
+3524	no-claim	-	-	-	-
+3525	claim	external	-	-	physical consequence
+3526	no-claim	-	-	-	-
+3529	claim	match	custom_components/heatpump_optimizer/setup_check.py:225	most = float(np.percentile(apart, 90))	-
+3530	claim	match	custom_components/heatpump_optimizer/setup_check.py:283	verdict = _median(e, "tank_level", ("hot_water",), e.c["hot_water"] - e.hot_water_min_c, e.tank_kept, lambda m: m < -TANK_BELOW_MIN_K)	-
+3531	no-claim	-	-	-	-
+3534	claim	match	custom_components/heatpump_optimizer/setup_check.py:283	verdict = _median(e, "tank_level", ("hot_water",), e.c["hot_water"] - e.hot_water_min_c, e.tank_kept, lambda m: m < -TANK_BELOW_MIN_K)	-
+3535	claim	match	custom_components/heatpump_optimizer/__init__.py:343	hass, "emitter_kind_unknown", bool(unknown), placeholders={"kinds": ", ".join(unknown)}, entry_id=entry.entry_id)	-
+3536	claim	match	custom_components/heatpump_optimizer/__init__.py:343	hass, "emitter_kind_unknown", bool(unknown), placeholders={"kinds": ", ".join(unknown)}, entry_id=entry.entry_id)	-
+3537	claim	match	custom_components/heatpump_optimizer/emitters.py:125	kind, size = EMITTER_RADIATORS, None	-
+3538	no-claim	-	-	-	-
+3539	label	-	custom_components/heatpump_optimizer/const.py:1106	COMBI_STORE_MODES: Final = (COMBI_STORE_LAYERED, COMBI_STORE_UNIFORM, COMBI_STORE_TANK_IN_TANK)	-
+3540	label	-	custom_components/heatpump_optimizer/repairs.py:202	options=list(COMBI_STORE_MODES),	-
+3541	no-claim	-	-	-	-
+3542	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1218	read_lower = combi_val in (const.COMBI_STORE_LAYERED, const.COMBI_STORE_UNASKED)	applies to unanswered/layered stores
+3543	claim	match	custom_components/heatpump_optimizer/thermal_model.py:1218	read_lower = combi_val in (const.COMBI_STORE_LAYERED, const.COMBI_STORE_UNASKED)	-
+3544	claim	match	custom_components/heatpump_optimizer/repairs.py:189	await _save_and_reload(self.hass, entry, {	-
+3545	label	-	custom_components/heatpump_optimizer/repairs.py:202	options=list(COMBI_STORE_MODES),	-
+3546	claim	match	custom_components/heatpump_optimizer/repairs.py:202	options=list(COMBI_STORE_MODES),	quoted options exist in selector combi_store_answer
+3547	claim	match	custom_components/heatpump_optimizer/repairs.py:184	if choice not in COMBI_STORE_MODES:	-
+3548	label	-	custom_components/heatpump_optimizer/entity.py:50	return {"name": DEFAULT_DEVICE_NAME, "translation_key": "heat_pump_optimizer"}	-
+3550	label	-	custom_components/heatpump_optimizer/climate.py:77	PRESET_AUTO = "auto"	-
+3551	label	-	custom_components/heatpump_optimizer/climate.py:79	PRESET_ECONOMY = "economy"	-
+3552	label	-	custom_components/heatpump_optimizer/sensor.py:1238	_key, _attr_translation_key = "buffer_tank_temp", "buffer_tank_temperature_model"	-
+3553	label	-	custom_components/heatpump_optimizer/sensor.py:2813	_key, _attr_translation_key = "frequency_advisor", "compressor_frequency_advisor"	-
+3554	label	-	custom_components/heatpump_optimizer/sensor.py:2776	_key, _attr_translation_key = "compressor_starts", "compressor_starts"	-
+3555	label	-	custom_components/heatpump_optimizer/sensor.py:619	super().__init__(coordinator, entry, "baseline_cost", "cost_baseline")	-
+3556	label	-	custom_components/heatpump_optimizer/sensor.py:2465	coordinator, entry, "contract_comparison", "cost_contract_comparison"	-
+3557	label	-	custom_components/heatpump_optimizer/sensor.py:634	super().__init__(coordinator, entry, "current_price", "cost_current_electricity_price")	-
+3558	label	-	custom_components/heatpump_optimizer/sensor.py:2199	_key, _attr_translation_key = "monthly_peak", "cost_monthly_peak_power"	-
+3559	label	-	custom_components/heatpump_optimizer/sensor.py:2509	_key, _attr_translation_key = "power_headroom", "cost_power_headroom"	-
+3560	label	-	custom_components/heatpump_optimizer/sensor.py:607	super().__init__(coordinator, entry, "predicted_cost", "cost_predicted")	-
+3561	label	-	custom_components/heatpump_optimizer/sensor.py:1955	_key, _attr_translation_key = "total_cost", "cost_total_heating"	-
+3562	label	-	custom_components/heatpump_optimizer/sensor.py:1946	_key, _attr_translation_key = "dhw_cost_total", "dhw_cost"	-
+3563	label	-	custom_components/heatpump_optimizer/sensor.py:1910	_key, _attr_translation_key = "dhw_energy", "dhw_energy"	-
+3564	label	-	custom_components/heatpump_optimizer/sensor.py:1356	coordinator, entry, "dhw_heating_cost", "dhw_heating_cost"	-
+3565	label	-	custom_components/heatpump_optimizer/sensor.py:1727	_key, _attr_translation_key = "dhw_heating_plan", "plan_dhw_heating"	-
+3566	label	-	custom_components/heatpump_optimizer/sensor.py:1302	_key, _attr_translation_key = "dhw_schedule", "dhw_heating_schedule"	-
+3567	label	-	custom_components/heatpump_optimizer/sensor.py:2629	_key, _attr_translation_key = "dhw_heavy_day", "dhw_heavy_day_demand"	-
+3568	label	-	custom_components/heatpump_optimizer/sensor.py:2598	_key, _attr_translation_key = "dhw_mixed_water", "dhw_mixed_water"	-
+3569	label	-	custom_components/heatpump_optimizer/sensor.py:2550	_key, _attr_translation_key = "dhw_setpoint_advisor", "dhw_setpoint_advisor"	-
+3570	label	-	custom_components/heatpump_optimizer/sensor.py:1269	_key, _attr_translation_key = "dhw_temperature", "dhw_temperature"	-
+3571	label	-	custom_components/heatpump_optimizer/sensor.py:979	_key, _attr_translation_key = "duty_step", "duty_step"	-
+3572	label	-	custom_components/heatpump_optimizer/duty_ledger.py:47	VERDICTS = ("delivered", "no-rise", "space-instead", "dhw-instead", "idle-instead", "not-startable",	-
+3573	label	-	custom_components/heatpump_optimizer/duty_ledger.py:47	VERDICTS = ("delivered", "no-rise", "space-instead", "dhw-instead", "idle-instead", "not-startable",	-
+3574	label	-	custom_components/heatpump_optimizer/duty_ledger.py:47	VERDICTS = ("delivered", "no-rise", "space-instead", "dhw-instead", "idle-instead", "not-startable",	-
+3575	label	-	custom_components/heatpump_optimizer/duty_ledger.py:47	VERDICTS = ("delivered", "no-rise", "space-instead", "dhw-instead", "idle-instead", "not-startable",	-
+3576	label	-	custom_components/heatpump_optimizer/duty_ledger.py:47	VERDICTS = ("delivered", "no-rise", "space-instead", "dhw-instead", "idle-instead", "not-startable",	-
+3577	label	-	custom_components/heatpump_optimizer/duty_ledger.py:47	VERDICTS = ("delivered", "no-rise", "space-instead", "dhw-instead", "idle-instead", "not-startable",	-
+3578	label	-	custom_components/heatpump_optimizer/duty_ledger.py:48	"device-fault", "frost-hold", "incomplete", "unmeasured", "baseline")	-
+3580	label	-	custom_components/heatpump_optimizer/duty_ledger.py:48	"device-fault", "frost-hold", "incomplete", "unmeasured", "baseline")	-
+3581	label	-	custom_components/heatpump_optimizer/duty_ledger.py:48	"device-fault", "frost-hold", "incomplete", "unmeasured", "baseline")	-
+3582	label	-	custom_components/heatpump_optimizer/duty_ledger.py:48	"device-fault", "frost-hold", "incomplete", "unmeasured", "baseline")	-
+3583	label	-	custom_components/heatpump_optimizer/sensor.py:1452	_key, _attr_translation_key = "ecl110_displace", "ecl110_displace"	-
+3584	label	-	custom_components/heatpump_optimizer/sensor.py:1468	_key, _attr_translation_key = "ecl110_effective_displace", "ecl110_effective_displace"	-
+3585	label	-	custom_components/heatpump_optimizer/sensor.py:1189	_key, _attr_translation_key = "floor_return_temp", "floor_heating_return_temperature"	-
+3586	label	-	custom_components/heatpump_optimizer/sensor.py:941	_key, _attr_translation_key = "heat_pump_action", "heat_pump_action"	-
+3587	label	-	custom_components/heatpump_optimizer/const.py:1889	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	-
+3588	label	-	custom_components/heatpump_optimizer/const.py:1889	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	-
+3589	label	-	custom_components/heatpump_optimizer/const.py:1889	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	-
+3590	label	-	custom_components/heatpump_optimizer/const.py:1889	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	-
+3591	label	-	custom_components/heatpump_optimizer/const.py:1889	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	-
+3592	label	-	custom_components/heatpump_optimizer/const.py:1889	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	-
+3594	label	-	custom_components/heatpump_optimizer/const.py:1889	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	-
+3595	label	-	custom_components/heatpump_optimizer/const.py:1889	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	-
+3596	label	-	custom_components/heatpump_optimizer/sensor.py:753	_key, _attr_translation_key = "room_average_temp", "room_average_temperature"	-
+3597	label	-	custom_components/heatpump_optimizer/sensor.py:770	_key, _attr_translation_key = "room_separability", "room_separability"	-
+3598	label	-	custom_components/heatpump_optimizer/sensor.py:794	_key, _attr_translation_key = "room_spread", "room_temperature_spread"	-
+3599	label	-	custom_components/heatpump_optimizer/sensor.py:724	_key, _attr_translation_key = "indoor_temp", "indoor_temperature_optimizer"	-
+3600	label	-	custom_components/heatpump_optimizer/sensor.py:929	_key, _attr_translation_key = "last_optimization", "last_optimization"	-
+3601	label	-	custom_components/heatpump_optimizer/sensor.py:2434	_key, _attr_translation_key = "comfort_weight", "learning_comfort_weight"	-
+3602	label	-	custom_components/heatpump_optimizer/sensor.py:687	_key, _attr_translation_key = "current_cop", "learning_estimated_cop"	-
+3603	label	-	custom_components/heatpump_optimizer/sensor.py:1779	_key, _attr_translation_key = "observed_cop", "learning_observed_cop"	-
+3604	label	-	custom_components/heatpump_optimizer/sensor.py:1166	_key, _attr_translation_key = "lower_floor_temp", "lower_floor_temperature"	-
+3605	label	-	custom_components/heatpump_optimizer/sensor.py:1755	_key, _attr_translation_key = "measured_power", "measured_power"	-
+3606	label	-	custom_components/heatpump_optimizer/sensor.py:916	_key, _attr_translation_key = "next_optimization", "next_optimization"	-
+3607	label	-	custom_components/heatpump_optimizer/sensor.py:643	_key, _attr_translation_key = "current_setpoint", "optimal_setpoint"	-
+3608	label	-	custom_components/heatpump_optimizer/sensor.py:457	_key, _attr_translation_key = "mode", "optimization_mode"	-
+3609	label	-	custom_components/heatpump_optimizer/const.py:1861	MODE_AUTO: Final = "auto"	-
+3610	label	-	custom_components/heatpump_optimizer/const.py:1860	MODE_BOOST: Final = "boost"	-
+3614	label	-	custom_components/heatpump_optimizer/sensor.py:1047	_key, _attr_translation_key = "schedule", "optimization_schedule"	-
+3615	label	-	custom_components/heatpump_optimizer/sensor.py:1079	_key, _attr_translation_key = "schedule_steps", "optimization_schedule_steps"	-
+3616	label	-	custom_components/heatpump_optimizer/sensor.py:469	_key, _attr_translation_key = "optimization_status", "optimization_status"	-
+3617	label	-	custom_components/heatpump_optimizer/sensor.py:807	_key, _attr_translation_key = "outdoor_temp", "outdoor_temperature_optimizer"	-
+3618	label	-	custom_components/heatpump_optimizer/sensor.py:525	super().__init__(coordinator, entry, "monthly_savings", "plan_monthly_savings")	-
+3619	label	-	custom_components/heatpump_optimizer/sensor.py:2681	_key, _attr_translation_key = "plan_narrative", "plan_narrative"	-
+3620	label	-	custom_components/heatpump_optimizer/payload.py:60	REASON_CHEAP_PRICE = "cheap_price"	-
+3621	label	-	custom_components/heatpump_optimizer/payload.py:56	REASON_COMFORT_FLOOR = "comfort_floor"	-
+3622	label	-	custom_components/heatpump_optimizer/payload.py:78	REASON_DHW_PREHEAT = "dhw_preheat"	-
+3623	label	-	custom_components/heatpump_optimizer/payload.py:77	REASON_DHW_READY = "dhw_ready"	-
+3624	label	-	custom_components/heatpump_optimizer/payload.py:76	REASON_DHW_WINDOW = "dhw_window"	-

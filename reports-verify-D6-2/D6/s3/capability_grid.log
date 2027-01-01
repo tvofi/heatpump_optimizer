@@ -1,0 +1,11 @@
+RESULT installs=432 installs
+RESULT violations[metered_heat_over_metered_power_only (no COP sensor)]=0 installs
+RESULT violations[thermal_estimate_never_measured (no COP sensor)]=0 installs
+RESULT violations[auto_reads_estimat_id_as_estimate]=0 installs
+RESULT violations[cop_estimate_not_graded]=0 installs
+RESULT violations[cop_sees_dhw_unset_follows_heat_flag]=0 installs
+RESULT violations[thermal_outranks_flow]=0 installs
+RESULT violations[heat_meter_sees_dhw_off]=24 installs  first (power, heat, cop, heat_sees_dhw, cop_sees_dhw)=('none', 'none', 'meter', 'off', 'on')
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.25 load
+RESULT swapins=0 pages

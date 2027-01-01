@@ -1,0 +1,103 @@
+7d95be3796	contradict	emitters.py:358	return (p.radiator_power_fraction, 1.0 - p.radiator_power_fraction) if p.two_zone_enabled	The value is the upper floor's share (thermal_model.py:490 field, zone_groups.py:393); radiators/slab holds only with radiators up and floor heating down (emitters.py:154), not e.g. with radiators on both floors.
+c429ff8975	contradict	emitters.py:358	return (p.radiator_power_fraction, 1.0 - p.radiator_power_fraction) if p.two_zone_enabled	0.4 is 40 percent to the upper floor whatever its emitter, so 40 percent to radiators only in the default layout.
+2d7a850309	agree	emitters.py:361	def setup_heat_share(ratio: float, upper: str, lower: str) -> float:	Area ratio is the upper floor's part of floor area (zone_groups.py:397 area_share).
+df4665aea6	agree	zone_groups.py:404	area_share=1.0 - p.upper_floor_area_ratio,	Lower area is 1 minus upper, so 0.5 is equal floors.
+6b6894f9ec	agree	thermal_model.py:3069	* p.window_area	Window area multiplies the solar gain term.
+d36f8ba629	agree	thermal_model.py:3069	* p.window_area	Window area feeds the free solar heat.
+73e61ff3d2	agree	thermal_model.py:3070	* p.solar_orientation_factor	Orientation factor multiplies solar gain.
+2d5eb8f430	nocode	thermal_model.py:3070	* p.solar_orientation_factor	Which value suits which facing is advice/physics; code only multiplies (default 0.7, const.py).
+0e3ee0868e	nocode	const.py:1549	DEFAULT_SOLAR_HEAT_GAIN_COEFF: Final = 0.7	Glazing market fact.
+f5cf2953a3	agree	thermal_model.py:3071	* p.solar_heat_gain_coefficient	Higher coefficient gives more solar gain.
+88b591cf44	agree	entry_config.py:747	if two_zone_mode == const.TWO_ZONE_MODE_ON:	On returns True.
+85ec36db67	agree	entry_config.py:749	if two_zone_mode == const.TWO_ZONE_MODE_OFF:	Off returns one zone; stored zone groups would override but then the question is not offered (config_flow.py:2031, zone_flow.superseded).
+98ea059c3f	nocode	zone_flow.py:334	await (flow.async_step_zone_groups() if editor else flow.async_step_dhw())	UI navigation statement.
+c86ffacb58	nocode	config_flow.py:1769	DEFAULT_DHW_MIN_TEMP	Instruction.
+c6b42066d5	agree	dhw_planner.py:1068	seed = self._plan_dhw_min_cost(	Min-cost program over in-window floors (dhw_planner.py:844) buys the cheapest hours before.
+5e49fb696e	agree	dhw_planner.py:844	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp)	Outside windows only the idle floor binds (default ambient).
+b7333e8623	agree	dhw_planner.py:415	return list(params.dhw_windows), False	Configured windows are the demand (empty field falls back to a learned profile; holiday/per-day overrides are user settings).
+3620884af4	agree	dhw_planner.py:417	return [FULL_DAY], False	Schedule off requires hot water all day.
+f7e0394d22	nocode	const.py:1764	DEFAULT_DHW_WINDOWS: Final = "06:00-08:30, 17:00-22:00"	Heading with example.
+408562db7b	agree	dhw_schedule.py:125	if t == "weekdays":	Selector parser takes weekdays, weekend, names, ranges and comma lists.
+1aa8d3f80c	agree	dhw_schedule.py:352	days = list(range(7))	A segment without selector covers all seven days.
+6846a6a457	agree	dhw_planner.py:818	dhw_min_temp = store.store_temp_for_tap(params.dhw_min_temp)	In-window floor.
+7c99cca6d5	nocode	const.py:1555	DEFAULT_DHW_MIN_TEMP: Final = 45.0	Shower comfort fact.
+88246e2a4c	agree	dhw_planner.py:820	idle_min_temp = min(store.store_temp_for_tap(params.dhw_idle_min_temp), dhw_min_temp)	Outside-window floor.
+391e8bed80	nocode	dhw_planner.py:820	idle_min_temp = min(	Physics of savings.
+fcc03fa222	agree	const.py:1767	DEFAULT_DHW_IDLE_MIN_TEMP: Final = 20.0	Default 20 equals default tank room temp, which a tank cannot cool below.
+910cdc9853	agree	dhw_planner.py:885	dhw_min_temp + needed_delta + params.dhw_ready_margin_c,	Ready target is derived from need and only clipped at the setpoint; Control writes the limit as the pump's ceiling during hot water steps (thermal_model.py:1925).
+1f998f1ac8	contradict	dhw_planner.py:1878	plan[slot] = run_power	Charges under the pump's minimum are raised to it (also dhw_charges.py:509), filling above the needed temperature with no cheap-heat reason.
+0f4368fa0c	agree	thermal_model.py:987	return None if target is None else self._one_store_limit(max(self.dhw_tank_setpoint, target + self.dhw_cycle_headroom_c))	Cycle temperature can exceed the everyday limit.
+0be7076ea6	agree	thermal_model.py:969	return self._one_store_limit(max(self.dhw_setpoint, inlet + 	Tap need raises the combi setpoint; heating part capped at buffer max (thermal_model.py:959).
+0d1709c959	nocode	const.py:1553	DEFAULT_DHW_TANK_VOLUME: Final = 200.0	Storage physics.
+199f0f395f	agree	thermal_model.py:917	liters_per_hour = self.dhw_daily_consumption / 24.0	Litres per day.
+a9b620d358	agree	dhw_planner.py:879	needed_delta = (draw_energy + standby_energy) / c_dhw	Draw from daily use sets each window's ready temperature.
+63ef746ed2	agree	const.py:1571	DHW_COOLING_REFERENCE_TANK_TEMP: Final = 45.0	Reference 45 C tank in 20 C room.
+b85e5654e9	contradict	coordinator.py:4417	if tank is not None and dhw_probe_isolated(_ctx_of(self)._thermal_params)	Learning runs only with a readable, isolated tank temperature sensor; without one the setting is never measured or refined.
+625d8a7558	agree	dhw_planner.py:1003	max_lead_hours = self.model.dhw_hold_hours()	Slower cooling gives longer pre-charge lead.
+305b309192	agree	dhw_learning.py:946	learner.standby.reset(float(params[CONF_DHW_COOLING_RATE]))	Edit resets the learner.
+c06080b451	contradict	thermal_model.py:352	or self.combi_potable_volume_l > const.COMBI_LEGIONELLA_POTABLE_LIMIT_L	A combi store with potable volume at or under 3 L runs no cycle unless forced, even when enabled.
+0e48a8bfde	nocode	const.py:1770	DEFAULT_DHW_LEGIONELLA_ENABLED: Final = True	Local guidance.
+7f2e570648	agree	dhw_planner.py:573	ready_temps[place_idx], params.dhw_legionella_temp	Cycle target (a higher everyday setpoint holds higher).
+e46820c6f7	nocode	const.py:1771	DEFAULT_DHW_LEGIONELLA_TEMP: Final = 60.0	Instruction.
+812e47c18c	agree	dhw_planner.py:464	interval_hours = float(params.dhw_legionella_interval_days) * 24.0	Interval sets the deadline (elastic option may run earlier).
+31b0cbba89	agree	dhw_planner.py:529	place_idx = place_legionella_step(	Cheapest reachable step up to the deadline once it is in the horizon (dhw_charges.py:240).
+891deea23a	agree	optimizer.py:4547	return self._optimize_with_dhw(horizon, planner) if dhw_enabled else	On routes to the hot water planner.
+bca2f65d1b	agree	optimizer.py:4547	return self._optimize_with_dhw(horizon, planner) if dhw_enabled else	Off leaves hot water unplanned.
+934492eea7	agree	thermal_model.py:3029	wind_factor = 1.0 + p.wind_sensitivity * wind_speed	Wind (and rain, 3036) enter loss.
+c04d4d1ef5	agree	thermal_model.py:3029	wind_factor = 1.0 + p.wind_sensitivity * wind_speed	Higher sensitivity raises forecast loss the plan must pre-cover.
+6c446db42d	agree	thermal_model.py:3029	wind_factor = 1.0 + p.wind_sensitivity * wind_speed	Fraction per m/s.
+64b60ba87d	agree	thermal_model.py:3029	wind_factor = 1.0 + p.wind_sensitivity * wind_speed	Optimizer plans on this loss model with the wind forecast.
+c078aa60e7	agree	thermal_model.py:3036	rain_factor = 1.0 + (p.rain_heat_loss_multiplier - 1.0) * rain_intensity	Extra loss in rain.
+13f2d3c294	agree	thermal_model.py:3036	rain_factor = 1.0 + (p.rain_heat_loss_multiplier - 1.0) * rain_intensity	1.0 is neutral.
+d3e10b3790	agree	coordinator.py:4512	self._tibber_start_reauth()	Reauth starts on a refused token (401/403).
+ed68474405	agree	config_flow.py:3432	await self.hass.config_entries.async_reload(entry.entry_id)	Valid token is stored and the entry reloaded.
+e1ff27b623	agree	config_flow.py:1304	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	Every picker on the page is vol.Optional.
+2dbaf28182	agree	config_flow.py:1304	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	Every picker on the page is vol.Optional.
+a4149a55fc	agree	config_flow.py:1304	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	Every picker on the page is vol.Optional.
+020701e52e	nocode	const.py:334	CONF_INDOOR_TEMP_ENTITY: QUIET_STORE_MAX_AGE_MINUTES,	Sensor description.
+b965a398d7	agree	coordinator.py:1769	planned_c = _open_loop_plan_value(result, next(iter(groups.values())) if groups else floor, now)	Without a reading the model trajectory stands in.
+ff9192028f	agree	coordinator.py:4877	outdoor = hold_current_hour(outdoor, step_starts, health.live(CONF_OUTDOOR_TEMP_ENTITY)	Live sensor overrides the forecast for the current hour.
+ae8d976d12	agree	coordinator.py:5298	await pump_arbiter.write_supply(self, switch_entity, value, reason)	Plan writes the power switch off and on.
+e22ed3ffab	agree	pump_arbiter.py:2326	off_restore.register_consumer(SUPPLY, _supply_restorer, stale=True, stop=True)	Restored on stop, unload and removal.
+7e2427a189	agree	thermal_learning.py:960	(previous_state.solar_radiation or 0.0) * dt_h / 1000.0))	Read as W/m2.
+a8e5b4d7bc	agree	coordinator.py:4312	irradiance = solar.ok_value	Sensor sets current state irradiance, which learners use.
+8780e1ea64	agree	coordinator.py:4832	irradiance = finite_float(self._solar_radiation_forecast[idx], 0.0)	Later steps come from the forecast source.
+b2df86e8cd	nocode	config_flow.py:1677	"solar_forecast_source"	Heading.
+45889e57ec	nocode	const.py:84	SOLAR_SOURCES: Final	What weather integrations publish is external.
+8af2929c33	agree	const.py:89	OPEN_METEO_FORECAST_URL: Final = "https://api.open-meteo.com/v1/forecast"	Keyless Open-Meteo endpoint for the configured point.
+171144105e	agree	coordinator.py:4693	location = self._solar_location()	Coordinate used for the fetch.
+99ec8320c7	agree	config_flow.py:1140	"latitude": hass.config.latitude,	Prefilled with HA home.
+62cad204b8	agree	coordinator.py:4689	if self._solar_forecast_source() != SOLAR_SOURCE_OPEN_METEO:	Only read on the Open-Meteo path.
+c6a9f53c94	nocode	entry_config.py:240	floor_return_temp_entity	Installation instruction.
+96e9474008	agree	slab_seed.py:117	model.update_slab_from_return_temp(state, return_c)	Seeds the slab heat estimate.
+4731fb898d	contradict	slab_seed.py:104	if above_room(return_c, room_c, limit_k):	On a floor loop a far warmer reading (over 12 K above room) is refused, not believed as stored heat; the described outcome happens only within 12 K or without the limit.
+8b2455d121	contradict	setup_check.py:269	yield Verdict("loop_level", roles, UNCHECKED, "unblended_tank_water")	Repair needs a 5 h median and is skipped for unblended tank water or unknown duty; radiator loops also keep the limit with zone groups or share 1.0 (slab_seed.py:62).
+82e2c372de	nocode	slab_seed.py:117	model.update_slab_from_return_temp	Instruction.
+d453b9d07b	agree	topology.py:1621	CONF_LOWER_FLOOR_TEMP_ENTITY: params.two_zone_enabled,	Slot admitted only on two zones; optional.
+5937b623cc	nocode	const.py:60	CONF_LOWER_FLOOR_TEMP_ENTITY: Final	Sensor description.
+373d3b2902	agree	coordinator.py:4286	state.lower_floor_temperature = state.room_temperature	Unsensed lower floor starts from the room reading.
+bf4565b623	nocode	const.py:102	CONF_DHW_TEMP_ENTITY: Final	Recommendation.
+a65f3f3745	nocode	const.py:102	CONF_DHW_TEMP_ENTITY: Final	Sensor description.
+838473c265	agree	legionella.py:487	elif dhw_temp < target - CREDIT_INSTANT_MARGIN_K:	Any heating seen by the probe at disinfection temperature, boost included, resets the timer.
+11843342e8	contradict	thermal_learning.py:703	if mixing_valve.is_throttling(self._ports.params().mixing_valve_mode):	With a throttling mixing valve the buffer loss is never learned; the configured or volume estimate stays.
+4f28428cad	contradict	tank_memory.py:128	return StoreProbes(single, False, (single,), (single,), ("buffer",) if read_lower else (single,))	Combi with only the hot water probe still gets buffer level None (tank_levels run: buffer=None), so external_heat.py:520 gives no credit; the unless clause is false.
+d94ccfbf9b	nocode	process_plant.py:168	pump_mode.cooling_spellings()	Device description.
+65a26e1131	agree	pump_arbiter.py:1750	commands = mode == DUTY_CONTROL and not _pump_off(inp, held)	Mode written under Control, or by the no-cooling return (supply_hold.py:278).
+f55ab8d36e	nocode	pump_mode.py:302	def capability(raw: object	Physics rationale.
+b802dbcc18	agree	pump_signals.py:296	mode: ModeCapability = FULL_CAPABILITY	Default capability is everything.
+5ad008d43c	nocode	const.py:1963	INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_DEFROST_ENTITY] = 30.0	Device state description.
+0768206b5c	nocode	pump_arbiter.py:1562	defrosting=bool(defrost_interval(inp.defrosting))	Physics of defrost.
+e4307f3436	nocode	const.py:1963	INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_DEFROST_ENTITY] = 30.0	External polling cadence.
+0528c99831	nocode	setup_slots.py:139	CONF_HEAT_PUMP_ONLINE_ENTITY	Recommendation.
+1b51e114a1	nocode	setup_slots.py:139	CONF_HEAT_PUMP_ONLINE_ENTITY	Device signal semantics.
+bec1e06873	nocode	const.py:1972	INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_ONLINE_ENTITY] = 30.0	Behaviour of third-party cloud integrations.
+705d073eea	nocode	const.py:1972	INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_ONLINE_ENTITY] = 30.0	LAN integration behaviour.
+d1812a549a	nocode	const.py:1958	INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_FAULT_ENTITY] = 60.0	Device state description.
+11e696a981	agree	pump_signals.py:613	freeze = FREEZE_FAULT	Fault freezes learning.
+0fb9b9c17f	agree	fault_log.py:169	return (source, f"0x{int(number):04X}")	Flag episodes logged, numeric code in hex.
+9d9127fffe	agree	fault_hold.py:49	FAULT_HOLD_AFTER = timedelta(minutes=10)	Default on (const.py), 10 min, cleared on off reading.
+6d83c0e6e6	agree	config_flow.py:3066	return self.async_create_entry(	Creation only at the end step.
+0f0acdc1f4	agree	config_flow.py:3046	"finish_now": "Finish setup now"	Finish now is offered beside Continue; those pages exist in Options.
+6823c037cb	nocode	config_flow.py:3072	async def async_step_quick_setup(	Introductory instruction.
+c953e09907	agree	config_flow.py:3096	**dict.fromkeys(fresh, True)	Proposed answers are shown on, stored only on submit.
+89f686ce02	agree	quick_setup.py:296	two_zone = bool(answers.get(FIELD_TWO_ZONE, SHIPPED_ANSWERS[FIELD_TWO_ZONE]))	Unanswered questions take shipped defaults.
