@@ -5,10 +5,13 @@ A leg booked in a step that is over by then is never run, and the next plan book
 So each leg is held, in the part of a step that is over, to what the plan in force runs there; the part that is
 left is open at full power. The grid and the plan's start do not move, so an answer that lands early still covers now.
 
-The solve plans the mean of a step. :func:`space_caps` and :func:`hot_water_top` bound it, and :func:`hot_water_off`
-closes a step that is over with no charge in it. :func:`landed` turns the mean of the step the plan lands in into
-the level for what is left of it. Where the solve takes seconds no step is held, and the plan is what it is without
-this module.
+The solve plans the mean of a step.
+
+- :func:`space_caps` and :func:`hot_water_top` bound that mean.
+- :func:`hot_water_off` closes a step that is over with no charge in it.
+- :func:`landed` turns the mean of the step the plan lands in into the level for what is left of it.
+
+Where the solve takes seconds no step is held. The plan is then what it is without this module.
 """
 from __future__ import annotations
 
