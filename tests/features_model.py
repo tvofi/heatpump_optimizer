@@ -12928,14 +12928,19 @@ R.check("the store takes a reading only where its duty is known, and a zero read
         + [_oy_he.store_heat_kw(3.0, _oy_he.Attribution(*a)) for a in ((0.0, 1.0, True), (0.0, 1.0, False), (1.0, 0.0, False), (1.0, 1.0, True), (0.0, 0.0, False))]
         == [None, 0.0, 0.0, None, 3.0, None, None])
 
+def _oy_groups_give(p, specs):
+    """What the plan gives zone groups at the samples' water temperature, kW: a straight line for every kind."""
+    return sum(ua * (31.0 - (24.0 if s.has_slab else 21.0)) for ua, s in zip(_oy_em.zone_conductances(p), specs))
+
+
 def _oy_old_store(p, truth, samples):
     """The record v12.0.0 kept after ``samples`` alike windows: every zone's prior 1 with the uncertainty 0.7."""
-    specs = _oy_el.zone_specs(p)
+    specs = tuple(s._replace(first_values=tuple((k, ua, _oy_em.LAWS[k].bend) for k, ua, _ in s.first_values)) for s in _oy_el.zone_specs(p))
     unit = np.array([_oy_el._zone_unit_draw(s, 31.0, 21.0, 24.0 if s.has_slab else None, 1.0)[0] for s in specs])
-    drawn, a0 = truth * _oy_gives(p), np.eye(len(specs)) / 0.49
+    drawn, a0 = truth * (_oy_groups_give(p, specs) if p.nzone_active else _oy_gives(p)), np.eye(len(specs)) / 0.49
     var = 9.0 * (0.1 + 0.15 * drawn) ** 2
     return {"zones": {s.zone_id: {"count": 0, "fingerprint": list(s.ua_fingerprint)} for s in specs}, "count": samples,
-            "prior_scales": [1.0] * len(specs), "precision": (a0 + samples * np.outer(unit, unit) / var).tolist(),
+            "prior_scales": [1.0] * len(specs), "excess_sum": 10.0, "excess_weight": 1.0, "precision": (a0 + samples * np.outer(unit, unit) / var).tolist(),
             "rhs": (a0 @ np.ones(len(specs)) + samples * unit * drawn / var).tolist(), "pump_off_confirmed": True}
 
 
@@ -12949,10 +12954,10 @@ def _oy_updated(name, truth, samples, **more):
     return _oy_gives(coord._thermal_model.params) / _oy_gives(before), coord._thermal_model.params, again._thermal_model.params
 
 
-_oy_ups = {(name, truth, n): _oy_updated(name, truth, n) for name in ("radiators/floor", "one radiators") for truth, n in ((1.0, 1), (0.4, 1), (0.4, 200), (1.0, 200))}
+_oy_ups = {(name, truth, n): _oy_updated(name, truth, n) for name in ("radiators/floor", "one radiators") for truth, n in ((1.0, 1), (0.4, 1), (0.4, 3), (0.4, 10), (0.4, 200), (1.0, 200))}
 R.check("a store from before #5067 comes out at the plan's figure after one agreeing sample, part of the way after one low one, "
         "and at the learned figure after many; a second restart changes nothing",
-        all((abs(got - 1.0) < 0.05 if truth == 1.0 else 0.55 < got < 0.9 if n == 1 else abs(got - 0.4) < 0.02) and once == twice
+        all((abs(got - 1.0) < 0.05 if truth == 1.0 else 0.55 < got < 0.9 if n == 1 else abs(got - 0.4) < (0.02 if n == 200 else 0.06)) and once == twice
             for (_, truth, n), (got, once, twice) in _oy_ups.items()), f"{[(k, v[0]) for k, v in _oy_ups.items()]}")
 
 
@@ -12990,6 +12995,24 @@ R.check("a pump configured anew moves the start and keeps the samples",
 _oy_groups = _CmTP(mixing_valve_mode="manual", zone_groups=tuple(
     _tr_zg.ZoneGroupSpec(name, name, emitter_share=share, ua_share=0.5, area_share=0.5) for name, share in (("a", 0.7), ("b", 0.3), ("c", 0.0))))
 _oy_told = replace(_oy_groups, emitter_output=_oy_el.EmitterLearner().strengths(_oy_groups))
+_oy_house_of_groups = _CmTP(mixing_valve_mode="manual", zone_groups=(
+    _tr_zg.ZoneGroupSpec("a", "a", emitter_share=0.7, ua_share=0.5, area_share=0.5),
+    _tr_zg.ZoneGroupSpec("b", "b", emitter_share=0.3, ua_share=0.5, area_share=0.5, emitter_kind="slab", slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=0.5)))
+
+
+def _oy_groups_updated(truth, samples):
+    """What the plan gives a house of zone groups after the update, over what it gave, from a record of before."""
+    lr = _oy_el.EmitterLearner()
+    lr.load(_oy_old_store(_oy_house_of_groups, truth, samples), _oy_house_of_groups)
+    after = replace(_oy_house_of_groups, emitter_output=lr.strengths(_oy_house_of_groups))
+    return _oy_groups_give(after, lr._specs) / _oy_groups_give(_oy_house_of_groups, lr._specs)
+
+
+_oy_group_ups = [(truth, n, _oy_groups_updated(truth, n)) for truth, n in ((1.0, 1), (1.0, 10), (1.0, 200), (0.25, 10), (0.25, 200))]
+R.check("a record of a house with zone groups, read by the bent law before the update, is carried to the straight line the plan runs them on (#5067)",
+        all(abs(got / truth - 1.0) < (0.03 if truth == 1.0 or n == 200 else 0.15) for truth, n, got in _oy_group_ups), f"{_oy_group_ups}")
+R.check("zone groups divide the nameplate by their shares, and a group without one gets nothing",
+        [round(ua / _oy_em.nameplate_ua(_oy_groups), 9) for ua in _oy_em.nzone_nameplate_uas(_oy_groups)] == [0.7, 0.3, 0.0])
 R.check("zone groups start at the conductances the plan has for them, and learn by the straight line it runs them on",
         max(abs(a - b) for a, b in zip(_oy_em.zone_conductances(_oy_told), _oy_em.zone_conductances(_oy_groups))) < 1e-3
         and all(bend == 0.0 for spec in _oy_el.zone_specs(_oy_groups) for _, _, bend in spec.first_values),
@@ -13013,11 +13036,11 @@ R.check("a zone whose first value changes starts again at the nameplate with no 
         and abs(_oy_refit.scales[0] / _oy_refit_up.start - 1.0) < 1e-9 and abs(_oy_refit.rel_uncertainties()[0] - 0.7) < 1e-9
         and _oy_refit.scales[1] < 0.9 * _oy_refit_low.start, f"{_oy_refit.scales} {_oy_refit_up.start} {_oy_refit.zone_counts}")
 _oy_high = [np.array(x, dtype=float) for x in (_oy_old_store(_oy_rad_p, 2.0, 1)["precision"], _oy_old_store(_oy_rad_p, 2.0, 1)["rhs"])]
-_oy_high_a, _, _oy_high_start = _oy_el._moved_start(*_oy_high, None, 1, _oy_el.zone_specs(_oy_rad_p))
+_oy_high_a, _, _oy_high_start = _oy_el._moved_start(*_oy_high, None, 1, _oy_el.zone_specs(_oy_rad_p), np.ones(1))
 R.check("a sample that read more than the start expects keeps its whole weight when an old store is moved, and none is made heavier",
         abs(float(_oy_high_a[0, 0]) - (_oy_high[0][0, 0] - 1 / 0.49 + 1 / (0.7 * _oy_high_start[0]) ** 2)) < 1e-9)
 _oy_seed = np.array([2.0])
-_oy_seed_a, _oy_seed_b, _oy_seed_start = _oy_el._moved_start(np.array([[1 / 0.49 + 5.0]]), np.array([2.0 / 0.49 + 5.0]), _oy_seed, 1, _oy_el.zone_specs(_oy_rad_p))
+_oy_seed_a, _oy_seed_b, _oy_seed_start = _oy_el._moved_start(np.array([[1 / 0.49 + 5.0]]), np.array([2.0 / 0.49 + 5.0]), _oy_seed, 1, _oy_el.zone_specs(_oy_rad_p), np.ones(1))
 _oy_sown_lr = _oy_el.EmitterLearner()
 _oy_sown_lr.load(None, _oy_rad_p, {"position": 1.0})
 _oy_sown_lr._sync_specs(tuple(s._replace(first_values=tuple((k, 2.0 * ua, b) for k, ua, b in s.first_values)) for s in _oy_sown_lr._specs))

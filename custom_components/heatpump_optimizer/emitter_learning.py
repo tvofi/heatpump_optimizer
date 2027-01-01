@@ -462,17 +462,26 @@ def _unsure_kwh(measured_kwh: float, expected_kwh: float) -> float:
     return STORE_ERR_DRAW_FRAC * max(0.0, expected_kwh - measured_kwh)
 
 
+def _old_law(specs: tuple[ZoneSpec, ...], groups: bool, excess_k: float) -> np.ndarray:
+    """What a store from before #5067 read each zone's strength 1 as, over what it is read as now, at its samples' mean ``excess_k``.
+
+    Zone groups were read by their kind's bent law, and the plan runs them on a straight line; every other zone's law stands."""
+    if not groups or excess_k <= 0.0:
+        return np.ones(len(specs))
+    return np.array([steepening(excess_k, LAWS[s.first_values[0][0]].bend) for s in specs], dtype=float)
+
+
 def _moved_start(
-    a_mat: np.ndarray, b_vec: np.ndarray, seed: np.ndarray | None, count: int, specs: tuple[ZoneSpec, ...],
+    a_mat: np.ndarray, b_vec: np.ndarray, seed: np.ndarray | None, count: int, specs: tuple[ZoneSpec, ...], law: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """A store from before #5067 as if learned from today's start, which is returned third: samples and prior apart, then joined again.
 
-    Its prior stood at 1, or at ``seed``, with the uncertainty 0.7. Of ``count`` samples the first
+    Its prior stood at 1, or at ``seed``, with the uncertainty 0.7. The samples are put in today's unit by ``law`` (:func:`_old_law`). Of ``count`` samples the first
     is weighed down as :func:`_unsure_kwh` does where the start expects more heat than it read; the
     later ones had the learned figure to expect from. A seed stays the start, and so does every sample's weight."""
     start = _starts(specs) if seed is None else seed
-    a_mat = a_mat - np.eye(len(start)) / PRIOR_REL_SD ** 2
-    b_vec = b_vec - (1.0 if seed is None else seed) / PRIOR_REL_SD ** 2
+    a_mat = (a_mat - np.eye(len(start)) / PRIOR_REL_SD ** 2) / np.outer(law, law)
+    b_vec = (b_vec - (1.0 if seed is None else seed) / PRIOR_REL_SD ** 2) / law
     kept = 1.0
     if seed is None:
         values, vectors = np.linalg.eigh(a_mat)
@@ -676,7 +685,8 @@ def _load_learner(
         on_r = [_finite_real(x) for x in raw.get("on_residuals", ())][-50:]
         off_r = [_finite_real(x) for x in raw.get("off_residuals", ())][-50:]
         if "seed_position" not in raw:
-            a_mat, b_vec, prior = _moved_start(a_mat, b_vec, prior if seed_flag else None, max(0, cnt) + max(z_counts), specs)
+            law = _old_law(specs, p.nzone_active, esum / ewt if ewt > 0.0 else 0.0)
+            a_mat, b_vec, prior = _moved_start(a_mat, b_vec, prior if seed_flag else None, max(0, cnt) + max(z_counts), specs, law)
         seed_position = _finite_real(raw.get("seed_position", float(seed_flag)))
         lr.zone_ids, lr._specs, lr._fingerprints = ids, specs, fps
         lr._prior_scales, lr.A, lr.B = prior.copy(), a_mat, b_vec
