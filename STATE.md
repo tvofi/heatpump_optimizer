@@ -19,3 +19,8 @@ Measured since (1 K step, hysteresis not read, harness `r13_power_loop.py`, 30 h
 - Floor house, kWh over the plan: today 10.3, the held level told to the solve 6.0, runs committed at the configured minimum 1.8. Cost -0.20 of 29.3, starts 5 to 2.
 - Light house: no arm moves more than 0.04.
 Running: heavy, hot water, buffer, two zones, radiators, valve, half-degree step, another solve minute, and the two null rows.
+
+# Continuation, 20:10Z (seat b)
+- Base is now origin/main `4989674191b5`. The harness was recovered from comms snapshot `b82940bc3f` and runs there; its null arm is exactly 0.
+- Cause read in the code: `InstallCapability.can_duty_cycle` counts a home without a power switch as able to average below the pump's minimum. The power loop never aims below 1.1 times that minimum, so such a plan cannot be followed. Candidate: that one predicate answers no where the loop drives the set-point.
+- Running, 24 h a row: clamp (runs committed), clampfloor (with the learned floor), clampnow (with the level held), on 10 houses; clamp alone on steps 0.5 and 0.1, hysteresis read, return unit, two other seasons.
