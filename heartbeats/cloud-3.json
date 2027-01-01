@@ -1,15 +1,14 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2027-01-01T02:01:40Z",
-  "state": "busy",
+  "updated_at": "2027-01-01T02:09:03Z",
+  "state": "working",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "r13-find-D3-s2-neon-full2",
-    "r13-find-D3-s1-neon-opus2",
-    "r13-find-D14-s2-neon-opus2"
+    "r13-find-D3-s1-neon-opus2"
   ],
-  "load_avg": "5.12,5.18,5.41",
-  "mem_free_mb": 9674,
-  "note": "running r13-find-D3-s2-neon-full2, r13-find-D3-s1-neon-opus2, r13-find-D14-s2-neon-opus2 (24 jobs done)"
+  "load_avg": "5.49,5.25,5.35",
+  "mem_free_mb": 9497,
+  "note": "running r13-find-D3-s2-neon-full2, r13-find-D3-s1-neon-opus2; 1 free slot (25 jobs done)"
 }
