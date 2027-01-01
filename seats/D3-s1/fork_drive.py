@@ -48,6 +48,20 @@ def worker_reset(mut=None, trace=None):
         if isinstance(d, dict) and d.get("_PROCESS_WORKER") is not None: d["_PROCESS_WORKER"] = None
 
 
+_last = [0.0]
+
+
+def swarms(pids, cap=24):
+    """Forks whose session holds more than `cap` processes (a mutant that starts a worker per solve), every 2 s."""
+    if time.time() - _last[0] < 2: return []
+    _last[0] = time.time(); n = collections.Counter()
+    for q in os.listdir("/proc"):
+        if q.isdigit():
+            try: n[int(open(f"/proc/{q}/stat").read().rsplit(")", 1)[1].split()[3])] += 1
+            except (OSError, IndexError): pass
+    return [q for q in pids if n[q] > cap]
+
+
 def units_of(script):
     """(namespace, header thunk, [(unit id, thunk)]) of a section script or tests/guard_pins.py."""
     path = os.path.abspath(script)
@@ -308,6 +322,7 @@ def drive(a):
         def on_start(code, off): solves[0] += 1
         m.register_callback(4, m.events.PY_START, on_start)
         m.set_local_events(4, opt.HeatPumpOptimizer.optimize.__code__, m.events.PY_START)
+    by_unit = collections.defaultdict(set)  # a section whose null fails gives its mutants back
     run, null_bad, t0, forks = {}, set(), time.time(), 0
     def rec(**k): os.write(ofd, (json.dumps(k) + "\n").encode())
     def child(u, thunk, i):
@@ -333,22 +348,25 @@ def drive(a):
         rec(i=i, u=a.script + "::" + u, v="lives"); os._exit(0)
     def reap(block):
         while run:
-            done = False
+            done = False; big = swarms(run)
             for pid in list(run):
                 u, i, dl = run[pid]
                 p, st = os.waitpid(pid, os.WNOHANG)
                 if p:
                     done = True; del run[pid]
+                    try: os.killpg(pid, signal.SIGKILL)  # what the fork started and left
+                    except (ProcessLookupError, PermissionError): pass
                     rc = os.waitstatus_to_exitcode(st)
                     if rc == 3:
-                        (dead.add(i) if i >= 0 else null_bad.add(u))
+                        if i < 0: null_bad.add(u); dead.difference_update(by_unit.pop(u, ()))
+                        elif u not in null_bad: dead.add(i); by_unit[u].add(i)
                     elif rc not in (0, 4):
                         rec(i=i, u=a.script + "::" + u, v="crash", why=str(rc))
-                elif time.time() > dl:
+                elif time.time() > dl or pid in big:
                     try: os.killpg(pid, signal.SIGKILL)
                     except ProcessLookupError: pass
                     os.waitpid(pid, 0); del run[pid]; done = True
-                    rec(i=i, u=a.script + "::" + u, v="timeout")
+                    rec(i=i, u=a.script + "::" + u, v="timeout", why="processes" if pid in big else "time")
             if done or not block: return
             time.sleep(0.003)
     def fork(u, th, i):

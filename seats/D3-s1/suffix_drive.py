@@ -23,7 +23,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXP
     os.environ.setdefault(_v, "1")
 import argparse, ast, builtins, collections, gc, json, signal, sys, time, types
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.abspath("tests")]
-from fork_drive import FUT, PKG, ROOT, SHIM, Mutator, worker_reset
+from fork_drive import FUT, PKG, ROOT, SHIM, Mutator, swarms, worker_reset
 P = "custom_components/heatpump_optimizer/"
 
 
@@ -149,17 +149,19 @@ def main():
         rec(i=i, v="killed" if rc else "lives", by=by[0] or (f"exit {rc}" if rc else None), k=k); os._exit(3 if rc else 0)
     def reap(block):
         while run:
-            done = False
+            done = False; big = swarms(run)
             for pid in list(run):
                 k, i, dl = run[pid]; p, x = os.waitpid(pid, os.WNOHANG)
                 if p:
+                    try: os.killpg(pid, signal.SIGKILL)  # what the fork started and left
+                    except (ProcessLookupError, PermissionError): pass
                     done = True; del run[pid]; rc = os.waitstatus_to_exitcode(x)
                     if i < 0 and rc != 0: bad.add(k); rec(i=None, v="nullbad", k=k)
                     elif rc not in (0, 3, 4): rec(i=i, v="crash", why=str(rc), k=k)
-                elif time.time() > dl:
+                elif time.time() > dl or pid in big:
                     try: os.killpg(pid, signal.SIGKILL)
                     except ProcessLookupError: pass
-                    os.waitpid(pid, 0); del run[pid]; done = True; rec(i=i if i >= 0 else None, v="timeout" if i >= 0 else "nullbad", k=k)
+                    os.waitpid(pid, 0); del run[pid]; done = True; rec(i=i if i >= 0 else None, v="timeout" if i >= 0 else "nullbad", why="processes" if pid in big else "time", k=k)
                     if i < 0: bad.add(k)
             if done or not block: return
             time.sleep(0.003)
