@@ -1,4 +1,4 @@
-INCOMPLETE
+Fix review: merge 4a46bc9b7c29496f5265834c49b9b8882b1ab7f8
 Seat: cc330a53da2c
 
 Group R13-GATE-writer-reviewer, step 1b, first pull request. Third review round: the delta `ece06625818..4a46bc9b7c2` (one commit, three files), read whole. The body's head equals the measured head.
@@ -44,8 +44,8 @@ Carry: dismissed: paperwork, for the orchestrator when the pull request opens
 
 ## What was run at this head
 
-- Every self-test step of `governance.yml` whose recorded closure holds one of the three files and that the builder did not run here, each by its own `run:` text through `selftest_step.sh`, rc 0: `seat-controls` (`remerge_main` in it), `ci-prelude`, `dev-controls`, `agy-local-ports` (`hpo_exec.sh` in it), `selftest-absorb`, `selftest-scope-mutants`, `verdict-bus`, `ci-shards`, `gate-sweep`, `field-coverage`, `fragment-check`, `selftest-wiring`, `outside-contract`, `policy-lint-mutants`, `cloud-relay`, `orchestrator-tick`, `merge-fast-path`, `dependency-graph-census`, `beat-job-rows`, `self-tests-outside-seat`; `ci-predictor` still runs.
-- `prepr.sh --self-test` still runs.
+- Every self-test step of `governance.yml` whose recorded closure holds one of the three files and that the builder did not run here, each by its own `run:` text through `selftest_step.sh`, rc 0: `seat-controls` (`remerge_main` in it), `ci-prelude`, `dev-controls`, `agy-local-ports` (`hpo_exec.sh` in it), `selftest-absorb`, `selftest-scope-mutants`, `verdict-bus`, `ci-shards`, `gate-sweep`, `field-coverage`, `fragment-check`, `selftest-wiring`, `outside-contract`, `policy-lint-mutants`, `cloud-relay`, `orchestrator-tick`, `merge-fast-path`, `dependency-graph-census`, `beat-job-rows`, `self-tests-outside-seat`, `ci-predictor`.
+- `prepr.sh --self-test`: 563 of its 637 checks ok, 0 failed. The whole run was stopped by this reviewer after 64 minutes at 309 ok; the rows from step 3e to the end ran beside it as two cut-out parts of the same file, 46 and 208 further checks. Among the 563 are every row that reads a changed file: the hook's self-test under the moving clock and the 27 rows that perturb `governance.yml`. Not reached: 74 rows, those between the `body_push.sh` rows and step 3e; the builder's record has all 637 ok at ece06625818.
 - rc 0: `tests/structure.py`, `tests/class_ratchet.py`, `policy_lint.mjs`, and the hook's self-test, also under a git whose clock moves 70 s per call.
 - `git merge-tree` against main 080843615d: clean, `tests/closures.json` resolved by its driver. No budget, version, golden, claim or production file is in the branch's diff. No path of a box in its added lines.
 - Cited from the builder's record, not run again: `seats.py`, `pr_args.sh`, `open_pr.sh`, `update_pr.sh`, `handoff_push.sh`, `delivery_row.sh`, `selftest_scope.py`.
