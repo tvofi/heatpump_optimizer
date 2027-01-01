@@ -1,3 +1,4 @@
 1798828177 INIT r12-design-r13-hot-water-step
 1798828207 HB alive
 1798828283 CKPT brief, plan, issues and planner stages read snapshot d2ad68cba701
+1798828296 HB waits for done-unshallow
