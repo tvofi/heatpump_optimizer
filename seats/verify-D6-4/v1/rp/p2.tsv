@@ -1,0 +1,16 @@
+p2	translations/fi.json#94a95e63b0.1	raw_today and raw_tomorrow are both read as the price series	drive	HOLDS	
+p2	translations/fi.json#65edde0710.1	crawl space adds loss; heated basement adds loss and mass	drive	HOLDS	
+p2	translations/fi.json#65edde0710.2	crawl space adds loss; heated basement adds loss and mass	drive	HOLDS	
+p2	translations/fi.json#65edde0710.3	crawl space adds loss; heated basement adds loss and mass	drive	HOLDS	
+p2	translations/fi.json#116bcde5a4.1	light store 0.02 kWh/C per m2 timber, >=0.05 masonry	drive	HOLDS	
+p2	translations/fi.json#116bcde5a4.2	light store 0.02 kWh/C per m2 timber, >=0.05 masonry	drive	HOLDS	
+p2	translations/fi.json#a1113f65fe.2	0.25 kW/C at 20 K is about 5 kW	drive	HOLDS	
+p2	translations/fi.json#bdf8403a95.1	a sensor with today's prices passes where a series-less one fails	drive	HOLDS	
+p2	translations/fi.json#dc9ad64b31	radiators are given a sub-hour response, floor heating hours	drive	HOLDS	
+p2	translations/fi.json#67000caba6	a defrost interval is not booked as heat the compressor delivered (where the power goes is physics)	drive	HOLDS	
+p2	translations/fi.json#0909460595	the package's alarm entity is prefilled and any 'on' reads as a fault (that it ORs warnings is the package's)	drive	HOLDS	
+p2	translations/fi.json#b04985386f	the default cold-water inlet temperature is 10 degC	value	HOLDS	
+p2	translations/fi.json#4946c7bed0	with precipitation type on, rain raises the modelled heat loss and pure snow adds none (the wetting itself is physics)	drive	HOLDS	
+p2	translations/fi.json#3515a42317.1	an empty heating day: the plan runs and stays inside the band	drive	HOLDS	
+p2	translations/fi.json#2fe734b95b	19 writes a day are 6935 a year, 20 are 7300, against the 7000 the same text states; the form accepts 20	drive	HOLDS	
+p2	translations/fi.json#972b15913e	in the tank model a smaller draw, and 3 kW of extra heat, each reach the disinfection temperature sooner	drive	HOLDS	

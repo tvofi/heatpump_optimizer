@@ -1,0 +1,120 @@
+s3	translations/fi.json#105ed5ea82	unreadable peak hours are refused, 24h ranges accepted	drive	HOLDS	
+s3	translations/fi.json#1935d96a9c.1	night above day is flagged night_above_day, night below day is not	drive	HOLDS	
+s3	translations/fi.json#a8c22f16c8	a COP loss at or above the band's limit is refused, below it accepted	drive	HOLDS	
+s3	translations/fi.json#a8c22f16c8	above the limit delivered heat falls towards maximum power	drive	HOLDS	
+s3	translations/fi.json#00226830ae.1	a stored value outside the range widens the field so it can be saved	drive	HOLDS	
+s3	translations/fi.json#01a0b7cf8f.1	two-zone model or the indoor target clears the refusal	drive	HOLDS	
+s3	translations/fi.json#3414a7c327	behind a valve COP already falls with tank temperature and curve lift is off	drive	HOLDS	
+s3	translations/fi.json#fd83d7b36d	no valve, or the switch off, clears the refusal	drive	HOLDS	
+s3	translations/fi.json#ce7fceb2d9.1	a device that yields nothing shows 'could not be read'	drive	HOLDS	
+s3	translations/fi.json#df20c082f9.1	shown with no mapping, and with a mapped entity that has no state; not when it holds a value	drive	HOLDS	
+s3	translations/fi.json#c9bed2b05e.1	an empty device pick skips the pre-fill and continues setup	drive	HOLDS	
+s3	translations/fi.json#c9bed2b05e.1	the prefix route is on the options page Pre-fill from a heat pump device	drive	HOLDS	
+s3	translations/fi.json#265bf7462f	the page offers both a prefix and a device pick	drive	HOLDS	
+s3	translations/fi.json#c7186db87e	selector refused per day, accepted in the ordinary windows field	drive	HOLDS	
+s3	translations/fi.json#90c3182852	an entity whose range excludes 0 is not accepted as offset entity	drive	HOLDS	
+s3	translations/fi.json#778a4946e8	an entity with no value is refused and accepted once it reports	drive	HOLDS	
+s3	translations/fi.json#6ae0ba8d03.1	a different entity for one of the two clears the refusal	drive	HOLDS	
+s3	translations/fi.json#523580917e	direct slab layout refuses the second source	drive	HOLDS	
+s3	translations/fi.json#86237f2be9.1	two-tank refused; single-tank valve or source off accepted	drive	HOLDS	
+s3	translations/fi.json#86237f2be9.2	slab shunt refused; single-tank valve or source off accepted	drive	HOLDS	
+s3	translations/fi.json#ae8bae288d	turning either wood or the second source off clears the refusal	drive	HOLDS	
+s3	translations/fi.json#e9ad662a8b	a separate entity or the other slot off clears the shared-entity refusal	drive	HOLDS	
+s3	translations/fi.json#e62a62fa5f	the refused search still offers a list and free text	drive	HOLDS	
+s3	translations/fi.json#8a2c1c7e78.1	an entity not offering hypothetical prices is refused	drive	HOLDS	
+s3	translations/fi.json#c8cef5a4cb	forecast, detailedForecast, detailedHourly and watts are all read; none gives the error	drive	HOLDS	
+s3	translations/fi.json#c594e120c5	either forecast_unit or unit_of_measurement cures the missing-unit refusal	drive	HOLDS	
+s3	translations/fi.json#d2c8700755.2	text that is no hpo-suggest/1 JSON object is refused	drive	HOLDS	
+s3	translations/fi.json#42aa32171e.2	13 items are refused as too many, 12 are not	drive	HOLDS	
+s3	translations/fi.json#68ca1c325c	a brief that cannot be built shows this error	drive	HOLDS	
+s3	translations/fi.json#2a65fd80b9.2	with no capable AI Task entity the call fails as unavailable	drive	HOLDS	
+s3	translations/fi.json#21ae20864c.1	a blank zone name is refused	drive	HOLDS	
+s3	translations/fi.json#5e0f6690d0.1	a name another zone has is refused	drive	HOLDS	
+s3	translations/fi.json#dea11c5800.1	41 characters are refused, 40 accepted	drive	HOLDS	
+s3	translations/fi.json#673ac97f2a.1	a thermometer already in another zone is refused	drive	HOLDS	
+s3	translations/fi.json#a25ead7574.1	zones the builder rejects are refused as a set	drive	HOLDS	
+s3	translations/fi.json#ce2e0b6dfb	a size with no emitter kind is refused	drive	HOLDS	
+s3	translations/fi.json#24f9ab8162	a ceiling below the needed store temperature is refused with both figures	drive	HOLDS	
+s3	translations/fi.json#c39a715be0	the duplicate identity aborts; other entities are accepted	drive	HOLDS	
+s3	translations/fi.json#16ee76f9e0	the restore action brings back the settings a reset dropped	drive	HOLDS	
+s3	translations/fi.json#135ad83d7e	the Ellevio product is dated until 2026-05-31	value	HOLDS	
+s3	translations/fi.json#225a28529c	the Goteborg product is dated 2026	value	HOLDS	
+s3	translations/fi.json#4bc9df6445	the offset kind restores to neutral 0 and keeps no stored baseline	drive	HOLDS	
+s3	translations/fi.json#4fea14186d	the shown highest measured draw is the 99th percentile	drive	HOLDS	
+s3	translations/fi.json#bddc2f0bbb	unclassified failure shows its detail raises price_feed_stale	drive	HOLDS	
+s3	translations/fi.json#1028f83162	HTTP failure names the status raises price_feed_stale_http_status	drive	HOLDS	
+s3	translations/fi.json#b7bffdc682	no usable prices raises price_feed_stale_no_prices	drive	HOLDS	
+s3	translations/fi.json#46a279e434	no home raises price_feed_stale_no_homes	drive	HOLDS	
+s3	translations/fi.json#0ca6462077	network fault raises price_feed_stale_network	drive	HOLDS	
+s3	translations/fi.json#a1d992444f	empty price entity raises price_feed_stale_entity_empty	drive	HOLDS	
+s3	translations/fi.json#124b296ad9	entity without series raises price_feed_stale_entity_no_series	drive	HOLDS	
+s3	translations/fi.json#a2c5acf11c	the notice states the shortfall of heat per kWh against baseline	drive	HOLDS	
+s3	translations/fi.json#a2c5acf11c	a sample is compared only with the baseline of the same outdoor band	drive	HOLDS	
+s3	translations/fi.json#88bf2db427	under the plain drift text nothing was applied; a rollback uses the other text	drive	HOLDS	
+s3	translations/fi.json#c05f522990	the refit needs three settled days, band 10 %, and the drift watch applies none	drive	HOLDS	
+s3	translations/fi.json#a26a7e9578	switching the frequency mode to observe re-arms the watchdog and clears the notice	drive	HOLDS	
+s3	translations/fi.json#1ef3b58967	the notice carries the failed count and the last success time	drive	HOLDS	
+s3	translations/fi.json#003db46d70	an unusable worker process solves in this interpreter	drive	HOLDS	
+s3	translations/fi.json#0b50daa05c	the notice carries the worker's cause	drive	HOLDS	
+s3	translations/fi.json#9aab954dfb	with no reading the slab comes from the plan's prediction, not a measurement	drive	HOLDS	
+s3	translations/fi.json#ff0eb02357	a cleared slot reports no input problem, so the notice goes	drive	HOLDS	
+s3	translations/fi.json#72dfc0adaa	the first usable reading clears the notice	drive	HOLDS	
+s3	translations/fi.json#c1ce471bb5	the notice names mode cool, which bound the plan until it expired	drive	HOLDS	
+s3	translations/fi.json#68f2ed6116	the notice names mode heat, which bound the plan until it expired	drive	HOLDS	
+s3	translations/fi.json#ab65bfe285	the notice names mode dhw, which bound the plan until it expired	drive	HOLDS	
+s3	translations/fi.json#e0d045ab45	the notice names mode cooldhw, which bound the plan until it expired	drive	HOLDS	
+s3	translations/fi.json#57309aac57	the notice names mode heatdhw, which bound the plan until it expired	drive	HOLDS	
+s3	translations/fi.json#71c271ed19	the notice names mode unknown, which bound the plan until it expired	drive	HOLDS	
+s3	translations/fi.json#4995c89c88	after three hours unread the mode no longer suppresses anything	drive	HOLDS	
+s3	translations/fi.json#4995c89c88.3	after three hours unread the mode no longer suppresses anything	drive	HOLDS	
+s3	translations/fi.json#c4556ad6eb	expired capability equals the unconfigured one: everything	drive	HOLDS	
+s3	translations/fi.json#c4556ad6eb.3	expired capability equals the unconfigured one: everything	drive	HOLDS	
+s3	translations/fi.json#41c08bac4f	with the slot cleared the notice condition is gone	drive	HOLDS	
+s3	translations/fi.json#41c08bac4f.3	with the slot cleared the notice condition is gone	drive	HOLDS	
+s3	translations/fi.json#ca80be0d1a	a switch found already on is never turned off; it is set on the hot water tank page	drive	HOLDS	
+s3	translations/fi.json#611635ea91	a refused call raises the notice naming the entity and the program is not on	drive	HOLDS	
+s3	translations/fi.json#c626eef990	in observe mode the switch is not written	drive	HOLDS	
+s3	translations/fi.json#8f27b0403e	the next cycle tries the switch again	drive	HOLDS	
+s3	translations/fi.json#c043a39829	a hot-water mode, or the cycle off, takes the block notice down	drive	HOLDS	
+s3	translations/fi.json#ab7c552638	with only single 15-min gaps (hold 20 min) no cycle step is planned	drive	CONTRADICTS	
+s3	translations/fi.json#ab7c552638.1	with only single 15-min gaps (hold 20 min) no cycle step is planned	drive	CONTRADICTS	
+s3	translations/fi.json#afb53f9e0c	overdue: a mode without hot water plans no cycle	drive	HOLDS	
+s3	translations/fi.json#afb53f9e0c.1	never confirmed: a mode without hot water plans no cycle	drive	HOLDS	
+s3	translations/fi.json#3ea5f84482	hot water is never planned into a blocked mode; only a notice is raised	drive	HOLDS	
+s3	translations/fi.json#9a89866496	a blocked mode plans no cycle and refuses the switch	drive	HOLDS	
+s3	translations/fi.json#f7cf551342	overdue days shown and the blocked mode gets no cycle	drive	HOLDS	
+s3	translations/fi.json#460b32e711	with no tank reading nothing confirms a cycle	drive	HOLDS	
+s3	translations/fi.json#23c044d881	the unshown notice stays below target and clears on a confirmed cycle	drive	HOLDS	
+s3	translations/fi.json#afeb8cf6f1.1	the stopped notice stays below target and clears on a confirmed cycle	drive	HOLDS	
+s3	translations/fi.json#afeb8cf6f1.2	the moved notice stays below target and clears on a confirmed cycle	drive	HOLDS	
+s3	translations/fi.json#afeb8cf6f1.3	the bound notice stays below target and clears on a confirmed cycle	drive	HOLDS	
+s3	translations/fi.json#afeb8cf6f1.4	the programme_off notice stays below target and clears on a confirmed cycle	drive	HOLDS	
+s3	translations/fi.json#afeb8cf6f1.5	the max_outlet notice stays below target and clears on a confirmed cycle	drive	HOLDS	
+s3	translations/fi.json#afeb8cf6f1.6	the store_max notice stays below target and clears on a confirmed cycle	drive	HOLDS	
+s3	translations/fi.json#afeb8cf6f1	the overdue notice clears once a cycle is confirmed	drive	HOLDS	
+s3	translations/fi.json#d0c81a3818	with none ever confirmed, days since counting began and the interval are shown	drive	HOLDS	
+s3	translations/fi.json#a02facae82	a tank that stops climbing ends the cycle, with hours, reached and target shown	drive	HOLDS	
+s3	translations/fi.json#8becf05ab0	a stopped cycle short of target is not credited	drive	HOLDS	
+s3	translations/fi.json#8becf05ab0.1	a moved cycle short of target is not credited	drive	HOLDS	
+s3	translations/fi.json#8becf05ab0.2	a programme_off cycle short of target is not credited	drive	HOLDS	
+s3	translations/fi.json#23048b3cee	a still-climbing tank at the 12 h limit is reported as the bound	drive	HOLDS	
+s3	translations/fi.json#bc331c3df2	the bound notice shows reached and target and credits nothing	drive	HOLDS	
+s3	translations/fi.json#5f7f27b716	after the bound the cycle is due again in 24 h	drive	HOLDS	
+s3	translations/fi.json#5f7f27b716.1	after a reverted program the cycle is due again in 24 h	drive	HOLDS	
+s3	translations/fi.json#cd0fe8c5e8	a program that went off is not turned on again (one that did not is)	drive	HOLDS	
+s3	translations/fi.json#8929ca2518	short with an outlet limit below target: notice shows reached, target and limit	drive	HOLDS	
+s3	translations/fi.json#8c8e68d063	an outlet limit raised above the target is no longer blamed	drive	HOLDS	
+s3	translations/fi.json#ec16074e5a	a higher store maximum, or a lower disinfection temperature, removes the store cause	drive	HOLDS	
+s3	translations/fi.json#cf8c30adbb.2	a store-capped cycle waits a whole interval	drive	HOLDS	
+s3	translations/fi.json#0265fc37be	a 5 degree step writes 55 for 58: never above the chosen temperature	drive	HOLDS	
+s3	translations/fi.json#35cc4b608e	the same pump and tank are fine once the temperature is on a step	drive	HOLDS	
+s3	translations/fi.json#91500646da	the notice clears when the setting is on the step	drive	HOLDS	
+s3	translations/fi.json#df4985b19c	no tank sensor: unverified notice, attempt only	drive	HOLDS	
+s3	translations/fi.json#a4684cbef5	the countdown restarts as if run while no completion is recorded	drive	HOLDS	
+s3	translations/fi.json#28036bbb3f	raised with the cycle temperature above the chosen charge limit	drive	HOLDS	
+s3	translations/fi.json#a8e47b8e16	the notice names entity, feed currency and HA currency	drive	HOLDS	
+s3	translations/fi.json#fb7b295d4f	figures are published in the feed's currency	drive	HOLDS	
+s3	translations/fi.json#95da023514	grid fee, contract price and firewood fields are labelled in the feed currency	drive	HOLDS	
+s3	translations/fi.json#5b136c9623	the unit notice names the entity and its unit	drive	HOLDS	
+s3	translations/fi.json#4b60a0e7ca	an unrecognised unit keeps the raw number as whole units per kWh	drive	HOLDS	
+s3	translations/fi.json#48746d4326	a recognised unit clears the notice on the next audit	drive	HOLDS	

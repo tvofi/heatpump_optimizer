@@ -1,0 +1,9 @@
+External heat override sensor.flue has not reported for 65 min (limit 60); ignoring it until it does. A flue probe that stops reporting would otherwise hold heating back forever
+t; keeping the last plan, a fresh worker starts next cycle
+b2	O/building/§/room_source/dd/room_source_a_rated_kw	a set rated output bounds a stored source's forecast peak	drive	CONTRADICTS	
+RESULT probes_holds=194 facts
+RESULT probes_contradicts=1 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.000
+RESULT load1=5.65
+RESULT swapins=0

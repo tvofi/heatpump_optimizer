@@ -1,0 +1,12 @@
+External heat override sensor.flue has not reported for 65 min (limit 60); ignoring it until it does. A flue probe that stops reporting would otherwise hold heating back forever
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+PV forecast sensor(s) sensor.fc fell back to modelled PV on uncovered steps (no_forecast_attribute)
+RESULT probes_holds=142 facts
+RESULT probes_contradicts=0 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.001
+RESULT load1=6.63
+RESULT swapins=0

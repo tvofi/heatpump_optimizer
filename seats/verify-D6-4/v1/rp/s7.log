@@ -1,0 +1,7 @@
+s7	translations/fi.json#d7877e581f	a measured ceiling takes the fraction's place inside the pump's silent schedule window	drive	CONTRADICTS	
+RESULT probes_holds=64 facts
+RESULT probes_contradicts=1 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.000
+RESULT load1=6.84
+RESULT swapins=0

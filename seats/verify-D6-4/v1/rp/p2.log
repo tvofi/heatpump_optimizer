@@ -1,0 +1,6 @@
+RESULT probes_holds=16 facts
+RESULT probes_contradicts=0 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.003
+RESULT load1=6.24
+RESULT swapins=0

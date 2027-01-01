@@ -1,0 +1,8 @@
+s10	translations/fi.json#afaf21ecae	combi store: no cycle due, plans never pass the limit the notice names	drive	CONTRADICTS	
+s10	translations/fi.json#6fd6309356	a target stored above the ceiling: the plan keeps running outside the band at every step	drive	CONTRADICTS	
+RESULT probes_holds=36 facts
+RESULT probes_contradicts=2 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.000
+RESULT load1=6.58
+RESULT swapins=0

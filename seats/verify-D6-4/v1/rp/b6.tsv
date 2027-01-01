@@ -1,0 +1,309 @@
+b6	architecture.md:5	how-it-works.md and CONTRIBUTING.md exist	value	HOLDS	
+b6	architecture.md:9	fewer than half of the modules import homeassistant at module level	value	HOLDS	
+b6	architecture.md:10	the core knows nothing about HA: every module outside the module-level importers imports with homeassistant blocked	drive	CONTRADICTS	
+b6	architecture.md:13	glue persists learned state through a store	drive	HOLDS	
+b6	architecture.md:14	model and optimizer import with no Home Assistant	drive	HOLDS	
+b6	architecture.md:22	the Tibber feed requested is hourly prices (first query does not ask for quarter-hour resolution)	drive	CONTRADICTS	
+b6	architecture.md:23	weather entity temperature reaches the solve series	drive	HOLDS	
+b6	architecture.md:23	weather entity wind reaches the solve series	drive	HOLDS	
+b6	architecture.md:23	weather entity rain reaches the solve series	drive	HOLDS	
+b6	architecture.md:23	weather forecast irradiance reaches the solve series	drive	HOLDS	
+b6	architecture.md:24	Open-Meteo requests 15-minute irradiance and a satellite endpoint	value	HOLDS	
+b6	architecture.md:25	pump mode, set-point and power switch slots exist	value	HOLDS	
+b6	architecture.md:26	the card lives in www/	value	HOLDS	
+b6	architecture.md:29	side effects: every service-calling module other than pure injected writers imports HA or receives hass	value	HOLDS	
+b6	architecture.md:32	['coordinator'] in the glue box import homeassistant at module level	value	HOLDS	
+b6	architecture.md:34	['config_flow', 'services', 'frontend', 'repairs', 'diagnostics', 'notifier'] in the glue box import homeassistant at module level	value	HOLDS	
+b6	architecture.md:37	['pump_arbiter'] in the glue box import homeassistant at module level	value	HOLDS	
+b6	architecture.md:38	['store'] in the glue box import homeassistant at module level	value	HOLDS	
+b6	architecture.md:35	inputs.py, drawn in the 'imports homeassistant' glue box, imports homeassistant at module level	value	CONTRADICTS	
+b6	architecture.md:33	a plain entry constructs 84 entities: 62/6/7/7/1/1	drive	HOLDS	
+b6	architecture.md:35	InputReader applies unit guard: 500 W reads as 0.5 kW	drive	HOLDS	
+b6	architecture.md:36	HeatPumpOptimizerCoordinator is a class in coordinator.py	value	HOLDS	
+b6	architecture.md:37	pump_arbiter writes are gated on opt-in (duty_mode)	value	HOLDS	
+b6	architecture.md:38	store.py defines QuarantiningStore	value	HOLDS	
+b6	architecture.md:42	pure-core modules import nothing from homeassistant, transitively	value	HOLDS	
+b6	architecture.md:43	ThermalModel exists in thermal_model.py	value	HOLDS	
+b6	architecture.md:44	HeatPumpOptimizer.optimize and DhwPlanner exist	value	HOLDS	
+b6	architecture.md:45	price_model, tariff, grid_fee, ledger carry the learned tail, capacity tariff, fee, ledger	value	HOLDS	
+b6	architecture.md:46	process_worker has a one-shot run_worker	value	HOLDS	
+b6	architecture.md:50	the coordinator imports every listed learner (directly or through thermal_learning)	value	HOLDS	
+b6	architecture.md:53	states -> reader: InputReader takes hass states	value	HOLDS	
+b6	architecture.md:54	reader -> coordinator: coordinator imports inputs	value	HOLDS	
+b6	architecture.md:55	entity action calls into the coordinator	drive	HOLDS	
+b6	architecture.md:56	services are registered and call in	drive	HOLDS	
+b6	architecture.md:58	tibber -> coordinator: coordinator pulls prices	value	HOLDS	
+b6	architecture.md:59	weather -> coordinator: coordinator fetches the weather forecast	value	HOLDS	
+b6	architecture.md:60	meteo -> coordinator: coordinator owns an OpenMeteoSolar	value	HOLDS	
+b6	architecture.md:62	apply_manual_plan, simulate_plan, assign_entity are registered services	drive	HOLDS	
+b6	architecture.md:63	entities -> card: card reads entity states of the sensor platform	value	HOLDS	
+b6	architecture.md:65	coord -> prices: coordinator imports price_model, tariff, grid_fee, ledger	value	HOLDS	
+b6	architecture.md:66	coord -> model	value	HOLDS	
+b6	architecture.md:67	prices -> opt: optimize takes a prices array	value	HOLDS	
+b6	architecture.md:68	model -> opt: optimizer imports thermal_model	value	HOLDS	
+b6	architecture.md:69	coordinator hands the worker route a job taking the SolveInputs	drive	HOLDS	
+b6	architecture.md:70	the worker job runs optimizer.optimize	drive	HOLDS	
+b6	architecture.md:71	opt -> coord: OptimizationResult consumed by coordinator	value	HOLDS	
+b6	architecture.md:73	coord -> learners: accuracy pairing of prediction vs realised	value	HOLDS	
+b6	architecture.md:74	learners -> coord: learned corrections published	value	HOLDS	
+b6	architecture.md:75	learner state reaches store: dhw_learning, thermal_learning import store	value	HOLDS	
+b6	architecture.md:76	coord -> store save	value	HOLDS	
+b6	architecture.md:77	store -> coord restore	value	HOLDS	
+b6	architecture.md:79	coord -> arbiter	value	HOLDS	
+b6	architecture.md:80	arbiter -> pump: arbiter calls hass services	value	HOLDS	
+b6	architecture.md:81	coord -> pump: coordinator calls hass services	value	HOLDS	
+b6	architecture.md:82	coord -> entities: entities read coordinator data	value	HOLDS	
+b6	architecture.md:89	Open-Meteo is reached through a HA entity or service, not a direct HTTP request	drive	CONTRADICTS	
+b6	architecture.md:89	Tibber is reached through a HA entity or service, not a direct HTTP request	drive	CONTRADICTS	
+b6	architecture.md:92	InputReader normalises a sensor by its unit	drive	HOLDS	
+b6	architecture.md:94	the coordinator reads the price entity itself	drive	HOLDS	
+b6	architecture.md:94	the coordinator reads the weather entity itself	value	HOLDS	
+b6	architecture.md:95	the coordinator reads PV production forecast entities (pv_forecast.read_forecast)	value	HOLDS	
+b6	architecture.md:95	pump_arbiter reads a slot and writes only when it differs	drive	HOLDS	
+b6	architecture.md:96	pump_arbiter reads the power switch's state	value	HOLDS	
+b6	architecture.md:96	away.py reads the holiday calendar	drive	HOLDS	
+b6	architecture.md:96	services.py refuses to assign a stateless entity	drive	HOLDS	
+b6	architecture.md:98	coordinator calls the optimizer then actuates (_actuate_plan after async_run_optimization)	value	HOLDS	
+b6	architecture.md:99	the power switch write goes through pump_arbiter	drive	HOLDS	
+b6	architecture.md:100	open_meteo.py owns the network client: no other module opens a client session	value	CONTRADICTS	
+b6	architecture.md:101	only issues.py and repairs.py write the repair registry (coordinator's solve-worker clear writes none)	drive	CONTRADICTS	
+b6	architecture.md:104	no pure-core module imports homeassistant	value	HOLDS	
+b6	architecture.md:106	exactly four learners import homeassistant at module level: accuracy, defrost, dhw_learning, thermal_learning	value	HOLDS	
+b6	architecture.md:107	accuracy and defrost import HA only for the clock	value	HOLDS	
+b6	architecture.md:108	dhw_learning and thermal_learning import the clock and HomeAssistant type	value	HOLDS	
+b6	architecture.md:108	no learner imports the coordinator	value	HOLDS	
+b6	architecture.md:109	dhw_learning and thermal_learning reach persistence through store.py	value	HOLDS	
+b6	architecture.md:109	snapshots reaches persistence through store.py (snapshots.py imports store)	value	CONTRADICTS	
+b6	architecture.md:115	every module on disk is in the map and every mapped .py exists	value	HOLDS	
+b6	architecture.md:116	18 services registered, and __init__ registers them and migrates entries	drive	HOLDS	
+b6	architecture.md:117	const.py holds config keys and defaults	value	HOLDS	
+b6	architecture.md:118	EntryConfig parses and coerces once: a text number is coerced, absent takes default	drive	HOLDS	
+b6	architecture.md:120	store loads refuse non-finite numeric leaves	drive	HOLDS	
+b6	architecture.md:122	store_schema refuses a field outside its declared domain	drive	HOLDS	
+b6	architecture.md:124	31 option pages	value	HOLDS	
+b6	architecture.md:124	the menu is three levels deep	drive	HOLDS	
+b6	architecture.md:125	assistant.py is pure and has catalog, shape, brief and hpo-suggest/1 parser	value	HOLDS	
+b6	architecture.md:127	staging slot lives 5 minutes and is single use	drive	HOLDS	
+b6	architecture.md:127	flow mixins exist	drive	HOLDS	
+b6	architecture.md:128	settings_index finds and renders redacted settings text	drive	HOLDS	
+b6	architecture.md:130	schema_lib exports the vol the form and service modules share	value	HOLDS	
+b6	architecture.md:132	coordinator has update, fetch, solve, actuate, publish	value	HOLDS	
+b6	architecture.md:133	payload.py declares TypedDicts	value	HOLDS	
+b6	architecture.md:134	notifier handles published data and is set up per entry	value	HOLDS	
+b6	architecture.md:135	thermal model has slab, buffer, DHW tank state	value	HOLDS	
+b6	architecture.md:136	cop_law parses a performance map and gives a Carnot lift ratio	drive	HOLDS	
+b6	architecture.md:138	optimizer uses L-BFGS-B and reason codes	value	HOLDS	
+b6	architecture.md:139	comfort_floor raises the floor by margins	drive	HOLDS	
+b6	architecture.md:141	plan_step gives the step covering an instant, used by arbiter and solve	drive	HOLDS	
+b6	architecture.md:143	duty_legs plans legs and switch weights	value	HOLDS	
+b6	architecture.md:145	runs: a run below min run is not a start; has commit	drive	HOLDS	
+b6	architecture.md:147	solve_pipeline runs one solve and its hub write buffer	value	HOLDS	
+b6	architecture.md:148	solve_record holds SolveRecord and settings-to-fields	value	HOLDS	
+b6	architecture.md:149	the fuse what-if is due again in a new month	drive	HOLDS	
+b6	architecture.md:150	published_plan builds the horizon, views and solved payload	drive	HOLDS	
+b6	architecture.md:151	plan_rows turns the horizon into row lists used by sensors	drive	HOLDS	
+b6	architecture.md:152	plan_slots turns a step schedule into slots	drive	HOLDS	
+b6	architecture.md:153	slot_drivers gives why_now for the current step	value	HOLDS	
+b6	architecture.md:155	DhwPlanner with floors, LP, repair	value	HOLDS	
+b6	architecture.md:156	dhw_start drops charges the pump would not start	drive	HOLDS	
+b6	architecture.md:157	dhw_charges commits the plan as charges at run levels	value	HOLDS	
+b6	architecture.md:158	batched row reduction equals its scalar twin	drive	HOLDS	
+b6	architecture.md:159	lockstep runs descents together with batched scores	value	HOLDS	
+b6	architecture.md:161	fd_gradient provides a batched finite-difference gradient used by optimizer	value	HOLDS	
+b6	architecture.md:162	process_worker is a one-shot interpreter	value	HOLDS	
+b6	architecture.md:163	work meters a budget and refuses houses	drive	HOLDS	
+b6	architecture.md:164	worker_pipe has deadlines and reaping	value	HOLDS	
+b6	architecture.md:165	open_meteo has forecast and satellite URLs	value	HOLDS	
+b6	architecture.md:166	inputs refuses a stale reading	drive	HOLDS	
+b6	architecture.md:167	room history is a 30-minute ring with store document and per-room report	value	HOLDS	
+b6	architecture.md:168	room history saved every 6 h at a 30-minute interval	drive	HOLDS	
+b6	architecture.md:168	room history saved every 6 h at a 60-minute interval	drive	CONTRADICTS	
+b6	architecture.md:168	room history saved every 6 h at a 120-minute interval	drive	CONTRADICTS	
+b6	architecture.md:168	room history flushed at unload and on HA stop	value	HOLDS	
+b6	architecture.md:169	fault log keeps code, start and end with a diagnostics view	drive	HOLDS	
+b6	architecture.md:170	rooms gives mean and spread and a lift for a cold room	drive	HOLDS	
+b6	architecture.md:172	issues raises/clears repair notices	value	HOLDS	
+b6	architecture.md:173	log_latch warns once for a persisting condition	drive	HOLDS	
+b6	architecture.md:174	EntryTasks spawns, ends (cancels/awaits)	value	HOLDS	
+b6	architecture.md:175	comfort_band shared by config flow, apply_schedule and thermostat	value	HOLDS	
+b6	architecture.md:179	price per kWh of heat is price over COP	drive	HOLDS	
+b6	architecture.md:180	price model learns a diurnal shape and extends the unpublished tail	drive	HOLDS	
+b6	architecture.md:181	price tiles average over 30 days	value	HOLDS	
+b6	architecture.md:182	driving grade folds a day and its drivers	drive	HOLDS	
+b6	architecture.md:183	tariff has capacity tariff and peak tracker	value	HOLDS	
+b6	architecture.md:184	grid fee has time-of-use rules	drive	HOLDS	
+b6	architecture.md:185	ledger keys by month	drive	HOLDS	
+b6	architecture.md:186	scenario_savings is pure with backfill and merge	value	HOLDS	
+b6	architecture.md:187	currency resolves the display currency and other modules use it	value	HOLDS	
+b6	architecture.md:188	wear counts starts and derives a wear price per start	drive	HOLDS	
+b6	architecture.md:189	running_signal: edges reach the start counter and duty-switch learner	value	HOLDS	
+b6	architecture.md:192	cycle_draw has three readers of the mean draw	drive	HOLDS	
+b6	architecture.md:193	what-if makes scratch copies and a steady pair	drive	HOLDS	
+b6	architecture.md:194	wood: cheaper-than-pump compares firewood price per kWh with price over COP	drive	HOLDS	
+b6	architecture.md:197	pv forecasts production and prices marginal cost	drive	HOLDS	
+b6	architecture.md:198	pv_forecast parses attributes, maps grid, falls back	value	HOLDS	
+b6	architecture.md:199	defrost learns a derate only in the frost band	drive	HOLDS	
+b6	architecture.md:200	demand windows parse and merge	drive	HOLDS	
+b6	architecture.md:201	per-window draw quantiles	value	HOLDS	
+b6	architecture.md:202	DhwProfileLearner with standby cooling and stores	value	HOLDS	
+b6	architecture.md:204	dhw_approach learns minutes and raises the hot-water leg minimum	value	HOLDS	
+b6	architecture.md:208	a throttling valve lets the buffer store heat	drive	HOLDS	
+b6	architecture.md:209	valve_store has circuit draw and tank charge	value	HOLDS	
+b6	architecture.md:210	emitters take nameplate, own figure	value	HOLDS	
+b6	architecture.md:211	emitter_learning solves a bounded ridge	drive	HOLDS	
+b6	architecture.md:212	topology describes the setup and is shared	value	HOLDS	
+b6	architecture.md:214	setup_slots lists roles with place/label/domains and assignable keys	value	HOLDS	
+b6	architecture.md:216	describe_setup publishes the plant parts and pipes	drive	HOLDS	
+b6	architecture.md:218	pump_schedule gives circulation and space pump windows	value	HOLDS	
+b6	architecture.md:221	accuracy records predicted versus realised	value	HOLDS	
+b6	architecture.md:222	learning_freeze has one reason() predicate per sample kind	value	HOLDS	
+b6	architecture.md:224	thermal_learning learns elapsed interval and keeps a document	value	HOLDS	
+b6	architecture.md:226	fabric_learning folds buffer cooling, gains, heat loss, re-anchor	value	HOLDS	
+b6	architecture.md:229	zone_learning: each zone group's ratio, hold reasons, carried slabs	drive	HOLDS	
+b6	architecture.md:231	draw_range tracks the metered running draw and clamps	value	HOLDS	
+b6	architecture.md:232	approach profile of draw by age after a run's entry and end	drive	HOLDS	
+b6	architecture.md:233	diagnosis attributes one input at a time	value	HOLDS	
+b6	architecture.md:234	drift.Cusum is the shared CUSUM primitive	drive	HOLDS	
+b6	architecture.md:235	snapshots are weekly with a rollback alarm	drive	HOLDS	
+b6	architecture.md:236	learner_progress gives phase, progress, wait, and gate count	value	HOLDS	
+b6	architecture.md:237	comfort learner records overrides	value	HOLDS	
+b6	architecture.md:238	curve learner only steps down (cool-only)	drive	HOLDS	
+b6	architecture.md:239	sysid runs an active step experiment	value	HOLDS	
+b6	architecture.md:240	presets derive thermal parameters from an archetype	drive	HOLDS	
+b6	architecture.md:241	external_heat detector has activation and decay	value	HOLDS	
+b6	architecture.md:242	zone_answers builds groups from answers	value	HOLDS	
+b6	architecture.md:243	zone editor has two pages in both flows	drive	HOLDS	
+b6	architecture.md:244	zone_groups stores, checks, and legacy two-zone shape	value	HOLDS	
+b6	architecture.md:247	zone_physics steps any number of zones	value	HOLDS	
+b6	architecture.md:249	zone_solver: comfort, breach cost, stored heat, thermostat	value	HOLDS	
+b6	architecture.md:251	room_source models room-side sources	value	HOLDS	
+b6	architecture.md:252	setup_check is pure with verdicts	value	HOLDS	
+b6	architecture.md:253	setup_history reads recorded states; only recorder history reader among setup modules	value	HOLDS	
+b6	architecture.md:254	setup_page provides the check step	value	HOLDS	
+b6	architecture.md:255	setpoint_check compares configured vs live disinfection set-point	value	HOLDS	
+b6	architecture.md:256	slab estimate saved hourly and at unload	value	HOLDS	
+b6	architecture.md:257	slab_seed judges a floor-return reading or kept estimate	value	HOLDS	
+b6	architecture.md:258	tank_memory holds levels and last reading with a store	value	HOLDS	
+b6	architecture.md:261	pump_mode: a mode says whether it can heat or make hot water	drive	HOLDS	
+b6	architecture.md:263	pump_signals reads mode, defrost, online and fault together	value	HOLDS	
+b6	architecture.md:266	arbiter is opt-in: default duty mode is not active	drive	HOLDS	
+b6	architecture.md:266	arbiter stands down on a manual change	value	HOLDS	
+b6	architecture.md:268	pump_slots maps slot to entity, reading, difference, service	drive	HOLDS	
+b6	architecture.md:269	arbiter_record persists and reloads	value	HOLDS	
+b6	architecture.md:271	flow_anchor gives the space loop water for a settle span after DHW swap	value	HOLDS	
+b6	architecture.md:274	duty_ledger judges a step against the plan	value	HOLDS	
+b6	architecture.md:276	fault alarm latches after 10 minutes	drive	HOLDS	
+b6	architecture.md:276	fault hold: not after 9 min, holds after 11 min	drive	HOLDS	
+b6	architecture.md:277	while the fault holds, a power-switch ON is not written	drive	CONTRADICTS	
+b6	architecture.md:277	while the fault holds, a circulation-pump command is not written	drive	CONTRADICTS	
+b6	architecture.md:278	supply_hold holds min run and pause and persists across restart	value	HOLDS	
+b6	architecture.md:280	frost_hold keeps the switch on for an idle step below threshold or no outdoor reading	value	HOLDS	
+b6	architecture.md:282	duty_switch learner learns per direction and shrunk estimate prices the switch	value	HOLDS	
+b6	architecture.md:287	heat_curve writes MQTT topics and a number entity (offset/persistent)	value	HOLDS	
+b6	architecture.md:289	off_restore registers restorers and restores	value	HOLDS	
+b6	architecture.md:291	circulation writes and restores the circulation pumps	value	HOLDS	
+b6	architecture.md:293	number_restore covers compressor frequency and valve target	value	HOLDS	
+b6	architecture.md:295	early_cutoff switches off on a room event past the threshold	value	HOLDS	
+b6	architecture.md:297	flow_lift reads supply/return against the model curve	value	HOLDS	
+b6	architecture.md:299	high limit is the lower of sensor and option	drive	HOLDS	
+b6	architecture.md:301	flow meter thermal output from flow, supply and return	drive	HOLDS	
+b6	architecture.md:304	heat_energy reads a counter per span and splits heat/DHW from mode dwell	value	HOLDS	
+b6	architecture.md:306	silent mode is a ceiling on power	drive	HOLDS	
+b6	architecture.md:308	plan_breach reads the figure, cause and notice worth	value	HOLDS	
+b6	architecture.md:310	quiet_windows: per-step actions, caps, off mask, save rules	value	HOLDS	
+b6	architecture.md:313	modbus_prefill infers option values from registers, used by config flow	value	HOLDS	
+b6	architecture.md:315	device_prefill resolves entity records by table	value	HOLDS	
+b6	architecture.md:317	name_match is a fallback used by device_prefill, with a disclaimer	value	HOLDS	
+b6	architecture.md:320	prefill_offer qualifies a device by a minimum	drive	HOLDS	
+b6	architecture.md:323	quick_setup maps answers to option keys through presets	value	HOLDS	
+b6	architecture.md:327	away has state, return time and recovery hours	value	HOLDS	
+b6	architecture.md:328	boost overlays for dhw and space are timed	drive	HOLDS	
+b6	architecture.md:329	hybrid_source: availability and freeze facts	value	HOLDS	
+b6	architecture.md:330	manual_plan pins run slots	value	HOLDS	
+b6	architecture.md:331	power_guard projects the metering window	value	HOLDS	
+b6	architecture.md:332	freq_control has observe-first modes with opt-in	value	HOLDS	
+b6	architecture.md:333	battery publishes a virtual battery	value	HOLDS	
+b6	architecture.md:334	narrative groups by reason	drive	HOLDS	
+b6	architecture.md:335	legionella guard exists	value	HOLDS	
+b6	architecture.md:336	legionella notices: off-step, charge limit, unconfirmed	value	HOLDS	
+b6	architecture.md:337	running_cycle tracks peak and verdict	value	HOLDS	
+b6	architecture.md:338	disinfection switch observe first, on/off only on opt-in	value	HOLDS	
+b6	architecture.md:342	every platform entity derives from the entity base	value	HOLDS	
+b6	architecture.md:343	62 sensors	drive	HOLDS	
+b6	architecture.md:344	binary_sensor row names exactly the platform's six	drive	HOLDS	
+b6	architecture.md:347	button platform: run, identify, sweep, reset weight, reset loss, diagnose, finalize	drive	HOLDS	
+b6	architecture.md:350	finalize button unavailable while debug option is off	drive	HOLDS	
+b6	architecture.md:352	climate entity has modes and presets	value	HOLDS	
+b6	architecture.md:353	switch row names every switch on a plain install	drive	HOLDS	
+b6	architecture.md:353	switch row names every switch a hybrid-source install constructs	drive	CONTRADICTS	
+b6	architecture.md:356	one datetime entity, the away return	value	HOLDS	
+b6	architecture.md:357	frontend registers the Lovelace card	value	HOLDS	
+b6	architecture.md:358	18 services with schemas, handlers, registration	drive	HOLDS	
+b6	architecture.md:359	debugger keeps a week of cycle rows and minute trace	value	HOLDS	
+b6	architecture.md:362	issued_forecasts encodes, checks, reads one row per solve	value	HOLDS	
+b6	architecture.md:365	replay_doc allowlist and sanitiser used by debugger/diagnostics	value	HOLDS	
+b6	architecture.md:367	diagnostics is redacted and includes the debug bundle	value	HOLDS	
+b6	architecture.md:368	repairs has async_create_fix_flow	value	HOLDS	
+b6	architecture.md:369	scenario_offer: store, external source filtering, LTS backfill	value	HOLDS	
+b6	architecture.md:370	solve_gate: in-flight guard, trailing, background, run-now	value	HOLDS	
+b6	architecture.md:372	www holds one self-contained card file	value	HOLDS	
+b6	architecture.md:373	brand dir and icon.png exist	value	HOLDS	
+b6	architecture.md:375	services.yaml defines 18 services	value	HOLDS	
+b6	architecture.md:376	strings.json exists	value	HOLDS	
+b6	architecture.md:377	translations are exactly da de en fi nb sv	value	HOLDS	
+b6	architecture.md:384	manifest.json exists	value	HOLDS	
+b6	architecture.md:520	no Python module publishes a 'zones' row attribute	value	HOLDS	
+b6	architecture.md:531	tests/entities.py exists; entity names come from translation keys	value	HOLDS	
+b6	architecture.md:389	the listed set is exactly the module-level homeassistant importers	value	HOLDS	
+b6	architecture.md:394	no module outside the set loads homeassistant on import	drive	CONTRADICTS	
+b6	architecture.md:394	currency names HomeAssistant only under TYPE_CHECKING	value	HOLDS	
+b6	architecture.md:394	inputs takes the caller's clock and falls back to stdlib UTC now	drive	HOLDS	
+b6	architecture.md:397	every other module can be driven with no Home Assistant present	drive	CONTRADICTS	
+b6	architecture.md:398	tests/features.py exists	value	HOLDS	
+b6	architecture.md:405	coordinator imports more package modules than any other module	value	HOLDS	
+b6	architecture.md:406	coordinator reads entities through inputs	value	HOLDS	
+b6	architecture.md:408	Open-Meteo refreshed only when selected	value	HOLDS	
+b6	architecture.md:408	a complete price day is folded once; a partial one is not	drive	HOLDS	
+b6	architecture.md:409	shape runs before the optimization in the cycle	value	HOLDS	
+b6	architecture.md:410	prediction vs realised comparison each interval	value	HOLDS	
+b6	architecture.md:412	published payload composed from per-domain views (8 named)	value	HOLDS	
+b6	architecture.md:415	model has two zones, slab, buffer	value	HOLDS	
+b6	architecture.md:417	model holds DHW tank draws and losses and COP	value	HOLDS	
+b6	architecture.md:421	DhwPlanner built by optimizer per solve	value	HOLDS	
+b6	architecture.md:422	DHW planner uses a linear program	value	HOLDS	
+b6	architecture.md:425	one co-optimization call per descent arm, not a loop	value	HOLDS	
+b6	architecture.md:433	coordinator._forecast_arrays yields ForecastArrays for optimize()	value	HOLDS	
+b6	architecture.md:435	learned price shape fills the tail	value	HOLDS	
+b6	architecture.md:436	PV surplus replaces the import price: a covered draw pays the export price	value	HOLDS	
+b6	architecture.md:437	Open-Meteo overrides irradiance by timestamp	drive	HOLDS	
+b6	architecture.md:443	coordinator._build_data_dict composes the payload	value	HOLDS	
+b6	architecture.md:449	both optimizer paths go through one _framed, which builds the one objective	value	HOLDS	
+b6	architecture.md:469	floor is 2025.6.0 in hacs.json	value	HOLDS	
+b6	architecture.md:470	ten actions are admin-only	drive	HOLDS	
+b6	architecture.md:471	export_tuning_brief and suggest_settings are among them	drive	HOLDS	
+b6	architecture.md:475	nine of the ten declare a response	drive	HOLDS	
+b6	architecture.md:479	tests/entities.py exists and hacs.json floor matches README	value	HOLDS	
+b6	architecture.md:483	config_flow uses section()	value	HOLDS	
+b6	architecture.md:492	tests/entities.py and tests/doc_claims.py and archscore ABOUT exist	value	HOLDS	
+b6	architecture.md:495	switch row names every entity the switch platform can construct	drive	CONTRADICTS	
+b6	architecture.md:502	archscore directory exists	value	HOLDS	
+b6	architecture.md:512	_publish_params builds a new parameter set, rebinds context and model; context frozen	drive	HOLDS	
+b6	architecture.md:513	coordinator deep-copies config, params and state for a solve	value	HOLDS	
+b6	architecture.md:514	normalize_power_kw refuses an unknown unit	drive	HOLDS	
+b6	architecture.md:514	state_power_kw refuses non-finite before and after conversion	drive	HOLDS	
+b6	architecture.md:514	finite_float gives finite float or default	drive	HOLDS	
+b6	architecture.md:514	wall_clock folds 24:00 to 00:00; format_clock keeps 24:00	drive	HOLDS	
+b6	architecture.md:515	entity base has payload_number rule and zone set-point attributes	drive	HOLDS	
+b6	architecture.md:515	sensor mixin reads one payload path	value	HOLDS	
+b6	architecture.md:516	heat_energy imports nothing from Home Assistant	value	HOLDS	
+b6	architecture.md:516	split: observed shares, else the plan's split	drive	HOLDS	
+b6	architecture.md:517	no electric meter first; then no measured heat -> not measurable; then estimated/metered	drive	HOLDS	
+b6	architecture.md:517	electric meter with no measured heat reads not measurable, with a COP sensor too	drive	CONTRADICTS	
+b6	architecture.md:518	no evidence is no grade with one reason code, never zero	drive	HOLDS	
+b6	architecture.md:518	restart advice taken once and handed to scores; house_loss_converged used by both	value	HOLDS	
+b6	architecture.md:519	learner progress gives a row per separately learned zone group	drive	HOLDS	
+b6	architecture.md:520	the card has withZoneGroups joining by id; tests/zone_rows.py and features_surface.py exist	value	HOLDS	
+b6	architecture.md:521	the zone-group editor page, which edits the stored zone list, is built from the field registry	drive	CONTRADICTS	
+b6	architecture.md:526	optimizer module docstring lists cost terms	value	HOLDS	
+b6	architecture.md:530	catalogues under translations/ exist next to strings.json and en.json	value	HOLDS	
+b6	architecture.md:534	tests/README.md exists	value	HOLDS	

@@ -1,0 +1,11 @@
+
+=== doc claims vs code facts (#1413) ===
+s5	translations/fi.json#8c2c8649e2	channel all stops cooling also on a pump with no readable supply switch	drive	CONTRADICTS	
+s5	docs/architecture.md#082a0fbb8e	the core knows nothing about HA: every module outside the module-level importers imports with homeassistant blocked	drive	CONTRADICTS	
+s5	docs/architecture.md#71b38813a2	a missing path and an undeclared diagram node are both reported	drive	ERROR	UnicodeDecodeError('utf-8', b'\x00\x05\x16\x07\x00\x02\x00\x00Mac OS X        \x00\x02\x00\x00\x00\t\x00\x00\x002\x00\x00\x00q\x00\x00\x00\x02\x00\x00\x00\xa3\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x
+RESULT probes_holds=152 facts
+RESULT probes_contradicts=2 facts
+RESULT probes_error=1 facts
+RESULT thread_factor=1.000
+RESULT load1=6.58
+RESULT swapins=0

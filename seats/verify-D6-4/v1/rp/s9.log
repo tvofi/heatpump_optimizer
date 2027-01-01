@@ -1,0 +1,42 @@
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+heatpump_optimizer_r12_d6_dhw_slab_state: stored instant 2026-01-15T12:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T00:00:00+00:00
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+heatpump_optimizer_r12_d6_minimal_slab_state: stored instant 2026-01-16T01:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T22:00:00+00:00
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+heatpump_optimizer_r12_d6_minimal_slab_state: stored instant 2026-01-16T01:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T22:00:00+00:00
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+s9	translations/fi.json#0f5bae794c	the capacity curve learner also trains on an estimated power meter	drive	CONTRADICTS	
+RESULT probes_holds=40 facts
+RESULT probes_contradicts=1 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.018
+RESULT load1=5.87
+RESULT swapins=0

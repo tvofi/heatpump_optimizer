@@ -1,0 +1,7 @@
+s8	translations/fi.json#ecf94a5ecd.1	with no expensive hours (flat prices) the room stays within 0.5 K of the comfort temperatures	drive	CONTRADICTS	
+RESULT probes_holds=45 facts
+RESULT probes_contradicts=1 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.000
+RESULT load1=5.87
+RESULT swapins=0

@@ -1,0 +1,155 @@
+s5	translations/fi.json#b2ad6f892a.5	power: the options page lists a row for every verdict	drive	HOLDS	
+s5	translations/fi.json#b2ad6f892a.5	power: the repair is cleared once the readings fit	drive	HOLDS	
+s5	translations/fi.json#b2ad6f892a.5	power: the repair is cleared once the entry it reads is changed	drive	HOLDS	
+s5	translations/fi.json#b2ad6f892a.6	same_sensor: the options page lists a row for every verdict	drive	HOLDS	
+s5	translations/fi.json#b2ad6f892a.6	same_sensor: the repair is cleared once the readings fit	drive	HOLDS	
+s5	translations/fi.json#b2ad6f892a.6	same_sensor: the repair is cleared once the entry it reads is changed	drive	HOLDS	
+s5	translations/fi.json#404332f15f.6	same_sensor: raising the notice writes nothing to the entry	drive	HOLDS	
+s5	translations/fi.json#b2ad6f892a.7	same_water: the options page lists a row for every verdict	drive	HOLDS	
+s5	translations/fi.json#b2ad6f892a.7	same_water: the repair is cleared once the readings fit	drive	HOLDS	
+s5	translations/fi.json#b2ad6f892a.7	same_water: the repair is cleared once the entry it reads is changed	drive	HOLDS	
+s5	translations/fi.json#404332f15f.7	same_water: raising the notice writes nothing to the entry	drive	HOLDS	
+s5	translations/fi.json#b2ad6f892a.8	tank_level: the options page lists a row for every verdict	drive	HOLDS	
+s5	translations/fi.json#b2ad6f892a.8	tank_level: the repair is cleared once the readings fit	drive	HOLDS	
+s5	translations/fi.json#b2ad6f892a.8	tank_level: the repair is cleared once the entry it reads is changed	drive	HOLDS	
+s5	translations/fi.json#404332f15f.8	tank_level: raising the notice writes nothing to the entry	drive	HOLDS	
+s5	translations/fi.json#292ef45351	value is the median tank-minus-minimum over the asked hours only	drive	HOLDS	
+s5	translations/fi.json#f152b4510d	the loop sensor field can be left empty (cleared)	drive	HOLDS	
+s5	translations/fi.json#acb727c017	an unknown emitter kind is planned as radiators, its size ignored	drive	HOLDS	
+s5	translations/fi.json#cbe4dcff3a	layered: lower part not warmed; not-clearly-different share warms it	drive	HOLDS	
+s5	translations/fi.json#cbe4dcff3a	until answered the store is planned as layered	drive	HOLDS	
+s5	translations/fi.json#241dd7fe94	the selector carries the two labels the help quotes	drive	HOLDS	
+s5	translations/fi.json#86b2435f96	a value outside the three types is refused with this error	drive	HOLDS	
+s5	translations/fi.json#02d8c5fba4	the space-heating plan sensor covers the next 24 h	drive	HOLDS	
+s5	translations/fi.json#f0f9405c44	the action runs the optimization now	drive	HOLDS	
+s5	translations/fi.json#213403af02	at least one of active/return_time required	drive	HOLDS	
+s5	translations/fi.json#213403af02	turning off clears the return time	drive	HOLDS	
+s5	translations/fi.json#213403af02	time set while off is stored without turning away on	drive	HOLDS	
+s5	translations/fi.json#213403af02	active true turns the override on	drive	HOLDS	
+s5	translations/fi.json#b440d318cd	empty clears; omitted keeps	drive	HOLDS	
+s5	translations/fi.json#64eda87307	repeated extensions stop at start + 8 h	drive	HOLDS	
+s5	translations/fi.json#c164dda09e	dhw/space accepted; all needs block true	drive	HOLDS	
+s5	translations/fi.json#030a1b603c	not together with a duration	drive	HOLDS	
+s5	translations/fi.json#8c2c8649e2	single block is 2 h; channel all takes the given duration	drive	HOLDS	
+s5	translations/fi.json#8c2c8649e2	channel all blocks the space and hot-water channels together	drive	HOLDS	
+s5	translations/fi.json#8c2c8649e2	with a supply switch, a full block switches a cooling pump off	drive	HOLDS	
+s5	translations/fi.json#8c2c8649e2	channel all stops cooling also on a pump with no readable supply switch	drive	CONTRADICTS	
+s5	translations/fi.json#8c2c8649e2	duration 15..480 bounds apply	drive	HOLDS	
+s5	translations/fi.json#246bb6690e	set_mode sets the coordinator's mode	drive	HOLDS	
+s5	translations/fi.json#384d1aa291	a 5 kW inflow raises a 10 kWh/°C house by 0.5 °C per hour	drive	HOLDS	
+s5	translations/fi.json#92329b25ec	a larger thermal mass cools more slowly	drive	HOLDS	
+s5	translations/fi.json#a3143a0091	timber preset: 0.02 kWh/°C per m² house mass; heavy floor goes to slab_thermal_mass	drive	HOLDS	
+s5	translations/fi.json#3d282a3c5c	the entered figure is the loss used in kW per °C	drive	HOLDS	
+s5	translations/fi.json#e73bf0c389	a smaller coefficient loses less heat	drive	HOLDS	
+s5	translations/fi.json#a845119312	heat from slab to room is coefficient (kW/°C) times their difference	drive	HOLDS	
+s5	translations/fi.json#064f6cb8a0	volume in litres sets the tank's thermal mass (200 l = 0.23 kWh/°C)	drive	HOLDS	
+s5	translations/fi.json#98b49485b3	the entered value is the tank set-point the model charges to	drive	HOLDS	
+s5	translations/fi.json#40b9337f62	the rate is the °C/h a 45 °C tank loses in 20 °C surroundings	drive	HOLDS	
+s5	translations/fi.json#e2c78de829	the rate is the °C/h lost at 25 °C above ambient	drive	HOLDS	
+s5	translations/fi.json#66994aad0f	schedule binds the windows only when on; off leaves no window restriction	drive	HOLDS	
+s5	translations/fi.json#f69fa4b2cf	comma-separated 24 h frames parse into the availability windows	drive	HOLDS	
+s5	translations/fi.json#eb394ba3c7	0.15 means 15% more loss per m/s	drive	HOLDS	
+s5	translations/fi.json#9daede0948	0.15 means 15% more loss per m/s	drive	HOLDS	
+s5	translations/fi.json#aced2ba9c1	rain multiplies the loss by the factor	drive	HOLDS	
+s5	translations/fi.json#f3fcd2cfc3	lower time constant reacts faster	drive	HOLDS	
+s5	translations/fi.json#37cff62348	a measured silent ceiling replaces the fraction	drive	HOLDS	
+s5	translations/fi.json#37cff62348	raised with a non-switch control, not with a switch or without silent rows	drive	HOLDS	
+s5	translations/fi.json#37cff62348	the pump's night schedule also counts as a control (no notice)	drive	HOLDS	
+s5	translations/fi.json#37cff62348	the plan caps electrical power inside the silent rows	drive	HOLDS	
+s5	translations/fi.json#37cff62348.1	a measured silent ceiling replaces the fraction	drive	HOLDS	
+s5	translations/fi.json#37cff62348.1	raised with a non-switch control, not with a switch or without silent rows	drive	HOLDS	
+s5	translations/fi.json#37cff62348.1	the pump's night schedule also counts as a control (no notice)	drive	HOLDS	
+s5	translations/fi.json#37cff62348.1	the plan caps electrical power inside the silent rows	drive	HOLDS	
+s5	translations/fi.json#37cff62348.2	a measured silent ceiling replaces the fraction	drive	HOLDS	
+s5	translations/fi.json#37cff62348.2	raised with a non-switch control, not with a switch or without silent rows	drive	HOLDS	
+s5	translations/fi.json#37cff62348.2	the pump's night schedule also counts as a control (no notice)	drive	HOLDS	
+s5	translations/fi.json#37cff62348.2	the plan caps electrical power inside the silent rows	drive	HOLDS	
+s5	translations/fi.json#7a78491c66	an empty string stores no silent rows	drive	HOLDS	
+s5	translations/fi.json#7a78491c66.1	an empty string stores no silent rows	drive	HOLDS	
+s5	translations/fi.json#7a78491c66.2	an empty string stores no silent rows	drive	HOLDS	
+s5	translations/fi.json#90a93262cc	no space heating and no hot water planned inside an Off window	drive	HOLDS	
+s5	translations/fi.json#6b9c72a817	the example 'weekend 23:00-07:00' parses as a quiet schedule	drive	HOLDS	
+s5	translations/fi.json#c8d049404f	more space heating is planned before an Off window than without it	drive	HOLDS	
+s5	translations/fi.json#90a93262cc.1	no space heating and no hot water planned inside an Off window	drive	HOLDS	
+s5	translations/fi.json#6b9c72a817.1	the example 'weekend 23:00-07:00' parses as a quiet schedule	drive	HOLDS	
+s5	translations/fi.json#c8d049404f.1	more space heating is planned before an Off window than without it	drive	HOLDS	
+s5	translations/fi.json#90a93262cc.2	no space heating and no hot water planned inside an Off window	drive	HOLDS	
+s5	translations/fi.json#6b9c72a817.2	the example 'weekend 23:00-07:00' parses as a quiet schedule	drive	HOLDS	
+s5	translations/fi.json#c8d049404f.2	more space heating is planned before an Off window than without it	drive	HOLDS	
+s5	translations/fi.json#233077d1fd.2	fraction 1.0 leaves the nameplate power as the cap	drive	HOLDS	
+s5	translations/fi.json#81b78968aa	1.0 caps nothing; leaving the field out prices the stored fraction	drive	HOLDS	
+s5	translations/fi.json#2184bd7cbc	entry_id restricts the change to that pump	drive	HOLDS	
+s5	translations/fi.json#2184bd7cbc.1	entry_id restricts the change to that pump	drive	HOLDS	
+s5	translations/fi.json#2184bd7cbc.2	entry_id restricts the change to that pump	drive	HOLDS	
+s5	translations/fi.json#dbddba2de3.1	omitted entry_id applies to every pump	drive	HOLDS	
+s5	translations/fi.json#dbddba2de3.2	omitted entry_id applies to every pump	drive	HOLDS	
+s5	translations/fi.json#dbddba2de3.3	omitted entry_id applies to every pump	drive	HOLDS	
+s5	translations/fi.json#fa8b6a41cd	a what-if is priced and the live plan and entry stay untouched	drive	HOLDS	
+s5	translations/fi.json#b0c0d8655c	answer carries simulated minus live-plan cost	drive	HOLDS	
+s5	translations/fi.json#e6026d9ae6	target_temp changes what is priced	drive	HOLDS	
+s5	translations/fi.json#67f18d8efa	dhw_setpoint lands on the shadow tank only	drive	HOLDS	
+s5	translations/fi.json#baa82e9772	wood slots are priced and nothing is written to the entry	drive	HOLDS	
+s5	translations/fi.json#28c39caf8c	efficiency in percent changes the what-if wood cost inversely	drive	HOLDS	
+s5	translations/fi.json#8087c4e39d	from day_end_hour the night temperature applies	drive	HOLDS	
+s5	translations/fi.json#8087c4e39d.1	from day_end_hour the night temperature applies	drive	HOLDS	
+s5	translations/fi.json#c8bea0eaf9	writes entry options	drive	HOLDS	
+s5	translations/fi.json#f5b896708a	comfort_temp_day is the target in the day, not at night	drive	HOLDS	
+s5	translations/fi.json#db57a1af74	dhw_min_temperature is the floor the model requires inside windows	drive	HOLDS	
+s5	translations/fi.json#949aae4301	after assign_entity the options listener reloads	drive	HOLDS	
+s5	translations/fi.json#949aae4301.1	after apply_topology the options listener reloads	drive	HOLDS	
+s5	translations/fi.json#949aae4301.2	after apply_schedule the options listener reloads	drive	HOLDS	
+s5	translations/fi.json#ae14d03244	the entered set-point is the valve target with no target sensor	drive	HOLDS	
+s5	translations/fi.json#8ea1ffb536	target 0 means the top of the comfort band	drive	HOLDS	
+s5	translations/fi.json#ed4c492a71	positions stored as [x,y] floats	drive	HOLDS	
+s5	translations/fi.json#ed4c492a71	the chosen layout is stored	drive	HOLDS	
+s5	translations/fi.json#f09b21fc70	dhw true/false is stored and switches the modelled tank	drive	HOLDS	
+s5	translations/fi.json#1c36cf2090.1	true/false written to the wood switch; omit leaves it	drive	HOLDS	
+s5	translations/fi.json#2c254cd2e3	omitted tank_coupling writes nothing	drive	HOLDS	
+s5	translations/fi.json#2c254cd2e3.1	omitted pump_inlet writes nothing	drive	HOLDS	
+s5	translations/fi.json#8043cdbbeb	coil or jacket; only for a separate tank	drive	HOLDS	
+s5	translations/fi.json#c027fcc511	omitted dhw_exchanger writes nothing	drive	HOLDS	
+s5	translations/fi.json#48f6ef66f7	apply_schedule keeps the value; simulate_plan writes nothing	drive	HOLDS	
+s5	translations/fi.json#a2fe995256	the slots are pinned on/off until expiry; no envelope setting is written	drive	HOLDS	
+s5	translations/fi.json#65d806b236	the ISO time ends the override	drive	HOLDS	
+s5	translations/fi.json#4fa8262bad	default expiry is 20 h from each call	drive	HOLDS	
+s5	translations/fi.json#3be25ef3af	the 20 h window is shorter than the 24 h horizon	value	HOLDS	
+s5	translations/fi.json#30aa020f32	newest healthy, in-band weekly snapshot restores every learner	drive	HOLDS	
+s5	translations/fi.json#141ef8f8e7	drift alarm on healthy inputs restores by itself; on unhealthy inputs it does not	drive	HOLDS	
+s5	translations/fi.json#8929db9667	source refit adopts only the heat-loss scale, offered while the alarm is raised	drive	HOLDS	
+s5	translations/fi.json#8929db9667	three settled days of evidence are required	value	HOLDS	
+s5	translations/fi.json#c60954903f	restore after a factory reset returns settings, keeping current entities	drive	HOLDS	
+s5	translations/fi.json#c60954903f	only until the next weekly snapshot	drive	HOLDS	
+s5	translations/fi.json#532f1efd4c	reset takes an undo snapshot first; restore undoes it	drive	HOLDS	
+s5	translations/fi.json#532f1efd4c	only until the next weekly snapshot	drive	HOLDS	
+s5	translations/fi.json#22df9b31b6	the reset unloads and sets the entry up again	drive	HOLDS	
+s5	translations/fi.json#22df9b31b6	setting up requests a plan at once	drive	HOLDS	
+s5	translations/fi.json#3408527ab2.1	scope is settings, learners or both	drive	HOLDS	
+s5	translations/fi.json#b82fe1af9f	resets the house heat loss scale and lower floor ratio only	value	HOLDS	
+s5	translations/fi.json#b82fe1af9f	after the reset the house scale is 1.0; comfort, hot water, COP, defrost stay	drive	HOLDS	
+s5	translations/fi.json#137ad93d19	the reset action requests a new plan	drive	HOLDS	
+s5	translations/fi.json#d680218863	the residual is split by input with a contribution each	drive	HOLDS	
+s5	translations/fi.json#65d20124a2	each rerun swaps exactly one realised input (power, outdoor, solar) into the plan's	drive	HOLDS	
+s5	translations/fi.json#65d20124a2	the service diagnoses the last settled interval record	drive	HOLDS	
+s5	translations/fi.json#3028b4b526	what no swap explains is reported as unexplained	drive	HOLDS	
+s5	translations/fi.json#5daa0170f8	7-day collection, started/read by the action, carried by diagnostics	drive	HOLDS	
+s5	translations/fi.json#8bcdd21706	the status comes back in the service response	drive	HOLDS	
+s5	translations/fi.json#ff4243365d	actions are start, stop, status	drive	HOLDS	
+s5	translations/fi.json#580f9f2767	the named AI Task entity is asked, with no answer given	drive	HOLDS	
+s5	translations/fi.json#8cb411caa9.1	neither and both are refused	drive	HOLDS	
+s5	docs/architecture.md#082a0fbb8e	the core knows nothing about HA: every module outside the module-level importers imports with homeassistant blocked	drive	CONTRADICTS	
+s5	docs/architecture.md#75367d47cf	tibber -> coordinator: coordinator pulls prices	value	HOLDS	
+s5	docs/architecture.md#75367d47cf	weather -> coordinator: coordinator fetches the weather forecast	value	HOLDS	
+s5	docs/architecture.md#75367d47cf	meteo -> coordinator: coordinator owns an OpenMeteoSolar	value	HOLDS	
+s5	docs/architecture.md#75367d47cf	arbiter -> pump: arbiter calls hass services	value	HOLDS	
+s5	docs/architecture.md#75367d47cf	apply_manual_plan, simulate_plan, assign_entity are registered services	drive	HOLDS	
+s5	docs/architecture.md#c8be7092ef	side effects: every service-calling module other than pure injected writers imports HA or receives hass	value	HOLDS	
+s5	docs/architecture.md#4ae126ec94	the coordinator reads the price entity itself	drive	HOLDS	
+s5	docs/architecture.md#4ae126ec94	away.py reads the holiday calendar	drive	HOLDS	
+s5	docs/architecture.md#095bd58b9e	pure-core modules import nothing from homeassistant, transitively	value	HOLDS	
+s5	docs/architecture.md#095bd58b9e	the worker job takes and returns picklable plain data	drive	HOLDS	
+s5	docs/architecture.md#555aefbcce	given a power and a duration the model returns the resulting temperatures	drive	HOLDS	
+s5	docs/architecture.md#239ffb7a94	HeatPumpOptimizer.optimize and DhwPlanner exist	value	HOLDS	
+s5	docs/architecture.md#be971a0258	a house far below the comfort floor still gets a plan	drive	HOLDS	
+s5	docs/architecture.md#d7d189c761	_publish_params builds a new parameter set, rebinds context and model; context frozen	drive	HOLDS	
+s5	docs/architecture.md#6a5297b619	each thermal learner and zone group gets phase, progress, waiting_for	drive	HOLDS	
+s5	docs/architecture.md#71b38813a2	a missing path and an undeclared diagram node are both reported	drive	ERROR	UnicodeDecodeError('utf-8', b'\x00\x05\x16\x07\x00\x02\x00\x00Mac OS X        \x00\x02\x00\x00\x00\t\x00\x00\x002\x00\x00\x00q\x00\x00\x00\x02\x00\x00\x00\xa3\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x

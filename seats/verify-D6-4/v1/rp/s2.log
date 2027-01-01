@@ -1,0 +1,23 @@
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+Pump duty: the pump's mode reads Cooling while asked for heat; leaving it alone
+binary_sensor.f has reported a fault since 2027-01-01T04:40:15.924125+00:00: the optimizer stops actuating the pump until it clears
+The disinfection switch switch.d was switched back off by the device after the optimizer turned it on; the heat pump may only accept it in a hot-water mode
+Unknown DSO catalog product nope; not writing
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (both) applied; restore_learned_snapshot undoes it
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (both) applied; restore_learned_snapshot undoes it
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+s2	translations/fi.json#cfea60edf4	with no mixing valve (the default) the replayed step takes the metered house heat	drive	CONTRADICTS	
+s2	translations/fi.json#88cb3e8807	option off: the learned offset changes nothing the integration writes or prices	drive	CONTRADICTS	
+RESULT probes_holds=137 facts
+RESULT probes_contradicts=2 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.000
+RESULT load1=6.24
+RESULT swapins=0

@@ -1,0 +1,47 @@
+s6	translations/fi.json#94a95e63b0	raw_today and raw_tomorrow are both read as the price series	drive	HOLDS	
+s6	translations/fi.json#6d3a9f503d	the factor multiplies the scenario entity's price into the feed currency; 1.0 leaves it	drive	HOLDS	
+s6	translations/fi.json#0c6a94daa8	0.4 gives the radiator (upper) zone 40 percent of the pump's heat	drive	HOLDS	
+s6	translations/fi.json#10c01695ac	inside the typed times the hot-water floor is raised, outside it is the idle floor	drive	HOLDS	
+s6	translations/fi.json#bb4200ba8f	default idle floor equals the tank's room air, so holding it loses and costs no heat	drive	HOLDS	
+s6	translations/fi.json#3279f9635f	with only the top probe the average is top minus 5 C	drive	HOLDS	
+s6	translations/fi.json#cfa10cee1d	top probe alone gives a remaining-energy state of charge, read 5 C low	drive	HOLDS	
+s6	translations/fi.json#cfa10cee1d	bottom probe alone gives no estimate	drive	HOLDS	
+s6	translations/fi.json#f02e1e9eb5	plan steps are the named length; a shorter frame binds the whole step	drive	HOLDS	
+s6	translations/fi.json#89d8dc8cb0	set_thermal_parameters refuses a minimum above setpoint less the deadband, naming the ceiling	drive	HOLDS	
+s6	translations/fi.json#89d8dc8cb0.1	apply_schedule refuses a minimum above setpoint less the deadband, naming the ceiling	drive	HOLDS	
+s6	translations/fi.json#d95f4eda2a	boost and block lengths outside 15..480 minutes are refused with field and value	drive	HOLDS	
+s6	translations/fi.json#c8b18c0610	a slot starting past the window from now is refused with that reason	drive	HOLDS	
+s6	translations/fi.json#c4feb4e809	three priced steps do not run, four do; the refusal is run_optimization_no_prices	drive	HOLDS	
+s6	translations/fi.json#1f3faf294d	wood slots must be a list of fires with start, later end and litres; else invalid_wood_slots	drive	HOLDS	
+s6	translations/fi.json#60823be17f	missing type, packing or price, or efficiency outside 10..95, is wood_fuel_not_ready	drive	HOLDS	
+s6	translations/fi.json#717efb8eb6	arming is refused while the named option is off and not for that reason when on	drive	HOLDS	
+s6	translations/fi.json#a012ff7a55	a SIGKILLed worker is reported as killed by the system and no solve is run in its place	drive	HOLDS	
+s6	translations/fi.json#a012ff7a55	the dead worker is dropped, so the next cycle starts a new one	drive	HOLDS	
+s6	translations/fi.json#ef21dc1e6e	after consecutive failures the solve is skipped (last plan kept) and the count is named	drive	HOLDS	
+s6	translations/fi.json#1f7e2e761f	an unexpected error is raised as update_failed carrying its text	drive	HOLDS	
+s6	translations/fi.json#fa8ee44800	a raw price failure is raised as tibber_fetch_failed carrying its detail	drive	HOLDS	
+s6	translations/fi.json#991d64f532	stopping with no collection running raises debug_collect_inactive for the entry	drive	HOLDS	
+s6	translations/fi.json#e9ed73ac0e	the surcharge is added after VAT, in the price unit unconverted	drive	HOLDS	
+s6	translations/fi.json#abefea0251	VAT 1.0 leaves the sensor value unchanged	drive	HOLDS	
+s6	translations/fi.json#8d68fc076f	with unit Indoor the planned room temperature is what is written to the set-point	drive	HOLDS	
+s6	translations/fi.json#00e210a960	frost threshold default is 2 C	value	HOLDS	
+s6	translations/fi.json#d102907ea0	default 20 C; a colder set surrounding makes the tank lose more	drive	HOLDS	
+s6	translations/fi.json#9870998484	a newly chosen type fills both numbers; edits under a kept type stand; Custom keeps typed ones	drive	HOLDS	
+s6	translations/fi.json#18f1477f4b	coil 0.85, tank-in-tank 0.95, fresh-water station 0.75	value	HOLDS	
+s6	translations/fi.json#875e1e58af	the fresh-water station preset fills 0 litres	drive	HOLDS	
+s6	translations/fi.json#a5d239a182	the number is (tap-inlet)/(tank-inlet) and the field runs 0.1..1	drive	HOLDS	
+s6	translations/fi.json#7955b6dbae	at 3 L or less the cycle is off by default, above it runs, force turns it on	drive	HOLDS	
+s6	translations/fi.json#470bb2f56e	useful energy is the wood's energy times the percent figure	drive	HOLDS	
+s6	translations/fi.json#1433157348	each counted start books cost/rated starts; cost 0 books no money	drive	HOLDS	
+s6	translations/fi.json#bf4f39999b	with risk weight 0 the guessed prices are used as they are	drive	HOLDS	
+s6	translations/fi.json#e67ab0ac66	the offset written to the entity is clamped to the band either way	drive	HOLDS	
+s6	translations/fi.json#253b2b1984	a daily budget of 0 or 1 sends nothing (2 does send)	drive	HOLDS	
+s6	translations/fi.json#b5cbda49cf	0.1 takes 10 percent off COP at max power relative to min power	drive	HOLDS	
+s6	translations/fi.json#ec0f1a1879	enabled: the monthly fee term charges a peaky plan more than a flat one; off: nothing	drive	HOLDS	
+s6	translations/fi.json#f5a6b55abc	empty months: every month is billed	drive	HOLDS	
+s6	translations/fi.json#4876e85397	empty hours: every hour counts in full even with a low off-peak factor	drive	HOLDS	
+s6	translations/fi.json#12e42766e4	weekdays only: Saturday and Sunday count at the off-peak factor, Friday in full	drive	HOLDS	
+s6	translations/fi.json#09371eb9c1	off-peak factor 1.0 counts every hour and day the same	drive	HOLDS	
+s6	translations/fi.json#5ca020885c	on the learning page only the watchdog and the price estimate default on	drive	HOLDS	
+s6	translations/fi.json#4929419ccb	a warmer override raises and a cooler one lowers the comfort weight	drive	HOLDS	
+s6	translations/fi.json#6b6b2e1e72	outside the typed peak hours a window counts at the off-peak factor	drive	HOLDS	

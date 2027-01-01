@@ -1,0 +1,118 @@
+s0	coordinator.py#563656344f	accepted refit restarts the scale and logs old -> new	drive	HOLDS	
+s0	coordinator.py#563656344f	advertised refit band lies in 7-10 %	value	HOLDS	
+s0	coordinator.py#7bd2ff3407	refit needs an active drift alarm and 3 settled days	drive	HOLDS	
+s0	coordinator.py#7bd2ff3407	with none on offer: warning naming the days, nothing changed	drive	HOLDS	
+s0	coordinator.py#c399bf3d9b	unusable worker: same solve runs in this process (executor thread), cause logged	drive	HOLDS	
+s0	coordinator.py#d4bcd29916	refused token starts Home Assistant reauthentication, once	drive	HOLDS	
+s0	coordinator.py#a5173b7458	unhealthy or out-of-band snapshot does not qualify: False and warning	drive	HOLDS	
+s0	debugger.py#305beb07ab	a trace with no arbiter cells says absent; with them present	drive	HOLDS	
+s0	debugger.py#305beb07ab	no pass record (indoor-unit install or never controlled) gives no arbiter cells	drive	HOLDS	
+s0	disinfection.py#0dbcf4d47f	ON written then read off: warned and the ON memo dropped for retry	drive	HOLDS	
+s0	translations/fi.json#6cde165c5b	reconfigure offers the stored token back unchanged	drive	HOLDS	
+s0	translations/fi.json#ff1082ee2c	the price entity's today and tomorrow series are both read	drive	HOLDS	
+s0	translations/fi.json#bd47d37e44	night floor is min minus offset	drive	HOLDS	
+s0	translations/fi.json#bd47d37e44	zero offset keeps minimum at night	drive	HOLDS	
+s0	translations/fi.json#bd93f01db8	night floor is min minus offset	drive	HOLDS	
+s0	translations/fi.json#bd93f01db8	night target used outside the day window	drive	HOLDS	
+s0	translations/fi.json#ae38e8f672	max temperature is the plan's upper bound day and night	drive	HOLDS	
+s0	translations/fi.json#f68699f1af	1 K over max costs less than 1 K under min, and is finite (a soft bound)	drive	HOLDS	
+s0	translations/fi.json#45179cba26	with zero electric power, sun (and only sun) lifts the room above max	drive	HOLDS	
+s0	translations/fi.json#7531a92321	day target applies inside the waking hours	drive	HOLDS	
+s0	translations/fi.json#187e948fe9	night target used outside the day window	drive	HOLDS	
+s0	translations/fi.json#65edde0710	crawl space adds loss; heated basement adds loss and mass	drive	HOLDS	
+s0	translations/fi.json#59674f3329	one zone: upper emitter has no effect	drive	HOLDS	
+s0	translations/fi.json#59674f3329	one zone: the lower floor answer changes the model	drive	HOLDS	
+s0	translations/fi.json#47cc6a3988	heat = electric power x COP, and COP at normal outdoor is the nominal	drive	HOLDS	
+s0	translations/fi.json#6defa4543c	max power is electrical: 3 kW gives 9 kW heat at COP 3	drive	HOLDS	
+s0	translations/fi.json#116bcde5a4	light store 0.02 kWh/C per m2 timber, >=0.05 masonry	drive	HOLDS	
+s0	translations/fi.json#4c44934c0e	heavy floor is its own store beside the house mass	drive	HOLDS	
+s0	translations/fi.json#78747cc67e	loss is proportional to the indoor-outdoor difference	drive	HOLDS	
+s0	translations/fi.json#a1113f65fe	0.25 kW/C at 20 K is about 5 kW	drive	HOLDS	
+s0	translations/fi.json#5ee9f4c534	radiator 100 m2 near 0.2 kWh/C	drive	HOLDS	
+s0	translations/fi.json#5ee9f4c534	heated slab 100 m2 near 10 kWh/C	drive	HOLDS	
+s0	translations/fi.json#3ab1ce7023	a higher transfer moves store heat to the room faster	drive	HOLDS	
+s0	translations/fi.json#06c4ddad7b.4	the fraction moves nothing on one zone, and does on two	drive	HOLDS	
+s0	translations/fi.json#776fd9633b	0: upper (radiator) floor gets nothing; 1: slab gets nothing	drive	HOLDS	
+s0	translations/fi.json#021ed12da1	on runs two-zone, off one zone despite zone fields	drive	HOLDS	
+s0	translations/fi.json#2ac89d6604	ticking it opens the zone editor after the page	drive	HOLDS	
+s0	translations/fi.json#31a0400ba4	removing all zones returns to the one/two-zone answer	drive	HOLDS	
+s0	translations/fi.json#3404d083f2	a removed zone is absent from the saved zones	drive	HOLDS	
+s0	translations/fi.json#c77866347e	outside the periods the required tank temperature drops	drive	HOLDS	
+s0	translations/fi.json#ebea7cded3	inside a period the required temperature is the set one	drive	HOLDS	
+s0	translations/fi.json#59d62a9bde	outside the periods the floor is this setting	drive	HOLDS	
+s0	translations/fi.json#064a81d633	next disinfection is the set number of days after the last	drive	HOLDS	
+s0	translations/fi.json#002df150fd	1.0 makes rain irrelevant; >1 adds loss	drive	HOLDS	
+s0	translations/fi.json#952c78084f	switch turned off by us is turned on at stop, unload and removal	drive	HOLDS	
+s0	translations/fi.json#60533d86b3	forecast sun follows the source's rows, not the sensor's current reading	drive	HOLDS	
+s0	translations/fi.json#904ac70254	fetches a forecast for the coordinate, no key or account sent	drive	HOLDS	
+s0	translations/fi.json#dd9a7061e6	coordinate used only with Open-Meteo source	drive	HOLDS	
+s0	translations/fi.json#dd9a7061e6	defaults to HA home location	drive	HOLDS	
+s0	translations/fi.json#36bfe7687f	the field is optional on the sensors page	drive	HOLDS	
+s0	translations/fi.json#2900f58c9e	hot water sensor is optional on the sensors page	drive	HOLDS	
+s0	translations/fi.json#75005fdd50	a tank reading at the disinfection temperature resets the timer, whatever heated it	drive	HOLDS	
+s0	translations/fi.json#65d37db53d	with the buffer probe a fire earns credit (no two-tank model, one zone)	drive	HOLDS	
+s0	translations/fi.json#65d37db53d	without it (separate tanks) a fire earns none	drive	HOLDS	
+s0	translations/fi.json#65d37db53d	combi tank with only its hot water probe reading still earns credit	drive	CONTRADICTS	
+s0	translations/fi.json#285b68cfc8	top, pump-side and after-valve sensors give forecast fire heat; any one missing gives none	drive	HOLDS	
+s0	translations/fi.json#54c16d7e2e	cooling / DHW-only cannot heat house; heating-only cannot make hot water	drive	HOLDS	
+s0	translations/fi.json#9882c84d0e	online off alone freezes learning while no other signal objects	drive	HOLDS	
+s0	translations/fi.json#e8ddbcc98d.1	without an indoor reading the model's own planned temperature is used	drive	HOLDS	
+s0	translations/fi.json#9d8bdd825e.1	without a lower thermometer the lower floor takes the main room reading	drive	HOLDS	
+s0	translations/fi.json#43d957b5fd.1	the lower sensor's reading becomes the lower zone temperature	drive	HOLDS	
+s0	translations/fi.json#ea29e6d1d6.1	optional, and inert on one zone	drive	HOLDS	
+s0	translations/fi.json#1ecb0fc0a9	online entity is optional	drive	HOLDS	
+s0	translations/fi.json#066e92f160.1	heavier structure inside the envelope gives more stored mass	drive	HOLDS	
+s0	translations/fi.json#2c7073336f.1	era changes the derived heat loss	drive	HOLDS	
+s0	translations/fi.json#967ca50f79.1	every derived size (mass, loss, transfer) doubles with the area	drive	HOLDS	
+s0	translations/fi.json#019d028251	a fault reading freezes learning	drive	HOLDS	
+s0	translations/fi.json#019d028251	a duty-switch measurement with a fault in it is discarded	drive	HOLDS	
+s0	translations/fi.json#c995942027	an accepted answer creates nothing and the next page holds every suggestible value	drive	HOLDS	
+s0	translations/fi.json#b6388422ed	an accepted answer creates nothing and the next page holds every suggestible value	drive	HOLDS	
+s0	translations/fi.json#c798017959	an empty answer returns to the finish-setup menu	drive	HOLDS	
+s0	translations/fi.json#8ace939746	the example 24-hour list parses	drive	HOLDS	
+s0	translations/fi.json#7b1b5c03ad	a frame under the minimum is refused with that key, one at it is not	drive	HOLDS	
+s0	translations/fi.json#784d516ebe	a frame binds from the quarter hour at or before its start	drive	HOLDS	
+s0	translations/fi.json#7222e27e51	a 10-minute frame between two 15-minute steps binds no step	drive	HOLDS	
+s0	translations/fi.json#2989a10797	lowering the share or clearing the schedule clears the error	drive	HOLDS	
+s0	translations/fi.json#14d6104462	raising the share, lowering the minimum or clearing each clears the error	drive	HOLDS	
+s0	translations/fi.json#1935d96a9c	night above day is refused, equal is not	drive	HOLDS	
+s0	translations/fi.json#00226830ae	refusal fires exactly on the stated condition	drive	HOLDS	
+s0	translations/fi.json#01a0b7cf8f	refusal fires exactly on the stated condition	drive	HOLDS	
+s0	translations/fi.json#01a0b7cf8f	left at the default (indoor) there is no error	drive	HOLDS	
+s0	translations/fi.json#6ae0ba8d03	refusal fires exactly on the stated condition	drive	HOLDS	
+s0	translations/fi.json#2cf31be136	a non-number is refused, a number accepted	drive	HOLDS	
+s0	translations/fi.json#42aa32171e	13 settings are refused as too many, 12 are not	drive	HOLDS	
+s0	translations/fi.json#42aa32171e.1	13 settings are refused as too many, 12 are not	drive	HOLDS	
+s0	translations/fi.json#21ae20864c	an empty name is refused	drive	HOLDS	
+s0	translations/fi.json#5e0f6690d0	a name another zone has is refused	drive	HOLDS	
+s0	translations/fi.json#dea11c5800	40 characters accepted, 41 refused	drive	HOLDS	
+s0	translations/fi.json#62f02abc97	taking an identity another entry holds aborts as already configured	drive	HOLDS	
+s0	translations/fi.json#7f852e35be	the action takes both zone masses on two zones	drive	HOLDS	
+s0	translations/fi.json#7f852e35be	zone heat losses are on the Two-zone model page	drive	HOLDS	
+s0	translations/fi.json#67b1a21e12	the action takes house mass and heat loss on one zone	drive	HOLDS	
+s0	translations/fi.json#67b1a21e12	the Two-zone model page exists and turns zones on	drive	HOLDS	
+s0	translations/fi.json#11a3bd07d7	raised for an entity that does not exist	drive	HOLDS	
+s0	translations/fi.json#7b9306b4e4	raised under the stated condition with its placeholders filled	drive	HOLDS	
+s0	translations/fi.json#34970bfb14	the message's total equals the number of contradictions	drive	HOLDS	
+s0	translations/fi.json#34970bfb14.1	the message's total equals the number of contradictions	drive	HOLDS	
+s0	translations/fi.json#34970bfb14.2	the message's total equals the number of contradictions	drive	HOLDS	
+s0	translations/fi.json#34970bfb14.3	the message's total equals the number of contradictions	drive	HOLDS	
+s0	translations/fi.json#34970bfb14.4	the message's total equals the number of contradictions	drive	HOLDS	
+s0	translations/fi.json#34970bfb14.5	the message's total equals the number of contradictions	drive	HOLDS	
+s0	translations/fi.json#34970bfb14.6	the message's total equals the number of contradictions	drive	HOLDS	
+s0	translations/fi.json#d2c8700755.1	a non-JSON reply is a parse error	drive	HOLDS	
+s0	translations/fi.json#2a65fd80b9.1	no AI Task entity gives the unavailable error	drive	HOLDS	
+s0	translations/fi.json#4648982ac1.1	the overview follows the current configuration	drive	HOLDS	
+s0	translations/fi.json#1863aea0e2.1	an unassigned slot is listed as not configured, an assigned one by entity	drive	HOLDS	
+s0	translations/fi.json#20769a593f	submitting the page with the field cleared drops the entity	drive	HOLDS	
+s0	translations/fi.json#5da403c656	entity price source with no entity is refused	drive	HOLDS	
+s0	translations/fi.json#d57484d7a1	value x VAT + surcharge	drive	HOLDS	
+s0	translations/fi.json#fd8f40bfe4	a water-range entity left undeclared stays an indoor set-point	drive	HOLDS	
+s0	translations/fi.json#fd8f40bfe4	only the heat-pump pre-fill suggests a unit (assistant setup offers none)	drive	HOLDS	
+s0	translations/fi.json#751e28fd69	indoor unit writes the planned room temperature; flow and return the water target	drive	HOLDS	
+s0	translations/fi.json#751e28fd69	arbiter controls only with duty Control and optimizer not off	drive	HOLDS	
+s0	translations/fi.json#471891eb2f	opted out: pump switched off	drive	HOLDS	
+s0	translations/fi.json#3f240623cc	without a mixing valve a quiet interval moves the learned buffer cooling rate	drive	HOLDS	
+s0	translations/fi.json#3f240623cc	with a throttling mixing valve (buffer used as a store) it is learned too	drive	CONTRADICTS	
+s0	translations/fi.json#ee60b9adcf	the fire's heat is counted with no throttling valve configured	drive	HOLDS	
+s0	translations/fi.json#4c99f79b0d	the two wood tank probe pickers follow the question on the page	drive	HOLDS	

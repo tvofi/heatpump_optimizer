@@ -1,0 +1,64 @@
+CELL defaults two_zone=False loss=0.0770 kW/K (0.550 W/m2K at the preset's default 140 m2) room_mass=4.9 slab_mass=15.4 slab_transfer=1.4 kWh/K,kW/K internal_gains=0.3 kW window_area=10.0 m2 shgc=0.7
+CELL era pre_1960 (timber_slab, no basement, 140 m2): loss=0.2170 kW/K = 1.55 W/m2K -> default/preset = 0.35
+CELL era 1960_1980 (timber_slab, no basement, 140 m2): loss=0.1610 kW/K = 1.15 W/m2K -> default/preset = 0.48
+CELL era 1980_2005 (timber_slab, no basement, 140 m2): loss=0.1120 kW/K = 0.80 W/m2K -> default/preset = 0.69
+CELL era post_2005 (timber_slab, no basement, 140 m2): loss=0.0770 kW/K = 0.55 W/m2K -> default/preset = 1.00
+CELL era low_energy (timber_slab, no basement, 140 m2): loss=0.0490 kW/K = 0.35 W/m2K -> default/preset = 1.57
+CELL structure timber_crawlspace (1980_2005, 140 m2): loss=0.112 room_mass=2.8 slab_mass=7.7 slab_transfer=1.4
+CELL structure timber_slab (1980_2005, 140 m2): loss=0.112 room_mass=2.8 slab_mass=14.0 slab_transfer=1.4
+CELL structure concrete_slab (1980_2005, 140 m2): loss=0.112 room_mass=4.9 slab_mass=15.4 slab_transfer=1.4
+CELL structure masonry (1980_2005, 140 m2): loss=0.112 room_mass=7.7 slab_mass=16.1 slab_transfer=1.4
+CELL foundation none (1980_2005): loss=0.112 kW/K
+CELL foundation crawlspace (1980_2005): loss=0.1254 kW/K
+CELL foundation heated_basement (1980_2005): loss=0.1322 kW/K
+CELL nearest era preset post_2005 at 0.0770 kW/K
+RESULT default_heat_loss_w_per_k=77.0 W/K
+RESULT nearest_preset=post_2005 name
+RESULT default_loss_over_post_2005=1.00 ratio
+CELL shower tank 200 L at 45 degC, cold 10: 250.0 L at 38 degC = 31.2 min at the default 8.0 L/min
+RESULT shower_litres_38_inlet10=250.0 litre
+CELL shower tank 200 L at 45 degC, cold 5: 242.4 L at 38 degC = 30.3 min at the default 8.0 L/min
+RESULT shower_litres_38_inlet5=242.4 litre
+CELL zones transfer=0.5 kW/K outdoor 0, no pump: after 6 h upper 17.54 lower 17.92 gap -0.38 (start 3.00)
+CELL zones transfer=0.5 kW/K outdoor 0, no pump: after 6 h upper 17.54 lower 17.92 gap -0.38 (start 3.00)
+RESULT gap_low_K=-0.381 K
+RESULT gap_high_K=-0.381 K
+CELL zones transfer=0.5 kW/K outdoor 20, no pump: after 6 h upper 20.57 lower 19.83 gap 0.73 (start 3.00)
+CELL zones transfer=0.5 kW/K outdoor 20, no pump: after 6 h upper 20.57 lower 19.83 gap 0.73 (start 3.00)
+RESULT gap_low_outdoor20_K=0.735 K
+RESULT gap_high_outdoor20_K=0.735 K
+CELL second source winter_cold/winter_typical cap=None floor=17.0 tmin=17.09 breach=0.000 published=None causes=None pmax=6.00 ua=0.150 optimal
+CELL   +0.000 kW non-pump heat (ua x breach): tmin=17.09 breach=0.000 published=None
+CELL   +0.500 kW non-pump heat (fixed): tmin=17.84 breach=0.000 published=None
+CELL   +1.000 kW non-pump heat (fixed): tmin=18.59 breach=0.000 published=None
+CELL   +2.000 kW non-pump heat (fixed): tmin=20.08 breach=0.000 published=None
+CELL second source winter_cold/winter_typical cap=None floor=17.0 tmin=17.09 breach=0.000 published=None causes=None pmax=6.00 ua=0.150 optimal
+CELL   +0.000 kW non-pump heat (ua x breach): tmin=17.09 breach=0.000 published=None
+CELL   +0.500 kW non-pump heat (fixed): tmin=17.84 breach=0.000 published=None
+CELL   +1.000 kW non-pump heat (fixed): tmin=18.59 breach=0.000 published=None
+CELL   +2.000 kW non-pump heat (fixed): tmin=20.08 breach=0.000 published=None
+CELL second source winter_cold/winter_extreme cap=None floor=17.0 tmin=17.32 breach=0.000 published=None causes=None pmax=6.00 ua=0.150 optimal
+CELL   +0.000 kW non-pump heat (ua x breach): tmin=17.32 breach=0.000 published=None
+CELL   +0.500 kW non-pump heat (fixed): tmin=18.05 breach=0.000 published=None
+CELL   +1.000 kW non-pump heat (fixed): tmin=18.78 breach=0.000 published=None
+CELL   +2.000 kW non-pump heat (fixed): tmin=19.94 breach=0.000 published=None
+CELL second source winter_cold/winter_extreme cap=None floor=17.0 tmin=17.32 breach=0.000 published=None causes=None pmax=6.00 ua=0.150 optimal
+CELL   +0.000 kW non-pump heat (ua x breach): tmin=17.32 breach=0.000 published=None
+CELL   +0.500 kW non-pump heat (fixed): tmin=18.05 breach=0.000 published=None
+CELL   +1.000 kW non-pump heat (fixed): tmin=18.78 breach=0.000 published=None
+CELL   +2.000 kW non-pump heat (fixed): tmin=19.94 breach=0.000 published=None
+RESULT breach_without_K=0.000 K
+RESULT breach_with_K=0.000 K
+RESULT breach_with_1kW_K=0.000 K
+RESULT breach_with_2kW_K=0.000 K
+CELL combi out=-20 cap=12.0 kW hours=24 one_store=True target=60.0 peak dhw=60.00 peak buffer=36.85 room min=16.50 dhw_kwh=17.27 space_kwh=78.74 optimal {'dhw_legionella_due': True, 'dhw_legionella_step_hour': 0.5}
+CELL combi out=+5 cap=12.0 kW hours=24 one_store=True target=60.0 peak dhw=60.00 peak buffer=51.18 room min=19.95 dhw_kwh=7.46 space_kwh=16.55 optimal {'dhw_legionella_due': True, 'dhw_legionella_step_hour': 0.25}
+CELL combi out=-20 cap=12.0 kW hours=48 one_store=True target=60.0 peak dhw=60.00 peak buffer=37.57 room min=16.50 dhw_kwh=30.98 space_kwh=203.31 optimal {'dhw_legionella_due': True, 'dhw_legionella_step_hour': 0.5}
+CELL combi out=+5 cap=12.0 kW hours=48 one_store=True target=60.0 peak dhw=60.00 peak buffer=50.30 room min=19.31 dhw_kwh=13.45 space_kwh=29.78 optimal {'dhw_legionella_due': True, 'dhw_legionella_step_hour': 0.25}
+RESULT tank_peak_cold=60.00 degC
+RESULT tank_peak_mild=60.00 degC
+RESULT legionella_target=60.0 degC
+RESULT thread_factor=1.0 ratio
+RESULT load1=12.85 load
+RESULT swapins=0 count
+rc=0 load=12.85

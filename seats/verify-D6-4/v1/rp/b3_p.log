@@ -1,0 +1,16 @@
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+Not turning on the disinfection switch switch.d: the heat pump's mode makes no hot water
+b3	O/thermal_model/dd/compressor_modulation	Automatic: stored legacy clamp_planned_levels=True with nothing mapped -> modulating	drive	CONTRADICTS	
+RESULT probes_holds=137 facts
+RESULT probes_contradicts=1 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.000
+RESULT load1=5.56
+RESULT swapins=0

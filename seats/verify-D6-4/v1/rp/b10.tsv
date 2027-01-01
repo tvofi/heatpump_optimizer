@@ -1,0 +1,5 @@
+b10	translations/fi.json#6fd6309356.1	min_above_target: the plan is outside the band at some step in both price and weather profiles	drive	HOLDS	
+b10	translations/fi.json#6fd6309356.2	max_below_target: the plan is outside the band at some step in both price and weather profiles	drive	CONTRADICTS	
+b10	translations/fi.json#6fd6309356.3	day_outside_band: the plan is outside the band at some step in both price and weather profiles	drive	CONTRADICTS	
+b10	translations/fi.json#6fd6309356.4	night_outside_band: the plan is outside the band at some step in both price and weather profiles	drive	CONTRADICTS	
+b10	translations/fi.json#42605df26a	weight 20 behaves almost like a thermostat: the plan stays within 1 K of the comfort temperature in a cold spell with extreme prices	drive	ERROR	FileNotFoundError(2, 'No such file or directory')

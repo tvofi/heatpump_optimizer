@@ -1,0 +1,8 @@
+s0	translations/fi.json#65d37db53d	combi tank with only its hot water probe reading still earns credit	drive	CONTRADICTS	
+s0	translations/fi.json#3f240623cc	with a throttling mixing valve (buffer used as a store) it is learned too	drive	CONTRADICTS	
+RESULT probes_holds=116 facts
+RESULT probes_contradicts=2 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.000
+RESULT load1=6.24
+RESULT swapins=0

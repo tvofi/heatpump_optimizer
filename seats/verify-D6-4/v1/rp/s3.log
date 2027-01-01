@@ -1,0 +1,8 @@
+s3	translations/fi.json#ab7c552638	with only single 15-min gaps (hold 20 min) no cycle step is planned	drive	CONTRADICTS	
+s3	translations/fi.json#ab7c552638.1	with only single 15-min gaps (hold 20 min) no cycle step is planned	drive	CONTRADICTS	
+RESULT probes_holds=118 facts
+RESULT probes_contradicts=2 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.003
+RESULT load1=6.38
+RESULT swapins=0

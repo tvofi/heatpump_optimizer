@@ -1,0 +1,7 @@
+b9	comfort_band.py:152	en: the cap, the tap, the asked minimum and the tank needed each fill their own place	drive	HOLDS	
+b9	comfort_band.py:153	sv: the cap, the tap, the asked minimum and the tank needed each fill their own place	drive	HOLDS	
+b9	comfort_band.py:154	nb: the cap, the tap, the asked minimum and the tank needed each fill their own place	drive	HOLDS	
+b9	comfort_band.py:155	da: the cap, the tap, the asked minimum and the tank needed each fill their own place	drive	HOLDS	
+b9	comfort_band.py:156	de: the cap, the tap, the asked minimum and the tank needed each fill their own place	drive	HOLDS	
+b9	comfort_band.py:157	fi: the cap, the tap, the asked minimum and the tank needed each fill their own place	drive	CONTRADICTS	
+b9	translations/fi.json#d6eb6095b8	a combi tank whose hot water probe reads gives a fire its credit	drive	CONTRADICTS	

@@ -1,0 +1,5 @@
+RESULT hydronic-single-buffer black_boxes=0 style_blocks=1
+RESULT hydronic-two-tank black_boxes=0 style_blocks=1
+RESULT hydronic-coil black_boxes=0 style_blocks=1
+RESULT renderer_css_chars=0
+rc=0 load=1.61

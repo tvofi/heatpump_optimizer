@@ -1,0 +1,46 @@
+s8	translations/fi.json#e3a0b68378	winter_typical: lower minimum under the same comfort temperatures costs less	drive	HOLDS	
+s8	translations/fi.json#e3a0b68378	flat: lower minimum under the same comfort temperatures costs less	drive	HOLDS	
+s8	translations/fi.json#dfba1b9d39.1	wider band: house coasts lower through dear hours without buying more in them	drive	HOLDS	
+s8	translations/fi.json#dfba1b9d39.1	wider band raises the saving against a thermostat	drive	HOLDS	
+s8	translations/fi.json#e9ae1942ae	no planned hour holds more than max power; a larger pump buys more in an hour	drive	HOLDS	
+s8	translations/fi.json#9a0ed2fc51	lower slab transfer: run-up energy bought earlier, mean over four price peaks	drive	HOLDS	
+s8	translations/fi.json#9a0ed2fc51	a low-transfer slab gives its heat off more slowly	drive	HOLDS	
+s8	translations/fi.json#9636866fe8.1	with no duty-cycle reading, no step is planned between zero and the minimum	drive	HOLDS	
+s8	translations/fi.json#57f58a4f11	higher price weight buys at a lower mean price	drive	HOLDS	
+s8	translations/fi.json#57f58a4f11	higher price weight lets room temperature swing more	drive	HOLDS	
+s8	translations/fi.json#57f58a4f11	control: on flat prices there is no cheaper hour to move to	drive	HOLDS	
+s8	translations/fi.json#db50f2158f	widening an untouched range lets the plan stray further from target	drive	HOLDS	
+s8	translations/fi.json#42605df26a	weight 5 saves at least as much as 10 and 20	drive	HOLDS	
+s8	translations/fi.json#42605df26a	weight 10 stays closer to target than 5	drive	HOLDS	
+s8	translations/fi.json#585076a5a3	tank stays usable through both hot water periods	drive	HOLDS	
+s8	translations/fi.json#585076a5a3	heat moves into whichever pre-period hours are made cheap	drive	HOLDS	
+s8	translations/fi.json#e3781029ed	idle minimum 20 costs less than 45, summed over five price days	drive	HOLDS	
+s8	translations/fi.json#e6c1ccca89	flat prices: tank is brought only to the needed temperature, within usable..limit	drive	HOLDS	
+s8	translations/fi.json#e6c1ccca89	an extreme price day fills it higher than the need before the period	drive	HOLDS	
+s8	translations/fi.json#1670386dae	a due anti-legionella cycle takes the tank above the limit; without one it does not	drive	HOLDS	
+s8	translations/fi.json#b919d503dc	a well-insulated tank is charged further ahead of the period	drive	HOLDS	
+s8	translations/fi.json#b919d503dc	and more of its heat lands in the cheap third of hours	drive	HOLDS	
+s8	translations/fi.json#7305aa286d	the reading becomes the current state's sun and raises solar gain	drive	HOLDS	
+s8	translations/fi.json#7305aa286d	learning reads it: a sunlit interval is kept out of the heat-loss fit, a dark one is used	drive	HOLDS	
+s8	translations/fi.json#38f423ad63.1	a W/m2 sensor reading is taken as the house's irradiance as is	drive	HOLDS	
+s8	translations/fi.json#5e13ca8ed9.1	the chosen source decides: Open-Meteo is fetched only when selected	drive	HOLDS	
+s8	translations/fi.json#706a0e89e0.1	the loop-return reading moves the loop's stored heat estimate	drive	HOLDS	
+s8	translations/fi.json#d0ae3bc1a6.1	on is read as defrosting, off as not (the frost-melting itself is pump physics)	drive	HOLDS	
+s8	translations/fi.json#67000caba6.1	a defrost interval is not booked as heat the compressor delivered (where the power goes is physics)	drive	HOLDS	
+s8	translations/fi.json#cf79e6ef0c.1	on is read as a fault and freezes learning, off does not	drive	HOLDS	
+s8	translations/fi.json#9b1e5bf536.1	on is read as reachable, off freezes learning	drive	HOLDS	
+s8	translations/fi.json#aa32d8a7e4.2	the sensor's reading is the room temperature the plan starts from	drive	HOLDS	
+s8	translations/fi.json#623b045e36	with duty Control each plan step writes the set-point	drive	HOLDS	
+s8	translations/fi.json#623b045e36	turning the optimizer off writes back the value read before the first write (35)	drive	HOLDS	
+s8	translations/fi.json#43954aa64f	two zones: a cold upper floor changes the plan; one zone does not see it	drive	HOLDS	
+s8	translations/fi.json#43954aa64f	two zones: both floors get their own temperature track	drive	HOLDS	
+s8	translations/fi.json#ecf94a5ecd.1	with no expensive hours (flat prices) the room stays within 0.5 K of the comfort temperatures	drive	CONTRADICTS	
+s8	translations/fi.json#bab4e9845b	hot water only: no space heat, room free-cools under the floor the solve was given	drive	HOLDS	
+s8	translations/fi.json#bab4e9845b	the warning turns on for that shortfall	drive	HOLDS	
+s8	translations/fi.json#5c4c799cdd	a lower fRsi gives a higher (more cautious) mould floor	drive	HOLDS	
+s8	translations/fi.json#5c4c799cdd	default is 0.75 (that it is Swedish building-code guidance is external)	value	HOLDS	
+s8	translations/fi.json#2d04dc4c67	emitter draw is learned with the outlet sensor, not without	drive	HOLDS	
+s8	translations/fi.json#2d04dc4c67	emitters learned weak raise the water temperature the plan holds for the house in the cold	drive	HOLDS	
+s8	translations/fi.json#d29f0ade2a	a detected fire holds back early charging the tank can coast without	drive	HOLDS	
+s8	translations/fi.json#d29f0ade2a	the fire is acted on only with the detection option on	drive	HOLDS	
+s8	translations/fi.json#dc9ad64b31.1	radiators are given a sub-hour response, floor heating hours	drive	HOLDS	

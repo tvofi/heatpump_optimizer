@@ -1,0 +1,132 @@
+s4	translations/fi.json#0f7380e3f9	a fee 100x a plausible one (25 for 0.25 SEK/kWh) raises; the plausible one does not	drive	HOLDS	
+s4	translations/fi.json#146c333078	notice carries the rate, currency and source	drive	HOLDS	
+s4	translations/fi.json#146c333078.1	sign notice carries the rate, currency and source	drive	HOLDS	
+s4	translations/fi.json#42d2c63274	a flagged 25/kWh fee is priced into the plan unchanged	drive	HOLDS	
+s4	translations/fi.json#42d2c63274.1	a flagged negative fee is priced into the plan unchanged	drive	HOLDS	
+s4	translations/fi.json#2583a07cfd	named page holds the fee value and sensor; corrected fee clears on the next audit	drive	HOLDS	
+s4	translations/fi.json#2583a07cfd.1	named page holds the fee value and sensor; corrected sign clears on the next audit	drive	HOLDS	
+s4	translations/fi.json#ec20b0a828	named field on 'Anturit ja entiteetit'; assigning the thermometer clears	drive	HOLDS	
+s4	translations/fi.json#e44e57cbce	a flow temperature (35) typed as target makes the model heat the room past a 21 target	drive	HOLDS	
+s4	translations/fi.json#bbaaff973a	notice raised, target left as entered, nothing written	drive	HOLDS	
+s4	translations/fi.json#5613e70f7b	room temperature or 0 clears; 0 means the comfort band top	drive	HOLDS	
+s4	translations/fi.json#fd16566c65	a contradicting stored band raises the notice	drive	HOLDS	
+s4	translations/fi.json#de720a2b44	stored numbers left as they are	drive	HOLDS	
+s4	translations/fi.json#ff264c6eb7	fields are on the comfort page; corrected values clear on the next audit	drive	HOLDS	
+s4	translations/fi.json#e7e1433d47.1	minimum above target reported with both numbers	drive	HOLDS	
+s4	translations/fi.json#798f90e48c.1	maximum below target reported with both numbers	drive	HOLDS	
+s4	translations/fi.json#809506adc5.1	night above day reported with both numbers	drive	HOLDS	
+s4	translations/fi.json#7868c2df89.1	night below min minus night drop reported with that limit	drive	HOLDS	
+s4	translations/fi.json#7868c2df89.1	that limit is the plan's night floor	drive	HOLDS	
+s4	translations/fi.json#a46084f9e0.1	start >= end reported with both hours	drive	HOLDS	
+s4	translations/fi.json#a46084f9e0.1	with start = end no hour gets the day temperature	drive	HOLDS	
+s4	translations/fi.json#c4bb8fb573.1	day comfort outside the band reported with band	drive	HOLDS	
+s4	translations/fi.json#829b21855b.1	night comfort outside the band reported with band	drive	HOLDS	
+s4	translations/fi.json#34970bfb14.7	count equals the number of findings	drive	HOLDS	
+s4	translations/fi.json#34970bfb14.8	count equals the number of findings	drive	HOLDS	
+s4	translations/fi.json#34970bfb14.9	count equals the number of findings	drive	HOLDS	
+s4	translations/fi.json#34970bfb14.10	count equals the number of findings	drive	HOLDS	
+s4	translations/fi.json#34970bfb14.11	count equals the number of findings	drive	HOLDS	
+s4	translations/fi.json#34970bfb14.12	count equals the number of findings	drive	HOLDS	
+s4	translations/fi.json#34970bfb14.13	count equals the number of findings	drive	HOLDS	
+s4	translations/fi.json#de720a2b44.1	stored numbers left as they are	drive	HOLDS	
+s4	translations/fi.json#de720a2b44.2	stored numbers left as they are	drive	HOLDS	
+s4	translations/fi.json#de720a2b44.3	stored numbers left as they are	drive	HOLDS	
+s4	translations/fi.json#de720a2b44.4	stored numbers left as they are	drive	HOLDS	
+s4	translations/fi.json#de720a2b44.5	stored numbers left as they are	drive	HOLDS	
+s4	translations/fi.json#de720a2b44.6	stored numbers left as they are	drive	HOLDS	
+s4	translations/fi.json#de720a2b44.7	stored numbers left as they are	drive	HOLDS	
+s4	translations/fi.json#708e5083ee	notice only while the set-point is below the target; confirm step shows entity and target	drive	HOLDS	
+s4	translations/fi.json#fd2ca0f44e	entity max under disinfection or minimum temperature raises with both	drive	HOLDS	
+s4	translations/fi.json#1efe86ef11	a write above the entity maximum is sent as the maximum	drive	HOLDS	
+s4	translations/fi.json#704c831455	raising the maximum or lowering the temperature to it clears	drive	HOLDS	
+s4	translations/fi.json#da48dac2b3	missing or unreadable entity raises, naming it	drive	HOLDS	
+s4	translations/fi.json#46d92ed6d0	any readable value, high or low, gets no notice; the unreadable one offers no fix	drive	HOLDS	
+s4	translations/fi.json#0e87a4a3af	emptying the slot clears the notice	drive	HOLDS	
+s4	translations/fi.json#93dca2dfb6	turning Optimizer active off stops the arbiter's control	drive	HOLDS	
+s4	translations/fi.json#93dca2dfb6	ON is held until the minimum pause passes, then written	drive	HOLDS	
+s4	translations/fi.json#93dca2dfb6	within a step waits for the cycle; a plan change from off to on is written by the tick	drive	HOLDS	
+s4	translations/fi.json#88df06fe2d	turning Optimizer active off stops the arbiter's control of the pump	drive	HOLDS	
+s4	translations/fi.json#5a008ee646	raised only when heat is asked while the mode reads cooling	drive	HOLDS	
+s4	translations/fi.json#f46fc5c28c	raised only when heat is asked while the mode reads cooling and hot water	drive	HOLDS	
+s4	translations/fi.json#9bd46ea329	no-cooling-circuit install: heating mode written, notice while it still reads cooling	drive	HOLDS	
+s4	translations/fi.json#9bd46ea329	the pump is not switched while it reads cooling	drive	HOLDS	
+s4	translations/fi.json#71cc0b6bd0	no-cooling-circuit install: heating mode written, notice while it still reads cooling	drive	HOLDS	
+s4	translations/fi.json#71cc0b6bd0	the pump is not switched while it reads cooling	drive	HOLDS	
+s4	translations/fi.json#8d56335e11	raised after the rewrite also fails, naming entity, reading and written value	drive	HOLDS	
+s4	translations/fi.json#ddb7e01692	an older version with no migration loads as nothing (defaults)	drive	HOLDS	
+s4	translations/fi.json#ddb7e01692.1	a newer release's data loads as nothing (defaults)	drive	HOLDS	
+s4	translations/fi.json#870dda8844	newer-version data is refused with the newer notice, naming the store	drive	HOLDS	
+s4	translations/fi.json#2f30c0ce1b	older stored version (update) raises this notice	drive	HOLDS	
+s4	translations/fi.json#2f30c0ce1b	a downgrade handed to the migration hook raises this notice	drive	HOLDS	
+s4	translations/fi.json#2f30c0ce1b.1	installing an older release over newer data raises the newer notice	drive	HOLDS	
+s4	translations/fi.json#2f30c0ce1b.1	installing a newer release that changed the format raises this 'saved by a newer release' notice	drive	CONTRADICTS	
+s4	translations/fi.json#8e2a903701	the failed load is swallowed: caller gets nothing and no exception	drive	HOLDS	
+s4	translations/fi.json#8e2a903701.1	the failed load is swallowed: caller gets nothing and no exception	drive	HOLDS	
+s4	translations/fi.json#e3844ec949	non-switch control and no fitting night schedule raises, naming the slot; a switch does not	drive	HOLDS	
+s4	translations/fi.json#e3844ec949	a two-window spec does not fit the pump's night schedule	drive	HOLDS	
+s4	translations/fi.json#a4e17e7f70	unholdable rows cap nothing (switch: capped)	drive	HOLDS	
+s4	translations/fi.json#a4e17e7f70	no silent command for an unholdable row (switch: commanded)	drive	HOLDS	
+s4	translations/fi.json#29acf20c8c	lowering the minimum to {start}, raising the set-point or cutting hysteresis each clears	drive	HOLDS	
+s4	translations/fi.json#436ba6a308	notice carries the entry name and the worst planned shortfall	drive	HOLDS	
+s4	translations/fi.json#436ba6a308.1	notice carries the entry name and the worst planned shortfall	drive	HOLDS	
+s4	translations/fi.json#436ba6a308.2	notice carries the entry name and the worst planned shortfall	drive	HOLDS	
+s4	translations/fi.json#436ba6a308.3	notice carries the entry name and the worst planned shortfall	drive	HOLDS	
+s4	translations/fi.json#436ba6a308.4	notice carries the entry name and the worst planned shortfall	drive	HOLDS	
+s4	translations/fi.json#79d0479105	two causes or none pick the general text	drive	HOLDS	
+s4	translations/fi.json#cb1a025c56	plan sensor attribute floor_breach_causes lists the limits	drive	HOLDS	
+s4	translations/fi.json#867db809df	notice carries the entry name and the worst planned shortfall	drive	HOLDS	
+s4	translations/fi.json#867db809df.1	notice carries the entry name and the worst planned shortfall	drive	HOLDS	
+s4	translations/fi.json#867db809df.2	notice carries the entry name and the worst planned shortfall	drive	HOLDS	
+s4	translations/fi.json#867db809df.3	notice carries the entry name and the worst planned shortfall	drive	HOLDS	
+s4	translations/fi.json#867db809df.4	notice carries the entry name and the worst planned shortfall	drive	HOLDS	
+s4	translations/fi.json#79d0479105.1	two causes or none pick the general text	drive	HOLDS	
+s4	translations/fi.json#cb1a025c56.1	plan sensor attribute floor_breach_causes lists the limits	drive	HOLDS	
+s4	translations/fi.json#b039f30b5b	clears when the shortfall is gone	drive	HOLDS	
+s4	translations/fi.json#b039f30b5b.6	clears when the shortfall is gone	drive	HOLDS	
+s4	translations/fi.json#b039f30b5b.2	silent-mode notice clears on recovery	drive	HOLDS	
+s4	translations/fi.json#b039f30b5b.8	silent-mode notice clears on recovery	drive	HOLDS	
+s4	translations/fi.json#8d5b4ce08e	a fuse-guard cap left by the house picks this text	drive	HOLDS	
+s4	translations/fi.json#8d5b4ce08e.1	a fuse-guard cap left by the house picks this text	drive	HOLDS	
+s4	translations/fi.json#81f7720bad	main fuse size is an options field	value	HOLDS	
+s4	translations/fi.json#81f7720bad.1	main fuse size is an options field	value	HOLDS	
+s4	translations/fi.json#04a1e7676d	silent cause picks this text; a higher kept power raises the cap	drive	HOLDS	
+s4	translations/fi.json#04a1e7676d.1	silent cause picks this text; a higher kept power raises the cap	drive	HOLDS	
+s4	translations/fi.json#821b606bd3	a learned envelope caps only weather it has samples for; picks this text	drive	HOLDS	
+s4	translations/fi.json#821b606bd3.1	a learned envelope caps only weather it has samples for; picks this text	drive	HOLDS	
+s4	translations/fi.json#9743be10be.1	an Off window picks this text	drive	HOLDS	
+s4	translations/fi.json#ddffbb13ee	a blocked mode picks this text	drive	HOLDS	
+s4	translations/fi.json#ddffbb13ee.1	a blocked mode picks this text	drive	HOLDS	
+s4	translations/fi.json#266edd5e8a	form shows the feed currency; connect enables the sensor; decline closes without enabling	drive	HOLDS	
+s4	translations/fi.json#1ce9fa6d0f	connect enables scenario savings; decline is permanent	drive	HOLDS	
+s4	translations/fi.json#61582c50ab	the field offers only nuclear_whatif sensors	drive	HOLDS	
+s4	translations/fi.json#141f7a797d	a EUR price is multiplied by the factor into SEK	drive	HOLDS	
+s4	translations/fi.json#0000daa8b1	a EUR price is multiplied by the factor into SEK	drive	HOLDS	
+s4	translations/fi.json#920d8ec890	connect without an entity asks for one	drive	HOLDS	
+s4	translations/fi.json#8a2c1c7e78.2	a non-hypothetical sensor is refused	drive	HOLDS	
+s4	translations/fi.json#70097c22e8	currency differs with factor 1.0 is refused; another factor passes	drive	HOLDS	
+s4	translations/fi.json#d47cf4a304	factor accepted from 0.001 to 1000 only	drive	HOLDS	
+s4	translations/fi.json#90527973b4.2	unavailable sensor gives this error	drive	HOLDS	
+s4	translations/fi.json#a0c7ac410a.2	a sensor with a value and series passes where the empty one fails	drive	HOLDS	
+s4	translations/fi.json#1a3202cb8a.2	a sensor without a price series gives this error	drive	HOLDS	
+s4	translations/fi.json#bdf8403a95.2	a sensor with today's prices passes where a series-less one fails	drive	HOLDS	
+s4	translations/fi.json#7dda8da9ae	asked only at the learner's limits, figure shown as a multiple	drive	HOLDS	
+s4	translations/fi.json#7dda8da9ae	judged only while the entered loss is the one the answers give	drive	HOLDS	
+s4	translations/fi.json#7dda8da9ae	the derived heat loss depends on the heated_area_m2 answer	drive	HOLDS	
+s4	translations/fi.json#7dda8da9ae	the derived heat loss depends on the era answer	drive	HOLDS	
+s4	translations/fi.json#7dda8da9ae	the derived heat loss depends on the foundation answer	drive	HOLDS	
+s4	translations/fi.json#7dda8da9ae	the derived heat loss depends on the structure answer	drive	CONTRADICTS	
+s4	translations/fi.json#404332f15f	building question raised; entry and entities untouched	drive	HOLDS	
+s4	translations/fi.json#404332f15f.1	hot-water question raised; entry and entities untouched	drive	HOLDS	
+s4	translations/fi.json#404332f15f.2	loop-level question raised; entry and entities untouched	drive	HOLDS	
+s4	translations/fi.json#404332f15f.3	order question raised; entry and entities untouched	drive	HOLDS	
+s4	translations/fi.json#404332f15f.4	outlet-limit question raised; entry and entities untouched	drive	HOLDS	
+s4	translations/fi.json#404332f15f.5	power question raised; entry and entities untouched	drive	HOLDS	
+s4	translations/fi.json#b2ad6f892a	every verdict has a page row; question cleared on changed entry and on fitting readings	drive	HOLDS	
+s4	translations/fi.json#b2ad6f892a.1	every verdict has a page row; question cleared on changed entry and on fitting readings	drive	HOLDS	
+s4	translations/fi.json#b2ad6f892a.2	every verdict has a page row; question cleared on changed entry and on fitting readings	drive	HOLDS	
+s4	translations/fi.json#b2ad6f892a.3	every verdict has a page row; question cleared on changed entry and on fitting readings	drive	HOLDS	
+s4	translations/fi.json#b2ad6f892a.4	every verdict has a page row; question cleared on changed entry and on fitting readings	drive	HOLDS	
+s4	translations/fi.json#ea66d4e747	names the sensor and the median rise at a hot-water start	drive	HOLDS	
+s4	translations/fi.json#b7b8c01ebb	reports the median loop return minus room, naming sensors	drive	HOLDS	
+s4	translations/fi.json#0c69d035bc	answering that the loop is not floor heating clears the question	drive	HOLDS	
+s4	translations/fi.json#41375ea739	entered outlet limit bounds the planned hot-water charge	drive	HOLDS	

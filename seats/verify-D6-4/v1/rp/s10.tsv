@@ -1,0 +1,38 @@
+s10	translations/fi.json#4946c7bed0.1	with precipitation type on, rain raises the modelled heat loss and pure snow adds none (the wetting itself is physics)	drive	HOLDS	
+s10	translations/fi.json#06c02df514	after a restored snapshot the house-loss learner takes the next interval from the restored value	drive	HOLDS	
+s10	translations/fi.json#23552ee15f	after the restore action the learner keeps learning from the restored point	drive	HOLDS	
+s10	translations/fi.json#b91fcf6007	before the first plan neither the space set-point nor the pump switch is written	drive	HOLDS	
+s10	translations/fi.json#cba95ba453	a changed setting reloads the entry, and a new instance starts with no plan	drive	HOLDS	
+s10	translations/fi.json#8605434b43	a plan is stale after three update intervals (at least 90 min)	drive	HOLDS	
+s10	translations/fi.json#8605434b43	a stale plan restores the switch the optimizer held off; a fresh one does not	drive	HOLDS	
+s10	translations/fi.json#164a6422bb	plans cut at the smallest budget are whole, keep room and hot water as the full plan does, cost within 10 % of full	drive	HOLDS	
+s10	translations/fi.json#4995c89c88.1	after three hours unread the mode no longer suppresses anything	drive	HOLDS	
+s10	translations/fi.json#c4556ad6eb.1	expired capability equals the unconfigured one: everything	drive	HOLDS	
+s10	translations/fi.json#41c08bac4f.1	with the slot cleared the notice condition is gone	drive	HOLDS	
+s10	translations/fi.json#41c08bac4f.1	the notice clears once the entity reports again	drive	HOLDS	
+s10	translations/fi.json#afaf21ecae	separate tank: no cycle due, plans never pass the limit the notice names	drive	HOLDS	
+s10	translations/fi.json#afaf21ecae	combi store: no cycle due, plans never pass the limit the notice names	drive	CONTRADICTS	
+s10	translations/fi.json#21ae1e7e37	cost sensors rebuilt at a reload (and live ones) carry the currency in force	drive	HOLDS	
+s10	translations/fi.json#b31449466e	without a lower sensor the floor return moves the slab estimate and not the lower temperature (the 3-9 K figure is physics)	drive	HOLDS	
+s10	translations/fi.json#d84ffa7ecd	with no lower sensor nothing downstairs corrects the zone; with one it does	drive	HOLDS	
+s10	translations/fi.json#6fd6309356	a target stored above the ceiling: the plan keeps running outside the band at every step	drive	CONTRADICTS	
+s10	translations/fi.json#3515a42317	night comfort above day: the plan runs and stays inside the band	drive	HOLDS	
+s10	translations/fi.json#ca107dcc4c	with hysteresis every charge starts at or below the start temperature, so under the minimum	drive	HOLDS	
+s10	translations/fi.json#aef540a007	a warmer loop-return reading raises the slab estimate the plan starts from	drive	HOLDS	
+s10	translations/fi.json#0ab752e420	auto solves: a cold spell ten hours ahead raises heating before it, at flat prices	drive	HOLDS	
+s10	translations/fi.json#0ab752e420	comfort holds the target whatever the price	drive	HOLDS	
+s10	translations/fi.json#0ab752e420	economy lowers the floor by 1.5 C and never below 15 C	drive	HOLDS	
+s10	translations/fi.json#0ab752e420	boost runs at maximum power	drive	HOLDS	
+s10	translations/fi.json#0ab752e420	off restores what the optimizer held and plans nothing	drive	HOLDS	
+s10	translations/fi.json#fb47017d67	tank under its minimum releases a pinned-off hot-water slot; a warm tank stays off	drive	HOLDS	
+s10	translations/fi.json#fb47017d67	an overdue cycle alone (tank well above minimum) is planned despite the pin	drive	HOLDS	
+s10	translations/fi.json#fb47017d67	a house that would fall under its floor releases pinned-off heating; a warm one stays off	drive	HOLDS	
+s10	translations/fi.json#1245276fd0.1	the chosen AI Task entity receives the exported prompt text (provider retention is external)	drive	HOLDS	
+s10	docs/architecture.md#06611c2a31	chart, setup drawing, process view and Health all show the row names joined onto the layout's groups	drive	HOLDS	
+s10	translations/fi.json#c46306ad15	a slot click and Save calls assign_entity, which stores what the options page stores	drive	HOLDS	
+s10	docs/architecture.md#7be7e2cd4c	CONTRIBUTING.md holds the path table and the review, and outside.py classes paths as it says	value	HOLDS	
+s10	docs/architecture.md#a88c68ad42	the fallback for a Home Assistant without async_register_static_paths still runs	drive	HOLDS	
+s10	docs/architecture.md#734cf87198	the away recovery job and the diagnosis inputs keep the state as it was when taken	drive	HOLDS	
+s10	docs/architecture.md#d5a3541093	a counter closes a span with its kWh and hours, and the dwell gives hours per duty	drive	HOLDS	
+s10	docs/architecture.md#810cea51d7	those four pages render with the field-registry template broken; a stored-field page does not	drive	HOLDS	
+s10	docs/architecture.md#90b3700d21	the required 'gate' context needs arch-score on a PR reaching the integration (live ruleset is the recorded fixture)	value	HOLDS	

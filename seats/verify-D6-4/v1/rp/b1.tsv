@@ -1,0 +1,134 @@
+b1	C/user/D	first page asks price source and weather	drive	HOLDS	
+b1	C/user/D	next page asks token or price sensor	drive	HOLDS	
+b1	C/user/D	optional sensors come after the price page	drive	HOLDS	
+b1	C/user/dd/weather_entity	weather entity is required	drive	HOLDS	
+b1	C/user/dd/weather_entity	default plan horizon is 24 h	value	HOLDS	
+b1	C/user/dd/weather_entity	wind and rain are read from the forecast row	drive	HOLDS	
+b1	C/price_tibber/dd/tibber_token	quarter-hour query asks QUARTER_HOURLY	value	HOLDS	
+b1	C/price_tibber/dd/tibber_token	falls back to hourly query when quarter query fails	drive	HOLDS	
+b1	C/price_tibber/dd/price_entity	stored other-source value is shown on reconfigure	drive	HOLDS	
+b1	C/price_tibber/dd/price_entity	left alone it is kept	drive	HOLDS	
+b1	C/price_tibber/dd/price_entity	cleared it is removed	drive	HOLDS	
+b1	C/price_sensor/dd/tibber_token	stored other-source value is shown on reconfigure	drive	HOLDS	
+b1	C/price_sensor/dd/tibber_token	left alone it is kept	drive	HOLDS	
+b1	C/price_sensor/dd/tibber_token	cleared it is removed	drive	HOLDS	
+b1	C/price_tibber/dd/price_entity	price entity unread under Tibber	drive	HOLDS	
+b1	C/quick_setup/dd/buffer_tank	yes records 500 l, default is 35 l	value	HOLDS	
+b1	C/quick_setup/dd/buffer_tank	derive writes 500 on yes	drive	HOLDS	
+b1	C/quick_setup/dd/buffer_tank	without a throttling valve the layout has no valve to plan a store through	drive	HOLDS	
+b1	C/quick_setup/dd/two_zone	on gives two-zone, off one	drive	HOLDS	
+b1	C/quick_setup/dd/wood_buffer_tank	two-tank model with top sensor, valve and two zones	drive	HOLDS	
+b1	C/quick_setup/dd/wood_buffer_tank	not without the top sensor	drive	HOLDS	
+b1	C/quick_setup/dd/wood_buffer_tank	not without a throttling valve	drive	HOLDS	
+b1	C/quick_setup/dd/wood_buffer_tank	not with one zone	drive	HOLDS	
+b1	C/quick_setup/dd/wood_buffer_tank	not when a single-tank layout is chosen	drive	HOLDS	
+b1	C/quick_setup/dd/wood_furnace	on records the furnace	drive	HOLDS	
+b1	C/scenario_savings/dd/scenario_flat_price	flat template price is the stored constant	drive	HOLDS	
+b1	C/scenario_savings/dd/scenario_offset	offset added after scaling	drive	HOLDS	
+b1	C/scenario_savings/dd/scenario_scale	scale multiplies spot	drive	HOLDS	
+b1	C/scenario_savings/dd/scenario_template	templates build distinct counterfactual prices	drive	HOLDS	
+b1	C/temperature/dd/comfort_temp_night	night target used outside the day window	drive	HOLDS	
+b1	C/temperature/dd/day_end_hour	night value from the end hour	drive	HOLDS	
+b1	C/temperature/dd/day_start_hour	day value from the start hour	drive	HOLDS	
+b1	C/temperature/dd/max_temperature	plan aims at comfort, not at max	drive	HOLDS	
+b1	C/temperature/dd/min_temperature	night limit is 0.5 K lower by default	drive	HOLDS	
+b1	C/temperature/dd/min_temperature	economy lowers 1.5 K	drive	HOLDS	
+b1	C/temperature/dd/min_temperature	open window lowers 1 K	value	HOLDS	
+b1	C/temperature/dd/min_temperature	window relax only when enabled and detected	drive	HOLDS	
+b1	C/temperature/dd/min_temperature	widening never takes the floor below 15	drive	HOLDS	
+b1	C/temperature/dd/night_min_offset	night floor is min minus offset	drive	HOLDS	
+b1	C/temperature/dd/night_min_offset	zero offset keeps minimum at night	drive	HOLDS	
+b1	C/thermal/dd/slab_heat_transfer	radiator circuit 100 m2 about 0.2, floor about 1	drive	HOLDS	
+b1	C/thermal/dd/slab_thermal_mass	radiator 100 m2 near 0.2 kWh/C	drive	HOLDS	
+b1	C/thermal/dd/slab_thermal_mass	heated slab 100 m2 near 10 kWh/C	drive	HOLDS	
+b1	C/building_describe/dd/upper_floor_emitter	two-zone: upper emitter changes upper heat store and delivery	drive	HOLDS	
+b1	C/building_describe/dd/upper_floor_emitter	one zone: upper emitter has no effect	drive	HOLDS	
+b1	C/device_prefill/dd/heat_pump_max_power	capacity divided by nominal COP in force	drive	HOLDS	
+b1	C/device_prefill/dd/heat_pump_fault_entity	suggested only while the slot is empty	drive	HOLDS	
+b1	C/device_prefill/dd/heat_pump_fault_entity	Tuya fault role maps to this slot	value	HOLDS	
+b1	C/device_prefill/dd/heat_pump_fault_entity	Fault hold default on	value	HOLDS	
+b1	C/device_prefill/dd/heat_pump_fault_entity	suspends after 10 min on, not before	drive	HOLDS	
+b1	C/user_sensors/dd/heat_pump_fault_entity	Fault hold default on	value	HOLDS	
+b1	C/user_sensors/dd/heat_pump_fault_entity	suspends after 10 min on, not before	drive	HOLDS	
+b1	C/user_sensors/dd/heat_pump_fault_entity	numeric fault reading is coded in hex	drive	HOLDS	
+b1	C/dhw/dd/dhw_cooling_rate	reference 45 C tank in 20 C room	value	HOLDS	
+b1	C/dhw/dd/dhw_cooling_rate	changing the setting restarts learning	drive	HOLDS	
+b1	C/dhw/dd/dhw_schedule_enabled	schedule on plans only the entered windows	drive	HOLDS	
+b1	C/dhw/D	schedule on plans only the entered windows	drive	HOLDS	
+b1	C/dhw/dd/dhw_schedule_enabled	schedule off keeps hot all day	drive	HOLDS	
+b1	C/dhw/dd/dhw_windows	plain windows apply every day	drive	HOLDS	
+b1	C/dhw/dd/dhw_windows	weekdays/weekend selector	drive	HOLDS	
+b1	C/dhw/dd/dhw_windows	specific day selectors	drive	HOLDS	
+b1	C/dhw/dd/dhw_setpoint	disinfection temperature may exceed the limit	drive	HOLDS	
+b1	C/dhw/dd/dhw_setpoint	combi: limit gives way where the tap minimum needs a hotter tank	drive	HOLDS	
+b1	C/dhw/dd/dhw_setpoint	no credit: minimum must stay under the limit (pair refused)	drive	HOLDS	
+b1	C/user_sensors/dd/heat_pump_switch_entity	switch restored on at HA stop	drive	HOLDS	
+b1	C/user_sensors/dd/heat_pump_switch_entity	restore turns the switch on	drive	HOLDS	
+b1	C/user_sensors/dd/heat_pump_mode_entity	cooling / DHW-only cannot heat house; heating-only cannot make hot water	drive	HOLDS	
+b1	C/user_sensors/dd/heat_pump_mode_entity	no reading assumes full capability	drive	HOLDS	
+b1	C/user_sensors/dd/heat_pump_mode_entity	No cooling circuit defaults off (no write)	value	HOLDS	
+b1	C/user_sensors/dd/solar_location	defaults to HA home location	drive	HOLDS	
+b1	C/user_sensors/dd/solar_location	coordinate used only with Open-Meteo source	drive	HOLDS	
+b1	C/user_sensors/dd/floor_return_temp_entity	floor loop ignores readings more than 12 K above room	drive	HOLDS	
+b1	C/user_sensors/dd/floor_return_temp_entity	radiator loop has no limit	drive	HOLDS	
+b1	C/user_sensors/dd/floor_return_temp_entity	two-zone radiators on both floors keeps the limit	drive	HOLDS	
+b1	C/weather_sensitivity/dd/rain_heat_loss_multiplier	1.0 makes rain irrelevant; >1 adds loss	drive	HOLDS	
+b1	C/zone_group/dd/zone_day_c	empty follows the house	drive	HOLDS	
+b1	C/zone_group/dd/zone_day_c	no emitter needs a day target	drive	HOLDS	
+b1	C/zone_group/dd/zone_night_c	empty keeps day target round the clock	drive	HOLDS	
+b1	C/zone_group/dd/zone_rooms	a thermometer only in one zone	drive	HOLDS	
+b1	C/zones/dd/two_zone	on runs two-zone, off one zone despite zone fields	drive	HOLDS	
+b1	C/zone_groups/D	stored zones override the one/two-zone choice	drive	HOLDS	
+b1	C/assistant_setup/D	setup suggestions exclude temperatures	drive	HOLDS	
+b1	C/assistant_setup_ai_task/D	setup suggestions exclude temperatures	drive	HOLDS	
+b1	C/assistant_setup/D	reply proposing a comfort temperature is not accepted	drive	HOLDS	
+b1	C/assistant_setup_ai_task/D	reply proposing a comfort temperature is not accepted	drive	HOLDS	
+b1	C/assistant_setup_ai_task/D	shown text is sent to the chosen AI Task entity	drive	HOLDS	
+b1	config/error/comfort_outside_band	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/day_window_empty	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/max_below_target	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/min_above_target	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/night_below_limit	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/min_power_above_max	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/flow_target_needs_two_zone	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/heat_curve_entity_in_use	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/invalid_dhw_windows	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/price_entity_required	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/tibber_token_required	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/scenario_entity_required	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/scenario_currency_mismatch	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/silent_mode_fraction_uncapped	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/silent_mode_under_floor	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/silent_mode_window_too_short	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/stored_value_out_of_range	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/zone_night_above_day	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/zone_night_needs_day	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/zone_no_emitter	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	config/error/zone_target_needed	refusal fires exactly on the stated condition	drive	HOLDS	
+b1	exceptions/comfort_band_day_outside_band/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/comfort_band_day_window_empty/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/comfort_band_max_below_target/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/comfort_band_min_above_target/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/comfort_band_night_above_day/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/comfort_band_night_below_limit/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/comfort_band_night_outside_band/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/apply_topology_exchanger_tank/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/assign_entity_duplicate/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/assign_entity_shared/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/block_length_needs_all/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/boost_all_needs_block/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/factory_reset_not_applied/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/factory_reset_not_applied/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/manual_plan_no_hot_water/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/set_thermal_params_no_hot_water/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/set_thermal_params_house_field_two_zone/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/set_thermal_params_zone_field_one_zone/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/windows_empty_range/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/windows_invalid_hour/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/windows_invalid_minute/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/windows_invalid_range/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/windows_invalid_time/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/windows_selector_without_range/message	raised under the stated condition with its placeholders filled	drive	HOLDS	
+b1	exceptions/windows_invalid_hour/message	24:00 itself is accepted	drive	HOLDS	
+b1	C/dhw/dd/dhw_legionella_interval_days	disinfection takes the cheapest step before the deadline	drive	HOLDS	
+b1	C/user_sensors/dd/dhw_temp_entity	a tank reading at the disinfection temperature resets the timer, whatever heated it	drive	HOLDS	

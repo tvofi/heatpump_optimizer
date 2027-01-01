@@ -1,0 +1,8 @@
+binary_sensor.f has reported a fault since 2027-01-01T04:40:00.988586+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.f has reported a fault since 2027-01-01T04:40:00.989251+00:00: the optimizer stops actuating the pump until it clears
+RESULT probes_holds=134 facts
+RESULT probes_contradicts=0 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.000
+RESULT load1=5.65
+RESULT swapins=0

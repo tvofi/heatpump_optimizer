@@ -1,0 +1,16 @@
+HOLDS da coordinator:_async_rewrite_entry refusal_is_of_removal 60b899acbe,72d199ed9a
+HOLDS da off_restore:async_rebaseline off_writes_the_first_reading 111ed0c713
+HOLDS da room_source:_integrate_flag_stored all_fired_energy_becomes_heat fb9af3671a
+HOLDS da services:handle_suggest_settings sends_the_field_text 375e16c471.1
+HOLDS curve off_restore:async_restore restore_write_ignores_the_dwell ac95fe41b9
+HOLDS index tests/doc_claims.py:site_findings false_page_copy_is_not_refused f324b2e0e0
+HOLDS index ledger:MonthlyLedger.observe_spot_and_settle_savings savings_follow_the_published_price 0e3cd01030
+RESULT da_contradicted=0 count
+RESULT curve_contradicted=0 count
+RESULT index_contradicted=0 count
+RESULT probes=7 count
+RESULT errors=0 count
+RESULT thread_factor=1.00 ratio
+RESULT load1=3.95 load
+RESULT swapins=0 count
+rc=0 load=3.95

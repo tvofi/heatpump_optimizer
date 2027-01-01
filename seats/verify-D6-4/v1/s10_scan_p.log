@@ -1,0 +1,9 @@
+
+=== doc claims vs code facts (#1413) ===
+missed  The integration has 99 sensors.
+missed  The integration has 99 switches.
+refused The integration has 99 actions.
+missed  The integration has ninety-nine services.
+RESULT stale_counts_missed=3 counts
+RESULT null_99_services_refused=1 bool
+rc=0

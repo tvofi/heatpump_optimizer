@@ -1,0 +1,8 @@
+b5	entity/sensor/hybrid_source/state_attributes/freeze_reason/state/refused_unmodelled	refused_unmodelled only while the source is available (stale reading: not)	drive	CONTRADICTS	
+b5	entity/sensor/hybrid_source/state_attributes/freeze_reason/state/refused_unmodelled	refused_unmodelled only while switch on (manual on: not)	drive	CONTRADICTS	
+RESULT probes_holds=181 facts
+RESULT probes_contradicts=2 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.000
+RESULT load1=5.91
+RESULT swapins=0

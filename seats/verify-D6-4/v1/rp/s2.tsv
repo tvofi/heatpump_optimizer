@@ -1,0 +1,139 @@
+s2	translations/fi.json#1370a8c201	the power-source answer offers a real meter and an estimate	drive	HOLDS	
+s2	translations/fi.json#8abdd72740	an estimated heat reading trains the COP scale but is never a measured COP	drive	HOLDS	
+s2	translations/fi.json#70fe2b8065	the heat reading in force: energy counter, else thermal power, else flow sensor	drive	HOLDS	
+s2	translations/fi.json#70fe2b8065	off: hot-water runs record no measured COP, on: they do	drive	HOLDS	
+s2	translations/fi.json#687371db75	the COP-source answer offers computed-from-meters and the pump's estimate	drive	HOLDS	
+s2	translations/fi.json#0917516791	an estimated COP sensor is folded but not graded as measured	drive	HOLDS	
+s2	translations/fi.json#0b223b9272	COP sensor covering hot water: hot-water runs measured only when on	drive	HOLDS	
+s2	translations/fi.json#c11e84ef9b	off: hot-water runs record no measured COP	drive	HOLDS	
+s2	translations/fi.json#92e716cf0c	the frequency entity slot takes number entities	value	HOLDS	
+s2	translations/fi.json#eefa995b88	the actual-frequency slot takes sensors	value	HOLDS	
+s2	translations/fi.json#eefa995b88	sensor reading beats the number's echo	drive	HOLDS	
+s2	translations/fi.json#39f753ecdb	an echoed set-point never trips the watchdog and the map files samples under the set-point	drive	HOLDS	
+s2	translations/fi.json#52ade24568	with no actual-frequency sensor the number's state is taken as the real frequency	drive	HOLDS	
+s2	translations/fi.json#77aee8b5d1	the learned map splits min..max into equal deciles	drive	HOLDS	
+s2	translations/fi.json#46a5e4c252	the maximum is the top of the map's range	drive	HOLDS	
+s2	translations/fi.json#d9865f1442	a flow-sensor heat reading counts hot-water runs only with covers-hot-water on	drive	HOLDS	
+s2	translations/fi.json#cfea60edf4	house heat needs all of flow and both temps	drive	HOLDS	
+s2	translations/fi.json#cfea60edf4	behind a mixing valve the replayed step takes the metered house heat	drive	HOLDS	
+s2	translations/fi.json#cfea60edf4	with no mixing valve (the default) the replayed step takes the metered house heat	drive	CONTRADICTS	
+s2	translations/fi.json#e8429f9b69	room list takes thermostats and temperature sensors, several	value	HOLDS	
+s2	translations/fi.json#e596efc98a	with no rooms listed nothing is read and no lift applies	drive	HOLDS	
+s2	translations/fi.json#0fa7e7bd21	the Room Temperature Spread sensor shows the size and which room	drive	HOLDS	
+s2	translations/fi.json#d57989657b	on: Cooling -> Heating, Cooling + DHW -> Heating + DHW	drive	HOLDS	
+s2	translations/fi.json#a4fb9f58f7	option off: a cooling mode raises a repair and is not rewritten	drive	HOLDS	
+s2	translations/fi.json#a6ffcdc1a3	under Off, Observe and Control the on/off switch follows the plan	drive	HOLDS	
+s2	translations/fi.json#1b451fa0d9	switch-type capacity-limited entity with silent windows: on inside, off outside; a sensor is not ours	drive	HOLDS	
+s2	translations/fi.json#469f1b201e	a change seen after the 20 s grace is queued for rewrite; within it not	drive	HOLDS	
+s2	translations/fi.json#469f1b201e	the rewrite is at once: grace is seconds, not the 5 minute retry	value	HOLDS	
+s2	translations/fi.json#020e798e74	a pump-started hot-water charge is kept until the shortest leg has passed, then the heating write goes	drive	HOLDS	
+s2	translations/fi.json#020e798e74	the kept charge ends as soon as the sensor leaves hot water	drive	HOLDS	
+s2	translations/fi.json#02432c40ff	empty/unreadable hysteresis leaves the configured lift	drive	HOLDS	
+s2	translations/fi.json#0c4f2c1ed3	no start on a warm tank; running charge kept; disinfection judged against its temperature	drive	HOLDS	
+s2	translations/fi.json#0c4f2c1ed3	an idle hot-water step on such a tank is booked not-startable, else idle-instead	drive	HOLDS	
+s2	translations/fi.json#db711193b7	empty/unreadable/0 hysteresis: every planned charge is startable	drive	HOLDS	
+s2	translations/fi.json#e760e22bdf	suspends after 10 min on, not before	drive	HOLDS	
+s2	translations/fi.json#4445441722	backup heater on: no learner freeze (house learners keep running)	drive	HOLDS	
+s2	translations/fi.json#79d2721182	the duty sensor is optional: unmapped reads no duty	drive	HOLDS	
+s2	translations/fi.json#b6eb7637be	a capped compressor's metered power is not carved out of cost/heat accounting	drive	HOLDS	
+s2	translations/fi.json#68d16fdd70	supply readings above the curve learn a positive offset	drive	HOLDS	
+s2	translations/fi.json#3f64bcff59	assigning the supply sensor lowers the planned hot-water COP	drive	HOLDS	
+s2	translations/fi.json#88cb3e8807	option off: the learned offset changes nothing the integration writes or prices	drive	CONTRADICTS	
+s2	translations/fi.json#aaa739a9a0.1	more daily litres means more energy drawn, which the plan must store for	drive	HOLDS	
+s2	translations/fi.json#88288a2394	coldest around day 60, warmest about half a year later, swinging by the amplitude	drive	HOLDS	
+s2	translations/fi.json#ca1b8dfb81	the configured inlet temperature is the yearly mean	drive	HOLDS	
+s2	translations/fi.json#99101f0d68	drain recovery scales the heat drawn by the fraction returned	drive	HOLDS	
+s2	translations/fi.json#997ea1763d	a switch turned on by hand during the optimizer's cycle is turned off when it ends	drive	HOLDS	
+s2	translations/fi.json#832a1aab17	the slot takes switches and helper toggles	value	HOLDS	
+s2	translations/fi.json#88cb6d1093	14d interval, 5d gap: early on cheap price from day 5 (9 days early)	drive	HOLDS	
+s2	translations/fi.json#88cb6d1093	deadline honoured regardless of price	drive	HOLDS	
+s2	translations/fi.json#15f9245f24	any heat getting the tank hot is credited: at once with the option off, after 20 min with it on	drive	HOLDS	
+s2	translations/fi.json#fa26b60334	the window target is the learned 90th-percentile (heavy day) energy, not the average	drive	HOLDS	
+s2	translations/fi.json#c49dd76530	the VVC slot takes a switch	value	HOLDS	
+s2	translations/fi.json#12f2e7096a	a fuse cap under which the floor is missed publishes the shortfall and its cause	drive	HOLDS	
+s2	translations/fi.json#b57a010901	offered with hot water or a heat-curve output only	drive	HOLDS	
+s2	translations/fi.json#3e4eceecb3	silent-mode windows use the hot water time-frame format	drive	HOLDS	
+s2	translations/fi.json#d08c40fed6	cap only inside the window; empty plans without	drive	HOLDS	
+s2	translations/fi.json#b7538b2e01	inside the window the cap is the share times maximum electrical power	drive	HOLDS	
+s2	translations/fi.json#3050ebfb68	every catalog product is Swedish and dated	value	HOLDS	
+s2	translations/fi.json#2fd745c9f1	an unchanged product rewrites nothing; unknown writes nothing	drive	HOLDS	
+s2	translations/fi.json#12d21d6e36	rules mode follows the schedule; entity mode follows the reading	drive	HOLDS	
+s2	translations/fi.json#8781aff043	one rule per line; the example parses and applies in its season and hours	drive	HOLDS	
+s2	translations/fi.json#f109180f70	the sensor value is added to every planned hour	drive	HOLDS	
+s2	translations/fi.json#7969d80e03	the month's kWh is priced at the fixed price	drive	HOLDS	
+s2	translations/fi.json#7969d80e03	the Contract Comparison sensor carries the comparison block as attributes	drive	HOLDS	
+s2	translations/fi.json#154bc9fda1.1	comparison is off by default and books nothing until enabled	drive	HOLDS	
+s2	translations/fi.json#a02b81a5b6.1	a settled interval books a counterfactual price beside the realized one only when enabled	drive	HOLDS	
+s2	translations/fi.json#6961d0255e.1	source offers built-in template and external integration	value	HOLDS	
+s2	translations/fi.json#5ea18da665.1	the price sensor is read for the sensor template and external integration, not for the flat one	drive	HOLDS	
+s2	translations/fi.json#5c7dfac20d	off: snowy forecast enters as rain; on: it does not	drive	HOLDS	
+s2	translations/fi.json#5c7dfac20d	rain raises modelled heat loss, so the plan heats for it	drive	HOLDS	
+s2	translations/fi.json#88b420ee48	snowfall comes only from the Open-Meteo client: none without its data	drive	HOLDS	
+s2	translations/fi.json#d1887c22d6	a learned envelope caps the plan at the delivered heat in that temperature bucket	drive	HOLDS	
+s2	translations/fi.json#d1887c22d6	the envelope learns the heat delivered, per outdoor-temperature bucket	drive	HOLDS	
+s2	translations/fi.json#610661d0ce	automatic: any saved zone value turns two-zone on, and no value turns it off	drive	HOLDS	
+s2	translations/fi.json#b76b9aac7a.1	the setting sets how much heat moves between the floors	drive	HOLDS	
+s2	translations/fi.json#f13ce42165.1	a higher value: a warm floor warms the other more	drive	HOLDS	
+s2	translations/fi.json#06c4ddad7b.5	changes a two-zone simulation and not a single-zone one	drive	HOLDS	
+s2	translations/fi.json#06c4ddad7b.6	changes a two-zone simulation and not a single-zone one	drive	HOLDS	
+s2	translations/fi.json#06c4ddad7b.7	changes a two-zone simulation and not a single-zone one	drive	HOLDS	
+s2	translations/fi.json#06c4ddad7b.8	changes a two-zone simulation and not a single-zone one	drive	HOLDS	
+s2	translations/fi.json#9a15eb4148.1	lower-floor loss coefficient: larger loses heat faster	drive	HOLDS	
+s2	translations/fi.json#68bbb8746a.1	upper-floor loss coefficient: larger loses heat faster	drive	HOLDS	
+s2	translations/fi.json#7eb641bbe2.1	lower floor: more mass per degree cools slower, and heat reaches it through a slab	drive	HOLDS	
+s2	translations/fi.json#331f6fa977.1	upper floor: more mass per degree cools slower, and heat reaches it directly	drive	HOLDS	
+s2	translations/fi.json#d6649d6d35.1	default upper mass is below the slab's and the upper zone responds faster to heat	drive	HOLDS	
+s2	translations/fi.json#133dc6d6a5.1	the orientation factor scales the solar gain of the windows	drive	HOLDS	
+s2	translations/fi.json#ecf6e0a120.1	1.0 is the full gain and lowering it lowers the gain	drive	HOLDS	
+s2	translations/fi.json#12499569b3.1	the ratio is the upper floor's share of floor area	drive	HOLDS	
+s2	translations/fi.json#1e8700b887.1	0.5 gives two equal floor shares	drive	HOLDS	
+s2	translations/fi.json#8872a6b1b5	nothing is read when no source maps: unknown prefix and empty device give no suggestions	drive	HOLDS	
+s2	translations/fi.json#17d18ef69b.1	a role read from a name is listed under name_matched	drive	HOLDS	
+s2	translations/fi.json#04f6af7c26	suggestions come from names/definitions, needing no reading of the unit	drive	HOLDS	
+s2	translations/fi.json#fba7933b54.1	a role read from a published definition is listed under its source	drive	HOLDS	
+s2	translations/fi.json#58d9bef27f.1	the page reports how many entities were read	drive	HOLDS	
+s2	translations/fi.json#e8926e37b0	saving a hot water time frame turns hot water planning on	drive	HOLDS	
+s2	translations/fi.json#d41c5ae946.1	the fault description sensor is suggested only while the slot is empty	drive	HOLDS	
+s2	translations/fi.json#a772085c8a.1	each fault's code, start and end are in the diagnostics download section	drive	HOLDS	
+s2	translations/fi.json#2b99eee362	listed wiring is kept, settings and tank volumes are dropped	drive	HOLDS	
+s2	translations/fi.json#2b99eee362	learned COP, hot water, defrost, curve, comfort, accuracy, room source are voided	drive	HOLDS	
+s2	translations/fi.json#f54fe98e80	listed wiring is kept, settings and tank volumes are dropped	drive	HOLDS	
+s2	translations/fi.json#dda99d9ff7	reset takes an undo snapshot first, keeps mode and ledger, reloads the entry	drive	HOLDS	
+s2	translations/fi.json#b5451dc261	reset takes an undo snapshot first, keeps mode and ledger, reloads the entry	drive	HOLDS	
+s2	translations/fi.json#3408527ab2	scope offers settings, learned values and both	value	HOLDS	
+s2	translations/fi.json#75f29820d8	the chosen AI Task entity receives exactly the shown text	drive	HOLDS	
+s2	translations/fi.json#27fde3e455.1	shower flow changes only the shower minutes on the mixed-water figure	drive	HOLDS	
+s2	translations/fi.json#97c19c65a0.1	circulation starts the lead minutes before a time frame	drive	HOLDS	
+s2	translations/fi.json#81454671c9.1	a higher minimum rise stops a slower warming from triggering	drive	HOLDS	
+s2	translations/fi.json#31a0400ba4.1	removing all zones clears the stored list (back to one/two-zone)	drive	HOLDS	
+s2	translations/fi.json#1ee23ca079.1	adding a zone writes nothing before the save choice	drive	HOLDS	
+s2	translations/fi.json#dea1ac71aa.1	scaling every area leaves area and loss shares unchanged	drive	HOLDS	
+s2	translations/fi.json#de5f573d3a.1	only area proportions count in what the model loads	drive	HOLDS	
+s2	translations/fi.json#5ddc1f3291.1	a zone with no emitter gets no emitter share of the heat	drive	HOLDS	
+s2	translations/fi.json#e7024cdf53.1	loss factor is per square metre: 1 loses in proportion to area, 1.5 half as much again	drive	HOLDS	
+s2	translations/fi.json#66469dadbd	submit writes nothing and opens the pages concerned	drive	HOLDS	
+s2	translations/fi.json#67dc82218c.1	a token Tibber refuses yields this error	drive	HOLDS	
+s2	translations/fi.json#13ac0d178c.1	an unreachable Tibber yields cannot_connect	drive	HOLDS	
+s2	translations/fi.json#90527973b4.1	a missing or unavailable price sensor is refused as empty	drive	HOLDS	
+s2	translations/fi.json#1a3202cb8a.1	a sensor with no price series is refused	drive	HOLDS	
+s2	translations/fi.json#8ace939746.1	comma-separated 24 h frames parse; other text refused	drive	HOLDS	
+s2	translations/fi.json#7b1b5c03ad.1	a frame under the stated minimum is refused, at it accepted	drive	HOLDS	
+s2	translations/fi.json#784d516ebe.1	an off-grid start is first in force at the next quarter; on-grid from its quarter	drive	HOLDS	
+s2	translations/fi.json#bdacf064e3	steps inside an off window are planned off	drive	HOLDS	
+s2	translations/fi.json#bdacf064e3	an overlap with an off window is refused, a clear one accepted	drive	HOLDS	
+s2	translations/fi.json#0ce80e2986	control without a number entity refused	drive	HOLDS	
+s2	translations/fi.json#2083b28774	an empty or reversed range teaches the map nothing and is refused	drive	HOLDS	
+s2	translations/fi.json#5e26391ac9	the probes the flow error asks for are set on the heat pump page and clear it	drive	HOLDS	
+s2	translations/fi.json#bfc2a323e0	COP sensor needs power meter or heat meter	drive	HOLDS	
+s2	translations/fi.json#9598c4ed3d	house flow sensor needs both house probes	drive	HOLDS	
+s2	translations/fi.json#fa2895f667	refused where a circuit bypasses the valve	drive	HOLDS	
+s2	translations/fi.json#7222e27e51.1	a frame shorter than a plan step can fall between steps and cap nothing	drive	HOLDS	
+s2	translations/fi.json#c29ac6dc6a	a hot-water minimum above target minus hysteresis raises the warning, below it not	drive	HOLDS	
+s2	translations/fi.json#2989a10797.1	fraction 1.0 with a schedule is refused; a lower one or no schedule is accepted	drive	HOLDS	
+s2	translations/fi.json#14d6104462.1	under-floor refusal clears by more power, a lower minimum, or no schedule	drive	HOLDS	
+s2	translations/fi.json#1ef9853beb	control without a switch is refused; a switch or observe clears it	drive	HOLDS	
+s2	translations/fi.json#4ddaac89b6	the example rule parses, two lines are two rules, other text is refused	drive	HOLDS	
+s2	translations/fi.json#37ca8f3b49	space, tab, semicolon parse; other text refused	drive	HOLDS	
+s2	translations/fi.json#04ac4f219f	a negative rate is refused, zero accepted	drive	HOLDS	
+s2	translations/fi.json#3e08ff13ab	25 is refused for SEK and EUR, a tens-of-units fee accepted for HUF and JPY, 0.25 fine	drive	HOLDS	
+s2	translations/fi.json#0ef8ad7584	unreadable month text is refused, ranges accepted	drive	HOLDS	

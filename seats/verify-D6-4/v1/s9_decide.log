@@ -1,0 +1,75 @@
+
+=== Closed-loop rolling simulation ===
+
+=== Closed-loop rolling simulation ===
+
+=== Closed-loop rolling simulation ===
+
+=== Closed-loop rolling simulation ===
+ARM (('winter_typical', 'winter_cold', False), 21.0) (153.095622105457, 179.66939363016388, 19.916165507059013, 19.300943469486693)
+
+=== Closed-loop rolling simulation ===
+ARM (('winter_typical', 'winter_cold', False), 19.0) (141.47838022568737, 174.0180275242168, 19.5320098895085, 18.644169591504443)
+
+=== Closed-loop rolling simulation ===
+ARM (('winter_extreme', 'winter_cold', False), 19.0) (204.56694616195807, 170.64830342331004, 19.40813487743953, 18.61156048126756)
+
+=== Closed-loop rolling simulation ===
+ARM (('winter_extreme', 'winter_cold', False), 21.0) (204.3672236847734, 170.5373464915408, 19.40730408519852, 18.602842501965547)
+
+=== Closed-loop rolling simulation ===
+ARM (('winter_typical', 'winter_cold', True), 21.0) (217.40364569515853, 239.18692055281718, 19.61640748730857, 19.42996772766473)
+
+=== Closed-loop rolling simulation ===
+ARM (('winter_typical', 'winter_cold', True), 19.0) (213.519394593244, 235.11545160323362, 19.17925273619252, 18.49774046556286)
+
+=== Closed-loop rolling simulation ===
+ARM (('winter_moderate', 'winter_mild', False), 19.0) (66.00709983458168, 69.48115772061229, 19.76134546399243, 18.60814448076949)
+
+=== Closed-loop rolling simulation ===
+ARM (('winter_extreme', 'winter_cold', True), 21.0) (336.4289992838651, 243.90384018500535, 19.922371557746434, 21.16121846106558)
+
+=== Closed-loop rolling simulation ===
+ARM (('winter_extreme', 'winter_cold', True), 19.0) (325.28191285187995, 237.6754093802927, 19.41434565216204, 19.831849514564386)
+
+=== Closed-loop rolling simulation ===
+ARM (('winter_moderate', 'winter_mild', True), 19.0) (98.45297503783183, 87.51753438157466, 18.809089242797164, 17.709576183266137)
+
+=== Closed-loop rolling simulation ===
+ARM (('shoulder', 'shoulder', False), 19.0) (3.9857912735621115, 9.964478183905278, 20.033076210912277, 19.695809502366618)
+
+=== Closed-loop rolling simulation ===
+ARM (('shoulder', 'shoulder', True), 19.0) (8.103359837917186, 20.258399594792962, 19.345058631777675, 18.82734985955454)
+
+=== Closed-loop rolling simulation ===
+ARM (('winter_moderate', 'winter_mild', True), 21.0) (96.71506035256799, 93.4826243055524, 19.554147738919944, 18.274322553892464)
+ARM (('flat', 'winter_cold', False), 19.0) (204.06462758238285, 170.05385631865238, 18.94754486704018, 19.157149293938797)
+ARM (('flat', 'winter_cold', True), 21.0) (289.8053411441358, 241.5044509534465, 19.675124141799714, 22.093769194013728)
+ARM (('flat', 'winter_cold', True), 19.0) (275.1228932305911, 229.26907769215924, 18.587225930816388, 18.918770899443924)
+CELL night ('winter_typical', 'winter_cold', False): 19 -> 141.48 money 174.0 kWh mean 19.53 end 18.64 | 21 -> 153.10 money 179.7 kWh mean 19.92 end 19.30 | -7.6 %
+CELL night ('winter_typical', 'winter_cold', True): 19 -> 213.52 money 235.1 kWh mean 19.18 end 18.50 | 21 -> 217.40 money 239.2 kWh mean 19.62 end 19.43 | -1.8 %
+CELL night ('winter_extreme', 'winter_cold', False): 19 -> 204.57 money 170.6 kWh mean 19.41 end 18.61 | 21 -> 204.37 money 170.5 kWh mean 19.41 end 18.60 | +0.1 %
+CELL night ('winter_extreme', 'winter_cold', True): 19 -> 325.28 money 237.7 kWh mean 19.41 end 19.83 | 21 -> 336.43 money 243.9 kWh mean 19.92 end 21.16 | -3.3 %
+CELL night ('winter_moderate', 'winter_mild', False): 19 -> 66.01 money 69.5 kWh mean 19.76 end 18.61 | 21 -> 72.95 money 76.8 kWh mean 20.55 end 19.35 | -9.5 %
+CELL night ('winter_moderate', 'winter_mild', True): 19 -> 98.45 money 87.5 kWh mean 18.81 end 17.71 | 21 -> 96.72 money 93.5 kWh mean 19.55 end 18.27 | +1.8 %
+CELL night ('shoulder', 'shoulder', False): 19 -> 3.99 money 10.0 kWh mean 20.03 end 19.70 | 21 -> 7.73 money 19.3 kWh mean 21.21 end 21.00 | -48.4 %
+CELL night ('shoulder', 'shoulder', True): 19 -> 8.10 money 20.3 kWh mean 19.35 end 18.83 | 21 -> 11.19 money 28.0 kWh mean 20.41 end 19.71 | -27.6 %
+CELL night ('flat', 'winter_cold', False): 19 -> 204.06 money 170.1 kWh mean 18.95 end 19.16 | 21 -> 218.26 money 181.9 kWh mean 19.93 end 20.73 | -6.5 %
+CELL night ('flat', 'winter_cold', True): 19 -> 275.12 money 229.3 kWh mean 18.59 end 18.92 | 21 -> 289.81 money 241.5 kWh mean 19.68 end 22.09 | -5.1 %
+RESULT night_cells=10 count
+RESULT night_cells_cheaper=8 count
+RESULT night_change_max=1.8 percent
+RESULT night_change_min=-48.4 percent
+CELL lag tau=1.5 h: reached 0.500 K of 3 K after 15 min, instant 3.000 K
+RESULT lag_gap=2.500 K
+CELL mold blocked=True start 21.00 floor 19.0 result fields ['duty_floor_kw']
+RESULT mold_plan_below_floor_K=4.932 K
+CELL sun Oct-Mar: south facade lit 1.00 of sun hours, east or west 0.49, beam 0.32 of south's
+RESULT sun_hours_east_west=0.49 ratio
+RESULT sun_beam_east_west=0.32 ratio
+RESULT formula_instant=27.12 degC
+RESULT formula_averaged=27.59 degC
+RESULT thread_factor=1.0 ratio
+RESULT load1=5.65 load
+RESULT swapins=0 count
+rc=0 load=5.65

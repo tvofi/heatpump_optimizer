@@ -1,0 +1,142 @@
+s1	translations/fi.json#aa752890ca	sensor reading caps writes; empty changes nothing	drive	HOLDS	
+s1	translations/fi.json#27ae4b1e6c	typed limit caps writes; empty means none	drive	HOLDS	
+s1	translations/fi.json#27ae4b1e6c	limit applies only below the entity's own maximum (65)	drive	HOLDS	
+s1	translations/fi.json#05c7eb40c6.1	menu choice writes the entry at once and returns to a menu	drive	HOLDS	
+s1	translations/fi.json#05c7eb40c6.1	close choice ends the dialog with the value saved	drive	HOLDS	
+s1	translations/fi.json#abcad4a125.1	climate entity shows the target and a set persists it	drive	HOLDS	
+s1	translations/fi.json#eda0caff09.1	target outside [min, max] is refused, inside accepted	drive	HOLDS	
+s1	translations/fi.json#03ff785599	weekend day temperature starts at this hour on weekends only	drive	HOLDS	
+s1	translations/fi.json#8b8e5d815d	weekend day temperature starts at this hour on weekends only	drive	HOLDS	
+s1	translations/fi.json#782609ccf7	holiday day temperature starts at this hour	drive	HOLDS	
+s1	translations/fi.json#3a93b81318	with away active the setback replaces the holiday comfort	drive	HOLDS	
+s1	translations/fi.json#63148e6a8a	the sensor is read as relative humidity: a wetter room raises the mold floor	drive	HOLDS	
+s1	translations/fi.json#8cf922667d	used on holiday days; empty keeps ordinary	drive	HOLDS	
+s1	translations/fi.json#60511d9a5b	holiday windows parse as ordinary windows do	drive	HOLDS	
+s1	translations/fi.json#3431bdc6cc	on: weekday over holiday; off: holiday windows	drive	HOLDS	
+s1	translations/fi.json#3431bdc6cc	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+s1	translations/fi.json#b72f7c738c	on: weekday over holiday; off: holiday windows	drive	HOLDS	
+s1	translations/fi.json#b72f7c738c	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+s1	translations/fi.json#467abb1adc	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+s1	translations/fi.json#ab9573bd3d	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+s1	translations/fi.json#8306ffe498	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+s1	translations/fi.json#8a4c8648f1	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+s1	translations/fi.json#09523ad214	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+s1	translations/fi.json#66c57b379b	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+s1	translations/fi.json#0407d2e6e7	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+s1	translations/fi.json#27634e8abe	the slot takes exactly number, input_number, climate, water_heater	value	HOLDS	
+s1	translations/fi.json#acbd99918c.1	an overdue cycle heats the tank to the cycle temperature; off never does	drive	HOLDS	
+s1	translations/fi.json#acbd99918c.1	a cycle just run is not repeated at once	drive	HOLDS	
+s1	translations/fi.json#efa1d4a69d.1	the cycle takes the tank to the configured temperature (62)	drive	HOLDS	
+s1	translations/fi.json#9aee3de8b2	building page carries valve, buffer, wood furnace tank and its probes	drive	HOLDS	
+s1	translations/fi.json#b1f3966a73	on: a hotter supply costs more (lower COP)	drive	HOLDS	
+s1	translations/fi.json#b1f3966a73	not available behind a mixing valve	drive	HOLDS	
+s1	translations/fi.json#5c6499ec8e	0 uses the top of the comfort band; a number is used as the room target	drive	HOLDS	
+s1	translations/fi.json#5c6499ec8e	only the commanded mode writes	drive	HOLDS	
+s1	translations/fi.json#79c6eb40a3	read-from-sensor reads the target and writes nothing	drive	HOLDS	
+s1	translations/fi.json#588f9bac9b	writes to the entity, and again only when the answer changes	drive	HOLDS	
+s1	translations/fi.json#588f9bac9b	only the commanded mode writes	drive	HOLDS	
+s1	translations/fi.json#5772a2452c	0 uses the top of the comfort band; a number is used as the room target	drive	HOLDS	
+s1	translations/fi.json#5772a2452c	the field is bounded as a room temperature, below any flow temperature	value	HOLDS	
+s1	translations/fi.json#85e9aa5620	two floors: without both emitter answers outlet evidence changes nothing	drive	HOLDS	
+s1	translations/fi.json#af2d3b68b2	combi store: buffer and hot water volumes together make the tank (60+60 is a store)	drive	HOLDS	
+s1	translations/fi.json#4788f6a8bc	a colder probe raises the buffer's standing loss	drive	HOLDS	
+s1	translations/fi.json#4788f6a8bc	hot water tank keeps the number; combi tank takes the probe	drive	HOLDS	
+s1	translations/fi.json#4788f6a8bc	buffer and wood tanks lose more to a colder room	drive	HOLDS	
+s1	translations/fi.json#4788f6a8bc	the hot water tank loses more to a colder room	drive	HOLDS	
+s1	translations/fi.json#65a2df9ea4	combi store: buffer and hot water volumes together make the tank (60+60 is a store)	drive	HOLDS	
+s1	translations/fi.json#5e386f7c78	layered: lower part not warmed; not-clearly-different share warms it	drive	HOLDS	
+s1	translations/fi.json#05ad0def76	the two-separate-tanks answer is no combi store	drive	HOLDS	
+s1	translations/fi.json#6c75e51cf5	coil on a modelled wood tank cuts the refill heat when that tank is hot	drive	HOLDS	
+s1	translations/fi.json#53a34cd8aa	heat keeps counting until the decay ends; longer holds longer	drive	HOLDS	
+s1	translations/fi.json#05f15980e9	with external heat active the plan holds back near-term hot water	drive	HOLDS	
+s1	translations/fi.json#41ffe79b9c	the entity can say lit and not lit	drive	HOLDS	
+s1	translations/fi.json#41ffe79b9c	switch stays trusted however old	drive	HOLDS	
+s1	translations/fi.json#41ffe79b9c	flue probe trusted up to an hour after last report	drive	HOLDS	
+s1	translations/fi.json#43b1ce37b2	outlet with tank probes gives a fractional share, not all-or-nothing	drive	HOLDS	
+s1	translations/fi.json#182027ab41	lighting window opens that long before the cheaper window	drive	HOLDS	
+s1	translations/fi.json#007a48a721	the billed species changes the price per kWh	drive	HOLDS	
+s1	translations/fi.json#2886c2e0e0	default wood type is mixed	value	HOLDS	
+s1	translations/fi.json#97c5f666b2	the configured price is used as the per-heat-kWh cost, no further efficiency applied	drive	HOLDS	
+s1	translations/fi.json#789abacaeb	on means available	drive	HOLDS	
+s1	translations/fi.json#789abacaeb	not set means always available	drive	HOLDS	
+s1	translations/fi.json#e6cad3988c	0 means no hold (tops up to curve); a number is held	drive	HOLDS	
+s1	translations/fi.json#972b28fe75	the slot takes a switch	value	HOLDS	
+s1	translations/fi.json#972b28fe75	paused in idle warm slots	drive	HOLDS	
+s1	translations/fi.json#ad5937c575	off reading marks the fans still (not used for learning); unreadable means running	drive	HOLDS	
+s1	translations/fi.json#d0190cbf6b	off reading marks the fans still (not used for learning); unreadable means running	drive	HOLDS	
+s1	translations/fi.json#ad5937c575.1	lower fan: off reads as still; on or unreadable reads as running	drive	HOLDS	
+s1	translations/fi.json#d0190cbf6b.1	lower fan: off reads as still; on or unreadable reads as running	drive	HOLDS	
+s1	translations/fi.json#e810997dc8	fans read off are still planned on	drive	HOLDS	
+s1	translations/fi.json#e810997dc8.1	lower fans read off are still planned on	drive	HOLDS	
+s1	translations/fi.json#477d932f5e	B surface probe feeds a stored source's heat	drive	HOLDS	
+s1	translations/fi.json#a89d5a38a4	B power meter drives the instant source's heat	drive	HOLDS	
+s1	translations/fi.json#95ecdc79ed	B on/off flag (switch or binary sensor) turns the source on at rated output	drive	HOLDS	
+s1	translations/fi.json#2ff53f2abc	B burn hours is stored in hours and sets the charge rate	drive	HOLDS	
+s1	translations/fi.json#be05566035	B decay hours is the exponential time constant	drive	HOLDS	
+s1	translations/fi.json#01990c57a5	B factor multiplies metered electrical kW into heat kW (a COP)	drive	HOLDS	
+s1	translations/fi.json#f6d8e60209	B rated kW is the heat assumed while the flag is on with no meter	drive	HOLDS	
+s1	translations/fi.json#1a8e3b46ef.1	the coordinator refreshes every configured interval	drive	HOLDS	
+s1	translations/fi.json#68ffc1f96a.1	a shorter interval means more refreshes (solves) per day	drive	HOLDS	
+s1	translations/fi.json#93ee1d0254	the objective charges a cycling plan more than a steady one of equal energy	drive	HOLDS	
+s1	translations/fi.json#476ab7a119	premium only beyond the published horizon, proportional to past error; 0 leaves guesses	drive	HOLDS	
+s1	translations/fi.json#89b921dc10	one command goes to the MQTT topic and the number entity	drive	HOLDS	
+s1	translations/fi.json#31d9ee95d9	with topics and entity empty nothing is commanded	drive	HOLDS	
+s1	translations/fi.json#c52b285997	offset kind restores to 0	drive	HOLDS	
+s1	translations/fi.json#c52b285997	persistent kind restores the value captured before the first write	drive	HOLDS	
+s1	translations/fi.json#c52b285997	the slot takes number entities	value	HOLDS	
+s1	translations/fi.json#0a95d5d25e	default 12 writes a day is under 7000 a year	value	HOLDS	
+s1	translations/fi.json#761ec6aad5	several kinds per floor incl. fan convectors accepted	drive	HOLDS	
+s1	translations/fi.json#9d9070cd79	none picked: the floor answer stands (nothing listed)	drive	HOLDS	
+s1	translations/fi.json#9d9070cd79	with no kinds listed each floor runs its floor-heating answer	drive	HOLDS	
+s1	translations/fi.json#e5df8dd1bd	a kW size is the output at 50 K excess (75/65/20)	drive	HOLDS	
+s1	translations/fi.json#e5df8dd1bd.1	a kW size is the output at 50 K excess (75/65/20)	drive	HOLDS	
+s1	translations/fi.json#c40592994f	a kW size is the output at 50 K excess (75/65/20)	drive	HOLDS	
+s1	translations/fi.json#c40592994f.1	a kW size is the output at 50 K excess (75/65/20)	drive	HOLDS	
+s1	translations/fi.json#b463d99707	empty size: conductance follows the house's heat loss	drive	HOLDS	
+s1	translations/fi.json#b463d99707.1	empty size: conductance follows the house's heat loss	drive	HOLDS	
+s1	translations/fi.json#b463d99707.2	empty size: conductance follows the house's heat loss	drive	HOLDS	
+s1	translations/fi.json#b463d99707.3	empty size: conductance follows the house's heat loss	drive	HOLDS	
+s1	translations/fi.json#0a1e1c6514.1	extra loss grows linearly per m/s and scales with the setting	drive	HOLDS	
+s1	translations/fi.json#b20b385abb.1	more of it means more modelled solar heat	drive	HOLDS	
+s1	translations/fi.json#d41b3e9dcc	the page offers the setup-flow thermal numbers	drive	HOLDS	
+s1	translations/fi.json#d41b3e9dcc	no other options page asks the raw house numbers	drive	HOLDS	
+s1	translations/fi.json#0fe8b93b6b	outlet ceiling carried, empty = unknown	drive	HOLDS	
+s1	translations/fi.json#36b35f7dc5	On/off declared overrides a frequency entity	drive	HOLDS	
+s1	translations/fi.json#36b35f7dc5	On/off: every planned step (space+hot water together) is 0 or within [min,max]	drive	HOLDS	
+s1	translations/fi.json#36b35f7dc5	Modulating: the plan may book a level below min power	drive	HOLDS	
+s1	translations/fi.json#2a46265a40	a configured derate applies with no heat meter mapped	drive	HOLDS	
+s1	translations/fi.json#35778bf751	below band/(band+max)=0.4 heat rises with power; above it falls near max	drive	HOLDS	
+s1	translations/fi.json#31e9a89fed	with a map the COP is the map's, not the nameplate curve's	drive	HOLDS	
+s1	translations/fi.json#ebbc8bb737	first line is the outdoor axis	drive	HOLDS	
+s1	translations/fi.json#2fcffbbacb	each later line: supply then one COP per outdoor point	drive	HOLDS	
+s1	translations/fi.json#0a07f808c6	spaces, tabs and semicolons separate	drive	HOLDS	
+s1	translations/fi.json#20a5ebd6b0	off (steady-state table): the learned defrost derate is applied; on: not	drive	HOLDS	
+s1	translations/fi.json#9330b559df	off: no evidence folds and no stored scale is loaded	drive	HOLDS	
+s1	translations/fi.json#9330b559df	off: plan prices the map/nominal at the configured scale	drive	HOLDS	
+s1	translations/fi.json#9330b559df	turned back on, the saved learning starts from zero samples	drive	HOLDS	
+s1	translations/fi.json#c3367f3b90	off averages the two highest hours even on one day; on takes one per day	drive	HOLDS	
+s1	translations/fi.json#d9088e243f	'Nov-Mar' parses to Nov..Mar	drive	HOLDS	
+s1	translations/fi.json#1bcaf013c7	'07:00-19:00' parses and marks those hours peak	drive	HOLDS	
+s1	translations/fi.json#59ae5ab6c3	outside the months a window bills nothing	drive	HOLDS	
+s1	translations/fi.json#59ae5ab6c3	the plan's window factors are zero outside the months	drive	HOLDS	
+s1	translations/fi.json#1ac7e4137c	surplus-covered kWh is priced at the export price	drive	HOLDS	
+s1	translations/fi.json#52ce3ecfdc	surplus-covered kWh is priced at the export price	drive	HOLDS	
+s1	translations/fi.json#da777af503	production scales with peak kW	drive	HOLDS	
+s1	translations/fi.json#e384cd186b	one factor scales irradiance to metered production	drive	HOLDS	
+s1	translations/fi.json#ab22fe4ea5	forecast sensors leave house solar on the weather irradiance	drive	HOLDS	
+s1	translations/fi.json#0f8b901c1b	toggle (override) makes away although person is home	drive	HOLDS	
+s1	translations/fi.json#0f8b901c1b	the toggle stays over a home reading until turned off	drive	HOLDS	
+s1	translations/fi.json#d9d2290e50	options quick setup has no device field; prefill has its own page	drive	HOLDS	
+s1	translations/fi.json#98f4189b50.1	the hot-water tank answer is on by default	drive	HOLDS	
+s1	translations/fi.json#b816ad1d6c	sensor publishes the learned weight and reset returns it	drive	HOLDS	
+s1	translations/fi.json#1603fd4039	a running experiment aborts when the room drifts, in settle and step	drive	HOLDS	
+s1	translations/fi.json#ae7c8555ca	the tail follows the learned daily shape and is marked estimated	drive	HOLDS	
+s1	translations/fi.json#2946df28aa	off: no model, and the tail repeats the last price	drive	HOLDS	
+s1	translations/fi.json#835b4d3121	counter replaces thermal power and flow readings	drive	HOLDS	
+s1	translations/fi.json#f3db71233c	a counter span is split by time in each mode	drive	HOLDS	
+s1	translations/fi.json#f3db71233c	combined or no mode: an hour that heated the tank is not read as space	drive	HOLDS	
+s1	translations/fi.json#d1fd72f5e7	watts or kilowatts	drive	HOLDS	
+s1	translations/fi.json#50eed52422	without it efficiency is not measured	drive	HOLDS	
+s1	translations/fi.json#50eed52422	without a power meter no measured draw exists	drive	HOLDS	
+s1	translations/fi.json#cd30ccdb59	watts read as kW and beats the flow sensor	drive	HOLDS	
+s1	translations/fi.json#1f47d97a1b	the choice offers a real meter or an estimate	value	HOLDS	

@@ -1,0 +1,13 @@
+moved 21 functions, 181 lines out of optimizer.py
+{
+ "admissible": true,
+ "dS": 0,
+ "missing": [],
+ "rises": [],
+ "terms": {},
+ "verdict": "NULL"
+}
+ 
+RESULT optimizer_split_abs_dS=0.0000 score
+RESULT moved_lines=181 lines
+rc=0

@@ -1,0 +1,64 @@
+b0	C/temperature/dd/min_temperature	night drop default	value	HOLDS	
+b0	C/temperature/dd/min_temperature	economy, open window, floor	value	HOLDS	
+b0	O/learning_features/§/weather/dd/open_window_relax_enabled	relax and floor	value	HOLDS	
+b0	O/learning_features/§/weather/dd/outage_recovery_enabled	hot water queue	value	HOLDS	
+b0	O/learning_features/§/model/dd/capacity_curve_enabled	capacity floor	value	HOLDS	
+b0	O/learning_features/§/model/dd/solar_aperture_learning_enabled	aperture bounds	value	HOLDS	
+b0	O/learning_features/§/model/dd/internal_gains_learning_enabled	gains upper bound	value	HOLDS	
+b0	O/tuning/§/risk/dd/confidence_margins_enabled	margin cap	value	HOLDS	
+b0	O/tuning/§/risk/dd/price_tiles_enabled	tile horizon	value	HOLDS	
+b0	O/entities_pump/dd/fault_hold	fault hold delay	value	HOLDS	
+b0	C/user_sensors/dd/heat_pump_fault_entity	fault hold delay	value	HOLDS	
+b0	C/device_prefill/dd/heat_pump_fault_entity	fault hold delay	value	HOLDS	
+b0	O/heat_curve/dd/heat_curve_persistent_writes_per_day	default writes a day	value	HOLDS	
+b0	O/heat_curve/dd/heat_curve_persistent_min_dwell_minutes	default dwell	value	HOLDS	
+b0	O/heat_curve/dd/heat_curve_persistent_band_k	default band	value	HOLDS	
+b0	O/entities/§/indoor/dd/space_setpoint_power_feedback	sensor offset bound	value	HOLDS	
+b0	O/entities/§/indoor/dd/space_setpoint_power_feedback	K per kW	value	HOLDS	
+b0	O/entities/§/indoor/dd/space_setpoint_power_feedback	lower bound	value	HOLDS	
+b0	O/entities/§/indoor/dd/space_setpoint_power_feedback	start lift time	value	HOLDS	
+b0	O/entities/§/indoor/dd/flow_heat_c	ceiling default	value	HOLDS	
+b0	O/entities/§/indoor/dd/flow_heat_c	lowest offered	value	HOLDS	
+b0	O/entities/§/indoor/dd/flow_heat_c	off gates	value	HOLDS	
+b0	O/entities/§/indoor/dd/flow_heat_c	boost cap	value	HOLDS	
+b0	O/entities/§/indoor/dd/space_setpoint_unit	return shift	value	HOLDS	
+b0	O/entities/§/indoor/dd/frost_hold_below_c	frost threshold	value	HOLDS	
+b0	O/entities/§/indoor/dd/frost_hold	frost release	value	HOLDS	
+b0	O/solar_pv/dd/pv_forecast_entities	sensor cap and age	value	HOLDS	
+b0	options/error/too_many_pv_forecast_entities	sensor cap	value	HOLDS	
+b0	O/rooms/dd/room_temperature_entities	room cap	value	HOLDS	
+b0	config/error/too_many_rooms	room cap	value	HOLDS	
+b0	options/error/too_many_fault_text_entities	fault text cap	value	HOLDS	
+b0	O/entities_pump/dd/heat_pump_fault_text_entities	fault text cap	value	HOLDS	
+b0	config/error/assistant_too_many	suggestion cap	value	HOLDS	
+b0	O/assistant/dd/assistant_answer	suggestion cap	value	HOLDS	
+b0	C/assistant_setup/dd/assistant_answer	suggestion cap	value	HOLDS	
+b0	config/error/assistant_ai_task_failed	AI task timeout	value	HOLDS	
+b0	issues/solve_shortened/D	full solve limit	value	HOLDS	
+b0	services/set_boost/duration/D	boost range	value	HOLDS	
+b0	services/set_boost/extend/D	extend range	value	HOLDS	
+b0	services/set_boost/block/D	block range	value	HOLDS	
+b0	C/quick_setup/dd/buffer_tank	buffer volumes	value	HOLDS	
+b0	O/building/§/buffer/dd/buffer_tank_volume	store minimum	value	HOLDS	
+b0	C/thermal/dd/buffer_tank_volume	store minimum	value	HOLDS	
+b0	options/error/combi_needs_store	store minimum	value	HOLDS	
+b0	C/quick_setup/dd/wood_tank_top_entity	usable margin	value	HOLDS	
+b0	C/user_sensors/dd/floor_return_temp_entity	return limit	value	HOLDS	
+b0	O/learning/dd/system_identification_enabled	sweep holds five levels	value	HOLDS	
+b0	O/setup_check/D	history of ten days	value	HOLDS	
+b0	O/learning/dd/debug_collect_enabled	seven days	value	HOLDS	
+b0	O/learning/dd/debug_collect_enabled	self-test budget	value	HOLDS	
+b0	O/entities_metering/§/meters/dd/heat_pump_cop_entity	COP reading range	value	HOLDS	
+b0	config/error/dhw_min_too_close	minimum margin	value	HOLDS	
+b0	issues/accuracy_drift/D	three settled days	value	HOLDS	
+b0	O/comfort/§/mold/dd/mold_guard_enabled	mould humidity	value	HOLDS	
+b0	O/comfort/§/mold/dd/thermal_bridge_frsi	fRsi default	value	HOLDS	
+b0	O/building/§/combi/dd/dhw_combi_legionella_force	no-cycle volume	value	HOLDS	
+b0	C/dhw/dd/dhw_cooling_rate	cooling reference	value	HOLDS	
+b0	options/error/partload_derate_above_limit	1-5 kW limit	value	HOLDS	
+b0	options/error/partload_derate_above_limit	4-5 kW limit	value	HOLDS	
+b0	O/entities_metering/§/compressor/dd/freq_control_mode	one write per five minutes, three ticks	value	HOLDS	
+b0	issues/dhw_disinfection_switch_lost/D	half an hour unreadable	value	HOLDS	
+b0	issues/pump_write_ignored/D	sent again every five minutes	value	HOLDS	
+b0	O/entities_pump/dd/pump_duty_mode	retry cadence	value	HOLDS	
+b0	O/building/§/wood/dd/wood_packing	loose share of packed	value	HOLDS	

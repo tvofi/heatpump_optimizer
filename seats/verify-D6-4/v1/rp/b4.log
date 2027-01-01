@@ -1,0 +1,68 @@
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (both) applied; restore_learned_snapshot undoes it
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (both) applied; restore_learned_snapshot undoes it
+Factory reset (both) not applied: Home Assistant refused to unload the entry
+Unknown DSO catalog product nope; not writing
+curve: record_day max 7-day drop 0.600 K, observe 0.600 K
+Comfort miss (margin 0.00 °C) with curve bias -1.2 K applied; bias reset to 0
+reanchor lower_floor_heat_loss none 1.0 1.0 lots 1.4 0.65 measured 0.322 kept 0.322
+reanchor upper_floor_heat_loss none 1.0 1.0 lots 0.7 2.6 measured 0.322 kept 0.322
+boom; planning on the last published prices
+x; planning on the last published prices
+t; planning on the last published prices
+x; planning on the last published prices
+t; planning on the last published prices
+x; planning on the last published prices
+Tibber returned no usable price rows; planning on the last published prices
+x; planning on the last published prices
+No homes found in Tibber data; planning on the last published prices
+x; planning on the last published prices
+t; planning on the last published prices
+x; planning on the last published prices
+Price entity is empty; planning on the last published prices
+x; planning on the last published prices
+Price entity published no today/tomorrow series; planning on the last published prices
+x; planning on the last published prices
+Compressor efficiency has drifted 20% below its own baseline (~80 SEK/month at current usage)
+cop cost: {'shortfall_percent': '20', 'cost_month': '80', 'currency': 'SEK'}
+Compressor efficiency has drifted 20% below its own baseline (~80 SEK/month at current usage)
+Compressor efficiency has drifted 20% below its own baseline (~? SEK/month at current usage)
+Compressor efficiency has drifted 20% below its own baseline (~? SEK/month at current usage)
+Compressor efficiency has drifted 20% below its own baseline (~80 SEK/month at current usage)
+No heating plan 60 minutes after the start; the first optimization is still running
+No heating plan 60 minutes after the start; the first optimization is still running
+Optimization failed: x
+RuntimeError: x
+Optimization failed: x
+RuntimeError: x
+Process-solve worker unusable (ProcessWorkerUnavailable: nope); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: nope); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: nope); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Cooling) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Heating) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Hot water only) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Cooling and hot water) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Heating and hot water) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (unknown) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Cooling) has stopped acting and the plan is back to assuming full capability
+Disinfection switch switch.old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+Could not turn_on the disinfection switch switch.a: refused
+disinfection ON attempts over 6 updates: 2 ON_ATTEMPTS_PER_BOOST 2
+The anti-legionella cycle has been due for 3 day(s) but the heat pump's mode makes no hot water, so it cannot be planned
+The anti-legionella cycle has been due for 3 day(s) but the heat pump's mode makes no hot water, so it cannot be planned
+brief refused_fields: {'base': 'assistant_brief_failed'} 'optimization_interval (10 – 120 min)'
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+pv units: pv_forecast_no_unit [None, None, None, None, None, None, None]
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+b4	issues/dhw_disinfection_write_failed/D	a refused write is retried on every update	drive	CONTRADICTS	
+RESULT probes_holds=178 facts
+RESULT probes_contradicts=1 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.000
+RESULT load1=5.91
+RESULT swapins=0

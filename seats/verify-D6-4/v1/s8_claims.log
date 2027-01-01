@@ -1,0 +1,52 @@
+FALSE 93bc793d9c Se databladet; 3 till 4 är vanligt för luft/vatten, 4 till 5 för bergvärme. || the model takes the figure at 7/35 degC; recorded medians: air to water 4.73 at 7/35, ground source 5.14 at 0/35 (web search of 2027-01-01, result summary read, page not opened (host refused by this session's network policy): versusindex.com, 996 air-to-water models; heatpumpdatabase.com gives 5.05 for ground source)
+FALSE bfaf51a0d3 Utan den litar optimeringen på sin egen modell, som glider med tiden. || model value held 21.0; rooms read 18.0 and 19.0; temperature used 18.5
+FALSE c81c2ec406 Gör också att en manuell varmvattenkörning nollställer legionellatimern. || timer reset by a run to: {55.0: False, 60.0: True}
+FALSE ab943cfd4c Med vedpanna och utan tvåtanksmodellen är givaren också värmepumpssidan i vedblandningen: utan den ger en brasa ingen avräkning i planen, om || pump-side temperature with the hot-water probe at 50.0: {'layered': None, 'uniform or tank-in-tank': None}
+FALSE 7b96d89590 Optimeraren planerar med tvåtanksmodellen först när vedtankens toppgivare är angiven, en strypande blandningsventil är inställd under Altern || two-tank model on: {'top': True, 'bottom only': True, 'neither': False}
+FALSE f9a4815794 Dess integration har ingen mappning här ännu, eller så har ingen av dess entiteter något värde. || suggestions with the slot empty: {'outdoor_temp_entity': 'sensor.hp_t4'}; already set: {}
+FALSE c75eef64c2 En moduls verkningsgrad sjunker när flödet ökar, så läs dess tabell vid ditt typiska flöde; tillverkarna rekommenderar högst 60 °C på primär || recorded (web search of 2027-01-01, result summary read, page not opened (host refused by this session's network policy)): ModvFresh maker's sheet: store at most 70 degC against scale; Wolf: at least 60, ideally 60 to 70; SHKwissen: at most 70, 65 or 60 by water hardness
+FALSE 6b7257aa8d Utan tvåtanksmodellen läses blandningens värmepumpssida från buffertankens temperaturgivare: saknas den ger en brasa ingen avräkning, om int || pump-side temperature with the hot-water probe at 50.0: {'layered': None, 'uniform or tank-in-tank': None}
+FALSE 2a404a8a8d Automatiskt avgör utifrån de kopplade entiteterna: en strömbrytare plus ett börvärde och ingen frekvensentitet räknas som av/på, allt annat  || on/off: {'switch+setpoint': True, 'switch only': True, 'switch+setpoint+frequency': False}
+FALSE 55a50bd1b1 En vecka borta är den största enskilda besparing ett värmesystem kan ge. || money a week at 16 degC and at 20 instead of 21, and the weeks after which the degree has saved more: {1: {'away': -83.6, 'degree': -16.7, 'weeks': 5.0}, 9: {'away': -82.4, 'degree': -16.5, 'weeks': 5.0}, 17: {'away': -78.1, 'degree': -15.6, 'weeks': 5.0}}
+FALSE 4614ff8605 Minutavläsningarna sparas under postens egna inställningsnamn, aldrig entitetsnamn eller id:n, och den enda text som sparas är på/av- och vä || text cells in a minute row from the pump arbiter: {'arbiter/duty': 'space', 'arbiter/origin': 'plan'}
+FALSE 2a4e479187 All annan text än OK, normal eller ett viloord sparas som en kod, vilken entitet det än är, så välj en felbeskrivning och inte en statusgiva || E5 -> E5; OK -> None; normal -> None; idle -> None; no fault -> None; none -> None; heating -> None; running -> None; active -> None; defrosting -> defrosting
+FALSE b2bac80e17 Sensorn Avtalsjämförelse visar då vad denna månad hade kostat med det. || sensor.cost_contract_comparison is named 'Kostnad avtalsjämförelse'; the sentence says 'Avtalsjämförelse'
+FALSE 93fa84b48e Så länge Optimerare aktiv är på är optimeraren den enda som skriver till pumpen: den skickar värdet igen var femte minut, och meddelandet fö || switch.optimizer_active is named 'Optimeraren aktiv'; the sentence says 'Optimerare aktiv'
+FALSE 57ec6c020a Stäng av Optimerare aktiv först om du vill ändra pumpen för hand. || switch.optimizer_active is named 'Optimeraren aktiv'; the sentence says 'Optimerare aktiv'
+RESULT sv_true=1474 claims
+RESULT sv_false=15 claims
+RESULT sv_unverifiable=5 claims
+RESULT sv_drift=0 claims
+RESULT sv_gone=0 claims
+FALSE a44c253dc1 After the title, a pill says in one word what the plan is doing, in this order of precedence: || comfort mode, supply switch, first solve pending: Planning…; not pending: Comfort: running without a plan
+FALSE 1a59aec501 While a boost is off the row offers four lengths, `2 h`, `4 h`, `6 h` and `8 h`; one tap starts a boost of that length (the pressed pill rea || pressed pill reads "2 h"; "Starting…" is a note after the pills: true
+FALSE 1557938637 The two photographs further down — the weekly band and the Advisor page — are the shipped card itself, rendered in a headless browser agains || advisor shows: headings Worth doing; More advice, once turned on; Sensors that would tighten the model; Not priced by this estimate. Buttons Try in what-if, Apply, Assign sensor, Open settings; not in it: ['More advice;']
+FALSE f550565144 Every picture here is the card this release ships. || {'card/chart-anatomy': '1 texts only in the committed one, e.g. ["Space heating and hot water share these quarter hours: the pump alternates circuits within each step, hot water first. Their combined power never exceeds the heat pump\'s maximum — this is time-sharing, not double-booking."]'}
+FALSE 95be861122 The score has no value until enough history exists, the savings sensors go blank between optimizer runs. || solve refused: None; predicted savings after the run 9.222328029644144, 20 min later 9.222328029644144
+FALSE 3afac2d5e3 <picture> <source media="(prefers-color-scheme: dark)" srcset="img/card/plan-why-dark.png"> <img alt="The enlarged Plan tab with the pointer || plan-why shows: 04:00 PM values of eight series; Space heating and hot water off. Because: this hour is pricier than the hours the plan uses; the temperature is above the floor, so the plan is coasting; not in it: ['next heating run', 'next hot-water run']
+FALSE db8a5c0960 A channel counts as heating only when combined space and hot-water draw exceeds 0.1 kW and that channel's own share exceeds 0.05 kW. || idle explanation shown at kW: 0=true, 0.04=true, 0.08=false, 0.2=false
+FALSE 63dbe87005 <picture> <source media="(prefers-color-scheme: dark)" srcset="img/card/plan-dark.png"> <img alt="The enlarged view on its Plan tab: the pla || plan shows: tabs, legend, tiles, Plan by reason, Why now, three chart panels, slot lanes; nothing under the lanes; not in it: ['schedule editor']
+FALSE b0cce8e851 **Undo** throws the draft away, and once an override is in force a banner reports when it expires and offers **Back to automatic**. || the draft's button reads "Undo my changes"
+FALSE af69e86acd Press Enter to add a slot", or a slot's own start and end times. || the lane's spoken label is "{lane} lane. Press Enter to add or edit a slot."
+FALSE 969f5a5166 A hot water, quiet-hours or wood change sent together with a comfort change adds nothing to this figure: it prices the heating energy alone. || monthly figure by wood spend sent along: {0.0: -182.4, 10.0: 121.6}
+FALSE e63f0ffee3 The tiles exist only while the integration's price-tiles option is on; with it off the row is offered under **More advice, once turned on**  || the section's heading reads "More advice"
+FALSE 0ad03aac59 **More advice, once turned on** offers the price of a degree (while its tiles are off), wood-stove timing, fuse size and compressor frequenc || the section's heading reads "More advice"
+FALSE 0a5f0ca539 - **Clicking a row acts.** The row opens the Setup page's assign picker for that exact slot, pre-opened — the one editing lane the card alre || a setup row opens the entity picker: administrator true, other user false
+FALSE ff29ff1a06 *Everything here is read from the integration's sensors; the card computes no figure of its own.* The page shows, top to bottom: || Lower floor Learned from 12 samples. The lower floor loses heat 32 % faster than the settings estimated. 110 % of the house-wide estimate
+FALSE dfdf049a00 - **Debug collection.** Off until a bug report asks for one: **Start** records a week of cycles and minute readings into the diagnostics fil || the Debug collection row is drawn: administrator true, other user false
+FALSE 9d28f3e05e **Assign** on the power meter opens the Setup page's picker. || the checklist's Assign button is drawn: administrator true, other user false
+FALSE e56a76e75a ![The setup schematic for a single buffer tank: heat pump and wood furnace tank both feed the buffer, a mixing valve feeds the upper floor a || single-buffer shows: solid black boxes joined by black shapes; no readable label; not in it: ['mixing valve']
+FALSE b7f6ae7148 Each card stretches with the sensor rows inside it, and every row is an assignment slot: click a row — or tab to it and press Enter or Space || a setup row opens the entity picker: administrator true, other user false
+FALSE 186f0b48f9 Until the integration has published a description of your system, the card says so and names the sensor it is waiting for. || sensor named when the sensor is missing: true; when it reads but has no description: false (The setup description has not been published yet. It appears with the plan sensors after the integration loads.)
+FALSE a03da2c4a7 ```yaml lovelace: mode: yaml resources: - url: /heatpump_optimizer_static/heatpump-optimizer-card.js type: module ``` || recorded (schema run with the homeassistant 2026.12.4 package; set HA_PYTHON to run it again): Home Assistant 2026.12.4 logs "The 'mode' option has been removed" and takes the example as resource_mode 'storage'; resources listed in YAML load only with resource_mode 'yaml'
+FALSE 80e903bf42 Editing is local to the card; only the Simulate, Save and Apply buttons reach Home Assistant. | || "Back to automatic" calls: clear_manual_plan
+FALSE bd8d931fbd Series whose sensor has no data are rendered as disabled (greyed-out) legend chips. || series without data: 13; greyed chips drawn: 8; no chip: quiet_silent,quiet_off,heat_space,heat_dhw,heat_source
+RESULT card_true=632 claims
+RESULT card_false=23 claims
+RESULT card_unverifiable=0 claims
+RESULT card_drift=0 claims
+RESULT card_gone=0 claims
+RESULT thread_factor=1.00
+RESULT load1=10.81
+RESULT swapins=0
+rc=0 load=10.81

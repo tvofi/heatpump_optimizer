@@ -1,0 +1,8 @@
+s4	translations/fi.json#2f30c0ce1b.1	installing a newer release that changed the format raises this 'saved by a newer release' notice	drive	CONTRADICTS	
+s4	translations/fi.json#7dda8da9ae	the derived heat loss depends on the structure answer	drive	CONTRADICTS	
+RESULT probes_holds=130 facts
+RESULT probes_contradicts=2 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.000
+RESULT load1=6.51
+RESULT swapins=0

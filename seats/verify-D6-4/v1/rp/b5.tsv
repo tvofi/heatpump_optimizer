@@ -1,0 +1,183 @@
+b5	entity/sensor/hybrid_source/state_attributes/freeze_reason/state/delivering	frozen 'delivering' iff source kWh>0 in the interval	drive	HOLDS	
+b5	entity/sensor/hybrid_source/state_attributes/freeze_reason/state/manual	manual on freezes with reason manual	drive	HOLDS	
+b5	entity/sensor/hybrid_source/state_attributes/freeze_reason/state/stale	stale availability reading gives reason stale	drive	HOLDS	
+b5	entity/sensor/hybrid_source/state_attributes/freeze_reason/state/unreplayed	available source with no replayed interval gives unreplayed	drive	HOLDS	
+b5	entity/sensor/hybrid_source/state_attributes/freeze_reason/state/refused_unmodelled	refused layout with source on+available reads refused_unmodelled	drive	HOLDS	
+b5	entity/sensor/hybrid_source/state_attributes/freeze_reason/state/refused_unmodelled	refused_unmodelled only while the source is available (stale reading: not)	drive	CONTRADICTS	
+b5	entity/sensor/hybrid_source/state_attributes/freeze_reason/state/refused_unmodelled	refused_unmodelled only while switch on (manual on: not)	drive	CONTRADICTS	
+b5	entity/sensor/hybrid_source/state_attributes/refusal/state/hybrid_direct_slab	valve-upper/direct-slab layout refused as hybrid_direct_slab	drive	HOLDS	
+b5	entity/sensor/hybrid_source/state_attributes/refusal/state/hybrid_two_tank	two_tank_4way layout refused as hybrid_two_tank	drive	HOLDS	
+b5	entity/sensor/learning_model_status/state_attributes/pump_max_power_reason/state/plan_writes_power	frequency-writing plan stays configured with this reason	drive	HOLDS	
+b5	entity/sensor/learning_model_status/state_attributes/pump_max_power_reason/state/awaiting_probe	fewer than the minimum samples: configured, awaiting_probe	drive	HOLDS	
+b5	entity/sensor/learning_model_status/state_attributes/pump_max_power_reason/state/lapsed	samples older than the lapse: lapsed	drive	HOLDS	
+b5	entity/sensor/learning_model_status/state_attributes/pump_max_power_reason/state/contradicted	samples well above their median: configured, contradicted	drive	HOLDS	
+b5	entity/sensor/learning_model_status/state_attributes/pump_max_power_reason/state/not_below_configured	measured top within tolerance: configured	drive	HOLDS	
+b5	entity/sensor/learning_model_status/state_attributes/pump_max_power_reason/state/measured_below_configured	clearly lower top is used	drive	HOLDS	
+b5	entity/sensor/learning_model_status/state_attributes/pump_min_power_reason/state/awaiting	no floor evidence: awaiting	drive	HOLDS	
+b5	entity/sensor/learning_model_status/state_attributes/pump_min_power_reason/state/unexceeded	evidence but no learned floor: unexceeded	drive	HOLDS	
+b5	entity/sensor/learning_model_status/state_attributes/pump_min_power_reason/state/cycled	learned floor, plan cycles: configured, cycled	drive	HOLDS	
+b5	entity/sensor/learning_model_status/state_attributes/pump_min_power_reason/state/measured	learned floor applied: measured	drive	HOLDS	
+b5	entity/sensor/learning_model_status/state_attributes/pump_min_power_reason/state/unexceeded	floor learned only when low end clearly exceeds configured minimum	drive	HOLDS	
+b5	entity/sensor/plan_narrative/state/dhw_window	heating step inside a hot-water window is dhw_window	drive	HOLDS	
+b5	entity/sensor/plan_narrative/state/dhw_preheat	heating step outside any window is dhw_preheat	drive	HOLDS	
+b5	entity/sensor/plan_narrative/state/room_floor	floor step that only the room lift holds is room_floor	drive	HOLDS	
+b5	entity/sensor/plan_narrative/state/later_floor	run steps owed to a later minimum are later_floor	drive	HOLDS	
+b5	issues/comfort_band_contradiction_min_above_target/D	variant raised with count; clears on the next check after correction	drive	HOLDS	
+b5	issues/comfort_band_contradiction_max_below_target/D	variant raised with count; clears on the next check after correction	drive	HOLDS	
+b5	issues/comfort_band_contradiction_night_above_day/D	variant raised with count; clears on the next check after correction	drive	HOLDS	
+b5	issues/comfort_band_contradiction_night_below_limit/D	variant raised with count; clears on the next check after correction	drive	HOLDS	
+b5	issues/comfort_band_contradiction_day_window_empty/D	variant raised with count; clears on the next check after correction	drive	HOLDS	
+b5	issues/comfort_band_contradiction_day_outside_band/D	variant raised with count; clears on the next check after correction	drive	HOLDS	
+b5	issues/comfort_band_contradiction_night_outside_band/D	variant raised with count; clears on the next check after correction	drive	HOLDS	
+b5	issues/dhw_legionella_above_setpoint/D	raised only when disinfection temp is above the charge limit and the cycle is on	drive	HOLDS	
+b5	issues/dhw_legionella_off_step/D	raised when the on-step write is too far below the target, with below/above values	drive	HOLDS	
+b5	issues/dhw_legionella_off_step/D	uncredited attempt retried about a day later with a tank sensor, a whole interval without	drive	HOLDS	
+b5	issues/dhw_legionella_overdue_never/D	notice raised with day count and clears when confirmed	drive	HOLDS	
+b5	issues/dhw_legionella_unreachable_moved/D	cycle ended by cut-off or plan moving on says 'moved' and confirms nothing	drive	HOLDS	
+b5	issues/dhw_legionella_unreachable_moved/D	the moved-on cycle is tried again (no whole-interval stall)	drive	HOLDS	
+b5	issues/dhw_legionella_unreachable_programme_off/D	pump switch reverting to off gives programme_off, retried within a day	drive	HOLDS	
+b5	issues/dhw_legionella_unverified/D	no tank sensor: attempt stamped (countdown reset), unverified notice	drive	HOLDS	
+b5	issues/dhw_setpoint_maximum_too_low/D	raised when entity max is below the needed temperature, clears when reachable	drive	HOLDS	
+b5	issues/dhw_setpoint_below_disinfection/fix_flow/step/confirm/D	submitting writes the target to the entity	drive	HOLDS	
+b5	issues/dhw_setpoint_below_disinfection/fix_flow/step/confirm/D	the written value is held within the entity maximum and step	drive	HOLDS	
+b5	issues/space_setpoint_unreadable/D	raised for missing/unavailable entity, cleared once it reports a temperature	drive	HOLDS	
+b5	issues/grid_fee_magnitude/D	25 SEK/kWh raises, 0.25 does not	drive	HOLDS	
+b5	issues/grid_fee_magnitude/D	tens of units are normal in HUF and JPY (30 not flagged)	drive	HOLDS	
+b5	issues/lower_floor_modelled/D	raised only for two-zone without a lower thermometer	drive	HOLDS	
+b5	issues/valve_target_above_comfort/D	raised only above the comfort ceiling; 0 is silent	drive	HOLDS	
+b5	issues/valve_target_above_comfort/D	target 0 means the top of the comfort band	drive	HOLDS	
+b5	issues/price_currency_mismatch/D	mismatch raises with feed/configured; match clears	drive	HOLDS	
+b5	issues/price_unit_unrecognised/D	unknown unit raises; currency or hundredth per kWh/MWh/Wh parse	drive	HOLDS	
+b5	issues/emitter_kind_unknown/D	an unknown emitter kind is detected	drive	HOLDS	
+b5	issues/pump_fault_hold/D	long fault raises notice, clearing the fault removes it	drive	HOLDS	
+b5	issues/pump_fault_hold/D	does not switch the pump off while holding; an ON passes	drive	HOLDS	
+b5	issues/pump_mode_cooling_cool/D	raised when asked for heat while cooling; clears when mode leaves cooling	drive	HOLDS	
+b5	issues/pump_mode_cooling_cooldhw/D	raised when asked for heat while cooling; clears when mode leaves cooling	drive	HOLDS	
+b5	issues/pump_mode_cooling_kept_cool/D	heating mode written, notice raised while still cooling	drive	HOLDS	
+b5	issues/pump_mode_cooling_kept_cool/D	written again at each planning cycle (default interval)	drive	HOLDS	
+b5	issues/pump_mode_cooling_kept_cool/D	re-write no sooner than 5 minutes	drive	HOLDS	
+b5	issues/pump_mode_cooling_kept_cooldhw/D	heating mode written, notice raised while still cooling	drive	HOLDS	
+b5	issues/pump_mode_cooling_kept_cooldhw/D	written again at each planning cycle (default interval)	drive	HOLDS	
+b5	issues/pump_mode_cooling_kept_cooldhw/D	re-write no sooner than 5 minutes	drive	HOLDS	
+b5	issues/store_version/D	a version with no migration raises with stored/reads	drive	HOLDS	
+b5	issues/store_version_newer/D	newer-version data is latched so nothing is saved over it	drive	HOLDS	
+b5	issues/store_version/D	newer-version data is latched so nothing is saved over it	drive	HOLDS	
+b5	issues/quiet_silent_not_enforced/D	raised with a non-switch control, not with a switch or without silent rows	drive	HOLDS	
+b5	issues/plan_below_comfort_floor_idle_fuse/D	single cause picks this text (>0.5 K); clears on recovery	drive	HOLDS	
+b5	issues/plan_below_comfort_floor_idle_silent_mode/D	single cause picks this text (>0.5 K); clears on recovery	drive	HOLDS	
+b5	issues/plan_below_comfort_floor_idle_capacity/D	single cause picks this text (>0.5 K); clears on recovery	drive	HOLDS	
+b5	issues/plan_below_comfort_floor_quiet_off/D	single cause picks this text (>0.5 K); clears on recovery	drive	HOLDS	
+b5	issues/plan_below_comfort_floor_pump_mode/D	single cause picks this text (>0.5 K); clears on recovery	drive	HOLDS	
+b5	issues/plan_below_hot_water_floor_idle_fuse/D	single cause picks this text (>0.5 K); clears on recovery	drive	HOLDS	
+b5	issues/plan_below_hot_water_floor_idle_silent_mode/D	single cause picks this text (>0.5 K); clears on recovery	drive	HOLDS	
+b5	issues/plan_below_hot_water_floor_idle_capacity/D	single cause picks this text (>0.5 K); clears on recovery	drive	HOLDS	
+b5	issues/plan_below_hot_water_floor_quiet_off/D	single cause picks this text (>0.5 K); clears on recovery	drive	HOLDS	
+b5	issues/plan_below_hot_water_floor_pump_mode/D	single cause picks this text (>0.5 K); clears on recovery	drive	HOLDS	
+b5	issues/plan_below_comfort_floor_idle_silent_mode/D	silent-window and night-schedule caps carry idle_silent_mode	drive	HOLDS	
+b5	issues/plan_below_comfort_floor_quiet_off/D	an Off window is the cause	drive	HOLDS	
+b5	issues/plan_below_comfort_floor_pump_mode/D	a mode block is the cause	drive	HOLDS	
+b5	issues/scenario_external_offer/fix_flow/step/confirm/D	offer raised by ha-nuclear-whatif domain	value	HOLDS	
+b5	issues/combi_store_layered/fix_flow/step/confirm/D	answering saves (with reload) and clears the notice	drive	HOLDS	
+b5	issues/combi_store_layered/fix_flow/step/confirm/D	until answered the store is planned as layered	drive	HOLDS	
+b5	issues/setup_check_building/D	learned loss at the learner's limit asks; mid-range fits; typed heat loss is not judged	drive	HOLDS	
+b5	issues/setup_check_hot_water_answer/D	pump sensor that does not move is asked; a loop behind a tank that moves is asked	drive	HOLDS	
+b5	issues/setup_check_loop_level/D	floor loop far over room asks	drive	HOLDS	
+b5	issues/setup_check_order/D	supply cooler than return while heating asks	drive	HOLDS	
+b5	issues/setup_check_power/D	draw clearly over entered max asks	drive	HOLDS	
+b5	issues/setup_check_same_sensor/D	one sensor in two places holding different water asks	drive	HOLDS	
+b5	issues/setup_check_same_water/D	two sensors staying together across a tank ask	drive	HOLDS	
+b5	issues/setup_check_tank_level/D	tank far under the minimum in asked hours asks	drive	HOLDS	
+b5	issues/setup_check_outlet_limit/D	runs ending under set-point at the same water temperature ask, unless already entered	drive	HOLDS	
+b5	services/apply_schedule/D	only an administrator can run it	drive	HOLDS	
+b5	services/apply_topology/D	only an administrator can run it	drive	HOLDS	
+b5	services/assign_entity/D	only an administrator can run it	drive	HOLDS	
+b5	services/debug_collect/D	only an administrator can run it	drive	HOLDS	
+b5	services/export_tuning_brief/D	only an administrator can run it	drive	HOLDS	
+b5	services/factory_reset/D	only an administrator can run it	drive	HOLDS	
+b5	services/reset_heat_loss_learners/D	only an administrator can run it	drive	HOLDS	
+b5	services/restore_learned_snapshot/D	only an administrator can run it	drive	HOLDS	
+b5	services/suggest_settings/D	only an administrator can run it	drive	HOLDS	
+b5	services/set_boost/extend/D	15 to 480 minutes accepted bounds	value	HOLDS	
+b5	services/set_boost/extend/D	extend keeps start; on a stopped channel it is a boost of that length	drive	HOLDS	
+b5	services/set_boost/extend/D	not together with a duration	drive	HOLDS	
+b5	services/set_boost/channel/D	dhw/space accepted; all needs block true	drive	HOLDS	
+b5	services/run_optimization/D	default horizon is 24 hours	value	HOLDS	
+b5	services/run_optimization/D	a run that cannot happen raises an error	drive	HOLDS	
+b5	services/run_optimization/D	fewer than four price steps means no plan	drive	HOLDS	
+b5	services/set_away/D	at least one of active/return_time required	drive	HOLDS	
+b5	services/set_away/D	turning off clears the return time	drive	HOLDS	
+b5	services/set_away/return_time/D	time set while off is stored without turning away on	drive	HOLDS	
+b5	services/set_away/return_time/D	empty clears; omitted keeps	drive	HOLDS	
+b5	services/set_thermal_parameters/dhw_legionella_temperature/D	55 to 70 accepted, outside refused	drive	HOLDS	
+b5	services/set_thermal_parameters/dhw_legionella_temperature/D	70 is the cap on every hot-water cycle	drive	HOLDS	
+b5	services/set_thermal_parameters/house_heat_loss_coefficient/D	two-zone install refuses it	drive	HOLDS	
+b5	services/set_thermal_parameters/house_thermal_mass/D	two-zone install refuses it	drive	HOLDS	
+b5	services/set_thermal_parameters/dhw_min_temperature/D	value reaches the model as the window minimum	drive	HOLDS	
+b5	services/set_thermal_parameters/dhw_windows/D	frames may wrap midnight	drive	HOLDS	
+b5	services/set_thermal_parameters/dhw_windows/D	unparseable frames rejected by the action	drive	HOLDS	
+b5	services/set_thermal_parameters/dhw_windows/D	empty derives from learned usage (accepted, no configured windows)	drive	HOLDS	
+b5	services/set_thermal_parameters/quiet_off_windows/D	off window overlapping a hot-water window is refused	drive	HOLDS	
+b5	services/set_thermal_parameters/quiet_off_windows/D	empty string accepted	drive	HOLDS	
+b5	services/set_thermal_parameters/quiet_silent_windows/D	same grammar as hot water windows; empty removes	drive	HOLDS	
+b5	services/set_thermal_parameters/wind_sensitivity_factor/D	0.15 means 15% more loss per m/s	drive	HOLDS	
+b5	services/set_thermal_parameters/buffer_cooling_rate/D	setting reseeds the learned rate and resets the sample count	drive	HOLDS	
+b5	services/set_thermal_parameters/slab_heat_transfer/D	radiator preset heat transfer per m2 is a fifth of floor slab	value	HOLDS	
+b5	services/simulate_plan/D	no plan yet fails with an error	drive	HOLDS	
+b5	services/simulate_plan/D	rate limited: repeat call returns previous answer	drive	HOLDS	
+b5	services/simulate_plan/comfort_temp_day/D	override lands on the shadow copy only	drive	HOLDS	
+b5	services/simulate_plan/comfort_temp_night/D	override lands on the shadow copy only	drive	HOLDS	
+b5	services/simulate_plan/day_start_hour/D	override lands on the shadow copy only	drive	HOLDS	
+b5	services/simulate_plan/comfort_weight/D	override lands on the shadow copy only	drive	HOLDS	
+b5	services/simulate_plan/min_temp/D	override lands on the shadow copy only	drive	HOLDS	
+b5	services/simulate_plan/max_temp/D	override lands on the shadow copy only	drive	HOLDS	
+b5	services/simulate_plan/dhw_min_temperature/D	override reaches the shadow minimum	drive	HOLDS	
+b5	services/simulate_plan/dhw_windows/D	empty simulates no configured windows	drive	HOLDS	
+b5	services/simulate_plan/silent_mode_power_fraction/D	0.6 to 1.0, lower refused	drive	HOLDS	
+b5	services/apply_schedule/silent_mode_power_fraction/D	0.6 to 1.0, lower refused	drive	HOLDS	
+b5	services/simulate_plan/silent_mode_power_fraction/D	a measured silent ceiling replaces the fraction	drive	HOLDS	
+b5	services/apply_schedule/silent_mode_power_fraction/D	a measured silent ceiling replaces the fraction	drive	HOLDS	
+b5	services/simulate_plan/wood_type/D	birch, pine, mixed accepted	drive	HOLDS	
+b5	services/simulate_plan/wood_packing/D	packed or loose accepted	drive	HOLDS	
+b5	services/simulate_plan/wood_slots/D	slots with start, end, volume accepted by the schema	drive	HOLDS	
+b5	services/apply_schedule/dhw_min_temperature/D	minimum too near setpoint is rejected	drive	HOLDS	
+b5	services/apply_schedule/dhw_windows/D	empty string stores no windows	drive	HOLDS	
+b5	services/apply_schedule/D	writes entry options	drive	HOLDS	
+b5	services/apply_schedule/silent_mode_power_fraction/D	1.0 replaces stored; omitted keeps	drive	HOLDS	
+b5	services/apply_topology/layout/D	catalog keys accepted, others rejected	drive	HOLDS	
+b5	services/apply_topology/D	a layout this configuration cannot honor is rejected	drive	HOLDS	
+b5	services/apply_topology/dhw/D	true seeds a default volume when none stored	drive	HOLDS	
+b5	services/apply_topology/dhw/D	omit leaves tank as is	drive	HOLDS	
+b5	services/apply_topology/wood/D	true/false written to the wood switch; omit leaves it	drive	HOLDS	
+b5	services/apply_topology/positions/D	positions stored as [x,y] floats	drive	HOLDS	
+b5	services/apply_topology/positions/D	positions never affect the physics	drive	HOLDS	
+b5	services/apply_topology/pump_inlet/D	buffer_bottom or joining_pipe; omit leaves	drive	HOLDS	
+b5	services/apply_topology/tank_coupling/D	separate or joined; only for two_tank_4way	drive	HOLDS	
+b5	services/apply_topology/dhw_exchanger/D	coil or jacket; only for a separate tank	drive	HOLDS	
+b5	services/assign_entity/D	assigns an optional sensor and clears it with empty	drive	HOLDS	
+b5	services/assign_entity/manual_setpoint/D	stored with the mixing-valve slot, ignored elsewhere	drive	HOLDS	
+b5	services/apply_manual_plan/D	window is 20 hours	value	HOLDS	
+b5	services/apply_manual_plan/space_slots/D	empty list pins all steps off; omitted leaves automatic	drive	HOLDS	
+b5	services/apply_manual_plan/space_slots/D	ISO 8601 start/end objects accepted	drive	HOLDS	
+b5	services/apply_manual_plan/dhw_slots/D	empty list pins all steps off; omitted leaves automatic	drive	HOLDS	
+b5	services/apply_manual_plan/dhw_slots/D	ISO 8601 start/end objects accepted	drive	HOLDS	
+b5	services/apply_manual_plan/D	comfort/boost: pins hold off unless a floor releases the step	drive	HOLDS	
+b5	services/apply_manual_plan/D	optimizer off reports no active override	drive	HOLDS	
+b5	services/debug_collect/D	start turns the collection option on	drive	HOLDS	
+b5	services/debug_collect/D	actions are start, stop, status	drive	HOLDS	
+b5	services/suggest_settings/stage/D	staged changes expire after five minutes	value	HOLDS	
+b5	services/suggest_settings/D	staged changes held five minutes	value	HOLDS	
+b5	services/reset_heat_loss_learners/D	resets the house heat loss scale and lower floor ratio only	value	HOLDS	
+b5	services/factory_reset/D	scope is settings, learners or both	drive	HOLDS	
+b5	services/factory_reset/D	assigned entities, price source, fuse and layout kept; tuned settings reset	drive	HOLDS	
+b5	services/factory_reset/D	billed peaks and operating mode are not among the voided learner keys	value	HOLDS	
+b5	services/restore_learned_snapshot/D	fails when no snapshot qualifies	drive	HOLDS	
+b5	services/diagnose_interval/D	response and sensor report are offered	drive	HOLDS	
+b5	services/export_tuning_brief/D	returns brief and prompt, writes nothing	drive	HOLDS	
+b5	services/simulate_plan/wood_price_sek_m3/D	price accepted as a number	drive	HOLDS	
+b5	services/set_thermal_parameters/dhw_cooling_rate/D	setting overrides the tank cooling rate	drive	HOLDS	
+b5	services/apply_topology/layout/D	omitted layout keeps the stored one	drive	HOLDS	
+b5	services/apply_schedule/D	only an administrator can run it (apply_schedule writes options)	drive	HOLDS	
+b5	services/suggest_settings/D	parses a reply without writing options	drive	HOLDS	
+b5	services/set_thermal_parameters/dhw_schedule_enabled/D	schedule binds the windows only when on; off leaves no window restriction	drive	HOLDS	
+b5	services/set_thermal_parameters/slab_thermal_mass/D	radiator circuit store is far smaller than a floor slab	drive	HOLDS	
+b5	services/set_thermal_parameters/ecl110_pid_time_constant_hours/D	lower time constant reacts faster	drive	HOLDS	

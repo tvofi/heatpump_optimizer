@@ -1,0 +1,28 @@
+Could not fetch solar irradiance from Open-Meteo; continuing with cached data
+binary_sensor.f has reported a fault since 2026-01-15T11:49:00+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.f has reported a fault since 2026-01-15T11:00:00+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.f has reported a fault since 2026-01-15T11:00:00+00:00: the optimizer stops actuating the pump until it clears
+b6	architecture.md:10	the core knows nothing about HA: every module outside the module-level importers imports with homeassistant blocked	drive	CONTRADICTS	
+b6	architecture.md:22	the Tibber feed requested is hourly prices (first query does not ask for quarter-hour resolution)	drive	CONTRADICTS	
+b6	architecture.md:35	inputs.py, drawn in the 'imports homeassistant' glue box, imports homeassistant at module level	value	CONTRADICTS	
+b6	architecture.md:89	Open-Meteo is reached through a HA entity or service, not a direct HTTP request	drive	CONTRADICTS	
+b6	architecture.md:89	Tibber is reached through a HA entity or service, not a direct HTTP request	drive	CONTRADICTS	
+b6	architecture.md:100	open_meteo.py owns the network client: no other module opens a client session	value	CONTRADICTS	
+b6	architecture.md:101	only issues.py and repairs.py write the repair registry (coordinator's solve-worker clear writes none)	drive	CONTRADICTS	
+b6	architecture.md:109	snapshots reaches persistence through store.py (snapshots.py imports store)	value	CONTRADICTS	
+b6	architecture.md:168	room history saved every 6 h at a 60-minute interval	drive	CONTRADICTS	
+b6	architecture.md:168	room history saved every 6 h at a 120-minute interval	drive	CONTRADICTS	
+b6	architecture.md:277	while the fault holds, a power-switch ON is not written	drive	CONTRADICTS	
+b6	architecture.md:277	while the fault holds, a circulation-pump command is not written	drive	CONTRADICTS	
+b6	architecture.md:353	switch row names every switch a hybrid-source install constructs	drive	CONTRADICTS	
+b6	architecture.md:394	no module outside the set loads homeassistant on import	drive	CONTRADICTS	
+b6	architecture.md:397	every other module can be driven with no Home Assistant present	drive	CONTRADICTS	
+b6	architecture.md:495	switch row names every entity the switch platform can construct	drive	CONTRADICTS	
+b6	architecture.md:517	electric meter with no measured heat reads not measurable, with a COP sensor too	drive	CONTRADICTS	
+b6	architecture.md:521	the zone-group editor page, which edits the stored zone list, is built from the field registry	drive	CONTRADICTS	
+RESULT probes_holds=291 facts
+RESULT probes_contradicts=18 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.000
+RESULT load1=6.51
+RESULT swapins=0

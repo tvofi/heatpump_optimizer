@@ -1,0 +1,179 @@
+b4	O/assistant/D	comfort and hot-water temperatures are never proposable	drive	HOLDS	
+b4	O/assistant/D	the brief to copy carries neither token nor entity ids	drive	HOLDS	
+b4	O/assistant/D	pasting a reply saves nothing before review and calls no service	drive	HOLDS	
+b4	O/assistant/dd/ai_task_entity	the chosen AI Task entity receives exactly the shown text	drive	HOLDS	
+b4	O/assistant/dd/ai_task_entity	reply and entity together are refused	drive	HOLDS	
+b4	O/assistant/dd/assistant_answer	12 items accepted, 13 refused	drive	HOLDS	
+b4	O/assistant/dd/assistant_answer	submitting the reply opens a review of each change	drive	HOLDS	
+b4	O/assistant/dd/zone_groups	ticked saves the whole list, unticked keeps zones	drive	HOLDS	
+b4	O/factory_reset/D	listed wiring is kept, settings and tank volumes are dropped	drive	HOLDS	
+b4	O/factory_reset/D	learned COP, hot water, defrost, curve, comfort, accuracy, room source are voided	drive	HOLDS	
+b4	O/factory_reset/D	reset takes an undo snapshot first, keeps mode and ledger, reloads the entry	drive	HOLDS	
+b4	O/factory_reset/D	the undo snapshot stays until the next weekly one	value	HOLDS	
+b4	O/factory_reset/dd/confirm	submitted unticked returns to the menu, nothing reset	drive	HOLDS	
+b4	options/abort/factory_reset_done	a successful reset aborts with factory_reset_done	drive	HOLDS	
+b4	options/abort/factory_reset_done	the integration is set up again and a restore action exists	drive	HOLDS	
+b4	options/abort/factory_reset_not_loaded	no running coordinator aborts as not loaded	drive	HOLDS	
+b4	options/abort/factory_reset_not_applied	a refused reset aborts as not applied	drive	HOLDS	
+b4	options/abort/factory_reset_not_applied	a refused unload changes nothing	drive	HOLDS	
+b4	options/abort/already_configured	changing to another entry's identity aborts and saves nothing	drive	HOLDS	
+b4	O/grid_fees/dd/dso_product	each product writes rules, peak fields, Time-of-use and peak on	drive	HOLDS	
+b4	O/grid_fees/dd/dso_product	an unchanged product rewrites nothing; unknown writes nothing	drive	HOLDS	
+b4	O/grid_fees/dd/dso_product	None then the product again re-applies the table	drive	HOLDS	
+b4	O/grid_fees/dd/dso_product	a past-end-date product still writes its values	drive	HOLDS	
+b4	O/grid_fees/dd/grid_fee_entity	the sensor value is added to every planned hour	drive	HOLDS	
+b4	O/grid_fees/dd/grid_fee_fixed	fixed is added to every hour on rules and on the sensor	drive	HOLDS	
+b4	O/grid_fees/dd/grid_fee_fixed	with mode None the fixed fee is ignored	drive	HOLDS	
+b4	O/grid_fees/dd/contract_fixed_price	the month's kWh is priced at the fixed price	drive	HOLDS	
+b4	O/grid_fees/dd/contract_fixed_price	0 leaves the fixed column out	drive	HOLDS	
+b4	O/learning_features/§/weather/data/snow_roof_factor_enabled	heavy snow damps solar for about two days only with the option	drive	HOLDS	
+b4	O/learning_features/§/model/data/solar_aperture_learning_enabled	more sun than modelled raises the learned solar factor, off leaves 1.0	drive	HOLDS	
+b4	O/learning_features/§/model/dd/internal_gains_learning_enabled	one per-hour profile clipped between 0 and 3x configured	drive	HOLDS	
+b4	O/learning_features/§/model/dd/internal_gains_learning_enabled	a zero error does not pull back toward the configured value	drive	HOLDS	
+b4	O/learning_features/§/model/dd/internal_gains_learning_enabled	only dark intervals teach the profile	drive	HOLDS	
+b4	O/learning_features/§/plant/dd/immersion_feedback_enabled	repeated immersion use raises the margin; off or one use does not	drive	HOLDS	
+b4	O/learning_features/§/plant/dd/immersion_feedback_enabled	the immersion draw is booked on its own ledger line	drive	HOLDS	
+b4	O/learning_features/§/model/dd/curve_learning_enabled	at most 0.6 C of cooling within any rolling 7 days (60 comfortable days)	drive	HOLDS	
+b4	O/learning_features/§/model/dd/curve_learning_enabled	any comfort miss returns the bias to zero at once	drive	HOLDS	
+b4	O/learning_features/§/model/dd/curve_learning_enabled	no evidence warms: bias never above zero, thin days no step	drive	HOLDS	
+b4	O/thermal_model_zones/§/mode/dd/two_zone_mode	off forces one zone, on forces two, auto follows stored values	drive	HOLDS	
+b4	O/thermal_model_zones/D	the page holds zone split, inter-floor transfer and orientation	drive	HOLDS	
+b4	O/thermal_model_zones/§/split/dd/solar_orientation_factor	lowering it lowers solar gain	drive	HOLDS	
+b4	O/thermal_model_zones/§/split/dd/solar_orientation_factor	changing it restarts the learned solar factor	drive	HOLDS	
+b4	O/thermal_model_zones/§/zones/dd/lower_floor_heat_loss	a single-zone model ignores the value	drive	HOLDS	
+b4	O/thermal_model_zones/§/zones/dd/lower_floor_heat_loss	a change re-anchors: new value with no evidence, measured loss kept with much	drive	HOLDS	
+b4	O/thermal_model_zones/§/zones/dd/upper_floor_heat_loss	a single-zone model ignores the value	drive	HOLDS	
+b4	O/thermal_model_zones/§/zones/dd/upper_floor_heat_loss	a change re-anchors: new value with no evidence, measured loss kept with much	drive	HOLDS	
+b4	O/modbus_prefill/dd/dhw_setpoint	register 404 (0194H) times 0.1	drive	HOLDS	
+b4	O/modbus_prefill/dd/dhw_min_temperature	register 406 (0196H) times 0.1	drive	HOLDS	
+b4	O/modbus_prefill/dd/dhw_legionella_temperature	register 405 (0195H) times 0.1	drive	HOLDS	
+b4	O/modbus_prefill/dd/heat_pump_max_power	unit capacity over nominal COP	drive	HOLDS	
+b4	O/modbus_prefill/dd/space_setpoint_unit	flow on water temperature control, none on room control	drive	HOLDS	
+b4	O/modbus_prefill/dd/mixing_valve_write_target_kind	flow only where two-zone is configured	drive	HOLDS	
+b4	O/modbus_prefill/dd/outdoor_temp_entity	the package sensor is suggested only while the slot is empty	drive	HOLDS	
+b4	O/modbus_prefill/dd/dhw_temp_entity	the package sensor is suggested only while the slot is empty	drive	HOLDS	
+b4	O/modbus_prefill/dd/heat_pump_supply_temp_entity	the package sensor is suggested only while the slot is empty	drive	HOLDS	
+b4	O/modbus_prefill/dd/heat_pump_return_temp_entity	the package sensor is suggested only while the slot is empty	drive	HOLDS	
+b4	O/modbus_prefill/dd/compressor_freq_sensor	the package sensor is suggested only while the slot is empty	drive	HOLDS	
+b4	O/modbus_prefill/dd/heat_pump_capacity_limited_entity	the package sensor is suggested only while the slot is empty	drive	HOLDS	
+b4	O/modbus_prefill/D	suggests set-points, schedule, legionella days, night schedule, power and water steering	drive	HOLDS	
+b4	O/modbus_prefill/D	suggests nothing about the house or heating circuit	drive	HOLDS	
+b4	O/modbus_prefill/D	the backup heater register is shown as read	drive	HOLDS	
+b4	O/modbus_prefill/D	only the kept fields are saved; a cleared one is untouched	drive	HOLDS	
+b4	O/modbus_prefill/dd/modbus_prefill_prefix	saved only when the package was found under it	drive	HOLDS	
+b4	O/modbus_prefill/dd/modbus_prefill_prefix	hp reads sensor.hp_outdoor_air_temperature	drive	HOLDS	
+b4	O/modbus_prefill/dd/prefill_device	a picked device is read by names instead of the prefix	drive	HOLDS	
+b4	O/modbus_prefill/dd/prefill_device	an empty pick reads the prefix	drive	HOLDS	
+b4	O/modbus_prefill/dd/prefill_offer	off by default and read from the stored entry option	drive	HOLDS	
+b4	O/modbus_prefill/dd/prefill_offer	setup offers the page only when on and a pump device fits	drive	HOLDS	
+b4	O/setup_check/D	history of the last ten days	value	HOLDS	
+b4	O/setup_check/D	submit writes nothing and opens the pages concerned	drive	HOLDS	
+b4	O/setup_check_apply/dd/confirm	submitted unticked saves nothing	drive	HOLDS	
+b4	O/setup_check_apply/D	the page fills setting, measured, unit, entered, source and note	drive	HOLDS	
+b4	issues/price_feed_stale/D	this failure class raises its own notice while prices still cover now	drive	HOLDS	
+b4	issues/price_feed_stale/D	unavailable once no price covers now	drive	HOLDS	
+b4	issues/price_feed_stale/D	notice clears on a successful fetch	drive	HOLDS	
+b4	issues/price_feed_stale_no_token/D	this failure class raises its own notice while prices still cover now	drive	HOLDS	
+b4	issues/price_feed_stale_no_token/D	unavailable once no price covers now	drive	HOLDS	
+b4	issues/price_feed_stale_no_token/D	notice clears on a successful fetch	drive	HOLDS	
+b4	issues/price_feed_stale_http_status/D	this failure class raises its own notice while prices still cover now	drive	HOLDS	
+b4	issues/price_feed_stale_http_status/D	unavailable once no price covers now	drive	HOLDS	
+b4	issues/price_feed_stale_http_status/D	notice clears on a successful fetch	drive	HOLDS	
+b4	issues/price_feed_stale_no_prices/D	this failure class raises its own notice while prices still cover now	drive	HOLDS	
+b4	issues/price_feed_stale_no_prices/D	unavailable once no price covers now	drive	HOLDS	
+b4	issues/price_feed_stale_no_prices/D	notice clears on a successful fetch	drive	HOLDS	
+b4	issues/price_feed_stale_no_homes/D	this failure class raises its own notice while prices still cover now	drive	HOLDS	
+b4	issues/price_feed_stale_no_homes/D	unavailable once no price covers now	drive	HOLDS	
+b4	issues/price_feed_stale_no_homes/D	notice clears on a successful fetch	drive	HOLDS	
+b4	issues/price_feed_stale_network/D	this failure class raises its own notice while prices still cover now	drive	HOLDS	
+b4	issues/price_feed_stale_network/D	unavailable once no price covers now	drive	HOLDS	
+b4	issues/price_feed_stale_network/D	notice clears on a successful fetch	drive	HOLDS	
+b4	issues/price_feed_stale_entity_empty/D	this failure class raises its own notice while prices still cover now	drive	HOLDS	
+b4	issues/price_feed_stale_entity_empty/D	unavailable once no price covers now	drive	HOLDS	
+b4	issues/price_feed_stale_entity_empty/D	notice clears on a successful fetch	drive	HOLDS	
+b4	issues/price_feed_stale_entity_no_series/D	this failure class raises its own notice while prices still cover now	drive	HOLDS	
+b4	issues/price_feed_stale_entity_no_series/D	unavailable once no price covers now	drive	HOLDS	
+b4	issues/price_feed_stale_entity_no_series/D	notice clears on a successful fetch	drive	HOLDS	
+b4	issues/price_feed_stale_no_token/D	a missing token produces the no-token class	drive	HOLDS	
+b4	issues/cop_degradation/D	20% less heat per kWh, monthly cost = month draw x mean price x shortfall	drive	HOLDS	
+b4	issues/cop_degradation/D	the notice clears on recovery	drive	HOLDS	
+b4	issues/cop_degradation_no_cost/D	with no month data the no-cost text is used	drive	HOLDS	
+b4	issues/cop_degradation_no_cost/D	the notice clears on recovery	drive	HOLDS	
+b4	issues/accuracy_drift/D	raised after several off days, not after one	drive	HOLDS	
+b4	issues/accuracy_drift/D	the advisor refit needs three settled days and states +/-10 % band	value	HOLDS	
+b4	issues/accuracy_drift/D	unhealthy inputs never auto-roll back	drive	HOLDS	
+b4	issues/accuracy_drift_rolled_back/D	healthy-input drift over several days justifies an automatic rollback	drive	HOLDS	
+b4	issues/accuracy_drift_rolled_back/D	rolls back to the newest healthy in-band snapshot	drive	HOLDS	
+b4	issues/no_plan_after_start/title	raised with the minutes while no plan is out	drive	HOLDS	
+b4	issues/no_plan_after_start/D	raised while no plan, cleared by the first plan	drive	HOLDS	
+b4	issues/solve_failures/title	raised after repeated failures, not after one	drive	HOLDS	
+b4	issues/solve_shortened/title	raised by shortened plans, not before 48	drive	HOLDS	
+b4	issues/solve_shortened/D	the last 48 in a row raise it and a full plan clears it	drive	HOLDS	
+b4	issues/solve_shortened/D	the full calculation deadline is 30 minutes	value	HOLDS	
+b4	issues/solve_worker_fallback/title	a worker failure raises the fallback notice with its cause	drive	HOLDS	
+b4	issues/solve_worker_fallback/D	an unusable worker solves in-process and clears when it recovers	drive	HOLDS	
+b4	issues/floor_return_silent/title	raised after an hour without a reading, cleared when it reads	drive	HOLDS	
+b4	issues/pump_mode_unreadable_cool/D	the expired notice names that mode, 3 hours, clears on a reading	drive	HOLDS	
+b4	issues/pump_mode_unreadable_cool/D	after 3 h the mode stops binding and capability is full	drive	HOLDS	
+b4	issues/pump_mode_unreadable_heat/D	the expired notice names that mode, 3 hours, clears on a reading	drive	HOLDS	
+b4	issues/pump_mode_unreadable_heat/D	after 3 h the mode stops binding and capability is full	drive	HOLDS	
+b4	issues/pump_mode_unreadable_dhw/D	the expired notice names that mode, 3 hours, clears on a reading	drive	HOLDS	
+b4	issues/pump_mode_unreadable_dhw/D	after 3 h the mode stops binding and capability is full	drive	HOLDS	
+b4	issues/pump_mode_unreadable_cooldhw/D	the expired notice names that mode, 3 hours, clears on a reading	drive	HOLDS	
+b4	issues/pump_mode_unreadable_cooldhw/D	after 3 h the mode stops binding and capability is full	drive	HOLDS	
+b4	issues/pump_mode_unreadable_heatdhw/D	the expired notice names that mode, 3 hours, clears on a reading	drive	HOLDS	
+b4	issues/pump_mode_unreadable_heatdhw/D	after 3 h the mode stops binding and capability is full	drive	HOLDS	
+b4	issues/pump_mode_unreadable_unknown/D	the expired notice names that mode, 3 hours, clears on a reading	drive	HOLDS	
+b4	issues/pump_mode_unreadable_unknown/D	after 3 h the mode stops binding and capability is full	drive	HOLDS	
+b4	issues/pump_mode_unreadable_cool/title	raised when the mode entity expires	drive	HOLDS	
+b4	issues/dhw_disinfection_switch_lost/title	an owned switch unread for 30 minutes is declared lost	drive	HOLDS	
+b4	issues/dhw_disinfection_write_failed/D	a raised write raises the notice and a landed one clears it	drive	HOLDS	
+b4	issues/dhw_disinfection_write_failed/D	a refused write is retried on every update	drive	CONTRADICTS	
+b4	issues/dhw_disinfection_reverted/D	raised after the ON fails twice in one cycle	drive	HOLDS	
+b4	issues/dhw_legionella_mode_blocked/title	overdue while the mode blocks hot water raises it	drive	HOLDS	
+b4	issues/dhw_legionella_mode_blocked/D	placeholders days overdue and interval; clears when the block lifts	drive	HOLDS	
+b4	issues/dhw_legionella_overdue/title	raised with days since the last confirmed cycle past the interval	drive	HOLDS	
+b4	issues/dhw_legionella_overdue/D	shows days and interval and clears when confirmed	drive	HOLDS	
+b4	issues/dhw_legionella_overdue/D	a short try is retried about a day later, a stalled one after the interval	drive	HOLDS	
+b4	options/error/assistant_no_source	neither reply nor entity refused	drive	HOLDS	
+b4	options/error/assistant_brief_failed	a failed brief shows the error with the stored value named	drive	HOLDS	
+b4	options/error/assistant_brief_failed	an unusable stored value is named	drive	HOLDS	
+b4	options/error/emitter_kinds_against_answer	floor kind must match the floor answer both ways	drive	HOLDS	
+b4	options/error/emitter_size_without_kind	a size without its kind is refused	drive	HOLDS	
+b4	options/error/combi_needs_store	needs throttling valve, 100 L in two parts, hot water on	drive	HOLDS	
+b4	options/error/combi_needs_store	a wood coil heating the hot water is refused	drive	HOLDS	
+b4	options/error/combi_store_max_below_dhw	a store ceiling below the needed temperature is refused, figures given	drive	HOLDS	
+b4	options/error/cop_entity_needs_power	COP sensor needs power meter or heat meter	drive	HOLDS	
+b4	options/error/cop_map_invalid	space, tab, semicolon parse; other text refused	drive	HOLDS	
+b4	options/error/cop_map_ragged	a row lacking one COP per outdoor point is refused	drive	HOLDS	
+b4	options/error/cop_map_axis_order	both temperature axes must increase	drive	HOLDS	
+b4	options/error/cop_map_above_carnot	a COP above Carnot is refused	drive	HOLDS	
+b4	options/error/dhw_windows_day_selector	a day selector in a per-day field is refused, plain times accepted	drive	HOLDS	
+b4	options/error/dhw_windows_overlap_off	an overlap with an off window is refused, a clear one accepted	drive	HOLDS	
+b4	options/error/disinfection_control_needs_entity	control without a switch refused, with one accepted	drive	HOLDS	
+b4	options/error/flow_curve_needs_direct_plant	lift pricing refused with a valve, accepted without	drive	HOLDS	
+b4	options/error/flow_meter_needs_probes	flow sensor needs both pump probes	drive	HOLDS	
+b4	options/error/house_flow_meter_needs_probes	house flow sensor needs both house probes	drive	HOLDS	
+b4	options/error/house_flow_meter_direct_slab	refused where a circuit bypasses the valve	drive	HOLDS	
+b4	options/error/freq_control_needs_number	control without a number entity refused	drive	HOLDS	
+b4	options/error/freq_control_needs_modulating	an on/off compressor cannot be frequency controlled	drive	HOLDS	
+b4	options/error/heat_curve_not_offset	a range excluding 0 is refused	drive	HOLDS	
+b4	options/error/heat_curve_unreadable	a persistent target with no reading is refused	drive	HOLDS	
+b4	options/error/heat_curve_out_of_range	a reading outside its own range is refused	drive	HOLDS	
+b4	options/error/hybrid_needs_valve	no valve refused, single-tank valve accepted	drive	HOLDS	
+b4	options/error/hybrid_direct_slab	direct slab layout refused	drive	HOLDS	
+b4	options/error/hybrid_two_tank	two-tank layout refused	drive	HOLDS	
+b4	options/error/hybrid_slab_shunt	a slab shunt layout refused	drive	HOLDS	
+b4	options/error/hybrid_with_wood	wood furnace on refuses the second source	drive	HOLDS	
+b4	options/error/invalid_peak_hours	24h ranges accepted, other text refused	drive	HOLDS	
+b4	options/error/invalid_peak_months	ranges and single months accepted, other refused	drive	HOLDS	
+b4	options/error/no_setting_found	an unmatched search text is refused	drive	HOLDS	
+b4	options/error/partload_derate_above_limit	0.44 fits 1-5 kW, 0.45 not; 0.16 fits 4-5 kW, 0.17 not	drive	HOLDS	
+b4	options/error/prefill_nothing_suggested	a source holding nothing is refused	drive	HOLDS	
+b4	options/error/prefill_nothing_suggested	also refused when every value is already set	drive	HOLDS	
+b4	options/error/pv_forecast_unreadable	a state-only sensor is refused	drive	HOLDS	
+b4	options/error/pv_forecast_no_unit	an unknown unit is refused; W kW MW mW Wh kWh MWh accepted	drive	HOLDS	
+b4	options/error/room_source_needs_input	a kind with no sensor or switch is refused	drive	HOLDS	
+b4	options/error/room_source_entity_shared	an entity used by two sources is refused	drive	HOLDS	
+b4	O/modbus_prefill/D	the Heat pump telemetry page holds the electric heater slots	value	HOLDS	
+b4	O/factory_reset/D	learned-only reset voids heat loss and keeps settings	drive	HOLDS	

@@ -1,0 +1,41 @@
+s9	translations/fi.json#a3c0039bc9.1	pump heat goes into the buffer and the heating circuits draw from it	drive	HOLDS	
+s9	translations/fi.json#4ee415644d.1	pump heat goes into the buffer and the heating circuits draw from it	drive	HOLDS	
+s9	translations/fi.json#4ee415644d.1	the yes answer records a store-sized 500 l, which a throttling valve turns into a store	drive	HOLDS	
+s9	translations/fi.json#6abff6c1a0.1	fire heat enters the heating system the pump serves: the plan buys less pump energy (furnace itself external)	drive	HOLDS	
+s9	translations/fi.json#c002726e5f	pump heat is planned only where its cost per kWh of heat is at or below the source's	drive	HOLDS	
+s9	translations/fi.json#c002726e5f	a cycle that plans the source writes nothing to the source's switch	drive	HOLDS	
+s9	translations/fi.json#2520ba684d	price tiles and priced wear leave the plan as it was; wear autotune changes it (scores, reports, narrative have no switch)	drive	HOLDS	
+s9	translations/fi.json#7bb6cb9b4e	planned offset is higher in the cheap quarter than the dear quarter; flat prices give no such gap	drive	HOLDS	
+s9	translations/fi.json#7bb6cb9b4e	the offset goes to the MQTT topic and to a number entity; offset and stored-setting kinds both exist	drive	HOLDS	
+s9	translations/fi.json#5a438c0b4d.31	upper_emitter_kinds may be left out of the submission	drive	HOLDS	
+s9	translations/fi.json#5a438c0b4d.32	upper_radiators_size may be left out of the submission	drive	HOLDS	
+s9	translations/fi.json#5a438c0b4d.33	upper_floor_size may be left out of the submission	drive	HOLDS	
+s9	translations/fi.json#5a438c0b4d.34	upper_fan_convectors_size may be left out of the submission	drive	HOLDS	
+s9	translations/fi.json#5a438c0b4d.35	lower_emitter_kinds may be left out of the submission	drive	HOLDS	
+s9	translations/fi.json#5a438c0b4d.36	lower_radiators_size may be left out of the submission	drive	HOLDS	
+s9	translations/fi.json#5a438c0b4d.37	lower_floor_size may be left out of the submission	drive	HOLDS	
+s9	translations/fi.json#5a438c0b4d.38	lower_fan_convectors_size may be left out of the submission	drive	HOLDS	
+s9	translations/fi.json#7b7ea1da99.1	with a windy spell forecast, higher sensitivity buys more heat beforehand; calm forecast: no change	drive	HOLDS	
+s9	translations/fi.json#63fc475398	derate 0 makes COP independent of power, 0.1 does not (0.05-0.15 for real units is external)	drive	HOLDS	
+s9	translations/fi.json#d95a039dc1	off-peak factor 0 bills stacked off-peak hours nothing, 0.5 half (market half-rate external)	drive	HOLDS	
+s9	translations/fi.json#d95a039dc1	with factor 0 the plan stacks a higher night peak than when night counts in full	drive	HOLDS	
+s9	translations/fi.json#3c9eed03b6	by default three high hours of one morning bill as one peak (Swedish tariffs themselves external)	drive	HOLDS	
+s9	translations/fi.json#38e38ca30e	a stated return adds heat before it, bought below the mean and below the arrival price	drive	HOLDS	
+s9	translations/fi.json#bc634ae813	with the watchdog off a days-old reading is accepted as current, with it on it is refused	drive	HOLDS	
+s9	translations/fi.json#bc634ae813	the house learner moves on the flat line and the moved scale is restored after a restart	drive	HOLDS	
+s9	translations/fi.json#2cc7494f26	the house step is held within 0.8 degC and aborts beyond it (whether that is noticed is human)	drive	HOLDS	
+s9	translations/fi.json#0c45a43fb3	with or without the electric counter alone, plan and learned values match over 8 cycles; adding heat counter differs	drive	HOLDS	
+s9	translations/fi.json#ce99fb6f1f	heat plus electric counter gives a measured COP; the electric counter alone gives none	drive	HOLDS	
+s9	translations/fi.json#ce99fb6f1f	a closed counter span hands the house heat-loss learner the delivered 12 kWh over 2 h as 6 kW	drive	HOLDS	
+s9	translations/fi.json#b849f2834f	with power and thermal meters the COP is recorded as measured; without thermal none	drive	HOLDS	
+s9	translations/fi.json#b849f2834f	house-loss replay and capacity curve both take the metered 5.5 kW	drive	HOLDS	
+s9	translations/fi.json#0f5bae794c	only metered heat over metered power is recorded as a measured COP; an estimated power meter is not	drive	HOLDS	
+s9	translations/fi.json#0f5bae794c	the COP scale learner trains on metered and on estimated power	drive	HOLDS	
+s9	translations/fi.json#0f5bae794c	the capacity curve learner also trains on an estimated power meter	drive	CONTRADICTS	
+s9	translations/fi.json#02de0d0098	with no power meter the element goes unnoticed without this entity and is noticed with it	drive	HOLDS	
+s9	translations/fi.json#02de0d0098	with a power meter the element is noticed from the draw without this entity	drive	HOLDS	
+s9	translations/fi.json#5bce4b2aea	the configured fee is added to fed Tibber-shaped rows (what Tibber includes is external)	drive	HOLDS	
+s9	translations/fi.json#5bce4b2aea	the configured fee is added to a price sensor's own figure	drive	HOLDS	
+s9	translations/fi.json#0909460595.1	the package's alarm entity is prefilled and any 'on' reads as a fault (that it ORs warnings is the package's)	drive	HOLDS	
+s9	translations/fi.json#b04985386f.1	the default cold-water inlet temperature is 10 degC	value	HOLDS	
+s9	translations/fi.json#b5e210affb.1	the named menu 'Hot water tank and inlet' holds 'Cold water inlet temperature'	value	HOLDS	

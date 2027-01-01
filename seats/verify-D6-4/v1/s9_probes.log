@@ -1,0 +1,58 @@
+CONTRADICTED da tank_memory:tank_levels combi_probe_credits_fire K0293,K0903
+CONTRADICTED da thermal_model:ceiling_probe_install probe_needs_measured_flow K0569,K0573,K0574
+CONTRADICTED da thermal_model:modulation_floor_flow_c floor_is_inlet_plus_lift K0690,K0708
+CONTRADICTED da coordinator:HeatPumpOptimizerCoordinator._confidence_margins margin_is_the_error K1022
+CONTRADICTED da price_tiles:take one_tile_per_solve K1026
+CONTRADICTED da emitters:emitter_circuits plan_counts_on_hot_radiators K1090
+CONTRADICTED da thermal_model:InstallCapability.can_duty_cycle on_off_needs_setpoint K1136
+CONTRADICTED da pump_arbiter:_experiment_duty sweep_pauses_hot_water K1239
+CONTRADICTED da debugger:trace_cell only_switch_text_kept K1245
+CONTRADICTED da valve_store:metered_step metered_house_heat_replaces_model K1323
+CONTRADICTED da duty_legs:leg_rule both_step_is_hot_water_first K1361
+CONTRADICTED da thermal_model:ThermalModel.curve_flow_temp bias_only_recorded K1414
+CONTRADICTED da config_flow:HeatPumpOptimizerConfigFlow.async_step_quick_setup wizard_unchanged_while_off K1619
+The disinfection switch switch.d did not read back on after turn_on
+CONTRADICTED da disinfection:DisinfectionSwitch._write notice_means_ha_refused K2002
+Could not turn_on the disinfection switch switch.d: refused
+CONTRADICTED da disinfection:DisinfectionSwitch.turn_on retried_every_update K2003
+CONTRADICTED da running_cycle:judge every_short_try_waits K2017
+CONTRADICTED da dhw_charges:place_legionella_step no_cycle_without_a_long_stretch K2018
+CONTRADICTED da running_cycle:judge short_written_cycle_retried_next_day K2072
+CONTRADICTED da thermal_model:ThermalParameters.dhw_max_temp never_above_setpoint K2082
+CONTRADICTED da boost:supply_link cooling_switches_nothing K2184,K2188
+CONTRADICTED da hybrid_source:_freeze_reason frozen_while_available K2513
+CONTRADICTED da solve_pipeline:SolvePipeline.run_solve lost_prices_raise_the_failure_notice K1942
+CONTRADICTED da setup_check:outlet_limit every_run_ends_there K2312
+CONTRADICTED da setup_check:loop_level ignored_reading_raises_notice K0283
+CONTRADICTED da translations/da.json:options.step.grid_connection.data.silent_mode_power_fraction named K0459,K0460
+CONTRADICTED da translations/da.json:options.step.learning_features.sections.plant.data.immersion_feedback_enabled named K1405
+CONTRADICTED da translations/da.json:entity.sensor.cost_power_headroom.name named K1492
+CONTRADICTED da translations/da.json:options.step.thermal_model.data.compressor_modulation named K1654
+CONTRADICTED da translations/da.json:options.step.entities_pump.data.heat_pump_duty_entity named K1843
+CONTRADICTED curve curve_learning:CurveLearner.record_day bias_well_inside_range 9f5571637e
+CONTRADICTED curve coordinator:HeatPumpOptimizerCoordinator.async_publish_current_action guard_overrides_off 708dc4d1db
+CONTRADICTED curve __init__:async_unload_entry removal_writes_nothing 85c4fbf4e3
+CONTRADICTED automations coordinator:HeatPumpOptimizerCoordinator._power_headroom unavailable_only_unbounded e353400f07
+CONTRADICTED automations coordinator:HeatPumpOptimizerCoordinator._power_headroom tariff_makes_it_report 1683e34076
+CONTRADICTED automations coordinator:HeatPumpOptimizerCoordinator._power_headroom tariff_only_reads_zero 9a4e41150a
+CONTRADICTED automations price_model:prices_from_entity_state price_is_spot_plus_fee 1e02d4340f
+CONTRADICTED automations sensor:PowerHeadroomSensor.native_unit_of_measurement number_fits_a_current_entity 6272681fe7
+CONTRADICTED automations manual_plan:ManualOverride.state_at (docs/automations.md condition) same_override_never_refires 87344eb218
+CONTRADICTED automations inputs:InputHealth.details every_late_input_fires 832e3118c3
+CONTRADICTED automations notifier:_manual once_per_release 6283eef291
+CONTRADICTED index entry_config:EntryConfig.solar_aperture_learning_enabled learner_runs 0c9c1ba6e6
+CONTRADICTED index entry_config:EntryConfig.internal_gains_learning_enabled learner_runs 0c9c1ba6e6
+CONTRADICTED index entry_config:EntryConfig.comfort_learning_enabled learner_runs 4c15fe28c4
+CONTRADICTED index entry_config:EntryConfig.curve_learning_enabled learner_runs 4c15fe28c4
+CONTRADICTED index entry_config:EntryConfig.dhw_quantile_targets_enabled learner_runs 7b34f8171a
+CONTRADICTED index coordinator:HeatPumpOptimizerCoordinator._contract_comparison settled_three_ways b58f9e4d44
+RESULT da_contradicted=29 count
+RESULT curve_contradicted=3 count
+RESULT automations_contradicted=8 count
+RESULT index_contradicted=6 count
+RESULT probes=46 count
+RESULT errors=0 count
+RESULT thread_factor=1.00 ratio
+RESULT load1=1.61 load
+RESULT swapins=0 count
+rc=0 load=2.28

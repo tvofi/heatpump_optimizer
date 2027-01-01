@@ -1,0 +1,19 @@
+moved 55 functions, 844 lines out of optimizer.py
+{
+ "admissible": false,
+ "dS": -1.0,
+ "missing": [],
+ "rises": [
+  "layer_violations 1->2",
+  "private_cross_module 2->3"
+ ],
+ "terms": {
+  "layer_violations": -0.585,
+  "private_cross_module": -0.415
+ },
+ "verdict": "WORSENS"
+}
+ 
+RESULT optimizer_split_abs_dS=1.0000 score
+RESULT moved_lines=844 lines
+rc=0

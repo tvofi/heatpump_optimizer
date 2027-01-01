@@ -1,0 +1,138 @@
+b3	O/thermal_model/dd/compressor_modulation	Automatic: switch + setpoint, no frequency entity -> on/off	drive	HOLDS	
+b3	O/thermal_model/dd/compressor_modulation	Automatic: power switch alone (no setpoint) -> modulating ('anything else')	drive	CONTRADICTS	
+b3	O/thermal_model/dd/compressor_modulation	Automatic: setpoint alone -> modulating	drive	HOLDS	
+b3	O/thermal_model/dd/compressor_modulation	Automatic: nothing mapped -> modulating	drive	HOLDS	
+b3	O/thermal_model/dd/compressor_modulation	Automatic: switch + setpoint + frequency number entity (observe) -> modulating	drive	HOLDS	
+b3	O/thermal_model/dd/compressor_modulation	Automatic: switch + frequency number entity (control) -> modulating	drive	HOLDS	
+b3	O/thermal_model/dd/compressor_modulation	Automatic: stored legacy clamp_planned_levels=True with nothing mapped -> modulating	drive	CONTRADICTS	
+b3	O/thermal_model/dd/compressor_modulation	On/off declared overrides a frequency entity	drive	HOLDS	
+b3	O/thermal_model/dd/compressor_modulation	Modulating declared overrides switch+setpoint	drive	HOLDS	
+b3	O/thermal_model/dd/compressor_modulation	On/off: every planned step (space+hot water together) is 0 or within [min,max]	drive	HOLDS	
+b3	O/thermal_model/dd/compressor_modulation	Modulating: the plan may book a level below min power	drive	HOLDS	
+b3	O/away/dd/away_presence_entity	toggle (override) makes away although person is home	drive	HOLDS	
+b3	O/away/dd/away_presence_entity	person not_home means away with toggle off	drive	HOLDS	
+b3	O/away/dd/away_presence_entity	person/tracker/calendar/occupancy polarity	drive	HOLDS	
+b3	O/away/dd/holiday_calendar_entity	calendar on yields the date, off none	drive	HOLDS	
+b3	O/away/dd/holiday_calendar_entity	holiday date uses holiday comfort	drive	HOLDS	
+b3	O/away/dd/holiday_calendar_entity	away setback wins over holiday	drive	HOLDS	
+b3	O/building_preset/§/derivation/dd/building_preset_enabled	enabled save overwrites mass, loss and slab values	drive	HOLDS	
+b3	O/building_preset/§/derivation/dd/building_preset_enabled	disabled save writes no thermal values	drive	HOLDS	
+b3	O/building_preset/§/emitters/data/upper_radiators_size	size field offered in kW for the floor	value	HOLDS	
+b3	O/building_preset/§/emitters/data/upper_fan_convectors_size	size field offered in kW for the floor	value	HOLDS	
+b3	O/building_preset/§/emitters/data/lower_radiators_size	size field offered in kW for the floor	value	HOLDS	
+b3	O/building_preset/§/emitters/data/lower_fan_convectors_size	size field offered in kW for the floor	value	HOLDS	
+b3	O/building_preset/§/emitters/dd/lower_emitter_kinds	single-zone house uses the lower fields only	drive	HOLDS	
+b3	O/building_preset/§/emitters/dd/lower_emitter_kinds	none picked: the floor answer stands (nothing listed)	drive	HOLDS	
+b3	O/building_preset/§/emitters/dd/lower_emitter_kinds	several kinds per floor incl. fan convectors accepted	drive	HOLDS	
+b3	O/building_preset/§/emitters/dd/upper_emitter_kinds	split equal unless every kind has a size, else by size	drive	HOLDS	
+b3	O/building_preset/§/emitters/dd/upper_fan_convectors_size	unpicked fan entity: fan read as running (no entity in default)	value	HOLDS	
+b3	O/building_preset/§/emitters/dd/upper_radiators_size	radiators give more than proportionally from hotter water	drive	HOLDS	
+b3	O/building_preset/§/emitters/dd/upper_floor_size	floor size unit is m2	value	HOLDS	
+b3	O/building_preset/§/climate/dd/window_area	changing it restarts the learned solar factor	drive	HOLDS	
+b3	O/building_preset/§/climate/dd/window_area	more of it means more modelled solar heat	drive	HOLDS	
+b3	O/building_preset/§/climate/dd/solar_heat_gain_coefficient	changing it restarts the learned solar factor	drive	HOLDS	
+b3	O/building_preset/§/climate/dd/solar_heat_gain_coefficient	more of it means more modelled solar heat	drive	HOLDS	
+b3	O/entities_metering/§/compressor/dd/compressor_freq_entity	default mode is observe	drive	HOLDS	
+b3	O/entities_metering/§/compressor/dd/compressor_freq_sensor	sensor alone is enough to observe; control needs the number	drive	HOLDS	
+b3	O/entities_metering/§/compressor/dd/compressor_freq_max_hz	number entity's own max/min win	drive	HOLDS	
+b3	O/entities_metering/§/compressor/dd/compressor_freq_min_hz	options range used when number publishes none	drive	HOLDS	
+b3	O/entities_metering/§/compressor/dd/compressor_freq_sensor	sensor reading beats the number's echo	drive	HOLDS	
+b3	O/entities_metering/§/compressor/dd/freq_control_mode	at most one write per five minutes	value	HOLDS	
+b3	O/entities_metering/§/compressor/dd/freq_control_mode	stands down after three divergent ticks	value	HOLDS	
+b3	O/entities_metering/§/compressor/dd/freq_control_mode	grace tick then third strike trips	drive	HOLDS	
+b3	O/entities_metering/§/compressor/dd/freq_control_mode	control needs the number entity	drive	HOLDS	
+b3	O/entities_metering/§/flow/dd/flow_meter_entity	L/min, L/s, m3/h, kg/s all read	drive	HOLDS	
+b3	O/entities_metering/§/flow/dd/flow_meter_entity	needs both pump water sensors	drive	HOLDS	
+b3	O/entities_metering/§/flow/dd/flow_meter_entity	heat energy or thermal power meter outranks it	drive	HOLDS	
+b3	O/entities_metering/§/flow/dd/house_flow_meter_entity	house heat needs all of flow and both temps	drive	HOLDS	
+b3	O/entities_metering/§/flow/dd/house_supply_temp_entity	house heat needs all of flow and both temps	drive	HOLDS	
+b3	O/entities_metering/§/flow/dd/house_return_temp_entity	house heat needs all of flow and both temps	drive	HOLDS	
+b3	O/entities_metering/§/flow/dd/house_supply_temp_entity	kept only with a house flow sensor	drive	HOLDS	
+b3	O/entities_metering/§/flow/dd/house_return_temp_entity	kept only with a house flow sensor	drive	HOLDS	
+b3	O/entities_metering/§/meters/dd/heat_meter_sees_dhw	off: hot-water runs record no measured COP, on: they do	drive	HOLDS	
+b3	O/entities_metering/§/meters/dd/heat_pump_cop_sees_dhw	unset follows the heat setting; off records none	drive	HOLDS	
+b3	O/entities_metering/§/meters/dd/heat_pump_cop_entity	readings outside 0.5..10 ignored	drive	HOLDS	
+b3	O/entities_metering/§/meters/dd/heat_pump_cop_entity	needs the power meter or a heat energy meter	drive	HOLDS	
+b3	O/entities_metering/§/meters/dd/heat_pump_energy_entity	alone it makes no COP measured	drive	HOLDS	
+b3	O/entities_metering/§/meters/dd/heat_pump_energy_entity	with heat counter the COP divides by it	drive	HOLDS	
+b3	O/entities_metering/§/meters/dd/heat_pump_thermal_power_entity	watts read as kW and beats the flow sensor	drive	HOLDS	
+b3	O/entities_metering/§/meters/dd/heat_pump_heat_energy_entity	counter replaces thermal power and flow readings	drive	HOLDS	
+b3	O/entities_metering/§/meters/dd/heat_pump_power_entity	without it efficiency is not measured	drive	HOLDS	
+b3	O/entities_metering/§/meters/dd/heat_pump_power_entity	watts or kilowatts	drive	HOLDS	
+b3	O/entities_pump/dd/dhw_hysteresis_entity	K/C as is, F scaled, 0..20 K, else unread	drive	HOLDS	
+b3	O/entities_pump/dd/space_hysteresis_entity	K/C as is, F scaled, 0..20 K, else unread	drive	HOLDS	
+b3	O/entities_pump/dd/dhw_hysteresis_entity	start temp is target minus hysteresis; empty/0 = no gate	drive	HOLDS	
+b3	O/entities_pump/dd/space_hysteresis_entity	lift never smaller than the hysteresis	drive	HOLDS	
+b3	O/entities_pump/dd/heat_pump_backup_heater_entity	on: meter not read as efficiency measurement	drive	HOLDS	
+b3	O/entities_pump/dd/heat_pump_dhw_booster_entity	on: meter not read as efficiency measurement	drive	HOLDS	
+b3	O/entities_pump/dd/heat_pump_capacity_limited_entity	on: draw distorted for learning but not resistive heat	drive	HOLDS	
+b3	O/entities_pump/dd/heat_pump_duty_entity	reads heating, hot_water, defrost, idle/no_request	drive	HOLDS	
+b3	O/entities_pump/dd/heat_pump_fault_entity	on freezes learning, off does not	drive	HOLDS	
+b3	O/entities_pump/dd/heat_pump_supply_temp_entity	price-lift is off by default and on only when the page option is set	drive	HOLDS	
+b3	O/entities_pump/dd/mode_leg_dhw_min_minutes	0 turns it off	value	HOLDS	
+b3	O/entities_pump/dd/mode_leg_heat_min_minutes	0 turns it off	value	HOLDS	
+b3	O/entities_pump/dd/no_cooling_circuit	off by default	value	HOLDS	
+b3	O/entities_pump/dd/no_cooling_circuit	writes at most once every 5 minutes	value	HOLDS	
+b3	O/entities_pump/dd/no_cooling_circuit	on: Cooling -> Heating, Cooling + DHW -> Heating + DHW	drive	HOLDS	
+b3	O/entities_pump/dd/no_cooling_circuit	off, Optimizer off, or sensor entity: nothing written	drive	HOLDS	
+b3	O/entities_pump/dd/pump_duty_mode	default Off	value	HOLDS	
+b3	O/entities_pump/dd/pump_duty_mode	Observe sends no duty command	drive	HOLDS	
+b3	O/grid_connection/dd/fuse_guard_enabled	caps plan at fuse minus house, never below zero	drive	HOLDS	
+b3	O/grid_connection/dd/main_fuse_amperes	fuse alone caps nothing; 0 unconfigured	drive	HOLDS	
+b3	O/grid_connection/dd/peak_guard_enabled	offered with hot water or a heat-curve output only	drive	HOLDS	
+b3	O/grid_connection/dd/peak_guard_enabled	comfort floor releases the guard	drive	HOLDS	
+b3	O/grid_connection/dd/silent_mode_power_fraction	1.0 caps nothing; floor is CAPACITY_FLOOR_FRACTION	drive	HOLDS	
+b3	O/grid_connection/dd/silent_mode_power_fraction	slider minimum equals the capacity floor	value	HOLDS	
+b3	O/grid_connection/dd/silent_mode_windows	cap only inside the window; empty plans without	drive	HOLDS	
+b3	O/hot_water_pumps/dd/vvc_pump_entity	runs only in windows plus lead; no windows -> on	drive	HOLDS	
+b3	O/hot_water_pumps/dd/vvc_pump_entity	hot water off leaves it on	drive	HOLDS	
+b3	O/hot_water_tank/§/disinfection/dd/dhw_disinfection_mode	observe never writes; control turns on then off	drive	HOLDS	
+b3	O/hot_water_tank/§/disinfection/dd/dhw_disinfection_switch_entity	observe never writes; control turns on then off	drive	HOLDS	
+b3	O/hot_water_tank/§/disinfection/dd/dhw_disinfection_mode	not turned on while mode makes no hot water	drive	HOLDS	
+b3	O/hot_water_tank/§/disinfection/dd/dhw_disinfection_mode	switch already on is left alone	drive	HOLDS	
+b3	O/hot_water_tank/§/disinfection/dd/dhw_disinfection_mode	control needs the switch	drive	HOLDS	
+b3	O/hot_water_tank/§/disinfection/dd/dhw_legionella_min_interval_days	default re-run gap is 5 days	value	HOLDS	
+b3	O/hot_water_tank/§/disinfection/dd/dhw_elastic_legionella_enabled	14d interval, 5d gap: early on cheap price from day 5 (9 days early)	drive	HOLDS	
+b3	O/hot_water_tank/§/disinfection/dd/dhw_elastic_legionella_enabled	deadline honoured regardless of price	drive	HOLDS	
+b3	O/hot_water_tank/§/disinfection/dd/dhw_legionella_min_interval_days	does nothing while option off; due cycle never delayed	drive	HOLDS	
+b3	O/away/dd/away_dhw_min_temperature	away lowers hot-water minimum and leaves the legionella interval alone	drive	HOLDS	
+b3	O/hot_water_tank/§/inlet/dd/dhw_inlet_entity	live inlet reading used instead of the model	drive	HOLDS	
+b3	O/learning/dd/comfort_learning_enabled	overrides adjust the comfort setting in opposite directions, boundedly	drive	HOLDS	
+b3	O/learning/dd/staleness_watchdog_enabled	on: old value treated as missing; off: accepted	drive	HOLDS	
+b3	O/learning/dd/system_identification_enabled	sweep holds up to five levels	value	HOLDS	
+b3	O/learning/dd/system_identification_enabled	probe/sweep last at most 2.5 hours	value	HOLDS	
+b3	O/rooms/dd/room_temperature_entities	up to 32 rooms	value	HOLDS	
+b3	O/rooms/dd/room_temperature_entities	unavailable room left out of average	drive	HOLDS	
+b3	O/rooms/D	publishes average and coldest-warmest spread	drive	HOLDS	
+b3	O/rooms/dd/room_lift_enabled	off by default	value	HOLDS	
+b3	O/rooms/dd/room_lift_enabled	lifts by shortfall beyond the house's, max 1 C	drive	HOLDS	
+b3	O/rooms/dd/room_lift_enabled	off/cool rooms ignored	drive	HOLDS	
+b3	O/rooms/dd/room_lift_enabled	yields to economy, window, away, manual, two-zone	drive	HOLDS	
+b3	O/rooms/D	a room below target can raise the held temperature	drive	HOLDS	
+b3	O/solar_pv/dd/pv_export_price	surplus-covered kWh is priced at the export price	drive	HOLDS	
+b3	O/solar_pv/dd/pv_enabled	surplus makes a draw cheaper than imported power	drive	HOLDS	
+b3	O/solar_pv/dd/pv_peak_kw	production scales with peak kW	drive	HOLDS	
+b3	O/solar_pv/dd/pv_production_entity	live sensor replaces step 0 only, capped at capacity	drive	HOLDS	
+b3	O/solar_pv/dd/pv_forecast_entities	up to 8 sensors	value	HOLDS	
+b3	O/solar_pv/dd/pv_forecast_entities	older than 1440 min is stale	value	HOLDS	
+b3	O/solar_pv/dd/pv_forecast_entities	covered steps skip efficiency damping; uncovered keep the model	drive	HOLDS	
+b3	O/thermal_model/D	zone mass/loss absent from a two-zone house's page	drive	HOLDS	
+b3	O/thermal_model/dd/house_thermal_mass	offered for one zone only	drive	HOLDS	
+b3	O/thermal_model/D	empty number keeps current value (never saved)	drive	HOLDS	
+b3	O/thermal_model/D	zone value turns two-zone on under Automatic	drive	HOLDS	
+b3	O/thermal_model/dd/heat_pump_cop_map	the stated text format parses; empty removes	drive	HOLDS	
+b3	O/thermal_model/dd/heat_pump_cop_map	map change restarts the learned COP correction	drive	HOLDS	
+b3	O/thermal_model/dd/heat_pump_cop_map_includes_defrost	flag carried on the map	value	HOLDS	
+b3	O/thermal_model/dd/heat_pump_cop_nominal	without map, change restarts learned COP; with map not	drive	HOLDS	
+b3	O/thermal_model/dd/heat_pump_max_outlet_temp	outlet ceiling carried, empty = unknown	drive	HOLDS	
+b3	O/thermal_model/dd/house_thermal_mass	radiator one-zone: heavy floor added to room mass; floor heating: counted in slab	drive	HOLDS	
+b3	O/quick_setup/D	submit without changes writes nothing	drive	HOLDS	
+b3	O/entities_pump/dd/mode_leg_dhw_min_minutes	a shorter hot-water run is lengthened to the minimum	drive	HOLDS	
+b3	O/entities_pump/dd/mode_leg_heat_min_minutes	short heating between two hot-water runs is served as hot water	drive	HOLDS	
+b3	O/entities_pump/dd/heat_pump_dhw_booster_entity	recurring rescues raise readiness only with immersion feedback on	drive	HOLDS	
+b3	O/hot_water_tank/§/heavy_days/dd/dhw_quantile_targets_enabled	no evidence gives no target; default off	drive	HOLDS	
+b3	O/quick_setup/D	asks the same house questions as the initial quick setup	drive	HOLDS	
+b3	O/quick_setup/D	a changed answer re-derives the thermal model	drive	HOLDS	
+b3	O/solar_pv/dd/pv_export_price_entity	a live entity replaces the fixed export price; without a reading the fixed one stands	drive	HOLDS	
+b3	O/learning/dd/system_identification_enabled	nothing runs without being armed	drive	HOLDS	
+b3	O/thermal_model/dd/house_heat_loss_coefficient	edit re-anchors the learned factor: no evidence trusts the new value, much evidence keeps the measured loss	drive	HOLDS	

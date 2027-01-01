@@ -1,0 +1,8 @@
+b9	comfort_band.py:157	fi: the cap, the tap, the asked minimum and the tank needed each fill their own place	drive	CONTRADICTS	
+b9	translations/fi.json#d6eb6095b8	a combi tank whose hot water probe reads gives a fire its credit	drive	CONTRADICTS	
+RESULT probes_holds=5 facts
+RESULT probes_contradicts=2 facts
+RESULT probes_error=0 facts
+RESULT thread_factor=1.000
+RESULT load1=6.08
+RESULT swapins=0

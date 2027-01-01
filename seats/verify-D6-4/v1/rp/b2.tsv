@@ -1,0 +1,195 @@
+b2	O/building/§/buffer/dd/buffer_max_temperature	no charge step lifts the tank above the configured maximum	drive	HOLDS	
+b2	O/building/§/buffer/dd/buffer_tank_volume	store only with throttling valve AND >=100 L	drive	HOLDS	
+b2	O/building/§/buffer/dd/buffer_tank_volume	combi store: buffer and hot water volumes together make the tank (60+60 is a store)	drive	HOLDS	
+b2	O/building/§/combi/dd/combi_store	needs a throttling valve	drive	HOLDS	
+b2	O/building/§/combi/dd/combi_store	needs >=100 L in the two parts together	drive	HOLDS	
+b2	O/building/§/combi/dd/combi_store	needs hot water on	drive	HOLDS	
+b2	O/building/§/combi/dd/combi_store	no wood coil heating the hot water	drive	HOLDS	
+b2	O/building/§/combi/dd/combi_store	layered: lower part not warmed; not-clearly-different share warms it	drive	HOLDS	
+b2	O/building/§/circulation/dd/space_circulation_pump_entity	paused in idle warm slots	drive	HOLDS	
+b2	O/building/§/circulation/dd/space_circulation_pump_entity	runs when freezing outside	drive	HOLDS	
+b2	O/building/§/circulation/dd/space_circulation_pump_entity	runs when a room is near its comfort floor	drive	HOLDS	
+b2	O/building/§/circulation/dd/space_circulation_pump_entity	warm-room stand needs valve and >=100 L	drive	HOLDS	
+b2	O/building/§/circulation/dd/space_circulation_pump_entity	not when the tank also makes hot water	drive	HOLDS	
+b2	O/building/§/circulation/dd/space_circulation_pump_entity	wood tank outside two-tank layout: idle slots only	drive	HOLDS	
+b2	O/building/§/circulation/dd/space_circulation_pump_entity	stand begins at top of band and holds until a room is back at the day's target	drive	HOLDS	
+b2	O/building/§/circulation/dd/upper_fan_entity	off reading marks the fans still (not used for learning); unreadable means running	drive	HOLDS	
+b2	O/building/§/hybrid/dd/hybrid_source_enabled	needs a throttling valve	drive	HOLDS	
+b2	O/building/§/hybrid/dd/hybrid_source_enabled	one tank only, no wood furnace	drive	HOLDS	
+b2	O/building/§/hybrid/dd/hybrid_source_cost	number used while no entity or entity not fresh	drive	HOLDS	
+b2	O/building/§/hybrid/dd/hybrid_source_cost_entity	fresh entity wins over the number	drive	HOLDS	
+b2	O/building/§/hybrid/dd/hybrid_source_availability_entity	on means available	drive	HOLDS	
+b2	O/building/§/hybrid/dd/hybrid_source_availability_entity	unavailable or unknown means not available	drive	HOLDS	
+b2	O/building/§/hybrid/dd/hybrid_source_availability_entity	not set means always available	drive	HOLDS	
+b2	O/building/§/hybrid/dd/hybrid_source_capacity_kw	0 covers any demand; a number caps it	drive	HOLDS	
+b2	O/building/§/hybrid/dd/hybrid_source_hold_temp	0 means no hold (tops up to curve); a number is held	drive	HOLDS	
+b2	O/building/§/hybrid/dd/hybrid_source_owns_dhw	on + available: hot water owned by the source; not while unavailable	drive	HOLDS	
+b2	O/building/§/plant_room/dd/buffer_room_temp_entity	live probe replaces the room number for the buffer only; number used when unread	drive	HOLDS	
+b2	O/building/§/plant_room/dd/buffer_room_temp_entity	a colder probe raises the buffer's standing loss	drive	HOLDS	
+b2	O/building/§/plant_room/dd/buffer_room_temp_entity	hot water tank keeps the number; combi tank takes the probe	drive	HOLDS	
+b2	O/building/§/room_source/dd/room_source_a_kind	the five named kinds are offered and resolve	drive	HOLDS	
+b2	O/building/§/room_source/dd/room_source_a_kind	choosing a kind with no sensor or switch is refused	drive	HOLDS	
+b2	O/building/§/room_source/dd/room_source_a_surface_coeff	preset differs by kind and a typed value overrides it	drive	HOLDS	
+b2	O/building/§/room_source/dd/room_source_a_firing_kwh	preset differs by kind and a typed value overrides it	drive	HOLDS	
+b2	O/building/§/room_source/dd/room_source_a_burn_hours	preset differs by kind and a typed value overrides it	drive	HOLDS	
+b2	O/building/§/room_source/dd/room_source_a_decay_hours	preset differs by kind and a typed value overrides it	drive	HOLDS	
+b2	O/building/§/room_source/dd/room_source_a_factor	preset 1.0 for electric resistance, 3.0 air-to-air	value	HOLDS	
+b2	O/building/§/room_source/dd/room_source_a_factor	heat = measured electrical power x factor	drive	HOLDS	
+b2	O/building/§/room_source/dd/room_source_a_rated_kw	rated output used when only an on/off flag	drive	HOLDS	
+b2	O/building/§/room_source/dd/room_source_a_rated_kw	a set rated output bounds a stored source's forecast peak	drive	CONTRADICTS	
+b2	O/building/§/room_source/dd/room_source_a_surface_coeff	output is coeff kW per degree above room	drive	HOLDS	
+b2	O/building/§/room_source/dd/room_source_a_firing_kwh	one completed batch delivers that energy	drive	HOLDS	
+b2	O/building/§/room_source/dd/room_source_a_decay_hours	stored heat decays exponentially with that time constant	drive	HOLDS	
+b2	O/building/§/room_source/dd/room_source_a_burn_hours	charging stops after the burn duration	drive	HOLDS	
+b2	O/building/§/valve/dd/flow_curve_cop_enabled	off by default	value	HOLDS	
+b2	O/building/§/valve/dd/flow_curve_cop_enabled	on: a hotter supply costs more (lower COP)	drive	HOLDS	
+b2	O/building/§/valve/dd/flow_curve_cop_enabled	not available behind a mixing valve	drive	HOLDS	
+b2	O/building/§/valve/dd/flow_curve_cop_enabled	learned offset lowers at most 15 K	drive	HOLDS	
+b2	O/building/§/valve/dd/flow_curve_cop_enabled	learned offset raises at most to a 75 C supply	drive	HOLDS	
+b2	O/building/§/valve/dd/flow_curve_cop_enabled	health watch judges at a common water temperature	drive	HOLDS	
+b2	O/building/§/valve/dd/flow_curve_cop_enabled	no fresh supply reading: watch skips space heating	drive	HOLDS	
+b2	O/building/§/valve/dd/mixing_valve_target_entity	entity reading replaces the fixed value; fixed kept when unread	drive	HOLDS	
+b2	O/building/§/valve/dd/mixing_valve_write_entity	writes to the entity, and again only when the answer changes	drive	HOLDS	
+b2	O/building/§/valve/dd/mixing_valve_write_entity	only the commanded mode writes	drive	HOLDS	
+b2	O/building/§/valve/dd/mixing_valve_write_target_kind	indoor is the default	value	HOLDS	
+b2	O/building/§/valve/dd/mixing_valve_write_target_kind	flow is derived from the model's flow curve (a water temperature above the room target)	drive	HOLDS	
+b2	O/building/§/valve/dd/mixing_valve_write_target_kind	flow is not written on a single-zone house	drive	HOLDS	
+b2	O/building/§/valve/dd/valve_outlet_temp_entity	emitter heat is learned only with a valve and an outlet temperature	drive	HOLDS	
+b2	O/building/§/valve/dd/mixing_valve_target	0 uses the top of the comfort band; a number is used as the room target	drive	HOLDS	
+b2	O/building/D	default valve setting is no mixing valve	value	HOLDS	
+b2	O/building/D	valve settings work single-zone and two-zone; only a flow write needs two-zone	drive	HOLDS	
+b2	O/building/§/wood/dd/dhw_wood_coil_enabled	effective only when the wood tank is modelled as its own store	drive	HOLDS	
+b2	O/building/§/wood/dd/external_heat_decay_minutes	heat keeps counting until the decay ends; longer holds longer	drive	HOLDS	
+b2	O/building/§/wood/dd/external_heat_detection_enabled	warming with the meter showing the pump off is detected	drive	HOLDS	
+b2	O/building/§/wood/dd/external_heat_detection_enabled	warming with frequency sensor off is detected	drive	HOLDS	
+b2	O/building/§/wood/dd/external_heat_detection_enabled	warming faster than the pump could is detected while it runs	drive	HOLDS	
+b2	O/building/§/wood/dd/external_heat_detection_enabled	no meter and no frequency: slow warming not attributed	drive	HOLDS	
+b2	O/building/§/wood/dd/external_heat_detection_enabled	while detected the block is on (off without it)	drive	HOLDS	
+b2	O/building/§/wood/dd/external_heat_entity	the entity can say lit and not lit	drive	HOLDS	
+b2	O/building/§/wood/dd/external_heat_entity	switch stays trusted however old	drive	HOLDS	
+b2	O/building/§/wood/dd/external_heat_entity	flue probe trusted up to an hour after last report	drive	HOLDS	
+b2	O/building/§/wood/dd/external_heat_entity	a 'no' overrules the automatic detection	drive	HOLDS	
+b2	O/building/§/wood/dd/valve_outlet_temp_entity	outlet with tank probes gives a fractional share, not all-or-nothing	drive	HOLDS	
+b2	O/building/§/wood/dd/valve_outlet_temp_entity	no pump-side tank reading: no credit	drive	HOLDS	
+b2	O/building/§/wood/dd/wood_furnace_enabled	off hides probes, detection and price	drive	HOLDS	
+b2	O/building/§/wood/dd/wood_furnace_enabled	a lone 500 L tank volume does not turn it on	drive	HOLDS	
+b2	O/building/§/wood/dd/wood_lighting_lead_minutes	lighting window opens that long before the cheaper window	drive	HOLDS	
+b2	O/building/§/wood/dd/wood_price_sek_m3	no price: comparison unavailable (no default)	drive	HOLDS	
+b2	O/building/§/wood/dd/wood_price_sek_m3	loose wood's price is per billed (loose) m3: same price buys less heat	drive	HOLDS	
+b2	O/comfort/§/weekend/dd/comfort_temp_day_weekend	defaults to the weekday value	drive	HOLDS	
+b2	O/comfort/§/weekend/dd/comfort_temp_night_weekend	defaults to the weekday value	drive	HOLDS	
+b2	O/comfort/§/weekend/dd/day_start_hour_weekend	weekend day temperature starts at this hour on weekends only	drive	HOLDS	
+b2	O/comfort/§/weekend/dd/day_end_hour_weekend	weekend night temperature takes over at this hour	drive	HOLDS	
+b2	O/comfort/§/mold/dd/indoor_humidity_entity	without a humidity sensor the guard stays off although switched on	drive	HOLDS	
+b2	O/comfort/§/mold/dd/mold_guard_enabled	floor only while switched on	drive	HOLDS	
+b2	O/comfort/§/mold/dd/mold_guard_enabled	floor never above the comfort target	drive	HOLDS	
+b2	O/comfort/§/mold/dd/mold_guard_enabled	floor keeps the cold spot at 80 % surface humidity	value	HOLDS	
+b2	O/comfort/§/mold/dd/mold_floor_breach_margin	sensor turns on only once the shortfall reaches the margin	drive	HOLDS	
+b2	O/comfort/§/holiday/dd/holiday_comfort_temp_day	day comfort on holiday-calendar days	drive	HOLDS	
+b2	O/comfort/§/holiday/dd/holiday_day_start_hour	holiday day temperature starts at this hour	drive	HOLDS	
+b2	O/comfort/§/holiday/dd/holiday_day_end_hour	holiday night temperature takes over at this hour	drive	HOLDS	
+b2	O/entities/§/indoor/dd/flow_min_lift_k	floor set-point = measured inlet + lift	drive	HOLDS	
+b2	O/entities/§/indoor/dd/flow_min_lift_k	default lift 5 K	value	HOLDS	
+b2	O/entities/§/indoor/dd/flow_min_lift_k	a return entity skips the valve outlet rung	drive	HOLDS	
+b2	O/entities/§/indoor/dd/flow_heat_c	default 55 C	value	HOLDS	
+b2	O/entities/§/indoor/dd/flow_heat_c	below 30 C is not offered; gate 25 flow / 20 return	value	HOLDS	
+b2	O/entities/§/indoor/dd/flow_heat_c	boost writes entity max (<=70); non-default ceiling caps it	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_unit	return terms sit 5 K below flow	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_unit	default unit is indoor (what an older version assumes)	value	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_unit	indoor target is not written to an entity that cannot hold it	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_high_limit_c	typed limit caps writes; empty means none	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_high_limit_c	lower of option and sensor applies	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_high_limit_c	boost stays under it too	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_high_limit_entity	sensor reading caps writes; empty changes nothing	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_high_limit_entity	lower of sensor and typed maximum applies	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_high_limit_entity	boost stays under it	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_low_limit_entity	frost hold raises the held set-point to the lower limit	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_low_limit_entity	stopped start-hold lift raised to the limit, never above open-loop value	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_power_feedback	on by default	value	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_power_feedback	constants 1 K/kW, offset +-1.5 K, at most 0.3 K under, 10 % floor, 5 min start hold	value	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_power_feedback	acts only with option on and a power sensor	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_power_feedback	unread supply turns the loop off	drive	HOLDS	
+b2	O/entities/§/indoor/dd/frost_hold	on by default	value	HOLDS	
+b2	O/entities/§/indoor/dd/frost_hold	idle step below threshold: switched back on if off, left on if on	drive	HOLDS	
+b2	O/entities/§/indoor/dd/frost_hold	stale or missing reading holds	drive	HOLDS	
+b2	O/entities/§/indoor/dd/frost_hold	released once reading is 1 K above threshold	drive	HOLDS	
+b2	O/entities/§/indoor/dd/frost_hold	opted out: pump switched off	drive	HOLDS	
+b2	O/entities/§/indoor/dd/frost_hold	no power switch: never acts	drive	HOLDS	
+b2	O/entities/§/indoor/dd/frost_hold	no outdoor sensor: forecast is the reading	drive	HOLDS	
+b2	O/entities/§/indoor/dd/frost_hold	set-point held at pump's own minimum	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_entity	number, input_number and climate are accepted	value	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_entity	arbiter controls only with duty Control and optimizer not off	drive	HOLDS	
+b2	O/entities/D	the space set-point entity is writable by the optimizer	drive	HOLDS	
+b2	O/entities/D	price source required: no token (or no price entity in entity mode) fails the fetch	drive	HOLDS	
+b2	O/entities/D	the weather source is a required setup field	value	HOLDS	
+b2	O/entities/§/indoor/dd/flow_heat_c	full planned power writes the ceiling, nothing above it	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_power_feedback	off: set-point runs from inlet+lift at lowest power to the ceiling at full	drive	HOLDS	
+b2	O/entities/§/indoor/dd/space_setpoint_power_feedback	running: supply plus 1 K per kW under plan; never more than 0.3 K below	drive	HOLDS	
+b2	O/hot_water/§/temperatures/dd/dhw_setpoint_entity	below the configured minimum also offers the card	drive	HOLDS	
+b2	O/building/§/hybrid/dd/hybrid_source_enabled	source settings appear only once the mode is saved on	drive	HOLDS	
+b2	O/tuning/§/risk/dd/price_tiles_enabled	each tile averages over 30 days	drive	HOLDS	
+b2	O/heat_curve/dd/ecl110_displace_set_topic	offset published to this MQTT topic	drive	HOLDS	
+b2	O/heat_curve/dd/ecl110_displace_set_topic	nothing published while both topics are empty	drive	HOLDS	
+b2	O/heat_curve/dd/ecl110_mqtt_retain	retain flag follows the option	drive	HOLDS	
+b2	O/heat_curve/dd/heat_curve_displace_entity	offset kind restores to 0	drive	HOLDS	
+b2	O/heat_curve/dd/heat_curve_displace_entity	persistent kind restores the value captured before the first write	drive	HOLDS	
+b2	O/heat_curve/dd/heat_curve_target_kind	default kind is offset	value	HOLDS	
+b2	O/heat_curve/dd/heat_curve_target_kind	offset range must include 0	drive	HOLDS	
+b2	O/heat_curve/dd/heat_curve_target_kind	persistent writes limited per day	value	HOLDS	
+b2	O/heat_curve/dd/heat_curve_target_kind	writes are counted per local day	drive	HOLDS	
+b2	O/hot_water/§/by_day/dd/dhw_windows_mon	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+b2	O/hot_water/§/by_day/dd/dhw_windows_tue	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+b2	O/hot_water/§/by_day/dd/dhw_windows_wed	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+b2	O/hot_water/§/by_day/dd/dhw_windows_thu	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+b2	O/hot_water/§/by_day/dd/dhw_windows_fri	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+b2	O/hot_water/§/by_day/dd/dhw_windows_sat	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+b2	O/hot_water/§/by_day/dd/dhw_windows_sun	set: applies that day; empty: holiday windows on a holiday, else ordinary	drive	HOLDS	
+b2	O/hot_water/§/schedule/dd/holiday_dhw_windows	used on holiday days; empty keeps ordinary	drive	HOLDS	
+b2	O/hot_water/§/schedule/dd/dhw_windows_by_day	on: weekday over holiday; off: holiday windows	drive	HOLDS	
+b2	O/hot_water/§/schedule/dd/dhw_windows	comma list parses	drive	HOLDS	
+b2	O/hot_water/§/schedule/dd/dhw_windows	weekdays/weekend selector	drive	HOLDS	
+b2	O/hot_water/§/schedule/dd/dhw_windows	day-name selectors	drive	HOLDS	
+b2	O/hot_water/§/schedule/dd/dhw_windows	no selector applies every day	drive	HOLDS	
+b2	O/hot_water/§/schedule/dd/dhw_windows	emptied: windows are learned from use; typed ones are not	drive	HOLDS	
+b2	O/hot_water/§/temperatures/dd/dhw_setpoint_entity	below disinfection temperature: fixable card offers that figure	drive	HOLDS	
+b2	O/tuning/§/risk/dd/confidence_margins_enabled	floor rises by expected error, capped 0.8 C, only when on	drive	HOLDS	
+b2	O/tuning/§/risk/dd/confidence_margins_enabled	shrinks to nothing as accuracy improves	drive	HOLDS	
+b2	O/tuning/§/risk/dd/price_risk_lambda	premium only beyond the published horizon, proportional to past error; 0 leaves guesses	drive	HOLDS	
+b2	O/tuning/§/risk/dd/price_tiles_enabled	off by default	value	HOLDS	
+b2	O/tuning/§/risk/dd/price_tiles_enabled	one degree lower, one higher, power capped at 75 %	drive	HOLDS	
+b2	O/tuning/§/risk/dd/price_tiles_enabled	one tile per turn, in rotation	drive	HOLDS	
+b2	O/tuning/§/wear/dd/compressor_cycling_cost	default 0	value	HOLDS	
+b2	O/tuning/§/wear/dd/compressor_cycling_cost	Compressor Starts sensor disabled until enabled	value	HOLDS	
+b2	O/tuning/§/wear/dd/wear_autotune_enabled	price per start (cost / starts) is a floor under the cycling cost when on	drive	HOLDS	
+b2	exceptions/assistant_one_source/message	refused when both or neither given	drive	HOLDS	
+b2	exceptions/assistant_entry_id_required/message	raised only with several entries	drive	HOLDS	
+b2	exceptions/assistant_bad_format/message	a non-JSON reply is a parse error	drive	HOLDS	
+b2	exceptions/process_worker_timeout/message	no answer within the deadline raises this with the minutes	drive	HOLDS	
+b2	exceptions/process_worker_timeout/message	the hung worker is killed and dropped so a fresh one starts	drive	HOLDS	
+b2	exceptions/quiet_windows_overlap_hot_water/message	off window over hot water window is refused with this key	drive	HOLDS	
+b2	exceptions/quiet_windows_overlap_silent/message	off window over silent window is refused with this key	drive	HOLDS	
+b2	exceptions/restore_learned_snapshot_no_snapshot/message	a snapshot needs healthy inputs and in-band accuracy	drive	HOLDS	
+b2	exceptions/restore_learned_snapshot_no_refit/message	no refit without an active drift alarm	drive	HOLDS	
+b2	exceptions/restore_learned_snapshot_no_refit/message	three settled days required	value	HOLDS	
+b2	exceptions/restore_learned_snapshot_undo_refused/message	refused unload raises and keeps the undo point unspent	drive	HOLDS	
+b2	exceptions/run_optimization_sign_in_refused/message	only a shared sign-in refusal names the token	drive	HOLDS	
+b2	exceptions/run_optimization_refresh_failed/message	unknown or differing reasons fall to this key	drive	HOLDS	
+b2	exceptions/simulate_plan_no_plan/message	no plan yet gives no_plan	drive	HOLDS	
+b2	exceptions/simulate_plan_no_prices/message	fewer than four published steps gives no_prices	drive	HOLDS	
+b2	exceptions/system_identification_not_armed_sweep_no_flow/message	sweep on an install that cannot probe	drive	HOLDS	
+b2	exceptions/system_identification_not_armed_sweep_narrow/message	fewer than two levels	drive	HOLDS	
+b2	exceptions/system_identification_not_armed_converged_no_flow/message	learner converged and no probe possible	drive	HOLDS	
+b2	exceptions/system_identification_not_armed_fit_recent_no_flow/message	fit ran within minimum and no probe possible	drive	HOLDS	
+b2	exceptions/system_identification_not_armed_converged_probe_recent/message	converged and probe ran recently	drive	HOLDS	
+b2	exceptions/system_identification_not_armed_fit_recent_probe_recent/message	fit and probe both recent	drive	HOLDS	
+b2	exceptions/system_identification_not_armed_running/message	already armed or running	drive	HOLDS	
+b2	exceptions/system_identification_not_armed_slab_unconfigured/message	no slab constants refuses the fit	drive	HOLDS	
+b2	exceptions/system_identification_not_armed_cannot_arm/message	an unlisted refusal reason falls to cannot_arm	drive	HOLDS	
+b2	exceptions/tibber_auth_failed/message	401 and 403 are a refused token, with the status	drive	HOLDS	
+b2	exceptions/tibber_fetch_failed_http_status/message	other non-200 names the status	drive	HOLDS	
+b2	exceptions/tibber_fetch_failed_no_token/message	no token configured	drive	HOLDS	
+b2	exceptions/tibber_fetch_failed_no_prices/message	no usable prices	drive	HOLDS	
+b2	exceptions/tibber_fetch_failed_no_homes/message	account without a home	drive	HOLDS	
+b2	exceptions/tibber_fetch_failed_network/message	a timeout or client error is a network failure	drive	HOLDS	
+b2	exceptions/tibber_fetch_failed_entity_empty/message	missing or unavailable price entity	drive	HOLDS	
+b2	exceptions/tibber_fetch_failed_entity_no_series/message	entity without today/tomorrow series	drive	HOLDS	

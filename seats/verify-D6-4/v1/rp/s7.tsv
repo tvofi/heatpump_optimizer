@@ -1,0 +1,65 @@
+s7	translations/fi.json#647d893fa2	ending runs self-tests within 15 min that call no service	drive	HOLDS	
+s7	translations/fi.json#940cc93257	option off removes the collected store; on keeps it	drive	HOLDS	
+s7	translations/fi.json#4f58a036cd	auto: power id containing estimat is an estimate	drive	HOLDS	
+s7	translations/fi.json#4f58a036cd.1	auto: thermal-power id containing estimat is an estimate	drive	HOLDS	
+s7	translations/fi.json#a0e69476a9	auto: COP id containing estimat is an estimate	drive	HOLDS	
+s7	translations/fi.json#7be24ee29d	no single option: space step lowers hot water to 30	drive	HOLDS	
+s7	translations/fi.json#7be24ee29d	hot water gate is tank + start hysteresis when lower	drive	HOLDS	
+s7	translations/fi.json#7be24ee29d	dhw step lowers a flow set-point to 25, return to 20	drive	HOLDS	
+s7	translations/fi.json#7be24ee29d	dhw step lowers an indoor set-point to 5	drive	HOLDS	
+s7	translations/fi.json#7be24ee29d	never below the entity's own minimum	drive	HOLDS	
+s7	translations/fi.json#132aa16201	hot-water stretch capped at 90 min, 30 below -10, unless room at planned temperature	drive	HOLDS	
+s7	translations/fi.json#fc1c6b0403	unheld value raises a warning, retry due in 5 minutes	drive	HOLDS	
+s7	translations/fi.json#8143fe1f75	up to 4 entities; OK healthy; comma list of codes; several sensors joined	drive	HOLDS	
+s7	translations/fi.json#6a307e7f12	codes, start and end kept for the last 200 faults (store round trip)	drive	HOLDS	
+s7	translations/fi.json#6a307e7f12	they appear in Download diagnostics	drive	HOLDS	
+s7	translations/fi.json#6404566e5a.1	fault hold is on when nothing is stored	drive	HOLDS	
+s7	translations/fi.json#2429faec31	holds after 10 minutes with a repair; cleared with the alarm	drive	HOLDS	
+s7	translations/fi.json#2429faec31	no mode or set-point writes, OFF is withheld; writes resume	drive	HOLDS	
+s7	translations/fi.json#2429faec31	compressor frequency and heat-curve offset are not written	drive	HOLDS	
+s7	translations/fi.json#2429faec31	the plan keeps being made while held	drive	HOLDS	
+s7	translations/fi.json#2144dbe62c	amplitude 0 gives a constant inlet; 3 does not	drive	HOLDS	
+s7	translations/fi.json#234d53e4c4	0 recovers nothing, like an unconfigured unit	drive	HOLDS	
+s7	translations/fi.json#82ac99773d	off: counts at the first reading	drive	HOLDS	
+s7	translations/fi.json#82ac99773d	on: only after 20 minutes held; a short peak credits nothing	drive	HOLDS	
+s7	translations/fi.json#7764e7b384	0 A: no fuse advisor and no fuse cap	drive	HOLDS	
+s7	translations/fi.json#7764e7b384	headroom follows the capacity tariff alone; unavailable without one	drive	HOLDS	
+s7	translations/fi.json#2668e5a8ad	month, weekday and time parts optional; overlapping rules add	drive	HOLDS	
+s7	translations/fi.json#3dec90a498	0,25 reads as 0.25 and does not split	drive	HOLDS	
+s7	translations/fi.json#56f32ebb6b	an unreadable rule text gives this error; a readable one does not	drive	HOLDS	
+s7	translations/fi.json#ac5698542d	a negative rate is refused with this error	drive	HOLDS	
+s7	translations/fi.json#34c5f9a26d	a rate above the currency's bound is refused with this error	drive	HOLDS	
+s7	translations/fi.json#b487da4525	a negative rate lowers the planning price in exactly its hours	drive	HOLDS	
+s7	translations/fi.json#414a1293f1	2 to 16 points on each axis	drive	HOLDS	
+s7	translations/fi.json#aed428d725	outdoor -40..40	drive	HOLDS	
+s7	translations/fi.json#f01668d7c0	supply 20..80	drive	HOLDS	
+s7	translations/fi.json#6d74622251	COP 1.0..10.0	drive	HOLDS	
+s7	translations/fi.json#76bcba79be	lowest frequency at or above highest is refused	drive	HOLDS	
+s7	translations/fi.json#f02e1e9eb5.1	a shorter frame binds a whole step, longer than typed	drive	HOLDS	
+s7	translations/fi.json#b8e7acc0e7	open window lowers the floor 1 °C only when tripped, never below 15	drive	HOLDS	
+s7	translations/fi.json#149fc80016	off when nothing stored: a tripped window changes nothing; on, the floor is cooler	drive	HOLDS	
+s7	translations/fi.json#205137b334	damped for two days after heavy snow, not after	drive	HOLDS	
+s7	translations/fi.json#ee5cd3cdaf	constant factor and holding period; takes no temperature	drive	HOLDS	
+s7	translations/fi.json#8a67c5c479	cap never below 60% of nameplate and never raises it	drive	HOLDS	
+s7	translations/fi.json#d121ba8e0c	sunny residual scales solar gain, clipped to 0.3..2.0 of configured	drive	HOLDS	
+s7	translations/fi.json#476acfded9	02C8H/02C9H as hour*256+minute, only while a day is set	drive	HOLDS	
+s7	translations/fi.json#26819795bf	interval is 7 // days set in 02CAH	drive	HOLDS	
+s7	translations/fi.json#381eb4edc7	night window from 0206H/0207H as hour*256+minute	drive	HOLDS	
+s7	translations/fi.json#bde2106c9d	diverging frequency drops to observe, no more writes, repair raised	drive	HOLDS	
+s7	translations/fi.json#fa2149e32e	next successful optimization clears the notice	drive	HOLDS	
+s7	translations/fi.json#8c2011a04a	raised after over 60 minutes unusable, naming entity and minutes	drive	HOLDS	
+s7	translations/fi.json#04645cfa44	unshown cycle short of target raises this notice with reached and target	drive	HOLDS	
+s7	translations/fi.json#421e449655	unshown shortfall is due again about 24 h later, not at once	drive	HOLDS	
+s7	translations/fi.json#cf8c30adbb	stalled cycle is due again after a whole interval	drive	HOLDS	
+s7	translations/fi.json#cf8c30adbb.1	max-outlet shortfall is due again after a whole interval	drive	HOLDS	
+s7	translations/fi.json#e845d0401b	store maximum below the target gives this notice with reached, target, maximum; not confirmed	drive	HOLDS	
+s7	translations/fi.json#379ab77c11	notice when the minimum is above target less the start hysteresis, naming all four	drive	HOLDS	
+s7	translations/fi.json#8ba047ec89	duration sets length, extend adds, neither gives two hours	drive	HOLDS	
+s7	translations/fi.json#8f1c0fb7e3	minutes from now, 15 to 480 accepted, outside refused	drive	HOLDS	
+s7	translations/fi.json#7b1ed6b134	block holds the channel out of the duty instead of boosting	drive	HOLDS	
+s7	translations/fi.json#02161ad49c	1.15: +15% from 2 mm/h, proportional below, none at 0.1 or less	drive	HOLDS	
+s7	translations/fi.json#d7877e581f	0.6..1.0 accepted, lower refused	drive	HOLDS	
+s7	translations/fi.json#d7877e581f	without a measured figure the silent schedule caps at the fraction	drive	HOLDS	
+s7	translations/fi.json#d7877e581f	a measured ceiling takes the fraction's place inside a quiet (card) silent window	drive	HOLDS	
+s7	translations/fi.json#d7877e581f	a measured ceiling takes the fraction's place inside the pump's silent schedule window	drive	CONTRADICTS	
+s7	translations/fi.json#adaaa0ff69	later time cut to now+20 h; response carries requested_expires_at	drive	HOLDS	
