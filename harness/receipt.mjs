@@ -7,7 +7,7 @@ const mk = (cur, k) => { const st = structuredClone(pageStates(plan)); delete st
    plan_replay: { day: "2026-02-14", start: "2026-02-14T00:05:00+01:00", step_minutes: 15, room: Array.from({length:97},(_,i)=>21-0.01*i), cost: Array.from({length:97},(_,i)=>0.5*i*k), measured: { t:[6,12,24], room:[20.7,20.4,20], cost:[13*k,25*k,50*k] } } } };
   return st; };
 const b2 = await chromium.launch();
-for (const width of [360, 375, 390, 430]) for (const [lang, cur, k] of [["en","SEK",1],["sv","SEK",1],["de","EUR",.1],["fi","EUR",.1],["nb","NOK",1],["da","DKK",1],["en","HUF",35]]) {
+for (const width of (process.env.LR_W || "320,360,375,390").split(",").map(Number)) for (const [lang, cur, k] of [["en","SEK",1],["sv","SEK",1],["de","EUR",.1],["fi","EUR",.1],["nb","NOK",1],["da","DKK",1],["en","HUF",35]]) {
   const ctx = await b2.newContext({ viewport: { width, height: 1000 }, reducedMotion: "reduce", timezoneId: "Europe/Stockholm" });
   await ctx.clock.setFixedTime(NOWT); const page = await ctx.newPage();
   await page.setContent(`<!doctype html><style>html{${THEMES.light}}body{margin:0;padding:8px;font-family:Roboto,sans-serif;color:var(--primary-text-color)}</style>`);
@@ -21,7 +21,7 @@ for (const width of [360, 375, 390, 430]) for (const [lang, cur, k] of [["en","S
     const cut = cells.filter((e) => { rng.selectNodeContents(e); return rng.getBoundingClientRect().right > br.left + body.clientWidth; }).map((e) => e.textContent);
     const ts = [...d.querySelectorAll(".replay > svg text")].slice(-5).map((e) => [e.textContent, e.getBoundingClientRect()]);
     const gaps = ts.slice(1).map((x, i) => +(x[1].left - ts[i][1].right).toFixed(1));
-    return { font: document.fonts.check("12px Roboto"), ox: getComputedStyle(body).overflowX, scrollW: body.scrollWidth, clientW: body.clientWidth, past: +(right - br.left - body.clientWidth).toFixed(1), cut: cut.length, of: cells.length, gaps, labels: ts.map((x) => x[0]).join("|") }; });
+    return { font: document.fonts.check("12px Roboto"), ox: getComputedStyle(body).overflowX, scrollW: body.scrollWidth, clientW: body.clientWidth, past: +(right - br.left - body.clientWidth).toFixed(1), cut: cut, of: cells.length, gaps, labels: ts.map((x) => x[0]).join("|") }; });
   console.log(TAG, width, lang, cur, JSON.stringify(r));
   if (width === 375 && OUT) { await page.evaluate(() => { const d = window.__c.shadowRoot.querySelector("dialog[open]"); d.querySelector(".replay").scrollIntoView(); }); await page.screenshot({ path: `${OUT}/${TAG}-${lang}-${cur}.png` }); }
   await ctx.close();
