@@ -1,7 +1,10 @@
 {
   "id": "r13-find-D3-s1-neon-resume",
-  "state": "failed",
-  "worker": "cloud-6",
-  "updated_at": "2027-01-01T01:53:50Z",
-  "note": "1d9920234f34eb0b2f44f6191e206117ccea76d5 - blocked: baseline 6a82475ab19a02fbc2d016178f25aeb679d6cdf5 is an orphan report-only tree (no source or runner); 0 of 3270 D3.M2 sites examined; status report pushed to return ref; re-dispatch on a full-source baseline to run the sweep"
+  "state": "done",
+  "worker": "cloud-5",
+  "updated_at": "2027-01-01T02:25:29Z",
+  "note": "f9eb4e529a74fb5884f942b77965ec811fddc275 final; 0 confirmed new findings (2 unconfirmed leads); 1118 fork-sweep rows; features.py/M3 quiet gate/M4/M5 matrix not completed (obstacles named in report)",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D3-s1-neon"
+  ]
 }
