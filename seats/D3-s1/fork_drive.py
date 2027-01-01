@@ -224,7 +224,10 @@ def drive(a):
     secs = {u: s for u, s, _ in reach["units"]}
     lines = [(u, set(l)) for u, _s, l in reach["units"] if u != "<header>"]
     dead = killed_in(a.skip)
-    plan, need = collections.defaultdict(list), {}
+    plan, need, ran = collections.defaultdict(list), {}, set()
+    for l in open(a.out) if os.path.exists(a.out) else ():
+        q = json.loads(l)
+        if q["i"] is not None and q["v"] == "lives": ran.add((q["i"], q["u"].split("::", 1)[1]))
     byl = collections.defaultdict(set)
     for u, ls in lines:
         for l in ls: byl[l].add(u)
@@ -234,7 +237,7 @@ def drive(a):
         if i in dead or (want is not None and i not in want): continue
         b = s["file"][len(P):]
         us = set().union(*(byl.get(f"{b}:{l}", set()) for l in mu.stmt_lines(s["file"], s["line"])))
-        us = sorted(us, key=lambda u: secs[u])
+        us = sorted((u for u in us if (i, u) not in ran and a.min_unit <= secs[u] < a.max_unit), key=lambda u: secs[u])
         if a.cheapest: us = us[:a.cheapest]
         elif a.after: us = us[a.after:]
         need[i] = len(us)
@@ -307,7 +310,17 @@ def drive(a):
             finally: os._exit(9)
         forks += 1; run[pid] = (u, i, time.time() + max(25.0, 8 * secs.get(u, 1.0)))
     last = max((k for k, (u, _t) in enumerate(units) if plan.get(u)), default=-1)
+    # The parent leaves out a section no driven one needs (tests/case_closures.json); the null control of
+    # every driven section shows it if that ever were wrong.
+    tab = json.load(open("tests/case_closures.json"))["scripts"].get(a.script, {}).get("spans", {})
+    keep, todo = set(), [u for u in plan if plan[u]]
+    while todo:
+        u = todo.pop()
+        if u not in keep:
+            keep.add(u); todo += tab.get(u, {}).get("needs", [])
+    if not tab or any(u not in tab for u in plan): keep = {u for u, _t in units}
     for k, (u, th) in enumerate(units[:last + 1]):
+        if u not in keep: continue
         if plan.get(u):
             dead |= killed_in(a.skip)
             live.clear(); live.update(mu.live())
@@ -328,5 +341,6 @@ if __name__ == "__main__":
     ap.add_argument("mode"); ap.add_argument("script"); ap.add_argument("reach"); ap.add_argument("inv", nargs="?"); ap.add_argument("out", nargs="?")
     ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--cheapest", type=int); ap.add_argument("--after", type=int)
     ap.add_argument("--skip", nargs="*"); ap.add_argument("--only")
+    ap.add_argument("--max-unit", type=float, default=1e9); ap.add_argument("--min-unit", type=float, default=0.0)
     a = ap.parse_args()
     trace(a.script, a.reach) if a.mode == "trace" else drive(a)
