@@ -1,7 +1,7 @@
 {
   "job_id": "r13-find-D3-s1-neon-full",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-31T21:09:11Z",
-  "note": "claimed by cloud-6"
+  "updated_at": "2027-01-01T12:12:25Z",
+  "note": "983a2dafae01d6e70190739cd4a0eee1d3d6278e D3-s1-neon-full: D3.M1-M4 3270/3270, 2217 sound kills, 1053 survivors TSV, findings D3-s1-71..80"
 }
