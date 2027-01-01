@@ -1,0 +1,149 @@
+-m4.1- custom_components/heatpump_optimizer/sensor.py#7c689798e6 L1951 claim
+T: # The one accumulator that keeps ``period``/``split_method`` in the # recorder, so the lifetime explanation is written once per cycle rather # than once per accumulating sensor (#1462). See _AccumulatingSensor.
+CMD: c1.py --file sensor.py
+A: ["_payload_path = \\(\"total_cost\",\\)\\s+_unrecorded_attributes = frozenset\\(\\)"]
+
+-m4.2- custom_components/heatpump_optimizer/services.py#65e326c72e L1005 claim
+T: # Only the mixing-valve slot takes a set-point with it.
+CMD: c1.py --file services.py
+A: ["if key == CONF_MIXING_VALVE_TARGET_ENTITY else None"]
+
+-m4.3- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e4cbcc145c L8742 claim
+T: // A pipe with no edge name is drawn but is not a connection of the // model's: nothing reads it as topology, and the editor cannot remove it.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["const edgeAttr = edge \\? ` data-edge="]
+
+-m4.4- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#c61ca981ac L23932 claim
+T: /** Create the form once, then keep its inputs current. */
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["if \\(!this\\._form\\) \\{", "this\\._form\\.schema = this\\._schema\\(\\)"]
+
+-m4.5- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#7e1f4c9b0f L8673 claim
+T: // Apex 2 units ahead of the midpoint, tails 3 behind and 3 to each side.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["r\\(mx \\+ 2 \\* ux\\)", "mx - 3 \\* ux \\+ 3 \\* nx"]
+
+-m4.6- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#062afe81d6 L17556 claim
+T: // The viewport too: a chart can end below the fold, and the menu must not.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["const\\ fold\\ =\\ viewH\\ \\-\\ \\(rect\\.top\\ \\|\\|\\ 0\\);"]
+
+-m4.7- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#891ca4956f L20713 claim
+T: /** Temperature legend outside `<svg>`, painted by the ramp the pipes and vessels use. */
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["processRamp\\(10\\ \\+\\ \\(tMax\\ \\-\\ 10\\)\\ \\*\\ f,\\ darkMode,\\ tMax\\)"]
+
+-m4.8- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#f38a304852 L22888 claim
+T: // The advisor inbox reads its own sensors (R9-UX-2).
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["advisorSignature\\(this\\.plan\\)"]
+
+-m4.9- custom_components/heatpump_optimizer/pv.py#916e1d982e L169 claim
+T: What one kWh costs at a draw: the covered share at the export price. Where nothing is covered it is ``import_price`` itself, bit for bit. Scalars or arrays, elementwise.
+CMD: c1.py --file pv.py
+A: ["if not np\\.any\\(share\\):\\s+return import_price"]
+
+-m4.10- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#ddf71a9e9f L6970 claim
+T: // Slot-drag edge auto-pan: how close to the plot edge (screen px) engages it, // and how often the parked pointer advances the view.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["rect\\.left \\+ AUTOPAN_MARGIN_PX", "\\}, AUTOPAN_INTERVAL_MS\\)"]
+
+-m4.11- custom_components/heatpump_optimizer/sensor.py#d14b1718e6 L2488 claim
+T: How many kW the house can draw right now without new cost (#5). ``min(main fuse, capacity threshold) − current house draw``, clamped at zero — a number an EV charger's dynamic circuit limit can follow with a two-line automation. The per-step horizon headroom rides in attributes, along with where the baseline came from: without a house meter the figure only sees the heat pump, and pretending otherwise would be worse than saying so.
+CMD: c1.py --file sensor.py
+A: [["custom_components/heatpump_optimizer/coordinator.py", "limit = float\\(min\\(limits\\)\\)"], "_payload_path = \\(\"power_headroom\", \"headroom_kw\"\\)"]
+
+-m4.12- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e98f6c8bc2 L7713 claim
+T: /** A value this browser keeps for the card; null when there is none or storage is off. */
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["localStorage\\.getItem\\(key\\) : null"]
+
+-m4.13- custom_components/heatpump_optimizer/pump_arbiter.py#69ded708b5 L374 claim
+T: #: The outdoor reading the frost hold judges, °C (``frost_hold.outdoor_reading``); ``None`` is none.
+CMD: c1.py --file pump_arbiter.py
+A: ["outdoor_c: float \\| None = None", ["custom_components/heatpump_optimizer/coordinator.py", "outdoor_c=frost_hold\\.outdoor_reading\\("]]
+
+-m4.14- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#a5f042a833 L21831 claim
+T: /** True while the layout editor is open. */
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["editing\\(\\) \\{\\s*return !!this\\.openEdit\\(\\);"]
+
+-m4.15- custom_components/heatpump_optimizer/sensor.py#640dcce841 L1715 claim
+T: Planned space heating slots for the full optimization horizon.
+CMD: c1.py --file sensor.py
+A: ["_plan_key = \"space_plan\""]
+
+-m4.16- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#6f12f30e34 L6333 claim
+T: // The boost row (pills, then a countdown) under the tiles, when this // card's entry has a boost switch. Set `show_boost: false` to hide it.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["show_boost === false\\) return \\[\\]"]
+
+-m4.17- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#a854dcc4a8 L13077 claim
+T: // Beside a CLAMPED label the bar is half the gap the centred labels // actually get at this step (R10-CARD-COLLAPSE polish): the clamp spends up // to half a label of that gap, and a neighbour kept at the bare minimum read // as one run ("06:00 AM08:00 AM") beside the even pitch of the rest.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["const clampedGap = Math\\.max\\(minLabelGap, pitchGap / 2\\);"]
+
+-m4.18- custom_components/heatpump_optimizer/pv.py#61b3872450 L49 claim
+T: #: Installed DC capacity.
+CMD: c1.py --file pv.py
+A: ["peak_kw: float = 0\\.0\\s+system_efficiency"]
+
+-m4.19- custom_components/heatpump_optimizer/pump_arbiter.py#86b759465b L1520 claim
+T: Tell the duty ledger (``reason``, :func:`duty_ledger.note_write`) and ``duty_switch`` of a landed mode write, the latter with its gates. Every mode write lands in :func:`_write`, a re-send after :func:`hold` dropped the record included (``replaced`` is then ``None``). The space set-point is the command's, written right after the mode: the one the controller judges the heating request on, and handed on only where it is a water temperature (:func:`_flow_unit`), never an indoor unit's room one. The source leg's age is the replaced mode record's; ``dhw_since`` is already reset on the pass that leaves hot water.
+CMD: c1.py --file pump_arbiter.py
+A: ["if slot != \"mode\":\\n\\s+return", "water_setpoint_c=command\\.space_setpoint if _flow_unit\\(inp\\.config\\) else None", "duty_ledger\\.note_write\\(held, now, slot"]
+
+-m4.20- custom_components/heatpump_optimizer/price_model.py#bdd117c426 L1 claim
+T: A learned prior for the part of the price horizon that is not published yet. Nord Pool and Tibber publish tomorrow's prices around 13:00 local time. Before that, a large fraction of a 24-hour-plus horizon has no data. The coordinator used to fill it by repeating the last known value: .. code-block:: python while len(prices) < n_steps: prices.append(prices[-1] if prices else 0.5) A flat tail has no trough. The optimizer therefore cannot see a cheap period ahead worth waiting for, and systematically under-defers load in the morning — precisely when deferral is most valuable. It also interacts badly with the terminal-cost term, which values stored heat against a price that is entirely fictitious. What replaces it is a normalised diurnal shape learned from the prices that *have* been seen, scaled to the recent price level. Two design points matter: **The prior must never displace real data.** If tomorrow's prices are known, the learned shape is not consulted at all. It fills unknown steps only. **Padded steps are marked.** Consumers get a per-step confidence flag so the plan sensors and the dashboard card can show where the plan rests on a guess rather than on published prices. A plan that looks identical whether or not it is built on real prices is a plan nobody can audit.
+CMD: c1.py --file price_model.py
+A: ["if known_count >= n_steps:\\s+return", "mask\\[:known_count\\] = True", "model\\.predict\\(when, level\\)"]
+
+-m4.21- custom_components/heatpump_optimizer/thermal_model.py#4ba64784e1 L2194 claim
+T: ``ThermalParameters.dhw_store``: the hot-water tank.
+CMD: c1.py --file thermal_model.py
+A: ["return dhw_store_of\\(self\\)"]
+
+-m4.22- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#fab92740d0 L20521 claim
+T: // Readings hang from the dome; the litres stand on the vessel's floor.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["b\\.y\\ \\+\\ G\\.domeR\\ \\+\\ \\(room\\ \\*\\ \\(i\\ \\+\\ 0\\.5\\)\\)\\ /\\ readings\\.length", "y=\"\\$\\{b\\.y\\ \\+\\ b\\.h\\ \\-\\ G\\.domeR\\ \\-\\ G\\.capH\\ \\*\\ 0\\.5\\ \\+\\ 2\\}\""]
+
+-m4.23- custom_components/heatpump_optimizer/scenario_savings.py#2246c2ab99 L368 claim
+T: Return ``(sek_coeff, kwh_coeff)`` for algebraic counterfactual if eligible.
+CMD: c1.py --file scenario_savings.py
+A: ["return \\(alpha, beta \\+ \\(1\\.0 - alpha\\) \\* f0\\) if f0 is not None else None"]
+
+-m4.24- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#6b44aa00cf L13779 claim
+T: // The solar surplus ahead, from the space plan's published surplus.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["const pv = \\(q\\) => Number\\(q && q\\.pv_surplus\\)", "const sp = ctx\\.space \\|\\| \\[\\]"]
+
+-m4.25- custom_components/heatpump_optimizer/services.py#96f2f8541f L1454 claim
+T: # The button's snapshot path; a bound method on the executor read # live coordinator state off the loop (#1529).
+CMD: c1.py --file services.py
+A: ["reports\\[entry_id\\] = await coord\\.async_diagnose_interval\\(\\)"]
+
+-m4.26- custom_components/heatpump_optimizer/notifier.py#a5859f683e L284 claim
+T: # A bad store only costs a repeat; one that is not a mapping is a bad store.
+CMD: c1.py --file notifier.py
+A: ["raw = await load_mapping\\(self\\._store, \\\"notifier state\\\"\\)"]
+
+-m4.27- custom_components/heatpump_optimizer/sysid.py#7db4289218 L1595 claim
+T: Whole cycles, counted from ``skip`` cycles after ``now``, that start inside the night window with every horizon price in them at or under the cheap cutoff; a day at most. ``price_horizon`` is per plan step from ``now``. With none, no price refuses (as ``conditions_met``); a cycle it does not cover whole is not known cheap.
+CMD: c1.py --file sysid.py
+A: ["count < 24\\.0 / CYCLE_HOURS", "float\\(np\\.max\\(span\\)\\) > cutoff"]
+
+-m4.28- custom_components/heatpump_optimizer/pump_arbiter.py#4f5b72b7a8 L1280 claim
+T: The mode row of the module table for ``duty``, as the pass's select offers it. Idle writes no mode. The mode last written served the duty that just finished, whose thermostat the plan has just satisfied, so it is the one least likely to start anything; Heating + DHW would arm both thermostats the plan kept off, and the other single duty arms the one it did not just satisfy. The DHW-only lease keeps counting across idle (``_leased``). A single duty the select does not offer is Heating + DHW, where offered.
+CMD: c1.py --file pump_arbiter.py
+A: ["if duty == \"idle\" or cooling_mode\\(inp\\):\\n\\s+return None", "return pump_mode\\.MODE_HEAT_DHW if pump_mode\\.option_for"]
+
+-m4.29- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#22aa8e7a3e L20024 claim
+T: /** Remove duplicate and collinear interior vertices from an orthogonal polyline. */
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["if\\ \\(last\\ \\&\\&\\ last\\[0\\]\\ ===\\ p\\[0\\]\\ \\&\\&\\ last\\[1\\]\\ ===\\ p\\[1\\]\\)\\ continue;", "out\\.pop\\(\\);"]
+
+-m4.30- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#a2d6649887 L8685 claim
+T: // The chevron sits at the pipe's midpoint and must lie ALONG it. // Both branches used to draw an axis-aligned glyph -- horizontal for // every cross-column pipe, vertical for every stacked one -- so on // the many pipes whose ends differ in height the arrow crossed the // pipe at right angles instead of pointing down it. // // A cross-column pipe is the cubic `M f C f+40 fy, tx-40 ty, t`, and // for it both the midpoint and the direction are exact: // B(0.5) = (P0 + 3P1 + 3P2 + P3) / 8 = ((fx+tx)/2, (fy+ty)/2) // -- the control handles cancel, so the midpoint is the // chord's midpoint, which is where the glyph already was. // B'(0.5) = 3[(P1-P0)/4 + (P2-P1)/2 + (P3-P2)/4] // ∝ (dx/2 - 20, dy/2) // -- horizontal only when dy is 0. The -20 is the two // 40-unit handles pulling back against the run. // A stacked pipe is a straight segment, so its direction is simply // the flow: `s` is +1 when the box the water leaves is the upper one.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["const vx = \\(tx - fx\\) / 2 - 20", "a === upper \\? 1 : -1", "C \\$\\{f\\.x \\+ 40\\} \\$\\{f\\.y\\}"]

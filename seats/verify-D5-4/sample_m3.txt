@@ -1,0 +1,149 @@
+-m3.1- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#dfdbc7deb7 L1593 claim
+T: Omanpassad från {days} lugna dagar ({pairs} intervall) sedan senaste boost eller återställning; osäkerhet ungefär ±{band} %. Ingenting ändras förrän du godtar.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["advisor\\.refit_detail\"\\s*:"]
+
+-m3.2- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#78a98dedb3 L1989 claim
+T: Ingen plandata att jämföra med ännu.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["stats\\.no_plan_to_compare\"\\s*:"]
+
+-m3.3- tests/features_dhw.py#4ae5862f1a L2231 claim
+T: R12: an interrupt names the close before the programme does, and an unexpired one is the plan moving on
+CMD: c1.py --file features_dhw.py
+A: ["_r12_cause,\\ \\(\\(\"hand\",\\ False,\\ True\\),\\ \"hand\"\\),\\ \\(\\(\"cut_off\",\\ True,\\ True\\),\\ \"moved\"\\)"]
+
+-m3.4- tests/features_dhw.py#13d9e834a7 L2161 claim
+T: R12: a restart keeps the running cycle beside the owned and the lost switches, named ones only
+CMD: c1.py --file features_dhw.py
+A: ["\\(\\(\\{\"disinfection_owned\":\\ \\[\"\",\\ \"switch\\.a\",\\ 3\\],\\ \"disinfection_lost\":\\ \\[\"switch\\.b\",\\ None\\],\\ \\*\\*_r12_kept_cycle\\},\\)"]
+
+-m3.5- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#35a2924b73 L667 claim
+T: cannot heat rooms (hot-water-only or cooling). Switch the unit
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["\\?\\ \"reasons\\.pump_mode_dhw\"", ["custom_components/heatpump_optimizer/pump_mode.py", "MODE_COOL_DHW = \"COOLDHW\""]]
+
+-m3.6- dev/audit/harnesses/features_freeze.py#3a192aeba6 L653 claim
+T: header: {} imports or names tests/features.py; a seam script shares no process and no kill path with the frozen file
+CMD: c1.py --file features_freeze.py
+A: ["if _names_frozen\\(text\\):"]
+
+-m3.7- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#2cf088174b L1205 claim
+T: {lane} lane. Press Enter to add or edit a slot.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["L\\(\"slots\\.lane_aria\"", "L\\(\"slots\\.group_aria\""]
+
+-m3.8- tests/features_dhw.py#fc4f4838da L725 claim
+T: #4437: the coordinator's solve copy takes the away values over its learned target and margin
+CMD: c1.py --file features_dhw.py
+A: ["_aw_gone\\ ==\\ _aw_off,\\ str\\(_aw_gone\\)"]
+
+-m3.9- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#6a9bdceab4 L300 claim
+T: One zone of the house: how its own heat loss is learned next to the settings, and whether its heating can be told apart from the other zones'. The figure is how much of the time its rooms call for heat.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["L\\(\"health\\.zone_calls\",\\ \\{\\ v:\\ Math\\.round\\(share\\ \\*\\ 100\\)\\ \\}\\)", ["custom_components/heatpump_optimizer/room_history.py", "\"calling_fraction\""]]
+
+-m3.10- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#59a679bc36 L1131 claim
+T: {lo} to {hi} °C hot water: {n} samples
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["hi:\\ signed\\(Number\\(b\\.outdoor_c\\)\\ \\+\\ 3\\)", "if\\ \\(Number\\(ev\\.refused_frozen\\)\\ >\\ 0\\)"]
+
+-m3.11- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e8dfe9945b L6133 claim
+T: Integrationen har ingen aktiv plan, så pumpen kører efter sin egen kurve.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["status\\.fallback_title\"?\\s*:"]
+
+-m3.12- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#57d0a98704 L685 claim
+T: the plan is waiting for solar
+CMD: c1.py --file heatpump-optimizer-card.js
+A: [["custom_components/heatpump_optimizer/optimizer.py", "codes\\[_padded\\(other, n\\) > threshold\\] = REASON_IDLE_OTHER"], ["custom_components/heatpump_optimizer/optimizer.py", "codes\\[_padded\\(prices, n\\) > np\\.max\\(used\\)\\] = REASON_IDLE_DEARER"]]
+
+-m3.13- custom_components/heatpump_optimizer/topology.py#113a62e687.4 L628 claim
+T: no throttling mixing valve configured
+CMD: c1.py --file topology.py
+A: [["custom_components/heatpump_optimizer/const.py", "if key == TOPOLOGY_NO_VALVE:\\s+return not throttling"]]
+
+-m3.14- custom_components/heatpump_optimizer/store_schema.py#3c36cf81c6 L279 claim
+T: a bucket's value and its sample count are one entry: an unreadable half drops the pair
+CMD: c1.py --file store_schema.py
+A: [["custom_components/heatpump_optimizer/thermal_learning.py", "value, count = float\\(entry\\[0\\]\\), _storable_sample_count\\(entry\\[1\\]\\)"]]
+
+-m3.15- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#1a61f1ed61 L4948 claim
+T: Dra en boks for å flytte den, dra i en port for å koble sammen to bokser, eller klikk på et rør for å fjerne det. Bare en tegning som tilsvarer en støttet layout kan lagres.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["setup\\.editing_hint\"?\\s*:"]
+
+-m3.16- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#4057de5ad4 L1051 claim
+T: heatpump-optimizer-card: 'hours' must be a number between 1 and 168
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["!\\(hours\\ <\\ 1\\ \\|\\|\\ hours\\ >\\ 168\\)"]
+
+-m3.17- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#5233afb91f L2035 claim
+T: Ingen layout som stöds stämmer. Närmast: {label}.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["setup\\.verdict_no_match\"\\s*:"]
+
+-m3.18- custom_components/heatpump_optimizer/narrative.py#fcb34bfe18 L177 claim
+T: at løfte gulvet for et rum under sin måltemperatur kostede {kwh} kWh ({cost} {currency})
+CMD: c1.py --file narrative.py
+A: [["custom_components/heatpump_optimizer/comfort_floor.py", "REASON_ROOM_FLOOR if reason == REASON_COMFORT_FLOOR"]]
+
+-m3.19- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#f661ba3c28 L3709 claim
+T: Ei käyttökelpoista ehdotusta: kaikki {m} hylättiin (lueteltu alla).
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["setup\\.assistant_none_usable\"?\\s*:"]
+
+-m3.20- custom_components/heatpump_optimizer/topology.py#f09d2a9959 L527 claim
+T: En ekstra shunt på platekretsen. Registrert som et kjent oppsett; kan ikke velges før fysikken for det finnes.
+CMD: c1.py --file topology.py
+A: [["custom_components/heatpump_optimizer/topology.py", "selectable=False"], ["custom_components/heatpump_optimizer/const.py", "if key == TOPOLOGY_VALVE_UPPER_DIRECT_SLAB:\\s+return throttling and two_zone and not wood_probe\\s+return False"]]
+
+-m3.21- tests/features_dhw.py#16bebe0a9d L2179 claim
+T: R12: a start and a peak are written to a followed cycle only
+CMD: c1.py --file features_dhw.py
+A: ["\\(\\(True,\\),\\ \\(_R12_T0,\\ 55\\.0\\)\\),\\ \\(\\(False,\\),\\ \\(None,\\ None\\)\\)\\)"]
+
+-m3.22- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#fc663e94cd L5802 claim
+T: {n} fastlåst trin kunne ikke køre: en driftstilstand, et stille vindue, en effektgrænse, den anden kanal eller en fuld beholder efterlod ingen effekt.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["slots\\.not_run_one\"?\\s*:"]
+
+-m3.23- custom_components/heatpump_optimizer/narrative.py#c1edd0ba29 L103 claim
+T: Vorheizen von {kwh} kWh vor kälterem Wetter ({cost} {currency})
+CMD: c1.py --file narrative.py
+A: [["custom_components/heatpump_optimizer/optimizer.py", "harsher\\[i\\] and not prices\\[i\\] <= cheap_cut < dearest:\\s+reasons\\.append\\(REASON_PREHEAT_WEATHER\\)"]]
+
+-m3.24- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#a3b6377935 L1818 claim
+T: Ingen värme: värmepumpens driftläge -- som ställs på aggregatet
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["reasons\\.pump_mode_space\"\\s*:"]
+
+-m3.25- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#18d194b049 L297 claim
+T: About {d} days until enough samples.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: [["custom_components/heatpump_optimizer/learner_progress.py", "phase, progress = \"counting\", n / needed"], "d:\\ Math\\.max\\(1,\\ Math\\.round\\(eta\\)\\)"]
+
+-m3.26- custom_components/heatpump_optimizer/sysid.py#33eda40b7e L1387 claim
+T: no metered flow set-point to probe the ceiling on
+CMD: c1.py --file sysid.py
+A: ["for fit in \\(\"converged\", \"fit_recent\"\\)"]
+
+-m3.27- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#10a590cd59 L1636 claim
+T: Home Assistant skickar texten som visas här till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["setup\\.assistant_ai_task_disclaimer\"\\s*:"]
+
+-m3.28- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#2d53060d08 L3998 claim
+T: Asennuksen kuvausta ei ole vielä julkaistu. Se tulee näkyviin suunnitelma-antureiden kanssa, kun integraatio on latautunut.
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["setup\\.not_published\"?\\s*:"]
+
+-m3.29- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#da1ff42152 L3809 claim
+T: Jäähdytys jatkuu: lämpöpumpun on/off-kytkintä ei ole määritetty
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["boost\\.cooling_continues\"?\\s*:"]
+
+-m3.30- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#9ba0a8d52f L104 claim
+T: color: temperature · tee dot: junction · bridge: crossing · arrows & dashes move with flow
+CMD: c1.py --file heatpump-optimizer-card.js
+A: ["processRampBarHtml\\(tMax", "L\\(\"process\\.legend\"\\),\\ valves\\.length"]
