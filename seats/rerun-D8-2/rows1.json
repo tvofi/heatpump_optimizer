@@ -1,0 +1,156 @@
+[
+ {
+  "id": "D8-s3-01",
+  "harness": "dev/audit/rounds/round13/D8/s3/m4_defaults.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "hidden_unannounced",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 5.1,
+  "reproduced": "by-hand",
+  "other": {
+   "features": "13",
+   "hidden_with_value": "15",
+   "gate_opens_too_late": "9",
+   "fresh_default_off": "20",
+   "fresh_enabled_without_answer": "0",
+   "first_hour_listed": "6",
+   "first_hour_default_off": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.49",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D8-s3-71",
+  "harness": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_observed_cop.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "modelled_cop_mismatches",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 1.2,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.49",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D8-s3-73",
+  "harness": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_gap_advisor_zero.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "gap_advisor_sek_per_month",
+  "expected": null,
+  "got": "26.25",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.49",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0.00",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0.00"
+ },
+ {
+  "id": "D8-s3-75",
+  "harness": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py",
+  "flags": [
+   "tree unchecked",
+   "rc=1",
+   "load1 from batch",
+   "no thread_factor",
+   "perturb rc=1"
+  ],
+  "metric": "dhw_ungated_when_no_dhw",
+  "expected": null,
+  "got": null,
+  "rc": 1,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "1.53",
+  "thread_factor": null,
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D8-s3-77",
+  "harness": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py",
+  "flags": [
+   "tree unchecked",
+   "rc=1",
+   "load1 from batch",
+   "no thread_factor",
+   "perturb rc=1"
+  ],
+  "metric": "opt_in_live_but_disabled",
+  "expected": null,
+  "got": null,
+  "rc": 1,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "1.53",
+  "thread_factor": null,
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D8-s3-79",
+  "harness": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py",
+  "flags": [
+   "tree unchecked",
+   "rc=1",
+   "load1 from batch",
+   "no thread_factor",
+   "perturb rc=1"
+  ],
+  "metric": "graduation_gap",
+  "expected": null,
+  "got": null,
+  "rc": 1,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "1.53",
+  "thread_factor": null,
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ }
+]
