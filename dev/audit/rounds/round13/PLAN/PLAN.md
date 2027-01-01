@@ -1,7 +1,7 @@
 # Round 13: the plan
 
 Revision 4, 1 January 2027: revision 2 with the owner's answers (section 9) and both rounds of the plan review (REVIEW.md). With update 1: severities rated again, what is high comes first (UPDATE-1.md). Drawn on main `080843615d9`. Baseline of the round: `9b111749abb`.
-Status: waits for plan review, then for the owner. No product fixer starts before that, except the crash repair the owner sent into v12.0.1.
+Status: both review rounds are done, every point is met; waits for the owner. No product fixer starts before that, except for the hotfixes of v12.0.1 and the five repairs of v12.0.2.
 
 ## 1. In short
 
