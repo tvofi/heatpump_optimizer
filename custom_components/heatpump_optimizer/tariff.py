@@ -374,18 +374,21 @@ class PeakTracker:
         """The peak level the bill is currently based on, in kW."""
         return _billed_peak_kw(self.peaks, tariff)
 
-    def billing_statements(self, tariff: CapacityTariff, when: datetime) -> list[tuple[str, float]]:
-        """(month, billed peak kW) for the closed month, if any, then this one.
-
-        What a settlement books (#2230): the closed month's final figure,
-        last window included, and the open month's running one. A window that
-        ended by ``when`` is closed first, whoever observes or settles first.
-        """
+    def close_ended(self, tariff: CapacityTariff, when: datetime) -> None:
+        """Close the open window if it ended by ``when``, so that a settlement
+        bills it whether or not a later reading has come."""
         opened = stored_instant(self._window_key.partition("|")[0], when.tzinfo)
         slot = _window_slot(when, tariff.window_minutes)
         if opened is not None and utc_elapsed_seconds(slot, opened) > 0:
             self._close_window(tariff)
             self._clear_window()
+
+    def billing_statements(self, tariff: CapacityTariff) -> list[tuple[str, float]]:
+        """(month, billed peak kW) for the closed month, if any, then this one.
+
+        What a settlement books (#2230): the closed month's final figure,
+        last window included, and the open month's running one.
+        """
         statements = [(self.month, self.billed_peak_kw(tariff))]
         if self.closed_month:
             statements.insert(
