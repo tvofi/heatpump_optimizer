@@ -24,3 +24,4 @@
 1798805646 HB REPLY D14-3: seat worktree holds dev/ only and the baseline has AppleDouble ._* files that break utf-8 reads; re-running 01,03,04,05 in a copy without them
 1798805650 HB alive
 1798805650 HB load 0.89; d14a ended rc=2 lines=1 last=python3: can't open file '/root/audit-r13-D14-s2/tools/audit/judge_batch.py': [E; d14a2 ended rc=0 lines=11 last=| D14-s2-74 | drift |  | 8 | by-hand | to_zero | 0 | moved | False | by-hand | 1; d14c running 0m lines=0 last=; raw1 ended rc=0 lines=0 last=; shard_a ended rc=0 lines=9 last=| D12-s3-75 | baseline_misattributed_roles |  | 2 | by-hand | to_zero | 0 | move; shard_b ended rc=0 lines=3 last=| D12-s3-76 | baseline_reached_only |  | 1 | by-hand | to_zero | 0 | moved | Fal
+1798805655 HB waits for d14_rows_c.json
