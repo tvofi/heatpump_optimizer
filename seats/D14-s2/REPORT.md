@@ -161,6 +161,7 @@ Fix: Judge every package module and keep only a reasoned exemption list; follow 
 | st:livehead | 0 | 0.2 |
 | st:merge_train | 0 | 223.9 |
 | st:moved_paths | 0 | 0.1 |
+| st:prepr | 0 | 3434.2 |
 | st:pulse | 0 | 3.7 |
 | st:record_row | 0 | 2.6 |
 | st:roster_edit | 0 | 67.8 |
@@ -191,7 +192,7 @@ Fix: Judge every package module and keep only a reasoned exemption list; follow 
 | tool:selftest_scope | 2 | 0.2 |
 | tool:shell_hazard | 0 | 0.1 |
 
-Non-zero cells: I1:scope_changed: needs a tree without deleted tracked files; re-run in a full worktree (see unfinished if named there); node:agreement: finding D14-s2-04; with its readers rc 0; st:check_scopes: called without --repo; with it, in a full worktree, SELF-TEST passed (rc 0); test:entities: 2 of 3527 checks fail on this export, which has the audit registers removed: policy_lint.mjs exits 0 in a full worktree, and the partial re-derive check passes on a full copy; tool:selftest_scope: finding D14-s2-04; its --self-test rc 0.
+Non-zero cells: I1:scope_changed: needs a tree without deleted tracked files; re-run in a full worktree (see unfinished if named there); node:agreement: finding D14-s2-04; with its readers rc 0; st:check_scopes: called without --repo; with it, in a full worktree, SELF-TEST passed (rc 0); test:entities: 2 of 3527 checks fail on this export, which has the audit registers removed: in a full worktree the suite is rc 0, failed 0; tool:selftest_scope: finding D14-s2-04; its --self-test rc 0.
 
 ## Unfinished
 
