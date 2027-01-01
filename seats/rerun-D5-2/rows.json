@@ -1,0 +1,1848 @@
+[
+ {
+  "id": "D5-s2-01",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "4",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "4",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.36",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-02",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "12",
+  "rc": 0,
+  "seconds": 1.8,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "12",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.36",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-03",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "11",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "11",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.36",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-04",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "24",
+  "rc": 0,
+  "seconds": 3.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "24",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.49",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-05",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "3",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.49",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-06",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 0.5,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "3",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.61",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-07",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.61",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-08",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.61",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-09",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "2",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.61",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-10",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "2",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.61",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-11",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.73",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-12",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.73",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-13",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.73",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-14",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "3",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.73",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-15",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.73",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-16",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.73",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-17",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.73",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-18",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.73",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-19",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.73",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-20",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.73",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-21",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.67",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-22",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.67",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-23",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.67",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-24",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.67",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-25",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.67",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-26",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.67",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-27",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.67",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-28",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.67",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-29",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.67",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-30",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.67",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-31",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.77",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-32",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.77",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-33",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "2",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.77",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-34",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.77",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-35",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.77",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-36",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.77",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-37",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.77",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-38",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.77",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-39",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.77",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-40",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "2",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.77",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-41",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.95",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-42",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.95",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-43",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.95",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-44",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.95",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-45",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.95",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-46",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.95",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-47",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.95",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-48",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.95",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-49",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.95",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-50",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.95",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-51",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.20",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-52",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.20",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-53",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.20",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-54",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.20",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-55",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.20",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-56",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.42",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-57",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.42",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-58",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.42",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-59",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.42",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-60",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.42",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-61",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.80",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-62",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.74",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-63",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "2",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.74",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-64",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.74",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-65",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.74",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-66",
+  "harness": "dev/audit/rounds/round13/D5/s2/card_idle_rule.mjs",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "card_idle_mismatch",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.74",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-67",
+  "harness": "dev/audit/rounds/round13/D5/s2/comment_check.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "features_units",
+  "expected": null,
+  "got": "16",
+  "rc": 0,
+  "seconds": 6.9,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4222",
+   "dead_path": "11",
+   "dead_symbol": "23",
+   "long": "569",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.68",
+  "thread_factor": "1.00",
+  "direction": "up",
+  "perturbed": "16",
+  "perturbation": "not-moved",
+  "void": true,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-68",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.57",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-69",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.57",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-70",
+  "harness": "dev/audit/rounds/round13/D5/s2/claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rows": "1",
+   "files": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.57",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s2-71",
+  "harness": "dev/audit/rounds/round13/D5/s2/expect_rerun.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "broken",
+  "expected": null,
+  "got": "7",
+  "rc": 0,
+  "seconds": 185.2,
+  "reproduced": "by-hand",
+  "other": {
+   "stated": "46",
+   "stale": "11",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.39",
+  "thread_factor": "1.00",
+  "direction": "down",
+  "perturbed": "6",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
