@@ -1,0 +1,322 @@
+[
+ {
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:_kept BOOLOP b497bdaa",
+  "scripts": [
+   "tests/debug_collect.py"
+  ],
+  "prior_detail": "EXC:AttributeError: 'int' object has no attribute 'keys'",
+  "prior_fail_line": 168
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:_repair GUARD_OFF b0f71e88",
+  "scripts": [
+   "tests/debug_collect.py"
+  ],
+  "prior_detail": "FAIL a cycle row carries the release that wrote it, and the debug store admits it (#2209)  [{'t': '2026-01-12T00:00:00+00:00', 'mode': 'auto', 'solve_failures': 0, 'prices_rows': 0",
+  "prior_fail_line": 132
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:_set_back BOOLOP 8267ff2d",
+  "scripts": [
+   "tests/features_inputs.py"
+  ],
+  "prior_detail": "FAIL R11-D12-no-indoor-house: one real input read writes the house to the room and the upper floor; the climate entity's flag stays the indoor thermometer's (False with no fresh re",
+  "prior_fail_line": 161
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._close_interval GUARD_OFF 7aed845b",
+  "scripts": [
+   "tests/solar_alignment.py"
+  ],
+  "prior_detail": "EXC:AttributeError: 'NoneType' object has no attribute 'tzinfo'",
+  "prior_fail_line": 272
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/mixing_valve.py:recommend_target CMP_BOUND ceef2c96",
+  "scripts": [
+   "tests/features_actuation.py"
+  ],
+  "prior_detail": "FAIL a comfort band of 1 K stores heat and one below does not; a price ratio of 0.9 is no flat price and 0.91 is  [[['Your', 'comfort', 'band'], ['Set', 'to', 'the'], ['Prices', 'a",
+  "prior_fail_line": 282
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/published_plan.py:plan_horizon.column BOOLOP 5d69ccd9",
+  "scripts": [
+   "tests/plan_view.py"
+  ],
+  "prior_detail": "EXC:TypeError: object of type 'NoneType' has no len()",
+  "prior_fail_line": 59
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/store_schema.py:flags_apart GUARD_OFF 5365a683",
+  "scripts": [
+   "tests/debug_collect.py"
+  ],
+  "prior_detail": "EXC:KeyError: 'heatpump_optimizer_tr_debug'",
+  "prior_fail_line": 2751
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:DebugCollector._async_history RETURN_DEL fd1763eb",
+  "scripts": [
+   "tests/debug_collect.py"
+  ],
+  "prior_detail": "EXC:TypeError: cannot unpack non-iterable NoneType object",
+  "prior_fail_line": 1019
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/frost_hold.py:_record RETURN_DEL ece083ef",
+  "scripts": [
+   "tests/solar_alignment.py"
+  ],
+  "prior_detail": "EXC:AttributeError: 'NoneType' object has no attribute 'ran_at'",
+  "prior_fail_line": 272
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:_arbiter_cell GUARD_OFF 21176a63",
+  "scripts": [
+   "tests/debug_collect.py"
+  ],
+  "prior_detail": "FAIL the trace's hook reads the arbiter's own state: a pass record on ArbiterState.last_pass lands as arbiter cells, its defrost flag 1, its mode, duty and origin as text, its inst",
+  "prior_fail_line": 2647
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/heat_curve.py:lag_hours RETURN_DEL 38741d01",
+  "scripts": [
+   "tests/features_actuation.py"
+  ],
+  "prior_detail": "FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the writers back in heating  [Type",
+  "prior_fail_line": 755
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_omit_unstored_computed GUARD_OFF d2830659",
+  "scripts": [
+   "tests/config_flow_steps.py"
+  ],
+  "prior_detail": "EXC:KeyError: 'solar_location'",
+  "prior_fail_line": 12896
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/store_schema.py:_declared BOOLOP 537c892a",
+  "scripts": [
+   "tests/debug_collect.py"
+  ],
+  "prior_detail": "FAIL a cycle row carries the release that wrote it, and the debug store admits it (#2209)  [{'t': '2026-01-12T00:00:00+00:00', 'mode': 'auto', 'solve_failures': 0, 'prices_rows': 0",
+  "prior_fail_line": 132
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:DebugCollector.sample GUARD_OFF d41cc0dc",
+  "scripts": [
+   "tests/debug_collect.py"
+  ],
+  "prior_detail": "FAIL a collector with no mapped column still samples its extra cells; the next UTC day stores the closed block and opens another; at and past seven days nothing more is sampled; a ",
+  "prior_fail_line": 2855
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:loss_residual_rejected GUARD_OFF 07ea7eb6",
+  "scripts": [
+   "tests/features_surface.py"
+  ],
+  "prior_detail": "FAIL a room up to 1 K off its forecast teaches the heat loss, one further off either way does not",
+  "prior_fail_line": 190
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/issued_forecasts.py:encode_row GUARD_OFF b975589b",
+  "scripts": [
+   "tests/debug_collect.py"
+  ],
+  "prior_detail": "EXC:KeyError: 'weather_fabricated'",
+  "prior_fail_line": 3167
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_clear_absent RETURN_DEL 0ff10d02",
+  "scripts": [
+   "tests/config_flow_steps.py"
+  ],
+  "prior_detail": "EXC:TypeError: 'NoneType' object is not a mapping",
+  "prior_fail_line": 12896
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/boost.py:apply GUARD_OFF 4793d79b",
+  "scripts": [
+   "tests/entities.py"
+  ],
+  "prior_detail": "FAIL the boost overlay drops hot-water power where the plant has no hot water (#1527)  [dhw_power=4.0]",
+  "prior_fail_line": 7011
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/duty_legs.py:_with_minimums CMP_BOUND 70943e07",
+  "scripts": [
+   "tests/features_plan.py"
+  ],
+  "prior_detail": "FAIL T4, R2: a 7-min heating leg between hot-water legs is served as hot water at N = 10; null controls, the next step serving space keeps the split, and N = 7 keeps it  [(['dhw:15",
+  "prior_fail_line": 511
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:writing GUARD_OFF 9525df8d",
+  "scripts": [
+   "tests/features_model.py"
+  ],
+  "prior_detail": "FAIL a key stays marked as written until its last writer is done, and not after  [[((), [True, True, True], [True, True, False])]]",
+  "prior_fail_line": 153
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:DebugCollector.record GUARD_OFF 2ab90739",
+  "scripts": [
+   "tests/debug_collect.py"
+  ],
+  "prior_detail": "FAIL the ring is saved on the first row and again at exactly one hour  [saves=0]",
+  "prior_fail_line": 267
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._carry_out GUARD_OFF 90a6b476",
+  "scripts": [
+   "tests/features_dhw.py"
+  ],
+  "prior_detail": "FAIL R11: a refused switch raises the refusal notice and no 'cannot reach temperature' notice, and the attempt is still recorded  [issues=['dhw_disinfection_reverted']]",
+  "prior_fail_line": 338
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:_since CMP_BOUND 896c87ad",
+  "scripts": [
+   "tests/debug_collect.py"
+  ],
+  "prior_detail": "FAIL a download landing exactly on the inline cap keeps the whole window  [2026-01-12T18:00:00+00:00 .. 2026-01-13T00:00:00+00:00]",
+  "prior_fail_line": 1213
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/battery.py:StorageComponent.usable_capacity_kwh RETURN_DEL b96118ec",
+  "scripts": [
+   "tests/features.py"
+  ],
+  "prior_detail": "FAIL D17-s3-01: in a fixed mode, whose refresh solves nothing, the press solves the private plan once and then refreshes  [got ('run_optimization_refresh_failed', 1, 1) (want ('ret",
+  "prior_fail_line": 1451
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:_parse_one_range GUARD_OFF 09235d21",
+  "scripts": [
+   "tests/features_dhw.py"
+  ],
+  "prior_detail": "FAIL each malformed spec is refused for its own reason, a triple in a list too; null: a pair is read  [['invalid_time', 'invalid_time', 'invalid_minute', 'selector_without_range', ",
+  "prior_fail_line": 836
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_building_preset_warning RETURN_DEL 4481f371",
+  "scripts": [
+   "tests/entities.py"
+  ],
+  "prior_detail": "FAIL the expert page warns while the derivation is armed  [a user editing a value that will be overwritten deserves to know]",
+  "prior_fail_line": 11702
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:async_restore GUARD_OFF 65d2db8f",
+  "scripts": [
+   "tests/features_actuation.py"
+  ],
+  "prior_detail": "FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the writers back in heating  [({'p",
+  "prior_fail_line": 755
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatState._displacement_dict GUARD_OFF 29180d8c",
+  "scripts": [
+   "tests/features_inputs.py"
+  ],
+  "prior_detail": "FAIL wood provenance (d) perturbation: with no plant (separate tanks alike) the booking is today's f = 1, no provenance keys  [(True, 0.6, 2.4, 1.0, {'active': False, 'confidence':",
+  "prior_fail_line": 413
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/assistant.py:parse_setup_answer RETURN_DEL 279e798d",
+  "scripts": [
+   "tests/config_flow_steps.py"
+  ],
+  "prior_detail": "EXC:AssertionError",
+  "prior_fail_line": 12896
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:_read_stores RETURN_DEL bcb32d24",
+  "scripts": [
+   "tests/debug_collect.py"
+  ],
+  "prior_detail": "FAIL a store document on disk is its version and data; a bad file is skipped  [None]",
+  "prior_fail_line": 180
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:async_restore BOOLOP 65d2db8f",
+  "scripts": [
+   "tests/features_actuation.py"
+  ],
+  "prior_detail": "FAIL the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the writers back in heating  [({'p",
+  "prior_fail_line": 755
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/comfort_band.py:BandViolation.variant GUARD_OFF b7d14477",
+  "scripts": [
+   "tests/entities.py"
+  ],
+  "prior_detail": "FAIL a stored contradiction raises a repair issue instead  [[('heatpump_optimizer', 'comfort_band_contradiction', {'is_fixable': False, 'severity': 'warning', 'translation_key': 'c",
+  "prior_fail_line": 20180
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/store_schema.py:_declared RETURN_DEL 537c892a",
+  "scripts": [
+   "tests/debug_collect.py"
+  ],
+  "prior_detail": "FAIL a cycle row carries the release that wrote it, and the debug store admits it (#2209)  [{'t': '2026-01-12T00:00:00+00:00', 'mode': 'auto', 'solve_failures': 0, 'prices_rows': 0",
+  "prior_fail_line": 132
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/log_latch.py:log_held GUARD_OFF 70f837e7",
+  "scripts": [
+   "tests/solar_alignment.py"
+  ],
+  "prior_detail": "EXC:IndexError: index 0 is out of bounds for axis 0 with size 0",
+  "prior_fail_line": 134
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/modbus_prefill.py:_plant BOOLOP a78e5909",
+  "scripts": [
+   "tests/features.py"
+  ],
+  "prior_detail": "EXC:TypeError: '>' not supported between instances of 'NoneType' and 'int'",
+  "prior_fail_line": 1772
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/store_schema.py:admitted RETURN_DEL 08c4862d",
+  "scripts": [
+   "tests/debug_collect.py"
+  ],
+  "prior_detail": "FAIL a cycle row carries the release that wrote it, and the debug store admits it (#2209)  [{'t': '2026-01-12T00:00:00+00:00', 'mode': 'auto', 'solve_failures': 0, 'prices_rows': 0",
+  "prior_fail_line": 132
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/modbus_prefill.py:_clock GUARD_OFF 0c6e434d",
+  "scripts": [
+   "tests/features.py"
+  ],
+  "prior_detail": "EXC:TypeError: unsupported operand type(s) for divmod(): 'NoneType' and 'int'",
+  "prior_fail_line": 1620
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:_longest_flat RETURN_DEL 11e69417",
+  "scripts": [
+   "tests/debug_collect.py"
+  ],
+  "prior_detail": "FAIL the sensor self-test counts a missing reading and the longest unchanged run per input, and reads the live input-health view  [{'indoor_temp': {'missing': 1, 'range': {'n': 4, ",
+  "prior_fail_line": 506
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:_reads_off BOOLOP 1b874aab",
+  "scripts": [
+   "tests/features_actuation.py"
+  ],
+  "prior_detail": "FAIL the circulation restore returns each pump to the state it read before the first write (a pump the user had off stays off); a legacy baseline-less record still restores on  [le",
+  "prior_fail_line": 803
+ },
+ {
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:parse_weekly_windows GUARD_OFF 958f0853",
+  "scripts": [
+   "tests/features_dhw.py"
+  ],
+  "prior_detail": "FAIL a spec that is absent or empty names no weekdays; null: one with a day does  [['invalid_range', None, [[], [], [], [], [], [(6.0, 7.0)], []]]]",
+  "prior_fail_line": 839
+ }
+]
