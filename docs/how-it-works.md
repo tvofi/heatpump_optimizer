@@ -1576,6 +1576,10 @@ against that:
   **five consecutive days** raises a repair issue, because a model reliably
   wrong in one direction is not noise; one day back inside clears it. A day on
   which too few promises could be checked neither counts nor clears.
+  A promise is left out when a stove, an open window, a boost or a fault
+  changed the heat after it was made. Where the integration does not run the
+  pump, or the pump's draw does not follow what is asked, the promises one
+  hour ahead are used instead.
 - **Restore** to the newest snapshot taken with healthy inputs and in-band
   accuracy. Automatic rollback happens only when the inputs were healthy
   throughout the drift window — if the sensors were the problem, the learners

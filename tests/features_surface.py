@@ -15836,6 +15836,7 @@ from types import SimpleNamespace as _LlNs  # noqa: E402
 import numpy as _ll_np  # noqa: E402
 from heatpump_optimizer import accuracy as _ll_acc, curve_learning as _ll_curve, dhw_learning as _ll_dhw  # noqa: E402
 from heatpump_optimizer import draw_range as _ll_dr, drift as _ll_drift, fabric_learning as _ll_fab  # noqa: E402
+from heatpump_optimizer import learning_freeze as _ll_freeze  # noqa: E402
 from heatpump_optimizer import flow_lift as _ll_flow, quiet_windows as _ll_quiet, snapshots as _ll_snap  # noqa: E402
 from heatpump_optimizer import coordinator as _ll_coord, thermal_model as _ll_tm  # noqa: E402
 from plants import _t2_coord as _ll_t2, learners_of as _ll_learners  # noqa: E402
@@ -16079,9 +16080,10 @@ R.check("D14-s1-75: a clock flapping over one midnight counts two days in every 
 # D15-s2-04, D15-s2-05: each closed day is judged alone, on promises made half a day ahead.
 
 
-def _ll_watch(errors, boosted=(), stored_at=None):
+def _ll_watch(errors, boosted=(), stored_at=None, fire=None, decided=True):
     """The alarm at the first tick after each day, whose 12 h promises miss by ``errors[day]``
-    and whose 1 h ones by a tenth of it (``None``: the room is not read)."""
+    and whose 1 h ones by a tenth of it (``None``: the room is not read). A stove burns in the
+    hours ``fire`` and its heat, 1.5 C, is in every 12 h promise it falls within."""
     acc, ring, out = _ll_acc.AccuracyTracker(), _ll_snap.SnapshotRing(), []
     for d, err in enumerate(errors):
         for h in range(24):
@@ -16089,10 +16091,12 @@ def _ll_watch(errors, boosted=(), stored_at=None):
             if h == 0:
                 ring.observe_bias(now, acc.drift.closed_day_error(now.date()), True)
                 out.append(ring.alarmed)
+            acc.drift.follow(now, d in boosted or h in (fire or ()), decided)
             if err is not None:
-                acc.note_lead_prediction(now, 12.0, 21.0 + err)
+                warmed = fire is not None and any((h - back) % 24 in fire for back in range(13))
+                acc.note_lead_prediction(now, 12.0, 21.0 + err - 1.5 * warmed)
                 acc.note_lead_prediction(now, 1.0, 21.0 + 0.1 * err)
-                acc.score_lead_predictions(now, 21.0, watch=d not in boosted)
+                acc.score_lead_predictions(now, 21.0)
         if d == stored_at:
             acc = _ll_acc.AccuracyTracker.from_dict(acc.as_dict())
     return out.index(True) if True in out else None, out
@@ -16106,12 +16110,53 @@ _ll_alarm = {
     "boosted": _ll_watch([0.8] * 10, boosted=range(10))[0],
     "small": _ll_watch([0.5] * 10)[0],
     "restart": _ll_watch([0.8] * 8, stored_at=2)[0],
+    "a stove each evening": _ll_watch([0.0] * 10, fire=range(17, 22))[0],
+    "the stove, and a wrong model": _ll_watch([0.8] * 10, fire=range(17, 22))[0],
+    "a pump the plan does not decide": _ll_watch([0.8] * 10, decided=False)[0],
+    "the same, 0.8 C off in an hour": _ll_watch([8.0] * 10, decided=False)[0],
 }
 R.check("D15-s2-04/05: an error of 0.8 C half a day ahead (0.08 C an hour ahead) alarms after its fifth day, 30 good "
         "days before it or none, and clears after one good day; a day unread is skipped; null: four days, boosted "
         "days and 0.5 C raise nothing",
         _ll_alarm == {"wrong from day 30": 35, "right again": [True, False, False], "four days": None,
-                      "a day unread": 6, "boosted": None, "small": None, "restart": 5}, f"{_ll_alarm}")
+                      "a day unread": 6, "boosted": None, "small": None, "restart": 5,
+                      "a stove each evening": None, "the stove, and a wrong model": 6,
+                      "a pump the plan does not decide": None, "the same, 0.8 C off in an hour": 5}, f"{_ll_alarm}")
+_ll_leads = {}
+for _ll_name, _ll_cfg, _ll_draw in (("nothing written", {}, None), ("a switch", {"heat_pump_switch_entity": "switch.hp"}, None),
+                                    ("duty control", {"pump_duty_mode": "control"}, None),
+                                    ("duty observed", {"pump_duty_mode": "observe"}, None),
+                                    ("a switch, asks ignored", {"heat_pump_switch_entity": "switch.hp"}, _ll_own)):
+    _ll_tracker = _ll_acc.AccuracyTracker() if _ll_draw is None else _ll_acc.AccuracyTracker(draw=_ll_draw)
+    _ll_tracker.settle_room(_LL_D0, None, 0.5, None, False, _ll_cfg)
+    _ll_leads[_ll_name] = _ll_tracker.drift.lead_h
+R.check("D15-s2-05: the half-day promise is judged only where the plan decides the pump's heat, else the hour-ahead one",
+        _ll_leads == {"nothing written": 1.0, "a switch": 12.0, "duty control": 12.0, "duty observed": 1.0,
+                      "a switch, asks ignored": 1.0}, f"{_ll_leads}")
+_ll_off = {why: _ll_freeze.off_plan(why) for why in (
+    None, "defrosting", "space_pump_still", "space_pump_mixed", "stale:indoor_temp_entity", "external_heat_source", "ventilation",
+    "pump_fault", "boost_space", "early_cutoff", "room_source_unmodelled")}
+R.check("D15-s2-05: a stove, an open window, a fault, a boost and a cut are heat off the plan; a defrost, a pump at "
+        "rest and an unusable reading are not", [w for w, off in _ll_off.items() if off] == [
+            "external_heat_source", "ventilation", "pump_fault", "boost_space", "early_cutoff", "room_source_unmodelled"], f"{_ll_off}")
+_ll_closed = {}
+for _ll_name, _ll_room, _ll_why, _ll_boost in (("plain", 21.0, None, False), ("frozen", 21.0, "stale:indoor_temp_entity", False),
+                                              ("no room", None, None, False), ("stove", 21.0, "external_heat_source", False),
+                                              ("boosted", 21.0, None, True)):
+    _ll_tracker = _ll_acc.AccuracyTracker()
+    _ll_tracker.settle_room(_LL_D0 - _ll_td(hours=2), 21.0, 0.5, None, False, {})
+    _ll_tracker.note_lead_prediction(_LL_D0, 1.0, 22.0)
+    _ll_tracker.settle_room(_LL_D0, _ll_room, 0.5, _ll_why, _ll_boost, {})
+    _ll_closed[_ll_name] = (_ll_tracker.lead_counts.get(1.0, 0), sum(n for _, n in _ll_tracker.drift.days.values()),
+                            _ll_tracker.drift.clean_since == _LL_D0)
+R.check("D15-s2-05: a closed interval scores its promise and the drift day; frozen or without a room neither, "
+        "and after a stove or a boost the watch starts anew",
+        _ll_closed == {"plain": (1, 1, False), "frozen": (0, 0, False), "no room": (0, 0, False),
+                       "stove": (0, 0, True), "boosted": (1, 0, True)}, f"{_ll_closed}")
+_ll_back = _ll_drift.DriftDays()
+_ll_back.follow(_LL_D0, True, True)
+_ll_back.follow(_LL_D0 - _ll_td(hours=1), False, True)
+R.check("D15-s2-05: a clock set back does not hold the watch blind past it", _ll_back.clean_since == _LL_D0 - _ll_td(hours=1))
 _ll_few = _ll_drift.DriftDays({"2026-02-01": (4.0, 5), "2026-02-02": (4.8, 6)})
 R.check("D15-s2-04: five settled promises say nothing of a day, six do; a stored day without both cells is dropped",
         _ll_few.closed_day_error(_ll_dt(2026, 2, 2).date()) is None

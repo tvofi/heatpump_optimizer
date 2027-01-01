@@ -1040,7 +1040,7 @@ def _nl_drift(opening, now, partial_first=False, **kw):
         for k in range(12):
             at = _NL_T1 + timedelta(days=d, hours=2 * k)
             c._pending_prediction = {"when": at - timedelta(minutes=30), "predicted_temp": 21.5, "power": 2.0}
-            c._accuracy.note_lead_prediction(at, 12.0, 21.5)
+            c._accuracy.note_lead_prediction(at, 1.0, 21.5)  # no surface is written: the hour-ahead promise
             _nl_dt.freeze(at)
             try:
                 if partial_first and d == 0 and k == 0:

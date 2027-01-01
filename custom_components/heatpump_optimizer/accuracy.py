@@ -42,7 +42,9 @@ from .const import (
     HOUSE_HEAT_LOSS_SCALE_MIN,
     finite_float,
 )
-from .thermal_model import is_sunlit_interval
+from .entry_config import EntryConfig
+from .learning_freeze import off_plan
+from .thermal_model import is_sunlit_interval, probe_install
 from .draw_range import (
     COP_HEAT_METERED as COP_HEAT_METERED,  # re-export from draw_range
     COP_NO_ELECTRIC as COP_NO_ELECTRIC,
@@ -60,7 +62,7 @@ from .draw_range import (
     follows_ask,
     power_floor_kw,
 )
-from .drift import DRIFT_LEAD_H, DriftDays, stored_instant, utc_elapsed_seconds, utc_shift
+from .drift import DriftDays, stored_instant, utc_elapsed_seconds, utc_shift
 from .payload import Accuracy
 
 _LOGGER = logging.getLogger(__name__)
@@ -270,12 +272,8 @@ class AccuracyTracker:
         now: datetime,
         actual_temp: float,
         window_hours: float | None = None,
-        *,
-        watch: bool = False,
     ) -> None:
         """Settle every matured promise against the measured temperature.
-
-        ``watch``: the drift watch counts these errors (``drift``).
 
         ``window_hours`` is how long after its target a promise still
         counts — at least the default tolerance, and callers scoring on a
@@ -299,8 +297,7 @@ class AccuracyTracker:
                 continue
             if age_h <= window:
                 err = abs(float(actual_temp) - predicted)
-                if watch and lead == DRIFT_LEAD_H:
-                    self.drift.note(dt_util.as_local(now).date(), predicted - float(actual_temp))
+                self.drift.settle(target_time, lead, dt_util.as_local(now).date(), predicted - float(actual_temp))
                 prev = self.lead_sigma.get(lead)
                 self.lead_sigma[lead] = (
                     err
@@ -312,6 +309,20 @@ class AccuracyTracker:
             # Matured entries never survive, scored or stale: a promise
             # that missed its measurement window is unverifiable.
         self.lead_pending = keep
+
+    def settle_room(
+        self, now: datetime, room_c: float | None, window_hours: float, frozen: str | None, boosted: bool, config: Any,
+    ) -> None:
+        """Close the interval ending at ``now``: what the drift watch must know of it
+        (``DriftDays.follow``), then the room promises it matured.
+
+        ``frozen``: why the room learners refuse it, or ``None``; such an interval, or one
+        without a room, scores nothing. The plan decides the pump's heat where it writes to
+        the pump and the draw has not shown that it ignores what is asked."""
+        writes = bool(probe_install(config).writes) or EntryConfig.from_mapping(config).pump_duty_mode == "control"
+        self.drift.follow(now, boosted or off_plan(frozen), writes and ask_evidence(self.draw) != ASK_IGNORED)
+        if room_c is not None and frozen is None:
+            self.score_lead_predictions(now, float(room_c), window_hours=window_hours)
 
     def void_pending(self) -> None:
         """Drop every unmatured prediction: the plan that made them stopped

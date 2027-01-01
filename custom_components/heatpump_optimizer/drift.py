@@ -120,6 +120,9 @@ def opens_day(day: str, last_day: str) -> bool:
 #: error one interval on (D15-s2-05); a day on, the forecast's error joins it
 #: (``dev/audit/harnesses/r13_learner_laws.py --drift``).
 DRIFT_LEAD_H = 12.0
+#: ... or this many where the plan does not decide the heat: over half a day the
+#: pump's own choices, not the model, would be most of the error.
+DRIFT_LEAD_UNFOLLOWED_H = 1.0
 #: ... and judges a day on at least this many of them settling in it: half of
 #: what the longest planning interval, two hours, files.
 DRIFT_MIN_PROMISES = 6
@@ -135,6 +138,24 @@ class DriftDays:
     """
 
     days: dict[str, tuple[float, int]] = field(default_factory=dict)
+    #: The lead of the promises judged, hours (:meth:`follow`).
+    lead_h: float = DRIFT_LEAD_H
+    #: The house has run on the plan since this instant, as far as the watch has
+    #: seen; ``None``: unwatched. In memory: what ran over a restart is unknown.
+    clean_since: datetime | None = None
+
+    def follow(self, now: datetime, off_plan: bool, decided: bool) -> None:
+        """Close one interval: ``off_plan``, other heat than the plan's moved the room in
+        it; ``decided``, the plan decides the pump's heat in this house."""
+        since = not_ahead(self.clean_since, now)
+        self.clean_since = now if off_plan or since is None else since
+        self.lead_h = DRIFT_LEAD_H if decided else DRIFT_LEAD_UNFOLLOWED_H
+
+    def settle(self, target: datetime, lead_h: float, today: date, error_c: float) -> None:
+        """Note a matured promise for ``target`` if it is of the lead judged and the
+        house has run on the plan since it was made."""
+        if lead_h == self.lead_h and self.clean_since is not None and utc_elapsed_seconds(target, self.clean_since) >= lead_h * 3600.0:
+            self.note(today, error_c)
 
     def note(self, today: date, error_c: float) -> None:
         """Add one settled promise's error, predicted less measured."""
