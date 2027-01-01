@@ -5204,6 +5204,7 @@ _CL_TIB = {_cl_const.CONF_TIBBER_TOKEN: "t"}
 _CL_ENT = {_cl_const.CONF_PRICE_SOURCE: _cl_const.PRICE_SOURCE_ENTITY, _cl_const.CONF_PRICE_ENTITY: "sensor.p"}
 _cl_err = {"errors": [{"message": "x"}]}
 _cl_nohome = {"data": {"viewer": {"homes": []}}}
+_cl_two = {"data": {"viewer": {"homes": [{"currentSubscription": s} for s in (None, {"priceInfo": {}}, {"priceInfo": {}})]}}}
 _CL_CASES = (
     # (label, config, session replies, entity state, verdict, class, placeholders, the English text byte for byte)
     ("no token", {}, (), None, "fail", "no_token", {}, "No Tibber token configured"),
@@ -5217,6 +5218,8 @@ _CL_CASES = (
     ("no data", _CL_TIB, ((200, None), (200, None)), None, "fail", "no_prices", {}, "Tibber API returned no data"),
     ("no homes", _CL_TIB, ((200, _cl_nohome), (200, _cl_nohome)), None, "fail", "no_homes", {},
      "No homes found in Tibber data"),
+    ("several homes", _CL_TIB, ((200, _cl_two), (200, _cl_two)), None, "fail", "several_homes", {"homes": "2, 3"},
+     "Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen"),
     ("no usable rows", _CL_TIB, ((200, {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {
         "today": [{"total": "x"}]}}}]}}}),) * 2, None, "fail", "no_prices", {}, "Tibber returned no usable price rows"),
     ("API errors", _CL_TIB, ((200, _cl_err), (200, _cl_err)), None, "fail", "raw",
@@ -5250,7 +5253,7 @@ for _cl_label, _cl_cfg, _cl_replies, _cl_state, _cl_verdict, _cl_kind, _cl_ph, _
 R.check(
     "every price failure class keys its own sentence in every language, digits only, its English kept "
     f"byte for byte for the log ({len(_CL_CASES)} producers, Tibber and entity) (#3798)",
-    not _cl_price_bad and len({c[5] for c in _CL_CASES}) == 8,  # network: driven below
+    not _cl_price_bad and len({c[5] for c in _CL_CASES}) == 9,  # network: driven below
     "; ".join(_cl_price_bad),
 )
 _cl_net = [(type(e).__name__, _cl_pm.fetch_error(e, "d").kind) for e in (
