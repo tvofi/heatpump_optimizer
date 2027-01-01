@@ -20,7 +20,7 @@ RESULT seen_nudge: houses that move when the slab transfer and the losses are on
 0 would mean the comparison sees nothing.
 
 RESULT time_<house>_<source>: with --time alone: processor time of one simulate_step, after over before, each the least of
-12 walks in each of 5 processes that take turns; on a busy machine it says nothing.
+12 walks in each of 5 processes that take turns; on a busy machine it says nothing. thread_factor, with it: the most processor time any process took over its one thread's.
 
 Command:
   python3 dev/audit/harnesses/r13_step_kernel_equal.py --before <tree at the base> [--after <tree>] [--time]
@@ -187,19 +187,22 @@ def clock(rows):
                     state = model.simulate_step(state, 1.0 + i % 3, -3.0, 2.0, 0.0, 50.0, 0.25, source=source)
                 took.append((time.process_time() - begun) / 400 * 1e6)
             least[f"{name}_{label}"] = min(took)
-    print(json.dumps(least), flush=True)
+    print(json.dumps([least, time.process_time() / time.thread_time()]), flush=True)
 
 
 def timed(before, after):
-    least = {before: {}, after: {}}
+    least, threads = {before: {}, after: {}}, 0.0
     for _ in range(5):
         for tree in (before, after):
             out = subprocess.run([sys.executable, str(HERE), "--clock"], cwd=tree, stdout=subprocess.PIPE, text=True, check=True).stdout
-            for key, took in json.loads(out.splitlines()[-1]).items():
+            walks, factor = json.loads(out.splitlines()[-1])
+            threads = max(threads, factor)
+            for key, took in walks.items():
                 least[tree][key] = min(took, least[tree].get(key, took))
     assert least[before].keys() == least[after].keys() and len(least[after]) == 8
     for key, took in least[after].items():
         print(f"RESULT time_{key.replace(' ', '_')}={took / least[before][key]:.3f} ratio ({least[before][key]:.1f} -> {took:.1f} us)")
+    print(f"RESULT thread_factor={threads:.3f}")
 
 
 def taken(tree, nudge=0.0, parts=2):
