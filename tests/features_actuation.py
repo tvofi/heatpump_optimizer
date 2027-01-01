@@ -2323,7 +2323,7 @@ def _sw_legged(action):
     legs = _sw_ds._plan_legs(inp.plan, rule, _mr_pa.PLAN_STEP_MINUTES)
     return (_mr_pa._planned_duty(coord, inp, _SW_T0), _mr_pa._served(coord, inp, "dhw", _SW_T0),
             _mr_pa._share(coord, inp, "dhw", _SW_T0),
-            rule.dhw_min, _sw_ds._kept_minutes(legs[i:], inp.plan.timestamps[i], _SW_T0, "dhw"))
+            rule.dhw_min, _sw_ds._planned_minutes(legs[i:], inp.plan.timestamps[i], _SW_T0, "dhw"))
 
 
 _sw_leg_sweep = _sw_legged({**_sw_action("power_sweep"), "heat_pump_on": True})
@@ -10774,7 +10774,7 @@ def _sp_raise(*passes):
 _sp_up = [_sp_raise((0, 0.0), (479, 0.3), (480, 0.0), (481, 0.0)), _sp_raise((0, 0.0), (240, -0.1), (480, 0.0)),
           _sp_raise((0, 0.31), (480, 0.0)), _sp_raise((0, -3.0), (9999, -3.0))]
 _sp_up_end = [_sp_written(*a, last=35.0, **k)[0] for a, k in (((1.0, 36.0, 1.0), {}), ((1.0, 36.0, 1.0), {"hyst": 1.0}), ((0.1, 36.0, 1.0), {}), ((1.0, 41.0, 1.0), {}),
-                                                                       ((1.0, 36.0, 1.0), {"waited": _sp_wait}), ((0.5, 36.0, 2.5), {"hyst": None, "waited": _sp_wait}))]
+                                                                       ((1.0, 36.0, 1.0), {"waited": _sp_wait}), ((0.5, 36.0, 2.5), {"waited": _sp_wait}))]
 _sp_up_base = (_sp_written(1.0, 35.9, 0.75, last=36.0, hyst=1.0)[0], _sp_written(0.1, 36.0, 0.75, last=36.0)[0],
                [_sp_written(st, 36.2, 2.5, last=36.0, hyst=1.0)[1].feedback.low for st in (1.0, 0.1)])
 R.check("#5064: a draw at or under its plan gets the higher value on a coarse step once it has wanted it for eight minutes in a row, or at once where it is over "
@@ -10784,16 +10784,14 @@ R.check("#5064: a draw at or under its plan gets the higher value on a coarse st
 
 _sp_day = timedelta(days=1)
 _sp_unread = [_sp_written(st, rd, 2.5, last=la, hyst=None, stopped=ago)[0] for st, rd, la, ago in (
-    (1.0, 36.0, 35.0, None), (1.0, 36.1, 35.0, None), (2.0, 36.0, 34.0, None), (2.0, 37.0, 36.0, None),
-    (1.0, 36.0, 35.0, timedelta(0)), (1.0, 36.0, 35.0, _sp_day - timedelta(seconds=1)), (1.0, 36.0, 35.0, _sp_day), (1.0, 36.0, 35.0, timedelta(seconds=-1)))] + [
-    _sp_written(1.0, 36.0, 2.5, last=35.0, stopped=ago)[0] for ago in (timedelta(0), _sp_day)]
-R.check("#5064: with the hysteresis not read the last value is kept while the water is at most 1 K over it, and on a 2 K step never; and for a day after a stop on a kept value, not "
-        "before and not after, the hysteresis read or not, the target rounds up as in the released version",
-        _sp_unread == [35.0, 36.0, 36.0, 38.0, 36.0, 36.0, 35.0, 35.0, 36.0, 35.0], f"{_sp_unread!r}")
+    (0.5, 36.0, 35.5, None), (1.0, 36.0, 35.0, None), (2.0, 37.0, 36.0, None))] + [_sp_written(1.0, 36.0, 2.5, last=35.0, stopped=ago)[0] for ago in (
+    None, timedelta(0), _sp_day - timedelta(seconds=1), _sp_day, timedelta(seconds=-1))]
+R.check("#5064: with the hysteresis not read no value is kept, and the target rounds up as in the released version; where it is read, so it does for a day after a stop on "
+        "a kept value, not before and not after", _sp_unread == [36.0, 36.0, 38.0, 35.0, 36.0, 36.0, 35.0, 35.0], f"{_sp_unread!r}")
 
-_sp_aged = [_sp_written(1.0, 36.0, 2.5, last=35.0, hyst=h, age=s)[0] for h in (None, 5.0) for s in (0, 120, 121, -121, 300)]
-R.check("#5064: a draw the power entity reported over 2 minutes ago may hide a stop: the target rounds up as in the released version, the hysteresis read or not",
-        _sp_aged == [35.0, 35.0, 36.0, 36.0, 36.0] * 2, f"{_sp_aged!r}")
+_sp_aged = [_sp_written(1.0, 36.0, 2.5, last=35.0, age=s)[0] for s in (0, 120, 121, -121, 300)]
+R.check("#5064: a draw the power entity reported over 2 minutes ago may hide a stop: the target rounds up as in the released version",
+        _sp_aged == [35.0, 35.0, 36.0, 36.0, 36.0], f"{_sp_aged!r}")
 
 
 def _sp_stops():
@@ -10856,19 +10854,19 @@ R.check("#5064: no kept value passes a controller cut, its low limit or the gate
 
 
 _sp_off_side = [_sp_written(1.0, 36.0, 2.5, offset=o, last=la, hyst=h)[0] for o, la, h in (
-    (0.6, 35.0, None), (0.0, 35.0, None), (-0.6, 35.0, None), (0.6, 34.0, 3.2), (0.6, 34.0, 3.0), (-0.6, 34.0, 2.0), (-0.6, 34.0, 1.8))]
+    (0.6, 35.0, 1.5), (0.0, 35.0, 1.5), (-0.6, 35.0, 1.5), (0.6, 34.0, 3.2), (0.6, 34.0, 3.0), (-0.6, 34.0, 2.0), (-0.6, 34.0, 1.8))]
 R.check("#5064: the water the last value is measured against is the pump's own reading, the sensor's moved by the learned offset",
         _sp_off_side == [37.0, 35.0, 35.0, 34.0, 37.0, 34.0, 36.0], f"{_sp_off_side}")
 
 # The pump, its water and the arbiter in one loop (tests/plants.py): the sensor reads 0.5 K over the pump's own.
 _sp_live = dict(plan=0.5, load=8.0, bias=0.5, kw=0.53, hours=2.0, step=1.0)
 _sp_cold = dict(plan=0.5, load=4.0, bias=0.5, kw=1.5, supply=33.0, hours=2.0, step=1.0)
-_sp_home = dict(plan=0.5, load=8.0, step=1.0, sensor=1.0, stop_k=5.0, start_k=2.0, lift=5.0, hyst=False, low=0.5, hours=3.0)
+_sp_home = dict(plan=0.5, load=8.0, step=1.0, sensor=1.0, stop_k=5.0, start_k=2.0, lift=5.0, low=0.5, hours=3.0)
 _sp_loop = {n: _sc_loop(**{**base, **a}) for n, (base, a) in {
     "whole": (_sp_live, {}), "const": (_sp_live, {"const": True}), "fine": (_sp_live, {"step": 0.1, "sensor": 0.1}), "cold": (_sp_cold, {}),
     **{f"meter 0 at {m}": (_sp_live, {"dark": (m,)}) for m in (1, 10, 25, 40)}, "cold, meter 0 at 10": (_sp_cold, {"dark": (10,)}),
     "stopped": (_sp_live, {"stopped": True}), "reporting house, offset": (_sp_home, {"bias": 0.8}),
-    "reporting house, offset, released": (_sp_home, {"bias": 0.8, "released": True})}.items()}
+    "reporting house, offset, released": (_sp_home, {"bias": 0.8, "released": True}), "reporting house, offset, not read": (_sp_home, {"bias": 0.8, "hyst": False})}.items()}
 _sp_seen = {n: (round(r["kw"], 2), max(x[3] for x in r["rows"]), round(r["starts"], 1)) for n, r in _sp_loop.items()}
 R.check("#5064 closed loop, plan 0.5 kW, whole-degree step and sensor: the set-point does not climb (was 55), nor from a cold start at 33 (was 55), and two hours' "
         "mean draw is under 1.7 and 1.3 kW (was 2.8 and 3.6); null controls, a held reading and a 0.1 K step; the day after a stop on a kept value is the released version's",
@@ -10876,9 +10874,10 @@ R.check("#5064 closed loop, plan 0.5 kW, whole-degree step and sensor: the set-p
         and _sp_seen["const"][1] <= 46.0 and _sp_seen["stopped"][1] == 55.0, f"{_sp_seen!r}")
 R.check("#5064 closed loop: a minute of 0 kW on the meter, which is no stop of the set-point's, brings no climb back",
         all(v[0] < 2.1 and v[1] <= 48.0 for n, v in _sp_seen.items() if n.startswith("meter")) and _sp_seen["cold, meter 0 at 10"][1] <= 36.0, f"{_sp_seen!r}")
-R.check("#5064 closed loop: the reporting house (1 K step and sensor, stops 5 K over, hysteresis not read) with its sensor 0.8 K over the pump's: three hours stay at 46 "
-        "(was 55) and draw a quarter less than the released version", _sp_seen["reporting house, offset"][1] <= 46.0 < _sp_seen["reporting house, offset, released"][1]
-        and _sp_seen["reporting house, offset"][0] < 0.75 * _sp_seen["reporting house, offset, released"][0], f"{_sp_seen!r}")
+R.check("#5064 closed loop: the reporting house (1 K step and sensor, stops 5 K over, hysteresis of 2 K read) with its sensor 0.8 K over the pump's: three hours stay at 46 "
+        "(was 55) and draw a quarter less than the released version, which it is where the hysteresis is not read", _sp_seen["reporting house, offset"][1] <= 46.0 < _sp_seen["reporting house, offset, released"][1]
+        and _sp_seen["reporting house, offset"][0] < 0.75 * _sp_seen["reporting house, offset, released"][0]
+        and _sp_loop["reporting house, offset, not read"]["rows"] == _sp_loop["reporting house, offset, released"]["rows"], f"{_sp_seen!r}")
 
 
 def _sp_houses(read):
@@ -10900,14 +10899,16 @@ def _sp_houses(read):
 
 _sp_house = _af_try(lambda: _sp_houses(True))
 _sp_slack = _af_try(lambda: _sp_houses(False))
-R.check("#5064 closed loop: over eight houses, steps, sensors and histories, the hysteresis read or not, the law never uses more energy, never starts more often and never "
-        "writes higher than the released version, and saves energy", not _sp_house[0] and not _sp_slack[0] and min(_sp_house[1], _sp_slack[1]) > 1.0, f"{_sp_house!r} {_sp_slack!r}")
+R.check("#5064 closed loop: over eight houses, steps, sensors and histories, the hysteresis read, the law never uses more energy, never starts more often and never "
+        "writes higher than the released version, and saves energy; not read, it is that version", not _sp_house[0] and _sp_house[1] > 1.0 and _sp_slack == ([], 0.0), f"{_sp_house!r} {_sp_slack!r}")
 
 
-# The #3380 controller (tests/plants.py _fb_sim) stops 0.5 K over its set-point, and a value kept up to 1 K under the water stops it.
-_sp_tight = {st: [_fb_sim(step=st, read=rd)["starts"] for rd in (False, True)] for st in (0.5, 1.0)}
-R.check("#5064 closed loop: a pump that stops 0.5 K over its set-point, a hysteresis that is not read, stops once on a kept value and not again that day: at most one start "
-        "more in three hours than where it is read, which writes the released version's values (was four and three against one)", all(a <= b + 1 for a, b in _sp_tight.values()), f"{_sp_tight!r}")
+# A pump that stops nearer its set-point than the hysteresis read: one stop on a kept value, and none again that day.
+_sp_near = {n: _sc_loop(**{**dict(plan=0.5, load=3.0, step=0.5, sensor=0.1, stop_k=2.0, start_k=2.0, low=0.5, pmin=1.05, kw=1.05, hours=4.0), **a}) for n, a in
+            {"law": {}, "released": {"released": True}}.items()}
+_sp_nears = {n: (r["starts"], round(r["kw"], 2)) for n, r in _sp_near.items()}
+R.check("#5064 closed loop: a pump that cannot go under 0.55 kW over its plan stops at most once more in four hours than with the released version",
+        _sp_nears["law"][0] <= _sp_nears["released"][0] + 1, f"{_sp_nears!r}")
 _sp_bias = _sc_loop(**{**_sp_live, "bias": 0.8, "hours": 3.0})
 R.check("#5064 closed loop: a sensor 0.8 K over the pump's own is still corrected on a whole-degree step",
         _sp_bias["rows"][-1][4] < -0.5, f"{_sp_bias['kw']:.2f}, {_sp_bias['rows'][-1][4]}")

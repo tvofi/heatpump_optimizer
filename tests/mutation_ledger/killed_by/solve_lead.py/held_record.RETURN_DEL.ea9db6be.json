@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:held_record RETURN_DEL ea9db6be",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return record if held is None else replace(record, inputs=replace(inputs, limits=replace(inputs.limits, held_kw=held)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

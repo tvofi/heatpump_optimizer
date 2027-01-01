@@ -11,6 +11,10 @@ import small5s as S5
 AT = mod("attacks_m", W / "rv2/harness/attacks.py")
 D3 = mod("days3_m", W / "rv0/harness/days3.py")
 P = A.P
+if not hasattr(P, "_sc_loop"):
+    import ast, math
+    P.math = math
+    exec(compile(ast.Module([n for n in ast.parse((W / "h/tests/plants.py").read_text()).body if getattr(n, "name", "") in ("_sc_loop",)], []), "l", "exec"), P.__dict__)
 I = P._FbCoord.arbiter_inputs
 def reading(v):
     def g(s):

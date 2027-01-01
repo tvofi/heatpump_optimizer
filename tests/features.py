@@ -37519,6 +37519,11 @@ R.check(
     max(_mb_dhw.dhw_power_schedule) == 0.0,
 )
 R.check(
+    "#5079: the plan tells the control that no step has room for hot water in such a mode, and that every step has without it",
+    set(_mb_dhw.dhw_room_kw) == {0.0} and len(_mb_dhw.dhw_room_kw) == _mb_n and min(_mb_base.dhw_room_kw) > 0.0,
+    f"blocked {sorted(set(_mb_dhw.dhw_room_kw))}, not blocked {sorted(set(_mb_base.dhw_room_kw))}",
+)
+R.check(
     "and space heating is not reduced — the freed capacity stays available",
     max(_mb_dhw.power_schedule) > 0.0
     and sum(_mb_dhw.power_schedule) >= sum(_mb_base.power_schedule) - 1e-6,
@@ -93084,12 +93089,13 @@ _ds_rs_own = {n.module for n in _ds_ast.walk(_ds_ast.parse((_ds_pkg / "running_s
 R.check(
     "only the arbiter, the sensor and the coordinator name duty_switch, through its report, attach, publish, "
     "store and hot-water-run calls, and the estimate is read only by the arbiter's split and, once in the coordinator, the planner's "
-    "read, beside the running class and charge flag a solve starts from and a what-if reads back; the module imports "
+    "read, beside the running class and charge flag a solve starts from and a what-if reads back and the charge the "
+    "control's inputs carry; the module imports "
     "none of them, and the running signal it hears imports none of them nor it; the pure half of wear stays pure",
     _ds_readers == ["coordinator.py", "pump_arbiter.py", "sensor.py"]
-    and sorted(set(_ds_plan_uses)) == ["async_load", "async_save_record", "learned_payload", "planner_fields", "record_for",
+    and sorted(set(_ds_plan_uses)) == ["async_load", "async_save_record", "carried", "learned_payload", "planner_fields", "record_for",
                                        "restore_learned", "solve_fields", "solved_fields"]
-    and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "async_load", "async_save_record", "attach", "detach",
+    and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "async_load", "async_save_record", "attach", "carried", "detach",
                      "drop_run", "heating_level_kw", "learned_payload", "note_charge", "note_mode_write", "note_pass", "planner_fields",
                      "record_for", "restore_learned", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
@@ -95848,7 +95854,7 @@ for _fb_label, _fb_kw, _fb_plan in (
 # A 0.5 K entity step (Run B's) rounds the target onto a grid as coarse as the
 # 0.5 K the controller allows below its inlet: the loop still stops the ramp,
 # but winds down slower than on the 0.1 K steps the firmware has (F3).
-_fb_coarse = _fb_sim(step=0.5, read=True)
+_fb_coarse = _fb_sim(step=0.5)
 _fb_cm, _fb_cr, _fb_cw = _fb_after_hold(_fb_coarse)
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK repeat, 0.5 K entity step: one start, the speed falls "
@@ -95858,13 +95864,6 @@ R.check(
     f"mean {_fb_cm:.3f} kW (option off {_fb_om:.3f}), speed "
     f"{_fb_coarse['trace'][-30][1]:.1f} -> {_fb_coarse['trace'][-1][1]:.1f} Hz, "
     f"starts {_fb_coarse['starts']}",
-)
-# The hysteresis not read, the pump may stop once on a target a step under its water (#5064).
-_fb_unread = _fb_sim(step=0.5)
-R.check(
-    "#5064: the same pump with its hysteresis not read starts at most once more, and draws less than half the option-off block's",
-    _fb_unread["starts"] <= 2 and _fb_after_hold(_fb_unread)[0] < _fb_om / 2,
-    f"mean {_fb_after_hold(_fb_unread)[0]:.3f} kW (option off {_fb_om:.3f}), starts {_fb_unread['starts']}",
 )
 # R2: a 2 K heating hysteresis with a 0.5 K lift never starts, as today -- a
 # recorded limitation, not something the loop changes.

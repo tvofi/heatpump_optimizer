@@ -1,31 +1,25 @@
 # State of the #5064 hotfix, shape B
 
-Base: `622f26324e` on `handoff-wip/r13-hotfix-setpoint-climb` (main `080843615d` merged). This branch is that commit plus uncommitted work and is not for review or merge.
+Code is done and committed: `bcfc40aec0` (the rule, tests, docs, strings) and `b89565c372`, which merges #5540 at `6e0756b6259f`. This branch carries a snapshot of that tree. It is not for review or merge; the head comes on `handoff-wip/r13-hotfix-setpoint-climb`.
 
-## Decided
+## The rule
 
-- The hold applies only where the heating start hysteresis is read or given (`space_hysteresis_entity`); unread, every write is main's. Approved by tvofi on 2027-01-01.
-- The 2-minute condition on the power entity's `last_reported` stays for the read case. No step condition.
-- Take out every clause that changes no row: the day after a stop with `low_stop` and its stored field, the 8 minutes, the 0.3 kW raise limit.
-- First a table to the coordinator and the reviewer; commit on the handoff branch only on the coordinator's word.
+A coarse step keeps the loop's last value only where the heating start hysteresis is read or given. Unread, every write is main's. A power reading over 2 minutes old keeps nothing.
 
-## Done
+## Measured
 
-- `coarse_gap_k` returns 0 unread; the age condition in `_on_step`; `tests/structure.py` at 16653, its budget.
-- On `622f26324e`: `tests/features_actuation.py` in full, 761 checks green; architecture score dS +0.0000 NULL; the 32 new mutants all killed in a run of the #5064 section only, none pinned in the ledger.
-- `probe/pre-t-hotfix-r13-setpoint-climb` holds BODY, TITLE and RESULT for `622f26324e`. They describe the older rule.
+- Unread equals main in all 153 rows: 144 of the 216 cells, 8 three-day rows of #3380, the reporting house. The other 72 of the 216 are with the hysteresis read.
+- The day after a stop, the 8 minutes and the raise limit each still change rows (24, 82 and 23 of 461), so all three stay.
+- Reporting house, 3 h, sensor 0.8 K over: 8.36 kWh and 55 on main, 6.14 and 46 here. `red2.py m4` is main's code under this plant.
+- `tests/structure.py`: 16625, its budget on the joined tree.
 
-## Running on hpo-burst
+## Running on hpo-burst, `/srv/ci/wt/fix-setpoint`
 
-All in `/srv/ci/wt/fix-setpoint`, started by `ab.sh`; rows in `logs/r_<tree>.jsonl`, copied here to `wip-harness/rows/`.
-
-- `b`: merge base. `h`: the work tree, shape B with all clauses.
-- `m1`: without the day after a stop. `m2`: without the 8 minutes. `m3`: without the raise limit.
-- `rows.py <tree> <out> <procs> full|read` runs the rows; temp files in `/srv/ci/tmp`.
+- `fin1.sh` in `h`: features_actuation, features, entities, typing_ruler, config_flow_steps, doc_claims; `logs/f_*.log`, `.rc`.
+- `pin.sh` in `m5`: 33 sites against features_actuation; `logs/pin.log`, `.rc`.
 
 ## Next
 
-1. Table: reporting house with 1.5, 2, 3 and 5 K read; #3380 read at all steps; the 216 cells, unread equal to main cell for cell; which clauses change a row.
-2. Remove the dead clauses; rewrite the #5064 checks in `tests/features_actuation.py`, which still expect a hold with the hysteresis unread.
-3. `docs/configuration.md`: a number helper with the pump's value serves as the hysteresis entity, and what it does; the function is on by default and acts only at Control. The set-point strings in seven language files still say "or 1 K".
-4. Structure, full `features_actuation.py`, pins (`tests/mutation_table.py --scope changed --pin-killed`), one commit on `622f26324e`; merge main when #5540 is on it; new BODY and RESULT.
+1. Copy `tests/mutation_budgets.json` from `m5` to `h`, commit.
+2. Record the closures of the touched scripts, `tests/closure.py check --partial`.
+3. Push to the handoff branch, send the sha; new BODY, RESULT, TITLE on the probe ref.
