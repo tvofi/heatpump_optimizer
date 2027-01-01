@@ -169,6 +169,14 @@ def named_range(label: str, low: float | None = None, high: float | None = None,
     return f"{label} ({accepts} {unit})" if unit else f"{label} ({accepts})"
 
 
+def _named_field(label: str, widget: Any, accepted: tuple[float | None, float | None]) -> str:
+    """A field as an error names it, its own range narrowed to ``accepted``."""
+    bounds = widget.config if isinstance(widget, selector.NumberSelector) else {}
+    lows = [low for low in (bounds.get("min"), accepted[0]) if low is not None]
+    highs = [high for high in (bounds.get("max"), accepted[1]) if high is not None]
+    return named_range(label, max(lows, default=None), min(highs, default=None), bounds.get("unit_of_measurement"))
+
+
 def refused_fields(flow: Any, step_id: str | None, schema: vol.Schema, errors: Mapping[str, str],
                    accepted: Mapping[str, tuple[float | None, float | None]]) -> dict[str, str]:
     """The placeholders of a refusal: each field of ``schema`` a ``_NAMING_ERRORS`` code refuses, by label and by the
@@ -184,16 +192,13 @@ def refused_fields(flow: Any, step_id: str | None, schema: vol.Schema, errors: M
     if not pages and not _NAMING_ERRORS.intersection(errors.values()):
         return {}
     words = async_get_cached_translations(flow.hass, flow.hass.config.language, flow_type, DOMAIN)
-    named: list[str] = []
-    for section, marker, widget in fields(schema):
-        if (code := errors.get(key := str(marker))) not in _NAMING_ERRORS:
-            continue
-        bounds = widget.config if isinstance(widget, selector.NumberSelector) else {}
-        low, high = accepted.get(key, (None, None)) if code != "stored_value_out_of_range" else (None, None)
-        lows, highs = (bounds.get("min"), low), (bounds.get("max"), high)
-        named.append(named_range(
-            field_label(words, step_id, section, key, flow_type), max((x for x in lows if x is not None), default=None),
-            min((x for x in highs if x is not None), default=None), bounds.get("unit_of_measurement")))
+    named = [
+        _named_field(
+            field_label(words, step_id, section, key, flow_type), widget,
+            (None, None) if errors[key] == "stored_value_out_of_range" else accepted.get(key, (None, None)))
+        for section, marker, widget in fields(schema)
+        if errors.get(key := str(marker)) in _NAMING_ERRORS
+    ]
     found = {REFUSED_PLACEHOLDER: ", ".join(named)} if named else {}
     for page in pages:
         found[PAGE_PLACEHOLDER] = words.get(f"component.{DOMAIN}.{flow_type}.step.{page}.title") or page

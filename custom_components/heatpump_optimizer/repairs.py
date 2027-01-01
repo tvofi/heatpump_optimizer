@@ -19,21 +19,11 @@ from homeassistant.helpers import selector
 
 from . import scenario_offer
 from .const import (
-    COMBI_CHARGE_BELOW_UNIFORM,
-    COMBI_STORE_LAYERED,
-    COMBI_STORE_MODES,
-    COMBI_STORE_UNIFORM,
-    CONF_COMBI_CHARGE_BELOW,
-    CONF_COMBI_STORE,
-    CONF_SCENARIO_CURRENCY_FACTOR,
-    CONF_SCENARIO_ENTITY,
-    CONF_SCENARIO_SAVINGS_ENABLED,
-    CONF_SCENARIO_SOURCE,
-    DEFAULT_SCENARIO_CURRENCY_FACTOR,
-    ISSUE_COMBI_STORE_LAYERED,
-    SCENARIO_SOURCE_EXTERNAL,
-    finite_float,
+    COMBI_STORE_LAYERED, COMBI_STORE_MODES, CONF_COMBI_STORE, CONF_SCENARIO_CURRENCY_FACTOR, CONF_SCENARIO_ENTITY,
+    CONF_SCENARIO_SAVINGS_ENABLED, CONF_SCENARIO_SOURCE, DEFAULT_SCENARIO_CURRENCY_FACTOR,
+    ISSUE_COMBI_STORE_LAYERED, SCENARIO_SOURCE_EXTERNAL, finite_float,
 )
+from .comfort_band import combi_store_keys
 from .currency import adopted_currency, figure_currency
 from .inputs import write_setpoint
 from .issues import clear_issue

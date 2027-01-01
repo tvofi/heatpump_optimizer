@@ -367,7 +367,7 @@ def _quiet_schedule_fields(data: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _refusal(key: str, placeholders: dict[str, str] | None = None) -> ServiceValidationError:
+def _invalid_call(key: str, placeholders: dict[str, str] | None = None) -> ServiceValidationError:
     """A refused call, by the key of its text: Home Assistant shows it in the user's language and logs the English one (#5172)."""
     return ServiceValidationError(translation_domain=DOMAIN, translation_key=key, translation_placeholders=placeholders)
 
@@ -378,7 +378,7 @@ def _windows_refused(reason: str, token: str) -> ServiceValidationError:
     One translation key per rule the text broke (``DHWWindowError.reason``),
     filled with the part of the user's own text that broke it.
     """
-    return _refusal(f"windows_{reason}", {"token": token})
+    return _invalid_call(f"windows_{reason}", {"token": token})
 
 
 def _shared_reason(reasons: Iterable[str]) -> str:
@@ -442,7 +442,7 @@ def _refuse_quiet(data: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, 
     overlap = quiet_windows.save_overlap(
         stored, {**_hot_water_kept(data, stored, _HOT_WATER_SCHEDULE_KEYS), **updates})
     if overlap is not None:
-        raise _refusal(f"quiet_windows_overlap_{overlap.kind}", {
+        raise _invalid_call(f"quiet_windows_overlap_{overlap.kind}", {
                 "window": overlap.window, "other": overlap.other, "day": overlap.day,
             })
     return updates
@@ -490,9 +490,9 @@ def _loaded_entries(
     if target_entry is not None:
         entry = hass.config_entries.async_get_entry(target_entry)
         if entry is None or entry.domain != DOMAIN:
-            raise _refusal("config_entry_not_found", {"entry_id": str(target_entry)})
+            raise _invalid_call("config_entry_not_found", {"entry_id": str(target_entry)})
         if entry.state is not ConfigEntryState.LOADED:
-            raise _refusal("config_entry_not_loaded", {"entry_id": str(target_entry)})
+            raise _invalid_call("config_entry_not_loaded", {"entry_id": str(target_entry)})
         return [entry]
     loaded = [
         entry
@@ -500,7 +500,7 @@ def _loaded_entries(
         if entry.state is ConfigEntryState.LOADED
     ]
     if not loaded:
-        raise _refusal("no_loaded_config_entry")
+        raise _invalid_call("no_loaded_config_entry")
     return loaded
 
 
@@ -543,7 +543,7 @@ async def handle_set_away(hass: HomeAssistant, call: ServiceCall) -> None:
         # D10-s1-01: a value that neither clears nor parses was stored as
         # the absent time, wiping a held return; refused before any write.
         if not away_mode.clears_return_time(raw) and away_mode.parse_return_time(raw) is None:
-            raise _refusal("away_invalid_return_time", {"return_time": str(raw)})
+            raise _invalid_call("away_invalid_return_time", {"return_time": str(raw)})
         kwargs["return_time"] = raw
     for _entry_id, coord in _loaded_coordinators(hass):
         await coord.async_set_away(**kwargs)
@@ -560,7 +560,7 @@ def _boost_minutes(call: ServiceCall, key: str) -> timedelta | None:
         length = None
     if length is None or boost.length_refused(length):
         low, high = (int(b.total_seconds() // 60) for b in (boost.BOOST_MIN, boost.BOOST_MAX))
-        raise _refusal("boost_invalid_duration", {
+        raise _invalid_call("boost_invalid_duration", {
                 "field": key, "value": f"{minutes:g}", "min": str(low), "max": str(high)})
     return length
 
@@ -572,8 +572,8 @@ def _refuse_block_shape(call: ServiceCall, channel: str, block: bool) -> None:
     if block and channel != boost.CHANNEL_ALL and not any(call.data.get(k) is not None for k in ("duration", "extend")):
         return
     if channel == boost.CHANNEL_ALL:
-        raise _refusal("boost_all_needs_block")
-    raise _refusal("block_length_needs_all", {"channel": channel})
+        raise _invalid_call("boost_all_needs_block")
+    raise _invalid_call("block_length_needs_all", {"channel": channel})
 
 
 def _refuse_hot_water_without_tank(
@@ -589,7 +589,9 @@ def _refuse_hot_water_without_tank(
     if not tankless:
         return
     entry_ids = ", ".join(tankless)
-    raise _refusal(translation_key, {"entry_ids": entry_ids, **placeholders})
+    raise ServiceValidationError(
+        translation_domain=DOMAIN, translation_key=translation_key,
+        translation_placeholders={"entry_ids": entry_ids, **placeholders})
 
 
 async def handle_set_boost(hass: HomeAssistant, call: ServiceCall) -> None:
@@ -635,15 +637,18 @@ def _refuse_unread_zone_fields(targets: list[tuple[str, Any]], params: Mapping[s
     for _entry_id, coord in targets:
         two_zones = two_zone_from_config({**coord.effective_config, **asked})
         if field := next((key for key in (SINGLE_ZONE_HOUSE_FIELDS if two_zones else TWO_ZONE_FIELDS) if key in asked), None):
-            raise _refusal(
-                "set_thermal_params_house_field_two_zone" if two_zones else "set_thermal_params_zone_field_one_zone", {"field": field})
+            raise _invalid_call(
+                "set_thermal_params_house_field_two_zone" if two_zones else "set_thermal_params_zone_field_one_zone",
+                {"field": field})
 
 
 def _refuse_no_deadband(asked: Mapping[str, Any], held: Mapping[str, Any], key: str) -> None:
     """Refuse a call that sets half of the hot-water pair and leaves no room between the two (``comfort_band.dhw_deadband``)."""
     minimum, setpoint, ceiling = comfort_band.dhw_deadband(asked, held)
     if asked.keys() & {CONF_DHW_MIN_TEMP, CONF_DHW_SETPOINT} and minimum > ceiling:
-        raise _refusal(key, {"minimum": f"{minimum:g}", "setpoint": f"{setpoint:g}", "ceiling": f"{ceiling:g}"})
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key=key,
+            translation_placeholders={"minimum": f"{minimum:g}", "setpoint": f"{setpoint:g}", "ceiling": f"{ceiling:g}"})
 
 
 def _refuse_presence_without_tank(
@@ -764,7 +769,14 @@ def _refuse_shared_entity(targets: list[HeatPumpOptimizerConfigEntry], key: str,
         stored = {**entry.data, **entry.options}
         if shared({**stored, key: entity_id}) - shared(stored):
             other = next((k for k, v in stored.items() if v == entity_id and k != key), key)
-            raise _refusal("assign_entity_shared", {"entity_id": entity_id, "key": other})
+            raise _invalid_call("assign_entity_shared", {"entity_id": entity_id, "key": other})
+
+
+def _refuse_faulty_pair(targets: list[HeatPumpOptimizerConfigEntry], key: str, value: str | None) -> None:
+    """Refuse an assignment that leaves two settings in contradiction (``setting_rules``), as the options page does."""
+    for entry in targets:
+        for fault in setting_rules.refusals({key: value}, {**entry.data, **entry.options}).values():
+            raise _invalid_call(f"setting_{fault}")
 
 
 async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
@@ -788,11 +800,11 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
 
     if raw:
         if hass.states.get(raw) is None:
-            raise _refusal("assign_entity_missing", {"entity_id": raw})
+            raise _invalid_call("assign_entity_missing", {"entity_id": raw})
         domains = setup_slots.ASSIGNABLE_KEYS[key]
         domain = raw.split(".", 1)[0]
         if domain not in domains:
-            raise _refusal("assign_entity_wrong_domain", {
+            raise _invalid_call("assign_entity_wrong_domain", {
                     "entity_id": raw,
                     "domain": domain,
                     "key": key,
@@ -808,9 +820,7 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
     setpoint = call.data.get("manual_setpoint") if key == CONF_MIXING_VALVE_TARGET_ENTITY else None
     if raw:
         _refuse_shared_entity(targets, key, raw)
-    for entry in targets:
-        if fault := next(iter(setting_rules.refusals({key: value}, {**entry.data, **entry.options}).values()), None):
-            raise _refusal(f"setting_{fault}")
+    _refuse_faulty_pair(targets, key, value)
     # A slot can be an identity slot: re-derive the unique id with it, as the
     # options flow does (D10-s1-01). Every entry is judged before one is
     # written, so a refusal leaves them all as they were (#4465).
@@ -826,7 +836,7 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
             if unique_id in taken:
                 raise AbortFlow("already_configured")
         except AbortFlow as err:
-            raise _refusal("assign_entity_duplicate", {"key": key}) from err
+            raise _invalid_call("assign_entity_duplicate", {"key": key}) from err
         if unique_id is not None:
             taken.add(unique_id)
         writes.append((entry, options, identity))
@@ -846,10 +856,10 @@ def _refuse_plumbing(hass: HomeAssistant, layout: str, answers: Mapping[str, Any
     """Refuse a plumbing answer the layout or the hot-water tank, as this write leaves them, has no pipe for."""
     if answers.keys() & valve_store.PLUMBING_ANSWERS.keys() and layout != valve_store.PLUMBING_LAYOUT:
         # The joining pipes exist only between the two tanks of two_tank_4way.
-        raise _refusal("apply_topology_plumbing_layout", {
+        raise _invalid_call("apply_topology_plumbing_layout", {
                 "layout": topology.layout_words(valve_store.PLUMBING_LAYOUT, hass.config.language)[0]})
     if process_plant.dhw_answers_refused(answers, config, dhw):
-        raise _refusal("apply_topology_exchanger_tank")
+        raise _invalid_call("apply_topology_exchanger_tank")
 
 
 def _layout_in_force(hass: HomeAssistant, layout: str | None, config: Mapping[str, Any]) -> str:
@@ -865,7 +875,7 @@ def _layout_in_force(hass: HomeAssistant, layout: str | None, config: Mapping[st
     ):
         return layout
     words = topology.layout_words(layout, hass.config.language)
-    raise _refusal("apply_topology_unsupported", {"layout": words[0], "requirement": words[1]})
+    raise _invalid_call("apply_topology_unsupported", {"layout": words[0], "requirement": words[1]})
 
 
 async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
@@ -1004,7 +1014,7 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
             if (v.field, v.code) not in already
         ]
         if introduced:
-            raise _refusal(f"comfort_band_{introduced[0].variant}", comfort_band.numbers(introduced))
+            raise _invalid_call(f"comfort_band_{introduced[0].variant}", comfort_band.numbers(introduced))
 
     # The hot water minimum has to clear a deadband below the setpoint, and
     # the setpoint is per entry, so this cannot live in the schema. Check
@@ -1096,7 +1106,7 @@ async def handle_apply_manual_plan(hass: HomeAssistant, call: ServiceCall) -> di
     else:
         parsed = dt_util.parse_datetime(raw_expires)
         if parsed is None:
-            raise _refusal("manual_plan_invalid_expires_at", {"expires_at": str(raw_expires)})
+            raise _invalid_call("manual_plan_invalid_expires_at", {"expires_at": str(raw_expires)})
         expires_at = parsed
 
     # Validate once, up front. build_override raises for a past expiry, an
@@ -1107,11 +1117,11 @@ async def handle_apply_manual_plan(hass: HomeAssistant, call: ServiceCall) -> di
     try:
         override = build()
     except ManualPlanError as err:
-        raise _refusal(f"manual_plan_{err.reason}", err.placeholders) from err
+        raise _invalid_call(f"manual_plan_{err.reason}", err.placeholders) from err
 
     targets = _manual_targets(hass, target_entry)
     if data.get("dhw_slots"):  # an empty list pins nothing on
-        _refuse_hot_water_without_tank(targets, "manual_plan_no_hot_water", "there is no tank to run the slots on")
+        _refuse_hot_water_without_tank(targets, "manual_plan_no_hot_water")
     if override.requested_expires_at is not None:
         _LOGGER.warning(
             "apply_manual_plan: expires_at %s is past the %d-hour window; the plan is pinned until %s",

@@ -1755,6 +1755,15 @@ def _off_window_errors(saved: dict[str, Any], current: dict[str, Any], *, explic
     return {CONF_DHW_WINDOWS: "dhw_windows_overlap_off"} if quiet_windows.save_overlap(current, after) else {}
 
 
+def _prefill_power_errors(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
+    """An inverted power band, on the half the pre-fill page shows; else the part-load derate either half moves the
+    limit of, on the page: the form never shows it."""
+    shown = CONF_HEAT_PUMP_MIN_POWER if CONF_HEAT_PUMP_MIN_POWER in saved else CONF_HEAT_PUMP_MAX_POWER
+    for code in _power_errors(saved, current).values():
+        return {shown: code}
+    return dict.fromkeys(("base",) if _partload_errors(dict(saved), dict(current)) else (), "partload_derate_above_limit")
+
+
 def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str, str]:
     """The refusals of the pages the suggested keys live on, for this save.
 
@@ -1786,13 +1795,8 @@ def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str,
         saved, current
     ):
         errors["base"] = "dhw_min_too_close"
-    # An inverted band is shown on the half the form carries. Either half moves
-    # the derate's limit too, and the form never shows the derate.
     if {CONF_HEAT_PUMP_MIN_POWER, CONF_HEAT_PUMP_MAX_POWER} & saved.keys():
-        if problem := next(iter(_power_errors(saved, current).values()), None):
-            errors[CONF_HEAT_PUMP_MIN_POWER if CONF_HEAT_PUMP_MIN_POWER in saved else CONF_HEAT_PUMP_MAX_POWER] = problem
-        elif problem := next(iter(_partload_errors(saved, current).values()), None):
-            errors["base"] = problem
+        errors.update(_prefill_power_errors(saved, current))
     return errors or _written_entity_collision({**current, **saved})
 
 

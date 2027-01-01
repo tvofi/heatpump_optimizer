@@ -11869,7 +11869,7 @@ for name, data in files.items():
 
 def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str, object]]) -> tuple[list[str], list[str], list[str]]:
     """Return ``(key_count, unresolved_sites, missing_entries)`` across every raisable repair issue."""
-    from heatpump_optimizer import plan_breach, pump_mode, setup_check, supply_hold
+    from heatpump_optimizer import plan_breach, pump_mode, setting_rules, setup_check, supply_hold
 
     consts: dict[tuple[str, str], str] = {}
     trees: dict[str, ast.Module] = {}
@@ -11904,6 +11904,8 @@ def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str
 
     def _dynamic_keys(fname: str, call: ast.Call, key_expr: ast.AST) -> set[str] | None:
         src = ast.unparse(key_expr)
+        if fname == "__init__.py" and src.startswith("f'setting_{"):
+            return {f"setting_{rule.code}" for rule in setting_rules.RULES if rule.stands is not None}
         if fname == "coordinator.py" and "pump_mode_unreadable_" in src:
             return {f"pump_mode_unreadable_{c.text_key}" for c in (*pump_mode.MODES.values(), pump_mode.FULL_CAPABILITY)}
         if fname == "coordinator.py" and "comfort_band.variant_key" in src:
