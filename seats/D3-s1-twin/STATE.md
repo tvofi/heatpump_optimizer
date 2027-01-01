@@ -40,3 +40,12 @@ Independent: never read the other finder's refs or folders (no -twin), nothing a
 ## To report to the coordinator
 - After 15 minutes of the plain pass: rate, sites left in the order above, finishing time.
 - My earlier restart script may have killed other seats' test runs (12:56-13:28 UTC); already sent.
+
+## Update 18:35 UTC
+- rows.jsonl is append-only now; the LAST row of a (site, script) wins, and status `void` withdraws it (77 forked
+  kills by UpdateFailed/ConfigEntryNotReady/RuntimeError: a forked child has no current asyncio task).
+- plain.py re-checks forked kills (check.jsonl): 62 done, 61 reproduced, the one that did not is of that kind.
+- Measured over the first 15 minutes of the plain pass: 268 sites resolved an hour. Estimate: the first group's
+  sites with a ledger killer end about 08:00 UTC Saturday; of its 583 without one about 200 fit before 11:30.
+- To stop plain.py: signal its workers (`bin/plain.py worker`) and their children by working directory
+  ( only; restart with `plain.py start 13`.
