@@ -1,0 +1,6 @@
+RESULT wall_s=0.000 s
+RESULT cpu_s=0.000 s
+RESULT thread_factor=1.0006 ratio
+RESULT load1=0.43 load
+RESULT swapins=0 count
+ROW {"cell": "winter_extreme/winter_mild/two-zone/dhw/plain/24h", "saving": 1.02, "bill": 37.246281491395, "drops": 0, "moves": 2}

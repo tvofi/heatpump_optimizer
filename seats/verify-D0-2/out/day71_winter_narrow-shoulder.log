@@ -1,0 +1,7 @@
+ROW {"arm": "hold71", "cell": "winter_narrow/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/24h", "replan": 4, "days": 1.0, "gain": 0.10587924623223444, "gain_day": 0.2668630794438869, "pct_day": 0.7950392539787617, "bill_gain": 1.45, "pct": 0.23630082052380075, "prod": {"jr": 33.566025590356034, "togo_breach": 0.0, "money": 1.45, "togo": 43.35697358457544, "J": 44.806973584575445, "cold": 0.0, "hot": 0.0, "kwh": 1.0, "starts": 1, "holds": 1, "end": [19.39, 19.76, 19.57, 22.21, 22.62]}, "fix": {"jr": 33.29916251091215, "togo_breach": 0.0, "money": 0.0, "togo": 44.70109433834321, "J": 44.70109433834321, "cold": 0.0, "hot": 0.0, "kwh": 0.0, "starts": 0, "holds": 7, "end": [19.17, 19.75, 19.46, 19.36, 22.62]}}
+RESULT gain[hold71|winter_narrow/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/24h|60m|1.0d]=0.1059 SEK gain_day=0.2669 bill_gain=1.4500 cold 0.00->0.00 hot 0.00->0.00 holds 1->7
+RESULT wall_s=138.712 s
+RESULT cpu_s=136.741 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=3.85 load
+RESULT swapins=0 count
