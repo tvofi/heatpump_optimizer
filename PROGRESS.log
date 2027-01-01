@@ -2,3 +2,4 @@
 1798823510 HB alive
 1798823511 HB waits for done-fetch
 1798823913 CKPT recount, regeneration, objective check and simulation variants done; code checks running snapshot c3ebf55821f9
+1798823921 HB waits for done-never
