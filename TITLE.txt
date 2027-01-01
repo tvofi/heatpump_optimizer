@@ -1,0 +1,1 @@
+refactor: one heat step and one steady house; a capped second source never cools the rooms
