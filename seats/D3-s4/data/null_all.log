@@ -1,0 +1,3 @@
+RESULT null_failures=0 checks in 2 sections of tests/finite_boundary.py: {}
+RESULT null_failures=0 checks in 67 sections of tests/features_plan.py: {}
+RESULT null_failures=1 checks in 254 sections of tests/features.py: {171: ["FAIL a worker fault degrades to a slower plan rather than to no plan  [got ('in-process', 23987, 'STATE')]"]}
