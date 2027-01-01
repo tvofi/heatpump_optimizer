@@ -5602,8 +5602,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         ``recommend_target`` has existed since v3.7.0 and nothing called it —
         the integration could recommend a setting and told nobody. The price
-        ratio feeding it is cheapest over dearest of the currently published
-        prices, so the reason can say when storing is not worth much today.
+        ratio beside it, cheapest over dearest of the published prices, says
+        how much storing is worth today; it does not move the target.
         """
         ctx = _ctx_of(self)
         params = ctx._thermal_params
@@ -5619,11 +5619,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ratio = (
             min(positives) / max(positives) if len(positives) >= 2 else None
         )
-        rec = mixing_valve.recommend_target(
-            comfort_min=ctx._opt_config.min_temp,
-            comfort_max=ctx._opt_config.max_temp,
-            price_ratio=ratio,
-        )
+        rec = mixing_valve.recommend_target(ctx._opt_config.max_temp)
         return {
             "mixing_valve_mode": mode,
             "valve_target_recommendation": {
