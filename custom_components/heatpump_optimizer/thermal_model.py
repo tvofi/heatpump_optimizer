@@ -237,8 +237,8 @@ class ThermalParameters:
     # emitter UA out of the nameplate output so the throttled branch reproduces
     # today's delivery at the design point rather than inventing a new balance.
     emitter_design_delta_t: float = 15.0  # K
-    #: How far the house's tank moved its emitters from that nameplate figure (0) to the one sized
-    #: on its loss (1): ``emitter_evidence`` learns it, ``emitters.emitter_circuits`` spends it.
+    #: How far the house's own samples moved its emitters from that nameplate figure, 0 to 1:
+    #: ``emitter_learning`` learns it, ``emitters.emitter_circuits`` spends it.
     emitter_evidence: float = 0.0
     #: Open fraction of valve-side emitters during replay (``zone_learning.replay_params``, section 9).
     emitter_open_part: float = 1.0
