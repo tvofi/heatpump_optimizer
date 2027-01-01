@@ -503,12 +503,7 @@ class PeakTracker:
                 "Persisted capacity-tariff window is outside what the tracker "
                 "writes; restarting that window empty"
             )
-            tracker._window_key = ""
-            tracker._window_sum = 0.0
-            tracker._window_samples = 0
-            tracker._window_factor = 1.0
-            tracker._window_wsum = 0.0
-            tracker._window_weight = 0.0
+            tracker._clear_window()
         return tracker
 
 

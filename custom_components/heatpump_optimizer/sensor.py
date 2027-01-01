@@ -2922,11 +2922,7 @@ def _gap_probe_terms(
         return terms
     # The COP miss: the pump's mean observed load, standing for a month of
     # the duty cycle the window shows.
-    duty = (
-        sum(1 for value in hp_vals if value > 0.0) / len(hp_vals)
-        if hp_vals
-        else 0.0
-    )
+    duty = sum(value > 0.0 for value in hp_vals) / max(len(hp_vals), 1)
     # The DHW-coast miss: one reheat of the tank's usable band a day, over a
     # month, at the same resolved rate.
     volume = EntryConfig.from_mapping(config).dhw_tank_volume
