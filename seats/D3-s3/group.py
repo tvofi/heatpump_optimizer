@@ -23,6 +23,7 @@ def clone(d):
 trees = queue.Queue()
 for k in range(jobs):
     d = Path(f"{W}/tree{os.getpid()}-{k}"); trees.put(clone(d))
+LIMIT = {}  # script -> seconds: four times its own baseline here, never under three minutes
 def run(script, group):
     t = trees.get()
     try:
@@ -36,7 +37,7 @@ def run(script, group):
             mt._write_dropping_bytecode(t / f, "\n".join(L) + "\n")
         try:
             args, env = mt.drive_spec(script, REF)
-            return mt.run_script(script, t, 7000, args, env)
+            return mt.run_script(script, t, LIMIT.get(script, 3600), args, env)
         finally:
             for f, s in src.items(): mt._write_dropping_bytecode(t / f, s)
     finally:
@@ -54,7 +55,7 @@ def solve(script, base, group, fo):
     r = run(script, group)
     print(f"{script} n={len(group)} rc={r.rc} failed={r.failed} {r.seconds:.0f}s", flush=True)
     if r.timed_out:
-        v = "TIMEOUT"
+        v = "HANG" if len(group) == 1 else "TIMEOUT"
     elif not mt.killed(script, r, base):
         v = "SURVIVED"
     elif len(group) == 1:
@@ -66,12 +67,13 @@ def solve(script, base, group, fo):
         return True
     if v != "TIMEOUT" or len(group) == 1:
         for i in group: print(json.dumps({"id": i, "v": v, "script": script, "exit": r.rc, "group": len(group)}), file=fo, flush=True)
-        return v == "KILLED"
+        return v in ("KILLED", "HANG")
     h = len(group) // 2
     return solve(script, base, group[:h], fo) | solve(script, base, group[h:], fo)
 def one(script):
     with open(f"{W}/real/{Path(script).stem}.jsonl", "a") as fo:
         base = run(script, [])
+        LIMIT[script] = max(180, int(4 * base.seconds))
         print(f"BASE {script} rc={base.rc} failed={base.failed} {base.seconds:.0f}s", flush=True)
         for g in rounds(ids): solve(script, base, g, fo)
 with cf.ThreadPoolExecutor(jobs) as ex:
