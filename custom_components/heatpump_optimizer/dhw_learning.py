@@ -46,6 +46,7 @@ from .dhw_draws import DrawStats, labels_for, window_label as draw_window_label
 from .heat_energy import SPAN_CLOSE_ALLOWANCE_H, HeatStep
 from .inputs import plausible_c
 from .payload import DhwAdvisor, DhwCandidate
+from .price_tiles import MONTH_DAYS
 from .thermal_model import ThermalModel, ThermalParameters, power_for_heat_kw
 from .learning_freeze import Evidence, Sample
 
@@ -904,6 +905,7 @@ def setpoint_sweep(
         entry: DhwCandidate = {
             "setpoint": setpoint,
             "cost_per_day": round(cost_day, 2),
+            "cost_per_month": round(cost_day * MONTH_DAYS, 2),
             "meets_heaviest_window": meets,
         }
         candidates.append(entry)

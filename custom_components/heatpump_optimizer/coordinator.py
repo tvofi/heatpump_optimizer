@@ -7396,12 +7396,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """#40: restate the capacity lines, then freeze closed months.
 
         The capacity line is booked every settlement, the closed month's
-        final statement (its last window included, #2230) beside the open
-        month's running one, before ``roll_receipts`` freezes what it kept
-        (R9-UX-6).
+        final statement beside the open month's running one, every window that
+        ended by ``when`` included, before the receipts freeze (#2230, R9-UX-6).
         """
         tariff = self._capacity_tariff()
         if tariff.enabled:
+            self._peak_tracker.close_ended(tariff, when)
             for month, peak_kw in self._peak_tracker.billing_statements(tariff):
                 self._ledger.book_capacity(month, peak_kw, tariff.price_per_kw)
         self._month_reports, closed = roll_receipts(
