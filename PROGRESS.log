@@ -15,3 +15,4 @@
 1798773322 HB load 0.87
 1798773625 HB alive
 1798773625 HB load 4.75; decide running 1m lines=32 last==== Closed-loop rolling simulation ===; decideperturb ended rc=143 lines=22 last=  warnings.warn(
+1798773932 HB load 0.21; decide ended rc=0 lines=83 last=RESULT swapins=0 count; decideperturb ended rc=143 lines=22 last=  warnings.warn(
