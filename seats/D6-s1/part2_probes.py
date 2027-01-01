@@ -98,6 +98,29 @@ def disinfection_retry_doc():
     return disinfection_retry()
 
 
+@probe("docs/configuration.md", "hp_feeds_dhw", "1914")
+def hp_feeds_dhw():
+    """'On every layout the heat pump also feeds the hot water tank directly whenever hot water is modelled'."""
+    from heatpump_optimizer import topology
+    cfg = {"mixing_valve_mode": "manual", "dhw_enabled": True, "buffer_tank_volume": 500, "dhw_tank_volume": 200, "combi_store": "layered"}
+    real = topology.layout_edges
+    with mock.patch.object(topology, "layout_edges", lambda key, **k: real(key, **{**k, "combi": False if PERT == "hp_feeds_dhw" else k["combi"]})):
+        setup = topology.describe_setup(cfg)
+    feeds = [e for e in setup["edges"] if e[1] == "dhw_tank"]
+    return ["heat_pump", "dhw_tank"] not in feeds, f"source {setup['dhw_source']}, hot water on {setup['dhw']}: edges into the hot water tank {feeds}"
+
+
+@probe("docs/configuration.md", "room_source_stale", "1420")
+def room_source_stale():
+    """'pauses learning as `room_source_unmodelled` if its numeric sensor goes stale past `60 min`'."""
+    from heatpump_optimizer import inputs
+    keys = (const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY, const.CONF_ROOM_SOURCE_A_POWER_ENTITY)
+    table = {**const.INPUT_ON_CHANGE_MAX_AGE_MINUTES, **({k: 60.0 for k in keys} if PERT == "room_source_stale" else {})}
+    with mock.patch.object(inputs, "INPUT_ON_CHANGE_MAX_AGE_MINUTES", table):
+        got = [(inputs.max_age_for(k, 1.0, on_change=False), inputs.max_age_for(k, 1.0, on_change=True)) for k in keys]
+    return any(b != 60.0 for _a, b in got), f"age limit in minutes (source that polls, source that reports on change): surface {got[0]}, power {got[1]}"
+
+
 if __name__ == "__main__":
     t0, c0 = time.process_time(), time.thread_time()
     counts = {}
