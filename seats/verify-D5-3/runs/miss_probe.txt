@@ -1,0 +1,1 @@
+RESULT refused_returns=False failed_after_refusal=True
