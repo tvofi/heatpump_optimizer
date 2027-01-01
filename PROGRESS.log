@@ -90,3 +90,4 @@
 1798844799 INBOX acked through 4
 1798845165 HB alive
 1798845411 INBOX acked through 5
+1798845416 CKPT B1 fixed: 8 of 8 list and dict slots plan as on main; the silent ceiling is judged once by the live reader, polling memory kept; harness has both houses, 85 of 85 plans equal main; gate restarted snapshot 4412d2da6f7e
