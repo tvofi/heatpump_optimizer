@@ -126,6 +126,8 @@ def main():
             v = [m for (x, h, s), m in got.items() if x == n and (h[0], h[1]) == label and "error" not in m]
             if v:
                 print(f"{n:8s} {label[0]:12s} {'two' if label[1] else 'one'} n={len(v):3d} " + " ".join(f"{k}={np.mean([m[k] for m in v]):.3f}" for k in keys))
+    if bad:
+        print(f"RESULT VOID: {len(bad)} plans raised, no comparison"); sys.exit(1)
     for n in names[1:]:
         worse = [(round(got[n, h, s]["miss"] - got[names[0], h, s]["miss"], 3), h, s) for h in hs for s in range(a.seeds)
                  if "miss" in got[n, h, s] and "miss" in got[names[0], h, s] and got[n, h, s]["miss"] > got[names[0], h, s]["miss"] + 0.02]

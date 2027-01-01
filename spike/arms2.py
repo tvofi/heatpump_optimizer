@@ -111,7 +111,7 @@ def _ship_prog(planner, plan, store, limits, forced_off, start_below, space_dema
         start = dc.startable_steps(out, planner._ctx_temps(ctx, *tank, out), start_below, charge_running)
         cand = None
         if REACH and np.any(need - got > dc.SHORTFALL_K):  # a need no plan serves whole: aim at what full power reaches
-            most = np.where(False if off is None else off, 0.0, ctx.p_dhw_max)
+            most = np.full(ctx.n_steps, float(ctx.p_dhw_max)) if off is None else np.where(off, 0.0, ctx.p_dhw_max)
             reach = planner._ctx_temps(ctx, *tank, planner._ctx_clamp(ctx, tank[0], tank[1], np.asarray(limits[1], float), most))[1:]
             for share in (1.0, 0.5):
                 aim = np.minimum(need, np.maximum(got, got + share * (reach - got) - 0.1))
@@ -125,6 +125,9 @@ def _ship_prog(planner, plan, store, limits, forced_off, start_below, space_dema
     if cand is None:
         return out
     cand = take_back(planner, planner._ctx_clamp(ctx, tank[0], tank[1], np.asarray(limits[1], float), cand), store, limits, forced_off)
+    miss = lambda x: float(np.maximum(need - planner._ctx_temps(ctx, *tank, x)[1:] - dc.SHORTFALL_K, 0.0).sum())
+    if miss(cand) > miss(out) + 1e-6:
+        return out
     return min((out, cand), key=lambda x: score(planner, ctx, tank, limits[0], x, space))
 
 
@@ -201,4 +204,79 @@ def lazy():
         yield
 
 
-ARMS = dict(base=base, walk=walk, back=back, prog=prog, all=every, reach=reach, cut=cut, lazy=lazy)
+ROUNDS, TRIED = 24, [0]
+
+
+def settle(planner, plan, store, limits, forced_off, start_below, running):
+    """One pass over whole steps: drop, move to a cheaper step, or add where short. Kept when the plan then misses no more
+    in total, no step ends further under its need where nothing was short, every charge still runs and may start, and the
+    energy plus the priced shortfall falls."""
+    ctx, tank = store[0], store[1:]
+    ceiling, off = np.asarray(limits[1], float), ctx.off_or_held(forced_off)
+    need = np.minimum(np.asarray(limits[0], float), ceiling)
+    charge, floor = planner.charge_runs, max(runs.floor_kw(planner.model.params.min_electrical_power), ctx.min_run_power)
+    if floor > ctx.p_dhw_max:
+        return plan
+    temps_of = lambda x: planner._ctx_temps(ctx, *tank, x)
+
+    def judged(x):
+        TRIED[0] += 1
+        t = temps_of(x)
+        gap = np.maximum(need - t[1:] - dc.SHORTFALL_K, 0.0)
+        return t, float(gap.sum()), float(np.sum(ctx.prices * x) * ctx.dt) + dp.hot_water_breach_cost(need, t, ctx.prices)
+
+    x = np.array(plan, float)
+    t, miss, cost = judged(x)
+    top = np.maximum(ceiling, t[1:]) + 1e-6
+    free = np.ones(ctx.n_steps, bool) if off is None else ~np.asarray(off, bool)
+    whole = charge is not None and dc.charges_run(x, floor, not charge.clamped)
+
+    def legal(y, ty):
+        on = np.flatnonzero((y > 0) & (y != x))
+        return np.all(ty[1:] <= top) and (not whole or dc.charges_run(y, floor, not charge.clamped)) and (
+            not on.size or np.all(dc.startable_steps(y, ty, start_below, running)[on]))
+
+    for _ in range(ROUNDS):
+        best = None
+        on = [int(i) for i in sorted(np.flatnonzero(x > 1e-6), key=lambda i: -ctx.prices[i] * x[i])]
+        trials = []
+        for i in on:
+            y = x.copy(); y[i] = 0.0; trials.append(y)
+        for i in on[:4]:  # the dearest charges, each to the cheapest free steps at its level
+            for k in [int(k) for k in np.argsort(ctx.prices, kind="stable") if free[k] and x[k] <= 1e-6 and ctx.prices[k] < ctx.prices[i]][:8]:
+                y = x.copy(); y[i], y[k] = 0.0, max(x[i], floor); trials.append(y)
+        short = np.flatnonzero(need - t[1:] > dc.SHORTFALL_K)
+        if short.size:
+            reach = [int(k) for k in range(max(0, int(short[0]) - 16), int(short[-1]) + 1) if free[k] and x[k] < ctx.p_dhw_max - 1e-6]
+            for k in reach:
+                for level in (floor, ctx.p_dhw_max):
+                    if level > x[k] + 1e-6:
+                        y = x.copy(); y[k] = level; trials.append(y)
+        for y in trials:
+            ty, m, c = judged(y)
+            if m <= miss + 1e-6 and c < cost - 1e-4 and legal(y, ty) and (best is None or c < best[3]):
+                best = (y, ty, m, c)
+        if best is None:
+            break
+        x, t, miss, cost = best
+    return x
+
+
+def _ship_settle(planner, plan, store, limits, forced_off, start_below, space_demand, charge_running=True):
+    out = SHIP(planner, plan, store, limits, forced_off, start_below, space_demand, charge_running)
+    return settle(planner, out, store, limits, forced_off, start_below, charge_running)
+
+
+@contextlib.contextmanager
+def settled():
+    with walk(), mock.patch.object(dp, "ship_charges", _ship_settle):
+        yield
+
+
+@contextlib.contextmanager
+def settled_cut():
+    with settled(), mock.patch.object(dp.DhwPlanner, "_apply_dhw_min_run", lambda self, **k: np.clip(k["plan"], 0.0, k["p_dhw_max"])):
+        yield
+
+
+ARMS = dict(base=base, walk=walk, back=back, prog=prog, all=every, reach=reach, cut=cut, lazy=lazy, settle=settled, settle_cut=settled_cut)

@@ -7,7 +7,12 @@
 - Cold two-zone cause: no planner fault. Driven 24 h, 4 houses, 1 seed, tap K*h under 42 C: layered two zones 0.00 inside the use windows, 3.01 outside, where the plan owes only the idle minimum. Separate 3.11, layered one zone 2.48: not special to two zones. v11.3.5 with its minimum raised for the exchanger 0.38. Schedule off (owed all day): 0.00 in the house with the largest shortfall.
 - Lazy least-run stage: same bits in 16 of 16 houses, tank steps 7844 to 6489.
 - 191 of 350 planned hot-water steps rise under 0.5 K in the plan's own walk: the per-step no-rise verdict cannot be right for them.
+- CORRECTED: a first control 2 run was void. The arm `reach` raised on houses whose need lies above the outlet limit and the bench dropped them. The bench now stops with VOID on any error.
+- Need above the outlet limit (above.py, 9 houses): the base stops short of the least any plan can miss: layered at 50 C 21.11 against 16.72 K*h, uniform 41.43 against 32.32. One pass over whole steps (arm settle: drop, move, add; never misses more) reaches 16.72 and 32.67, at 1.1 and 8 SEK a day more.
+- The store program as a scored candidate (arms prog, cut) made own-tank houses at a 50 C outlet miss more, 0.14 to 0.24: refused.
 ## Running
+- final.sh: finders' harnesses on a scratch tree with the pass, control 2, control 1, driven houses.
+## Before
 - Control 2 (stores x zones x outlet none/45/55 x three weathers x 3 seeds; arms base, reach, cut), then control 1 for arm cut.
 ## Ruled out
 - The bound of 49f6d69ba0: the cold two-zone measurement does not ask for it.

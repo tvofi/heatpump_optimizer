@@ -32,7 +32,7 @@ while True:
         if arm == "base":
             r = call()
         else:
-            import arms
+            import arms2 as arms
             s = job["start"]
             arms._SOLVE["now"] = (st.dhw_temperature, (s.hour + s.minute / 60 + np.arange(len(job["price"])) * 0.25) % 24, 0.25)
             with arms.ARMS[arm]():
