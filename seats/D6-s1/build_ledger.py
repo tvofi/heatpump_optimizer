@@ -1,89 +1,45 @@
 #!/usr/bin/env python3
-"""Folds the per-row evidence tables into LEDGER.tsv and re-reads every cited line.
+"""LEDGER.tsv folded from the two verdict files: judged.tsv (first session) and part2.tsv (second session).
 
-Metric: rows per verdict; an AGREE row stays true only where the cited line (within 12 lines) carries a token of the quote.
-Hooks tools/audit/text_ledger.py:enumerate_units, the unit list the ledger must cover.
-Run: REPO=<full clone> python3 dev/audit/rounds/round13/D6/s1/build_ledger.py <evidence dir> <units.txt>
+Metric: claim rows by verdict and by how they were settled (run, read, neither).
+Run: python3 -I dev/audit/rounds/round13/D6/s1/build_ledger.py [--perturb]
+No row gets a verdict from a text match: a claim row in neither file is `unverifiable` with the obstacle below.
+--perturb drops part2.tsv in memory; the run and read counts must fall. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894.
 """
-import glob, os, re, subprocess, sys
-from functools import lru_cache
-EV, UNITS = sys.argv[1:3]
-REPO, HERE, PKG = os.environ.get("REPO", "."), os.path.dirname(os.path.abspath(__file__)), "custom_components/heatpump_optimizer/"
-units = [l.rstrip("\n").split("\t") for l in open(UNITS)]
-known = {u[0] for u in units}
-ev = {}
-second = lambda n: bool(re.match(r"(configb|readmeb|rnb)", os.path.basename(n)))
-for f in sorted(glob.glob(EV + "/*.tsv"), key=second):
-    for l in open(f):
-        c = (l.rstrip("\n").split("\t") + [""] * 5)[:5]
-        if c[0] not in known:  # a helper that dropped the path prefix
-            b = os.path.basename(f)
-            c[0] = ("docs/configuration.md#" if b.startswith("config") else "README.md#" if b.startswith("readme") else "RELEASE_NOTES.md#") + c[0]
-        if c[0] in known and c[1] in ("NOCLAIM", "AGREE", "CONTRADICT", "UNDECIDED"):
-            if not (second(f) and c[1] == "UNDECIDED" and ev.get(c[0], ["", "UNDECIDED"])[1] != "UNDECIDED"):
-                ev[c[0]] = c
-over = {}
-for l in open(HERE + "/judged.tsv"):  # the finder's own verdicts: id, verdict, command, result, truth
-    if l.strip() and not l.startswith("#"):
-        c = (l.rstrip("\n").split("\t") + [""] * 5)[:5]
-        over[c[0]] = c
+import collections, os, sys
+D = os.path.dirname(os.path.abspath(__file__)) + "/"
+OPEN = {
+    "RELEASE_NOTES.md": "the release's tree was searched twice, by a helper and by the finder, and no line or diff there decides every clause of the sentence; the state before the change would need the older release driven",
+    "": "several clauses, of which two searches of the package located no deciding line; not driven",
+}
 
 
-@lru_cache(None)
-def text(ref, path):
-    if ref is None:
-        try:
-            return open(path).read().splitlines()
-        except (OSError, UnicodeDecodeError):
-            return None
-    r = subprocess.run(["git", "-C", REPO, "show", f"{ref}:{path}"], capture_output=True, text=True)
-    return r.stdout.splitlines() if r.returncode == 0 else None
+def rows(name):
+    return {c[0]: c for l in open(D + name) if l[0] != "#" and len(c := l.rstrip("\n").split("\t") + [""] * 5) > 3}
 
 
-def reread(cite, quote, unit):
-    """(command, line text) of the first cited place that carries a token of the quote, or None."""
-    toks = {t for t in re.findall(r"[A-Za-z_]{4,}|\d+(?:\.\d+)?", quote)}
-    refs = re.findall(r"(v\d+\.\d+\.\d+)", cite) + [None]
-    for path, n in re.findall(r"([\w./-]+\.(?:py|json|yaml|yml|js|mjs|md|txt|css|sh)):(\d+)", cite):
-        for cand in dict.fromkeys((path, PKG + path, PKG + "translations/" + path, PKG + "www/" + path)):
-            cand = cand.replace("/root/audit-r13-baseline/", "")
-            for ref in refs:
-                body = text(ref, cand)
-                if body is None:
-                    continue
-                a = max(0, int(n) - 13)
-                near = "\n".join(body[a:int(n) + 12])
-                if not toks or any(t in near for t in toks):
-                    shown = re.sub(r"\s+", " ", body[int(n) - 1])[:120] if int(n) <= len(body) else ""
-                    cmd = f"sed -n {n}p {cand}" if ref is None else f"git show {ref}:{cand} | sed -n {n}p"
-                    return cmd, shown or quote[:120]
-    return None
-
-
-clean = lambda s: re.sub(r"\s+", " ", s).strip() or "-"
-out, stat = [], {}
-for uid, line, _kind, sentence in units:
-    e = ev.get(uid, [uid, "UNDECIDED", "", "", "no evidence row"])
-    kind, cmd, res, verdict, truth = "claim", "", "", "", ""
-    if uid in over:
-        _, verdict, cmd, res, truth = over[uid]
-    elif e[1] == "NOCLAIM":
-        kind, verdict = "no-claim", "-"
-    elif e[1] == "AGREE":
-        hit = reread(e[2], e[3], uid)
-        if hit:
-            (cmd, res), verdict = hit, "true"
-        else:
-            cmd, res, verdict, truth = f"re-read of {e[2] or 'no citation'}", "the citation does not carry the quoted value", "unverifiable", f"not confirmed on re-read: {e[3]} {e[4]}"
-    else:
-        cmd, res, verdict = f"search: {e[2] or '-'}", e[3] or "no deciding code found", "unverifiable"
-        truth = ("read both ways, so neither confirmed nor refuted: " if e[1] == "CONTRADICT" else "not decided: ") + (e[4] or e[3])
-    if kind == "no-claim":
-        cmd = res = truth = ""
-    out.append("\t".join([uid, line, kind, clean(cmd) if kind == "claim" else "", clean(res) if kind == "claim" else "", verdict, clean(truth) if truth else ""]))
-    k = (uid.split("#")[0], verdict)
-    stat[k] = stat.get(k, 0) + 1
-open(HERE + "/LEDGER.tsv", "w").write("unit\tline\tkind\tcommand\tresult\tverdict\ttruth\n" + "\n".join(out) + "\n")
-for (f, v), n in sorted(stat.items()):
-    print(f, v, n, sep="\t")
-print(f"RESULT ledger_rows={len(out)} count")
+judged, part2 = rows("judged.tsv"), {} if "--perturb" in sys.argv else rows("part2.tsv")
+out, count = [], collections.Counter()
+for l in open(D + "LEDGER.tsv").read().splitlines()[1:]:
+    unit, line, kind = l.split("\t")[:3]
+    if kind != "claim":
+        out.append([unit, line, kind, "", "", "-", ""]); continue
+    v = judged.get(unit) or part2.get(unit)
+    if v is None:
+        v = [unit, "unverifiable", "git grep and sed at the release tag" if unit.startswith("RELEASE") else "grep and sed over the package", OPEN.get(unit.split("#")[0], OPEN[""]), ""]
+    _, verdict, cmd, res, truth = v[:5]
+    if unit in judged:
+        res = ("read: " if cmd.startswith("sed") else "run: ") + res
+    elif verdict == "unverifiable":
+        cmd, res = ("git show and grep" if cmd == "search" else cmd), res or truth
+    out.append([unit, line, kind, cmd, res, verdict, truth if verdict == "false" else res if verdict == "unverifiable" else ""])
+    how = res.split(":")[0] if verdict != "unverifiable" else "neither"
+    count[unit.split("#")[0], verdict, how] += 1
+if "--perturb" not in sys.argv:
+    open(D + "LEDGER.tsv", "w").write("unit\tline\tkind\tcommand\tresult\tverdict\ttruth\n" + "".join("\t".join(r) + "\n" for r in out))
+for k, n in sorted(count.items()):
+    print(*k, n, sep="\t")
+for how in ("run", "read", "neither"):
+    print(f"RESULT claim_rows_{how}={sum(n for k, n in count.items() if k[2] == how)} count")
+print(f"RESULT claim_rows_false={sum(n for k, n in count.items() if k[1] == 'false')} count")
+print(f"RESULT claim_rows={sum(count.values())} count")
