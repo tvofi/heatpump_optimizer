@@ -8,3 +8,4 @@
 1798774298 HB alive
 1798774303 HB load 0.78; batch ended rc=0 lines=0 last=; finders ended rc=0 lines=1 last=ALLDONE; v01 ended rc=0 lines=0 last=; v04 ended rc=0 lines=0 last=
 1798774405 HB REPLY save fails: push to the handoff-wip ref is refused; all 13 votes are ready locally
+1798774540 DONE returned
