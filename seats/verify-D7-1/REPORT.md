@@ -164,7 +164,7 @@ The five twin harnesses fail as shipped in this export, because it holds five `.
 - Seam rule enumerates: yes for the coordinator's holders: it applies _reach_sites' own rule to every unit
 - Attacks:
   - Perturbation moves as stated: 70 -> 74, 75 with mutator methods. As shipped the harness crashes here (exit 1, UnicodeDecodeError) on five macOS sidecar files (._*.py) in the exported tree; re-run unmodified through run_twin.py, which leaves those five out. An export artefact, not a fault of the finding.
-  - Inside the class alone: 67 -> 68 with subscript stores (_energy_totals) -> 70 with component fields (_external_heat, _sysid). The finder's fourth, _thermal_model, is written through the context beside the class.
+  - Inside the class alone: 67 -> 68 with subscript stores (_energy_totals) -> 70 with component fields (_external_heat, _sysid). The finder's fourth, _thermal_model, is written at coordinator.py:1987, outside the class.
   - Attack on intent: the row's text says 'stored by more than one function', which fits rebinding, and three of the four are fields of a component object, not coordinator state. Only _energy_totals is plainly the coordinator's own. So the remedy may be a documented rule instead of a new count.
   - Real gate: a second function writing _input_returns in place passes (exit 0); in arch-score only coord_footprint moves by 1, under budget.
   - House: nothing wrong, ever. Developer: two rules for one word; low is right.
