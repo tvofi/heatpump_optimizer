@@ -1230,7 +1230,8 @@ def bound_references(trees: list[tuple[Path, ast.Module]]) -> set[tuple[str, str
                 ni = (inner - globs) | locals_
                 nb = (btyped - locals_ - globs) | bt
                 own_imports = {**{k: v for k, v in imported.items() if k not in locals_ and k not in globs},
-                               **scope_imports(node, mod, mods)}
+                               **{name: symbols for name, found in scope_imports(node, mod, mods).items()
+                                  if (symbols := tuple(f for f in found if f[1] is not None))}}
                 for stmt in node.body:
                     walk(stmt, ni, nb, own_imports)
                 return
@@ -1329,10 +1330,11 @@ def _local_import_loads(fn: ast.AST, bound: str) -> bool:
 
 
 def unloaded_package_imports(trees: list[tuple[Path, ast.Module]]) -> list[tuple[str, int, str]]:
-    """``(rel, line, bound name)`` per package from-import nothing reads (R11 D7-s1-03).
+    """``(rel, line, bound name)`` per import nothing reads (R11 D7-s1-03), the package's own modules or any other
+    (D7-s3-76); only ``import <this package>...`` is left out.
 
-    A binding ``from .<module> import N [as A]`` (or its absolute package form,
-    D7-k1-4) is unused when three things hold. The importing scope never loads
+    A binding ``from <module> import N [as A]`` or ``import N [as A]`` is unused
+    when three things hold. The importing scope never loads
     ``A`` (a parameter/local/comprehension target named ``A`` is not a load,
     D7-k1-2; a function-local import is checked inside its own function). No
     module imports ``A`` from it (a re-export, read off ``import_bindings``'
@@ -1351,9 +1353,10 @@ def unloaded_package_imports(trees: list[tuple[Path, ast.Module]]) -> list[tuple
         explicit = _explicit_string_refs(tree)
 
         def check_imports(node: ast.AST, enc_fn: ast.AST | None) -> None:
-            if isinstance(node, ast.ImportFrom) and _normalized_import_from(node, mod) is not None:
+            if isinstance(node, ast.ImportFrom) and node.module != "__future__" or \
+                    isinstance(node, ast.Import) and not any(_is_package_dotted(a.name) for a in node.names):
                 for alias in node.names:
-                    bound = alias.asname or alias.name
+                    bound = (alias.asname or alias.name).split(".")[0]
                     if alias.name == "*" or bound in explicit or (mod, bound) in reexported:
                         continue
                     loaded = bound in mod_loads if enc_fn is None else _local_import_loads(enc_fn, bound)
@@ -1869,6 +1872,14 @@ def _is_dunder(name: str) -> bool:
 def _const_name(node: ast.AST) -> str | None:
     return (node.value if isinstance(node, ast.Constant) and isinstance(node.value, str)
             and node.value.isidentifier() else None)
+
+
+def _path_root(node: ast.AST) -> str | None:
+    """The member a constant path reads first: ``_a`` of ``"_a"`` and of ``"_a.b.c"``."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        parts = node.value.split(".")
+        return parts[0] if all(part.isidentifier() for part in parts) else None
+    return None
 
 
 class _OneSpelling(ast.NodeTransformer):
@@ -2453,8 +2464,9 @@ def seam_metrics(coord_class: ast.ClassDef, seams: dict[str, str] | None = None,
                for name, fns in defs.items()}
     # A class-body name bound to a descriptor -- ``x = _view("_a")``,
     # ``x = property(lambda s: s._a)``, ``x = property(_get)`` -- is read as
-    # what it names: each identifier its calls are handed, each attribute its
-    # lambdas read off their first parameter, each method it names.
+    # what it names: the first name of each path its calls are handed, each
+    # attribute its lambdas read off their first parameter, each method it
+    # names; a path that starts at another descriptor reads what that one does.
     descriptors: dict[str, tuple[frozenset[str], frozenset[str]]] = {}
     for stmt in coord_class.body:
         if not isinstance(stmt, (ast.Assign, ast.AnnAssign)) or stmt.value is None:
@@ -2462,7 +2474,7 @@ def seam_metrics(coord_class: ast.ClassDef, seams: dict[str, str] | None = None,
         value, attrs, via = spell.visit(copy.deepcopy(stmt.value)), set(), set()
         for n in ast.walk(value):
             if isinstance(n, ast.Call):
-                attrs |= {c for c in map(_const_name, [*n.args, *(k.value for k in n.keywords)])
+                attrs |= {c for c in map(_path_root, [*n.args, *(k.value for k in n.keywords)])
                           if c}
             elif isinstance(n, ast.Lambda) and (first := [*n.args.posonlyargs, *n.args.args][:1]):
                 attrs |= {r.attr for r in ast.walk(n.body) if isinstance(r, ast.Attribute)
@@ -2474,6 +2486,13 @@ def seam_metrics(coord_class: ast.ClassDef, seams: dict[str, str] | None = None,
             for t in (stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]):
                 if isinstance(t, ast.Name):
                     descriptors[t.id] = (frozenset(attrs - set(methods)), frozenset(via))
+    for _ in descriptors:
+        chained = {name: (frozenset().union(*(descriptors[a][0] if a in descriptors and a != name else {a} for a in attrs)),
+                          via.union(*(descriptors[a][1] for a in attrs if a in descriptors)))
+                   for name, (attrs, via) in descriptors.items()}
+        if chained == descriptors:
+            break
+        descriptors = chained
     implicit = frozenset(n for n in methods if _is_dunder(n) and n not in _NOT_IMPLICIT)
     attr_hooks = implicit & _ATTR_HOOKS
 
@@ -2897,8 +2916,8 @@ class Package:
                call: ast.Call) -> tuple[ast.AST, int] | None:
         """The package function ``call`` runs and how many leading params it binds.
 
-        A module-level function binds none; a class (its ``__init__``) and a
-        ``self.m(...)`` method bind one. Anything the AST cannot place -- a
+        A module-level function and a ``@staticmethod`` bind none; a class (its
+        ``__init__``) and a ``self.m(...)`` method bind one. Anything the AST cannot place -- a
         call on an untyped value, ``super()`` -- is None.
         """
         f = call.func
@@ -2913,7 +2932,7 @@ class Package:
                     for item in self.classes[owner].body:
                         if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) \
                                 and item.name == f.attr:
-                            return item, 1
+                            return item, 0 if _is_static(item) else 1
                 return None
         return self.entry(target) if target else None
 
@@ -2983,20 +3002,19 @@ def imported_symbols(node: ast.ImportFrom, mod: str, mods: Collection[str]
     return out
 
 
-def scope_imports(fn: ast.AST, mod: str, mods: Collection[str]) -> dict[str, tuple[tuple[str, str], ...]]:
-    """name -> the package symbols the imports in ``fn``'s own body bind it to.
+def scope_imports(fn: ast.AST, mod: str, mods: Collection[str]) -> dict[str, tuple[tuple[str, str | None], ...]]:
+    """name -> ``(module, symbol)`` of what the imports in ``fn``'s own body bind it to; symbol ``None`` for a module.
 
     A nested function, class or lambda is a scope of its own. Every import of
     a name counts, since the branch that ran is unknown.
     """
-    out: dict[str, tuple[tuple[str, str], ...]] = {}
+    out: dict[str, tuple[tuple[str, str | None], ...]] = {}
     stack: list[ast.AST] = list(fn.body)  # type: ignore[attr-defined]
     while stack:
         cur = stack.pop()
         if isinstance(cur, ast.ImportFrom):
-            for bound, (src, name) in imported_symbols(cur, mod, mods).items():
-                if name is not None:
-                    out[bound] = (*out.get(bound, ()), (src, name))
+            for bound, found in imported_symbols(cur, mod, mods).items():
+                out[bound] = (*out.get(bound, ()), found)
         elif not isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
             stack.extend(ast.iter_child_nodes(cur))
     return out
@@ -3959,32 +3977,99 @@ def module_reach_sites(roles: CoordinatorRoles) -> list[tuple[str, int, str, str
     return _reach_sites(roles, beside=True)
 
 
+def _mutated_receivers(roles: CoordinatorRoles, fid: int) -> set[int]:
+    """Ids, in unit ``fid`` as spelt, of each expression whose value the unit changes in place: the object of an
+    attribute or item store, and the receiver of a container's mutator.
+
+    ``x.update(..)`` on an instance of a package class that defines ``update`` is that class's own method, not a write
+    of the slot it is read from (D7-s1-75).
+    """
+    pkg, mod = roles.pkg, roles.pkg.units[fid][0]
+    mutated: set[int] = set()
+    for n in ast.walk(roles.spelt(fid)):
+        targets = n.targets if isinstance(n, (ast.Assign, ast.Delete)) else \
+            [n.target] if isinstance(n, (ast.AugAssign, ast.AnnAssign)) else []
+        for t in targets:
+            for x in (t.elts if isinstance(t, (ast.Tuple, ast.List)) else [t]):
+                if isinstance(x, (ast.Attribute, ast.Subscript)):
+                    mutated.add(id(x.value))
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in MUTATOR_METHODS:
+            owners = roles.types.expr(n.func.value, fid, mod)
+            if not (owners and all(k in pkg.classes and roles.types.method(k, n.func.attr) for k in owners)):
+                mutated.add(id(n.func.value))
+    return mutated
+
+
+def _path_reader(fn: ast.AST) -> tuple[str, str] | None:
+    """``(object, path)``: the two parameters of a helper that returns ``attrgetter(path)(object)``."""
+    params = fn_params(fn)
+    for n in ast.walk(fn):
+        if isinstance(n, ast.Call) and len(n.args) == 1 and isinstance(n.args[0], ast.Name) and n.args[0].id in params \
+                and (path := _getter_arg(n.func)) is not None and isinstance(path, ast.Name) and path.id in params:
+            return n.args[0].id, path.id
+    return None
+
+
+def _getter_arg(e: ast.AST) -> ast.AST | None:
+    """The path of ``attrgetter(path)``, else None."""
+    if isinstance(e, ast.Call) and len(e.args) == 1 and not e.keywords \
+            and (getattr(e.func, "id", None) == "attrgetter" or getattr(e.func, "attr", None) == "attrgetter"):
+        return e.args[0]
+    return None
+
+
+def _getter_tables(roles: CoordinatorRoles, mod: str, cls: str | None) -> dict[str, list[ast.Constant]]:
+    """name -> the constant paths of the ``attrgetter``s a class or module body of ``mod`` lists under it."""
+    tree = roles.pkg.mods[mod][1]
+    bodies = [*tree.body, *(roles.pkg.classes[(mod, cls)].body if cls is not None and (mod, cls) in roles.pkg.classes else ())]
+    return {name: found for st in bodies if isinstance(st, (ast.Assign, ast.AnnAssign)) and st.value is not None
+            for t in (st.targets if isinstance(st, ast.Assign) else [st.target]) for name in _iter_target_names(t)
+            if (found := [p for n in ast.walk(st.value) if isinstance(p := _getter_arg(n), ast.Constant)])}
+
+
+def _path_reads(roles: CoordinatorRoles, fid: int, roots: set[str]) -> list[tuple[int, int, str, str]]:
+    """``(line, column, member, function)`` of each coordinator member unit ``fid`` reads through a path (D7-s1-01).
+
+    One kind is a constant path handed with the coordinator to a helper that walks it, charged to the helper, which
+    does the read. The other is each getter of a table the unit loops over and calls with the coordinator."""
+    mod, cls, fn = roles.pkg.units[fid]
+    spelt, out = roles.spelt(fid), []
+    tables, looped = _getter_tables(roles, mod, cls), {}
+    for n in ast.walk(spelt):
+        if isinstance(n, (ast.For, ast.AsyncFor, ast.comprehension)):
+            named = {x.attr if isinstance(x, ast.Attribute) else x.id for x in ast.walk(n.iter)
+                     if isinstance(x, (ast.Attribute, ast.Name))}
+            looped |= {v: tables[t] for v in _iter_target_names(n.target) for t in named if t in tables}
+    for n in ast.walk(spelt):
+        if not isinstance(n, ast.Call):
+            continue
+        if isinstance(n.func, ast.Name) and n.func.id in looped and len(n.args) == 1 and roles.is_coord(n.args[0], roots, fid):
+            out += [(p.lineno, p.col_offset, root, fn.name) for p in looped[n.func.id] if (root := _path_root(p))]
+        for target, skip, call in roles.targets(n, fid):
+            if (reader := _path_reader(target)) is None:
+                continue
+            given = {**dict(zip(fn_params(target)[skip:], call.args)), **{k.arg: k.value for k in call.keywords}}
+            obj, path = (given.get(name) for name in reader)
+            if obj is not None and path is not None and (root := _path_root(path)) and roles.is_coord(obj, roots, fid):
+                out.append((path.lineno, path.col_offset, root, target.name))
+    return out
+
+
 def _reach_sites(roles: CoordinatorRoles, *, beside: bool) -> list[tuple[str, int, str, str, str]]:
     pkg = roles.pkg
     sites = set()
     for fid, (mod, _cls, fn) in pkg.units.items():
         if roles.is_charged(fid) or roles.is_beside(fid) is not beside or not roles.touches(fid):
             continue
-        spelt = roles.spelt(fid)
-        roots = roles.roots(fid)
-        mutated: set[int] = set()
-        for n in ast.walk(spelt):
-            targets = n.targets if isinstance(n, (ast.Assign, ast.Delete)) else \
-                [n.target] if isinstance(n, (ast.AugAssign, ast.AnnAssign)) else []
-            for t in targets:
-                for x in (t.elts if isinstance(t, (ast.Tuple, ast.List)) else [t]):
-                    if isinstance(x, (ast.Attribute, ast.Subscript)):
-                        mutated.add(id(x.value))
-            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) \
-                    and n.func.attr in MUTATOR_METHODS:
-                mutated.add(id(n.func.value))
-        for n in ast.walk(spelt):
+        rel, roots, mutated = pkg.mods[mod][0], roles.roots(fid), _mutated_receivers(roles, fid)
+        for n in ast.walk(roles.spelt(fid)):
             if not isinstance(n, ast.Attribute) or not roles.is_coord(n.value, roots, fid):
                 continue
             is_write = isinstance(n.ctx, (ast.Store, ast.Del)) or id(n) in mutated
             if private_member(n.attr) or (n.attr == STATE_CONTEXT_ATTR and is_write):
-                sites.add((pkg.mods[mod][0], n.lineno, n.col_offset, n.attr,
-                           "write" if is_write else "read", fn.name))
+                sites.add((rel, n.lineno, n.col_offset, n.attr, "write" if is_write else "read", fn.name))
+        sites.update((rel, line, col, member, "read", by) for line, col, member, by in _path_reads(roles, fid, roots)
+                     if private_member(member))
     return sorted((rel, line, member, kind, fn) for rel, line, _c, member, kind, fn in sites)
 
 
@@ -3994,7 +4079,8 @@ def reach_weight(sites: list[tuple[str, int, str, str, str]]) -> int:
 
 
 def coordinator_writers(roles: CoordinatorRoles) -> dict[str, set[str]]:
-    """attr -> every function, in or out of the class, that stores it on the coordinator.
+    """attr -> every function, in or out of the class, that stores it on the coordinator or changes in place what
+    it holds, by the rule the reach rows call a write (``_mutated_receivers``, D7-s1-75).
 
     Reads units rewritten by ``_OneSpelling`` so ``setattr``, ``object.__setattr__``,
     ``x.__dict__[k] = v``, ``vars(x)[k] = v``, ``.update(...)``, and
@@ -4005,10 +4091,10 @@ def coordinator_writers(roles: CoordinatorRoles) -> dict[str, set[str]]:
     for fid, (mod, cls, fn) in pkg.units.items():
         if not roles.touches(fid):
             continue
-        roots = roles.roots(fid)
+        roots, mutated = roles.roots(fid), _mutated_receivers(roles, fid)
         where = f"{mod}:{cls + '.' if cls else ''}{fn.name}"
         for n in ast.walk(roles.spelt(fid)):
-            if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store) \
+            if isinstance(n, ast.Attribute) and (isinstance(n.ctx, ast.Store) or id(n) in mutated) \
                     and n.attr != STATE_CONTEXT_ATTR and roles.is_coord(n.value, roots, fid):
                 writers[n.attr].add(where)
     return writers
@@ -4278,6 +4364,27 @@ def _may_register(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
     return False
 
 
+def modules_as_values(pkg: Package) -> set[str]:
+    """The modules some expression may hold: loaded by a dynamic import, or named other than as ``module.x``.
+
+    Only on one of these can ``value.x``, ``value`` unknown, mean the module's own ``x``. Any other module's
+    top-level symbol is reached through its module or an import, never by a like-named method's use (D7-s3-11).
+    """
+    out: set[str] = set()
+    for mod, (_rel, tree) in pkg.mods.items():
+        il = _importlib_aliases(tree)
+        bound = {n: m for (at, n), m in pkg.mod_bind.items() if at == mod} | {
+            name: src for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
+            for name, (src, symbol) in imported_symbols(node, mod, pkg.mods).items() if symbol is None}
+        receivers = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call):
+                out |= _import_edge_modules(n, mod, pkg.mods, *il)
+            elif isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id in bound and id(n) not in receivers:
+                out.add(bound[n.id])
+    return out
+
+
 def live_census(
     trees: list[tuple[Path, ast.Module]],
     pkg: Package,
@@ -4371,6 +4478,8 @@ def live_census(
             fam |= fam_of(owner)
         return {k for k in cc_by_name[name] if (k[0], k[1]) in fam}
 
+    as_value = modules_as_values(pkg)
+
     # Graph node keys:
     #   ("root", mod)
     #   ("top", mod, name)
@@ -4426,17 +4535,17 @@ def live_census(
 
     def closure_names(names: dict[str, tuple[tuple, ...]]) -> dict[str, tuple[tuple, ...]]:
         """``names`` as an inner scope sees them: a class body's own names stop at the class."""
-        return {k: v for k, v in names.items() if v[0][0] in ("nested", "top")}
+        return {k: v for k, v in names.items() if v[0][0] in ("nested", "top", "module")}
 
     def body_names(fn: ast.FunctionDef | ast.AsyncFunctionDef, mod: str,
                    outer: dict[str, tuple[tuple, ...]],
                    locals_: set[str], globs: set[str]) -> dict[str, tuple[tuple, ...]]:
         """``local`` inside ``fn``: ``outer`` less what ``fn`` rebinds, plus its own nested defs
-        and the package symbols it imports."""
+        and the package symbols and modules it imports."""
         out: dict[str, tuple[tuple, ...]] = {
-            name: tuple(("top", *key) for key in keys)
-            for name, found in scope_imports(fn, mod, mods).items()
-            if (keys := [k for src in found if (k := resolve_top(*src)) is not None])}
+            name: tuple(nodes) for name, found in scope_imports(fn, mod, mods).items()
+            if (nodes := [("module", src) if symbol is None else ("top", *k) for src, symbol in found
+                          if symbol is None or (k := resolve_top(src, symbol)) is not None])}
         stack: list[ast.AST] = list(fn.body)
         while stack:
             cur = stack.pop()
@@ -4455,7 +4564,11 @@ def live_census(
 
         def emit_attr(recv: ast.AST, attr: str, unit: tuple, cls: str | None,
                       self_name: str | None, fid: int | None,
-                      inner: frozenset[str], btyped: frozenset[str]) -> None:
+                      inner: frozenset[str], btyped: frozenset[str],
+                      local: dict[str, tuple[tuple, ...]]) -> None:
+            if isinstance(recv, ast.Name) and (here := [n[1] for n in local.get(recv.id, ()) if n[0] == "module"]):
+                edges.extend((unit, ("top", *r), True) for m in here if (r := resolve_top(m, attr)) is not None)
+                return
             if isinstance(recv, ast.Name) and recv.id not in inner and (mod, recv.id) in pkg.mod_bind:
                 r = resolve_top(pkg.mod_bind[(mod, recv.id)], attr)
                 if r is not None:
@@ -4478,6 +4591,10 @@ def live_census(
             if _is_untyped_ext_receiver(recv, mod, inner, btyped, ext_imports):
                 return
             owners = types.expr(recv, fid, mod)
+            for mk in by_name.get(attr, ()) if owners else ():
+                # The receiver's type is the protocol, so this use is its declaration's (D7-s1-02).
+                if types.protocol(mk[:2]) and any(mk[:2] in (k, *pkg.base_keys(k)) for k in owners):
+                    edges.append((unit, ("member", *mk), True))
             if owners and not any(types.protocol(k) for k in owners):
                 for mk in reach_members(attr, owners):
                     edges.append((unit, ("member", *mk), True))
@@ -4489,7 +4606,8 @@ def live_census(
                 for ck in cc_by_name.get(attr, ()):
                     edges.append((unit, ("cconst", *ck), False))
                 for tk in top_by_name.get(attr, ()):
-                    edges.append((unit, ("top", *tk), False))
+                    if tk[0] in as_value:
+                        edges.append((unit, ("top", *tk), False))
 
         def walk(node: ast.AST, unit: tuple, cls: str | None, self_name: str | None,
                  fid: int | None, inner: frozenset[str], btyped: frozenset[str],
@@ -4613,13 +4731,13 @@ def live_census(
                             edges.append((unit, dst, True))
                 return
             if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
-                emit_attr(node.value, node.attr, unit, cls, self_name, fid, inner, btyped)
+                emit_attr(node.value, node.attr, unit, cls, self_name, fid, inner, btyped, local)
                 walk(node.value, unit, cls, self_name, fid, inner, btyped, local, in_fn)
                 return
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
                     and node.func.id in ("getattr", "hasattr") and len(node.args) >= 2 \
                     and isinstance(node.args[1], ast.Constant) and isinstance(node.args[1].value, str):
-                emit_attr(node.args[0], node.args[1].value, unit, cls, self_name, fid, inner, btyped)
+                emit_attr(node.args[0], node.args[1].value, unit, cls, self_name, fid, inner, btyped, local)
             # Only what runs is a live edge, as in import_cycle_modules.
             for ch in runtime_children(node, guards):
                 walk(ch, unit, cls, self_name, fid, inner, btyped, local, in_fn)
@@ -4735,7 +4853,9 @@ def const_names_read(tree: ast.Module, const_public_names: set[str] | None = Non
     ``from .const import X``, ``from custom_components.heatpump_optimizer.const import X``,
     ``const.X`` off ``from . import const [as c]`` / ``import ...const as c``,
     and ``from .const import *`` (expanded to the public ``.const`` names the
-    module loads) are the same dependency.
+    module loads) are the same dependency. So is every public name to a module
+    that looks at the whole of it: ``vars(const)``, ``dir(const)``,
+    ``const.__dict__`` and ``getattr(const, <computed>)`` (D7-s1-74).
     """
     names: set[str] = set()
     bindings: set[str] = set()
@@ -4765,11 +4885,100 @@ def const_names_read(tree: ast.Module, const_public_names: set[str] | None = Non
         if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Attribute):
             if ast.unparse(node.value) == dotted_const:
                 names.add(node.attr)
+    pub = _const_public_names_default() if const_public_names is None else const_public_names
+
+    def is_const(e: ast.AST) -> bool:
+        return isinstance(e, ast.Name) and e.id in bindings or isinstance(e, ast.Attribute) and ast.unparse(e) == dotted_const
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.args and is_const(node.args[0]):
+            if node.func.id in ("vars", "dir"):
+                names |= pub
+            elif node.func.id in ("getattr", "hasattr") and len(node.args) > 1:
+                names |= {name} if (name := _const_name(node.args[1])) else pub
+        elif isinstance(node, ast.Attribute) and node.attr == "__dict__" and is_const(node.value):
+            names |= pub
+    names.discard("__dict__")
     if has_star:
-        pub = _const_public_names_default() if const_public_names is None else const_public_names
         loads, _attrs = _module_scope_loads(tree)
         names |= loads & pub
     return names
+
+
+#: Members no package code reads that stay, each with its reason; ``unread_members`` refuses an entry that is read.
+UNREAD_ON_PURPOSE: dict[tuple[str, str, str], str] = {
+    ("fd_gradient", "_ThreadHandle", "library"): "holds the loaded library, whose functions the handle calls",
+    **dict.fromkeys((("thermal_model", "ThermalModel", name) for name in (
+        "_last_store_below_refused", "_step_buffer_refused", "_step_dhw_draw_kw", "_step_dhw_floor_injected",
+        "_step_dhw_refused", "_step_store_below_refused", "_step_wood_refused")),
+        "the step's own heat ledger: the energy-balance tests close the step on it"),
+}
+
+
+def unread_members(trees: list[tuple[Path, ast.Module]],
+                   on_purpose: Collection[tuple[str, str, str]] = ()) -> list[tuple[str, int, str, str]]:
+    """``(rel, line, class, member)`` of each member written or declared that no package code loads (D7-s1-03).
+
+    A member is a field a dataclass or ``TypedDict`` declares, or an attribute a method stores on its own instance.
+    Left out are a ``NamedTuple``'s fields, which an index or an unpacking reads, and Home Assistant's ``_attr_``
+    ones. A load is an attribute load of the name on any receiver, or a string that is the name or a dotted path with
+    it as a part. It goes by name only, so what is listed is unread whatever type a receiver has.
+    An ``on_purpose`` entry that is not unread is listed in the member's place.
+    """
+    loaded: set[str] = set()
+    found: dict[tuple[str, str, str], tuple[str, int]] = {}
+    for path, tree in trees:
+        rel, mod = str(path.relative_to(REPO_ROOT)), path.relative_to(PACKAGE_DIR).as_posix()[:-3].replace("/", ".")
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Load):
+                loaded.add(n.attr)
+            elif isinstance(n, ast.Constant) and isinstance(n.value, str):
+                loaded.update(n.value.split("."))
+            elif isinstance(n, ast.MatchClass):
+                loaded.update(n.kwd_attrs)
+            elif isinstance(n, ast.ClassDef):
+                record = any("dataclass" in ast.unparse(d) for d in n.decorator_list) \
+                    or any(ast.unparse(b).endswith("TypedDict") for b in n.bases)
+                for item in n.body:
+                    if record and isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name) \
+                            and "ClassVar" not in ast.unparse(item.annotation):
+                        found.setdefault((mod, n.name, item.target.id), (rel, item.lineno))
+                    elif isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and not _is_static(item) \
+                            and (params := fn_params(item)):
+                        for x in ast.walk(item):
+                            if isinstance(x, ast.Attribute) and isinstance(x.ctx, ast.Store) \
+                                    and isinstance(x.value, ast.Name) and x.value.id == params[0]:
+                                found.setdefault((mod, n.name, x.attr), (rel, x.lineno))
+    unread = {k for k in found if k[2] not in loaded and not k[2].startswith("_attr_")}
+    return sorted([(*found[k], k[1], k[2]) for k in unread - set(on_purpose)]
+                  + [(f"stale entry of UNREAD_ON_PURPOSE: {k[0]}", 0, k[1], k[2]) for k in set(on_purpose) - unread])
+
+
+def foreign_private_sites(trees: list[tuple[Path, ast.Module]]) -> list[tuple[str, int, str, str]]:
+    """``(rel, line, member, owner)`` per use of another module's class's private method or property (D7-s1-04).
+
+    The receiver is anything but ``self``, ``cls`` and ``super()``, and the owner is found by the member's name.
+    A name that a class of the same module also defines, or that any code stores as an attribute, is left out: whose
+    it is would be a guess. The coordinator's own members have their rows (``private_reach_sites``).
+    """
+    home: dict[str, set[tuple[str, str]]] = defaultdict(set)
+    for path, tree in trees:
+        for n in ast.walk(tree):
+            if isinstance(n, ast.ClassDef) and n.name != COORDINATOR_CLASS_NAME:
+                for f in n.body:
+                    if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) and private_member(f.name):
+                        home[f.name].add((path.stem, n.name))
+    stored = {n.attr for _p, tree in trees for n in ast.walk(tree)
+              if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store)}
+    out = []
+    for path, tree in trees:
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Attribute) and n.attr in home and n.attr not in stored \
+                    and path.stem not in {m for m, _c in home[n.attr]} \
+                    and not (isinstance(n.value, ast.Name) and n.value.id in ("self", "cls")) \
+                    and not (isinstance(n.value, ast.Call) and getattr(n.value.func, "id", None) == "super"):
+                out.append((str(path.relative_to(REPO_ROOT)), n.lineno, n.attr, ", ".join(sorted(f"{m}.{c}" for m, c in home[n.attr]))))
+    return sorted(out)
 
 
 def measure() -> dict:
@@ -4847,6 +5056,8 @@ def measure() -> dict:
     clones = duplicate_clones(trees)
     in_fn_copies = in_function_copies(trees)
     unused_imports = unloaded_package_imports(trees)
+    unread = unread_members(trees, UNREAD_ON_PURPOSE)
+    foreign = foreign_private_sites(trees)
     cycles = import_cycle_modules(trees)
     excess, inherited, helper_loc = class_excess(trees, helpers, pkg=pkg)
     max_method_loc, max_cc = table_maxima(monsters, cc_scores)
@@ -4892,6 +5103,10 @@ def measure() -> dict:
         # unseen: printed only, it rose 124 -> 152 across v6.7.14..v7.0.0
         # with the ratchet green (R10-N-structure-blind).
         "name_kept_members": len(name_kept),
+        # Written or declared, and read by nothing (D7-s1-03).
+        "unread_members": len(unread),
+        # Private methods of one module's class used by another module (D7-s1-04).
+        "foreign_private_reach": len(foreign),
         "coordinator_attrs": len(writers),
         "coordinator_multiassigned_attrs": sum(1 for w in writers.values() if len(w) > 1),
         "coordinator_private_reach": reach_weight(reach),
@@ -4910,6 +5125,8 @@ def measure() -> dict:
         "dead_class_constants": dead_class_consts,
         "dead_methods": dead_methods,
         "name_kept": name_kept,
+        "unread_members": unread,
+        "foreign_private": foreign,
         "computed_stores": types.computed,
         "dynamic_exempt": sorted(dynamic_exempt),
         "dynamic_problems": dynamic_problems,
@@ -7261,7 +7478,8 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
                 (PACKAGE_DIR / "coordinator.py", ast.parse(f"class {COORDINATOR_CLASS_NAME}: pass\n")),
                 (PACKAGE_DIR / "use.py", ast.parse(f"def f(entry, {second}, k):\n    {line}\n"))])
             roles = CoordinatorRoles(pkg)
-            assert (set(coordinator_writers(roles)) == {"_a"}) == ("= 1" in line or "setattr" in line)
+            assert (set(coordinator_writers(roles)) == {"_a"}) == (
+                "= 1" in line or "setattr" in line or ".clear(" in line)
             return [(member, kind) for _r, _l, member, kind, _f in private_reach_sites(roles)]
 
         reads = ("c._a", "getattr(c, '_a', None)", "hasattr(c, '_a')", "vars(c)['_a']", "c.__dict__['_a']",
@@ -7398,6 +7616,129 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
         )
 
     run_ok("D7-k1-30: const_names_read handles absolute, import-as, and star imports", check_const_spellings)
+
+    # -- Round 13: each counter reads what it claims (R13-MEASURES-HONEST)
+    def package(**mods: str) -> Package:
+        return Package([(PACKAGE_DIR / f"{name}.py", ast.parse(src)) for name, src in mods.items()])
+
+    def trees_of(**mods: str) -> list[tuple[Path, ast.Module]]:
+        return [(PACKAGE_DIR / f"{name}.py", ast.parse(src)) for name, src in mods.items()]
+
+    def check_const_whole() -> bool:
+        pub = {"A", "B", "UNUSED"}
+        read = {line: const_names_read(ast.parse(f"from . import const\nX = {line}\n"), pub) for line in (
+            "vars(const)", "dir(const)", "const.__dict__", "getattr(const, n)", "getattr(const, 'A')", "vars(other)", "const.A")}
+        return read == {**dict.fromkeys(("vars(const)", "dir(const)", "const.__dict__", "getattr(const, n)"), pub),
+                        **dict.fromkeys(("getattr(const, 'A')", "const.A"), {"A"}), "vars(other)": set()}
+
+    run_ok("D7-s1-74: a module that looks at the whole of const reads every name of it", check_const_whole)
+
+    beside = ("class {c}:\n    def __init__(self): self._a = View.of(self)\n"
+              "class View:\n    {table}\n    @staticmethod\n    def _read(c, path, k=None): return attrgetter(path)(c)\n"
+              "    @classmethod\n    def of(cls, owner):\n        {line}\n")
+
+    def check_path_reads() -> bool:
+        def reach(line: str, table: str = "x = 1") -> list[tuple[str, str]]:
+            roles = CoordinatorRoles(package(coordinator=beside.format(c=COORDINATOR_CLASS_NAME, line=line, table=table)))
+            return [(m, fn) for _r, _l, m, _k, fn in module_reach_sites(roles)]
+        table = "T = {'x': attrgetter('_a.b'), 'y': attrgetter('_c'), 'z': attrgetter('open._d')}"
+        loop = "return [read(owner) for _n, read in cls.T.items()]"
+        return (reach("return cls._read(owner, '_a.b.c')") == [("_a", "_read")]
+                and reach("return View._read(path='_a', c=owner)") == [("_a", "_read")]
+                and not reach("return cls._read(owner, 'a._b')") and not reach("return cls._read(cls, '_a')")
+                and not reach("return cls._read(owner, cls.p)")
+                and reach(loop, table) == [("_a", "of"), ("_c", "of")]
+                and not reach(loop.replace("read(owner)", "read(cls)"), table))
+
+    run_ok("D7-s1-01: a constant path handed with the coordinator, or a table of getters called on it, is a reach", check_path_reads)
+
+    def check_static_callee() -> bool:
+        src = (f"class {COORDINATOR_CLASS_NAME}:\n    def tick(self): Side().go(self, object())\n"
+               "class Side:\n    @staticmethod\n    def _touch(c, other):\n        c._secret = 1\n        other._benign = 2\n"
+               "    def go(self, c, other): self._touch(c, other)\n")
+        sites = module_reach_sites(CoordinatorRoles(package(coordinator=src)))
+        return [(m, k) for _r, _l, m, k, _f in sites] == [("_secret", "write")]
+
+    run_ok("D7-s1-72: a static method called through self binds its first argument first", check_static_callee)
+
+    def check_writers() -> bool:
+        def writes(line: str) -> bool:
+            pkg = package(coordinator=f"class {COORDINATOR_CLASS_NAME}:\n    def __init__(self):\n"
+                          f"        self._a = []\n        self._g = Guard()\n    def tick(self):\n        {line}\n",
+                          guard="x = 1\n") if "Guard" not in line else None
+            pkg = pkg or package(coordinator=f"from .guard import Guard\nclass {COORDINATOR_CLASS_NAME}:\n"
+                                 f"    def __init__(self):\n        self._a = []\n        self._g = Guard()\n"
+                                 f"    def tick(self):\n        {line.replace('Guard:', '')}\n",
+                                 guard="class Guard:\n    def update(self, x): pass\n")
+            return any(w.endswith(".tick") for w in set().union(*coordinator_writers(CoordinatorRoles(pkg)).values()))
+        return (all(map(writes, ("self._a = 1", "self._a.b = 1", "self._a[0] = 1", "self._a[0] += 1", "self._a.append(1)", "del self._a[0]")))
+                and not any(map(writes, ("return self._a", "return self._a.b", "return self._a.index(1)", "Guard:self._g.update(1)"))))
+
+    run_ok("D7-s1-75: a change in place is a write, a package class's own update() is not", check_writers)
+
+    def check_dotted_views() -> bool:
+        def cut(views: str, body: str) -> int:
+            cls = ast.parse(f"class {COORDINATOR_CLASS_NAME}:\n{views}    def __init__(self):\n        self._p = 0\n"
+                            f"    def tick(self):\n        return {body}\n").body[0]
+            return seam_metrics(cls, {"__init__": "core", "tick": "fetch"}, {})["seam_cut_total"]
+        direct = cut("", "self._p")
+        # Two views of one member cost that member once; taken for members of their own they would cost one each.
+        return direct > 0 and direct == cut("    seen = _view('_p.hub.at')\n", "self.seen, self._p") \
+            == cut("    _v = _view('_p.hub.at')\n    seen = _view('_v')\n", "self.seen, self._p")
+
+    run_ok("D7-s1-73: a dotted or chained view reads the member its path starts at", check_dotted_views)
+
+    def check_protocol_kept() -> bool:
+        trees = trees_of(use="from typing import Protocol\nclass View(Protocol):\n    def used(self): ...\n    def idle(self): ...\n"
+                             "class Real:\n    def used(self): ...\n    def idle(self): ...\n"
+                             "def f(v: View, x): return v.used, x.idle\nprint(f(Real(), Real()))\n")
+        pkg = Package(trees)
+        _ds, _dm, kept, _dc, _dn = live_census(trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset())
+        return {(c, m) for _r, c, m in kept} == {("Real", "used"), ("Real", "idle"), ("View", "idle")}
+
+    run_ok("D7-s1-02: a use through a protocol is its declaration's, by type", check_protocol_kept)
+
+    def check_symbols_by_module() -> bool:
+        def dead(use: str) -> set[str]:
+            trees = trees_of(law="def fold(): return 1\n", use=f"class M:\n    def fold(self): return 2\n{use}\n")
+            pkg = Package(trees)
+            return {n for _r, _l, n in live_census(trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset())[0]}
+        return ("fold" in dead("def g(x): return x.fold()\ng(M())")
+                and not any("fold" in dead(use) for use in (
+                    "from . import law\nlaw.fold()", "from .law import fold\nfold()", "def g():\n    from . import law\n    return law.fold()\ng()",
+                    "from . import law\ndef g(x): return x.fold()\ng(law)", "def g(x): return x.fold()\ng(_lazy('law'))")))
+
+    run_ok("D7-s3-11: a like-named method's use keeps no module-level function alive", check_symbols_by_module)
+
+    def check_external_imports() -> bool:
+        def unused(src: str) -> set[str]:
+            return {b for _r, _l, b in unloaded_package_imports(trees_of(m=src))}
+        return (unused("from __future__ import annotations\nimport os\nfrom typing import Any, Callable\nx: Any = 1\n") == {"os", "Callable"}
+                and not unused("import os.path\nfrom typing import Any\n__all__ = ['Any']\nos.path\n")
+                and unused("def f():\n    import json\n") == {"json"})
+
+    run_ok("D7-s3-76: an import from outside the package that nothing reads is unused", check_external_imports)
+
+    def check_unread_members() -> bool:
+        src = ("@dataclass\nclass R:\n    read: int\n    lost: int\n    K: ClassVar[int] = 1\n"
+               "class P(NamedTuple):\n    a: int\nclass C:\n    def go(self):\n        self.kept = self._attr_x = 1\n        self.gone = 2\n"
+               "def f(r, c): return r.read, getattr(c, 'kept.x')\n")
+        got = {(c, m) for _r, _l, c, m in unread_members(trees_of(m=src))}
+        allowed = unread_members(trees_of(m=src), {("m", "C", "gone"), ("m", "R", "read")})
+        return got == {("R", "lost"), ("C", "gone")} and [(r.startswith("stale"), c, m) for r, _l, c, m in allowed] == [
+            (False, "R", "lost"), (True, "R", "read")]
+
+    run_ok("D7-s1-03: a field or attribute nothing loads is a row, and a stale exemption too", check_unread_members)
+
+    def check_foreign_private() -> bool:
+        def sites(use: str) -> int:
+            return len(foreign_private_sites(trees_of(
+                home="class Home:\n    def _own(self): return self._own\n    def _both(self): ...\n    def _set(self): ...\n",
+                use=f"class Near:\n    def _both(self): ...\n    def go(self, h):\n        h._set = 1\n        {use}\n")))
+        return sites("h._own()") == sites("return h.x._own") == 1 and not any(
+            map(sites, ("self._own()", "super()._own()", "h._both()", "h._set()", "h._other()")))
+
+    run_ok("D7-s1-04: another module's class's private method is a foreign reach", check_foreign_private)
 
     # -- D7-k1-31: normalized_window folds AnnAssign to Assign & drops bare AnnAssign
     def check_ann_assign_clone() -> bool:
