@@ -1,0 +1,137 @@
+OpenSSF Scorecard	Branch-Protection	cmd:branch	partial	tier 1 met (3/10); tier 2 short: strict up-to-date off, last-push approval off; D11-s2-01
+OpenSSF Scorecard	Code-Review	cmd:review	gap	approvals exist, all posted by agents or bots; Scorecard does not count bot/AI review; D11-s2-02
+OpenSSF Scorecard	Dangerous-Workflow	cmd:dangerous	met	
+OpenSSF Scorecard	Token-Permissions	cmd:tokens	met	
+OpenSSF Scorecard	Pinned-Dependencies	cmd:pins	partial	hassfest image pulled with no tag or digest; Home Assistant images by channel tag, on purpose
+OpenSSF Scorecard	CI-Tests	cmd:citests	partial	some of the last 30 merges had no finished gate run; D11-s2-01
+OpenSSF Scorecard	SAST	cmd:sast	met	
+OpenSSF Scorecard	Maintained	cmd:maintained	met	
+OpenSSF Scorecard	Security-Policy	cmd:secpol	partial	no disclosure time stated: no response time is promised
+OpenSSF Scorecard	Signed-Releases	cmd:signed	partial	8/10: *.sigstore.json on each recent release, no *.intoto.jsonl
+SLSA v1.2 Build	L1	cmd:signed	met	
+SLSA v1.2 Build	L2	has:.github/workflows/release.yml:actions/attest-build-provenance	met	
+SLSA v1.2 Build	L3	has:.github/workflows/release.yml:attestations: write	gap	build steps and the signing grant share one job; L3 needs an isolated (reusable-workflow) builder
+OpenSSF Best Practices	repo_public	cmd:public	met	
+OpenSSF Best Practices	repo_track	cmd:public	met	
+OpenSSF Best Practices	repo_interim	cmd:public	met	
+OpenSSF Best Practices	repo_distributed	cmd:public	met	
+OpenSSF Best Practices	version_unique	cmd:semver	met	
+OpenSSF Best Practices	version_semver	cmd:semver	met	
+OpenSSF Best Practices	version_tags	cmd:semver	met	
+OpenSSF Best Practices	release_notes	cmd:notes	met	
+OpenSSF Best Practices	release_notes_vulns	cmd:advisories	n/a	no published advisory, no CVE
+OpenSSF Best Practices	vulnerability_report_process	has:SECURITY.md:security/advisories/new	met	
+OpenSSF Best Practices	vulnerability_report_private	cmd:pvr	met	
+OpenSSF Best Practices	vulnerability_report_response	cmd:advisories	not provable	reports received are private; SECURITY.md promises no response time
+OpenSSF Best Practices	test	has:tests/README.md:run.sh	met	
+OpenSSF Best Practices	test_invocation	has:tests/README.md:run.sh	met	
+OpenSSF Best Practices	test_most	has:.github/workflows/tests.yml:coverage-ratchet	met	
+OpenSSF Best Practices	test_continuous_integration	cmd:citests	met	CI runs on every pull request; the merges that did not wait for it are D11-s2-01
+OpenSSF Best Practices	test_policy	has:CLAUDE.md:failing test first	met	
+OpenSSF Best Practices	tests_are_added	has:CLAUDE.md:failing test first	met	
+OpenSSF Best Practices	tests_documented_added	has:CLAUDE.md:failing test first	met	
+OpenSSF Best Practices	warnings	has:.github/workflows/tests.yml:mypy	met	
+OpenSSF Best Practices	warnings_fixed	has:.github/workflows/tests.yml:typing	met	
+OpenSSF Best Practices	warnings_strict	has:.github/workflows/tests.yml:typing	partial	ratcheted, not maximal
+OpenSSF Best Practices	maintenance_or_update (silver)	has:SECURITY.md:latest `v*` tag	met	fixes ship on top of the latest tag; Home Assistant installs the update
+OpenSSF Best Practices	vulnerability_report_credit (silver)	cmd:adv	n/a	no published advisory in the last 12 months
+OpenSSF Best Practices	vulnerability_response_process (silver)	has:CLAUDE.md:draft security advisory	partial	channel and private fork stated; no triage, fix or disclosure steps and no response time
+OpenSSF Best Practices	automated_integration_testing (silver)	has:tests/README.md:run.sh	met	
+OpenSSF Best Practices	regression_tests_added50 (silver)	text	met	fix_tests.py: 104 of 108 fix merges that change product code also change tests/
+OpenSSF Best Practices	test_statement_coverage80 (silver)	has:tests/coverage_budgets.json:"package_percent_floor": 96.0	met	floor 96 percent, statements
+OpenSSF Best Practices	test_policy_mandated (silver)	text	partial	coverage floor and failing-test-first bind; no policy text says new functionality needs tests
+OpenSSF Best Practices	small_tasks (gold)	text	gap	labels `good first issue` and `help wanted` exist; no issue, open or closed, carries either
+OpenSSF Best Practices	require_2FA (gold)	text	not provable	user-owned repository: no organisation 2FA setting to read
+OpenSSF Best Practices	secure_2FA (gold)	text	not provable	as require_2FA
+OpenSSF Best Practices	code_review_standards (gold)	has:dev/governance/roles/fix-review.md:adversarial	met	
+OpenSSF Best Practices	two_person_review (gold)	text	partial	155 of 213 merges carry a merge verdict by another login, over the 50 percent bar; every reviewer is an agent; D11-s2-02
+OpenSSF Best Practices	test_statement_coverage90 (gold)	has:tests/coverage_budgets.json:"package_percent_floor": 96.0	met	floor 96 percent, statements
+OpenSSF Best Practices	test_branch_coverage80 (gold)	text	gap	branch coverage is not measured (no branch option in run.sh, coverage_ratchet.py or the workflows)
+NIST AI 100-1	GOVERN 1.1	none:legal requirement	gap	no statement of AI legal requirements
+NIST AI 100-1	GOVERN 1.2	has:dev/governance/roles/COMMON.md:An argument is not a finding	partial	validity covered; the other trustworthy-AI characteristics are not named
+NIST AI 100-1	GOVERN 1.3	has:dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md:budget-raise	partial	review depth set by path, not by AI risk
+NIST AI 100-1	GOVERN 1.4	has:CLAUDE.md:Where the policy is	met	
+NIST AI 100-1	GOVERN 1.5	has:dev/audit/README.md:Running a round: the playbook	met	
+NIST AI 100-1	GOVERN 1.6	none:(model|AI system) inventory	gap	D11-s2-05
+NIST AI 100-1	GOVERN 1.7	none:decommission	gap	D11-s2-05
+NIST AI 100-1	GOVERN 2.1	has:CLAUDE.md:Role contracts	met	
+NIST AI 100-1	GOVERN 2.2	has:dev/governance/roles/orchestrator.md:After each compaction	partial	contract re-read is the training equivalent
+NIST AI 100-1	GOVERN 2.3	has:CLAUDE.md:Owner approves changes before **merging**	partial	stood in for by agents under a scope-all mandate; D11-s2-02
+NIST AI 100-1	GOVERN 3.1	text	n/a	one owner; no team to diversify
+NIST AI 100-1	GOVERN 3.2	has:CLAUDE.md:Identity (decision 0011)	partial	an approval as tvofi is agent or owner: told apart only by its body text
+NIST AI 100-1	GOVERN 4.1	has:dev/governance/roles/fix-review.md:adversarial	met	
+NIST AI 100-1	GOVERN 4.2	has:README.md:Written with AI	met	
+NIST AI 100-1	GOVERN 4.3	has:dev/governance/rules/defect-root-cause.md:cause	partial	product and CI defects only; D11-s2-05
+NIST AI 100-1	GOVERN 5.1	has:SECURITY.md:security/advisories/new	partial	product feedback only
+NIST AI 100-1	GOVERN 5.2	has:dev/programme/RULINGS.md:outside	met	
+NIST AI 100-1	GOVERN 6.1	has:NOTICE:Copyright	partial	upstream code only; no model vendor terms
+NIST AI 100-1	GOVERN 6.2	none:(vendor|provider|model) (outage|fallback)	gap	D11-s2-05
+NIST AI 600-1	GV-1.1-001	none:legal requirement	gap	no legal or licence position for generated code
+NIST AI 600-1	GV-1.2-001	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-1.2-002	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-1.3-001	none:risk tier	gap	no risk tiers
+NIST AI 600-1	GV-1.3-002	has:dev/governance/roles/orchestrator.md:`gate` passed at the head	partial	go/no-go stated, bypassed in 88 merges; D11-s2-01
+NIST AI 600-1	GV-1.3-003	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-1.3-004	text	n/a	organisation with staff, contracts or outside stakeholders; one owner here
+NIST AI 600-1	GV-1.3-005	none:risk hierarchy|risk register	gap	no register of process AI risks
+NIST AI 600-1	GV-1.3-006	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-1.3-007	none:halt (all|every)|stop every seat|stop all seats	gap	D11-s2-05
+NIST AI 600-1	GV-1.4-001	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-1.4-002	none:acceptable use	gap	no acceptable-use text
+NIST AI 600-1	GV-1.5-001	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-1.5-002	none:after.action|seat incident	gap	D11-s2-05
+NIST AI 600-1	GV-1.5-003	has:CLAUDE.md:dev/audit/README.md	partial	evidence kept in rounds and archive tags; no retention period
+NIST AI 600-1	GV-1.6-001	none:(model|AI system) inventory	gap	D11-s2-05
+NIST AI 600-1	GV-1.6-002	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-1.6-003	has:tools/audit/seat/token_ledger.py:model=M	partial	model tier per seat; no version, known issues or data entries
+NIST AI 600-1	GV-1.7-001	none:halt (all|every)|stop every seat|stop all seats	gap	stop is per seat; D11-s2-05
+NIST AI 600-1	GV-1.7-002	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-2.1-001	none:seat incident|incident report	gap	D11-s2-05
+NIST AI 600-1	GV-2.1-002	text	n/a	organisation with staff, contracts or outside stakeholders; one owner here
+NIST AI 600-1	GV-2.1-003	none:incident response	gap	D11-s2-05
+NIST AI 600-1	GV-2.1-004	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-2.1-005	text	n/a	organisation with staff, contracts or outside stakeholders; one owner here
+NIST AI 600-1	GV-3.2-001	has:dev/governance/roles/verifier.md:verifier	partial	independent of the finder; same vendor
+NIST AI 600-1	GV-3.2-002	has:CLAUDE.md:Role contracts	met	
+NIST AI 600-1	GV-3.2-003	none:acceptable use	gap	as GV-1.4-002
+NIST AI 600-1	GV-3.2-004	none:recourse	gap	issues are the only channel
+NIST AI 600-1	GV-3.2-005	none:threat model	gap	no threat model of the seats; D11-s2-04
+NIST AI 600-1	GV-4.1-001	has:dev/governance/decisions/0018-objective-function.md:tokens_per_change	partial	process measured every round; explainability not addressed
+NIST AI 600-1	GV-4.1-002	has:dev/governance/roles/COMMON.md:The denominator	met	
+NIST AI 600-1	GV-4.1-003	has:dev/governance/roles/orchestrator.md:Before you merge	met	
+NIST AI 600-1	GV-4.2-001	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-4.2-002	has:dev/governance/dimensions/D11.md:OWASP Top 10	met	
+NIST AI 600-1	GV-4.2-003	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-4.3-001	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-4.3-002	none:seat incident|incident report	gap	D11-s2-05
+NIST AI 600-1	GV-4.3-003	has:dev/governance/rules/finding-propagation.md:brief	partial	inside the programme only
+NIST AI 600-1	GV-5.1-001	has:SECURITY.md:security/advisories/new	partial	product only
+NIST AI 600-1	GV-5.1-002	has:README.md:Written with AI	met	
+NIST AI 600-1	GV-6.1-001	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-6.1-002	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-6.1-003	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-6.1-004	text	n/a	organisation with staff, contracts or outside stakeholders; one owner here
+NIST AI 600-1	GV-6.1-005	none:supplier risk	gap	no supplier assessment
+NIST AI 600-1	GV-6.1-006	text	n/a	organisation with staff, contracts or outside stakeholders; one owner here
+NIST AI 600-1	GV-6.1-007	none:approved (model|vendor|provider)	gap	no approved-provider list
+NIST AI 600-1	GV-6.1-008	has:dev/governance/decisions/0011-app-authored-identity.md:hpo-author	met	
+NIST AI 600-1	GV-6.1-009	none:due diligence	gap	none
+NIST AI 600-1	GV-6.1-010	has:dev/governance/decisions/0017-outside-contributors-are-adopted-on-our-machine.md:adopt	partial	admission only
+NIST AI 600-1	GV-6.2-001	none:over-reliance	gap	D11-s2-05
+NIST AI 600-1	GV-6.2-002	none:seat incident|incident report	gap	D11-s2-05
+NIST AI 600-1	GV-6.2-003	none:incident response	gap	D11-s2-05
+NIST AI 600-1	GV-6.2-004	has:dev/governance/decisions/0018-objective-function.md:tokens_per_change	partial	yield and cost watched, not vendor changes
+NIST AI 600-1	GV-6.2-005	text	n/a	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-6.2-006	none:(vendor|provider|model) (outage|fallback)	gap	D11-s2-05
+NIST AI 600-1	GV-6.2-007	text	n/a	organisation with staff, contracts or outside stakeholders; one owner here
+OWASP LLM 2026	LLM01 Prompt Injection	cmd:injection	gap	D11-s2-04
+OWASP LLM 2026	LLM02 Sensitive Information Disclosure	has:CLAUDE.md:Opinions are private data	met	
+OWASP LLM 2026	LLM03 Excessive Agency	cmd:toggle	gap	an agent holds owner admin rights and can switch the ruleset off; D11-s2-01
+OWASP LLM 2026	LLM04 Supply Chain	cmd:pins	partial	as Pinned-Dependencies
+OWASP LLM 2026	LLM05 Data and Model Poisoning	text	n/a	no training or fine-tuning
+OWASP LLM 2026	LLM06 Unbounded Consumption	has:tools/audit/seat/token_ledger.py:usage	partial	measured, no cap per seat
+OWASP LLM 2026	LLM07 Misinformation	has:dev/governance/roles/COMMON.md:An argument is not a finding	partial	held for findings; bodies claimed reviews no record holds, D11-s2-02
+OWASP LLM 2026	LLM08 Hidden Context Exposure	has:CLAUDE.md:SEAT-BLOCK.md	met	
+OWASP LLM 2026	LLM09 Vector and Embedding Weaknesses	text	n/a	no vector store
+OWASP LLM 2026	LLM10 Improper Output Handling	cmd:dangerous	met	
+ISO/IEC 42001	continual improvement	text	not reached	www.iso.org refuses automated reads

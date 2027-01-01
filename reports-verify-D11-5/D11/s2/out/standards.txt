@@ -1,0 +1,129 @@
+OpenSSF Scorecard	Branch-Protection	partial	ok	force-push blocked=True deletion blocked=True approvals=1 strict=False last_push=False code_owner=True dismiss_stale=False	tier 1 met (3/10); tier 2 short: strict up-to-date off, last-push approval off; D11-s2-01
+OpenSSF Scorecard	Code-Review	gap	ok	last 30 merges, approval by: {'agent under mandate as tvofi': 28, 'none': 1, 'bot': 1}	approvals exist, all posted by agents or bots; Scorecard does not count bot/AI review; D11-s2-02
+OpenSSF Scorecard	Dangerous-Workflow	met	ok	pull_request_target=1 of which check out the head=0; untrusted text in run lines=0	
+OpenSSF Scorecard	Token-Permissions	met	ok	workflows=22 without top-level permissions=0 with a top-level write=0	
+OpenSSF Scorecard	Pinned-Dependencies	partial	ok	external uses=159 not by SHA=0; hassfest image without tag=2	hassfest image pulled with no tag or digest; Home Assistant images by channel tag, on purpose
+OpenSSF Scorecard	CI-Tests	partial	ok	finished gate run before the merge: 16 of the last 30	some of the last 30 merges had no finished gate run; D11-s2-01
+OpenSSF Scorecard	SAST	met	ok	codeql-action used=True; last 30 with a CodeQL run=26	
+OpenSSF Scorecard	Maintained	met	ok	archived=False created=2026-08-20 pushed=2026-12-31	
+OpenSSF Scorecard	Security-Policy	partial	ok	links=1 vuln=3 days=0	no disclosure time stated: no response time is promised
+OpenSSF Scorecard	Signed-Releases	partial	ok	last 5 releases with *.sigstore.json=5 with *.intoto.jsonl=0	8/10: *.sigstore.json on each recent release, no *.intoto.jsonl
+SLSA v1.2 Build	L1	met	ok	last 5 releases with *.sigstore.json=5 with *.intoto.jsonl=0	
+SLSA v1.2 Build	L2	met	ok	.github/workflows/release.yml holds 'actions/attest-build-provenance': True	
+SLSA v1.2 Build	L3	gap	ok	.github/workflows/release.yml holds 'attestations: write': True	build steps and the signing grant share one job; L3 needs an isolated (reusable-workflow) builder
+OpenSSF Best Practices	repo_public	met	ok	private=False vcs=git	
+OpenSSF Best Practices	repo_track	met	ok	private=False vcs=git	
+OpenSSF Best Practices	repo_interim	met	ok	private=False vcs=git	
+OpenSSF Best Practices	repo_distributed	met	ok	private=False vcs=git	
+OpenSSF Best Practices	version_unique	met	ok	releases=100 unique=100 not semver=0	
+OpenSSF Best Practices	version_semver	met	ok	releases=100 unique=100 not semver=0	
+OpenSSF Best Practices	version_tags	met	ok	releases=100 unique=100 not semver=0	
+OpenSSF Best Practices	release_notes	met	ok	releases with notes under 80 characters=0	
+OpenSSF Best Practices	release_notes_vulns	n/a	ok	published advisories=0	no published advisory, no CVE
+OpenSSF Best Practices	vulnerability_report_process	met	ok	SECURITY.md holds 'security/advisories/new': True	
+OpenSSF Best Practices	vulnerability_report_private	met	ok	private vulnerability reporting enabled=True	
+OpenSSF Best Practices	vulnerability_report_response	not provable	ok	published advisories=0	reports received are private; SECURITY.md promises no response time
+OpenSSF Best Practices	test	met	ok	tests/README.md holds 'run.sh': True	
+OpenSSF Best Practices	test_invocation	met	ok	tests/README.md holds 'run.sh': True	
+OpenSSF Best Practices	test_most	met	ok	.github/workflows/tests.yml holds 'coverage-ratchet': True	
+OpenSSF Best Practices	test_continuous_integration	met	ok	finished gate run before the merge: 16 of the last 30	CI runs on every pull request; the merges that did not wait for it are D11-s2-01
+OpenSSF Best Practices	test_policy	met	ok	CLAUDE.md holds 'failing test first': True	
+OpenSSF Best Practices	tests_are_added	met	ok	CLAUDE.md holds 'failing test first': True	
+OpenSSF Best Practices	tests_documented_added	met	ok	CLAUDE.md holds 'failing test first': True	
+OpenSSF Best Practices	warnings	met	ok	.github/workflows/tests.yml holds 'mypy': True	
+OpenSSF Best Practices	warnings_fixed	met	ok	.github/workflows/tests.yml holds 'typing': True	
+OpenSSF Best Practices	warnings_strict	partial	ok	.github/workflows/tests.yml holds 'typing': True	ratcheted, not maximal
+NIST AI 100-1	GOVERN 1.1	gap	ok	/legal requirement/ in no policy file	no statement of AI legal requirements
+NIST AI 100-1	GOVERN 1.2	partial	ok	dev/governance/roles/COMMON.md holds 'An argument is not a finding': True	validity covered; the other trustworthy-AI characteristics are not named
+NIST AI 100-1	GOVERN 1.3	partial	ok	dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md holds 'budget-raise': True	review depth set by path, not by AI risk
+NIST AI 100-1	GOVERN 1.4	met	ok	CLAUDE.md holds 'Where the policy is': True	
+NIST AI 100-1	GOVERN 1.5	met	ok	dev/audit/README.md holds 'Running a round: the playbook': True	
+NIST AI 100-1	GOVERN 1.6	gap	ok	/(model|AI system) inventory/ in no policy file	D11-s2-05
+NIST AI 100-1	GOVERN 1.7	gap	ok	/decommission/ in no policy file	D11-s2-05
+NIST AI 100-1	GOVERN 2.1	met	ok	CLAUDE.md holds 'Role contracts': True	
+NIST AI 100-1	GOVERN 2.2	partial	ok	dev/governance/roles/orchestrator.md holds 'After each compaction': True	contract re-read is the training equivalent
+NIST AI 100-1	GOVERN 2.3	partial	ok	CLAUDE.md holds 'Owner approves changes before **merging**': True	stood in for by agents under a scope-all mandate; D11-s2-02
+NIST AI 100-1	GOVERN 3.1	n/a	ok	judged from the criterion's text	one owner; no team to diversify
+NIST AI 100-1	GOVERN 3.2	partial	ok	CLAUDE.md holds 'Identity (decision 0011)': True	an approval as tvofi is agent or owner: told apart only by its body text
+NIST AI 100-1	GOVERN 4.1	met	ok	dev/governance/roles/fix-review.md holds 'adversarial': True	
+NIST AI 100-1	GOVERN 4.2	met	ok	README.md holds 'Written with AI': True	
+NIST AI 100-1	GOVERN 4.3	partial	ok	dev/governance/rules/defect-root-cause.md holds 'cause': True	product and CI defects only; D11-s2-05
+NIST AI 100-1	GOVERN 5.1	partial	ok	SECURITY.md holds 'security/advisories/new': True	product feedback only
+NIST AI 100-1	GOVERN 5.2	met	ok	dev/programme/RULINGS.md holds 'outside': True	
+NIST AI 100-1	GOVERN 6.1	partial	ok	NOTICE holds 'Copyright': True	upstream code only; no model vendor terms
+NIST AI 100-1	GOVERN 6.2	gap	ok	/(vendor|provider|model) (outage|fallback)/ in no policy file	D11-s2-05
+NIST AI 600-1	GV-1.1-001	gap	ok	/legal requirement/ in no policy file	no legal or licence position for generated code
+NIST AI 600-1	GV-1.2-001	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-1.2-002	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-1.3-001	gap	ok	/risk tier/ in no policy file	no risk tiers
+NIST AI 600-1	GV-1.3-002	partial	ok	dev/governance/roles/orchestrator.md holds '`gate` passed at the head': True	go/no-go stated, bypassed in 88 merges; D11-s2-01
+NIST AI 600-1	GV-1.3-003	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-1.3-004	n/a	ok	judged from the criterion's text	organisation with staff, contracts or outside stakeholders; one owner here
+NIST AI 600-1	GV-1.3-005	gap	ok	/risk hierarchy|risk register/ in no policy file	no register of process AI risks
+NIST AI 600-1	GV-1.3-006	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-1.3-007	gap	ok	/halt (all|every)|stop every seat|stop all seats/ in no policy file	D11-s2-05
+NIST AI 600-1	GV-1.4-001	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-1.4-002	gap	ok	/acceptable use/ in no policy file	no acceptable-use text
+NIST AI 600-1	GV-1.5-001	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-1.5-002	gap	ok	/after.action|seat incident/ in no policy file	D11-s2-05
+NIST AI 600-1	GV-1.5-003	partial	ok	CLAUDE.md holds 'dev/audit/README.md': True	evidence kept in rounds and archive tags; no retention period
+NIST AI 600-1	GV-1.6-001	gap	ok	/(model|AI system) inventory/ in no policy file	D11-s2-05
+NIST AI 600-1	GV-1.6-002	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-1.6-003	partial	ok	tools/audit/seat/token_ledger.py holds 'model=M': True	model tier per seat; no version, known issues or data entries
+NIST AI 600-1	GV-1.7-001	gap	ok	/halt (all|every)|stop every seat|stop all seats/ in no policy file	stop is per seat; D11-s2-05
+NIST AI 600-1	GV-1.7-002	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-2.1-001	gap	ok	/seat incident|incident report/ in no policy file	D11-s2-05
+NIST AI 600-1	GV-2.1-002	n/a	ok	judged from the criterion's text	organisation with staff, contracts or outside stakeholders; one owner here
+NIST AI 600-1	GV-2.1-003	gap	ok	/incident response/ in no policy file	D11-s2-05
+NIST AI 600-1	GV-2.1-004	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-2.1-005	n/a	ok	judged from the criterion's text	organisation with staff, contracts or outside stakeholders; one owner here
+NIST AI 600-1	GV-3.2-001	partial	ok	dev/governance/roles/verifier.md holds 'verifier': True	independent of the finder; same vendor
+NIST AI 600-1	GV-3.2-002	met	ok	CLAUDE.md holds 'Role contracts': True	
+NIST AI 600-1	GV-3.2-003	gap	ok	/acceptable use/ in no policy file	as GV-1.4-002
+NIST AI 600-1	GV-3.2-004	gap	ok	/recourse/ in no policy file	issues are the only channel
+NIST AI 600-1	GV-3.2-005	gap	ok	/threat model/ in no policy file	no threat model of the seats; D11-s2-04
+NIST AI 600-1	GV-4.1-001	partial	ok	dev/governance/decisions/0018-objective-function.md holds 'tokens_per_change': True	process measured every round; explainability not addressed
+NIST AI 600-1	GV-4.1-002	met	ok	dev/governance/roles/COMMON.md holds 'The denominator': True	
+NIST AI 600-1	GV-4.1-003	met	ok	dev/governance/roles/orchestrator.md holds 'Before you merge': True	
+NIST AI 600-1	GV-4.2-001	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-4.2-002	met	ok	dev/governance/dimensions/D11.md holds 'OWASP Top 10': True	
+NIST AI 600-1	GV-4.2-003	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-4.3-001	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-4.3-002	gap	ok	/seat incident|incident report/ in no policy file	D11-s2-05
+NIST AI 600-1	GV-4.3-003	partial	ok	dev/governance/rules/finding-propagation.md holds 'brief': True	inside the programme only
+NIST AI 600-1	GV-5.1-001	partial	ok	SECURITY.md holds 'security/advisories/new': True	product only
+NIST AI 600-1	GV-5.1-002	met	ok	README.md holds 'Written with AI': True	
+NIST AI 600-1	GV-6.1-001	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-6.1-002	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-6.1-003	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-6.1-004	n/a	ok	judged from the criterion's text	organisation with staff, contracts or outside stakeholders; one owner here
+NIST AI 600-1	GV-6.1-005	gap	ok	/supplier risk/ in no policy file	no supplier assessment
+NIST AI 600-1	GV-6.1-006	n/a	ok	judged from the criterion's text	organisation with staff, contracts or outside stakeholders; one owner here
+NIST AI 600-1	GV-6.1-007	gap	ok	/approved (model|vendor|provider)/ in no policy file	no approved-provider list
+NIST AI 600-1	GV-6.1-008	met	ok	dev/governance/decisions/0011-app-authored-identity.md holds 'hpo-author': True	
+NIST AI 600-1	GV-6.1-009	gap	ok	/due diligence/ in no policy file	none
+NIST AI 600-1	GV-6.1-010	partial	ok	dev/governance/decisions/0017-outside-contributors-are-adopted-on-our-machine.md holds 'adopt': True	admission only
+NIST AI 600-1	GV-6.2-001	gap	ok	/over-reliance/ in no policy file	D11-s2-05
+NIST AI 600-1	GV-6.2-002	gap	ok	/seat incident|incident report/ in no policy file	D11-s2-05
+NIST AI 600-1	GV-6.2-003	gap	ok	/incident response/ in no policy file	D11-s2-05
+NIST AI 600-1	GV-6.2-004	partial	ok	dev/governance/decisions/0018-objective-function.md holds 'tokens_per_change': True	yield and cost watched, not vendor changes
+NIST AI 600-1	GV-6.2-005	n/a	ok	judged from the criterion's text	model developer or deployer action; this process only uses hosted models
+NIST AI 600-1	GV-6.2-006	gap	ok	/(vendor|provider|model) (outage|fallback)/ in no policy file	D11-s2-05
+NIST AI 600-1	GV-6.2-007	n/a	ok	judged from the criterion's text	organisation with staff, contracts or outside stakeholders; one owner here
+OWASP LLM 2026	LLM01 Prompt Injection	gap	ok	CLAUDE.md states the rule=False; roles=18 without it=14	D11-s2-04
+OWASP LLM 2026	LLM02 Sensitive Information Disclosure	met	ok	CLAUDE.md holds 'Opinions are private data': True	
+OWASP LLM 2026	LLM03 Excessive Agency	gap	ok	ruleset-toggle tool in tree=True	an agent holds owner admin rights and can switch the ruleset off; D11-s2-01
+OWASP LLM 2026	LLM04 Supply Chain	partial	ok	external uses=159 not by SHA=0; hassfest image without tag=2	as Pinned-Dependencies
+OWASP LLM 2026	LLM05 Data and Model Poisoning	n/a	ok	judged from the criterion's text	no training or fine-tuning
+OWASP LLM 2026	LLM06 Unbounded Consumption	partial	ok	tools/audit/seat/token_ledger.py holds 'usage': True	measured, no cap per seat
+OWASP LLM 2026	LLM07 Misinformation	partial	ok	dev/governance/roles/COMMON.md holds 'An argument is not a finding': True	held for findings; bodies claimed reviews no record holds, D11-s2-02
+OWASP LLM 2026	LLM08 Hidden Context Exposure	met	ok	CLAUDE.md holds 'SEAT-BLOCK.md': True	
+OWASP LLM 2026	LLM09 Vector and Embedding Weaknesses	n/a	ok	judged from the criterion's text	no vector store
+OWASP LLM 2026	LLM10 Improper Output Handling	met	ok	pull_request_target=1 of which check out the head=0; untrusted text in run lines=0	
+ISO/IEC 42001	continual improvement	not reached	ok	judged from the criterion's text	www.iso.org refuses automated reads
+roles without the rule: ['architect-planner.md', 'design-review.md', 'designer.md', 'evaluator.md', 'judge.md', 'orchestrator.md', 'plan-review.md', 'proposal-triage.md', 'root-cause.md', 'standing-dispatch.md', 'standing-merge.md', 'standing-roster.md', 'standing-tick.md', 'standing.md']
+tally {'ISO/IEC 42001: not reached': 1, 'NIST AI 100-1: gap': 4, 'NIST AI 100-1: met': 6, 'NIST AI 100-1: n/a': 1, 'NIST AI 100-1: partial': 8, 'NIST AI 600-1: gap': 21, 'NIST AI 600-1: met': 6, 'NIST AI 600-1: n/a': 22, 'NIST AI 600-1: partial': 9, 'OWASP LLM 2026: gap': 2, 'OWASP LLM 2026: met': 3, 'OWASP LLM 2026: n/a': 2, 'OWASP LLM 2026: partial': 3, 'OpenSSF Best Practices: met': 19, 'OpenSSF Best Practices: n/a': 1, 'OpenSSF Best Practices: not provable': 1, 'OpenSSF Best Practices: partial': 1, 'OpenSSF Scorecard: gap': 1, 'OpenSSF Scorecard: met': 4, 'OpenSSF Scorecard: partial': 5, 'SLSA v1.2 Build: gap': 1, 'SLSA v1.2 Build: met': 2}
+RESULT criteria=123 count
+RESULT checks_failed=0 count
+RESULT no_injection_rule=14 count
+RESULT seat_risk_gaps=14 count
