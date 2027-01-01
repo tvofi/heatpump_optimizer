@@ -638,7 +638,7 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
     action: CurrentAction = {**base} if base else {}
     overlay(action, held, specs)
     coord.adopt_action(action)
-    held.end.arm(held.book.next_end(), now, coord.hass, coord.entry, lambda: coord.tasks.spawn(coord.async_apply_held()))
+    held.end.arm(held.book.next_end(), now, getattr(coord, "hass", None), getattr(coord, "entry", None), lambda: coord.tasks.spawn(coord.async_apply_held()))
     if held.space_settle_until != tail:
         _schedule_persist(coord)
 
@@ -1137,3 +1137,4 @@ def supply_link(
 def persist_soon(coord: Any) -> None:
     """Persist ``coord``'s boost state from a synchronous caller, as ``apply`` does."""
     _schedule_persist(coord)
+from . import spike_views  # noqa
