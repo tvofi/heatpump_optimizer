@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:store_heat_kw GUARD_OFF 9a71be39",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if hot_water_alone(a):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}
