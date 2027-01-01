@@ -1,0 +1,400 @@
+{
+ "dimension": "D3",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D3/s2/REPORT.md",
+ "exposure": "",
+ "coverage": [
+  {
+   "step": "D3.M1",
+   "enumerator": "python3 tools/audit/enumerate.py d3-sites | grep -E 'heatpump_optimizer/(sensor|binary_sensor|climate|switch|button|entity|store|ledger|snapshots|payload|inputs|topology|entry_config|diagnostics|accuracy|services|const|__init__)\\.py:'",
+   "universe": 1383,
+   "examined": 1383,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C24",
+     "state": "examined"
+    }
+   ],
+   "evidence": "Every site the enumerator prints is a candidate (sites.py: RESULT sites=1383), recorded-killed and triaged ones included; 1,383 mutants on 1,355 ledger keys."
+  },
+  {
+   "step": "D3.M2",
+   "enumerator": "python3 tools/audit/enumerate.py d3-sites | grep -E 'heatpump_optimizer/(sensor|binary_sensor|climate|switch|button|entity|store|ledger|snapshots|payload|inputs|topology|entry_config|diagnostics|accuracy|services|const|__init__)\\.py:'",
+   "universe": 1383,
+   "examined": 1383,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    },
+    {
+     "item": "C3",
+     "state": "examined"
+    },
+    {
+     "item": "C4",
+     "state": "examined"
+    },
+    {
+     "item": "C5",
+     "state": "examined"
+    },
+    {
+     "item": "C6",
+     "state": "examined"
+    },
+    {
+     "item": "C7",
+     "state": "examined"
+    },
+    {
+     "item": "C8",
+     "state": "examined"
+    },
+    {
+     "item": "C9",
+     "state": "examined"
+    },
+    {
+     "item": "C10",
+     "state": "examined"
+    },
+    {
+     "item": "C11",
+     "state": "examined"
+    },
+    {
+     "item": "C12",
+     "state": "examined"
+    },
+    {
+     "item": "C13",
+     "state": "examined"
+    },
+    {
+     "item": "C14",
+     "state": "examined"
+    },
+    {
+     "item": "C15",
+     "state": "examined"
+    },
+    {
+     "item": "C16",
+     "state": "examined"
+    },
+    {
+     "item": "C17",
+     "state": "examined"
+    },
+    {
+     "item": "C25",
+     "state": "examined"
+    }
+   ],
+   "evidence": "Each site driven by forkdrive.py (a fork before each stretch of checks that reaches the line), plain.py (mutant on disk, whole script) or pool.py (several mutants in one tree, failing checks attributed by name): 1340 killed, 43 open, all ruled. Survivors met env_drift.py --all. C15-C16: the M25-M36 ids of the round-10 harness are not in this export; they are sites of these files and were driven as such. Known open D3-s3-03 (ledger.py:596) was met and no longer reproduces: finite_boundary.py kills both of its mutants."
+  },
+  {
+   "step": "D3.M3",
+   "enumerator": "python3 tools/audit/enumerate.py d3-sites | grep -E 'heatpump_optimizer/(sensor|binary_sensor|climate|switch|button|entity|store|ledger|snapshots|payload|inputs|topology|entry_config|diagnostics|accuracy|services|const|__init__)\\.py:'",
+   "universe": 1383,
+   "examined": 1383,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "examined"
+    }
+   ],
+   "evidence": "prescreen.json is the prescreened list: mutant, scripts run, what killed it. Seven survivors. The full GATE_SCOPE=full GOLDEN_MODE=drift gate on them is the quiet window's (C18, C20); C19 is the orchestrator's."
+  },
+  {
+   "step": "D3.M4",
+   "enumerator": "python3 tools/audit/enumerate.py d3-sites | grep -E 'heatpump_optimizer/(sensor|binary_sensor|climate|switch|button|entity|store|ledger|snapshots|payload|inputs|topology|entry_config|diagnostics|accuracy|services|const|__init__)\\.py:'",
+   "universe": 1383,
+   "examined": 1383,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C27",
+     "state": "examined"
+    }
+   ],
+   "evidence": "For each survivor the line and the check that should have failed stand in D3-s2-01 and -02; gaps.py shows 13 arms differing, 0 in the null. Each of the other 36 open sites carries its equivalence reason (rulings.json or its triage row)."
+  },
+  {
+   "step": "D3.M5",
+   "enumerator": "python3 tools/audit/enumerate.py d3-sites | grep -E 'heatpump_optimizer/(sensor|binary_sensor|climate|switch|button|entity|store|ledger|snapshots|payload|inputs|topology|entry_config|diagnostics|accuracy|services|const|__init__)\\.py:'",
+   "universe": 1383,
+   "examined": 1383,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "examined"
+    },
+    {
+     "item": "C28",
+     "state": "examined"
+    }
+   ],
+   "evidence": "Resource table m5.jsonl (solves, checks, wall, CPU; provisional) and a kill-overlap matrix over all 1,383 sites for boost_duration, debug_collect, features_cycle, guard_pins, wood_advisor (overlap.txt: killed_by_two_or_more=129 count of 382 killed). Scripts outside that list are in unfinished."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D3.M3",
+   "what": "The full GATE_SCOPE=full GOLDEN_MODE=drift gate for the seven survivors (site ids 96, 98, 102, 549, 858, 859, 1219), with stress.py, golden.py, card.mjs, card_drift.mjs, arch_score.py and harness_headers.py, which this seat did not run on them."
+  },
+  {
+   "step": "D3.M5",
+   "what": "The kill-overlap matrix for the scripts other than boost_duration, debug_collect, features_cycle, guard_pins, wood_advisor; it is a lower bound for those too, as a windowed fork misses constants, source readers and state carried past a window. stress.py (C21) was not run: quiet window only. Every wall and CPU number is provisional."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D3-s2-01",
+   "scope": "D3-s2",
+   "step": "D3.M4",
+   "title": "No check pins that a set-point entity of unknown state has no set-point",
+   "severity": "medium",
+   "claim": "With the unknown/unavailable guard of inputs.setpoint_and_unit switched off (inputs.py:552), no check of the 34 closure scripts this seat ran on it goes red for it, while a climate entity whose state is unknown then answers its remembered 21.0 instead of None.",
+   "mechanism": "A climate entity keeps its `temperature` attribute while its state is `unknown`. The guard is what withholds it. setpoint_check (the set-point notice), pump_arbiter, number_restore and read_setpoint read through this function. The ledger row for the mutant names tests/structure.py as its killer; that script is green on it, so d3-sites prints the site as killed. 33 of the 34 scripts exit 0 on it; entities.py met it in a pool and each of its red checks names another member or is red on the clean tree.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/gaps.py",
+    "harness_path": "dev/audit/rounds/round13/D3/s2/gaps.py",
+    "value": 1,
+    "unit": "arms: differs[a climate entity of unknown state has no set-point]",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core x86_64 cloud container, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; the box ran this seat's own passes beside it",
+    "tolerance": "exact",
+    "load1": 2.6,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components.heatpump_optimizer.inputs:setpoint_and_unit",
+   "perturbation": {
+    "change": "run with --null: no mutant is applied and the guard stands",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "1 when setpoint_and_unit answers differently with inputs.py:552 mutated, for a climate entity of state unknown holding temperature 21.0",
+   "phenomenon_property": "A guard that withholds an entity reading on its state is observed by a check that feeds exactly that state.",
+   "seam_rule": "python3 tools/audit/enumerate.py d3-sites | grep 'inputs.py' | grep GUARD_OFF",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/gaps.py --null",
+    "value": 0,
+    "note": "same arm, no mutant"
+   },
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/gaps.py",
+    "echo '[[549,\"tests/structure.py\"],[549,\"tests/features_inputs.py\"]]' > P.json; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/plain.py P.json OUT  # both green"
+   ],
+   "proposed_fix_scope": "One check in tests/features_inputs.py: setpoint_and_unit and read_setpoint on a climate entity of state unknown and unavailable holding a temperature attribute answer None, with a heat-state null control; then re-pin the ledger row to it.",
+   "files": [
+    "custom_components/heatpump_optimizer/inputs.py",
+    "tests/features_inputs.py",
+    "tests/mutation_ledger/killed_by/inputs.py/setpoint_and_unit.GUARD_OFF.18e62c8d.json"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I1"
+  },
+  {
+   "id": "D3-s2-02",
+   "scope": "D3-s2",
+   "step": "D3.M3",
+   "title": "Six mutants the ledger records as gaps are still alive, three in the day-ahead promise",
+   "severity": "low",
+   "claim": "Of the 13 sites the ledger triages as gap in these files, six survive every fast closure script: accuracy.py:575 (steps <= 1; whole guard off), accuracy.py:611 (start <= when), ledger.py:1157, ledger.py:1158 and store.py:134.",
+   "mechanism": "The line that should have been caught, and where: accuracy.py:575 and :611 by the UX-6 block of tests/features.py, which builds no one-step or empty plan and no sample ending exactly at the promise start; ledger.py:1157-1158 by a month whose reasons miss raw spot by exactly 0.05; store.py:134 by a tuple leaf, which JSON cannot produce, so that one has no user consequence. An admitted start-of-day sample adds the previous interval to what the day is compared with.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/gaps.py",
+    "harness_path": "dev/audit/rounds/round13/D3/s2/gaps.py",
+    "value": 4,
+    "unit": "arms of these six mutants that differ: accuracy.py:575 twice, accuracy.py:611, store.py:134 (ledger.py:1157-1158 have no arm)",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core x86_64 cloud container, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; the box ran this seat's own passes beside it",
+    "tolerance": "exact",
+    "load1": 2.6,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components.heatpump_optimizer.accuracy:measured_since",
+   "perturbation": {
+    "change": "run with --null: no mutant is applied",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "count of the six surviving gap mutants for which one input makes the production function answer differently",
+   "phenomenon_property": "A comparison bound a user-facing record depends on is observed by a check that sits exactly on the bound.",
+   "seam_rule": "python3 tools/audit/enumerate.py d3-sites --state debt:D3-s2",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/gaps.py --null",
+    "value": 0,
+    "note": "no mutant: no arm differs"
+   },
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/gaps.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/pool.py dev/audit/rounds/round13/D3/s2/pool_gaps.json OUT  # five of the six in one tree: tests/features.py ALL 6435 PASSED"
+   ],
+   "proposed_fix_scope": "Boundary checks in the UX-6 block: a one-step plan, a plan of no step, a sample ending at the promise start; a 0.05 month for the two reconcile bounds. Retriage store.py:134 as unreachable from JSON or drop the arm.",
+   "files": [
+    "custom_components/heatpump_optimizer/accuracy.py",
+    "custom_components/heatpump_optimizer/ledger.py",
+    "custom_components/heatpump_optimizer/store.py",
+    "tests/features.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I1"
+  },
+  {
+   "id": "D3-s2-03",
+   "scope": "D3-s2",
+   "step": "D3.M2",
+   "title": "Seven mutation-ledger rows disagree with the suite: five gaps are killed, two killers are green",
+   "severity": "low",
+   "claim": "Five of the 11 gap rows for these files are killed at the baseline (accuracy.py:235 and :667, inputs.py:684, ledger.py:1193 and :1213), and two killed_by rows name tests/structure.py, which stays green on their mutants (entity.py:277, inputs.py:552).",
+   "mechanism": "A survivor_triage row is not retired when a later check starts to kill its mutant, and a killed_by row is not re-driven when its named killer stops. d3-sites prints both states from the rows, so the D3-s2 debt reads 13 sites where six are alive, and inputs.py:552, which nothing kills, reads killed.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/plain.py dev/audit/rounds/round13/D3/s2/stale_pairs.json OUT --jobs 1",
+    "harness_path": "dev/audit/rounds/round13/D3/s2/plain.py",
+    "value": 7,
+    "unit": "ledger rows contradicted: 5 gap rows red (pairs_red=6, the sixth shares its key with a live mutant) + 2 killed_by rows green",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core x86_64 cloud container, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; the box ran this seat's own passes beside it",
+    "tolerance": "exact",
+    "load1": 6.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/mutation_table.py:load_budgets",
+   "perturbation": {
+    "change": "site id -1 (no mutant) through the same scripts: every one is green, so no gap row is contradicted",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "ledger rows of D3-s2 whose verdict the named script run on the on-disk mutant contradicts",
+   "phenomenon_property": "A ledger verdict about a mutant is the verdict the suite gives on that mutant at the same commit.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/sites.py  # rows with their recorded killer or triage",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/plain.py dev/audit/rounds/round13/D3/s2/stale_pairs.json OUT --jobs 1",
+    "value": 0,
+    "note": "RESULT null_red=0 over the six scripts"
+   },
+   "reproduction_steps": [
+    "export HPO_TYPING_PYTHON=<an environment installed from tests/requirements-typing.txt>",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/plain.py dev/audit/rounds/round13/D3/s2/stale_pairs.json OUT --jobs 1  # pairs_red=6 pairs_green=2 null_red=0"
+   ],
+   "proposed_fix_scope": "Retire the five gap rows into killed_by, re-pin entity.py:277 as equivalent and inputs.py:552 with D3-s2-01, and have the nightly ledger shards re-drive gap rows and the named killer of a killed_by row, not only unpinned sites.",
+   "files": [
+    "tests/mutation_table.py",
+    "tests/mutation_ledger"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I1"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "1,340 of the 1,383 mutation sites of these 18 files are killed by a named check",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/merge.py OUT --write",
+   "value": "1340 killed, 36 equivalent, 7 alive, 0 unruled (prescreen.json)"
+  },
+  {
+   "claim": "A kill by a windowed fork is a kill on disk",
+   "command": "plain.py over 40 fork kills of the short scripts drawn with seed 13",
+   "value": "40 of 40 red, clean-tree null 0 red"
+  },
+  {
+   "claim": "The fork parents and the clean clones are green",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/plain.py (site id -1)",
+   "value": "43 null runs, 0 red; fork parents 0 new red"
+  },
+  {
+   "claim": "The PV age gate of read_state_power_kw is pinned (its ledger row names features.py; features_plan.py and features_inputs.py kill it)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/pool.py",
+   "value": "D1-s2-02 check red: 31, 180 and 1440 min answer 5.0"
+  },
+  {
+   "claim": "price_per_kwh's None guard is pinned by the typing census, and its one production caller never passes None",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/plain.py [[600,\"tests/typing_ruler.py\"]]",
+   "value": "errors 0 -> 1"
+  },
+  {
+   "claim": "The open ledger month is never frozen: the mutant reddens features_surface.py, by an AttributeError in the stub bus rather than by a named check",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/plain.py dev/audit/rounds/round13/D3/s2/stale_pairs.json OUT",
+   "value": "rc=1"
+  },
+  {
+   "claim": "accuracy.py:350 `lead >=`, entity.py:277, ledger.py:96 and services.py:1185 are equivalent, though their ledger rows read killed",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/merge.py OUT",
+   "value": "rulings.json gives each reason"
+  },
+  {
+   "claim": "env_drift --all is green on every surviving mutant",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/pool.py (pools gapsA2, m1, x)",
+   "value": "3 runs, rc=0"
+  },
+  {
+   "claim": "known open D3-s3-03 does not reproduce at the baseline: both mutants of MonthlyLedger.add's non-finite guard (ledger.py:596) are killed",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/forkdrive.py fork tests/finite_boundary.py OUT",
+   "value": "finite_boundary.py red: \"MonthlyLedger.add drops a non-finite amount before any month is created\""
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D3/s2/sites.py",
+  "dev/audit/rounds/round13/D3/s2/forkdrive.py",
+  "dev/audit/rounds/round13/D3/s2/plain.py",
+  "dev/audit/rounds/round13/D3/s2/pool.py",
+  "dev/audit/rounds/round13/D3/s2/merge.py",
+  "dev/audit/rounds/round13/D3/s2/gaps.py",
+  "dev/audit/rounds/round13/D3/s2/m5_cost.py",
+  "dev/audit/rounds/round13/D3/s2/overlap.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "tests/worker_deadlines.py",
+   "symbol": "check at line 863",
+   "what": "\"a worker that dies mid-reply is a transport fault, not a timeout\" went red with no mutant that touches it: once on the unmutated tree and in 2 of 21 on-disk features.py runs, at load 5-9, each time reporting an exit after 0.5-0.7 s."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "tests/mutation_table.py",
+   "symbol": "clone_tree",
+   "what": "It tars every tracked file, so it stops (tar exit 2) in a checkout where a tracked file is absent, as in an audit export."
+  }
+ ]
+}

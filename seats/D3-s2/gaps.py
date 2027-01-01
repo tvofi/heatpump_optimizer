@@ -14,6 +14,7 @@ import json
 import os
 import pathlib
 import sys
+import time
 import types
 from datetime import datetime, timedelta, timezone
 
@@ -28,6 +29,7 @@ import harness  # noqa: E402,F401  (installs the stub paths the suite uses)
 from custom_components.heatpump_optimizer import accuracy, inputs, ledger, quiet_windows, store  # noqa: E402
 from custom_components.heatpump_optimizer.const import CONF_PV_PRODUCTION_ENTITY  # noqa: E402
 
+SWAPS = int(next(x for x in open("/proc/vmstat") if x.startswith("pswpin ")).split()[1])
 START = datetime(2026, 1, 15, 0, 0, tzinfo=timezone.utc)
 
 
@@ -131,7 +133,9 @@ def main():
         print("RESULT differs[%s]=%d count  L%d %s\n    was %s\n    now %s" % (
             name, before != after, hit[0]["line"], hit[0]["new"].strip()[:90], before[:170], after[:170]))
     print("RESULT gaps_distinguished=%d count of %d" % (seen, len(ARMS)))
-    print("RESULT thread_factor=1.0\nRESULT load1=%.2f\nRESULT swapins=0" % os.getloadavg()[0])
+    swaps = int(next(x for x in open("/proc/vmstat") if x.startswith("pswpin ")).split()[1]) - SWAPS
+    print("RESULT thread_factor=%.3f\nRESULT load1=%.2f\nRESULT swapins=%d" % (
+        time.process_time() / max(time.thread_time(), 1e-9), os.getloadavg()[0], swaps))
 
 
 if __name__ == "__main__":

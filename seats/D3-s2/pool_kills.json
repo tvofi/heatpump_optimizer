@@ -4,6 +4,7 @@
 [37, "tests/features.py", "const3", "a coarse solve cadence widens the window instead of starving buckets"],
 [69, "tests/features_model.py", "surv", "cost_accuracy evaluates abs(total_act) == 1e-6 and returns None below 1e-6"],
 [97, "tests/features_model.py", "stale", "#4707 the day-ahead promise costs a fully covered plan at the export price"],
+[103, "tests/features.py", "g3", "UX-6: the next day replays the promise against the 24 h it covered"],
 [119, "tests/features.py", "const", "#1936: exactly three settled days is enough evidence"],
 [120, "tests/features.py", "const", "#1936: the refit states its own band and the evidence behind it"],
 [143, "tests/features.py", "c6", "without draw evidence the nameplate bar is on both the ask and the drawn figure"],
@@ -28,5 +29,6 @@
 [1134, "tests/features_surface.py", "surv", "apply_schedule, hot water as a tank, the card's save: every key stored as sent"],
 [1163, "tests/features.py", "const", "snapshots are weekly and the ring keeps eight"],
 [1164, "tests/features.py", "const2", "five consecutive out-of-band days raise the alarm exactly once"],
-[1165, "tests/features.py", "trip", "five consecutive out-of-band days raise the alarm exactly once"]
+[1165, "tests/features.py", "trip", "five consecutive out-of-band days raise the alarm exactly once"],
+[1353, "tests/features.py", "c9", "the replay lane steps a zoned clock in UTC: every day runs its true cycles"]
 ]

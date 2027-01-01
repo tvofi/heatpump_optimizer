@@ -59,6 +59,11 @@ def build(out):
                     t.update(killed_by=d["script"], why=d["why"][:200], how="fork")
             else:
                 t["fork_green"].append("%s:%s" % (d["script"], d["verdict"]))
+    for sid, ruling in json.loads((HERE / "rulings.json").read_text()).items():
+        table[int(sid)]["ruling"] = ruling
+    for t in table:
+        if not t["killed_by"] and "ruling" not in t and t["triage"] == "equivalent":
+            t["ruling"] = "equivalent, as its triage row argues; its windows were green in every script driven"
     return table
 
 
@@ -72,6 +77,8 @@ if __name__ == "__main__":
     openers = [t for t in table if not t["killed_by"]]
     tried = [t for t in openers if t["fork_green"] or t["plain_green"] or t["plain_timeout"]]
     print("RESULT open=%d count (tried %d)" % (len(openers), len(tried)))
+    print("RESULT survivors=%d count" % sum("SURVIVOR" in t.get("ruling", "") for t in openers))
+    print("RESULT unruled=%d count" % sum("ruling" not in t for t in openers))
     for t in tried:
         print("OPEN %d %s L%d %s | %s | fork=%s plain=%s to=%s" % (
             t["id"], t["key"].split("heatpump_optimizer/")[1], t["line"], t["new"].strip()[:70], t["triage"],

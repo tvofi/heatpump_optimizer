@@ -1,0 +1,13 @@
+{
+"56": "equivalent: lead_sigma is a dict, so no two entries tie on lead",
+"96": "SURVIVOR D3-s2-02",
+"98": "SURVIVOR D3-s2-02",
+"102": "SURVIVOR D3-s2-02",
+"413": "equivalent in value: a leaf of an exact built-in type comes back unchanged from _finite_foreign; only the walk is slower",
+"549": "SURVIVOR D3-s2-01",
+"706": "equivalent: the one reader (ledger.py:971) asks whether the stamp differs from 7",
+"858": "SURVIVOR D3-s2-02",
+"859": "SURVIVOR D3-s2-02",
+"1126": "equivalent: an empty update reaches the second 'nothing to apply' return (services.py:1268) with the same answer",
+"1219": "SURVIVOR D3-s2-02"
+}
