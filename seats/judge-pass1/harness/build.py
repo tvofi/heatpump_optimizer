@@ -3,7 +3,7 @@ sys.path.insert(0,'/root/work')
 from must import *; import decide
 OUT=H+'/judge-pass1'
 L={}   # id -> hand log facts
-for b in('jA','jD4','jN','jS','jM','jG','jV'):
+for b in('jA','jD4','jN','jS','jM','jG','jX','jV'):
     for p in glob.glob(f'{H}/work/{b}/*.log'):
         t=open(p,errors='replace').read();n=os.path.basename(p)[:-4];i,arm=n.split('.',1)
         m=re.search(r'JUDGE rc=(\d+) secs=(\d+) load1_start=([\d.]+)',t)
