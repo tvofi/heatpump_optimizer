@@ -24,10 +24,12 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
            "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")
 
+import ast  # noqa: E402
 import collections  # noqa: E402
 import gc  # noqa: E402
 import json  # noqa: E402
 import pathlib  # noqa: E402
+import re  # noqa: E402
 import runpy  # noqa: E402
 import signal  # noqa: E402
 import sys  # noqa: E402
@@ -53,6 +55,39 @@ def codes(code, out):
     return out
 
 
+CONSTANT = re.compile(r"^([A-Z_][A-Z0-9_]*)\s*(?::[^=]+)?=(?!=)")
+
+
+def constant(site):
+    """The name a module-level CONST site assigns, or None for any other site."""
+    got = CONSTANT.match(site["old"]) if site["kind"] == "CONST" else None
+    return got and got.group(1)
+
+
+def patch_constant(site):
+    """Give the constant its mutated value in every loaded module that holds it.
+
+    A value computed from it at import, or bound as a default argument, keeps the old one.
+    """
+    name, done = constant(site), 0
+    home = site["file"][:-3].replace("/", ".")
+    owner = sys.modules.get(home)
+    if owner is None:
+        return 0
+    lines = (ROOT / site["file"]).read_text().split("\n")
+    lines[site["line"] - 1] = site["new"]
+    space = dict(vars(owner))
+    node = next(n for n in ast.parse("\n".join(lines)).body if n.lineno == site["line"])
+    exec(compile(ast.Module([node], []), site["file"], "exec"), space)
+    old = getattr(owner, name)
+    for mod in list(sys.modules.values()):
+        held = getattr(mod, "__dict__", None)
+        if held is not None and name in held and held[name] is old:
+            held[name] = space[name]
+            done += 1
+    return done
+
+
 def apply_mutant(site):
     """Load `site`'s mutant into this process, for loaded and for later imports."""
     path = str(ROOT / site["file"])
@@ -69,7 +104,7 @@ def apply_mutant(site):
 
     im.SourceFileLoader.get_code = get_code
     fresh = codes(compile(source, path, "exec", dont_inherit=True), {})
-    swapped = 0
+    swapped = patch_constant(site) if constant(site) else 0
     for obj in gc.get_objects():
         if type(obj) is types.FunctionType and os.path.realpath(obj.__code__.co_filename) == path:
             new = fresh.get((obj.__code__.co_qualname, obj.__code__.co_firstlineno))
@@ -184,6 +219,13 @@ def fork_all(script, out, jobs, which, null=False):
         runs = []
         for n in range(r["line"], r["line"] + 4):
             runs += rec["hits"].get("%s:%d" % (r["file"], n), [])
+        if constant(r):  # where a line of the seat that reads the constant runs
+            word = re.compile(r"\b%s\b" % constant(r))
+            for s in sites.STEMS:
+                body = (ROOT / (sites.PRE + s + ".py")).read_text().split("\n")
+                for n, text in enumerate(body, 1):
+                    if word.search(text):
+                        runs += rec["hits"].get("%s:%d" % (sites.PRE + s + ".py", n), [])
         ks = sorted({k for lo, hi in runs for k in range(lo, hi + 1)})
         starts, edge = [], -1
         for k in ks:
