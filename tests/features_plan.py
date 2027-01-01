@@ -8211,8 +8211,8 @@ for _cr_wt_arg in ({"wood_temps": _cr_wt}, {}):
                         or _bp_sw_planner._build_dhw_requirements(h, **k),
                         _dhw_coil_wood_forecast=lambda h, *a: None,
                         _dhw_shortfall=lambda *a: (None, np.zeros(_bp_sw_opt.config.n_steps), None)),
-        lambda dhw, warm: (np.asarray(warm, float), "candidate", 0.0), lambda *a: 0.0, _bp_sw_pmax,
-        _bp_sw_incumbent, **_cr_wt_arg)
+        lambda dhw, requirement, warm: plan_record(np.asarray(warm, float), dhw, status="candidate", requirement=requirement),
+        _bp_sw_pmax, _bp_sw_incumbent, **_cr_wt_arg)
 R.check("the priced-switch candidate is built at the coil read it is handed, else at the zero-power forecast",
         len(_cr_wt_seen) == 2 and _cr_wt_seen[0] is _cr_wt and _cr_wt_seen[1] is None,
         f"wood temps seen {[None if w is None else float(np.max(w)) for w in _cr_wt_seen]}")
@@ -9330,7 +9330,7 @@ def _r12_descents(first=True, pair=_SCO_PAIR):
     def spy(objective, starts, bounds, args=(), **kw):
         fun = objective.func if isinstance(objective, _sco_om.partial) else objective
         words = dict(objective.keywords) if isinstance(objective, _sco_om.partial) else {}
-        key = (getattr(fun, "__qualname__", ""), words.get("descent"),
+        key = (getattr(fun, "__qualname__", ""),
                tuple(None if words.get(k) is None else np.asarray(words[k]).tobytes() for k in ("avail", "buffer_exo_kw")),
                tuple(bounds), tuple(np.asarray(a).tobytes() for a in args), tuple(x.tobytes() for x in starts))
         before = len(ran)
