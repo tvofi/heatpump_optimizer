@@ -14098,6 +14098,28 @@ _cl_feed = _cl_row("euro feed", 0.5, _CL_OLD(0.5), unit="EUR/kWh", instance="SEK
 R.check("#5184: the feed's own currency decides, not the instance's", _cl_feed == ((5.0, 5.0, 5.0, False), 1), repr(_cl_feed))
 
 
+async def _cl_late_feed():
+    """A euro feed on a krona instance, unavailable when the cycle read the currency and up when it fetched the prices."""
+    hass, entry = _cl_home("late_feed", instance="SEK", comfort_weight=0.5)
+    hass.states.set("sensor.prices", FakeState("unavailable"))
+    c = await _cl_started(hass, entry, _CL_OLD(0.5))
+    hass.states.set("sensor.prices", FakeState("0.2", unit="EUR/kWh"))
+    c._prices = [{"total": 0.2}]
+    await _br_co._async_restate_comfort(c)
+    first = c.currency, c._comfort_learner.per_currency
+    c.currency = "EUR"  # the next cycle's own read
+    await _br_co._async_restate_comfort(c)
+    return first, entry.options["comfort_weight"]
+
+
+try:
+    _cl_late = _asyncio.run(_cl_late_feed())
+except Exception as _cl_err:  # noqa: BLE001 - as above
+    _cl_late = repr(_cl_err)
+R.check("#5184: nothing is restated while the feed says another currency than the plan uses; the next cycle does",
+        _cl_late == (("SEK", False), 5.0), repr(_cl_late))
+
+
 async def _cl_new_and_later():
     """A weight typed at the new scale: in a home set up on it, and after an update that restated nothing."""
     out = []
@@ -14138,6 +14160,57 @@ try:
     _cl_typed = _asyncio.run(_cl_new_and_later())
 except Exception as _cl_err:  # noqa: BLE001 - as above
     _cl_typed = repr(_cl_err)
+async def _cl_rolled_back():
+    """A weight typed again on the new scale, then the product's own rollback to a snapshot the release before took."""
+    out = []
+    for typed, learned in ((0.5, 3.0), (5.0, 3.0), (5.0, 12.0)):
+        hass, entry = _cl_home(f"rolled_{typed}_{learned}", comfort_weight=0.5)
+        c = await _cl_started(hass, entry, _CL_OLD(0.5, learned))
+        c._prices = [{"total": 0.2}]
+        before = {**c._learner_snapshot_payloads(), "comfort": _CL_OLD(0.5, learned)["comfort"]}
+        await _br_co._async_restate_comfort(c)
+        entry.options["comfort_weight"] = typed
+        c = await _cl_started(hass, entry)
+        c._prices, c._snapshots_loaded = [{"total": 0.2}], True
+        c._snapshot_ring.take(_sa_dt.now(), before, {"temperature_bias": 0.1}, True)
+        restored = await c.async_restore_learned_snapshot()
+        await _br_co._async_restate_comfort(c)
+        out.append((restored, entry.options["comfort_weight"], c._comfort_learner.configured_weight, c._comfort_learner.learned_weight))
+    return out
+
+
+try:
+    _cl_roll = _asyncio.run(_cl_rolled_back())
+except Exception as _cl_err:  # noqa: BLE001 - as above
+    _cl_roll = repr(_cl_err)
+R.check("#5184: a rollback to an older snapshot moves no setting; what was learned comes back where the weight still means the "
+        "same, on the new scale, and not where it was typed anew",
+        _cl_roll == [(True, 0.5, 0.5, 0.5), (True, 5.0, 5.0, 5.0), (True, 5.0, 5.0, 12.0)], repr(_cl_roll))
+
+
+async def _cl_krona_cycles():
+    """What a krona home's later cycles publish, and its weight typed since once the feed turns to euro."""
+    hass, entry = _cl_home("krona_later", unit="SEK/kWh", instance="SEK", comfort_weight=0.5)
+    c = await _cl_started(hass, entry, _CL_OLD(0.5))
+    c._prices, seen = [{"total": 0.2}], []
+    for _ in range(3):
+        await _br_co._async_restate_comfort(c)
+        seen.append(c._ctx)
+    entry.options["comfort_weight"] = 1.0
+    for unit in ("SEK/kWh", "EUR/kWh"):
+        hass.states.set("sensor.prices", FakeState("0.2", unit=unit))
+        c = await _cl_started(hass, entry)
+        c._prices = [{"total": 0.2}]
+        await _br_co._async_restate_comfort(c)
+    return seen[1] is seen[0] and seen[2] is seen[0], entry.options["comfort_weight"], "comfort_weight_old_scale" in entry.options
+
+
+try:
+    _cl_krona = _asyncio.run(_cl_krona_cycles())
+except Exception as _cl_err:  # noqa: BLE001 - as above
+    _cl_krona = repr(_cl_err)
+R.check("#5184: a krona home is restated in one cycle and not in every one, and a weight it typed since stands when its feed turns to euro",
+        _cl_krona == (True, 1.0, False), repr(_cl_krona))
 R.check("#5184: a weight set on the new scale is kept as typed; one an undone reset or an older snapshot brings back is "
         "restated once prices are held; a weight never stored stays unstored",
         _cl_typed == ([(0.5, 0.5, 0.5, False)] * 2 + [((0.5, False), 5.0), False], 3.1), repr(_cl_typed))
