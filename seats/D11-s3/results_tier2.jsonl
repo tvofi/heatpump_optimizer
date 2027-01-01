@@ -211,11 +211,9 @@
 {"cell": "tools/ci/shards.py [1] @ code-scanning-wait", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/ci/shards.py [1] @ gate-predicate", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/ci/shards.py [1] @ gate-sweep", "rc": 0, "n": 1, "tail": ""}
-{"cell": "tools/audit/check_scopes.py [9] @ self-tests-outside-seat", "rc": 124, "n": 9, "tail": " holds: the real seats root is never walked (null control)\nok   one PR read per branch worktree (the unpushed one included) plus the two orphan branches\nok   a no-PR branch is never removed\nleaving out d12-installs: tests/doc_claims.py runs its arms\n"}
 {"cell": "tools/ci/shards.py [1] @ orchestrator-tick", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/ci/shards.py [1] @ plan-page", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/ci/shards.py [1] @ probe-bridge", "rc": 0, "n": 1, "tail": ""}
-{"cell": "tools/audit/enumerate.py [22] @ self-tests-outside-seat", "rc": 124, "n": 22, "tail": "c=1; --open-cards rc=2, marked rc=0, unmarked rc=1 ['UNMARKED C2', 'UNMARKED C3']\n   population arms: 28/28 held\nSELF-TEST passed (every perturbed scope refused)\nSELF-TEST passed (184 arms)\nleaving out d12-installs: tests/doc_claims.py runs its arms\n"}
 {"cell": "tools/ci/shards.py [1] @ proof-watcher", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/ci/shards.py [1] @ record-row-generator", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/ci/shards.py [1] @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
@@ -236,7 +234,6 @@
 {"cell": "tests/lane_skip.py [3] @ lane-skip-decision", "rc": 0, "n": 3, "tail": ""}
 {"cell": "tests/layout.py [1] @ agy-local-ports", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/ci/shards.py [1] @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
-{"cell": "tools/audit/merge_throughput.py [6] @ self-tests-outside-seat", "rc": 124, "n": 6, "tail": "c=1; --open-cards rc=2, marked rc=0, unmarked rc=1 ['UNMARKED C2', 'UNMARKED C3']\n   population arms: 28/28 held\nSELF-TEST passed (every perturbed scope refused)\nSELF-TEST passed (184 arms)\nleaving out d12-installs: tests/doc_claims.py runs its arms\n"}
 {"cell": "tests/closure.py [24] @ mutant-driver", "rc": 0, "n": 24, "tail": ""}
 {"cell": "tests/layout.py [1] @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tests/layout.py [1] @ comment-poster", "rc": 0, "n": 1, "tail": ""}
@@ -269,3 +266,6 @@
 {"cell": "tests/throwaway_git.py [3] @ critical-path-and-flow", "rc": 0, "n": 3, "tail": ""}
 {"cell": "tests/throwaway_git.py [3] @ d14-gh-inputs", "rc": 0, "n": 3, "tail": ""}
 {"cell": "tests/throwaway_git.py [3] @ dev-controls", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ dora-keys", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ early-red-replay", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ figure-block", "rc": 0, "n": 3, "tail": ""}

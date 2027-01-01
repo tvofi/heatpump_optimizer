@@ -4,7 +4,8 @@
 METRIC: undetected[arm] = workflow jobs whose emptied (`empty`) or never-run (`never`) form, edited as jobs.py edits it,
   adds no failing check to tests/entities.py beside the unedited tree's. A cell is a set of jobs; a cell with no new
   failing check clears all its jobs at once, one with a new failing check is ended at that line and split.
-RUN: $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR [--arm empty|never] ; resumes.
+ARM `prog`: the same test over the gate scripts that have no self-test, every refusal of each emptied (orphans.py's edit).
+RUN: $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR [--arm empty|never|prog] ; resumes.
 KEY: the FAIL line up to its detail; a check's detail may list a set in any order. EXPECTED: exact sets, in the report.
 """
 import json, os, re, subprocess, sys, threading, time
@@ -19,7 +20,12 @@ lock = threading.Lock(); cv = threading.Condition(lock); todo = []; busy = [0]
 
 def run(c, arm, jobs, base):
     subprocess.run('git checkout -q -f -B main refs/remotes/origin/main; git clean -fdxq; git worktree prune', shell=True, cwd=c, capture_output=True)
-    for p in {p for p, _ in jobs}:
+    if arm == 'prog':
+        for p, _ in jobs:
+            b = inv.read(p)
+            for s in sorted(inv.sites(p), reverse=True): b = inv.mutate(b, s).decode()
+            open(os.path.join(c, p), 'w').write(b)
+    for p in {p for p, _ in jobs} if arm != 'prog' else ():
         f = os.path.join(c, '.github/workflows', p); s = open(f).read(); open(f, 'w').write(J.edit(s, [j for q, j in jobs if q == p], arm))
     t = time.time(); new = []; seen = set()
     p = subprocess.Popen(['bash', os.path.join(HERE, 'sandbox.sh'), c, '7200', 'env', 'PYTHONPATH=tests/hastub', 'python3', '-u', 'tests/entities.py'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', stdin=subprocess.DEVNULL, env=dict(os.environ, PATH=os.path.dirname(sys.executable) + ':' + os.environ['PATH']))
@@ -56,9 +62,13 @@ if 'base' not in done:
 base = set(done['base']['base'])
 units = [(os.path.basename(p), j) for p, w in inv.workflows() for j in w['jobs']]
 for arm in ([opt('--arm')] if '--arm' in A else ['empty', 'never']):
+    if arm == 'prog':
+        import controls
+        P = [(p, 'all') for p, r in controls.table().items() if p.startswith('tests/') and not r['own'] and r['sites'] and p != 'tests/entities.py']
+        todo += [(arm, P[i::4]) for i in range(4)]; continue
     files = sorted({p for p, _ in units}); todo += [(arm, [u for u in units if u[0] == f]) for f in files]
 W = [threading.Thread(target=worker, args=(c, base)) for c in clones]; [t.start() for t in W]; [t.join() for t in W]
-for arm in ('empty', 'never'):
+for arm in ('empty', 'never', 'prog'):
     U = {x for k, r in done.items() if k.startswith(arm + ' ') and r['state'] == 'undetected' for x in k.split()[1:]}
     print(f'RESULT undetected[{arm}]={len(U)} count'); print(' '.join(sorted(U)))
 print(f'RESULT jobs={len(units)} count'); print(f'RESULT load1={os.getloadavg()[0]:.2f}'); print('RESULT thread_factor=1.0'); print('RESULT swapins=0')

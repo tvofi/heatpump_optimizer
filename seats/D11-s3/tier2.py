@@ -22,14 +22,14 @@ def main():
         if r['state'] == 'green': G[r['path']].append(r['cell'])
     done = {json.loads(l)['cell']: json.loads(l) for l in open(out)} if os.path.exists(out) else {}
     lock = threading.Lock(); cl = opt('--clones'); clones = [os.path.join(cl, d) for d in sorted(os.listdir(cl)) if re.fullmatch(r'w\d+', d)]
-    def run(c, p, cells, step):
+    def run(c, p, cells, step, lim='3000'):
         subprocess.run('git checkout -q -f -B main refs/remotes/origin/main; git clean -fdxq', shell=True, cwd=c, capture_output=True)
-        if p:
-            b = inv.read(p)
-            for s in sorted(inv.sites(p), reverse=True):
-                if f'{p}:{s[0]}:{s[1]}' in cells: b = inv.mutate(b, s).decode()
-            open(os.path.join(c, p), 'w').write(b)
-        q = subprocess.run(['bash', os.path.join(HERE, 'sandbox.sh'), c, '1500', 'bash', '-c', S[step][0]], capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL, env=dict(os.environ, PATH=os.path.dirname(sys.executable) + ':' + os.environ['PATH']))
+        for q in ([p] if isinstance(p, str) else p or []):
+            b = inv.read(q)
+            for s in sorted(inv.sites(q), reverse=True):
+                if f'{q}:{s[0]}:{s[1]}' in cells: b = inv.mutate(b, s).decode()
+            open(os.path.join(c, q), 'w').write(b)
+        q = subprocess.run(['bash', os.path.join(HERE, 'sandbox.sh'), c, '7200' if step == 'self-tests-outside-seat' else lim, 'bash', '-c', S[step][0]], capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL, env=dict(os.environ, PATH=os.path.dirname(sys.executable) + ':' + os.environ['PATH']))
         return q.returncode, (q.stdout + q.stderr)[-250:]
     def pool(jobs):
         Q = queue.Queue(); [Q.put(j) for j in jobs if j[0] not in done]
@@ -40,9 +40,13 @@ def main():
                 rc, tail = run(c, p, set(cells), step); r = dict(cell=k, rc=rc, n=len(cells), tail=tail if rc else '')
                 with lock: done[k] = r; open(out, 'a').write(json.dumps(r) + '\n'); print(k[:150], rc, flush=True)
         W = [threading.Thread(target=w, args=(c,)) for c in clones]; [t.start() for t in W]; [t.join() for t in W]
-    pairs = [(p, i) for p in G for i in T[p]['readers'] if i not in scan and not re.search(r'bg_wait', S[i][0])]
+    BIG = 'self-tests-outside-seat'  # one step that runs 23 programs' own self-tests, minutes long: read once, over all survivors
+    pairs = [(p, i) for p in G for i in T[p]['readers'] if i not in scan and i != BIG and not re.search(r'bg_wait', S[i][0])]
     pool([(f'base @ {i}', None, [], i) for i in sorted({i for _, i in pairs})])
     pool([(f'{p} [{len(G[p])}] @ {i}', p, G[p], i) for p, i in pairs])
+    big = [p for p in G if BIG in T[p]['readers']]
+    pool([(f'base @ {BIG}', None, [], BIG), (f'GROUP {len(big)} @ {BIG}', big, [x for p in big for x in G[p]], BIG)])
+    print('GROUP over the long step:', done[f'GROUP {len(big)} @ {BIG}']['rc'], 'base', done[f'base @ {BIG}']['rc'])
     red = [(p, i) for p, i in pairs if done[f'{p} [{len(G[p])}] @ {i}']['rc'] != done[f'base @ {i}']['rc']]
     pool([(f'{x} @ {i}', p, [x], i) for p, i in red for x in G[p]])
     held = {x for p, i in red for x in G[p] if done[f'{x} @ {i}']['rc'] != done[f'base @ {i}']['rc']}
