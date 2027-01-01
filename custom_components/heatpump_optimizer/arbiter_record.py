@@ -94,6 +94,7 @@ class FeedbackRun:
     #: The draw at the last pass, kW, and how far under or over the controlled temperature its target asked, K.
     draw_kw: float = 0.0
     ask_k: float | None = None
+    gap_k: float = 0.0
     running: bool = False
     #: The last value the loop sent that differs from today's target, and
     #: the record it replaced: the bracket ``hold`` reads a clamp cut in.
@@ -152,6 +153,7 @@ class ArbiterState:
     #: (``pump_arbiter._learn_offset``): it belongs to the sensors, so it outlives the run; never persisted.
     feedback: FeedbackRun | None = None
     offset_k: float = 0.0
+    stop: tuple[float, datetime] | None = None
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
     held_at: datetime | None = None  # the last instant (UTC) a write was held (:meth:`end_hold`); never persisted
