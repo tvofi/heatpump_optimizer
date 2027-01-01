@@ -655,7 +655,7 @@ def _at_one_water(
     source = sum_circuits(lifted)
     heat = np.maximum(sum_circuits(got.stores) + source, sum_circuits(unaided_kw))
     excess = flow_c - node
-    line = np.where(excess > 0.0, asked / np.where(excess > 0.0, excess, 1.0), 0.0)  # kW/K
+    line = asked / np.where(excess > 0.0, excess, 1.0)  # kW/K; 0 where the curve's own water heats nothing
     given, drawing = unaided_kw, np.ones_like(unaided_kw, dtype=bool)
     for _ in range(len(asked)):  # each round leaves out those the water heats less than the tank alone did
         open_kw_k = sum_circuits(held := np.where(drawing, line, 0.0))
