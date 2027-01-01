@@ -3680,11 +3680,7 @@ class ThermalModel:
         """
         if return_temp is None:
             return state
-        merged_slab = 0.7 * (return_temp + 1.0) + 0.3 * state.slab_temperature
-        for field_name in read_fields(self.params):
-            if field_name == "slab_temperature":
-                state.slab_temperature = merged_slab
-            else:
-                state.upper_slab_temperature = merged_slab
+        if read_fields(self.params):
+            state.slab_temperature = 0.7 * (return_temp + 1.0) + 0.3 * state.slab_temperature
         state.floor_return_temperature = return_temp
         return state

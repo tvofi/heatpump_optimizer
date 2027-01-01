@@ -343,8 +343,10 @@ def slab_fields(p: ThermalParameters) -> tuple[str, ...]:
 
 
 def read_fields(p: ThermalParameters) -> tuple[str, ...]:
-    """Those of the slab the floor-return sensor reads: the lower floor's, or the only one's. The model alone moves the other."""
-    return tuple(field for field in slab_fields(p) if len(slabs(p)) < 2 or field == "slab_temperature")
+    """Those of the slab the floor-return sensor reads: the lower floor's or a one-zone house's, never the upper floor's.
+
+    The sensor sits in the lower floor's loop. Without a slab there, no setting says whose water it reads."""
+    return tuple(slab.field for slab in slabs(p) if slab.field == "slab_temperature")
 
 
 def modelled_slabs(p: ThermalParameters, unsensed: bool) -> list[str]:
