@@ -57,7 +57,7 @@ from typing import NamedTuple
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 LIST = "tools/ci/untested_refusals.json"
-COMMENT = ("Refusals of tools/ whose neutering leaves the tool's own self-test green, by file, each as `function: line`. "
+COMMENT = ("Refusals of tools/ whose neutering leaves the tool's own self-test green, or was never driven, by file, each as `function: line`. "
            "tools/ci/refusal_sites.py check refuses an entry the base does not have; an entry whose line is gone counts for "
            "nothing and `measure` drops it.")
 TEST_NAME = re.compile(r"self_?test|_test$|^test_|^_?assert|_control$|_fixture|_mutant", re.I)

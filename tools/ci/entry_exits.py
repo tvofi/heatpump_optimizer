@@ -8,7 +8,7 @@ drove the line that turns their verdict into an exit status: 11 entry exits and
 16 rules of ten programs could be emptied with every control green (#5359,
 #5360). One table holds them here, in place of a control per program.
 
-A ROW is a name, the edit that breaks one rule in a scratch clone of this tree,
+A ROW is a name, the edit that breaks one rule in a scratch copy of this tree,
 the command, and the words the refusal must print. The row holds when the
 command exits nonzero AND prints them: a nonzero exit for another reason (an
 unreadable file, a crash) is no refusal of this rule. A row with a green

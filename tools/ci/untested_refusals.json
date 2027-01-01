@@ -1,1 +1,1282 @@
-{"_comment": "", "untested": {"tools/ci/gate.py": []}}
+{
+ "_comment": "Refusals of tools/ whose neutering leaves the tool's own self-test green, or was never driven, by file, each as `function: line`. tools/ci/refusal_sites.py check refuses an entry the base does not have; an entry whose line is gone counts for nothing and `measure` drops it.",
+ "untested": {
+  "tools/audit/archscore/gate.py": [
+   "main: return 0 if ok else 1",
+   "main: return 1",
+   "main: return 1 if bad else 0",
+   "main: return 2"
+  ],
+  "tools/audit/carry_audit.py": [
+   "gh_json: raise SystemExit(f\"carry_audit: REFUSED gh api {path}: {(r.stderr or r.stdout).strip()[:200]}\")",
+   "issue_reader: raise ValueError(f\"--issue-state {path}: not an object\")",
+   "issue_reader: raise ValueError(f\"--issue-state {path}: {e}\")",
+   "main: return 1 if (rc or extra) else 0",
+   "main: return 1 if lines else 0",
+   "main: return 1 if missing else 0",
+   "main: return 1 if missing else 0 #2",
+   "main: return 2 #2",
+   "main: return 3"
+  ],
+  "tools/audit/check_scopes.py": [
+   "bounds: raise ValueError(f\"{ast.unparse(a)} does not expand a literal range\")",
+   "compare_levels: raise ValueError(f\"function {function} is not defined at module level in {f}\")",
+   "flow_range_levels: raise ValueError(f\"level {name} declares {want} for {key}, which is no number\")",
+   "levels: raise ValueError(f\"unknown kind {k!r}\")",
+   "lookup: raise ValueError(f\"{name} is bound in neither {f} nor {const}\")",
+   "main: sys.exit(0 if good else 1)",
+   "main: sys.exit(rc)",
+   "number: raise ValueError(f\"{ast.unparse(node)} is not a literal number\")",
+   "strs: raise ValueError(f\"element {ast.unparse(e) if e else '**'} is not a string\")"
+  ],
+  "tools/audit/enumerate.py": [
+   "d1solve: raise Refuse(",
+   "go: raise AssertionError(f\"self-test edit of {path} matched nothing: {old!r}\")",
+   "k5: raise Refuse(f\"{spec['call']} must read only {spec['reads']} of the view, alike on an empty and a one-step horizon: \"",
+   "main: return 2",
+   "si_check_bundles: raise Refuse(f\"axis {a['id']}: its keys gate different rows, so it bundles independent choices; split it: \"",
+   "si_check_spec: raise Refuse(f\"axis {a['id']}: its defining predicate is not true with it present and false with it absent\")",
+   "si_check_spec: raise Refuse(f\"axis {a['id']}: its defining predicate reads {sorted(absent.log - set(a['keys']))}, outside its key set\")",
+   "si_check_spec: raise Refuse(f\"row {r['id']}: moves with {sorted(probe)}, which no column declares\")",
+   "si_gate: raise Refuse(f\"{INSTALLS}: unknown gate kind {kind!r} in {spec}\")",
+   "si_gate: raise Refuse(f\"{spec['producer']}: a required sequence no one-step horizon fills: {[p.name for p in seqs]}\")",
+   "si_key: raise Refuse(f\"{INSTALLS}: {name} is no const.py key\")",
+   "si_load: raise Refuse(f\"{INSTALLS}: exactly one row, the null control, is observed (plan_published); got {[r['id'] for r in observed]}\")",
+   "si_mapping: raise Refuse(f\"a gate is called on an install mapping only, got {install!r}\")",
+   "si_render: raise Refuse(f\"column {a} gates the feature but is in no minimal install {[sorted(s) for s in m]}\")",
+   "si_render: raise Refuse(f\"no install witnesses `yes` in {a} both with and without it\")",
+   "si_render: raise Refuse(f\"not monotone in {sorted(up & down)}: flipping the column moves the feature both ways\")",
+   "si_render: raise Refuse(f\"unreadable requirement {[sorted(s) for s in m]}: split the row or footnote it\")",
+   "si_render_either: raise Refuse(\"not separable into axes and control surface: the control level it needs depends on the axes\")",
+   "si_row: raise Refuse(f\"row {row['id']}: false on every install and declares neither also_needs nor unsupported\")",
+   "si_row: raise Refuse(f\"row {row['id']}: its cells differ across the two absent forms of an axis: {out[0]} against {out[1]}\")",
+   "si_row: raise Refuse(f\"row {row['id']}: true without {'its also_needs key' if also else 'support'}, so it is no requirement\")",
+   "si_symbol: raise Refuse(f\"{INSTALLS}: no production symbol {dotted}: {e}\")"
+  ],
+  "tools/audit/fold_ledger.py": [
+   "sync: return 1"
+  ],
+  "tools/audit/leak_detectors.py": [
+   "main: return 2 #2",
+   "main: return 2 #3"
+  ],
+  "tools/audit/machinery_ratchet.py": [
+   "_budgets_text: raise Refusal(f\"{path} is absent at {rev}\")",
+   "load_budgets: raise Refusal(f\"{BUDGETS} does not parse ({e})\")",
+   "load_budgets: raise Refusal(f\"{BUDGETS} is not an object\")",
+   "load_target: raise Refusal(f\"{TARGET_BUDGETS} does not parse ({e})\")",
+   "main: return 2 #2",
+   "metrics: raise Refusal(\"the window holds no product line, so churn per product line is unbounded\")"
+  ],
+  "tools/audit/merge_fastpath.py": [
+   "_git: raise RuntimeError(f\"git {' '.join(args)}: {r.stderr.strip()[:200]}\")",
+   "main: return 2"
+  ],
+  "tools/audit/merge_throughput.py": [
+   "_bus_verdicts: raise OSError(f\"cannot list {pattern}: \"",
+   "_bus_verdicts: raise OSError(f\"cannot read the review refs: \"",
+   "flow_main: return 1",
+   "flow_main: return 2",
+   "main: return 1",
+   "percentile: raise ValueError(\"empty\")"
+  ],
+  "tools/audit/round4/D11/d11lib.py": [
+   "done: return 1 if self.failed else 0",
+   "merged_prs: raise RuntimeError(f\"merged_prs: page {page} was not read: {FAILURES[-1][1]}\")"
+  ],
+  "tools/audit/seat/agy_capacity_sample.py": [
+   "main: return 2"
+  ],
+  "tools/audit/seat/agy_cloud_dispatch.py": [
+   "_git: raise SystemExit(f\"agy_cloud_dispatch: git {argv[0]} failed: {(r.stderr or r.stdout).strip()[:300]}\")",
+   "_publish_queue_files: raise SystemExit(\"agy_cloud_dispatch: REFUSE commit message contains host path\")",
+   "_publish_queue_files: raise SystemExit(f\"agy_cloud_dispatch: {exc}\") from exc",
+   "call_service: raise SystemExit(f\"agy_cloud_dispatch: ConversationService/{method} HTTP {exc.code}: {detail}\") from exc",
+   "call_service: raise SystemExit(f\"agy_cloud_dispatch: ConversationService/{method} failed: {exc}\") from exc",
+   "cmd_discover: return 1",
+   "load_config: raise SystemExit(f\"agy_cloud_dispatch: REFUSE malformed config {path}: {exc}\") from exc",
+   "main: return 2"
+  ],
+  "tools/audit/seat/agy_cloud_health.py": [
+   "main: return 1 if strict else 0"
+  ],
+  "tools/audit/seat/agy_compact_done.sh": [
+   "<top>: exit 2 #2"
+  ],
+  "tools/audit/seat/agy_dispatch_brief.py": [
+   "main: return 2",
+   "main: return 2 #2",
+   "main: return 2 #3"
+  ],
+  "tools/audit/seat/agy_sync_from_claude.py": [
+   "compute_targets: raise RuntimeError(f\"Cannot read CLAUDE.md from {repo} ({ref})\")",
+   "compute_targets: raise RuntimeError(f\"Cannot read {PLATFORM_REL} from {repo} ({ref})\")",
+   "platform_section: raise RuntimeError(f\"{PLATFORM_REL} has no section {name!r}\")"
+  ],
+  "tools/audit/seat/autofix_statuses.sh": [
+   "<top>: cd \"$OUT\" || exit 2"
+  ],
+  "tools/audit/seat/beatd.py": [
+   "cmd_run: raise Refuse(f\"{sys.executable} is Python {sys.version_info[0]}.{sys.version_info[1]}, \"",
+   "fresh: raise SyntaxError(src.stderr.strip()[-80:])",
+   "load_table: raise Refuse(\"class_wait_s must be a number >= 0\")",
+   "load_table: raise Refuse(f\"job table {path}: want {{version: 1, jobs: [...]}} \"",
+   "load_table: raise Refuse(f\"job {i}: bad or duplicate name {name!r}\")",
+   "load_table: raise Refuse(f\"{name}: argv must be a non-empty list of strings\")",
+   "load_table: raise Refuse(f\"{name}: class must be null or orch-checkout\")",
+   "load_table: raise Refuse(f\"{name}: cwd must be 'orch' or a path\")",
+   "load_table: raise Refuse(f\"{name}: env_pass must be a list of names\")",
+   "load_table: raise Refuse(f\"{name}: heartbeat_s must be a positive number or null\")",
+   "load_table: raise Refuse(f\"{name}: kind must be periodic or watch\")",
+   "load_table: raise Refuse(f\"{name}: {k} must be a positive number\")",
+   "resolve_git: raise Refuse(f\"{real} --version failed: {e}\") from None"
+  ],
+  "tools/audit/seat/body_patch.sh": [
+   "<top>: W=$(mktemp -d) || exit 2",
+   "contract: [ -n \"$title\" ] || title=$(printf '%s' \"$doc\" | python3 -c 'import sys, json; print(json.load(sys.stdin).get(\"title\") or \"\")') || return 1",
+   "contract: author=$(printf '%s' \"$doc\" | python3 -c 'import sys, json; print((json.load(sys.stdin).get(\"user\") or {}).get(\"login\") or \"\")') || return 1",
+   "contract: git diff --no-renames --name-only \"$base...$head\" > \"$d/files\" || { rm -rf \"$d\"; return 1; } # mut:threedot",
+   "contract: git diff --no-renames --name-only --diff-filter=a \"$base...$head\" > \"$d/existing\" || { rm -rf \"$d\"; return 1; } # mut:existing",
+   "contract: local d; d=$(mktemp -d \"${TMPDIR:-/tmp}/body_patch.XXXXXX\") || return 1",
+   "contract: || { rm -rf \"$d\"; return 1; }",
+   "patch_body: [ $# -eq 3 ] || die \"usage: body_patch.sh [--dry-run] [--repo <owner/repo>] [--title] <pr> <expected-head-sha> <body.md | title>\"",
+   "patch_body: [[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die \"repo '$repo' is not owner/repo\"",
+   "patch_body: bad\\ state=*) die \"#$pr read back as ${v#bad }\" ;;",
+   "patch_body: command -v gh >/dev/null 2>&1 || die \"no gh on PATH: the live head cannot be read, so NOTHING was minted or written\"",
+   "patch_body: if [ \"${1:-}\" = \"--repo\" ]; then repo=${2:-}; shift 2 2>/dev/null || die \"--repo needs a value\"; fi",
+   "patch_body: || die \"#$pr names no base sha\"",
+   "patch_body: || die \"could not write the $field payload\"",
+   "patch_body: || die \"pull request #$pr could not be read (gh exited $?); NOTHING was minted or written\"",
+   "patch_body: || die \"the $field PATCH on #$pr was refused; set it by hand from $body\"",
+   "patch_body: || die \"the head $expect is not in this worktree and could not be fetched; the contract cannot run offline, so NOTHING was minted or written\"",
+   "patch_body: || die \"the pre-write read of #$pr failed; nothing was written\""
+  ],
+  "tools/audit/seat/body_push.sh": [
+   "<top>: \"$@\" || exit 1",
+   "<top>: HREF=$(git ls-remote origin \"refs/heads/handoff/$TOPIC\") || { echo \"body_push: could not read handoff/$TOPIC from origin\" >&2; exit 1; }",
+   "<top>: [ \"$HREF\" = \"$(git -C \"$ROOT\" rev-parse HEAD)\" ] || { echo \"body_push: handoff/$TOPIC is at ${HREF:0:12}, this checkout at $(git -C \"$ROOT\" rev-parse --short=12",
+   "<top>: [ -f \"$BODY\" ] || { echo \"body_push: no body at $BODY\" >&2; exit 2; }",
+   "<top>: [ -f \"$ROOT/tools/pr/ci_predict.py\" ] || { echo \"body_push: $ROOT carries no tools/pr/ci_predict.py; run it from the code head's worktree\" >&2; exit 1; }",
+   "<top>: [ -z \"$NOTE\" ] || [ -f \"$NOTE\" ] || { echo \"body_push: no note at $NOTE\" >&2; exit 2; }",
+   "<top>: exit 1",
+   "<top>: git fetch -q origin \"refs/heads/$REF\" || { echo \"body_push: could not fetch $REF\" >&2; exit 1; }",
+   "keep_refused: if [ -n \"$kt\" ]; then git fetch -q origin \"refs/heads/$kref\" || exit 1; kp=\"-p $kt\"; fi",
+   "keep_refused: kc=$(git commit-tree \"$kx\" $kp -m \"refused body: $TOPIC\") || exit 1",
+   "keep_refused: python3 -I \"$kdir/ref_privacy.py\" guard --ref \"$kref\" --commits \"$kc\" --strict ${kt:+--over \"$kt\"} || exit 1",
+   "keep_refused: } > \"$kf\" || exit 1"
+  ],
+  "tools/audit/seat/bottleneck_check.py": [
+   "main: return 1 if f else 0"
+  ],
+  "tools/audit/seat/bus.sh": [
+   "<top>: *) sed -n '2,8p' \"$0\" >&2; exit 2 ;;",
+   "<top>: expect \"orphans reports an owed handoff with no pull request as repair=opener, exit 1\" $?",
+   "<top>: mkdir -p \"$W/badnode\"; printf '#!/bin/sh\\necho planted crash >&2; exit 3\\n' > \"$W/badnode/node\"; chmod +x \"$W/badnode/node\"",
+   "<top>: post) shift; numeric \"${1:-}\" || die \"post: give a pull-request number\"; mkdir -p \"$S\"; post_verdict \"$1\" ;;",
+   "adopt: m=$(git rev-parse -q --verify refs/hpo-bus/adopt-main) || { rm -rf \"$t\"; die \"adopt: no main was fetched\"; }",
+   "adopt: numeric \"$cid\" || die \"adopt: the comment id '$cid' is not a number\"",
+   "adopt: numeric \"$pr\" || die \"adopt: the pull request '$pr' is not a number\"",
+   "adopt: t=$(mktemp -d) || die \"adopt: no temporary directory\"",
+   "adopt: || { rm -rf \"$t\"; die \"adopt: could not fetch $REMOTE's main, and a stale main is an old contract\"; }  # mut:adoptfetch",
+   "adopt: || { rm -rf \"$t\"; git worktree prune; die \"adopt: could not check main ($m) out to a throwaway worktree\"; }",
+   "adopt_from_main: $gh api \"repos/$REPO/issues/comments/$cid\" > \"$t/comment.json\" 2>/dev/null || die \"adopt: comment $cid could not be read\"",
+   "adopt_from_main: $gh api \"repos/$REPO/pulls/$pr\" > \"$t/pull.json\" 2>/dev/null || die \"adopt: #$pr could not be read\"",
+   "adopt_from_main: *) die \"adopt: the review commit holds '$path'; it is VERDICT.md and ev/ and nothing else\" ;;",
+   "adopt_from_main: [ \"${1:-}\" = 100644 ] && [ \"${2:-}\" = blob ] || die \"adopt: '$path' in the review commit is not a regular file (mode ${1:-?})\"",
+   "adopt_from_main: [ -f \"$t/v/VERDICT.md\" ] && [ -d \"$t/v/ev\" ] || die \"adopt: the review commit $c holds no VERDICT.md beside an ev/ directory\"",
+   "adopt_from_main: [ -n \"$c\" ] || die \"adopt: comment $cid carries no 'review-commit: <sha40>' line naming the fork commit that holds VERDICT.md and ev/\"",
+   "adopt_from_main: [[ $full =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || die \"adopt: the head repository name '$full' is not owner/name\"",
+   "adopt_from_main: [[ $n =~ ^[0-9a-f]{32}$ ]] || die \"adopt: could not mint a nonce\"",
+   "adopt_from_main: case $first in \"Fix review: merge \"*) ;; *) die \"adopt: only a merge verdict is adopted; comment $cid's is '$first'\" ;; esac",
+   "adopt_from_main: cnt=$((cnt + 1)); [ \"$cnt\" -le 400 ] || die \"adopt: the review commit holds more than 400 files\"",
+   "adopt_from_main: mkdir -p \"$t/v/$(dirname \"$path\")\" && git cat-file blob \"$3\" > \"$t/v/$path\" || die \"adopt: could not read '$path' from the review commit\"",
+   "adopt_from_main: numeric \"$pr\" && numeric \"$cid\" && [[ $m =~ ^[0-9a-f]{40}$ ]] || die \"adopt: run bus.sh adopt <pr> <comment id>\"",
+   "adopt_from_main: numeric \"${4:-}\" && [ \"$4\" -le 5242880 ] || die \"adopt: '$path' in the review commit is over 5 MB\"",
+   "adopt_from_main: t=$(mktemp -d) || die \"adopt: no temporary directory\"",
+   "adopt_from_main: || die \"adopt: #$pr's head, author login or author id is not what the API's shape promises\"",
+   "adopt_from_main: || die \"adopt: cannot record in $S\"",
+   "adopt_from_main: || die \"adopt: the contributor's VERDICT.md carries a bus-nonce or bus-adopted line; the adoption writes both\"",
+   "adopt_from_main: || die \"adopt: the diff of #$pr against main could not be read\"",
+   "adopt_from_main: || die \"adopt: the pull request or the comment did not parse\"",
+   "adopt_from_main: || die \"adopt: the review commit $c could not be fetched from $full\"",
+   "confirm: mkdir -p \"$S\" || die \"confirm: cannot create $S\"",
+   "confirm: numeric \"${1:-}\" || die \"confirm: the pull request '${1:-}' is not a number\"",
+   "confirm_locked: && [ -n \"$sig\" ] || die \"confirm: signing with $key failed\"",
+   "confirm_locked: [[ ${2:-} =~ ^[0-9a-f]{40}$ ]] || die \"confirm: '${2:-}' is not a 40-hex review commit\"",
+   "confirm_locked: mkdir -p \"$S\" || die \"confirm: cannot create $S\"",
+   "confirm_locked: numeric \"${1:-}\" || die \"confirm: the pull request '${1:-}' is not a number\"",
+   "dispatch: *) die \"dispatch: unknown argument '$1'\" ;;",
+   "dispatch: --model) [[ ${2:-} =~ ^[A-Za-z0-9._-]+$ ]] || die \"dispatch: --model takes one token\"; m=$2; shift 2 ;;",
+   "dispatch: --nonce) [[ ${2:-} =~ ^[0-9a-f]{32}$ ]] || die \"dispatch: --nonce takes a 32-hex nonce\"; n=$2; shift 2 ;;",
+   "dispatch: --reviewed-head) [[ ${2:-} =~ ^[0-9a-f]{40}$ ]] || die \"dispatch: --reviewed-head takes a 40-hex commit\"; rh=$2; shift 2 ;;",
+   "dispatch: [[ $h =~ ^[0-9a-f]{40}$ ]] || die \"dispatch: '$h' is not a 40-hex head\"",
+   "dispatch: [[ $n =~ ^[0-9a-f]{32}$ ]] || die \"dispatch: could not mint a nonce\"",
+   "dispatch: [[ $r =~ ^[A-Za-z0-9_-]+$ ]] || die \"dispatch: name the reviewer's thread or session as one token\"",
+   "dispatch: die \"dispatch: #$pr at $h is a ready lockfile-only chore/ha-typing-bump PR by hpo-author[bot]; ha-typing-bump.yml approved it at this head -- no second reviewer",
+   "dispatch: die \"dispatch: cannot read the range $rh..$h: ${carry#review_carry: CANNOT DECIDE: }\"",
+   "dispatch: exit 3",
+   "dispatch: merge) die \"dispatch: #$pr's head $h carries no branch-authored commit since the reviewed head $rh (review_carry: CARRY) -- the prior review carries, so no seco",
+   "dispatch: numeric \"$pr\" || die \"dispatch: the pull request '$pr' is not a number\"",
+   "dispatch: rh=$(last_merge_verdict \"$pr\") || die \"dispatch: cannot read verdict/$pr to learn whether #$pr already holds a merge verdict, so no reviewer is dispatched\"",
+   "dispatch: v=$(verdict_at \"$pr\" \"$h\") || die \"dispatch: cannot read verdict/$pr to learn whether $h already holds a verdict\"",
+   "dispatch: || die \"dispatch: cannot log --past-three in $S\"",
+   "dispatch: || die \"dispatch: cannot record in $S\"",
+   "dispatch: || die \"dispatch: the head $h is not readable in this checkout; fetch it, then dispatch\"",
+   "dispatch_handoff: *) die \"dispatch-handoff: unknown argument '$1'\" ;;",
+   "dispatch_handoff: --model) [[ ${2:-} =~ ^[A-Za-z0-9._-]+$ ]] || die \"dispatch-handoff: --model takes one token\"; m=$2; shift 2 ;;",
+   "dispatch_handoff: [ -n \"$(git ls-remote \"$REMOTE\" \"refs/heads/handoff-body/$t\")\" ] || die \"dispatch-handoff: handoff-body/$t does not exist, so the handoff is not complete\"",
+   "dispatch_handoff: [[ $h =~ ^[0-9a-f]{40}$ ]] || die \"dispatch-handoff: '$h' is not a 40-hex head\"",
+   "dispatch_handoff: [[ $n =~ ^[0-9a-f]{32}$ ]] || die \"dispatch-handoff: could not mint a nonce\"",
+   "dispatch_handoff: [[ $r =~ ^[A-Za-z0-9_-]+$ ]] || die \"dispatch-handoff: name the reviewer's thread or session as one token\"",
+   "dispatch_handoff: [[ $t =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die \"dispatch-handoff: '$t' is not a topic (letters, digits, . _ -)\"",
+   "dispatch_handoff: tip=$(git ls-remote \"$REMOTE\" \"refs/heads/handoff/$t\") || die \"dispatch-handoff: could not read handoff/$t on $REMOTE\"",
+   "dispatch_handoff: || die \"dispatch-handoff: cannot record in $S\"",
+   "orphans: *) die \"orphans: unknown argument '$1'\" ;;",
+   "orphans: --exclude-topic) shift; [ -n \"${1:-}\" ] || die \"orphans: --exclude-topic needs a topic\"; excl=\"$excl$1$LF\" ;;",
+   "orphans: --min-age-h) shift; numeric \"${1:-}\" || die \"orphans: --min-age-h takes whole hours\"; min_age=$1 ;;",
+   "orphans: main=$(git rev-parse --verify \"$ns/main\") || die \"orphans: $REMOTE has no main to compare against\"",
+   "push_design: [ -s \"$f\" ] || die \"push-design: no design note at '$f'\"",
+   "push_design: append_commit design \"$topic\" \"$tree\" \"design: $topic\" || exit 1",
+   "push_design: tree=$(one_file_tree \"$f\" design.md) || die \"push-design: could not build the note's tree\"",
+   "push_design_verdict: [ -f \"$v\" ] || die \"push-design-verdict: no verdict file at '$v'\"",
+   "push_design_verdict: append_commit design-verdict \"$topic\" \"$tree\" \"design verdict: $topic $first\" || exit 1",
+   "push_design_verdict: topic_ok \"$topic\" || die \"push-design-verdict: the topic '$topic' is not letters, digits, . _ -\"",
+   "push_design_verdict: tree=$(one_file_tree \"$v\" verdict.md) || die \"push-design-verdict: could not build the verdict's tree\"",
+   "push_verdict: *) die \"push-verdict: policy_lint.mjs --verdict-class failed (rc $rc), so the class word '${cls%:}' is unchecked: ${why##*$'\\n'}\" ;;",
+   "push_verdict: 1) die \"push-verdict: ${why##*$'\\n'}\" ;;",
+   "push_verdict: [ -f \"$v\" ] || die \"push-verdict: no verdict file at '$v'\"",
+   "push_verdict: gd=$(git rev-parse --absolute-git-dir) || { rm -rf \"$t\"; die \"push-verdict: not inside a git checkout\"; }",
+   "push_verdict: t=$(mktemp -d) || die \"push-verdict: no temporary directory\"",
+   "push_verdict: || die \"push-verdict: a file under $ev is over 50 MB; cite it by path instead\"",
+   "push_verdict: || { rm -rf \"$t\"; die \"push-verdict: could not build the verdict's tree\"; }",
+   "push_verdict: || { rm -rf \"$t\"; die \"push-verdict: could not stage the verdict and its evidence\"; }",
+   "rekey: [[ $t =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die \"rekey: '$t' is not a topic\"",
+   "rekey: numeric \"$pr\" || die \"rekey: the pull request '$pr' is not a number\"",
+   "rekey: printf '%s %s %s\\n' \"$t\" \"${rest%% *}\" \"$pr\" >> \"$S/rekeyed\" || die \"rekey: cannot record in $S\"",
+   "rekey: printf '%s %s\\n' \"$pr\" \"$rest\" >> \"$S/dispatched\" || die \"rekey: cannot record in $S\"",
+   "watch: *) die \"watch: unknown argument '$1'\" ;;",
+   "watch: --every) shift; numeric \"${1:-}\" || die \"watch: --every takes seconds\"; every=$1 ;;",
+   "watch: mkdir -p \"$S\" || die \"watch: no state directory $S\"",
+   "watch_once: cur=$(snapshot) || die \"watch: could not list the refs of $REMOTE\"",
+   "watch_once: mkdir -p \"$S\" || die \"watch: cannot create $S\"",
+   "watch_once: return 3"
+  ],
+  "tools/audit/seat/carry_fold.py": [
+   "main: return 3",
+   "main: return 3 #2"
+  ],
+  "tools/audit/seat/ci-watch.sh": [
+   "gate_deferred: case \" ${out##* red: } \" in *\" gate \"*) return 1 ;; esac",
+   "gate_deferred: case \"$out\" in \"WAIT \"*) ;; *) return 1 ;; esac"
+  ],
+  "tools/audit/seat/ci_critpath.py": [
+   "_gh: raise SystemExit(f\"ci_critpath: gh api {path} failed: {p.stderr.strip()[:300]}\")",
+   "visit: raise SystemExit(f\"ci_critpath: refused: a needs cycle through {n}\")"
+  ],
+  "tools/audit/seat/ci_priority.py": [
+   "main: return 2"
+  ],
+  "tools/audit/seat/ci_probe.py": [
+   "do_dismiss: raise Refuse(f\"the message would publish this host: {why}\")",
+   "main: return 2",
+   "main: return 2 #2",
+   "owner_check: raise Refuse(\"could not read the acting account; review runs as the owner only\")",
+   "record: raise Refuse(f\"the log line would publish this host: {why}\")"
+  ],
+  "tools/audit/seat/ci_rerun.py": [
+   "main: return 2"
+  ],
+  "tools/audit/seat/ci_supersede.sh": [
+   "<top>: *) sed -n '5,7p' \"$0\"; exit 2 ;;",
+   "loop: [[ \"$1\" =~ ^[1-9][0-9]*$ ]] || { echo \"ci_supersede: --loop SECONDS must be a positive integer, got '$1'\"; return 2; }"
+  ],
+  "tools/audit/seat/closeout.py": [
+   "git: raise RuntimeError(f\"git {' '.join(argv)}: {r.stderr.strip()[:200]}\")",
+   "main: return 2",
+   "main: return 2 #3",
+   "main: return 2 #4",
+   "plan_refs: raise ValueError(\"the pull requests cannot be read; a plan without them could \""
+  ],
+  "tools/audit/seat/cloud-setup.sh": [
+   "<top>: *) echo \"usage: cloud-setup.sh [--variables | --check | --kernels <command> | --self-test]\" >&2; exit 2 ;;"
+  ],
+  "tools/audit/seat/cloud_dispatch.py": [
+   "_config: raise Refusal(\"overlay must be a JSON object\")",
+   "_config: raise Refusal(f\"unreadable overlay: {e.__class__.__name__}\")",
+   "_git: raise Refusal(f\"git {argv[0]} failed: {(r.stderr or r.stdout).strip()[:200]}\")",
+   "_tip: raise Refusal(f\"the dispatch ref would publish the host: {why}\")",
+   "main: raise Refusal(\"--design-requested applies only with --group: the roster gives the group's size\")",
+   "main: raise Refusal(\"--head is required without --group\")",
+   "main: raise Refusal(f\"unreadable brief: {e.__class__.__name__}\")",
+   "publish_tree_updates: raise Refusal(f\"git read-tree failed: {(rt.stderr or rt.stdout).strip()[:200]}\")",
+   "publish_tree_updates: raise Refusal(f\"git update-index failed: {(ui.stderr or ui.stdout).strip()[:200]}\")",
+   "publish_tree_updates: raise Refusal(f\"git write-tree failed: {(wt.stderr or wt.stdout).strip()[:200]}\")",
+   "publish_tree_updates: raise Refusal(f\"push to refs/heads/{ref} failed after {attempts} attempt(s): {last_err}\")"
+  ],
+  "tools/audit/seat/cloud_relay.sh": [
+   "<top>: ''|-*) echo \"usage: cloud_relay.sh <pr> <nonce> <head40> | pass [--confirm] [--log FILE] [--loop [--interval N]] | dispose [--log FILE] <ref> <sha40> | stop-kin",
+   "<top>: *) [ $# = 3 ] || { echo \"usage: cloud_relay.sh <pr> <nonce> <head40>\" >&2; exit 2; }; relay \"$1\" \"$2\" \"$3\"; exit $?;;",
+   "<top>: [ $# = 3 ] || { echo \"usage: cloud_relay.sh [--confirm] [--log FILE] <pr> <nonce> <head40>\" >&2; exit 2; }; relay \"$1\" \"$2\" \"$3\"; exit $?;;",
+   "dispose: [ $# = 2 ] || { echo \"usage: cloud_relay.sh dispose <ref> <sha40>\" >&2; return 2; }",
+   "dispose: case $1 in refs/heads/probe/?*|refs/heads/handoff/?*|refs/heads/handoff-body/?*|refs/heads/review/?*) ;; *) die \"'$1' is not a refs/heads/probe/, handoff/, hand",
+   "handoff_arm: case $slots in ''|*[!0-9]*|0) echo \"cloud_relay: HPO_RELAY_UPDATE_SLOTS must be a positive count; the handoff arm does not run\" >&2; return 2;; esac",
+   "held: local l; case ${1:-} in ''|*[!0-9]*|0*) die \"'${1:-}' is not a PR number\"; return;; esac",
+   "hold_list: [ -f \"$f\" ] && [ -r \"$f\" ] || { echo \"cloud_relay: refused: malformed hold file $f (not a readable file)\" >&2; return 2; }",
+   "job_run: printf '2\\n' > \"$jd/status.tmp\" && mv -f \"$jd/status.tmp\" \"$jd/status\"; return 2",
+   "job_run: printf '2\\n' > \"$jd/status.tmp\" && mv -f \"$jd/status.tmp\" \"$jd/status\"; return 2 #2",
+   "pass: *) echo \"cloud_relay: unknown pass option '$1'\" >&2; return 2;; esac; done",
+   "relay: [ -d \"$d/ev\" ] || { die \"no ev/ directory in the ref\"; return; }",
+   "relay: [ -f \"$d/verdict.md\" ] || { die \"no verdict.md in the ref\"; return; }",
+   "relay: case $pr in ''|*[!0-9]*) die \"pr '$pr' is not a number\"; return;; esac",
+   "relay: git archive \"$sha\" | tar -x -C \"$d\" || { die \"could not read $sha\"; return; }",
+   "tools_level: || { rm -rf \"$tw.lock\"; echo \"origin/$TOOLS_REF could not be fetched for the relay's tools tree\"; return 2; }",
+   "tools_level: || { rm -rf \"$tw.lock\"; echo \"the relay's tools tree $tw could not be added\"; return 2; }",
+   "tools_level: || { rm -rf \"$tw.lock\"; echo \"the relay's tools tree $tw could not check out origin/$TOOLS_REF\"; return 2; }  # mut:toolslevel",
+   "watch: --interval) every=${2:-}; shift 2;; --once) once=1; shift;; --confirm) CONFIRM=1; shift;; --log) LOG=${2:-}; shift 2;; *) echo \"cloud_relay: unknown watch optio"
+  ],
+  "tools/audit/seat/content_guard.py": [
+   "added_names: raise Unread(f\"git {'rev-list' if new.returncode else 'diff-tree'} rc={new.returncode or diff.returncode}\")",
+   "git: raise Unread(f\"git {a[0]} rc={r.returncode}\")",
+   "on_main: raise Unread(f\"git grep{where}\")",
+   "read_new: raise Unread(\"an object is missing\")",
+   "read_new: raise Unread(\"git cat-file\")",
+   "read_new: raise Unread(f\"git rev-list rc={r.returncode}\")"
+  ],
+  "tools/audit/seat/corpus_mirror.py": [
+   "main: return 2",
+   "main: return 2 #2",
+   "main: return 2 #3"
+  ],
+  "tools/audit/seat/daemonize.py": [
+   "daemonize: os._exit(127)"
+  ],
+  "tools/audit/seat/delivery_row.sh": [
+   "<top>: *) sed -n '2,6p' \"$0\" >&2; exit 2 ;;",
+   "commit_row: git -C \"$1\" add \"$p\" || return 1",
+   "commit_row: p=$(write_row \"$1\" \"$2\" \"$3\") || return 1"
+  ],
+  "tools/audit/seat/failure_logs.sh": [
+   "<top>: > \"$OUT/failing.tsv\" || { echo \"REFUSE: check-runs read failed\"; exit 2; }",
+   "<top>: HEAD=$(gh pr view \"$PR\" --repo \"$R\" --json headRefOid --jq .headRefOid 2>/dev/null) || exit 2"
+  ],
+  "tools/audit/seat/features_block.py": [
+   "emit_prelude: return 1"
+  ],
+  "tools/audit/seat/finder_overlap.py": [
+   "main: return 1 #2",
+   "main: return 1 #6"
+  ],
+  "tools/audit/seat/gh_calls.py": [
+   "buckets: raise ValueError(f\"--since wants YYYY-MM-DDTHH:MM:SSZ, got {since!r}\")",
+   "main: return 2",
+   "main: return 2 #2",
+   "main: return 2 #3"
+  ],
+  "tools/audit/seat/handoff_push.sh": [
+   "<top>: ( cd \"$WT\" && git fetch -q origin \"$BR\" && git checkout -q --force -B \"$BR\" \"origin/$BR\" && GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.",
+   "<top>: *) echo \"REFUSE: the case check of $BR could not run (rc $rc); nothing pushed\"; exit 1 ;;",
+   "<top>: R=tvofi/heatpump_optimizer; M=$(cd \"$(git -C \"$(dirname -- \"$0\")\" rev-parse --path-format=absolute --git-common-dir)/..\" && pwd) || exit 1",
+   "<top>: bf=${BODYPATH:-$(git diff --no-renames --name-only \"$CODE\" \"$T\" | grep -iE \"^(tools/audit/handoff|handoff)/.*body[^/]*\\.md$\")}; [ \"$(echo \"$bf\" | grep -c .)\" = ",
+   "<top>: git fetch -q origin \"handoff/$TOPIC\" || { echo \"no handoff/$TOPIC\"; exit 1; }",
+   "<top>: git fetch -q origin main || { echo \"could not fetch origin/main to judge $CODE over it\"; exit 1; }",
+   "<top>: git merge-base --is-ancestor \"$CODE\" \"$T\" || { echo \"code head $CODE is not under $T\"; exit 1; }",
+   "<top>: git show \"$tip:BODY.md\" > \"$B\" || { echo \"no BODY.md at handoff-body/$TOPIC\"; exit 1; }",
+   "<top>: git worktree add -q -b \"$BR\" \"$WT\" \"$CODE\" || exit 1",
+   "<top>: merge_main_with_drivers \"$WT\" origin/main -q || { echo \"MERGE CONFLICT merging origin/main\"; exit 1; }"
+  ],
+  "tools/audit/seat/head_ready.py": [
+   "_holds: raise KeyError(cond)"
+  ],
+  "tools/audit/seat/heartbeat.sh": [
+   "<top>: *) echo \"heartbeat: say --once or --watch\" >&2; sed -n '2,4p' \"$0\" >&2; exit 2 ;;",
+   "<top>: *) echo \"heartbeat: unknown option '$1'\" >&2; sed -n '2,4p' \"$0\" >&2; exit 2 ;;",
+   "<top>: case $max in ''|*[!0-9]*) echo \"heartbeat: --max-age needs whole seconds, got '$max'\" >&2; exit 2 ;; esac",
+   "<top>: once) [ -n \"$msg\" ] || { echo \"heartbeat: --once needs --message\" >&2; exit 2; }; hb_push \"$msg\" ;;",
+   "hb_push: || { echo \"HEARTBEAT NOT PUSHED: commit-tree failed: $c\"; return 1; }",
+   "hb_watch: ts=$(git -C \"$HERE\" log -1 --format=%ct refs/hb/watch) || { echo \"HEARTBEAT STALE: unreadable ref\"; return 1; }"
+  ],
+  "tools/audit/seat/hooks/liveness.py": [
+   "prove: return 1"
+  ],
+  "tools/audit/seat/hpo_exec.sh": [
+   "<top>: exit 2 #3"
+  ],
+  "tools/audit/seat/ledger.py": [
+   "_import_disposed: raise Refused(f\"'{l}' is not `<ref> <sha40>`\")",
+   "_import_disposed: raise Unreadable(f\"{LEGACY_DISP}: {e}\") from e",
+   "_import_log: raise Unreadable(f\"relay log: {e}\") from e",
+   "_rows: raise Unreadable(f\"{path.name}: a row of {len(bad)} fields, not {width}\")",
+   "dispose: raise Refused(\"sha must be 40 lowercase hex\")",
+   "handoff_level: raise Unreadable(\"no main in the ledger's fetched namespace\")",
+   "handoff_level: raise Unreadable(\"the fetched fix/* heads could not be listed\")",
+   "main: raise Refused(\"landed takes <main> [<head>...] as 40-hex shas, the tips on stdin\")",
+   "main: raise Refused(f\"'{tip}' is no 40-hex tip\")",
+   "main: return 0 if dispositions(home).get(args[0], (\"\",))[0] == args[1] else 1",
+   "main: return 2",
+   "main: return 2 #2",
+   "main: return 2 #4",
+   "read_topics: raise Refused(f\"topics: '{l}' is neither '<topic>' nor '<topic> merged=<utc>'\")",
+   "record: raise Refused(\"an attempt is recorded on a handoff ref\")",
+   "record: raise Refused(\"sha must be 40 lowercase hex or -\")"
+  ],
+  "tools/audit/seat/merge_pr.sh": [
+   "<top>: gh pr review $PR --approve --body-file $D/approve-$PR.md || exit 1"
+  ],
+  "tools/audit/seat/merge_train.py": [
+   "_body: raise Stop(\"approve\", \"the body could not be read for the raise justification: \" + o.strip()[-160:])",
+   "_build_readiness_facts: raise Stop(\"head\", f\"could not read #{pr}'s live head: {raw[:120]}\")",
+   "_carry_owner_approval: raise Stop(\"approve\", f\"the carry read failed ({str(e).splitlines()[0][:160] if str(e) else type(e).__name__}); \"",
+   "_carry_owner_approval: raise Stop(\"approve\", f\"the recarry delta {h0[:12]}..{h[:12]} could not be \"",
+   "_mandate_gate: raise Stop(\"policy\", f\"budget_raise_gate.py is in no place the train looks \"",
+   "_mandate_read: raise Stop(\"policy\", f\"mandate {cid} could not be read: \" + o.strip()[-160:])",
+   "_mandate_read: raise Stop(\"policy\", f\"the mandate thread on #{n} could not be read: \" + why.strip()[-160:])",
+   "_post_agent_approval: raise Stop(\"approve\", \"the mandate review was refused: \" + o[-200:])",
+   "_post_carry: raise Stop(\"approve\", \"the carried review was refused: \" + o[-200:])",
+   "_reviews: raise Stop(\"approve\", f\"the reviews could not be read for {what}: \" + why.strip()[-160:])",
+   "admit: raise HeadRed(f\"#{pr} not ready ({ans.cause}): {desc}\", h, blocking)",
+   "admit: raise Stop(\"head\", f\"could not read the head: {h[:120]}\")",
+   "admit: raise Stop(\"readiness\", f\"#{pr} {ans.cause}: {ans.suffix()}\")",
+   "admit: raise Stop(\"row\", f\"#{pr} has no {ROW_DIR}/{pr}.md in the three-dot diff. \"",
+   "admit: raise s",
+   "blast_replay: raise RuntimeError(\"no main move in the window\")",
+   "blast_world: raise RuntimeError(f\"diff #{n}: {o.strip()[-160:]}\")",
+   "blast_world: raise RuntimeError(f\"fetch: {o.strip()[-160:]}\")",
+   "blast_world: raise RuntimeError(f\"ls-remote: {o.strip()[-160:]}\")",
+   "blast_world: raise RuntimeError(f\"open pull requests unread: {o.strip()[-160:]}\")",
+   "boom: raise RuntimeError(\"undecidable\")",
+   "build: raise Stop(\"build\", f\"git merge-tree on #{a['pr']}: {o.strip()[-160:]}\")",
+   "build_queue: raise Stop(\"queue\", \"no VERDICT_AUTHORS / VERDICT_AUTHOR_ID in tools/pr/app_approve.sh\")",
+   "classify_cmd: raise Stop(\"classify\", \"--stage judges a pull request's head: it takes --pr and not --main\")",
+   "fetch: raise OSError(o.strip()[-160:])",
+   "fetch_head: raise Stop(\"head\", f\"could not fetch #{pr}'s head {h[:12]} from origin: {out.strip()[-160:]}\")",
+   "free_holder: raise s",
+   "git: raise RuntimeError(f\"git {' '.join(a[:2])}: {o.strip()[-160:]}\")",
+   "git: raise Stop(\"git\", f\"git {' '.join(argv)[:80]}: {o.strip()[-160:]}\")",
+   "grade_merge: raise Stop(\"grade\", f\"git could not build the merge tree of origin/{self.base} {tip[:8]} \"",
+   "grade_merge: raise Stop(\"grade\", f\"origin/{self.base} could not be read: {tip[:80]}\")",
+   "grade_tree: raise Stop(\"grade\", f\"git commit-tree of merge tree {tree[:8]} refused (rc={code}): {commit[-160:]}\")",
+   "grade_tree: raise Stop(\"grade\", f\"the grade worktree {wt} could not be made (rc={code}): {said.strip()[-160:]}\")",
+   "guard: raise MainMoved(\"merge\", \"origin/main moved outside this batch before the merge; run the train again\")",
+   "introduced: raise Stop(\"selftests\", f\"the check runs at {head[:12]} could not be read\")",
+   "introduced_at: raise ValueError(f\"the head's {SELFTESTS} job {hj['id']} concluded {hc}, which reads no step: re-run it\")",
+   "launch: raise Stop(\"proof\", f\"could not make the proof worktree at {wt}\")",
+   "launch: raise Stop(\"proof\", f\"dispatching {wf} on {branch} was refused: {o.strip()[-160:]}\")",
+   "launch: raise Stop(\"proof\", f\"the App did not push {branch}: {o.strip()[-300:]}\")",
+   "main: return 0 if state == \"green\" else 1",
+   "main: return 0 if text is not None else 1",
+   "onto: raise RuntimeError(f\"commit-tree {lines[0][:8]}: rc {c} {m.strip()[-160:]}\")",
+   "policy_gate: raise Stop(\"policy\", head_pol + \": \" + \"; \".join(why for _, why in states))",
+   "policy_gate: raise Stop(\"policy\", head_pol + \": the reviews could not be read: \" + why.strip()[-160:])",
+   "policy_gate: raise Stop(\"policy\", head_pol + f\": the policy read failed \"",
+   "queue_batches: raise ValueError(\"queue: every entry names its pull request as an integer `pr`\") from None",
+   "raise_hold: raise Stop(\"approve\", f\"the budget read failed ({str(e).splitlines()[0][:160] if str(e) else type(e).__name__})\") from None",
+   "raise_hold: raise Stop(\"approve\", f\"the budget read failed: the merge base reads '{base[:60]}'\")",
+   "raise_hold: raise Stop(\"approve\", f\"the owner-approval read failed ({str(e).splitlines()[0][:160] if str(e) else type(e).__name__})\") from None",
+   "recarry: raise Stop(\"head\", f\"could not read the head: {h[:120]}\")",
+   "settle: raise Stop(\"proof\", f\"batch/{tag}-{n} never completed its required contexts; nothing merged\")",
+   "simulate: raise RuntimeError(f\"slot {i}: {mv['sha'][:8]} conflicts with the simulated tip\")",
+   "structure_reaches: raise Stop(\"grade\", f\"{GRADE_CLOSURES} at merge tree {tree[:8]} could not be read \""
+  ],
+  "tools/audit/seat/mutant_run.py": [
+   "__init__: raise Refusal(\"git archive of \" + rev + \" failed\")"
+  ],
+  "tools/audit/seat/offline_spy.py": [
+   "f: raise OSError(f\"offline_spy: network refused ({kind})\")",
+   "main: return 1 if bad else 0",
+   "main: return 2"
+  ],
+  "tools/audit/seat/open_pr.sh": [
+   "<top>: ( PREPR_FULL=\"\" bash \"$0\" t \"$_zero\" T G ) >/dev/null 2>\"$_st/e1\" && { echo \"FAIL open_pr: empty PREPR_FULL passed\" >&2; exit 1; }",
+   "<top>: ( unset PREPR_FULL; PREPR_SKIP_CODE=\"\" bash \"$0\" t \"$_zero\" T G ) >/dev/null 2>\"$_st/e2\" && { echo \"FAIL open_pr: empty PREPR_SKIP_CODE without PREPR_FULL passe",
+   "<top>: [ \"$_got\" = \"CODE=1 CL=1 FULL=unset\" ] || { echo \"FAIL open_pr: scoped default got '$_got'\" >&2; exit 1; }",
+   "<top>: [ \"$_got\" = \"CODE=unset CL=unset FULL=check reason\" ] || { echo \"FAIL open_pr: PREPR_FULL opt-in got '$_got'\" >&2; exit 1; }",
+   "<top>: [ \"$_got\" = \"CODE=unset CL=unset FULL=release check\" ] || { echo \"FAIL open_pr: PREPR_FULL did not clear inherited skips got '$_got'\" >&2; exit 1; }",
+   "<top>: bash \"$(dirname -- \"$0\")/pr_args.sh\" --self-test || exit 1",
+   "<top>: grep -qF \"requires PREPR_FULL='<reason>'\" \"$_st/e2\" || { echo \"FAIL open_pr: empty PREPR_SKIP_CODE wrong msg: $(cat \"$_st/e2\")\" >&2; exit 1; }",
+   "<top>: grep -qF 'PREPR_FULL requires a non-empty reason' \"$_st/e1\" || { echo \"FAIL open_pr: empty PREPR_FULL wrong msg: $(cat \"$_st/e1\")\" >&2; exit 1; }",
+   "op_figures: $(tail -n 20 $D/fig.log)\"; echo \"$PR_NAME: $OP_WHY\" >&2; return 1"
+  ],
+  "tools/audit/seat/orchestrator_tick.py": [
+   "_dispatch_age: raise ValueError(o)",
+   "last_opening: raise ValueError(o.strip()[-100:])"
+  ],
+  "tools/audit/seat/origin_scan.py": [
+   "git: raise cg.Unread(f\"git {a[0]} rc={r.returncode}\")",
+   "listed: raise cg.Unread(\"the remote lists no ref\")"
+  ],
+  "tools/audit/seat/outside_intake.py": [
+   "discussions: raise Unreadable(f\"gh api graphql rc={rc}\")",
+   "discussions: raise Unreadable(f\"gh api repos/{repo} rc={rc}\")",
+   "main: return 1",
+   "main: return 2"
+  ],
+  "tools/audit/seat/owed_unactioned.py": [
+   "main: return 2",
+   "run: raise ValueError(\"no `keys` object\")",
+   "utc: raise ValueError(f\"{s}: no zone\")"
+  ],
+  "tools/audit/seat/plan_audit.py": [
+   "_py: raise SystemExit(f\"measurement refused in {tree.name}: {out.stderr.strip()[-500:]}\")",
+   "_replan: raise SystemExit(f\"replan.py refused (rc={run.returncode}): \"",
+   "main: return 0 if end[\"verdict\"] != \"WORSENS\" and not end[\"rises\"] else 1",
+   "main: return 1 if bad else 0",
+   "main: return 1 if result[\"failures\"] else 0",
+   "main: return 2",
+   "objective_check: return 1",
+   "objective_check: return 1 if bad else 0",
+   "open_cards: raise SystemExit(f\"check_scopes.py --open-cards refused (rc={run.returncode}): \"",
+   "run_end_to_end: raise SystemExit(f\"score.py --diff refused (rc={out.returncode}): {out.stderr.strip()[-400:]}\")"
+  ],
+  "tools/audit/seat/plan_table.py": [
+   "main: return 2"
+  ],
+  "tools/audit/seat/plant_recall.py": [
+   "main: return 1",
+   "main: return 2",
+   "main: return 2 #2"
+  ],
+  "tools/audit/seat/policy_reread_check.py": [
+   "main: return 0 if ok else 1"
+  ],
+  "tools/audit/seat/postmerge.py": [
+   "postmerge: return 1  # no full sha: nothing below can name its subject"
+  ],
+  "tools/audit/seat/pr_args.sh": [
+   "<top>: *) sed -n '2,6p' \"$0\" >&2; exit 2 ;;"
+  ],
+  "tools/audit/seat/pr_cap.py": [
+   "main: return 2",
+   "main: return 2 #2"
+  ],
+  "tools/audit/seat/probe_bridge.py": [
+   "job_log: raise SystemExit(f\"probe_bridge: the log of job {job_id} could not be read\")"
+  ],
+  "tools/audit/seat/proof_watch.py": [
+   "_allowlist: raise Abort(f\"could not read the verdict allowlist off {self.approve_script}\")",
+   "check_runs: raise Abort(f\"could not read the check-runs at {self.sha[:12]}: {raw.strip()[-200:]}\")",
+   "live_head: raise Abort(f\"could not read #{self.pr}'s head: {out.strip()[-200:]}\")",
+   "main: return 1",
+   "main: return 2",
+   "mergeable: raise Abort(f\"could not read #{self.pr}'s mergeable state: {out.strip()[-200:]}\")",
+   "required_names: raise Abort(f\"required contexts unreadable, no merge is judged \"",
+   "required_state: raise Abort(f\"the merge stage is unreadable at {self.sha[:12]}: {e.step}: {e.why}; \"",
+   "verdict_comment: raise Abort(f\"could not read the comments on #{self.pr}: {raw.strip()[-200:]}\")",
+   "wait_green: raise Abort(f\"BUDGET EXCEEDED after {self.budget_h}h: '{self.check}' \" #2"
+  ],
+  "tools/audit/seat/prune_refs.py": [
+   "main: return 1 if any(v.endswith(\"FAILED\") for v, _d in done) else 0",
+   "main: return 1 if any(v.endswith(\"FAILED\") for v, _d in done) else 0 #2",
+   "main: return 2",
+   "main: return 2 #4",
+   "remote_tags: raise ApplyRefused(f\"cannot read the remote's tags: {r.stderr.strip()[:120]}\")"
+  ],
+  "tools/audit/seat/queue_pre_flight.py": [
+   "main: return 0 if clean else 1"
+  ],
+  "tools/audit/seat/record_beat.py": [
+   "facts: raise Owed(f\"#{pr} could not be read ({o.strip()[-120:] or 'no output'})\")"
+  ],
+  "tools/audit/seat/record_row.py": [
+   "_no_closing_where: raise Refuse(",
+   "main: return 2",
+   "main: return 2 #2",
+   "main: return 2 #3",
+   "main: return 2 #4"
+  ],
+  "tools/audit/seat/ref_privacy.py": [
+   "added_lines: raise RuntimeError(f\"git diff {base[:12]} {ref} exited {names.returncode}\")",
+   "added_names: raise RuntimeError(f\"git diff --diff-filter=A {base[:12]} {ref} exited {got.returncode}\")",
+   "grep: raise RuntimeError(f\"git grep exited {out.returncode}: {out.stderr.strip()}\")",
+   "main: return 1 if bad else 0",
+   "main: return 2",
+   "main: return 2 #2",
+   "main: return 2 #5",
+   "published: raise RuntimeError(f\"git log {rev} --not {fence[0]} exited {out.returncode}\")"
+  ],
+  "tools/audit/seat/replay_draws.py": [
+   "fetch: return 1 if failed else 0",
+   "grade: return 1 if bad else 0",
+   "grade: return 2",
+   "interleave: return 2",
+   "window_grade: return 1 if bad or missing else 0"
+  ],
+  "tools/audit/seat/resume_doc.py": [
+   "gh_open_prs: raise RuntimeError(f\"gh pr list failed: {out.stderr.strip()[:200]}\")",
+   "main: return 2"
+  ],
+  "tools/audit/seat/review_carry.py": [
+   "_t: raise SystemExit(\"self-test: git %s failed: %s\"",
+   "app_approve_carry: raise Undecidable(\"app_approve.sh --carry answered neither (rc %d): %s\"",
+   "main: return 2",
+   "main: return 2 #2",
+   "must: raise Undecidable(\"git %s failed: %s\" % (\" \".join(args), err.strip()[:200]))",
+   "run: raise Undecidable(\"--main needs a ref\")",
+   "run: raise Undecidable(\"--repo needs a directory\")",
+   "run: raise Undecidable(\"not a directory: %s\" % repo)",
+   "run: raise Undecidable(\"unknown argument %r\" % a)",
+   "run: raise Undecidable(\"usage: review_carry.py <reviewed-head> <new-head> \"",
+   "run: return 0 if verdict == CARRY else 1"
+  ],
+  "tools/audit/seat/review_packet.py": [
+   "class_ratchet_at: raise Unavailable(f\"cannot export {head} for class_ratchet: {e}\")",
+   "fetch_roster_ref: raise Unavailable(\"roster_lib.round_ref names no round roster branch\")",
+   "gh: raise Unavailable(f\"gh api {path}: no `gh` on PATH\")",
+   "gh: raise Unavailable(f\"gh api {path}: not JSON\")",
+   "handoff: raise Unavailable(f\"cannot read the roster at {ref}: {e}\")",
+   "head_named: raise Unavailable(f\"policy_lint --pr-body did not run: {out[:200]}\")",
+   "main: return 1",
+   "main: return 1 if refusals else 0",
+   "main: return 2",
+   "main: return 3",
+   "main: return 3 #3",
+   "previous_verdict: raise Unavailable(f\"git ls-remote verdict/{pr} probe/rev-{pr}-*: {r.stderr.strip()[:200]}\")",
+   "repo: raise Unavailable(\"the working directory is not inside a git checkout\")",
+   "run_harness: raise Unavailable(f\"cannot export {rev} for the harness: {e}\")",
+   "structure_at_merge: raise Unavailable(f\"cannot export the merged tree: {e}\")",
+   "tool: raise Unavailable(f\"cannot run {argv[0].rsplit('/', 1)[-1]}: {e}\")"
+  ],
+  "tools/audit/seat/review_strength.py": [
+   "verdict_aliases: raise SystemExit(\"review_strength: policy_lint --verdict-aliases did not return a string map\")",
+   "verdict_aliases: raise SystemExit(f\"review_strength: invalid JSON from policy_lint --verdict-aliases: {exc}\") from exc",
+   "verdict_aliases: raise SystemExit(f\"review_strength: policy_lint --verdict-aliases failed (rc {proc.returncode}): {(proc.stderr or proc.stdout).strip()[:200]}\")"
+  ],
+  "tools/audit/seat/roster_edit.py": [
+   "_paths: raise Refuse(f\"set-files: duplicate {what}: {repeated}\")",
+   "_text: raise Refuse(f\"unreadable text file: {e}\")",
+   "edit: raise Refuse(f\"the done hold cannot read issue state: {e}\")",
+   "op_append_group: raise Refuse(f\"append-group: {gid} has savings and no savings_source\")",
+   "op_append_group: raise Refuse(f\"append-group: {gid} hotfix true: {why}\")",
+   "op_append_group: raise Refuse(f\"append-group: {gid} needs a {field}\")",
+   "op_record_commit: raise Refuse(f\"record-commit needs a sha: {sha!r}\")",
+   "op_record_commit: raise Refuse(f\"record-commit: {group} has a carry marked implemented; \"",
+   "op_set_bug: raise Refuse(\"set-bug: the row is a JSON object\")",
+   "op_set_bugs: raise Refuse(\"set-bugs: the value is @<file> holding {group: {key: row}}\")",
+   "op_set_field: raise Refuse(\"set-field: class needs a value\")",
+   "op_set_field: raise Refuse(\"set-field: hotfix_by must be a JSON object {rule, evidence}\")",
+   "op_set_field: raise Refuse(\"set-field: savings is a number of hours\")",
+   "op_set_field: raise Refuse(\"set-field: savings must be positive\")",
+   "op_set_field: raise Refuse(\"set-field: savings_source is a citation, dev/programme/triage/<batch>.md#P<n>\")",
+   "op_set_field: raise Refuse(\"set-field: source cannot leave user while hotfix_by is user-production-bug\")",
+   "op_set_field: raise Refuse(f\"set-field: {field!r} is not one of {', '.join(SET_FIELDS)}\")",
+   "op_set_resume: raise Refuse(f\"unknown resume field: {field!r} \"",
+   "op_set_size: raise Refuse(f\"set-size: {group} needs a size\")",
+   "op_set_stage: raise Refuse(\"stage must be a non-empty string\")",
+   "op_set_stage: raise Refuse(f\"--at-sha is not a sha: {at_sha!r}\")",
+   "op_unwire_issue: raise Refuse(f\"--field for unwire-issue is one of \"",
+   "prepare_worktree: raise Refuse(f\"{wt} has uncommitted changes; refusing to reuse it\")",
+   "refspecs: raise Refuse(f\"fetch_origin names its branches, not {list(refs)!r}\")",
+   "run: raise Refuse(f\"{' '.join(cmd)} (in {cwd or '.'}) failed: \"",
+   "write_roster: raise Refuse(f\"done could not be checked: {why}; nothing written\")"
+  ],
+  "tools/audit/seat/roster_lib.py": [
+   "d: raise ValueError(f\"after-edge names no group: {k}\")",
+   "d: raise ValueError(f\"roster cycle through {k}: {stack + (k,)}\")",
+   "owner_price: raise SchemaError(f\"{group.get('group')}: {why}\")",
+   "roster_path: raise RosterNotFound(f\"cannot list {ROSTERS_DIR}/ at {ref} in \"",
+   "roster_round: raise RosterNotFound(f\"{path!r} is not a wave-r<N>-groups.json roster\")",
+   "round_literal_defaults: raise RuntimeError(f\"cannot list tools/ at {ref}: {ls.stderr.strip()[:200]}\")",
+   "round_literal_defaults: raise RuntimeError(f\"cannot read tools/ at {ref}: {cat.stderr.decode()[:200]}\")",
+   "run_refusing: return 2",
+   "show_roster: raise RosterNotFound(f\"no roster at {ref}:{path} in {repo}: \""
+  ],
+  "tools/audit/seat/roster_queue.py": [
+   "heal_clone: raise RuntimeError(f\"lint clone self-heal failed: {r.stderr.strip()[-200:]}\")",
+   "load_editor: raise RuntimeError(f\"{path} has no {need}: not a roster_edit.py\")",
+   "main: return 0 if ok else 1",
+   "main: return 1 if out else 0",
+   "main: return 2",
+   "main: return 2 #2",
+   "readback: raise RuntimeError(f\"no {rel} at {sha}: {s.stderr.strip()[-120:]}\")",
+   "readback_text: raise RuntimeError(f\"group {grp} not in the roster at {sha}\")",
+   "readback_text: raise RuntimeError(f\"no {rel} at {sha}: {s.stderr.strip()[-120:]}\")",
+   "roster_at: raise RuntimeError(f\"no {rel} at {ref}: {s.stderr.strip()[-120:]}\")",
+   "roster_rel: raise RuntimeError(str(e)) from e",
+   "state_verb: return 0 if not line.startswith(\"unknown\") else 1",
+   "state_verb: return 2"
+  ],
+  "tools/audit/seat/roster_sync.py": [
+   "issue_reader: raise Refuse(f\"UNREADABLE {e}\")",
+   "load_prs: raise Refuse(f\"UNREADABLE --pr-state {pr_state}: not a list\")",
+   "load_prs: raise Refuse(f\"UNREADABLE gh pr list ({repo}): \"",
+   "load_prs: raise Refuse(f\"UNREADABLE gh pr list ({repo}): {e}\")",
+   "normalize_pr: raise Refuse(f\"UNREADABLE {where} (#{number}): merge commit {mc!r}\")",
+   "normalize_pr: raise Refuse(f\"UNREADABLE {where} (#{number}): no head branch\")",
+   "normalize_pr: raise Refuse(f\"UNREADABLE {where} (#{number}): state {state!r}\")",
+   "normalize_pr: raise Refuse(f\"UNREADABLE {where}: no integer number\")",
+   "normalize_pr: raise Refuse(f\"UNREADABLE {where}: not an object\")",
+   "pr_body: raise Refuse(f\"UNREADABLE gh api pulls/{pr.number}: \"",
+   "run: raise Refuse(f\"{' '.join(cmd)} (in {cwd or '.'}) failed: \"",
+   "state: raise Refuse(f\"UNREADABLE issue #{n}: {e}\")",
+   "sync: raise Refuse(f\"{why} would publish this host (#2310); nothing written\")",
+   "sync: raise Refuse(str(e))",
+   "sync: raise Refuse(str(e))         # escape and kill a beat's loop",
+   "target: raise Refuse(str(e))"
+  ],
+  "tools/audit/seat/round_metrics.py": [
+   "produce: raise SystemExit(\"round_metrics: no v*.0.0 tag, so no open round to read from\")"
+  ],
+  "tools/audit/seat/run_twins.py": [
+   "main: return 2",
+   "main: return 2 #2"
+  ],
+  "tools/audit/seat/seat_gen.py": [
+   "state_dir: raise SystemExit(\"seat_gen: HPO_STATE_DIR is unset\")"
+  ],
+  "tools/audit/seat/seat_venv.sh": [
+   "<top>: \"$ROOT/tests/typing_budgets.json\") || die \"cannot read the census python from tests/typing_budgets.json\"",
+   "<top>: *) sed -n '2,7p' \"$0\" >&2; exit 2 ;;",
+   "<top>: R=$(reader) || die \"no working interpreter at \\$HPO_PYTHON, /usr/bin/python3, /usr/local/bin/python3 or /opt/homebrew/bin/python3 to read the census\"",
+   "<top>: [ \"$(pyver \"$PY\")\" = \"$want\" ] || die \"$PY is not python $want\"",
+   "<top>: [ -f \"$gcpy\" ] || die \"no $gcpy for the gh shim's comment guard\"",
+   "<top>: command -v uv >/dev/null || die \"python $want is not \\$HPO_PYTHON and there is no uv to fetch it (https://docs.astral.sh/uv/)\"",
+   "<top>: || die \"the installed shim does not start; build the venv first\"",
+   "check: \"$VENV/bin/python3\" -c 'import numpy, scipy, voluptuous, aiohttp, yaml' || die \"$VENV is missing a pinned package: rebuild\"",
+   "check: [ \"$have\" = \"$want\" ] || die \"$VENV runs python $have, the census records $want: rebuild\"",
+   "check: [ -n \"$ha_pin\" ] || die \"no homeassistant pin in tests/requirements-typing.txt\"",
+   "check: [ -x \"$VENV/bin/python3\" ] || die \"no venv at $VENV; run $0 to build it\"",
+   "check: [ -x \"$VENV_HA/bin/python\" ] || die \"no typing venv at $VENV_HA; run $0 to build it\"",
+   "reader: return 1"
+  ],
+  "tools/audit/seat/session_yield.py": [
+   "cloud_counts: raise Refusal(f\"session {session_id!r} matched multiple transcripts\")",
+   "load_cloud_yield: raise Refusal(f\"no cloud telemetry path: {p}\")",
+   "load_cloud_yield: raise Refusal(str(e))",
+   "validate_cloud_yield: raise Refusal(\"cloud yield.json instrument entry must be an object\")",
+   "validate_cloud_yield: raise Refusal(\"cloud yield.json loads must be an object\")",
+   "validate_cloud_yield: raise Refusal(\"cloud yield.json refusal_instruments must be an object\")",
+   "validate_cloud_yield: raise Refusal(\"cloud yield.json refusals counts must be non-negative integers\")",
+   "validate_cloud_yield: raise Refusal(\"cloud yield.json refusals keys mismatch\")",
+   "validate_cloud_yield: raise Refusal(\"cloud yield.json scope keys mismatch\")",
+   "validate_cloud_yield: raise Refusal(f\"cloud yield.json invalid instrument {inst!r}\")",
+   "validate_cloud_yield: raise Refusal(f\"cloud yield.json invalid load entry {r!r}\")",
+   "validate_cloud_yield: raise Refusal(f\"cloud yield.json invalid outcome entry {oc_k!r}\")",
+   "validate_cloud_yield: raise Refusal(f\"cloud yield.json invalid rc key {rc_k!r}\")",
+   "validate_cloud_yield: raise Refusal(f\"cloud yield.json untracked instrument {inst!r}\")"
+  ],
+  "tools/audit/seat/survivor_list.py": [
+   "main: return 2"
+  ],
+  "tools/audit/seat/sweep_driver.py": [
+   "get: raise RuntimeError(f\"GET {path}: {status}\")",
+   "rate_ok: raise Backoff(self.poll, f\"{status} on /rate_limit\")"
+  ],
+  "tools/audit/seat/sweep_render.py": [
+   "declared: raise Refused(\"structure: the template has no `## Placeholders` table rows\")",
+   "flag_text: raise Refused(f\"unfilled: `{name}` is one file, got {len(entries)}\")",
+   "main: return 1",
+   "main: return 1 #2"
+  ],
+  "tools/audit/seat/tick_loop.sh": [
+   "<top>: *) echo \"tick_loop: unknown option '$1'\" >&2; sed -n '2,3p' \"$0\" >&2; exit 2 ;;",
+   "<top>: SELFTEST_TMP=$(mktemp -d) || exit 1; export HOME=$SELFTEST_TMP/home TMPDIR=$SELFTEST_TMP/tmp",
+   "<top>: [ -n \"$out\" ] || { echo \"tick_loop: --out needs a file\" >&2; exit 2; }",
+   "<top>: case ${1:-} in --self-test-rows) [ -n \"${PR_BOUND:-}\" ] || { . \"$(dirname -- \"$0\")/pr_args.sh\" && pr_bounded tick_loop \"$BASH\" \"$0\" \"$@\"; echo \"tick_loop self-t",
+   "<top>: local v=$t/victim-$1.git; rm -f \"$t/shadow\"; throwaway_git_init \"$v\" -q --bare || return 1",
+   "<top>: mkdir \"$HOME\" \"$TMPDIR\" || exit 1 ;; esac",
+   "relay_reap: [ -f \"$r.rc\" ] || return 1"
+  ],
+  "tools/audit/seat/tmp_paths.py": [
+   "main: return 2"
+  ],
+  "tools/audit/seat/token_ledger.py": [
+   "fetch_cloud_telemetry: raise Refusal(f\"cloud telemetry ref refused: {why}\")",
+   "fetch_cloud_telemetry: raise Refusal(f\"no git origin remote at {repo_dir}\")",
+   "main: raise Refusal(f\"no project directory: {', '.join(missing)}\")",
+   "main: raise Refusal(f\"no project directory: {', '.join(missing)}\") #2",
+   "main: return 2",
+   "publish_cloud: raise Refusal(f\"no transcript directory found for session {sid_raw!r}\")",
+   "select_sessions: raise Refusal(f\"session {session_id!r} matched multiple transcripts\")",
+   "session_key: raise Refusal(\"session id contains a host path\")",
+   "session_key: raise Refusal(f\"invalid session id: {sid!r}\")",
+   "session_key: raise Refusal(f\"session id refused by ref_privacy: {why}\")",
+   "validate_cloud_tsv: raise Refusal(\"empty tokens.tsv\")",
+   "validate_cloud_tsv: raise Refusal(\"empty tokens.tsv\") #2",
+   "validate_cloud_tsv: raise Refusal(\"tokens.tsv count field is not a non-negative integer\")",
+   "validate_cloud_tsv: raise Refusal(f\"tokens.tsv row refused by ref_privacy: {why}\")"
+  ],
+  "tools/audit/seat/toolchain.py": [
+   "behind: raise Unreadable(f\"could not fetch origin {REF}: {out[-200:]}\")",
+   "promote: raise Refused(f\"origin refused the push of {new[:12]} to {REF} (only {PUSHERS} may move it,\"",
+   "promote: raise Unreadable(f\"could not fetch origin {BASE}: {why[-200:]}\")",
+   "promote: raise Unreadable(f\"could not read origin's {REF}: {listed[-200:]}\")"
+  ],
+  "tools/audit/seat/topic_grammar.py": [
+   "main: return 2"
+  ],
+  "tools/audit/seat/train.sh": [
+   "<top>: ''|*[!0-9]*) die \"$state/mandate must hold one comment id (digits), got '$mandate'\" ;;",
+   "<top>: *\"--mandate\"*) rm -rf \"$st\"; die \"self-test: --no-mandate still passed a mandate\" ;;",
+   "<top>: *) die \"self-test: add's argv shape wrong: $flags\" ;;",
+   "<top>: *) die \"self-test: an absent venv refused without naming seat_venv.sh: $out\" ;;",
+   "<top>: *) die \"unknown argument '$1'\" ;;",
+   "<top>: *) rm -rf \"$st\"; die \"self-test: --no-skip-bad did not remove exactly --skip-bad: $flags\" ;;",
+   "<top>: *) rm -rf \"$st\"; die \"self-test: a bare launch is not the six-flag recommended set: $flags\" ;;",
+   "<top>: *) rm -rf \"$st\"; die \"self-test: an explicit --mandate did not win over the file\" ;;",
+   "<top>: *) rm -rf \"$st\"; die \"self-test: an explicit --skip-bad/--overlap launch is not the recommended set: $flags\" ;;",
+   "<top>: *) rm -rf \"$st\"; die \"self-test: the bare launch line does not print the effective set and the mandate: $bare\" ;;",
+   "<top>: *) rm -rf \"$st\"; die \"self-test: the child is not run unbuffered (-u first): $flags\" ;;",
+   "<top>: *) rm -rf \"$st\"; die \"self-test: the mandate source was not printed: $out\" ;;",
+   "<top>: *) rm -rf \"$st\"; die \"self-test: the state dir's mandate file did not reach the child: $flags\" ;;",
+   "<top>: *) rm -rf \"$st\"; die \"self-test: the train options did not reach the child argv: $flags\" ;;",
+   "<top>: --checkout) [ $# -ge 2 ] || die \"--checkout needs a value\"; checkout=$2; shift 2 ;;",
+   "<top>: --ignore-red) [ $# -ge 2 ] || die \"--ignore-red needs a value\"",
+   "<top>: --main-moved-tries) [ $# -ge 2 ] || die \"--main-moved-tries needs a value\"",
+   "<top>: --mandate) [ $# -ge 2 ] || die \"--mandate needs a value\"; mandate=$2; shift 2 ;;",
+   "<top>: --min-runs) [ $# -ge 2 ] || die \"--min-runs needs a value\"; minruns=$2; shift 2 ;;",
+   "<top>: --queue) [ $# -ge 2 ] || die \"--queue needs a value\"; queue=$2; shift 2 ;;",
+   "<top>: --repo) [ $# -ge 2 ] || die \"--repo needs a value\"; repo=$2; shift 2 ;;",
+   "<top>: --state-dir) [ $# -ge 2 ] || die \"--state-dir needs a value\"; state=$2; shift 2 ;;",
+   "<top>: [ \"$rc $pidf $qrc\" = \"0 absent 2\" ] || die \"self-test: add left rc $rc, pidfile $pidf, --queue rc $qrc\"",
+   "<top>: [ \"$rc\" = 2 ] || die \"self-test: an absent venv did not refuse (rc=$rc)\"",
+   "<top>: [ $# -ge 2 ] || die \"$1 needs a value\"; lease+=(\"$1\" \"$2\"); shift 2 ;;",
+   "<top>: [ $# -ge 3 ] || die \"add needs <pr> <verdict>\"",
+   "<top>: [ ${#rest[@]} -ge 2 ] || die \"--verdict-comment needs a value\"",
+   "<top>: [ ${#set_flags[@]} -gt 0 ] || [ \"$off\" != \" \" ] || die \"RECOMMENDED could not be read from merge_train.py\"",
+   "<top>: [ -d \"$checkout\" ] || die \"checkout directory not found: $checkout\"",
+   "<top>: [ -f \"$queue\" ] || die \"queue file not found: $queue\"",
+   "<top>: [ -n \"$checkout\" ] || checkout=$(git -C \"$(dirname \"$0\")\" rev-parse --show-toplevel) || die \"no repository around $0; pass --checkout\"",
+   "<top>: [ -n \"${PR_BOUND:-}\" ] || { . \"$(dirname -- \"$0\")/pr_args.sh\" && pr_bounded train bash \"$0\" --self-test; echo \"train.sh: REFUSE: pr_args.sh bound did not take; ",
+   "<top>: [ -s \"$st/argv\" ] || { rm -rf \"$st\"; die \"self-test: the stubbed python3 never ran (ambient fallback?)\"; }",
+   "<top>: [ -z \"$bad\" ] || die \"self-test: a leased train: $bad\"",
+   "<top>: [ -z \"$bad\" ] || die \"self-test: pr_bounded fail-closed check failed: $bad\"",
+   "<top>: [ -z \"$bad\" ] || die \"self-test: the checkout's freshness misjudged: $bad\"",
+   "<top>: [ -z \"$bad\" ] || { rm -rf \"$st\"; die \"self-test: a refused lease: $bad\"; }",
+   "<top>: cd \"$checkout\" || die \"checkout directory not found: $checkout\"",
+   "<top>: cd \"$checkout\" || exit 2",
+   "<top>: checkout=$(git -C \"$(dirname \"$0\")\" rev-parse --show-toplevel) || die \"no repository around $0; pass --checkout\"",
+   "<top>: die \"a live train holds $pidfile (pid $held); one train per state dir\"",
+   "<top>: die \"self-test: '$miss' alone did not refuse\"",
+   "<top>: die \"self-test: --ignore-red argv shape wrong: $flags\"",
+   "<top>: die \"self-test: an empty element reached the child argv\"",
+   "<top>: die \"self-test: an unknown argument did not refuse\"",
+   "<top>: die \"self-test: the stubbed --ignore-red run did not succeed\"",
+   "<top>: die \"self-test: the stubbed --skip-bad/--overlap run did not succeed\"",
+   "<top>: die \"self-test: the stubbed python3 never ran (ambient fallback?)\"",
+   "<top>: lease_note=$(python3 -I \"$guard_py\" --check-lease --register \"$lease_reg\" --repo \"$checkout\" ${lease[@]+\"${lease[@]}\"} 2>&1) || die \"$lease_note\"",
+   "<top>: mkdir -p \"$state\" || die \"cannot create state dir $state\"",
+   "<top>: mkdir -p \"$state\" || die \"cannot create state dir $state\" #2",
+   "<top>: rm -rf \"$st\"; die \"self-test: a malformed mandate file did not refuse\"",
+   "<top>: || die \"self-test: $sig to the train (pid $held, launcher $lp) left $live of $tn pids of its tree alive (pidfile $pf, $early)\"",
+   "<top>: || die \"self-test: a TERMed train did not stop merge_train.py first (alive $live, marks '$marks', pidfile $pf)\"",
+   "<top>: || die \"self-test: a child exiting 3 left train.sh rc $rc, state/rc '$src', log '$lrc'\"",
+   "<top>: || { rm -rf \"$fx\"; die \"self-test: the fixture checkout could not be built\"; }",
+   "<top>: || { rm -rf \"$st\"; die \"self-test: launched without --checkout the child ran in '$ran', not the repository root $top\"; }",
+   "die: die() { echo \"train.sh: REFUSE: $*\" >&2; exit 2; }"
+  ],
+  "tools/audit/seat/update_pr.sh": [
+   "<top>: && git checkout -q main && git -c user.name=tvofi -c user.email=t@t merge --no-ff --no-edit -q handoff/t ) || { echo \"FAIL update_pr: --no-ff merge failed\" >&2;",
+   "<top>: ( PREPR_FULL=\"  \" bash \"$0\" fix/x - \"$_st/body.md\" ) >/dev/null 2>\"$_st/e1\" && { echo \"FAIL update_pr: blank PREPR_FULL passed\" >&2; exit 1; }",
+   "<top>: [ \"$(git -C \"$_st/r\" log -1 --format=%an)\" = tvofi ] || { echo \"FAIL update_pr: --no-ff merge author not tvofi\" >&2; exit 1; }",
+   "<top>: [ \"$(git -C \"$_st/r\" rev-list --parents -n 1 HEAD | wc -w | tr -d ' ')\" = 3 ] || { echo \"FAIL update_pr: --no-ff did not create 2-parent merge\" >&2; exit 1; }",
+   "<top>: [ \"$(git log -1 --format=%an)\" = tvofi ] || { echo \"author wrong\"; exit 1; }",
+   "<top>: [ \"$_got\" = \"CODE=1 CL=1 FULL=unset\" ] || { echo \"FAIL update_pr: scoped default got '$_got'\" >&2; exit 1; }",
+   "<top>: [ \"$_got\" = \"CODE=unset CL=unset FULL=check reason\" ] || { echo \"FAIL update_pr: PREPR_FULL opt-in got '$_got'\" >&2; exit 1; }",
+   "<top>: [ \"$_got\" = \"CODE=unset CL=unset FULL=release check\" ] || { echo \"FAIL update_pr: PREPR_FULL did not clear inherited skips got '$_got'\" >&2; exit 1; }",
+   "<top>: [ \"$_nff\" = 2 ] || { echo \"FAIL update_pr: expected 2 --no-ff merge_or_conflict calls, got $_nff\" >&2; exit 1; }",
+   "<top>: [ -n \"$N\" ] || { echo \"no open pull request at $BR, so no row to check\"; exit 1; }",
+   "<top>: bash \"$(dirname -- \"$0\")/pr_args.sh\" --self-test || exit 1",
+   "<top>: grep -qF 'PREPR_FULL requires a non-empty reason' \"$_st/e1\" || { echo \"FAIL update_pr: blank PREPR_FULL wrong msg: $(cat \"$_st/e1\")\" >&2; exit 1; }"
+  ],
+  "tools/audit/text_ledger.py": [
+   "main: sys.exit(run_check(a.root, files, a.dim, Path(ledger).read_text(encoding=\"utf-8\"), a.plant))"
+  ],
+  "tools/audit/worktree_gc.sh": [
+   "<top>: *) [ -z \"$REPO\" ] || die \"one repository argument, not several\"; REPO=$1 ;;",
+   "<top>: -*) die \"unknown option '$1'\" ;;",
+   "<top>: --keep-dir) [ $# -ge 2 ] || die \"--keep-dir needs a path\"; KEEP_DIR=$2; shift ;;",
+   "<top>: LIST=$(mktemp) || die \"cannot create a temp file\"",
+   "<top>: LIVE_FILE=$(mktemp) || die \"cannot create a temp file\"",
+   "<top>: REMOVED_FILE=$(mktemp) || die \"cannot create a temp file\"",
+   "<top>: TOP=$(git rev-parse --show-toplevel 2>/dev/null) || die \"this directory is no git checkout, so there is no worktree list to read\"",
+   "<top>: [ -n \"$REPO\" ] || die \"usage: worktree_gc.sh [--dry-run] [--strict] [--keep-dir <evidence-destination, NOT a protect list>] <owner/repo>\"",
+   "<top>: [ -n \"${WORKTREE_GC_HELD:-}\" ] || { echo \"worktree_gc: --held reads the path from WORKTREE_GC_HELD\" >&2; exit 2; }",
+   "<top>: cd \"$TOP\" || die \"cannot cd to $TOP\"",
+   "<top>: exit 1",
+   "<top>: git worktree list --porcelain >\"$LIST\" 2>/dev/null || die \"git worktree list failed; nothing removed\"",
+   "cwd_inside: [ -n \"$out\" ] || return 2",
+   "cwd_inside: command -v lsof >/dev/null 2>&1 || return 2",
+   "head_is_merged_ancestor: [ -n \"$ORIGIN_MAIN_SHA\" ] || return 1",
+   "remove_worktree: KEPT_N=$((KEPT_N+1)); return 1"
+  ],
+  "tools/ci/alert_list.py": [
+   "main: return 0 if ok else 1",
+   "pages: raise ReadFailed(f\"{path} page {page}: not a list\")",
+   "read: raise ReadFailed(f\"{what}: HTTP {status}\")",
+   "reds: raise ReadFailed(f\"alert {n}: not an object\")",
+   "reds: raise ReadFailed(f\"analysis {ids[leg]} ({leg}): not an object\")"
+  ],
+  "tools/ci/codescan_wait.py": [
+   "_get: raise Fail(f\"{what}: HTTP {st}\")",
+   "run: raise Fail(f\"run {s['id']}: its title carries no sha=\")"
+  ],
+  "tools/ci/entry_exits.py": [
+   "go: raise LookupError(f\"no workflow script holds {pattern!r}: give the row a new anchor\")",
+   "go: raise LookupError(f\"{rel} no longer holds {old!r}: give the row a new anchor\")",
+   "main: return 2"
+  ],
+  "tools/ci/gate.py": [
+   "main: return 1"
+  ],
+  "tools/ci/ghapi.py": [
+   "paginate: raise ApiError(path, 200, f\"more than {MAX_PAGES} pages\")",
+   "paginate: raise ApiError(path, status, \"no single list in the page\")",
+   "paginate: raise ApiError(path, status, (doc or {}).get(\"message\", \"\") if isinstance(doc, dict) else \"\")"
+  ],
+  "tools/ci/prelude.py": [
+   "defer_to: raise ghapi.ApiError(f\"runs at {ctx['head'][:12]}\", st, \"\")",
+   "main: return 2"
+  ],
+  "tools/ci/ruleset_cutover.py": [
+   "apply: raise Refuse(\"the PUT returned no JSON\") from None",
+   "apply: raise Refuse(\"the ruleset changed between the rollback GET and the precondition read\")",
+   "call: raise Refuse(f\"gh api {' '.join(args)} exited {rc}: {out.strip()[:300]}\")",
+   "call: raise Refuse(f\"gh api {' '.join(args)} returned no JSON: {e}\") from None",
+   "disable: raise Refuse(\"the ruleset changed between the rollback GET and the precondition read\")",
+   "disable: raise Refuse(f\"the disable PUT was refused ({out.strip()[:300]})\")",
+   "enable: raise Refuse(\"READBACK half 2 FAILED\\n\" + diff(without_checks(six(rollback)), without_checks(after), \"rollback\", \"live\"))",
+   "enable: raise Refuse(f\"the enable PUT was refused ({out.strip()[:300]}); required_status_checks is still removed\")",
+   "load: raise Refuse(f\"cannot read {path}: {e}\") from None",
+   "main: raise Refuse(\"--apply needs --rollback-file, --staged, --head and --pr\")",
+   "main: raise Refuse(\"--verify needs --head (main's head sha)\")",
+   "read_copy: raise Refuse(f\"{flag} {path!r} is not an absolute path\")",
+   "rollback: raise Refuse(f\"the rollback PUT was refused: {out.strip()[:300]}\")",
+   "rsc_rule: raise Refuse(f\"{len(rules)} {RSC} rules, expected exactly 1\")",
+   "save_rollback: raise Refuse(f\"{path} does not read back as the GET\")",
+   "save_rollback: raise Refuse(f\"{side} exists; a rollback digest is never overwritten\")",
+   "six: raise Refuse(f\"ruleset lacks {missing}\")"
+  ],
+  "tools/ci/shards.py": [
+   "main: return 2 #2"
+  ],
+  "tools/ci/sweep.py": [
+   "j: raise RuntimeError(f\"GET {path}: {status}\")",
+   "main: return 2"
+  ],
+  "tools/merge/ledger_merge.py": [
+   "_table_arm: raise Refuse(f\"{rel} {fn} failed: {exc!r}\")",
+   "install: raise RuntimeError(f\"{key} reads {got!r} after install; NOT installed\")",
+   "main: return 1",
+   "main: return 2",
+   "merge3: raise Refuse(f\"{where}: 'at' is not a timestamp on both sides\")",
+   "merge3: raise Refuse(f\"{where}: both sides added a different number\")",
+   "merge3: raise Refuse(f\"{where}: neither SHA descends from the other\")",
+   "merge_text: raise Refuse(\"the merge base is not JSON\")",
+   "run_driver: return 1 #2"
+  ],
+  "tools/plan/replan.py": [
+   "_next_stamp_version: raise PlanError(f\"stamp version ({part} from {current}): {why}\")",
+   "build_plan: raise PlanError(\"scheduler did not terminate; the graph is unsound\")",
+   "build_plan: raise PlanError(f\"scheduled {len(merged_t)} of {len(open_)} open groups\")",
+   "build_plan: raise PlanError(f\"unknown stamp_unit {stamp_unit!r} (expected 'batches' or 'groups')\")",
+   "build_round_plan: raise PlanError(f\"{n}: after-edge names a group of a later round: {a}\")",
+   "capacity_run: raise PlanError(f\"capacity: straddle_resume_minutes {pen!r} is not a minute count\")",
+   "dependency_graph: raise PlanError(f\"{n}: after-edge names no group: {a}\")",
+   "git_commits_since_tag: raise PlanError(\"--since-tag: the repository has no tag\")",
+   "load_capacity: raise PlanError(\"capacity: two pause windows overlap\")",
+   "load_capacity: raise PlanError(f\"capacity file {path}: no windows list\")",
+   "load_capacity: raise PlanError(f\"capacity window {i}: a pause needs from < to\")",
+   "load_capacity: raise PlanError(f\"capacity window {i}: kind {w.get('kind')!r} is not run or pause\")",
+   "load_capacity: raise PlanError(f\"capacity window {i}: unreadable instant ({exc})\") from exc",
+   "load_group_costs: raise PlanError(f\"group costs {path}: no groups map\")",
+   "load_group_costs: raise PlanError(f\"group costs {path}: unit {doc.get('unit')!r}, expected pct_week_A\")",
+   "load_group_costs: raise PlanError(f\"group costs {path}: {exc}\") from exc",
+   "load_roster: raise PlanError(str(exc)) from exc",
+   "main: raise PlanError(f\"the carry cut-over: {exc}\") from exc"
+  ],
+  "tools/plan/size_durations.py": [
+   "pctl: raise ValueError(\"percentile of no samples\")"
+  ],
+  "tools/policy/agreement.mjs": [
+   "<top>: if (!schemaEnum.size) throw new Error('finding.schema.json: no class_guess enum found')",
+   "constFromSource: if (!m) throw new Error(`${rel}: no top-level const ${name} regex`)",
+   "entityLeaves: if (!Object.keys(out).length) throw new Error(`${rel}: no entity section`)",
+   "inlineRefs: if (!d) throw new Error(`a $ref this reader cannot follow: ${o.$ref}`)",
+   "jsonConstFromSource: if (i < 0) throw new Error(`${rel}: no top-level const ${name} object`)",
+   "main: if (argv.length && !['pairs', 'discovery'].includes(only)) { console.error('usage: agreement.mjs [--only pairs|discovery | --self-test]'); process.exit(2) }",
+   "main: process.exit(bad ? 1 : 0)",
+   "py: if (!PY[key]) throw new Error(`the Python readers' JSON has no ${key}`)",
+   "py: if (i < 0 || !process.argv[i + 1]) throw new Error('no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`')",
+   "quoted: if (c === '\\\\') { st.esc = true; return 1 }",
+   "quoted: if (c === '`' && kind !== 'py') { st.q = c; st.span = kind === 'js'; return 1 }",
+   "quoted: if (st.esc) { st.esc = false; return 1 }"
+  ],
+  "tools/policy/agreement_py.py": [
+   "budget_raise: raise SystemExit(\"no tracked budget file\")",
+   "governance_jobs: raise SystemExit(\"entities.py: no _GOV_CI_JOBS list\")",
+   "governance_jobs: raise SystemExit(\"entities.py: no _GOV_FILES list\")",
+   "main: return 2",
+   "restore_specs: raise ValueError(\"no restore step in the job\")",
+   "restore_specs: raise ValueError(\"the restore step lists no pathspec\")",
+   "structure_rows: raise SystemExit(\"no production class measured\")"
+  ],
+  "tools/policy/brief_lint.mjs": [
+   "git: throw e",
+   "main: process.exit(refused ? 1 : 0)",
+   "main: process.exit(totalErrors > 0 || acceptanceRc ? 1 : 0)"
+  ],
+  "tools/policy/budget_raise_gate.py": [
+   "_body: raise RuntimeError(f\"gh api exited {out.returncode}: {out.stderr.strip()}\")",
+   "_mandate: raise RuntimeError(f\"gh api exited {out.returncode}: {out.stderr.strip()}\")",
+   "_mandate: raise RuntimeError(f\"gh api exited {out.returncode}: {out.stderr.strip()}\") #2",
+   "main: return 2 #3",
+   "measured_score: raise RuntimeError(f\"{ARCH_SCORER} exited {r.returncode}: {r.stderr.strip()[-160:]}\")",
+   "must: raise RuntimeError(f\"fixture git {' '.join(a)} exited {rc}\")"
+  ],
+  "tools/policy/check-wave-script.mjs": [
+   "<top>: await block('(probe, expected)', async () => { throw new Error('deliberate') })",
+   "<top>: const failing = await driveFind(srcDim, { ...base, private_root: '/p/root' }, { seat: (l, n) => { if (n === 1) throw new Error(`boom ${NONCE}`); return null } }",
+   "<top>: const vThrow = await driveVerify(vFx, { ...vbase, private_root: '/p/root' }, { seat: (l) => { throw new Error(`boom ${NONCE}`) } })",
+   "<top>: if (pi < 0) throw new Error('audit-plan.js has no `export const meta`')",
+   "<top>: process.exit(fail ? 1 : 0)"
+  ],
+  "tools/policy/field_coverage.mjs": [
+   "<top>: if (got.status !== 0) throw new Error(`python3 exit ${got.status}: ${(got.stderr || '').trim().split('\\n').pop()}`)",
+   "<top>: plant: { file: 'custom_components/heatpump_optimizer/const.py', add: '\\n\\nclass _CensusPlant:\\n    def _planted_dead_method(self):\\n        return 1\\n' },",
+   "<top>: plant: { file: 'custom_components/heatpump_optimizer/const.py', add: '\\n\\ndef _census_outer():\\n    def _planted_dead_nested():\\n        return 1\\n    return 2\\",
+   "<top>: plant: { file: 'custom_components/heatpump_optimizer/const.py', add: '\\n\\ndef _census_outer():\\n    def _planted_dead_nested():\\n        return 1\\n    return 2\\ #2",
+   "<top>: plant: { file: 'custom_components/heatpump_optimizer/const.py', add: '\\n\\ndef _planted_dead_function():\\n    return 1\\n' },",
+   "<top>: plant: { file: 'custom_components/heatpump_optimizer/const.py', add: '\\n\\ndef _planted_dead_function():\\n    return 1\\n' }, #2",
+   "<top>: plant: { file: 'custom_components/heatpump_optimizer/const.py', add: '\\n\\ndef census_planted_public():\\n    return 1\\n' },",
+   "<top>: plant: { file: 'custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', add: '\\n\\nfunction _censusPlantedDeadCardFunction() {\\n  return 1\\n}\\n' },",
+   "<top>: } else { process.stderr.write('gh stub: ' + p); process.exit(1) }",
+   "main: else { console.error(`usage: field_coverage.mjs [--only hooks|ruleset|budgets|approvals|replay_cuts|registry|census] [--ruleset-json FILE]`); process.exit(2) }",
+   "main: if (only && !(only in RUNS)) { console.error(`--only ${only}: no such arm`); process.exit(2) }",
+   "main: process.exit(bad ? 1 : 0)"
+  ],
+  "tools/policy/figure_census.mjs": [
+   "main: if (!bodies) return 1"
+  ],
+  "tools/policy/figure_lint.mjs": [
+   "main: return 1",
+   "main: return 2",
+   "main: try { body = fs.readFileSync(bodyPath, 'utf8') } catch { console.log(`FIGURES: ${bodyPath} is unreadable`); return 1 }"
+  ],
+  "tools/policy/fragments_sync.mjs": [
+   "<top>: if (process.argv.includes('--self-test')) process.exit(selfTest(decls, files))",
+   "<top>: process.exit(1)",
+   "<top>: process.exit(1) #2",
+   "<top>: process.exit(1) #3",
+   "<top>: process.exit(1) #4"
+  ],
+  "tools/policy/friction_issues.mjs": [
+   "<top>: if (argv.includes('--self-test')) process.exit(selfTest())",
+   "die: process.exit(1)",
+   "run: process.exit(2)"
+  ],
+  "tools/policy/policy_lint.mjs": [
+   "backtrackingCases: if (!token) throw new Error(`unread syntax at ${src.slice(pos, pos + 12)}`)",
+   "cmdHooks: return 1",
+   "cmdHooks: return 1 #2",
+   "cmdPrBody: return 1",
+   "cmdPrBody: return 1 #2",
+   "cmdPrBody: return 1 #3",
+   "cmdPrBody: return 1 #4",
+   "cmdRecordDispositions: process.exit(errors > 0 ? 1 : 0)",
+   "cmdVerdictAliases: process.exit(1)",
+   "cmdVerdictClass: return 1",
+   "cmdVerdictClass: return 2",
+   "git: throw e",
+   "main: if (argv[0] === '--verdict-class') process.exit(cmdVerdictClass(argv[1]))",
+   "main: if (has('--hooks')) process.exit(cmdHooks(positional[0]))",
+   "main: if (has('--pr-body')) process.exit(cmdPrBody(argv))",
+   "main: process.exit(errors > 0 || rc ? 1 : 0)",
+   "parseRuleFrontmatter: if (!desc) throw new Error(`${rel}: no description`)",
+   "parseRuleFrontmatter: if (!m) throw new Error(`${rel}: no frontmatter`)"
+  ],
+  "tools/policy/record-predicate/row_files_replay.py": [
+   "main: return 0 if pairs and as_is == pairs and files == 0 else 1"
+  ],
+  "tools/policy/record-predicate/sweep.mjs": [
+   "main: if (!rows) { console.log(`the open-pull-request listing was refused; API_REFUSALS=${refusals}`); return 1 }",
+   "main: if (!since || since.startsWith('--')) { console.log('--in-flight needs --since <tag>'); return 2 }",
+   "main: if (!slug) { console.log('no github remote on origin; the enumerator needs one'); return 2 }",
+   "main: return 2"
+  ],
+  "tools/policy/role_pack.py": [
+   "_read: raise Refusal(f\"{rel}: {e.strerror}\") from e",
+   "main: raise Refusal(\"--pack checks one file, so name exactly one role\")",
+   "main: return 1 if bad else 0",
+   "main: return 2"
+  ],
+  "tools/policy/rules_sync.mjs": [
+   "main: process.exit(drift ? 1 : 0)",
+   "main: process.exit(selfTest())",
+   "mapClaudeHookCommand: throw new Error(`Unmapped Claude hook command in .claude/settings.json: ${cmd}`)",
+   "mapPreToolUseMatcher: throw new Error(`Unmapped PreToolUse matcher in .claude/settings.json: ${matcher}`)",
+   "platformSection: if (!m) throw new Error(`${PLATFORM_REL} has no section ${name}`)",
+   "readdirNames: throw e",
+   "renderAgentsHooks: throw new Error('.claude/settings.json is missing a hooks object')",
+   "renderAgentsHooks: throw new Error(`.claude/settings.json hooks.${eventName} must be an array`)",
+   "syncFile: if (e.code !== 'ENOENT') throw e",
+   "syncRoot: if (e.code !== 'ENOENT') throw e",
+   "syncRoot: if (e.code !== 'ENOENT') throw e #2",
+   "syncRoot: if (e.code !== 'ENOENT') throw e #3",
+   "syncRoot: throw new Error('.claude/skills/policy-rules collides with generated .agents/skills/policy-rules')"
+  ],
+  "tools/pr/app_approve.sh": [
+   "<top>: ' top.md ) || exit 2",
+   "<top>: ( R=\"$W/mdctx\"; throwaway_git_init \"$R\" -q -b main && cd \"$R\" || exit 2",
+   "<top>: ( R=\"$W/recut\"; throwaway_git_init \"$R\" -q -b main && cd \"$R\" || exit 2",
+   "<top>: ( R=\"$W/reloc\"; throwaway_git_init \"$R\" -q -b main && cd \"$R\" || exit 2",
+   "<top>: ( cd \"$R\" || exit 2",
+   "<top>: ( cd \"$RD\" || exit 2",
+   "<top>: ( cd \"$RL\" || exit 2",
+   "<top>: ( cd \"$W/reloc\" || exit 2; git checkout -q --detach \"$(cat ../reloc.v)\"",
+   "<top>: ( cd \"$W/reloc\" || exit 2; git checkout -q --detach \"$(cat ../reloc.v)\" #2",
+   "<top>: ( cd \"$W/reloc\" || exit 2; git checkout -q --detach \"$(cat ../reloc.v)\"; git merge -q --no-ff --no-edit \"$(cat ../reloc.h)\" >/dev/null",
+   "<top>: DOTX=$(mktemp -d /tmp/hpo-dotseg.XXXXXX) || exit 2",
+   "<top>: REAL_GIT=$(command -v git) || exit 2",
+   "<top>: W=$(mktemp -d) || exit 2",
+   "<top>: git config merge.claimnotes.driver 'sh -c \"echo FIXTURE-DRIVER-REFUSED >&2; exit 1\"'",
+   "<top>: git rev-parse HEAD > ../ledgerdrv.x; git config --remove-section merge.ledgermerge ) || exit 2",
+   "<top>: printf '#!/bin/bash\\n[ \"$1\" = ls-remote ] && { echo \"fatal: repository not found\" >&2; exit 128; }\\nexec \"%s\" \"$@\"\\n' \"$REAL_GIT\" > \"$W/lsfail/git\"; chmod +x \"$",
+   "<top>: || die \"usage: app_approve.sh --carry <40-hex verdict sha> <40-hex head sha> [<main ref>]\"",
+   "approve: --data-binary @\"$PRIV/review.json\") || die \"the review POST was refused; nothing approved\"",
+   "approve: PRIV=$(mktemp -d \"${TMPDIR:-/tmp}/app_approve.XXXXXX\") || die \"could not create a private directory\"",
+   "approve: [ \"$(git rev-parse refs/hpo-carry/head)\" = \"$sha\" ] || die \"$why, and the fetched head is not $sha\"",
+   "approve: [ $# -eq 3 ] || die \"usage: app_approve.sh [--dry-run] <owner/repo> <pr> <40-hex head sha>\"",
+   "approve: [ -n \"$vsha\" ] || die \"$why\"",
+   "approve: [ -s \"$appid_f\" ] || die \"App id file missing or empty: $appid_f (fail closed)\"",
+   "approve: [[ $pr =~ ^[0-9]+$ ]] || die \"pull request '$pr' is not a number\"",
+   "approve: [[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die \"repo '$repo' is not owner/repo\"",
+   "approve: open(f, \"w\"))' \"$sha\" \"$vurl\" \"$PRIV/review.json\" \"$evsha\" || die \"could not write the review payload\"",
+   "approve: || die \"could not list the files of #$pr (fail closed): $GH_ERR\"",
+   "approve: || die \"could not parse the comments on #$pr\"",
+   "approve: || die \"could not read .github/CODEOWNERS at ref=main (fail closed): $GH_ERR\"",
+   "approve: || die \"minting the installation token failed\"",
+   "approve: || die \"signing the App JWT with $key failed\"",
+   "check_pr: || die \"pull request #$2's JSON has no state or head\"",
+   "claim_merge: ( cd \"$R\" || exit 2",
+   "cqueue: run cicert o/r 7 \"$SHA\"; st $? 1 \"REFUSE: a curl failure that is not transport (exit 60, a certificate)\"",
+   "cqueue: run citransport o/r 7 \"$SHA\"; st $? 0 \"a curl timeout (exit 28) on the installation read, then an answer, is approved\"",
+   "ourcarry: git -c push.negotiate=false push -q -f origin \"$2:refs/heads/carried-head\" >/dev/null 2>&1 || return 2",
+   "run: ( cd \"$W/clone\" || exit 2; export STUB=\"$d\" PATH=\"$W/bin:$PATH\" TMPDIR=\"$d/tmp\" HPO_IDENTITY_DIR=\"${IDDIR:-$W/id}\""
+  ],
+  "tools/pr/app_comment.sh": [
+   "<top>: W=$(mktemp -d) || exit 2",
+   "crun: mkdir \"$W/badnode\"; printf '#!/bin/sh\\necho planted crash >&2; exit 3\\n' > \"$W/badnode/node\"; chmod +x \"$W/badnode/node\"",
+   "post: || die \"could not write the carried body\"",
+   "run: cd \"$R\" || exit 2"
+  ],
+  "tools/pr/app_push.sh": [
+   "<top>: . \"$(dirname -- \"$SELF\")/../../tests/throwaway_git.sh\" && throwaway_git_env || { echo \"FAIL tests/throwaway_git.sh did not load\"; exit 1; }",
+   "<top>: W=$(mktemp -d) || exit 2",
+   "merged_grade: log=$(mktemp \"${TMPDIR:-/tmp}/app_push-grade.XXXXXXXX\") || die \"--recarry: no log file for the merged tree's grade; nothing was minted or pushed\"",
+   "merged_grade_kind: paths=$(mktemp \"${TMPDIR:-/tmp}/app_push-paths.XXXXXXXX\") || { echo \"no temporary file\"; return 2; }",
+   "mintid: mintid() { ( die() { echo \"die $*\"; exit 1; }; . \"$W/tool/app_mint.sh\"; HPO_IDENTITY_DIR=\"$W/twoapps\" MINT_ID=\"$1\" mint_identity",
+   "push_and_open: RV_HEAD=$(git -C \"$wt\" rev-parse HEAD 2>/dev/null) || die \"--reuse: HEAD in $wt does not read back\"",
+   "push_and_open: [ -n \"$RV_HEAD\" ] || die \"--recarry: HEAD in $wt does not read back\"",
+   "push_and_open: [ -n \"$RV_HEAD\" ] || die \"--row-only: HEAD in $wt does not read back\"",
+   "recarry_verdict: [[ $RV_HEAD =~ ^[0-9a-f]{40}$ ]] || { _rv_no \"HEAD does not read back\"; return 1; }",
+   "row_only_checks: ( cd \"$1\" || exit 1",
+   "row_only_verdict: . \"$(dirname -- \"$0\")/../audit/seat/delivery_row.sh\" || { _rv_no \"delivery_row.sh did not load, so the row's path is unknown\"; return 1; }",
+   "row_only_verdict: [[ $RV_HEAD =~ ^[0-9a-f]{40}$ ]] || { _rv_no \"HEAD does not read back\"; return 1; }",
+   "row_only_verdict: || { _rv_no \"the diff against the live head could not be read\"; return 1; }"
+  ],
+  "tools/pr/approve_bot_runs.sh": [
+   "<top>: '' | -*) echo \"usage: approve_bot_runs.sh <approved-file> | --self-test\" >&2; exit 2 ;;",
+   "<top>: . \"$(dirname \"$0\")/app_mint.sh\" || die \"app_mint.sh is not beside this script\"",
+   "main: HPO_IDENTITY_DIR=$(mktemp -d) || die \"no private directory\""
+  ],
+  "tools/pr/approve_held_runs.sh": [
+   "<top>: W=$(mktemp -d) || exit 2"
+  ],
+  "tools/pr/ci_predict.py": [
+   "_load_ratchet_module: raise RuntimeError(f\"cannot load {cand}\")",
+   "eval_class_ratchet: raise TypeError(\"classes is not a mapping\")",
+   "main: return 2"
+  ],
+  "tools/pr/codeql_scope.py": [
+   "write_stand_in: return 3",
+   "write_stand_in: return 3 #2"
+  ],
+  "tools/pr/dependabot_merge.py": [
+   "main: return 2 #3"
+  ],
+  "tools/pr/depgraph.py": [
+   "gh_json: raise RuntimeError(out.stderr.strip() or f\"gh api {path} exited {out.returncode}\")",
+   "main: return 2",
+   "pip_pins: raise ValueError(f\"no file matches {PIP_GLOB}\")"
+  ],
+  "tools/pr/figure_block.py": [
+   "_git: raise Refused(f\"git {' '.join(args)}: {p.stderr.strip() or 'failed'}\")",
+   "_scope: return 0 if mode else 1",
+   "_scope: return 1",
+   "main: return 1",
+   "main: return 2",
+   "parse: raise Refused(f\"line {i + 1}: a figure-block marker that does not parse: {lines[i][:80]!r}\")",
+   "parse: raise Refused(f\"line {j + 1}: a figure-block opens inside another\")",
+   "run_instrument: raise Refused(f\"`{name}` exited {p.returncode}: {(p.stderr or p.stdout).strip()[-300:]}\")",
+   "run_instrument: raise Refused(f\"`{name}` printed nothing after its filter\")"
+  ],
+  "tools/pr/gh_comment.py": [
+   "main: return 2"
+  ],
+  "tools/pr/head_note.py": [
+   "main: return 1",
+   "main: return 2"
+  ],
+  "tools/pr/local_alerts.py": [
+   "read: raise alert_list.ReadFailed(f\"{path}: HTTP {status}\")"
+  ],
+  "tools/pr/merge_main_bot.py": [
+   "gh_json: raise RuntimeError(f\"gh api {path}: {r.stderr.strip()}\")",
+   "git: raise RuntimeError(f\"git {' '.join(args)}: rc={r.returncode} {r.stderr.strip()}\")",
+   "main: return 1"
+  ],
+  "tools/pr/prepr.sh": [
+   "<top>: BASE=$(git merge-base origin/main HEAD 2>/dev/null) || { echo \"REFUSE pr-body: HEAD has no merge base with origin/main; fetch it\"; exit 1; }",
+   "<top>: [ -f \"${2:-}\" ] || { echo \"REFUSE pr-body: no body at ${2:-}\"; exit 2; }",
+   "<top>: [ -f \"${2:-}\" ] || { echo \"fill-red: no body at ${2:-}\"; exit 2; }",
+   "<top>: case $so in 0) echo \"selftest-owed: yes\" ;; 1) echo \"selftest-owed: no\" ;; *) exit 2 ;; esac",
+   "<top>: cd \"$(git rev-parse --show-toplevel)\" || exit 2",
+   "full_optin_check: exit 2"
+  ],
+  "tools/pr/push.sh": [
+   "<top>: *) say REFUSE \"head\" \"could not rewrite $BODY\"; exit 3 ;;",
+   "<top>: --*)          printf 'push.sh: unknown option %s\\n' \"$1\" >&2; exit 2 ;;",
+   "<top>: 1) say REFUSE \"head\" \"no \\`## Head\\` heading to write into\"; exit 3 ;;",
+   "<top>: 2) say REFUSE \"head\" \"the \\`## Head\\` section holds a code fence; this reader does not track fences, so write the SHA by hand\"; exit 3 ;;",
+   "<top>: [ -f \"$BODY\" ] || { printf 'push.sh: REFUSE   no body at %s\\n' \"$BODY\" >&2; exit 2; }",
+   "<top>: [ -n \"$BR\" ] || { say REFUSE \"branch\" \"HEAD is detached, so no branch of this repository is a pull request's head\"; exit 2; }",
+   "<top>: cd \"$(git rev-parse --show-toplevel)\" || exit 2",
+   "<top>: exit 2",
+   "<top>: exit 2 ;;",
+   "<top>: exit 3",
+   "<top>: exit 3 #2",
+   "<top>: exit 4",
+   "<top>: exit 4 #2",
+   "<top>: say REFUSE \"create\" \"the branch reached the remote and \\`gh pr create\\` failed, so no pull request was opened FROM HERE. If one is already open on $BR its body ",
+   "head_section_names: [ -n \"$pfx\" ] || return 1",
+   "push_branch: git push --set-upstream origin \"$BR\" || { say REFUSE \"push\" \"git push failed\"; exit 5; }",
+   "write_head: ' \"$body\" \"$body\" > \"$tmp\" || { rm -f \"$tmp\"; return 3; }",
+   "write_head: mv \"$tmp\" \"$body\" || return 3"
+  ],
+  "tools/release/stamp.py": [
+   "rewrite_card_version: raise ValueError(\"could not rewrite CARD_VERSION\")"
+  ],
+  "tools/replay/install_replay.py": [
+   "_check_baseline_ref: raise SystemExit(f\"baseline ref {ref!r} is not fetched locally: fetch tags or pass --baseline\")",
+   "main: return 1",
+   "newest_release: raise SystemExit(f\"no release tag merged into {head}: fetch tags, or pass --baseline\")",
+   "replay_all: return 1",
+   "replay_all: return 1 if bad_bundles or compared == 0 else 0"
+  ],
+  "tools/replay/release_speed.py": [
+   "checkout: raise SystemExit(2)",
+   "child: raise SystemExit(f\"no solve was seen on {fixture.name}: nothing measured\")",
+   "main: return 1 if run(args.old, args.new, fixtures, args.rounds, args.plant) else 0",
+   "main: return 2 #2",
+   "measure: raise SystemExit(2)",
+   "measure: raise SystemExit(2) from exc",
+   "perturb_doc: raise ValueError(\"fixture has no nonzero continuous parameter to perturb\")",
+   "plant_check: return 0 if ok else 1"
+  ],
+  "tools/site/day_chart.mjs": [
+   "main: console.log(`FAIL ${page}: no such page`); return 1;",
+   "main: if (e.code !== \"ENOENT\") throw e;",
+   "main: if (structural.length) return 1;",
+   "main: return 2;"
+  ]
+ }
+}
