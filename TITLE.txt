@@ -1,0 +1,1 @@
+fix: a store builds its document after the startup read, not before
