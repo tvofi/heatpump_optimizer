@@ -1,0 +1,1 @@
+fix(writes): every command to a device leaves through one door, is recorded once it landed, and is sent again within a bound
