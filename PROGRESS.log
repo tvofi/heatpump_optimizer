@@ -51,3 +51,4 @@
 1798775875 HB load 2.61; hubnofilter running 38m lines=1 last=RESULT shipped {"arm": "shipped", "cpu": 26.3, "load1": 3.26953125, "reading": {; selftests ended rc=0 lines=135 last=RESULT load1=3.71; selftests2 running 15m lines=30 last=tools/pr/push.sh 0 2.1s offline_spy: tools/pr/push.sh rc=0 network=0 remote_git=
 1798776173 HB alive
 1798776178 HB load 1.93; hubnofilter ended rc=0 lines=2 last=every_value FAILED -9 ; selftests ended rc=0 lines=135 last=RESULT load1=3.71; selftests2 running 20m lines=31 last=tools/audit/seat/update_pr.sh 0 423.2s offline_spy: tools/audit/seat/update_pr.s
+1798776481 HB load 1.37; checks ended rc=0 lines=0 last=; hubalone running 4m lines=4 last=every_value 240 s rss 2602 MB; hubnofilter ended rc=0 lines=2 last=every_value FAILED -9 ; selftests ended rc=0 lines=135 last=RESULT load1=3.71; selftests2 ended rc=0 lines=35 last=RESULT load1=2.82
