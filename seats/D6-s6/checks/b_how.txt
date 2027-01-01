@@ -249,3 +249,4 @@ H690 ~ tests/rolling.py ~ breach_learned < breach_plain,
 H691 ~ tests/rolling.py ~ abs(float(drift[-1]) - 1.0) < 0.12,
 H692 ~ tests/rolling.py ~ overshoot < 3.0,
 H696,H698,H700 ~ tests/stress.py ~ documented = {5.0: (19.4, 53)
+H162 ~ www/heatpump-optimizer-card.js ~ "series.lower_floor_modelled": "Lower floor (modelled)",

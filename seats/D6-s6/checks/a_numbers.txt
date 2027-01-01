@@ -129,4 +129,4 @@ G2674,G2681 | assistant.STAGING_TTL_SECONDS==300
 G1612 | 7//2==3
 G554,G1904,G1911 | accuracy.REFIT_SETTLED_DAYS==3
 G1645 | setup_history.SPAN.days==10
-G2443 | __import__('heatpump_optimizer.thermal_model',fromlist=['x']).ThermalModel(__import__('heatpump_optimizer.thermal_model',fromlist=['x']).ThermalParameters()).compute_cop(7.0)==const.DEFAULT_HEAT_PUMP_COP_NOMINAL
+G2443 | thermal_model.ThermalModel(thermal_model.ThermalParameters()).compute_cop(7.0)==const.DEFAULT_HEAT_PUMP_COP_NOMINAL
