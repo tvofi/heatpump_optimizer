@@ -4757,7 +4757,7 @@ def _p2_registry(sources):
                      "the solve's vectorised objective, not a published figure",
                  "optimizer.py::HeatPumpOptimizer._energy_cost_fn.energy_cost":
                      "the solve's vectorised objective, not a published figure",
-                 "dhw_charges.py::commit_charges.cost":
+                 "dhw_charges.py::run_cost":
                      "ranks candidate charges at the planning prices; publishes nothing",
              }),
         # #4559 (P8): a money figure's currency keeps the adopted code while
