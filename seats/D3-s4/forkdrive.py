@@ -62,6 +62,19 @@ def sections(path, cuts):
     opens = [any(isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and getattr(n.value.func, "attr", "") == "section" for n in body[a:b]) for a, b in zip(cuts, ends)]
     return [next((j + 1 for j in range(i + 1, len(cuts)) if opens[j]), len(cuts)) for i in range(len(cuts))]
 
+def readers(mut):
+    """Lines of the package, inside functions, that read the constant ``mut`` rewrites: {file: {line}}."""
+    name = re.match(r"\s*(\w+)", mut["old"]).group(1); out = {}
+    for base, _, fs in os.walk(os.path.join(ROOT, PKG)):
+        for f in fs:
+            if f.endswith(".py") and name in (src := open(os.path.join(base, f)).read()):
+                for fn in ast.walk(ast.parse(src)):
+                    if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        for n in ast.walk(fn):
+                            if isinstance(n, ast.stmt) and not isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and any(getattr(x, "id", getattr(x, "attr", None)) == name for x in ast.walk(n) if isinstance(x, (ast.Name, ast.Attribute))):
+                                out.setdefault(os.path.relpath(os.path.join(base, f), os.path.join(ROOT, PKG)), set()).update(range(n.lineno, n.end_lineno + 1))
+    return out
+
 def namespace(path):
     m = types.ModuleType("__main__"); m.__file__ = path; sys.modules["__main__"] = m
     sys.path[0] = os.path.dirname(os.path.abspath(path)); sys.argv = [path]
@@ -110,16 +123,14 @@ def swap_plan(mut):
     p = os.path.join(ROOT, mut["file"]); src = open(p).read(); ls = src.splitlines(True)
     ls[mut["line"] - 1] = mut["new"] + "\n"
     a = tree_of(compile(src, p, "exec", dont_inherit=True)); b = tree_of(compile("".join(ls), p, "exec", dont_inherit=True))
-    if a.keys() != b.keys(): return None
-    diff = [k for k in a if own(a[k]) != own(b[k])]
+    diff = [k for k in a if k not in b or own(a[k]) != own(b[k])]  # a guard switched off may take a generator expression with it
     if not diff: return "same"
     OPT = 0x02
-    if any(not a[k].co_flags & OPT for k in diff): return None
+    if any(not a[k].co_flags & OPT for k in diff if k in b): return None
     keys = set(diff)
     for k in a:  # enclosing functions carry the new nested code in their constants
         if a[k].co_flags & OPT and any(isinstance(c, types.CodeType) and (keys & tree_of(c).keys()) for c in a[k].co_consts): keys.add(k)
-    if any(a[k].co_freevars != b[k].co_freevars for k in keys): return None
-    return {k: b[k] for k in keys}
+    return {k: b[k] for k in keys if k in b and a[k].co_freevars == b[k].co_freevars} or None
 
 def serve_mutant(mut):
     """Modules imported after the fork load the mutated source (the swap covers those already loaded)."""
@@ -202,7 +213,9 @@ def drive(path, reachf, anchors, out):
         f = m["file"].split(PKG)[1]
         if plan is None and "REBIND" not in os.environ: rec(m, "noswap"); continue
         sp = [i for i, r in enumerate(R["spans"]) if m["line"] in r["hits"].get(f, ())]
-        if plan is None: sp = [i for i, r in enumerate(R["spans"]) if f in r["hits"]]; plan = {}
+        if plan is None:
+            use = readers(m) if m["kind"] == "CONST" else {}
+            sp = [i for i, r in enumerate(R["spans"]) if any(use[q] & set(r["hits"].get(q, ())) for q in use)] or [i for i, r in enumerate(R["spans"]) if f in r["hits"]]; plan = {}
         if not plan and not sp: rec(m, "unreached"); continue
         # a multi-line statement reports its first line: widen to the enclosing function's span
         if not sp:
