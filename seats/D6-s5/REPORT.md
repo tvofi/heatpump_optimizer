@@ -4,11 +4,11 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. Counts only; no timing is c
 
 ## Result
 
-4225 units in 198 files: 2677 true, 242 false, 17 stale, 387 unverifiable, 787 without a claim. 77 findings, 12 non-findings.
+4225 units in 198 files: 2733 true, 254 false, 17 stale, 415 unverifiable, 806 without a claim. 77 findings, 12 non-findings.
 
 ## Method
 
-`units.tsv` is the enumerator's output for the seat. `checks/*.jsonl` holds one read-only command per claim and the pattern its output must show; `run_checks.py` runs them all and writes `LEDGER.tsv`. A command that does not show its pattern is rowed unverifiable, never decided. Helpers proposed the commands; the seat read every contradiction against the code, overruled those that were only strict readings (`checks/zz_judge.jsonl`) and read about a third of the true rows. The product modules' messages were judged by the seat alone.
+`units.tsv` is the enumerator's output for the seat. `checks/*.jsonl` holds one read-only command per claim and the pattern its output must show; `run_checks.py` runs them all and writes `LEDGER.tsv`. A command that does not show its pattern is rowed unverifiable, never decided. Helpers proposed the commands. The seat read every contradiction with its deciding line. Of the true rows it read all in the product modules, steward, web-fragments, most rule files and the first part of setup.md, and about a third in the handover, the rulings, dev/README.md and about forty instrument pages; the true rows of the other instrument pages, tests/README.md, INSTRUMENTS.md, sweep_template.md and archscore's ABOUT.md rest on their executed command and a helper's reading. It overruled contradictions that were only strict readings (`checks/zz_judge.jsonl`). The product modules' messages were judged by the seat alone.
 
 ## Findings
 
@@ -114,9 +114,9 @@ CLAUDE.md states 6 facts that the deciding code, configuration or file contradic
 - line 136 (`75ca6a2b45`, false): Not all briefs are in the owner's words: D16.md says its wording was drafted by the seat under mandate, and D17.md is worded as D16's is (dev/governance/dimensions/D16.md, D17.md).
 - line 188 (`ac7cde8747`, stale): The Delivery-status table is frozen (dev/programme/plan-2026-09-open-issues.md:154) and holds merge rows; a filed issue does not enter it. It needs a disposition under delivery-status-tracking.md, not a table entry.
 
-### D6-s5-09 — dev/README.md: 16 statements the tree contradicts
+### D6-s5-09 — dev/README.md: 15 statements the tree contradicts
 
-dev/README.md states 16 facts that the deciding code, configuration or file contradicts.
+dev/README.md states 15 facts that the deciding code, configuration or file contradicts.
 
 - severity low, hygiene, class guess I5
 - value: 16 contradicted units
@@ -271,16 +271,29 @@ dev/programme/RULINGS.md states 2 facts that the deciding code, configuration or
 
 The open entries D6-s5-13 count 1 sentences in this file without naming them, so at least 1 of the 2 are new.
 
-### D6-s5-19 — docs/setup.md: 8 statements the tree contradicts
+### D6-s5-19 — docs/setup.md: 21 statements the tree contradicts
 
-docs/setup.md states 8 facts that the deciding code, configuration or file contradicts.
+docs/setup.md states 21 facts that the deciding code, configuration or file contradicts.
 
 - severity low, hygiene, class guess I5
-- value: 8 contradicted units
+- value: 21 contradicted units
 - command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file docs/setup.md`
 - perturbation: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file docs/setup.md --perturb: the contradicted sentences are dropped from the document in memory; changing the deciding line instead moves it too → 0
 - fix: Correct or cut the listed sentences; no code change.
 
+- line 3 (`be1fc284e9`, false): docs/img/setup holds 8 PNGs; the flow also shows price_tibber/price_sensor, scenario_savings, building, building_describe, building_extras/thermal, zones, dhw, weather_sensitivity and the assistant screens (config_flow.py:2865,3142-3362; assistant_flow.py:693,730), none pictured
+- line 9 (`997363620a`, false): configuration.md does not follow menu order: UI has Away, Room thermometers, Hot water (config_flow.py:1513-1515) before Grid pages; the document puts Grid peak tariff before Away and Room thermometers far after; its setup part also puts Quick setup before the device pre-fill page that the UI shows first
+- line 13 (`df4d38c7a1`, false): the only renderer in the tree draws 01 and 03 alone, from en.json plus a hand-written FIELDS/MENU list, not the form definitions (docs/img/setup/render_first_screen.mjs:26-38); the other six PNGs have no generator
+- line 14 (`33d0a6ed10`, false): 04-quick-setup.png shows old texts (says the next screen offers the device pre-fill; says a throttling valve is needed for wood), but en.json now says 'No throttling mixing valve is required' and quick setup follows the device page; 02's on/off switch help also lacks the turned-back-on sentence
+- line 15 (`57737901c0`, false): 04-quick-setup.png shows old texts (says the next screen offers the device pre-fill; says a throttling valve is needed for wood), but en.json now says 'No throttling mixing valve is required' and quick setup follows the device page; 02's on/off switch help also lacks the turned-back-on sentence
+- line 39 (`b493ee1ef5`, false): the weather forecast is not the one required input: the price token or price sensor is also vol.Required (config_flow.py:2861), and a failed forecast does not stop planning (coordinator.py:4623)
+- line 80 (`ac3dbca034`, false): table says learned correction works without an indoor sensor; the bias only moves via track_comfort, which returns False with no indoor sensor and no whole room list (thermal_learning.py:747-749, thermal_model.py:1701-1704)
+- line 82 (`84195109a7`, false): Also needs is '—', but control writes only from the kW-per-Hz map, which is fed only when a heat-pump power meter reads (coordinator.py:7723-7725, 4299); with no meter recommend() returns None and nothing is written (freq_control.py:266-268)
+- line 91 (`3f26ab0f6b`, false): says an indoor sensor is needed; on a single-zone house with a room list and no indoor sensor the plan starts from the rooms' mean (coordinator.py:1762-1770, 4255; rooms.py:95-118)
+- line 92 (`5d5e559c13`, false): says an indoor sensor is needed; the house learner is not frozen when a whole room list stands in (learner_room_unread returns None, thermal_model.py:1701-1705; coordinator.py:6673)
+- line 93 (`4d60b330a4`, false): Two zones column says yes, but on a two-zone house without zone groups no room lifts the comfort floor: gate returns 'two_zone' (rooms.py:262-282, coordinator.py:4081)
+- line 97 (`b694e45bea`, false): the check publishes a plan on 22 chosen installs (E, F, F minus/E plus each axis, E at each control level), not on every one of the 1280 the table enumerates (tools/audit/enumerate.py:958-965, tests/doc_claims.py:6179)
+- line 125 (`d62a73cf35`, false): README's Quick start diagram has the order wrong: it draws Quick setup then the device page (README.md:404-405), but the code shows the device page first, then the questions (config_flow.py:3084-3086, 2996); it also omits the optional scenario_savings step (scenario_offer.py:724-726)
 - line 197 (`d67697d905`, false): Quick setup is the third page of the System overview & setup menu, after setup_overview and setup_check (config_flow.py:1504-1508, display order per :1482-1483), not the second
 - line 263 (`1a75b8a2f8`, false): The device page runs BEFORE the Quick setup questions page (config_flow.py:3083-3085); submitting that page goes to the finish menu (or a late-suggestion offer only), not to the device read as the next step
 - line 278 (`619dc2fe51`, false): This section is the Quick setup path, where after the device page the wizard goes to the house questions, not the menu (config_flow.py:2996); only the non-quick path goes to the menu
@@ -290,17 +303,16 @@ docs/setup.md states 8 facts that the deciding code, configuration or file contr
 - line 326 (`23b33f2061`, false): the option is 'Describe my building', not a 'Quick setup questionnaire'; Quick setup is a separate finish-menu path (config_flow.py:3158, 3043)
 - line 356 (`b79095d9c9`, false): Configure has no page for the entry name, price source, weather entity or Tibber token the wizard asks (config_flow.py:1634-1636, step 'user' only; reached by Reconfigure)
 
-### D6-s5-20 — tools/audit/archscore/ABOUT.md: 18 statements the tree contradicts
+### D6-s5-20 — tools/audit/archscore/ABOUT.md: 17 statements the tree contradicts
 
-tools/audit/archscore/ABOUT.md states 18 facts that the deciding code, configuration or file contradicts.
+tools/audit/archscore/ABOUT.md states 17 facts that the deciding code, configuration or file contradicts.
 
 - severity low, hygiene, class guess I5
-- value: 18 contradicted units
+- value: 17 contradicted units
 - command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/archscore/ABOUT.md`
 - perturbation: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/archscore/ABOUT.md --perturb: the contradicted sentences are dropped from the document in memory; changing the deciding line instead moves it too → 0
 - fix: Correct or cut the listed sentences; no code change.
 
-- line 74 (`6130e48a07`, false): the recorded calibration has the score itself refusing attempt 09 (admissible false, WORSENS: tools/audit/archscore/calibration/expected.json:1065), so the behaviour suite is not the only thing that sees it
 - line 91 (`c375076a4e`, false): Only controls.py sub asserts one occurrence (planted/controls.py:25); red-team scripts such as 09 and 02 rewrite by AST with no assert, and 09 matching nothing just prints 'gutted 0' (planted/redteam/09_delete_away_setback.py)
 - line 120 (`cd0ac947f6`, false): Discarded results are not roots, but a local bound to the result IS followed: event_roots evaluates each argument in the local environment (metrics/hub_solve_writes.py eng._local_env / eng.ev); 'w = _pw(self._on_ev); sub(w)' measures 1 site, 'w = _pw(...)' alone 0
 - line 120 (`19a93db838`, false): Today's tree reads 0, not 41: no scheduled-cycle hub writer is listed or allowed (tests/arch_score_head.py CYCLE_HUB_WRITERS = {}); vector.measure on the tree gives hub_solve_writes 0 with and without C16b
@@ -319,7 +331,7 @@ tools/audit/archscore/ABOUT.md states 18 facts that the deciding code, configura
 - line 499 (`03296484fb`, false): the stored vectors read duplication_copies 60 on both sides of ca937daa, not 43 (tools/audit/archscore/calibration/corpus_vectors.json)
 - line 524 (`899bce728a`, false): tests/structure_budgets.json:12 records duplication_copies 0, not 1 shared copy (the gap census now reads 3); the superset/adjacent-pairs part holds (tests/arch_score_head.py:162)
 
-The open entries D6-s5-08, D6-s5-15 count 10 sentences in this file without naming them, so at least 8 of the 18 are new.
+The open entries D6-s5-08, D6-s5-15 count 10 sentences in this file without naming them, so at least 7 of the 17 are new.
 
 ### D6-s5-21 — tools/audit/seat/INSTRUMENTS.md: 8 statements the tree contradicts
 
@@ -1103,17 +1115,17 @@ The open entries D6-s5-39 count 6 sentences in this file without naming them, so
 - known open D6-s5-20 still reproduces: tools/audit/seat/instruments/bus.sh.md holds contradicted sentences (the entries name 4 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/seat/instruments/bus.sh.md` → 4 contradicted units: 3b70c17d7a, dccdc0ae97, 1099218be7, 89eb4c379b
 - known open D6-s5-21 still reproduces: tools/audit/seat/instruments/ci_probe.py.md holds contradicted sentences (the entries name 1 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/seat/instruments/ci_probe.py.md` → 1 contradicted units: fa6d13dccd
 - known open D6-s5-28 still reproduces: tools/audit/seat/instruments/mutant_run.py.md holds contradicted sentences (the entries name 1 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/seat/instruments/mutant_run.py.md` → 1 contradicted units: 9ac914a27a
-- every unit of the seat's cells is rowed, and a planted sentence is refused: `python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s5/LEDGER.tsv --plant --seat D6-s5 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894` → RESULT units=4225; RESULT rows=4110; RESULT claims=3323; RESULT false=242; RESULT stale=17; RESULT true=2677; RESULT unverifiable=387; RESULT unrowed=115; RESULT orphan=0; RESULT malformed=0;    unrowed dev/programme/RULINGS.md#02134d9f38;    unrowed dev/programme/RULINGS.md#118a9a066f;    unrowed dev/programme/RULINGS.md#21a2d6a106;    unrowed dev/programme/RULINGS.md#288566a28b;    unrowed dev/programme/RULINGS.md#3d1abe4655;    unrowed dev/programme/RULINGS.md#4659478944;    unrowed dev/programme/RULINGS.md#492cf939d9;    unrowed dev/programme/RULINGS.md#4a92f58f43;    unrowed dev/programme
-- claims that held: each row's command prints the deciding line: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py` → 2677 true units, 0 undecided checks
+- every unit of the seat's cells is rowed, and a planted sentence is refused: `python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s5/LEDGER.tsv --plant --seat D6-s5 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894` → RESULT units=4225; RESULT rows=4225; RESULT claims=3419; RESULT false=254; RESULT stale=17; RESULT true=2733; RESULT unverifiable=415; RESULT unrowed=0; RESULT orphan=0; RESULT malformed=0; RESULT plant_refused=1 planted_units=1 in .claude/skills/steward/SKILL.md
+- claims that held: each row's command prints the deciding line: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py` → 2733 true units, 0 undecided checks
 - relative links and #anchors of the seat's documents resolve: `python3 dev/audit/rounds/round13/D6/s5/links.py` → 0 dead of 176
 - install-dependent setup.md claims hold on the deciding levels of --population that the code branches on (two_zone_mode, mixing_valve_mode, tank sizes): `python3 tools/audit/check_scopes.py --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --population` → read from the deciding branches, not run on every level
 
 ## Not finished
 
-- D6.M2: 387 claims have no deciding source in the tree: dated owner quotes, GitHub and host state, past events, third-party behaviour. Each is named in not_reached and its reason is in LEDGER.tsv.
+- D6.M2: 415 claims have no deciding source in the tree: dated owner quotes, GitHub and host state, past events, third-party behaviour. Each is named in not_reached and its reason is in LEDGER.tsv.
 - D6.M2: host blocked (developer.tibber.com): the HEAD check of each external link to these hosts; the orchestrator's note says the lead's request answered 200
 - D6.M2: host blocked (github.com): SECURITY.md's advisory form answers 403 without a login, so that one link is unread
-- D6.M2: How far a true row reaches: most rest on a grep of the deciding line, not on running it. Helpers proposed the commands; the seat read every contradiction and about a third of the true rows.
+- D6.M2: How far a true row reaches: most rest on a grep of the deciding line, not on running it. Helpers proposed the commands. The seat read every contradiction with its deciding line. Of the true rows it read all in the product modules, steward, web-fragments, most rule files and the first part of setup.md, and about a third in the handover, the rulings, dev/README.md and about forty instrument pages; the true rows of the other instrument pages, tests/README.md, INSTRUMENTS.md, sweep_template.md and archscore's ABOUT.md rest on their executed command and a helper's reading.
 - D6.M2: No claim was checked in a live Home Assistant or a browser, and install-dependent claims were read on the deciding branches rather than run on every level of --population.
 - D6.M1: Redispatched items on en.json, the other translations, the card, the plan record and other modules lie outside this seat's cells and were not measured.
 

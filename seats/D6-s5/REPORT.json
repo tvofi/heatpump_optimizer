@@ -839,13 +839,13 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "LEDGER.tsv rows every unit (787 no-claim, 3438 claims). Redispatched items on files outside this seat's cells are not_reached."
+   "evidence": "LEDGER.tsv rows every unit (806 no-claim, 3419 claims). Redispatched items on files outside this seat's cells are not_reached."
   },
   {
    "step": "D6.M2",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s5 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4225,
-   "examined": 3838,
+   "examined": 3810,
    "not_reached": [
     ".claude/skills/steward/SKILL.md: 6 units with no deciding source in the tree: 0e66bec9ce, 4caffaed6b, 539fb708af, 47ff67327a, 2c1a95f054, b4f7f61acf",
     ".claude/workflows/web-fragments.md: 14 units with no deciding source in the tree: d27bf26342, be2c1fb155, 00c5abf39b, bd9349409c, 47853fe4ab, d081cf121a, 15de12b238, 5922538053, 9ab1603da5, 151107846f, d9866114f9, 3f6fabc682, f97bd516fb, aa1b680fc8",
@@ -860,10 +860,10 @@
     "dev/governance/rules/defect-root-cause.md: 4 units with no deciding source in the tree: d16726e953, bd4f2800ae, 090412f969, d4961ed370",
     "dev/governance/rules/finding-propagation.md: 1 units with no deciding source in the tree: 2b41097242",
     "dev/programme/HANDOVER.md: 66 units with no deciding source in the tree: 42a625cc77, 7dfc51d58e, 984f4ad822, 3ebf14701c, 14907c00ea, a5b22d7ad7, 1201ec8328, b94261b4a2, 1b20f4a8ba, dc9193467f, 02e809aa6e, 4df7dd5271, 74e892e97b, b7a966d41c, 3f140bbb60, f60a3cb75b, ae259c9f08, 8e11ffbb89, 5693a1d1ee, 271b1ac370, 669050e1ae, d619a53754, d13c0282e6, 181317a72d, 276c3d620d, 5261af3082, 98ee1c942e, d53e0a2c52, f4f3bfd746, 6203215e35, 70725621c7, 48644110d4, 1cb72aceeb, 8e4eed8300, a12e7fdbd8, 90ab31d403, 5f8db7b4b8, 219b65cda9, 7213223560, 16c0b10166, d73998e91f, f19ed85feb, 9d44b03504, cdc2474ca4, f4a1fe912d, 94c43a0f15, fdc892e70c, 70074f7a7b, d5a7a6c177, 7cfe4e1063, 1ccf47dbbb, 3c799044e9, 27190f6b5a, edcf6a9017, 09b36ffeee, bd35d73083, 300e9ddf60, c74f4eaf04, cc4ed685bc, 03e754b325, b0079a8168, 49210c98db, c739ad4e6c, 9b01694d20, 2f0a7d9e3b, d26e5b0ba5",
-    "dev/programme/RULINGS.md: 165 units with no deciding source in the tree: 10f5f4273e, d18ff2b351, ba4459a314, a954f1c38c, 04ec7f624f, bea6e43792, 0b8d96d997, e6b1f6a315, 315f15b6ef, c961ebc2f4, 0f1fa09217, ff09655631, baf96deb59, 5d1768e8bc, 202896781d, be878d06b4, fb675fb296, dc74f3f1cd, b469a368f1, 50caf2ce4d, f7d35690e6, 1e74c4e52c, c2b55ad254, 0b6b34a4b3, ca19e85859, 5b9e88745b, a9585cfd64, d13a686fdf, 8ac35f292a, 21a48ab8a1, f334939233, 7590c65f72, dcea5b44ec, 3bb8c4f860, 3d8698f345, 2caa64a1ec, c4fbf4a016, 0353c3b292, ac8c079b89, dceb1cd8bf, 9792eeb60d, 34588bad23, 980a8f84bc, da773587e1, 69c5e620d3, 9697bd4969, 1e0886d1a0, 2fd9afb41b, 8687f5a87a, a2c67ce138, f798c068d3, a7005c8f9f, a1cca14d12, 81dda22ab4, b0253f1314, b7714a5261, a59aae4232, d3b82fc21e, 803c732c34, a268cd931f, 6f70aee92e, 20b0ec2acd, 3a33af635c, be715f4b61, 6eedd23541, 1b8fba9f74, 580ede9921, 270e64c981, 6e49cd7e84, 75ebe08868, 8a27598098, 93ae2ed6be, 36a81fe230, 3bc8abe304, a649208305, 1a9b2d5496, 90f855cc30, 25313f09f1, f061fc406e, 8025571606, 74de619b25, 6512a0a29c, 13e6222cae, 383af483d9, a3ea11e0fb, e8c16fbf26, 7d4bd64cae, d70e6a4783, 96980fc415, 0fff6bdc30, 2d095d4dfa, 2448dbed96, ccdfc747e6, c108e8364d, cb08ab6937, 03441dc645, 9db1d2799d, d59c084e94, d2160ca5e9, 27331fe97b, cb8636510f, 6233f9d198, 25b01d90fa, 49b9ea949c, f45b32ea98, 50ced7da3f, 26ce6db2e6, 6bbcc7035d, 08a5c10a8d, 648d956cff, ade5c40f0b, d17481f61b, 1d70d2efd9, f4166b3538, 3e08873845, 5d1d39092a, 01b12bacfe, 31988999fc, da3822b8d6, b496a1ba3e, 4cf55df55a, d4a6d277eb, 383dacc765, cd6d5c68cd, 57be5e0da0, b006a58ede, 575c35db7b, 4134d1ca4f, 6a15b4fbcb, 2feaf2b58d, e7540384e0, 1ed67c73a4, dd989b75d1, b3e2828bf9, 185440045c, d2dab1e283, 7c3d6e9333, 189c5c2e58, 7e2103ff05, 8475c4cdbf, 2d3b2bb10e, 951f8f8f71, 66afd9a28a, d341edcd4a, 053902bc8c, 9509a3a105, 77309c6218, 98ad922a15, b2e0798ad7, d32f27c2a8, 6ed500f371, 59c6629c8c, 14fa871da7, 8c2deb2a28, 8bd0a7d2fc, ce4ea2956e, 540a471fed, e903e82909, 829a723ce9, 6eae18a7f7, 481121ce06, 744babadef, 0883447382, ccfd2cae15, fe67d0d143",
-    "docs/setup.md: 3 units with no deciding source in the tree: 5a7a76de2c, 26bb1b598f, b0a1daa9b6",
+    "dev/programme/RULINGS.md: 189 units with no deciding source in the tree: 10f5f4273e, d18ff2b351, ba4459a314, a954f1c38c, 04ec7f624f, bea6e43792, 0b8d96d997, e6b1f6a315, 315f15b6ef, c961ebc2f4, 0f1fa09217, ff09655631, baf96deb59, 5d1768e8bc, 202896781d, be878d06b4, fb675fb296, dc74f3f1cd, b469a368f1, 50caf2ce4d, f7d35690e6, 1e74c4e52c, c2b55ad254, 0b6b34a4b3, ca19e85859, 5b9e88745b, a9585cfd64, d13a686fdf, 8ac35f292a, 21a48ab8a1, f334939233, 7590c65f72, dcea5b44ec, 3bb8c4f860, 3d8698f345, 2caa64a1ec, c4fbf4a016, 0353c3b292, ac8c079b89, dceb1cd8bf, 9792eeb60d, 34588bad23, 980a8f84bc, da773587e1, 69c5e620d3, 9697bd4969, 1e0886d1a0, 2fd9afb41b, 8687f5a87a, a2c67ce138, f798c068d3, a7005c8f9f, a1cca14d12, 81dda22ab4, b0253f1314, b7714a5261, a59aae4232, d3b82fc21e, 803c732c34, a268cd931f, 6f70aee92e, 20b0ec2acd, 3a33af635c, be715f4b61, 6eedd23541, 1b8fba9f74, 580ede9921, 270e64c981, 6e49cd7e84, 75ebe08868, 8a27598098, 93ae2ed6be, 36a81fe230, 3bc8abe304, a649208305, 1a9b2d5496, 90f855cc30, 25313f09f1, f061fc406e, 8025571606, 74de619b25, 6512a0a29c, 13e6222cae, 383af483d9, a3ea11e0fb, e8c16fbf26, 7d4bd64cae, d70e6a4783, 96980fc415, 0fff6bdc30, 2d095d4dfa, 2448dbed96, ccdfc747e6, c108e8364d, cb08ab6937, 03441dc645, 9db1d2799d, d59c084e94, d2160ca5e9, 27331fe97b, cb8636510f, 6233f9d198, 25b01d90fa, 49b9ea949c, f45b32ea98, 50ced7da3f, 26ce6db2e6, 6bbcc7035d, 08a5c10a8d, 648d956cff, ade5c40f0b, d17481f61b, 1d70d2efd9, f4166b3538, 3e08873845, 5d1d39092a, 01b12bacfe, 31988999fc, da3822b8d6, b496a1ba3e, 4cf55df55a, d4a6d277eb, 383dacc765, cd6d5c68cd, 57be5e0da0, b006a58ede, 575c35db7b, 4134d1ca4f, 6a15b4fbcb, 2feaf2b58d, e7540384e0, 1ed67c73a4, dd989b75d1, b3e2828bf9, 185440045c, d2dab1e283, 7c3d6e9333, 189c5c2e58, 7e2103ff05, 8475c4cdbf, 2d3b2bb10e, 951f8f8f71, 66afd9a28a, d341edcd4a, 053902bc8c, 9509a3a105, 77309c6218, 98ad922a15, b2e0798ad7, d32f27c2a8, 6ed500f371, 59c6629c8c, 14fa871da7, 8c2deb2a28, 8bd0a7d2fc, ce4ea2956e, 540a471fed, e903e82909, 829a723ce9, 6eae18a7f7, 481121ce06, 744babadef, 0883447382, ccfd2cae15, fe67d0d143, 6cfa96e10f, 4a92f58f43, d50a9c7bc3, 02134d9f38, d9658ff9f8, 288566a28b, 65062974fe, 5112298b52, c9dc3ba8a5, f06a47d51f, 9aba3961ca, b10ac10e11, 56c6100e1a, 746496e1be, 979c29e498, a8abf3d5d8, d9d0aaa1ad, aca484b0ce, f25f5db6d4, 6be5d20c63, 21a2d6a106, 492cf939d9, 118a9a066f, b64138cd9e",
+    "docs/setup.md: 6 units with no deciding source in the tree: 6edcc2baba, f27efb6b4a, f1da00c8e8, 5a7a76de2c, 26bb1b598f, b0a1daa9b6",
     "tests/README.md: 6 units with no deciding source in the tree: 9443e747e2, 326fc41b64, b851a071d8, c9259afa1a, cdb4023188, b0b56d8ca9",
-    "tools/audit/archscore/ABOUT.md: 60 units with no deciding source in the tree: 85ec286e9a, 73483cd43d, f7afd6781d, c549e84c92, 563cf50678, 7b7543dab1, ac8ed408a0, eae67e8332, 3af480ed06, 0114132aef, ec3138ac02, 9b6afcbda7, 427fa6c1b0, 1d5fb926c9, 88da370821, 99f3b7b6b9, 4a3a65d9bb, 4441693376, 649ca714a2, 00e040dd20, e53052df2e, d5c77d2801, 480073bc36, d48f7d0089, 5546d77c55, f770b1bfb2, 7aa6a363a6, 96c9c2972e, 1531fea9a5, 49701f76b4, 926b123327, c0fa2c2bd7, 554ed46816, a17939039a, b71370c7c6, 90e05b236f, 08925452fb, 82418e047d, 8e00034b94, 5f35659b64, 1b2f17487b, 026f39e18c, 999071df90, 5764904329, 556e231291, d9ab54b0b3, bf4fed55bd, 7e36891ebc, d990237c4d, 1929fa241c, 66eee8e56d, d871cde279, d948e92a58, ea2bc4b8e7, 7525013618, 65eee19a48, 2452f1f8b8, defc87f045, a5ca2c54c1, b60413f00d",
+    "tools/audit/archscore/ABOUT.md: 61 units with no deciding source in the tree: 85ec286e9a, 73483cd43d, 6130e48a07, f7afd6781d, c549e84c92, 563cf50678, 7b7543dab1, ac8ed408a0, eae67e8332, 3af480ed06, 0114132aef, ec3138ac02, 9b6afcbda7, 427fa6c1b0, 1d5fb926c9, 88da370821, 99f3b7b6b9, 4a3a65d9bb, 4441693376, 649ca714a2, 00e040dd20, e53052df2e, d5c77d2801, 480073bc36, d48f7d0089, 5546d77c55, f770b1bfb2, 7aa6a363a6, 96c9c2972e, 1531fea9a5, 49701f76b4, 926b123327, c0fa2c2bd7, 554ed46816, a17939039a, b71370c7c6, 90e05b236f, 08925452fb, 82418e047d, 8e00034b94, 5f35659b64, 1b2f17487b, 026f39e18c, 999071df90, 5764904329, 556e231291, d9ab54b0b3, bf4fed55bd, 7e36891ebc, d990237c4d, 1929fa241c, 66eee8e56d, d871cde279, d948e92a58, ea2bc4b8e7, 7525013618, 65eee19a48, 2452f1f8b8, defc87f045, a5ca2c54c1, b60413f00d",
     "tools/audit/seat/INSTRUMENTS.md: 1 units with no deciding source in the tree: b643da128e",
     "tools/audit/seat/instruments/agy_cloud_dispatch.py.md: 1 units with no deciding source in the tree: f6d0f403b7",
     "tools/audit/seat/instruments/agy_dispatch_brief.py.md: 1 units with no deciding source in the tree: 8155b5bf99",
@@ -3708,7 +3708,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "run_checks.py: 2677 true, 242 false, 17 stale, 387 unverifiable (owner quotes, GitHub state, past events, hosts). Known open met: D6-s5-05, D6-s5-06, D6-s5-07, D6-s5-08, D6-s5-09, D6-s5-12, D6-s5-13, D6-s5-14, D6-s5-15, D6-s5-16, D6-s5-18, D6-s5-19, D6-s5-20, D6-s5-21, D6-s5-22, D6-s5-27, D6-s5-28, D6-s5-37, D6-s5-39, D6-s5-81."
+   "evidence": "run_checks.py: 2733 true, 254 false, 17 stale, 415 unverifiable (owner quotes, GitHub state, past events, hosts). Known open met: D6-s5-05, D6-s5-06, D6-s5-07, D6-s5-08, D6-s5-09, D6-s5-12, D6-s5-13, D6-s5-14, D6-s5-15, D6-s5-16, D6-s5-18, D6-s5-19, D6-s5-20, D6-s5-21, D6-s5-22, D6-s5-27, D6-s5-28, D6-s5-37, D6-s5-39, D6-s5-81."
   },
   {
    "step": "D6.M3",
@@ -3728,7 +3728,7 @@
  "unfinished": [
   {
    "step": "D6.M2",
-   "what": "387 claims have no deciding source in the tree: dated owner quotes, GitHub and host state, past events, third-party behaviour. Each is named in not_reached and its reason is in LEDGER.tsv."
+   "what": "415 claims have no deciding source in the tree: dated owner quotes, GitHub and host state, past events, third-party behaviour. Each is named in not_reached and its reason is in LEDGER.tsv."
   },
   {
    "step": "D6.M2",
@@ -3740,7 +3740,7 @@
   },
   {
    "step": "D6.M2",
-   "what": "How far a true row reaches: most rest on a grep of the deciding line, not on running it. Helpers proposed the commands; the seat read every contradiction and about a third of the true rows."
+   "what": "How far a true row reaches: most rest on a grep of the deciding line, not on running it. Helpers proposed the commands. The seat read every contradiction with its deciding line. Of the true rows it read all in the product modules, steward, web-fragments, most rule files and the first part of setup.md, and about a third in the handover, the rulings, dev/README.md and about forty instrument pages; the true rows of the other instrument pages, tests/README.md, INSTRUMENTS.md, sweep_template.md and archscore's ABOUT.md rest on their executed command and a helper's reading."
   },
   {
    "step": "D6.M2",
@@ -3770,7 +3770,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "inputs:InputReader.read_flow_kg_s",
@@ -3812,7 +3812,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "heat_curve:_write_persistent_target",
@@ -3849,7 +3849,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "entry_config:EntryConfig.fuse_kw",
@@ -3891,7 +3891,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests/gate_lock.py:needs_lease",
@@ -3930,7 +3930,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "gate.py:213",
@@ -3967,7 +3967,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "web-fix-wave.js",
@@ -4004,7 +4004,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/policy/budget_raise_gate.py:158",
@@ -4041,7 +4041,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tests/closure.py:3436",
@@ -4065,9 +4065,9 @@
    "scope": "D6-s5",
    "severity": "low",
    "step": "D6.M2",
-   "title": "dev/README.md: 16 statements the tree contradicts",
-   "claim": "dev/README.md states 16 facts that the deciding code, configuration or file contradicts.",
-   "mechanism": "Line: what the tree says instead. (1) 13: tests/doc_claims.py drops every non-mermaid fence before resolving (_units and named_element_findings, _FENCE.sub) and reads only mermaid fences, so paths in dev/README.md's ```text blocks (the layout tree, the harness command) are never resolved; bare .json/.yaml/.toml names in prose are skipped too (file_and_args). (2) 77: not every brief is in the owner's words: D16.md:3-6 says its wording was drafted by the seat under mandate, and D17.md is worded the same way. (3) 96: not one finder per scope: from round 13 product-dimension seats run an independent twin (.claude/workflows/audit-find.js:430); a null control is owed only for cost, gain or time claims (COMMON.md:56; finding.schema.json requires it only for cpu/wall). (4) 112: only a head whose OWN diff moved is blocked (head-moved); a verdict carries to a later head whose own diff is unchanged (fix-review.md:76,87). (5) 115: merge_train.py has no pitch (0 hits); the pitch is record_row.py:341's pacing of record pull requests (stop-at-first-refusal holds by default). (6) 136: needs-lease takes run.sh's SCOPE_RUN file (a list of script names), not a script: given a script path it reads that file's words as names (tests/gate_lock.py:1080-1102,1366). (7) 266: figure names roster branch handoff/audit-r11-roster and state branch handoff/audit-r11-plan; the code derives both from the newest roster, now round 13 (roster_lib.py:351-355, state_docs.py:118). (8) 406: Two orchestrator (person) rows cite a script, not a contract or instrument guide: cloud_dispatch.py and cloud_relay.sh (dev/README.md:357,363); the heartbeat row cites a guide line saying the owner, not the orchestrator, schedules it. (9) 458: The figure draws four beat jobs, not three: roster-drain, plan-beat, opener and postmerge-drain (jobs --> post, dev/README.md; beat_jobs.py:451), and postmerge writes the drawn ledger. (10) 458: The churn beat job runs churn_guard.py scan, which on a CHURN-CP line at a merge verdict runs train.sh add --front (merge_train.py add) (churn_guard.py:280; beat_jobs.py:750). (11) 466: cloud_dispatch.py records through bus.sh only for role reviewer (`if role == \"reviewer\": ... _bus_dispatch`); a fixer or designer dispatch publishes the ref with no bus.sh record (cloud_dispatch.py dispatch_group). (12) 497: the roster branch is derived from the newest roster round (roster_lib.round_branch), which is wave-r13 here: handoff/audit-r13-roster, not the round-10 name. (13) 517: Opening the PR does not open reviewer-fire: the only opener is the relay's job_tail after it UPDATES an existing PR (cloud_relay.sh:757; a body-only run returns first), and open_pr.sh/open_driver.py never write it; so 'Note over RL,M: handoff-no-pr closes, reviewer-fire opens' is wrong for a newly opened PR. (14) 555: fix-review.md step 12 says re-read the head and state which numbers survive or were re-taken, a merge verdict carries to a later head whose own diff is unchanged, and head-moved blocks when the own diff moved (fix-review.md:74-87), not merely the SHA. (15) 565: cloud_dispatch.py does not write the dispatch record: bus.sh appends $S/dispatched, and cloud_dispatch calls it only for reviewer seats; for the fixer's group assignment it writes the dispatch ref. (16) 585: not each: r10_gate_stale_jobs/tally.py's header is one line with no way to run it, and harnesses/emitter_evidence_p1.py's header states no run command (tally.py:2, emitter_evidence_p1.py:1).",
+   "title": "dev/README.md: 15 statements the tree contradicts",
+   "claim": "dev/README.md states 15 facts that the deciding code, configuration or file contradicts.",
+   "mechanism": "Line: what the tree says instead. (1) 13: tests/doc_claims.py drops every non-mermaid fence before resolving (_units and named_element_findings, _FENCE.sub) and reads only mermaid fences, so paths in dev/README.md's ```text blocks (the layout tree, the harness command) are never resolved; bare .json/.yaml/.toml names in prose are skipped too (file_and_args). (2) 77: not every brief is in the owner's words: D16.md:3-6 says its wording was drafted by the seat under mandate, and D17.md is worded the same way. (3) 96: not one finder per scope: from round 13 product-dimension seats run an independent twin (.claude/workflows/audit-find.js:430); a null control is owed only for cost, gain or time claims (COMMON.md:56; finding.schema.json requires it only for cpu/wall). (4) 112: only a head whose OWN diff moved is blocked (head-moved); a verdict carries to a later head whose own diff is unchanged (fix-review.md:76,87). (5) 115: merge_train.py has no pitch (0 hits); the pitch is record_row.py:341's pacing of record pull requests (stop-at-first-refusal holds by default). (6) 266: figure names roster branch handoff/audit-r11-roster and state branch handoff/audit-r11-plan; the code derives both from the newest roster, now round 13 (roster_lib.py:351-355, state_docs.py:118). (7) 406: Two orchestrator (person) rows cite a script, not a contract or instrument guide: cloud_dispatch.py and cloud_relay.sh (dev/README.md:357,363); the heartbeat row cites a guide line saying the owner, not the orchestrator, schedules it. (8) 458: The figure draws four beat jobs, not three: roster-drain, plan-beat, opener and postmerge-drain (jobs --> post, dev/README.md; beat_jobs.py:451), and postmerge writes the drawn ledger. (9) 458: The churn beat job runs churn_guard.py scan, which on a CHURN-CP line at a merge verdict runs train.sh add --front (merge_train.py add) (churn_guard.py:280; beat_jobs.py:750). (10) 466: cloud_dispatch.py records through bus.sh only for role reviewer (`if role == \"reviewer\": ... _bus_dispatch`); a fixer or designer dispatch publishes the ref with no bus.sh record (cloud_dispatch.py dispatch_group). (11) 497: the roster branch is derived from the newest roster round (roster_lib.round_branch), which is wave-r13 here: handoff/audit-r13-roster, not the round-10 name. (12) 517: Opening the PR does not open reviewer-fire: the only opener is the relay's job_tail after it UPDATES an existing PR (cloud_relay.sh:757; a body-only run returns first), and open_pr.sh/open_driver.py never write it; so 'Note over RL,M: handoff-no-pr closes, reviewer-fire opens' is wrong for a newly opened PR. (13) 555: fix-review.md step 12 says re-read the head and state which numbers survive or were re-taken, a merge verdict carries to a later head whose own diff is unchanged, and head-moved blocks when the own diff moved (fix-review.md:74-87), not merely the SHA. (14) 565: cloud_dispatch.py does not write the dispatch record: bus.sh appends $S/dispatched, and cloud_dispatch calls it only for reviewer seats; for the fixer's group assignment it writes the dispatch ref. (15) 585: not each: r10_gate_stale_jobs/tally.py's header is one line with no way to run it, and harnesses/emitter_evidence_p1.py's header states no run command (tally.py:2, emitter_evidence_p1.py:1). The command prints one more, the lease sentence of finding D6-s5-04.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file dev/README.md",
     "harness_path": "dev/audit/rounds/round13/D6/s5/run_checks.py",
@@ -4078,7 +4078,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tests/doc_claims.py",
@@ -4115,7 +4115,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "row_position.py",
@@ -4152,7 +4152,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tests/entities.py:7305",
@@ -4189,7 +4189,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tests/closure.py",
@@ -4226,7 +4226,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "merge-main.yml",
@@ -4263,7 +4263,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/open_pr.sh:205",
@@ -4300,7 +4300,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/policy/brief_lint.mjs",
@@ -4337,7 +4337,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tests/layout.json:654",
@@ -4374,7 +4374,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tests/entities.py:21984",
@@ -4411,7 +4411,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": ".github/workflows/nightly.yml:1354",
@@ -4435,23 +4435,23 @@
    "scope": "D6-s5",
    "severity": "low",
    "step": "D6.M2",
-   "title": "docs/setup.md: 8 statements the tree contradicts",
-   "claim": "docs/setup.md states 8 facts that the deciding code, configuration or file contradicts.",
-   "mechanism": "Line: what the tree says instead. (1) 197: Quick setup is the third page of the System overview & setup menu, after setup_overview and setup_check (config_flow.py:1504-1508, display order per :1482-1483), not the second. (2) 263: The device page runs BEFORE the Quick setup questions page (config_flow.py:3083-3085); submitting that page goes to the finish menu (or a late-suggestion offer only), not to the device read as the next step. (3) 278: This section is the Quick setup path, where after the device page the wizard goes to the house questions, not the menu (config_flow.py:2996); only the non-quick path goes to the menu. (4) 282: Shown with ASCII '->' inside the step description, which renders above the form fields (device_prefill.py:349, en.json:388; see 06-prefill-result.png), not as a list under the form. (5) 312: The bullet is about the quick path, where an empty pick goes to the Quick setup questions, not the menu (config_flow.py:2955-2956, 2996). (6) 321: the page has eight sliders, not seven: 'Allowed drop below the minimum at night' is missing from alt text and screenshot (config_flow.py:1737, 3127). (7) 326: the option is 'Describe my building', not a 'Quick setup questionnaire'; Quick setup is a separate finish-menu path (config_flow.py:3158, 3043). (8) 356: Configure has no page for the entry name, price source, weather entity or Tibber token the wizard asks (config_flow.py:1634-1636, step 'user' only; reached by Reconfigure).",
+   "title": "docs/setup.md: 21 statements the tree contradicts",
+   "claim": "docs/setup.md states 21 facts that the deciding code, configuration or file contradicts.",
+   "mechanism": "Line: what the tree says instead. (1) 3: docs/img/setup holds 8 PNGs; the flow also shows price_tibber/price_sensor, scenario_savings, building, building_describe, building_extras/thermal, zones, dhw, weather_sensitivity and the assistant screens (config_flow.py:2865,3142-3362; assistant_flow.py:693,730), none pictured. (2) 9: configuration.md does not follow menu order: UI has Away, Room thermometers, Hot water (config_flow.py:1513-1515) before Grid pages; the document puts Grid peak tariff before Away and Room thermometers far after; its setup part also puts Quick setup before the device pre-fill page that the UI shows first. (3) 13: the only renderer in the tree draws 01 and 03 alone, from en.json plus a hand-written FIELDS/MENU list, not the form definitions (docs/img/setup/render_first_screen.mjs:26-38); the other six PNGs have no generator. (4) 14: 04-quick-setup.png shows old texts (says the next screen offers the device pre-fill; says a throttling valve is needed for wood), but en.json now says 'No throttling mixing valve is required' and quick setup follows the device page; 02's on/off switch help also lacks the turned-back-on sentence. (5) 15: 04-quick-setup.png shows old texts (says the next screen offers the device pre-fill; says a throttling valve is needed for wood), but en.json now says 'No throttling mixing valve is required' and quick setup follows the device page; 02's on/off switch help also lacks the turned-back-on sentence. (6) 39: the weather forecast is not the one required input: the price token or price sensor is also vol.Required (config_flow.py:2861), and a failed forecast does not stop planning (coordinator.py:4623). (7) 80: table says learned correction works without an indoor sensor; the bias only moves via track_comfort, which returns False with no indoor sensor and no whole room list (thermal_learning.py:747-749, thermal_model.py:1701-1704). (8) 82: Also needs is '—', but control writes only from the kW-per-Hz map, which is fed only when a heat-pump power meter reads (coordinator.py:7723-7725, 4299); with no meter recommend() returns None and nothing is written (freq_control.py:266-268). (9) 91: says an indoor sensor is needed; on a single-zone house with a room list and no indoor sensor the plan starts from the rooms' mean (coordinator.py:1762-1770, 4255; rooms.py:95-118). (10) 92: says an indoor sensor is needed; the house learner is not frozen when a whole room list stands in (learner_room_unread returns None, thermal_model.py:1701-1705; coordinator.py:6673). (11) 93: Two zones column says yes, but on a two-zone house without zone groups no room lifts the comfort floor: gate returns 'two_zone' (rooms.py:262-282, coordinator.py:4081). (12) 97: the check publishes a plan on 22 chosen installs (E, F, F minus/E plus each axis, E at each control level), not on every one of the 1280 the table enumerates (tools/audit/enumerate.py:958-965, tests/doc_claims.py:6179). (13) 125: README's Quick start diagram has the order wrong: it draws Quick setup then the device page (README.md:404-405), but the code shows the device page first, then the questions (config_flow.py:3084-3086, 2996); it also omits the optional scenario_savings step (scenario_offer.py:724-726). (14) 197: Quick setup is the third page of the System overview & setup menu, after setup_overview and setup_check (config_flow.py:1504-1508, display order per :1482-1483), not the second. (15) 263: The device page runs BEFORE the Quick setup questions page (config_flow.py:3083-3085); submitting that page goes to the finish menu (or a late-suggestion offer only), not to the device read as the next step. (16) 278: This section is the Quick setup path, where after the device page the wizard goes to the house questions, not the menu (config_flow.py:2996); only the non-quick path goes to the menu. (17) 282: Shown with ASCII '->' inside the step description, which renders above the form fields (device_prefill.py:349, en.json:388; see 06-prefill-result.png), not as a list under the form. (18) 312: The bullet is about the quick path, where an empty pick goes to the Quick setup questions, not the menu (config_flow.py:2955-2956, 2996). (19) 321: the page has eight sliders, not seven: 'Allowed drop below the minimum at night' is missing from alt text and screenshot (config_flow.py:1737, 3127). (20) 326: the option is 'Describe my building', not a 'Quick setup questionnaire'; Quick setup is a separate finish-menu path (config_flow.py:3158, 3043). (21) 356: Configure has no page for the entry name, price source, weather entity or Tibber token the wizard asks (config_flow.py:1634-1636, step 'user' only; reached by Reconfigure).",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file docs/setup.md",
     "harness_path": "dev/audit/rounds/round13/D6/s5/run_checks.py",
-    "value": 8,
+    "value": 21,
     "unit": "contradicted units",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, 4 cores, linux x86_64",
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
-   "instrumented_symbol": "config_flow.py:1504",
+   "instrumented_symbol": "config_flow.py:2865",
    "perturbation": {
     "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file docs/setup.md --perturb: the contradicted sentences are dropped from the document in memory; changing the deciding line instead moves it too",
     "expected_direction": "to_zero",
@@ -4472,23 +4472,23 @@
    "scope": "D6-s5",
    "severity": "low",
    "step": "D6.M2",
-   "title": "tools/audit/archscore/ABOUT.md: 18 statements the tree contradicts",
-   "claim": "tools/audit/archscore/ABOUT.md states 18 facts that the deciding code, configuration or file contradicts.",
-   "mechanism": "Line: what the tree says instead. (1) 74: the recorded calibration has the score itself refusing attempt 09 (admissible false, WORSENS: tools/audit/archscore/calibration/expected.json:1065), so the behaviour suite is not the only thing that sees it. (2) 91: Only controls.py sub asserts one occurrence (planted/controls.py:25); red-team scripts such as 09 and 02 rewrite by AST with no assert, and 09 matching nothing just prints 'gutted 0' (planted/redteam/09_delete_away_setback.py). (3) 120: Discarded results are not roots, but a local bound to the result IS followed: event_roots evaluates each argument in the local environment (metrics/hub_solve_writes.py eng._local_env / eng.ev); 'w = _pw(self._on_ev); sub(w)' measures 1 site, 'w = _pw(...)' alone 0. (4) 120: Today's tree reads 0, not 41: no scheduled-cycle hub writer is listed or allowed (tests/arch_score_head.py CYCLE_HUB_WRITERS = {}); vector.measure on the tree gives hub_solve_writes 0 with and without C16b. (5) 120: A log argument is indeed a root (metrics/hub_solve_writes.py event_roots), but today's base is 0 hub sites (tests/arch_score_head.py CYCLE_HUB_WRITERS = {}), so '41 -> 48' no longer holds. (6) 136: It counts (module, layer) pairs, not modules: one module reaching two higher layers counts twice (metrics/layering.py:527-528). (7) 174: Not every name-following metric reads node_bindings: literal_clones (_local_specs, _module_constants) and layering (_aliases) walk Assign/AnnAssign with their own code (metrics/literal_clones.py _local_specs; metrics/layering.py:195). (8) 174: payload_corpus (the #4679 product) has no null control; hub, override, boundary and private-global corpora do (tests/arch_score.py:2514). (9) 174: Readings are keyed (parameter, callable), plus ('several', callable), () and _PARTIAL, so the bound is parameters x callables + callables + 2, more than parameters x callables (metrics/common.py _reading). (10) 202: Not any use: unread_private_globals ignores mutation receivers (_X.append, list.append(_X,..), _X[k]=v), discarded expressions and self-rebinding (counters.py _unread_ids). (11) 202: True only for unread_private_globals (package-wide loaded set); unused_boundary_imports reads only the importing module's own tree (metrics/layering.py unused_boundary_imports). (12) 352: The two Domain bounds are in store_schema.py:146 and :310, not store.py, which names neither. (13) 369: Both routes are still unfolded (literal_clones.py:104-117, no expression evaluation), but literal_clone_copies reads 97 on this tree, not 186 (-> 182). (14) 369: Not a lower bound: equal-valued constants fold to one spec, so two different declarations (store_schema.py:146 and :310) are counted as copies; the census can over-count. (15) 392: 9 rise, 35 are flat and one falls (ca711b56 69 -> 68, calibration/corpus_vectors.json), so it is not flat on all the rest. (16) 420: the scorer's footprint reads 2068 on this tree, not 2566 (tools/audit/archscore/metrics/footprint.py:192). (17) 499: the stored vectors read duplication_copies 60 on both sides of ca937daa, not 43 (tools/audit/archscore/calibration/corpus_vectors.json). (18) 524: tests/structure_budgets.json:12 records duplication_copies 0, not 1 shared copy (the gap census now reads 3); the superset/adjacent-pairs part holds (tests/arch_score_head.py:162). The open entries D6-s5-08, D6-s5-15 count 10 sentences in this file without naming them, so at least 8 of the 18 are new.",
+   "title": "tools/audit/archscore/ABOUT.md: 17 statements the tree contradicts",
+   "claim": "tools/audit/archscore/ABOUT.md states 17 facts that the deciding code, configuration or file contradicts.",
+   "mechanism": "Line: what the tree says instead. (1) 91: Only controls.py sub asserts one occurrence (planted/controls.py:25); red-team scripts such as 09 and 02 rewrite by AST with no assert, and 09 matching nothing just prints 'gutted 0' (planted/redteam/09_delete_away_setback.py). (2) 120: Discarded results are not roots, but a local bound to the result IS followed: event_roots evaluates each argument in the local environment (metrics/hub_solve_writes.py eng._local_env / eng.ev); 'w = _pw(self._on_ev); sub(w)' measures 1 site, 'w = _pw(...)' alone 0. (3) 120: Today's tree reads 0, not 41: no scheduled-cycle hub writer is listed or allowed (tests/arch_score_head.py CYCLE_HUB_WRITERS = {}); vector.measure on the tree gives hub_solve_writes 0 with and without C16b. (4) 120: A log argument is indeed a root (metrics/hub_solve_writes.py event_roots), but today's base is 0 hub sites (tests/arch_score_head.py CYCLE_HUB_WRITERS = {}), so '41 -> 48' no longer holds. (5) 136: It counts (module, layer) pairs, not modules: one module reaching two higher layers counts twice (metrics/layering.py:527-528). (6) 174: Not every name-following metric reads node_bindings: literal_clones (_local_specs, _module_constants) and layering (_aliases) walk Assign/AnnAssign with their own code (metrics/literal_clones.py _local_specs; metrics/layering.py:195). (7) 174: payload_corpus (the #4679 product) has no null control; hub, override, boundary and private-global corpora do (tests/arch_score.py:2514). (8) 174: Readings are keyed (parameter, callable), plus ('several', callable), () and _PARTIAL, so the bound is parameters x callables + callables + 2, more than parameters x callables (metrics/common.py _reading). (9) 202: Not any use: unread_private_globals ignores mutation receivers (_X.append, list.append(_X,..), _X[k]=v), discarded expressions and self-rebinding (counters.py _unread_ids). (10) 202: True only for unread_private_globals (package-wide loaded set); unused_boundary_imports reads only the importing module's own tree (metrics/layering.py unused_boundary_imports). (11) 352: The two Domain bounds are in store_schema.py:146 and :310, not store.py, which names neither. (12) 369: Both routes are still unfolded (literal_clones.py:104-117, no expression evaluation), but literal_clone_copies reads 97 on this tree, not 186 (-> 182). (13) 369: Not a lower bound: equal-valued constants fold to one spec, so two different declarations (store_schema.py:146 and :310) are counted as copies; the census can over-count. (14) 392: 9 rise, 35 are flat and one falls (ca711b56 69 -> 68, calibration/corpus_vectors.json), so it is not flat on all the rest. (15) 420: the scorer's footprint reads 2068 on this tree, not 2566 (tools/audit/archscore/metrics/footprint.py:192). (16) 499: the stored vectors read duplication_copies 60 on both sides of ca937daa, not 43 (tools/audit/archscore/calibration/corpus_vectors.json). (17) 524: tests/structure_budgets.json:12 records duplication_copies 0, not 1 shared copy (the gap census now reads 3); the superset/adjacent-pairs part holds (tests/arch_score_head.py:162). The open entries D6-s5-08, D6-s5-15 count 10 sentences in this file without naming them, so at least 7 of the 17 are new.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/archscore/ABOUT.md",
     "harness_path": "dev/audit/rounds/round13/D6/s5/run_checks.py",
-    "value": 18,
+    "value": 17,
     "unit": "contradicted units",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, 4 cores, linux x86_64",
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
-   "instrumented_symbol": "tools/audit/archscore/calibration/expected.json:1065",
+   "instrumented_symbol": "controls.py",
    "perturbation": {
     "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/archscore/ABOUT.md --perturb: the contradicted sentences are dropped from the document in memory; changing the deciding line instead moves it too",
     "expected_direction": "to_zero",
@@ -4522,7 +4522,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/pr/push.sh:285",
@@ -4559,7 +4559,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/pr/app_approve.sh:834",
@@ -4596,7 +4596,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "batch_build.py:79",
@@ -4633,7 +4633,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "beat_jobs.py:91",
@@ -4670,7 +4670,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "churn_guard.py",
@@ -4707,7 +4707,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "ci_priority.py:115",
@@ -4744,7 +4744,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/ci_rerun.py:132",
@@ -4781,7 +4781,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "ci_supersede.sh",
@@ -4818,7 +4818,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "session-start.sh",
@@ -4855,7 +4855,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/cloud_dispatch.py:1113",
@@ -4892,7 +4892,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "cloud_relay.sh:266",
@@ -4929,7 +4929,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/corpus_mirror.py:420",
@@ -4966,7 +4966,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/pr/depgraph.py",
@@ -5003,7 +5003,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "enumerate.py",
@@ -5040,7 +5040,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/failure_logs.sh",
@@ -5077,7 +5077,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/finder_overlap.py",
@@ -5114,7 +5114,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "corpus_mirror.py",
@@ -5151,7 +5151,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "gh_read.py",
@@ -5188,7 +5188,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/handoff_push.sh:4",
@@ -5225,7 +5225,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/head_ready.py:59",
@@ -5262,7 +5262,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tick_loop.sh",
@@ -5299,7 +5299,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/loop_ledger.py",
@@ -5336,7 +5336,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/merge_train.py:3077",
@@ -5373,7 +5373,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/open_driver.py",
@@ -5410,7 +5410,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/open_pr.sh",
@@ -5447,7 +5447,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/orchestrator_tick.py",
@@ -5484,7 +5484,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/origin_scan.py",
@@ -5521,7 +5521,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/owed_unactioned.py:67",
@@ -5558,7 +5558,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/plan_audit.py",
@@ -5595,7 +5595,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": ".github/ISSUE_TEMPLATE/3-feature_design.yml:10",
@@ -5632,7 +5632,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/plan_table.py",
@@ -5669,7 +5669,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/postmerge.py",
@@ -5706,7 +5706,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "update_pr.sh:113",
@@ -5743,7 +5743,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/pr_cap.py",
@@ -5780,7 +5780,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tests/structure.py:5125",
@@ -5817,7 +5817,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/pr/prepr.sh:1777",
@@ -5854,7 +5854,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": ".github/workflows/governance.yml:291",
@@ -5891,7 +5891,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/prune_refs.py:520",
@@ -5928,7 +5928,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "pulse.py",
@@ -5965,7 +5965,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/pr/push.sh",
@@ -6002,7 +6002,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/queue_pre_flight.py",
@@ -6039,7 +6039,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/record_row.py",
@@ -6076,7 +6076,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "debugger.py",
@@ -6113,7 +6113,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/policy/role_pack.py:234",
@@ -6150,7 +6150,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/roster_edit.py:284",
@@ -6187,7 +6187,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "round_metrics.py",
@@ -6224,7 +6224,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "round_metrics.py:229",
@@ -6261,7 +6261,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "selftest_absorb.py",
@@ -6298,7 +6298,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "selftest_wiring.py",
@@ -6335,7 +6335,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/pr/gh_comment.py",
@@ -6372,7 +6372,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
@@ -6409,7 +6409,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "tools/audit/seat/tick_loop.sh:245",
@@ -6446,7 +6446,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "train.sh",
@@ -6483,7 +6483,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "verdict_audit.py:63",
@@ -6520,7 +6520,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "worktree_gc.sh:108",
@@ -6557,7 +6557,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "wt_sync.sh:22",
@@ -6594,7 +6594,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; load does not move it",
     "tolerance": "exact",
-    "load1": 2.12,
+    "load1": 1.76,
     "thread_factor": 1.5
    },
    "instrumented_symbol": "sweep_render.py:132",
@@ -6658,12 +6658,12 @@
   {
    "claim": "every unit of the seat's cells is rowed, and a planted sentence is refused",
    "command": "python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s5/LEDGER.tsv --plant --seat D6-s5 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
-   "value": "RESULT units=4225; RESULT rows=4110; RESULT claims=3323; RESULT false=242; RESULT stale=17; RESULT true=2677; RESULT unverifiable=387; RESULT unrowed=115; RESULT orphan=0; RESULT malformed=0;    unrowed dev/programme/RULINGS.md#02134d9f38;    unrowed dev/programme/RULINGS.md#118a9a066f;    unrowed dev/programme/RULINGS.md#21a2d6a106;    unrowed dev/programme/RULINGS.md#288566a28b;    unrowed dev/programme/RULINGS.md#3d1abe4655;    unrowed dev/programme/RULINGS.md#4659478944;    unrowed dev/programme/RULINGS.md#492cf939d9;    unrowed dev/programme/RULINGS.md#4a92f58f43;    unrowed dev/programme"
+   "value": "RESULT units=4225; RESULT rows=4225; RESULT claims=3419; RESULT false=254; RESULT stale=17; RESULT true=2733; RESULT unverifiable=415; RESULT unrowed=0; RESULT orphan=0; RESULT malformed=0; RESULT plant_refused=1 planted_units=1 in .claude/skills/steward/SKILL.md"
   },
   {
    "claim": "claims that held: each row's command prints the deciding line",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py",
-   "value": "2677 true units, 0 undecided checks"
+   "value": "2733 true units, 0 undecided checks"
   },
   {
    "claim": "relative links and #anchors of the seat's documents resolve",
@@ -6684,5 +6684,18 @@
   "dev/audit/rounds/round13/D6/s5/links.py",
   "dev/audit/rounds/round13/D6/s5/build_report.py"
  ],
- "leads": []
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "tools/audit/prepare_baseline.sh",
+   "symbol": "the finder export",
+   "what": "The export on this box holds 5 AppleDouble files (custom_components/heatpump_optimizer/._*.py) that the baseline commit does not; tools/audit/archscore's loader and tests/doc_claims.py raise UnicodeDecodeError on them, so a seat running either there fails for the export, not for the tree."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "README.md",
+   "symbol": "Quick start flow diagram (README.md:404-405)",
+   "what": "The diagram draws Quick setup before the device page; config_flow.py:3084-3086 shows the device page first. docs/setup.md points to this diagram as the whole flow as walked."
+  }
+ ]
 }
