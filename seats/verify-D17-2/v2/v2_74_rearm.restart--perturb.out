@@ -1,0 +1,8 @@
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+RESULT restart_first=1 count
+RESULT restart_repeat=1 count
+  restart: key present [True, True, True]; in each handled payload [False, False, False, False, False, False, True, True, True, True, True, True, True, True, True, True]
+RESULT thread_factor=1.002
+RESULT load1=2.51
+RESULT swapins=0
+rc=0

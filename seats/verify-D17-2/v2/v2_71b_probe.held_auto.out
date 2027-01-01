@@ -1,0 +1,7 @@
+  held_no_sensor_auto: {None, 'the tank is at its minimum inside a demand window'} dhw select DHW (Hot Water)
+RESULT held_no_sensor_auto_held_off_of_4=2 count
+RESULT held_no_sensor_auto_hot_water_on_of_4=2 count
+RESULT thread_factor=1.000
+RESULT load1=1.99
+RESULT swapins=0
+rc=0

@@ -1,0 +1,6 @@
+RESULT control_day_room_K_per_K=0.28 K/K
+RESULT control_day_setpoint_shift=0.0 K
+RESULT thread_factor=1.001
+RESULT load1=2.65
+RESULT swapins=0
+rc=0

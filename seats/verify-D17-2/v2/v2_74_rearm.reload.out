@@ -1,0 +1,7 @@
+RESULT reload_first=1 count
+RESULT reload_repeat=0 count
+  reload: key present [True, True, True]
+RESULT thread_factor=1.001
+RESULT load1=3.09
+RESULT swapins=0
+rc=0

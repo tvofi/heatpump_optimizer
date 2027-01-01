@@ -1,0 +1,6 @@
+  tank after boot 45.0 the tank is at its minimum inside a demand window
+RESULT boot_first_cycle_held_off=1 count
+RESULT thread_factor=1.004
+RESULT load1=1.81
+RESULT swapins=0
+rc=0

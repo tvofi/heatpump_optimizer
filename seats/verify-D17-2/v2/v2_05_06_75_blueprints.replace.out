@@ -1,0 +1,11 @@
+RESULT first=1 count
+  slots [{'start': '2026-01-14T13:00:00+00:00', 'end': '2026-01-14T14:00:00+00:00'}, {'start': '20 -> [{'start': '2026-01-14T16:00:00+00:00', 'end': '2026-01-14T17:00:00+00:00'}, {'start': '20 2026-01-14T22:07:00+00:00 2026-01-14T22:07:00+00:00
+RESULT replace_same_expiry_notified=0 count
+RESULT first=1 count
+RESULT replace_default_expiry_notified=1 count
+RESULT first=1 count
+RESULT replace_default_expiry_same_minute_notified=0 count
+RESULT thread_factor=1.000
+RESULT load1=2.42
+RESULT swapins=0
+rc=0

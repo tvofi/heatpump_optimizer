@@ -1,0 +1,7 @@
+  held_no_sensor_comfort: {None} dhw select Heating + DHW
+RESULT held_no_sensor_comfort_held_off_of_4=0 count
+RESULT held_no_sensor_comfort_hot_water_on_of_4=0 count
+RESULT thread_factor=1.002
+RESULT load1=1.99
+RESULT swapins=0
+rc=0

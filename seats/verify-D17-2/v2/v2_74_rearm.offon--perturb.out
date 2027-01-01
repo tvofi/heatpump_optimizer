@@ -1,0 +1,7 @@
+RESULT offon_first=1 count
+RESULT offon_repeat=0 count
+  offon: key present [True, False, True]; in each handled payload [False, False, False, False, False, False, True, True, False, False, False, False, False, True, True, True, True, True, True]
+RESULT thread_factor=1.001
+RESULT load1=2.61
+RESULT swapins=0
+rc=0

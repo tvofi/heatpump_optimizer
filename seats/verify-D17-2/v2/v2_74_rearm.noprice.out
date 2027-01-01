@@ -1,0 +1,8 @@
+No electricity price data available; skipping optimization until prices can be fetched
+RESULT noprice_first=1 count
+RESULT noprice_repeat=0 count
+  noprice: key present [True, True, True]
+RESULT thread_factor=1.001
+RESULT load1=3.16
+RESULT swapins=0
+rc=0

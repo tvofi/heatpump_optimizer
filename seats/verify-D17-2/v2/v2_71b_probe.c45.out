@@ -1,0 +1,6 @@
+  measured45_comfort: held off at hours ['06', '07', '08', '17', '18', '19', '20', '21'], other reasons ['the plan is ']; internal tank 45.0..45.0
+RESULT measured45_comfort_share_held_off=0.312 
+RESULT thread_factor=1.003
+RESULT load1=1.81
+RESULT swapins=0
+rc=0

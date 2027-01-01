@@ -51,7 +51,7 @@ async def reload_():
 
 async def replace_():
     t = lambda r, i: (r.now.replace(minute=0) + timedelta(hours=i)).isoformat()  # noqa: E731
-    exp = (T0 + timedelta(hours=10)).isoformat(); z = lambda *h: [(T0.replace(minute=0) + timedelta(hours=i)).isoformat() for i in h]  # noqa: E731
+    exp = (T0 + timedelta(hours=10)).isoformat(); z = lambda *h: [{"start": (T0.replace(minute=0) + timedelta(hours=i)).isoformat(), "end": (T0.replace(minute=0) + timedelta(hours=i + 1)).isoformat()} for i in h]  # noqa: E731
     r, a = await begin(space_slots=z(1, 2), expires_at=exp); m0 = dict(E(a, r).extra_state_attributes["manual_override"]); await r.call("apply_manual_plan", {"space_slots": z(4, 5), "expires_at": exp}); await r.settle(); step(a, r)
     m1 = E(a, r).extra_state_attributes["manual_override"]; print("  slots", str(m0.get("space_slots"))[:90], "->", str(m1.get("space_slots"))[:90], m0["expires_at"], m1["expires_at"]); res("replace_same_expiry_notified", len(a.take()), "count")
     r, a = await begin(space_slots=z(1, 2)); r.now += timedelta(minutes=10); r.touch(); await r.call("apply_manual_plan", {"space_slots": z(4, 5)}); await r.settle(); step(a, r); res("replace_default_expiry_notified", len(a.take()), "count")

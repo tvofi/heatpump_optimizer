@@ -1,0 +1,18 @@
+   {'required': False, 'example': 6.0, 'selector': {'number': {'min': 0.5, 'max': 30.0, 'step': 0.5, 'unit_of_measurement': '°C/h'}}}
+  tank 35 L: asked 0.5 -> refused None, stored 0.500
+  tank 35 L: asked 6.0 -> refused None, stored 3.167
+  tank 35 L: asked 30.0 -> refused None, stored 3.167
+  tank 100 L: asked 0.5 -> refused None, stored 0.500
+  tank 100 L: asked 6.0 -> refused None, stored 2.232
+  tank 100 L: asked 30.0 -> refused None, stored 2.232
+  tank 300 L: asked 0.5 -> refused None, stored 0.500
+  tank 300 L: asked 6.0 -> refused None, stored 1.548
+  tank 300 L: asked 30.0 -> refused None, stored 1.548
+  tank 750 L: asked 0.5 -> refused None, stored 0.500
+  tank 750 L: asked 6.0 -> refused None, stored 1.140
+  tank 750 L: asked 30.0 -> refused None, stored 1.140
+RESULT values_silently_changed_of_12=8 count
+RESULT thread_factor=1.000
+RESULT load1=3.07
+RESULT swapins=0
+rc=0

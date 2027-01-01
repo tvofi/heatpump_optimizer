@@ -1,0 +1,7 @@
+  held_45_comfort: {'the tank is at its minimum inside a demand window'} dhw select Heating + DHW
+RESULT held_45_comfort_held_off_of_4=4 count
+RESULT held_45_comfort_hot_water_on_of_4=0 count
+RESULT thread_factor=1.003
+RESULT load1=1.91
+RESULT swapins=0
+rc=0

@@ -1,0 +1,8 @@
+  quiet_entry_first: ServiceValidationError: Overlapping quiet windows: off window 14:00-18:00 overlaps the hot-water window 17:00-22:00 on Monday; ran []; 1 s later [('e1', ['baseline_cost', 'baseline_min_dhw_temperature', 'baseline_min_room_temperature', 'compressor_starts'], False), ('e2', ['baseline_cost', 'baseline_min_dhw_temperature', 'baseline_min_room_temperature', 'compressor_starts'], False)]; 5 s later [('e1', ['baseline_cost', 'baseline_min_dhw_temperature', 'baseline_min_room_temperature', 'compressor_starts'], False), ('e2', ['baseline_cost', 'baseline_min_dhw_temperature', 'baseline_min_room_temperature', 'compressor_starts'], False)] None
+RESULT quiet_entry_first_solves_before_refusal=0 count
+RESULT quiet_entry_first_next_call_rate_limited=0 count
+RESULT quiet_entry_first_limited_after_5s=0 count
+RESULT thread_factor=1.001
+RESULT load1=3.16
+RESULT swapins=0
+rc=0

@@ -1,0 +1,18 @@
+v2_71b_probe auto
+v2_71b_probe economy
+v2_71b_probe comfort
+v2_71b_probe c54
+v2_71b_probe c45
+v2_71b_probe boot
+v2_71b_probe held_none
+v2_71b_probe held_auto
+v2_71b_probe held_54
+v2_71b_probe held_45
+v2_71b_probe comfort --perturb
+v2_71b_probe held_none --perturb
+v2_71b_probe auto --perturb
+v2_05_06_75_blueprints replace
+v2_74_rearm offon
+v2_74_rearm offon --perturb
+v2_74_rearm restart
+v2_74_rearm restart --perturb

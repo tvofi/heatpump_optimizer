@@ -1,0 +1,9 @@
+RESULT number_selectors=49 count
+RESULT not_matched=0 count
+RESULT form_values_refused=0 count
+RESULT selectors_narrower_than_schema=8 count
+   [('set_boost', 'duration', 15, 480), ('set_boost', 'extend', 15, 480), ('set_thermal_parameters', 'buffer_cooling_rate', 0.5, 30.0), ('simulate_plan', 'day_start_hour', 0, 23), ('simulate_plan', 'day_end_hour', 1, 24), ('simulate_plan', 'wood_price_sek_m3', 1, 10000), ('apply_schedule', 'day_start_hour', 0, 23), ('apply_schedule', 'day_end_hour', 1, 24)]
+RESULT thread_factor=1.003
+RESULT load1=3.22
+RESULT swapins=0
+rc=0

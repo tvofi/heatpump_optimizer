@@ -1,0 +1,9 @@
+  measured_46: 4 cycles, reasons {None: 4}, internal tank [46.0, 46.0, 46.0, 46.0], switch.hp on, select DHW (Hot Water), published tank 46.0
+RESULT measured_46_cycles=4 count
+RESULT measured_46_held_off=0 count
+RESULT measured_46_hot_water_on=0 count
+RESULT measured_46_supply_on=4 count
+RESULT thread_factor=1.001
+RESULT load1=2.84
+RESULT swapins=0
+rc=0

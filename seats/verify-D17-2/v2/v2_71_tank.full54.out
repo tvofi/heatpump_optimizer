@@ -1,0 +1,9 @@
+  full_block_measured_54: 14 cycles, reasons {None: 14}, internal tank [54.0, 54.0, 54.0, 54.0, 54.0, 54.0, 54.0, 54.0, 54.0, 54.0, 54.0, 54.0, 54.0, 54.0], switch.hp off, select Heating + DHW, published tank 54.0
+RESULT full_block_measured_54_cycles=14 count
+RESULT full_block_measured_54_held_off=0 count
+RESULT full_block_measured_54_hot_water_on=0 count
+RESULT full_block_measured_54_supply_on=0 count
+RESULT thread_factor=1.000
+RESULT load1=3.22
+RESULT swapins=0
+rc=0

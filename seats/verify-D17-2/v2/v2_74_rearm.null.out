@@ -1,0 +1,7 @@
+RESULT null_first=1 count
+RESULT null_repeat=0 count
+  null: key present [True, True]
+RESULT thread_factor=1.001
+RESULT load1=3.19
+RESULT swapins=0
+rc=0

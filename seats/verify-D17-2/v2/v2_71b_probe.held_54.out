@@ -1,0 +1,7 @@
+  held_54_comfort: {None} dhw select Heating + DHW
+RESULT held_54_comfort_held_off_of_4=0 count
+RESULT held_54_comfort_hot_water_on_of_4=0 count
+RESULT thread_factor=1.004
+RESULT load1=1.91
+RESULT swapins=0
+rc=0

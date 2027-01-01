@@ -1,7 +1,19 @@
 """V2 of D17-s3-74. Metric: manual_plan_released events on the bus for one override, through the real coordinator and the real listener, when
 nothing happens (null), when the mode goes off and back, on a failed update (no prices), on a reload and on a restart; and, per state, whether
-the published payload carries the manual_plan key. Baseline 9b111749."""
+the published payload carries the manual_plan key. --perturb: an absent key leaves the state alone; the repeats must go to 0. Baseline 9b111749."""
 from common import *  # noqa: F403
+from heatpump_optimizer import notifier as nt
+LOG = []; _h = nt.Notifier.handle
+
+
+def handle(self, data):
+    LOG.append("manual_plan" in data); return _h(self, data)
+
+
+nt.Notifier.handle = handle
+if "--perturb" in sys.argv:  # an absent key leaves the detector's state alone, as _plan does
+    _m = nt._manual; nt._DETECTORS = tuple((p, (lambda d: None if "manual_plan" not in d else _m(d)) if f is _m else f) for p, f in nt._DETECTORS)
+
 
 
 async def one(tag, do):
@@ -9,7 +21,7 @@ async def one(tag, do):
     def take():
         x = [d for t, d in r.hass.fired if "manual_plan_released" in t]; r.hass.fired = []; return len(x)
     await r.call("apply_manual_plan", {"space_slots": [], "expires_at": (r.now + timedelta(hours=19)).isoformat()}); await r.settle(); n0 = take(); key = lambda: "manual_plan" in (r.c.data or {})  # noqa: E731
-    seen.append(key()); await do(r, lambda: seen.append(key())); seen.append(key()); res(f"{tag}_first", n0, "count"); res(f"{tag}_repeat", take(), "count"); print(f"  {tag}: key present {seen}")
+    seen.append(key()); await do(r, lambda: seen.append(key())); seen.append(key()); res(f"{tag}_first", n0, "count"); res(f"{tag}_repeat", take(), "count"); print(f"  {tag}: key present {seen}; in each handled payload {LOG}")
 
 
 async def null(r, s): await r.cycle(15, 3)

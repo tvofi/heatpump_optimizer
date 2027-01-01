@@ -1,0 +1,7 @@
+RESULT first=1 count
+RESULT reload_null_solves=0 count
+RESULT reload_repeats_over_3_schedule_edits=3 count
+RESULT thread_factor=1.001
+RESULT load1=2.65
+RESULT swapins=0
+rc=0

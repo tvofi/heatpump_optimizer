@@ -1,0 +1,9 @@
+  full_block_no_sensor: 14 cycles, reasons {None: 14}, internal tank [52.3, 52.1, 52.0, 51.8, 55.0, 52.9, 54.0, 53.6, 51.0, 51.9, 53.5, 51.1, 48.7, 47.1], switch.hp off, select DHW (Hot Water), published tank 45.4194121140839
+RESULT full_block_no_sensor_cycles=14 count
+RESULT full_block_no_sensor_held_off=0 count
+RESULT full_block_no_sensor_hot_water_on=0 count
+RESULT full_block_no_sensor_supply_on=0 count
+RESULT thread_factor=1.000
+RESULT load1=3.22
+RESULT swapins=0
+rc=0

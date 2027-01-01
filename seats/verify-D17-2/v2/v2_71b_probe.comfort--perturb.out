@@ -1,0 +1,6 @@
+  no_sensor_comfort: held off at hours [], other reasons ['the plan is ']; internal tank 43.0..55.0
+RESULT no_sensor_comfort_share_held_off=0.0 
+RESULT thread_factor=1.005
+RESULT load1=1.99
+RESULT swapins=0
+rc=0

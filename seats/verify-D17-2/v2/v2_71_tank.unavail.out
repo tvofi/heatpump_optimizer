@@ -1,0 +1,9 @@
+  unavailable: 4 cycles, reasons {None: 4}, internal tank [52.3, 52.1, 52.0, 51.8], switch.hp off, select Heating, published tank 54.99981841974218
+RESULT unavailable_cycles=4 count
+RESULT unavailable_held_off=0 count
+RESULT unavailable_hot_water_on=0 count
+RESULT unavailable_supply_on=1 count
+RESULT thread_factor=1.000
+RESULT load1=2.60
+RESULT swapins=0
+rc=0

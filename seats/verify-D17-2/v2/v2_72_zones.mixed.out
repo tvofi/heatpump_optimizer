@@ -1,0 +1,13 @@
+RESULT mixed_accepted=1 count
+RESULT flipped_to_two_zones=1 count
+RESULT upper_alone_accepted_and_flips=1 count
+RESULT sequence_accepted=1 count
+  mixed cfg {'house_thermal_mass': 15.0, 'upper_floor_thermal_mass': 8.0} | sequence cfg {'house_thermal_mass': 15.0, 'upper_floor_thermal_mass': 8.0} | refusals [None] [None, None] [None]
+RESULT sequence_same_stored_config=1 count
+RESULT mixed_15_vs_60_room_shift=0.0 K
+RESULT mixed_15_vs_60_energy_shift=0.0 kWh
+RESULT control_one_zone_15_vs_60_room_shift=0.938 K
+RESULT thread_factor=1.000
+RESULT load1=3.16
+RESULT swapins=0
+rc=0

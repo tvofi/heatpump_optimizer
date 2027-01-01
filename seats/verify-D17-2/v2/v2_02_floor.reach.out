@@ -1,0 +1,12 @@
+RESULT room_after_8h_off_from_19_at_-5C=17.1 C
+   heat inside 0.0
+RESULT room_after_8h_off_from_21_at_-5C=18.904 C
+   heat inside 0.0
+RESULT room_after_8h_off_from_19_at_-15C=16.121 C
+   heat inside 0.0
+RESULT room_after_8h_off_from_21_at_-15C=17.925 C
+   heat inside 0.0
+RESULT thread_factor=1.000
+RESULT load1=2.65
+RESULT swapins=0
+rc=0

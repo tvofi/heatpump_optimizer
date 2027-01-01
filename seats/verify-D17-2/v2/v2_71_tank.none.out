@@ -1,0 +1,9 @@
+  no_sensor: 4 cycles, reasons {None: 4}, internal tank [52.3, 52.1, 52.0, 51.8], switch.hp off, select Heating, published tank 54.99981841974218
+RESULT no_sensor_cycles=4 count
+RESULT no_sensor_held_off=0 count
+RESULT no_sensor_hot_water_on=0 count
+RESULT no_sensor_supply_on=1 count
+RESULT thread_factor=1.000
+RESULT load1=2.65
+RESULT swapins=0
+rc=0
