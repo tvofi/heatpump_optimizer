@@ -1,0 +1,134 @@
+== governance_cost.main() ==
+origin/main does not hold the merges of [4809, 4842, 4857, 4858, 4896, 4910, 4912, 4951]: fetch it; the main row is not read
+window 2026-12-12T14:15:42Z .. 2026-12-31T19:15:35Z  merges: 356  first-parent commits: 406
+RESULT merges=356
+RESULT head_governance_seconds_mean=3489 s/merge
+RESULT head_gate_seconds_mean=13050 s/merge
+RESULT head_governance_share=0.211
+RESULT earlier_heads_governance_seconds_mean=8881 s/merge
+RESULT earlier_heads_gate_seconds_mean=57124 s/merge
+RESULT earlier_heads_governance_share=0.135
+RESULT main_governance_seconds_mean=n/a s/merge
+RESULT main_gate_seconds_mean=n/a s/merge
+RESULT main_governance_share=n/a
+RESULT head_governance_seconds_median=3411 s/merge
+RESULT head_gate_seconds_median=11786 s/merge
+body rounds distribution: {0: 89, 1: 211, 2: 36, 3: 12, 4: 5, 5: 2, 6: 1}
+RESULT body_rounds_mean=1.0
+RESULT body_rounds_median=1
+RESULT body_rounds_max=6
+RESULT api_failures=0
+RESULT cache_dir=/root/work/d13s3-cache
+RESULT baseline_sha=7dd68dd327fe3dbfb09f3bd0fe38910c58877697
+== by job ==
+heads unread: []
+RESULT heads_read=356
+RESULT merges_with_every_earlier_head_read=356
+RESULT main_commits_read=406
+job                                gov    head  earlier    main  s/merge
+closures                                 2714.2   7899.3   2010.5
+coverage                                 2117.5   7346.1   2079.3
+instrument-self-tests                G   1750.2   4791.3   2559.3
+fast (3.14, 3/4)                          935.2   3134.0   1115.5
+mutation                                  904.4   3687.0    106.7
+fast (3.14, 2/4)                          746.5   2493.0   1057.2
+arch-instrument                           742.3   1865.3   1292.5
+fast (3.14, 1/4)                          661.7   1719.0    910.9
+replay                                    508.8   2662.5      0.0
+fast (3.14, 4/4)                          543.6   1863.3    758.4
+env-matrix                           G    688.8   1601.2    514.6
+mutation-pins (1)                         113.5   2659.5      0.0
+mutation-pins (2)                         127.2   2229.0      0.0
+mutation-pins (3)                         114.1   2002.8      0.0
+mutation-pins (4)                         124.4   1838.4      0.0
+policy-docs                          G    344.9   1033.0    293.2
+mutation-pins (10)                         59.0   1532.2      0.0
+mutation-pins (5)                          94.1   1497.0      0.0
+mutation-pins (11)                         25.2   1452.5      0.0
+mutation-pins (9)                          59.0   1290.2      0.0
+mutation-pins (12)                         25.2   1295.9      0.0
+Analyze (python)                           94.0    361.7    860.3
+mutation-pins (8)                          29.4   1228.0      0.0
+mutation-pins (7)                          35.8   1178.8      0.0
+browser                                   190.2    736.0    270.3
+mutation-pins (6)                          45.4   1118.9      0.0
+gate                                      507.2    487.8     24.1
+arch-score                                325.3    685.0      0.0
+prelude                                   270.1    592.8    113.4
+sweep                                G      0.0      0.0    805.1
+briefs                               G    155.8    387.8    151.8
+budget-raise-gate                    G    273.5    421.8      0.0
+cancel-superseded                         161.2    367.2      0.0
+wave-script                          G    113.7    267.0    118.3
+pr-contract                          G    148.1    316.8      0.0
+Analyze (javascript-typescript)            60.6    224.2    115.3
+graders-head-copy                         137.4    258.9      0.0
+typing                                     64.9    204.6     96.1
+closure-scope                              90.6    220.1      0.0
+Analyze (actions)                          45.6    146.4     60.8
+selftest-absorb                             0.0      0.0    211.1
+validate-hacs                              36.3    109.1     48.4
+nightly-ha (stable)                        18.6    156.7      0.0
+nightly-ha (floor)                         17.3    154.1      0.0
+fast (3.14, 1/3)                           80.0     32.7     28.8
+hassfest                                   23.7     82.5     33.1
+record                               G      0.0      0.0    111.7
+record-autofix                              0.0      0.0    108.5
+main-cancel                                 0.0      0.0    100.8
+merge-main                                  0.0      0.0     92.4
+nightly-status                             25.2     62.0      0.0
+sweep-self                           G     14.4     61.7      0.0
+coverage-ratchet                           14.5     53.3      6.5
+fast (3.14, 1/2)                           55.1     13.8      5.1
+claims-autofix                              3.7     58.1      0.0
+fast (3.14, 2/2)                           36.4      6.3      4.4
+fast (3.14, 2/3)                           22.6      9.3     10.3
+mutation-autofix                            0.7     38.7      0.0
+ci-ratchet                                  0.0      0.0     38.2
+lane-proofs                                 6.3     29.6      0.0
+setup-outcomes                             18.1     16.5      0.0
+fast (3.14, 3/3)                           14.0      7.3      5.7
+release                                     0.0      0.0     10.8
+CodeQL                                      2.9      7.3      0.0
+closures-autofix                            0.5      9.2      0.0
+pages-build                                 0.0      0.0      2.8
+pages-deploy                                0.0      0.0      1.6
+submit                                      0.0      0.0      0.3
+mutation-pins                               0.0      0.0      0.0
+fast (${{ matrix.python-version }           0.0      0.0      0.0
+nightly-ha                                  0.0      0.0      0.0
+RESULT pr_seconds_median=26580 s
+RESULT pr_seconds_max=1217939 s
+RESULT pr_seconds_top_decile_share=0.554
+RESULT pr_commits_mean=21.34
+== what no surface holds ==
+RESULT runs_in_window=11958
+RESULT runs_on_no_surface=2410
+     963 ('workflow_dispatch', 'pages.yml', 'main')
+     905 ('pull_request_target', 'dependabot-automerge.yml', 'merged-PR branch')
+     148 ('pull_request', 'ci.yml', 'merged-PR branch')
+      81 ('pull_request', 'ci.yml', 'other branch')
+      78 ('pull_request_review', 'ci.yml', 'merged-PR branch')
+      52 ('workflow_run', 'selftest-absorb.yml', 'main')
+      34 ('workflow_dispatch', 'nightly.yml', 'main')
+      22 ('dynamic', 'dependabot-updates', 'main')
+      19 ('schedule', 'dependency-graph.yml', 'main')
+      19 ('schedule', 'nightly.yml', 'main')
+      16 ('pull_request_target', 'dependabot-automerge.yml', 'other branch')
+      14 ('pull_request_review', 'ci.yml', 'other branch')
+      12 ('workflow_run', 'gate-sweep.yml', 'main')
+      10 ('push', 'ci.yml', 'main')
+       8 ('workflow_dispatch', 'ci.yml', 'merged-PR branch')
+       7 ('dynamic', 'update-graph', 'main')
+       6 ('push', 'merge-main.yml', 'main')
+       4 ('workflow_dispatch', 'merge-main.yml', 'main')
+       3 ('schedule', 'governance.yml', 'main')
+       3 ('schedule', 'marketplace.yml', 'main')
+       2 ('workflow_dispatch', 'selftest-absorb.yml', 'main')
+       1 ('workflow_dispatch', 'marketplace.yml', 'other branch')
+       1 ('push', 'pages.yml', 'other branch')
+       1 ('workflow_dispatch', 'ci.yml', 'other branch')
+       1 ('push', 'tests.yml', 'other branch')
+RESULT api_failures=0
+RESULT cache_dir=/root/work/d13s3-cache
+RESULT baseline_sha=7dd68dd327fe3dbfb09f3bd0fe38910c58877697
