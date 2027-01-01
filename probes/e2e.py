@@ -2,7 +2,8 @@
 
 cwd: a tree. argv: days pattern [cadence min] [flags]. Pattern letters: S heats, D charges, R rests (the select stays on the last
 duty unless flag restheat), one letter per interval. Flags: late=<min> the counter reports that late; duty an actual-duty sensor;
-nopower no power reading; trace; out=<C>. Prints what the spans gave the house learner against what the pump gave the house.
+nopower no power reading; trace; out=<C>; blip=<min> the online flag
+drops for 20 s in one interval of every <min>. Prints what the spans gave the house learner against what the pump gave the house.
 """
 import asyncio
 import os
@@ -12,7 +13,7 @@ from datetime import timedelta
 sys.path[:0] = ["tests", "custom_components", os.path.dirname(os.path.abspath(__file__))]
 import numpy as np  # noqa: E402
 
-import r13_learn_evidence as fh  # noqa: E402  the group's own harness, copied beside this file
+import fixer_harness as fh  # noqa: E402
 from harness import FakeState  # noqa: E402
 from homeassistant.util import dt as dt_mod  # noqa: E402
 
@@ -21,7 +22,7 @@ from heatpump_optimizer import boost, heat_energy  # noqa: E402
 DAYS, PATTERN = float(sys.argv[1]), sys.argv[2]
 CAD = float(sys.argv[3]) if len(sys.argv) > 3 else 30.0
 FLAGS = dict((f.split("=") + ["1"])[:2] for f in sys.argv[4:])
-LATE, TRACE = float(FLAGS.get("late", 0)), "trace" in FLAGS
+LATE, TRACE, BLIP = float(FLAGS.get("late", 0)), "trace" in FLAGS, float(FLAGS.get("blip", 0))
 OPTS = ["Heating", "DHW (Hot Water)", "Cooling"]
 fh.SIGNALS["cooling"] = ("select.mode", "Cooling", "Heating")
 
@@ -119,6 +120,9 @@ for i in range(int(DAYS * 24 * 60 / CAD)):
     while seen:
         end, hours, read, folds = seen.pop()
         rows.append((read, truth[end] - truth[end - timedelta(minutes=round(hours * 60))], folds))
+    if BLIP and i and (i * CAD) % BLIP < 1e-9:  # the online flag drops for 20 s between two reads
+        h.flag("offline", True, h.t + timedelta(minutes=4))
+        h.flag("offline", False, h.t + timedelta(minutes=4, seconds=20))
     h.step(PATTERN[i % len(PATTERN)], share)
 h.cycle()
 L = h.co._learned
@@ -126,4 +130,4 @@ fold = [r for r in rows if r[2]]
 bad = [r for r in fold if abs(r[0] - r[1]) > 0.3]
 print(f"{PATTERN} every {CAD:g} min x{DAYS:g} days {' '.join(sys.argv[4:])}: spans with space heat {len(rows)}, folding {len(fold)}, "
       f"off by >0.3 kWh {len(bad)}, read {sum(r[0] for r in fold):.1f} true {sum(r[1] for r in fold):.1f} kWh; "
-      f"house samples {L.house_heat_loss_samples} scale {L.house_heat_loss_scale:.4f}; room {h.state.room_temperature:.2f}")
+      f"house samples {L.house_heat_loss_samples} scale {L.house_heat_loss_scale:.4f} cop samples {L.cop_samples}; room {h.state.room_temperature:.2f}")
