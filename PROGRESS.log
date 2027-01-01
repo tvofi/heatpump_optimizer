@@ -1,3 +1,4 @@
 1798793146 INIT r13-verify-D14-3
 1798793295 HB alive
 1798793295 HB load 2.14
+1798793599 HB load 5.21; v1a ended rc=0 lines=16 last=75control rc=1 load1=2.68 secs=0; v1b ended rc=0 lines=1 last=01 rc=0 load1=1.74 secs=136; v1c running 4m lines=3 last=05 rc=0 load1=7.60 secs=20; v2_71 ended rc=0 lines=6 last=RESULT bytes_freed_by_dropping_gates=0.170 MB per retained coordinator (held=4); v2_72_0 ended rc=0 lines=26 last=RESULT {'calls': 38, 'incumbent': 37, 'stale_object': 10, 'exceptions': 0, 'scen; v2_72_1 running 1m lines=20 last=SCEN wood_coil {'calls': 1, 'incumbent': 1} exceptions 0 diff_with_fix None 7.7s
