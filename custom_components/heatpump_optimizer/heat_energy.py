@@ -533,6 +533,8 @@ class HeatEnergyMeter:
     cycle: tuple[datetime | None, datetime | None] = (None, None)
     _opened: bool = False
     _longest_h: float = 0.0
+    #: The last cycle whose whole interval the dwell saw.
+    _saw_at: datetime | None = None
     _anchor: tuple[Any, datetime] | None = None
     _dhw_kwh: float | None = 0.0
     _dhw_seen: bool = False
@@ -676,7 +678,9 @@ class HeatEnergyMeter:
         if unplanned_charge(a, None if prev is None or now is None else now - prev, self._store_cap if capacity_kwh_per_c is None else capacity_kwh_per_c):
             return Attribution(0.0, 1.0, False, TANK)
         since, at = self.cycle
-        missed = since is not None and at is not None and self.dwell.unseen_within(since, at)
+        # A reading that saw no interval for hours (an entity that flaps at every read) cannot see: the plan's word stands.
+        sees = at is not None and self._saw_at is not None and _hours(at, self._saw_at) <= MISSED_MAX_H
+        missed = sees and since is not None and at is not None and self.dwell.unseen_within(since, at)
         return a._replace(by=MISSED) if missed else a
 
     def observe_counters(
@@ -715,6 +719,10 @@ class HeatEnergyMeter:
             self._close(at, start_at, heat_kwh - start, cadence_h, bounds_h, max_heat_kw)
         if self._opened:
             self._dhw_kwh, self._dhw_seen, self._unseen = 0.0, False, False
+        if set_back:
+            self._saw_at = None
+        if self.dwell.shares(*self.cycle) is not None:
+            self._saw_at = at
         # A span closed this cycle is read by ``settle`` after this prune, so
         # its own opening instant bounds the prune, not the next span's.
         keep, opened_at = self.cycle[0], self.heat.start_at if start_at is None else start_at
