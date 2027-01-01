@@ -1,10 +1,10 @@
 # design/r13-speed: the valved walk (R13-SEAM-SPEED)
 
-Findings D9-s1-02 (#5434), D14-s3-06 (#5432), D9-s3-04 (#5508); ADR-R13-007. Base `handoff-wip/r13-hotfix-joined` d162a52a6. Predecessor measured at `handoff-wip/r13-step-kernel-wip` 4e0551214; its later head ba1763f48 leaves `zone_physics.py` as it was and moves 8 lines of `valve_store.py`. All times are process CPU on one box core times 5 (F of `dev/governance/dimensions/criteria/D9-criteria.md`, an assumption), called Pi s, and vary by about 10 % between runs.
+Findings D9-s1-02 (#5434), D14-s3-06 (#5432), D9-s3-04 (#5508); ADR-R13-007. Base `handoff-wip/r13-hotfix-joined` d162a52a6. Predecessor measured at `handoff-wip/r13-step-kernel-wip` 4e0551214; its newest head fb00892a5 leaves `zone_physics.py` and `thermal_model.py` as they were and changes only `series_lift` in `valve_store.py`, which the free walk never uses. All times are process CPU on one box core times 5 (F of `dev/governance/dimensions/criteria/D9-criteria.md`, an assumption), called Pi s, and vary by about 10 % between runs.
 
 ## In short
 
-- **The walk gets faster without moving a plan.** One tank: 2.3 to 2.5 times per solve. Two tanks: 1.1 to 1.7 times. Every field of every plan compared is equal to the bit, the clock aside.
+- **The walk gets faster without moving a plan.** One tank: 2.3 to 2.5 times per solve up to 60 l, 1.7 to 1.8 above. Two tanks: 1.1 to 1.7 times. Every field of every plan compared is equal to the bit, the clock aside.
 - **It is not the five times the brief names, and two kinds of house stay over 60 Pi s**: 372 (two tanks, 35 l) and 228 (two tanks, 100 l). The 35 l one-tank house lands on the limit, at 63 to 66.
 - What is left is the number of sub-steps. Fewer sub-steps move those houses' plans, which ADR-R13-007 refuses; see the questions.
 
@@ -19,11 +19,11 @@ Findings D9-s1-02 (#5434), D14-s3-06 (#5432), D9-s3-04 (#5508); ADR-R13-007. Bas
 | two tanks, 100 l | 4 | 250 | 228 | 1.1 |
 | two tanks, 35 l | 9 | 626 | 372 | 1.7 |
 
-Re-measured first, as the brief asks: the finding's 198 Pi s was 162 at the base and 155 to 171 at the predecessor. The cheaper step of #5045 and #5058 did not reach the valved walk.
+Re-measured first, as the brief asks, on one box: 162 Pi s for the 35 l house at the audit baseline 9b111749ab, 162 at the base, 155 to 171 at the predecessor, with 925 gradients each time. The cheaper step of #5045 and #5058 did not reach the valved walk.
 
 ## Why it is slow
 
-A gradient walks 96 steps times the sub-steps. Each sub-step is about 50 small array operations on at most 97 rows, and nearly all the time is the cost of starting an operation, not of its numbers. Half of them ask whether a tank's bound binds (its ceiling, the pump's outlet, what it holds above the coldest zone). It almost never does: over the 35 l solve 550 re-walks in 90,896 steps.
+A gradient walks 96 steps times the sub-steps. Each sub-step is about 50 small array operations on at most 97 rows, and nearly all the time is the cost of starting an operation, not of its numbers. Half of them ask whether a tank's bound binds (its ceiling, the pump's outlet, what it holds above the coldest zone). It seldom does: an earlier form of the prototype walked 550 of 90,896 steps again over the 35 l solve.
 
 ## Owners
 
@@ -41,7 +41,7 @@ A gradient walks 96 steps times the sub-steps. Each sub-step is about 50 small a
 1. **Walk free, ask once.** A span's sub-steps are walked without the tanks' bounds, each written into an array `[sub-step, row]`. Then the same functions as today (`tank_bounded_draw`, `tank_charge_rate`) are asked once over the whole array.
 2. **Where one binds**, the steps before it stand, that step is walked again by `_valved_flows`, and so are the next ones until a step in which nothing bound. Then the walk is free again, four steps first and doubling.
 3. **Why it is exact.** A minimum or maximum that does not bind returns its argument, so leaving it out changes no float. The decision depends on the whole batch, the floats of a row do not: a row alone equals the row in a batch.
-4. **Two tanks.** The share from the wood tank is fixed for a step only where it opens at exactly 0 or 1 for every row; the check recomputes it over the array. Otherwise it is computed per sub-step together with what each tank can give, because with an idle pump a small tank is at its floor most of the night (91 % of the sub-steps of the measured plan).
+4. **Two tanks.** The share from the wood tank is fixed for a step only where it opens at exactly 0 or 1 for every row; the check recomputes it over the array. Otherwise it is computed per sub-step together with what each tank can give, because with an idle pump a small tank beside a warmer wood tank sits at its floor for hours, and the bound then binds in every sub-step.
 5. **`wood_share` skips branches no row is in.** Same values.
 6. **Always by the whole law:** a step with a second source on the flow.
 7. **The pump's law is prepared per step.** Weather, derate and plan are folded once. `where(tank > ref, ratio, 1)` becomes the ratio at `max(tank, ref)`, which is exactly 1 at the reference. The two floors are left out only where the ratio at the hottest tank clears them. A COP map or a replaced COP method takes today's path. The ratio itself must stay spelled in `cop_law.py`; the prototype spells it in `thermal_model.py`, which the fixer must not copy.
@@ -75,7 +75,7 @@ Kept: `ThermalModel.simulate_trajectory_batch`'s contract, payloads, entities, `
 
 `tests/golden.py`, strict: the prototype's output equals the predecessor's in all 57 scenarios (in both trees 56 differ from the recorded fixtures on this box, which is not the recording environment). So **no golden is claimed**. Houses without a valve: equal there; the batch code they use changes only in point 9.
 
-`tests/features_surface.py` passes, `tests/physics_metamorphic.py` passes. `tests/features_model.py` fails 9: 7 on the hybrid source that fail at 4e0551214 too, and 2 that are ours, the census of who reads the tank's loss and room. The walk must take both constants from `zone_circuits`, so that the census stands unedited. These three ran before points 8 and 9 were added; golden and `eq2.py` ran after.
+`tests/features_surface.py` passes, `tests/physics_metamorphic.py` passes. `tests/features_model.py` fails 9: 7 on the hybrid source that fail at 4e0551214 too, and 2 that are ours, the census of who reads the tank's loss and room. The walk must take both constants from `zone_circuits`, so that the census stands unedited. `tests/features.py` passes its 6,453 checks. All of these ran on the final prototype.
 
 ## Failing tests first
 
@@ -99,7 +99,7 @@ Architecture score, predecessor to prototype: dS 0, no rise. `tests/structure.py
 4. `wood_share`'s skips and the two-tank part.
 5. The limit, its list, the re-recorded row and the drift print (#5508), on top of R13-STRESS-GUARD.
 
-**Needed from the predecessor:** `step_nodes`, `_valved_flows`, `_Flows`, `_Step` and `StepOperators.laws` as they are at ba1763f48. If `_valved_flows` changes its arithmetic, test 4 says so. **Position:** in `optimizer.py` and `zone_physics.py` after R13-ONE-ENGINE-END, as `HOT-FILES.md` has it. In `optimizer.py` only the comment changes. **Five small repairs:** only tibber-home was on origin when I looked, and it is not in these files; the other four must be read before the fixer starts.
+**Needed from the predecessor:** `step_nodes`, `_valved_flows`, `_Flows`, `_Step` and `StepOperators.laws` as they are at fb00892a5. If `_valved_flows` changes its arithmetic, test 4 says so. **Position:** in `optimizer.py` and `zone_physics.py` after R13-ONE-ENGINE-END, as `HOT-FILES.md` has it. In `optimizer.py` only the comment changes. **Five small repairs:** tibber-home and freq-split are not in these files. loop-reading changes the slab reading in `thermal_model.py`, away from these lines. block-floor and store-save were not on origin yet; the fixer reads them first.
 
 **To R13-QUICK-SOLVE:** scaled by the factors above, the plan's estimates become about 6 s (one zone and a tank), 16 s (two zones and a tank) and 20 to 41 s (wood tank). These are not measured quick solves.
 
