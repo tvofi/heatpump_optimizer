@@ -358,7 +358,7 @@ class BoostState:
         learners' boosted sum both stay continuous.
         """
         running = self.wish(channel, block=block)
-        if running is None or running.start is None or running.until is None:
+        if running is None or running.ended(now) or running.start is None or running.until is None:
             self.set(channel, True, now, block=block, duration=delta)
             return
         cap = utc_shift(running.start, BOOST_MAX)
