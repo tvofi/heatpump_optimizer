@@ -1,0 +1,9 @@
+round 0: 1 mutants in 1 files
+round 0 guard_pins rc=0 wall=32 
+round 0 features_surface rc=0 wall=141 
+round 0 features_actuation rc=0 wall=282 
+round 0 features rc=0 wall=1351 
+RESULT failing=0 scripts
+RESULT mutants=1 in 1 trees
+RESULT load1=3.80
+RESULT thread_factor=1.00

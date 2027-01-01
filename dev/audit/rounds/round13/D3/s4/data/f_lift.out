@@ -1,0 +1,11 @@
+LIVE  valve_store.py:_step_series_lift CLAMP_DROP d28dab9c
+      baseline 2.689
+      mutant   2.6083
+      scripts  [('features_model', 0, 0), ('guard_pins', 0, 0)]  ledger: tests/features_model.py
+RESULT changed_rows=1 rows of 1
+RESULT live_rows=1 rows of 1
+RESULT null_live=0 rows
+RESULT thread_factor=1.01
+RESULT worker_thread_cpu=0.66 s subtracted
+RESULT load1=10.30
+RESULT swapins=0

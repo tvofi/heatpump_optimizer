@@ -1,0 +1,354 @@
+{
+  "box": "D3-s4",
+  "missing": [],
+  "reports": {
+    "D3-s4": {
+      "dimension": "D3",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D3/s4/REPORT.md",
+      "exposure": "none",
+      "coverage": [
+        {
+          "step": "D3.M2",
+          "enumerator": "python3 tools/audit/enumerate.py d3-sites   (the lines of this seat's 45 files: python3 tools/audit/check_scopes.py --repo . --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D3-s4)",
+          "universe": 2951,
+          "examined": 2951,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C1",
+              "state": "not_reached"
+            },
+            {
+              "item": "C2",
+              "state": "not_reached"
+            },
+            {
+              "item": "C3",
+              "state": "not_reached"
+            },
+            {
+              "item": "C4",
+              "state": "not_reached"
+            },
+            {
+              "item": "C5",
+              "state": "not_reached"
+            },
+            {
+              "item": "C6",
+              "state": "not_reached"
+            },
+            {
+              "item": "C7",
+              "state": "not_reached"
+            },
+            {
+              "item": "C8",
+              "state": "not_reached"
+            },
+            {
+              "item": "C9",
+              "state": "not_reached"
+            },
+            {
+              "item": "C10",
+              "state": "not_reached"
+            },
+            {
+              "item": "C11",
+              "state": "not_reached"
+            },
+            {
+              "item": "C12",
+              "state": "not_reached"
+            },
+            {
+              "item": "C13",
+              "state": "not_reached"
+            },
+            {
+              "item": "C14",
+              "state": "not_reached"
+            },
+            {
+              "item": "C15",
+              "state": "not_reached"
+            },
+            {
+              "item": "C16",
+              "state": "not_reached"
+            },
+            {
+              "item": "C17",
+              "state": "not_reached"
+            },
+            {
+              "item": "C21",
+              "state": "not_reached"
+            }
+          ],
+          "evidence": "Every site driven: forkdrive.py (one fork per mutant and reached section of each closure script), typedrive.py (the typing gate's mypy command), diskdrive.py and combined.py (mutants on disk, env_drift.py --all included). 2832 killed, 9 in findings, 110 alive and equivalent. data/prescreened.json has one row per site. Redispatched items lie in other seats' files or name harnesses absent from this tree, so they are not_reached here. Known open D3-s1-01, D3-s3-02, -03, -04, -05 concern files outside these cells and were not met."
+        },
+        {
+          "step": "D3.M3",
+          "enumerator": "python3 tools/audit/enumerate.py d3-sites   (the lines of this seat's 45 files: python3 tools/audit/check_scopes.py --repo . --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D3-s4)",
+          "universe": 2951,
+          "examined": 2951,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C18",
+              "state": "not_reached"
+            },
+            {
+              "item": "C19",
+              "state": "not_reached"
+            },
+            {
+              "item": "C20",
+              "state": "not_reached"
+            },
+            {
+              "item": "C22",
+              "state": "not_reached"
+            }
+          ],
+          "evidence": "The prescreened list is data/prescreened.json: site, state, the script that killed it, the ledger's own claim. Every survivor was written to disk and run through the closure; stress.py is left to the quiet window."
+        },
+        {
+          "step": "D3.M4",
+          "enumerator": "python3 tools/audit/enumerate.py d3-sites   (the lines of this seat's 45 files: python3 tools/audit/check_scopes.py --repo . --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D3-s4)",
+          "universe": 2951,
+          "examined": 2951,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C23",
+              "state": "not_reached"
+            }
+          ],
+          "evidence": "For each survivor the finding names the production line and the script that should have failed; the alive rest is listed in REPORT.md with why no check can fail."
+        }
+      ],
+      "unfinished": [
+        {
+          "step": "D3.M3",
+          "what": "tests/stress.py over the survivors: it runs in the quiet window only. The redispatched items C1-C23 name files of other seats' cells or harnesses absent from this tree."
+        }
+      ],
+      "findings": [
+        {
+          "id": "D3-s4-01",
+          "scope": "D3-s4",
+          "step": "D3.M3",
+          "title": "Counting an interval twice in scenario savings is pinned only by an unused-symbol count",
+          "severity": "medium",
+          "claim": "With book_interval's refusal of an interval before the month's live start switched off, a three-hour-old interval is booked beside the live one (scenario baseline 1.0 -> 2.0, actual 0.5 -> 1.0) and no behaviour check of the gate fails.",
+          "mechanism": "The ledger counts GUARD_OFF at scenario_savings.py:333 as killed by tests/structure.py. That script went red because `if False:` left _prepare_booking_month unreferenced (dead_top_level_symbols 1 > 0), not because a booking was wrong. Switched off as `if (...) and False:`, the symbol stays referenced and features_surface.py, features_inputs.py, features_plan.py (the three scripts whose traced run reaches the line), guard_pins.py and entities.py stay green. The live start marks where the history backfill hands over to live booking, so a live booking before it adds to hours the backfill owns.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/ledger_live.py --rows structure",
+            "harness_path": "dev/audit/rounds/round13/D3/s4/ledger_live.py",
+            "value": 1,
+            "unit": "ledger rows",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4-core cloud container, 16 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "own drives of this seat ran beside it; a count, not a timing",
+            "tolerance": "exact",
+            "load1": 11.26,
+            "thread_factor": 1.01
+          },
+          "instrumented_symbol": "custom_components/heatpump_optimizer/scenario_savings.py:book_interval",
+          "perturbation": {
+            "change": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/ledger_live.py --rows structure --pin : the harness's probe is put into the same script as one more check",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "Ledger rows whose mutant changes a probed production result while every listed gate script exits 0 with 0 failing checks",
+          "phenomenon_property": "An interval that starts before the open month's scenario live start is never booked by the live path, and a behaviour check fails when it is.",
+          "seam_rule": "python3 -c \"import sys;sys.path.insert(0,'tests');import mutation_table as m;[print(k) for k,v in m.read_rows()['killed_by'].items() if v['killed_by']=='tests/structure.py']\"",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/ledger_live.py --rows structure",
+            "value": 0,
+            "note": "a comment-only edit of the same file"
+          },
+          "reproduction_steps": [
+            "Run the command; then with --pin."
+          ],
+          "proposed_fix_scope": "One check in tests/features_surface.py: book an interval now and one before the live start, and read both scenario lines. Re-key the ledger row to that check.",
+          "files": [
+            "custom_components/heatpump_optimizer/scenario_savings.py",
+            "tests/features_surface.py"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "I1"
+        },
+        {
+          "id": "D3-s4-02",
+          "scope": "D3-s4",
+          "step": "D3.M3",
+          "title": "Two ledger 'equivalent' proofs argue about another mutant; the recorded one changes output unnoticed",
+          "severity": "medium",
+          "claim": "The survivor_triage rows for wood_fuel_from_parts GUARD_OFF c31f2f61 and setup_check._moves CLAMP_DROP ab50736b are marked equivalent, yet their mutants drop every detected wood firing from the view and every hot-water reading after an unreadable quarter, and no check reads the lost result.",
+          "mechanism": "wood_fuel.py:660: the recorded proof and its measurement are for `if True:`, while the operator writes `if False:`; the forecast of a detected fire is then never passed on and `slots` is empty. setup_check.py:172: the proof shows max(0, i-2) == i-2, while the operator drops the clamp to its first argument, x[0:i], so one NaN anywhere earlier discards the run. Two checks go red for other reasons: the typing gate asks for an annotation on the then-empty forecast list (the same change written `and n < 0` passes it), and entities.py asks to refresh any triage row whose line was edited. An equivalent verdict closes the site for the mutation gate for good, so nobody looks again.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/ledger_live.py --rows equivalent",
+            "harness_path": "dev/audit/rounds/round13/D3/s4/ledger_live.py",
+            "value": 2,
+            "unit": "ledger rows",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4-core cloud container, 16 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "own drives of this seat ran beside it; a count, not a timing",
+            "tolerance": "exact",
+            "load1": 9.96,
+            "thread_factor": 1.01
+          },
+          "instrumented_symbol": "custom_components/heatpump_optimizer/wood_fuel.py:wood_fuel_from_parts",
+          "perturbation": {
+            "change": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/ledger_live.py --rows equivalent --pin : the harness's probe is put into the same script as one more check",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "Ledger rows whose mutant changes a probed production result while every listed gate script exits 0 with 0 failing checks",
+          "phenomenon_property": "A row marked equivalent names a mutant whose result equals the original's on every valid input, and its proof is about the text the operator writes.",
+          "seam_rule": "python3 -c \"import sys;sys.path.insert(0,'tests');import mutation_table as m;[print(k) for k,v in m.read_rows()['survivor_triage'].items() if v['verdict']=='equivalent']\"",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/ledger_live.py --rows equivalent",
+            "value": 0,
+            "note": "a comment-only edit of the same file"
+          },
+          "reproduction_steps": [
+            "Run the command; then with --pin."
+          ],
+          "proposed_fix_scope": "A check in tests/wood_advisor.py that a suppressing detector's forecast gives a detected slot, one in tests/setup_check.py with a NaN before the run; replace both rows by kill rows. Let the triage writer refuse a reason that quotes another mutant's text.",
+          "files": [
+            "custom_components/heatpump_optimizer/wood_fuel.py",
+            "custom_components/heatpump_optimizer/setup_check.py",
+            "tests/mutation_ledger/survivor_triage/"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "I1"
+        },
+        {
+          "id": "D3-s4-03",
+          "scope": "D3-s4",
+          "step": "D3.M3",
+          "title": "Six kill records no longer hold: the named script stays green and nothing else notices the mutant",
+          "severity": "medium",
+          "claim": "For slab_seed.above_room_limit, process_plant._valve_inlet, pump_arbiter._note_taken, pump_arbiter._feedback_on, valve_store.cap_deferred_cost and valve_store._step_series_lift the ledger names a killing script that passes with that exact mutant on disk, the mutant changes the function's result, and the other gate scripts pass too.",
+          "mechanism": "A killed_by row is written once and never driven again while its anchor text stands, so a later change of the check, or of the code round it, can retire the kill silently. The command counts the two rows whose scripts take under two minutes (slab_seed.py:62, process_plant.py:135); with --heavy it drives the other four (pump_arbiter.py:872 and :1433, valve_store.py:596 and :723), each alone against its named script: all green. Consequences: a radiators-only two-floor house at fraction 1.0 loses the 12 K limit on slab seeding; the schematic draws the buffer on the 4-way valve's wood port; a woken set-point memo takes another slot's value; the power loop runs at the band ceiling; a terminal credit at zero gap is dropped; a cooling tank's lift ramp is skipped.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/ledger_live.py --rows killed",
+            "harness_path": "dev/audit/rounds/round13/D3/s4/ledger_live.py",
+            "value": 2,
+            "unit": "ledger rows",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4-core cloud container, 16 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "own drives of this seat ran beside it; a count, not a timing",
+            "tolerance": "exact",
+            "load1": 12.16,
+            "thread_factor": 1.01
+          },
+          "instrumented_symbol": "custom_components/heatpump_optimizer/slab_seed.py:above_room_limit",
+          "perturbation": {
+            "change": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/ledger_live.py --rows killed --pin : the harness's probe is put into the same script as one more check",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "Ledger rows whose mutant changes a probed production result while every listed gate script exits 0 with 0 failing checks",
+          "phenomenon_property": "Every killed_by row's named script fails at the baseline under that row's mutant.",
+          "seam_rule": "python3 -c \"import sys;sys.path.insert(0,'tests');import mutation_table as m;[print(k,v['killed_by']) for k,v in m.read_rows()['killed_by'].items()]\"",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/ledger_live.py --rows killed",
+            "value": 0,
+            "note": "a comment-only edit of the same file"
+          },
+          "reproduction_steps": [
+            "Run the command; then with --pin.",
+            "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/ledger_live.py --rows killed --heavy --heavy-only"
+          ],
+          "proposed_fix_scope": "One check per row in its named script, and a scheduled re-drive of killed_by rows that reports any whose script now passes.",
+          "files": [
+            "custom_components/heatpump_optimizer/slab_seed.py",
+            "custom_components/heatpump_optimizer/process_plant.py",
+            "custom_components/heatpump_optimizer/pump_arbiter.py",
+            "custom_components/heatpump_optimizer/valve_store.py",
+            "tests/mutation_ledger/killed_by/"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "I1"
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "Unmutated forks of the sections that killed a mutant (23 scripts; every section of features.py, features_plan.py and finite_boundary.py) fail one check only, features.py's worker-process fault check; the one kill resting on it was voided and redone on disk",
+          "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/forknull.py tests/SCRIPT.py REACH.json SPANS OUT.json",
+          "value": "1 failure, voided"
+        },
+        {
+          "claim": "A comment-only edit survives structure.py, doc_claims.py, harness_headers.py, config_flow_steps.py, guard_pins.py, manual_plan.py, features_inputs.py, features_surface.py, features_actuation.py and features_model.py",
+          "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/diskdrive.py JOBS.json OUT.jsonl (key null)",
+          "value": "rc 0 in all 10"
+        },
+        {
+          "claim": "The 85 sites only the typing gate is recorded to kill still die there, in an environment built from tests/requirements-typing.txt alone",
+          "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/typedrive.py KEYS.txt OUT.jsonl VENV_PYTHON",
+          "value": "85 of 85, baseline 0 errors"
+        },
+        {
+          "claim": "The reviewed equivalents hold together: 75 of them in one tree leave tests/features.py green",
+          "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/combined.py KEYS.txt OUTDIR --scripts features",
+          "value": "rc 0"
+        },
+        {
+          "claim": "The finding mutants in one tree fail none of the other 31 gate scripts, env_drift.py --all, card.mjs and card_drift.mjs included; guard_pins.py and features.py are red for two mutants outside the findings that stood in the same tree, typing_ruler.py for the annotation finding 2 describes, entities.py for edited triage lines",
+          "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/combined.py KEYS.txt OUTDIR",
+          "value": "31 of 35 green, 4 attributed"
+        },
+        {
+          "claim": "Triage rows pump_arbiter _boost_ceiling_c c89e426b, valve_store 424ee08a (min dropped), 4bbfb99d and the k_slab row at line 832, pump_slots 73, plan_slots 65, quiet_windows 561 (cap <= p_max) and wood_fuel 546 are marked equivalent although a gate script fails on the mutant: wrong rows, no gap",
+          "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/forkdrive.py drive and dev/audit/rounds/round13/D3/s4/combined.py",
+          "value": "8 rows, each killed"
+        },
+        {
+          "claim": "Kill records whose named script no longer fails but another one does: whatif.py:308, wood_fuel.py:88",
+          "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/diskdrive.py and dev/audit/rounds/round13/D3/s4/combined.py",
+          "value": "caught by features_plan.py and entities.py"
+        },
+        {
+          "claim": "Nine further structure-only kills are backed by behaviour: with the symbols kept referenced, the twins of process_plant.py:88, :90, :255, :257, price_tiles.py:431, pump_arbiter.py:2206, :2212, pump_mode.py:285 and :374 are caught by a behaviour check; scenario_savings.py:354 cannot be reached with another mode",
+          "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/twins.py, then dev/audit/rounds/round13/D3/s4/tiers.py tw0",
+          "value": "9 of 9 killed"
+        },
+        {
+          "claim": "tests/entities.py has 2 red checks in the trimmed export and none in a complete worktree of the same commit",
+          "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/combined.py KEYS.txt OUTDIR --scripts entities",
+          "value": "rc 0"
+        },
+        {
+          "claim": "Of the reviewed valve_store.py equivalents only line 964 BOOLOP moves golden fixtures (valve_storage_flat_prices, valve_storage_low_target, valve_storage_small_tank); its row calls it equal to rounding",
+          "command": "PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/combined.py KEYS.txt OUTDIR --scripts env_drift",
+          "value": "3 unclaimed drifts, by halving the set"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D3/s4/combined.py",
+        "dev/audit/rounds/round13/D3/s4/diskdrive.py",
+        "dev/audit/rounds/round13/D3/s4/forkdrive.py",
+        "dev/audit/rounds/round13/D3/s4/forknull.py",
+        "dev/audit/rounds/round13/D3/s4/ledger_live.py",
+        "dev/audit/rounds/round13/D3/s4/plans.py",
+        "dev/audit/rounds/round13/D3/s4/tiers.py",
+        "dev/audit/rounds/round13/D3/s4/twins.py",
+        "dev/audit/rounds/round13/D3/s4/typedrive.py"
+      ],
+      "leads": []
+    }
+  }
+}

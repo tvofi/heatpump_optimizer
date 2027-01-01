@@ -1,0 +1,15 @@
+changes  slab_seed.py:above_room_limit CMP_BOUND 4f922d1e
+      baseline 12.0
+      mutant   inf
+      scripts  [('guard_pins', 1, 1)]  ledger: tests/guard_pins.py
+changes  process_plant.py:_valve_inlet GUARD_OFF 8c68ce4a
+      baseline ['mixing_valve.a', 'mixing_valve.b']
+      mutant   ['mixing_valve.a', 'mixing_valve.a']
+      scripts  [('features_surface', 1, 1)]  ledger: tests/features_surface.py
+RESULT changed_rows=2 rows of 2
+RESULT live_rows=0 rows of 2
+RESULT null_live=0 rows
+RESULT thread_factor=1.01
+RESULT worker_thread_cpu=0.76 s subtracted
+RESULT load1=14.47
+RESULT swapins=0
