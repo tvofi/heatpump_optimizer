@@ -276,6 +276,31 @@ def variant(src, old, new):
     return m
 
 
+STRANGE = (None, True, False, 0, 1, -1, 2, 1.0, "", "x", "0" * 40, [], ["x"], {}, {"x": "x"})
+
+
+def corpus(w):
+    """(what was changed, whether it was still believed green) for a good record with every field, at both levels, left out,
+    or put to each of STRANGE, and signed: pure decision, no git."""
+    good, logs = w.doc()
+    good = {"n": 1, **good}
+    now = live.Now(7, w.head, "main", ALL, lambda raw, sig: True, lambda b: b == w.base, lambda b: b == w.base,
+                   lambda b: good["tree"], lambda b: live.Owed(COMMANDS, frozenset(), ENV))
+
+    def believed(doc):
+        try:
+            return all(live.judge({1: live.Entry(live.canonical(doc), b"", logs)}, now)["names"].get(n) is True for n in COMMANDS)
+        except Exception:  # noqa: BLE001 - `read` turns any of them into a refusal
+            return False
+    yield "nothing", believed(good)
+    for top, table in ((True, good), (False, good["rows"][0])):
+        for field, value in table.items():
+            changed = [("left out", {k: v for k, v in table.items() if k != field})]
+            changed += [(repr(x), {**table, field: x}) for x in STRANGE if (type(x), x) != (type(value), value)]
+            for how, other in changed:
+                yield f"{'' if top else 'row '}{field} {how}", believed(other if top else {**good, "rows": [other, *good["rows"][1:]]})
+
+
 def answers(w):
     """(label, got, want) beyond taken or refused."""
     w.clear()
@@ -319,6 +344,8 @@ def answers(w):
             said = str(e).split(":")[0]
         yield label, said, rule
     yield "the signed bytes have one spelling", live.canonical({"b": [1, "\u00e5"], "a": {"d": 0, "c": ""}}), '{"a":{"c":"","d":0},"b":[1,"\u00e5"]}\n'.encode()
+    tried = dict(corpus(w))
+    yield f"of {len(tried)} strange records only the whole one is believed", [k for k, v in tried.items() if v], ["nothing"]
     w.clear()
     none, nologs = w.doc(names=(BROWSER,))
     yield "`publish` begins at 1", live.publish(none, nologs, w.key, w.repo), 1
