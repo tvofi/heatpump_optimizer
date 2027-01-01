@@ -3176,6 +3176,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         # --- Revealed-preference comfort tuning (item 19) ------------------
         self._comfort_learner = ComfortLearner.from_dict(None, ctx._config.comfort_weight, ctx._config.comfort_weight_old_scale)
+        self._apply_comfort_weight()
 
     def _init_ecl110(self) -> None:
         """MQTT heat-curve control state."""

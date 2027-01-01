@@ -15898,7 +15898,7 @@ _CL_ROWS = {  # (weight, stored record, more) -> (plan weight, in euro terms, en
 
 def _cl_row(name, weight, stored=None, more=None, **home):
     try:
-        return asyncio.run(_cl_update(name.replace(" ", "_"), weight, stored, **(more or {}), **home))
+        return asyncio.run(_cl_update(name.replace(" ", "_"), weight, stored, **{**(more or {}), **home}))
     except Exception as err:  # noqa: BLE001 - the base has none of this: a raise is the row's answer
         return repr(err)
 
@@ -15911,6 +15911,9 @@ R.check("#5184: an updated euro home's weight costs what it did, up to the defau
 _cl_sek = {w: _cl_row(f"krona {w}", w, _CL_OLD(w), unit="SEK/kWh", instance="SEK") for w in (0.5, 5.0, 10.0)}
 R.check("#5184: null, a krona home keeps its weight and its entry is not written",
         all(isinstance(v, tuple) and v[0][0] == v[0][2] == w and v[1] == 0 for w, v in _cl_sek.items()), repr(_cl_sek))
+_cl_clip = _cl_row("krona learning", 0.5, learn=True, unit="SEK/kWh", instance="SEK")
+R.check("#5184: with learning on and nothing stored, the plan's weight is the learner's own floor from the first solve, as before",
+        isinstance(_cl_clip, tuple) and _cl_clip[0][0] == 1.0 and _cl_clip[0][2] == 0.5, repr(_cl_clip))
 _cl_feed = _cl_row("euro feed", 0.5, _CL_OLD(0.5), unit="EUR/kWh", instance="SEK")
 R.check("#5184: the feed's own currency decides, not the instance's", _cl_feed == ((5.0, 5.0, 5.0, False), 1), repr(_cl_feed))
 
