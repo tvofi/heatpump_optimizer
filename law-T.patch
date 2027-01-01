@@ -1,0 +1,45 @@
+diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+index 94765903ac..04cb3f7d9f 100644
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py
+@@ -880,27 +880,28 @@ def _feedback_running(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs,
+         rec.start = now
+     lo, hi = _feedback_bounds(rec, inp, level)
+     rec.w_c = min(max(level + FEEDBACK_K_PER_KW * (aim - draw), lo), hi)
+-    out = rec.loop_c = _on_asked_side(held, rec, inp, now, level, hi)
++    out = rec.loop_c = _on_asked_side(held, rec, inp, now, level, hi, draw)
+     wanted, sent = rec.w_c - level, 0.0 if out is None else out - level
+     rec.ask_k = wanted if wanted * sent > 0 and level >= _heating_floor_c(inp)[0] else 0.0
+     _note_sent(held, rec, out, base)
+     return out
+ 
+ 
+-def _on_asked_side(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now: datetime, level: float, hi: float) -> float | None:
+-    """The run's target on the entity's step, rounded up. A target under the water that a coarse step rounds back to it asks
+-    a pump over its plan for no less (#5064): it goes to the step under the water where :class:`CoarseStep` allows one, else
+-    it stays at the loop's own last value, which does not follow the water up, unless the run or the pump is just starting."""
+-    out, full = _bounded(inp, "space_setpoint", rec.w_c, lo=rec.w_c, hi=hi), rec.w_c <= level - FEEDBACK_DOWN_K + FEEDBACK_GATE_CLEAR_K
++def _on_asked_side(held, rec, inp, now, level, hi, draw=0.0):
++    out = _bounded(inp, "space_setpoint", rec.w_c, lo=rec.w_c, hi=hi)
+     if out is None or not rec.w_c < level <= out:
+-        held.coarse.allows(0.0, full, 0.0, now)  # no coarse step is in force
++        return out
++    low = (finite_float(_band_kw(inp)[0]) or 0.0) * (1 + FEEDBACK_DEADBAND_SHARE)
++    if draw <= low or rec.loop_c is None or utc_elapsed_seconds(now, rec.start) < 180:
+         return out
+     least = _feedback_bounds(rec, inp, -math.inf)[0]
+-    floor = cast(float, _bounded(inp, "space_setpoint", least, lo=least, hi=hi))  # the hard limits outrank the side
+-    under = max(floor, cast(float, _bounded(inp, "space_setpoint", rec.w_c, hi=level - FEEDBACK_GATE_CLEAR_K)))
+-    if held.coarse.allows(level - held.offset_k - under, full, FEEDBACK_DOWN_K, now):
+-        return under
+-    return out if rec.loop_c is None or held.coarse.starting(now) else max(floor, min(out, rec.loop_c))
++    floor = cast(float, _bounded(inp, "space_setpoint", least, lo=least, hi=hi))
++    kept = max(floor, min(out, rec.loop_c))
++    if kept >= level:
++        kept = max(floor, cast(float, _bounded(inp, "space_setpoint", rec.w_c, hi=level - FEEDBACK_GATE_CLEAR_K)))
++    if level - held.offset_k - kept > _floor_lift_k(inp) - 0.5 - FEEDBACK_DOWN_K:
++        return out
++    return kept
+ 
+ 
+ def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float | None, on: bool, switch: Any = None) -> float | None:
