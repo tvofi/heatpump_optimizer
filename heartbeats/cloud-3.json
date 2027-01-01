@@ -1,13 +1,13 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2027-01-01T13:57:43Z",
+  "updated_at": "2027-01-01T14:05:59Z",
   "state": "working",
   "max_slots": 3,
   "free_slots": 2,
   "active_jobs": [
     "r13-find-D3-s2-neon-full2"
   ],
-  "load_avg": "5.64,5.39,5.48",
-  "mem_free_mb": 11860,
+  "load_avg": "5.26,5.19,5.33",
+  "mem_free_mb": 12346,
   "note": "running r13-find-D3-s2-neon-full2; 2 free slots (27 jobs done)"
 }
