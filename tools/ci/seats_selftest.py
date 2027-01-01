@@ -17,6 +17,9 @@ from pathlib import Path
 
 import seats as live
 
+sys.path.append(str(live.ROOT / "tests"))
+from throwaway_git import throwaway_git_env, throwaway_git_init  # noqa: E402
+
 ROOT = live.ROOT
 MAIL = "70032254+tvofi@users.noreply.github.com"
 A, B, C = "a" * 12, "b" * 12, "c" * 12
@@ -189,13 +192,12 @@ def ask_cases(m):
 
 def report_repo(d):
     """A repository whose origin/main merged eight pull requests, and one merge that names none."""
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    env.update(GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1", GIT_AUTHOR_EMAIL=MAIL, GIT_COMMITTER_EMAIL=MAIL)
+    env = dict(throwaway_git_env(), GIT_AUTHOR_EMAIL=MAIL, GIT_COMMITTER_EMAIL=MAIL)
 
     def git(*a, an="x", cn=None):
         return subprocess.run(["git", "-C", d, "-c", "gc.auto=0", "-c", "maintenance.auto=false", *a], capture_output=True,
                               text=True, check=True, env=dict(env, GIT_AUTHOR_NAME=an, GIT_COMMITTER_NAME=cn or an)).stdout.strip()
-    git("init", "-q", "-b", "main")
+    throwaway_git_init(Path(d), "-q", "-b", "main")
     git("commit", "-q", "--allow-empty", "-m", "base")
     heads = {}
 
