@@ -8,7 +8,6 @@ const PAIRS = [ // sentence key, control label key
  ["setup.assistant_result","setup.assistant_btn_apply"],["setup.assistant_result_refused","setup.assistant_btn_apply"],
  ["setup.assistant_stage_hint","setup.assistant_btn_apply"],["setup.confirm_clear_hint","setup.assign"],
  ["health.debug_off","health.act_debug_start"],["health.debug_confirm","health.act_debug_start"],
- ["health.debug_final","health.act_diagnostics"],["health.debug_confirm","health.act_diagnostics"],
  ["health.support_detail","health.act_diagnostics"],["health.check_insight","health.act_show"],
  ["setup.configure_dest","setup.configure"],["setup.assistant_applied","setup.configure"],["setup.assistant_stage_hint","setup.configure"],
  ["advisor.step_tuning","setup.configure"],["advisor.act_hint","header.tab_setup"],
