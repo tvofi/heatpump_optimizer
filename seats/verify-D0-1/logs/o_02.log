@@ -35,3 +35,10 @@ CELL winter_narrow/winter_mild/two=False/dhw=True/plain base=53.284 starts=+0.05
 CELL winter_narrow/winter_mild/two=True/dhw=False/plain base=50.608 starts=+0.0000(dE +0.000, room +0.000)
 CELL winter_narrow/winter_mild/two=True/dhw=True/buf750 base=80.478 starts=+0.0000(dE +0.000, room +0.000)
 CELL winter_typical/winter_cold/two=False/dhw=True/buf750 base=89.862 starts=+0.0000(dE +0.000, room +0.000)
+CELL winter_typical/winter_cold/two=True/dhw=False/buf200 base=82.109 starts=+0.0273(dE +0.068, room -0.051)
+CELL winter_typical/winter_cold/two=True/dhw=True/plain base=87.876 starts=+0.0000(dE +0.000, room +0.000)
+CELL winter_typical/winter_mild/two=True/dhw=False/buf750 base=43.142 starts=+0.0000(dE +0.000, room +0.000)
+RESULT gap[starts,flat] mean=0.0183 max=0.0916 min=0.0000 n=5 over0.1=0 SEK
+RESULT gap[starts,priced] mean=0.0120 max=0.2648 min=-0.0000 n=35 over0.1=1 SEK
+RESULT thread_factor=1.000
+RESULT load1=5.06

@@ -20,3 +20,31 @@ CELL winter_moderate/plain/start=0.1 base=95.154 cap3=+0.0000(dE +0.000, room +0
 CELL winter_moderate/plain/start=0.5 base=96.354 cap3=+0.0000(dE +0.000, room +0.000) cap4=+0.0000(dE +0.000, room +0.000) cap99=+0.0000(dE +0.000, room +0.000)
 CELL winter_moderate/plain/start=1.5 base=99.354 cap3=+0.0000(dE +0.000, room +0.000) cap4=+0.0000(dE +0.000, room +0.000) cap99=+0.0000(dE +0.000, room +0.000)
 CELL winter_moderate/buf750/start=0.1 base=115.117 cap3=+0.0000(dE +0.000, room +0.000) cap4=+0.0000(dE +0.000, room +0.000) cap99=+0.0000(dE +0.000, room +0.000)
+CELL winter_moderate/buf750/start=0.5 base=116.717 cap3=+0.0000(dE +0.000, room +0.000) cap4=+0.0000(dE +0.000, room +0.000) cap99=+0.1788(dE -2.901, room +0.057)
+CELL winter_moderate/buf750/start=1.5 base=120.717 cap3=+0.0000(dE +0.000, room +0.000) cap4=+0.0000(dE +0.000, room +0.000) cap99=+1.1788(dE -2.901, room +0.057)
+CELL flat/plain/start=0.1 base=99.586 cap3=+0.0000(dE +0.000, room +0.000) cap4=+0.0000(dE +0.000, room +0.000) cap99=+0.0000(dE +0.000, room +0.000)
+CELL flat/plain/start=0.5 base=100.114 cap3=+0.0000(dE +0.000, room +0.000) cap4=+0.0000(dE +0.000, room +0.000) cap99=+0.0989(dE -0.276, room -0.044)
+CELL flat/plain/start=1.5 base=101.114 cap3=+0.0000(dE +0.000, room +0.000) cap4=+0.0989(dE -0.276, room -0.044) cap99=+0.0989(dE -0.276, room -0.044)
+CELL flat/buf750/start=0.1 base=123.447 cap3=+0.0945(dE +0.440, room -0.019) cap4=+0.0945(dE +0.440, room -0.019) cap99=+0.0945(dE +0.440, room -0.019)
+CELL flat/buf750/start=0.5 base=124.327 cap3=+0.1748(dE -1.939, room +0.059) cap4=+0.1748(dE -1.939, room +0.059) cap99=+0.1748(dE -1.939, room +0.059)
+CELL flat/buf750/start=1.5 base=125.327 cap3=+0.0000(dE +0.000, room +0.000) cap4=+0.0000(dE +0.000, room +0.000) cap99=+0.0000(dE +0.000, room +0.000)
+RESULT gap[cap3@0.1,flat] mean=0.0473 max=0.0945 min=0.0000 n=2 over0.1=0 SEK
+RESULT gap[cap3@0.1,priced] mean=0.1507 max=0.7650 min=0.0000 n=8 over0.1=3 SEK
+RESULT gap[cap3@0.5,flat] mean=0.0874 max=0.1748 min=0.0000 n=2 over0.1=1 SEK
+RESULT gap[cap3@0.5,priced] mean=0.3535 max=1.5143 min=0.0000 n=8 over0.1=3 SEK
+RESULT gap[cap3@1.5,flat] mean=0.0000 max=0.0000 min=0.0000 n=2 over0.1=0 SEK
+RESULT gap[cap3@1.5,priced] mean=0.0158 max=0.1264 min=0.0000 n=8 over0.1=1 SEK
+RESULT gap[cap4@0.1,flat] mean=0.0473 max=0.0945 min=0.0000 n=2 over0.1=0 SEK
+RESULT gap[cap4@0.1,priced] mean=0.1507 max=0.7650 min=0.0000 n=8 over0.1=3 SEK
+RESULT gap[cap4@0.5,flat] mean=0.0874 max=0.1748 min=0.0000 n=2 over0.1=1 SEK
+RESULT gap[cap4@0.5,priced] mean=0.3535 max=1.5143 min=0.0000 n=8 over0.1=3 SEK
+RESULT gap[cap4@1.5,flat] mean=0.0495 max=0.0989 min=0.0000 n=2 over0.1=0 SEK
+RESULT gap[cap4@1.5,priced] mean=0.0158 max=0.1264 min=0.0000 n=8 over0.1=1 SEK
+RESULT gap[cap99@0.1,flat] mean=0.0473 max=0.0945 min=0.0000 n=2 over0.1=0 SEK
+RESULT gap[cap99@0.1,priced] mean=0.1590 max=0.8315 min=0.0000 n=8 over0.1=3 SEK
+RESULT gap[cap99@0.5,flat] mean=0.1368 max=0.1748 min=0.0989 n=2 over0.1=1 SEK
+RESULT gap[cap99@0.5,priced] mean=0.3842 max=1.5143 min=0.0000 n=8 over0.1=4 SEK
+RESULT gap[cap99@1.5,flat] mean=0.0495 max=0.0989 min=0.0000 n=2 over0.1=0 SEK
+RESULT gap[cap99@1.5,priced] mean=0.4556 max=1.1788 min=0.0000 n=8 over0.1=5 SEK
+RESULT thread_factor=1.000
+RESULT load1=4.53

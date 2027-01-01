@@ -15,3 +15,36 @@ CELL winter_extreme/dhw=True/peak=15.0 base=163.824 hinge=+0.0000(dE +0.000, roo
 CELL winter_narrow/dhw=False/peak=15.0 base=129.529 hinge=+0.5034(dE +0.628, room +0.007) polish=+0.0284(dE +0.049, room +0.000) both=+0.5133(dE +0.625, room +0.007)
 CELL winter_narrow/dhw=True/peak=15.0 base=144.343 hinge=+0.0000(dE +0.000, room +0.000) polish=+0.0512(dE +0.086, room -0.001) both=+0.0512(dE +0.086, room -0.001)
 CELL winter_moderate/dhw=False/peak=15.0 base=103.395 hinge=+0.5307(dE +3.898, room -0.043) polish=+0.3152(dE +0.363, room -0.003) both=+0.5414(dE +3.904, room -0.042)
+CELL winter_moderate/dhw=True/peak=15.0 base=116.545 hinge=+0.0000(dE +0.000, room +0.000) polish=+0.0000(dE +0.000, room +0.000) both=+0.0000(dE +0.000, room +0.000)
+CELL flat/dhw=False/peak=15.0 base=100.761 hinge=+0.1582(dE +0.282, room +0.007) polish=+0.0000(dE +0.000, room +0.000) both=+0.1683(dE +0.258, room +0.007)
+CELL flat/dhw=True/peak=15.0 base=110.677 hinge=+0.0000(dE +0.000, room +0.000) polish=+0.0000(dE +0.000, room +0.000) both=+0.0000(dE +0.000, room +0.000)
+CELL winter_typical/dhw=False/peak=0.0 base=77.362 hinge=+0.0000(dE +0.000, room +0.000) polish=+0.0001(dE +0.000, room -0.000) both=+0.0001(dE +0.000, room -0.000)
+CELL winter_typical/dhw=True/peak=0.0 base=87.876 hinge=+0.0000(dE +0.000, room +0.000) polish=+0.0000(dE +0.000, room +0.000) both=+0.0000(dE +0.000, room +0.000)
+CELL winter_extreme/dhw=False/peak=0.0 base=111.353 hinge=+0.0000(dE +0.000, room +0.000) polish=+0.0000(dE -0.000, room +0.000) both=+0.0000(dE -0.000, room +0.000)
+CELL winter_extreme/dhw=True/peak=0.0 base=132.644 hinge=+0.0000(dE +0.000, room +0.000) polish=+0.0000(dE +0.000, room +0.000) both=+0.0000(dE +0.000, room +0.000)
+CELL winter_narrow/dhw=False/peak=0.0 base=123.657 hinge=+0.0000(dE +0.000, room +0.000) polish=+0.0000(dE +0.000, room +0.000) both=+0.0000(dE +0.000, room +0.000)
+CELL winter_narrow/dhw=True/peak=0.0 base=136.675 hinge=+0.0000(dE +0.000, room +0.000) polish=+0.0000(dE +0.000, room -0.000) both=+0.0000(dE +0.000, room -0.000)
+CELL winter_moderate/dhw=False/peak=0.0 base=94.802 hinge=+0.0000(dE +0.000, room +0.000) polish=+0.0000(dE +0.000, room +0.000) both=+0.0000(dE +0.000, room +0.000)
+CELL winter_moderate/dhw=True/peak=0.0 base=105.617 hinge=+0.0000(dE +0.000, room +0.000) polish=+0.0000(dE +0.000, room +0.000) both=+0.0000(dE +0.000, room +0.000)
+CELL flat/dhw=False/peak=0.0 base=99.297 hinge=+0.0000(dE +0.000, room +0.000) polish=+0.0000(dE +0.000, room +0.000) both=+0.0000(dE +0.000, room +0.000)
+CELL flat/dhw=True/peak=0.0 base=108.255 hinge=+0.0000(dE +0.000, room +0.000) polish=+0.0006(dE -0.004, room +0.000) both=+0.0006(dE -0.004, room +0.000)
+RESULT gap[both@0.0,flat] mean=0.0003 max=0.0006 min=0.0000 n=2 over0.1=0 SEK
+RESULT gap[both@0.0,priced] mean=0.0000 max=0.0001 min=0.0000 n=8 over0.1=0 SEK
+RESULT gap[both@15.0,flat] mean=0.0841 max=0.1683 min=0.0000 n=2 over0.1=1 SEK
+RESULT gap[both@15.0,priced] mean=0.8988 max=2.4015 min=0.0000 n=8 over0.1=6 SEK
+RESULT gap[both@25.0,flat] mean=0.0710 max=0.1420 min=0.0000 n=2 over0.1=1 SEK
+RESULT gap[both@25.0,priced] mean=0.7016 max=2.9564 min=0.0189 n=8 over0.1=6 SEK
+RESULT gap[hinge@0.0,flat] mean=0.0000 max=0.0000 min=0.0000 n=2 over0.1=0 SEK
+RESULT gap[hinge@0.0,priced] mean=0.0000 max=0.0000 min=0.0000 n=8 over0.1=0 SEK
+RESULT gap[hinge@15.0,flat] mean=0.0791 max=0.1582 min=0.0000 n=2 over0.1=1 SEK
+RESULT gap[hinge@15.0,priced] mean=0.5924 max=2.2655 min=0.0000 n=8 over0.1=4 SEK
+RESULT gap[hinge@25.0,flat] mean=0.0710 max=0.1420 min=0.0000 n=2 over0.1=1 SEK
+RESULT gap[hinge@25.0,priced] mean=0.4829 max=2.9564 min=0.0000 n=8 over0.1=3 SEK
+RESULT gap[polish@0.0,flat] mean=0.0003 max=0.0006 min=0.0000 n=2 over0.1=0 SEK
+RESULT gap[polish@0.0,priced] mean=0.0000 max=0.0001 min=0.0000 n=8 over0.1=0 SEK
+RESULT gap[polish@15.0,flat] mean=0.0000 max=0.0000 min=0.0000 n=2 over0.1=0 SEK
+RESULT gap[polish@15.0,priced] mean=0.4743 max=1.6068 min=0.0000 n=8 over0.1=5 SEK
+RESULT gap[polish@25.0,flat] mean=0.0000 max=0.0000 min=0.0000 n=2 over0.1=0 SEK
+RESULT gap[polish@25.0,priced] mean=0.2808 max=0.7050 min=0.0000 n=8 over0.1=5 SEK
+RESULT thread_factor=1.000
+RESULT load1=4.77

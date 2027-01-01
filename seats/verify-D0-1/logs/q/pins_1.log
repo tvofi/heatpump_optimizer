@@ -6,3 +6,21 @@ RESULT clip_d[3,flat,dhw=True,75000.0]=+0.0000 SEK (bill +0.000) base 109.530 dr
 RESULT clip_d[3,flat,dhw=True,18750.0]=+0.0000 SEK (bill +0.000) base 110.656 dropped {'starts': 5, 'evaluations': 2}
 RESULT clip_d[5,winter_extreme,dhw=True,None]=+0.0000 SEK (bill +0.000) base 131.658 dropped {}
 RESULT clip_d[5,winter_extreme,dhw=True,75000.0]=+0.0000 SEK (bill +0.000) base 132.695 dropped {'evaluations': 8, 'starts': 3}
+RESULT clip_d[5,winter_extreme,dhw=True,18750.0]=+1.0526 SEK (bill +0.537) base 133.747 dropped {'starts': 11, 'evaluations': 3}
+RESULT clip_d[7,flat,dhw=True,None]=+0.0000 SEK (bill +0.000) base 108.511 dropped {}
+RESULT clip_d[7,flat,dhw=True,75000.0]=+0.0000 SEK (bill +0.000) base 109.544 dropped {'evaluations': 9, 'starts': 3}
+RESULT clip_d[7,flat,dhw=True,18750.0]=+0.0000 SEK (bill +0.000) base 110.131 dropped {'starts': 11, 'evaluations': 3}
+RESULT clip_d[9,winter_typical,dhw=True,None]=+0.0000 SEK (bill +0.000) base 87.876 dropped {}
+RESULT clip_d[9,winter_typical,dhw=True,75000.0]=+0.0000 SEK (bill +0.000) base 88.709 dropped {'evaluations': 6, 'starts': 3}
+RESULT clip_d[9,winter_typical,dhw=True,18750.0]=+0.0000 SEK (bill +0.000) base 88.710 dropped {'starts': 11, 'evaluations': 1}
+RESULT clip_d[11,winter_extreme,dhw=True,None]=+0.0000 SEK (bill +0.000) base 151.685 dropped {}
+RESULT clip_d[11,winter_extreme,dhw=True,75000.0]=+0.0000 SEK (bill +0.000) base 151.949 dropped {'evaluations': 5}
+RESULT clip_d[11,winter_extreme,dhw=True,18750.0]=-0.8697 SEK (bill -3.006) base 152.016 dropped {'starts': 5, 'evaluations': 3}
+RESULT clip_d[13,winter_narrow,dhw=True,None]=+0.0000 SEK (bill +0.000) base 136.675 dropped {}
+RESULT clip_d[13,winter_narrow,dhw=True,75000.0]=+0.0000 SEK (bill +0.000) base 136.970 dropped {'evaluations': 5}
+RESULT clip_d[13,winter_narrow,dhw=True,18750.0]=+0.0000 SEK (bill +0.000) base 137.085 dropped {'starts': 11}
+RESULT clip_d[15,flat,dhw=True,None]=+0.0000 SEK (bill +0.000) base 108.843 dropped {}
+RESULT clip_d[15,flat,dhw=True,75000.0]=+0.0461 SEK (bill +0.834) base 109.147 dropped {'evaluations': 5, 'starts': 3}
+RESULT clip_d[15,flat,dhw=True,18750.0]=+0.0000 SEK (bill +0.000) base 109.173 dropped {'starts': 11, 'evaluations': 2}
+RESULT thread_factor=1.000
+RESULT load1=5.05
