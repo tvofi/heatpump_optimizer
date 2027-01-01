@@ -1,0 +1,33 @@
+RESULT doc_claims_exit_base=1 code; failing=19
+  FAIL every link to a sub-page names a page the docs build produces, and each docs card links its page  [link to readme.html: not a page the docs build produces; link to disclaimer.html: not a page t
+  FAIL the build exists and built at least one page (anchor)  [git ls-files failed in /tmp/tmp.TYQpQltiMw/base: fatal: not a git repository (or any of the parent directories): .git]
+  FAIL the build exits 0 with no FAIL line  [git ls-files failed in /tmp/tmp.TYQpQltiMw/base: fatal: not a git repository (or any of the parent directories): .git]
+  FAIL every README Documentation row is a built page  [DISCLAIMER.md, README.md, docs/architecture.md, docs/automations.md, docs/configuration.md, docs/dashboard-card.md, docs/heat-curve.md, docs/how
+subprocess.CalledProcessError: Command '['git', 'ls-files']' returned non-zero exit status 128.
+RESULT doc_claims_exit_m1=1 code; failing=19
+  FAIL every link to a sub-page names a page the docs build produces, and each docs card links its page  [link to readme.html: not a page the docs build produces; link to disclaimer.html: not a page t
+  FAIL the build exists and built at least one page (anchor)  [git ls-files failed in /tmp/tmp.TYQpQltiMw/m1: fatal: not a git repository (or any of the parent directories): .git]
+  FAIL the build exits 0 with no FAIL line  [git ls-files failed in /tmp/tmp.TYQpQltiMw/m1: fatal: not a git repository (or any of the parent directories): .git]
+  FAIL every README Documentation row is a built page  [DISCLAIMER.md, README.md, docs/architecture.md, docs/automations.md, docs/configuration.md, docs/dashboard-card.md, docs/heat-curve.md, docs/how
+subprocess.CalledProcessError: Command '['git', 'ls-files']' returned non-zero exit status 128.
+RESULT doc_claims_exit_m2=1 code; failing=20
+  FAIL every link to a sub-page names a page the docs build produces, and each docs card links its page  [link to readme.html: not a page the docs build produces; link to disclaimer.html: not a page t
+  FAIL the build exists and built at least one page (anchor)  [git ls-files failed in /tmp/tmp.TYQpQltiMw/m2: fatal: not a git repository (or any of the parent directories): .git]
+  FAIL the build exits 0 with no FAIL line  [git ls-files failed in /tmp/tmp.TYQpQltiMw/m2: fatal: not a git repository (or any of the parent directories): .git]
+  FAIL every README Documentation row is a built page  [DISCLAIMER.md, README.md, docs/architecture.md, docs/automations.md, docs/configuration.md, docs/dashboard-card.md, docs/heat-curve.md, docs/how
+subprocess.CalledProcessError: Command '['git', 'ls-files']' returned non-zero exit status 128.
+RESULT doc_claims_exit_ctl=1 code; failing=20
+  FAIL every link to a sub-page names a page the docs build produces, and each docs card links its page  [link to readme.html: not a page the docs build produces; link to disclaimer.html: not a page t
+  FAIL the build exists and built at least one page (anchor)  [git ls-files failed in /tmp/tmp.TYQpQltiMw/ctl: fatal: not a git repository (or any of the parent directories): .git]
+  FAIL the build exits 0 with no FAIL line  [git ls-files failed in /tmp/tmp.TYQpQltiMw/ctl: fatal: not a git repository (or any of the parent directories): .git]
+  FAIL every README Documentation row is a built page  [DISCLAIMER.md, README.md, docs/architecture.md, docs/automations.md, docs/configuration.md, docs/dashboard-card.md, docs/heat-curve.md, docs/how
+subprocess.CalledProcessError: Command '['git', 'ls-files']' returned non-zero exit status 128.
+NEW FAILS in m1:
+>   FAIL the build exits 0 with no FAIL line  [git ls-files failed in /tmp/tmp.TYQpQltiMw/m1
+NEW FAILS in m2:
+>   FAIL every README '### <platform> (N total)' equals that platform's count  [[('Sensors',
+>   FAIL the build exits 0 with no FAIL line  [git ls-files failed in /tmp/tmp.TYQpQltiMw/m2
+NEW FAILS in ctl:
+>   FAIL every qs_py_typed_files the checklist states is the number of py.typed files the pa
+>   FAIL the build exits 0 with no FAIL line  [git ls-files failed in /tmp/tmp.TYQpQltiMw/ct
+RESULT load1=5.05 load
