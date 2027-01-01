@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:ship_charges CLAMP_DROP 1fc05acc",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    plan, forced_off = plan if ctx.top_kw is None else np.minimum(plan, ctx.top_kw), ctx.off_or_held(forced_off)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`plan, forced_off = plan if ctx.top_kw is None else (plan), ctx.off_or_held(forced_off)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

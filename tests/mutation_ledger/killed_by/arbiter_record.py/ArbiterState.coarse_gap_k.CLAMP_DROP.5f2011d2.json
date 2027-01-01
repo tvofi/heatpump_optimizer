@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:ArbiterState.coarse_gap_k CLAMP_DROP 5f2011d2",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return hyst_k - SENSOR_STEP_K / 2 if hyst_k > max(step_k, SENSOR_STEP_K) else 0.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return hyst_k - SENSOR_STEP_K / 2 if hyst_k > (step_k) else 0.0`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:_top CLAMP_DROP 1caf038d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    mean = np.where(held[_OVER] < 1.0, np.maximum(mean, np.minimum(least_kw, full_kw)), mean)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`mean = np.where(held[_OVER] < 1.0, (mean), mean)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+}

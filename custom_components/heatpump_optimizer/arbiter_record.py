@@ -12,7 +12,7 @@ import asyncio
 from collections import deque
 from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field, replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, cast
 from weakref import WeakKeyDictionary
 
@@ -27,6 +27,7 @@ from .const import (
     DOMAIN,
 )
 from .drift import stored_instant
+from .inputs import state_age
 from .plan_step import PLAN_STEP_MINUTES
 from .store import QuarantiningStore, load_mapping, save_held
 from .tank_memory import probe_readings
@@ -79,6 +80,17 @@ class LiveRead:
         return cast("ThermalState", self.state)
 
 
+#: The coarsest supply sensor taken into account, K: whole degrees. A reading does not tell its own resolution.
+SENSOR_STEP_K = 1.0
+#: How long a stop on a value the loop kept gives the plain rounding up back: a pump that stops on such a value may stop on each.
+LOW_STOP_FOR = timedelta(days=1)
+#: How far apart a power entity's reports may be for a value to be kept, and how long they must have been so (:meth:`FeedbackRun.heard`).
+METER_EVERY = timedelta(minutes=2)
+#: A higher value on a coarse step is wanted this long before it is written, unless the draw is so far under the plan, kW. A
+#: draw that wavers about its plan asks for a whole step and back each minute, and each write goes to the pump.
+RAISE_AFTER, RAISE_KW = timedelta(minutes=8), 0.3
+
+
 @dataclass
 class FeedbackRun:
     """One compressor run under the power-feedback loop; never persisted.
@@ -94,6 +106,15 @@ class FeedbackRun:
     #: The draw at the last pass, kW, and how far under or over the controlled temperature its target asked, K.
     draw_kw: float = 0.0
     ask_k: float | None = None
+    #: What the loop itself wrote at the last pass the pump ran on; ``None`` on a run's first and after a stop. Only this is held.
+    loop_c: float | None = None
+    #: That value is one the loop kept though the target, rounded up, is higher (:meth:`placed`).
+    low: bool = False
+    #: When the power entity last reported, as the passes saw it, and the first of the reports that came close together up to it.
+    reported: datetime | None = None
+    often_from: datetime | None = None
+    #: Since when a pump not over its plan has wanted a higher value than the one kept (:meth:`placed`).
+    raise_at: datetime | None = None
     running: bool = False
     #: The last value the loop sent that differs from today's target, and
     #: the record it replaced: the bracket ``hold`` reads a clamp cut in.
@@ -102,6 +123,30 @@ class FeedbackRun:
     #: Where the controller cut a loop write: the target never passes it.
     cut_lo_c: float | None = None
     cut_hi_c: float | None = None
+
+    def heard(self, meter: Any, now: datetime) -> bool:
+        """Whether the power entity reports often enough to keep a value on (#5064): no two of its reports, nor the last one and
+        now, over :data:`METER_EVERY` apart for that long. An older one may hide a stop, and a value kept after each report of
+        a slow meter and let go in between swings the set-point. An entity without an instant counts as often."""
+        age = state_age(meter, now)
+        if age is None:
+            return True
+        at = now - age
+        if self.reported is None or self.often_from is None or abs(at - self.reported) > METER_EVERY:
+            self.often_from = at
+        self.reported = at
+        return at - self.often_from >= METER_EVERY and abs(age) <= METER_EVERY
+
+    def placed(self, out: float, floor: float, level: float, gap_k: float, short_kw: float, now: datetime) -> float:
+        """The value to write for ``out``, the target rounded up on a coarse step. That follows the water up whatever the draw
+        (#5064), so the loop's last value is kept while the water is at most ``gap_k`` over it and the draw is over the plan. A
+        draw that is not waits :data:`RAISE_AFTER` for the higher value, or none where it is :data:`RAISE_KW` under the plan. The
+        loop takes no step under the water of its own, and the hard limits' ``floor`` outranks the last value."""
+        last = cast(float, self.loop_c)
+        since = now if short_kw < 0.0 else self.raise_at or now
+        self.low = max(floor, level - gap_k) <= last < out and short_kw <= RAISE_KW and now - since < RAISE_AFTER
+        self.raise_at = since if self.low and short_kw >= 0.0 else None
+        return last if self.low else out
 
 
 @dataclass
@@ -152,6 +197,10 @@ class ArbiterState:
     #: (``pump_arbiter._learn_offset``): it belongs to the sensors, so it outlives the run; never persisted.
     feedback: FeedbackRun | None = None
     offset_k: float = 0.0
+    #: The set-point the last heating pass with a planned level worked out, °C; never persisted.
+    fitted_c: float | None = None
+    #: When the pump stopped on a :attr:`FeedbackRun.low` value; persisted.
+    low_stop: datetime | None = None
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
     held_at: datetime | None = None  # the last instant (UTC) a write was held (:meth:`end_hold`); never persisted
@@ -184,6 +233,16 @@ class ArbiterState:
     tail_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     #: :data:`OWN_VALUE_SLOTS` slot -> its reading before the first write; persisted.
     night_before: dict[str, Any] = field(default_factory=dict)
+
+    def coarse_gap_k(self, hyst_k: float | None, step_k: float, now: datetime) -> float:
+        """How far the water may rise over a value the loop keeps on a coarse step, K (#5064); 0 keeps none.
+
+        Half a sensor step short of the start hysteresis read, which the pump is taken to stop at too, and 0 where step and
+        sensor cannot resolve it. 0 where it is not read, since the pump may then stop on each value kept, and for a day after
+        it stopped on one all the same (:attr:`low_stop`): it stops nearer its set-point than it starts, and would again."""
+        if hyst_k is None or self.low_stop is not None and timedelta(0) <= now - self.low_stop < LOW_STOP_FOR:
+            return 0.0
+        return hyst_k - SENSOR_STEP_K / 2 if hyst_k > max(step_k, SENSOR_STEP_K) else 0.0
 
     def end_hold(self, now: datetime | None = None) -> None:
         """No supply write is held any more, landed or dead: one that was, was held until ``now``."""
@@ -284,6 +343,7 @@ async def persist_record(held: ArbiterState, store: QuarantiningStore[dict[str, 
         "written": {k: [v, at.isoformat()] for k, (v, at) in held.written.items()},
         "dropped": dict(held.dropped),
         "night_before": dict(held.night_before),
+        "low_stop": held.low_stop and held.low_stop.isoformat(),
         "log": list(held.log),
     }))
 
@@ -312,6 +372,7 @@ async def load_record(
             held.written[slot] = (value, at)
     held.dropped = _restored_slots(raw.get("dropped"), (*SLOTS, *NIGHT_KEYS))
     held.night_before = _restored_slots(raw.get("night_before"), OWN_VALUE_SLOTS)
+    held.low_stop = stored_instant(raw.get("low_stop"), dt_util.DEFAULT_TIME_ZONE)
     if "silent" in held.written:  # an earlier release wrote it and kept no own value: returned not silent
         held.night_before.setdefault("silent", False)
     log = raw.get("log")

@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from . import issued_forecasts, solve_gate
+from . import issued_forecasts, solve_gate, solve_lead
 from .payload import CurrentAction
 from .plan_step import plan_step_start
 
@@ -162,7 +162,9 @@ class SolvePipeline:
             horizon.solar_radiation))
         await self.effects.prepare()  # away resolves before the record reads it
         pinned = self.reads.pinned()  # #1754: the override the pins come from, by identity
-        record = self.reads.build_record(solve_now, horizon)
+        # #5065: nothing is booked in what is over of a step when this plan lands, but what runs there already.
+        record = solve_lead.held_record(self.reads.build_record(solve_now, horizon), self.hub.result, now,
+                                        solve_gate.expected_s(self.reads.gate()))
         self.effects.planning(record.inputs.limits)
         optimizer = self._optimizer(record)
         result = await self.effects.run_solver(optimizer, record.inputs)
@@ -175,6 +177,7 @@ class SolvePipeline:
             return None
         if str(result.status).startswith("failed"):  # #1644: a blown solve comes back as a plan
             raise RuntimeError(f"solver returned a failed plan: {result.status}")
+        result = solve_lead.landed(result, record.inputs.limits, optimizer)
         self.effects.note_release(result, pinned)  # before the commit: if it raises, the old plan stands
         solve_gate.solve_finished(self.reads.gate(), result)
         self.hub.commit(result, record.band, self.reads.clock())

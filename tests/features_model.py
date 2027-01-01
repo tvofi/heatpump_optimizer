@@ -9100,7 +9100,7 @@ def _bl_replans(derate, space_kw, dhw=None):
         _dhw_coil_wood_forecast=lambda *a: None,
         _build_dhw_requirements=lambda h, **k: calls.append(k) or (SimpleNamespace(schedule=_bl_plan), None))
     opt._co_optimize(
-        SimpleNamespace(power_caps_extra=None, dhw_blocked=False, off_steps=None),
+        SimpleNamespace(power_caps_extra=None, dhw_blocked=False, off_steps=None, held_kw=None),
         space_power=np.full(_BL_N, space_kw), dhw_power=_bl_plan if dhw is None else np.full(_BL_N, dhw), status="optimal", best_score=0.0,
         solve_space=None, p_max=5.0, planner=planner)
     return len(calls)
@@ -14052,6 +14052,71 @@ R.check("a size gives the first value by its own rule: 0.515 of the rating at 30
         == [6.0 * (0.515 / 30.0), 6.0 * (0.6 / 30.0), 0.5]
         and _oe_em.emitter_ends(_kl_listed(_oe_two, upper=[("radiators", 6.0)]))[0] == _oe_em.emitter_ends(_oe_two)[0])
 
+# Two floors behind a valve, several kinds on one of them (#5138): the steady house the saving is measured from sums circuits by floor.
+_kt_lists = {"one kind each": {}, "two below": {"lower": ["radiators", "floor"]}, "two above": {"upper": [_KL_FAN, "radiators"]},
+             "several on both": {"upper": ["floor", "radiators"], "lower": ["radiators", "floor", _KL_FAN]}, "a kind twice": {"lower": ["floor", "floor"]}}
+_kt_config = {"tibber_token": "x", "weather_entity": "weather.home", "two_zone_mode": "on", "mixing_valve_mode": "smart_read", "dhw_enabled": False,
+              "upper_floor_emitter": "radiators", "lower_floor_emitter": "floor"}
+_kt_sky, _kt_plans = (-5.0, 3.0, 0.0, 120.0), {}
+for _kt_name in ("one kind each", "two below", "several on both"):
+    _kt_data = {**_kt_config, "zone_emitters": {z: [{"kind": k} for k in kinds] for z, kinds in _kt_lists[_kt_name].items()}}
+    _kt_opt = _tr_opt.HeatPumpOptimizer(Coord(FakeHass({}), FakeEntry(data=_kt_data))._thermal_model, _tr_opt.OptimizationConfig.from_mapping(_kt_data))
+    try:
+        _kt_plan = _kt_opt.optimize(inputs=solve_inputs(
+            initial_state=_oe_State(**_FL_START), prices=np.array([1.0, 2.0] * 4),
+            **dict(zip(("outdoor_temps", "wind_speeds", "precipitation", "solar_radiation"), (np.full(8, x) for x in _kt_sky)))))
+        _kt_plans[_kt_name] = (len(_oe_em.emitter_circuits(_kt_opt.model.params)), len(_kt_plan.power_schedule), bool(np.isfinite(_kt_plan.predicted_cost)))
+    except ValueError as _kt_err:
+        _kt_plans[_kt_name] = repr(_kt_err)
+R.check("a configured house of two floors behind a valve gets its plan with one kind of emitter a floor, two on one, and two and three (#5138)",
+        _kt_plans == {"one kind each": (2, 8, True), "two below": (3, 8, True), "several on both": (5, 8, True)}, f"{_kt_plans}")
+
+
+def _kt_residuals(p, level):
+    """How far the steady house with its tank at ``level`` is from adding up, kW.
+
+    The heat booked is held against its circuits' sum and against the house's loss.
+    Each floor's air and each slab is held against what its own circuits give."""
+    model, start = _oe_Model(p), _oe_State(**_FL_START)
+    circuits, house = _oe_vs._valve_draw_circuits(model, start, *_kt_sky[:3]), _oe_em.house_emitters(p)
+    held, booked = _oe_vs._settled_groups(model, start, _kt_sky, circuits, level)
+    air, slab = (held.upper_floor_temperature, held.lower_floor_temperature), (held.upper_slab_temperature, held.slab_temperature)
+    loss = _oe_vs.zone_loss(model, [_kt_sky[1]], [_kt_sky[2]])[0]
+    zones, free = _oe_vs.zone_arrays(p.zones), model.compute_solar_gain(_kt_sky[3])
+    into_air = [free * zones.solar_share[z] + p.internal_gains * zones.area_share[z] - loss[z] * (air[z] - _kt_sky[0])
+                - p.inter_zone_transfer * (air[z] - air[1 - z]) for z in (0, 1)]
+    gives = []
+    for c, d in zip(house.circuits, circuits):
+        over = max(min(level, d.top_c) - (air[c.zone] if c.slab is None else slab[c.zone]), 0.0)
+        gives.append(float(_oe_em.bent(c.ua * over, over, c.bend)) if over else 0.0)
+        if c.slab is None:
+            into_air[c.zone] += gives[-1]
+    into_slab = []
+    for z, floor in enumerate(house.floors):
+        if floor is not None:
+            passed = floor.transfer * (slab[z] - air[z])
+            into_air[z] += passed
+            into_slab.append(sum(kw for kw, c in zip(gives, house.circuits) if c.slab is not None and c.zone == z) - passed)
+    whole = float(np.dot(loss, np.subtract(air, _kt_sky[0]))) - free - p.internal_gains
+    return booked, max(map(abs, (booked - sum(gives), booked - whole, *into_air, *into_slab)))
+
+
+_kt_off = {}
+for _kt_name, _kt_zones in _kt_lists.items():
+    for _kt_layout in ({}, {"topology_layout_override": "valve_upper_direct_slab"}, {"buffer_tank_volume": 0.0}):
+        for _kt_e in (0.0, 1.0):
+            _kt_p = _kl_listed(_oe_at(_oe_replace(_oe_two, **_kt_layout), _kt_e), **_kt_zones)
+            for _kt_level in (26.0, 34.0, 60.0):
+                _kt_off[_kt_name, *_kt_layout, _kt_e, _kt_level] = _kt_residuals(_kt_p, _kt_level)
+R.check("the heat booked for the steady house is the sum over its circuits, each floor's air and slab balances on its own circuits, and the house loses what "
+        "it is given: one kind a floor or several, a slab behind the valve or around it, with a buffer tank or none, straight and bent",
+        len(_kt_off) == 90 and all(off < 1e-6 for _, off in _kt_off.values()) and all(kw > 0.3 for (*_, level), (kw, _) in _kt_off.items() if level > 30.0),
+        f"{max(_kt_off.items(), key=lambda row: row[1][1])}")
+_kt_same = [_oe_vs._settled_groups(_oe_Model(p), _oe_State(**_FL_START), _kt_sky, _oe_vs._valve_draw_circuits(_oe_Model(p), _oe_State(**_FL_START), *_kt_sky[:3]), 34.0)
+            for p in (_oe_two, _kl_listed(_oe_two, lower=["floor", "floor"]))]
+R.check("a floor that lists its one kind twice is the same steady house",
+        bool(np.allclose(*([h.upper_floor_temperature, h.lower_floor_temperature, h.slab_temperature, kw] for h, kw in _kt_same), rtol=0.0, atol=1e-9)), f"{_kt_same}")
+
 # Fan convectors whose fan stands, now.
 for _kl_way, _kl_plant in (("a valve", {}), ("no valve", dict(mixing_valve_mode="none"))):
     _kl_p = _kl_listed(_oe_replace(_oe_two, **_kl_plant), upper=[_KL_FAN])
@@ -15951,7 +16016,7 @@ with _b1_warnings.catch_warnings(record=True) as _b1_warns:
     _b1_g1 = (_b1_zg.ZoneGroupSpec("slab", "slab", emitter_kind="slab", slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=0.0),)
     _b1_z1 = _b1_zg.zone_arrays(_b1_g1)
     for _b1_ua in (0.0, 1.0):
-        _b1_mat, _b1_ser = _b1_vs._zone_balance(_b1_z1, np.array([[0.15]]), np.array([_b1_ua]))
+        _b1_mat, _b1_ser = _b1_vs._zone_balance(_b1_z1, np.array([[0.15]]), np.array([_b1_ua]), (np.array([0]), _b1_z1.is_slab))
         if not (np.all(np.isfinite(_b1_mat)) and np.all(_b1_ser == 0.0)):
             _b1_bad.append(f"balance:ua={_b1_ua}:{_b1_mat},{_b1_ser}")
     _b1_mg1 = _hm_tm.ThermalModel(replace(_hm_tm.ThermalParameters(mixing_valve_mode="none"), zone_groups=_b1_g1))
@@ -15975,7 +16040,7 @@ with _b1_warnings.catch_warnings(record=True) as _b1_warns:
         if not (math.isfinite(_b1_hg2.slab_temperature) and math.isfinite(_b1_hg2.buffer_tank_temperature) and math.isfinite(_b1_hq2)):
             _b1_bad.append(f"held_groups_2z:{_b1_el}:{_b1_hg2.slab_temperature},{_b1_hg2.buffer_tank_temperature},{_b1_hq2}")
     _b1_z_pos = _b1_zg.zone_arrays((_b1_zg.ZoneGroupSpec("slab", "slab", emitter_kind="slab", slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=0.5),))
-    _, _b1_ser_pos = _b1_vs._zone_balance(_b1_z_pos, np.array([[0.15]]), np.array([1.0]))
+    _, _b1_ser_pos = _b1_vs._zone_balance(_b1_z_pos, np.array([[0.15]]), np.array([1.0]), (np.array([0]), _b1_z_pos.is_slab))
     if abs(float(_b1_ser_pos[0]) - 0.5 / 1.5) > 1e-12:
         _b1_bad.append(f"balance_pos:{_b1_ser_pos}")
     for _b1_mode in ("none", "manual"):

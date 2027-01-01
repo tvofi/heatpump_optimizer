@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:carried GUARD_OFF b370b84a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if i >= len(dhw) or not 0.0 <= utc_elapsed_seconds(now, rec.leg[1]) < leg_rule(rec, cfg).dhw_min * 60.0 or plan_step_runs(plan, i):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

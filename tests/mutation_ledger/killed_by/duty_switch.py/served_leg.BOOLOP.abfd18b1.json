@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:served_leg BOOLOP abfd18b1",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    shut = duty == \"space\" and _room_kw(result, i) == 0.0  # a limit or an order ends hot water, its minimum leg with it",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`shut = duty == \"space\" or _room_kw(result, i) == 0.0  # a limit or an order ends hot water, its minimum leg with it`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

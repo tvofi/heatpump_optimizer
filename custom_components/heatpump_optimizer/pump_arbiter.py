@@ -275,32 +275,21 @@ _TICK = timedelta(minutes=1)
 #: Sent with the entry id when a ledger row closes (:mod:`duty_ledger`).
 DUTY_STEP_SIGNAL = "heatpump_optimizer_duty_step_{}"
 
-#: The power-feedback loop on a water set-point (R10-WATER-SETPOINT-FEEDBACK,
-#: outside report #3380): a controller that integrates on target minus inlet
-#: ramps for as long as the target sits above the water, so the open-loop
-#: inlet-plus-lift target never settles at the planned level. The window the
-#: measured draw is averaged over before it is compared with the plan; the
-#: meter updates every few seconds and the arbiter passes at least once a
-#: minute (:data:`_TICK`).
+#: The longest gap between two passes of one power-feedback run on a water set-point (:func:`_feedback`).
 FEEDBACK_WINDOW = timedelta(minutes=3)
-#: How long a run writes today's target before the loop moves it: the
-#: controller's start programme (about 3 minutes at a fixed speed, measured
-#: on the reporting install) is not a response to the target.
+#: How long a stopped pump is asked only for its start lift, and over which the offset moves by :data:`FEEDBACK_DOWN_K`.
 FEEDBACK_START_HOLD = timedelta(minutes=5)
 #: The target over the controlled temperature for each kW the draw is under the level, K.
 FEEDBACK_K_PER_KW = 1.0
 #: How far over its floor the loop aims a pump booked at or under it: at the floor it stops once the target is
 #: under its water.
 FEEDBACK_DEADBAND_SHARE = 0.1
-#: How far below the controlled temperature the loop may wind the target down, K. A controller
-#: stops a running compressor when its inlet reaches target plus its heating
-#: hysteresis, a setting whose minimum is 0.5 K on the reporting firmware
-#: (3.92.3; #3372 comment 6756915104, which also says not to assume 2 K, and
-#: that input 10107 carries the start threshold in effect); less one 0.1 K
-#: entity step and a 0.1 K inlet rise between passes, 0.3 K cannot stop it at
-#: any permitted hysteresis, because a loop write is sent even when it moves
-#: less than :data:`SETPOINT_TOLERANCE` (:func:`_note_sent`).
+#: How far below the controlled temperature the loop asks, K. A controller stops at target plus its heating hysteresis, at
+#: least 0.5 K on the reporting firmware (3.92.3, #3372 comment 6756915104): 0.3 K, one 0.1 K step and a 0.1 K rise between
+#: passes stay inside it. A coarser step can pass it: :meth:`.ArbiterState.coarse_gap_k`.
 FEEDBACK_DOWN_K = 0.3
+#: A compressor's start programme, measured on the reporting install: the water warms whatever the target.
+FEEDBACK_START_RUN = timedelta(minutes=3)
 #: The most a sensor and the pump's own reading are taken to differ, K.
 FEEDBACK_OFFSET_K = 1.5
 #: Past the gate by any amount the entity's step rounding does not absorb,
@@ -718,17 +707,10 @@ def _flow_command(inp: ArbiterInputs, state: Any) -> FlowCommand | None:
 def _full_draw_c(inp: ArbiterInputs, ceiling_c: float) -> float:
     """The set-point that commands the pump's maximum draw, °C.
 
-    ``ceiling_c`` for a flow target: a supply target at the ceiling sits far
-    above the water, so the pump may draw its top. A return target's
-    controller is assumed to run harder the further the target sits above
-    the measured return, so the ceiling commands the top only while the
-    return-side inlet (:func:`_flow_inlet_c`) reads at least the floor's
-    lift (:func:`_floor_lift_k`) below it. With less headroom, or no
-    such reading, no writable set-point is known to command the top, and the
-    answer is one lift above the ceiling: no write reaches it, so
-    ``draw_range`` folds none of those draws as ceiling evidence, as a
-    "full" sample or as an overdraw (R10-CEILING-PROBE), while the gate
-    reading is untouched.
+    ``ceiling_c`` for a flow target. A return target's controller is assumed to run harder the further the target sits above
+    the measured return, so the ceiling commands the top only while the return-side inlet (:func:`_flow_inlet_c`) reads at
+    least the floor's lift (:func:`_floor_lift_k`) below it. Else no writable set-point is known to, and the answer is one
+    lift above the ceiling, so ``draw_range`` folds none of those draws as ceiling evidence (R10-CEILING-PROBE).
     """
     if not _return_unit(inp.config):
         return ceiling_c
@@ -745,18 +727,10 @@ def _floor_lift_k(inp: ArbiterInputs) -> float:
 def _boost_ceiling_c(inp: ArbiterInputs) -> float | None:
     """The space water set-point a live boost writes, °C in the entity's own terms, or ``None``.
 
-    The set-point entity's own maximum (tvofi, 2026-11-13: "set at the
-    maximum value"), capped by a heating ceiling (``flow_heat_c``) set to
-    anything but its default. The high limit caps the boost where it is
-    written, in :func:`_map_inputs`. The default caps nothing: an
-    absent key reads as it, and an untouched options page must change
-    nothing (``tests/config_flow_steps.py``), so a stored default cannot be
-    told from no setting.
-    The maximum and the cap are both in the entity's own terms, so a return
-    target is not moved. ``None``, and the boost follows the planned level as
-    before, where the maximum does not read, sits at or below the gate, or
-    sits above :data:`~.const.FLOW_HEAT_C_MAX`, the highest ceiling the options
-    offer: such an entity is no heating-flow set-point to drive to its top.
+    The entity's own maximum (tvofi, 2026-11-13: "set at the maximum value"), capped by a heating ceiling (``flow_heat_c``)
+    set to anything but its default: a stored default cannot be told from no setting, and an untouched options page must
+    change nothing. The high limit caps the boost where it is written (:func:`_map_inputs`). ``None``, and the boost follows
+    the planned level, where the maximum does not read, sits at or below the gate or above :data:`~.const.FLOW_HEAT_C_MAX`.
     """
     entity = _entities(inp.config)["space_setpoint"]
     high = setpoint_range_c(inp.hass, entity)[1] if entity else None
@@ -774,18 +748,12 @@ def _flow_target(
 ) -> float | None:
     """A flow set-point per duty: heat, gate, or the fallback's hold.
 
-    The model's weather curve is a pricing curve, not a set-point: it runs
-    22-26 degC and a pump told to hold it barely heats (tvofi, 2026-09-26). A
-    step that heats follows the planned level: the heating ceiling at full
-    power, sliding to the measured inlet plus the minimum lift
-    (:func:`_floor_lift_k`) at the modulation floor, so the pump's own water
-    thermostat can realize a lower level; with no inlet reading the floor is
-    :data:`FLOW_HOLD_C`. A boost (``boosted``) writes its own ceiling
-    (:func:`_boost_ceiling_c`) on every step, its level being the band top.
-    Through a power-response sweep the floor is the one its first pass read
-    (``sweep_floor_c``, :func:`_hold_sweep`). A step that does not heat writes
-    the gate. The fallback leaves the pump on its own: :data:`FLOW_HOLD_C`, or
-    the curve where that is higher, both as :func:`_as_target`.
+    The model's weather curve is a pricing curve, not a set-point (tvofi, 2026-09-26). A step that heats follows the planned
+    level: the heating ceiling at full power, sliding to the measured inlet plus the minimum lift (:func:`_floor_lift_k`) at
+    the modulation floor; with no inlet reading the floor is :data:`FLOW_HOLD_C`. A boost (``boosted``) writes its own ceiling
+    (:func:`_boost_ceiling_c`). Through a power-response sweep the floor is the one its first pass read (``sweep_floor_c``,
+    :func:`_hold_sweep`). A step that does not heat writes the gate. The fallback leaves the pump on its own:
+    :data:`FLOW_HOLD_C`, or the curve where that is higher, both as :func:`_as_target`.
     """
     if duty == "space" and inp.mode == MODE_COMFORT:
         duty = None  # comfort has no plan step to map: a hot-water pin leaves its hold (#4452)
@@ -794,7 +762,7 @@ def _flow_target(
         return _bounded(
             inp,
             "space_setpoint",
-            flow_setpoint_for_level(m.level_kw, m.low_kw, m.high_kw, m.heat_c, m.floor_c),
+            flow_setpoint_for_level(flow_anchor.asked_kw(m.level_kw, m.low_kw, rec is not None and rec.kept_at == now), m.low_kw, m.high_kw, m.heat_c, m.floor_c),
             _gate_floor_c(inp.config),
             lo=min(m.floor_c, m.heat_c),
             hi=m.heat_c,
@@ -855,6 +823,19 @@ def _floor_on_c(inp: ArbiterInputs, inlet_c: float | None) -> float:
     return _as_target(inp.config, FLOW_HOLD_C) if floor_c is None else floor_c
 
 
+def _unplanned_heat_c(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: datetime, space: float | None, boosted: bool, rec: Any) -> float | None:
+    """``space``, the mapped target, but for heating the plan books no power for, as in a refused hot-water step: 0 kW maps to
+    the ceiling (#5079), so the last value worked out for a planned level stays, and no less than the lowest level's now."""
+    level = _level_kw(inp, now, False, rec) if duty in ("space", "both") and inp.mode in SOLVING_MODES and not boosted else None
+    if space is None or level is None:
+        return space
+    if level > 0.0:
+        held.fitted_c = space
+        return space
+    lowest = _bounded(inp, "space_setpoint", _map_inputs(inp, now, False, rec=rec).floor_c)
+    return space if lowest is None else min(space, max(lowest, held.fitted_c or lowest))
+
+
 def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: Any, rec: Any = None) -> bool:
     """Whether this pass's water target (the caller's water unit) is the loop's.
 
@@ -885,7 +866,9 @@ def _feedback_stopped(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, 
     _learn_offset(held, rec, now, 0.0)
     if was_running:
         rec.start = now
-    rec.sent_c = None  # a start is an ordinary write: a cut of it is no limit of the loop's
+    if rec.low:
+        held.low_stop, rec.low = now, False
+    rec.sent_c = rec.loop_c = None  # a start is an ordinary write: a cut of it is no limit of the loop's
     if utc_elapsed_seconds(now, rec.start) >= FEEDBACK_START_HOLD.total_seconds():
         return base
     lift, low_lim = _bounded(inp, "space_setpoint", _map_inputs(inp, now, False, rec=switch).floor_c), _setpoint_limits_c(inp)[0]
@@ -899,11 +882,22 @@ def _feedback_running(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, 
         rec.start = now
     lo, hi = _feedback_bounds(rec, inp, level)
     rec.w_c = min(max(level + FEEDBACK_K_PER_KW * (aim - draw), lo), hi)
-    out = _bounded(inp, "space_setpoint", rec.w_c, _gate_floor_c(inp.config), lo=rec.w_c, hi=hi)
+    out = rec.loop_c = _on_step(held, rec, inp, now, level, hi, aim - draw)
     wanted, sent = rec.w_c - level, 0.0 if out is None else out - level
     rec.ask_k = wanted if wanted * sent > 0 and level >= _heating_floor_c(inp)[0] else 0.0
     _note_sent(held, rec, out, base)
     return out
+
+
+def _on_step(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now: datetime, level: float, hi: float, short_kw: float) -> float | None:
+    """The run's target on the entity's step, rounded up, or the last value where a coarse step keeps it (:meth:`.FeedbackRun.placed`): only on a meter that reports often (:meth:`.FeedbackRun.heard`)."""
+    heard = rec.heard(inp.hass.states.get(str(EntryConfig.from_mapping(inp.config).heat_pump_power_entity)), now)
+    out, rec.low = _bounded(inp, "space_setpoint", rec.w_c, lo=rec.w_c, hi=hi), False
+    if out is None or rec.loop_c is None or now - rec.start < FEEDBACK_START_RUN:
+        return out
+    step = cast(SetpointGrid, _grid(inp, "space_setpoint")).step
+    gap = held.coarse_gap_k(finite_float(getattr(inp.state, "space_start_hysteresis_k", None)), step, now) if step > FEEDBACK_DOWN_K and heard else 0.0
+    return rec.placed(out, cast(float, _bounded(inp, "space_setpoint", least := _feedback_bounds(rec, inp, -math.inf)[0], lo=least, hi=hi)), level, gap, short_kw, now) if gap else out
 
 
 def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float | None, on: bool, switch: Any = None) -> float | None:
@@ -923,6 +917,8 @@ def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float
         rec = None  # passes that skipped the loop: a cooling or frost-held pump
     rec = held.feedback = rec or FeedbackRun(now, base, now)
     draw = power if power >= ran_kw(inp) else 0.0
+    if not delivers_to(_slot_state(inp, "space_setpoint")):
+        rec.ask_k = None  # the pump gets no target, so its draw says nothing on the offset
     if not draw:
         return _feedback_stopped(held, rec, inp, now, base, rec.running, switch)
     return _feedback_running(held, rec, inp, now, base, level, aim, draw, rec.running)
@@ -982,13 +978,9 @@ def _setpoint_limits_c(inp: ArbiterInputs) -> tuple[float | None, float | None]:
 def _note_sent(held: ArbiterState, rec: FeedbackRun, out: float | None, base: float | None) -> None:
     """Send a loop target whenever it moves; remember it and what it replaces.
 
-    ``_write`` skips a value within :data:`SETPOINT_TOLERANCE` of its record,
-    and a loop move is smaller than that, yet enough past the inlet to stop a
-    running compressor (:data:`FEEDBACK_DOWN_K`) or to stall the wind-down. So
-    a target that moves at all drops the record, and an equal one is still not
-    sent. The dropped record is the run's ``prev_c``, the bracket
-    :func:`_cut_of` reads, and ``held.dropped`` until a restore ends it: the
-    arbiter's last write, which :func:`_arm_space` reads after the run ended.
+    ``_write`` skips a value within :data:`SETPOINT_TOLERANCE` of its record, and a loop move can be smaller, so a target
+    that moves at all drops the record. That is the run's ``prev_c``, the bracket :func:`_cut_of` reads, and, until a
+    restore ends it, ``held.dropped``: the arbiter's last write, which :func:`_arm_space` reads after the run ended.
     """
     recorded = held.written.get("space_setpoint")
     if out is None or (recorded is not None and recorded[0] == out):
@@ -1014,16 +1006,11 @@ def _cut_of(rec: FeedbackRun | None, value: Any, observed: Any) -> bool:
 def _clamp_cut(held: ArbiterState, slot: str, value: Any, observed: Any, at: datetime) -> bool:
     """Whether a differing reading is the controller clamping a loop write.
 
-    A reading between the record the loop write replaced and the write
-    (each within :data:`SETPOINT_TOLERANCE`) is the controller's own limit,
-    not a person: the record adopts it, the run's target stops there for
-    the rest of the run, and ``hold`` reads it as held. A cut of
-    today's target, or any other reading (a person, a revert to the
-    controller's default), is ``hold``'s as before and starts the run over.
-
-    The limits are interface inputs 10104 (parameter 979) and 10103 (parameter 87) on the reporting install,
-    clamping register 10001 (#3372 comment 6756915104). With their sensors configured the loop stays inside
-    them (:func:`_setpoint_limits_c`); here they are inferred for an install that names or publishes none.
+    A reading :func:`_cut_of` accepts is the controller's own limit, not a person: the record adopts it, the run's
+    target stops there for the rest of the run, and ``hold`` reads it as held. A cut of today's target, or any other
+    reading (a person, a revert to the controller's default), is ``hold``'s and starts the run over. The limits are
+    interface inputs 10104 (parameter 979) and 10103 (parameter 87) on the reporting install, clamping register 10001
+    (#3372 comment 6756915104); with their sensors configured the loop stays inside them, here they are inferred.
     """
     if slot != "space_setpoint":
         return False
@@ -1122,15 +1109,15 @@ def desired(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime, *, 
     silent = _silent_target(coord, inp, now)
     duty = _disinfecting(inp, duty)
     mode = _row_mode(coord, inp, duty, now)
-    # A water set-point's state only: an indoor one maps no level, and a
-    # caller may hand no coordinator for it.
+    # A water set-point's state only: an indoor one maps no level, and its caller may hand no coordinator.
     rec = None if coord is None else duty_switch.record_for(coord)
+    boosted = _boost_live(coord, inp, now)
     space = _hold_floor_c(inp) if frost else _space_target(
-        inp, result, now, duty, boosted=_boost_live(coord, inp, now),
+        inp, result, now, duty, boosted=boosted,
         sweep_floor_c=state_for(coord).sweep_floor_c if _flow_unit(inp.config) else None,
         settle=_settle(state_for(coord) if _flow_unit(inp.config) else None, inp), rec=rec)
     if _flow_unit(inp.config) and not frost:
-        space = _feedback(state_for(coord), inp, now, space, _feedback_on(inp, duty, now, boost.held_for(coord), rec), rec)
+        space = _feedback(state_for(coord), inp, now, _unplanned_heat_c(state_for(coord), inp, duty, now, space, boosted, rec), _feedback_on(inp, duty, now, boost.held_for(coord), rec), rec)
     if duty == "idle":
         return _idle_row(coord, inp, now, PumpCommand(mode, dhw, space, silent))
     if duty == "space" and mode != pump_mode.MODE_HEAT:
@@ -1882,7 +1869,7 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
         return duty
     return duty_switch.served_leg(
         duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES,
-        pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp.hass, inp.config)), getattr(inp.params, "dhw_enabled", False)), late_min=_TICK.total_seconds() / 60.0)
+        pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp.hass, inp.config)), getattr(inp.params, "dhw_enabled", False)))
 
 
 def on_off_service(entity_id: str, on: bool) -> tuple[str, str]:

@@ -2323,7 +2323,7 @@ def _sw_legged(action):
     legs = _sw_ds._plan_legs(inp.plan, rule, _mr_pa.PLAN_STEP_MINUTES)
     return (_mr_pa._planned_duty(coord, inp, _SW_T0), _mr_pa._served(coord, inp, "dhw", _SW_T0),
             _mr_pa._share(coord, inp, "dhw", _SW_T0),
-            rule.dhw_min, _sw_ds._kept_minutes(legs[i:], inp.plan.timestamps[i], _SW_T0, "dhw"))
+            rule.dhw_min, _sw_ds._planned_minutes(legs[i:], inp.plan.timestamps[i], _SW_T0, "dhw"))
 
 
 _sw_leg_sweep = _sw_legged({**_sw_action("power_sweep"), "heat_pump_on": True})
@@ -10014,7 +10014,7 @@ R.section("R12-SEAM-actuation-feedback part 2: proportional power-feedback law a
 _AF_T0 = _FB_T0
 _AF_SET, _AF_RET, _AF_SUP, _AF_POW = "number.af_set", "sensor.af_ret", "sensor.af_sup", "sensor.af_pow"
 _AF_MODE, _AF_TANK, _AF_DHW = "select.af_mode", "sensor.af_tank", "number.af_dhw"
-_af_ids = iter(range(1, 1000))
+_af_ids = _cs_itertools.count(1)
 
 
 def _af_try(fn):
@@ -10706,5 +10706,310 @@ R.check(
     isinstance(_af_nm, tuple) and all(s == 1 and t >= 50.0 for s, t in _af_nm),
     f"{_af_nm!r}",
 )
+
+
+R.section("R13-HOTFIX-LIVE-1: the power-feedback law does not follow the water up on a coarse step (#5064)")
+from plants import _sc_loop  # noqa: E402
+
+
+def _sp_written(step, reading, draw, *, offset=0.0, last=None, hyst=5.0, since=600, low=0.5, stopped=None, waited=None, age=None, before=60, **limits):
+    """What the law writes for a pump that has run ``since`` seconds on a ``step`` grid, plan 1 kW, high limit 44.
+
+    ``last`` is the loop's own last value and ``hyst`` the pump's start hysteresis as read. The power entity reported ``age`` s
+    ago, and ``before`` s before that."""
+    c = _af_coord(water=reading, flow_heat_c=45.0, step=step, power_kw=draw, space=[1.0, 1.0], floor_kw=low, p_max=6.0, **limits)
+    held = _ca_pa.ArbiterState(offset_k=offset, low_stop=None if stopped is None else _AF_T0 - stopped)
+    held.feedback = _ca_pa.FeedbackRun(_AF_T0, reading, _AF_T0, running=True, loop_c=last)
+    held.feedback.start, held.feedback.raise_at = _AF_T0 - timedelta(seconds=since), waited and _AF_T0 - waited
+    inp = c.arbiter_inputs(draw)
+    inp.state.space_start_hysteresis_k = hyst
+    c.hass.states.get(_AF_POW).last_reported = None if age is None else _AF_T0 - timedelta(seconds=age)
+    if None not in (age, before):
+        held.feedback.reported = _AF_T0 - timedelta(seconds=age + before)
+        held.feedback.often_from = held.feedback.reported - timedelta(seconds=60)
+    return _ca_pa._feedback(held, inp, _AF_T0, 40.0, True), held
+
+
+def _sp_grid():
+    """(a draw well over the plan: writes that are not the last value, one step under the rounded target, or on a 0.1 or 0.3 K step not under the
+    water; a draw under it: writes not over the water)."""
+    wrong = ([], [])
+    for step in (0.1, 0.3, 0.5, 1.0, 2.0):
+        for tenth in range(300, 420):
+            plain = _sp_written(step, tenth / 10, 2.5)[0]
+            kept = _sp_written(step, tenth / 10, 2.5, last=plain - step)[0]
+            if (kept != plain - step) if step > 0.3 else (kept != plain or kept >= tenth / 10):
+                wrong[0].append((step, tenth / 10, kept))
+            if (up := _sp_written(step, tenth / 10, 0.7, last=44.0)[0]) <= tenth / 10:
+                wrong[1].append((step, tenth / 10, up))
+    return wrong
+
+
+_sp_over, _sp_under = _af_try(_sp_grid)
+R.check("#5064: on a step of 0.5, 1 or 2 K a draw well over the plan never raises the last value, on one of 0.1 or 0.3 K it is written under the water, and a draw "
+        "under the plan is written over it", not _sp_over and not _sp_under, f"over {_sp_over[:3]} ({len(_sp_over)}), under {_sp_under[:3]} ({len(_sp_under)})")
+
+_sp_fine = [_sp_written(0.1, 35.0, d, last=34.0)[0] for d in (1.0, 1.05, 1.1, 2.5)]
+R.check("#5064: a 0.1 K step is written as before: on the plan the water, 0.1 kW over it 0.1 K under, far over it 0.3 K under, whatever the last value",
+        _sp_fine == [35.0, 35.0, 34.9, 34.7], f"{_sp_fine}")
+
+_sp_hold = [_sp_written(1.0, 36.0, d, last=35.0)[0] for d in (2.5, 1.1, 0.75, 0.6)], [_sp_written(1.0, r, 2.5, last=35.0)[0] for r in (35.4, 37.0, 39.5, 39.6)], _sp_written(1.0, 36.0, 2.5, last=44.0)[0]
+R.check("#5064: a pump over its plan keeps the loop's last value and the water does not pull it up, as deep as its hysteresis of 5 K less 0.5; 0.4 kW under "
+        "its plan it is raised at once, 0.25 kW not; and a lower target is written at once, never under the water",
+        _sp_hold == ([35.0, 35.0, 35.0, 37.0], [35.0, 35.0, 35.0, 40.0], 36.0), f"{_sp_hold!r}")
+
+_sp_wait = timedelta(minutes=8)
+_sp_base = {"the sensor's degree": _sp_written(0.5, 36.0, 2.5, last=35.5, hyst=1.0)[0],
+            "over it": _sp_written(0.5, 36.0, 2.5, last=35.5, hyst=1.1)[0], "the step": _sp_written(2.0, 36.0, 2.5, last=34.0, hyst=2.0)[0],
+            "over the step": _sp_written(2.0, 36.0, 2.5, last=34.0, hyst=2.5)[0], "the first write": _sp_written(1.0, 36.0, 2.5)[0],
+            "at its minimum": _sp_written(1.0, 36.0, 1.7, last=35.0, low=1.6, waited=_sp_wait)[0], "over it, kW": _sp_written(1.0, 36.0, 1.8, last=35.0, low=1.6, waited=_sp_wait)[0],
+            "starting": _sp_written(1.0, 36.0, 2.5, last=35.0, since=179)[0], "started": _sp_written(1.0, 36.0, 2.5, last=35.0, since=180)[0]}
+R.check("#5064: the target rounds up as before where the hysteresis read is no larger than the step or a whole-degree sensor, on a run's first "
+        "write and in the three minutes of a start; 10% over the minimum draw is no draw over a lower plan", _sp_base == {
+            "the sensor's degree": 36.0, "over it": 35.5, "the step": 36.0, "over the step": 34.0, "the first write": 36.0,
+            "at its minimum": 37.0, "over it, kW": 35.0, "starting": 36.0, "started": 35.0}, f"{_sp_base!r}")
+
+
+def _sp_raise(*passes):
+    """A run's answers to ``(seconds, kW under the plan)`` with 35 written last and a target of 36."""
+    run = _ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0, loop_c=35.0)
+    return [run.placed(36.0, 20.0, 35.5, 4.5, short, _AF_T0 + timedelta(seconds=at)) for at, short in passes]
+
+
+_sp_up = [_sp_raise((0, 0.0), (479, 0.3), (480, 0.0), (481, 0.0)), _sp_raise((0, 0.0), (240, -0.1), (480, 0.0)),
+          _sp_raise((0, 0.31), (480, 0.0)), _sp_raise((0, -3.0), (9999, -3.0))]
+_sp_up_end = [_sp_written(*a, last=35.0, **k)[0] for a, k in (((1.0, 36.0, 1.0), {}), ((1.0, 36.0, 1.0), {"hyst": 1.0}), ((0.1, 36.0, 1.0), {}), ((1.0, 41.0, 1.0), {}),
+                                                                       ((1.0, 36.0, 1.0), {"waited": _sp_wait}), ((0.5, 36.0, 2.5), {"waited": _sp_wait}))]
+_sp_up_base = (_sp_written(1.0, 35.9, 0.75, last=36.0, hyst=1.0)[0], _sp_written(0.1, 36.0, 0.75, last=36.0)[0],
+               [_sp_written(st, 36.2, 2.5, last=36.0, hyst=1.0)[1].feedback.low for st in (1.0, 0.1)])
+R.check("#5064: a draw at or under its plan gets the higher value on a coarse step once it has wanted it for eight minutes in a row, or at once where it is over "
+        "0.3 kW under, and a draw over the plan never; where the law writes the released version's values, on a 0.1 K step and where the last value stands too deep, always at once",
+        _sp_up == [[35.0, 35.0, 36.0, 35.0], [35.0, 35.0, 35.0], [36.0, 35.0], [35.0, 35.0]] and _sp_up_end == [35.0, 36.0, 36.0, 41.0, 36.0, 35.0]
+        and _sp_up_base == (37.0, 36.3, [False, False]), f"{_sp_up!r} {_sp_up_end!r} {_sp_up_base!r}")
+
+_sp_day = timedelta(days=1)
+_sp_unread = [_sp_written(st, rd, 2.5, last=la, hyst=None, stopped=ago)[0] for st, rd, la, ago in (
+    (0.5, 36.0, 35.5, None), (1.0, 36.0, 35.0, None), (2.0, 37.0, 36.0, None))] + [_sp_written(1.0, 36.0, 2.5, last=35.0, stopped=ago)[0] for ago in (
+    None, timedelta(0), _sp_day - timedelta(seconds=1), _sp_day, timedelta(seconds=-1))]
+R.check("#5064: with the hysteresis not read no value is kept, and the target rounds up as in the released version; where it is read, so it does for a day after a stop on "
+        "a kept value, not before and not after", _sp_unread == [36.0, 36.0, 38.0, 35.0, 36.0, 36.0, 35.0, 35.0], f"{_sp_unread!r}")
+
+_sp_aged = [_sp_written(1.0, 36.0, 2.5, last=35.0, age=s)[0] for s in (0, 120, 121, -121, 300)]
+R.check("#5064: a draw the power entity reported over 2 minutes ago may hide a stop: the target rounds up as in the released version",
+        _sp_aged == [35.0, 35.0, 36.0, 36.0, 36.0], f"{_sp_aged!r}")
+
+
+def _sp_heard(*passes):
+    """Whether a run's meter counts as one that reports often, at each ``(minute of the pass, minute it last reported)``."""
+    run, meter = _ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0), FakeState("2.5", unit="kW")
+    out = []
+    for at, reported in passes:
+        meter.last_reported = _AF_T0 + timedelta(minutes=reported)
+        out.append(run.heard(meter, _AF_T0 + timedelta(minutes=at)))
+    return out
+
+
+_sp_often = _af_try(lambda: ([_sp_written(1.0, 36.0, 2.5, last=35.0, age=0, before=s)[0] for s in (60, 120, 59, 121, None)],
+                             _sp_heard((0, 0), (1, 1), (2, 2), (4, 2), (5, 5), (6, 6), (7, 7), (17, 17), (18, 18), (27, 27))))
+R.check("#5064: a meter that reports less often than every 2 minutes keeps no value after a report either, so the set-point does not swing with its reports: the target rounds "
+        "up as in the released version until its reports have come that close for 2 minutes; two in one minute are not enough",
+        _sp_often == ([35.0, 35.0, 36.0, 36.0, 36.0], [False, False, True, True, False, False, True, False, False, False]), f"{_sp_often!r}")
+
+
+def _sp_let_go(silent):
+    """The writes of a pass that keeps its value and of the next, whose report is then ``silent`` s old; and whether a stop after it
+    counts as one on a kept value."""
+    out, held = _sp_written(1.0, 36.0, 2.5, last=35.0, age=0)
+    c = _af_coord(water=36.0, flow_heat_c=45.0, step=1.0, power_kw=2.5, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
+    c.hass.states.get(_AF_POW).last_reported, now = _AF_T0, _AF_T0 + timedelta(seconds=silent)
+    inp = c.arbiter_inputs(2.5)
+    inp.state.space_start_hysteresis_k = 5.0
+    return out, _ca_pa._feedback(held, inp, now, 40.0, True), _ca_pa._feedback(held, c.arbiter_inputs(0.0), now, 40.0, True) and held.low_stop is not None
+
+
+_sp_gone = _af_try(lambda: [_sp_let_go(s) for s in (60, 121)])
+R.check("#5064: a stop counts as one on a kept value only where the last pass kept it, not where that pass let it go",
+        _sp_gone == [(35.0, 35.0, True), (35.0, 36.0, False)], f"{_sp_gone!r}")
+
+
+def _sp_stops():
+    """When a stop is kept, by whether its value was a kept one, and the store's round trip."""
+    def one(*offs, low=True):
+        c = _af_coord(water=36.0, flow_heat_c=45.0, step=1.0, power_kw=0.0, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
+        held = _ca_pa.ArbiterState(feedback=_ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True, loop_c=35.0, low=low))
+        for off in offs:
+            _ca_pa._feedback(held, c.arbiter_inputs(0.0), _AF_T0 + timedelta(seconds=off), 40.0, True)
+        return held
+    after = [one(*offs, **k).low_stop for offs, k in (((0,), {}), ((0, 120), {}), ((0, 120), {"low": False}))]
+    saved = {}
+
+    class _Store:
+        bounded = None
+
+        async def async_save(self, data):
+            saved.update(__import__("json").loads(__import__("json").dumps(data)))
+
+        async def async_load(self):
+            return saved
+    record = __import__("sys").modules[type(one(0)).__module__]
+    back = []
+    for stop in (_AF_T0, None):
+        saved.clear()
+        held, fresh = _ca_pa.ArbiterState(low_stop=stop), _ca_pa.ArbiterState()
+        __import__("asyncio").run(record.persist_record(held, _Store(), type("_SpOwner", (), {})()))
+        __import__("asyncio").run(record.load_record(fresh, _Store, None))
+        back.append(fresh.low_stop)
+    return after, back
+
+
+_sp_stop = _af_try(_sp_stops)
+R.check("#5064: a stop on a kept value is kept with its instant at the first pass without a draw, over a restart too; a stop on another value is not",
+        _sp_stop == ([_AF_T0, _AF_T0, None], [_AF_T0, None]), f"{_sp_stop!r}")
+
+
+def _sp_limits():
+    """A controller cut, a low limit and the gate hold though a kept value would pass them; the high limit holds upward."""
+    c = _af_coord(water=35.0, flow_heat_c=45.0, step=1.0, power_kw=2.5, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
+
+    def one(last, **k):
+        run = _ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True, loop_c=last, **k)
+        run.start, inp = _AF_T0 - timedelta(minutes=10), c.arbiter_inputs(2.5)
+        inp.state.space_start_hysteresis_k = 5.0
+        return _ca_pa._feedback(_ca_pa.ArbiterState(feedback=run), inp, _AF_T0, 40.0, True), run.low
+    cut, free = one(34.0, cut_lo_c=35.0), one(34.0)
+    c.hass.states.set("sensor.sp_lo", FakeState("34.5", unit="°C"))
+    c.config = type(c.config).from_mapping({**dict(c.config), "space_setpoint_low_limit_entity": "sensor.sp_lo"})
+    low = one(34.0)
+    c.hass.states.set(_AF_SUP, FakeState("35.6", unit="°C"))
+    kept = one(34.0)[0], one(35.0)[0]
+    gate = _ca_pa._gate_c(c.arbiter_inputs())
+    return (*cut, *free), low, kept, _sp_written(1.0, gate + 1.0, 2.5, last=gate)[0] - gate, _sp_written(1.0, 47.0, 2.5)[0], _sp_written(2.0, 44.5, 0.7)[0]
+
+
+_sp_lim = _af_try(_sp_limits)
+R.check("#5064: no kept value passes a controller cut, its low limit or the gate, and no target the high limit; one the limit raised is no kept value",
+        _sp_lim == ((35.0, False, 34.0, True), (35.0, False), (36.0, 35.0), 1.0, 44.0, 44.0), f"{_sp_lim!r}")
+
+
+_sp_off_side = [_sp_written(1.0, 36.0, 2.5, offset=o, last=la, hyst=h)[0] for o, la, h in (
+    (0.6, 35.0, 1.5), (0.0, 35.0, 1.5), (-0.6, 35.0, 1.5), (0.6, 34.0, 3.2), (0.6, 34.0, 3.0), (-0.6, 34.0, 2.0), (-0.6, 34.0, 1.8))]
+R.check("#5064: the water the last value is measured against is the pump's own reading, the sensor's moved by the learned offset",
+        _sp_off_side == [37.0, 35.0, 35.0, 34.0, 37.0, 34.0, 36.0], f"{_sp_off_side}")
+
+# The pump, its water and the arbiter in one loop (tests/plants.py): the sensor reads 0.5 K over the pump's own.
+_sp_live = dict(plan=0.5, load=8.0, bias=0.5, kw=0.53, hours=2.0, step=1.0)
+_sp_cold = dict(plan=0.5, load=4.0, bias=0.5, kw=1.5, supply=33.0, hours=2.0, step=1.0)
+_sp_home = dict(plan=0.5, load=8.0, step=1.0, sensor=1.0, stop_k=5.0, start_k=2.0, lift=5.0, low=0.5, hours=3.0)
+_sp_loop = {n: _sc_loop(**{**base, **a}) for n, (base, a) in {
+    "whole": (_sp_live, {}), "const": (_sp_live, {"const": True}), "fine": (_sp_live, {"step": 0.1, "sensor": 0.1}), "cold": (_sp_cold, {}),
+    **{f"meter 0 at {m}": (_sp_live, {"dark": (m,)}) for m in (1, 10, 25, 40)}, "cold, meter 0 at 10": (_sp_cold, {"dark": (10,)}),
+    "stopped": (_sp_live, {"stopped": True}), "reporting house, offset": (_sp_home, {"bias": 0.8}),
+    "reporting house, offset, released": (_sp_home, {"bias": 0.8, "released": True}), "reporting house, offset, not read": (_sp_home, {"bias": 0.8, "hyst": False})}.items()}
+_sp_seen = {n: (round(r["kw"], 2), max(x[3] for x in r["rows"]), round(r["starts"], 1)) for n, r in _sp_loop.items()}
+R.check("#5064 closed loop, plan 0.5 kW, whole-degree step and sensor: the set-point does not climb (was 55), nor from a cold start at 33 (was 55), and two hours' "
+        "mean draw is under 1.7 and 1.3 kW (was 2.8 and 3.6); null controls, a held reading and a 0.1 K step; the day after a stop on a kept value is the released version's",
+        _sp_seen["whole"][:2] < (1.7, 46.0) and _sp_seen["whole"][1] <= 45.0 and _sp_seen["cold"][0] < 1.3 and _sp_seen["cold"][1] <= 33.0 and _sp_seen["fine"][0] < 1.0
+        and _sp_seen["const"][1] <= 46.0 and _sp_seen["stopped"][1] == 55.0, f"{_sp_seen!r}")
+R.check("#5064 closed loop: a minute of 0 kW on the meter, which is no stop of the set-point's, brings no climb back",
+        all(v[0] < 2.1 and v[1] <= 48.0 for n, v in _sp_seen.items() if n.startswith("meter")) and _sp_seen["cold, meter 0 at 10"][1] <= 36.0, f"{_sp_seen!r}")
+R.check("#5064 closed loop: the reporting house (1 K step and sensor, stops 5 K over, hysteresis of 2 K read) with its sensor 0.8 K over the pump's: three hours stay at 46 "
+        "(was 55) and draw a quarter less than the released version, which it is where the hysteresis is not read", _sp_seen["reporting house, offset"][1] <= 46.0 < _sp_seen["reporting house, offset, released"][1]
+        and _sp_seen["reporting house, offset"][0] < 0.75 * _sp_seen["reporting house, offset, released"][0]
+        and _sp_loop["reporting house, offset, not read"]["rows"] == _sp_loop["reporting house, offset, released"]["rows"], f"{_sp_seen!r}")
+
+
+def _sp_houses(read):
+    """Cells of the houses grid (dev/audit/harnesses/r13_setpoint_climb.py) that use more energy, start more often or are written higher with the
+    law than without, which writes the released version's values; and the energy saved, kWh."""
+    worse, saved = [], 0.0
+    for case in (dict(step=1.0, sensor=1.0, bias=0.8, stop_k=2.0, plan=0.5), dict(step=1.0, sensor=0.1, bias=-0.5, stop_k=2.0, plan=1.5, kill=20),
+                 dict(step=0.5, sensor=1.0, bias=0.0, stop_k=4.0, plan=0.5, hot=15), dict(step=2.0, sensor=0.1, bias=0.5, stop_k=8.0, plan=0.0, reboot=20),
+                 dict(step=1.0, sensor=0.1, bias=0.0, stop_k=0.5, plan=3.0), dict(step=1.0, sensor=1.0, bias=1.4, stop_k=8.0, plan=3.0, dark=(20,)),
+                 dict(step=0.5, sensor=0.1, bias=1.0, stop_k=0.5, plan=0.5, low=1.0, pmin=1.0), dict(step=1.0, sensor=1.0, bias=-0.5, stop_k=4.0, plan=0.0, dark=tuple(range(20, 26)))):
+        case = {"load": 6.0, "kw": 1.0, "hours": 1.5, "low": 0.5, "pmin": 0.5, "start_k": min(case["stop_k"], 2.0), **case}
+        mine, base = _sc_loop(**case, hyst=read), _sc_loop(**case, released=True)
+        top = [max(x[3] for x in r["rows"]) for r in (mine, base)]
+        saved += (base["kw"] - mine["kw"]) * case["hours"]
+        if mine["kw"] > base["kw"] + 0.03 or mine["starts"] > base["starts"] or top[0] > top[1]:
+            worse.append((case, round(mine["kw"], 2), round(base["kw"], 2), mine["starts"], base["starts"], top))
+    return worse, round(saved, 2)
+
+
+_sp_house = _af_try(lambda: _sp_houses(True))
+_sp_slack = _af_try(lambda: _sp_houses(False))
+R.check("#5064 closed loop: over eight houses, steps, sensors and histories, the hysteresis read, the law never uses more energy, never starts more often and never "
+        "writes higher than the released version, and saves energy; not read, it is that version", not _sp_house[0] and _sp_house[1] > 1.0 and _sp_slack == ([], 0.0), f"{_sp_house!r} {_sp_slack!r}")
+
+
+# A pump that stops nearer its set-point than the hysteresis read: one stop on a kept value, and none again that day.
+_sp_near = {n: _sc_loop(**{**dict(plan=0.5, load=3.0, step=0.5, sensor=0.1, stop_k=2.0, start_k=2.0, low=0.5, pmin=1.05, kw=1.05, hours=4.0), **a}) for n, a in
+            {"law": {}, "released": {"released": True}}.items()}
+_sp_nears = {n: (r["starts"], round(r["kw"], 2)) for n, r in _sp_near.items()}
+R.check("#5064 closed loop: a pump that cannot go under 0.55 kW over its plan stops at most once more in four hours than with the released version",
+        _sp_nears["law"][0] <= _sp_nears["released"][0] + 1, f"{_sp_nears!r}")
+_sp_bias = _sc_loop(**{**_sp_live, "bias": 0.8, "hours": 3.0})
+R.check("#5064 closed loop: a sensor 0.8 K over the pump's own is still corrected on a whole-degree step",
+        _sp_bias["rows"][-1][4] < -0.5, f"{_sp_bias['kw']:.2f}, {_sp_bias['rows'][-1][4]}")
+
+
+def _sp_kinds():
+    """(the loop's first write on water at 36, draw well over plan, and a 0 kW step's) with each value that is no heating set-point of this run in force."""
+    out = []
+    for value in (None, 25.0, 45.0, 50.0, 31.0):
+        first = _af_coord(water=36.0, flow_heat_c=45.0, high_limit_c=45.0, step=1.0, power_kw=2.5, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
+        none = _af_coord(water=36.0, flow_heat_c=45.0, high_limit_c=45.0, step=1.0, power_kw=0.0, space=[0.0, 0.0], dhw=[2.0, 2.0], floor_kw=0.5, p_max=6.0)
+        for c in (first, none):
+            if value is not None:
+                _ca_pa.state_for(c).written["space_setpoint"] = _ca_pa.state_for(c).dropped["space_setpoint"] = (value, _AF_T0)
+                _ca_pa.state_for(c).dropped["space_setpoint"] = value
+        out.append((_ca_pa._feedback(_ca_pa.state_for(first), first.arbiter_inputs(2.5), _AF_T0, 40.0, True),
+                    _ca_pa.desired(none, none.arbiter_inputs(0.0), "space", _AF_T0).space_setpoint))
+    c = _af_coord(water=36.0, flow_heat_c=45.0, step=1.0, power_kw=2.5, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
+    held = _ca_pa.ArbiterState(feedback=_ca_pa.FeedbackRun(_AF_T0, 33.0, _AF_T0, running=True, loop_c=33.0))
+    _ca_pa._feedback(held, c.arbiter_inputs(0.0), _AF_T0, 40.0, True)
+    return out, held.feedback.loop_c
+
+
+_sp_kind = _af_try(_sp_kinds)
+R.check("#5064: only the loop's own last value of this run is held: with none, the gate after hot water, the ceiling, a boost's or a person's value, or "
+        "one from before a restart in force, the first write is the same, and so is a 0 kW step's; a stop ends the value held",
+        _sp_kind[0][0][0] == 36.0 and len(set(_sp_kind[0])) == 1 and _sp_kind[1] is None, f"{_sp_kind!r}")
+
+
+def _sp_unplanned():
+    """The set-point of a heating pass: by planned heating, kW, the value last worked out for a planned level, the duty and the mode."""
+    def one(kw, fitted=None, duty="space", mode=None, state=False):
+        c = _af_coord(water=32.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.5, power_kw=0.0, space=[kw, kw], dhw=[2.0, 2.0], floor_kw=0.5, p_max=6.0)
+        _ca_pa.state_for(c).fitted_c = fitted
+        c.config = type(c.config).from_mapping({**dict(c.config), "space_setpoint_power_feedback": False})
+        inp = c.arbiter_inputs() if mode is None else __import__("dataclasses").replace(c.arbiter_inputs(), mode=mode)
+        value = _ca_pa.desired(c, inp, duty, _AF_T0).space_setpoint
+        return (value, _ca_pa.state_for(c).fitted_c) if state else value
+
+    def direct(duty, boosted, mode=None):
+        c = _af_coord(water=32.0, step=0.5, space=[0.0, 0.0], dhw=[2.0, 2.0], floor_kw=0.5, p_max=6.0)
+        inp = __import__("dataclasses").replace(c.arbiter_inputs(), mode=mode or _PA_AUTO)
+        return _ca_pa._unplanned_heat_c(_ca_pa.ArbiterState(fitted_c=40.0), inp, duty, _AF_T0, 44.0, boosted, None)
+    least, planned = one(0.5), one(3.0, state=True)
+    return [one(0.0, 40.0), one(0.0, 40.0, "both"), one(0.0) == least, one(0.0, 30.0) == least, one(0.0, 50.0), one(0.7, 30.0) > least, one(0.0, 40.0, "dhw"),
+            direct("space", False, "comfort") == 44.0, direct("space", True), direct("idle", False), direct("space", False),
+            planned[0] == planned[1] > least, one(0.0, 40.0, state=True)[1]], least
+
+
+_sp_un = _af_try(_sp_unplanned)
+R.check("#5079: heating that runs on a step with 0 kW of planned heating keeps the last value a planned level gave, and no less than the lowest level's, "
+        "and never goes to the ceiling for that; a planned level, a hot-water step, comfort and a boost are as before",
+        _sp_un[0] == [40.0, 40.0, True, True, 45.0, True, 25.0, True, 44.0, 44.0, 40.0, True, 40.0] and _sp_un[1] < 40.0, f"{_sp_un!r}")
+
+
+def _sp_outage():
+    """The offset and the first write across twenty minutes of an unavailable set-point entity."""
+    r = _sc_loop(plan=1.0, step=0.1, sensor=0.1, load=8.0, kw=2.0, outage=(40, 60), hours=1.1)
+    return r["rows"][59][4] - r["rows"][40][4], r["rows"][60][3] - r["rows"][59][3]
+
+
+_sp_out = _af_try(_sp_outage)
+R.check("#5064: an unavailable set-point entity teaches the offset nothing (was -1.0 K in 20 minutes), and the first write after it moves as any other",
+        abs(_sp_out[0]) < 0.05 and abs(_sp_out[1]) < 0.5, f"{_sp_out!r}")
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_anchor.py:asked_kw GUARD_OFF ff3903f3",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if level_kw == 0.0 and low_kw is not None and kept:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

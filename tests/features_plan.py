@@ -444,10 +444,10 @@ _ml_t1 = {name: _ml_writes(plans, options) for name, (plans, options) in {
     "adopted at 00:00": ({0: _ml_t1_both}, _ML_ON),
 }.items()}
 R.check(
-    "T1, a cycle pass inside a re-solved both step does not enter a hot-water leg the plan leaves 12 s later: "
-    "one Heating write; with the options at 0 the cycle writes hot water and the tick Heating 12 s on; null "
+    "T1, a cycle pass inside a re-solved both step enters its 10-min hot-water leg 12 s before the leg's end and "
+    "keeps it its minimum (#5079); with the options at 0 the tick writes Heating 12 s on; null "
     "control, the same plan adopted at 00:00 writes hot water at 00:00 and Heating at 00:10",
-    _ml_t1 == {"fixed": [(0, _ML_H)], "off": [(0, _ML_H), (588, _ML_D), (600, _ML_H)],
+    _ml_t1 == {"fixed": [(0, _ML_H), (588, _ML_D), (1200, _ML_H)], "off": [(0, _ML_H), (588, _ML_D), (600, _ML_H)],
                "adopted at 00:00": [(0, _ML_D), (600, _ML_H)]},
     str(_ml_t1),
 )
@@ -461,11 +461,11 @@ _ml_t1b = {name: _ml_writes(plans, options) for name, (plans, options) in {
     "next step idle": ({0: _ml_space2, 660: _ds_plan((0, 0.0, 1.0), (900, 0.0, 0.0))}, _ML_ON),
 }.items()}
 R.check(
-    "T1b, a re-solve's single duty is entered only if the plan keeps it for its minimum: hot water with 4 min "
-    "left is not written (with the options at 0 it is, for a 4-min leg); null controls, 11 min left is written "
+    "T1b, #5079: a re-solve's hot-water step with 4 min left is entered at once and its minimum carries it into the "
+    "next step, Heating at 00:21 (with the options at 0 it is a 4-min leg); null controls, 11 min left is written "
     "at once and left for Heating at the step's end, and 4 min followed by an idle step, which keeps the mode, "
     "is written",
-    _ml_t1b == {"fixed": [(0, _ML_H)], "off": [(0, _ML_H), (660, _ML_D), (900, _ML_H)],
+    _ml_t1b == {"fixed": [(0, _ML_H), (660, _ML_D), (1260, _ML_H)], "off": [(0, _ML_H), (660, _ML_D), (900, _ML_H)],
                 "re-solved at 00:04": [(0, _ML_H), (240, _ML_D), (900, _ML_H)],
                 "next step idle": [(0, _ML_H), (660, _ML_D)]},
     str(_ml_t1b),
@@ -1137,45 +1137,64 @@ R.check(
                 (False, True, False)),
     str(_ml_tie),
 )
-# #4401: _kept_minutes' run bounds. Plan (space first): step 0 space 10 then hot water 5, step 1 hot water, step 2
-# heating, step 3 hot water, step 4 heating. With no lateness allowed it reads what is left from now. That is 20
-# min exactly at minute 10, 0 exactly at minute 30 (the run's end), and 14.5 at minute 45.5. Allowed one minute
-# late, the pass at 45.5 is credited the half minute of step 3's run already past (15). It is not credited a
-# minute of the earlier run. A pass at minute 12, two minutes into the run, is credited one (19).
+# #4401, #5079: _planned_minutes' run bounds. Plan (space first): step 0 space 10 then hot water 5, step 1 hot
+# water, step 2 heating, step 3 hot water, step 4 heating. The run covering now is read whole, however late the pass.
 _ml_kr_plan = _ds_legs.plan_legs([2.0, 0.0, 1.0, 0.0, 1.0], [1.0, 1.0, 0.0, 1.0, 0.0],
                                  rule=_ds_legs.LegRule("space", None))
-_ml_kr = [_ds_mod._kept_minutes(_ml_kr_plan, _DS_T0, _DS_T0 + timedelta(minutes=m), "dhw", late)
-          for m, late in ((10, 0.0), (30, 0.0), (45.5, 0.0), (45.5, 1.0), (12, 1.0))]
+_ml_kr = [_ds_mod._planned_minutes(_ml_kr_plan, _DS_T0, _DS_T0 + timedelta(minutes=m), "dhw") for m in (9, 10, 29, 30, 45.5, 59)]
 R.check(
-    "#4401: the planned hot-water run reads 20, 0 and 14.5 min from now at minutes 10, 30 (its end) and 45.5; "
-    "allowed a minute late it reads 15 at 45.5 (the half minute of its own run past) and 19 at minute 12",
-    _ml_kr == [20.0, 0.0, 14.5, 15.0, 19.0],
+    "#4401, #5079: the planned hot-water run reads its own 20 min from its start to its last minute, 15 min in step 3, "
+    "and nothing before it begins or at its end",
+    _ml_kr == [0.0, 20.0, 20.0, 0.0, 15.0, 15.0],
     f"{_ml_kr} {_ml_kr_plan}",
 )
 # #4401 (D16-k2-9): a both step follows a heating step, its hot-water leg stretched by R1 to the 10-min minimum.
-# A pass landing 5 s into the step enters it from the heating leg, at every index 1..95 of a 96-step plan, when a
-# pass may land up to the arbiter's one-minute tick late. Those 5 s of the leg count, and the comparison holds
-# within LEG_TOLERANCE_MINUTES; the stretched leg reads 9.999999999999996 min at some indices. Null controls: with
-# no lateness allowed no index enters it. A plan whose hot-water leg is 6.67 min (minimum legs off in the plan) is
-# entered at none. A pass 2 min into the step, a minute later than a tick, is refused at every index.
+# A pass enters it from the heating leg at every index 1..95 of a 96-step plan, 5 s into the step and 2 min into it.
+# The comparison holds within LEG_TOLERANCE_MINUTES; the stretched leg reads 9.999999999999996 min at some indices.
+# Null control: a plan whose hot-water leg is 6.67 min (minimum legs off in the plan) is entered at none.
 _ml_hb_rec = _ds_mod._Record(None, None, leg=(_ML_H, _DS_T0, None))
-_ml_hb = {"fixed": set(), "no lateness": set(), "short plan": set(), "2 min in": set()}
+_ml_hb = {"5 s in": set(), "2 min in": set(), "short plan": set()}
 for _ml_i in range(1, 96):
     _ml_sp, _ml_dh = [0.0] * 96, [0.0] * 96
     _ml_sp[_ml_i - 1], _ml_sp[_ml_i], _ml_dh[_ml_i] = 1.0, 2.5, 2.0
     _ml_ti = _DS_T0 + timedelta(minutes=15 * _ml_i)
-    for _ml_k, _ml_pr, _ml_at, _ml_late in (("fixed", _ml_rule(10, 10), 5, 1.0), ("no lateness", _ml_rule(10, 10), 5, 0.0),
-                                            ("short plan", _ml_rule(0, 0), 5, 1.0),
-                                            ("2 min in", _ml_rule(10, 10), 120, 1.0)):
+    for _ml_k, _ml_pr, _ml_at in (("5 s in", _ml_rule(10, 10), 5), ("2 min in", _ml_rule(10, 10), 120),
+                                  ("short plan", _ml_rule(0, 0), 5)):
         _ml_hb[_ml_k].add(_ds_mod._kept_leg(_ml_hb_rec, "dhw", _ml_ti + timedelta(seconds=_ml_at), _ml_rule(10, 10),
-                                            _ds_legs.plan_legs(_ml_sp, _ml_dh, rule=_ml_pr)[_ml_i:], _ml_ti,
-                                            late_min=_ml_late))
+                                            _ds_legs.plan_legs(_ml_sp, _ml_dh, rule=_ml_pr)[_ml_i:], _ml_ti))
 R.check(
     "#4401: a both step after heating, its hot-water leg stretched to the 10-min minimum, is entered from heating "
-    "5 s into the step at every index 1..95 when a pass may land a tick late; null controls, with no lateness, a "
-    "6.67-min planned leg, or a pass 2 min in, it is entered at no index",
-    _ml_hb == {"fixed": {"dhw"}, "no lateness": {"space"}, "short plan": {"space"}, "2 min in": {"space"}},
+    "5 s and 2 min into the step at every index 1..95; null control, a 6.67-min planned leg is entered at no index",
+    _ml_hb == {"5 s in": {"dhw"}, "2 min in": {"dhw"}, "short plan": {"space"}},
     str(_ml_hb),
+)
+
+
+def _ml_entered(minimum, late, wanted="dhw"):
+    """(minutes past the step's start that ``wanted``, planned for that step alone, is entered, minutes it runs).
+
+    The plan comes ``late`` minutes into the step, the pump in the other duty for an hour; a pass each minute."""
+    here, other = (_ML_D, "space") if wanted == "dhw" else (_ML_H, "dhw")
+    rec = _ds_mod._Record(None, None, leg=(_ML_H if wanted == "dhw" else _ML_D, _DS_T0 - timedelta(minutes=60), None))
+    legs = tuple(((duty, 15.0),) for duty in (wanted, other, other))
+    served = []
+    for minute in range(late, 45):
+        now = _DS_T0 + timedelta(minutes=minute)
+        duty = _ds_mod._kept_leg(rec, legs[minute // 15][0][0], now, _ml_rule(minimum, minimum), legs[minute // 15:],
+                                 _DS_T0 + timedelta(minutes=minute // 15 * 15))
+        mode = here if duty == wanted else _ML_H if wanted == "dhw" else _ML_D
+        if mode != rec.leg[0]:
+            rec.leg = (mode, now, rec.leg[0])
+        served.append(duty)
+    return late + served.index(wanted) if wanted in served else None, served.count(wanted)
+
+
+_ml_late_runs = {(m, late, duty): _ml_entered(m, late, duty) for m in (0, 10, 15) for late in (0, 2, 5, 8, 13) for duty in ("dhw", "space")}
+R.check(
+    "#5079: a run the plan gives a whole step starts at once however late the plan came, hot water or heating after it, "
+    "and its minimum carries it into the next step",
+    all(got == (late, max(15 - late, m)) for (m, late, _duty), got in _ml_late_runs.items()),
+    str({k: v for k, v in _ml_late_runs.items() if v != (k[1], max(15 - k[1], k[0]))}),
 )
 # Heating's share of a step never goes below 0. Take a step whose heating leg
 # the hot-water minimum shortened from 10 to 5 min, moving 1/3 of it. Charged a
@@ -1262,21 +1281,162 @@ R.check(
 
 
 # --- R11-SEAM-inputs-freshness: age and expiry of live inputs ---
-# The arbiter tells the minimum legs that its pass may land a tick late: a both step after heating, its hot-water
-# leg exactly the 10-min minimum, is still entered by a pass 40 s into the step.
+# A both step after heating, its hot-water leg exactly the 10-min minimum, is entered by the arbiter's pass 40 s and
+# 100 s into the step (#4401, #5079).
 _ml_late_plan = _ds_plan((0, 1.0, 0.0), (900, 2.5, 2.0))
 _ml_late = [_ml_writes({0: _ml_late_plan, s: _ml_late_plan}, until_s=0, every=1) for s in (940, 1000)]
 R.check(
-    "#4401: the arbiter's pass 40 s into a step enters its 10-min hot-water leg; null control, 100 s in, past the "
-    "one-minute tick, it does not",
-    _ml_late == [[(0, _ML_H), (940, _ML_D)], [(0, _ML_H)]],
+    "#4401, #5079: the arbiter's pass 40 s or 100 s into a step enters its 10-min hot-water leg at once",
+    _ml_late == [[(0, _ML_H), (940, _ML_D)], [(0, _ML_H), (1000, _ML_D)]],
     str(_ml_late),
 )
 
 
+from unittest import mock as _ml_mock  # noqa: E402
+
+
+def _ml_flow(space, dhw, level, kept=True, low=1.0, high=5.0):
+    """The flow set-point, °C, written for heating in a step planned at ``space`` and ``dhw`` kW.
+
+    ``kept``: a minimum leg kept it in this pass. 35 is the band's lowest, 55 the ceiling, ``level`` the level mapped."""
+    plan = SimpleNamespace(timestamps=[_DS_T0, _DS_T0 + timedelta(minutes=15)], power_schedule=[space, space],
+                           dhw_power_schedule=[dhw, dhw], duty_floor_kw=None)
+    got = SimpleNamespace(level_kw=level, low_kw=low, high_kw=high, heat_c=55.0, floor_c=35.0)
+    with _ml_mock.patch.object(_sa_pa, "_map_inputs", lambda *_a: got), _ml_mock.patch.object(_sa_pa, "_bounded", lambda _i, _r, v, *_a, **_k: v):
+        return _sa_pa._flow_target(SimpleNamespace(plan=plan, mode="eco", config={}), "space", _DS_T0,
+                                    rec=SimpleNamespace(kept_at=_DS_T0 if kept else _DS_T0 - timedelta(minutes=1)))
+
+
+from harness import with_config as _ml_config  # noqa: E402
+from plants import _PA_T0 as _ML_T0, _PA_TUYA as _ML_TUYA, _PaCoord as _MlCoord, _pa_run as _ml_run  # noqa: E402
+
+
+def _ml_boosted(how, maximum, unit="flow"):
+    """The space set-point a person's order writes, °C, a minute after a pass whose minimum leg kept heating in a
+    quarter planned as hot water alone; ``how`` None is no order."""
+    coord = _MlCoord(_ML_TUYA, duties="dds-")
+    coord.hass.states.set("number.water_set", FakeState("40", attributes={"min": 25} if maximum is None else {"min": 25, "max": maximum}))
+    coord._thermal_params = SimpleNamespace(**{**vars(coord._thermal_params), "min_electrical_power": 0.4, "max_electrical_power": 2.0})
+    _ml_config(coord, {"space_setpoint_unit": unit, "mode_leg_heat_min_minutes": 10, "mode_leg_dhw_min_minutes": 10})
+    rec = _ds_mod.record_for(coord)
+    rec.leg = (_ML_H, _ML_T0 - timedelta(minutes=1), _ML_D)
+    _ml_run(coord, 1)
+    kept = rec.kept_at == _ML_T0 + timedelta(minutes=1)
+    if how == "switch":
+        boost_mod.held_for(coord).set("space", True, _ML_T0 + timedelta(minutes=2))
+    elif how is not None:
+        coord._mode = how
+    _ml_run(coord, 2)
+    return kept, _sa_pa.state_for(coord).written["space_setpoint"][0]
+
+
+_ml_orders = {(how, maximum, unit): _ml_boosted(how, maximum, unit) for how in ("switch", "boost") for maximum, unit in (
+    (60, "flow"), (75, "flow"), (None, "flow"), (None, "return"))}
+_ml_kept_c = _ml_boosted(None, 60)
 R.check(
-    "#4401: a pass exactly at the planned run's end reads nothing left of it, lateness allowed or not",
-    _ds_mod._kept_minutes(_ml_kr_plan, _DS_T0, _DS_T0 + timedelta(minutes=30), "dhw", 1.0) == 0.0,
+    "#5079: a person's heating boost, by its switch or the global mode, writes its ceiling over a quarter planned as hot "
+    "water alone, whatever the entity's maximum, a minute after a pass that kept heating there at the lowest level",
+    all(kept for kept, _c in _ml_orders.values()) and _ml_kept_c[0] and _ml_kept_c[1] < 45.0
+    and {key: c for key, (_kept, c) in _ml_orders.items()} == {(how, m, u): c for how in ("switch", "boost") for m, u, c in (
+        (60, "flow", 60.0), (75, "flow", 55.0), (None, "flow", 55.0), (None, "return", 55.0))},
+    f"{_ml_orders} {_ml_kept_c}",
+)
+
+
+def _ml_idled(minute, minimum=10, served=True):
+    """A charge the plan began at 17:00 meets a plan idle from then on, ``minute`` minutes in, through the coordinator's
+    own inputs: ``(the duty of the step, the supply the step commands, whether the plan is the coordinator's own)``."""
+    now = _R9F13_NOW.replace(hour=17) + timedelta(minutes=minute)
+    _sa_dt.freeze(now)
+    try:
+        _hass, _entry, c = _r9f13_make(f"ml_idled_{minute}_{minimum}_{served}", {
+            "dhw_enabled": True, "mode_leg_dhw_min_minutes": minimum, "pump_duty_mode": "control"})
+        start = _R9F13_NOW.replace(hour=17)
+        c._optimization_result = SimpleNamespace(
+            timestamps=[start + timedelta(minutes=15 * k) for k in range(4)], power_schedule=[0.0] * 4, dhw_power_schedule=[0.0] * 4,
+            heat_pump_on_schedule=[False] * 4, duty_floor_kw=None, dhw_room_kw=[5.0] * 4, status="optimal")
+        rec = _ds_mod.record_for(c)
+        rec.leg, rec.charge_kw = (_ML_D, start, _ML_H), (2.0, start) if served else None
+        inp = c.arbiter_inputs()
+        return _sa_pa.step_duty(inp.plan, now), _ds_mod.plan_step_runs(inp.plan, 0), inp.plan is c._optimization_result
+    finally:
+        _sa_dt.freeze(None)
+
+
+_ml_idles = [_ml_idled(1), _ml_idled(9.9), _ml_idled(10), _ml_idled(1, minimum=0), _ml_idled(1, served=False)]
+R.check(
+    "#5079: a hot-water run the plan started keeps its power, not only its mode, to its shortest length when the next plan is "
+    "idle; null controls, past it, with the shortest at 0, and for a charge no plan started, the plan is read as it is",
+    _ml_idles == [("dhw", True, False)] * 2 + [("idle", False, True)] * 3,
+    str(_ml_idles),
+)
+
+
+def _ml_limited(name, minimum=10, slots=None, house_kw=0.3, order=None, **options):
+    """A 4 kW charge the plan began at 17:14 meets, at 17:16, a plan solved for a warm house under ``options``: the supply
+    the control commands and the hot water it is served at, kW. ``slots``: a hand-set plan's hot water; ``order``: one on the coordinator."""
+    now = _R9F13_NOW.replace(hour=17) + timedelta(minutes=16)
+    _sa_dt.freeze(now)
+    try:
+        hass, _entry, c = _r9f13_make(f"ml_limited_{name}", {
+            "dhw_enabled": True, "dhw_tank_volume": 200, "dhw_temp_entity": "sensor.dhw", "dhw_legionella_enabled": False,
+            "mode_leg_dhw_min_minutes": minimum, "pump_duty_mode": "control", "house_power_entity": "sensor.house", **options})
+        for entity, state in (("sensor.dhw", FakeState("50", unit="°C")), ("sensor.indoor", FakeState("25", unit="°C")),
+                              ("sensor.house", FakeState(str(house_kw), unit="kW"))):
+            hass.states.set(entity, state)
+        _ml_aio.run(c._update_current_state())
+        if slots is not None:
+            c._manual_override = _ml_manual.ManualOverride(space_slots=None, dhw_slots=slots, expires_at=now + timedelta(hours=4))
+        with _ml_mock.patch.object(_ml_cm, "_await_optimize", _r9f13_inline):
+            _ml_aio.run(c.async_run_optimization())
+        rec, began = _ds_mod.record_for(c), now - timedelta(minutes=2)
+        rec.leg, rec.charge_kw = (_ML_D, began, _ML_H), (4.0, began)
+        if order is not None:
+            order(c, now)
+        inp = c.arbiter_inputs()
+        assert not _ds_mod.plan_step_runs(c._optimization_result, 0), name  # the plan itself is idle
+        return _sa_pa.step_supply(inp, boost_mod.held_for(c), now), round(float((inp.plan.dhw_power_schedule or [0.0])[0]), 2)
+    finally:
+        _sa_dt.freeze(None)
+
+
+import asyncio as _ml_aio  # noqa: E402
+from heatpump_optimizer import coordinator as _ml_cm, manual_plan as _ml_manual  # noqa: E402
+from plants import _r9f13_inline  # noqa: E402
+
+_ml_quarter = _R9F13_NOW.replace(hour=17)
+_ml_fuse = {"fuse_guard_enabled": True, "main_fuse_amperes": 25, "main_fuse_phases": 1}
+_ml_ended = {
+    "main fuse": _ml_limited("fuse", house_kw=5.7, **_ml_fuse),
+    "off window": _ml_limited("window", quiet_off_windows="17:15-19:00"),
+    "hand-set plan": _ml_limited("hand", slots=[(_ml_quarter, _ml_quarter + timedelta(minutes=15))]),
+    "a block of hot water": _ml_limited("block", order=lambda c, now: boost_mod.held_for(c).set("dhw", True, now, block=True)),
+    "hot water switched off": _ml_limited("no_dhw", dhw_enabled=False),
+    "shortest run 0": _ml_limited("none", minimum=0),
+}
+_ml_paused = _ml_limited("off", order=lambda c, now: setattr(c, "_mode", "off"))
+_ml_room = {name: _ml_limited(f"room_{kw}", house_kw=kw, **_ml_fuse) for name, kw in (("cap above", 0.3), ("cap below", 3.0))}
+_ml_free = _ml_limited("free")
+R.check(
+    "#5079: a limit or a person's order that leaves the step no hot water ends the charge at once: the main fuse, an off window, a "
+    "hand-set plan, a block of hot water, hot water switched off; a mode that is off leaves the supply to the action",
+    set(_ml_ended.values()) == {(False, 0.0)} and _ml_paused[0] is None,
+    f"{_ml_ended} {_ml_paused}",
+)
+R.check(
+    "#5079: a charge carried draws no more than the step's cap leaves, 2.75 kW under 5.75 less 3; null controls, a cap above it "
+    "and none, carry it at its own 4 kW",
+    (_ml_free, _ml_room["cap above"]) == ((True, 4.0),) * 2 and _ml_room["cap below"][0] is True and 2.0 < _ml_room["cap below"][1] <= 2.75,
+    f"{_ml_free} {_ml_room}",
+)
+_ml_flows = [_ml_flow(0.0, 2.0, 0.0), _ml_flow(0.0, 2.0, 0.0, low=0.0), _ml_flow(0.0, 2.0, 5.0), _ml_flow(3.0, 0.0, 3.0),
+             _ml_flow(0.0, 2.0, 0.0, kept=False), _ml_flow(0.0, 2.0, 0.0, high=1.0), _ml_flow(0.0, 2.0, 0.0, low=None)]
+R.check(
+    "#5079: heating a minimum leg keeps through a step planned as hot water alone is asked at the band's lowest, not at "
+    "the ceiling; a boost's level, a planned level, heating served on a person's order over the same step, and a pump "
+    "with no band to map keep theirs",
+    [round(c, 1) for c in _ml_flows] == [35.0, 35.4, 55.0, 45.0, 55.0, 55.0, 55.0],
+    str(_ml_flows),
 )
 
 
@@ -5506,16 +5666,14 @@ _rc_m3 = {
     "long hot water": _rc_served(_rc_rec(), "11:45:00", ("space", _rc_t("11:40:00")), duty="dhw", plan=_rc_short),
     "short hot water": _rc_served(_rc_rec(), "11:52:00", ("space", _rc_t("11:40:00")), duty="dhw", plan=_rc_short),
     "future start": _rc_served(_rc_rec(), "11:54:13", ("dhw", _rc_t("11:58:00"))),
-    # Unguarded, heating from 11:58 would keep the 8-min rest of hot water out, as "short hot water" does.
-    "future start, short hot water": _rc_served(_rc_rec(), "11:52:00", ("space", _rc_t("11:58:00")), duty="dhw",
-                                                plan=_rc_short),
+    "future start, the leg": _ds_mod._current_leg(_rc_rec(), _rc_t("11:52:00"), ("space", _rc_t("11:58:00"))),
     "m8 dhw_min 0": _rc_served(_rc_rec(), "11:54:13", _RC_CHARGE, cfg={**_ML_ON, "mode_leg_dhw_min_minutes": 0}),
 }
 R.check(
     "#3529 m3/m8: observed heating has no mode before it and keeps 0 min, so a 15-min hot-water step is entered "
-    "and an 8-min rest is not; a start ahead of now, or dhw_min 0, keeps nothing",
-    _rc_m3 == {"long hot water": "dhw", "short hot water": "space", "future start": "space",
-               "future start, short hot water": "dhw", "m8 dhw_min 0": "space"},
+    "at its start and with 8 min left of it (#5079); a start ahead of now is no leg, and with dhw_min 0 nothing is kept",
+    _rc_m3 == {"long hot water": "dhw", "short hot water": "dhw", "future start": "space",
+               "future start, the leg": None, "m8 dhw_min 0": "space"},
     str(_rc_m3),
 )
 # s1: a planned hot-water step the pump is already serving is the plan's own leg: not backdated, not bound.
@@ -8023,7 +8181,7 @@ R.check("when _self_priced_rounds breaks on round 0 (score is None), _self_price
 _cr_sr_opt = SimpleNamespace(_space_avail=None, _dhw_requirement=None,
                              config=SimpleNamespace(clamp_planned_levels=False, duty_switch_off_seconds=(0.0, 0.0)),
                              model=SimpleNamespace(params=SimpleNamespace(min_electrical_power=1.0)))
-_cr_sr_h = SimpleNamespace(power_caps_extra=None, dhw_blocked=None, off_steps=None)
+_cr_sr_h = SimpleNamespace(power_caps_extra=None, dhw_blocked=None, off_steps=None, held_kw=None)
 _cr_sr_dhw = np.array([1.0, 1e-6, 1.0, 0.0])
 _cr_sr_sp = np.array([5.0 - 1e-3, 5.0, 1.0, 5.0])
 _cr_sr_seen: list[list[float]] = []
@@ -8122,7 +8280,7 @@ def _cr_stub_loop(moves):
         _dhw_coil_wood_forecast=lambda h, heat, dhw: dhw + 1.0,
         _build_dhw_requirements=lambda h, **k: (
             calls.append(k) or SimpleNamespace(schedule=k["wood_temps"] if moves else np.ones(4)), f"r{len(calls)}"))
-    h = SimpleNamespace(power_caps_extra=None, dhw_blocked=None, off_steps=None, dhw_pins=None, space_pins=None)
+    h = SimpleNamespace(power_caps_extra=None, dhw_blocked=None, off_steps=None, held_kw=None, dhw_pins=None, space_pins=None)
     real_walk = _wf_mod._walk_inputs
     _wf_mod._walk_inputs = lambda o, space, dhw, p_max: (space, np.asarray(dhw, float), space)
     try:
@@ -13551,6 +13709,159 @@ R.check(
     and _fc2_over_trips == [False, False, True] and _fc2_wd_over.tripped,
     f"edge={_fc2_edge_trips}/{_fc2_wd_edge.strikes} over={_fc2_over_trips}",
 )
+
+R.section("#5065: nothing is booked in a step that is over when the plan lands")
+
+from datetime import timedelta as _ll_delta  # noqa: E402
+from unittest import mock as _ll_mock  # noqa: E402
+
+from harness import FakeState as _LlState  # noqa: E402
+from homeassistant.util import dt as _ll_dt  # noqa: E402
+from plants import _r9f13_inline as _ll_inline  # noqa: E402
+from heatpump_optimizer import coordinator as _ll_cm, solve_gate as _ll_gate  # noqa: E402
+
+_LL_FIVE = _R9F13_NOW.replace(hour=17)
+
+
+def _ll_evening(solve_s, *before, asked=10.0, tanks=None, **more):
+    """``(the coordinator, the plan in force until then, the new one, the limits it was solved under)``.
+
+    The tank is read at 44 °C in its 17:00 window, ``asked`` minutes past, by a solve of ``solve_s`` seconds.
+    The solves before it took ``before`` seconds each with the tank warm; None is one that failed at once.
+    ``tanks`` are the readings of all of them in turn, °C, where the tank is not warm until the last.
+    """
+    _ll_dt.freeze(_LL_FIVE)
+    hass, _entry, c = _r9f13_make(f"ll_{solve_s}_{before}_{asked}", {
+        "dhw_enabled": True, "dhw_tank_volume": 150, "dhw_temp_entity": "sensor.dhw", "dhw_schedule_enabled": True,
+        "dhw_windows": "17:00-21:00", "dhw_legionella_enabled": False, **more})
+    seen = []
+
+    async def cycle(at_min, seconds, tank):
+        at = [at_min * 60.0]
+
+        async def solve(hass, optimizer, inputs):
+            seen.append(inputs.limits)
+            result = None if seconds is None else await _ll_inline(hass, optimizer, inputs)
+            at[0] += seconds or 0.1
+            _ll_dt.freeze(_LL_FIVE + _ll_delta(seconds=at[0]))
+            if result is None:
+                raise RuntimeError("no plan")
+            return result
+
+        _ll_dt.freeze(_LL_FIVE + _ll_delta(seconds=at[0]))
+        for name, value in (("sensor.dhw", tank), ("sensor.indoor", 21.0)):
+            hass.states.set(name, _LlState(str(value), unit="°C"))
+        await c._update_current_state()
+        with _ll_mock.patch.object(_ll_cm, "_await_optimize", solve), \
+                _ll_mock.patch.object(_ll_gate, "time", SimpleNamespace(monotonic=lambda: at[0])):
+            await c.async_run_optimization()
+
+    async def evening():
+        read = tanks or (*[55.0] * len(before), 44.0)
+        for k, seconds in enumerate(before):
+            await cycle(asked - 25.0 * (len(before) - k), seconds, read[k])
+        was = c._optimization_result
+        await cycle(asked, solve_s, read[-1])
+        return c, was, c._optimization_result, seen[-1]
+
+    try:
+        return _asyncio.run(evening())
+    finally:
+        _ll_dt.freeze(None)
+
+
+def _ll_duty(plan, landed_min):
+    """The hot-water duty the pump gets in the quarter the plan lands in and the next: kW each."""
+    step = int(landed_min // 15)
+    return [round(float(kw), 1) for start, kw in zip(plan.timestamps, plan.dhw_power_schedule)
+            if (start - _LL_FIVE).total_seconds() / 900.0 in (step, step + 1)]
+
+
+_ll_c, _ll_was, _ll_slow, _ll_slow_limits = _ll_evening(480.0, 480.0)
+R.check("a solve of 8 minutes across a quarter's end: the cold tank is charged in the quarter the plan lands in or the next",
+        max(_ll_duty(_ll_slow, 18.0)) >= 2.0, f"{_ll_duty(_ll_slow, 18.0)} {[round(float(x), 1) for x in _ll_slow.dhw_power_schedule[:5]]}")
+_ll_i = _ll_was.timestamps.index(_ll_slow.timestamps[0])
+_ll_ran, _ll_share = _ll_was.power_schedule[_ll_i], _ll_was.dhw_power_schedule[_ll_i]
+R.check("the quarter that is over carries no more hot water, nor heating, than the plan then in force ran there: a share beside heating is no charge",
+        0.1 < _ll_share < 1.0 and _ll_slow.dhw_power_schedule[0] <= _ll_share + 1e-6 and _ll_slow.power_schedule[0] <= _ll_ran + 1e-6,
+        f"{_ll_slow.dhw_power_schedule[0]} {_ll_share} {_ll_slow.power_schedule[0]} {_ll_ran}")
+_ll_fast = _ll_evening(20.0, 20.0)
+R.check("null control: a solve of 20 seconds is held in no quarter and charges the tank at once, across a quarter's end too",
+        _ll_fast[3].held_kw is None and _ll_duty(_ll_fast[2], 10.0)[0] >= 2.0 and _ll_evening(20.0, 20.0, asked=14.8)[3].held_kw is None,
+        f"{_ll_fast[3].held_kw} {_ll_duty(_ll_fast[2], 10.0)}")
+R.check("the tank a plan starts from is the one measured, whatever the plan before it booked",
+        abs(_ll_slow.dhw_temp_trajectory[0] - 44.0) < 1e-9 and abs(_ll_fast[2].dhw_temp_trajectory[0] - 44.0) < 1e-9)
+
+
+#: The houses the rule crosses: what each adds to the evening's options, and whether it has hot water.
+_LL_HOUSES = (
+    ("no hot water", {"dhw_enabled": False}, False), ("two zones", {"two_zone_mode": "on"}, True),
+    ("a commanded valve on a store", {"mixing_valve_mode": "smart_write", "mixing_valve_target_entity": "number.valve", "buffer_tank_volume": 750.0}, True),
+    ("a hand-set valve on a store", {"mixing_valve_mode": "manual", "buffer_tank_volume": 750.0}, True),
+    ("levels held to the pump's floor", {"heat_pump_switch_entity": "switch.pump"}, True),
+    ("a main fuse", {"fuse_guard_enabled": True, "main_fuse_amperes": 22, "main_fuse_phases": 1}, True),
+)
+
+
+def _ll_house(more):
+    """The step that is over, ``(heating, its ceiling, hot water, its ceiling)`` in kW, and the charge in the two quarters after it."""
+    _c, was, plan, _limits = _ll_evening(480.0, 480.0, **more)
+    i = was.timestamps.index(plan.timestamps[0])
+    return (plan.power_schedule[0], was.power_schedule[i], (plan.dhw_power_schedule or [0.0])[0], (was.dhw_power_schedule or [0.0] * (i + 1))[i],
+            max(_ll_duty(plan, 18.0), default=0.0))
+
+
+_ll_houses = {name: (_ll_house(more), wet) for name, more, wet in _LL_HOUSES}
+R.check("in every kind of house the quarter that is over carries nothing added, and the charge follows at once",
+        all(heat <= top + 1e-6 and hot <= hot_top + 1e-6 and (next_kw >= 2.0) == wet for (heat, top, hot, hot_top, next_kw), wet in _ll_houses.values()), f"{_ll_houses}")
+
+
+#: Houses whose charge runs far under the pump's 5 kW: 9.13 A on one phase leaves 2.1 kW.
+_LL_FUSE = {"fuse_guard_enabled": True, "main_fuse_amperes": 9.13, "main_fuse_phases": 1}
+_LL_SMALL_CHARGES = (
+    ("a main fuse", _LL_FUSE), ("two zones under a main fuse", {**_LL_FUSE, "two_zone_mode": "on"}),
+    ("a store under a main fuse", {**_LL_FUSE, "mixing_valve_mode": "manual", "buffer_tank_volume": 750.0}),
+    ("levels held to the pump's floor under a main fuse", {**_LL_FUSE, "heat_pump_switch_entity": "switch.pump"}),
+    ("a smaller fuse", {**_LL_FUSE, "main_fuse_amperes": 7.0}),
+)
+
+
+def _ll_kept(more):
+    """A cold tank read at 17:00 and again at 17:15, solves of 8 minutes: hot water, kW, in the first plan's
+    second quarter, and in the plan after it in that same quarter, which is over when it lands."""
+    _c, was, plan, limits = _ll_evening(480.0, 480.0, 480.0, asked=40.0, tanks=(55.0, 46.0, 47.0), **more)
+    i = was.timestamps.index(plan.timestamps[0])
+    return round(float(was.dhw_power_schedule[i]), 2), round(float(plan.dhw_power_schedule[0]), 2), limits.held_kw.shape[1]
+
+
+_ll_small = {name: _ll_kept(more) for name, more in _LL_SMALL_CHARGES}
+R.check("a charge a fuse makes small is still a charge: the next slow plan keeps the quarter it runs in",
+        all(0.1 < was < 2.5 and 0.1 < now <= was + 1e-6 and steps == 2 for was, now, steps in _ll_small.values()), f"{_ll_small}")
+
+
+_ll_c, _ll_was, _ll_part, _ = _ll_evening(480.0, 480.0, asked=0.0, **_LL_FUSE)
+R.check("a plan that lands in the quarter it starts in charges at once, at the charge's own level and not at the quarter's mean",
+        abs(_ll_part.dhw_power_schedule[0] - 2.1) < 0.02 and _ll_part.power_schedule[0] + _ll_part.dhw_power_schedule[0] <= 2.1 + 1e-6,
+        f"{_ll_part.dhw_power_schedule[:4]} {_ll_part.power_schedule[:4]}")
+
+
+def _ll_first_charge(*args, **more):
+    """Minutes past 17:00 of the new plan's first real charge, and how many quarters are over, or partly over, for the solve."""
+    _c, _was, plan, limits = _ll_evening(*args, **more)
+    first = next(start for start, kw in zip(plan.timestamps, plan.dhw_power_schedule) if kw >= 2.0)
+    return (first - _LL_FIVE).total_seconds() / 60.0, 0 if limits.held_kw is None else limits.held_kw.shape[1]
+
+
+# (case, (this solve, the ones before, seconds), (first charge, minutes past 17:00, quarters held)); asked for at 17:10.
+for _ll_name, _ll_times, _ll_want in (
+    ("none timed yet: as before, this one plan may book the quarter it loses", (480.0,), (0.0, 0)),
+    ("too short: the same, and the next guess is this solve's own time", (480.0, 20.0), (0.0, 0)),
+    ("too long: the charge waits for the quarter the guess ends in, no further", (20.0, 480.0), (15.0, 2)),
+    ("longer than a quarter: every quarter that is over is held", (1260.0, 1260.0), (30.0, 3)),
+    ("a solve before it that failed at once does not shorten the guess", (480.0, 480.0, 480.0, None), (15.0, 2)),
+):
+    _ll_got = _ll_first_charge(*_ll_times)
+    R.check(f"the guess at the solve's time, {_ll_name}", _ll_got == _ll_want, f"{_ll_got}, want {_ll_want}")
 
 R.section("R12 survivor checks: plan seam (grid_fee, plan_slots, pv)")
 from heatpump_optimizer import grid_fee as _r12p_gf  # noqa: E402

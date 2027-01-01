@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:hot_water_top CMP_BOUND 57f79643",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return None if held is None else _top(held, _DHW, n_steps, run_kw, np.where(held[_SPACE] > 0.0, 0.0, least_kw), np.inf)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return None if held is None else _top(held, _DHW, n_steps, run_kw, np.where(held[_SPACE] >= 0.0, 0.0, least_kw), np.inf)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

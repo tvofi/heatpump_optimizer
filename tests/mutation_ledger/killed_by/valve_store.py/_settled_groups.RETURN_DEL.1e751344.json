@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_settled_groups RETURN_DEL 1e751344",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return with_zone_temperatures(model.params, state, *steady(none, none, zones.emitter_share * level)), level",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
