@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_outlet_suggestion CMP_BOUND 806a543b",
-  "killed_by": "tests/setup_check.py",
-  "old": "    if cand > outlet_v.value + SENSORS_DIFFER_K:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if cand >= outlet_v.value + SENSORS_DIFFER_K:`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
-}

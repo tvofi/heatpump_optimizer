@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:book_interval CMP_BOUND 01179e2d",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if dt <= 0 or not math.isfinite(dt) or not math.isfinite(actual_kwh):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if dt < 0 or not math.isfinite(dt) or not math.isfinite(actual_kwh):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

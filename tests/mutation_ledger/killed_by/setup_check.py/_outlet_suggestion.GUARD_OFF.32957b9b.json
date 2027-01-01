@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_outlet_suggestion GUARD_OFF 32957b9b",
-  "killed_by": "tests/setup_check.py",
-  "old": "    elif entered is None or entered - cand >= SENSORS_DIFFER_K:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=3."
-}

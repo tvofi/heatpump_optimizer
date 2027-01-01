@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_batch_scorer BOOLOP 79828b38",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return (lambda rows: batch_objective(rows, *args)) if batch_objective is not None and _bounds_supported_by_batch(bounds) else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return (lambda rows: batch_objective(rows, *args)) if batch_objective is not None or _bounds_supported_by_batch(bounds) else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

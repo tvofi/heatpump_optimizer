@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/away.py:_setback_fields CLAMP_DROP 19956366",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        \"min_temp\": min(config[\"min_temp\"], target),",
-  "reason": "Recorded by `mutation_table.py --drain`: CLAMP_DROP (`\"min_temp\": (config[\"min_temp\"]),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

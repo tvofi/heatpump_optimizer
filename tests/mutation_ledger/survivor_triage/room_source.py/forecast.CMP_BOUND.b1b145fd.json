@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:forecast CMP_BOUND b1b145fd",
-  "old": "    if cooling or n_steps <= 0:",
-  "reason": "Equivalent: the mutant lets n_steps == 0 through; out is then np.zeros((0, 2)), slot_forecast returns None under its own n_steps <= 0 guard, and np.any(out > 0.0) is False, so forecast returns None as before.",
-  "verdict": "equivalent"
-}

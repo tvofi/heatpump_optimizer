@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:solve_failed GUARD_OFF f595426c",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if gate.record is None or not isinstance(error.__cause__, SolveDeadline):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

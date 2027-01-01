@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_bent_curve CLAMP_DROP 44170d46",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    flow, apart = target + REFERENCE_EXCESS_K * max(asked, 0.0) ** (1.0 / (1.0 + bend)), 0.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`flow, apart = target + REFERENCE_EXCESS_K * (asked) ** (1.0 / (1.0 + bend)), 0.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

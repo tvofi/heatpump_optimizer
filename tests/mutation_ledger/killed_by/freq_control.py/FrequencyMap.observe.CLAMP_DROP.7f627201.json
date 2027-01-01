@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CLAMP_DROP 7f627201",
-  "killed_by": "tests/features_plan.py",
-  "old": "        decile = int(np.clip((hz - hz_min) / span * FREQ_DECILES, 0, FREQ_DECILES - 1))",
-  "reason": "CLAMP_DROP (`decile = int(((hz - hz_min) / span * FREQ_DECILES))`) fails tests/features_plan.py (FAIL:1:freq map: clips hz==hz_max into the top decile and accepts ratio==FREQ_MAX_KW_PER_HZ)."
-}

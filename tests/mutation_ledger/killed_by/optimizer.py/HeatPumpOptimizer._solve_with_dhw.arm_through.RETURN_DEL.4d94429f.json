@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._solve_with_dhw.arm_through RETURN_DEL 4d94429f",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            return publish(published)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=9."
-}

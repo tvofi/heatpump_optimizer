@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._freq_mode RETURN_DEL 7bb50d31",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "        return mode_in_force(getattr(self, \"_ctx\", self)._config, self._freq_fallback)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

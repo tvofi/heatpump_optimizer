@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/mixing_valve.py:flow_setpoint RETURN_DEL 16bd7418",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return target_temp + (q_hold if q_hold > 0.0 else 0.0) / (emitter_ua if emitter_ua > 1e-6 else 1e-6)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

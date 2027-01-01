@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._interval_space_power CLAMP_DROP 8ede3b8d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return max(0.0, drawn[0] - dhw_share) + drawn[1] / self._thermal_model.compute_cop(",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (0.0) + drawn[1] / self._thermal_model.compute_cop(`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

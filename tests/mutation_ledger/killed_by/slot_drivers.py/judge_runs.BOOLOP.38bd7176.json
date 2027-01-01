@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:judge_runs BOOLOP 38bd7176",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            _missed_floor(zone, kept, without, times, dt_hours, raises) if term == FLOOR and most > 0 else None)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`_missed_floor(zone, kept, without, times, dt_hours, raises) if term == FLOOR or most > 0 else None)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=11."
-}

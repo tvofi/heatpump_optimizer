@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_band CLAMP_DROP 31b1e58d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        \"min_temp\": min(config.min_temp, high - BAND_GAP_C),",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`\"min_temp\": (config.min_temp),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

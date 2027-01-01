@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_history.py:async_report RETURN_DEL cb904ebe",
-  "killed_by": "tests/setup_check.py",
-  "old": "    return [asdict(verdict) for verdict in review(await async_evidence(hass, entry))] if entry else []",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner.output_at CMP_BOUND 01a33930",
-  "old": "        if self.excess_weight > 0.0 and q_rad > 0.0:",
-  "reason": "Equivalent on the second comparison (`q_rad >= 0.0`; the first comparison `self.excess_weight >= 0.0` sharing this anchor is killed by tests/guard_pins.py). When `q_rad == 0.0`, `exp_term = q_rad * EXPONENT_SD * abs(math.log(max(water_c - room_c, 1e-3) / max(self.excess_avg_k, 1.0)))` evaluates to `0.0 * finite == 0.0` for all finite inputs (both `max(..., 1e-3)` and `max(..., 1.0)` are strictly positive), so `var += exp_term * exp_term` leaves `var` and the return value bit-for-bit identical.",
-  "verdict": "equivalent"
-}

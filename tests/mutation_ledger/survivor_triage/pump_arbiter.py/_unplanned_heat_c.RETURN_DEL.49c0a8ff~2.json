@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_unplanned_heat_c RETURN_DEL 49c0a8ff#2",
-  "old": "        return space",
-  "reason": "Equivalent (RETURN_DEL). `held.fitted_c = space` has just run, so the last line gives min(space, max(lowest, space)), which is space, and space again with no lowest; `_map_inputs` and `_bounded` only read. Only a target of exactly 0 degC with a lowest value below 0 would differ, which no water set-point over its modulation floor is.",
-  "verdict": "equivalent"
-}

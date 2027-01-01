@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:keep_first_solve_marker GUARD_OFF 5a6b74a2",
-  "killed_by": "tests/manual_plan.py",
-  "old": "    if \"first_solve_pending_since\" not in published:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=1."
-}

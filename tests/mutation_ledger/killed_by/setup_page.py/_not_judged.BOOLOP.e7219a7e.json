@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_page.py:_not_judged BOOLOP e7219a7e",
-  "killed_by": "tests/setup_check.py",
-  "old": "        named = [entity for entity in (stored if isinstance(stored, list) else [stored]) if entity and isinstance(entity, str)]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`named = [entity for entity in (stored if isinstance(stored, list) else [stored]) if entity or isinstance(entity, str)]`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
-}

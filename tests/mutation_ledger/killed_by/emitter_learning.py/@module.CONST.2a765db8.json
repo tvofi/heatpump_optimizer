@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:<module> CONST 2a765db8",
-  "killed_by": "tests/guard_pins.py",
-  "old": "CLOSED_THERMOSTAT_PART = 0.1",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`CLOSED_THERMOSTAT_PART = 0.2`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

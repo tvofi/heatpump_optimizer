@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._cycle_run_up CMP_BOUND 9f42c9e5",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            if need > top_c:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if need >= top_c:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

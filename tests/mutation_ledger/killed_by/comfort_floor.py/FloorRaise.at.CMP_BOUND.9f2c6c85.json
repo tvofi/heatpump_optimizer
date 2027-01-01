@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/comfort_floor.py:FloorRaise.at CMP_BOUND 9f2c6c85",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        where = (row, step) if self.configured.ndim > 1 else step",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`where = (row, step) if self.configured.ndim >= 1 else step`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=7."
-}

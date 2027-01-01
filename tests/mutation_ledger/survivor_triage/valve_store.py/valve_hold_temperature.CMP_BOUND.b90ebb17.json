@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_hold_temperature CMP_BOUND b90ebb17",
-  "old": "        low, high = (middle, high) if _circuit_draw(circuits, middle) < need_kw else (low, middle)",
-  "reason": "Verified by code inspection: 50-step bisection on monotone continuous _circuit_draw narrows the bracket by 2^-50 < 1e-15 (below float64 ulp on [20, 60] C), so < vs <= converges to the same float.",
-  "verdict": "equivalent"
-}

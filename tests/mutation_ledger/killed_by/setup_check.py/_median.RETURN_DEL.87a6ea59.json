@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_median RETURN_DEL 87a6ea59",
-  "killed_by": "tests/setup_check.py",
-  "old": "    return Verdict(rule, roles, QUESTION if wrong(mid) else FITS, value=mid)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=9."
-}

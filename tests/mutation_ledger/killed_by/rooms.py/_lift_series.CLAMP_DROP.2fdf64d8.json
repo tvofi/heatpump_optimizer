@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/rooms.py:_lift_series CLAMP_DROP 2fdf64d8",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    lift: np.ndarray = np.clip(np.minimum(np.minimum(band, ramp), held.lift_c), 0.0, None)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`lift: np.ndarray = (np.minimum(np.minimum(band, ramp), held.lift_c))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2. Each of the 3 sites under this anchor was killed."
-}

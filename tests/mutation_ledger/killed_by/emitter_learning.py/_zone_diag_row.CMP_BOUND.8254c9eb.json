@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_zone_diag_row CMP_BOUND 8254c9eb",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        \"learned_up_to_c\": round(PUBLISH_ROOM_C + lr.excess_max, 1) if lr.excess_max > 0.0 else None,",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`\"learned_up_to_c\": round(PUBLISH_ROOM_C + lr.excess_max, 1) if lr.excess_max >= 0.0 else None,`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

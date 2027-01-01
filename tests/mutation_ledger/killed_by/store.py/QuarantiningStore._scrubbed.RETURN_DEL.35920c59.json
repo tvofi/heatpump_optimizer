@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/store.py:QuarantiningStore._scrubbed RETURN_DEL 35920c59",
-  "killed_by": "tests/finite_boundary.py",
-  "old": "        return data",
-  "reason": "RETURN_DEL (`pass`) fails tests/finite_boundary.py's check 'the instant sweep drove every loader and checked instants (not vacuous)', driven through its arms over this change (_instant_arm, _unread_arm, _version_arm, _store_rules_arm, _boundary_notes_arm, _kept_document_arm); green on the unedited tree."
-}

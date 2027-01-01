@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_unsure_kwh CLAMP_DROP bfe025e2",
-  "killed_by": "tests/features_model.py",
-  "old": "    return STORE_ERR_DRAW_FRAC * max(0.0, expected_kwh - measured_kwh)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return STORE_ERR_DRAW_FRAC * (0.0)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

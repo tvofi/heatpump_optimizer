@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:room_kw CLAMP_DROP ac0e2a2a",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    room = np.full(n_steps, top) if caps is None else np.fmin(padded(caps, n_steps), top)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`room = np.full(n_steps, top) if caps is None else (padded(caps, n_steps))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

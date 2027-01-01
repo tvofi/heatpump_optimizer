@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._solve_objectives CLAMP_DROP 2a623dd6",
-  "killed_by": "tests/features_model.py",
-  "old": "                   np.maximum(comfort_targets - temp_min_bounds, 1.0))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`(comfort_targets - temp_min_bounds))`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}

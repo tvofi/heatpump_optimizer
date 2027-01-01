@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:ArbiterState.coarse_gap_k GUARD_OFF 52571486",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        if hyst_k is None or self.low_stop is not None and timedelta(0) <= now - self.low_stop < LOW_STOP_FOR:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
-}

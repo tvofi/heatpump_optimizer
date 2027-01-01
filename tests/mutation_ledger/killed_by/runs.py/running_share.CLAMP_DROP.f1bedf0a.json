@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/runs.py:running_share CLAMP_DROP f1bedf0a",
-  "killed_by": "tests/features_plan.py",
-  "old": "    share: np.ndarray = np.clip(np.asarray(total, dtype=float) / floor_kw(floor), 0.0, 1.0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`share: np.ndarray = (np.asarray(total, dtype=float) / floor_kw(floor))`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
-}

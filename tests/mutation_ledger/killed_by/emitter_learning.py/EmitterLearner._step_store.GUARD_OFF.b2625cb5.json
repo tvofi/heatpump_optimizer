@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner._step_store GUARD_OFF b2625cb5",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if el < WINDOW_MIN_H or drawn <= max(s.tank_capacity_kwh_per_k, WINDOW_MIN_KWH):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

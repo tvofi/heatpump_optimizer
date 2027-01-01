@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_solver.py:zone_table CMP_BOUND 6d9098c8",
-  "killed_by": "tests/features_surface.py",
-  "old": "                           ua, area, solar, area, g.exposure_factor, g.emitter_share > 0.0, near)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`ua, area, solar, area, g.exposure_factor, g.emitter_share >= 0.0, near)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

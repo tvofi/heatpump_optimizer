@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_plan_fields CMP_BOUND a1a8ebb3",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            while day <= deadline.date():",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`while day < deadline.date():`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

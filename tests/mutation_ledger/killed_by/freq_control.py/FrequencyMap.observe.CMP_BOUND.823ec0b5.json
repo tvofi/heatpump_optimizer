@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CMP_BOUND 823ec0b5",
-  "killed_by": "tests/features_plan.py",
-  "old": "        if kw <= 0.05:",
-  "reason": "CMP_BOUND (`if kw < 0.05:`) fails tests/features_plan.py (FAIL:2:freq map: rejects hz below hz_min, kw at 0.05 floor, and zero span without crashing)."
-}

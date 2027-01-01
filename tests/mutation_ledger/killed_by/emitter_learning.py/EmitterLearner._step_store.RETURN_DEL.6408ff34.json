@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner._step_store RETURN_DEL 6408ff34",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return self._commit_store_window(s, w, el, drawn)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

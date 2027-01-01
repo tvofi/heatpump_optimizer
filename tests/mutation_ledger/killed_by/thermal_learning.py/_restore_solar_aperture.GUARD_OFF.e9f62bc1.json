@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:_restore_solar_aperture GUARD_OFF e9f62bc1",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if _gives_way(stored, SOLAR_APERTURE_ANCHOR_KEY, _solar_aperture_product(learner._ports.params()), raw_ap.get(\"n\")):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

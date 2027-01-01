@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._buffer_survival CMP_BOUND cc8d9348",
-  "old": "        if room_mean > 0.0:",
-  "reason": "Equivalent: the mutant enters the deduction when room_mean >= 0.0 instead of > 0.0. The two differ only at room_mean == 0.0, where the branch sets demand = max(0.0, demand - 0.0); hold_demand_kw returns max(0.0, ...), so demand is already non-negative and is unchanged.",
-  "verdict": "equivalent"
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/comfort_floor.py:raised_by CMP_BOUND f75c6e9a",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        by = np.where(mold > comfort, RAISED_BY_MOLD_GUARD, by)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`by = np.where(mold >= comfort, RAISED_BY_MOLD_GUARD, by)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

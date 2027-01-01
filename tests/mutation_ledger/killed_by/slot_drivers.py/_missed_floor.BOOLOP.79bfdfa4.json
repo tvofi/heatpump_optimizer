@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:_missed_floor BOOLOP 79bfdfa4",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if raises is not None and zone != HOT_WATER:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if raises is not None or zone != HOT_WATER:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

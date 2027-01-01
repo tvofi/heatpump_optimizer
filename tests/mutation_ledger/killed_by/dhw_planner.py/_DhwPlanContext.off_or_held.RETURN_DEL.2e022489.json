@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:_DhwPlanContext.off_or_held RETURN_DEL 2e022489",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return with_placement_ban(forced_off, None if self.top_kw is None else np.isfinite(self.top_kw), self.n_steps)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

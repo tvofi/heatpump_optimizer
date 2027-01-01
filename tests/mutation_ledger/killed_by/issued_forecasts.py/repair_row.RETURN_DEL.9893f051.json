@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/issued_forecasts.py:repair_row RETURN_DEL 9893f051",
-  "killed_by": "tests/debug_collect.py",
-  "old": "    return {**item, \"cols\": dict(item[\"cols\"])}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=4."
-}

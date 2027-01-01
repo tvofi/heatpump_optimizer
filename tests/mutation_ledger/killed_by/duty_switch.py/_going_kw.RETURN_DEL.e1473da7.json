@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_going_kw RETURN_DEL e1473da7",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return min(rec.charge_kw[0], _room_kw(plan, i) or 0.0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

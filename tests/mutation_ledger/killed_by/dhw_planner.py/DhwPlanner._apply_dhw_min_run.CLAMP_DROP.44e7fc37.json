@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CLAMP_DROP 44e7fc37",
-  "killed_by": "tests/features_dhw.py",
-  "old": "        run_power = min(min_run_power, p_dhw_max)",
-  "reason": "Killed by R12-SURVIVORS-B1 check in tests/features_dhw.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): `run_power = (min_run_power)` exited rc=1."
-}

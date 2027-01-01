@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/battery.py:build CLAMP_DROP 1cbf77af",
-  "killed_by": "tests/features_inputs.py",
-  "old": "                    else min(float(slab_max[cap_key]), float(params.buffer_max_temp))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`else (float(slab_max[cap_key]))`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

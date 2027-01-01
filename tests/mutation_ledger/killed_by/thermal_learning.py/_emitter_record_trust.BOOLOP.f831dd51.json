@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:_emitter_record_trust BOOLOP f831dd51",
-  "killed_by": "tests/features_model.py",
-  "old": "    return {\"metered\": install.measured_power or install.measured_heat, \"duty_unseen\": install.measured_heat and not install.duty_named}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return {\"metered\": install.measured_power or install.measured_heat, \"duty_unseen\": install.measured_heat or not install.duty_named}`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

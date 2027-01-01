@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/away.py:with_tank_recovery CMP_BOUND e643f6c6",
-  "killed_by": "tests/features_dhw.py",
-  "old": "        or left <= tank_recovery_hours(model, thermal_state) + RECOVERY_MARGIN_HOURS))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`or left < tank_recovery_hours(model, thermal_state) + RECOVERY_MARGIN_HOURS))`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
-}

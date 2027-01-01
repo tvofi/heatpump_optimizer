@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:FeedbackRun.placed CMP_BOUND 7ed3170f",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        self.raise_at = since if self.low and short_kw >= 0.0 else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`self.raise_at = since if self.low and short_kw > 0.0 else None`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
-}

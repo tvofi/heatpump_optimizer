@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._decay CMP_BOUND dd34b958",
-  "old": "        if elapsed < 0.0:  # the clock was set back: the fade starts again, and never outlasts its window",
-  "reason": "Equivalent (CMP_BOUND, `<` -> `<=`). The arms differ only where `elapsed` is exactly 0.0, that is where `now` and `last_active` are the same instant: the guarded line then stores that same instant again and sets `elapsed` to the 0.0 it already holds. Driven by tests/features_inputs.py, whose fade check reads 0 minutes on a steady clock: the mutant survived.",
-  "verdict": "equivalent"
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:persist_record BOOLOP 533762cd",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        \"low_stop\": held.low_stop and held.low_stop.isoformat(),",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`\"low_stop\": held.low_stop or held.low_stop.isoformat(),`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
-}

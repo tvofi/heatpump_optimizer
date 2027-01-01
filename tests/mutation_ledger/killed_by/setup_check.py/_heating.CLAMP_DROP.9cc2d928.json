@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_heating CLAMP_DROP 9cc2d928",
-  "killed_by": "tests/setup_check.py",
-  "old": "            air = np.fmax(e.c[\"indoor\"], e.c.get(\"outdoor\", e.c[\"indoor\"]))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`air = (e.c[\"indoor\"])`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
-}

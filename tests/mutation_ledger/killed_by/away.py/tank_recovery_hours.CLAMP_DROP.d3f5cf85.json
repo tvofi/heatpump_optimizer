@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/away.py:tank_recovery_hours CLAMP_DROP d3f5cf85",
-  "killed_by": "tests/features_dhw.py",
-  "old": "    cop = max(float(model.compute_cop_dhw(thermal_state.outdoor_temperature, floor)), 1.0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cop = (float(model.compute_cop_dhw(thermal_state.outdoor_temperature, floor)))`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
-}

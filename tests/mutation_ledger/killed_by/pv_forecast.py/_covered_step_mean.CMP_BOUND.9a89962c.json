@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pv_forecast.py:_covered_step_mean CMP_BOUND 9a89962c",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        if lo <= cur_hi + 1e-6:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if lo < cur_hi + 1e-6:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

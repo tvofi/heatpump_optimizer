@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:landed GUARD_OFF f1545e4d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if held is None or held[_OVER, -1] >= 1.0 or len(result.power_schedule) < held.shape[1]:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

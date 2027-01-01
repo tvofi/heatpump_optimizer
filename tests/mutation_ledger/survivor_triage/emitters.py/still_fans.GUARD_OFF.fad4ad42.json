@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:still_fans GUARD_OFF fad4ad42",
-  "old": "    if p.nzone_active:",
-  "reason": "Equivalent (GUARD_OFF, `if False:`). `still_fans` iterates `zone_entries(p) -> floor_kinds(told_entries(p))` and filters on `one.kind == EMITTER_FAN_CONVECTORS`. When `p.nzone_active` is True, `told_entries(p)` (`emitters.py:160-162`) returns only `EMITTER_FLOOR` (1-zone) or `(EMITTER_RADIATORS, EMITTER_FLOOR)` (2-zone), never `EMITTER_FAN_CONVECTORS`, so `reads` is empty and `still_fans` returns `()` without calling `reader.read_bool` either way.",
-  "verdict": "equivalent"
-}

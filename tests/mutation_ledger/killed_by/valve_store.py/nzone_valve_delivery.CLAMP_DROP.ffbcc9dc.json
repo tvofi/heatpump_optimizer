@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:nzone_valve_delivery CLAMP_DROP ffbcc9dc",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    excess = np.maximum(0.0, inlet - node)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`excess = (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=8."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/away.py:with_tank_recovery BOOLOP 5043eff8",
-  "killed_by": "tests/features_dhw.py",
-  "old": "        (held.dhw_recovery_active and held.return_time == state.return_time)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`(held.dhw_recovery_active or held.return_time == state.return_time)`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
-}

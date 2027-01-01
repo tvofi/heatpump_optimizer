@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_answers.py:answer_problem BOOLOP edf31bef",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if answer.night_c is not None and answer.day_c is None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if answer.night_c is not None or answer.day_c is None:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=11."
-}

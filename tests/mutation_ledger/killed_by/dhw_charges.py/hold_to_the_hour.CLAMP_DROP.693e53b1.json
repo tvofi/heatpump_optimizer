@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:hold_to_the_hour CLAMP_DROP 693e53b1",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            plan, held, short, least_short = trial, temps, left, np.minimum(least_short, left)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`plan, held, short, least_short = trial, temps, left, (least_short)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

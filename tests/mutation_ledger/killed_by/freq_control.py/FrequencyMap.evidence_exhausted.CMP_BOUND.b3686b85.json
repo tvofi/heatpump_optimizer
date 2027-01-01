@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.evidence_exhausted CMP_BOUND b3686b85",
-  "killed_by": "tests/features_plan.py",
-  "old": "            predicted < target_kw for _, predicted in candidates",
-  "reason": "CMP_BOUND (`predicted <= target_kw for _, predicted in candidates`) fails tests/features_plan.py (FAIL:1:freq map: requires FREQ_MIN_SAMPLES, rejects zero span in _evidenced/summary, and matches exact target)."
-}

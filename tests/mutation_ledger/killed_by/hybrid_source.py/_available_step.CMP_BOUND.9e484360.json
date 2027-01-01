@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/hybrid_source.py:_available_step CMP_BOUND 9e484360",
-  "killed_by": "tests/features_model.py",
-  "old": "    return SourceStep(capacity if capacity > 0.0 else math.inf, hold if hold > 0.0 else None,",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return SourceStep(capacity if capacity >= 0.0 else math.inf, hold if hold > 0.0 else None,`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=5. Each of the 2 sites under this anchor was killed."
-}

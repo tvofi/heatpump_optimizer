@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._plan_age_minutes RETURN_DEL 974780b4",
-  "killed_by": "tests/features_cycle.py",
-  "old": "        return max(0.0, _utc_age_seconds(dt_util.now(), self._last_optimization) / 60.0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
-}

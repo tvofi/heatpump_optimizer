@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.two_floors BOOLOP 72481b03",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return self.two_zone_enabled and not self.zone_groups",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return self.two_zone_enabled or not self.zone_groups`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
