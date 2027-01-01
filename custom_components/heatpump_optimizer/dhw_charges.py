@@ -616,6 +616,8 @@ def ship_charges(
 #: What bounds the work of :func:`settle`, never what it decides by: changes kept in one plan, charges tried elsewhere and
 #: the steps each is tried in, and how far ahead of a missed step heat for it is tried, steps.
 _SETTLE_ROUNDS, _MOVED, _MOVED_TO, _ADDED_AHEAD = 24, 4, 8, 16
+#: Steps one trial is walked before it is asked whether it already misses more (:meth:`_Yardstick.tried`).
+_TRIED_AT_ONCE = 8
 #: The least a change must save, in the prices' currency: under it two plans are one plan.
 _SAVING = 1e-4
 
@@ -647,16 +649,28 @@ class _Yardstick:
         floor = runs.floor_kw(planner.model.params.min_electrical_power)
         self.lowest_kw, self.price_of = max(floor, self.ctx.min_run_power), partial(run_cost, self.ctx, charge, floor, space)
 
-    def judge(self, plan: np.ndarray, known: _Judged | None = None) -> _Judged:
-        """``plan`` walked, from the first step where it leaves ``known``."""
-        if known is None:
-            temps = self.planner._ctx_temps(self.ctx, *self.tank, plan)
-        else:
-            temps = known.temps.copy()
+    def judge(self, plan: np.ndarray) -> _Judged:
+        """``plan`` on a walk of the whole horizon."""
+        return self._judged(plan, self.planner._ctx_temps(self.ctx, *self.tank, plan))
+
+    def tried(self, plan: np.ndarray, kept: _Judged, top: np.ndarray) -> _Judged | None:
+        """``plan`` walked from the first step where it leaves ``kept``; ``None`` from the stretch in which it misses more
+        or passes ``top``."""
+        temps, pos = kept.temps.copy(), int(np.argmax(plan != kept.plan))
+        while pos < plan.size:
+            end = min(pos + _TRIED_AT_ONCE, plan.size)
             self.planner._dhw_extend_temps(
-                temps, int(np.argmax(plan != known.plan)), plan, self.ctx.outdoor_temps, self.tank[1], self.ctx.dt, self.ctx.humidity)
-        missed = float(np.sum(np.maximum(hot_water_gaps(self.need, temps), 0.0)))
-        return _Judged(plan, temps, missed, self.price_of(plan) + hot_water_breach_cost(self.asked, temps, self.ctx.prices))
+                temps, pos, plan[:end], self.ctx.outdoor_temps, self.tank[1], self.ctx.dt, self.ctx.humidity)
+            if np.any(temps[pos + 1: end + 1] > top[pos:end]) or self._missed(temps[: end + 1]) > kept.missed + 1e-6:
+                return None
+            pos = end
+        return self._judged(plan, temps)
+
+    def _missed(self, temps: np.ndarray) -> float:
+        return float(np.sum(np.maximum(hot_water_gaps(self.need[: temps.size - 1], temps), 0.0)))
+
+    def _judged(self, plan: np.ndarray, temps: np.ndarray) -> _Judged:
+        return _Judged(plan, temps, self._missed(temps), self.price_of(plan) + hot_water_breach_cost(self.asked, temps, self.ctx.prices))
 
     def runs_whole(self, plan: np.ndarray) -> bool:
         """Whether every charge is one the pump can run (:func:`charges_run`), on a solve that plans runs."""
@@ -668,13 +682,12 @@ class _Yardstick:
         on: np.ndarray = judged.plan > 0.0
         return on & ~startable_steps(judged.plan, judged.temps, self.start_below, self.running)
 
-    def may_replace(self, trial: _Judged, kept: _Judged, top: np.ndarray) -> bool:
-        """Whether ``trial`` is no worse for the tap or the pump than ``kept``: no more missed, no step over ``top``, no
-        charge left a fragment, and no step the pump stands idle in that it did not already leave idle. Every charge is
-        asked, not the changed steps alone: a charge split, or a tank warmer by a little, takes a later one its start."""
+    def may_replace(self, trial: _Judged, kept: _Judged) -> bool:
+        """Whether ``trial`` (:meth:`tried`) is no worse for the pump than ``kept``: no charge left a fragment, and no step
+        the pump stands idle in that it did not already leave idle. Every charge is asked, not the changed steps alone: a
+        charge split, or a tank warmer by a little, takes a later one its start."""
         return bool(
-            trial.missed <= kept.missed + 1e-6 and np.all(trial.temps[1:] <= top)
-            and (self.runs_whole(trial.plan) or not self.runs_whole(kept.plan))
+            (self.runs_whole(trial.plan) or not self.runs_whole(kept.plan))
             and not np.any(self.idle_steps(trial) & ~(self.idle_steps(kept) & (trial.plan == kept.plan))))
 
 
@@ -724,14 +737,13 @@ def settle(rule: _Yardstick, plan: np.ndarray, free: np.ndarray) -> np.ndarray:
         most = rule.planner._ctx_temps(ctx, *rule.tank, np.where(free, ctx.p_dhw_max, kept.plan))
         served = ~(hot_water_gaps(rule.need, most) > 0.0)
     for _ in range(_SETTLE_ROUNDS):
-        best = None
-        for change in _changes(rule, kept, free, served):
-            under = kept.cost - _SAVING if best is None else best.cost
-            if rule.price_of(change) >= under:  # the walk can only add to it
-                continue
-            trial = rule.judge(change, kept)
-            if trial.cost < under and rule.may_replace(trial, kept, top):
-                best = trial
+        best, under = None, kept.cost - _SAVING
+        for change in sorted(_changes(rule, kept, free, served), key=rule.price_of):
+            if rule.price_of(change) >= under:  # its walk, and every later one's, can only add to that
+                break
+            trial = rule.tried(change, kept, top)
+            if trial is not None and trial.cost < under and rule.may_replace(trial, kept):
+                best, under = trial, trial.cost
         if best is None:
             break
         kept = best

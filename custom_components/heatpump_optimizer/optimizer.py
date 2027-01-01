@@ -1843,10 +1843,10 @@ def _refused_heat(
     sched = np.asarray(result.power_schedule, dtype=float)
     raw = getattr(result, "dhw_power_schedule", None)
     dhw = np.zeros_like(sched) if raw is None or len(raw) == 0 else np.asarray(raw, dtype=float)
+    if dhw.any():
+        weather = _with_dhw_power(weather, dhw, opt.model, _tank_under(opt.model, initial_state, sched.size, dt, step_hours), dt, sched)
     ref = opt.model.simulate_trajectory(
-        initial_state=initial_state, power_schedule=sched, dt_hours=dt, valve_targets=valve_targets,
-        weather=_with_dhw_power(
-            weather, dhw if dhw.any() else None, opt.model, _tank_under(opt.model, initial_state, sched.size, dt, step_hours), dt, sched),
+        initial_state=initial_state, power_schedule=sched, dt_hours=dt, valve_targets=valve_targets, weather=weather,
         step_hours=step_hours)[5]
     return sched, dhw, ref
 

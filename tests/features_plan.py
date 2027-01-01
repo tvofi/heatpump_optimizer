@@ -11350,8 +11350,9 @@ def _cbs_worked(house, plain=False):
 _cbs_half = np.arange(48) / 4 % 12
 _cbs_dips = (250.0, 0.2, 0.0, np.where((_cbs_half > 2) & (_cbs_half < 5), 0.4, 1.4), 21.5)
 _cbs_slow = _cbs_worked(_cbs_dips)
-R.check("the work is bounded in counts, no clock: 250 L filled to its limit over two price dips is solved once, in under 12 hot-water builds and 10 000 tank steps",
-        _cbs_slow[1]["solves"] == 1 and 0 < _cbs_slow[1]["builds"] < 12 and 0 < _cbs_slow[1]["steps"] < 10_000, repr(_cbs_slow[1]))
+# 2 500 of the steps are the last pass trying whole charges elsewhere (``dhw_charges.settle``); the other stages take 8 500, as before it.
+R.check("the work is bounded in counts, no clock: 250 L filled to its limit over two price dips is solved once, in under 12 hot-water builds and 12 000 tank steps",
+        _cbs_slow[1]["solves"] == 1 and 0 < _cbs_slow[1]["builds"] < 12 and 0 < _cbs_slow[1]["steps"] < 12_000, repr(_cbs_slow[1]))
 R.check("and that house's hot water stays served",
         _cbs_slow[0].dhw_breach_cost <= _cbs_full_breach(_cbs_slow[0], _cbs_slow[3]) + 1e-6,
         repr((_cbs_slow[0].dhw_breach_cost, _cbs_full_breach(_cbs_slow[0], _cbs_slow[3]), _cbs_slow[0].objective_value)))
