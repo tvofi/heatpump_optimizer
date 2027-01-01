@@ -1,3 +1,5 @@
 sent	head	finding	class	settled at	checked by
 21:44Z	a212dc2a160	F1 receipt table: amounts cut at the edge of a phone (nowrap on every .num cell)	blocking		
 21:44Z	a212dc2a160	F2 replay chart: hour labels overlap with a 12-hour clock on a phone	blocking		
+21:49Z	a9324b1072e	F3 degree advice: its cost is a bare number beside a grouped one (forint)	note		
+21:49Z	a9324b1072e	F4 German gains line: '06:00 PM Uhr' with a 12-hour profile	note		
