@@ -152,9 +152,9 @@ gantt
 |---|---|---|---|---|---|---|---|---|
 | R12-SEAM-solver-objective | CORE | 2 | absorbed | #3785, #4450, #4570, #4586, #4590, #4690, #4713, #4766 | opus/opus | - | The objective prices what the plan does: a cheaper two-zone basin found, day comfort held to day_end_hour, max_temperature priced like the minimum, terminal... |  |
 | R12-TEXT-product-strings | DOCS | 8 | not-started | #4531, #4544, #4545, #5251, #5303, #5478, #5479, #5762, #5779, #5780 | opus/opus | - | Every string after the last change that moves one, with one table of writing rules per language checked beside sentence case. |  |
-| R12-TEXT-comments-production | DOCS | 8 | not-started | #4387, #4388, #4389, #4527, #5511, #5756, #5776, #5777, #5778, #5779, #5780, #5788 | opus/opus | - | Comments of the package and the card that contradict the code. |  |
+| R12-TEXT-comments-production | DOCS | 8 | carries-open | #4387, #4388, #4389, #4527, #5511, #5756, #5776, #5777, #5778, #5779, #5780, #5788 | opus/opus | - | Comments of the package and the card that contradict the code. |  |
 | R12-TEXT-comments-tooling | DOCS | 2 | in-review | #4382, #4383, #4385, #4386, #4390, #4391, #4392, #4396, #4397, #5515, #5769, #5770, #5771, #5772, #5773, #5774, #5781, #5782, #5785, #5787, #5789, #5791 | opus/opus | - | 202 judged units in the tools; no product group touches them. |  |
-| R12-TEXT-dev-docs | DOCS | 1 | not-started | #4538, #4539, #4540, #4541, #4543, #4607, #4730, #4739, #4759, #5757, #5766, #5767, #5768, #5775, #5785 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | The development record states the tree. |  |
+| R12-TEXT-dev-docs | DOCS | 1 | carries-open | #4538, #4539, #4540, #4541, #4543, #4607, #4730, #4739, #4759, #5757, #5766, #5767, #5768, #5775, #5785 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | The development record states the tree. |  |
 | R12-CLASS-CLOSE-PRODUCT | CORE | 8 | carries-open | #3744, #3748, #3749, #3757, #3762, #3764, #3768, #3774, #3783, #3784, #3789, #3790, #3796, #4732, #4736, #4740, #4742, #4743, #4745, #4746, #4749, #4750, #4751, #4755, #4761, #4763, #4767, #4772, **#4929**, **#4930** | opus/opus | - | Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). |  |
 | R12-CLASS-CLOSE-GOV | IN | 4 | carries-open | #3313, #3314, #3369, #3637, #3706, #3746, #3747, #3755, #3756, #3761, #3777, #3778, #3787, #3922, #3961, #4611, #4616, #4621, #4622, #4624, #4626, #4627, #4628, #4629, #4631, #4632, #4635, #4636, #4645 | opus/opus | - | Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). |  |
 | R12-LEDGERED-SURVIVORS | CORE | 1 | carries-open | #4700 | opus/opus | - | Owner ruling (2026-12-21): triage and fix every ledgered survivor in `tests/mutation_survivors.json` (derive the live count at merge base; never carry a lite... |  |
@@ -210,7 +210,7 @@ gantt
 | R13-COMBI-QUICK-SETUP | A | 2 | absorbed | - | opus/opus | - | INPUT for the architect planner (P3), not an approved product group. |  |
 | R13-CLOSEOUT-CLEANUP | IN | 10 | not-started | - | opus/opus | - | Round 13's closeout. |  |
 | R13-STAMP-ROUND-MAJOR | IN | 11 | not-started | - | opus/opus | - | Round 13's closing stamp. |  |
-| R13-HOTFIX-LIVE-1 | IN | 1 | in-progress | **#5064**, **#5065**, **#5066**, **#5067**, **#5070** | opus/opus | - | Three faults reported from a live installation on v12.0.0, each with its own pull request and released at once as a hotfix: the flow set-point that climbs wi... |  |
+| R13-HOTFIX-LIVE-1 | IN | 1 | carries-open | **#5064**, **#5065**, **#5066**, **#5067**, **#5070** | opus/opus | - | Three faults reported from a live installation on v12.0.0, each with its own pull request and released at once as a hotfix: the flow set-point that climbs wi... |  |
 | R13-DOCS-CHANGE-FIRST | C | 1 | in-progress | - | opus/opus | - | "Yes, build the simpler form". |  |
 | R13-FIX-TWO-FLOOR-VALVE | CORE | 1 | not-started | #5138 | opus/opus | - | Two floors behind a mixing valve, one of them with two kinds of emitter: every solve crashes and the house gets no plan. |  |
 | R13-STRESS-GUARD | C | 1 | not-started | #5249, #5365, #5366, #5367, #5368, #5369, #5370, #5371 | opus/opus | - | The speed check that the solver work is judged by: zone groups and one plant per solve shape come from the setup matrix, time is judged per kind of house as... |  |
@@ -286,7 +286,7 @@ gantt
 | R13-HELD-OUT | C | 1 | not-started | - | opus/opus | - | Known faults nobody was told of: the finder half is counted after the judge, the reviewer half needs five of them in this round's fix branches, so it starts... |  |
 | R13-SEVERITY-TEXT | C | 1 | not-started | - | opus/opus | - | The approved definition stands once. |  |
 | R13-AUDIT-PLAN-PERMANENT | C | 2 | not-started | - | opus/opus | - | The updated workflow lands with its checker, its tests and the roster path of audit-verify.js. |  |
-| R13-BETA-CHANNEL | C | 1 | not-started | - | opus/opus | - | Trial versions between the three minor releases, at most ten, each from a green main; stamp.py ignores them today. |  |
+| R13-BETA-CHANNEL | C | 1 | in-progress | - | opus/opus | - | Trial versions between the three minor releases, at most ten, each from a green main; stamp.py ignores them today. |  |
 | R13-ONE-RECORD | C | 3 | not-started | - | opus/opus | - | One record and one writer for claims, messages, results and verdicts, one queue, an archive of finished records. |  |
 | R13-MESSAGE-FORM | CORE | 3 | not-started | - | opus/opus | - | The choices of the messages in the form: which urgency reaches the phone, and quiet hours that queue. |  |
 | R13-NZONE-BARE-VALVES | CORE | 6 | not-started | - | opus/opus | - | Rooms whose valve has no thermostat of its own. |  |
