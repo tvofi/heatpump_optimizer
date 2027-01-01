@@ -1,0 +1,2 @@
+sent	head	finding	weight	settled at	how checked
+23:17Z	f31c54c6a6	L1 heat_energy.py:759 a resting pump's flat heat counter is taken for a late one: the next charge is spread over the rest and its heat read as space heat	blocking	open	probes/e2e.py on both trees
