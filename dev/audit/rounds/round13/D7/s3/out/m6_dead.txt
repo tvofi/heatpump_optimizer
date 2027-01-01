@@ -1,0 +1,174 @@
+param __init__.py:259 async_setup(config) [name shared x4]
+param binary_sensor.py:44 async_setup_entry(hass) [name shared x7]
+param button.py:58 async_setup_entry(hass) [name shared x7]
+param climate.py:83 async_setup_entry(hass) [name shared x7]
+param config_flow.py:3029 async_step_finish_setup(user_input) [name shared x2]
+param config_flow.py:3049 async_step_finish_now(user_input)
+param config_flow.py:3140 async_step_building(user_input)
+param config_flow.py:3383 async_step_reauth(entry_data)
+param datetime.py:17 async_setup_entry(hass) [name shared x7]
+param diagnostics.py:455 async_get_config_entry_diagnostics(hass)
+param emitter_learning.py:384 _read_zone_vectors(cfg)
+param entry_config.py:110 _zone_groups(default)
+param entry_config.py:135 _spec(default)
+param entry_config.py:144 _as_stored(default)
+param entry_config.py:35 _refused_number(default)
+param entry_config.py:82 _flag(default)
+param entry_config.py:86 _text(default) [name shared x2]
+param entry_config.py:90 _entity(default) [name shared x2]
+param entry_config.py:95 _entities(default)
+param repairs.py:213 async_create_fix_flow(data)
+param repairs.py:213 async_create_fix_flow(hass)
+param room_source.py:383 _integrate_flag_stored(now)
+param sensor.py:189 async_setup_entry(hass) [name shared x7]
+param services.py:612 handle_run_optimization(call)
+param settings_index.py:120 step(user_input) [name shared x11]
+param settings_index.py:94 step(user_input) [name shared x11]
+param setup_check.py:119 _median(e)
+param setup_history.py:183 _loss(params)
+param store.py:446 _async_migrate_func(old_data) [name shared x2]
+param store.py:446 _async_migrate_func(old_minor_version) [name shared x2]
+param switch.py:51 async_setup_entry(hass) [name shared x7]
+param thermal_model.py:1608 _configured(cap) [name shared x2]
+param thermal_model.py:3305 simulate_step(house)
+param valve_store.py:225 direct_limits(house) [name shared x2]
+param zone_flow.py:113 extra(typed) [name shared x2]
+param zone_flow.py:273 finish(user_input) [name shared x4]
+param zone_flow.py:343 save_suggested(flow)
+param zone_flow.py:343 save_suggested(step)
+const __init__.py:99 CONFIG_SCHEMA tests
+const binary_sensor.py:41 PARALLEL_UPDATES tests
+const button.py:55 PARALLEL_UPDATES tests
+const climate.py:45 PARALLEL_UPDATES tests
+const const.py:1020 CONF_HOUSE_HEAT_LOSS_SCALE tests
+const const.py:1021 CONF_LOWER_FLOOR_LOSS_RATIO tests
+const const.py:884 CONF_BUFFER_TANK_LOSS tests
+const const.py:890 CONF_SOLAR_UPPER_FRACTION tests
+const datetime.py:14 PARALLEL_UPDATES tests
+const sensor.py:77 PARALLEL_UPDATES tests
+const switch.py:48 PARALLEL_UPDATES tests
+field_by_string config_flow.py:1479 _F.suggest tests
+field_by_string device_prefill.py:99 EntityRecord.state_class tests
+field_by_string duty_switch.py:523 _Record.combi tests
+field_by_string emitters.py:420 House.through tests
+field_by_string emitters.py:424 House.today tests
+field_by_string entry_config.py:205 EntryConfig.buffer_room_temp_entity tests
+field_by_string entry_config.py:240 EntryConfig.floor_return_temp_entity tests
+field_by_string entry_config.py:241 EntryConfig.heat_pump_return_temp_entity tests
+field_by_string entry_config.py:351 EntryConfig.buffer_tank_heat_loss tests
+field_by_string entry_config.py:353 EntryConfig.combi_charge_below tests
+field_by_string entry_config.py:354 EntryConfig.combi_dhw_effectiveness tests
+field_by_string entry_config.py:358 EntryConfig.dhw_idle_min_temperature tests
+field_by_string entry_config.py:363 EntryConfig.dhw_legionella_temperature tests
+field_by_string entry_config.py:366 EntryConfig.tank_room_temperature tests
+field_by_string entry_config.py:369 EntryConfig.flow_min_lift_k tests
+field_by_string entry_config.py:370 EntryConfig.greywater_recovery_effectiveness tests
+field_by_string entry_config.py:373 EntryConfig.heat_pump_cop_partload_derate tests
+field_by_string entry_config.py:378 EntryConfig.house_heat_loss_coefficient tests
+field_by_string entry_config.py:380 EntryConfig.house_thermal_mass tests
+field_by_string entry_config.py:381 EntryConfig.inter_zone_heat_transfer tests
+field_by_string entry_config.py:397 EntryConfig.wind_sensitivity_factor tests
+field_by_string optimizer.py:2456 OptimizationResult.slab_temp_trajectory tests
+field_by_string optimizer.py:2477 OptimizationResult.fuel_cost tests
+field_by_string optimizer.py:2490 OptimizationResult.buffer_temp_trajectory tests
+field_by_string optimizer.py:2510 OptimizationResult._ranked_dhw_breach_cost tests
+field_by_string optimizer.py:2524 OptimizationResult.source_fuel_cost tests
+field_by_string optimizer.py:2594 OptimizationResult.mode_blocked_space tests
+field_by_string optimizer.py:2595 OptimizationResult.mode_blocked_dhw tests
+field_by_string optimizer.py:2599 OptimizationResult.duty_floor_kw tests
+field_by_string pump_arbiter.py:335 PumpCommand.silent tests
+field_by_string pump_arbiter.py:379 ArbiterInputs.cycle_refused tests
+field_by_string store_schema.py:72 Domain.whole tests
+field_by_string store_schema.py:73 Domain.unread tests
+field_by_string thermal_model.py:2016 ThermalState.floor_return_temperature tests
+field_by_string thermal_model.py:2030 ThermalState.space_start_hysteresis_k tests
+field_by_string thermal_model.py:2036 ThermalState.ecl110_displace_command tests
+field_by_string thermal_model.py:2042 ThermalState.external_heat_active tests
+field_by_string thermal_model.py:2048 ThermalState.peak_guard_active tests
+field_by_string thermal_model.py:2162 DhwStore.volume_l tests
+field_by_string thermal_model.py:496 ThermalParameters.buffer_tank_heat_loss tests
+field_by_string valve_store.py:663 MeteredStep.unforced tests
+field_by_string valve_store.py:665 MeteredStep.passes tests
+field_by_string zone_groups.py:110 ZoneGroupSpec.actuation_slot tests
+field_by_string zone_groups.py:72 ZoneActuationSlot.climate_entities tests
+field_by_string zone_groups.py:73 ZoneActuationSlot.valve_entities tests
+field_by_string zone_groups.py:74 ZoneActuationSlot.control_mode tests
+field_by_string zone_groups.py:75 ZoneActuationSlot.min_flow_share tests
+field_by_string zone_physics.py:190 NZoneRun.emitted tests
+field_by_string zone_physics.py:268 _Flows.emitted tests
+attr coordinator.py:1914 .update_interval tests
+attr emitter_learning.py:736 ._last_separable
+attr emitter_learning.py:891 ._last_separable
+attr fd_gradient.py:249 .argtypes tests
+attr fd_gradient.py:250 .restype tests
+attr fd_gradient.py:251 .argtypes tests
+attr fd_gradient.py:252 .restype tests
+attr fd_gradient.py:289 .argtypes tests
+attr fd_gradient.py:290 .restype tests
+attr fd_gradient.py:291 .argtypes tests
+attr fd_gradient.py:292 .restype tests
+attr optimizer.py:4658 .manual_pins_active tests
+attr setup_page.py:243 .async_step_setup_check tests
+attr setup_page.py:244 .async_step_setup_check_apply tests
+attr solve_pipeline.py:57 .next_at tests
+attr sysid.py:1876 ._slab_fit_used tests
+attr sysid.py:1930 ._slab_fit_used tests
+attr sysid.py:2265 ._slab_fit_used tests
+attr sysid.py:2275 ._slab_fit_used tests
+attr sysid.py:2650 ._slab_fit_used tests
+attr sysid.py:2657 ._slab_fit_used tests
+attr sysid.py:2679 ._slab_fit_used tests
+attr thermal_model.py:2786 ._step_buffer_refused tests
+attr thermal_model.py:2787 ._step_wood_refused tests
+attr thermal_model.py:2788 ._step_store_below_refused tests
+attr thermal_model.py:2789 ._last_store_below_refused tests
+attr thermal_model.py:3219 ._step_dhw_floor_injected tests
+attr thermal_model.py:3219 ._step_dhw_refused tests
+attr thermal_model.py:3220 ._step_dhw_draw_kw tests
+attr thermal_model.py:3363 ._step_buffer_refused tests
+attr thermal_model.py:3364 ._step_wood_refused tests
+attr thermal_model.py:3514 ._last_store_below_refused tests
+attr thermal_model.py:3515 ._step_store_below_refused tests
+attr thermal_model.py:3588 ._step_store_below_refused tests
+attr thermal_model.py:3608 ._step_store_below_refused tests
+attr valve_store.py:686 ._step_house tests
+attr valve_store.py:692 ._step_house tests
+attr valve_store.py:706 ._step_house tests
+attr zone_physics.py:897 ._step_buffer_refused tests
+attr zone_physics.py:921 ._step_buffer_refused tests
+attr zone_physics.py:975 ._step_buffer_refused tests
+attr zone_physics.py:975 ._step_wood_refused tests
+field dhw_planner.py:187 _DhwLegionellaPlan.lp_max_temp tests
+field dhw_planner.py:188 _DhwLegionellaPlan.runup_temps tests
+field dhw_planner.py:206 DhwPlan.windows_learned tests
+field draw_range.py:1203 Span.end_s
+field emitters.py:419 House.curve_ua
+field fd_gradient.py:198 _ThreadHandle.library tests
+field name_match.py:275 Match.runner_up tests
+field optimizer.py:2500 OptimizationResult.wood_temp_trajectory tests
+field optimizer.py:2512 OptimizationResult.store_flux
+field optimizer.py:2515 OptimizationResult.upper_slab_temp_trajectory tests
+field optimizer.py:2551 OptimizationResult.space_drivers
+field optimizer.py:2576 OptimizationResult.manual_pins_active tests
+field quiet_windows.py:120 QuietCompose.silent_dropped tests
+field solve_gate.py:203 SolveGate.recovered tests
+field solve_pipeline.py:35 HubWriteBuffer.solved_at tests
+field solve_pipeline.py:37 HubWriteBuffer.next_at tests
+field store_schema.py:75 Domain.order_free tests
+field sysid.py:556 SysIdResult.sensor_drift_c_per_h tests
+field valve_store.py:222 StepLimits.need_c tests
+field valve_store.py:662 MeteredStep.shortfall_kw tests
+field valve_store.py:664 MeteredStep.unconverged tests
+field zone_physics.py:188 NZoneRun.wood_refused tests
+field zone_physics.py:266 _Flows.wood_refused tests
+RESULT modules=160 count
+RESULT dead_param=38 count
+RESULT dead_attr=42 count
+RESULT dead_field=23 count
+RESULT dead_field_by_string=49 count
+RESULT dead_const=11 count
+RESULT dead_constant_branch=0 count
+RESULT dead_after_jump=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=6.22 load
+RESULT swapins=0 count

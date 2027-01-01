@@ -353,7 +353,7 @@ def stored_splits(stored: Mapping[str, Any], groups: Sequence[ZoneGroupSpec]) ->
 
     def split(name: str) -> Split:
         ratio, count = finite_float(ratios.get(name)), finite_float(samples.get(name, 0))
-        if ratio is None or count is None or not 0.0 <= count <= 2**31:
+        if ratio is None or count is None or not taught(count) or not 0.0 <= count <= 2**31:
             return Split()
         return Split(clipped(ratio), int(count))
 
