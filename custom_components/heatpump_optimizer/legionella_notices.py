@@ -22,7 +22,7 @@ from .const import (
 from .disinfection import DisinfectionSwitch
 from .drift import utc_elapsed_seconds
 from .entry_config import EntryConfig
-from .issues import clear_issue, set_issue
+from .issues import clear_issue, keep, set_issue
 from .pump_arbiter import cycle_write
 from .thermal_model import ThermalParameters
 
@@ -202,7 +202,9 @@ def reverted(hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, rai
     said, the one now said is returned.
     """
     refused = switch.controlling and switch.unhonoured
-    if refused == raised or not (refused or switch.memo is True or not switch.controlling):
+    if not (refused or switch.memo is True or not switch.controlling):
+        return raised or keep(hass, "dhw_disinfection_reverted", entry_id)  # no ON has held or failed yet
+    if refused == raised:
         return raised
     set_issue(
         hass,

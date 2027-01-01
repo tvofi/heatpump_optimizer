@@ -296,6 +296,7 @@ async def async_setup_entry(
         hass, entry.entry_id, _handover_interval_minutes(config)
     )
     await (await _async_lazy(hass, "entry_tasks")).settled(entry)
+    (await _async_lazy(hass, "issues")).adopt(hass)  # before the coordinator, whose loads judge what it is given
     coordinator_module = await _async_lazy(hass, "coordinator")
     coordinator = coordinator_module.HeatPumpOptimizerCoordinator(
         hass,
@@ -313,8 +314,6 @@ async def async_setup_entry(
     except Exception:  # noqa: BLE001 - version is cosmetic, never block setup
         _LOGGER.debug("Could not resolve integration version", exc_info=True)
 
-    (await _async_lazy(hass, "issues")).adopt(
-        hass, [other.entry_id for other in hass.config_entries.async_entries(DOMAIN) if other.disabled_by is None])
     await coordinator.async_config_entry_first_refresh()
 
     # The coordinator is the entry's runtime data (runtime-data, Bronze):

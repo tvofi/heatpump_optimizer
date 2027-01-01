@@ -45,7 +45,7 @@ from .legionella_notices import CREDIT_INSTANT_MARGIN_K, OffStepNotice, credit_m
 from .payload import REASON_LEGIONELLA, REASON_MANUAL, CurrentAction, LegionellaView
 from .running_cycle import RunningCycle, SensorStep, Verdict, judge
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
-from .issues import clear_issue, create_issue, set_issue
+from .issues import LOST_SWITCH, clear_found_switches, clear_issue, create_issue, set_issue
 from .thermal_model import ThermalParameters
 
 if TYPE_CHECKING:
@@ -413,6 +413,7 @@ class LegionellaGuard:
         """Load the cycle record; a fresh install counts from now, confirming nothing."""
         try:
             self._adopt(read_record(await self.store.async_load() or {}))
+            clear_found_switches(self.hass, self.entry_id, self.disinfect.lost)
         except Exception as err:
             _LOGGER.debug("Could not load DHW legionella timestamp: %s", err)
         if self.anchor is None:
@@ -635,7 +636,7 @@ class LegionellaGuard:
         switch = self.disinfect
         now = dt_util.now()
         for entity_id in switch.recover():
-            clear_issue(self.hass, f"dhw_disinfection_switch_lost_{entity_id}", self.entry_id)
+            clear_issue(self.hass, LOST_SWITCH + entity_id, self.entry_id)
         reported = list(switch.lost)
         # The pump's own programme that ran and ended itself is not restarted.
         ended = self.cycle is not None and self.cycle.programme_went_off
@@ -650,7 +651,7 @@ class LegionellaGuard:
             create_issue(
                 self.hass,
                 DOMAIN,
-                f"dhw_disinfection_switch_lost_{entity_id}",
+                LOST_SWITCH + entity_id,
                 is_fixable=False,
                 # Persistent: the switch may still be on after a restart, and
                 # nothing raises it again until ``recover`` takes it down.

@@ -191,7 +191,17 @@ async def async_warn_unplanned(hass: Any, gate: SolveGate, title: str, minutes: 
     _LOGGER.warning("No heating plan %g minutes after the start; the first optimization %s", minutes,
                     "is still running" if gate.solving else "has not finished")
     set_issue(hass, ISSUE_UNPLANNED, True, entry_id=gate.entry_id, placeholders={"name": title, "minutes": f"{minutes:g}"})
+    _clear_when_planned(hass, gate)
+
+
+def _clear_when_planned(hass: Any, gate: SolveGate) -> None:
     gate.unplanned = lambda: clear_issue(hass, ISSUE_UNPLANNED, gate.entry_id)
+
+
+def keep_unplanned(hass: Any, gate: SolveGate) -> None:
+    """A reload is no plan: the notice the load before left stands until the first one."""
+    if keep(hass, ISSUE_UNPLANNED, gate.entry_id):
+        _clear_when_planned(hass, gate)
 
 
 def release(hass: Any, entry_id: str) -> None:
@@ -201,6 +211,19 @@ def release(hass: Any, entry_id: str) -> None:
     """
     standing = _STANDING.get(hass, {}).get(entry_id, {})
     standing.update(dict.fromkeys(standing, False))
+
+
+def keep(hass: Any, issue_id: str, entry_id: str) -> bool:
+    """Answer for a notice the load before left up, where the evidence takes longer than a cycle: True where one was.
+
+    Its caller then clears it, on a reading that says the cause is gone; until then it stands, and the user's
+    answer with it. :func:`clear_unraised` leaves it alone.
+    """
+    standing = _STANDING.get(hass, {}).get(entry_id, {})
+    if standing.get(issue_id) is not False:
+        return False
+    standing[issue_id] = True
+    return True
 
 
 def clear_unraised(hass: Any, entry_id: str) -> None:
@@ -224,31 +247,43 @@ def withdraw(hass: Any, entry_id: str) -> None:
     _STANDING.get(hass, {}).pop(entry_id, None)
 
 
-#: Persistent notices of an entry that carried no entry id up to v12.0.1, the lost switches by prefix.
+#: Persistent notices of an entry that carried no entry id up to v12.0.1, the lost switches by :data:`LOST_SWITCH`.
 _UNSCOPED = (
     "accuracy_drift", "comfort_band_contradiction", "cop_degradation", "dhw_legionella_unreachable",
     "dhw_legionella_unverified", "freq_watchdog", "grid_fee_magnitude", "grid_fee_sign", "lower_floor_modelled",
     "solve_failures", "solve_worker_fallback", "valve_target_above_comfort",
 )
-_UNSCOPED_PREFIX = "dhw_disinfection_switch_lost_"
+#: A lost disinfection switch's notice, less the switch.
+LOST_SWITCH = "dhw_disinfection_switch_lost_"
 
 
-def adopt(hass: Any, entry_ids: Iterable[str]) -> None:
-    """Give a notice an earlier version left without an entry to each of ``entry_ids``.
+def adopt(hass: Any) -> None:
+    """Give a notice an earlier version left without an entry to each enabled entry, ignored where it was.
 
-    Nothing raises some of them again (a tank that never got hot), and which
-    of two entries raised it was not kept, so neither loses it.
+    Which of two entries raised it was not kept, so neither loses it. One whose
+    own stores do not bear it out takes it down when it has read them.
     """
-    ids = tuple(entry_ids)
+    entries = hass.config_entries.async_entries(DOMAIN)
+    scoped = tuple(notice_id("", entry.entry_id) for entry in entries)
     for (domain, issue_id), old in tuple(ir.async_get(hass).issues.items()):
-        lost = issue_id.startswith(_UNSCOPED_PREFIX) and not issue_id.endswith(tuple(notice_id("", i) for i in ids))
+        lost = issue_id.startswith(LOST_SWITCH) and not issue_id.endswith(scoped)
         if domain != DOMAIN or not (lost or issue_id in _UNSCOPED):
             continue
-        for entry_id in ids:
+        for entry_id in (entry.entry_id for entry in entries if entry.disabled_by is None):
             create_issue(
                 hass, DOMAIN, issue_id, entry_id, is_fixable=False, is_persistent=True, severity=old.severity,
                 translation_key=old.translation_key, translation_placeholders=old.translation_placeholders)
+            if old.dismissed_version is not None:
+                ir.async_ignore_issue(hass, DOMAIN, notice_id(issue_id, entry_id), True)
         clear_issue(hass, issue_id)
+
+
+def clear_found_switches(hass: Any, entry_id: str, lost: Iterable[str]) -> None:
+    """Take down the entry's lost-switch notices but those of ``lost``, its own record as it was read."""
+    suffix, standing = notice_id("", entry_id), {notice_id(LOST_SWITCH + switch, entry_id) for switch in lost}
+    for domain, issue_id in tuple(ir.async_get(hass).issues):
+        if domain == DOMAIN and issue_id.startswith(LOST_SWITCH) and issue_id.endswith(suffix) and issue_id not in standing:
+            clear_issue(hass, issue_id)
 
 
 def note_price_outage(
@@ -314,3 +349,5 @@ def note_shortened(hass: Any, entry_id: str, in_a_row: int) -> None:
         set_issue(hass, "solve_shortened", True, entry_id=entry_id)
     elif not in_a_row:
         clear_issue(hass, "solve_shortened", entry_id)
+    else:
+        keep(hass, "solve_shortened", entry_id)
