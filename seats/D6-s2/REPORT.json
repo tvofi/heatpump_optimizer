@@ -2,7 +2,7 @@
  "dimension": "D6",
  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
  "report_path": "dev/audit/rounds/round13/D6/s2/REPORT.md",
- "exposure": "docs/dashboard-card.md, docs/configuration.md and README.md, only for the lines that embed a figure of these cells. Comments in product and test code name issue numbers. No earlier report was opened. Two web searches on heat pump makers listed titles and short extracts of pull requests of this repository (3356, 3433, 1141, 1588, 4343); none was opened and no row rests on them. Part 2: grep for GCHV printed single lines of dev/programme, dev/archive and the round 9 to 11 records (among them lines of round10/user-text/RECORD.md and round10/D6/flow-claims.md); no file of them was opened and no row rests on them. Searches also listed issue 1067 of this repository by title. Public repositories read for facts: home-assistant/core (script/hassfest), tvofi/esphome-heating-monitor, tvofi/tuya_heat_pump, the README of Bankaifan/ha-luxtronik-shi. Hosts blocked: manuals.plus, manualslib.com, taphome.com, daikin.fi, daikin-ce.com; where a row rests on a search extract, LEDGER.tsv says so.",
+ "exposure": "docs/dashboard-card.md, docs/configuration.md and README.md, only for the lines that embed a figure of these cells. Comments in product and test code name issue numbers. No earlier report was opened. Two web searches on heat pump makers listed titles and short extracts of pull requests of this repository (3356, 3433, 1141, 1588, 4343); none was opened and no row rests on them. Part 2: grep for GCHV printed single lines of dev/programme, dev/archive and the round 9 to 11 records (among them lines of round10/user-text/RECORD.md and round10/D6/flow-claims.md); no file of them was opened and no row rests on them. Searches also listed issue 1067 of this repository by title. Public repositories read for facts: home-assistant/core (script/hassfest), tvofi/esphome-heating-monitor, tvofi/tuya_heat_pump, the README of Bankaifan/ha-luxtronik-shi. Hosts blocked: manuals.plus, manualslib.com, taphome.com, daikin.fi, daikin-ce.com, ise.fraunhofer.de, vivavolt.de; where a row rests on a search extract, LEDGER.tsv says so.",
  "coverage": [
   {
    "step": "D6.M1",
@@ -848,9 +848,9 @@
    "universe": 4332,
    "examined": 4329,
    "not_reached": [
-    "custom_components/heatpump_optimizer/strings.json#f163589128 - obstacle: the package's four alarm tables (esphome-heating-monitor, and the older generator) name 39 bits and none is marked as a warning; the manual that would say is on hosts blocked here (manualslib.com, manuals.plus)",
-    "custom_components/heatpump_optimizer/strings.json#f163589128.1 - obstacle: the package's four alarm tables (esphome-heating-monitor, and the older generator) name 39 bits and none is marked as a warning; the manual that would say is on hosts blocked here (manualslib.com, manuals.plus)",
-    "custom_components/heatpump_optimizer/strings.json#3b60954eba - obstacle: no measured loop was found in two searches; a guide gives a return of 25 to 33 °C and a Scottish house averaged 36.3 °C, which neither confirm nor exclude 3 to 9 K for these houses"
+    "custom_components/heatpump_optimizer/strings.json#f163589128 - obstacle: the package's alarm tables name 39 bits, in every version of its history, and none is marked as a warning; the maker's alarm table that lists the effect on the unit is on manualslib.com, blocked here, and four searches show none of its rows",
+    "custom_components/heatpump_optimizer/strings.json#f163589128.1 - obstacle: the package's alarm tables name 39 bits, in every version of its history, and none is marked as a warning; the maker's alarm table that lists the effect on the unit is on manualslib.com, blocked here, and four searches show none of its rows",
+    "custom_components/heatpump_optimizer/strings.json#3b60954eba - obstacle: no source measures return minus room: search extracts of the Fraunhofer WP-QS field test give mean flows of 29 to 35 °C for 16 of 20 floor systems, which fits 3 to 9 K only with an assumed 5 K spread; the report (ise.fraunhofer.de) is blocked here"
    ],
    "redispatched": [
     {
@@ -3686,15 +3686,15 @@
  "unfinished": [
   {
    "step": "D6.M2",
-   "what": "custom_components/heatpump_optimizer/strings.json#f163589128: obstacle: the package's four alarm tables (esphome-heating-monitor, and the older generator) name 39 bits and none is marked as a warning; the manual that would say is on hosts blocked here (manualslib.com, manuals.plus)"
+   "what": "custom_components/heatpump_optimizer/strings.json#f163589128: obstacle: the package's alarm tables name 39 bits, in every version of its history, and none is marked as a warning; the maker's alarm table that lists the effect on the unit is on manualslib.com, blocked here, and four searches show none of its rows"
   },
   {
    "step": "D6.M2",
-   "what": "custom_components/heatpump_optimizer/strings.json#f163589128.1: obstacle: the package's four alarm tables (esphome-heating-monitor, and the older generator) name 39 bits and none is marked as a warning; the manual that would say is on hosts blocked here (manualslib.com, manuals.plus)"
+   "what": "custom_components/heatpump_optimizer/strings.json#f163589128.1: obstacle: the package's alarm tables name 39 bits, in every version of its history, and none is marked as a warning; the maker's alarm table that lists the effect on the unit is on manualslib.com, blocked here, and four searches show none of its rows"
   },
   {
    "step": "D6.M2",
-   "what": "custom_components/heatpump_optimizer/strings.json#3b60954eba: obstacle: no measured loop was found in two searches; a guide gives a return of 25 to 33 °C and a Scottish house averaged 36.3 °C, which neither confirm nor exclude 3 to 9 K for these houses"
+   "what": "custom_components/heatpump_optimizer/strings.json#3b60954eba: obstacle: no source measures return minus room: search extracts of the Fraunhofer WP-QS field test give mean flows of 29 to 35 °C for 16 of 20 floor systems, which fits 3 to 9 K only with an assumed 5 K spread; the report (ise.fraunhofer.de) is blocked here"
   }
  ],
  "findings": [
