@@ -33,7 +33,7 @@ from .const import (
 )
 from . import mixing_valve, room_history
 from .fabric_learning import (
-    HOUSE_LOSS_ALPHA, HOUSE_LOSS_MIN_DELTA, LEARNER_TRUST_REGION, loss_residual_rejected, reanchor_zones, sensor_changed, swapped_learners,
+    HOUSE_LOSS_ALPHA, HOUSE_LOSS_MIN_DELTA, LEARNER_TRUST_REGION, loss_residual_rejected, reanchor_zones, sensor_changed, swapped_learners, taught,
 )
 from .rooms import RoomReading
 from .thermal_model import (
@@ -352,8 +352,8 @@ def stored_splits(stored: Mapping[str, Any], groups: Sequence[ZoneGroupSpec]) ->
         return held if isinstance(held, Mapping) else {}
 
     def split(name: str) -> Split:
-        ratio, count = finite_float(ratios.get(name)), finite_float(samples.get(name, 0))
-        if ratio is None or count is None or not 0.0 <= count <= 2**31:
+        ratio, count = finite_float(ratios.get(name)), finite_float(samples.get(name, 1))
+        if ratio is None or count is None or not taught(count) or not 0.0 <= count <= 2**31:
             return Split()
         return Split(clipped(ratio), int(count))
 

@@ -29,6 +29,7 @@ REASON_VENTILATION = "ventilation"
 REASON_AWAY = "away"
 REASON_AWAY_RECOVERY = "away_recovery"
 REASON_UNPLANNED_CHARGE = "unplanned_charge"
+REASON_DUTY_MISSED = "duty_missed"
 REASON_AT_RUNNING_FLOOR = "at_running_floor"
 REASON_CHARGE_OPEN = "charge_open"
 REASON_ASK_IGNORED = "ask_ignored"
@@ -76,6 +77,9 @@ class Sample(enum.Enum):
 _ROOM_AIR_KINDS = frozenset(
     {Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT, Sample.CEILING}
 )
+#: Kinds that read the pump's heat or its water at one instant: a defrost anywhere in the interval spoils them. Every
+#: other kind replays the interval, whose derate carries the defrost's loss, or reads a room or an idle tank.
+_INSTANT_KINDS = frozenset({Sample.METERED_SPACE_HEAT, Sample.STORE, Sample.CEILING})
 #: Kinds an away period falsifies: the occupancy-borne ones.
 _AWAY_KINDS = frozenset({Sample.OCCUPANCY, Sample.COMFORT, Sample.TANK_DRAW})
 #: Kinds a standing space pump falsifies: each replays or scores heat the plan
@@ -123,6 +127,8 @@ class Evidence:
 
     #: ``heat_energy``: an unobserved interval the plan put no hot water in, over which the tank rose
     unplanned_charge: bool = False
+    #: ``heat_energy``: the duty reading of this house missed the interval, so nobody knows what it served
+    duty_missed: bool = False
     #: ``draw_range``: the experiment's draw sat at the running floor in force
     at_running_floor: bool = False
     #: ``dhw_learning``: the interval starts or ends on a heated sample of an open charge
@@ -172,6 +178,8 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
     (REASON_UNPLANNED_CHARGE, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.STORE,
                                          Sample.DELIVERED_RATIO}),
      lambda f, e: e.unplanned_charge),
+    (REASON_DUTY_MISSED, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.STORE,
+                                    Sample.DELIVERED_RATIO}), lambda f, e: e.duty_missed),
     (REASON_AT_RUNNING_FLOOR, frozenset({Sample.CEILING}), lambda f, e: e.at_running_floor),
     (REASON_CHARGE_OPEN, frozenset({Sample.TANK_DRAW}), lambda f, e: e.charge_open),
     (REASON_ASK_IGNORED, frozenset({Sample.DELIVERED_RATIO}), lambda f, e: e.ask_ignored),
@@ -198,6 +206,15 @@ def reason(
         (why for why, kinds, raised in _ADDITIVE if sample in kinds and raised(facts, evidence)),
         None,
     )
+
+
+def sensors_unsound(facts: Facts, keys: tuple[str, ...]) -> str | None:
+    """Why the readings themselves cannot be trusted, or ``None``: a fault, an offline pump, an unusable reading.
+
+    What the plant did (a defrost, a boost, cooling) is no fault of a sensor (#5412)."""
+    if facts.signals is not None and facts.signals != "pump_cooling":
+        return facts.signals
+    return next((f"{facts.unusable[k]}:{k}" for k in keys if k in facts.unusable), None)
 
 
 def _unpumped(facts: Facts, sample: Sample) -> str | None:
@@ -232,7 +249,7 @@ def _shared(facts: Facts, keys: tuple[str, ...], sample: Sample) -> str | None:
     # the cycle -- the interval's heat is negative while the learners
     # replay the commanded power as if it had flowed -- and happens
     # below the frost band too, where the COP learner's guard ends.
-    if facts.defrosting:
+    if facts.defrosting and sample in _INSTANT_KINDS:
         return REASON_DEFROSTING
     # An unusable input outranks ventilation deliberately: the heat-loss
     # learner treats "ventilation" as a pass-through to keep feeding

@@ -10201,7 +10201,8 @@ def _la_facts(**facts):
 
 
 def _la_unplanned(on):
-    return _la_mock.patch.object(_la_he.HeatEnergyMeter, "unplanned_charge", lambda self, split, capacity_kwh_per_c=None: on)
+    real = _la_he.HeatEnergyMeter.attribution
+    return _la_mock.patch.object(_la_he.HeatEnergyMeter, "attribution", lambda self, split, cap=None: _la_he.Attribution(0.0, 1.0, False, _la_he.TANK) if on else real(self, split, cap))
 
 
 def _la_stale(key):
@@ -10475,7 +10476,7 @@ _la_ids = _la_cm.learner_entities({_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in"})
 _la_proof = [len(_la_fab.swapped_learners(w, _la_ids)) for w in (
     None, 3.0, {}, {_la_c.CONF_INDOOR_TEMP_ENTITY: None}, {_la_c.CONF_INDOOR_TEMP_ENTITY: 7.0}, _la_ids,
     {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: ""}, {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"})]
-R.check("... an absent or unreadable id proves no change; an added or replaced sensor is one", _la_proof == [0] * 6 + [5, 5], f"{_la_proof}")
+R.check("... an absent or unreadable id proves no change; an added or replaced sensor is one", _la_proof == [0] * 6 + [7, 7], f"{_la_proof}")
 _la_was = {_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"}
 _la_doc = {"house_heat_loss_scale": 1.3, "vent_cusum": {"stat": 1.0}, "cop_scale": 1.2}
 R.check("... the heat-loss pair is left to its own void path, which re-anchors what remains", _la_cm.without_swapped(
@@ -11480,7 +11481,7 @@ def _sf_joint(gains, true_scale=1.0, days=42, *, sigma=0.0, quantum=0.0, outdoor
                                        power, seen, (0.0, 0.0), 0.25, hour, float(plant.compute_cop(out[i])) * power)
             residual, folded = after - told.room_temperature, [profile]
             step = _sf_fl.fold_house_heat_loss_step(
-                moments, scale, profile, learner.params, at, residual, before - seen, 0.25, joint_enabled=True,
+                moments, scale, profile, learner.params, at, residual, before - seen, 0.25,
                 fallback=(lambda: folded.__setitem__(0, _sf_fl.fold_internal_gains(
                     folded[0], learner.params, at, residual, 0.25)), lambda: folded[0])) if abs(residual) <= 1.0 else None
             if step is not None:

@@ -40,7 +40,7 @@ from .const import (
     DOMAIN,
     finite_float,
 )
-from .fabric_learning import sensor_changed
+from .fabric_learning import sensor_changed, taught
 from .dhw_schedule import hour_in_windows, overlap_fraction, windows_in_force
 from .dhw_draws import DrawStats, labels_for, window_label as draw_window_label
 from .heat_energy import SPAN_CLOSE_ALLOWANCE_H, HeatStep
@@ -275,11 +275,11 @@ class StandbyCooling:
     def load(self, stored: dict[str, Any]) -> None:
         """Restore the rate and its sample count from the profile store."""
         rate = stored.get("cooling_rate")
-        if rate is None or self.superseded(stored):
+        if rate is None or not taught(stored.get("cooling_samples")) or self.superseded(stored):
             return
         try:
             self.apply(float(rate))
-            self.samples = max(0, int(stored.get("cooling_samples", 0)))
+            self.samples = max(0, int(stored.get("cooling_samples", 1)))
         except (TypeError, ValueError, OverflowError) as err:
             _LOGGER.debug("Could not load learned DHW cooling rate: %s", err)
             return
@@ -305,13 +305,8 @@ class StandbyCooling:
         was written (#4926). A record from before either anchor was stored says
         nothing of that: it gives way only when nothing had been learned."""
         began = stored.get("cooling_configured")
-        if began is None:
-            if stored.get("cooling_samples") == 0:
-                return True
-        else:
-            val = finite_float(began)
-            if val is not None and val != self.configured:
-                return True
+        if began is not None and (val := finite_float(began)) is not None and val != self.configured:
+            return True
         stored_vol = stored.get("cooling_tank_volume")
         if stored_vol is not None and self.tank_volume is not None:
             vol = finite_float(stored_vol)
