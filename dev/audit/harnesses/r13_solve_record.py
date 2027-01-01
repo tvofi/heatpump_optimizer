@@ -238,8 +238,6 @@ def main():
     args = ask.parse_args()
     if args.shard is not None:
         return print(json.dumps(shard(args.shard, args.only, 2 * args.hours)))
-    if not listed(args.only, 2 * args.hours):
-        raise SystemExit(f"no case is named by --only {args.only!r}")
     sides, cpu = {}, {"before": [], "after": []}
     for _ in range(args.repeats):
         for side, tree, keep in (("before", args.before, args.keep), ("after", args.after, args.keep_after)):
@@ -252,6 +250,8 @@ def main():
             sides[side] = rows
             cpu[side].append({k: v["cpu"] for k, v in rows.items()})
     before, after = sides["before"], sides["after"]
+    if not after:
+        raise SystemExit(f"no case is named by --only {args.only!r}")
     for kind in ("golden", "houses"):
         names = [n for n in after if n.startswith(kind + "|")]
         moved = {n: [f for f in {**before[n]["fields"], **after[n]["fields"]}
