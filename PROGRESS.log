@@ -73,3 +73,4 @@
 1798844899 HB waits for done-gate
 1798844927 INBOX acked through 2
 1798845051 CKPT live review L1, L2 received; reproducing with the reviewer's probes snapshot 398d47bba64c
+1798845057 HB alive
