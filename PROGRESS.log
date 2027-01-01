@@ -4,3 +4,4 @@
 1798804506 HB REPLY working: 134 hand arms running, duplicate groups listed. The frugal guard refuses inline reading and does not reset after delegation: reads go through helpers, measurements and verdicts stay mine
 1798804585 HB load 9.38; hand running 0m lines=0 last=; jA LOST lines=0 last=; jN LOST lines=0 last=
 1798804886 HB alive
+1798804889 HB load 13.82; hand running 5m lines=0 last=; jA LOST lines=0 last=; jN LOST lines=0 last=; mt1 ended rc=0 lines=60 last=   live_freq_error=freq_control_needs_modulating code ; live_flow_error=flow_met; mt2 running 0m lines=0 last=
