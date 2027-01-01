@@ -68,3 +68,4 @@
 1798846486 HB waits for done-pa
 1798846768 HB waits for done-r3
 1798847088 INBOX acked through 3
+1798847330 CKPT N1 N2 N3 reproduced and repaired with the review's probes; tests next snapshot 5b3504ad6a96
