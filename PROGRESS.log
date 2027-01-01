@@ -1,3 +1,4 @@
 1798782657 INIT r13-verify-D0-2
 1798782810 HB load 2.27
 1798782810 HB alive
+1798783113 HB load 3.69; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool running 0m lines=0 last=
