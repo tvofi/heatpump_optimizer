@@ -43,3 +43,4 @@
 1798836375 HB waits for done-gate
 1798836953 HB alive
 1798837135 CKPT archscore paid (dS 0); gate rerunning snapshot 5d83295f401d
+1798837143 HB waits for done-chk
