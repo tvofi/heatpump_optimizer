@@ -9495,6 +9495,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r13_floor_raise_pins().items():
         R.check(f"R13-HOTFIX-LIVE-1 {name}", ok)
+    for name, ok in _r13_step_kernel_pins().items():
+        R.check(f"R13-SEAM-STEP-KERNEL {name}", ok)
     for name, ok in _r12_p3_survivor_pins().items():
         R.check(f"R12-P3 {name}", ok)
     for name, ok in _r12_batch_e_kill36_pins().items():
@@ -19841,6 +19843,40 @@ def _r13_floor_raise_pins() -> dict[str, bool]:
         "comfort_floor.stacked_raises: a single group is one row, with or without a lift": (
             stacked.at(0, 1) == (19.46, "mold_guard") and stacked.room_lifts is not None
             and stacked.room_lifts.tolist() == [[0.1, 0.2]] and bare.room_lifts is None),
+    }
+
+
+def _r13_step_kernel_pins() -> dict[str, bool]:
+    """The one owner of a slab in series, of its rest and of a node's draw, at their edges: figures by hand."""
+    import warnings
+
+    from heatpump_optimizer import emitters as em, valve_store as vs, zone_groups as zg
+
+    def zones(**slab: float) -> zg.ZoneArrays:
+        return zg.zone_arrays((zg.ZoneGroupSpec("air", "air"), zg.ZoneGroupSpec("slab", "slab", emitter_kind="slab", **slab)))
+
+    plain, held = zones(slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=0.5), zones(slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=0.0)
+    air, unfed, shut = np.array([20.0, 21.0]), np.array([7.0, 8.0]), np.zeros(2)
+    circuits = [vs.DrawingCircuit(0.2, 40.0, 0.0, 0.3), vs.DrawingCircuit(0.5, 40.0, 0.0, 0.0), vs.DrawingCircuit(0.1, 40.0, 0.0, 0.0)]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        series, kw = vs.through_slab(plain, np.array([1.0, 1.0]), np.array([1.0, 1.0])), vs.through_slab(plain, np.array([0.0, 40.0]), np.array([0.0, 1.0]))
+        none = vs.through_slab(held, shut, shut)
+        rest = vs.slab_at_rest(plain, np.array([0.0, 1.0]), np.array([0.0, 40.0]), air, unfed)
+        loose = vs.slab_at_rest(held, shut, shut, air, unfed)
+        drawn = vs.node_draw([(0, False), (1, True), (1, False)], circuits, [15.0, 40.0, 30.0], air, np.array([0.0, 25.0]), np.array([1.0, 2.0]))
+    bare = zg.house_temperatures(zg.zone_arrays((zg.ZoneGroupSpec("air", "air"),)), np.array([20.0]), np.array([23.0]))
+    alone = zg.house_temperatures(zg.zone_arrays((zg.ZoneGroupSpec("s", "s", emitter_kind="slab", slab_mass_kwh_per_k=7.3, slab_transfer_kw_per_k=0.5),)),
+                                  np.array([20.0]), np.array([23.7]))
+    return {
+        "valve_store.through_slab: in series with the slab, 0 without one or with one that passes nothing": (
+            np.allclose(series, [0.0, 1.0 / 3.0]) and np.allclose(kw, [0.0, 40.0 / 3.0]) and none.tolist() == [0.0, 0.0]),
+        "valve_store.slab_at_rest: between the water and the air, as it was where nothing holds it": (
+            np.allclose(rest, [7.0, (40.0 + 0.5 * 21.0) / 1.5]) and loose.tolist() == [7.0, 8.0]),
+        "valve_store.node_draw: summed by what each circuit heats, a bent one under its node drawing at the least excess": (
+            np.allclose(drawn[0], [em.bent(0.2, 0.1, 0.3), 0.1]) and np.allclose(drawn[1], [0.0, 0.5])
+            and np.allclose(drawn[2], [1.0 + 15.0 * em.bent(0.2, 0.1, 0.3), 2.0 + 3.0]) and np.allclose(drawn[3], [0.0, 20.0])),
+        "zone_groups.house_temperatures: one zone's slab is its own to the bit, and none without a slab": bare[3] is None and alone[3] == 23.7,
     }
 
 
