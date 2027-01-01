@@ -1,4 +1,4 @@
-ts=2027-01-01T03:33:07Z load1=5.80 current=sub:structure.py
-killed_unique=4518/5813 survived_any_unique=7
+ts=2027-01-01T04:28:14Z load1=6.03 current=sub:structure.py
+killed_unique=4557/5813 survived_any_unique=16
 top_scripts={'tests/features.py': 1058, 'tests/guard_pins.py': 829, 'tests/config_flow_steps.py': 330, 'tests/features_surface.py': 316, 'tests/features_model.py': 255, 'tests/debug_collect.py': 236, 'tests/assistant.py': 229, 'tests/features_inputs.py': 225, 'tests/features_dhw.py': 181, 'tests/features_actuation.py': 173, 'tests/features_plan.py': 154, 'tests/block_duty.py': 121}
 stages_done=2 last=['fork:features.py:rc=0:5078s', 'sub:validate.py:rc=0:206s']
