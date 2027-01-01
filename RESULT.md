@@ -59,4 +59,6 @@ Carry: #5065
 
 ## Gate and mutation table
 
-Scoped gate: 41 scripts selected, 4 scoped out; still running when this was published, no FAIL so far. Mutation table: runs after it. Neither can turn this verdict.
+- Scoped gate against the merge base: `MODE: SCOPED -- 41 script(s) run, 4 scoped out`. 40 pass, `tests/entities.py` and `tests/stress.py` included. 1 fails: `tests/typing_ruler.py`, "errors did not grow, recorded 0, measured 29". The merge base measures the same 29 in this box, so the commit does not add to the count; whether the lines are the same was not compared. BODY.md says this too; CI has to confirm it.
+- `tests/mutation_table.py --scope changed --max 0`: passes, with an empty pool. Every site of the change is pinned already, so it ran no mutant; the evidence for the tests is the reviewer's own 16 (point 5). B3 is a wrong argument in a call, a kind this table did not draw.
+- The red history of the commits was not read here.
