@@ -39,3 +39,7 @@ Running: heavy, hot water, buffer, two zones, radiators, valve, half-degree step
 - Learners: a window whose asks are 90 % copies of the draw reads as a pump that follows its ask. Such intervals must stay out of that window.
 - Running: the other houses, the null rows, the trap of stamping the held level.
 Next: the note on `design/r13-power-loop`.
+
+# 20:55Z
+- Two rules sharpened after a null run: a level is held only where the step has no value under the water down to 0.3 K (tenths: 192 of 238 passes before, 0 now), and never where the plan writes the frequency. All rows are being repeated on that code (head of `-wip`); rows named above are of the code before.
+- Radiators: 4 starts become 8 in two days for -0.87 of 42.7. To be stated in the note.
