@@ -1,10 +1,11 @@
-INCOMPLETE (3 of 12)
+INCOMPLETE (4 of 12)
 
 Rows are in rows.jsonl, as perturb.py printed them. Load is /proc/loadavg (1, 5, 15 min) at start and end of each cell.
 
 | cell | state | rc | sec | start | end |
 |---|---|---|---|---|---|
 | tools/pr/prepr.sh:266:2 | red | 1 | 3213.4 | start 2027-01-01T09:54:31Z load 0.65 0.52 0.22 | end 2027-01-01T10:48:24Z load 1.13 1.06 1.01 exit 0 |
+| tools/pr/prepr.sh:366:4 | green | 0 | 3505.2 | start 2027-01-01T10:50:35Z load 4.82 2.37 1.48 | end 2027-01-01T11:49:20Z load 5.31 4.48 4.46 exit 0 |
 | tools/pr/prepr.sh:822:4 | red | 1 | 651.5 | start 2027-01-01T10:50:35Z load 4.82 2.37 1.48 | end 2027-01-01T11:01:46Z load 2.89 4.92 3.54 exit 0 |
 | tools/pr/prepr.sh:965:38 | red | 1 | 3463.9 | start 2027-01-01T10:50:35Z load 4.82 2.37 1.48 | end 2027-01-01T11:48:39Z load 4.22 4.23 4.39 exit 0 |
 
