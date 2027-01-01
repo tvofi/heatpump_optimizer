@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mechanical D5 criteria over every comment unit of tests/features.py.
 
-Metric: comment units failing C2 (a path or a call-form name absent from the tree) or C5 (a sentence over 40 words).
+Metric: comment units failing C2 (a path, or an identifier with an underscore or inner capital, absent from the tree) or C5 (a sentence over 40 words).
 Command (from the export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s7/battery.py [--root DIR]
 Writes $TMPDIR/d5s7/battery.jsonl, one row a unit (`--out DIR` moves it).
 Expected: units=4452 exact. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; 4-core Linux x86_64 container.
@@ -11,7 +11,7 @@ Perturbation: `--split` ends a sentence at every semicolon and colon of a unit i
 import os
 for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_k, "1")
-import json, re, sys, tempfile, time
+import io, json, re, sys, tempfile, time, tokenize
 from pathlib import Path
 
 ROOT = Path(sys.argv[sys.argv.index("--root") + 1]) if "--root" in sys.argv else Path.cwd()
@@ -23,35 +23,53 @@ from text_ledger import units_of, sentences  # noqa: E402
 F = "tests/features.py"
 src = (ROOT / F).read_text()
 SKIP = {".git", "node_modules", "__pycache__", "round13"}  # this seat's own output must not resolve a name
-paths, words = set(), set()
+IDENT = re.compile(r"[A-Za-z_]\w*")
+
+
+def code_names(text):
+    """Identifiers a Python source holds outside its comments and docstrings."""
+    got = set()
+    for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+        if tok.type == tokenize.NAME:
+            got.add(tok.string)
+        elif tok.type in (tokenize.STRING, tokenize.FSTRING_MIDDLE) and not tok.string.lstrip("rbfuRBFU").startswith(('"""', "'''")):
+            s = tok.string.strip("rbfuRBFU\"'")
+            # A message that merely mentions a name does not define it; a bare name (getattr, a key) does.
+            got.update(IDENT.findall(s) if not re.search(r"\s", s) else [])
+    return got
+
+
+paths, names_in_code = set(), set()
 for d, ds, fs in os.walk(ROOT):
     ds[:] = [x for x in ds if x not in SKIP]
     for f in fs:
         p = Path(d) / f
-        paths.add(str(p.relative_to(ROOT)))
-        if "rounds" not in p.parts and p.suffix in (".py", ".js", ".mjs", ".sh", ".json", ".yaml", ".yml", ".toml", ".txt", ".cfg") and str(p.relative_to(ROOT)) != F:
-            words.update(re.findall(r"[A-Za-z_]\w*", p.read_text(errors="ignore")))
+        rel = str(p.relative_to(ROOT))
+        if f.startswith("._"):   # macOS resource forks of the export, not files of the baseline
+            continue
+        paths.add(rel)
+        if "rounds" in p.parts or "harnesses" in p.parts or rel.startswith("dev/"):
+            continue
+        if p.suffix == ".py":
+            names_in_code |= code_names(p.read_text())
+        elif p.suffix in (".js", ".mjs", ".sh", ".yaml", ".yml", ".toml", ".cfg") or p.suffix == ".json" and rel.startswith("custom_components/"):
+            names_in_code.update(IDENT.findall(re.sub(r"(?m)^\s*(?://|#).*$", "", p.read_text(errors="ignore"))))
+# tests/harness.py's table of moved methods (`old=new`): the old name still resolves through it.
+names_in_code.update(re.findall(r"(?<![\w.])(_?[a-z]\w+)=_?[a-z]\w+(?=[\s\"])", (ROOT / "tests/harness.py").read_text()))
+names_in_code.update(q.rsplit("/", 1)[-1].split(".")[0] for q in paths)
 bases = {p.rsplit("/", 1)[-1] for p in paths}
-# The suite's own names count as the code outside its comments and docstrings.
-import io, tokenize
-own = set()
-for t in tokenize.generate_tokens(io.StringIO(src).readline):
-    if t.type == tokenize.NAME:
-        own.add(t.string)
-    elif t.type == tokenize.STRING or t.type == getattr(tokenize, "FSTRING_MIDDLE", -1):
-        if not t.string.lstrip("rbfuRBFU").startswith(('"""', "'''")):
-            own.update(re.findall(r"[A-Za-z_]\w*", t.string))
 PATH = re.compile(r"(?<![\w./*<-])((?:[\w.-]+/)*[\w-]+\.(?:py|mjs|js|sh|md|json|yml|yaml|txt|toml|mdc))(?![\w/])")
 CALL = re.compile(r"(?<![\w.])(?:[A-Za-z_]\w*\.)*([A-Za-z_]\w{3,})\(\)")
 TICK = re.compile(r"``?([A-Za-z_][\w.]*)(?:\([^`]*\))?``?")
+BARE = re.compile(r"(?<![\w./-])(_?[a-z][a-z0-9]*(?:_[a-z0-9]+)+|_[a-z]\w{3,}|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)(?![\w/-]|\.(?:py|mjs|js|sh|md|json|ya?ml|txt)\b)")
 rows = []
 for uid, line, kind, text in units_of(F, src, "D5"):
     clean = re.sub(r"(?m)^\s*#+ ?", "", text)
     clean = re.sub(r"(?:noqa|pragma|type):.*", "", clean)
     bad_path = sorted({p for p in PATH.findall(clean) if p.removeprefix("./") not in paths and p.rsplit("/", 1)[-1] not in bases
                        or "/" in p.removeprefix("./") and not any(q == p.removeprefix("./") or q.endswith("/" + p.removeprefix("./")) for q in paths)})
-    names = set(CALL.findall(clean)) | {n.split(".")[-1] for n in TICK.findall(clean)}
-    bad_name = sorted(n for n in names if ("_" in n or re.search(r"[a-z][A-Z]", n)) and n not in words and n not in own)
+    names = set(CALL.findall(clean)) | {n.split(".")[-1] for n in TICK.findall(clean)} | set(BARE.findall(clean))
+    bad_name = sorted(n for n in names if ("_" in n or re.search(r"[a-z][A-Z]", n)) and n not in names_in_code)
     sents = []
     for para in re.split(r"\n\s*\n", clean):
         sents += sentences(para)
