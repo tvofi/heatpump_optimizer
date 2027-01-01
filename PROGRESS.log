@@ -35,3 +35,4 @@
 1798845943 CKPT live review L1 and L2 fixed, each with its failing check snapshot c5facbc4bfef
 1798846002 INBOX acked through 6
 1798846093 CKPT live review L1 to L4 fixed, each with its failing check snapshot f0cef3f075be
+1798846159 HB waits for done-g2-entities
