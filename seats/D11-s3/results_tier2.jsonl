@@ -927,3 +927,31 @@
 {"cell": "tools/plan/replan.py:1462:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/plan/replan.py:1697:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/plan/replan.py:2023:12 @ plan-page", "rc": 1, "n": 1, "tail": "/round9/phases.json: as_of: not ISO-8601 UTC (None)\nplan_page: phases /tmp/tmpy4f2wk82/repo/dev/programme/round9/phases.json: phases[0] x: unknown phase (one of round-start, finders, verify-judge, plan, fix-waves, stamps, instrument-triage, closure)\n"}
+{"cell": "tools/plan/replan.py:2067:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2193:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2197:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2202:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2205:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2210:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2291:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2425:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2427:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2429:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2534:20 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2597:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2683:20 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2686:20 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2697:20 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2704:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2706:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2748:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2759:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2761:8 @ plan-page", "rc": 1, "n": 1, "tail": "/round9/phases.json: as_of: not ISO-8601 UTC (None)\nplan_page: phases /tmp/tmpn_cj1l36/repo/dev/programme/round9/phases.json: phases[0] x: unknown phase (one of round-start, finders, verify-judge, plan, fix-waves, stamps, instrument-triage, closure)\n"}
+{"cell": "tools/plan/replan.py:2763:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2777:8 @ plan-page", "rc": 1, "n": 1, "tail": "/round9/phases.json: as_of: not ISO-8601 UTC (None)\nplan_page: phases /tmp/tmp46ldldd3/repo/dev/programme/round9/phases.json: phases[0] x: unknown phase (one of round-start, finders, verify-judge, plan, fix-waves, stamps, instrument-triage, closure)\n"}
+{"cell": "tools/plan/replan.py:4895:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:232:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2575:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2600:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2613:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2689:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}

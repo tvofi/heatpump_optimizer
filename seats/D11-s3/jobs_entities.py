@@ -48,6 +48,10 @@ def worker(c, base):
         k = arm + ' ' + ' '.join(f'{p}:{j}' for p, j in jobs); r = done.get(k)
         if r is None:
             r = dict(cell=k, **run(c, arm, jobs, base)); ok = 'ENTITY CHECKS' in r['last']
+            if not r['new'] and not ok and r['rc'] in (-9, 124, 137, 247):  # ended by the box, not by a check: no verdict, try again
+                print('no verdict', k[:120], r['rc'], flush=True); time.sleep(60)
+                with cv: todo.append((arm, jobs)); busy[0] -= 1; cv.notify_all()
+                continue
             r['state'] = 'detected' if r['new'] or not ok else 'undetected'
             with lock: done[k] = r; open(OUT, 'a').write(json.dumps(r) + '\n'); print(r['state'], r['sec'], k[:160], '|', (r['new'] or [r['last']])[0][:120], flush=True)
         with cv:
