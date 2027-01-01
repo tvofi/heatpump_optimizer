@@ -203,3 +203,69 @@
 {"cell": "tools/ci/prelude.py [3] @ state-doc-writer", "rc": 0, "n": 3, "tail": ""}
 {"cell": "tools/ci/selftest_scope.py [5] @ selftest-absorb", "rc": 0, "n": 5, "tail": ""}
 {"cell": "tools/ci/selftest_scope.py [5] @ selftest-scope", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/selftest_scope.py [5] @ selftest-scope-mutants", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/selftest_scope.py [5] @ round-metrics", "rc": 0, "n": 5, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ ci-prelude", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ ci-shards", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ batch-build", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ code-scanning-wait", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ gate-predicate", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ gate-sweep", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/check_scopes.py [9] @ self-tests-outside-seat", "rc": 124, "n": 9, "tail": " holds: the real seats root is never walked (null control)\nok   one PR read per branch worktree (the unpushed one included) plus the two orphan branches\nok   a no-PR branch is never removed\nleaving out d12-installs: tests/doc_claims.py runs its arms\n"}
+{"cell": "tools/ci/shards.py [1] @ orchestrator-tick", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ probe-bridge", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/enumerate.py [22] @ self-tests-outside-seat", "rc": 124, "n": 22, "tail": "c=1; --open-cards rc=2, marked rc=0, unmarked rc=1 ['UNMARKED C2', 'UNMARKED C3']\n   population arms: 28/28 held\nSELF-TEST passed (every perturbed scope refused)\nSELF-TEST passed (184 arms)\nleaving out d12-installs: tests/doc_claims.py runs its arms\n"}
+{"cell": "tools/ci/shards.py [1] @ proof-watcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ record-row-generator", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ ruleset-cut-over-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ roster-library", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ scorecard", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ toolchain", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/sweep.py [3] @ gate-predicate", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/sweep.py [3] @ gate-sweep", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/ci/sweep.py [3] @ sweep-driver", "rc": 1, "n": 3, "tail": "FAIL and under it the child's argv passes sweep.main's usage check and reaches the API\nFAIL null: without GITHUB_REPOSITORY the same argv is refused as usage (rc 2)\nsweep_driver self-test: 20 checks, 2 failed\n"}
+{"cell": "tests/ci_ratchet.py [18] @ probe-bridge", "rc": 0, "n": 18, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ gantt-and-verdict-audit", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py [24] @ ci-prelude", "rc": 0, "n": 24, "tail": ""}
+{"cell": "tests/closure.py [24] @ codeql-leg-scope", "rc": 1, "n": 24, "tail": "e INERT list\ncodeql_scope: cannot read the extracted archive /tmp/tmp04lziqc9/none.zip: [Errno 2] No such file or directory: '/tmp/tmp04lziqc9/none.zip'\ncodeql_scope: cannot read the extracted archive /tmp/tmp04lziqc9/bad.zip: File is not a zip file\n"}
+{"cell": "tools/ci/shards.py [1] @ loop-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/closure.py [24] @ lane-skip-decision", "rc": 0, "n": 24, "tail": ""}
+{"cell": "tests/closure.py [24] @ merge-fast-path", "rc": 0, "n": 24, "tail": ""}
+{"cell": "tests/closure.py [24] @ review-carry", "rc": 1, "n": 24, "tail": "s/closure.py: unchanged scope carries across ci: re-record closures: got 'FRESH-REVIEW', want 'CARRY'\n  ok   ciproxy real tests/closure.py: expanded scope returns FRESH-REVIEW across ci: re-record closures\nreview_carry self-test: 49 checks, 1 failed\n"}
+{"cell": "tests/lane_skip.py [3] @ lane-skip-decision", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/layout.py [1] @ agy-local-ports", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/ci/shards.py [1] @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/merge_throughput.py [6] @ self-tests-outside-seat", "rc": 124, "n": 6, "tail": "c=1; --open-cards rc=2, marked rc=0, unmarked rc=1 ['UNMARKED C2', 'UNMARKED C3']\n   population arms: 28/28 held\nSELF-TEST passed (every perturbed scope refused)\nSELF-TEST passed (184 arms)\nleaving out d12-installs: tests/doc_claims.py runs its arms\n"}
+{"cell": "tests/closure.py [24] @ mutant-driver", "rc": 0, "n": 24, "tail": ""}
+{"cell": "tests/layout.py [1] @ carry-check-and-the", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ comment-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ dora-keys", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ app-verdict-poster", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ handover-prompt", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ merge-fast-path", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ moved-path-reader", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ orchestrator-tick", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ pin-rule", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ gh-call-log-shim", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ post-merge-record-line", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ post-merge-bookkeeping", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ record-row-generator", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ roster-queue-runner", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ body-patch", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ pr-merger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ selftest-scope", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ app-push", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/layout.py [1] @ state-doc-writer", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ agy-local-ports", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ bare-array-expansion", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ carry-check-and-the", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ ci-prelude", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ ci-probe-instrument", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/closure.py [24] @ verdict-bus", "rc": 0, "n": 24, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ codeql-leg-scope", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ batch-build", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ critical-path-and-flow", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ d14-gh-inputs", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tests/throwaway_git.py [3] @ dev-controls", "rc": 0, "n": 3, "tail": ""}
