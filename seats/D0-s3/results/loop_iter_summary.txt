@@ -1,0 +1,7 @@
+shoulder/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/24h d1 r120 e1.0 prod=11.36 | iter +0.000 (+0.00%) dT=+0.000 st=2/2 l1=0.0
+summer_negative/shoulder/single-zone/dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=1.00 | iter +0.000 (+0.00%) dT=+0.000 st=1/1 l1=0.0
+summer_negative/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h d1 r120 e1.0 prod=15.12 | iter +0.118 (+0.78%) dT=-0.037 st=6/8 l1=12.1
+summer_negative/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=0.22 | iter +0.000 (+0.00%) dT=+0.000 st=3/3 l1=0.0
+winter_narrow/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=30.69 | iter -0.552 (-1.80%) dT=+0.196 st=2/2 l1=3.2
+winter_typical/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=53.90 | iter +0.000 (+0.00%) dT=+0.000 st=3/3 l1=0.0
+winter_typical/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/48h d1 r120 e1.0 prod=20.00 | iter -0.115 (-0.58%) dT=-0.002 st=2/2 l1=2.0

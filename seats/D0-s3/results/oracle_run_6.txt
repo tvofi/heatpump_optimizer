@@ -1,0 +1,8 @@
+RESULT cells=640 count
+RESULT errors=0 count
+RESULT C_real_sum=9023.2818 SEK
+RESULT regret_sum=6.6678 SEK
+RESULT regret_flat=0.0000 SEK
+RESULT thread_factor=1.240 ratio
+RESULT load1=8.38 load
+RESULT swapins=0 count

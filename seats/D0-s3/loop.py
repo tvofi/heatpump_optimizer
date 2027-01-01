@@ -8,7 +8,7 @@ Arms: prod (production); aug (every multi-start also descends from the race's
   structured seeds and all-off); first (the race's winning plan executed for one
   re-plan interval, production after: the one-re-plan masking test); model (the
   optimizer given the plant's own loss: M8's C_same under a plant error); moved
-  (production, its hot water after decomp.py's single-step moves, at every re-plan).
+  (production, its hot water after decomp.py's single-step moves, at every re-plan); iter (`_co_optimize` to its fixed point).
 Hooks: heatpump_optimizer.optimizer:_multi_start_minimize through HeatPumpOptimizer.optimize.
 Perturbation: `--drop-starts` cuts production to its first start; realised must go UP.
 Null control: the `flat` cells of the same list.
@@ -80,6 +80,10 @@ def run(name, arm, days, replan, err, first_x=None, drop=False):
         return orig(objective, list(candidates)[:1], *a, **k)
     if drop:
         L.ORIG_MS = cut
+    passes = None
+    if arm == "iter":  # `_co_optimize` repeated to its fixed point (decomp.py)
+        import decomp
+        passes = decomp.mock.patch.object(L.om.HeatPumpOptimizer, "_co_optimize", decomp.iterate(gains)); passes.start()
     try:
         for k in range(T):
             now = inp0.start_time + timedelta(hours=k * DT)
@@ -126,6 +130,8 @@ def run(name, arm, days, replan, err, first_x=None, drop=False):
             xs.append(sp); ds.append(dp); tanks.append(float(end.dhw_temperature)); rooms.append((float(min(zones)), float(max(zones))))
     finally:
         L.ORIG_MS = orig
+        if passes is not None:
+            passes.stop()
     x, d = np.array(xs), np.array(ds)
     n = T
     per = np.resize(np.asarray(full.forecast.prices, dtype=float)[:96], n)
