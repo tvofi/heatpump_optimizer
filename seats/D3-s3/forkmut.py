@@ -272,7 +272,7 @@ def child(mut, null, i, body, path, flags, ns, log, follow, cap, secs):
     os._exit(0)
 
 
-def drive(script, cover, muts, out, jobs, cap_units):
+def drive(script, cover, muts, out, jobs, cap_units, maxsec):
     C = json.load(open(cover))
     M = json.load(open(muts))
     seen = set()
@@ -287,7 +287,7 @@ def drive(script, cover, muts, out, jobs, cap_units):
         us = C["cover"].get(m["file"][len(PKG):], {}).get(str(m["probe"]), [])
         if not m["fn"]:
             us = sorted({u for f, l in readers(const_name(m)) for u in C["cover"].get(f, {}).get(l, [])})
-        us = [u for u in us if C["secs"][u] < 120]
+        us = [u for u in us if C["secs"][u] < maxsec]
         if len(us) > cap_units:  # cheapest first half, then an even spread
             cheap = sorted(us, key=lambda u: C["secs"][u])[:cap_units // 2]
             us = sorted(set(cheap) | {us[k * (len(us) - 1) // (cap_units // 2 - 1)] for k in range(cap_units // 2)})
@@ -371,4 +371,4 @@ if __name__ == "__main__":
         whole(a[1], json.load(open(a[2])))
     else:
         J, U = opt("--jobs", 4), opt("--units", 80)
-        drive(a[1], *map(os.path.abspath, a[2:5]), J, U)
+        drive(a[1], *map(os.path.abspath, a[2:5]), J, U, opt("--maxsec", 120))
