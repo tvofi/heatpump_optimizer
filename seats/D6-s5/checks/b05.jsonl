@@ -1,0 +1,115 @@
+{"u": "dev/README.md#d5de1f01a8", "k": "claim", "cmd": "grep -n -m1 -F 'Generate' tools/policy/rules_sync.mjs", "want": "1:.*Generate", "v": "true", "why": ""}
+{"u": "dev/README.md#9746edc013", "k": "claim", "cmd": "ls -d dev/governance/dimensions", "want": "dimensions", "v": "unverifiable", "why": "owner's words: no code decides content; dir exists"}
+{"u": "dev/README.md#52218ac1f8", "k": "claim", "cmd": "ls dev/governance/decisions", "want": "(?s)0008.*0010.*0013.*0014", "v": "true", "why": ""}
+{"u": "dev/README.md#3b6b8c7a9b", "k": "claim", "cmd": "ls dev/audit/README.md", "want": "README", "v": "unverifiable", "why": "harness contract and evidence layout are prose; no code decides; file exists"}
+{"u": "dev/README.md#9ab47ed434", "k": "claim", "cmd": "ls tests/README.md", "want": "README", "v": "unverifiable", "why": "suite manual prose; no code decides; file exists"}
+{"u": "dev/README.md#116662f8c9", "k": "claim", "cmd": "ls docs/architecture.md", "want": "architecture", "v": "unverifiable", "why": "architecture prose; no code decides; file exists"}
+{"u": "dev/README.md#5e8a1b7a1a", "k": "claim", "cmd": "ls dev/programme/HANDOVER.md", "want": "HANDOVER", "v": "unverifiable", "why": "handover content and volatile-state rule are prose; file exists"}
+{"u": "dev/README.md#1db470d0fa", "k": "claim", "cmd": "grep -n -F 'BUDGET_FILE =' tools/policy/policy_lint.mjs", "want": "dev/governance/config/policy_budgets.json", "v": "true", "why": ""}
+{"u": "dev/README.md#51ede4e013", "k": "claim", "cmd": "grep -n -F '--check' tools/policy/rules_sync.mjs; grep -n -F 'function uncoveredPolicyFiles' tools/policy/policy_lint.mjs", "want": "(?s)--check.*uncoveredPolicyFiles", "v": "true", "why": ""}
+{"u": "dev/README.md#0b251d41c9", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#836001497d", "k": "claim", "cmd": "ls dev/governance/roles/orchestrator.md", "want": "orchestrator\\.md", "v": "unverifiable", "why": "process order is role-contract prose; no code decides"}
+{"u": "dev/README.md#567911eb00", "k": "claim", "cmd": "ls dev/governance/roles/orchestrator.md dev/governance/roles/designer.md dev/governance/roles/design-review.md", "want": "(?s)(?=.*orchestrator\\.md)(?=.*designer\\.md)(?=.*design-review\\.md)", "v": "true", "why": ""}
+{"u": "dev/README.md#a70d1ee92b", "k": "claim", "cmd": "ls dev/audit/config/scopes.json", "want": "scopes\\.json", "v": "unverifiable", "why": "one-finder-per-scope and report shape are COMMON.md prose; file exists"}
+{"u": "dev/README.md#1fd1da12ba", "k": "claim", "cmd": "ls dev/governance/roles/verifier.md dev/governance/roles/judge.md", "want": "(?s)verifier.*judge", "v": "unverifiable", "why": "three lenses, disputed routing and void rule are role prose; files exist"}
+{"u": "dev/README.md#7a97afe1e2", "k": "claim", "cmd": "ls -d dev/audit/rounds dev/audit/rca", "want": "(?s)(?=.*rounds)(?=.*rca)", "v": "true", "why": ""}
+{"u": "dev/README.md#24b7712107", "k": "claim", "cmd": "ls dev/governance/roles/designer.md", "want": "designer\\.md", "v": "unverifiable", "why": "design-seat rule is role prose; file exists"}
+{"u": "dev/README.md#9b19940f59", "k": "claim", "cmd": "grep -n -F 'APPROVE.match' tools/audit/seat/ledger.py", "want": "668:.*APPROVE\\.match", "v": "true", "why": ""}
+{"u": "dev/README.md#63641680e6", "k": "claim", "cmd": "ls dev/governance/roles/designer.md", "want": "designer\\.md", "v": "unverifiable", "why": "architect-note approval rule is role prose; file exists"}
+{"u": "dev/README.md#48acfaa96a", "k": "claim", "cmd": "ls dev/governance/roles/fixer.md", "want": "fixer\\.md", "v": "unverifiable", "why": "fixer steps are role prose; not located in code; file exists"}
+{"u": "dev/README.md#5b2c403b55", "k": "claim", "cmd": "ls dev/governance/roles/fixer.md", "want": "fixer\\.md", "v": "unverifiable", "why": "branch freeze at handoff: no code line located; file exists"}
+{"u": "dev/README.md#2144626b38", "k": "claim", "cmd": "ls dev/governance/roles/fix-review.md", "want": "fix-review\\.md", "v": "unverifiable", "why": "fix-review.md:3 states detached worktree; enforcement code not located"}
+{"u": "dev/README.md#223595aa19", "k": "claim", "cmd": "ls dev/governance/roles/fix-review.md", "want": "fix-review\\.md", "v": "unverifiable", "why": "moved-head blocked-verdict rule: no code line located; file exists"}
+{"u": "dev/README.md#b35ce5f1c8", "k": "claim", "cmd": "grep -n -F 'FIRST REFUSAL' tools/audit/seat/merge_train.py", "want": "30:.*FIRST REFUSAL", "v": "unverifiable", "why": "stop-at-first-refusal is true (merge_train.py:30); 'at a pitch' has no match in merge_train.py (PITCH only in record_row.py:288)"}
+{"u": "dev/README.md#dd2170c495", "k": "claim", "cmd": "grep -n -F 'RECORD_ISSUES = (201, 3394)' tools/policy/budget_raise_gate.py; grep -n -F 'record_beat' tools/audit/seat/postmerge.py", "want": "(?s)RECORD_ISSUES = \\(201, 3394\\).*record_beat", "v": "true", "why": ""}
+{"u": "dev/README.md#ecaa5fc0f4", "k": "claim", "cmd": "grep -n -F -- '--enumerate' tools/audit/seat/record_row.py; grep -n -F 'require-rows' tools/release/stamp.py", "want": "(?s)enumerate.*require-rows", "v": "true", "why": ""}
+{"u": "dev/README.md#cd16fb4d2c", "k": "claim", "cmd": "grep -n -F 'def bump_base' tools/release/stamp.py", "want": "370:def bump_base", "v": "true", "why": ""}
+{"u": "dev/README.md#0012471267", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#94b75b9626", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#8e9388ea4d", "k": "claim", "cmd": "grep -n -m1 -F 'hpo-author' tools/pr/app_push.sh; grep -n -m1 -F 'hpo-approver' tools/audit/seat/bus.sh; grep -n -F 'owner' .github/CODEOWNERS", "want": "(?s)hpo-author.*hpo-approver.*owner", "v": "true", "why": ""}
+{"u": "dev/README.md#e8d4c28187", "k": "claim", "cmd": "sed -n '3p' tools/pr/approve_held_runs.sh", "want": "holding", "v": "true", "why": ""}
+{"u": "dev/README.md#4d6abd117f", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#d021f02782", "k": "claim", "cmd": "grep -n -e '--check' -e 'requirements-ci' tools/audit/seat/seat_venv.sh", "want": "(?s)6:.*report what the venv holds.*22:.*requirements-ci", "v": "true", "why": ""}
+{"u": "dev/README.md#9934b85cec", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#3a655cc683", "k": "claim", "cmd": "grep -n -F 'needs-lease' tests/gate_lock.py", "want": "1364:.*needs-lease", "v": "true", "why": ""}
+{"u": "dev/README.md#f46a34ce12", "k": "claim", "cmd": "grep -n -F 'GATE_SCOPE_BASE:-origin/main' tests/run.sh; grep -n -F 'merge-base' tests/closure.py", "want": "(?s)218:.*origin/main.*merge-base", "v": "true", "why": ""}
+{"u": "dev/README.md#42dcc833b2", "k": "claim", "cmd": "grep -n -e 'GOLDEN_MODE:-' -e 'GOLDEN_REF' tests/run.sh | head -6", "want": "(?s)GOLDEN_MODE:-.*GOLDEN_REF", "v": "true", "why": ""}
+{"u": "dev/README.md#851b7a620a", "k": "claim", "cmd": "grep -n -F 'MODE: SCOPED -- ' tests/closure.py", "want": "3439:.*MODE: SCOPED", "v": "true", "why": ""}
+{"u": "dev/README.md#c9a2ef6ae9", "k": "claim", "cmd": "grep -n -F 'INERT = (' tests/closure.py", "want": "300:INERT", "v": "unverifiable", "why": "INERT list at tests/closure.py:300 exists; the layout.json category-match check is not located in code"}
+{"u": "dev/README.md#f13bc571b1", "k": "claim", "cmd": "grep -n -F 'claimed_drift' tests/env_drift.py", "want": "claimed_drift", "v": "unverifiable", "why": "structure.py:8 'may only move down' holds; the claim-file byte-identity rule is not located in code (env_drift.py:102 concerns fixtures)"}
+{"u": "dev/README.md#6969fe2a70", "k": "claim", "cmd": "grep -rln -F 'turned red' tools/pr tools/ci; echo done", "want": "done", "v": "unverifiable", "why": "no code line found requiring a PR-body answer for a red check (no 'turned red' in tools/pr or tools/ci)"}
+{"u": "dev/README.md#6ad8f4e5e1", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#97819075ba", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#2143723d8d", "k": "claim", "cmd": "grep -n -F '  gate:' .github/workflows/ci.yml; grep -n -F 'needs: [prelude, pr-contract]' .github/workflows/ci.yml; grep -n -F 'context\": \"gate\"' tools/ci/ruleset_cutover.py", "want": "(?s)358:  gate:.*359:    needs: \\[prelude, pr-contract\\].*79:.*gate", "v": "true", "why": ""}
+{"u": "dev/README.md#4f17e44f2e", "k": "claim", "cmd": "grep -n -F 'python-version: [\"3.14\"]' .github/workflows/tests.yml; grep -n -F 'name: fast (' .github/workflows/tests.yml", "want": "(?s)244:.*220:.*name: fast \\(", "v": "true", "why": ""}
+{"u": "dev/README.md#d4b8534468", "k": "claim", "cmd": "echo truncated-figure", "want": "truncated-figure", "v": "unverifiable", "why": "figure line cut at 237 chars in the batch file; full graph not checkable from the row"}
+{"u": "dev/README.md#63d6fadae3", "k": "claim", "cmd": "grep -n -F 'needs:' .github/workflows/ci.yml | head -2", "want": "237:    needs: prelude", "v": "true", "why": ""}
+{"u": "dev/README.md#03d08719d2", "k": "claim", "cmd": "grep -n -e '\"kind\"' -e '\"pr\"' -e '\"base\"' -e '\"head\"' -e '\"workset\"' tools/ci/prelude.py | head -12", "want": "(?s)(?=.*\"kind\")(?=.*\"pr\")(?=.*\"base\")(?=.*\"head\")(?=.*\"workset\")", "v": "true", "why": ""}
+{"u": "dev/README.md#c9f3eab08f", "k": "claim", "cmd": "grep -n -e '^  [a-z-]*:$' -e 'needs:' .github/workflows/ci.yml | head -40", "want": "(?s)186:  cancel-superseded:.*237:    needs: prelude.*407:  sweep-self:.*408:    needs: gate", "v": "true", "why": ""}
+{"u": "dev/README.md#852846693d", "k": "claim", "cmd": "echo owner-ruleset", "want": "owner-ruleset", "v": "unverifiable", "why": "ownership of the ruleset is a live GitHub and owner fact"}
+{"u": "dev/README.md#f93c069819", "k": "claim", "cmd": "grep -n -e 'rollback copy' -e 'six-key' tools/ci/ruleset_cutover.py | head -4", "want": "(?s)(?=.*six-key)(?=.*rollback copy)", "v": "true", "why": ""}
+{"u": "dev/README.md#526904e66e", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#e2ef157db3", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#a63fbe92d7", "k": "claim", "cmd": "grep -n -e 'pull_request:' -e 'pull_request_review:' -e 'push:' -e 'merge_group:' -e 'workflow_dispatch:' .github/workflows/ci.yml", "want": "(?s)pull_request:.*pull_request_review:.*push:.*merge_group:.*workflow_dispatch:", "v": "true", "why": ""}
+{"u": "dev/README.md#bc075440f9", "k": "claim", "cmd": "grep -n -e '^  closures-autofix:' -e '^  claims-autofix:' .github/workflows/tests.yml", "want": "(?s)closures-autofix:.*claims-autofix:", "v": "true", "why": ""}
+{"u": "dev/README.md#7209ffbbce", "k": "claim", "cmd": "grep -n -e 'selftests:' -e 'workflow_call:' .github/workflows/governance.yml", "want": "(?s)workflow_call:.*selftests:", "v": "true", "why": ""}
+{"u": "dev/README.md#7f7b45f02f", "k": "claim", "cmd": "ls .github/workflows/codeql.yml .github/workflows/hassfest.yml .github/workflows/validate.yml", "want": "(?s)(?=.*codeql)(?=.*hassfest)(?=.*validate)", "v": "true", "why": ""}
+{"u": "dev/README.md#d636f6287e", "k": "claim", "cmd": "ls .github/workflows/pr-contract.yml .github/workflows/arch-score.yml .github/workflows/budget-raise-gate.yml .github/workflows/kernel-points.yml", "want": "(?s)(?=.*pr-contract)(?=.*arch-score)(?=.*budget-raise-gate)(?=.*kernel-points)", "v": "true", "why": ""}
+{"u": "dev/README.md#f8e61062da", "k": "claim", "cmd": "grep -n -e 'workflow_run:' -e 'gate.py --sweep' .github/workflows/gate-sweep.yml; grep -n -e 'import sweep' -e 'sweep\\.' tools/ci/gate.py | head -3", "want": "(?s)workflow_run:.*gate\\.py --sweep.*sweep", "v": "true", "why": ""}
+{"u": "dev/README.md#94052d506f", "k": "claim", "cmd": "grep -n -F 'self.judge(' tools/ci/sweep.py | head -5", "want": "(?s)self\\.judge\\(", "v": "true", "why": ""}
+{"u": "dev/README.md#7434a105dc", "k": "claim", "cmd": "grep -n -F 'judged before run' tools/ci/sweep.py", "want": "560:.*judged before run", "v": "true", "why": ""}
+{"u": "dev/README.md#acc4c9832e", "k": "claim", "cmd": "grep -n -e 'schedule:' -e 'workflow_dispatch:' -e 'uses: ./.github/workflows/' .github/workflows/marketplace.yml", "want": "(?s)schedule:.*workflow_dispatch:.*hassfest\\.yml.*validate\\.yml", "v": "true", "why": ""}
+{"u": "dev/README.md#bb8725dca8", "k": "claim", "cmd": "grep -n -e 'push:' -e 'schedule:' -e 'workflow_dispatch:' .github/workflows/nightly.yml .github/workflows/merge-main.yml", "want": "(?s)nightly\\.yml:\\d+:\\s*push:.*schedule:.*merge-main\\.yml:\\d+:\\s*push:", "v": "true", "why": ""}
+{"u": "dev/README.md#7237943d16", "k": "claim", "cmd": "grep -n -e 'tests/requirements' -e 'depgraph.py' -e 'dependency-graph.yml' -e 'workflow_dispatch:' -e 'cron' .github/workflows/dependency-graph.yml", "want": "(?s)requirements.*depgraph\\.py.*dependency-graph\\.yml.*workflow_dispatch.*cron", "v": "true", "why": ""}
+{"u": "dev/README.md#96c15f7a5c", "k": "claim", "cmd": "grep -n -e 'v\\*' .github/workflows/release.yml .github/workflows/pages.yml", "want": "(?s)release\\.yml:\\d+:.*v\\*.*pages\\.yml:\\d+:.*v\\*", "v": "true", "why": ""}
+{"u": "dev/README.md#7ef321ad15", "k": "claim", "cmd": "grep -n -F 'pull_request_target' .github/workflows/dependabot-automerge.yml; grep -rln -F 'pull_request:' .github/workflows", "want": "(?s)39:.*pull_request_target.*ci\\.yml", "v": "true", "why": ""}
+{"u": "dev/README.md#c13ee8ffce", "k": "claim", "cmd": "grep -l -F 'workflow_call:' .github/workflows/tests.yml .github/workflows/codeql.yml .github/workflows/governance.yml .github/workflows/hassfest.yml .github/workflows/validate.yml .github/workflows/kernel-points.yml .github/workflows/arch-score.yml .github/workflows/budget-raise-gate.yml .github/workflows/pr-contract.yml", "want": "(?s)(?=.*tests)(?=.*codeql)(?=.*governance)(?=.*hassfest)(?=.*validate)(?=.*kernel-points)(?=.*arch-score)(?=.*budget-raise-gate)(?=.*pr-contract)", "v": "true", "why": ""}
+{"u": "dev/README.md#3f97f431cb", "k": "claim", "cmd": "grep -n -e 'cron' -e 'workflow_dispatch:' .github/workflows/governance.yml .github/workflows/kernel-points.yml", "want": "(?s)governance\\.yml:\\d+:.*cron.*kernel-points\\.yml:\\d+:.*workflow_dispatch:", "v": "true", "why": ""}
+{"u": "dev/README.md#d5d2bea06c", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#25572ec138", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#07952f1ee5", "k": "claim", "cmd": "echo truncated-figure", "want": "truncated-figure", "v": "unverifiable", "why": "mermaid figure cut at 237 chars in the batch file; not checkable from the row"}
+{"u": "dev/README.md#188635ff76", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#8678e0098a", "k": "claim", "cmd": "grep -n -F 'context\": \"gate\"' tools/ci/ruleset_cutover.py", "want": "79:.*gate", "v": "true", "why": ""}
+{"u": "dev/README.md#30a929233d", "k": "claim", "cmd": "grep -rln -F 'DIRTY' tools/pr .github/workflows", "want": "merge-main", "v": "unverifiable", "why": "claim-files.md rule; code making a DIRTY pull request not go red not located (DIRTY appears in merge-main.yml, merge_main_bot.py, prepr.sh)"}
+{"u": "dev/README.md#52ea03e646", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#593a946157", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#cfe5435ce8", "k": "claim", "cmd": "echo process-prose", "want": "process-prose", "v": "unverifiable", "why": "orchestrator dispatch is process prose; no code decides the dispatch order"}
+{"u": "dev/README.md#e9eff88eab", "k": "claim", "cmd": "echo process-prose", "want": "process-prose", "v": "unverifiable", "why": "diagram-level process prose; no code decides"}
+{"u": "dev/README.md#65b9d606f9", "k": "claim", "cmd": "grep -n -F 'MACHINERY_VERBS = (' tests/doc_claims.py", "want": "3786:MACHINERY_VERBS", "v": "unverifiable", "why": "runs and writes verbs confirmed (doc_claims.py:3786); the 'no arrow means is read by' convention is not in code"}
+{"u": "dev/README.md#e5e3a8689e", "k": "claim", "cmd": "grep -n -e 'names one script' -e 'not the script the actor' tests/doc_claims.py", "want": "(?s)names one script.*not the script the actor", "v": "true", "why": ""}
+{"u": "dev/README.md#1899c03352", "k": "claim", "cmd": "echo truncated-figure", "want": "truncated-figure", "v": "unverifiable", "why": "mermaid figure cut at 237 chars in the batch file; not checkable from the row"}
+{"u": "dev/README.md#5db217209e", "k": "claim", "cmd": "grep -n -F 'drawn, and no row cites' tests/doc_claims.py", "want": "54:.*no row cites", "v": "true", "why": ""}
+{"u": "dev/README.md#870386c18e", "k": "claim", "cmd": "grep -n -e 'starts at a store' -e 'names one script' -e 'not one labelled arrow' tests/doc_claims.py", "want": "(?s)names one script.*starts at a store", "v": "true", "why": ""}
+{"u": "dev/README.md#018c98e837", "k": "no-claim", "v": "-"}
+{"u": "dev/README.md#c3948efdfe", "k": "claim", "cmd": "grep -n -F 'Render the cloud-runner trigger payload' tools/audit/seat/cloud_dispatch.py", "want": "Render the cloud-runner", "v": "unverifiable", "why": "quoted line is a docstring or comment; no orchestrator call site for cloud_dispatch.py located in code"}
+{"u": "dev/README.md#b3372e02bf", "k": "claim", "cmd": "ls tools/audit/seat/instruments/cloud_dispatch.py.md", "want": "cloud_dispatch", "v": "unverifiable", "why": "cited location is an instrument .md (documentation); no code edge orchestrator to seats located"}
+{"u": "dev/README.md#0dd7122300", "k": "claim", "cmd": "ls tools/audit/seat/instruments/tick_loop.sh.md", "want": "tick_loop", "v": "unverifiable", "why": "cited location is an instrument .md (documentation); no code edge located"}
+{"u": "dev/README.md#cb04c12ef0", "k": "claim", "cmd": "ls tools/audit/seat/instruments/beatd.py.md", "want": "beatd", "v": "unverifiable", "why": "cited location is an instrument .md (documentation); no code edge located"}
+{"u": "dev/README.md#64ab12ce60", "k": "claim", "cmd": "ls tools/audit/seat/instruments/merge_train.py.md", "want": "merge_train", "v": "unverifiable", "why": "cited location is an instrument .md (documentation); no code edge located"}
+{"u": "dev/README.md#102aa1f341", "k": "claim", "cmd": "ls tools/audit/seat/instruments/heartbeat.sh.md", "want": "heartbeat", "v": "unverifiable", "why": "cited location is an instrument .md (documentation); no code edge located"}
+{"u": "dev/README.md#8b94e3a00b", "k": "claim", "cmd": "grep -n -F 'only the orchestrator writes or edits it' tools/audit/seat/cloud_relay.sh", "want": "only the orchestrator", "v": "unverifiable", "why": "cited line is a comment; no write to the relay hold list by orchestrator located in code"}
+{"u": "dev/README.md#d4f69dccb6", "k": "claim", "cmd": "grep -n -F 'refs/heads/{ref}' tools/audit/seat/cloud_dispatch.py", "want": "\\d+:.*refs/heads/\\{ref\\}", "v": "true", "why": ""}
+{"u": "dev/README.md#12c1698cd4", "k": "claim", "cmd": "grep -n -F 'HERE / \"bus.sh\"' tools/audit/seat/cloud_dispatch.py", "want": "\\d+:.*bus\\.sh", "v": "true", "why": ""}
+{"u": "dev/README.md#53aa9a29da", "k": "claim", "cmd": "grep -n -F 'refs/heads/$REF' tools/audit/seat/body_push.sh", "want": "\\d+:.*refs/heads/\\$REF", "v": "true", "why": ""}
+{"u": "dev/README.md#44f2403243", "k": "claim", "cmd": "ls dev/governance/roles/fix-review.md", "want": "fix-review\\.md", "v": "unverifiable", "why": "cited location is a role-contract .md; seats' bus.sh push-verdict call not located in code"}
+{"u": "dev/README.md#077fadedcf", "k": "claim", "cmd": "grep -n -F 'pass --confirm' tools/audit/seat/tick_loop.sh", "want": "\\d+:.*pass --confirm", "v": "true", "why": ""}
+{"u": "dev/README.md#756ae50d99", "k": "claim", "cmd": "grep -n -F 'orchestrator_tick.py' tools/audit/seat/tick_loop.sh", "want": "\\d+:.*orchestrator_tick\\.py", "v": "true", "why": ""}
+{"u": "dev/README.md#09dee06d73", "k": "claim", "cmd": "grep -n -F 'mv -f' tools/audit/seat/tick_loop.sh", "want": "\\d+:.*mv -f", "v": "true", "why": ""}
+{"u": "dev/README.md#adaa37db30", "k": "claim", "cmd": "grep -n -F 'merge_train.py' tools/audit/seat/tick_loop.sh", "want": "merge_train\\.py.*sweep", "v": "true", "why": ""}
+{"u": "dev/README.md#5812c5d4e1", "k": "claim", "cmd": "grep -n -F 'heartbeat.sh' tools/audit/seat/tick_loop.sh", "want": "--once", "v": "true", "why": ""}
+{"u": "dev/README.md#d6a1cf6f3e", "k": "claim", "cmd": "grep -n -F 'push-verdict' tools/audit/seat/cloud_relay.sh", "want": "bus\\.sh.*push-verdict", "v": "true", "why": ""}
+{"u": "dev/README.md#f3dd50bcb5", "k": "claim", "cmd": "grep -n -F 'carry_fold.py' tools/audit/seat/cloud_relay.sh; grep -n -F 'roster_edit' tools/audit/seat/cloud_relay.sh", "want": "\\d+:.*carry_fold\\.py", "v": "false", "why": "cloud_relay.sh:1199 runs carry_fold.py; cloud_relay.sh never invokes roster_edit.py (no match); roster_edit.py exists but is not the performing script"}
+{"u": "dev/README.md#67418c0eaa", "k": "claim", "cmd": "grep -n -F 'update_pr.sh' tools/audit/seat/cloud_relay.sh", "want": "update_pr\\.sh", "v": "true", "why": ""}
+{"u": "dev/README.md#edd311e7cd", "k": "claim", "cmd": "grep -n -F 'ledger_open verdict-unposted' tools/audit/seat/cloud_relay.sh", "want": "verdict-unposted", "v": "true", "why": ""}
+{"u": "dev/README.md#78dfb4c5a4", "k": "claim", "cmd": "grep -n -F 'S/dispatched' tools/audit/seat/bus.sh", "want": "S/dispatched", "v": "true", "why": ""}
+{"u": "dev/README.md#d70298b53b", "k": "claim", "cmd": "grep -n -F 'append_commit review' tools/audit/seat/bus.sh", "want": "append_commit review", "v": "true", "why": ""}
+{"u": "dev/README.md#b86c9366c3", "k": "claim", "cmd": "grep -n -F 'POSTER' tools/audit/seat/bus.sh", "want": "POSTER", "v": "true", "why": ""}
+{"u": "dev/README.md#230c5fae81", "k": "claim", "cmd": "grep -n -F 'reviewer-fire' tools/audit/seat/bus.sh", "want": "reviewer-fire", "v": "true", "why": ""}
+{"u": "dev/README.md#e7b4d051df", "k": "claim", "cmd": "grep -n -F 'merge_train.py' tools/audit/seat/bus.sh", "want": "merge_train\\.py.*add", "v": "true", "why": ""}
+{"u": "dev/README.md#40e52916c1", "k": "claim", "cmd": "grep -n -F 'replan.py' tools/audit/seat/beat_jobs.py", "want": "replan\\.py", "v": "true", "why": ""}
+{"u": "dev/README.md#ff5260e593", "k": "claim", "cmd": "grep -n -F 'state_docs.py' tools/audit/seat/beat_jobs.py", "want": "state_docs\\.py", "v": "true", "why": ""}
+{"u": "dev/README.md#d3a27abe74", "k": "claim", "cmd": "grep -n -F 'roster_queue.py' tools/audit/seat/beat_jobs.py", "want": "roster_queue\\.py", "v": "true", "why": ""}
+{"u": "dev/README.md#968395f50c", "k": "claim", "cmd": "grep -n -F 'open_driver.py' tools/audit/seat/beat_jobs.py", "want": "635:.*open_driver\\.py", "v": "false", "why": "beat_jobs.py:635 runs open_driver.py --board; no call site of open_pr.sh in beat_jobs.py (open_pr named only in comments, beat_jobs.py:45,96)"}
+{"u": "dev/README.md#53b940913a", "k": "claim", "cmd": "grep -n -F 'postmerge.py' tools/audit/seat/beat_jobs.py", "want": "postmerge\\.py", "v": "true", "why": ""}
+{"u": "dev/README.md#75223cfd7b", "k": "claim", "cmd": "grep -n -F 'plan_page.py' tools/audit/seat/state_docs.py", "want": "plan_page\\.py", "v": "true", "why": ""}
+{"u": "dev/README.md#c0e9737226", "k": "claim", "cmd": "grep -n -F 'state_ref' tools/audit/seat/state_docs.py", "want": "refs/heads/\\{state_ref\\}", "v": "true", "why": ""}

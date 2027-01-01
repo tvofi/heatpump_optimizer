@@ -1,0 +1,115 @@
+{"u": "dev/programme/RULINGS.md#f46ba296ff", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#8edfc7149e", "k": "claim", "v": "true", "cmd": "sed -n 5,12p dev/governance/dimensions/D6.md", "want": "scope of d5 and d6 to always cover\\s+that full scope", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#55be7314f9", "k": "claim", "v": "false", "cmd": "grep -ci sampl dev/governance/dimensions/D3.md dev/governance/dimensions/D11.md; grep -n 'drive them all' dev/governance/dimensions/D3.md; python3 -c \"import json;print([g['resume']['stage'] for g in json.load(open('dev/programme/rosters/wave-r11-groups.json'))['groups'] if g['group']=='R11-PRE-BRIEFS-TEXT'])\"", "want": "D3\\.md:0.*D11\\.md:0.*drive them all.*\\['done'\\]", "why": "neither D3.md nor D11.md samples any more (D3.md:14 'drive them all'); R11-PRE-BRIEFS-TEXT is done in wave-r11-groups.json"}
+{"u": "dev/programme/RULINGS.md#d13a686fdf", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#0e08859e4a", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#8ac35f292a", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#21a48ab8a1", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#f334939233", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#7590c65f72", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#dcea5b44ec", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#3bb8c4f860", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#61b6670922", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#ad7fe60f86", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#3d8698f345", "k": "claim", "v": "unverifiable", "why": "owner ruling as recorded; history or conduct nothing in the tree decides"}
+{"u": "dev/programme/RULINGS.md#2caa64a1ec", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#c4fbf4a016", "k": "claim", "v": "unverifiable", "why": "owner ruling as recorded; history or conduct nothing in the tree decides"}
+{"u": "dev/programme/RULINGS.md#0353c3b292", "k": "claim", "v": "unverifiable", "why": "owner ruling as recorded; history or conduct nothing in the tree decides"}
+{"u": "dev/programme/RULINGS.md#ac8c079b89", "k": "claim", "v": "unverifiable", "why": "owner ruling as recorded; history or conduct nothing in the tree decides"}
+{"u": "dev/programme/RULINGS.md#1640b8a472", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#dceb1cd8bf", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#9a7caa76ed", "k": "claim", "v": "true", "cmd": "grep -n -A6 'instrument freeze\\*\\* (card' dev/governance/roles/orchestrator.md; grep -n -m3 -i 'freeze' dev/governance/roles/proposal-triage.md", "want": "worked around.*proposal-triage\\.md", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#4d1feddcd1", "k": "claim", "v": "true", "cmd": "grep -n 'ACCEPTs are triaged and built before' dev/governance/roles/orchestrator.md", "want": "built before", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#9792eeb60d", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#34588bad23", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#3b1075e615", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#980a8f84bc", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#da773587e1", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#69c5e620d3", "k": "claim", "v": "unverifiable", "why": "owner words; the ordering of landed groups is history"}
+{"u": "dev/programme/RULINGS.md#2977fbc3b9", "k": "claim", "v": "true", "cmd": "grep -n 'L7\\|L8' dev/governance/rules/defect-root-cause.md", "want": "L8.*L7", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#345b405917", "k": "claim", "v": "true", "cmd": "grep -n 'ACCEPTs are triaged and built before' dev/governance/roles/orchestrator.md", "want": "built before", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#eb1d7c96a2", "k": "claim", "v": "true", "cmd": "grep -n -B1 'analysed per family at round end' dev/governance/rules/defect-root-cause.md", "want": "round end \\(L8\\)", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#8bace19002", "k": "claim", "v": "true", "cmd": "grep -n 'second trigger\\|separate seat' dev/governance/rules/defect-root-cause.md; grep -n 'root-cause.md' CLAUDE.md", "want": "separate seat.*root-cause", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#9697bd4969", "k": "claim", "v": "unverifiable", "why": "owner words plus an operating condition; nothing decides whether seats apply it"}
+{"u": "dev/programme/RULINGS.md#1e0886d1a0", "k": "claim", "v": "unverifiable", "why": "owner ruling as recorded; history or conduct nothing in the tree decides"}
+{"u": "dev/programme/RULINGS.md#2fd9afb41b", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#8687f5a87a", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#a2c67ce138", "k": "claim", "v": "unverifiable", "why": "where a seat runs a check is runtime conduct"}
+{"u": "dev/programme/RULINGS.md#abc30cc1b5", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#d08aced02b", "k": "claim", "v": "true", "cmd": "grep -n 'instrument freeze\\*\\* (card P11)' dev/governance/roles/orchestrator.md", "want": "card P11", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#f798c068d3", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#10c6c09285", "k": "claim", "v": "true", "cmd": "sed -n '91p;101,104p' dev/governance/roles/fixer.md", "want": "^6\\. .*merge `origin/main`.*only when.*conflict", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#a7005c8f9f", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#970c465fad", "k": "claim", "v": "true", "cmd": "grep -n '^PUSH_REPORT_ONLY' tools/ci/gate.py; grep -n 'scorecard\\.py' dev/governance/dimensions/D11.md dev/governance/dimensions/D13.md", "want": "ci-ratchet.*D11\\.md.*scorecard\\.py.*D13\\.md.*scorecard\\.py", "why": ""}
+{"u": "dev/programme/RULINGS.md#a1cca14d12", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#81a5937d4b", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#81dda22ab4", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#b0253f1314", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#b7714a5261", "k": "claim", "v": "unverifiable", "why": "owner ruling as recorded; history or conduct nothing in the tree decides"}
+{"u": "dev/programme/RULINGS.md#a59aae4232", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#d3b82fc21e", "k": "claim", "v": "unverifiable", "why": "owner words; the parenthetical dates a past cap, and today's replan.py slots=20 does not decide that history"}
+{"u": "dev/programme/RULINGS.md#9c6fb7b6d0", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#803c732c34", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#a268cd931f", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#6f70aee92e", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#20b0ec2acd", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#3a33af635c", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#be715f4b61", "k": "claim", "v": "unverifiable", "why": "owner ruling as recorded; history or conduct nothing in the tree decides"}
+{"u": "dev/programme/RULINGS.md#6eedd23541", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#2952325dcf", "k": "claim", "v": "true", "cmd": "grep -n 'owning seams overlap, not groups that share a file' dev/governance/roles/orchestrator.md", "want": "owning seams overlap", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#1b8fba9f74", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#580ede9921", "k": "claim", "v": "unverifiable", "why": "owner ruling as recorded; history or conduct nothing in the tree decides"}
+{"u": "dev/programme/RULINGS.md#270e64c981", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#6e49cd7e84", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#75ebe08868", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#8a27598098", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#b19575a4df", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#a9284701ab", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#75cd9fbf7e", "k": "claim", "v": "true", "cmd": "grep -n '^RECOMMENDED = ' tools/audit/seat/merge_train.py; grep -n 'launcher: one invocation' tools/audit/seat/train.sh; grep -n 'branch = f\"batch/{tag}-{n}\"\\|STAMP-HOLD: a stamp is running' tools/audit/seat/merge_train.py", "want": "(?=.*RECOMMENDED = \\(\"--overlap\")(?=.*STAMP-HOLD: a stamp is running)(?=.*batch/\\{tag\\})", "why": ""}
+{"u": "dev/programme/RULINGS.md#b2ac696d75", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#93ae2ed6be", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#36a81fe230", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#8520779987", "k": "claim", "v": "false", "cmd": "grep -n 'name: Approve and merge a row-only record pull request\\|steps.record.outputs.status ==\\|guard --require-green; then\\|/pulls/$NUM/merge\\|say skip-train-hold\\|say skip-pitch' .github/workflows/nightly.yml", "want": "Approve and merge a row-only record.*guard --require-green.*pulls/\\$NUM/merge", "why": "the record job approves and merges record/autofix on its own guard once required checks pass; it waits only for a live train hold or pitch, not for a stamp batch (.github/workflows/nightly.yml:1354-1510)"}
+{"u": "dev/programme/RULINGS.md#3bc8abe304", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#a649208305", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#1a9b2d5496", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#90f855cc30", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#25313f09f1", "k": "claim", "v": "unverifiable", "why": "owner ruling as recorded; history or conduct nothing in the tree decides"}
+{"u": "dev/programme/RULINGS.md#f061fc406e", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#8025571606", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#46b28d7ab4", "k": "claim", "v": "true", "cmd": "sed -n '57p;75,77p' dev/governance/roles/fixer.md", "want": "^5\\. .*Prepr runs scoped", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#7e58d5cd41", "k": "claim", "v": "true", "cmd": "grep -n 'red = \\[n for n in self.wait_ci(h, only=req)' tools/audit/seat/merge_train.py; grep -n 'autofix_inflight \"\\$h\"' tools/audit/seat/bus.sh", "want": "wait_ci\\(h, only=req\\).*autofix_inflight", "why": ""}
+{"u": "dev/programme/RULINGS.md#74de619b25", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#6512a0a29c", "k": "claim", "v": "unverifiable", "why": "owner ruling as recorded; history or conduct nothing in the tree decides"}
+{"u": "dev/programme/RULINGS.md#13e6222cae", "k": "claim", "v": "unverifiable", "why": "owner ruling as recorded; history or conduct nothing in the tree decides"}
+{"u": "dev/programme/RULINGS.md#c7452a4aa1", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#1435ee090c", "k": "claim", "v": "true", "cmd": "grep -n '^MECHANICAL_CLASSES=' tools/audit/seat/bus.sh; grep -n 'case \\$MECHANICAL_CLASSES' tools/audit/seat/bus.sh", "want": "class-ratchet-red \".*case", "why": ""}
+{"u": "dev/programme/RULINGS.md#383af483d9", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#a3ea11e0fb", "k": "claim", "v": "unverifiable", "why": "owner words and orchestrator's reading; no tracked code compares reviewer and author models"}
+{"u": "dev/programme/RULINGS.md#e8c16fbf26", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#cd7c940bfd", "k": "claim", "v": "true", "cmd": "grep -n 'Groups requiring design first' dev/governance/roles/orchestrator.md; grep -n 'size L or XL' dev/governance/roles/designer.md", "want": "design first.*size L or XL", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#730ad55ab1", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#7d4bd64cae", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#d70e6a4783", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#65bd889d1b", "k": "claim", "v": "true", "cmd": "grep -n -A3 'Each outside submission reaches a disposition' dev/governance/roles/orchestrator.md", "want": "disposition.*refuse", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#d8cced02fc", "k": "claim", "v": "true", "cmd": "grep -o 'RETIRED: owner ruling 2026-11-06[^.]*' dev/programme/rosters/wave-r10-groups.json; grep -n 'supersedes the retired group\\|R10-PR-CONTRACT-OUTSIDE' dev/governance/decisions/0017-outside-contributors-are-adopted-on-our-machine.md", "want": "RETIRED.*R10-PR-CONTRACT-OUTSIDE", "why": ""}
+{"u": "dev/programme/RULINGS.md#96980fc415", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#42984312a1", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#0fff6bdc30", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#d9b4f3a0bb", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#55bc443358", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#2d095d4dfa", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#097803d645", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#2448dbed96", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#ccdfc747e6", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#c108e8364d", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#cb08ab6937", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#626612cc65", "k": "claim", "v": "true", "cmd": "grep -n -A1 'A fixer is a local' dev/governance/roles/orchestrator.md", "want": "seat only where SendMessage steering is likely, else cloud", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#03441dc645", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#9db1d2799d", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#d59c084e94", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#d2160ca5e9", "k": "claim", "v": "unverifiable", "why": "owner ruling as recorded; history or conduct nothing in the tree decides"}
+{"u": "dev/programme/RULINGS.md#27331fe97b", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#cb8636510f", "k": "claim", "v": "unverifiable", "why": "owner's words; nothing in the tree can decide what he said"}
+{"u": "dev/programme/RULINGS.md#5d76ef5123", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#6233f9d198", "k": "claim", "v": "unverifiable", "why": "whether a local seat can message the orchestrator is harness runtime"}
