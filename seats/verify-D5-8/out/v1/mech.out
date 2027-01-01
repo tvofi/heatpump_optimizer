@@ -1,0 +1,47 @@
+C2 tests/closure.py 1414 tests/closure.py#1bde777cda dev/audit/rounds/round4/D11/governance_cost.py
+C2 tests/config_flow_steps.py 443 tests/config_flow_steps.py#9dfab94a49 tools/audit/round2/D10/B/harness.py
+C2 tests/config_flow_steps.py 379 tests/config_flow_steps.py#4b46862b3d tools/audit/round2/D10/B/harness.py
+C2 tests/config_flow_steps.py 7967 tests/config_flow_steps.py#6f1331cde7 docs/modbus/rotenso_windmi_gchv.yaml
+C2 tests/delivery_status.py 2 tests/delivery_status.py#df9698c54f tests/record_status.py
+C2 tests/doc_claims.py 3536 tests/doc_claims.py#34068053f7 dev/programme/designs/R10-ARCH-DOCS-FIRST.md
+C2 tests/doc_claims.py 4618 tests/doc_claims.py#b32560c883 dev/programme/designs/R10-USER-DOCS-FINAL.md
+C2 tests/run.sh 842 tests/run.sh#debce8f32a dev/programme/register/audit-2026-09.md
+FILE tests/backtest.py c5=0 c2=0
+FILE tests/block_duty.py c5=1 c2=0
+FILE tests/boost_drift_replay.py c5=1 c2=0
+FILE tests/boost_duration.py c5=0 c2=0
+FILE tests/card.mjs c5=21 c2=0
+FILE tests/card_browser.mjs c5=2 c2=0
+FILE tests/card_drift.mjs c5=0 c2=0
+FILE tests/card_rig.mjs c5=0 c2=0
+FILE tests/case_select.py c5=1 c2=0
+FILE tests/ci_ratchet.py c5=2 c2=0
+FILE tests/class_ratchet.py c5=0 c2=0
+FILE tests/closure.py c5=2 c2=1
+FILE tests/comment_ratchet.py c5=0 c2=0
+FILE tests/config_flow_steps.py c5=6 c2=3
+FILE tests/coverage_ratchet.py c5=0 c2=0
+FILE tests/cycle_lane.py c5=1 c2=0
+FILE tests/debug_collect.py c5=1 c2=0
+FILE tests/delivery_status.py c5=0 c2=1
+FILE tests/deployment_shape.py c5=0 c2=0
+FILE tests/derive_closures.sh c5=0 c2=0
+FILE tests/doc_claims.py c5=2 c2=2
+FILE tests/dom_stub.mjs c5=0 c2=0
+FILE tests/dst_checks.py c5=3 c2=0
+FILE tests/features_cycle.py c5=0 c2=0
+FILE tests/frontend.py c5=0 c2=0
+FILE tests/manual_plan.py c5=5 c2=0
+FILE tests/md_tables.mjs c5=0 c2=0
+FILE tests/mutation_table.py c5=60 c2=0
+FILE tests/replay.py c5=21 c2=0
+FILE tests/rolling.py c5=1 c2=0
+FILE tests/run.sh c5=14 c2=1
+FILE tools/audit/round4/D11/d11lib.py c5=0 c2=0
+FILE tools/audit/round4/D11/governance_cost.py c5=2 c2=0
+RESULT units=4199 units
+RESULT c5_units=146 units
+RESULT c2_units=8 units
+RESULT thread_factor=1.000
+RESULT load1=1.77
+RESULT swapins=0 count

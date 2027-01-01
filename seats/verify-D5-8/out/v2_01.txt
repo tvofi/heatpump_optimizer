@@ -1,0 +1,7 @@
+CELL bad head 0 DELIVERY STATUS EMPTY — 0 rowed, 0 pending, 0 overdue (overdue at 12 commits)
+CELL bad since 0 DELIVERY STATUS EMPTY — 0 rowed, 0 pending, 0 overdue (overdue at 12 commits)
+CELL no repository 0 DELIVERY STATUS EMPTY — 0 rowed, 0 pending, 0 overdue (overdue at 12 commits)
+CELL GIT_DIR gone 0 DELIVERY STATUS EMPTY — 0 rowed, 0 pending, 0 overdue (overdue at 12 commits)
+RESULT v2_fail_open=4 of 4
+RESULT null_exit=1 DELIVERY STATUS OK — 0 rowed, 1 pending, 0 overdue (overdue at 12 commits)
+RESULT load1=0.53 thread_factor=1.000

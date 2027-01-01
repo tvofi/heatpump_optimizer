@@ -1,0 +1,9 @@
+CELL bad_head exit=0 DELIVERY STATUS EMPTY — 0 rowed, 0 pending, 0 overdue (overdue at 12 commits)
+CELL bad_since exit=0 DELIVERY STATUS EMPTY — 0 rowed, 0 pending, 0 overdue (overdue at 12 commits)
+CELL no_repository exit=0 DELIVERY STATUS EMPTY — 0 rowed, 0 pending, 0 overdue (overdue at 12 commits)
+RESULT fail_open=3 cells
+CELL null_unrowed exit=1 DELIVERY STATUS OK — 0 rowed, 1 pending, 0 overdue (overdue at 12 commits)
+RESULT null_unrowed_exit=1 status
+RESULT thread_factor=1.000
+RESULT load1=1.58
+RESULT swapins=0 count

@@ -1,0 +1,4 @@
+coverage 7.18.0 excludes ['# pragma: no cover', '#pragma:no cover', '# pragma no cover', '# pragma: no  cover', '# pragma  no cover', '# PRAGMA NO COVER']
+RESULT excluded=6 counted=2 v2_uncounted=4
+RESULT production_pragmas_uncounted_today=0
+RESULT load1=0.53 thread_factor=1.000

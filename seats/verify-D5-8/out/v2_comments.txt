@@ -1,0 +1,71 @@
+PROBE HOLDS tests/card.mjs | MARGIN.left is 52, not the 92 two units state | 52
+PROBE HOLDS tests/card.mjs | languages shipped (six units say both/every over fewer) | ['da', 'de', 'en', 'fi', 'nb', 'sv']
+PROBE HOLDS tests/card.mjs | named members absent from the card | ['_scaleDialogFont', '_layoutBoxes', '_onWhatIfInput', '_runWhatIf']
+PROBE HOLDS tests/config_flow_steps.py | option pages in the live registry (units say 29 and 25) | 31
+PROBE HOLDS tests/config_flow_steps.py | hasattr async_step_advanced on the options flow | False
+PROBE HOLDS tests/closure.py | CODEOWNERS opened by the gate (inert_reads) | True
+PROBE HOLDS tests/closure.py | --out-dir optional for lane-plan | True
+PROBE HOLDS tests/closure.py | workflow files listed as gate files | ['.github/workflows/tests.yml', '.github/workflows/ci.yml', '.github/workflows/gate-sweep.yml', '.github/workflows/nightly.yml']
+PROBE HOLDS tests/closure.py | inert_reads named in merge_fastpath.py's code | False
+PROBE HOLDS tests/mutation_table.py | killed() on a green run over a green baseline | False
+PROBE HOLDS tests/mutation_table.py | ScriptRun fields (unit lists 5) | 6
+PROBE HOLDS tests/doc_claims.py | ECL110 registry defaults | ['_Suggested', '_Suggested', '_Suggested']
+PROBE HOLDS tests/doc_claims.py | check arms main() calls (unit says nine) | 55
+PROBE HOLDS tests/replay.py | thread-local flags | (False, True)
+PROBE HOLDS tests/run.sh | LANES run together | 3
+PROBE HOLDS tests/run.sh | suite scripts other than env_drift and stress that run git | ['arch_score.py', 'card.mjs', 'card_browser.mjs', 'card_drift.mjs', 'case_select.py', 'ci_ratchet.py', 'closure.py', 'comment_ratchet.py', 'cycle_lane.py', 'delivery_status.py', 'deployment_shape.py', 'doc_claims.py', 'entities.py
+PROBE HOLDS tests/dst_checks.py | true days of the '2.5 days' hold | 2.0208333333333335
+PROBE HOLDS tests/dst_checks.py | minutes stepped (unit: minute by minute) | 7
+PROBE HOLDS tests/card_browser.mjs | imports beyond card, payload and itself | ['./card_rig.mjs']
+PROBE HOLDS tests/card_rig.mjs | importers (unit: three) | ['card.mjs', 'card_browser.mjs', 'card_drift.mjs', 'setup_qa_render.mjs']
+PROBE HOLDS tests/manual_plan.py | stub clock aware | True
+PROBE HOLDS tests/boost_drift_replay.py | house kW, model kW | (6.0, 5.0)
+PROBE HOLDS tests/boost_drift_replay.py | identical day pairs in 9 days | 4
+PROBE HOLDS tests/card_drift.mjs | underscore seams of the card the drivers call | ['_onCardClick', '_onPointerMove', '_render']
+PROBE HOLDS tests/coverage_ratchet.py | recorded numbers (unit: three) | ['config_flow_percent_floor', 'module_percent_floor', 'package_percent_ceiling', 'package_percent_floor', 'pragmas']
+PROBE HOLDS tests/coverage_ratchet.py | ratchets without cap_problem | ['tests/ci_ratchet.py', 'tests/class_ratchet.py']
+PROBE HOLDS tests/ci_ratchet.py | repository modules imported besides archscore | ['gh_read', 'unread']
+PROBE HOLDS tests/delivery_status.py | merged_at in code; delivery_status.py run by a workflow | (False, False)
+PROBE HOLDS tests/debug_collect.py | predicted_cost nullable | True
+PROBE HOLDS tests/cycle_lane.py | local import of time in optimizer.py | 0
+PROBE HOLDS tests/rolling.py | coordinator cycles driven in a loop by tests/replay.py | 3
+PROBE HOLDS tests/dom_stub.mjs | delegated listener reading ev.target in the card | 14
+PROBE HOLDS tests/case_select.py | workflow lines naming case_select or --cases | 0
+PROBE HOLDS tests/deployment_shape.py | quality_scale.yaml is_inert | False
+PROBE HOLDS tests/features_cycle.py | first section | Batch D: what the coordinator carries, learns and settles over one interval
+PROBE HOLDS tests/backtest.py | a published realised saving | True
+PROBE HOLDS tests/block_duty.py | optimize calls | 1
+PROBE HOLDS tests/md_tables.mjs | the copy said to be absent | True
+PROBE HOLDS tests/comment_ratchet.py | tuple lengths measure() returns (unit: 3) | {4}
+RESULT v2_false[tests/backtest.py]=1 of 1; probes 1/1
+RESULT v2_false[tests/block_duty.py]=1 of 1; probes 1/1
+RESULT v2_false[tests/boost_drift_replay.py]=4 of 5; probes 2/2
+RESULT v2_false[tests/card.mjs]=47 of 53; probes 3/3
+RESULT v2_false[tests/card_browser.mjs]=5 of 8; probes 1/1
+RESULT v2_false[tests/card_drift.mjs]=4 of 5; probes 1/1
+RESULT v2_false[tests/card_rig.mjs]=6 of 6; probes 1/1
+RESULT v2_false[tests/case_select.py]=2 of 2; probes 1/1
+RESULT v2_false[tests/ci_ratchet.py]=4 of 4; probes 1/1
+RESULT v2_false[tests/closure.py]=25 of 27; probes 4/4
+RESULT v2_false[tests/comment_ratchet.py]=1 of 1; probes 1/1
+RESULT v2_false[tests/config_flow_steps.py]=40 of 48; probes 2/2
+RESULT v2_false[tests/coverage_ratchet.py]=5 of 5; probes 2/2
+RESULT v2_false[tests/cycle_lane.py]=3 of 3; probes 1/1
+RESULT v2_false[tests/debug_collect.py]=3 of 4; probes 1/1
+RESULT v2_false[tests/delivery_status.py]=4 of 4; probes 1/1
+RESULT v2_false[tests/deployment_shape.py]=2 of 2; probes 1/1
+RESULT v2_false[tests/doc_claims.py]=14 of 17; probes 2/2
+RESULT v2_false[tests/dom_stub.mjs]=1 of 2; probes 1/1
+RESULT v2_false[tests/dst_checks.py]=8 of 9; probes 2/2
+RESULT v2_false[tests/features_cycle.py]=2 of 2; probes 1/1
+RESULT v2_false[tests/manual_plan.py]=5 of 6; probes 1/1
+RESULT v2_false[tests/md_tables.mjs]=1 of 1; probes 1/1
+RESULT v2_false[tests/mutation_table.py]=19 of 21; probes 2/2
+RESULT v2_false[tests/replay.py]=12 of 13; probes 1/1
+RESULT v2_false[tests/rolling.py]=3 of 3; probes 1/1
+RESULT v2_false[tests/run.sh]=11 of 12; probes 2/2
+RESULT v2_false_total=233 of 265
+RESULT c5_over_40=136 units in 19 files {'tests/mutation_table.py': 59, 'tests/replay.py': 20, 'tests/card.mjs': 16, 'tests/run.sh': 14}
+RESULT c5_over_45=84 units in 15 files {'tests/mutation_table.py': 40, 'tests/replay.py': 17, 'tests/card.mjs': 6, 'tests/run.sh': 6}
+RESULT c5_over_60=25 units in 10 files {'tests/mutation_table.py': 9, 'tests/replay.py': 6, 'tests/run.sh': 2, 'tools/audit/round4/D11/governance_cost.py': 2}
+RESULT load1=0.51 thread_factor=1.000

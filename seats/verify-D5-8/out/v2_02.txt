@@ -1,0 +1,16 @@
+
+=== Stress and economics ===
+CELL winter/1z/space got,floor (8, 6) slack 2
+CELL winter/1z/dhw got,floor (10, 7) slack 3
+CELL winter/2z/dhw got,floor (9, 7) slack 2
+CELL heavy_old/shoulder got,floor (8, 6) slack 2
+CELL winter/cycle got,floor (9, 7) slack 2
+RESULT run_callers {'run_': 378}
+RESULT v2_starts_by_counted_name=0
+RESULT real_pauses_by_site {'_solve_with_dhw': 5, '_lbfgsb_restart': 34}
+CELL DHW-seam pause deleted winter/1z/space got 7 floor 6 lane green True
+CELL DHW-seam pause deleted winter/1z/dhw got 9 floor 7 lane green True
+CELL DHW-seam pause deleted winter/2z/dhw got 8 floor 7 lane green True
+CELL DHW-seam pause deleted heavy_old/shoulder got 7 floor 6 lane green True
+CELL DHW-seam pause deleted winter/cycle got 8 floor 7 lane green True
+RESULT load1=0.82 thread_factor=1.000

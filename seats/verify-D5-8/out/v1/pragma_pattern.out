@@ -1,0 +1,12 @@
+coverage.py default: #\s*(pragma|PRAGMA)[:\s]?\s*(no|NO)\s*(cover|COVER) (pinned literal)
+ratchet PRAGMA: #\s*pragma:\s*no\s?cover
+CELL '# pragma: no cover' excluded True counted True
+CELL '#pragma:no cover' excluded True counted True
+CELL '# pragma no cover' excluded True counted False
+CELL '# pragma: no  cover' excluded True counted False
+CELL '# pragma  no cover' excluded True counted False
+RESULT uncounted=3 spellings
+RESULT null_counted=0 spellings
+RESULT thread_factor=1.000
+RESULT load1=1.58
+RESULT swapins=0 count

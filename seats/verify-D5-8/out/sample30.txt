@@ -1,0 +1,665 @@
+true rows 3400
+
+=== [1] tests/card.mjs#878688cc72:20630
+// 4b. Implicit string coercion / binary + concatenation: err + "", "" + err, (err) + "", text + err, err += ..., s += err
+--- code
+20628|       if (new RegExp(`(?<![.\\w$])(?:${nre})\\b`).test(inner)) pushErr(m.index, "${err}");
+20629|     }
+20631|     const coerceRhsRe = /(?:(?<![.\w$)\]])\(\s*(?:\(\s*)*([A-Za-z_$][\w$]*)\s*\)(?:\s*\))*|(?<![.\w$])([A-Za-z_$][\w$]*))\s*(?:\+(?![=+])|\+=)/g;
+20632|     while ((m = coerceRhsRe.exec(scanText)) !== null) {
+20633|       const id = m[1] || m[2];
+20634|       const names = new RegExp(`^(?:${errNamesAt(m.index)})$`);
+20635|       if (names.test(id)) pushErr(m.index, `${id} + ""`);
+20636|     }
+20637|     const coerceLhsRe = /(?:["'`\w$)\]]\s*\+(?![=+])|\+=)\s*(?:\(\s*)*([A-Za-z_$][\w$]*)\b(?!\s*(?:\?\.|\.))/g;
+20638|     while ((m = coerceLhsRe.exec(scanText)) !== null) {
+20639|       const names = new RegExp(`^(?:${errNamesAt(m.index)})$`);
+20640|       if (names.test(m[1])) pushErr(m.index, `"" + ${m[1]}`);
+20641|     }
+20642|     // 5. Destructuring { message } = err
+20643|     const destMsgRe = /\{([^{}]*)\}\s*=(?![=>])/g;
+20644|     while ((m = destMsgRe.exec(scanText)) !== null) {
+20645|       if (!/(?:^|[,\s])message(?:\s*:|\s*[}=,]|\s*$)/.test(m[1])) continue;
+
+=== [2] tests/card_browser.mjs#3e532f4e72:4124
+// A live indoor reading, so the corner "now" temperature is drawn.
+--- code
+4122|   const graphicStates = {
+4123|     ...states,
+4125|     "sensor.heat_pump_optimizer_indoor_temperature_optimizer": { state: "21.3",
+4126|       attributes: { unit_of_measurement: "°C", device_class: "temperature" } },
+4127|     [SPACE_ID]: {
+4128|       ...states[SPACE_ID],
+4129|       attributes: {
+4130|         ...states[SPACE_ID].attributes,
+4131|         forecast: plan.space_plan.forecast.map((p, i) => ({
+4132|           ...p,
+4133|           price_known: i < Math.floor(plan.space_plan.forecast.length / 2),
+4134|         })),
+4135|       },
+4136|     },
+4137|   };
+4138|   // Home Assistant reports darkMode true with its dark theme, and the card
+4139|   // picks its series colours and panel surface from that flag (R9-UI-4); the
+
+=== [3] tests/manual_plan.py#1003e11c52:364
+# A non-sequence is refused, never iterated: an empty mapping or string
+# iterates to nothing and would read as "off for the whole period".
+--- code
+362|     R.check("datetime slot bounds are accepted unchanged", objs == [(two, three)], f"got {objs!r}")
+363| 
+366|     for label, raw in (("an empty mapping", {}), ("an empty string", ""), ("a number", 5)):
+367|         got = _raises_plan_error(lambda raw=raw: parse_channel(raw, ref))
+368|         R.check(f"{label} as a channel is a ManualPlanError", got == "ManualPlanError", f"got {got}")
+369| 
+370|     # Back-to-back slots share an instant without overlapping.
+371|     try:
+372|         adjacent = parse_channel([_slot(3, 4), _slot(2, 3)], ref)
+373|     except ManualPlanError as err:
+374|         adjacent = f"refused: {err}"
+375|     R.check(
+376|         "back-to-back slots (one ends where the next starts) are accepted",
+377|         adjacent == [(two, three), (three, four)],
+378|         f"got {adjacent!r}",
+379|     )
+380| 
+
+=== [4] tests/manual_plan.py#2d680a3d79:276
+# Space omitted, DHW pinned to 02:00-03:00.
+--- code
+274|     step_starts = [START + timedelta(hours=i * 0.25) for i in range(N)]
+275| 
+277|     ov = build_override(
+278|         dhw_slots=[_slot(2, 3)],
+279|         space_slots=None,
+280|         expires_at=expires,
+281|         now=now,
+282|     )
+283|     space_pins = ov.channel_pins(CHANNEL_SPACE, step_starts)
+284|     dhw_pins = ov.channel_pins(CHANNEL_DHW, step_starts)
+285|     R.check("omitted channel yields no pins", space_pins is None)
+286|     R.check("supplied channel yields a pin array", dhw_pins is not None)
+287|     on = [i for i, v in enumerate(dhw_pins) if v == 1.0]
+288|     R.check("pins on inside the slot", on == [8, 9, 10, 11])
+289|     R.check(
+290|         "pins off outside the slot but before expiry",
+291|         dhw_pins[0] == 0.0 and dhw_pins[7] == 0.0,
+
+=== [5] tests/rolling.py#5c07b0153c:150
+# "room" is the colder of two zones, for the floor; a ceiling reads "warmest".
+--- code
+148| 
+149|     history = {
+151|         "room": [], "warmest": [], "dhw": [], "space_power": [], "dhw_power": [],
+152|         "price": [], "cost": [], "hours_since_legionella": [],
+153|         "replan_first_step": [], "status": [],
+154|         "heat_loss_scale": [], "heat_loss_samples": [],
+155|     }
+156|     plan = None
+157| 
+158|     for step in range(total_steps):
+159|         now = START + timedelta(hours=step * DT)
+160| 
+161|         if step % replan_every == 0:
+162|             plan = optimizer.optimize(inputs=solve_inputs(
+163|                 initial_state=state,
+164|                 prices=price_series[step : step + horizon_steps],
+165|                 outdoor_temps=outdoor[step : step + horizon_steps],
+
+=== [6] tests/card.mjs#bd47874397:13080
+// A step's power is the time-weighted mean of what the action rows held
+// across it: the energy a plan bar means, and every row counts (the
+// attribute-only rows included, bug 7's RC2).
+--- code
+13078|       ds.length > 0 && ds.every((d) => /C /.test(d)), `${ds.length} path(s)`);
+13079|   }
+13083|   const meanOver = (rows, t, share) => {
+13084|     let area = 0, span = 0;
+13085|     for (let i = 0; i < rows.length; i++) {
+13086|       const a = Math.max(rows[i].t, t);
+13087|       const b = Math.min(i + 1 < rows.length ? rows[i + 1].t : Infinity, t + STEP);
+13088|       if (b <= a) continue;
+13089|       const v = share(rows[i]);
+13090|       if (v === null) continue;
+13091|       area += v * (b - a); span += b - a;
+13092|     }
+13093|     return span ? area / span : null;
+13094|   };
+13095|   const heating = (r) => !["off", "idle", "unknown", "unavailable"].includes(r.state);
+13096|   const kwOf = (r) => (r.attributes || {}).power_kw;
+13097|   {
+
+=== [7] tests/dst_checks.py#1b43d1480b:2610
+# the cycle is due
+--- code
+2608|     _dl_got, _dl_want = _dl_plan(_dl_typed, _dl_t0, _dl_row), _dl_plan(_dl_twin, _dl_t0, _dl_row)
+2609|     _dl_apart = _dl_got != _dl_plan(_dl_late, _dl_t0, _dl_row) if _dl_late else not any(_dl_got[2])
+2611|     _dl_apart = _dl_apart and (not _dl_row.startswith("11") or _dl_got != _dl_plan(_dl_typed, _dl_t0, "2"))
+2612|     if _dl_got != _dl_want or not _dl_apart:
+2613|         _dl_bad[_dl_row] = (_dl_got[2], _dl_want[2], _dl_got[4], _dl_want[4], _dl_apart)
+2614| R.check(
+2615|     "an off-grid window requires what its twin started on the quarter hour at or before it does, every D12 row",
+2616|     not _dl_bad,
+2617|     f"{_dl_bad} -- in_window and the countdown, typed against twin; a window binding a step late "
+2618|     "readies the tank after the time typed",
+2619| )
+2620| R.check(
+2621|     "a schedule whose windows all start on the quarter hour binds as typed (the null control)",
+2622|     _dl_bind(_dl_pw("06:00-08:30, 13:30-13:45, 23:45-00:15")) == _dl_pw("06:00-08:30, 13:30-13:45, 23:45-00:15"),
+2623|     str(_dl_bind(_dl_pw("06:00-08:30, 13:30-13:45, 23:45-00:15"))),
+2624| )
+2625| 
+
+=== [8] tests/card.mjs#1b5d4fa66b:17293
+// Today's strings, spelled out.
+--- code
+17291|   const cardOf = (states, coreState, hassExtra) => buildCard(Card, states, {},
+17292|     { ...(coreState === undefined ? {} : { config: { state: coreState } }), ...(hassExtra || {}) });
+17294|   const SPACE_NF = `Space heating: <code>${SP}</code> has no forecast attribute yet. It appears after the first optimization run.`;
+17295|   const DHW_NF = `DHW: <code>${DH}</code> has no forecast attribute yet. It appears after the first optimization run.`;
+17296|   const SPACE_MISSING = `Space heating: no entity found. Looked for <code>${SP}</code>. Check the entity id in Developer Tools &gt; States and set <code>space_entity
+17297|   const DHW_MISSING = `DHW: no entity found. Looked for <code>${DH}</code>. Check the entity id in Developer Tools &gt; States and set <code>dhw_entity</code> in the
+17298|   const unavail = (label, id, s = "unavailable") => `${label}: <code>${id}</code> is ${s}.`;
+17299|   const today = (space, dhw) => `<div class="empty">No plan data available yet.<br>\n      ${space}<br>\n      ${dhw}</div>`;
+17300|   const pillOf = (d) => { const m = d.match(/<span class="status-pill tone-(\w+)" data-status="(\w+)"[^>]*>([^<]*)</);
+17301|     return m ? { tone: m[1], key: m[2], text: m[3] } : null; };
+17302|   const isToday = (name, d, space, dhw) => check(`startup null control ${name}: today's text, no startup text`,
+17303|     d.includes(today(space, dhw)) && noStartup(d), (/<div class="empty">[\s\S]{0,300}/.exec(d) || [d.slice(0, 200)])[0]);
+17304|   const phase3 = (over, dhw) => stOf(np("space", mk(over)), dhw === null ? null : (dhw || np("dhw", {})));
+17305|   const page = (c, name) => { if (!c.dialog.expanded) c.dialog.open(); c.dialog.page = name; c._render(); return dumpOf(c); };
+17306|   const count = (d, t) => d.split(t).length - 1;
+17307| 
+17308|   // Phase 1: Home Assistant itself is starting.
+
+=== [9] tests/features_cycle.py#ffb3fb914b:2121
+The repair notices on unknown emitters after ``stored`` is set up, and again after a second setup.
+--- code
+2119| 
+2120| def _ek_notices(stored):
+2122|     day = _fh_dt.now().replace(hour=0, minute=0, second=0, microsecond=0)
+2123|     hass = FakeHass({"sensor.prices": FakeState("0.5", attributes={
+2124|         "raw_today": [{"start": (day + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]})})
+2125|     entry = FakeEntry(data={**_LC_DATA, _br_const.CONF_ZONE_EMITTERS: stored}, entry_id="ek")
+2126|     seen = []
+2127|     for _ in range(2):
+2128|         _asyncio.run(_ek_integration.async_setup_entry(hass, entry))
+2129|         seen.append([kw["translation_placeholders"] for _domain, key, kw in getattr(hass, "issues", []) if key == "emitter_kind_unknown"])
+2130|     return seen
+2131| 
+2132| 
+2133| _ek_odd = _ek_notices({"upper": [{"kind": "ceiling"}, {"kind": "floor"}], "lower": [{"kind": "ceiling"}]})
+2134| _ek_known = _ek_notices({"upper": [{"kind": "fan_convectors"}]})
+2135| R.check("an emitter kind this version does not know raises one repair notice naming it, however often it is stored; a known one none",
+2136|         [row[:1] for row in _ek_odd] == [[{"kinds": "ceiling"}]] * 2 and len(_ek_odd[0]) == 1 and _ek_known == [[], []], f"{_ek_odd} {_ek_known}")
+
+=== [10] tests/card.mjs#f43686b199:9725
+// The chip carries other attributes between `data-key` and `title` now
+// (#558 C2's aria-pressed and aria-describedby), so this cannot assume they
+// are adjacent. An anchored match would report every title as empty and
+// pass every "named once" check below on an empty string.
+--- code
+9723|     (legendOnly(dump).match(
+9724|       new RegExp(`data-key="${key}"`, "g")) || []).length;
+9729|   const legendTitle = (dump, key) => {
+9730|     const m = legendOnly(dump).match(
+9731|       new RegExp(`data-key="${key}"[^>]*title="([^"]*)"`));
+9732|     return m ? m[1] : "";
+9733|   };
+9734|   // ... and the explanatory sentence is no longer in that title at all: it is
+9735|   // the .legend-note the chip points at with aria-describedby (#558 C2).
+9736|   const legendNote = (dump, key) => {
+9737|     const m = legendOnly(dump).match(
+9738|       // The id is scoped to the legend COPY (card-/dlg-), so match the
+9739|       // series suffix rather than the whole id.
+9740|       new RegExp(`<p class="legend-note" id="hpo-note-[^"]*${key}">([^<]*)</p>`));
+9741|     return m ? m[1] : "";
+9742|   };
+9743|   check("a broken band is still named once and reported once, not once per "
+
+=== [11] tests/card.mjs#d4f0a082e6:16552
+// A refused call clears starting at once and shows the reason.
+--- code
+16550|     c.boostStrip.disconnect();
+16551|   }
+16553|   {
+16554|     const refusal = Object.assign(new Error("No hot water"), { translation_domain: "heatpump_optimizer",
+16555|       translation_key: "boost_no_hot_water", translation_placeholders: { entry_ids: "E1" } });
+16556|     const { c } = wired(withBoost({ [DHW_SW]: { state: "off", attributes: {} } }), { reject: refusal });
+16557|     click(c, '[data-boost-minutes="120"]');
+16558|     await flush();
+16559|     await flush();
+16560|     check("boost: a refused call drops starting at once and shows its reason",
+16561|       JSON.stringify(rowsOf(c)) === JSON.stringify(["dhw:off"]) && /class="boost-line">No hot water</.test(dump(c)),
+16562|       JSON.stringify(rowsOf(c)));
+16563|     check("boost: the refusal leaves no pending timer", Object.keys(c.boostStrip.pending).length === 0);
+16564|   }
+16565|   // No entry id, no call: `set_boost` without `entry_id` acts on every loaded
+16566|   // entry, so a registry that rejects, or answers with no config entry, refuses
+16567|   // the tap on the row instead. Driven for a pill, +1 h and Stop; the null
+
+=== [12] tests/dst_checks.py#75d91ae842:1052
+# 60 min past the gap floor as local wall time, but 60 min short of it if
+# the stamp were read as UTC (Stockholm is UTC+2 in August).
+--- code
+1050| 
+1051| 
+1054| _long = _outage_after(const.OUTAGE_GAP_MINUTES + 60.0)
+1055| _short = _outage_after(10.0)
+1056| R.check(
+1057|     "a naive last tick past the gap floor opens the outage window",
+1058|     isinstance(_long, datetime)
+1059|     and _long.astimezone(UTC)
+1060|     == _AUG_NOON.astimezone(UTC) + timedelta(hours=const.OUTAGE_RECOVERY_HOURS),
+1061|     f"recovery until {_long!r}",
+1062| )
+1063| R.check(
+1064|     "NULL CONTROL: a naive last tick 10 min ago opens nothing",
+1065|     _short is None,
+1066|     f"recovery until {_short!r}",
+1067| )
+1068| 
+
+=== [13] tests/mutation_table.py#1dc9188972:323
+# The node is on one line, so its segment is a slice of that line.
+# ast.get_source_segment re-splits the whole file per call: 94 of
+# 98 profiled inventory seconds.
+--- code
+321|         if (isinstance(node, ast.Call) and _one_line(node, lines)
+322|                 and len(node.args) >= 2 and _clamp_call(node.func)):
+326|             seg = _cut(line, node.col_offset, node.end_col_offset)
+327|             a0 = node.args[0]
+328|             arg0 = (_cut(line, a0.col_offset, a0.end_col_offset)
+329|                     if a0.lineno == ln and a0.end_lineno == ln else None)
+330|             if seg and arg0 and seg in line and line.count(seg) == 1:
+331|                 yield dict(kind="CLAMP_DROP", file=rel, line=ln, old=line,
+332|                            new=line.replace(seg, f"({arg0})"))
+333|         # Any one-line `if`/`elif` test, whatever follows it (an `else`, a
+334|         # comment after the colon): the test is replaced in place, so the
+335|         # header's own tail survives. R9 D14-s5-02 measured the narrower rule
+336|         # leaving guards of those shapes out of the inventory entirely.
+337|         kw = stripped.split(" ", 1)[0]
+338|         if (isinstance(node, ast.If) and _one_line(node.test, lines)
+339|                 and node.test.lineno == ln and kw in ("if", "elif")):
+340|             yield dict(kind="GUARD_OFF", file=rel, line=ln, old=line,
+
+=== [14] tests/card.mjs#3915219485:13227
+// The same rule for the zones: a single-zone plan (no upper or lower in
+// its forecast) beside a configured lower-floor probe draws no past
+// lower-floor trace; the two-zone plan with the same history does.
+--- code
+13225|   }
+13226|   {
+13230|     const one = withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: true });
+13231|     const { c: oc } = await deep(realisticHistory(FROZEN), one, -10);
+13232|     const { c: tc } = await deep(realisticHistory(FROZEN), undefined, -10);
+13233|     const lowerPast = (c) => past(c, "house_temp", "lower").length;
+13234|     check("D12 P3-G4: a single-zone plan's recorded past draws no lower-floor trace, a two-zone plan's does",
+13235|       lowerPast(oc) === 0 && past(oc, "house_temp", "room").length > 0 && lowerPast(tc) > 0,
+13236|       `single-zone ${lowerPast(oc)}, two-zone ${lowerPast(tc)} past lower point(s)`);
+13237|   }
+13238|   {
+13239|     // And for the irradiance: a solar sensor publishing no horizon draws no
+13240|     // recorded irradiance; the same history beside its horizon does.
+13241|     const dark = twoZone(withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: true }));
+13242|     dark[SOLAR_ID] = { ...dark[SOLAR_ID], attributes: { ...dark[SOLAR_ID].attributes, forecast: [] } };
+13243|     const { c: sc } = await deep(realisticHistory(FROZEN), dark, -10);
+13244|     const { c: lc } = await deep(realisticHistory(FROZEN), undefined, -10);
+
+=== [15] tests/card.mjs#ab82d0b07e:8552
+// ...and the tag it dropped is still reachable, so nothing is lost.
+--- code
+8550|     `${(worstL + worstV).toFixed(2)}u of ${INNER}, ` +
+8551|     `${(INNER - worstL - worstV).toFixed(2)}u to spare`);
+8553|   check("the dropped provenance tag is kept for the tooltip",
+8554|     worst.full === "1000 W/m² · weather forecast", worst.full);
+8555| 
+8556|   // The old rule, priced with the same metrics, on the same strings: this
+8557|   // is the collision the owner reported, in viewBox units. The old row was
+8558|   // 180 units wide (x+10 to x+190).
+8559|   const oldRow = (label, value) => {
+8560|     const room = value.length > 10 ? 15 : 19;
+8561|     const lab = label.length > room ? label.slice(0, room - 1) + "…" : label;
+8562|     return w(lab, false) + w(value, true) - 180;
+8563|   };
+8564|   const oldOverlaps = [
+8565|     ["Solar radiation", "1000 W/m² · Open-Meteo"],
+8566|     ["Solar radiation", "123 W/m² · Open-Meteo"],
+8567|     ["Solar radiation", "1000 W/m² · weather forecast"],
+
+=== [16] tests/card.mjs#4f635469b8:3231
+// 44, the card's coarse-pointer touch EXTRA (#1320), read the same way.
+--- code
+3229|   // 24, read from the card's own realm rather than restated here (#136).
+3230|   const FLOOR = fn("TARGET_MIN_PX");
+3232|   const COARSE_FLOOR = fn("TARGET_MIN_PX_COARSE");
+3233|   // Remove every `@media (...) { ... }` block whose query matches. Balanced
+3234|   // braces by hand: the wrapped rules nest one brace deep, so a flat regex
+3235|   // cannot tell "inside the wrapper" from "after it closed".
+3236|   const stripMedia = (css, query) => {
+3237|     let out = "";
+3238|     let i = 0;
+3239|     while (i < css.length) {
+3240|       const at = css.indexOf("@media", i);
+3241|       if (at < 0) { out += css.slice(i); break; }
+3242|       const open = css.indexOf("{", at);
+3243|       const head = css.slice(at, open);
+3244|       let depth = 1;
+3245|       let j = open + 1;
+3246|       while (j < css.length && depth > 0) {
+
+=== [17] tests/config_flow_steps.py#1c3833aebf:12771
+# Shared entity with external_heat / hybrid / duplicate slot -> room_source_entity_shared (with recovery)
+--- code
+12769|           str(rec_data))
+12770| 
+12772|     flow2, _e2, _ = fresh_options(pre_options={
+12773|         const.CONF_WOOD_FURNACE_ENABLED: True,
+12774|         const.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.stove",
+12775|         const.CONF_HYBRID_SOURCE_ENABLED: True,
+12776|         const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: "binary_sensor.boiler_avail",
+12777|     })
+12778|     res2 = await submit(flow2, "building", {
+12779|         const.CONF_WOOD_FURNACE_ENABLED: False,
+12780|         const.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.stove",
+12781|         const.CONF_HYBRID_SOURCE_ENABLED: False,
+12782|         const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: "binary_sensor.boiler_avail",
+12783|         const.CONF_ROOM_SOURCE_A_KIND: "stove",
+12784|         const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.stove",
+12785|         const.CONF_ROOM_SOURCE_B_KIND: "air-to-air",
+12786|         const.CONF_ROOM_SOURCE_B_FLAG_ENTITY: "binary_sensor.boiler_avail",
+
+=== [18] tests/card.mjs#6ad6c3aa82:15616
+// The rig's createElement makes a plain stub node, not the registered
+// class, so the editor is built from its constructor.
+--- code
+15614|     } },
+15615|     { name: "editor", make: () => {
+15618|       const e = new (ctx.customElements.get("heatpump-optimizer-card-editor"))();
+15619|       e.hass = { states: states(), language: "en" };
+15620|       e.setConfig(Card.getStubConfig());
+15621|       return e;
+15622|     } },
+15623|   ];
+15624|   for (const v of FIXTURES) {
+15625|     const fresh = new Set(driven);
+15626|     await driveAll(v.page, v, (r) => !fresh.has(r.line));
+15627|   }
+15628|   for (const k of Object.keys(navHook)) navHook[k] = null;
+15629|   Node.prototype._findAll = saved.findAll;
+15630|   ctx.navigateTo = saved.navigateTo; ctx.openHaLink = saved.openHaLink;
+15631|   for (const n of watched) { delete ctx[n]; delete ctx.window[n]; }
+15632| 
+
+=== [19] tests/mutation_table.py#436361b365:4774
+# A driver whose red output the kill rule cannot read can never kill, and
+# every mutant only it reaches would read as a survivor: refuse first.
+--- code
+4772|         print(f"  ref-driven drivers compare against {ref!r} "
+4773|               f"(run.sh's GOLDEN_REF resolution)")
+4776|     blind = verdict_form_problems(needed)
+4777|     if blind:
+4778|         print("\nMUTATION TABLE REFUSED -- a driver in play prints no "
+4779|               "failing-check form `failing_count` reads:")
+4780|         for b in blind:
+4781|             print(f"    - {b}")
+4782|         return 1
+4783|     # The null control: a comment-only edit in a file the pool already
+4784|     # mutates (`null_for`), driven by EVERY driver in play and never stopped
+4785|     # at the first "kill". Its runs are baseline-phase tasks on the worker
+4786|     # trees (`drive_baselines`), so it is never a process beside them, and its
+4787|     # stress.py run is EXCLUSIVE like any other (#1565).
+4788|     null = null_for(whole)
+4789|     if plan is not None:
+4790|         print("  null control: run by the plan's runner over every driver")
+
+=== [20] tests/card_drift.mjs#d5251165c1:66
+// --- the states ------------------------------------------------------------
+// Each drives one card into one situation and returns the rendered tree. The
+// names are what tests/golden/card_claimed_drift.txt refers to.
+--- code
+64| }
+65| 
+69| const noop = { stopPropagation() {}, preventDefault() {} };
+70| const svgOf = (card) => card.shadowRoot.querySelector(".chartwrap svg");
+71| const fire = (el, type, ev) => (el._listeners[type] || []).forEach((f) => f(ev));
+72| const xOf = (geom, t) =>
+73|   geom.plotL + ((t - geom.windowStart) / (geom.windowEnd - geom.windowStart)) * geom.plotW;
+74| const evAt = (geom, t, target) =>
+75|   ({ clientX: xOf(geom, t), clientY: 0, target, ...noop });
+76| // The diagram's viewBox is 720 units and the stub measures every element
+77| // 900 px wide, so a viewBox unit is 1.25 px.
+78| const pxOf = (u) => (u * 900) / 720;
+79| const layoutEv = (pt, target) =>
+80|   ({ clientX: pxOf(pt.x), clientY: pxOf(pt.y), target: target || {}, ...noop });
+81| 
+82| const woodFuelStates = (plan, fuel) => {
+83|   const st = planStates(plan);
+
+=== [21] tests/boost_drift_replay.py#0c94ee63af:810
+# argv-only: measurements, not the gate
+--- code
+808|         "mode_boost": "mode",
+809|     }
+811|     followups = {"two_zone_boost": "channel", "two_zone_null": "none"}
+812|     todo = argv or list(arms)
+813|     check_fork()
+814|     outs = replay({a: arms[a] for a in todo if a in arms})
+815|     outs.update(replay({a: followups[a] for a in todo if a in followups},
+816|                        two_zone=True))
+817|     channel_out = None
+818|     for arm in todo:
+819|         out = outs[arm]
+820|         if arm in followups:
+821|             worst = max(
+822|                 (abs(v) for v in out["daily_bias"].values() if v is not None),
+823|                 default=0.0,
+824|             )
+825|             R.section(f"follow-up arm {arm}")
+
+=== [22] tests/config_flow_steps.py#03a865b0e7:6953
+``(selector, config.type)`` for the rendered token field.
+
+    Instrument: ``schema_fingerprint`` (same walker as the config-flow
+    golden). ``config.type`` is ``repr``'d by that walker, so a password
+    TextSelector is ``("TextSelector", "'password'")``. A bare ``str`` is
+    ``("type", None)``.
+    
+--- code
+6951| 
+6952| def _token_mask(schema) -> tuple:
+6960|     marker = _token_marker(schema_fingerprint(schema))
+6961|     config = marker.get("config") or {}
+6962|     return (marker.get("selector"), config.get("type"))
+6963| 
+6964| 
+6965| async def token_surfaces_agree():
+6966|     """E1: three surfaces, one secret; disagreement is the defect."""
+6967|     R.section("E1: setup, reauth and options share one token mask")
+6968|     user = await fresh_flow().async_step_price_tibber(None)
+6969| 
+6970|     hass = FakeHass()
+6971|     entry = FakeEntry(
+6972|         data={
+6973|             const.CONF_TIBBER_TOKEN: "x",
+6974|             const.CONF_WEATHER_ENTITY: "weather.home",
+
+=== [23] tests/card.mjs#6b389d9f53:8182
+// The old code wrote `M mx-3s my-3 L mx+2s my L mx-3s my+3`, apex on the
+// midpoint's own y. Nowhere in the drawing now.
+--- code
+8180|     `${steepR.d[1].toFixed(3)} off the midpoint's horizontal and ` +
+8181|     `${degrees.toFixed(6)} degrees off the tangent`);
+8184|   const axisAligned = cross.filter((p) =>
+8185|     p.chevron && p.cubic &&
+8186|     Math.abs(p.p3[1] - p.p0[1]) > 1 &&
+8187|     near(p.chevron.apex[1], (p.p0[1] + p.p3[1]) / 2, 1e-3));
+8188|   check("no sloped pipe carries an axis-aligned chevron any more",
+8189|     axisAligned.length === 0, axisAligned.map((p) => p.edge).join(", "));
+8190| 
+8191|   // (3) What is left of the two suppressions. The valve's bowtie accent --
+8192|   // whose apex the chevron on the pipe into the valve used to merge with --
+8193|   // went with the silhouette vocabulary (R10-UX-SETUP), so a same-column
+8194|   // pipe carries its chevron like every other one.
+8195|   const intoValve = byEdge(cross, "buffer_tank>mixing_valve");
+8196|   check("a same-column pipe into the mixing valve carries its chevron too",
+8197|     !!intoValve && !!intoValve.chevron &&
+8198|     intoValve.p0[0] === intoValve.p3[0],
+
+=== [24] tests/manual_plan.py#baa2110090:295
+# NaN past 6h
+--- code
+293|     R.check(
+294|         "free at and beyond expiry",
+296|     )
+297|     R.check("pinned_step_count counts the on steps", ov.pinned_step_count(CHANNEL_DHW, step_starts) == 4)
+298| 
+299|     # Empty list means off for the whole period, never free before expiry.
+300|     off = build_override(
+301|         dhw_slots=[], space_slots=None, expires_at=expires, now=now
+302|     )
+303|     off_pins = off.channel_pins(CHANNEL_DHW, step_starts)
+304|     R.check(
+305|         "empty list forces off up to expiry",
+306|         all(off_pins[i] == 0.0 for i in range(24)),
+307|     )
+308|     R.check(
+309|         "empty list still frees steps past expiry",
+310|         all(v != v for v in off_pins[24:]),
+
+=== [25] tests/doc_claims.py#5a997f4053:2373
+# ---------------------------------------------------------------------------
+# I5 class barrier (round 9, #1645): shape-agnostic arms. The services arm is
+# F8.3's check_service_fields above, the leaf this barrier was written for. Each derives its claim
+# set from a whole corpus and its fact set from code, so a new sentence,
+# table row or comment of the shape joins the check the moment it lands; none
+# is keyed to a round-9 sentence. Every arm carries an anchor.
+# ---------------------------------------------------------------------------
+--- code
+2371| 
+2372| 
+2380| 
+2381| def entity_census(extra: dict) -> list[dict]:
+2382|     """Every entity the platforms' real ``async_setup_entry`` add for an entry."""
+2383|     import asyncio
+2384|     import importlib
+2385| 
+2386|     import heatpump_optimizer as integ
+2387|     from harness import FakeEntry, FakeHass
+2388|     from heatpump_optimizer import const
+2389|     from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
+2390| 
+2391|     names = json.loads((PKG / "strings.json").read_text())["entity"]
+2392|     cfg = {const.CONF_TIBBER_TOKEN: "x", const.CONF_WEATHER_ENTITY: "weather.home", **extra}
+2393|     hass, entry = FakeHass(), FakeEntry(data=cfg)
+2394|     entry.runtime_data = HeatPumpOptimizerCoordinator(hass, entry)
+
+=== [26] tests/block_duty.py#cb0b3cdc76:1401
+# 5b. One owner, read by the write: the two values, the two bounds and the entity's step.
+--- code
+1399|           == tm.dhw_step_target_c(cyc, True) == 60.0)
+1400| 
+1402|     hot = ThermalParameters(dhw_setpoint=72.0, dhw_legionella_temp=60.0, dhw_legionella_enabled=False)
+1403|     hot_cycle = ThermalParameters(dhw_setpoint=55.0, dhw_legionella_temp=72.0, dhw_legionella_enabled=True)
+1404|     check("the everyday step target never exceeds the charge limit (dhw_max_temp, 70 over a 72 set-point)",
+1405|           lambda: hot.dhw_max_temp == 70.0 and tm.dhw_step_target_c(hot, False) == 70.0)
+1406|     check("the cycle's step target never exceeds the tank's hard maximum (70 over a 72 disinfection temperature)",
+1407|           lambda: hot_cycle.dhw_hard_max_temp == 70.0 and hot_cycle.dhw_cycle_temp == 72.0
+1408|           and tm.dhw_step_target_c(hot_cycle, True) == 70.0)
+1409| 
+1410|     def owner_gaps():
+1411|         # Every write the arbiter makes against the owner handed the same entity's grid.
+1412|         gaps = []
+1413|         for step in (0.1, 0.5, 1, 5):
+1414|             for configured in (55.0, 57.0, 58.0, 60.4, 72.0):
+1415|                 for disinfection in (50.0, 60.0, 60.3, 72.0):
+1416|                     for cycle in (True, False):
+
+=== [27] tests/card_browser.mjs#2ddcf66622:1791
+/** The visible element tree of the page a figure shows, as a digest: tag and
+ * sorted classes in document order, not descending into an svg, whose path
+ * count follows the plan rather than the page's shape. */
+--- code
+1789|   + "Never edit by hand.";
+1790| 
+1794| async function pageStructure(page, view) {
+1795|   const shape = await page.evaluate((tile) => {
+1796|     const root = window.__card.shadowRoot;
+1797|     const out = [];
+1798|     const walk = (el) => {
+1799|       for (const c of el.children) {
+1800|         const cs = getComputedStyle(c);
+1801|         if (cs.display === "none" || cs.visibility === "hidden" || c.tagName === "STYLE") continue;
+1802|         out.push(c.tagName.toLowerCase() + [...c.classList].sort().map((k) => "." + k).join(""));
+1803|         if (c.tagName.toLowerCase() !== "svg") walk(c);
+1804|       }
+1805|     };
+1806|     walk(tile ? root : root.querySelector("dialog[open]"));
+1807|     return out.join(" ");
+1808|   }, view === "tile" || view.startsWith("process-"));
+
+=== [28] tests/card.mjs#4c37a3a920:9683
+// A hole in the middle must BREAK each dashed edge, not bridge it, and not
+// plot the null as a zero -- a zero would drag the shared temperature axis
+// down and flatten every other curve sharing it.
+--- code
+9681|     !/expected error/.test(hover(flat.card)), hover(flat.card));
+9682| 
+9686|   const gapFrom = 30, gapTo = 40;
+9687|   const gapNulled = new Set(
+9688|     plan.dhw_plan.forecast.slice(gapFrom, gapTo).map((p) => Date.parse(p.t)));
+9689|   const gapped = mkCard((p, i) =>
+9690|     i >= gapFrom && i < gapTo
+9691|       ? { ...p, dhw_temp_lo: null, dhw_temp_hi: null }
+9692|       : p);
+9693|   const gapPaths = dhwPaths(gapped.dump);
+9694|   check("a null in the middle breaks each band edge into two paths",
+9695|     gapPaths.length === 5 && dashed(gapPaths).length === 4,
+9696|     `${gapPaths.length} dhw_temp paths, ${dashed(gapPaths).length} dashed`);
+9697|   const gapPts = ptsOf(gapped.card, "dhw_temp_lo");
+9698|   check("and no null is plotted -- not as a zero, not as anything",
+9699|     gapPts.length > 0 && gapPts.every((q) => !gapNulled.has(q.t)),
+9700|     `${gapPts.filter((q) => gapNulled.has(q.t)).length} nulled steps plotted`);
+
+=== [29] tests/card.mjs#ba91de5401:4526
+// A page name wider than the button's inside wraps inside a taller
+// button rather than running past its border.
+--- code
+4524|         woodName(voice.none) === "Wood furnace tank (500 L), heat store",
+4525|         names(voice.off).join(" | "));
+4528|       const pageW = (g) => Math.max(0, ...[...((/<text class="setup-chip-page"[^>]*>([\s\S]*?)<\/text>/.exec(g) || [])[1] || "")
+4529|         .matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)]
+4530|         .map((m) => vm.runInContext(`setupTextW(${JSON.stringify(m[1])}, 11, false)`, ctx)));
+4531|       const inside = vm.runInContext("SETUP_COL_W - 2 * SETUP_PAD - 2 * SETUP_CHIP_PAD", ctx);
+4532|       check("a page name never runs past its button",
+4533|         groups.every((g) => pageW(g) <= inside) &&
+4534|         // "Heating system and heat storage" is the name wider than it.
+4535|         groups.some((g) => ((/<text class="setup-chip-page"[\s\S]*?<\/text>/
+4536|           .exec(g) || [""])[0].match(/<tspan/g) || []).length === 2),
+4537|         groups.map((g) => `${titleOf(g)}: ${pageW(g).toFixed(1)}/${inside}`).join("; "));
+4538|     }
+4539|   }
+4540|   {
+4541|     const noValve = JSON.parse(JSON.stringify(topo));
+4542|     noValve.valve_mode = "none";
+
+=== [30] tests/replay.py#3eba0e54c2:3680
+# A fixture records no irradiance, and the lane opens no socket: an
+# install on the Open-Meteo source replays with no solar forecast.
+--- code
+3678| 
+3679|         async def no_solar_fetch() -> None:
+3682|             coord._open_meteo = None
+3683| 
+3684|         coord._fetch_solar_forecast = no_solar_fetch
+3685|         from heatpump_optimizer.price_model import entity_priced
+3686| 
+3687|         if not entity_priced(config):
+3688|             async def recorded_prices() -> None:
+3689|                 now = dt_util.now()
+3690|                 day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
+3691|                 span = 2 if now.hour >= 13 else 1
+3692|                 rows = []
+3693|                 # The day's quarters walked in UTC: a wall-clock walk invents the
+3694|                 # spring gap's four quarters and folds the autumn hour onto one.
+3695|                 t = dt_util.as_utc(day0)
+3696|                 while t < day0 + timedelta(days=span):

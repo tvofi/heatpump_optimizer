@@ -1,0 +1,9 @@
+CELL bad_head exit=2 DELIVERY STATUS UNREADABLE: could not build the ledger: Command '['git', 'log', '--first-parent', '--format=%H%x1f%P%x1f%s%x1f%b%x1e', 'v1.0.0..no-such-ref']' returned non-zero exit status 128.
+CELL bad_since exit=2 DELIVERY STATUS UNREADABLE: could not build the ledger: Command '['git', 'log', '--first-parent', '--format=%H%x1f%P%x1f%s%x1f%b%x1e', 'v9.9.9..main']' returned non-zero exit status 128.
+CELL no_repository exit=2 DELIVERY STATUS UNREADABLE: could not build the ledger: Command '['git', 'log', '--first-parent', '--format=%H%x1f%P%x1f%s%x1f%b%x1e', 'v1.0.0..main']' returned non-zero exit status 128.
+RESULT fail_open=0 cells
+CELL null_unrowed exit=1 DELIVERY STATUS OK — 0 rowed, 1 pending, 0 overdue (overdue at 12 commits)
+RESULT null_unrowed_exit=1 status
+RESULT thread_factor=1.000
+RESULT load1=1.58
+RESULT swapins=0 count

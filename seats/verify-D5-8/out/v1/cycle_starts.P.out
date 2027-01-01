@@ -1,0 +1,12 @@
+
+=== Stress and economics ===
+CELL winter/1z/space got=8 floor=13
+RESULT counted_starts=34 starts
+RESULT real_starts=34 starts
+RESULT restarts=34 restarts
+RESULT multi_starts=5 calls
+RESULT real_pauses=39 pauses
+RESULT total_floor=63 pauses
+RESULT thread_factor=1.000
+RESULT load1=2.27
+RESULT swapins=0 count
