@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:<module> CONST 6ad97149",
+  "killed_by": "tests/features_actuation.py",
+  "old": "SENSOR_STEP_K = 1.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`SENSOR_STEP_K = 2.0`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
