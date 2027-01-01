@@ -845,11 +845,14 @@ def covers_now(
     return bool(known_prices_for(entries, [plan_step_start(now)], local_fn))
 
 
-def _tibber_subscription(homes: list[Any]) -> Any:
+def _tibber_subscription(data: dict[str, Any]) -> Any:
     """The first home's subscription, else the only one any home holds (#5188).
 
     Prices differ by area, so several others are named by position, never guessed.
     """
+    homes = ((data.get("data") or {}).get("viewer") or {}).get("homes")
+    if not homes:
+        return PriceFailure("No homes found in Tibber data", NO_HOMES)
     held = {
         n: s for n, home in enumerate(homes, 1)
         if isinstance(home, dict) and (s := home.get("currentSubscription"))
@@ -876,10 +879,7 @@ def prices_from_tibber_payload(
         return PriceFailure("Tibber API returned no data", NO_PRICES)
     if "errors" in data:
         return PriceFailure(f"Tibber API errors: {data['errors']}")
-    homes = ((data.get("data") or {}).get("viewer") or {}).get("homes")
-    if not homes:
-        return PriceFailure("No homes found in Tibber data", NO_HOMES)
-    subscription = _tibber_subscription(homes)
+    subscription = _tibber_subscription(data)
     if isinstance(subscription, PriceFailure):
         return subscription
     if not subscription:
