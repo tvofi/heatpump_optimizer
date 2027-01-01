@@ -5822,6 +5822,8 @@ for _tk_service, _tk_data, _tk_want in (
         and not (_tk_cause and _tk_cause in _tk_msg),
         f"key={_tk_key!r} message={_tk_msg!r} cause={_tk_cause!r}",
     )
+from heatpump_optimizer import services as _tk_services  # noqa: E402
+
 # Every other manual-plan rule the service reaches, each read for its key and
 # for the values it fills, against the call's own input. The slot times carry
 # an explicit offset, so the parsed slot's isoformat() is the caller's string.
@@ -15808,5 +15810,320 @@ async def _ar_update() -> None:
 
 
 _ad_asyncio.run(_ar_update())
+
+R.section("R13-SETTINGS-TABLE — one table of settings, one judge on every door")
+import ast as _st_ast  # noqa: E402
+import copy as _st_copy  # noqa: E402
+import json as _st_json  # noqa: E402
+
+from heatpump_optimizer import comfort_learning as _st_learn, quick_setup as _st_qs  # noqa: E402
+from heatpump_optimizer import slab_seed as _st_slab, store_schema as _st_schema  # noqa: E402
+from heatpump_optimizer import setting_ranges as _st_rng, setting_rules as _st_rules  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig as _StEntry  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _StParams  # noqa: E402
+
+#: Every catalogue the package ships, by language.
+_ST_WORDS = {p.stem: _st_json.loads(p.read_text(encoding="utf-8")) for p in sorted((_CR_PKG / "translations").glob("*.json"))}
+_ST_BASE = {"tibber_token": "x", "weather_entity": "weather.home"}
+_ST_TANK = {"buffer_tank_temp_entity": "sensor.tank", "buffer_tank_volume": 500.0}
+#: Each rule of the judge: its page, what is entered, and what makes the pair whole again.
+_ST_PAIRS = {
+    "grid_fee_needs_entity": ("grid_fees", {"grid_fee_mode": "entity"}, {"grid_fee_entity": "sensor.fee"}),
+    "disinfection_control_needs_entity": ("hot_water_tank", {"dhw_disinfection_mode": "control"}, {"dhw_disinfection_switch_entity": "switch.d"}),
+    "freq_control_needs_number": ("entities_metering", {"freq_control_mode": "control"}, {"compressor_freq_entity": "number.hz"}),
+    "freq_control_needs_modulating": (
+        "entities_metering", {"freq_control_mode": "control", "compressor_freq_entity": "number.hz", "compressor_modulation": "on_off"},
+        {"compressor_modulation": "modulating"}),
+    "tank_read_as_loop": ("entities", {**_ST_TANK, "floor_return_temp_entity": "sensor.tank"}, {"floor_return_temp_entity": "sensor.loop"}),
+    "price_vat_is_a_rate": ("entities", {"price_vat": 0.25}, {"price_vat": 1.25}),
+    "silent_mode_fraction_uncapped": ("grid_connection", {"silent_mode_windows": "22:00-06:00"}, {"silent_mode_power_fraction": 0.6}),
+    "fuse_guard_needs_fuse": ("grid_connection", {"fuse_guard_enabled": True}, {"main_fuse_amperes": 16}),
+    "pv_needs_peak_power": ("solar_pv", {"pv_enabled": True}, {"pv_peak_kw": 8.0}),
+    "grid_fee_rules_unused": ("grid_fees", {"grid_fee_rules": "06:00-22:00 = 0.25"}, {"grid_fee_mode": "rules"}),
+    "peak_offpeak_unused": ("grid", {"peak_tariff_enabled": True, "peak_tariff_hours": "07:00-19:00"}, {"peak_tariff_offpeak_factor": 0.5}),
+}
+_st_codes = {rule.code for rule in _st_rules.RULES}
+R.check("every rule of the judge is driven below, by name", _st_codes == _ST_PAIRS.keys(), str(sorted(_st_codes ^ _ST_PAIRS.keys())))
+_st_got = {}
+for _st_code, (_st_page, _st_entered, _st_mended) in _ST_PAIRS.items():
+    _st_got[_st_code] = (
+        _st_code in _st_rules.refusals(_st_entered, _ST_BASE).values(),
+        _st_rules.refusals({**_st_entered, **_st_mended}, _ST_BASE),
+        _st_rules.refusals({"target_temperature": 21.5}, {**_ST_BASE, **_st_entered}),
+        _st_rules.refusals(_st_entered, {**_ST_BASE, **_st_entered}),
+    )
+R.check(
+    "a save that makes a pair faulty is refused; the whole pair, an unrelated save over a stored fault and the same "
+    "values posted again are not",
+    all(got == (True, {}, {}, {}) for got in _st_got.values()), str({k: v for k, v in _st_got.items() if v != (True, {}, {}, {})}))
+_st_standing = {code: [_st_rules.standing(config) for config in (_ST_BASE, {**_ST_BASE, "price_source": "entity", **entered},
+                                                                  {**_ST_BASE, "price_source": "entity", **entered, **mended})]
+                for code, (_page, entered, mended) in _ST_PAIRS.items()}
+R.check(
+    "the three pairs that do harm while they stay stored are found at a start, by their own name alone; a whole pair and "
+    "the pairs without effect are not",
+    {code for code, (none, held, whole) in _st_standing.items() if held.get(code)}
+    == {"grid_fee_needs_entity", "tank_read_as_loop", "price_vat_is_a_rate"}
+    and all(sum(held.values()) == held.get(code, False) and not any(none.values()) and not any(whole.values())
+            for code, (none, held, whole) in _st_standing.items()), str(_st_standing))
+R.check("a multiplier no price is read with raises no notice, and a zero one reads as the default",
+        not _st_rules.standing({**_ST_BASE, "price_vat": 0.25})["price_vat_is_a_rate"]
+        and not _st_rules.standing({**_ST_BASE, "price_source": "entity", "price_vat": 0.0})["price_vat_is_a_rate"]
+        and _st_rules.refusals({"price_vat": 0.0}, _ST_BASE) == {"price_vat": "price_vat_is_a_rate"}
+        and [_st_rules.refusals({"price_vat": v}, _ST_BASE) == {} for v in (0.5, 0.8, 1.25)] == [True] * 3, "")
+_st_plants = {
+    "a small tank without a valve": {"buffer_tank_volume": 35.0}, "a store": {"buffer_tank_volume": 100.0},
+    "a small tank behind a valve": {"buffer_tank_volume": 35.0, "mixing_valve_mode": "smart_read"},
+    "a hand-set valve": {"buffer_tank_volume": 35.0, "mixing_valve_mode": "manual"},
+}
+_st_same = {"buffer_tank_temp_entity": "sensor.t", "floor_return_temp_entity": "sensor.t"}
+_st_loops = {name: _st_slab.tank_read_as_loop({**plant, **_st_same}) for name, plant in _st_plants.items()}
+R.check("one sensor for tank and loop is a fault around a store or a valve, and allowed where both may be one water",
+        _st_loops == {"a small tank without a valve": False, "a store": True, "a small tank behind a valve": True, "a hand-set valve": True}
+        and not _st_slab.tank_read_as_loop({"buffer_tank_volume": 500.0}), str(_st_loops))
+_st_house = {"buffer_tank_volume": 500.0, "buffer_tank_temp_entity": "sensor.t"}
+_st_limits = [_st_slab.above_room_limit(c, _StParams.from_config(c)) for c in (
+    {**_st_house, "floor_return_temp_entity": "sensor.t"}, {**_st_house, "floor_return_temp_entity": "sensor.loop"})]
+_st_calm = SimpleNamespace(mode=SimpleNamespace(dhw=False, space_heat=True), mode_observed=True, defrosting=False)
+_st_reading = SimpleNamespace(ok=True, value=23.0)
+R.check("a stored tank sensor no longer warms the modelled floor, however near the room it reads; the loop's own sensor does",
+        [_st_slab.judge(_st_reading, 21.0, _st_calm, limit_k=k) for k in _st_limits] == [False, True], str(_st_limits))
+# The judge asks the absent key and the value the form shows for it the same question (``_ABSENT_FALLBACKS``).
+_st_absent = [
+    (rule.code, key) for rule in _st_rules.RULES for key in rule.asks if key in _ze_cf._ABSENT_FALLBACKS
+    for _page, entered, _mended in (_ST_PAIRS[rule.code],)
+    if rule.broken(_StEntry.from_mapping({k: v for k, v in {**_ST_BASE, **entered}.items() if k != key}))
+    != rule.broken(_StEntry.from_mapping({**_ST_BASE, **entered, key: _ze_cf._ABSENT_FALLBACKS[key]}))
+]
+R.check("the judge answers an absent setting as the value its form shows for it", not _st_absent, str(_st_absent))
+
+
+def _st_flow(conf):
+    flow = _ze_cf.HeatPumpOptimizerOptionsFlow(FakeEntry(data=dict(conf)))
+    flow.hass = FakeHass()
+    return flow
+
+
+async def _st_doors():
+    """Each door a faulty pair can come in by: the options page, the wizard, the pre-fill, the card's action."""
+    pages = {}
+    for code, (page, entered, _mended) in _ST_PAIRS.items():
+        keys = {row.key for row in _st_rng.OPTION_ROWS if row.step == page}
+        stored = {**_ST_BASE, **{k: v for k, v in entered.items() if k not in keys}}
+        form = await getattr(_st_flow(stored), f"async_step_{page}")({k: v for k, v in entered.items() if k in keys})
+        pages[code] = form.get("errors") or {}
+    R.check("the options page of each pair refuses it, on a field it shows",
+            all(pages[code].get(field) == code for code, field in ((r.code, r.field) for r in _st_rules.RULES)), str(pages))
+    wizard = _ze_cf.HeatPumpOptimizerConfigFlow()
+    wizard.hass = FakeHass()
+    wizard._data = {**_ST_BASE, "buffer_tank_volume": 500.0}
+    pair = {"buffer_tank_temp_entity": "sensor.t", "floor_return_temp_entity": "sensor.t", "indoor_temp_entity": "sensor.in"}
+    sensors = [await wizard.async_step_user_sensors({"plant": pair})]
+    shown = {str(m): (m.description or {}).get("suggested_value") for m in sensors[0]["data_schema"].schema}
+    kept = "floor_return_temp_entity" not in wizard._data
+    sensors.append(await wizard.async_step_user_sensors({**pair, "floor_return_temp_entity": "sensor.loop"}))
+    R.check("the wizard's sensor page refuses one sensor for two waters, shows what was picked, and goes on once corrected",
+            sensors[0].get("errors") == {"floor_return_temp_entity": "tank_read_as_loop"} and kept
+            and shown["indoor_temp_entity"] == "sensor.in" and not sensors[1].get("errors")
+            and wizard._data["floor_return_temp_entity"] == "sensor.loop", str((sensors[0].get("errors"), shown)))
+    hass = FakeHass()
+    hass.states.set("sensor.tank", FakeState("40", attributes={"device_class": "temperature"}))
+    hass.states.set("sensor.loop", FakeState("25", attributes={"device_class": "temperature"}))
+    entry = FakeEntry(data=dict(_ST_BASE), options={**_ST_TANK, "dhw_disinfection_mode": "control", "dhw_disinfection_switch_entity": "switch.d"}, entry_id="st")
+    hass.config_entries.entries.append(entry)
+    entry.state = _cr_svc.ConfigEntryState.LOADED
+    said = []
+    for key, entity in (("floor_return_temp_entity", "sensor.tank"), ("dhw_disinfection_switch_entity", ""), ("floor_return_temp_entity", "sensor.loop")):
+        try:
+            await _cr_svc.handle_assign_entity(hass, _AsCall("heatpump_optimizer", "assign_entity", {"key": key, "entity_id": entity}))
+            said.append(None)
+        except _cr_svc.ServiceValidationError as err:
+            said.append((err.translation_key, str(err) != err.translation_key))
+    R.check("the card's assign action refuses the same pairs with a text of their own, and takes the right sensor",
+            said == [("setting_tank_read_as_loop", True), ("setting_disinfection_control_needs_entity", True), None]
+            and entry.options["floor_return_temp_entity"] == "sensor.loop", str(said))
+
+
+_ad_asyncio.run(_st_doors())
+
+_st_sent = [
+    f"{rule.code}.{lang}" for lang in _ST_WORDS for rule in _st_rules.RULES
+    if rule.code not in _ST_WORDS[lang]["options"]["error"]
+    or (rule.stands and not {"title", "description"} <= _ST_WORDS[lang]["issues"].get(f"setting_{rule.code}", {}).keys())
+]
+R.check("every rule has its error text, and its notice where it has one, in every language", not _st_sent, str(_st_sent))
+
+
+# -- quick setup ----------------------------------------------------------------
+_st_wood = {_st_qs.FIELD_WOOD_BUFFER_TANK: False, "wood_tank_top_entity": "sensor.a", "wood_tank_bottom_entity": "sensor.b"}
+R.check("a wood tank answered no stores neither probe, and a yes stores both (#5099)",
+        not {"wood_tank_top_entity", "wood_tank_bottom_entity"} & _st_qs.derive(_st_wood).keys()
+        and not _st_qs.stored_answers(_st_qs.derive(_st_wood)).get(_st_qs.FIELD_WOOD_BUFFER_TANK)
+        and {"wood_tank_top_entity", "wood_tank_bottom_entity"} <= _st_qs.derive({**_st_wood, _st_qs.FIELD_WOOD_BUFFER_TANK: True}).keys(), "")
+
+
+async def _st_combi():
+    """One combi answer over the houses quick setup can describe: what is stored, and what the model then runs."""
+    got = {}
+    for store in ("separate", "layered", "uniform", "tank_in_tank"):
+        for valve in ("none", "smart_read"):
+            for hot_water in (True, False):
+                flow = _ze_cf.HeatPumpOptimizerConfigFlow()
+                flow.hass = FakeHass()
+                flow._quick_path, flow._data = True, dict(_ST_BASE)
+                answers = {_st_qs.FIELD_DHW_TANK: hot_water, _st_qs.FIELD_BUFFER_TANK: True, "combi_store": store, "mixing_valve_mode": valve}
+                form = await flow.async_step_quick_setup(answers)
+                fields = {str(m) for m in form["data_schema"].schema} if form.get("type") == "form" else set()
+                got[store, valve, hot_water] = (form.get("errors") or {}, "mixing_valve_mode" in fields,
+                                                _StParams.from_config(flow._data).one_store, flow._data.get("combi_charge_below"))
+    return got
+
+
+_st_stores = _ad_asyncio.run(_st_combi())
+R.check("two separate tanks are stored as before: no combi key, no error, no valve asked",
+        all(v == ({}, False, False, None) for k, v in _st_stores.items() if k[0] == "separate"), str(_st_stores))
+R.check("a combi store with a valve and hot water runs as one tank; without either the page says so and asks for the valve",
+        all(v[:3] == (({}, False, True) if k[1:] == ("smart_read", True) else ({"combi_store": "combi_needs_store"}, True, False))
+            for k, v in _st_stores.items() if k[0] != "separate"), str(_st_stores))
+
+# -- the actions ----------------------------------------------------------------
+_st_zone = [SimpleNamespace(effective_config=c) for c in ({}, {"two_zone_mode": "on"}, {"two_zone_mode": "off"})]
+
+
+def _st_refused(coord, params):
+    try:
+        _cr_svc._refuse_unread_zone_fields([("e", coord)], params)
+    except _cr_svc.ServiceValidationError as err:
+        return err.translation_key.removeprefix("set_thermal_params_")
+    return None
+
+
+_st_calls = ({"house_thermal_mass": 9.0}, {"upper_floor_thermal_mass": 9.0}, {"house_thermal_mass": 9.0, "upper_floor_thermal_mass": 9.0}, {"window_area": 9.0})
+_st_zones = [[_st_refused(coord, call) for call in _st_calls] for coord in _st_zone]
+R.check("a call is judged on the zones it leaves: a house figure beside the floor figure that turns two zones on is refused (#5111)",
+        _st_zones == [[None, None, "house_field_two_zone", None], ["house_field_two_zone", None, "house_field_two_zone", None],
+                      [None, "zone_field_one_zone", "zone_field_one_zone", None]], str(_st_zones))
+
+
+async def _st_simulate():
+    """A what-if over two entries whose second has an overlapping window: nothing is solved before the refusal."""
+    solved = []
+
+    def coord(name, config):
+        async def simulate(asked, steady):
+            solved.append((name, asked.get("quiet_off_windows")))
+            return {"cost": 1.0}
+        return SimpleNamespace(effective_config=config, async_simulate=simulate)
+    hass = FakeHass()
+    for name, config in (("a", {}), ("b", {"dhw_enabled": True, "dhw_windows": "06:00-08:00"})):
+        entry = FakeEntry(data=dict(_ST_BASE), entry_id=name)
+        entry.state, entry.runtime_data = _cr_svc.ConfigEntryState.LOADED, coord(name, config)
+        hass.config_entries.entries.append(entry)
+    try:
+        await _cr_svc.handle_simulate_plan(hass, _AsCall("heatpump_optimizer", "simulate_plan", {"quiet_off_windows": "07:00-09:00"}))
+        refused = None
+    except _cr_svc.ServiceValidationError as err:
+        refused = err.translation_key
+    before = list(solved)
+    await _cr_svc.handle_simulate_plan(hass, _AsCall("heatpump_optimizer", "simulate_plan", {"quiet_off_windows": "10:00-11:00"}))
+    return refused, before, solved
+
+
+_st_sim = _ad_asyncio.run(_st_simulate())
+R.check("a what-if the second home refuses solves for neither; one both take is solved once for each (#5113)",
+        _st_sim[0] is not None and _st_sim[1] == [] and [n for n, _w in _st_sim[2]] == ["a", "b"], str(_st_sim))
+
+
+def _st_form_differs(forms):
+    """Every number and every choice of the actions' forms against the schema that takes it."""
+    schemas = {name: getattr(_cr_svc, attr) for name, attr in _ST_SCHEMAS.items()}
+    bad, seen = [], 0
+    for service, schema in schemas.items():
+        rules = {str(k): v for k, v in schema.schema.items()}
+        for field, row in forms[service].items():
+            form, rule = row["selector"], rules.get(field)
+            rule = rule[0] if isinstance(rule, list) else rule
+            if "number" in form:
+                took = _or_schema_ranges(schema)[field]
+                if took is None: continue
+                seen += 1
+                if (form["number"]["min"], form["number"]["max"]) != took:
+                    bad.append((service, field, took))
+            elif "select" in form:
+                seen += 1
+                words = form["select"].get("translation_key")
+                told = [_ST_WORDS[lang]["selector"].get(words, {}).get("options", {}).keys() for lang in _ST_WORDS]
+                if {*rule.container} != {*form["select"]["options"]} or any(t != {*form["select"]["options"]} for t in told):
+                    bad.append((service, field, words))
+    return bad, seen
+
+
+_ST_SCHEMAS = {
+    "apply_schedule": "SERVICE_SCHEMA_APPLY_SCHEDULE", "simulate_plan": "SERVICE_SCHEMA_SIMULATE_PLAN", "assign_entity": "SERVICE_SCHEMA_ASSIGN_ENTITY",
+    "set_thermal_parameters": "SERVICE_SCHEMA_SET_THERMAL_PARAMS", "set_boost": "SERVICE_SCHEMA_SET_BOOST", "set_mode": "SERVICE_SCHEMA_SET_MODE",
+    "apply_topology": "SERVICE_SCHEMA_APPLY_TOPOLOGY", "restore_learned_snapshot": "SERVICE_SCHEMA_RESTORE_SNAPSHOT",
+    "reset_heat_loss_learners": "SERVICE_SCHEMA_RESET_HEAT_LOSS", "factory_reset": "SERVICE_SCHEMA_FACTORY_RESET", "debug_collect": "SERVICE_SCHEMA_DEBUG_COLLECT",
+}
+_st_forms = _st_form_differs(_or_forms)
+R.check("every number of an action's form offers the range the action takes, and every choice its options, worded in every language (#5147, #5325)",
+        not _st_forms[0] and _st_forms[1] >= 50, str(_st_forms))
+_st_drift = _st_copy.deepcopy(_or_forms)
+_st_drift["set_thermal_parameters"]["buffer_cooling_rate"]["selector"]["number"]["max"] = 30.0
+del _st_drift["set_mode"]["mode"]["selector"]["select"]["translation_key"]
+R.check("null control: a drifted bound and a choice without words are seen", len(_st_form_differs(_st_drift)[0]) == 2, str(_st_form_differs(_st_drift)[0]))
+
+_st_english = [
+    f"{path.name}:{node.lineno}" for path in sorted(_CR_PKG.glob("*.py")) for node in _st_ast.walk(_st_ast.parse(path.read_text(encoding="utf-8")))
+    if isinstance(node, _st_ast.Call) and node.args and any(k.arg == "translation_key" for k in node.keywords)
+    and getattr(node.func, "id", "") in ("HomeAssistantError", "ServiceValidationError", "UpdateFailed", "ConfigEntryAuthFailed")
+]
+R.check("no translated error carries a second, English text (#5172)", not _st_english, str(_st_english))
+
+# -- the learner ----------------------------------------------------------------
+_st_low, _st_high = _st_rng.option_range("comfort_weight")
+_st_weights = [_st_low, 0.3, 0.9, 1.0, 5.0, _st_high]
+R.check("turning comfort learning on leaves every weight the form offers as it is (#5397)",
+        [_st_learn.ComfortLearner(configured_weight=w, learned_weight=w).effective_weight for w in _st_weights] == _st_weights, "")
+_st_old = _st_learn.ComfortLearner.from_dict(
+    {"configured_weight": 5.0, "learned_weight": 33.0, "evidence": 1.5, "overrides": 4, "last_update": None, "history": []}, 5.0)
+R.check("a weight learned above the form's highest by an older version keeps its evidence and comes down to that highest",
+        (_st_old.learned_weight, _st_old.evidence, _st_old.overrides) == (_st_high, 1.5, 4)
+        and [_st_schema.admitted("accuracy", {"comfort": {"learned_weight": v, "configured_weight": v}}) for v in (33.0, _st_low, 41.0, _st_low / 2)]
+        == [True, True, False, False], str(_st_old))
+
+# -- what a refusal says --------------------------------------------------------
+_st_refusals = {
+    "comfort": {"target_temperature": 21.0, "min_temperature": 22.0, "max_temperature": 20.0, "comfort_temp_day": 21.0, "comfort_temp_night": 22.5,
+                "day_start_hour": 10, "day_end_hour": 9, "night_min_offset": 0.0},
+    "thermal_model": {"heat_pump_min_power": 6.0, "heat_pump_max_power": 5.0},
+    "entities_metering": {"compressor_freq_min_hz": 90, "compressor_freq_max_hz": 30},
+}
+
+
+async def _st_named():
+    out = {}
+    for page, typed in _st_refusals.items():
+        form = await getattr(_st_flow(_ST_BASE), f"async_step_{page}")(typed)
+        out[page] = (form.get("errors"), (form.get("description_placeholders") or {}).get("refused_fields", ""))
+    form = await _st_flow({**_ST_BASE, "compressor_modulation": "on_off"}).async_step_entities_metering(
+        {"freq_control_mode": "control", "compressor_freq_entity": "number.hz"})
+    out["page"] = (form.get("description_placeholders") or {}).get("page")
+    return out
+
+
+_st_said = _ad_asyncio.run(_st_named())
+R.check("a refused number names what it would take beside the others, not its whole range (#4423)",
+        "(14 – 21 °C)" in _st_said["comfort"][1] and "(21 – 28 °C)" in _st_said["comfort"][1] and "(11 – 24" in _st_said["comfort"][1]
+        and "(0 – 5 kW)" in _st_said["thermal_model"][1] and "(1 – 29 Hz)" in _st_said["entities_metering"][1], str(_st_said))
+R.check("the frequency refusal names the other page by its own title (#5149)", bool(_st_said["page"]), str(_st_said["page"]))
+_st_mute = [f"{lang}.{code}" for lang in _ST_WORDS for code in (
+    "min_above_target", "max_below_target", "night_above_day", "day_window_empty", "comfort_outside_band", "night_below_limit", "min_power_above_max")
+    for flow in ("config", "options") if "{refused_fields}" not in _ST_WORDS[lang][flow]["error"][code]]
+R.check("each of those texts holds the place for it, in both flows and every language", not _st_mute, str(_st_mute))
+_st_groups = {row.key: row.group for row in _st_rng.OPTION_ROWS if row.step == "entities"}
+R.check("the sensor page's price, temperature and set-point fields stand under headings of their own (#5304)",
+        {_st_groups[k] for k in ("price_entity", "price_vat", "price_surcharge")} == {"pricing"}
+        and {k for k, g in _st_groups.items() if g == "temperatures"} == {"indoor_temp_entity", "outdoor_temp_entity"}
+        and sum(g == "space_setpoint" for g in _st_groups.values()) == 8, str(_st_groups))
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

@@ -12,6 +12,7 @@ from typing import Any, Final, NamedTuple
 
 from . import const as c, freq_control, grid_fee
 from .entry_config import EntryConfig
+from .setting_ranges import OPTION_ROWS, STORED, absent_value
 from .slab_seed import tank_read_as_loop
 
 #: The lowest VAT multiplier that can be one: a rate typed for it (0.25 for 25 %) is under it, a partly exempt price (0.8) over.
@@ -89,10 +90,14 @@ RULES: Final[tuple[Rule, ...]] = (
 )
 
 
+#: What an unstored setting runs with: a page posts it back untouched.
+_ABSENT: Final[Mapping[str, Any]] = {row.key: value for row in OPTION_ROWS if (value := absent_value(row)) is not STORED}
+
+
 def _changed(key: str, saved: Mapping[str, Any], current: Mapping[str, Any]) -> bool:
-    """Whether the save gives ``key`` another value; an emptied field and an absent one are the same."""
-    before, after = current.get(key), saved.get(key, current.get(key))
-    return bool((before or after) and not c.same_setting(before, after))
+    """Whether the save gives ``key`` another value than the one it runs with; an emptied field and an absent one are the same."""
+    before, after = (_ABSENT.get(key) if (value := config.get(key)) is None else value for config in (current, {**current, **saved}))
+    return not c.same_setting(before, after) and (before, after) not in (("", None), (None, ""))
 
 
 def refusals(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:

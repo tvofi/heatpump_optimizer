@@ -591,6 +591,15 @@ OPTION_ROWS: Final[tuple[Row, ...]] = (
 _NUMBERS: Final[dict[str, Number]] = {row.key: row.field for row in OPTION_ROWS if isinstance(row.field, Number)}
 
 
+def absent_value(row: Row) -> Any:
+    """What the integration runs with, and the form shows, while ``row``'s setting is not stored; ``STORED`` when neither is fixed."""
+    if row.default is STORED:
+        return None
+    if isinstance(row.default, Suggested):
+        return STORED if row.default.fallback is None else row.default.fallback
+    return STORED if row.default is DYNAMIC or isinstance(row.default, (Computed, Follows)) else row.default
+
+
 def number(key: str) -> Number:
     """The number field of ``key``; ``KeyError`` for a setting that is no number."""
     return _NUMBERS[key]

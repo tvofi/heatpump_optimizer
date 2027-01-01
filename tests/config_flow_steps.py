@@ -999,7 +999,7 @@ async def duplicate_and_null_control():
         flat_invalid
         and nested_ok
         and const.CONF_WEATHER_ENTITY not in nested
-        and nested.get("indoor", {}).get(const.CONF_INDOOR_TEMP_ENTITY)
+        and nested.get("temperatures", {}).get(const.CONF_INDOOR_TEMP_ENTITY)
         == "sensor.indoor"
         and lifted.get(const.CONF_INDOOR_TEMP_ENTITY) == "sensor.indoor"
         and lifted.get(const.CONF_HEAT_PUMP_SWITCH_ENTITY)
@@ -4601,7 +4601,7 @@ async def residual_statement_branches():
     try:
         config_flow._USER_SENSORS_GROUPS = (
             (
-                "indoor",
+                "temperatures",
                 (const.CONF_INDOOR_TEMP_ENTITY, const.CONF_OUTDOOR_TEMP_ENTITY),
             ),
         )
@@ -4619,7 +4619,7 @@ async def residual_statement_branches():
         "user_sensors",
         "happy",
         "the flat fields and the sections are one table: rebound to one group, both hold exactly its two pickers",
-        set(one_sections) == {"indoor"}
+        set(one_sections) == {"temperatures"}
         and one_flat == {const.CONF_INDOOR_TEMP_ENTITY, const.CONF_OUTDOOR_TEMP_ENTITY},
         f"sections={sorted(one_sections)} flat={sorted(one_flat)}",
     )
@@ -4627,7 +4627,7 @@ async def residual_statement_branches():
         "user_sensors",
         "happy",
         "the intact grouping table hides nothing: only the three sections, holding every flat field",
-        set(intact) == {"indoor", "solar", "plant"} and in_sections == intact_flat and len(intact_flat) == 14
+        set(intact) == {"temperatures", "solar", "plant"} and in_sections == intact_flat and len(intact_flat) == 14
         and all(value.options == {"collapsed": False} for value in intact.values()),
         f"keys={sorted(intact)} missing={sorted(intact_flat - in_sections)}",
     )
@@ -6645,7 +6645,7 @@ async def self_check():
             sensors_schema(nested)
         except (vol.Invalid, vol.MultipleInvalid):
             nested_ok = False
-        caught = not (nested_ok and isinstance(nested.get("indoor"), dict))
+        caught = not (nested_ok and isinstance(nested.get("temperatures"), dict))
         outcomes.append(
             (
                 "user_sensors nest is identity",
@@ -7111,7 +7111,7 @@ _NOOP_ALT = {
 # device_prefill.py reads no configuration: it is handed registry records, and
 # a key there is a role its tables resolve.
 # The zones page's submit lives in zone_flow.py, so it is skipped as a writer too.
-_NOOP_STATIC_SKIP = ("config_flow.py", "setting_ranges.py", "const.py", "device_prefill.py", "diagnostics.py", "zone_flow.py")
+_NOOP_STATIC_SKIP = ("config_flow.py", "setting_ranges.py", "setting_rules.py", "const.py", "device_prefill.py", "diagnostics.py", "zone_flow.py")
 
 
 def _noop_hass(now):
@@ -7251,7 +7251,7 @@ def _noop_candidates():
     """Every unstored key an untouched page can post, with the value it posts."""
     out = {}
     for row in config_flow._OPTION_FIELDS:
-        fallback = config_flow._absent_fallback(row)
+        fallback = setting_ranges.absent_value(row)
         if fallback is not config_flow.STORED:
             out[row.key] = fallback
     out.update(config_flow._QUESTIONNAIRE_DEFAULTS)
@@ -7677,7 +7677,7 @@ async def untouched_option_pages_do_not_reload():
         page.step for page in config_flow._OPTION_PAGES
         if any(
             row.key in config_flow._ABSENT_IS_NOT_DEFAULT and row.key not in minimal
-            and config_flow._absent_fallback(row) is not config_flow.STORED
+            and setting_ranges.absent_value(row) is not config_flow.STORED
             and not (
                 no_dhw
                 and row.key in config_flow._DHW_PRESENCE_PAIR_DEFAULTS
@@ -8198,7 +8198,7 @@ async def options_modbus_prefill():
     power = await submit(flow_low, step, {const.CONF_HEAT_PUMP_MAX_POWER: 1.0})
     check(
         f"opt_{step}", "error", "a maximum power below the stored minimum is refused",
-        shows(power, step) and power.get("errors") == {"base": "min_power_above_max"}
+        shows(power, step) and power.get("errors") == {const.CONF_HEAT_PUMP_MAX_POWER: "min_power_above_max"}
         and entry_low.options == {const.CONF_HEAT_PUMP_MIN_POWER: 2.0},
         f"errors={power.get('errors')} options={entry_low.options}",
     )
@@ -8603,6 +8603,7 @@ async def config_flow_quick_setup():
             const.CONF_HEATED_AREA,
             const.CONF_UPPER_EMITTER,
             const.CONF_LOWER_EMITTER,
+            const.CONF_COMBI_STORE,
         },
         f"keys={sorted(rendered_keys(form))}",
     )
@@ -8728,9 +8729,9 @@ async def options_quick_setup():
     )
     check(
         "opt_quick_setup", "happy",
-        "the page asks exactly the questions the initial flow's quick setup asks",
+        "the page asks the initial flow's quick-setup questions, less the combi store its own page holds",
         shows(form, "quick_setup")
-        and rendered_keys(form) == rendered_keys(initial_form)
+        and rendered_keys(form) | {const.CONF_COMBI_STORE} == rendered_keys(initial_form)
         and after_save_offered,
         f"keys={sorted(rendered_keys(form))} after_save={after_save_offered}",
     )
@@ -9386,7 +9387,7 @@ async def every_price_source_is_read_before_it_is_saved():
     pages = {
         const.CONF_PRICE_ENTITY: ("entities", {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY}, series),
         const.CONF_GRID_FEE_ENTITY: ("grid_fees", {const.CONF_GRID_FEE_MODE: "entity"}, number),
-        const.CONF_PV_EXPORT_PRICE_ENTITY: ("solar_pv", {const.CONF_PV_ENABLED: True}, number),
+        const.CONF_PV_EXPORT_PRICE_ENTITY: ("solar_pv", {const.CONF_PV_ENABLED: True, const.CONF_PV_PEAK_KW: 5.0}, number),
         const.CONF_SCENARIO_ENTITY: ("scenario_savings", {
             const.CONF_SCENARIO_SAVINGS_ENABLED: True, const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_TEMPLATE,
             const.CONF_SCENARIO_TEMPLATE: const.SCENARIO_TEMPLATE_ENTITY, const.CONF_SCENARIO_CURRENCY_FACTOR: 1.0}, series),
@@ -12118,12 +12119,20 @@ async def hot_water_step_suggests_what_the_model_runs():
         check("dhw", "happy", "a stored no beside a tank sensor is suggested back",
               schema_default(again, key) is False, str(schema_default(again, key)))
 
-        for sensor, typed in ((True, False), (False, True)):
-            flow, page = await _to_hot_water_step(sensor)
-            refused = await submit(flow, "dhw", {**_shown_values(page), key: typed, const.CONF_DHW_WINDOWS: "nonsense"})
-            check("dhw", "error", f"a refused hot water page keeps the typed {typed}",
-                  bool(refused.get("errors")) and schema_default(refused, key) is typed,
-                  f"{refused.get('errors')} {schema_default(refused, key)}")
+        flow, page = await _to_hot_water_step(False)
+        refused = await submit(flow, "dhw", {**_shown_values(page), key: True, const.CONF_DHW_WINDOWS: "nonsense"})
+        check("dhw", "error", "a refused hot water page keeps the typed True",
+              bool(refused.get("errors")) and schema_default(refused, key) is True,
+              f"{refused.get('errors')} {schema_default(refused, key)}")
+        # D17-s2-73: hot water answered off leaves its other fields unread.
+        for name, bad in ((const.CONF_DHW_WINDOWS, {const.CONF_DHW_WINDOWS: "nonsense"}),
+                          (const.CONF_DHW_MIN_TEMP, {const.CONF_DHW_MIN_TEMP: 50.0, const.CONF_DHW_SETPOINT: 52.0})):
+            flow, page = await _to_hot_water_step(True)
+            went_on = await submit(flow, "dhw", {**_shown_values(page), key: False, **bad})
+            check("dhw", "happy", f"without hot water a faulty {name} neither stops the page nor is stored",
+                  not went_on.get("errors") and went_on.get("step_id") == "weather_sensitivity"
+                  and flow._data.get(key) is False and name not in flow._data,
+                  f"{went_on.get('step_id')} {went_on.get('errors')} {flow._data.get(name)}")
     finally:
         config_flow.async_get_clientsession = real
 

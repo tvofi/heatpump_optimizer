@@ -186,7 +186,7 @@ def price_entity_error(hass: HomeAssistant, view: Mapping[str, Any], current: Ma
     if not entity_id:
         return "price_entity_required"
     newly = newly_read(CONF_PRICE_ENTITY, view, current, _reads_price_entity)
-    return series_error(hass.states.get(entity_id), view, hass, figure_currency(hass, price_feed(view))) if newly else None
+    return series_error(hass.states.get(entity_id), hass, view, figure_currency(hass, price_feed(view))) if newly else None
 
 
 # The first-screen answers that identify the plant an entry describes
@@ -1777,7 +1777,9 @@ def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str,
             problem = "silent_mode_window_too_short"
         if problem is not None:
             errors[key] = problem
-    if CONF_SILENT_MODE_WINDOWS not in errors:
+    if CONF_SILENT_MODE_WINDOWS in errors:
+        errors.pop(CONF_SILENT_MODE_FRACTION, None)  # the schedule first, then what it is kept at
+    else:
         errors.update(_silent_floor_errors(saved, current, CONF_SILENT_MODE_FRACTION))
     if {CONF_DHW_SETPOINT, CONF_DHW_MIN_TEMP} & saved.keys() and _dhw_min_too_close(
         saved, current
@@ -1856,22 +1858,11 @@ _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
 })
 
 
-def _absent_fallback(row: _F) -> Any:
-    """What the form shows for an absent ``row.key``; ``STORED`` when none."""
-    if row.default is STORED:
-        return None
-    if isinstance(row.default, Suggested):
-        return STORED if row.default.fallback is None else row.default.fallback
-    if row.default is DYNAMIC or isinstance(row.default, (Computed, Follows)):
-        return STORED
-    return row.default
-
-
 #: Every unstored key an untouched page may post, with the value the integration already runs with.
 _ABSENT_FALLBACKS: Final[dict[str, Any]] = {
     key: fallback
     for key, fallback in [
-        *((row.key, _absent_fallback(row)) for row in _OPTION_FIELDS),
+        *((row.key, setting_ranges.absent_value(row)) for row in setting_ranges.OPTION_ROWS),
         *_QUESTIONNAIRE_DEFAULTS.items(),
     ]
     if fallback is not STORED and key not in _ABSENT_IS_NOT_DEFAULT
@@ -2171,7 +2162,7 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
     ) -> ConfigFlowResult:
         """Optional entity pickers, after credentials (#198)."""
         errors: dict[str, str] = {}
-        shown = _in_force(self._reconfigure_entry) if self._reconfigure_entry else {}
+        shown = {**self._reconfigured, **self._data}
         if user_input is not None:
             flat = _flatten_section_input(dict(user_input))
             emptied = {key: None for _group, keys in _USER_SENSORS_GROUPS for key in keys}
