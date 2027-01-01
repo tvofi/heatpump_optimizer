@@ -32,7 +32,8 @@ The reader is any orchestrator or seat resuming cold.
   hash, `hpo-fixer 0123456789ab` (`hpo_exec.sh` does in an Antigravity seat).
   The hash is of the session's random id and names no person; `tools/ci/seats.py`
   tells by it whether one session wrote and reviewed. Never set the plain name
-  over it. Check `git log -1 --format='%an <%ae>'` after each commit.
+  over it. Start the relay and the train from a session's shell: they inherit its
+  id, and without one their merges name no session. Check `git log -1 --format='%an <%ae>'` after each commit.
 - **Standing seats**, each on its own contract in `dev/governance/roles/`, all
   sharing the terms in `standing.md`: `standing-merge.md` (operates the train,
   never chooses what merges) and `standing-dispatch.md` (dispatch, relay,
