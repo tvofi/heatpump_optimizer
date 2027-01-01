@@ -124,6 +124,51 @@
   "how": "web search of 2027-01-01, result summary read, page not opened: byggebolig.no, byggahus.se, tekniq.dk",
   "found": "examples of heat pumps that stop near 52 to 55 degC and use the immersion heater above"
  },
+ "glazing3": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened: internorm.com, passiv.de",
+  "found": "Internorm gives 0.5 to 0.6 for triple glazing; a Passive House Institute report 0.51 to 0.63"
+ },
+ "ios_menu": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened: bugs.webkit.org",
+  "found": "WebKit bug 213953: Safari on iOS fires no contextmenu event, and there is no mainstream way to trigger one"
+ },
+ "curve_band": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened: manualslib.com, manualslib.de",
+  "found": "a Nibe manual shifts by +1 and +2 in SG Ready; a Novelan Luxtronik manual gives the user correction a range of 5 degC either way"
+ },
+ "own_sensor": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened: metergroup.com, ambientweather.com",
+  "found": "a phone or service forecast is interpolated from large models and misses local terrain, most at night; a sensor reads its own spot"
+ },
+ "dhw_time": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened: byggahus.se",
+  "found": "owners of a Nibe F750 can choose how long it works on hot water before heating"
+ },
+ "polling": {
+  "holds": true,
+  "how": "package homeassistant 2026.12.4 or home-assistant-frontend 20261230.1 from PyPI, files read",
+  "found": "of 11 polled heating integrations 4 read every 2 minutes or slower: toon 5 min, daikin 2 min, weheat 2 min per pump, melcloud 15 min"
+ },
+ "cloud_last": {
+  "holds": true,
+  "how": "package homeassistant 2026.12.4 or home-assistant-frontend 20261230.1 from PyPI, files read",
+  "found": "weheat, toon and lg_thinq have no check that the device itself is online, so what the cloud last had is shown as current; tuya, smartthings and myuplink have one"
+ },
+ "local_read": {
+  "holds": true,
+  "how": "package homeassistant 2026.12.4 or home-assistant-frontend 20261230.1 from PyPI, files read",
+  "found": "nibe_heatpump, daikin and modbus mark their entities unavailable when a read fails"
+ },
+ "panel": {
+  "holds": true,
+  "how": "package homeassistant 2026.12.4 or home-assistant-frontend 20261230.1 from PyPI, files read",
+  "found": "hui-panel-view is a block of full width with the one card straight in it, no width set"
+ },
  "shower": {
   "holds": true,
   "how": "web search of 2027-01-01, result summary read, page not opened: byggahus.se",

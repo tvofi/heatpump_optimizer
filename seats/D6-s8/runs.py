@@ -205,8 +205,33 @@ def two_floors():
     return len(u) > 1 and len(l) == len(u) and float(np.max(np.abs(u - l))) > 0.01, f"the plan carries both floors, {len(u)} steps each, at most {np.max(np.abs(u - l)):.2f} K apart"
 
 
+def stove_heat():
+    """The learned loss scale after one day's hourly samples of a house with 1 kW the model is not told of."""
+    from heatpump_optimizer import fabric_learning as f
+    s, got = _s(), {}
+    for extra in (0.0, 1.0):
+        _, p = s.build(); _, q = s.build(); q.internal_gains += extra
+        from heatpump_optimizer.thermal_model import ThermalModel
+        told, real, st, scale = ThermalModel(p), ThermalModel(q), s.start(), 1.0
+        for _ in range(96):
+            a, b = told.simulate_step(st, 1.0, 0.0), real.simulate_step(st, 1.0, 0.0)
+            r = f.fold_house_heat_loss(scale, p, b.room_temperature - a.room_temperature, st.room_temperature, 0.25)
+            if r: scale = r[1]
+            st = b
+        got[extra] = round(float(scale), 3)
+    return got[1.0] < got[0.0], f"learned loss against the settings after a day, by kW of heat nobody measures: {got}"
+
+
+def cold_tank():
+    """Where a tank that feeds the house stands after two days with the pump at full power, by outdoor temperature."""
+    s, got = _s(), {}
+    for t in (5.0, -10.0, -25.0):
+        got[t] = round(_coast(6.0, 48, two_zone=True, outdoor=t)[-1].buffer_tank_temperature, 1)
+    v = list(got.values()); return v[0] > v[1] > v[2], f"degC reached: {got}"
+
+
 NAMES = ("wider_band", "night_lower", "idle_lower", "heavy_house", "big_slab", "big_tank", "tight_tank", "sun_over_max", "mass_slows", "upper_mass", "loss_law",
-         "slab_transfer", "open_plan", "modelled_drift", "emitters", "finer_steps", "pid_time", "floor_binds", "cop_ratio", "two_floors")
+         "slab_transfer", "open_plan", "modelled_drift", "emitters", "finer_steps", "pid_time", "floor_binds", "cop_ratio", "two_floors", "stove_heat", "cold_tank")
 if __name__ == "__main__":
     import json
     sys.path[:0] = ["tests", "custom_components"]
