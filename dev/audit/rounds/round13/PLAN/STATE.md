@@ -56,3 +56,7 @@ Commit PROJECTION.json that the last command writes, run it again without `--wri
 | Where no sensor can see it, the plan's word still teaches | otherwise a house with only an indoor sensor stops learning |
 
 Open questions to the owner: PLAN.md, section 9. Not to be reshaped without an edge after them: the two hotfixes in flight (late quarter, `fix/r13-hotfix-late-quarter`; climbing set point, `handoff-wip/r13-hotfix-setpoint-climb`). The set-point fix acts only where the pump's hysteresis is read; the designed change of the law stays with R13-HOTFIX-LIVE-1's carries and R13-SEAM-POWER-LOOP.
+
+## Deviations from the approved plan
+
+- 2027-01-01: R13-OWNER-PROPOSAL-TRIAGE (after R13-NZONE-BARE-VALVES) and R13-OWNER-PROPOSAL-BUILD (after it) added to the live roster, and the closeout waits for them. Reason: the round-end triage of proposals and the building of what it accepts are standing rules; the plan had left the groups out. No product group, edge or move changed.
