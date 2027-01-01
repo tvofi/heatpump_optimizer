@@ -1,0 +1,1 @@
+test(structure): the counters read what they claim
