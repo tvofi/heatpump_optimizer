@@ -572,23 +572,6 @@ def _note_solve_failure(coord: "HeatPumpOptimizerCoordinator", err: Exception) -
         )
 
 
-async def _valve_write_problem(hass: Any, entity_id: str, target: float) -> str | None:
-    """Write the valve target; ``None`` when written, else why it was not.
-
-    A failure is swallowed into the reason, so a balky valve never breaks
-    planning: an entity of a domain smart_write cannot command, or the write
-    raising. The target caps what the valve delivers, so it rounds down onto
-    the entity's step.
-    """
-    try:
-        if (sent := await write_setpoint_c(hass, entity_id, target, rounding="down")) is not Sent.HELD:
-            return None if sent else "is unavailable"
-    except Exception as err:  # noqa: BLE001 - never break planning
-        return f"could not be commanded: {err}"
-    return (f"is a {entity_id.split('.', 1)[0]}; smart_write can command "
-            "number, input_number and climate entities with a step inside their range")
-
-
 def covering_forecast_row(
     forecast: list[dict[str, Any]], now: datetime
 ) -> dict[str, Any] | None:
@@ -5234,17 +5217,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return False
         if kind == mixing_valve.WRITE_TARGET_FLOW:
             target = self._thermal_model.flow_target_for_indoor(target, ctx._current_state.outdoor_temperature)
-        valve, key = self._valve_target, number_restore.VALVE_RESTORE
-        if not delivers_to(state := self.hass.states.get(entity_id)):
-            return True  # owed: the tick sends it once the valve is back (D16-s2-02)
-        sent = await off_restore.in_flight(self.hass, self.entry, key, valve.command(
-            target, lambda: self._arm_step(off_restore.async_arm(self.hass, self.entry, ctx._config, key)),
-            lambda target_c: _valve_write_problem(self.hass, entity_id, target_c), setpoint_grid(self.hass, entity_id),
-            state, read_setpoint(self.hass, entity_id), dt_util.utcnow().timestamp()))
-        log_held(self, "valve_not_held", valve.standing.misses >= 2, "Valve write entity %s does not keep its target: sent again every 6 h", entity_id)
-        if sent is not Sent.HELD and not log_held(self, "valve_write", not sent, "Valve write entity %s %s", entity_id, valve.problem):
-            _LOGGER.info("Commanded mixing valve target %.1f °C via %s", valve.commanded_c, entity_id)
-        return sent is Sent.OWED
+        return await number_restore.command_valve(
+            self.hass, self.entry, ctx._config, self._valve_target, target, self._arm_step) is Sent.OWED
     def _plan_age_minutes(self) -> float | None:
         """Minutes since the last successful solve; None before the first."""
         if self._last_optimization is None:
@@ -7749,19 +7723,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             < FREQ_WRITE_MIN_INTERVAL_S
         ):
             return target != self._freq_watchdog.commanded  # True: refused and unheld, the step tick retries it
-        try:
-            sent = await off_restore.in_flight(self.hass, self.entry, number_restore.FREQUENCY_RESTORE, self._freq_watchdog.command(
-                target, lambda: self._arm_step(off_restore.async_arm(self.hass, self.entry, _ctx_of(self)._config, number_restore.FREQUENCY_RESTORE)),
-                lambda hz: write_door.call(self.hass, "number", "set_value", {"entity_id": entity_id, "value": hz})))
-            if not sent:
-                return sent is Sent.OWED
-        except Exception as err:  # noqa: BLE001 - never break the cycle
-            log_held(self.entry, "freq_write", True, "Error commanding compressor frequency: %s", err, exc_info=err)
-            return True
-        log_held(self.entry, "freq_write", False)
-        self._freq_last_write = now
-        _LOGGER.info("Commanded compressor frequency %.1f Hz via %s", target, entity_id)
-        return False
+        sent = await number_restore.command_frequency(
+            self.hass, self.entry, _ctx_of(self)._config, self._freq_watchdog, target, self._arm_step)
+        if sent:
+            self._freq_last_write = now
+        return sent is Sent.OWED
 
     def _freq_view(self) -> FreqControl:
         """#61's publication: the map, the stage, and what control WOULD do.

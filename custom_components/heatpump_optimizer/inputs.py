@@ -90,7 +90,7 @@ from .log_latch import log_held
 from .payload import InputProblem
 from .rooms import RoomReading, usable_c
 from .write_door import call
-from .write_record import Sent
+from .write_record import Sent, delivers_to as delivers_to
 from .zone_groups import ZoneGroupSpec
 
 _LOGGER = logging.getLogger(__name__)
