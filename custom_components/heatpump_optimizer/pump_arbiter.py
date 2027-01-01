@@ -2163,7 +2163,7 @@ async def release(coord: Any) -> None:
     held = state_for(coord)
     release_supply(held)
     held.wiring = None
-    fault_hold.release(coord.hass, coord.entry)
+    fault_hold.release(coord.entry)
     if held.loaded:
         await _persist(coord)
 
