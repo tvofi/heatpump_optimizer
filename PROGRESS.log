@@ -3,3 +3,4 @@
 1798820045 CKPT fix drafted snapshot 815fa23df388
 1798820370 CKPT test written, red at base, green at head snapshot 90d087e276d9
 1798820372 HB alive
+1798820885 HB waits for done-gp
