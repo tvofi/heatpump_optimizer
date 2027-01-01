@@ -130,6 +130,10 @@ class SnapshotRing:
 
     # -- the drift alarm --------------------------------------------------------
 
+    def opens(self, now: datetime) -> bool:
+        """Whether ``now`` is on a day the watch has not counted."""
+        return opens_day(now.date().isoformat(), self._last_day)
+
     def observe_bias(
         self, now: datetime, bias: float | None, healthy: bool
     ) -> bool:
@@ -141,10 +145,9 @@ class SnapshotRing:
         tick would trip it in an afternoon. A day without a bias neither
         counts nor ends the streak: nothing was measured.
         """
-        day = now.date().isoformat()
-        if not opens_day(day, self._last_day):
+        if not self.opens(now):
             return False
-        self._last_day = day
+        self._last_day = now.date().isoformat()
 
         if bias is None or not np.isfinite(bias):
             return False

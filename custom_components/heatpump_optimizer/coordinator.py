@@ -6700,9 +6700,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
             await self._async_save_snapshots()
 
-        day_before = self._snapshot_ring._last_day
+        day_counted = self._snapshot_ring.opens(now)
         changed = self._snapshot_ring.observe_bias(now, self._accuracy.drift.closed_day_error(dt_util.as_local(now).date()), healthy)
-        day_counted = self._snapshot_ring._last_day != day_before
         if day_counted:
             self._snapshot_ring.start_day(reason_now)
         if not changed:

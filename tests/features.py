@@ -22651,6 +22651,7 @@ def _drift_run(unhealthy_day=None):
     c = _t2_coord()
     c._snapshots_loaded = True  # the store gate; loading is its own check
     learners_of(c)._apply_house_scale(1.0)
+    c._accuracy.temperature_bias = lambda: 0.05  # the snapshot's tag
     c._accuracy.drift.closed_day_error = lambda today: 0.05
     base = datetime(2026, 3, 1, 3, 0, tzinfo=UTC)
     real_now = _dt_mod.now

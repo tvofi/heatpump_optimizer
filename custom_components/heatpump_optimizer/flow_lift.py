@@ -260,7 +260,7 @@ class CouplingShare:
     rate: tuple[float, float] | None = None
     #: The closed interval's ``coupling_sample`` arguments until the sample is
     #: taken off the loop (:meth:`async_settle`); not persisted.
-    due: tuple[Any, ...] | None = field(default=None, repr=False)
+    due: tuple[Any, ...] | None = None
 
     def advance_wood(self, ts: float, wood_c: float | None, max_h: float = COUPLING_ANCHOR_MAX_H) -> tuple[float, float] | None:
         """Move the anchor to this reading; ``(dt hours, K per hour)`` since the
