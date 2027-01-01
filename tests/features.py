@@ -98202,7 +98202,7 @@ R.check(
     != float(_dsp_mc_energy(_dsp_mc.space + _dsp_mc.dhw)),
 )
 _dsp_mc_scalar = float(_dsp_mc_obj(_dsp_mc.space, _dsp_mc.dhw, _dsp_mc_avail))
-_dsp_mc_scalar_energy = _dsp_mc.energy[0]
+_dsp_mc_scalar_energy = _dsp_mc.energy[0][0]
 _dsp_mc_rows = float(
     _dsp_mc_batch(np.stack([_dsp_mc.space, _dsp_mc.space]), _dsp_mc.dhw, _dsp_mc_avail)[1]
 )
