@@ -1,0 +1,65 @@
+Note: switching to '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Note: switching to '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Note: switching to '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+handoff_push.sh:218 rc=0 merge_main_with_drivers "$WT" origin/main -q || { echo "MERGE CONFLICT merging origin/main"; exit 1; }
+handoff_push.sh:146 rc=0 git merge-base --is-ancestor "$CODE" "$T" || { echo "code head $CODE is not under $T"; exit 1; }
+ledger.py:261 rc=0 raise Refused("sha must be 40 lowercase hex")
+gh_calls.py:950 rc=0 return 2
+offline_spy.py:122 rc=0 raise OSError(f"offline_spy: network refused ({kind})")
+outside_intake.py:150 rc=0 raise Unreadable(f"gh api repos/{repo} rc={rc}")
+handoff_push.sh:152 rc=1 1) echo "REFUSE: $BR collides ignoring case with $(echo $tw) on origin; archive the old spelling first (topic_
+gh_calls.py:950 rc=1 return 2 [+assertion]
+RESULT survived=6 count
+RESULT null_survived=0 count
+RESULT survived_with_assertion=5 count
+RESULT load1=3.25
+RESULT thread_factor=1.0
+RESULT swapins=0

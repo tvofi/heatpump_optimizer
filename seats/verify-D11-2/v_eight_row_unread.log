@@ -1,0 +1,15 @@
+verify_eight, no arguments: rc 2 no matching inventory sites (pass HEAD then 'LINE KIND' args)
+RESULT eight_default_rc=2
+RESULT eight_clean_rc=1  # total 1 killed 0 survivors 1
+RESULT eight_fail_rc=0  # total 1 killed 1 survivors 0
+RESULT eight_hang_rc=0  # total 1 killed 1 survivors 0
+RESULT eight_crash_rc=1  # total 1 killed 0 survivors 1
+RESULT row_answers=row-before-verdict rc=0
+RESULT row_gh_fails=no-merge-verdict rc=0
+RESULT row_unknown_sha=row-AFTER-verdict rc=0
+RESULT row_failed_reads_classed_as_facts=2 of 2
+RESULT unread_directory_escalations=0 of 6  # [1, 1, 1, 1, 1, 1]
+RESULT unread_disk_full_escalations=0 of 6  # [1, 1, 1, 1, 1, 1]
+RESULT unread_writable_escalations=4 of 6  # [1, 2, 3, 4, 5, 6]
+RESULT load1=2.74
+RESULT thread_factor=1.0

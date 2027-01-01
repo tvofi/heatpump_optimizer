@@ -1,0 +1,36 @@
+Note: switching to '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+no control: ['tools/audit/seat/a1_dispatch_arms.sh', 'tools/audit/seat/ancestry_calls.sh', 'tools/audit/seat/autofix_statuses.sh', 'tools/audit/seat/ci_predict_replay.sh', 'tools/audit/seat/nightly_ha_local.sh']
+selftest_wiring: 185 self-testing, 185 wired, 0 unwired
+selftest_wiring: 6 control(s) that need a run line, 0 without one
+selftest_wiring: 0 index gap(s)
+selftest_wiring: 185 self-testing, 185 wired, 0 unwired
+selftest_wiring: 6 control(s) that need a run line, 0 without one
+selftest_wiring: 0 index gap(s)
+UNWIRED tools/audit/seat/zz_planted.sh: no workflow run line names its self-test
+selftest_wiring: 186 self-testing, 185 wired, 1 unwired
+selftest_wiring: 6 control(s) that need a run line, 0 without one
+selftest_wiring: 0 index gap(s)
+RESULT no_control=5 count
+RESULT wiring_exit_baseline=0 count
+RESULT wiring_exit_planted_without=0 count
+RESULT wiring_exit_planted_unwired=1 count
+RESULT no_control_perturbed=4 count
+RESULT load1=4.51
+RESULT thread_factor=1.0
+RESULT swapins=0

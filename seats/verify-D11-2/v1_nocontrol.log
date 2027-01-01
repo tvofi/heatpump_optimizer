@@ -1,0 +1,11 @@
+RESULT uncontrolled=3 files  # r9_rc_bus_fetchhead.sh row_position.py verify_eight.py
+RESULT uncontrolled_refused_by_wiring=0 files
+RESULT r9_race_reaches_verdict=0 bool  # rc=2 round 1 failed: bus: REFUSE: push-verdict: no 'bus-nonce: <32 hex>' line; the dispatcher's brief gives it (bus.sh dispatch)
+RESULT r9_append_reaches_verdict=1 bool  # rc=0 round-2 message ..................... verdict: #30 Fix review: merge 973c11f4c297081e3108757fc833a80516d8a93b
+RESULT r9_ootree_reaches_verdict=0 bool  # rc=2 proposal failed: bus: REFUSE: push-verdict: no 'bus-nonce: <32 hex>' line; the dispatcher's brief gives it (bus.sh dispatch)
+RESULT r9_bodypush_reaches_verdict=0 bool  # rc=1 body_push: /tmp/tmp.3MWWhl0JLU/seat carries no tools/pr/ci_predict.py; run it from the code head's worktree
+RESULT r9_handoffpush_reaches_verdict=0 bool  # rc=1 /tmp/tmp.v2bCukh2CT/seat/tools/audit/seat/handoff_push.sh: line 11: cd: /tmp/tmp.v2bCukh2CT/seat/tools/audit/seat/../../pr: No such file or directory
+RESULT r9_modes_reaching_verdict=1 of 5
+RESULT load1=1.37
+RESULT thread_factor=1.0
+RESULT swapins=0

@@ -1,0 +1,12 @@
+none rc 0 ruleset active claims-restored True puts ['disabled', 'active'] | stderr: OWED postmerge: postmerge.py exited 2
+put_502 rc 0 ruleset disabled claims-restored True puts ['disabled', 'active'] | stderr: CRITICAL: FAILED TO RESTORE RULESET 7 TO 'active': HTTP 502
+put_noeffect rc 0 ruleset disabled claims-restored True puts ['disabled', 'active'] | stderr: CRITICAL: ruleset 7 verification after restore failed!
+transient rc 0 ruleset disabled claims-restored True puts ['disabled', 'active'] | stderr: CRITICAL: FAILED TO RESTORE RULESET 7 TO 'active': HTTP 502
+merge_and_put_fail rc 1 ruleset disabled claims-restored True puts ['disabled', 'active'] | stderr: CRITICAL: FAILED TO RESTORE RULESET 7 TO 'active': HTTP 502
+sigterm rc -15 ruleset disabled claims-restored False puts ['disabled'] | stderr: 
+sighup rc -1 ruleset disabled claims-restored False puts ['disabled'] | stderr: 
+RESULT exit0_unprotected=3 of 6
+RESULT claims_restored_unprotected=4 of 6
+RESULT null=0
+RESULT load1=1.37
+RESULT thread_factor=1.0

@@ -1,0 +1,9 @@
+steps[2] is laneskip ; `decide` is at index [10] of 11
+a1_dispatch_arms.sh rc 0 {'inert-only': '<none derived>', 'closure-touching': '<none derived>', 'diff-underivable': '<none derived>'}
+.d11s4_a1.sh rc 0 {'inert-only': 'skip', 'closure-touching': 'scoped', 'diff-underivable': 'full'}
+RESULT arms_as_expected=0 count
+RESULT exit_status=0 count
+RESULT arms_as_expected_by_id=3 count
+RESULT load1=2.06
+RESULT thread_factor=1.0
+RESULT swapins=0

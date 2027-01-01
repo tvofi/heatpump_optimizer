@@ -1,0 +1,10 @@
+level rc 0 9b111749a -> 9b111749a reflog 9b111749ab HEAD@{0}: clone: from /root/audit-r13-D11-s4 ['beatd self-test: 125 checks, 0 failed']
+owncommit rc 0 c5a274ca1 -> c5a274ca1 reflog c5a274ca1f HEAD@{0}: commit: own ['beatd self-test: 125 checks, 0 failed']
+detached rc 1 9b111749a -> 140cc472b reflog 140cc472b6 HEAD@{0}: checkout: moving from 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 to origin/main ['FAIL (2) SIGTERM stops the beat and TERMs its job: rc 0, PASS rc=-15, STOP', 'beatd self-test: 125 checks, 1 failed']
+branch rc 1 9b111749a -> 140cc472b reflog 140cc472b6 HEAD@{0}: checkout: moving from review to review ['FAIL (2) SIGTERM stops the beat and TERMs its job: rc 0, PASS rc=-15, STOP', 'beatd self-test: 125 checks, 1 failed']
+RESULT moved_detached=1
+RESULT moved_branch=1
+RESULT moved_owncommit=0
+RESULT moved_level=0
+RESULT load1=1.41
+RESULT thread_factor=1.0

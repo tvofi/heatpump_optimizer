@@ -1,0 +1,8 @@
+steps writing case=: [10] ids [None, None, 'laneskip', None, None, None, 'skipfast', 'skipcoverage', 'skipbrowser', 'skiptyping', 'decide']
+9b111749 rc 0 {'inert-only': '<none derived>', 'closure-touching': '<none derived>', 'diff-underivable': '<none derived>'}
+2faf2c56 rc 0 {'inert-only': 'skip', 'closure-touching': 'scoped', 'diff-underivable': 'full'}
+RESULT right_arms_baseline=0 of 3
+RESULT rc_baseline=0
+RESULT right_arms_decide_at_2=3 of 3
+RESULT load1=2.12
+RESULT thread_factor=1.0

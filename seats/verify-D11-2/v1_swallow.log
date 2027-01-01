@@ -1,0 +1,12 @@
+null (0, 0, ['pr', 'merged', 'commits', 'checks'])
+pr rc 0 counted 0 calls ['pr', 'commits', 'checks']
+merged rc 0 counted 0 calls ['pr', 'merged', 'commits', 'checks']
+commits rc 0 counted 0 calls ['pr', 'merged', 'commits']
+checks rc 0 counted 1 calls ['pr', 'merged', 'commits', 'checks']
+fixed (0, 1, ['pr', 'merged', 'commits'])
+RESULT uncounted_kinds=3 count
+RESULT null_failures=0 count
+RESULT fixed_counted_commits=1 count
+RESULT load1=1.98
+RESULT thread_factor=1.0
+RESULT swapins=0

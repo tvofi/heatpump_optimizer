@@ -1,0 +1,13 @@
+null exit 0 active True
+shipped put_fails exit 0 enforcement disabled says-restored True | CRITICAL: FAILED TO RESTORE RULESET 23698884 TO 'active': HTTP 502
+shipped put_no_effect exit 0 enforcement disabled says-restored True | CRITICAL: ruleset 23698884 verification after restore failed!
+perturbed put_fails exit 1 enforcement disabled says-restored False | CRITICAL: FAILED TO RESTORE RULESET 23698884 TO 'active': HTTP 502
+perturbed put_no_effect exit 1 enforcement disabled says-restored False | CRITICAL: ruleset 23698884 verification after restore failed!
+sigterm during the merge call: status -15 enforcement disabled
+RESULT silent_unprotected=2 count
+RESULT null=0 count
+RESULT perturbed=0 count
+RESULT sigterm_left_disabled=1 count
+RESULT load1=1.98
+RESULT thread_factor=1.0
+RESULT swapins=0

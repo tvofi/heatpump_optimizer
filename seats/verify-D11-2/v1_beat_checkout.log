@@ -1,0 +1,81 @@
+Note: switching to '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+behind exit 1 9b111749ab -> 71a091c986 failed 1 ['FAIL (2) SIGTERM stops the beat and TERMs its job: rc 0, PASS rc=-15, STOP']
+Note: switching to '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+null exit 0 9b111749ab -> 9b111749ab failed 0 []
+Note: switching to '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+dirty exit 0 9b111749ab -> 9b111749ab failed 0 []
+Note: switching to '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+perturbed exit 0 1d975d8c17 -> 1d975d8c17 failed 0 []
+RESULT moved_behind=1 count
+RESULT failed_behind=1 count
+RESULT moved_null=0 count
+RESULT failed_null=0 count
+RESULT moved_dirty=0 count
+RESULT moved_perturbed=0 count
+RESULT load1=3.26
+RESULT thread_factor=1.0
+RESULT swapins=0

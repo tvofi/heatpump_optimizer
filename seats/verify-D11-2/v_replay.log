@@ -1,0 +1,8 @@
+none rc 0 rows 4 counted 0 bases ['13b627f103d5']
+pr rc 0 rows 4 counted 0 bases ['origin/main']
+merged rc 0 rows 4 counted 0 bases ['origin/main']
+commits rc 0 rows 0 counted 0 bases []
+checks rc 0 rows 0 counted 4 bases []
+RESULT uncounted_failure_kinds=3 of 4
+RESULT load1=2.18
+RESULT thread_factor=1.0

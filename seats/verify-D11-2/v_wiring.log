@@ -1,0 +1,16 @@
+BARE a1_dispatch_arms.sh named by: []
+BARE ancestry_calls.sh named by: ['tools/ci/shards.py']
+BARE autofix_statuses.sh named by: []
+BARE ci_predict_replay.sh named by: []
+BARE nightly_ha_local.sh named by: ['tools/audit/seat/batch_build.py']
+BARE plan_phases.py named by: ['tools/audit/seat/plan_page.py']
+BARE r10_bash_kill_hook_drive.py named by: ['.github/workflows/governance.yml']
+BARE r9_rc_bus_fetchhead.sh named by: ['tools/audit/seat/ref_privacy.py']
+BARE remerge_main.sh named by: ['tools/audit/seat/bus.sh', 'tools/audit/seat/ci_pause.py', 'tools/audit/seat/ci_rerun.py', 'tools/audit/seat/merge_train.py', 'tools/audit/seat/pr_args.sh']
+BARE row_position.py named by: []
+BARE unread.py named by: ['tools/audit/seat/review_packet.py']
+BARE verify_eight.py named by: []
+BARE wt_sync.sh named by: ['tools/audit/seat/ref_privacy.py']
+RESULT executables=143
+RESULT bare=13
+RESULT check_rc_unplanted=0

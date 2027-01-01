@@ -1,0 +1,9 @@
+RESULT packet_written_unedited_rc=1 exit  # DIE dispatch: the review packet refused #1 at aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (its lines above name each signal)
+RESULT packet_not_written_unedited_rc=1 exit  # DIE dispatch: the review packet refused #1 at aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (its lines above name each signal)
+RESULT refused_heads_dispatched_unedited=0 of 2
+RESULT packet_written_neutered_rc=0 exit  # GOES-ON review-packet: unavailable -- review_packet: UNAVAILABLE: the packet written does not name the head aaaaaaaaaaaaaaaaaaaaaa
+RESULT packet_not_written_neutered_rc=0 exit  # GOES-ON review-packet: unavailable -- review_packet: UNAVAILABLE: the packet written does not name the head aaaaaaaaaaaaaaaaaaaaaa
+RESULT refused_heads_dispatched_neutered=2 of 2
+RESULT load1=3.39
+RESULT thread_factor=1.0
+RESULT swapins=0

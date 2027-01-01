@@ -1,0 +1,134 @@
+  exit	plan_audit.py	4 of 5	1636,1648,1680,1682
+  exit	plan_phases.py	1 of 1	640
+  exit	plan_table.py	1 of 1	347
+  exit	plant_recall.py	3 of 3	229,234,238
+  exit	policy_reread_check.py	1 of 1	370
+  exit	postmerge.py	0 of 1	
+  exit	pr_cap.py	2 of 2	487,505
+  exit	proof_watch.py	2 of 5	448,465
+  exit	prune_refs.py	4 of 6	1737,1740,1801,1805
+  exit	queue_pre_flight.py	1 of 1	285
+  exit	r10_bash_kill_hook_drive.py	2 of 2	76,88
+  exit	r10_deeplink_mutants.py	0 of 3	
+  exit	r10_ledger_mutants.py	3 of 3	185,201,210
+  exit	r10_mandate_guard_mutants.py	3 of 3	126,131,135
+  exit	r10_roster_ops_mutants.py	3 of 3	437,454,465
+  exit	r10_roster_sync_mutants.py	0 of 2	
+  exit	r10_stamp_round_mutants.py	2 of 2	139,157
+  exit	record_row.py	4 of 4	2070,2086,2096,2150
+  exit	ref_privacy.py	4 of 8	1985,1996,2008,2052
+  exit	resume_doc.py	1 of 2	127
+  exit	review_carry.py	1 of 3	805
+  exit	review_packet.py	4 of 6	2321,2324,2337,2342
+  exit	roster_edit.py	0 of 1	
+  exit	roster_queue.py	4 of 7	1795,1815,1820,1838
+  exit	roster_sync.py	0 of 1	
+  exit	round_metrics.py	0 of 1	
+  exit	run_twins.py	2 of 2	120,125
+  exit	seat_gen.py	0 of 2	
+  exit	selftest_absorb.py	5 of 5	544,560,563,570,578
+  exit	selftest_mutants.py	2 of 2	362,373
+  exit	selftest_wiring.py	1 of 1	482
+  exit	session_yield.py	0 of 1	
+  exit	state_docs.py	1 of 2	588
+  exit	survivor_list.py	1 of 1	181
+  exit	sweep_render.py	2 of 2	357,360
+  exit	tmp_paths.py	1 of 2	442
+  exit	token_ledger.py	1 of 1	1269
+  exit	toolchain.py	0 of 3	
+  exit	topic_grammar.py	1 of 2	418
+RESULT exit_sites=103 sites
+RESULT exit_survivors=67 sites
+RESULT exit_instruments_with_survivor=30 of 39
+RESULT exit_survivors_worst_instrument_dropped=62 sites
+  read	plan_audit.py	4 of 4	123,231,850,867
+  read	proof_watch.py	6 of 9	226,233,240,266,280,309
+  read	prune_refs.py	1 of 3	601
+  read	record_beat.py	0 of 2	
+  read	ref_privacy.py	4 of 4	644,831,895,944
+  read	resume_doc.py	1 of 1	54
+  read	review_carry.py	1 of 3	356
+  read	review_packet.py	10 of 15	136,170,176,390,591,650,671,687,841,1135
+  read	review_strength.py	2 of 2	179,183
+  read	roster_edit.py	12 of 20	234,360,398,544,552,787,806,938,1090,1223,1649,1671
+  read	roster_lib.py	4 of 6	313,341,508,514
+  read	roster_queue.py	5 of 6	104,151,169,508,558
+  read	roster_sync.py	10 of 12	152,174,212,217,233,400,406,686,719,815
+  read	selftest_absorb.py	2 of 3	244,299
+  read	session_yield.py	1 of 3	565
+  read	state_docs.py	3 of 5	143,186,244
+  read	sweep_driver.py	2 of 4	85,91
+  read	tmp_paths.py	0 of 1	
+  read	token_ledger.py	2 of 3	329,436
+  read	toolchain.py	4 of 8	123,187,195,225
+RESULT read_sites=114 sites
+RESULT read_survivors=74 sites
+RESULT read_instruments_with_survivor=18 of 20
+RESULT read_survivors_worst_instrument_dropped=62 sites
+  other	plan_audit.py	6 of 48	153,172,348,354,920,967
+  other	plan_page.py	5 of 10	330,335,1543,1773,1778
+  other	plan_phases.py	1 of 11	113
+  other	plan_public.py	1 of 4	77
+  other	plan_table.py	1 of 3	155
+  other	plant_recall.py	0 of 10	
+  other	policy_reread_check.py	0 of 4	
+  other	postmerge.py	1 of 4	340
+  other	pr_args.sh	3 of 20	133,245,496
+  other	pr_cap.py	1 of 5	485
+  other	probe_bridge.py	1 of 3	177
+  other	proof_watch.py	2 of 9	299,407
+  other	prune_refs.py	0 of 9	
+  other	pulse.py	1 of 21	281
+  other	queue_pre_flight.py	4 of 20	129,134,189,219
+  other	r10_deeplink_mutants.py	0 of 1	
+  other	r10_ledger_mutants.py	2 of 2	183,199
+  other	r10_mandate_guard_mutants.py	2 of 2	88,129
+  other	r10_roster_ops_mutants.py	2 of 2	434,451
+  other	r10_stamp_round_mutants.py	2 of 2	95,104
+  other	r9_rc_bus_fetchhead.sh	13 of 13	41,45,47,83,147,149,183,227,271,293,295,312,331
+  other	record_beat.py	1 of 2	103
+  other	record_row.py	1 of 6	498
+  other	ref_privacy.py	0 of 6	
+  other	remerge_main.sh	1 of 5	30
+  other	remerge_main_selftest.py	1 of 1	232
+  other	replay_draws.py	5 of 5	137,186,205,253,374
+  other	resume_doc.py	1 of 2	125
+  other	review_carry.py	10 of 10	137,239,241,315,319,323,327,330,334,339
+  other	review_packet.py	1 of 16	513
+  other	review_strength.py	1 of 5	185
+  other	roster_edit.py	18 of 89	247,252,296,355,371,443,448,453,457,468,533,554,561,586,593,992,1036,1253
+  other	roster_lib.py	6 of 8	181,217,670,839,842,871
+  other	roster_queue.py	4 of 13	126,172,950,964
+  other	roster_sync.py	7 of 10	170,177,180,187,204,624,724
+  other	round_metrics.py	1 of 4	647
+  other	round_metrics_selftest.py	2 of 8	943,945
+  other	row_position.py	3 of 3	61,63,65
+  other	run_twins.py	2 of 3	118,123
+  other	scorecard_selftest.py	3 of 4	256,267,269
+  other	seat_gen.py	2 of 7	54,85
+  other	seat_gen_selftest.py	1 of 1	46
+  other	seat_venv.sh	8 of 10	60,62,64,67,69,70,74,76
+  other	selftest_absorb.py	0 of 6	
+  other	selftest_mutants.py	4 of 5	289,292,371,377
+  other	selftest_wiring.py	1 of 4	204
+  other	session_yield.py	13 of 26	439,442,447,452,454,459,463,465,467,470,473,499,550
+  other	shell_hazard.py	0 of 2	
+  other	state_docs.py	6 of 11	189,411,459,638,650,657
+  other	survivor_list.py	0 of 3	
+  other	sweep_driver.py	0 of 1	
+  other	sweep_driver_selftest.py	1 of 6	172
+  other	sweep_render.py	2 of 15	119,159
+  other	tick_loop.sh	4 of 4	87,90,91,168
+  other	tmp_paths.py	0 of 1	
+  other	token_ledger.py	11 of 24	311,313,317,324,343,357,369,397,432,1247,1260
+  other	toolchain.py	0 of 8	
+  other	toolchain_selftest.py	1 of 3	322
+  other	topic_grammar.py	0 of 1	
+  other	train.sh	23 of 29	58,76,85,91,110,111,112,113,114,115,116,122,135,487,489,490,492,504,506,511,541,543,551
+  other	unread.py	0 of 1	
+  other	update_pr.sh	12 of 14	46,48,49,55,57,59,63,69,70,71,127,185
+  other	wt_sync.sh	7 of 8	18,19,20,22,23,53,58
+RESULT other_sites=593 sites
+RESULT other_survivors=212 sites
+RESULT other_instruments_with_survivor=50 of 63
+RESULT other_survivors_worst_instrument_dropped=189 sites

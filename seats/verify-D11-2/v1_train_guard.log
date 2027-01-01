@@ -1,0 +1,8 @@
+RESULT arm_as_written_names_live_train=0 bool  # rc=2 train.sh: REFUSE: queue file not found: /dev/null
+RESULT starts_under_live_pid_unedited=0 children  # rc=2 train.sh: REFUSE: a live train holds /tmp/tmpur2nsebx/tmpzn2pxun3/train.pid (pid 26983); one train per state dir
+RESULT starts_under_live_pid_guard_deleted=1 children  # rc=0
+RESULT self_test_rc_guard_deleted=0 exit  # train.sh self-test: ok (5 refusals shown, root and options reach the child, a bare launch 
+RESULT self_test_rc_guard_deleted_arm_fixed=2 exit  # train.sh: REFUSE: self-test: a live pidfile did not refuse
+RESULT load1=3.36
+RESULT thread_factor=1.0
+RESULT swapins=0
