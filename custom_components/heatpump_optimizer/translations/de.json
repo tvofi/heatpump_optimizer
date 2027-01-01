@@ -2269,8 +2269,7 @@
       "already_configured": "Ein anderer Eintrag verwendet diese Preisquelle bereits mit diesen Entitäten, daher wurde nichts gespeichert. Ändern Sie jenen Eintrag oder wählen Sie hier andere Entitäten.",
       "factory_reset_done": "Zurücksetzen abgeschlossen. Die Integration wurde neu geladen und plant wieder. Um das Zurücksetzen rückgängig zu machen, führe die Aktion „Gelernten Snapshot wiederherstellen“ aus.",
       "factory_reset_not_loaded": "Die Integration läuft nicht, daher gibt es nichts zurückzusetzen. Behebe, was sie gestoppt hat, und versuche es dann erneut.",
-      "factory_reset_not_applied": "Nicht angewendet: Home Assistant hat das Entladen der Integration verweigert, oder gespeichertes Gelerntes konnte nicht gelesen werden (das Protokoll nennt die Datei), daher wurde nichts geändert. Versuche es erneut oder starte zuerst Home Assistant neu.",
-      "help_page_not_loaded": "Die Integration läuft nicht, daher gibt es nichts zu zeigen. Beheben Sie die Ursache und versuchen Sie es erneut."
+      "factory_reset_not_applied": "Nicht angewendet: Home Assistant hat das Entladen der Integration verweigert, oder gespeichertes Gelerntes konnte nicht gelesen werden (das Protokoll nennt die Datei), daher wurde nichts geändert. Versuche es erneut oder starte zuerst Home Assistant neu."
     }
   },
   "selector": {
@@ -2696,7 +2695,8 @@
         "symptom_h": "Die Pumpe startet und stoppt oft",
         "symptom_i": "Es gibt keinen Plan oder einen alten",
         "symptom_j": "Meine Änderung blieb wirkungslos oder wurde abgelehnt",
-        "symptom_k": "Nach einem Neustart passiert nichts"
+        "symptom_k": "Nach einem Neustart passiert nichts",
+        "not_loaded": "Die Integration läuft nicht, daher gibt es nichts zu zeigen. Beheben Sie die Ursache und versuchen Sie es erneut."
       }
     },
     "help_symptom": {

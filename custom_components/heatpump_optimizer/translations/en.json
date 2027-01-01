@@ -2269,8 +2269,7 @@
       "already_configured": "Another entry already uses this price source with these entities, so nothing was saved. Change that entry, or choose other entities here.",
       "factory_reset_done": "Reset done. The integration has reloaded and is planning again. To undo the reset, run the Restore learned snapshot action.",
       "factory_reset_not_loaded": "The integration is not running, so there is nothing to reset. Fix what stopped it, then try again.",
-      "factory_reset_not_applied": "Not applied: Home Assistant refused to unload the integration, or stored learning could not be read (the log names the file), so nothing was changed. Try again, or restart Home Assistant first.",
-      "help_page_not_loaded": "The integration is not running, so there is nothing to show. Fix what stopped it, then try again."
+      "factory_reset_not_applied": "Not applied: Home Assistant refused to unload the integration, or stored learning could not be read (the log names the file), so nothing was changed. Try again, or restart Home Assistant first."
     }
   },
   "selector": {
@@ -2696,7 +2695,8 @@
         "symptom_h": "The pump starts and stops often",
         "symptom_i": "There is no plan, or an old one",
         "symptom_j": "What I changed had no effect, or was refused",
-        "symptom_k": "Nothing happens after a restart"
+        "symptom_k": "Nothing happens after a restart",
+        "not_loaded": "The integration is not running, so there is nothing to show. Fix what stopped it, then try again."
       }
     },
     "help_symptom": {

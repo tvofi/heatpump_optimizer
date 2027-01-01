@@ -2269,8 +2269,7 @@
       "already_configured": "En annen oppføring bruker allerede denne priskilden med disse entitetene, så ingenting ble lagret. Endre den oppføringen, eller velg andre entiteter her.",
       "factory_reset_done": "Tilbakestillingen er ferdig. Integrasjonen har lastet på nytt og planlegger igjen. For å angre tilbakestillingen, kjør handlingen Gjenopprett lært øyeblikksbilde.",
       "factory_reset_not_loaded": "Integrasjonen kjører ikke, så det er ingenting å tilbakestille. Rett det som stoppet den, og prøv igjen.",
-      "factory_reset_not_applied": "Ikke utført: Home Assistant nektet å laste ut integrasjonen, eller lagret læring kunne ikke leses (loggen navngir filen), så ingenting ble endret. Prøv igjen, eller start Home Assistant på nytt først.",
-      "help_page_not_loaded": "Integrasjonen kjører ikke, så det er ingenting å vise. Rett det som stoppet den, og prøv igjen."
+      "factory_reset_not_applied": "Ikke utført: Home Assistant nektet å laste ut integrasjonen, eller lagret læring kunne ikke leses (loggen navngir filen), så ingenting ble endret. Prøv igjen, eller start Home Assistant på nytt først."
     }
   },
   "selector": {
@@ -2696,7 +2695,8 @@
         "symptom_h": "Pumpen starter og stopper ofte",
         "symptom_i": "Det finnes ingen plan, eller en gammel",
         "symptom_j": "Det jeg endret hadde ingen virkning, eller ble avvist",
-        "symptom_k": "Ingenting skjer etter en omstart"
+        "symptom_k": "Ingenting skjer etter en omstart",
+        "not_loaded": "Integrasjonen kjører ikke, så det er ingenting å vise. Rett det som stoppet den, og prøv igjen."
       }
     },
     "help_symptom": {

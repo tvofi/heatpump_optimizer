@@ -236,8 +236,9 @@ async def options_step(flow: Any, user_input: dict[str, Any] | None = None) -> A
     if user_input is not None:
         return await flow._parent_menu("help_page")
     if (coord := getattr(flow._entry, "runtime_data", None)) is None:
-        return flow.async_abort(reason="help_page_not_loaded")
-    answer = await troubleshoot(coord, "a", flow.hass.config.language, True)
+        text = (await _words(flow.hass, flow.hass.config.language))("not_loaded")
+    else:
+        text = (await troubleshoot(coord, "a", flow.hass.config.language, True))["text"]
     return flow.async_show_form(
-        step_id="help_page", data_schema=vol.Schema({}), description_placeholders={"page": answer["text"]}
+        step_id="help_page", data_schema=vol.Schema({}), description_placeholders={"page": text}
     )

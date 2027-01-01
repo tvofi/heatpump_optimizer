@@ -4681,6 +4681,7 @@ def _p2_registry(sources):
                  "frost_hold.py::gate": "the reading is supply_on's; the log line asks whether a state exists",
                  "supply_hold.py::_held_for": "the reading is supply_on's; the state object gives its age (switch_age)",
                  "early_cutoff.py::_cycle_guard": "asks whether the pump runs for heat, which a climate's other modes do not say",
+                 "help_page.py::paths": "lists the switch as a way to the pump; it reads no switch state",
              }),
         dict(fact="option_reparse", finding="D7-k3-M8-D",
              match=_p2_match_option_reparse, owners=[], dispositions={

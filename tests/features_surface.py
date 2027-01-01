@@ -16044,7 +16044,7 @@ _HP_CODES = {(row, code) for row, _sym, _edits, want in _HP_CASES for _res, code
 _HP_TEXTS = {lang: _fl_json.loads((_HP_PKG / name).read_text(encoding="utf-8"))["selector"]["help_check"]["options"]
              for lang, name in [("source", "strings.json")] + [(n, f"translations/{n}.json") for n in ("en", "sv", "da", "nb", "de", "fi")]}
 _HP_WANTED = ({f"{r}_{c}" for r, c in _HP_CODES} | {f"name_{r}" for r in _HP_ROWIDS} | {f"result_{r}" for r in _hp_checks.ORDER}
-              | {f"symptom_{s.lower()}" for s in _hp_checks.SYMPTOMS} | {"unproved", "check_failed", "run_pump_commands"})
+              | {f"symptom_{s.lower()}" for s in _hp_checks.SYMPTOMS} | {"unproved", "check_failed", "not_loaded", "run_pump_commands"})
 _HP_GAPS = {lang: sorted(_HP_WANTED - set(t)) for lang, t in _HP_TEXTS.items() if _HP_WANTED - set(t)}
 _HP_EXTRA = sorted(set(_HP_TEXTS["source"]) - _HP_WANTED)
 _HP_FIELDS = {lang: [k for k in t if sorted(_hp_re.findall(r"\{(\w+)\}", t[k])) != sorted(_hp_re.findall(r"\{(\w+)\}", _HP_TEXTS["source"][k]))]
@@ -16144,6 +16144,10 @@ R.check("the troubleshoot action answers per entry, as a member where no user is
 _hp_options = _hp_flow.HeatPumpOptimizerOptionsFlow(_hp_entry)
 _hp_options.hass = _hp_live.hass
 _hp_shown = _hp_asyncio.run(_hp_options.async_step_help_page())
+_hp_off = _hp_flow.HeatPumpOptimizerOptionsFlow(FakeEntry(data=dict(_FL_LC_DATA)))
+_hp_off.hass = _hp_live.hass
+R.check("an entry that is not running shows the page saying so",
+        _hp_asyncio.run(_hp_off.async_step_help_page())["description_placeholders"] == {"page": "not_loaded"}, "")
 R.check("the options menu's help page shows the whole page as text",
         _hp_shown.get("step_id") == "help_page" and _hp_shown["description_placeholders"]["page"].count("**") == 2 * len(_HP_ROWIDS),
         f"{_hp_shown}"[:300])

@@ -2269,8 +2269,7 @@
       "already_configured": "En anden post bruger allerede denne priskilde med disse entiteter, så intet blev gemt. Ret den post, eller vælg andre entiteter her.",
       "factory_reset_done": "Nulstillingen er udført. Integrationen er genindlæst og planlægger igen. For at fortryde nulstillingen skal du køre handlingen Gendan indlært snapshot.",
       "factory_reset_not_loaded": "Integrationen kører ikke, så der er intet at nulstille. Ret det, der stoppede den, og prøv igen.",
-      "factory_reset_not_applied": "Ikke udført: Home Assistant afviste at fjerne integrationen, eller lagret indlæring kunne ikke læses (loggen nævner filen), så intet blev ændret. Prøv igen, eller genstart først Home Assistant.",
-      "help_page_not_loaded": "Integrationen kører ikke, så der er intet at vise. Ret det, der stoppede den, og prøv igen."
+      "factory_reset_not_applied": "Ikke udført: Home Assistant afviste at fjerne integrationen, eller lagret indlæring kunne ikke læses (loggen nævner filen), så intet blev ændret. Prøv igen, eller genstart først Home Assistant."
     }
   },
   "selector": {
@@ -2696,7 +2695,8 @@
         "symptom_h": "Pumpen starter og stopper ofte",
         "symptom_i": "Der er ingen plan, eller en gammel",
         "symptom_j": "Det jeg ændrede havde ingen virkning, eller blev afvist",
-        "symptom_k": "Der sker intet efter en genstart"
+        "symptom_k": "Der sker intet efter en genstart",
+        "not_loaded": "Integrationen kører ikke, så der er intet at vise. Ret det, der stoppede den, og prøv igen."
       }
     },
     "help_symptom": {
