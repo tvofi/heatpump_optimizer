@@ -822,7 +822,7 @@ Largest: custom_components/heatpump_optimizer/optimizer.py 43, tools/release/sta
 - A blind second reading of 200 units drawn with seed 13 from those the first reading rowed true found none false. `python3 dev/audit/rounds/round13/D5/s1/truth.py` -> 0 of 200 (95 % upper bound 1.5 % if the second reader is as sensitive as the first)
 - 64 first-reading contradictions were loose wording, not contradictions, and are rowed true with the reason in their note. `grep -c 'loose wording' dev/audit/rounds/round13/D5/s1/claims_m4.jsonl dev/audit/rounds/round13/D5/s1/claims_m3.jsonl` -> 53 comment units, 11 document sentences
 - The omission control holds: a planted unit is refused as unrowed. `python3 tools/audit/text_ledger.py check --dim D5 dev/audit/rounds/round13/D5/s1/LEDGER_M4.tsv --plant --seat D5-s1 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894` -> unrowed=0 orphan=0 malformed=0 plant_refused=1
-- No other unit of the cells is judged to fail C3 or C4: 99 further C3 and 369 further C4 candidates were read and pass, among them 57 of the 67 the first reading flagged for C3. `PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py` -> c3_screen=21, c4_screen=368, c3_first_reading=67, c4_first_reading=7, unjudged=0
+- No other unit of the cells is judged to fail C3 or C4: 99 further C3 and 369 further C4 candidates were read and pass, among them 58 of the 67 the first reading flagged for C3 and 5 of its 7 for C4. `PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py` -> c3_screen=21, c4_screen=368, c3_first_reading=67, c4_first_reading=7, unjudged=0
 
 ## Leads
 

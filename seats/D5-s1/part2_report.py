@@ -28,7 +28,7 @@ new = [
   'units with more than half of their sentences history and no reason or constraint lost on deletion, among those the marker screen or the first reading named, as judged by reading (C4)',
   'A comment unit gives a reason, constraint or unit, not only history.', 'Delete the units.')]
 R['findings'] += new
-NF = [dict(claim='No other unit of the cells is judged to fail C3 or C4: 107 further C3 and 369 further C4 candidates were read and pass, among them 57 of the 67 the first reading flagged for C3.'.replace('107', str(sum(v.get('c3') == 'pass' for v in J.values()))).replace('369', str(sum(v.get('c4') == 'pass' for v in J.values()))),
+NF = [dict(claim='No other unit of the cells is judged to fail C3 or C4: 107 further C3 and 369 further C4 candidates were read and pass, among them 58 of the 67 the first reading flagged for C3 and 5 of its 7 for C4.'.replace('107', str(sum(v.get('c3') == 'pass' for v in J.values()))).replace('369', str(sum(v.get('c4') == 'pass' for v in J.values()))),
   command=CMD, value='c3_screen=21, c4_screen=368, c3_first_reading=67, c4_first_reading=7, unjudged=0')]
 R['non_findings'] += NF; R['harnesses'] += [RD+'concise.py', RD+'links_part2.py']
 U = R['unfinished']
