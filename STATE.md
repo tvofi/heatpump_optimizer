@@ -54,3 +54,6 @@ Next: other houses and null rows finish, then the note (drafted).
 # 21:30Z
 - Valve house: the rule above cost more at all five solve minutes (+0.27 +1.19 +0.11 +0.33 +0.49 of about 17.5). Cause: early in a run the draw still falls by itself; telling 5.5 kW made the plan ask for 5.5 and kept the pump there. New rule, in place of "from the fifth minute": a level is held once the draw has kept it within 15 % for 15 minutes. Head of `-wip`; every row is being repeated on it, valve house first.
 - The note is drafted; only its table and the rule row change.
+
+# 21:45Z
+- Final rule: held = asked for less for 15 minutes and not come down by 15 %. Counting the time it was asked for that much made the first solve of a run hold 5.0 kW (valve house +0.15 -0.23 +0.26 +0.40). Now valve house +0.15 0.00 +0.06 +0.12 of 17.5. Head of `-wip`; the other rows are running on it.
