@@ -286,10 +286,8 @@ FEEDBACK_K_PER_KW = 1.0
 FEEDBACK_DEADBAND_SHARE = 0.1
 #: How far below the controlled temperature the loop asks, K. A controller stops at target plus its heating hysteresis, at
 #: least 0.5 K on the reporting firmware (3.92.3, #3372 comment 6756915104): 0.3 K, one 0.1 K step and a 0.1 K rise between
-#: passes stay inside it. A coarser step can pass it, and the stop is remembered (:func:`_on_asked_side`).
+#: passes stay inside it. A coarser step can pass it: :class:`CoarseStep`.
 FEEDBACK_DOWN_K = 0.3
-#: How long a stop under a coarse step is remembered: a pump's hysteresis does not change, yet something else may have stopped it.
-FEEDBACK_STOP_MEMORY = timedelta(days=1)
 #: The most a sensor and the pump's own reading are taken to differ, K.
 FEEDBACK_OFFSET_K = 1.5
 #: Past the gate by any amount the entity's step rounding does not absorb,
@@ -874,7 +872,6 @@ def _feedback_stopped(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, 
     _learn_offset(held, rec, now, 0.0)
     if was_running:
         rec.start = now
-        held.stop_gap = (rec.gap_k, now) if rec.gap_k > FEEDBACK_DOWN_K + FEEDBACK_GATE_CLEAR_K else held.stop_gap
     rec.sent_c = None  # a start is an ordinary write: a cut of it is no limit of the loop's
     if utc_elapsed_seconds(now, rec.start) >= FEEDBACK_START_HOLD.total_seconds():
         return base
@@ -890,27 +887,26 @@ def _feedback_running(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, 
         rec.start = now
     lo, hi = _feedback_bounds(rec, inp, level)
     rec.w_c = min(max(level + FEEDBACK_K_PER_KW * (aim - draw), lo), hi)
-    out = _on_asked_side(held, rec, inp, now, level, hi)
-    rec.gap_k = 0.0 if out is None else level - out
+    last = held.written.get("space_setpoint", (base,))[0]
+    out = _on_asked_side(held, rec, inp, now, level, hi, last)
     wanted, sent = rec.w_c - level, 0.0 if out is None else out - level
     rec.ask_k = wanted if wanted * sent > 0 and level >= _heating_floor_c(inp)[0] else 0.0
     _note_sent(held, rec, out, base)
     return out
 
 
-def _on_asked_side(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now: datetime, level: float, hi: float) -> float | None:
+def _on_asked_side(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now: datetime, level: float, hi: float, last: float) -> float | None:
     """The run's target on the entity's step, rounded up. A target under the water that a coarse step rounds back to it asks
-    a pump over its plan for no less (#5064): it goes to the step under the water, but for :data:`FEEDBACK_STOP_MEMORY`
-    after a stop under such a step only to one :data:`FEEDBACK_DOWN_K` closer to the water than that."""
-    out = _bounded(inp, "space_setpoint", rec.w_c, lo=rec.w_c, hi=hi)
+    a pump over its plan for no less (#5064): it goes to the step under the water where :class:`CoarseStep` allows one, else
+    it stays at the ``last`` value, which at least does not follow the water up."""
+    out, full = _bounded(inp, "space_setpoint", rec.w_c, lo=rec.w_c, hi=hi), rec.w_c <= level - FEEDBACK_DOWN_K + FEEDBACK_GATE_CLEAR_K
     if out is None or not rec.w_c < level <= out:
+        held.coarse.allows(0.0, full, 0.0, now)
         return out
-    gap, at = held.stop_gap or (math.inf, now)
     least = _feedback_bounds(rec, inp, -math.inf)[0]
-    under = max(cast(float, _bounded(inp, "space_setpoint", rec.w_c, hi=level - FEEDBACK_GATE_CLEAR_K)),
-                cast(float, _bounded(inp, "space_setpoint", least, lo=least, hi=hi)))  # the hard limits outrank the side
-    barred = utc_elapsed_seconds(now, at) < FEEDBACK_STOP_MEMORY.total_seconds() and level - under > gap - FEEDBACK_DOWN_K
-    return out if barred else under
+    floor = cast(float, _bounded(inp, "space_setpoint", least, lo=least, hi=hi))  # the hard limits outrank the side
+    under = max(floor, cast(float, _bounded(inp, "space_setpoint", rec.w_c, hi=level - FEEDBACK_GATE_CLEAR_K)))
+    return under if held.coarse.allows(level - under, full, FEEDBACK_DOWN_K, now) else max(floor, min(out, last))
 
 
 def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float | None, on: bool, switch: Any = None) -> float | None:
@@ -930,6 +926,7 @@ def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float
         rec = None  # passes that skipped the loop: a cooling or frost-held pump
     rec = held.feedback = rec or FeedbackRun(now, base, now)
     draw = power if power >= ran_kw(inp) else 0.0
+    held.coarse.judge(bool(draw), now)
     if not delivers_to(_slot_state(inp, "space_setpoint")):
         rec.ask_k = None  # the pump gets no target, so its draw says nothing on the offset
     if not draw:
