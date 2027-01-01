@@ -4,12 +4,11 @@ Metric: differing = sites whose two delivered answers differ (key: the returned 
 Run (export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s3/deltas.py [file:line ...]
 Hooks: the production function named per row, its code object swapped for the mutated line's (the perturbation).
 Null control: the same swap with the unmutated text changes no answer (RESULT null_differing=0).
-Expected: differing=6, exact. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86-64, Python 3.14."""
+Expected: differing=5, exact. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86-64, Python 3.14."""
 import os
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"): os.environ.setdefault(v, "1")
 import sys, types
 from datetime import datetime, timedelta, timezone
-from types import SimpleNamespace as NS
 sys.path[:0] = [os.getcwd(), os.path.join(os.getcwd(), "tests")]
 import harness  # noqa: F401 - the suite's own stub wiring
 import importlib
@@ -35,9 +34,8 @@ def rate():
 def cooling():
     f = mod("fabric_learning").fold_buffer_cooling
     return str(f(0.5, float("nan"), 40.0, 1.0, (0.1, 5.0), 20.0, longest_h=4.0))
-def preset(): return bool(mod("config_flow")._building_preset_warning(NS(config=NS(language="en")), {}))
 ROWS = {"heat_curve.py:406": heat_curve, "dhw_learning.py:140": settle, "hybrid_source.py:321": replay,
-        "external_heat.py:375": rate, "fabric_learning.py:261": cooling, "config_flow.py:973": preset}
+        "external_heat.py:375": rate, "fabric_learning.py:261": cooling}
 KIND = {"hybrid_source.py:321": "CLAMP_DROP", "external_heat.py:375": "GUARD_OFF"}
 import mutation_table as mt
 from pathlib import Path

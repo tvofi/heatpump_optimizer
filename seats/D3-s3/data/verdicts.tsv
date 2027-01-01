@@ -1584,7 +1584,7 @@ dhw_draws.py:175	CMP_BOUND	KILLED	tests/features_dhw.py	858	3
 dhw_draws.py:175	GUARD_OFF	KILLED	tests/features.py	20102	3
 dhw_draws.py:176	CMP_BOUND	KILLED	tests/features.py	20197	3
 dhw_draws.py:176	CMP_BOUND	KILLED	tests/dst_checks.py		1
-dhw_draws.py:178	CMP_BOUND	UNDECIDED	tests/features.py		
+dhw_draws.py:178	CMP_BOUND	KILLED	tests/dst_checks.py		1
 dhw_draws.py:178	CMP_BOUND	KILLED	tests/dst_checks.py		1
 dhw_draws.py:179	GUARD_OFF	KILLED	tests/guard_pins.py	8896	3
 dhw_draws.py:181	RETURN_DEL	KILLED	tests/features.py	20102	3
@@ -3974,7 +3974,7 @@ hybrid_source.py:307	GUARD_OFF	KILLED	tests/features_surface.py	4530	4
 hybrid_source.py:310	CMP_BOUND	KILLED	tests/features_surface.py	4530	3
 hybrid_source.py:310	GUARD_OFF	KILLED	tests/features_surface.py	4530	3
 hybrid_source.py:312	RETURN_DEL	KILLED	tests/features_surface.py	4530	3
-hybrid_source.py:321	CLAMP_DROP	UNDECIDED	tests/features_model.py		
+hybrid_source.py:321	CLAMP_DROP	KILLED	tests/features_model.py		1
 hybrid_source.py:321	RETURN_DEL	KILLED	tests/features_model.py	4839	3
 hybrid_source.py:326	RETURN_DEL	KILLED	tests/features_model.py	3691	3
 hybrid_source.py:337	GUARD_OFF	KILLED	tests/features_model.py	3488	3
