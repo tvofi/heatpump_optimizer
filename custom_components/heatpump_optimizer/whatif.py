@@ -110,6 +110,23 @@ class Refused(ValueError):
         self.detail = dict(detail or {})
 
 
+@dataclass(frozen=True)
+class Ask:
+    """What one what-if is solved on and priced against, taken together once its turn has come."""
+
+    config: Any
+    params: Any
+    state: Any
+    horizon: Any
+    start: datetime
+    readings: Any
+    #: The plan its answer is differenced with.
+    result: Any
+    part: Any
+    #: Keys the kept live half of the steady pair: the plan for the card, the record it follows for a background ask.
+    anchor: Any
+
+
 def scratch_copies(config: Any, params: Any, overrides: Mapping[str, Any]) -> tuple[Any, Any]:
     """Private copies of ``config`` and ``params`` with ``overrides`` applied.
 
@@ -185,15 +202,9 @@ def limited_answer(held: WhatIfState, now: datetime) -> dict[str, Any] | None:
     return None
 
 
-def spend(slot: WhatIfState | None, now: datetime | None) -> None:
-    """Spend the user's ``slot`` as a solve starts (#1448, #1753); None for a background ask, which has none."""
+def keep(slot: WhatIfState | None, answer: dict[str, Any]) -> dict[str, Any]:
+    """``answer``, a failure too, held in the user ``slot`` its solve spent; a background ask has None and holds nothing."""
     if slot is not None:
-        slot.last_at = now
-
-
-def keep(slot: WhatIfState | None, now: datetime, answer: dict[str, Any]) -> dict[str, Any]:
-    """``answer``, held in the ``slot`` it spent at ``now``, a failure too; a refused ask spent none and is not held."""
-    if slot is not None and slot.last_at is now:
         slot.answer = answer
     return answer
 

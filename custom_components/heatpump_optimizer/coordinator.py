@@ -7963,28 +7963,24 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         held = whatif.state_for(self)
         if limited and (kept := whatif.limited_answer(held, dt_util.now())) is not None:
             return kept
-        async with solve_gate.user_slot(solve_gate.gate_for(self), limited) as admitted:
-            if not admitted:  # D9-s1-03: a newer ask overtook this one while it waited
-                return {**held.answer, "rate_limited": True}
+
+        async def _as_it_stands() -> whatif.Ask:
             now, result = dt_util.now(), self._optimization_result
             if result is None:
-                return {"error": "no_plan", "rate_limited": False}
-
+                raise whatif.Refused("no_plan")
             # Same shared-instant discipline as the live solve: the shadow
             # solve's anchor and its arrays must not straddle a quarter
             # boundary, or its predicted_cost stops being comparable to the
             # plan it is differenced against.
             horizon = self._forecast_arrays(now)
             if not horizon.has_min_prices():
-                return {"error": "no_prices", "rate_limited": False}
+                raise whatif.Refused("no_prices")
             config, params, state = self._solve_hubs(len(horizon.prices))
             # One set of readings for slot stamps, live inputs, and the shadow solve (#463, #4479).
-            against = (config, params, state, horizon, plan_step_start(now), _capture_whatif(self, horizon, params))
+            return whatif.Ask(
+                config, params, state, horizon, plan_step_start(now), _capture_whatif(self, horizon, params), result, solve_gate.Turn(), result)
 
-            slot = held if limited else None
-            answer = await self._price_ask(
-                overrides, against, result, solve_gate.Turn(), result, steady, functools.partial(whatif.spend, slot, now))
-            return whatif.keep(slot, now, answer)
+        return await self._price_ask(overrides, _as_it_stands, limited, steady)
 
     async def _simulate_against(
         self, overrides: dict[str, Any], *, base: solve_record.SolveRecord, steady: bool = False,
@@ -7997,77 +7993,85 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         solves run through its ``solve_gate.Turn``; with one still ``owed`` the
         answer is none yet.
         """
-        async with solve_gate.user_slot(solve_gate.gate_for(self), False):
+        async def _as_recorded() -> whatif.Ask:
             part = solve_gate.turn_for(solve_gate.gate_for(self), base)
             await part.announce(functools.partial(_publish_uncycled, self))
             result = part.pin("result", lambda: self._optimization_result)
             if result is None:
-                return {"error": "no_plan", "rate_limited": False}
-            against = (base.config, base.params, base.inputs.state, base.horizon, base.inputs.start_time, base.readings)
-            return await self._price_ask(overrides, against, result, part, base, steady, functools.partial(whatif.spend, None, None))
+                raise whatif.Refused("no_plan")
+            return whatif.Ask(base.config, base.params, base.inputs.state, base.horizon, base.inputs.start_time, base.readings, result, part, base)
+
+        return await self._price_ask(overrides, _as_recorded, False, steady)
 
     async def _price_ask(
-        self, overrides: dict[str, Any], against: tuple[Any, ...], result: OptimizationResult,
-        part: solve_gate.Turn, anchor: Any, steady: bool, spend: Callable[[], None],
+        self, overrides: dict[str, Any], take: Callable[[], Awaitable[whatif.Ask]], limited: bool, steady: bool,
     ) -> dict[str, Any]:
-        """Solve ``overrides`` on the hubs, arrays and readings ``against`` holds, and difference it with the plan ``result``.
+        """Solve ``overrides`` on what ``take`` hands over, and difference it with that plan.
 
-        ``anchor`` keys the kept live half of the steady pair; ``spend`` runs once a solve is sure to start.
+        Every what-if solves here, inside ``solve_gate.user_slot``; ``take`` runs once the slot is held, so a card's ask
+        that waited reads the moment it is solved at. A refused ask starts no solve and spends nothing.
         """
-        config, params, state, horizon, solve_at, snap = against
+        held = whatif.state_for(self)
+        async with solve_gate.user_slot(solve_gate.gate_for(self), limited) as admitted:
+            if not admitted:  # D9-s1-03: a newer ask overtook this one while it waited
+                return {**held.answer, "rate_limited": True}
 
-        def _scratch(asked: Mapping[str, Any], held_start: bool = False) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
-            return self._whatif_solve(asked, config, params, state, horizon, solve_at, held_start, snap)
+            def _scratch(asked: Mapping[str, Any], held_start: bool = False) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
+                return self._whatif_solve(asked, ask.config, ask.params, ask.state, ask.horizon, ask.start, held_start, ask.readings)
 
-        try:
-            scratch, inputs, wood_sek = _scratch(overrides)
-        except whatif.Refused as err:
-            return {"error": str(err), "rate_limited": False, **err.detail}
-        binds = whatif.can_bind(overrides, scratch.model.params.max_electrical_power)  # empty: nothing asked can change a plan
-        spend()
-        try:
-            if part.paced and not steady:  # a degree tile: the thermostat's side alone
-                held_delta = await _await_off_loop(self.hass, whatif.reference_cost, scratch, inputs) - result.baseline_cost
-                return {"monthly_held_cost_delta": round(price_tiles.per_month(held_delta, snap.horizon_hours), 2)}
-            # Under a cap the pump cannot reach, the record's own problem: its plan is the answer.
-            simulated = await part.solved(lambda: _await_optimize(self.hass, scratch, inputs)) if anchor is result or binds else result
-            # A schedule change is priced by the thermostat's day energy on both
-            # sides, at this instant on these arrays; anything else by the pair.
-            days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
-        except Exception as err:  # noqa: BLE001 - a what-if must never break ops
-            _warn_unless_stopping(self.hass, "What-if simulation failed: %s", err)
-            return {"error": str(err), "rate_limited": False}
+            try:
+                ask = await take()
+                scratch, inputs, wood_sek = _scratch(overrides)
+            except whatif.Refused as err:
+                return {"error": str(err), "rate_limited": False, **err.detail}
+            slot = held if limited else None
+            if slot is not None:  # the slot is spent when a solve starts (#1448, #1753)
+                slot.last_at = ask.readings.taken_at
+            params, snap, result, part = ask.params, ask.readings, ask.result, ask.part
+            binds = whatif.can_bind(overrides, scratch.model.params.max_electrical_power)  # empty: nothing asked can change a plan
+            try:
+                if part.paced and not steady:  # a degree tile: the thermostat's side alone
+                    held_delta = await _await_off_loop(self.hass, whatif.reference_cost, scratch, inputs) - result.baseline_cost
+                    return {"monthly_held_cost_delta": round(price_tiles.per_month(held_delta, snap.horizon_hours), 2)}
+                # Under a cap the pump cannot reach, the record's own problem: its plan is the answer.
+                simulated = await part.solved(lambda: _await_optimize(self.hass, scratch, inputs)) if ask.anchor is result or binds else result
+                # A schedule change is priced by the thermostat's day energy on both
+                # sides, at this instant on these arrays; anything else by the pair.
+                days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
+            except Exception as err:  # noqa: BLE001 - a what-if must never break ops
+                _warn_unless_stopping(self.hass, "What-if simulation failed: %s", err)
+                return whatif.keep(slot, {"error": str(err), "rate_limited": False})
 
-        async def _held_solve(job: tuple[HeatPumpOptimizer, SolveInputs]) -> Any:
-            return await part.solved(lambda: _await_off_loop(self.hass, optimize_in_process, *job))
+            async def _held_solve(job: tuple[HeatPumpOptimizer, SolveInputs]) -> Any:
+                return await part.solved(lambda: _await_off_loop(self.hass, optimize_in_process, *job))
 
-        horizon_hours, dt_hours = snap.horizon_hours, snap.dt_hours
-        pair = await whatif.steady_pair(
-            whatif.state_for(self), anchor, lambda asked: _scratch(asked, True)[:2], _held_solve, binds, result,
-        ) if steady and days is None else None
-        figure = {} if days is None else price_tiles.schedule_figure(
-            *days, float(np.mean(inputs.forecast.prices)), wood_sek, horizon_hours,
-            price_tiles.realised_price(simulated, dt_hours))
-        return {
-            "baseline_cost": round(result.predicted_cost, 2),
-            "simulated_cost": round(simulated.predicted_cost + wood_sek, 2),
-            "cost_delta": round(simulated.predicted_cost - result.predicted_cost + wood_sek, 2),
-            **({"wood_sek": round(wood_sek, 2)} if "wood_slots" in overrides else {}),
-            **price_tiles.monthly_deltas(result, simulated, wood_sek, horizon_hours, pair),
-            **figure,
-            **whatif.cap_breach(overrides, simulated),
-            "savings_percentage": None if simulated.savings_percentage is None else round(simulated.savings_percentage, 1),
-            "min_room_temperature": _sim_coldest(simulated, params),
-            # Comfort consequence alongside the money.
-            "baseline_min_room_temperature": _sim_coldest(result, params),
-            "min_dhw_temperature": _sim_dhw_low(simulated),
-            "baseline_min_dhw_temperature": _sim_dhw_low(result),
-            **whatif.slot_counts(simulated, dt_hours),
-            "compressor_starts": simulated.compressor_starts,
-            "projected_peak_kw": simulated.projected_peak_kw,
-            "overrides": overrides,
-            "rate_limited": False,
-        }
+            horizon_hours, dt_hours = snap.horizon_hours, snap.dt_hours
+            pair = await whatif.steady_pair(
+                held, ask.anchor, lambda asked: _scratch(asked, True)[:2], _held_solve, binds, result,
+            ) if steady and days is None else None
+            figure = {} if days is None else price_tiles.schedule_figure(
+                *days, float(np.mean(inputs.forecast.prices)), wood_sek, horizon_hours,
+                price_tiles.realised_price(simulated, dt_hours))
+            return whatif.keep(slot, {
+                "baseline_cost": round(result.predicted_cost, 2),
+                "simulated_cost": round(simulated.predicted_cost + wood_sek, 2),
+                "cost_delta": round(simulated.predicted_cost - result.predicted_cost + wood_sek, 2),
+                **({"wood_sek": round(wood_sek, 2)} if "wood_slots" in overrides else {}),
+                **price_tiles.monthly_deltas(result, simulated, wood_sek, horizon_hours, pair),
+                **figure,
+                **whatif.cap_breach(overrides, simulated),
+                "savings_percentage": None if simulated.savings_percentage is None else round(simulated.savings_percentage, 1),
+                "min_room_temperature": _sim_coldest(simulated, params),
+                # Comfort consequence alongside the money.
+                "baseline_min_room_temperature": _sim_coldest(result, params),
+                "min_dhw_temperature": _sim_dhw_low(simulated),
+                "baseline_min_dhw_temperature": _sim_dhw_low(result),
+                **whatif.slot_counts(simulated, dt_hours),
+                "compressor_starts": simulated.compressor_starts,
+                "projected_peak_kw": simulated.projected_peak_kw,
+                "overrides": overrides,
+                "rate_limited": False,
+            })
 
     def _whatif_solve(
         self, overrides: Mapping[str, Any], config: OptimizationConfig, params: ThermalParameters,

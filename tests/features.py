@@ -36334,7 +36334,7 @@ _G4_FUSE = {
     _g4_const.CONF_MAIN_FUSE_A: 16,
     _g4_const.CONF_MAIN_FUSE_PHASES: 1,
 }
-_g4_c, _g4_runs = _g4_plan({**_G4_SILENT, **_G4_FUSE}, simulate={"power_cap_kw": 4.2})
+_g4_c, _g4_runs = _g4_plan({**_G4_SILENT, **_G4_FUSE}, simulate={"power_cap_kw": 3.3})
 _g4_pmax = float(_g4_c._thermal_params.max_electrical_power)
 _g4_in = (
     _g4_window_steps(_g4_runs[0][1], len(_g4_runs[0][0]))
@@ -36358,10 +36358,10 @@ R.check(
 _g4_sim_caps = _g4_runs[1][0] if len(_g4_runs) > 1 else None
 _g4_sim_in = _g4_window_steps(_g4_runs[1][1], len(_g4_sim_caps)) if _g4_sim_caps is not None else []
 R.check(
-    "the what-if's caps: the derate in the window, the simulated 4.2 kW cap outside it",
+    "the what-if's caps: the derate in the window, the simulated 3.3 kW cap outside it",
     _g4_sim_caps is not None and 0 < len(_g4_sim_in) < len(_g4_sim_caps)
     and all(abs(float(_g4_sim_caps[i]) - 0.6 * _g4_pmax) < 1e-9 for i in _g4_sim_in)
-    and all(abs(float(_g4_sim_caps[i]) - 4.2) < 1e-9
+    and all(abs(float(_g4_sim_caps[i]) - 3.3) < 1e-9
             for i in range(len(_g4_sim_caps)) if i not in _g4_sim_in),
     f"{None if _g4_sim_caps is None else sorted(set(np.round(_g4_sim_caps, 4).tolist()))}",
 )
@@ -36379,15 +36379,13 @@ R.check(
     f"{[None if c is None else len(_g4_capped(c, _g4_pmax)) for c, _ in _g4_runs2]}",
 )
 # The null: the same window at fraction 1.0 hands both solves exactly what
-# an install without the options does -- the fuse cap, and no cap at all.
+# an install without the options does: the fuse cap.
 _g4_c3, _g4_runs3 = _g4_plan({_G4_WIN: "00:00-06:00", _G4_FRAC: 1.0, **_G4_FUSE},
                              simulate={"target_temp": 20.5})
 R.check(
-    "at fraction 1.0 the plan gets the bare fuse cap and the what-if gets None",
+    "at fraction 1.0 the plan and the what-if get the bare fuse cap",
     len(_g4_runs3) == 2
-    and _g4_runs3[0][0] is not None
-    and {round(float(v), 9) for v in _g4_runs3[0][0]} == {3.68}
-    and _g4_runs3[1][0] is None,
+    and all(c is not None and {round(float(v), 9) for v in c} == {3.68} for c, _ in _g4_runs3),
     f"{[None if c is None else sorted(set(np.round(c, 4).tolist())) for c, _ in _g4_runs3]}",
 )
 
@@ -99682,13 +99680,19 @@ R.check(
 )
 import inspect as _hsr_inspect  # noqa: E402
 
+_hsr_kept = []
+for _hsr_then, _hsr_now in (({"power": 3.0}, {}), ({}, {"power": 3.0})):
+    _hsr_record_reading(_hsr_then)
+    _hsr_live._current_action = _hsr_now
+    _hsr_h = _hsr_live._forecast_arrays(_hsr_pss(datetime(2026, 1, 10, 12, 0, tzinfo=UTC)))
+    _hsr_ds.record_for(_hsr_live).solved_charge = bool(_hsr_then)
+    _hsr_got = sys.modules[Coord.__module__]._capture_whatif(_hsr_live, _hsr_h, _hsr_live._thermal_params)
+    _hsr_kept.append((_hsr_got.solved_running, _hsr_got.solved_charge))
 R.check(
     "the what-if solve takes the reading and the charge flag the live plan was "
     "solved with, not fresh ones: the two start counts the card compares share r[-1]",
-    "**duty_switch.solved_fields(r, state)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord)._solve_inputs) and "duty_switch.record_for(coord)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord)._solve_readings)
-    and "**duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, "
-    "pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled))"
-    in _hsr_inspect.getsource(Coord._solve_record),
+    _hsr_kept == [(True, True), (False, False)],
+    f"{_hsr_kept}",
 )
 # The same reading tells the planner whether a hot-water charge runs now
 # (pump_signals.with_dhw_under_way): the scheduled solve's state carries it.
