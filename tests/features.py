@@ -82993,11 +82993,15 @@ _NC_AT_MAIN = (
 ).split()
 _nc_head = _nc_cells()
 _nc_moved = [i for i, (a, b) in enumerate(zip(_nc_head, _NC_AT_MAIN)) if a != b]
+# The one exception (#5079): a flow unit that heats (``space``, ``both``) on a step planned at 0 kW went to the ceiling.
+# 84 cells a tree and inlet, 21 a planned power of which the last is the held command's; the flow unit is the second half.
+_nc_unplanned = {i for i in range(1344, 2688) if (i % 84) // 21 == 0 and i % 21 < 20 and (i % 21) % 5 in (1, 2)}
 R.check(
-    "null control: with default options every set-point an indoor or flow unit writes, "
-    "and every held FlowCommand, is main's, cell for cell",
-    len(_nc_head) == len(_NC_AT_MAIN) == 2688 and not _nc_moved,
-    f"{len(_nc_head)} cells, moved at {_nc_moved[:8]}",
+    "null control: with default options every set-point an indoor or flow unit writes, and every held FlowCommand, "
+    "is main's, cell for cell; but heating on a step planned at 0 kW, never higher than main's",
+    len(_nc_head) == len(_NC_AT_MAIN) == 2688 and bool(_nc_moved) and set(_nc_moved) <= _nc_unplanned
+    and all(float(_nc_head[i]) < float(_NC_AT_MAIN[i]) for i in _nc_moved),
+    f"{len(_nc_head)} cells, moved at {[i for i in _nc_moved if i not in _nc_unplanned][:8]}, of the exception {len(_nc_moved)}",
 )
 
 # --- #1956 the card recommends a feedback sensor on an unmetered install ---
@@ -95708,7 +95712,7 @@ for _fb_label, _fb_kw, _fb_plan in (
 # A 0.5 K entity step (Run B's) rounds the target onto a grid as coarse as the
 # 0.5 K the controller allows below its inlet: the loop still stops the ramp,
 # but winds down slower than on the 0.1 K steps the firmware has (F3).
-_fb_coarse = _fb_sim(step=0.5)
+_fb_coarse = _fb_sim(step=0.5, read=True)
 _fb_cm, _fb_cr, _fb_cw = _fb_after_hold(_fb_coarse)
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK repeat, 0.5 K entity step: one start, the speed falls "
@@ -95718,6 +95722,13 @@ R.check(
     f"mean {_fb_cm:.3f} kW (option off {_fb_om:.3f}), speed "
     f"{_fb_coarse['trace'][-30][1]:.1f} -> {_fb_coarse['trace'][-1][1]:.1f} Hz, "
     f"starts {_fb_coarse['starts']}",
+)
+# The hysteresis not read, the pump may stop once on a target a step under its water (#5064).
+_fb_unread = _fb_sim(step=0.5)
+R.check(
+    "#5064: the same pump with its hysteresis not read starts at most once more, and draws less than half the option-off block's",
+    _fb_unread["starts"] <= 2 and _fb_after_hold(_fb_unread)[0] < _fb_om / 2,
+    f"mean {_fb_after_hold(_fb_unread)[0]:.3f} kW (option off {_fb_om:.3f}), starts {_fb_unread['starts']}",
 )
 # R2: a 2 K heating hysteresis with a 0.5 K lift never starts, as today -- a
 # recorded limitation, not something the loop changes.

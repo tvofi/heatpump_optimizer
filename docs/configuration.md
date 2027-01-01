@@ -971,15 +971,27 @@ writes, at every 15-minute plan step:
   sensor offset plus 1 K per kW the measured draw is under the planned level
   (floored at 10 % above the pump's minimum power, and summed with hot water
   on a split two-leg step), rounded up on the entity's step.
-  It goes no lower than 0.3 K below the controlled temperature (plus offset),
-  no higher than the ceiling or controller limit, and never to the gate.
+  It goes no lower than 0.3 K below the controlled temperature (plus offset), no
+  higher than the ceiling or controller limit, and never to the gate. On a step
+  coarser than 0.3 K that rounding asks a pump over its level for no less, so
+  the loop's last value is held there, or the step under the water taken: at
+  most 1 K under the water, or the heating start hysteresis less 0.5 K where
+  `space_hysteresis_entity` is read (nothing where that hysteresis is no larger
+  than the step or 1 K). In the first 3 minutes of a run the value is rounded up.
+  A higher value there waits until it has been wanted for 8 minutes, unless the
+  draw is over 0.3 kW under the level, so that a pump is not written to each
+  minute. A pump that stops less than 1 K over its set-point can stop and start
+  more often in low-power runs; giving *Heating start hysteresis (optional)*
+  avoids it. After one stop on such a low value the loop rounds up for 24 hours.
   A stopped pump asks for the inlet-plus-lift start value for the first 5
   minutes of a run (the controller's start programme), then falls back to the
   open-loop value. A gap longer than 3 minutes starts the run over while
   keeping the offset, which moves by at most 0.3 K per 5 minutes (within
-  ±1.5 K) when the draw does not follow the target or the pump stops. Hot water, both duties, a boost, a defrost, the
+  ±1.5 K) when the draw does not follow the target or the pump stops; a target
+  the set-point entity never got, as while it is unavailable, moves nothing. Hot water, both duties, a boost, a defrost, the
   system-identification experiment and full power write the value above
-  unchanged and start the loop over. Where the controller cuts a written
+  unchanged and start the loop over. Heating that runs on a step the plan
+  books no heating power for keeps the last value a planned level gave. Where the controller cuts a written
   value to its own limits, that cut is taken as the run's limit and no
   repair is raised. Preconditions on the controller:
   - its heating hysteresis is at most the lift (on a Luxtronik, for
