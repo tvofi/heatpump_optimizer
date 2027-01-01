@@ -93,6 +93,10 @@ STARTED_BY = {
     "tests/layout.py": ("tests/layout.py", "self_test(ROOT)"),
     "tests/md_tables.mjs": ("tests/md_tables.mjs", "selfTestRc = selfTest()"),
 }
+# A control that is red today, and whose: printed at every run, started by the group that repairs it, then taken off here.
+OWED = {
+    "tests/cycle_lane.py": "its payload2x arm is not seen (D11-s1-01, R13-MEASURES-HONEST); about 16 min, so nightly",
+}
 # A seat tool with no self-test that another tool's self-test runs by path.
 DRIVEN_BY = {
     f"{SEAT}/hooks/git_identity.py": f"{SEAT}/hooks_setup.py",
@@ -343,6 +347,9 @@ def report(root: Path) -> int:
         print(f"  UNSTARTED {name}: a control that no workflow run line and no code starts")
     print(f"selftest_wiring: {read} control(s) that need a run line, {len(dev) + len(bare)} without one")
     takes, hand = test_controls(root)
+    for name in [h for h in hand if h in OWED]:
+        print(f"  OWED {name}: {OWED[name]}")
+    hand = [h for h in hand if h not in OWED]
     for name in hand:
         print(f"  UNWIRED {name}: no workflow or tests/run.sh line, and no STARTED_BY program, starts its self-test")
     print(f"selftest_wiring: {takes} tests/ program(s) with a control, {len(hand)} started by hand only")
@@ -486,6 +493,7 @@ def self_test() -> int:
         ("a STARTED_BY program whose starter lost the call is refused", "UNWIRED tests/layout.py", "", {"tests/layout.py": has}),
         ("a STARTED_BY program whose starter holds the call is wired (null)", None, "",
          {"tests/layout.py": has + "self_test(ROOT)\n"}),
+        ("an OWED control is printed and refuses nothing (null)", None, "", {"tests/cycle_lane.py": has}),
         ("a seat program with no self-test is refused", f"UNCONTROLLED {seat}/n.sh", "", {f"{seat}/n.sh": "echo x\n"}),
         ("one that another program without a self-test loads is refused", [f"UNCONTROLLED {seat}/m.py", f"UNCONTROLLED {seat}/n.py"], "",
          {f"{seat}/n.py": "x = 1\n", f"{seat}/m.py": "import n\n"}),

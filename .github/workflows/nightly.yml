@@ -751,6 +751,21 @@ jobs:
           PYTHONPATH: tests/hastub
         run: python3 tests/class_ratchet.py --self-test
 
+      # The controls of the test programs, which no pull request starts: too
+      # slow for it, or in need of the solver (#5336). Each prints its own
+      # result; the step is red if one is.
+      - name: Self-test the test programs whose control no pull request starts
+        if: success() || failure()
+        env:
+          PYTHONPATH: tests/hastub
+        run: |
+          rc=0
+          python3 tests/house_plant.py --self-test || rc=1
+          python3 tests/generality_matrix.py --self-test || rc=1
+          python3 tests/config_flow_steps.py --self-check || rc=1
+          python3 tests/setup_outcomes.py --self-test || rc=1
+          exit "$rc"
+
   # Whole-house setup outcomes (R12-OWNER-SETUP-TESTS, p1): runs the accepted
   # house matrix, 55 combi 24 h lane, coordinator-driven #4942 cap check,
   # #4939/#4941 step-size check, and cooling checks across all 8 spellings, and

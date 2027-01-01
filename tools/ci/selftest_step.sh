@@ -15,6 +15,8 @@
 # sourced into the shell that holds the functions (they are not exported, so
 # nothing a self-test starts sees them), under the runner's own -eo pipefail.
 #
+#   bash tools/ci/selftest_step.sh --self-test     # these refusals, over planted programs
+#
 # With SELFTEST_TRACE empty nothing is traced.
 #
 # With SELFTEST_TRACE set (every push to main that is not light, prelude
@@ -92,6 +94,47 @@ if [ "${1:-}" = --tallied-step ]; then # <script>: the step itself, in the shell
   set +e # a subshell of its own, so that a step's `exit 0` still meets the line after it
   (set -e; . "$2")
   judged "this step" "$?"
+fi
+if [ "${1:-}" = --self-test ]; then
+  rm -f "$TALLIES"
+  self=$(cd "$(dirname "$0")" && pwd)/$(basename "$0"); w=$(mktemp -d); cd "$w" || exit 2
+  n=0; bad=0
+  ck() { # <label> <want: 0, or words of the refusal, or `red`> <step text>
+    local rc=0 ok=0
+    printf '%s\n' "$3" > step.sh
+    env -u SELFTEST_TRACE GITHUB_ACTION=x bash "$self" step.sh > out 2> err || rc=$?
+    case $2 in
+      0) [ "$rc" = 0 ] || ok=1 ;;
+      red) [ "$rc" != 0 ] && ! grep -q 'NO TALLY' err || ok=1 ;;
+      *) [ "$rc" = 1 ] && grep -qF "$2" err || ok=1 ;;
+    esac
+    n=$((n + 1)); bad=$((bad + ok))
+    if [ "$ok" = 0 ]; then echo "  ok   $1"; else echo "  FAIL $1 (rc=$rc: $(head -1 err))"; fi
+  }
+  say() { printf 'print(%s)\n' "$2" > "$1.py"; }
+  say good '"x self-test: 3 checks, 0 failed"'; say lines '"  ok   a\\nx self-test: ok"'; say none '"x self-test: 0 checks, 0 failed"'
+  say word '"x self-test: ok"'; : > silent.py; echo 'print("3 checks, 1 failed"); raise SystemExit(1)' > red.py
+  ck "a counted tally passes (null control)" 0 'python3 -I good.py --self-test'
+  ck "a program that prints its checks one by one passes (null control)" 0 'python3 lines.py --self-test'
+  ck "an emptied program is refused" 'named no check it ran' 'python3 silent.py --self-test'
+  ck "zero checks are no tally" 'named no check it ran' 'python3 none.py --self-test'
+  ck "the word ok alone is no tally" 'named no check it ran' 'python3 word.py --self-test'
+  ck "an emptied program is refused behind a pipe" 'named no check it ran' 'python3 silent.py --self-test | tee log'
+  ck "one emptied program beside a good one is refused" "silent.py --self-test' exited 0" $'python3 good.py --self-test\npython3 silent.py --self-test'
+  ck "a step that runs nothing is refused" 'no program of this step' true
+  ck "a step that leaves early with 0 is refused" 'no program of this step' $'exit 0\npython3 good.py --self-test'
+  ck "a red self-test stays red" red 'python3 red.py --self-test'
+  ck "a red self-test is red behind a pipe: pipefail holds" red 'python3 red.py --self-test | tee log'
+  ck "a step stops at its first failed command: -e holds" red $'false\npython3 good.py --self-test'
+  ck "what a self-test starts sees no wrapper" 0 $'python3 good.py --self-test\nbash -c "type python3; echo 1 checks" self-test > log\n! grep -q function log'
+  for f in good silent; do
+    rc=0; env -u SELFTEST_TRACE RUNNER_TEMP="$w" bash "$self" --as bg python3 $f.py --self-test > /dev/null 2>&1 || rc=$?
+    n=$((n + 1)); want=$([ $f = good ] && echo 0 || echo 1)
+    if [ "$rc" = "$want" ]; then echo "  ok   a detached $f self-test exits $want"; else bad=$((bad + 1)); echo "  FAIL a detached $f self-test exits $rc"; fi
+  done
+  rm -rf "${w:?}"
+  echo "selftest_step self-test: $n checks, $bad failed"
+  [ "$bad" = 0 ]; exit
 fi
 case "$UNTRACED" in *" ${GITHUB_ACTION:-} "*) untraced=1 ;; *) untraced= ;; esac
 if [ -n "$untraced" ]; then exec bash --noprofile --norc -eo pipefail "$1"; fi

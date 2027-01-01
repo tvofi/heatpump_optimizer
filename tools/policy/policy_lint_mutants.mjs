@@ -523,7 +523,7 @@ async function main() {
     // of the record arms empties a regex list, and the check it belongs to
     // still runs.
     const named = (lane) => rows.filter((r) => r.lane === lane && r.verdict === 'PIN').map((r) => r.name).join(', ')
-    console.log(`\nMUTANTS ok: every check this clone could drive turns the acceptance red when it is emptied -- corpus [${named('corpus')}]; record [${named('record')}]${skips.length ? `; ${skips.length} not measured here` : ''}`)
+    console.log(`\nMUTANTS ok: ${rows.length - skips.length} checks, 0 failed: every check this clone could drive turns the acceptance red when it is emptied -- corpus [${named('corpus')}]; record [${named('record')}]${skips.length ? `; ${skips.length} not measured here` : ''}`)
     return 0
   }
   for (const r of bad) {

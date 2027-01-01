@@ -1422,7 +1422,8 @@ async function main() {
   if (pj >= 0) argv.splice(pj, 2)
   if (argv[0] === '--self-test') return selfTest()
   const only = argv[0] === '--only' ? argv[1] : null
-  if (argv.length && !only) { console.error('usage: agreement.mjs [--only pairs|discovery | --self-test]'); process.exit(2) }
+  // field_coverage.mjs's own check: a mistyped arm ran neither and printed AGREEMENT ok (#5424)
+  if (argv.length && !['pairs', 'discovery'].includes(only)) { console.error('usage: agreement.mjs [--only pairs|discovery | --self-test]'); process.exit(2) }
   const t0 = Date.now()
   const report = { divergent: [], unregistered: [], dead: [], refused: [], note: [] }
   if (!only || only === 'pairs') await pairsArm(report)
