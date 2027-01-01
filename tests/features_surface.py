@@ -16250,13 +16250,13 @@ R.check("a floor raised from 15 to 21 raises none while the room is on its way; 
         _mp_run(_mp_back)[0] == [] and _mp_run([(h, room, 21.0) for h, room, _f in _mp_back])[0] == [(5, True)],
         f"{_mp_run(_mp_back)[0]}")
 _mp_dead = [(h, 16.0, 16.0) for h in range(72)] + [(72 + h, 16.0, 19.0) for h in range(140)]
-_mp_slow = [(h, 16.0, 16.0) for h in range(72)] + [(72 + h, 16.0 + 0.2 * (h // 23), 21.0) for h in range(140)]
+_mp_slow = [(h, 16.0, 16.0) for h in range(72)] + [(72 + h, 16.0 + 0.2 * (h // 35), 21.0) for h in range(140)]
 with _mp_mock.patch.object(_mp_cw, "STALLED", _MpTd(days=30)):
     _mp_dead_was = _mp_run(_mp_dead)[0]
 R.check(
-    "a pump that died on a holiday date is found a day after the floor rose again, not five; a room that gains 0.2 K in "
-    "each 23 h keeps the older floor for its five days",
-    _mp_run(_mp_dead)[0] == [(72 + 24 + 5, True)] and _mp_dead_was == [(71 + 120 + 1 + 5, True)]
+    "a pump that died on a holiday date is found a day and a half after the floor rose again, not five; a room that gains 0.2 K in "
+    "each 35 h keeps the older floor for its five days",
+    _mp_run(_mp_dead)[0] == [(72 + 36 + 5, True)] and _mp_dead_was == [(71 + 120 + 1 + 5, True)]
     and _mp_run(_mp_slow)[0][0][0] > 190,
     f"{_mp_run(_mp_dead)[0]} without the rule {_mp_dead_was}, slow {_mp_run(_mp_slow)[0]}",
 )
@@ -16408,9 +16408,20 @@ class _MpHome:
         return sorted(_mp_is.up_now(self.hass, self.entry_id))
 
 
+_mp_asked = set()
+
+
+class _MpTexts(dict):
+    """The loaded texts, noting each one asked for."""
+
+    def get(self, key, default=None):
+        _mp_asked.add(key)
+        return super().get(key, default)
+
+
 def _mp_texts(hass, language, category, integration=None):
     texts = _MP_DOCS[language][category]
-    return {f"component.heatpump_optimizer.{category}.{key}.{part}": text for key, parts in texts.items() for part, text in parts.items()}
+    return _MpTexts({f"component.heatpump_optimizer.{category}.{key}.{part}": text for key, parts in texts.items() for part, text in parts.items()})
 
 
 @_mp_ctx.contextmanager
@@ -16602,6 +16613,7 @@ async def _mp_said(language):
     cases = {
         "saving": receipt(savings_sek=148.0, savings_pct=19.4), "dearer": receipt(savings_sek=-20.0), "cost": receipt(),
         "wood": receipt(savings_sek=148.0, saving_wood_cost="estimated"), "meter": receipt(below_meter_floor=True),
+        "unpriced": {**receipt(saving_wood_cost="not_counted"), "wood_fuel": {"show_whatif": True}},
         "stale": {"input_problems": [{"input": "x", "entity_id": "sensor.hall", "problem": "stale", "age_minutes": 190.4}]},
         "ahead": {"input_problems": [{"input": "x", "entity_id": "sensor.gone", "problem": "stale", "age_minutes": None}]},
         "plan": {"plan_stale": True, "plan_age_minutes": 95.2},
@@ -16627,6 +16639,7 @@ R.check("every event's message in English",
             "cost": ["The heat pump's costs in 2026-12: 612 SEK."],
             "wood": ["The heat pump's costs in 2026-12: 612 SEK, 148 SEK less than with a plain thermostat. An estimated cost of firewood is subtracted from the saving."],
             "meter": ["The heat pump's costs in 2026-12: 612 SEK. No saving is given: the comparison used less than half the energy that the meter recorded, so it cannot be right."],
+            "unpriced": ["The heat pump's costs in 2026-12: 612 SEK. The cost of firewood is not counted: its price, or a sensor to estimate it, is missing."],
             "stale": ["Hall has sent nothing new for 190 minutes."], "ahead": ["sensor.gone reports a time that is ahead of the clock."],
             "plan": ["The heating plan is 95 minutes old, and no new one has been made."],
             "manual": ["Safety rules have released part of your manual heating plan. Steps released: 2.\n"
@@ -16637,6 +16650,9 @@ _mp_open = {lang: [m for said in cases.values() for m in said if "{" in m or "me
 R.check("in each language every message has its words and leaves no placeholder open, and no two languages share one",
         not any(_mp_open.values()) and all(len({_mp_words[lang][case][0] for lang in _MP_DOCS}) == len(_MP_DOCS) for case in _mp_words["en"]),
         f"{_mp_open}")
+_mp_ours = {f"component.heatpump_optimizer.exceptions.{k}.message" for k in _MP_DOCS["en"]["exceptions"] if k.startswith("message_")}
+R.check("every sentence of the texts is one the notifier asks for, and every one it asks for is there",
+        _mp_ours == {k for k in _mp_asked if ".exceptions." in k}, f"{sorted(_mp_ours ^ {k for k in _mp_asked if '.exceptions.' in k})}")
 _mp_titles = {(lang, k): doc["issues"][k]["title"] for lang, doc in _MP_DOCS.items() for k in doc["issues"]}
 R.check("a notice's title is short enough to be a phone message",
         max(map(len, _mp_titles.values())) <= 110, f"{max(_mp_titles.items(), key=lambda t: len(t[1]))}")

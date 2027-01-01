@@ -143,6 +143,9 @@ trigger:
     event: start
     id: start
 action:
+  # Set here first: a variable set for the first time inside a block ends with it.
+  - variables:
+      messages: []
   - if: "{{ trigger.id == 'message' }}"
     then:
       - condition: >-

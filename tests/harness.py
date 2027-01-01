@@ -664,9 +664,9 @@ def notice_key(issue_id: str) -> str:
 
 def log_rows(hass, row: str) -> list[str]:
     """The lines ``hass`` holds in the log now for a log row of ``messages`` (``issues.set_issue``), by their keys."""
-    from heatpump_optimizer import log_latch
-
-    return sorted(key for key in log_latch._HELD_CONDITIONS.get(hass, {}) if key.startswith(row))
+    # one latch a spelling of the package a test imported it under
+    latches = [m for name, m in list(sys.modules.items()) if name.endswith("heatpump_optimizer.log_latch")]
+    return sorted(key for latch in latches for key in latch._HELD_CONDITIONS.get(hass, {}) if key.startswith(row))
 
 
 class FakeEntry:

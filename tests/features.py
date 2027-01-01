@@ -28599,6 +28599,7 @@ _HPO_SERVICE_MAP = {
     "debug_collect": "handle_debug_collect",
     "reset_heat_loss_learners": "handle_reset_heat_loss", "factory_reset": "handle_factory_reset",
     "export_tuning_brief": "handle_export_tuning_brief", "suggest_settings": "handle_suggest_settings",
+    "get_messages": "handle_get_messages",
 }
 _hpo_hass = FakeHass()
 _asyncio.run(_ha_setup_component(_integ, _hpo_hass))
@@ -42569,6 +42570,7 @@ _GER_REQUIRED = {
     "debug_collect": {"action": "status"},
     "assign_entity": {"key": "outdoor_temp_entity", "entity_id": ""},
     "apply_topology": {"layout": "no_valve"}, "factory_reset": {"scope": "settings"}, "suggest_settings": {"answer": "{}"},
+    "get_messages": {"since": "2027-01-01T22:00:00+00:00"},
 }
 _ger_actions = sorted(_et_idle.services.async_services()[_DOMAIN])
 _ger_bad, _ger_unreached = [], []
@@ -42965,7 +42967,8 @@ for _et_label, _et_path in (
     ),
 ):
     with open(_et_path, encoding="utf-8") as _et_fh:
-        _ET_FILES[_et_label] = _et_json.load(_et_fh).get("exceptions", {})
+        _ET_FILES[_et_label] = {  # less the notifier's sentences, which nothing raises (tests/features_surface.py)
+            k: v for k, v in _et_json.load(_et_fh).get("exceptions", {}).items() if not k.startswith("message_")}
 
 R.check(
     "every raised exception key exists in strings.json and every translation",
@@ -46614,7 +46617,7 @@ class _G511LogSink(_g511_logging.Handler):
 def _g511_solve(coord, optimizer):
     """``_await_optimize`` with the warnings it emitted and the hass it used."""
     hass, sink = _G511Hass(), _G511LogSink()
-    logger = _g511_logging.getLogger(coord.__name__)
+    logger = _g511_logging.getLogger(coord.__package__)
     logger.addHandler(sink)
     try:
         outcome = _asyncio.run(coord._await_optimize(hass, optimizer, "STATE"))
@@ -46955,7 +46958,7 @@ def _g524_solve(optimizer):
     check that only asks "is it an exception" passes with the bug present.
     """
     hass, sink = _G511Hass(), _G511LogSink()
-    logger = _g511_logging.getLogger(_g511_coord.__name__)
+    logger = _g511_logging.getLogger(_g511_coord.__package__)
     logger.addHandler(sink)
     try:
         try:

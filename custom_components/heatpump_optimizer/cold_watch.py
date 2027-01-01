@@ -25,7 +25,8 @@ HOLD: Final = timedelta(hours=4)
 #: The longest gap between two readings that are one cold spell: past the longest cycle, 120 min.
 SILENT: Final = timedelta(hours=3)
 FLOOR_MEMORY: Final = timedelta(days=5)
-STALLED: Final = timedelta(hours=24)
+#: 24 h takes a healthy house's cold spell for a stall (one in 100 houses with weekday absences, in three winters of four).
+STALLED: Final = timedelta(hours=36)
 #: The floor is read down to this step, K, the one a minimum temperature is chosen in. The mold guard's floor follows
 #: the outdoor reading, and each new floor is kept and stored.
 FLOOR_STEP_K: Final = 0.5
