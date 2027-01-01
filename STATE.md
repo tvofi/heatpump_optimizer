@@ -43,3 +43,10 @@ Next: the note on `design/r13-power-loop`.
 # 20:55Z
 - Two rules sharpened after a null run: a level is held only where the step has no value under the water down to 0.3 K (tenths: 192 of 238 passes before, 0 now), and never where the plan writes the frequency. All rows are being repeated on that code (head of `-wip`); rows named above are of the code before.
 - Radiators: 4 starts become 8 in two days for -0.87 of 42.7. To be stated in the note.
+
+# 21:00Z, final code of the spike
+48 h, two solve minutes each, kWh over the plan / cost / starts, today to held level:
+buffer 17.2 to 4.9, 18.1 to 4.3 / -0.17, -0.17 / 4 to 4, 2 to 4; floor 8.6 to 1.6, 9.3 to 0.8 / -0.09, +0.03 / 3 to 3, 2 to 4;
+heavy 9.7 to 1.2, 10.0 to 1.8 / 0.00, -0.45 / 2 to 2, 2 to 3; radiators 8.9 to 2.6, 11.4 to 3.9 / -0.87, -1.49 / 4 to 8, 7 to 12.
+Move alone: 150 closed-loop cases, 18000 minutes, none differs. dS +0.0014, module_excess_loc 16618 to 16486.
+Next: other houses and null rows finish, then the note (drafted).
