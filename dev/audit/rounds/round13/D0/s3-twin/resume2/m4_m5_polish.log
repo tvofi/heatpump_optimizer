@@ -3,3 +3,10 @@
 [40/960] grid flat/shoulder/two-zone/no-dhw/manual-valve-buffer/24h gap=0.0598 (0.27%) best=polish_bb_0.05x t=27.5939s
 [43/960] grid flat/shoulder/two-zone/no-dhw/valve-storage/24h gap=0.0598 (0.27%) best=polish_bb_0.05x t=26.4054s
 [50/960] grid flat/summer_cool/single-zone/dhw/flow-setpoint-behind-valve/48h gap=0.0000 (0.00%) best=polish_bb_0.05x t=14.1463s
+[75/960] grid flat/summer_cool/two-zone/dhw/flow-setpoint-behind-valve/6h gap=0.0000 (0.00%) best=all_off t=1.1454s
+[100/960] grid flat/summer_warm/single-zone/dhw/manual-valve-buffer/24h gap=0.0000 (0.00%) best=all_off t=1.6817s
+[125/960] grid flat/summer_warm/two-zone/dhw/manual-valve-buffer/48h gap=0.0000 (0.00%) best=all_off t=4.4073s
+[146/960] grid flat/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/48h gap=0.0501 (0.03%) best=polish_bb_1.25x t=125.5286s
+[149/960] grid flat/winter_cold/single-zone/dhw/manual-valve-buffer/48h gap=0.0501 (0.03%) best=polish_bb_1.25x t=119.1924s
+[150/960] grid flat/winter_cold/single-zone/dhw/manual-valve-buffer/6h gap=0.0070 (0.01%) best=polish_all_off t=8.1905s
+[152/960] grid flat/winter_cold/single-zone/dhw/valve-storage/48h gap=0.0501 (0.03%) best=polish_bb_1.25x t=121.8916s
