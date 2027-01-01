@@ -414,7 +414,7 @@ dev/audit/harnesses/r10_ci_gate_core.py#3f48238b76	207	claim	comment_check.py; r
 dev/audit/harnesses/r10_ci_gate_core.py#21b6a2eda7	230	claim	anchors.py	live in tools/ci/gate.py: and not (r["id"] > ctx["run_id"] and started(r)))	true	
 dev/audit/harnesses/r10_ci_gate_core.py#3b72c72c8d	235	claim	anchors.py	live in tools/ci/prelude.py: if jobs.get(u, ("",))[0] == "completed":	true	
 dev/audit/harnesses/r10_ci_gate_core.py#a043d15110	237	claim	anchors.py	live in tools/ci/gate.py: for r in sorted(others + [me], key=lambda r: fresh(r, unit), reverse=True):	true	
-dev/audit/harnesses/r10_ci_gate_core.py#09bf3eb16b	240	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: history: records a retired mutant and why
+dev/audit/harnesses/r10_ci_gate_core.py#09bf3eb16b	240	claim	history_checks.py	gate.py holds `> bound:` before #3287's merge 5c1fa41f and not after	true	
 dev/audit/harnesses/r10_ci_gate_core.py#e0093a2fce	292	claim	anchors.py	live in dev/audit/harnesses/r10_ci_gate_core.py: mutant_guard.select([], opts)	true	
 dev/audit/harnesses/r10_ci_gate_ready.py#a7d1186204	2	claim	comment_check.py; read beside the code	16 named anchors resolve; no contradiction read	true	
 dev/audit/harnesses/r10_ci_layout_p0_fast_offsets.py#90dbb09be4	2	claim	comment_check.py; read beside the code	12 named anchors resolve; no contradiction read	true	
@@ -964,7 +964,7 @@ dev/audit/harnesses/r10_product_page.mjs#31d907554c	201	claim	anchors.py	live in
 dev/audit/harnesses/r10_product_page.mjs#4908a00f46	217	claim	anchors.py	live in dev/audit/harnesses/r10_product_page.mjs: for (const n of [1, 2, 3, 4, 5, 4, 3, 2, 1]) {	true	
 dev/audit/harnesses/r10_product_page.mjs#d043f61a20	244	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 dev/audit/harnesses/r10_product_page.mjs#e5c8fd575a	306	claim	comment_check.py; read beside the code	2 named anchors resolve; no contradiction read	true	
-dev/audit/harnesses/r10_product_page.mjs#bf913e5874	328	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: SVG elements are excluded as well as the progress line, so not every other element is measured.
+dev/audit/harnesses/r10_product_page.mjs#bf913e5874	328	claim	claims.py --file dev/audit/harnesses/r10_product_page.mjs	states=0 live=1	false	'What layout gives every element but the progress line'
 dev/audit/harnesses/r10_product_page.mjs#b29c8b2cf1	330	claim	anchors.py	live in dev/audit/harnesses/r10_product_page.mjs: await Promise.all(document.getAnimations().filter(a => a.timeline instanceof DocumentTimeline	true	
 dev/audit/harnesses/r10_product_page.mjs#0ad3477192	370	claim	anchors.py	live in dev/audit/harnesses/r10_product_page.mjs: document.querySelectorAll('style, link[rel~="stylesheet"]').forEach(e => e.remove());	true	
 dev/audit/harnesses/r10_product_page.mjs#edc43e66f8	378	claim	anchors.py	live in dev/audit/harnesses/r10_product_page.mjs: const boxless = flow.filter(e => !e.getClientRects().length).length;	true	
@@ -1250,7 +1250,7 @@ dev/audit/harnesses/r10_seat_selftests_mutants.py#8e524c52e8	156	claim	anchors.p
 dev/audit/harnesses/r10_seat_selftests_mutants.py#a0f814ab83	161	claim	claims.py --file dev/audit/harnesses/r10_seat_selftests_mutants.py	states=201 live=3394	false	'the #201 line carries the whole sha'
 dev/audit/harnesses/r10_seat_selftests_mutants.py#4aba4eec4c	170	claim	comment_check.py; read beside the code	7 named anchors resolve; no contradiction read	true	
 dev/audit/harnesses/r10_seat_selftests_mutants.py#f814d7879a	189	claim	anchors.py	live in dev/audit/harnesses/r10_seat_selftests_mutants.py: ("S31", "tick_loop.sh", '  if kill -0 "$hp" 2>/dev/null; then rrc=running; return 0; fi	true	
-dev/audit/harnesses/r10_seat_selftests_mutants.py#cb8720980a	195	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: history: names the base's old relay step
+dev/audit/harnesses/r10_seat_selftests_mutants.py#cb8720980a	195	claim	history_checks.py	tick_loop.sh at 0cc148b2f runs the relay step serially	true	
 dev/audit/harnesses/r10_seat_selftests_mutants.py#f31454c5e2	199	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 dev/audit/harnesses/r10_seat_selftests_mutants.py#252187539e	208	claim	anchors.py	live in dev/audit/harnesses/r10_seat_selftests_mutants.py: ("merge_train-1", "merge_train.py", "names = [n for n in required if n not in NOT_GATING]",	true	
 dev/audit/harnesses/r10_seat_selftests_mutants.py#b051ac4696	226	claim	anchors.py	live in dev/audit/harnesses/r10_seat_selftests_mutants.py: ("merge_train-25", "merge_train.py", "                self.infra_rerun(latest_runs(runs), red)\n", ""),	true	
@@ -1283,7 +1283,7 @@ dev/audit/harnesses/r10_seat_selftests_mutants.py#52c6f3cee1	461	claim	anchors.p
 dev/audit/harnesses/r10_seat_selftests_mutants.py#561ffa571c	467	claim	comment_check.py; read beside the code	5 named anchors resolve; no contradiction read	true	
 dev/audit/harnesses/r10_seat_selftests_mutants.py#addf5ba87a	478	claim	anchors.py	live in dev/audit/harnesses/r10_seat_selftests_mutants.py: '[ "$rbok" = 1 ] || die "#$pr could not be read back',	true	
 dev/audit/harnesses/r10_seat_selftests_mutants.py#91dd23e1fe	482	claim	anchors.py	live in dev/audit/harnesses/r10_seat_selftests_mutants.py: ("ci_critpath-1", "ci_critpath.py", "n = max(live, key=lambda x: ends[x])", "n = min(live, key=lambda x: ends[x])"),	true	
-dev/audit/harnesses/r10_seat_selftests_mutants.py#073776d78e	491	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: The -1 and -2 mutant patterns (using !=) no longer occur here, so they skip no read-back half.
+dev/audit/harnesses/r10_seat_selftests_mutants.py#073776d78e	491	claim	claims.py --file dev/audit/harnesses/r10_seat_selftests_mutants.py	states=True live=False	false	"-1 skips the read-back's second half, -2 its first"
 dev/audit/harnesses/r10_seat_selftests_mutants.py#dc391f17f1	500	claim	anchors.py	live in dev/audit/harnesses/r10_seat_selftests_mutants.py: ("cloud_relay-1", "cloud_relay.sh", 'if grep -qxF "$pr" <<< "$held_prs"; then',	true	
 dev/audit/harnesses/r10_seat_selftests_mutants.py#893697f185	513	claim	anchors.py	live in dev/audit/harnesses/r10_seat_selftests_mutants.py: ("cloud_relay-8", "cloud_relay.sh", "    " + _HOLD, "    " + _FAILED + "    " + _HOLD),	true	
 dev/audit/harnesses/r10_seat_selftests_mutants.py#6375dbdeab	517	claim	anchors.py	live in dev/audit/harnesses/r10_seat_selftests_mutants.py: 'level_line handoff-hold-malformed "$(hold_file)" - >> "$state/cloud-level-hold.$$"; level_set',	true	
@@ -1431,7 +1431,7 @@ dev/audit/harnesses/r10_tick_selftest_checkout.sh#2b133da960	223	claim	comment_c
 dev/audit/harnesses/r10_tick_selftest_checkout.sh#3d9c9615e9	236	claim	anchors.py	live in dev/audit/harnesses/r10_tick_selftest_checkout.sh: env "${fctl[@]}" "$b" -c 'cd /; git status; mktemp; exit 0'	true	
 dev/audit/harnesses/r10_tick_train_mutants.sh#b10d9baa3b	2	claim	comment_check.py; read beside the code	7 named anchors resolve; no contradiction read	true	
 dev/audit/harnesses/r10_tick_train_mutants.sh#468beaff54	16	claim	anchors.py	live in dev/audit/harnesses/r10_tick_train_mutants.sh: import sys; p,o,n=sys.argv[1:]; s=open(p).read(); assert s.count(o)==1; open(p,'w').write(s.replace(o,n))	true	
-dev/audit/harnesses/r10_tick_train_mutants.sh#548ef0e3a4	30	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: history: records which function an earlier mutant was planted in
+dev/audit/harnesses/r10_tick_train_mutants.sh#548ef0e3a4	30	claim	history_checks.py	dad8e723cb (R10-TRAIN-RAISE-HOLD) removes _owner_at_head, which raise_hold replaces	true	
 dev/audit/harnesses/r10_tick_train_mutants.sh#07693d1dd8	40	claim	anchors.py	live in dev/audit/harnesses/r10_tick_train_mutants.sh: mut R9b '            self.skip_report(len(queue))	true	
 dev/audit/harnesses/r10_tick_which_roster.py#0d3883e977	2	claim	comment_check.py; read beside the code	16 named anchors resolve; no contradiction read	true	
 dev/audit/harnesses/r10_tick_which_roster.py#c654c3da9a	52	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	
@@ -3285,7 +3285,7 @@ tools/pr/cancel_superseded.py#31c29b7730	692	claim	anchors.py	live in tools/pr/c
 tools/pr/cancel_superseded.py#78dc428afc	698	claim	anchors.py	live in tools/pr/cancel_superseded.py: posts.append(args[0])	true	
 tools/pr/cancel_superseded.py#08f90c163a	720	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 tools/pr/cancel_superseded.py#d2ecab1509	744	claim	anchors.py	live in tools/pr/cancel_superseded.py: check("sweep mutant: without the event filter the push run IS cancelled (the arm detects it)",	true	
-tools/pr/cancel_superseded.py#9c644f9383	753	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: The sweep arms' labels state behaviour; they do not each name the mutant they kill.
+tools/pr/cancel_superseded.py#9c644f9383	753	claim	claims.py --file tools/pr/cancel_superseded.py	states=True live=False	false	'sweep, pinned arm by arm (each names the mutant it kills)'
 tools/pr/cancel_superseded.py#7534e25388	771	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 tools/pr/cancel_superseded.py#f95bdd1416	826	claim	anchors.py	live in tools/pr/cancel_superseded.py: check("sweep: a full page is followed by the next page, and a short page stops", "page=2" in seen, True)	true	
 tools/pr/cancel_superseded.py#dda221cbac	846	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
@@ -4026,7 +4026,7 @@ tools/pr/prepr.sh#452bccdaf5	4459	claim	comment_check.py; read beside the code	3
 tools/pr/prepr.sh#ba8edda803	4468	claim	anchors.py	live in tools/pr/prepr.sh: case "$entry" in *'tmp_floor_check '*'selftest_tmp_root'*) r=0 ;; *) r=1 ;; esac	true	
 tools/pr/prepr.sh#4efe676cf1	4474	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	
 tools/pr/prepr.sh#ba0233a4e7	4493	claim	anchors.py	live in tools/pr/prepr.sh: HRA="$HRA$(alive "$i" && echo alive || echo gone):"	true	
-tools/pr/prepr.sh#e23964bbac	4521	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: Steps 3f7-3f9 run python in the foreground via command substitution (privacy_line, hazard_line, inline_walk_line); the assertion only matches redirected calls.
+tools/pr/prepr.sh#e23964bbac	4521	claim	claims.py --file tools/pr/prepr.sh	states=0 live=3	false	'no step from 3 to 3h runs a program in the foreground'
 tools/pr/prepr.sh#a636b1f1d4	4530	claim	comment_check.py; read beside the code	6 named anchors resolve; no contradiction read	true	
 tools/pr/prepr.sh#8383a0a423	4579	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 tools/pr/prepr.sh#e0adc0116e	4588	claim	anchors.py	live in tools/pr/prepr.sh: arm_order=$(awk '/slot-take --label/{exit} /reds_arm "\$1" "\$BASE"/{print "ok"}' <<<"$flow")	true	

@@ -1,42 +1,44 @@
 # D5-s2, audit round 13
 
-Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Findings: 67; non-findings: 15.
+Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Findings: 71; non-findings: 22.
 
 ## Method
 
 Each step took its universe from `text_ledger.py` with the seat's flags. Delegated readers read every file in full beside the code and returned candidates; the seat judged each against the code and wrote the confirmed ones into `claims.py`, which re-executes every one. For each unit without a named anchor a helper named the code line it rests on (`anchors.jsonl`); `anchors.py` checks each line stands in live code, and the seat read a random sample of 34 pairs. `comment_check.py` checks paths, symbols and sentence length on the full unit text.
 
+A second session of the seat went on from the first: it kept its findings and ids, settled most of the units left disputed (rows after `# part 2` in `claims.py`), and re-ran the harnesses whose headers state a result (`expect_rerun.py`). Findings whose count grew say so by their statement list; ids from D5-s2-68 are new.
+
 ## Findings
 
-### D5-s2-01 (low) README.md: 3 statements the code contradicts (C1)
+### D5-s2-01 (low) README.md: 4 statements the code contradicts (C1)
 
-README.md states '**The pump return and the floor loop return are the same sensor**' (states=True, live=False); 'Eight more exist only while their feature is configured' (states=8, live=9); 'is capped at a few writes a day' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.
+README.md states '**The pump return and the floor loop return are the same sensor**' (states=True, live=False); 'Eight more exist only while their feature is configured' (states=8, live=9); 'is capped at a few writes a day' (states=True, live=False); 'one field the config flow will not proceed without' (states=0, live=1), which fails criterion C1 or C2 of D5-criteria.md.
 
-Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file README.md` gives 3 contradicted statements. Perturbed: 0.
+Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file README.md` gives 4 contradicted statements. Perturbed: 0.
 
-### D5-s2-02 (medium) docs/configuration.md: 9 statements the code contradicts (C1)
+### D5-s2-02 (medium) docs/configuration.md: 12 statements the code contradicts (C1)
 
-docs/configuration.md states 'Leaving the review form unchanged or clearing proposed fields writes n' (states={}, live={'wind_sensitivity': 0.05}); '*Set-up check* and *All settings as text* are read-only' (states=True, live=False); 'or toward 35 °C when no return sensor is configured' (states=1, live=4); 'return sits at least 5 K below the ceiling' (states=5.0, live=10.0); 'a system-identification experiment and unloading the integration all g' (states=True, live=False); 'nothing is written to the pump, not even the fallback row' (states=True, live=False); 'and the plan uses the rooms only with the setting below' (states=22.0, live=18.0); 'Turning it on adds the *Second Heat Source* and *Manual Control* switc' (states='Manual Control', live='Second Heat Source Manual Control'); 'Applied to entity-sourced prices as value × VAT + surcharge' (states=0.0, live=1.0), which fails criterion C1 or C2 of D5-criteria.md.
+docs/configuration.md states 'Leaving the review form unchanged or clearing proposed fields writes n' (states={}, live={'wind_sensitivity': 0.05}); '*Set-up check* and *All settings as text* are read-only' (states=True, live=False); 'or toward 35 °C when no return sensor is configured' (states=1, live=4); 'return sits at least 5 K below the ceiling' (states=5.0, live=10.0); 'a system-identification experiment and unloading the integration all g' (states=True, live=False); 'nothing is written to the pump, not even the fallback row' (states=True, live=False); 'and the plan uses the rooms only with the setting below' (states=22.0, live=18.0); 'Turning it on adds the *Second Heat Source* and *Manual Control* switc' (states='Manual Control', live='Second Heat Source Manual Control'); 'Applied to entity-sourced prices as value × VAT + surcharge' (states=0.0, live=1.0); 'and if nothing is found, nothing is written at all' (states=False, live=True); 'On an on/off compressor whose minimum power is above that ceiling the ' (states=True, live=False); 'On every layout the heat pump also feeds the hot water tank directly' (states=0, live=1), which fails criterion C1 or C2 of D5-criteria.md.
 
-Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/configuration.md` gives 9 contradicted statements. Perturbed: 0.
+Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/configuration.md` gives 12 contradicted statements. Perturbed: 0.
 
-### D5-s2-03 (low) docs/dashboard-card.md: 4 statements the code contradicts (C1)
+### D5-s2-03 (low) docs/dashboard-card.md: 11 statements the code contradicts (C1)
 
-docs/dashboard-card.md states 'the first plan is still being calculated, for at most one optimization' (states=0.0, live=1800.0); 'Press Enter to add a slot"' (states='{lane} lane. Press Enter to add a slot', live='{lane} lane. Press Enter to add or edit a slot.'); 'offered under **More advice, once turned on** instead' (states='More advice, once turned on', live='More advice'); 'only the Simulate, Save and Apply buttons reach Home Assistant' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.
+docs/dashboard-card.md states 'the first plan is still being calculated, for at most one optimization' (states=0.0, live=1800.0); 'Press Enter to add a slot"' (states='{lane} lane. Press Enter to add a slot', live='{lane} lane. Press Enter to add or edit a slot.'); 'offered under **More advice, once turned on** instead' (states='More advice, once turned on', live='More advice'); 'only the Simulate, Save and Apply buttons reach Home Assistant' (states=True, live=False); 'pressed pill reads *Starting…* until' (states=True, live=False); "zooming out stops at the plan's real extent rather than at the configu" (states=0, live=1); 'A hot water, quiet-hours or wood change sent together with a comfort c' (states=0, live=1); '**More advice, once turned on** offers the price' (states='More advice, once turned on', live='More advice'); 'the card computes no figure of its own' (states=0, live=1); 'Everything clickable is a real button:' (states=0, live=4); 'The id you configured, if that entity exists' (states=0, live=1), which fails criterion C1 or C2 of D5-criteria.md.
 
-Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/dashboard-card.md` gives 4 contradicted statements. Perturbed: 0.
+Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/dashboard-card.md` gives 11 contradicted statements. Perturbed: 0.
 
-### D5-s2-04 (medium) docs/how-it-works.md: 16 statements the code contradicts (C1)
+### D5-s2-04 (medium) docs/how-it-works.md: 24 statements the code contradicts (C1)
 
-docs/how-it-works.md states 'the shipped tank simulation perturbed by one kWh' (states=1.0, live=0.05); 'The external clamp predicts the tank without draw relief' (states=True, live=False); 'whole occurrences, weekdays and weekends separately' (states=True, live=False); 'once a hot top sits over a cold bottom, because that charge is nearly ' (states=True, live=False); "with a Bayesian weight calibrated by the data's own noise" (states=True, live=False); 'ease the heating target by 1 °C while the window is open' (states='target', live='min_temp'); 'so the two tanks cost the same per kWh at the same water temperature' (states=0.0, live=1.066); 'the lower zone starts from the room sensor and is carried forward by t' (states=False, live=True); 'but only when a buffer tank temperature sensor is configured' (states=False, live=True); 'the fit degrades to the two-column form and reports no gains figure' (states='identify', live='identify_slab'); 'All three detectors' (states=3, live=2); 'once that is established' (states=0.0, live=0.375); 'counts realised starts from the power meter' (states='sensor.power', live='sensor.freq'); 'A COP is *measured* only where both sides are meters' (states=False, live=True); '**The fuse advisor** answers, monthly,' (states=30, live=7); '`ThermalModel._zone_loss`' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.
+docs/how-it-works.md states 'the shipped tank simulation perturbed by one kWh' (states=1.0, live=0.05); 'The external clamp predicts the tank without draw relief' (states=True, live=False); 'whole occurrences, weekdays and weekends separately' (states=True, live=False); 'once a hot top sits over a cold bottom, because that charge is nearly ' (states=True, live=False); "with a Bayesian weight calibrated by the data's own noise" (states=True, live=False); 'ease the heating target by 1 °C while the window is open' (states='target', live='min_temp'); 'so the two tanks cost the same per kWh at the same water temperature' (states=0.0, live=1.066); 'the lower zone starts from the room sensor and is carried forward by t' (states=False, live=True); 'but only when a buffer tank temperature sensor is configured' (states=False, live=True); 'the fit degrades to the two-column form and reports no gains figure' (states='identify', live='identify_slab'); 'All three detectors' (states=3, live=2); 'once that is established' (states=0.0, live=0.375); 'counts realised starts from the power meter' (states='sensor.power', live='sensor.freq'); 'A COP is *measured* only where both sides are meters' (states=False, live=True); '**The fuse advisor** answers, monthly,' (states=30, live=7); '`ThermalModel._zone_loss`' (states=True, live=False); 'inside a window undoes nothing' (states=False, live=True); 'decides only whether a COP counts as measured, not what the learners t' (states='same basis', live='measured_heat / metered'); 'Cost accounting against a real meter rather than integrated power' (states=True, live=False); 'runs a small deliberate heating step and fits the first-order response' (states='identify', live='identify_slab'); 'Observed tank temperature drops per frame | Weekday/weekend split;' (states=True, live=False); 'Everything below is built on those codes' (states=True, live=False); 'an unavailable entity, an unrecognised mode and a reading past its age' (states=None, live='pump_cooling'); 'and no lower bound tighter than' (states=0, live=1), which fails criterion C1 or C2 of D5-criteria.md.
 
-Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/how-it-works.md` gives 16 contradicted statements. Perturbed: 0.
+Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/how-it-works.md` gives 24 contradicted statements. Perturbed: 0.
 
-### D5-s2-05 (low) docs/setup.md: '**System overview & setup → Quick setup** is the second page' is contradicted by the code
+### D5-s2-05 (low) docs/setup.md: 3 statements the code contradicts (C1)
 
-docs/setup.md states '**System overview & setup → Quick setup** is the second page of the fi' (states=2, live=3), which fails criterion C1 or C2 of D5-criteria.md.
+docs/setup.md states '**System overview & setup → Quick setup** is the second page of the fi' (states=2, live=3); 'clear what does not, and the wizard continues to the menu' (states=False, live=True); 'Nothing is written, and the flow continues to the menu' (states=False, live=True), which fails criterion C1 or C2 of D5-criteria.md.
 
-Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/setup.md` gives 1 contradicted statements. Perturbed: 0.
+Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/setup.md` gives 3 contradicted statements. Perturbed: 0.
 
 ### D5-s2-06 (low) tests/features_actuation.py: 3 statements the code contradicts (C1)
 
@@ -86,11 +88,11 @@ tools/pr/preflight.sh states 'its `Before step 1:` line' (states=True, live=Fals
 
 Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/preflight.sh` gives 1 contradicted statements. Perturbed: 0.
 
-### D5-s2-14 (low) tools/pr/prepr.sh: 2 statements the code contradicts (C1)
+### D5-s2-14 (low) tools/pr/prepr.sh: 3 statements the code contradicts (C1)
 
-tools/pr/prepr.sh states '`preflight.sh ... || true`, so the check binds nowhere' (states=True, live=False); 'It runs after 7b because it reads the remote head ref 7b derives' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.
+tools/pr/prepr.sh states '`preflight.sh ... || true`, so the check binds nowhere' (states=True, live=False); 'It runs after 7b because it reads the remote head ref 7b derives' (states=True, live=False); 'no step from 3 to 3h runs a program in the foreground' (states=0, live=3), which fails criterion C1 or C2 of D5-criteria.md.
 
-Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/prepr.sh` gives 2 contradicted statements. Perturbed: 0.
+Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/prepr.sh` gives 3 contradicted statements. Perturbed: 0.
 
 ### D5-s2-15 (low) h8_single_scenario.py: 'is run three times over its own' is contradicted by the code
 
@@ -242,11 +244,11 @@ dev/audit/harnesses/r10_sav_baseline_mutants.py states 'Three mutants are retire
 
 Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_sav_baseline_mutants.py` gives 1 contradicted statements. Perturbed: 0.
 
-### D5-s2-40 (low) r10_seat_selftests_mutants.py: 'the #201 line carries the whole sha' is contradicted by the code
+### D5-s2-40 (low) r10_seat_selftests_mutants.py: 2 statements the code contradicts (C1)
 
-dev/audit/harnesses/r10_seat_selftests_mutants.py states 'the #201 line carries the whole sha' (states=201, live=3394), which fails criterion C1 or C2 of D5-criteria.md.
+dev/audit/harnesses/r10_seat_selftests_mutants.py states 'the #201 line carries the whole sha' (states=201, live=3394); "-1 skips the read-back's second half, -2 its first" (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.
 
-Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_seat_selftests_mutants.py` gives 1 contradicted statements. Perturbed: 0.
+Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_seat_selftests_mutants.py` gives 2 contradicted statements. Perturbed: 0.
 
 ### D5-s2-41 (low) r10_tick_owed_level.py: 'followed by four event lines' is contradicted by the code
 
@@ -410,8 +412,39 @@ Evidence: `PY=<venv python> node dev/audit/rounds/round13/D5/s2/card_idle_rule.m
 
 Evidence: `REPO=<git repo> PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/comment_check.py --out F; awk -F'\t' '$6!="-"' F | grep -c ^tests/features_actuation.py` gives 16 units. Perturbed: +1 on RESULT long.
 
+### D5-s2-68 (low) docs/architecture.md: 'Each is reached through a Home Assistant entity or service, ' is contradicted by the code
+
+docs/architecture.md states 'Each is reached through a Home Assistant entity or service, never impo' (states=0, live=2), which fails criterion C1 or C2 of D5-criteria.md.
+
+Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/architecture.md` gives 1 contradicted statements. Perturbed: 0.
+
+### D5-s2-69 (low) tools/pr/cancel_superseded.py: 'sweep, pinned arm by arm (each names the mutant it kills)' is contradicted by the code
+
+tools/pr/cancel_superseded.py states 'sweep, pinned arm by arm (each names the mutant it kills)' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.
+
+Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/cancel_superseded.py` gives 1 contradicted statements. Perturbed: 0.
+
+### D5-s2-70 (low) r10_product_page.mjs: 'What layout gives every element but the progress line' is contradicted by the code
+
+dev/audit/harnesses/r10_product_page.mjs states 'What layout gives every element but the progress line' (states=0, live=1), which fails criterion C1 or C2 of D5-criteria.md.
+
+Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_product_page.mjs` gives 1 contradicted statements. Perturbed: 0.
+
+### D5-s2-71 (low) 7 of 29 harnesses re-run by their documented command fail at the baseline; 11 of 46 stated RESULT values not printed
+
+The headers of mode_legs.py, r10_archscore_any_spellings.py, r10_night_folds_learners.py, r10_open_driver_mutants.py, r11_toolchain_mutants.py, start_counter_edges.py and ux10_flow_into_model.py give a command that exits nonzero on the baseline tree: a renamed production symbol, a property with no setter, or an edit pattern that no longer occurs. 11 of the 46 RESULT values stated without a date are not printed. A reader following the header gets a traceback, which fails criterion C1.
+
+Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/expect_rerun.py --repo <git repo> --out F` gives 7 harnesses. Perturbed: 6.
+
 ## Non-findings
 
+- Eleven documented numbers of how-it-works.md and configuration.md hold, the starting-point counts among them: `held.py`, differs=0 of 11; --perturb gives 2.
+- configuration.md's cooling hand-back, idle-step and pump-off paragraphs (lines 1014, 1022, 1173, 1179) agree with the code: `pump_arbiter._mode_for, off_restore._COOLING_RESTORES, pump_arbiter._pump_off`, read beside the code: circulation_space, mixing_valve_target and heat_curve True.
+- how-it-works.md's comfort-weight table and its shape sentence hold: `comfort_table.py`, drift=0, shape_breaks=0; --null gives 5 and 3.
+- Below the shipped comfort pull the saving plateaus, as how-it-works.md says: `pull_plateau.py`, halving_gain_pct=0.0 against chosen_gain_pct=17.8.
+- Four history statements hold at the commits they name: `history_checks.py`, held=4 of 4.
+- No comment unit fails C4 by the history-marker count: `history_share.py`, candidates=2 of 4212 units, both labels when read; --plant gives 3.
+- 22 of 29 harnesses re-run by their documented command finish at the baseline: `expect_rerun.py`, broken=7.
 - Internal links and anchors of README.md and docs/*.md resolve: `structure_check.py`, broken_internal=1, the export-stripped dev/archive/backlog.md, present at the baseline.
 - No heading skips a level: `structure_check.py`, depth_skips=0.
 - No document is orphaned: `structure_check.py`, orphan_documents=0.
@@ -432,18 +465,18 @@ Evidence: `REPO=<git repo> PYTHONPATH=tests/hastub python3 dev/audit/rounds/roun
 
 - D5.M1: 10 of 10 examined. reader_paths.py: 0 dead ends on the three paths, 0 of 10 documents unreachable; each document also read in full. The scope gives this seat M1 only on code files, which hold no document rows; the enumerator prints the 10 documents, so all were walked. Known open D5-s1-01, D5-s1-03, D5-s1-05.
 - D5.M2: 486 of 495 examined. structure_check.py --external: 0 broken internal links but dev/archive/backlog.md, which the export strips and the baseline holds; 0 depth skips; one repeated heading, no repeated paragraph; 0 orphans. The blocked hosts' links answer 200 by the orchestrator's note of 19:35Z in the task. Known open D5-s2-02 no longer reproduces: docs/CONTRIBUTING.md is linked.
-- D5.M3: 13986 of 14081 examined. ledger_m3.tsv: {'-': 10161, 'true': 3751, 'unverifiable': 135, 'false': 34}. All ten documents were read in full beside the code by delegated readers; every contradiction kept is re-executed by claims.py, and anchors.py checks the code line under each unit that names none. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11.
-- D5.M4: 4216 of 4222 examined. ledger_m4.tsv: {'-': 551, 'true': 3592, 'false': 64, 'unverifiable': 15}; text_ledger.py check passes (check.out). Every file was read in full beside its code; a true row means its named anchors, or the code line recorded in anchors.jsonl, stand in live code and the reading found no contradiction, not that each sentence was executed. Known open met: D5-s5-01, D5-s5-02, D5-s5-03, D5-k1-51, D5-s10-07, D5-s2-04, D5-s2-06, D5-k2-1.
+- D5.M3: 13991 of 14081 examined. ledger_m3.tsv: {'-': 10161, 'true': 3755, 'unverifiable': 109, 'false': 56}. All ten documents were read in full beside the code by delegated readers; every contradiction kept is re-executed by claims.py, and anchors.py checks the code line under each unit that names none. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11.
+- D5.M4: 4219 of 4222 examined. ledger_m4.tsv: {'-': 551, 'true': 3595, 'false': 68, 'unverifiable': 8}; text_ledger.py check passes (check.out). Every file was read in full beside its code; a true row means its named anchors, or the code line recorded in anchors.jsonl, stand in live code and the reading found no contradiction, not that each sentence was executed. Known open met: D5-s5-01, D5-s5-02, D5-s5-03, D5-k1-51, D5-s10-07, D5-s2-04, D5-s2-06, D5-k2-1.
 
 ## Could not finish
 
 - D5.M2: host blocked (github.com, repositories other than this one: the box's proxy answers 403 for them): the HEAD check of 8 external link rows
 - D5.M2: host blocked (buymeacoffee.com): 403 to scripts by the orchestrator's note, so unread
-- D5.M3: 95 document units are rowed unverifiable, each with its obstacle in ledger_m3.tsv: history, a past measurement or an outside fact. No check of this tree settles them.
-- D5.M3: 49 units of M3 and M4 together are examined but rowed unverifiable: a helper read a contradiction, the seat read the sentence and its code and found that the wording decides, so none is returned as a finding.
-- D5.M3: The documents' measured figures (savings, rollouts, SVG contents) were not re-run. Some readings rest on the source text rather than on running it. Reported by a reader and not executed here: configuration.md lines 1014, 1022, 1132, 1173, 1179, 1230; how-it-works.md lines 114, 389, 573, 621, 995, 1259, 1421, 1693.
-- D5.M4: 6 comment units are rowed unverifiable, each with its obstacle in ledger_m4.tsv: history, a past measurement or an outside fact. No check of this tree settles them.
-- D5.M4: C1 was not executed sentence by sentence. The harnesses' Expected values were not re-run. C3 was judged by reading only (about 120 candidates, not returned as findings); C4 was not measured. Issue numbers were not resolved, since the seat reads no GitHub.
+- D5.M3: 90 document units are rowed unverifiable, each with its obstacle in ledger_m3.tsv: the sentence states a third party's product, physics, a licence or service of another project, a field measurement or this project's own history. Tried: the tree, this repository's git history (4 units settled) two re-solves (2 settled) and the picture generators (2 settled). Pages of other GitHub repositories are outside the seat's repository scope and answer 403; their read was refused and not repeated.
+- D5.M3: 24 units of M3 and M4 together stay unverifiable because the wording decides; the other units the first part left so were settled by an executed check and are in the findings.
+- D5.M3: The documents' other measured figures (savings in prose, rollouts, SVG contents) were not re-run: the documents name no command that prints them.
+- D5.M4: 3 comment units are rowed unverifiable, each with its obstacle in ledger_m4.tsv: the sentence states a third party's product, physics, a licence or service of another project, a field measurement or this project's own history. Tried: the tree, this repository's git history (4 units settled) two re-solves (2 settled) and the picture generators (2 settled). Pages of other GitHub repositories are outside the seat's repository scope and answer 403; their read was refused and not repeated.
+- D5.M4: C1 was not executed sentence by sentence. expect_rerun.py re-ran 29 harnesses; values a header dates to another commit, or that need a past commit, CI logs, macOS or a private bundle, were not compared. A helper's keyword pass over the first 60 lines of each file chose the 29, so a value stated lower down may be missed. C3 was judged by reading only (about 120 candidates, not returned as findings). Issue numbers were not resolved, since the seat reads no GitHub.
 - D5.M4: Redispatched items naming files outside this seat's cells, or remainders spread over many files, are not_reached here.
 
 ## Harnesses
@@ -454,12 +487,17 @@ Evidence: `REPO=<git repo> PYTHONPATH=tests/hastub python3 dev/audit/rounds/roun
 - `dev/audit/rounds/round13/D5/s2/structure_check.py`
 - `dev/audit/rounds/round13/D5/s2/reader_paths.py`
 - `dev/audit/rounds/round13/D5/s2/card_idle_rule.mjs`
+- `dev/audit/rounds/round13/D5/s2/expect_rerun.py`
+- `dev/audit/rounds/round13/D5/s2/held.py`
+- `dev/audit/rounds/round13/D5/s2/history_share.py`
+- `dev/audit/rounds/round13/D5/s2/history_checks.py`
+- `dev/audit/rounds/round13/D5/s2/comfort_table.py`
+- `dev/audit/rounds/round13/D5/s2/pull_plateau.py`
 - `dev/audit/rounds/round13/D5/s2/build_report.py`
 
 ## Leads
 
 - tools/audit/text_ledger.py:main: units prints each unit cut to 200 characters (1108 of this seat's 4222), so a seat judging the printed text misses long sentences and late citations
-- dev/audit/harnesses/ux10_flow_into_model.py:main: its mutants name functions the integration no longer defines, so the documented command may no longer run
 
 ## Exposure
 

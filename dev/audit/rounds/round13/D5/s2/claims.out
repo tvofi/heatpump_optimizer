@@ -98,9 +98,35 @@ CONTRADICTED	dev/audit/harnesses/r10_gh_read_retry_mutants.py#f9807556a9	'-> n-1
 CONTRADICTED	dev/audit/harnesses/r10_gh_read_retry_mutants.py#f9807556a9	'Each mutant runs `bash tools/pr/app_approve.sh --self-test`'	states=True	live=False
 CONTRADICTED	dev/audit/harnesses/r10_i1_sweep_guards.py#17bd9c8055	"get_current_action's twelve sites"	states=12	live=7
 CONTRADICTED	dev/audit/harnesses/r10_mandate_guard_instances.py#855018a512	'`gh_comment.py post --dry-run` for #201'	states=201	live=3394
-RESULT rows=100 claims
-RESULT contradicted=100 units
-RESULT files=65 files
+CONTRADICTED	README.md#5f882f810e	'one field the config flow will not proceed without'	states=0	live=1
+CONTRADICTED	docs/architecture.md#fe8bf10e5f	'Each is reached through a Home Assistant entity or service, never impo'	states=0	live=2
+CONTRADICTED	docs/configuration.md#3d5c3b06d3	'and if nothing is found, nothing is written at all'	states=False	live=True
+CONTRADICTED	docs/configuration.md#06c1a80690	'On an on/off compressor whose minimum power is above that ceiling the '	states=True	live=False
+CONTRADICTED	docs/configuration.md#1b33070272	'On every layout the heat pump also feeds the hot water tank directly'	states=0	live=1
+CONTRADICTED	docs/setup.md#619dc2fe51	'clear what does not, and the wizard continues to the menu'	states=False	live=True
+CONTRADICTED	docs/setup.md#836bfb72bf	'Nothing is written, and the flow continues to the menu'	states=False	live=True
+CONTRADICTED	docs/dashboard-card.md#1a59aec501	'pressed pill reads *Starting…* until'	states=True	live=False
+CONTRADICTED	docs/dashboard-card.md#cf358599ba	"zooming out stops at the plan's real extent rather than at the configu"	states=0	live=1
+CONTRADICTED	docs/dashboard-card.md#969f5a5166	'A hot water, quiet-hours or wood change sent together with a comfort c'	states=0	live=1
+CONTRADICTED	docs/dashboard-card.md#0ad03aac59	'**More advice, once turned on** offers the price'	states='More advice, once turned on'	live='More advice'
+CONTRADICTED	docs/dashboard-card.md#ff29ff1a06	'the card computes no figure of its own'	states=0	live=1
+CONTRADICTED	docs/dashboard-card.md#28ca37a0db	'Everything clickable is a real button:'	states=0	live=4
+CONTRADICTED	docs/dashboard-card.md#b808c2b470	'The id you configured, if that entity exists'	states=0	live=1
+CONTRADICTED	docs/how-it-works.md#5eb89fed17	'inside a window undoes nothing'	states=False	live=True
+CONTRADICTED	docs/how-it-works.md#6f11591daa	'decides only whether a COP counts as measured, not what the learners t'	states='same basis'	live='measured_heat / metered'
+CONTRADICTED	docs/how-it-works.md#a138d80a42	'Cost accounting against a real meter rather than integrated power'	states=True	live=False
+CONTRADICTED	docs/how-it-works.md#870737849b	'runs a small deliberate heating step and fits the first-order response'	states='identify'	live='identify_slab'
+CONTRADICTED	docs/how-it-works.md#683233583e	'Observed tank temperature drops per frame | Weekday/weekend split;'	states=True	live=False
+CONTRADICTED	docs/how-it-works.md#c35fc081c8	'Everything below is built on those codes'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r10_seat_selftests_mutants.py#073776d78e	"-1 skips the read-back's second half, -2 its first"	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r10_product_page.mjs#bf913e5874	'What layout gives every element but the progress line'	states=0	live=1
+CONTRADICTED	docs/how-it-works.md#798e62a91d	'an unavailable entity, an unrecognised mode and a reading past its age'	states=None	live='pump_cooling'
+CONTRADICTED	tools/pr/cancel_superseded.py#9c644f9383	'sweep, pinned arm by arm (each names the mutant it kills)'	states=True	live=False
+CONTRADICTED	tools/pr/prepr.sh#e23964bbac	'no step from 3 to 3h runs a program in the foreground'	states=0	live=3
+CONTRADICTED	docs/how-it-works.md#4b6535921f	'and no lower bound tighter than'	states=0	live=1
+RESULT rows=126 claims
+RESULT contradicted=126 units
+RESULT files=68 files
 RESULT thread_factor=1.00
-RESULT load1=0.50
+RESULT load1=1.11
 RESULT swapins=0

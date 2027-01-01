@@ -74,15 +74,98 @@
    "step": "D5.M3",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D5-s2 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 14081,
-   "examined": 13986,
+   "examined": 13991,
    "not_reached": [
-    "docs/how-it-works.md: 26 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "README.md: 21 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "docs/heat-curve.md: 17 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "docs/dashboard-card.md: 16 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "docs/configuration.md: 12 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "docs/architecture.md: 3 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "docs/setup.md: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)"
+    "README.md#37c736e984 line 19: obstacle: outside: support policy, no code implements it",
+    "README.md#afc8b667ff line 35: obstacle: history: upstream authorship",
+    "README.md#2c9a3d8b9e line 35: obstacle: outside: companion project",
+    "README.md#507cba039e line 35: obstacle: outside: licences of two projects",
+    "README.md#f0dcec5cc5 line 74: obstacle: outside: separate integration",
+    "README.md#ca72c01fc0 line 370: obstacle: outside: Home Assistant recorder behaviour",
+    "README.md#1b9a991a78 line 742: obstacle: outside: external example project",
+    "README.md#49d330257e line 855: obstacle: outside: what weather integrations publish",
+    "README.md#761170a083 line 944: obstacle: outside line",
+    "README.md#b3beefe684 line 995: obstacle: measurement line",
+    "README.md#e6eb69dcc5 line 1002: obstacle: outside line",
+    "README.md#537a4d4694 line 1039: obstacle: outside line",
+    "README.md#65fb230ec7 line 1097: obstacle: outside line",
+    "README.md#8917e97496 line 1109: obstacle: outside line",
+    "README.md#b9d50f281d line 1119: obstacle: history line",
+    "README.md#96b14075f3 line 1119: obstacle: history line",
+    "README.md#de82fad801 line 1123: obstacle: history line",
+    "README.md#9622174302 line 1125: obstacle: history line",
+    "README.md#f3dfdcf7e6 line 1128: obstacle: history line",
+    "README.md#01a7e7f483 line 1185: obstacle: outside line",
+    "README.md#5fe9228c82 line 1185: obstacle: outside line",
+    "docs/architecture.md#f2665a0d86 line 449: obstacle: history line",
+    "docs/architecture.md#fa561975a2 line 462: obstacle: history line",
+    "docs/architecture.md#a88c68ad42 line 483: obstacle: history line",
+    "docs/configuration.md#bcd5ff16e0 line 649: obstacle: outside: how grid companies bill",
+    "docs/configuration.md#258a8479ae line 692: obstacle: outside: external ESPHome example project",
+    "docs/configuration.md#b0429d0f90 line 710: obstacle: outside: how the Modbus YAML package defines sensors",
+    "docs/configuration.md#dcb009c588 line 844: obstacle: outside: physical behaviour of the pipes",
+    "docs/configuration.md#1aef7e1527 line 857: obstacle: outside: what a pump left alone does",
+    "docs/configuration.md#90d58262ae line 870: obstacle: outside: emitter physics",
+    "docs/configuration.md#b09fed4f61 line 870: obstacle: history: earlier behaviour without the rule",
+    "docs/configuration.md#98d0243603 line 925: obstacle: outside: controller behaviour",
+    "docs/configuration.md#59e42d7289 line 1370: obstacle: outside: sensor noise below the threshold",
+    "docs/configuration.md#34ae395dbc line 1750: obstacle: outside: fact about Swedish houses",
+    "docs/configuration.md#1cbf892b2e line 1813: obstacle: measurement: states a value is an estimate",
+    "docs/dashboard-card.md#f550565144 line 143: obstacle: outside: provenance of the documentation pictures",
+    "docs/dashboard-card.md#3b7b7f6db1 line 184: obstacle: outside: a remark about the illustrative figure",
+    "docs/dashboard-card.md#2ac117be6b line 414: obstacle: outside: iOS platform behaviour",
+    "docs/dashboard-card.md#7b61b3b320 line 482: obstacle: measurement: spread seen on peak-price days",
+    "docs/dashboard-card.md#8b52b84e38 line 482: obstacle: outside: expected effect of a temperature floor on savings",
+    "docs/dashboard-card.md#7fca2d3344 line 495: obstacle: measurement: observed variation of the estimate",
+    "docs/dashboard-card.md#9a94f99993 line 495: obstacle: measurement: observed variation of the estimate",
+    "docs/dashboard-card.md#b9ae46cb7b line 495: obstacle: measurement: observed variation of the estimate",
+    "docs/dashboard-card.md#0614d137a0 line 495: obstacle: measurement: observed variation of the estimate",
+    "docs/dashboard-card.md#95fa3074fb line 495: obstacle: measurement: observed variation of the estimate",
+    "docs/dashboard-card.md#5e8f2eab38 line 885: obstacle: outside: Home Assistant UI step",
+    "docs/dashboard-card.md#1bda10e9b6 line 891: obstacle: outside: screenshot of Home Assistant card picker",
+    "docs/dashboard-card.md#8cfc41368c line 913: obstacle: outside: Home Assistant panel view behaviour",
+    "docs/dashboard-card.md#72612fada8 line 977: obstacle: outside: Home Assistant menu path",
+    "docs/heat-curve.md#993e0b9769 line 190: obstacle: history: cites an earlier web survey",
+    "docs/heat-curve.md#8fc7436a94 line 190: obstacle: outside fact about a Luxtronik controller",
+    "docs/heat-curve.md#cbab925eaa line 190: obstacle: outside estimate from third-party controllers",
+    "docs/heat-curve.md#6624153f38 line 190: obstacle: outside literature survey finding",
+    "docs/heat-curve.md#f52b8c8289 line 227: obstacle: outside fact about another integration",
+    "docs/heat-curve.md#67b7413f87 line 227: obstacle: measurement reported by one user",
+    "docs/heat-curve.md#5ec0d3c9db line 227: obstacle: outside controller behaviour the integration cannot detect",
+    "docs/heat-curve.md#210cb610d3 line 227: obstacle: outside fact about Luxtronik parameters",
+    "docs/heat-curve.md#fe44cd02cc line 293: obstacle: history: cites an earlier web survey",
+    "docs/heat-curve.md#3bd2f02000 line 300: obstacle: outside sources for a default",
+    "docs/heat-curve.md#b2ebe8e2b1 line 305: obstacle: outside unverified third-party figures",
+    "docs/heat-curve.md#096966605f line 321: obstacle: outside fact about controller curve settings",
+    "docs/heat-curve.md#04054f2069 line 331: obstacle: outside controller formula",
+    "docs/heat-curve.md#ea3435a46c line 331: obstacle: outside controller behaviour",
+    "docs/heat-curve.md#929c87b9f8 line 331: obstacle: outside analysis of controller firmware",
+    "docs/heat-curve.md#853dae9153 line 331: obstacle: outside consequence of controller formula",
+    "docs/heat-curve.md#2b2ff241ec line 331: obstacle: measurement not made",
+    "docs/how-it-works.md#57d9a061b4 line 17: obstacle: outside fact about heat pump controllers",
+    "docs/how-it-works.md#0aaf5364b2 line 17: obstacle: outside fact about houses",
+    "docs/how-it-works.md#85cc41034c line 17: obstacle: outside fact about tanks",
+    "docs/how-it-works.md#d7b40fbb67 line 37: obstacle: outside fact about houses",
+    "docs/how-it-works.md#ab426ff623 line 332: obstacle: outside: fact about physics, APIs or the market",
+    "docs/how-it-works.md#5ef1c7bc0c line 404: obstacle: outside: fact about physics, APIs or the market",
+    "docs/how-it-works.md#d58d465ff6 line 543: obstacle: outside: fact about physics, APIs or the market",
+    "docs/how-it-works.md#5d51d8d557 line 600: obstacle: history: past defect behaviour",
+    "docs/how-it-works.md#d8a58db3d8 line 680: obstacle: measurement: past or measured figure, not code behaviour",
+    "docs/how-it-works.md#fc7b19db41 line 801: obstacle: outside: fact about physics, APIs or the market",
+    "docs/how-it-works.md#18cfd7f410 line 851: obstacle: outside: fact about physics, APIs or the market",
+    "docs/how-it-works.md#01fb51306e line 900: obstacle: outside: fact about physics, APIs or the market",
+    "docs/how-it-works.md#66a8f22865 line 941: obstacle: outside: fact about physics, APIs or the market",
+    "docs/how-it-works.md#58ba3fda6e line 1152: obstacle: outside: how a dead sensor behaves",
+    "docs/how-it-works.md#880ffa98cd line 1152: obstacle: outside: hypothetical consequence of a stale sensor",
+    "docs/how-it-works.md#28a8b1f93e line 1186: obstacle: outside: vendor cloud integration behaviour",
+    "docs/how-it-works.md#d3e22127b6 line 1186: obstacle: outside: vendor cloud integration behaviour",
+    "docs/how-it-works.md#a5d6016d73 line 1200: obstacle: outside: integration polling and push behaviour",
+    "docs/how-it-works.md#bde6a27b35 line 1333: obstacle: outside: polling integration misses short defrosts",
+    "docs/how-it-works.md#aa034f48f0 line 1333: obstacle: outside: MQTT push resolution",
+    "docs/how-it-works.md#9d6adb115d line 1362: obstacle: history: rationale about a rejected gate design",
+    "docs/how-it-works.md#a26ab5f423 line 1482: obstacle: measurement: past noise study of the unregularised fit",
+    "docs/how-it-works.md#8b376373aa line 1482: obstacle: measurement: past noise study of the unregularised fit",
+    "docs/how-it-works.md#67b7503160 line 1559: obstacle: outside: hypothetical way learning drifts"
    ],
    "redispatched": [
     {
@@ -134,27 +217,17 @@
      "state": "examined"
     }
    ],
-   "evidence": "ledger_m3.tsv: {'-': 10161, 'true': 3751, 'unverifiable': 135, 'false': 34}. All ten documents were read in full beside the code by delegated readers; every contradiction kept is re-executed by claims.py, and anchors.py checks the code line under each unit that names none. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11."
+   "evidence": "ledger_m3.tsv: {'-': 10161, 'true': 3755, 'unverifiable': 109, 'false': 56}. All ten documents were read in full beside the code by delegated readers; every contradiction kept is re-executed by claims.py, and anchors.py checks the code line under each unit that names none. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11."
   },
   {
    "step": "D5.M4",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 --seat D5-s2 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4222,
-   "examined": 4216,
+   "examined": 4219,
    "not_reached": [
-    "dev/audit/harnesses/r10_ci_gate_core.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r10_duty_switch_price_section.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r10_seat_selftests_mutants.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r10_tick_train_mutants.sh: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r11_kernel_step_agree.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/superseded_runs.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/learner_state_bits.py: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r10_diag_ages_export.py: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r10_product_page.mjs: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "tools/pr/app_approve.sh: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "tools/pr/cancel_superseded.py: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "tools/pr/prepr.sh: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)"
+    "dev/audit/harnesses/r10_duty_switch_price_section.py#01ed929467 line 142: obstacle: history: names the reviewer's survivors at a past commit",
+    "dev/audit/harnesses/r11_kernel_step_agree.py#90ad0fd6fd line 83: obstacle: history: says where sites were dispositioned, in a PR body",
+    "dev/audit/harnesses/superseded_runs.py#17e1627460 line 68: obstacle: history: pre-umbrella pr-contract.yml concurrency; the tree now sets none there"
    ],
    "redispatched": [
     {
@@ -1618,7 +1691,7 @@
      "state": "examined"
     }
    ],
-   "evidence": "ledger_m4.tsv: {'-': 551, 'true': 3592, 'false': 64, 'unverifiable': 15}; text_ledger.py check passes (check.out). Every file was read in full beside its code; a true row means its named anchors, or the code line recorded in anchors.jsonl, stand in live code and the reading found no contradiction, not that each sentence was executed. Known open met: D5-s5-01, D5-s5-02, D5-s5-03, D5-k1-51, D5-s10-07, D5-s2-04, D5-s2-06, D5-k2-1."
+   "evidence": "ledger_m4.tsv: {'-': 551, 'true': 3595, 'false': 68, 'unverifiable': 8}; text_ledger.py check passes (check.out). Every file was read in full beside its code; a true row means its named anchors, or the code line recorded in anchors.jsonl, stand in live code and the reading found no contradiction, not that each sentence was executed. Known open met: D5-s5-01, D5-s5-02, D5-s5-03, D5-k1-51, D5-s10-07, D5-s2-04, D5-s2-06, D5-k2-1."
   }
  ],
  "unfinished": [
@@ -1632,23 +1705,23 @@
   },
   {
    "step": "D5.M3",
-   "what": "95 document units are rowed unverifiable, each with its obstacle in ledger_m3.tsv: history, a past measurement or an outside fact. No check of this tree settles them."
+   "what": "90 document units are rowed unverifiable, each with its obstacle in ledger_m3.tsv: the sentence states a third party's product, physics, a licence or service of another project, a field measurement or this project's own history. Tried: the tree, this repository's git history (4 units settled) two re-solves (2 settled) and the picture generators (2 settled). Pages of other GitHub repositories are outside the seat's repository scope and answer 403; their read was refused and not repeated."
   },
   {
    "step": "D5.M3",
-   "what": "49 units of M3 and M4 together are examined but rowed unverifiable: a helper read a contradiction, the seat read the sentence and its code and found that the wording decides, so none is returned as a finding."
+   "what": "24 units of M3 and M4 together stay unverifiable because the wording decides; the other units the first part left so were settled by an executed check and are in the findings."
   },
   {
    "step": "D5.M3",
-   "what": "The documents' measured figures (savings, rollouts, SVG contents) were not re-run. Some readings rest on the source text rather than on running it. Reported by a reader and not executed here: configuration.md lines 1014, 1022, 1132, 1173, 1179, 1230; how-it-works.md lines 114, 389, 573, 621, 995, 1259, 1421, 1693."
+   "what": "The documents' other measured figures (savings in prose, rollouts, SVG contents) were not re-run: the documents name no command that prints them."
   },
   {
    "step": "D5.M4",
-   "what": "6 comment units are rowed unverifiable, each with its obstacle in ledger_m4.tsv: history, a past measurement or an outside fact. No check of this tree settles them."
+   "what": "3 comment units are rowed unverifiable, each with its obstacle in ledger_m4.tsv: the sentence states a third party's product, physics, a licence or service of another project, a field measurement or this project's own history. Tried: the tree, this repository's git history (4 units settled) two re-solves (2 settled) and the picture generators (2 settled). Pages of other GitHub repositories are outside the seat's repository scope and answer 403; their read was refused and not repeated."
   },
   {
    "step": "D5.M4",
-   "what": "C1 was not executed sentence by sentence. The harnesses' Expected values were not re-run. C3 was judged by reading only (about 120 candidates, not returned as findings); C4 was not measured. Issue numbers were not resolved, since the seat reads no GitHub."
+   "what": "C1 was not executed sentence by sentence. expect_rerun.py re-ran 29 harnesses; values a header dates to another commit, or that need a past commit, CI logs, macOS or a private bundle, were not compared. A helper's keyword pass over the first 60 lines of each file chose the 29, so a value stated lower down may be missed. C3 was judged by reading only (about 120 candidates, not returned as findings). Issue numbers were not resolved, since the seat reads no GitHub."
   },
   {
    "step": "D5.M4",
@@ -1660,20 +1733,20 @@
    "id": "D5-s2-01",
    "scope": "D5-s2",
    "step": "D5.M3",
-   "title": "README.md: 3 statements the code contradicts (C1)",
+   "title": "README.md: 4 statements the code contradicts (C1)",
    "severity": "low",
-   "claim": "README.md states '**The pump return and the floor loop return are the same sensor**' (states=True, live=False); 'Eight more exist only while their feature is configured' (states=8, live=9); 'is capped at a few writes a day' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "claim": "README.md states '**The pump return and the floor loop return are the same sensor**' (states=True, live=False); 'Eight more exist only while their feature is configured' (states=8, live=9); 'is capped at a few writes a day' (states=True, live=False); 'one field the config flow will not proceed without' (states=0, live=1), which fails criterion C1 or C2 of D5-criteria.md.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file README.md",
     "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
-    "value": 3,
+    "value": 4,
     "unit": "contradicted statements",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over README.md, against the code each row's check runs or parses",
@@ -1696,20 +1769,20 @@
    "id": "D5-s2-02",
    "scope": "D5-s2",
    "step": "D5.M3",
-   "title": "docs/configuration.md: 9 statements the code contradicts (C1)",
+   "title": "docs/configuration.md: 12 statements the code contradicts (C1)",
    "severity": "medium",
-   "claim": "docs/configuration.md states 'Leaving the review form unchanged or clearing proposed fields writes n' (states={}, live={'wind_sensitivity': 0.05}); '*Set-up check* and *All settings as text* are read-only' (states=True, live=False); 'or toward 35 °C when no return sensor is configured' (states=1, live=4); 'return sits at least 5 K below the ceiling' (states=5.0, live=10.0); 'a system-identification experiment and unloading the integration all g' (states=True, live=False); 'nothing is written to the pump, not even the fallback row' (states=True, live=False); 'and the plan uses the rooms only with the setting below' (states=22.0, live=18.0); 'Turning it on adds the *Second Heat Source* and *Manual Control* switc' (states='Manual Control', live='Second Heat Source Manual Control'); 'Applied to entity-sourced prices as value × VAT + surcharge' (states=0.0, live=1.0), which fails criterion C1 or C2 of D5-criteria.md.",
+   "claim": "docs/configuration.md states 'Leaving the review form unchanged or clearing proposed fields writes n' (states={}, live={'wind_sensitivity': 0.05}); '*Set-up check* and *All settings as text* are read-only' (states=True, live=False); 'or toward 35 °C when no return sensor is configured' (states=1, live=4); 'return sits at least 5 K below the ceiling' (states=5.0, live=10.0); 'a system-identification experiment and unloading the integration all g' (states=True, live=False); 'nothing is written to the pump, not even the fallback row' (states=True, live=False); 'and the plan uses the rooms only with the setting below' (states=22.0, live=18.0); 'Turning it on adds the *Second Heat Source* and *Manual Control* switc' (states='Manual Control', live='Second Heat Source Manual Control'); 'Applied to entity-sourced prices as value × VAT + surcharge' (states=0.0, live=1.0); 'and if nothing is found, nothing is written at all' (states=False, live=True); 'On an on/off compressor whose minimum power is above that ceiling the ' (states=True, live=False); 'On every layout the heat pump also feeds the hot water tank directly' (states=0, live=1), which fails criterion C1 or C2 of D5-criteria.md.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/configuration.md",
     "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
-    "value": 9,
+    "value": 12,
     "unit": "contradicted statements",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over docs/configuration.md, against the code each row's check runs or parses",
@@ -1732,20 +1805,20 @@
    "id": "D5-s2-03",
    "scope": "D5-s2",
    "step": "D5.M3",
-   "title": "docs/dashboard-card.md: 4 statements the code contradicts (C1)",
+   "title": "docs/dashboard-card.md: 11 statements the code contradicts (C1)",
    "severity": "low",
-   "claim": "docs/dashboard-card.md states 'the first plan is still being calculated, for at most one optimization' (states=0.0, live=1800.0); 'Press Enter to add a slot\"' (states='{lane} lane. Press Enter to add a slot', live='{lane} lane. Press Enter to add or edit a slot.'); 'offered under **More advice, once turned on** instead' (states='More advice, once turned on', live='More advice'); 'only the Simulate, Save and Apply buttons reach Home Assistant' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "claim": "docs/dashboard-card.md states 'the first plan is still being calculated, for at most one optimization' (states=0.0, live=1800.0); 'Press Enter to add a slot\"' (states='{lane} lane. Press Enter to add a slot', live='{lane} lane. Press Enter to add or edit a slot.'); 'offered under **More advice, once turned on** instead' (states='More advice, once turned on', live='More advice'); 'only the Simulate, Save and Apply buttons reach Home Assistant' (states=True, live=False); 'pressed pill reads *Starting…* until' (states=True, live=False); \"zooming out stops at the plan's real extent rather than at the configu\" (states=0, live=1); 'A hot water, quiet-hours or wood change sent together with a comfort c' (states=0, live=1); '**More advice, once turned on** offers the price' (states='More advice, once turned on', live='More advice'); 'the card computes no figure of its own' (states=0, live=1); 'Everything clickable is a real button:' (states=0, live=4); 'The id you configured, if that entity exists' (states=0, live=1), which fails criterion C1 or C2 of D5-criteria.md.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/dashboard-card.md",
     "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
-    "value": 4,
+    "value": 11,
     "unit": "contradicted statements",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over docs/dashboard-card.md, against the code each row's check runs or parses",
@@ -1768,20 +1841,20 @@
    "id": "D5-s2-04",
    "scope": "D5-s2",
    "step": "D5.M3",
-   "title": "docs/how-it-works.md: 16 statements the code contradicts (C1)",
+   "title": "docs/how-it-works.md: 24 statements the code contradicts (C1)",
    "severity": "medium",
-   "claim": "docs/how-it-works.md states 'the shipped tank simulation perturbed by one kWh' (states=1.0, live=0.05); 'The external clamp predicts the tank without draw relief' (states=True, live=False); 'whole occurrences, weekdays and weekends separately' (states=True, live=False); 'once a hot top sits over a cold bottom, because that charge is nearly ' (states=True, live=False); \"with a Bayesian weight calibrated by the data's own noise\" (states=True, live=False); 'ease the heating target by 1 °C while the window is open' (states='target', live='min_temp'); 'so the two tanks cost the same per kWh at the same water temperature' (states=0.0, live=1.066); 'the lower zone starts from the room sensor and is carried forward by t' (states=False, live=True); 'but only when a buffer tank temperature sensor is configured' (states=False, live=True); 'the fit degrades to the two-column form and reports no gains figure' (states='identify', live='identify_slab'); 'All three detectors' (states=3, live=2); 'once that is established' (states=0.0, live=0.375); 'counts realised starts from the power meter' (states='sensor.power', live='sensor.freq'); 'A COP is *measured* only where both sides are meters' (states=False, live=True); '**The fuse advisor** answers, monthly,' (states=30, live=7); '`ThermalModel._zone_loss`' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "claim": "docs/how-it-works.md states 'the shipped tank simulation perturbed by one kWh' (states=1.0, live=0.05); 'The external clamp predicts the tank without draw relief' (states=True, live=False); 'whole occurrences, weekdays and weekends separately' (states=True, live=False); 'once a hot top sits over a cold bottom, because that charge is nearly ' (states=True, live=False); \"with a Bayesian weight calibrated by the data's own noise\" (states=True, live=False); 'ease the heating target by 1 °C while the window is open' (states='target', live='min_temp'); 'so the two tanks cost the same per kWh at the same water temperature' (states=0.0, live=1.066); 'the lower zone starts from the room sensor and is carried forward by t' (states=False, live=True); 'but only when a buffer tank temperature sensor is configured' (states=False, live=True); 'the fit degrades to the two-column form and reports no gains figure' (states='identify', live='identify_slab'); 'All three detectors' (states=3, live=2); 'once that is established' (states=0.0, live=0.375); 'counts realised starts from the power meter' (states='sensor.power', live='sensor.freq'); 'A COP is *measured* only where both sides are meters' (states=False, live=True); '**The fuse advisor** answers, monthly,' (states=30, live=7); '`ThermalModel._zone_loss`' (states=True, live=False); 'inside a window undoes nothing' (states=False, live=True); 'decides only whether a COP counts as measured, not what the learners t' (states='same basis', live='measured_heat / metered'); 'Cost accounting against a real meter rather than integrated power' (states=True, live=False); 'runs a small deliberate heating step and fits the first-order response' (states='identify', live='identify_slab'); 'Observed tank temperature drops per frame | Weekday/weekend split;' (states=True, live=False); 'Everything below is built on those codes' (states=True, live=False); 'an unavailable entity, an unrecognised mode and a reading past its age' (states=None, live='pump_cooling'); 'and no lower bound tighter than' (states=0, live=1), which fails criterion C1 or C2 of D5-criteria.md.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/how-it-works.md",
     "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
-    "value": 16,
+    "value": 24,
     "unit": "contradicted statements",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over docs/how-it-works.md, against the code each row's check runs or parses",
@@ -1804,20 +1877,20 @@
    "id": "D5-s2-05",
    "scope": "D5-s2",
    "step": "D5.M3",
-   "title": "docs/setup.md: '**System overview & setup → Quick setup** is the second page' is contradicted by the code",
+   "title": "docs/setup.md: 3 statements the code contradicts (C1)",
    "severity": "low",
-   "claim": "docs/setup.md states '**System overview & setup → Quick setup** is the second page of the fi' (states=2, live=3), which fails criterion C1 or C2 of D5-criteria.md.",
+   "claim": "docs/setup.md states '**System overview & setup → Quick setup** is the second page of the fi' (states=2, live=3); 'clear what does not, and the wizard continues to the menu' (states=False, live=True); 'Nothing is written, and the flow continues to the menu' (states=False, live=True), which fails criterion C1 or C2 of D5-criteria.md.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/setup.md",
     "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
-    "value": 1,
+    "value": 3,
     "unit": "contradicted statements",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over docs/setup.md, against the code each row's check runs or parses",
@@ -1853,7 +1926,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tests/features_actuation.py, against the code each row's check runs or parses",
@@ -1889,7 +1962,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/app_comment.sh, against the code each row's check runs or parses",
@@ -1925,7 +1998,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/app_push.sh, against the code each row's check runs or parses",
@@ -1961,7 +2034,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/ci_predict.py, against the code each row's check runs or parses",
@@ -1997,7 +2070,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/codeql_scope.py, against the code each row's check runs or parses",
@@ -2033,7 +2106,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/lang_subsets.py, against the code each row's check runs or parses",
@@ -2069,7 +2142,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/outside.py, against the code each row's check runs or parses",
@@ -2105,7 +2178,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/preflight.sh, against the code each row's check runs or parses",
@@ -2128,20 +2201,20 @@
    "id": "D5-s2-14",
    "scope": "D5-s2",
    "step": "D5.M4",
-   "title": "tools/pr/prepr.sh: 2 statements the code contradicts (C1)",
+   "title": "tools/pr/prepr.sh: 3 statements the code contradicts (C1)",
    "severity": "low",
-   "claim": "tools/pr/prepr.sh states '`preflight.sh ... || true`, so the check binds nowhere' (states=True, live=False); 'It runs after 7b because it reads the remote head ref 7b derives' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "claim": "tools/pr/prepr.sh states '`preflight.sh ... || true`, so the check binds nowhere' (states=True, live=False); 'It runs after 7b because it reads the remote head ref 7b derives' (states=True, live=False); 'no step from 3 to 3h runs a program in the foreground' (states=0, live=3), which fails criterion C1 or C2 of D5-criteria.md.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/prepr.sh",
     "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
-    "value": 2,
+    "value": 3,
     "unit": "contradicted statements",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/prepr.sh, against the code each row's check runs or parses",
@@ -2177,7 +2250,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/h8_single_scenario.py, against the code each row's check runs or parses",
@@ -2213,7 +2286,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/host_zone_features.py, against the code each row's check runs or parses",
@@ -2249,7 +2322,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/hotfile_conflicts.py, against the code each row's check runs or parses",
@@ -2285,7 +2358,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/lane_reads_delivery.py, against the code each row's check runs or parses",
@@ -2321,7 +2394,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/merge_collision_names.py, against the code each row's check runs or parses",
@@ -2357,7 +2430,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/mode_legs.py, against the code each row's check runs or parses",
@@ -2393,7 +2466,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/prepr_slot_nested.py, against the code each row's check runs or parses",
@@ -2429,7 +2502,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_advisor_steady_bracket.py, against the code each row's check runs or parses",
@@ -2465,7 +2538,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_carry_sink_barrier.py, against the code each row's check runs or parses",
@@ -2501,7 +2574,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_channel_running_rule.py, against the code each row's check runs or parses",
@@ -2537,7 +2610,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_ci_layout_u4/unitcheck.sh, against the code each row's check runs or parses",
@@ -2573,7 +2646,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py, against the code each row's check runs or parses",
@@ -2609,7 +2682,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_cop_gate_vent.py, against the code each row's check runs or parses",
@@ -2645,7 +2718,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_cop_partload.py, against the code each row's check runs or parses",
@@ -2681,7 +2754,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_cop_partload_equiv.py, against the code each row's check runs or parses",
@@ -2717,7 +2790,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_dhw_charge_settle_p90.py, against the code each row's check runs or parses",
@@ -2753,7 +2826,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_dhw_start_hysteresis.py, against the code each row's check runs or parses",
@@ -2789,7 +2862,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_gate_stale_jobs/recover.py, against the code each row's check runs or parses",
@@ -2825,7 +2898,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_gh_read_retry_mutants.py, against the code each row's check runs or parses",
@@ -2861,7 +2934,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_i1_sweep_guards.py, against the code each row's check runs or parses",
@@ -2897,7 +2970,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_mandate_guard_instances.py, against the code each row's check runs or parses",
@@ -2933,7 +3006,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_plan_page_mutants.py, against the code each row's check runs or parses",
@@ -2969,7 +3042,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_pusher_reap_launch_mutants.sh, against the code each row's check runs or parses",
@@ -3005,7 +3078,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_roster_sync_base.py, against the code each row's check runs or parses",
@@ -3041,7 +3114,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_sav_baseline_mutants.py, against the code each row's check runs or parses",
@@ -3064,20 +3137,20 @@
    "id": "D5-s2-40",
    "scope": "D5-s2",
    "step": "D5.M4",
-   "title": "r10_seat_selftests_mutants.py: 'the #201 line carries the whole sha' is contradicted by the code",
+   "title": "r10_seat_selftests_mutants.py: 2 statements the code contradicts (C1)",
    "severity": "low",
-   "claim": "dev/audit/harnesses/r10_seat_selftests_mutants.py states 'the #201 line carries the whole sha' (states=201, live=3394), which fails criterion C1 or C2 of D5-criteria.md.",
+   "claim": "dev/audit/harnesses/r10_seat_selftests_mutants.py states 'the #201 line carries the whole sha' (states=201, live=3394); \"-1 skips the read-back's second half, -2 its first\" (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_seat_selftests_mutants.py",
     "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
-    "value": 1,
+    "value": 2,
     "unit": "contradicted statements",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_seat_selftests_mutants.py, against the code each row's check runs or parses",
@@ -3113,7 +3186,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_tick_owed_level.py, against the code each row's check runs or parses",
@@ -3149,7 +3222,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_train_raise_hold_mutants.sh, against the code each row's check runs or parses",
@@ -3185,7 +3258,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_two_zone_hhl_inert.py, against the code each row's check runs or parses",
@@ -3221,7 +3294,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_vent_probe_companion.py, against the code each row's check runs or parses",
@@ -3257,7 +3330,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_weekday_range_twins.py, against the code each row's check runs or parses",
@@ -3293,7 +3366,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_advisor_measures.py, against the code each row's check runs or parses",
@@ -3329,7 +3402,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py, against the code each row's check runs or parses",
@@ -3365,7 +3438,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_nightly_gate_replay.py, against the code each row's check runs or parses",
@@ -3401,7 +3474,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_owner_criteria.py, against the code each row's check runs or parses",
@@ -3437,7 +3510,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_owner_flow_meter_house.py, against the code each row's check runs or parses",
@@ -3473,7 +3546,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_owner_scenario_savings.py, against the code each row's check runs or parses",
@@ -3509,7 +3582,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_owner_wood_cost_saving.py, against the code each row's check runs or parses",
@@ -3545,7 +3618,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_capacity_envelope_solve.py, against the code each row's check runs or parses",
@@ -3581,7 +3654,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_circulation_tank_stop.py, against the code each row's check runs or parses",
@@ -3617,7 +3690,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_direct_slab_curve.py, against the code each row's check runs or parses",
@@ -3653,7 +3726,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_emitter_rows.py, against the code each row's check runs or parses",
@@ -3689,7 +3762,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_inherited_selftest_steps.py, against the code each row's check runs or parses",
@@ -3725,7 +3798,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_simplify_p09.py, against the code each row's check runs or parses",
@@ -3761,7 +3834,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_slow_device_cycles.py, against the code each row's check runs or parses",
@@ -3797,7 +3870,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py, against the code each row's check runs or parses",
@@ -3833,7 +3906,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/room_lift_solve.py, against the code each row's check runs or parses",
@@ -3869,7 +3942,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/sav_reasons_booking.py, against the code each row's check runs or parses",
@@ -3905,7 +3978,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/ux10_flow_into_model.py, against the code each row's check runs or parses",
@@ -3941,7 +4014,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/vendor_text_census.py, against the code each row's check runs or parses",
@@ -3977,7 +4050,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.5,
+    "load1": 1.11,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over docs/img/card/make_card_figures.mjs, against the code each row's check runs or parses",
@@ -4068,9 +4141,194 @@
    "files": [
     "tests/features_actuation.py"
    ]
+  },
+  {
+   "id": "D5-s2-68",
+   "scope": "D5-s2",
+   "step": "D5.M3",
+   "title": "docs/architecture.md: 'Each is reached through a Home Assistant entity or service, ' is contradicted by the code",
+   "severity": "low",
+   "claim": "docs/architecture.md states 'Each is reached through a Home Assistant entity or service, never impo' (states=0, live=2), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/architecture.md",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.11,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over docs/architecture.md, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/architecture.md",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "docs/architecture.md"
+   ]
+  },
+  {
+   "id": "D5-s2-69",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "tools/pr/cancel_superseded.py: 'sweep, pinned arm by arm (each names the mutant it kills)' is contradicted by the code",
+   "severity": "low",
+   "claim": "tools/pr/cancel_superseded.py states 'sweep, pinned arm by arm (each names the mutant it kills)' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/cancel_superseded.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.11,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/cancel_superseded.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/cancel_superseded.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "tools/pr/cancel_superseded.py"
+   ]
+  },
+  {
+   "id": "D5-s2-70",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_product_page.mjs: 'What layout gives every element but the progress line' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_product_page.mjs states 'What layout gives every element but the progress line' (states=0, live=1), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_product_page.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.11,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_product_page.mjs, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_product_page.mjs",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_product_page.mjs"
+   ]
+  },
+  {
+   "id": "D5-s2-71",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "7 of 29 harnesses re-run by their documented command fail at the baseline; 11 of 46 stated RESULT values not printed",
+   "severity": "low",
+   "claim": "The headers of mode_legs.py, r10_archscore_any_spellings.py, r10_night_folds_learners.py, r10_open_driver_mutants.py, r11_toolchain_mutants.py, start_counter_edges.py and ux10_flow_into_model.py give a command that exits nonzero on the baseline tree: a renamed production symbol, a property with no setter, or an edit pattern that no longer occurs. 11 of the 46 RESULT values stated without a date are not printed. A reader following the header gets a traceback, which fails criterion C1.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/expect_rerun.py --repo <git repo> --out F",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/expect_rerun.py",
+    "value": 7,
+    "unit": "harnesses",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "dev/audit/harnesses/*:main of each file in CASES; start_counter_edges.py on coordinator.HeatPumpOptimizerCoordinator._current_action",
+   "perturbation": {
+    "change": "--repair: mode_legs.py takes production's ThermalParameters for its stub in its clone; its null control then reads 0.674 kWh, not the stated 0",
+    "expected_direction": "down",
+    "observed_value": 6
+   },
+   "metric_definition": "harnesses of CASES whose documented command exits nonzero in a clean clone of the baseline",
+   "phenomenon_property": "a committed harness header documents a command and a result the tree no longer gives",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/expect_rerun.py --repo <git repo> --out F",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "repair the harness, or mark its header as frozen evidence of a named commit",
+   "files": [
+    "dev/audit/harnesses/mode_legs.py",
+    "dev/audit/harnesses/r10_archscore_any_spellings.py",
+    "dev/audit/harnesses/r10_night_folds_learners.py",
+    "dev/audit/harnesses/r10_open_driver_mutants.py",
+    "dev/audit/harnesses/r11_toolchain_mutants.py",
+    "dev/audit/harnesses/start_counter_edges.py",
+    "dev/audit/harnesses/ux10_flow_into_model.py"
+   ]
   }
  ],
  "non_findings": [
+  {
+   "claim": "Eleven documented numbers of how-it-works.md and configuration.md hold, the starting-point counts among them",
+   "command": "held.py",
+   "value": "differs=0 of 11; --perturb gives 2"
+  },
+  {
+   "claim": "configuration.md's cooling hand-back, idle-step and pump-off paragraphs (lines 1014, 1022, 1173, 1179) agree with the code",
+   "command": "pump_arbiter._mode_for, off_restore._COOLING_RESTORES, pump_arbiter._pump_off",
+   "value": "read beside the code: circulation_space, mixing_valve_target and heat_curve True"
+  },
+  {
+   "claim": "how-it-works.md's comfort-weight table and its shape sentence hold",
+   "command": "comfort_table.py",
+   "value": "drift=0, shape_breaks=0; --null gives 5 and 3"
+  },
+  {
+   "claim": "Below the shipped comfort pull the saving plateaus, as how-it-works.md says",
+   "command": "pull_plateau.py",
+   "value": "halving_gain_pct=0.0 against chosen_gain_pct=17.8"
+  },
+  {
+   "claim": "Four history statements hold at the commits they name",
+   "command": "history_checks.py",
+   "value": "held=4 of 4"
+  },
+  {
+   "claim": "No comment unit fails C4 by the history-marker count",
+   "command": "history_share.py",
+   "value": "candidates=2 of 4212 units, both labels when read; --plant gives 3"
+  },
+  {
+   "claim": "22 of 29 harnesses re-run by their documented command finish at the baseline",
+   "command": "expect_rerun.py",
+   "value": "broken=7"
+  },
   {
    "claim": "Internal links and anchors of README.md and docs/*.md resolve",
    "command": "structure_check.py",
@@ -4154,6 +4412,12 @@
   "dev/audit/rounds/round13/D5/s2/structure_check.py",
   "dev/audit/rounds/round13/D5/s2/reader_paths.py",
   "dev/audit/rounds/round13/D5/s2/card_idle_rule.mjs",
+  "dev/audit/rounds/round13/D5/s2/expect_rerun.py",
+  "dev/audit/rounds/round13/D5/s2/held.py",
+  "dev/audit/rounds/round13/D5/s2/history_share.py",
+  "dev/audit/rounds/round13/D5/s2/history_checks.py",
+  "dev/audit/rounds/round13/D5/s2/comfort_table.py",
+  "dev/audit/rounds/round13/D5/s2/pull_plateau.py",
   "dev/audit/rounds/round13/D5/s2/build_report.py"
  ],
  "leads": [
@@ -4162,12 +4426,6 @@
    "file": "tools/audit/text_ledger.py",
    "symbol": "main",
    "what": "units prints each unit cut to 200 characters (1108 of this seat's 4222), so a seat judging the printed text misses long sentences and late citations"
-  },
-  {
-   "owner_seat": "unknown",
-   "file": "dev/audit/harnesses/ux10_flow_into_model.py",
-   "symbol": "main",
-   "what": "its mutants name functions the integration no longer defines, so the documented command may no longer run"
   }
  ]
 }
