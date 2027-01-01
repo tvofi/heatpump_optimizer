@@ -1,0 +1,89 @@
+{"u": "tools/audit/seat/instruments/gantt_drift.py.md#bdef3aaf10", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/gantt_drift.py.md#142e8b9d42", "k": "claim", "cmd": "grep -n -E 'GANTT-SLIP (IDLE|LATE|CLOSURE)' tools/audit/seat/gantt_drift.py", "want": "(?s)GANTT-SLIP IDLE.*GANTT-SLIP LATE.*GANTT-SLIP CLOSURE", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gantt_drift.py.md#ec1a7818b0", "k": "claim", "cmd": "sed -n '89,91p' tools/audit/seat/sweep_gantt.py", "want": "return bool\\(value and forecast\\) and ts\\(forecast\\) <= ts\\(value\\)", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gantt_drift.py.md#4152f896aa", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/gantt_drift.py.md#e588131519", "k": "claim", "cmd": "grep -n 'ap.error' tools/audit/seat/gantt_drift.py", "want": "ap\\.error\\(\"required", "v": "false", "why": "main() refuses missing required inputs via ap.error (rc 2) at tools/audit/seat/gantt_drift.py:300; 'Refusal: none' is contradicted"}
+{"u": "tools/audit/seat/instruments/gantt_drift.py.md#ef410283fd", "k": "claim", "cmd": "grep -n -E 'for kind in|MUTANTS = ' tools/audit/seat/gantt_drift.py", "want": "(?s)for kind in.*MUTANTS = \\[", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_calls.py.md#15aed460fb", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/gh_calls.py.md#88f864ab88", "k": "claim", "cmd": "sed -n '64,66p' tools/audit/seat/gh_calls.py", "want": "gh-calls\\.log", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_calls.py.md#51889000fe", "k": "claim", "cmd": "sed -n '17,21p' tools/audit/seat/gh_calls.py", "want": "(?s)gh-calls\\.log.*sources:.*--since", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_calls.py.md#83b9a438e9", "k": "claim", "cmd": "sed -n '191,194p' tools/audit/seat/gh_calls.py", "want": "/proc/\\{pid\\}/environ", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_calls.py.md#b236801c3d", "k": "claim", "cmd": "sed -n '518,522p' tools/audit/seat/gh_calls.py", "want": "dropping the exec pass-through fails the byte arm", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_calls.py.md#ab976d0039", "k": "claim", "v": "unverifiable", "why": "cloud-seat token sharing is runtime on other hosts, not in tree; the urllib half is record_row.py:901-909 (direct urlopen, no shim), but the cloud-seat half is not a tree fact"}
+{"u": "tools/audit/seat/instruments/gh_read.py.md#1c10cb2d2d", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/gh_read.py.md#ac7da0be4b", "k": "claim", "cmd": "grep -n -E '^READ_TRIES = |^READ_SLEEP_S = ' tools/audit/seat/gh_read.py", "want": "(?s)READ_TRIES = 4.*READ_SLEEP_S = 5", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_read.py.md#69218a02d7", "k": "claim", "cmd": "grep -n -F 'every alternative' tools/pr/app_approve.sh", "want": "every alternative's inputs", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_read.py.md#8f850591e7", "k": "claim", "cmd": "sed -n '233,238p' tools/audit/seat/gh_read.py", "want": "(?s)if wait is None:.*return value, failure, n, \"\" if n == 1", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_read.py.md#f735f1a7ac", "k": "claim", "cmd": "sed -n '1814,1817p' tools/audit/seat/record_row.py", "want": "gh_read's own self-test", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_read.py.md#25e600673c", "k": "claim", "cmd": "grep -n -m1 gh_read_run .github/workflows/pr-contract.yml", "want": "gh_read_run", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_read.py.md#83f92b6119", "k": "claim", "cmd": "grep -n -E 'gh-etag|def ruleset_checks|conditional_get\\(run|self.conditional' tools/audit/seat/gh_read.py tools/audit/seat/orchestrator_tick.py tools/audit/seat/merge_train.py", "want": "(?s)gh-etag.*def ruleset_checks", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_read.py.md#062138e497", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/gh_read_run.py.md#145849457c", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/gh_read_run.py.md#80af350402", "k": "claim", "cmd": "sed -n '33,36p' tools/audit/seat/gh_read_run.py", "want": "is_read\\(argv\\)", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_read_run.py.md#a851b79e8b", "k": "claim", "cmd": "grep -n -m1 restored .github/workflows/pr-contract.yml", "want": "restored", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_read_run.py.md#be09dcdc9f", "k": "claim", "cmd": "sed -n '45,48p' tools/audit/seat/gh_read_run.py", "want": "out\\.write\\(answer\\)", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_read_run.py.md#1adcdf4691", "k": "claim", "cmd": "grep -n -F 'codes[-1]' tools/audit/seat/gh_read_run.py", "want": "return codes\\[-1\\] or 1", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/gh_read_run.py.md#bb239413e9", "k": "claim", "cmd": "grep -n 'def self_test' tools/audit/seat/gh_read_run.py", "want": "def self_test", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/handoff_push.sh.md#d4417e4c31", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/handoff_push.sh.md#aa6ca335ec", "k": "claim", "cmd": "grep -n 'delivery row' tools/audit/seat/handoff_push.sh", "want": "No delivery row is written", "v": "false", "why": "tools/audit/seat/handoff_push.sh:4 'No delivery row is written'; the file never calls delivery_row.sh, so no own row and no update-path row"}
+{"u": "tools/audit/seat/instruments/handoff_push.sh.md#c626012e2b", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/handoff_push.sh.md#f0b2105522", "k": "claim", "cmd": "grep -n -E 'push once|No delivery row' tools/audit/seat/handoff_push.sh", "want": "No delivery row is written", "v": "false", "why": "self-test checks only the open and update push paths (handoff_push.sh:80,86; comment :16-17); no row push exists (handoff_push.sh:4); delivery_row.sh is not run"}
+{"u": "tools/audit/seat/instruments/handoff_push.sh.md#ce0cf0d1f5", "k": "claim", "cmd": "sed -n '161,161p' tools/audit/seat/handoff_push.sh", "want": "guard --ref .* --over refs/remotes/origin/main", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/handover_prompt.py.md#6a47c4a7ae", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/handover_prompt.py.md#591639e107", "k": "claim", "cmd": "grep -n -F -- '--resume' tools/audit/seat/handover_prompt.py", "want": "--resume", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/handover_prompt.py.md#f0596cfbe5", "k": "claim", "cmd": "sed -n '56,57p' tools/audit/seat/handover_prompt.py", "want": "after", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/handover_prompt.py.md#8d8746c298", "k": "claim", "cmd": "grep -n -F 'run_refusing' tools/audit/seat/handover_prompt.py", "want": "run_refusing\\(\"handover_prompt\"", "v": "false", "why": "tools/audit/seat/handover_prompt.py:326 sys.exit(roster_lib.run_refusing(...)): a missing roster ref is one REFUSED line, rc 2 (test at :316)"}
+{"u": "tools/audit/seat/instruments/head_note.py.md#405906844f", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/head_note.py.md#8bfb7552d9", "k": "claim", "cmd": "sed -n '29p' tools/pr/head_note.py", "want": "line\\[2:\\]\\.strip\\(\\) == \"Head\"", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/head_note.py.md#e97ce5109a", "k": "claim", "cmd": "grep -n 'head_note' tools/audit/seat/update_pr.sh tools/audit/seat/open_pr.sh tools/pr/app_push.sh tools/audit/seat/handoff_push.sh", "want": "(?s)update_pr\\.sh:\\d+:.*open_pr\\.sh:\\d+:.*app_push\\.sh:\\d+:.*handoff_push\\.sh:\\d+:", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/head_note.py.md#d84eb40c93", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/head_note.py.md#c537a8ae3d", "k": "claim", "cmd": "sed -n '84,92p' tools/pr/head_note.py", "want": "(?s)except ValueError.*return 1", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/head_ready.py.md#febd5455d6", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/head_ready.py.md#798077d805", "k": "claim", "cmd": "grep -n -E '^def class_red|^def decide' tools/audit/seat/head_ready.py", "want": "(?s)def class_red.*def decide", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/head_ready.py.md#1b23a61438", "k": "claim", "cmd": "grep -n -E 'main_at = \\(main or|GREEN 0, RED 1, WAIT 3' tools/audit/seat/merge_train.py", "want": "(?s)if \\(reds or intro\\) else None.*GREEN 0, RED 1, WAIT 3, APPROVAL-OWED 4", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/head_ready.py.md#82d77172e1", "k": "claim", "cmd": "sed -n '59,60p' tools/audit/seat/head_ready.py", "want": "\\(WAIVE, None\\)", "v": "false", "why": "tools/audit/seat/head_ready.py:59-60 waives inherited-named at review and verdict; it refuses only at train and merge (head_ready.py:20-21 says the same)"}
+{"u": "tools/audit/seat/instruments/head_ready.py.md#ee35b58a47", "k": "claim", "cmd": "grep -n -F 'for t in (TABLE, refusing_r)' tools/audit/seat/head_ready.py", "want": "for t in \\(TABLE, refusing_r\\)", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/heartbeat.sh.md#022388d3db", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/heartbeat.sh.md#390e1dbede", "k": "claim", "cmd": "sed -n '31,36p' tools/audit/seat/heartbeat.sh", "want": "(?s)commit-tree.*--no-verify -f", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/heartbeat.sh.md#86f62a84f0", "k": "claim", "cmd": "sed -n '39,46p' tools/audit/seat/heartbeat.sh", "want": "HEARTBEAT STALE", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/heartbeat.sh.md#dee5194a99", "k": "claim", "v": "unverifiable", "why": "the owner's 15-min cloud schedule is owner-side, not in tree; tools/audit/seat/tick_loop.sh:248 does call heartbeat.sh --once each pass"}
+{"u": "tools/audit/seat/instruments/heartbeat.sh.md#80cefb2722", "k": "claim", "cmd": "grep -n heartbeat.sh tools/audit/seat/tick_loop.sh", "want": "248:.*heartbeat\\.sh.*--once", "v": "false", "why": "tick_loop.sh:248 still calls heartbeat.sh --once; the call is not retired and beatd.jobs.json has no heartbeat job (grep empty)"}
+{"u": "tools/audit/seat/instruments/heartbeat.sh.md#fe1dcf6b9a", "k": "claim", "cmd": "grep -n -E 'unknown option|needs whole seconds' tools/audit/seat/heartbeat.sh", "want": "(?s)unknown option.*needs whole seconds", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/heartbeat.sh.md#4f8da924e4", "k": "claim", "cmd": "sed -n '83,89p' tools/audit/seat/heartbeat.sh", "want": "--max-age 600", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/hooks_setup.py.md#78ea823c50", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/hooks_setup.py.md#9dfbe7537a", "k": "claim", "cmd": "grep -n '^HOOKS = ' tools/audit/seat/hooks_setup.py", "want": "HOOKS = \\[", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/hooks_setup.py.md#d959e44d12", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/hooks_setup.py.md#2fb1a739a7", "k": "claim", "cmd": "sed -n '565,569p' tools/audit/seat/hooks_setup.py", "want": "(?s)REFUSE \\{e\\}.*return 2", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/hooks_setup.py.md#f425689928", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/hooks_setup.py.md#51dc4edf9e", "k": "claim", "cmd": "grep -n -E 'policy-proven|ARM|compact-owed|--prove' tools/audit/seat/hooks/liveness.py", "want": "(?s)policy-proven.*ARM", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/hooks_setup.py.md#d20d9e4212", "k": "claim", "cmd": "sed -n '24,27p' tools/audit/seat/hooks/seat_interpreter.py", "want": "seat_venv\\.sh", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/hooks_setup.py.md#65022494aa", "k": "claim", "cmd": "sed -n '35,40p' tools/audit/seat/hooks/git_identity.py", "want": "\"--local\", key, want", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/hooks_setup.py.md#80b7e36810", "k": "claim", "cmd": "grep -n 'MOVERS = ' .claude/hooks/pre-bash.sh", "want": "MOVERS = \\{\"checkout\", \"switch\"", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/hooks_setup.py.md#e0cd6dbb66", "k": "claim", "cmd": "sed -n '24,25p' tools/audit/seat/hooks/seat_interpreter.py", "want": "orch-checkout\"\\)\\.is_file\\(\\)", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/hooks_setup.py.md#b036da8b5c", "k": "claim", "cmd": "sed -n '35,40p' tools/audit/seat/hooks/git_identity.py", "want": "UNREADABLE git-identity \\{key\\}", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/hooks_setup.py.md#080387f22a", "k": "claim", "cmd": "sed -n '20p' tools/audit/seat/hooks_setup.py", "want": "never installed", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/hooks_setup.py.md#bcaab2d42c", "k": "claim", "cmd": "grep -n -E 'ALIVE_STALE_MIN.{0,4}120|DIGEST_STALE_MIN.{0,4}30' tools/audit/seat/hooks/liveness.py", "want": "(?s)ALIVE_STALE_MIN.*DIGEST_STALE_MIN", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/hpo_exec.sh.md#c6919a6e2e", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/hpo_exec.sh.md#3b81198963", "k": "claim", "cmd": "grep -n -E 'HPO_TYPING_PYTHON=|venv-ci/bin|local/state/hpo/bin' tools/audit/seat/hpo_exec.sh", "want": "(?s)HPO_TYPING_PYTHON=.*venv-ci/bin", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/hpo_exec.sh.md#5baf2ea53f", "k": "claim", "cmd": "grep -n 'REFUSE HPO_STATE_DIR' tools/audit/seat/hpo_exec.sh", "want": "81:.*REFUSE HPO_STATE_DIR must be set", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/judge_batch.py.md#22cdf236bb", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/judge_batch.py.md#7a37373bd9", "k": "claim", "cmd": "sed -n '1,4p' tools/audit/judge_batch.py", "want": "serially, under the gate lease", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/judge_batch.py.md#73ca720648", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/judge_batch.py.md#eb580b06af", "k": "claim", "cmd": "sed -n '7,10p' tools/audit/judge_batch.py", "want": "by-hand", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/leak_detectors.py.md#0ba6cfa660", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/leak_detectors.py.md#bc73611294", "k": "claim", "cmd": "grep -n '^CLASSES = ' tools/audit/leak_detectors.py", "want": "CLASSES = \\(", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/leak_detectors.py.md#47f41a96c0", "k": "claim", "cmd": "grep -n 'import ref_privacy' tools/audit/leak_detectors.py", "want": "import ref_privacy", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/leak_detectors.py.md#bd007ad7ae", "k": "claim", "cmd": "grep -n 'NOT DETECTED' tools/audit/leak_detectors.py", "want": "NOT DETECTED", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/leak_detectors.py.md#192b504e63", "k": "claim", "cmd": "sed -n '4,5p' tools/audit/leak_detectors.py", "want": "locate --file F --offset N --length L", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/leak_detectors.py.md#16d7c9e474", "k": "claim", "cmd": "sed -n '116,119p' tools/audit/leak_detectors.py", "want": "REFUSED --out is not under", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/leak_detectors.py.md#8e0e08bc3d", "k": "claim", "cmd": "sed -n '93,97p' tools/audit/leak_detectors.py", "want": "return \"\" if masked else", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/leak_detectors.py.md#9f7e69c060", "k": "claim", "cmd": "grep -n -E 'quiet = |mutants' tools/audit/leak_detectors.py", "want": "quiet = \\[", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/ledger.py.md#4be7a22e56", "k": "no-claim", "v": "-"}
+{"u": "tools/audit/seat/instruments/ledger.py.md#c0c6be8d4f", "k": "claim", "cmd": "grep -n 'persist=True' tools/audit/seat/ledger.py", "want": "dispositions\\(home, persist=True\\)", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/ledger.py.md#66254f4232", "k": "claim", "cmd": "sed -n '39,41p' tools/audit/seat/ledger.py", "want": "review-owed", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/ledger.py.md#8a0428745d", "k": "claim", "cmd": "grep -n 'AGING_DEFAULT = ' tools/audit/seat/ledger.py", "want": "\\(4\\.0, 12\\.0\\)", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/ledger.py.md#c1d83b0890", "k": "claim", "cmd": "grep -n -E 'attempt .*started|unopened' tools/audit/seat/open_pr.sh", "want": "(?s)started.*unopened", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/ledger.py.md#505f4f3ee0", "k": "claim", "cmd": "grep -n 'persist and' tools/audit/seat/ledger.py", "want": "persist and \\(rows or refused\\)", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/ledger.py.md#c3fbec46c9", "k": "claim", "cmd": "grep -n -E 'no arm|is derived' tools/audit/seat/ledger.py", "want": "(?s)no arm.*is derived", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/ledger.py.md#792cee0bf7", "k": "claim", "cmd": "grep -n 'None when it is missing' tools/audit/seat/ledger.py", "want": "None when it is missing", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/ledger.py.md#e7a9eca940", "k": "claim", "cmd": "sed -n '1045,1052p' tools/audit/seat/ledger.py", "want": "return 1 if open_ else 0", "v": "true", "why": ""}

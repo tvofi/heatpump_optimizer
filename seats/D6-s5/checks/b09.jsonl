@@ -1,0 +1,100 @@
+{"u": "dev/governance/rules/comment-readback.md#c8abd1370c", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/comment-readback.md#24ff64fcb6", "k": "claim", "cmd": "ls tools/pr/gh_comment.py", "want": "tools/pr/gh_comment\\.py", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/governance/rules/comment-readback.md#0f42c2e4b9", "k": "claim", "cmd": "ls .claude/workflows/web-fragments.md", "want": "\\.claude/workflows/web-fragments\\.md", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/governance/rules/comment-readback.md#2b4c24a4f7", "k": "claim", "cmd": "ls .claude/skills/steward/SKILL.md", "want": "\\.claude/skills/steward/SKILL\\.md", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/governance/rules/comment-readback.md#5f0d77689a", "k": "claim", "cmd": "ls .github/PULL_REQUEST_TEMPLATE.md", "want": "\\.github/PULL_REQUEST_TEMPLATE\\.md", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/governance/rules/comment-readback.md#335665c8b9", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/comment-readback.md#99c695a00d", "k": "claim", "cmd": "grep -nF -e 'ok = live == body' -e 'return readback(a.repo, int(obj[\"id\"]), body)' -e 'die(\"the comment on the record is not the body that was sent\")' -e 'return 2' tools/pr/gh_comment.py", "want": "ok = live == body.*die\\(.*return readback.*return 2", "v": "true", "why": ""}
+{"u": "dev/governance/rules/comment-readback.md#a6cd4dad9d", "k": "claim", "cmd": "grep -nE 'add_argument\\(\"(action|--repo|--issue|--comment|--body-file)\"' tools/pr/gh_comment.py", "want": "\"post\", \"patch\", \"verify\".*--repo.*--issue.*--comment.*--body-file", "v": "true", "why": ""}
+{"u": "dev/governance/rules/comment-readback.md#03304d5afd", "k": "claim", "cmd": "grep -nF -e 'ok = live == body' -e 'return readback(a.repo, int(obj[\"id\"]), body)' -e 'die(\"the comment on the record is not the body that was sent\")' -e 'return 2' tools/pr/gh_comment.py", "want": "ok = live == body.*die\\(.*return readback.*return 2", "v": "true", "why": ""}
+{"u": "dev/governance/rules/comment-readback.md#f656c53453", "k": "claim", "cmd": "grep -nA3 -F 'if a.action == \"verify\":' tools/pr/gh_comment.py; grep -nF '| `add_issue_comment` |' .claude/workflows/web-fragments.md", "want": "return readback.*add_issue_comment.*gh issue comment", "v": "true", "why": ""}
+{"u": "dev/governance/rules/comment-readback.md#aec00a4f7a", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/comment-readback.md#eb0eb91c06", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/comment-readback.md#d4c804bd37", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/comment-readback.md#4117aea104", "k": "claim", "v": "unverifiable", "why": "behaviour of the external gh CLI field flags; no executable code in the tree decides it"}
+{"u": "dev/governance/rules/comment-readback.md#97bc253ce7", "k": "claim", "v": "unverifiable", "why": "runtime behaviour of the external gh CLI and GitHub API"}
+{"u": "dev/governance/rules/comment-readback.md#f5849fcf0c", "k": "claim", "v": "unverifiable", "why": "history of incidents on one day"}
+{"u": "dev/governance/rules/comment-readback.md#165212b9e9", "k": "claim", "v": "unverifiable", "why": "history of seat dispatches and their compliance"}
+{"u": "dev/governance/rules/comment-readback.md#1de0e5e442", "k": "claim", "v": "unverifiable", "why": "history of seat compliance"}
+{"u": "dev/governance/rules/comment-readback.md#98c52c2fcd", "k": "claim", "v": "unverifiable", "why": "content of a GitHub issue comment"}
+{"u": "dev/governance/rules/comment-readback.md#f2161f9f8b", "k": "claim", "v": "unverifiable", "why": "historical measurement of seat compliance"}
+{"u": "dev/governance/rules/comment-readback.md#8e931d707f", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/comment-readback.md#aeb41ce482", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/comment-readback.md#8372021fdd", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/comment-readback.md#cf1f9e2842", "k": "claim", "cmd": "grep -nF -e 'live = obj.get(\"body\")' -e 'ok = live == body' tools/pr/gh_comment.py", "want": "live = obj\\.get.*ok = live == body", "v": "true", "why": ""}
+{"u": "dev/governance/rules/comment-readback.md#99e90579f9", "k": "claim", "cmd": "grep -nA2 -F 'if proc.returncode != 0:' tools/pr/gh_comment.py; grep -nA1 -F 'if live is None:' tools/pr/gh_comment.py", "want": "die\\(f\\\"gh exited.*read-back could not be performed", "v": "true", "why": ""}
+{"u": "dev/governance/rules/comment-readback.md#e501f5a03e", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/comment-readback.md#03671f3c28", "k": "claim", "cmd": "grep -nE -A1 'add_argument\\(\"--body-file\"|if not a.body_file' tools/pr/gh_comment.py; grep -nF 'body = read_body(a.body_file)' tools/pr/gh_comment.py", "want": "--body-file.*needs --body-file.*read_body", "v": "true", "why": ""}
+{"u": "dev/governance/rules/comment-readback.md#98e81c0eee", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/comment-readback.md#523467e002", "k": "claim", "cmd": "grep -nE 'issues/(comments/)?\\{.*\\}' tools/pr/gh_comment.py", "want": "issues/comments/\\{cid\\}.*issues/\\{positive_int\\(a\\.issue.*/comments", "v": "true", "why": ""}
+{"u": "dev/governance/rules/comment-readback.md#9d82fdb0d6", "k": "claim", "cmd": "sed -n '/^set_pr_body()/,/^}/p;/^body_then_push()/,+3p' tools/pr/push.sh", "want": "pulls/\\$1\\\" -F \\\"body=@\\$2\\\".*body_reads_back.*set_pr_body", "v": "true", "why": ""}
+{"u": "dev/governance/rules/comment-readback.md#cf1d42a1e8", "k": "claim", "cmd": "grep -nE 'choices=|pulls/.*(reviews|comments)' tools/pr/gh_comment.py", "want": "choices=\\[\"post\", \"patch\", \"verify\", \"self-test\"\\]", "v": "true", "why": ""}
+{"u": "dev/governance/rules/defect-root-cause.md#11f90fe963", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#4477bd83e1", "k": "claim", "cmd": "test -d tools/audit/briefs; echo rc=$?; ls dev/governance/roles/root-cause.md", "want": "rc=1.*root-cause\\.md", "v": "stale", "why": "the rule's path glob tools/audit/briefs/** matches nothing: that directory does not exist; the role briefs are in dev/governance/roles/ (dev/governance/rules/defect-root-cause.md:4)"}
+{"u": "dev/governance/rules/defect-root-cause.md#52064fc9a1", "k": "claim", "cmd": "ls -d dev/governance/rules", "want": "dev/governance", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/governance/rules/defect-root-cause.md#56a5687caf", "k": "claim", "cmd": "ls .github/workflows/tests.yml", "want": "tests\\.yml", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/governance/rules/defect-root-cause.md#32471361c7", "k": "claim", "cmd": "ls tests/closure.py", "want": "tests/closure\\.py", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/governance/rules/defect-root-cause.md#b2379292d7", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#558df0512a", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#5ae0960fbb", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#98620802bd", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#b4eae16678", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#d7fc544a92", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#46b12234ac", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#fbd81bc46f", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#d16726e953", "k": "claim", "v": "unverifiable", "why": "a past CI run and its duration"}
+{"u": "dev/governance/rules/defect-root-cause.md#bd4f2800ae", "k": "claim", "v": "unverifiable", "why": "timing and the past absence from local paths are history"}
+{"u": "dev/governance/rules/defect-root-cause.md#3dfddc5204", "k": "claim", "cmd": "grep -nF 'tests/closure.py no-copies 2>&1); r=$?' tools/pr/prepr.sh; grep -nF 'run: python tests/closure.py no-copies' .github/workflows/tests.yml; grep -n -A2 -F '# no-copies, a failed recording' .github/workflows/tests.yml", "want": "closure\\.py no-copies 2>&1.*run: python tests/closure\\.py no-copies", "v": "true", "why": ""}
+{"u": "dev/governance/rules/defect-root-cause.md#cf92a6531e", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#d80ad1fa97", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#5f47003a3c", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#f47186adc5", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#a59f159b88", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#71929a4f23", "k": "claim", "cmd": "grep -nE \"name: 'root-cause', members|statsFamilies\\(hist\" tools/policy/policy_lint.mjs; grep -nF 'node tools/policy/policy_lint.mjs --stats' tools/policy/policy_lint.mjs; grep -nE \"name: 'stats', arm\" tools/policy/policy_lint.mjs", "want": "name: 'root-cause', members.*statsFamilies\\(hist.*name: 'stats', arm", "v": "true", "why": ""}
+{"u": "dev/governance/rules/defect-root-cause.md#4f442ca59a", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#3e672e85cc", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#ef22744f1f", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#872ab93ece", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#690471f6d3", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#2ccbc899d0", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#2bc6c9661f", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#1b6eba8729", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#feac0cb0a6", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#fc7b9adce0", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#fbca8037b3", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#090412f969", "k": "claim", "v": "unverifiable", "why": "past behaviour of step 6d on pull requests under #2073"}
+{"u": "dev/governance/rules/defect-root-cause.md#4aae9686a2", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#4ac11704a7", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#aa0189d522", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#eb68188df9", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#570a24f49d", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#cc2d917a98", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#d8dde5f705", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#e32016fea5", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#8ac5a3cef1", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#79a99c4802", "k": "claim", "cmd": "grep -nE 'kids = sum|k = f\"\\{kids / len\\(cms\\)|def _unread' tools/audit/seat/loop_ledger.py", "want": "def _unread.*kids = sum.*kids / len\\(cms\\)", "v": "true", "why": ""}
+{"u": "dev/governance/rules/defect-root-cause.md#0686afaee1", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#f3406d4ffa", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#cb0022cd60", "k": "claim", "cmd": "grep -n -A8 -F 'def trigger(led, cid, last):' tools/audit/fold_ledger.py", "want": "max\\(cnt\\) >= 3.*sum\\(cnt\\[i:i \\+ 3\\]\\) >= 3.*total >= 5 and status != \\\"barriered\\\".*status == \\\"barriered\\\" and total >= 1", "v": "true", "why": ""}
+{"u": "dev/governance/rules/defect-root-cause.md#f77f5ac5eb", "k": "claim", "cmd": "grep -n -A1 -F 'if met and not _has(e.get(\"barrier\")) and not home:' tools/audit/fold_ledger.py", "want": "OWED: .*has no barrier and no rca document", "v": "true", "why": ""}
+{"u": "dev/governance/rules/defect-root-cause.md#c34e088b44", "k": "claim", "cmd": "grep -nE 'k = f\"\\{kids|def hotfix_share|hotfix share \\{own\\}|def week_of' tools/audit/seat/loop_ledger.py", "want": "k = f.*def hotfix_share.*hotfix share \\{own\\}.*def week_of", "v": "true", "why": ""}
+{"u": "dev/governance/rules/defect-root-cause.md#f27f2c771b", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#779fdb7b73", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#54aa2959e8", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#93bbb4b031", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#273486d429", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#63841c11d6", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#d4961ed370", "k": "claim", "v": "unverifiable", "why": "past incidents of vacuous checks and how they were caught"}
+{"u": "dev/governance/rules/defect-root-cause.md#ca2ecfec26", "k": "claim", "cmd": "grep -nE 'is unregistered: DECLARED|const set = derivedSet\\(report\\)|declares neither an arm nor a reason' tools/policy/field_coverage.mjs", "want": "derivedSet\\(report\\).*is unregistered.*neither an arm nor a reason", "v": "true", "why": ""}
+{"u": "dev/governance/rules/defect-root-cause.md#9e7a5bf5ca", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#c11a5c0aa5", "k": "claim", "cmd": "grep -nE 'RCA_DIR = |rcas = e.get\\(\"rca\"|UNKNOWN-RCA: \\{cid\\}' tools/audit/fold_ledger.py; grep -m1 -A2 '\"rca\": \\[' dev/audit/config/bugclasses.json", "want": "RCA_DIR = \"dev/audit/rca\".*rcas = e\\.get\\(\"rca\".*\"rca\": \\[", "v": "true", "why": ""}
+{"u": "dev/governance/rules/defect-root-cause.md#13b36315bd", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#6cccbdd6f1", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#4977a8c07f", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#b6760690b9", "k": "claim", "cmd": "grep -nF 'does not name it.${why} Name the failure' tools/policy/policy_lint.mjs", "want": "does not name it.*cheaper detector and its standing cost, or the finding that none exists", "v": "true", "why": ""}
+{"u": "dev/governance/rules/defect-root-cause.md#abb3dcc47d", "k": "claim", "cmd": "grep -nF 'root-cause-unanswered' dev/governance/roles/fix-review.md; grep -nE 'refused %s %s: a merge verdict at %s whose head%s is not ready' tools/audit/seat/bus.sh; grep -nF 'Block only on code, tests and harness' dev/governance/roles/fix-review.md", "want": "root-cause-unanswered.*a merge verdict at.*not ready.*paperwork", "v": "true", "why": ""}
+{"u": "dev/governance/rules/defect-root-cause.md#9e2d667efc", "k": "claim", "cmd": "grep -nE 'const MAIN_STATE_REPORTERS|return names.filter\\(\\(name\\) => \\(req|merge_train.py.\\), .owed-reds' tools/policy/policy_lint.mjs; grep -nF 'return [n for n in required if n not in NOT_GATING]' tools/audit/seat/merge_train.py", "want": "MAIN_STATE_REPORTERS = new Set\\(\\['tests / nightly-status'.*redOwed\\(name, req\\).*touched\\.length > 0.*owed-reds.*NOT_GATING", "v": "true", "why": ""}
+{"u": "dev/governance/rules/defect-root-cause.md#e5d4615b8f", "k": "claim", "cmd": "grep -nF 'DEFAULT_WORKFLOW = \"nightly.yml\"' tests/nightly_status.py; grep -nE 'ALERT_RED.test\\(name\\) \\|\\| required.has' tools/policy/policy_lint.mjs; grep -nF 'actions_run_trigger' .claude/workflows/web-fragments.md", "want": "nightly\\.yml.*ALERT_RED.*gh workflow run", "v": "true", "why": ""}
+{"u": "dev/governance/rules/defect-root-cause.md#6b3ccbb754", "k": "no-claim", "v": "-"}
+{"u": "dev/governance/rules/defect-root-cause.md#bded768540", "k": "claim", "cmd": "grep -nE 'shared = sorted\\(set\\(names\\)|unreached = scope\\(\\)|unread: every head red counts|required_reds\\[SELFTESTS\\] = hr.INTRODUCED' tools/audit/seat/merge_train.py", "want": "INTRODUCED.*unreached = scope.*shared = sorted.*every head red counts", "v": "true", "why": ""}
+{"u": "dev/governance/rules/defect-root-cause.md#da9e0a64be", "k": "claim", "cmd": "grep -c 'Root cause' tools/policy/policy_lint.mjs tools/audit/seat/bus.sh", "want": "policy_lint\\.mjs:0.*bus\\.sh:0", "v": "true", "why": ""}

@@ -1,0 +1,2 @@
+{"u": "tools/audit/seat/instruments/gantt_drift.py.md#e588131519", "k": "claim", "cmd": "grep -n 'ap.error' tools/audit/seat/gantt_drift.py", "want": "ap\\.error\\(\"required", "v": "true", "why": ""}
+{"u": "tools/audit/seat/instruments/handover_prompt.py.md#8d8746c298", "k": "claim", "cmd": "grep -n -F 'run_refusing' tools/audit/seat/handover_prompt.py", "want": "run_refusing\\(\"handover_prompt\"", "v": "true", "why": ""}
