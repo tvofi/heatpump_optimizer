@@ -4,19 +4,19 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. Files: README.md, docs/conf
 
 ## How the claims were settled
 
-4457 units, 3577 claims: **973 by a run, 2414 by reading the named lines, 190 unverifiable**. 48 claims are false.
+4457 units, 3577 claims: **976 by a run, 2538 by reading the named lines, 63 unverifiable**. 48 claims are false.
 
 | file | run | read | unverifiable | false |
 |---|---|---|---|---|
 | DISCLAIMER.md | 3 | 9 | 5 | 0 |
-| README.md | 64 | 475 | 27 | 9 |
-| RELEASE_NOTES.md | 80 | 589 | 112 | 9 |
+| README.md | 64 | 490 | 12 | 9 |
+| RELEASE_NOTES.md | 82 | 667 | 32 | 9 |
 | ROADMAP.md | 3 | 3 | 3 | 1 |
 | custom_components/heatpump_optimizer/topology.py | 693 | 32 | 0 | 11 |
-| docs/configuration.md | 130 | 1291 | 43 | 18 |
+| docs/configuration.md | 131 | 1322 | 11 | 18 |
 | tools/site/build_docs.mjs | 0 | 15 | 0 | 0 |
 
-A `run:` row was decided by a harness or a command that computes the value. A `read:` row was decided by reading the code lines in its command; nothing was driven, so it shows what the code says, not what an install does. For RELEASE_NOTES.md the lines are mostly those of the release's own tag, and a sentence with several clauses counts as read where its deciding clause was found. About 400 of those rows are one-line bullets on a merge: for each, the lines of the merge's own diff nearest to the bullet were read, which shows that the change was made, not that it has the effect. In topology.py the runs render every sentence on 3,948 configurations and show that it appears where its condition holds; what a sentence then says about the model was read in the code. An unverifiable row names its obstacle. The first session had marked 2,679 rows true from a shared word; those verdicts were dropped and each row was judged again. `build_ledger.py` now folds only the two verdict files, `judged.tsv` and `part2.tsv`.
+A `run:` row was decided by a harness or a command that computes the value. A `read:` row was decided by reading the code lines in its command; nothing was driven, so it shows what the code says, not what an install does. For RELEASE_NOTES.md the lines are mostly those of the release's own tag, in its code or in the suite check that drives the behaviour (the suites of old tags were read, not run), and a sentence with several clauses counts as read where its deciding clause was found. About 400 of those rows are one-line bullets on a merge: for each, the lines of the merge's own diff nearest to the bullet were read, which shows that the change was made, not that it has the effect. In topology.py the runs render every sentence on 3,948 configurations and show that it appears where its condition holds; what a sentence then says about the model was read in the code. An unverifiable row names its obstacle. The first session had marked 2,679 rows true from a shared word; those verdicts were dropped and each row was judged again. `build_ledger.py` now folds only the two verdict files, `judged.tsv` and `part2.tsv`.
 
 ## Findings
 
@@ -115,7 +115,7 @@ README.md#cf23ea8ed6 is false as well and is not counted above: it is known open
 
 - D6.M2: host blocked (img.shields.io, developer.tibber.com, my.home-assistant.io, www.python.org, hacs.xyz, buymeacoffee.com): the HEAD check of each external link to these hosts
 - D6.M2: host blocked (github.com for the repositories strutsfarm/heatpump_optimizer, strutsfarm/ecl110, tvofi/ha-nuclear-whatif, tvofi/esphome-heating-monitor, tvofi/tuya_heat_pump): this box's GitHub access answers 403 for repositories outside its scope, so the HEAD check of these links says nothing about them
-- D6.M2: 190 claim rows stay unverifiable: RELEASE_NOTES.md 112, docs/configuration.md 43, README.md 27, DISCLAIMER.md 5, ROADMAP.md 3; each row names its obstacle
+- D6.M2: 63 claim rows stay unverifiable: RELEASE_NOTES.md 32, docs/configuration.md 11, README.md 12, DISCLAIMER.md 5, ROADMAP.md 3; each row names its obstacle
 - D6.M2: Install-dependent claims were run on the states the probes build or read in the deciding code, not on each of the 35 levels check_scopes.py --population prints, nor in a live Home Assistant or a browser
 
 ## Leads
