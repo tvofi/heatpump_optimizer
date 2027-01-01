@@ -634,6 +634,10 @@ class CurrentPriceSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
         super().__init__(coordinator, entry, "current_price", "cost_current_electricity_price")
         self._attr_native_unit_of_measurement = f"{coordinator.currency}/kWh"
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"day_rank": self._data().get("price_day_rank")}
+
 
 class CurrentSetpointSensor(HeatPumpOptimizerSensorBase):
     _attr_state_class = SensorStateClass.MEASUREMENT
