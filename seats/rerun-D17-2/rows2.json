@@ -1,0 +1,184 @@
+[
+ {
+  "id": "D17-s3-02",
+  "harness": "dev/audit/rounds/round13/D17/s3/h_findings.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "f2_release_below_economy_floor",
+  "expected": null,
+  "got": "2.25",
+  "rc": 0,
+  "seconds": 94.4,
+  "reproduced": "by-hand",
+  "other": {
+   "f2_min": "1.25",
+   "f2_max": "3.25",
+   "f2_drop_most_favourable": "2.0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.98",
+  "thread_factor": "1.000",
+  "direction": "down",
+  "perturbed": "0.3",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D17-s3-04",
+  "harness": "dev/audit/rounds/round13/D17/s3/h_findings.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "f4_modes_away_reads_on_without_effect",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 3.9,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.99",
+  "thread_factor": "1.002",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D17-s3-06",
+  "harness": "dev/audit/rounds/round13/D17/s3/h_findings.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "f6_repeat_notifications_one_override",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 8.1,
+  "reproduced": "by-hand",
+  "other": {
+   "f6_first_notification": "1",
+   "f6_null_no_reload": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.001",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D17-s3-71",
+  "harness": "dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "f71_dhw_floor_base",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.9,
+  "reproduced": "by-hand",
+  "other": {
+   "f71_dhw_floor_perturbed": "0",
+   "f72_mixed_zones_base": "1",
+   "f72_mixed_zones_perturbed": "0",
+   "f73_yaml_bounds_base": "4",
+   "f73_yaml_bounds_perturbed": "3",
+   "f74_manual_rearm_base": "1",
+   "f74_manual_rearm_perturbed": "0",
+   "f75_bp_same_expiry_base": "1",
+   "f75_bp_same_expiry_perturbed": "0",
+   "f76_simulate_prevalidate_base": "1",
+   "f76_simulate_prevalidate_perturbed": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D17-s3-73",
+  "harness": "dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "f73_yaml_bounds_base",
+  "expected": null,
+  "got": "4",
+  "rc": 0,
+  "seconds": 1.0,
+  "reproduced": "by-hand",
+  "other": {
+   "f71_dhw_floor_base": "2",
+   "f71_dhw_floor_perturbed": "0",
+   "f72_mixed_zones_base": "1",
+   "f72_mixed_zones_perturbed": "0",
+   "f73_yaml_bounds_perturbed": "3",
+   "f74_manual_rearm_base": "1",
+   "f74_manual_rearm_perturbed": "0",
+   "f75_bp_same_expiry_base": "1",
+   "f75_bp_same_expiry_perturbed": "0",
+   "f76_simulate_prevalidate_base": "1",
+   "f76_simulate_prevalidate_perturbed": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.000",
+  "direction": "down",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D17-s3-75",
+  "harness": "dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "f75_bp_same_expiry_base",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "f71_dhw_floor_base": "2",
+   "f71_dhw_floor_perturbed": "0",
+   "f72_mixed_zones_base": "1",
+   "f72_mixed_zones_perturbed": "0",
+   "f73_yaml_bounds_base": "4",
+   "f73_yaml_bounds_perturbed": "3",
+   "f74_manual_rearm_base": "1",
+   "f74_manual_rearm_perturbed": "0",
+   "f75_bp_same_expiry_perturbed": "0",
+   "f76_simulate_prevalidate_base": "1",
+   "f76_simulate_prevalidate_perturbed": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ }
+]
