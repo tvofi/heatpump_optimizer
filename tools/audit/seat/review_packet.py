@@ -960,6 +960,11 @@ DOCS_GENERATED = ("tools/ci/selftest_closures.json",)
 NOTHING = re.compile(r"(?:none|nothing|n/?a|null)[.:]?|\W*", re.I)
 
 
+def _placeholder(field: str) -> bool:
+    """Whether the field is one `<...>` of the shape, copied and not filled in."""
+    return field[:1] == "<" and field[-1:] == ">" and not {"<", ">"} & set(field[1:-1])
+
+
 def docs_line_fault(text: str) -> str | None:
     """Why a verdict's `Docs:` line is missing or malformed, or None. The third field may
     hold a `|` of its own, since a sentence is often a table row."""
@@ -971,12 +976,12 @@ def docs_line_fault(text: str) -> str | None:
     fields = [f.strip() for f in lines[0].removeprefix("Docs:").split("|", 2)]
     if len(fields) < 3 or not all(re.search(r"\w", f) for f in fields):
         return "malformed: three fields, none of them empty"
-    if any(re.fullmatch(r"<[^<>]*>", f) for f in fields):
+    if any(map(_placeholder, fields)):
         return "malformed: the shape's own placeholder is not an answer"
     facts, words, _ = fields
     none = re.fullmatch(r"none:(.*)", facts, re.I)
     why = none[1].strip() if none else ""
-    reasonless = none and (NOTHING.fullmatch(why) or re.fullmatch(r"<[^<>]*>", why))
+    reasonless = none and (NOTHING.fullmatch(why) or _placeholder(why))
     if NOTHING.fullmatch(facts) or reasonless:
         return "malformed: no facts needs its reason, `none: <why>`"
     if NOTHING.fullmatch(words) and not none:
