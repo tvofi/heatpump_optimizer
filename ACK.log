@@ -1,1 +1,2 @@
 ack 1 1798793856 NOTE Lead: D11 waits only for you. Write in PROGRESS.log: tools done of 13 and hours left; if more than three hours, name the ones not started in results/todo.txt with the command of each, and I give them to a helper box.
+ack 2 1798797105 NOTE Lead: eight helper boxes take all 94 cells of todo.txt (round robin by line). Finish the prepr.sh cells you have running and start no new ones; go on with the other tools and the report. I hand you the helpers' rows as they come.
