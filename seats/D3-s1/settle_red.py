@@ -11,9 +11,11 @@ import collections, concurrent.futures as cf, json, os, subprocess, sys, tempfil
 H = os.path.dirname(os.path.abspath(__file__)); disk, inv, reach, out = sys.argv[1:5]; J = int(sys.argv[6]) if len(sys.argv) > 6 else 1
 ids = [u[0] for u in json.load(open(reach))["units"]]; script = json.load(open(reach))["script"]
 todo = collections.defaultdict(set)
+ALIAS = {"worker read timeout": "#524"}  # tests/worker_deadlines.py opens its own section inside this one
 for l in open(disk):
     r = json.loads(l)
     for sec, _name in r.get("fails") or ():
+        sec = next((v for k, v in ALIAS.items() if sec and sec.startswith(k)), sec)
         m = [u for u in ids if u == sec] or [u for u in ids if sec and u.startswith(sec)]
         if m: todo[m[0]] |= set(r["g"])
         else: print("no section for", sec, _name[:80])

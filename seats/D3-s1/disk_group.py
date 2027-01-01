@@ -69,7 +69,7 @@ def work(k):
                 for x in t.splitlines() if red else ():
                     if x.startswith("-- "): sec = x[3:].strip()
                     elif x.lstrip().startswith("FAIL"): fails.append([sec, x.strip()[5:165]])
-                if red and len(g) > 1 and a.no_split: rec(sc, i=None, v="red", g=g, by=by, s=round(r.seconds, 1), fails=fails, last=t.strip()[-200:])
+                if red and len(g) > 1 and a.no_split and r.seconds > 120: rec(sc, i=None, v="red", g=g, by=by, s=round(r.seconds, 1), fails=fails, last=t.strip()[-200:])
                 elif red and len(g) > 1:
                     h = len(g) // 2; rec(sc, i=None, v="red", g=g, by=by, s=round(r.seconds, 1))
                     with lock: todo.extendleft([(sc, g[h:]), (sc, g[:h])])
