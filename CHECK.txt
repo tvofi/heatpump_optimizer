@@ -7,3 +7,4 @@ ok D16-s1
 ok D5-s5
 ok D5-s5
 ok D5-s4
+ok D5-s6
