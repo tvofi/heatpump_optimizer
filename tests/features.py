@@ -70640,7 +70640,7 @@ _P5_DISPOSED = {
     "async_release_vent": "releases a starved ventilation latch; "
     "no evidence enters",
     "_record_rescue": "an electric rescue happened whatever learning is frozen (#4434)",
-    "end_unfed_cop_watch": "clears the watch where nothing measures a COP; no evidence enters",
+    "async_start": "clears the watch where nothing measures a COP; no evidence enters",
     "observe_water": "stores the supply reading fold_flow_lift folds; the fold consults",
     "observe_frequency": "one sample its only caller admits behind _freq_fold_blocked, which consults",
     "_update_snow_memory": "forecast weather memory, not house evidence",

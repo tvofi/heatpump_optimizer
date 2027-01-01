@@ -508,9 +508,11 @@ class ThermalLearning:
         return longest_sample_hours(self._ports.config().optimization_interval, floor)
 
     async def async_start(self) -> None:
-        """A set-up's load, and the end of a watch its configuration no longer feeds: a changed one is a new set-up."""
+        """A set-up's load, and the end of an efficiency watch, and its notice, no COP is measured for now (D10-s2-02)."""
         await self.async_load()
-        self.end_unfed_cop_watch()
+        if not probe_install(self._ports.config()).cop_measured(dhw=False):
+            self.cop_health_cusum.load({})
+            self._ports.cop_watch(None)
 
     async def async_load(self) -> None:
         """Load the learned buffer cooling rate and house heat loss scale."""
@@ -1184,12 +1186,6 @@ class ThermalLearning:
                                     observed, bias.last_supply_c)
             return self._ports.model().compute_cop_dhw(outdoor, at), True, at
         return None, False, None
-
-    def end_unfed_cop_watch(self) -> None:
-        """End the efficiency watch, and its notice, where the install measures no COP any more: no sample would (D10-s2-02)."""
-        if not probe_install(self._ports.config()).cop_measured(dhw=False):
-            self.cop_health_cusum.load({})
-            self._ports.cop_watch(None)
 
     def _observe_cop_health(
         self, observed_cop: float, dhw_curve: bool = False, sensor: bool = False

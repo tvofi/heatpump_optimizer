@@ -39,7 +39,7 @@ ISSUE_UNPLANNED = "no_plan_after_start"
 
 #: Per Home Assistant, the notices a restart would drop, by entry and notice: whether this load of the entry
 #: raised it, or the load before left it up.
-_STANDING: WeakKeyDictionary[Any, dict[str, dict[str, bool]]] = WeakKeyDictionary()
+_STANDING: WeakKeyDictionary[Any, dict[str | None, dict[str, bool]]] = WeakKeyDictionary()
 
 
 def notice_id(issue_id: str, entry_id: str | None) -> str:
@@ -108,8 +108,7 @@ def clear_issue(hass: Any, issue_id: str, entry_id: str | None = None) -> bool:
     except Exception as err:  # noqa: BLE001 - clearing is best-effort
         _LOGGER.debug("Could not clear %s: %s", issue_id, err)
         return False
-    if entry_id is not None:
-        _STANDING.get(hass, {}).get(entry_id, {}).pop(issue_id, None)
+    _STANDING.get(hass, {}).get(entry_id, {}).pop(issue_id, None)
     return True
 
 

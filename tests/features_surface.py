@@ -12992,7 +12992,7 @@ from heatpump_optimizer import config_flow as _sf_flow, issues as _sf_issues  # 
 from heatpump_optimizer import repairs as _sf_repairs, services as _sf_svc  # noqa: E402
 from heatpump_optimizer import setpoint_check as _sf_sp, solve_gate as _sf_gate, topology as _sf_topo  # noqa: E402
 from heatpump_optimizer import coordinator as _sf_coordinator, heat_curve as _sf_curve  # noqa: E402
-from heatpump_optimizer import inputs as _sf_inputs, notifier as _sf_notifier, pump_arbiter as _sf_arb, wood_fuel as _sf_wood  # noqa: E402
+from heatpump_optimizer import fault_hold as _sf_fault_hold, inputs as _sf_inputs, notifier as _sf_notifier, pump_arbiter as _sf_arb, wood_fuel as _sf_wood  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _SfParams  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _SfCoord  # noqa: E402
 
@@ -13252,6 +13252,66 @@ R.check(
     "again from now; null control: 2 h behind reads 2 h",
     _sf_aged == {2: ([None, None, None], 0.0), -2: ([120.0, 2.0, 2.0], 2.0)}, f"{_sf_aged}",
 )
+
+
+def _sf_due_now():
+    """The countdown's age the instant a cycle completes, and the overdue notice ten days later with a probe and without."""
+    out = []
+    for probe in ("sensor.tank", None):
+        coord = _sf_coord(dhw_enabled=True, dhw_tank_volume=200.0, dhw_legionella_enabled=True, dhw_temp_entity=probe)
+        guard, now = coord._legionella, _sf_coordinator.dt_util.now()
+        _sf_coordinator.dt_util.freeze(now)
+        try:
+            guard.last_cycle = now
+            age = guard.hours_since()
+            guard.last_cycle = now - _sf_td(days=40)
+            guard.check_overdue()
+        finally:
+            _sf_coordinator.dt_util.freeze(None)
+        out.append((age, "dhw_legionella_overdue" in _sf_up(coord.hass)))
+    return out
+
+
+R.check("a cycle that completes now is 0 h old, not unknown; only a house with a tank probe is told a cycle is overdue",
+        _sf_due_now() == [(0.0, True), (0.0, False)], f"{_sf_due_now()}")
+
+
+def _sf_config_notice():
+    """What one standing configuration warning writes: a value, the same again, another, none, the first again."""
+    hass, notices, creates = _SfHass({}), _sf_issues.ConfigNotices("c"), []
+    real = _sf_issues.ir.async_create_issue
+    _sf_issues.ir.async_create_issue = lambda h, d, i, **k: (creates.append(i), real(h, d, i, **k))
+    try:
+        up = []
+        for value in (3.0, 3.0, 4.0, None, 3.0):
+            notices.report(hass, "grid_fee_sign", value)
+            up.append((len(creates), _sf_ids(hass)))
+    finally:
+        _sf_issues.ir.async_create_issue = real
+    _sf_issues.set_issue(hass, "plain", True, entry_id="c")
+    return up, [i[2].get("data") for i in hass.issues if i[1] == "plain_c"]
+
+
+_sf_on = ["grid_fee_sign_c"]
+R.check(
+    "a configuration warning is written once per offending value and taken down with it; a notice without a Fix "
+    "carries no data",
+    _sf_config_notice() == ([(1, _sf_on), (1, _sf_on), (2, _sf_on), (2, []), (3, _sf_on)], [None]),
+    f"{_sf_config_notice()}",
+)
+
+
+def _sf_fault(state, off):
+    """Whether the fault hold stands, with the alarm in ``state`` for an hour."""
+    now = _sf_dt(2026, 1, 15, 6, tzinfo=_sf_tz.utc)
+    hass = _SfHass({"binary_sensor.fault": _SfState(state, last_updated=now - _sf_td(hours=1))})
+    return _sf_fault_hold.holding(FakeEntry(entry_id="f"), hass, {"heat_pump_fault_entity": "binary_sensor.fault", "fault_hold": True},
+                                  off=off, now=now)
+
+
+_sf_faults = [_sf_fault(*case) for case in (("on", False), ("on", True), ("off", False))]
+R.check("the fault hold answers yes for an hour-old alarm, and no, not nothing, at Off and with no alarm",
+        _sf_faults == [True, False, False], f"{_sf_faults}")
 
 
 def _sf_manual(payloads):
