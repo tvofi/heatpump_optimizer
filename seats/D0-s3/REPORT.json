@@ -77,7 +77,7 @@
     },
     {
      "item": "C10",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C11",
@@ -108,40 +108,24 @@
    "step": "D0.M8",
    "enumerator": "python3 tools/audit/enumerate.py d0-grid; python3 tools/audit/enumerate.py d15-installs",
    "universe": 2401,
-   "examined": 1482,
+   "examined": 1977,
    "not_reached": [
-    "*/*/single-zone/dhw/flow-setpoint-behind-valve/24h (17 cells)",
-    "*/*/single-zone/dhw/flow-setpoint-behind-valve/48h (40 cells)",
-    "*/*/single-zone/dhw/manual-valve-buffer/24h (17 cells)",
-    "*/*/single-zone/dhw/manual-valve-buffer/48h (40 cells)",
-    "*/*/single-zone/dhw/valve-storage/24h (17 cells)",
-    "*/*/single-zone/dhw/valve-storage/48h (40 cells)",
-    "*/*/single-zone/dhw/wood/24h (17 cells)",
-    "*/*/single-zone/dhw/wood/48h (40 cells)",
-    "*/*/single-zone/no-dhw/flow-setpoint-behind-valve/24h (17 cells)",
-    "*/*/single-zone/no-dhw/flow-setpoint-behind-valve/48h (40 cells)",
-    "*/*/single-zone/no-dhw/manual-valve-buffer/24h (17 cells)",
-    "*/*/single-zone/no-dhw/manual-valve-buffer/48h (40 cells)",
-    "*/*/single-zone/no-dhw/valve-storage/24h (17 cells)",
-    "*/*/single-zone/no-dhw/valve-storage/48h (40 cells)",
-    "*/*/single-zone/no-dhw/wood/24h (17 cells)",
-    "*/*/single-zone/no-dhw/wood/48h (40 cells)",
-    "*/*/two-zone/dhw/flow-setpoint-behind-valve/24h (17 cells)",
-    "*/*/two-zone/dhw/flow-setpoint-behind-valve/48h (40 cells)",
-    "*/*/two-zone/dhw/manual-valve-buffer/24h (18 cells)",
-    "*/*/two-zone/dhw/manual-valve-buffer/48h (40 cells)",
-    "*/*/two-zone/dhw/valve-storage/24h (17 cells)",
-    "*/*/two-zone/dhw/valve-storage/48h (40 cells)",
-    "*/*/two-zone/dhw/wood/24h (18 cells)",
-    "*/*/two-zone/dhw/wood/48h (40 cells)",
-    "*/*/two-zone/no-dhw/flow-setpoint-behind-valve/24h (18 cells)",
-    "*/*/two-zone/no-dhw/flow-setpoint-behind-valve/48h (40 cells)",
-    "*/*/two-zone/no-dhw/manual-valve-buffer/24h (18 cells)",
-    "*/*/two-zone/no-dhw/manual-valve-buffer/48h (40 cells)",
-    "*/*/two-zone/no-dhw/valve-storage/24h (18 cells)",
-    "*/*/two-zone/no-dhw/valve-storage/48h (40 cells)",
-    "*/*/two-zone/no-dhw/wood/24h (18 cells)",
-    "*/*/two-zone/no-dhw/wood/48h (40 cells)",
+    "*/*/single-zone/dhw/flow-setpoint-behind-valve/48h (26 cells)",
+    "*/*/single-zone/dhw/manual-valve-buffer/48h (26 cells)",
+    "*/*/single-zone/dhw/valve-storage/48h (26 cells)",
+    "*/*/single-zone/dhw/wood/48h (26 cells)",
+    "*/*/single-zone/no-dhw/flow-setpoint-behind-valve/48h (26 cells)",
+    "*/*/single-zone/no-dhw/manual-valve-buffer/48h (26 cells)",
+    "*/*/single-zone/no-dhw/valve-storage/48h (26 cells)",
+    "*/*/single-zone/no-dhw/wood/48h (26 cells)",
+    "*/*/two-zone/dhw/flow-setpoint-behind-valve/48h (26 cells)",
+    "*/*/two-zone/dhw/manual-valve-buffer/48h (27 cells)",
+    "*/*/two-zone/dhw/valve-storage/48h (27 cells)",
+    "*/*/two-zone/dhw/wood/48h (27 cells)",
+    "*/*/two-zone/no-dhw/flow-setpoint-behind-valve/48h (27 cells)",
+    "*/*/two-zone/no-dhw/manual-valve-buffer/48h (27 cells)",
+    "*/*/two-zone/no-dhw/valve-storage/48h (27 cells)",
+    "*/*/two-zone/no-dhw/wood/48h (27 cells)",
     "install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7"
    ],
    "redispatched": [
@@ -168,11 +152,7 @@
   },
   {
    "step": "D0.M8",
-   "what": "The same-information oracle on 918 grid cells: */*/single-zone/dhw/flow-setpoint-behind-valve/24h (17 cells); */*/single-zone/dhw/flow-setpoint-behind-valve/48h (40 cells); */*/single-zone/dhw/manual-valve-buffer/24h (17 cells); */*/single-zone/dhw/manual-valve-buffer/48h (40 cells); */*/single-zone/dhw/valve-storage/24h (17 cells); */*/single-zone/dhw/valve-storage/48h (40 cells); */*/single-zone/dhw/wood/24h (17 cells); */*/single-zone/dhw/wood/48h (40 cells); */*/single-zone/no-dhw/flow-setpoint-behind-valve/24h (17 cells); */*/single-zone/no-dhw/flow-setpoint-behind-valve/48h (40 cells); */*/single-zone/no-dhw/manual-valve-buffer/24h (17 cells); */*/single-zone/no-dhw/manual-valve-buffer/48h (40 cells); */*/single-zone/no-dhw/valve-storage/24h (17 cells); */*/single-zone/no-dhw/valve-storage/48h (40 cells); */*/single-zone/no-dhw/wood/24h (17 cells); */*/single-zone/no-dhw/wood/48h (40 cells); */*/two-zone/dhw/flow-setpoint-behind-valve/24h (17 cells); */*/two-zone/dhw/flow-setpoint-behind-valve/48h (40 cells); */*/two-zone/dhw/manual-valve-buffer/24h (18 cells); */*/two-zone/dhw/manual-valve-buffer/48h (40 cells); */*/two-zone/dhw/valve-storage/24h (17 cells); */*/two-zone/dhw/valve-storage/48h (40 cells); */*/two-zone/dhw/wood/24h (18 cells); */*/two-zone/dhw/wood/48h (40 cells); */*/two-zone/no-dhw/flow-setpoint-behind-valve/24h (18 cells); */*/two-zone/no-dhw/flow-setpoint-behind-valve/48h (40 cells); */*/two-zone/no-dhw/manual-valve-buffer/24h (18 cells); */*/two-zone/no-dhw/manual-valve-buffer/48h (40 cells); */*/two-zone/no-dhw/valve-storage/24h (18 cells); */*/two-zone/no-dhw/valve-storage/48h (40 cells); */*/two-zone/no-dhw/wood/24h (18 cells); */*/two-zone/no-dhw/wood/48h (40 cells)"
-  },
-  {
-   "step": "D0.M6",
-   "what": "C10: 2-day loops done on 0 and 1.25 plant-error loops on 54 of 83 closed-loop cells"
+   "what": "The same-information oracle on 423 grid cells: */*/single-zone/dhw/flow-setpoint-behind-valve/48h (26 cells); */*/single-zone/dhw/manual-valve-buffer/48h (26 cells); */*/single-zone/dhw/valve-storage/48h (26 cells); */*/single-zone/dhw/wood/48h (26 cells); */*/single-zone/no-dhw/flow-setpoint-behind-valve/48h (26 cells); */*/single-zone/no-dhw/manual-valve-buffer/48h (26 cells); */*/single-zone/no-dhw/valve-storage/48h (26 cells); */*/single-zone/no-dhw/wood/48h (26 cells); */*/two-zone/dhw/flow-setpoint-behind-valve/48h (26 cells); */*/two-zone/dhw/manual-valve-buffer/48h (27 cells); */*/two-zone/dhw/valve-storage/48h (27 cells); */*/two-zone/dhw/wood/48h (27 cells); */*/two-zone/no-dhw/flow-setpoint-behind-valve/48h (27 cells); */*/two-zone/no-dhw/manual-valve-buffer/48h (27 cells); */*/two-zone/no-dhw/valve-storage/48h (27 cells); */*/two-zone/no-dhw/wood/48h (27 cells)"
   }
  ],
  "findings": [
@@ -249,12 +229,12 @@
   {
    "claim": "Nor on a house 25 % leakier than the model",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/loop.py --cells dev/audit/rounds/round13/D0/s3/results/gap_cells.txt --replan 120 --plant-error 1.25 --arms prod,aug",
-   "value": "54 loops, production 1216.2 SEK, challenger saves -0.55 SEK, of it -0.17 in flat-price cells"
+   "value": "83 loops, production 1651.3 SEK, challenger saves -0.27 SEK, of it +0.05 in flat-price cells"
   },
   {
    "claim": "Nor over 2-day loops",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/loop.py --cells dev/audit/rounds/round13/D0/s3/results/gap_cells.txt --days 2 --replan 120 --arms prod,aug",
-   "value": "not run"
+   "value": "83 loops, production 2670.0 SEK, challenger saves +7.13 SEK, of it +2.88 in flat-price cells"
   },
   {
    "claim": "known open D0-s3-02 does not reproduce in these cells: the all-off plan never beats the shipped one",
@@ -284,7 +264,7 @@
   {
    "claim": "Same-information regret is small and zero at flat prices",
    "command": "python3 -I tools/audit/regret_oracle.py grid --plane all --cells <plain cells>; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/oracle.py; python3 dev/audit/rounds/round13/D0/s3/oracle_sum.py",
-   "value": "plant flow-setpoint-behind-valve n=251 C_real=3222.9 regret=1.528 (0.05%) drop1=1.018 max=0.511 n>1%=6 max_model_gap=0.0000; plant manual-valve-buffer n=250 C_real=3355.1 regret=1.135 (0.03%) drop1=0.841 max=0.295 n>1%=9 max_model_gap=0.0000; plant plain n=480 C_real=8426.2 regret=24.867 (0.29%) drop1=22.255 max=2.612 n>1%=39 max_model_gap=0.0000; plant valve-storage n=251 C_real=3245.2 regret=2.108 (0.06%) drop1=1.603 max=0.505 n>1%=7 max_model_gap=0.0000; plant wood n=250 C_real=2856.1 regret=1.931 (0.07%) drop1=1.390 max=0.541 n>1%=4 max_model_gap=0.0000; price flat n=220 C_real=5447.4 regret=0.000 (0.00%) drop1=0.000 max=0.000 n>1%=0 max_model_gap=0.0000"
+   "value": "plant flow-setpoint-behind-valve n=375 C_real=5523.5 regret=1.658 (0.03%) drop1=1.147 max=0.511 n>1%=6 max_model_gap=0.0000; plant manual-valve-buffer n=374 C_real=5741.2 regret=1.450 (0.03%) drop1=1.155 max=0.295 n>1%=9 max_model_gap=0.0000; plant plain n=480 C_real=8426.2 regret=24.867 (0.29%) drop1=22.255 max=2.612 n>1%=39 max_model_gap=0.0000; plant valve-storage n=374 C_real=5531.1 regret=2.108 (0.04%) drop1=1.603 max=0.505 n>1%=7 max_model_gap=0.0000; plant wood n=374 C_real=4939.6 regret=1.931 (0.04%) drop1=1.390 max=0.541 n>1%=4 max_model_gap=0.0000; price flat n=300 C_real=7312.2 regret=0.000 (0.00%) drop1=0.000 max=0.000 n>1%=0 max_model_gap=0.0000"
   }
  ],
  "harnesses": [
