@@ -4,3 +4,4 @@
 1798818512 CKPT mutants: shape check of seat_name.sh survives; running the selected steps snapshot eecb47984b29
 1798818549 HB waits for done
 1798818590 HB alive
+1798818864 CKPT hook tee defect reproduced; last self-tests running snapshot ba8a5be1ffdf
