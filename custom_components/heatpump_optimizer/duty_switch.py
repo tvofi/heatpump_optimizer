@@ -765,8 +765,8 @@ def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetim
         duty = legs[i][0][0] if utc_elapsed_seconds(now, start) < legs[i][0][1] * 60.0 else legs[i][-1][0]
     served = _kept_leg(rec, duty, now, rule, legs[i:], start, observed)
     if served == "dhw":
-        kw = list(getattr(result, "dhw_power_schedule", None) or [])[i:i + 1]
-        rec.charge_kw = (float(kw[0]) if kw and kw[0] > 0.0 else rec.charge_kw[0] if rec.charge_kw else 0.0, now)
+        planned = sum((getattr(result, "dhw_power_schedule", None) or [])[i:i + 1])  # 0 where a minimum leg keeps the charge
+        rec.charge_kw = (planned or (rec.charge_kw or (0.0, now))[0], now)
     return served
 
 
@@ -781,12 +781,12 @@ def carried(rec: _Record, plan: Any, now: datetime, cfg: Any) -> Any:
     if i is None or rec.leg is None or rec.charge_kw is None or pump_mode.SINGLE_DUTY.get(rec.leg[0]) != "dhw":
         return plan
     (kw, at), since, dhw = rec.charge_kw, rec.leg[1], list(plan.dhw_power_schedule or ())
-    if kw <= 0.0 or at < since or i >= len(dhw) or not 0.0 <= utc_elapsed_seconds(now, since) < leg_rule(rec, cfg).dhw_min * 60.0 or plan_step_runs(plan, i):
+    if not kw or at < since or i >= len(dhw) or not 0.0 <= utc_elapsed_seconds(now, since) < leg_rule(rec, cfg).dhw_min * 60.0 or plan_step_runs(plan, i):
         return plan
     kept = copy.copy(plan)
     kept.dhw_power_schedule = [*dhw[:i], kw, *dhw[i + 1:]]
-    runs = list(getattr(plan, "heat_pump_on_schedule", None) or ())
-    kept.heat_pump_on_schedule = [*runs[:i], True, *runs[i + 1:]] if i < len(runs) else runs
+    if runs := list(getattr(plan, "heat_pump_on_schedule", None) or ()):
+        kept.heat_pump_on_schedule = [*runs[:i], True, *runs[i + 1:]]
     return kept
 
 

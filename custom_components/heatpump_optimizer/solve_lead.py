@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 
-from .dhw_charges import with_placement_ban
+from .dhw_charges import run_levels, with_placement_ban
 from .plan_step import PLAN_STEP, plan_step_index, plan_step_start
 from .thermal_model import planned_draw_runs
 
@@ -103,20 +103,24 @@ def landed(result: Any, limits: Any, optimizer: Any) -> Any:
     """``result`` with each leg booked in the step it lands in raised to the level for what is left of that step, kW.
 
     The solve booked the step's mean: what ran in the part that is over, and this level in the rest. A leg is never
-    lowered under the mean it was booked at, which would stop a pump that runs; only heating gives way, to hot water
+    lowered under the mean it was booked at, which would stop a pump that runs, and stays at it where that is more than
+    the rest can carry at the leg's own run level: the step was opened to the lowest level. Only heating gives way, to hot water
     under the step's ceiling, and is off where the room left is under the plan's floor. ``result`` itself where no
     step is partly over.
     """
     held = limits.held_kw
     if held is None or held[_OVER, -1] >= 1.0 or len(result.power_schedule) < held.shape[1]:
         return result
-    k, over, room = held.shape[1] - 1, held[_OVER, -1], optimizer.model.params.max_electrical_power
+    params = optimizer.model.params
+    k, over, room = held.shape[1] - 1, held[_OVER, -1], params.max_electrical_power
+    full = {_DHW: run_levels(room, params.min_electrical_power, False, None, None)[0], _SPACE: room}
     if limits.power_caps_extra is not None:
         room = min(room, float(limits.power_caps_extra[k]))
     legs = {_DHW: list(result.dhw_power_schedule), _SPACE: list(result.power_schedule)}
     for leg, series in legs.items():
         if series and planned_draw_runs(series[k]) and np.isfinite(held[leg, k]):
-            series[k] = max(series[k], min((series[k] - held[leg, k] * over) / (1.0 - over), room))
+            level = (series[k] - held[leg, k] * over) / (1.0 - over)
+            series[k] = max(series[k], min(level, room)) if level <= full[leg] + 1e-6 else series[k]
             if leg == _SPACE and series[k] > room:
                 series[k] = float(room) if planned_draw_runs(room, modulation_floor=result.duty_floor_kw) else 0.0
         room = max(room - (series[k] if series else 0.0), 0.0)

@@ -9058,7 +9058,7 @@ def _solve_lead_pins() -> dict[str, bool]:
         """The two legs, kW, of a plan that lands under ``kept``, on a 5 kW pump; None where it is the plan itself."""
         asked = Plan(space, dhw, floor)
         got = solve_lead.landed(asked, SimpleNamespace(held_kw=kept, power_caps_extra=caps),
-                                SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0))))
+                                SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0, min_electrical_power=1.0))))
         return None if got is asked else [np.round(got.power_schedule, 6).tolist(), np.round(got.dhw_power_schedule, 6).tolist()]
 
     half = np.array([[1.0, 2.0], [0.0, 0.0], [1.0, 0.5]])
@@ -9068,11 +9068,14 @@ def _solve_lead_pins() -> dict[str, bool]:
         and lands([1.0, 3.0], [0.0, 2.0], half) == [[1.0, 1.0], [0.0, 4.0]]
         and lands([1.0, 0.5], [0.0, 2.0], half, np.array([5.0, 2.1])) == [[1.0, 0.0], [0.0, 2.1]]
         and lands([1.0, 3.0], [], half) == [[1.0, 4.0], []]
+        and lands([1.0, 1.5], [0.0, 2.0], half, np.array([5.0, 9.0])) == [[1.0, 1.0], [0.0, 4.0]]
         and lands([1.0, 3.0], [0.0, 1.0], np.array([[1.0, inf], [0.0, 0.0], [1.0, 0.5]])) == [[1.0, 3.0], [0.0, 2.0]]
         and lands([1.0, 3.0], [0.0, 4.0], np.array([[1.0, 2.0], [0.0, inf], [1.0, 0.5]]), np.array([5.0, 2.1])) == [[1.0, 0.0], [0.0, 4.0]])
     ran = np.array([[1.0, 4.0], [0.0, 2.0], [1.0, 0.5]])
-    pins["no booked leg is lowered under its mean, none is started, and heating in less room than the floor is off"] = (
-        lands([1.0, 2.2], [0.0, 0.0], ran) == [[1.0, 2.2], [0.0, 0.0]] and lands([1.0, 0.0], [0.0, 0.6], ran) == [[1.0, 0.0], [0.0, 0.6]]
+    pins["no booked leg is lowered under its mean nor raised over its run level, none is started, and heating in less room than the floor is off"] = (
+        lands([1.0, 0.0], [0.0, 2.2], half) == [[1.0, 0.0], [0.0, 2.2]] and lands([1.0, 3.6], [0.0, 0.0], half) == [[1.0, 3.6], [0.0, 0.0]]
+        and lands([1.0, 0.0], [0.0, 2.0], half) == [[1.0, 0.0], [0.0, 4.0]]
+        and lands([1.0, 2.2], [0.0, 0.0], ran) == [[1.0, 2.2], [0.0, 0.0]] and lands([1.0, 0.0], [0.0, 0.6], ran) == [[1.0, 0.0], [0.0, 0.6]]
         and lands([1.0, 0.0], [0.0, 0.0], half) == [[1.0, 0.0], [0.0, 0.0]]
         and lands([1.0, 3.0], [0.0, 2.0], half, floor=1.5) == [[1.0, 0.0], [0.0, 4.0]]
         and lands([1.0, 3.0], [0.0, 2.0], half, floor=1.0) == [[1.0, 1.0], [0.0, 4.0]])
@@ -9127,9 +9130,24 @@ def _late_run_pins() -> dict[str, bool]:
     pins["a charge the plan started runs on through an idle step to its shortest run, level and supply, in a copy"] = (
         carries(0) == carries(9.9) == ([2.0, 0.0], [True, True], still) and carries(5, runs=()) is not None
         and [carries(10), carries(-1), carries(5, charge=None), carries(5, charge=(0.0, 0)), carries(5, charge=(2.0, -1)),
-             carries(5, mode=duty_switch.pump_mode.MODE_HEAT), carries(5, runs=(True, True))] == [None] * 7
+             carries(5, mode=duty_switch.pump_mode.MODE_HEAT), carries(5, runs=(True, True)),
+             carries(5, of=SimpleNamespace(**{**vars(plan), "dhw_power_schedule": []}))] == [None] * 8
         and duty_switch.carried(duty_switch._Record(None, None), plan, five, cfg) is plan
         and duty_switch.carried(duty_switch._Record(None, None), None, five, cfg) is None)
+
+    def level(duty, dhw, before=None, kept=False):
+        """What the record holds of the charge after a pass that wants ``duty`` in a step planned at ``dhw`` kW of hot water."""
+        rec = duty_switch._Record(None, None, leg=(duty_switch.pump_mode.MODE_DHW, five - timedelta(minutes=1 if kept else 60), None))
+        rec.charge_kw = before
+        step = SimpleNamespace(timestamps=[five], power_schedule=[1.0], dhw_power_schedule=dhw, duty_floor_kw=None)
+        duty_switch.served_leg(rec, step, 0, duty, five, cfg, 15.0)
+        return rec.charge_kw
+
+    old = (3.0, five - timedelta(minutes=1))
+    pins["the record holds the level of the charge served, the last one where a minimum leg keeps it, and nothing of heating"] = (
+        [level("dhw", [2.0]), level("dhw", [2.0], old), level("space", [0.0], old, kept=True), level("space", None, old, kept=True),
+         level("space", [0.0], None, kept=True), level("space", [0.0], old)]
+        == [(2.0, five), (2.0, five), (3.0, five), (3.0, five), (0.0, five), old])
     asked = flow_anchor.asked_kw
     pins["heating a minimum leg kept is asked at the band's lowest level, every other level as it is"] = (
         [asked(0.0, 1.0, True), asked(0.0, 0.0, True), asked(0.0, None, True), asked(0.0, 1.0, False),
