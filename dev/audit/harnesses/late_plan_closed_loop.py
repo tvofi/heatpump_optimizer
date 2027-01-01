@@ -18,6 +18,9 @@ plan before it did not run, and how often hot water started in the window.
     PYTHONPATH=tests/hastub:custom_components:tests \\
         python3 dev/audit/harnesses/late_plan_closed_loop.py [--solve 0.3 4 8 14 21] [--phase 0 5 10]
 
+``--shortest 0 10 15 --solve 0.017 0.3 5 --phase 2 5 8 13`` serves the plan by the pump control instead (#5079): the
+minutes from the cold reading to the first hot water, and those in which the control refuses the planned duty in the hour.
+
 From the root of the tree to measure; run this file by its path for another tree.
 """
 from __future__ import annotations
@@ -26,6 +29,7 @@ import argparse
 import asyncio
 import copy
 import dataclasses
+import inspect
 import logging
 import os
 import sys
@@ -43,7 +47,7 @@ import numpy as np
 from harness import FakeState
 from homeassistant.util import dt as dt_util
 from plants import _R9F13_NOW, _r9f13_inline, _r9f13_make
-from heatpump_optimizer import coordinator as cm, solve_gate
+from heatpump_optimizer import coordinator as cm, duty_switch, pump_arbiter, pump_mode, solve_gate
 from heatpump_optimizer.plan_step import plan_step_index
 from heatpump_optimizer.thermal_model import WeatherSeries, planned_draw_runs
 
@@ -148,6 +152,49 @@ class Loop:
             n += 1
 
 
+class Controlled(Loop):
+    """The same house with its plan served by the pump control's own leg rule, a pass a minute (#5079).
+
+    The pump runs one duty at a time at the step's whole draw, and in a step kept for the other duty at the last one's."""
+
+    def __init__(self, *args: object, **options: object) -> None:
+        super().__init__(*args, **options)
+        self.served: list[tuple[float, str | None, str | None]] = []  # (at, planned duty, served duty)
+        self.last_kw = 2.0
+
+    def legs(self, plan: object, at: object) -> np.ndarray:
+        legs, i = super().legs(plan, at), None if plan is None else plan_step_index(plan, at)
+        if i is None or at != self.now:
+            return legs
+        rec, asked = duty_switch.record_for(self.coord), pump_arbiter.step_duty(plan, at)
+        # The tree before #5079 is told a pass may land a tick late.
+        late = {"late_min": 1.0} if "late_min" in inspect.signature(duty_switch.served_leg).parameters else {}
+        duty = duty_switch.served_leg(rec, plan, i, asked, at, self.coord._config, INTERVAL_MIN, None, **late)
+        mode = {"space": pump_mode.MODE_HEAT, "dhw": pump_mode.MODE_DHW}.get(duty)
+        if mode is not None and (rec.leg is None or rec.leg[0] != mode):
+            rec.leg = (mode, at, None if rec.leg is None else rec.leg[0])
+        self.served.append((self.at, asked, duty))
+        self.last_kw = float(legs.sum()) or self.last_kw
+        return self.last_kw * np.array([duty == "space", duty == "dhw"], dtype=float)
+
+
+def control_row(shortest: float, solve: float, cold: float, options: dict[str, object]) -> str:
+    """One tank read cold ``cold`` minutes into a quarter, a plan every five minutes after the last, as a printed row."""
+    logging.disable(logging.CRITICAL)
+    house = Controlled(f"control_{shortest}_{solve}_{cold}", cold - 0.01 - 3 * (5.0 + solve), cold,
+                       mode_leg_dhw_min_minutes=shortest, **options)
+    try:
+        asyncio.run(house.run(cold + 60.0, [solve], wait=5.0))
+    finally:
+        dt_util.freeze(None)
+    passes = [(at - cold, asked, duty) for at, asked, duty in house.served if at >= cold]
+    first = next((at for at, _asked, duty in passes if duty == "dhw"), float("inf"))
+    track = [(m, t) for m, t in house.track if cold <= m <= cold + 60.0]
+    under = sum(b[0] - a[0] for a, b in zip(track, track[1:]) if b[1] < WARM_C)
+    refused = [sum(asked == leg != duty for _at, asked, duty in passes) for leg in ("dhw", "space")]
+    return f"{shortest:8g} | {solve:5.2g} | {cold:4g} | {first:15.0f} | {under:12.0f} | {refused[0]:17d} | {refused[1]:15d}"
+
+
 def row(times: list[float], phase: float, warm_cycles: int = 2, fail_every: int = 0, wait: float = INTERVAL_MIN, options: dict[str, object] | None = None) -> str:
     """One house's evening, as a printed row."""
     logging.disable(logging.CRITICAL)  # a planned failure is logged by the pipeline with its traceback
@@ -177,11 +224,20 @@ def main() -> int:
     ask.add_argument("--fail-every", type=int, default=0, help="every n-th solve fails at its end")
     ask.add_argument("--fuse-a", type=float, default=0.0, help="a one-phase main fuse of this many amperes, its guard on, no other house load")
     ask.add_argument("--wait", type=float, default=INTERVAL_MIN, help="minutes from a landing to the next cycle; 7 with --solve 8 asks at every quarter's start")
+    ask.add_argument("--shortest", type=float, nargs="+", help="serve the plan by the pump control's leg rule at these shortest hot-water runs, min; "
+                                                               "--phase is then the minute of the quarter the tank is read cold at")
     ask.add_argument("--jobs", type=int, default=4)
     args = ask.parse_args()
-    print("solve min | phase | tank 18:00 | tank 21:00 | min under 45 | K min short | hot water lost kWh | heating lost kWh | cycles | hot water starts")
     cases = [(times, phase) for times in ([args.solve] if args.mixed else [[t] for t in args.solve]) for phase in args.phase]
     options = {"fuse_guard_enabled": True, "main_fuse_amperes": args.fuse_a, "main_fuse_phases": 1} if args.fuse_a else {}
+    if args.shortest is not None:
+        print("shortest | solve | cold | first hot water | min under 45 | hot water refused | heating refused")
+        rows = [(shortest, solve, cold, options) for shortest in args.shortest for solve in args.solve for cold in args.phase]
+        with ProcessPoolExecutor(args.jobs) as pool:
+            for line in pool.map(control_row, *zip(*rows)):
+                print(line, flush=True)
+        return 0
+    print("solve min | phase | tank 18:00 | tank 21:00 | min under 45 | K min short | hot water lost kWh | heating lost kWh | cycles | hot water starts")
     with ProcessPoolExecutor(args.jobs) as pool:
         for line in pool.map(partial(row, warm_cycles=args.warm_cycles, fail_every=args.fail_every, wait=args.wait, options=options), *zip(*cases)):
             print(line, flush=True)

@@ -9071,6 +9071,37 @@ def _solve_lead_pins() -> dict[str, bool]:
     return pins
 
 
+def _late_run_pins() -> dict[str, bool]:
+    """A planned run judged by its own length, and the level of heating kept through a hot-water step (#5079)."""
+    from heatpump_optimizer import duty_switch, flow_anchor
+
+    five, pins = datetime(2026, 1, 15, 17, 0, tzinfo=timezone.utc), {}
+    legs = ((("space", 10.0), ("dhw", 5.0)), (("dhw", 15.0),), (("idle", 15.0),), (("space", 4.0), ("dhw", 11.0)))
+
+    def planned(minute, duty):
+        return duty_switch._planned_minutes(legs, five, five + timedelta(minutes=minute), duty)
+
+    pins["a planned run is read whole from its first minute to its last, idle time with it"] = (
+        [planned(m, "dhw") for m in (-1, 0, 9.9, 10, 44.9, 45, 48.9)] == [0.0, 0.0, 0.0, 35.0, 35.0, 0.0, 0.0]
+        and [planned(m, "space") for m in (-1, 0, 9.9, 10, 30, 48.9, 49)] == [10.0, 10.0, 10.0, 0.0, 19.0, 19.0, 0.0]
+        and planned(49, "dhw") == float("inf"))
+
+    rule = duty_switch.duty_legs.LegRule("dhw", None, 10.0, 10.0)
+    rec = duty_switch._Record(None, None, leg=(duty_switch.pump_mode.MODE_HEAT, five - timedelta(minutes=60), None))
+
+    def entered(minute, minutes):
+        step = ((("dhw", minutes), ("space", 15.0 - minutes)),) if minutes < 15.0 else ((("dhw", 15.0),), (("space", 15.0),))
+        return duty_switch._kept_leg(rec, "dhw", five + timedelta(minutes=minute), rule, step, five)
+
+    pins["a run as long as the shortest is entered in its last minute, a shorter one not in its first"] = (
+        [entered(14.9, 15.0), entered(9.9, 10.0), entered(0.0, 9.9)] == ["dhw", "dhw", "space"])
+    asked = flow_anchor.asked_kw
+    pins["heating kept in a hot-water step is asked at the band's lowest level, every other level as it is"] = (
+        [asked(0.0, 1.0, "dhw"), asked(0.0, 0.0, "dhw"), asked(0.0, None, "dhw"), asked(0.0, 1.0, "idle"), asked(0.0, 1.0, None),
+         asked(3.0, 1.0, "dhw"), asked(None, 1.0, "dhw")] == [1.0, 0.1, 0.0, 0.0, 0.0, 3.0, None])
+    return pins
+
+
 def _held_charge_pins() -> dict[str, bool]:
     """Every stage of the hot-water planner under a ceiling on its first step (#5065)."""
     from heatpump_optimizer import dhw_charges, dhw_planner as planner_module
@@ -9138,6 +9169,8 @@ def _held_charge_pins() -> dict[str, bool]:
 
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
+    for name, ok in _late_run_pins().items():
+        R.check(f"#5079 {name}", ok)
     for name, ok in _held_charge_pins().items():
         R.check(f"#5065 {name}", ok)
     for name, ok in _solve_lead_pins().items():
