@@ -3,3 +3,4 @@
 1798839056 CKPT record.py and its self-test written, wip pushed snapshot 01305045e0cc
 1798839068 HB alive
 1798839447 CKPT record publisher guarded snapshot 0e6008d326b0
+1798839452 HB waits for done-unsh
