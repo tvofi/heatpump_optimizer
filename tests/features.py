@@ -81696,9 +81696,9 @@ _r2230_bare.observe(datetime(2026, 4, 1, 0, 5, tzinfo=UTC), 1.0, _r2230_tariff)
 R.check(
     "#2230 null control: a rollover with no open window closes the month on "
     "its recorded peaks unchanged",
-    _r2230_bare.billing_statements(_r2230_tariff)
+    _r2230_bare.billing_statements(_r2230_tariff, datetime(2026, 1, 5))
     == [("2026-03", 4.0), ("2026-04", 0.0)],
-    f"{_r2230_bare.billing_statements(_r2230_tariff)}",
+    f"{_r2230_bare.billing_statements(_r2230_tariff, datetime(2026, 1, 5))}",
 )
 _ux6_nocap = _ux6_coord()
 _ux6_nocap._peak_tracker.month = "2026-03"
