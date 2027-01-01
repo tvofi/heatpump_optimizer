@@ -1295,21 +1295,23 @@ R.check(
 from unittest import mock as _ml_mock  # noqa: E402
 
 
-def _ml_flow(space, dhw, level, duty="space", low=1.0, high=5.0):
-    """The flow set-point, °C, written for ``duty`` in a step planned at ``space`` and ``dhw`` kW: 35 at the band's
+def _ml_flow(space, dhw, level, kept=True, low=1.0, high=5.0):
+    """The flow set-point, °C, written for heating, ``kept`` by a minimum leg in this pass or not, in a step planned at ``space`` and ``dhw`` kW: 35 at the band's
     lowest, the ceiling 55 at its top, ``level`` the heating level the pass maps."""
     plan = SimpleNamespace(timestamps=[_DS_T0, _DS_T0 + timedelta(minutes=15)], power_schedule=[space, space],
                            dhw_power_schedule=[dhw, dhw], duty_floor_kw=None)
     got = SimpleNamespace(level_kw=level, low_kw=low, high_kw=high, heat_c=55.0, floor_c=35.0)
     with _ml_mock.patch.object(_sa_pa, "_map_inputs", lambda *_a: got), _ml_mock.patch.object(_sa_pa, "_bounded", lambda _i, _r, v, *_a, **_k: v):
-        return _sa_pa._flow_target(SimpleNamespace(plan=plan, mode="eco", config={}), duty, _DS_T0)
+        return _sa_pa._flow_target(SimpleNamespace(plan=plan, mode="eco", config={}), "space", _DS_T0,
+                                    rec=SimpleNamespace(kept_at=_DS_T0 if kept else _DS_T0 - timedelta(minutes=1)))
 
 
 _ml_flows = [_ml_flow(0.0, 2.0, 0.0), _ml_flow(0.0, 2.0, 0.0, low=0.0), _ml_flow(0.0, 2.0, 5.0), _ml_flow(3.0, 0.0, 3.0),
-             _ml_flow(0.0, 0.0, 0.0), _ml_flow(0.0, 2.0, 0.0, high=1.0), _ml_flow(0.0, 2.0, 0.0, low=None)]
+             _ml_flow(0.0, 2.0, 0.0, kept=False), _ml_flow(0.0, 2.0, 0.0, high=1.0), _ml_flow(0.0, 2.0, 0.0, low=None)]
 R.check(
     "#5079: heating a minimum leg keeps through a step planned as hot water alone is asked at the band's lowest, not at "
-    "the ceiling; a boost's level, a planned level, an idle plan, and a pump with no band to map keep theirs",
+    "the ceiling; a boost's level, a planned level, heating served on a person's order over the same step, and a pump "
+    "with no band to map keep theirs",
     [round(c, 1) for c in _ml_flows] == [35.0, 35.4, 55.0, 45.0, 55.0, 55.0, 55.0],
     str(_ml_flows),
 )

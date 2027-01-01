@@ -9023,10 +9023,13 @@ def _solve_lead_pins() -> dict[str, bool]:
     pins["each leg is held to what the plan in force runs"] = all(got == want for _case, got, want in cases)
 
     kw, part = np.array([[1.0, inf], [0.0, 0.11], [1.0, 1.0]]), np.array([[1.0, 2.0], [0.0, 0.0], [1.0, 0.25]])
+    late = np.array([[0.0, 0.0], [0.0, 0.0], [1.0, 0.9]])  # a tenth of a step left: the pump's lowest level stays open
+
+    pump = SimpleNamespace(max_electrical_power=5.0, min_electrical_power=1.0)
 
     def bounds(kept, caps=None, off=None, n=3):
         """The ceiling on heating and the hot-water mask under ``kept``, at 5 kW."""
-        top, mask = solve_lead.space_caps(caps, kept, n, 5.0), solve_lead.hot_water_off(off, kept, n)
+        top, mask = solve_lead.space_caps(caps, kept, n, pump), solve_lead.hot_water_off(off, kept, n)
         return None if top is None else top.tolist(), None if mask is None else list(mask)
 
     caps, off = np.array([3.0, 0.0, 2.0]), [False, False, True]
@@ -9035,34 +9038,43 @@ def _solve_lead_pins() -> dict[str, bool]:
         and bounds(kw) == ([1.0, 5.0, 5.0], [True, False, False])
         and bounds(kw, caps, off) == ([1.0, 0.0, 2.0], [True, False, True])
         and bounds(kw, n=1) == ([1.0], [True])
-        and bounds(part) == ([1.0, 4.25, 5.0], [True, False, False]))
+        and bounds(part) == ([1.0, 4.25, 5.0], [True, False, False])
+        and bounds(late) == ([0.0, 1.0, 5.0], [True, False, False]))
 
     top = solve_lead.hot_water_top
     pins["hot water may be planned at what runs in a held step, at a charge's own level in the share left, and at any level after"] = (
-        top(None, 3, 4.0) is None and top(kw, 3, 4.0).tolist() == [0.0, 0.11, inf] and top(kw, 1, 4.0).tolist() == [0.0]
-        and top(part, 3, 4.0).tolist() == [0.0, 3.0, inf])
+        top(None, 3, 4.0, 1.0) is None and top(kw, 3, 4.0, 1.0).tolist() == [0.0, 0.11, inf] and top(kw, 1, 4.0, 1.0).tolist() == [0.0]
+        and top(part, 3, 4.0, 1.0).tolist() == [0.0, 3.0, inf] and top(late, 3, 4.0, 1.0).tolist() == [0.0, 1.0, inf]
+        and top(late, 3, 0.6, 1.0).tolist() == [0.0, 0.6, inf])
 
     @dataclasses.dataclass
     class Plan:
         power_schedule: list
         dhw_power_schedule: list
+        duty_floor_kw: float | None = None
 
-    def lands(space, dhw, kept, caps=None):
+    def lands(space, dhw, kept, caps=None, floor=None):
         """The two legs, kW, of a plan that lands under ``kept``, on a 5 kW pump; None where it is the plan itself."""
-        asked = Plan(space, dhw)
+        asked = Plan(space, dhw, floor)
         got = solve_lead.landed(asked, SimpleNamespace(held_kw=kept, power_caps_extra=caps),
                                 SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0))))
         return None if got is asked else [np.round(got.power_schedule, 6).tolist(), np.round(got.dhw_power_schedule, 6).tolist()]
 
     half = np.array([[1.0, 2.0], [0.0, 0.0], [1.0, 0.5]])
-    pins["the step a plan lands in gets the level for what is left of it, hot water first, under the step's ceiling and never below zero"] = (
+    pins["the step a plan lands in gets the level for what is left of it, hot water first, heating in the room it leaves"] = (
         lands([1.0, 2.0], [0.0, 1.0], None) is None and lands([1.0, 2.0], [0.0, 1.0], kw) is None and lands([1.0], [0.0], half) is None
-        and lands([1.0, 1.5, 3.0], [0.0, 1.5, 4.0], half) == [[1.0, 1.0, 3.0], [0.0, 3.0, 4.0]]
+        and lands([1.0, 1.5, 3.0], [0.0, 1.5, 4.0], half) == [[1.0, 1.5, 3.0], [0.0, 3.0, 4.0]]
         and lands([1.0, 3.0], [0.0, 2.0], half) == [[1.0, 1.0], [0.0, 4.0]]
         and lands([1.0, 0.5], [0.0, 2.0], half, np.array([5.0, 2.1])) == [[1.0, 0.0], [0.0, 2.1]]
         and lands([1.0, 3.0], [], half) == [[1.0, 4.0], []]
-        and lands([1.0, 3.0], [0.0, 4.0], np.array([[1.0, 2.0], [0.0, inf], [1.0, 0.5]]), np.array([5.0, 2.1])) == [[1.0, 0.0], [0.0, 4.0]]
-        and lands([1.0, 3.0], [0.0, 1.0], np.array([[1.0, inf], [0.0, 0.0], [1.0, 0.5]])) == [[1.0, 3.0], [0.0, 2.0]])
+        and lands([1.0, 3.0], [0.0, 1.0], np.array([[1.0, inf], [0.0, 0.0], [1.0, 0.5]])) == [[1.0, 3.0], [0.0, 2.0]]
+        and lands([1.0, 3.0], [0.0, 4.0], np.array([[1.0, 2.0], [0.0, inf], [1.0, 0.5]]), np.array([5.0, 2.1])) == [[1.0, 0.0], [0.0, 4.0]])
+    ran = np.array([[1.0, 4.0], [0.0, 2.0], [1.0, 0.5]])
+    pins["no booked leg is lowered under its mean, none is started, and heating in less room than the floor is off"] = (
+        lands([1.0, 2.2], [0.0, 0.0], ran) == [[1.0, 2.2], [0.0, 0.0]] and lands([1.0, 0.0], [0.0, 0.6], ran) == [[1.0, 0.0], [0.0, 0.6]]
+        and lands([1.0, 0.0], [0.0, 0.0], half) == [[1.0, 0.0], [0.0, 0.0]]
+        and lands([1.0, 3.0], [0.0, 2.0], half, floor=1.5) == [[1.0, 0.0], [0.0, 4.0]]
+        and lands([1.0, 3.0], [0.0, 2.0], half, floor=1.0) == [[1.0, 1.0], [0.0, 4.0]])
 
     record = SolveRecord(None, None, SolveInputs(state=None, forecast=None, limits=SolveLimits(dhw_blocked=True)), None)
     slow = solve_lead.held_record(record, plan, five, 480.0).inputs.limits
@@ -9095,10 +9107,13 @@ def _late_run_pins() -> dict[str, bool]:
 
     pins["a run as long as the shortest is entered in its last minute, a shorter one not in its first"] = (
         [entered(14.9, 15.0), entered(9.9, 10.0), entered(0.0, 9.9)] == ["dhw", "dhw", "space"])
+    pins["the pass that keeps heating against hot water is marked, no other is"] = (
+        [(entered(0.0, 9.9), rec.kept_at)] == [("space", five)]
+        and (setattr(rec, "kept_at", None), entered(0.0, 15.0), rec.kept_at)[1:] == ("dhw", None))
     asked = flow_anchor.asked_kw
-    pins["heating kept in a hot-water step is asked at the band's lowest level, every other level as it is"] = (
-        [asked(0.0, 1.0, "dhw"), asked(0.0, 0.0, "dhw"), asked(0.0, None, "dhw"), asked(0.0, 1.0, "idle"), asked(0.0, 1.0, None),
-         asked(3.0, 1.0, "dhw"), asked(None, 1.0, "dhw")] == [1.0, 0.1, 0.0, 0.0, 0.0, 3.0, None])
+    pins["heating a minimum leg kept is asked at the band's lowest level, every other level as it is"] = (
+        [asked(0.0, 1.0, True), asked(0.0, 0.0, True), asked(0.0, None, True), asked(0.0, 1.0, False),
+         asked(3.0, 1.0, True), asked(None, 1.0, True)] == [1.0, 0.1, 0.0, 0.0, 3.0, None])
     return pins
 
 

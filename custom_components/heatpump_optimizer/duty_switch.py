@@ -509,6 +509,8 @@ class _Record:
     #: The observed duty and its start a pass's :func:`_kept_leg` kept, and
     #: that pass's time: what :func:`note_mode_write` records a write of it by.
     observed_keep: tuple[str, datetime, datetime] | None = None
+    #: The pass whose :func:`_kept_leg` last kept heating against the plan's hot water (``flow_anchor.asked_kw``).
+    kept_at: datetime | None = None
     #: The leg code the last solve started in (:func:`planner_fields`): its
     #: plan's step 0 has that on its left, for the arbiter as for the planner.
     solve_before: int = duty_legs.IDLE
@@ -787,6 +789,7 @@ def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.L
     need = rule.dhw_min if wanted == "dhw" else rule.heat_min
     if 0.0 <= age_min < keep or duty_legs.short_of(_planned_minutes(legs, start, now, wanted), need):
         rec.observed_keep = (current, since, now) if seen else None
+        rec.kept_at = now if current == "space" else None
         return current
     return wanted
 

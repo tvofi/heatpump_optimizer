@@ -794,7 +794,7 @@ def _flow_target(
         return _bounded(
             inp,
             "space_setpoint",
-            flow_setpoint_for_level(flow_anchor.asked_kw(m.level_kw, m.low_kw, step_duty(inp.plan, now)), m.low_kw, m.high_kw, m.heat_c, m.floor_c),
+            flow_setpoint_for_level(flow_anchor.asked_kw(m.level_kw, m.low_kw, rec is not None and rec.kept_at == now), m.low_kw, m.high_kw, m.heat_c, m.floor_c),
             _gate_floor_c(inp.config),
             lo=min(m.floor_c, m.heat_c),
             hi=m.heat_c,

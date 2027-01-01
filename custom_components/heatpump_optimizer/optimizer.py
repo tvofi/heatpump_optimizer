@@ -4485,7 +4485,7 @@ class HeatPumpOptimizer:
         released_dhw: set[int] = set()
 
         throttling, power_caps, caps_extra_arr = self._build_space_power_caps(n_steps, power_caps_extra, space_blocked, off_steps)
-        power_caps = solve_lead.space_caps(power_caps, limits.held_kw, n_steps, self.model.params.max_electrical_power)
+        power_caps = solve_lead.space_caps(power_caps, limits.held_kw, n_steps, self.model.params)
         repair_caps = power_caps if throttling else None  # lowered in place by the cap repair
 
         # Per-step valve target schedule, set by the hold-candidate pass below
