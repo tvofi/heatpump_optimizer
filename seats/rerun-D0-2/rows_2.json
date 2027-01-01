@@ -1,0 +1,41 @@
+[
+ {
+  "id": "D0-s2-71",
+  "harness": "dev/audit/rounds/round13/D0/s2-twin/f1_hold_schedule_coupling.py",
+  "flags": [
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "max_gap_obj",
+  "expected": null,
+  "got": "0.560968",
+  "rc": 0,
+  "seconds": 87.2,
+  "reproduced": "by-hand",
+  "other": {
+   "mode": "open-6h",
+   "open_cells": "75",
+   "nonflat_hits_gt_0_01": "45",
+   "flat_hits_gt_0_01": "0",
+   "max_gap_pct": "2.1472",
+   "max_gap_cell": "winter_narrow/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/6h",
+   "pert_residual_at_max": "0.000000",
+   "loo_min": "0.016572",
+   "loo_max": "0.560968",
+   "loo_mean_drop_best": "0.207628",
+   "flat_max_gap_obj": "0.000000",
+   "step0_differs_among_hits": "10",
+   "out_path": "/root/work/tmp/f1_hold_6h_clean.jsonl",
+   "wall_s": "86.020",
+   "cpu_s": "76.371",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.98",
+  "thread_factor": "1.0856",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "0.0000"
+ }
+]
