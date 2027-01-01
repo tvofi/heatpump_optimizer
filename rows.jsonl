@@ -1,0 +1,1 @@
+{"cell": "tools/pr/prepr.sh:294:117", "path": "tools/pr/prepr.sh", "kind": "pr-tool", "rc": 0, "sec": 3162.5, "state": "green", "site": "return", "fn": "privacy_line", "line": "out=$(python3 -I tools/audit/seat/bare_array.py --check 2>&1) || { printf 'bare_array: %s' \"$(tail -1 <<<\"$out\")\"; return 1; }"}

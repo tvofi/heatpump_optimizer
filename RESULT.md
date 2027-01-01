@@ -1,0 +1,7 @@
+INCOMPLETE: 1 of 12 cells in
+
+Rows as perturb.py printed them are in rows.jsonl. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, harness at a469efffa30f60efe9fc37e73c67123ad31da528, 4 cores; four plain clones, one cell per clone.
+
+| cell | state | sec | load at start (1/5/15 min) | load at end |
+|---|---|---|---|---|
+| tools/pr/prepr.sh:294:117 | green | 3162.5 | 2.01 1.57 0.79 | 0.88 0.99 0.99 |
