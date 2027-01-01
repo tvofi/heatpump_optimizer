@@ -1,3 +1,4 @@
 1798843405 INIT r12-fix-r13-honest-saving
 1798843429 HB waits for done-unshallow
 1798843434 HB alive
+1798843952 CKPT python part built, tests first snapshot 5761feca0e35
