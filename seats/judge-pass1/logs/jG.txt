@@ -1,0 +1,73 @@
+== D11-s6-01.base.log
+
+== D11-s6-03.base.log
+
+== D11-s6-04.base.log
+RESULT rows=23 count
+RESULT rows_held=23 count
+RESULT refusal_rows=19 count
+RESULT vacuous_rows=19 count
+RESULT thread_factor=1.0
+RESULT load1=11.84
+RESULT swapins=0
+JUDGE rc=0 secs=264 load1_start=14.31
+== D11-s6-05.base.log
+RESULT defect_lines=5 count
+RESULT dead_rot_lines=1 count
+RESULT control_rc_neutered=0 count
+RESULT control_rc_unmutated=0 count
+RESULT tally_neutered=98 count
+RESULT tally_unmutated=98 count
+RESULT thread_factor=1.0
+RESULT load1=12.85
+RESULT swapins=0
+JUDGE rc=0 secs=205 load1_start=14.31
+== D11-s6-06.base.log
+RESULT rows=21 count
+RESULT vacuous=1 count
+RESULT thread_factor=1.0
+RESULT load1=11.78
+RESULT swapins=0
+JUDGE rc=0 secs=66 load1_start=12.85
+== D11-s7-01.base.log
+night 1 decide: step exit 0 | outputs {} | subprocess.CalledProcessError: Command '['git', 'ls-files', '-z']' returned non-zero exit status 128.
+RESULT gate_job_green_after_crash=1 count
+RESULT unproven_lanes=6 lanes
+RESULT load1=11.68
+RESULT thread_factor=1.0
+RESULT swapins=0
+JUDGE rc=0 secs=21 load1_start=11.84
+== D11-s7-01.pert0.log
+night 1 decide: step exit 1 | outputs {} | subprocess.CalledProcessError: Command '['git', 'ls-files', '-z']' returned non-zero exit status 128.
+RESULT gate_job_green_after_crash=0 count
+RESULT unproven_lanes=0 lanes
+RESULT load1=11.68
+RESULT thread_factor=1.0
+RESULT swapins=0
+JUDGE rc=0 secs=18 load1_start=11.78
+== D11-s7-02.base.log
+JUDGE rc=2 secs=0 load1_start=11.78
+== D11-s7-02.pert0.log
+JUDGE rc=2 secs=0 load1_start=11.78
+== D11-s7-02.pert1.log
+JUDGE rc=2 secs=0 load1_start=11.78
+== D11-s7-04.base.log
+RESULT false_red_claims=1 count
+RESULT load1=11.78
+RESULT thread_factor=1.0
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1_start=11.78
+== D11-s7-04.pert0.log
+RESULT false_red_claims=0 count
+RESULT load1=11.78
+RESULT thread_factor=1.0
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=11.78
+== D11-s7-05.base.log
+RESULT unnoticed=20 cells
+RESULT inline_cells=20 cells
+RESULT tool_noticed=4 cells
+RESULT load1=13.27
+RESULT thread_factor=1.0
+RESULT swapins=0
+JUDGE rc=0 secs=304 load1_start=11.78

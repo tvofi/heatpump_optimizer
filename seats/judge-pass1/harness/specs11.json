@@ -1,0 +1,1 @@
+[{"name": "mutantbtn", "edits": [["custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js", "L(dhw ? \"menu.add_slot_dhw\" : \"menu.add_slot_space\")", "L(dhw ? \"menu.add_slot_space\" : \"menu.add_slot_space\")"]], "runs": []}]

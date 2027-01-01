@@ -1,0 +1,441 @@
+== D0-s1-01.base.log
+RESULT dhw_gain[winter_extreme/winter_mild/single-zone/dhw/plain/24h]=1.2489 SEK (parity_ok=True, shipped hot-water bill 12.939, plan bill 39.272)
+RESULT shipped_shortfall[winter_extreme/winter_mild/single-zone/dhw/plain/24h]=0.0000 K (priced 0.0; the DP plan's 0.0)
+RESULT dhw_gain[flat/winter_mild/single-zone/dhw/plain/24h]=0.2118 SEK (parity_ok=True, shipped hot-water bill 6.147, plan bill 35.150)
+RESULT shipped_shortfall[flat/winter_mild/single-zone/dhw/plain/24h]=0.0000 K (priced 0.0; the DP plan's 0.0)
+RESULT thread_factor=1.003
+RESULT load1=20.97
+RESULT swapins=0
+JUDGE rc=0 secs=6 load1_start=21.14
+== D0-s1-01.pert0.log
+RESULT dhw_gain[winter_extreme/winter_mild/single-zone/dhw/plain/24h]=0.0514 SEK (parity_ok=True, shipped hot-water bill 10.721, plan bill 37.399)
+RESULT shipped_shortfall[winter_extreme/winter_mild/single-zone/dhw/plain/24h]=0.0000 K (priced 0.0; the DP plan's 0.0)
+RESULT dhw_gain[flat/winter_mild/single-zone/dhw/plain/24h]=0.0279 SEK (parity_ok=True, shipped hot-water bill 5.647, plan bill 34.437)
+RESULT shipped_shortfall[flat/winter_mild/single-zone/dhw/plain/24h]=0.0000 K (priced 0.0; the DP plan's 0.0)
+RESULT thread_factor=1.001
+RESULT load1=20.73
+RESULT swapins=0
+JUDGE rc=0 secs=8 load1_start=20.97
+== D0-s1-02.base.log
+RESULT starts_gap[winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h]=0.8296 score (parity_ok=True, polish=0.0416, de=0.0000, production 166.834)
+RESULT starts_gap[flat/winter_cold/two-zone/dhw/valve-storage/24h]=0.0000 score (parity_ok=True, polish=0.0000, de=0.0000, production 132.215)
+RESULT thread_factor=1.000
+RESULT load1=17.29
+RESULT swapins=0
+JUDGE rc=0 secs=57 load1_start=20.73
+== D0-s1-02.pert0.log
+RESULT starts_gap[winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h]=3.6604 score (parity_ok=True, polish=0.0000, de=0.0000, production 169.665)
+RESULT starts_gap[flat/winter_cold/two-zone/dhw/valve-storage/24h]=0.1766 score (parity_ok=True, polish=0.0000, de=0.0000, production 132.391)
+RESULT thread_factor=1.000
+RESULT load1=20.37
+RESULT swapins=0
+JUDGE rc=0 secs=57 load1_start=17.29
+== D0-s1-71.base.log
+RESULT max_gap_non_flat=1.068326 SEK
+RESULT min_gap_non_flat=0.123655 SEK
+RESULT mean_gap_non_flat=0.566745 SEK
+RESULT loo_drop_most_favourable_mean=0.483149 SEK
+RESULT max_gap_flat_null=0.276908 SEK
+RESULT mean_gap_flat_null=0.106220 SEK
+RESULT non_flat_cells=7 count
+RESULT flat_cells=3 count
+RESULT step0_moves=4 count
+RESULT mpc_winter_extreme_cost_saving=-2.286836 SEK
+RESULT mpc_winter_extreme_viol_delta=0.001991 K-steps
+RESULT mpc_flat_cost_saving=3.118467 SEK
+RESULT mpc_flat_viol_delta=0.000000 K-steps
+RESULT all_feasible=1 bool
+RESULT thread_factor=1.0001 ratio
+RESULT load1=19.38 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=201 load1_start=20.37
+== D0-s1-72.base.log
+RESULT max_gap_non_flat=1.955966 SEK
+RESULT min_gap_non_flat=0.148989 SEK
+RESULT mean_gap_non_flat=0.830552 SEK
+RESULT loo_drop_most_favourable_mean=0.642983 SEK
+RESULT max_gap_flat_null=0.174753 SEK
+RESULT mean_gap_flat_null=0.124196 SEK
+RESULT non_flat_cells=7 count
+RESULT flat_cells=3 count
+RESULT step0_moves=9 count
+RESULT all_feasible=1 bool
+RESULT baseline_resolved_cap=2 count
+RESULT perturb_resolved_cap=99 count
+RESULT max_resolved_tried_baseline=2 count
+RESULT thread_factor=1.0001 ratio
+RESULT load1=18.37 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=138 load1_start=20.75
+== D0-s1-73.base.log
+RESULT unclipped_candidates_baseline=24 count
+RESULT unclipped_candidates_perturbed=0 count
+RESULT rank_inversions_baseline=3 count
+RESULT rank_inversions_perturbed=0 count
+RESULT top1_changed_baseline=1 count
+RESULT max_score_distortion_abs=55906.629266 SEK
+RESULT max_budgeted_obj_gain=0.000000 SEK
+RESULT null_no_pins_unclipped=0 count
+RESULT null_no_pins_distort=0.000000 SEK
+RESULT thread_factor=1.0005 ratio
+RESULT load1=17.70 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=23 load1_start=19.38
+== D0-s1-74.base.log
+RESULT max_gap_non_flat=2.956378 SEK
+RESULT min_gap_non_flat=0.021275 SEK
+RESULT mean_gap_non_flat=0.641991 SEK
+RESULT loo_drop_most_favourable_mean=0.311364 SEK
+RESULT max_gap_flat_null=0.142029 SEK
+RESULT mean_gap_flat_null=0.071014 SEK
+RESULT non_flat_cells=8 count
+RESULT flat_cells=2 count
+RESULT step0_moves=8 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=12.14 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=378 load1_start=18.37
+== D0-s2-01.base.log
+RESULT dhw_gap[winter_extreme/winter_mild/two-zone/dhw/plain/24h]=1.0200 SEK dE=1.020 of 44.1 step0=False evals=1217 cpu=3
+RESULT thread_factor=1.001 ratio
+RESULT load1=9.11 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=7 load1_start=9.58
+== D0-s2-01.pert0.log
+RESULT dhw_gap[winter_extreme/winter_mild/two-zone/dhw/plain/24h]=0.0000 SEK dE=0.000 of 41.3 step0=False evals=0 cpu=1
+RESULT thread_factor=1.008 ratio
+RESULT load1=9.11 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=3 load1_start=9.11
+== D0-s2-72.base.log
+RESULT cells=20 count
+RESULT errors=0 count
+RESULT nonflat_hits_gt_0_01=3 count
+RESULT flat_hits_gt_0_01=0 count
+RESULT step0_flips=0 count
+RESULT max_gap_obj=0.096120 sek_eq
+RESULT max_gap_pct=0.5609 pct
+RESULT max_flat_gap_obj=0.007287 sek_eq
+RESULT max_pert_residual=0.000000 sek_eq
+RESULT loo_min_sum=0.172728 sek_eq
+RESULT out_path=/tmp/tmp.GsqXdXFahQ/f2_open_clean.jsonl path
+RESULT wall_s=376.578 s
+RESULT cpu_s=155.616 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=20.75 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=377 load1_start=9.11
+== D0-s2-74.base.log
+RESULT cells=3 count
+RESULT nonflat_hits_gt_0_05=2 count
+RESULT flat_hits_gt_0_05=1 count
+RESULT max_gap_obj=1.410879 sek_eq
+RESULT max_gap_pct=0.9649 pct
+RESULT max_gap_cell=winter_narrow/winter_cold/two-zone/dhw/wood/24h cell
+RESULT max_flat_gap_obj=0.521024 sek_eq
+RESULT out_path=/tmp/tmp.eZ3tOHzw0l/f4_wood_extra.jsonl path
+RESULT wall_s=161.399 s
+RESULT cpu_s=66.514 s
+RESULT thread_factor=1.0001 ratio
+RESULT load1=21.14 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=162 load1_start=8.94
+== D14-s2-01.base.log
+RESULT base_rc=0 status
+RESULT classes_read=27 count
+RESULT recorded_slack=13 seams
+RESULT classes_with_slack=7 count
+RESULT planted_accepted=2 of 2
+RESULT perturbed_accepted=0 of 2
+RESULT load1=8.24
+JUDGE rc=0 secs=122 load1_start=7.30
+== D14-s2-02.base.log
+RESULT pause_cancels=1 count
+RESULT misread_as_class=1 count
+RESULT null_bot=0 count
+RESULT perturbed_with_pause_record=0 count
+JUDGE rc=0 secs=0 load1_start=7.30
+== D14-s2-03.base.log
+RESULT flagged_by_full=4 count
+RESULT missed_by_gate=2 count
+RESULT perturbed_missed=0 count (the ratchet judging with its card arm)
+RESULT load1=9.10
+JUDGE rc=0 secs=903 load1_start=7.30
+== D14-s2-03.pert0.log
+RESULT flagged_by_full=4 count
+RESULT missed_by_gate=2 count
+RESULT perturbed_missed=0 count (the ratchet judging with its card arm)
+RESULT load1=8.94
+JUDGE rc=0 secs=881 load1_start=8.24
+== D14-s2-04.base.log
+RESULT dead_commands=3 classes of 3
+RESULT null_dead=0 count
+RESULT perturbed_dead=3 classes of 3
+JUDGE rc=0 secs=34 load1_start=9.10
+== D14-s2-04.pert0.log
+RESULT dead_commands=3 classes of 3
+RESULT null_dead=0 count
+RESULT perturbed_dead=3 classes of 3
+JUDGE rc=0 secs=27 load1_start=9.36
+== D14-s2-05.base.log
+RESULT judged_reads=69 count
+RESULT unjudged_reads=2 count
+RESULT unjudged_modules=2 count
+RESULT unproduced_unjudged=0 count
+RESULT planted_accepted=1 of 1
+RESULT null_accepted=0 of 1
+RESULT perturbed_accepted=0 of 1
+JUDGE rc=0 secs=21 load1_start=9.71
+== D14-s2-71.base.log
+RESULT mode=baseline flag
+RESULT torn_alive=5 count
+RESULT gates_remaining=5 count
+RESULT total_coordinators=5 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.58 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=9.58
+== D14-s2-71.pert0.log
+RESULT mode=perturb flag
+RESULT torn_alive=0 count
+RESULT gates_remaining=0 count
+RESULT total_coordinators=5 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.58 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=9.58
+== D14-s2-72.base.log
+RESULT mode=baseline flag
+RESULT leaked_early_return=1 count
+RESULT leaked_exception=2 count
+RESULT leaked_attrs=3 count
+RESULT thread_factor=0.999 ratio
+RESULT load1=9.58 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=9.58
+== D14-s2-72.pert0.log
+RESULT mode=perturb flag
+RESULT leaked_early_return=0 count
+RESULT leaked_exception=0 count
+RESULT leaked_attrs=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.58 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=9.58
+== D14-s2-73.base.log
+RESULT mode=baseline flag
+RESULT class_count=25 count
+RESULT class_minutes_lost=260.3 minutes
+RESULT unattributed_live=2 count
+RESULT examined=36 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.58 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=9.58
+== D14-s2-73.pert0.log
+RESULT mode=perturb_bot flag
+RESULT class_count=0 count
+RESULT class_minutes_lost=0.0 minutes
+RESULT unattributed_live=2 count
+RESULT examined=36 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.58 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=9.58
+== D14-s2-74.base.log
+RESULT fold_ledger_checks_class_ratchet=0 flag
+RESULT open_but_ratcheted=2 classes
+RESULT stale_count=6 classes
+RESULT drift=8 classes
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.58 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=9.58
+== D14-s2-74.pert0.log
+RESULT fold_ledger_checks_class_ratchet=0 flag
+RESULT open_but_ratcheted=0 classes
+RESULT stale_count=0 classes
+RESULT drift=0 classes
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.58 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=9.58
+== D14-s2-75.base.log
+JUDGE rc=2 secs=0 load1_start=9.58
+== D14-s3-01.base.log
+RESULT closed_round=12 round
+RESULT judge_records=[] rounds
+RESULT violations_absent=0 violations rc=0
+RESULT violations_planted=1 violations rc=1 ['UNPLACED: R12 D0-s1-99 (../../../tmp/tmp.NFhcVUGBGV/tmphnphau7f/JUDGE.json) is in no class']
+RESULT ledger_r12_classes=2 classes ['N-record-before-send', 'N-untracked-task']
+RESULT issue_r12_classes=16 classes
+RESULT issue_classes_absent_from_ledger_r12=16 classes
+RESULT minted_absent=4 classes ['N12-scope-mismatch', 'N12-feature-ungated', 'N12-objective-shape', 'N12-reset-scope']
+RESULT thread_factor=1.0
+RESULT load1=17.70
+RESULT swapins=0
+JUDGE rc=0 secs=3 load1_start=17.70
+== D14-s3-02.base.log
+RESULT ins_asis_calls=790 gates
+RESULT ins_asis_off_clock=342 gates {'pump_arbiter.py:live_power_kw': 262, 'fault_hold.py:holding': 23, 'duty_switch.py:<genexpr>': 9, 'pump_arbiter.py:<genexpr>': 32, 'duty_switch.py:approach_inputs': 16}
+RESULT ins_asis_false_stale=170 readings {'dhw_temp_entity': 17, 'heat_pump_supply_temp_entity': 8, 'heat_pump_power_entity': 128, 'heat_pump_defrost_entity': 4, 'heat_pump_backup_heater_entity': 4, 'heat_pump_dhw_booster_entity': 4, 'heat_pump_fault_entity': 5}
+RESULT ins_asis_replay_offenders=0 rows
+RESULT thread_factor=1.000
+RESULT ins_frozen_calls=790 gates
+RESULT ins_frozen_off_clock=0 gates {}
+RESULT ins_frozen_false_stale=0 readings {}
+RESULT ins_frozen_replay_offenders=0 rows
+RESULT thread_factor=1.000
+RESULT ins_fault_asis_calls=769 gates
+RESULT ins_fault_asis_off_clock=321 gates {'pump_arbiter.py:live_power_kw': 242, 'fault_hold.py:holding': 23, 'duty_switch.py:<genexpr>': 8, 'pump_arbiter.py:<genexpr>': 32, 'duty_switch.py:approach_inputs': 16}
+RESULT ins_fault_asis_false_stale=160 readings {'dhw_temp_entity': 16, 'heat_pump_fault_entity': 8, 'heat_pump_supply_temp_entity': 8, 'heat_pump_power_entity': 116, 'heat_pump_defrost_entity': 4, 'heat_pump_backup_heater_entity': 4, 'heat_pump_dhw_booster_entity': 4}
+RESULT ins_fault_asis_replay_offenders=0 rows
+RESULT ins_fault_asis_fault_held=20 of 23 calls
+RESULT thread_factor=1.000
+RESULT ins_fault_frozen_calls=769 gates
+RESULT ins_fault_frozen_off_clock=0 gates {}
+RESULT ins_fault_frozen_false_stale=0 readings {}
+RESULT ins_fault_frozen_replay_offenders=0 rows
+RESULT ins_fault_frozen_fault_held=20 of 23 calls
+RESULT thread_factor=1.000
+RESULT ins_base_published_diff_asis_vs_frozen=0 series []
+RESULT ins_fault_published_diff_asis_vs_frozen=0 series []
+RESULT load1=12.72
+RESULT swapins=0
+JUDGE rc=0 secs=540 load1_start=17.70
+== D14-s3-03.base.log
+RESULT delivered_listeners=2 listeners ['sensor.heat_pump_power']
+RESULT delivered_delivered=276 calls
+RESULT delivered_kwh=2.745 kWh recorded=2.745
+RESULT delivered_sek=1.202 SEK recorded=1.202
+RESULT delivered_cost_error=-0.00 %
+RESULT delivered_offenders=0 rows
+RESULT thread_factor=1.009
+RESULT asis_listeners=2 listeners ['sensor.heat_pump_power']
+RESULT asis_delivered=0 calls
+RESULT asis_kwh=2.745 kWh recorded=2.745
+RESULT asis_sek=1.147 SEK recorded=1.202
+RESULT asis_cost_error=-4.58 %
+RESULT asis_offenders=0 rows
+RESULT thread_factor=1.008
+RESULT load1=12.04
+RESULT swapins=0
+JUDGE rc=0 secs=17 load1_start=12.14
+== D14-s3-04.base.log
+RESULT celsius_no_default=0 offenders []
+RESULT fahrenheit_no_default=6 offenders ['sensor.heat_pump_optimizer_outdoor_temperature_optimizer=5.0', 'sensor.heat_pump_optimizer_outdoor_temperature_optimizer=5.0', 'sensor.heat_pump_optimizer_indoor_temperature_optimizer=22.0', 'sensor.heat_pump_optimizer_upper_floor_temperature=22.0']
+RESULT fahrenheit_normalised_no_default=0 offenders []
+RESULT flagged_values_that_differ=0 series ['climate.heat_pump_optimizer', 'sensor.heat_pump_optimizer_floor_heating_return_temperature', 'sensor.heat_pump_optimizer_indoor_temperature_optimizer', 'sensor.heat_pump_optimizer_outdoor_temperature_optimizer', 'sensor.heat_pump_optimizer_upper_floor_temperature']
+RESULT thread_factor=1.0
+RESULT load1=13.47
+RESULT swapins=0
+JUDGE rc=0 secs=514 load1_start=12.04
+== D14-s3-05.base.log
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command 'git -C /root/work/base archive 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 | tar -x -C /tmp/tmp.FRsWHnZIeH/slack-d7b_bfw7' returned non-zero exit status 2.
+JUDGE rc=1 secs=1 load1_start=12.72
+== D14-s3-06.base.log
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command 'git archive 7aaeca63f4 | tar -x -C /tmp/tmp.gxnUXjIIoq/cp-s18ncklj; git show 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894:tests/replay/synthetic-dhw-only.json > /tmp/tmp.gxnUXjIIoq/cp-s18ncklj/tests/replay/synthetic-dhw-only.json' returned non-zero exit status 2.
+JUDGE rc=1 secs=0 load1_start=12.75
+== D14-s3-72.base.log
+# base {'t': '2026-01-14T23:00:00+00:00', 'n_samples': 0, 'outdoor_hours': 0.0, 'outdoor_sek_per_month': 0.0}
+# base {'t': '2026-01-14T23:30:00+00:00', 'n_samples': 1, 'outdoor_hours': 720.0, 'outdoor_sek_per_month': 65.42}
+# base {'t': '2026-01-15T00:00:00+00:00', 'n_samples': 2, 'outdoor_hours': 360.0, 'outdoor_sek_per_month': 16.36}
+# base {'t': '2026-01-15T00:30:00+00:00', 'n_samples': 3, 'outdoor_hours': 240.0, 'outdoor_sek_per_month': 7.41}
+# base {'t': '2026-01-15T01:00:00+00:00', 'n_samples': 4, 'outdoor_hours': 180.0, 'outdoor_sek_per_month': 4.21}
+RESULT outdoor_hours_n1=720.0 h
+RESULT outdoor_hours_n4=180.0 h
+RESULT outdoor_sek_n1=65.42 SEK
+RESULT outdoor_sek_n4=4.21 SEK
+RESULT n1_over_n4_ratio=15.54 ratio
+RESULT perturbed_outdoor_hours_n1=0.0 h
+RESULT perturbed_outdoor_sek_n1=0.00 SEK
+RESULT thread_factor=1.006 ratio
+RESULT load1=12.18 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=12 load1_start=12.75
+== D14-s3-75.base.log
+RESULT true_month_kwh_duty25=540.0 kWh
+RESULT reported_month_kwh_duty25=135.0 kWh
+RESULT understate_factor_duty25=4.00 ratio
+RESULT reported_sek_duty25=14.60 SEK
+RESULT perturbed_month_kwh_duty25=540.0 kWh
+RESULT perturbed_understate_factor_duty25=1.00 ratio
+RESULT perturbed_sek_duty25=58.41 SEK
+RESULT null_100pct_duty_factor=1.00 ratio
+RESULT thread_factor=1.060 ratio
+RESULT load1=12.18 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=12.18
+== D14-s3-77.base.log
+RESULT missed_monetary_offenders=2 count
+RESULT perturbed_missed_monetary_offenders=0 count
+RESULT control_eur_flagged=0 count
+RESULT perturbed_control_eur_flagged=0 count
+RESULT control_bad_len_flagged=1 count
+RESULT thread_factor=0.992 ratio
+RESULT load1=12.18 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=12.18
+== D14-s3-78.base.log
+# dropped_detail={"DhwProfileLearner.async_load_draws": 1, "DhwProfileLearner.async_load_profile": 1, "HeatPumpOptimizerCoordinator._async_load_accuracy": 1, "HeatPumpOptimizerCoordinator._async_load_energy_totals": 1, "HeatPumpOptimizerCoordinator._async_load_ledger": 1, "HeatPumpOptimizerCoordinator._async_load_manual_plan": 1, "HeatPumpOptimizerCoordinator._async_load_price_model": 1, "HeatPump
+RESULT dropped_task_count=20 count
+RESULT dropped_distinct_coroutines=16 count
+RESULT base_executed_task_count=0 count
+RESULT perturbed_dropped_task_count=0 count
+RESULT perturbed_executed_task_count=20 count
+RESULT thread_factor=1.006 ratio
+RESULT load1=11.77 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=13 load1_start=12.08
+== D9-s3-01.base.log
+RESULT scenarios=55 count
+RESULT sampled[zones]=0 count
+RESULT sampled[valve_hold]=0 count
+RESULT sampled[dhw_wood_coil]=0 count
+RESULT plant[winter/coil] does not have shape dhw_wood_coil
+RESULT sampled[two_zone]=31 count
+RESULT work[zones | winter/zones/space]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=2846->5969
+RESULT work[zones | winter/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=3970->8253
+RESULT work[zones | shoulder/zones/space]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1088->2572
+RESULT work[zones | shoulder/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1294->2520
+RESULT work[zones | flat/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=4608->9725
+RESULT flags[zones]=0 count
+RESULT work[valve_hold | winter/hold]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=396->829
+RESULT work[valve_hold | shoulder/hold]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1815->3874
+RESULT flags[valve_hold]=0 count
+RESULT flags[dhw_wood_coil]=0 count
+RESULT work[two_zone | winter/start-price]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=2770->5203
+RESULT flags[two_zone]=4 count
+RESULT thread_factor=1.0001
+RESULT load1=13.07
+RESULT swapins=0 count
+JUDGE rc=0 secs=160 load1_start=11.77
+== D9-s3-01.pert0.log
+RESULT scenarios=56 count
+RESULT sampled[zones]=1 count
+RESULT sampled[valve_hold]=0 count
+RESULT sampled[dhw_wood_coil]=0 count
+RESULT plant[winter/coil] does not have shape dhw_wood_coil
+RESULT sampled[two_zone]=31 count
+RESULT work[zones | winter/zones/space]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=3189->6356
+RESULT work[zones | winter/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=4136->8242
+RESULT work[zones | shoulder/zones/space]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1154->2418
+RESULT work[zones | shoulder/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1259->2493
+RESULT work[zones | flat/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=4381->9376
+RESULT flags[zones]=1 count
+RESULT work[valve_hold | winter/hold]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=383->818
+RESULT work[valve_hold | shoulder/hold]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1554->3271
+RESULT flags[valve_hold]=0 count
+RESULT flags[dhw_wood_coil]=0 count
+RESULT work[two_zone | winter/start-price]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=2292->4079
+RESULT flags[two_zone]=4 count
+RESULT thread_factor=1.0001
+RESULT load1=14.36
+RESULT swapins=0 count
+JUDGE rc=0 secs=164 load1_start=13.07
+== D9-s3-02.base.log
+
+== D9-s3-02.pert0.log
+

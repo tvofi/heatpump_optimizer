@@ -1,0 +1,2146 @@
+== archline.D5-s1-04.log
+# PYTHONPATH=tests/hastub REPO=$REPO python3 dev/audit/rounds/round13/D5/s1/truth.py
+# edits [['docs/architecture.md', 'Each is reached through a Home Assistant entity or\n  service, never imported.', 'The card, Open-Meteo and Tibber are reached directly.']]
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/root/work/mt/archline.tree', 'ls-tree', '-r', '--name-only', '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894']' returned non-zero exit status 128.
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/root/venv-ci/bin/python3', '/root/work/mt/archline.tree/tools/audit/check_scopes.py', '--repo', '/root/work/mt/archline.tree', '--ref', '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894', '--seat', 'D5-s1']' returned non-zero exit status 1.
+JUDGE rc=1 secs=0 load1=6.05
+== archline.D5-s2-68.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/architecture.md
+# edits [['docs/architecture.md', 'Each is reached through a Home Assistant entity or\n  service, never imported.', 'The card, Open-Meteo and Tibber are reached directly.']]
+RESULT rows=1 claims
+RESULT contradicted=0 units
+RESULT files=0 files
+RESULT thread_factor=1.00
+RESULT load1=6.05
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1=6.05
+== boostceil.D16-s1-03.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1/boost_top.py
+# edits [['custom_components/heatpump_optimizer/const.py', 'FLOW_HEAT_C_MAX: Final = 70.0', 'FLOW_HEAT_C_MAX: Final = 90.0']]
+RESULT boost_over_idle_max60=60.0 degC (full step 55.0, shortfall 0.0 K)
+RESULT boost_over_partial_max60=60.0 degC (full step 55.0, shortfall 0.0 K)
+RESULT boost_over_idle_max70=70.0 degC (full step 55.0, shortfall 0.0 K)
+RESULT boost_over_partial_max70=70.0 degC (full step 55.0, shortfall 0.0 K)
+RESULT boost_over_idle_max71=71.0 degC (full step 55.0, shortfall 0.0 K)
+RESULT boost_over_partial_max71=71.0 degC (full step 55.0, shortfall 0.0 K)
+RESULT boost_over_idle_max75=75.0 degC (full step 55.0, shortfall 0.0 K)
+RESULT boost_over_partial_max75=75.0 degC (full step 55.0, shortfall 0.0 K)
+RESULT boost_over_idle_max80=80.0 degC (full step 55.0, shortfall 0.0 K)
+RESULT boost_over_partial_max80=80.0 degC (full step 55.0, shortfall 0.0 K)
+RESULT perturbed_over_idle_max75=75.0 degC
+RESULT perturbed_over_partial_max75=75.0 degC
+RESULT known_open_03_indoor_overlay_True=23.0 degC (entity max 30, max_temp 23.0)
+RESULT known_open_03_indoor_overlay_False=21.5 degC (entity max 30, max_temp 23.0)
+RESULT known_open_02_gate_over_cold_tank=10.0 K
+RESULT thread_factor=1.00
+RESULT load1=12.01
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=12.01
+== boostceil.D16-s1-73.log
+# OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py
+# edits [['custom_components/heatpump_optimizer/const.py', 'FLOW_HEAT_C_MAX: Final = 70.0', 'FLOW_HEAT_C_MAX: Final = 90.0']]
+RESULT s71_switch_unavail_calls=1 count
+RESULT s71_switch_unavail_ledger_writes=1 count
+RESULT s71_switch_retry_after_return=0 count
+RESULT s71_mode_unavail_returned_true=1 bool
+RESULT s71_mode_unavail_calls=1 count
+RESULT s71_pert_guarded_writes=0 count
+RESULT s71_pert_guarded_calls=0 count
+RESULT s71_return_heating_masked=0 bool
+RESULT s72_sent_c=60 C
+RESULT s72_credited=0 bool
+RESULT s72_free_sent_c=60 C
+RESULT s72_free_credited=0 bool
+RESULT s72_ctrl_step2_sent_c=62 C
+RESULT s72_ctrl_step2_credited=1 bool
+RESULT s72_ctrl_60_sent_c=60 C
+RESULT s72_ctrl_60_credited=1 bool
+RESULT s72_pert_roundup_sent_c=65 C
+RESULT s72_pert_roundup_credited=1 bool
+RESULT s73_partial_c=40 C
+RESULT s73_boost_max75_ceil50_c=50 C
+RESULT s73_boost_max75_ceil55_c=75 C
+RESULT s73_boost_nomax_ceil55_c=42 C
+RESULT s73_global_boost_max75_ceil50_c=50 C
+RESULT s73_pert_max65_ceil50_c=50 C
+RESULT s73_ctrl_max55_ceil55_c=55 C
+RESULT s74_idle_noswitch_dhw_c=50 C
+RESULT s74_idle_unknown_mode_dhw_c=50 C
+RESULT s74_idle_indoor_space_c=21 C
+RESULT s74_pert_switch_on_dhw_c=30 C
+RESULT s74_pert_gated_indoor_space_c=10 C
+RESULT s75_number_below_min=0.1 units
+RESULT s75_pert_number_min20_below=0.0 units
+RESULT s75_climate_f_below_min=0.1 F
+RESULT s75_night_below_min=0.5 units
+RESULT s75_pert_night_min0_below=0.0 units
+RESULT s76_persistent_sent=3 K
+RESULT s76_persistent_recorded=2.6 K
+RESULT s76_persistent_band_overshoot_k=0.4 K
+RESULT s76_pert_aligned_overshoot_k=0.0 K
+RESULT s76_offset_f_sent=4 F
+RESULT s76_offset_f_band_overshoot_k=0.2222 K
+RESULT s76_pert_offset_k_overshoot_k=0.0 K
+RESULT s77_unavail_async_calls=0 count
+RESULT s77_unavail_recorded_count=1 count
+RESULT s77_unavail_recorded_written=2.0 K
+RESULT s77_pert_rolled_back_count=0 count
+RESULT known_open_D16_s1_02_dhw_c=30 C
+RESULT known_open_D16_s1_03_space_c=21 C
+RESULT known_open_D16_s1_03_max_c=23.0 C
+RESULT known_open_D16_s1_04_stale_handback_calls=1 count
+RESULT known_open_D16_s1_04_is_stale=1 bool
+RESULT p2_null_dhw_c=20 C
+RESULT p2_null_violations=0 count
+RESULT p2_doc_only_dhw_c=20 C
+RESULT p2_doc_only_violations=0 count
+RESULT p2_doc_and_code_dhw_c=50 C
+RESULT p2_doc_and_code_violations=1 count
+RESULT nf_flow_monotonic_ok=1 bool
+== cardids.D8-s3-02.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3/m5_gate_reads.py
+# edits [['js+', 'custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', '\n// "sensor.heat_pump_optimizer_away"\n// "sensor.heat_pump_optimizer_away_mode"\n// "sensor.heat_pump_optimizer_away_return"\n// "sensor.heat_pump_optimizer_blank"\n// "sensor.heat_pump_optimizer_block_dhw"\n// "sensor.heat_pump_optimizer_block_space"\n// "sensor.heat_pump_optimizer_boost_space"\n// "sensor.
+RESULT card_reads_default_off=6 count
+RESULT unseen_reads=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=7.22 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=7.22
+== cardids.D8-s3-78.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_card_gate.py
+# edits [['js+', 'custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', '\n// "sensor.heat_pump_optimizer_away"\n// "sensor.heat_pump_optimizer_away_mode"\n// "sensor.heat_pump_optimizer_away_return"\n// "sensor.heat_pump_optimizer_blank"\n// "sensor.heat_pump_optimizer_block_dhw"\n// "sensor.heat_pump_optimizer_block_space"\n// "sensor.heat_pump_optimizer_boost_space"\n// "sensor.
+RESULT card_ids_seen=51 count
+RESULT card_disabled_missed=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=7.13 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=7.13
+== circ.D16-s1-79.log
+# OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py
+# edits [['custom_components/heatpump_optimizer/pump_schedule.py', 'abs(finite_float(action.get("displace_value"), 0.0)) > 0.01', 'False']]
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/root/work/mt/circ.tree', 'archive', 'v11.3.5', 'custom_components/heatpump_optimizer', 'tests/harness.py', 'tests/hastub']' returned non-zero exit status 128.
+JUDGE rc=1 secs=6 load1=13.09
+== circ.D17-s1-02.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/n_circ.py
+# edits [['custom_components/heatpump_optimizer/pump_schedule.py', 'abs(finite_float(action.get("displace_value"), 0.0)) > 0.01', 'False']]
+RESULT idle_warm_no_curve=24 count
+RESULT paused_warm_no_curve=22 count
+RESULT idle_warm_no_curve_perturbed=24 count
+RESULT paused_warm_no_curve_perturbed=22 count
+RESULT idle_warm_valve_buffer=24 count
+RESULT paused_warm_valve_buffer=24 count
+RESULT idle_cold_house=7 count
+RESULT paused_cold_house=0 count
+RESULT idle_warm_curve_output=24 count
+RESULT paused_warm_curve_output=22 count
+RESULT idle_warm_curve_perturbed=24 count
+RESULT paused_warm_curve_perturbed=22 count
+RESULT thread_factor=1.008
+RESULT load1=11.68994140625
+JUDGE rc=0 secs=84 load1=11.69
+== contin.D0-s1-71.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/f1_dhw_twozone_continuation.py
+# edits [['custom_components/heatpump_optimizer/optimizer.py', '           if opt.model.params.nzone_active else {}))', '           if opt.model.params.nzone_active else {"move_starts": partial(_with_continuation, opt, pair, bounds, args=(dhw_plan,))}))'], ['custom_components/heatpump_optimizer/optimizer.py', 'cands: list[np.ndarray], maxiter: int, score_batch: Callable[..., Any] | None = None,\n)
+RESULT max_gap_non_flat=0.000000 SEK
+RESULT min_gap_non_flat=0.000000 SEK
+RESULT mean_gap_non_flat=0.000000 SEK
+RESULT loo_drop_most_favourable_mean=0.000000 SEK
+RESULT max_gap_flat_null=0.000000 SEK
+RESULT mean_gap_flat_null=0.000000 SEK
+RESULT non_flat_cells=7 count
+RESULT flat_cells=3 count
+RESULT step0_moves=0 count
+RESULT mpc_winter_extreme_cost_saving=0.000000 SEK
+RESULT mpc_winter_extreme_viol_delta=0.000000 K-steps
+RESULT mpc_flat_cost_saving=0.000000 SEK
+RESULT mpc_flat_viol_delta=0.000000 K-steps
+RESULT all_feasible=1 bool
+RESULT thread_factor=1.0001 ratio
+RESULT load1=15.48 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=125 load1=15.48
+== contin.D0-s2-74.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f4_dhw_continuation.py --profiles winter_narrow,winter_moderate,flat --weathers winter_cold --plants wood --out $TMPDIR/f4_wood_extra.jsonl
+# edits [['custom_components/heatpump_optimizer/optimizer.py', '           if opt.model.params.nzone_active else {}))', '           if opt.model.params.nzone_active else {"move_starts": partial(_with_continuation, opt, pair, bounds, args=(dhw_plan,))}))'], ['custom_components/heatpump_optimizer/optimizer.py', 'cands: list[np.ndarray], maxiter: int, score_batch: Callable[..., Any] | None = None,\n)
+RESULT cells=3 count
+RESULT nonflat_hits_gt_0_05=0 count
+RESULT flat_hits_gt_0_05=0 count
+RESULT max_gap_obj=0.000000 sek_eq
+RESULT max_gap_pct=0.0000 pct
+RESULT max_gap_cell=winter_narrow/winter_cold/two-zone/dhw/wood/24h cell
+RESULT max_flat_gap_obj=0.000000 sek_eq
+RESULT out_path=/tmp/tmp.OyV5G00dDF/f4_wood_extra.jsonl path
+RESULT wall_s=57.275 s
+RESULT cpu_s=40.671 s
+RESULT thread_factor=1.0001 ratio
+RESULT load1=13.85 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=58 load1=13.85
+== converts.D5-s3-12.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/c1_false.py --file /inputs.py
+# edits [['custom_components/heatpump_optimizer/inputs.py', 'reports unit %r, which no reader converts; "', 'reports unit %r, which this read does not convert; "']]
+RESULT c1_false[M4:inputs.py]=9 units
+RESULT c1_false[M3:inputs.py]=0 units
+RESULT c1_false_total=9 units
+RESULT thread_factor=1.00
+RESULT load1=5.27
+RESULT swapins=0
+JUDGE rc=0 secs=6 load1=5.27
+== converts.D6-s5-01.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/message_probes.py
+# edits [['custom_components/heatpump_optimizer/inputs.py', 'reports unit %r, which no reader converts; "', 'reports unit %r, which this read does not convert; "']]
+RESULT flow_units_denied=0 units
+RESULT null_control_celsius_logs=0 logs
+RESULT budget_overstatement[4]=1 writes
+RESULT budget_overstatement[8]=1 writes
+RESULT budget_overstatement[12]=1 writes
+RESULT thread_factor=1.00
+RESULT load1=5.27
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1=5.27
+== cop.D8-s1-04.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/cop_outdoor.py
+# edits [['custom_components/heatpump_optimizer/sensor.py', '        cop = payload_number(model.compute_cop(data.get("outdoor_temperature", 5.0)))', '        temp, _src = effective_outdoor(data)\n        if temp is None:\n            return None\n        cop = payload_number(model.compute_cop(temp))']]
+RESULT invented_cop_nothing=0 count
+RESULT invented_cop_never=0 count
+RESULT invented_cop_thermometer=0 count
+RESULT invented_cop_forecast=0 count
+RESULT monthly_savings_given_open_month= True 12.35
+RESULT finalize_button_available= [True, False]
+RESULT thread_factor=1.010
+RESULT load1=10.58
+RESULT swapins=0 count
+JUDGE rc=0 secs=99 load1=10.58
+== cop.D8-s1-71.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h71_observed_modelled_cop.py
+# edits [['custom_components/heatpump_optimizer/sensor.py', '        cop = payload_number(model.compute_cop(data.get("outdoor_temperature", 5.0)))', '        temp, _src = effective_outdoor(data)\n        if temp is None:\n            return None\n        cop = payload_number(model.compute_cop(temp))']]
+RESULT modelled_cop_missing=2.45 cop
+RESULT current_cop_missing=2.45 cop
+RESULT cop_gap_missing=0.00 cop
+RESULT modelled_cop_stale=2.45 cop
+RESULT cop_gap_stale=0.00 cop
+RESULT cop_gap_perturbed=0.00 cop
+RESULT cop_gap_fixed_patch=0.00 cop
+RESULT cop_gap_null=0.00 cop
+RESULT thread_factor=1.000 ratio
+RESULT load1=13.92 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=13.92
+== cop.D8-s3-71.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_observed_cop.py
+# edits [['custom_components/heatpump_optimizer/sensor.py', '        cop = payload_number(model.compute_cop(data.get("outdoor_temperature", 5.0)))', '        temp, _src = effective_outdoor(data)\n        if temp is None:\n            return None\n        cop = payload_number(model.compute_cop(temp))']]
+RESULT modelled_cop_mismatches=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=13.92 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1=13.92
+== covers.D4-s1-04.log
+# NODE_PATH=/opt/node22/lib/node_modules node dev/audit/rounds/round13/D4/s1/copy.mjs
+# edits [['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'L(`receipt.line_${n}`).toLowerCase()', 'L(`receipt.line_${n}`)']]
+RESULT dot_decimals_da=223 count
+RESULT states_with_dot_decimals_da=37 count
+RESULT dot_decimals_de=223 count
+RESULT states_with_dot_decimals_de=37 count
+RESULT dot_decimals_fi=223 count
+RESULT states_with_dot_decimals_fi=37 count
+RESULT dot_decimals_nb=223 count
+RESULT states_with_dot_decimals_nb=37 count
+RESULT dot_decimals_sv=223 count
+RESULT states_with_dot_decimals_sv=37 count
+RESULT dot_decimals_en=0 count
+RESULT states_with_dot_decimals_en=0 count
+RESULT ampm_24=313 count
+RESULT states_with_ampm_24=35 count
+RESULT ampm_12=313 count
+RESULT states_with_ampm_12=35 count
+RESULT de_lowered=0 count
+RESULT threw=0 count
+RESULT thread_factor=1 ratio
+RESULT load1=15.15 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=75 load1=15.15
+== covers.D4-s3-05.log
+# NODE_PATH=/opt/node22/lib/node_modules HPO_PLANDATA=/tmp/judgepd/plandata.json node dev/audit/rounds/round13/D4/s3/findings.mjs
+# edits [['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'L(`receipt.line_${n}`).toLowerCase()', 'L(`receipt.line_${n}`)']]
+RESULT tooltip_sek_distinct_times=72 count
+RESULT tooltip_sek_steps=72 count
+RESULT tooltip_sek_worst_error=5.3 %
+RESULT tooltip_sek_plan_prices=6 count
+RESULT tooltip_sek_shown_prices=6 count
+RESULT tooltip_sek_steps_off_over_5pct=4 count
+RESULT tooltip_eur_distinct_times=72 count
+RESULT tooltip_eur_steps=72 count
+RESULT tooltip_eur_worst_error=42.9 %
+RESULT tooltip_eur_plan_prices=6 count
+RESULT tooltip_eur_shown_prices=3 count
+RESULT tooltip_eur_steps_off_over_5pct=48 count
+RESULT legend_gap_min=72.3 px
+RESULT legend_gap_max=96.1 px
+RESULT legend_cells_over_8px=36 of 36
+RESULT bar_start_spread_max=7.2 px
+RESULT bar_cells_misaligned=36 of 36
+RESULT lowercased_nouns_de=0 count
+RESULT lowercased_nouns_en=2 count
+RESULT amount_split_375=20 of 96 cells
+RESULT amount_split_1280=0 count
+RESULT replay_axis_px_375=10.27 px (title 18, its own sentence 13)
+RESULT replay_axis_px_768=12.65 px (title 18, its own sentence 13)
+RESULT replay_axis_px_1280=21.67 px (title 18, its own sentence 13)
+RESULT replay_axis_px_1920=30.14 px (title 22.95, its own sentence 16.58)
+RESULT dot_decimals_in_comma_locales=99 count (sv, de, nb)
+RESULT comma_decimals_in_comma_locales=0 count
+RESULT dot_decimals_en_control=33 count
+RESULT ampm_with_time_format_24_enGB=16 count
+RESULT ampm_with_time_format_24_sv_control=0 count
+RESULT away_field_props_differ_light=3 of 4
+RESULT away_field_props_differ_dark=4 of 4
+RESULT percent_styles_en=2 spaced+tight
+RESULT percent_styles_sv=2 spaced+tight
+RESULT percent_styles_de=2 spaced+tight
+RESULT thread_factor=1 (Node, no BLAS)
+RESULT load1=13.93 
+RESULT swapins=0 count
+JUDGE rc=0 secs=38 load1=13.93
+== deadreads.D7-s1-03.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/unread.py --perturb --ratchet
+# edits [['+', 'custom_components/heatpump_optimizer/optimizer.py', '\n\ndef _judge_reads(x: Any) -> Any:\n    return x.store_flux, x.space_drivers, x._last_separable, x._slab_fit_used, x.windows_learned, x._step_buffer_refused\n']]
+RESULT unread_record_fields_perturbed=6 count
+RESULT unread_members_a_ratchet_row_counts=3 count
+RESULT ratchet_dead_rows_moved_by_ten_more=0 count
+RESULT unread_record_fields_with_ten_more=17 count
+RESULT record_fields=2553 count
+RESULT unread_record_fields=7 count
+RESULT instance_attributes=758 count
+RESULT unread_instance_attributes=6 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.30 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=55 load1=11.52
+== deadreads.D7-s3-73.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py
+# edits [['+', 'custom_components/heatpump_optimizer/optimizer.py', '\n\ndef _judge_reads(x: Any) -> Any:\n    return x.store_flux, x.space_drivers, x._last_separable, x._slab_fit_used, x.windows_learned, x._step_buffer_refused\n']]
+# mode=baseline files_scanned=160
+RESULT unref_dataclass_fields=0 count
+RESULT write_only_self_no_test=0 count
+RESULT write_only_self_test_only=6 count
+RESULT dead_locals=3 count
+RESULT unused_ext_imports=2 count
+RESULT dynamic_sentinels_live=4 count
+RESULT wasted_direct_limits_calls=1 count
+RESULT files_scanned=160 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.51 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=9 load1=11.51
+== deadreads.D7-s3-74.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py
+# edits [['+', 'custom_components/heatpump_optimizer/optimizer.py', '\n\ndef _judge_reads(x: Any) -> Any:\n    return x.store_flux, x.space_drivers, x._last_separable, x._slab_fit_used, x.windows_learned, x._step_buffer_refused\n']]
+# mode=baseline files_scanned=160
+RESULT unref_dataclass_fields=0 count
+RESULT write_only_self_no_test=0 count
+RESULT write_only_self_test_only=6 count
+RESULT dead_locals=3 count
+RESULT unused_ext_imports=2 count
+RESULT dynamic_sentinels_live=4 count
+RESULT wasted_direct_limits_calls=1 count
+RESULT files_scanned=160 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.43 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=9 load1=11.43
+== defrost.D2-s2-01.log
+# PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h2_defrost_corner.py
+# edits [['custom_components/heatpump_optimizer/defrost.py', 'if f00 == f10 == f01:', 'if f00 == f10 == f01 == f11:']]
+RESULT inferred_0to5_r0.75.understated=0.000 % kWh
+RESULT inferred_0to5_r0.75.cop_overprice_max=0.00 %
+RESULT inferred_0to5_r0.85.understated=0.000 % kWh
+RESULT inferred_0to5_r0.85.cop_overprice_max=0.00 %
+RESULT inferred_2to5_r0.75.understated=0.000 % kWh
+RESULT inferred_2to5_r0.75.cop_overprice_max=0.00 %
+RESULT inferred_0to2_r0.75.understated=0.000 % kWh
+RESULT inferred_0to2_r0.75.cop_overprice_max=0.00 %
+RESULT duty_0to5_d0.10.understated=0.000 % kWh
+RESULT duty_0to5_d0.10.cop_overprice_max=0.00 %
+RESULT duty_0to5_d0.15.understated=0.000 % kWh
+RESULT duty_0to5_d0.15.cop_overprice_max=0.00 %
+RESULT null_empty_learner=0 kWh
+RESULT null_dry_max=0 %
+RESULT understated_max=0.000 %
+RESULT understated_min=0.000 %
+RESULT understated_max_drop_most_favourable=0.000 %
+RESULT cop_at_-1.0C_90rh=2.5006 COP
+RESULT cop_at_0.0C_90rh=2.3730 COP
+RESULT cop_at_0.5C_90rh=2.3045 COP
+RESULT cop_at_0.999C_90rh=2.2330 COP
+RESULT cop_at_1.0C_90rh=2.2328 COP
+RESULT cop_at_1.5C_90rh=2.2657 COP
+RESULT thread_factor=1.000
+RESULT load1=6.05
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1=6.05
+== defrost.D7-s3-06.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m5_defrost.py
+# edits [['custom_components/heatpump_optimizer/defrost.py', 'if f00 == f10 == f01:', 'if f00 == f10 == f01 == f11:']]
+RESULT points_lost=0 of 5040
+RESULT worst_cop_overstatement=0.000 ratio
+RESULT thread_factor=1.000 ratio
+RESULT load1=6.05 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1=6.05
+== dhwoffrepair.D12-s1-02.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/dhw_off_repair.py
+# edits [['custom_components/heatpump_optimizer/setpoint_check.py', '    entity_id = EntryConfig.from_mapping(config).dhw_setpoint_entity or ""', '    entity_id = (EntryConfig.from_mapping(config).dhw_setpoint_entity or "") if config.get("dhw_enabled", True) else ""']]
+RESULT houses=8 count
+RESULT raised=0 houses
+RESULT fix_writes=0 houses
+RESULT perturbed_raised=0 houses
+RESULT perturbed_hot_water_on_raised=8 houses
+RESULT null_high_raised=0 houses
+RESULT null_unmapped_raised=0 houses
+RESULT control_on_raised=8 houses
+RESULT control_duty_raised=0 houses
+RESULT thread_factor=1.00
+RESULT load1=11.75
+RESULT swapins=0
+JUDGE rc=0 secs=2 load1=11.75
+== dhwoffrepair.D12-s2-78.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h78_dhw_setpoint_when_off.py
+# edits [['custom_components/heatpump_optimizer/setpoint_check.py', '    entity_id = EntryConfig.from_mapping(config).dhw_setpoint_entity or ""', '    entity_id = (EntryConfig.from_mapping(config).dhw_setpoint_entity or "") if config.get("dhw_enabled", True) else ""']]
+RESULT dhw_calls=1 count
+RESULT dhw_off_issues=0 count
+RESULT dhw_off_fixable=0 bool
+RESULT gated_dhw_off_issues=0 count
+RESULT sibling_off_issues=0 count
+RESULT dhw_on_control_issues=1 count
+RESULT sibling_on_control_issues=2 count
+RESULT thread_factor=1.000
+RESULT load1=11.75
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1=11.75
+== floorwords.D8-s2-01.log
+# PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py
+# edits [['custom_components/heatpump_optimizer/translations/sv.json', 'golvet', 'gränsen'], ['custom_components/heatpump_optimizer/translations/nb.json', 'gulvet', 'grensen'], ['custom_components/heatpump_optimizer/translations/da.json', 'gulvet', 'grensen'], ['custom_components/heatpump_optimizer/translations/sv.json', 'Mögelgolv', 'Mögelgräns'], ['custom_components/heatpump_optimizer/translatio
+RESULT limit_cells=35 cells
+RESULT null_limit_worded_as_limit=0 count
+RESULT control_physical_floor_names_hit=5 of_5
+RESULT cells_examined=1152 cells
+RESULT entities_built=92 of_92
+RESULT missing_label=0 count
+RESULT padded_label=0 count
+RESULT en_differs_from_strings=0 count
+RESULT same_as_english=4 count
+RESULT name_family_split=0 count
+RESULT id_family_split=0 count
+RESULT duplicate_name=0 count
+RESULT duplicate_state_label=0 count
+RESULT one_state_two_words=0 count
+RESULT options_vs_labels=0 count
+RESULT attr_label_without_code=0 count
+RESULT limit_as_building_part=0 count
+RESULT thread_factor=1.000
+RESULT load1=5.97119140625
+RESULT swapins=0
+JUDGE rc=0 secs=2 load1=5.97
+== floorwords.D8-s2-73.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_ceiling_probe_terms.py
+# edits [['custom_components/heatpump_optimizer/translations/sv.json', 'golvet', 'gränsen'], ['custom_components/heatpump_optimizer/translations/nb.json', 'gulvet', 'grensen'], ['custom_components/heatpump_optimizer/translations/da.json', 'gulvet', 'grensen'], ['custom_components/heatpump_optimizer/translations/sv.json', 'Mögelgolv', 'Mögelgräns'], ['custom_components/heatpump_optimizer/translatio
+RESULT defective_strings=1 strings
+RESULT nordic_roof_term=0 strings
+RESULT nordic_physical_probe=0 strings
+RESULT de_stutter=1 strings
+RESULT null_control_en=0 strings
+RESULT null_control_min_power=0 strings
+RESULT perturbed_defective_strings=0 strings
+RESULT exceptions_probe_roof_hits_lead=6 strings
+RESULT thread_factor=0.9995 ratio
+RESULT load1=5.97 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=5.97
+== floorwords.D8-s2-74.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_floor_idiom_terms.py
+# edits [['custom_components/heatpump_optimizer/translations/sv.json', 'golvet', 'gränsen'], ['custom_components/heatpump_optimizer/translations/nb.json', 'gulvet', 'grensen'], ['custom_components/heatpump_optimizer/translations/da.json', 'gulvet', 'grensen'], ['custom_components/heatpump_optimizer/translations/sv.json', 'Mögelgolv', 'Mögelgräns'], ['custom_components/heatpump_optimizer/translatio
+RESULT defective_cells=1 cells
+RESULT room_floor=0 cells
+RESULT idle_coasting=1 cells
+RESULT mold_floor_breach=0 cells
+RESULT sv_wrong_idiom=1 cells
+RESULT null_control_siblings=0 cells
+RESULT null_control_en=0 cells
+RESULT perturbed_defective_cells=0 cells
+RESULT thread_factor=1.0 ratio
+RESULT load1=5.97 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=5.97
+== gap45.D14-s3-73.log
+# PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_gap_advisor_peak_defaults.py
+# edits [['custom_components/heatpump_optimizer/sensor.py', 'peak.get("price_per_kw") or 45.0', 'peak.get("price_per_kw", 45.0)']]
+# sensor_unit=EUR
+RESULT phantom_peak_cost_eur=30.0 EUR
+RESULT perturbed_phantom_peak_cost_eur=0.0 EUR
+RESULT peak_miss_dt025_sek=75.0 SEK
+RESULT peak_miss_dt050_sek=150.0 SEK
+RESULT dt_hours_underestimate_sek=75.0 SEK
+RESULT perturbed_dt_hours_underestimate_sek=0.0 SEK
+RESULT thread_factor=1.001 ratio
+RESULT load1=13.93 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=13.93
+== gap45.D8-s1-73.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h73_gap_advisor_zero_peak.py
+# edits [['custom_components/heatpump_optimizer/sensor.py', 'peak.get("price_per_kw") or 45.0', 'peak.get("price_per_kw", 45.0)']]
+RESULT gap_sek_at_zero=0.00 SEK/month
+RESULT top_slot_at_zero=None id
+RESULT gap_sek_at_one=0.88 SEK/month
+RESULT top_slot_at_one=house_power_entity id
+RESULT gap_sek_at_two=1.75 SEK/month
+RESULT gap_sek_at_45=39.38 SEK/month
+RESULT ratio_zero_over_one=0.00 ratio
+RESULT thread_factor=1.000 ratio
+RESULT load1=13.93 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=13.93
+== gap45.D8-s3-73.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_gap_advisor_zero.py
+# edits [['custom_components/heatpump_optimizer/sensor.py', 'peak.get("price_per_kw") or 45.0', 'peak.get("price_per_kw", 45.0)']]
+RESULT gap_advisor_sek_per_month=0.00 currency_per_month
+RESULT thread_factor=1.000 ratio
+RESULT load1=13.93 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1=13.93
+== heldback.D16-s3-03.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h2_row_release.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', '    if slot in held.retry and utc_elapsed_seconds(now, held.retry[slot]) < 0:', '    if not release and slot in held.retry and utc_elapsed_seconds(now, held.retry[slot]) < 0:']]
+RESULT sibling_left=27 entities
+RESULT sibling_cells=24 cells
+RESULT sibling_cell_min=0 entities
+RESULT sibling_cell_max=2 entities
+RESULT sibling_left_drop_most_favourable=25 entities
+RESULT null_sibling_left=0 entities
+RESULT retry_left=0 entities
+RESULT null_retry_left=0 entities
+RESULT wall=0.7 s provisional
+RESULT thread_factor=1.00
+RESULT load1=12.75
+RESULT swapins=0
+JUDGE rc=0 secs=2 load1=12.75
+== heldback.D16-s3-72.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/f72_retry_blocks_release.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', '    if slot in held.retry and utc_elapsed_seconds(now, held.retry[slot]) < 0:', '    if not release and slot in held.retry and utc_elapsed_seconds(now, held.retry[slot]) < 0:']]
+RESULT unload_unrestored=0 count
+RESULT unload_row_still_armed=0 flag
+RESULT perturbed_unload_unrestored=0 count
+RESULT mode_off_immediate_unrestored=0 count
+RESULT perturbed_mode_off_immediate_unrestored=0 count
+RESULT clear_silent_unrestored=0 count
+RESULT perturbed_clear_silent_unrestored=0 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=12.75 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=12.75
+== idle.D16-s1-01.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1/idle_tank.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', 'bool (supply_on(inp) and reading.known and reading.dhw)', 'bool (supply_on(inp) is not False and reading.known and reading.dhw)']]
+RESULT idle_asked_tuya_flow=0 min of 90
+RESULT idle_opened_charge_after_heat_tuya_flow=0 count
+RESULT null_switch_on_tuya_flow=0 min
+RESULT null_tank_at_setpoint_tuya_flow=0 min
+RESULT perturbed_tuya_flow=0 min
+RESULT idle_asked_tuya_indoor=0 min of 90
+RESULT idle_opened_charge_after_heat_tuya_indoor=0 count
+RESULT null_switch_on_tuya_indoor=0 min
+RESULT null_tank_at_setpoint_tuya_indoor=0 min
+RESULT perturbed_tuya_indoor=0 min
+RESULT idle_asked_modbus_flow=0 min of 90
+RESULT idle_opened_charge_after_heat_modbus_flow=0 count
+RESULT null_switch_on_modbus_flow=0 min
+RESULT null_tank_at_setpoint_modbus_flow=0 min
+RESULT perturbed_modbus_flow=0 min
+RESULT idle_asked_modbus_indoor=0 min of 90
+RESULT idle_opened_charge_after_heat_modbus_indoor=0 count
+RESULT null_switch_on_modbus_indoor=0 min
+RESULT null_tank_at_setpoint_modbus_indoor=0 min
+RESULT perturbed_modbus_indoor=0 min
+RESULT thread_factor=1.00
+RESULT load1=14.03
+RESULT swapins=0 count
+JUDGE rc=0 secs=3 load1=14.03
+== idle.D16-s1-74.log
+# OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', 'bool (supply_on(inp) and reading.known and reading.dhw)', 'bool (supply_on(inp) is not False and reading.known and reading.dhw)']]
+RESULT s71_switch_unavail_calls=1 count
+RESULT s71_switch_unavail_ledger_writes=1 count
+RESULT s71_switch_retry_after_return=0 count
+RESULT s71_mode_unavail_returned_true=1 bool
+RESULT s71_mode_unavail_calls=1 count
+RESULT s71_pert_guarded_writes=0 count
+RESULT s71_pert_guarded_calls=0 count
+RESULT s71_return_heating_masked=0 bool
+RESULT s72_sent_c=60 C
+RESULT s72_credited=0 bool
+RESULT s72_free_sent_c=60 C
+RESULT s72_free_credited=0 bool
+RESULT s72_ctrl_step2_sent_c=62 C
+RESULT s72_ctrl_step2_credited=1 bool
+RESULT s72_ctrl_60_sent_c=60 C
+RESULT s72_ctrl_60_credited=1 bool
+RESULT s72_pert_roundup_sent_c=65 C
+RESULT s72_pert_roundup_credited=1 bool
+RESULT s73_partial_c=40 C
+RESULT s73_boost_max75_ceil50_c=40 C
+RESULT s73_boost_max75_ceil55_c=42 C
+RESULT s73_boost_nomax_ceil55_c=42 C
+RESULT s73_global_boost_max75_ceil50_c=40 C
+RESULT s73_pert_max65_ceil50_c=50 C
+RESULT s73_ctrl_max55_ceil55_c=55 C
+RESULT s74_idle_noswitch_dhw_c=30 C
+RESULT s74_idle_unknown_mode_dhw_c=50 C
+RESULT s74_idle_indoor_space_c=21 C
+RESULT s74_pert_switch_on_dhw_c=30 C
+RESULT s74_pert_gated_indoor_space_c=10 C
+RESULT s75_number_below_min=0.1 units
+RESULT s75_pert_number_min20_below=0.0 units
+RESULT s75_climate_f_below_min=0.1 F
+RESULT s75_night_below_min=0.5 units
+RESULT s75_pert_night_min0_below=0.0 units
+RESULT s76_persistent_sent=3 K
+RESULT s76_persistent_recorded=2.6 K
+RESULT s76_persistent_band_overshoot_k=0.4 K
+RESULT s76_pert_aligned_overshoot_k=0.0 K
+RESULT s76_offset_f_sent=4 F
+RESULT s76_offset_f_band_overshoot_k=0.2222 K
+RESULT s76_pert_offset_k_overshoot_k=0.0 K
+RESULT s77_unavail_async_calls=0 count
+RESULT s77_unavail_recorded_count=1 count
+RESULT s77_unavail_recorded_written=2.0 K
+RESULT s77_pert_rolled_back_count=0 count
+RESULT known_open_D16_s1_02_dhw_c=30 C
+RESULT known_open_D16_s1_03_space_c=21 C
+RESULT known_open_D16_s1_03_max_c=23.0 C
+RESULT known_open_D16_s1_04_stale_handback_calls=1 count
+RESULT known_open_D16_s1_04_is_stale=1 bool
+RESULT p2_null_dhw_c=20 C
+RESULT p2_null_violations=0 count
+RESULT p2_doc_only_dhw_c=20 C
+RESULT p2_doc_only_violations=0 count
+RESULT p2_doc_and_code_dhw_c=50 C
+RESULT p2_doc_and_code_violations=1 count
+RESULT nf_flow_monotonic_ok=1 bool
+== locale.D4-s1-02.log
+# NODE_PATH=/opt/node22/lib/node_modules node dev/audit/rounds/round13/D4/s1/copy.mjs
+# edits [['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', '  return new Date(ms).toLocaleString(ACTIVE_LANG, {', '  return new Date(ms).toLocaleString(ACTIVE_LANG, { hourCycle: "h23",'], ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'value: price.toFixed(2), unit', 'value: price.toFixed(2).replace(".", ","), unit']]
+RESULT dot_decimals_da=188 count
+RESULT states_with_dot_decimals_da=37 count
+RESULT dot_decimals_de=188 count
+RESULT states_with_dot_decimals_de=37 count
+RESULT dot_decimals_fi=188 count
+RESULT states_with_dot_decimals_fi=37 count
+RESULT dot_decimals_nb=188 count
+RESULT states_with_dot_decimals_nb=37 count
+RESULT dot_decimals_sv=188 count
+RESULT states_with_dot_decimals_sv=37 count
+RESULT dot_decimals_en=0 count
+RESULT states_with_dot_decimals_en=0 count
+RESULT ampm_24=0 count
+RESULT states_with_ampm_24=0 count
+RESULT ampm_12=0 count
+RESULT states_with_ampm_12=0 count
+RESULT de_lowered=5 count
+RESULT threw=0 count
+RESULT thread_factor=1 ratio
+RESULT load1=12.61 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=106 load1=12.61
+== locale.D4-s3-02.log
+# NODE_PATH=/opt/node22/lib/node_modules HPO_PLANDATA=/tmp/judgepd/plandata.json node dev/audit/rounds/round13/D4/s3/findings.mjs
+# edits [['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', '  return new Date(ms).toLocaleString(ACTIVE_LANG, {', '  return new Date(ms).toLocaleString(ACTIVE_LANG, { hourCycle: "h23",'], ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'value: price.toFixed(2), unit', 'value: price.toFixed(2).replace(".", ","), unit']]
+RESULT tooltip_sek_distinct_times=72 count
+RESULT tooltip_sek_steps=72 count
+RESULT tooltip_sek_worst_error=5.3 %
+RESULT tooltip_sek_plan_prices=6 count
+RESULT tooltip_sek_shown_prices=6 count
+RESULT tooltip_sek_steps_off_over_5pct=4 count
+RESULT tooltip_eur_distinct_times=72 count
+RESULT tooltip_eur_steps=72 count
+RESULT tooltip_eur_worst_error=42.9 %
+RESULT tooltip_eur_plan_prices=6 count
+RESULT tooltip_eur_shown_prices=3 count
+RESULT tooltip_eur_steps_off_over_5pct=48 count
+RESULT legend_gap_min=72.3 px
+RESULT legend_gap_max=96.1 px
+RESULT legend_cells_over_8px=36 of 36
+RESULT bar_start_spread_max=7.2 px
+RESULT bar_cells_misaligned=36 of 36
+RESULT lowercased_nouns_de=4 count
+RESULT lowercased_nouns_en=3 count
+RESULT amount_split_375=20 of 96 cells
+RESULT amount_split_1280=0 count
+RESULT replay_axis_px_375=10.27 px (title 18, its own sentence 13)
+RESULT replay_axis_px_768=12.65 px (title 18, its own sentence 13)
+RESULT replay_axis_px_1280=21.67 px (title 18, its own sentence 13)
+RESULT replay_axis_px_1920=30.14 px (title 22.95, its own sentence 16.58)
+RESULT dot_decimals_in_comma_locales=93 count (sv, de, nb)
+RESULT comma_decimals_in_comma_locales=6 count
+RESULT dot_decimals_en_control=31 count
+RESULT ampm_with_time_format_24_enGB=0 count
+RESULT ampm_with_time_format_24_sv_control=0 count
+RESULT away_field_props_differ_light=3 of 4
+RESULT away_field_props_differ_dark=4 of 4
+RESULT percent_styles_en=2 spaced+tight
+RESULT percent_styles_sv=2 spaced+tight
+RESULT percent_styles_de=2 spaced+tight
+RESULT thread_factor=1 (Node, no BLAS)
+RESULT load1=9.75 
+RESULT swapins=0 count
+JUDGE rc=0 secs=36 load1=9.75
+== manualnote.D17-s3-06.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F6
+# edits [['blueprints/automation/notify_on_manual_plan.yaml', '  - "{{ trigger.to_state.attributes.get(\'manual_override\') is not none }}"', '  - "{{ trigger.to_state.attributes.get(\'manual_override\') is not none }}"\n  - "{{ trigger.from_state is none or trigger.from_state.state not in [\'unavailable\', \'unknown\'] }}"']]
+RESULT f6_first_notification=1 count
+RESULT f6_null_no_reload=0 count
+RESULT f6_repeat_notifications_one_override=0 count
+RESULT thread_factor=1.001
+RESULT load1=10.89
+RESULT swapins=0
+JUDGE rc=0 secs=8 load1=10.89
+== manualnote.D4-s2-06.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/manual_note.py
+# edits [['blueprints/automation/notify_on_manual_plan.yaml', '  - "{{ trigger.to_state.attributes.get(\'manual_override\') is not none }}"', '  - "{{ trigger.to_state.attributes.get(\'manual_override\') is not none }}"\n  - "{{ trigger.from_state is none or trigger.from_state.state not in [\'unavailable\', \'unknown\'] }}"']]
+RESULT false_heating_claim=1/1 count
+RESULT raw_utc_timestamp=1/1 count
+RESULT messages_for_one_plan_over_3_reloads=1 count
+RESULT messages_for_one_plan_no_reload=1 count
+RESULT thread_factor=1.000
+RESULT load1=10.89
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=10.89
+== manualnote.D6-s2-06.log
+# PYTHONPATH=/root/work/jj python3 dev/audit/rounds/round13/D6/s2/probe_blueprints.py
+# edits [['blueprints/automation/notify_on_manual_plan.yaml', '  - "{{ trigger.to_state.attributes.get(\'manual_override\') is not none }}"', '  - "{{ trigger.to_state.attributes.get(\'manual_override\') is not none }}"\n  - "{{ trigger.from_state is none or trigger.from_state.state not in [\'unavailable\', \'unknown\'] }}"']]
+RESULT manual_once=1 count
+RESULT manual_reload=1 count
+RESULT manual_same_expiry=1 count
+RESULT manual_new_expiry=2 count
+RESULT manual_release=1 count
+RESULT wood_followups=3 count
+RESULT wood_reappear=1 count
+RESULT wood_from_unavailable=0 count
+JUDGE rc=0 secs=1 load1=11.43
+== null12.D5-s3-12.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/c1_false.py --file /inputs.py
+# edits [['custom_components/heatpump_optimizer/inputs.py', 'reports unit %r, which no reader converts; "', 'reports unit %r, which no reader converts; "']]
+RESULT c1_false[M4:inputs.py]=9 units
+RESULT c1_false[M3:inputs.py]=1 units
+RESULT c1_false_total=10 units
+RESULT thread_factor=1.00
+RESULT load1=13.98
+RESULT swapins=0
+JUDGE rc=0 secs=5 load1=14.06
+== objaxes.D12-s1-73.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/h73_objective_inventory.py
+# edits [['dev/audit/config/objective.json', '   "pattern": "CONF_PV_FORECAST_ENTITIES",\n   "binary": true\n  }', '   "pattern": "CONF_PV_FORECAST_ENTITIES",\n   "binary": true\n  },\n  {"axis": "compressor_freq_sensor", "kind": "name", "file": "custom_components/heatpump_optimizer/config_flow.py", "pattern": "CONF_COMPRESSOR_FREQ_SENSOR", "binary": true},\n  {"axis": "heat_pump_fault_text_entiti
+RESULT population_levels=246 count
+RESULT omitted_entity_fields=0 count
+RESULT perturbed_omitted_entity_fields=0 count
+RESULT unwitnessable_axes=10 count
+RESULT unwitnessable_levels=41 count
+RESULT perturbed_unwitnessable_levels=38 count
+RESULT unmapped_select_keys=10 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=12.01 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=3 load1=12.01
+== objaxes.D12-s2-76.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h76_population_enum_gap.py
+# edits [['dev/audit/config/objective.json', '   "pattern": "CONF_PV_FORECAST_ENTITIES",\n   "binary": true\n  }', '   "pattern": "CONF_PV_FORECAST_ENTITIES",\n   "binary": true\n  },\n  {"axis": "compressor_freq_sensor", "kind": "name", "file": "custom_components/heatpump_optimizer/config_flow.py", "pattern": "CONF_COMPRESSOR_FREQ_SENSOR", "binary": true},\n  {"axis": "heat_pump_fault_text_entiti
+RESULT population_axes_calls=1 count
+RESULT missing_entity_axes=0 count
+RESULT baseline_levels=246 count
+RESULT perturbed_levels=246 count
+RESULT thread_factor=1.000
+RESULT load1=11.75
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1=11.75
+== page.D4-s2-08.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/places.py
+# edits [['custom_components/heatpump_optimizer/strings.json', 'House and heating system', 'Thermal model (expert)'], ['custom_components/heatpump_optimizer/translations/en.json', 'House and heating system', 'Thermal model (expert)']]
+RESULT dead_places=5/6 count
+RESULT layout_errors_without_control=3/3 count
+RESULT card_path_steps=102 count
+RESULT card_path_steps_dead=0 count
+RESULT thread_factor=1.000
+RESULT load1=13.40
+RESULT swapins=0 count
+JUDGE rc=0 secs=3 load1=13.40
+== page.D4-s2-71.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_stale_page_refs.py
+# edits [['custom_components/heatpump_optimizer/strings.json', 'House and heating system', 'Thermal model (expert)'], ['custom_components/heatpump_optimizer/translations/en.json', 'House and heating system', 'Thermal model (expert)']]
+RESULT live_freq_error=freq_control_needs_modulating code
+RESULT live_flow_error=flow_meter_needs_probes code
+RESULT stale_error_page_refs_en=1 count
+RESULT stale_error_page_refs_all_langs=11 count
+RESULT perturbed_stale_error_page_refs_en=1 count
+RESULT perturbed_stale_error_page_refs_all_langs=6 count
+RESULT thread_factor=0.9998 ratio
+RESULT load1=13.40 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=3 load1=13.40
+== patchA.D7-s4-01.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4/arch_delta.py A
+# edits [['patch', 'dev/audit/rounds/round13/D7/s4/patches/pA.patch']]
+RESULT share30_nonzero=3.3344 dS
+RESULT ceiling_all_zero=36.0419 dS
+RESULT share30=22.2214 dS
+RESULT bar150=33.3321 dS
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', 'apply', '--include=custom_components/*', '/root/work/mt/patchA.tree/dev/audit/rounds/round13/D7/s4/patches/pA.patch']' returned non-zero exit status 1.
+JUDGE rc=1 secs=46 load1=4.34
+== patchA.D7-s4-73.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/c3_duplication_census.py
+# edits [['patch', 'dev/audit/rounds/round13/D7/s4/patches/pA.patch']]
+JUDGE rc=1 secs=9 load1=4.13
+== patchA2.D7-s4-73.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/c3_duplication_census.py
+# edits [['patch', 'dev/audit/rounds/round13/D7/s4/patches/pA.patch'], ['dev/audit/rounds/round13/D7/s4-twin/c3_duplication_census.py', 'target_idx = next(\n            i for i, ln in enumerate(lines)\n            if i >= 950 and ln == dead_line\n        )', 'target_idx = next(iter([i for i, ln in enumerate(lines) if i >= 950 and ln == dead_line] + [0]))'], ['dev/audit/rounds/round13/D7/s4-twin/c3
+RESULT gapped_classes=0 count
+RESULT gapped_copies=0 count
+RESULT adjacent_copies=0 count
+RESULT zone_physics_held_limits_dead=1 count
+RESULT after_removing_dead_held_limits_copies=0 count
+RESULT after_removing_dead_held_limits_dS=0.0000 score
+RESULT gapped_to_zero_dS=0.0000 score
+RESULT thread_factor=1.0000 ratio
+RESULT load1=20.40 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=110 load1=20.87
+== patchB.D7-s4-02.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4/arch_delta.py B
+# edits [['patch', 'dev/audit/rounds/round13/D7/s4/patches/pB.patch']]
+RESULT share30_nonzero=6.6026 dS
+RESULT ceiling_all_zero=52.1407 dS
+RESULT share30=22.2214 dS
+RESULT bar150=33.3321 dS
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', 'apply', '--include=custom_components/*', '/root/work/mt/patchB.tree/dev/audit/rounds/round13/D7/s4/patches/pB.patch']' returned non-zero exit status 1.
+JUDGE rc=1 secs=41 load1=5.30
+== patchB.D7-s4-72.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/literal_clones_unsound_inline.py
+# edits [['patch', 'dev/audit/rounds/round13/D7/s4/patches/pB.patch']]
+RESULT baseline_total=28 count
+RESULT baseline_classes=10 count
+RESULT patched_local_specs_total=23 count
+RESULT patched_local_specs_delta=-5 count
+RESULT patched_local_specs_dS=0.2730 score
+RESULT inline_locals_false_total=21 count
+RESULT mutated_local_list_copies=5 count
+RESULT impure_local_call_copies=0 count
+RESULT runtime_clock_call_copies=4 count
+RESULT subscript_slice_tuple_copies=0 count
+RESULT non_declaration_total=9 count
+RESULT control_local_hop_kept=1 count
+RESULT control_local_hop_value=2 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=5.17 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=6 load1=5.17
+== patchB.D7-s4-77.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/genuine_literal_clones.py
+# edits [['patch', 'dev/audit/rounds/round13/D7/s4/patches/pB.patch']]
+AssertionError
+JUDGE rc=1 secs=4 load1=5.27
+== patchB2.D7-s4-77.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/genuine_literal_clones.py
+# edits [['patch', 'dev/audit/rounds/round13/D7/s4/patches/pB.patch'], ['dev/audit/rounds/round13/D7/s4-twin/genuine_literal_clones.py', '    assert text.count(t_expr) == 3 and text.count(h_expr) == 3', '    pass']]
+RESULT total_classes=10 count
+RESULT total_copies=28 count
+RESULT genuine_classes=1 count
+RESULT genuine_copies=2 count
+RESULT non_spec_classes=3 count
+RESULT non_spec_copies=9 count
+RESULT distinct_or_idiom_classes=6 count
+RESULT distinct_or_idiom_copies=17 count
+RESULT defrost_dedup_total=28 count
+RESULT defrost_dedup_dS=0.0000 score
+RESULT thread_factor=1.0000 ratio
+RESULT load1=6.05 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=6 load1=6.05
+== patchC.D7-s4-04.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4/arch_delta.py C
+# edits [['patch', 'dev/audit/rounds/round13/D7/s4/patches/pC.patch']]
+RESULT share30_nonzero=6.2626 dS
+RESULT ceiling_all_zero=51.8270 dS
+RESULT share30=22.2214 dS
+RESULT bar150=33.3321 dS
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', 'apply', '--include=custom_components/*', '/root/work/mt/patchC.tree/dev/audit/rounds/round13/D7/s4/patches/pC.patch']' returned non-zero exit status 1.
+JUDGE rc=1 secs=44 load1=5.40
+== patchC.D7-s4-75.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/private_cross_census.py
+# edits [['patch', 'dev/audit/rounds/round13/D7/s4/patches/pC.patch']]
+AssertionError: missing _pin_is_free in manual_plan.py
+JUDGE rc=1 secs=4 load1=5.21
+== pct.D4-s3-09.log
+# NODE_PATH=/opt/node22/lib/node_modules HPO_PLANDATA=/tmp/judgepd/plandata.json node dev/audit/rounds/round13/D4/s3/findings.mjs
+# edits [['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', '${row.savings_pct.toFixed(0)} %', '${row.savings_pct.toFixed(0)}%']]
+RESULT tooltip_sek_distinct_times=72 count
+RESULT tooltip_sek_steps=72 count
+RESULT tooltip_sek_worst_error=5.3 %
+RESULT tooltip_sek_plan_prices=6 count
+RESULT tooltip_sek_shown_prices=6 count
+RESULT tooltip_sek_steps_off_over_5pct=4 count
+RESULT tooltip_eur_distinct_times=72 count
+RESULT tooltip_eur_steps=72 count
+RESULT tooltip_eur_worst_error=42.9 %
+RESULT tooltip_eur_plan_prices=6 count
+RESULT tooltip_eur_shown_prices=3 count
+RESULT tooltip_eur_steps_off_over_5pct=48 count
+RESULT legend_gap_min=72.3 px
+RESULT legend_gap_max=96.1 px
+RESULT legend_cells_over_8px=36 of 36
+RESULT bar_start_spread_max=7.2 px
+RESULT bar_cells_misaligned=36 of 36
+RESULT lowercased_nouns_de=4 count
+RESULT lowercased_nouns_en=3 count
+RESULT amount_split_375=20 of 96 cells
+RESULT amount_split_1280=0 count
+RESULT replay_axis_px_375=10.27 px (title 18, its own sentence 13)
+RESULT replay_axis_px_768=12.65 px (title 18, its own sentence 13)
+RESULT replay_axis_px_1280=21.67 px (title 18, its own sentence 13)
+RESULT replay_axis_px_1920=30.14 px (title 22.95, its own sentence 16.58)
+RESULT dot_decimals_in_comma_locales=99 count (sv, de, nb)
+RESULT comma_decimals_in_comma_locales=0 count
+RESULT dot_decimals_en_control=33 count
+RESULT ampm_with_time_format_24_enGB=16 count
+RESULT ampm_with_time_format_24_sv_control=0 count
+RESULT away_field_props_differ_light=3 of 4
+RESULT away_field_props_differ_dark=4 of 4
+RESULT percent_styles_en=1 tight
+RESULT percent_styles_sv=2 tight+spaced
+RESULT percent_styles_de=2 tight+spaced
+RESULT thread_factor=1 (Node, no BLAS)
+RESULT load1=8.40 
+RESULT swapins=0 count
+JUDGE rc=0 secs=34 load1=8.40
+== pct.D4-s3-74.log
+# HPO_PLANDATA=/tmp/judgepd/plandata.json node dev/audit/rounds/round13/D4/s3-twin/m3_svg_and_consistency.mjs
+# edits [['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', '${row.savings_pct.toFixed(0)} %', '${row.savings_pct.toFixed(0)}%']]
+RESULT svg_sub12_count=130 count
+RESULT svg_min_rendered_px=9 px
+RESULT svg_perturbed_sub12_count=0 count
+RESULT svg_perturbed_min_rendered_px=12 px
+RESULT savings_pct_view_mismatches=0 count
+RESULT savings_pct_perturbed_view_mismatches=0 count
+RESULT card_strings_unspaced_pct=8 count
+RESULT strings_json_pct_spaced=7 count
+RESULT strings_json_pct_unspaced=5 count
+RESULT strings_json_pct_minority=5 count
+RESULT banner_divergent_props=4 count
+RESULT banner_perturbed_divergent_props=0 count
+RESULT d4_s3_03_sp_note=12px px
+RESULT d4_s3_03_layout_verdict=n/a px
+RESULT load1=13.79 load
+RESULT thread_factor=1.00 ratio
+RESULT swapins=0 count
+JUDGE rc=0 secs=6 load1=13.79
+== prefill.D9-s1-01.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/prefill_flow.py
+# edits [['@', 'custom_components/heatpump_optimizer/prefill_offer.py', 'offered', 'return {}']]
+RESULT null_offer_off_500.loop_hold_ms=0.105124 ms
+RESULT null_offer_off_500.heartbeat_gap_ms=1.24859 ms
+RESULT null_offer_off_500.loop_hold_pi_ms_at_F5=0.52562 ms
+RESULT null_offer_off_500.score_name_calls=0 count
+RESULT null_offer_off_500.tokens_calls=0 count
+RESULT null_no_devices_500.loop_hold_ms=0.155633 ms
+RESULT null_no_devices_500.heartbeat_gap_ms=2.40971 ms
+RESULT null_no_devices_500.loop_hold_pi_ms_at_F5=0.778165 ms
+RESULT null_no_devices_500.score_name_calls=0 count
+RESULT null_no_devices_500.tokens_calls=0 count
+RESULT n500_t0.loop_hold_ms=0.504308 ms
+RESULT n500_t0.heartbeat_gap_ms=2.88803 ms
+RESULT n500_t0.loop_hold_pi_ms_at_F5=2.52154 ms
+RESULT n500_t0.score_name_calls=0 count
+RESULT n500_t0.tokens_calls=0 count
+RESULT n500_t10.loop_hold_ms=0.450807 ms
+RESULT n500_t10.heartbeat_gap_ms=2.86207 ms
+RESULT n500_t10.loop_hold_pi_ms_at_F5=2.25403 ms
+RESULT n500_t10.score_name_calls=0 count
+RESULT n500_t10.tokens_calls=0 count
+RESULT n500_t40.loop_hold_ms=0.416798 ms
+RESULT n500_t40.heartbeat_gap_ms=1.6659 ms
+RESULT n500_t40.loop_hold_pi_ms_at_F5=2.08399 ms
+RESULT n500_t40.score_name_calls=0 count
+RESULT n500_t40.tokens_calls=0 count
+RESULT n1000_t10.loop_hold_ms=0.917363 ms
+RESULT n1000_t10.heartbeat_gap_ms=5.82779 ms
+RESULT n1000_t10.loop_hold_pi_ms_at_F5=4.58682 ms
+RESULT n2000_t10.loop_hold_ms=1.65636 ms
+RESULT n2000_t10.heartbeat_gap_ms=4.23801 ms
+RESULT n2000_t10.loop_hold_pi_ms_at_F5=8.28182 ms
+RESULT n5000_t10.loop_hold_ms=3.96717 ms
+RESULT n5000_t10.heartbeat_gap_ms=8.75384 ms
+RESULT n5000_t10.loop_hold_pi_ms_at_F5=19.8358 ms
+RESULT thread_factor=0.999998 1
+RESULT load1=13.8633 1
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1=13.86
+== prefill.D9-s1-73.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb entities_300
+# edits [['@', 'custom_components/heatpump_optimizer/prefill_offer.py', 'offered', 'return {}']]
+RESULT perturb=entities_300 label
+RESULT score_name_calls=0 count
+RESULT tokens_calls=0 count
+RESULT loop_thread_ms=0.003 ms
+RESULT max_gap_ms=1.14 ms
+RESULT pi_s=0.0000 s
+RESULT thread_factor=1.3886 ratio
+RESULT load1=13.863 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1=13.86
+== quiet.D17-s3-05.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F5
+# edits [['blueprints/automation/notifications.yaml', '07:00:00', '00:00:00']]
+RESULT f5_receipts_fired_not_delivered=0 count
+RESULT thread_factor=1.000
+RESULT load1=11.23
+RESULT swapins=0
+JUDGE rc=0 secs=78 load1=11.23
+== quiet.D4-s2-01.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/quiet_drop.py
+# edits [['blueprints/automation/notifications.yaml', '07:00:00', '00:00:00']]
+RESULT receipts_fired=12 count
+RESULT receipts_sent_default=12/12 count
+RESULT receipts_sent_no_quiet=12/12 count
+RESULT phases_with_zero_sent=0/5 count
+RESULT day_long_input_alarm_never_sent=2/24 start-hours
+RESULT day_long_plan_alarm_never_sent=2/24 start-hours
+RESULT thread_factor=1.000
+RESULT load1=13.93
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1=13.93
+== ratchet.D14-s2-01.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/ratchet_slack.py
+# edits [['dev/audit/config/class_ratchet.json', '"N-record-before-send": {\n   "enumerator": "tools/audit/classes/n_record_before_send.py",\n   "args": [],\n   "reads": [\n    "pkg_py"\n   ],\n   "key": "seams",\n   "seam": "^SEAM (.+)$",\n   "null": {\n    "args": [\n     "--null"\n    ]\n   },\n   "perturb": [\n    {\n     "args": [\n      "--perturb",\n      "discarded-save-held"\n     ],\n   
+RESULT base_rc=0 status
+RESULT classes_read=27 count
+RESULT recorded_slack=13 seams
+RESULT classes_with_slack=7 count
+RESULT planted_accepted=2 of 2
+RESULT perturbed_accepted=0 of 2
+RESULT load1=9.61
+JUDGE rc=0 secs=153 load1=9.61
+== ratchet.D14-s3-05.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/ratchet_slack.py
+# edits [['dev/audit/config/class_ratchet.json', '"N-record-before-send": {\n   "enumerator": "tools/audit/classes/n_record_before_send.py",\n   "args": [],\n   "reads": [\n    "pkg_py"\n   ],\n   "key": "seams",\n   "seam": "^SEAM (.+)$",\n   "null": {\n    "args": [\n     "--null"\n    ]\n   },\n   "perturb": [\n    {\n     "args": [\n      "--perturb",\n      "discarded-save-held"\n     ],\n   
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command 'git -C /root/work/mt/ratchet.tree archive 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 | tar -x -C /tmp/tmp.v5a3AfoT9I/slack-t9qj4wg1' returned non-zero exit status 2.
+JUDGE rc=1 secs=0 load1=9.61
+== ratchet_s2.log
+RESULT base_rc=0 status
+RESULT classes_read=27 count
+RESULT recorded_slack=11 seams
+RESULT classes_with_slack=6 count
+RESULT planted_accepted=2 of 2
+RESULT perturbed_accepted=0 of 2
+RESULT load1=37.21
+== ratchet_s3.log
+RESULT slack_classes=6 classes {'N-order-coupling': 3, 'N-solve-recompute': 1, 'N-stale-step-actuation': 1, 'P1': 4, 'P2': 1, 'P7': 1}
+RESULT slack_seams=11 seams
+RESULT clean_rc=0 exit
+RESULT planted_rc=1 exit ['FAIL N-record-before-send: seams=2 above its recorded 1: a new seam of the class; close it, or name why it is not one']
+RESULT tightened_rc=1 exit ['FAIL N-record-before-send: seams=2 above its recorded 1: a new seam of the class; close it, or name why it is not one']
+RESULT thread_factor=1.0
+RESULT load1=37.64
+RESULT swapins=0
+== reach.D7-s1-01.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/reach_runtime.py --perturb
+# edits [['custom_components/heatpump_optimizer/coordinator.py', 'getattr(coord, "_tibber_outage_cycles", None)', 'cls._read(coord, "_tibber_outage_cycles")'], ['custom_components/heatpump_optimizer/coordinator.py', 'getattr(coord, "_tibber_reauth_started", None)', 'cls._read(coord, "_tibber_reauth_started")'], ['custom_components/heatpump_optimizer/coordinator.py', 'getattr(coord, "_solve_failure
+RESULT module_reach_ratchet_perturbed=6 count
+RESULT module_reach_ratchet=6 count
+RESULT private_reach_ratchet=0 count
+RESULT observed_beside_pairs=8 count
+RESULT observed_beside_pairs_unlisted=8 count
+RESULT observed_outside_pairs=0 count
+RESULT observed_outside_pairs_unlisted=0 count
+RESULT run_errors=0 count
+RESULT private_paths_in_diagnostics=10 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=12.49 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=37 load1=12.49
+== reach.D7-s1-71.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1-twin/h_onespelling_indirection.py
+# edits [['custom_components/heatpump_optimizer/coordinator.py', 'getattr(coord, "_tibber_outage_cycles", None)', 'cls._read(coord, "_tibber_outage_cycles")'], ['custom_components/heatpump_optimizer/coordinator.py', 'getattr(coord, "_tibber_reauth_started", None)', 'cls._read(coord, "_tibber_reauth_started")'], ['custom_components/heatpump_optimizer/coordinator.py', 'getattr(coord, "_solve_failure
+RESULT baseline_module_reach=6 count
+RESULT perturbed_module_reach=13 count
+RESULT module_reach_delta=7 count
+RESULT loop_setattr_writers=2 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.80 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=11 load1=11.80
+== readhook.D16-s1-04.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1/ledger_ceiling.py
+# edits [['tools/audit/product_reads.py', '    sys.meta_path.insert(0, _Hook(patches))', "    sys.meta_path.insert(0, _Hook(patches))\n    for _n, _m in list(sys.modules.items()):\n        if 'heatpump_optimizer.' in _n and _n.rsplit('.', 1)[-1] in patches:\n            patches[_n.rsplit('.', 1)[-1]](_m)"]]
+RESULT cells_no_run_can_witness=282 of 1022
+RESULT perturbed_cells_no_run_can_witness=0 count
+RESULT write_sites_outside_every_pass=4 count (inside: 1)
+RESULT thread_factor=1.00
+RESULT load1=12.47
+RESULT swapins=0 count
+JUDGE rc=0 secs=5 load1=12.47
+== readhook.D16-s1-05.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1/recorder_order.py
+# edits [['tools/audit/product_reads.py', '    sys.meta_path.insert(0, _Hook(patches))', "    sys.meta_path.insert(0, _Hook(patches))\n    for _n, _m in list(sys.modules.items()):\n        if 'heatpump_optimizer.' in _n and _n.rsplit('.', 1)[-1] in patches:\n            patches[_n.rsplit('.', 1)[-1]](_m)"]]
+RESULT hold_cells_blind=42 of 1022
+RESULT recorded_at_inputs=2630 count
+RESULT null_recorded_at_store=1602 count
+RESULT perturbed_recorded_at_inputs=2630 count
+RESULT calls_made_at_inputs=2630 count
+RESULT thread_factor=1.00
+RESULT load1=12.25
+RESULT swapins=0 count
+JUDGE rc=0 secs=10 load1=12.25
+== readhook.D16-s2-03.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/reader.py
+# edits [['tools/audit/product_reads.py', '    sys.meta_path.insert(0, _Hook(patches))', "    sys.meta_path.insert(0, _Hook(patches))\n    for _n, _m in list(sys.modules.items()):\n        if 'heatpump_optimizer.' in _n and _n.rsplit('.', 1)[-1] in patches:\n            patches[_n.rsplit('.', 1)[-1]](_m)"]]
+AssertionError: CalledProcessError: Command '['tar', '-x', '-C', '/tmp/tmp.gPBYsivPa0/tmp6bjri3dq']' returned non-zero exit status 2.
+JUDGE rc=1 secs=6 load1=12.75
+== readhook.D16-s3-05.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h5_ledger_blind_holds.py
+# edits [['tools/audit/product_reads.py', '    sys.meta_path.insert(0, _Hook(patches))', "    sys.meta_path.insert(0, _Hook(patches))\n    for _n, _m in list(sys.modules.items()):\n        if 'heatpump_optimizer.' in _n and _n.rsplit('.', 1)[-1] in patches:\n            patches[_n.rsplit('.', 1)[-1]](_m)"]]
+RESULT recorded=2294 events
+RESULT site_calls=2294 calls
+RESULT blind_cells=42 cells
+RESULT null_recorded_arbiter=1353 events
+RESULT script_error=None
+RESULT wall=4.4 s provisional
+RESULT thread_factor=1.00
+RESULT load1=12.25
+RESULT swapins=0
+JUDGE rc=0 secs=5 load1=12.25
+== readme2.D5-s1-08.log
+# PYTHONPATH=tests/hastub REPO=$REPO python3 dev/audit/rounds/round13/D5/s1/truth.py
+# edits [['README.md', "- **The pump return and the floor loop return are the same sensor** — one sensor is set as both, on a plant with a buffer tank or a mixing valve between the heat pump and the floor. Clear the floor loop return, or pick a sensor in the floor loop itself; a pump that feeds the floor loops directly is right to use one sensor.\n- **The floor return sensor reads far warmer than 
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/root/work/mt/readme2.tree', 'ls-tree', '-r', '--name-only', '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894']' returned non-zero exit status 128.
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/root/venv-ci/bin/python3', '/root/work/mt/readme2.tree/tools/audit/check_scopes.py', '--repo', '/root/work/mt/readme2.tree', '--ref', '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894', '--seat', 'D5-s1']' returned non-zero exit status 1.
+JUDGE rc=1 secs=0 load1=6.05
+== readme2.D6-s1-01.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/doc_probes.py
+# edits [['README.md', "- **The pump return and the floor loop return are the same sensor** — one sensor is set as both, on a plant with a buffer tank or a mixing valve between the heat pump and the floor. Clear the floor loop return, or pick a sensor in the floor loop itself; a pump that feeds the floor loops directly is right to use one sensor.\n- **The floor return sensor reads far warmer than 
+RESULT README_md_contradicted=5 count
+RESULT docs_configuration_md_contradicted=14 count
+RESULT topology_py_contradicted=1 count
+RESULT RELEASE_NOTES_md_contradicted=1 count
+RESULT ROADMAP_md_contradicted=1 count
+RESULT thread_factor=1.00 ratio
+RESULT load1=6.13 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=6.13
+== reap.D1-s1-79.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m1_worker_unreaped.py
+# edits [['custom_components/heatpump_optimizer/coordinator.py', '                worker.wait(timeout=2)\n            except Exception:  # noqa: BLE001\n                worker.kill()', '                worker.wait(timeout=2)\n            except Exception:  # noqa: BLE001\n                worker.kill()\n                worker.wait(timeout=1)']]
+RESULT unreaped_after_shutdown=0 count
+RESULT poll_immediate=-9 text
+RESULT poll_after_50ms=-9 text
+RESULT global_cleared=1 count
+RESULT shutdown_elapsed=2.001 s
+RESULT null_control_unreaped=0 count
+RESULT null_control_poll=-15 text
+RESULT thread_factor=1.000 ratio
+RESULT load1=15.12 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=3 load1=15.12
+== reap.D1-s3-80.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_shutdown_pool.py
+# edits [['custom_components/heatpump_optimizer/coordinator.py', '                worker.wait(timeout=2)\n            except Exception:  # noqa: BLE001\n                worker.kill()', '                worker.wait(timeout=2)\n            except Exception:  # noqa: BLE001\n                worker.kill()\n                worker.wait(timeout=1)']]
+RESULT pool_guard_gaps=2 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=15.12 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=15.12
+== releaserow.D16-s3-02.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h2_row_release.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', '    if not await _command(coord, inp, baseline_row(coord, inp, now), now, release=True):\n        return False\n', '    await _command(coord, inp, baseline_row(coord, inp, now), now, release=True)\n']]
+RESULT sibling_left=6 entities
+RESULT sibling_cells=24 cells
+RESULT sibling_cell_min=0 entities
+RESULT sibling_cell_max=1 entities
+RESULT sibling_left_drop_most_favourable=5 entities
+RESULT null_sibling_left=0 entities
+RESULT retry_left=1 entities
+RESULT null_retry_left=0 entities
+RESULT wall=0.6 s provisional
+RESULT thread_factor=1.00
+RESULT load1=12.75
+RESULT swapins=0
+JUDGE rc=0 secs=2 load1=12.75
+== releaserow.D16-s3-73.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/f73_release_row_short_circuit.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', '    if not await _command(coord, inp, baseline_row(coord, inp, now), now, release=True):\n        return False\n', '    await _command(coord, inp, baseline_row(coord, inp, now), now, release=True)\n']]
+RESULT silent_unrestored_when_mode_fails=0 count
+RESULT perturbed_silent_unrestored=0 count
+RESULT gchv_tail_unrestored=3 count
+RESULT perturbed_gchv_tail_unrestored=0 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=12.75 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=12.75
+== replaycap.D4-s3-07.log
+# NODE_PATH=/opt/node22/lib/node_modules HPO_PLANDATA=/tmp/judgepd/plandata.json node dev/audit/rounds/round13/D4/s3/findings.mjs
+# edits [['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', '.replay svg { width: 100%', '.replay svg { max-width: 600px; width: 100%']]
+RESULT tooltip_sek_distinct_times=72 count
+RESULT tooltip_sek_steps=72 count
+RESULT tooltip_sek_worst_error=5.3 %
+RESULT tooltip_sek_plan_prices=6 count
+RESULT tooltip_sek_shown_prices=6 count
+RESULT tooltip_sek_steps_off_over_5pct=4 count
+RESULT tooltip_eur_distinct_times=72 count
+RESULT tooltip_eur_steps=72 count
+RESULT tooltip_eur_worst_error=42.9 %
+RESULT tooltip_eur_plan_prices=6 count
+RESULT tooltip_eur_shown_prices=3 count
+RESULT tooltip_eur_steps_off_over_5pct=48 count
+RESULT legend_gap_min=72.3 px
+RESULT legend_gap_max=96.1 px
+RESULT legend_cells_over_8px=36 of 36
+RESULT bar_start_spread_max=7.2 px
+RESULT bar_cells_misaligned=36 of 36
+RESULT lowercased_nouns_de=4 count
+RESULT lowercased_nouns_en=3 count
+RESULT amount_split_375=20 of 96 cells
+RESULT amount_split_1280=0 count
+RESULT replay_axis_px_375=10.27 px (title 18, its own sentence 13)
+RESULT replay_axis_px_768=11 px (title 18, its own sentence 13)
+RESULT replay_axis_px_1280=11 px (title 18, its own sentence 13)
+RESULT replay_axis_px_1920=11 px (title 22.95, its own sentence 16.58)
+RESULT dot_decimals_in_comma_locales=99 count (sv, de, nb)
+RESULT comma_decimals_in_comma_locales=0 count
+RESULT dot_decimals_en_control=33 count
+RESULT ampm_with_time_format_24_enGB=16 count
+RESULT ampm_with_time_format_24_sv_control=0 count
+RESULT away_field_props_differ_light=3 of 4
+RESULT away_field_props_differ_dark=4 of 4
+RESULT percent_styles_en=2 spaced+tight
+RESULT percent_styles_sv=2 spaced+tight
+RESULT percent_styles_de=2 spaced+tight
+RESULT thread_factor=1 (Node, no BLAS)
+RESULT load1=4.78 
+RESULT swapins=0 count
+JUDGE rc=0 secs=31 load1=4.78
+== replaycap.D4-s3-73.log
+# HPO_PLANDATA=/tmp/judgepd/plandata.json node dev/audit/rounds/round13/D4/s3-twin/m3_svg_and_consistency.mjs
+# edits [['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', '.replay svg { width: 100%', '.replay svg { max-width: 600px; width: 100%']]
+RESULT svg_sub12_count=156 count
+RESULT svg_min_rendered_px=9 px
+RESULT svg_perturbed_sub12_count=0 count
+RESULT svg_perturbed_min_rendered_px=12 px
+RESULT savings_pct_view_mismatches=6 count
+RESULT savings_pct_perturbed_view_mismatches=0 count
+RESULT card_strings_unspaced_pct=8 count
+RESULT strings_json_pct_spaced=7 count
+RESULT strings_json_pct_unspaced=5 count
+RESULT strings_json_pct_minority=5 count
+RESULT banner_divergent_props=4 count
+RESULT banner_perturbed_divergent_props=0 count
+RESULT d4_s3_03_sp_note=12px px
+RESULT d4_s3_03_layout_verdict=n/a px
+RESULT load1=4.96 load
+RESULT thread_factor=1.00 ratio
+RESULT swapins=0 count
+JUDGE rc=0 secs=6 load1=4.96
+== reviewline.D5-s1-06.log
+# PYTHONPATH=tests/hastub REPO=$REPO python3 dev/audit/rounds/round13/D5/s1/truth.py
+# edits [['docs/configuration.md', 'Leaving the review form unchanged or clearing proposed fields writes nothing.', 'Submitting the form stores the proposals.']]
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/root/work/mt/reviewline.tree', 'ls-tree', '-r', '--name-only', '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894']' returned non-zero exit status 128.
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/root/venv-ci/bin/python3', '/root/work/mt/reviewline.tree/tools/audit/check_scopes.py', '--repo', '/root/work/mt/reviewline.tree', '--ref', '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894', '--seat', 'D5-s1']' returned non-zero exit status 1.
+JUDGE rc=1 secs=1 load1=6.84
+== reviewline.D5-s2-02.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/configuration.md
+# edits [['docs/configuration.md', 'Leaving the review form unchanged or clearing proposed fields writes nothing.', 'Submitting the form stores the proposals.']]
+RESULT rows=12 claims
+RESULT contradicted=11 units
+RESULT files=1 files
+RESULT thread_factor=1.00
+RESULT load1=6.84
+RESULT swapins=0
+JUDGE rc=0 secs=2 load1=6.84
+== splice.D4-s2-07.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/splice.py
+# edits [['custom_components/heatpump_optimizer/assistant_flow.py', 'Copy the prompt below into your assistant and paste its JSON reply.', 'Übersetzt.'], ['custom_components/heatpump_optimizer/assistant_flow.py', 'Assistant proposal review. Review every suggested change below before saving.', 'Übersetzt.'], ['custom_components/heatpump_optimizer/assistant_flow.py', 'Proposed changes:', 'Übersetzt.
+RESULT worded_cells=45 count
+RESULT english_cells=10 count
+RESULT english_cells_sv=2 count
+RESULT english_cells_da=2 count
+RESULT english_cells_nb=2 count
+RESULT english_cells_fi=2 count
+RESULT english_cells_de=2 count
+RESULT placeholders_in_english=refused_fields,summary names
+RESULT combi_note_languages=da,de,en,fi,nb,sv names
+RESULT thread_factor=1.000
+RESULT load1=5.04
+RESULT swapins=0 count
+JUDGE rc=0 secs=5 load1=5.04
+== splice.D4-s2-72.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_assistant_untranslated.py
+# edits [['custom_components/heatpump_optimizer/assistant_flow.py', 'Copy the prompt below into your assistant and paste its JSON reply.', 'Übersetzt.'], ['custom_components/heatpump_optimizer/assistant_flow.py', 'Assistant proposal review. Review every suggested change below before saving.', 'Übersetzt.'], ['custom_components/heatpump_optimizer/assistant_flow.py', 'Proposed changes:', 'Übersetzt.
+RESULT non_en_langs=5 count
+RESULT ui_chrome_slots_per_lang=6 count
+RESULT english_ui_slots_non_en=30 count
+RESULT perturbed_english_ui_slots_non_en=30 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=5.12 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1=5.12
+== splice2.D4-s2-07.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/splice.py
+# edits [['custom_components/heatpump_optimizer/assistant_flow.py', 'Proposed changes:', 'Vorgeschlagene Änderungen:']]
+RESULT worded_cells=55 count
+RESULT english_cells=20 count
+RESULT english_cells_sv=4 count
+RESULT english_cells_da=4 count
+RESULT english_cells_nb=4 count
+RESULT english_cells_fi=4 count
+RESULT english_cells_de=4 count
+RESULT placeholders_in_english=refused_fields,stage_banner,summary names
+RESULT combi_note_languages=da,de,en,fi,nb,sv names
+RESULT thread_factor=1.000
+RESULT load1=13.80
+RESULT swapins=0 count
+JUDGE rc=0 secs=7 load1=13.80
+== splice2.D4-s2-72.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_assistant_untranslated.py
+# edits [['custom_components/heatpump_optimizer/assistant_flow.py', 'Proposed changes:', 'Vorgeschlagene Änderungen:']]
+RESULT non_en_langs=5 count
+RESULT ui_chrome_slots_per_lang=6 count
+RESULT english_ui_slots_non_en=30 count
+RESULT perturbed_english_ui_slots_non_en=30 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=13.98 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1=13.98
+== splice3.D4-s2-07.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/splice.py
+# edits [['custom_components/heatpump_optimizer/assistant_flow.py', '"stage_banner": "Copy the prompt below into your assistant and paste its JSON reply."', '"stage_banner": ("Kopiere den Text in den Assistenten." if self.hass.config.language == "de" else "Copy the prompt below into your assistant and paste its JSON reply.")']]
+RESULT worded_cells=55 count
+RESULT english_cells=19 count
+RESULT english_cells_sv=4 count
+RESULT english_cells_da=4 count
+RESULT english_cells_nb=4 count
+RESULT english_cells_fi=4 count
+RESULT english_cells_de=3 count
+RESULT placeholders_in_english=refused_fields,stage_banner,summary names
+RESULT combi_note_languages=da,de,en,fi,nb,sv names
+RESULT thread_factor=1.000
+RESULT load1=14.55
+RESULT swapins=0 count
+JUDGE rc=0 secs=6 load1=14.55
+== splice3.D4-s2-72.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_assistant_untranslated.py
+# edits [['custom_components/heatpump_optimizer/assistant_flow.py', '"stage_banner": "Copy the prompt below into your assistant and paste its JSON reply."', '"stage_banner": ("Kopiere den Text in den Assistenten." if self.hass.config.language == "de" else "Copy the prompt below into your assistant and paste its JSON reply.")']]
+RESULT non_en_langs=5 count
+RESULT ui_chrome_slots_per_lang=6 count
+RESULT english_ui_slots_non_en=29 count
+RESULT perturbed_english_ui_slots_non_en=24 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=14.11 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1=14.11
+== stops.D9-s1-03.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group coil --jobs 1
+# edits [['@', 'custom_components/heatpump_optimizer/optimizer.py', '_priced_stops', 'return None']]
+RESULT coil.wood_coil_priced_none.cpu_ref=250.785 reference_solves
+RESULT coil.wood_coil_priced_none.cpu_pi_s_at_F5=28.5638 s
+RESULT coil.wood_coil_priced_none.grads=530 count
+RESULT coil.wood_coil_priced_none.runs=18 count
+RESULT coil.wood_coil_priced_none.n_sub=1 count
+RESULT coil.wood_coil_priced_none.ms_per_gradient=10.7788 ms
+RESULT coil.wood_coil_start.cpu_ref=539.656 reference_solves
+RESULT coil.wood_coil_start.cpu_pi_s_at_F5=62.3317 s
+RESULT coil.wood_coil_start.grads=1249 count
+RESULT coil.wood_coil_start.runs=37 count
+RESULT coil.wood_coil_start.n_sub=1 count
+RESULT coil.wood_coil_start.ms_per_gradient=9.98105 ms
+RESULT coil.wood_coil_start_stop.cpu_ref=514.358 reference_solves
+RESULT coil.wood_coil_start_stop.cpu_pi_s_at_F5=62.1417 s
+RESULT coil.wood_coil_start_stop.grads=1249 count
+RESULT coil.wood_coil_start_stop.runs=37 count
+RESULT coil.wood_coil_start_stop.n_sub=1 count
+RESULT coil.wood_coil_start_stop.ms_per_gradient=9.95064 ms
+RESULT coil.wood_coil_clamp.cpu_ref=583.587 reference_solves
+RESULT coil.wood_coil_clamp.cpu_pi_s_at_F5=65.6402 s
+RESULT coil.wood_coil_clamp.grads=1249 count
+RESULT coil.wood_coil_clamp.runs=37 count
+RESULT coil.wood_coil_clamp.n_sub=1 count
+RESULT coil.wood_coil_clamp.ms_per_gradient=10.5108 ms
+RESULT coil.wood_coil_clamp_stop.cpu_ref=524.856 reference_solves
+RESULT coil.wood_coil_clamp_stop.cpu_pi_s_at_F5=58.2452 s
+RESULT coil.wood_coil_clamp_stop.grads=1249 count
+RESULT coil.wood_coil_clamp_stop.runs=37 count
+RESULT coil.wood_coil_clamp_stop.n_sub=1 count
+RESULT coil.wood_coil_clamp_stop.ms_per_gradient=9.32669 ms
+RESULT coil.winter_two_zone_dhw_priced_none.cpu_ref=55.0377 reference_solves
+RESULT coil.winter_two_zone_dhw_priced_none.cpu_pi_s_at_F5=6.10269 s
+RESULT coil.winter_two_zone_dhw_priced_none.grads=692 count
+RESULT coil.winter_two_zone_dhw_priced_none.runs=14 count
+RESULT coil.winter_two_zone_dhw_priced_none.n_sub=1 count
+RESULT coil.winter_two_zone_dhw_priced_none.ms_per_gradient=1.76378 ms
+RESULT coil.winter_two_zone_dhw_start.cpu_ref=79.8802 reference_solves
+RESULT coil.winter_two_zone_dhw_start.cpu_pi_s_at_F5=8.60804 s
+RESULT coil.winter_two_zone_dhw_start.grads=927 count
+RESULT coil.winter_two_zone_dhw_start.runs=22 count
+RESULT coil.winter_two_zone_dhw_start.n_sub=1 count
+RESULT coil.winter_two_zone_dhw_start.ms_per_gradient=1.85718 ms
+RESULT coil.winter_two_zone_dhw_start_stop.cpu_ref=79.3419 reference_solves
+RESULT coil.winter_two_zone_dhw_start_stop.cpu_pi_s_at_F5=8.5172 s
+RESULT coil.winter_two_zone_dhw_start_stop.grads=927 count
+RESULT coil.winter_two_zone_dhw_start_stop.runs=22 count
+RESULT coil.winter_two_zone_dhw_start_stop.n_sub=1 count
+RESULT coil.winter_two_zone_dhw_start_stop.ms_per_gradient=1.83758 ms
+RESULT coil.winter_two_zone_dhw_clamp.cpu_ref=79.5029 reference_solves
+RESULT coil.winter_two_zone_dhw_clamp.cpu_pi_s_at_F5=8.5034 s
+RESULT coil.winter_two_zone_dhw_clamp.grads=927 count
+RESULT coil.winter_two_zone_dhw_clamp.runs=22 count
+RESULT coil.winter_two_zone_dhw_clamp.n_sub=1 count
+RESULT coil.winter_two_zone_dhw_clamp.ms_per_gradient=1.83461 ms
+RESULT coil.winter_two_zone_dhw_clamp_stop.cpu_ref=79.9978 reference_solves
+RESULT coil.winter_two_zone_dhw_clamp_stop.cpu_pi_s_at_F5=8.41072 s
+RESULT coil.winter_two_zone_dhw_clamp_stop.grads=927 count
+RESULT coil.winter_two_zone_dhw_clamp_stop.runs=22 count
+== stops.D9-s1-72.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py
+# edits [['@', 'custom_components/heatpump_optimizer/optimizer.py', '_priced_stops', 'return None']]
+RESULT ref_proc_ms=21.994 ms
+RESULT cap_steady_cold_optimize=3 count
+RESULT cap_steady_cold_msm=4 count
+RESULT cap_steady_cold_pi_s=3.753 s
+RESULT cap_steady_warm_optimize=2 count
+RESULT combined_cycle_optimize=1 count
+RESULT combined_cycle_msm=2 count
+RESULT combined_cycle_pi_s=1.433 s
+RESULT diagnose_settled_optimize=0 count
+RESULT diagnose_settled_sim_step=6 count
+RESULT max_row_msm=15 count
+RESULT max_row_pi_s=70.209 s
+RESULT over_b1_60s_count=1 count
+RESULT thread_factor=1.0001 ratio
+RESULT load1=5.974 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=53 load1=5.97
+== substeps.D9-s1-02.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group tank --jobs 1
+# edits [['@', 'custom_components/heatpump_optimizer/zone_physics.py', 'nzone_substeps', 'return 1']]
+RESULT tank.l35.cpu_ref=308.87 reference_solves
+RESULT tank.l35.cpu_pi_s_at_F5=35.5196 s
+RESULT tank.l35.grads=1374 count
+RESULT tank.l35.runs=19 count
+RESULT tank.l35.n_sub=1 count
+RESULT tank.l35.ms_per_gradient=5.17024 ms
+RESULT tank.l60.cpu_ref=157.937 reference_solves
+RESULT tank.l60.cpu_pi_s_at_F5=18.6774 s
+RESULT tank.l60.grads=725 count
+RESULT tank.l60.runs=9 count
+RESULT tank.l60.n_sub=1 count
+RESULT tank.l60.ms_per_gradient=5.15239 ms
+RESULT tank.l100.cpu_ref=165.398 reference_solves
+RESULT tank.l100.cpu_pi_s_at_F5=18.7046 s
+RESULT tank.l100.grads=711 count
+RESULT tank.l100.runs=10 count
+RESULT tank.l100.n_sub=1 count
+RESULT tank.l100.ms_per_gradient=5.26149 ms
+RESULT tank.l200.cpu_ref=224.547 reference_solves
+RESULT tank.l200.cpu_pi_s_at_F5=26.0747 s
+RESULT tank.l200.grads=998 count
+RESULT tank.l200.runs=10 count
+RESULT tank.l200.n_sub=1 count
+RESULT tank.l200.ms_per_gradient=5.22539 ms
+RESULT tank.l300.cpu_ref=148.775 reference_solves
+RESULT tank.l300.cpu_pi_s_at_F5=16.9387 s
+RESULT tank.l300.grads=646 count
+RESULT tank.l300.runs=10 count
+RESULT tank.l300.n_sub=1 count
+RESULT tank.l300.ms_per_gradient=5.24419 ms
+RESULT tank.l500.cpu_ref=154.487 reference_solves
+RESULT tank.l500.cpu_pi_s_at_F5=17.2169 s
+RESULT tank.l500.grads=661 count
+RESULT tank.l500.runs=10 count
+RESULT tank.l500.n_sub=1 count
+RESULT tank.l500.ms_per_gradient=5.20934 ms
+RESULT tank.l750.cpu_ref=125.668 reference_solves
+RESULT tank.l750.cpu_pi_s_at_F5=14.2598 s
+RESULT tank.l750.grads=540 count
+RESULT tank.l750.runs=10 count
+RESULT tank.l750.n_sub=1 count
+RESULT tank.l750.ms_per_gradient=5.2814 ms
+RESULT solve_thread_factor_max=1 1
+RESULT tank.cases_over_B1=0 of_7
+RESULT thread_factor=1.28157 1
+RESULT load1=6.96045 1
+RESULT swapins=0 count
+JUDGE rc=0 secs=63 load1=6.96
+== substeps.D9-s1-71.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py
+# edits [['@', 'custom_components/heatpump_optimizer/zone_physics.py', 'nzone_substeps', 'return 1']]
+RESULT ref_proc_ms=23.815 ms
+RESULT direct_valved_flows_calls=0 count
+RESULT direct_wood_share_calls=0 count
+RESULT direct_ms_per_1k_sse=16.18 ms
+RESULT valve_storage_n_sub=1 count
+RESULT valve_storage_proc_ms=2881.86 ms
+RESULT valve_storage_pi_s=14.409 s
+RESULT valve_storage_valved_flows_calls=52992 count
+RESULT valve_storage_ms_per_1k_sse=54.90 ms
+RESULT valve_storage_small_tank_n_sub=1 count
+RESULT valve_storage_small_tank_proc_ms=6980.24 ms
+RESULT valve_storage_small_tank_pi_s=34.901 s
+RESULT valve_storage_small_tank_ref_x=293.1 ratio
+RESULT valve_storage_small_tank_valved_flows_calls=135936 count
+RESULT valve_storage_small_tank_ms_per_1k_sse=52.28 ms
+RESULT valve_storage_small_tank_vs_direct_rate=3.23 ratio
+RESULT wood_two_tank_n_sub=1 count
+RESULT wood_two_tank_proc_ms=8151.34 ms
+RESULT wood_two_tank_pi_s=40.757 s
+RESULT wood_two_tank_ref_x=342.3 ratio
+RESULT wood_two_tank_valved_flows_calls=88416 count
+RESULT wood_two_tank_wood_share_calls=88416 count
+RESULT wood_two_tank_wood_share_all_r1=5520 count
+RESULT wood_two_tank_ms_per_1k_sse=92.32 ms
+RESULT wood_two_tank_vs_direct_rate=5.71 ratio
+RESULT wood_coil_proc_ms=5340.49 ms
+RESULT wood_coil_pi_s=26.702 s
+RESULT wood_coil_valved_flows_calls=55392 count
+RESULT wood_coil_coil_forecast_calls=9 count
+RESULT wood_coil_coil_forecast_ms=159.62 ms
+RESULT wood_coil_ms_per_1k_sse=100.78 ms
+RESULT wood_coil_vs_direct_rate=6.23 ratio
+RESULT thread_factor=1.0002 ratio
+RESULT load1=6.807 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=92 load1=6.81
+== supplyhalf.D16-s2-02.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/lost_write.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', '    if on != last or retry:\n        await wiring.write(on)', '    if on != last or retry:\n        await wiring.write(on)\n        if supply_on(wiring.inputs()) is not bool(on):\n            held.supply_held = True']]
+RESULT owed_switch_hp_refused=8 min
+RESULT owed_switch_hp_away=80 min
+RESULT owed_number_valve_refused=4 min
+RESULT owed_number_valve_away=52 min
+RESULT owed_number_freq_refused=2 min
+RESULT owed_number_freq_away=26 min
+RESULT owed_switch_circ_refused=0 min
+RESULT owed_switch_circ_away=0 min
+RESULT owed_minutes=172 min
+RESULT null_owed_minutes=0 min
+RESULT cells=40 count
+RESULT cell_min=0 min
+RESULT cell_max=13 min
+RESULT mean_drop_worst=4.08 min
+RESULT thread_factor=1.000 ratio
+RESULT load1=15.52 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=15 load1=15.52
+== supplyhalf.D16-s2-73.log
+# OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f3_supply_half_no_retry.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', '    if on != last or retry:\n        await wiring.write(on)', '    if on != last or retry:\n        await wiring.write(on)\n        if supply_on(wiring.inputs()) is not bool(on):\n            held.supply_held = True']]
+RESULT transient_stuck_off_ticks=0 count
+RESULT transient_pert_stuck_off_ticks=0 count
+RESULT allow_on_stuck_off_ticks=0 count
+RESULT allow_on_pert_stuck_off_ticks=0 count
+RESULT total_stuck_off_ticks=0 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=15.79 load
+RESULT swapins=0 count
+Error toggling heat pump switch switch.hp_power: transient switch timeout
+    raise RuntimeError("transient switch timeout")
+RuntimeError: transient switch timeout
+Error toggling heat pump switch switch.hp_power: transient switch timeout
+    raise RuntimeError("transient switch timeout")
+RuntimeError: transient switch timeout
+JUDGE rc=0 secs=1 load1=15.79
+== svg.D6-s2-02.log
+# node dev/audit/rounds/round13/D6/s2/black_figure.cjs
+# edits [['docs/img/model/hydronic-single-buffer.svg', '<style>svg { background: #fff; font-family: sans-serif; }\n</style>', '<style>svg { background: #fff; font-family: sans-serif; }\n.setup-page { padding: 0.5em 0.25em; }\n      .setup-svg { width: 100%; height: auto; display: block; }\n      /* The card (R10-UX-SETUP): the same surface, border and radius a\n         tile wears, painted on the 
+RESULT black_single-buffer=0.0 percent
+RESULT classes_without_rule_single-buffer=1 of 21
+RESULT black_two-tank=0.0 percent
+RESULT classes_without_rule_two-tank=1 of 21
+RESULT black_coil=0.0 percent
+RESULT classes_without_rule_coil=1 of 22
+JUDGE rc=0 secs=1 load1=5.27
+== svg.D6-s8-03.log
+# node dev/audit/rounds/round13/D6/s8/picture_fill.mjs
+# edits [['docs/img/model/hydronic-single-buffer.svg', '<style>svg { background: #fff; font-family: sans-serif; }\n</style>', '<style>svg { background: #fff; font-family: sans-serif; }\n.setup-page { padding: 0.5em 0.25em; }\n      .setup-svg { width: 100%; height: auto; display: block; }\n      /* The card (R10-UX-SETUP): the same surface, border and radius a\n         tile wears, painted on the 
+RESULT hydronic-single-buffer black_boxes=0 style_blocks=1
+RESULT hydronic-two-tank black_boxes=0 style_blocks=1
+RESULT hydronic-coil black_boxes=0 style_blocks=1
+RESULT renderer_css_chars=0
+JUDGE rc=0 secs=1 load1=5.97
+== swapped.D2-s4-03.log
+# PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s4/covariate_moved.py
+# edits [['+', 'custom_components/heatpump_optimizer/fabric_learning.py', '\nfrom . import const as _c\nSENSOR_LEARNERS = {**{getattr(_c, n): () for n in dir(_c) if n.startswith("CONF_") and n.endswith("_ENTITY")}, **SENSOR_LEARNERS}\nSENSOR_LEARNERS = {k: (*v, "emitter_output") for k, v in SENSOR_LEARNERS.items()}\n']]
+RESULT control.honest_probe.scale=1.003 windows=1439
+RESULT outlet_reads_5K_low.scale=2.042 windows=1439
+RESULT control.unchanged.retained=6
+RESULT moved.indoor.retained=0 [] of ('house_scale', 'gains', 'emitter')
+RESULT moved.outdoor.retained=0 [] of ('house_scale', 'gains', 'cop_scale', 'capacity', 'flow_bias', 'emitter')
+RESULT moved.flow(pump supply).retained=0 [] of ('cop_scale', 'capacity', 'flow_bias')
+RESULT moved.flow(valve outlet).retained=0 [] of ('emitter',)
+RESULT moved.buffer tank.retained=0 [] of ('emitter',)
+RESULT moved.outlet.published_scale_at_reload=1.0
+RESULT moved.outlet.scale_after_30_days_on_true_probe=1.003 reason=None
+RESULT moved.outlet.scale_after_60_days_on_true_probe=1.003 reason=None
+RESULT moved.outlet.scale_after_180_days_on_true_probe=1.003 reason=None
+RESULT moved.dhw_tank.other_tank_detected=True (profile, draws and cooling rate are not loaded)
+RESULT thread_factor=1.0
+RESULT load1=13.92
+RESULT swapins=0
+JUDGE rc=0 secs=2 load1=13.92
+== swapped.D2-s4-74.log
+# PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_covariate_moved.py
+# edits [['+', 'custom_components/heatpump_optimizer/fabric_learning.py', '\nfrom . import const as _c\nSENSOR_LEARNERS = {**{getattr(_c, n): () for n in dir(_c) if n.startswith("CONF_") and n.endswith("_ENTITY")}, **SENSOR_LEARNERS}\nSENSOR_LEARNERS = {k: (*v, "emitter_output") for k, v in SENSOR_LEARNERS.items()}\n']]
+RESULT perturb=0 flag
+RESULT flow_heat_pump_supply_temp_entity_in_sensor_learners=1 flag
+RESULT flow_heat_pump_supply_temp_entity_swapped_count=6 count
+RESULT flow_heat_pump_supply_temp_entity_dropped=capacity_envelope,cop_baseline_measured,cop_health_cusum_measured,cop_scale,emitter_output,flow_bias
+RESULT flow_heat_pump_supply_temp_entity_flow_bias_dropped=charge_dhw,charge_space,coupling
+RESULT flow_heat_pump_supply_temp_entity_retained_exact=joint_gains_moments,comfort,accuracy,dhw_accuracy,draw_range,room_source,defrost
+RESULT flow_heat_pump_supply_temp_entity_joint_gains_retained=1 flag
+RESULT flow_heat_pump_supply_temp_entity_emitter_retained=0 flag
+RESULT flow_heat_pump_supply_temp_entity_accuracy_retained=1 flag
+RESULT flow_heat_pump_return_temp_entity_in_sensor_learners=1 flag
+RESULT flow_heat_pump_return_temp_entity_swapped_count=1 count
+RESULT flow_heat_pump_return_temp_entity_dropped=emitter_output
+RESULT flow_heat_pump_return_temp_entity_flow_bias_dropped=none
+RESULT flow_heat_pump_return_temp_entity_retained_exact=joint_gains_moments,comfort,accuracy,dhw_accuracy,draw_range,room_source,defrost,cop_scale,flow_bias
+RESULT flow_heat_pump_return_temp_entity_joint_gains_retained=1 flag
+RESULT flow_heat_pump_return_temp_entity_emitter_retained=0 flag
+RESULT flow_heat_pump_return_temp_entity_accuracy_retained=1 flag
+RESULT flow_flow_meter_entity_in_sensor_learners=1 flag
+RESULT flow_flow_meter_entity_swapped_count=1 count
+RESULT flow_flow_meter_entity_dropped=emitter_output
+RESULT flow_flow_meter_entity_flow_bias_dropped=none
+RESULT flow_flow_meter_entity_retained_exact=joint_gains_moments,comfort,accuracy,dhw_accuracy,draw_range,room_source,defrost,cop_scale,flow_bias
+RESULT flow_flow_meter_entity_joint_gains_retained=1 flag
+RESULT flow_flow_meter_entity_emitter_retained=0 flag
+RESULT flow_flow_meter_entity_accuracy_retained=1 flag
+RESULT flow_house_flow_meter_entity_in_sensor_learners=1 flag
+RESULT flow_house_flow_meter_entity_swapped_count=1 count
+RESULT flow_house_flow_meter_entity_dropped=emitter_output
+RESULT flow_house_flow_meter_entity_flow_bias_dropped=none
+RESULT flow_house_flow_meter_entity_retained_exact=joint_gains_moments,comfort,accuracy,dhw_accuracy,draw_range,room_source,defrost,cop_scale,flow_bias
+RESULT flow_house_flow_meter_entity_joint_gains_retained=1 flag
+RESULT flow_house_flow_meter_entity_emitter_retained=0 flag
+RESULT flow_house_flow_meter_entity_accuracy_retained=1 flag
+RESULT flow_valve_outlet_temp_entity_in_sensor_learners=1 flag
+RESULT flow_valve_outlet_temp_entity_swapped_count=1 count
+RESULT flow_valve_outlet_temp_entity_dropped=emitter_output
+RESULT flow_valve_outlet_temp_entity_flow_bias_dropped=none
+RESULT flow_valve_outlet_temp_entity_retained_exact=joint_gains_moments,comfort,accuracy,dhw_accuracy,draw_range,room_source,defrost,cop_scale,flow_bias
+RESULT flow_valve_outlet_temp_entity_joint_gains_retained=1 flag
+RESULT flow_valve_outlet_temp_entity_emitter_retained=0 flag
+RESULT flow_valve_outlet_temp_entity_accuracy_retained=1 flag
+RESULT flow_house_supply_temp_entity_in_sensor_learners=1 flag
+RESULT flow_house_supply_temp_entity_swapped_count=1 count
+RESULT flow_house_supply_temp_entity_dropped=emitter_output
+RESULT flow_house_supply_temp_entity_flow_bias_dropped=none
+RESULT flow_house_supply_temp_entity_retained_exact=joint_gains_moments,comfort,accuracy,dhw_accuracy,draw_range,room_source,defrost,cop_scale,flow_bias
+RESULT flow_house_supply_temp_entity_joint_gains_retained=1 flag
+RESULT flow_house_supply_temp_entity_emitter_retained=0 flag
+RESULT flow_house_supply_temp_entity_accuracy_retained=1 flag
+RESULT indoor_indoor_temp_entity_in_sensor_learners=1 flag
+RESULT indoor_indoor_temp_entity_swapped_count=6 count
+RESULT indoor_indoor_temp_entity_dropped=curve_learner,emitter_output,internal_gains_profile,solar_aperture,vent_cusum
+RESULT indoor_indoor_temp_entity_flow_bias_dropped=none
+RESULT indoor_indoor_temp_entity_retained_exact=joint_gains_moments,comfort,accuracy,dhw_accuracy,draw_range,room_source,defrost,cop_scale,flow_bias
+RESULT indoor_indoor_temp_entity_joint_gains_retained=1 flag
+RESULT indoor_indoor_temp_entity_emitter_retained=0 flag
+RESULT indoor_indoor_temp_entity_accuracy_retained=1 flag
+RESULT indoor_lower_floor_temp_entity_in_sensor_learners=1 flag
+== sysidfit.D5-s1-07.log
+# PYTHONPATH=tests/hastub REPO=$REPO python3 dev/audit/rounds/round13/D5/s1/truth.py
+# edits [['docs/how-it-works.md', "The fit regresses the room's rate of change on", 'The fit simulates the slab path and matches'], ['docs/how-it-works.md', "So the intercept is ridged toward a **genuine prior** — the configured internal\ngains divided by the configured thermal mass, not toward zero — with a Bayesian\nweight calibrated by the data's own noise. A first unregularised pass measures\n
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/root/work/mt/sysidfit.tree', 'ls-tree', '-r', '--name-only', '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894']' returned non-zero exit status 128.
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/root/venv-ci/bin/python3', '/root/work/mt/sysidfit.tree/tools/audit/check_scopes.py', '--repo', '/root/work/mt/sysidfit.tree', '--ref', '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894', '--seat', 'D5-s1']' returned non-zero exit status 1.
+JUDGE rc=1 secs=0 load1=6.13
+== sysidfit.D6-s6-01.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s6/h_false_rows.py how
+# edits [['docs/how-it-works.md', "The fit regresses the room's rate of change on", 'The fit simulates the slab path and matches'], ['docs/how-it-works.md', "So the intercept is ridged toward a **genuine prior** — the configured internal\ngains divided by the configured thermal mass, not toward zero — with a Bayesian\nweight calibrated by the data's own noise. A first unregularised pass measures\n
+RESULT false_mechanisms=5 count
+RESULT mechanisms_checked=5 count
+RESULT thread_factor=1.000
+RESULT load1=6.84
+RESULT swapins=0 count
+JUDGE rc=0 secs=5 load1=6.84
+== tibber.D1-s3-71.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_tibber_shape.py
+# edits [['custom_components/heatpump_optimizer/price_model.py', '    subscription = homes[0].get("currentSubscription")\n', '    subscription = next((h["currentSubscription"] for h in homes if h and h.get("currentSubscription")), None)\n']]
+CRASH data_null AttributeError: 'NoneType' object has no attribute 'get'
+CRASH viewer_null AttributeError: 'NoneType' object has no attribute 'get'
+CRASH homes_str AttributeError: 'str' object has no attribute 'get'
+CRASH priceInfo_str AttributeError: 'str' object has no attribute 'get'
+CRASH today_int TypeError: 'int' object is not iterable
+CRASH sub_str AttributeError: 'str' object has no attribute 'get'
+RESULT tested_payloads=7 count
+RESULT crash_count=6 count
+RESULT thread_factor=1.002 ratio
+RESULT load1=13.86 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=13.86
+== tibber.D12-s2-03.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/sources.py
+# edits [['custom_components/heatpump_optimizer/price_model.py', '    subscription = homes[0].get("currentSubscription")\n', '    subscription = next((h["currentSubscription"] for h in homes if h and h.get("currentSubscription")), None)\n']]
+RESULT tibber_ok_planned=1 bool
+RESULT tibber_hourly_only_planned=1 bool
+RESULT tibber_http500_planned=0 bool
+RESULT tibber_http401_planned=0 bool
+RESULT tibber_raise_planned=0 bool
+RESULT tibber_errors_planned=0 bool
+RESULT tibber_empty_planned=0 bool
+RESULT tibber_no_token_planned=0 bool
+RESULT homes_single_planned=1 bool
+RESULT homes_subscribed_first_planned=1 bool
+RESULT homes_subscribed_second_planned=1 bool
+RESULT open_meteo_ok_planned=1 bool
+RESULT open_meteo_http500_planned=1 bool
+RESULT open_meteo_raise_planned=1 bool
+RESULT open_meteo_errors_planned=1 bool
+RESULT thread_factor=1.0 (pinned; no timing claimed)
+RESULT load1=13.86
+RESULT swapins=0
+JUDGE rc=0 secs=5 load1=13.86
+== tibber.D12-s2-74.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h74_tibber_multihome_null.py
+# edits [['custom_components/heatpump_optimizer/price_model.py', '    subscription = homes[0].get("currentSubscription")\n', '    subscription = next((h["currentSubscription"] for h in homes if h and h.get("currentSubscription")), None)\n']]
+RESULT tibber_parser_calls=6 count
+RESULT multihome_rows_home0_empty=192 count
+RESULT multihome_rows_reordered=192 count
+RESULT single_home_control_rows=192 count
+RESULT null_container_attr_errors=2 count
+RESULT thread_factor=0.999
+RESULT load1=13.86
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1=13.86
+== toldwind.D7-s2-01.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m2_sysid_presets.py run --arms wind5 --out "$TMPDIR/m2.jsonl" && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m2_sysid_presets.py summary "$TMPDIR/m2.jsonl"
+# edits [['@', 'custom_components/heatpump_optimizer/sysid.py', '_candidate_model', 'ua = ua * ThermalModel(two_zone if two_zone is not None else ThermalParameters()).effective_heat_loss_coefficient(1.0, 5.0, 0.0)']]
+RESULT thread_factor=1.000
+RESULT load1=7.11
+RESULT swapins=0
+RESULT wind5_nights=360 count
+RESULT wind5_fitted=179 count
+RESULT wind5_admitted=114 count
+RESULT wind5_admitted_bias_median=-0.49 %
+RESULT wind5_admitted_bias_min=-5.72 %
+RESULT wind5_admitted_bias_max=0.00 %
+RESULT wind5_admitted_outside_own_interval=0 count
+RESULT wind5_admitted_over_10pct=0 count
+RESULT wind5_blended_scale_error_max=1.93 %
+RESULT wind5_blended_scale_error_median=-0.03 %
+RESULT wind5_max_dropping_most_favourable=0.00 %
+JUDGE rc=0 secs=538 load1=7.11
+== toldwind.D7-s2-71.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant.py
+# edits [['@', 'custom_components/heatpump_optimizer/sysid.py', '_candidate_model', 'ua = ua * ThermalModel(two_zone if two_zone is not None else ThermalParameters()).effective_heat_loss_coefficient(1.0, 5.0, 0.0)']]
+RESULT null_light_new_sz_bias_pct=-13.0435 pct
+RESULT null_light_new_sz_admit=0 flag
+RESULT null_light_new_tz_bias_pct=-13.0435 pct
+RESULT null_light_new_tz_admit=0 flag
+RESULT null_heavy_old_sz_bias_pct=-13.0435 pct
+RESULT null_heavy_old_sz_admit=1 flag
+RESULT wind_5ms_heavy_old_sz_bias_pct=-0.0000 pct
+RESULT wind_5ms_heavy_old_sz_admit=1 flag
+RESULT wind_5ms_heavy_old_sz_weight=0.4101 ratio
+RESULT rain_2mm_heavy_old_sz_bias_pct=-0.0000 pct
+RESULT rain_2mm_heavy_old_sz_admit=1 flag
+RESULT null_heavy_old_tz_bias_pct=-13.0435 pct
+RESULT null_heavy_old_tz_admit=1 flag
+RESULT wind_5ms_heavy_old_tz_bias_pct=0.0000 pct
+RESULT wind_5ms_heavy_old_tz_admit=1 flag
+RESULT wind_5ms_heavy_old_tz_weight=0.6882 ratio
+RESULT rain_2mm_heavy_old_tz_bias_pct=0.0000 pct
+RESULT rain_2mm_heavy_old_tz_admit=1 flag
+RESULT null_typical_slab_sz_bias_pct=-13.0435 pct
+RESULT null_typical_slab_sz_admit=1 flag
+RESULT wind_5ms_typical_slab_sz_bias_pct=0.0000 pct
+RESULT wind_5ms_typical_slab_sz_admit=1 flag
+RESULT wind_5ms_typical_slab_sz_weight=0.2207 ratio
+RESULT rain_2mm_typical_slab_sz_bias_pct=0.0000 pct
+RESULT rain_2mm_typical_slab_sz_admit=1 flag
+RESULT null_typical_slab_tz_bias_pct=-13.0435 pct
+RESULT null_typical_slab_tz_admit=1 flag
+RESULT wind_5ms_typical_slab_tz_bias_pct=0.0000 pct
+RESULT wind_5ms_typical_slab_tz_admit=1 flag
+RESULT wind_5ms_typical_slab_tz_weight=0.4826 ratio
+RESULT rain_2mm_typical_slab_tz_bias_pct=0.0000 pct
+RESULT rain_2mm_typical_slab_tz_admit=1 flag
+RESULT wind_5ms_heavy_old_tz_perturbed_bias_pct=-13.0435 pct
+RESULT null_max_abs_bias_pct=13.0435 pct
+RESULT bar_log=0.095310 log_ratio
+RESULT thread_factor=1.000 ratio
+RESULT load1=7.22 load
+RESULT swapins=11 count
+JUDGE rc=0 secs=18 load1=7.22
+== trailing.D1-s1-01.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h1_mode_in_step.py
+# edits [['custom_components/heatpump_optimizer/solve_gate.py', 'gate.trailing = False', 'pass']]
+RESULT stale_main=0 cells
+RESULT stale_step=0 cells
+RESULT wrong_supply=0 cells
+RESULT step_window_ms=1 ms (provisional; main solve 2629)
+RESULT healed_only_by_next_interval=0 cells
+RESULT thread_factor=1.096
+RESULT load1=14.10
+RESULT swapins=0
+JUDGE rc=0 secs=32 load1=14.10
+== trailing.D1-s1-73.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1-twin/m4_post_solve_mode_and_unload.py
+# edits [['custom_components/heatpump_optimizer/solve_gate.py', 'gate.trailing = False', 'pass']]
+RESULT seam_prepare=1 count
+RESULT seam_experiment_actuate=1 count
+RESULT seam_experiment_trailing_dropped=0 count
+RESULT seam_tail_actuate=1 count
+RESULT seam_sysid_adopt=1 count
+RESULT unguarded_seams=4 count
+RESULT d1_s1_02_run_solver_auto_on_off=0 count
+RESULT thread_factor=1.073 ratio
+RESULT load1=14.18 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=6 load1=13.92
+== unavail2.D16-s1-07.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1/supply_gone.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', '    key = f"supply_write:{entity_id}"', '    key = f"supply_write:{entity_id}"\n    if not delivers_to(hass.states.get(entity_id)):\n        return'], ['custom_components/heatpump_optimizer/pump_mode.py', '    key_held = f"pump_mode_write:{entity_id}"', '    key_held = f"pump_mode_write:{entity_id}"\n    if getattr(hass.states.get(
+RESULT calls_to_unavailable_switch=0 count of 4 cycles
+RESULT writes_noted_while_unavailable=0 count
+RESULT minutes_after_return_until_on=0 min
+RESULT thread_factor=1.00
+RESULT load1=14.03
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=14.03
+== unavail2.D16-s1-71.log
+# OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', '    key = f"supply_write:{entity_id}"', '    key = f"supply_write:{entity_id}"\n    if not delivers_to(hass.states.get(entity_id)):\n        return'], ['custom_components/heatpump_optimizer/pump_mode.py', '    key_held = f"pump_mode_write:{entity_id}"', '    key_held = f"pump_mode_write:{entity_id}"\n    if getattr(hass.states.get(
+RESULT s71_switch_unavail_calls=0 count
+RESULT s71_switch_unavail_ledger_writes=0 count
+RESULT s71_switch_retry_after_return=0 count
+RESULT s71_mode_unavail_returned_true=0 bool
+RESULT s71_mode_unavail_calls=0 count
+RESULT s71_pert_guarded_writes=0 count
+RESULT s71_pert_guarded_calls=0 count
+RESULT s71_return_heating_masked=0 bool
+RESULT s72_sent_c=60 C
+RESULT s72_credited=0 bool
+RESULT s72_free_sent_c=60 C
+RESULT s72_free_credited=0 bool
+RESULT s72_ctrl_step2_sent_c=62 C
+RESULT s72_ctrl_step2_credited=1 bool
+RESULT s72_ctrl_60_sent_c=60 C
+RESULT s72_ctrl_60_credited=1 bool
+RESULT s72_pert_roundup_sent_c=65 C
+RESULT s72_pert_roundup_credited=1 bool
+RESULT s73_partial_c=40 C
+RESULT s73_boost_max75_ceil50_c=40 C
+RESULT s73_boost_max75_ceil55_c=42 C
+RESULT s73_boost_nomax_ceil55_c=42 C
+RESULT s73_global_boost_max75_ceil50_c=40 C
+RESULT s73_pert_max65_ceil50_c=50 C
+RESULT s73_ctrl_max55_ceil55_c=55 C
+RESULT s74_idle_noswitch_dhw_c=50 C
+RESULT s74_idle_unknown_mode_dhw_c=50 C
+RESULT s74_idle_indoor_space_c=21 C
+RESULT s74_pert_switch_on_dhw_c=30 C
+RESULT s74_pert_gated_indoor_space_c=10 C
+RESULT s75_number_below_min=0.1 units
+RESULT s75_pert_number_min20_below=0.0 units
+RESULT s75_climate_f_below_min=0.1 F
+RESULT s75_night_below_min=0.5 units
+RESULT s75_pert_night_min0_below=0.0 units
+RESULT s76_persistent_sent=3 K
+RESULT s76_persistent_recorded=2.6 K
+RESULT s76_persistent_band_overshoot_k=0.4 K
+RESULT s76_pert_aligned_overshoot_k=0.0 K
+RESULT s76_offset_f_sent=4 F
+RESULT s76_offset_f_band_overshoot_k=0.2222 K
+RESULT s76_pert_offset_k_overshoot_k=0.0 K
+RESULT s77_unavail_async_calls=0 count
+RESULT s77_unavail_recorded_count=1 count
+RESULT s77_unavail_recorded_written=2.0 K
+RESULT s77_pert_rolled_back_count=0 count
+RESULT known_open_D16_s1_02_dhw_c=30 C
+RESULT known_open_D16_s1_03_space_c=21 C
+RESULT known_open_D16_s1_03_max_c=23.0 C
+RESULT known_open_D16_s1_04_stale_handback_calls=1 count
+RESULT known_open_D16_s1_04_is_stale=1 bool
+RESULT p2_null_dhw_c=20 C
+RESULT p2_null_violations=0 count
+RESULT p2_doc_only_dhw_c=20 C
+RESULT p2_doc_only_violations=0 count
+RESULT p2_doc_and_code_dhw_c=50 C
+RESULT p2_doc_and_code_violations=1 count
+RESULT nf_flow_monotonic_ok=1 bool
+== unavail2.D16-s2-76.log
+# OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f6_unavail_writes.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', '    key = f"supply_write:{entity_id}"', '    key = f"supply_write:{entity_id}"\n    if not delivers_to(hass.states.get(entity_id)):\n        return'], ['custom_components/heatpump_optimizer/pump_mode.py', '    key_held = f"pump_mode_write:{entity_id}"', '    key_held = f"pump_mode_write:{entity_id}"\n    if getattr(hass.states.get(
+RESULT unavail_writes_made=0 count
+RESULT unavail_sw_calls=0 count
+RESULT unavail_pm_calls=0 count
+RESULT unavail_pm_returned_true=0 count
+RESULT unavail_supply_ledger_entries=0 count
+RESULT pert_unavail_writes_made=0 count
+RESULT ctrl_avail_writes_made=2 count
+RESULT thread_factor=1.0001 ratio
+RESULT load1=14.11 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1=14.11
+== unavail2.D16-s3-77.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/f77_unavail_writes_recorded.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', '    key = f"supply_write:{entity_id}"', '    key = f"supply_write:{entity_id}"\n    if not delivers_to(hass.states.get(entity_id)):\n        return'], ['custom_components/heatpump_optimizer/pump_mode.py', '    key_held = f"pump_mode_write:{entity_id}"', '    key_held = f"pump_mode_write:{entity_id}"\n    if getattr(hass.states.get(
+RESULT unavail_sent_or_recorded=0 count
+RESULT switch_on_ledger_delta=0 count
+RESULT switch_on_latch_cleared=0 flag
+RESULT switch_off_ledger_delta=0 count
+RESULT pump_mode_returned_true=0 flag
+RESULT pump_mode_latch_cleared=0 flag
+RESULT perturbed_unavail_sent_or_recorded=0 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=14.11 load
+RESULT swapins=0 count
+Error toggling heat pump switch switch.hp_power: transient_boom
+    raise RuntimeError("transient_boom")
+RuntimeError: transient_boom
+Error toggling heat pump switch switch.hp_power: transient_boom
+    raise RuntimeError("transient_boom")
+RuntimeError: transient_boom
+JUDGE rc=0 secs=1 load1=14.11
+== unavailwrite1.D16-s1-07.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1/supply_gone.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', '    key = f"supply_write:{entity_id}"', '    key = f"supply_write:{entity_id}"\n    if not delivers_to(hass.states.get(entity_id)):\n        return']]
+RESULT calls_to_unavailable_switch=0 count of 4 cycles
+RESULT writes_noted_while_unavailable=0 count
+RESULT minutes_after_return_until_on=0 min
+RESULT thread_factor=1.00
+RESULT load1=12.47
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=12.47
+== unavailwrite1.D16-s1-71.log
+# OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', '    key = f"supply_write:{entity_id}"', '    key = f"supply_write:{entity_id}"\n    if not delivers_to(hass.states.get(entity_id)):\n        return']]
+RESULT s71_switch_unavail_calls=0 count
+RESULT s71_switch_unavail_ledger_writes=0 count
+RESULT s71_switch_retry_after_return=0 count
+RESULT s71_mode_unavail_returned_true=1 bool
+RESULT s71_mode_unavail_calls=1 count
+RESULT s71_pert_guarded_writes=0 count
+RESULT s71_pert_guarded_calls=0 count
+RESULT s71_return_heating_masked=0 bool
+RESULT s72_sent_c=60 C
+RESULT s72_credited=0 bool
+RESULT s72_free_sent_c=60 C
+RESULT s72_free_credited=0 bool
+RESULT s72_ctrl_step2_sent_c=62 C
+RESULT s72_ctrl_step2_credited=1 bool
+RESULT s72_ctrl_60_sent_c=60 C
+RESULT s72_ctrl_60_credited=1 bool
+RESULT s72_pert_roundup_sent_c=65 C
+RESULT s72_pert_roundup_credited=1 bool
+RESULT s73_partial_c=40 C
+RESULT s73_boost_max75_ceil50_c=40 C
+RESULT s73_boost_max75_ceil55_c=42 C
+RESULT s73_boost_nomax_ceil55_c=42 C
+RESULT s73_global_boost_max75_ceil50_c=40 C
+RESULT s73_pert_max65_ceil50_c=50 C
+RESULT s73_ctrl_max55_ceil55_c=55 C
+RESULT s74_idle_noswitch_dhw_c=50 C
+RESULT s74_idle_unknown_mode_dhw_c=50 C
+RESULT s74_idle_indoor_space_c=21 C
+RESULT s74_pert_switch_on_dhw_c=30 C
+RESULT s74_pert_gated_indoor_space_c=10 C
+RESULT s75_number_below_min=0.1 units
+RESULT s75_pert_number_min20_below=0.0 units
+RESULT s75_climate_f_below_min=0.1 F
+RESULT s75_night_below_min=0.5 units
+RESULT s75_pert_night_min0_below=0.0 units
+RESULT s76_persistent_sent=3 K
+RESULT s76_persistent_recorded=2.6 K
+RESULT s76_persistent_band_overshoot_k=0.4 K
+RESULT s76_pert_aligned_overshoot_k=0.0 K
+RESULT s76_offset_f_sent=4 F
+RESULT s76_offset_f_band_overshoot_k=0.2222 K
+RESULT s76_pert_offset_k_overshoot_k=0.0 K
+RESULT s77_unavail_async_calls=0 count
+RESULT s77_unavail_recorded_count=1 count
+RESULT s77_unavail_recorded_written=2.0 K
+RESULT s77_pert_rolled_back_count=0 count
+RESULT known_open_D16_s1_02_dhw_c=30 C
+RESULT known_open_D16_s1_03_space_c=21 C
+RESULT known_open_D16_s1_03_max_c=23.0 C
+RESULT known_open_D16_s1_04_stale_handback_calls=1 count
+RESULT known_open_D16_s1_04_is_stale=1 bool
+RESULT p2_null_dhw_c=20 C
+RESULT p2_null_violations=0 count
+RESULT p2_doc_only_dhw_c=20 C
+RESULT p2_doc_only_violations=0 count
+RESULT p2_doc_and_code_dhw_c=50 C
+RESULT p2_doc_and_code_violations=1 count
+RESULT nf_flow_monotonic_ok=1 bool
+== unavailwrite1.D16-s2-76.log
+# OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f6_unavail_writes.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', '    key = f"supply_write:{entity_id}"', '    key = f"supply_write:{entity_id}"\n    if not delivers_to(hass.states.get(entity_id)):\n        return']]
+RESULT unavail_writes_made=1 count
+RESULT unavail_sw_calls=0 count
+RESULT unavail_pm_calls=1 count
+RESULT unavail_pm_returned_true=1 count
+RESULT unavail_supply_ledger_entries=0 count
+RESULT pert_unavail_writes_made=0 count
+RESULT ctrl_avail_writes_made=2 count
+RESULT thread_factor=0.9996 ratio
+RESULT load1=12.47 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=12.47
+== unavailwrite1.D16-s3-77.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/f77_unavail_writes_recorded.py
+# edits [['custom_components/heatpump_optimizer/pump_arbiter.py', '    key = f"supply_write:{entity_id}"', '    key = f"supply_write:{entity_id}"\n    if not delivers_to(hass.states.get(entity_id)):\n        return']]
+RESULT unavail_sent_or_recorded=1 count
+RESULT switch_on_ledger_delta=0 count
+RESULT switch_on_latch_cleared=0 flag
+RESULT switch_off_ledger_delta=0 count
+RESULT pump_mode_returned_true=1 flag
+RESULT pump_mode_latch_cleared=1 flag
+RESULT perturbed_unavail_sent_or_recorded=0 count
+RESULT thread_factor=1.0001 ratio
+RESULT load1=12.75 load
+RESULT swapins=0 count
+Error toggling heat pump switch switch.hp_power: transient_boom
+    raise RuntimeError("transient_boom")
+RuntimeError: transient_boom
+Error toggling heat pump switch switch.hp_power: transient_boom
+    raise RuntimeError("transient_boom")
+RuntimeError: transient_boom
+JUDGE rc=0 secs=1 load1=12.75
+== unfold.D4-s1-03.log
+# node dev/audit/rounds/round13/D4/s1/drift_reach.mjs
+# edits [['tests/card_drift.mjs', '      const c = setupPage(s, qaTopologies().base, bigStates());', '      const c = setupPage(s, qaTopologies().base, bigStates());\n      const uf = c.shadowRoot.querySelectorAll(".setup-fold-hit").find((h) => (h.dataset.fold || "").split(",").includes("wood_tank_top_entity")); if (uf) fire(uf, "click", { currentTarget: uf, ...noop });']]
+RESULT picker_open_filtered.setup-picker=1 count
+RESULT picker_open_filtered.sp-filter=1 count
+RESULT picker_open_filtered.setup-fold-hit=3 count
+RESULT shared_steps_hover.tooltip=2 count
+RESULT tooltip_hover.tooltip=2 count
+RESULT layout_editing_dragged.layout-save=1 count
+RESULT picker_edit_seen=1 count
+RESULT thread_factor=1 ratio
+RESULT load1=0 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=4.96
+== unfold.D4-s3-10.log
+# HPO_PLANDATA=/tmp/judgepd/plandata.json node dev/audit/rounds/round13/D4/s3/drift_reach.mjs
+# edits [['tests/card_drift.mjs', '      const c = setupPage(s, qaTopologies().base, bigStates());', '      const c = setupPage(s, qaTopologies().base, bigStates());\n      const uf = c.shadowRoot.querySelectorAll(".setup-fold-hit").find((h) => (h.dataset.fold || "").split(",").includes("wood_tank_top_entity")); if (uf) fire(uf, "click", { currentTarget: uf, ...noop });']]
+RESULT score_open=1 count of .score-breakdown
+RESULT draft_dirty_menu_open=0 count of .slot-menu
+RESULT whatif_edited=3 count of .wi-win-start
+RESULT layout_editing_dragged=1 count of .layout-undo
+RESULT layout_editing_tidy=1 count of .layout-tidy
+RESULT picker_open_filtered=1 count of .sp-filter
+RESULT tooltip_hover=2 count of .tooltip
+RESULT shared_steps_hover=2 count of .tooltip
+RESULT history_pending=2 count of .hist-note
+RESULT history_unavailable=2 count of .hist-note
+RESULT vacuous_states=1 of 10
+RESULT thread_factor=1 (Node, no BLAS)
+JUDGE rc=0 secs=1 load1=4.96
+== unplanned.D12-s3-01.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/idle_charge.py
+# edits [['custom_components/heatpump_optimizer/heat_energy.py', 'not a.observed and a.dhw <= 0.0 < a.space', 'not a.observed and a.dhw <= 0.0']]
+RESULT misbooked_other_winter_-3C_200L=0.357 kWh/day
+RESULT misbooked_other_mild_8C_200L=0.000 kWh/day
+RESULT misbooked_other_summer_18C_200L=0.000 kWh/day
+RESULT misbooked_other_winter_300L=0.878 kWh/day
+RESULT misbooked_other_cold_-12C_200L=0.972 kWh/day
+RESULT idle_misbooked_kwh=0.000 kWh/5days
+RESULT idle_misbooked_min=0.000 kWh/day
+RESULT idle_misbooked_max=0.000 kWh/day
+RESULT idle_misbooked_drop_best=0.000 kWh/4days
+RESULT null_duty_entity_misbooked=0.000 kWh/day
+RESULT thread_factor=1.000
+RESULT load1=10.77
+RESULT swapins=0
+JUDGE rc=0 secs=380 load1=10.77
+== unplanned.D2-s1-75.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s1-twin/h75_zero_plan_unplanned_charge.py
+# edits [['custom_components/heatpump_optimizer/heat_energy.py', 'not a.observed and a.dhw <= 0.0 < a.space', 'not a.observed and a.dhw <= 0.0']]
+RESULT unplanned_charge_calls=60 count
+RESULT space_share_calls=0 count
+RESULT affected_cells=0 count
+RESULT space_draw_kw=0.0000 kW
+RESULT pert_space_draw_kw=0.0000 kW
+RESULT thread_factor=1.0001 ratio
+RESULT load1=8.40 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1=8.40
+== valvetarget.D1-s2-03.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s2/h6_lost_and_flicker.py --only CONF_MIXING_VALVE_TARGET_ENTITY
+# edits [['custom_components/heatpump_optimizer/coordinator.py', '        if valve_target.ok and (valve_value := valve_target.value) is not None:', '        if not valve_target.ok:\n            _publish_params(self, mixing_valve_target=0.0)\n        elif (valve_value := valve_target.value) is not None:']]
+RESULT held_paths=0 count
+RESULT thread_factor=1.0 ratio
+RESULT load1=14.18 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=74 load1=14.18
+== valvetarget.D1-s2-73.log
+# PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D1/s2-twin/h_m3_staleness.py
+# edits [['custom_components/heatpump_optimizer/coordinator.py', '        if valve_target.ok and (valve_value := valve_target.value) is not None:', '        if not valve_target.ok:\n            _publish_params(self, mixing_valve_target=0.0)\n        elif (valve_value := valve_target.value) is not None:']]
+RESULT inputs_examined=71 count
+RESULT inputs_no_max_age=27 count
+RESULT inputs_unknown_ok=0 count
+RESULT inputs_unavailable_ok=0 count
+RESULT inputs_future_not_stale=0 count
+RESULT inputs_future_warn_repeats=0 count
+RESULT inputs_stale_ok_with_limit=0 count
+RESULT inputs_quiet_suppressed=9 count
+RESULT return_watch_misses=0 count
+RESULT dst_mismatches=0 count
+RESULT stuck_after_loss=0 count
+RESULT valve_target_after_loss=0.0 degC
+RESULT bwd_future_clamped_zero=3 count
+RESULT bwd_weather_stale_h=0.0 h
+RESULT bwd_plan_age_min=0.0 min
+RESULT bwd_legionella_h=0.0 h
+RESULT uninjected_clock_readers=2 count
+RESULT price_raised_while_covered=0 flag
+RESULT price_stopped_kept_old_coverage=1 flag
+RESULT price_raised_after_expiry=1 flag
+RESULT wx_first_empty_len=0 count
+RESULT wall_s=0.246 s
+RESULT thread_factor=1.000 ratio
+RESULT load1=15.48 load
+RESULT swapins=0 count
+Error fetching weather forecast: weather down. Plans continue on the last forecast, marked stale.
+JUDGE rc=0 secs=1 load1=15.48
+== woodprobe.D12-s3-73.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h73_quick_setup_wood_no.py
+# edits [['custom_components/heatpump_optimizer/quick_setup.py', 'wood_top} if wood_top else {})', 'wood_top} if wood_top and answers.get(FIELD_WOOD_BUFFER_TANK, SHIPPED_ANSWERS[FIELD_WOOD_BUFFER_TANK]) else {})'], ['custom_components/heatpump_optimizer/quick_setup.py', 'wood_bottom} if wood_bottom else {})', 'wood_bottom} if wood_bottom and answers.get(FIELD_WOOD_BUFFER_TANK, SHIPPED_ANSWERS[FIEL
+RESULT instrumented_symbol=quick_setup.derive symbol
+RESULT baseline_leaks=0 count
+RESULT perturbed_leaks=0 count
+RESULT null_control_ok=1 flag
+RESULT thread_factor=1.0003 ratio
+RESULT load1=11.75 load
+RESULT swapins=0 count
+RESULT elapsed_s=0.008 s
+AssertionError
+JUDGE rc=1 secs=1 load1=11.75
+== woodprobe.D17-s2-72.log
+# PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/f72_wood_probe_leak.py
+# edits [['custom_components/heatpump_optimizer/quick_setup.py', 'wood_top} if wood_top else {})', 'wood_top} if wood_top and answers.get(FIELD_WOOD_BUFFER_TANK, SHIPPED_ANSWERS[FIELD_WOOD_BUFFER_TANK]) else {})'], ['custom_components/heatpump_optimizer/quick_setup.py', 'wood_bottom} if wood_bottom else {})', 'wood_bottom} if wood_bottom and answers.get(FIELD_WOOD_BUFFER_TANK, SHIPPED_ANSWERS[FIEL
+RESULT leaked_probe_keys=0 count
+RESULT perturbed_leaked_probe_keys=0 count
+RESULT stored_wood_buffer_flipped=0 count
+RESULT perturbed_stored_wood_buffer_flipped=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.75 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1=11.75

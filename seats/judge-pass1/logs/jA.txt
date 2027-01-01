@@ -1,0 +1,2308 @@
+== D0-s2-71.base.log
+RESULT mode=open-6h count
+RESULT open_cells=75 count
+RESULT nonflat_hits_gt_0_01=45 count
+RESULT flat_hits_gt_0_01=0 count
+RESULT max_gap_obj=0.560968 sek_eq
+RESULT max_gap_pct=2.1472 pct
+RESULT max_gap_cell=winter_narrow/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/6h cell
+RESULT pert_residual_at_max=0.000000 sek_eq
+RESULT loo_min=0.016572 sek_eq
+RESULT loo_max=0.560968 sek_eq
+RESULT loo_mean_drop_best=0.207628 sek_eq
+RESULT flat_max_gap_obj=0.000000 sek_eq
+RESULT step0_differs_among_hits=10 count
+RESULT out_path=/tmp/tmp.NdDsjJLFlP/f1_hold_6h_clean.jsonl path
+RESULT wall_s=190.981 s
+RESULT cpu_s=69.778 s
+RESULT thread_factor=1.0842 ratio
+RESULT load1=12.64 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=192 load1_start=10.22
+== D0-s2-73.base.log
+RESULT cells=2 count
+RESULT nonflat_hits_gt_0_01=1 count
+RESULT flat_hits_gt_0_01=1 count
+RESULT max_gap_obj=0.040478 sek_eq
+RESULT max_gap_pct=0.0304 pct
+RESULT max_gap_cell=winter_narrow/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h cell
+RESULT max_flat_gap_obj=0.012100 sek_eq
+RESULT out_path=/tmp/tmp.zAtVZhwwVk/f3_quick.jsonl path
+RESULT wall_s=39.980 s
+RESULT cpu_s=20.625 s
+RESULT thread_factor=1.0002 ratio
+RESULT load1=11.55 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=41 load1_start=11.17
+== D0-s3-73.base.log
+RESULT st_wc_regret_sek=0.286550 sek
+RESULT st_wc_both_obj_gap=0.338815 obj
+RESULT sn_wm_both_obj_gap=0.213561 obj
+RESULT sn_wm_regret_sek=0.266256 sek
+RESULT max_regret_sek=0.286550 sek
+RESULT null_flat_regret_sek=0.000000 sek
+RESULT thread_factor=1.0002 ratio
+RESULT load1=10.221 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=41 load1_start=8.36
+== D0-s3-73.pert0.log
+RESULT st_wc_regret_sek=0.015000 sek
+RESULT st_wc_both_obj_gap=0.025381 obj
+RESULT sn_wm_both_obj_gap=0.546058 obj
+RESULT sn_wm_regret_sek=0.758451 sek
+RESULT max_regret_sek=0.758451 sek
+RESULT null_flat_regret_sek=0.000000 sek
+RESULT thread_factor=1.0001 ratio
+RESULT load1=11.159 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=104 load1_start=8.36
+== D0-s3-73.pert1.log
+RESULT st_wc_regret_sek=0.015000 sek
+RESULT st_wc_both_obj_gap=0.025381 obj
+RESULT sn_wm_both_obj_gap=0.546058 obj
+RESULT sn_wm_regret_sek=0.758451 sek
+RESULT max_regret_sek=0.758451 sek
+RESULT null_flat_regret_sek=0.000000 sek
+RESULT thread_factor=1.0001 ratio
+RESULT load1=11.188 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=98 load1_start=8.36
+== D1-s1-71.base.log
+RESULT stand_down_clobbered=1 count
+RESULT restore_state_clobbered=1 count
+RESULT follow_plant_clobbered=1 count
+RESULT clobbered_mutations=3 count
+RESULT null_control_active=1 count
+RESULT deliberate_thread_cpu=0.0015 s
+RESULT thread_factor=1.243 ratio
+RESULT load1=9.56 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=9.56
+== D1-s1-72.base.log
+RESULT drop_ahead_race_failure=1 count
+RESULT drop_ahead_detail=ValueError:_operands_could_not_be_broadcast_together_with_shapes_(672,)_(672,)_(11,)_(672,)_ text
+RESULT note_stale_key_failure=1 count
+RESULT note_detail=stale_key=(200,_29480610)_pairs=200 text
+RESULT race_failures=2 count
+RESULT null_control_pairs=199 count
+RESULT deliberate_thread_cpu=0.0018 s
+RESULT thread_factor=1.504 ratio
+RESULT load1=9.43 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=9.56
+== D1-s1-73.base.log
+RESULT seam_prepare=1 count
+RESULT seam_experiment_actuate=1 count
+RESULT seam_experiment_trailing_dropped=1 count
+RESULT seam_tail_actuate=1 count
+RESULT seam_sysid_adopt=1 count
+RESULT unguarded_seams=4 count
+RESULT d1_s1_02_run_solver_auto_on_off=0 count
+RESULT thread_factor=1.080 ratio
+RESULT load1=9.32 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=5 load1_start=9.56
+== D1-s1-76.base.log
+RESULT failed_setup_coord_alive=1 count
+RESULT left_done_tasks_retained=2 count
+RESULT early_cutoff_released_wiring_leaked=1 count
+RESULT early_cutoff_released_on_unload=1 count
+RESULT fault_log_due_after_release_spawns=1 count
+RESULT legionella_post_unload_action=1 count
+RESULT m1_defects=4 count
+RESULT deliberate_thread_cpu=0.0144 s
+RESULT thread_factor=1.024 ratio
+RESULT load1=9.43 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=9.43
+== D1-s1-77.base.log
+RESULT failed_setup_coord_alive=1 count
+RESULT left_done_tasks_retained=2 count
+RESULT early_cutoff_released_wiring_leaked=1 count
+RESULT early_cutoff_released_on_unload=1 count
+RESULT fault_log_due_after_release_spawns=1 count
+RESULT legionella_post_unload_action=1 count
+RESULT m1_defects=4 count
+RESULT deliberate_thread_cpu=0.0143 s
+RESULT thread_factor=1.025 ratio
+RESULT load1=9.43 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=9.43
+== D1-s2-71.base.log
+# clobbered=['dhw_profile', 'dhw_draws', 'manual_plan', 'snapshots', 'boost', 'pump_duty', 'dhw_legionella', 'notifier', 'room_history', 'tank_memory']
+# safe=['thermal_learning', 'price_model', 'ledger', 'accuracy', 'energy', 'room_source']
+RESULT clobbered_savers=10 count
+RESULT safe_savers=6 count
+RESULT double_load_early_unblock=1 flag
+RESULT wall_s=0.204 s
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.43 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=9.43
+== D1-s2-71.pert0.log
+# clobbered=['manual_plan', 'snapshots', 'boost', 'pump_duty', 'dhw_legionella', 'notifier', 'room_history', 'tank_memory']
+# safe=['thermal_learning', 'price_model', 'ledger', 'accuracy', 'energy', 'dhw_profile', 'dhw_draws', 'room_source']
+RESULT clobbered_savers=8 count
+RESULT safe_savers=8 count
+RESULT double_load_early_unblock=1 flag
+RESULT wall_s=0.210 s
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.43 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=9.43
+== D1-s2-75.base.log
+Error fetching weather forecast: weather down. Plans continue on the last forecast, marked stale.
+RESULT inputs_examined=71 count
+RESULT inputs_no_max_age=27 count
+RESULT inputs_unknown_ok=0 count
+RESULT inputs_unavailable_ok=0 count
+RESULT inputs_future_not_stale=0 count
+RESULT inputs_future_warn_repeats=0 count
+RESULT inputs_stale_ok_with_limit=0 count
+RESULT inputs_quiet_suppressed=9 count
+RESULT return_watch_misses=0 count
+RESULT dst_mismatches=0 count
+RESULT stuck_after_loss=1 count
+RESULT valve_target_after_loss=22.5 degC
+RESULT bwd_future_clamped_zero=3 count
+RESULT bwd_weather_stale_h=0.0 h
+RESULT bwd_plan_age_min=0.0 min
+RESULT bwd_legionella_h=0.0 h
+RESULT uninjected_clock_readers=2 count
+RESULT price_raised_while_covered=0 flag
+RESULT price_stopped_kept_old_coverage=1 flag
+RESULT price_raised_after_expiry=1 flag
+RESULT wx_first_empty_len=0 count
+RESULT wall_s=0.163 s
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.43 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=9.43
+== D1-s2-75.pert0.log
+Error fetching weather forecast: weather down. Plans continue on the last forecast, marked stale.
+RESULT inputs_examined=71 count
+RESULT inputs_no_max_age=27 count
+RESULT inputs_unknown_ok=0 count
+RESULT inputs_unavailable_ok=0 count
+RESULT inputs_future_not_stale=0 count
+RESULT inputs_future_warn_repeats=0 count
+RESULT inputs_stale_ok_with_limit=0 count
+RESULT inputs_quiet_suppressed=9 count
+RESULT return_watch_misses=0 count
+RESULT dst_mismatches=0 count
+RESULT stuck_after_loss=1 count
+RESULT valve_target_after_loss=22.5 degC
+RESULT bwd_future_clamped_zero=3 count
+RESULT bwd_weather_stale_h=0.0 h
+RESULT bwd_plan_age_min=0.0 min
+RESULT bwd_legionella_h=0.0 h
+RESULT uninjected_clock_readers=1 count
+RESULT price_raised_while_covered=0 flag
+RESULT price_stopped_kept_old_coverage=1 flag
+RESULT price_raised_after_expiry=1 flag
+RESULT wx_first_empty_len=0 count
+RESULT wall_s=0.231 s
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.43 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=9.43
+== D1-s3-01.base.log
+RESULT healthy: rows=60 stale_h=None warn=0 outdoor n=96 min=-12.17 max=-3.00  []
+RESULT empty: rows=0 stale_h=0.0 warn=2 outdoor n=96 min=-3.00 max=-3.00  ['Empty forecast returned for weather.home. Plans continue on the last forecast, marked stale.']
+RESULT temp none: rows=60 stale_h=None warn=0 outdoor n=96 min=-3.00 max=4.85  []
+RESULT temp missing: rows=60 stale_h=None warn=0 outdoor n=96 min=-3.00 max=4.85  []
+RESULT temp str: rows=60 stale_h=None warn=0 outdoor n=96 min=-3.00 max=4.85  []
+RESULT temp nan: rows=60 stale_h=None warn=0 outdoor n=96 min=-3.00 max=4.85  []
+RESULT temp none after row 1: rows=60 stale_h=None warn=0 outdoor n=96 min=-3.00 max=10.93  []
+RESULT time none: rows=60 stale_h=None warn=0 outdoor n=96 min=-12.17 max=-3.00  []
+RESULT time garbage: rows=60 stale_h=None warn=0 outdoor n=96 min=-12.17 max=-3.00  []
+RESULT yesterday: rows=0 stale_h=0.0 warn=2 outdoor n=96 min=-3.00 max=-3.00  ['Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.']
+RESULT held_then[temp none] fix=0: worst_outdoor_error=17.01 K mean=12.35 K stale=None warn=0
+RESULT held_then[temp none after row 1] fix=0: worst_outdoor_error=17.30 K mean=15.53 K stale=None warn=0
+RESULT held_then[temp none] fix=1: worst_outdoor_error=0.00 K mean=0.00 K stale=0.0 warn=1
+RESULT held_then[temp none after row 1] fix=1: worst_outdoor_error=0.00 K mean=0.00 K stale=0.0 warn=1
+RESULT load1=9.32
+RESULT thread_factor=1.000
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1_start=9.43
+== D1-s3-01.pert0.log
+RESULT plan[healthy] fix=0: predicted_cost=26.30 baseline_cost=43.05 SEK stale_h=None
+RESULT plan[temp none] fix=0: predicted_cost=8.46 baseline_cost=14.28 SEK stale_h=None
+RESULT plan[temp none] fix=1: predicted_cost=26.30 baseline_cost=43.05 SEK stale_h=0.0
+RESULT load1=0.99
+RESULT thread_factor=1.000
+RESULT swapins=0
+JUDGE rc=0 secs=12 load1_start=0.23
+== D1-s3-75.base.log
+RESULT admitted_implausible=1 count
+RESULT surplus_peak_kw=1.000e+305 kW
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.32 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=9.32
+== D1-s3-75.pert0.log
+RESULT admitted_implausible=0 count
+RESULT surplus_peak_kw=0.000e+00 kW
+RESULT thread_factor=1.013 ratio
+RESULT load1=9.32 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=9.32
+== D1-s3-75.pert1.log
+RESULT admitted_implausible=0 count
+RESULT surplus_peak_kw=0.000e+00 kW
+RESULT thread_factor=1.014 ratio
+RESULT load1=9.32 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=9.32
+== D1-s3-81.base.log
+RESULT recurrence_warnings=0 count
+RESULT thread_factor=1.003 ratio
+RESULT load1=9.32 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=9.32
+== D1-s3-81.pert0.log
+RESULT recurrence_warnings=1 count
+RESULT thread_factor=1.003 ratio
+RESULT load1=9.32 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=9.32
+== D1-s3-81.pert1.log
+RESULT recurrence_warnings=1 count
+RESULT thread_factor=1.003 ratio
+RESULT load1=9.32 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=9.32
+== D1-s3-84.base.log
+RESULT stop_returned_within_cap=0 count
+RESULT thread_factor=1.759 ratio
+RESULT load1=9.32 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=9.32
+== D1-s3-84.pert0.log
+RESULT stop_returned_within_cap=1 count
+RESULT thread_factor=1.996 ratio
+RESULT load1=9.32 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=9.32
+== D1-s3-84.pert1.log
+RESULT stop_returned_within_cap=1 count
+RESULT thread_factor=1.906 ratio
+RESULT load1=9.32 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=9.32
+== D10-s1-73.base.log
+RESULT qs_bronze_rules=20 count
+RESULT qs_silver_rules=10 count
+RESULT qs_total_rules=54 count
+RESULT appropriate_polling_flow_fields=2 count
+RESULT coordinator_update_interval_follows_option=1 count
+RESULT config_flow_name_field_present=1 count
+RESULT required_price_entity_in_options=1 count
+RESULT non_connection_settings_in_data=0 count
+RESULT setup_options_keys_stored=27 count
+RESULT d10_s2_01_reconfigure_lost_edit=0 count
+RESULT reauth_accepts_other_account=1 count
+RESULT reauth_context_fallback_wrong_entry=1 count
+RESULT action_setup_shape_violations=3 count
+RESULT unpinned_manifest_requirements=2 count
+RESULT threadpoolctl_in_manifest=0 count
+RESULT entities_instantiated=87 count
+RESULT redundant_platform_in_unique_id=2 count
+RESULT entities_missing_has_entity_name=0 count
+RESULT entities_missing_unique_id=0 count
+RESULT swallowed_climate_displace_exceptions=1 count
+RESULT platforms_missing_parallel_updates=0 count
+RESULT brand_png_assets=8 count
+RESULT strings_missing_data_description=0 count
+RESULT services_total=18 count
+RESULT services_undocumented=0 count
+RESULT service_fields_undocumented=0 count
+RESULT trigger_or_condition_files=0 count
+RESULT entry_points_typed_config_entry=12 count
+RESULT entry_points_bare_config_entry=0 count
+RESULT config_fields_missing_exact_label_or_key_in_docs=4 count
+RESULT options_fields_missing_exact_label_or_key_in_docs=16 count
+RESULT perturb=none flag
+RESULT thread_factor=1.0000 ratio
+RESULT load1=12.35 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=12.35
+== D10-s1-73.pert0.log
+RESULT qs_bronze_rules=20 count
+RESULT qs_silver_rules=10 count
+RESULT qs_total_rules=54 count
+RESULT appropriate_polling_flow_fields=2 count
+RESULT coordinator_update_interval_follows_option=1 count
+RESULT config_flow_name_field_present=1 count
+RESULT required_price_entity_in_options=0 count
+RESULT non_connection_settings_in_data=0 count
+RESULT setup_options_keys_stored=27 count
+RESULT d10_s2_01_reconfigure_lost_edit=0 count
+RESULT reauth_accepts_other_account=1 count
+RESULT reauth_context_fallback_wrong_entry=1 count
+RESULT action_setup_shape_violations=3 count
+RESULT unpinned_manifest_requirements=2 count
+RESULT threadpoolctl_in_manifest=0 count
+RESULT entities_instantiated=87 count
+RESULT redundant_platform_in_unique_id=2 count
+RESULT entities_missing_has_entity_name=0 count
+RESULT entities_missing_unique_id=0 count
+RESULT swallowed_climate_displace_exceptions=1 count
+RESULT platforms_missing_parallel_updates=0 count
+RESULT brand_png_assets=8 count
+RESULT strings_missing_data_description=0 count
+RESULT services_total=18 count
+RESULT services_undocumented=0 count
+RESULT service_fields_undocumented=0 count
+RESULT trigger_or_condition_files=0 count
+RESULT entry_points_typed_config_entry=12 count
+RESULT entry_points_bare_config_entry=0 count
+RESULT config_fields_missing_exact_label_or_key_in_docs=4 count
+RESULT options_fields_missing_exact_label_or_key_in_docs=16 count
+RESULT perturb=price-entity-data flag
+RESULT thread_factor=1.0000 ratio
+RESULT load1=12.35 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=12.35
+== D10-s2-71.base.log
+Process-solve worker unusable (RuntimeError: spawn_failed); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+RESULT scoped_issue_id_sites=2 count
+RESULT bare_issue_id_sites=35 count
+RESULT missing_entry_id_sites=6 count
+RESULT direct_ir_delete_sites=1 count
+RESULT overwritten_visible_issues=1 count
+RESULT distinct_registry_ids_two_entries=1 count
+RESULT clear_without_entry_id_wipes_peer=1 count
+RESULT unload_deleted_issues=4 count
+RESULT recreated_peer_issues=1 count
+RESULT config_entry_id_passed=0 count
+RESULT issues_json_count=91 count
+RESULT issues_tr_ph_mismatches=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=12.08 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=4 load1_start=12.35
+== D10-s2-71.pert0.log
+Process-solve worker unusable (RuntimeError: spawn_failed); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+RESULT scoped_issue_id_sites=2 count
+RESULT bare_issue_id_sites=35 count
+RESULT missing_entry_id_sites=6 count
+RESULT direct_ir_delete_sites=1 count
+RESULT overwritten_visible_issues=0 count
+RESULT distinct_registry_ids_two_entries=2 count
+RESULT clear_without_entry_id_wipes_peer=0 count
+RESULT unload_deleted_issues=5 count
+RESULT recreated_peer_issues=0 count
+RESULT config_entry_id_passed=0 count
+RESULT issues_json_count=91 count
+RESULT issues_tr_ph_mismatches=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=12.08 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=3 load1_start=12.08
+== D10-s2-76.base.log
+    raise OSError(f"Tunnel connection failed: {code} {message.strip()}")
+OSError: Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)
+    raise URLError(err)
+urllib.error.URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>
+JUDGE rc=1 secs=0 load1_start=12.08
+== D10-s2-76.pert0.log
+    raise OSError(f"Tunnel connection failed: {code} {message.strip()}")
+OSError: Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)
+    raise URLError(err)
+urllib.error.URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>
+JUDGE rc=1 secs=1 load1_start=12.08
+== D11-s2-01.base.log
+RESULT receipts_read=0 count
+RESULT receipts_unreadable=0 count
+RESULT ungated=0 count
+RESULT receipt_at_head=0 count
+RESULT receipt_pass=0 count
+RESULT unproven=0 count
+RESULT unproven_no_receipt_at_any_head=0 count
+RESULT unproven_gate_red=0 count
+RESULT unnamed_red=0 count
+JUDGE rc=0 secs=0 load1_start=8.36
+== D11-s2-01.pert0.log
+RESULT receipts_read=0 count
+RESULT receipts_unreadable=0 count
+RESULT ungated=0 count
+RESULT receipt_at_head=0 count
+RESULT receipt_pass=0 count
+RESULT unproven=0 count
+RESULT unproven_no_receipt_at_any_head=0 count
+RESULT unproven_gate_red=0 count
+RESULT unnamed_red=0 count
+JUDGE rc=0 secs=0 load1_start=8.36
+== D11-s2-02.base.log
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/root/work/base', 'ls-remote', 'origin']' returned non-zero exit status 128.
+JUDGE rc=1 secs=0 load1_start=8.36
+== D11-s2-02.pert0.log
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/root/work/base', 'ls-remote', 'origin']' returned non-zero exit status 128.
+JUDGE rc=1 secs=0 load1_start=8.36
+== D11-s4-01.base.log
+RESULT silent_unprotected=2 count
+RESULT null=0 count
+RESULT perturbed=0 count
+RESULT sigterm_left_disabled=1 count
+RESULT load1=11.16
+RESULT thread_factor=1.0
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=11.16
+== D12-s1-74.base.log
+DETAIL baseline={'ha_version': 'hastub', 'total': 159, 'failed': 11, 'errors': {'assistant_flow': "ModuleNotFoundError: No module named 'paho'", 'binary_sensor': "ModuleNotFoundError: No module named 'paho'", 'button': "ModuleNotFoundError: No module named 'paho'", 'climate': "ModuleNotFoundError: No module named 'paho'", 'config_flow': "ModuleNotFoundError: No module named 'paho'", 'coordinator':
+RESULT modules_total=159 count
+RESULT baseline_failed_modules=11 count
+RESULT perturbed_failed_modules=0 count
+RESULT null_control_failed_modules=0 count
+RESULT mqtt_in_after_deps=1 bool
+RESULT mqtt_in_deps=0 bool
+RESULT paho_in_reqs=0 bool
+RESULT top_level_mqtt_imports=1 count
+RESULT top_level_after_dep_imports=5 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=11.28 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=3 load1_start=11.13
+== D12-s1-74.pert0.log
+DETAIL baseline={'ha_version': 'unknown', 'total': 159, 'failed': 159, 'errors': {'accuracy': "ModuleNotFoundError: No module named 'homeassistant'", 'approach': "ModuleNotFoundError: No module named 'homeassistant'", 'arbiter_record': "ModuleNotFoundError: No module named 'homeassistant'", 'assistant': "ModuleNotFoundError: No module named 'homeassistant'", 'assistant_flow': "ModuleNotFoundError:
+DETAIL perturbed={'ha_version': 'unknown', 'total': 159, 'failed': 159, 'errors': {'accuracy': "ModuleNotFoundError: No module named 'homeassistant'", 'approach': "ModuleNotFoundError: No module named 'homeassistant'", 'arbiter_record': "ModuleNotFoundError: No module named 'homeassistant'", 'assistant': "ModuleNotFoundError: No module named 'homeassistant'", 'assistant_flow': "ModuleNotFoundError
+RESULT modules_total=159 count
+RESULT baseline_failed_modules=159 count
+RESULT perturbed_failed_modules=159 count
+RESULT null_control_failed_modules=0 count
+RESULT mqtt_in_after_deps=1 bool
+RESULT mqtt_in_deps=0 bool
+RESULT paho_in_reqs=0 bool
+RESULT top_level_mqtt_imports=1 count
+RESULT top_level_after_dep_imports=5 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=11.28 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=11.28
+== D12-s2-01.base.log
+RESULT cells_equal_energy=6 count of 8
+RESULT saving_equal_energy_mean=-27.91 %
+RESULT saving_equal_energy_min=-43.86 %
+RESULT saving_equal_energy_max=-14.65 %
+RESULT saving_equal_energy_mean_leave_one_out=-24.72 %
+RESULT saving_flat_min=-70.54 %
+RESULT saving_flat_max=-10.82 %
+RESULT saving_measured_start_min=0.00 %
+RESULT saving_measured_start_max=1.52 %
+RESULT saving_measured_start_flat_min=0.00 %
+RESULT saving_measured_start_flat_max=1.36 %
+RESULT saving_cap14_min=5.31 %
+RESULT saving_cap14_max=36.63 %
+RESULT reference_over_pump_dhw_max=7.41 kWh
+RESULT thread_factor=1.0 (pinned; no timing claimed)
+RESULT load1=11.55
+RESULT swapins=0
+JUDGE rc=0 secs=11 load1_start=11.28
+== D12-s2-04.base.log
+RESULT form_errors_two_kinds=0 count
+RESULT one_kind_unplanned=0 count of 18
+RESULT two_kinds_unplanned=20 count of 30
+RESULT control_unplanned=0 count of 3
+RESULT two_kinds_none_unplanned=0 count of 10
+RESULT two_kinds_manual_unplanned=5 count of 5
+RESULT two_kinds_smart_read_unplanned=10 count of 10
+RESULT two_kinds_smart_write_unplanned=5 count of 5
+RESULT thread_factor=1.0 (pinned; no timing claimed)
+RESULT load1=10.89
+RESULT swapins=0
+JUDGE rc=0 secs=394 load1_start=11.55
+== D12-s2-75.base.log
+RESULT solar_location_calls=3 count
+RESULT nan_gets_in_3_cycles=6 count
+RESULT valid_gets_in_3_cycles=2 count
+RESULT out_of_range_sent_lat=999.00 deg
+RESULT malformed_hass_lat_value_error=1 count
+RESULT thread_factor=1.000
+RESULT load1=11.55
+RESULT swapins=0
+JUDGE rc=0 secs=2 load1_start=11.55
+== D12-s3-71.base.log
+RESULT instrumented_symbol=thermal_model.probe_install symbol
+RESULT baseline_failing_checks=9 count
+RESULT perturbed_failing_checks=0 count
+RESULT null_control_ok=1 flag
+RESULT thread_factor=1.0011 ratio
+RESULT load1=11.55 load
+RESULT swapins=0 count
+RESULT elapsed_s=0.018 s
+JUDGE rc=0 secs=1 load1_start=11.55
+== D14-s1-74.base.log
+FileNotFoundError: [Errno 2] No such file or directory: '/root/d14-gh-inputs.json'
+JUDGE rc=1 secs=0 load1_start=11.16
+== D14-s1-74.pert0.log
+RESULT postreview_universe=1 count
+RESULT postreview_examined=1 count
+RESULT postreview_unmeasured=0 count
+RESULT postreview_reddened=0 count
+RESULT approval_universe=1 count
+RESULT approval_examined=1 count
+RESULT approval_unchanged_rebuy=0 count
+RESULT approval_same_head_repeat=0 count
+RESULT gate_yield_universe=1 count
+RESULT gate_yield_examined=1 count
+RESULT gate_yield_blocked=0 count
+RESULT p2b_universe=1 count
+RESULT p2b_examined=1 count
+RESULT p2b_items=1 count
+RESULT p2b_name_mismatch=0 count
+RESULT orphaned_handoff_universe=1 count
+RESULT orphaned_handoff_examined=1 count
+RESULT orphaned_handoff_stranded=0 count
+RESULT orphaned_handoff_no_handoff_ref=0 count
+RESULT not_reached_total=0 count
+RESULT proc_s=0.0099 s
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.16 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=11.16
+== D14-s1-74.pert1.log
+RESULT postreview_universe=1 count
+RESULT postreview_examined=1 count
+RESULT postreview_unmeasured=0 count
+RESULT postreview_reddened=0 count
+RESULT approval_universe=1 count
+RESULT approval_examined=1 count
+RESULT approval_unchanged_rebuy=1 count
+RESULT approval_same_head_repeat=0 count
+RESULT gate_yield_universe=1 count
+RESULT gate_yield_examined=1 count
+RESULT gate_yield_blocked=0 count
+RESULT p2b_universe=1 count
+RESULT p2b_examined=1 count
+RESULT p2b_items=1 count
+RESULT p2b_name_mismatch=1 count
+RESULT orphaned_handoff_universe=1 count
+RESULT orphaned_handoff_examined=1 count
+RESULT orphaned_handoff_stranded=1 count
+RESULT orphaned_handoff_no_handoff_ref=0 count
+RESULT not_reached_total=0 count
+RESULT proc_s=0.0094 s
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.16 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=11.16
+== D14-s3-71.base.log
+# baseline_cross_order=['_roll_month', '_roll_month', '_track_realised_peak']
+# perturbed_cross_order=['_track_realised_peak', '_roll_month', '_roll_month', '_track_realised_peak']
+RESULT ledger_2026_01_capacity_sek=1000.0 SEK
+RESULT report_2026_01_capacity_sek=200.0 SEK
+RESULT receipt_ledger_gap_sek=800.0 SEK
+RESULT receipt_peak_gap_kw=8.0 kW
+RESULT monthly_savings_receipt_capacity_sek=200.0 SEK
+RESULT contract_comparison_receipt_capacity_sek=200.0 SEK
+RESULT perturbed_receipt_ledger_gap_sek=0.0 SEK
+RESULT perturbed_receipt_peak_gap_kw=0.0 kW
+RESULT thread_factor=1.002 ratio
+RESULT load1=11.13 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=11 load1_start=11.16
+== D14-s3-73.base.log
+# sensor_unit=EUR
+RESULT phantom_peak_cost_eur=30.0 EUR
+RESULT perturbed_phantom_peak_cost_eur=0.0 EUR
+RESULT peak_miss_dt025_sek=75.0 SEK
+RESULT peak_miss_dt050_sek=150.0 SEK
+RESULT dt_hours_underestimate_sek=75.0 SEK
+RESULT perturbed_dt_hours_underestimate_sek=0.0 SEK
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.13 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=11.13
+== D14-s3-74.base.log
+# sensor_unit=EUR
+RESULT phantom_peak_cost_eur=30.0 EUR
+RESULT perturbed_phantom_peak_cost_eur=0.0 EUR
+RESULT peak_miss_dt025_sek=75.0 SEK
+RESULT peak_miss_dt050_sek=150.0 SEK
+RESULT dt_hours_underestimate_sek=75.0 SEK
+RESULT perturbed_dt_hours_underestimate_sek=0.0 SEK
+RESULT thread_factor=0.999 ratio
+RESULT load1=11.13 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=11.13
+== D14-s3-76.base.log
+RESULT missed_agreement_offenders=2 count
+RESULT perturbed_missed_agreement_offenders=0 count
+RESULT control_off_flagged=1 count
+RESULT null_plan_draws_false_flagged=0 count
+RESULT perturbed_null_plan_draws_false_flagged=0 count
+RESULT thread_factor=1.001 ratio
+RESULT load1=11.13 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=11.13
+== D16-s1-72.base.log
+RESULT s71_switch_unavail_calls=1 count
+RESULT s71_switch_unavail_ledger_writes=1 count
+RESULT s71_switch_retry_after_return=0 count
+RESULT s71_mode_unavail_returned_true=1 bool
+RESULT s71_mode_unavail_calls=1 count
+RESULT s71_pert_guarded_writes=0 count
+RESULT s71_pert_guarded_calls=0 count
+RESULT s71_return_heating_masked=0 bool
+RESULT s72_sent_c=60 C
+RESULT s72_credited=0 bool
+RESULT s72_free_sent_c=60 C
+RESULT s72_free_credited=0 bool
+RESULT s72_ctrl_step2_sent_c=62 C
+RESULT s72_ctrl_step2_credited=1 bool
+RESULT s72_ctrl_60_sent_c=60 C
+RESULT s72_ctrl_60_credited=1 bool
+RESULT s72_pert_roundup_sent_c=65 C
+RESULT s72_pert_roundup_credited=1 bool
+RESULT s73_partial_c=40 C
+RESULT s73_boost_max75_ceil50_c=40 C
+RESULT s73_boost_max75_ceil55_c=42 C
+RESULT s73_boost_nomax_ceil55_c=42 C
+RESULT s73_global_boost_max75_ceil50_c=40 C
+RESULT s73_pert_max65_ceil50_c=50 C
+RESULT s73_ctrl_max55_ceil55_c=55 C
+RESULT s74_idle_noswitch_dhw_c=50 C
+RESULT s74_idle_unknown_mode_dhw_c=50 C
+RESULT s74_idle_indoor_space_c=21 C
+RESULT s74_pert_switch_on_dhw_c=30 C
+RESULT s74_pert_gated_indoor_space_c=10 C
+RESULT s75_number_below_min=0.1 units
+RESULT s75_pert_number_min20_below=0.0 units
+RESULT s75_climate_f_below_min=0.1 F
+RESULT s75_night_below_min=0.5 units
+RESULT s75_pert_night_min0_below=0.0 units
+RESULT s76_persistent_sent=3 K
+RESULT s76_persistent_recorded=2.6 K
+RESULT s76_persistent_band_overshoot_k=0.4 K
+RESULT s76_pert_aligned_overshoot_k=0.0 K
+RESULT s76_offset_f_sent=4 F
+RESULT s76_offset_f_band_overshoot_k=0.2222 K
+RESULT s76_pert_offset_k_overshoot_k=0.0 K
+RESULT s77_unavail_async_calls=0 count
+RESULT s77_unavail_recorded_count=1 count
+RESULT s77_unavail_recorded_written=2.0 K
+RESULT s77_pert_rolled_back_count=0 count
+RESULT known_open_D16_s1_02_dhw_c=30 C
+RESULT known_open_D16_s1_03_space_c=21 C
+RESULT known_open_D16_s1_03_max_c=23.0 C
+RESULT known_open_D16_s1_04_stale_handback_calls=1 count
+RESULT known_open_D16_s1_04_is_stale=1 bool
+RESULT p2_null_dhw_c=20 C
+RESULT p2_null_violations=0 count
+RESULT p2_doc_only_dhw_c=20 C
+RESULT p2_doc_only_violations=0 count
+RESULT p2_doc_and_code_dhw_c=50 C
+RESULT p2_doc_and_code_violations=1 count
+RESULT nf_flow_monotonic_ok=1 bool
+RESULT nf_flow_monotonic_values=30/42/55 C
+RESULT rss_kb=126736 KiB
+== D16-s2-71.base.log
+RESULT step01_mean_err_kw=0.080 kW
+RESULT step05_stalled_cells=4 count
+RESULT step05_mean_err_kw=0.600 kW
+RESULT step05_loo_err_kw=0.533 kW
+RESULT step10_stalled_cells=7 count
+RESULT step10_min_err_kw=0.400 kW
+RESULT step10_max_err_kw=1.200 kW
+RESULT step10_mean_err_kw=0.960 kW
+RESULT step10_loo_err_kw=0.933 kW
+RESULT step10_pert_stalled_cells=2 count
+RESULT step10_pert_mean_err_kw=0.164 kW
+RESULT start_prog_hi_offset_k=-0.036 K
+RESULT start_prog_lo_offset_k=-0.004 K
+RESULT thread_factor=1.0000 ratio
+RESULT load1=12.47 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=16 load1_start=11.75
+== D16-s2-72.base.log
+RESULT wrong_supply_on_base=5 count
+RESULT pert_a_only_sw_on=1 count
+RESULT pert_b_only_sw_on=1 count
+RESULT wrong_supply_on_pert_ab=0 count
+RESULT no_on_sched_base_on=1 count
+RESULT no_on_sched_pert_a_on=0 count
+RESULT ctrl_below_start_dhw_on=1 count
+RESULT ctrl_hyst_none_dhw_on=1 count
+RESULT thread_factor=0.9999 ratio
+RESULT load1=12.75 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=3 load1_start=12.47
+== D16-s2-73.base.log
+Error toggling heat pump switch switch.hp_power: transient switch timeout
+    raise RuntimeError("transient switch timeout")
+RuntimeError: transient switch timeout
+Error toggling heat pump switch switch.hp_power: transient switch timeout
+    raise RuntimeError("transient switch timeout")
+RuntimeError: transient switch timeout
+RESULT transient_stuck_off_ticks=44 count
+RESULT transient_pert_stuck_off_ticks=0 count
+RESULT allow_on_stuck_off_ticks=22 count
+RESULT allow_on_pert_stuck_off_ticks=0 count
+RESULT total_stuck_off_ticks=66 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=12.75 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=4 load1_start=12.75
+== D16-s2-75.base.log
+RESULT writes_during_unavail=0 count
+RESULT offset_drift_unavail_k=0.8400 K
+RESULT recovery_sp_c=36.5 degC
+RESULT recovery_sp_jump_k=1.0000 K
+RESULT pert_offset_drift_unavail_k=0.0000 K
+RESULT pert_recovery_sp_c=35.5 degC
+RESULT pert_recovery_sp_jump_k=0.0000 K
+RESULT ctrl_avail_offset_k=0.8400 K
+RESULT ctrl_avail_writes=3 count
+RESULT thread_factor=1.0001 ratio
+RESULT load1=13.09 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=4 load1_start=12.75
+== D16-s2-76.base.log
+RESULT unavail_writes_made=2 count
+RESULT unavail_sw_calls=1 count
+RESULT unavail_pm_calls=1 count
+RESULT unavail_pm_returned_true=1 count
+RESULT unavail_supply_ledger_entries=1 count
+RESULT pert_unavail_writes_made=0 count
+RESULT ctrl_avail_writes_made=2 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=13.40 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=3 load1_start=13.09
+== D16-s3-71.base.log
+RESULT unrestored_row_slots=2 count
+RESULT reload_row_still_armed=1 flag
+RESULT perturbed_unrestored_row_slots=0 count
+RESULT perturbed_reload_row_still_armed=0 flag
+RESULT unrestored_on_remove=2 count
+RESULT perturbed_unrestored_on_remove=0 count
+RESULT thread_factor=0.9998 ratio
+RESULT load1=13.40 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=3 load1_start=13.40
+== D16-s3-76.base.log
+RESULT mode_off_row_still_armed=0 flag
+RESULT mode_off_restored_after_recovery=0 count
+RESULT perturbed_mode_off_restored=1 count
+RESULT unload_final_row_still_armed=0 flag
+RESULT unload_final_restored=0 count
+RESULT perturbed_unload_final_restored=1 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=13.61 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=13.40
+== D17-s1-01.base.log
+RESULT pump_dhw_kwh_off=5.58 kWh
+RESULT hot_water_mode_writes_off=2 count
+RESULT pump_dhw_cost_off=3.72 SEK
+RESULT pump_dhw_kwh_on=5.58 kWh
+RESULT hot_water_mode_writes_on=2 count
+RESULT pump_dhw_cost_on=3.72 SEK
+RESULT pump_dhw_kwh_on_flat_price=5.6 kWh
+RESULT hot_water_mode_writes_on_flat_price=0 count
+RESULT pump_dhw_cost_on_flat_price=4.48 SEK
+RESULT pump_dhw_kwh_on_source_unavailable=5.52 kWh
+RESULT hot_water_mode_writes_on_source_unavailable=0 count
+RESULT pump_dhw_cost_on_source_unavailable=3.69 SEK
+RESULT pump_dhw_kwh_on_perturbed=0.0 kWh
+RESULT hot_water_mode_writes_on_perturbed=0 count
+RESULT pump_dhw_cost_on_perturbed=0.0 SEK
+RESULT pump_dhw_kwh_on_tank35=6.16 kWh
+RESULT hot_water_mode_writes_on_tank35=0 count
+RESULT pump_dhw_cost_on_tank35=4.07 SEK
+RESULT pump_dhw_kwh_on_tank45=5.21 kWh
+RESULT hot_water_mode_writes_on_tank45=0 count
+RESULT pump_dhw_cost_on_tank45=3.46 SEK
+RESULT pump_dhw_kwh_on_tank50=4.64 kWh
+RESULT hot_water_mode_writes_on_tank50=0 count
+RESULT pump_dhw_cost_on_tank50=3.08 SEK
+RESULT pump_dhw_kwh_on_tank54=4.1 kWh
+RESULT hot_water_mode_writes_on_tank54=0 count
+RESULT pump_dhw_cost_on_tank54=2.75 SEK
+RESULT thread_factor=1.006
+RESULT load1=10.88818359375
+JUDGE rc=0 secs=282 load1_start=12.08
+== D17-s1-73.base.log
+RESULT tp_sees_dhw_false_cop_samples=3 count
+RESULT tp_sees_dhw_false_heat_kw=9.000 kW
+RESULT tp_sees_dhw_true_cop_samples=3 count
+RESULT fm_sees_dhw_false_cop_samples=0 count
+RESULT fm_sees_dhw_false_heat_kw=0.000 kW
+RESULT fm_sees_dhw_true_cop_samples=3 count
+RESULT tp_sees_dhw_false_perturbed_cop_samples=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.84 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=12.08
+== D17-s2-01.base.log
+RESULT two_zone_no_sensor_kwh=16.54 kWh
+RESULT two_zone_38C_kwh=0.00 kWh
+RESULT two_zone_38C_upper_slab=37.47 degC
+RESULT one_zone_spread_kwh=0.000 kWh
+RESULT null_mirrored_no_sensor_kwh=21.28 kWh
+RESULT null_mirrored_38C_kwh=21.28 kWh
+RESULT thread_factor=2.905 ratio
+RESULT load1=11.88 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=37 load1_start=11.84
+== D17-s2-01.pert0.log
+RESULT two_zone_no_sensor_kwh=16.54 kWh
+RESULT two_zone_38C_kwh=16.43 kWh
+RESULT two_zone_38C_upper_slab=nan degC
+RESULT one_zone_spread_kwh=0.000 kWh
+RESULT null_mirrored_no_sensor_kwh=21.28 kWh
+RESULT null_mirrored_38C_kwh=21.28 kWh
+RESULT thread_factor=2.672 ratio
+RESULT load1=15.52 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=76 load1_start=11.88
+== D17-s2-71.base.log
+RESULT wrong_unit_suggestions=4 count
+RESULT perturbed_wrong_unit_suggestions=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=10.89 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=10.89
+== D17-s3-03.base.log
+RESULT f3_booked_energy=10.0 kWh
+RESULT f3_booked_cost=10.0 SEK
+RESULT f3_pump_writes=0 count
+RESULT f3_dhw_booked_energy=8.0 kWh
+RESULT f3_dhw_booked_cost=8.0 SEK
+RESULT f3_dhw_pump_writes=0 count
+RESULT f3_null_no_boost_booked_energy=0.0 kWh
+RESULT f3_null_no_boost_booked_cost=0.0 SEK
+RESULT f3_null_no_boost_pump_writes=0 count
+RESULT f3_control_auto_booked_energy=10.0 kWh
+RESULT f3_control_auto_booked_cost=10.0 SEK
+RESULT f3_control_auto_pump_writes=5 count
+RESULT thread_factor=1.001
+RESULT load1=9.56
+RESULT swapins=0
+JUDGE rc=0 secs=17 load1_start=10.89
+== D17-s3-03.pert0.log
+RESULT f3_booked_energy=0.0 kWh
+RESULT f3_booked_cost=0.0 SEK
+RESULT f3_pump_writes=0 count
+RESULT f3_dhw_booked_energy=0.0 kWh
+RESULT f3_dhw_booked_cost=0.0 SEK
+RESULT f3_dhw_pump_writes=0 count
+RESULT f3_null_no_boost_booked_energy=0.0 kWh
+RESULT f3_null_no_boost_booked_cost=0.0 SEK
+RESULT f3_null_no_boost_pump_writes=0 count
+RESULT f3_control_auto_booked_energy=10.0 kWh
+RESULT f3_control_auto_booked_cost=10.0 SEK
+RESULT f3_control_auto_pump_writes=5 count
+RESULT thread_factor=1.001
+RESULT load1=9.56
+RESULT swapins=0
+JUDGE rc=0 secs=16 load1_start=10.89
+== D17-s3-71.base.log
+RESULT f71_dhw_floor_base=2 count
+RESULT f71_dhw_floor_perturbed=0 count
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+RESULT f72_mixed_zones_base=1 count
+RESULT f72_mixed_zones_perturbed=0 count
+RESULT f73_yaml_bounds_base=4 count
+RESULT f73_yaml_bounds_perturbed=3 count
+RESULT f74_manual_rearm_base=1 count
+RESULT f74_manual_rearm_perturbed=0 count
+RESULT f75_bp_same_expiry_base=1 count
+RESULT f75_bp_same_expiry_perturbed=0 count
+RESULT f76_simulate_prevalidate_base=1 count
+RESULT f76_simulate_prevalidate_perturbed=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.56 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=9.56
+== D2-s1-71.base.log
+RESULT series_lift_calls=87 count
+RESULT negative_store_kw=5.0000 kW
+RESULT negative_store_pert_buf35_kw=0.0000 kW
+RESULT floor_emit_off_kw=3.0856 kW
+RESULT floor_emit_cap5_kw=0.0000 kW
+RESULT floor_emit_deficit_kw=3.0856 kW
+RESULT floor_buf_rise_k=3.5902 K
+RESULT rad_emit_drop_pct=-85.75 %
+RESULT valve2z_emit_drop_pct=-70.68 %
+RESULT direct_store_kw=-1.0000 kW
+RESULT thread_factor=0.9999 ratio
+RESULT load1=0.81 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=10 load1_start=0.23
+== D2-s1-74.base.log
+RESULT mode_dwell_observe_calls=20 count
+RESULT attributed_space_kw=3.0000 kW
+RESULT pert_t1_attributed_space_kw=0.0000 kW
+RESULT no_valve_phantom_slab_k=0.3603 K
+RESULT thread_factor=1.0000 ratio
+RESULT load1=0.81 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=0.81
+== D2-s2-76.base.log
+RESULT cap_drop_humid_kw=0.0000 kW
+RESULT cap_drop_dry_pl0_kw=0.0000 kW
+RESULT cap_drop_dry_pl25_kw=0.0000 kW
+RESULT thread_factor=1.0 ratio
+RESULT load1=0.99 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=0.81
+== D2-s3-73.base.log
+RESULT perturbed=0 flag
+RESULT hooked_calls=1 count
+RESULT extended_mean_price=0.0 currency_per_kwh
+RESULT extended_min_price=0.0 currency_per_kwh
+RESULT null_untrained_mean=-0.5 currency_per_kwh
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0 ratio
+RESULT load1=0.99 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=0.99
+== D2-s3-73.pert0.log
+RESULT perturbed=1 flag
+RESULT hooked_calls=1 count
+RESULT extended_mean_price=-0.626984 currency_per_kwh
+RESULT extended_min_price=-0.880952 currency_per_kwh
+RESULT null_untrained_mean=-0.5 currency_per_kwh
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0015 ratio
+RESULT load1=0.99 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=0.99
+== D2-s3-75.base.log
+RESULT perturbed=0 flag
+RESULT hooked_calls=3 count
+RESULT breach_scaled_001=816000.0 obj
+RESULT breach_scaled_1=24000.0 obj
+RESULT breach_scaled_100=16080.0 obj
+RESULT scale_ratio_001_vs_100=50.746269 ratio
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0043 ratio
+RESULT load1=0.99 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=0.99
+== D2-s3-75.pert0.log
+RESULT perturbed=1 flag
+RESULT hooked_calls=3 count
+RESULT breach_scaled_001=16000.0 obj
+RESULT breach_scaled_1=16000.0 obj
+RESULT breach_scaled_100=16000.0 obj
+RESULT scale_ratio_001_vs_100=1.0 ratio
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.008 ratio
+RESULT load1=0.99 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=0.99
+== D2-s4-01.base.log
+RESULT heat.plain.amplification_mean_min_max_dropbest=1.00/1.00/1.00/1.00 ratio
+RESULT power.plain.amplification_mean_min_max_dropbest=11.67/4.46/23.26/8.78 ratio
+RESULT power.frequency.amplification_mean_min_max_dropbest=11.67/4.46/23.26/8.78 ratio
+RESULT power.on_off.amplification_mean_min_max_dropbest=11.67/4.46/23.26/8.78 ratio
+RESULT thread_factor=1.081
+RESULT load1=4.46
+RESULT swapins=0
+JUDGE rc=0 secs=31 load1_start=0.99
+== D2-s4-01.pert0.log
+RESULT heat.plain.amplification_mean_min_max_dropbest=0.00/0.00/0.00/0.00 ratio
+RESULT power.plain.amplification_mean_min_max_dropbest=0.00/0.00/0.00/0.00 ratio
+RESULT power.frequency.amplification_mean_min_max_dropbest=0.00/0.00/0.00/0.00 ratio
+RESULT power.on_off.amplification_mean_min_max_dropbest=0.00/0.00/0.00/0.00 ratio
+RESULT thread_factor=1.069
+RESULT load1=4.46
+RESULT swapins=0
+JUDGE rc=0 secs=31 load1_start=0.99
+== D2-s4-05.base.log
+RESULT standby.stored_nan.published_rate=nan
+RESULT checks=28
+RESULT violations=1 ["standby stored 'nan'"]
+RESULT thread_factor=1.0
+RESULT load1=4.46
+RESULT swapins=0
+JUDGE rc=0 secs=2 load1_start=4.46
+== D2-s4-05.pert0.log
+RESULT standby.stored_nan.published_rate=0.05
+RESULT checks=28
+RESULT violations=0 []
+RESULT thread_factor=1.0
+RESULT load1=4.46
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=4.46
+== D2-s4-72.base.log
+RESULT perturb=0 flag
+RESULT rad_white_s002_completed=1 flag
+RESULT rad_white_s002_admit=0 flag
+RESULT rad_white_s002_weight=0.0000 ratio
+RESULT rad_white_s002_ua_err_pct=8.08 pct
+RESULT rad_white_s002_hw_pct=10.99 pct
+RESULT rad_white_s002_told_hw_pct=1.58 pct
+RESULT rad_white_s002_noise_hw_pct=2.81 pct
+RESULT rad_white_s002_gains_kw=0.2999999376369075
+RESULT rad_white_s005_completed=1 flag
+RESULT rad_white_s005_admit=0 flag
+RESULT rad_white_s005_weight=0.0000 ratio
+RESULT rad_white_s005_ua_err_pct=-1.83 pct
+RESULT rad_white_s005_hw_pct=inf pct
+RESULT rad_white_s005_told_hw_pct=1.64 pct
+RESULT rad_white_s005_noise_hw_pct=21.43 pct
+RESULT rad_white_s005_gains_kw=0.3000000221815089
+RESULT rad_quant01_clean_completed=1 flag
+RESULT rad_quant01_clean_admit=0 flag
+RESULT rad_quant01_clean_weight=0.0000 ratio
+RESULT rad_quant01_clean_ua_err_pct=1.45 pct
+RESULT rad_quant01_clean_hw_pct=inf pct
+RESULT rad_quant01_clean_told_hw_pct=1.33 pct
+RESULT rad_quant01_clean_noise_hw_pct=27.92 pct
+RESULT rad_quant01_clean_gains_kw=0.30000015334196534
+RESULT rad_quant01_001step_completed=1 flag
+RESULT rad_quant01_001step_admit=0 flag
+RESULT rad_quant01_001step_weight=0.0000 ratio
+RESULT rad_quant01_001step_ua_err_pct=1.71 pct
+RESULT rad_quant01_001step_hw_pct=inf pct
+RESULT rad_quant01_001step_told_hw_pct=1.33 pct
+RESULT rad_quant01_001step_noise_hw_pct=26.06 pct
+RESULT rad_quant01_001step_gains_kw=0.30000013244392365
+RESULT rad_drift_p04_completed=1 flag
+RESULT rad_drift_p04_admit=0 flag
+RESULT rad_drift_p04_weight=0.0000 ratio
+RESULT rad_drift_p04_ua_err_pct=-21.54 pct
+RESULT rad_drift_p04_hw_pct=85.08 pct
+RESULT rad_drift_p04_told_hw_pct=1.19 pct
+RESULT rad_drift_p04_noise_hw_pct=73.21 pct
+RESULT rad_drift_p04_gains_kw=0.3000002319844712
+RESULT rad_drift_p08_completed=0 flag
+RESULT rad_drift_p08_admit=0 flag
+RESULT rad_drift_p08_weight=0.0000 ratio
+RESULT rad_drift_p08_ua_err_pct=nan pct
+RESULT rad_drift_p08_hw_pct=nan pct
+RESULT rad_drift_p08_told_hw_pct=nan pct
+RESULT rad_drift_p08_noise_hw_pct=nan pct
+RESULT rad_drift_p08_gains_kw=None
+RESULT rad_drift_m08_completed=1 flag
+RESULT rad_drift_m08_admit=0 flag
+RESULT rad_drift_m08_weight=0.0000 ratio
+RESULT rad_drift_m08_ua_err_pct=26.28 pct
+RESULT rad_drift_m08_hw_pct=38.07 pct
+RESULT rad_drift_m08_told_hw_pct=3.86 pct
+RESULT rad_drift_m08_noise_hw_pct=28.43 pct
+RESULT rad_drift_m08_gains_kw=0.30000182311677337
+RESULT quant_attenuation_clean=0.262500 log_ua
+RESULT quant_attenuation_single_001_step=0.002570 log_ua
+RESULT quant_attenuation_drop_ratio=0.0098 ratio
+== D2-s4-72.pert0.log
+RESULT perturb=1 flag
+RESULT rad_white_s002_completed=1 flag
+RESULT rad_white_s002_admit=0 flag
+RESULT rad_white_s002_weight=0.0000 ratio
+RESULT rad_white_s002_ua_err_pct=8.08 pct
+RESULT rad_white_s002_hw_pct=10.99 pct
+RESULT rad_white_s002_told_hw_pct=1.58 pct
+RESULT rad_white_s002_noise_hw_pct=2.81 pct
+RESULT rad_white_s002_gains_kw=0.2999999376369075
+RESULT rad_white_s005_completed=1 flag
+RESULT rad_white_s005_admit=0 flag
+RESULT rad_white_s005_weight=0.0000 ratio
+RESULT rad_white_s005_ua_err_pct=-1.83 pct
+RESULT rad_white_s005_hw_pct=inf pct
+RESULT rad_white_s005_told_hw_pct=1.64 pct
+RESULT rad_white_s005_noise_hw_pct=21.43 pct
+RESULT rad_white_s005_gains_kw=0.3000000221815089
+RESULT rad_quant01_clean_completed=1 flag
+RESULT rad_quant01_clean_admit=0 flag
+RESULT rad_quant01_clean_weight=0.0000 ratio
+RESULT rad_quant01_clean_ua_err_pct=1.45 pct
+RESULT rad_quant01_clean_hw_pct=inf pct
+RESULT rad_quant01_clean_told_hw_pct=1.33 pct
+RESULT rad_quant01_clean_noise_hw_pct=12.76 pct
+RESULT rad_quant01_clean_gains_kw=0.30000015334196534
+RESULT rad_quant01_001step_completed=1 flag
+RESULT rad_quant01_001step_admit=0 flag
+RESULT rad_quant01_001step_weight=0.0000 ratio
+RESULT rad_quant01_001step_ua_err_pct=1.71 pct
+RESULT rad_quant01_001step_hw_pct=inf pct
+RESULT rad_quant01_001step_told_hw_pct=1.33 pct
+RESULT rad_quant01_001step_noise_hw_pct=12.54 pct
+RESULT rad_quant01_001step_gains_kw=0.30000013244392365
+RESULT rad_drift_p04_completed=1 flag
+RESULT rad_drift_p04_admit=0 flag
+RESULT rad_drift_p04_weight=0.0000 ratio
+RESULT rad_drift_p04_ua_err_pct=-21.54 pct
+RESULT rad_drift_p04_hw_pct=45.21 pct
+RESULT rad_drift_p04_told_hw_pct=1.19 pct
+RESULT rad_drift_p04_noise_hw_pct=35.89 pct
+RESULT rad_drift_p04_gains_kw=0.3000002319844712
+RESULT rad_drift_p08_completed=0 flag
+RESULT rad_drift_p08_admit=0 flag
+RESULT rad_drift_p08_weight=0.0000 ratio
+RESULT rad_drift_p08_ua_err_pct=nan pct
+RESULT rad_drift_p08_hw_pct=nan pct
+RESULT rad_drift_p08_told_hw_pct=nan pct
+RESULT rad_drift_p08_noise_hw_pct=nan pct
+RESULT rad_drift_p08_gains_kw=None
+RESULT rad_drift_m08_completed=1 flag
+RESULT rad_drift_m08_admit=1 flag
+RESULT rad_drift_m08_weight=0.0639 ratio
+RESULT rad_drift_m08_ua_err_pct=26.28 pct
+RESULT rad_drift_m08_hw_pct=9.33 pct
+RESULT rad_drift_m08_told_hw_pct=3.86 pct
+RESULT rad_drift_m08_noise_hw_pct=1.70 pct
+RESULT rad_drift_m08_gains_kw=0.30000182311677337
+RESULT quant_attenuation_clean=0.262500 log_ua
+RESULT quant_attenuation_single_001_step=0.077740 log_ua
+RESULT quant_attenuation_drop_ratio=0.2962 ratio
+== D2-s4-72.pert1.log
+RESULT perturb=1 flag
+RESULT rad_white_s002_completed=1 flag
+RESULT rad_white_s002_admit=0 flag
+RESULT rad_white_s002_weight=0.0000 ratio
+RESULT rad_white_s002_ua_err_pct=8.08 pct
+RESULT rad_white_s002_hw_pct=10.99 pct
+RESULT rad_white_s002_told_hw_pct=1.58 pct
+RESULT rad_white_s002_noise_hw_pct=2.81 pct
+RESULT rad_white_s002_gains_kw=0.2999999376369075
+RESULT rad_white_s005_completed=1 flag
+RESULT rad_white_s005_admit=0 flag
+RESULT rad_white_s005_weight=0.0000 ratio
+RESULT rad_white_s005_ua_err_pct=-1.83 pct
+RESULT rad_white_s005_hw_pct=inf pct
+RESULT rad_white_s005_told_hw_pct=1.64 pct
+RESULT rad_white_s005_noise_hw_pct=21.43 pct
+RESULT rad_white_s005_gains_kw=0.3000000221815089
+RESULT rad_quant01_clean_completed=1 flag
+RESULT rad_quant01_clean_admit=0 flag
+RESULT rad_quant01_clean_weight=0.0000 ratio
+RESULT rad_quant01_clean_ua_err_pct=1.45 pct
+RESULT rad_quant01_clean_hw_pct=inf pct
+RESULT rad_quant01_clean_told_hw_pct=1.33 pct
+RESULT rad_quant01_clean_noise_hw_pct=12.76 pct
+RESULT rad_quant01_clean_gains_kw=0.30000015334196534
+RESULT rad_quant01_001step_completed=1 flag
+RESULT rad_quant01_001step_admit=0 flag
+RESULT rad_quant01_001step_weight=0.0000 ratio
+RESULT rad_quant01_001step_ua_err_pct=1.71 pct
+RESULT rad_quant01_001step_hw_pct=inf pct
+RESULT rad_quant01_001step_told_hw_pct=1.33 pct
+RESULT rad_quant01_001step_noise_hw_pct=12.54 pct
+RESULT rad_quant01_001step_gains_kw=0.30000013244392365
+RESULT rad_drift_p04_completed=1 flag
+RESULT rad_drift_p04_admit=0 flag
+RESULT rad_drift_p04_weight=0.0000 ratio
+RESULT rad_drift_p04_ua_err_pct=-21.54 pct
+RESULT rad_drift_p04_hw_pct=45.21 pct
+RESULT rad_drift_p04_told_hw_pct=1.19 pct
+RESULT rad_drift_p04_noise_hw_pct=35.89 pct
+RESULT rad_drift_p04_gains_kw=0.3000002319844712
+RESULT rad_drift_p08_completed=0 flag
+RESULT rad_drift_p08_admit=0 flag
+RESULT rad_drift_p08_weight=0.0000 ratio
+RESULT rad_drift_p08_ua_err_pct=nan pct
+RESULT rad_drift_p08_hw_pct=nan pct
+RESULT rad_drift_p08_told_hw_pct=nan pct
+RESULT rad_drift_p08_noise_hw_pct=nan pct
+RESULT rad_drift_p08_gains_kw=None
+RESULT rad_drift_m08_completed=1 flag
+RESULT rad_drift_m08_admit=1 flag
+RESULT rad_drift_m08_weight=0.0639 ratio
+RESULT rad_drift_m08_ua_err_pct=26.28 pct
+RESULT rad_drift_m08_hw_pct=9.33 pct
+RESULT rad_drift_m08_told_hw_pct=3.86 pct
+RESULT rad_drift_m08_noise_hw_pct=1.70 pct
+RESULT rad_drift_m08_gains_kw=0.30000182311677337
+RESULT quant_attenuation_clean=0.262500 log_ua
+RESULT quant_attenuation_single_001_step=0.077740 log_ua
+RESULT quant_attenuation_drop_ratio=0.2962 ratio
+== D2-s4-76.base.log
+RESULT perturb=0 flag
+RESULT external_station_isolated_legacy=1 flag
+RESULT external_station_isolated_migrated=1 flag
+RESULT external_station_one_store_migrated=1 flag
+RESULT external_station_eps_preset=0.7500 ratio
+RESULT external_station_eps_migrated=0.8500 ratio
+RESULT external_station_cap_legacy_kwh_c=0.2320 kwh_c
+RESULT external_station_cap_migrated_kwh_c=0.1334 kwh_c
+RESULT external_station_scenA_booked_kwh=0.4396 kwh
+RESULT external_station_scenA_open_kwh=0.0000 kwh
+RESULT external_station_scenA_n_samples=1 count
+RESULT external_station_scenA_standby_rate=0.2431 c_h
+RESULT external_station_scenA2_booked_kwh=0.0000 kwh
+RESULT external_station_scenA2_open_charge_kwh=0.0000 kwh
+RESULT external_station_scenB_pending_before=1 count
+RESULT external_station_scenB_pending_after=0 count
+RESULT external_station_scenB_due_replayed=0 count
+RESULT external_station_scenB_open_after=0 flag
+RESULT external_station_scenC_usage_calls=2 count
+RESULT external_station_scenC_draw_kwh=0.3367 kwh
+RESULT external_station_scenC_since_is_closing_not_held=1 flag
+RESULT external_station_scenC2_frozen_open_admitted_kwh=0.3367 kwh
+RESULT external_station_scenD_recovered_k=3.0000 K
+RESULT internal_coil_isolated_legacy=1 flag
+RESULT internal_coil_isolated_migrated=1 flag
+RESULT internal_coil_one_store_migrated=1 flag
+RESULT internal_coil_eps_preset=0.8500 ratio
+RESULT internal_coil_eps_migrated=0.8500 ratio
+RESULT internal_coil_cap_legacy_kwh_c=0.2320 kwh_c
+RESULT internal_coil_cap_migrated_kwh_c=0.1334 kwh_c
+RESULT internal_coil_scenA_booked_kwh=0.4396 kwh
+RESULT internal_coil_scenA_open_kwh=0.0000 kwh
+RESULT internal_coil_scenA_n_samples=1 count
+RESULT internal_coil_scenA_standby_rate=0.2431 c_h
+RESULT internal_coil_scenA2_booked_kwh=0.0000 kwh
+RESULT internal_coil_scenA2_open_charge_kwh=0.0000 kwh
+RESULT internal_coil_scenB_pending_before=1 count
+RESULT internal_coil_scenB_pending_after=0 count
+RESULT internal_coil_scenB_due_replayed=0 count
+RESULT internal_coil_scenB_open_after=0 flag
+RESULT internal_coil_scenC_usage_calls=2 count
+RESULT internal_coil_scenC_draw_kwh=0.3367 kwh
+RESULT internal_coil_scenC_since_is_closing_not_held=1 flag
+RESULT internal_coil_scenC2_frozen_open_admitted_kwh=0.3367 kwh
+RESULT internal_coil_scenD_recovered_k=3.0000 K
+RESULT tank_in_tank_isolated_legacy=1 flag
+RESULT tank_in_tank_isolated_migrated=0 flag
+RESULT tank_in_tank_one_store_migrated=1 flag
+RESULT tank_in_tank_eps_preset=0.9500 ratio
+RESULT tank_in_tank_eps_migrated=0.8500 ratio
+RESULT tank_in_tank_cap_legacy_kwh_c=0.2320 kwh_c
+RESULT tank_in_tank_cap_migrated_kwh_c=0.1334 kwh_c
+RESULT tank_in_tank_scenA_booked_kwh=0.4396 kwh
+RESULT tank_in_tank_scenA_open_kwh=0.0000 kwh
+RESULT tank_in_tank_scenA_n_samples=1 count
+RESULT tank_in_tank_scenA_standby_rate=0.2431 c_h
+RESULT tank_in_tank_scenA2_booked_kwh=0.0000 kwh
+RESULT tank_in_tank_scenA2_open_charge_kwh=0.0000 kwh
+RESULT tank_in_tank_scenB_pending_before=1 count
+RESULT tank_in_tank_scenB_pending_after=0 count
+== D2-s4-76.pert0.log
+RESULT perturb=1 flag
+RESULT external_station_isolated_legacy=1 flag
+RESULT external_station_isolated_migrated=1 flag
+RESULT external_station_one_store_migrated=1 flag
+RESULT external_station_eps_preset=0.7500 ratio
+RESULT external_station_eps_migrated=0.8500 ratio
+RESULT external_station_cap_legacy_kwh_c=0.2320 kwh_c
+RESULT external_station_cap_migrated_kwh_c=0.1334 kwh_c
+RESULT external_station_scenA_booked_kwh=0.4396 kwh
+RESULT external_station_scenA_open_kwh=0.0000 kwh
+RESULT external_station_scenA_n_samples=1 count
+RESULT external_station_scenA_standby_rate=0.2431 c_h
+RESULT external_station_scenA2_booked_kwh=0.0000 kwh
+RESULT external_station_scenA2_open_charge_kwh=0.0000 kwh
+RESULT external_station_scenB_pending_before=1 count
+RESULT external_station_scenB_pending_after=0 count
+RESULT external_station_scenB_due_replayed=2 count
+RESULT external_station_scenB_open_after=0 flag
+RESULT external_station_scenC_usage_calls=2 count
+RESULT external_station_scenC_draw_kwh=0.4396 kwh
+RESULT external_station_scenC_since_is_closing_not_held=1 flag
+RESULT external_station_scenC2_frozen_open_admitted_kwh=0.0000 kwh
+RESULT external_station_scenD_recovered_k=3.0000 K
+RESULT internal_coil_isolated_legacy=1 flag
+RESULT internal_coil_isolated_migrated=1 flag
+RESULT internal_coil_one_store_migrated=1 flag
+RESULT internal_coil_eps_preset=0.8500 ratio
+RESULT internal_coil_eps_migrated=0.8500 ratio
+RESULT internal_coil_cap_legacy_kwh_c=0.2320 kwh_c
+RESULT internal_coil_cap_migrated_kwh_c=0.1334 kwh_c
+RESULT internal_coil_scenA_booked_kwh=0.4396 kwh
+RESULT internal_coil_scenA_open_kwh=0.0000 kwh
+RESULT internal_coil_scenA_n_samples=1 count
+RESULT internal_coil_scenA_standby_rate=0.2431 c_h
+RESULT internal_coil_scenA2_booked_kwh=0.0000 kwh
+RESULT internal_coil_scenA2_open_charge_kwh=0.0000 kwh
+RESULT internal_coil_scenB_pending_before=1 count
+RESULT internal_coil_scenB_pending_after=0 count
+RESULT internal_coil_scenB_due_replayed=2 count
+RESULT internal_coil_scenB_open_after=0 flag
+RESULT internal_coil_scenC_usage_calls=2 count
+RESULT internal_coil_scenC_draw_kwh=0.4396 kwh
+RESULT internal_coil_scenC_since_is_closing_not_held=1 flag
+RESULT internal_coil_scenC2_frozen_open_admitted_kwh=0.0000 kwh
+RESULT internal_coil_scenD_recovered_k=3.0000 K
+RESULT tank_in_tank_isolated_legacy=1 flag
+RESULT tank_in_tank_isolated_migrated=0 flag
+RESULT tank_in_tank_one_store_migrated=1 flag
+RESULT tank_in_tank_eps_preset=0.9500 ratio
+RESULT tank_in_tank_eps_migrated=0.8500 ratio
+RESULT tank_in_tank_cap_legacy_kwh_c=0.2320 kwh_c
+RESULT tank_in_tank_cap_migrated_kwh_c=0.1334 kwh_c
+RESULT tank_in_tank_scenA_booked_kwh=0.4396 kwh
+RESULT tank_in_tank_scenA_open_kwh=0.0000 kwh
+RESULT tank_in_tank_scenA_n_samples=1 count
+RESULT tank_in_tank_scenA_standby_rate=0.2431 c_h
+RESULT tank_in_tank_scenA2_booked_kwh=0.0000 kwh
+RESULT tank_in_tank_scenA2_open_charge_kwh=0.0000 kwh
+RESULT tank_in_tank_scenB_pending_before=1 count
+RESULT tank_in_tank_scenB_pending_after=0 count
+== D2-s4-76.pert1.log
+RESULT perturb=1 flag
+RESULT external_station_isolated_legacy=1 flag
+RESULT external_station_isolated_migrated=1 flag
+RESULT external_station_one_store_migrated=1 flag
+RESULT external_station_eps_preset=0.7500 ratio
+RESULT external_station_eps_migrated=0.8500 ratio
+RESULT external_station_cap_legacy_kwh_c=0.2320 kwh_c
+RESULT external_station_cap_migrated_kwh_c=0.1334 kwh_c
+RESULT external_station_scenA_booked_kwh=0.4396 kwh
+RESULT external_station_scenA_open_kwh=0.0000 kwh
+RESULT external_station_scenA_n_samples=1 count
+RESULT external_station_scenA_standby_rate=0.2431 c_h
+RESULT external_station_scenA2_booked_kwh=0.0000 kwh
+RESULT external_station_scenA2_open_charge_kwh=0.0000 kwh
+RESULT external_station_scenB_pending_before=1 count
+RESULT external_station_scenB_pending_after=0 count
+RESULT external_station_scenB_due_replayed=2 count
+RESULT external_station_scenB_open_after=0 flag
+RESULT external_station_scenC_usage_calls=2 count
+RESULT external_station_scenC_draw_kwh=0.4396 kwh
+RESULT external_station_scenC_since_is_closing_not_held=1 flag
+RESULT external_station_scenC2_frozen_open_admitted_kwh=0.0000 kwh
+RESULT external_station_scenD_recovered_k=3.0000 K
+RESULT internal_coil_isolated_legacy=1 flag
+RESULT internal_coil_isolated_migrated=1 flag
+RESULT internal_coil_one_store_migrated=1 flag
+RESULT internal_coil_eps_preset=0.8500 ratio
+RESULT internal_coil_eps_migrated=0.8500 ratio
+RESULT internal_coil_cap_legacy_kwh_c=0.2320 kwh_c
+RESULT internal_coil_cap_migrated_kwh_c=0.1334 kwh_c
+RESULT internal_coil_scenA_booked_kwh=0.4396 kwh
+RESULT internal_coil_scenA_open_kwh=0.0000 kwh
+RESULT internal_coil_scenA_n_samples=1 count
+RESULT internal_coil_scenA_standby_rate=0.2431 c_h
+RESULT internal_coil_scenA2_booked_kwh=0.0000 kwh
+RESULT internal_coil_scenA2_open_charge_kwh=0.0000 kwh
+RESULT internal_coil_scenB_pending_before=1 count
+RESULT internal_coil_scenB_pending_after=0 count
+RESULT internal_coil_scenB_due_replayed=2 count
+RESULT internal_coil_scenB_open_after=0 flag
+RESULT internal_coil_scenC_usage_calls=2 count
+RESULT internal_coil_scenC_draw_kwh=0.4396 kwh
+RESULT internal_coil_scenC_since_is_closing_not_held=1 flag
+RESULT internal_coil_scenC2_frozen_open_admitted_kwh=0.0000 kwh
+RESULT internal_coil_scenD_recovered_k=3.0000 K
+RESULT tank_in_tank_isolated_legacy=1 flag
+RESULT tank_in_tank_isolated_migrated=0 flag
+RESULT tank_in_tank_one_store_migrated=1 flag
+RESULT tank_in_tank_eps_preset=0.9500 ratio
+RESULT tank_in_tank_eps_migrated=0.8500 ratio
+RESULT tank_in_tank_cap_legacy_kwh_c=0.2320 kwh_c
+RESULT tank_in_tank_cap_migrated_kwh_c=0.1334 kwh_c
+RESULT tank_in_tank_scenA_booked_kwh=0.4396 kwh
+RESULT tank_in_tank_scenA_open_kwh=0.0000 kwh
+RESULT tank_in_tank_scenA_n_samples=1 count
+RESULT tank_in_tank_scenA_standby_rate=0.2431 c_h
+RESULT tank_in_tank_scenA2_booked_kwh=0.0000 kwh
+RESULT tank_in_tank_scenA2_open_charge_kwh=0.0000 kwh
+RESULT tank_in_tank_scenB_pending_before=1 count
+RESULT tank_in_tank_scenB_pending_after=0 count
+== D2-s4-77.base.log
+RESULT perturb=0 flag
+RESULT metered_cop_estimated=0 flag
+RESULT metered_heat_estimated=0 flag
+RESULT metered_cop_measured_space=1 flag
+RESULT metered_cop_sample_space=True
+RESULT metered_metered_heat_basis=1 flag
+RESULT metered_heat_loss_basis_earned=measured_heat
+RESULT metered_emitter_metered_flag=1 flag
+RESULT metered_cop_observability=heat_metered
+RESULT metered_cop_scale_delta=0.00600 ratio
+RESULT metered_measured_cop_recorded=1 flag
+RESULT metered_cop_baseline_keys=1 count
+RESULT metered_capacity_env_keys=0 count
+RESULT pump_estimate_cop_estimated=1 flag
+RESULT pump_estimate_heat_estimated=0 flag
+RESULT pump_estimate_cop_measured_space=0 flag
+RESULT pump_estimate_cop_sample_space=False
+RESULT pump_estimate_metered_heat_basis=1 flag
+RESULT pump_estimate_heat_loss_basis_earned=measured_heat
+RESULT pump_estimate_emitter_metered_flag=1 flag
+RESULT pump_estimate_cop_observability=estimated_inputs
+RESULT pump_estimate_cop_scale_delta=0.00600 ratio
+RESULT pump_estimate_measured_cop_recorded=0 flag
+RESULT pump_estimate_cop_baseline_keys=0 count
+RESULT pump_estimate_capacity_env_keys=0 count
+RESULT auto_estimated_power_id_cop_estimated=1 flag
+RESULT auto_estimated_power_id_heat_estimated=0 flag
+RESULT auto_estimated_power_id_cop_measured_space=0 flag
+RESULT auto_estimated_power_id_cop_sample_space=False
+RESULT auto_estimated_power_id_metered_heat_basis=1 flag
+RESULT auto_estimated_power_id_heat_loss_basis_earned=measured_heat
+RESULT auto_estimated_power_id_emitter_metered_flag=1 flag
+RESULT auto_estimated_power_id_cop_observability=estimated_inputs
+RESULT auto_estimated_power_id_cop_scale_delta=0.00600 ratio
+RESULT auto_estimated_power_id_measured_cop_recorded=0 flag
+RESULT auto_estimated_power_id_cop_baseline_keys=0 count
+RESULT auto_estimated_power_id_capacity_env_keys=0 count
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_estimated=0 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_heat_estimated=0 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_measured_space=0 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_sample_space=False
+RESULT pump_est_with_heat_counter_no_elec_ctr_metered_heat_basis=1 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_heat_loss_basis_earned=measured_heat
+RESULT pump_est_with_heat_counter_no_elec_ctr_emitter_metered_flag=1 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_observability=no_electric_meter
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_scale_delta=0.00600 ratio
+RESULT pump_est_with_heat_counter_no_elec_ctr_measured_cop_recorded=0 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_baseline_keys=0 count
+RESULT pump_est_with_heat_counter_no_elec_ctr_capacity_env_keys=0 count
+RESULT pump_est_with_heat_and_elec_counter_cop_estimated=0 flag
+RESULT pump_est_with_heat_and_elec_counter_heat_estimated=0 flag
+RESULT pump_est_with_heat_and_elec_counter_cop_measured_space=1 flag
+RESULT pump_est_with_heat_and_elec_counter_cop_sample_space=True
+RESULT pump_est_with_heat_and_elec_counter_metered_heat_basis=1 flag
+RESULT pump_est_with_heat_and_elec_counter_heat_loss_basis_earned=measured_heat
+RESULT pump_est_with_heat_and_elec_counter_emitter_metered_flag=1 flag
+RESULT pump_est_with_heat_and_elec_counter_cop_observability=heat_metered
+RESULT pump_est_with_heat_and_elec_counter_cop_scale_delta=0.00600 ratio
+RESULT pump_est_with_heat_and_elec_counter_measured_cop_recorded=1 flag
+RESULT pump_est_with_heat_and_elec_counter_cop_baseline_keys=1 count
+== D2-s4-77.pert0.log
+RESULT perturb=1 flag
+RESULT metered_cop_estimated=0 flag
+RESULT metered_heat_estimated=0 flag
+RESULT metered_cop_measured_space=1 flag
+RESULT metered_cop_sample_space=True
+RESULT metered_metered_heat_basis=1 flag
+RESULT metered_heat_loss_basis_earned=measured_heat
+RESULT metered_emitter_metered_flag=1 flag
+RESULT metered_cop_observability=heat_metered
+RESULT metered_cop_scale_delta=0.00600 ratio
+RESULT metered_measured_cop_recorded=1 flag
+RESULT metered_cop_baseline_keys=1 count
+RESULT metered_capacity_env_keys=0 count
+RESULT pump_estimate_cop_estimated=1 flag
+RESULT pump_estimate_heat_estimated=0 flag
+RESULT pump_estimate_cop_measured_space=0 flag
+RESULT pump_estimate_cop_sample_space=False
+RESULT pump_estimate_metered_heat_basis=1 flag
+RESULT pump_estimate_heat_loss_basis_earned=measured_heat
+RESULT pump_estimate_emitter_metered_flag=1 flag
+RESULT pump_estimate_cop_observability=no_electric_meter
+RESULT pump_estimate_cop_scale_delta=0.00600 ratio
+RESULT pump_estimate_measured_cop_recorded=0 flag
+RESULT pump_estimate_cop_baseline_keys=0 count
+RESULT pump_estimate_capacity_env_keys=0 count
+RESULT auto_estimated_power_id_cop_estimated=1 flag
+RESULT auto_estimated_power_id_heat_estimated=0 flag
+RESULT auto_estimated_power_id_cop_measured_space=0 flag
+RESULT auto_estimated_power_id_cop_sample_space=False
+RESULT auto_estimated_power_id_metered_heat_basis=1 flag
+RESULT auto_estimated_power_id_heat_loss_basis_earned=measured_heat
+RESULT auto_estimated_power_id_emitter_metered_flag=1 flag
+RESULT auto_estimated_power_id_cop_observability=no_electric_meter
+RESULT auto_estimated_power_id_cop_scale_delta=0.00600 ratio
+RESULT auto_estimated_power_id_measured_cop_recorded=0 flag
+RESULT auto_estimated_power_id_cop_baseline_keys=0 count
+RESULT auto_estimated_power_id_capacity_env_keys=0 count
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_estimated=0 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_heat_estimated=0 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_measured_space=0 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_sample_space=False
+RESULT pump_est_with_heat_counter_no_elec_ctr_metered_heat_basis=1 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_heat_loss_basis_earned=measured_heat
+RESULT pump_est_with_heat_counter_no_elec_ctr_emitter_metered_flag=1 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_observability=no_electric_meter
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_scale_delta=0.00600 ratio
+RESULT pump_est_with_heat_counter_no_elec_ctr_measured_cop_recorded=0 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_baseline_keys=0 count
+RESULT pump_est_with_heat_counter_no_elec_ctr_capacity_env_keys=0 count
+RESULT pump_est_with_heat_and_elec_counter_cop_estimated=0 flag
+RESULT pump_est_with_heat_and_elec_counter_heat_estimated=0 flag
+RESULT pump_est_with_heat_and_elec_counter_cop_measured_space=1 flag
+RESULT pump_est_with_heat_and_elec_counter_cop_sample_space=True
+RESULT pump_est_with_heat_and_elec_counter_metered_heat_basis=1 flag
+RESULT pump_est_with_heat_and_elec_counter_heat_loss_basis_earned=measured_heat
+RESULT pump_est_with_heat_and_elec_counter_emitter_metered_flag=1 flag
+RESULT pump_est_with_heat_and_elec_counter_cop_observability=heat_metered
+RESULT pump_est_with_heat_and_elec_counter_cop_scale_delta=0.00600 ratio
+RESULT pump_est_with_heat_and_elec_counter_measured_cop_recorded=1 flag
+RESULT pump_est_with_heat_and_elec_counter_cop_baseline_keys=1 count
+== D2-s4-77.pert1.log
+RESULT perturb=1 flag
+RESULT metered_cop_estimated=0 flag
+RESULT metered_heat_estimated=0 flag
+RESULT metered_cop_measured_space=1 flag
+RESULT metered_cop_sample_space=True
+RESULT metered_metered_heat_basis=1 flag
+RESULT metered_heat_loss_basis_earned=measured_heat
+RESULT metered_emitter_metered_flag=1 flag
+RESULT metered_cop_observability=heat_metered
+RESULT metered_cop_scale_delta=0.00600 ratio
+RESULT metered_measured_cop_recorded=1 flag
+RESULT metered_cop_baseline_keys=1 count
+RESULT metered_capacity_env_keys=0 count
+RESULT pump_estimate_cop_estimated=1 flag
+RESULT pump_estimate_heat_estimated=0 flag
+RESULT pump_estimate_cop_measured_space=0 flag
+RESULT pump_estimate_cop_sample_space=False
+RESULT pump_estimate_metered_heat_basis=1 flag
+RESULT pump_estimate_heat_loss_basis_earned=measured_heat
+RESULT pump_estimate_emitter_metered_flag=1 flag
+RESULT pump_estimate_cop_observability=no_electric_meter
+RESULT pump_estimate_cop_scale_delta=0.00600 ratio
+RESULT pump_estimate_measured_cop_recorded=0 flag
+RESULT pump_estimate_cop_baseline_keys=0 count
+RESULT pump_estimate_capacity_env_keys=0 count
+RESULT auto_estimated_power_id_cop_estimated=1 flag
+RESULT auto_estimated_power_id_heat_estimated=0 flag
+RESULT auto_estimated_power_id_cop_measured_space=0 flag
+RESULT auto_estimated_power_id_cop_sample_space=False
+RESULT auto_estimated_power_id_metered_heat_basis=1 flag
+RESULT auto_estimated_power_id_heat_loss_basis_earned=measured_heat
+RESULT auto_estimated_power_id_emitter_metered_flag=1 flag
+RESULT auto_estimated_power_id_cop_observability=no_electric_meter
+RESULT auto_estimated_power_id_cop_scale_delta=0.00600 ratio
+RESULT auto_estimated_power_id_measured_cop_recorded=0 flag
+RESULT auto_estimated_power_id_cop_baseline_keys=0 count
+RESULT auto_estimated_power_id_capacity_env_keys=0 count
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_estimated=0 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_heat_estimated=0 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_measured_space=0 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_sample_space=False
+RESULT pump_est_with_heat_counter_no_elec_ctr_metered_heat_basis=1 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_heat_loss_basis_earned=measured_heat
+RESULT pump_est_with_heat_counter_no_elec_ctr_emitter_metered_flag=1 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_observability=no_electric_meter
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_scale_delta=0.00600 ratio
+RESULT pump_est_with_heat_counter_no_elec_ctr_measured_cop_recorded=0 flag
+RESULT pump_est_with_heat_counter_no_elec_ctr_cop_baseline_keys=0 count
+RESULT pump_est_with_heat_counter_no_elec_ctr_capacity_env_keys=0 count
+RESULT pump_est_with_heat_and_elec_counter_cop_estimated=0 flag
+RESULT pump_est_with_heat_and_elec_counter_heat_estimated=0 flag
+RESULT pump_est_with_heat_and_elec_counter_cop_measured_space=1 flag
+RESULT pump_est_with_heat_and_elec_counter_cop_sample_space=True
+RESULT pump_est_with_heat_and_elec_counter_metered_heat_basis=1 flag
+RESULT pump_est_with_heat_and_elec_counter_heat_loss_basis_earned=measured_heat
+RESULT pump_est_with_heat_and_elec_counter_emitter_metered_flag=1 flag
+RESULT pump_est_with_heat_and_elec_counter_cop_observability=heat_metered
+RESULT pump_est_with_heat_and_elec_counter_cop_scale_delta=0.00600 ratio
+RESULT pump_est_with_heat_and_elec_counter_measured_cop_recorded=1 flag
+RESULT pump_est_with_heat_and_elec_counter_cop_baseline_keys=1 count
+== D4-s1-02.base.log
+JUDGE rc=1 secs=0 load1_start=4.34
+== D4-s1-02.pert0.log
+JUDGE rc=1 secs=0 load1_start=4.34
+== D4-s1-02.pert1.log
+JUDGE rc=1 secs=0 load1_start=4.34
+== D4-s1-71.base.log
+Error: EISDIR: illegal operation on a directory, read
+JUDGE rc=1 secs=0 load1_start=4.34
+== D4-s1-71.pert0.log
+Error: EISDIR: illegal operation on a directory, read
+JUDGE rc=1 secs=0 load1_start=4.34
+== D4-s1-72.base.log
+Error: EISDIR: illegal operation on a directory, read
+JUDGE rc=1 secs=0 load1_start=4.34
+== D4-s1-72.pert0.log
+Error: EISDIR: illegal operation on a directory, read
+JUDGE rc=1 secs=0 load1_start=4.34
+== D4-s1-74.base.log
+Error: EISDIR: illegal operation on a directory, read
+JUDGE rc=1 secs=1 load1_start=4.34
+== D4-s1-74.pert0.log
+Error: EISDIR: illegal operation on a directory, read
+JUDGE rc=1 secs=0 load1_start=4.34
+== D4-s2-01.base.log
+RESULT receipts_fired=12 count
+RESULT receipts_sent_default=0/12 count
+RESULT receipts_sent_no_quiet=12/12 count
+RESULT phases_with_zero_sent=5/5 count
+RESULT day_long_input_alarm_never_sent=9/24 start-hours
+RESULT day_long_plan_alarm_never_sent=9/24 start-hours
+RESULT thread_factor=1.000
+RESULT load1=4.34
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=4.34
+== D4-s2-77.base.log
+RESULT vol_range_rejects_nan=1 count
+RESULT number_selectors_total=175 count
+RESULT nan_accepted_fields=175 count
+RESULT nan_persisted_flows=5 count
+RESULT perturbed_nan_accepted_fields=0 count
+RESULT perturbed_nan_persisted_flows=0 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=4.23 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=4.34
+== D4-s3-01.base.log
+JUDGE rc=1 secs=0 load1_start=4.23
+== D4-s3-01.pert0.log
+JUDGE rc=1 secs=0 load1_start=4.23
+== D7-s2-71.base.log
+RESULT null_light_new_sz_bias_pct=0.0000 pct
+RESULT null_light_new_sz_admit=0 flag
+RESULT null_light_new_tz_bias_pct=-0.0000 pct
+RESULT null_light_new_tz_admit=0 flag
+RESULT null_heavy_old_sz_bias_pct=0.0000 pct
+RESULT null_heavy_old_sz_admit=1 flag
+RESULT wind_5ms_heavy_old_sz_bias_pct=15.0000 pct
+RESULT wind_5ms_heavy_old_sz_admit=1 flag
+RESULT wind_5ms_heavy_old_sz_weight=0.4101 ratio
+RESULT rain_2mm_heavy_old_sz_bias_pct=15.0000 pct
+RESULT rain_2mm_heavy_old_sz_admit=1 flag
+RESULT null_heavy_old_tz_bias_pct=0.0000 pct
+RESULT null_heavy_old_tz_admit=1 flag
+RESULT wind_5ms_heavy_old_tz_bias_pct=15.0000 pct
+RESULT wind_5ms_heavy_old_tz_admit=1 flag
+RESULT wind_5ms_heavy_old_tz_weight=0.6882 ratio
+RESULT rain_2mm_heavy_old_tz_bias_pct=15.0000 pct
+RESULT rain_2mm_heavy_old_tz_admit=1 flag
+RESULT null_typical_slab_sz_bias_pct=0.0000 pct
+RESULT null_typical_slab_sz_admit=1 flag
+RESULT wind_5ms_typical_slab_sz_bias_pct=15.0000 pct
+RESULT wind_5ms_typical_slab_sz_admit=1 flag
+RESULT wind_5ms_typical_slab_sz_weight=0.2207 ratio
+RESULT rain_2mm_typical_slab_sz_bias_pct=15.0000 pct
+RESULT rain_2mm_typical_slab_sz_admit=1 flag
+RESULT null_typical_slab_tz_bias_pct=0.0000 pct
+RESULT null_typical_slab_tz_admit=1 flag
+RESULT wind_5ms_typical_slab_tz_bias_pct=15.0000 pct
+RESULT wind_5ms_typical_slab_tz_admit=1 flag
+RESULT wind_5ms_typical_slab_tz_weight=0.4826 ratio
+RESULT rain_2mm_typical_slab_tz_bias_pct=15.0000 pct
+RESULT rain_2mm_typical_slab_tz_admit=1 flag
+RESULT wind_5ms_heavy_old_tz_perturbed_bias_pct=0.0000 pct
+RESULT null_max_abs_bias_pct=0.0000 pct
+RESULT bar_log=0.095310 log_ratio
+RESULT thread_factor=1.000 ratio
+RESULT load1=12.88 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=46 load1_start=13.61
+== D7-s2-72.base.log
+RESULT upper_slab_scalar_vs_batch_diff_floor_rad=26.275325 currency
+RESULT upper_slab_scalar_vs_batch_diff_floor_rad_perturbed=0.000000 currency
+RESULT upper_slab_scalar_vs_batch_diff_floor_floor=26.275325 currency
+RESULT upper_slab_scalar_vs_batch_diff_floor_floor_perturbed=0.000000 currency
+RESULT second_call_max_drift=0.000000 currency
+RESULT reversed_order_max_drift=0.000000 currency
+RESULT interleaved_max_drift=0.000000 currency
+RESULT repeated_optimize_max_drift=0.000000 currency
+RESULT model_scratch_mutated_topos=0 count
+RESULT old_ctx_keeps_old_ua=1 flag
+RESULT old_model_sees_new_params=1 flag
+RESULT old_ctx_shares_mutable_defrost_and_tanks=2 count
+RESULT old_ctx_publish_clobbered_params=1 flag
+RESULT old_ctx_publish_clobbered_perturbed=0 flag
+RESULT thread_factor=1.129 ratio
+RESULT load1=12.65 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=4 load1_start=12.88
+== D7-s2-73.base.log
+RESULT valve_shift_ingested_under_freeze=9 count
+RESULT valve_shift_ingested_perturbed=0 count
+RESULT defrost_stale_env_ingested=2 count
+RESULT defrost_stale_env_perturbed=0 count
+RESULT track_comfort_stale_lower_ingested=1 count
+RESULT track_comfort_stale_lower_perturbed=0 count
+RESULT accuracy_stale_power_ingested=1 count
+RESULT accuracy_stale_power_perturbed=0 count
+RESULT dhw_lead_away_ingested=1 count
+RESULT dhw_lead_away_perturbed=0 count
+RESULT matrix_cells_checked=690 count
+RESULT matrix_cells_admitted=402 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=12.65 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=12.64
+== D7-s3-06.base.log
+RESULT points_lost=372 of 5040
+RESULT worst_cop_overstatement=0.231 ratio
+RESULT thread_factor=1.000 ratio
+RESULT load1=12.65 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=12.64
+== D7-s3-06.pert0.log
+RESULT points_lost=0 of 5040
+RESULT worst_cop_overstatement=0.000 ratio
+RESULT thread_factor=1.000 ratio
+RESULT load1=12.65 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=12.64
+== D7-s3-10.base.log
+RESULT slot_a_reads=16 count
+RESULT slot_b_reads=0 count
+RESULT checks_failing_with_b_reading_a=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=12.35 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=12.64
+== D7-s3-10.pert0.log
+RESULT slot_a_reads=16 count
+RESULT slot_b_reads=1 count
+RESULT checks_failing_with_b_reading_a=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=12.35 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=4 load1_start=12.35
+== D7-s3-72.base.log
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/root/work/base', 'diff', '--name-status', '--diff-filter=A', '8178ae9f36', '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894', '--', 'custom_components/*.py']' returned non-zero exit status 128.
+JUDGE rc=1 secs=1 load1_start=12.35
+== D7-s3-72.pert0.log
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/root/work/base', 'diff', '--name-status', '--diff-filter=A', '8178ae9f36', '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894', '--', 'custom_components/*.py']' returned non-zero exit status 128.
+JUDGE rc=1 secs=0 load1_start=12.35
+== D8-s1-01.base.log
+RESULT publications=960 count
+RESULT expired_published=576 count
+RESULT expired_auto=0 count
+RESULT expired_off=144 count
+RESULT expired_boost=144 count
+RESULT expired_comfort=144 count
+RESULT expired_failing=144 count
+RESULT leave_one_out cells=6 min=96 max=96 drop_most_favourable=480
+RESULT thread_factor=1.022
+RESULT load1=5.53
+RESULT swapins=0 count
+JUDGE rc=0 secs=66 load1_start=4.23
+== D8-s1-01.pert0.log
+RESULT publications=960 count
+RESULT expired_published=0 count
+RESULT expired_auto=0 count
+RESULT expired_off=0 count
+RESULT expired_boost=0 count
+RESULT expired_comfort=0 count
+RESULT expired_failing=0 count
+RESULT leave_one_out cells=0 min=0 max=0 drop_most_favourable=0
+RESULT thread_factor=1.023
+RESULT load1=5.53
+RESULT swapins=0 count
+JUDGE rc=0 secs=67 load1_start=4.23
+== D8-s1-72.base.log
+RESULT space_block_disagree=2 count
+RESULT dhw_block_disagree=2 count
+RESULT disagreeing_attrs=4 count
+RESULT disagreeing_attrs_perturbed=0 count
+RESULT disagreeing_attrs_null=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.53 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=5.53
+== D8-s2-71.base.log
+RESULT total_splits=13 splits
+RESULT full_splits=6 splits
+RESULT custom_title_splits=6 splits
+RESULT object_id_splits=1 splits
+RESULT full_interlopers_en_heat=27 entities
+RESULT full_interlopers_sv_heat=89 entities
+RESULT custom_interlopers_en_heat=24 entities
+RESULT custom_interlopers_sv_heat=84 entities
+RESULT object_id_interlopers_heat=30 entities
+RESULT null_control_default_shown_splits=0 splits
+RESULT perturbed_total_splits=0 splits
+RESULT thread_factor=1.0002 ratio
+RESULT load1=5.53 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=5.53
+== D8-s3-73.base.log
+RESULT gap_advisor_sek_per_month=26.25 currency_per_month
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.53 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=5.53
+== D8-s3-73.pert0.log
+RESULT gap_advisor_sek_per_month=0.00 currency_per_month
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.53 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=5.53
+== D8-s3-74.base.log
+CASE mold_str:ValueError
+CASE mold_none:TypeError
+CASE mold_short_outdoor:IndexError
+RESULT raw_float_and_bounds_defects=6 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.73 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=5.53
+== D8-s3-74.pert0.log
+RESULT raw_float_and_bounds_defects=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.73 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=5.73
+== D8-s3-75.base.log
+RESULT d8_cells_examined=1152 count
+RESULT feature_cells=29 count
+RESULT deterministic=1 bool
+RESULT cycle2_stale=0 count
+RESULT d8_cell_translation_gap=0 count
+RESULT dhw_ungated_when_no_dhw=1 count
+RESULT duplicate_identity=0 count
+RESULT enabled_dead_no_marker=29 count
+RESULT enum_or_type_or_serial=0 count
+RESULT graduation_gap=1 count
+RESULT opt_in_live_but_disabled=5 count
+RESULT opt_in_waiting_but_disabled=4 count
+RESULT readme_count_mismatch=0 count
+RESULT readme_disabled_mismatch=0 count
+RESULT role_default_leak=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.73 load
+RESULT swapins=1 count
+JUDGE rc=0 secs=3 load1_start=5.73
+== D8-s3-75.pert0.log
+RESULT d8_cells_examined=1152 count
+RESULT feature_cells=29 count
+RESULT deterministic=1 bool
+RESULT cycle2_stale=0 count
+RESULT d8_cell_translation_gap=0 count
+RESULT dhw_ungated_when_no_dhw=0 count
+RESULT duplicate_identity=0 count
+RESULT enabled_dead_no_marker=29 count
+RESULT enum_or_type_or_serial=0 count
+RESULT graduation_gap=1 count
+RESULT opt_in_live_but_disabled=5 count
+RESULT opt_in_waiting_but_disabled=4 count
+RESULT readme_count_mismatch=0 count
+RESULT readme_disabled_mismatch=0 count
+RESULT role_default_leak=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.73 load
+RESULT swapins=1 count
+JUDGE rc=0 secs=2 load1_start=5.73
+== D8-s3-77.base.log
+RESULT d8_cells_examined=1152 count
+RESULT feature_cells=29 count
+RESULT deterministic=1 bool
+RESULT cycle2_stale=0 count
+RESULT d8_cell_translation_gap=0 count
+RESULT dhw_ungated_when_no_dhw=1 count
+RESULT duplicate_identity=0 count
+RESULT enabled_dead_no_marker=29 count
+RESULT enum_or_type_or_serial=0 count
+RESULT graduation_gap=1 count
+RESULT opt_in_live_but_disabled=5 count
+RESULT opt_in_waiting_but_disabled=4 count
+RESULT readme_count_mismatch=0 count
+RESULT readme_disabled_mismatch=0 count
+RESULT role_default_leak=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.73 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=5.73
+== D8-s3-77.pert0.log
+RESULT d8_cells_examined=1152 count
+RESULT feature_cells=29 count
+RESULT deterministic=1 bool
+RESULT cycle2_stale=0 count
+RESULT d8_cell_translation_gap=0 count
+RESULT dhw_ungated_when_no_dhw=1 count
+RESULT duplicate_identity=0 count
+RESULT enabled_dead_no_marker=221 count
+RESULT enum_or_type_or_serial=0 count
+RESULT graduation_gap=1 count
+RESULT opt_in_live_but_disabled=0 count
+RESULT opt_in_waiting_but_disabled=0 count
+RESULT readme_count_mismatch=0 count
+RESULT readme_disabled_mismatch=0 count
+RESULT role_default_leak=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.83 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=3 load1_start=5.73
+== D8-s3-79.base.log
+RESULT d8_cells_examined=1152 count
+RESULT feature_cells=29 count
+RESULT deterministic=1 bool
+RESULT cycle2_stale=0 count
+RESULT d8_cell_translation_gap=0 count
+RESULT dhw_ungated_when_no_dhw=1 count
+RESULT duplicate_identity=0 count
+RESULT enabled_dead_no_marker=29 count
+RESULT enum_or_type_or_serial=0 count
+RESULT graduation_gap=1 count
+RESULT opt_in_live_but_disabled=5 count
+RESULT opt_in_waiting_but_disabled=4 count
+RESULT readme_count_mismatch=0 count
+RESULT readme_disabled_mismatch=0 count
+RESULT role_default_leak=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.83 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=5.73
+== D8-s3-79.pert0.log
+RESULT d8_cells_examined=1152 count
+RESULT feature_cells=29 count
+RESULT deterministic=1 bool
+RESULT cycle2_stale=0 count
+RESULT d8_cell_translation_gap=0 count
+RESULT dhw_ungated_when_no_dhw=1 count
+RESULT duplicate_identity=0 count
+RESULT enabled_dead_no_marker=29 count
+RESULT enum_or_type_or_serial=0 count
+RESULT graduation_gap=0 count
+RESULT opt_in_live_but_disabled=5 count
+RESULT opt_in_waiting_but_disabled=4 count
+RESULT readme_count_mismatch=0 count
+RESULT readme_disabled_mismatch=0 count
+RESULT role_default_leak=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.83 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=3 load1_start=5.83
+== D9-s1-71.base.log
+RESULT ref_proc_ms=25.050 ms
+RESULT direct_valved_flows_calls=0 count
+RESULT direct_wood_share_calls=0 count
+RESULT direct_ms_per_1k_sse=16.74 ms
+RESULT valve_storage_n_sub=1 count
+RESULT valve_storage_proc_ms=3380.01 ms
+RESULT valve_storage_pi_s=16.900 s
+RESULT valve_storage_valved_flows_calls=52992 count
+RESULT valve_storage_ms_per_1k_sse=64.39 ms
+RESULT valve_storage_small_tank_n_sub=9 count
+RESULT valve_storage_small_tank_proc_ms=32277.55 ms
+RESULT valve_storage_small_tank_pi_s=161.388 s
+RESULT valve_storage_small_tank_ref_x=1288.5 ratio
+RESULT valve_storage_small_tank_valved_flows_calls=813024 count
+RESULT valve_storage_small_tank_ms_per_1k_sse=359.27 ms
+RESULT valve_storage_small_tank_vs_direct_rate=21.46 ratio
+RESULT wood_two_tank_n_sub=1 count
+RESULT wood_two_tank_proc_ms=8419.72 ms
+RESULT wood_two_tank_pi_s=42.099 s
+RESULT wood_two_tank_ref_x=336.1 ratio
+RESULT wood_two_tank_valved_flows_calls=88416 count
+RESULT wood_two_tank_wood_share_calls=88416 count
+RESULT wood_two_tank_wood_share_all_r1=5520 count
+RESULT wood_two_tank_ms_per_1k_sse=95.36 ms
+RESULT wood_two_tank_vs_direct_rate=5.70 ratio
+RESULT wood_coil_proc_ms=5701.69 ms
+RESULT wood_coil_pi_s=28.508 s
+RESULT wood_coil_valved_flows_calls=55392 count
+RESULT wood_coil_coil_forecast_calls=9 count
+RESULT wood_coil_coil_forecast_ms=177.59 ms
+RESULT wood_coil_ms_per_1k_sse=107.60 ms
+RESULT wood_coil_vs_direct_rate=6.43 ratio
+RESULT thread_factor=1.0001 ratio
+RESULT load1=11.434 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=175 load1_start=5.83
+== D9-s1-71.pert0.log
+RESULT ref_proc_ms=25.239 ms
+RESULT perturb=horizon_6h label
+RESULT n_steps=24 steps
+RESULT valved_flows_calls=1512 count
+RESULT wood_share_calls=1512 count
+RESULT clean_proc_ms=205.29 ms
+RESULT pi_s=1.026 s
+RESULT cpu_ms_per_1k_sse=146.01 ms
+RESULT thread_factor=1.0000 ratio
+RESULT load1=5.922 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=5.92
+== D9-s1-71.pert1.log
+RESULT ref_proc_ms=25.273 ms
+RESULT perturb=wood_share_fast_r1 label
+RESULT micro_parity_hot=1 bool
+RESULT micro_parity_mix=1 bool
+RESULT micro_orig_hot_ms=883.99 ms
+RESULT micro_fast_hot_ms=201.98 ms
+RESULT micro_hot_speedup=4.38 ratio
+RESULT micro_orig_mix_ms=883.76 ms
+RESULT micro_fast_mix_ms=980.92 ms
+RESULT solve_cost_match=1 bool
+RESULT solve_hook_proc_ms=9005.68 ms
+RESULT thread_factor=1.0000 ratio
+RESULT load1=5.210 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=26 load1_start=5.92
+== D9-s1-72.base.log
+RESULT ref_proc_ms=25.562 ms
+RESULT cap_steady_cold_optimize=3 count
+RESULT cap_steady_cold_msm=4 count
+RESULT cap_steady_cold_pi_s=3.887 s
+RESULT cap_steady_warm_optimize=2 count
+RESULT combined_cycle_optimize=1 count
+RESULT combined_cycle_msm=2 count
+RESULT combined_cycle_pi_s=1.446 s
+RESULT diagnose_settled_optimize=0 count
+RESULT diagnose_settled_sim_step=6 count
+RESULT max_row_msm=15 count
+RESULT max_row_pi_s=129.194 s
+RESULT over_b1_60s_count=2 count
+RESULT thread_factor=1.0001 ratio
+RESULT load1=10.631 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=108 load1_start=5.21
+== D9-s1-73.base.log
+RESULT perturb=entities_300 label
+RESULT score_name_calls=27000 count
+RESULT tokens_calls=57900 count
+RESULT loop_thread_ms=529.719 ms
+RESULT max_gap_ms=1294.98 ms
+RESULT pi_s=2.6486 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=10.631 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=10.63
+== D9-s1-74.base.log
+RESULT ref_proc_ms=24.665 ms
+RESULT load1_start=10.631 load
+RESULT baseline_worst_max_gap_ms=63.61 ms
+RESULT baseline_worst_starvation_share=0.9396 ratio
+RESULT baseline_over_b2_100ms_count=0 count
+RESULT base_winter_single_dhw_max_gap_ms=28.81 ms
+RESULT base_winter_single_dhw_starvation=0.5048 ratio
+RESULT base_winter_two_zone_dhw_max_gap_ms=36.05 ms
+RESULT base_winter_two_zone_dhw_starvation=0.3646 ratio
+RESULT base_wood_coil_max_gap_ms=61.63 ms
+RESULT base_wood_coil_starvation=0.4459 ratio
+RESULT base_dhw_build_store_program_max_gap_ms=22.77 ms
+RESULT base_dhw_build_store_program_starvation=0.6599 ratio
+RESULT base_whatif_reference_days_max_gap_ms=63.61 ms
+RESULT base_whatif_reference_days_starvation=0.9396 ratio
+RESULT base_two_zone_dhw_48h_max_gap_ms=49.28 ms
+RESULT base_two_zone_dhw_48h_starvation=0.5405 ratio
+RESULT baseline_worst_max_gap_ms=63.61 ms
+RESULT baseline_mean_starvation=0.5759 ratio
+RESULT no_yield_worst_max_gap_ms=124.67 ms
+RESULT no_yield_mean_starvation=0.6298 ratio
+RESULT sleep_1ms_worst_max_gap_ms=132.90 ms
+RESULT sleep_1ms_mean_starvation=0.2843 ratio
+RESULT sleep_2ms_worst_max_gap_ms=143.05 ms
+RESULT sleep_2ms_mean_starvation=0.2357 ratio
+RESULT contyield_5ms_worst_max_gap_ms=65.91 ms
+RESULT contyield_5ms_mean_starvation=0.1846 ratio
+RESULT subtracted_exec_cpu_ms=113743.39 ms
+RESULT loop_cpu_ms=8919.65 ms
+RESULT thread_factor=1.0283 ratio
+RESULT load1=5.990 load
+RESULT swapins=4 count
+JUDGE rc=0 secs=248 load1_start=10.63
+== D9-s1-75.base.log
+RESULT perturb=scale_10x label
+RESULT mean_over_calls=296 count
+RESULT mean_over_iters=576000 count
+RESULT loop_thread_ms=135.534 ms
+RESULT pi_s=0.6777 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=11.434 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=11.43
+== D9-s1-77.base.log
+RESULT ref_proc_ms=25.418 ms
+RESULT load1_start=11.434 load
+RESULT line_hit_opt_4554=2 count
+RESULT line_hit_opt_4584=0 count
+RESULT line_hit_opt_4615=0 count
+RESULT line_hit_opt_4643=0 count
+RESULT line_hit_opt_4654=1 count
+RESULT line_hit_opt_5061=4 count
+RESULT line_hit_coord_1642=0 count
+RESULT line_hit_coord_1665=0 count
+RESULT max_opt_msm=3 count
+RESULT max_opt_sse=100491 sse
+RESULT max_opt_valved_calls=771264 count
+RESULT max_opt_pi_s=191.215 s
+RESULT max_cap_repair_solves=2 count
+RESULT thread_factor=1.0001 ratio
+RESULT load1=12.651 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=120 load1_start=11.43
+== D9-s2-71.base.log
+RESULT mode=full name
+RESULT months=24 count
+RESULT rooms=32 count
+RESULT stale_inputs=1 flag
+RESULT rooms_stale=0 flag
+RESULT exclude_savings_months=0 flag
+RESULT entities=90 count
+RESULT data_dict_compact=88251 B
+RESULT data_dict_orjson=88253 B
+RESULT all_attrs_compact=169975 B
+RESULT rec_attrs_compact=33724 B
+RESULT rec_enabled_attrs_compact=31520 B
+RESULT rec_attrs_default_json=36466 B
+RESULT unrec_attrs_compact=136415 B
+RESULT rec_day_at_10m_compact=4856256 B
+RESULT rec_day_at_10m_enabled_compact=4538880 B
+RESULT rec_day_at_10m_default_json=5251104 B
+RESULT max_entity_rec_compact=8613 B
+RESULT max_entity_rec_name=MonthlySavingsSensor(sensor.heat_pump_optimizer_plan_monthly_savings) id
+RESULT max_entity_all_compact=37117 B
+RESULT max_entity_all_name=SpaceHeatingPlanSensor(sensor.heat_pump_optimizer_plan_space_heating) id
+RESULT top_MonthlySavingsSensor_rec=8613 B
+RESULT top_MonthlySavingsSensor_rec_default=9411 B
+RESULT top_MonthlySavingsSensor_all=28445 B
+RESULT top_InputHealthBinarySensor_rec=4039 B
+RESULT top_InputHealthBinarySensor_rec_default=4240 B
+RESULT top_InputHealthBinarySensor_all=4039 B
+RESULT top_RoomSeparabilitySensor_rec=3917 B
+RESULT top_RoomSeparabilitySensor_rec_default=4148 B
+RESULT top_RoomSeparabilitySensor_all=3917 B
+RESULT top_RoomAverageTempSensor_rec=3634 B
+RESULT top_RoomAverageTempSensor_rec_default=3928 B
+RESULT top_RoomAverageTempSensor_all=3634 B
+RESULT top_ContractComparisonSensor_rec=931 B
+RESULT top_ContractComparisonSensor_rec_default=1032 B
+RESULT top_ContractComparisonSensor_all=931 B
+RESULT top_SpaceHeatingPlanSensor_rec=928 B
+RESULT top_SpaceHeatingPlanSensor_rec_default=1072 B
+RESULT top_SpaceHeatingPlanSensor_all=37117 B
+RESULT top_ModelStatusSensor_rec=922 B
+RESULT top_ModelStatusSensor_rec_default=1009 B
+RESULT top_ModelStatusSensor_all=1835 B
+RESULT top_OptimizationScoreSensor_rec=914 B
+RESULT top_OptimizationScoreSensor_rec_default=984 B
+RESULT top_OptimizationScoreSensor_all=914 B
+RESULT top_PlanNarrativeSensor_rec=888 B
+RESULT top_PlanNarrativeSensor_rec_default=956 B
+RESULT top_PlanNarrativeSensor_all=888 B
+RESULT top_DHWHeatingPlanSensor_rec=878 B
+RESULT top_DHWHeatingPlanSensor_rec_default=1018 B
+RESULT top_DHWHeatingPlanSensor_all=36092 B
+RESULT thread_factor=1.0080 ratio
+RESULT load1=11.80 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=12.65
+== D9-s2-71.pert0.log
+RESULT mode=full name
+RESULT months=24 count
+RESULT rooms=32 count
+RESULT stale_inputs=1 flag
+RESULT rooms_stale=0 flag
+RESULT exclude_savings_months=1 flag
+RESULT entities=90 count
+RESULT data_dict_compact=88251 B
+RESULT data_dict_orjson=88253 B
+RESULT all_attrs_compact=169975 B
+RESULT rec_attrs_compact=25209 B
+RESULT rec_enabled_attrs_compact=23005 B
+RESULT rec_attrs_default_json=27158 B
+RESULT unrec_attrs_compact=144930 B
+RESULT rec_day_at_10m_compact=3630096 B
+RESULT rec_day_at_10m_enabled_compact=3312720 B
+RESULT rec_day_at_10m_default_json=3910752 B
+RESULT max_entity_rec_compact=4039 B
+RESULT max_entity_rec_name=InputHealthBinarySensor(binary_sensor.heat_pump_optimizer_input_problem) id
+RESULT max_entity_all_compact=37117 B
+RESULT max_entity_all_name=SpaceHeatingPlanSensor(sensor.heat_pump_optimizer_plan_space_heating) id
+RESULT top_InputHealthBinarySensor_rec=4039 B
+RESULT top_InputHealthBinarySensor_rec_default=4240 B
+RESULT top_InputHealthBinarySensor_all=4039 B
+RESULT top_RoomSeparabilitySensor_rec=3917 B
+RESULT top_RoomSeparabilitySensor_rec_default=4148 B
+RESULT top_RoomSeparabilitySensor_all=3917 B
+RESULT top_RoomAverageTempSensor_rec=3634 B
+RESULT top_RoomAverageTempSensor_rec_default=3928 B
+RESULT top_RoomAverageTempSensor_all=3634 B
+RESULT top_ContractComparisonSensor_rec=931 B
+RESULT top_ContractComparisonSensor_rec_default=1032 B
+RESULT top_ContractComparisonSensor_all=931 B
+RESULT top_SpaceHeatingPlanSensor_rec=928 B
+RESULT top_SpaceHeatingPlanSensor_rec_default=1072 B
+RESULT top_SpaceHeatingPlanSensor_all=37117 B
+RESULT top_ModelStatusSensor_rec=922 B
+RESULT top_ModelStatusSensor_rec_default=1009 B
+RESULT top_ModelStatusSensor_all=1835 B
+RESULT top_OptimizationScoreSensor_rec=914 B
+RESULT top_OptimizationScoreSensor_rec_default=984 B
+RESULT top_OptimizationScoreSensor_all=914 B
+RESULT top_PlanNarrativeSensor_rec=888 B
+RESULT top_PlanNarrativeSensor_rec_default=956 B
+RESULT top_PlanNarrativeSensor_all=888 B
+RESULT top_DHWHeatingPlanSensor_rec=878 B
+RESULT top_DHWHeatingPlanSensor_rec_default=1018 B
+RESULT top_DHWHeatingPlanSensor_all=36092 B
+RESULT top_HeatPumpOptimizerClimate_rec=833 B
+RESULT top_HeatPumpOptimizerClimate_rec_default=890 B
+RESULT top_HeatPumpOptimizerClimate_all=833 B
+RESULT thread_factor=1.0083 ratio
+RESULT load1=11.80 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=11.80
+== D9-s2-72.base.log
+RESULT baseline_coordinator_ru_maxrss_kb=108436 KiB
+RESULT baseline_coordinator_ru_maxrss_mib=105.89 MiB
+RESULT mode=coord name
+RESULT fixture=owner name
+RESULT cycles=2 cycles
+RESULT no_solve=0 flag
+RESULT wall_s=30.82 s
+RESULT ru_maxrss_kb=124496 KiB
+RESULT ru_maxrss_mib=121.58 MiB
+RESULT thread_factor=1.0003 ratio
+RESULT load1=10.09 load
+RESULT swapins=0 count
+RESULT rss_attrib_kb=16060 KiB
+RESULT rss_attrib_mib=15.68 MiB
+JUDGE rc=0 secs=32 load1_start=11.80
+== D9-s2-72.pert0.log
+RESULT baseline_coordinator_ru_maxrss_kb=108244 KiB
+RESULT baseline_coordinator_ru_maxrss_mib=105.71 MiB
+RESULT mode=coord name
+RESULT fixture=owner name
+RESULT cycles=2 cycles
+RESULT no_solve=1 flag
+RESULT wall_s=0.00 s
+RESULT ru_maxrss_kb=115524 KiB
+RESULT ru_maxrss_mib=112.82 MiB
+RESULT thread_factor=1.0049 ratio
+RESULT load1=9.44 load
+RESULT swapins=0 count
+RESULT rss_attrib_kb=7280 KiB
+RESULT rss_attrib_mib=7.11 MiB
+JUDGE rc=0 secs=1 load1_start=10.09
+== D9-s3-71.base.log
+RESULT sweep_count=55 count
+RESULT calls_pop_count=21 count
+RESULT not_in_calls_pop_count=34 count
+RESULT ref_unit_ms=22.579 ms
+RESULT host_worst_label=winter/1z/space/valve-hybrid label
+RESULT host_worst_ratio=189.616 ratio
+RESULT host_sweep_ratio=39.4739 ratio
+RESULT live_solve_budget_ratio=387.365 ratio
+RESULT sweep_budget_ratio=68.54 ratio
+RESULT wood_base_sim=103392 count
+RESULT wood_sim_factor_live=1.8 ratio
+RESULT wood_sim_factor_pre_68093=3.25 ratio
+RESULT base_recorded_scen_over_count=0 count
+RESULT null.caught_work_only=0 bool
+RESULT armA_opt2x.eval_ratio=2 ratio
+RESULT armA_opt2x.sim_ratio=2 ratio
+RESULT armA_opt2x.caught=1 bool
+RESULT armB_bfg2x.eval_ratio=1 ratio
+RESULT armB_bfg2x.sim_ratio=1.99548 ratio
+RESULT armB_bfg2x.caught=1 bool
+RESULT armC_space_kernel2x.kernel_ratio=2.0362 ratio
+RESULT armC_space_kernel2x.solve_cpu_ratio=1.61027 ratio
+RESULT armC_space_kernel2x.caught=1 bool
+RESULT armD_dhw2x.summer_1z_dhw.kernel_ratio=1.28291 ratio
+RESULT armD_dhw2x.summer_1z_dhw.solve_cpu_ratio=1.12593 ratio
+RESULT armD_dhw2x.summer_1z_dhw.cost_over=0 bool
+RESULT armD_dhw2x.summer_1z_dhw.caught=0 bool
+RESULT armD_dhw2x.winter_1z_dhw.kernel_ratio=1.3534 ratio
+RESULT armD_dhw2x.winter_1z_dhw.solve_cpu_ratio=1.18355 ratio
+RESULT armD_dhw2x.winter_1z_dhw.cost_over=0 bool
+RESULT armD_dhw2x.winter_1z_dhw.caught=0 bool
+RESULT armD_dhw2x.shoulder_2z_dhw.kernel_ratio=0.956739 ratio
+RESULT armD_dhw2x.shoulder_2z_dhw.solve_cpu_ratio=0.961521 ratio
+RESULT armD_dhw2x.shoulder_2z_dhw.cost_over=0 bool
+RESULT armD_dhw2x.shoulder_2z_dhw.caught=0 bool
+RESULT armD_dhw2x.missed_count=3 count
+RESULT armE1_nonkernel_not_in_pop.in_calls_pop=0 bool
+RESULT armE1_nonkernel_not_in_pop.cpu_ratio=1.98133 ratio
+RESULT armE1_nonkernel_not_in_pop.calls_ratio=1 ratio
+RESULT armE1_nonkernel_not_in_pop.caught_work_only=0 bool
+RESULT armE1_nonkernel_not_in_pop.scen_over=0 bool
+RESULT armE1_nonkernel_not_in_pop.ceil_over=0 bool
+RESULT armE2_nonkernel_in_pop.in_calls_pop=1 bool
+RESULT armE2_nonkernel_in_pop.cpu_ratio=1.98935 ratio
+RESULT armE2_nonkernel_in_pop.calls_ratio=1 ratio
+RESULT armE2_nonkernel_in_pop.calls_over=0 bool
+RESULT armE2_nonkernel_in_pop.caught_work_only=0 bool
+RESULT armE2_nonkernel_in_pop.base_ratio_on_host=107.145 ratio
+RESULT armE2_nonkernel_in_pop.recorded_ratio=70.67 ratio
+RESULT armE2_nonkernel_in_pop.scen_over=0 bool
+RESULT armE3_tariff_8_of_55_2x_cpu.tariff_count=8 count
+RESULT armE3_tariff_8_of_55_2x_cpu.solve_median=1 ratio
+RESULT armE3_tariff_8_of_55_2x_cpu.solve_median_over=0 bool
+RESULT armE3_tariff_8_of_55_2x_cpu.sweep_sum_ok=1 bool
+RESULT armE3_tariff_8_of_55_2x_cpu.caught_work_only=0 bool
+RESULT armE4_peak_cost_batch_2x.kernel_ratio=1.00642 ratio
+RESULT armE4_peak_cost_batch_2x.cpu_ratio=1.2156 ratio
+RESULT armE4_peak_cost_batch_2x.calls_ratio=1 ratio
+RESULT armE4_peak_cost_batch_2x.calls_over=0 bool
+RESULT armF_warm_kernel2x.kernel_ratio=2.04305 ratio

@@ -1,0 +1,309 @@
+== D0-s2-73.own.log
+RESULT wall_s=30.558 s
+RESULT cpu_s=24.297 s
+RESULT thread_factor=1.0004 ratio
+RESULT load1=12.88 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=33 load1_start=14.14
+== D0-s3-73.own.log
+RESULT regret_mean=0.02007 SEK/day over 40 cells max=0.28655 drop_best_mean=0.01324
+RESULT regret_flat_mean=0.00000 SEK/day over 5 cells max=0.00000 drop_best_mean=0.00000
+RESULT regret_joint_mean=0.00625 SEK/day over 40 cells max=0.24970 drop_best_mean=0.00001
+RESULT regret_joint_flat_mean=0.00000 SEK/day over 5 cells max=0.00000 drop_best_mean=0.00000
+RESULT winners_over_pump_limit=4 of 4
+RESULT executed_over_pump_limit=0
+RESULT thread_factor=1.0019 ratio
+RESULT load1=14.14 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=196 load1_start=4.78
+== D10-s1-73.own.log
+RESULT posts_per_day_at_10min=144.0 posts/day (posts 6 in 6 cycles, raised {'UpdateFailed'}, constructor interval 10->10.00 min at last)
+RESULT posts_per_day_at_30min=48.0 posts/day (posts 6 in 6 cycles, raised {'UpdateFailed'}, constructor interval 30->30.00 min at last)
+RESULT posts_per_day_at_120min=12.0 posts/day (posts 6 in 6 cycles, raised {'UpdateFailed'}, constructor interval 120->120.00 min at last)
+RESULT options_rows_optimization_interval=1 count
+RESULT options_pages_editing_price_entity=1 ['entities']
+RESULT options_pages_editing_name=0 count
+RESULT options_pages_editing_price_source=0 count
+RESULT options_pages_editing_tibber_token=0 count
+RESULT options_pages_editing_weather_entity=0 count
+RESULT config_read_differs_by_place=0 count
+RESULT keys_in_both_places=0 count
+RESULT entity_ids_editable_in_options=66 (all stored in options)
+RESULT user_step_asks_name=1 count
+RESULT title_follows_name=1 count
+RESULT services_registered_without_entry=18 of 18
+RESULT registered_off_loop_thread=0 count
+RESULT async_register_services_is_coroutine=0 count
+RESULT name_async_setup_services_present=0 count
+RESULT callback_marked=0 count
+RESULT requirements_without_exact_pin=2 ['numpy>=1.24.0', 'scipy>=1.10.0']
+FileNotFoundError: [Errno 2] No such file or directory: '/root/work/typ-clean/lib/python3.14/site-packages/homeassistant/package_constraints.txt'
+JUDGE rc=1 secs=1 load1_start=3.51
+== D12-s2-75.own.log
+ModuleNotFoundError: No module named 'probatio'
+JUDGE rc=1 secs=1 load1_start=3.65
+== D14-s3-73.own.log
+RESULT house_row_nonzero_cells=0 of 12
+RESULT house_samples_survive_restart=0 (1 would let a removed meter leave a series behind)
+RESULT seeded_house_row_15min=150.0 vs own 1 h mean 10 kW*45/3=150.0; 30min series same call=75.0
+RESULT synthetic-dhw-only intervals=48 nonzero_share=0.125 lowest_kw=0.0000 understate_ratio=8.000
+RESULT synthetic-dhw-only_with_20W_standby understate_ratio=1.000
+RESULT synthetic-dhw-only n=1 shipped estimate/full-window estimate: min 0.00 median 0.00 max 64.00; with 75 fixed: min 0.00 median 0.00 max 8.00; zero starts 42/48
+RESULT synthetic-dhw-only n=4 shipped estimate/full-window estimate: min 0.00 median 0.00 max 36.00; with 75 fixed: min 0.00 median 0.00 max 6.00; zero starts 36/48
+RESULT install-away intervals=8 nonzero_share=0.375 lowest_kw=0.0000 understate_ratio=2.667
+RESULT install-away_with_20W_standby understate_ratio=1.000
+RESULT install-away n=1 shipped estimate/full-window estimate: min 0.00 median 0.00 max 14.52; with 75 fixed: min 0.00 median 0.00 max 5.45; zero starts 5/8
+RESULT install-away n=4 shipped estimate/full-window estimate: min 0.00 median 1.14 max 4.00; with 75 fixed: min 0.00 median 1.00 max 2.00; zero starts 2/8
+RESULT null constant load understate_ratio=1.000
+RESULT load1=12.88
+RESULT thread_factor=1.0 (counts only)
+JUDGE rc=0 secs=1 load1_start=12.88
+== D16-s1-72.own.log
+RESULT 72_uncredited_though_reachable=27 of 256 combinations; by step {5: 27}
+RESULT 72_of_them_with_notice=27 e.g. [(57, 5, 60, 55.0, True, ['dhw_legionella_off_step']), (58, 5, 60, 55.0, True, ['dhw_legionella_off_step'])] silent []
+RESULT 72_default_temperature=60.0 C (on a 5 C step: credited)
+RESULT 75_out_of_range_where_range_holds_a_step=0 of 58950
+RESULT 75_out_of_range_where_it_holds_none=1050 of 1050
+RESULT 75_night_hours_0..23_sent_out_of_range_by_(min,step)={(0, 0.5): 0, (0, 1): 0, (0.5, 0.5): 1, (0.5, 1): 0, (1, 0.5): 0, (1, 1): 0} count of 24
+RESULT 76_persistent_over_band=108 of 456; worst (K,baseline,band,displace,sent,recorded) (0.5, 0.5, 3.0, 3, 4, 3.5)
+RESULT 76_aligned_baseline_over_band=0 count
+RESULT 76_fine_step_0.1_over_band=0 count
+RESULT 76_offset_K_overshoot_band1..4=[0.0, 0.0, 0.0, 0.0] K
+RESULT 76_offset_°F_overshoot_band1..4=[0.111, 0.222, -0.222, -0.111] K
+RESULT 77_flip_sent/recorded/count/calls=(None, 2.0, 1, 0) 
+RESULT 77_null_no_flip=(2, 2.0, 1, 1) 
+RESULT thread_factor=1.0 ratio
+RESULT load1=3.64 load
+JUDGE rc=0 secs=3 load1_start=3.79
+== D2-s4-05.own.log
+RESULT 02.step0=1.00/1.00/1.00/1.00 ratio mean/min/max/dropmax; extra kWh/day mean -0.00 max -0.00
+RESULT 02.step0.1=1.09/0.71/2.10/1.00 ratio mean/min/max/dropmax; extra kWh/day mean 0.04 max 1.38
+RESULT 02.step0.25=2.27/0.75/5.14/2.01 ratio mean/min/max/dropmax; extra kWh/day mean 1.92 max 5.19
+RESULT 02.step0.5=4.47/1.28/10.22/3.95 ratio mean/min/max/dropmax; extra kWh/day mean 5.59 max 11.55
+RESULT 02.step1.0=6.45/2.55/10.09/6.12 ratio mean/min/max/dropmax; extra kWh/day mean 9.19 max 14.18
+RESULT 02.buffer.step0=[1.0, 1.0, 1.0] ratio at 15/30/60 min
+RESULT 02.buffer.step0.1=[2.15, 1.09, 0.78] ratio at 15/30/60 min
+RESULT 02.buffer.step0.5=[1.0, 4.94, 2.49] ratio at 15/30/60 min
+RESULT 02.buffer.step1.0=[1.0, 1.0, 4.86] ratio at 15/30/60 min
+RESULT 05.stored_'nan'=direct=nan through_store=0.3 published=nan 
+RESULT 05.stored_nan=direct=nan through_store=0.3 published=nan 
+RESULT 05.stored_'inf'=direct=3.0 through_store=0.3 published=3.0 
+RESULT 05.stored_inf=direct=3.0 through_store=0.3 published=3.0 
+RESULT 05.stored_1e+300=direct=3.0 through_store=0.3 published=3.0 
+RESULT 05.organic_nonfinite_rates=0 of 4 hostile readings
+RESULT 78.comfort.configured_weight.nan=direct_finite=True through_store_finite=True 
+RESULT 78.comfort.configured_weight.inf=direct_finite=True through_store_finite=True 
+RESULT 78.comfort.learned_weight.nan=direct_finite=False through_store_finite=True 
+RESULT 78.comfort.learned_weight.inf=direct_finite=True through_store_finite=True 
+RESULT 78.comfort.evidence.nan=direct_finite=False through_store_finite=True 
+RESULT 78.comfort.evidence.inf=direct_finite=False through_store_finite=True 
+RESULT 78.comfort.overrides.nan=direct_finite=True through_store_finite=True 
+RESULT 78.comfort.overrides.inf=direct_finite=True through_store_finite=True 
+RESULT 78.nonfinite_through_store=0 
+RESULT 75.lost_observations=8 of 224 in 56 days with 8 departures
+RESULT 75.max_hour_profile_change=0.0294 share of the peak hour
+RESULT 76.max_kwh_difference_real_marks=0.0 kWh over 8 placements
+RESULT 76.control_backdated_mark=0.6458 kWh (a mark stamped 95 min late, which production never writes)
+RESULT thread_factor=1.0 
+RESULT load1=3.39 
+JUDGE rc=0 secs=1 load1_start=3.39
+== D2-s4-72.own.log
+RESULT 71.cop_bias0.8=UA_err=-0.169 admit=True weight=0.25 hw=0.0715 | holding-electricity error: before +0.250 after +0.190 full +0.024
+RESULT 71.cop_bias0.9=UA_err=-0.085 admit=True weight=0.38 hw=0.0589 | holding-electricity error: before +0.111 after +0.072 full +0.011
+RESULT 71.cop_bias0.95=UA_err=-0.042 admit=True weight=0.43 hw=0.0539 | holding-electricity error: before +0.053 after +0.032 full +0.005
+RESULT 71.cop_bias1.0=UA_err=+0.000 admit=True weight=0.48 hw=0.0494 | holding-electricity error: before +0.000 after +0.000 full +0.000
+RESULT 71.cop_bias1.05=UA_err=+0.042 admit=True weight=0.48 hw=0.0495 | holding-electricity error: before -0.048 after -0.027 full -0.005
+RESULT 71.cop_bias1.1=UA_err=+0.085 admit=True weight=0.48 hw=0.0496 | holding-electricity error: before -0.091 after -0.052 full -0.009
+RESULT 71.cop_bias1.2=UA_err=+0.169 admit=True weight=0.48 hw=0.0497 | holding-electricity error: before -0.167 after -0.097 full -0.016
+RESULT 72.sigma0.0.noise_hw_ratio=1.017/0.942/1.025 median/min/max; admitted clean 0 blip 0 of 8; weights [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+RESULT 72.sigma0.02.noise_hw_ratio=0.995/0.945/1.036 median/min/max; admitted clean 0 blip 0 of 8; weights [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+RESULT thread_factor=1.102 
+RESULT load1=3.65 
+JUDGE rc=0 secs=14 load1_start=3.39
+== D2-s4-77.own.log
+RESULT 73.surplus0={3: 1.0, 5: 1.0, 10: 1.0, 20: 1.0, 40: 1.0} scale by day; means seeded {3: 1.0, 5: 1.0, 10: 1.0, 20: 1.0, 40: 1.0}
+RESULT 73.surplus-0.1={3: 0.959, 5: 0.962, 10: 0.982, 20: 0.995, 40: 1.001} scale by day; means seeded {3: 1.0, 5: 1.0, 10: 1.0, 20: 1.0, 40: 1.0}
+RESULT 73.surplus-0.3={3: 0.875, 5: 0.884, 10: 0.945, 20: 0.984, 40: 1.002} scale by day; means seeded {3: 1.0, 5: 1.0, 10: 1.0, 20: 1.0, 40: 1.0}
+RESULT 73.surplus-1.0={3: 0.55, 5: 0.573, 10: 0.805, 20: 0.932, 40: 1.01} scale by day; means seeded {3: 1.0, 5: 1.0, 10: 1.0, 20: 1.0, 40: 1.0}
+RESULT 73.surplus0.5={3: 1.198, 5: 1.185, 10: 1.095, 20: 1.023, 40: 0.997} scale by day; means seeded {3: 1.0, 5: 1.0, 10: 1.0, 20: 1.0, 40: 1.0}
+RESULT 73.surplus-0.3.noise={3: 0.89, 5: 0.9, 10: 0.91, 20: 0.955, 40: 1.093} seeded {3: 1.03, 5: 1.033, 10: 0.963, 20: 0.97, 40: 1.091}
+RESULT 77.meter=replay_draw_kw=3.0 (sensor 3.0, commanded 2.0) basis=metered basis_earned=metered cop_estimated=False
+RESULT 77.estimate=replay_draw_kw=3.0 (sensor 3.0, commanded 2.0) basis=metered basis_earned=metered cop_estimated=True
+RESULT thread_factor=1.0 
+RESULT load1=3.65 
+JUDGE rc=0 secs=0 load1_start=3.65
+== D5-s2-36.own.log
+RESULT D5-s2-03 contradicted=11 of 11
+RESULT D5-s2-06 contradicted=3 of 3
+RESULT D5-s2-07 contradicted=1 of 1
+RESULT D5-s2-08 contradicted=1 of 1
+RESULT D5-s2-09 contradicted=2 of 2
+RESULT D5-s2-10 contradicted=2 of 2
+RESULT D5-s2-11 contradicted=1 of 1
+RESULT D5-s2-12 contradicted=1 of 1
+RESULT D5-s2-13 contradicted=1 of 1
+RESULT D5-s2-14 contradicted=3 of 3
+RESULT D5-s2-36 contradicted=0 of 1
+RESULT D5-s2-66 contradicted=1 of 1
+RESULT D5-s2-67 contradicted=0 of 1
+RESULT D5-s2-69 contradicted=1 of 1
+JUDGE rc=0 secs=129 load1_start=9.75
+== D5-s2-67.own.log
+RESULT units=476
+RESULT raw=16 units
+RESULT stripped=1 units
+RESULT stripped_loose=1 units
+JUDGE rc=0 secs=0 load1_start=3.85
+== D5-s3-26.own.log
+RESULT v2[D5___init__.py]=0 of 4
+RESULT v2[D5_accuracy.py]=0 of 19
+RESULT v2[D5_approach.py]=0 of 3
+RESULT v2[D5_arbiter_record.py]=0 of 5
+RESULT v2[D5_assistant.py]=0 of 1
+RESULT v2[D5_away.py]=0 of 3
+RESULT v2[D5_battery.py]=0 of 2
+RESULT v2[D5_binary_sensor.py]=0 of 2
+RESULT v2[D5_boost.py]=0 of 4
+RESULT v2[D5_button.py]=0 of 3
+RESULT v2[D5_circulation.py]=0 of 1
+RESULT v2[D5_climate.py]=0 of 1
+RESULT v2[D5_comfort_band.py]=0 of 1
+RESULT v2[D5_comfort_floor.py]=0 of 1
+RESULT v2[D5_comfort_learning.py]=0 of 5
+RESULT v2[D5_config_flow.py]=0 of 30
+RESULT v2[D5_const.py]=0 of 18
+RESULT v2[D5_coordinator.py]=0 of 52
+RESULT v2[D5_curve_learning.py]=0 of 2
+RESULT v2[D5_debugger.py]=0 of 4
+RESULT v2[D5_defrost.py]=0 of 9
+RESULT v2[D5_device_prefill.py]=0 of 3
+RESULT v2[D5_dhw_charges.py]=0 of 4
+RESULT v2[D5_dhw_draws.py]=0 of 1
+RESULT v2[D5_dhw_learning.py]=0 of 5
+RESULT v2[D5_dhw_planner.py]=0 of 17
+RESULT v2[D5_dhw_schedule.py]=0 of 8
+RESULT v2[D5_diagnosis.py]=0 of 1
+RESULT v2[D5_diagnostics.py]=0 of 5
+RESULT v2[D5_disinfection.py]=0 of 2
+RESULT v2[D5_draw_range.py]=0 of 9
+RESULT v2[D5_drift.py]=0 of 3
+RESULT v2[D5_duty_ledger.py]=0 of 1
+RESULT v2[D5_duty_switch.py]=0 of 9
+RESULT v2[D5_early_cutoff.py]=0 of 2
+RESULT v2[D5_emitter_learning.py]=0 of 1
+RESULT v2[D5_emitters.py]=0 of 4
+RESULT v2[D5_entity.py]=0 of 4
+RESULT v2[D5_entry_config.py]=0 of 6
+RESULT v2[D5_entry_tasks.py]=0 of 2
+RESULT v2[D5_external_heat.py]=0 of 3
+RESULT v2[D5_fabric_learning.py]=0 of 2
+RESULT v2[D5_fault_hold.py]=0 of 1
+RESULT v2[D5_fault_log.py]=0 of 1
+RESULT v2[D5_fd_gradient.py]=0 of 2
+RESULT v2[D5_features_inputs.py]=0 of 21
+RESULT v2[D5_flow_lift.py]=0 of 9
+RESULT v2[D5_flow_meter.py]=0 of 2
+RESULT v2[D5_freq_control.py]=0 of 1
+RESULT v2[D5_grid_fee.py]=0 of 3
+RESULT v2[D5_heat_curve.py]=0 of 3
+RESULT v2[D5_heat_energy.py]=0 of 6
+RESULT v2[D5_hybrid_source.py]=0 of 1
+RESULT v2[D5_inputs.py]=0 of 9
+RESULT v2[D5_issues.py]=0 of 2
+RESULT v2[D6_assistant_flow.py]=0 of 1
+RESULT v2[D6_boost.py]=0 of 1
+RESULT v2[D6_climate.py]=0 of 1
+RESULT v2[D6_comfort_band.py]=0 of 1
+RESULT v2[D6_coordinator.py]=0 of 6
+== D5-s5-21.own.log
+CONTRADICTED tools/audit/seat/corpus_mirror.py 2df97d4943 | `except Exception` catches MemoryError
+RESULT indep[custom_components/heatpump_optimizer/runs.py]=2 of 2 units
+RESULT indep[dev/audit/harnesses/ancestry_tip_runs.py]=1 of 1 units
+RESULT indep[dev/audit/harnesses/archscore_layering_seam_census.py]=2 of 2 units
+RESULT indep[dev/audit/harnesses/boost_freeze_fold_walk.py]=1 of 1 units
+RESULT indep[dev/audit/harnesses/ceiling_probe.py]=1 of 1 units
+RESULT indep[dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py]=1 of 1 units
+RESULT indep[dev/audit/harnesses/ci3885_light.py]=1 of 1 units
+RESULT indep[dev/audit/harnesses/ci3885_queue.py]=0 of 1 units
+RESULT indep[dev/audit/harnesses/closing_keyword_ownership.py]=1 of 1 units
+RESULT indep[dev/audit/harnesses/codescan_1217_regex.py]=1 of 1 units
+RESULT indep[dev/audit/harnesses/cop_dither_fabric.py]=1 of 1 units
+RESULT indep[tools/audit/seat/agy_cloud_admin_merge.py]=1 of 1 units
+RESULT indep[tools/audit/seat/agy_cloud_dispatch.py]=1 of 1 units
+RESULT indep[tools/audit/seat/agy_sync_from_claude.py]=1 of 1 units
+RESULT indep[tools/audit/seat/beat_jobs.py]=1 of 1 units
+RESULT indep[tools/audit/seat/beat_jobs_selftest.py]=2 of 2 units
+RESULT indep[tools/audit/seat/beatd.py]=2 of 2 units
+RESULT indep[tools/audit/seat/body_push.sh]=2 of 2 units
+RESULT indep[tools/audit/seat/bottleneck_check.py]=1 of 1 units
+RESULT indep[tools/audit/seat/churn_guard.py]=1 of 1 units
+RESULT indep[tools/audit/seat/ci_pause.py]=1 of 1 units
+RESULT indep[tools/audit/seat/ci_predict_replay.sh]=1 of 1 units
+RESULT indep[tools/audit/seat/ci_probe.py]=1 of 1 units
+RESULT indep[tools/audit/seat/closeout.py]=3 of 3 units
+RESULT indep[tools/audit/seat/cloud_dispatch.py]=2 of 2 units
+RESULT indep[tools/audit/seat/cloud_relay.sh]=3 of 3 units
+RESULT indep[tools/audit/seat/content_guard.py]=1 of 1 units
+RESULT indep[tools/audit/seat/corpus_mirror.py]=5 of 5 units
+RESULT indep[tools/audit/seat/delivery_row.sh]=1 of 1 units
+RESULT indep[tools/audit/seat/failure_logs.sh]=1 of 1 units
+RESULT indep[tools/audit/seat/finder_overlap.py]=1 of 2 units
+RESULT indep[tools/audit/seat/gh_read.py]=1 of 1 units
+RESULT indep[tools/audit/seat/handoff_push.sh]=1 of 1 units
+RESULT indep[tools/audit/seat/handover_prompt.py]=1 of 1 units
+RESULT indep[tools/audit/seat/hooks/git_identity.py]=1 of 1 units
+RESULT indep[tools/audit/seat/hooks_setup.py]=2 of 2 units
+RESULT indep[tools/audit/seat/ledger.py]=2 of 2 units
+RESULT indep[tools/audit/seat/loop_ledger.py]=2 of 2 units
+RESULT indep[tools/audit/seat/owed_watch.py]=1 of 1 units
+RESULT indep[tools/audit/seat/orchestrator_tick.py]=6 of 6 units
+RESULT indep[tools/audit/seat/merge_train.py]=25 of 28 units
+RESULT checks=91 units
+RESULT thread_factor=1.00 ratio
+RESULT load1=3.79 load
+JUDGE rc=0 secs=6 load1_start=3.85
+== D5-s6-36.own.log
+JUDGE rc=0 secs=0 load1_start=0
+== D6-s1-03.own.log
+RESULT finite_plan_fees_absent=4 of 4 [0.25, 0.25, 0.25, 0.25] published None
+RESULT finite_plan_fees_unavailable=4 of 4 [0.25, 0.25, 0.25, 0.25] published None
+RESULT finite_plan_fees_text=4 of 4 [0.25, 0.25, 0.25, 0.25] published None
+RESULT finite_plan_fees_absurd=4 of 4 [999.25, 999.25, 999.25, 999.25] published 999.25
+RESULT finite_plan_fees_good_0.40=4 of 4 [0.65, 0.65, 0.65, 0.65] published 0.65
+JUDGE rc=0 secs=1 load1_start=12.88
+== D6-s1-05.own.log
+RESULT plan_change_two_zone_False_valve_none=cost +0.000, kWh +0.000, room +0.000
+RESULT plan_change_two_zone_False_valve_manual=cost +0.667, kWh +0.367, room -0.008
+RESULT plan_change_two_zone_True_valve_none=cost +0.003, kWh +0.005, room +0.000
+RESULT plan_change_two_zone_True_valve_manual=cost +0.637, kWh +0.937, room -0.046
+RESULT load1= 11.06689453125
+JUDGE rc=0 secs=20 load1_start=12.88
+== D6-s3-03.own.log
+RESULT at_or_under_cap_misstated=0 of 1488 logged calls
+RESULT above_cap_misstated=1124 of 1164 logged calls
+RESULT load1=9.75
+JUDGE rc=0 secs=10 load1_start=11.07
+== D7-s2-73.own.log
+RESULT valve_shift_clean=11.363 K
+RESULT valve_external_heat_shift_minus_clean=+0.000 K flow_error=+0.000 K freeze=external_heat_source
+RESULT valve_defrost_shift_minus_clean=+0.000 K flow_error=+0.000 K freeze=defrosting
+RESULT valve_offline_shift_minus_clean=+0.000 K flow_error=+0.000 K freeze=pump_offline
+RESULT valve_away_shift_minus_clean=+0.000 K flow_error=+0.000 K freeze=None
+RESULT valve_boost_shift_minus_clean=+0.000 K flow_error=+0.000 K freeze=boost_space
+RESULT valve_stale_outdoor_forecast-1_shift_minus_clean=+0.000 K flow_error=+0.000 K outdoor_used=-1.0
+RESULT valve_stale_outdoor_forecast+2_shift_minus_clean=+0.948 K flow_error=+0.000 K outdoor_used=2.0
+RESULT valve_stale_outdoor_forecast-4_shift_minus_clean=-0.948 K flow_error=+0.000 K outdoor_used=-4.0
+RESULT valve_flags_that_change_the_sample=0 of 5
+RESULT valve_flow_error_if_gated=-11.363 K
+RESULT thread_factor=1.000
+RESULT load1=3.64
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1_start=3.64
+== D7-s3-72.own.log
+RESULT write_only_attrs=11 of_which_untested=1
+RESULT orphan_functions=1
+RESULT unreferenced_fields=2
+RESULT dead_locals=9
+RESULT unread_parameters=38
+RESULT unused_imports=2
+JUDGE rc=0 secs=7 load1_start=3.64

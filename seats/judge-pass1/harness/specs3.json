@@ -1,0 +1,1 @@
+[{"name": "substeps", "edits": [["@", "custom_components/heatpump_optimizer/zone_physics.py", "nzone_substeps", "return 1"]], "runs": ["D9-s1-02", "D9-s1-71"]}, {"name": "stops", "edits": [["@", "custom_components/heatpump_optimizer/optimizer.py", "_priced_stops", "return None"]], "runs": ["D9-s1-03", "D9-s1-72"]}]

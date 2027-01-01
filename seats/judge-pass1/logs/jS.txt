@@ -1,0 +1,977 @@
+== D1-s2-73.base.log
+Error fetching weather forecast: weather down. Plans continue on the last forecast, marked stale.
+RESULT inputs_examined=71 count
+RESULT inputs_no_max_age=27 count
+RESULT inputs_unknown_ok=0 count
+RESULT inputs_unavailable_ok=0 count
+RESULT inputs_future_not_stale=0 count
+RESULT inputs_future_warn_repeats=0 count
+RESULT inputs_stale_ok_with_limit=0 count
+RESULT inputs_quiet_suppressed=9 count
+RESULT return_watch_misses=0 count
+RESULT dst_mismatches=0 count
+RESULT stuck_after_loss=1 count
+RESULT valve_target_after_loss=22.5 degC
+RESULT bwd_future_clamped_zero=3 count
+RESULT bwd_weather_stale_h=0.0 h
+RESULT bwd_plan_age_min=0.0 min
+RESULT bwd_legionella_h=0.0 h
+RESULT uninjected_clock_readers=2 count
+RESULT price_raised_while_covered=0 flag
+RESULT price_stopped_kept_old_coverage=1 flag
+RESULT price_raised_after_expiry=1 flag
+RESULT wx_first_empty_len=0 count
+RESULT wall_s=0.660 s
+RESULT thread_factor=1.000 ratio
+RESULT load1=13.10 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=4 load1_start=12.93
+== D1-s2-73.pert0.log
+Error fetching weather forecast: weather down. Plans continue on the last forecast, marked stale.
+RESULT inputs_examined=71 count
+RESULT inputs_no_max_age=27 count
+RESULT inputs_unknown_ok=0 count
+RESULT inputs_unavailable_ok=0 count
+RESULT inputs_future_not_stale=0 count
+RESULT inputs_future_warn_repeats=0 count
+RESULT inputs_stale_ok_with_limit=0 count
+RESULT inputs_quiet_suppressed=9 count
+RESULT return_watch_misses=0 count
+RESULT dst_mismatches=0 count
+RESULT stuck_after_loss=0 count
+RESULT valve_target_after_loss=0.0 degC
+RESULT bwd_future_clamped_zero=3 count
+RESULT bwd_weather_stale_h=0.0 h
+RESULT bwd_plan_age_min=0.0 min
+RESULT bwd_legionella_h=0.0 h
+RESULT uninjected_clock_readers=2 count
+RESULT price_raised_while_covered=0 flag
+RESULT price_stopped_kept_old_coverage=1 flag
+RESULT price_raised_after_expiry=1 flag
+RESULT wx_first_empty_len=0 count
+RESULT wall_s=1.025 s
+RESULT thread_factor=1.000 ratio
+RESULT load1=13.81 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=4 load1_start=13.10
+== D1-s3-86.base.log
+RESULT overflow_crashes=7 count
+RESULT affected_sites=2 count
+RESULT thread_factor=0.998 ratio
+RESULT load1=13.47 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=13.47
+== D1-s3-86.pert0.log
+RESULT overflow_crashes=0 count
+RESULT affected_sites=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=13.47 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=13.47
+== D1-s3-86.pert1.log
+RESULT overflow_crashes=0 count
+RESULT affected_sites=0 count
+RESULT thread_factor=1.005 ratio
+RESULT load1=13.47 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=13.47
+== D13-s1-01.base.log
+RESULT api_failures=0 count
+RESULT first_parent_commits=223 count
+RESULT direct_commits_no_pull=26 count
+RESULT merges=197 count
+RESULT covered=162 count
+RESULT endpoint_comments=236 count
+RESULT endpoint_reviews=0 count
+RESULT outside_grammar=1 count
+RESULT posted_first_yield=138/162=0.852 share
+RESULT rounds_mean=1.457 verdicts/merge
+RESULT rounds_max=4 verdicts
+RESULT rounds_distribution=1x100,2x51,3x10,4x1 verdicts x merges
+RESULT one_round_posted=100/162=0.617 share
+RESULT repeat_entries=20 count
+RESULT reverify_entries=24 count
+RESULT repair_entries=30 count
+RESULT double_posts=16 count
+RESULT double_post_prs=16 count
+RESULT one_round_single=116/162=0.716 share
+RESULT rounds_mean_single=1.358 verdicts/merge
+RESULT prs_with_numbered_ref_verdict=147 count
+RESULT hidden_blocks=55 count
+RESULT hidden_merges=74 count
+RESULT posted_blocks=30 count
+RESULT flipped_prs=27 count
+RESULT true_first_yield=113/162=0.698 share
+RESULT rounds_mean_joined=2.253 verdicts/merge
+RESULT flip_share_by_day=11days,min=0.000,max=0.391 share
+RESULT flip_share_without_top_day=18/139=0.129 share(dropped 2026-12-24)
+RESULT no_verdict=35 count
+RESULT no_verdict_exempt=23 count
+RESULT no_verdict_not_exempt=12 count
+RESULT exempt_branch_merges=32 count
+RESULT class_untyped=1/24,exempt=0 none/window
+RESULT class_audit=0/5,exempt=0 none/window
+RESULT class_bugclasses=0/1,exempt=0 none/window
+RESULT class_build=1/5,exempt=0 none/window
+RESULT class_card=0/3,exempt=0 none/window
+RESULT class_chore=0/3,exempt=0 none/window
+RESULT class_ci=8/17,exempt=7 none/window
+RESULT class_closures=0/1,exempt=0 none/window
+RESULT class_deps=0/1,exempt=0 none/window
+RESULT class_docs=4/7,exempt=0 none/window
+RESULT class_feat=3/13,exempt=0 none/window
+RESULT class_fix=0/22,exempt=0 none/window
+RESULT class_gov=0/1,exempt=0 none/window
+RESULT class_group=0/58,exempt=0 none/window
+RESULT class_perf=0/1,exempt=0 none/window
+RESULT class_plan=0/1,exempt=0 none/window
+RESULT class_policy=0/2,exempt=0 none/window
+RESULT class_record=16/19,exempt=16 none/window
+RESULT class_records=0/1,exempt=0 none/window
+RESULT class_refactor=0/1,exempt=0 none/window
+RESULT class_rulings=0/1,exempt=0 none/window
+RESULT class_scopes=0/1,exempt=0 none/window
+RESULT class_test=1/5,exempt=0 none/window
+RESULT class_tests=1/4,exempt=0 none/window
+RESULT author_hpo-author[bot]=34/192 none/window
+RESULT author_dependabot[bot]=1/5 none/window
+RESULT last_verdict_not_at_merged_head=15 count
+== D13-s1-01.pert0.log
+RESULT api_failures=0 count
+RESULT first_parent_commits=223 count
+RESULT direct_commits_no_pull=26 count
+RESULT merges=197 count
+RESULT covered=162 count
+RESULT endpoint_comments=291 count
+RESULT endpoint_reviews=0 count
+RESULT outside_grammar=1 count
+RESULT posted_first_yield=111/162=0.685 share
+RESULT rounds_mean=1.796 verdicts/merge
+RESULT rounds_max=8 verdicts
+RESULT rounds_distribution=1x84,2x47,3x21,4x4,5x4,6x1,8x1 verdicts x merges
+RESULT one_round_posted=84/162=0.519 share
+RESULT repeat_entries=20 count
+RESULT reverify_entries=24 count
+RESULT repair_entries=85 count
+RESULT double_posts=16 count
+RESULT double_post_prs=16 count
+RESULT one_round_single=96/162=0.593 share
+RESULT rounds_mean_single=1.698 verdicts/merge
+RESULT prs_with_numbered_ref_verdict=147 count
+RESULT hidden_blocks=0 count
+RESULT hidden_merges=74 count
+RESULT posted_blocks=85 count
+RESULT flipped_prs=0 count
+RESULT true_first_yield=113/162=0.698 share
+RESULT rounds_mean_joined=2.253 verdicts/merge
+RESULT flip_share_by_day=11days,min=0.000,max=0.000 share
+RESULT flip_share_without_top_day=0/152=0.000 share(dropped 2026-12-31)
+RESULT no_verdict=35 count
+RESULT no_verdict_exempt=23 count
+RESULT no_verdict_not_exempt=12 count
+RESULT exempt_branch_merges=32 count
+RESULT class_untyped=1/24,exempt=0 none/window
+RESULT class_audit=0/5,exempt=0 none/window
+RESULT class_bugclasses=0/1,exempt=0 none/window
+RESULT class_build=1/5,exempt=0 none/window
+RESULT class_card=0/3,exempt=0 none/window
+RESULT class_chore=0/3,exempt=0 none/window
+RESULT class_ci=8/17,exempt=7 none/window
+RESULT class_closures=0/1,exempt=0 none/window
+RESULT class_deps=0/1,exempt=0 none/window
+RESULT class_docs=4/7,exempt=0 none/window
+RESULT class_feat=3/13,exempt=0 none/window
+RESULT class_fix=0/22,exempt=0 none/window
+RESULT class_gov=0/1,exempt=0 none/window
+RESULT class_group=0/58,exempt=0 none/window
+RESULT class_perf=0/1,exempt=0 none/window
+RESULT class_plan=0/1,exempt=0 none/window
+RESULT class_policy=0/2,exempt=0 none/window
+RESULT class_record=16/19,exempt=16 none/window
+RESULT class_records=0/1,exempt=0 none/window
+RESULT class_refactor=0/1,exempt=0 none/window
+RESULT class_rulings=0/1,exempt=0 none/window
+RESULT class_scopes=0/1,exempt=0 none/window
+RESULT class_test=1/5,exempt=0 none/window
+RESULT class_tests=1/4,exempt=0 none/window
+RESULT author_hpo-author[bot]=34/192 none/window
+RESULT author_dependabot[bot]=1/5 none/window
+RESULT last_verdict_not_at_merged_head=15 count
+== D13-s1-01.pert1.log
+RESULT api_failures=0 count
+RESULT first_parent_commits=223 count
+RESULT direct_commits_no_pull=26 count
+RESULT merges=197 count
+RESULT covered=162 count
+RESULT endpoint_comments=236 count
+RESULT endpoint_reviews=0 count
+RESULT outside_grammar=1 count
+RESULT posted_first_yield=138/162=0.852 share
+RESULT rounds_mean=1.457 verdicts/merge
+RESULT rounds_max=4 verdicts
+RESULT rounds_distribution=1x100,2x51,3x10,4x1 verdicts x merges
+RESULT one_round_posted=100/162=0.617 share
+RESULT repeat_entries=20 count
+RESULT reverify_entries=24 count
+RESULT repair_entries=30 count
+RESULT double_posts=16 count
+RESULT double_post_prs=16 count
+RESULT one_round_single=116/162=0.716 share
+RESULT rounds_mean_single=1.358 verdicts/merge
+RESULT prs_with_numbered_ref_verdict=147 count
+RESULT hidden_blocks=54 count
+RESULT hidden_merges=74 count
+RESULT posted_blocks=30 count
+RESULT flipped_prs=26 count
+RESULT true_first_yield=114/162=0.704 share
+RESULT rounds_mean_joined=2.247 verdicts/merge
+RESULT flip_share_by_day=11days,min=0.000,max=0.391 share
+RESULT flip_share_without_top_day=17/139=0.122 share(dropped 2026-12-24)
+RESULT no_verdict=35 count
+RESULT no_verdict_exempt=23 count
+RESULT no_verdict_not_exempt=12 count
+RESULT exempt_branch_merges=32 count
+RESULT class_untyped=1/24,exempt=0 none/window
+RESULT class_audit=0/5,exempt=0 none/window
+RESULT class_bugclasses=0/1,exempt=0 none/window
+RESULT class_build=1/5,exempt=0 none/window
+RESULT class_card=0/3,exempt=0 none/window
+RESULT class_chore=0/3,exempt=0 none/window
+RESULT class_ci=8/17,exempt=7 none/window
+RESULT class_closures=0/1,exempt=0 none/window
+RESULT class_deps=0/1,exempt=0 none/window
+RESULT class_docs=4/7,exempt=0 none/window
+RESULT class_feat=3/13,exempt=0 none/window
+RESULT class_fix=0/22,exempt=0 none/window
+RESULT class_gov=0/1,exempt=0 none/window
+RESULT class_group=0/58,exempt=0 none/window
+RESULT class_perf=0/1,exempt=0 none/window
+RESULT class_plan=0/1,exempt=0 none/window
+RESULT class_policy=0/2,exempt=0 none/window
+RESULT class_record=16/19,exempt=16 none/window
+RESULT class_records=0/1,exempt=0 none/window
+RESULT class_refactor=0/1,exempt=0 none/window
+RESULT class_rulings=0/1,exempt=0 none/window
+RESULT class_scopes=0/1,exempt=0 none/window
+RESULT class_test=1/5,exempt=0 none/window
+RESULT class_tests=1/4,exempt=0 none/window
+RESULT author_hpo-author[bot]=34/192 none/window
+RESULT author_dependabot[bot]=1/5 none/window
+RESULT last_verdict_not_at_merged_head=15 count
+== D14-s1-71.base.log
+RESULT mode=tree n/a
+RESULT files_scanned=7 count
+RESULT quote_outliers=6 count
+RESULT degree_nospace_outliers=2 count
+RESULT total_outliers=8 count
+RESULT proc_s=0.0963 s
+RESULT thread_factor=1.000 ratio
+RESULT load1=14.07 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=14.07
+== D14-s1-71.pert0.log
+RESULT mode=null n/a
+RESULT files_scanned=2 count
+RESULT quote_outliers=0 count
+RESULT degree_nospace_outliers=0 count
+RESULT total_outliers=0 count
+RESULT proc_s=0.0007 s
+RESULT thread_factor=1.000 ratio
+RESULT load1=14.07 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=14.07
+== D14-s1-71.pert1.log
+RESULT mode=perturb n/a
+RESULT files_scanned=2 count
+RESULT quote_outliers=2 count
+RESULT degree_nospace_outliers=2 count
+RESULT total_outliers=4 count
+RESULT proc_s=0.0006 s
+RESULT thread_factor=1.000 ratio
+RESULT load1=14.07 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=0 load1_start=14.07
+== D17-s2-73.base.log
+RESULT disabled_dhw_refusals=2 count
+RESULT perturbed_disabled_dhw_refusals=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=13.27 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=13.27
+== D17-s3-05.base.log
+RESULT f5_receipts_fired_not_delivered=3 count
+RESULT thread_factor=1.000
+RESULT load1=13.77
+RESULT swapins=0
+JUDGE rc=0 secs=197 load1_start=12.63
+== D17-s3-05.pert0.log
+RESULT f5_receipts_fired_not_delivered=0 count
+RESULT thread_factor=1.000
+RESULT load1=13.77
+RESULT swapins=0
+JUDGE rc=0 secs=193 load1_start=12.63
+== D2-s1-72.base.log
+RESULT with_dhw_power_calls=5 count
+RESULT max_buffer_gap_k=2.7951 K
+RESULT signed_buffer_gap_k=2.7951 K
+RESULT buffer_gap_kwh=0.8106 kWh
+RESULT max_room_gap_k=0.4717 K
+RESULT pert_below0_buffer_gap_k=0.0000 K
+RESULT thread_factor=1.0000 ratio
+RESULT load1=15.98 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=1 load1_start=15.98
+== D2-s2-74.base.log
+RESULT dhw_55_ratio=1.6098 ratio
+RESULT dhw_65_ratio=1.8877 ratio
+RESULT buf_55_ratio=1.6098 ratio
+RESULT detected_bug=0 count
+RESULT detected_fixed=1 count
+RESULT thread_factor=1.0 ratio
+RESULT load1=12.63 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=2 load1_start=12.63
+== D4-s3-03.base.log
+JUDGE rc=1 secs=0 load1_start=12.63
+== D4-s3-03.pert0.log
+JUDGE rc=1 secs=0 load1_start=12.63
+== D4-s3-04.base.log
+JUDGE rc=1 secs=0 load1_start=12.63
+== D4-s3-04.pert0.log
+JUDGE rc=1 secs=0 load1_start=12.63
+== D5-s2-17.base.log
+RESULT rows=1 claims
+RESULT contradicted=1 units
+RESULT files=1 files
+RESULT thread_factor=1.00
+RESULT load1=13.77
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1_start=13.77
+== D5-s2-17.pert0.log
+RESULT rows=1 claims
+RESULT contradicted=0 units
+RESULT files=0 files
+RESULT thread_factor=1.00
+RESULT load1=13.77
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=13.77
+== D5-s2-28.base.log
+RESULT rows=1 claims
+RESULT contradicted=1 units
+RESULT files=1 files
+RESULT thread_factor=1.00
+RESULT load1=12.63
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=12.63
+== D5-s2-28.pert0.log
+RESULT rows=1 claims
+RESULT contradicted=0 units
+RESULT files=0 files
+RESULT thread_factor=1.00
+RESULT load1=12.63
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=12.63
+== D5-s2-34.base.log
+RESULT rows=1 claims
+RESULT contradicted=1 units
+RESULT files=1 files
+RESULT thread_factor=1.00
+RESULT load1=12.63
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=12.63
+== D5-s2-34.pert0.log
+RESULT rows=1 claims
+RESULT contradicted=0 units
+RESULT files=0 files
+RESULT thread_factor=1.00
+RESULT load1=12.63
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1_start=12.63
+== D5-s2-38.base.log
+RESULT rows=1 claims
+RESULT contradicted=1 units
+RESULT files=1 files
+RESULT thread_factor=1.00
+RESULT load1=16.06
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1_start=16.06
+== D5-s2-38.pert0.log
+RESULT rows=1 claims
+RESULT contradicted=0 units
+RESULT files=0 files
+RESULT thread_factor=1.00
+RESULT load1=16.06
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=16.06
+== D5-s2-61.base.log
+RESULT rows=1 claims
+RESULT contradicted=1 units
+RESULT files=1 files
+RESULT thread_factor=1.00
+RESULT load1=15.98
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=15.98
+== D5-s2-61.pert0.log
+RESULT rows=1 claims
+RESULT contradicted=0 units
+RESULT files=0 files
+RESULT thread_factor=1.00
+RESULT load1=16.06
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=15.98
+== D5-s2-64.base.log
+RESULT rows=1 claims
+RESULT contradicted=1 units
+RESULT files=1 files
+RESULT thread_factor=1.00
+RESULT load1=12.63
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=12.43
+== D5-s2-64.pert0.log
+RESULT rows=1 claims
+RESULT contradicted=0 units
+RESULT files=0 files
+RESULT thread_factor=1.00
+RESULT load1=12.63
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1_start=12.43
+== D5-s2-68.base.log
+RESULT rows=1 claims
+RESULT contradicted=1 units
+RESULT files=1 files
+RESULT thread_factor=1.00
+RESULT load1=14.07
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=14.07
+== D5-s2-68.pert0.log
+RESULT rows=1 claims
+RESULT contradicted=0 units
+RESULT files=0 files
+RESULT thread_factor=1.00
+RESULT load1=14.07
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1_start=14.07
+== D5-s3-11.base.log
+RESULT c1_false[M4:heat_curve.py]=3 units
+RESULT c1_false[M3:heat_curve.py]=2 units
+RESULT c1_false_total=5 units
+RESULT thread_factor=1.00
+RESULT load1=13.81
+RESULT swapins=0
+JUDGE rc=0 secs=2 load1_start=13.81
+== D5-s3-11.pert0.log
+RESULT c1_false[M4:heat_curve.py]=0 units
+RESULT c1_false[M3:heat_curve.py]=0 units
+RESULT c1_false_total=0 units
+RESULT thread_factor=1.00
+RESULT load1=14.07
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=13.81
+== D5-s3-11.pert1.log
+IndexError: list index out of range
+JUDGE rc=1 secs=0 load1_start=14.07
+== D5-s3-27.base.log
+RESULT c1_false[M4:comfort_floor.py]=1 units
+RESULT c1_false_total=1 units
+RESULT thread_factor=1.00
+RESULT load1=12.63
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1_start=12.63
+== D5-s3-27.pert0.log
+RESULT c1_false[M4:comfort_floor.py]=0 units
+RESULT c1_false_total=0 units
+RESULT thread_factor=1.00
+RESULT load1=12.63
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1_start=12.63
+== D5-s3-27.pert1.log
+IndexError: list index out of range
+JUDGE rc=1 secs=1 load1_start=12.63
+== D5-s3-31.base.log
+RESULT c1_false[M4:coordinator.py]=52 units
+RESULT c1_false[M3:coordinator.py]=6 units
+RESULT c1_false_total=58 units
+RESULT thread_factor=1.00
+RESULT load1=13.47
+RESULT swapins=0
+JUDGE rc=0 secs=3 load1_start=13.77
+== D5-s3-31.pert0.log
+RESULT c1_false[M4:coordinator.py]=0 units
+RESULT c1_false[M3:coordinator.py]=0 units
+RESULT c1_false_total=0 units
+RESULT thread_factor=1.00
+RESULT load1=13.47
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1_start=13.47
+== D5-s3-31.pert1.log
+IndexError: list index out of range
+JUDGE rc=1 secs=1 load1_start=13.47
+== D5-s4-26.base.log
+RESULT c1_false_comments[custom_components/heatpump_optimizer/setpoint_check.py]=3 units
+RESULT c1_false_comments_total=3 units
+RESULT false_strings_total=0 units
+RESULT true_rows=11 units
+RESULT true_rows_unanchored=0 units
+RESULT thread_factor=1.02
+RESULT load1=16.06
+RESULT swapins=0
+JUDGE rc=0 secs=2 load1_start=16.06
+== D5-s4-26.pert0.log
+RESULT c1_false_comments[custom_components/heatpump_optimizer/setpoint_check.py]=0 units
+RESULT c1_false_comments_total=0 units
+RESULT false_strings_total=0 units
+RESULT true_rows=11 units
+RESULT true_rows_unanchored=0 units
+RESULT thread_factor=1.02
+RESULT load1=16.06
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1_start=16.06
+== D5-s4-26.pert1.log
+RESULT c1_false_comments[custom_components/heatpump_optimizer/setpoint_check.py]=0 units
+RESULT c1_false_comments_total=0 units
+RESULT false_strings_total=0 units
+RESULT true_rows=11 units
+RESULT true_rows_unanchored=0 units
+RESULT thread_factor=1.02
+RESULT load1=16.06
+RESULT swapins=0
+JUDGE rc=0 secs=2 load1_start=16.06
+== D5-s6-02.base.log
+UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
+RESULT false_units[tools/audit/carry_audit.py]=2 units
+RESULT false_units[tools/audit/enumerate.py]=1 units
+RESULT false_units[tools/audit/fold_ledger.py]=1 units
+RESULT false_units[tools/audit/machinery_ratchet.py]=1 units
+RESULT false_units[tools/audit/merge_throughput.py]=3 units
+RESULT false_units[tools/audit/prepare_baseline.sh]=1 units
+RESULT false_units[tools/audit/product_reads.py]=1 units
+RESULT false_units[tools/audit/seat/plan_audit.py]=1 units
+RESULT false_units[tools/audit/seat/plan_page.py]=1 units
+RESULT false_units[tools/audit/seat/probe_bridge.py]=1 units
+RESULT false_units[tools/audit/seat/prune_refs.py]=4 units
+RESULT false_units[tools/audit/seat/r10_deeplink_mutants.py]=1 units
+RESULT false_units[tools/audit/seat/r9_rc_bus_fetchhead.sh]=3 units
+RESULT false_units[tools/audit/seat/record_row.py]=2 units
+RESULT false_units[tools/audit/seat/review_packet.py]=1 units
+RESULT false_units[tools/audit/seat/review_strength.py]=2 units
+RESULT false_units[tools/audit/seat/roster_edit.py]=2 units
+RESULT false_units[tools/audit/seat/roster_queue.py]=3 units
+RESULT false_units[tools/audit/seat/roster_sync.py]=2 units
+RESULT false_units[tools/audit/seat/round_metrics.py]=1 units
+RESULT false_units[tools/audit/seat/session_yield.py]=1 units
+RESULT false_units[tools/audit/seat/state_docs.py]=1 units
+RESULT false_units[tools/audit/seat/tick_loop.sh]=1 units
+RESULT false_units[tools/audit/seat/train.sh]=1 units
+RESULT false_units[tools/audit/seat/wt_sync.sh]=1 units
+RESULT false_units[tools/audit/worktree_gc.sh]=3 units
+RESULT false_units[tools/ci/alert_list.py]=1 units
+RESULT false_units[tools/ci/ghapi.py]=1 units
+RESULT false_units[tools/ci/ha_typing_bump.py]=1 units
+RESULT false_units[tools/ci/nightly_gate.py]=1 units
+RESULT false_units[tools/ci/prelude.py]=1 units
+RESULT false_units[tools/ci/ruleset_cutover.py]=1 units
+RESULT false_units[tools/ci/selftest_scope.py]=1 units
+RESULT false_units[tools/ci/sweep_selftest.py]=1 units
+RESULT false_units[tools/devices/gen_device_fixtures.py]=1 units
+RESULT false_units[tools/merge/d6_register.py]=1 units
+RESULT false_units[tools/replay/export.py]=1 units
+RESULT false_units[tools/site/build_docs.mjs]=1 units
+RESULT false_units_total=54 units
+RESULT checks_broken=0 checks
+RESULT thread_factor=1.000
+RESULT load1=17.43
+RESULT swapins=0
+JUDGE rc=0 secs=11 load1_start=17.27
+== D5-s6-02.pert0.log
+UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
+RESULT false_units[tools/audit/carry_audit.py]=2 units
+RESULT false_units[tools/audit/enumerate.py]=0 units
+RESULT false_units[tools/audit/fold_ledger.py]=1 units
+RESULT false_units[tools/audit/machinery_ratchet.py]=1 units
+RESULT false_units[tools/audit/merge_throughput.py]=3 units
+RESULT false_units[tools/audit/prepare_baseline.sh]=1 units
+RESULT false_units[tools/audit/product_reads.py]=1 units
+RESULT false_units[tools/audit/seat/plan_audit.py]=1 units
+RESULT false_units[tools/audit/seat/plan_page.py]=1 units
+RESULT false_units[tools/audit/seat/probe_bridge.py]=1 units
+RESULT false_units[tools/audit/seat/prune_refs.py]=4 units
+RESULT false_units[tools/audit/seat/r10_deeplink_mutants.py]=1 units
+RESULT false_units[tools/audit/seat/r9_rc_bus_fetchhead.sh]=3 units
+RESULT false_units[tools/audit/seat/record_row.py]=2 units
+RESULT false_units[tools/audit/seat/review_packet.py]=1 units
+RESULT false_units[tools/audit/seat/review_strength.py]=2 units
+RESULT false_units[tools/audit/seat/roster_edit.py]=2 units
+RESULT false_units[tools/audit/seat/roster_queue.py]=3 units
+RESULT false_units[tools/audit/seat/roster_sync.py]=2 units
+RESULT false_units[tools/audit/seat/round_metrics.py]=1 units
+RESULT false_units[tools/audit/seat/session_yield.py]=1 units
+RESULT false_units[tools/audit/seat/state_docs.py]=1 units
+RESULT false_units[tools/audit/seat/tick_loop.sh]=1 units
+RESULT false_units[tools/audit/seat/train.sh]=1 units
+RESULT false_units[tools/audit/seat/wt_sync.sh]=1 units
+RESULT false_units[tools/audit/worktree_gc.sh]=3 units
+RESULT false_units[tools/ci/alert_list.py]=1 units
+RESULT false_units[tools/ci/ghapi.py]=1 units
+RESULT false_units[tools/ci/ha_typing_bump.py]=1 units
+RESULT false_units[tools/ci/nightly_gate.py]=1 units
+RESULT false_units[tools/ci/prelude.py]=1 units
+RESULT false_units[tools/ci/ruleset_cutover.py]=1 units
+RESULT false_units[tools/ci/selftest_scope.py]=1 units
+RESULT false_units[tools/ci/sweep_selftest.py]=1 units
+RESULT false_units[tools/devices/gen_device_fixtures.py]=1 units
+RESULT false_units[tools/merge/d6_register.py]=1 units
+RESULT false_units[tools/replay/export.py]=1 units
+RESULT false_units[tools/site/build_docs.mjs]=1 units
+RESULT false_units_total=53 units
+RESULT checks_broken=0 checks
+RESULT thread_factor=1.000
+RESULT load1=16.87
+RESULT swapins=0
+JUDGE rc=0 secs=12 load1_start=17.43
+== D5-s6-04.base.log
+UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
+RESULT false_units[tools/audit/carry_audit.py]=2 units
+RESULT false_units[tools/audit/enumerate.py]=1 units
+RESULT false_units[tools/audit/fold_ledger.py]=1 units
+RESULT false_units[tools/audit/machinery_ratchet.py]=1 units
+RESULT false_units[tools/audit/merge_throughput.py]=3 units
+RESULT false_units[tools/audit/prepare_baseline.sh]=1 units
+RESULT false_units[tools/audit/product_reads.py]=1 units
+RESULT false_units[tools/audit/seat/plan_audit.py]=1 units
+RESULT false_units[tools/audit/seat/plan_page.py]=1 units
+RESULT false_units[tools/audit/seat/probe_bridge.py]=1 units
+RESULT false_units[tools/audit/seat/prune_refs.py]=4 units
+RESULT false_units[tools/audit/seat/r10_deeplink_mutants.py]=1 units
+RESULT false_units[tools/audit/seat/r9_rc_bus_fetchhead.sh]=3 units
+RESULT false_units[tools/audit/seat/record_row.py]=2 units
+RESULT false_units[tools/audit/seat/review_packet.py]=1 units
+RESULT false_units[tools/audit/seat/review_strength.py]=2 units
+RESULT false_units[tools/audit/seat/roster_edit.py]=2 units
+RESULT false_units[tools/audit/seat/roster_queue.py]=3 units
+RESULT false_units[tools/audit/seat/roster_sync.py]=2 units
+RESULT false_units[tools/audit/seat/round_metrics.py]=1 units
+RESULT false_units[tools/audit/seat/session_yield.py]=1 units
+RESULT false_units[tools/audit/seat/state_docs.py]=1 units
+RESULT false_units[tools/audit/seat/tick_loop.sh]=1 units
+RESULT false_units[tools/audit/seat/train.sh]=1 units
+RESULT false_units[tools/audit/seat/wt_sync.sh]=1 units
+RESULT false_units[tools/audit/worktree_gc.sh]=3 units
+RESULT false_units[tools/ci/alert_list.py]=1 units
+RESULT false_units[tools/ci/ghapi.py]=1 units
+RESULT false_units[tools/ci/ha_typing_bump.py]=1 units
+RESULT false_units[tools/ci/nightly_gate.py]=1 units
+RESULT false_units[tools/ci/prelude.py]=1 units
+RESULT false_units[tools/ci/ruleset_cutover.py]=1 units
+RESULT false_units[tools/ci/selftest_scope.py]=1 units
+RESULT false_units[tools/ci/sweep_selftest.py]=1 units
+RESULT false_units[tools/devices/gen_device_fixtures.py]=1 units
+RESULT false_units[tools/merge/d6_register.py]=1 units
+RESULT false_units[tools/replay/export.py]=1 units
+RESULT false_units[tools/site/build_docs.mjs]=1 units
+RESULT false_units_total=54 units
+RESULT checks_broken=0 checks
+RESULT thread_factor=1.000
+RESULT load1=13.27
+RESULT swapins=0
+JUDGE rc=0 secs=7 load1_start=13.47
+== D5-s6-04.pert0.log
+UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
+RESULT false_units[tools/audit/carry_audit.py]=2 units
+RESULT false_units[tools/audit/enumerate.py]=1 units
+RESULT false_units[tools/audit/fold_ledger.py]=1 units
+RESULT false_units[tools/audit/machinery_ratchet.py]=0 units
+RESULT false_units[tools/audit/merge_throughput.py]=3 units
+RESULT false_units[tools/audit/prepare_baseline.sh]=1 units
+RESULT false_units[tools/audit/product_reads.py]=1 units
+RESULT false_units[tools/audit/seat/plan_audit.py]=1 units
+RESULT false_units[tools/audit/seat/plan_page.py]=1 units
+RESULT false_units[tools/audit/seat/probe_bridge.py]=1 units
+RESULT false_units[tools/audit/seat/prune_refs.py]=4 units
+RESULT false_units[tools/audit/seat/r10_deeplink_mutants.py]=1 units
+RESULT false_units[tools/audit/seat/r9_rc_bus_fetchhead.sh]=3 units
+RESULT false_units[tools/audit/seat/record_row.py]=2 units
+RESULT false_units[tools/audit/seat/review_packet.py]=1 units
+RESULT false_units[tools/audit/seat/review_strength.py]=2 units
+RESULT false_units[tools/audit/seat/roster_edit.py]=2 units
+RESULT false_units[tools/audit/seat/roster_queue.py]=3 units
+RESULT false_units[tools/audit/seat/roster_sync.py]=2 units
+RESULT false_units[tools/audit/seat/round_metrics.py]=1 units
+RESULT false_units[tools/audit/seat/session_yield.py]=1 units
+RESULT false_units[tools/audit/seat/state_docs.py]=1 units
+RESULT false_units[tools/audit/seat/tick_loop.sh]=1 units
+RESULT false_units[tools/audit/seat/train.sh]=1 units
+RESULT false_units[tools/audit/seat/wt_sync.sh]=1 units
+RESULT false_units[tools/audit/worktree_gc.sh]=3 units
+RESULT false_units[tools/ci/alert_list.py]=1 units
+RESULT false_units[tools/ci/ghapi.py]=1 units
+RESULT false_units[tools/ci/ha_typing_bump.py]=1 units
+RESULT false_units[tools/ci/nightly_gate.py]=1 units
+RESULT false_units[tools/ci/prelude.py]=1 units
+RESULT false_units[tools/ci/ruleset_cutover.py]=1 units
+RESULT false_units[tools/ci/selftest_scope.py]=1 units
+RESULT false_units[tools/ci/sweep_selftest.py]=1 units
+RESULT false_units[tools/devices/gen_device_fixtures.py]=1 units
+RESULT false_units[tools/merge/d6_register.py]=1 units
+RESULT false_units[tools/replay/export.py]=1 units
+RESULT false_units[tools/site/build_docs.mjs]=1 units
+RESULT false_units_total=53 units
+RESULT checks_broken=0 checks
+RESULT thread_factor=1.000
+RESULT load1=13.27
+RESULT swapins=0
+JUDGE rc=0 secs=7 load1_start=13.47
+== D5-s6-10.base.log
+UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
+RESULT false_units[tools/audit/carry_audit.py]=2 units
+RESULT false_units[tools/audit/enumerate.py]=1 units
+RESULT false_units[tools/audit/fold_ledger.py]=1 units
+RESULT false_units[tools/audit/machinery_ratchet.py]=1 units
+RESULT false_units[tools/audit/merge_throughput.py]=3 units
+RESULT false_units[tools/audit/prepare_baseline.sh]=1 units
+RESULT false_units[tools/audit/product_reads.py]=1 units
+RESULT false_units[tools/audit/seat/plan_audit.py]=1 units
+RESULT false_units[tools/audit/seat/plan_page.py]=1 units
+RESULT false_units[tools/audit/seat/probe_bridge.py]=1 units
+RESULT false_units[tools/audit/seat/prune_refs.py]=4 units
+RESULT false_units[tools/audit/seat/r10_deeplink_mutants.py]=1 units
+RESULT false_units[tools/audit/seat/r9_rc_bus_fetchhead.sh]=3 units
+RESULT false_units[tools/audit/seat/record_row.py]=2 units
+RESULT false_units[tools/audit/seat/review_packet.py]=1 units
+RESULT false_units[tools/audit/seat/review_strength.py]=2 units
+RESULT false_units[tools/audit/seat/roster_edit.py]=2 units
+RESULT false_units[tools/audit/seat/roster_queue.py]=3 units
+RESULT false_units[tools/audit/seat/roster_sync.py]=2 units
+RESULT false_units[tools/audit/seat/round_metrics.py]=1 units
+RESULT false_units[tools/audit/seat/session_yield.py]=1 units
+RESULT false_units[tools/audit/seat/state_docs.py]=1 units
+RESULT false_units[tools/audit/seat/tick_loop.sh]=1 units
+RESULT false_units[tools/audit/seat/train.sh]=1 units
+RESULT false_units[tools/audit/seat/wt_sync.sh]=1 units
+RESULT false_units[tools/audit/worktree_gc.sh]=3 units
+RESULT false_units[tools/ci/alert_list.py]=1 units
+RESULT false_units[tools/ci/ghapi.py]=1 units
+RESULT false_units[tools/ci/ha_typing_bump.py]=1 units
+RESULT false_units[tools/ci/nightly_gate.py]=1 units
+RESULT false_units[tools/ci/prelude.py]=1 units
+RESULT false_units[tools/ci/ruleset_cutover.py]=1 units
+RESULT false_units[tools/ci/selftest_scope.py]=1 units
+RESULT false_units[tools/ci/sweep_selftest.py]=1 units
+RESULT false_units[tools/devices/gen_device_fixtures.py]=1 units
+RESULT false_units[tools/merge/d6_register.py]=1 units
+RESULT false_units[tools/replay/export.py]=1 units
+RESULT false_units[tools/site/build_docs.mjs]=1 units
+RESULT false_units_total=54 units
+RESULT checks_broken=0 checks
+RESULT thread_factor=1.000
+RESULT load1=14.74
+RESULT swapins=0
+JUDGE rc=0 secs=12 load1_start=14.13
+== D5-s6-10.pert0.log
+UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
+RESULT false_units[tools/audit/carry_audit.py]=2 units
+RESULT false_units[tools/audit/enumerate.py]=1 units
+RESULT false_units[tools/audit/fold_ledger.py]=1 units
+RESULT false_units[tools/audit/machinery_ratchet.py]=1 units
+RESULT false_units[tools/audit/merge_throughput.py]=3 units
+RESULT false_units[tools/audit/prepare_baseline.sh]=1 units
+RESULT false_units[tools/audit/product_reads.py]=1 units
+RESULT false_units[tools/audit/seat/plan_audit.py]=1 units
+RESULT false_units[tools/audit/seat/plan_page.py]=1 units
+RESULT false_units[tools/audit/seat/probe_bridge.py]=0 units
+RESULT false_units[tools/audit/seat/prune_refs.py]=4 units
+RESULT false_units[tools/audit/seat/r10_deeplink_mutants.py]=1 units
+RESULT false_units[tools/audit/seat/r9_rc_bus_fetchhead.sh]=3 units
+RESULT false_units[tools/audit/seat/record_row.py]=2 units
+RESULT false_units[tools/audit/seat/review_packet.py]=1 units
+RESULT false_units[tools/audit/seat/review_strength.py]=2 units
+RESULT false_units[tools/audit/seat/roster_edit.py]=2 units
+RESULT false_units[tools/audit/seat/roster_queue.py]=3 units
+RESULT false_units[tools/audit/seat/roster_sync.py]=2 units
+RESULT false_units[tools/audit/seat/round_metrics.py]=1 units
+RESULT false_units[tools/audit/seat/session_yield.py]=1 units
+RESULT false_units[tools/audit/seat/state_docs.py]=1 units
+RESULT false_units[tools/audit/seat/tick_loop.sh]=1 units
+RESULT false_units[tools/audit/seat/train.sh]=1 units
+RESULT false_units[tools/audit/seat/wt_sync.sh]=1 units
+RESULT false_units[tools/audit/worktree_gc.sh]=3 units
+RESULT false_units[tools/ci/alert_list.py]=1 units
+RESULT false_units[tools/ci/ghapi.py]=1 units
+RESULT false_units[tools/ci/ha_typing_bump.py]=1 units
+RESULT false_units[tools/ci/nightly_gate.py]=1 units
+RESULT false_units[tools/ci/prelude.py]=1 units
+RESULT false_units[tools/ci/ruleset_cutover.py]=1 units
+RESULT false_units[tools/ci/selftest_scope.py]=1 units
+RESULT false_units[tools/ci/sweep_selftest.py]=1 units
+RESULT false_units[tools/devices/gen_device_fixtures.py]=1 units
+RESULT false_units[tools/merge/d6_register.py]=1 units
+RESULT false_units[tools/replay/export.py]=1 units
+RESULT false_units[tools/site/build_docs.mjs]=1 units
+RESULT false_units_total=53 units
+RESULT checks_broken=0 checks
+RESULT thread_factor=1.000
+RESULT load1=15.98
+RESULT swapins=0
+JUDGE rc=0 secs=10 load1_start=14.74
+== D5-s6-25.base.log
+UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
+RESULT false_units[tools/audit/carry_audit.py]=2 units
+RESULT false_units[tools/audit/enumerate.py]=1 units
+RESULT false_units[tools/audit/fold_ledger.py]=1 units
+RESULT false_units[tools/audit/machinery_ratchet.py]=1 units
+RESULT false_units[tools/audit/merge_throughput.py]=3 units
+RESULT false_units[tools/audit/prepare_baseline.sh]=1 units
+RESULT false_units[tools/audit/product_reads.py]=1 units
+RESULT false_units[tools/audit/seat/plan_audit.py]=1 units
+RESULT false_units[tools/audit/seat/plan_page.py]=1 units
+RESULT false_units[tools/audit/seat/probe_bridge.py]=1 units
+RESULT false_units[tools/audit/seat/prune_refs.py]=4 units
+RESULT false_units[tools/audit/seat/r10_deeplink_mutants.py]=1 units
+RESULT false_units[tools/audit/seat/r9_rc_bus_fetchhead.sh]=3 units
+RESULT false_units[tools/audit/seat/record_row.py]=2 units
+RESULT false_units[tools/audit/seat/review_packet.py]=1 units
+RESULT false_units[tools/audit/seat/review_strength.py]=2 units
+RESULT false_units[tools/audit/seat/roster_edit.py]=2 units
+RESULT false_units[tools/audit/seat/roster_queue.py]=3 units
+RESULT false_units[tools/audit/seat/roster_sync.py]=2 units
+RESULT false_units[tools/audit/seat/round_metrics.py]=1 units
+RESULT false_units[tools/audit/seat/session_yield.py]=1 units
+RESULT false_units[tools/audit/seat/state_docs.py]=1 units
+RESULT false_units[tools/audit/seat/tick_loop.sh]=1 units
+RESULT false_units[tools/audit/seat/train.sh]=1 units
+RESULT false_units[tools/audit/seat/wt_sync.sh]=1 units
+RESULT false_units[tools/audit/worktree_gc.sh]=3 units
+RESULT false_units[tools/ci/alert_list.py]=1 units
+RESULT false_units[tools/ci/ghapi.py]=1 units
+RESULT false_units[tools/ci/ha_typing_bump.py]=1 units
+RESULT false_units[tools/ci/nightly_gate.py]=1 units
+RESULT false_units[tools/ci/prelude.py]=1 units
+RESULT false_units[tools/ci/ruleset_cutover.py]=1 units
+RESULT false_units[tools/ci/selftest_scope.py]=1 units
+RESULT false_units[tools/ci/sweep_selftest.py]=1 units
+RESULT false_units[tools/devices/gen_device_fixtures.py]=1 units
+RESULT false_units[tools/merge/d6_register.py]=1 units
+RESULT false_units[tools/replay/export.py]=1 units
+RESULT false_units[tools/site/build_docs.mjs]=1 units
+RESULT false_units_total=54 units
+RESULT checks_broken=0 checks
+RESULT thread_factor=1.000
+RESULT load1=14.14
+RESULT swapins=0
+JUDGE rc=0 secs=11 load1_start=14.07
+== D5-s6-25.pert0.log
+UNIT tools/audit/seat/roster_sync.py#8546e0f6ac line=1705 contradicted=1 symbol=replan:<size lookup> :: replan raises PlanError by name before any lookup
+RESULT false_units[tools/audit/carry_audit.py]=2 units
+RESULT false_units[tools/audit/enumerate.py]=1 units
+RESULT false_units[tools/audit/fold_ledger.py]=1 units
+RESULT false_units[tools/audit/machinery_ratchet.py]=1 units
+RESULT false_units[tools/audit/merge_throughput.py]=3 units
+RESULT false_units[tools/audit/prepare_baseline.sh]=1 units
+RESULT false_units[tools/audit/product_reads.py]=1 units
+RESULT false_units[tools/audit/seat/plan_audit.py]=1 units
+RESULT false_units[tools/audit/seat/plan_page.py]=1 units
+RESULT false_units[tools/audit/seat/probe_bridge.py]=1 units
+RESULT false_units[tools/audit/seat/prune_refs.py]=4 units
+RESULT false_units[tools/audit/seat/r10_deeplink_mutants.py]=1 units
+RESULT false_units[tools/audit/seat/r9_rc_bus_fetchhead.sh]=3 units
+RESULT false_units[tools/audit/seat/record_row.py]=2 units
+RESULT false_units[tools/audit/seat/review_packet.py]=1 units
+RESULT false_units[tools/audit/seat/review_strength.py]=2 units
+RESULT false_units[tools/audit/seat/roster_edit.py]=2 units
+RESULT false_units[tools/audit/seat/roster_queue.py]=3 units
+RESULT false_units[tools/audit/seat/roster_sync.py]=2 units
+RESULT false_units[tools/audit/seat/round_metrics.py]=1 units
+RESULT false_units[tools/audit/seat/session_yield.py]=1 units
+RESULT false_units[tools/audit/seat/state_docs.py]=1 units
+RESULT false_units[tools/audit/seat/tick_loop.sh]=1 units
+RESULT false_units[tools/audit/seat/train.sh]=1 units
+RESULT false_units[tools/audit/seat/wt_sync.sh]=0 units
+RESULT false_units[tools/audit/worktree_gc.sh]=3 units
+RESULT false_units[tools/ci/alert_list.py]=1 units
+RESULT false_units[tools/ci/ghapi.py]=1 units
+RESULT false_units[tools/ci/ha_typing_bump.py]=1 units
+RESULT false_units[tools/ci/nightly_gate.py]=1 units
+RESULT false_units[tools/ci/prelude.py]=1 units
+RESULT false_units[tools/ci/ruleset_cutover.py]=1 units
+RESULT false_units[tools/ci/selftest_scope.py]=1 units
+RESULT false_units[tools/ci/sweep_selftest.py]=1 units
+RESULT false_units[tools/devices/gen_device_fixtures.py]=1 units
+RESULT false_units[tools/merge/d6_register.py]=1 units
+RESULT false_units[tools/replay/export.py]=1 units
+RESULT false_units[tools/site/build_docs.mjs]=1 units
+RESULT false_units_total=53 units
+RESULT checks_broken=0 checks
+RESULT thread_factor=1.000
+RESULT load1=14.13
+RESULT swapins=0
+JUDGE rc=0 secs=7 load1_start=14.14
+== D6-s5-21.base.log
+RESULT false=9 units
+RESULT no-claim=3 units
+RESULT true=145 units
+RESULT contradicted_in_file=9 units
+RESULT contradicted[tools/audit/seat/INSTRUMENTS.md]=9 units
+RESULT undecided_checks=0 units
+RESULT thread_factor=2.59
+RESULT load1=16.34
+RESULT swapins=0
+JUDGE rc=0 secs=15 load1_start=16.06
+== D6-s5-21.pert0.log
+RESULT gone=9 units
+RESULT no-claim=3 units
+RESULT true=145 units
+RESULT contradicted_in_file=0 units
+RESULT undecided_checks=0 units
+RESULT thread_factor=2.60
+RESULT load1=17.12
+RESULT swapins=0
+JUDGE rc=0 secs=14 load1_start=16.34
+== D6-s5-67.base.log
+RESULT false=2 units
+RESULT no-claim=2 units
+RESULT true=17 units
+RESULT contradicted_in_file=2 units
+RESULT contradicted[tools/audit/seat/instruments/scorecard.py.md]=2 units
+RESULT undecided_checks=0 units
+RESULT thread_factor=1.20
+RESULT load1=13.77
+RESULT swapins=0
+JUDGE rc=0 secs=1 load1_start=13.77
+== D6-s5-67.pert0.log
+RESULT gone=2 units
+RESULT no-claim=2 units
+RESULT true=17 units
+RESULT contradicted_in_file=0 units
+RESULT undecided_checks=0 units
+RESULT thread_factor=1.22
+RESULT load1=13.77
+RESULT swapins=0
+JUDGE rc=0 secs=0 load1_start=13.77
+== D7-s1-74.base.log
+RESULT conf_symbols_in_const=315 count
+RESULT baseline_debugger_const_names=7 count
+RESULT expanded_debugger_const_names=321 count
+RESULT baseline_const_modules_over_50=4 count
+RESULT expanded_const_modules_over_50=5 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=16.95 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=4 load1_start=17.12
+== D7-s3-08.base.log
+RESULT parameters_ignored=5 of 5
+RESULT call_sites_passing_one=7 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=16.87 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=7 load1_start=16.95
+== D7-s3-08.pert0.log
+RESULT parameters_ignored=0 of 5
+RESULT call_sites_passing_one=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=17.27 load
+RESULT swapins=0 count
+JUDGE rc=0 secs=9 load1_start=16.87
+== D9-s1-04.base.log
+
+== D9-s1-04.pert0.log
+ValueError: not enough values to unpack (expected 2, got 1)
+JUDGE rc=1 secs=10 load1_start=13.27
