@@ -62,3 +62,4 @@
 1798842934 CKPT W7 repaired: cut_late equals the base snapshot 506468e82f41
 1798842964 HB waits for done-pin
 1798843136 HB alive
+1798843167 HB waits for done-g3
