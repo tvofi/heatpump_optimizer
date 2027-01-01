@@ -501,6 +501,19 @@ const STATES = [
       c._render();
       return c;
     } },
+  // The row an install without a power, energy or frequency signal is shown,
+  // with its two buttons: no other state reaches it.
+  { name: "advisor_feedback",
+    drive: (s) => {
+      const st = setupStates(s.plan, qaTopologies().base);
+      st[`${DEFAULT_SPACE.replace("_plan_space_heating", "")}_sensor_gap_advisor`] = {
+        state: "unknown", attributes: { feedback_gaps: [{ class: "power", key: "heat_pump_power_entity" }] } };
+      const c = buildCard(s.Card, st);
+      c._onCardClick({});
+      api.setPage(c, "advisor");
+      c._render();
+      return c;
+    } },
   { name: "layout_editing_dragged",
     drive: (s) => {
       const c = setupPage(s, layoutCatalogTopo());

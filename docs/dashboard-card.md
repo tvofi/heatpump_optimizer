@@ -305,8 +305,11 @@ Every string the card draws lives in one table inside the card file, in English,
 Swedish, German, Finnish, Norwegian Bokmål and Danish — the same keys in every language, with no translated entry
 missing.
 The active language follows `hass.language`: `sv-SE` selects Swedish, `de-DE` (`de-AT`, `de-CH`) German, `fi-FI` Finnish, `nb-NO` Norwegian Bokmål, and `da-DK` Danish. Any language without a dictionary renders in English, and any missing key falls back to English rather than blank. Switching the Home Assistant
-language re-renders the card without a reload. Times in axis labels and slot
-descriptions are formatted for that same language.
+language re-renders the card without a reload.
+
+Numbers and clock times follow the number format and time format of your Home Assistant profile, like Home
+Assistant's own cards: `0,95` and `13:00` for a Swedish reader, `0.95` and `01:00 PM` for an American one. A price
+under 0.20 per kWh is written with three decimals, any other with two.
 
 Deliberately not translated: entity ids, config keys, service and attribute
 names, reason codes, and the messages the card writes to the browser console.
