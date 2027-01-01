@@ -13,9 +13,9 @@ from custom_components.heatpump_optimizer import const, coordinator as co, therm
 
 P = "--perturb" in sys.argv
 watched = {(0, 0): (3.0, const.COP_BASELINE_MIN_SAMPLES)}
-sensor = {const.CONF_COP_ENTITY: "sensor.cop", **({const.CONF_COP_SOURCE: const.METER_SOURCE_ESTIMATE} if P else {})}
+sensor = {const.CONF_COP_ENTITY: "sensor.cop", const.CONF_POWER_ENTITY: "sensor.p", **({const.CONF_COP_SOURCE: const.METER_SOURCE_ESTIMATE} if P else {})}
 graded = 0
-for name, cfg in (("cop sensor only", sensor), ("nothing", {}), ("power meter only", {const.CONF_POWER_ENTITY: "sensor.p"})):
+for name, cfg in (("cop sensor + power meter, no heat reading", sensor), ("nothing", {}), ("power meter only", {const.CONF_POWER_ENTITY: "sensor.p"})):
     cap = tm.probe_install(cfg)
     grade, why, _ = co.machine_score(watched, 0.0, cap.cop_measured(False))
     print(f"{name}: measured_heat={cap.measured_heat} grade={grade} reason={why}")
