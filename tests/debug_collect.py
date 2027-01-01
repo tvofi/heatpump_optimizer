@@ -3978,6 +3978,30 @@ R.check(
     str(set(replay_doc.STRUCTURED) - CONF),
 )
 
+# Every registered kind of house (zones, tanks, valves, hot water, tariffs) on every special
+# day: what its download's replay half says is the house that is running.
+import install_replay  # noqa: E402
+
+_changed, _named, _sealed_houses = [], set(), 0
+for _house in install_replay.load_register()["described"]:
+    for _day in install_replay.DAYS:
+        _running, _ = install_replay.materialize(install_replay.settings(_house["config"], _day))
+        _half = replay_doc.seal(replay_doc.document(
+            time_zone="UTC", window=(T0.isoformat(), T0.isoformat()), recorder_schema=None,
+            entry={"entry_id": "h", "data": _running, "options": {}}, inputs=(), published=(),
+            price_series_entity=None, states={}, conf=CONF), CONF)
+        _replayed, _sealed_houses = _half["entry"]["data"], _sealed_houses + 1
+        _named |= set(replay_doc.withheld({"data": _running}, _half, CONF))
+        if repr(ThermalParameters.from_config(_replayed)) != repr(ThermalParameters.from_config(_running)) or (
+                grid_fee.GridFeeSchedule.from_config(_replayed) != grid_fee.GridFeeSchedule.from_config(_running)):
+            _changed.append((_house["install"], _day))
+print(f"RESULT houses_sealed={_sealed_houses} unit=count")
+R.check(
+    "the replay half of every registered house, on every special day, is the same house to "
+    "the thermal model and the grid fee, with nothing withheld",
+    _sealed_houses >= 84 and not _changed and not _named, f"{_changed[:4]} {_named}",
+)
+
 # -- the collection: a damaged store, a cycle's publishes, a cut-off finish ----
 with tempfile.TemporaryDirectory() as tmp:
     Path(tmp, "k").write_text('{"version": 1, "data": {"a": NaN, "b": [1e999, 2.0]}}')
