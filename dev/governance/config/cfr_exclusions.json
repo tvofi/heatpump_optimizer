@@ -6,7 +6,7 @@
   "excluded_jobs": {
     "record": {
       "reason": "Detector lane, not a code gate: `record` fails whenever any merged pull request in <last v-tag>..origin/main lacks a disposition row, which is that job's refusal working as designed (#1194/D11-04 kept the step's exit code reaching the job). At every merge head the just-merged pull request is necessarily rowless until the next `record:` beat writes its row, so the job concludes failure at EVERY merge -- a by-design constant, not a change failure. The job is not a required context and must not become one.",
-      "citation": ".github/workflows/governance.yml, job `record`, its refusal-report step: \"REFUSED fails this job (D11-04): a rowless merge is the batch interval ... The job is not a required context and must not become one.\" The same predicate is re-applied by tools/release/stamp.py rule \"rows\" (#1301), which is why the red is by-design here rather than a defect to fix."
+      "citation": ".github/workflows/governance.yml, job `record`, its refusal-report step: \"REFUSED does not fail this job (card C5): a rowless merge is the batch interval ... The job is not a required context and must not become one.\" The same predicate is re-applied by tools/release/stamp.py rule \"rows\" (#1301), which is why the red is by-design here rather than a defect to fix."
     }
   },
   "diff_independent": {

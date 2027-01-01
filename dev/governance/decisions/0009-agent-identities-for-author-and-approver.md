@@ -258,10 +258,10 @@ file. The revision of 0008 step 2 is withdrawn: **the code owner is `@tvofi`**.
 **`.github/CODEOWNERS` already exists**, since #756 under 0008. It now names
 `@tvofi` on `CLAUDE.md`, `AGENTS.md`, `.claude/rules/`, `.cursor/rules/`,
 `tools/audit/briefs/` with `COMMON.md` unowned, `tests/README.md`,
-`tools/audit/README.md`, `tools/audit/harnesses/README.md`,
+`dev/audit/README.md`, the harnesses' README (deleted at `72826387ff4f`),
 `.github/PULL_REQUEST_TEMPLATE.md`, `.claude/skills/steward/SKILL.md`,
 `.claude/workflows/web-fragments.md`, `docs/decisions/` and itself. Every other
-path has no code owner. `docs/HANDOVER.md` is left out and leaves the policy
+path has no code owner. `dev/programme/HANDOVER.md` is left out and leaves the policy
 set: it carries state, not rules.
 
 **Step 6's rule carries both parameters**: `required_approving_review_count: 1`
@@ -281,7 +281,7 @@ request is not stated in GitHub's documentation and was not probed before step
 > checks themselves. `.github/CODEOWNERS` now names `@tvofi` on them too — the
 > six `.github/workflows/*.yml`, the hooks and their wiring, and the scripts
 > those workflows execute with an interpreter — and its header carries the
-> derivation. `tools/audit/round6/D11/fix/codeowners_gap.py` prints the surface
+> derivation. `dev/audit/rounds/round6/D11/fix/codeowners_gap.py` prints the surface
 > size and how many of its files an owner-carrying pattern matches: against the
 > pre-#1402 file that count was zero, and against the file this note describes
 > it is the surface size.
