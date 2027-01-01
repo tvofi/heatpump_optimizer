@@ -109,7 +109,7 @@ STUB
   run() { # <arm> <pushed line>... -> out, rc; the files approved and calls
     local arm=$1; shift
     : > "$w/approved"; : > "$w/calls"; rc=0
-    out=$(printf '%s\n' "$@" | env STUB="$w" ARM="$arm" PATH="$w/bin:$PATH" TMPDIR="$w/tmp" REPO=o/r RUNS_APPID="${APPID-77}" \
+    out=$(printf '%s\n' "$@" | env STUB="$w" ARM="$arm" PATH="$w/bin:$PATH" TMPDIR="$w/${TMP-tmp}" REPO=o/r RUNS_APPID="${APPID-77}" \
       RUNS_PEM="${PEM-$(cat "$w/key.pem")}" GITHUB_STEP_SUMMARY="$w/summary" APPROVE_WAIT_S=10 bash "$self" "$w/approved" 2>&1) || rc=$?
   }
   posts() { grep -oE 'runs/[0-9]+/approve' "$w/calls" | tr -dc '0-9\n' | paste -sd, -; }
@@ -129,6 +129,11 @@ STUB
   run nomint 'fix/a&b new'; ck "a refused mint warns and approves nothing" "$rc $(grep -c '^::warning::minting' <<< "$out") $(posts)" "0 1 "
   PEM=nokey run plain 'fix/a&b new'; ck "a key that cannot sign warns and approves nothing" "$rc $(grep -c '^::warning::signing' <<< "$out") $(posts)" "0 1 "
   APPID='' run plain 'fix/a&b new'; ck "no secret is a notice and no call" "$rc $(grep -c '^::notice::HPO_RUNS' <<< "$out") $(wc -l < "$w/calls" | tr -d ' ')" "0 1 0"
+  TMP=none run plain 'fix/a&b new'; ck "no private directory for the key warns and makes no call" "$rc $(grep -c '^::warning::no private directory' <<< "$out") $(wc -l < "$w/calls" | tr -d ' ')" "0 1 0"
+  cp "$self" "$w/alone.sh"; self=$w/alone.sh run plain 'fix/a&b new'
+  ck "without the mint beside it, it warns and makes no call" "$rc $(grep -c '^::warning::app_mint.sh' <<< "$out") $(wc -l < "$w/calls" | tr -d ' ')" "0 1 0"
+  rc=0; bash "$self" --aprove > /dev/null 2>&1 || rc=$?
+  ck "a mistyped flag is refused, not taken for a file" "$rc" 2
   rm -rf "${w:?}"
   echo "approve_bot_runs self-test: $n checks, $bad failed"
   [ "$bad" = 0 ]

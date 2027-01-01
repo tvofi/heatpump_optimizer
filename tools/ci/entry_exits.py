@@ -23,6 +23,8 @@ a row: tools/ci/refusal_sites.py counts those.
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import re
@@ -232,13 +234,16 @@ def planted(tree: Path) -> list[tuple[str, bool]]:
         ("an exit 1 for another reason is named", no_edit, py("raise SystemExit('crash')"), None, "without"),
         ("a green command that refuses is named", no_edit, py(no), py(no), "green command"),
         ("an anchor that is gone is named", swap("VERSION", "no such text", ""), py(no), None, "new anchor"),
+        ("and one that no workflow script holds", fragments("no such" + " text", ""), py(no), None, "new anchor"),
     )
     got = [(name, (want in why) if want else not why) for name, edit, red, green, want in cases
            for why in [drive(Row(name, edit, red, "REFUSED: x", green), tree)]]
     add("VERSION", "x")(tree)
     drive(Row("", add("zz_new", "x"), py(no), "REFUSED: x"), tree)
     left = subprocess.run(["git", "status", "--porcelain"], cwd=tree, capture_output=True, text=True, check=True).stdout
-    return [*got, ("each row leaves the tree as it found it", left == "")]
+    with contextlib.redirect_stderr(io.StringIO()):
+        bare = main([])
+    return [*got, ("each row leaves the tree as it found it", left == ""), ("a call with no mode is refused", bare == 2)]
 
 
 def self_test(only: list[str]) -> int:
