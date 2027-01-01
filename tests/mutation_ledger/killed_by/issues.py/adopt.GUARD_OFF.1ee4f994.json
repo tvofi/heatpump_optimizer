@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/issues.py:adopt GUARD_OFF 1ee4f994",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if domain != DOMAIN or not (lost or issue_id in _UNSCOPED):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

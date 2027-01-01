@@ -70,6 +70,11 @@
 # v12.0.0: Round 12. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+coord_grid_fee  # no hot water (#5093): windows and next window empty, hold 28 to 0 h, no disinfection cycle; 9 leaves, no plan value
+coord_minimal  # no hot water (#5093): windows and next window empty, hold 28 to 0 h, no disinfection cycle; 9 leaves, no plan value
+coord_pv_forecast_sensor  # no hot water (#5093): windows and next window empty, hold 28 to 0 h, no disinfection cycle; 9 leaves, no plan value
+coord_two_zone  # no hot water (#5093): windows and next window empty, hold 28 to 0 h, no disinfection cycle; 9 leaves, no plan value
+#
 # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
