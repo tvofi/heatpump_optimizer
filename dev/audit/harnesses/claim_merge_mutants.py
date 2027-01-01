@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """claim_merge_mutants.py -- one mutant per rule of the claimnotes driver, against its committed checks (R10-996-RUNNER-CLAIMS, #3066).
 
-Copies ``tests/`` and ``.gitattributes`` into a temporary directory and
+Copies ``tests/``, the package and ``.gitattributes`` into a temporary directory and
 applies each mutant below to the COPY of ``tests/env_drift.py`` (the tree is
 never written, so an interrupted run leaves nothing mutated). It runs the
 claim-file merge-driver section of ``tests/entities.py`` -- from its
@@ -59,14 +59,14 @@ MUTANTS = (
      "    if both_changed and _parse_claims(ours)[0] != _parse_claims(theirs)[0]:",
      "    if both_changed and not (\n        _parse_claims(base)[0] == _parse_claims(ours)[0]"
      " == _parse_claims(theirs)[0]\n    ):"),
-    ("S1-stamp-side-may-hold-claims", "        return not their_map\n", "        return True\n"),
-    ("S2-ours-stamp-side-may-hold-claims", "        return not our_map\n", "        return True\n"),
+    ("S1-stamp-side-may-hold-claims", "        return not their_map or (", "        return True or ("),
+    ("S2-ours-stamp-side-may-hold-claims", "        return not our_map or (", "        return True or ("),
     ("S3-stamp-moved-on-both-sides", "    if mine == was and main not in (was, None):",
      "    if main not in (was, None):"),
     ("S4-removed-stamp-is-a-release", "    if mine == was and main not in (was, None):",
      "    if mine == was and main != was:"),
     ("S5-no-release-stamp-arm",
-     "        if not _stamp_emptied_side(base, ours, theirs, our_map, their_map):\n"
+     "        if not _stamp_emptied_side(base, ours, theirs, base_map, our_map, their_map):\n"
      "            return None, []", "        return None, []"),
     ("M6-no-own-lines-check",
      "            return f\"the claims for '{name}' are neither side's own\"", "            pass"),
@@ -124,9 +124,9 @@ def main() -> int:
         shutil.copytree(ROOT / "tests", copy / "tests",
                         ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy(ROOT / ".gitattributes", copy / ".gitattributes")
-        # tests/harness.py lists the translations at import; the section reads nothing else there.
-        translations = "custom_components/heatpump_optimizer/translations"
-        shutil.copytree(ROOT / translations, copy / translations)
+        # tests/harness.py imports the package, and lists its translations
+        package = "custom_components/heatpump_optimizer"
+        shutil.copytree(ROOT / package, copy / package, ignore=shutil.ignore_patterns("__pycache__", "frontend"))
         target = copy / DRIVER
         rc, fails = run_section(copy)
         print(f"baseline   rc={rc} {'pass' if rc == 0 else 'FAIL ' + '; '.join(fails)}")
