@@ -3,3 +3,4 @@
 1798773242 HB alive
 1798773498 CKPT read diff; gate and harness running snapshot 520e7fa27e30
 1798773504 HB waits for done-drift
+1798773590 HB waits for done-gate
