@@ -1,0 +1,7 @@
+RESULT per_step[summer/1z/space]=0.903 [0.89..0.90] ratio solve_cpu=0.927 steps=103392->103392 over_reference=1.51->1.42 budget=3.99 over_budget=0 of 3
+RESULT per_step[summer/1z/space/valve]=0.890 [0.86..0.90] ratio solve_cpu=0.905 steps=103968->103968 over_reference=4.40->4.02 budget=4.62 over_budget=0 of 3
+RESULT per_step[summer/2z/space/valve-direct-slab]=0.725 [0.72..0.74] ratio solve_cpu=0.760 steps=242784->242784 over_reference=7.20->5.64 budget=27.45 over_budget=0 of 3
+RESULT per_step[summer/2z/space/wood-two-tank]=0.891 [0.88..0.90] ratio solve_cpu=0.900 steps=103392->103392 over_reference=7.16->6.48 budget=22.38 over_budget=0 of 3
+RESULT thread_factor=1.0000
+RESULT load1=2.38
+RESULT swapins=0 count

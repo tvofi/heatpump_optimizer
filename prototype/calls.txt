@@ -1,0 +1,8 @@
+RESULT 7aaeca63f4_calls=4049228 calls tottime 16.2 s
+RESULT 9b111749ab_calls=4707413 calls tottime 20.0 s
+RESULT origin/hot_calls=4848971 calls tottime 18.1 s
+RESULT origin/ste_calls=4875765 calls tottime 16.6 s
+RESULT thread_factor=1.0
+RESULT load1=7.13
+RESULT swapins=0
+prototype: 4602588 calls (origin/step-kernel beside it: 4875813)
