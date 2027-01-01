@@ -27,9 +27,9 @@ async def main(cfg):
     await setup([auto('day',**day),auto('button',phone_action='notify.mobile_app_x',**day),auto('night',**night),auto('off',notify_trouble=False,**day),wait])
     await asyncio.sleep(.5)
     print('automations',{s.entity_id:s.state for s in hass.states.async_all('automation')})
-    M=lambda u,g,t:{'entry_id':'e','group':g,'urgency':u,'title':'Home','message':t,'url':'/config/repairs','button':'Open'}
+    M=lambda u,g,t:{'entry_id':'e','id':t,'group':g,'urgency':u,'title':'Home','message':t,'url':'/config/repairs','button':'Open'}
     async def fire(m): 
-        log.clear(); hass.bus.async_fire('heatpump_optimizer_message',m); await asyncio.sleep(.4); return [(n,d['message'],bool(d.get('data'))) for n,d in log]
+        log.clear(); hass.bus.async_fire('heatpump_optimizer_message',m); await asyncio.sleep(.4); return [(n,d['message'],(d.get('data') or {}).get('tag')) for n,d in log]
     print('act_now pump  :',await fire(M('act_now','pump','fault')))
     print('look prices   :',await fire(M('look','prices','old prices')))
     print('log plan      :',await fire(M('log','plan','short')))

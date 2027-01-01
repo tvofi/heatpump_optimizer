@@ -82,4 +82,4 @@ action:
         data:
           title: "{{ title }}"
           message: "{{ text }}"
-          data: {tag: "heatpump_optimizer_{{ messages[0].group }}", url: "{{ messages[0].url }}", clickAction: "{{ messages[0].url }}", actions: [{action: URI, title: "{{ messages[0].button }}", uri: "{{ messages[0].url }}"}]}
+          data: {tag: "heatpump_optimizer_{{ messages[0].id }}", url: "{{ messages[0].url }}", clickAction: "{{ messages[0].url }}", actions: [{action: URI, title: "{{ messages[0].button }}", uri: "{{ messages[0].url }}"}]}

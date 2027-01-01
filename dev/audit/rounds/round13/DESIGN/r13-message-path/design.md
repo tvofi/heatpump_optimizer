@@ -1,6 +1,6 @@
 # R13-MESSAGE-PATH: one table of what the owner is told
 
-Base `d162a52a6a` (r13-hotfix-joined). Predecessor R13-SEAM-NOTICES, read at `0cae677e80` of `handoff-wip/r13-notices-wip` (handed-off head `4feb0aa9b3`). Design only; prototypes in `spike/`, `sketch.patch` applies to the predecessor and is not for merging. ADR-R13-011.
+Base `d162a52a6a` (r13-hotfix-joined). Predecessor R13-SEAM-NOTICES, read at `2c5945a0f7` of `handoff-wip/r13-notices-wip` (not handed over whole). Second round, after the review of `068cc75d49`. Design only; prototypes and their output in `spike/`, `sketch.patch` applies to the predecessor and is not for merging. ADR-R13-011.
 
 ## Owners
 
@@ -9,7 +9,7 @@ Base `d162a52a6a` (r13-hotfix-joined). Predecessor R13-SEAM-NOTICES, read at `0c
 | is a notice up, ignored or ended | `issues.py`: Home Assistant's repairs registry, read by a new `standing(hass, entry_id)` |
 | how urgent, which group, which button | **new, pure** `messages.py`: the table `MESSAGES`, `row_of`, `due` |
 | is the measured house too cold | **new, pure** `cold_watch.py`: `step(state, now, room_c, floor_c, heat_allowed)` |
-| what was told, and when | `notifier.py`: `Outbox`, in the store the notifier has |
+| what was told, when, and whether it has ended | `notifier.py`: `Outbox`, in the store the notifier has; the cold watch's state beside it |
 | which urgency goes out, and quiet hours | the blueprint's inputs now; rows of the settings table from R13-MESSAGE-FORM |
 
 `messages.py` is not in the roster's file list: R13-ALL-WELL's pure module reads the table, and `issues.py` imports Home Assistant.
@@ -18,7 +18,7 @@ Base `d162a52a6a` (r13-hotfix-joined). Predecessor R13-SEAM-NOTICES, read at `0c
 
 Check -> `issues.set_issue` -> registry. Payload -> the five detectors and the cold watch. Both -> `Outbox.sync` -> one event `heatpump_optimizer_message` -> blueprint -> phone. At the end of quiet hours the blueprint asks the action `heatpump_optimizer.get_messages` (`since`, `groups`; answers only) -> one message with what still stands.
 
-Event data: `entry_id`, `id`, `urgency`, `group`, `title` (the entry's name), `message`, `url`, `button`. The sync runs on each coordinator update and on `repairs_issue_registry_updated` for our domain, so a notice raised between updates is told too; a real core fires that once for two equal raises (`spike/ha_try.out`).
+Event data: `entry_id`, `id` (the first one's, where a message holds several), `urgency`, `group`, `title` (the entry's name), `message`, `url`, `button`. The sync runs on each coordinator update and on `repairs_issue_registry_updated` for our domain, so a notice raised between updates is told too; a real core fires that once for two equal raises (`spike/ha_try.out`).
 
 ## The table (`spike/messages.py`)
 
@@ -32,25 +32,53 @@ Urgency is one rule. **act now**: heat or hot water is failing now and the progr
 
 All 91 notice texts find a row: 6 act now, 82 look, 3 log. Groups: house, hot_water, pump, prices, plan, sensors, settings, money, manual.
 
-`due`: every act-now is told; of the rest one a group, and none while the group has something more urgent; each occurrence once. Log rows leave Repairs for one log line when they begin. An act-now notice gets severity error. A notice the owner ignored is not told. An id without a row, left by an older version, falls in group `other`, which nothing sends.
+`due`: every act-now is a message of its own. What else is new at that moment goes out as one message a group, a line for each. Each occurrence is told once. **A standing notice silences nothing**, with one exception, a second small table `EXPLAINS`: `house_cold` says what `plan_below_comfort_floor` and `comfort` say, and `plan_below_comfort_floor` what `comfort` says; the lower one is sent if it still stands when the upper has ended. Over all 9900 ordered pairs of ids only those three are silenced (`spike/check_rule.py`). The phone's tag is the message's `id`, not its group: a tag per group would let the second dead sensor replace the first on the screen.
+
+Log rows leave Repairs for one log line when they begin. An act-now notice gets severity error. A notice the owner ignored is not told. An id without a row, left by an older version, falls in group `other`, which nothing sends.
 
 Texts: a notice's message is its own title (92 characters at most in the four languages read), and the button opens Repairs with the rest. Only what has no notice needs new texts, in `strings.json` under `exceptions`: one string each, already under the language parity checks: comfort, input stale, plan stale, manual plan, and the receipt as five whole sentences (saving; with wood estimated; with wood not counted; no saving; below the meter floor), so every caveat of today's blueprint stays. `house_cold` and `cold_unwatched` are ordinary notice texts.
 
+## When an occurrence has ended
+
+`told` keeps an id until one of these holds; only then can it be told again.
+
+1. It was up in this run and is not now.
+2. The run is 3 h old (`SETTLE_S`, on the loop's own clock) and it has not come back. Before that "not up" proves nothing: after a restart a pump fault latches after 10 min, a plan notice waits for the first plan, a silent floor sensor for 60 min and a cycle, and the longest cycle is 120 min.
+3. Either way, an event's id ends only once its detector has answered in this run.
+
+Measured in a real core (`spike/restarts.py`): a fault, a plan under the floor and a silent sensor, over two restarts: **nothing told again**; with `SETTLE_S` 0 all three each time. Cost: a fault repaired while Home Assistant was down, and a new one within 3 h, is not told; it is in Repairs as an error. Refused: taking the check's own clear as the end. The floor-return watch and the plan notice both clear at the first payload, before they can judge.
+
 ## The cold alarm (`spike/cold_watch.py`)
 
-It stands when a thermometer reads more than 2 K under the floor for over 4 h and is not rising (0.2 K over the lowest of those 4 h). It ends within 0.5 K of the floor.
+It stands when a thermometer reads more than 2 K under the floor for over 4 h, no gap between readings over 3 h, and is not rising (0.2 K over the lowest of those 4 h). It ends within 0.5 K of the floor.
 
 | rule | general reason | false alarms without it, 108 simulated house-years |
 |---|---|---|
 | 4 h | airing, defrost and hot water end | 625 |
 | not rising | heat is arriving | 8; 1095 instead of 71 with a 4 h Off window each night |
-| lowest floor of the last 48 h | a raised floor or a return from away is no fault; slabs need two days | 83 |
-| the clock stands in the owner's Off windows | no heat was asked for | 215 instead of 71 |
+| an older, lower floor counts until the room is back within 0.5 K of the new one, 5 days at most | a raised floor or a return from away is no fault; how long the way takes is the house's | 83 with no memory; 48 h flat: see the return below |
+| an Off window sets the clock back to zero | no heat was asked for | 215 instead of 71 |
+| no silence over 3 h (longer than the longest cycle) | two bad readings are not four cold hours | two 12 °C readings 4.5 h apart raised it in a 21 °C house; now none |
 | a reading only | a plan's value is no evidence | by contract |
 
 With all: **0 alarms** in each of eight arms (calm, airing, open summer nights, sensor trips, raised minimum, away, a 0.5 K sensor, all together), six kinds of house, three climates. A dead pump in January is caught in 108 of 108, median 8.7 h after it stops, room 16.2 °C. The simulation is ours, with a stand-in for the plan: the tree holds no recorded year. Houses that cannot hold 2 K through an 8 h Off window do alarm (54); they are cold. Tried and dropped: 1.5 K and 3 h (12 false alarms, 2 h sooner), and a limit on the time to recover (2 false alarms, no gain).
 
-Inputs, all existing owners: `reading_ok["upper_floor_temperature"]` with `indoor_temperature`, else `rooms.measured_c` of the cycle's readings (the sketch's shortcut through the payload does not know two zones); the payload's `min_temperature`, which away lowers; none in mode off; `quiet_windows.step_actions` for the Off window, through one predicate `quiet_reason` also uses. The 48 h of floors goes in the notifier's store.
+**A long return** (`spike/houses.py`: the real `step`, 100 houses, 150 winter days, a pump that just holds 21 °C at -15 °C; a year of it is arm `awaylow` of `years.py`). Without any absence 1 of the 100 alarms.
+
+| floor memory | 10 days at 15, back to 21: healthy alarms | at 12, back to 20 | pump dies at the return: found, median / 90 % / longest |
+|---|---|---|---|
+| 48 h | 21 | 25 | 100, 12.9 / 52 / 52 h |
+| 72 h | 11 | 20 | 100, 12.9 / 70 / 76 h |
+| **until back, 5 days at most** | **4** | **3** | 100, 12.9 / 70 / 100 h |
+| the same, 10 days at most | 3 | 1 | as 5 days |
+
+Away at 16 °C: 1. `awaylow`, 36 houses over a year: 0 alarms, 8 with 48 h. The cost is the last column: a heavy slab whose pump dies on the very day of the return is found up to two days later than with 48 h. Once the room has been back, a dead pump is found as in any other week.
+
+**Off windows.** The clock starts anew after each, so the alarm needs a stretch of 4 h and two cycles without one. Where some day of the week has no such stretch (1 h in 4 or 2 h in 6, at any cycle; 1 h in 6 at a cycle of 60 min), a dead pump is never found, and **`cold_unwatched` says so**, in a second text that names the windows. `spike/windows.py` asks that rule and the real `step` over seven sets of windows, four cycles and three offsets: no house it calls watched goes unfound, and no house it calls unwatched is ever found. Refused: a second clock of 12, 24 or 48 h that Off windows do not stop. It finds the pump, and raises 75 to 336 alarms in 100 healthy houses with such windows, and 220 to 251 instead of 84 with one window of 8 h.
+
+**Over a restart** the whole state is stored (floors, the readings of 4 h, `since`, `standing`): at each cycle while the house is cold, else when a floor changes. Stored and read back before every cycle of 200 random houses, the state is the same throughout; in a real core a 16 °C house restarted after 1, 3, 4 or 13 h is told once, at 4.2 h.
+
+Inputs, all existing owners: `reading_ok["upper_floor_temperature"]` with `indoor_temperature`, else `rooms.measured_c` of the cycle's readings (the sketch's shortcut through the payload does not know two zones); the payload's `min_temperature`, which away lowers; none in mode off; `quiet_windows.step_actions` for the Off window, through one predicate `quiet_reason` also uses. The state goes in the notifier's store, under `cold`; the newest floor counts as in force until the first cycle after a start.
 
 ## Houses
 
@@ -59,6 +87,7 @@ Inputs, all existing owners: `reading_ok["upper_floor_temperature"]` with `indoo
 | room list, one zone | the list's mean, under its quorum rule |
 | two zones | the upper sensor; the lower floor and single rooms are not watched: a room closed by choice is no fault |
 | no room sensor, or a room list on a two-zone model | no alarm ever; the notice `cold_unwatched` says so, ends when a sensor is given, and can be ignored for good |
+| Off windows with no open stretch of 4 h and two cycles on some day | no alarm; `cold_unwatched` says so, in its second text, and ends when the windows or the cycle change |
 | room sensor stale | nothing starts or ends; the stale-input message goes out as today |
 | no hot water, no wood, no diverter | no row of theirs can stand |
 | pump set to hot water only | alarms if the house is 2 K under its minimum: the floor is still the owner's |
@@ -72,7 +101,8 @@ The five old events stay as documented. One seeded series of 4000 payloads in a 
 
 ## What a home sees on updating
 
-- Nothing is announced at the first start: what stands then counts as told.
+- Nothing that stood before is announced. A store with `sent` and no `told` is an older version's: `told` starts as `sent` (so last month's receipt is known by its month), every notice id Home Assistant's registry still holds from before the stop, up or not, and `cold_unwatched`. That is read in `async_load`, before any sync, so a sync before the first payload does no harm and no adoption window is needed; what begins after the update is told at once. Measured with a store an older version left: a registry event before the first payload, then the receipt, the first plan's notice, a fault latched again and the floor sensor's hour: none told; a new notice: told (`spike/restarts.py`).
+- A fresh install has no store: the receipt of a month that closed before it is taken as known at the first payload that carries it, as today.
 - Three notices leave Repairs. A cold house raises one; a house without a room sensor has one that says it is not watched.
 - An automation from the old blueprint works as before. Re-importing it keeps its inputs by name and moves it to the new event, so there are no doubles; a second automation beside the old one doubles, and the release note says so first.
 - After re-import: predicted cold waits for the morning, measured cold does not. `phone_action`, empty at first, adds the button; the notify entity takes title and text only, so a button needs the phone's own notify action.
@@ -87,7 +117,7 @@ The five old events stay as documented. One seeded series of 4000 payloads in a 
 
 ## Needed from R13-SEAM-NOTICES
 
-`notice_id(issue_id, entry_id)` as the registry's id for every notice of an entry; notices kept over a reload; `set_issue` the one writer; `translation_key` the text's key. If the id shape moves, `standing` moves with it. The coming store-save repair touches `_async_save`: keep its behaviour, add the key `told`.
+`notice_id(issue_id, entry_id)` as the registry's id for every notice of an entry; notices kept over a reload; `set_issue` the one writer; `translation_key` the text's key. If the id shape moves, `standing` moves with it. The coming store-save repair touches `_async_save`: keep its behaviour, add the keys `told` and `cold`.
 
 ## Commits, tests first
 
@@ -97,8 +127,23 @@ The five old events stay as documented. One seeded series of 4000 payloads in a 
 4. `notifier.py`: `Outbox`, the event, the registry listener.
 5. The action `get_messages` in `services.py` and `services.yaml`, its strings and icon; the blueprint; `docs/automations.md` and README. The UX-4 check in `tests/features.py` that the blueprint routes five events becomes: the docs name six, the blueprint routes the message.
 
-Failing tests: a dead pump in a stored trace raises `house_cold` once; that trace with `reading_ok` false raises none; a raised floor raises none; a look message in quiet hours is in the morning's answer, and one that ended is not; a restart repeats nothing; the first start tells nothing; an act-now beside another is told; an ignored notice is not; a shipped blueprint run in the nightly real core. Mutation targets: the four constants and each comparison of `step`, the group and urgency tests of `due`, what `Outbox` adopts, ends and holds. `years.py` becomes the healthy-year harness: 7 s an arm.
+Failing tests: a dead pump in a stored trace raises `house_cold` once; that trace with `reading_ok` false raises none; a raised floor raises none; a look message in quiet hours is in the morning's answer, and one that ended is not; two restarts repeat nothing, each check coming back after its own time, and with `SETTLE_S` 0 they do; an older version's store tells nothing that stood, with a sync before the first payload; a fresh install does not tell last month's receipt; for each group, a second notice beside a first is told; a house back from ten days at 15 °C raises none; windows of 2 h in 6 raise `cold_unwatched` and never `house_cold`; a cold house is told once over a restart; two bad readings raise none; an act-now beside another is told; an ignored notice is not; a shipped blueprint run in the nightly real core. Mutation targets: each constant and comparison of `step`, `EXPLAINS` and the group and urgency tests of `due`, `SETTLE_S`, what `Outbox` ends and holds, each source of `told_before`. `years.py` and `houses.py` become the healthy-year harness: 7 and 15 s an arm.
 
 ## Cost
 
-Sketch against the predecessor: architecture score dS -0.0007 (one more reader of the coordinator, from importing `services`); registering the action from `__init__.py` should remove it. Structure: no metric above the predecessor's, which itself is 4 over `class_excess_loc`. No budget is raised. The sketch leaves out the texts, the Off window, `cold_unwatched` and the registry listener. Hot files keep the plan's order. Owes R13-MESSAGE-FORM the group and urgency names, R13-ALL-WELL `messages.row_of` and `issues.standing`, R13-BACKUP-HEATER one row.
+Sketch against the predecessor: architecture score dS -0.0007 (one more reader of the coordinator, from importing `services`); registering the action from `__init__.py` should remove it. Structure: no metric above the predecessor's, which is within its budgets. No budget is raised. The sketch leaves out the texts, the Off window, `cold_unwatched` and the registry listener. Hot files keep the plan's order. Owes R13-MESSAGE-FORM the group and urgency names, R13-ALL-WELL `messages.row_of` and `issues.standing`, R13-BACKUP-HEATER one row.
+
+## Open, for the owner
+
+Each has a default the fixer can build on; the review asks for the rulings before the fixer starts.
+
+1. "The plan expects the house to get too cold" is sent at night today. May it wait for the morning, so that only a cold a thermometer measured wakes the owner? Default: yes.
+2. 2 K for 4 h. 1.5 K for 3 h finds a dead pump 2 h sooner and gives about one false alarm in nine house-years. Default: 2 K and 4 h.
+3. `solve_shortened`, `solve_worker_fallback` and `lower_floor_modelled` leave Repairs for the log. Default: all three.
+4. Settings and offers stay off the phone, with a switch to turn them on. Default: yes.
+
+## For the fixer
+
+- With two entries the morning message must group by entry: today's sketch joins both under the first one's name.
+- A log row's line is written when its cause begins; `set_issue` in the sketch writes it at every call.
+- Read the predecessor's final form first. `clear_unraised` ends only what a reload left up, not what a restart did; the 3 h above cover both.

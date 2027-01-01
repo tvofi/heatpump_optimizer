@@ -46,18 +46,24 @@ def row_of(key: str) -> Row:
     return MESSAGES.get(max((k for k in MESSAGES if key.startswith(k)), key=len, default=""), UNLISTED)
 
 
-def due(standing: Mapping[str, str], sent: Mapping[str, str]) -> list[str]:
-    """What to send now, trouble first: each act-now; of the rest one a group, and none where the group has more urgent.
+#: What a row says already, by id: the one above is the cause or the better words of the one below, so the one below is
+#: not sent while the one above stands. Nothing else silences a message.
+EXPLAINS: Final[dict[str, tuple[str, ...]]] = {
+    "house_cold": ("plan_below_comfort_floor", "comfort"), "plan_below_comfort_floor": ("comfort",),
+}
+
+
+def due(standing: Mapping[str, str], sent: Mapping[str, str]) -> list[list[str]]:
+    """What to send now, trouble first: each act-now by itself; what else is new, one message a group with all of it.
 
     Both map a message's id to the key of its occurrence.
     """
-    heads: set[str] = set()
-    out: list[str] = []
-    for key in sorted(standing, key=lambda k: RANK[row_of(k).urgency]):
-        row = row_of(key)
-        if row.urgency == "log" or (row.urgency != "act_now" and row.group in heads):
-            continue
-        heads.add(row.group)
-        if sent.get(key) != standing[key]:
-            out.append(key)
-    return out
+    explained = {below for above in standing for below in EXPLAINS.get(above, ())}
+    new = [k for k in sorted(standing, key=lambda k: RANK[row_of(k).urgency])
+           if row_of(k).urgency != "log" and k not in explained and sent.get(k) != standing[k]]
+    out = [[k] for k in new if row_of(k).urgency == "act_now"]
+    rest: dict[str, list[str]] = {}
+    for k in new:
+        if row_of(k).urgency != "act_now":
+            rest.setdefault(row_of(k).group, []).append(k)
+    return out + list(rest.values())

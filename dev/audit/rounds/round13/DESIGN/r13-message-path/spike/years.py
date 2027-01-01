@@ -2,7 +2,8 @@
 
 The plan is stood in for by its worst healthy behaviour: it rides the floor (+0.3 K), holds heat back in
 dear hours only while the room is over the floor, and never preheats before a raised floor or a return.
-usage: year.py <arm> ; arm = calm|air|night|trip|raise|away|quietoff|coarse|all|dead
+usage: years.py <arm> <floor memory h> <clock back to zero in Off windows 0|1> <Off window's end h> [every n-th house for cold_watch.step()]
+arm = calm|air|night|trip|raise|away|awaylow|quietoff|coarse|all|dead ; awaylow: 10 days at 15 and back to 21
 """
 import sys, time, numpy as np
 arm=sys.argv[1]; rng=np.random.default_rng(13); DT=1/6; N=int(365*24/DT)
@@ -14,13 +15,18 @@ mean,sw=[np.array([C[c][i] for _,c,_ in cells],float) for i in range(2)]
 has=cs>0; csd=np.where(has,cs,1)
 noise=np.zeros((366,M)); e=rng.normal(0,2.,(366,M))
 for d in range(1,366): noise[d]=.8*noise[d-1]+e[d]
-FLOOR=20.; size=ua*(21-(mean-sw-14))*1.15
+FLOOR=21. if arm=='awaylow' else 20.; size=ua*(21-(mean-sw-14))*1.15
 U=lambda p: rng.random((366,M))<p
 dear=rng.integers(0,24,(366,M)); dearlen=rng.integers(2,7,(366,M)); dhw=rng.integers(0,23,(366,M))
 air_d=U(.5); air_h=rng.integers(6,22,(366,M)); air_len=rng.choice([.17,.5,1,2],(366,M),p=[.5,.3,.15,.05])
 nightair=U(.3); trip=U(.01); trip_h=rng.integers(0,22,(366,M)); raised=U(.03); away=np.zeros((366,M),bool)
 for m in range(M):
     for s in rng.integers(0,355,4): away[s:s+rng.integers(2,9),m]=True
+if arm=='awaylow':
+    away[:]=False
+    for m in range(M):
+        for s in rng.integers(0,350,4): away[s:s+10,m]=True
+SUB=int(sys.argv[5]) if len(sys.argv)>5 else 9
 on=lambda a: arm==a or arm in('all','dead','deadquiet') and a not in('quietoff','coarse')
 QE=int(sys.argv[4]); MEM=int(sys.argv[2]); PAUSE=int(sys.argv[3])
 TR=[]; RULES=[(2.,4,1e9),(2.,4,0),(2.,0,1e9),(1.5,3,1e9)]  # the rule; without `not rising`; without the hold; lower and sooner; TR=[]  # b: hours within which the rise must bring the room back
@@ -32,7 +38,7 @@ for i in range(steps):
     t=i*DT; d=int(t//24); h=t%24
     To=mean-sw*np.cos(2*np.pi*(t/24-20)/365)+noise[d]-3.5*np.cos(2*np.pi*(h-3)/24)
     fl=np.full(M,FLOOR)
-    if on('away'): fl=np.where(away[d],16.,fl)
+    if on('away') or arm=='awaylow': fl=np.where(away[d],16. if arm!='awaylow' else 15.,fl)
     if on('raise') and h>=8: fl=np.where(raised[d]&(fl==FLOOR),fl+2,fl)
     want=fl+.3+(.5 if 6<=h<22 else 0)
     q=np.clip((want-T)*ua*6+ua*(want-To),0,size)
@@ -48,7 +54,7 @@ for i in range(steps):
     if on('trip'): x=np.where(trip[d]&(h>=trip_h[d])&(h<trip_h[d]+1),12.,x)
     ring[i%(L+1)]=x
     fr[i%len(fr)]=fl; fj=fr.min(0) if MEM else fl
-    TR.append((x[::9].copy(),fl[::9].copy()))
+    TR.append((x[::SUB].copy(),fl[::SUB].copy()))
     if t==STOP: pre=st.copy()
     if t<24*5: continue
     g=fj-x; under+=(g>1)*DT; truelow=np.maximum(truelow,fl-T)
@@ -76,5 +82,5 @@ for j in J:
         h=(i*DT)%24
         s2=cw.step(s,z+timedelta(minutes=10*i),float(a[j]),float(b[j]),not(arm in('quietoff','deadquiet') and (h>=22 or h<QE)))
         c+=(s2.standing and not s.standing and i*DT>=120); s=s2
-    tot+=c; diff+=abs(int(c)-int(n[0][::9][j]))
+    tot+=c; diff+=abs(int(c)-int(n[0][::SUB][j]))
 print('   scalar cold_watch on',len(J),'of the houses: alarms',tot,'difference from the simulation',diff,f'{(time.time()-t1)/len(TR)/len(J)*1e6:.0f} us a step')
