@@ -173,5 +173,47 @@
   "holds": true,
   "how": "web search of 2027-01-01, result summary read, page not opened: byggahus.se",
   "found": "38 degC is the usual mixer setting, so water at 45 degC is mixed down"
+ },
+ "cop_medians": {
+  "holds": false,
+  "how": "web search of 2027-01-01, result summary read, page not opened (host refused by this session's network policy): versusindex.com, 996 air-to-water models; heatpumpdatabase.com gives 5.05 for ground source",
+  "air_a7w35": 4.73,
+  "ground_b0w35": 5.14,
+  "found": "median 4.73 at A7/W35 and 5.14 at B0/W35"
+ },
+ "fresh_water_primary": {
+  "holds": false,
+  "how": "web search of 2027-01-01, result summary read, page not opened (host refused by this session's network policy)",
+  "found": "ModvFresh maker's sheet: store at most 70 degC against scale; Wolf: at least 60, ideally 60 to 70; SHKwissen: at most 70, 65 or 60 by water hardness"
+ },
+ "radiator_response": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened (host refused by this session's network policy)",
+  "found": "radiators warm in 15-25, 20-40 or 30-40 minutes by three guides, so three times about 20 minutes is an hour; heavy floors take 1-2 to 2-8 hours. The forum post itself is not named and was not found"
+ },
+ "dhw_changeover_trip": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened (host refused by this session's network policy)",
+  "found": "pmmag.com on switching heat pumps between hot water and space duty: an undersized changeover valve can trip the unit; Nu-Heat: a closed zone valve to the cylinder raises the high-pressure alarm"
+ },
+ "three_phase": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened (host refused by this session's network policy)",
+  "found": "two Swedish guides (smistaelinstallation.se, faktabanken.nu and similar): the great majority, or almost all, of villas have three phases at the panel; no official statistic found"
+ },
+ "return_target_control": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened (host refused by this session's network policy)",
+  "found": "Luxtronik manuals: a further compressor stage cuts in when the return is further below its target than the hysteresis, and the inverter function varies the compressor's frequency; the sentence itself calls it an assumption and the range not measured"
+ },
+ "shi_10103": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened (host refused by this session's network policy)",
+  "found": "a haustechnikdialog.de post correcting the Smart Home Interface register list names 10103 a return limit; the integration's own label was not read"
+ },
+ "shi_10104": {
+  "holds": true,
+  "how": "web search of 2027-01-01, result summary read, page not opened (host refused by this session's network policy)",
+  "found": "the same haustechnikdialog.de post names 10104 a minimum; the integration's own label was not read"
  }
 }

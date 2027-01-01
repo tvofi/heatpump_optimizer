@@ -213,3 +213,12 @@ def ha_yaml():
     code = "import json,sys; from homeassistant.const import __version__ as v; from homeassistant.components import lovelace as l; c = l.CONFIG_SCHEMA(json.loads(sys.argv[1]))['lovelace']; print(json.dumps([v, c['resource_mode']]))"
     v, mode = json.loads(subprocess.run([py, "-I", "-c", code, json.dumps(yaml.safe_load(block))], capture_output=True, text=True, check=True).stdout.splitlines()[-1])
     return mode == "yaml", f"Home Assistant {v} takes the example as resource_mode {mode!r}: resources listed in YAML load only with 'yaml'"
+
+
+def cop_typical():
+    """The efficiency the field asks for, at the model's own reference point, beside the recorded medians of products sold."""
+    from heatpump_optimizer.thermal_model import ThermalParameters
+    q = ThermalParameters()
+    s = json.loads((HERE / "sources.json").read_text(encoding="utf-8"))["cop_medians"]
+    air, ground = s["air_a7w35"], s["ground_b0w35"]
+    return 3.0 <= air <= 4.0 and 4.0 <= ground <= 5.0, f"the model takes the figure at {q.cop_reference_temp:g}/{q.cop_flow_reference_temp:g} degC; recorded medians: air to water {air} at 7/35, ground source {ground} at 0/35 ({s['how']})"

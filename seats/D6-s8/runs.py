@@ -236,7 +236,19 @@ def cold_tank():
     v = list(got.values()); return v[0] >= v[1] > v[2] and v[2] < 60.0, f"warmest the tank gets, degC: {got}"
 
 
-NAMES = ("wider_band", "night_lower", "idle_lower", "heavy_house", "big_slab", "big_tank", "tight_tank", "sun_over_max", "mass_slows", "upper_mass", "loss_law",
+def week_away():
+    """One week at the away temperature against a house held one degree cooler, by the integration's own monthly figure;
+    the degree overtakes the week after ``weeks`` weeks of heating."""
+    from heatpump_optimizer.const import DEFAULT_AWAY_TEMPERATURE as away
+    s, got = _s(), {}
+    opt, p = s.build(min_temp=14.0, comfort_temp_night=21.0)
+    for h in (1, 9, 17):
+        gone, cooler = (s.figure(opt, p, {"comfort_temp_day": t, "comfort_temp_night": t}, s.inputs(h, s.start())) for t in (away, 20.0))
+        got[h] = {"away": round(gone * 7 / 30.4, 1), "degree": round(cooler * 7 / 30.4, 1), "weeks": round(gone / cooler, 1)}
+    return all(g["weeks"] > 26 for g in got.values()), f"money a week at {away:g} degC and at 20 instead of 21, and the weeks after which the degree has saved more: {got}"
+
+
+NAMES = ("week_away", "wider_band", "night_lower", "idle_lower", "heavy_house", "big_slab", "big_tank", "tight_tank", "sun_over_max", "mass_slows", "upper_mass", "loss_law",
          "slab_transfer", "open_plan", "modelled_drift", "emitters", "finer_steps", "pid_time", "floor_binds", "cop_ratio", "two_floors", "stove_heat", "cold_tank")
 if __name__ == "__main__":
     import json
