@@ -358,6 +358,10 @@ class SavingsMonth(TypedDict, total=False):
     # What the plan saved by delivering less comfort than the schedule:
     # published beside ``savings_sek``, not netted out of it.
     comfort_sek: float
+    # The rest of ``savings_sek``, on rows that state one: the metered kWh at the
+    # thermostat's mean price less at their own, and the kWh it did not buy.
+    cheaper_hours_sek: NotRequired[float]
+    less_energy_sek: NotRequired[float]
     # Per heat source, its estimated fuel cost subtracted from ``savings_sek``
     # (``ledger.FUEL_LINE_PREFIX``); absent where the month booked none.
     fuel_sek: NotRequired[dict[str, float]]
@@ -760,6 +764,7 @@ class Pv(TypedDict, total=False):
 class DhwCandidate(TypedDict):
     setpoint: int
     cost_per_day: float
+    cost_per_month: float
     meets_heaviest_window: bool
 
 

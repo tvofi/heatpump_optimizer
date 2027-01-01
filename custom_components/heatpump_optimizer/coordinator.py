@@ -7402,8 +7402,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         tariff = self._capacity_tariff()
         if tariff.enabled:
-            self._peak_tracker.advance(when, tariff)
-            for month, peak_kw in self._peak_tracker.billing_statements(tariff):
+            for month, peak_kw in self._peak_tracker.billing_statements(tariff, when):
                 self._ledger.book_capacity(month, peak_kw, tariff.price_per_kw)
         self._month_reports, closed = roll_receipts(
             self._ledger, self._month_reports, month_key(when), self._freeze_month_report

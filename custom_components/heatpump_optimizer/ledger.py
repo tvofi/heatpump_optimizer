@@ -972,6 +972,13 @@ def build_savings_row(
     below_floor = not old_basis and below_meter_floor(
         ledger.line(key, baseline_name)["kwh"], actual["kwh"])
     stated = None if old_basis or below_floor or unpriced else saved
+    stored_sek, comfort_sek = round(stored_sek, 2), round(comfort_sek, 2)
+    if stated is not None:
+        baseline = ledger.line(key, baseline_name)
+        hours = actual["kwh"] * baseline["sek"] / baseline["kwh"] - actual["sek"] if baseline["kwh"] > 0 else 0.0
+        extra["cheaper_hours_sek"] = round(hours * line_factor, 2)
+        extra["less_energy_sek"] = round(
+            stated - stored_sek - comfort_sek - extra["cheaper_hours_sek"] + sum(extra.get("fuel_sek", {}).values()), 2)
     return {
         "month": key,
         "baseline_sek": baseline_sek,
@@ -983,8 +990,8 @@ def build_savings_row(
         "estimated": estimated,
         "meter_calibration": None if calibration is None else round(calibration, 3),
         "calibration_basis": calibration_basis,
-        "stored_heat_sek": round(stored_sek, 2),
-        "comfort_sek": round(comfort_sek, 2),
+        "stored_heat_sek": stored_sek,
+        "comfort_sek": comfort_sek,
         **extra,
     }
 

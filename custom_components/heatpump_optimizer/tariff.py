@@ -312,15 +312,6 @@ class PeakTracker:
         self._window_key, self._window_factor, self._window_samples = "", 1.0, 0
         self._window_sum = self._window_wsum = self._window_weight = 0.0
 
-    def advance(self, when: datetime, tariff: CapacityTariff) -> None:
-        """Close the open window once ``when`` is at or past its end."""
-        opened = self._window_key.partition("|")[0]
-        window = max(1, int(tariff.window_minutes))
-        now = _window_slot(when, window).isoformat()
-        if opened and opened != now and utc_elapsed_seconds(when, datetime.fromisoformat(opened)) > 0:
-            self._close_window(tariff)
-            self._clear_window()
-
     def _window_mean(self) -> float | None:
         """The open window's running average, weighted where possible."""
         if self._window_weight > 0:
@@ -383,12 +374,18 @@ class PeakTracker:
         """The peak level the bill is currently based on, in kW."""
         return _billed_peak_kw(self.peaks, tariff)
 
-    def billing_statements(self, tariff: CapacityTariff) -> list[tuple[str, float]]:
+    def billing_statements(self, tariff: CapacityTariff, when: datetime) -> list[tuple[str, float]]:
         """(month, billed peak kW) for the closed month, if any, then this one.
 
         What a settlement books (#2230): the closed month's final figure,
-        last window included, and the open month's running one.
+        last window included, and the open month's running one. A window that
+        ended by ``when`` is closed first, whoever observes or settles first.
         """
+        opened = self._window_key.partition("|")[0]
+        now = _window_slot(when, tariff.window_minutes).isoformat()
+        if opened and opened != now and utc_elapsed_seconds(when, datetime.fromisoformat(opened)) > 0:
+            self._close_window(tariff)
+            self._clear_window()
         statements = [(self.month, self.billed_peak_kw(tariff))]
         if self.closed_month:
             statements.insert(
