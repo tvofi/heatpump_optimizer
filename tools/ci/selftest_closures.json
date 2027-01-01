@@ -9990,6 +9990,7 @@
     "tests/layout.py",
     "tests/run.sh",
     "tests/structure_budgets.json",
+    "tests/throwaway_git.py",
     "tools/**"
    ],
    "probes": [],
