@@ -978,11 +978,10 @@ def nzone_flow_set(
         flows = _bent_flows(p, circs, zone_loss_kw_k, outdoor, targets, default, room_heat_kw)
     else:
         flows = _straight_flows(p, circs, zone_loss_kw_k, outdoor, targets, default, room_heat_kw)
-    if (p.emitter_evidence <= 0.0 and not p.emitter_output) or not p.valve_flow_written:
+    if p.emitters_rated or not p.valve_flow_written:
         return flows
-    limit, today = _written_flow_cap(p), replace(p, emitter_evidence=0.0, emitter_output=())
-    base = nzone_flow_set(today, zone_loss_kw_k, outdoor, valve_targets, room_heat_kw)
-    return [min(f, max(limit, b)) for f, b in zip(flows, base)]
+    limit = _written_flow_cap(p)
+    return [min(f, limit) for f in flows]
 
 
 def _nzone_steady(
