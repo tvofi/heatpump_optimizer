@@ -15825,7 +15825,7 @@ R.check(
 R.section("R13-BLUEPRINTS: each blueprint reads what the integration publishes")
 import yaml as _r13b_yaml  # noqa: E402
 from heatpump_optimizer import manual_plan as _r13b_mp  # noqa: E402
-from heatpump_optimizer.price_model import day_rank as _r13b_rank  # noqa: E402
+from heatpump_optimizer.price_model import price_now as _r13b_price_now  # noqa: E402
 
 try:
     from jinja2.nativetypes import NativeEnvironment as _r13b_Env
@@ -15875,13 +15875,19 @@ def _r13b_render(text, **ctx):
     return out.strip() if isinstance(out, str) else out
 
 
+
+
+def _r13b_rank(current, rows, now, fee_at):
+    return _r13b_price_now(current, rows, now, fee_at)["price_day_rank"]
+
+
 # -- the price the day is at ------------------------------------------------
 _r13b_midnight = datetime(2026, 1, 15, tzinfo=timezone.utc)
 _r13b_rows = [
     {"starts_at": (_r13b_midnight + timedelta(hours=h)).isoformat(), "total": 1.0 if h < 12 else 2.0}
     for h in range(48)
 ]
-_r13b_no_fee = lambda steps: []
+_r13b_no_fee = lambda at: 0.0
 _r13b_noon = _r13b_midnight + timedelta(hours=13)
 _r13b_ranks = (
     _r13b_rank(1.0, _r13b_rows, _r13b_noon, _r13b_no_fee),
@@ -15891,20 +15897,20 @@ _r13b_ranks = (
     _r13b_rank(1.0, [], _r13b_noon, _r13b_no_fee),
 )
 R.check(
-    "day_rank reads the cheap half of a two-level day as 0.25 and the dear half as 0.75",
+    "the day rank reads the cheap half of a two-level day as 0.25 and the dear half as 0.75",
     _r13b_ranks[:2] == (0.25, 0.75), repr(_r13b_ranks),
 )
 R.check(
-    "day_rank is None without a current price or a published day",
+    "the day rank is None without a current price or a published day",
     _r13b_ranks[3:] == (None, None), repr(_r13b_ranks),
 )
 R.check(
-    "day_rank adds the fee the current price was built with",
-    _r13b_rank(3.0, _r13b_rows, _r13b_noon, lambda steps: [1.0] * len(steps)) == 0.75,
+    "the day rank adds the fee the current price was built with",
+    _r13b_rank(3.0, _r13b_rows, _r13b_noon, lambda at: 1.0) == 0.75,
     "fee not applied",
 )
 R.check(
-    "day_rank of a flat day is one half",
+    "the day rank of a flat day is one half",
     _r13b_rank(1.0, [{"starts_at": r["starts_at"], "total": 1.0} for r in _r13b_rows],
                _r13b_noon, _r13b_no_fee) == 0.5,
     "not one half",

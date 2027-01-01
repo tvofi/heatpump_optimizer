@@ -648,18 +648,11 @@ class CurrentSetpointSensor(HeatPumpOptimizerSensorBase):
 
     @property
     def native_value(self) -> float | None:
-        if self.coordinator.data:
-            action = _mapping(self.coordinator.data.get("current_action", {}))
-            return _as_float(action.get("setpoint"))
-        return None
+        return _as_float(_mapping(self._data().get("current_action")).get("setpoint"))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        if self.coordinator.data:
-            return zone_setpoint_attributes(
-                self.coordinator.data.get("current_action", {})
-            )
-        return {}
+        return zone_setpoint_attributes(self._data().get("current_action"))
 
 
 class CurrentPowerSensor(HeatPumpOptimizerSensorBase):
@@ -671,9 +664,7 @@ class CurrentPowerSensor(HeatPumpOptimizerSensorBase):
 
     @property
     def native_value(self) -> float | None:
-        if self.coordinator.data:
-            return commanded_power_kw(self.coordinator.data.get("current_action"))
-        return None
+        return commanded_power_kw(self._data().get("current_action"))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

@@ -31,7 +31,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Mapping, TypedDict
 
 import aiohttp
 import numpy as np
@@ -835,32 +835,34 @@ def known_prices_for(
     return known
 
 
-def day_rank(
-    current: float | None, entries: list[dict[str, Any]], now: datetime,
-    fee_fn: Any, local_fn: Any = None,
-) -> float | None:
-    """Where ``current`` sits among today's published all-in prices, 0 to 1.
+class PriceNow(TypedDict):
+    current_price: float | None
+    price_day_rank: float | None
 
-    The share of the day's quarter-hours that are cheaper, plus half the share
-    that cost the same, so a flat day reads 0.5. ``fee_fn`` is the fee series
-    the current price was built from. ``None`` without a current price or
-    with no published price from local midnight on.
+
+def price_now(
+    current: float | None, entries: list[dict[str, Any]], now: datetime,
+    fee_at: Any, local_fn: Any = None,
+) -> PriceNow:
+    """``current``, and where it sits among today's published all-in prices.
+
+    The rank is the share of the day's quarter-hours that are cheaper, plus
+    half the share that cost the same, so a flat day reads 0.5. ``fee_at``
+    gives the fee the current price was built with, at an instant. ``None``
+    without a current price or a published price from local midnight on.
     """
-    if current is None:
-        return None
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
     steps = [
         at for at in utc_step_starts(midnight, 100, timedelta(minutes=15), 0)
         if at.date() == now.date()
     ]
-    day = np.asarray(known_prices_for(entries, steps, local_fn), dtype=float)
-    if not day.size:
-        return None
-    fees = np.asarray(fee_fn(steps), dtype=float)
-    if fees.size:
-        day = day + fees[: day.size]
+    known = [] if current is None else known_prices_for(entries, steps, local_fn)
+    if current is None or not known:
+        return {"current_price": current, "price_day_rank": None}
+    day = np.array([spot + (fee_at(at) or 0.0) for spot, at in zip(known, steps)])
     same = np.isclose(day, current, rtol=0.0, atol=1e-9)
-    return float(np.mean((day < current) & ~same) + np.mean(same) / 2.0)
+    rank = float(np.mean((day < current) & ~same) + np.mean(same) / 2.0)
+    return {"current_price": current, "price_day_rank": rank}
 
 
 def covers_now(
