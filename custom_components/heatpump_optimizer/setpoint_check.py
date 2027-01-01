@@ -190,8 +190,10 @@ def _dhw(hass: Any, config: dict[str, Any], params: Any, gated: Any = None, entr
     # A reading that is the pump-duty arbiter's own write is a step decision,
     # not a set-point below the disinfection floor: the arbiter writes the
     # cycle's temperature itself on a cycle step (``pump_arbiter.dhw_gated``).
+    # Without hot water nothing is held or disinfected, so no write is offered.
     active = (
-        bool(entity_id)
+        bool(params.dhw_enabled)
+        and bool(entity_id)
         and pump is not None
         and pump < on_step_c - MIXING_VALVE_WRITE_EPSILON
         and not (gated and gated(pump))

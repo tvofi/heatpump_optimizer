@@ -13197,6 +13197,12 @@ R.check(
     f"{_sf_plants}",
 )
 
+_sf_off = {dhw: _fl_aio.run(_sf_setpoint(70, pump="50", dhw=dhw)) for dhw in (True, False)}
+R.check(
+    "D12-s2-78: a house without hot water is offered no write to the set-point entity it left behind",
+    _sf_off == {True: ("60", [60.0], []), False: (None, [], [])}, f"{_sf_off}",
+)
+
 # -- D6-s11-04: a layout refusal speaks the setup page's words ------------------
 _SF_PLANTS = ({"two_zone_mode": "off"},
               {"two_zone_mode": "on", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0},
