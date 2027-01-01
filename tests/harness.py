@@ -36,7 +36,7 @@ for _d in (_TESTS_DIR, _HASTUB_DIR):
 os.environ["PYTHONPATH"] = os.pathsep.join(_env_pp)
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady, HomeAssistantError
 from heatpump_optimizer.thermal_model import ThermalParameters
 
 # What a house with a separate tank answers where the arbiter reads the parameters bare. It is taken from the real object.
@@ -337,8 +337,7 @@ class FakeServices:
             if isinstance(target, str):
                 st = self._states.get(target)
                 if st is not None and str(getattr(st, "state", "")) == "unavailable":
-                    self.skipped_calls.append((domain, service, data))
-                    return None
+                    return self._skipped(domain, service, data, kwargs)
             elif isinstance(target, (list, tuple, set)):
                 kept = [
                     eid for eid in target
@@ -349,8 +348,7 @@ class FakeServices:
                     )
                 ]
                 if target and not kept:
-                    self.skipped_calls.append((domain, service, data))
-                    return None
+                    return self._skipped(domain, service, data, kwargs)
                 if len(kept) != len(target):
                     data = {**data, "entity_id": kept}
         self.calls.append((domain, service, data))
@@ -361,6 +359,12 @@ class FakeServices:
         schema = self._schemas.get((domain, service))
         payload = schema(dict(data or {})) if schema is not None else dict(data or {})
         return await handler(FakeServiceCall(domain, service, payload, context))
+
+    def _skipped(self, domain, service, data, kwargs) -> None:
+        """No target left. Upstream's entity_service_call then returns, or, asked for a response, raises."""
+        self.skipped_calls.append((domain, service, data))
+        if kwargs.get("return_response"):
+            raise HomeAssistantError("Service call requested response data but did not match any entities")
 
     def has_service(self, domain, service) -> bool:
         """Upstream ``ServiceRegistry.has_service``: both names compare lower-cased."""

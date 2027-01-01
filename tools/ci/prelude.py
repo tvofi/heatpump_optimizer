@@ -49,12 +49,16 @@ deferred to, measured by a ghapi.Meter; it decides nothing and never fails the j
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))                      # -I drops the script's directory
@@ -1430,6 +1434,15 @@ def self_test() -> int:
           [k for k in owed_needs(shard_run(three)) if "fast" in k], [f"tests / {f}" for f in three])
     check("#3902: a re-run's re-queued shard is requeued",
           requeued(shard_run(three, unfinished=(three[2],), attempt=2)), [f"tests / {three[2]}"])
+    # main()'s own verdict, over stubbed outputs (#5352)
+    with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()) as said, contextlib.redirect_stdout(io.StringIO()):
+        event = Path(d, "event.json")
+        event.write_text("{}")
+        rcs = []
+        for why in ("a planted refusal", ""):
+            with mock.patch.multiple(sys.modules[__name__], outputs=lambda *a, **k: ({"workset": ""}, why), context=lambda *a: {}):  # noqa: B023
+                rcs.append(main([], lambda *a, **k: None, {"GITHUB_EVENT_PATH": str(event), "GITHUB_EVENT_NAME": "pull_request"}))
+    check("main: a refusal exits 1 and says why, none exits 0 (null)", (rcs, "FAIL a planted refusal" in said.getvalue()), ([1, 0], True))
     print(f"prelude self-test: {n} checks, {fails} failed")
     return 1 if fails else 0
 

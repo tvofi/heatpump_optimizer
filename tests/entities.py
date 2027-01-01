@@ -3917,8 +3917,21 @@ def _p2_match_defrost_decides(n, parents):
         isinstance(n, ast.Attribute)
         and n.attr == "defrosting"
         and isinstance(n.ctx, ast.Load)
-        and _p2_decides(n, parents)
+        and (_p2_decides(n, parents) or _p2_copy_decides(n, parents))
     )
+
+
+def _p2_copy_decides(n, parents):
+    """Whether a local copy of ``n``, ``d = s.defrosting``, decides in the same function; handed to the owner it does not."""
+    par = parents.get(n)
+    if not (isinstance(par, ast.Assign) and par.value is n and [type(x) for x in par.targets] == [ast.Name]):
+        return False
+    scope = par
+    while scope in parents and not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        scope = parents[scope]
+    return any(isinstance(u, ast.Name) and isinstance(u.ctx, ast.Load) and u.id == par.targets[0].id and _p2_decides(u, parents)
+               and not (isinstance(c := parents.get(u), ast.Call) and "defrost_interval" in (getattr(c.func, "id", ""), getattr(c.func, "attr", "")))
+               for u in ast.walk(scope))
 
 
 _P2_STAMPS = {"last_updated", "last_changed", "last_reported"}
@@ -5081,6 +5094,23 @@ _P2_PLANTS["defrost_standoff"] = (
     "    if signals.defrosting:\n"
     "        return 1\n"
     "    return 0\n"
+)
+
+
+def _p2_defrost_hits(body: str) -> int:
+    tree = ast.parse(f"def f(s, t):\n    {body}\n")
+    parents = {c: n for n in ast.walk(tree) for c in ast.iter_child_nodes(n)}
+    return sum(bool(_p2_match_defrost_decides(n, parents)) for n in ast.walk(tree))
+
+
+_P2_DEFROST = {body: _p2_defrost_hits(body) for body in (
+    "if s.defrosting: return 1", "d = s.defrosting\n    if d: return 1", "d = s.defrosting\n    return not d",
+    "d = s.defrosting\n    return d", "d = s.defrosting\n    if defrost_interval(d): return 1", "if defrost_interval(s.defrosting): return 1",
+    "d = s.defrosting\n    if t: return 1")}
+R.check(
+    "a decision on a copy of the pump's defrost flag is a hit like one on the flag; a copy published or handed to its owner is not",
+    list(_P2_DEFROST.values()) == [1, 1, 1, 0, 0, 0, 0],
+    f"{_P2_DEFROST}",
 )
 _P2_PLANTS["scenario_currency_mismatch"] = (
     "\n\ndef _p2_plant(ent_cur, feed_currency, factor):\n"
@@ -43041,6 +43071,22 @@ R.check(
     and _cap_cov_main(_CB) == 0,
     "a NaN floor must refuse the run the pragma row alone would pass; the "
     "committed table must still pass it (the null control)",
+)
+R.check(
+    "and main() exits 1 on a breached row: the line that turns the breach into a refusal (#5352)",
+    _cap_cov_main(_cap_set(_CB, ("pragmas",), _CB["pragmas"] - 1)) == 1,
+    "a tree with one pragma over the cap passed main()",
+)
+
+# The cycle lane's too, out of its source: importing it would import the solver sweep.
+_CLV = {f.name: f for f in ast.parse(Path("tests/cycle_lane.py").read_text()).body if isinstance(f, ast.FunctionDef)}
+_CLV_NS: dict = {"print": lambda *_a: None}
+exec(compile(ast.Module([_CLV["verdict"]], []), "cycle_lane.py", "exec"), _CLV_NS)  # noqa: S102
+R.check(
+    "the cycle lane exits 1 on a failed check and 0 on none, and main() returns that verdict (#5352)",
+    (_CLV_NS["verdict"](10, 3), _CLV_NS["verdict"](10, 0)) == (1, 0)
+    and ast.unparse(_CLV["main"].body[-1]) == "return verdict(total, bad)",
+    f"{_CLV_NS['verdict'](10, 3)}, {_CLV_NS['verdict'](10, 0)}, {ast.unparse(_CLV['main'].body[-1])}",
 )
 
 _CAP_ST = getattr(_stress_mod, "budget_table_problems", None)

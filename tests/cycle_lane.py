@@ -408,6 +408,11 @@ def self_check() -> int:
     return 1 if fails else 0
 
 
+def verdict(total: int, bad: int) -> int:
+    print(f"FAILED {bad} of {total} checks" if bad else f"ALL {total} checks PASSED")
+    return 1 if bad else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--record", action="store_true")
@@ -419,11 +424,7 @@ def main() -> int:
     total, bad, _ = run(args.arm, args.record)
     if args.record:
         return 0
-    if bad:
-        print(f"FAILED {bad} of {total} checks")
-        return 1
-    print(f"ALL {total} checks PASSED")
-    return 0
+    return verdict(total, bad)
 
 
 if __name__ == "__main__":

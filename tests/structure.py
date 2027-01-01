@@ -8098,7 +8098,8 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             checks.append(("swap D2: repair arm measured at merge base catches stacked regrowth 130->140",
                            rc == 1 and f"FAIL {key} 140 > 130 (+10) [landing unreadable" in out))
 
-            # E: S1 lifts landed row number 150->190 without growing; S2 settles at l1 and grows 40.
+            # E: S1 lifts the landed row's number 150->190 without growing and lands, main re-records it
+            # to 150; S2, cut from S1, settles at l1 and grows 40.
             fresh("swap E")
             git("checkout", "-qf", "--detach", r0)
             table(**{key: 150})
@@ -8106,13 +8107,16 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             l1 = land()
             table(**{key: 190})
             s1 = commit()
-            land()
+            m = land()
+            git("checkout", "-qf", "--detach", m)
+            table(**{key: 150}, recorded_at=m)
+            main_is(commit())
             git("checkout", "-qf", "--detach", s1)
             table(recorded_at=l1)
             size("pr_side.py", 90)
             commit()
             rc, out = judge()
-            checks.append(("swap E: raise check reads merge-base table, not main's lifted number",
+            checks.append(("swap E: the raise check reads the merge base's lifted number, not the one main re-recorded since",
                            rc == 1 and f"FAIL {key} 190 > 150 (+40) [landed at" in out))
 
             # A gain main made, and one the pull request made, both land green.

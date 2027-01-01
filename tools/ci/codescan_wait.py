@@ -34,6 +34,7 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))                      # -I drops the script's directory
@@ -412,6 +413,17 @@ def self_test() -> int:
     got = [own(rs, rows(real[k][1]), 4) for rs in (None, "", "02:37", "2026-12-09T02:37:46", min(r[3] for r in real[k][1]))]
     check("27 null: a run_started_at absent, unreadable, zoneless or equal to the legs' start carries nothing over: FAILs",
           all(str(g).startswith("FAIL this run's codeql") for g in got), f" ({got!r})")
+    # run()'s own verdict, over stubbed steps (#5352): what reds() answers is what the job concludes
+    def verdict(answer):
+        stubs = dict(source=lambda *a, **k: (dict(code, title="t"), []), legs_uploaded=lambda *a: [], wait=lambda *a, **k: None)
+        with mock.patch.multiple(sys.modules[__name__], **stubs), mock.patch.multiple(alert_list, bind=lambda *a: None, reds=lambda *a: answer):
+            try:
+                return run(None, repo, 200, pr, "main", {})
+            except Fail as e:
+                return f"FAIL {e}"
+    check("28 a new alert fails the run, by its text; a clean listing passes (null)",
+          [verdict((False, "FAIL closed: 1 new alert")), verdict((True, "clean"))] == ["FAIL 1 new alert", "clean"],
+          f" ({verdict((False, 'x'))!r}, {verdict((True, 'clean'))!r})")
     print(f"codescan_wait self-test: {n} checks, {bad} failed")
     return 1 if bad else 0
 

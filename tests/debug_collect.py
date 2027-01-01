@@ -3365,6 +3365,14 @@ R.check(
     and not any(any(d.startswith("issued_forecasts: ") for d in a["manifest"]["dropped"]) for a in _ifc_no_fc_atts),
     str((_ifc_stage1_reset, _ifc_stage0_fc_idx, _ifc_stage1_fc_idx)),
 )
+_ifc_kept = [[a[_k] for a in _ifc_atts[:_ifc_stage1_reset[0]] if len(a["trace"]) == _n and len(a["issued_forecasts"]) == _m]
+             for _k, _n, _m in (("trace", 1, 3), ("issued_forecasts", 0, 2), ("issued_forecasts", 0, 1))]
+R.check(
+    "each cut keeps the newest: one trace block left is the last, and the forecast rows left are the last ones",
+    len(_ifc_atts[0]["trace"]) == 2 and _ifc_atts[0]["trace"][0] != _ifc_atts[0]["trace"][1]
+    and [k[0] for k in _ifc_kept] == [_ifc_atts[0]["trace"][-1:], _ifc_fc_rows[-2:], _ifc_fc_rows[-1:]],
+    str([len(k) for k in _ifc_kept]),
+)
 
 # _price_series 4-tuple return & 3-tuple monkeypatch compatibility
 def _ifc_fee_check(mode, fixed=0.0):

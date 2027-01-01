@@ -19778,6 +19778,14 @@ def _r12_p3_survivor_pins() -> dict[str, bool]:
     asyncio.run(h_p11.services.async_call("switch", "turn_on", {"entity_id": "switch.down"}))
     asyncio.run(h_p11.services.async_call("switch", "turn_on", {"entity_id": ["switch.down", "switch.up"]}))
     asyncio.run(h_p11.services.async_call("switch", "turn_on", {"entity_id": "switch.up"}))
+    asyncio.run(h_p11.services.async_call("switch", "turn_on", {"entity_id": ["switch.down", "switch.down"]}))
+
+    def _p11_asked(target: str) -> str:
+        try:
+            return repr(asyncio.run(h_p11.services.async_call("switch", "turn_on", {"entity_id": target}, return_response=True)))
+        except Exception as exc:  # noqa: BLE001 - the name is what is compared
+            return type(exc).__name__
+    p11_answers = (_p11_asked("switch.down"), _p11_asked("switch.up"))
 
     return {
         "dhw_planner _repair_dhw_floor refuses headroom exactly at 1e-6 (ac2aab74)": got_ac2[0] == 0.0,
@@ -19794,9 +19802,11 @@ def _r12_p3_survivor_pins() -> dict[str, bool]:
         "sysid _declared_night_halfwidth clamps negative warm-night hold to 0 on throttling house (1152705b)": (
             abs(warm_hw - 0.59749775) < 0.005),
         "FakeServices.async_call skips unavailable entity targets (#3800)": (
-            seen_p11 == [["switch.up"], "switch.up"]
-            and len(h_p11.services.calls) == 2
-            and len(h_p11.services.skipped_calls) == 1),
+            seen_p11 == [["switch.up"], "switch.up", "switch.up"]
+            and len(h_p11.services.calls) == 3
+            and len(h_p11.services.skipped_calls) == 3),
+        "FakeServices.async_call, asked for a response with no available target, raises as Home Assistant does": (
+            p11_answers == ("HomeAssistantError", "None")),
     }
 
 
