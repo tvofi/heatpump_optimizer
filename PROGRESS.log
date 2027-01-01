@@ -6,3 +6,5 @@
 1798829560 CKPT spike: golden and surface equal, call count down; final runs snapshot 2d8606cc4092
 1798829565 HB waits for done-gf
 1798829666 HB waits for done-final
+1798829941 HB alive
+1798829942 HB waits for done-final
