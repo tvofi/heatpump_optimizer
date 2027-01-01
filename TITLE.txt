@@ -1,0 +1,1 @@
+fix(frequency): a step that changes duty sends the frequency its plan has (#5209)
