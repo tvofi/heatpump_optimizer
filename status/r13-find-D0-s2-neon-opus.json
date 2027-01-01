@@ -1,1 +1,38 @@
-{"job_id": "r13-find-D0-s2-neon-opus", "state": "cancelled", "updated_at": "2026-12-31T23:29:54Z", "note": "cancelled: superseded by r13-find-D0-s2-neon-opus2 (heartbeat + inbox protocol)"}
+{
+  "state": "done",
+  "worker": "cloud-2",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D0-s2-neon"
+  ],
+  "scripts": [
+    {
+      "cmd": "m4_m5_grid.py --mode grid --horizons 48 --shard {0,1,2,3}/4 (pre-running; awaited)",
+      "rc": 0,
+      "last_line": "ALL_4_SHARDS_DONE",
+      "note": "rc via tail --pid wait"
+    },
+    {
+      "cmd": "m4_m5_grid.py --mode flat --shard {1,2,3}/4",
+      "rc": 0,
+      "last_line": "flat24_1 rc=0"
+    },
+    {
+      "cmd": "REPORT.json required-key check vs finding schema",
+      "rc": 0,
+      "last_line": "missing: []",
+      "note": "key-level only"
+    }
+  ],
+  "not_run": [
+    "f1_hold_schedule_coupling.py",
+    "f2_commit_zero_floor.py",
+    "f3_run_bounds_dhw_headroom.py",
+    "f4_dhw_continuation.py",
+    "m4_deep_audit.py",
+    "m4_global_de.py",
+    "m6_mpc_masking.py (all measured earlier, not re-run)",
+    "full jsonschema validation"
+  ],
+  "updated_at": "2027-01-01T03:26:36Z",
+  "note": "D0-s2 twin final a08ae97d97d9 pushed; grid48 348/400 cells, flat24 complete; privacy clean"
+}

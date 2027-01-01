@@ -1,14 +1,13 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2027-01-01T03:24:51Z",
+  "updated_at": "2027-01-01T03:26:36Z",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    "r13-find-D0-s2-neon-opus",
     "r13-find-D3-s1-neon-opus"
   ],
-  "load_avg": 8.92,
-  "mem_free_mb": 12757,
-  "note": "2/3 active; queue empty"
+  "load_avg": 8.81,
+  "mem_free_mb": 12762,
+  "note": "finished r13-find-D0-s2-neon-opus (done); 1/3 active"
 }
