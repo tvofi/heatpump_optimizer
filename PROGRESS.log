@@ -10,3 +10,4 @@
 1798835036 CKPT rebuilt to four repairs at f877326077, checks restarted snapshot 318e62522eb7
 1798835046 HB waits for done-gate
 1798835125 INBOX acked through 2
+1798835201 CKPT block-floor merged last; same tree snapshot b1a35ea02500
