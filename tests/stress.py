@@ -2146,7 +2146,7 @@ def kernel_cost_over_verdict(
 #: margin against a false failure equals the margin against a miss. What it
 #: does not see is a slowdown confined to fewer than half the covered
 #: scenarios. The same ratios are therefore also read per scenario and per kind
-#: of house and day (slow_solves, D9-s3-02, D9-s3-71), where a reading over the
+#: of house and day (judge_solve_cpu, D9-s3-02, D9-s3-71), where a reading over the
 #: factor is solved again on both trees before it counts.
 SWEEP_SOLVE_CPU_FACTOR = DETECTION_TARGET ** 0.5
 #: A Raspberry Pi 4 core's time over this machine's, the assumption
