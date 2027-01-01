@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from . import draw_range
+from . import draw_range, runs
 from .entry_config import EntryConfig
 from .tariff import CapacityTariff
 from .thermal_model import ThermalParameters, levels_clamped, probe_install
@@ -58,27 +58,45 @@ def tariff_fields(
 
 
 def solve_band(
-    draw: draw_range.DrawRange, hub: ThermalParameters, config: Any, now_ts: float, held_kw: float | None = None
+    draw: draw_range.DrawRange, hub: ThermalParameters, config: Any, now_ts: float
 ) -> draw_range.SolveBand:
     """``draw_range.solve_band`` at ``now_ts`` (epoch seconds) from the hub and the store;
-    the learned floor applies where the plan's levels are clamped to the band. ``held_kw`` rides along, but where
-    the plan writes the power itself."""
-    cap = probe_install(config)
-    band = draw_range.solve_band(draw, hub, cap, now_ts, applies_floor=levels_clamped(config))
-    return replace(band, held_kw=None if cap.plan_writes_power() else held_kw)
+    the learned floor applies where the plan's levels are clamped to the band."""
+    return draw_range.solve_band(
+        draw, hub, probe_install(config), now_ts,
+        applies_floor=levels_clamped(config),
+    )
 
 
 def band_fields(band: draw_range.SolveBand) -> dict[str, float]:
     """The solve copy's power range under ``band``; none where both ends are
     configured, so such a band leaves the copy the hub's figures byte for byte."""
-    if band.source == "configured" and band.min_source == "configured" and band.held_kw is None:
+    if band.source == "configured" and band.min_source == "configured":
         return {}
-    return {"max_electrical_power": band.max_kw, "min_electrical_power": min(max(band.min_kw, band.held_kw or 0.0), band.max_kw)}
+    return {"max_electrical_power": band.max_kw, "min_electrical_power": band.min_kw}
 
 
-def level_fields(band: draw_range.SolveBand) -> dict[str, bool]:
-    """A held level is no average: the solve books it or a stop."""
-    return {} if band.held_kw is None else {"clamp_planned_levels": True}
+def run_level(held_kw: float | None, config: Any, params: ThermalParameters, caps: np.ndarray | None) -> float | None:
+    """The level a solve of the run in hand books or stops at, kW: what the pump holds (``power_loop``), or ``None``, the house's own solve.
+
+    The solver has one lowest level for its whole horizon and switches off every step whose ceiling is under it, for heating
+    and hot water. The level is this run's alone, so the limit wins: one such step under ``caps`` and the solve is the
+    house's own. ``None`` too where the plan writes the power: that draw is the plan's own echo.
+    """
+    if held_kw is None or probe_install(config).plan_writes_power():
+        return None
+    level = min(max(params.min_electrical_power, held_kw), params.max_electrical_power)
+    return level if runs.off_under_floor(None, caps, level) is None else None
+
+
+def on_level(config: OptimizationConfig, params: ThermalParameters, level_kw: float | None) -> tuple[OptimizationConfig, ThermalParameters]:
+    """The configuration and parameters of a solve that books ``level_kw`` or more, or a stop; the same objects without one.
+
+    The pump's own band stays beside it (``band_low_kw``): its efficiency and the curve displacement are read off that."""
+    if level_kw is None:
+        return config, params
+    return replace(config, clamp_planned_levels=True), replace(
+        params, min_electrical_power=level_kw, band_low_kw=params.min_electrical_power)
 
 
 def fuse_caps(config: EntryConfig, house_kw: np.ndarray) -> np.ndarray | None:

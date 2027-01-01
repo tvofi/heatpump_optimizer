@@ -3971,10 +3971,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # would otherwise be infinite.
         if self._outage_recovery_active(now) and not np.isfinite(threshold):
             threshold = 0.0
-        band = band or solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, now.timestamp(), pump_arbiter.state_for(self).loop.held_kw(now))
-        config_bands, dhw_bands = away_mode.solve_bands(
-            ctx._opt_config, ctx._thermal_params, self._away_state, self._floor_widening(),
-        ) if banded else ({}, {})
+        config_bands: dict[str, float] = {}
+        dhw_bands: dict[str, float | None] = {}
+        if banded:
+            config_bands, dhw_bands = away_mode.solve_bands(
+                ctx._opt_config, ctx._thermal_params, self._away_state,
+                self._floor_widening(),
+            )
         config = replace(
             copy.deepcopy(ctx._opt_config),
             **solve_record.tariff_fields(tariff, threshold, self._peak_tracker.today_peak(tariff, now)),
@@ -3990,13 +3993,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self.hass, ctx._config.holiday_calendar_entity, now,
             ),
             **config_bands,
-            **solve_record.level_fields(band),
         )
         params = replace(
             copy.deepcopy(ctx._thermal_params), still_fans=(),  # many fans start only on the warm water a plan buys
             **{**self._model_corrections(now),
                **self._dhw_plan_fields(now),
-               **solve_record.band_fields(band),
+               **solve_record.band_fields(band or solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, now.timestamp())),
                **dhw_bands},
         )
         state = replace(
@@ -4029,7 +4031,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         n = len(horizon.prices)
-        band = solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, dt_util.now().timestamp(), pump_arbiter.state_for(self).loop.held_kw(dt_util.now()))
+        band = solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, dt_util.now().timestamp())
         config, params, state = self._solve_hubs(n, banded=True, band=band)
         space_pins, dhw_pins = self._manual_pins(solve_now, n)
         # The opt-in fuse guard (#3): a hard per-step ceiling on heat pump
@@ -4071,7 +4073,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 quiet_actions=quiet.actions,
                 away_floor_drop_c=away_mode.floor_drop_c(ctx._opt_config, self._away_state),
             ),
-        ), band)
+        ), replace(band, held_kw=solve_record.run_level(
+            pump_arbiter.state_for(self).loop.held_kw(dt_util.now()), ctx._config, params, quiet.caps)))
 
     def _forecast_meta(self) -> tuple[float | None, bool, str] | None:
         return None if issued_forecasts.listener_for(self) is None else (self.weather_stale_hours(), not bool(self._weather_forecast), PRICE_SOURCE_ENTITY if entity_priced(getattr(self, "_ctx", self)._config) else PRICE_SOURCE_TIBBER)
@@ -4093,7 +4096,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             provenance=lambda: self._forecast_meta(),
             pinned=lambda: self._manual_override,
             build_record=lambda start, horizon: solve_gate.paced(solve_gate.gate_for(self), self._solve_record(start, horizon), _interval_in_force(self)),
-            optimizer=lambda record: HeatPumpOptimizer(ThermalModel(record.params), record.config),
+            optimizer=lambda record: _optimizer_at(record.config, record.params, record.band.held_kw),
             cutter=lambda: HeatPumpOptimizer(self._thermal_model, _ctx_of(self)._opt_config),
         ), SolveEffects(
             announce=lambda: self.async_update_listeners(),
@@ -8086,7 +8089,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides), snap.config_raw, n_steps, snap.dt_hours, solve_at)
         if wood_err:
             raise whatif.Refused(wood_err)
-        return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), SolveInputs(
+        level = None if held_start else solve_record.run_level(snap.held_kw, snap.config_raw, scratch_params, _quiet.caps)
+        return _optimizer_at(scratch_config, scratch_params, level), SolveInputs(
             **duty_switch.solved_fields(snap, state),
             start_time=solve_at,
             held_start=held_start,
@@ -8112,7 +8116,14 @@ def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: sol
         coord._accuracy.draw, rooms.lift_of(coord), coord._confidence_margins(len(horizon.prices)),
         (coord._indoor_humidity_value(), ctx._current_state.room_temperature, (ctx._config.target_temperature if base is None else base.config.target_temp)),
         (coord._mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
-    ), taken_at=dt_util.utcnow())
+    ), taken_at=dt_util.utcnow(), held_kw=pump_arbiter.state_for(coord).loop.held_kw(dt_util.now()) if base is None else None)
+
+
+def _optimizer_at(config: OptimizationConfig, params: ThermalParameters, level_kw: float | None) -> HeatPumpOptimizer:
+    """The optimizer of one solve, on the level the running pump holds where there is one."""
+    config, params = solve_record.on_level(config, params, level_kw)
+    return HeatPumpOptimizer(ThermalModel(params), config)
+
 
 # The typed config entry (runtime-data, Bronze): ``entry.runtime_data`` is the
 # entry's coordinator from ``async_setup_entry`` until Home Assistant unloads
