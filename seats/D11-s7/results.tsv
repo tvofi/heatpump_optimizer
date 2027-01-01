@@ -305,3 +305,69 @@ tools/pr/app_push.sh:312:15	exit	survived	122.5	( cd "$1" || exit 1	rc=0 app_pus
 tools/pr/app_push.sh:316:95	exit	killed	120.0	|| { rm -f "$p" "$e"; echo "the changed-path list did not derive from $base...HEAD" >&2; exit 1; }	rc=1 app_push self-test: 261 checks, 1 failed
 tools/pr/app_push.sh:313:104	exit	killed	121.4	base=$(git merge-base origin/main HEAD 2>/dev/null) || { echo "no merge base with origin/main" >&2; exit 1; }	rc=1 app_push self-test: 261 checks, 1 failed
 tools/pr/app_push.sh:436:107	return	killed	119.9	git -C "$1" fetch -q origin main 2>/dev/null || { echo "app_push: origin/main could not be fetched" >&2; return 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/ci/ha_typing_bump.py:119:8	raise	killed	29.9	raise ValueError("lockfile has no blank line separating header and body")	rc=1 FAIL FAIL ha_typing_bump verify-bundle refuses one case per condition, by name, and holds the cooldown at
+tools/ci/ha_typing_bump.py:66:8	raise	survived	30.6	raise RuntimeError(f"cannot load {rel_path}")	rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
+tools/ci/ha_typing_bump.py:131:12	raise	killed	31.1	raise ValueError(f"{key} is pinned twice")	rc=1 FAIL FAIL ha_typing_bump verify-bundle refuses one case per condition, by name, and holds the cooldown at
+tools/ci/ha_typing_bump.py:135:8	raise	killed	32.2	raise ValueError(f"not a pin with its hashes: {body[pos:pos + 60]!r}")	rc=1 FAIL FAIL ha_typing_bump compile refuses one case per lock invariant, by name  [{'unhashed': 'passed'}]
+tools/ci/ha_typing_bump.py:156:12	collect	killed	31.8	problems.append(f"{key}=={version} is unchanged but its lines are not main's")	rc=1 FAIL FAIL ha_typing_bump verify-bundle refuses one case per condition, by name, and holds the cooldown at
+tools/ci/ha_typing_bump.py:150:12	collect	killed	33.7	problems.append("lockfile header is not main's")	rc=1 FAIL FAIL ha_typing_bump verify-bundle refuses one case per condition, by name, and holds the cooldown at
+tools/ci/ha_typing_bump.py:159:8	collect	killed	32.1	problems.append(f"stale-hash comment spelling(s): {exposed}")	rc=1 FAIL FAIL ha_typing_bump compile refuses one case per lock invariant, by name  [{'stale hash': 'passed'}]
+tools/ci/ha_typing_bump.py:188:8	raise	killed	32.2	raise ValueError("; ".join(problems))	rc=1 FAIL FAIL ha_typing_bump compile refuses one case per lock invariant, by name  [{'stale hash': 'passed',
+tools/ci/ha_typing_bump.py:164:8	collect	killed	35.0	problems.append(f"stable pin not ok ({st}): {why}")	rc=1 FAIL FAIL ha_typing_bump compile refuses one case per lock invariant, by name  [{'stable pin': 'passed'}]
+tools/ci/ha_typing_bump.py:211:8	verdict	survived	30.8	return False	rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
+tools/ci/ha_typing_bump.py:219:4	verdict	survived	30.9	return False	rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
+tools/ci/ha_typing_bump.py:365:12	raise	survived	31.5	raise RuntimeError(	rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
+tools/ci/ha_typing_bump.py:387:8	verdict	survived	31.4	return False	rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
+tools/ci/ha_typing_bump.py:396:8	verdict	killed	30.6	return False	rc=1 FAIL FAIL ha_typing_bump lists a pin below the target's exact requirement and a removed pin, unread as un
+tools/ci/ha_typing_bump.py:480:8	collect	killed	30.2	problems.append("no package versions changed between old and new lock")	rc=1 FAIL FAIL ha_typing_bump verify-bundle refuses one case per condition, by name, and holds the cooldown at
+tools/ci/ha_typing_bump.py:503:12	collect	killed	33.6	problems.append(f"yanked package on PyPI: {pkg}=={ver}")	rc=1 FAIL FAIL ha_typing_bump verify-bundle refuses one case per condition, by name, and holds the cooldown at
+tools/ci/ha_typing_bump.py:505:12	collect	killed	32.6	problems.append(f"the hashes of {pkg}=={ver} are not the digests PyPI lists "	rc=1 FAIL FAIL ha_typing_bump verify-bundle refuses one case per condition, by name, and holds the cooldown at
+tools/ci/ha_typing_bump.py:700:8	verdict	killed	31.6	return False	rc=1 FAIL ERR line 54963: NameError
+tools/ci/ha_typing_bump.py:756:12	raise	killed	33.1	raise Unread(f"HTTP {code} for the dismissal of review {rid} on #{num}")	rc=1 FAIL FAIL ha_typing_bump land approves only with gate green, merges that head pinned by sha, and leaves n
+tools/ci/ha_typing_bump.py:732:8	raise	killed	33.8	raise Unread(f"HTTP {code} for {path}")	rc=1 FAIL ERR line 54963: NameError
+tools/ci/ha_typing_bump.py:868:4	verdict	survived	33.3	return f"chore(typing): bump homeassistant to {target}"	rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
+tools/ci/ha_typing_bump.py:880:4	verdict	killed	29.4	return (f"`homeassistant` `{target}` is {hours:g} h old at {at:%Y-%m-%d %H:%M} UTC. The "	rc=1 FAIL ERR line 55273: NameError
+tools/ci/ha_typing_bump.py:876:8	verdict	killed	34.4	return (f"The unattended merge does not take `homeassistant` `{target}`: its PyPI publish "	rc=1 FAIL ERR line 55236: NameError
+tools/ci/ha_typing_bump.py:967:8	raise	survived	33.6	raise ValueError("generated PR body contains a GitHub issue-closing keyword")	rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
+tools/ci/ha_typing_bump.py:1058:12	return	survived	31.5	return 1	rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
+tools/ci/ha_typing_bump.py:1125:16	raise	survived	30.3	raise ValueError("files payload must be a list of objects")	rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
+tools/ci/ha_typing_bump.py:1083:12	return	survived	31.1	return 2	rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
+tools/ci/ha_typing_bump.py:1128:16	raise	survived	32.7	raise ValueError("reviews payload must be a list of objects")	rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
+tools/ci/ha_typing_bump.py:1138:12	return	killed	31.1	return 1	rc=1 FAIL FAIL bus.sh sends a reviewer to a ha-typing-bump pull request unless the approver's approval stands
+tools/ci/ha_typing_bump.py:1131:12	return	survived	32.6	return 1	rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
+tools/ci/nightly_gate.py:117:8	raise	survived	9.8	raise ValueError(f"{WORKFLOW} has no job {job!r}")	rc=0 slice: 55 statements, 7 ok, 0 red, 0 new
+tools/ci/ha_typing_bump.py:1173:4	return	survived	29.3	return 2	rc=0 slice: 245 statements, 32 ok, 0 red, 0 new
+tools/pr/app_approve.sh:223:7	die	survived	91.3	|| die "pull request #$2's JSON has no state or head"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:225:27	die	killed	91.6	[ "$state" = "open" ] || die "pull request #$2 is $state (merged=$merged); only an open one is approved"	rc=1 app_approve self-test: 367 checks, 2 failed
+tools/pr/app_approve.sh:220:36	die	killed	92.3	gh_read js "repos/$1/pulls/$2" || die "could not read pull request #$2 on $1: $GH_ERR"	rc=1 app_approve self-test: 367 checks, 3 failed
+tools/pr/app_approve.sh:600:54	die	survived	84.5	[[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "repo '$repo' is not owner/repo"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:226:24	die	killed	85.5	[ "$head" = "$3" ] || die "head moved: asked to approve $3, the live head of #$2 is $head"	rc=1 app_approve self-test: 367 checks, 6 failed
+tools/pr/app_approve.sh:598:18	die	survived	85.5	[ $# -eq 3 ] || die "usage: app_approve.sh [--dry-run] <owner/repo> <pr> <40-hex head sha>"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:601:27	die	survived	85.6	[[ $pr =~ ^[0-9]+$ ]] || die "pull request '$pr' is not a number"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:602:34	die	killed	85.7	[[ $sha =~ ^[0-9a-f]{40}$ ]] || die "the head must be the full 40-hex SHA, got '$sha'"	rc=1 app_approve self-test: 367 checks, 1 failed
+tools/pr/app_approve.sh:605:23	die	survived	85.8	[ -s "$appid_f" ] || die "App id file missing or empty: $appid_f (fail closed)"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:613:7	die	killed	85.6	|| die "could not read the comments on #$pr: $GH_ERR"	rc=1 app_approve self-test: 367 checks, 1 failed
+tools/pr/app_approve.sh:606:19	die	killed	86.2	[ -s "$key" ] || die "App private key missing or empty: $key (fail closed)"	rc=1 app_approve self-test: 367 checks, 2 failed
+tools/pr/app_approve.sh:608:30	die	killed	86.4	[[ $appid =~ ^[0-9]+$ ]] || die "App id file must hold digits only: $appid_f (fail closed)"	rc=1 app_approve self-test: 367 checks, 3 failed
+tools/pr/app_approve.sh:630:7	die	survived	87.2	|| die "could not parse the comments on #$pr"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:632:7	die	killed	87.5	|| die "no 'Fix review:' verdict on #$pr from the approver App ($VERDICT_AUTHORS, id $VERDICT_AUTHOR_ID); an approval needs 'Fix review: merge $sha'"	rc=1 app_approve self-test: 367 checks, 3 failed
+tools/pr/app_approve.sh:642:22	die	survived	88.3	[ -n "$vsha" ] || die "$why"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:647:59	die	survived	88.3	[ "$(git rev-parse refs/hpo-carry/head)" = "$sha" ] || die "$why, and the fetched head is not $sha"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:646:9	die	killed	89.3	|| die "$why, and fetching main and the head to test a carry failed: $GH_ERR"	rc=1 app_approve self-test: 367 checks, 4 failed
+tools/pr/app_approve.sh:648:59	die	killed	88.5	carried=$(carry "$vsha" "$sha" refs/hpo-carry/main) || die "$why, and it does not carry: $carried"	rc=1 app_approve self-test: 367 checks, 6 failed
+tools/pr/app_approve.sh:755:7	die	survived	94.0	|| die "could not read .github/CODEOWNERS at ref=main (fail closed): $GH_ERR"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:757:7	die	survived	96.7	|| die "could not list the files of #$pr (fail closed): $GH_ERR"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:751:7	die	killed	105.3	|| die "the verdict ($vurl) cites no qualifying evidence: $evwhy. An approval needs a directory the verdict names that exists on this machine, is non-	rc=1 app_approve self-test: 367 checks, 37 failed
+tools/pr/app_approve.sh:782:40	die	killed	81.8	if last: print(path)' "$owners") || die "could not match #$pr's files against CODEOWNERS (fail closed)"	rc=1 app_approve self-test: 367 checks, 1 failed
+tools/pr/app_approve.sh:783:21	die	killed	80.3	[ -z "$owned" ] || die "#$pr touches code-owned paths ($(printf '%s' "$owned" | tr '\n' ' ')); the owner's GitHub review approves it, not the App"	rc=1 app_approve self-test: 367 checks, 6 failed
+tools/pr/app_approve.sh:791:60	die	survived	77.1	PRIV=$(mktemp -d "${TMPDIR:-/tmp}/app_approve.XXXXXX") || die "could not create a private directory"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:801:7	die	survived	84.8	|| die "signing the App JWT with $key failed"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:804:7	die	killed	87.3	|| die "the App has no installation on $repo, or its JWT was refused: $GH_ERR"	rc=1 app_approve self-test: 367 checks, 2 failed
+tools/pr/app_approve.sh:806:7	die	killed	89.4	|| die "the App's installation on $repo answered no id"	rc=1 app_approve self-test: 367 checks, 1 failed
+tools/pr/app_approve.sh:811:7	die	survived	96.7	|| die "minting the installation token failed"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:819:64	die	survived	96.4	open(f, "w"))' "$sha" "$vurl" "$PRIV/review.json" "$evsha" || die "could not write the review payload"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:822:43	die	survived	96.0	--data-binary @"$PRIV/review.json") || die "the review POST was refused; nothing approved"	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_comment.sh:71:38	die	killed	30.1	js=$(gh api "repos/$1/pulls/$2") || die "could not read pull request #$2 on $1"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:74:7	die	killed	31.7	|| die "pull request #$2's JSON has no state or head"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:76:27	die	killed	31.4	[ "$state" = "open" ] || die "pull request #$2 is $state; a verdict posts only on an open one"	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_comment.sh:78:35	die	killed	31.1	[[ $head =~ ^[0-9a-f]{40}$ ]] || die "head moved: the merge verdict names $3, and the live head of #$2 reads as '$head'"	rc=1 app_comment self-test: 92 checks, 1 failed

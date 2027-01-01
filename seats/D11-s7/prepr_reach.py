@@ -39,6 +39,12 @@ def tree(text):
 
 
 def go(text, hits=None):
+    c = os.environ.get("D11S7_CUT")           # "A-B[,A-B]": self-test lines left out (the slow rows, run apart)
+    if c:
+        X = text.splitlines(keepends=True)
+        for r in c.split(","):
+            a, b = map(int, r.split("-")); X[a-1:b] = ["\n"] * (b - a + 1)
+        text = "".join(X)
     t = tree(text)
     env = dict(os.environ, PYTHONPATH="tests/hastub", TMPDIR=t, **({"D11S7_HITS": hits} if hits else {}))
     p = subprocess.run(["bash", P, "--self-test"], cwd=t + "/t", env=env, capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
