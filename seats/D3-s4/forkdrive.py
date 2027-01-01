@@ -56,6 +56,12 @@ def spans(path, cuts=None):
     out.append(cur)
     return [compile(ast.Module(body=b, type_ignores=[]), path, "exec", dont_inherit=True) for b in out], [b[0].lineno for b in out]
 
+def sections(path, cuts):
+    """For each chunk, the index one past the last chunk a child must run so that what it computed is also checked."""
+    body = ast.parse(open(path).read(), path).body; ends = [*cuts[1:], len(body)]
+    opens = [any(isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and getattr(n.value.func, "attr", "") == "section" for n in body[a:b]) for a, b in zip(cuts, ends)]
+    return [next((j + 1 for j in range(i + 1, len(cuts)) if opens[j]), len(cuts)) for i in range(len(cuts))]
+
 def namespace(path):
     m = types.ModuleType("__main__"); m.__file__ = path; sys.modules["__main__"] = m
     sys.path[0] = os.path.dirname(os.path.abspath(path)); sys.argv = [path]
@@ -206,6 +212,12 @@ def drive(path, reachf, anchors, out):
             lo, hi = min(e[0] for e in ends.values()), max(e[1] for e in ends.values())
             sp = [i for i, r in enumerate(R["spans"]) if any(lo < x <= hi for x in r["hits"].get(f, ()))]
             if not sp: rec(m, "unreached"); continue
+        if R.get("cuts"):  # one child per section, from the first chunk that reaches the mutant to the section's end
+            if "upto" not in R: R["upto"] = sections(path, R["cuts"])
+            first, end = [], -1
+            for i in sp:
+                if i >= end - 1: first.append(i); end = R["upto"][i]
+            sp = first
         lo_s, hi_s = float(os.environ.get("MINSPAN", "-1")), float(os.environ.get("MAXSPAN", "1e9"))
         sp = [i for i in sp if lo_s < R["spans"][i]["s"] <= hi_s]
         if not sp: rec(m, "othertier"); continue
@@ -223,7 +235,7 @@ def drive(path, reachf, anchors, out):
             for o in gc.get_objects():
                 if type(o) is types.FunctionType and PKG in o.__code__.co_filename:
                     idx.setdefault((o.__code__.co_filename.split(PKG)[1], o.__code__.co_qualname, o.__code__.co_firstlineno), []).append(o)
-            running = {}; limit = 3 * R["spans"][i]["s"] + 20
+            running = {}; stop = R["upto"][i] if R.get("cuts") else i + 1; limit = 3 * sum(r["s"] for r in R["spans"][i:stop]) + 20
             def reap(block):
                 while running:
                     for pid, (v, rfd, t0, sfd) in list(running.items()):
@@ -261,7 +273,8 @@ def drive(path, reachf, anchors, out):
                             for fn in idx.get((v["m"]["file"].split(PKG)[1], q, ln), ()): fn.__code__ = new
                         serve_mutant(v["m"])
                         sys.stdout = Out(w, known); sys.stderr = devnull; gc.enable()
-                        try: exec(c, ns)
+                        try:
+                            for c_ in codes[i:stop]: exec(c_, ns)
                         except SystemExit as e: os.write(w, (f"Kexit {e.code}" if e.code else "S").encode()); os._exit(0)
                         except BaseException as e: os.write(w, f"Kraised {type(e).__name__}: {e}"[:300].encode()); os._exit(0)
                         os.write(w, b"S")
