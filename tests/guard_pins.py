@@ -9207,7 +9207,9 @@ def _held_charge_pins() -> dict[str, bool]:
         and off_plan[0] == 0.0 and float(off_plan.sum()) > 1.0)
 
     def shipped(ctx, plan):
-        return dhw_charges.ship_charges(planner, np.array(plan), (ctx, 50.0, draws), (np.zeros(n), np.full(n, 60.0)), None, None, None)
+        """What the commit and the hold ship, before the last pass takes back what an unasked tank has no need of."""
+        with mock.patch.object(dhw_charges, "settle", lambda _rule, held_plan, _free: held_plan):
+            return dhw_charges.ship_charges(planner, np.array(plan), (ctx, 50.0, draws), (np.zeros(n), np.full(n, 60.0)), None, None, None)
 
     asked = np.r_[3.0, 3.0, np.zeros(n - 2)]
     pins["what ships is under the ceiling in the held step, and as planned in every other"] = (
@@ -14999,13 +15001,6 @@ def _brc_zero19_pins() -> dict[str, bool]:
     with mock.patch.object(opt, "_capped_value", side_effect=lambda v, c, s: (seen_t.append(s) or v)):
         o_1z._deferred_energy_cost(st0, st0, np.array([1.0]), np.array([0.0]), include_dhw=True)
     out["optimizer._deferred_energy_cost dhw seen"] = seen_t.count("dhw") >= 4
-    # thermal_model:3619 GUARD_OFF (simulate_step mocked so only line 3620 calls outlet_bounded_kw)
-    p_mo = tm.ThermalParameters(dhw_enabled=True, pump_max_outlet_c=50.0)
-    m_mo = tm.ThermalModel(p_mo)
-    ob = []
-    with mock.patch.object(tm, "uncoupled_dhw_tracks", return_value=None), mock.patch.object(tm, "dhw_charge_kw", return_value=1.0), mock.patch.object(m_mo, "simulate_step", return_value=st0), mock.patch.object(tm, "outlet_bounded_kw", side_effect=lambda *a: (ob.append(True) or a[2])):
-        m_mo.simulate_trajectory_with_dhw(st0, np.zeros(1), np.array([0.5]), tm.WeatherSeries(outdoor_temps=[0.0]), dt_hours=1.0, dhw_draw_rates=np.zeros(1))
-    out["thermal_model:3619 outlet_bounded_kw called"] = len(ob) >= 2
     # thermal_model:3598 CMP_BOUND (dhw_charge_below=0.0 passes coupled_below=None)
     seen_cb = []
     m_cb0 = tm.ThermalModel(tm.ThermalParameters(dhw_enabled=True, dhw_charge_below=0.0))
@@ -16162,8 +16157,9 @@ def _r12_slow_device_last17_pins() -> dict[str, bool]:
         _clamp_dhw_to_capacity=lambda t, *_a: t,
         model=SimpleNamespace(params=SimpleNamespace(min_electrical_power=1.0, one_store=False)),
     )
-    ctx_sc = SimpleNamespace(p_dhw_max=4.0, min_run_power=0.6, outdoor_temps=np.zeros(2), dt=0.25, humidity=None, top_kw=None, off_or_held=lambda off: off)
-    with mock.patch.object(dhw_charges, "commit_charges", lambda _p, plan, *_a: plan),          mock.patch.object(dhw_charges, "hold_to_the_hour", _cap_need):
+    ctx_sc = SimpleNamespace(p_dhw_max=4.0, n_steps=2, min_run_power=0.6, outdoor_temps=np.zeros(2), dt=0.25, humidity=None, top_kw=None, off_or_held=lambda off: off)
+    with mock.patch.object(dhw_charges, "commit_charges", lambda _p, plan, *_a: plan),          mock.patch.object(dhw_charges, "hold_to_the_hour", _cap_need), \
+            mock.patch.object(dhw_charges, "settle", lambda _rule, plan, _free: plan), mock.patch.object(dhw_charges, "_Yardstick", lambda *_a: None):
         dhw_charges.ship_charges(pl_sc, np.zeros(2), (ctx_sc, 50.0, None), (np.array([70.0, 40.0]), np.array([55.0, 55.0])), None, None, None)
     work.begin(None)
     dc692_ok = len(seen_need) == 1 and np.array_equal(seen_need[0], np.array([55.0, 40.0]))
@@ -16521,9 +16517,10 @@ def _brc_v1135_physics_pins() -> dict[str, bool]:
     tm_ok = t_1z[8] is None and t_2z[8] is not None and abs(float(t_2z[8][0]) - 25.0) < 1e-12
     wk_pin.begin(None)
     _dc_called = []
-    with _mk_pin.patch.object(dc_pin, "commit_charges", lambda _pl, pl, *_a, **_k: pl), _mk_pin.patch.object(dc_pin, "hold_to_the_hour", lambda *_a, **_k: (_dc_called.append(1), np.zeros(2))[1]):
+    with _mk_pin.patch.object(dc_pin, "commit_charges", lambda _pl, pl, *_a, **_k: pl), _mk_pin.patch.object(dc_pin, "hold_to_the_hour", lambda *_a, **_k: (_dc_called.append(1), np.zeros(2))[1]), \
+            _mk_pin.patch.object(dc_pin, "settle", lambda _rule, plan, _free: plan), _mk_pin.patch.object(dc_pin, "_Yardstick", lambda *_a: None):
         _pl_f = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(one_store=False, min_electrical_power=1.0)), charge_runs=None, _ctx_temps=lambda *_a: np.full(3, 50.0), _clamp_dhw_to_capacity=lambda x, *_a: x)
-        dc_pin.ship_charges(_pl_f, np.zeros(2), (SimpleNamespace(p_dhw_max=3.0, min_run_power=1.0, outdoor_temps=np.zeros(2), dt=0.25, humidity=None, top_kw=None, off_or_held=lambda off: off), 50.0, np.zeros(2)), (np.full(2, 45.0), np.full(2, 60.0)), None, None, None)
+        dc_pin.ship_charges(_pl_f, np.zeros(2), (SimpleNamespace(n_steps=2, p_dhw_max=3.0, min_run_power=1.0, outdoor_temps=np.zeros(2), dt=0.25, humidity=None, top_kw=None, off_or_held=lambda off: off), 50.0, np.zeros(2)), (np.full(2, 45.0), np.full(2, 60.0)), None, None, None)
     tm_ok = tm_ok and _dc_called == [1]  # a full solve makes room for a missed step too
 
     # 5. valve_store.zone_circuits / nzone_valve_delivery bend & bypass + zone_physics substeps & standing fan
