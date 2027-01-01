@@ -21,3 +21,4 @@
 1798805183 HB load 1.87; shard1 running 21m lines=0 last=
 1798805281 HB alive
 1798805285 CKPT shard1 done snapshot f66abfc0364a
+1798805299 HB waits for never
