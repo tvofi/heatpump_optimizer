@@ -2,3 +2,4 @@
 1798797610 HB waits for done-fetch
 1798797627 HB alive
 1798797925 CKPT read the review; wrote the shared fallback snapshot a52cd17ad23d
+1798798211 CKPT B1, B2, N1-N5 written; quick self-tests pass snapshot 32e93adf9836
