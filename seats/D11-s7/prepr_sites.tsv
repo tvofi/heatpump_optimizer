@@ -1,111 +1,142 @@
-tools/pr/prepr.sh:1426:4	return	killed	copies_line	return 3	FAIL a diff touching no .py under tests/ or custom_components/ skips, even over a copy (got 0, wanted 3)
-tools/pr/prepr.sh:1428:99	return	killed	copies_line	[ -f "$1/tests/closure.py" ] || { echo "no tests/closure.py under $1, so no-copies was not run"; return 3; }	FAIL a tree with no tests/closure.py skips, never refuses (got 0, wanted 3)
-tools/pr/prepr.sh:1431:61	return	killed	copies_line	py=$(cd "$1" && recorder_python) || { printf '%s\n' "$py"; return 1; }	FAIL with no interpreter that parses the tree no-copies is refused, never read as clean or skipped (got 0, wanted 1)
-tools/pr/prepr.sh:1435:2	return	killed	copies_line	return 1	FAIL a test file defining a production top-level name is refused (got 0, wanted 1)
-tools/pr/prepr.sh:1888:25	return	killed	push_order	case "${1:-}" in ''|-) return 3 ;; esac   # 3 no remote branch: nothing to compare	FAIL a detached HEAD has no branch and so nothing to compare (got 0, wanted 3)
-tools/pr/prepr.sh:1890:33	return	killed	push_order	if [ "${3:-0}" -gt 0 ]; then return 5; fi # 5 both moved: a non-fast-forward	FAIL a diverged branch is refused (got 0, wanted 5)
-tools/pr/prepr.sh:1891:4	return	killed	push_order	return 1                                  # 1 it holds commits HEAD lacks	FAIL a remote branch ahead of this head is refused (got 0, wanted 1)
-tools/pr/prepr.sh:1893:31	return	killed	push_order	if [ "${3:-0}" -gt 0 ]; then return 4; fi # 4 HEAD is not on it yet	FAIL an unpushed head warns rather than refusing (got 0, wanted 4)
+tools/pr/prepr.sh:33:41	exit	survived	main	cd "$(git rev-parse --show-toplevel)" || exit 2	
+tools/pr/prepr.sh:97:25	return	killed	pr_head_ref	case "${1:-}" in ''|-) return 1 ;; esac   # a detached HEAD is nobody's head ref	FAIL a detached HEAD has no branch and so nothing to compare -- compared against - (got , wanted -)
 tools/pr/prepr.sh:245:67	return	killed	pinned_verdict	if [ -n "$problems" ]; then printf '%s\n' "$problems" | head -3; return 1; fi	FAIL governance.yml perturbed (no-pinned-line), with step 3e's run deleted, is refused (got 0, wanted 1)
 tools/pr/prepr.sh:247:85	return	killed	pinned_verdict	echo "no pinned grader found -- the pin reader no longer matches the workflows"; return 1	FAIL a reader that finds no pinned grader at all is refused (got 0, wanted 1)
 tools/pr/prepr.sh:251:115	return	killed	pinned_verdict	echo "no local path for: $(echo $unrun) -- run it below rc=0, or name it in PINNED_ELSEWHERE with the reason"; return 1	FAIL governance.yml perturbed (unquoted), with step 3e's run deleted, is refused (got 0, wanted 1)
-tools/pr/prepr.sh:611:100	return	killed	claims_reg_line	pinned_touched "$1" "$CLAIMS_READS" || { echo "no change to anything the claims generator reads"; return 3; }	FAIL 6g skips a diff touching nothing the generator reads (got 0, wanted 3)
-tools/pr/prepr.sh:650:74	return	killed	claims_reg_line	[ "$r" -eq 0 ] || { echo "$CLAIMS_GEN exited $r: $(tail -1 <<<"$out")"; return 1; }	FAIL 6g refuses when the generator fails, never passes it (got 0, wanted 1)
-tools/pr/prepr.sh:659:4	return	killed	claims_reg_line	return 1	FAIL 6g refuses a README link added without re-recording (#2609) (got 0, wanted 1)
-tools/pr/prepr.sh:1484:123	return	killed	mutants_line	[ -n "$3" ] || { echo "MUTANT_CMD unset -- set it to the group's self-test or features_block.py call (fixer.md step 2)";	FAIL MUTANT_CMD unset skips (got 0, wanted 3)
-tools/pr/prepr.sh:1491:4	return	killed	mutants_line	return 1	FAIL a MUTANT_CMD failing on the unedited tree is refused, never read as no survivor (got 0, wanted 1)
-tools/pr/prepr.sh:1497:4	return	killed	mutants_line	return 2	FAIL a command killing nothing reports its survivors, report only (got 0, wanted 2)
-tools/pr/prepr.sh:486:4	return	killed	lang_subsets_line	return 2	FAIL (P841) lang_subsets_line prints advisory SUBSET line for strict language subset (got 0|1, wanted 2|1)
-tools/pr/prepr.sh:2196:83	exit	killed	main	[ -f "${2:-}" ] && [ -r "$2" ] || { echo "selftest-owed: unreadable ${2:-}" >&2; exit 2; }	FAIL --selftest-owed over an unreadable file is rc 2, never not-owed (got 0:, wanted 2:)
-tools/pr/prepr.sh:5045:4	exit	killed	main	exit 2	FAIL prepr.sh refuses a root body at its call site (got 0, wanted 2)
-tools/pr/prepr.sh:1389:4	return	killed	carry_line	return 1	FAIL a round branch that cannot be fetched refuses, never reads the stale mirror (got 0, wanted 1)
-tools/pr/prepr.sh:1398:2	return	killed	carry_line	return 1	FAIL and carry_line refuses it: the round branch, where fix-review step 10 looks, lacks the group (got 0, wanted 1)
-tools/pr/prepr.sh:1447:119	return	killed	throwaway_line	[ -f "$1/tests/throwaway_git.py" ] || { echo "no tests/throwaway_git.py under $1, so the raw-git check was not run"; ret	FAIL a tree with no tests/throwaway_git.py skips, never refuses (got 0, wanted 3)
-tools/pr/prepr.sh:1451:2	return	killed	throwaway_line	return 1	FAIL a raw repository build in an instrument self-test is refused (got 0, wanted 1)
-tools/pr/prepr.sh:1462:104	return	killed	moved_line	[ -f "$1/tests/layout.py" ] || { echo "no tests/layout.py under $1, so the layout guard was not run"; return 3; }	FAIL a tree with no tests/layout.py skips, never refuses (got 0, wanted 3)
-tools/pr/prepr.sh:1472:2	return	killed	moved_line	return 1	FAIL a new file under a landed-retired directory is refused (got 0, wanted 1)
-tools/pr/prepr.sh:1992:75	return	killed	transport_in_ancestry	--format='@%h' "$1..$2" -- "${TRANSPORT_ROOTS[@]}" 2>/dev/null) || return 2  # never-empty: TRANSPORT_ROOTS is a literal	FAIL transport: an unreadable range is refused, never passed (got 0, wanted 2)
-tools/pr/prepr.sh:1996:2	return	killed	transport_in_ancestry	return 1	FAIL transport: a code commit above a body transport commit is refused (got 0, wanted 1)
-tools/pr/prepr.sh:850:4	return	killed	closures_verdict	return 1	FAIL 6b refuses a recording that exited non-zero as failed, not UNDER-SCOPED (got 0:failed while being recorded, wanted 1:failed while being recorded)
-tools/pr/prepr.sh:855:2	return	killed	closures_verdict	return 1	FAIL 6b refuses a scoped script that reads an unlisted file as UNDER-SCOPED (got 0:UNDER-SCOPED, wanted 1:UNDER-SCOPED)
 tools/pr/prepr.sh:266:2	return	killed	pinned_touched	return 1	FAIL a change to no pinned path touches none (null control) (got 0, wanted 1)
-tools/pr/prepr.sh:97:25	return	killed	pr_head_ref	case "${1:-}" in ''|-) return 1 ;; esac   # a detached HEAD is nobody's head ref	FAIL a detached HEAD has no branch and so nothing to compare -- compared against - (got , wanted -)
+tools/pr/prepr.sh:294:117	return	survived	privacy_line	out=$(python3 -I tools/audit/seat/bare_array.py --check 2>&1) || { printf 'bare_array: %s' "$(tail -1 <<<"$out")"; retur	
 tools/pr/prepr.sh:298:2	return	killed	privacy_line	return 1	FAIL privacy_line refuses a host path in an added line (got 0, wanted 1)
 tools/pr/prepr.sh:313:2	return	killed	hazard_line	return 1	FAIL hazard_line refuses an early-exit pipe and a raw wc compare in added lines (got 0, wanted 1)
 tools/pr/prepr.sh:325:2	return	killed	inline_walk_line	return 1	FAIL inline_walk_line refuses a harness whose inlined repo_root differs from the helper (got 0, wanted 1)
-tools/pr/prepr.sh:822:4	return	killed	recorder_python_resolve	return 1	FAIL an override that cannot parse the tree is refused, never skipped past (got 0, wanted 1)
-tools/pr/prepr.sh:829:2	return	killed	recorder_python_resolve	return 1	FAIL no candidate parsing the tree is refused before anything is recorded (got 0, wanted 1)
-tools/pr/prepr.sh:1094:27	return	killed	closures_owes_slot	closures_records_here || return 1	FAIL and a machine that leaves recording to CI owes none (got 0, wanted 1)
-tools/pr/prepr.sh:1242:22	return	killed	body_privacy_line	printf '%s' "$out"; return 1	FAIL a body naming the host home directory is refused by body_privacy_line (got 0, wanted 1)
-tools/pr/prepr.sh:1834:93	return	killed	reds_head_sha	git fetch -q --no-tags "${1%%/*}" "+refs/heads/${1#*/}:refs/remotes/$1" >/dev/null 2>&1 || return 3	FAIL a head the origin does not carry is a skip (got 0, wanted 3)
-tools/pr/prepr.sh:1884:2	return	killed	shared_root	return 1	FAIL a link to a seat-directory file passes (null control) (got 0, wanted 1)
-tools/pr/prepr.sh:1961:61	return	killed	version_edit	git rev-parse --verify --quiet "$1^{commit}" >/dev/null || return 2	FAIL a main ref that does not resolve is refused, not read as no edit (got 0:, wanted 2:)
-tools/pr/prepr.sh:2100:67	return	killed	merged_head	t=$(git merge-tree --write-tree HEAD origin/main 2>/dev/null) || return 1	FAIL a head that does not merge cleanly with main is refused, never measured on HEAD alone (got 0, wanted 1)
-tools/pr/prepr.sh:2157:6	exit	killed	full_optin_check	exit 2	FAIL (P806) blank PREPR_FULL refuses (exit 2) (got 0, wanted 2)
-tools/pr/prepr.sh:2300:24	return	killed	pipe_grep_q_sites	printf '%s\n' "$out"; return 1	FAIL and a planted early-exit grep site is found (null control) (got 0, wanted 1)
-tools/pr/prepr.sh:2320:4	return	killed	tmp_floor_check	return 3	FAIL a temp dir under the floor refuses with rc 3 (got 0, wanted 3)
-tools/pr/prepr.sh:1026:2	return	killed	closures_records_here	return 1	FAIL 6b leaves a scoped diff's recordings to CI off Linux by default, owing no recorder interpreter (got 1, wanted 3)
+tools/pr/prepr.sh:337:93	return	no-row	scopes_ledger_line	[ -f "$cs_dir/check_scopes.py" ] || { echo "tools/audit/check_scopes.py is not available"; return 3; }	
+tools/pr/prepr.sh:475:75	return	no-row	lang_subsets_line	[ -f "$tool" ] || { echo "tools/pr/lang_subsets.py is not in this tree"; return 3; }	
+tools/pr/prepr.sh:477:90	return	survived	lang_subsets_line	[ "${n:-0}" -ge 2 ] || { echo "fewer than two shipped translation catalogues at $head"; return 3; }	
+tools/pr/prepr.sh:481:4	return	no-row	lang_subsets_line	return 2	
+tools/pr/prepr.sh:486:4	return	killed	lang_subsets_line	return 2	FAIL (P841) lang_subsets_line prints advisory SUBSET line for strict language subset (got 0|1, wanted 2|1)
 tools/pr/prepr.sh:500:79	return	no-row	line_revert_advisory	[ -f "$mr" ] || { echo "tools/audit/seat/mutant_run.py is not in this tree"; return 3; }	
 tools/pr/prepr.sh:501:43	return	no-row	line_revert_advisory	[ -f "$body" ] || { echo "no body file"; return 3; }	
 tools/pr/prepr.sh:502:21	return	no-row	line_revert_advisory	listf=$(mktemp) || return 3	
 tools/pr/prepr.sh:506:20	return	no-row	line_revert_advisory	rm -f "$listf"; return 3	
+tools/pr/prepr.sh:611:100	return	killed	claims_reg_line	pinned_touched "$1" "$CLAIMS_READS" || { echo "no change to anything the claims generator reads"; return 3; }	FAIL 6g skips a diff touching nothing the generator reads (got 0, wanted 3)
+tools/pr/prepr.sh:612:66	return	no-row	claims_reg_line	[ -f "$2/$CLAIMS_GEN" ] || { echo "no $CLAIMS_GEN in the tree"; return 3; }	
+tools/pr/prepr.sh:618:116	return	no-row	claims_reg_line	|| { echo "the copy has no committed $d/claims.json and claims.md beside $CLAIMS_GEN, so nothing was compared"; return 1	
+tools/pr/prepr.sh:650:74	return	killed	claims_reg_line	[ "$r" -eq 0 ] || { echo "$CLAIMS_GEN exited $r: $(tail -1 <<<"$out")"; return 1; }	FAIL 6g refuses when the generator fails, never passes it (got 0, wanted 1)
+tools/pr/prepr.sh:656:51	return	no-row	claims_reg_line	|| { echo "the header comparison did not run"; return 1; }	
+tools/pr/prepr.sh:659:4	return	killed	claims_reg_line	return 1	FAIL 6g refuses a README link added without re-recording (#2609) (got 0, wanted 1)
+tools/pr/prepr.sh:681:98	return	no-row	claims_check	base=$(git merge-base origin/main HEAD 2>/dev/null) || { echo "no merge base with origin/main"; return 2; }	
+tools/pr/prepr.sh:822:4	return	killed	recorder_python_resolve	return 1	FAIL an override that cannot parse the tree is refused, never skipped past (got 0, wanted 1)
+tools/pr/prepr.sh:829:2	return	killed	recorder_python_resolve	return 1	FAIL no candidate parsing the tree is refused before anything is recorded (got 0, wanted 1)
+tools/pr/prepr.sh:847:48	return	no-row	closures_verdict	) || { echo "the recordings could not be read"; return 1; }	
+tools/pr/prepr.sh:850:4	return	killed	closures_verdict	return 1	FAIL 6b refuses a recording that exited non-zero as failed, not UNDER-SCOPED (got 0:failed while being recorded, wanted 1:failed while being recorded)
+tools/pr/prepr.sh:855:2	return	killed	closures_verdict	return 1	FAIL 6b refuses a scoped script that reads an unlisted file as UNDER-SCOPED (got 0:UNDER-SCOPED, wanted 1:UNDER-SCOPED)
+tools/pr/prepr.sh:883:55	return	survived	predict_line	echo "tools/pr/ci_predict.py is not in this tree"; return 3	
+tools/pr/prepr.sh:895:76	return	no-row	predict_line	*) echo "the predictor did not run: $(printf '%s\n' "$out" | tail -1)"; return 1 ;;	
+tools/pr/prepr.sh:917:74	return	killed	unpinned_line	if [ "$n" -eq 0 ]; then echo "the diff adds no unpinned mutation site"; return 3; fi	FAIL 7d owes nothing when the diff adds no site (got 0, wanted 3)
+tools/pr/prepr.sh:922:4	return	killed	unpinned_line	return 1	FAIL 7d refuses a body with no ## Unpinned sites when sites are owed (got 0, wanted 1)
+tools/pr/prepr.sh:965:38	return	killed	unpinned_line	if [ -n "$why" ]; then echo "$why"; return 1; fi	FAIL 7d refuses a section that omits a listed site (got 0, wanted 1)
+tools/pr/prepr.sh:981:87	return	killed	fill_red	[ "$n" -gt 0 ] || { echo "the diff adds no unpinned mutation site; nothing written"; return 3; }	FAIL fill_red writes nothing when step 6d listed no site (null control) (got 0, wanted 3)
+tools/pr/prepr.sh:982:104	return	no-row	fill_red	grep -q '^## Red checks[[:space:]]*$' "$1" || { echo "no \`## Red checks\` section; nothing written"; return 3; }	
+tools/pr/prepr.sh:984:113	return	killed	fill_red	case "$sec" in *'tests / mutation'*) echo "\`## Red checks\` already names tests / mutation; nothing written"; return 3 	FAIL a body already naming mutation is left alone (got 0, wanted 3)
+tools/pr/prepr.sh:999:78	return	no-row	fill_red	|| { rm -f "$t"; echo "the body could not be rewritten; nothing written"; return 1; }	
+tools/pr/prepr.sh:1026:2	return	killed	closures_records_here	return 1	FAIL 6b leaves a scoped diff's recordings to CI off Linux by default, owing no recorder interpreter (got 1, wanted 3)
+tools/pr/prepr.sh:1094:27	return	killed	closures_owes_slot	closures_records_here || return 1	FAIL and a machine that leaves recording to CI owes none (got 0, wanted 1)
+tools/pr/prepr.sh:1242:22	return	killed	body_privacy_line	printf '%s' "$out"; return 1	FAIL a body naming the host home directory is refused by body_privacy_line (got 0, wanted 1)
+tools/pr/prepr.sh:1272:4	return	survived	raise_red	return 3	
+tools/pr/prepr.sh:1294:113	return	no-row	raise_red	if [ "$r" -eq 3 ] && [ "${out#SKIP }" != "$out" ]; then echo "${out#SKIP }, so no budget raise was predicted"; return 3;	
+tools/pr/prepr.sh:1299:4	return	no-row	raise_red	return 1	
+tools/pr/prepr.sh:1303:2	return	killed	raise_red	return 4	FAIL a diff raising a budget leaf with a body silent on budget-raise-gate is refused before the push (got 0, wanted 1)
+tools/pr/prepr.sh:1332:38	return	no-row	body_line	1) printf 'REFUSE: %s' "$raised"; return 1 ;;	
+tools/pr/prepr.sh:1385:4	return	survived	carry_line	return 1	
+tools/pr/prepr.sh:1389:4	return	killed	carry_line	return 1	FAIL a round branch that cannot be fetched refuses, never reads the stale mirror (got 0, wanted 1)
+tools/pr/prepr.sh:1398:2	return	killed	carry_line	return 1	FAIL and carry_line refuses it: the round branch, where fix-review step 10 looks, lacks the group (got 0, wanted 1)
+tools/pr/prepr.sh:1412:153	return	survived	preflight_body	intended=$(jq -rs --rawfile body "$body" "$INTENDED_JQ" "$dir"/wave-r*-groups.json) || { echo "  REFUSE   the intended l	
+tools/pr/prepr.sh:1426:4	return	killed	copies_line	return 3	FAIL a diff touching no .py under tests/ or custom_components/ skips, even over a copy (got 0, wanted 3)
+tools/pr/prepr.sh:1428:99	return	killed	copies_line	[ -f "$1/tests/closure.py" ] || { echo "no tests/closure.py under $1, so no-copies was not run"; return 3; }	FAIL a tree with no tests/closure.py skips, never refuses (got 0, wanted 3)
+tools/pr/prepr.sh:1431:61	return	killed	copies_line	py=$(cd "$1" && recorder_python) || { printf '%s\n' "$py"; return 1; }	FAIL with no interpreter that parses the tree no-copies is refused, never read as clean or skipped (got 0, wanted 1)
+tools/pr/prepr.sh:1435:2	return	killed	copies_line	return 1	FAIL a test file defining a production top-level name is refused (got 0, wanted 1)
+tools/pr/prepr.sh:1447:119	return	killed	throwaway_line	[ -f "$1/tests/throwaway_git.py" ] || { echo "no tests/throwaway_git.py under $1, so the raw-git check was not run"; ret	FAIL a tree with no tests/throwaway_git.py skips, never refuses (got 0, wanted 3)
+tools/pr/prepr.sh:1451:2	return	killed	throwaway_line	return 1	FAIL a raw repository build in an instrument self-test is refused (got 0, wanted 1)
+tools/pr/prepr.sh:1462:104	return	killed	moved_line	[ -f "$1/tests/layout.py" ] || { echo "no tests/layout.py under $1, so the layout guard was not run"; return 3; }	FAIL a tree with no tests/layout.py skips, never refuses (got 0, wanted 3)
+tools/pr/prepr.sh:1472:2	return	killed	moved_line	return 1	FAIL a new file under a landed-retired directory is refused (got 0, wanted 1)
+tools/pr/prepr.sh:1484:123	return	killed	mutants_line	[ -n "$3" ] || { echo "MUTANT_CMD unset -- set it to the group's self-test or features_block.py call (fixer.md step 2)";	FAIL MUTANT_CMD unset skips (got 0, wanted 3)
+tools/pr/prepr.sh:1485:109	return	no-row	mutants_line	[ -f "$1/tools/audit/seat/mutant_run.py" ] || { echo "tools/audit/seat/mutant_run.py is not in this tree"; return 3; }	
+tools/pr/prepr.sh:1491:4	return	killed	mutants_line	return 1	FAIL a MUTANT_CMD failing on the unedited tree is refused, never read as no survivor (got 0, wanted 1)
+tools/pr/prepr.sh:1497:4	return	killed	mutants_line	return 2	FAIL a command killing nothing reports its survivors, report only (got 0, wanted 2)
+tools/pr/prepr.sh:1567:7	return	survived	heavy_declared	*) return 1 ;;	
+tools/pr/prepr.sh:1574:59	return	no-row	heavy_plan	[ -f tests/closure.py ] && [ -f tests/closures.json ] || return 1	
+tools/pr/prepr.sh:1575:80	return	no-row	heavy_plan	git diff --no-renames --name-only "$1"...HEAD > "$tmp.changed" 2>/dev/null || return 1	
+tools/pr/prepr.sh:1576:117	return	no-row	heavy_plan	python3 tests/closure.py affected --files-from "$tmp.changed" --json > "$2" 2>/dev/null || { rm -f "$tmp.changed"; retur	
+tools/pr/prepr.sh:1583:83	return	no-row	heavy_skip	[ -f "$2" ] || { echo "no reachability plan was derived, so nothing was proven"; return 1; }	
+tools/pr/prepr.sh:1711:37	return	no-row	gh_credential	command -v "$1" >/dev/null 2>&1 || return 1	
+tools/pr/prepr.sh:1718:99	return	killed	alert_reds	[ -z "${PREPR_NO_ALERTS:-}" ] || { echo "code-scanning alerts NOT READ: PREPR_NO_ALERTS is set"; return 3; }	FAIL and the ok line says no red stands, so green was measured, not assumed (got 0, wanted 1)
+tools/pr/prepr.sh:1719:83	return	no-row	alert_reds	tok=$(gh_credential "$ghc") || { echo "code-scanning alerts NOT READ: no token"; return 3; }	
+tools/pr/prepr.sh:1721:98	return	no-row	alert_reds	case "$repo" in */*) ;; *) echo "code-scanning alerts NOT READ: origin is not a GitHub remote"; return 3 ;; esac	
+tools/pr/prepr.sh:1730:78	return	no-row	file_age_s	local m; m=$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null) || return 1	
+tools/pr/prepr.sh:1738:100	return	killed	ancestry_reds	command -v "$ghc" >/dev/null 2>&1 || { echo "gh is absent, so no branch check run could be read"; return 3; }	FAIL an absent gh skips the arm (never refuses) (got 0, wanted 3)
+tools/pr/prepr.sh:1739:159	return	killed	ancestry_reds	tok=$(gh_credential "$ghc") || { echo "no token: GITHUB_TOKEN and GH_TOKEN are unset and \`$ghc auth token\` refuses, so	FAIL no credential gh can use skips the arm (never refuses) (got 1, wanted 3)
 tools/pr/prepr.sh:1747:98	return	no-row	ancestry_reds	case "$repo" in */*) ;; *) echo "origin is not a GitHub remote, so no check run could be read"; return 3 ;; esac	
 tools/pr/prepr.sh:1748:134	return	no-row	ancestry_reds	base=$(git merge-base origin/main HEAD 2>/dev/null) || { echo "no merge base with origin/main, so no ancestry could be e	
+tools/pr/prepr.sh:1749:112	return	killed	ancestry_reds	shas=$(git rev-list "$base..$1" 2>/dev/null) || { echo "$1 could not be read, so no ancestry was enumerated"; return 3; 	FAIL a remote head ref that does not resolve skips (got 0, wanted 3)
+tools/pr/prepr.sh:1750:110	return	killed	ancestry_reds	[ -n "$shas" ] || { echo "no commit of this branch is on $1 yet -- the first push has no ancestry to read"; return 3; }	FAIL a branch nothing of which is pushed past the merge base skips (got 0, wanted 3)
 tools/pr/prepr.sh:1765:123	return	no-row	ancestry_reds	echo "the check runs at $sha could not be read, so the ancestry reds are UNCHECKED this run, not confirmed empty"; retur	
 tools/pr/prepr.sh:1768:123	return	no-row	ancestry_reds	echo "the check runs at $sha could not be read, so the ancestry reds are UNCHECKED this run, not confirmed empty"; retur	
+tools/pr/prepr.sh:1788:107	return	killed	ancestry_reds	echo "no pushed commit carries any check run, so there is no red to answer and none confirmed absent"; return 3	FAIL an ancestry no commit of which carries any check run skips, never refuses (got 0, wanted 3)
+tools/pr/prepr.sh:1799:46	return	killed	reds_line	[ "$r" -eq 3 ] && { printf '%s\n' "$names"; return 3; }	FAIL an ancestry no commit of which carries any check run skips, never refuses (got 0, wanted 3)
+tools/pr/prepr.sh:1834:93	return	killed	reds_head_sha	git fetch -q --no-tags "${1%%/*}" "+refs/heads/${1#*/}:refs/remotes/$1" >/dev/null 2>&1 || return 3	FAIL a head the origin does not carry is a skip (got 0, wanted 3)
+tools/pr/prepr.sh:1835:54	return	no-row	reds_head_sha	git rev-parse --verify --quiet "refs/remotes/$1" || return 3	
+tools/pr/prepr.sh:1851:120	return	no-row	reds_arm	echo "HEAD is detached or the branch unnamed, so no remote branch of this repository is the pull request's head"; return	
+tools/pr/prepr.sh:1854:122	return	survived	reds_arm	echo "no $upref on the remote, fetched now; the push creates it, so no commit of this branch has check runs to read"; re	
+tools/pr/prepr.sh:1856:117	return	no-row	reds_arm	diff_paths "$2" "$pf" || { rm -f "$pf"; echo "no changed-path list, so the body check this arm feeds was not run"; retur	
+tools/pr/prepr.sh:1878:56	return	no-row	shared_root	d=$(cd "$(dirname -- "$f")" 2>/dev/null && pwd -P) || return 1	
+tools/pr/prepr.sh:1884:2	return	killed	shared_root	return 1	FAIL a link to a seat-directory file passes (null control) (got 0, wanted 1)
+tools/pr/prepr.sh:1888:25	return	killed	push_order	case "${1:-}" in ''|-) return 3 ;; esac   # 3 no remote branch: nothing to compare	FAIL a detached HEAD has no branch and so nothing to compare (got 0, wanted 3)
+tools/pr/prepr.sh:1890:33	return	killed	push_order	if [ "${3:-0}" -gt 0 ]; then return 5; fi # 5 both moved: a non-fast-forward	FAIL a diverged branch is refused (got 0, wanted 5)
+tools/pr/prepr.sh:1891:4	return	killed	push_order	return 1                                  # 1 it holds commits HEAD lacks	FAIL a remote branch ahead of this head is refused (got 0, wanted 1)
+tools/pr/prepr.sh:1893:31	return	killed	push_order	if [ "${3:-0}" -gt 0 ]; then return 4; fi # 4 HEAD is not on it yet	FAIL an unpushed head warns rather than refusing (got 0, wanted 4)
+tools/pr/prepr.sh:1961:61	return	killed	version_edit	git rev-parse --verify --quiet "$1^{commit}" >/dev/null || return 2	FAIL a main ref that does not resolve is refused, not read as no edit (got 0:, wanted 2:)
 tools/pr/prepr.sh:1962:61	return	no-row	version_edit	git rev-parse --verify --quiet "$2^{commit}" >/dev/null || return 2	
 tools/pr/prepr.sh:1963:102	return	no-row	version_edit	names=$(git diff --no-renames --text --no-textconv --name-only "$1...$2" -- VERSION 2>/dev/null) || return 2	
 tools/pr/prepr.sh:1964:123	return	no-row	version_edit	manifest=$(git diff --text --no-textconv "$1...$2" -- custom_components/heatpump_optimizer/manifest.json 2>/dev/null) ||	
 tools/pr/prepr.sh:1965:86	return	no-row	version_edit	notes=$(git diff --text --no-textconv "$1...$2" -- RELEASE_NOTES.md 2>/dev/null) || return 2	
-tools/pr/prepr.sh:1574:59	return	no-row	heavy_plan	[ -f tests/closure.py ] && [ -f tests/closures.json ] || return 1	
-tools/pr/prepr.sh:612:66	return	no-row	claims_reg_line	[ -f "$2/$CLAIMS_GEN" ] || { echo "no $CLAIMS_GEN in the tree"; return 3; }	
-tools/pr/prepr.sh:618:116	return	no-row	claims_reg_line	|| { echo "the copy has no committed $d/claims.json and claims.md beside $CLAIMS_GEN, so nothing was compared"; return 1	
-tools/pr/prepr.sh:656:51	return	no-row	claims_reg_line	|| { echo "the header comparison did not run"; return 1; }	
-tools/pr/prepr.sh:475:75	return	no-row	lang_subsets_line	[ -f "$tool" ] || { echo "tools/pr/lang_subsets.py is not in this tree"; return 3; }	
-tools/pr/prepr.sh:1575:80	return	no-row	heavy_plan	git diff --no-renames --name-only "$1"...HEAD > "$tmp.changed" 2>/dev/null || return 1	
-tools/pr/prepr.sh:1576:117	return	no-row	heavy_plan	python3 tests/closure.py affected --files-from "$tmp.changed" --json > "$2" 2>/dev/null || { rm -f "$tmp.changed"; retur	
-tools/pr/prepr.sh:481:4	return	no-row	lang_subsets_line	return 2	
-tools/pr/prepr.sh:981:87	return	killed	fill_red	[ "$n" -gt 0 ] || { echo "the diff adds no unpinned mutation site; nothing written"; return 3; }	FAIL fill_red writes nothing when step 6d listed no site (null control) (got 0, wanted 3)
-tools/pr/prepr.sh:984:113	return	killed	fill_red	case "$sec" in *'tests / mutation'*) echo "\`## Red checks\` already names tests / mutation; nothing written"; return 3 	FAIL a body already naming mutation is left alone (got 0, wanted 3)
-tools/pr/prepr.sh:982:104	return	no-row	fill_red	grep -q '^## Red checks[[:space:]]*$' "$1" || { echo "no \`## Red checks\` section; nothing written"; return 3; }	
-tools/pr/prepr.sh:999:78	return	no-row	fill_red	|| { rm -f "$t"; echo "the body could not be rewritten; nothing written"; return 1; }	
-tools/pr/prepr.sh:1294:113	return	no-row	raise_red	if [ "$r" -eq 3 ] && [ "${out#SKIP }" != "$out" ]; then echo "${out#SKIP }, so no budget raise was predicted"; return 3;	
-tools/pr/prepr.sh:1299:4	return	no-row	raise_red	return 1	
-tools/pr/prepr.sh:1719:83	return	no-row	alert_reds	tok=$(gh_credential "$ghc") || { echo "code-scanning alerts NOT READ: no token"; return 3; }	
-tools/pr/prepr.sh:1721:98	return	no-row	alert_reds	case "$repo" in */*) ;; *) echo "code-scanning alerts NOT READ: origin is not a GitHub remote"; return 3 ;; esac	
-tools/pr/prepr.sh:1851:120	return	no-row	reds_arm	echo "HEAD is detached or the branch unnamed, so no remote branch of this repository is the pull request's head"; return	
-tools/pr/prepr.sh:1856:117	return	no-row	reds_arm	diff_paths "$2" "$pf" || { rm -f "$pf"; echo "no changed-path list, so the body check this arm feeds was not run"; retur	
+tools/pr/prepr.sh:1992:75	return	killed	transport_in_ancestry	--format='@%h' "$1..$2" -- "${TRANSPORT_ROOTS[@]}" 2>/dev/null) || return 2  # never-empty: TRANSPORT_ROOTS is a literal	FAIL transport: an unreadable range is refused, never passed (got 0, wanted 2)
+tools/pr/prepr.sh:1996:2	return	killed	transport_in_ancestry	return 1	FAIL transport: a code commit above a body transport commit is refused (got 0, wanted 1)
+tools/pr/prepr.sh:2038:64	return	no-row	receipt_file	local g; g=$(git rev-parse --absolute-git-dir 2>/dev/null) || return 1	
+tools/pr/prepr.sh:2100:67	return	killed	merged_head	t=$(git merge-tree --write-tree HEAD origin/main 2>/dev/null) || return 1	FAIL a head that does not merge cleanly with main is refused, never measured on HEAD alone (got 0, wanted 1)
 tools/pr/prepr.sh:2106:20	return	no-row	merged_run	d=$(mktemp -d) || return 1	
 tools/pr/prepr.sh:2108:69	return	no-row	merged_run	|| { echo "no worktree of ${m:0:12} could be made"; rm -rf "$d"; return 1; }	
-tools/pr/prepr.sh:922:4	return	killed	unpinned_line	return 1	FAIL 7d refuses a body with no ## Unpinned sites when sites are owed (got 0, wanted 1)
-tools/pr/prepr.sh:965:38	return	killed	unpinned_line	if [ -n "$why" ]; then echo "$why"; return 1; fi	FAIL 7d refuses a section that omits a listed site (got 0, wanted 1)
-tools/pr/prepr.sh:337:93	return	no-row	scopes_ledger_line	[ -f "$cs_dir/check_scopes.py" ] || { echo "tools/audit/check_scopes.py is not available"; return 3; }	
-tools/pr/prepr.sh:477:90	return	survived	lang_subsets_line	[ "${n:-0}" -ge 2 ] || { echo "fewer than two shipped translation catalogues at $head"; return 3; }	
-tools/pr/prepr.sh:681:98	return	no-row	claims_check	base=$(git merge-base origin/main HEAD 2>/dev/null) || { echo "no merge base with origin/main"; return 2; }	
-tools/pr/prepr.sh:847:48	return	no-row	closures_verdict	) || { echo "the recordings could not be read"; return 1; }	
-tools/pr/prepr.sh:294:117	return	survived	privacy_line	out=$(python3 -I tools/audit/seat/bare_array.py --check 2>&1) || { printf 'bare_array: %s' "$(tail -1 <<<"$out")"; retur	
-tools/pr/prepr.sh:895:76	return	no-row	predict_line	*) echo "the predictor did not run: $(printf '%s\n' "$out" | tail -1)"; return 1 ;;	
-tools/pr/prepr.sh:883:55	return	survived	predict_line	echo "tools/pr/ci_predict.py is not in this tree"; return 3	
-tools/pr/prepr.sh:917:74	return	killed	unpinned_line	if [ "$n" -eq 0 ]; then echo "the diff adds no unpinned mutation site"; return 3; fi	FAIL 7d owes nothing when the diff adds no site (got 0, wanted 3)
-tools/pr/prepr.sh:1272:4	return	survived	raise_red	return 3	
-tools/pr/prepr.sh:1332:38	return	no-row	body_line	1) printf 'REFUSE: %s' "$raised"; return 1 ;;	
-tools/pr/prepr.sh:1385:4	return	survived	carry_line	return 1	
-tools/pr/prepr.sh:1412:153	return	survived	preflight_body	intended=$(jq -rs --rawfile body "$body" "$INTENDED_JQ" "$dir"/wave-r*-groups.json) || { echo "  REFUSE   the intended l	
-tools/pr/prepr.sh:1485:109	return	no-row	mutants_line	[ -f "$1/tools/audit/seat/mutant_run.py" ] || { echo "tools/audit/seat/mutant_run.py is not in this tree"; return 3; }	
-tools/pr/prepr.sh:1567:7	return	survived	heavy_declared	*) return 1 ;;	
-tools/pr/prepr.sh:1583:83	return	no-row	heavy_skip	[ -f "$2" ] || { echo "no reachability plan was derived, so nothing was proven"; return 1; }	
-tools/pr/prepr.sh:1711:37	return	no-row	gh_credential	command -v "$1" >/dev/null 2>&1 || return 1	
-tools/pr/prepr.sh:1303:2	return	killed	raise_red	return 4	FAIL a diff raising a budget leaf with a body silent on budget-raise-gate is refused before the push (got 0, wanted 1)
-tools/pr/prepr.sh:1730:78	return	no-row	file_age_s	local m; m=$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null) || return 1	
-tools/pr/prepr.sh:1718:99	return	killed	alert_reds	[ -z "${PREPR_NO_ALERTS:-}" ] || { echo "code-scanning alerts NOT READ: PREPR_NO_ALERTS is set"; return 3; }	FAIL and the ok line says no red stands, so green was measured, not assumed (got 0, wanted 1)
-tools/pr/prepr.sh:1835:54	return	no-row	reds_head_sha	git rev-parse --verify --quiet "refs/remotes/$1" || return 3	
-tools/pr/prepr.sh:1854:122	return	survived	reds_arm	echo "no $upref on the remote, fetched now; the push creates it, so no commit of this branch has check runs to read"; re	
-tools/pr/prepr.sh:1878:56	return	no-row	shared_root	d=$(cd "$(dirname -- "$f")" 2>/dev/null && pwd -P) || return 1	
-tools/pr/prepr.sh:2038:64	return	no-row	receipt_file	local g; g=$(git rev-parse --absolute-git-dir 2>/dev/null) || return 1	
 tools/pr/prepr.sh:2128:26	step	no-row	merged_steps	step "merged structure" "$r" "$(printf '%s\n' "$out" | tail -1 | cut -c1-160) (tests/structure.py at ${m:0:12}, HEAD mer	
-tools/pr/prepr.sh:1799:46	return	killed	reds_line	[ "$r" -eq 3 ] && { printf '%s\n' "$names"; return 3; }	FAIL an ancestry no commit of which carries any check run skips, never refuses (got 0, wanted 3)
-tools/pr/prepr.sh:1738:100	return	killed	ancestry_reds	command -v "$ghc" >/dev/null 2>&1 || { echo "gh is absent, so no branch check run could be read"; return 3; }	FAIL an absent gh skips the arm (never refuses) (got 0, wanted 3)
-tools/pr/prepr.sh:1739:159	return	killed	ancestry_reds	tok=$(gh_credential "$ghc") || { echo "no token: GITHUB_TOKEN and GH_TOKEN are unset and \`$ghc auth token\` refuses, so	FAIL no credential gh can use skips the arm (never refuses) (got 1, wanted 3)
-tools/pr/prepr.sh:1749:112	return	killed	ancestry_reds	shas=$(git rev-list "$base..$1" 2>/dev/null) || { echo "$1 could not be read, so no ancestry was enumerated"; return 3; 	FAIL a remote head ref that does not resolve skips (got 0, wanted 3)
-tools/pr/prepr.sh:1750:110	return	killed	ancestry_reds	[ -n "$shas" ] || { echo "no commit of this branch is on $1 yet -- the first push has no ancestry to read"; return 3; }	FAIL a branch nothing of which is pushed past the merge base skips (got 0, wanted 3)
-tools/pr/prepr.sh:1788:107	return	killed	ancestry_reds	echo "no pushed commit carries any check run, so there is no red to answer and none confirmed absent"; return 3	FAIL an ancestry no commit of which carries any check run skips, never refuses (got 0, wanted 3)
+tools/pr/prepr.sh:2157:6	exit	killed	full_optin_check	exit 2	FAIL (P806) blank PREPR_FULL refuses (exit 2) (got 0, wanted 2)
+tools/pr/prepr.sh:2196:83	exit	killed	main	[ -f "${2:-}" ] && [ -r "$2" ] || { echo "selftest-owed: unreadable ${2:-}" >&2; exit 2; }	FAIL --selftest-owed over an unreadable file is rc 2, never not-owed (got 0:, wanted 2:)
+tools/pr/prepr.sh:2198:80	exit	survived	main	case $so in 0) echo "selftest-owed: yes" ;; 1) echo "selftest-owed: no" ;; *) exit 2 ;; esac	
+tools/pr/prepr.sh:2230:65	exit	survived	main	[ -f "${2:-}" ] || { echo "REFUSE pr-body: no body at ${2:-}"; exit 2; }	
+tools/pr/prepr.sh:2231:133	exit	survived	main	BASE=$(git merge-base origin/main HEAD 2>/dev/null) || { echo "REFUSE pr-body: HEAD has no merge base with origin/main; 	
+tools/pr/prepr.sh:2279:59	exit	survived	main	[ -f "${2:-}" ] || { echo "fill-red: no body at ${2:-}"; exit 2; }	
+tools/pr/prepr.sh:2300:24	return	killed	pipe_grep_q_sites	printf '%s\n' "$out"; return 1	FAIL and a planted early-exit grep site is found (null control) (got 0, wanted 1)
+tools/pr/prepr.sh:2320:4	return	killed	tmp_floor_check	return 3	FAIL a temp dir under the floor refuses with rc 3 (got 0, wanted 3)
+tools/pr/prepr.sh:5045:4	exit	killed	main	exit 2	FAIL prepr.sh refuses a root body at its call site (got 0, wanted 2)
+tools/pr/prepr.sh:5060:2	exit	survived	main	exit 2	
+tools/pr/prepr.sh:5202:19	step	survived	main	step "policy_lint" $? "$(tail -2 /tmp/prepr-policy.$$ | tr '\n' ' ')"	
+tools/pr/prepr.sh:5225:15	step	survived	main	step "mutants" $? "$(tail -1 /tmp/prepr-mutants.$$)"	
+tools/pr/prepr.sh:5231:18	step	survived	main	step "rules_sync" $? "$(tail -1 /tmp/prepr-rules.$$)"	
+tools/pr/prepr.sh:5236:17	step	survived	main	step "fragments" $? "$(tail -1 /tmp/prepr-frag.$$)"	
+tools/pr/prepr.sh:5241:13	step	killed	main	step "hooks" $? "$(grep -E '^  (SELF-TEST FAILED|MISSING|NOT WIRED|UNREADABLE) ' /tmp/prepr-hooks.$$ | head -3 | tr -s '	FAIL the hooks step prints the failing hook's row, not only the count (got 1, wanted 0)
+tools/pr/prepr.sh:5247:22	step	survived	main	step "codeowners_gap" $? "$(grep -E '^REFUSED|uncovered_files=' /tmp/prepr-owners.$$ | tr '\n' ' ')"	
+tools/pr/prepr.sh:5256:25	step	survived	main	step "machinery ratchet" $? "$(grep -E '^  (ok  |FAIL) ' /tmp/prepr-mr.$$ | tr -s ' ' | tr '\n' ';')"	
+tools/pr/prepr.sh:5269:20	step	survived	main	step "brief_lint" $? "$(tail -1 /tmp/prepr-briefs.$$)"	
+tools/pr/prepr.sh:5290:22	step	survived	main	step "field coverage" $? "$(grep -E '^  (BLIND|DEAD|REFUSED) ' /tmp/prepr-fc.$$ | head -3 | tr -s ' ' | tr '\n' ';'; tai	
+tools/pr/prepr.sh:5304:22	step	survived	main	step "agreement lane" $? "$(tail -1 /tmp/prepr-ag.$$)"	
+tools/pr/prepr.sh:5323:22	step	survived	main	step "register check" $? "$(tail -1 /tmp/prepr-fl.$$)"	
+tools/pr/prepr.sh:5333:18	step	survived	main	step "temp paths" $? "$(tail -1 /tmp/prepr-tp.$$)"	
+tools/pr/prepr.sh:5339:19	step	killed	main	step "ref privacy" $? "$PRIVACY_LINE"	FAIL step 3f7 runs privacy_line and refuses on its rc (got 1, wanted 0)
+tools/pr/prepr.sh:5343:20	step	survived	main	step "shell hazard" $? "$HAZARD_LINE"	
+tools/pr/prepr.sh:5347:20	step	survived	main	step "inline walks" $? "$WALK_LINE"	
+tools/pr/prepr.sh:5372:22	step	survived	main	step "pinned graders" $? "$(echo $VERDICT)"	
+tools/pr/prepr.sh:5383:19	step	survived	main	step "self-test" $? "$(tail -1 /tmp/prepr-stlog.$$; grep -E '^  FAIL' /tmp/prepr-stlog.$$ | head -3 | tr '\n' ' ')"	
+tools/pr/prepr.sh:5412:21	step	survived	main	step "wave-script" $? "$(tail -1 /tmp/prepr-wave.$$)"	
+tools/pr/prepr.sh:5426:23	step	survived	main	step "no version edit" $? "$STAMPED"	
+tools/pr/prepr.sh:5442:22	step	survived	main	step "claims hygiene" $? "$CLAIMS_LINE"	
+tools/pr/prepr.sh:5583:19	step	killed	main	step "preflight" $?	FAIL step 7's preflight derives the intended list and refuses on its rc (got 1, wanted 0)
+tools/pr/prepr.sh:5597:19	step	survived	main	step "pr-body" $? "$(tail -1 /tmp/prepr-body.$$)"	
+tools/pr/prepr.sh:5608:17	step	survived	main	step "figures" $? "$(tail -1 /tmp/prepr-fig.$$)"	
+tools/pr/prepr.sh:5613:23	step	survived	main	step "figure blocks" $? "$(tail -1 /tmp/prepr-fb.$$)"	
+tools/pr/prepr.sh:5619:15	step	killed	main	step "carry" "$CARRY_RC" "$CARRY_LINE"	FAIL the body step runs carry_line on the body and refuses on its rc (got 1, wanted 0)
