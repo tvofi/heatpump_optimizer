@@ -52,8 +52,8 @@
   "judge_batch": {
    "run": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/pump_log.py",
    "metric": "fail_warnings_dhw",
-   "perturb": "python3 /root/rerun-D10-1/rename.py perturbed_warnings_dhw fail_warnings_dhw 'PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/pump_log.py'",
-   "null": "python3 /root/rerun-D10-1/rename.py control_healthy_warnings_dhw fail_warnings_dhw 'PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/pump_log.py'"
+   "perturb": "python3 $HOME/rerun-D10-1/rename.py perturbed_warnings_dhw fail_warnings_dhw 'PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/pump_log.py'",
+   "null": "python3 $HOME/rerun-D10-1/rename.py control_healthy_warnings_dhw fail_warnings_dhw 'PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/pump_log.py'"
   }
  },
  {
@@ -106,8 +106,8 @@
   "judge_batch": {
    "run": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/auth_shape.py",
    "metric": "missed_reauth",
-   "perturb": "python3 /root/rerun-D10-1/rename.py perturbed_missed_reauth missed_reauth 'PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/auth_shape.py'",
-   "null": "python3 /root/rerun-D10-1/rename.py control_503_auth missed_reauth 'PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/auth_shape.py'"
+   "perturb": "python3 $HOME/rerun-D10-1/rename.py perturbed_missed_reauth missed_reauth 'PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/auth_shape.py'",
+   "null": "python3 $HOME/rerun-D10-1/rename.py control_503_auth missed_reauth 'PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/auth_shape.py'"
   }
  },
  {
