@@ -45,7 +45,7 @@ from .coordinator import (
     plan_stale_limit_minutes,
     predicted_next_room_temp,
 )
-from .entity import HOT_WATER, INDOOR_READING, PLAN_IN_FORCE, Gate, enable_opened, in_force, input_gate, payload_gate, plan_too_old, reading_gate
+from .entity import HOT_WATER, INDOOR_READING, PLAN_IN_FORCE, WOOD_FURNACE, Gate, enable_opened, in_force, input_gate, payload_gate, plan_too_old, reading_gate
 from .entity import HeatPumpOptimizerEntity, action_mode, commanded_power_kw
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import ECL110_TOPIC_SLOTS, published_displace, published_effective_displace
@@ -307,6 +307,9 @@ def _evidence_attributes(
             attrs[report_key] = report
     return attrs
 
+
+#: A figure of the plan's own hot water.
+_HOT_WATER_PLAN = (*HOT_WATER, PLAN_IN_FORCE)
 
 #: The tank's own thermometer: hot water, the probe configured (#1542), and a reading.
 _TANK_THERMOMETER = (*HOT_WATER, input_gate(CONF_DHW_TEMP_ENTITY), reading_gate("dhw_temperature"))
@@ -1201,7 +1204,7 @@ class DHWTemperatureSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
 class DHWScheduleSensor(HeatPumpOptimizerSensorBase):
     """Sensor showing the planned DHW heating schedule for the next 24 hours."""
 
-    _gates = (*HOT_WATER, PLAN_IN_FORCE)
+    _gates = _HOT_WATER_PLAN
     # Superseded plans are of no interest; see ScheduleSensor.
     _unrecorded_attributes = frozenset({"dhw_schedule"})
     _key, _attr_translation_key = "dhw_schedule", "dhw_heating_schedule"
@@ -1251,7 +1254,7 @@ class DHWScheduleSensor(HeatPumpOptimizerSensorBase):
 class DHWHeatingCostSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """Sensor showing the estimated DHW heating cost."""
 
-    _gates = (*HOT_WATER, PLAN_IN_FORCE)
+    _gates = _HOT_WATER_PLAN
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 2
 
@@ -2880,7 +2883,7 @@ class SensorGapAdvisorSensor(HeatPumpOptimizerSensorBase):
 class WoodBurnAdvisorSensor(HeatPumpOptimizerSensorBase):
     """48 h light/skip advice when the wood furnace is on (#702)."""
 
-    _gates = (payload_gate("wood_furnace", "wood_fuel", "ready"),)
+    _gates = (WOOD_FURNACE,)
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     # The wood furnace is an options-page opt-in most installs never turn
     # on; the advisor waits for it, so disabled rather than shipped dead

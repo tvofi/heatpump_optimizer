@@ -14156,7 +14156,7 @@ function planAge(plan, now) {
   if (!Number.isFinite(at)) return null;
   const minutes = Math.max(0, (now - at) / 60000);
   const limit = readNumber(attrsOf(last).plan_stale_limit_minutes);
-  return { minutes, limit, stale: attrsOf(last).plan_stale === true || (limit !== null && minutes > limit) };
+  return { minutes, limit, stale: attrsOf(last).plan_stale === true || minutes > (limit ?? Infinity) };
 }
 
 /** Why there is no plan to show, where the last one is too old; else "". */

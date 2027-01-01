@@ -331,58 +331,10 @@ _PRE_NATIVE = {
 }
 
 
-def _scrub_published(cls: type) -> None:
-    """Wrap every subclass's published properties in the finite scrub.
-
-    The property scrubbed is the one Home Assistant reads: resolved
-    through the MRO, so a mixin whose runtime base is ``object`` (the
-    sensor platform's) is scrubbed on each entity that inherits it, where
-    keying on the class's own ``__dict__`` let its value through (D7-s2-51).
-    Only Home Assistant's own defaults are left as they are: they read
-    the ``_attr_*`` the integration set, and belong to its state machinery.
-    """
-    for name in _PUBLISHED:
-        prop = getattr(cls, name, None)
-        if not isinstance(prop, property) or prop.fget is None:
-            continue
-        if getattr(prop.fget, "_finite_scrubbed", False):
-            continue
-        owner = next(k for k in cls.__mro__ if name in vars(k))
-        if owner.__module__.partition(".")[0] == "homeassistant":
-            continue
-
-        def scrubbed(
-            self: HeatPumpOptimizerEntity,
-            _fget: Callable[[Any], Any] = prop.fget,
-            _named: bool = name == "extra_state_attributes",
-        ) -> Any:
-            value = _finite(_fget(self))
-            if _named and (missing := self._missing()) is not None:
-                return {"waiting_for": missing, **(value or {})}
-            return value
-
-        scrubbed.__name__ = name
-        scrubbed.__doc__ = prop.fget.__doc__
-        setattr(scrubbed, "_finite_scrubbed", True)
-        setattr(cls, name, property(scrubbed, prop.fset, prop.fdel))
-
-
-def _name_pre_native(cls: type) -> None:
-    """Install each native member under its old name where the running core reads that."""
-    for name, old in _PRE_NATIVE.items():
-        if not hasattr(cls, name):
-            continue
-        # Detected on the base, never on a version: a core whose platform
-        # base carries the native member reads it, and an old name here
-        # would be reported as deprecated.
-        member = name.removeprefix("_attr_")
-        if any(
-            member in vars(k)
-            for k in cls.__mro__
-            if k.__module__.partition(".")[0] == "homeassistant"
-        ):
-            continue
-        setattr(cls, old, getattr(cls, name))
+def _with_reason(entity: HeatPumpOptimizerEntity, attributes: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The entity's attributes, and what it waits for while one of its gates is shut."""
+    missing = entity._missing()
+    return attributes if missing is None else {"waiting_for": missing, **(attributes or {})}
 
 
 class Gate(NamedTuple):
@@ -415,10 +367,51 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
     _platform_domain: str = ""
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
-        """Scrub what every subclass publishes, and name it for the running core."""
+        """Wrap every subclass's published properties in the finite scrub.
+
+        The property scrubbed is the one Home Assistant reads: resolved
+        through the MRO, so a mixin whose runtime base is ``object`` (the
+        sensor platform's) is scrubbed on each entity that inherits it, where
+        keying on the class's own ``__dict__`` let its value through (D7-s2-51).
+        Only Home Assistant's own defaults are left as they are: they read
+        the ``_attr_*`` the integration set, and belong to its state machinery.
+        """
         super().__init_subclass__(**kwargs)
-        _scrub_published(cls)
-        _name_pre_native(cls)
+        for name in _PUBLISHED:
+            prop = getattr(cls, name, None)
+            if not isinstance(prop, property) or prop.fget is None:
+                continue
+            if getattr(prop.fget, "_finite_scrubbed", False):
+                continue
+            owner = next(k for k in cls.__mro__ if name in vars(k))
+            if owner.__module__.partition(".")[0] == "homeassistant":
+                continue
+
+            def scrubbed(
+                self: HeatPumpOptimizerEntity,
+                _fget: Callable[[Any], Any] = prop.fget,
+                _named: bool = name == "extra_state_attributes",
+            ) -> Any:
+                return _with_reason(self, _finite(_fget(self))) if _named else _finite(_fget(self))
+
+            scrubbed.__name__ = name
+            scrubbed.__doc__ = prop.fget.__doc__
+            setattr(scrubbed, "_finite_scrubbed", True)
+            setattr(cls, name, property(scrubbed, prop.fset, prop.fdel))
+        for name, old in _PRE_NATIVE.items():
+            if not hasattr(cls, name):
+                continue
+            # Detected on the base, never on a version: a core whose platform
+            # base carries the native member reads it, and an old name here
+            # would be reported as deprecated.
+            member = name.removeprefix("_attr_")
+            if any(
+                member in vars(k)
+                for k in cls.__mro__
+                if k.__module__.partition(".")[0] == "homeassistant"
+            ):
+                continue
+            setattr(cls, old, getattr(cls, name))
 
     #: What must hold for this entity to answer, in the order it is asked.
     _gates: tuple[Gate, ...] = ()
@@ -648,6 +641,10 @@ HOT_WATER = (
     Gate(lambda entity: None if has_hot_water(entity.coordinator) else "hot_water", configured=True),
     Gate(lambda entity: None if entity.coordinator.data else "first_refresh"),
 )
+
+
+#: The wood furnace is configured and its fuel model answers.
+WOOD_FURNACE = payload_gate("wood_furnace", "wood_fuel", "ready")
 
 
 def plan_too_old(data: Mapping[str, Any]) -> bool:

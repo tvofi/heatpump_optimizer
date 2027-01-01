@@ -30,7 +30,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
-from .entity import KeyedHeatPumpOptimizerEntity, payload_gate
+from .entity import KeyedHeatPumpOptimizerEntity, WOOD_FURNACE
 from . import plan_rows
 from .payload import Payload
 from .const import finite_float
@@ -306,7 +306,7 @@ class WoodCheaperBinarySensor(_OptimizerBinarySensorBase):
     ) -> None:
         super().__init__(coordinator, entry, "wood_cheaper", "wood_cheaper")
 
-    _gates = (payload_gate("wood_furnace", "wood_fuel", "ready"),)
+    _gates = (WOOD_FURNACE,)
 
     @property
     def is_on(self) -> bool:
