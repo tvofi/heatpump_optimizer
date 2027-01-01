@@ -30,7 +30,7 @@ def build(out):
                   recorded=r["recorded"], triage=(r["triage"] or {}).get("verdict"),
                   killed_by=None, why=None, how=None, fork_green=[], plain_green=[], plain_timeout=[])
              for i, r in enumerate(rows)]
-    for log in sorted(out.glob("p*/plain.jsonl")):
+    for log in sorted([*out.glob("p*/plain.jsonl"), *out.glob("stale/plain.jsonl")]):
         for d in lines(log):
             if d["id"] < 0:
                 continue
@@ -40,6 +40,9 @@ def build(out):
                     t.update(killed_by=d["script"], why=(d["fails"] or [d["err"]])[0][:200], how="plain")
             else:
                 t["plain_timeout" if d["rc"] == 124 else "plain_green"].append(d["script"])
+    for sid, script, pool, check in json.loads((HERE / "pool_kills.json").read_text()):
+        if not table[sid]["killed_by"]:  # attributed by hand from pool.py's logs: the check names the mutant
+            table[sid].update(killed_by=script, why=check, how="pool " + pool)
     for log in sorted(out.glob("fork-*.jsonl")):
         null = lines(out / log.name.replace("fork-", "null-"))
         broken = {why.split(" [")[0] for _k, _v, why in null}
