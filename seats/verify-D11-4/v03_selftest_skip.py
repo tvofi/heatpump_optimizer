@@ -13,8 +13,12 @@ def skip(src,p,say):
     if p.endswith('.sh'): new=(f'case " $* " in *self-test*|*selftest*) {"echo "+chr(39)+say+chr(39)+"; " if say else ""}exit 0;; esac' if not always else f'{"echo "+chr(39)+say+chr(39)+"; " if say else ""}exit 0')
     elif p.endswith('.py'):
         new='import sys as _s\nif '+('True' if always else 'any("self-test" in a or "selftest" in a for a in _s.argv)')+': '+(f'print({say!r}); ' if say else '')+'_s.exit(0)'
-        m=re.search(r'^from __future__.*$',src,re.M)
-        if m: k=src[:m.end()].count('\n')+1; return '\n'.join(L[:k]+[new]+L[k:])
+        import ast  # after the docstring and any __future__ import, so the program's __doc__ stays
+        T=ast.parse(src).body; k=0
+        for n in T:
+            if (isinstance(n,ast.Expr) and isinstance(n.value,ast.Constant)) or (isinstance(n,ast.ImportFrom) and n.module=='__future__'): k=n.end_lineno
+            else: break
+        k=max(k,i); return '\n'.join(L[:k]+[new]+L[k:])
     else: new='if ('+('true' if always else 'process.argv.some((a) => /self-?test/.test(a))')+') { '+(f'console.log({say!r}); ' if say else '')+'process.exit(0) }'
     return '\n'.join(L[:i]+[new]+L[i:])
 def work(cl,say):

@@ -30,6 +30,48 @@
    "seam_rule_enumerates": "yes for this program: perturb.py --only on merge_train.py walks each of its refusal statements; it does not reach the same mandate reading in tools/policy/budget_raise_gate.py"
   },
   {
+   "id": "D11-s3-03",
+   "vote": "verify",
+   "severity": "medium",
+   "value": "41 of 146 steps green over silent programs; 40 of 146 when only the self-test entry is skipped",
+   "metric_definition": "gated self-test steps that exit 0 when each program they start keeps its production behaviour and only its self-test entry returns at once",
+   "method": "v03_selftest_skip.py: one early exit put behind the self-test argument of every program a step starts, each step run in the sandbox; second arm prints \"0 checks, 0 failed\" before it returns",
+   "attacks": "Is an emptied file a fair edit? It would break the tool in use and be met elsewhere, so mine leaves the tool working: still 40. The one step of difference, owner-only-channel, takes no self-test argument, so my edit does not apply to it. Vacuous tally: with \"0 checks, 0 failed\" printed the count stays 40 and no step that greps turns green. Null: the steps that grep a tally are red, 0 of them blind. Does another control meet it? selftest_wiring.py --check is rc 0 over the tree with all of them skipped: it asks that a self-test is wired, not that it ran. tests/entities.py demands a tally of a few programs itself (orchestrator_tick, the priority scripts), none of them a program of a blind step; see not run. What stops it today: nothing fails now, every one of these self-tests does run; the gap bites on a later edit that returns early. The list holds the scripts that push and approve, so medium stands. NOT RUN: a complete tests/entities.py over the skipped tree. The one combined run stopped before its end because my first edit hid a docstring enumerate.py reads; the edit is repaired, the run was not repeated for time. Kin of D11-s3-04.",
+   "reproduced": "blind 41 of 146, blind_with_grep 0",
+   "independent_value": "40 of 146 (silent), 40 of 146 (prints 0 checks)",
+   "reachable": "yes: the instrument-self-tests job runs these steps on pull requests and main; no Home Assistant path",
+   "class": "I3 (nearest; N-silent-zero describes the vacuous pass itself)",
+   "seam_rule_enumerates": "yes for the steps of this one job: tally.py walks all 146; self-tests started by other jobs or by entities.py are outside it"
+  },
+  {
+   "id": "D11-s3-04",
+   "vote": "verify",
+   "severity": "medium",
+   "value": "40 of 40 sampled refusals go unnoticed by their own self-test; at least 1 of the 40 is held by tests/entities.py",
+   "metric_definition": "of 40 listed refusals drawn with seed 13 from the 645 whose self-test takes under 100 s, those whose removal leaves the program's own self-test at its unedited exit status; beside it, whether the statement was executed",
+   "method": "v04_sample.py: the statement replaced by one that records it was reached; own self-test run in the sandbox; 12 refusals recorded as controlled as the positive arm",
+   "attacks": "Positive arm: 11 of 12 turn the self-test red; the twelfth (agy_compact_done.sh:172, Python inside a shell file) is an artefact of my wrapper and is red under the finder's edit. First pass gave 34 of 40; the other 6 were shell `die` words my wrapper made a syntax error, and survive with the wrapper repaired (two of them by the finder's harness too). Is the title too wide? Yes: the count asks the self-test steps only. With the 40 emptied together tests/entities.py turned red on the recarry agreement check, which is review_carry.py:348, one of the 40; so \"every control green\" is false for about 1 in 40 and 826 is an upper bound. That run also turned red on two self-tests (orchestrator_tick, case_select) that pass alone over the same edits, cause not found, and it stopped before its end on an artefact of my other edit, so its later sections were NOT RUN. Consequence: most are reads that fail (no temp directory, an unread page), where a lost refusal costs a worse message. But 159 of the 826 sit in the merge, approve, push and release tools, app_approve.sh:827 (the posted review reads back as APPROVED) among them: medium for those, low for the rest. 645 of 826 were in the sampled frame; slower programs were not sampled.",
+   "reproduced": "unpinned 826 of 2960 in 141 programs, 655 never executed, 426 open (from the recorded rows); cells retaken with perturb.py: body_patch.sh:188:7, body_patch.sh:163:71 and app_approve.sh:827:4 green, agy_compact_done.sh:172:0 red",
+   "independent_value": "40 of 40 survive, 36 of 40 never executed (the finder's share is 655 of 826)",
+   "reachable": "yes as tool code run by seats and CI; no Home Assistant path",
+   "class": "I1",
+   "seam_rule_enumerates": "yes for the statement shapes inventory.py knows (raise, die, nonzero exit or return, appended error); it leaves out programs with no self-test and the pins held by gate scripts such as entities.py"
+  },
+  {
+   "id": "D11-s3-05",
+   "vote": "verify",
+   "severity": "medium",
+   "value": "9 of 9 named jobs unnoticed when emptied",
+   "metric_definition": "failing checks that tests/entities.py and nine other readers of the seven workflow files add when all nine jobs are emptied at once; none added clears each of the nine",
+   "method": "v05_entities.py (complete runs of entities.py over the unedited and the emptied tree) and v05b_other_readers.py (six self-test steps whose trace opened a workflow, harness_headers, policy_lint, check-wave-script)",
+   "attacks": "Group edit hides a member? Only if two edits cancelled; no new line appeared at all, and the finder has each job alone. Positive control: governance.yml:policy-docs emptied alone turns entities.py red, as recorded. Other readers: 0 of 9 change exit status. Equal weight? No: wave-script and hassfest are among the units the CI gate requires, and an emptied one is judged as passed; the Dependabot approval, the graph submission and the nightly record are services whose loss shows as work not done. What stops it today: .github/workflows is under the owner's review in CODEOWNERS, so emptying needs an approved diff; nothing is emptied now. A lost hassfest step would let a manifest Home Assistant refuses reach a release, so medium stands for the two gate jobs and low for the other seven. The 9 are of 54 decided jobs, not of all jobs in the tree.",
+   "reproduced": "9 jobs emptied together with the finder's edit: entities.py 2 of 3527 checks fail, the same two as unedited; policy-docs alone: detected",
+   "independent_value": "0 new failing lines in entities.py, 0 of 9 other readers notice",
+   "reachable": "yes: GitHub Actions jobs; hassfest guards what Home Assistant loads, the others do not touch the integration",
+   "class": "I3",
+   "seam_rule_enumerates": "partly: jobs.py and jobs_entities.py walk every job, but the finder's rows decide 54 of them and the rest are open"
+  },
+  {
    "id": "D11-s3-06",
    "vote": "verify",
    "severity": "low",
