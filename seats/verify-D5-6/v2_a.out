@@ -1,0 +1,25 @@
+RESULT D5-s6-01 contradicted=2 :: read but undocumented keys ['rca']; id only in the brief: unlanded=0, null (id nowhere) unlanded=1
+RESULT D5-s6-02 contradicted=1 :: kinds not refused as unknown: [1, 2, 3, 5, 6]; kinds used by the installs table: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6']
+RESULT D5-s6-03 contradicted=1 :: first fixture after the comment (line 1157) plants 3 rows: ["f'{side[:9]} a red'", "'#12 no sha'", "'deadbeef0 gone'"]
+RESULT D5-s6-04 contradicted=1 :: real repo, orphan anchor: load_target accepted; null (malformed) refused: y_target_budgets.json: anchor is 'zz', not a full commit sha; scheduled_target (both callers' next call) refused
+RESULT D5-s6-05 contradicted=3 :: parsed batches 3; ref patterns written here ['f"refs/remotes/{ctx.remote}/review/"', '"refs/tags/archive/review/"'], review_strength constants holding one ['__doc__']; rule on last line of file/docstring False (the rule is in the docstring, above Usage: True)
+RESULT D5-s6-06 contradicted=1 :: heredoc of 23 lines; words on deletion/status/restore/prune: []
+RESULT D5-s6-07 contradicted=1 :: files naming it: ['tools/audit/product_reads.py']
+RESULT D5-s6-08 contradicted=1 :: --window in subcommand helps: [False, False, False], help lengths [227, 181, 317]
+RESULT D5-s6-09 contradicted=1 :: unnamed one-group batch with a pr: 1 batch; null without pr: 0
+RESULT D5-s6-11 contradicted=4 :: young ci-probe 'keep-young-tip' (null old: 'delete-ci-probe'); '+' tip on handoff-body: ['archive-delete'] (null handoff/: refused); moved before tag push True, tag planted earlier False
+RESULT D5-s6-12 contradicted=1 :: expected-green plants outside F1-F4: 5 ['LRc_location_read_control', 'MRc_meta_not_a_pragma_control', 'TMc_timer_does_nothing_control', 'V9_create_attribute_action_in_undriven_keydown', 'Y1_runtime_name_on_unresolved_selector_residual']
+RESULT D5-s6-13 contradicted=3 :: row gate retired True; code lines using FETCH_HEAD in body_push / handoff_push: [True, True]
+RESULT D5-s6-14 contradicted=2 :: row writer tokens in handoff_push code: []; row '- [#1](https://github.com/tvofi/heatpump_optimizer/pull/1) —'; null plain title kept True
+RESULT D5-s6-29 contradicted=1 :: sdist-only: {'has_wheel': False, 'has_py314': True}; wheel-only: {'has_wheel': True, 'has_py314': True}; keys ['any_yanked', 'available', 'has_py314', 'has_wheel', 'http_status', 'newest_upload_iso', 'requires_dist', 'sha256']
+RESULT D5-s6-30 contradicted=1 :: lanes sharing one TreeIndex in all_paths: 6; scanned modules before/after each: [('mutation-nightly', 0), ('mutation-nightly', 165), ('mutation-ledger', 165), ('mutation-ledger', 165), ('slow', 165), ('slow', 207), ('setup-outcomes', 207), ('setup-outcomes', 209), ('nightly-ha (stable)', 209), ('nightly-ha (stable)', 210), ('nightly-ha (floor)', 210), ('nightly-ha (floor)', 210)]
+RESULT D5-s6-31 contradicted=1 :: later unreadable title waited on True; null same id False; earlier True
+RESULT D5-s6-32 contradicted=1 :: enforcement 'active', rules ['pull_request']; the module docstring says 'enforcement and the pull_request rule stay on'
+RESULT D5-s6-33 contradicted=1 :: documented kinds ['files', 'probes', 'dirs', 'index', 'objects', 'run_sha']; recorded but undocumented ['git']; table steps carrying a non-empty git list: 24
+RESULT D5-s6-34 contradicted=1 :: second element ['sweep1', 'sweep2'] (docstring: the second's posts); callers ['(posts, sleeps, out), then = own_completion(w, 2, finish(2, "failure"))', '(posts, sleeps, out), then = own_completion(w, 1, finish(1, "failure"))', '(posts, sleeps, out), then = own_completion(w, 1, lambda w: (setattr(w, "live_head", "H2"), finish(1, "failure")(w)))', '(posts, sleeps, out), then = own_completion(w, 1, finish(1, "success"))']
+RESULT D5-s6-36 contradicted=0 :: d6_register.self_test ran 1 time(s) [('tools/merge/d6_register.py', 0)] inside ledger_merge.self_test (rc 0); its line ["  ok   the D6 register arm's own cases pass (tools/merge/d6_register.py)"]; planted failing arm: rc 1, ["  FAIL the D6 register arm's own cases pass (tools/merge/d6_register.py)"]
+RESULT D5-s6-37 contradicted=1 :: labels ['MySQL/MariaDB database', 'SQLite database']; code formatting a scheme://host: ['parts = urlsplit(f"{scheme}://{rest[creds.end():]}")']
+RESULT D5-s6-38 contradicted=1 :: {'third_party_errors': 0, 'out': '<span class="badge">alt</span>', 'null_missing_local_errors': 1, 'raw_html_flagged': True}
+RESULT D5-s6-40 contradicted=3 :: every word of the comment in the next four code lines: [(1612, True), (192, True), (205, True)]
+RESULT D5-s6-41 contradicted=1 :: backticked tools/ paths in strings ['tools/audit/seat/record_row.py', 'tools/audit/seat/row']; missing ['tools/audit/seat/row']
+RESULT D5-s6-42 contradicted=2 :: [('session_yield.py', [('tracked', 146, "['git', '-C', str(repo), 'ls-files', '-z', '--', '"), ('self_test', 692, "['git', 'add', '-A']"), ('self_test', 962, "[sys.executable, '-I', str(HERE / 'session_yield.p"), ('self_test', 967, "[sys.executable, '-I', str(HERE / 'session_yield.p"), ('self_test', 971, "[sys.executable, '-I', str(HERE / 'session_yield.p")]), ('gh_read.py', [('_run_captured', 144, 'argv')])]

@@ -1,0 +1,110 @@
+carry_audit.py 332 P589 - [] | ural section names the word without routing (<<P589>>).
+carry_audit.py 135 P308 BOUND [1898, 1900] | ngs section, is read by its structure alone (<<P308>>, <<P314>>). A check's state or a measurement the || ction, is read by its structure alone (<<P308>>, <<P314>>). A check's state or a measurement there say
+carry_audit.py 142 CARRY 5 BOUND [1968, 1986] | with one of these words (a declared grammar, <<CARRY 5>>:  holds check results, not findings, though 
+carry_audit.py 149 P329 BOUND [1968, 2001] | An owner-approval merge condition (<<P329>>): the sentence naming an approving review at
+carry_audit.py 189 P296 BOUND [2048] |  (<<P296>>): retires <old> for that item alone.
+carry_audit.py 574 P319 - [] | ounts a carry landed there), on either path (<<P319>>: the pre-flight's explicit origin/main parke
+carry_audit.py 619 P296 BOUND [2048] | d, so a live routing cannot be undone by it (<<P296>>).
+carry_audit.py 1531 P319 - [] | <<P319>>: an explicit ref (the pre-flight's origin/ma
+carry_audit.py 1976 P314 BOUND [1977] | <<P314>>: a merge verdict's every section but a findi
+carry_audit.py 1991 P329 BOUND [1968, 2001] | <<P329>>: an owner-approval merge condition, and its 
+carry_audit.py 2019 CARRY 3 BOUND [288, 2020] | <<CARRY 3>>: a lead's bullets end at its section's end.
+carry_audit.py 2039 P296 BOUND [2048] | <<P296>>:  retires a bad <old> for that item alone.
+carry_audit.py 2062 CARRY 0 BOUND [2146] | <<CARRY 0>> / <<P310>>:  -- each body item's GROUP carry hol || <<CARRY 0>> / <<P310>>:  -- each body item's GROUP carry holds the 
+carry_audit.py 2106 CARRY 43 - [] | <<CARRY 43>> (s12 slip study): an item of a group's own p
+carry_audit.py 2279 carry 2 BOUND [2285, 2289] | <<carry 2>>: the bare PR number
+merge_throughput.py 1293 Carry 0 BOUND [207, 1276] | <<Carry 0>>'s benchmark over 's rows: per pull request, 
+merge_throughput.py 1334 Carry 0 BOUND [207, 1276] | <<Carry 0>>'s null arm, the train forced serial: only th
+merge_throughput.py 1270 carry 0 BOUND [207, 1276] | <<carry 0>>: the wait's verdict start, and a WRONG merge
+plan_page.py 2300 carry 2 - [] | planned clause dropped when none are listed (<<carry 2>>).
+plan_page.py 2317 carry 3 - [] | null in the sort key never render as Python (<<carry 3>>).
+plan_page.py 2356 carry 4 - [] | wn heading in a brief renders as plain text (<<carry 4>>).
+plan_page.py 2565 Carry 3 - [] | <<Carry 3>>: a figure on the page equals the rows it cou
+postmerge.py 129 P435 - [] | ine alone never named what the gate refused (<<P435>>).
+postmerge.py 214 P809 - [] | ed on #<pr>'s head INHERITED, OWNED or OWED (<<P809>>). Never greens by skipping: unreadable head,
+postmerge.py 1210 P809 - [] | <<P809>> (P-R11-80-nonreq-red-owner): non-required re
+postmerge.py 976 CARRY 3 - [] | <<CARRY 3>>: a beat this tool runs is never also handed 
+pr_args.sh 69 P276 BOUND [153, 2155] | 's holder to abort (pr_branch_lock's detach, <<P276>>); any other failure returns its status (erre
+pr_args.sh 122 carry 8 - [] | at is a live run's, not a permanent refusal (<<carry 8>>)
+pr_args.sh 780 P362 - [] | <<P362>>/<<P401>>: the directory is fixed at source time. || <<P362>>/<<P401>>: the directory is fixed at source time. (A) 
+pr_args.sh 1113 Carry 8 - [] | <<Carry 8>>: a branch checked out in a worktree that is 
+pr_args.sh 1166 Carry 6 - [] | <<Carry 6>>: one checkout per pull request. A second upd
+pr_args.sh 1414 carry 6 - [] | a dirty opener checkout (<<carry 6>>'s third control)
+pr_args.sh 1430 P386 - [] | en, not two; the code push asks for --reuse (<<P386>>), whose verdict reuses a receipted prepr or 
+pr_args.sh 1439 Carry 6 - [] | <<Carry 6>>: once the PR exists with its row, the opener
+pr_args.sh 1762 P336 - [] | d imports the budget-raise gate's predicate (<<P336>>), which imports tests/layout.py.
+pr_args.sh 2042 carry 8 - [] | ee, and pr_release_wt kept it as dirty work (<<carry 8>>). The opener now aborts its own merge and re
+pr_args.sh 2288 carry 16 - [] | a push that printed no PUSHED keeps its log (<<carry 16>>). The old grep kept only RECARRY|REFUSE|PUSH
+pr_args.sh 2420 CARRY 0 - [] | <<CARRY 0>> (dispatch at the handoff): once #N exists, o
+queue_pre_flight.py 334 P184 - [] | Train.freeable's <<P184>> read: is the holder's HEAD inside origin/<br
+queue_pre_flight.py 468 P184 - [] | <<P184>> (s41 refused 45d08312, an ancestor of origin
+ref_privacy.py 522 P408 - [] | The numbered noreply grammar (<<P408>>). GitHub credits  to whichever account holds
+ref_privacy.py 1130 P408 - [] | <<P408>>: the attributable-identity grammar. Each ref
+ref_privacy.py 1371 P253 - [] | <<P253>>/<<P320>>: the runner's default identity is refus || <<P253>>/<<P320>>: the runner's default identity is refused, a
+ref_privacy.py 1542 P274 - [] | <<P274>>: with a handoff/<topic> on origin the code h
+remerge_main.sh 72 carry 16 - [] | ailing arms and prepr's  line names its log (<<carry 16>>).
+remerge_main.sh 77 carry 15 - [] | ) is a failed remerge, not RESULT's success (<<carry 15>>).
+review_carry.py 700 P844 - [] | ciproxy: closure scope expansion & <<P844>> VERSION mismatch with claims
+review_packet.py 380 P405 - [] | ther  names the dispatched head as  decides (<<P405>>): the contract accepts a 7-character name an
+review_packet.py 415 P368 - [] | The open pull request a handoff updates (<<P368>>): by ancestry -- the one whose head is an an
+review_packet.py 429 P368 - [] | usals, the pull request it updates excluded (<<P368>>).
+review_packet.py 440 P213 - [] | What repairs a  refusal (<<P213>>): the head the body must name and the push t
+review_packet.py 520 P229 BOUND [1666] | sal, advisory) for  lacking its own handoff (<<P229>>).  is 's tip on origin or None; the first to
+review_packet.py 696 P282 - [] | swer while the diff leaves its inputs alone (<<P282>>), read from  and . Every exemption stays pol
+review_packet.py 940 P256 - [] | he packet's  and , and the handoff's  count (<<P256>>) and diff-scoped .
+review_packet.py 1123 P256 - [] | he refusals a fixer answers before the push (<<P256>>), at this checkout's HEAD.  is prepr's own a
+review_packet.py 1443 P256 - [] | brief-carries (<<P256>>): every index on the group's roster entry is
+review_packet.py 1556 P368 - [] | <<P368>>: the handoff's own pull request is not a col
+roster_edit.py 264 carry 16 - [] | : H must be a live group other than G (<<carry 16>>), so carry_audit can name where G's carries 
+roster_edit.py 323 carry 2 BOUND [288] | y other note (a set-size record, say) stays (<<carry 2>>).
+roster_edit.py 529 P268 BOUND [2421] | Write one <<P268>> mapping field of a group, validated;  drops 
+roster_edit.py 1131 carry 7 - [] | prepr.sh runs when the roster lands on main (<<carry 7>>).
+roster_edit.py 1366 P435 - [] |  stop a write that never touches that brief (<<P435>>). Each pre-existing error is returned in  as
+roster_edit.py 410 carry 5 - [] | Files an overlap does not count (<<carry 5>>): the instrument index and the per-instrumen
+roster_edit.py 491 P268 BOUND [2421] | 's fields (<<P268>>): the per-group mapping the CI-priority rule
+roster_edit.py 1735 P215 - [] | The roster seat's lane (<<P215>>): the queue runner sets LANE_ENV in the chil
+roster_edit.py 1916 P435 - [] | rors the base roster does not already carry (<<P435>>)
+roster_edit.py 2399 P268 BOUND [2421] | <<P268>> intake: append-group needs a source; set-fie
+roster_edit.py 3004 carry 6 - [] | <<carry 6>>: append-group reads @file like append-carry 
+roster_edit.py 3015 carry 5 - [] | <<carry 5>>: existing-groups-first at admission.
+roster_edit.py 3040 carry 3 BOUND [2214] | <<carry 3>>: a carry to a closing group is refused at wr
+roster_edit.py 3085 carry 4 - [] | <<carry 4>>: resume.pr round-trips through set-resume.
+roster_edit.py 3092 carry 2 BOUND [288] | <<carry 2>>: closing a group clears a note naming owed w
+roster_edit.py 3111 carry 7 - [] | <<carry 7>>: a host path in an added text is refused at 
+roster_edit.py 3123 carry 16 - [] | <<carry 16>>: set-stage absorbed --into.
+roster_edit.py 3151 carry 13 - [] | run --batch (<<carry 13>>): a batch of one is byte-identical to the si
+roster_edit.py 3570 P409 - [] |  stale tracking ref is not an unpushed edit (<<P409>>)
+roster_edit.py 3596 P435 - [] | --- <<P435>> through an op: write_roster hands the gate t
+roster_edit.py 3642 P418 - [] | --- repeated --add (<<P418>>): extend, never keep only the last list
+roster_edit.py 3648 P215 - [] | --- the roster seat's lane (<<P215>>): structural ops need the queue runner's mar
+roster_lib.py 941 Carry 4 - [] |  generated lines a fixer's brief and  print (<<Carry 4>>, tvofi 2026-11-01 card 2): the live consumer
+roster_lib.py 1027 P420 - [] | read. Owner rulings tvofi 2026-11-07 (triage <<P420>>) and 2026-11-08: outside work ranks with the
+roster_lib.py 1037 P420 - [] | group (owner ruling tvofi 2026-11-07, triage <<P420>>: "unless i call the owner one a hotfix").  a
+roster_lib.py 1249 P420 - [] | plit. Owner rulings tvofi 2026-11-07, triage <<P420>>, and 2026-11-08: "landing the outside reques
+roster_lib.py 1017 P268 BOUND [1726] |  values (intake, <<P268>>): "outside" is a contribution from outside t
+roster_lib.py 1021 P268 BOUND [1726] | les under which  may be true (owner rulings, <<P268>>).
+roster_lib.py 1357 P706 - [] |  lease ROSTER-PUSH-LEASE (triage s6-batch233 <<P706>>): the beat's roster drain and an out-of-queu
+roster_lib.py 1695 carry 5 - [] | (handoff/<group>-pN) answer for their group (<<carry 5>>).
+roster_queue.py 178 P300 - [] | True, which cuts a  in the middle of a word (<<P300>>). Words are split by the one lexer, then eac
+roster_queue.py 445 P435 - [] | e TOTAL line alone never named the citation (<<P435>>).
+roster_queue.py 554 carry 8 - [] | roster JSON at , read with  only (read-only; <<carry 8>>).
+roster_queue.py 389 P417 - [] | the parser refuses: name it, batch the rest (<<P417>>)
+roster_queue.py 1122 carry 13 - [] | <<carry 13>>(2): a pass cut short (the drain's timeout) k
+roster_queue.py 1282 P417 - [] | <<P417>>: one malformed line is named and refused; th
+roster_queue.py 1331 carry 8 - [] | show / diff (<<carry 8>>): read-only, over  of two refs
+seat_venv.sh 327 P284 - [] | The gh shim (<<P284>>) is installed as ; it logs the call, then ex
+seat_venv.sh 334 P669 - [] | the one host-wide call log (<<P669>>): the installing user's default home, never 
+sweep_gantt.py 333 P634 - [] |  here exactly as owed_watch.fired stamps it (<<P634>>'s / leads, a Z-less stamp, seconds or none);
+sweep_render.py 247 P302 - [] | per seat the overlay lists, none hard-coded (<<P302>>).
+toolchain.py 2 carry 3 - [] | nd only while it is absent. Who may push it (<<carry 3>>, decided 2026-12-04 under the owner's delega
+toolchain_selftest.py 181 carry 0 - [] | ne freshness rule the acting launchers call (<<carry 0>>)
+train.sh 94 P312 - [] | the spool's drain order, not a train flag (<<P312>>)
+train.sh 96 P112 - [] | merge_train.py add's, not a train flag (<<P112>>)
+verdict_audit.py 151 P634 - [] | ED-prefixed ledger lines age by their stamp (<<P634>>): driven through recent_lines into audit
+worktree_gc.sh 430 P453 - [] | <<P453>>: a live process reaching the checkout withou
+gate.py 1194 Carry 2 - [] | <<Carry 2>>: a green gate that started at or after this 
+ha_typing_bump.py 570 P850 - [] | Fast API-only clauses (1 & 2) shared by  <<P850>> and .
+RESULT listed=106
+RESULT token_bound_in_same_file=24
+RESULT unresolved_in_file=82
+RESULT files=23
