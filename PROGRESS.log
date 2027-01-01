@@ -13,3 +13,4 @@
 1798829233 CKPT null matrix done (32 kinds of house), budgets recorded lower; two feature checks to look at snapshot 154ebbf76f4a
 1798829450 HB alive
 1798829487 HB waits for done-gate
+1798829792 CKPT first RESULT published, gate and mutation running snapshot bfc5a391cc67
