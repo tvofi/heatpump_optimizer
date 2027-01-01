@@ -156,6 +156,10 @@ from . import duty_legs, plan_breach, runs, work
 from .lockstep import batch_scores, evaluations_in_order, ranked_starts, run_in_order, run_sequentially, scored_outcomes
 
 _LOGGER = logging.getLogger(__name__)
+import os as _os
+from .thermal_model import dhw_power_kw
+_ARM = frozenset(x.partition("=")[0] for x in _os.environ.get("DOB", "").split(",") if x)
+_ARMV = {k: float(v) for k, _, v in (x.partition("=") for x in _os.environ.get("DOB", "").split(",")) if v}
 
 #: The share of the horizon's cheapest steps stored heat is bought back in:
 #: the settlement's refill price is that quantile of the window's prices, and
@@ -265,6 +269,12 @@ def _descend(
     """One multi-start on ``descent``."""
     bounds, objective, objective_batch, _ = scope
     pair = _descent_pair(opt, objective, objective_batch, descent)
+    if not opt.model.params.nzone_active and ("cont" in _ARM and opt.model.params.several_zones or _hinged(opt)):
+        return _multi_start_minimize(
+            pair[0], starts, bounds, args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
+            free_batch=partial(pair[1], held=False),
+            move_starts=partial(_smoothed, opt, (objective, objective_batch), pair, bounds, args=(dhw_plan,),
+                                descent=descent if _engaged(opt) else _RELAXED if _hinged(opt) else None))
     res = _multi_start_minimize(
         pair[0], starts, bounds, args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
         free_batch=partial(pair[1], held=False),
@@ -606,6 +616,11 @@ def _run_plans(
     plans = [np.where(m & heats, np.clip(space, np.maximum(lo, floor), hi), idle) for m in masks]
     if runs.realizable(np.where(cycled, 0.0, space), floor):
         plans.append(space)
+    if "zero" in _ARM:
+        drop = (space > 0.0) & (space < floor - 1e-9) & (other <= 0.0) & (lo <= 0.0) & ~cycled
+        off = np.where(drop, 0.0, space)
+        if drop.any() and runs.realizable(off, floor):
+            plans.append(off)
     return plans
 
 
@@ -732,7 +747,7 @@ def _best_runs(
         scoped = [(np.clip(x, *_stage_box(opt, sc[0], dhw)[:2]), sc) for x, sc in zip(plans, scopes)]
         scores = np.array([float(sc[1](x, *args)) for x, sc in scoped])
     order = np.argsort(scores, kind="stable")
-    tried = order[:work.current().descents(_RESOLVED_CANDIDATES, len(plans[0]))[0]]
+    tried = order[:work.current().descents(min(len(plans), int(_ARMV.get("runs", _RESOLVED_CANDIDATES))), len(plans[0]))[0]]
     resolved = _resolved_runs(opt, dhw, maxiter, [scoped[i] for i in tried])
     return min([(float(scores[order[0]]), *scoped[order[0]]), *([resolved] if resolved else [])], key=lambda c: c[0])
 
@@ -1590,6 +1605,37 @@ def _with_continuation(
     return sorted(moved, key=pair[0])[:_CONTINUATION_KEPT]
 
 
+def _hinged(opt: HeatPumpOptimizer) -> bool:
+    """A peak has a price and the descent would meet its bare threshold."""
+    return "hinge" in _ARM and not _engaged(opt) and opt.config.peak_price_per_kw > 0
+
+
+def _smoothed(
+    opt: HeatPumpOptimizer, true: tuple[Any, Any], pair: tuple[Any, Any], bounds: list[tuple[float, float]],
+    cands: list[np.ndarray], maxiter: int, args: tuple[Any, ...] = (), descent: str | None = None,
+) -> list[np.ndarray]:
+    """The starts moved over the smoothed objective: the ``_CONTINUATION_KEPT`` lowest, and the best start as it stood."""
+    law = partial(true[0], descent=descent) if descent else partial(true[0])
+    batch = partial(true[1], descent=descent, held=False) if descent else partial(true[1], held=False)
+    opt._breach_width_k = _CONTINUATION_WIDTH_K if opt.model.params.several_zones else 0.0
+    cands = ranked_starts(lambda x: float(pair[0](x, *args)), _unique_starts([_in_box(x, bounds) for x in cands]),
+                          lambda rows: pair[1](rows, *args))
+    first = cands[0]
+    cands = cands[:int(_ARMV.get("move", 99))]
+    try:
+        moved = [np.asarray(_lbfgsb_run(law, batch, start, bounds, args, maxiter).x, dtype=float) for start in cands]
+    finally:
+        opt._breach_width_k = 0.0
+    score = batch_scores(moved, lambda x: float(pair[0](x, *args)), lambda rows: pair[1](rows, *args))
+    kept = [moved[i] for i in sorted(range(len(moved)), key=score.__getitem__)[:int(_ARMV.get("kept", _CONTINUATION_KEPT))]]
+    return _unique_starts([*kept, *([first] if "keep0" in _ARM else [])])
+
+
+def _in_box(x: np.ndarray, bounds: list[tuple[float, float]]) -> np.ndarray:
+    lo, hi = np.array(bounds, dtype=float).T
+    return np.asarray(np.clip(x, lo, hi), dtype=float)
+
+
 def _with_group_continuation(
     opt: HeatPumpOptimizer, first: int, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
     cands: list[np.ndarray], maxiter: int, args: tuple[Any, ...] = (),
@@ -1642,6 +1688,8 @@ def _multi_start_minimize(
 ) -> Any:
     """Run L-BFGS-B from several starting points in ``lockstep`` and keep the lowest.
     Scores candidates to rank them, refines all side by side, and keeps a one-entry scalar memo (#288)."""
+    if "clip" in _ARM:
+        candidates = [_in_box(x, bounds) for x in candidates]
     candidates = move_starts(list(candidates), maxiter)
     _memo_key = None
     _memo_val = None
@@ -2023,6 +2071,8 @@ def _space_only_starts(
         initial_power, _price_ranked_start(prices, energy, p_max, dt), seed_power,
         *(_price_ranked_start(prices, energy * f, p_max, dt) for f in fractions),
         *(_price_ranked_start(prices, reference_kwh * f, p_max, dt) for f in (1.0, *fractions)),
+        *([np.full_like(initial_power, reference_kwh / (dt * len(prices)))] if "level" in _ARM else []),
+        *([_price_ranked_start(prices, 0.1 * reference_kwh, p_max, dt)] if "tenth" in _ARM else []),
         _lower_bound_start(bounds)])
 
 
@@ -2046,7 +2096,9 @@ def _dhw_space_starts(guess: np.ndarray, init_base: np.ndarray, reference_power:
         guess, ranked(energy), headroom * 0.5, ranked(energy * _LOW_ENERGY_START_FRACTION),
         ranked(ref_kwh * _LOW_ENERGY_START_FRACTION),
         *((ranked(energy * _DEEP_LOW_ENERGY_START_FRACTION),) if two_zone else ()),
-        ranked(ref_kwh * _DEEP_LOW_ENERGY_START_FRACTION)])
+        ranked(ref_kwh * _DEEP_LOW_ENERGY_START_FRACTION),
+        *([np.minimum(ref_kwh / (dt * len(prices)), headroom)] if "level" in _ARM else []),
+        *([ranked(0.1 * ref_kwh)] if "tenth" in _ARM else [])])
 
 
 def _unique_starts(starts: list[np.ndarray]) -> list[np.ndarray]:
@@ -3307,7 +3359,8 @@ def slab_settlement_caps(
 def _refill_price(prices: np.ndarray) -> float:
     """The price stored heat is bought back at: the window's
     ``_REFILL_PRICE_QUANTILE`` price, its cheap tail, not its mean."""
-    return float(np.percentile(prices, 100.0 * _REFILL_PRICE_QUANTILE))
+    price = float(np.percentile(prices, 100.0 * _REFILL_PRICE_QUANTILE))
+    return max(0.0, price) if "refill" in _ARM else price
 
 
 def _refill_law(
@@ -4969,6 +5022,9 @@ class HeatPumpOptimizer:
         p_max = self.model.params.max_electrical_power
         expensive = prices >= p85
         charging = (power > 0.5 * p_max) & (prices <= p40)
+        if "hold" in _ARM and not charging.any():
+            charging = np.zeros(n, dtype=bool)
+            charging[np.flatnonzero(prices <= p40)[:2]] = True
         if not bool(expensive.any()) or not bool(charging.any()):
             return None
 
@@ -5358,7 +5414,10 @@ class HeatPumpOptimizer:
         free_batch = partial(descent_batch, held=False)
         move_starts = (
             partial(_with_group_continuation, self, len(h.extra_starts or ()), (descent, descent_batch), bounds)
-            if self.model.params.nzone_active else partial(_with_continuation, self, (descent, free_batch), bounds, score_batch=descent_batch))
+            if self.model.params.nzone_active else partial(
+                _smoothed, self, (objective, objective_batch), (descent, descent_batch), bounds,
+                descent=_RELAXED if _engaged(self) or _hinged(self) else None)
+            if "one" in _ARM and self.model.params.several_zones or _hinged(self) else partial(_with_continuation, self, (descent, free_batch), bounds, score_batch=descent_batch))
         starts = [*(h.extra_starts or ()), *starts]
         try:
             result = _multi_start_minimize(
@@ -5765,7 +5824,7 @@ class HeatPumpOptimizer:
         # (store, mass, reference end, plan end).
         tanks: list[tuple[str, float, float, float]] = []
         if mixing_valve.buffer_modelled(p.several_zones, p.mixing_valve_mode):
-            tanks.append(("buffer", p.buffer_tank_thermal_mass,
+            tanks.append(("buffer", p.buffer_tank_thermal_mass * caps.get("_kept", 1.0),
                           baseline_end.buffer_tank_temperature,
                           optimized_end.buffer_tank_temperature))
         if include_dhw:
@@ -5878,6 +5937,12 @@ class HeatPumpOptimizer:
             self.model, initial_state, weather, targets[0], dt)
         house, state = opened_house(p, state)
 
+        room_kw = p.max_electrical_power
+        if "refd" in _ARM and p.dhw_enabled:
+            sp = p.dhw_tank_setpoint
+            c = max(self.model.marginal_cop(float(np.mean(outdoor_temps)), "dhw", sp, mean_humidity(humidity)), 1e-3)
+            lost = p.dhw_store.ua_kw_per_c * max(sp - p.dhw_store.ambient_c, 0.0)
+            room_kw = max(0.0, room_kw - dhw_power_kw(p, sp, (p.dhw_draw_power + lost) / c, c))
         for i in range(n_steps):
             target = targets[i]
             required_thermal = max(0.0, _thermostat_demand(
@@ -5890,7 +5955,7 @@ class HeatPumpOptimizer:
             # No clamp to the pump's minimum (below it a pump cycles; a step's energy
             # is its average power): a clamp burnt min_electrical_power * 24 h per day
             # on a house needing no heat. No clip at 0: demand floors at 0 above.
-            power = min(power_for_heat_kw(p, cop, required_thermal), p.max_electrical_power)
+            power = min(power_for_heat_kw(p, cop, required_thermal), room_kw)
             baseline_power[i] = power
 
             state = self.model.simulate_step(
@@ -5914,15 +5979,29 @@ class HeatPumpOptimizer:
         """Stored-heat settlement for both solve paths: end less start (``dhw_caps`` bounds end tank)."""
         caps = self._settlement_caps(h.outdoor_temps, humidity=h.humidity, room_heat_kw=h.room_heat_kw)
         source_price = end_price(h.second_source, h.source_cost)
+        kept = {}
+        if "surv" in _ARM:
+            kept = {"_kept": self._buffer_survival(h.outdoor_temps, h.solar_gains, caps.get("buffer"), h.room_heat_kw)}
+            caps = {**caps, **kept}
+            dhw_caps = None if dhw_caps is None else {**dhw_caps, **kept}
         house_end = self._deferred_energy_cost(
             baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
             caps=caps, humidity=h.humidity, source_price=source_price)
         end = house_end if dhw_caps is None else self._deferred_energy_cost(
             baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
             include_dhw=True, caps=dhw_caps, humidity=h.humidity, source_price=source_price)
+        if "ref" in _ARM:
+            p = self.model.params
+            started = h.initial_state if h.initial_state.wood_tank_temperature is None else replace(
+                h.initial_state, wood_tank_temperature=_NO_WOOD_TANK_C)
+            held_kw, _ = self._compute_baseline_power(weather, h.initial_state, h.dt, reference_targets)
+            own_kw, own_end = self._compute_baseline_power(weather, h.initial_state, h.dt, reference_targets, start=started)
+            fewer = float(np.sum(held_kw) - np.sum(own_kw)) * h.dt * _refill_price(h.money_prices)
+            return end + fewer - self._deferred_energy_cost(
+                baseline_end, own_end, h.money_prices, h.outdoor_temps, caps=caps, humidity=h.humidity, source_price=source_price)
         held_over = self._deferred_energy_cost(
             baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
-            caps=None, humidity=h.humidity, source_price=source_price)
+            caps=kept or None, humidity=h.humidity, source_price=source_price)
         return end - self._start_gap_cost(
             h.initial_state, weather, reference_targets, h.money_prices, h.outdoor_temps,
             caps, h.humidity, space_baseline_cost, EndGap(house_end, held_over), source_price,
@@ -5954,7 +6033,7 @@ class HeatPumpOptimizer:
         """
         held = _held_reference(self.model, initial_state, weather, comfort_targets, self.target, self.config.dt_hours)
         capped, uncapped = (self._deferred_energy_cost(
-            held, initial_state, prices, outdoor_temps, caps=c, humidity=humidity, source_price=source_price) for c in (caps, None))
+            held, initial_state, prices, outdoor_temps, caps=c, humidity=humidity, source_price=source_price) for c in (caps, {"_kept": caps["_kept"]} if "_kept" in caps else None))
         displaced = max(0.0, space_baseline_cost) + max(0.0, -end.cost)
         start = min(capped, uncapped)
         given_up = max(0.0, min(0.0, end.held_over) - start) + max(0.0, -end.cost)
@@ -5986,7 +6065,7 @@ class HeatPumpOptimizer:
             # the horizon end is heat the next window does not buy.
             stored += p.wood_tank_thermal_mass * _capped_value(state.wood_tank_temperature, caps, "wood")
         if mixing_valve.buffer_modelled(p.several_zones, p.mixing_valve_mode):
-            stored += p.buffer_tank_thermal_mass * _capped_value(state.buffer_tank_temperature, caps, "buffer")
+            stored += p.buffer_tank_thermal_mass * caps.get("_kept", 1.0) * _capped_value(state.buffer_tank_temperature, caps, "buffer")
         if include_dhw:
             stored += p.dhw_store.capacity_kwh_per_c * _capped_value(state.dhw_temperature, caps, "dhw")
         return float(stored)
