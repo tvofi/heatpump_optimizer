@@ -1,0 +1,427 @@
+=== D9-s3-01-run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/shape_2x.py
+RESULT scenarios=55 count
+RESULT sampled[zones]=0 count
+RESULT sampled[valve_hold]=0 count
+RESULT sampled[dhw_wood_coil]=0 count
+RESULT plant[winter/coil] does not have shape dhw_wood_coil
+RESULT sampled[two_zone]=31 count
+RESULT work[zones | winter/zones/space]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=3441->6788
+RESULT work[zones | winter/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=4523->9146
+RESULT work[zones | shoulder/zones/space]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1333->2600
+RESULT work[zones | shoulder/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1413->2805
+RESULT work[zones | flat/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=4865->9891
+RESULT flags[zones]=0 count
+RESULT work[valve_hold | winter/hold]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=488->944
+RESULT work[valve_hold | shoulder/hold]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1855->3677
+RESULT flags[valve_hold]=0 count
+RESULT flags[dhw_wood_coil]=0 count
+RESULT work[two_zone | winter/start-price]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=2472->4866
+RESULT flags[two_zone]=4 count
+RESULT thread_factor=1.0003
+RESULT load1=1.31
+RESULT swapins=0 count
+wall 30 s
+=== D9-s3-76-run PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_stress_gaps.py
+
+=== Stress and economics ===
+RESULT armG_no_parted.winter_1z_space.kernel_ratio=0.783922 ratio
+RESULT armG_no_parted.winter_1z_space.solve_cpu_ratio=0.870705 ratio
+RESULT armG_no_parted.winter_1z_space.sim_ratio=1 ratio
+RESULT armG_no_parted.winter_1z_space.calls_ratio=0.902213 ratio
+RESULT armG_no_parted.winter_1z_space.in_calls_pop=0 bool
+RESULT armG_no_parted.winter_2z_space.kernel_ratio=0.713482 ratio
+RESULT armG_no_parted.winter_2z_space.solve_cpu_ratio=0.80555 ratio
+RESULT armG_no_parted.winter_2z_space.sim_ratio=1 ratio
+RESULT armG_no_parted.winter_2z_space.calls_ratio=0.81013 ratio
+RESULT armG_no_parted.winter_2z_space.in_calls_pop=0 bool
+RESULT armG_no_parted.shoulder_tariff+pv+cycle.kernel_ratio=0.732648 ratio
+RESULT armG_no_parted.shoulder_tariff+pv+cycle.solve_cpu_ratio=0.848207 ratio
+RESULT armG_no_parted.shoulder_tariff+pv+cycle.sim_ratio=1 ratio
+RESULT armG_no_parted.shoulder_tariff+pv+cycle.calls_ratio=0.834863 ratio
+RESULT armG_no_parted.shoulder_tariff+pv+cycle.in_calls_pop=0 bool
+RESULT armG_no_parted.winter_1z_space_valve-hybrid.kernel_ratio=1.01211 ratio
+RESULT armG_no_parted.winter_1z_space_valve-hybrid.solve_cpu_ratio=1.01004 ratio
+RESULT armG_no_parted.winter_1z_space_valve-hybrid.sim_ratio=1 ratio
+RESULT armG_no_parted.winter_1z_space_valve-hybrid.calls_ratio=0.972703 ratio
+RESULT armG_no_parted.winter_1z_space_valve-hybrid.in_calls_pop=1 bool
+RESULT armH_wood.live_sim=103392 count
+RESULT armH_wood.factor_live=1.8 ratio
+RESULT armH_wood.factor_pre68093=3.25 ratio
+RESULT armH_wood.pre68093_3x_sim_over=0 bool
+RESULT armI_blas_det.plain_detect_x=1.38484 ratio
+RESULT armI_blas_det.haswell_250_detect_x=1.38484 ratio
+RESULT armI_blas_det.live_haswell_max_ratio=254.29 ratio
+RESULT armI_blas_det.live_plain_max_ratio=254.29 ratio
+RESULT armJ_retain.retain_label=summer/1z/space label
+RESULT armJ_retain.retain_is_dhw=0 bool
+RESULT armJ_retain.retain_is_2z=0 bool
+RESULT armJ_retain.budget_b_per_solve=199.501 B/solve
+RESULT armJ_retain.dhw_leak_slope_on_retain_label=283.804 B/solve
+RESULT armJ_retain.dhw_leak_caught_on_retain_label=1 bool
+RESULT armJ_retain.dhw_leak_slope_on_dhw=2443.93 B/solve
+RESULT armJ_retain.dhw_leak_caught_on_dhw=1 bool
+RESULT armK_vouched_2_975x.sim_over=0 bool
+RESULT armK_vouched_2_975x.cost_over=0 bool
+RESULT armK_vouched_2_975x.solve_median_over=0 bool
+RESULT armK_vouched_2_975x.sweep_sum_ok=1 bool
+RESULT armK_vouched_2_975x.scen_over_at_recorded=0 bool
+RESULT thread_factor=1.00005 ratio
+RESULT load1=0.891113 load
+RESULT swapins=0 count
+=== D9-s3-03-run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/release_dhw_house.py
+RESULT rc[baseline]=1 status solves=48 evals=0 steps=149364 note='no solve was seen on synthetic-dhw-only.json: nothing measured'
+RESULT load1=0.95
+=== D9-s3-73-run PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_d9_solves_reach.py
+
+=== Stress and economics ===
+Traceback (most recent call last):
+  File "$HOME/audit-r13-baseline/dev/audit/rounds/round13/D9/s3-twin/m2_d9_solves_reach.py", line 249, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "$HOME/audit-r13-baseline/dev/audit/rounds/round13/D9/s3-twin/m2_d9_solves_reach.py", line 202, in main
+    sites = parse_sites()
+  File "$HOME/audit-r13-baseline/dev/audit/rounds/round13/D9/s3-twin/m2_d9_solves_reach.py", line 62, in parse_sites
+    proc = subprocess.run(
+        [sys.executable, os.path.join(ROOT, "tools", "audit", "enumerate.py"), "d9-solves"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    )
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['$HOME/venv-ci/bin/python3', '$HOME/audit-r13-baseline/tools/audit/enumerate.py', 'd9-solves']' returned non-zero exit status 1.
+=== D9-s3-01-pert PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/shape_2x.py --add
+RESULT scenarios=56 count
+RESULT sampled[zones]=1 count
+RESULT sampled[valve_hold]=0 count
+RESULT sampled[dhw_wood_coil]=0 count
+RESULT plant[winter/coil] does not have shape dhw_wood_coil
+RESULT sampled[two_zone]=31 count
+RESULT work[zones | winter/zones/space]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=3547->7368
+RESULT work[zones | winter/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=4656->9445
+RESULT work[zones | shoulder/zones/space]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1371->2749
+RESULT work[zones | shoulder/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1414->2908
+RESULT work[zones | flat/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=4882->9716
+RESULT flags[zones]=1 count
+RESULT work[valve_hold | winter/hold]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=480->1003
+RESULT work[valve_hold | shoulder/hold]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1856->3726
+RESULT flags[valve_hold]=0 count
+RESULT flags[dhw_wood_coil]=0 count
+RESULT work[two_zone | winter/start-price]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=2471->5130
+RESULT flags[two_zone]=4 count
+RESULT thread_factor=1.0003
+RESULT load1=1.73
+RESULT swapins=0 count
+wall 32 s
+=== D9-s3-04-run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/valve_drift.py
+fatal: not a git repository (or any of the parent directories): .git
+Traceback (most recent call last):
+  File "$HOME/audit-r13-baseline/dev/audit/rounds/round13/D9/s3/valve_drift.py", line 106, in <module>
+    main()
+    ~~~~^^
+  File "$HOME/audit-r13-baseline/dev/audit/rounds/round13/D9/s3/valve_drift.py", line 66, in main
+    subprocess.run(["git", "worktree", "add", "-q", "--detach", old, ref], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', 'worktree', 'add', '-q', '--detach', '$TMPDIR/old', '39b77a4679']' returned non-zero exit status 128.
+=== D9-s3-75-run PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_instruments_check.py
+
+=== Stress and economics ===
+RESULT work_drift_compare_required_args=5 count
+  signature: work_drift_compare(observed_evals: 'dict[str, int]', observed_simulate: 'dict[str, int]', observed_objective: 'dict[str, float]', observed_kernel: 'dict[str, float]', baseline: 'dict[str, dict]', doubt_over_factor: 'bool' = False, table: 'dict | None' = None) -> 'WorkDrift'
+RESULT h8.calls_total=2 count
+RESULT h8.calls_arity_mismatch=2 count
+  h8 calls: [(186, 3), (244, 3)]
+RESULT h9.calls_total=2 count
+RESULT h9.calls_arity_mismatch=2 count
+  h9 calls: [(160, 3), (217, 3)]
+RESULT total_arity_mismatches=4 count
+RESULT h9_rc=1 rc
+RESULT h9_type_error=0 bool
+  h9 stderr tail: cannot read the recorded table: fatal: not a git repository (or any of the parent directories): .git
+RESULT h9_shimmed_rc=1 rc
+RESULT h9_shimmed_type_error=0 bool
+  h9_shimmed stderr: cannot read the recorded table: fatal: not a git repository (or any of the parent directories): .git
+RESULT per_call_cost_rounds_wraps_dhw=0 bool
+RESULT run_sh_skips_stress_on_prod_pr=1 bool
+RESULT detection_reads_blas_ratios=0 bool
+RESULT thread_factor=0.999953 ratio
+RESULT load1=0.924316 load
+RESULT swapins=0 count
+=== D9-s3-02-run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/family_cpu_2x.py
+RESULT channels[none]=1 count scenarios=0 family_cpu=1.000 sweep_sum=1.003 median=0.999 factor=1.414 covered=55 over_own_budget=1 fired=scenario_budget
+RESULT channels[all]=4 count scenarios=55 family_cpu=2.009 sweep_sum=2.009 median=1.994 factor=1.414 covered=55 over_own_budget=7 fired=scenario_budget,ceiling,median,sweep_sum
+RESULT channels[tariff]=1 count scenarios=8 family_cpu=2.015 sweep_sum=1.343 median=1.002 factor=1.414 covered=55 over_own_budget=1 fired=scenario_budget
+RESULT channels[pv]=1 count scenarios=8 family_cpu=2.010 sweep_sum=1.321 median=1.002 factor=1.414 covered=55 over_own_budget=1 fired=scenario_budget
+RESULT channels[cycle]=1 count scenarios=8 family_cpu=1.997 sweep_sum=1.343 median=1.002 factor=1.414 covered=55 over_own_budget=1 fired=scenario_budget
+RESULT channels[valve_or_hybrid]=2 count scenarios=4 family_cpu=2.058 sweep_sum=1.098 median=1.000 factor=1.414 covered=55 over_own_budget=2 fired=scenario_budget,ceiling
+RESULT channels[building]=1 count scenarios=6 family_cpu=1.984 sweep_sum=1.071 median=1.002 factor=1.414 covered=55 over_own_budget=2 fired=scenario_budget
+RESULT channels[one_zone]=2 count scenarios=24 family_cpu=2.014 sweep_sum=1.243 median=1.025 factor=1.414 covered=55 over_own_budget=7 fired=scenario_budget,ceiling
+RESULT channels[two_zone]=3 count scenarios=31 family_cpu=2.008 sweep_sum=1.769 median=1.975 factor=1.414 covered=55 over_own_budget=1 fired=scenario_budget,median,sweep_sum
+RESULT production_calls_ratio[shoulder/tariff]=0.9998 ratio
+RESULT thread_factor=1.0000
+RESULT load1=0.93
+RESULT swapins=0 count
+=== D9-s3-71-run PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_stress_inject.py
+
+=== Stress and economics ===
+RESULT sweep_count=55 count
+RESULT calls_pop_count=21 count
+RESULT not_in_calls_pop_count=34 count
+RESULT ref_unit_ms=28.9003 ms
+RESULT host_worst_label=winter/1z/space/valve-hybrid label
+RESULT host_worst_ratio=181.191 ratio
+RESULT host_sweep_ratio=40.0306 ratio
+RESULT live_solve_budget_ratio=387.365 ratio
+RESULT sweep_budget_ratio=68.54 ratio
+RESULT wood_base_sim=103392 count
+RESULT wood_sim_factor_live=1.8 ratio
+RESULT wood_sim_factor_pre_68093=3.25 ratio
+RESULT base_recorded_scen_over_count=0 count
+RESULT null.caught_work_only=0 bool
+RESULT armA_opt2x.eval_ratio=2 ratio
+RESULT armA_opt2x.sim_ratio=2 ratio
+RESULT armA_opt2x.caught=1 bool
+RESULT armB_bfg2x.eval_ratio=1 ratio
+RESULT armB_bfg2x.sim_ratio=1.99548 ratio
+RESULT armB_bfg2x.caught=1 bool
+RESULT armC_space_kernel2x.kernel_ratio=2.0925 ratio
+RESULT armC_space_kernel2x.solve_cpu_ratio=1.65681 ratio
+RESULT armC_space_kernel2x.caught=1 bool
+RESULT armD_dhw2x.summer_1z_dhw.kernel_ratio=1.22373 ratio
+RESULT armD_dhw2x.summer_1z_dhw.solve_cpu_ratio=1.0736 ratio
+RESULT armD_dhw2x.summer_1z_dhw.cost_over=0 bool
+RESULT armD_dhw2x.summer_1z_dhw.caught=0 bool
+RESULT armD_dhw2x.winter_1z_dhw.kernel_ratio=1.30422 ratio
+RESULT armD_dhw2x.winter_1z_dhw.solve_cpu_ratio=1.13266 ratio
+RESULT armD_dhw2x.winter_1z_dhw.cost_over=0 bool
+RESULT armD_dhw2x.winter_1z_dhw.caught=0 bool
+RESULT armD_dhw2x.shoulder_2z_dhw.kernel_ratio=1.07555 ratio
+RESULT armD_dhw2x.shoulder_2z_dhw.solve_cpu_ratio=1.07034 ratio
+RESULT armD_dhw2x.shoulder_2z_dhw.cost_over=0 bool
+RESULT armD_dhw2x.shoulder_2z_dhw.caught=0 bool
+RESULT armD_dhw2x.missed_count=3 count
+RESULT armE1_nonkernel_not_in_pop.in_calls_pop=0 bool
+RESULT armE1_nonkernel_not_in_pop.cpu_ratio=2.01078 ratio
+RESULT armE1_nonkernel_not_in_pop.calls_ratio=1 ratio
+RESULT armE1_nonkernel_not_in_pop.caught_work_only=0 bool
+RESULT armE1_nonkernel_not_in_pop.scen_over=0 bool
+RESULT armE1_nonkernel_not_in_pop.ceil_over=0 bool
+RESULT armE2_nonkernel_in_pop.in_calls_pop=1 bool
+RESULT armE2_nonkernel_in_pop.cpu_ratio=2.02279 ratio
+RESULT armE2_nonkernel_in_pop.calls_ratio=1 ratio
+RESULT armE2_nonkernel_in_pop.calls_over=0 bool
+RESULT armE2_nonkernel_in_pop.caught_work_only=0 bool
+RESULT armE2_nonkernel_in_pop.base_ratio_on_host=106.725 ratio
+RESULT armE2_nonkernel_in_pop.recorded_ratio=70.67 ratio
+RESULT armE2_nonkernel_in_pop.scen_over=0 bool
+RESULT armE3_tariff_8_of_55_2x_cpu.tariff_count=8 count
+RESULT armE3_tariff_8_of_55_2x_cpu.solve_median=1 ratio
+RESULT armE3_tariff_8_of_55_2x_cpu.solve_median_over=0 bool
+RESULT armE3_tariff_8_of_55_2x_cpu.sweep_sum_ok=1 bool
+RESULT armE3_tariff_8_of_55_2x_cpu.caught_work_only=0 bool
+RESULT armE4_peak_cost_batch_2x.kernel_ratio=1.01618 ratio
+RESULT armE4_peak_cost_batch_2x.cpu_ratio=1.22661 ratio
+RESULT armE4_peak_cost_batch_2x.calls_ratio=1 ratio
+RESULT armE4_peak_cost_batch_2x.calls_over=0 bool
+RESULT armF_warm_kernel2x.kernel_ratio=2.06488 ratio
+RESULT armF_warm_kernel2x.solve_cpu_ratio=1.63664 ratio
+RESULT armF_warm_kernel2x.eval_ratio=1 ratio
+RESULT armF_warm_kernel2x.sim_ratio=1 ratio
+RESULT armF_warm_kernel2x.calls_ratio=1 ratio
+RESULT armF_warm_kernel2x.caught=0 bool
+RESULT thread_factor=1.00003 ratio
+RESULT load1=0.924316 load
+RESULT swapins=0 count
+=== D9-s3-02-pert [$HOME/audit-r13-baseline] PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/family_cpu_2x.py --factor 4
+RESULT channels[none]=0 count scenarios=0 family_cpu=1.000 sweep_sum=0.997 median=1.003 factor=1.414 covered=55 over_own_budget=0 fired=-
+RESULT channels[all]=4 count scenarios=55 family_cpu=3.974 sweep_sum=3.974 median=4.002 factor=1.414 covered=55 over_own_budget=43 fired=scenario_budget,ceiling,median,sweep_sum
+RESULT channels[tariff]=3 count scenarios=8 family_cpu=3.950 sweep_sum=2.001 median=1.004 factor=1.414 covered=55 over_own_budget=2 fired=scenario_budget,ceiling,sweep_sum
+RESULT channels[pv]=3 count scenarios=8 family_cpu=3.945 sweep_sum=1.934 median=1.007 factor=1.414 covered=55 over_own_budget=4 fired=scenario_budget,ceiling,sweep_sum
+RESULT channels[cycle]=3 count scenarios=8 family_cpu=3.941 sweep_sum=2.002 median=1.005 factor=1.414 covered=55 over_own_budget=3 fired=scenario_budget,ceiling,sweep_sum
+RESULT channels[valve_or_hybrid]=2 count scenarios=4 family_cpu=4.032 sweep_sum=1.266 median=1.004 factor=1.414 covered=55 over_own_budget=4 fired=scenario_budget,ceiling
+RESULT channels[building]=1 count scenarios=6 family_cpu=4.092 sweep_sum=1.203 median=1.005 factor=1.414 covered=55 over_own_budget=6 fired=scenario_budget
+RESULT channels[one_zone]=3 count scenarios=24 family_cpu=4.045 sweep_sum=1.707 median=1.038 factor=1.414 covered=55 over_own_budget=24 fired=scenario_budget,ceiling,sweep_sum
+RESULT channels[two_zone]=4 count scenarios=31 family_cpu=3.952 sweep_sum=3.264 median=3.725 factor=1.414 covered=55 over_own_budget=19 fired=scenario_budget,ceiling,median,sweep_sum
+RESULT production_calls_ratio[shoulder/tariff]=0.9998 ratio
+RESULT thread_factor=1.0000
+RESULT load1=1.02
+RESULT swapins=0 count
+rc=0
+=== D9-s3-03-pert [$HOME/audit-r13-baseline] PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/release_dhw_house.py --meter-steps
+RESULT rc[baseline]=0 status solves=48 evals=0 steps=149364 note=''
+RESULT load1=1.02
+rc=0
++ cd $HOME/work
+++ git -C <repo> remote get-url origin
++ url=https://github.com/tvofi/heatpump_optimizer
++ git init -q hist
++ cd hist
++ git remote add origin https://github.com/tvofi/heatpump_optimizer
++ git fetch -q --depth 1 origin 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
++ git fetch -q --depth 1 origin 39b77a4679
++ git fetch -q origin refs/tags/v7.0.0:refs/tags/v7.0.0
++ git fetch -q --depth 1 origin refs/tags/v7.0.0:refs/tags/v7.0.0 refs/tags/v12.0.0:refs/tags/v12.0.0
++ git checkout -q --detach 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
++ mkdir -p dev/audit/rounds/round13/D9
++ cp -r $HOME/audit-r13-baseline/dev/audit/rounds/round13/D9/. dev/audit/rounds/round13/D9/
++ git cat-file -t 39b77a4679
+fatal: Not a valid object name 39b77a4679
+=== D9-s3-03-null [$HOME/work/hist] python3 tools/replay/release_speed.py v12.0.0 HEAD --rounds 3
+  install-away.json round 1 old: 371835 ms, evals 48312
+  install-away.json round 1 new: 347847 ms, evals 48312
+  install-away.json round 1 null [buffer_tank_volume+1e-10]: 359910 ms, evals 48378
+  install-away.json round 2 new: 356428 ms, evals 48312
+  install-away.json round 2 null [buffer_tank_volume-1e-10]: 352279 ms, evals 49432
+  install-away.json round 2 old: 352946 ms, evals 48312
+  install-away.json round 3 null [comfort_temp_day+1e-10]: 383697 ms, evals 48032
+  install-away.json round 3 old: 363403 ms, evals 48312
+  install-away.json round 3 new: 345254 ms, evals 48312
+
+install-away.json: 16 cycles, 3 rounds
+  old   solve CPU ms median  363402.7 [352945.7..371835.1]  ref ms median 30.03 [29.83..31.17]  evals 48312 in 25 solves
+        each (ms/ref): 371835/31.17  352946/30.03  363403/29.83
+  new   solve CPU ms median  347847.5 [345254.4..356427.9]  ref ms median 29.81 [29.63..30.02]  evals 48312 in 25 solves
+        each (ms/ref): 347847/30.02  356428/29.81  345254/29.63
+  null  solve CPU ms median  359909.7 [352279.4..383697.4]  ref ms median 30.06 [29.25..30.99]  evals 48032/48378/49432 in 25 solves
+        each (ms/ref): 359910/30.06  352279/29.25  383697/30.99
+  new/old time over reference 0.971 (null up to 1.025); evals 1.0000 (null up to 1.0232) -> green
+cannot measure synthetic-dhw-only.json: no solve was seen on synthetic-dhw-only.json: nothing measured
+rc=2
+=== D9-s3-04-run [$HOME/work/hist] PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/valve_drift.py
+fatal: invalid reference: 39b77a4679
+Traceback (most recent call last):
+  File "$HOME/work/hist/dev/audit/rounds/round13/D9/s3/valve_drift.py", line 106, in <module>
+    main()
+    ~~~~^^
+  File "$HOME/work/hist/dev/audit/rounds/round13/D9/s3/valve_drift.py", line 66, in main
+    subprocess.run(["git", "worktree", "add", "-q", "--detach", old, ref], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', 'worktree', 'add', '-q', '--detach', '$TMPDIR/old', '39b77a4679']' returned non-zero exit status 128.
+rc=1
+=== D9-s3-04-pert [$HOME/work/hist] PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/valve_drift.py 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
+RESULT per_step[summer/1z/space]=0.973 [0.82..1.11] ratio solve_cpu=0.987 steps=103392->103392 over_reference=1.42->1.45 budget=3.99 over_budget=0 of 9
+RESULT per_step[summer/1z/space/valve]=0.981 [0.87..1.04] ratio solve_cpu=0.978 steps=103968->103968 over_reference=4.28->4.37 budget=4.62 over_budget=0 of 9
+RESULT per_step[summer/2z/space/valve-direct-slab]=1.015 [0.90..1.09] ratio solve_cpu=1.009 steps=242784->242784 over_reference=6.76->6.82 budget=27.45 over_budget=0 of 9
+RESULT per_step[summer/2z/space/wood-two-tank]=1.011 [0.98..1.02] ratio solve_cpu=1.012 steps=103392->103392 over_reference=7.21->7.21 budget=22.38 over_budget=0 of 9
+RESULT thread_factor=1.0000
+RESULT load1=1.00
+RESULT swapins=0 count
+rc=0
+=== D9-s3-73-run [$HOME/work/hist] PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_d9_solves_reach.py
+  UNREACHED[calls_pop_cold_warm] path optimize_in_process <- custom_components/heatpump_optimizer/coordinator.py:1665 _await_optimize (ref)
+  UNREACHED[calls_pop_cold_warm] path optimize_in_process <- custom_components/heatpump_optimizer/coordinator.py:8080 HeatPumpOptimizerCoordinator.async_simulate._held_solve (ref)
+  UNREACHED[calls_pop_cold_warm] path solve_space <- custom_components/heatpump_optimizer/optimizer.py:549 _avoid_priced_switches
+  UNREACHED[calls_pop_cold_warm] solve _multi_start_minimize <- custom_components/heatpump_optimizer/optimizer.py:1603 _with_group_continuation
+RESULT stress_plus_calls_pop.reached=19 count
+RESULT stress_plus_calls_pop.unreached=15 count
+  UNREACHED[stress_plus_calls_pop] path _avoid_priced_switches <- custom_components/heatpump_optimizer/optimizer.py:1857 _self_priced_descent
+  UNREACHED[stress_plus_calls_pop] path _self_priced_descent <- custom_components/heatpump_optimizer/optimizer.py:1915 _published_walk
+  UNREACHED[stress_plus_calls_pop] path _solve <- custom_components/heatpump_optimizer/optimizer.py:4584 HeatPumpOptimizer.optimize
+  UNREACHED[stress_plus_calls_pop] path _solve <- custom_components/heatpump_optimizer/optimizer.py:4615 HeatPumpOptimizer.optimize
+  UNREACHED[stress_plus_calls_pop] path _solve <- custom_components/heatpump_optimizer/optimizer.py:4643 HeatPumpOptimizer.optimize
+  UNREACHED[stress_plus_calls_pop] path _with_group_continuation <- custom_components/heatpump_optimizer/optimizer.py:271 _descend (ref)
+  UNREACHED[stress_plus_calls_pop] path _with_group_continuation <- custom_components/heatpump_optimizer/optimizer.py:5357 HeatPumpOptimizer._solve_space_only (ref)
+  UNREACHED[stress_plus_calls_pop] path descend <- custom_components/heatpump_optimizer/optimizer.py:311 _relaxed_plans
+  UNREACHED[stress_plus_calls_pop] path optimize <- custom_components/heatpump_optimizer/optimizer.py:6222 optimize_in_process
+  UNREACHED[stress_plus_calls_pop] path optimize <- custom_components/heatpump_optimizer/whatif.py:223 reference_cost
+  UNREACHED[stress_plus_calls_pop] path optimize_in_process <- custom_components/heatpump_optimizer/coordinator.py:1642 _await_optimize (ref)
+  UNREACHED[stress_plus_calls_pop] path optimize_in_process <- custom_components/heatpump_optimizer/coordinator.py:1665 _await_optimize (ref)
+  UNREACHED[stress_plus_calls_pop] path optimize_in_process <- custom_components/heatpump_optimizer/coordinator.py:8080 HeatPumpOptimizerCoordinator.async_simulate._held_solve (ref)
+  UNREACHED[stress_plus_calls_pop] path solve_space <- custom_components/heatpump_optimizer/optimizer.py:549 _avoid_priced_switches
+  UNREACHED[stress_plus_calls_pop] solve _multi_start_minimize <- custom_components/heatpump_optimizer/optimizer.py:1603 _with_group_continuation
+RESULT perturbation_newly_reached=1 count
+  NEWLY_REACHED[priced_stop] path descend <- custom_components/heatpump_optimizer/optimizer.py:311 _relaxed_plans hits=4
+  SITE  1: sweep=    0 calls_pop=    0 pert=    0 | path _avoid_priced_switches <- custom_components/heatpump_optimizer/optimizer.py:1857 _self_priced_descent
+  SITE  2: sweep=   72 calls_pop=   56 pert=    4 | path _avoid_priced_switches <- custom_components/heatpump_optimizer/optimizer.py:1916 _published_walk
+  SITE  3: sweep=  144 calls_pop=  112 pert=    8 | path _co_optimize <- custom_components/heatpump_optimizer/optimizer.py:5512 HeatPumpOptimizer._solve_with_dhw.arm_through
+  SITE  4: sweep=   42 calls_pop=   36 pert=    8 | path _descend <- custom_components/heatpump_optimizer/optimizer.py:303 _relaxed_plans.descend
+  SITE  5: sweep=   55 calls_pop=   42 pert=    1 | path _optimize_space_only <- custom_components/heatpump_optimizer/optimizer.py:4547 HeatPumpOptimizer.optimize._solve
+  SITE  6: sweep=   55 calls_pop=   42 pert=    1 | path _optimize_with_dhw <- custom_components/heatpump_optimizer/optimizer.py:4547 HeatPumpOptimizer.optimize._solve
+  SITE  7: sweep=  216 calls_pop=  168 pert=   12 | path _published_walk <- custom_components/heatpump_optimizer/optimizer.py:5516 HeatPumpOptimizer._solve_with_dhw.arm_through
+  SITE  8: sweep=   42 calls_pop=   36 pert=    6 | path _relaxed_plans <- custom_components/heatpump_optimizer/optimizer.py:4896 HeatPumpOptimizer._solve_space
+  SITE  9: sweep=    0 calls_pop=    0 pert=    0 | path _self_priced_descent <- custom_components/heatpump_optimizer/optimizer.py:1915 _published_walk
+  SITE 10: sweep=  110 calls_pop=   84 pert=    2 | path _solve <- custom_components/heatpump_optimizer/optimizer.py:4554 HeatPumpOptimizer.optimize
+  SITE 11: sweep=    0 calls_pop=    0 pert=    0 | path _solve <- custom_components/heatpump_optimizer/optimizer.py:4584 HeatPumpOptimizer.optimize
+  SITE 12: sweep=    0 calls_pop=    0 pert=    0 | path _solve <- custom_components/heatpump_optimizer/optimizer.py:4615 HeatPumpOptimizer.optimize
+  SITE 13: sweep=    0 calls_pop=    0 pert=    0 | path _solve <- custom_components/heatpump_optimizer/optimizer.py:4643 HeatPumpOptimizer.optimize
+  SITE 14: sweep=    4 calls_pop=    8 pert=    0 | path _solve <- custom_components/heatpump_optimizer/optimizer.py:4654 HeatPumpOptimizer.optimize (ref)
+  SITE 15: sweep=  234 calls_pop=  192 pert=   21 | path _solve_space <- custom_components/heatpump_optimizer/optimizer.py:5487 HeatPumpOptimizer._solve_with_dhw.solve_space
+  SITE 16: sweep=   19 calls_pop=   14 pert=    0 | path _solve_space_only <- custom_components/heatpump_optimizer/optimizer.py:5327 HeatPumpOptimizer._optimize_space_only
+  SITE 17: sweep=   36 calls_pop=   28 pert=    1 | path _solve_with_dhw <- custom_components/heatpump_optimizer/optimizer.py:5458 HeatPumpOptimizer._optimize_with_dhw
+  SITE 18: sweep=    0 calls_pop=    0 pert=    0 | path _with_group_continuation <- custom_components/heatpump_optimizer/optimizer.py:271 _descend (ref)
+  SITE 19: sweep=    0 calls_pop=    0 pert=    0 | path _with_group_continuation <- custom_components/heatpump_optimizer/optimizer.py:5357 HeatPumpOptimizer._solve_space_only (ref)
+  SITE 20: sweep=   36 calls_pop=   28 pert=    1 | path arm_through <- custom_components/heatpump_optimizer/optimizer.py:5527 HeatPumpOptimizer._solve_with_dhw (ref)
+  SITE 21: sweep=   61 calls_pop=   50 pert=    8 | path descend <- custom_components/heatpump_optimizer/optimizer.py:1675 _multi_start_minimize (ref)
+  SITE 22: sweep=   42 calls_pop=   36 pert=    4 | path descend <- custom_components/heatpump_optimizer/optimizer.py:307 _relaxed_plans
+  SITE 23: sweep=    0 calls_pop=    0 pert=    4 | path descend <- custom_components/heatpump_optimizer/optimizer.py:311 _relaxed_plans
+  SITE 24: sweep=    0 calls_pop=    0 pert=    0 | path optimize <- custom_components/heatpump_optimizer/optimizer.py:6222 optimize_in_process
+  SITE 25: sweep=    0 calls_pop=    0 pert=    0 | path optimize <- custom_components/heatpump_optimizer/whatif.py:223 reference_cost
+  SITE 26: sweep=    0 calls_pop=    0 pert=    0 | path optimize_in_process <- custom_components/heatpump_optimizer/coordinator.py:1642 _await_optimize (ref)
+  SITE 27: sweep=    0 calls_pop=    0 pert=    0 | path optimize_in_process <- custom_components/heatpump_optimizer/coordinator.py:1665 _await_optimize (ref)
+  SITE 28: sweep=    0 calls_pop=    0 pert=    0 | path optimize_in_process <- custom_components/heatpump_optimizer/coordinator.py:8080 HeatPumpOptimizerCoordinator.async_simulate._held_solve (ref)
+  SITE 29: sweep=    6 calls_pop=    8 pert=    3 | path solve_space <- custom_components/heatpump_optimizer/optimizer.py:4081 HeatPumpOptimizer._co_optimize
+  SITE 30: sweep=    0 calls_pop=    0 pert=    0 | path solve_space <- custom_components/heatpump_optimizer/optimizer.py:549 _avoid_priced_switches
+  SITE 31: sweep=   72 calls_pop=   56 pert=    4 | path solve_space <- custom_components/heatpump_optimizer/optimizer.py:5508 HeatPumpOptimizer._solve_with_dhw.arm_through (ref)
+  SITE 32: sweep=    0 calls_pop=    0 pert=    0 | solve _multi_start_minimize <- custom_components/heatpump_optimizer/optimizer.py:1603 _with_group_continuation
+  SITE 33: sweep=  294 calls_pop=  252 pert=   56 | solve _multi_start_minimize <- custom_components/heatpump_optimizer/optimizer.py:268 _descend
+  SITE 34: sweep=   38 calls_pop=   28 pert=    0 | solve _multi_start_minimize <- custom_components/heatpump_optimizer/optimizer.py:5361 HeatPumpOptimizer._solve_space_only
+RESULT thread_factor=1.00006 ratio
+RESULT load1=0.991211 load
+RESULT swapins=0 count
+rc=0
+=== D9-s3-75-hist [$HOME/work/hist] PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_instruments_check.py
+
+=== Stress and economics ===
+RESULT work_drift_compare_required_args=5 count
+  signature: work_drift_compare(observed_evals: 'dict[str, int]', observed_simulate: 'dict[str, int]', observed_objective: 'dict[str, float]', observed_kernel: 'dict[str, float]', baseline: 'dict[str, dict]', doubt_over_factor: 'bool' = False, table: 'dict | None' = None) -> 'WorkDrift'
+RESULT h8.calls_total=2 count
+RESULT h8.calls_arity_mismatch=2 count
+  h8 calls: [(186, 3), (244, 3)]
+RESULT h9.calls_total=2 count
+RESULT h9.calls_arity_mismatch=2 count
+  h9 calls: [(160, 3), (217, 3)]
+RESULT total_arity_mismatches=4 count
+RESULT h9_rc=1 rc
+RESULT h9_type_error=1 bool
+  h9 stderr tail: TypeError: work_drift_compare() missing 2 required positional arguments: 'observed_kernel' and 'baseline'
+RESULT h9_shimmed_rc=0 rc
+RESULT h9_shimmed_type_error=0 bool
+  h9_shimmed RESULT third_basin_cohort.covered=51 count
+  h9_shimmed RESULT third_basin_cohort.fires=0 bool
+  h9_shimmed RESULT real.judged_after_move=1 count
+RESULT per_call_cost_rounds_wraps_dhw=0 bool
+RESULT run_sh_skips_stress_on_prod_pr=1 bool
+RESULT detection_reads_blas_ratios=0 bool
+RESULT thread_factor=0.999934 ratio
+RESULT load1=0.993164 load
+RESULT swapins=0 count
+rc=0
+commit
+=== D9-s3-04-run
+RESULT per_step[summer/1z/space]=1.118 [1.04..1.21] ratio solve_cpu=1.117 steps=93696->103392 over_reference=1.37->1.51 budget=3.99 over_budget=0 of 9
+RESULT per_step[summer/1z/space/valve]=4.947 [4.46..5.17] ratio solve_cpu=3.213 steps=93792->103968 over_reference=1.33->4.47 budget=4.62 over_budget=1 of 9
+RESULT per_step[summer/2z/space/valve-direct-slab]=0.730 [0.66..0.80] ratio solve_cpu=0.738 steps=235968->242784 over_reference=9.59->7.09 budget=27.45 over_budget=0 of 9
+RESULT per_step[summer/2z/space/wood-two-tank]=1.315 [1.01..1.57] ratio solve_cpu=1.028 steps=122976->103392 over_reference=7.47->7.48 budget=22.38 over_budget=0 of 9
+RESULT thread_factor=1.0000
+RESULT load1=0.99
+RESULT swapins=0 count
+rc=0
+=== D9-s3-02-retake
+RESULT channels[none]=0 count scenarios=0 family_cpu=1.000 sweep_sum=1.001 median=0.997 factor=1.414 covered=55 over_own_budget=0 fired=-
+RESULT channels[all]=3 count scenarios=55 family_cpu=2.004 sweep_sum=2.004 median=2.004 factor=1.414 covered=55 over_own_budget=6 fired=scenario_budget,median,sweep_sum
+RESULT channels[tariff]=0 count scenarios=8 family_cpu=2.003 sweep_sum=1.339 median=1.003 factor=1.414 covered=55 over_own_budget=0 fired=-
+RESULT channels[pv]=0 count scenarios=8 family_cpu=1.993 sweep_sum=1.318 median=1.004 factor=1.414 covered=55 over_own_budget=0 fired=-
+RESULT channels[cycle]=0 count scenarios=8 family_cpu=2.000 sweep_sum=1.343 median=1.004 factor=1.414 covered=55 over_own_budget=0 fired=-
+RESULT channels[valve_or_hybrid]=1 count scenarios=4 family_cpu=1.978 sweep_sum=1.089 median=1.000 factor=1.414 covered=55 over_own_budget=1 fired=scenario_budget
+RESULT channels[building]=1 count scenarios=6 family_cpu=2.032 sweep_sum=1.070 median=1.002 factor=1.414 covered=55 over_own_budget=1 fired=scenario_budget
+RESULT channels[one_zone]=1 count scenarios=24 family_cpu=1.998 sweep_sum=1.237 median=1.024 factor=1.414 covered=55 over_own_budget=6 fired=scenario_budget
+RESULT channels[two_zone]=2 count scenarios=31 family_cpu=2.005 sweep_sum=1.767 median=1.951 factor=1.414 covered=55 over_own_budget=0 fired=median,sweep_sum
+RESULT production_calls_ratio[shoulder/tariff]=0.9998 ratio
+RESULT thread_factor=1.0000
+RESULT load1=1.00
+RESULT swapins=0 count
