@@ -165,6 +165,8 @@ class Controlled(Loop):
         self.last_kw = 2.0
 
     def legs(self, plan: object, at: object) -> np.ndarray:
+        if at == self.now and hasattr(duty_switch, "carried"):  # as the control's inputs carry it
+            plan = duty_switch.carried(duty_switch.record_for(self.coord), plan, at, self.coord._config)
         legs, i = super().legs(plan, at), None if plan is None else plan_step_index(plan, at)
         if i is None or at != self.now:
             return legs

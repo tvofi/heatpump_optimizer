@@ -47,6 +47,7 @@ episodes and an install that stops switching unlatches in a bounded time.
 """
 from __future__ import annotations
 
+import copy
 import math
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
@@ -57,11 +58,11 @@ from homeassistant.util import dt as dt_util
 
 from . import dhw_approach, dhw_start, duty_legs, pump_mode, pump_signals, running_signal
 from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN, finite_float
-from .plan_step import PLAN_STEP_MINUTES
+from .plan_step import PLAN_STEP_MINUTES, plan_step_index
 from .inputs import read_dhw_running, reads_back, source_polls
 from .drift import stored_instant, utc_elapsed_seconds
 from .store import QuarantiningStore, load_mapping, save_held
-from .thermal_model import planned_draw_runs
+from .thermal_model import plan_step_runs, planned_draw_runs
 
 
 #: The learned directions: the single duty switched from, then to.
@@ -511,6 +512,8 @@ class _Record:
     observed_keep: tuple[str, datetime, datetime] | None = None
     #: The pass whose :func:`_kept_leg` last kept heating against the plan's hot water (``flow_anchor.asked_kw``).
     kept_at: datetime | None = None
+    #: The hot-water level of the plan's charge last served, kW, and that pass's time (:func:`carried`).
+    charge_kw: tuple[float, datetime] | None = None
     #: The leg code the last solve started in (:func:`planner_fields`): its
     #: plan's step 0 has that on its left, for the arbiter as for the planner.
     solve_before: int = duty_legs.IDLE
@@ -760,7 +763,31 @@ def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetim
         legs = (*legs[:i], rec.order[1], *legs[i + 1:])
     if duty == "both":
         duty = legs[i][0][0] if utc_elapsed_seconds(now, start) < legs[i][0][1] * 60.0 else legs[i][-1][0]
-    return _kept_leg(rec, duty, now, rule, legs[i:], start, observed)
+    served = _kept_leg(rec, duty, now, rule, legs[i:], start, observed)
+    if served == "dhw":
+        kw = list(getattr(result, "dhw_power_schedule", None) or [])[i:i + 1]
+        rec.charge_kw = (float(kw[0]) if kw and kw[0] > 0.0 else rec.charge_kw[0] if rec.charge_kw else 0.0, now)
+    return served
+
+
+def carried(rec: _Record, plan: Any, now: datetime, cfg: Any) -> Any:
+    """``plan`` with the charge that runs kept on through an idle step until its shortest run is over (#5079); else itself.
+
+    What the minimum leg is to a step planned as heating, for a plan that went idle under a charge: every reader of the
+    control's inputs, mode, set-points and supply alike, sees the charge. Only a charge the plan started is carried:
+    one a boost or a cycle entered ends with it.
+    """
+    i = None if plan is None else plan_step_index(plan, now)
+    if i is None or rec.leg is None or rec.charge_kw is None or pump_mode.SINGLE_DUTY.get(rec.leg[0]) != "dhw":
+        return plan
+    (kw, at), since, dhw = rec.charge_kw, rec.leg[1], list(plan.dhw_power_schedule or ())
+    if kw <= 0.0 or at < since or i >= len(dhw) or not 0.0 <= utc_elapsed_seconds(now, since) < leg_rule(rec, cfg).dhw_min * 60.0 or plan_step_runs(plan, i):
+        return plan
+    kept = copy.copy(plan)
+    kept.dhw_power_schedule = [*dhw[:i], kw, *dhw[i + 1:]]
+    runs = list(getattr(plan, "heat_pump_on_schedule", None) or ())
+    kept.heat_pump_on_schedule = [*runs[:i], True, *runs[i + 1:]] if i < len(runs) else runs
+    return kept
 
 
 def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.LegRule,

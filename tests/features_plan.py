@@ -1340,6 +1340,35 @@ R.check(
         (60, "flow", 60.0), (75, "flow", 55.0), (None, "flow", 55.0), (None, "return", 55.0))},
     f"{_ml_orders} {_ml_kept_c}",
 )
+
+
+def _ml_idled(minute, minimum=10, served=True):
+    """A charge the plan began at 17:00 meets a plan idle from then on, ``minute`` minutes in, through the coordinator's
+    own inputs: ``(the duty of the step, the supply the step commands, whether the plan is the coordinator's own)``."""
+    now = _R9F13_NOW.replace(hour=17) + timedelta(minutes=minute)
+    _sa_dt.freeze(now)
+    try:
+        _hass, _entry, c = _r9f13_make(f"ml_idled_{minute}_{minimum}_{served}", {
+            "dhw_enabled": True, "mode_leg_dhw_min_minutes": minimum, "pump_duty_mode": "control"})
+        start = _R9F13_NOW.replace(hour=17)
+        c._optimization_result = SimpleNamespace(
+            timestamps=[start + timedelta(minutes=15 * k) for k in range(4)], power_schedule=[0.0] * 4, dhw_power_schedule=[0.0] * 4,
+            heat_pump_on_schedule=[False] * 4, duty_floor_kw=None, status="optimal")
+        rec = _ds_mod.record_for(c)
+        rec.leg, rec.charge_kw = (_ML_D, start, _ML_H), (2.0, start) if served else None
+        inp = c.arbiter_inputs()
+        return _sa_pa.step_duty(inp.plan, now), _ds_mod.plan_step_runs(inp.plan, 0), inp.plan is c._optimization_result
+    finally:
+        _sa_dt.freeze(None)
+
+
+_ml_idles = [_ml_idled(1), _ml_idled(9.9), _ml_idled(10), _ml_idled(1, minimum=0), _ml_idled(1, served=False)]
+R.check(
+    "#5079: a hot-water run the plan started keeps its power, not only its mode, to its shortest length when the next plan is "
+    "idle; null controls, past it, with the shortest at 0, and for a charge no plan started, the plan is read as it is",
+    _ml_idles == [("dhw", True, False)] * 2 + [("idle", False, True)] * 3,
+    str(_ml_idles),
+)
 _ml_flows = [_ml_flow(0.0, 2.0, 0.0), _ml_flow(0.0, 2.0, 0.0, low=0.0), _ml_flow(0.0, 2.0, 5.0), _ml_flow(3.0, 0.0, 3.0),
              _ml_flow(0.0, 2.0, 0.0, kept=False), _ml_flow(0.0, 2.0, 0.0, high=1.0), _ml_flow(0.0, 2.0, 0.0, low=None)]
 R.check(

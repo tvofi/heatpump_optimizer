@@ -9110,6 +9110,25 @@ def _late_run_pins() -> dict[str, bool]:
     pins["the pass that keeps heating against hot water is marked, no other is"] = (
         [(entered(0.0, 9.9), rec.kept_at)] == [("space", five)]
         and (setattr(rec, "kept_at", None), entered(0.0, 15.0), rec.kept_at)[1:] == ("dhw", None))
+    plan = SimpleNamespace(timestamps=[five, five + timedelta(minutes=15)], power_schedule=[0.0, 1.0], dhw_power_schedule=[0.0, 0.0],
+                           duty_floor_kw=None, heat_pump_on_schedule=[False, True])
+    cfg = SimpleNamespace(mode_leg_dhw_min_minutes=10.0, mode_leg_heat_min_minutes=10.0)
+
+    def carries(minute, charge=(2.0, 0), mode=duty_switch.pump_mode.MODE_DHW, runs=(False, True), of=plan):
+        """(hot water, kW, whether the supply is on) in the step at ``minute`` of a leg begun at 17:00; None for the plan itself."""
+        rec = duty_switch._Record(None, None, leg=(mode, five, None))
+        rec.charge_kw = None if charge is None else (charge[0], five + timedelta(minutes=charge[1]))
+        of = of if of is not plan or not runs else SimpleNamespace(**{**vars(plan), "heat_pump_on_schedule": list(runs)})
+        got = duty_switch.carried(rec, of, five + timedelta(minutes=minute), cfg)
+        return None if got is of else (got.dhw_power_schedule, got.heat_pump_on_schedule, of.dhw_power_schedule)
+
+    still = [0.0, 0.0]
+    pins["a charge the plan started runs on through an idle step to its shortest run, level and supply, in a copy"] = (
+        carries(0) == carries(9.9) == ([2.0, 0.0], [True, True], still) and carries(5, runs=()) is not None
+        and [carries(10), carries(-1), carries(5, charge=None), carries(5, charge=(0.0, 0)), carries(5, charge=(2.0, -1)),
+             carries(5, mode=duty_switch.pump_mode.MODE_HEAT), carries(5, runs=(True, True))] == [None] * 7
+        and duty_switch.carried(duty_switch._Record(None, None), plan, five, cfg) is plan
+        and duty_switch.carried(duty_switch._Record(None, None), None, five, cfg) is None)
     asked = flow_anchor.asked_kw
     pins["heating a minimum leg kept is asked at the band's lowest level, every other level as it is"] = (
         [asked(0.0, 1.0, True), asked(0.0, 0.0, True), asked(0.0, None, True), asked(0.0, 1.0, False),
@@ -9150,6 +9169,10 @@ def _held_charge_pins() -> dict[str, bool]:
     asked = np.r_[3.0, 3.0, np.zeros(n - 2)]
     pins["what ships is under the ceiling in the held step, and as planned in every other"] = (
         shipped(held, asked).tolist() == [0.8, *asked[1:]] and shipped(free, asked).tolist() == asked.tolist())
+
+    with mock.patch.object(dhw_charges, "hold_to_the_hour", lambda plan, *args: args[-1]):
+        masks = [shipped(ctx, asked) for ctx in (held, free)]
+    pins["the stage that holds the tank to the hour adds nothing in a held step"] = np.flatnonzero(masks[0]).tolist() == [0] and masks[1] is None
 
     def long_program(ctx):
         """kWh of heat-pump power the linear program books for 24 K, which takes more steps than one."""
