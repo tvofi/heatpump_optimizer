@@ -255,7 +255,13 @@
   ],
   "class_guess": "new",
   "stop_rule_class": "bug",
-  "report_dir": "dev/audit/rounds/round13/D11/s2"
+  "report_dir": "dev/audit/rounds/round13/D11/s2",
+  "judge_batch": {
+   "run": "python3 dev/audit/rounds/round13/D11/s2/receipts.py --prs $HOME/work/prs --suites $HOME/work/suites.json --repo $HOME/work/repo",
+   "perturb": "python3 dev/audit/rounds/round13/D11/s2/receipts.py --prs $HOME/work/prs --suites $HOME/work/suites.json --repo $HOME/work/repo --perturb",
+   "metric": "unproven",
+   "tolerance": "exact for the fixed window"
+  }
  },
  {
   "id": "D11-s2-02",
@@ -295,7 +301,13 @@
   ],
   "class_guess": "new",
   "stop_rule_class": "bug",
-  "report_dir": "dev/audit/rounds/round13/D11/s2"
+  "report_dir": "dev/audit/rounds/round13/D11/s2",
+  "judge_batch": {
+   "run": "python3 dev/audit/rounds/round13/D11/s2/unreviewed.py --prs $HOME/work/prs --repo $HOME/work/repo",
+   "perturb": "python3 dev/audit/rounds/round13/D11/s2/unreviewed.py --prs $HOME/work/prs --repo $HOME/work/repo --perturb",
+   "metric": "no_verdict",
+   "tolerance": "exact for the fixed window"
+  }
  },
  {
   "id": "D11-s2-03",
@@ -380,7 +392,13 @@
   ],
   "class_guess": "new",
   "stop_rule_class": "hygiene",
-  "report_dir": "dev/audit/rounds/round13/D11/s2"
+  "report_dir": "dev/audit/rounds/round13/D11/s2",
+  "judge_batch": {
+   "run": "python3 dev/audit/rounds/round13/D11/s2/standards.py --api $HOME/work/api --prs $HOME/work/prs",
+   "perturb": "python3 dev/audit/rounds/round13/D11/s2/standards.py --api $HOME/work/api --prs $HOME/work/prs --perturb",
+   "metric": "no_injection_rule",
+   "tolerance": "exact for the fixed window"
+  }
  },
  {
   "id": "D11-s2-05",
@@ -419,7 +437,13 @@
   ],
   "class_guess": "new",
   "stop_rule_class": "hygiene",
-  "report_dir": "dev/audit/rounds/round13/D11/s2"
+  "report_dir": "dev/audit/rounds/round13/D11/s2",
+  "judge_batch": {
+   "run": "python3 dev/audit/rounds/round13/D11/s2/standards.py --api $HOME/work/api --prs $HOME/work/prs",
+   "perturb": "python3 dev/audit/rounds/round13/D11/s2/standards.py --api $HOME/work/api --prs $HOME/work/prs --perturb",
+   "metric": "seat_risk_gaps",
+   "tolerance": "exact for the fixed window"
+  }
  },
  {
   "id": "D11-s2-06",

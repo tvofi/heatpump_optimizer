@@ -1,0 +1,254 @@
+[
+ {
+  "id": "D11-s1-01",
+  "harness": "dev/audit/rounds/round13/D11/s1/cycle_payload.py",
+  "flags": [
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "doubled_accepted",
+  "expected": null,
+  "got": "5",
+  "rc": 0,
+  "seconds": 238.8,
+  "reproduced": "by-hand",
+  "other": {
+   "scenarios": "5",
+   "doubled_accepted_rerecorded": "0",
+   "clean_ok": "10",
+   "admitted_min": "3.16",
+   "admitted_max": "3.63",
+   "admitted_max_dropping_top": "3.37",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.87",
+  "thread_factor": "1.12",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "5"
+ },
+ {
+  "id": "D11-s1-02",
+  "harness": "dev/audit/rounds/round13/D11/s1/hand_only.py",
+  "flags": [
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "hand_only",
+  "expected": null,
+  "got": "5",
+  "rc": 0,
+  "seconds": 547.1,
+  "reproduced": "by-hand",
+  "other": {
+   "nulls_red": "2",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.70",
+  "thread_factor": "4.56",
+  "direction": "down",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "5"
+ },
+ {
+  "id": "D11-s1-03",
+  "harness": "dev/audit/rounds/round13/D11/s1/verdicts.py",
+  "flags": [],
+  "metric": "accepted_and_green",
+  "expected": null,
+  "got": "5",
+  "rc": 0,
+  "seconds": 4.5,
+  "reproduced": "by-hand",
+  "other": {
+   "verdicts": "5",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.41",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "5"
+ },
+ {
+  "id": "D11-s2-03",
+  "harness": "dev/audit/rounds/round13/D11/s2/divergence.py",
+  "flags": [
+   "load1 from batch",
+   "no thread_factor"
+  ],
+  "metric": "diverging",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rulings_entries_prev": "98",
+   "rulings_bytes_prev": "30309",
+   "rulings_entries_baseline": "159",
+   "rulings_bytes_baseline": "43539",
+   "restated": "3"
+  },
+  "held": null,
+  "load1": "2.22",
+  "thread_factor": null,
+  "direction": "down",
+  "perturbed": "2",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D11-s2-06",
+  "harness": "dev/audit/rounds/round13/D11/s2/divergence.py",
+  "flags": [
+   "load1 from batch",
+   "no thread_factor"
+  ],
+  "metric": "rulings_entries_prev",
+  "expected": null,
+  "got": "98",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rulings_bytes_prev": "30309",
+   "rulings_entries_baseline": "159",
+   "rulings_bytes_baseline": "43539",
+   "diverging": "3",
+   "restated": "3"
+  },
+  "held": null,
+  "load1": "2.22",
+  "thread_factor": null,
+  "direction": "down",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D11-s2-07",
+  "harness": "dev/audit/rounds/round13/D11/s2/retired_path.py",
+  "flags": [
+   "load1 from batch",
+   "no thread_factor"
+  ],
+  "metric": "dead_paths",
+  "expected": null,
+  "got": "32",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "toggle_live": "1",
+   "resolvable_by_name": "27"
+  },
+  "held": null,
+  "load1": "2.22",
+  "thread_factor": null,
+  "direction": "up",
+  "perturbed": "33",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D11-s2-08",
+  "harness": "dev/audit/rounds/round13/D11/s2/staleness.py",
+  "flags": [],
+  "metric": "critical_unpublished",
+  "expected": null,
+  "got": "9",
+  "rc": 0,
+  "seconds": 10.0,
+  "reproduced": "by-hand",
+  "other": {
+   "critical_groups": "9",
+   "published_in_roster": "0",
+   "handover_tokens": "316",
+   "handover_unresolved": "20",
+   "handover_refs_moved": "0",
+   "roster_paths_cited": "471",
+   "roster_unresolved": "15",
+   "plan_paths_cited": "143",
+   "plan_paths_gone": "62",
+   "decisions": "18",
+   "decisions_lapsed_in_force": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.03",
+  "thread_factor": "1.0",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D11-s2-09",
+  "harness": "dev/audit/rounds/round13/D11/s2/roster_files.py",
+  "flags": [
+   "no thread_factor"
+  ],
+  "metric": "silent_dead_files",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 10.8,
+  "reproduced": "by-hand",
+  "other": {
+   "lost_overlaps": "2"
+  },
+  "held": null,
+  "load1": "2.19",
+  "thread_factor": null,
+  "direction": "down",
+  "perturbed": "2",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D11-s2-10",
+  "harness": "dev/audit/rounds/round13/D11/s2/staleness.py",
+  "flags": [],
+  "metric": "decisions_lapsed_in_force",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 9.5,
+  "reproduced": "by-hand",
+  "other": {
+   "critical_groups": "9",
+   "critical_unpublished": "9",
+   "published_in_roster": "0",
+   "handover_tokens": "316",
+   "handover_unresolved": "20",
+   "handover_refs_moved": "0",
+   "roster_paths_cited": "471",
+   "roster_unresolved": "15",
+   "plan_paths_cited": "143",
+   "plan_paths_gone": "62",
+   "decisions": "18",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.11",
+  "thread_factor": "1.0",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
