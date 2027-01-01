@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:InputReader._begin BOOLOP c9fbab07",
+  "killed_by": "tests/features_inputs.py",
+  "old": "            quiet=bool(entity_id) and not slot_in_use(self.config, key),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`quiet=bool(entity_id) or not slot_in_use(self.config, key),`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

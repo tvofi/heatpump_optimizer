@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_meter.py:read_heat_output_kw BOOLOP cdbd525d",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        kw = heat.value if heat.ok and run != RUN_UNSEEN else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`kw = heat.value if heat.ok or run != RUN_UNSEEN else None`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

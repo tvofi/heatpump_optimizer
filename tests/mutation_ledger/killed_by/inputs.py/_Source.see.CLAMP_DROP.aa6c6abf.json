@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:_Source.see CLAMP_DROP aa6c6abf",
+  "killed_by": "tests/features_inputs.py",
+  "old": "            self.silence = max(self.silence, self.standing)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.silence = (self.silence)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}
