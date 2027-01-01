@@ -46,6 +46,8 @@ class SolveReadings:
     #: The fuse guard's ceiling and the learned capacity's, kW, and which of the two binds.
     caps: np.ndarray | None
     cap_reasons: np.ndarray | None
+    #: The same two with nothing else drawing in the house: the fuse lasts a month, what the house draws now does not.
+    lasting_caps: tuple[np.ndarray | None, np.ndarray | None]
     external_heat_kw: np.ndarray | None
     room_heat_kw: np.ndarray | None
     fuel_sek_per_kwh: dict[str, float | None]
@@ -78,8 +80,16 @@ class SolveReadings:
         return self.configured_c if asked is None else float(asked) + (self.configured_c - self.moved_from_c)
 
     def lasting(self) -> SolveReadings:
-        """These without what ends within the horizon, for a solve whose cost is read as a month's: no manual pins, no heat of a fire."""
-        return replace(self, space_pins=None, dhw_pins=None, external_heat_kw=None, room_heat_kw=None)
+        """These without what ends within the horizon, for a solve whose cost is read as a month's: no manual
+        pins, no heat of a fire, no load the rest of the house draws now."""
+        return replace(self, space_pins=None, dhw_pins=None, external_heat_kw=None, room_heat_kw=None,
+                       caps=self.lasting_caps[0], cap_reasons=self.lasting_caps[1])
+
+    def passing(self, p_max: float) -> bool:
+        """Whether :meth:`lasting` leaves out anything that bounds a pump of ``p_max`` kW."""
+        now, always = (np.minimum(p_max if caps is None else caps, p_max) for caps in (self.caps, self.lasting_caps[0]))
+        return bool(np.any(now != always)) or any(
+            v is not None for v in (self.space_pins, self.dhw_pins, self.external_heat_kw, self.room_heat_kw))
 
 
 @dataclass(frozen=True)

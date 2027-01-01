@@ -2325,27 +2325,73 @@ R.check(
 )
 
 
-# A month's figure is solved without what ends within the horizon; the horizon's own figure is solved with it.
-def _osb_passing(c):
-    _osb_pins(c)
-    _osb_free_heat(c)
-    _OSB_ROOM.update(room=True)
-    c._measured_house_power = 8.0
+# A month's figure is solved without what ends within the horizon, whatever the house does this minute; the horizon's own is solved with it.
+async def _osb_months(state, asks):
+    coord = _osb_coord({"dhw_tank_volume": 200.0, "fuse_guard_enabled": True, "main_fuse_amperes": 16, "main_fuse_phases": 3})
+    coord._measured_house_power = 0.5
+    if state is not None:
+        state(coord)
+    record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+    plan = _osb_cm.optimize_in_process(_osb_cm.HeatPumpOptimizer(_osb_cm.ThermalModel(record.params), record.config), record.inputs)
+    solves = []
+
+    def _solved(*job):
+        solves.append(1)
+        return plan_of(*job)
+
+    async def _solve(_hass, *job):
+        return _solved(*job)
+
+    async def _here(_hass, fn, *args):
+        return fn(*args)
+
+    plan_of, out = _osb_cm.optimize_in_process, {}
+    with _osb_mock.patch.multiple(_osb_cm, _await_optimize=_solve, _await_off_loop=_here, optimize_in_process=_solved), _osb_mock.patch.object(
+            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: plan)):
+        for name, ask in asks.items():
+            solves.clear()
+            got = await coord.async_simulate(ask, limited=False, steady=True)
+            out[name] = (got[_osb_cm.whatif.STEADY_KEY], got.get(_osb_cm.price_tiles.SHIFTED_KEY)), got["cost_delta"], len(solves)
+    return out
 
 
-def _osb_fields(job):
-    limits, forecast = job[1].limits, job[1].forecast
-    return [v is not None for v in (limits.space_pins, limits.power_caps_extra, forecast.external_heat_kw, forecast.room_heat_kw)]
-
-
-_, _osb_rec, _ = _osb_run(_OSB_FUSE, _osb_passing, lambda _r: [])
-_osb_month = {held: _osb_fields(_osb_coord(_OSB_FUSE)._whatif_solve(
-    {}, _osb_rec.config, _osb_rec.params, _osb_rec.inputs.state, _osb_rec.horizon, _OSB_T0, held, _osb_rec.readings)) for held in (False, True)}
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_month = {name: _osb_aio.run(_osb_months(state, {"floor": {"min_temp": 18.0}, "cap": {"power_cap_kw": 3.0}, "schedule": {"target_temp": 22.0, "comfort_temp_day": 22.0}}))
+                  for name, state in {"quiet": None, "a car on charge": lambda c: setattr(c, "_measured_house_power", 9.0),
+                                      "manual plan": _osb_pins, "a fire": _osb_free_heat}.items()}
+finally:
+    _osb_clock.freeze(None)
 R.check(
-    "the steady pair, whose difference is read as a month's, is solved without the manual pins, the free heat and the stove's, and with the fuse; the horizon's own ask has all four (null)",
-    _osb_month == {False: [True] * 4, True: [False, True, False, False]},
+    "the month's figure of a floor, of a cap and of a schedule, both ends of its range, is the same with a car on charge, a manual plan or a fire as in a quiet house, and the plan's own difference is not (null)",
+    all({ask: got[0] for ask, got in house.items()} == {ask: got[0] for ask, got in _osb_month["quiet"].items()} for house in _osb_month.values())
+    and None not in _osb_month["quiet"]["schedule"][0] and all(got[0][0] for got in _osb_month["quiet"].values())
+    and all(any(got[1] != _osb_month["quiet"][ask][1] for ask, got in house.items()) for name, house in _osb_month.items() if name != "quiet"),
     repr(_osb_month),
 )
+R.check(
+    "the far end of a schedule's range takes a solve of its own only where something that ends today bounds the plan",
+    {name: house["schedule"][2] for name, house in _osb_month.items()} == {"quiet": 1, "a car on charge": 2, "manual plan": 2, "a fire": 2},
+    repr({name: house["schedule"][2] for name, house in _osb_month.items()}),
+)
+
+
+# The pins of an ask stand on the grid its solve starts on, though a quarter turns while the ask is read.
+def _osb_turned():
+    coord = _osb_coord()
+    _osb_pins(coord)
+    horizon = coord._forecast_arrays(_OSB_T0)
+    want = coord._manual_pins(_OSB_T0, len(horizon.prices))[0]
+    _osb_clock.freeze(_OSB_T0 + _osb_td(minutes=15))
+    return np.array_equal(want, _osb_cm._capture_whatif(coord, horizon, _osb_cm._ctx_of(coord)._thermal_params, _OSB_T0).space_pins, equal_nan=True)
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_grid = _osb_turned()
+finally:
+    _osb_clock.freeze(None)
+R.check("an ask's pins stand on the grid of the solve's start when a quarter turns meanwhile", _osb_grid, repr(_osb_grid))
 
 
 # A manual plan that has expired pins no ask, and an ask leaves it for the next solve to drop.
@@ -2358,7 +2404,7 @@ async def _osb_late(state):
     coord = _osb_coord()
     state(coord)
     horizon = coord._forecast_arrays(_OSB_T0)
-    got = _osb_cm._capture_whatif(coord, horizon, _osb_cm._ctx_of(coord)._thermal_params)
+    got = _osb_cm._capture_whatif(coord, horizon, _osb_cm._ctx_of(coord)._thermal_params, _OSB_T0)
     return got.space_pins is not None, coord._manual_override is not None
 
 

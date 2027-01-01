@@ -7976,9 +7976,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if not horizon.has_min_prices():
                 raise whatif.Refused("no_prices")
             config, params, state = self._solve_hubs(len(horizon.prices))
+            start = plan_step_start(now)
             # One set of readings for slot stamps, live inputs, and the shadow solve (#463, #4479).
             return whatif.Ask(
-                config, params, state, horizon, plan_step_start(now), _capture_whatif(self, horizon, params), result, solve_gate.Turn(), result)
+                config, params, state, horizon, start, _capture_whatif(self, horizon, params, start), result, solve_gate.Turn(), result)
 
         return await self._price_ask(overrides, _as_it_stands, limited, steady)
 
@@ -8016,8 +8017,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if not admitted:  # D9-s1-03: a newer ask overtook this one while it waited
                 return {**held.answer, "rate_limited": True}
 
-            def _scratch(asked: Mapping[str, Any], held_start: bool = False) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
-                return self._whatif_solve(asked, ask.config, ask.params, ask.state, ask.horizon, ask.start, held_start, ask.readings)
+            def _scratch(
+                asked: Mapping[str, Any], held_start: bool = False, lasting: bool = False,
+            ) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
+                readings = ask.readings.lasting() if held_start or lasting else ask.readings
+                return self._whatif_solve(asked, ask.config, ask.params, ask.state, ask.horizon, ask.start, held_start, readings)
+
+            async def _month_solve(job: tuple[HeatPumpOptimizer, SolveInputs]) -> Any:
+                return await ask.part.solved(lambda: _await_off_loop(self.hass, optimize_in_process, *job))
 
             try:
                 ask = await take()
@@ -8038,20 +8045,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # A schedule change is priced by the thermostat's day energy on both
                 # sides, at this instant on these arrays; anything else by the pair.
                 days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
+                # The plan whose purchase price is the far end of a schedule's range: without what ends today.
+                bought = simulated if days is None or not snap.passing(
+                    scratch.model.params.max_electrical_power) else await _month_solve(_scratch(overrides, lasting=True)[:2])
             except Exception as err:  # noqa: BLE001 - a what-if must never break ops
                 _warn_unless_stopping(self.hass, "What-if simulation failed: %s", err)
                 return whatif.keep(slot, {"error": str(err), "rate_limited": False})
 
-            async def _held_solve(job: tuple[HeatPumpOptimizer, SolveInputs]) -> Any:
-                return await part.solved(lambda: _await_off_loop(self.hass, optimize_in_process, *job))
-
             horizon_hours, dt_hours = snap.horizon_hours, snap.dt_hours
             pair = await whatif.steady_pair(
-                held, ask.anchor, lambda asked: _scratch(asked, True)[:2], _held_solve, binds, result,
+                held, ask.anchor, lambda asked: _scratch(asked, True)[:2], _month_solve, binds, result,
             ) if steady and days is None else None
             figure = {} if days is None else price_tiles.schedule_figure(
                 *days, float(np.mean(inputs.forecast.prices)), wood_sek, horizon_hours,
-                price_tiles.realised_price(simulated, dt_hours))
+                price_tiles.realised_price(bought, dt_hours))
             return whatif.keep(slot, {
                 "baseline_cost": round(result.predicted_cost, 2),
                 "simulated_cost": round(simulated.predicted_cost + wood_sek, 2),
@@ -8079,8 +8086,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         snap: solve_record.SolveReadings,
     ) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
         """One what-if solve of ``overrides``, unsolved: scratch copies, inputs, and wood spend."""
-        if held_start:  # the steady pair, whose difference is a month's figure
-            snap = snap.lasting()
         scratch_config, scratch_params = whatif.scratch_copies(config, params, overrides, snap.widen_by)
         wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides), snap.config_raw, len(horizon.prices), snap.dt_hours, solve_at)
         if wood_err:
@@ -8117,17 +8122,17 @@ def _solve_readings(
     n, cooling = len(horizon.prices), bool(signals.mode.cooling)
     reader = _live_reader(coord)
     source, source_reading = hybrid_source.forecast(cfg, hybrid_source.flags_of(coord), reader, n, cooling=cooling)
-    caps, cap_reasons = quiet_windows.tighten_caps(  # the fuse guard (#3), then the learned capacity (#17)
-        solve_record.fuse_caps(cfg, coord._baseline_house_load(n)), None,
-        coord._capacity_caps(
-            horizon.outdoor_temps, horizon.humidity, ThermalModel(params),
-            params.min_electrical_power if opt_config.clamp_planned_levels else None),
-        REASON_IDLE_CAPACITY)
+    capacity = coord._capacity_caps(
+        horizon.outdoor_temps, horizon.humidity, ThermalModel(params),
+        params.min_electrical_power if opt_config.clamp_planned_levels else None)
+    (caps, cap_reasons), lasting_caps = (  # the fuse guard (#3), then the learned capacity (#17)
+        quiet_windows.tighten_caps(solve_record.fuse_caps(cfg, house_kw), None, capacity, REASON_IDLE_CAPACITY)
+        for house_kw in (coord._baseline_house_load(n), np.zeros(n)))
     return solve_record.SolveReadings(
         config_raw=raw, dt_hours=opt_config.dt_hours, horizon_hours=opt_config.horizon_hours,
         optimizer_active=coord._mode != MODE_OFF, quiet_states=quiet_windows.state_snapshot(raw, ctx.hass.states.get),
         silent_ceiling_kw=quiet_windows.measured_ceiling_kw(raw, ctx.hass.states.get, params.max_electrical_power, reader=reader),
-        space_pins=pins[0], dhw_pins=pins[1], caps=caps, cap_reasons=cap_reasons,
+        space_pins=pins[0], dhw_pins=pins[1], caps=caps, cap_reasons=cap_reasons, lasting_caps=lasting_caps,
         external_heat_kw=coord._external_heat_forecast(n),
         room_heat_kw=room_source.forecast(room_source.states_for(coord), cfg, params, n, opt_config.dt_hours, cooling=cooling),
         fuel_sek_per_kwh={WOOD_SOURCE: wood_fuel_sek_per_kwh(cfg)}, source=source, source_reading=source_reading,
@@ -8140,9 +8145,11 @@ def _solve_readings(
     )
 
 
-def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, params: ThermalParameters) -> solve_record.SolveReadings:
-    """The card's readings, at the instant it asks; nothing is written, an expired manual plan included."""
-    override, at = coord._manual_override, plan_step_start(dt_util.now())
+def _capture_whatif(
+    coord: HeatPumpOptimizerCoordinator, horizon: Any, params: ThermalParameters, at: datetime,
+) -> solve_record.SolveReadings:
+    """The card's readings, its pins on the grid of the solve that starts ``at``; nothing is written, an expired manual plan included."""
+    override = coord._manual_override
     pins = (None, None) if override is None or override.is_expired(at) else coord._manual_pins(at, len(horizon.prices))
     return _solve_readings(coord, horizon, params, pins, _ctx_of(coord)._config.target_temperature)
 

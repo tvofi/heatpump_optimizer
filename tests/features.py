@@ -99686,7 +99686,7 @@ for _hsrk_then, _hsrk_now in (({"power": 3.0}, {}), ({}, {"power": 3.0})):
     _hsr_live._current_action = _hsrk_now
     _hsrk_horizon = _hsr_live._forecast_arrays(_hsr_pss(datetime(2026, 1, 10, 12, 0, tzinfo=UTC)))
     _hsr_ds.record_for(_hsr_live).solved_charge = bool(_hsrk_then)
-    _hsrk_got = sys.modules[Coord.__module__]._capture_whatif(_hsr_live, _hsrk_horizon, _hsr_live._thermal_params)
+    _hsrk_got = sys.modules[Coord.__module__]._capture_whatif(_hsr_live, _hsrk_horizon, _hsr_live._thermal_params, _hsr_pss(datetime(2026, 1, 10, 12, 0, tzinfo=UTC)))
     _hsrk_kept.append((_hsrk_got.solved_running, _hsrk_got.solved_charge))
 R.check(
     "the what-if solve takes the reading and the charge flag the live plan was "
@@ -101839,7 +101839,7 @@ def _rl_whatif(c, overrides, field="min_temp_margins"):
     try:
         horizon = c._forecast_arrays(_T5_NOW)
         config, params, state = c._solve_hubs(len(horizon.prices))
-        return getattr(c._whatif_solve(overrides, config, params, state, horizon, _T5_NOW, False, _p8_coord._capture_whatif(c, horizon, params))[1].limits, field)
+        return getattr(c._whatif_solve(overrides, config, params, state, horizon, _T5_NOW, False, _p8_coord._capture_whatif(c, horizon, params, _T5_NOW))[1].limits, field)
     finally:
         dt_util.freeze(None)
 

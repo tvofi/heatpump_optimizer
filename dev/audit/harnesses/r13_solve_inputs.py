@@ -7,11 +7,13 @@ Metric: ``ask`` prints, per house, the fields of the solver's configuration, hou
     ``answer`` solves the plan and the card's ask in each of ``HOUSES`` and prints the ask's ``cost_delta``;
     ``plan`` prints a hash of the plan's own configuration, house and inputs in each house of ``ask``: equal
     lines from two trees are equal plans;
+    ``month`` prints a floor's, a cap's and a schedule's monthly steady figures with the house quiet, a car on charge,
+    a manual plan and a fire, and counts those that are not the quiet house's;
     ``stale`` prints 1 if the rate-limited call right after a failed what-if answers the success before it, else 0.
 Source: the real coordinator of ``--repo`` on ``tests/plants.py``'s injected series; ``ask`` reads the job and runs no solve.
-Run: PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_solve_inputs.py ask|answer|plan|stale [--repo DIR] [--perturb]
+Run: PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_solve_inputs.py ask|answer|month|plan|stale [--repo DIR] [--perturb]
 Expect: at the head ``differing_fields=0``, ``houses_moved=0`` and ``stale_success_returned=0``; at 4989674191b5 all above 0;
-    ``plan`` prints the same lines at both.
+    ``plan`` and ``month`` print the same lines at both, and ``month`` 0.
 Null control: at 4989674191b5 a house with no limit of its own differs in the fuel's price alone, which prices no heat
     there, and its ``answer`` is 0 at both ends. ``--perturb`` takes the manual
     pins (``ask``, ``answer``; ``plan`` moves the first) or the failure (``stale``) away from the head's own answer, and the counts leave 0.
@@ -35,7 +37,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
     os.environ.setdefault(_v, "1")
 
 args = argparse.ArgumentParser()
-args.add_argument("arm", choices=("ask", "answer", "plan", "stale"))
+args.add_argument("arm", choices=("ask", "answer", "month", "plan", "stale"))
 args.add_argument("--repo", default=str(Path(__file__).resolve().parents[3]))
 args.add_argument("--perturb", action="store_true")
 OPT = args.parse_args()
@@ -48,7 +50,7 @@ from harness import FakeState  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 from plants import _R9F13_NOW as NOW, _r9f13_make as make  # noqa: E402
 
-from heatpump_optimizer import coordinator as cm, manual_plan, whatif  # noqa: E402
+from heatpump_optimizer import coordinator as cm, manual_plan, price_tiles, whatif  # noqa: E402
 from heatpump_optimizer.away import AwayState  # noqa: E402
 from heatpump_optimizer.inputs import source_polls  # noqa: E402
 
@@ -231,6 +233,36 @@ def answer() -> None:
     print(f"RESULT houses_moved={moved} count")
 
 
+async def months(coord, asks):
+    async def solve(_hass, optimizer, inputs):
+        return cm.optimize_in_process(optimizer, inputs)
+
+    async def here(_hass, fn, *a):
+        return fn(*a)
+
+    record = coord._solve_record(cm.plan_step_start(NOW), coord._forecast_arrays(NOW))
+    plan = cm.optimize_in_process(cm.HeatPumpOptimizer(cm.ThermalModel(record.params), record.config), record.inputs)
+    with solving(solve, plan), mock.patch.object(cm, "_await_off_loop", here):
+        got = [await coord.async_simulate(a, limited=False, steady=True) for a in asks.values()]
+    return {n: (g.get(whatif.STEADY_KEY), g.get(price_tiles.SHIFTED_KEY)) for n, g in zip(asks, got)}
+
+
+def month() -> None:
+    dt_util.freeze(NOW)
+    asks = {"floor 18": {"min_temp": 18.0}, "cap 3 kW": {"power_cap_kw": 3.0}, "schedule 22": {"target_temp": 22.0, "comfort_temp_day": 22.0}}
+    states = {"quiet": None, "a car on charge": lambda c: setattr(c, "_measured_house_power", 9.0), "manual plan": pins,
+              "a fire": lambda c: setattr(c, "_external_heat_forecast", lambda n: np.r_[np.full(8, 3.0), np.zeros(n - 8)])}
+    rows = {}
+    for name, state in states.items():
+        coord = make(f"sm_{name}", {**FUSE, "main_fuse_phases": 3, "dhw_tank_volume": 200.0})[2]
+        coord._measured_house_power = 0.5
+        if state is not None:
+            state(coord)
+        rows[name] = asyncio.run(months(coord, asks))
+        print(f"HOUSE {name}: {rows[name]}", flush=True)
+    print(f"RESULT month_figures_moved={sum(rows[n][a] != rows['quiet'][a] for n in rows for a in asks)} count")
+
+
 async def fail_after_success(coord):
     async def boom(*_a, **_k):
         raise RuntimeError("worker exploded")
@@ -252,4 +284,4 @@ def stale() -> None:
     print(f"RESULT stale_success_returned={int('error' not in then and 'cost_delta' in then)} count")
 
 
-{"ask": ask, "answer": answer, "plan": plan, "stale": stale}[OPT.arm]()
+{"ask": ask, "answer": answer, "month": month, "plan": plan, "stale": stale}[OPT.arm]()

@@ -3752,7 +3752,7 @@ def _sa_roads(c):
     horizon = c._forecast_arrays(now)
     rec = c._solve_record(now, horizon)
     config, params, state = c._solve_hubs(len(horizon.prices))
-    w_inputs = c._whatif_solve({}, config, params, state, horizon, now, False, _br_co._capture_whatif(c, horizon, params))[1]
+    w_inputs = c._whatif_solve({}, config, params, state, horizon, now, False, _br_co._capture_whatif(c, horizon, params, now))[1]
     w_params = _sa_whatif.scratch_copies(config, params, {})[1]
     return (rec.inputs.approach, _sa_dr.solve_approach(c._accuracy.draw, rec.params, now.timestamp()),
             w_inputs.approach, _sa_dr.solve_approach(c._accuracy.draw, w_params, now.timestamp()))
@@ -4464,7 +4464,7 @@ _uf_h = _uf_c._forecast_arrays(_uf_now)
 _uf_cfg, _uf_par, _uf_st = _uf_c._solve_hubs(len(_uf_h.prices))
 _uf_builds = {
     "live": _uf_c._solve_record(_uf_mod.plan_step_start(_uf_now), _uf_h).inputs.forecast,
-    "whatif": _uf_c._whatif_solve({}, _uf_cfg, _uf_par, _uf_st, _uf_h, _uf_now, False, _br_co._capture_whatif(_uf_c, _uf_h, _uf_par))[1].forecast,
+    "whatif": _uf_c._whatif_solve({}, _uf_cfg, _uf_par, _uf_st, _uf_h, _uf_now, False, _br_co._capture_whatif(_uf_c, _uf_h, _uf_par, _uf_now))[1].forecast,
 }
 _uf_names = ("prices", "outdoor_temps", "wind_speeds", "precipitation", "solar_radiation",
              "price_known", "pv_surplus", "price_sigma")
@@ -9597,7 +9597,7 @@ _R12SC_UNREAD = {
     "horizon.raw_precipitation", "horizon.raw_solar_radiation", "horizon.grid_fee",
     "snapshot.taken_at",  # the instant the card's slot is spent at
     "snapshot.moved_from_c", "snapshot.source_reading", "snapshot.widen_by",
-    "snapshot.space_pins", "snapshot.dhw_pins", "snapshot.external_heat_kw", "snapshot.room_heat_kw",
+    "snapshot.space_pins", "snapshot.dhw_pins", "snapshot.external_heat_kw", "snapshot.room_heat_kw", "snapshot.caps", "snapshot.cap_reasons",
 }
 
 
@@ -9663,7 +9663,8 @@ async def _r12sc_key_census():
         base = {
             "source": _source(3.0, 0.4), "draw": _r12sc_drawn(params, 0.8), "margins": np.full(n, 0.1),
             "lift": _r12sc_rooms.HeldLift(lift_c=0.4, anchor_c=0.5),
-            "caps": np.full(n, 4.5), "silent_ceiling_kw": 4.0, "cap_reasons": np.full(n, "idle_fuse", dtype=object),
+            "caps": np.full(n, 3.0), "silent_ceiling_kw": 4.0, "cap_reasons": np.full(n, "idle_fuse", dtype=object),
+            "lasting_caps": (np.full(n, 4.5), np.full(n, "idle_fuse", dtype=object)),
             "space_pins": np.ones(n), "dhw_pins": np.ones(n), "external_heat_kw": np.full(n, 0.5),
             "room_heat_kw": np.full((n, 1), 0.5), "away_floor_drop_c": 1.0,
         }
@@ -9674,7 +9675,7 @@ async def _r12sc_key_census():
             "taken_at": lambda v: v + timedelta(days=2),
             "silent_ceiling_kw": lambda v: 3.5,  # over the floor a silent cap is raised to
             "source": lambda v: _source(3.0, 0.5),
-            "caps": lambda v: v - 1.5,  # under the silent window's own ceiling too
+            "lasting_caps": lambda v: (v[0] - 1.5, v[1]),  # under the silent window's own ceiling too
             "cap_reasons": lambda v: np.full(n, "idle_capacity", dtype=object),
             "fuel_sek_per_kwh": lambda v: {k: 0.3 for k in v},
             "draw": lambda v: _r12sc_drawn(params, 0.6),
@@ -9691,8 +9692,8 @@ async def _r12sc_key_census():
         async def _shadow(*_a, **_k):
             return plan
 
-        def _capture(c, horizon, params):
-            snap = _r12sc_dc.replace(real_capture(c, horizon, params), **base)
+        def _capture(c, horizon, params, at):
+            snap = _r12sc_dc.replace(real_capture(c, horizon, params, at), **base)
             return _r12sc_dc.replace(snap, **{
                 f: snap_moves.get(f, lambda v, f=f: _r12sc_moved(v, f))(getattr(snap, f)) for f in moves.get("snapshot", ())})
 
@@ -12934,7 +12935,7 @@ try:
     _asyncio.run(_sm_plan(_sm_age))
     _sm_base = _sm_age.gate.extras[0][0].args[0]
     _sm_hzn = _sm_age.co._forecast_arrays(_NP_NOW)
-    _sm_snap = _np_cm._capture_whatif(_sm_age.co, _sm_hzn, _sm_base.params)
+    _sm_snap = _np_cm._capture_whatif(_sm_age.co, _sm_hzn, _sm_base.params, _NP_NOW)
     _sa_dt.freeze(_NP_NOW + timedelta(minutes=48))
     with mock.patch.object(_np_cm.quiet_windows, "measured_ceiling_kw", lambda *_a, **_k: _sm_nows.append(1)):
         _sm_age.co._whatif_solve({}, _sm_base.config, _sm_base.params, _sm_base.inputs.state, _sm_hzn, _NP_NOW, False, _sm_snap)
