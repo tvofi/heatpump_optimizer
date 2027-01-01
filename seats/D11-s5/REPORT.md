@@ -2,7 +2,7 @@
 
 ## Method
 
-Each refusal site of each instrument was neutered alone in a private clone, without network or credentials, and its control run: 801 sites, 445 killed, 356 survived. Survivors that matter to a caller were run again under the callers' own controls (cross.tsv). Counts below are after both passes. A site is by syntax, so some survivors are argument checks; the property, not the count, is what a fix is held to.
+Each refusal site of each instrument was neutered alone in a private clone, without network or credentials, and its control run: 810 sites, 453 killed, 357 survived. Survivors that matter to a caller were run again under the callers' own controls (cross.tsv). Counts below are after both passes. A site is by syntax, so some survivors are argument checks; the property, not the count, is what a fix is held to.
 
 ## Findings
 
@@ -17,9 +17,9 @@ Each refusal site of each instrument was neutered alone in a private clone, with
 
 ### D11-s5-02 (medium, bug): Refusals on a failed read are deleted with every self-test green
 
-75 of 114 `raise` sites that stop an instrument when a command it reads fails can be deleted with every control run here green (roster_sync.py, review_packet.py and proof_watch.py hold the most).
+74 of 114 `raise` sites that stop an instrument when a command it reads fails can be deleted with every control run here green (roster_sync.py, review_packet.py and proof_watch.py hold the most).
 
-- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/classes.py -v` gives 75 sites.
+- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/classes.py -v` gives 74 sites.
 - Perturbation: add a control that makes the read fail (pins.py read; CMAP=perturb_map.json refusal_mutants.py): roster_sync.py lines 152, 174: 2 survivors -> 0.
 - Property: every fail-closed read has one control in which the read fails and the instrument refuses.
 - Fix: One failing-command fixture per instrument's reader function; a shared 'reader refuses rc != 0' check covers most sites.
@@ -62,7 +62,7 @@ unread.tally swallows a failed state write, so five consecutive unread results c
 
 ### D11-s5-07 (medium, bug): train.sh's self-test never reaches the one-train-per-state-dir guard it claims to show
 
-The arm launches with --queue /dev/null, so the script stops at 'queue file not found' before it reads the pidfile; with the guard deleted a second train starts under a live pid and the self-test still prints ok.
+The arm launches with --queue /dev/null, so the script stops at 'queue file not found' before it reads the pidfile; with the guard deleted a second train starts under a live pid and the self-test still prints ok. merge_train.py's repository lock, which the script's header names, still stands behind it.
 
 - Command: `PYTHONPATH=tests/hastub unshare -n python3 dev/audit/rounds/round13/D11/s5/train_guard.py` gives 0 exit.
 - Perturbation: give the arm a real queue file instead of /dev/null, guard still deleted: self-test exit 0 -> 2, 'a live pidfile did not refuse'.
@@ -85,7 +85,7 @@ The arm launches with --queue /dev/null, so the script stops at 'queue file not 
 
 ## Not finished
 
-not driven: tools/audit/seat/pr_args.sh:283:return, tools/audit/seat/pr_args.sh:284:return, tools/audit/seat/pr_args.sh:290:return, tools/audit/seat/pr_args.sh:291:return, tools/audit/seat/pr_args.sh:292:return, tools/audit/seat/pr_args.sh:293:return, tools/audit/seat/pr_args.sh:295:return, tools/audit/seat/pr_args.sh:296:return, tools/audit/seat/pr_args.sh:496:exit
+Nothing in this seat's cells.
 
 Items C1-C13 and C20-C88 lie in other seats' cells; C89-C91 were answered for the p*-z* files only.
 

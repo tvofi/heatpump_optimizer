@@ -376,7 +376,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "801 refusal sites neutered one at a time (refusal_mutants.py --list prints 813; not driven: 9); no-site files by ALLIF=1 and template.py. C14-C19 are this seat's; the other items are in another seat's cells: C1-C5, C20-C88 wholly, and C6-C13 (a*-o* files, D11-s4); C89-C91 span seats, and their p*-z* part is examined here (all of roster_edit.py's and pr_args.sh's sites), the rest is not_reached here."
+   "evidence": "810 refusal sites neutered one at a time (refusal_mutants.py --list prints 813; not driven: 0); no-site files by ALLIF=1 and template.py. C14-C19 are this seat's; the other items are in another seat's cells: C1-C5, C20-C88 wholly, and C6-C13 (a*-o* files, D11-s4); C89-C91 span seats, and their p*-z* part is examined here (all of roster_edit.py's and pr_args.sh's sites), the rest is not_reached here."
   },
   {
    "step": "D11.M5",
@@ -388,12 +388,7 @@
    "evidence": "m5_started.py: one row per file, its run lines, callers, beat jobs and wave scripts"
   }
  ],
- "unfinished": [
-  {
-   "step": "D11.M4",
-   "what": "not driven: tools/audit/seat/pr_args.sh:283:return, tools/audit/seat/pr_args.sh:284:return, tools/audit/seat/pr_args.sh:290:return, tools/audit/seat/pr_args.sh:291:return, tools/audit/seat/pr_args.sh:292:return, tools/audit/seat/pr_args.sh:293:return, tools/audit/seat/pr_args.sh:295:return, tools/audit/seat/pr_args.sh:296:return, tools/audit/seat/pr_args.sh:496:exit"
-  }
- ],
+ "unfinished": [],
  "findings": [
   {
    "id": "D11-s5-01",
@@ -412,7 +407,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 4.59,
+    "load1": 0.65,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/review_carry.py:main",
@@ -454,18 +449,18 @@
    "step": "D11.M4",
    "title": "Refusals on a failed read are deleted with every self-test green",
    "severity": "medium",
-   "claim": "75 of 114 `raise` sites that stop an instrument when a command it reads fails can be deleted with every control run here green (roster_sync.py, review_packet.py and proof_watch.py hold the most).",
+   "claim": "74 of 114 `raise` sites that stop an instrument when a command it reads fails can be deleted with every control run here green (roster_sync.py, review_packet.py and proof_watch.py hold the most).",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/classes.py -v",
     "harness_path": "dev/audit/rounds/round13/D11/s5/classes.py",
-    "value": 75,
+    "value": 74,
     "unit": "sites",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "4-core Linux container, 15 GB",
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 4.59,
+    "load1": 0.65,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/roster_sync.py:run",
@@ -494,7 +489,7 @@
     "cells": 18,
     "min": 1,
     "max": 12,
-    "drop_most_favourable": 63
+    "drop_most_favourable": 62
    },
    "reproduction_steps": [
     "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/refusal_mutants.py $TMPDIR/m.tsv tools/audit/seat/roster_sync.py"
@@ -517,7 +512,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 4.59,
+    "load1": 0.65,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/selftest_wiring.py:check_controls",
@@ -556,7 +551,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 4.59,
+    "load1": 0.65,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/verify_eight.py:main",
@@ -592,7 +587,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 4.59,
+    "load1": 0.65,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/row_position.py:classify",
@@ -628,7 +623,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 4.59,
+    "load1": 0.65,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/unread.py:tally",
@@ -654,7 +649,7 @@
    "step": "D11.M4",
    "title": "train.sh's self-test never reaches the one-train-per-state-dir guard it claims to show",
    "severity": "medium",
-   "claim": "The arm launches with --queue /dev/null, so the script stops at 'queue file not found' before it reads the pidfile; with the guard deleted a second train starts under a live pid and the self-test still prints ok.",
+   "claim": "The arm launches with --queue /dev/null, so the script stops at 'queue file not found' before it reads the pidfile; with the guard deleted a second train starts under a live pid and the self-test still prints ok. merge_train.py's repository lock, which the script's header names, still stands behind it.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub unshare -n python3 dev/audit/rounds/round13/D11/s5/train_guard.py",
     "harness_path": "dev/audit/rounds/round13/D11/s5/train_guard.py",
@@ -665,7 +660,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count; not timing dependent",
     "tolerance": "0",
-    "load1": 4.59,
+    "load1": 0.65,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/train.sh:live-pidfile refusal (line 511) and self-test arm 2 (line 184)",

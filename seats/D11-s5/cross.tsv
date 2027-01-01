@@ -18,3 +18,7 @@ tools/audit/seat/review_packet.py	2321:return:138295	SURVIVED	296.9
 tools/audit/seat/review_packet.py	2337:return:139010	SURVIVED	298.6	
 tools/audit/seat/review_packet.py	2342:status:139209	SURVIVED	254.4	
 tools/audit/seat/review_carry.py	CONTROL	ok	590.8	bash tools/audit/seat/bus.sh --self-test -> 0 bus self-test: 314 checks, 0 failed | bash tools/audit/seat/cloud_relay.sh --self-test -> 0 cloud_relay self-test: 601 checks, 0 failed | python3 tools/audit/seat/merge_train.py --self-test -> 0 merge_train self-test: 1002 checks, 0 failed
+tools/audit/seat/review_carry.py	92:raise:4148	killed	204.6	1 bus self-test: 314 checks, 1 failed // FAIL P850 fail-closed (changed-files-bool): dispatches full review
+tools/audit/seat/review_carry.py	137:raise:6136	SURVIVED	494.6	
+tools/audit/seat/review_carry.py	241:raise:10916	SURVIVED	479.7	
+tools/audit/seat/review_carry.py	348:status:15657	killed	189.9	1 bus self-test: 314 checks, 5 failed // FAIL null control (automatic carry): a commit editing the PR's own file is FRESH-REVIEW, so card C8 grades the // FAIL null control (automatic carry): a main merge whose conflict in reviewed code is resolved by hand is FRESH // FAIL automatic carry: a carried head still red takes no merge verdict (card C8 graded at the live head), recor // FAIL automatic carry: a mutation-pin commit carries the verdict, so the red it cured no longer refuses it; the // FAIL null control: a head with no verdict, carrying code since the merge verdict (h2c; h2 alone carries under 

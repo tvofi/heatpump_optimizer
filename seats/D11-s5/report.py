@@ -64,7 +64,7 @@ f = [
    "escalated() results over five consecutive unread tallies on one key", "a count that decides a fail-closed escalation refuses when it cannot be stored",
    "git grep -n 'unread.tally' tools tests", [S + "unread.py", S + "review_packet.py"], "Return the escalating count (or raise) when the state write fails."),
  F(7, "medium", "I1", "train.sh's self-test never reaches the one-train-per-state-dir guard it claims to show",
-   "The arm launches with --queue /dev/null, so the script stops at 'queue file not found' before it reads the pidfile; with the guard deleted a second train starts under a live pid and the self-test still prints ok.",
+   "The arm launches with --queue /dev/null, so the script stops at 'queue file not found' before it reads the pidfile; with the guard deleted a second train starts under a live pid and the self-test still prints ok. merge_train.py's repository lock, which the script's header names, still stands behind it.",
    ev("PYTHONPATH=tests/hastub unshare -n python3 " + H + "train_guard.py", 0, "exit"), "tools/audit/seat/train.sh:live-pidfile refusal (line 511) and self-test arm 2 (line 184)",
    "give the arm a real queue file instead of /dev/null, guard still deleted", "up", "self-test exit 0 -> 2, 'a live pidfile did not refuse'",
    "exit status of train.sh --self-test on a copy whose live-pidfile guard is deleted",
