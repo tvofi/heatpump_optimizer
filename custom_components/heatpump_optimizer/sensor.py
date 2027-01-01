@@ -1506,6 +1506,14 @@ _PROJECTION = (
 _EXTRA_KEYS = {"space": ("why_now", "hybrid_source")}
 
 
+def _zone_attributes(plan_key: str, data: Mapping[str, Any]) -> dict[str, Any]:
+    """The zone groups' ``zones`` rows and planned ``zone_forecast``, on the space plan alone."""
+    if plan_key != "space_plan" or not (rows := data.get("zones")):
+        return {}
+    series = plan_rows.horizon_of(data).get("zone_temps")
+    return {"zones": rows, **({"zone_forecast": series} if series else {})}
+
+
 class _PlanSensorBase(HeatPumpOptimizerSensorBase):
     """Shared behaviour for the two full-horizon plan sensors.
 
@@ -1526,6 +1534,9 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             "forecast",
             "slots",
             "setup_topology",
+            # One row and one series per zone group, read by the card from the live coordinator.
+            "zones",
+            "zone_forecast",
             "manual_override",
             "dhw_windows",
             "dhw_windows_spec",
@@ -1605,6 +1616,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                     else {}
                 ),
                 **_quiet_windows_attributes(self.coordinator, self._data()),  # #1910
+                **_zone_attributes(self._plan_key, self._data()),
                 # The currency every cost figure on this device is priced in,
                 # published so the dashboard card labels its axis from the
                 # integration's own answer rather than guessing from the
@@ -1704,6 +1716,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             # The #1269 sensor ranking, on the populated path too: the same
             # config-derived payload as above, absent when nothing ranks.
             **_sensor_advisor_attribute(self.coordinator),
+            **_zone_attributes(self._plan_key, data),
             # The currency the plan's costs are in (see the no-plan branch).
             "currency": self.coordinator.currency,
             "wood_fuel": data.get("wood_fuel"),
