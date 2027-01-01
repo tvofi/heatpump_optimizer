@@ -1,2 +1,3 @@
 1798776164 INIT r12-review-r13-hotfix-setpoint-climb-e88fae26
 1798776173 HB alive
+1798776456 CKPT own harness: fault reproduced with sensor bias; low-hysteresis regression under test snapshot d4d314b851c6
