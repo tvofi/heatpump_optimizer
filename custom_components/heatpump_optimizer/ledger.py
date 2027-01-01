@@ -943,7 +943,7 @@ def build_savings_row(
 ) -> SavingsMonth | None:
     """Compose one published ``SavingsMonth`` row from a ledger month dict.
 
-    ``N11``: ``stored_sek`` and ``_fuel_columns`` scale by ``fuel_factor = factor``
+    ``N11``: ``stored_sek`` and ``_fuel_columns`` scale by ``factor``
     alone, while electricity lines scale by ``line_factor = factor * line_factor_scale``.
     """
     month = ledger.months[key]
@@ -962,16 +962,24 @@ def build_savings_row(
     if factor is None:
         return None
     line_factor = factor * line_factor_scale
-    fuel_factor = factor
-    baseline_sek = round(ledger.line(key, baseline_name)["sek"] * scale * line_factor + stored_sek * fuel_factor, 2)
+    baseline_sek = round(ledger.line(key, baseline_name)["sek"] * scale * line_factor + stored_sek * factor, 2)
     actual_sek = round(actual["sek"] * line_factor, 2)
-    stored_sek, comfort_sek = stored_sek * fuel_factor, comfort_sek * line_factor
-    fuel_sek, unpriced, extra = ledger._fuel_columns(key, fuel_factor, wood, hybrid)
+    stored_sek, comfort_sek = stored_sek * factor, comfort_sek * line_factor
+    fuel_sek, unpriced, extra = ledger._fuel_columns(key, factor, wood, hybrid)
     saved = round(baseline_sek - actual_sek - fuel_sek, 2)
     old_basis = ledger.meta_mean(key, REFERENCE_BASIS_META) != REFERENCE_BASIS
     below_floor = not old_basis and below_meter_floor(
         ledger.line(key, baseline_name)["kwh"], actual["kwh"])
     stated = None if old_basis or below_floor or unpriced else saved
+    stored_sek, comfort_sek = round(stored_sek, 2), round(comfort_sek, 2)
+    if stated is not None:
+        baseline = ledger.line(key, baseline_name)
+        hours = actual["kwh"] * baseline["sek"] / baseline["kwh"] - actual["sek"] if baseline["kwh"] > 0 else 0.0
+        extra["cheaper_hours_sek"] = round(hours * line_factor, 2)
+        fewer_kwh = stated - stored_sek - extra["cheaper_hours_sek"] + sum(extra.get("fuel_sek", {}).values())
+        # A pump too small leaves the thermostat cold as well: no more than the kWh not bought and the heat kept.
+        extra["cooler_rooms_sek"] = round(min(comfort_sek, max(fewer_kwh + stored_sek, 0.0)), 2)
+        extra["less_energy_sek"] = round(fewer_kwh - extra["cooler_rooms_sek"], 2)
     return {
         "month": key,
         "baseline_sek": baseline_sek,
@@ -983,8 +991,8 @@ def build_savings_row(
         "estimated": estimated,
         "meter_calibration": None if calibration is None else round(calibration, 3),
         "calibration_basis": calibration_basis,
-        "stored_heat_sek": round(stored_sek, 2),
-        "comfort_sek": round(comfort_sek, 2),
+        "stored_heat_sek": stored_sek,
+        "comfort_sek": comfort_sek,
         **extra,
     }
 
