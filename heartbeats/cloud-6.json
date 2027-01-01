@@ -1,6 +1,6 @@
 {
   "worker": "cloud-6",
-  "updated_at": "2027-01-01T01:20:59Z",
+  "updated_at": "2027-01-01T01:31:07Z",
   "state": "idle",
   "max_slots": 3,
   "free_slots": 3,
@@ -8,7 +8,7 @@
   "load_avg": [
     0.0,
     0.0,
-    0.5
+    0.24
   ],
-  "mem_free_mb": 14602
+  "mem_free_mb": 14612
 }
