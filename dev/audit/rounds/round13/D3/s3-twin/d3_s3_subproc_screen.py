@@ -122,18 +122,22 @@ def _run_one_script(
                     "method": "env_drift_capture",
                 }
             branch_cap = json.loads(out_cap.read_text(encoding="utf-8"))
-            drifted, _claimed, may_hits = env_drift_mod.judge_drift(
-                branch_cap, baseline_capture, {}, may_drift or {}, baseline_sha
-            )
-            did_kill = len(drifted) > 0
+            import contextlib, io as _io
+            _buf = _io.StringIO()
+            with contextlib.redirect_stdout(_buf):
+                drifted_n, _claimed, may_hits = env_drift_mod.judge_drift(
+                    branch_cap, baseline_capture, {}, may_drift or {}, baseline_sha
+                )
+            did_kill = drifted_n > 0
+            diff_lines = [ln.strip() for ln in _buf.getvalue().splitlines() if ln.strip().startswith(("DRIFT ", "DIFF ", "MISSING ", "FAIL "))]
             return {
                 "script": script,
                 "rc": 1 if did_kill else 0,
-                "failed": len(drifted),
+                "failed": drifted_n,
                 "killed": did_kill,
                 "timed_out": False,
                 "seconds": round(dt, 2),
-                "fail_line": (f"UNCLAIMED DRIFT({len(drifted)}): {drifted[:5]}" if did_kill else f"may_drift_hits={len(may_hits)}"),
+                "fail_line": (f"UNCLAIMED DRIFT({drifted_n}): {'; '.join(diff_lines[:3])}"[:220] if did_kill else f"may_drift_hits={len(may_hits)}"),
                 "method": "env_drift_capture",
             }
         if script.endswith(".mjs"):
@@ -304,6 +308,8 @@ def main() -> int:
                 verdict = "timeout"
             elif res["killed"]:
                 verdict = "killed"
+            elif res["rc"] < 0 and res["failed"] == 0:
+                verdict = "error"
             else:
                 verdict = "survived"
             rec = {
