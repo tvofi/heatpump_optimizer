@@ -32,3 +32,4 @@
 1798845586 HB waits for done-gate
 1798845873 HB alive
 1798845878 INBOX acked through 4
+1798845943 CKPT live review L1 and L2 fixed, each with its failing check snapshot c5facbc4bfef
