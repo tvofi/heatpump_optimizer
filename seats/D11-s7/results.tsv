@@ -451,3 +451,9 @@ tools/pr/approve_held_runs.sh:110:9	die	killed	2.3	|| die "no open pull request 
 tools/pr/approve_held_runs.sh:118:7	die	killed	2.4	|| die "could not list action_required runs on '$branch' (or the answer was not JSON); NOTHING was approved"	rc=1 approve_held_runs self-test: 42 checks, 1 failed
 tools/pr/approve_held_runs.sh:166:7	die	killed	2.5	|| die "the re-list after approving failed; read the runs on $repo:$branch by hand before merging -- the URLs are above"	rc=1 approve_held_runs self-test: 42 checks, 1 failed
 tools/pr/app_push.sh:636:9	die	killed	196.5	|| die "the body PATCH on #$num was refused; the branch IS pushed as the App -- set the body by hand from $body"	rc=1 app_push self-test: 261 checks, 4 failed
+tools/pr/ci_predict.py:1545:8	raise	survived	1075.5	raise RuntimeError(f"cannot load {cand}")	rc=0 ci_predict self-test: 0 failed
+tools/pr/ci_predict.py:610:4	verdict	survived	1075.7	return False	rc=0 ci_predict self-test: 0 failed
+tools/pr/ci_predict.py:1494:12	verdict	survived	1088.0	return False	rc=0 ci_predict self-test: 0 failed
+tools/pr/ci_predict.py:1633:12	collect	killed	990.2	refusals.append(f"{cid}: {why}")	rc=1 ci_predict self-test: 4 failed
+tools/pr/ci_predict.py:1577:8	verdict	killed	1038.2	return f"timed out after {timeout_s}s", -124	rc=1 ci_predict self-test: 1 failed
+tools/pr/ci_predict.py:1590:12	raise	survived	1039.6	raise TypeError("classes is not a mapping")	rc=0 ci_predict self-test: 0 failed

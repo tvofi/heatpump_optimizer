@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D11-s7: empty one workflow job (every `run:` becomes `true`, every step `if`/continue-on-error dropped) and ask
+"""D11-s7: empty one workflow job (every `run:` becomes the string 'true', every step `if`/continue-on-error dropped) and ask
 the repository's own checks whether anything notices.
 
 metric: `unnoticed` = jobs whose emptied text leaves every detector's exit status as it was on the unedited tree.
@@ -43,7 +43,7 @@ def empty(src, node, job_node, jl):
             if k.value == "run":
                 edits.append((v.start_mark.index, v.end_mark.index, v.style))
     for b, e, style in sorted(edits, reverse=True):
-        src = src[:b] + "true" + ("\n" if style in ("|", ">") else "") + src[e:]
+        src = src[:b] + "'true'" + ("\n" if style in ("|", ">") else "") + src[e:]
     return src
 
 
