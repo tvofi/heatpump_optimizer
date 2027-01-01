@@ -14,26 +14,30 @@ SEAT_WHO=; SEAT_NAME_S=5
 SEAT_NAME_DIR=$(cd "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
 seat_name() {
-  local py=${HPO_SEATS_PY:-$SEAT_NAME_DIR/../../ci/seats.py} out pid end rc why=
+  local py=${HPO_SEATS_PY:-$SEAT_NAME_DIR/../../ci/seats.py} out pid end rc got= line why=
   [ "${SEAT_WHO%% *}" != "$1" ] || return 0
   SEAT_WHO=$1
   if [ ! -f "$py" ]; then why="there is no seats.py"
   elif ! out=$(mktemp -d 2>/dev/null); then why="no temporary directory"
   else
     # Its output goes to files: a process it leaves behind would hold a pipe open, and the caller with it.
+    # No command below may fail bare: most callers run under errexit, and a stop here is a stop over a name.
     python3 -I "$py" name "$1" > "$out/name" 2> "$out/err" < /dev/null &
     pid=$!; end=$((SECONDS + SEAT_NAME_S + 1))
     while kill -0 "$pid" 2>/dev/null; do
       if [ "$SECONDS" -ge "$end" ]; then why="seats.py gave no answer in $SEAT_NAME_S s"; kill -9 "$pid" 2>/dev/null || :; break; fi
-      sleep 0.05
+      sleep 0.05 || :
     done
     rc=0; wait "$pid" 2>/dev/null || rc=$?
     if [ -z "$why" ]; then
-      if [ "$rc" -ne 0 ]; then why="seats.py failed (rc $rc): $(tail -n 1 "$out/err" | cut -c1-200)"
-      elif [[ "$(cat "$out/name")" =~ ^"$1"(\ [0-9a-f]{12})?$ ]]; then SEAT_WHO=$(cat "$out/name")
+      IFS= read -r got < "$out/name" || :
+      if [ "$rc" -ne 0 ]; then
+        while IFS= read -r line; do got=$line; done < "$out/err"
+        why="seats.py failed (rc $rc): ${got:0:200}"
+      elif [[ $got =~ ^"$1"(\ [0-9a-f]{12})?$ ]]; then SEAT_WHO=$got
       else why="seats.py printed no name"; fi
     fi
-    rm -rf "$out"
+    rm -rf "$out" 2>/dev/null || :
   fi
   [ -z "$why" ] || echo "seat name: $why; commits carry the plain name $1, which names no session" >&2
   return 0
