@@ -1,0 +1,42 @@
+RESULT cw_0.5: status=optimal mean=21.72 min=20.54 max=22.54 spread=2.00 K cost=5.25 kWh=17.5 steps_under_day_floor=0 steps_over_max=0
+RESULT cw_5.0: status=optimal mean=20.70 min=19.67 max=21.01 spread=1.34 K cost=5.53 kWh=12.3 steps_under_day_floor=0 steps_over_max=0
+RESULT cw_10.0: status=optimal mean=20.67 min=19.71 max=21.01 spread=1.30 K cost=6.28 kWh=11.9 steps_under_day_floor=0 steps_over_max=0
+RESULT cw_20.0: status=optimal mean=20.66 min=19.74 max=21.01 spread=1.27 K cost=6.89 kWh=12.1 steps_under_day_floor=0 steps_over_max=0
+RESULT pw_0.1: status=optimal mean=20.65 min=19.76 max=21.01 spread=1.25 K cost=7.32 kWh=12.2 steps_under_day_floor=0 steps_over_max=0
+RESULT pw_1.0: status=optimal mean=20.70 min=19.67 max=21.01 spread=1.34 K cost=5.53 kWh=12.3 steps_under_day_floor=0 steps_over_max=0
+RESULT pw_5.0: status=optimal mean=21.16 min=19.87 max=21.90 spread=2.03 K cost=3.97 kWh=13.2 steps_under_day_floor=0 steps_over_max=0
+RESULT pw_10.0: status=optimal mean=21.72 min=20.54 max=22.54 spread=2.00 K cost=5.25 kWh=17.5 steps_under_day_floor=0 steps_over_max=0
+RESULT mult_1.0: status=optimal mean=20.70 min=19.67 max=21.01 spread=1.34 K cost=5.53 kWh=12.3 steps_under_day_floor=0 steps_over_max=0
+RESULT mult_10.0: status=optimal mean=21.72 min=20.54 max=22.54 spread=2.00 K cost=5.25 kWh=17.5 steps_under_day_floor=0 steps_over_max=0
+RESULT mult_30.0: status=optimal mean=22.12 min=21.00 max=23.01 spread=2.01 K cost=6.21 kWh=20.6 steps_under_day_floor=0 steps_over_max=0
+RESULT mult_100.0: status=optimal mean=22.15 min=21.00 max=23.03 spread=2.03 K cost=6.30 kWh=20.7 steps_under_day_floor=0 steps_over_max=6
+RESULT mult_300.0: status=optimal mean=22.13 min=21.00 max=23.01 spread=2.01 K cost=6.13 kWh=20.4 steps_under_day_floor=0 steps_over_max=0
+RESULT mult_1000.0: status=optimal mean=22.18 min=21.00 max=23.06 spread=2.06 K cost=6.15 kWh=20.5 steps_under_day_floor=0 steps_over_max=11
+RESULT night_21.0: status=optimal mean=21.26 min=20.75 max=21.84 spread=1.10 K cost=9.75 kWh=22.7 steps_under_day_floor=0 steps_over_max=0
+RESULT night_20.0: status=optimal mean=20.99 min=20.06 max=21.51 spread=1.45 K cost=5.52 kWh=14.4 steps_under_day_floor=0 steps_over_max=0
+RESULT night_19.0: status=optimal mean=20.58 min=19.39 max=21.01 spread=1.62 K cost=4.53 kWh=10.0 steps_under_day_floor=0 steps_over_max=0
+RESULT day_above_max: status=optimal mean=20.92 min=19.73 max=21.53 spread=1.80 K cost=5.09 kWh=12.2 steps_under_day_floor=0 steps_over_max=0
+RESULT day_below_min: status=optimal mean=19.83 min=18.81 max=21.01 spread=2.20 K cost=5.00 kWh=8.3 steps_under_day_floor=0 steps_over_max=0
+RESULT night_above_max: status=optimal mean=21.39 min=20.88 max=21.98 spread=1.10 K cost=9.94 kWh=23.2 steps_under_day_floor=0 steps_over_max=0
+RESULT min_above_target: status=optimal mean=21.92 min=21.01 max=22.20 spread=1.18 K cost=11.84 kWh=25.3 steps_under_day_floor=2 steps_over_max=0
+RESULT max_below_target: status=optimal mean=20.21 min=19.53 max=21.01 spread=1.49 K cost=6.65 kWh=11.1 steps_under_day_floor=0 steps_over_max=39
+RESULT drift floor +0C: mean |T-target| at 1/5/10/20 = 1.109/0.338/0.195/0.118 K, below target 0.041/0.031/0.027 K, cost 9.75/10.47/10.91
+RESULT drift radiators +8C: mean |T-target| at 1/5/10/20 = 0.703/0.236/0.146/0.106 K, below target 0.079/0.052/0.040 K, cost 4.93/5.22/5.39
+RESULT drift floor -10C: mean |T-target| at 1/5/10/20 = 0.559/0.273/0.235/0.175 K, below target 0.093/0.053/0.042 K, cost 24.64/25.44/25.95
+RESULT drift radiators +0C: mean |T-target| at 1/5/10/20 = 0.720/0.328/0.219/0.172 K, below target 0.110/0.079/0.068 K, cost 11.01/11.48/11.76
+RESULT drift radiators -10C: mean |T-target| at 1/5/10/20 = 0.898/0.507/0.396/0.299 K, below target 0.169/0.149/0.125 K, cost 24.59/25.31/26.21
+RESULT drift floor +8C: mean |T-target| at 1/5/10/20 = 0.648/0.323/0.201/0.139 K, below target 0.029/0.016/0.010 K, cost 3.57/4.03/4.24
+RESULT preset_timber_crawlspace_100m2_floor: {'house_thermal_mass': 2.0, 'house_heat_loss_coefficient': 0.055, 'slab_thermal_mass': 5.5, 'slab_heat_transfer': 1.0}
+RESULT preset_timber_slab_100m2_floor: {'house_thermal_mass': 2.0, 'house_heat_loss_coefficient': 0.055, 'slab_thermal_mass': 10.0, 'slab_heat_transfer': 1.0}
+RESULT preset_concrete_slab_100m2_floor: {'house_thermal_mass': 3.5, 'house_heat_loss_coefficient': 0.055, 'slab_thermal_mass': 11.0, 'slab_heat_transfer': 1.0}
+RESULT preset_masonry_100m2_floor: {'house_thermal_mass': 5.5, 'house_heat_loss_coefficient': 0.055, 'slab_thermal_mass': 11.5, 'slab_heat_transfer': 1.0}
+RESULT defaults: 10.0 0.15 5.0 0.8
+RESULT cooldown_6h mass 5 -> 2.89 K, mass 15 -> 1.25 K
+RESULT cooldown_6h loss 0.10 -> 1.13 K, loss 0.25 -> 2.93 K
+RESULT pane_beam_season_60N Wh/m2: {'south': 14281, 'east': 3710, 'west': 3710} east/south 0.26
+RESULT unknown mode: ModeCapability(key=None, label='Unknown', space_heat=True, dhw=True, cooling=False, concurrent=False, known=False, options=())
+RESULT daikin quota: 19*365=6935 20*365=7300 quota=7000
+RESULT 0.25 kW/C * 20 = 5.0 kW
+RESULT load1=0.83203125
+RESULT thread_factor=1.0
+RESULT swapins=0

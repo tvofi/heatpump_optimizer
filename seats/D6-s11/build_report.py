@@ -44,17 +44,19 @@ F = [
   "store", "text contradicted by a save after a second read", "store:QuarantiningStore.async_load", PERT + ": the second read fails too",
   "the log text on a refused save names the event that lifts the refusal", "grep -n '_UNREAD' " + C + "store.py", "I5", [C + "store.py"],
   "Say 'until it is read again (a reload or a restart)'. Resembles D6-s11-12, which names the stored-field reasons, not this message."),
- finding(4, "D6.M2", f"nb.json: 20 statements in {len(nbf)} units that production contradicts when driven", "low",
-  f"Twenty statements of nb.json ({len(nbf)} ledger units with their repeats) do not hold: retries, combi store limits, the radiator share's 0 and 1, the wood credit, on/off detection, off windows, holiday windows and others.",
+ finding(4, "D6.M2", f"nb.json: {val('nb')} statements in {len(nbf)} units that production contradicts when driven", "low",
+  f"{val('nb')} statements of nb.json ({len(nbf)} ledger units with repeats and variants) do not hold: retries, combi store limits, the radiator share's 0 and 1, the wood credit, on/off detection, off and holiday windows, a 'permanent' band violation and others.",
   "nb", "distinct statements of nb.json contradicted by driven production code", "disinfection:DisinfectionSwitch.turn_on, emitters:upper_heat_share, pump_arbiter:desired, dhw_charges:place_legionella_step and the others probes.py names", PERT,
   "a sentence of nb.json states what production does on every install level it is shown for", CHECK + "  (rows with verdict false)", "I5", [C + "translations/nb.json"],
-  "Correct the Norwegian sentences, and the same sentences in en.json, strings.json and the other languages, from which 19 of the 20 are translated. Resembles D6-s11-14 (fifty-four further statements of this file), whose list this seat did not see.")]
+  "Correct the Norwegian sentences, and the same sentences in en.json, strings.json and the other languages, from which all but one (the name of the Duty under way sensor) are translated. Resembles D6-s11-14 (fifty-four further statements of this file), whose list this seat did not see.")]
 short = lambda u: u.replace(C, "")
 NF = [
  {"claim": "Every unit of the seat has one well-formed ledger row, and a planted sentence is refused (D6.M3)", "command": CHECK, "value": "rc 0, unrowed=0 orphan=0 malformed=0 plant_refused=1"},
  {"claim": "nb.json 'høyst seks tideler av en grad per uke' (learned heat curve) holds", "command": PC, "value": "check.curve_creeps_over_six_tenths: largest fall in any 7 days 0.600 K"},
  {"claim": "known open D6-s11-12 still reproduces", "command": PC, "value": "known.unreadable_day_counts_warn: stored ['bad', 2], loaded [0, 0], 0 warnings; the reasons now stand in store_schema.py"},
  {"claim": "The off-window sentence also fails on a whole solve", "command": PC, "value": "solve.solve_plans_a_cycle_between_off_windows: one step tagged legionella with no free stretch over 15 minutes"},
+ {"claim": "nb.json on the comfort weight at 5, 10 and 20 holds", "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 " + R + "decide.py", "value": "mean drift falls at each step in all six cells; floor heating at 0 C: 0.338/0.195/0.118 K"},
+ {"claim": "nb.json on the priced floor holds", "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 " + R + "decide.py", "value": "prices times 1 to 1000: no planned step under the daytime floor"},
  {"claim": "Every label key of nb.json exists in production, with en.json's figures and placeholders", "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 " + R + "ledger.py " + R + "evidence/units.txt", "value": "label_mismatch=0"},
  {"claim": "The production line each confirmed claim rests on is in the named file", "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 " + R + "ledger.py " + R + "evidence/units.txt", "value": f"anchor_gone=0, true={n('true')}"}]
 task = open(os.path.expanduser("~/prompts/SEAT-D6-s11.md"), encoding="utf8").read()
@@ -77,15 +79,19 @@ cov = [
  {"step": "D6.M2", "enumerator": ENUM, "universe": U, "examined": U - len(open_), "not_reached": open_, "redispatched": red["D6.M2"],
   "evidence": f"probes.py drives production for every false claim; ledger.py re-executes the anchor of every true one. Not reached: claims no code in the tree decides (reason per row in LEDGER.tsv). Met again: D6-s11-11, D6-s11-12; D6-s11-14 resembles finding 04. The nb.json items {', '.join(absent)} name units the baseline no longer holds."},
  {"step": "D6.M3", "enumerator": ENUM, "universe": U, "examined": U, "not_reached": [], "redispatched": red["D6.M3"], "evidence": "evidence/check.txt: rc 0, unrowed=0, plant_refused=1."}]
-unf = [{"step": "D6.M2", "what": f"{len(open_)} claim units have no deciding code: physics, market and hardware facts, advice on how much to save, and behaviour of releases before 5.1.7 (the clone is shallow). " + f"{sum(r[5] == 'unverifiable' and not r[6].startswith('a fact outside') for r in rows)} of them rest on code that settles part of the sentence; each row's truth says which part."},
-       {"step": "D6.M2", "what": "How far the true rows reach: helpers chose the deciding line of each and ledger.py confirms that it is there, which is not a run of the behaviour. I re-read 70 drawn at random: none was wrong, and in about 15 the line decides only part of the sentence."},
-       {"step": "D6.M1", "what": "Handed-over items outside this seat's cells were not measured: they belong to the seats that hold those files."}]
+why = {}
+for r in rows:
+    if r[5] == "unverifiable":
+        why.setdefault(r[6], []).append(short(r[0]).split("#")[-1])
+unf = [{"step": "D6.M2", "what": f"{len(ids)} unit(s) ({', '.join(ids[:6])}): {w}."} for w, ids in why.items()]
+unf += [{"step": "D6.M2", "what": "How far the true rows reach: helpers chose the deciding line of most of them and ledger.py confirms that it is there, which is not a run of the behaviour. I re-read 70 drawn at random: none was wrong, and in about 15 the line decides only part of the sentence."},
+        {"step": "D6.M1", "what": "Handed-over items outside this seat's cells were not measured: they belong to the seats that hold those files."}]
 LE = [{"owner_seat": o, "file": C + f, "symbol": "the sentences of probes.py's nb group except setup_check_reason.duty_not_known", "what": "The sentences finding D6-s11-04 refutes in nb.json stand in this file too; check each against the same probe."}
       for o, f in (("D6-s3", "translations/en.json"), ("D6-s2", "strings.json"), ("D6-s8", "translations/sv.json"), ("D6-s6", "translations/de.json"), ("D6-s9", "translations/da.json"), ("D6-s10", "translations/fi.json"))]
 LE.append({"owner_seat": "D6-s3", "file": C + "translations/en.json", "symbol": "options.error.freq_control_needs_modulating", "what": "It sends the user to 'House and heating system', a page name no menu has; the field is on Thermal model (expert) under Heating system & building."})
-EXP = "Read no docs, no GitHub and no earlier round. The task text listed the known-open findings. Helper agents proposed the deciding line of each claim; every refutation was driven here."
+EXP = "Read no docs, no GitHub and no earlier round. The task text listed the known-open findings. Helper agents proposed the deciding line of each claim; every refutation was driven here. General facts were looked up by web search; tags v5.1.6 and v5.1.7 were read for one sentence about them."
 rep = {"dimension": "D6", "baseline_sha": SHA, "report_path": R + "REPORT.md", "exposure": EXP, "coverage": cov, "unfinished": unf, "findings": F, "non_findings": NF,
-       "harnesses": [R + "probes.py", R + "ledger.py"], "leads": LE}
+       "harnesses": [R + "probes.py", R + "ledger.py", R + "decide.py"], "leads": LE}
 props = json.load(open("dev/audit/config/finding.schema.json"))["properties"]
 rep = {k: v for k, v in rep.items() if k in props}
 json.dump(rep, open(H + "/REPORT.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
@@ -98,7 +104,7 @@ for f in F:
     for r in (nbf if f["id"].endswith("04") else []):
         md.append(f"- `{short(r[0])}`: \"{text[r[0]][:200]}\" In the code: {r[6]}. Probe: `{r[3]}`\n")
 md.append("\n## Non-findings\n\n" + "".join(f"- {x['claim']}. {x['value']}. `{x['command']}`\n" for x in NF))
-md.append("\n## Harnesses\n\n- `probes.py` (baseline and `--perturb` output under `evidence/`)\n- `ledger.py` (writes `LEDGER.tsv`)\n- `build_report.py` writes this file and REPORT.json\n")
+md.append("\n## Harnesses\n\n- `probes.py` (baseline and `--perturb` output under `evidence/`)\n- `ledger.py` (writes `LEDGER.tsv`)\n- `decide.py` (solves and model steps, `evidence/decide.txt`)\n- `build_report.py` writes this file and REPORT.json\n")
 md.append("\n## Not finished\n\n" + "".join(f"- {x['step']}: {x['what']}\n" for x in unf) + f"\n## Exposure\n\n{EXP}\n\n## Leads\n\n" + "".join(f"- {l['owner_seat']}, {l['file']}, {l['symbol']}: {l['what']}\n" for l in LE))
 open(H + "/REPORT.md", "w", encoding="utf8").write("".join(md))
 print(len(F), "findings", len(NF), "non-findings", "not reached", len(open_), "title lengths", [len(f["title"]) for f in F], {k: sum(i["state"] == "examined" for i in v) for k, v in red.items()})

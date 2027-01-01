@@ -262,6 +262,48 @@ def radiator_share_ends_mean_none_and_all():
     return got[0.0] != 0.0 or got[1.0] != 1.0, f"share of the radiator floor at 0/0.3/1 = {got[0.0]}/{got[0.3]}/{got[1.0]}"
 
 
+def _band_plan(**opt):
+    """A day's plan for the band and comfort given, started inside the band: steps outside it after the first six hours."""
+    import numpy as np
+    from profiles import solve_inputs
+    O, tm = M("optimizer"), M("thermal_model")
+    c = O.OptimizationConfig(**opt)
+    at = (c.min_temp + c.max_temp) / 2
+    st = tm.ThermalState(room_temperature=at, slab_temperature=at + 3.0, outdoor_temperature=0.0)
+    r = O.HeatPumpOptimizer(tm.ThermalModel(_params()), c).optimize(inputs=solve_inputs(initial_state=st, prices=np.full(96, 1.0), outdoor_temps=np.zeros(96), start_time=T0))
+    t = np.asarray(r.room_temp_trajectory, float)[25:]
+    return int(np.sum((t < c.min_temp - c.night_min_offset - 0.05) | (t > c.max_temp + 0.05))), len(t)
+
+
+@probe("nb", "issues.comfort_band_contradiction_{min_above_target,max_below_target,day_outside_band,night_outside_band}.description s4")
+def contradicted_band_is_permanently_violated():
+    """'bare i permanent lett brudd på et bånd den aldri kan tilfredsstille': the four contradictions the sentence is shown for."""
+    cases = {"min_above_target": dict(min_temp=22.0, max_temp=23.0, target_temp=21.0), "max_below_target": dict(min_temp=19.0, max_temp=20.0, target_temp=21.0),
+             "day_outside_band": dict(comfort_temp_day=25.0), "night_outside_band": dict(comfort_temp_night=25.0, comfort_temp_day=25.0)}
+    if P:
+        cases = {"min_above_max": dict(min_temp=23.0, max_temp=21.0, night_min_offset=0.0)}  # the band that cannot be satisfied
+    out = {k: _band_plan(**v) for k, v in cases.items()}
+    return all(bad == 0 for bad, _ in out.values()), f"steps outside the band of steps looked at={out}"
+
+
+@probe("nb", "options.step.entities_pump.data_description.heat_pump_duty_entity s4")
+def kept_charge_ends_when_the_sensor_leaves_hot_water():
+    """'avsluttes så snart denne sensoren forlater varmtvann': the sensor goes from hot water to defrost."""
+    ds, pm = M("duty_switch"), M("pump_mode")
+    rec = NS(leg=(pm.MODE_DHW, T0, None), leg_observed=True)
+    got = ds._current_leg(rec, T0 + timedelta(minutes=5), ("idle" if P else "defrost", T0 + timedelta(minutes=5)))
+    return got is not None and got[0] == "dhw", f"sensor reads {'idle' if P else 'defrost'}: leg kept={got and got[0]}"
+
+
+@probe("nb", "options.step.learning.data_description.system_identification_enabled s3 (and its config copy)")
+def sweep_pauses_hot_water():
+    """'setter varmtvann på pause i mellomtiden': a sweep while the tank is under its start temperature."""
+    pa, sy = M("pump_arbiter"), M("sysid")
+    with mock.patch.object(pa, "_experiment_kind", lambda inp: sy.KIND_SWEEP), mock.patch.object(pa, "_dhw_start_below_c", lambda inp: 45.0):
+        duty = pa._experiment_duty(NS(state=NS(dhw_temperature=50.0 if P else 40.0)), 2.0)
+    return duty == "dhw", f"tank {'50' if P else '40'} C, start below 45 C: the sweep's pass serves {duty}"
+
+
 @probe("solve", "issues.dhw_legionella_overdue.description s3 (whole solve)")
 def solve_plans_a_cycle_between_off_windows():
     """The same sentence on a whole solve: 15 min free in every two hours, an overdue cycle."""

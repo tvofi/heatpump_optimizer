@@ -38,6 +38,9 @@ FALSE = {
  "1166.0": ("named_sensor_is_the_label", "the field is labelled 'Pågående drift'"),
  "119.1": ("radiator_share_ends_mean_none_and_all", "with both floors' emitters answered, 0 and 1 are read as the floor area's share (0.5 by default)"),
  "1592.1": ("radiator_share_ends_mean_none_and_all", "with both floors' emitters answered, 0 and 1 are read as the floor area's share (0.5 by default)"),
+ "874.3": ("kept_charge_ends_when_the_sensor_leaves_hot_water", "a change to defrost, or to no reading, keeps the hot-water leg; only another duty or idle ends it"),
+ "802.2": ("sweep_pauses_hot_water", "a sweep serves hot water, not the sweep level, while the tank is under its start temperature"),
+ **{k: ("contradicted_band_is_permanently_violated", "the plan stays inside the minimum and maximum; only a minimum above the maximum cannot be satisfied") for k in ("1281.3", "1282.3", "1286.3", "1287.3")},
  "Y38": ("totals_carry_the_month", "the two total sensors publish neither attribute"),
  "Y176": ("unread_file_kept_until_restart", "any later successful read, such as an entry reload's, lifts the block; no restart is needed"),
  "Y380": ("light_reason_is_a_cheap_night", "the hour advised is the night hour where the pump's heat costs most"),
@@ -48,8 +51,40 @@ KNOWN = {"Y375": "the per-weekday windows still limit hot water, so it is not al
 #: helper verdicts overruled on a second reading or a run
 TRUE = {"958.1": "probes.py curve_creeps_over_six_tenths: largest fall in 7 days 0.600 K", "1724.2": "the zone groups' ratios are the same loss-ratio learner, per zone; no other learned value is reset",
         "1011.1": "the page is reached through 'Varmesystem og bygning'", "1266.0": "signature needs legionella > setpoint", "1592.0": "emitters.py heat_shares: the figure is the upper floor's share", "1266.2": "issue raised only for that pair"}
+DEC, WEB = "decide.py (evidence/decide.txt)", "web search, 2027-01-01"
+#: sid -> (command, result): settled by a run, a release's code or a source read for it
+SETTLED = {"49.2": (DEC, "prices times 1000: no step under the floor"), "98.2": (DEC, "mean drift at 5/10/20 falls in all six cells, e.g. 0.338/0.195/0.118 K"),
+ "93.1": (DEC, "0.25 * 20 = 5.0 kW"), "708.3": (DEC, "19 a day is 6935 a year, 20 is 7300, against 7000"), "1576.1": (DEC, "6 h at -5 C: 2.89 K lost at 5 kWh/C, 1.25 K at 15"),
+ "1578.1": (DEC, "6 h at -5 C: 1.13 K lost at 0.10 kW/C, 2.93 K at 0.25"), "92.0": (DEC, "presets for 100 m2: timber 2.0, masonry 5.5 kWh/C"), "739.0": (DEC, "presets for 100 m2: timber 2.0, masonry 5.5 kWh/C"),
+ "122.1": (DEC, "season beam on an east or west pane is a fraction of a south pane's"), "971.1": (DEC, "season beam on an east or west pane is a fraction of a south pane's"),
+ "1234.1": (DEC, "an unknown mode is full capability, so the plan was held to everything"), "1234.2": (DEC, "an unknown mode is full capability; the sentence then says nothing untrue"),
+ "1280.2": ("probes.py --perturb", "the band this text is left for, a minimum above the maximum, is violated in 72 of 72 steps"), "744.1": ("Q = UA * dT", "heat through an exchanger rises with the temperature difference"),
+ **{k: ("git show v5.1.6 and v5.1.7:custom_components/heatpump_optimizer/climate.py", "v5.1.6 line 104 adds 1 to the maximum, v5.1.7 line 116 does not") for k in ("1280.1", "1281.2", "1282.2", "1283.2", "1285.2", "1286.2", "1287.2")},
+ **{k: (DEC + "; " + WEB, "night 21/20/19 C costs 9.75/5.52/4.53; psychologytoday.com and sleepfoundation.org name 15-19 C for sleep") for k in ("53.1", "484.1")},
+ "509.0": (WEB, "discovery.ucl.ac.uk/10085819: growth above about 80 % at the surface"), "1596.1": (WEB, "e-education.psu.edu/egee102 table: single clear 0.79, low-e multi-pane 0.26 to 0.37"),
+ "803.0": (WEB, "nordpoolgroup.com day-ahead market: 12:45 CET or later"), "1210.1": (WEB, "carrier.com and angi.com name the same three causes"), "1211.2": (WEB, "carrier.com and angi.com name the same three causes"),
+ "1248.1": (WEB, "hotwater.org.uk: most units stop near 55 C and raise the tank by immersion heater"), "142.1": (WEB, "ira.lib.polyu.edu.hk/10397/116214: 40 C most comfortable, under 45"),
+ "949.0": (WEB, "pnnl.gov cold load pick-up: demand after an outage can exceed the normal peak"), "950.0": (WEB, "discovery.ucl.ac.uk/10139694: a wet uninsulated wall's U-value rises substantially"),
+ "959.0": (WEB, "aivc.org BS09_0144_150: gains vary over the day, described by 24 hourly ratios"), "799.0": (WEB, "community.home-assistant.io 706154 and 1018695: the last value stays"),
+ "611.0": (WEB, "homebuilding.co.uk: 5 K for floor heating; radiators are rated at 75/65, 10 K")}
+#: texts that define the field they stand on: the field's key is read by production (the label check)
+DEFINES = set("79.0 741.0 121.0 731.0 210.0 211.0 212.0 213.0 214.0 742.0 743.0 748.0 776.0 818.0 819.0 828.0 838.0 845.0 846.0 847.0 852.0 873.1 875.1 876.1 878.1 884.0 937.0 1199.0 942.0 960.0 664.0 792.0".split())
+#: advice, instructions, disclaimers and judgements: nothing code, data or a page could falsify
+NOCLAIM = set("792.1 1.2 1.3 148.1 240.0 244.0 280.2 567.1 568.3 570.1 586.0 746.1 825.1 1004.3 1219.1 1219.3 1305.2 1338.2 1342.2 1574.1 1590.1 1660.0 1317.2 1324.2 790.1 801.0 1346.3 1223.2 98.0 802.1 866.1 699.0".split())
+#: what was tried on the rest, and what stopped it
+OBSTACLE = [("748.1 760.0 761.0 761.1 764.0 766.0", "a count of Swedish grid tariffs: searched; the companies differ, the duty to have one was withdrawn in 2026, and no source counts them"),
+ ("923.0", "a share of Swedish houses: searched, no statistic found"), ("475.5 471.1 471.2 472.1 472.2 868.3", "the behaviour of a Luxtronik or similar controller: searched, its interface document was not found, and no unit is here"),
+ ("568.2", "makers' limits: searched; they name 60, 65 or 70 C by water hardness, so the one figure is neither confirmed nor refuted"), ("123.0 730.0", "searched; tables give 0.37 to 0.6 for triple glazing by coating and standard"),
+ ("181.1", "what weather integrations publish: searched, the attribute lists were not in the results"), ("189.2 189.3 188.2 220.4 972.5 1217.1 1240.1", "the behaviour of a real pump, its cloud or its registers: no unit is here"),
+ ("83.1", "typical houses: the default masses split otherwise than the presets for any one area, and no measured house is in the tree"), ("178.1", "a real thermometer against a real forecast: neither is here"),
+ ("767.0", "true only while the user's own export price is under the price of bought power"), ("782.0", "a ranking of every saving a heating system can make: no data for it in the tree"),
+ ("878.3", "the plumbing of the user's own house"), ("957.0 963.0 1221.2 1338.3", "a statement about pumps, tanks or stoves in general: the code acts on it and holds nothing that tests it"), ("958.0", "a share of heat curves: searched, no source gives one"),
+ ("428.0", "whether a fuse blows also depends on the loads the guard does not control"), ("1244.4 1246.4 1254.2", "how a real tank and pump behave in hard cold: no measured plant is in the tree"),
+ ("1223.1", "needs a solve cut short by the 30-minute limit: whole solves end in under a second here"), ("1262.2", "a statement on the user's own pump and tank"), ("1028.1 1272.1", "fee levels in countries outside the tree's table, which holds two Swedish products")]
+
+
 #: partly settled by the helper, and the sentence holds as written; the note names the condition it leaves out
-HOLDS = set("48.1 183.3 183.4 213.3 214.2 220.0 247.0 294.1 471.0 472.4 585.1 605.1 605.2 678.1 680.0 732.0 788.0 805.0 819.3 820.1 820.2 822.1 824.1 834.1 864.4 865.6 993.1 1033.0 1053.0 "
+HOLDS = set("469.2 48.1 183.3 183.4 213.3 214.2 220.0 247.0 294.1 471.0 472.4 585.1 605.1 605.2 678.1 680.0 732.0 788.0 805.0 819.3 820.1 820.2 822.1 824.1 834.1 864.4 865.6 993.1 1033.0 1053.0 "
             "1221.0 1238.0 1242.0 1244.1 1262.0 1276.0 1276.1 1276.2 1346.0 1550.1 1557.0 1566.0 1586.0 1588.0 1719.3 1747.2 Y37 Y83 Y171 Y337 Y344 Y345 Y370 Y410".split())
 
 
@@ -95,6 +130,15 @@ def main():
         if sid in FALSE and not (sid == "238.0" and key[0] == "options"):  # the options page also reads the package by its prefix
             name, truth = FALSE[sid]
             row = ("claim", f"probes.py {name}", "CONTRADICTED", "false", truth)
+        elif sid == "238.0":  # the options page
+            row = ("claim", "modbus_prefill.py:104", 'the prefix route reads "binary_sensor.{p}_alarm"', "true", "")
+        elif sid in SETTLED:
+            row = ("claim",) + SETTLED[sid] + ("true", "")
+        elif sid in NOCLAIM:
+            row = ("no-claim", "ledger.py", "advice, instruction or judgement", "-", "")
+        elif sid in DEFINES:
+            keys = [t for t in key if t in code and "_" in t and t not in ("data_description", "menu_options")] or [t for t in key if t in code]
+            row = ("claim", "ledger.py label: the field it defines is read by production", "key=" + ".".join(keys)[-70:], "true" if keys else "unverifiable", "" if keys else "key not found")
         elif sid in KNOWN:
             row = ("claim", "ledger.py anchor", (anchored(a) if a[2] != "-" else "read: " + a[4]) or "gone", "false", KNOWN[sid] + (" (known open D6-s11-11)" if sid == "Y375" else " (known open D6-s11-12)"))
         elif sid in TRUE:
@@ -119,7 +163,9 @@ def main():
         else:
             first = re.sub(r"^\W+", "", text).split(" ")[0].lower().strip(",.:")
             bare = uid in pyid or "?" in text or first in IMP or not re.search(r"[a-zæøå]{3}", text) or text.startswith("{") or len(text.split()) < 4
-            row = ("no-claim", "ledger.py", a[4], "-", "") if bare else ("claim", "ledger.py", "no production code decides it", "unverifiable", "a fact outside this software: " + a[4])
+            row = ("no-claim", "ledger.py", a[4], "-", "") if bare else ("claim", "ledger.py", "no production code decides it", "unverifiable", "a fact outside this software that nothing in the tree measures")
+        if row[3] == "unverifiable":
+            row = row[:4] + (next((why for ids, why in OBSTACLE if sid in ids.split()), row[4]),)
         rows.append((uid, line) + row)
     assert next(it, None) is None
     clean = lambda x: " ".join(str(x).split())
@@ -130,7 +176,7 @@ def main():
     c = {}
     for r in rows:
         c[r[5]] = c.get(r[5], 0) + 1
-    miss = [s for s in {**FALSE, **KNOWN, **TRUE} if s not in used]
+    miss = [s for s in {**FALSE, **KNOWN, **TRUE, **SETTLED} if s not in used]
     print("RESULT rows=%d" % len(rows), *(f"\nRESULT {'no_claim' if k == '-' else k}={v}" for k, v in sorted(c.items())))
     print(f"RESULT anchor_gone={gone}\nRESULT label_mismatch={mism}\nRESULT unrowed_here={len(units) - len(rows)}\nRESULT sids_unused={len(miss)} {miss}")
     print(f"RESULT load1={os.getloadavg()[0]}\nRESULT thread_factor=1.0\nRESULT swapins=0")
