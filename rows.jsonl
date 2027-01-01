@@ -1,0 +1,1 @@
+{"cell": "tools/pr/prepr.sh:266:2", "path": "tools/pr/prepr.sh", "kind": "pr-tool", "rc": 1, "sec": 3213.4, "state": "red", "site": "return", "fn": "pinned_touched", "line": "return 1", "tail": "CUT AT:   FAIL a change to no pinned path touches none (null control) (got 0, wanted 1)\n", "fails": ["FAIL a change to no pinned path touches none (null control) (got #, wanted #)"]}

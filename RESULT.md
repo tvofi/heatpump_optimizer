@@ -1,0 +1,14 @@
+INCOMPLETE (1 of 12)
+
+Rows are in rows.jsonl, as perturb.py printed them. Load is /proc/loadavg (1, 5, 15 min) at start and end of each cell.
+
+| cell | state | rc | sec | start | end |
+|---|---|---|---|---|---|
+| tools/pr/prepr.sh:266:2 | red | 1 | 3213.4 | start 2027-01-01T09:54:31Z load 0.65 0.52 0.22 | end 2027-01-01T10:48:24Z load 1.13 1.06 1.01 exit 0 |
+
+## Set-up notes
+- Instruments: seats/D11-s3/ at a469efffa30f60efe9fc37e73c67123ad31da528, placed at dev/audit/rounds/round13/D11/s3/ of a separate checkout of the baseline.
+- Clones: four plain clones at 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, main and origin/main there, no alternates; each in its own DIR as w1, so parallel runs never share a clone. origin URL set to the GitHub URL.
+- Interpreter: /opt/hpo/venv-ci. 4 CPUs. `node` on PATH is this box's boxlint wrapper in front of /opt/node22.
+- `SANDBOXTMP/`, `BOXDIR`, `BOXHOME/` stand for paths replaced before publishing.
+- Cell 266:2 was run alone first; its row has the key shape of results_sites.jsonl.
