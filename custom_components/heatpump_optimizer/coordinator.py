@@ -6293,7 +6293,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             take_turn=lambda: solve_gate.admit_background(solve_gate.gate_for(self), "fuse"),
             baseline_kw=lambda: float(self._baseline_house_load(1)[0]),
             simulate=lambda cap, turn: self._simulate_against(  # the background path (#1753)
-                {"power_cap_kw": cap}, base=turn.pin("base", lambda: record), steady=True),
+                {"power_cap_kw": cap}, base=turn.pin("base", lambda: record), steady=True, lasting=True),
             steady_key=whatif.STEADY_KEY,
         ), blocked=signals.mode.label if signals.space_blocked or signals.dhw_blocked else None)
     def _outage_recovery_active(self, now: datetime) -> bool:
@@ -7978,7 +7978,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return await self._price_ask(overrides, _as_it_stands, limited, steady)
 
     async def _simulate_against(
-        self, overrides: dict[str, Any], *, base: solve_record.SolveRecord, steady: bool = False,
+        self, overrides: dict[str, Any], *, base: solve_record.SolveRecord, steady: bool = False, lasting: bool = False,
     ) -> dict[str, Any]:
         """Price a background ask, a price tile's or the fuse advisor's, against ``base``, the solve it follows (#1753).
 
@@ -7986,7 +7986,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         read again. The user's limiter and the card's answer are left alone: a
         card drag overlapping it is answered fresh and keeps its slot. Its
         solves run through its ``solve_gate.Turn``; with one still ``owed`` the
-        answer is none yet.
+        answer is none yet. ``lasting``: a question about the house, not the
+        day, so its plan too is solved without what ends today.
         """
         async def _as_recorded() -> whatif.Ask:
             part = solve_gate.turn_for(solve_gate.gate_for(self), base)
@@ -7994,7 +7995,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             result = part.pin("result", lambda: self._optimization_result)
             if result is None:
                 raise whatif.Refused("no_plan")
-            return whatif.Ask(base.config, base.params, base.inputs.state, base.horizon, base.inputs.start_time, base.readings, result, part, base)
+            return whatif.Ask(base.config, base.params, base.inputs.state, base.horizon, base.inputs.start_time,
+                              base.readings.lasting() if lasting else base.readings, result, part, base)
 
         return await self._price_ask(overrides, _as_recorded, False, steady)
 

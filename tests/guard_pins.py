@@ -2558,7 +2558,7 @@ def _crp_fuse(answer, prior=None, echo=True, amps=25):
     cfg = EntryConfig.from_mapping({CONF_MAIN_FUSE_A: amps, CONF_MAIN_FUSE_PHASES: 3})
     calls = []
 
-    async def simulate(overrides, limited=True, base=None, steady=False):
+    async def simulate(overrides, base=None, steady=False, lasting=False):
         calls.append(dict(overrides))
         out = dict(answer)
         if echo:

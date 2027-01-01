@@ -2618,4 +2618,39 @@ R.check("a background ask keeps the plan's silent ceiling when the sensors repea
         _osb_repeat == [4.2, 4.2], repr(_osb_repeat))
 
 
+# The fuse advice is about the house and stands for a week: a stove warm today is not in its ask, and it is in a tile's.
+async def _osb_advice():
+    coord, jobs = _osb_coord({"fuse_guard_enabled": True, "main_fuse_amperes": 20, "main_fuse_phases": 1}), {}
+    coord._measured_house_power = 2.0
+    _osb_pins(coord)
+    _osb_free_heat(coord)
+
+    async def _keep(_hass, _optimizer, inputs):
+        jobs.setdefault(asker, inputs)
+        raise RuntimeError("the job is the measurement")
+
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _keep), _osb_mock.patch.object(_osb_cm, "_publish_uncycled", _osb_mock.AsyncMock()), \
+            _osb_mock.patch.object(_osb_cm.room_source, "forecast", lambda *a, **k: np.full((a[3], 1), 0.4)), \
+            _osb_mock.patch.object(_osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+        for asker, ask in (("advice", lambda: coord._maybe_run_fuse_advisor(record)),
+                           ("tile", lambda: coord._simulate_against({"target_temp": 20.0}, base=record))):
+            _osb_cm.solve_gate.gate_for(coord).background_taken = False
+            await ask()
+    return {name: (*(v is not None for v in (job.limits.space_pins, job.forecast.external_heat_kw, job.forecast.room_heat_kw)),
+                   round(float(np.min(job.limits.power_caps_extra)), 2)) for name, job in jobs.items()}
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_advised = _osb_aio.run(_osb_advice())
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "the fuse advice is solved without the manual plan, the fire and the stove's heat, under the smaller fuse alone; a tile's ask has all three and the plan's own ceiling (null)",
+    _osb_advised == {"advice": (False, False, False, 1.68), "tile": (True, True, True, 2.6)},
+    repr(_osb_advised),
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

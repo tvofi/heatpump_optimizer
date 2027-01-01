@@ -19975,7 +19975,7 @@ _adv_calls = []
 def _advisor_coord(payload_extra=None, **cfg):
     c = _t2_coord(main_fuse_amperes=20.0, main_fuse_phases=3, **cfg)
 
-    async def _fake_simulate(overrides, limited=True, base=None, steady=False):
+    async def _fake_simulate(overrides, limited=True, base=None, steady=False, lasting=False):
         _adv_calls.append(overrides)
         return {
             "overrides": overrides,
@@ -55020,7 +55020,7 @@ def _t3_tile(answer, **config):
     """Run one tile refresh against a stubbed simulation."""
     c = _t3_coord(price_tiles_enabled=True, **config)
 
-    async def simulate(overrides, limited=True, base=None, steady=False):
+    async def simulate(overrides, limited=True, base=None, steady=False, lasting=False):
         if isinstance(answer, Exception):
             raise answer
         return answer
