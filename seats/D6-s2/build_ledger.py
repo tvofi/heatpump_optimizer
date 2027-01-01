@@ -46,14 +46,16 @@ def main():
             v, ref, q, why, f = ev[key]
             cmd = f'python3 {R}check.py {R}evidence/{f} --unit {key}'; res = f'live: {ref}: {q}'; truth = ''
             pr = per or probes.get(key)
-            if v == 'nocode':
+            if key in judge and judge[key][0] == 'no-claim': row = ('no-claim', '', judge[key][1], '-', '')
+            elif v == 'nocode' and key in judge: row = ('claim', judge[key][2] if len(judge[key]) > 2 else cmd, judge[key][1], judge[key][0], judge[key][1] if judge[key][0] != 'true' else '')
+            elif v == 'nocode' and not pr:
                 if ext.search(why): row = ('claim', cmd, 'no deciding code: ' + why, 'unverifiable', 'external: ' + why)
                 else: row = ('no-claim', '', why, '-', '')
             else:
                 verdict = {'agree': 'true', 'contradict': 'false', 'partial': 'unverifiable'}[v]
                 if verdict != 'true': truth = why
                 if key in judge: verdict, truth = judge[key][0], judge[key][1]
-                if pr: verdict, cmd, res = pr[0], f'PYTHONPATH=tests/hastub:tools/audit python3 {R}{pr[1]}', pr[2]; truth = pr[3] if len(pr) > 3 and pr[3] else (truth or why if verdict != 'true' else truth)
+                if pr: verdict, cmd, res = pr[0], pr[1] if pr[1].startswith(('git ', 'HPO_')) else f'PYTHONPATH=tests/hastub:tools/audit python3 {R}{pr[1]}', pr[2]; truth = pr[3] if len(pr) > 3 and pr[3] else (truth or why if verdict != 'true' else truth)
                 row = ('claim', cmd, res, verdict, truth)
         out.append((uid, line, *map(clean, row))); cnt[(path.split('/')[-1] if row[3] in ('false', 'stale') else '*', row[3])] += 1
     with open(D + '/LEDGER.tsv', 'w', encoding='utf-8') as f:

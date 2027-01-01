@@ -24,7 +24,6 @@ d785e37788	true	Holds on the shipped emitters.
 c31b4ad4e1	true	The group ratios are the same learner's state.
 make_card_figures.mjs#b6e002756a	true	Caption describes the drawn plan; the card floors the edge wherever the tank is at or above the minimum.
 make_card_figures.mjs#dd60757df3	true	As b6e002756a.
-make_card_figures.mjs#0d9ee93123	unverifiable	Each lead bucket is its own average (accuracy.py), so widening is usual but not enforced; needs measured error histories.
 make_card_figures.mjs#422095a89e	true	The figure draws seven series; the eighth chip has no data in it.
 make_model_figures.py#456936c1b4	true	At the shipped idle minimum (20 °C, room temperature) nothing is required outside a frame.
 make_model_figures.py#8341146469	true	As 456936c1b4.
@@ -38,3 +37,111 @@ make_model_figures.py#ef861af009	true	The planner the figure draws (the LP) has 
 a480a26800	true	The title heads all variants of the comfort page's contradictions.
 430a992586	true	The description names the store and says "that part of what it had learned".
 0fcf549c47	true	A label; the field's help text carries the false statement and is rowed there.
+54833b930b	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+6c186549fc	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+5ef5c044d8	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+cda366ab00	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+13467f99ae	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+9bf977f078	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+ac29d9663d	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+bfc87794d8	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+9a18327761	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+ae17833ae5	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+99d4b2fce7	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+342d3aa10b	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+260ef61d42	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+958a3e8360	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+2d5eb8f430	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+1b0d1dee13	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+ee97120add	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+b66cba45f2	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+f95a74ab52	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+economy_mode_on_price_peak.yaml#83bc5f7e4d	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+notify_wood_cheaper_window.yaml#bc2ff19e09	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+make_card_figures.mjs#fd9da67a0b	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+make_card_figures.mjs#4f8dbedd61	no-claim	A description of hardware the user owns or an instruction to the user; no code, data or page can falsify it.
+66ea07b8c1	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+561219bc93	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+5dd36cf9d3	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+7c99cca6d5	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+391e8bed80	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+0d1709c959	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+f55ab8d36e	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+0768206b5c	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+c8475de762	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+5e06ff721e	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+fa2110f92e	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+81f7108bc8	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+56db7421b8	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+c1f8b11392	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+50c7af2051	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+192d9ba49f	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+2a17cb39ec	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+92e3e18c21	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+eeeafb58d9	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+cca2f956e2	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+06ff52357a	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+6fc7c687d5	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+becd34d60f	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+2886582fd9	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+4e76be7856	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+23a1dafc14	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+156b7fb5f2	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+05b413e84a	no-claim	General physics, a risk or a judgement with no stated measure; no code, data or page can falsify it.
+cfd2429a0c	true	Nord Pool notices give 12:45 to 13:14 CET	WebSearch, read nordpoolgroup.com operational messages
+42abbd4f79	true	EI and the companies average the three highest hours, as reported	WebSearch, read 1komma5.com/se/energi/effekttariff
+72188d5d9a	true	capacity charges are in use and become general in 2027	WebSearch, read svt.se, energiforsk.se
+e147d3bcc2	true	single phase to a house is reported as very rare	WebSearch, read byggahus.se threads
+021df084cb	true	stations warn of scale above 60 °C	WebSearch, read Wagner RATIOfresh and Solarbayer Friwa manuals
+18fafd010d	true	single clear 0.79 to 0.81, triple low-e 0.27 to 0.37	WebSearch, read e-education.psu.edu/egee102
+0e3ee0868e	false	Published values for modern low-e triple glazing are 0.37 (window) to 0.49 (glass); 0.6 is the high end. The action text of the same file says 0.3 for triple low-e.	WebSearch, read e-education.psu.edu/egee102
+5a94902229	true	grid fees in krona and euro are tenths of a unit; the bounds of grid_fee.py scale by currency	python3 dev/audit/rounds/round13/D6/s2/check.py dev/audit/rounds/round13/D6/s2/evidence/b13.tsv --unit 5a94902229
+f8aefad483	true	before 1ec0c8cacb the accepted units were indoor and flow, anything else read as indoor	git show 1ec0c8cacb~1:custom_components/heatpump_optimizer/const.py
+4c36a1a2eb	unverifiable	obstacle: sources found disagree: ground source 3.5 to 4 (makers), 2.5 to 4.5 (NRCan); none gives a range for air to water	WebSearch, read NRCan, greenbuildingadvisor.com
+657b854c0f	unverifiable	obstacle: no register of all Swedish tariffs was found; searches gave single companies only	WebSearch, read energiforsk.se, ei.se reports
+5c4fea7997	unverifiable	obstacle: no register of all Swedish tariffs was found; searches gave single companies only	WebSearch, read energiforsk.se, ei.se reports
+40a92e053e	unverifiable	obstacle: no register of all Swedish tariffs was found; searches gave single companies only	WebSearch, read energiforsk.se, ei.se reports
+75576a060c	unverifiable	obstacle: the Luxtronik interface manual was not found; only forum posts	WebSearch, read forum.iobroker.net
+45889e57ec	unverifiable	obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them	WebSearch
+e4307f3436	unverifiable	obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them	WebSearch
+bec1e06873	unverifiable	obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them	WebSearch
+705d073eea	unverifiable	obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them	WebSearch
+b147736704	unverifiable	obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them	WebSearch
+f1281b2c6e	unverifiable	obstacle: concerns other makers' integrations and firmware; no source states it for "many" of them	WebSearch
+services.yaml#d96dd0197c	unverifiable	obstacle: Home Assistant core is a stub on this box and its repository is outside this session	python3 -c "import homeassistant" (tests/hastub)
+services.yaml#b2198ae84e	unverifiable	obstacle: Home Assistant core is a stub on this box and its repository is outside this session	python3 -c "import homeassistant" (tests/hastub)
+services.yaml#8acb3a7ffb	unverifiable	obstacle: Home Assistant core is a stub on this box and its repository is outside this session	python3 -c "import homeassistant" (tests/hastub)
+economy_mode_on_price_peak.yaml#aa4267176b	true	It switches on the price, so on the evening peak as on any other.
+notifications.yaml#ca364f6672	true	The saving is left out, and explained, in the months that state none.
+notify_on_manual_plan.yaml#30319adf5a	true	The released steps change with such a solve.
+39fef837a3	true	The dates are the row's own; the field text says values stay after the end date.
+225a28529c	true	The year is the row's own.
+e22ae4c24e	true	The probe runs on a mild night only.
+0b0d4aa25c	true	The optimizer reads the stop from a tank that no longer warms.
+b85c1c99b5	true	The last steps are planned for the value of warmth at the end.
+c91838df57	true	The unit, degrees, shows that it is an error.
+05c068bc90	true	No plan means no forecast analysis.
+b4f6caad42	true	The refusal attribute names the furnace.
+5ab9aea47b	true	Delivered by the replayed model, which is what learning uses.
+230a10aba7	true	On when wood wins in a planned running step.
+2af895a68e	true	Pressing it is what makes the measurement run.
+c5f57f9ffd	true	The tank is the group's visible part.
+make_card_figures.mjs#a3dc1d25f6	true	Within one 15-minute step.
+make_model_figures.py#b8bc5fc1d6	true	Holds in the plan drawn: 54 and 55 °C as the frames open, 42.9 °C lowest outside.
+make_model_figures.py#f93a7b6d54	true	Holds in the plan drawn.
+18b73630ef	false	A heat loss nobody typed is reported as typed in.
+fd66a34733	false	Only the writing stops; the plan is still made, as the Fault hold text says.
+7eb57fd04f	false	It is the mean of house, machine and operation grades, not a score of the plan.
+a733b809d2	false	Active means the source is planned somewhere in the horizon, not that it runs.
+58f2d81218	false	Wind or rain without a fall in temperature reads the same (resembles the open D6-s6-05).
+36f31092e8	false	Price weight moves the cost more: 25.5 against 16.6 SEK over the offered ranges.
+b3a2c02938	false	At 20 the plan costs 36 percent of the thermostat baseline and sits 0.8 K off the target.
+notifications.yaml#ab4dc5f116	false	For an input without an age limit the text does not render.
+31fdd7ef41	true	v5.1.6 set max_temp to the warmest temperature + 1, v5.1.7 to the warmest temperature.
+bcff4c336e	true	28.06 kWh in the 6 h before the window against 27.64 without it, none inside.
+2deca6724c	unverifiable	obstacle: the meaning of register value 7 is the pump maker's; no published register list was found
+f163589128	unverifiable	obstacle: the alarm registers belong to an external package that is not in the tree
+e4065bf364	unverifiable	obstacle: SG-Ready step and Luxtronik correction: the interface manual was not found
+ab2e8a469d	unverifiable	obstacle: no Daikin document with 7000 writes a year was found
+3b60954eba	unverifiable	obstacle: 3 to 9 K is a house measurement; no data of a real loop is in the tree
+make_card_figures.mjs#0d9ee93123	unverifiable	obstacle: needs a recorded error history of a real house; the tree has none

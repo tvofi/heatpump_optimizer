@@ -8,16 +8,16 @@ Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Cells: services.yaml, strings
 2. Statements that looked false were driven: probes*.py call the production symbol and print the value, then again under one change. Two first drafts that did not move were not used.
 3. Figures were drawn again in a scratch copy, card pages in Chromium, screenshots read by eye.
 
-Rows: true 3677, false 150, stale 5, unverifiable 192, no claim 308.
+Rows: true 3735, false 166, stale 10, unverifiable 33, no claim 388.
 
 ```
 RESULT units=4332
 RESULT rows=4332
-RESULT claims=4024
-RESULT false=150
-RESULT stale=5
-RESULT true=3677
-RESULT unverifiable=192
+RESULT claims=3944
+RESULT false=166
+RESULT stale=10
+RESULT true=3735
+RESULT unverifiable=33
 RESULT unrowed=0
 RESULT orphan=0
 RESULT malformed=0
@@ -26,9 +26,9 @@ RESULT plant_refused=1 planted_units=1 in blueprints/automation/charge_ev_from_g
 
 ## Findings
 
-### D6-s2-01 strings.json: 83 distinct sentences state what the code does not do (medium)
+### D6-s2-01 strings.json: 91 distinct sentences state what the code does not do (medium)
 
-83 distinct sentences (133 units) of strings.json contradict production; 72 of them by running it, among them: a refused disinfection switch-on is not "retried on every update" but written twice and then dropped for the cycle.
+91 distinct sentences (148 units) of strings.json contradict production; 75 of them by running it, among them: a refused disinfection switch-on is not "retried on every update" but written twice and then dropped for the cycle.
 
 - Measured: 2 switch-on writes in 10 updates; with "mock.patch ON_ATTEMPTS_PER_BOOST to 100 (retry every update, as the text says)": 10
 - Command: `PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py disinfection_retries`
@@ -44,14 +44,14 @@ docs/img/model/hydronic-single-buffer.svg, embedded by docs/dashboard-card.md, p
 - Cause: The figure was written without the card styles that its two siblings carry inline.
 - Fix: Render the three hydronic figures again with tests/setup_qa_render.mjs, and refuse a tracked SVG that uses a class without a rule.
 
-### D6-s2-03 Five tracked screenshots show settings texts the product no longer has (low)
+### D6-s2-03 Ten tracked pictures show texts that the product or their generator no longer has (low)
 
-docs/img/setup 02, 04, 06 and 07 and docs/img/card/options-hot-water-by-day.png show older pages; 04 still demands a throttling valve for the furnace and 07 says the maximum is priced like the minimum, both since reversed.
+docs/img/setup 02, 04, 06, 07 and 08 and docs/img/card/options-hot-water-by-day.png show older pages, and the four README how-it-works pictures name Tibber as the only price source; 04 still demands a throttling valve for the furnace and 07 says the maximum is priced like the minimum, both since reversed.
 
 - Measured: 3 screens whose quoted sentence is gone (of 6 quoted); with "look up the sentence the page has now instead of the one pictured": 0
 - Command: `PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_setup_screens`
 - Cause: Only the 18 pictures of pages.json are compared with the live pages; these are not.
-- Fix: Take the five pictures again and give them rows in a manifest as pages.json does for the card pages.
+- Fix: Take the six screenshots again, run make_readme_figures.py, and give them rows in a manifest as pages.json does for the card pages.
 
 ### D6-s2-04 EV blueprint says it subtracts the house draw; without a house meter it subtracts only the pump (medium)
 
@@ -62,7 +62,7 @@ charge_ev_from_grid_headroom.yaml promises headroom "minus the current house dra
 - Cause: The sensor falls back to the pump meter and names it only in an attribute the blueprint does not read.
 - Fix: Say that a whole-house power meter is required, and check baseline_source in the condition.
 
-### D6-s2-05 notifications.yaml: five statements its own payloads contradict (low)
+### D6-s2-05 notifications.yaml: six statements its own payloads contradict (low)
 
 notifications.yaml can tell the user that the house is below the minimum and above the floor in one message, and that "the saving includes heat from wood" in a month for which it states no saving.
 
@@ -122,9 +122,12 @@ make_card_figures.mjs captions solar irradiance as "a relative curve behind the 
 |---|---|---|---|
 | config/step/building_describe/description | The answers set starting values only — the self-learning model refines them from how the house actually behaves. | Only the heat loss is refined; the thermal masses and the slab transfer stay as derived. | run |
 | config/step/thermal/data_description/slab_thermal_mass | Heat stored per degree in whatever the heat is delivered through: the concrete slab of a floor-heated house — the buffer that lets the floor be switched off during price peaks — or, with radiators, the water and steel of | False for radiators: no slab node is built (zone_groups.py:412), so Slab floor thermal mass has no effect; verified, zone table identical for 0.2 and 20 kWh/K. | run |
+| config/step/thermal/data_description/comfort_weight | The counterweight to the setting above, and the most effective knob you have. | Price weight moves the cost more over the offered ranges. | run |
+| config/step/thermal/data_description/comfort_weight | Around 5 lets the house drift freely inside your allowed range for the biggest savings; 10 keeps it noticeably closer to target; 20 (the maximum) behaves almost like an ordinary thermostat. | At 20 the plan costs 36 percent of the thermostat baseline and sits 0.8 K off the target. | run |
 | config/step/zones/data_description/lower_floor_thermal_mass | Heat stored per degree in the slab-heated lower floor. | The lower floor figure excludes the slab: slab heat is Slab floor thermal mass, a separate node (zone_groups.py:402; emitters.py:282). | code |
 | config/step/zones/data_description/radiator_power_fraction | 0 means all heat goes to the floor slab, 1 means all of it goes to the radiators. | The value is the upper floor's share (thermal_model.py:490 field, zone_groups.py:393); radiators/slab holds only with radiators up and floor heating down (emitters.py:154), not e.g. with radiators on both floors. | run |
 | config/step/zones/data_description/radiator_power_fraction | 0.4 means 40 percent to radiators. | Holds only with radiators upstairs and floor heating downstairs. | run |
+| config/step/zones/data_description/solar_heat_gain_coefficient | 0.6 is typical for modern triple glazing. | Published values for modern low-e triple glazing are 0.37 (window) to 0.49 (glass); 0.6 is the high end. The action text of the same file says 0.3 for triple low-e. | code |
 | config/step/dhw/data_description/dhw_setpoint | Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap hea | Charges under the pump's minimum are raised to it (also dhw_charges.py:509), filling above the needed temperature with no cheap-heat reason. | run |
 | config/step/user_sensors/data_description/floor_return_temp_entity | With a floor loop, a reading more than 12 K above the room is ignored and raises a repair notice; a loop set to radiators under Lower floor heating has no such limit once the thermal values are derived from the building  | Repair needs a 5 h median and is skipped for unblended tank water or unknown duty; radiator loops also keep the limit with zone groups or share 1.0 (slab_seed.py:62). | run |
 | config/step/user_sensors/data_description/buffer_tank_temp_entity | When set, the integration learns how fast the buffer tank loses heat instead of relying on the configured estimate. | Behind a throttling mixing valve the loss is never learned. | run |
@@ -169,6 +172,7 @@ make_card_figures.mjs captions solar irradiance as "a relative curve behind the 
 | options/error/freq_control_needs_modulating | Keep the frequency mode on observe, or set Compressor runs below min power, under House and heating system, to modulating. | No page or section is called House and heating system. | run |
 | options/error/prefill_nothing_suggested | There is nothing to suggest from that source: no entity it maps holds a value, or every value is already set here. | a held value that is out of the field's range (or a window with equal ends / schedule off, modbus_prefill.py:213,229) is dropped and shows this text though it is neither unreadable nor already set | run |
 | options/error/pv_forecast_no_unit | That forecast series has no recognised power or energy unit (W, kW, MW, mW, Wh, kWh or MWh). | a kWh/Wh/MWh series with forecast_kind "sample" gets this "no recognised unit" refusal (pv_forecast.py:279-281) although the unit is recognised | run |
+| selector/setup_check_reason/options/heat_loss_typed | the heat loss is typed in, not taken from the building answers | A heat loss nobody typed is reported as typed in. | run |
 | issues/no_plan_after_start/description | {name} has not finished its first plan {minutes} minutes after it started, so the heat pump follows its own heating curve. | only stop=True keys (pump power switch) are restored at an HA stop, so after a restart a written setpoint/curve offset stays until the first plan instead of the pump's own curve (fresh install: true) | run |
 | issues/solve_failures/description | The last {count} optimization runs failed, so the integration is still showing — and until recently acting on — a plan computed at {last_success}. | notice rises at the 3rd failure (~3 intervals) but the plan is acted on until 90 min, so below a 30-min interval it is still being acted on, not "until recently" | run |
 | issues/pump_mode_unreadable_heat/description | The last mode it reported was "Heating", and until now the plan was still being held to what that mode can deliver. | Under pump duty control a last mode 'Heating' is the arbiter's own (arbiter_record.py:246) and dhw_blocked/space_blocked ignore it (pump_signals.py:360,365), so the plan was not held to it; true only without duty control. | run |
@@ -181,10 +185,14 @@ make_card_figures.mjs captions solar irradiance as "a relative curve behind the 
 | issues/dhw_legionella_off_step/description | That is too far below {legionella_temp} °C for the cycle to count as a disinfection: it still runs, nothing is credited, and it is retried about a day later, or only after a whole anti-legionella interval if no tank temp | With a probe, a held cycle whose tank parks at the written value ends 'stopped' and stalled, so it waits a whole interval, not about a day. | run |
 | issues/dhw_legionella_above_setpoint/description | That is allowed and nothing is wrong: every {interval_days} days the tank is taken up to {legionella_temp} °C for the cycle, and the rest of the time it is never charged above {setpoint} °C. | On a combi store the everyday cap is raised above the set-point to meet the tap minimum, so it can be charged above it. | run |
 | issues/comfort_band_contradiction/description | Nothing is broken — the optimizer prices these bounds rather than enforcing them, so the plan keeps running, just in permanent slight violation of a band it can never satisfy. | A target outside min..max leaves the solver band (floor, max_temp) satisfiable, so no permanent violation follows (comfort_band.py:336-355). | run |
+| issues/pump_fault_hold/title | The heat pump reports a fault; the plan is suspended | Only the writing stops; the plan is still made, as the Fault hold text says. | code |
 | issues/pump_mode_cooling_cool/description | Cooling is left to you: while the mode reads cooling, the optimizer does not switch the pump on or off and does not change its mode or set-points, so the pump makes no heat for the house. | under a full block (set_boost block, channel all) the link writes OFF while the mode reads cooling (boost.py:1243) and ON again at its end (boost.py:1249), so "does not switch the pump on or off" is false; otherwise supply_hold.py:223 holds both | run |
 | issues/scenario_external_offer/fix_flow/error/price_entity_no_series | Choose a price sensor from a price integration such as Nord Pool, with today's and tomorrow's prices. | This fix flow accepts only ha-nuclear-whatif entities (selector too), so a Nord Pool sensor is refused. | code |
 | issues/setup_check_outlet_limit/description | {sensors}: the pump ends its hot water runs before the tank reaches the set-point it was given, and its hottest water is then {value} each time. | value is the maximum run top (setup_check.py:256) and only 4 of up to 12 runs need be within 1 K of it, so it is not the hottest water "each time" | run |
+| entity/sensor/plan_narrative/state/preheat_weather | Pre-heating before colder weather | Wind or rain without a fall in temperature reads the same (resembles the open D6-s6-05). | code |
+| entity/sensor/plan_optimization_score/name | Plan Optimization Score | It is the mean of house, machine and operation grades, not a score of the plan. | code |
 | entity/sensor/learning_model_status/state_attributes/pump_max_power_reason/state/not_below_configured | Configured: the measured maximum agrees with it | Also chosen when the measured maximum is far above the configured one, which does not agree with it. | code |
+| entity/sensor/hybrid_source/state/active | Active | Active means the source is planned somewhere in the horizon, not that it runs. | code |
 | services/run_optimization/description | This fetches the electricity prices and weather forecast, then recomputes the optimal heat pump schedule for the next 24 hours, actuates it and publishes it, the same run as the Optimize Now button, using predictive MPC  | in off, comfort or boost mode the new plan is solved (solve_gate.py:523) but the refresh actuates the fixed-mode action, or nothing when off, so it is not actuated; 24 h horizon is optimizer.py:2671 | run |
 | services/set_away/fields/return_time/description | Omit to leave the stored time. | with active: false an omitted return_time does not leave the stored time, it is cleared | run |
 | services/set_boost/fields/block/description | A single channel is its switch's two-hour block; channel all with a duration (15 to 480 minutes) or extend blocks space heating, cooling and hot water together. | Channel all with extend only lengthens blocks already live and blocks nothing when none runs (set_block: extending=active and extend is not None). | run |
@@ -234,10 +242,15 @@ probe_blueprints.py and the notification probe need jinja2 and pyyaml on PYTHONP
 
 ## Not finished
 
-- D6.M2: 192 claims have no deciding check here: physics, market and manufacturer facts, habits of third-party integrations, and wording without a stated measure; LEDGER.tsv gives the reason per row.
-- D6.M2: 2900 of 3677 true rows rest on the deciding statement found in live code (check.py), not on running it; 11 of the 83 false sentences of strings.json rest on reading as well.
-- D6.M2: README banner and how-it-works pictures were not drawn again: make_readme_figures.py needs five font files that are not on this box. Their strings are rowed under the generator.
-- D6.M2: The install levels of check_scopes.py --population were run only where a probe names one (valve, emitters, combi store, duty control); other install-dependent rows rest on the code path.
+- D6.M2: 33 rows stay open, each with the obstacle that was met: other makers' firmware, integrations and manuals that searches did not find, Home Assistant core (a stub here), and measurements of a real house.
+
+## How far the rows reach
+
+- 2919 of 3735 true rows rest on the deciding statement found in live code (check.py), not on running it; 16 of the 91 false sentences of strings.json rest on reading as well.
+- Rows marked no-claim hold no fact that code, data or a page can falsify: instructions, definitions of the user's own hardware, general physics and judgements without a measure.
+- The install levels of check_scopes.py --population were run only where a probe names one (valve, emitters, combi store, duty control); other install-dependent rows rest on the code path.
+- Solver-based probes use one or two houses and one price day each.
+- The banner was compared by eye: its generator needs five font files that are not on this box.
 
 ## Leads
 

@@ -209,6 +209,57 @@ def solar_paint_order():
     key = [re.search(r'data-key="(\w+)"', p) for p in ps]; key = [k and k[1] for k in key]
     out('solar_painted_after_price', int(key.index('solar') > key.index('price')), 'flag')
 
+@probe
+def preheat_before_off():
+    """quiet_off_windows: 'The plan pre-heats before them.' Heat planned in the 6 h before an off window, with and without it."""
+    import numpy as np, probes_b as B
+    from heatpump_optimizer.coordinator import ForecastArrays
+    def run(win):
+        c = B._coord(heat_pump_max_power=6.0, heat_pump_min_power=0.5, house_heat_loss_coefficient=0.2, dhw_enabled=False, **({'quiet_off_windows': win} if win else {}))
+        z = np.zeros(96)
+        r = B._opt(c).optimize(inputs=c._solve_record(B.NOW, ForecastArrays(np.full(96, 1.0), np.full(96, -10.0), z, z, z, np.ones(96, dtype=bool), z)).inputs)
+        q = np.array(r.power_schedule); h = (12 + np.arange(96) * 0.25) % 24
+        return round(float(q[(h >= 12) & (h < 18)].sum() * 0.25), 2), round(float(q[(h >= 18) & (h < 23)].sum() * 0.25), 2)
+    a, b = run('18:00-23:00'), run('')
+    out('space_kwh_6h_before_the_off_window', a[0], 'kWh'); out('space_kwh_inside_the_off_window', a[1], 'kWh'); out('space_kwh_same_6h_without_a_window', b[0], 'kWh')
+
+@probe
+def knobs():
+    """comfort_weight: 'the most effective knob you have' and 'almost like an ordinary thermostat' at 20."""
+    import numpy as np, probes_c as K
+    def run(**kw):
+        b, r = K._solve(dhw=False, two_zone=False, opt_overrides=kw)
+        room = np.asarray(r.room_temp_trajectory)[1:]
+        return float(r.predicted_cost), float(r.baseline_cost), float(np.mean(np.abs(room - b['optimizer'].config.target_temp)))
+    cw = {w: run(comfort_weight=w) for w in (0.1, 5.0, 20.0, 2000.0)}; pw = {w: run(price_weight=w) for w in (0.1, 1.0, 10.0)}
+    out('cost_span_comfort_weight_0.1_to_20', round(cw[20.0][0] - cw[0.1][0], 2), 'SEK'); out('cost_span_price_weight_0.1_to_10', round(pw[0.1][0] - pw[10.0][0], 2), 'SEK')
+    for w in (5.0, 20.0, 2000.0): out(f'cost_share_of_thermostat_at_{w:g}', round(cw[w][0] / cw[w][1], 2), 'ratio'); out(f'mean_distance_from_target_at_{w:g}', round(cw[w][2], 2), 'K')
+
+@probe
+def typed_heat_loss():
+    """setup_check_reason.heat_loss_typed: 'the heat loss is typed in, not taken from the building answers'."""
+    from heatpump_optimizer import setup_history as H, thermal_model as TM
+    ok, _ = H._loss({}, TM.ThermalParameters()); out('never_typed_loss_counts_as_answered', int(ok), 'flag (0: reported as typed in)')
+
+@probe
+def future_stamp_text():
+    """notifications.yaml input stale text for a time ahead of the clock on an input without an age limit."""
+    import jinja2
+    from heatpump_optimizer import inputs as I, notifier as N, const as K
+    lim = I.max_age_for(K.CONF_POWER_ENTITY, on_change=True); d = N._inputs({'input_problems': [{'input': 'power', 'problem': 'stale', 'age_minutes': None, 'max_age_minutes': lim}]})
+    data = next(iter(d.values())).data
+    try: jinja2.Environment().from_string('{{ data.max_age_minutes | round(0) }}').render(data=data); r = 1
+    except TypeError: r = 0
+    print('note limit', lim); out('text_renders_without_a_limit', r, 'flag')
+
+@probe
+def stale_other_pictures():
+    """A text read by eye from README and setup pictures, looked up in what makes it now."""
+    gen = open('docs/img/readme/make_readme_figures.py').read(); import glob
+    topo = ''.join(open(f).read() for f in glob.glob('custom_components/heatpump_optimizer/topology.py'))
+    out('how_it_works_price_text_still_generated', int('Tibber + learned prior' in gen)); out('how_it_works_price_text_now_generated', int('Tibber or price entity' in gen))
+    out('overview_line_still_generated', int('modelled as heat into the heat-pump tank' in topo)); out('overview_line_now_generated', int('modelled as wood heat into the buffer' in topo))
+
 if __name__ == '__main__':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     for n in sys.argv[1:] or list(P):

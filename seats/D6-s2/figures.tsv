@@ -15,7 +15,13 @@ docs/img/setup/07-wizard-temperatures.png	PYTHONPATH=tests/hastub:tools/audit py
 docs/img/setup/01-first-screen.png	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_setup_screens	sentence shown is in the page; all texts read by eye match	true	
 docs/img/setup/03-menu.png	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_setup_screens	sentence shown is in the page; all texts read by eye match	true	
 docs/img/setup/05-prefill-offer.png	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_setup_screens	sentence shown is in the page; all texts read by eye match	true	
-docs/img/setup/08-setup-overview.png	read by eye	title and description match; the body is generated for one house	unverifiable	The house behind the picture is not recorded, so its summary cannot be generated again.
+docs/img/setup/08-setup-overview.png	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_other_pictures	1 of 28 lines no longer produced	stale	The line under the wood tank now reads "modelled as wood heat into the buffer (with a valve) or the heating circuits (without one)".
+docs/img/readme/how-it-works.svg	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_other_pictures	pictured price text no longer in the generator	stale	The picture says "Tibber + learned prior"; prices also come from a price entity, as the generator now writes.
+docs/img/readme/how-it-works.png	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_other_pictures	pictured price text no longer in the generator	stale	The picture says "Tibber + learned prior"; prices also come from a price entity, as the generator now writes.
+docs/img/readme/how-it-works-dark.svg	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_other_pictures	pictured price text no longer in the generator	stale	The picture says "Tibber + learned prior"; prices also come from a price entity, as the generator now writes.
+docs/img/readme/how-it-works-dark.png	PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_other_pictures	pictured price text no longer in the generator	stale	The picture says "Tibber + learned prior"; prices also come from a price entity, as the generator now writes.
+docs/img/readme/banner.svg	read by eye against make_readme_figures.py	all seven texts equal	true	
+docs/img/readme/banner.png	read by eye against make_readme_figures.py	all seven texts equal	true	
 docs/img/card/card-plan-chart.png	read by eye against www/heatpump-optimizer-card.js	tiles, series, lanes and folds are the ones the card draws	true	
 docs/img/card/process-card-picker.png	read by eye against www/heatpump-optimizer-card.js	both card names as registered in window.customCards	true	
 docs/img/brand/coffee.svg	read by eye	brand mark, no statement about the product	true	
@@ -45,12 +51,6 @@ docs/img/card/setup-dark.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pa
 docs/img/card/setup-light.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
 docs/img/card/tile-dark.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
 docs/img/card/tile-light.png	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs, pages.json compare	structure hash equal to the live card	true	
-docs/img/readme/banner.png	HPO_FONTS=<fonts> python3 docs/img/readme/make_readme_figures.py	five font files are not on this box	unverifiable	Needs Outfit, Instrument Sans and JetBrains Mono; the strings it draws are rowed under make_readme_figures.py.
-docs/img/readme/banner.svg	HPO_FONTS=<fonts> python3 docs/img/readme/make_readme_figures.py	five font files are not on this box	unverifiable	Needs Outfit, Instrument Sans and JetBrains Mono; the strings it draws are rowed under make_readme_figures.py.
-docs/img/readme/how-it-works-dark.png	HPO_FONTS=<fonts> python3 docs/img/readme/make_readme_figures.py	five font files are not on this box	unverifiable	Needs Outfit, Instrument Sans and JetBrains Mono; the strings it draws are rowed under make_readme_figures.py.
-docs/img/readme/how-it-works-dark.svg	HPO_FONTS=<fonts> python3 docs/img/readme/make_readme_figures.py	five font files are not on this box	unverifiable	Needs Outfit, Instrument Sans and JetBrains Mono; the strings it draws are rowed under make_readme_figures.py.
-docs/img/readme/how-it-works.png	HPO_FONTS=<fonts> python3 docs/img/readme/make_readme_figures.py	five font files are not on this box	unverifiable	Needs Outfit, Instrument Sans and JetBrains Mono; the strings it draws are rowed under make_readme_figures.py.
-docs/img/readme/how-it-works.svg	HPO_FONTS=<fonts> python3 docs/img/readme/make_readme_figures.py	five font files are not on this box	unverifiable	Needs Outfit, Instrument Sans and JetBrains Mono; the strings it draws are rowed under make_readme_figures.py.
 docs/img/readme/mermaid-how-the-pieces-fit-dark.png	sha256 of the README block and the picture against mermaid_figures.json	both equal the manifest	true	
 docs/img/readme/mermaid-how-the-pieces-fit.png	sha256 of the README block and the picture against mermaid_figures.json	both equal the manifest	true	
 docs/img/readme/mermaid-setup-flow-dark.png	sha256 of the README block and the picture against mermaid_figures.json	both equal the manifest	true	

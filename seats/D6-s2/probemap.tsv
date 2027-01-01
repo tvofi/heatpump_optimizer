@@ -51,7 +51,7 @@ b535b915ef	false	probes_d.py p_b535b915ef	max_ready_temp_setpoint_60_draw_100l=4
 339253722b	false	probes_d.py p_339253722b	copies_of_pre_restore_learning_left=0 count; copies_left_perturbed_snapshot_taken_first=1 count	
 c31b4ad4e1	true	probes_d.py p_c31b4ad4e1	extra_group_ratios_reset=1 count; group_ratio_after_reset_was_1.3=1.0 ratio; extra_ratios_reset_perturbed_no_groups=0 count	The group ratios belong to the same learner.
 2786fb5a5f	false	probes_c.py p_2786fb5a5f	one_zone_radiators_max_plan_change_mass_0.2_vs_20=0.0 kW; one_zone_radiators_max_room_change=0.0 K; one_zone_perturbed_floor_max_plan_change=6.0 kW; one_zone_perturbed_floor_max_room_change=3.309431 K; two_zone_radiators_max_plan_change_mass_0.2_vs_20=0.0 kW; two_zone_radiators_max_room_change=0.0 K; two_zone_perturbed_floor_max_plan_change=5.969245 kW; two_zone_perturbed_floor_max_room_change=1.559474 K	
-b3a2c02938	unverifiable	probes_c.py p_b3a2c02938	one_zone_weight_0.5_cost=23.28 SEK; one_zone_weight_0.5_cost_plus_unstored_heat=52.591 SEK; one_zone_weight_0.5_thermostat_baseline_cost=110.062 SEK; one_zone_weight_0.5_mean_abs_dev_from_target=1.571 K; one_zone_weight_0.5_room_min_max=17.09/20.92 degC; one_zone_weight_5.0_cost=23.28 SEK; one_zone_weight_5.0_cost_plus_unstored_heat=52.591 SEK; one_zone_weight_5.0_thermostat_baseline_cost=110.062 SEK; one_zone_weight_5.0_mean_abs_dev_from_target=1.571 K; one_zone_weight_5.0_room_min_max=17.09/20.92 degC; one_zone_weight_10.0_cost=28.349 SEK; one_zone_weight_10.0_cost_plus_unstored_heat=54.097 	The order holds (0.5 and 5 cost the same, 10 and 20 hold closer); "almost like an ordinary thermostat" at 20 has no stated measure: the solved plans cost 36 and 52 percent of the thermostat baseline.
+b3a2c02938	false	probes.py knobs	cost share of the thermostat at 20: 0.36; at 2000: 0.69	At 20 the plan costs 36 percent of the thermostat baseline and sits 0.8 K off the target.
 470fde94de	true	probes_c.py p_470fde94de	breach_penalty_one_quarter_1K=60.0 SEK; breakeven_price_vs_loss_saved_that_quarter=5600.0 SEK/kWh; ratio_to_2.85_SEK_peak=1964.9 x; breakeven_price_vs_1K_of_air_and_slab_not_stored=14.0 SEK/kWh; plan_depth_under_floor_20_prices_x1=0.097 K; plan_steps_under_floor_prices_x1=7 count; plan_depth_under_floor_20_prices_x10=0.209 K; plan_steps_under_floor_prices_x10=10 count; plan_depth_under_floor_20_prices_x100=0.55 K; plan_steps_under_floor_prices_x100=38 count; plan_depth_x1_perturbed_floor_price_x1000=0.133 K; plan_steps_x1_perturbed=7 count	A quarter hour 1 K low costs about 2000 times the loss saved.
 c06080b451	true	probes_c.py p_c06080b451	combi_2L_enabled_cycle_active=0 count; combi_2L_enabled_cycle_temp=None degC; perturbed_no_potable_limit_cycle_active=1 count	The combi page states that a small drinking-water volume switches the cycle off.
 11843342e8	false	probes_c.py p_11843342e8	throttling_valve_buffer_samples_after_5h=0 count; throttling_valve_rate_before_after=0.3959/0.3959 rate; perturbed_not_throttling_samples=5 count; perturbed_rate_before_after=0.3959/0.5709 rate	Behind a throttling mixing valve the loss is never learned.
@@ -95,4 +95,27 @@ c429ff8975	false	probes_c.py p_7d95be3796	radiators_both_floors_fraction_0.0_sla
 8086f0bb01	false	probes_d.py p_5cda3fbd5a	plan_held_to_Heating_under_duty_control=0 flag; plan_held_to_Heating_perturbed_duty_off=1 flag	
 10cf3f4f04	false	probes_d.py p_5cda3fbd5a	plan_held_to_Heating_under_duty_control=0 flag; plan_held_to_Heating_perturbed_duty_off=1 flag	
 e09634fdca	false	probes_d.py p_726bdbc231	suggestions_for_held_unset_63C=0 count; suggestions_perturbed_no_range_filter=1 count	
+18b73630ef	false	probes.py typed_heat_loss	never typed: counts as answered 0	A heat loss nobody typed is reported as typed in.
+36f31092e8	false	probes.py knobs	cost span 16.57 SEK by comfort weight, 25.54 SEK by price weight	Price weight moves the cost more over the offered ranges.
+notifications.yaml#ab4dc5f116	false	probes.py future_stamp_text	renders without a limit: 0	For an input without an age limit the text does not render.
+pages.json#16a6f3ae6a	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#1a9c16525d	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#e51212b395	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#45860ee579	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#40013546c8	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#3e2b5dd1cf	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#c9a69a00c7	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#d7980faece	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#b4d3bb87d4	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#16a6f3ae6a.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#1a9c16525d.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#e51212b395.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#45860ee579.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#40013546c8.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#3e2b5dd1cf.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#c9a69a00c7.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#d7980faece.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#b4d3bb87d4.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+bcff4c336e	true	probes.py preheat_before_off	28.06 kWh in the 6 h before, 27.64 without a window, 0 inside	
+31fdd7ef41	true	git show v5.1.6:custom_components/heatpump_optimizer/climate.py (and v5.1.7)	_attr_max_temp is the warmest temperature + 1 at v5.1.6, the warmest temperature at v5.1.7	
 65c7965881@options/error/prefill_device_unreadable	false	check.py dev/audit/rounds/round13/D6/s2/evidence/b04.tsv --unit 65c7965881	live: config_flow.py: resolved = modbus_prefill.candidates(prefix)	On the options page an empty device reads the Modbus prefix; there is no setup to continue.
