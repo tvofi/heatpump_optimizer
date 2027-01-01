@@ -1,0 +1,19 @@
+LIVE  pump_arbiter.py:_note_taken BOOLOP 143439f8
+      baseline (None, True)
+      mutant   (50.0, False)
+      scripts  [('features_actuation', 0, 0)]  ledger: tests/features_actuation.py
+LIVE  pump_arbiter.py:_feedback_on CMP_BOUND 157e4112
+      baseline False
+      mutant   True
+      scripts  [('features', 0, 0)]  ledger: tests/features.py
+LIVE  valve_store.py:cap_deferred_cost CMP_BOUND d7224513
+      baseline -0.4
+      mutant   0.0
+      scripts  [('features_plan', 0, 0), ('guard_pins', 0, 0)]  ledger: tests/features_plan.py
+RESULT changed_rows=3 rows of 3
+RESULT live_rows=3 rows of 3
+RESULT null_live=0 rows
+RESULT thread_factor=1.02
+RESULT worker_thread_cpu=1.52 s subtracted
+RESULT load1=9.49
+RESULT swapins=0

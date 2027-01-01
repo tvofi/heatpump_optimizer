@@ -1,0 +1,12 @@
+round 0: 75 mutants in 21 files
+round 0 features rc=0 wall=1641 
+round 1: 12 mutants in 7 files
+round 1 features rc=0 wall=1510 
+round 2: 2 mutants in 2 files
+round 2 features rc=1 wall=1622 ['FAIL a window shorter than the lead has no hole in its final approach  [probing the single instant now+lead went dark 16:30-17:00 — the exact minutes the pre-heat exists for]', 'Traceback (most recent call last):', 'Traceback (most recent call last):']
+round 3: 1 mutants in 1 files
+round 3 features rc=0 wall=2012 
+RESULT failing=1 scripts
+RESULT mutants=90 in 4 trees
+RESULT load1=10.44
+RESULT thread_factor=1.00

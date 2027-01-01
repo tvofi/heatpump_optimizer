@@ -1,0 +1,40 @@
+round 0: 10 mutants in 7 files
+round 0 guard_pins rc=1 wall=58 ['FAIL R12-BATCH-K plan_step.hold_current_hour decay boundary & tau=6h']
+round 0 features_plan rc=0 wall=2115 
+round 0 features rc=1 wall=2343 ["FAIL R10-HOTFIX-BOOST-FLOW-CEILING: a space boost and the global boost mode write the set-point entity's own maximum on a step the plan books at a partial 1.0 kW of a 0.4-2.0 kW band (55 for 55, 60 for 60, 70 for 70, FLOW_HEAT_C_MAX itself, 45 for a return target's 45, unmoved), capped by a flow_hea", "FAIL R11-OWNER-FLOWCAP: a space boost writes the high limit: the option, the lower of sensor and option, the option where the sensor is unavailable or its pair crossed, and never above the entity's maximum; null control: with neither it writes the entity's maximum, 70  [_fl_boost={'option 46': [39],", "FAIL R11-OWNER-FLOWCAP: an option under the entity's minimum (35 under 40, and under 41 on a 5-degree step) is under the gate the minimum lifts, so it is dropped and a boost writes the entity's maximum, never a value under the minimum, with the record equal to what was sent; null control: an option "]
+round 0 features_model rc=0 wall=646 
+round 0 features_actuation rc=0 wall=360 
+round 0 env_drift rc=0 wall=236 
+round 0 setup_check rc=0 wall=48 
+round 0 features_surface rc=0 wall=178 
+round 0 card rc=0 wall=378 
+round 0 doc_claims rc=0 wall=826 
+round 0 class_ratchet rc=0 wall=299 
+round 0 structure rc=0 wall=163 
+round 0 typing_ruler rc=1 wall=85 ['FAIL errors did not grow  [recorded 0, measured 1 (+1)]', 'FAIL by_code[var-annotated] did not grow  [recorded 0, measured 1 (+1)]', 'FAIL the pinned census passed under HPO_TYPING_PYTHON  [/root/s4work/venv-typing/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned interpreter]']
+round 0 harness_headers rc=0 wall=680 
+round 0 entities rc=1 wall=3005 ["FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sen", "FAIL a3:orjson  [1 failed HA json_bytes; first: ['sensor.x:ValueError:orjson rejects non-finite floats']]", "FAIL a3:finite  [1 non-finite; ['sensor.x.attributes.k=nan']]"]
+round 0 optimality rc=0 wall=465 
+round 0 finite_boundary rc=0 wall=492 
+round 0 cycle_lane rc=0 wall=425 
+round 0 backtest rc=0 wall=182 
+round 0 boost_drift_replay rc=0 wall=571 
+round 0 features_inputs rc=0 wall=84 
+round 0 features_dhw rc=0 wall=217 
+round 0 validate rc=0 wall=47 
+round 0 config_flow_steps rc=0 wall=104 
+round 0 manual_plan rc=0 wall=29 
+round 0 edge rc=0 wall=76 
+round 0 block_duty rc=0 wall=26 
+round 0 features_cycle rc=0 wall=11 
+round 0 debug_collect rc=0 wall=4 
+round 0 assistant rc=0 wall=19 
+round 0 boost_duration rc=0 wall=1 
+round 0 wood_advisor rc=0 wall=1 
+round 0 solar_alignment rc=0 wall=1 
+round 0 open_meteo rc=0 wall=0 
+round 0 deployment_shape rc=0 wall=5 
+RESULT failing=4 scripts
+RESULT mutants=10 in 1 trees
+RESULT load1=7.38
+RESULT thread_factor=1.00

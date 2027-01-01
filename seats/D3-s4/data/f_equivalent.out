@@ -1,0 +1,15 @@
+LIVE  wood_fuel.py:wood_fuel_from_parts GUARD_OFF c31f2f61
+      baseline [('2026-01-12T12:00:00+00:00', '2026-01-12T14:00:00+00:00')]
+      mutant   []
+      scripts  [('wood_advisor', 0, 0), ('guard_pins', 0, 0)]  ledger: equivalent
+LIVE  setup_check.py:_moves CLAMP_DROP ab50736b
+      baseline [16.0]
+      mutant   []
+      scripts  [('setup_check', 0, 0), ('guard_pins', 0, 0)]  ledger: equivalent
+RESULT changed_rows=2 rows of 2
+RESULT live_rows=2 rows of 2
+RESULT null_live=0 rows
+RESULT thread_factor=1.01
+RESULT worker_thread_cpu=0.78 s subtracted
+RESULT load1=9.96
+RESULT swapins=0
