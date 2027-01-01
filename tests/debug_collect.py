@@ -4100,12 +4100,20 @@ _published = [debugger.cycle_row(_coord(), {"input_ages_at": at}, at + timedelta
               for at in _read_at for extra in (0, 1, 7)]
 _thrice, _old = debugger.feed_health(_published), debugger.feed_health([
     {k: v for k, v in row.items() if k != "cycle"} for row in _published])
+_cells = [{"t": at.isoformat(), "cycle": at.isoformat(), **cells} for at, cells in zip(_read_at, (
+    {"dhw_temp": 48.0, "payload_solve_time_ms": 700.0}, {"dhw_temp": 48.0, "payload_solve_time_ms": 800.0},
+    {"payload_solve_time_ms": 0}), strict=True) for _ in range(3)]
+_sanity = debugger.sensor_sanity(_cells, {})
+_sanity["dhw_temp"] = {**_sanity["dhw_temp"], "range": None}
+_solved = asyncio.run(debugger._solver_smoke(types.SimpleNamespace(
+    async_simulate=lambda *_args, **_kw: asyncio.sleep(0, {})), _cells))
 R.check(
     "three cycles that each published three times are three cycles half an hour apart; rows "
     "of a release that names no cycle count as they did",
-    _thrice["cycles"] == 3 and _thrice["row_gaps_h"]["min"] == _thrice["row_gaps_h"]["max"] == 0.5
+    _thrice["cycles"] == 3 and _sanity["dhw_temp"] == {"missing": 1, "range": None, "longest_flat": 2}
+    and _solved["week_solve_ms"] == {"n": 2, "min": 700.0, "median": 750.0, "max": 800.0} and _thrice["row_gaps_h"]["min"] == _thrice["row_gaps_h"]["max"] == 0.5
     and _old["cycles"] == 9 and admitted("debug", {"rows": _published}),
-    f"{_thrice} {_old}",
+    f"{_thrice} {_old} {_sanity['dhw_temp']} {_solved}",
 )
 
 
@@ -4113,8 +4121,8 @@ async def _reloaded_at_the_end():
     """A collection finalized just before the unload, then the setup after it."""
     storage._DISK.clear()
     entry = FakeEntry(entry_id="cut", options={CONF_DEBUG_COLLECT: True})
-    hass, coord = _disk_hass(tempfile.gettempdir()), FakeCoordinator()
-    coord.integration_version, coord.async_add_listener = "0", lambda _listener: lambda: None
+    hass, coord, heard = _disk_hass(tempfile.gettempdir()), FakeCoordinator(), []
+    coord.integration_version, coord.async_add_listener = "0", lambda listener: heard.append(listener) or (lambda: None)
     left = debugger.DebugCollector(hass, "cut", lambda coro: coro.close())
     left.started_at, left.rows = T0, [_row()]
     left.finalize(coord)
@@ -4122,18 +4130,31 @@ async def _reloaded_at_the_end():
     begun = []
     entry.async_create_background_task = lambda _hass, coro, name: begun.append(asyncio.ensure_future(coro))
     await debugger.async_setup_debugger(hass, entry, coord)
+    # Setup publishes before its first solve, when the solver's test would find no plan.
+    early = []
+    for unsolved in (None, {"solve_time_ms": 0}):
+        coord.data = unsolved
+        heard[-1]()
+        early.append(len(begun))
+    coord.data = {"solve_time_ms": 900.0}
+    heard[-1]()
+    heard[-1]()
+    early.append(len(begun))
     await asyncio.gather(*begun)
     finished = debugger.collector_for(coord)
     tested, begun[:] = finished.self_tests, []
     await debugger.async_unload_debugger(coord)
     await debugger.async_setup_debugger(hass, entry, coord)
-    return tested, len(begun), debugger.collector_for(coord).final
+    heard[-1]()
+    return tested, len(begun), debugger.collector_for(coord).final, early
 
 
-_tested, _again, _still_final = asyncio.run(_reloaded_at_the_end())
+_tested, _again, _still_final, _early = asyncio.run(_reloaded_at_the_end())
 R.check(
-    "a collection whose self-tests an unload cut off runs them at the next setup, once",
-    bool(_tested) and "feeds" in _tested and _again == 0 and _still_final, f"{_tested} {_again}",
+    "a collection whose self-tests an unload cut off runs them after the next setup, once, "
+    "and not before a solve has given the coordinator a plan",
+    bool(_tested) and "feeds" in _tested and _again == 0 and _still_final and _early == [0, 0, 1],
+    f"{_tested} {_again} {_early}",
 )
 _diagnosed = {"state": None, "planned": {}, "dt_hours": 0.5, "realised": None, "actual": 20.0}
 _attribute = diagnosis.attribute

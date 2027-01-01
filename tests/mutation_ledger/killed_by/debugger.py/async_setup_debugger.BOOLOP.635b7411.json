@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/debugger.py:async_setup_debugger BOOLOP 635b7411",
-  "killed_by": "tests/debug_collect.py",
-  "old": "    if collector.final and collector.self_tests is None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if collector.final or collector.self_tests is None:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
-}

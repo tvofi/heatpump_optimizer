@@ -201,10 +201,16 @@ def price_per_kwh(doc: dict) -> list[tuple[datetime, float | None]]:
             for at, state in _states(doc, entity or doc.get("price_series_entity"))]
 
 
+#: The share of the energy whose price may be missing before its cost is unknown.
+UNPRICED_SHARE = 0.01
+
+
 def metered(doc: dict, start: datetime, end: datetime) -> tuple[float | None, float | None]:
     """``(kWh, money)`` the recorded meter and price give over ``[start, end)``, the grid
     fee in the money; either is ``None`` where it was not recorded, never zero. Time
-    the meter read nothing counts as neither."""
+    the meter read nothing counts as neither. Energy bought while the price read nothing
+    (a restart) costs what the rest did, up to ``UNPRICED_SHARE`` of it; past that the
+    cost is not known."""
     from heatpump_optimizer.grid_fee import GridFeeSchedule
 
     power, price = power_kw(doc), price_per_kwh(doc)
@@ -212,15 +218,19 @@ def metered(doc: dict, start: datetime, end: datetime) -> tuple[float | None, fl
         return None, None
     fees, config = GridFeeSchedule.from_config(config_of(doc)), config_of(doc)
     fee_rows = [(at, _number(state.state)) for at, state in _states(doc, config.get("grid_fee_entity"))]
-    priced, zone = any(value is not None for _at, value in price), ZoneInfo(doc.get("time_zone") or "UTC")
+    zone = ZoneInfo(doc.get("time_zone") or "UTC")
     marks = sorted({at for at, _v in power + price + fee_rows if start < at < end} | {start, end})
-    energy = money = 0.0
+    energy = priced = spot = fees_paid = 0.0
     for begin, stop in zip(marks, marks[1:]):
         kwh = (_in_force(power, begin) or 0.0) * (stop - begin).total_seconds() / 3600.0
         if kwh:
             fee = fees.interval_fee(begin.astimezone(zone), stop, _in_force(fee_rows, begin))
-            energy, money = energy + kwh, money + kwh * ((_in_force(price, begin) or 0.0) + (fee or 0.0))
-    return energy, money if priced else None
+            energy, fees_paid = energy + kwh, fees_paid + kwh * (fee or 0.0)
+            if (paid := _in_force(price, begin)) is not None:
+                priced, spot = priced + kwh, spot + kwh * paid
+    if not any(value is not None for _at, value in price) or priced < (1.0 - UNPRICED_SHARE) * energy:
+        return energy, None
+    return energy, fees_paid + (spot * energy / priced if priced else 0.0)
 
 
 def _number(raw: object) -> float | None:
@@ -306,6 +316,18 @@ def gate_checks() -> list[tuple[str, bool, str]]:
         kwh, money = metered(other, start, start + timedelta(hours=hours))
         return kwh, None if money is None else round(money, 6)
 
+    def gap(minutes: float) -> tuple[float | None, float | None]:
+        """2 kW for two hours at one price, its sensor unavailable for ``minutes`` of them."""
+        away = start + timedelta(minutes=30)
+        kwh, money = metered({"entry": {"data": {"heat_pump_power_entity": "sensor.power"}},
+                              "price_series_entity": "sensor.price", "states": {
+            "sensor.power": [[start.isoformat(), "2", {"unit_of_measurement": "kW"}, None]],
+            "sensor.price": [[start.isoformat(), "1", {"unit_of_measurement": "SEK/kWh"}, None],
+                             [away.isoformat(), "unavailable", None, None],
+                             [(away + timedelta(minutes=minutes)).isoformat(), "1", None, None]]}},
+            start, start + timedelta(hours=2))
+        return kwh, None if money is None else round(money, 6)
+
     def issued(hour: int, minute: int, *prices: float | None, fee: float = 0.0) -> dict:
         count = [0.0] * len(prices)
         return issued_forecasts.encode_row(
@@ -348,12 +370,15 @@ def gate_checks() -> list[tuple[str, bool, str]]:
         ("home download: the meter is read in its unit and the price in its, with VAT and the night fee; "
          "the hour the meter read nothing counts as none",
          figures() == (4.0, 4.5), str(figures())),
-        ("home download: the price entity's last price ends with its own hour, a single price holds, and a "
-         "fee entity's reading is added",
+        ("home download: the price entity's last price ends with its own hour and energy after it has no "
+         "known cost, a single price holds, and a fee entity's reading is added",
          (figures(hours=5), figures(prices=2), figures(prices=1), figures(fee="0.1", grid_fee_mode="entity",
                                                                           grid_fee_entity="sensor.fee"))
-         == ((5.0, 4.5), (4.0, 3.0), (4.0, 5.0), (4.0, 3.9)),
+         == ((5.0, None), (4.0, None), (4.0, 5.0), (4.0, 3.9)),
          f"{figures(hours=5)} {figures(prices=2)} {figures(prices=1)}"),
+        ("home download: a restart's moment without a price costs what the rest did; an hour without one "
+         "leaves the cost unknown, never nought",
+         [gap(0.6), gap(60)] == [(4.0, 4.0), (4.0, None)], f"{gap(0.6)} {gap(60)}"),
         ("home download: a home that fetches its own prices is priced on the sensor the replay half names, "
          "one with no price recorded has no cost, and one with no meter has neither",
          figures(price_source="tibber", grid_fee_mode="none") == (4.0, 3.2)

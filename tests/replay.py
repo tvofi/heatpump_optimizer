@@ -20,8 +20,9 @@ fixture's time zone:
   input holds the state it had then (``last_reported`` capped at that instant,
   so no row reports from the future);
 * what the integration spawns -- store loads, saves, subscriptions -- runs as
-  tasks of one loop, to its end before the next cycle (``Loop``). The timers it
-  arms do not fire: what runs on a timer alone is not replayed;
+  tasks of one loop, to its end before the next cycle (``Loop``). A one-shot timer
+  (``async_call_later``) fires when it falls due between two cycles. An interval
+  (``async_track_time_interval``) does not: what runs on one is not replayed;
 * ``HeatPumpOptimizerCoordinator._async_update_data`` runs -- the real cycle:
   input reads, price fetch, weather fetch, solve, actuation;
 * every entity the six platforms publish is read back, and judged.
@@ -1632,6 +1633,18 @@ def controls() -> list[tuple[str, bool, str]]:
                 len(fetched) == 61 and [r["total"] for r in fetched[-2:]] == [14.0, 7.0]
                 and len(morning) == 96 and fetched_prices(held, None, {}, until, asked) == [],
                 f"{len(fetched)} {fetched[-2:]} {len(morning)}"))
+    # A price sensor writes its row just after the quarter begins, writes none while the price
+    # stands, and reads unavailable over a restart.
+    def wrote(hour: int, minute: int, state: str) -> list:
+        return [(day + timedelta(hours=hour, minutes=minute, milliseconds=82)).isoformat(), state, None, None]
+
+    late = Recording({"sensor.price": [wrote(0, 0, "1.0"), wrote(0, 15, "2.0"), wrote(0, 45, "3.0"),
+                                       wrote(0, 50, "unavailable"), wrote(1, 20, "5.0")]})
+    shown = {r["starts_at"][11:16]: r["total"] for r in fetched_prices(
+        late, "sensor.price", {day + timedelta(hours=1): 4.0}, day + timedelta(hours=1, minutes=30), day)}
+    res.append(("control:prices:each_quarter_has_the_price_shown_inside_it",
+                shown == {"00:00": 1.0, "00:15": 2.0, "00:30": 2.0, "00:45": 3.0, "01:00": 4.0, "01:15": 5.0},
+                str(shown)))
     # The loop double: what a coroutine spawns runs, a callback hears its end, and one
     # that fails or never ends is named.
     class Bare(Loop, type("Base", (), {})):
@@ -1661,6 +1674,30 @@ def controls() -> list[tuple[str, bool, str]]:
     loop.async_create_task(stuck())
     loop.settle()
     globals()["SETTLE_S"] = held_s
+    # A timer armed by another rings in its turn; one cancelled, or due after the span, does not.
+    from homeassistant.core import callback
+    from homeassistant.helpers.event import async_call_later
+    from homeassistant.util import dt as dt_util
+
+    noon, rang = datetime(2026, 1, 15, 12, tzinfo=timezone.utc), []
+
+    def ringing(label: str, then: float | None = None):
+        def ring(at: datetime) -> None:
+            rang.append((label, (at - noon).total_seconds(), dt_util.utcnow() == at))
+            if then is not None:
+                async_call_later(loop, then, ringing("then"))
+
+        return callback(ring)
+
+    dt_util.freeze(noon)
+    async_call_later(loop, 600.0, ringing("past"))
+    async_call_later(loop, 20.0, ringing("cancelled"))()
+    async_call_later(loop, 90.0, ringing("second"))
+    async_call_later(loop, 30.0, ringing("first", then=30.0))
+    loop.ring(noon + timedelta(seconds=120))
+    dt_util.freeze(None)
+    res.append(("control:timers", rang == [("first", 30.0, True), ("then", 60.0, True), ("second", 90.0, True)]
+                and len(loop.timers) == 1, f"{rang} {len(loop.timers)}"))
     loop.runner.close()
     res.append(("control:spawned", before == clean == [] and heard == ["second", True] and len(loop.names) == 4
                 and [line.split(": ", 1)[1] for line in loop.failed] == [
@@ -3590,6 +3627,17 @@ class Recording:
                 break
         return chosen
 
+    def shown(self, entity_id: str, since: datetime, until: datetime) -> float | None:
+        """The last number ``entity_id`` showed inside ``[since, until)``, the one standing at
+        ``since`` included; ``None`` where it showed none."""
+        number = None
+        for at, state, *_rest in self.rows.get(entity_id, ()):
+            if at >= until:
+                break
+            read = _num(state)
+            number = read if read is not None or at <= since else number
+        return number
+
     def changes(self, entity_ids, since: datetime, until: datetime) -> list[tuple]:
         """``(entity_id, row)`` of every row written in ``(since, until]``, oldest first."""
         return sorted(((eid, row) for eid in entity_ids for row in self.rows.get(eid, ())
@@ -3609,11 +3657,13 @@ class Recording:
 def fetched_prices(rec: Recording, series: str | None, issued: dict[datetime, float],
                    known_until: datetime, now: datetime) -> list[dict]:
     """The quarters Tibber has published at ``now``, as the integration stores them: today,
-    and tomorrow from 13:00, each at the price its sensor recorded.
+    and tomorrow from 13:00, each at the price its sensor showed inside it: the sensor writes
+    a new price just after its quarter begins, so the row at the first instant is the last one's.
 
     Past ``known_until``, the recording's last row, that sensor says nothing, and its last
-    price would stand for the rest of the horizon (D15-s3-74). A quarter there takes the
-    price the home's own solves were ``issued``, else has no row, as one not published."""
+    price would stand for the rest of the horizon (D15-s3-74). A quarter there, or one the
+    sensor was unavailable through, takes the price the home's own solves were ``issued``,
+    else has no row, as one not published."""
     from homeassistant.util import dt as dt_util
 
     day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -3623,11 +3673,12 @@ def fetched_prices(rec: Recording, series: str | None, issued: dict[datetime, fl
     # spring gap's four quarters and folds the autumn hour onto one.
     t = dt_util.as_utc(day0)
     while t < day0 + timedelta(days=span):
-        row = rec.at(series, t) if series and t < known_until else None
-        value = _num(row[1]) if row else issued.get(t)
+        after = t + timedelta(minutes=15)
+        value = rec.shown(series, t, after) if series and t < known_until else None
+        value = issued.get(t) if value is None else value
         if value is not None:
             rows.append({"total": value, "starts_at": dt_util.as_local(t).isoformat(), "level": "NORMAL"})
-        t += timedelta(minutes=15)
+        t = after
     return rows
 
 
@@ -3713,6 +3764,20 @@ class InProcessWorker:
 SETTLE_S = 20.0
 
 
+class Timers(list):
+    """What ``async_call_later`` has armed, and the instant each falls due."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.due: dict[int, datetime] = {}
+
+    def append(self, entry: list) -> None:
+        from homeassistant.util import dt as dt_util
+
+        super().append(entry)
+        self.due[id(entry)] = dt_util.utcnow() + timedelta(seconds=entry[0])
+
+
 class Loop:
     """The loop a replayed install runs on, laid over ``harness.FakeHass``: a spawned
     coroutine is a real task of it, so the caller's ``add_done_callback`` and
@@ -3728,6 +3793,7 @@ class Loop:
         self.names: list[str] = []
         self.failed: list[str] = []
         self._live: set[asyncio.Task] = set()
+        self.timers = Timers()
 
     def async_create_task(self, coro, name=None, eager_start=True):
         task = self.runner.get_loop().create_task(coro, name=name)
@@ -3765,13 +3831,25 @@ class Loop:
         from types import SimpleNamespace
 
         event = SimpleNamespace(data={"entity_id": entity_id, "old_state": old, "new_state": new})
+        self._call([action for entity_ids, action in list(getattr(self, "state_listeners", ()))
+                    if entity_id in ([entity_ids] if isinstance(entity_ids, str) else entity_ids)], event)
 
+    def ring(self, until: datetime) -> None:
+        """Fire each armed timer that falls due by ``until``, in turn and at its own instant."""
+        from homeassistant.util import dt as dt_util
+
+        while ready := [timer for timer in self.timers if self.timers.due[id(timer)] <= until]:
+            timer = min(ready, key=lambda one: self.timers.due[id(one)])
+            due = self.timers.due.pop(id(timer))
+            self.timers[:] = [one for one in self.timers if one is not timer]
+            dt_util.freeze(due)
+            self._call([timer[1]], due)
+
+    def _call(self, actions: list, argument) -> None:
         async def call() -> None:
-            for entity_ids, action in list(getattr(self, "state_listeners", ())):
-                if entity_id in ([entity_ids] if isinstance(entity_ids, str) else entity_ids):
-                    result = action(event)
-                    if asyncio.iscoroutine(result):
-                        self.async_create_task(result)
+            for action in actions:
+                if asyncio.iscoroutine(result := action(argument)):
+                    self.async_create_task(result)
 
         self.run(call())
         self.settle()
@@ -3970,13 +4048,16 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     last: datetime | None = None  # the cycle before
 
     def deliver(since: datetime, until: datetime) -> None:
-        """Each change recorded in ``(since, until]``, at its own instant, to who listens (D14-s3-03)."""
+        """Each change recorded in ``(since, until]``, at its own instant, to who listens (D14-s3-03),
+        and each timer that falls due among them."""
         for entity_id, (at, state, attrs, _reported) in rec.changes(fixture["inputs"], since, until):
+            hass.ring(at)
             dt_util.freeze(at)
             new = FakeState(state, last_updated=at, attributes=attrs)
             old = hass.states.get(entity_id)
             hass.states.set(entity_id, new)
             hass.fire(entity_id, old, new)
+        hass.ring(until)
 
     commanded: str | None = None  # the return time while the owner's command holds away
     while t < end:

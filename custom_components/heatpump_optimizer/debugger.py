@@ -468,8 +468,9 @@ def _longest_flat(values: list[Any]) -> int:
 
 
 def sensor_sanity(rows: list[dict[str, Any]], data: Any) -> dict[str, Any]:
-    """Per input: readings missing and its longest unchanged run; and the live health view."""
-    out: dict[str, Any] = {}
+    """Per input, by planning cycle (``cycles_of``): readings missing and its longest unchanged
+    run; and the live health view."""
+    rows, out = cycles_of(rows), {}
     for field in _INPUTS:
         present = [row[field] for row in rows if field in row]
         out[field] = {"missing": len(rows) - len(present), "range": spread(present),
@@ -542,7 +543,7 @@ async def _solver_smoke(coordinator: Any, rows: list[dict[str, Any]]) -> dict[st
     ``week_solve_ms`` spreads the rows where a solve ran: the not-run publish
     after a restart (``unsolved_payload``) carries ``solve_time_ms`` 0,
     an inert value and never a duration (D15-s3-01), so a row whose recorded
-    time is not positive is left out.
+    time is not positive is left out. A cycle that published twice solved once.
     """
     began = time.monotonic()
     result = await coordinator.async_simulate({}, limited=False)
@@ -551,7 +552,8 @@ async def _solver_smoke(coordinator: Any, rows: list[dict[str, Any]]) -> dict[st
         "error": result.get("error"),
         "cost_delta": result.get("cost_delta"),
         "week_solve_ms": spread(
-            [ms for row in rows if (ms := row.get("payload_solve_time_ms") or 0) > 0]),
+            [row["payload_solve_time_ms"] for row in cycles_of(
+                [row for row in rows if (row.get("payload_solve_time_ms") or 0) > 0])]),
     }
 
 
@@ -853,6 +855,8 @@ class DebugCollector:
         self._closed = False
         self.self_tests: dict[str, Any] | None = None
         self.self_tests_at: datetime | None = None
+        #: The unload cut its self-tests off: they are owed once a solve has published (D1-s1-03).
+        self._owed = False
         #: The trace's closed blocks as stored, the open one, and what it reads.
         self.trace: list[dict[str, Any]] = []
         self._block: dict[str, Any] | None = None
@@ -876,6 +880,7 @@ class DebugCollector:
         tests = raw.get("self_tests")
         self.self_tests = _parsed(tests) if isinstance(tests, str) else None
         self.self_tests_at = stored_instant(raw.get("self_tests_at")) if self.self_tests else None
+        self._owed = self.final and self.self_tests is None
 
     def as_dict(self) -> dict[str, Any]:
         start = {"started_at": self.started_at.isoformat()} if self.started_at else {}
@@ -954,8 +959,11 @@ class DebugCollector:
         )  # a lost save costs at most an hour of rows
 
     def observe(self, coordinator: Any) -> None:
-        """One listener call: time a solve's edges, record a newly published payload."""
+        """One listener call: time a solve's edges, record a newly published payload. A finished
+        collection records nothing; the self-tests it still owes need a plan, so a solve's publish."""
         if not self._recording:
+            if self._owed and coordinator.data and coordinator.data.get("solve_time_ms"):
+                self.finalize(coordinator)
             return
         running = coordinator.optimization_running
         if running and self._solve_started is None:
@@ -992,7 +1000,7 @@ class DebugCollector:
 
     def finalize(self, coordinator: Any) -> None:
         """Stop collecting now; the self-tests then run in the background and save."""
-        self.final = True
+        self.final, self._owed = True, False
         self._spawn(self._async_finish(coordinator, self.started_at))
 
     async def _async_finish(self, coordinator: Any, started_at: datetime | None) -> None:
@@ -1130,8 +1138,6 @@ async def async_setup_debugger(hass: HomeAssistant, entry: HeatPumpOptimizerConf
     await collector.async_load()
     collector.begin(entry, coordinator.integration_version)
     attach(coordinator, collector)
-    if collector.final and collector.self_tests is None:
-        collector.finalize(coordinator)  # the unload cut its self-tests off (D1-s1-03)
     entry.async_on_unload(coordinator.async_add_listener(lambda: collector.observe(coordinator)))
     # Each minute with the arbiter's newest pass record: none off a flow set-point install,
     # and before its first pass under Control.
