@@ -88,6 +88,7 @@ from .plan_step import plan_step_index
 from .pump_arbiter import ArbiterInputs, cooling_mode, step_duty, supply_switch, switch_supply
 from .runs import MIN_PAUSE, MIN_RUN, switch_age
 from .supply_hold import tank_reason
+from .write_record import Sent
 from .zone_solver import zone_configs
 
 if TYPE_CHECKING:
@@ -370,7 +371,13 @@ def on_room_event(held: CutoffState, wiring: CutoffInputs, event: Any) -> None:
         "switching %s off until the next plan cycle",
         room, limit, MARGIN_K, switch,
     )
-    wiring.spawn(switch_supply(inp.hass, inp.entry, inp.config, switch, False, "early_cutoff"), stop=True)
+    wiring.spawn(_cut(held, inp, switch), stop=True)
+
+
+async def _cut(held: CutoffState, inp: ArbiterInputs, switch: str) -> None:
+    """Switch the pump off; one that did not hear it still runs, so the next warm reading cuts again."""
+    if await switch_supply(inp.hass, inp.entry, inp.config, switch, False, "early_cutoff") is Sent.OWED:
+        held.cut_this_cycle, held.cut_at, held.count = False, None, held.count - 1
 
 
 def diagnostics_view(held: CutoffState) -> dict[str, Any]:

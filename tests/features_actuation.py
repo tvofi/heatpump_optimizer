@@ -11016,7 +11016,7 @@ R.check("#5064: an unavailable set-point entity teaches the offset nothing (was 
 from heatpump_optimizer import circulation as _wd_ci, inputs as _wd_in, mixing_valve as _wd_mv  # noqa: E402
 from heatpump_optimizer import repairs as _wd_rp, write_door as _wd, write_record as _wr  # noqa: E402
 
-from heatpump_optimizer import freq_control, number_restore, pump_slots  # noqa: E402
+from heatpump_optimizer import early_cutoff, freq_control, number_restore, pump_slots  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig  # noqa: E402
 
 from homeassistant.helpers import storage as hc_storage  # noqa: E402
@@ -11800,6 +11800,23 @@ _wd_pe = _wd_run(_wd_person())
 R.check("a value a signed-in person set on a climate valve or a pump is left alone after the device's next report names no one; null: the same change by no "
         "one, and a person's touch of something else, are losses and the value is sent again; one listener, gone with the entry",
         _wd_pe == [(1, 1, 0), (2, 1, 0), (2, 1, 0)] * 2, f"{_wd_pe!r}")
+
+
+async def _wd_cut(fail, spent=0):
+    """An early cut-off's off write: whether the cut is booked, and its count."""
+    c = _rb_coord({"switch.hp": FakeState("on")}, heat_pump_switch_entity="switch.hp")
+    hass, _calls = _wd_hass({"switch.hp": c.hass.states.get("switch.hp")}, fail=lambda _d: fail)
+    c.hass.services.async_call = hass.services.async_call
+    _wd._raised(c.hass, "switch.hp").extend([_ca_dt.utcnow().timestamp()] * spent)
+    held = early_cutoff.CutoffState(cut_this_cycle=True, cut_at=_WD_T0, count=3)
+    with _WdLog():
+        await early_cutoff._cut(held, c.arbiter_inputs(), "switch.hp")
+    return held.cut_this_cycle, held.cut_at is None, held.count
+
+
+_wd_cu = [_wd_run(_wd_cut(*case)) for case in ((False,), (True,), (True, 15))]
+R.check("an early cut-off the switch did not hear is not booked, so the next warm reading cuts; null: one that landed is, and so is one past the day's retries",
+        _wd_cu == [(True, False, 3), (False, True, 2), (True, False, 3)], f"{_wd_cu!r}")
 
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

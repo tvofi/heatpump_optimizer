@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/write_door.py:<module> GUARD_OFF e1433e05",
+  "old": "if TYPE_CHECKING:",
+  "reason": "Equivalent (GUARD_OFF, `if False:`). TYPE_CHECKING is False whenever write_door.py runs, so the import under it is skipped either way, and `from __future__ import annotations` keeps the name it binds out of evaluation. Under mypy the mutant leaves 13 has-type errors, which tests/typing_ruler.py refuses, but that script kills nothing in the mutation lane, which has no mypy.",
+  "verdict": "equivalent"
+}
