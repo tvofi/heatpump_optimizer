@@ -9377,7 +9377,7 @@ _NOT_A_PRICE = {
         const.CONF_MIXING_VALVE_WRITE_ENTITY, const.CONF_HEAT_CURVE_DISPLACE_ENTITY,
     ), "a written entity"),
     **dict.fromkeys((
-        "away_presence_entity", "holiday_calendar_entity", const.CONF_COMPRESSOR_FREQ_SENSOR, "space_hysteresis_entity",
+        "away_presence_entity", "holiday_calendar_entity", "space_hysteresis_entity",
         "dhw_hysteresis_entity", "heat_pump_fault_text_entities", "mixing_valve_target_entity",
         const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, "room_source_a_flag_entity", "room_source_b_flag_entity",
         const.CONF_UPPER_FAN_ENTITY, const.CONF_LOWER_FAN_ENTITY,
