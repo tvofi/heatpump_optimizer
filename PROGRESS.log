@@ -22,3 +22,5 @@
 1798805281 HB alive
 1798805285 CKPT shard1 done snapshot f66abfc0364a
 1798805299 HB waits for never
+1798805575 HB alive
+1798805575 HB load 0.17; shard1 ended rc=0 lines=12 last=| D14-s3-75 | understate_factor_duty25 |  | 4.00 | by-hand | down | 1.00 | moved; shard2 ended rc=0 lines=6 last=| D14-s3-78 | dropped_task_count |  | 20 | by-hand | to_zero | 0 | moved | False
