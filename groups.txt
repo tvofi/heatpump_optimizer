@@ -1,0 +1,7 @@
+base    k=1       level=1       groups=3 cost/k=69.649 mean=20.222 lowest=18.827
+today   k=0.0881  level=1       groups=3 cost/k=87.656 mean=20.365 lowest=19.307
+design  k=0.0881  level=0.0881  groups=3 cost/k=68.677 mean=20.167 lowest=18.589
+design  k=0.0625  level=0.0625  groups=3 cost/k=69.306 mean=20.234 lowest=18.838
+today   k=15.33   level=1       groups=3 cost/k=63.888 mean=20.592 lowest=18.500
+design  k=15.33   level=15.33   groups=3 cost/k=68.787 mean=20.176 lowest=18.843
+design  k=16      level=16      groups=3 cost/k=68.364 mean=20.180 lowest=18.795

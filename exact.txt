@@ -1,0 +1,2 @@
+as built: 100 solves, objective change % min -1.09 median 0.000 max 1.53
+descent in SEK-sized money: 100 solves, objective change % min -0.10 median 0.000 max 0.70

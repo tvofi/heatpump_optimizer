@@ -1,0 +1,221 @@
+diff --git a/custom_components/heatpump_optimizer/comfort_learning.py b/custom_components/heatpump_optimizer/comfort_learning.py
+index c4eb87b397..81130edccf 100644
+--- a/custom_components/heatpump_optimizer/comfort_learning.py
++++ b/custom_components/heatpump_optimizer/comfort_learning.py
+@@ -31,7 +31,7 @@ from typing import Any
+ 
+ import numpy as np
+ 
+-from .const import finite_float
++from .const import DEFAULT_COMFORT_WEIGHT, finite_float
+ from .drift import utc_elapsed_seconds
+ from .drift import stored_instant
+ from .payload import ComfortLearning
+@@ -116,6 +116,8 @@ class ComfortLearner:
+     overrides: int = 0
+     last_update: datetime | None = None
+     history: list[dict[str, Any]] = field(default_factory=list)
++    #: The weights are on the currency's own scale; a record without the mark is from before it.
++    per_currency: bool = True
+ 
+     # -- evidence -----------------------------------------------------------
+ 
+@@ -225,8 +227,26 @@ class ComfortLearner:
+         self.overrides = 0
+         self.history = []
+ 
++    def restate(self, level: float) -> float | None:
++        """Put weights from before the currency's own scale on it, once; the configured one where it moved.
++
++        Each becomes the weight that costs the same as before at ``level``
++        (``currency.price_level``), no further from the one set than the default.
++        """
++        if self.per_currency:
++            return None
++        self.per_currency, before = True, self.configured_weight
++        if level != 1.0:
++            self.learned_weight, self.configured_weight = (
++                sorted((w, round(w / level, 1), DEFAULT_COMFORT_WEIGHT))[1] for w in (self.learned_weight, before))
++        return None if self.configured_weight == before else self.configured_weight
++
+     # -- reporting / persistence -------------------------------------------
+ 
++    def weight_in_force(self, learning: bool) -> float:
++        """What the plan prices comfort at: the learned weight only while learning is on."""
++        return self.effective_weight if learning else self.configured_weight
++
+     @property
+     def effective_weight(self) -> float:
+         return float(
+@@ -252,6 +272,7 @@ class ComfortLearner:
+                 self.last_update.isoformat() if self.last_update else None
+             ),
+             "history": self.history[-40:],
++            "per_currency": self.per_currency,
+         }
+ 
+     @classmethod
+@@ -296,6 +317,7 @@ class ComfortLearner:
+         # learned against the old one is about a different question.
+         if stored_configured is None or abs(stored_configured - configured_weight) > 1e-6:
+             return learner
++        learner.per_currency = data.get("per_currency") is True  # a weight set since is on the scale already
+         try:
+             weight = float(np.clip(  # the update path's own clip
+                 float(data.get("learned_weight", configured_weight)), COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX))
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 1168b2f093..88e65b5dcb 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -106,7 +106,7 @@ from .const import (
+     CONF_DHW_LEGIONELLA_ENABLED,
+     CONF_DHW_LEGIONELLA_TEMP,
+     CONF_DHW_LEGIONELLA_INTERVAL_DAYS,
+-    CONF_TARGET_TEMP,
++    CONF_COMFORT_WEIGHT, CONF_TARGET_TEMP,
+     CONF_BUFFER_TANK_TEMP_ENTITY,
+     HOUSE_LOSS_MAX_SAMPLE_HOURS,
+     FACTORY_RESET_SCOPES,
+@@ -281,7 +281,7 @@ from .dhw_draws import labels_for
+ from .dhw_learning import DhwProfileLearner, apply_dhw_param_edit, async_wait_for_dhw_keys, quantile_window_targets, setpoint_sweep
+ from .legionella import LegionellaGuard, cycle_interrupt, planned_cycle, watch_tank
+ from .disinfection import DisinfectionSwitch
+-from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
++from .currency import adopted_currency, feed_currency, figure_currency, price_level, resolve_currency
+ from .emitters import slab_reading_flags, slabs
+ from .drift import not_ahead, utc_shift
+ from .drift import EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
+@@ -4005,7 +4005,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             # The optimizer prices surplus consumption at this; an
+             # entity-supplied compensation can change between runs.
+             pv_export_price=self._pv_export_price(),
+-            comfort_weight=self._comfort_weight(),
++            money_level=price_level(self.currency),
+             holiday_dates=away_mode.holiday_dates(
+                 self.hass, ctx._config.holiday_calendar_entity, now,
+             ),
+@@ -5802,8 +5802,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         self._sysid.restore_state(
+             stored.get("sysid"), now=dt_util.now(), config=ctx._config, plant=ctx._thermal_params, draw=self._accuracy.draw)
+     async def _async_save_accuracy(self) -> None:
++        weight: float | None = None
+         async def save() -> None:
++            nonlocal weight
+             await self._accuracy_store.async_wait_for_read()  # D1-s2-52
++            weight = self._comfort_learner.restate(
++                price_level(figure_currency(self.hass, price_feed(_ctx_of(self)._config), self.currency))) if self._prices else None  # prices: the feed is up
+             await self._accuracy_store.async_save_if_changed(
+                 {
+                     "accuracy": self._accuracy.as_dict(),
+@@ -5820,6 +5824,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+                 },
+             )
+         await save_held(self._accuracy_store, "accuracy history", save)
++        self._apply_comfort_weight()
++        if weight is not None:  # the write reloads the entry
++            self.hass.config_entries.async_update_entry(self.entry, options={**self.entry.options, CONF_COMFORT_WEIGHT: weight})
+ 
+     async def _async_load_energy_totals(self) -> None:
+         stored = await load_mapping(self._energy_store, "energy totals")
+@@ -7804,15 +7811,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+     # Revealed-preference comfort tuning (item 19)
+     # ==================================================================
+ 
+-    def _comfort_weight(self) -> float:
+-        """The comfort weight a solve plans with: learned, or configured when off."""
+-        if not getattr(self, "_ctx", self)._config.comfort_learning_enabled:
+-            return self._comfort_learner.configured_weight
+-        return self._comfort_learner.effective_weight
+-
+     def _apply_comfort_weight(self) -> None:
+         """Publish the comfort weight in a new configuration when the learner moves."""
+-        CoordinatorContext.publish_config(_ctx_of(self), self, comfort_weight=self._comfort_weight())
++        ctx = _ctx_of(self)
++        CoordinatorContext.publish_config(ctx, self, comfort_weight=self._comfort_learner.weight_in_force(ctx._config.comfort_learning_enabled))
+     def record_setpoint_override(self, requested: float) -> None:
+         """Note that the user overrode the plan's setpoint.
+ 
+diff --git a/custom_components/heatpump_optimizer/currency.py b/custom_components/heatpump_optimizer/currency.py
+index cec770836a..3279cf143f 100644
+--- a/custom_components/heatpump_optimizer/currency.py
++++ b/custom_components/heatpump_optimizer/currency.py
+@@ -99,6 +99,28 @@ def adopted_currency(entry: HeatPumpOptimizerConfigEntry | None) -> str | None:
+     return getattr(getattr(entry, "runtime_data", None), "currency", None)
+ 
+ 
++#: Units of a currency per euro: the ECB's reference rates of 15 December 2026.
++#: A price level, not a day's rate: 40 % off adds at most 0.02 K h a day under the
++#: floor, so a release renews it when one has moved by half.
++_PER_EURO = {
++    "AUD": 1.6661, "BRL": 6.2064, "CAD": 1.5490, "CHF": 0.9321, "CNY": 7.1896, "CZK": 24.494,
++    "DKK": 7.4758, "EUR": 1.0, "GBP": 0.83685, "HKD": 8.4080, "HUF": 368.45, "IDR": 19765.89,
++    "ILS": 3.6025, "INR": 98.7385, "ISK": 136.60, "JPY": 173.92, "KRW": 1439.89, "MXN": 21.2325,
++    "MYR": 4.4864, "NOK": 10.8450, "NZD": 2.0054, "PHP": 68.759, "PLN": 4.4655, "RON": 5.3463,
++    "SEK": 11.3465, "SGD": 1.3963, "THB": 36.460, "TRY": 55.0071, "USD": 1.0733, "ZAR": 18.8728,
++}
++
++
++def price_level(currency: Any) -> float:
++    """What one SEK-sized unit of money is in ``currency``: exactly 1 for SEK.
++
++    A code without a rate takes its round number from ``money_scale``, and an
++    unknown one stays at 1, the scale every house had before.
++    """
++    rate = _PER_EURO.get(str(currency or "").upper())
++    return float(money_scale(currency)) if rate is None else rate / _PER_EURO["SEK"]
++
++
+ def money_scale(currency: Any) -> int:
+     """How many of ``currency``'s whole units a SEK-sized bound spans."""
+     return _UNITS_PER_SEK.get(str(currency or "").upper(), 1)
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 4b8f2bf5cb..ce07ccf5c1 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -19,7 +19,7 @@ for the compressor.
+     + (starts + capacity tariff)      × price_weight
+     + terminal cost                   value of heat stored at the horizon end
+ 
+-Every term but the comfort penalties is in currency. There used to be one more
++Every term is in the prices' currency, comfort through its price level. There was one more
+ — a `0.01 · Σ ΔP²` smoothness regulariser — and it was removed in v3.9.0
+ because it was priced in invented units and cost real money: about 5 % of the
+ two-zone winter bill, at no reduction in compressor starts. Discouraging
+@@ -2676,6 +2676,7 @@ class OptimizationConfig:
+     time_step_minutes: float = 15.0
+     price_weight: float = 1.0
+     comfort_weight: float = 5.0
++    money_level: float = 1.0  # ``currency.price_level``: what the comfort constants' and the default start price's unit is worth
+ 
+     # --- Compressor cycling (item 10) ---------------------------------
+     # Every compressor start has real costs: oil dilution and wear, the loss
+@@ -2761,7 +2762,7 @@ class OptimizationConfig:
+         prices no start, which plans at :data:`CLAMPED_DEFAULT_START_PRICE`.
+         """
+         if self.clamp_planned_levels and not self.cycling_cost > 0:
+-            return CLAMPED_DEFAULT_START_PRICE
++            return CLAMPED_DEFAULT_START_PRICE * self.money_level
+         return self.cycling_cost
+ 
+     @property
+@@ -3642,7 +3643,7 @@ class HeatPumpOptimizer:
+         why the pull is deliberately weak. ``zone_air`` is the groups' air,
+         ``[B, K, n + 1]``, and the bounds then one series per group.
+         """
+-        weight = self.config.comfort_weight
++        weight = self.config.comfort_weight * self.config.money_level
+         params = self.model.params
+         if zone_air is None:
+             zone_air = np.stack([upper_temps, lower_temps], axis=1) if params.several_zones else room_temps[:, None, :]
+diff --git a/custom_components/heatpump_optimizer/store_schema.py b/custom_components/heatpump_optimizer/store_schema.py
+index 7c1924934f..e4d3c8b57b 100644
+--- a/custom_components/heatpump_optimizer/store_schema.py
++++ b/custom_components/heatpump_optimizer/store_schema.py
+@@ -451,6 +451,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
+         "comfort/learned_weight": Domain("real", COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX, whole=_ESTIMATOR),
+         "comfort/evidence": _R._replace(whole=_ESTIMATOR),
+         "comfort/overrides": _COUNT._replace(whole=_ESTIMATOR), "comfort/last_update": _AT0,
++        "comfort/per_currency": _FLAG,
+         # One override's row, as record_override writes it: kept or dropped whole.
+         **{f"comfort/history/#/{k}": d._replace(whole="an unreadable cell drops its override's history row")
+            for k, d in (("t", _AT), *((k, _R) for k in (
