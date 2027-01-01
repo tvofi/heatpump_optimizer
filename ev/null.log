@@ -1,0 +1,2 @@
+399 254
+{('first_null', 0, 'raise', 'ok'): 13, ('first_without', 1, 'ok', 'fail'): 28, ('first_without', 1, 'ok', 'ok'): 28, ('first_null', 1, 'raise', 'fail'): 14, ('first_null', 1, 'raise', 'ok'): 14, ('first_without', 2, 'ok', 'fail'): 32, ('first_null', 2, 'raise', 'fail'): 16}

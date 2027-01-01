@@ -1,0 +1,1 @@
+fix(price): a Tibber account whose first home has no subscription plans on the home that has one
