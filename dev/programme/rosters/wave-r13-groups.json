@@ -4981,9 +4981,9 @@
    "brief": "F9: a loop ends when its work ends.",
    "carry": [],
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "",
-    "commit": null,
+    "commit": "e834e0ea32f78904e5942046426a18df9cd79c76",
     "last_step": "",
     "next_step": "",
     "note": "seeded at the round 13 switch; prepared at handoff-wip/r13-loops-end",
